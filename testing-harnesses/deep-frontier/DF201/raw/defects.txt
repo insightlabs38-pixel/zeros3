@@ -1,0 +1,20 @@
+Planted defects (code/defects.py): what fails with each. 1-4, 7-14 and 16-18 on a blob of an hour before the final one; 5, 6 and 19 again after a test was added or the defect was planted right.
+1 a mend truncates an appended file: caught by TestDF201Serving
+2 sound records of a damaged file may be replaced: caught by TestDF201AnotherPast
+3 a journal of another past is accepted: caught by TestDF201AnotherPast
+4 a sound file is judged by the generation: caught by TestDF201AnotherPast
+5 a candidate is written without its proof: not noticed at first; caught by TestDF201Refusals since a case was added
+6 lost commits after the generation are not noticed: caught by TestDF201OpenMends
+7 FORMAT.json before its copy: caught by TestDF201CaptureKeepsDamageOut
+8 a segment is cut before it is mended: caught by TestDF201OpenMends
+9 a damaged file enters a generation: caught by TestDF201CaptureKeepsDamageOut
+10 gone roots come back unasked: caught by TestDF201Domains, TestDF201EveryFile, TestDF201NothingUndone, TestDF201RandomDamage, TestDF201RootsThatAreGone
+11 roots without their content stay put back: caught by TestDF201RootsThatAreGone
+12 another store's generation is used: caught by TestDF201Refusals
+13 history sealed later has no way back: caught by TestDF201NothingUndone, TestDF201OpenMends
+14 segment names start from 1 again: caught by TestDF201CrashWhileMending, TestDF201EveryFile, TestDF201OpenMends
+15 a recovered file is not proven as a whole: NOT NOTICED; every slice was proven or decoded from proven ones before, so no input was found that needs it
+16 pieces of two files are mixed: caught by TestDF201RecoveryPieces
+17 a damaged archive is protected: caught by TestDF201ProtectedArchive
+18 the healer never looks at metadata: caught by TestDF201Serving
+19 a numbered segment needs no unit to be known: caught by TestDF201AnotherPast

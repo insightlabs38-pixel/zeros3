@@ -102,111 +102,113 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      699    Content-defined chunking (CDC)
-//     1488    Content-addressed chunk storage (CAS)
-//     3684    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13274    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14599    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15809    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17643    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18941    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21095    Code records: machine code by the fields of its instructions (DF193)
-//    24503    Small-object segments (inline manifests, store level 11)
-//    26231    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27061    Manifests (immutable, JSON)
-//    28023    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29596    Visibility journal (append-only, checksummed)
-//    32192    Store: format, namespace, and object CRUD
-//    33158    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36088    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37628    Folded journal history: runs of what a range still means (DF144)
-//    41940    Version history/restore, history pruning, ListObjectsV2
-//    42785    SigV4 authentication (header and presigned-URL)
-//    44060    Request payload checksums and S3-shaped XML error/response types
-//    44794    HTTP routing and S3 operation handlers
-//    45946    Conditional operations (PUT/GET/HEAD preconditions)
-//    46170    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47348    Durable operation receipts (DF146)
-//    49637    CopyObject
-//    49962    Multipart upload
-//    52107    Stats and reachability scanning
-//    58199    Verify
-//    59083    Store locking and safe offline GC
-//    59433    Offline compaction (`zeros3 compact`)
-//    61227    Pack reclamation and repacking (`zeros3 repack`)
-//    64024    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64484    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70438    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71390    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72342    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73609    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    79873    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83565    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    84855    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85503    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86516    Delta sync client, credentials, and parallel transfer
-//    91430    Bulk logical-chunk transport (v2)
-//    92380    Recursive directory sync
-//    93345    Remote replication (`zeros3 replicate`)
-//    94727    Peer-assisted corruption repair (`zeros3 repair`)
-//    95713    Namespace (prefix/bucket) replication
-//    98645    Copy-on-write namespace fork (`zeros3 fork`)
-//    98853    Snapshots and restore
-//   101681    Structural diff and inspect (introspection)
-//   102249    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103020    Bundles read in place, tar streams, online export (DF151)
-//   104565    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   107977    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   110994    Portable snapshot bundles (`zeros3 bundle`)
-//   113012    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   113897    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134142    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135016    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   149906    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159031    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160239    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161354    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162577    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   162910    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164481    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   165718    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167173    Verified decoded-window cache (B9)
-//   169946    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171291    Windowed and estimated similarity deltas (extracted dcore)
-//   173980    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182171    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188443    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191059    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193090    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   194216    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   199130    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   201651    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   203074    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   208861    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   210797    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   213655    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   215409    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   216422    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   218456    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   221477    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   223782    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   225854    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   228141    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   230468    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   232356    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   233533    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   235912    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   237197    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   238438    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   239849    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   240674    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   241470    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   243052    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   246951    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   247993    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   249421    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   249670    CLI dispatch, HTTP server/startup, and main
-//   270400    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      701    Content-defined chunking (CDC)
+//     1490    Content-addressed chunk storage (CAS)
+//     3686    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13276    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14601    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15811    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17645    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18943    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21097    Code records: machine code by the fields of its instructions (DF193)
+//    24505    Small-object segments (inline manifests, store level 11)
+//    26257    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27087    Manifests (immutable, JSON)
+//    28049    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29622    Visibility journal (append-only, checksummed)
+//    32218    Store: format, namespace, and object CRUD
+//    33192    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36122    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37662    Folded journal history: runs of what a range still means (DF144)
+//    41986    Version history/restore, history pruning, ListObjectsV2
+//    42831    SigV4 authentication (header and presigned-URL)
+//    44106    Request payload checksums and S3-shaped XML error/response types
+//    44840    HTTP routing and S3 operation handlers
+//    45992    Conditional operations (PUT/GET/HEAD preconditions)
+//    46216    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47394    Durable operation receipts (DF146)
+//    49683    CopyObject
+//    50008    Multipart upload
+//    52153    Stats and reachability scanning
+//    58245    Verify
+//    59129    Store locking and safe offline GC
+//    59479    Offline compaction (`zeros3 compact`)
+//    61276    Pack reclamation and repacking (`zeros3 repack`)
+//    64073    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64533    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70490    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71442    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72394    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73661    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    79925    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83617    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    84907    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85555    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86568    Delta sync client, credentials, and parallel transfer
+//    91482    Bulk logical-chunk transport (v2)
+//    92432    Recursive directory sync
+//    93397    Remote replication (`zeros3 replicate`)
+//    94779    Peer-assisted corruption repair (`zeros3 repair`)
+//    95765    Namespace (prefix/bucket) replication
+//    98697    Copy-on-write namespace fork (`zeros3 fork`)
+//    98905    Snapshots and restore
+//   101733    Structural diff and inspect (introspection)
+//   102301    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103072    Bundles read in place, tar streams, online export (DF151)
+//   104617    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108075    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111097    Portable snapshot bundles (`zeros3 bundle`)
+//   113115    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114000    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134245    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135119    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150009    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159134    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160342    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161457    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162680    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163013    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164584    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   165821    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167276    Verified decoded-window cache (B9)
+//   170049    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171394    Windowed and estimated similarity deltas (extracted dcore)
+//   174083    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182274    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188546    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191326    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193407    Metadata mended in place, and kept beside a store without domains (DF201)
+//   194871    Recovery files: redundancy for archives and other kept files (DF201)
+//   195358    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196505    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   201419    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   203940    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   205363    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   211150    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   213086    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   215944    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   217698    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   218711    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   220745    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   223766    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   226071    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   228143    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   230430    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   232757    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   234645    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   235822    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   238201    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   239486    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   240727    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   242138    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   242963    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   243759    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   245341    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   249240    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   250282    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   251710    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   251959    CLI dispatch, HTTP server/startup, and main
+//   272689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -24709,10 +24711,14 @@ type segMgr struct {
 }
 
 func newSegMgr(s *Store) *segMgr {
-	m := &segMgr{s: s, nextSeq: 1}
+	// A name is never used twice, also after every segment was sealed: a metadata generation (section 16j3) knows files by name.
+	m := &segMgr{s: s, nextSeq: segFirstSeq()}
 	m.cond = sync.NewCond(&m.mu)
 	return m
 }
+
+// segFirstSeq starts the numbers of an opener's segments, unless it finds higher ones. Builds before DF201 started from 1.
+func segFirstSeq() uint64 { return uint64(max(1, time.Now().UnixMicro())) }
 
 // segmentsEnabled reports whether new small objects and manifests are written
 // to segments on this store.
@@ -25755,23 +25761,29 @@ func scanSegmentFile(path string) (segScan, error) {
 		sc.sealed, sc.packID, sc.entries, sc.v2 = true, info.id, entries, len(entries) > 0 && entries[0].v2
 		return sc, nil
 	}
+	// The file name fixes the format: a format 2 header under ".seg" is as bad as any other.
+	err = scanSegmentRecords(f, strings.HasSuffix(path, segFileSuffixV2), &sc)
+	return sc, err
+}
+
+// scanSegmentRecords reads the header and records of an unsealed segment of sc.size bytes.
+func scanSegmentRecords(f io.ReaderAt, v2 bool, sc *segScan) error {
 	var hdr [packHeaderSize]byte
 	if sc.size < packHeaderSize {
 		sc.badHdr = true
-		return sc, nil
+		return nil
 	}
 	if _, err := f.ReadAt(hdr[:], 0); err != nil {
-		return sc, err
+		return err
 	}
-	// The file name fixes the format: a format 2 header under ".seg" is as bad as any other.
-	sc.v2 = strings.HasSuffix(path, segFileSuffixV2)
+	sc.v2 = v2
 	want := canonicalPackHeader
 	if sc.v2 {
 		want = canonicalPackHeaderV2
 	}
 	if hdr != want {
 		sc.badHdr = true
-		return sc, nil
+		return nil
 	}
 	sc.valid = packHeaderSize
 	rh := packRecHdr(sc.v2)
@@ -25858,7 +25870,7 @@ func scanSegmentFile(path string) (segScan, error) {
 			seen[e.sha] = struct{}{}
 		}
 	}
-	return sc, nil
+	return nil
 }
 
 // recoverSegments runs at open, before serving: it validates every segment,
@@ -25892,6 +25904,13 @@ func (s *Store) recoverSegments() error {
 		if err != nil {
 			return fmt.Errorf("segments: scanning %s: %w", de.Name(), err)
 		}
+		if !sc.sealed && (sc.badHdr || sc.valid < sc.size) && mendSegment(s.root, de.Name()) {
+			// Section 16j3, before anything is cut. It may hold units that the journal needs (4e), which was read already.
+			for _, c := range cands {
+				c.seg.f.Close()
+			}
+			return errSegmentMended
+		}
 		fireTestHook(hookSegRecovered)
 		switch {
 		case sc.sealed:
@@ -25922,8 +25941,15 @@ func (s *Store) recoverSegments() error {
 			}
 			continue
 		case sc.badHdr || len(sc.entries) == 0:
-			// never used by an acknowledged operation (creation interrupted, or nothing durable)
-			if err := os.Remove(path); err != nil {
+			// never used by an acknowledged operation (creation interrupted, or nothing durable), or damaged at its start: bytes are kept as a
+			// torn tail is
+			if sc.size > packHeaderSize {
+				trimQuarantine(filepath.Join(s.root, "tmp"), 15)
+				err = os.Rename(path, filepath.Join(s.root, "tmp", fmt.Sprintf("seg-torn-%016x-0", seq)))
+			} else {
+				err = os.Remove(path)
+			}
+			if err != nil {
 				return err
 			}
 			if err := syncDir(dir); err != nil {
@@ -32707,8 +32733,16 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 			role = release
 		}
 	}
+	if ownSegments && err == nil && protExists(filepath.Join(root, protLocalDir, protFormatTwin)) {
+		if data, rerr := os.ReadFile(filepath.Join(root, "FORMAT.json")); rerr == nil && !json.Valid(data) {
+			err = refreshFormatTwin(root)
+		}
+	}
 	if err == nil {
 		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
+		for try := 0; err != nil && ownSegments && try < 3 && (errors.Is(err, errSegmentMended) || mendForOpen(root, err)); try++ { // section 16j3
+			s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
+		}
 	}
 	if err != nil {
 		role()
@@ -37614,7 +37648,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		if err != nil {
 			return rep, err
 		}
-		if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data); err != nil {
+		if err := writeFormatFile(root, data); err != nil {
 			return rep, err
 		}
 		if err := syncDir(root); err != nil {
@@ -39676,6 +39710,18 @@ func initializeGroupedJournal(root, id string) (string, error) {
 
 func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 	data, err := os.ReadFile(formatPath)
+	if (os.IsNotExist(err) || err == nil && !json.Valid(data)) && filepath.Dir(formatPath) == filepath.Clean(root) {
+		// Section 16j3: a protected store has another copy. It is written back by who owns the store, and only where nothing is.
+		if twin := readFormatTwin(root); twin != nil {
+			if err != nil {
+				if err := writeFileDurable(filepath.Join(root, "tmp"), formatPath, twin); err != nil {
+					return storeFormat{}, err
+				}
+				log.Printf("zeros3: FORMAT.json was missing: restored from the copy in %s", protLocalDir)
+			}
+			data, err = twin, nil
+		}
+	}
 	if err == nil {
 		var format storeFormat
 		if err := json.Unmarshal(data, &format); err != nil {
@@ -59916,7 +59962,7 @@ func (s *Store) ensureStoreFormat(v int) error {
 	if err != nil {
 		return err
 	}
-	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, "FORMAT.json"), data); err != nil {
+	if err := writeFormatFile(s.root, data); err != nil {
 		return err
 	}
 	if err := syncDir(s.root); err != nil {
@@ -60169,6 +60215,7 @@ type packBuilder struct {
 	path       string
 	w          *packWriter
 	sum        [32]byte // body SHA-256, set by Finish
+	scratch    bool     // read once and removed: Finish need not make it durable
 	comp       *packCompressor
 	entries    []packEntry
 	off        uint64
@@ -60335,8 +60382,10 @@ func (b *packBuilder) Finish() (string, []packEntry, error) {
 		return fail(err)
 	}
 	fireTestHook(hookPackBeforeSync)
-	if err := b.f.Sync(); err != nil {
-		return fail(err)
+	if !b.scratch {
+		if err := b.f.Sync(); err != nil {
+			return fail(err)
+		}
 	}
 	fireTestHook(hookPackAfterSync)
 	b.done = true
@@ -65741,6 +65790,9 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	}()
 	s.relieveSpace()
 	rep, err = s.maintainPass(ctx, opt)
+	if err != nil && !rep.LiveSetOK {
+		s.heal.Load().mendDue(false) // damaged roots keep every pass from its work
+	}
 	defer s.keepBallast()
 	tg, live := rep.tg, rep.live
 	rep.tg, rep.live = nil, nil
@@ -83857,7 +83909,7 @@ func setHandoffFence(root string, fenced bool) error {
 	if err != nil || !changed {
 		return err
 	}
-	if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data); err != nil {
+	if err := writeFormatFile(root, data); err != nil {
 		return err
 	}
 	return syncDir(root)
@@ -107088,8 +107140,13 @@ without a store and without this program (README.txt and zs3archive.py inside).
          -base ARCHIVE   leave out what these archives hold; the new one needs all of them, and all of theirs, for ever
          -compression lzma|gzip|off
   inspect FILE...        what the files hold and need
-  verify FILE...         every byte, and that nothing the roots need is missing
-  repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole
+  verify FILE...         every byte, and that nothing the roots need is missing; recovery files too
+  protect FILE [-m 2] [-out FILE.zps]   a recovery file: with it, repair brings FILE back though a run of m/16 of it, or any m damaged
+         slices of a row, are lost. Takes m/16 of the size of FILE, which may be any file and is not changed
+  protect FILE -k K -m M -to DIR -to DIR ...   K+M pieces of FILE, one per directory; any K of them bring it back (-no-tool:
+         without zs3recover.py, which does that with Python alone)
+  repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole;
+         with recovery files or pieces (.zps) among them, any protected file, byte for byte
   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
   import {-store DIR | -endpoint URL} [-scope s3://BUCKET[/PREFIX]] FILE...   add all roots, or a scope's, to a store, with
          their IDs, manifests and commitments. A scope goes where the store has nothing in it, or what an earlier archive of
@@ -107152,6 +107209,27 @@ func runArchive(args []string) {
 			usage()
 		}
 		if cmd == "verify" {
+			files, recovery := splitRecovery(f.Args())
+			if len(recovery) > 0 { // section 16j4
+				res := map[string]any{}
+				rst, err := verifyRecovery(files, recovery)
+				fail(err)
+				res["recovery"] = rst
+				if archives := slices.DeleteFunc(slices.Clone(files), func(n string) bool {
+					f, err := os.Open(n)
+					if err != nil {
+						return false
+					}
+					defer f.Close()
+					return !isArchive(f)
+				}); len(archives) > 0 {
+					st, err := verifyArchives(archives)
+					fail(err)
+					res["archives"] = st
+				}
+				volPrint(res)
+				return
+			}
 			st, err := verifyArchives(f.Args())
 			fail(err)
 			volPrint(st)
@@ -107171,9 +107249,29 @@ func runArchive(args []string) {
 		if f.NArg() == 0 || *out == "" {
 			usage()
 		}
+		if files, recovery := splitRecovery(f.Args()); len(recovery) > 0 {
+			st, err := recoverFile(files, recovery, *out)
+			fail(err)
+			volPrint(st)
+			return
+		}
 		st, n, err := repairArchive(f.Args(), *out)
 		fail(err)
 		fmt.Fprintf(os.Stderr, "zeros3: archive: %d members were not taken from the first copy\n", n)
+		volPrint(st)
+	case "protect":
+		m := f.Int("m", 2, "")
+		k := f.Int("k", 0, "")
+		out := f.String("out", "", "")
+		var to stringsFlag
+		f.Var(&to, "to", "")
+		noTool := f.Bool("no-tool", false, "")
+		f.Parse(args[1:])
+		if f.NArg() != 1 || *out != "" && len(to) > 0 {
+			usage()
+		}
+		st, err := protectFile(f.Arg(0), *k, *m, *out, to, !*noTool)
+		fail(err)
 		volPrint(st)
 	case "import":
 		dir := f.String("store", "./zeros3-data", "path to the store directory")
@@ -108925,6 +109023,11 @@ type journalCheckpointStatus struct {
 func readStoreFormat(root string) (storeFormat, error) {
 	var format storeFormat
 	data, err := os.ReadFile(filepath.Join(root, "FORMAT.json"))
+	if os.IsNotExist(err) || err == nil && !json.Valid(data) {
+		if twin := readFormatTwin(root); twin != nil {
+			data, err = twin, nil
+		}
+	}
 	if err != nil {
 		return format, err
 	}
@@ -145866,7 +145969,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, "FORMAT.json"), data); err != nil {
+	if err := writeFormatFile(s.root, data); err != nil {
 		return 0, err
 	}
 	if err := syncDir(s.root); err != nil {
@@ -165646,7 +165749,7 @@ func (s *Store) agUngroup() (int, error) {
 	f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x == agFeature })
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err == nil {
-		err = writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, "FORMAT.json"), data)
+		err = writeFormatFile(s.root, data)
 	}
 	if err == nil {
 		err = syncDir(s.root)
@@ -182135,7 +182238,7 @@ func (s *Store) clearNativeJournalMarkers() error {
 	if err != nil {
 		return err
 	}
-	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, "FORMAT.json"), data); err != nil {
+	if err := writeFormatFile(s.root, data); err != nil {
 		return err
 	}
 	if err := syncDir(s.root); err != nil {
@@ -182157,7 +182260,7 @@ func (s *Store) ensureFeature(name string) error {
 	if err != nil {
 		return err
 	}
-	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, "FORMAT.json"), data); err != nil {
+	if err := writeFormatFile(s.root, data); err != nil {
 		return err
 	}
 	if err := syncDir(s.root); err != nil {
@@ -188698,7 +188801,7 @@ func (g protGeom) allocated(local bool) (n int64) {
 
 type protectConfig struct {
 	// FormatVersion 2: the domains also hold metadata generations (section 16j2). Builds that would retire the sets a
-	// generation pins refuse it.
+	// generation pins refuse it. 3: a store without domains keeps one beside itself (section 16j3); 1 there is packs only.
 	FormatVersion int `json:"format_version"`
 	K             int `json:"k"` // most data columns of a set
 	M             int `json:"m"` // parity columns
@@ -188758,21 +188861,35 @@ func (c *protectConfig) tolerates(g protGeom) int {
 
 func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
 
+// generations reports that metadata is kept as well as packs.
+func (c *protectConfig) generations() bool { return c.FormatVersion >= 2 }
+
+// metaGeom is the shape of a metadata pack's set. Beside the store it is one copy: the live files are the other.
+func (c *protectConfig) metaGeom(size int64) protGeom {
+	if c.local() {
+		return protGeom{k: 1, slice: c.Slice, size: size}
+	}
+	return c.geom(size)
+}
+
 func (c *protectConfig) validate() error {
-	if c.FormatVersion != 1 && c.FormatVersion != 2 {
+	if c.FormatVersion < 1 || c.FormatVersion > 3 {
 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
 	}
 	if !(protGeom{k: c.K, m: c.M, slice: c.Slice, size: 1 << 20}).valid() || c.Column < protPage {
 		return fmt.Errorf("protect: geometry k=%d m=%d slice=%d column=%d is out of range (k 1..%d, m 0..%d)", c.K, c.M, c.Slice, c.Column, protMaxData, protMaxParity)
 	}
 	if c.local() {
-		if c.FormatVersion != 1 {
-			return errors.New("protect: metadata generations need domains")
+		if c.FormatVersion == 2 || c.FormatVersion == 3 && len(c.Set) != 32 {
+			return errors.New("protect: the configuration is neither for packs alone nor for a generation beside the store")
 		}
 		if c.M < 1 {
 			return errors.New("protect: local sets need at least one parity column")
 		}
 		return nil
+	}
+	if c.FormatVersion == 3 {
+		return errors.New("protect: a generation beside the store and domains exclude each other")
 	}
 	if len(c.Domains) < c.K+c.M {
 		return fmt.Errorf("protect: %d columns need %d domains to survive the loss of any %d; %d configured", c.K+c.M, c.K+c.M, c.M, len(c.Domains))
@@ -188874,7 +188991,7 @@ func protectInit(root string, o protInitOptions) error {
 	if err != nil {
 		return err
 	}
-	c := protectConfig{FormatVersion: 1, K: o.K, M: o.M, Slice: protDefaultSlice, Column: protDefaultColumn, SharedDevice: o.SharedDevice}
+	c := protectConfig{FormatVersion: 3, K: o.K, M: o.M, Slice: protDefaultSlice, Column: protDefaultColumn, SharedDevice: o.SharedDevice}
 	n := len(o.Domains)
 	if c.M < 0 {
 		c.M = 2
@@ -188894,12 +189011,15 @@ func protectInit(root string, o protInitOptions) error {
 		return hex.EncodeToString(b[:])
 	}
 	fresh := false // the owner is new: every domain must accept it
+	c.Set = token()
+	if old != nil && old.Set != "" {
+		c.Set = old.Set
+	}
 	if n > 0 {
 		c.FormatVersion = 2
-		c.Set, c.Owner = token(), token()
+		c.Owner = token()
 		fresh = true
-		if old != nil && old.Set != "" {
-			c.Set = old.Set
+		if old != nil && old.Owner != "" {
 			if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
 				return err
 			} else if ino == old.Inode && !o.Adopt {
@@ -188986,7 +189106,16 @@ func protectInit(root string, o protInitOptions) error {
 	if err := os.Rename(tmp.Name(), filepath.Join(root, protConfigName)); err != nil {
 		return err
 	}
-	return syncDir(root)
+	if err := os.MkdirAll(filepath.Join(root, protLocalDir, "tmp"), 0o755); err != nil {
+		return err
+	}
+	if err := errors.Join(syncDir(root), refreshFormatTwin(root)); err != nil {
+		return err
+	}
+	if n > 0 { // the generation beside the store would never be renewed
+		return os.RemoveAll(filepath.Join(root, protLocalDir, protMetaDir))
+	}
+	return nil
 }
 
 // protDomainID reads the identity of a domain, creating it (create != "") where there is none.
@@ -189042,6 +189171,7 @@ type protPlace struct {
 
 type protPlaces struct {
 	all     []protPlace
+	beside  bool     // no domains: metadata is kept in the store's own protect directory
 	missing []string // configured domains that are not there, with the reason
 }
 
@@ -189056,7 +189186,7 @@ func (p *protPlaces) close() {
 // openProtPlaces finds the configured places. An absent domain, or another one mounted in its place, is listed as
 // missing. With write, every domain found must record this configuration's owner and stays locked until close.
 func openProtPlaces(root string, c *protectConfig, write bool) (*protPlaces, error) {
-	p := &protPlaces{all: []protPlace{{dir: filepath.Join(root, protLocalDir), local: true}}}
+	p := &protPlaces{all: []protPlace{{dir: filepath.Join(root, protLocalDir), local: true}}, beside: c.local()}
 	if write {
 		if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
 			return nil, err
@@ -189455,7 +189585,14 @@ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data 
 	if hex.EncodeToString(sum[:]) != id {
 		return nil, errors.New("protect: the pack names another id")
 	}
-	proof := newPackBodyProof(id, entries)
+	return protEncodeBody(f, g, newPackBodyProof(id, entries), g.size-packFooterSize, st, data, parity)
+}
+
+// protEncodeBody is protEncode for any file: proof gets its first limit bytes in order.
+func protEncodeBody(f io.ReaderAt, g protGeom, proof interface {
+	io.Writer
+	ok() bool
+}, limit int64, st *protEncodeStats, data func(j int, off int64, b []byte) error, parity func(i int, off int64, b []byte) error) ([][][32]byte, error) {
 	sums := make([][][32]byte, g.k+g.m)
 	longest := g.colBytes(0)
 	window := longest
@@ -189496,7 +189633,7 @@ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data 
 					}
 				}
 				if lo == 0 {
-					proof.Write(b[:max(0, min(int64(len(b)), g.size-packFooterSize-pos))])
+					proof.Write(b[:max(0, min(int64(len(b)), limit-pos))])
 					if err := data(j, off, b); err != nil {
 						return nil, err
 					}
@@ -189688,6 +189825,7 @@ type protReader struct {
 	// rebuilt counts the bytes protWritePack took from the set.
 	rebuilt int64
 	bad     int // slices refused
+	missed  int // needed columns that row had to decode
 }
 
 func (r *protReader) close() {
@@ -189790,6 +189928,7 @@ func (r *protReader) row(s int, need []int) (map[int][]byte, error) {
 	if len(lost) == 0 {
 		return out, nil
 	}
+	r.missed += len(lost)
 	var use []int
 	got := make([][]byte, 0, r.g.k)
 	for j := 0; j < r.g.k+r.g.m && len(use) < r.g.k; j++ {
@@ -189891,7 +190030,8 @@ type protSyncReport struct {
 	Kept           int             `json:"sets_of_absent_packs_kept"`
 	MovedBytes     int64           `json:"moved_bytes,omitempty"`                   // columns copied to another group of domains
 	Pinned         int             `json:"sets_pinned_by_the_generation,omitempty"` // kept for the newest metadata generation
-	Meta           *protMetaReport `json:"metadata,omitempty"`                      // section 16j2, with domains
+	Meta           *protMetaReport `json:"metadata,omitempty"`                      // section 16j2
+	Mended         *mendReport     `json:"metadata_mended,omitempty"`               // section 16j3: damage met while reading for it
 	Missing        []string        `json:"missing_domains,omitempty"`
 	Bad            []string        `json:"bad,omitempty"`
 	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
@@ -190038,7 +190178,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			return rr.liveSet(), nil
 		})
 	}
-	var pins map[string]bool // packs the newest metadata generation names
+	var pins map[string]bool // packs the newest metadata generation in domains names
 	pinsKnown := true
 	syncTouched := func() error {
 		for i := range touched {
@@ -190048,12 +190188,21 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		}
 		return nil
 	}
-	if cfg.FormatVersion >= 2 {
-		var merr error
-		rep.Meta, pins, pinsKnown, merr = s.protectMeta(ctx, cfg, p, s.protMetaFresh, func() (bool, error) {
+	s.formatMu.Lock() // no feature is recorded between the read and the copy
+	err = refreshFormatTwin(s.root)
+	s.formatMu.Unlock()
+	if err != nil {
+		rep.Bad = append(rep.Bad, "metadata: "+err.Error())
+	}
+	if cfg.generations() {
+		whole := func() (bool, error) {
 			live, err := mark()
 			return live != nil, err
-		}, func() (files []packInventoryFile, missing int, err error) {
+		}
+		cover := func() (files []packInventoryFile, missing int, err error) {
+			if cfg.local() { // it is for this store's files where they are: packs have their own sets
+				return nil, 0, nil
+			}
 			// Packs published since the list above may be named by what was captured: they get their sets now.
 			files, err = listPackInventory(s.root, s.formatSnapshot().StoreFormatVersion)
 			if err != nil {
@@ -190081,7 +190230,17 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 				missing--
 			}
 			return files, missing, syncTouched()
-		})
+		}
+		var merr error
+		rep.Meta, pins, pinsKnown, merr = s.protectMeta(ctx, cfg, p, s.protMetaFresh, whole, cover)
+		if errors.Is(merr, errProtMetaDamaged) { // the generation before this pass still has the bytes
+			if rep.Mended, err = s.mendFrom(p, mendOptions{apply: true, live: s}); err == nil && len(rep.Mended.Mended) > 0 {
+				rep.Meta, pins, pinsKnown, merr = s.protectMeta(ctx, cfg, p, s.protMetaFresh, whole, cover)
+			}
+		}
+		if cfg.local() {
+			pins, pinsKnown = nil, true
+		}
 		if merr != nil {
 			rep.Bad = append(rep.Bad, "metadata: "+merr.Error())
 		}
@@ -190098,7 +190257,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		if err := protRespread(ctx, cfg, sets, p, func(id string) (int64, bool) { return shape[id].size, present[id] && covered[id] }, maxBytes, pace, &rep); err != nil {
 			return rep, err
 		}
-		if cfg.FormatVersion >= 2 { // and the metadata sets of the newest generation; the others are gone
+		if cfg.generations() { // and the metadata sets of the newest generation; the others are gone
 			mp, err := protMetaPlaces(p, true)
 			if err != nil {
 				return rep, err
@@ -190350,6 +190509,9 @@ type protRepairReport struct {
 	// Meta is the state of the newest metadata generation (section 16j2) as found. MetaRewritten: a repair published it anew.
 	Meta          *protMetaCheck `json:"metadata_generation,omitempty"`
 	MetaRewritten uint64         `json:"metadata_rewritten_as,omitempty"`
+	// Mend is about the files outside packs (section 16j3).
+	Mend      *mendReport `json:"metadata_files,omitempty"`
+	MendError string      `json:"metadata_files_error,omitempty"`
 }
 
 func (r *protRepairReport) used(rd *protReader) {
@@ -190427,7 +190589,7 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 	if err != nil {
 		return err
 	}
-	if cfg.FormatVersion >= 2 && only == nil {
+	if cfg.generations() && only == nil {
 		if rep.Meta, err = protectMetaCheck(p); err != nil {
 			return err
 		}
@@ -190766,8 +190928,76 @@ func (s *Store) protRebuildPack(ps *protSet, p *protPlaces, rep *protRepairRepor
 	return err
 }
 
-// protectRepair is the whole operator-run repair: present packs and set files, then lost packs, then the deep verify.
-func protectRepair(ctx context.Context, root string, only map[string]bool) (rep protRepairReport, vr VerifyResult, err error) {
+type protRepairOptions struct {
+	Domains []string // where the generation is, if PROTECT.json no longer says so
+	Missing bool     // put back roots that are gone (section 16j3)
+}
+
+// protectRepairGone puts back content outside packs that is gone, for a store whose live closure is not whole. If that does not make it
+// whole, the roots that were put back are taken away again: what they need is not here. So is the content, if only they needed it.
+func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) error {
+	whole := func() bool {
+		s, err := OpenStore(root)
+		if err != nil {
+			return false
+		}
+		vr, err := s.Verify(false)
+		return errors.Join(err, s.Close()) == nil && vr.OK()
+	}
+	first := rep.Mend.put
+	more, err := mendStore(root, o.Domains, mendOptions{apply: true, payload: true, missing: o.Missing})
+	if err != nil {
+		return err
+	}
+	rep.Mend.put, rep.Mend.Restored = slices.Concat(first, more.put), nil
+	defer func() {
+		for _, rel := range rep.Mend.put {
+			rep.Mend.list(&rep.Mend.Restored, rel)
+		}
+	}()
+	if whole() {
+		return nil
+	}
+	drop := func(which func(rel string) bool) (n int, err error) {
+		for _, rel := range slices.Backward(slices.Clone(rep.Mend.put)) {
+			if !which(rel) {
+				continue
+			}
+			path := filepath.Join(root, rel)
+			if err := errors.Join(os.Remove(path), syncDir(filepath.Dir(path))); err != nil {
+				return n, err
+			}
+			rep.Mend.put = slices.DeleteFunc(rep.Mend.put, func(x string) bool { return x == rel })
+			n++
+		}
+		return n, nil
+	}
+	n, err := drop(func(rel string) bool {
+		top, _, _ := strings.Cut(rel, "/")
+		if top != "snapshots" && top != volumesDir && top != fileTreesDir {
+			return false
+		}
+		rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
+		return true
+	})
+	if err != nil || n == 0 || !whole() { // something else is wrong, and what came back may be a part of the way
+		return err
+	}
+	_, err = drop(func(rel string) bool { return slices.Contains(more.put, rel) })
+	return err
+}
+
+// protectRepair is the whole operator-run repair: files outside packs, present packs and set files, then lost packs, then the deep verify.
+func protectRepair(ctx context.Context, root string, only map[string]bool) (protRepairReport, VerifyResult, error) {
+	return protectRepairWith(ctx, root, only, protRepairOptions{})
+}
+
+func protectRepairWith(ctx context.Context, root string, only map[string]bool, o protRepairOptions) (rep protRepairReport, vr VerifyResult, err error) {
+	if only == nil {
+		if rep.Mend, err = mendStore(root, o.Domains, mendOptions{apply: true, missing: o.Missing}); err != nil && !errors.Is(err, errMendNoSource) {
+			rep.MendError = err.Error() // a generation that cannot be read may be written anew below
+		}
+	}
 	if err := protectRepairFiles(ctx, root, only, true, &rep); err != nil {
 		return rep, vr, err
 	}
@@ -190783,6 +191013,18 @@ func protectRepair(ctx context.Context, root string, only map[string]bool) (rep 
 		return rep, vr, err
 	}
 	vr, err = s.Verify(true)
+	if err == nil && !vr.OK() && rep.Mend != nil && len(rep.Mend.gone)+len(rep.Mend.put) > 0 {
+		if err := s.Close(); err != nil {
+			return rep, vr, err
+		}
+		if err := protectRepairGone(root, o, &rep); err != nil {
+			return rep, vr, err
+		}
+		if s, err = OpenStore(root); err != nil {
+			return rep, vr, err
+		}
+		vr, err = s.Verify(true)
+	}
 	if err == nil && vr.OK() && rep.Meta != nil && len(rep.Meta.Damaged)+len(rep.Meta.Unavailable) > 0 && len(rep.Missing) == 0 {
 		// Damaged metadata files are not patched: the store has the originals, so everything is written again.
 		s.protMetaFresh = true
@@ -190841,6 +191083,9 @@ func protectStatus(root string) (st protStatus, err error) {
 	defer p.close()
 	st.K, st.M, st.Domains, st.MissingDomains = cfg.K, cfg.M, len(cfg.Domains), p.missing
 	st.Limits = "everything under outside_bytes: use a managed backup or a peer for it"
+	if cfg.local() && !cfg.generations() {
+		st.Limits += "; `protect init` again keeps a copy of these files beside the store, against damage"
+	}
 	st.Mode, st.Owner = "local", true
 	declared := false
 	st.Class = fmt.Sprintf("damaged regions of a covered pack: any %d columns per %d KiB row, any contiguous %d KiB; not the loss of the device", cfg.M, cfg.Slice>>10, (int64(cfg.M)*cfg.Column-cfg.Slice)>>10)
@@ -190883,6 +191128,15 @@ func protectStatus(root string) (st protStatus, err error) {
 		}
 		if len(st.SharedDevice) > 0 {
 			st.Class += ", as long as they fail one by one: some share a device"
+		}
+	} else if cfg.generations() {
+		st.Class += "; and damage to the files outside packs that metadata_generation has (section 16j3)"
+		if st.Metadata, err = protectMetaStatus(root, p); err != nil {
+			return st, err
+		}
+		st.Limits = "what changed outside packs after metadata_generation, and the loss of this device: use domains, a managed backup or a peer for it"
+		if st.Metadata.Seq == 0 {
+			st.Limits = "everything under outside_bytes until `protect sync` or a maintenance pass publishes a metadata generation; and the loss of this device"
 		}
 	}
 	sets, err := scanProtSets(p)
@@ -190983,7 +191237,8 @@ func runProtect(args []string) {
 	adopt := flags.Bool("adopt", false, "init: take the sets over from the store directory that owned them")
 	shared := flags.Bool("allow-shared-device", false, "init: accept domains on one device (tests, or devices the kernel does not tell apart)")
 	var domains, packs packIDList
-	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: parity beside the store)")
+	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
+	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
 	flags.Parse(args[1:])
 	if *root == "" || flags.NArg() != 0 {
@@ -191006,6 +191261,9 @@ func runProtect(args []string) {
 		return
 	}
 	_, err := os.Stat(filepath.Join(*root, "FORMAT.json"))
+	if os.IsNotExist(err) && args[0] == "repair" && readFormatTwin(*root) != nil {
+		err = nil
+	}
 	fail(err)
 	var only map[string]bool
 	for _, id := range packs {
@@ -191018,7 +191276,16 @@ func runProtect(args []string) {
 	if args[0] == "check" {
 		var rep protRepairReport
 		fail(protectRepairFiles(ctx, *root, only, false, &rep))
+		if only == nil {
+			rep.Mend, err = protectCheckFiles(*root, domains)
+			if err != nil && !errors.Is(err, errMendNoSource) {
+				rep.MendError = err.Error()
+			}
+		}
 		print(rep)
+		if rep.MendError != "" || rep.Mend != nil && len(rep.Mend.Damaged) > 0 {
+			os.Exit(1)
+		}
 		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 || rep.Meta != nil && len(rep.Meta.Damaged)+len(rep.Meta.Unavailable) > 0 {
 			os.Exit(1)
 		}
@@ -191045,10 +191312,10 @@ func runProtect(args []string) {
 		}
 	case "repair":
 		start := time.Now()
-		rep, vr, err := protectRepair(ctx, *root, only)
+		rep, vr, err := protectRepairWith(ctx, *root, only, protRepairOptions{Domains: domains, Missing: *missing})
 		fail(err)
 		print(map[string]any{"repair": rep, "deep_verify_ok": vr.OK(), "seconds": time.Since(start).Seconds()})
-		if !vr.OK() || len(rep.Unrecoverable) > 0 {
+		if !vr.OK() || len(rep.Unrecoverable) > 0 || rep.Mend != nil && len(rep.Mend.Unrepaired) > 0 {
 			lock.release()
 			os.Exit(1)
 		}
@@ -191187,8 +191454,12 @@ type protMetaEnt struct {
 
 // same compares what a restore would produce.
 func (e *protMetaEnt) same(o *protMetaEnt) bool {
-	return e.path == o.path && e.kind == o.kind && e.mode == o.mode && e.size == o.size && e.mtime == o.mtime &&
-		slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool { return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) })
+	return e.path == o.path && e.kind == o.kind && e.mode == o.mode && e.mtime == o.mtime && e.sameRows(o)
+}
+
+// sameRows compares content alone.
+func (e *protMetaEnt) sameRows(o *protMetaEnt) bool {
+	return e.size == o.size && slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool { return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) })
 }
 
 // encodeProtTable writes entries (sorted by path) as pieces. A piece ends after an entry its path's hash picks, so
@@ -191432,8 +191703,16 @@ func readProtGen(path string, seq uint64) (*protGeneration, error) {
 // keeps its index and is empty.
 func protMetaPlaces(p *protPlaces, create bool) (*protPlaces, error) {
 	mp := &protPlaces{missing: p.missing}
-	for _, d := range p.all {
+	all := p.all
+	if p.beside {
+		all = []protPlace{{local: true}, {dir: p.all[0].dir}}
+		mp.beside = true
+	}
+	for _, d := range all {
 		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), group: d.group, local: d.local}
+		if p.beside && d.local {
+			m.dir = ""
+		}
 		if !d.local && create {
 			if err := os.MkdirAll(filepath.Join(m.dir, "tmp"), 0o755); err != nil {
 				return nil, err
@@ -191538,42 +191817,62 @@ func protSetReadAny(id string, sets map[string][]*protSet, p *protPlaces) (*prot
 	return nil, nil, nil, cmp.Or(first, errors.New("protect: too few of its columns are there"))
 }
 
-// protGenTable reads a generation's table from the metadata sets.
-func protGenTable(g *protGeneration, sets map[string][]*protSet, mp *protPlaces) ([]protMetaEnt, error) {
-	open := map[uint64]*protReader{}
-	index := map[uint64]map[[32]byte]packEntry{}
-	list := map[uint64][]packEntry{}
-	defer func() {
-		for _, r := range open {
-			r.close()
+// protPieceReader reads the pieces of a generation from its metadata sets.
+type protPieceReader struct {
+	g     *protGeneration
+	sets  map[string][]*protSet
+	mp    *protPlaces
+	open  map[uint64]*protReader
+	index map[uint64]map[[32]byte]packEntry
+	list  map[uint64][]packEntry
+}
+
+func newProtPieceReader(g *protGeneration, sets map[string][]*protSet, mp *protPlaces) *protPieceReader {
+	return &protPieceReader{g: g, sets: sets, mp: mp, open: map[uint64]*protReader{}, index: map[uint64]map[[32]byte]packEntry{}, list: map[uint64][]packEntry{}}
+}
+
+func (pr *protPieceReader) close() {
+	for _, r := range pr.open {
+		r.close()
+	}
+}
+
+// piece returns the bytes of the piece sum in metadata pack n, proven by their digest.
+func (pr *protPieceReader) piece(n uint64, sum [32]byte) ([]byte, error) {
+	if pr.open[n] == nil {
+		i := slices.IndexFunc(pr.g.Packs, func(p protGenPack) bool { return p.N == n })
+		if i < 0 {
+			return nil, fmt.Errorf("%w: a piece names no pack", errProtTable)
 		}
-	}()
+		r, _, es, err := protSetReadAny(pr.g.Packs[i].ID, pr.sets, pr.mp)
+		if err != nil {
+			return nil, fmt.Errorf("metadata pack %s: %w", pr.g.Packs[i].ID, err)
+		}
+		pr.open[n], pr.list[n], pr.index[n] = r, es, map[[32]byte]packEntry{}
+		for _, e := range es {
+			pr.index[n][e.sha] = e
+		}
+	}
+	e, ok := pr.index[n][sum]
+	if !ok {
+		return nil, fmt.Errorf("%w: a piece is not in its pack", errProtTable)
+	}
+	buf := make([]byte, e.stored)
+	if _, err := pr.open[n].ReadAt(buf, int64(e.off)); err != nil {
+		return nil, err
+	}
+	return decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, fileDictFunc(pr.open[n], pr.list[n]), true)
+}
+
+// table reads the generation's entries.
+func (pr *protPieceReader) table() ([]protMetaEnt, error) {
 	var ents []protMetaEnt
-	for _, t := range g.Table {
-		if open[t.Pack] == nil {
-			i := slices.IndexFunc(g.Packs, func(p protGenPack) bool { return p.N == t.Pack })
-			r, _, es, err := protSetReadAny(g.Packs[i].ID, sets, mp)
-			if err != nil {
-				return nil, fmt.Errorf("metadata pack %s: %w", g.Packs[i].ID, err)
-			}
-			open[t.Pack], list[t.Pack], index[t.Pack] = r, es, map[[32]byte]packEntry{}
-			for _, e := range es {
-				index[t.Pack][e.sha] = e
-			}
-		}
+	for _, t := range pr.g.Table {
 		sum, err := decodeHexSHA256(t.Sum)
 		if err != nil {
 			return nil, err
 		}
-		e, ok := index[t.Pack][sum]
-		if !ok {
-			return nil, fmt.Errorf("%w: a piece is not in its pack", errProtTable)
-		}
-		buf := make([]byte, e.stored)
-		if _, err := open[t.Pack].ReadAt(buf, int64(e.off)); err != nil {
-			return nil, err
-		}
-		b, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, fileDictFunc(open[t.Pack], list[t.Pack]), true)
+		b, err := pr.piece(t.Pack, sum)
 		if err != nil {
 			return nil, err
 		}
@@ -191582,6 +191881,13 @@ func protGenTable(g *protGeneration, sets map[string][]*protSet, mp *protPlaces)
 		}
 	}
 	return ents, nil
+}
+
+// protGenTable reads a generation's table from the metadata sets.
+func protGenTable(g *protGeneration, sets map[string][]*protSet, mp *protPlaces) ([]protMetaEnt, error) {
+	pr := newProtPieceReader(g, sets, mp)
+	defer pr.close()
+	return pr.table()
 }
 
 // ---- capture --------------------------------------------------------------------------------------------------------
@@ -191666,6 +191972,7 @@ func (w *protPieces) put(b []byte) (protMetaRow, error) {
 		if w.b, err = w.s.newPackBuilder(tierHot, w.comp, 64); err != nil {
 			return r, err
 		}
+		w.b.scratch = true // its set is what lasts
 		w.next++
 	}
 	w.b.Add(r.sum, b)
@@ -191689,7 +191996,7 @@ func (w *protPieces) finish() error {
 	defer os.Remove(path)
 	id := hex.EncodeToString(b.sum[:])
 	size := allocatedSize(path)
-	if err := protEncodePack(path, id, w.cfg.geom(size), false, w.mp, nil, nil, &w.rep.Encoded, w.dirty); err != nil {
+	if err := protEncodePack(path, id, w.cfg.metaGeom(size), false, w.mp, nil, nil, &w.rep.Encoded, w.dirty); err != nil {
 		return err
 	}
 	w.packs = append(w.packs, protGenPack{N: w.next - 1, ID: id, Size: size, Bytes: b.logical})
@@ -191833,7 +192140,17 @@ func (c *protCapture) open(rel string, f *os.File) error {
 		return fmt.Errorf("protect: reading %s: %w", rel, err)
 	}
 	if h != nil && hex.EncodeToString(h.Sum(nil)) != name {
-		return fmt.Errorf("protect: %s does not hold the bytes its name says", rel)
+		return fmt.Errorf("%w: %s does not hold the bytes its name says", errProtMetaDamaged, rel)
+	}
+	// Section 16j3: only files that prove themselves replace what the last generation has of them.
+	if h == nil && rel != "FORMAT.json" {
+		why := mendJudge(rel, f, e.size, 0)
+		if o := c.old[rel]; errors.Is(why, errMendUnknown) && (o == nil || o.kind != protEntFile || rel == tierPolicyFileName || o.sameRows(&e)) {
+			why = nil
+		}
+		if why != nil {
+			return fmt.Errorf("%w: %s: %v", errProtMetaDamaged, rel, why)
+		}
 	}
 	c.ents = append(c.ents, e)
 	return nil
@@ -192286,7 +192603,7 @@ func protectKeepPacks(g *protGeneration, cfg *protectConfig, sets map[string][]*
 	}
 	var packs []protGenPack
 	for _, p := range g.Packs {
-		shape := cfg.geom(p.Size)
+		shape := cfg.metaGeom(p.Size)
 		if 2*p.Live >= p.Bytes && slices.ContainsFunc(sets[p.ID], func(ps *protSet) bool { return ps.is(shape) && ps.complete(shape, mp, false) }) {
 			packs = append(packs, p)
 		}
@@ -192539,7 +192856,7 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 // protMetaWhole reports that every metadata pack of g has all columns in the configured shape.
 func protMetaWhole(g *protGeneration, cfg *protectConfig, sets map[string][]*protSet, mp *protPlaces) bool {
 	return !slices.ContainsFunc(g.Packs, func(p protGenPack) bool {
-		shape := cfg.geom(p.Size)
+		shape := cfg.metaGeom(p.Size)
 		return !slices.ContainsFunc(sets[p.ID], func(ps *protSet) bool { return ps.is(shape) && ps.complete(shape, mp, false) })
 	})
 }
@@ -193087,6 +193404,1957 @@ func runProtectRestore(args []string) {
 }
 
 // =============================================================================
+// 16j3. Metadata mended where it is, and kept beside a store without domains (DF201)
+//
+// Sets (16j) restore damaged packs. Everything else a store lives by is small, and a sector of it costs far more than its
+// size: a damaged frame hides every later commit, a damaged FORMAT.json or sealed segment keeps the store shut. A metadata
+// generation (16j2) holds that content, but was only the seed of a new directory, without anything committed since. This
+// section uses it for the store at hand: the damaged pieces of a file are replaced by the generation's, and the rest
+// of the file, with all that came after the generation, stays.
+//
+// Without domains the generation lies beside the store, in protect/meta: one compressed copy, by the same capture and the same
+// root. The live files are the other copy, so it outweighs damage to either, not the loss of the device. It covers no packs
+// (they have their parity) and pins none. PROTECT.json is then version 3, which `protect init` writes; version 1 keeps packs only.
+//
+// What may be written. The generation says what a file was, not what it should be now, so it alone decides nothing:
+//
+//   - A file that proves itself is never touched, whatever the generation says: by its name (chunks, pages), its checksum or
+//     signature (roots, records, history segments, descriptor), or the chain of its frames (journal, segments, logs).
+//   - Damaged, it is judged again as it would be with the generation's pieces in place of those that differ, and written
+//     only if it then proves itself as a whole. Append-only files keep their offsets for ever, so pieces of an older state fit
+//     a longer file; what was appended since is kept, and must continue the mended part.
+//     Sound records of a damaged file are never replaced by others: then the generation's file is another past.
+//   - A few files have no check of their own and never change (keys, tier markers, loose manifests): a difference is damage.
+//   - A sealed journal is judged as one thing: descriptor, segments, and the raw frames from the sealed end on, by sequence and
+//     checksum. What was sealed after the generation is in it as raw frames: with those the journal is what it was before the
+//     seal. If the generation ends before the damage does, commits after it are not in it; publication units in an
+//     open segment (4e) may still bring them, and the ack watermark decides at the open, as always.
+//   - A file that is gone is put back if the store cannot do without it (journal and its history, keys), or if the live closure
+//     lacks its content. Roots that are gone were deleted since, or lost: nothing tells which, so they are listed, and
+//     `protect repair -missing` puts them back if all they name is still there.
+//
+// FORMAT.json says which record forms a store may hold, so an older copy would be a wrong one. Every writer of it writes
+// protect/FORMAT.json first (sealed with a digest): that copy never knows less.
+//
+// Bytes go into the same inode, over the damaged ones. A reader sees the file it had, a deletion that races wins, and a crash
+// leaves less damage than before. When: `protect repair` and an owner open that fails or would cut a segment (before
+// anything is cut), and in a server a check of every covered file once a day, when a maintenance mark meets damage, and on
+// request. A generation is read whole to its digests for that; damaged ones are written anew from the store.
+// Passes never put a file that fails its check into a new generation.
+//
+// Not covered: what was written after the generation, stores with a remote (16j2), and damage to a file and to the
+// generation's copy of the same 64 KiB.
+// =============================================================================
+
+const (
+	protFormatTwin = "FORMAT.json" // in the protect directory
+	mendListMax    = 64            // names a report lists of one kind
+
+	hookFormatTwin      = "format-twin-written"
+	hookMendBeforeWrite = "mend-before-write"
+	hookMendWritten     = "mend-written" // after each piece
+)
+
+// mendCheckPeriod is the time between two checks of all covered metadata in a server, mendRetry between two attempts at what
+// could not be mended.
+var (
+	mendCheckPeriod = 24 * time.Hour
+	mendRetry       = time.Hour
+)
+
+var (
+	errProtMetaDamaged = errors.New("protect: a metadata file is damaged")
+	errMendUnknown     = errors.New("nothing in the file says whether it is whole")
+	errSegmentMended   = errors.New("segments: a damaged segment was mended: open again")
+	errMendNoSource    = errors.New("protect: there is no metadata generation to mend from")
+)
+
+// ---- FORMAT.json ----------------------------------------------------------------------------------------------------
+
+// writeFormatFile replaces FORMAT.json, in a protected store after its twin.
+func writeFormatFile(root string, data []byte) error {
+	if protExists(filepath.Join(root, protLocalDir)) {
+		if err := writeFormatTwin(root, data); err != nil {
+			return err
+		}
+	}
+	fireTestHook(hookFormatTwin)
+	return writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data)
+}
+
+func writeFormatTwin(root string, data []byte) error {
+	var f storeFormat
+	if err := json.Unmarshal(data, &f); err != nil {
+		return err
+	}
+	if i := slices.Index(f.Features, handoffFeature); i >= 0 { // a state of this directory, not of what it holds
+		f.Features = slices.Delete(f.Features, i, i+1)
+		var err error
+		if data, err = json.MarshalIndent(f, "", "  "); err != nil {
+			return err
+		}
+	}
+	dir := filepath.Join(root, protLocalDir)
+	sum := sha256.Sum256(data)
+	if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(dir, protFormatTwin), fmt.Appendf(slices.Clone(data), "\n%x\n", sum)); err != nil {
+		return err
+	}
+	return syncDir(dir)
+}
+
+// readFormatTwin returns the twin's FORMAT.json, or nil if there is none that proves itself.
+func readFormatTwin(root string) []byte {
+	b, err := readBoundedFile(filepath.Join(root, protLocalDir, protFormatTwin), 1<<20)
+	if err != nil || len(b) < 2*sha256.Size+2 {
+		return nil
+	}
+	data, tail := b[:len(b)-2*sha256.Size-2], string(b[len(b)-2*sha256.Size-2:])
+	if tail != fmt.Sprintf("\n%x\n", sha256.Sum256(data)) || !json.Valid(data) {
+		return nil
+	}
+	return data
+}
+
+// formatAgrees reports that live can be the FORMAT.json that twin was written before: the same store, with no record form
+// the twin does not know and nothing else changed.
+func formatAgrees(live, twin []byte) bool {
+	var l, t storeFormat
+	if json.Unmarshal(live, &l) != nil || json.Unmarshal(twin, &t) != nil || l.StoreFormatVersion > t.StoreFormatVersion {
+		return false
+	}
+	if !supportedStoreFormat(l.StoreFormatVersion) || slices.ContainsFunc(l.Features, func(f string) bool { return f != handoffFeature && !slices.Contains(t.Features, f) }) {
+		return false
+	}
+	return l.StoreID == t.StoreID && l.CDCFormatVersion == t.CDCFormatVersion && l.HashAlgorithm == t.HashAlgorithm
+}
+
+// refreshFormatTwin gives a store that is protected now, or was written by a build that knows no twin, a current one, and a store
+// whose FORMAT.json is not one the twin's content. The caller owns the store.
+func refreshFormatTwin(root string) error {
+	path := filepath.Join(root, "FORMAT.json")
+	live, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var f storeFormat
+	twin := readFormatTwin(root)
+	if err := json.Unmarshal(live, &f); err != nil {
+		if twin == nil {
+			return fmt.Errorf("FORMAT.json: %w", err)
+		}
+		log.Printf("zeros3: FORMAT.json was damaged (%v): restored from the copy in %s", err, protLocalDir)
+		return errors.Join(writeFileDurable(filepath.Join(root, "tmp"), path, twin), syncDir(root))
+	}
+	if bytes.Equal(live, twin) {
+		return nil
+	}
+	if twin != nil {
+		var t storeFormat
+		if json.Unmarshal(twin, &t) == nil && t.StoreID != f.StoreID {
+			return errors.New("FORMAT.json and its copy name different stores")
+		}
+	}
+	return writeFormatTwin(root, live)
+}
+
+// ---- the generation as a source --------------------------------------------------------------------------------------
+
+type mendSource struct {
+	g    *protGeneration
+	ents []protMetaEnt
+	r    *protPieceReader
+}
+
+// openMendSource reads the newest generation's table in the places of p.
+func openMendSource(p *protPlaces) (*mendSource, error) {
+	mp, err := protMetaPlaces(p, false)
+	if err != nil {
+		return nil, err
+	}
+	gens, err := scanProtGens(mp)
+	if err != nil {
+		return nil, err
+	}
+	if gens.newest == nil {
+		return nil, errMendNoSource
+	}
+	sets, err := scanProtSets(mp)
+	if err != nil {
+		return nil, err
+	}
+	src := &mendSource{g: gens.newest, r: newProtPieceReader(gens.newest, sets, mp)}
+	if src.ents, err = src.r.table(); err != nil {
+		src.r.close()
+		return nil, err
+	}
+	return src, nil
+}
+
+func (src *mendSource) at(rel string) *protMetaEnt {
+	i, ok := slices.BinarySearchFunc(src.ents, rel, func(e protMetaEnt, rel string) int { return strings.Compare(e.path, rel) })
+	if !ok || src.ents[i].kind != protEntFile {
+		return nil
+	}
+	return &src.ents[i]
+}
+
+// bytes returns a small file as the generation has it.
+func (src *mendSource) bytes(e *protMetaEnt) ([]byte, error) {
+	v := &mendView{size: e.size, src: src}
+	off := int64(0)
+	for _, r := range e.rows {
+		v.patch = append(v.patch, mendPatch{off: off, n: r.n, row: r})
+		off += r.n
+	}
+	b := make([]byte, e.size)
+	if _, err := v.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	return b, nil
+}
+
+// openMendPlaces finds where a store's generation is, also when PROTECT.json is the damage: beside the store there is only one
+// place, and for lost domains the operator names them.
+func openMendPlaces(root string, domains []string) (*protPlaces, error) {
+	if len(domains) > 0 {
+		p, _, err := protRestorePlaces(domains, "")
+		return p, err
+	}
+	cfg, err := readProtectConfig(root)
+	if err == nil && cfg != nil {
+		if !cfg.generations() {
+			return nil, errMendNoSource
+		}
+		return openProtPlaces(root, cfg, false)
+	}
+	if dir := filepath.Join(root, protLocalDir); protExists(filepath.Join(dir, protMetaDir)) {
+		return &protPlaces{all: []protPlace{{dir: dir, local: true}}, beside: true}, nil
+	}
+	return nil, cmp.Or(err, errMendNoSource)
+}
+
+// mendPatch is a range of a file to be taken from the generation: n bytes from skip on of the piece row.
+type mendPatch struct {
+	off, n, skip int64
+	row          protMetaRow
+}
+
+// mendView is a file as it would be with its patches. f is nil for a file that is gone.
+type mendView struct {
+	f     *os.File
+	size  int64
+	patch []mendPatch // ascending, disjoint
+	src   *mendSource
+	last  protMetaRow // the piece in buf
+	buf   []byte
+}
+
+func (v *mendView) piece(p mendPatch) ([]byte, error) {
+	if p.row.pack == 0 {
+		return make([]byte, p.n), nil
+	}
+	if v.buf == nil || v.last != p.row {
+		b, err := v.src.r.piece(p.row.pack, p.row.sum)
+		if err == nil && int64(len(b)) != p.row.n {
+			err = errProtTable
+		}
+		if err != nil {
+			return nil, err
+		}
+		v.buf, v.last = b, p.row
+	}
+	return v.buf[p.skip : p.skip+p.n], nil
+}
+
+func (v *mendView) ReadAt(b []byte, off int64) (int, error) {
+	n := 0
+	for n < len(b) && off < v.size {
+		to := v.size
+		i, _ := slices.BinarySearchFunc(v.patch, off, func(p mendPatch, off int64) int { return cmp.Compare(p.off+p.n-1, off) })
+		if i < len(v.patch) && v.patch[i].off <= off {
+			p := v.patch[i]
+			k := 0
+			if p.row.pack == 0 {
+				k = int(min(int64(len(b)-n), p.off+p.n-off))
+				clear(b[n : n+k])
+			} else {
+				data, err := v.piece(p)
+				if err != nil {
+					return n, err
+				}
+				k = copy(b[n:], data[off-p.off:])
+			}
+			n, off = n+k, off+int64(k)
+			continue
+		}
+		if i < len(v.patch) {
+			to = v.patch[i].off
+		}
+		if v.f == nil {
+			return n, io.ErrUnexpectedEOF
+		}
+		k, err := v.f.ReadAt(b[n:n+int(min(int64(len(b)-n), to-off))], off)
+		n, off = n+k, off+int64(k)
+		if err == io.EOF && k == 0 {
+			err = io.ErrUnexpectedEOF
+		}
+		if err != nil && err != io.EOF {
+			return n, err
+		}
+	}
+	if n < len(b) {
+		return n, io.EOF
+	}
+	return n, nil
+}
+
+// ---- judging a file -------------------------------------------------------------------------------------------------
+
+// mendGrows: files that are only appended to, so that bytes below an earlier end never change under one name.
+func mendGrows(rel string) bool {
+	_, _, seg := parseSegName(filepath.Base(rel))
+	return strings.HasPrefix(rel, segDirName+"/") && seg || strings.HasPrefix(rel, volumesDir+"/") && strings.HasSuffix(rel, volLogExt) ||
+		strings.HasPrefix(rel, "bodies/"+agDirName+"/") && strings.HasSuffix(rel, agSuffix)
+}
+
+// mendMayDiffer: files that are replaced whole by newer ones of the same name, so that an older state is not what is lost.
+func mendMayDiffer(rel string) bool { return strings.HasPrefix(rel, "representations/") }
+
+// mendJudge decides from a file's own bytes whether it is what was written under its name; an append-only one must be sound
+// up to need. errMendUnknown: they cannot tell.
+func mendJudge(rel string, r io.ReaderAt, size, need int64) error {
+	top, _, _ := strings.Cut(rel, "/")
+	base := filepath.Base(rel)
+	stem, ext := base, filepath.Ext(base)
+	stem = strings.TrimSuffix(stem, ext)
+	sec := io.NewSectionReader(r, 0, size)
+	whole := func(limit int64) ([]byte, error) {
+		if size > limit {
+			return nil, fmt.Errorf("%d bytes are more than such a file has", size)
+		}
+		b := make([]byte, size)
+		_, err := io.ReadFull(sec, b)
+		return b, err
+	}
+	named := func(ok bool, err error) error {
+		if err == nil && !ok {
+			err = errors.New("it was written under another name")
+		}
+		return err
+	}
+	switch {
+	case isLowerHex(base, 64): // chunks, snapshot pages, multipart pages
+		h := sha256.New()
+		if _, err := io.Copy(h, sec); err != nil {
+			return err
+		}
+		return named(hex.EncodeToString(h.Sum(nil)) == base, nil)
+	case top == "snapshots":
+		b, err := whole(maxSnapshotPayload + snapshotHeaderSize + 4)
+		if err != nil {
+			return err
+		}
+		if isSnapCatalog(b) {
+			c, err := parseSnapCatalog(b)
+			return named(err == nil && c.id == stem, err)
+		}
+		if bytes.HasPrefix(b, []byte(snapshotPagesMagic)) {
+			i, err := decodeSnapshotPageIndex(b)
+			if err != nil {
+				return err
+			}
+			b = i.head
+		}
+		d, err := decodeSnapshotDescriptor(b)
+		return named(err == nil && d.SnapshotID == stem, err)
+	case (top == volumesDir || top == fileTreesDir) && ext == volRootExt:
+		b, err := whole(64 << 20)
+		if err != nil {
+			return err
+		}
+		var id string
+		var gen uint64
+		if top == volumesDir {
+			var v *VolumeRoot
+			if v, err = parseVolumeRoot(b); err == nil {
+				id, gen = v.Volume, v.Gen
+			}
+		} else {
+			var t *FileTreeRoot
+			if t, err = parseFileTreeRoot(b); err == nil {
+				id, gen = t.Tree, t.Gen
+			}
+		}
+		return named(rel == fmt.Sprintf("%s/%s/%016x%s", top, id, gen, ext), err)
+	case top == volumesDir && ext == volLogExt:
+		b, err := whole(1 << 32)
+		if err != nil {
+			return err
+		}
+		n, ok := volLogPrefix(b, strings.Split(rel, "/")[1])
+		if !ok || int64(n) < need {
+			return errVolumeLog
+		}
+		return named(fmt.Sprintf("%016x", binary.LittleEndian.Uint64(b[32:])) == stem, nil)
+	case top == "representations" && ext == ".root":
+		b, err := whole(repMaxRootSize)
+		if err != nil {
+			return err
+		}
+		root, err := unmarshalRepRoot(b)
+		return named(err == nil && root.ManifestUUID == stem, err)
+	case top == "bodies" && ext == ".body":
+		b, err := whole(authMaxRecord)
+		if err != nil {
+			return err
+		}
+		rec, err := unmarshalAuthRecord(b)
+		return named(err == nil && hex.EncodeToString(rec.SHA[:]) == stem, err)
+	case top == "bodies" && ext == agSuffix:
+		b, err := whole(1 << 32)
+		if err != nil {
+			return err
+		}
+		seq, err := strconv.ParseUint(stem, 16, 64)
+		if err != nil || len(b) < agHeaderLen || !bytes.Equal(b[:agHeaderLen], agHeader(seq)) {
+			return fmt.Errorf("%w: header", errAG)
+		}
+		if _, end, sealed, damaged := agScan(b, seq, agHeaderLen); len(damaged) > 0 || end < need && !sealed {
+			return fmt.Errorf("%w: %s", errAG, strings.Join(damaged, ", "))
+		} else if sealed && (end != size-agTrailerLen || string(b[size-4:]) != agTrailMagic) {
+			return fmt.Errorf("%w: trailer", errAG)
+		}
+		return nil
+	case top == segDirName && need >= 0:
+		_, v2, ok := parseSegName(base)
+		if !ok {
+			return errMendUnknown
+		}
+		sc := segScan{size: size}
+		if err := scanSegmentRecords(r, v2, &sc); err != nil {
+			return err
+		}
+		if sc.badHdr || sc.valid < need {
+			return fmt.Errorf("records are damaged from offset %d on", sc.valid)
+		}
+		return nil
+	case strings.HasPrefix(rel, "journal/"+journalHistoryDir+"/"): // its last 32 bytes are the digest of the others
+		if size < 32 {
+			return errSealedHistory
+		}
+		h := sha256.New()
+		sum := make([]byte, 32)
+		if _, err := io.CopyN(h, sec, size-32); err != nil {
+			return err
+		}
+		if _, err := io.ReadFull(sec, sum); err != nil || !bytes.Equal(h.Sum(nil), sum) {
+			return cmp.Or(err, error(sealDamage("%s: trailer digest mismatch", base)))
+		}
+		return nil
+	case rel == "journal/"+journalSealDesc:
+		b, err := whole(sealMaxDescBytes)
+		if err == nil {
+			_, err = decodeSealDesc(b)
+		}
+		return err
+	case rel == protConfigName:
+		b, err := whole(1 << 20)
+		if err != nil {
+			return err
+		}
+		var c protectConfig
+		if err := json.Unmarshal(b, &c); err != nil {
+			return err
+		}
+		return c.validate()
+	case ext == ".json": // a manifest's digest is in the journal; markers and policies have none
+		b, err := whole(1 << 30)
+		if err == nil && top != "manifests" && !json.Valid(b) {
+			err = errors.New("not JSON")
+		}
+		return cmp.Or(err, errMendUnknown)
+	}
+	return errMendUnknown
+}
+
+// ---- the run --------------------------------------------------------------------------------------------------------
+
+type mendOptions struct {
+	apply   bool
+	missing bool                  // put back roots that are gone
+	payload bool                  // and content that is gone (the live closure lacks something)
+	only    func(rel string) bool // nil: every covered file
+	live    *Store                // the store is open in this process; to apply, its caller keeps maintenance out
+	pace    func() error          // nil, or run between files
+}
+
+type mendReport struct {
+	Seq         uint64   `json:"generation"`
+	Created     string   `json:"created"`
+	Files       int      `json:"files_checked"`
+	Bytes       int64    `json:"bytes_checked"`
+	Damaged     []string `json:"damaged,omitempty"`
+	Mended      []string `json:"mended,omitempty"`
+	MendedBytes int64    `json:"mended_bytes"`
+	Unrepaired  []string `json:"unrepaired,omitempty"` // damaged, with the reason nothing was written
+	// Absent are roots the generation has and the store has not. They were deleted since, or lost.
+	Absent   []string `json:"roots_deleted_or_lost,omitempty"`
+	Restored []string `json:"put_back,omitempty"`
+	Micros   int64    `json:"us"`
+	gone     []string // absent files that hold content
+	put      []string // all of Restored
+	broken   []string // paths of Damaged, all of them
+}
+
+func (rep *mendReport) list(to *[]string, s string) {
+	if len(*to) < mendListMax {
+		*to = append(*to, s)
+	} else if len(*to) == mendListMax {
+		*to = append(*to, "and more")
+	}
+}
+
+// damaged records a damaged file.
+func (rep *mendReport) damaged(rel, why string) {
+	rep.broken = append(rep.broken, rel)
+	rep.list(&rep.Damaged, rel+": "+why)
+}
+
+type mender struct {
+	root string
+	src  *mendSource
+	opt  mendOptions
+	rep  *mendReport
+	buf  []byte
+}
+
+// mendRun judges the covered files of the store at root and, with apply, mends them from the newest generation in p.
+// The caller owns the store.
+func mendRun(root string, p *protPlaces, opt mendOptions) (*mendReport, error) {
+	start := time.Now()
+	src, err := openMendSource(p)
+	if err != nil {
+		return nil, err
+	}
+	defer src.r.close()
+	rep := &mendReport{Seq: src.g.Seq, Created: src.g.Created}
+	defer func() { rep.Micros = time.Since(start).Microseconds() }()
+	m := &mender{root: root, src: src, opt: opt, rep: rep, buf: make([]byte, protMetaPiece)}
+	if err := m.format(); err != nil {
+		return rep, err
+	}
+	if err := m.journal(); err != nil {
+		return rep, err
+	}
+	for i := range src.ents {
+		e := &src.ents[i]
+		if e.kind != protEntFile || e.path == "FORMAT.json" || e.path == "journal/visibility.log" || e.path == "journal/"+journalSealDesc ||
+			strings.HasPrefix(e.path, "journal/"+journalHistoryDir+"/") || opt.only != nil && !opt.only(e.path) ||
+			opt.live != nil && strings.HasSuffix(e.path, volLogExt) { // a session reuses a retired log's file
+			continue
+		}
+		if err := m.file(e); err != nil {
+			return rep, err
+		}
+		if opt.pace != nil {
+			if err := opt.pace(); err != nil {
+				return rep, err
+			}
+		}
+	}
+	return rep, nil
+}
+
+// mendStore is mendRun for a store that is not open, which the caller has locked.
+func mendStore(root string, domains []string, opt mendOptions) (*mendReport, error) {
+	p, err := openMendPlaces(root, domains)
+	if err != nil {
+		return nil, err
+	}
+	defer p.close()
+	return mendRun(root, p, opt)
+}
+
+func (s *Store) mendFrom(p *protPlaces, opt mendOptions) (*mendReport, error) {
+	return mendRun(s.root, p, opt)
+}
+
+func (m *mender) format() error {
+	if m.opt.only != nil && !m.opt.only("FORMAT.json") {
+		return nil
+	}
+	if s := m.opt.live; s != nil {
+		s.formatMu.Lock()
+		defer s.formatMu.Unlock()
+	}
+	path := filepath.Join(m.root, "FORMAT.json")
+	live, err := os.ReadFile(path)
+	twin := readFormatTwin(m.root)
+	m.rep.Files++
+	m.rep.Bytes += int64(len(live))
+	var f storeFormat
+	why := err
+	if err == nil {
+		why = json.Unmarshal(live, &f)
+	}
+	switch {
+	case twin == nil && why == nil:
+	case twin == nil:
+		m.rep.damaged("FORMAT.json", why.Error())
+		m.rep.list(&m.rep.Unrepaired, "FORMAT.json: its copy is damaged or was never written")
+	case why == nil && formatAgrees(live, twin):
+	default:
+		m.rep.damaged("FORMAT.json", cmp.Or(why, errors.New("it differs from its copy")).Error())
+		if m.opt.apply {
+			if err := writeFileDurable(filepath.Join(m.root, "tmp"), path, twin); err != nil {
+				return err
+			}
+			if err := syncDir(m.root); err != nil {
+				return err
+			}
+			m.rep.list(&m.rep.Mended, "FORMAT.json")
+			m.rep.MendedBytes += int64(len(twin))
+		}
+		live = twin
+	}
+	if json.Unmarshal(live, &f) == nil && f.StoreID != m.src.g.StoreID {
+		return fmt.Errorf("protect: the generation is of store %s, this one is %s", m.src.g.StoreID, f.StoreID)
+	}
+	return nil
+}
+
+// compare lists the ranges at or above from that differ from the generation's bytes, or cannot be read.
+func (m *mender) compare(f *os.File, size int64, e *protMetaEnt, from int64) (patch []mendPatch, err error) {
+	off := int64(0)
+	for _, r := range e.rows {
+		lo, hi := max(off, from), off+r.n
+		for at := lo; at < hi; {
+			n := min(hi-at, protMetaPiece)
+			b := m.buf[:n]
+			same := f != nil && at+n <= size
+			if same {
+				_, err := f.ReadAt(b, at)
+				same = err == nil
+				m.rep.Bytes += n
+			}
+			switch {
+			case !same:
+			case r.pack == 0:
+				same = allZero(b)
+			case at == off && n == r.n:
+				same = sha256.Sum256(b) == r.sum
+			default:
+				want, err := m.src.r.piece(r.pack, r.sum)
+				if err != nil || int64(len(want)) != r.n {
+					return nil, cmp.Or(err, errProtTable)
+				}
+				same = bytes.Equal(b, want[at-off:])
+			}
+			if !same {
+				patch = append(patch, mendPatch{off: at, n: n, skip: at - off, row: r})
+			}
+			at += n
+		}
+		off = hi
+	}
+	return patch, nil
+}
+
+func (m *mender) open(rel string) (f *os.File, size int64, err error) {
+	flags := os.O_RDONLY
+	if m.opt.apply {
+		flags = os.O_RDWR
+	}
+	if f, err = os.OpenFile(filepath.Join(m.root, rel), flags, 0); err != nil {
+		if os.IsNotExist(err) {
+			err = nil
+		}
+		return nil, 0, err
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, 0, err
+	}
+	return f, fi.Size(), nil
+}
+
+// file judges one file and mends it.
+func (m *mender) file(e *protMetaEnt) error {
+	f, size, err := m.open(e.path)
+	if err != nil {
+		return err
+	}
+	if f == nil {
+		return m.absent(e)
+	}
+	defer f.Close()
+	m.rep.Files++
+	patch, err := m.compare(f, size, e, 0)
+	if err != nil {
+		return err
+	}
+	grows := mendGrows(e.path)
+	if len(patch) == 0 && (size == e.size || grows && size > e.size) {
+		return nil
+	}
+	need := int64(0)
+	if grows {
+		if need = e.size; mendNameReused(e.path) { // shorter and sound: another file of that name
+			need = min(need, size)
+		}
+	}
+	why := mendJudge(e.path, f, size, need)
+	if why == nil {
+		return nil // written since
+	}
+	if e.path == tierPolicyFileName && errors.Is(why, errMendUnknown) {
+		return nil // replaced at will, and still readable
+	}
+	if errors.Is(why, errMendUnknown) {
+		why = errors.New("it never changes, and differs from the generation's")
+	}
+	m.rep.damaged(e.path, why.Error())
+	if fi, err := f.Stat(); mendMayDiffer(e.path) && (err != nil || protStatEnt(e.path, fi).ino != e.ino) {
+		m.rep.list(&m.rep.Unrepaired, e.path+": it was replaced since the generation")
+		return nil
+	}
+	v := &mendView{f: f, size: e.size, patch: patch, src: m.src}
+	if grows {
+		v.size = max(size, e.size)
+		if m.opt.live != nil && size < e.size {
+			m.rep.list(&m.rep.Unrepaired, e.path+": it is shorter than it was, and in use")
+			return nil
+		}
+		if ok, err := m.keeps(e.path, f, size, v); err != nil || !ok {
+			m.rep.list(&m.rep.Unrepaired, e.path+": it has sound records that the generation's file of that name has not")
+			return err
+		}
+	}
+	if why = mendJudge(e.path, v, v.size, need); why != nil && !errors.Is(why, errMendUnknown) {
+		m.rep.list(&m.rep.Unrepaired, e.path+": also with the generation's bytes: "+why.Error())
+		return nil
+	}
+	if err := m.write(e, f, v); err != nil || !grows || m.opt.live != nil {
+		return err
+	}
+	if why = mendJudge(e.path, v, v.size, v.size); why != nil {
+		m.rep.list(&m.rep.Unrepaired, e.path+": after the generation's end at "+strconv.FormatInt(e.size, 10)+": "+why.Error())
+	}
+	return nil
+}
+
+// mendNameReused: names that a later file may have had again. Segments were numbered from 1 after each open that found none, until DF201.
+func mendNameReused(rel string) bool {
+	seq, _, ok := parseSegName(filepath.Base(rel))
+	return strings.HasPrefix(rel, "bodies/") || ok && seq < 1<<40
+}
+
+// keeps reports that the patches of an append-only file take away nothing that proves itself: v has every sound record of the file, where it
+// is. Under a name that may have been used again something must show that they are one file.
+func (m *mender) keeps(rel string, f *os.File, size int64, v *mendView) (bool, error) {
+	var sound [][2]int64
+	base := filepath.Base(rel)
+	switch _, v2, seg := parseSegName(base); {
+	case seg:
+		sc := segScan{size: size}
+		if err := scanSegmentRecords(f, v2, &sc); err == nil {
+			sound = append(sound, [2]int64{0, sc.valid})
+		}
+	default:
+		b := make([]byte, size)
+		if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+			break // an unreadable sector: judged by what follows
+		}
+		if strings.HasSuffix(rel, volLogExt) {
+			n, _ := volLogPrefix(b, strings.Split(rel, "/")[1])
+			sound = append(sound, [2]int64{0, int64(n)})
+			break
+		}
+		seq, _ := strconv.ParseUint(strings.TrimSuffix(base, agSuffix), 16, 64)
+		ents, _, _, _ := agScan(b, seq, min(agHeaderLen, size))
+		for _, x := range ents {
+			sound = append(sound, [2]int64{x.loc.off, x.loc.off + x.loc.n})
+		}
+	}
+	for _, x := range sound {
+		if same, err := sameRange(f, v, x[0], x[1]); err != nil || !same {
+			return false, err
+		}
+	}
+	if !mendNameReused(rel) || len(sound) > 0 && sound[0][1] > packHeaderSize {
+		return true, nil
+	}
+	// Damaged at its start. A publication unit holds frames of the journal, with their sequences and new identities: one that both files have,
+	// outside every patch, was written once.
+	if _, v2, ok := parseSegName(base); ok {
+		sc := segScan{size: v.size}
+		if err := scanSegmentRecords(v, v2, &sc); err != nil {
+			return false, err
+		}
+		for _, i := range sc.units {
+			lo := int64(sc.entries[i].off)
+			hi := lo + int64(sc.entries[i].stored)
+			if hi <= size && !slices.ContainsFunc(v.patch, func(p mendPatch) bool { return p.off < hi && lo < p.off+p.n }) {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
+}
+
+// sameRange compares two files in [lo, hi).
+func sameRange(a, b io.ReaderAt, lo, hi int64) (bool, error) {
+	x, y := make([]byte, protMetaPiece), make([]byte, protMetaPiece)
+	for ; lo < hi; lo += protMetaPiece {
+		n := min(hi-lo, protMetaPiece)
+		if _, err := a.ReadAt(x[:n], lo); err != nil && err != io.EOF {
+			return false, err
+		}
+		if _, err := b.ReadAt(y[:n], lo); err != nil && err != io.EOF {
+			return false, err
+		}
+		if !bytes.Equal(x[:n], y[:n]) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// write puts the patches of v, which was judged, into the file, or the whole of a file that is gone in its place.
+func (m *mender) write(e *protMetaEnt, f *os.File, v *mendView) error {
+	if !m.opt.apply {
+		return nil
+	}
+	fireTestHook(hookMendBeforeWrite)
+	path := filepath.Join(m.root, e.path)
+	n := int64(0)
+	if f != nil {
+		for _, p := range v.patch {
+			for at := int64(0); at < p.n; {
+				b, err := v.piece(mendPatch{p.off + at, min(p.n-at, protMetaPiece), p.skip + at, p.row})
+				if err == nil {
+					_, err = f.WriteAt(b, p.off+at)
+				}
+				if err != nil {
+					return fmt.Errorf("mending %s: %w", e.path, err)
+				}
+				at, n = at+int64(len(b)), n+int64(len(b))
+			}
+			fireTestHook(hookMendWritten)
+		}
+		grows := mendGrows(e.path) || e.path == "journal/visibility.log" // and may have grown since it was judged
+		if fi, err := f.Stat(); err != nil {
+			return err
+		} else if fi.Size() > v.size && !grows {
+			if err := f.Truncate(v.size); err != nil {
+				return err
+			}
+		}
+		if err := f.Sync(); err != nil {
+			return fmt.Errorf("mending %s: %w", e.path, err)
+		}
+		if left, err := m.compare(f, v.size, e, firstOff(v.patch)); err != nil || len(left) > 0 {
+			return cmp.Or(err, fmt.Errorf("mending %s: what was written does not read back", e.path))
+		}
+		if v.size == e.size && !grows { // the same file again, also to the next generation
+			os.Chtimes(path, time.Unix(0, e.mtime), time.Unix(0, e.mtime))
+		}
+		m.rep.list(&m.rep.Mended, e.path)
+		m.rep.MendedBytes += n
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Join(m.root, "tmp"), "mend-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	defer tmp.Close()
+	if n, err = io.Copy(tmp, io.NewSectionReader(v, 0, v.size)); err != nil {
+		return err
+	}
+	if err := errors.Join(tmp.Chmod(fs.FileMode(e.mode)|0o600), tmp.Sync(), os.Chtimes(tmp.Name(), time.Unix(0, e.mtime), time.Unix(0, e.mtime))); err != nil {
+		return err
+	}
+	if err := os.Link(tmp.Name(), path); err != nil { // never over a file that came meanwhile
+		return err
+	}
+	m.rep.put = append(m.rep.put, e.path)
+	m.rep.list(&m.rep.Restored, e.path)
+	m.rep.MendedBytes += n
+	return errors.Join(syncDir(filepath.Dir(path)), syncDir(filepath.Dir(filepath.Dir(path))))
+}
+
+func firstOff(p []mendPatch) int64 {
+	if len(p) == 0 {
+		return math.MaxInt64
+	}
+	return p[0].off
+}
+
+// absent decides about a file the generation has and the store has not.
+func (m *mender) absent(e *protMetaEnt) error {
+	top, rest, _ := strings.Cut(e.path, "/")
+	put := false
+	switch top {
+	case "journal": // the keys: nothing deletes them
+		put = !strings.HasPrefix(rest, journalPartPagesDir+"/")
+		if !put {
+			m.rep.gone = append(m.rep.gone, e.path)
+			put = m.opt.payload
+		}
+	case protConfigName: // only beside the store; in domains the owner's inode is a part of it
+		put = !protExists(filepath.Join(m.root, protConfigName)) && protExists(filepath.Join(m.root, protLocalDir, protMetaDir))
+	case "snapshots", tierPolicyFileName:
+		m.rep.list(&m.rep.Absent, e.path)
+		put = m.opt.missing
+	case volumesDir, fileTreesDir:
+		if !m.newest(e.path) {
+			return nil // retired by a newer generation, or by its retention
+		}
+		m.rep.list(&m.rep.Absent, e.path)
+		put = m.opt.missing
+	case "representations":
+		return nil // optional
+	case "tiers": // another file system may not be mounted
+		m.rep.list(&m.rep.Absent, e.path)
+	default:
+		m.rep.gone = append(m.rep.gone, e.path)
+		put = m.opt.payload
+	}
+	if !put || m.opt.live != nil {
+		return nil
+	}
+	v := &mendView{size: e.size, src: m.src}
+	var err error
+	if v.patch, err = m.compare(nil, 0, e, 0); err != nil {
+		return err
+	}
+	if why := mendJudge(e.path, v, v.size, v.size); why != nil && !errors.Is(why, errMendUnknown) {
+		m.rep.list(&m.rep.Unrepaired, e.path+": gone, and the generation's copy fails its check: "+why.Error())
+		return nil
+	}
+	return m.write(e, nil, v)
+}
+
+// newest reports that the volume or tree has nothing as new as rel in the store.
+func (m *mender) newest(rel string) bool {
+	ents, _ := os.ReadDir(filepath.Join(m.root, filepath.Dir(rel)))
+	return !slices.ContainsFunc(ents, func(d fs.DirEntry) bool {
+		return strings.HasSuffix(d.Name(), volRootExt) && strings.TrimSuffix(d.Name(), volRootExt) >= strings.TrimSuffix(filepath.Base(rel), filepath.Ext(rel))
+	})
+}
+
+// journal judges and mends the sealed history, its descriptor and the raw frames behind it.
+func (m *mender) journal() error {
+	if m.opt.only != nil && !m.opt.only("journal/visibility.log") {
+		return nil
+	}
+	const raw = "journal/visibility.log"
+	e := m.src.at(raw)
+	if e == nil {
+		return nil
+	}
+	unrepaired := func(rel string, err error) error {
+		m.rep.damaged(rel, err.Error())
+		m.rep.list(&m.rep.Unrepaired, rel+": the generation does not bring it back")
+		return nil
+	}
+	f, size, err := m.open(raw)
+	if err != nil {
+		return err
+	}
+	if f != nil {
+		defer f.Close()
+	}
+	if s := m.opt.live; s != nil {
+		if f == nil {
+			return unrepaired(raw, fs.ErrNotExist)
+		}
+		s.sealMu.Lock() // the sealed end stays where it is
+		defer s.sealMu.Unlock()
+		s.journal.mu.Lock()
+		size = s.journal.writeOffset
+		s.journal.mu.Unlock()
+	}
+	// What was sealed since the generation is in it as raw frames.
+	unsealed := func(rel string, err error) error {
+		ok, uerr := m.unseal(e, f, size)
+		if uerr != nil {
+			return uerr
+		}
+		if ok {
+			m.rep.damaged(rel, err.Error())
+			if m.opt.apply {
+				m.rep.list(&m.rep.Mended, raw+", as before its last seal, in place of "+rel)
+			}
+			return nil
+		}
+		if m.opt.live != nil {
+			m.rep.damaged(rel, err.Error())
+			m.rep.list(&m.rep.Unrepaired, rel+": this may need the server stopped: the next start, or `protect repair`, tries it")
+			return nil
+		}
+		return unrepaired(rel, err)
+	}
+	// The descriptor. A missing one is damage only if the log's first bytes were retired.
+	const descRel = "journal/" + journalSealDesc
+	var d *sealDesc
+	desc, derr := os.ReadFile(filepath.Join(m.root, descRel))
+	de := m.src.at(descRel)
+	if derr == nil {
+		d, derr = decodeSealDesc(desc)
+		m.rep.Files++
+		m.rep.Bytes += int64(len(desc))
+	} else if os.IsNotExist(derr) {
+		if f == nil && de == nil || f != nil && !journalStartRetired(f, size) {
+			derr = nil
+		}
+	}
+	var dv *mendView
+	if derr != nil {
+		if de == nil {
+			return unsealed(descRel, derr)
+		}
+		dv = &mendView{size: de.size, src: m.src}
+		if dv.patch, err = m.compare(nil, 0, de, 0); err != nil {
+			return err
+		}
+		b := make([]byte, de.size)
+		if _, err := dv.ReadAt(b, 0); err != nil && err != io.EOF {
+			return err
+		}
+		if d, err = decodeSealDesc(b); err != nil {
+			return unsealed(descRel, err)
+		}
+		// It is the one that is lost if the frames behind its end go on from it: judged below.
+	}
+	start, prev := int64(0), uint64(0)
+	type histFix struct {
+		e *protMetaEnt
+		f *os.File
+		v *mendView
+	}
+	var fixes []histFix
+	defer func() {
+		for _, x := range fixes {
+			if x.f != nil {
+				x.f.Close()
+			}
+		}
+	}()
+	if d != nil {
+		if d.Store != storeTag(m.src.g.StoreID) {
+			return unrepaired(descRel, errors.New("it is of another store"))
+		}
+		start, prev = d.End, d.LastSeq
+		buf := make([]byte, 1<<20)
+		for _, meta := range d.Segs {
+			rel := "journal/" + journalHistoryDir + "/" + meta.name()
+			m.rep.Files++
+			m.rep.Bytes += meta.Size
+			why := (&sealSegRef{meta: meta, path: filepath.Join(m.root, rel)}).verify(buf)
+			if why == nil {
+				continue
+			}
+			he := m.src.at(rel)
+			if he == nil || he.size != meta.Size {
+				return unsealed(rel, why)
+			}
+			hf, hsize, err := m.open(rel)
+			if err != nil {
+				return err
+			}
+			v := &mendView{f: hf, size: he.size, src: m.src}
+			fixes = append(fixes, histFix{he, hf, v})
+			if v.patch, err = m.compare(hf, hsize, he, 0); err != nil {
+				return err
+			}
+			h := sha256.New()
+			if _, err := io.Copy(h, io.NewSectionReader(v, 0, v.size)); err != nil || !bytes.Equal(h.Sum(nil), meta.SHA[:]) {
+				return unsealed(rel, why)
+			}
+			m.rep.damaged(rel, why.Error())
+		}
+	}
+	grouped := false
+	scan := func(r io.ReaderAt, end int64) (sc journalScan, err error) {
+		var magic [4]byte
+		if _, err := r.ReadAt(magic[:], 0); start == 0 && err == nil && string(magic[:]) == journalGroupMagic {
+			grouped = true
+			if sc, _, _, err = scanJournalGroups(r, 0, end, 0, false, nil); err != nil {
+				sc = journalScan{Damage: &journalDamage{Offset: 0, Detail: err.Error()}}
+			}
+			return sc, nil
+		}
+		if end < start {
+			return journalScan{ValidEnd: end, Damage: &journalDamage{Offset: end, Detail: "journal: it ends below its sealed history"}}, nil
+		}
+		sc, _, err = scanJournalFrames(r, start, end, prev, false, nil)
+		if err != nil { // an unreadable sector
+			sc = journalScan{ValidEnd: start, Damage: &journalDamage{Offset: start, Detail: err.Error()}}
+		}
+		return sc, nil
+	}
+	m.rep.Files++
+	var live journalScan
+	if f != nil {
+		if live, err = scan(f, size); err != nil {
+			return err
+		}
+		m.rep.Bytes += max(0, size-start)
+	} else {
+		live.Damage = &journalDamage{Detail: "journal: the log is gone"}
+	}
+	// What a frame-wise sound log lacks below the generation's end was cut off.
+	if live.Damage == nil && live.ValidEnd < e.size && start < e.size {
+		live.Damage = &journalDamage{Offset: live.ValidEnd, Detail: fmt.Sprintf("journal: it ends at %d, and had frames up to %d", live.ValidEnd, e.size)}
+	}
+	fix := func() error {
+		for _, x := range fixes {
+			if err := m.write(x.e, x.f, x.v); err != nil {
+				return err
+			}
+		}
+		if dv != nil {
+			m.rep.damaged(descRel, derr.Error())
+			df, _, err := m.open(descRel)
+			if err != nil {
+				return err
+			}
+			if df != nil {
+				defer df.Close()
+			}
+			return m.write(de, df, dv)
+		}
+		return nil
+	}
+	if live.Damage == nil {
+		return fix()
+	}
+	v := &mendView{f: f, size: max(size, e.size), src: m.src}
+	if v.patch, err = m.compare(f, size, e, start); err != nil {
+		return err
+	}
+	got, err := scan(v, v.size)
+	if err != nil {
+		return err
+	}
+	if len(v.patch) == 0 || got.ValidEnd <= live.ValidEnd && f != nil || got.ValidEnd < e.size && got.Damage != nil {
+		if dv != nil || len(fixes) > 0 && got.ValidEnd <= start && got.Damage != nil {
+			return unsealed(cmp.Or(map[bool]string{true: descRel}[dv != nil], raw), errors.New(live.Damage.Detail))
+		}
+		if err := fix(); err != nil {
+			return err
+		}
+		if m.unacknowledged(live, f, size, start, prev, grouped) {
+			return nil // what an interrupted write leaves: the next open cuts it
+		}
+		return unrepaired(raw, errors.New(live.Damage.Detail))
+	}
+	if f != nil {
+		if same, err := sameRange(f, v, start, max(start, live.ValidEnd)); err != nil || !same { // as after a salvage
+			if err != nil {
+				return err
+			}
+			return unrepaired(raw, fmt.Errorf("%s; its sound frames are not the generation's", live.Damage.Detail))
+		}
+	}
+	if size < e.size && !grouped {
+		// Frames may have followed the generation. Only the watermark can say that there were none, or stop the open.
+		if w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName)); err != nil || w.Store != storeTag(m.src.g.StoreID) {
+			return unrepaired(raw, fmt.Errorf("%s; without its ack watermark nothing tells what followed", live.Damage.Detail))
+		}
+	}
+	m.rep.damaged(raw, live.Damage.Detail)
+	if err := fix(); err != nil {
+		return err
+	}
+	if err := m.write(e, f, v); err != nil {
+		return err
+	}
+	if got.Damage != nil && !m.unacknowledged(got, v, v.size, start, prev, grouped) {
+		m.rep.list(&m.rep.Unrepaired, raw+": after the generation's end at "+strconv.FormatInt(e.size, 10)+": "+got.Damage.Detail)
+	}
+	return nil
+}
+
+// unseal is the way back for history that was sealed, or folded, after the generation and is damaged: the generation holds the same
+// frames raw. A seal retires raw bytes only once its descriptor is durable, so the log with those bytes and the descriptor of the generation
+// (or none) is a state the store has been in, with all that was appended since behind it. A log open in this process keeps its state: offline only.
+func (m *mender) unseal(e *protMetaEnt, f *os.File, size int64) (bool, error) {
+	if m.opt.live != nil || f == nil || size < e.size {
+		return false, nil
+	}
+	start, prev := int64(0), uint64(0)
+	type part struct {
+		e *protMetaEnt
+		f *os.File
+		v *mendView
+	}
+	var parts []part
+	defer func() {
+		for _, p := range parts {
+			if p.f != nil {
+				p.f.Close()
+			}
+		}
+	}()
+	add := func(rel string) (*mendView, error) {
+		he := m.src.at(rel)
+		if he == nil {
+			return nil, nil
+		}
+		hf, hsize, err := m.open(rel)
+		if err != nil {
+			return nil, err
+		}
+		v := &mendView{f: hf, size: he.size, src: m.src}
+		parts = append(parts, part{he, hf, v})
+		v.patch, err = m.compare(hf, hsize, he, 0)
+		return v, err
+	}
+	descRel := "journal/" + journalSealDesc
+	if de := m.src.at(descRel); de != nil {
+		b, err := m.src.bytes(de)
+		if err != nil {
+			return false, err
+		}
+		d, err := decodeSealDesc(b)
+		if err != nil {
+			return false, nil
+		}
+		start, prev = d.End, d.LastSeq
+		for _, meta := range d.Segs {
+			v, err := add("journal/" + journalHistoryDir + "/" + meta.name())
+			if err != nil || v == nil {
+				return false, err
+			}
+			h := sha256.New()
+			if _, err := io.Copy(h, io.NewSectionReader(v, 0, v.size)); err != nil || !bytes.Equal(h.Sum(nil), meta.SHA[:]) {
+				return false, nil
+			}
+		}
+	}
+	v := &mendView{f: f, size: size, src: m.src}
+	var err error
+	if v.patch, err = m.compare(f, size, e, start); err != nil {
+		return false, err
+	}
+	var magic [4]byte
+	if _, err := v.ReadAt(magic[:], 0); start == 0 && (err != nil || string(magic[:]) == journalGroupMagic) {
+		return false, nil // grouped journals are never sealed
+	}
+	sc, _, err := scanJournalFrames(v, start, size, prev, false, nil)
+	if err != nil || sc.Damage != nil && !m.unacknowledged(sc, v, size, start, prev, false) {
+		return false, nil
+	}
+	// Only what the seal retired may differ: frames that are still raw are newer than the generation, or the same.
+	zero := int64(0)
+	for b := make([]byte, protPage); zero < size; zero += protPage {
+		if n, err := f.ReadAt(b, zero); err != nil && err != io.EOF || !allZero(b[:n]) {
+			break
+		}
+	}
+	if same, err := sameRange(f, v, min(size, zero+protPage), size); err != nil || !same {
+		return false, err
+	}
+	if !m.opt.apply {
+		return true, nil
+	}
+	n := len(m.rep.Mended)
+	for _, p := range parts {
+		if p.f != nil && len(p.v.patch) == 0 {
+			continue
+		}
+		if err := m.write(p.e, p.f, p.v); err != nil {
+			return false, err
+		}
+	}
+	if err := m.write(e, f, v); err != nil {
+		return false, err
+	}
+	m.rep.Mended = m.rep.Mended[:n]
+	// The commit point: from here on the raw frames count.
+	path := filepath.Join(m.root, descRel)
+	if de := m.src.at(descRel); de != nil {
+		b, err := m.src.bytes(de)
+		if err != nil {
+			return false, err
+		}
+		if err := writeFileDurable(filepath.Join(m.root, "tmp"), path, b); err != nil {
+			return false, err
+		}
+	} else if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return false, err
+	}
+	return true, syncDir(filepath.Dir(path))
+}
+
+// unacknowledged reports a tail the next open will cut by itself.
+func (m *mender) unacknowledged(sc journalScan, r io.ReaderAt, size, start int64, prev uint64, grouped bool) bool {
+	if f, ok := r.(*os.File); ok && f == nil || m.opt.live != nil {
+		return false
+	}
+	if grouped {
+		return sc.Damage.ambiguousTail()
+	}
+	w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName))
+	if err != nil || w.Store != storeTag(m.src.g.StoreID) {
+		return false
+	}
+	v, err := judgeTail(r, w, sc, start, prev)
+	return err == nil && v.Problem == nil && v.Discard
+}
+
+// journalStartRetired reports that the log begins with a hole, or with the zeros a copy makes of one.
+func journalStartRetired(f *os.File, size int64) bool {
+	b := make([]byte, journalHeaderSize)
+	_, err := f.ReadAt(b, 0)
+	return size >= int64(len(b)) && err == nil && allZero(b)
+}
+
+// protectCheckFiles judges the covered files and changes nothing. It may run beside a server, which appends, seals and retires
+// meanwhile: damage is what a second and third look find too.
+func protectCheckFiles(root string, domains []string) (rep *mendReport, err error) {
+	for try := range 3 {
+		time.Sleep(time.Duration(try) * 50 * time.Millisecond)
+		if rep, err = mendStore(root, domains, mendOptions{}); err == nil && len(rep.Damaged) == 0 {
+			break
+		}
+	}
+	return rep, err
+}
+
+// ---- opens ----------------------------------------------------------------------------------------------------------
+
+// mendForOpen is what an owner's failed open tries once: the files an open needs. It reports whether anything changed.
+func mendForOpen(root string, cause error) bool {
+	rep, err := mendStore(root, nil, mendOptions{apply: true, only: func(rel string) bool {
+		top, _, _ := strings.Cut(rel, "/")
+		return top == "FORMAT.json" || top == "journal" || top == segDirName || top == "tiers"
+	}})
+	if rep == nil || len(rep.Mended)+len(rep.put) == 0 {
+		return false
+	}
+	log.Printf("zeros3: the store did not open (%v): mended from metadata generation %d of %s: %s", cause, rep.Seq, rep.Created,
+		strings.Join(slices.Concat(rep.Mended, rep.Restored), ", "))
+	if err != nil || len(rep.Unrepaired) > 0 {
+		log.Printf("zeros3: not mended: %s %v", strings.Join(rep.Unrepaired, "; "), err)
+	}
+	return true
+}
+
+// mendSegment is asked before a recovery cuts a segment at a record that does not validate, or removes it.
+func mendSegment(root, name string) bool {
+	rel := segDirName + "/" + name
+	rep, err := mendStore(root, nil, mendOptions{apply: true, only: func(r string) bool { return r == rel }})
+	if err != nil || len(rep.Mended) == 0 {
+		return false
+	}
+	log.Printf("zeros3: segment %s had damaged records: mended from metadata generation %d of %s", name, rep.Seq, rep.Created)
+	return true
+}
+
+// ---- in a server ----------------------------------------------------------------------------------------------------
+
+// MendStatus is the part of HealStatus about files outside packs.
+type MendStatus struct {
+	Seq        uint64     `json:"generation"` // the newest one, 0: none yet
+	Created    string     `json:"created,omitempty"`
+	Checked    *time.Time `json:"checked,omitempty"` // when every covered file was last read
+	Files      int        `json:"files_checked"`
+	Bytes      int64      `json:"bytes_checked"`
+	Mended     int64      `json:"files_mended"` // since the server started
+	Recent     []string   `json:"recent,omitempty"`
+	Unrepaired []string   `json:"unrepaired,omitempty"`
+	CopyFaults []string   `json:"generation_faults,omitempty"` // the next pass writes it anew
+	Problem    string     `json:"problem,omitempty"`
+}
+
+// mendDue makes the metadata check due now, or as soon as what failed may be tried again.
+func (h *healer) mendDue(force bool) {
+	if h == nil || h.cfg == nil || !h.cfg.generations() {
+		return
+	}
+	h.mu.Lock()
+	now := time.Now()
+	if force || now.Sub(h.mendLast) >= mendRetry || len(h.mendSt.Unrepaired) == 0 && h.mendSt.Problem == "" && now.Sub(h.mendLast) >= time.Minute {
+		h.mendAt = now
+	}
+	h.mu.Unlock()
+	h.poke()
+}
+
+// mend checks the covered files, and mends what is damaged with maintenance kept out.
+func (h *healer) mend() {
+	s := h.s
+	look := func(only func(string) bool, apply bool) (rep *mendReport, chk *protMetaCheck, err error) {
+		p, err := openProtPlaces(s.root, h.cfg, false)
+		if err != nil {
+			return nil, nil, err
+		}
+		defer p.close()
+		if rep, err = s.mendFrom(p, mendOptions{apply: apply, live: s, only: only, pace: s.pacer(h.ctx, healDutyCheck)}); err == nil && !apply {
+			chk, err = protectMetaCheck(p)
+		}
+		return rep, chk, err
+	}
+	rep, chk, err := look(nil, false)
+	if h.ctx.Err() != nil {
+		return
+	}
+	if err != nil || len(rep.broken) > 0 { // a pass may have replaced the generation meanwhile
+		var only func(rel string) bool
+		if err == nil {
+			broken := map[string]bool{}
+			for _, rel := range rep.broken {
+				broken[rel] = true
+				broken["journal/visibility.log"] = broken["journal/visibility.log"] || strings.HasPrefix(rel, "journal/") // judged together
+			}
+			only = func(rel string) bool { return broken[rel] }
+		}
+		done := h.exclude()
+		var again *mendReport
+		again, _, err = look(only, true)
+		done()
+		if h.ctx.Err() != nil {
+			return
+		}
+		if err == nil && only != nil {
+			again.Files, again.Bytes = rep.Files, rep.Bytes
+		}
+		rep = again
+	}
+	if chk != nil && len(chk.Damaged)+len(chk.Unavailable) > 0 {
+		done := h.exclude()
+		s.protMetaFresh = true
+		done()
+	}
+	now := time.Now()
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	st := &h.mendSt
+	h.mendLast, h.mendAt = now, now.Add(mendCheckPeriod)
+	st.Problem, st.Unrepaired, st.CopyFaults = "", nil, nil
+	if errors.Is(err, errMendNoSource) { // the first pass has not run
+		h.mendAt = now.Add(mendRetry)
+		return
+	}
+	if err != nil {
+		st.Problem = err.Error()
+		h.mendAt = now.Add(mendRetry)
+		return
+	}
+	st.Seq, st.Created, st.Checked, st.Files, st.Bytes, st.Unrepaired = rep.Seq, rep.Created, &now, rep.Files, rep.Bytes, rep.Unrepaired
+	if chk != nil {
+		st.CopyFaults = slices.Concat(chk.Damaged, chk.Unavailable)
+	}
+	st.Mended += int64(len(rep.Mended))
+	for _, rel := range rep.Mended {
+		st.Recent = append(st.Recent, now.UTC().Format(time.RFC3339)+" "+rel)
+	}
+	st.Recent = st.Recent[max(0, len(st.Recent)-healRecentMax):]
+	if len(rep.Mended) > 0 {
+		log.Printf("zeros3: online repair: metadata mended from generation %d: %s (%d bytes)", rep.Seq, strings.Join(rep.Mended, ", "), rep.MendedBytes)
+	}
+	if len(rep.Unrepaired) > 0 {
+		log.Printf("zeros3: online repair: metadata is damaged and was not mended: %s", strings.Join(rep.Unrepaired, "; "))
+		h.mendAt = now.Add(mendRetry)
+	}
+}
+
+// =============================================================================
+// 16j4. Recovery files: redundancy for an archive, or any file that is kept (`zeros3 archive protect`, DF201)
+//
+// An archive (15n) holds each content once, so that a damaged block takes up to 4 MiB away from every root in it, and the only help was
+// a second copy. A recovery file is the parity of the whole file by the code of section 16j, in the file format of pack sets (.zps)
+// with the SHA-256 of the file where a pack's id is:
+//
+//   - FILE.zps holds all m parity columns and the digest of every slice of FILE. FILE stays as it is. Any m damaged slices of a row are
+//     rebuilt: scattered sectors, or one run of m/k of the file (12% with the default 16+2, for 12.5% more space).
+//   - With -to, the file is cut into k data and m parity pieces, one per directory. Any k of them are the file, and there
+//     need not be a whole copy anywhere. Every piece says what it is.
+//
+// `archive repair` takes damaged copies, recovery files and pieces together, in any order: each slice from the first source where it
+// has its digest, else decoded. The result is published only if its SHA-256 is the one that was protected.
+// An archive is verified before it is protected. Slices are a disk block while that
+// costs little, because more rows part scattered damage, and grow with the file.
+// recoveryReader is a program for the same with Python's standard library alone, written beside the first recovery file.
+// =============================================================================
+
+const (
+	recoveryMinColumn = 64 << 10
+	recoveryMaxSlices = 1 << 13 // of a column, before slices grow: 4 KiB up to files of 512 MiB
+	recoveryTool      = "zs3recover.py"
+)
+
+// RecoveryStats describes one protected file.
+type RecoveryStats struct {
+	File     string   `json:"file"`
+	SHA256   string   `json:"sha256"`
+	Bytes    int64    `json:"bytes"`
+	K        int      `json:"data_columns"`
+	M        int      `json:"parity_columns"`
+	Run      int64    `json:"repairs_a_run_of"` // damaged bytes in one piece that are always repaired; 0 for pieces
+	Files    []string `json:"recovery_files,omitempty"`
+	Written  int64    `json:"written_bytes,omitempty"`
+	Rebuilt  int      `json:"slices_rebuilt,omitempty"`
+	Damaged  int      `json:"slices_damaged,omitempty"` // read from a source, and not what they were
+	Status   string   `json:"status"`
+	Archive  string   `json:"archive_id,omitempty"`
+	Verified bool     `json:"archive_verified,omitempty"`
+	data     bool     // holds a data column
+}
+
+func recoveryGeom(size int64, k, m int) protGeom {
+	g := protGeom{k: k, m: m, slice: protPage, size: size}
+	if k == 0 {
+		g.k = int(max(1, min(protMaxData, size/recoveryMinColumn)))
+	}
+	for g.slice < protMaxSlice && g.colLen()/g.slice > recoveryMaxSlices {
+		g.slice *= 2
+	}
+	return g
+}
+
+// recoveryProof hashes the file as protEncode reads it; its digest becomes the id.
+type recoveryProof struct{ hash.Hash }
+
+func (recoveryProof) ok() bool { return true }
+
+func isArchive(f io.ReaderAt) bool {
+	b := make([]byte, len(archiveMagic))
+	_, err := f.ReadAt(b, 0)
+	return err == nil && string(b) == archiveMagic
+}
+
+// protectFile writes recovery files for name: one with all parity columns at out, or with dirs one column in each of them.
+func protectFile(name string, k, m int, out string, dirs []string, tool bool) (st RecoveryStats, err error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return st, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return st, err
+	}
+	if !fi.Mode().IsRegular() || fi.Size() < packFixedBytes {
+		return st, fmt.Errorf("archive: %s is not a regular file of at least %d bytes", name, packFixedBytes)
+	}
+	if len(dirs) > 0 {
+		if k == 0 {
+			k = len(dirs) - m
+		}
+		if len(dirs) != 1 && len(dirs) != k+m || k < 1 {
+			return st, fmt.Errorf("archive: %d+%d pieces need %d directories (or one for all), not %d", k, m, k+m, len(dirs))
+		}
+	}
+	g := recoveryGeom(fi.Size(), k, m)
+	if !g.valid() || m < 1 {
+		return st, fmt.Errorf("archive: %d data and %d parity columns are out of range (1 to %d and 1 to %d) or the file is too large", g.k, m, protMaxData, protMaxParity)
+	}
+	st = RecoveryStats{File: name, Bytes: g.size, K: g.k, M: g.m, Status: "protected"}
+	if isArchive(f) {
+		a, err := verifyArchives([]string{name})
+		if err != nil && strings.Contains(err.Error(), "base") { // its bases are elsewhere: the index binds every member all the same
+			ix, ierr := archiveIndex(f, g.size, name)
+			if ierr != nil {
+				return st, ierr
+			}
+			for i := range ix.rows {
+				if _, err := ix.member(&ix.rows[i]); err != nil {
+					return st, err
+				}
+			}
+			st.Archive = hex.EncodeToString(ix.id[:])
+		} else if err != nil {
+			return st, fmt.Errorf("archive: not protected, because it does not verify: %w", err)
+		} else {
+			st.Archive, st.Verified = a[0].ID, true
+		}
+	}
+	type staged struct {
+		f            *os.File
+		final        string
+		first, count int
+	}
+	var outs []*staged
+	defer func() {
+		for _, o := range outs {
+			o.f.Close()
+			os.Remove(o.f.Name())
+		}
+	}()
+	all := len(dirs) == 0
+	stage := func(path string, first, count int) error {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			return cmp.Or(err, fmt.Errorf("archive: %s exists", path))
+		}
+		t, err := os.CreateTemp(filepath.Dir(path), ".zs3-recovery-*.tmp")
+		if err == nil {
+			outs = append(outs, &staged{t, path, first, count})
+		}
+		return err
+	}
+	if all {
+		if err := stage(cmp.Or(out, name+protFileExt), g.k, g.m); err != nil {
+			return st, err
+		}
+		if st.Run = min(g.size, max(1, int64(g.m)*g.colLen()-g.slice)); g.k <= g.m {
+			st.Run = g.size
+		}
+	} else {
+		for j := range g.k + g.m {
+			if g.colBytes(j) == 0 {
+				return st, fmt.Errorf("archive: %s is too small for %d pieces", name, g.k)
+			}
+			if err := stage(filepath.Join(dirs[j%len(dirs)], fmt.Sprintf("%s.%02d%s", filepath.Base(name), j, protFileExt)), j, 1); err != nil {
+				return st, err
+			}
+		}
+	}
+	col := make([]*staged, g.k+g.m)
+	for _, o := range outs {
+		for j := o.first; j < o.first+o.count; j++ {
+			col[j] = o
+		}
+	}
+	put := func(j int, off int64, b []byte) error {
+		o := col[j]
+		if o == nil {
+			return nil
+		}
+		_, err := o.f.WriteAt(b, g.metaLen(o.first, o.count, all)+g.payload(o.first, j-o.first)+off)
+		return err
+	}
+	proof := recoveryProof{sha256.New()}
+	sums, err := protEncodeBody(f, g, proof, g.size, &protEncodeStats{}, put, func(i int, off int64, b []byte) error { return put(g.k+i, off, b) })
+	if err != nil {
+		return st, err
+	}
+	meta := protMeta{g: g, all: all, sums: sums}
+	proof.Sum(meta.id[:0])
+	st.SHA256 = hex.EncodeToString(meta.id[:])
+	for j := range sums {
+		meta.cols = append(meta.cols, protColumnDigest(sums[j]))
+	}
+	for _, o := range outs {
+		meta.first, meta.count = o.first, o.count
+		b := meta.marshal()
+		tail := binary.LittleEndian.AppendUint32(slices.Clone(b), uint32(len(b)))
+		tail = append(tail, protTailMagic...)
+		_, err1 := o.f.WriteAt(b, 0)
+		_, err2 := o.f.WriteAt(tail, int64(len(b))+g.payload(o.first, o.count))
+		if err := errors.Join(err1, err2, o.f.Chmod(0o644), o.f.Sync()); err != nil {
+			return st, err
+		}
+		st.Written += g.fileLen(o.first, o.count, all)
+	}
+	for _, o := range outs {
+		if err := os.Link(o.f.Name(), o.final); err != nil {
+			return st, err
+		}
+		st.Files = append(st.Files, o.final)
+	}
+	if tool {
+		if err := os.WriteFile(filepath.Join(filepath.Dir(outs[0].final), recoveryTool), []byte(recoveryReader), 0o644); err != nil {
+			return st, err
+		}
+	}
+	for _, o := range outs {
+		if err := syncDir(filepath.Dir(o.final)); err != nil {
+			return st, err
+		}
+	}
+	return st, nil
+}
+
+// splitRecovery tells recovery files and pieces from other files, by name or by what they say at either end.
+func splitRecovery(names []string) (files, recovery []string) {
+	for _, n := range names {
+		is := strings.HasSuffix(n, protFileExt)
+		if f, err := os.Open(n); err == nil {
+			if fi, err := f.Stat(); err == nil && !is {
+				_, err = readProtMeta(f, fi.Size())
+				is = err == nil
+			}
+			f.Close()
+		}
+		if is {
+			recovery = append(recovery, n)
+		} else {
+			files = append(files, n)
+		}
+	}
+	return files, recovery
+}
+
+// openRecovery is a reader over recovery files of one file, and over copies of it.
+func openRecovery(copies, recovery []string) (r *protReader, err error) {
+	r = &protReader{cache: map[[2]int][]byte{}}
+	defer func() {
+		if err != nil {
+			r.close()
+		}
+	}()
+	var cols [][32]byte
+	var why error
+	for _, name := range recovery {
+		f, err := os.Open(name)
+		if err != nil {
+			return r, err
+		}
+		r.files = append(r.files, f)
+		fi, err := f.Stat()
+		if err != nil {
+			return r, err
+		}
+		m, err := readProtMeta(f, fi.Size())
+		if err != nil {
+			why = cmp.Or(why, fmt.Errorf("%s: %w", name, err))
+			continue
+		}
+		id := hex.EncodeToString(m.id[:])
+		if cols == nil {
+			cols, r.g, r.id = m.cols, m.g, id
+			r.src, r.sums = make([][]protSource, m.g.k+m.g.m), make([][][32]byte, m.g.k+m.g.m)
+		} else if r.g != m.g || r.id != id || !slices.Equal(cols, m.cols) {
+			return r, fmt.Errorf("archive: %s belongs to another file, or to another protection of it", name)
+		}
+		for j, s := range m.sums {
+			if s != nil {
+				r.sums[j] = s
+			}
+		}
+		off := m.g.metaLen(m.first, m.count, m.all)
+		for j := m.first; j < m.first+m.count; j++ {
+			r.src[j] = append(r.src[j], protSource{f, off})
+			off += m.g.colBytes(j)
+		}
+	}
+	if cols == nil {
+		return r, fmt.Errorf("archive: no recovery file can be read: %w", why)
+	}
+	for _, name := range copies {
+		f, err := os.Open(name)
+		if err != nil {
+			return r, err
+		}
+		r.files = append(r.files, f)
+		for j := range r.g.k {
+			r.src[j] = append(r.src[j], protSource{f, int64(j) * r.g.colLen()})
+		}
+	}
+	return r, nil
+}
+
+// recoverFile writes the protected file to out ("" checks without writing) from whatever of it is left.
+func recoverFile(copies, recovery []string, out string) (st RecoveryStats, err error) {
+	r, err := openRecovery(copies, recovery)
+	if err != nil {
+		return st, err
+	}
+	defer r.close()
+	st = RecoveryStats{File: out, SHA256: r.id, Bytes: r.g.size, K: r.g.k, M: r.g.m}
+	// Columns whose digests are in no readable piece are proven by the SHA-256 of the whole alone.
+	for j := range r.g.k {
+		if r.sums[j] == nil {
+			r.src[j] = nil
+		}
+	}
+	var t *os.File
+	if out != "" {
+		if _, err := os.Lstat(out); !os.IsNotExist(err) {
+			return st, cmp.Or(err, fmt.Errorf("archive: %s exists", out))
+		}
+		if t, err = os.CreateTemp(filepath.Dir(out), ".zs3-recovery-*.tmp"); err != nil {
+			return st, err
+		}
+		defer os.Remove(t.Name())
+		defer t.Close()
+	}
+	need := make([]int, r.g.k)
+	for j := range need {
+		need[j] = j
+	}
+	var lost []string
+	for s := range r.g.slices(0) {
+		r.missed = 0
+		got, err := r.row(s, need)
+		if err != nil {
+			if len(lost) < 8 {
+				lost = append(lost, err.Error())
+			} else if len(lost) == 8 {
+				lost = append(lost, "and more")
+			}
+			continue
+		}
+		st.Rebuilt += r.missed
+		if t == nil {
+			continue
+		}
+		for j, b := range got {
+			lo, _ := r.g.span(j, s)
+			if _, err := t.WriteAt(b, int64(j)*r.g.colLen()+lo); err != nil {
+				return st, err
+			}
+		}
+	}
+	st.Damaged = r.bad
+	if len(lost) > 0 {
+		return st, fmt.Errorf("archive: too much is damaged, nothing was written: %s", strings.Join(lost, "; "))
+	}
+	if t == nil {
+		return st, nil
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, io.NewSectionReader(t, 0, r.g.size)); err != nil {
+		return st, err
+	}
+	if hex.EncodeToString(h.Sum(nil)) != r.id {
+		return st, errors.New("archive: what was rebuilt is not the file that was protected; nothing was written")
+	}
+	if err := errors.Join(t.Chmod(0o644), t.Sync(), os.Link(t.Name(), out), syncDir(filepath.Dir(out))); err != nil {
+		return st, err
+	}
+	st.Status = "repaired"
+	if isArchive(t) {
+		if a, err := archiveIndex(t, r.g.size, out); err == nil {
+			st.Archive = hex.EncodeToString(a.id[:])
+		}
+	}
+	return st, nil
+}
+
+// verifyRecovery reads recovery files whole, and the file they are for if it is given.
+func verifyRecovery(copies, recovery []string) (out []RecoveryStats, err error) {
+	for _, name := range recovery {
+		f, err := os.Open(name)
+		if err != nil {
+			return nil, err
+		}
+		fi, err := f.Stat()
+		var m *protMeta
+		if err == nil {
+			m, err = readProtMeta(f, fi.Size())
+		}
+		f.Close()
+		if err == nil {
+			err = protFileSound(name, protFile{id: hex.EncodeToString(m.id[:]), k: m.g.k, m: m.g.m, slice: m.g.slice, first: m.first, size: fi.Size()})
+		}
+		if err != nil {
+			return nil, fmt.Errorf("archive: %s: %w", name, err)
+		}
+		out = append(out, RecoveryStats{File: name, SHA256: hex.EncodeToString(m.id[:]), Bytes: m.g.size, K: m.g.k, M: m.g.m, Status: "sound", data: m.first < m.g.k})
+	}
+	if len(copies) == 0 && len(out) > 0 && !slices.ContainsFunc(out, func(x RecoveryStats) bool { return x.data }) {
+		return out, nil // parity alone
+	}
+	st, err := recoverFile(copies, recovery, "")
+	if err != nil {
+		return nil, err
+	}
+	if len(copies) > 0 && (st.Damaged > 0 || st.Rebuilt > 0) {
+		return nil, fmt.Errorf("archive: %d slices of %s are damaged; `zeros3 archive repair -out NEW` with the same files writes it again", max(st.Damaged, st.Rebuilt), copies[0])
+	}
+	return out, nil
+}
+
+// recoveryReader does what recoverFile does, for a time without this program.
+const recoveryReader = `#!/usr/bin/env python3
+"""zs3recover.py OUT FILE... : writes a file again from damaged copies of it, recovery files and pieces (.zps), in any order.
+
+A .zps file is: head, columns, head again, the head's length (4 bytes), "ZSPSEND\\n". All numbers are little-endian. The head is
+  0 "ZSPSET1\\n"  8 version 1 (2 bytes)  10 k  11 m  12 first column  13 number of columns  14 flag: digests of all columns
+  16 slice length S (4)  24 length of the file N (8)  32 SHA-256 of the file (32)
+then k+m column digests, the SHA-256 of every slice (of the columns in this file, or of all with the flag), and the SHA-256 of the head so far.
+The file is cut into k columns of L bytes, L = N/k rounded up to a multiple of 4096; the last ones may be short or empty and count as zeros
+behind their end. Parity column i has the length of column 0 and is, byte by byte in GF(256) with polynomial 0x11d, the sum over j of
+2^(i*(k-1-j)) times data column j. Columns are cut into slices of S bytes; k slices of one row that have their digests give the others."""
+import hashlib, sys
+EXP = [0] * 510; LOG = [0] * 256; x = 1
+for i in range(255):
+    EXP[i] = EXP[i + 255] = x; LOG[x] = i; x <<= 1
+    if x > 255: x ^= 0x11d
+mul = lambda a, b: EXP[LOG[a] + LOG[b]] if a and b else 0
+inv = lambda a: EXP[255 - LOG[a]]
+def scaled(b, c): return int.from_bytes(b.translate(bytes(mul(c, v) for v in range(256))), 'little')
+def head(f, at):
+    f.seek(at); h = f.read(64)
+    if len(h) < 64 or h[:8] != b'ZSPSET1\n' or h[8:10] != b'\1\0': return None
+    le = lambda a, n: int.from_bytes(h[a:a + n], 'little')
+    k, m, first, count, flag, S, N = h[10], h[11], h[12], h[13], h[14], le(16, 4), le(24, 8)
+    if not k or not S: return None
+    L = (-(-N // k) + 4095) // 4096 * 4096
+    size = [max(0, min(L, N - (j if j < k else 0) * L)) for j in range(k + m)]
+    have = range(k + m) if flag else range(first, first + count)
+    n = 64 + 32 * (k + m + sum(-(-size[j] // S) for j in have) + 1)
+    f.seek(at); b = f.read(n)
+    if hashlib.sha256(b[:-32]).digest() != b[-32:]: return None
+    p = 64 + 32 * (k + m); sums = {}
+    for j in have:
+        c = -(-size[j] // S); sums[j] = [b[p + 32 * i:p + 32 * i + 32] for i in range(c)]; p += 32 * c
+    return dict(id=h[32:64], k=k, m=m, S=S, N=N, L=L, size=size, sums=sums, first=first, count=count, start=at + n if at == 0 else n)
+def main(out, names):
+    G = None; src = {}; sums = {}; copies = []
+    for name in names:
+        f = open(name, 'rb'); h = head(f, 0)
+        if not h:
+            f.seek(0, 2); end = f.tell(); f.seek(max(0, end - 12)); t = f.read(12)
+            if t[4:] == b'ZSPSEND\n': h = head(f, end - 12 - int.from_bytes(t[:4], 'little'))
+        if not h: copies.append(f); continue
+        if G and h['id'] != G['id']: sys.exit(name + ' is for another file')
+        G = G or h; sums.update(h['sums']); at = h['start']
+        for j in range(h['first'], h['first'] + h['count']): src.setdefault(j, []).append((f, at)); at += h['size'][j]
+    if not G: sys.exit('no recovery file can be read')
+    k, m, S, L, size = G['k'], G['m'], G['S'], G['L'], G['size']
+    for f in copies:
+        for j in range(k): src.setdefault(j, []).append((f, j * L))
+    def piece(j, s):
+        n = min(S, size[j] - s * S)
+        if n <= 0: return b''
+        for f, at in src.get(j, []):
+            f.seek(at + s * S); b = f.read(n)
+            if j in sums and hashlib.sha256(b).digest() == sums[j][s]: return b
+    rebuilt = 0
+    with open(out, 'xb') as w:
+        w.truncate(G['N'])
+        for s in range(-(-size[0] // S)):
+            row = {j: piece(j, s) for j in range(k)}; lost = [j for j in row if row[j] is None]
+            if lost:
+                n = min(S, size[0] - s * S); use = {j: b for j, b in row.items() if b is not None}
+                for j in range(k, k + m):
+                    if len(use) < k:
+                        b = piece(j, s)
+                        if b is not None: use[j] = b
+                if len(use) < k: sys.exit('row %d: only %d of %d columns are sound' % (s, len(use), k))
+                A = [[(1 if r == j else 0) if r < k else EXP[(r - k) * (k - 1 - j) % 255] for j in range(k)] for r in use]
+                B = [int.from_bytes(b, 'little') for b in use.values()]
+                def row_scale(v, c): return scaled(v.to_bytes(n, 'little'), c)
+                for c in range(k):
+                    p = next(r for r in range(c, k) if A[r][c]); A[c], A[p] = A[p], A[c]; B[c], B[p] = B[p], B[c]
+                    q = inv(A[c][c]); A[c] = [mul(v, q) for v in A[c]]; B[c] = row_scale(B[c], q)
+                    for r in range(k):
+                        q = A[r][c]
+                        if r != c and q: A[r] = [a ^ mul(q, v) for a, v in zip(A[r], A[c])]; B[r] ^= row_scale(B[c], q)
+                for j in lost: row[j] = B[j].to_bytes(n, 'little')[:max(0, min(S, size[j] - s * S))]; rebuilt += 1
+            for j in range(k):
+                if row[j]: w.seek(j * L + s * S); w.write(row[j])
+    h = hashlib.sha256(); f = open(out, 'rb')
+    for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
+    if h.digest() != G['id']: sys.exit(out + ' is NOT the file that was protected')
+    print('%s: %d bytes, %d slices rebuilt, SHA-256 %s' % (out, G['N'], rebuilt, h.hexdigest()))
+if __name__ == '__main__':
+    if len(sys.argv) < 3: sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2:])
+`
+
+// =============================================================================
 // 16k. Online repair: exact replacement of damaged packs in a serving store (DF157)
 //
 // The repair unit is one sealed local pack, named by tier and id. The id fixes every byte, so a repaired pack is the
@@ -193117,8 +195385,7 @@ func runProtectRestore(args []string) {
 // checks (restoring from other copies, which decodes the pack's records, runs unpaced); staging of one pack, not below
 // the free-space floor; at most healSourcesMax packs open for degraded reads. Close stops it between rows and leaves the damaged pack.
 //
-// Not covered: journal, snapshots, manifest files, loose chunks, authority logs, the active segment, remote bodies. The
-// status says so by naming packs only. Nothing here reads another host or changes what a store may lose.
+// Not covered: remote bodies, and here everything outside packs, which section 16j3 mends. Nothing here reads another host or changes what a store may lose.
 // =============================================================================
 
 const (
@@ -193179,7 +195446,7 @@ type healOutcome struct {
 	Written   int64     `json:"written_bytes"`
 }
 
-// HealStatus is what GET /_zeros3/v1/repair returns. It speaks of sealed local packs only.
+// HealStatus is what GET /_zeros3/v1/repair returns. It speaks of sealed local packs, but for Metadata.
 type HealStatus struct {
 	Enabled   bool `json:"enabled"`
 	Protected bool `json:"protected"` // the store has protection sets
@@ -193207,6 +195474,7 @@ type HealStatus struct {
 	PacksChecked   int64         `json:"packs_checked"`
 	BytesChecked   int64         `json:"bytes_checked"`
 	Recent         []healOutcome `json:"recent,omitempty"`
+	Metadata       *MendStatus   `json:"metadata,omitempty"` // section 16j3, where a generation is kept
 }
 
 type healCheck struct {
@@ -193238,13 +195506,16 @@ type healer struct {
 	excluding atomic.Bool
 	suspects  atomic.Pointer[healSuspects] // nil: none
 
-	mu      sync.Mutex
-	items   map[healKey]*healItem
-	unavail map[healKey]healLoss
-	checked map[healKey]healCheck
-	force   time.Time // packs read before it are due
-	alert   time.Time // when damage was last found
-	st      HealStatus
+	mu       sync.Mutex
+	items    map[healKey]*healItem
+	unavail  map[healKey]healLoss
+	checked  map[healKey]healCheck
+	force    time.Time // packs read before it are due
+	mendAt   time.Time // section 16j3: the next check of the files outside packs
+	mendLast time.Time
+	mendSt   MendStatus
+	alert    time.Time // when damage was last found
+	st       HealStatus
 
 	srcMu sync.Mutex
 	srcs  []*healSource // least recently used first
@@ -193337,6 +195608,18 @@ func (h *healer) step() time.Duration {
 	if it != nil {
 		h.repair(it)
 		return 0
+	}
+	if h.cfg != nil && h.cfg.generations() {
+		h.mu.Lock()
+		at := h.mendAt
+		h.mu.Unlock()
+		if !at.After(now) {
+			h.mend()
+			return 0
+		}
+		if at.Before(next) {
+			next = at
+		}
 	}
 	info, due, ok := h.nextCheck()
 	if ok && !due.After(now) {
@@ -194127,7 +196410,12 @@ func (h *healer) status() HealStatus {
 	defer h.mu.Unlock()
 	st := h.st
 	st.Enabled, st.Protected = true, h.cfg != nil
-	st.Clean = len(h.items) == 0 && len(st.Lost) == 0
+	st.Clean = len(h.items) == 0 && len(st.Lost) == 0 && len(h.mendSt.Unrepaired) == 0
+	if h.cfg != nil && h.cfg.generations() {
+		ms := h.mendSt
+		ms.Recent = slices.Clone(ms.Recent)
+		st.Metadata = &ms
+	}
 	st.Recent, st.SetFaults = slices.Clone(st.Recent), slices.Clone(st.SetFaults)
 	for _, it := range h.items {
 		switch it.State {
@@ -194147,6 +196435,7 @@ func (h *healer) status() HealStatus {
 // request makes packs due now: the named ones, or a check of every pack.
 func (h *healer) request(packs []string) error {
 	if len(packs) == 0 {
+		h.mendDue(true)
 		h.mu.Lock()
 		h.force = time.Now()
 		for _, it := range h.items {

@@ -1,0 +1,20 @@
+format        sector        538 B  verify 1  repair 1  0.01s  verify after 1  files not as before 1  2026/12/26 03:24:21 zeros3: protect repair: store: FORMAT.json is corrupt: invalid character '\xb4' after top-level value
+format        lost          538 B  verify 1  repair 1  0.04s  verify after 1  files not as before 1  2026/12/26 03:24:22 zeros3: protect repair: store: journal replay failed: seq 2: compact PUT lacks its required format markers
+journal       sector    1154185 B  verify 1  repair 1  0.05s  verify after 1  files not as before 1  cause watermark-below); nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+journal       lost      1154185 B  verify 1  repair 1  0.04s  verify after 1  files not as before 1  cause watermark-below); nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+txn key       sector         32 B  verify 0  repair 0  0.16s  verify after 0  files not as before 1  
+txn key       lost           32 B  verify 1  repair 1  0.04s  verify after 1  files not as before 1  ure needs txn.key: open /tmp/claude-0/-home-user-zeros3/a72d4469-c6e1-5e19-b00a-84fbda53567e/scratchpad/dmg/journal/txn.key: no such file or directory
+snapshot      sector         96 B  verify 1  repair 1  0.15s  verify after 1  files not as before 1  
+snapshot      lost           96 B  verify 0  repair 0  0.14s  verify after 0  files not as before 1  
+open segment  sector     877784 B  verify 1  repair 1  0.15s  verify after 1  files not as before 1  
+open segment  lost       877784 B  verify 1  repair 1  0.16s  verify after 1  files not as before 1  
+volume root   sector        336 B  verify 1  repair 1  0.15s  verify after 1  files not as before 1  
+volume root   lost          336 B  verify 0  repair 0  0.16s  verify after 0  files not as before 1  
+tree root     sector        237 B  verify 1  repair 1  0.16s  verify after 1  files not as before 1  
+tree root     lost          237 B  verify 0  repair 0  0.16s  verify after 0  files not as before 1  
+loose chunk   sector       3941 B  verify 1  repair 1  0.15s  verify after 1  files not as before 1  
+loose chunk   lost         3941 B  verify 1  repair 1  0.18s  verify after 1  files not as before 1  
+config        sector        116 B  verify 0  repair 1  0.01s  verify after 0  files not as before 1  2026/12/26 03:24:26 zeros3: protect repair: protect: PROTECT.json: invalid character '\xc3' looking for beginning of value
+config        lost          116 B  verify 0  repair 1  0.01s  verify after 0  files not as before 1  2026/12/26 03:24:26 zeros3: protect repair: protect: the store has no PROTECT.json
+pack          sector   11780304 B  verify 1  repair 0  0.17s  verify after 0  files not as before 0  
+pack          lost     11780304 B  verify 1  repair 1  0.08s  verify after 1  files not as before 1  

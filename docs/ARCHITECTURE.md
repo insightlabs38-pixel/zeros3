@@ -1161,6 +1161,21 @@ domains holds the rest, so that the domains alone rebuild the store:
 - **Retention.** The newest generation pins the sets of its packs. It is replaced only when the next one is durable in
   every domain.
 
+Without domains the generation lies in `protect/meta` as one copy, and names no packs (section 16j3, DF201). In both cases it also
+mends the store at hand:
+
+- **Judgement.** A file's own proof decides, not the generation: its name (chunks, pages), checksum (roots, records, history segments,
+  descriptor) or chain of frames (journal, open segments, record groups, flush logs). A sound file is never written. For a damaged one the candidate is the live
+  file with the generation's pieces where the two differ, and it must prove itself as a whole. Keys, tier markers and loose manifests have no proof
+  of their own and never change, so there a difference is the damage.
+- **Append-only files** keep their offsets for ever, sealed and folded journals included. So an old generation mends the old part of a longer file, and the
+  frames behind it must continue what was mended.
+- **History sealed after the generation** is in it as raw frames. Offline these replace the damaged seal: the state before the seal, with the
+  frames after it.
+- **`FORMAT.json`** has a second copy in `protect/`, written before the file itself, so it never lacks a feature.
+- **Writes** go into the same inode, over the damaged bytes: readers keep their files, a racing deletion wins, a crash leaves less damage.
+- **Capture.** A file that fails its check never enters a generation; the pass mends it first.
+
 ## Durability model
 
 The recurring publication pattern is:

@@ -1,0 +1,12 @@
+== pin
+-rw-r--r--  1 root root 877784 Dec 26 04:28 0000000000000001.sg2
+exit 0
+drwxr-xr-x 13 root root 4096 Dec 26 03:24 ..
+  missing: chunk 39f0850cd5a6e698eb15bd4d06293a66ce9c9bc0e59146de463cbdc087d08168: chunk file does not exist
+result           FAILED
+== new
+-rw-r--r--  1 root root 877784 Dec 26 04:28 0000000000000001.sg2
+exit 0
+-rw-r--r--  1 root root 877784 Dec 26 04:28 0000000000000001.sg2
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK

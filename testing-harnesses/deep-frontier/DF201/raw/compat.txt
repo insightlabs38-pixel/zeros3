@@ -1,0 +1,33 @@
+== pin verifies
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+== pin: protect sync
+2026/12/26 05:02:48 zeros3: protect sync: protect: unsupported configuration version 3
+exit 1
+== pin serves and writes
+Transfer avoided:    0 B
+Reuse:               0.0%
+exit 0
+online repair runs without protection sets: protect: unsupported configuration version 3
+"protect":{"encoded":{"packs":0,"pack_bytes":0,"read_bytes":0,"files":0,"written_bytes":0},"covered_packs":0,"degraded_packs":0,"uncovered_packs":0,"uncovered_bytes":0,"remote_packs":0,"retired_sets":0,"retired_bytes":0,"sets_of_absent_packs_kept":0,"bad":["protect: unsupported configuration version
+== this build checks
+  }
+}
+exit 0
+== FORMAT.json damaged after the pin wrote
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+== sync
+  "us": 68569
+}
+exit 0
+== check
+  }
+}
+exit 0
+== version 1 store of the pin: protect sync
+  "us": 378
+}
+exit 0
