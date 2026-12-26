@@ -1,0 +1,23 @@
+=== RUN   TestParquetDeltaClosurePrice1953
+    price_test.go:134: source=sizes-sorted-i32-v1 group=arrow rawLogical=2832 rawPackModel=2610 repLogical=19567 repPackModel=7174 exactRecordBytes=163 deltaFeature=true
+    price_test.go:134: source=sizes-shuffled-i32-v2 group=arrow rawLogical=11062 rawPackModel=11138 repLogical=19528 repPackModel=9226 exactRecordBytes=163 deltaFeature=true
+    price_test.go:134: source=source-word-null-i32-v1 group=arrow rawLogical=46973 rawPackModel=46926 repLogical=50529 repPackModel=23408 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=source-words-i64-v2 group=arrow rawLogical=98388 rawPackModel=98665 repLogical=99489 repPackModel=44349 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=line-offsets-i64-v2 group=arrow rawLogical=12092 rawPackModel=11915 repLogical=99360 repPackModel=20072 exactRecordBytes=163 deltaFeature=true
+    price_test.go:134: source=overflow-i32-v1 group=arrow rawLogical=41819 rawPackModel=1608 repLogical=42127 repPackModel=1297 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=overflow-i64-v2 group=arrow rawLogical=1914 rawPackModel=1350 repLogical=83346 repPackModel=3013 exactRecordBytes=163 deltaFeature=true
+    price_test.go:134: source=go-v1-snappy-p16384 group=go-v1 rawLogical=407731 rawPackModel=344779 repLogical=489603 repPackModel=364631 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v1-zstd-p16384 group=go-v1 rawLogical=322410 rawPackModel=322980 repLogical=404552 repPackModel=332851 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v1-snappy-p65536 group=go-v1 rawLogical=354017 rawPackModel=319913 repLogical=434441 repPackModel=328015 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v1-zstd-p65536 group=go-v1 rawLogical=287539 rawPackModel=288041 repLogical=368293 repPackModel=295928 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v2-snappy-p16384 group=go-v2 rawLogical=406706 rawPackModel=345733 repLogical=505912 repPackModel=369558 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v2-zstd-p16384 group=go-v2 rawLogical=321398 rawPackModel=321816 repLogical=420722 repPackModel=337354 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v2-snappy-p65536 group=go-v2 rawLogical=354309 rawPackModel=320555 repLogical=452335 repPackModel=333064 exactRecordBytes=165 deltaFeature=true
+    price_test.go:134: source=go-v2-zstd-p65536 group=go-v2 rawLogical=291688 rawPackModel=292220 repLogical=389758 repPackModel=304717 exactRecordBytes=165 deltaFeature=true
+    price_test.go:164: group=arrow files=7 deltaFeatureFiles=7 rawDistinct=23 rawLogical=215056 rawUnionPackModel=173612 rawIndividualPackSum=174212 repDistinct=107 repLogical=413946 repUnionPackModel=108539 repIndividualPackSum=108539 exactAuthRecordBytes=1147
+    price_test.go:164: group=go-v1 files=4 deltaFeatureFiles=4 rawDistinct=62 rawLogical=1371685 rawUnionPackModel=1275413 rawIndividualPackSum=1275713 repDistinct=156 repLogical=1406033 repUnionPackModel=1245177 repIndividualPackSum=1321425 exactAuthRecordBytes=660
+    price_test.go:164: group=go-v2 files=4 deltaFeatureFiles=4 rawDistinct=55 rawLogical=1374089 rawUnionPackModel=1280024 rawIndividualPackSum=1280324 repDistinct=157 repLogical=1478177 repUnionPackModel=1308297 repIndividualPackSum=1344693 exactAuthRecordBytes=660
+    price_test.go:164: group=go-all files=8 deltaFeatureFiles=8 rawDistinct=116 rawLogical=2745770 rawUnionPackModel=2555337 rawIndividualPackSum=2556037 repDistinct=313 repLogical=2884210 repUnionPackModel=2553474 repIndividualPackSum=2666118 exactAuthRecordBytes=1320
+    price_test.go:164: group=all files=15 deltaFeatureFiles=15 rawDistinct=138 rawLogical=2960822 rawUnionPackModel=2728849 rawIndividualPackSum=2730249 repDistinct=420 repLogical=3298156 repUnionPackModel=2662013 repIndividualPackSum=2774657 exactAuthRecordBytes=2467
+--- PASS: TestParquetDeltaClosurePrice1953 (0.89s)
+PASS

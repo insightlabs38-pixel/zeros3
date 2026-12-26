@@ -1,0 +1,2 @@
+# Supplemental closure and old reader proof passed
+Separate stock/current binary hashes preserved; exact full native original and structured closure/auth proof plus deep on all15 genuine physical Arrow and Go producer files. Stock refused or uses original physical representation; new logical integer feature recognized all15. New actual durable optional root has pqintdelta; exact stock executable refuses opening specifically due to this feature. Combined model closure+record costs mixed; see 1942 acceptance, ordinary admission unchanged.

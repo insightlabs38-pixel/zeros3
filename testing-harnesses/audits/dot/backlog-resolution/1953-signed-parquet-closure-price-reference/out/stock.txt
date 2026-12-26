@@ -1,0 +1,38 @@
+=== RUN   TestParquetDeltaClosurePrice1953
+    price_test.go:110: source=sizes-sorted-i32-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=sizes-sorted-i32-v1 group=arrow rawLogical=2832 rawPackModel=2610 repLogical=2832 repPackModel=2610 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=sizes-shuffled-i32-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=sizes-shuffled-i32-v2 group=arrow rawLogical=11062 rawPackModel=11138 repLogical=11062 repPackModel=11138 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=source-word-null-i32-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=source-word-null-i32-v1 group=arrow rawLogical=46973 rawPackModel=46926 repLogical=46973 repPackModel=46926 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=source-words-i64-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=source-words-i64-v2 group=arrow rawLogical=98388 rawPackModel=98665 repLogical=98388 repPackModel=98665 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=line-offsets-i64-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=line-offsets-i64-v2 group=arrow rawLogical=12092 rawPackModel=11915 repLogical=12092 repPackModel=11915 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=overflow-i32-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=overflow-i32-v1 group=arrow rawLogical=41819 rawPackModel=1608 repLogical=41819 repPackModel=1608 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=overflow-i64-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=overflow-i64-v2 group=arrow rawLogical=1914 rawPackModel=1350 repLogical=1914 repPackModel=1350 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v1-snappy-p16384 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v1-snappy-p16384 group=go-v1 rawLogical=407731 rawPackModel=344779 repLogical=407731 repPackModel=344779 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v1-zstd-p16384 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v1-zstd-p16384 group=go-v1 rawLogical=322410 rawPackModel=322980 repLogical=322410 repPackModel=322980 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v1-snappy-p65536 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v1-snappy-p65536 group=go-v1 rawLogical=354017 rawPackModel=319913 repLogical=354017 repPackModel=319913 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v1-zstd-p65536 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v1-zstd-p65536 group=go-v1 rawLogical=287539 rawPackModel=288041 repLogical=287539 repPackModel=288041 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v2-snappy-p16384 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v2-snappy-p16384 group=go-v2 rawLogical=406706 rawPackModel=345733 repLogical=406706 repPackModel=345733 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v2-zstd-p16384 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v2-zstd-p16384 group=go-v2 rawLogical=321398 rawPackModel=321816 repLogical=321398 repPackModel=321816 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v2-snappy-p65536 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v2-snappy-p65536 group=go-v2 rawLogical=354309 rawPackModel=320555 repLogical=354309 repPackModel=320555 exactRecordBytes=0 deltaFeature=false
+    price_test.go:110: source=go-v2-zstd-p65536 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:134: source=go-v2-zstd-p65536 group=go-v2 rawLogical=291688 rawPackModel=292220 repLogical=291688 repPackModel=292220 exactRecordBytes=0 deltaFeature=false
+    price_test.go:164: group=arrow files=7 deltaFeatureFiles=0 rawDistinct=23 rawLogical=215056 rawUnionPackModel=173612 rawIndividualPackSum=174212 repDistinct=23 repLogical=215056 repUnionPackModel=173612 repIndividualPackSum=174212 exactAuthRecordBytes=0
+    price_test.go:164: group=go-v1 files=4 deltaFeatureFiles=0 rawDistinct=62 rawLogical=1371685 rawUnionPackModel=1275413 rawIndividualPackSum=1275713 repDistinct=62 repLogical=1371685 repUnionPackModel=1275413 repIndividualPackSum=1275713 exactAuthRecordBytes=0
+    price_test.go:164: group=go-v2 files=4 deltaFeatureFiles=0 rawDistinct=55 rawLogical=1374089 rawUnionPackModel=1280024 rawIndividualPackSum=1280324 repDistinct=55 repLogical=1374089 repUnionPackModel=1280024 repIndividualPackSum=1280324 exactAuthRecordBytes=0
+    price_test.go:164: group=go-all files=8 deltaFeatureFiles=0 rawDistinct=116 rawLogical=2745770 rawUnionPackModel=2555337 rawIndividualPackSum=2556037 repDistinct=116 repLogical=2745770 repUnionPackModel=2555337 repIndividualPackSum=2556037 exactAuthRecordBytes=0
+    price_test.go:164: group=all files=15 deltaFeatureFiles=0 rawDistinct=138 rawLogical=2960822 rawUnionPackModel=2728849 rawIndividualPackSum=2730249 repDistinct=138 repLogical=2960822 repUnionPackModel=2728849 repIndividualPackSum=2730249 exactAuthRecordBytes=0
+--- PASS: TestParquetDeltaClosurePrice1953 (0.34s)
+PASS

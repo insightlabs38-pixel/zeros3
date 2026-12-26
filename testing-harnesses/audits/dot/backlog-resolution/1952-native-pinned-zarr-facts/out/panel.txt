@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeZarrFacts1952
+    regression_test.go:276: native pinned array=t5-zstd-base actual facts=126 cache_hits=0 missing_fill=0
+    regression_test.go:277: native pinned array=t5-zstd-edit actual facts=126 cache_hits=123 missing_fill=1
+    regression_test.go:278: actual facts roster t5-shard-edit hits=120 wanted=125 count=126
+--- FAIL: TestBacklogNativeZarrFacts1952 (0.27s)
+FAIL

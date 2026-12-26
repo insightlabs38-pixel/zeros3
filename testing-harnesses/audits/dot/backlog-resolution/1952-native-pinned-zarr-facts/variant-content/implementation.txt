@@ -1,0 +1,314 @@
+// Zarr facts are exact, disposable observations of a pinned tree array. The
+// initial supported codec chain is float32 bytes plus optional gzip/zstd.
+type ZarrFactRow struct {
+    Chunk []int64 `json:"chunk"`
+    Shape []int64 `json:"valid_shape"`
+    Present bool `json:"present"`
+    Cached bool `json:"cached"`
+    CacheKind string `json:"cache_kind,omitempty"`
+    Count uint64 `json:"count"`
+    NaNs uint64 `json:"nan_count"`
+    PositiveInf uint64 `json:"positive_infinity_count"`
+    NegativeInf uint64 `json:"negative_infinity_count"`
+    Min *string `json:"min,omitempty"`
+    Max *string `json:"max,omitempty"`
+    NormSquaredUnits string `json:"finite_norm_squared_units_hex"`
+    NormUnitExponent int `json:"norm_unit_exponent"`
+}
+type zfCodec struct{Name string `json:"name"`;Configuration json.RawMessage `json:"configuration,omitempty"`}
+type zfMetadata struct{
+    Shape []int64
+    DataType string `json:"data_type"`
+    ChunkGrid struct{Name string;Configuration struct{ChunkShape []int64 `json:"chunk_shape"`}} `json:"chunk_grid"`
+    ChunkKeyEncoding struct{Name string;Configuration struct{Separator string}} `json:"chunk_key_encoding"`
+    FillValue json.RawMessage `json:"fill_value"`
+    Codecs []zfCodec
+    ZarrFormat int `json:"zarr_format"`
+    NodeType string `json:"node_type"`
+    StorageTransformers []json.RawMessage `json:"storage_transformers"`
+}
+type zfLayout struct{shape,outer,inner,ratio []int64;codecs []zfCodec;big bool;fill uint32;shard bool;indexN,chunkN int64}
+const zfChunkMax int64=64<<20
+
+func zfProduct(v []int64,limit int64)(int64,bool){
+    n:=int64(1)
+    for _,x:=range v{if x<=0||n>limit/x{return 0,false};n*=x}
+    return n,true
+}
+func zfEach(shape []int64,fn func([]int64)error)error{
+    if len(shape)==0{return fn(nil)}
+    c:=make([]int64,len(shape))
+    for _,n:=range shape{if n<=0{return nil}}
+    for {
+        if err:=fn(c);err!=nil{return err}
+        j:=len(c)-1
+        for ;j>=0;j--{c[j]++;if c[j]<shape[j]{break};c[j]=0}
+        if j<0{return nil}
+    }
+}
+func zfStrictConfig(b []byte,v any)error{
+    d:=json.NewDecoder(bytes.NewReader(b));d.DisallowUnknownFields()
+    if e:=d.Decode(v);e!=nil{return e}
+    var extra any;if e:=d.Decode(&extra);e!=io.EOF{return fmt.Errorf("zarr facts: trailing codec configuration")}
+    return nil
+}
+func zfParse(b []byte)(zfLayout,error){
+    var m zfMetadata;var x zfLayout
+    if e:=json.Unmarshal(b,&m);e!=nil{return x,e}
+    var keys map[string]json.RawMessage
+    if e:=json.Unmarshal(b,&keys);e!=nil{return x,e}
+    for k:=range keys{switch k{case "shape","data_type","chunk_grid","chunk_key_encoding","fill_value","codecs","zarr_format","node_type","storage_transformers","attributes","dimension_names":default:return x,fmt.Errorf("zarr facts: unsupported metadata extension %q",k)}}
+    if m.ZarrFormat!=3||m.NodeType!="array"||m.DataType!="float32"||m.Shape==nil||m.ChunkGrid.Name!="regular"||m.ChunkKeyEncoding.Name!="default"||m.ChunkKeyEncoding.Configuration.Separator!="/"||len(m.StorageTransformers)!=0||len(m.Codecs)==0{return x,fmt.Errorf("zarr facts: unsupported array metadata")}
+    x.shape,x.outer=m.Shape,m.ChunkGrid.Configuration.ChunkShape
+    if x.outer==nil||len(x.outer)!=len(x.shape){return x,fmt.Errorf("zarr facts: grid rank")}
+    for _,n:=range x.shape{if n<0{return x,fmt.Errorf("zarr facts: shape")}}
+    if _,ok:=zfProduct(x.outer,math.MaxInt64);!ok{return x,fmt.Errorf("zarr facts: chunk shape")}
+    x.inner=x.outer;x.codecs=m.Codecs
+    if m.Codecs[0].Name=="sharding_indexed"{
+        if len(m.Codecs)!=1{return x,fmt.Errorf("zarr facts: sharding chain")}
+        var q struct{ChunkShape []int64 `json:"chunk_shape"`;Codecs []zfCodec;IndexCodecs []zfCodec `json:"index_codecs"`;IndexLocation string `json:"index_location"`}
+        if e:=zfStrictConfig(m.Codecs[0].Configuration,&q);e!=nil{return x,e}
+        if len(q.ChunkShape)!=len(x.shape)||q.IndexLocation!="end"||len(q.IndexCodecs)!=2||q.IndexCodecs[0].Name!="bytes"||q.IndexCodecs[1].Name!="crc32c"{return x,fmt.Errorf("zarr facts: unsupported shard index")}
+        var bo struct{Endian string};if e:=zfStrictConfig(q.IndexCodecs[0].Configuration,&bo);e!=nil||bo.Endian!="little"{return x,fmt.Errorf("zarr facts: shard index endian")}
+        x.shard=true;x.inner=q.ChunkShape;x.codecs=q.Codecs;x.ratio=make([]int64,len(x.shape))
+        for i,n:=range x.inner{if n<=0||x.outer[i]%n!=0{return x,fmt.Errorf("zarr facts: shard grid")};x.ratio[i]=x.outer[i]/n}
+        entries,ok:=zfProduct(x.ratio,(zfChunkMax-4)/16);if !ok{return x,fmt.Errorf("zarr facts: shard index exceeds supported decode budget")}
+        x.indexN=16*entries+4
+    }else{x.ratio=make([]int64,len(x.shape));for i:=range x.ratio{x.ratio[i]=1}}
+    n,ok:=zfProduct(x.inner,zfChunkMax/4);if !ok{return x,fmt.Errorf("zarr facts: chunk exceeds supported decode budget")};x.chunkN=4*n
+    if len(x.codecs)==0||len(x.codecs)>2||x.codecs[0].Name!="bytes"{return x,fmt.Errorf("zarr facts: unsupported inner codec chain")}
+    var bo struct{Endian string}
+    if e:=zfStrictConfig(x.codecs[0].Configuration,&bo);e!=nil||bo.Endian!="little"&&bo.Endian!="big"{return x,fmt.Errorf("zarr facts: codec endian")}
+    x.big=bo.Endian=="big"
+    if len(x.codecs)==2{
+        switch x.codecs[1].Name{
+        case "gzip":
+            var q struct{Level int};if e:=zfStrictConfig(x.codecs[1].Configuration,&q);e!=nil{return x,e}
+        case "zstd":
+            var q struct{Level int;Checksum bool};if e:=zfStrictConfig(x.codecs[1].Configuration,&q);e!=nil||q.Checksum{return x,fmt.Errorf("zarr facts: unsupported zstd checksum mode")}
+        default:return x,fmt.Errorf("zarr facts: unsupported compressor")
+        }
+    }
+    var v float32
+    if bytes.Equal(bytes.TrimSpace(m.FillValue),[]byte("null")){return x,fmt.Errorf("zarr facts: invalid float fill")}
+    if e:=json.Unmarshal(m.FillValue,&v);e!=nil{
+        var special string;if json.Unmarshal(m.FillValue,&special)!=nil{return x,fmt.Errorf("zarr facts: fill value")}
+        switch special{case "NaN":v=float32(math.NaN());case "Infinity":v=float32(math.Inf(1));case "-Infinity":v=float32(math.Inf(-1));default:return x,fmt.Errorf("zarr facts: fill value")}
+    }
+    x.fill=math.Float32bits(v)
+    return x,nil
+}
+type zfValue struct{count,nan,posInf,negInf uint64;have bool;lo,hi uint32;sum [10]uint64}
+func (f *zfValue) shift(v uint64,shift uint){
+    i,b:=shift/64,shift%64
+    lo,hi:=v<<b,uint64(0);if b!=0{hi=v>>(64-b)}
+    var carry uint64
+    f.sum[i],carry=bits.Add64(f.sum[i],lo,0)
+    f.sum[i+1],carry=bits.Add64(f.sum[i+1],hi,carry)
+    for j:=i+2;carry!=0;j++{f.sum[j],carry=bits.Add64(f.sum[j],0,carry)}
+}
+func (f *zfValue) value(k uint32,count uint64){
+    if count==0{return}
+    f.count+=count;e:=uint(k>>23&255);m:=uint64(k&0x7fffff)
+    if e==255&&m!=0{f.nan+=count;return}
+    v:=math.Float32frombits(k)
+    if !f.have||v<math.Float32frombits(f.lo)||v==0&&math.Float32frombits(f.lo)==0&&k>>31!=0{f.lo=k}
+    if !f.have||v>math.Float32frombits(f.hi)||v==0&&math.Float32frombits(f.hi)==0&&k>>31==0{f.hi=k}
+    f.have=true
+    if e==255{if k>>31==0{f.posInf+=count}else{f.negInf+=count};return}
+    var shift uint;if e!=0{m|=1<<23;shift=2*(e-1)}
+    hi,lo:=bits.Mul64(m*m,count)
+    f.shift(lo,shift);if hi!=0{f.shift(hi,shift+64)}
+}
+func (f *zfValue) encode()[]byte{
+    b:=[]byte{1,0};if f.have{b[1]=1}
+    for _,n:=range []uint64{f.count,f.nan,f.posInf,f.negInf}{b=binary.LittleEndian.AppendUint64(b,n)}
+    b=binary.LittleEndian.AppendUint32(b,f.lo);b=binary.LittleEndian.AppendUint32(b,f.hi)
+    for _,n:=range f.sum{b=binary.LittleEndian.AppendUint64(b,n)}
+    return b
+}
+func zfDecodeFact(b []byte,count uint64)(f zfValue,ok bool){
+    if len(b)!=122||b[0]!=1||b[1]>1{return f,false}
+    f.have=b[1]==1
+    f.count,f.nan,f.posInf,f.negInf=binary.LittleEndian.Uint64(b[2:]),binary.LittleEndian.Uint64(b[10:]),binary.LittleEndian.Uint64(b[18:]),binary.LittleEndian.Uint64(b[26:])
+    if f.count!=count||f.nan>count||f.posInf>count-f.nan||f.negInf>count-f.nan-f.posInf||f.have!=(f.nan<count){return f,false}
+    f.lo,f.hi=binary.LittleEndian.Uint32(b[34:]),binary.LittleEndian.Uint32(b[38:])
+    lo,hi:=math.Float32frombits(f.lo),math.Float32frombits(f.hi)
+    if f.have&&(lo!=lo||hi!=hi||lo>hi){return f,false}
+    for i:=range f.sum{f.sum[i]=binary.LittleEndian.Uint64(b[42+8*i:])}
+    return f,true
+}
+func (f *zfValue) row(chunk,shape []int64,present,cached bool) ZarrFactRow{
+    out:=ZarrFactRow{Chunk:slices.Clone(chunk),Shape:slices.Clone(shape),Present:present,Cached:cached,Count:f.count,NaNs:f.nan,PositiveInf:f.posInf,NegativeInf:f.negInf,NormUnitExponent:-298}
+    if f.have{lo,hi:=strconv.FormatFloat(float64(math.Float32frombits(f.lo)),'g',-1,32),strconv.FormatFloat(float64(math.Float32frombits(f.hi)),'g',-1,32);out.Min,out.Max=&lo,&hi}
+    var b [80]byte;for i,v:=range f.sum{binary.BigEndian.PutUint64(b[(9-i)*8:],v)}
+    out.NormSquaredUnits=new(big.Int).SetBytes(b[:]).Text(16)
+    return out
+}
+func (x zfLayout) decode(b []byte)([]byte,error){
+    n:=int(x.chunkN)
+    if len(x.codecs)==2{switch x.codecs[1].Name{
+    case "gzip":
+        source:=bytes.NewReader(b);r,e:=gzip.NewReader(source);if e!=nil{return nil,e};r.Multistream(false);v,e:=io.ReadAll(io.LimitReader(r,int64(n)+1));ce:=r.Close();if e!=nil||ce!=nil||source.Len()!=0{return nil,fmt.Errorf("zarr facts: gzip length or checksum")};b=v
+    case "zstd":
+        if len(b)<5||binary.LittleEndian.Uint32(b)!=repZSmagicStd{return nil,fmt.Errorf("zarr facts: zstd frame")}
+        header:=repZSfhdLen(b[4]);if header>len(b)-4{return nil,fmt.Errorf("zarr facts: zstd header")}
+        fh,e:=repZSparseFrameHeader(b[4:4+header],repZSDefaultLimits())
+        if e!=nil||fh.checksum||fh.dictID!=0||fh.hasFCS&&fh.fcs!=uint64(n){return nil,fmt.Errorf("zarr facts: unsupported zstd frame")}
+        at:=4+header
+        for {if len(b)-at<3{return nil,fmt.Errorf("zarr facts: zstd block")}
+            word:=uint32(b[at])|uint32(b[at+1])<<8|uint32(b[at+2])<<16;at+=3
+            typ,size:=word>>1&3,int(word>>3)
+            if typ==3{return nil,fmt.Errorf("zarr facts: zstd block type")};if typ==1{size=1}
+            if size>len(b)-at{return nil,fmt.Errorf("zarr facts: zstd block size")};at+=size
+            if word&1!=0{break}
+        }
+        if at!=len(b){return nil,fmt.Errorf("zarr facts: trailing zstd frame")}
+        v,e:=pqUnzstd(b,n,nil);if e!=nil{return nil,e};b=v
+    }}
+    if len(b)!=n{return nil,fmt.Errorf("zarr facts: decoded chunk size")}
+    return b,nil
+}
+func (x zfLayout) facts(b []byte,valid []int64)(zfValue,error){
+    var f zfValue
+    n,ok:=zfProduct(valid,x.chunkN/4);if !ok{return f,fmt.Errorf("zarr facts: edge geometry")}
+    if b==nil{f.value(x.fill,uint64(n));return f,nil}
+    plain,e:=x.decode(b);if e!=nil{return f,e}
+    if len(valid)==0{var k uint32;if x.big{k=binary.BigEndian.Uint32(plain)}else{k=binary.LittleEndian.Uint32(plain)};f.value(k,1);return f,nil}
+    strides:=make([]int64,len(x.inner));stride:=int64(4)
+    for i:=len(strides)-1;i>=0;i--{strides[i]=stride;stride*=x.inner[i]}
+    // Count contiguous runs along the final axis, avoiding padded edge values.
+    last:=len(valid)-1
+    e=zfEach(valid[:last],func(c []int64)error{
+        off:=int64(0);for i,v:=range c{off+=v*strides[i]}
+        row:=plain[off:off+4*valid[last]]
+        for len(row)>0{var k uint32;if x.big{k=binary.BigEndian.Uint32(row)}else{k=binary.LittleEndian.Uint32(row)};f.value(k,1);row=row[4:]}
+        return nil
+    })
+    return f,e
+}
+func zfRange(f *FileTreeFileReader,off,n int64)([]byte,error){
+    if off<0||n<0||off>f.Info.Size||n>f.Info.Size-off||n>zfChunkMax{return nil,fmt.Errorf("zarr facts: encoded range exceeds supported decode budget")}
+    b:=make([]byte,n);got,e:=f.ReadAt(b,off);if got!=len(b){return nil,cmpErr(e,io.ErrUnexpectedEOF)};return b,nil
+}
+func (x zfLayout) keyContext(valid []int64)([]byte,error){
+    return json.Marshal(struct{Codecs []zfCodec;Inner,Valid []int64}{x.codecs,x.inner,valid})
+}
+func zfContentKey(ctx []byte,digest [32]byte)(k factsKey){
+    h:=sha256.New();h.Write([]byte("zarr-exact-f32-content-v1\x00"));h.Write(ctx);h.Write(digest[:]);copy(k[:],h.Sum(nil));return k
+}
+func (x zfLayout) key(in *composeInput,off,n int64,ctx []byte)(k factsKey,ok,canonical bool){
+    ext,e:=in.rows(off,n);if e!=nil{return k,false,false}
+    if len(ext)==1 {
+        v:=ext[0]
+        if v.start()==off && v.n==n && v.off==0 {
+            switch v.flags{
+            case ftChunk,ftChunkOp:if v.clen==n{return zfContentKey(ctx,v.sum),true,true}
+            case ftInline:if int64(len(v.data))==n{return zfContentKey(ctx,sha256.Sum256(v.data)),true,true}
+            }
+        }
+    }
+    h:=sha256.New();h.Write([]byte("zarr-exact-f32-facts-v1\x00"));h.Write(ctx)
+    var b [24]byte;at:=int64(0)
+    for _,v:=range ext{
+        if v.start()-off!=at||v.n<=0||v.n>n-at{return k,false,false}
+        var sum [32]byte
+        switch v.flags{case ftChunk,ftChunkOp:sum=v.sum;case ftInline:sum=sha256.Sum256(v.data);default:return k,false,false}
+        binary.LittleEndian.PutUint64(b[:],uint64(at));binary.LittleEndian.PutUint64(b[8:],uint64(v.off));binary.LittleEndian.PutUint64(b[16:],uint64(v.n));h.Write(b[:]);h.Write(sum[:]);at+=v.n
+    }
+    if at!=n{return k,false,false}
+    copy(k[:],h.Sum(nil));return k,true,false
+}
+func zfPath(prefix string,c []int64)string{
+    p:=path.Join(prefix,"c")
+    for _,n:=range c{p=path.Join(p,strconv.FormatInt(n,10))}
+    return p
+}
+
+// WalkZarrFacts observes one immutable generation, one supported array, and
+// emits one fact at a time. It makes no claim about unsupported codec chains.
+func (s *Store) WalkZarrFacts(ctx context.Context,tree string,gen uint64,prefix string,emit func(ZarrFactRow)error)error{
+    if prefix!=""&&(path.Clean(prefix)!=prefix||prefix=="."||prefix==".."||strings.HasPrefix(prefix,"../")||strings.HasPrefix(prefix,"/")||strings.ContainsRune(prefix,0)){return fmt.Errorf("zarr facts: invalid array path")}
+    r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return e};defer r.Close()
+    mf,e:=r.Open(path.Join(prefix,"zarr.json"));if e!=nil{return e}
+    meta,e:=zfRange(mf,0,mf.Info.Size);if e!=nil{return e}
+    x,e:=zfParse(meta);if e!=nil{return e}
+    outerGrid:=make([]int64,len(x.shape))
+    for i,n:=range x.shape{outerGrid[i]=n/x.outer[i];if n%x.outer[i]!=0{outerGrid[i]++}}
+    return zfEach(outerGrid,func(c []int64)error{
+        if e:=ctx.Err();e!=nil{return e}
+        file,e:=r.Open(zfPath(prefix,c));if e!=nil&&!errors.Is(e,fs.ErrNotExist){return e}
+        missing:=file==nil
+        var index []byte;var limit int64
+        if !missing{
+            limit=file.Info.Size
+            if x.shard{
+                if limit<x.indexN{return fmt.Errorf("zarr facts: short shard")}
+                limit-=x.indexN
+                raw,e:=zfRange(file,limit,x.indexN);if e!=nil{return e}
+                index=raw[:len(raw)-4]
+                if crc32.Checksum(index,crc32.MakeTable(crc32.Castagnoli))!=binary.LittleEndian.Uint32(raw[len(raw)-4:]){return fmt.Errorf("zarr facts: shard index checksum")}
+            }
+        }
+        ordinal:=0
+        return zfEach(x.ratio,func(j []int64)error{
+            idx:=ordinal;ordinal++
+            if e:=ctx.Err();e!=nil{return e}
+            global,valid:=make([]int64,len(c)),make([]int64,len(c))
+            for i:=range c{
+                base,inside:=c[i]*x.outer[i],j[i]*x.inner[i]
+                if inside>=x.shape[i]-base{return nil}
+                start:=base+inside
+                global[i]=c[i]*x.ratio[i]+j[i];valid[i]=min(x.inner[i],x.shape[i]-start)
+            }
+            count,ok:=zfProduct(valid,x.chunkN/4);if !ok{return fmt.Errorf("zarr facts: valid geometry")}
+            present:=!missing;off,n:=int64(0),limit
+            if present&&x.shard{
+                a,b:=binary.LittleEndian.Uint64(index[16*idx:]),binary.LittleEndian.Uint64(index[16*idx+8:])
+                if a==^uint64(0)&&b==^uint64(0){present=false}else{
+                    if a>uint64(limit)||b>uint64(limit)-a||b==0{return fmt.Errorf("zarr facts: invalid shard range")}
+                    off,n=int64(a),int64(b)
+                }
+            }
+            if !present{f,e:=x.facts(nil,valid);if e!=nil{return e};return emit(f.row(global,valid,false,false))}
+            in:=file.composeInput()
+            contextKey,e:=x.keyContext(valid);if e!=nil{return e}
+            key,named,canonical:=x.key(in,off,n,contextKey)
+            var f zfValue
+            get:=func(k factsKey)bool{
+                var good bool
+                return s.facts.getValidated(s,k,func(body []byte)bool{f,good=zfDecodeFact(body,uint64(count));return good})!=nil&&good
+            }
+            if named&&get(key){row:=f.row(global,valid,true,true);row.CacheKind="extent";return emit(row)}
+            body,e:=zfRange(file,off,n);if e!=nil{return e}
+            if !canonical{
+                content:=zfContentKey(contextKey,sha256.Sum256(body))
+                if get(content){
+                    if named{s.facts.putRaw(s,key,f.encode())}
+                    row:=f.row(global,valid,true,true);row.CacheKind="content";return emit(row)
+                }
+                f,e=x.facts(body,valid);if e!=nil{return e}
+                s.facts.putRaw(s,content,f.encode())
+            }else{
+                f,e=x.facts(body,valid);if e!=nil{return e}
+            }
+            if named{s.facts.putRaw(s,key,f.encode())}
+            return emit(f.row(global,valid,true,false))
+        })
+    })
+}
+
+func runDatasetZarrFacts(args []string){
+    f:=flag.NewFlagSet("dataset zarr-facts",flag.ExitOnError)
+    dir:=f.String("store","./zeros3-data","offline store")
+    gen:=f.Uint64("generation",0,"pinned generation (0: resolve head once)")
+    prefix:=f.String("path","","array path within file tree")
+    f.Parse(args)
+    if f.NArg()!=1{fmt.Fprintln(os.Stderr,"usage: zeros3 dataset zarr-facts -store DIR [-generation N] [-path ARRAY] TREE");os.Exit(2)}
+    fail:=func(e error){if e!=nil{fmt.Fprintln(os.Stderr,"zeros3: dataset zarr-facts:",e);os.Exit(1)}}
+    _,e:=os.Stat(*dir);fail(e)
+    s,e:=OpenStore(*dir);fail(e);defer s.Close()
+    enc:=json.NewEncoder(os.Stdout);enc.SetEscapeHTML(false)
+    fail(s.WalkZarrFacts(context.Background(),f.Arg(0),*gen,*prefix,func(x ZarrFactRow)error{return enc.Encode(x)}))
+}
+
