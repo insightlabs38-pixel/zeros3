@@ -1,0 +1,7 @@
+=== RUN   TestBacklogZipSeekOwned1615
+    regression_test.go:183: zip1615 fixture=deflate-heavy table_charge=37875 seeker_charge=79081 units=439 unit_bytes=1317 alias_units=0 alias_bytes=0 table_evicted=true seeker_still_cached=true
+    regression_test.go:183: zip1615 fixture=opaque-mixed table_charge=1570817 seeker_charge=78226 units=434 unit_bytes=1302 alias_units=0 alias_bytes=0 table_evicted=true seeker_still_cached=true
+--- PASS: TestBacklogZipSeekOwned1615 (12.00s)
+=== RUN   TestBacklogZipSeekOwnedBounds1615
+--- PASS: TestBacklogZipSeekOwnedBounds1615 (0.00s)
+PASS

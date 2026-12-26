@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77828,6 +77828,10 @@
+ 	done bool
+ }
+ 
++// A producer can yield no remote wants for a long run of inline files or
++// zero ranges. Do not traverse all such stretches before one demand read.
++const remoteFeedEmptyBudget = 256
++
+ // at says that the reader is at pos. It may be called concurrently, in any order.
+ func (f *remoteFeed) at(pos int64) {
+ 	if f == nil || pos < f.mid.Load() {
+@@ -77836,16 +77840,22 @@
+ 	f.mu.Lock()
+ 	defer f.mu.Unlock()
+ 	win := f.p.bulk()
++	empty := 0
+ 	for pos >= f.mid.Load() {
+ 		look := int64(0) // bytes of content, of which a window of stored bytes takes several
+ 		for i := range f.ws {
+ 			look += f.ws[i].hi - f.ws[i].lo
+ 		}
+-		for !f.done && look < 4*win {
++		for !f.done && look < 4*win && empty < remoteFeedEmptyBudget {
+ 			ws, ends, ok := f.next()
+ 			if !ok {
+ 				f.done = true
+ 				break
++			}
++			if len(ws) == 0 {
++				empty++
++			} else {
++				empty = 0
+ 			}
+ 			for i := range ws {
+ 				look += ws[i].hi - ws[i].lo
+@@ -77861,6 +77871,11 @@
+ 		if n > 0 {
+ 			f.mid.Store(max(f.mid.Load(), f.ends[(n-1)/2]))
+ 			f.ws, f.ends = f.ws[n:], f.ends[n:]
++		}
++		if empty == remoteFeedEmptyBudget {
++			// Planning is a hint; demand reads still fetch exact bytes
++			// if this bounded lookahead has not reached their stretch.
++			return
+ 		}
+ 	}
+ }
