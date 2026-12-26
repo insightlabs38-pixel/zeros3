@@ -21,6 +21,8 @@ case "$1" in
  BJ) patch=BJ-inherit; name=inherit; stamp=bj; base=aea6bbec07c9381bc377d356b12130da1171dbae ;;
  BK) patch=BK-turnover; name=turnover; stamp=bk; base=aea6bbec07c9381bc377d356b12130da1171dbae ;;
  BL) patch=BL-borrow; name=borrow; stamp=bl; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ BN) patch=BN-cooperate; name=cooperate; stamp=bn; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ BM) patch=BM-stripeout; name=stripeout; stamp=bm; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
  AS) patch=AS-unify; name=unify; stamp=as; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AY) patch=AY-extents; name=tile; stamp=ay; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
