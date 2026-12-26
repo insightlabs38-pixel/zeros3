@@ -1,0 +1,11 @@
+=== RUN   TestBacklogProtectedExtract1673
+    regression_test.go:100: receipt1673 issued generation=1 hints=3/4 sizes=131072/131072
+--- PASS: TestBacklogProtectedExtract1673 (0.15s)
+=== RUN   TestBacklogProtectedOpenSegment1673
+    regression_test.go:287: segment1673 native cut=1 open_segments=1 segment_hints=4 pack_hints=0
+    regression_test.go:319: segment1673 domains=3 hinted=true helper=133909 scanned_segments=0
+    regression_test.go:319: segment1673 domains=3 hinted=false helper=600853 scanned_segments=1
+    regression_test.go:319: segment1673 domains=2 hinted=true helper=166677 scanned_segments=0
+    regression_test.go:319: segment1673 domains=2 hinted=false helper=898602 scanned_segments=1
+--- PASS: TestBacklogProtectedOpenSegment1673 (0.11s)
+PASS
