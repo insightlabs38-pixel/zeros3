@@ -1,0 +1,282 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156672,7 +156672,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "87a0481a7101d8cec804c96cd6533052f02d90488fd1e73f2af2f7a032beae41"
+ 
+ // END rgProducerSource
+ 
+@@ -163212,7 +163212,7 @@
+ // directory), STORED entry data (its bytes are canonical plaintext), and DEFLATE entry data replayed exactly
+ // from its decoded contents by the gzip IR (skeleton and units in the table). The canonical stream is the
+ // concatenation of every STORED and DEFLATE entry's decoded bytes in file order: the representation's last
+-// member, always a body reference. Entries that do not replay exactly (other methods, encryption, Zip64)
++// member, always a body reference. Entries that do not replay exactly (other methods, encryption)
+ // stay RAW, so the archive is reproduced whatever it holds. Table: varint count, then per segment a type byte
+ // and RAW: len, bytes | STORED: len | DEFLATE: plain len, stream len, skeleton len, skeleton, units, per unit
+ // len and bytes. Recipe: varint table member count.
+@@ -163247,8 +163247,22 @@
+ 
+ type zipEntry struct{ lh, csize, usize, method, flags int64 }
+ 
+-// zipEntries reads the central directory (no Zip64, one disk) and returns the entries by local header offset.
++// zipEntries preserves the common classic path and falls back to a checked
++// single-disk ZIP64 directory (or an exact classic end record with comment).
++// The resulting recipe remains ordinary RAW / STORED / DEFLATE segments.
+ func zipEntries(src io.ReaderAt, size int64) ([]zipEntry, int64, error) {
++	if size < 22 {
++		return nil, 0, fmt.Errorf("%w: zip end record", errRepUnsupported)
++	}
++	entries, off, err := zipEntriesClassic(src, size)
++	if err == nil || !errors.Is(err, errRepUnsupported) {
++		return entries, off, err
++	}
++	return zipEntriesWide(src, size)
++}
++
++// zipEntries reads the central directory (no Zip64, one disk) and returns the entries by local header offset.
++func zipEntriesClassic(src io.ReaderAt, size int64) ([]zipEntry, int64, error) {
+ 	tail := min(size, 65535+22)
+ 	buf := make([]byte, tail)
+ 	if err := repReadFullAt(src, buf, size-tail); err != nil {
+@@ -163293,6 +163307,172 @@
+ 	return out, cdOff, nil
+ }
+ 
++func zipEntriesWide(src io.ReaderAt, size int64) ([]zipEntry, int64, error) {
++	bad := fmt.Errorf("%w: checked ZIP64 directory", errRepUnsupported)
++	if size < 22 {
++		return nil, 0, bad
++	}
++	tail := min(size, 65535+22)
++	buf := make([]byte, tail)
++	if e := repReadFullAt(src, buf, size-tail); e != nil {
++		return nil, 0, e
++	}
++	i := -1
++	for at := len(buf) - 22; at >= 0; at-- {
++		if string(buf[at:at+4]) == "PK\x05\x06" && int(binary.LittleEndian.Uint16(buf[at+20:])) == len(buf)-at-22 {
++			i = at
++			break
++		}
++	}
++	if i < 0 {
++		return nil, 0, bad
++	}
++	e := buf[i:]
++	le16 := func(p []byte) uint64 { return uint64(binary.LittleEndian.Uint16(p)) }
++	le32 := func(p []byte) uint64 { return uint64(binary.LittleEndian.Uint32(p)) }
++	le64 := binary.LittleEndian.Uint64
++	eoff := size - tail + int64(i)
++	n, cdSize, cdOff := le16(e[10:]), le32(e[12:]), le32(e[16:])
++	if le16(e[4:]) != 0 || le16(e[6:]) != 0 || le16(e[8:]) != n {
++		return nil, 0, bad
++	}
++	limit := uint64(eoff)
++	has64 := false
++	if eoff >= 20 {
++		var loc [20]byte
++		if err := repReadFullAt(src, loc[:], eoff-20); err != nil {
++			return nil, 0, err
++		}
++		if string(loc[:4]) == "PK\x06\x07" {
++			if le32(loc[4:]) != 0 || le32(loc[16:]) != 1 {
++				return nil, 0, bad
++			}
++			p := le64(loc[8:])
++			if p > uint64(eoff-20) || uint64(eoff-20)-p < 56 {
++				return nil, 0, bad
++			}
++			var rec [56]byte
++			if err := repReadFullAt(src, rec[:], int64(p)); err != nil {
++				return nil, 0, err
++			}
++			if string(rec[:4]) != "PK\x06\x06" || le64(rec[4:]) != uint64(eoff-20)-p-12 || le32(rec[16:]) != 0 || le32(rec[20:]) != 0 || le64(rec[24:]) != le64(rec[32:]) {
++				return nil, 0, bad
++			}
++			nv, sv, ov := le64(rec[32:]), le64(rec[40:]), le64(rec[48:])
++			if (n != 0xffff && n != nv) || (cdSize != 0xffffffff && cdSize != sv) || (cdOff != 0xffffffff && cdOff != ov) {
++				return nil, 0, bad
++			}
++			n, cdSize, cdOff, limit, has64 = nv, sv, ov, p, true
++		}
++	}
++	// Classic 65535-entry count remains representable; size/offset sentinel requires real ZIP64.
++	if !has64 && (cdSize == 0xffffffff || cdOff == 0xffffffff) {
++		return nil, 0, bad
++	}
++	if n > zipMaxEntries || cdSize > zipMaxTable {
++		return nil, 0, fmt.Errorf("%w: ZIP64 central directory", errRepLimit)
++	}
++	if cdOff > limit || cdSize > limit-cdOff || n > cdSize/46 {
++		return nil, 0, bad
++	}
++	cd := make([]byte, int(cdSize))
++	if err := repReadFullAt(src, cd, int64(cdOff)); err != nil {
++		return nil, 0, err
++	}
++	out := make([]zipEntry, 0, int(n))
++	for p := 0; len(out) < int(n); {
++		if len(cd)-p < 46 || string(cd[p:p+4]) != "PK\x01\x02" {
++			return nil, 0, bad
++		}
++		h := cd[p:]
++		nl, xl, cl := int(le16(h[28:])), int(le16(h[30:])), int(le16(h[32:]))
++		next := 46 + nl + xl + cl
++		if next > len(h) {
++			return nil, 0, bad
++		}
++		u, c, l, disk := le32(h[24:]), le32(h[20:]), le32(h[42:]), le16(h[34:])
++		if u == 0xffffffff || c == 0xffffffff || l == 0xffffffff || disk == 0xffff {
++			extra := h[46+nl : 46+nl+xl]
++			found := false
++			for len(extra) > 0 {
++				if len(extra) < 4 {
++					return nil, 0, bad
++				}
++				key, k := le16(extra), int(le16(extra[2:]))
++				extra = extra[4:]
++				if k > len(extra) {
++					return nil, 0, bad
++				}
++				v := extra[:k]
++				extra = extra[k:]
++				if key != 1 {
++					continue
++				}
++				if found {
++					return nil, 0, bad
++				}
++				found = true
++				take := func(n int) (uint64, bool) {
++					if len(v) < n {
++						return 0, false
++					}
++					var x uint64
++					if n == 8 {
++						x = le64(v)
++					} else {
++						x = le32(v)
++					}
++					v = v[n:]
++					return x, true
++				}
++				var ok bool
++				if u == 0xffffffff {
++					u, ok = take(8)
++					if !ok {
++						return nil, 0, bad
++					}
++				}
++				if c == 0xffffffff {
++					c, ok = take(8)
++					if !ok {
++						return nil, 0, bad
++					}
++				}
++				if l == 0xffffffff {
++					l, ok = take(8)
++					if !ok {
++						return nil, 0, bad
++					}
++				}
++				if disk == 0xffff {
++					disk, ok = take(4)
++					if !ok {
++						return nil, 0, bad
++					}
++				}
++			}
++			if !found {
++				return nil, 0, bad
++			}
++		}
++		if disk != 0 || u > math.MaxInt64 || c > math.MaxInt64 || l > cdOff || c > cdOff-l {
++			return nil, 0, bad
++		}
++		out = append(out, zipEntry{lh: int64(l), csize: int64(c), usize: int64(u), method: int64(le16(h[10:])), flags: int64(le16(h[8:]))})
++		p += next
++	}
++	slices.SortFunc(out, func(a, b zipEntry) int {
++		if a.lh < b.lh {
++			return -1
++		}
++		if a.lh > b.lh {
++			return 1
++		}
++		return 0
++	})
++	return out, int64(cdOff), nil
++}
++
+ // zipPlainSink collects one entry's decoded bytes for the canonical stream.
+ type zipPlainSink struct {
+ 	plain []byte
+@@ -163324,7 +163504,7 @@
+ 	var jobs []*zipJob
+ 	var cur int64
+ 	for _, z := range ents {
+-		if z.lh < cur || z.lh+30 > cdOff {
++		if z.lh < cur || z.lh > cdOff-30 {
+ 			return nil, fmt.Errorf("%w: zip entries overlap", errRepUnsupported)
+ 		}
+ 		if err := repReadFullAt(src, hdr[:], z.lh); err != nil {
+@@ -163333,10 +163513,11 @@
+ 		if string(hdr[:4]) != "PK\x03\x04" {
+ 			return nil, fmt.Errorf("%w: zip local header", errRepUnsupported)
+ 		}
+-		data := z.lh + 30 + int64(binary.LittleEndian.Uint16(hdr[26:])) + int64(binary.LittleEndian.Uint16(hdr[28:]))
+-		if data+z.csize > cdOff {
++		headerBytes := int64(30) + int64(binary.LittleEndian.Uint16(hdr[26:])) + int64(binary.LittleEndian.Uint16(hdr[28:]))
++		if headerBytes > cdOff-z.lh || z.csize > cdOff-z.lh-headerBytes {
+ 			return nil, fmt.Errorf("%w: zip entry data", errRepUnsupported)
+ 		}
++		data := z.lh + headerBytes
+ 		if z.flags&1 != 0 || z.csize == 0 || (z.method != 0 && z.method != 8) || z.method == 0 && z.csize != z.usize {
+ 			continue // left inside the next RAW segment
+ 		}
+@@ -163419,6 +163600,19 @@
+ 	return n, err
+ }
+ 
++// zipEntryBatchEnd bounds the scheduling sum without restricting the
++// declared ZIP64 plaintext sizes. A first large member remains a singleton.
++func zipEntryBatchEnd(jobs []*zipJob, lo int) int {
++	const limit = int64(64 << 20)
++	hi := lo
++	var batch int64
++	for hi < len(jobs) && (hi == lo || hi-lo < 256 && batch < limit && jobs[hi].z.usize < limit-batch) {
++		batch += min(jobs[hi].z.usize, limit-batch)
++		hi++
++	}
++	return hi
++}
++
+ // encodeEntries builds the ZIP representation of an object whose entries, in the order of their data, are jobs; they
+ // are analyzed by a few workers in bounded batches. Whatever lies between them stays RAW.
+ func (b *repBuilder) encodeEntries(src io.ReaderAt, size int64, jobs []*zipJob) (*repObject, error) {
+@@ -163454,11 +163648,7 @@
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	for lo := 0; lo < len(jobs); {
+-		hi, batch := lo, int64(0)
+-		for hi < len(jobs) && (hi == lo || batch+jobs[hi].z.usize < 64<<20 && hi-lo < 256) {
+-			batch += jobs[hi].z.usize
+-			hi++
+-		}
++		hi := zipEntryBatchEnd(jobs, lo)
+ 		var wg sync.WaitGroup
+ 		sem := make(chan struct{}, workers)
+ 		var rerr error
+@@ -163477,7 +163667,7 @@
+ 			go func(j *zipJob, buf []byte) {
+ 				defer func() { <-sem; wg.Done() }()
+ 				sink := &zipPlainSink{}
+-				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed, PlainHint: j.z.usize, Exact: b.seek && dfxWrite}, sink)
++				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed, PlainHint: min(j.z.usize, repMaxInspect), Exact: b.seek && dfxWrite}, sink)
+ 				if errors.Is(err, syscall.ENOSPC) {
+ 					emu.Lock()
+ 					rerr = err
