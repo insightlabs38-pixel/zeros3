@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -224222,9 +224222,12 @@
+ 	}
+ 	nodes := map[volRef]*ftNode{}
+ 	var kept, keep map[[32]byte][]byte // nodes of the cache, and those of this map
++	var lazy *treeMapLazy1600
+ 	if t.cache != "" {
+-		kept, keep = readTreeMap(treeMapFile(t.cache, id)), map[[32]byte][]byte{}
++		keep = map[[32]byte][]byte{}
++		if treeMapUseLazy1600 { lazy = openTreeMapLazy1600(treeMapFile(t.cache,id));defer lazy.close() } else { kept = readTreeMap(treeMapFile(t.cache, id)) }
+ 	}
++	keptAt := func(ref volRef)[]byte{ if lazy!=nil{return lazy.get(ref.sum,int(ref.n))};return kept[ref.sum] }
+ 	fetched := false
+ 	for refs := root.refs(); len(refs) > 0; {
+ 		var want []chunkSum
+@@ -224235,7 +224238,7 @@
+ 				continue
+ 			}
+ 			nodes[ref] = nil
+-			if b := kept[ref.sum]; len(b) == int(ref.n) && sha256.Sum256(b) == ref.sum {
++			if b := keptAt(ref); len(b) == int(ref.n) && sha256.Sum256(b) == ref.sum {
+ 				if n, err := parseFTNode(b, ref.level); err == nil {
+ 					todo, got, keep[ref.sum] = append(todo, ref), append(got, n), b
+ 					continue
