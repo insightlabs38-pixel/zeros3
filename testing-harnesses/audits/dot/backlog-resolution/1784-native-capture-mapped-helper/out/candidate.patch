@@ -1,0 +1,247 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "86a6c15858976326c45db81fa0a2df0cfe40f5eb4fad9bc24b158cdd86ce6fb3"
+ 
+ // END rgProducerSource
+ 
+@@ -231121,6 +231121,162 @@
+ 	return c, nil
+ }
+ 
++// CaptureApplyTarget maps one exact source capture member to a destination
++// role. A snapshot currently takes its original bucket/prefix; a typed root
++// takes a separate local ID with an explicit current-generation guard.
++type CaptureApplyTarget struct {
++	Member     string `json:"member"`
++	Bucket     string `json:"bucket,omitempty"`
++	Prefix     string `json:"prefix,omitempty"`
++	ID         string `json:"id,omitempty"`
++	Generation uint64 `json:"generation,omitempty"`
++	Commitment string `json:"commitment,omitempty"`
++}
++type CaptureApplyMappedRequest struct {
++	Version            int                  `json:"version"`
++	Series             string               `json:"series"`
++	Generation         uint64               `json:"generation"`
++	Commitment         string               `json:"commitment"`
++	Previous           uint64               `json:"previous_generation,omitempty"`
++	PreviousCommitment string               `json:"previous_commitment,omitempty"`
++	Targets            []CaptureApplyTarget `json:"targets"`
++	DryRun             bool                 `json:"dry_run,omitempty"`
++}
++type CaptureApplyMappedResult struct {
++	Series     string            `json:"series"`
++	Generation uint64            `json:"generation"`
++	Commitment string            `json:"commitment"`
++	Previous   uint64            `json:"previous_generation,omitempty"`
++	Result     TransactionResult `json:"result"`
++}
++
++// CaptureApplyMapped publishes an imported capture into separately named
++// local application roots, atomically. The imported series is not advanced.
++// Empty or previous snapshot guards and exact typed local guards are explicit.
++// It is a local operation; it does not synchronize publication at two stores.
++func (s *Store) CaptureApplyMapped(ctx context.Context, q CaptureApplyMappedRequest) (_ *CaptureApplyMappedResult, err error) {
++	if q.Version != captureVersion || !validSnapshotUUID(q.Series) || q.Generation == 0 || q.Commitment == "" || !rootCommitment(q.Commitment) || q.Previous == 0 && q.PreviousCommitment != "" || q.Previous != 0 && (q.PreviousCommitment == "" || !rootCommitment(q.PreviousCommitment)) || len(q.Targets) == 0 || len(q.Targets) > captureMembers {
++		return nil, capErr("mapped apply needs exact source witness and target bindings")
++	}
++	if s.sharedOpen {
++		return nil, errors.New("capture: mapped apply needs writable local store")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	// Pin the record itself as well as its members. verify exact record
++	// commitment before reading its immutable members; the transaction pins
++	// the selected roots again through its ordinary native path.
++	pin := func(g uint64, want string) (*captureSide, func(), error) {
++		r, e := s.FileTreeOpenReader(q.Series, g)
++		if e != nil {
++			return nil, nil, e
++		}
++		if !strings.EqualFold(hex.EncodeToString(r.root.commit[:]), want) {
++			r.Close()
++			return nil, nil, errVolumeConflict
++		}
++		x, e := s.captureSideAt(q.Series, g)
++		if e != nil {
++			r.Close()
++			return nil, nil, e
++		}
++		return x, func() { x.hold.close(); r.Close() }, nil
++	}
++	to, done, e := pin(q.Generation, q.Commitment)
++	if e != nil {
++		return nil, e
++	}
++	defer done()
++	var was *captureSide
++	if q.Previous != 0 {
++		var release func()
++		was, release, e = pin(q.Previous, q.PreviousCommitment)
++		if e != nil {
++			return nil, e
++		}
++		defer release()
++	}
++	if len(q.Targets) != len(to.members) || was != nil && len(was.members) != len(to.members) {
++		return nil, capErr("mapped apply must bind every source role")
++	}
++	target := map[string]CaptureApplyTarget{}
++	for _, t := range q.Targets {
++		if _, ok := target[t.Member]; ok {
++			return nil, capErr("duplicate role %s", t.Member)
++		}
++		target[t.Member] = t
++	}
++	blocked := map[string]bool{q.Series: true}
++	for _, m := range to.members {
++		if m.Kind != "snapshot" {
++			blocked[m.ID] = true
++		}
++	}
++	if was != nil {
++		for _, m := range was.members {
++			if m.Kind != "snapshot" {
++				blocked[m.ID] = true
++			}
++		}
++	}
++	req := TransactionRequest{Version: 2, DryRun: q.DryRun}
++	var scopes []string
++	for _, m := range to.members {
++		t, ok := target[m.Name]
++		if !ok {
++			return nil, capErr("missing mapped role %s", m.Name)
++		}
++		var old CaptureMember
++		if was != nil {
++			i := slices.IndexFunc(was.members, func(x CaptureMember) bool { return x.Name == m.Name })
++			if i < 0 {
++				return nil, capErr("previous capture has other roles")
++			}
++			old = was.members[i]
++			if old.Kind != m.Kind || old.Bucket != m.Bucket || old.Prefix != m.Prefix {
++				return nil, capErr("previous role %s changed scope", m.Name)
++			}
++		}
++		if m.Kind == "snapshot" {
++			if t.Bucket != m.Bucket || t.Prefix != m.Prefix || t.ID != "" || t.Generation != 0 || t.Commitment != "" {
++				return nil, capErr("snapshot role %s must bind its exact source scope", m.Name)
++			}
++			if s.keepsVersions(m.Bucket) {
++				return nil, capErr("mapped versioned restore is not supported")
++			}
++			scopes = append(scopes, m.Bucket)
++			at := "s3://" + m.Bucket + "/" + m.listPrefix()
++			if was == nil {
++				req.If = append(req.If, TransactionCondition{Empty: at})
++			} else {
++				req.If = append(req.If, TransactionCondition{Prefix: at, Snapshot: old.ID})
++			}
++			req.Do = append(req.Do, TransactionChange{RestorePrefix: at, Snapshot: m.ID})
++			continue
++		}
++		if (m.Kind != "volume" && m.Kind != "tree") || t.Bucket != "" || t.Prefix != "" || !validSnapshotUUID(t.ID) || blocked[t.ID] || t.Generation == 0 || t.Commitment == "" || !rootCommitment(t.Commitment) {
++			return nil, capErr("typed role %s needs distinct local target and exact guard", m.Name)
++		}
++		blocked[t.ID] = true
++		r := TransactionRoot{Expect: t.Generation, Commitment: t.Commitment, From: &TransactionFrom{ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}}
++		if m.Kind == "volume" {
++			r.Volume = t.ID
++		} else {
++			r.Tree = t.ID
++		}
++		req.Roots = append(req.Roots, r)
++	}
++	// Recheck versioning under the native transaction commit lock. A
++	// concurrent enable must not make a partial/no-op prefix a versioned apply.
++	req.mustUnversioned = scopes
++	res, e := s.Transact(ctx, req)
++	if e != nil {
++		return nil, e
++	}
++	return &CaptureApplyMappedResult{Series: q.Series, Generation: q.Generation, Commitment: q.Commitment, Previous: q.Previous, Result: res}, nil
++}
++
+ // ---- CLI ----------------------------------------------------------------------------
+ 
+ const captureUsage = `usage: zeros3 capture COMMAND [flags] ...
+@@ -231137,6 +231293,7 @@
+                               content is not read
+   revert [-expect-generation M] SERIES@N   make the members what they were in N, all at once, as new generations; what is there now is
+                               captured before, or must be as in capture M. -plan: only say what would change
++  apply-map -store DIR [-plan] FILE  apply an exact imported capture to mapped local application roots
+   verify SERIES[@N]           read and check every byte (not with -endpoint)
+   prune -keep N SERIES        remove older captures and what was made for them
+   keep -name NAME SERIES@N    one capture under a series of its own, which prune and retention rules leave alone; no copy
+@@ -231244,7 +231401,7 @@
+ 		}
+ 		var series string
+ 		var gen uint64
+-		if cmd != "create" && cmd != "list" {
++		if cmd != "create" && cmd != "list" && cmd != "apply-map" {
+ 			if f.NArg() == 0 {
+ 				usage()
+ 			}
+@@ -231257,6 +231414,25 @@
+ 			}
+ 		}
+ 		switch cmd {
++		case "apply-map":
++			if remote || *dir == "" || len(from) != 0 || f.NArg() != 1 {
++				return nil, capErr("apply-map needs -store and one JSON file")
++			}
++			file, e := os.Open(f.Arg(0))
++			if e != nil {
++				return nil, e
++			}
++			defer file.Close()
++			data, e := readAllLimited(file, captureMax)
++			if e != nil {
++				return nil, e
++			}
++			var req CaptureApplyMappedRequest
++			if e = volJSON(data, &req); e != nil {
++				return nil, e
++			}
++			req.DryRun = req.DryRun || *plan
++			return with(true, func(s *Store) (any, error) { return s.CaptureApplyMapped(context.Background(), req) })
+ 		case "delete":
+ 			if remote {
+ 				var r CapturePruned
+@@ -243572,11 +243748,12 @@
+ 	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
+ 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
+ 
+-	op     *operation
+-	digest [32]byte
+-	snaps  map[string]*SnapshotView       // those it names, held while it runs
+-	extra  func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
+-	roots  *rootTxn                       // Roots and the conditions on roots, staged
++	op              *operation
++	digest          [32]byte
++	snaps           map[string]*SnapshotView       // those it names, held while it runs
++	extra           func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
++	roots           *rootTxn                       // Roots and the conditions on roots, staged
++	mustUnversioned []string                       // explicit mapped capture scope contract
+ }
+ 
+ // TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
+@@ -244221,6 +244398,11 @@
+ 			req.op.minted = 0 // refused, not of unknown outcome
+ 		}
+ 	}()
++	for _, b := range req.mustUnversioned {
++		if s.keepsVersions(b) {
++			return capErr("mapped versioned restore is not supported")
++		}
++	}
+ 	p := &transactionPlan{s: s, snaps: req.snaps, keys: map[string]*transactionKey{}}
+ 	if err := req.names(func(bucket string) error {
+ 		if req.extra != nil && s.stages.shut[bucket] { // the stage's own change
