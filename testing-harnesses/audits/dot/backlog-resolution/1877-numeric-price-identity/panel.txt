@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeNumericPriceBinding1877
+=== RUN   TestBacklogNativeNumericPriceBinding1877/bert.safetensors
+    regression_test.go:110: body=bert.safetensors stale=false initial=81621 recomputed=415114 fresh=415114 handled=true/false/false ns=60999968/38380582/68362463
+    regression_test.go:110: body=bert.safetensors stale=true initial=81621 recomputed=415114 fresh=415114 handled=true/false/false ns=64147187/35869430/68362463
+=== RUN   TestBacklogNativeNumericPriceBinding1877/t5.safetensors
+    regression_test.go:110: body=t5.safetensors stale=false initial=701451 recomputed=3699964 fresh=3699964 handled=true/true/true ns=158771939/118517241/270123977
+    regression_test.go:110: body=t5.safetensors stale=true initial=701451 recomputed=3699964 fresh=3699964 handled=true/true/true ns=289232463/498292912/270123977
+=== RUN   TestBacklogNativeNumericPriceBinding1877/deepseek-v3-797.safetensors
+    regression_test.go:110: body=deepseek-v3-797.safetensors stale=false initial=2736767 recomputed=5795807 fresh=5795807 handled=true/true/true ns=295295226/164562145/480029335
+    regression_test.go:110: body=deepseek-v3-797.safetensors stale=true initial=2736767 recomputed=5795807 fresh=5795807 handled=true/true/true ns=275088470/175740914/480029335
+--- PASS: TestBacklogNativeNumericPriceBinding1877 (3.77s)
+    --- PASS: TestBacklogNativeNumericPriceBinding1877/bert.safetensors (0.29s)
+    --- PASS: TestBacklogNativeNumericPriceBinding1877/t5.safetensors (1.90s)
+    --- PASS: TestBacklogNativeNumericPriceBinding1877/deepseek-v3-797.safetensors (1.57s)
+PASS

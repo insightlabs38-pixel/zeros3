@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -143381,16 +143381,17 @@
+ // authPlanCache carries the expensive results of a plan-only pass into the
+ // pass that applies the winner, so no delta or representation is built twice.
+ type authPlanCache struct {
+-	delta     map[[32]byte]*authCand
+-	deltaAdd  map[[32]byte]int64 // plan-only added bytes of the best delta per object
+-	repC      map[[32]byte]*authRepCand
+-	repAbort  map[repKind]bool
+-	rejected  int                   // rep objects never constructed because the group was abandoned
+-	winAdded  map[[32]byte]int64    // plan-only added bytes of windowed deltas
+-	winSketch map[[32]byte][]uint64 // similarity sketch of a windowed object: the applying pass reuses the plan pass's full read
+-	znAdded   map[[32]byte]int64    // plan-only added bytes of ZN7 containers
+-	wc        *authWinCache         // decoded sources shared by the plan-only and applying passes
+-	reuseHits int
++	delta       map[[32]byte]*authCand
++	deltaAdd    map[[32]byte]int64 // plan-only added bytes of the best delta per object
++	repC        map[[32]byte]*authRepCand
++	repAbort    map[repKind]bool
++	rejected    int                   // rep objects never constructed because the group was abandoned
++	winAdded    map[[32]byte]int64    // plan-only added bytes of windowed deltas
++	winSketch   map[[32]byte][]uint64 // similarity sketch of a windowed object: the applying pass reuses the plan pass's full read
++	znAdded     map[[32]byte]int64    // plan-only added bytes of ZN7 containers
++	znPriceKeys map[[32]byte][32]byte // ordered actual source/aux identity of that scalar
++	wc          *authWinCache         // decoded sources shared by the plan-only and applying passes
++	reuseHits   int
+ 	// stale is set when apply-time gating (proof failure, read-amplification
+ 	// refusal) rejected an object the plan-only pass had admitted: later cached
+ 	// plans assumed that admission (base depth), so reuse stops.
+@@ -143398,7 +143399,7 @@
+ }
+ 
+ func newAuthPlanCache() *authPlanCache {
+-	return &authPlanCache{delta: map[[32]byte]*authCand{}, deltaAdd: map[[32]byte]int64{}, repC: map[[32]byte]*authRepCand{}, repAbort: map[repKind]bool{}, winAdded: map[[32]byte]int64{}, winSketch: map[[32]byte][]uint64{}, znAdded: map[[32]byte]int64{}}
++	return &authPlanCache{delta: map[[32]byte]*authCand{}, deltaAdd: map[[32]byte]int64{}, repC: map[[32]byte]*authRepCand{}, repAbort: map[repKind]bool{}, winAdded: map[[32]byte]int64{}, winSketch: map[[32]byte][]uint64{}, znAdded: map[[32]byte]int64{}, znPriceKeys: map[[32]byte][32]byte{}}
+ }
+ 
+ // workers bounds the parallel window workers: resident memory grows by roughly 30 MiB per worker on a 1 GiB base.
+@@ -157404,7 +157405,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "1ee9b0621498e1f23b28ff46030d30bd03b571b82071b50dcd955a6789cb7f09"
+ 
+ // END rgProducerSource
+ 
+@@ -182140,7 +182141,26 @@
+ 	opts := ncNumcoreEncOpts{Workers: pol.workers(), CompactBases: pol.CompactNumericBases}
+ 	var usedAux []int
+ 	var added int64
+-	if c := pol.cache; c != nil && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 {
++	var priceKey [32]byte
++	if pol.cache != nil && !pol.CompactNumericBases {
++		// Same target is insufficient: source eligibility/order and imatrix
++		// availability changed by the previous plan's admission decisions.
++		var key rgPW
++		key.i(int64(opts.Workers))
++		key.i(o.man.TotalLength)
++		key.i(int64(len(bases)))
++		for _, b := range bases {
++			key.b = append(key.b, b.ID[:]...)
++			key.i(b.Len)
++		}
++		key.i(int64(len(aux)))
++		for _, a := range aux {
++			key.b = append(key.b, a.ID[:]...)
++			key.i(int64(len(a.Data)))
++		}
++		priceKey = sha256.Sum256(key.b)
++	}
++	if c := pol.cache; c != nil && !c.stale && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 && c.znPriceKeys[o.sha] == priceKey {
+ 		added = c.znAdded[o.sha]
+ 	} else {
+ 		var cw authCountWriter
+@@ -182173,6 +182193,10 @@
+ 			}
+ 		} else if c != nil && !pol.Apply {
+ 			c.znAdded[o.sha] = added
++			if c.znPriceKeys == nil {
++				c.znPriceKeys = make(map[[32]byte][32]byte)
++			}
++			c.znPriceKeys[o.sha] = priceKey
+ 		}
+ 	}
+ 	var pinCost int64

@@ -1,0 +1,3 @@
+# Accepted exact native numeric scalar price identity
+
+Three actual complete model bodies, derived distinct eligible near/far bases, without and with stale flag, unchanged repeat and exact fresh comparison. BERT stale 81,621→415,114 with false erroneous admission corrected; T5 701,451→3,699,964; complete published random MoE debug 797-tensor model 2,736,767→5,795,807. Exact fresh scalar/handling in every arm; focused native manifest/deep, normal3.77s, race38.21s, producer identity and exact replay pass. Final6ac0fced6c05923c62e952b69d6b457fa4194176 SHA dda20f024cbc908c526b00f8a69c8b52ffe32b4ac85526529e49be2e2505d41b. Only ordered native numeric price inputs bound; generic delta-price cache separately unproven.

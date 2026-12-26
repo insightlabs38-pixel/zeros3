@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeSingleStripeInstall1876
+=== RUN   TestBacklogNativeSingleStripeInstall1876/raw4M
+=== NAME  TestBacklogNativeSingleStripeInstall1876
+    regression_test.go:86: remove /tmp/zeros3-independent.nE3fp4/run/TestBacklogNativeSingleStripeInstall1876raw4M1151524324/001/chunks/f3/a4/f3a4995a776198f83988f58c20229b3d58c1c671de923b171d1561272f0502ff: no such file or directory
+=== NAME  TestBacklogNativeSingleStripeInstall1876/raw4M
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestBacklogNativeSingleStripeInstall1876 (0.03s)
+    --- FAIL: TestBacklogNativeSingleStripeInstall1876/raw4M (0.03s)
+FAIL

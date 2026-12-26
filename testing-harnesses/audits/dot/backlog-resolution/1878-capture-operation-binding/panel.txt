@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeCaptureOperationScope1878
+=== RUN   TestBacklogNativeCaptureOperationScope1878/take
+=== RUN   TestBacklogNativeCaptureOperationScope1878/revert
+=== RUN   TestBacklogNativeCaptureOperationScope1878/apply
+--- PASS: TestBacklogNativeCaptureOperationScope1878 (0.01s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1878/take (0.00s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1878/revert (0.00s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1878/apply (0.01s)
+=== RUN   TestBacklogNativeWorkspaceOperationScope1878
+    stock_oracle_test.go:59: durable exact fork request receipt rejects changed member selection
+--- PASS: TestBacklogNativeWorkspaceOperationScope1878 (0.00s)
+=== RUN   TestBacklogNativeWorkspaceRequestReceiptLifecycle1878
+    stock_oracle_test.go:173: exact equivalent set, keep, revert, sibling apply, later operation refusal, legacy initial receipt and deep
+--- PASS: TestBacklogNativeWorkspaceRequestReceiptLifecycle1878 (0.01s)
+PASS
