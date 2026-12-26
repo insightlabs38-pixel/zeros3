@@ -1,0 +1,41 @@
+=== RUN   TestBacklogProtectedExtract1680
+    regression_test.go:107: receipt1680 issued generation=1 hints=3/4 sizes=131072/131072
+--- PASS: TestBacklogProtectedExtract1680 (0.11s)
+=== RUN   TestBacklogProtectedOpenSegment1680
+    regression_test.go:294: segment1680 native cut=1 open_segments=1 segment_hints=4 pack_hints=0
+    regression_test.go:326: segment1680 domains=3 hinted=true helper=133868 scanned_segments=0
+    regression_test.go:326: segment1680 domains=3 hinted=false helper=600812 scanned_segments=1
+    regression_test.go:326: segment1680 domains=2 hinted=true helper=166636 scanned_segments=0
+    regression_test.go:326: segment1680 domains=2 hinted=false helper=898520 scanned_segments=1
+--- PASS: TestBacklogProtectedOpenSegment1680 (0.10s)
+=== RUN   TestBacklogProtectedLazyTable1680
+    regression_test.go:443: lazy1680 cut=1 native_pieces=11 packed_table_hints=1 segment_table_hints=1
+    regression_test.go:484: lazy1680 domains=3 body=pack mode=eager-old-receipt eager_table=true metadata_helper=214107 data_helper=185619 reconstructed=0
+    regression_test.go:484: lazy1680 domains=3 body=pack mode=lazy-exact eager_table=false metadata_helper=132187 data_helper=185619 reconstructed=0
+    regression_test.go:484: lazy1680 domains=3 body=pack mode=lazy-wrong eager_table=true metadata_helper=267355 data_helper=185619 reconstructed=0
+    regression_test.go:484: lazy1680 domains=3 body=segment mode=eager-old-receipt eager_table=true metadata_helper=267355 data_helper=0 reconstructed=0
+    regression_test.go:484: lazy1680 domains=3 body=segment mode=lazy-exact eager_table=false metadata_helper=185435 data_helper=0 reconstructed=0
+    regression_test.go:484: lazy1680 domains=3 body=segment mode=lazy-wrong eager_table=true metadata_helper=267355 data_helper=0 reconstructed=0
+    regression_test.go:484: lazy1680 domains=2 body=pack mode=eager-old-receipt eager_table=true metadata_helper=214107 data_helper=185619 reconstructed=0
+    regression_test.go:484: lazy1680 domains=2 body=pack mode=lazy-exact eager_table=false metadata_helper=132187 data_helper=185619 reconstructed=0
+    regression_test.go:484: lazy1680 domains=2 body=pack mode=lazy-wrong eager_table=true metadata_helper=267355 data_helper=185619 reconstructed=0
+    regression_test.go:484: lazy1680 domains=2 body=segment mode=eager-old-receipt eager_table=true metadata_helper=267355 data_helper=0 reconstructed=0
+    regression_test.go:484: lazy1680 domains=2 body=segment mode=lazy-exact eager_table=false metadata_helper=185435 data_helper=0 reconstructed=0
+    regression_test.go:484: lazy1680 domains=2 body=segment mode=lazy-wrong eager_table=true metadata_helper=267355 data_helper=0 reconstructed=0
+--- PASS: TestBacklogProtectedLazyTable1680 (0.28s)
+=== RUN   TestBacklogProtectedFullTableParserCost1684
+    regression_test.go:567: parser1684 native files=11991 pieces=51 table_bytes=1092581 source_file_bytes=100623135
+    regression_test.go:591: parser1684 trial=0 stock=true wall_ns=24169104 alloc=29969664
+    regression_test.go:591: parser1684 trial=1 stock=false wall_ns=21563295 alloc=29969664
+    regression_test.go:591: parser1684 trial=2 stock=false wall_ns=24983681 alloc=29969664
+    regression_test.go:591: parser1684 trial=3 stock=true wall_ns=26308872 alloc=29969664
+    regression_test.go:591: parser1684 trial=4 stock=true wall_ns=925811318 alloc=29969664
+    regression_test.go:591: parser1684 trial=5 stock=false wall_ns=37170678 alloc=29969664
+--- PASS: TestBacklogProtectedFullTableParserCost1684 (2.27s)
+=== RUN   TestBacklogProtectedPositiveTable1677
+    regression_test.go:858: table1677 domains=3 roots=1722 native_pieces=20 queries=20 eager_helper=4710548 selected_helper=3268756 eager_reconstructed=0 selected_reconstructed=0 eager_ms=70.027 selected_ms=20.532
+    regression_test.go:858: table1677 domains=2 roots=1722 native_pieces=20 queries=20 eager_helper=5816616 selected_helper=3950777 eager_reconstructed=77 selected_reconstructed=44 eager_ms=64.861 selected_ms=18.707
+--- PASS: TestBacklogProtectedPositiveTable1677 (0.49s)
+=== RUN   TestBacklogProtectedTableDecoder1677
+--- PASS: TestBacklogProtectedTableDecoder1677 (0.23s)
+PASS
