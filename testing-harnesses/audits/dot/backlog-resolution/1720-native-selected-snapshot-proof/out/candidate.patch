@@ -1,0 +1,480 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "fedea718d4dfcdc76982235251569614fad655ca1adbbdc04ee6a77096ef647b"
+ 
+ // END rgProducerSource
+ 
+@@ -257033,6 +257033,468 @@
+ 	Length int64  `json:"length"`
+ }
+ 
++func snapshotProofWire(root []byte, pieces map[[32]byte][]byte) []byte {
++	b := []byte("ZSP1")
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(root)))
++	b = append(b, root...)
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(pieces)))
++	ids := slices.Collect(maps.Keys(pieces))
++	slices.SortFunc(ids, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++	for _, id := range ids {
++		v := pieces[id]
++		b = append(b, id[:]...)
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(v)))
++		b = append(b, v...)
++	}
++	return b
++}
++
++type snapshotRangeProof struct {
++	catalog     *snapCatalog
++	desc        *snapshotDescriptorV1
++	pieces      map[[32]byte][]byte
++	load        func([32]byte) ([]byte, error)
++	manifest    func(string, [32]byte) ([]byte, error)
++	nodes       map[[32]byte]*ftNode
++	ctx         context.Context
++	budget      int64
++	wireBytes   int64
++	used        map[[32]byte]bool
++	collectOnly bool
++}
++
++func (p *snapshotRangeProof) get(sum [32]byte, n int, kind int, id string) ([]byte, error) {
++	if e := p.ctx.Err(); e != nil {
++		return nil, e
++	}
++	if b, ok := p.pieces[sum]; ok {
++		if p.used != nil {
++			p.used[sum] = true
++		}
++		if n >= 0 && len(b) != n {
++			return nil, fmt.Errorf("proof length")
++		}
++		return b, nil
++	}
++	if p.load == nil {
++		return nil, fmt.Errorf("proof missing")
++	}
++	var b []byte
++	var e error
++	if kind == 1 {
++		b, e = p.manifest(id, sum)
++	} else {
++		b, e = p.load(sum)
++	}
++	if e != nil {
++		return nil, e
++	}
++	if len(b) <= 0 || len(b) > max(maxManifestBin, cdcMaxChunkSize) || n >= 0 && len(b) != n || sha256.Sum256(b) != sum {
++		return nil, fmt.Errorf("proof bytes")
++	}
++	if int64(len(b))+36 > p.budget-p.wireBytes {
++		return nil, fmt.Errorf("snapshot proof: proof budget")
++	}
++	p.wireBytes += int64(len(b)) + 36
++	p.pieces[sum] = b
++
++	return b, nil
++}
++func (p *snapshotRangeProof) entry(key string) (snapshotEntryV1, bool, error) {
++	if e := p.ctx.Err(); e != nil {
++		return snapshotEntryV1{}, false, e
++	}
++	if p.catalog == nil {
++		d := p.desc
++		i, ok := slices.BinarySearchFunc(d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
++		if !ok {
++			return snapshotEntryV1{}, false, nil
++		}
++		return d.Entries[i], true, nil
++	}
++	for ref := p.catalog.tree; ref.n > 0; {
++		node := p.nodes[ref.sum]
++		if node == nil {
++			b, e := p.get(ref.sum, int(ref.n), 0, "")
++			if e != nil {
++				return snapshotEntryV1{}, false, e
++			}
++			node, e = snapMap.parse(b, ref.level)
++			if e != nil {
++				return snapshotEntryV1{}, false, e
++			}
++			p.nodes[ref.sum] = node
++		}
++		if ref.level == 0 {
++			i, ok := slices.BinarySearch(node.keys, key)
++			if !ok {
++				return snapshotEntryV1{}, false, nil
++			}
++			r, e := snapDecodeRow(node.vals[i])
++			return r.entry(key), e == nil, e
++		}
++		if len(node.keys) == 0 || key < node.keys[0] {
++			break
++		}
++		ref = node.kids[node.at(key)]
++	}
++	return snapshotEntryV1{}, false, nil
++}
++func (p *snapshotRangeProof) readFlat(key string, off, n int64) ([]byte, bool, error) {
++	entry, yes, e := p.entry(key)
++	if e != nil || !yes {
++		return nil, yes, e
++	}
++	if off < 0 || n < 0 {
++		return nil, false, fmt.Errorf("range")
++	}
++	n = max(0, min(n, entry.Size-off))
++	var out []byte
++	if !p.collectOnly {
++		out = make([]byte, n)
++	}
++	if n == 0 {
++		return out, true, nil
++	}
++	sum, e := decodeHexSHA256(entry.ManifestSHA256)
++	if e != nil {
++		return nil, false, e
++	}
++	raw, e := p.get(sum, -1, 1, entry.ManifestUUID)
++	if e != nil {
++		return nil, false, e
++	}
++	if len(raw) > maxManifestBin {
++		return nil, false, fmt.Errorf("manifest budget")
++	}
++	var m manifestV1
++	if isPagedManifest(raw) {
++		return nil, false, fmt.Errorf("snapshot proof: paged manifest requires selected paths")
++	}
++	e = unmarshalManifest(raw, &m)
++	if e != nil || m.ManifestUUID != entry.ManifestUUID || m.TotalLength != entry.Size {
++		return nil, false, fmt.Errorf("native manifest identity %v", e)
++	}
++	pos := int64(0)
++	for _, ref := range m.Chunks {
++		if ref.Length <= 0 || ref.Length > m.TotalLength-pos {
++			return nil, false, fmt.Errorf("manifest geometry")
++		}
++		end := pos + ref.Length
++		lo, hi := max(off, pos), min(off+n, end)
++		if lo < hi {
++			d, e := decodeHexSHA256(ref.SHA256)
++			if e != nil {
++				return nil, false, e
++			}
++			b, e := p.get(d, int(ref.Length), 2, "")
++			if e != nil {
++				return nil, false, e
++			}
++			if !p.collectOnly {
++				copy(out[lo-off:hi-off], b[lo-pos:hi-pos])
++			}
++		}
++		pos = end
++	}
++	if pos != m.TotalLength {
++		return nil, false, fmt.Errorf("manifest length")
++	}
++	return out, true, nil
++}
++func snapshotProofRoot(ctx context.Context, raw []byte, m ViewMember, budget int64) (*snapshotRangeProof, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if uint64(len(raw)) > uint64(^uint32(0)) || int64(len(raw))+12 > budget || m.Kind != "snapshot" || !validSnapshotID(m.ID) || m.Commitment != fmt.Sprintf("%x", sha256.Sum256(raw)) {
++		return nil, fmt.Errorf("trusted snapshot commitment")
++	}
++	p := &snapshotRangeProof{pieces: map[[32]byte][]byte{}, nodes: map[[32]byte]*ftNode{}, ctx: ctx, budget: budget, wireBytes: int64(len(raw)) + 12}
++	if c, e := parseSnapCatalog(raw); e == nil {
++		if c.id != m.ID || c.bucket != m.Bucket || c.prefix != m.Prefix {
++			return nil, fmt.Errorf("catalog identity")
++		}
++		p.catalog = c
++		return p, nil
++	}
++	d, e := decodeSnapshotDescriptor(raw)
++	if e != nil {
++		return nil, e
++	}
++	if d.SnapshotID != m.ID || d.SourceBucket != m.Bucket || d.SourcePrefix != m.Prefix {
++		return nil, fmt.Errorf("descriptor identity")
++	}
++	p.desc = &d
++	return p, nil
++}
++func snapshotProofOpen(ctx context.Context, w []byte, m ViewMember, budget int64) (*snapshotRangeProof, error) {
++	if int64(len(w)) > budget {
++		return nil, fmt.Errorf("snapshot proof: proof budget")
++	}
++	take := func(n int) ([]byte, error) {
++		if n < 0 || n > len(w) {
++			return nil, io.ErrUnexpectedEOF
++		}
++		b := w[:n]
++		w = w[n:]
++		return b, nil
++	}
++	num := func() (int, error) {
++		b, e := take(4)
++		if e != nil {
++			return 0, e
++		}
++		return int(binary.LittleEndian.Uint32(b)), nil
++	}
++	magic, e := take(4)
++	if e != nil || string(magic) != "ZSP1" {
++		return nil, fmt.Errorf("snapshot proof: header")
++	}
++	n, e := num()
++	if e != nil {
++		return nil, e
++	}
++	raw, e := take(n)
++	if e != nil {
++		return nil, e
++	}
++	p, e := snapshotProofRoot(ctx, raw, m, budget)
++	if e != nil {
++		return nil, e
++	}
++	count, e := num()
++	if e != nil || count < 0 || count > len(w)/36 {
++		return nil, fmt.Errorf("proof count")
++	}
++	var prev [32]byte
++	for i := range count {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		b, e := take(32)
++		if e != nil {
++			return nil, e
++		}
++		id := [32]byte(b)
++		if i > 0 && bytes.Compare(prev[:], id[:]) >= 0 {
++			return nil, fmt.Errorf("snapshot proof: noncanonical pieces")
++		}
++		prev = id
++		sz, e := num()
++		if e != nil || sz <= 0 || sz > max(maxManifestBin, cdcMaxChunkSize) {
++			return nil, fmt.Errorf("proof length")
++		}
++		b, e = take(sz)
++		if e != nil {
++			return nil, e
++		}
++		if _, ok := p.pieces[id]; ok || sha256.Sum256(b) != id {
++			return nil, fmt.Errorf("proof duplicate/hash")
++		}
++		p.pieces[id] = b
++	}
++	if len(w) != 0 {
++		return nil, fmt.Errorf("trailing proof bytes")
++	}
++	p.used = map[[32]byte]bool{}
++	return p, nil
++}
++
++func (p *snapshotRangeProof) readRange(key string, off, n int64, remaining *int64) ([]byte, bool, error) {
++	entry, yes, e := p.entry(key)
++	if e != nil || !yes {
++		return nil, yes, e
++	}
++	if off < 0 || n < 0 {
++		return nil, false, fmt.Errorf("range")
++	}
++	n = max(0, min(n, entry.Size-off))
++	if n > *remaining || uint64(n) > uint64(^uint(0)>>1) {
++		return nil, false, fmt.Errorf("snapshot proof: result budget")
++	}
++	*remaining -= n
++	if n == 0 {
++		return []byte{}, true, nil
++	}
++	sum, e := decodeHexSHA256(entry.ManifestSHA256)
++	if e != nil {
++		return nil, false, e
++	}
++	raw, e := p.get(sum, -1, 1, entry.ManifestUUID)
++	if e != nil {
++		return nil, false, e
++	}
++	if !isPagedManifest(raw) {
++		return p.readFlat(key, off, n)
++	}
++	m, tail, e := decodePagedManifest(raw, false, true, nil)
++	if e != nil || m.ManifestUUID != entry.ManifestUUID || m.TotalLength != entry.Size {
++		return nil, false, fmt.Errorf("paged identity %v", e)
++	}
++	var out []byte
++	if !p.collectOnly {
++		out = make([]byte, n)
++	}
++	copied := int64(0)
++	var first error
++	consume := func(rows []byte, at int64) {
++		if first != nil {
++			return
++		}
++		for len(rows) > 0 {
++			if len(rows) < manifestBinChunk {
++				first = fmt.Errorf("row geometry")
++				return
++			}
++			length := int64(binary.LittleEndian.Uint32(rows[32:]))
++			if length <= 0 || length > m.TotalLength-at {
++				first = fmt.Errorf("chunk geometry")
++				return
++			}
++			end := at + length
++			lo, hi := max(off, at), min(off+n, end)
++			if hi > lo {
++				data, e := p.get([32]byte(rows[:32]), int(length), 2, "")
++				if e != nil {
++					first = e
++					return
++				}
++				if p.collectOnly {
++					copied += hi - lo
++				} else {
++					copied += int64(copy(out[lo-off:hi-off], data[lo-at:hi-at]))
++				}
++			}
++			at = end
++			rows = rows[manifestBinChunk:]
++		}
++	}
++	l := &m.pages.list
++	if off < l.bytes {
++		e = listWalk(l, 0, off, min(off+n, l.bytes), func(r *listRef) ([]byte, error) { return p.get(r.sum, int(r.n), 0, "") }, func(r *listRef, _, rows []byte, at int64, err error) {
++			if err == nil && r.level == 0 {
++				consume(rows, at)
++			}
++		})
++		if e != nil {
++			return nil, false, e
++		}
++	}
++	if off+n > l.bytes {
++		consume(tail, l.bytes)
++	}
++	if first != nil {
++		return nil, false, first
++	}
++	if copied != n {
++		return nil, false, fmt.Errorf("coverage %d/%d", copied, n)
++	}
++	return out, true, nil
++}
++
++// SnapshotProofRange selects bytes of a key in a trusted snapshot member.
++type SnapshotProofRange struct {
++	Key            string
++	Offset, Length int64
++}
++type SnapshotProofResult struct {
++	Present bool
++	Data    []byte
++}
++
++// SnapshotProofBudget limits the complete encoded proof and total returned bytes.
++type SnapshotProofBudget struct{ ProofBytes, ResultBytes int64 }
++
++func snapshotProofRequests(ctx context.Context, m ViewMember, q []SnapshotProofRange, b SnapshotProofBudget) error {
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	if len(q) == 0 || b.ProofBytes < 12 || b.ResultBytes < 0 {
++		return fmt.Errorf("snapshot proof: ranges or budget")
++	}
++	prefix := snapListPrefix(m.Prefix)
++	for _, r := range q {
++		if r.Offset < 0 || r.Length < 0 || r.Key == "" || !strings.HasPrefix(r.Key, prefix) {
++			return fmt.Errorf("snapshot proof: range outside member")
++		}
++	}
++	return nil
++}
++
++// BuildSnapshotRangeProof is a local store operation. The caller must obtain
++// a trusted snapshot ViewMember independently; the proof does not grant access
++// to a view or open a remote route. A pin protects the immutable snapshot.
++func (s *Store) BuildSnapshotRangeProof(ctx context.Context, m ViewMember, q []SnapshotProofRange, b SnapshotProofBudget) ([]byte, error) {
++	if e := snapshotProofRequests(ctx, m, q, b); e != nil {
++		return nil, e
++	}
++	if m.Kind != "snapshot" || !validSnapshotID(m.ID) {
++		return nil, fmt.Errorf("snapshot proof: member")
++	}
++	defer s.beginRead()()
++	defer s.snapPin(m.ID)()
++	c, e := s.snapCatalogAt(m.ID)
++	if e != nil {
++		return nil, e
++	}
++	var root []byte
++	if c != nil {
++		root = c.raw
++	} else {
++		_, root, e = s.readSnapshotFrame(m.ID)
++		if e != nil {
++			return nil, e
++		}
++	}
++	p, e := snapshotProofRoot(ctx, root, m, b.ProofBytes)
++	if e != nil {
++		return nil, e
++	}
++	p.load = s.casRead
++	p.manifest = s.loadManifestBytes
++	p.collectOnly = true
++	remaining := b.ResultBytes
++	for _, r := range q {
++		if _, _, e = p.readRange(r.Key, r.Offset, r.Length, &remaining); e != nil {
++			return nil, e
++		}
++	}
++	if uint64(len(p.pieces)) > uint64(^uint32(0)) {
++		return nil, fmt.Errorf("snapshot proof: piece count")
++	}
++	wire := snapshotProofWire(root, p.pieces)
++	if int64(len(wire)) != p.wireBytes || int64(len(wire)) > b.ProofBytes {
++		return nil, fmt.Errorf("snapshot proof: encoded size")
++	}
++	return wire, nil
++}
++
++// VerifySnapshotRangeProof returns exact selected bytes or committed absence
++// without needing a Store. The expected member commitment must be trusted
++// outside this proof. It authenticates the selected data, not an entire store.
++func VerifySnapshotRangeProof(ctx context.Context, m ViewMember, q []SnapshotProofRange, b SnapshotProofBudget, wire []byte) ([]SnapshotProofResult, error) {
++	if e := snapshotProofRequests(ctx, m, q, b); e != nil {
++		return nil, e
++	}
++	p, e := snapshotProofOpen(ctx, wire, m, b.ProofBytes)
++	if e != nil {
++		return nil, e
++	}
++	remaining := b.ResultBytes
++	out := make([]SnapshotProofResult, 0, len(q))
++	for _, r := range q {
++		data, present, e := p.readRange(r.Key, r.Offset, r.Length, &remaining)
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, SnapshotProofResult{present, data})
++	}
++	if len(p.used) != len(p.pieces) {
++		return nil, fmt.Errorf("snapshot proof: unused pieces")
++	}
++	return out, nil
++}
++
+ // ViewReads asks for many. The answer is the length of a ViewReadHead (4 bytes, big-endian), the head as JSON, and the bytes of all ranges, one
+ // after the other.
+ type ViewReads struct {
