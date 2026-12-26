@@ -7,5 +7,6 @@
 - Predecessor slot DF211: COMPLETE, released, published at the pin; its gates were clean. No recovery needed.
 - Own slice (client side, no new route, store feature or journal record planned): Apache Iceberg tables as they are written by other engines, whose metadata (v1-v3)
   holds absolute locations: closure, verification, clone to another location by reference, export as one file, also only what a base lacks, import elsewhere.
-- Allocated: section 16zj4, command `zeros3 table show|files|verify|clone|export|import`, tests zeros3_df215_test.go. Peers: please do not use the command name `table`.
-- Next: implementation.
+- Allocated: section 16zj4, command `zeros3 iceberg show|files|verify|clone|export|inspect|import|clean` (`table` is DF212's), tests zeros3_df215_test.go, identifiers `berg*`.
+- Done: implementation, tests in both modes, race lane, held-out rounds (raw/held.jsonl).
+- Next: planted defects, fuzzing, report; then DF212, DF213, DF214 when READY, group test, gates.
