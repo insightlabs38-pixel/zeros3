@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231576,8 +231576,9 @@
+ 	Series     string          `json:"series"`
+ 	Generation uint64          `json:"generation"`
+ 	Operation  string          `json:"operation"`
+-	Created    time.Time       `json:"created"`            // the instant, by the server's clock
+-	Declared   string          `json:"declared,omitempty"` // the caller's word, not checked
++	RequestSHA string          `json:"request_sha256,omitempty"` // exact operation binding for records that have it
++	Created    time.Time       `json:"created"`                  // the instant, by the server's clock
++	Declared   string          `json:"declared,omitempty"`       // the caller's word, not checked
+ 	Members    []CaptureMember `json:"members"`
+ 	// Of is the capture, SERIES@N, that this one keeps: the same members, at the same instant (section 16zj2).
+ 	Of string `json:"of,omitempty"`
+@@ -231673,6 +231674,11 @@
+ 	if r.Version != captureVersion {
+ 		return nil, fmt.Errorf("capture: record version %d is not supported (this build reads %d)", r.Version, captureVersion)
+ 	}
++	if r.RequestSHA != "" {
++		if _, err := decodeHexSHA256(r.RequestSHA); err != nil {
++			return nil, capErr("record request identity is damaged")
++		}
++	}
+ 	plan := make([]CaptureMember, len(r.Members))
+ 	for i := range r.Members {
+ 		m := &r.Members[i]
+@@ -234994,6 +235000,7 @@
+ 
+ 	rec := head.CaptureRecord
+ 	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", to.name
++	rec.RequestSHA = ""
+ 	rec.Applied = nil
+ 	rec.Members = slices.Clone(was.members)
+ 	q := TransactionRequest{Version: 2, DryRun: v.DryRun}
+@@ -235133,6 +235140,7 @@
+ 	}
+ 	rec := c.CaptureRecord
+ 	rec.Name, rec.Series, rec.Generation, rec.Operation, rec.Of = req.Name, req.Series, 1, req.Operation, req.Of
++	rec.RequestSHA = ""
+ 	rec.Fork, rec.Applied = nil, nil // its generations are numbered anew
+ 	rec.Declared = cmp.Or(req.Declared, rec.Declared)
+ 	t, err := s.fileTreeNewOnly(req.Series)
+@@ -235423,6 +235431,23 @@
+ 	return out
+ }
+ 
++// captureForkRequestSHA binds the requested selection and source spelling,
++// not the later resolved source generation. Only is a set in captureFork.
++func captureForkRequestSHA(req *CaptureRequest) (string, error) {
++	q := *req
++	f := *req.Fork
++	f.Only = slices.Clone(f.Only)
++	slices.Sort(f.Only)
++	f.Only = slices.Compact(f.Only)
++	q.Fork = &f
++	b, err := json.Marshal(q)
++	if err != nil {
++		return "", err
++	}
++	x := sha256.Sum256(b)
++	return hex.EncodeToString(x[:]), nil
++}
++
+ // captureFork makes a workspace (req.Fork), or returns the one that the same operation made.
+ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *CaptureResult, err error) {
+ 	q := req.Fork
+@@ -235433,7 +235458,14 @@
+ 	if s.sharedOpen {
+ 		return nil, errors.New("capture: the store is open read-only")
+ 	}
++	digest, err := captureForkRequestSHA(req)
++	if err != nil {
++		return nil, err
++	}
+ 	if have, err := s.CaptureAt(req.Series, 0, false); err == nil && have.Operation == req.Operation {
++		if have.Generation != 1 || have.Fork == nil || have.RequestSHA != "" && have.RequestSHA != digest {
++			return nil, fmt.Errorf("%w: workspace operation has a different request", errTransactionCond)
++		}
+ 		have.Present = true
+ 		return have, nil
+ 	} else if !errors.Is(err, errNoSuchFileTree) {
+@@ -235445,7 +235477,7 @@
+ 	}
+ 	defer from.hold.close()
+ 	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: cmp.Or(req.Name, c.Name), Series: req.Series, Generation: 1,
+-		Operation: req.Operation, Created: time.Now().UTC(), Declared: req.Declared, Fork: &CaptureFork{Of: from.name, Commitment: c.Commitment}}
++		Operation: req.Operation, RequestSHA: digest, Created: time.Now().UTC(), Declared: req.Declared, Fork: &CaptureFork{Of: from.name, Commitment: c.Commitment}}
+ 	t := TransactionRequest{Version: 2}
+ 	made := map[string]int{} // a root's place in t.Roots
+ 	at := []int{}            // the same by member; -1: objects
+@@ -236054,6 +236086,7 @@
+ 
+ 	rec := head.CaptureRecord
+ 	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", ""
++	rec.RequestSHA = ""
+ 	rec.Applied = &CaptureFork{Of: theirs.name, Commitment: tc.Commitment, Members: theirs.members}
+ 	rec.Members = slices.Clone(ours.members)
+ 	t := TransactionRequest{Version: 2}
