@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeVerifiedVolumeDiff1790
+    regression_test.go:215: verifiedDiff1790 2->3 mapBytes=4096 data=[] alloc=[] changedBytes=0 candidateRead=8192 fullRead=33554432
+    regression_test.go:215: verifiedDiff1790 3->4 mapBytes=1056785 data=[{2101248 4096} {16777216 1048593}] alloc=[{12582912 4096} {16777216 1048593}] changedBytes=1048594 candidateRead=16384 fullRead=33554432
+    regression_test.go:215: verifiedDiff1790 4->3 mapBytes=1056785 data=[{2101248 4096} {16777216 1048593}] alloc=[{12582912 4096} {16777216 1048593}] changedBytes=1048594 candidateRead=16384 fullRead=33554432
+    regression_test.go:215: verifiedDiff1790 2->4 mapBytes=1056785 data=[{2101248 4096} {16777216 1048593}] alloc=[{12582912 4096} {16777216 1048593}] changedBytes=1048594 candidateRead=16384 fullRead=33554432
+    regression_test.go:215: verifiedDiff1790 2->2 mapBytes=0 data=[] alloc=[] changedBytes=0 candidateRead=0 fullRead=33554432
+--- PASS: TestBacklogNativeVerifiedVolumeDiff1790 (0.09s)
+=== RUN   TestBacklogNativeVerifiedVolumeCLI1799
+    regression_test.go:300: native verified 2048 fragmented ranges across mapping pages; exact summary and bounded list, note-only state, stopped-store CLI and deep
+--- PASS: TestBacklogNativeVerifiedVolumeCLI1799 (0.06s)
+PASS

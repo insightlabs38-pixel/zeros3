@@ -1,0 +1,258 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "57259ef5557c1c52cd4d8875da4293600f65f1e7e4b30a2811db8c2c859d61ca"
+ 
+ // END rgProducerSource
+ 
+@@ -201628,6 +201628,7 @@
+                                                        with -endpoint also the present state of a volume in use
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
++  changes-verified -from GEN [-gen N] [-limit N] VOLUME  local exact data/extent diff of candidate ranges
+   fork [-gen N] VOLUME                                 new volume that shares every block
+   delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
+   compact [-min-live 50] VOLUME                        new generation without extents it maps less of (percent)
+@@ -201650,6 +201651,8 @@
+ 	f.Var(&off, "offset", "byte offset")
+ 	f.Var(&length, "length", "byte count")
+ 	gen := f.Uint64("gen", 0, "generation (0: the head)")
++	from := f.Uint64("from", 0, "source generation for changes-verified")
++	verifiedLimit := f.Int("limit", 100, "maximum listed verified intervals per category")
+ 	base := f.Uint64("base", 0, "base generation of an incremental bundle")
+ 	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
+ 	keep := f.Int("keep", 0, "generations to keep")
+@@ -201678,7 +201681,7 @@
+ 		wantArg, writes = false, true
+ 	case "compact", "write", "zero", "discard", "resize", "revert", "publish", "fork", "delete", "retain", "export-object":
+ 		writes = true
+-	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
++	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "changes-verified":
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+ 		os.Exit(2)
+@@ -201687,9 +201690,13 @@
+ 		fmt.Fprintln(os.Stderr, volUsage)
+ 		os.Exit(2)
+ 	}
+-	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
++	va := volArgs{gen: *gen, base: *base, expect: *expect, from: *from, verifiedLimit: *verifiedLimit, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut}
+ 	if *endpoint != "" {
++		if cmd == "changes-verified" {
++			volFail(errors.New("changes-verified is local only"))
++			return
++		}
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+ 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+ 		return
+@@ -201734,6 +201741,8 @@
+ }
+ 
+ type volArgs struct {
++	from              uint64
++	verifiedLimit     int
+ 	gen, base, expect uint64
+ 	size, off, length int64
+ 	keep, minLive     int
+@@ -201774,6 +201783,12 @@
+ 		return root(s.VolumeImport(os.Stdin, a.size, a.geo))
+ 	case "import-object":
+ 		return root(s.VolumeImportObject(a.bucket, a.key, a.geo))
++	case "changes-verified":
++		res, e := s.VolumeVerifiedChanges(context.Background(), arg, a.from, a.gen, a.verifiedLimit)
++		if e == nil {
++			volPrint(res)
++		}
++		return e
+ 	case "compact":
+ 		if a.minLive < 1 || a.minLive > 99 {
+ 			return errors.New("compact needs -min-live between 1 and 99")
+@@ -222789,6 +222804,183 @@
+ 	return page()
+ }
+ 
++// VolumeVerifiedRanges is the exact count and bytes of coalesced intervals,
++// with a bounded prefix of those intervals for inspection.
++type VolumeVerifiedRanges struct {
++	Ranges []VolumeRange `json:"ranges,omitempty"`
++	Count  int64         `json:"count"`
++	Bytes  int64         `json:"bytes"`
++	More   bool          `json:"more,omitempty"`
++}
++type VolumeVerifiedDiff struct {
++	Volume                string               `json:"volume"`
++	From                  uint64               `json:"from"`
++	To                    uint64               `json:"to"`
++	FromCommitment        string               `json:"from_commitment"`
++	ToCommitment          string               `json:"to_commitment"`
++	FromBytes             int64                `json:"from_bytes"`
++	ToBytes               int64                `json:"to_bytes"`
++	Data                  VolumeVerifiedRanges `json:"data_blocks"`
++	Allocation            VolumeVerifiedRanges `json:"allocation"`
++	DifferentBytes        int64                `json:"different_bytes"`
++	MappingCandidateBytes int64                `json:"mapping_candidate_bytes"`
++	ReadDataBytes         int64                `json:"read_data_bytes"`
++	NoteChanged           bool                 `json:"note_changed,omitempty"`
++}
++type verifiedRangeCount struct {
++	out   VolumeVerifiedRanges
++	limit int
++	last  VolumeRange
++}
++
++func (c *verifiedRangeCount) flush() {
++	if c.last.Len > 0 {
++		c.out.Count++
++		c.out.Bytes += c.last.Len
++		if len(c.out.Ranges) < c.limit {
++			c.out.Ranges = append(c.out.Ranges, c.last)
++		} else {
++			c.out.More = true
++		}
++		c.last = VolumeRange{}
++	}
++}
++func (c *verifiedRangeCount) add(lo, hi int64) {
++	if hi <= lo {
++		return
++	}
++	if c.last.Len > 0 && lo <= c.last.Off+c.last.Len {
++		c.last.Len = max(c.last.Len, hi-c.last.Off)
++		return
++	}
++	c.flush()
++	c.last = VolumeRange{lo, hi - lo}
++}
++
++// VolumeVerifiedChanges compares the data in conservative native map-change
++// intervals, not all unchanged data. Neither this nor the mapping diff is a
++// whole-volume scrub. Allocation includes presence of address space after a
++// resize; data ranges are clipped blocks containing actual differing bytes,
++// and DifferentBytes counts exact differing bytes including resize tail.
++func (s *Store) VolumeVerifiedChanges(ctx context.Context, vol string, from, gen uint64, limit int) (res VolumeVerifiedDiff, err error) {
++	if from == 0 || limit < 0 {
++		return res, fmt.Errorf("%w: verified changes need a source generation and nonnegative limit", errVolumeArgument)
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	a, e := s.VolumeOpenReader(vol, from)
++	if e != nil {
++		return res, e
++	}
++	defer a.Close()
++	b, e := s.VolumeOpenReader(vol, gen)
++	if e != nil {
++		return res, e
++	}
++	defer b.Close()
++	defer s.beginRead()()
++	if a.root.geo != b.root.geo {
++		return res, errVolumeConflict
++	}
++	res = VolumeVerifiedDiff{Volume: vol, From: a.root.Gen, To: b.root.Gen, FromCommitment: hex.EncodeToString(a.root.commit[:]), ToCommitment: hex.EncodeToString(b.root.commit[:]), FromBytes: a.root.Size, ToBytes: b.root.Size, NoteChanged: !bytes.Equal(a.root.Note, b.root.Note)}
++	block := a.root.geo.block()
++	end := max(a.root.Size, b.root.Size)
++	common := min(a.root.Size, b.root.Size)
++	bufA, bufB := make([]byte, block), make([]byte, block)
++	data, alloc := verifiedRangeCount{limit: limit}, verifiedRangeCount{limit: limit}
++	kind := func(r *VolumeReader, off int64) (uint8, error) {
++		if off >= r.root.Size {
++			return 255, nil
++		}
++		x, e := r.view.lookup(uint64(off) >> r.root.geo.blockLog)
++		return x.kind, e
++	}
++	read := func(r *VolumeReader, v []byte, k uint8, off int64) error {
++		clear(v)
++		if k != volData {
++			return nil
++		}
++		n, e := r.ReadAt(v, off)
++		if e != nil && e != io.EOF {
++			return e
++		}
++		if n != len(v) {
++			return io.ErrUnexpectedEOF
++		}
++		res.ReadDataBytes += int64(n)
++		return nil
++	}
++	var cursor int64
++	last := int64(-1)
++	for {
++		page, next, e := s.VolumeChanges(vol, a.root.Gen, b.root.Gen, cursor, 1024)
++		if e != nil {
++			return res, e
++		}
++		for _, r := range page {
++			res.MappingCandidateBytes += r.Len
++			for off := r.Off / block * block; off < r.Off+r.Len; off += block {
++				if e = ctx.Err(); e != nil {
++					return res, e
++				}
++				if off <= last {
++					continue
++				}
++				last = off
++				n := min(block, end-off)
++				if n <= 0 {
++					continue
++				}
++				cn := max(0, min(n, common-off))
++				if cn > 0 {
++					ka, e := kind(a, off)
++					if e != nil {
++						return res, e
++					}
++					kb, e := kind(b, off)
++					if e != nil {
++						return res, e
++					}
++					if ka != kb {
++						alloc.add(off, off+cn)
++					}
++					if e = read(a, bufA[:cn], ka, off); e != nil {
++						return res, e
++					}
++					if e = read(b, bufB[:cn], kb, off); e != nil {
++						return res, e
++					}
++					if !bytes.Equal(bufA[:cn], bufB[:cn]) {
++						data.add(off, off+cn)
++						for i := int64(0); i < cn; i++ {
++							if bufA[i] != bufB[i] {
++								res.DifferentBytes++
++							}
++						}
++					}
++				}
++				if n > cn {
++					data.add(off+cn, off+n)
++					alloc.add(off+cn, off+n)
++					res.DifferentBytes += n - cn
++				}
++			}
++		}
++		if next == 0 {
++			break
++		}
++		if next <= cursor {
++			return res, fmt.Errorf("volume: verified changes cursor did not advance")
++		}
++		cursor = next
++	}
++	data.flush()
++	alloc.flush()
++	res.Data, res.Allocation = data.out, alloc.out
++	return res, nil
++}
++
+ // volRowsDiffer calls emit for the parts of [b0, b1) that the sorted rows of a and b map differently.
+ func volRowsDiffer(a, b []volRow, b0, b1 uint64, emit func(b0, b1 uint64)) {
+ 	at := func(rows []volRow, p uint64) (r volRow, rest []volRow, end uint64) {
