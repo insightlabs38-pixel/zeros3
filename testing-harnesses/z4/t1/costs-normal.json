@@ -223,6 +223,45 @@
   "cpu": 0.02,
   "rss_mib": 25
  },
+ "FuzzDF212Avro": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "FuzzDF212Footer": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "FuzzDF212Metadata": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "FuzzDF213Chunk": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 28
+ },
+ "FuzzDF213Condition": {
+  "s": 0.02,
+  "cpu": 0.03,
+  "rss_mib": 26
+ },
+ "FuzzDF213Facts": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "FuzzDF214Footer": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "FuzzDF214Manifest": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "FuzzDF215Avro": {
+  "s": 0.03,
+  "cpu": 0.04,
+  "rss_mib": 32
+ },
  "FuzzDF21LocatorRun": {
   "s": 0.01,
   "cpu": 0.01,
@@ -7535,6 +7574,231 @@
   "s": 0.91,
   "cpu": 1.16,
   "rss_mib": 166
+ },
+ "TestDF212Avro": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 25
+ },
+ "TestDF212Catalog": {
+  "s": 0.13,
+  "cpu": 0.11,
+  "rss_mib": 38
+ },
+ "TestDF212Conflicts": {
+  "s": 0.48,
+  "cpu": 0.42,
+  "rss_mib": 46
+ },
+ "TestDF212Crash": {
+  "s": 0.39,
+  "cpu": 0.25,
+  "rss_mib": 55
+ },
+ "TestDF212Foreign": {
+  "s": 0.08,
+  "cpu": 0.07,
+  "rss_mib": 40
+ },
+ "TestDF212Model": {
+  "s": 6.02,
+  "cpu": 5.56,
+  "rss_mib": 111
+ },
+ "TestDF212Names": {
+  "s": 0.05,
+  "cpu": 0.03,
+  "rss_mib": 33
+ },
+ "TestDF212Parquet": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "TestDF212Refused": {
+  "s": 0.08,
+  "cpu": 0.07,
+  "rss_mib": 35
+ },
+ "TestDF212Service": {
+  "s": 0.1,
+  "cpu": 0.08,
+  "rss_mib": 37
+ },
+ "TestDF212Space": {
+  "s": 0.12,
+  "cpu": 0.09,
+  "rss_mib": 49
+ },
+ "TestDF212Transaction": {
+  "s": 0.06,
+  "cpu": 0.05,
+  "rss_mib": 37
+ },
+ "TestDF212Values": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "TestDF213Bounds": {
+  "s": 4.47,
+  "cpu": 4.49,
+  "rss_mib": 43
+ },
+ "TestDF213Concurrent": {
+  "s": 0.76,
+  "cpu": 0.86,
+  "rss_mib": 51
+ },
+ "TestDF213Conditions": {
+  "s": 0.02,
+  "cpu": 0.03,
+  "rss_mib": 26
+ },
+ "TestDF213Facts": {
+  "s": 0.04,
+  "cpu": 0.06,
+  "rss_mib": 29
+ },
+ "TestDF213FactsKept": {
+  "s": 1.05,
+  "cpu": 0.38,
+  "rss_mib": 67
+ },
+ "TestDF213Intervals": {
+  "s": 0.14,
+  "cpu": 0.14,
+  "rss_mib": 27
+ },
+ "TestDF213Life": {
+  "s": 0.4,
+  "cpu": 0.11,
+  "rss_mib": 43
+ },
+ "TestDF213Schemas": {
+  "s": 0.16,
+  "cpu": 0.1,
+  "rss_mib": 39
+ },
+ "TestDF213Selections": {
+  "s": 2.57,
+  "cpu": 1.74,
+  "rss_mib": 45
+ },
+ "TestDF213Unreadable": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 30
+ },
+ "TestDF213WrongStatistics": {
+  "s": 0.09,
+  "cpu": 0.04,
+  "rss_mib": 32
+ },
+ "TestDF214Base": {
+  "s": 0.04,
+  "cpu": 0.04,
+  "rss_mib": 34
+ },
+ "TestDF214Bounds": {
+  "s": 0.02,
+  "cpu": 0.03,
+  "rss_mib": 25
+ },
+ "TestDF214Crash": {
+  "s": 0.53,
+  "cpu": 0.37,
+  "rss_mib": 40
+ },
+ "TestDF214Feeds": {
+  "s": 0.59,
+  "cpu": 0.47,
+  "rss_mib": 38
+ },
+ "TestDF214Fetch": {
+  "s": 0.6,
+  "cpu": 0.56,
+  "rss_mib": 236
+ },
+ "TestDF214Histories": {
+  "s": 2.2,
+  "cpu": 1.63,
+  "rss_mib": 67
+ },
+ "TestDF214Race": {
+  "s": 0.24,
+  "cpu": 0.26,
+  "rss_mib": 56
+ },
+ "TestDF214Refused": {
+  "s": 0.27,
+  "cpu": 0.16,
+  "rss_mib": 38
+ },
+ "TestDF214Schemas": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "TestDF214Surfaces": {
+  "s": 0.11,
+  "cpu": 0.07,
+  "rss_mib": 46
+ },
+ "TestDF214Written": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "TestDF215Clean": {
+  "s": 0.13,
+  "cpu": 0.09,
+  "rss_mib": 47
+ },
+ "TestDF215Clone": {
+  "s": 0.18,
+  "cpu": 0.16,
+  "rss_mib": 53
+ },
+ "TestDF215Cut": {
+  "s": 0.68,
+  "cpu": 0.48,
+  "rss_mib": 60
+ },
+ "TestDF215Damaged": {
+  "s": 1.38,
+  "cpu": 0.7,
+  "rss_mib": 78
+ },
+ "TestDF215Elsewhere": {
+  "s": 0.74,
+  "cpu": 0.54,
+  "rss_mib": 85
+ },
+ "TestDF215Exact": {
+  "s": 0.19,
+  "cpu": 0.13,
+  "rss_mib": 49
+ },
+ "TestDF215GroupTables": {
+  "s": 1.37,
+  "cpu": 0.83,
+  "rss_mib": 63
+ },
+ "TestDF215Manifest": {
+  "s": 0,
+  "rss_mib": 25
+ },
+ "TestDF215Newest": {
+  "s": 0.02,
+  "cpu": 0.01,
+  "rss_mib": 27
+ },
+ "TestDF215Positions": {
+  "s": 0.85,
+  "cpu": 1.22,
+  "rss_mib": 40
+ },
+ "TestDF215Verify": {
+  "s": 0.11,
+  "cpu": 0.12,
+  "rss_mib": 51
  },
  "TestDF21ConsolidateSmallPacks": {
   "s": 0,
