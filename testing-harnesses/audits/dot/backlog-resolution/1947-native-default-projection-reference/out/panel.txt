@@ -1,0 +1,8 @@
+=== RUN   TestBacklogReferenceDefaultProjection1947
+    regression_test.go:248: default=required-text combined=12118 projected_source_bytes=11535 exact_source_range_bytes=9775 generated_default_file=1191
+    regression_test.go:248: default=optional-text combined=12174 projected_source_bytes=11535 exact_source_range_bytes=9775 generated_default_file=1247
+    regression_test.go:248: default=optional-null-text combined=11702 projected_source_bytes=11535 exact_source_range_bytes=9775 generated_default_file=781
+    regression_test.go:248: default=required-int combined=12036 projected_source_bytes=11535 exact_source_range_bytes=9775 generated_default_file=1109
+    regression_test.go:248: default=optional-null-int combined=11700 projected_source_bytes=11535 exact_source_range_bytes=9775 generated_default_file=779
+--- PASS: TestBacklogReferenceDefaultProjection1947 (0.00s)
+PASS
