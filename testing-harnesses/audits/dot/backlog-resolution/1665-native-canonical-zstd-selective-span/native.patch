@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132603,6 +132603,25 @@
+ 		return nil
+ 	}
+ 	last := sort.Search(len(z.segs), func(i int) bool { return z.segs[i].off >= end }) // first segment past the range
++	// Small explicit body-reference reads need only the requested plaintext
++	// blocks, not the sequential 256 KiB lookahead. Keep the original
++	// policy for model-coded or wide/derived requests.
++	narrow := n <= 64<<10 && c.Rep.Members[z.nTable].Role == repBody
++	blocks := 0
++	if narrow {
++		for j := i; j < min(last, len(z.segs)); j++ {
++			g := z.segs[j]
++			if g.block < 0 {
++				continue
++			}
++			blocks++
++			k := &z.s.Frames[g.frame].Blocks[g.block]
++			if blocks > 2 || k.Model && k.NSeq > 0 {
++				narrow = false
++				break
++			}
++		}
++	}
+ 	tr := c.codecTrace()
+ 	clip := &repClip{w: w, pos: z.segs[i].off, a: off, b: end}
+ 	var pw *repPlainWin
+@@ -132629,6 +132648,7 @@
+ 				if err != nil {
+ 					return err
+ 				}
++				pw.narrow = narrow
+ 			}
+ 			if rf == nil {
+ 				if rf, err = z.enter(c, pw, sg, i, last); err != nil {
+@@ -132684,8 +132704,12 @@
+ 		}
+ 	}
+ 	model := false
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
++	// Only a model-coded block in this requested frame span can consume
++	// model state. A later, unrequested block does not justify allocating
++	// the match index or loading its history window for this range.
++	for j := at; j < min(last, len(z.segs)) && z.segs[j].frame == sg.frame; j++ {
++		g := z.segs[j]
++		if g.block >= 0 && f.Blocks[g.block].Model && f.Blocks[g.block].NSeq > 0 {
+ 			model = true
+ 			break
+ 		}

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogProtectionReceipt1656
+    regression_test.go:60: receipt1656 ordinary compact new_packs=0
+    regression_test.go:142: receipt1656 actual hints=7 receipt_bytes=1741 source_packs=24
+    regression_test.go:214: receipt1656 domains=3 hinted=false native_packs=24 rows=196 index_helper_bytes=721408 open_ns=27705741
+    regression_test.go:294: receipt1656 domains=3 hinted=false key=body/02 bytes=131072 cumulative_data_helper=840192 metadata_helper=6865 reconstructed_rows=0 opened_packs=24 elapsed_ns=3716284
+    regression_test.go:294: receipt1656 domains=3 hinted=false key=body/37 bytes=131072 cumulative_data_helper=958976 metadata_helper=6865 reconstructed_rows=0 opened_packs=24 elapsed_ns=3265682
+    regression_test.go:214: receipt1656 domains=3 hinted=true native_packs=0 rows=0 index_helper_bytes=0 open_ns=13150
+    regression_test.go:294: receipt1656 domains=3 hinted=true key=body/02 bytes=131072 cumulative_data_helper=148844 metadata_helper=6865 reconstructed_rows=0 opened_packs=1 elapsed_ns=844325
+    regression_test.go:294: receipt1656 domains=3 hinted=true key=body/37 bytes=131072 cumulative_data_helper=297792 metadata_helper=6865 reconstructed_rows=0 opened_packs=2 elapsed_ns=2819538
+    regression_test.go:315: receipt1656 full domains=3 packs=24 bytes_written=6331831 helper=6331601 elapsed_ms=43.381
+    regression_test.go:214: receipt1656 domains=2 hinted=false native_packs=24 rows=196 index_helper_bytes=1089764 open_ns=6178287
+    regression_test.go:294: receipt1656 domains=2 hinted=false key=body/02 bytes=131072 cumulative_data_helper=1320528 metadata_helper=6865 reconstructed_rows=29 opened_packs=24 elapsed_ns=1397511
+    regression_test.go:294: receipt1656 domains=2 hinted=false key=body/37 bytes=131072 cumulative_data_helper=1439312 metadata_helper=6865 reconstructed_rows=30 opened_packs=24 elapsed_ns=510511
+    regression_test.go:214: receipt1656 domains=2 hinted=true native_packs=0 rows=0 index_helper_bytes=0 open_ns=8833
+    regression_test.go:294: receipt1656 domains=2 hinted=true key=body/02 bytes=131072 cumulative_data_helper=277208 metadata_helper=6865 reconstructed_rows=9 opened_packs=1 elapsed_ns=1050722
+    regression_test.go:294: receipt1656 domains=2 hinted=true key=body/37 bytes=131072 cumulative_data_helper=442540 metadata_helper=6865 reconstructed_rows=11 opened_packs=2 elapsed_ns=2125280
+    regression_test.go:315: receipt1656 full domains=2 packs=24 bytes_written=6331831 helper=6355893 elapsed_ms=47.750
+    regression_test.go:361: receipt1656 prior generation 1 expired on new native cut 2; no silent substitution
+--- PASS: TestBacklogProtectionReceipt1656 (1.11s)
+PASS
