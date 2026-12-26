@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131259,7 +131259,14 @@
+ 		if int64(len(buf))+int64(len(b)) > max {
+ 			return nil, fmt.Errorf("%w: table over %d bytes", errRepLimit, max)
+ 		}
+-		buf = append(buf, b...)
++		// member returns an independently owned, length- and digest-checked
++		// buffer. There is no need to copy the first nonempty member merely
++		// to start the concatenation; later members retain the same bounds.
++		if buf == nil && len(b) != 0 {
++			buf = b
++		} else {
++			buf = append(buf, b...)
++		}
+ 	}
+ 	return buf, nil
+ }

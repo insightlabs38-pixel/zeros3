@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -241097,6 +241097,8 @@
+ 
+ // listVersions is one page of the versions below prefix, by key and then from the newest. It starts behind the version idMarker of
+ // keyMarker, or behind all of them. Like ListObjectsV2 it is a consistent view of one moment.
++var listVersionSeek1601 bool
++var listVersionDecodes1601,listVersionSeeks1601 int64
+ func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker string, maxKeys int) (page listVersionsPage, versions bool, err error) {
+ 	lo := nsKey(bucket, prefix)
+ 	from := lo
+@@ -241134,6 +241136,7 @@
+ 	haveObj := objs.next() && bytes.HasPrefix(objs.key, below)
+ 	haveHist := hist != nil && hist.next() && bytes.HasPrefix(hist.key, below)
+ 	lastGroup, grouped := "", false
++	folded := 0
+ 	for !page.truncated && (haveObj || haveHist) {
+ 		order := 0 // which of the views is at the next key
+ 		if !haveHist {
+@@ -241148,12 +241151,14 @@
+ 		var key string
+ 		if order <= 0 {
+ 			key = string(objs.key[len(bucket)+1:])
++			listVersionDecodes1601++
+ 			if cur, err = objs.value(); err != nil {
+ 				return page, versions, s.nsFailed(err)
+ 			}
+ 		}
+ 		if order >= 0 {
+ 			key = string(hist.key[len(bucket)+1:])
++			listVersionDecodes1601++
+ 			if rows, err = hist.value(); err != nil {
+ 				return page, versions, s.nsFailed(err)
+ 			}
+@@ -241166,7 +241171,18 @@
+ 		if group, ok := listGroup(key, prefix, delimiter); ok {
+ 			if (cur != nil || versionNewest(rows) != nil) && !(grouped && group == lastGroup) {
+ 				add(listedVersion{key: group, prefix: true})
+-				lastGroup, grouped = group, true
++				lastGroup, grouped, folded = group, true, 0
++			} else if listVersionSeek1601 && grouped && group == lastGroup {
++				folded++
++				if folded == 8 {
++					if end := nsPrefixEnd(group); end != "" {
++						target := nsKey(bucket,end)
++						if haveObj && nsCmpBS(objs.key,target) < 0 { objs.seek(target);haveObj=objs.next()&&bytes.HasPrefix(objs.key,below) }
++						if haveHist && nsCmpBS(hist.key,target) < 0 { hist.seek(target);haveHist=hist.next()&&bytes.HasPrefix(hist.key,below) }
++						listVersionSeeks1601++
++						continue
++					}
++				}
+ 			}
+ 		} else if key != keyMarker || idMarker != "" {
+ 			id, newest, behind := "", versionNewest(rows), int64(math.MaxInt64)
