@@ -194,25 +194,25 @@ import (
 //   226872    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
 //   228978    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
 //   231421    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   232660    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   234987    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   236875    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   238112    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   240524    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   241809    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   243051    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   244685    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   245510    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   246306    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   247891    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   251790    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   252838    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   254283    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   254532    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   255641    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   257755    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   259788    CLI dispatch, HTTP server/startup, and main
-//   280522    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   232671    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   234998    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   236886    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   238123    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   240535    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   241820    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   243062    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   244696    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   245521    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   246317    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   247902    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   251801    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   252849    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   254294    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   254543    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   255652    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   257766    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   259799    CLI dispatch, HTTP server/startup, and main
+//   280533    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -157358,7 +157358,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
+const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
 
 // END rgProducerSource
 
@@ -231965,7 +231965,10 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		return err
 	}
 	va, vb := &a.st.view, &b.st.view
-	type ino struct{ inode, extents, xattrs bool }
+	type ino struct {
+		extents, xattrs bool
+		was, is         []byte // the inode's rows, if these are among the keys
+	}
 	touched := map[uint64]*ino{}
 	type entry struct {
 		dir     uint64
@@ -232008,7 +232011,7 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		}
 		switch k[8] {
 		case ftKindInode:
-			t.inode = true
+			t.was, t.is = old, now
 		case ftKindExtent:
 			t.extents = true
 		case ftKindXattr:
@@ -232090,16 +232093,24 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		if named[id] {
 			continue
 		}
-		p, err := inode(va, id)
-		if err != nil {
-			return err
+		p, q := (*ftInode)(nil), (*ftInode)(nil)
+		var err error
+		if t := touched[id]; t.was != nil && t.is != nil {
+			var x, y ftInode
+			if x, err = ftDecodeInode(t.was); err == nil {
+				y, err = ftDecodeInode(t.is)
+			}
+			p, q = &x, &y
+		} else if t.was != nil || t.is != nil {
+			continue // its names came or went with it
+		} else if p, err = inode(va, id); err == nil {
+			q, err = inode(vb, id)
 		}
-		q, err := inode(vb, id)
 		if err != nil {
 			return err
 		}
 		if p == nil || q == nil {
-			continue // its names came or went with it
+			continue
 		}
 		how, err := compare(p, q, id, id)
 		if err != nil {
