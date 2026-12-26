@@ -2151,6 +2151,39 @@ zeros3 dataset zarr refs.json s3://lake/era5.zarr/    # a Zarr store: one object
 - With `-maintenance optimize` the space of repeated parts is also won back later, by deltas. Views with aligned cuts never use it, and need no
   reconstruction to be read.
 
+### Tables that move (Apache Iceberg)
+
+An Iceberg table is a set of objects that name each other by their full addresses. Copied or restored under another name it is not a table any more, and a copy
+of its prefix does not say which objects belong to it. `zeros3 iceberg` reads that graph:
+
+```sh
+M=s3://lake/wh/trips/metadata/00012-UUID.metadata.json                              # as the table's catalog has it
+zeros3 iceberg verify -endpoint "$URL" -deep $M                                       # are all files there, and do the levels agree?
+zeros3 iceberg clone -endpoint "$URL" $M s3://lab/trips                               # a table of its own; data files are shared, not copied
+zeros3 iceberg clone -endpoint "$URL" -ref audit-2026 $M s3://lab/audit               # one branch, tag or snapshot
+zeros3 iceberg export -endpoint "$URL" -out trips-1.tar $M                            # the whole table as one file
+zeros3 iceberg export -endpoint "$URL" -base trips-1.tar -out trips-2.tar $M2         # later: only what the first one has not
+zeros3 iceberg import -endpoint "$OTHER" trips-1.tar trips-2.tar                      # to the address that it had
+zeros3 iceberg import -endpoint "$OTHER" -to s3://eu/trips trips-1.tar trips-2.tar    # or to another one
+zeros3 iceberg clean -endpoint "$URL" -older-than 72h $M                              # what lies there and is not named; -apply removes it
+```
+
+- **What it supports.** Tables of format versions 1 to 3 as other engines write them, with all snapshots, branches, tags, schemas and partition specs, delete files, deletion
+  vectors and statistics. The commands write no rows, run no query and are not a catalog. Version 4 and encrypted tables are refused, and so are position deletes in ORC files.
+- **Which state.** Name the metadata file that the catalog has. With the table's location alone, the file with the highest number counts, if there is only one such.
+  Afterwards tell the catalog the `metadata_location` that was printed (`register_table`), or let readers open the location: `metadata/version-hint.text` is written for them.
+- **At the same address** an import gives every object byte for byte. **At another one** data files are the same objects, and metadata, manifests and the names in delete files are
+  written anew; fields that this build does not know stay as they were. Files outside the table's location are gathered below `data/_from/`. Properties that tell writers to
+  put files elsewhere are left out and noted. The log of earlier metadata files starts anew.
+- **A clone** has a new table UUID, an imported table keeps its own. After a clone, dropping or expiring one table takes nothing from the other. `-ref` keeps the table's present schema, as a rollback does.
+- **All or nothing.** The new table is staged, read through under its new names, and published by one transaction. If something was written below the destination meanwhile, nothing is.
+  A command that was cut off is run again; its stage expires after a day.
+- **Increments** are taken only by a table that is exactly in the state of the base, checked by content. If another engine committed there, the import is refused: such a table goes its own way. Files that
+  the source has expired stay at the destination until `clean`. To keep only a base's index: `zeros3 iceberg inspect trips-1.tar > trips-1.json`; it serves as `-base`.
+- **The file** is an [archive](#archives-many-roots-in-one-file): `archive verify`, `protect`, `repair` and `extract` work on it, and its own Python reader gets all files out, below `table/`, with `table/table.json`
+  as the list of names, roles and SHA-256.
+- Buckets with S3 versioning are refused as destinations, as by transactions.
+
 `zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID | -snapshot ID}` copies a generation or a snapshot between two running servers. The
 destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
 not sent. Use it for a destination that is online or already has related data. To a server that has nothing of it, a

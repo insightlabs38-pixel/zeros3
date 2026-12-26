@@ -111,6 +111,7 @@ ents = [
  ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
  ("Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)", "// 16zj2. Captures compared"),
  ("Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)", "// 16zj3. Workspaces"),
+ ("Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)", "// 16zj4. Tables that move"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),

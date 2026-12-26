@@ -237423,7 +237423,7 @@ func runWorkspace(args []string) {
 }
 
 // =============================================================================
-// 16zj4. Tables that move: Iceberg tables checked, copied, and carried as files (`zeros3 table`, DF215)
+// 16zj4. Tables that move: Iceberg tables checked, copied, and carried as files (`zeros3 iceberg`, DF215)
 //
 // A table of Apache Iceberg (format versions 1 to 3) is a set of immutable objects that name each other: a metadata file, for
 // each snapshot a list of manifests, manifests, data and delete files. Every name in them is absolute, "s3://BUCKET/...". So a
@@ -237462,16 +237462,16 @@ func runWorkspace(args []string) {
 // =============================================================================
 
 const (
-	tableFormat    = "zeros3-table"
-	tableVersion   = 1
-	tableIndexKey  = "table/table.json"
-	tableHint      = "metadata/version-hint.text"
-	tableBlockMax  = 256 << 20 // of an Avro block, decoded
-	tableObjectMax = 1 << 30   // of a metadata file
-	tableBatch     = 20_000    // changes in one transaction while staging
+	bergFormat    = "zeros3-table"
+	bergVersion   = 1
+	bergIndexKey  = "table/table.json"
+	bergHint      = "metadata/version-hint.text"
+	bergBlockMax  = 256 << 20 // of an Avro block, decoded
+	bergObjectMax = 1 << 30   // of a metadata file
+	bergBatch     = 20_000    // changes in one transaction while staging
 
-	iceDeletePath = 2147483546 // field of position deletes: the data file's name
-	iceReserved   = 2147483447 // field IDs above it are the format's own
+	bergDeletePath = 2147483546 // field of position deletes: the data file's name
+	bergReserved   = 2147483447 // field IDs above it are the format's own
 
 	roleMetadata  = "metadata"
 	roleOld       = "old-metadata" // of the metadata log
@@ -237484,18 +237484,18 @@ const (
 	roleVectors   = "deletion-vectors"
 	roleStats     = "statistics"
 
-	hookTableStep = "table-step" // between two requests of a clone or an import
+	hookIcebergStep = "iceberg-step" // between two requests of a clone or an import
 )
 
 var (
-	errTable        = errors.New("table")
-	errTableDamaged = fmt.Errorf("%w: damaged", errTable)
-	errTableMissing = fmt.Errorf("%w: no such file", errTable)
-	errTableBase    = fmt.Errorf("%w: the base", errTable)
+	errBerg        = errors.New("iceberg")
+	errBergDamaged = fmt.Errorf("%w: damaged", errBerg)
+	errBergMissing = fmt.Errorf("%w: no such file", errBerg)
+	errBergBase    = fmt.Errorf("%w: the base", errBerg)
 )
 
-func tableErr(format string, a ...any) error {
-	return fmt.Errorf("%w: "+format, append([]any{errTable}, a...)...)
+func bergErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errBerg}, a...)...)
 }
 
 // ---- Avro object container files ------------------------------------------------------
@@ -237529,7 +237529,7 @@ type (
 )
 
 func avroSchema(v any, names map[string]*avroType, space string, depth int) (*avroType, error) {
-	bad := fmt.Errorf("%w: Avro schema", errTableDamaged)
+	bad := fmt.Errorf("%w: Avro schema", errBergDamaged)
 	if depth > 64 {
 		return nil, bad
 	}
@@ -237692,17 +237692,17 @@ func (t *avroType) items(b []byte, depth int, fn func(item []byte)) (int, bool) 
 // cut splits the record b, which has to be all of b.
 func (t *avroType) cut(b []byte) (r avroRecord, err error) {
 	if r.t = t; t.kind != "record" {
-		return r, fmt.Errorf("%w: a value that is no record", errTableDamaged)
+		return r, fmt.Errorf("%w: a value that is no record", errBergDamaged)
 	}
 	for i := range t.fields {
 		n := t.fields[i].t.skip(b, 0)
 		if n < 0 {
-			return r, fmt.Errorf("%w: a record ends early", errTableDamaged)
+			return r, fmt.Errorf("%w: a record ends early", errBergDamaged)
 		}
 		r.parts, b = append(r.parts, b[:n:n]), b[n:]
 	}
 	if len(b) > 0 {
-		return r, fmt.Errorf("%w: bytes after a record", errTableDamaged)
+		return r, fmt.Errorf("%w: bytes after a record", errBergDamaged)
 	}
 	return r, nil
 }
@@ -237774,8 +237774,8 @@ func (r *avroRecord) setNull(id int, name string) {
 	}
 }
 
-func avroOpen(b []byte) (f *avroFile, err error) {
-	bad := func(what string) (*avroFile, error) { return nil, fmt.Errorf("%w: Avro %s", errTableDamaged, what) }
+func avroParse(b []byte) (f *avroFile, err error) {
+	bad := func(what string) (*avroFile, error) { return nil, fmt.Errorf("%w: Avro %s", errBergDamaged, what) }
 	b, ok := bytes.CutPrefix(b, []byte("Obj\x01"))
 	if !ok {
 		return bad("magic")
@@ -237810,23 +237810,23 @@ func avroDecode(codec string, b []byte) (out []byte, err error) {
 	case "null":
 		return b, nil
 	case "deflate":
-		out, err = readAllLimited(flate.NewReader(bytes.NewReader(b)), tableBlockMax)
+		out, err = readAllLimited(flate.NewReader(bytes.NewReader(b)), bergBlockMax)
 	case "snappy": // a CRC-32 of the content follows
 		if len(b) < 4 {
-			return nil, fmt.Errorf("%w: Avro block", errTableDamaged)
+			return nil, fmt.Errorf("%w: Avro block", errBergDamaged)
 		}
-		if out, _, err = repSNParse(b[:len(b)-4], repSNLimits{MaxDecoded: tableBlockMax}); err == nil && crc32.ChecksumIEEE(out) != binary.BigEndian.Uint32(b[len(b)-4:]) {
+		if out, _, err = repSNParse(b[:len(b)-4], repSNLimits{MaxDecoded: bergBlockMax}); err == nil && crc32.ChecksumIEEE(out) != binary.BigEndian.Uint32(b[len(b)-4:]) {
 			err = errors.New("checksum")
 		}
 	case "zstandard":
 		var w bytes.Buffer
-		_, err = repZSParse(bytes.NewReader(b), &w, io.Discard, repZSOptions{repZSLimits: repZSLimits{MaxTotalDecoded: tableBlockMax}})
+		_, err = repZSParse(bytes.NewReader(b), &w, io.Discard, repZSOptions{repZSLimits: repZSLimits{MaxTotalDecoded: bergBlockMax}})
 		out = w.Bytes()
 	default:
-		return nil, tableErr("Avro codec %q is not supported", codec)
+		return nil, bergErr("Avro codec %q is not supported", codec)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("%w: Avro block: %v", errTableDamaged, err)
+		return nil, fmt.Errorf("%w: Avro block: %v", errBergDamaged, err)
 	}
 	return out, nil
 }
@@ -237849,7 +237849,7 @@ func (f *avroFile) each(w *bytes.Buffer, fn func(r *avroRecord) error) error {
 		}
 		w.Write(append(append(b, 0), f.sync...))
 	}
-	bad := fmt.Errorf("%w: Avro blocks", errTableDamaged)
+	bad := fmt.Errorf("%w: Avro blocks", errBergDamaged)
 	for b := f.blocks; len(b) > 0; {
 		count, n := binary.Varint(b)
 		if n <= 0 || count < 0 {
@@ -237904,7 +237904,7 @@ func (f *avroFile) each(w *bytes.Buffer, fn func(r *avroRecord) error) error {
 
 // ---- what Iceberg's files say -----------------------------------------------------------
 
-type iceSnapshot struct {
+type bergSnap struct {
 	ID        int64             `json:"snapshot-id"`
 	Parent    *int64            `json:"parent-snapshot-id,omitempty"`
 	Sequence  int64             `json:"sequence-number,omitempty"`
@@ -237915,55 +237915,55 @@ type iceSnapshot struct {
 	Schema    *int              `json:"schema-id,omitempty"`
 }
 
-type iceStatistics struct {
+type bergStatistics struct {
 	Snapshot int64  `json:"snapshot-id"`
 	Path     string `json:"statistics-path"`
 	Size     int64  `json:"file-size-in-bytes"`
 }
 
-type iceSchema struct {
+type bergSchema struct {
 	ID     int               `json:"schema-id"`
 	Fields []json.RawMessage `json:"fields"`
 }
 
-type iceRef struct {
+type bergRefTo struct {
 	Snapshot int64  `json:"snapshot-id"`
 	Type     string `json:"type"`
 }
 
-type iceMetadata struct {
+type bergMetadata struct {
 	Version       int             `json:"format-version"`
 	UUID          string          `json:"table-uuid"`
 	Location      string          `json:"location"`
 	Current       *int64          `json:"current-snapshot-id"`
 	CurrentSchema *int            `json:"current-schema-id"`
 	Schema        json.RawMessage `json:"schema"`
-	Schemas       []iceSchema     `json:"schemas"`
+	Schemas       []bergSchema    `json:"schemas"`
 	Specs         []struct {
 		ID     int             `json:"spec-id"`
 		Fields json.RawMessage `json:"fields"`
 	} `json:"partition-specs"`
-	DefaultSpec int               `json:"default-spec-id"`
-	Properties  map[string]string `json:"properties"`
-	Snapshots   []iceSnapshot     `json:"snapshots"`
-	Refs        map[string]iceRef `json:"refs"`
+	DefaultSpec int                  `json:"default-spec-id"`
+	Properties  map[string]string    `json:"properties"`
+	Snapshots   []bergSnap           `json:"snapshots"`
+	Refs        map[string]bergRefTo `json:"refs"`
 	Log         []struct {
 		File string `json:"metadata-file"`
 	} `json:"metadata-log"`
-	Statistics []iceStatistics   `json:"statistics"`
-	Partitions []iceStatistics   `json:"partition-statistics"`
+	Statistics []bergStatistics  `json:"statistics"`
+	Partitions []bergStatistics  `json:"partition-statistics"`
 	Keys       []json.RawMessage `json:"encryption-keys"`
 }
 
 // current is the current snapshot, nil in an empty table.
-func (m *iceMetadata) current() *iceSnapshot {
+func (m *bergMetadata) current() *bergSnap {
 	if m.Current == nil {
 		return nil
 	}
 	return m.snapshot(*m.Current)
 }
 
-func (m *iceMetadata) snapshot(id int64) *iceSnapshot {
+func (m *bergMetadata) snapshot(id int64) *bergSnap {
 	for i := range m.Snapshots {
 		if m.Snapshots[i].ID == id {
 			return &m.Snapshots[i]
@@ -237972,75 +237972,75 @@ func (m *iceMetadata) snapshot(id int64) *iceSnapshot {
 	return nil
 }
 
-// iceName splits the name of a file: BUCKET and KEY.
-func iceName(p string) (bucket, key string, err error) {
+// bergName splits the name of a file: BUCKET and KEY.
+func bergName(p string) (bucket, key string, err error) {
 	scheme, rest, ok := strings.Cut(p, "://")
 	bucket, key, slash := strings.Cut(rest, "/")
 	if !ok || scheme != "s3" && scheme != "s3a" && scheme != "s3n" || bucket == "" || !slash || key == "" || !utf8.ValidString(key) {
-		return "", "", tableErr("%q is not the name of an S3 object", p)
+		return "", "", bergErr("%q is not the name of an S3 object", p)
 	}
 	return bucket, key, nil
 }
 
-func iceUngzip(name string, b []byte) ([]byte, error) {
+func bergUngzip(name string, b []byte) ([]byte, error) {
 	if len(b) < 2 || b[0] != 0x1f || b[1] != 0x8b {
 		return b, nil
 	}
 	z, err := gzip.NewReader(bytes.NewReader(b))
 	if err == nil {
-		b, err = readAllLimited(z, tableObjectMax)
+		b, err = readAllLimited(z, bergObjectMax)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("%w: %s: %v", errTableDamaged, name, err)
+		return nil, fmt.Errorf("%w: %s: %v", errBergDamaged, name, err)
 	}
 	return b, nil
 }
 
-func iceParse(name string, b []byte) (m *iceMetadata, err error) {
-	if b, err = iceUngzip(name, b); err != nil {
+func bergParse(name string, b []byte) (m *bergMetadata, err error) {
+	if b, err = bergUngzip(name, b); err != nil {
 		return nil, err
 	}
-	m = &iceMetadata{}
+	m = &bergMetadata{}
 	if err := json.Unmarshal(b, m); err != nil {
-		return nil, fmt.Errorf("%w: %s: %v", errTableDamaged, name, err)
+		return nil, fmt.Errorf("%w: %s: %v", errBergDamaged, name, err)
 	}
 	switch {
 	case m.Version < 1 || m.Version > 3:
-		return nil, tableErr("%s has format version %d; 1 to 3 are supported", name, m.Version)
+		return nil, bergErr("%s has format version %d; 1 to 3 are supported", name, m.Version)
 	case len(m.Keys) > 0:
-		return nil, tableErr("%s is of an encrypted table", name)
+		return nil, bergErr("%s is of an encrypted table", name)
 	}
 	if m.Location = strings.TrimRight(m.Location, "/"); m.Location == "" {
-		return nil, fmt.Errorf("%w: %s has no location", errTableDamaged, name)
+		return nil, fmt.Errorf("%w: %s has no location", errBergDamaged, name)
 	}
-	if _, _, err := iceName(m.Location + "/x"); err != nil {
+	if _, _, err := bergName(m.Location + "/x"); err != nil {
 		return nil, err
 	}
 	if m.Current != nil && *m.Current == -1 {
 		m.Current = nil
 	}
 	if m.Current != nil && m.current() == nil {
-		return nil, fmt.Errorf("%w: %s has no snapshot %d, which is the current one", errTableDamaged, name, *m.Current)
+		return nil, fmt.Errorf("%w: %s has no snapshot %d, which is the current one", errBergDamaged, name, *m.Current)
 	}
 	return m, nil
 }
 
-// iceManifest is an entry of a manifest list; iceEntry one of a manifest.
+// bergManifest is an entry of a manifest list; bergEntry one of a manifest.
 type (
-	iceManifest struct {
+	bergManifest struct {
 		path    string
 		size    int64 // -1: not said
 		spec    int64
 		deletes bool
 	}
-	iceEntry struct {
+	bergEntry struct {
 		path, format, of string
 		content          int64 // 0 data, 1 position deletes or a deletion vector, 2 equality deletes
 		records, size    int64
 	}
 )
 
-func (e *iceEntry) role() string {
+func (e *bergEntry) role() string {
 	switch {
 	case e.content == 2:
 		return roleEquality
@@ -238052,22 +238052,22 @@ func (e *iceEntry) role() string {
 	return roleData
 }
 
-func iceList(b []byte, w *bytes.Buffer, fn func(m *iceManifest, r *avroRecord) error) error {
-	f, err := avroOpen(b)
+func bergList(b []byte, w *bytes.Buffer, fn func(m *bergManifest, r *avroRecord) error) error {
+	f, err := avroParse(b)
 	if err != nil {
 		return err
 	}
 	return f.each(w, func(r *avroRecord) error {
-		m := &iceManifest{size: -1}
+		m := &bergManifest{size: -1}
 		var ok bool
 		if m.path, ok = r.text(500, "manifest_path"); !ok {
-			return fmt.Errorf("%w: a manifest without a name", errTableDamaged)
+			return fmt.Errorf("%w: a manifest without a name", errBergDamaged)
 		}
 		if n, ok := r.long(501, "manifest_length"); ok {
 			m.size = n
 		}
 		if _, k, _ := r.value(519, "key_metadata"); k != nil {
-			return tableErr("%s is encrypted", m.path)
+			return bergErr("%s is encrypted", m.path)
 		}
 		m.spec, _ = r.long(502, "partition_spec_id")
 		c, _ := r.long(517, "content")
@@ -238076,10 +238076,10 @@ func iceList(b []byte, w *bytes.Buffer, fn func(m *iceManifest, r *avroRecord) e
 	})
 }
 
-// iceEntries reads a manifest. fn gets the entries of files that are in the table, and with w, which writes the manifest again,
+// bergEntries reads a manifest. fn gets the entries of files that are in the table, and with w, which writes the manifest again,
 // all of them.
-func iceEntries(b []byte, w *bytes.Buffer, fn func(e *iceEntry, file *avroRecord) error) error {
-	f, err := avroOpen(b)
+func bergEntries(b []byte, w *bytes.Buffer, fn func(e *bergEntry, file *avroRecord) error) error {
+	f, err := avroParse(b)
 	if err != nil {
 		return err
 	}
@@ -238087,7 +238087,7 @@ func iceEntries(b []byte, w *bytes.Buffer, fn func(e *iceEntry, file *avroRecord
 		status, ok := r.long(0, "status")
 		t, raw, _ := r.value(2, "data_file")
 		if !ok || t == nil {
-			return fmt.Errorf("%w: an entry without a file", errTableDamaged)
+			return fmt.Errorf("%w: an entry without a file", errBergDamaged)
 		}
 		if status == 2 && w == nil {
 			return nil
@@ -238096,9 +238096,9 @@ func iceEntries(b []byte, w *bytes.Buffer, fn func(e *iceEntry, file *avroRecord
 		if err != nil {
 			return err
 		}
-		e := &iceEntry{}
+		e := &bergEntry{}
 		if e.path, ok = file.text(100, "file_path"); !ok {
-			return fmt.Errorf("%w: an entry without a name", errTableDamaged)
+			return fmt.Errorf("%w: an entry without a name", errBergDamaged)
 		}
 		e.format, _ = file.text(101, "file_format")
 		e.of, _ = file.text(143, "referenced_data_file")
@@ -238108,7 +238108,7 @@ func iceEntries(b []byte, w *bytes.Buffer, fn func(e *iceEntry, file *avroRecord
 			e.size = -1
 		}
 		if _, k, _ := file.value(131, "key_metadata"); k != nil {
-			return tableErr("%s is encrypted", e.path)
+			return bergErr("%s is encrypted", e.path)
 		}
 		if err := fn(e, &file); err != nil || w == nil {
 			return err
@@ -238122,8 +238122,8 @@ func iceEntries(b []byte, w *bytes.Buffer, fn func(e *iceEntry, file *avroRecord
 
 // ---- the closure ------------------------------------------------------------------------
 
-// TableFile is one object of a table. In an export's index Path is its name where it came from.
-type TableFile struct {
+// IcebergFile is one object of a table. In an export's index Path is its name where it came from.
+type IcebergFile struct {
 	Path   string `json:"path"`
 	Role   string `json:"role"`
 	Size   int64  `json:"size"`
@@ -238131,50 +238131,50 @@ type TableFile struct {
 	Base   bool   `json:"in_base,omitempty"` // not in this export, but in the one it needs
 
 	etag     string
-	origin   string // the digest of what it was made from (tableOrigin)
+	origin   string // the digest of what it was made from (bergOrigin)
 	modified time.Time
 	records  int64
 }
 
-// tablePlace reads the files of a table by their names.
-type tablePlace interface {
+// bergPlace reads the files of a table by their names.
+type bergPlace interface {
 	read(name string) ([]byte, error)
-	stat(name string, digest bool) (TableFile, error)
+	stat(name string, digest bool) (IcebergFile, error)
 }
 
-const tableOrigin = "zeros3-origin" // user metadata of an object that was rewritten: "sha256:..." of the original
+const bergOrigin = "zeros3-origin" // user metadata of an object that was rewritten: "sha256:..." of the original
 
-// tableAt reads names from a server; as says where, for names that are not there yet.
-type tableAt struct {
+// bergAt reads names from a server; as says where, for names that are not there yet.
+type bergAt struct {
 	cfg syncClientConfig
 	as  func(bucket, key string) (string, string)
 }
 
-func (a tableAt) place(name string) (bucket, key string, err error) {
-	if bucket, key, err = iceName(name); err == nil && a.as != nil {
+func (a bergAt) place(name string) (bucket, key string, err error) {
+	if bucket, key, err = bergName(name); err == nil && a.as != nil {
 		bucket, key = a.as(bucket, key)
 	}
 	return bucket, key, err
 }
 
-func (a tableAt) read(name string) ([]byte, error) {
+func (a bergAt) read(name string) ([]byte, error) {
 	bucket, key, err := a.place(name)
 	if err != nil {
 		return nil, err
 	}
-	resp, data, err := a.cfg.signAndDoLimit(context.Background(), http.MethodGet, syncObjectPath(bucket, key), nil, nil, tableObjectMax)
+	resp, data, err := a.cfg.signAndDoLimit(context.Background(), http.MethodGet, syncObjectPath(bucket, key), nil, nil, bergObjectMax)
 	if err != nil {
 		return nil, err
 	}
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, fmt.Errorf("%w: %s", errTableMissing, name)
+		return nil, fmt.Errorf("%w: %s", errBergMissing, name)
 	} else if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: %w", name, nativeError(resp, data))
 	}
 	return data, nil
 }
 
-func (a tableAt) stat(name string, digest bool) (f TableFile, err error) {
+func (a bergAt) stat(name string, digest bool) (f IcebergFile, err error) {
 	bucket, key, err := a.place(name)
 	if err != nil {
 		return f, err
@@ -238185,38 +238185,38 @@ func (a tableAt) stat(name string, digest bool) (f TableFile, err error) {
 		cfg.Bucket, cfg.Key = bucket, key
 		d, err := fetchSourceDescriptor(cfg)
 		if errors.Is(err, errSyncDescriptorMissing) {
-			err = fmt.Errorf("%w: %s", errTableMissing, name)
+			err = fmt.Errorf("%w: %s", errBergMissing, name)
 		}
 		if err == nil && d.ObjectSHA256 == "" {
-			err = tableErr("the server has no digest of %s", name)
+			err = bergErr("the server has no digest of %s", name)
 		}
-		f.Size, f.SHA256, f.etag, f.origin = d.Size, d.ObjectSHA256, d.ETag, d.Metadata[tableOrigin]
+		f.Size, f.SHA256, f.etag, f.origin = d.Size, d.ObjectSHA256, d.ETag, d.Metadata[bergOrigin]
 		return f, err
 	}
 	d, err := datasetOpen(a.cfg, bucket, key)
 	if err != nil {
 		var no *peerRefusal
 		if strings.Contains(err.Error(), "404") || errors.As(err, &no) && no.status == http.StatusNotFound {
-			err = fmt.Errorf("%w: %s", errTableMissing, name)
+			err = fmt.Errorf("%w: %s", errBergMissing, name)
 		}
 		return f, err
 	}
-	f.Size, f.etag, f.origin = d.size, d.etag, d.metadata[tableOrigin]
+	f.Size, f.etag, f.origin = d.size, d.etag, d.metadata[bergOrigin]
 	return f, nil
 }
 
-// tableState is a table as one metadata file has it.
-type tableState struct {
+// bergState is a table as one metadata file has it.
+type bergState struct {
 	path  string // of the metadata file
 	raw   []byte
-	md    *iceMetadata
-	files map[string]*TableFile
-	lists map[int64][]iceManifest        // by snapshot
+	md    *bergMetadata
+	files map[string]*IcebergFile
+	lists map[int64][]bergManifest       // by snapshot
 	count map[string]map[string][2]int64 // manifest, role: files and records
 	note  []string
 }
 
-func (t *tableState) names(roles ...string) (out []string) {
+func (t *bergState) names(roles ...string) (out []string) {
 	for p, f := range t.files {
 		if len(roles) == 0 || slices.Contains(roles, f.Role) {
 			out = append(out, p)
@@ -238226,7 +238226,7 @@ func (t *tableState) names(roles ...string) (out []string) {
 	return out
 }
 
-func (t *tableState) bytes() (n int64) {
+func (t *bergState) bytes() (n int64) {
 	for _, f := range t.files {
 		n += f.Size
 	}
@@ -238234,9 +238234,9 @@ func (t *tableState) bytes() (n int64) {
 }
 
 // digest names the state: the metadata file and all that can be read from it, by name and content.
-func (t *tableState) digest() string {
+func (t *bergState) digest() string {
 	h := sha256.New()
-	fmt.Fprintf(h, "%s\n%q\n", tableFormat, t.path)
+	fmt.Fprintf(h, "%s\n%q\n", bergFormat, t.path)
 	for _, p := range t.names() {
 		if f := t.files[p]; f.Role != roleHint && f.Role != roleOld {
 			fmt.Fprintf(h, "%q %s %d %s\n", p, f.Role, f.Size, f.SHA256)
@@ -238245,8 +238245,8 @@ func (t *tableState) digest() string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// tableEach calls fn for 0 to n-1, several at once, and returns the first error by order.
-func tableEach(n int, fn func(i int) error) error {
+// bergEach calls fn for 0 to n-1, several at once, and returns the first error by order.
+func bergEach(n int, fn func(i int) error) error {
 	errs := make([]error, n)
 	var stop atomic.Bool
 	parallelFor(n, 8, 1, func(i int) {
@@ -238259,51 +238259,51 @@ func tableEach(n int, fn func(i int) error) error {
 	return cmp.Or(errs...)
 }
 
-// tableWalk reads a table from its metadata file on, and looks at every file that its snapshots name.
-func tableWalk(at tablePlace, name string, digests bool) (*tableState, error) {
+// bergWalk reads a table from its metadata file on, and looks at every file that its snapshots name.
+func bergWalk(at bergPlace, name string, digests bool) (*bergState, error) {
 	raw, err := at.read(name)
 	if err != nil {
 		return nil, err
 	}
-	t := &tableState{path: name, raw: raw, files: map[string]*TableFile{}, lists: map[int64][]iceManifest{}, count: map[string]map[string][2]int64{}}
-	if t.md, err = iceParse(name, raw); err != nil {
+	t := &bergState{path: name, raw: raw, files: map[string]*IcebergFile{}, lists: map[int64][]bergManifest{}, count: map[string]map[string][2]int64{}}
+	if t.md, err = bergParse(name, raw); err != nil {
 		return nil, err
 	}
 	var mu sync.Mutex
-	add := func(f TableFile, named int64) error { // with mu held; Size: as the file that names it says
+	add := func(f IcebergFile, named int64) error { // with mu held; Size: as the file that names it says
 		f.Size = named
 		if have := t.files[f.Path]; have == nil {
 			t.files[f.Path] = &f
 		} else if have.Role != f.Role || named >= 0 && have.Size >= 0 && have.Size != named {
-			return fmt.Errorf("%w: %s is %s of %d bytes, and %s of %d", errTableDamaged, f.Path, have.Role, have.Size, f.Role, named)
+			return fmt.Errorf("%w: %s is %s of %d bytes, and %s of %d", errBergDamaged, f.Path, have.Role, have.Size, f.Role, named)
 		}
 		return nil
 	}
-	add(TableFile{Path: name, Role: roleMetadata}, int64(len(raw)))
+	add(IcebergFile{Path: name, Role: roleMetadata}, int64(len(raw)))
 	manifests := map[string]bool{}
 	s := t.md.Snapshots
-	if err := tableEach(len(s), func(i int) error {
-		var l []iceManifest
+	if err := bergEach(len(s), func(i int) error {
+		var l []bergManifest
 		if s[i].List == "" {
 			for _, p := range s[i].Manifests {
-				l = append(l, iceManifest{path: p, size: -1})
+				l = append(l, bergManifest{path: p, size: -1})
 			}
 		} else {
 			b, err := at.read(s[i].List)
 			if err == nil {
-				err = iceList(b, nil, func(m *iceManifest, _ *avroRecord) error { l = append(l, *m); return nil })
+				err = bergList(b, nil, func(m *bergManifest, _ *avroRecord) error { l = append(l, *m); return nil })
 			}
 			if err != nil {
 				return fmt.Errorf("snapshot %d: %s: %w", s[i].ID, s[i].List, err)
 			}
 			mu.Lock()
 			defer mu.Unlock()
-			if err := add(TableFile{Path: s[i].List, Role: roleList}, int64(len(b))); err != nil {
+			if err := add(IcebergFile{Path: s[i].List, Role: roleList}, int64(len(b))); err != nil {
 				return err
 			}
 			t.lists[s[i].ID] = l
 			for _, m := range l {
-				if err := add(TableFile{Path: m.path, Role: roleManifest}, m.size); err != nil {
+				if err := add(IcebergFile{Path: m.path, Role: roleManifest}, m.size); err != nil {
 					return err
 				}
 				manifests[m.path] = true
@@ -238314,7 +238314,7 @@ func tableWalk(at tablePlace, name string, digests bool) (*tableState, error) {
 		defer mu.Unlock()
 		t.lists[s[i].ID] = l
 		for _, m := range l {
-			if err := add(TableFile{Path: m.path, Role: roleManifest}, m.size); err != nil {
+			if err := add(IcebergFile{Path: m.path, Role: roleManifest}, m.size); err != nil {
 				return err
 			}
 			manifests[m.path] = true
@@ -238324,14 +238324,14 @@ func tableWalk(at tablePlace, name string, digests bool) (*tableState, error) {
 		return nil, err
 	}
 	l := slices.Sorted(maps.Keys(manifests))
-	if err := tableEach(len(l), func(i int) error {
+	if err := bergEach(len(l), func(i int) error {
 		b, err := at.read(l[i])
 		if err != nil {
 			return err
 		}
 		count := map[string][2]int64{}
-		var files []iceEntry
-		if err := iceEntries(b, nil, func(e *iceEntry, _ *avroRecord) error {
+		var files []bergEntry
+		if err := bergEntries(b, nil, func(e *bergEntry, _ *avroRecord) error {
 			files = append(files, *e)
 			c := count[e.role()]
 			count[e.role()] = [2]int64{c[0] + 1, c[1] + e.records}
@@ -238346,7 +238346,7 @@ func tableWalk(at tablePlace, name string, digests bool) (*tableState, error) {
 			m.Size = int64(len(b))
 		}
 		for _, e := range files {
-			if err := add(TableFile{Path: e.path, Role: e.role(), records: e.records}, e.size); err != nil {
+			if err := add(IcebergFile{Path: e.path, Role: e.role(), records: e.records}, e.size); err != nil {
 				return err
 			}
 		}
@@ -238355,62 +238355,62 @@ func tableWalk(at tablePlace, name string, digests bool) (*tableState, error) {
 		return nil, err
 	}
 	for _, x := range slices.Concat(t.md.Statistics, t.md.Partitions) {
-		if err := add(TableFile{Path: x.Path, Role: roleStats}, x.Size); err != nil {
+		if err := add(IcebergFile{Path: x.Path, Role: roleStats}, x.Size); err != nil {
 			return nil, err
 		}
 	}
 	for _, x := range t.md.Log {
 		if t.files[x.File] == nil {
-			add(TableFile{Path: x.File, Role: roleOld}, -1)
+			add(IcebergFile{Path: x.File, Role: roleOld}, -1)
 		}
 	}
 	names := t.names()
-	if err := tableEach(len(names), func(i int) error {
+	if err := bergEach(len(names), func(i int) error {
 		f := t.files[names[i]]
 		got, err := at.stat(f.Path, digests)
 		switch {
-		case err != nil && f.Role == roleOld && errors.Is(err, errTableMissing): // writers remove these
+		case err != nil && f.Role == roleOld && errors.Is(err, errBergMissing): // writers remove these
 			f.Role = ""
 			return nil
 		case err != nil:
 			return err
 		case f.Size >= 0 && got.Size != f.Size:
-			return fmt.Errorf("%w: %s has %d bytes, and the table says %d", errTableDamaged, f.Path, got.Size, f.Size)
+			return fmt.Errorf("%w: %s has %d bytes, and the table says %d", errBergDamaged, f.Path, got.Size, f.Size)
 		}
 		f.Size, f.SHA256, f.etag, f.origin = got.Size, got.SHA256, got.etag, got.origin
 		return nil
 	}); err != nil {
 		return nil, err
 	}
-	maps.DeleteFunc(t.files, func(_ string, f *TableFile) bool { return f.Role == "" })
+	maps.DeleteFunc(t.files, func(_ string, f *IcebergFile) bool { return f.Role == "" })
 	return t, nil
 }
 
-// tableListed are the objects below a prefix.
-func tableListed(cfg syncClientConfig, bucket, prefix string) ([]TableFile, error) {
+// bergListed are the objects below a prefix.
+func bergListed(cfg syncClientConfig, bucket, prefix string) ([]IcebergFile, error) {
 	cfg.Bucket = bucket
 	l, err := listSourceObjects(cfg, prefix)
-	out := make([]TableFile, len(l))
+	out := make([]IcebergFile, len(l))
 	for i, x := range l {
-		out[i] = TableFile{Path: "s3://" + bucket + "/" + x.Key, Size: x.Size, etag: x.ETag}
+		out[i] = IcebergFile{Path: "s3://" + bucket + "/" + x.Key, Size: x.Size, etag: x.ETag}
 		out[i].modified, _ = time.Parse(time.RFC3339, x.LastModified)
 	}
 	return out, err
 }
 
-func isTableMetadata(name string) bool {
+func isBergMetadata(name string) bool {
 	return strings.HasSuffix(name, ".metadata.json") || strings.HasSuffix(name, ".metadata.json.gz")
 }
 
-// tableGeneration is the number at the start of a metadata file's name, "00003-UUID.metadata.json" or "v3.metadata.json".
-func tableGeneration(name string) (uint64, bool) {
+// bergGeneration is the number at the start of a metadata file's name, "00003-UUID.metadata.json" or "v3.metadata.json".
+func bergGeneration(name string) (uint64, bool) {
 	name = strings.TrimPrefix(path.Base(name), "v")
 	n, err := strconv.ParseUint(name[:len(name)-len(strings.TrimLeft(name, "0123456789"))], 10, 63)
 	return n, err == nil
 }
 
-// tableHintFile is the metadata file that a version-hint.text of a table at location means: "3" or "00003-UUID".
-func tableHintFile(location, hint string, have func(name string) bool) string {
+// bergHintFile is the metadata file that a version-hint.text of a table at location means: "3" or "00003-UUID".
+func bergHintFile(location, hint string, have func(name string) bool) string {
 	hint = strings.TrimSpace(hint)
 	for _, s := range []string{hint, "v" + hint} {
 		for _, end := range []string{".metadata.json", ".gz.metadata.json", ".metadata.json.gz"} {
@@ -238422,21 +238422,21 @@ func tableHintFile(location, hint string, have func(name string) bool) string {
 	return ""
 }
 
-// tableNewest finds the current metadata file of the table at location without asking a catalog: the one with the highest number, if
+// bergNewest finds the current metadata file of the table at location without asking a catalog: the one with the highest number, if
 // there is just one. A hint has to agree, or it is older than the last commit. No file at all: "".
-func tableNewest(cfg syncClientConfig, location string) (string, error) {
-	bucket, prefix, err := iceName(location + "/metadata/")
+func bergNewest(cfg syncClientConfig, location string) (string, error) {
+	bucket, prefix, err := bergName(location + "/metadata/")
 	if err != nil {
 		return "", err
 	}
-	l, err := tableListed(cfg, bucket, prefix)
+	l, err := bergListed(cfg, bucket, prefix)
 	if err != nil {
 		return "", err
 	}
 	var found []string
 	var top uint64
 	for _, f := range l {
-		if n, ok := tableGeneration(f.Path); ok && isTableMetadata(f.Path) && !strings.Contains(f.Path[len("s3://"+bucket+"/"+prefix):], "/") {
+		if n, ok := bergGeneration(f.Path); ok && isBergMetadata(f.Path) && !strings.Contains(f.Path[len("s3://"+bucket+"/"+prefix):], "/") {
 			if len(found) == 0 || n > top {
 				found, top = found[:0], n
 			}
@@ -238446,34 +238446,34 @@ func tableNewest(cfg syncClientConfig, location string) (string, error) {
 		}
 	}
 	if len(found) > 1 {
-		return "", tableErr("%d metadata files have the highest number, and only the table's catalog knows which one counts: name it\n  %s", len(found), strings.Join(found, "\n  "))
+		return "", bergErr("%d metadata files have the highest number, and only the table's catalog knows which one counts: name it\n  %s", len(found), strings.Join(found, "\n  "))
 	}
 	return strings.Join(found, ""), nil
 }
 
-// tableFind takes a table's location or its metadata file.
-func tableFind(cfg syncClientConfig, uri string) (string, error) {
-	if isTableMetadata(uri) {
-		_, _, err := iceName(uri)
+// bergFind takes a table's location or its metadata file.
+func bergFind(cfg syncClientConfig, uri string) (string, error) {
+	if isBergMetadata(uri) {
+		_, _, err := bergName(uri)
 		return uri, err
 	}
-	name, err := tableNewest(cfg, strings.TrimRight(uri, "/"))
+	name, err := bergNewest(cfg, strings.TrimRight(uri, "/"))
 	if err == nil && name == "" {
-		err = tableErr("%s/metadata/ has no metadata file", strings.TrimRight(uri, "/"))
+		err = bergErr("%s/metadata/ has no metadata file", strings.TrimRight(uri, "/"))
 	}
 	return name, err
 }
 
 // ---- another location -------------------------------------------------------------------
 
-// tableMove writes the metadata of a table for another location.
-type tableMove struct {
+// bergMove writes the metadata of a table for another location.
+type bergMove struct {
 	from, to string // locations
 	uuid     string // the new table's; "": it stays the same table
 	only     *int64 // this snapshot alone
 	name     string // of the new metadata file; "": as it was
 	size     func(name string) (int64, bool)
-	put      func(name string, data []byte, of *TableFile) error // name: the new one
+	put      func(name string, data []byte, of *IcebergFile) error // name: the new one
 
 	mu    sync.Mutex
 	sizes map[string]int64 // of rewritten files, by their old names
@@ -238481,21 +238481,21 @@ type tableMove struct {
 }
 
 // below is what follows the location in name.
-func tableBelow(location, name string) (string, bool) {
-	b, k, err := iceName(name)
-	lb, lk, _ := iceName(location + "/")
+func bergBelow(location, name string) (string, bool) {
+	b, k, err := bergName(name)
+	lb, lk, _ := bergName(location + "/")
 	rest, ok := strings.CutPrefix(k, lk)
 	return rest, err == nil && b == lb && ok && rest != ""
 }
 
-func (m *tableMove) move(name string) string {
+func (m *bergMove) move(name string) string {
 	if m.from == m.to {
 		return name
 	}
-	if rest, ok := tableBelow(m.from, name); ok {
+	if rest, ok := bergBelow(m.from, name); ok {
 		return m.to + "/" + rest
 	}
-	b, k, err := iceName(name)
+	b, k, err := bergName(name)
 	if err != nil {
 		return name // refused before
 	}
@@ -238503,11 +238503,11 @@ func (m *tableMove) move(name string) string {
 }
 
 // metadataName is where the table's metadata file goes.
-func (m *tableMove) metadataName(old string) string {
+func (m *bergMove) metadataName(old string) string {
 	return m.to + "/metadata/" + cmp.Or(m.name, path.Base(old))
 }
 
-func (m *tableMove) stored(old string, data []byte, of *TableFile) error {
+func (m *bergMove) stored(old string, data []byte, of *IcebergFile) error {
 	m.mu.Lock()
 	m.sizes[old] = int64(len(data))
 	m.mu.Unlock()
@@ -238515,7 +238515,7 @@ func (m *tableMove) stored(old string, data []byte, of *TableFile) error {
 }
 
 // known is the size of a file at the new place, if it was written again.
-func (m *tableMove) known(old string) (int64, bool) {
+func (m *bergMove) known(old string) (int64, bool) {
 	m.mu.Lock()
 	n, ok := m.sizes[old]
 	m.mu.Unlock()
@@ -238525,8 +238525,8 @@ func (m *tableMove) known(old string) (int64, bool) {
 	return n, ok
 }
 
-func (m *tableMove) vectors(b []byte) ([]byte, error) {
-	bad := fmt.Errorf("%w: Puffin file", errTableDamaged)
+func (m *bergMove) vectors(b []byte) ([]byte, error) {
+	bad := fmt.Errorf("%w: Puffin file", errBergDamaged)
 	n := len(b)
 	if n < 16 || string(b[:4]) != "PFA1" || string(b[n-4:]) != "PFA1" {
 		return nil, bad
@@ -238537,10 +238537,10 @@ func (m *tableMove) vectors(b []byte) ([]byte, error) {
 		return nil, bad
 	}
 	if b[n-8]&1 != 0 {
-		return nil, tableErr("a Puffin file with a compressed footer")
+		return nil, bergErr("a Puffin file with a compressed footer")
 	}
 	var foot map[string]any
-	if err := tableJSON(b[at:at+size], &foot); err != nil {
+	if err := bergJSON(b[at:at+size], &foot); err != nil {
 		return nil, bad
 	}
 	blobs, _ := foot["blobs"].([]any)
@@ -238552,7 +238552,7 @@ func (m *tableMove) vectors(b []byte) ([]byte, error) {
 			}
 		}
 	}
-	js, err := tableEncode(foot)
+	js, err := bergEncode(foot)
 	if err != nil {
 		return nil, err
 	}
@@ -238562,32 +238562,32 @@ func (m *tableMove) vectors(b []byte) ([]byte, error) {
 }
 
 // positions writes a position delete file for the new names of data files.
-func (m *tableMove) positions(b []byte) ([]byte, error) {
+func (m *bergMove) positions(b []byte) ([]byte, error) {
 	if bytes.HasPrefix(b, []byte("Obj\x01")) {
-		f, err := avroOpen(b)
+		f, err := avroParse(b)
 		if err != nil {
 			return nil, err
 		}
 		var w bytes.Buffer
 		err = f.each(&w, func(r *avroRecord) error {
-			name, ok := r.text(iceDeletePath, "file_path")
+			name, ok := r.text(bergDeletePath, "file_path")
 			if !ok {
-				return fmt.Errorf("%w: a position delete without a name", errTableDamaged)
+				return fmt.Errorf("%w: a position delete without a name", errBergDamaged)
 			}
-			r.setText(iceDeletePath, "file_path", m.move(name))
+			r.setText(bergDeletePath, "file_path", m.move(name))
 			return nil
 		})
 		return w.Bytes(), err
 	}
 	if !bytes.HasPrefix(b, []byte("PAR1")) {
-		return nil, tableErr("position deletes are carried in Parquet and Avro only")
+		return nil, bergErr("position deletes are carried in Parquet and Avro only")
 	}
 	last := ""
 	return pqMapText(b, "file_path", func(name string) (string, error) {
 		return m.move(name), nil
 	}, func(name string) error { // the rows have to stay in order; a dictionary's do not
 		if name < last {
-			return tableErr("the names of its data files would not be in order at the new location")
+			return bergErr("the names of its data files would not be in order at the new location")
 		}
 		last = name
 		return nil
@@ -238598,8 +238598,8 @@ func (m *tableMove) positions(b []byte) ([]byte, error) {
 // ordered gets the new values of the column in the order of the rows, repeats left out where it is known.
 func pqMapText(b []byte, column string, fn func(string) (string, error), ordered func(string) error) ([]byte, error) {
 	bad := errors.New("parquet: damaged file")
-	refuse := func(why string) ([]byte, error) { return nil, tableErr("parquet: column %s %s", column, why) }
-	foot, err := pqFooter(int64(len(b)), func(off, n int64) ([]byte, error) { return b[off : off+n], nil })
+	refuse := func(why string) ([]byte, error) { return nil, bergErr("parquet: column %s %s", column, why) }
+	foot, err := pqFoot(int64(len(b)), func(off, n int64) ([]byte, error) { return b[off : off+n], nil })
 	if err != nil {
 		return nil, err
 	}
@@ -238720,7 +238720,7 @@ func pqMapPages(b []byte, codec int64, fn func(string) (string, error), ordered 
 		typ, _ := tcGet[int64](h, 1)
 		raw, _ := tcGet[int64](h, 2)
 		n, ok := tcGet[int64](h, 3)
-		if r.err != nil || !ok || n < 0 || n > int64(len(r.b)) || raw < 0 || raw > tableBlockMax {
+		if r.err != nil || !ok || n < 0 || n > int64(len(r.b)) || raw < 0 || raw > bergBlockMax {
 			return nil, 0, 0, bad
 		}
 		page := r.b[:n:n]
@@ -238772,7 +238772,7 @@ func pqMapPages(b []byte, codec int64, fn func(string) (string, error), ordered 
 			}
 			page = r.b[:n]
 		default:
-			return nil, 0, 0, tableErr("parquet: the names of data files have encoding %d", enc)
+			return nil, 0, 0, bergErr("parquet: the names of data files have encoding %d", enc)
 		}
 		if typ != 2 {
 			for _, s := range l {
@@ -238862,7 +238862,7 @@ func pqUnpack(codec int64, b []byte, size int64) (out []byte, err error) {
 	case 0:
 		out = b
 	case 1:
-		out, _, err = repSNParse(b, repSNLimits{MaxDecoded: tableBlockMax})
+		out, _, err = repSNParse(b, repSNLimits{MaxDecoded: bergBlockMax})
 	case 2:
 		var z *gzip.Reader
 		if z, err = gzip.NewReader(bytes.NewReader(b)); err == nil {
@@ -238871,7 +238871,7 @@ func pqUnpack(codec int64, b []byte, size int64) (out []byte, err error) {
 	case 6:
 		out, err = avroDecode("zstandard", b)
 	default:
-		return nil, tableErr("parquet: position deletes with codec %d", codec)
+		return nil, bergErr("parquet: position deletes with codec %d", codec)
 	}
 	if err == nil && int64(len(out)) != size {
 		err = errors.New("parquet: damaged page")
@@ -238905,9 +238905,9 @@ func pqPack(codec int64, b []byte) ([]byte, error) {
 	}
 }
 
-func (m *tableMove) manifest(b []byte) ([]byte, error) {
+func (m *bergMove) manifest(b []byte) ([]byte, error) {
 	var w bytes.Buffer
-	err := iceEntries(b, &w, func(e *iceEntry, f *avroRecord) error {
+	err := bergEntries(b, &w, func(e *bergEntry, f *avroRecord) error {
 		f.setText(100, "file_path", m.move(e.path))
 		if e.of != "" {
 			f.setText(143, "referenced_data_file", m.move(e.of))
@@ -238921,7 +238921,7 @@ func (m *tableMove) manifest(b []byte) ([]byte, error) {
 				id   int
 				name string
 			}{{125, "lower_bounds"}, {128, "upper_bounds"}} {
-				iceDropKey(f, x.id, x.name, iceDeletePath)
+				bergDropKey(f, x.id, x.name, bergDeletePath)
 			}
 		}
 		return nil
@@ -238929,8 +238929,8 @@ func (m *tableMove) manifest(b []byte) ([]byte, error) {
 	return w.Bytes(), err
 }
 
-// iceDropKey takes a key out of a map from field IDs, which Iceberg writes as an array of pairs.
-func iceDropKey(r *avroRecord, id int, name string, key int64) {
+// bergDropKey takes a key out of a map from field IDs, which Iceberg writes as an array of pairs.
+func bergDropKey(r *avroRecord, id int, name string, key int64) {
 	t, b, choice := r.value(id, name)
 	if t == nil || t.kind != "array" || t.item.kind != "record" {
 		return
@@ -238953,12 +238953,12 @@ func iceDropKey(r *avroRecord, id int, name string, key int64) {
 	r.parts[r.field(id, name)] = append(choice, 0)
 }
 
-func (m *tableMove) list(b []byte) ([]byte, error) {
+func (m *bergMove) list(b []byte) ([]byte, error) {
 	var w bytes.Buffer
-	err := iceList(b, &w, func(x *iceManifest, r *avroRecord) error {
+	err := bergList(b, &w, func(x *bergManifest, r *avroRecord) error {
 		n, ok := m.known(x.path)
 		if !ok {
-			return fmt.Errorf("%w: %s is in a list and not in the table", errTableDamaged, x.path)
+			return fmt.Errorf("%w: %s is in a list and not in the table", errBergDamaged, x.path)
 		}
 		r.setText(500, "manifest_path", m.move(x.path))
 		r.setLong(501, "manifest_length", n)
@@ -238967,14 +238967,14 @@ func (m *tableMove) list(b []byte) ([]byte, error) {
 	return w.Bytes(), err
 }
 
-// tableJSON keeps numbers as they are written: snapshot IDs do not fit a float.
-func tableJSON(b []byte, v any) error {
+// bergJSON keeps numbers as they are written: snapshot IDs do not fit a float.
+func bergJSON(b []byte, v any) error {
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.UseNumber()
 	return d.Decode(v)
 }
 
-func tableEncode(v any) ([]byte, error) {
+func bergEncode(v any) ([]byte, error) {
 	var b bytes.Buffer
 	e := json.NewEncoder(&b)
 	e.SetEscapeHTML(false)
@@ -238982,14 +238982,14 @@ func tableEncode(v any) ([]byte, error) {
 	return bytes.TrimSuffix(b.Bytes(), []byte("\n")), err
 }
 
-func (m *tableMove) metadata(old string, b []byte) ([]byte, error) {
-	b, err := iceUngzip(old, b)
+func (m *bergMove) metadata(old string, b []byte) ([]byte, error) {
+	b, err := bergUngzip(old, b)
 	if err != nil {
 		return nil, err
 	}
 	doc := map[string]any{}
-	if err := tableJSON(b, &doc); err != nil {
-		return nil, fmt.Errorf("%w: %s: %v", errTableDamaged, old, err)
+	if err := bergJSON(b, &doc); err != nil {
+		return nil, fmt.Errorf("%w: %s: %v", errBergDamaged, old, err)
 	}
 	same := func(v any) bool { n, ok := v.(json.Number); return ok && n.String() == strconv.FormatInt(*m.only, 10) }
 	rows := func(key string) (out []map[string]any) { // objects of the list key, of the kept snapshots
@@ -239044,7 +239044,7 @@ func (m *tableMove) metadata(old string, b []byte) ([]byte, error) {
 			s, _ := p[key].(string)
 			switch key {
 			case "write.data.path", "write.metadata.path", "write.object-storage.path", "write.folder-storage.path":
-				if rest, ok := tableBelow(m.from, strings.TrimRight(s, "/")); ok {
+				if rest, ok := bergBelow(m.from, strings.TrimRight(s, "/")); ok {
 					p[key] = m.to + "/" + rest
 				} else if strings.Contains(s, "://") { // a writer would go on there
 					delete(p, key)
@@ -239057,7 +239057,7 @@ func (m *tableMove) metadata(old string, b []byte) ([]byte, error) {
 			}
 		}
 	}
-	out, err := tableEncode(doc)
+	out, err := bergEncode(doc)
 	if err == nil && strings.Contains(path.Base(m.metadataName(old)), ".gz") {
 		var z bytes.Buffer
 		w := gzip.NewWriter(&z)
@@ -239068,13 +239068,13 @@ func (m *tableMove) metadata(old string, b []byte) ([]byte, error) {
 	return out, err
 }
 
-// tableRewritten says whether a file of this role is written anew for another location.
-func tableRewritten(role string) bool {
+// bergRewritten says whether a file of this role is written anew for another location.
+func bergRewritten(role string) bool {
 	return role == roleMetadata || role == roleList || role == roleManifest || role == roleVectors || role == rolePositions
 }
 
 // check refuses what cannot be moved, before anything is stored.
-func (m *tableMove) check(t *tableState) error {
+func (m *bergMove) check(t *bergState) error {
 	if m.from == m.to {
 		return nil
 	}
@@ -239085,11 +239085,11 @@ func (m *tableMove) check(t *tableState) error {
 		if f.Role == roleMetadata {
 			n = m.metadataName(p)
 		}
-		if _, _, err := iceName(n); err != nil {
+		if _, _, err := bergName(n); err != nil {
 			return err
 		}
 		if to[n] != "" {
-			return tableErr("%s and %s would both become %s", to[n], p, n)
+			return bergErr("%s and %s would both become %s", to[n], p, n)
 		}
 		to[n] = p
 	}
@@ -239097,14 +239097,14 @@ func (m *tableMove) check(t *tableState) error {
 }
 
 // run writes every file of t that has to be written anew, each after those whose length it states. Files of the base are there already.
-func (m *tableMove) run(at tablePlace, t *tableState) error {
+func (m *bergMove) run(at bergPlace, t *bergState) error {
 	m.sizes = map[string]int64{}
 	for _, step := range []struct {
 		role string
 		fn   func([]byte) ([]byte, error)
 	}{{roleVectors, m.vectors}, {rolePositions, m.positions}, {roleManifest, m.manifest}, {roleList, m.list}} {
 		l := t.names(step.role)
-		if err := tableEach(len(l), func(i int) error {
+		if err := bergEach(len(l), func(i int) error {
 			f := t.files[l[i]]
 			if f.Base {
 				return nil
@@ -239129,15 +239129,15 @@ func (m *tableMove) run(at tablePlace, t *tableState) error {
 }
 
 // keep reduces t to one snapshot.
-func (t *tableState) keep(at tablePlace, id int64) error {
+func (t *bergState) keep(at bergPlace, id int64) error {
 	s := t.md.snapshot(id)
 	if s == nil {
-		return tableErr("no snapshot %d", id)
+		return bergErr("no snapshot %d", id)
 	}
 	want := map[string]bool{t.path: true, s.List: true}
 	l := t.lists[id]
 	var mu sync.Mutex
-	if err := tableEach(len(l), func(i int) error {
+	if err := bergEach(len(l), func(i int) error {
 		b, err := at.read(l[i].path)
 		if err != nil {
 			return err
@@ -239145,21 +239145,21 @@ func (t *tableState) keep(at tablePlace, id int64) error {
 		mu.Lock()
 		defer mu.Unlock()
 		want[l[i].path] = true
-		return iceEntries(b, nil, func(e *iceEntry, _ *avroRecord) error { want[e.path] = true; return nil })
+		return bergEntries(b, nil, func(e *bergEntry, _ *avroRecord) error { want[e.path] = true; return nil })
 	}); err != nil {
 		return err
 	}
 	for _, x := range slices.Concat(t.md.Statistics, t.md.Partitions) {
 		want[x.Path] = want[x.Path] || x.Snapshot == id
 	}
-	maps.DeleteFunc(t.files, func(p string, _ *TableFile) bool { return !want[p] })
+	maps.DeleteFunc(t.files, func(p string, _ *IcebergFile) bool { return !want[p] })
 	return nil
 }
 
 // ---- staging and publishing ---------------------------------------------------------------
 
-// tableStage is a stage (section 16zx3) that is to become a table at location.
-type tableStage struct {
+// bergStage is a stage (section 16zx3) that is to become a table at location.
+type bergStage struct {
 	cfg             syncClientConfig
 	id              string
 	location        string
@@ -239171,8 +239171,8 @@ type tableStage struct {
 	writtenN, copyN int
 }
 
-func tableStageOpen(cfg syncClientConfig, location, note string) (*tableStage, error) {
-	x := &tableStage{cfg: cfg, id: newStageID(), location: location, have: map[string]bool{}}
+func bergStageOpen(cfg syncClientConfig, location, note string) (*bergStage, error) {
+	x := &bergStage{cfg: cfg, id: newStageID(), location: location, have: map[string]bool{}}
 	scopes := []string{location}
 	if location == "" {
 		scopes = nil
@@ -239189,21 +239189,21 @@ func tableStageOpen(cfg syncClientConfig, location, note string) (*tableStage, e
 	return x, nil
 }
 
-func (x *tableStage) discard() error {
+func (x *bergStage) discard() error {
 	_, err := stageCall(x.cfg, StageRequest{Op: "discard", Stage: x.id})
 	return err
 }
 
-func (x *tableStage) bucket() string { return stagePrefix + x.id }
+func (x *bergStage) bucket() string { return stagePrefix + x.id }
 
-func (x *tableStage) note(name string) {
+func (x *bergStage) note(name string) {
 	x.mu.Lock()
 	x.have[name] = true
 	x.mu.Unlock()
 }
 
 // put stages an object for BUCKET/KEY.
-func (x *tableStage) put(bucket, key string, data []byte, meta map[string]string) error {
+func (x *bergStage) put(bucket, key string, data []byte, meta map[string]string) error {
 	h := map[string]string{"Content-Type": "application/octet-stream"}
 	for k, v := range meta {
 		h["x-amz-meta-"+k] = v
@@ -239223,21 +239223,21 @@ func (x *tableStage) put(bucket, key string, data []byte, meta map[string]string
 }
 
 // take stages an object that the server has, by reference.
-func (x *tableStage) take(f *TableFile, bucket, key string) error {
-	b, k, err := iceName(f.Path)
+func (x *bergStage) take(f *IcebergFile, bucket, key string) error {
+	b, k, err := bergName(f.Path)
 	if err != nil {
 		return err
 	}
 	x.copies = append(x.copies, TransactionChange{Copy: "s3://" + b + "/" + k, To: "s3://" + x.bucket() + "/" + bucket + "/" + key, IfMatch: strings.Trim(f.etag, `"`)})
 	x.copied, x.copyN = x.copied+f.Size, x.copyN+1
 	x.note(bucket + "/" + key)
-	if len(x.copies) >= tableBatch {
+	if len(x.copies) >= bergBatch {
 		return x.flush()
 	}
 	return nil
 }
 
-func (x *tableStage) flush() error {
+func (x *bergStage) flush() error {
 	if len(x.copies) == 0 {
 		return nil
 	}
@@ -239247,8 +239247,8 @@ func (x *tableStage) flush() error {
 }
 
 // place reads the destination as it will be.
-func (x *tableStage) place() tableAt {
-	return tableAt{x.cfg, func(bucket, key string) (string, string) {
+func (x *bergStage) place() bergAt {
+	return bergAt{x.cfg, func(bucket, key string) (string, string) {
 		x.mu.Lock()
 		defer x.mu.Unlock()
 		if x.have[bucket+"/"+key] {
@@ -239259,11 +239259,11 @@ func (x *tableStage) place() tableAt {
 }
 
 // commit makes the table with metadata file name visible. The table is read through first, under the names that it will have.
-func (x *tableStage) commit(name, state string) (*tableState, error) {
+func (x *bergStage) commit(name, state string) (*bergState, error) {
 	if err := x.flush(); err != nil {
 		return nil, err
 	}
-	b, k, err := iceName(x.location + "/" + tableHint)
+	b, k, err := bergName(x.location + "/" + bergHint)
 	if err != nil {
 		return nil, err
 	}
@@ -239275,25 +239275,25 @@ func (x *tableStage) commit(name, state string) (*tableState, error) {
 	if err := x.put(b, k, []byte(hint), meta); err != nil {
 		return nil, err
 	}
-	fireTestHook(hookTableStep)
-	t, err := tableWalk(x.place(), name, false)
+	fireTestHook(hookIcebergStep)
+	t, err := bergWalk(x.place(), name, false)
 	if err != nil {
 		return nil, fmt.Errorf("the staged table: %w", err)
 	}
 	if t.md.Location != x.location {
-		return nil, tableErr("the staged table is one of %s", t.md.Location)
+		return nil, bergErr("the staged table is one of %s", t.md.Location)
 	}
 	for _, p := range t.names() {
-		if _, ok := tableBelow(x.location, p); !ok {
-			return nil, tableErr("%s is outside %s", p, x.location)
+		if _, ok := bergBelow(x.location, p); !ok {
+			return nil, bergErr("%s is outside %s", p, x.location)
 		}
 	}
 	_, err = stageCall(x.cfg, StageRequest{Op: "commit", Stage: x.id})
 	return t, err
 }
 
-// TableResult is what a clone or an import did.
-type TableResult struct {
+// IcebergResult is what a clone or an import did.
+type IcebergResult struct {
 	Table     string   `json:"table"`
 	Metadata  string   `json:"metadata_location"`
 	UUID      string   `json:"table_uuid"`
@@ -239310,30 +239310,30 @@ type TableResult struct {
 	Notes     []string `json:"notes,omitempty"`
 }
 
-func (r *TableResult) of(t *tableState) {
+func (r *IcebergResult) of(t *bergState) {
 	r.Metadata, r.UUID, r.Snapshots, r.Current = t.path, t.md.UUID, len(t.md.Snapshots), t.md.Current
 	r.Files, r.Bytes = len(t.files), t.bytes()
 }
 
-// tableClone makes a table of its own at location to out of the one that uri names. pick: a snapshot's ID or a ref, "" for all.
-func tableClone(cfg syncClientConfig, uri, to, pick string) (res *TableResult, err error) {
+// bergClone makes a table of its own at location to out of the one that uri names. pick: a snapshot's ID or a ref, "" for all.
+func bergClone(cfg syncClientConfig, uri, to, pick string) (res *IcebergResult, err error) {
 	if to = strings.TrimRight(to, "/"); !strings.HasPrefix(to, "s3://") {
-		return nil, tableErr("the destination is s3://BUCKET/PREFIX")
+		return nil, bergErr("the destination is s3://BUCKET/PREFIX")
 	}
-	name, err := tableFind(cfg, uri)
+	name, err := bergFind(cfg, uri)
 	if err != nil {
 		return nil, err
 	}
-	at := tableAt{cfg: cfg}
-	t, err := tableWalk(at, name, false)
+	at := bergAt{cfg: cfg}
+	t, err := bergWalk(at, name, false)
 	if err != nil {
 		return nil, err
 	}
-	res = &TableResult{Table: to}
-	m := &tableMove{from: t.md.Location, to: to, uuid: newUUIDv7()}
+	res = &IcebergResult{Table: to}
+	m := &bergMove{from: t.md.Location, to: to, uuid: newUUIDv7()}
 	m.name = "00000-" + m.uuid + ".metadata.json"
 	if m.from == m.to {
-		return nil, tableErr("the table is there")
+		return nil, bergErr("the table is there")
 	}
 	if pick != "" {
 		id, err := strconv.ParseInt(pick, 10, 64)
@@ -239342,7 +239342,7 @@ func tableClone(cfg syncClientConfig, uri, to, pick string) (res *TableResult, e
 		} else if s := t.md.current(); pick == "main" && s != nil { // version 1 has no refs
 			id = s.ID
 		} else if err != nil {
-			return nil, tableErr("no branch, tag or snapshot %q", pick)
+			return nil, bergErr("no branch, tag or snapshot %q", pick)
 		}
 		if err := t.keep(at, id); err != nil {
 			return nil, err
@@ -239352,16 +239352,16 @@ func tableClone(cfg syncClientConfig, uri, to, pick string) (res *TableResult, e
 	if err := m.check(t); err != nil {
 		return nil, err
 	}
-	bucket, prefix, err := iceName(to + "/")
+	bucket, prefix, err := bergName(to + "/")
 	if err != nil {
 		return nil, err
 	}
-	if l, err := tableListed(cfg, bucket, prefix); err != nil {
+	if l, err := bergListed(cfg, bucket, prefix); err != nil {
 		return nil, err
 	} else if len(l) > 0 {
-		return nil, tableErr("%s/ is not empty", to)
+		return nil, bergErr("%s/ is not empty", to)
 	}
-	x, err := tableStageOpen(cfg, to, "table clone of "+t.md.Location)
+	x, err := bergStageOpen(cfg, to, "table clone of "+t.md.Location)
 	if err != nil {
 		return nil, err
 	}
@@ -239370,8 +239370,8 @@ func tableClone(cfg syncClientConfig, uri, to, pick string) (res *TableResult, e
 			x.discard()
 		}
 	}()
-	if l, err := tableListed(cfg, bucket, prefix); err != nil || len(l) > 0 { // the stage's base has to be the empty prefix
-		return nil, cmp.Or(err, tableErr("%s/ is not empty", to))
+	if l, err := bergListed(cfg, bucket, prefix); err != nil || len(l) > 0 { // the stage's base has to be the empty prefix
+		return nil, cmp.Or(err, bergErr("%s/ is not empty", to))
 	}
 	if err := x.fill(at, t, m); err != nil {
 		return nil, err
@@ -239386,13 +239386,13 @@ func tableClone(cfg syncClientConfig, uri, to, pick string) (res *TableResult, e
 }
 
 // fill stages all of t as m says. Files of the base are there already, and old metadata files stay with their table.
-func (x *tableStage) fill(at tablePlace, t *tableState, m *tableMove) error {
+func (x *bergStage) fill(at bergPlace, t *bergState, m *bergMove) error {
 	for _, p := range t.names() {
 		f := t.files[p]
-		if f.Base || tableRewritten(f.Role) || f.Role == roleOld || f.Role == roleHint {
+		if f.Base || bergRewritten(f.Role) || f.Role == roleOld || f.Role == roleHint {
 			continue
 		}
-		b, k, err := iceName(m.move(p))
+		b, k, err := bergName(m.move(p))
 		if err == nil {
 			err = x.take(f, b, k)
 		}
@@ -239403,9 +239403,9 @@ func (x *tableStage) fill(at tablePlace, t *tableState, m *tableMove) error {
 	if err := x.flush(); err != nil {
 		return err
 	}
-	fireTestHook(hookTableStep)
-	m.put = func(name string, data []byte, of *TableFile) error {
-		b, k, err := iceName(name)
+	fireTestHook(hookIcebergStep)
+	m.put = func(name string, data []byte, of *IcebergFile) error {
+		b, k, err := bergName(name)
 		if err != nil {
 			return err
 		}
@@ -239413,31 +239413,31 @@ func (x *tableStage) fill(at tablePlace, t *tableState, m *tableMove) error {
 		if sum == "" {
 			return x.put(b, k, data, nil)
 		}
-		return x.put(b, k, data, map[string]string{tableOrigin: "sha256:" + sum})
+		return x.put(b, k, data, map[string]string{bergOrigin: "sha256:" + sum})
 	}
 	return m.run(at, t)
 }
 
 // ---- export and import ----------------------------------------------------------------
 
-// TableExport is table/table.json of an export, and what `table inspect` prints.
-type TableExport struct {
-	Format    string            `json:"format"`
-	Version   int               `json:"version"`
-	Created   time.Time         `json:"created"`
-	Table     string            `json:"table"` // location
-	UUID      string            `json:"table_uuid"`
-	Iceberg   int               `json:"iceberg_version"`
-	Metadata  string            `json:"metadata_location"`
-	State     string            `json:"state"`
-	Base      string            `json:"base,omitempty"` // the state that the destination must have
-	Snapshots []int64           `json:"snapshots"`
-	Refs      map[string]iceRef `json:"refs,omitempty"`
-	Files     []TableFile       `json:"files"`
+// IcebergExport is table/table.json of an export, and what `iceberg inspect` prints.
+type IcebergExport struct {
+	Format    string               `json:"format"`
+	Version   int                  `json:"version"`
+	Created   time.Time            `json:"created"`
+	Table     string               `json:"table"` // location
+	UUID      string               `json:"table_uuid"`
+	Iceberg   int                  `json:"iceberg_version"`
+	Metadata  string               `json:"metadata_location"`
+	State     string               `json:"state"`
+	Base      string               `json:"base,omitempty"` // the state that the destination must have
+	Snapshots []int64              `json:"snapshots"`
+	Refs      map[string]bergRefTo `json:"refs,omitempty"`
+	Files     []IcebergFile        `json:"files"`
 }
 
-// TableExported is what an export wrote.
-type TableExported struct {
+// IcebergExported is what an export wrote.
+type IcebergExported struct {
 	File      string `json:"file"`
 	Table     string `json:"table"`
 	State     string `json:"state"`
@@ -239450,21 +239450,21 @@ type TableExported struct {
 	Size      int64  `json:"file_bytes"`
 }
 
-// tableInner is the name of a file in an export, and which part of it that is: below the location, or from elsewhere.
-func tableInner(location string, f *TableFile) (string, error) {
+// bergInner is the name of a file in an export, and which part of it that is: below the location, or from elsewhere.
+func bergInner(location string, f *IcebergFile) (string, error) {
 	part := "table/data/"
-	if tableRewritten(f.Role) || f.Role == roleOld || f.Role == roleHint {
+	if bergRewritten(f.Role) || f.Role == roleOld || f.Role == roleHint {
 		part = "table/meta/"
 	}
-	if rest, ok := tableBelow(location, f.Path); ok {
+	if rest, ok := bergBelow(location, f.Path); ok {
 		return part + rest, nil
 	}
-	b, k, err := iceName(f.Path)
+	b, k, err := bergName(f.Path)
 	return "table/other/" + b + "/" + k, err
 }
 
-// readTableExport reads the index out of an export, or a file with the index alone.
-func readTableExport(file string) (x *TableExport, v *SnapshotView, done func() error, err error) {
+// readBergExport reads the index out of an export, or a file with the index alone.
+func readBergExport(file string) (x *IcebergExport, v *SnapshotView, done func() error, err error) {
 	defer func() {
 		if err != nil && done != nil {
 			done()
@@ -239479,7 +239479,7 @@ func readTableExport(file string) (x *TableExport, v *SnapshotView, done func() 
 	io.ReadFull(f, head)
 	if head[0] == '{' {
 		f.Seek(0, io.SeekStart)
-		raw, err = readAllLimited(f, tableObjectMax)
+		raw, err = readAllLimited(f, bergObjectMax)
 	}
 	f.Close()
 	done = func() error { return nil }
@@ -239494,21 +239494,21 @@ func readTableExport(file string) (x *TableExport, v *SnapshotView, done func() 
 			return nil, nil, done, err
 		}
 		if len(roots) != 1 || roots[0].Kind != "snapshot" {
-			return nil, nil, done, tableErr("%s is not the export of a table", file)
+			return nil, nil, done, bergErr("%s is not the export of a table", file)
 		}
 		if v, err = from.SnapshotOpenView(roots[0].ID); err != nil {
 			return nil, nil, done, err
 		}
-		if raw, err = v.object(tableIndexKey); err != nil {
-			return nil, nil, done, tableErr("%s is not the export of a table: %v", file, err)
+		if raw, err = v.object(bergIndexKey); err != nil {
+			return nil, nil, done, bergErr("%s is not the export of a table: %v", file, err)
 		}
 	}
-	x = &TableExport{}
+	x = &IcebergExport{}
 	if err == nil {
 		err = json.Unmarshal(raw, x)
 	}
-	if err == nil && (x.Format != tableFormat || x.Version != tableVersion) {
-		err = tableErr("%s has format %q, version %d", file, x.Format, x.Version)
+	if err == nil && (x.Format != bergFormat || x.Version != bergVersion) {
+		err = bergErr("%s has format %q, version %d", file, x.Format, x.Version)
 	}
 	return x, v, done, err
 }
@@ -239517,14 +239517,14 @@ func readTableExport(file string) (x *TableExport, v *SnapshotView, done func() 
 func (v *SnapshotView) object(key string) ([]byte, error) {
 	i, ok := slices.BinarySearchFunc(v.d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
 	if !ok {
-		return nil, fmt.Errorf("%w: %s", errTableMissing, key)
+		return nil, fmt.Errorf("%w: %s", errBergMissing, key)
 	}
 	f, err := v.open(&v.d.Entries[i])
 	if err != nil {
 		return nil, err
 	}
-	if f.Size > tableObjectMax {
-		return nil, tableErr("%s has %d bytes", key, f.Size)
+	if f.Size > bergObjectMax {
+		return nil, bergErr("%s has %d bytes", key, f.Size)
 	}
 	b := make([]byte, f.Size)
 	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
@@ -239533,50 +239533,50 @@ func (v *SnapshotView) object(key string) ([]byte, error) {
 	return b, nil
 }
 
-// tableIn reads the files of a table out of an export.
-type tableIn struct {
-	x *TableExport
+// bergIn reads the files of a table out of an export.
+type bergIn struct {
+	x *IcebergExport
 	v *SnapshotView
-	f map[string]*TableFile
+	f map[string]*IcebergFile
 }
 
-func (a *tableIn) read(name string) ([]byte, error) {
+func (a *bergIn) read(name string) ([]byte, error) {
 	f := a.f[name]
 	if f == nil || f.Base {
-		return nil, fmt.Errorf("%w in the export: %s", errTableMissing, name)
+		return nil, fmt.Errorf("%w in the export: %s", errBergMissing, name)
 	}
-	key, err := tableInner(a.x.Table, f)
+	key, err := bergInner(a.x.Table, f)
 	if err != nil {
 		return nil, err
 	}
 	b, err := a.v.object(key)
 	if sum := sha256.Sum256(b); err == nil && hex.EncodeToString(sum[:]) != f.SHA256 {
-		err = fmt.Errorf("%w: %s is not what the index says", errTableDamaged, name)
+		err = fmt.Errorf("%w: %s is not what the index says", errBergDamaged, name)
 	}
 	return b, err
 }
 
-func (a *tableIn) stat(name string, _ bool) (TableFile, error) {
+func (a *bergIn) stat(name string, _ bool) (IcebergFile, error) {
 	if f := a.f[name]; f != nil {
 		return *f, nil
 	}
-	return TableFile{}, fmt.Errorf("%w in the export: %s", errTableMissing, name)
+	return IcebergFile{}, fmt.Errorf("%w in the export: %s", errBergMissing, name)
 }
 
 // table is the export as a table. The index is checked against what the metadata names and what the archive holds. Lists and manifests of the
 // base are not in it, so what those name is the index's word until the destination is read.
-func (a *tableIn) table() (*tableState, error) {
+func (a *bergIn) table() (*bergState, error) {
 	x := a.x
-	t := &tableState{path: x.Metadata, files: map[string]*TableFile{}}
+	t := &bergState{path: x.Metadata, files: map[string]*IcebergFile{}}
 	a.f = t.files
-	inner := map[string]*TableFile{}
+	inner := map[string]*IcebergFile{}
 	for i := range x.Files {
 		f := &x.Files[i]
 		if _, err := decodeHexSHA256(f.SHA256); err != nil || t.files[f.Path] != nil || f.Base && x.Base == "" {
-			return nil, fmt.Errorf("%w: the index, at %s", errTableDamaged, f.Path)
+			return nil, fmt.Errorf("%w: the index, at %s", errBergDamaged, f.Path)
 		}
 		if t.files[f.Path] = f; !f.Base {
-			key, err := tableInner(x.Table, f)
+			key, err := bergInner(x.Table, f)
 			if err != nil {
 				return nil, err
 			}
@@ -239585,7 +239585,7 @@ func (a *tableIn) table() (*tableState, error) {
 	}
 	for i := range a.v.d.Entries {
 		e := &a.v.d.Entries[i]
-		if e.Key == tableIndexKey {
+		if e.Key == bergIndexKey {
 			continue
 		}
 		f := inner[e.Key]
@@ -239594,35 +239594,35 @@ func (a *tableIn) table() (*tableState, error) {
 			return nil, err
 		}
 		if f == nil || s.Size != f.Size || s.sm.man.ObjectSHA256 != f.SHA256 {
-			return nil, fmt.Errorf("%w: %s is not what the index says", errTableDamaged, e.Key)
+			return nil, fmt.Errorf("%w: %s is not what the index says", errBergDamaged, e.Key)
 		}
 		delete(inner, e.Key)
 	}
 	for key := range inner {
-		return nil, fmt.Errorf("%w: the export lacks %s", errTableDamaged, key)
+		return nil, fmt.Errorf("%w: the export lacks %s", errBergDamaged, key)
 	}
 	var err error
 	if t.raw, err = a.read(x.Metadata); err != nil {
 		return nil, err
 	}
-	if t.md, err = iceParse(x.Metadata, t.raw); err != nil {
+	if t.md, err = bergParse(x.Metadata, t.raw); err != nil {
 		return nil, err
 	}
 	if t.digest() != x.State || t.md.Location != x.Table || t.md.UUID != x.UUID {
-		return nil, fmt.Errorf("%w: the index is not that of its table", errTableDamaged)
+		return nil, fmt.Errorf("%w: the index is not that of its table", errBergDamaged)
 	}
 	return t, nil
 }
 
-// tableExport writes the table that uri names to the new file out, without what base, an earlier export of it, has.
-func tableExport(cfg syncClientConfig, uri, out, base, compression string) (res *TableExported, err error) {
+// bergExport writes the table that uri names to the new file out, without what base, an earlier export of it, has.
+func bergExport(cfg syncClientConfig, uri, out, base, compression string) (res *IcebergExported, err error) {
 	if _, err := os.Lstat(out); err == nil {
 		return nil, fmt.Errorf("%s exists", out)
 	}
-	have := map[string]TableFile{}
-	var was *TableExport
+	have := map[string]IcebergFile{}
+	var was *IcebergExport
 	if base != "" {
-		x, _, done, err := readTableExport(base)
+		x, _, done, err := readBergExport(base)
 		if err != nil {
 			return nil, err
 		}
@@ -239632,45 +239632,45 @@ func tableExport(cfg syncClientConfig, uri, out, base, compression string) (res 
 			}
 		}
 	}
-	name, err := tableFind(cfg, uri)
+	name, err := bergFind(cfg, uri)
 	if err != nil {
 		return nil, err
 	}
-	at := tableAt{cfg: cfg}
-	t, err := tableWalk(at, name, true)
+	at := bergAt{cfg: cfg}
+	t, err := bergWalk(at, name, true)
 	if err != nil {
 		return nil, err
 	}
-	hint := TableFile{Path: t.md.Location + "/" + tableHint}
+	hint := IcebergFile{Path: t.md.Location + "/" + bergHint}
 	if f, err := at.stat(hint.Path, true); err == nil {
 		f.Role = roleHint
 		t.files[f.Path] = &f
-	} else if !errors.Is(err, errTableMissing) {
+	} else if !errors.Is(err, errBergMissing) {
 		return nil, err
 	}
-	x := &TableExport{Format: tableFormat, Version: tableVersion, Created: time.Now().UTC().Truncate(time.Second), Table: t.md.Location, UUID: t.md.UUID,
+	x := &IcebergExport{Format: bergFormat, Version: bergVersion, Created: time.Now().UTC().Truncate(time.Second), Table: t.md.Location, UUID: t.md.UUID,
 		Iceberg: t.md.Version, Metadata: name, State: t.digest(), Refs: t.md.Refs, Snapshots: []int64{}}
 	for _, s := range t.md.Snapshots {
 		x.Snapshots = append(x.Snapshots, s.ID)
 	}
 	if was != nil {
 		if was.UUID != x.UUID || was.Table != x.Table {
-			return nil, fmt.Errorf("%w is an export of table %s at %s", errTableBase, was.UUID, was.Table)
+			return nil, fmt.Errorf("%w is an export of table %s at %s", errBergBase, was.UUID, was.Table)
 		}
 		x.Base = was.State
 	}
-	stage, err := tableStageOpen(cfg, "", "table export of "+t.md.Location)
+	stage, err := bergStageOpen(cfg, "", "table export of "+t.md.Location)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { err = errors.Join(err, stage.discard()) }()
-	res = &TableExported{File: out, Table: x.Table, State: x.State, Base: x.Base, Snapshots: len(x.Snapshots), Files: len(t.files), Bytes: t.bytes()}
+	res = &IcebergExported{File: out, Table: x.Table, State: x.State, Base: x.Base, Snapshots: len(x.Snapshots), Files: len(t.files), Bytes: t.bytes()}
 	for _, p := range t.names() {
 		f := *t.files[p]
 		if h, ok := have[p]; ok && h.Size == f.Size && h.SHA256 == f.SHA256 && f.Role != roleHint && p != name {
 			f.Base = true
 		} else {
-			key, err := tableInner(x.Table, &f)
+			key, err := bergInner(x.Table, &f)
 			if err != nil {
 				return nil, err
 			}
@@ -239688,7 +239688,7 @@ func tableExport(cfg syncClientConfig, uri, out, base, compression string) (res 
 	if err != nil {
 		return nil, err
 	}
-	if err := stage.put("table", strings.TrimPrefix(tableIndexKey, "table/"), js, nil); err != nil {
+	if err := stage.put("table", strings.TrimPrefix(bergIndexKey, "table/"), js, nil); err != nil {
 		return nil, err
 	}
 	snap := newUUIDv7()
@@ -239706,38 +239706,38 @@ func tableExport(cfg syncClientConfig, uri, out, base, compression string) (res 
 	return res, err
 }
 
-// tableImport brings an export into a server, at location to, or where the table was.
-func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err error) {
-	ex, v, done, err := readTableExport(file)
+// bergImport brings an export into a server, at location to, or where the table was.
+func bergImport(cfg rootTransferConfig, file, to string) (res *IcebergResult, err error) {
+	ex, v, done, err := readBergExport(file)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { err = errors.Join(err, done()) }()
 	if v == nil {
-		return nil, tableErr("%s has only the index", file)
+		return nil, bergErr("%s has only the index", file)
 	}
 	defer v.Close()
-	in := &tableIn{x: ex, v: v}
+	in := &bergIn{x: ex, v: v}
 	t, err := in.table()
 	if err != nil {
 		return nil, err
 	}
-	m := &tableMove{from: ex.Table, to: cmp.Or(strings.TrimRight(to, "/"), ex.Table)}
+	m := &bergMove{from: ex.Table, to: cmp.Or(strings.TrimRight(to, "/"), ex.Table)}
 	if err := m.check(t); err != nil {
 		return nil, err
 	}
 	if m.from == m.to {
 		for p := range t.files {
-			if _, ok := tableBelow(ex.Table, p); !ok {
-				return nil, tableErr("the table names %s, outside its location: import it with -to, which gathers all files", p)
+			if _, ok := bergBelow(ex.Table, p); !ok {
+				return nil, bergErr("the table names %s, outside its location: import it with -to, which gathers all files", p)
 			}
 		}
 	}
 	dest := cfg.Dest
-	at := tableAt{cfg: dest}
-	res = &TableResult{Table: m.to, State: ex.State}
-	hint := m.to + "/" + tableHint
-	hb, hk, err := iceName(hint)
+	at := bergAt{cfg: dest}
+	res = &IcebergResult{Table: m.to, State: ex.State}
+	hint := m.to + "/" + bergHint
+	hb, hk, err := bergName(hint)
 	if err != nil {
 		return nil, err
 	}
@@ -239746,7 +239746,7 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 		target = t.path
 	}
 	// What is there now.
-	x, err := tableStageOpen(dest, m.to, "table import of "+ex.Table)
+	x, err := bergStageOpen(dest, m.to, "table import of "+ex.Table)
 	if err != nil {
 		return nil, err
 	}
@@ -239756,19 +239756,19 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 			x.discard()
 		}
 	}()
-	newest, err := tableNewest(dest, m.to)
+	newest, err := bergNewest(dest, m.to)
 	if err != nil {
 		return nil, err
 	}
 	state := ""
 	if h, err := datasetOpen(dest, hb, hk); err == nil {
 		if state = h.metadata["zeros3-state"]; state != "" && path.Base(newest) != h.metadata["zeros3-table"] {
-			return nil, tableErr("%s was changed after the last import: %s", m.to, newest)
+			return nil, bergErr("%s was changed after the last import: %s", m.to, newest)
 		}
 	}
 	switch {
 	case state == ex.State:
-		got, err := tableWalk(at, target, false)
+		got, err := bergWalk(at, target, false)
 		if err != nil {
 			return nil, err
 		}
@@ -239776,9 +239776,9 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 		res.Present = true
 		return res, nil
 	case newest == "" && ex.Base != "":
-		return nil, fmt.Errorf("%w is missing: %s has no table. Import the export with state %s first", errTableBase, m.to, ex.Base)
+		return nil, fmt.Errorf("%w is missing: %s has no table. Import the export with state %s first", errBergBase, m.to, ex.Base)
 	case newest != "" && (state == "" || state != ex.Base):
-		return nil, fmt.Errorf("%w: %s has a table in another state (%s)", errTableBase, m.to, cmp.Or(state, "not imported"))
+		return nil, fmt.Errorf("%w: %s has a table in another state (%s)", errBergBase, m.to, cmp.Or(state, "not imported"))
 	}
 	// The files of the base, by content: of those that are written anew the digest of the original.
 	var base []string
@@ -239789,31 +239789,31 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 		}
 	}
 	var mu sync.Mutex
-	if err := tableEach(len(base), func(i int) error {
+	if err := bergEach(len(base), func(i int) error {
 		f := t.files[base[i]]
 		if f.Role == roleOld && m.from != m.to {
 			return nil
 		}
 		got, err := at.stat(m.move(f.Path), true)
 		if err != nil {
-			return fmt.Errorf("%w: %w", errTableBase, err)
+			return fmt.Errorf("%w: %w", errBergBase, err)
 		}
 		sum := got.SHA256
-		if m.from != m.to && tableRewritten(f.Role) {
+		if m.from != m.to && bergRewritten(f.Role) {
 			sum = strings.TrimPrefix(got.origin, "sha256:")
 			mu.Lock()
 			sizes[f.Path] = got.Size
 			mu.Unlock()
 		}
 		if sum != f.SHA256 {
-			return fmt.Errorf("%w: %s has other content", errTableBase, got.Path)
+			return fmt.Errorf("%w: %s has other content", errBergBase, got.Path)
 		}
 		return nil
 	}); err != nil {
 		return nil, err
 	}
 	m.size = func(name string) (int64, bool) { n, ok := sizes[name]; return n, ok }
-	fireTestHook(hookTableStep)
+	fireTestHook(hookIcebergStep)
 	// Content by reference from the export's snapshot, which the stage takes with it when it ends.
 	roots, err := v.s.archiveRoots()
 	if err != nil {
@@ -239832,7 +239832,7 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 				r, err = stageCall(dest, q)
 			}
 			if err == nil && r.Missing {
-				err = tableErr("the server lost the snapshot again; run it once more")
+				err = bergErr("the server lost the snapshot again; run it once more")
 			}
 		}
 		return err
@@ -239840,9 +239840,9 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 	if err := edit("table/data", m.to); err != nil {
 		return nil, err
 	}
-	b, key, _ := iceName(m.to + "/")
+	b, key, _ := bergName(m.to + "/")
 	for p, f := range t.files {
-		if rest, ok := tableBelow(ex.Table, p); ok && !f.Base && !tableRewritten(f.Role) {
+		if rest, ok := bergBelow(ex.Table, p); ok && !f.Base && !bergRewritten(f.Role) {
 			x.have[b+"/"+key+rest] = true
 			x.copyN++
 		}
@@ -239852,7 +239852,7 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 			return nil, err
 		}
 		for p, f := range t.files {
-			if rest, ok := tableBelow(ex.Table, p); ok && !f.Base && tableRewritten(f.Role) {
+			if rest, ok := bergBelow(ex.Table, p); ok && !f.Base && bergRewritten(f.Role) {
 				x.have[b+"/"+key+rest] = true
 				x.copyN++
 			}
@@ -239862,24 +239862,24 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 			return nil, err
 		}
 		for p, f := range t.files {
-			if _, ok := tableBelow(ex.Table, p); !ok && !f.Base && !tableRewritten(f.Role) {
-				b, k, _ := iceName(m.move(p))
+			if _, ok := bergBelow(ex.Table, p); !ok && !f.Base && !bergRewritten(f.Role) {
+				b, k, _ := bergName(m.move(p))
 				x.have[b+"/"+k] = true
 				x.copyN++
 			}
 		}
-		m.put = func(name string, data []byte, of *TableFile) error {
-			b, k, err := iceName(name)
+		m.put = func(name string, data []byte, of *IcebergFile) error {
+			b, k, err := bergName(name)
 			if err != nil {
 				return err
 			}
-			return x.put(b, k, data, map[string]string{tableOrigin: "sha256:" + of.SHA256})
+			return x.put(b, k, data, map[string]string{bergOrigin: "sha256:" + of.SHA256})
 		}
 		if err := m.run(in, t); err != nil {
 			return nil, err
 		}
 	}
-	fireTestHook(hookTableStep)
+	fireTestHook(hookIcebergStep)
 	got, err := x.commit(target, ex.State)
 	if err != nil {
 		return nil, err
@@ -239892,8 +239892,8 @@ func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err
 
 // ---- checks -------------------------------------------------------------------------------
 
-// TableCheck is what `table verify` found.
-type TableCheck struct {
+// IcebergCheck is what `iceberg verify` found.
+type IcebergCheck struct {
 	Table     string         `json:"table"`
 	Metadata  string         `json:"metadata_location"`
 	UUID      string         `json:"table_uuid"`
@@ -239911,12 +239911,12 @@ type TableCheck struct {
 	Problems  []string       `json:"problems"`
 }
 
-// iceFieldIDs collects the IDs of a schema's fields, nested ones too.
-func iceFieldIDs(v any, ids map[int64]bool) {
+// bergFieldIDs collects the IDs of a schema's fields, nested ones too.
+func bergFieldIDs(v any, ids map[int64]bool) {
 	switch v := v.(type) {
 	case []any:
 		for _, x := range v {
-			iceFieldIDs(x, ids)
+			bergFieldIDs(x, ids)
 		}
 	case map[string]any:
 		for k, x := range v {
@@ -239925,14 +239925,14 @@ func iceFieldIDs(v any, ids map[int64]bool) {
 				ids[id] = true
 			}
 			if k == "type" || k == "fields" || k == "element" || k == "key" || k == "value" {
-				iceFieldIDs(x, ids)
+				bergFieldIDs(x, ids)
 			}
 		}
 	}
 }
 
-// pqFooter is the parsed footer of a Parquet file, of which read gives any range.
-func pqFooter(size int64, read func(off, n int64) ([]byte, error)) (*tcFields, error) {
+// pqFoot is the parsed footer of a Parquet file, of which read gives any range.
+func pqFoot(size int64, read func(off, n int64) ([]byte, error)) (*tcFields, error) {
 	if size < 12 {
 		return nil, errors.New("not a Parquet file")
 	}
@@ -239960,18 +239960,18 @@ func pqFooter(size int64, read func(off, n int64) ([]byte, error)) (*tcFields, e
 	return f, r.err
 }
 
-// tableVerify reads a table's metadata, asks for every file, and compares what the levels say of each other. deep: all content is read, too.
-func tableVerify(cfg syncClientConfig, uri string, deep bool) (*TableCheck, error) {
-	name, err := tableFind(cfg, uri)
+// bergVerify reads a table's metadata, asks for every file, and compares what the levels say of each other. deep: all content is read, too.
+func bergVerify(cfg syncClientConfig, uri string, deep bool) (*IcebergCheck, error) {
+	name, err := bergFind(cfg, uri)
 	if err != nil {
 		return nil, err
 	}
-	at := tableAt{cfg: cfg}
-	t, err := tableWalk(at, name, true)
+	at := bergAt{cfg: cfg}
+	t, err := bergWalk(at, name, true)
 	if err != nil {
 		return nil, err
 	}
-	c := &TableCheck{Table: t.md.Location, Metadata: name, UUID: t.md.UUID, Iceberg: t.md.Version, State: t.digest(), Snapshots: len(t.md.Snapshots),
+	c := &IcebergCheck{Table: t.md.Location, Metadata: name, UUID: t.md.UUID, Iceberg: t.md.Version, State: t.digest(), Snapshots: len(t.md.Snapshots),
 		Schemas: len(t.md.Schemas), Specs: len(t.md.Specs), Files: map[string]int{}, Bytes: t.bytes(), Problems: []string{}}
 	var mu sync.Mutex
 	bad := func(format string, a ...any) {
@@ -240008,32 +240008,32 @@ func tableVerify(cfg syncClientConfig, uri string, deep bool) (*TableCheck, erro
 	}
 	ids := map[int64]bool{}
 	var doc struct{ Schema, Schemas any }
-	raw, err := iceUngzip(name, t.raw)
+	raw, err := bergUngzip(name, t.raw)
 	if err == nil {
-		err = tableJSON(raw, &doc)
+		err = bergJSON(raw, &doc)
 	}
 	if err != nil {
 		return nil, err
 	}
-	iceFieldIDs(doc.Schemas, ids)
-	iceFieldIDs(doc.Schema, ids)
+	bergFieldIDs(doc.Schemas, ids)
+	bergFieldIDs(doc.Schema, ids)
 	if l, ok := doc.Schemas.([]any); ok {
 		for _, x := range l {
-			iceFieldIDs(x, ids)
+			bergFieldIDs(x, ids)
 		}
 	}
 	mapped := t.md.Properties["schema.name-mapping.default"] != ""
 	names := t.names()
-	if err := tableEach(len(names), func(i int) error {
+	if err := bergEach(len(names), func(i int) error {
 		f := t.files[names[i]]
-		bucket, key, err := iceName(f.Path)
+		bucket, key, err := bergName(f.Path)
 		if err != nil {
 			return err
 		}
 		d := &datasetSource{cfg: cfg, bucket: bucket, key: key, etag: `"` + strings.Trim(f.etag, `"`) + `"`, size: f.Size}
 		mu.Lock()
 		c.Files[f.Role]++
-		if _, ok := tableBelow(t.md.Location, f.Path); !ok {
+		if _, ok := bergBelow(t.md.Location, f.Path); !ok {
 			c.Outside++
 		}
 		mu.Unlock()
@@ -240056,7 +240056,7 @@ func tableVerify(cfg syncClientConfig, uri string, deep bool) (*TableCheck, erro
 		if f.Role != roleData || !strings.HasSuffix(f.Path, ".parquet") {
 			return nil
 		}
-		foot, err := pqFooter(f.Size, d.read)
+		foot, err := pqFoot(f.Size, d.read)
 		if err != nil {
 			bad("%s: %v", f.Path, err)
 			return nil
@@ -240076,7 +240076,7 @@ func tableVerify(cfg syncClientConfig, uri string, deep bool) (*TableCheck, erro
 			col, _ := tcGet[[]byte](x, 4)
 			if id, ok := tcGet[int64](x, 9); !ok && !mapped {
 				bad("%s: column %s has no field ID, and the table no name mapping", f.Path, col)
-			} else if ok && !ids[id] && id <= iceReserved {
+			} else if ok && !ids[id] && id <= bergReserved {
 				bad("%s: column %s has field ID %d, which no schema of the table has", f.Path, col, id)
 			}
 		}
@@ -240088,22 +240088,22 @@ func tableVerify(cfg syncClientConfig, uri string, deep bool) (*TableCheck, erro
 	return c, nil
 }
 
-// TableShown is what `table show` prints.
-type TableShown struct {
-	Table      string            `json:"table"`
-	Metadata   string            `json:"metadata_location"`
-	UUID       string            `json:"table_uuid"`
-	Iceberg    int               `json:"iceberg_version"`
-	Schema     json.RawMessage   `json:"schema,omitempty"`
-	Specs      any               `json:"partition_specs"`
-	Properties map[string]string `json:"properties,omitempty"`
-	Refs       map[string]iceRef `json:"refs,omitempty"`
-	Snapshots  []TableSnapshot   `json:"snapshots"`
-	Files      int               `json:"files"`
-	Bytes      int64             `json:"bytes"`
+// IcebergShown is what `iceberg show` prints.
+type IcebergShown struct {
+	Table      string               `json:"table"`
+	Metadata   string               `json:"metadata_location"`
+	UUID       string               `json:"table_uuid"`
+	Iceberg    int                  `json:"iceberg_version"`
+	Schema     json.RawMessage      `json:"schema,omitempty"`
+	Specs      any                  `json:"partition_specs"`
+	Properties map[string]string    `json:"properties,omitempty"`
+	Refs       map[string]bergRefTo `json:"refs,omitempty"`
+	Snapshots  []IcebergSnapshot    `json:"snapshots"`
+	Files      int                  `json:"files"`
+	Bytes      int64                `json:"bytes"`
 }
 
-type TableSnapshot struct {
+type IcebergSnapshot struct {
 	ID        int64     `json:"snapshot_id"`
 	Parent    *int64    `json:"parent_snapshot_id,omitempty"`
 	Time      time.Time `json:"time"`
@@ -240114,24 +240114,24 @@ type TableSnapshot struct {
 	Records   int64     `json:"records"` // before deletes
 }
 
-func tableShow(cfg syncClientConfig, uri string) (*TableShown, error) {
-	name, err := tableFind(cfg, uri)
+func bergShow(cfg syncClientConfig, uri string) (*IcebergShown, error) {
+	name, err := bergFind(cfg, uri)
 	if err != nil {
 		return nil, err
 	}
-	t, err := tableWalk(tableAt{cfg: cfg}, name, false)
+	t, err := bergWalk(bergAt{cfg: cfg}, name, false)
 	if err != nil {
 		return nil, err
 	}
-	r := &TableShown{Table: t.md.Location, Metadata: name, UUID: t.md.UUID, Iceberg: t.md.Version, Schema: t.md.Schema, Specs: t.md.Specs, Properties: t.md.Properties,
-		Refs: t.md.Refs, Files: len(t.files), Bytes: t.bytes(), Snapshots: []TableSnapshot{}}
+	r := &IcebergShown{Table: t.md.Location, Metadata: name, UUID: t.md.UUID, Iceberg: t.md.Version, Schema: t.md.Schema, Specs: t.md.Specs, Properties: t.md.Properties,
+		Refs: t.md.Refs, Files: len(t.files), Bytes: t.bytes(), Snapshots: []IcebergSnapshot{}}
 	for _, s := range t.md.Schemas {
 		if t.md.CurrentSchema != nil && s.ID == *t.md.CurrentSchema {
 			r.Schema, _ = json.Marshal(s)
 		}
 	}
 	for _, s := range t.md.Snapshots {
-		x := TableSnapshot{ID: s.ID, Parent: s.Parent, Time: time.UnixMilli(s.Time).UTC(), Operation: s.Summary["operation"], Schema: s.Schema, Current: t.md.Current != nil && *t.md.Current == s.ID}
+		x := IcebergSnapshot{ID: s.ID, Parent: s.Parent, Time: time.UnixMilli(s.Time).UTC(), Operation: s.Summary["operation"], Schema: s.Schema, Current: t.md.Current != nil && *t.md.Current == s.ID}
 		for _, m := range t.lists[s.ID] {
 			n := t.count[m.path][roleData]
 			x.Files, x.Records = x.Files+n[0], x.Records+n[1]
@@ -240141,58 +240141,58 @@ func tableShow(cfg syncClientConfig, uri string) (*TableShown, error) {
 	return r, nil
 }
 
-// TableCleaned is what `table clean` found and did.
-type TableCleaned struct {
-	Table   string      `json:"table"`
-	Files   int         `json:"files"` // of the table
-	Unnamed []TableFile `json:"unnamed"`
-	Bytes   int64       `json:"unnamed_bytes"`
-	Young   int         `json:"younger"` // unnamed, too, and left alone
-	Removed int64       `json:"removed"`
+// IcebergCleaned is what `iceberg clean` found and did.
+type IcebergCleaned struct {
+	Table   string        `json:"table"`
+	Files   int           `json:"files"` // of the table
+	Unnamed []IcebergFile `json:"unnamed"`
+	Bytes   int64         `json:"unnamed_bytes"`
+	Young   int           `json:"younger"` // unnamed, too, and left alone
+	Removed int64         `json:"removed"`
 }
 
-// tableClean finds the objects below a table's location that the metadata file, which the caller has from the table's catalog, does not lead
+// bergClean finds the objects below a table's location that the metadata file, which the caller has from the table's catalog, does not lead
 // to, and removes them as one transaction. A writer puts files before it names them, so young ones are left.
-func tableClean(cfg syncClientConfig, uri string, older time.Duration, apply bool) (*TableCleaned, error) {
-	if !isTableMetadata(uri) {
-		return nil, tableErr("name the metadata file that the table's catalog has: what is current decides what is removed")
+func bergClean(cfg syncClientConfig, uri string, older time.Duration, apply bool) (*IcebergCleaned, error) {
+	if !isBergMetadata(uri) {
+		return nil, bergErr("name the metadata file that the table's catalog has: what is current decides what is removed")
 	}
-	at := tableAt{cfg: cfg}
+	at := bergAt{cfg: cfg}
 	now := time.Now()
 	md, err := at.read(uri)
 	if err != nil {
 		return nil, err
 	}
-	m, err := iceParse(uri, md)
+	m, err := bergParse(uri, md)
 	if err != nil {
 		return nil, err
 	}
-	bucket, prefix, err := iceName(m.Location + "/")
+	bucket, prefix, err := bergName(m.Location + "/")
 	if err != nil {
 		return nil, err
 	}
-	l, err := tableListed(cfg, bucket, prefix) // before the table is read
+	l, err := bergListed(cfg, bucket, prefix) // before the table is read
 	if err != nil {
 		return nil, err
 	}
-	t, err := tableWalk(at, uri, false)
+	t, err := bergWalk(at, uri, false)
 	if err != nil {
 		return nil, err
 	}
-	named := map[string]bool{"s3://" + bucket + "/" + prefix + tableHint: true}
+	named := map[string]bool{"s3://" + bucket + "/" + prefix + bergHint: true}
 	for p := range t.files {
-		b, k, _ := iceName(p)
+		b, k, _ := bergName(p)
 		named["s3://"+b+"/"+k] = true
 	}
-	n, _ := tableGeneration(uri)
-	r := &TableCleaned{Table: m.Location, Files: len(t.files), Unnamed: []TableFile{}}
+	n, _ := bergGeneration(uri)
+	r := &IcebergCleaned{Table: m.Location, Files: len(t.files), Unnamed: []IcebergFile{}}
 	q := &TransactionRequest{}
 	for _, f := range l {
 		if named[f.Path] {
 			continue
 		}
-		if g, ok := tableGeneration(f.Path); ok && isTableMetadata(f.Path) && g > n {
-			return nil, tableErr("%s is newer than %s", f.Path, uri)
+		if g, ok := bergGeneration(f.Path); ok && isBergMetadata(f.Path) && g > n {
+			return nil, bergErr("%s is newer than %s", f.Path, uri)
 		}
 		if f.modified.IsZero() || now.Sub(f.modified) < older {
 			r.Young++
@@ -240213,7 +240213,7 @@ func tableClean(cfg syncClientConfig, uri string, older time.Duration, apply boo
 
 // ---- the command --------------------------------------------------------------------------
 
-const tableUsage = `usage: zeros3 table COMMAND {-endpoint URL | -store DIR} [flags] ...
+const bergUsage = `usage: zeros3 iceberg COMMAND {-endpoint URL | -store DIR} [flags] ...
 Apache Iceberg tables (versions 1 to 3) as other programs write them: checked, copied and carried whole. TABLE is a table's location,
 s3://BUCKET/PREFIX, or its metadata file, s3://.../metadata/N-UUID.metadata.json, as the table's catalog has it.
   show TABLE                      schema, partitions, snapshots, branches and tags
@@ -240227,14 +240227,14 @@ s3://BUCKET/PREFIX, or its metadata file, s3://.../metadata/N-UUID.metadata.json
 Then tell the catalog the metadata_location that was printed (register_table), or open the location with metadata/version-hint.text.
 flags of export: -compression lzma|gzip|off; of import: -workers N, -wire-link-mbit N`
 
-func runTable(args []string) {
-	usage := func() { fmt.Fprintln(os.Stderr, tableUsage); os.Exit(2) }
+func runIceberg(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, bergUsage); os.Exit(2) }
 	if len(args) == 0 {
 		usage()
 	}
 	cmd := args[0]
-	f := flag.NewFlagSet("table "+cmd, flag.ExitOnError)
-	f.Usage = func() { fmt.Fprintln(f.Output(), tableUsage) }
+	f := flag.NewFlagSet("iceberg "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), bergUsage) }
 	dir := f.String("store", "", "")
 	online := restoreFlags(f)
 	var ref, out, base, to, compression string
@@ -240268,14 +240268,14 @@ func runTable(args []string) {
 	code := 0
 	res, err := func() (res any, err error) {
 		if cmd == "inspect" {
-			x, _, done, err := readTableExport(f.Arg(0))
+			x, _, done, err := readBergExport(f.Arg(0))
 			if err != nil {
 				return nil, err
 			}
 			return x, done()
 		}
 		if archiveSources(*dir != "", remote) != 1 {
-			return nil, errors.New("give one of -store and -endpoint (see zeros3 table)")
+			return nil, errors.New("give one of -store and -endpoint (see zeros3 iceberg)")
 		}
 		if err := validateWorkers(cfg.Workers); err != nil {
 			return nil, err
@@ -240291,35 +240291,35 @@ func runTable(args []string) {
 		at := f.Arg(0)
 		switch cmd {
 		case "show":
-			return tableShow(cfg.Dest, at)
+			return bergShow(cfg.Dest, at)
 		case "files":
-			name, err := tableFind(cfg.Dest, at)
+			name, err := bergFind(cfg.Dest, at)
 			if err != nil {
 				return nil, err
 			}
-			t, err := tableWalk(tableAt{cfg: cfg.Dest}, name, true)
+			t, err := bergWalk(bergAt{cfg: cfg.Dest}, name, true)
 			if err != nil {
 				return nil, err
 			}
-			l := []*TableFile{}
+			l := []*IcebergFile{}
 			for _, p := range t.names() {
 				l = append(l, t.files[p])
 			}
 			return l, nil
 		case "verify":
-			c, err := tableVerify(cfg.Dest, at, deep)
+			c, err := bergVerify(cfg.Dest, at, deep)
 			if err == nil && len(c.Problems) > 0 {
 				code = 3
 			}
 			return c, err
 		case "clone":
-			return tableClone(cfg.Dest, at, f.Arg(1), ref)
+			return bergClone(cfg.Dest, at, f.Arg(1), ref)
 		case "export":
-			return tableExport(cfg.Dest, at, out, base, compression)
+			return bergExport(cfg.Dest, at, out, base, compression)
 		case "import":
-			l := []*TableResult{}
+			l := []*IcebergResult{}
 			for _, file := range f.Args() {
-				r, err := tableImport(cfg, file, to)
+				r, err := bergImport(cfg, file, to)
 				if err != nil {
 					return nil, fmt.Errorf("%s: %w", file, err)
 				}
@@ -240327,10 +240327,10 @@ func runTable(args []string) {
 			}
 			return l, nil
 		}
-		return tableClean(cfg.Dest, at, older, apply)
+		return bergClean(cfg.Dest, at, older, apply)
 	}()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "zeros3: %s\n", "table: "+strings.TrimPrefix(err.Error(), "table: "))
+		fmt.Fprintf(os.Stderr, "zeros3: %s\n", "iceberg: "+strings.TrimPrefix(err.Error(), "iceberg: "))
 		os.Exit(1)
 	}
 	volPrint(res)
@@ -271587,8 +271587,8 @@ func main() {
 		runSource(args)
 	case "dataset":
 		runDataset(args)
-	case "table":
-		runTable(args)
+	case "iceberg":
+		runIceberg(args)
 	case "compose":
 		runCompose(args)
 	case "patch":

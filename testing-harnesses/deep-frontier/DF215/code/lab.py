@@ -95,15 +95,15 @@ for gen in range(3):
     # 1. this work: one file, to another place
     f = f"{W}/t{gen}.tar"
     with Step("export", gen, src) as r:
-        e = z3(Z, "table", "export", "-endpoint", src.url, "-out", f, *(["-base", prev["f"]] if gen else []), md)
+        e = z3(Z, "iceberg", "export", "-endpoint", src.url, "-out", f, *(["-base", prev["f"]] if gen else []), md)
     with Step("table", gen, dst["table"]) as r:  # its time without the export's
-        i = z3(Z, "table", "import", "-endpoint", dst["table"].url, "-to", AWAY, f)[0]
+        i = z3(Z, "iceberg", "import", "-endpoint", dst["table"].url, "-to", AWAY, f)[0]
     done(rows[-1], "table", i["metadata_location"], dict(file=e["file_bytes"], carried=e["bytes_in_export"], rewritten=i["bytes_rewritten"], table=e["bytes"]))
-    v = z3(Z, "table", "verify", "-endpoint", dst["table"].url, "-deep", i["metadata_location"])
+    v = z3(Z, "iceberg", "verify", "-endpoint", dst["table"].url, "-deep", i["metadata_location"])
     assert not v["problems"]
     # 2. the same file, to the place that it had
     with Step("exact", gen, src, dst["exact"]) as r:
-        i = z3(Z, "table", "import", "-endpoint", dst["exact"].url, f)[0]
+        i = z3(Z, "iceberg", "import", "-endpoint", dst["exact"].url, f)[0]
     done(rows[-1], "exact", i["metadata_location"], dict(file=e["file_bytes"]))
     # 3. the pin: the prefix as a snapshot in an archive or a delta bundle, to the same place only
     g = f"{W}/p{gen}.zs3"
@@ -155,7 +155,7 @@ for gen in range(3):
 # a table of its own in the same store
 b0 = du(src.store)
 with Step("clone", 2, src) as r:
-    c = z3(Z, "table", "clone", "-endpoint", src.url, md, "s3://lake/clone")
+    c = z3(Z, "iceberg", "clone", "-endpoint", src.url, md, "s3://lake/clone")
 assert answers(home, c["metadata_location"]) == want
 rows[-1].update(rewritten=c["bytes_rewritten"], table=c["bytes"], store_grew=du(src.store) - b0, equal=True)
 with open(OUT, "a") as o:

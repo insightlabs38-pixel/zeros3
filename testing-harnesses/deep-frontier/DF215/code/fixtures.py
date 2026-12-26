@@ -16,7 +16,7 @@ s3.create_bucket(Bucket="inbox")
 
 
 def export(name, table, *more):
-    print(z3(Z, "table", "export", "-endpoint", a.url, "-compression", "lzma", "-out", f"{out}/{name}.tar", *more, table))
+    print(z3(Z, "iceberg", "export", "-endpoint", a.url, "-compression", "lzma", "-out", f"{out}/{name}.tar", *more, table))
 
 
 cat = catalog("a", a, W)

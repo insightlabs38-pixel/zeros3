@@ -1,0 +1,18 @@
+set A
+  export  wall [0.329, 0.351, 0.336] sum 1.02 | cpu [0.55, 0.57, 0.53] sum 1.65 | store MB [None, None, None] | file MB [None, None, None] | equal [0, 0, 0] failed [0, 0, 0]
+  table   wall [0.232, 0.215, 0.361] sum 0.81 | cpu [0.54, 0.54, 0.96] sum 2.04 | store MB [56.7, 57.9, 56.6] | file MB [56.61, 57.89, 55.89] | equal [3, 3, 3] failed [0, 0, 0]
+  exact   wall [0.221, 0.208, 0.229] sum 0.66 | cpu [0.54, 0.51, 0.56] sum 1.61 | store MB [56.6, 57.9, 56.3] | file MB [56.61, 57.89, 55.89] | equal [3, 3, 3] failed [0, 0, 0]
+  prefix  wall [0.554, 0.592, 0.638] sum 1.78 | cpu [1.01, 1.24, 1.47] sum 3.72 | store MB [56.6, 58.0, 56.3] | file MB [56.44, 57.76, 55.92] | equal [3, 3, 3] failed [0, 0, 0]
+  spark   wall [1.532, 0.682, 0.763] sum 2.98 | cpu [4.48, 1.95, 1.85] sum 8.28 | store MB [56.6, 57.9, None] | file MB [None, None, None] | equal [3, 3, 0] failed [0, 0, 3]
+  again   wall [2.212, 1.848, 4.46] sum 8.52 | cpu [3.03, 5.13, 11.63] sum 19.79 | store MB [65.1, 138.2, 207.0] | file MB [None, None, None] | equal [3, 3, 3] failed [0, 0, 0]
+  clone   wall [0.209] sum 0.21 | cpu [0.58] sum 0.58 | store MB [0.5] | file MB [None] | equal [3] failed [0]
+  carried / new [1.0, 1.0, 1.0] rewritten [17395, 22350, 209309] new metadata [17184, 29612, 124958] ratio 1.45
+set B
+  export  wall [0.62, 0.512, 0.646] sum 1.78 | cpu [1.01, 0.79, 0.95] sum 2.75 | store MB [None, None, None] | file MB [None, None, None] | equal [0, 0, 0] failed [0, 0, 0]
+  table   wall [0.343, 0.333, 0.477] sum 1.15 | cpu [0.93, 0.9, 1.35] sum 3.18 | store MB [109.2, 108.7, 121.1] | file MB [108.95, 108.55, 120.46] | equal [3, 3, 3] failed [0, 0, 0]
+  exact   wall [0.347, 0.358, 0.389] sum 1.09 | cpu [0.9, 0.94, 1.05] sum 2.89 | store MB [109.2, 108.6, 120.9] | file MB [108.95, 108.55, 120.46] | equal [3, 3, 3] failed [0, 0, 0]
+  prefix  wall [1.027, 1.061, 1.17] sum 3.26 | cpu [1.91, 2.26, 2.76] sum 6.93 | store MB [109.2, 108.7, 121.0] | file MB [108.82, 108.38, 120.48] | equal [3, 3, 3] failed [0, 0, 0]
+  spark   wall [1.661, 0.833, 0.751] sum 3.25 | cpu [4.03, 2.33, 2.0] sum 8.36 | store MB [109.2, 108.6, None] | file MB [None, None, None] | equal [3, 3, 0] failed [0, 0, 3]
+  again   wall [2.276, 2.996, 7.923] sum 13.2 | cpu [5.44, 10.95, 22.88] sum 39.27 | store MB [121.3, 251.5, 394.7] | file MB [None, None, None] | equal [3, 3, 3] failed [0, 0, 0]
+  clone   wall [0.204] sum 0.2 | cpu [0.58] sum 0.58 | store MB [0.4] | file MB [None] | equal [3] failed [0]
+  carried / new [1.0, 1.0, 1.0] rewritten [17386, 22168, 162207] new metadata [17237, 29754, 111224] ratio 1.28

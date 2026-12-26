@@ -1015,6 +1015,14 @@ lineage. Three things are derived from that lineage: what a file of changes may 
 some of its chunks; it plays the source of an ordinary transfer, so completeness is decided by the receiver's walk from each root, never by what the file claims. Applying is a transaction from section 16zx whose content is `from`
 generations of the workspace and one new snapshot per object member. Common states are pairs of generations, one per series; the newest pair is the base only if it is newer than all others on both sides.
 
+
+### Tables that move
+
+Iceberg metadata up to version 3 holds absolute names, so a table's identity includes its place. Section 16zj4 (DF215) treats a table as what it is, a closure of immutable objects with a pointer, and moves it with the parts that
+are there: references to content by transactions, a stage as the place where the new table is complete before it is visible, an archive as its form in a file. It adds no format to the store. What it knows of the
+format is where names and the lengths of named files are; Avro records are cut and joined, not decoded into something of our own, so a field of a later writer survives. The state of a table is a digest over names, sizes and SHA-256
+of the closure; an increment names the state it was made against, and the destination is compared by content.
+
 ### Views
 
 A view (section 16zx2, DF205) is a read session over one cut of many roots. Four identities are kept apart: the cut, a SHA-256 over names, IDs, generations and commitments of the members; the

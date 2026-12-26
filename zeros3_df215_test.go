@@ -37,17 +37,17 @@ func df215Store(t *testing.T, buckets ...string) *Store {
 	return s
 }
 
-func df215Import(s *Store, name, to string) (*TableResult, error) {
-	return tableImport(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, df215File(name), to)
+func df215Import(s *Store, name, to string) (*IcebergResult, error) {
+	return bergImport(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, df215File(name), to)
 }
 
 // df215Objects are all objects below a location, by what follows it.
 func df215Objects(t *testing.T, s *Store, location string) map[string][]byte {
 	t.Helper()
-	bucket, prefix, err := iceName(location + "/")
+	bucket, prefix, err := bergName(location + "/")
 	mustOK(t, err)
 	out := map[string][]byte{}
-	for _, f := range must2(tableListed(s.viewClient(), bucket, prefix)) {
+	for _, f := range must2(bergListed(s.viewClient(), bucket, prefix)) {
 		_, b, err := s.GetObject(bucket, f.Path[len("s3://"+bucket+"/"):])
 		mustOK(t, err)
 		out[f.Path[len(location)+1:]] = b
@@ -55,17 +55,17 @@ func df215Objects(t *testing.T, s *Store, location string) map[string][]byte {
 	return out
 }
 
-func df215Index(t *testing.T, file string) *TableExport {
+func df215Index(t *testing.T, file string) *IcebergExport {
 	t.Helper()
-	x, _, done, err := readTableExport(file)
+	x, _, done, err := readBergExport(file)
 	mustOK(t, err)
 	mustOK(t, done())
 	return x
 }
 
-func df215Healthy(t *testing.T, s *Store, uri string) *TableCheck {
+func df215Healthy(t *testing.T, s *Store, uri string) *IcebergCheck {
 	t.Helper()
-	c := must2(tableVerify(s.viewClient(), uri, true))
+	c := must2(bergVerify(s.viewClient(), uri, true))
 	if len(c.Problems) > 0 {
 		t.Fatalf("%s: %v", uri, c.Problems)
 	}
@@ -116,7 +116,7 @@ var df215Name = regexp.MustCompile(`s3://[A-Za-z0-9_./=-]+`)
 // All objects come back byte for byte, in two steps, and a second time nothing happens.
 func TestDF215Exact(t *testing.T) {
 	s := df215Store(t, "lake")
-	if _, err := df215Import(s, "green2", ""); !errors.Is(err, errTableBase) {
+	if _, err := df215Import(s, "green2", ""); !errors.Is(err, errBergBase) {
 		t.Fatal(err)
 	}
 	if n := len(df215Objects(t, s, df215Green)); n != 0 {
@@ -127,7 +127,7 @@ func TestDF215Exact(t *testing.T) {
 	if r.Metadata != first.Metadata || r.Rewritten != 0 || r.Present || r.Files != len(first.Files) {
 		t.Fatalf("%+v", r)
 	}
-	if _, err := df215Import(s, "v2", df215Green); !errors.Is(err, errTableBase) {
+	if _, err := df215Import(s, "v2", df215Green); !errors.Is(err, errBergBase) {
 		t.Fatal(err)
 	}
 	r = must2(df215Import(s, "green2", ""))
@@ -135,12 +135,12 @@ func TestDF215Exact(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	have := df215Objects(t, s, df215Green)
-	if string(have[tableHint])+".metadata.json" != path.Base(second.Metadata) {
-		t.Fatalf("%q", have[tableHint])
+	if string(have[bergHint])+".metadata.json" != path.Base(second.Metadata) {
+		t.Fatalf("%q", have[bergHint])
 	}
-	delete(have, tableHint)
+	delete(have, bergHint)
 	for _, f := range second.Files {
-		name, _ := tableBelow(df215Green, f.Path)
+		name, _ := bergBelow(df215Green, f.Path)
 		sum := sha256.Sum256(have[name])
 		if hex.EncodeToString(sum[:]) != f.SHA256 {
 			t.Fatalf("%s is another", name)
@@ -158,14 +158,14 @@ func TestDF215Exact(t *testing.T) {
 			t.Fatalf("%+v", r)
 		}
 	}
-	if _, err := df215Import(s, "green1", ""); !errors.Is(err, errTableBase) { // it went on
+	if _, err := df215Import(s, "green1", ""); !errors.Is(err, errBergBase) { // it went on
 		t.Fatal(err)
 	}
 	// The same table exported here is the same export, but for its time.
 	out := t.TempDir() + "/x.tar"
-	x := must2(tableExport(s.viewClient(), second.Metadata, out, df215File("green1"), "off"))
+	x := must2(bergExport(s.viewClient(), second.Metadata, out, df215File("green1"), "off"))
 	again := df215Index(t, out)
-	inBase := func(f TableFile) bool { return f.Base }
+	inBase := func(f IcebergFile) bool { return f.Base }
 	if again.State != second.State || again.Base != first.State || x.Carried != len(slices.DeleteFunc(again.Files, inBase)) || x.Carried != 1+len(slices.DeleteFunc(slices.Clone(second.Files), inBase)) { // and the hint
 		t.Fatalf("%+v", x)
 	}
@@ -206,7 +206,7 @@ func TestDF215Elsewhere(t *testing.T) {
 		// What was carried, by reference and byte for byte.
 		seen := map[string]int{}
 		for _, f := range in.Files {
-			rest, below := tableBelow(in.Table, f.Path)
+			rest, below := bergBelow(in.Table, f.Path)
 			if !below {
 				rest = "data/_from/" + strings.TrimPrefix(f.Path, "s3://")
 			}
@@ -215,7 +215,7 @@ func TestDF215Elsewhere(t *testing.T) {
 			case f.Role == roleOld:
 			case b == nil:
 				t.Fatalf("%s: %s is not there", name, rest)
-			case !tableRewritten(f.Role):
+			case !bergRewritten(f.Role):
 				if sum := sha256.Sum256(b); hex.EncodeToString(sum[:]) != f.SHA256 {
 					t.Fatalf("%s: %s is another", name, rest)
 				}
@@ -236,8 +236,8 @@ func TestDF215Elsewhere(t *testing.T) {
 			continue // its files are gathered: the way back is not the same
 		}
 		out := t.TempDir() + "/x.tar"
-		must2(tableExport(s.viewClient(), to, out, "", "off"))
-		r = must2(tableImport(rootTransferConfig{Dest: back.viewClient(), Workers: 2}, out, in.Table))
+		must2(bergExport(s.viewClient(), to, out, "", "off"))
+		r = must2(bergImport(rootTransferConfig{Dest: back.viewClient(), Workers: 2}, out, in.Table))
 		df215Healthy(t, back, in.Table)
 		first := df215Store(t, "lake")
 		for _, x := range steps {
@@ -245,7 +245,7 @@ func TestDF215Elsewhere(t *testing.T) {
 		}
 		was, is := df215Objects(t, first, in.Table), df215Objects(t, back, in.Table)
 		for _, f := range in.Files {
-			rest, _ := tableBelow(in.Table, f.Path)
+			rest, _ := bergBelow(in.Table, f.Path)
 			switch f.Role {
 			case roleManifest:
 				if f.Path == "" || seen[rolePositions]+seen[roleVectors] > 0 && !bytes.Equal(df215Avro(t, was[rest]), df215Avro(t, is[rest])) {
@@ -266,10 +266,10 @@ func TestDF215Elsewhere(t *testing.T) {
 				}
 			case roleMetadata:
 				var a, b map[string]any
-				mustOK(t, tableJSON(was[rest], &a))
-				mustOK(t, tableJSON(is[rest], &b))
+				mustOK(t, bergJSON(was[rest], &a))
+				mustOK(t, bergJSON(is[rest], &b))
 				a["metadata-log"] = b["metadata-log"] // of the first place only
-				if x, y := string(must2(tableEncode(a))), string(must2(tableEncode(b))); x != y {
+				if x, y := string(must2(bergEncode(a))), string(must2(bergEncode(b))); x != y {
 					t.Fatalf("%s:\n%s\n%s", name, x, y)
 				}
 			}
@@ -283,16 +283,16 @@ func TestDF215Clone(t *testing.T) {
 	cfg := s.viewClient()
 	must2(df215Import(s, "green1", ""))
 	r := must2(df215Import(s, "green2", ""))
-	c := must2(tableClone(cfg, r.Metadata, "s3://lake/copy/", ""))
+	c := must2(bergClone(cfg, r.Metadata, "s3://lake/copy/", ""))
 	if c.UUID == r.UUID || c.Snapshots != 3 || c.Shared == 0 || *c.Current != *r.Current {
 		t.Fatalf("%+v", c)
 	}
-	md := must2(tableShow(cfg, r.Metadata))
-	tag := must2(tableClone(cfg, r.Metadata, "s3://lake/tag", "nov"))
+	md := must2(bergShow(cfg, r.Metadata))
+	tag := must2(bergClone(cfg, r.Metadata, "s3://lake/tag", "nov"))
 	if tag.Snapshots != 1 || *tag.Current != md.Refs["nov"].Snapshot || tag.Files >= c.Files {
 		t.Fatalf("%+v", tag)
 	}
-	if x := must2(tableClone(cfg, r.Metadata, "s3://lake/one", fmt.Sprint(*r.Current))); x.Snapshots != 1 || *x.Current != *r.Current {
+	if x := must2(bergClone(cfg, r.Metadata, "s3://lake/one", fmt.Sprint(*r.Current))); x.Snapshots != 1 || *x.Current != *r.Current {
 		t.Fatalf("%+v", x)
 	}
 	for _, x := range []struct{ uri, to, pick, says string }{
@@ -300,11 +300,11 @@ func TestDF215Clone(t *testing.T) {
 		{r.Metadata, df215Green, "", "is there"}, {"s3://lake/x", "s3://lake/y", "", "no metadata file"}, {r.Metadata, "s3://none/x", "", "NoSuchBucket"},
 		{r.Metadata, "/x", "", "s3://BUCKET"},
 	} {
-		if _, err := tableClone(cfg, x.uri, x.to, x.pick); err == nil || !strings.Contains(err.Error(), x.says) {
+		if _, err := bergClone(cfg, x.uri, x.to, x.pick); err == nil || !strings.Contains(err.Error(), x.says) {
 			t.Fatalf("%+v: %v", x, err)
 		}
 	}
-	for _, f := range must2(tableListed(cfg, "lake", "wh/")) {
+	for _, f := range must2(bergListed(cfg, "lake", "wh/")) {
 		mustOK(t, s.DeleteObject("lake", strings.TrimPrefix(f.Path, "s3://lake/")))
 	}
 	for _, x := range []string{"s3://lake/copy", "s3://lake/tag", "s3://lake/one"} {
@@ -326,14 +326,14 @@ func TestDF215Cut(t *testing.T) {
 	}{
 		{"import", "s3://other/t", func(s *Store) error { _, err := df215Import(s, "green2", "s3://other/t"); return err }},
 		{"clone", "s3://other/c", func(s *Store) error {
-			_, err := tableClone(s.viewClient(), df215Green, "s3://other/c", "")
+			_, err := bergClone(s.viewClient(), df215Green, "s3://other/c", "")
 			return err
 		}},
 	} {
 		before := df215Objects(t, s, op.at)
 		var copies []string
 		testHook = func(point string) {
-			if point == hookTableStep || point == hookStageStep || point == hookTransactionPlanned {
+			if point == hookIcebergStep || point == hookStageStep || point == hookTransactionPlanned {
 				dir := filepath.Join(base, fmt.Sprintf("%s-%d", op.name, len(copies)))
 				copyStoreLive(t, s.root, dir)
 				copies = append(copies, dir)
@@ -369,7 +369,7 @@ func TestDF215Cut(t *testing.T) {
 	for step := range 3 {
 		n, to := 0, fmt.Sprintf("s3://other/w%d", step)
 		testHook = func(point string) {
-			if point == hookTableStep {
+			if point == hookIcebergStep {
 				if n == step {
 					must2(s.PutObject("other", fmt.Sprintf("w%d/metadata/00009-x.metadata.json", step), []byte("{}"), "", nil))
 				}
@@ -400,18 +400,18 @@ func TestDF215Damaged(t *testing.T) {
 	defer closeBundles(from)
 	v := must2(from.SnapshotOpenView(must2(from.archiveRoots())[0].ID))
 	dir := t.TempDir()
-	pack := func(name string, edit func(x *TableExport, o map[string][]byte)) error {
+	pack := func(name string, edit func(x *IcebergExport, o map[string][]byte)) error {
 		o := map[string][]byte{}
 		for _, e := range v.d.Entries {
 			o[e.Key] = must2(v.object(e.Key))
 		}
-		x := &TableExport{}
-		mustOK(t, json.Unmarshal(o[tableIndexKey], x))
+		x := &IcebergExport{}
+		mustOK(t, json.Unmarshal(o[bergIndexKey], x))
 		edit(x, o)
-		if o[tableIndexKey] != nil {
-			o[tableIndexKey] = must2(json.Marshal(x))
+		if o[bergIndexKey] != nil {
+			o[bergIndexKey] = must2(json.Marshal(x))
 		}
-		for _, f := range must2(tableListed(work.viewClient(), "x", "")) {
+		for _, f := range must2(bergListed(work.viewClient(), "x", "")) {
 			mustOK(t, work.DeleteObject("x", strings.TrimPrefix(f.Path, "s3://x/")))
 		}
 		for k, b := range o {
@@ -421,70 +421,70 @@ func TestDF215Damaged(t *testing.T) {
 		must2(createSnapshotRemoteID(work.viewClient(), "x", "table", id))
 		must2(fetchArchive(work.viewClient(), url.Values{"snapshot": {id}, "compression": {"off"}}, dir+"/"+name))
 		for _, to := range []string{"", "s3://lake/moved"} {
-			if _, err := tableImport(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, dir+"/"+name, to); err == nil {
+			if _, err := bergImport(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, dir+"/"+name, to); err == nil {
 				return nil
-			} else if errors.Is(err, errTableBase) {
+			} else if errors.Is(err, errBergBase) {
 				return fmt.Errorf("refused for its base: %w", err)
 			}
 		}
-		if n := len(must2(tableListed(s.viewClient(), "lake", ""))); n > 0 {
+		if n := len(must2(bergListed(s.viewClient(), "lake", ""))); n > 0 {
 			t.Fatalf("%s: %d objects appeared", name, n)
 		}
-		return errTable
+		return errBerg
 	}
-	pick := func(x *TableExport, role string) *TableFile {
-		return &x.Files[slices.IndexFunc(x.Files, func(f TableFile) bool { return f.Role == role })]
+	pick := func(x *IcebergExport, role string) *IcebergFile {
+		return &x.Files[slices.IndexFunc(x.Files, func(f IcebergFile) bool { return f.Role == role })]
 	}
-	inner := func(x *TableExport, role string) string { return must2(tableInner(x.Table, pick(x, role))) }
-	rehash := func(x *TableExport) { // the lie is consistent
-		m := map[string]*TableFile{}
+	inner := func(x *IcebergExport, role string) string { return must2(bergInner(x.Table, pick(x, role))) }
+	rehash := func(x *IcebergExport) { // the lie is consistent
+		m := map[string]*IcebergFile{}
 		for i := range x.Files {
 			m[x.Files[i].Path] = &x.Files[i]
 		}
-		x.State = (&tableState{path: x.Metadata, files: m}).digest()
+		x.State = (&bergState{path: x.Metadata, files: m}).digest()
 	}
-	set := func(x *TableExport, o map[string][]byte, role string, b []byte) {
+	set := func(x *IcebergExport, o map[string][]byte, role string, b []byte) {
 		sum := sha256.Sum256(b)
 		f := pick(x, role)
 		o[inner(x, role)], f.SHA256, f.Size = b, hex.EncodeToString(sum[:]), int64(len(b))
 		rehash(x)
 	}
-	for name, edit := range map[string]func(x *TableExport, o map[string][]byte){
-		"no-index":   func(x *TableExport, o map[string][]byte) { delete(o, tableIndexKey) },
-		"other-data": func(x *TableExport, o map[string][]byte) { o[inner(x, roleData)][100] ^= 1 },
-		"no-data":    func(x *TableExport, o map[string][]byte) { delete(o, inner(x, roleData)) },
-		"no-data-said": func(x *TableExport, o map[string][]byte) {
+	for name, edit := range map[string]func(x *IcebergExport, o map[string][]byte){
+		"no-index":   func(x *IcebergExport, o map[string][]byte) { delete(o, bergIndexKey) },
+		"other-data": func(x *IcebergExport, o map[string][]byte) { o[inner(x, roleData)][100] ^= 1 },
+		"no-data":    func(x *IcebergExport, o map[string][]byte) { delete(o, inner(x, roleData)) },
+		"no-data-said": func(x *IcebergExport, o map[string][]byte) {
 			delete(o, inner(x, roleData))
-			x.Files = slices.DeleteFunc(x.Files, func(f TableFile) bool { return f.Path == pick(x, roleData).Path })
+			x.Files = slices.DeleteFunc(x.Files, func(f IcebergFile) bool { return f.Path == pick(x, roleData).Path })
 			rehash(x)
 		},
-		"more": func(x *TableExport, o map[string][]byte) { o["table/data/data/more"] = []byte("x") },
-		"in-base": func(x *TableExport, o map[string][]byte) {
+		"more": func(x *IcebergExport, o map[string][]byte) { o["table/data/data/more"] = []byte("x") },
+		"in-base": func(x *IcebergExport, o map[string][]byte) {
 			delete(o, inner(x, roleData))
 			pick(x, roleData).Base = true
 		},
-		"state":   func(x *TableExport, o map[string][]byte) { x.State = strings.Repeat("0", 64) },
-		"uuid":    func(x *TableExport, o map[string][]byte) { x.UUID = newUUIDv7() },
-		"version": func(x *TableExport, o map[string][]byte) { x.Version = 2 },
-		"manifest": func(x *TableExport, o map[string][]byte) {
+		"state":   func(x *IcebergExport, o map[string][]byte) { x.State = strings.Repeat("0", 64) },
+		"uuid":    func(x *IcebergExport, o map[string][]byte) { x.UUID = newUUIDv7() },
+		"version": func(x *IcebergExport, o map[string][]byte) { x.Version = 2 },
+		"manifest": func(x *IcebergExport, o map[string][]byte) {
 			b := o[inner(x, roleManifest)]
 			set(x, o, roleManifest, b[:len(b)-20])
 		},
-		"list": func(x *TableExport, o map[string][]byte) {
+		"list": func(x *IcebergExport, o map[string][]byte) {
 			b := slices.Clone(o[inner(x, roleList)])
 			b[len(b)-3] ^= 1
 			set(x, o, roleList, b)
 		},
-		"encrypted": func(x *TableExport, o map[string][]byte) {
+		"encrypted": func(x *IcebergExport, o map[string][]byte) {
 			set(x, o, roleMetadata, bytes.Replace(o[inner(x, roleMetadata)], []byte(`{`), []byte(`{"encryption-keys":[{"key-id":"a"}],`), 1))
 		},
-		"v4": func(x *TableExport, o map[string][]byte) {
+		"v4": func(x *IcebergExport, o map[string][]byte) {
 			set(x, o, roleMetadata, bytes.Replace(o[inner(x, roleMetadata)], []byte(`"format-version":2`), []byte(`"format-version":4`), 1))
 		},
 	} {
 		if err := pack(name, edit); err == nil {
 			t.Errorf("%s was taken", name)
-		} else if err != errTable {
+		} else if err != errBerg {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -494,8 +494,8 @@ func TestDF215Damaged(t *testing.T) {
 		b := slices.Clone(raw)
 		b[(2*i+1)*len(b)/48] ^= 0x10
 		mustOK(t, os.WriteFile(dir+"/flip", b, 0o600))
-		r, err := tableImport(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, dir+"/flip", "")
-		if n := len(must2(tableListed(s.viewClient(), "lake", ""))); err != nil && n > 0 {
+		r, err := bergImport(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, dir+"/flip", "")
+		if n := len(must2(bergListed(s.viewClient(), "lake", ""))); err != nil && n > 0 {
 			t.Fatalf("%d objects of %v", n, err)
 		} else if err == nil { // the damage was in the text or the padding
 			if x := df215Healthy(t, s, df215Green); x.State != r.State {
@@ -508,25 +508,25 @@ func TestDF215Damaged(t *testing.T) {
 	for _, to := range []string{df215Green, "s3://lake/moved"} {
 		s := df215Store(t, "lake")
 		must2(df215Import(s, "green1", to))
-		_, prefix, _ := iceName(to + "/")
+		_, prefix, _ := bergName(to + "/")
 		for name, b := range df215Objects(t, s, to) {
-			if name == tableHint || strings.HasSuffix(name, ".json") && to != df215Green && !strings.Contains(name, "metadata") {
+			if name == bergHint || strings.HasSuffix(name, ".json") && to != df215Green && !strings.Contains(name, "metadata") {
 				continue
 			}
-			f := must2(tableAt{cfg: s.viewClient()}.stat(to+"/"+name, true))
+			f := must2(bergAt{cfg: s.viewClient()}.stat(to+"/"+name, true))
 			other := slices.Clone(b)
 			other[len(b)/2] ^= 1
 			must2(s.PutObject("lake", prefix+name, other, "", nil))
-			if isTableMetadata(name) {
+			if isBergMetadata(name) {
 				if to != df215Green { // the old metadata file is of no use for the next state
-					must2(s.PutObject("lake", prefix+name, b, "", map[string]string{tableOrigin: f.origin}))
+					must2(s.PutObject("lake", prefix+name, b, "", map[string]string{bergOrigin: f.origin}))
 					continue
 				}
 			}
-			if _, err := df215Import(s, "green2", to); !errors.Is(err, errTableBase) {
+			if _, err := df215Import(s, "green2", to); !errors.Is(err, errBergBase) {
 				t.Fatalf("%s/%s: %v", to, name, err)
 			}
-			must2(s.PutObject("lake", prefix+name, b, "", map[string]string{tableOrigin: f.origin}))
+			must2(s.PutObject("lake", prefix+name, b, "", map[string]string{bergOrigin: f.origin}))
 		}
 		must2(df215Import(s, "green2", to))
 		df215Healthy(t, s, to)
@@ -539,15 +539,15 @@ func TestDF215Verify(t *testing.T) {
 	cfg := s.viewClient()
 	r := must2(df215Import(s, "v2", ""))
 	df215Healthy(t, s, r.Table)
-	st := must2(tableWalk(tableAt{cfg: cfg}, r.Metadata, false))
-	put := func(name string, b []byte) { _, k, _ := iceName(name); must2(s.PutObject("lake", k, b, "", nil)) }
+	st := must2(bergWalk(bergAt{cfg: cfg}, r.Metadata, false))
+	put := func(name string, b []byte) { _, k, _ := bergName(name); must2(s.PutObject("lake", k, b, "", nil)) }
 	try := func(name, says string, edit func(b []byte) []byte) {
 		t.Helper()
-		_, k, _ := iceName(name)
+		_, k, _ := bergName(name)
 		_, b, err := s.GetObject("lake", k)
 		mustOK(t, err)
 		put(name, edit(slices.Clone(b)))
-		c, err := tableVerify(cfg, r.Metadata, false)
+		c, err := bergVerify(cfg, r.Metadata, false)
 		if err == nil {
 			err = errors.New(strings.Join(c.Problems, "\n"))
 		}
@@ -563,9 +563,9 @@ func TestDF215Verify(t *testing.T) {
 		}
 	}
 	// Another number of rows, with lengths that agree.
-	at := tableAt{cfg: cfg}
+	at := bergAt{cfg: cfg}
 	var w bytes.Buffer
-	mustOK(t, iceEntries(must2(at.read(manifest)), &w, func(e *iceEntry, f *avroRecord) error {
+	mustOK(t, bergEntries(must2(at.read(manifest)), &w, func(e *bergEntry, f *avroRecord) error {
 		f.setLong(103, "record_count", e.records+1)
 		return nil
 	}))
@@ -574,7 +574,7 @@ func TestDF215Verify(t *testing.T) {
 	for _, l := range st.names(roleList) {
 		was[l] = must2(at.read(l))
 		var x bytes.Buffer
-		mustOK(t, iceList(was[l], &x, func(m *iceManifest, r *avroRecord) error {
+		mustOK(t, bergList(was[l], &x, func(m *bergManifest, r *avroRecord) error {
 			if m.path == manifest {
 				r.setLong(501, "manifest_length", int64(w.Len()))
 			}
@@ -582,7 +582,7 @@ func TestDF215Verify(t *testing.T) {
 		}))
 		put(l, x.Bytes())
 	}
-	if c := must2(tableVerify(cfg, r.Metadata, false)); !strings.Contains(strings.Join(c.Problems, "\n"), "its manifest says") {
+	if c := must2(bergVerify(cfg, r.Metadata, false)); !strings.Contains(strings.Join(c.Problems, "\n"), "its manifest says") {
 		t.Fatalf("%q", c.Problems)
 	}
 	for name, b := range was {
@@ -605,9 +605,9 @@ func TestDF215Verify(t *testing.T) {
 	data := st.names(roleData)[0]
 	try(data, "bytes, and the table says", func(b []byte) []byte { return b[1:] })
 	try(data, "Parquet", func(b []byte) []byte { b[len(b)-1] ^= 1; return b })
-	_, k, _ := iceName(data)
+	_, k, _ := bergName(data)
 	mustOK(t, s.DeleteObject("lake", k))
-	if _, err := tableVerify(cfg, r.Metadata, false); !errors.Is(err, errTableMissing) {
+	if _, err := bergVerify(cfg, r.Metadata, false); !errors.Is(err, errBergMissing) {
 		t.Fatal(err)
 	}
 }
@@ -622,16 +622,16 @@ func TestDF215Clean(t *testing.T) {
 		must2(s.PutObject("lake", "wh/ns/green/"+k, []byte("x"), "", nil))
 	}
 	must2(s.PutObject("lake", "wh/ns/green2/data/x", []byte("x"), "", nil)) // a neighbour
-	if _, err := tableClean(cfg, df215Green, 0, true); err == nil {
+	if _, err := bergClean(cfg, df215Green, 0, true); err == nil {
 		t.Fatal("cleaned without the catalog's word")
 	}
-	if x := must2(tableClean(cfg, r.Metadata, time.Hour, true)); x.Young != 3 || x.Removed != 0 {
+	if x := must2(bergClean(cfg, r.Metadata, time.Hour, true)); x.Young != 3 || x.Removed != 0 {
 		t.Fatalf("%+v", x)
 	}
-	if x := must2(tableClean(cfg, r.Metadata, 0, false)); len(x.Unnamed) != 3 || x.Removed != 0 || len(df215Objects(t, s, df215Green)) != n+3 {
+	if x := must2(bergClean(cfg, r.Metadata, 0, false)); len(x.Unnamed) != 3 || x.Removed != 0 || len(df215Objects(t, s, df215Green)) != n+3 {
 		t.Fatalf("%+v", x)
 	}
-	if x := must2(tableClean(cfg, r.Metadata, 0, true)); x.Removed != 3 || len(df215Objects(t, s, df215Green)) != n {
+	if x := must2(bergClean(cfg, r.Metadata, 0, true)); x.Removed != 3 || len(df215Objects(t, s, df215Green)) != n {
 		t.Fatalf("%+v", x)
 	}
 	df215Healthy(t, s, r.Metadata)
@@ -639,7 +639,7 @@ func TestDF215Clean(t *testing.T) {
 		t.Fatal(err)
 	}
 	old := df215Index(t, df215File("green1")).Metadata
-	if _, err := tableClean(cfg, old, 0, true); err == nil || !strings.Contains(err.Error(), "newer") {
+	if _, err := bergClean(cfg, old, 0, true); err == nil || !strings.Contains(err.Error(), "newer") {
 		t.Fatal(err)
 	}
 }
@@ -655,7 +655,7 @@ func TestDF215Newest(t *testing.T) {
 	}
 	want := func(name, says string) {
 		t.Helper()
-		got, err := tableNewest(cfg, "s3://b/t")
+		got, err := bergNewest(cfg, "s3://b/t")
 		if name != "" {
 			name = "s3://b/t/metadata/" + name
 		}
@@ -735,8 +735,8 @@ func df215Rows(codec int64, v2, dict bool, names []string) (file []byte, pos []b
 	}
 	foot := &tcFields{{1, tcI32, int64(2)}, {2, tcListType, tcListOf([]*tcFields{
 		{{4, tcBinary, []byte("schema")}, {5, tcI32, int64(2)}},
-		{{1, tcI32, int64(6)}, {3, tcI32, int64(0)}, {4, tcBinary, []byte("file_path")}, {6, tcI32, int64(0)}, {9, tcI32, int64(iceDeletePath)}},
-		{{1, tcI32, int64(2)}, {3, tcI32, int64(0)}, {4, tcBinary, []byte("pos")}, {9, tcI32, int64(iceDeletePath - 1)}}})},
+		{{1, tcI32, int64(6)}, {3, tcI32, int64(0)}, {4, tcBinary, []byte("file_path")}, {6, tcI32, int64(0)}, {9, tcI32, int64(bergDeletePath)}},
+		{{1, tcI32, int64(2)}, {3, tcI32, int64(0)}, {4, tcBinary, []byte("pos")}, {9, tcI32, int64(bergDeletePath - 1)}}})},
 		{3, tcI64, int64(len(names))}, {4, tcListType, tcListOf([]*tcFields{{{1, tcListType, tcListOf([]*tcFields{
 			chunk("file_path", 6, start, first, end, dict), chunk("pos", 2, end, end, int64(len(file)), false)})}, {2, tcI64, int64(len(file)) - 4}, {3, tcI64, int64(len(names))}}})}}
 	js := tcAppendFields(nil, foot)
@@ -751,7 +751,7 @@ func TestDF215Positions(t *testing.T) {
 	for _, codec := range []int64{0, 1, 2, 6} {
 		for i := range 4 {
 			file, pos := df215Rows(codec, i&1 > 0, i&2 > 0, names)
-			m := &tableMove{from: "s3://lake/t", to: "s3://elsewhere/a/long/way/t"}
+			m := &bergMove{from: "s3://lake/t", to: "s3://elsewhere/a/long/way/t"}
 			got, err := m.positions(file)
 			if err != nil {
 				t.Fatalf("codec %d, %d: %v", codec, i, err)
@@ -759,7 +759,7 @@ func TestDF215Positions(t *testing.T) {
 			if !bytes.Contains(got, pos) || bytes.Contains(got, []byte("s3://lake")) && codec == 0 {
 				t.Fatalf("codec %d, %d: the other column changed", codec, i)
 			}
-			back := &tableMove{from: m.to, to: m.from}
+			back := &bergMove{from: m.to, to: m.from}
 			var rows []string
 			if _, err := pqMapText(got, "file_path", func(s string) (string, error) { return back.move(s), nil }, func(s string) error { rows = append(rows, s); return nil }); err != nil {
 				t.Fatal(err)
@@ -771,7 +771,7 @@ func TestDF215Positions(t *testing.T) {
 				mustOK(t, os.WriteFile(fmt.Sprintf("%s/%d-%d.parquet", out, codec, i), got, 0o600))
 			}
 			mixed, _ := df215Rows(codec, i&1 > 0, i&2 > 0, []string{"s3://lake/a", "s3://lake/a", "s3://lake/t/b", "s3://lake/t/b"}) // the first goes below data/_from
-			if _, err := (&tableMove{from: "s3://lake/t", to: "s3://z/t"}).positions(mixed); err == nil || !strings.Contains(err.Error(), "in order") {
+			if _, err := (&bergMove{from: "s3://lake/t", to: "s3://z/t"}).positions(mixed); err == nil || !strings.Contains(err.Error(), "in order") {
 				t.Fatalf("out of order: %v", err)
 			}
 			for at := 0; at < len(file); at += 3 { // no damage panics
@@ -794,7 +794,7 @@ func FuzzDF215Avro(f *testing.F) {
 	}
 	closeBundles(from)
 	f.Fuzz(func(t *testing.T, b []byte) {
-		m := &tableMove{from: "s3://lake/wh/ns/v2", to: "s3://lake/wh/ns/v2", size: func(string) (int64, bool) { return 1, true }}
+		m := &bergMove{from: "s3://lake/wh/ns/v2", to: "s3://lake/wh/ns/v2", size: func(string) (int64, bool) { return 1, true }}
 		for _, fn := range []func([]byte) ([]byte, error){m.list, m.manifest, m.vectors, m.positions} {
 			if out, err := fn(b); err == nil {
 				if again, err := fn(out); err != nil || !bytes.Equal(out, again) {
