@@ -1,0 +1,361 @@
+{
+  "source": "/tmp/zs-resume/studies/2014/data/huge",
+  "cases": [
+    {
+      "lo": [
+        0,
+        0
+      ],
+      "hi": [
+        17179869184,
+        1048576
+      ],
+      "shape": [
+        17179869184,
+        1048576
+      ],
+      "present": 4,
+      "missing": 4398046511100,
+      "selected": 60885,
+      "files": [
+        {
+          "source": "c/0/0",
+          "target": "c/0/0",
+          "bytes": 15237,
+          "sha256": "902a9718d7c3072cd605fe413409c8bb36eeeb1e0d0598c2a44521d42ec5b148"
+        },
+        {
+          "source": "c/4194304/1",
+          "target": "c/4194304/1",
+          "bytes": 15215,
+          "sha256": "90ec77d8e20f4c87d4cbe35f374c5b0a1584e3814c1acf82a903845d8449699b"
+        },
+        {
+          "source": "c/67108862/65534",
+          "target": "c/67108862/65534",
+          "bytes": 15222,
+          "sha256": "9d303250e8a25d011fdc84a9c47fc16804000b954e1b746bac7631f34a0cebf4"
+        },
+        {
+          "source": "c/67108863/65535",
+          "target": "c/67108863/65535",
+          "bytes": 15211,
+          "sha256": "b1d88a629c03d0111a5d6e74e0c3bb4a281dac0a58a0d7277e71f7c051d40345"
+        }
+      ],
+      "metadata": {
+        "shape": [
+          17179869184,
+          1048576
+        ],
+        "data_type": "float32",
+        "chunk_grid": {
+          "name": "regular",
+          "configuration": {
+            "chunk_shape": [
+              256,
+              16
+            ]
+          }
+        },
+        "chunk_key_encoding": {
+          "name": "default",
+          "configuration": {
+            "separator": "/"
+          }
+        },
+        "fill_value": 0.0,
+        "codecs": [
+          {
+            "name": "bytes",
+            "configuration": {
+              "endian": "little"
+            }
+          },
+          {
+            "name": "zstd",
+            "configuration": {
+              "level": 3,
+              "checksum": false
+            }
+          }
+        ],
+        "attributes": {},
+        "zarr_format": 3,
+        "node_type": "array",
+        "storage_transformers": []
+      },
+      "samples": [
+        {
+          "coord": [
+            0,
+            0
+          ],
+          "sha256": "bccef07c9a27e040890b42037679e3b3bbd65612a642643c2cdfa88010726ea9"
+        },
+        {
+          "coord": [
+            1073741824,
+            16
+          ],
+          "sha256": "0b3d67c3efc52a27b2bfe0108fec21226bda74672d88936e2f71b927661670ec"
+        },
+        {
+          "coord": [
+            17179868928,
+            1048560
+          ],
+          "sha256": "44eda9b2ceada055ac23070c11f9c7879a2340a30566a450cf6b8fe501688f04"
+        },
+        {
+          "coord": [
+            17179868672,
+            1048544
+          ],
+          "sha256": "2b1feb390dc8172c3e0dd81245ad08f91cf08973fd3080218617ce4fada4f4a0"
+        },
+        {
+          "coord": [
+            512,
+            512
+          ],
+          "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+        }
+      ]
+    },
+    {
+      "lo": [
+        17179868160,
+        1048512
+      ],
+      "hi": [
+        17179869184,
+        1048576
+      ],
+      "shape": [
+        1024,
+        64
+      ],
+      "present": 2,
+      "missing": 14,
+      "selected": 30433,
+      "files": [
+        {
+          "source": "c/67108862/65534",
+          "target": "c/2/2",
+          "bytes": 15222,
+          "sha256": "9d303250e8a25d011fdc84a9c47fc16804000b954e1b746bac7631f34a0cebf4"
+        },
+        {
+          "source": "c/67108863/65535",
+          "target": "c/3/3",
+          "bytes": 15211,
+          "sha256": "b1d88a629c03d0111a5d6e74e0c3bb4a281dac0a58a0d7277e71f7c051d40345"
+        }
+      ],
+      "metadata": {
+        "shape": [
+          1024,
+          64
+        ],
+        "data_type": "float32",
+        "chunk_grid": {
+          "name": "regular",
+          "configuration": {
+            "chunk_shape": [
+              256,
+              16
+            ]
+          }
+        },
+        "chunk_key_encoding": {
+          "name": "default",
+          "configuration": {
+            "separator": "/"
+          }
+        },
+        "fill_value": 0.0,
+        "codecs": [
+          {
+            "name": "bytes",
+            "configuration": {
+              "endian": "little"
+            }
+          },
+          {
+            "name": "zstd",
+            "configuration": {
+              "level": 3,
+              "checksum": false
+            }
+          }
+        ],
+        "attributes": {},
+        "zarr_format": 3,
+        "node_type": "array",
+        "storage_transformers": []
+      },
+      "samples": [
+        {
+          "coord": [
+            768,
+            48
+          ],
+          "sha256": "44eda9b2ceada055ac23070c11f9c7879a2340a30566a450cf6b8fe501688f04"
+        },
+        {
+          "coord": [
+            512,
+            32
+          ],
+          "sha256": "2b1feb390dc8172c3e0dd81245ad08f91cf08973fd3080218617ce4fada4f4a0"
+        }
+      ]
+    },
+    {
+      "lo": [
+        1073741824,
+        0
+      ],
+      "hi": [
+        1073742848,
+        64
+      ],
+      "shape": [
+        1024,
+        64
+      ],
+      "present": 1,
+      "missing": 15,
+      "selected": 15215,
+      "files": [
+        {
+          "source": "c/4194304/1",
+          "target": "c/0/1",
+          "bytes": 15215,
+          "sha256": "90ec77d8e20f4c87d4cbe35f374c5b0a1584e3814c1acf82a903845d8449699b"
+        }
+      ],
+      "metadata": {
+        "shape": [
+          1024,
+          64
+        ],
+        "data_type": "float32",
+        "chunk_grid": {
+          "name": "regular",
+          "configuration": {
+            "chunk_shape": [
+              256,
+              16
+            ]
+          }
+        },
+        "chunk_key_encoding": {
+          "name": "default",
+          "configuration": {
+            "separator": "/"
+          }
+        },
+        "fill_value": 0.0,
+        "codecs": [
+          {
+            "name": "bytes",
+            "configuration": {
+              "endian": "little"
+            }
+          },
+          {
+            "name": "zstd",
+            "configuration": {
+              "level": 3,
+              "checksum": false
+            }
+          }
+        ],
+        "attributes": {},
+        "zarr_format": 3,
+        "node_type": "array",
+        "storage_transformers": []
+      },
+      "samples": [
+        {
+          "coord": [
+            0,
+            16
+          ],
+          "sha256": "0b3d67c3efc52a27b2bfe0108fec21226bda74672d88936e2f71b927661670ec"
+        }
+      ]
+    },
+    {
+      "lo": [
+        512,
+        512
+      ],
+      "hi": [
+        1024,
+        1024
+      ],
+      "shape": [
+        512,
+        512
+      ],
+      "present": 0,
+      "missing": 64,
+      "selected": 0,
+      "files": [],
+      "metadata": {
+        "shape": [
+          512,
+          512
+        ],
+        "data_type": "float32",
+        "chunk_grid": {
+          "name": "regular",
+          "configuration": {
+            "chunk_shape": [
+              256,
+              16
+            ]
+          }
+        },
+        "chunk_key_encoding": {
+          "name": "default",
+          "configuration": {
+            "separator": "/"
+          }
+        },
+        "fill_value": 0.0,
+        "codecs": [
+          {
+            "name": "bytes",
+            "configuration": {
+              "endian": "little"
+            }
+          },
+          {
+            "name": "zstd",
+            "configuration": {
+              "level": 3,
+              "checksum": false
+            }
+          }
+        ],
+        "attributes": {},
+        "zarr_format": 3,
+        "node_type": "array",
+        "storage_transformers": []
+      },
+      "samples": [
+        {
+          "coord": [
+            0,
+            0
+          ],
+          "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+        }
+      ]
+    }
+  ]
+}
