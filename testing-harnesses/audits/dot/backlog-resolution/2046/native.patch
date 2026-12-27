@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77614,6 +77614,52 @@
+ 
+ // remoteSpanRange is the pack byte range a remote partial read of [lo, hi) of
+ // the record at loc fetches (readRemoteSpan's), when its read index has it.
++// packBlockStoredRange validates the complete restart table but retains only the
++// selected physical interval. Planning is a hint; the decoder still performs
++// its independent full table and payload digest verification.
++func packBlockStoredRange(codec byte, stored []byte, storedLen int, logical uint32, lo, hi int64) (int64, int64, bool) {
++	if len(stored) < packBlockHeader || lo < 0 || hi <= lo || hi > int64(logical) {
++		return 0, 0, false
++	}
++	log, c := stored[0], stored[1]
++	n := int(binary.LittleEndian.Uint16(stored[2:4]))
++	coder, minBlocks := packCoderDeflate, 2
++	if codec == packCodecNative {
++		coder, minBlocks = packCoderLZRC, 1
++	} else if codec != packCodecBlocked {
++		return 0, 0, false
++	}
++	if log < packBlockMinLog || log > packBlockMaxLog || c != coder || n < minBlocks || n != (int(logical)+(1<<log)-1)>>log {
++		return 0, 0, false
++	}
++	tbl := packBlockHeader + n*packBlockEntry
++	if len(stored) < tbl {
++		return 0, 0, false
++	}
++	first, last := int(lo>>log), int((hi-1)>>log)
++	off := tbl
++	var start, end int
++	for i := range n {
++		l := binary.LittleEndian.Uint32(stored[packBlockHeader+i*packBlockEntry:])
++		a, z := i<<log, min(int(logical), (i+1)<<log)
++		k := int(l &^ packBlockRaw)
++		if l&packBlockRaw != 0 && k != z-a || l&packBlockRaw == 0 && (k == 0 || k >= z-a) {
++			return 0, 0, false
++		}
++		if i == first {
++			start = off
++		}
++		off += k
++		if i == last {
++			end = off
++		}
++	}
++	if off != storedLen {
++		return 0, 0, false
++	}
++	return int64(start), int64(end), true
++}
++
+ func (st *packState) remoteSpanRange(loc packLoc, b *remoteBody, lo, hi int64) (int64, int64, bool) {
+ 	if !st.spanReadable(loc) || lo >= hi {
+ 		return 0, 0, false
+@@ -77639,12 +77685,11 @@
+ 		first, last := rawBlock(o+lo, g1, ri.rawLog), rawBlock(o+hi-1, g1, ri.rawLog)
+ 		return start(first), min(o+int64(loc.logical), start(last+1)), true
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
+-		if err != nil {
++		a, z, ok := packBlockStoredRange(loc.codec, e.data, int(loc.stored), loc.logical, lo, hi)
++		if !ok {
+ 			return 0, 0, false
+ 		}
+-		first, last := int(lo>>blk.log), int((hi-1)>>blk.log)
+-		return o + int64(blk.offs[first]), o + int64(blk.offs[last]) + int64(blk.lens[last]&^packBlockRaw), true
++		return o + a, o + z, true
+ 	}
+ 	return 0, 0, false
+ }

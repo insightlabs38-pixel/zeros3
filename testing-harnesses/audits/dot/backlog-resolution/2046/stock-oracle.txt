@@ -1,0 +1,35 @@
+func (st *packState) remoteSpanRangeStock2046(loc packLoc, b *remoteBody, lo, hi int64) (int64, int64, bool) {
+	if !st.spanReadable(loc) || lo >= hi {
+		return 0, 0, false
+	}
+	ri := b.readIndex(st.packs[loc.pack].path)
+	if ri == nil {
+		return 0, 0, false
+	}
+	e, ok := ri.find(loc.off)
+	if !ok {
+		return 0, 0, false
+	}
+	o := int64(loc.off)
+	switch {
+	case loc.codec == packCodecRaw && e.kind == remoteReadRaw:
+		g1, _ := rawGrid(o, int64(loc.logical), ri.align, ri.rawLog)
+		start := func(k int64) int64 {
+			if k == 0 {
+				return o
+			}
+			return g1 + (k-1)<<ri.rawLog
+		}
+		first, last := rawBlock(o+lo, g1, ri.rawLog), rawBlock(o+hi-1, g1, ri.rawLog)
+		return start(first), min(o+int64(loc.logical), start(last+1)), true
+	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
+		if err != nil {
+			return 0, 0, false
+		}
+		first, last := int(lo>>blk.log), int((hi-1)>>blk.log)
+		return o + int64(blk.offs[first]), o + int64(blk.offs[last]) + int64(blk.lens[last]&^packBlockRaw), true
+	}
+	return 0, 0, false
+}
+
