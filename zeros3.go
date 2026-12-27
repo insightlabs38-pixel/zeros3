@@ -281858,6 +281858,849 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 }
 
 // =============================================================================
+// 16zr2. Recovery plans: what an independent copy must bring back, and a restore checked against it (`zeros3 recovery`, DF235)
+//
+// Archives (15n, 15n2) and domains (16j2) are independent copies, and each restores into a fresh directory. Neither says what it
+// leaves out of the store that it came from, and a restored store can serve the same bytes and behave differently: an archive
+// brings a bucket's objects and versions back, but not that S3 clients see the versions, nor its lifecycle rules, nor an empty
+// bucket, the tier policy, protection, or that an owner's buckets are attached to the store (a new store has another ID).
+// A plan says all of that in one small file, which is kept with the copies, and a restore is driven and checked by it.
+//
+// A plan has three parts:
+//   - Roots: every snapshot, every generation of every volume and file tree, and the whole history of every bucket (its objects and
+//     retained versions as section 15n2 takes them), each with its commitment: of a snapshot the SHA-256 of its descriptor, of a
+//     generation its root's, of a bucket the digest of its history. Open uploads are counted; no copy holds them.
+//   - Settings: of every bucket its creation instant, versioning and rules; owners, attached or not, with the buckets they hold;
+//     its tier policy; its protection (k, m, how many domains, beside the store or not).
+//   - Sources: the archives and the domain generation that were given, each named by its ID, and which roots each holds. A root no
+//     source holds is listed as uncovered; settings that no source holds are the plan's own and come back from it.
+//
+// The plan is read from a store that may be serving (a shared open): each root's identity is exact, the set is not one instant.
+// Taken after the archives, it names everything they hold and what came later. It has its own SHA-256, so a damaged or edited plan
+// is refused; it can be protected like any file (`archive protect`).
+//
+// run makes the store in DEST.recovering/store, beside a marker that names the plan. A rerun of the same plan goes on there, since
+// imports are idempotent; a staging directory of another plan is refused, not removed. Settings that the sources did not bring come
+// from the plan; where a source brought another value than the plan has, nothing is chosen: it is a difference. Owners whose buckets
+// are all back with their creation instants are attached to the new store. Protection is set again with the domains given to run,
+// or beside the store if it was there; otherwise the difference is reported, or accepted by -unprotected. Then the store is checked
+// against the plan and renamed to DEST only if nothing differs; else the staging directory stays, with the differences reported.
+// check does the same comparison for any store at any time: a restored one, or the source itself later.
+// =============================================================================
+
+const (
+	recoveryFormat    = "zeros3-recovery-plan"
+	recoveryVersion   = 1
+	recoveryMaxBytes  = 256 << 20
+	recoveryStageExt  = ".recovering"
+	recoveryMarker    = "RECOVERY.json"
+	hookRecoveryStage = "recovery-staged" // the sources are in the staging store, the settings not yet
+)
+
+var errRecovery = errors.New("recovery")
+
+func recErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errRecovery}, a...)...)
+}
+
+// RecoveryPlan is the plan's file.
+type RecoveryPlan struct {
+	Format     string           `json:"format"`
+	Version    int              `json:"version"`
+	Store      string           `json:"store_id"`
+	Taken      time.Time        `json:"taken"`
+	JournalSeq uint64           `json:"journal_seq"`
+	Settings   RecoverySettings `json:"settings"`
+	Roots      []RecoveryRoot   `json:"roots"`
+	Sources    []RecoverySource `json:"sources,omitempty"`
+	Uncovered  []string         `json:"uncovered,omitempty"`     // roots that no source holds
+	FromPlan   []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
+	Sum        string           `json:"sha256"`                  // of the plan with this field empty
+}
+
+type RecoverySettings struct {
+	Buckets    []RecoveryBucket    `json:"buckets"`
+	Owners     []RecoveryOwner     `json:"owners,omitempty"`
+	TierPolicy string              `json:"tier_policy,omitempty"` // TIER_POLICY.json, canonical; "" none
+	Protection *RecoveryProtection `json:"protection,omitempty"`
+}
+
+type RecoveryBucket struct {
+	Name       string    `json:"name"`
+	Created    time.Time `json:"created"`
+	Versioning bool      `json:"versioning,omitempty"`
+	Lifecycle  string    `json:"lifecycle,omitempty"` // the rules' record, "" none
+	Follows    bool      `json:"follows,omitempty"`   // a follower (16zl3): its following is of this server, not restored
+}
+
+type RecoveryOwner struct {
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	State   string   `json:"state"`
+	Buckets []string `json:"buckets,omitempty"`
+}
+
+type RecoveryProtection struct {
+	K       int  `json:"k"`
+	M       int  `json:"m"`
+	Domains int  `json:"domains"` // 0: beside the store (16j3)
+	Version int  `json:"format_version"`
+	Shared  bool `json:"shared_device,omitempty"`
+}
+
+// RecoveryRoot is one retained root. Kind is snapshot, volume, tree or bucket; ID is the bucket's name for a bucket.
+type RecoveryRoot struct {
+	Kind       string   `json:"kind"`
+	ID         string   `json:"id"`
+	Generation uint64   `json:"generation,omitempty"`
+	Commitment string   `json:"commitment"`
+	Bucket     string   `json:"bucket,omitempty"` // of a snapshot
+	Prefix     string   `json:"prefix,omitempty"`
+	Objects    int      `json:"objects,omitempty"`
+	Versions   int      `json:"versions,omitempty"` // retained, of a bucket
+	Uploads    int      `json:"open_uploads,omitempty"`
+	Covered    []string `json:"covered_by,omitempty"`
+}
+
+func (r *RecoveryRoot) name() string {
+	if r.Kind == "volume" || r.Kind == "tree" {
+		return fmt.Sprintf("%s:%s@%d", r.Kind, r.ID, r.Generation)
+	}
+	return r.Kind + ":" + r.ID
+}
+
+// RecoverySource is an archive (by the ID that binds its bytes) or the newest generation of the store's domains.
+type RecoverySource struct {
+	Kind     string    `json:"kind"`
+	ID       string    `json:"id"`
+	File     string    `json:"file,omitempty"`
+	Bases    []string  `json:"bases,omitempty"`
+	Seq      uint64    `json:"journal_seq,omitempty"` // of a generation: commits after it are not in it
+	Created  string    `json:"created,omitempty"`
+	Behind   uint64    `json:"commits_behind,omitempty"`
+	Settings []string  `json:"settings,omitempty"` // what of the settings it brings
+	Roots    int       `json:"roots"`
+	Checked  time.Time `json:"-"`
+}
+
+// ---- reading a store ----
+
+// recoveryState reads a store's roots and settings, as a plan has them, without sources.
+func (s *Store) recoveryState() (*RecoveryPlan, error) {
+	p := &RecoveryPlan{Format: recoveryFormat, Version: recoveryVersion, Store: s.formatSnapshot().StoreID, Taken: time.Now().UTC()}
+	_, p.JournalSeq = s.journalEnd()
+	set := &p.Settings
+	for _, b := range s.ListBuckets() {
+		rb := RecoveryBucket{Name: b.name, Created: b.createdAt.UTC(), Versioning: s.keepsVersions(b.name), Follows: s.followOf(b.name) != nil}
+		if l, err := s.lifecycleOf(b.name); err == nil {
+			rb.Lifecycle = l.record()
+		}
+		set.Buckets = append(set.Buckets, rb)
+		x, err := s.scopeNow(b.name, "")
+		if err != nil {
+			return nil, fmt.Errorf("bucket %s: %w", b.name, err)
+		}
+		r := RecoveryRoot{Kind: "bucket", ID: b.name, Commitment: x.state, Objects: len(x.d.Entries), Versions: len(x.rows)}
+		if x.leftOut != nil {
+			r.Uploads = x.leftOut.Uploads
+		}
+		p.Roots = append(p.Roots, r)
+	}
+	snaps, err := s.listSnapshotSummaries()
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range snaps {
+		sum, err := s.snapshotCommitment(d.SnapshotID)
+		if err != nil {
+			return nil, fmt.Errorf("snapshot %s: %w", d.SnapshotID, err)
+		}
+		p.Roots = append(p.Roots, RecoveryRoot{Kind: "snapshot", ID: d.SnapshotID, Commitment: hex.EncodeToString(sum[:]), Bucket: d.SourceBucket,
+			Prefix: d.SourcePrefix, Objects: d.ObjectCount})
+	}
+	for _, k := range []*rootKind{volumeKind, fileTreeKind} {
+		ids, err := s.rootIDs(k)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			gens, err := s.rootGenerations(k, id)
+			if err != nil {
+				return nil, fmt.Errorf("%s %s: %w", k.name(), id, err)
+			}
+			for _, g := range gens {
+				r, err := s.typedRoot(k, id, g)
+				if err != nil {
+					return nil, fmt.Errorf("%s %s@%d: %w", k.name(), id, g, err)
+				}
+				p.Roots = append(p.Roots, RecoveryRoot{Kind: k.name(), ID: id, Generation: g, Commitment: hex.EncodeToString(r.commit[:])})
+			}
+		}
+	}
+	if err := s.ownReady(); err != nil {
+		return nil, err
+	}
+	if l, err := s.Owners(false); err != nil {
+		return nil, err
+	} else {
+		for _, o := range l.Owners {
+			ro := RecoveryOwner{ID: o.ID, Name: o.Name, State: o.State}
+			if x, err := s.ownFind(o.ID); err == nil {
+				keys, _ := s.ownRows(x, "bucket")
+				for _, k := range keys {
+					ro.Buckets = append(ro.Buckets, k.id)
+				}
+			}
+			slices.Sort(ro.Buckets)
+			set.Owners = append(set.Owners, ro)
+		}
+	}
+	tp, err := loadTierPolicy(s.root)
+	if err != nil {
+		return nil, err
+	}
+	if set.TierPolicy, err = recoveryTierPolicy(tp); err != nil {
+		return nil, err
+	}
+	if c, err := readProtectConfig(s.root); err == nil && c != nil {
+		set.Protection = &RecoveryProtection{K: c.K, M: c.M, Domains: len(c.Domains), Version: c.FormatVersion, Shared: c.SharedDevice}
+	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	p.sort()
+	return p, nil
+}
+
+func recoveryTierPolicy(p tierPolicy) (string, error) {
+	if len(p.rules) == 0 {
+		return "", nil
+	}
+	p.canonicalize()
+	b, err := json.Marshal(p.rules)
+	return string(b), err
+}
+
+func (p *RecoveryPlan) sort() {
+	slices.SortFunc(p.Settings.Buckets, func(a, b RecoveryBucket) int { return strings.Compare(a.Name, b.Name) })
+	slices.SortFunc(p.Settings.Owners, func(a, b RecoveryOwner) int { return strings.Compare(a.ID, b.ID) })
+	rank := map[string]int{"bucket": 0, "snapshot": 1, "volume": 2, "tree": 3}
+	slices.SortFunc(p.Roots, func(a, b RecoveryRoot) int {
+		return cmp.Or(cmp.Compare(rank[a.Kind], rank[b.Kind]), strings.Compare(a.ID, b.ID), cmp.Compare(a.Generation, b.Generation))
+	})
+}
+
+// seal computes the plan's SHA-256 over the plan with Sum empty.
+func (p *RecoveryPlan) seal() ([]byte, error) {
+	p.Sum = ""
+	b, err := json.Marshal(p)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(b)
+	p.Sum = hex.EncodeToString(sum[:])
+	return json.MarshalIndent(p, "", " ")
+}
+
+func readRecoveryPlan(name string) (*RecoveryPlan, error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, recoveryMaxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > recoveryMaxBytes {
+		return nil, recErr("%s is larger than a plan", name)
+	}
+	p := &RecoveryPlan{}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(p); err != nil {
+		return nil, recErr("%s: %v", name, err)
+	}
+	if p.Format != recoveryFormat || p.Version != recoveryVersion {
+		return nil, recErr("%s is not a recovery plan of version %d", name, recoveryVersion)
+	}
+	want := p.Sum
+	if _, err := p.seal(); err != nil {
+		return nil, err
+	}
+	if want != p.Sum {
+		return nil, recErr("%s is damaged or was changed: its SHA-256 does not match", name)
+	}
+	return p, nil
+}
+
+// ---- sources ----
+
+// recoveryArchives adds the archives given (with their bases) as sources, and marks the roots they hold.
+func (p *RecoveryPlan) recoveryArchives(files []string) error {
+	if len(files) == 0 {
+		return nil
+	}
+	v, err := openBundles(files, false)
+	if err != nil {
+		return err
+	}
+	defer closeBundles(v)
+	for _, a := range v.bundles.archives {
+		st := a.stats()
+		src := RecoverySource{Kind: "archive", ID: st.ID, File: filepath.Base(a.name), Bases: st.Bases, Roots: len(st.Roots)}
+		src.Settings = archiveSettings(st.Roots)
+		for _, ar := range st.Roots {
+			for i := range p.Roots {
+				r := &p.Roots[i]
+				if r.held(ar) {
+					r.Covered = append(r.Covered, "archive:"+st.ID[:16])
+				}
+			}
+		}
+		p.Sources = append(p.Sources, src)
+	}
+	return nil
+}
+
+// held reports whether an archive's root is this plan root, as far as its catalog says: a restore checks the commitment.
+func (r *RecoveryRoot) held(ar archiveRoot) bool {
+	switch ar.Kind {
+	case "snapshot":
+		return r.Kind == "snapshot" && r.ID == ar.ID && (ar.Descriptor == "" || ar.Descriptor == r.Commitment)
+	case "volume", "tree":
+		return r.Kind == ar.Kind && r.ID == ar.ID && r.Generation == ar.Generation
+	case "history":
+		return r.Kind == "bucket" && r.ID == ar.Bucket && ar.Prefix == "" && ar.State == r.Commitment
+	}
+	return false
+}
+
+// archiveSettings says which settings of a bucket an archive's histories carry. Archives of this build carry none.
+func archiveSettings(roots []archiveRoot) []string { return nil }
+
+// recoveryDomains adds the newest generation of the store's domains as a source: it holds the whole store as of its cut.
+func (p *RecoveryPlan) recoveryDomains(domains []string) error {
+	pl, set, err := protRestorePlaces(domains, "")
+	if err != nil {
+		return err
+	}
+	defer pl.close()
+	mp, err := protMetaPlaces(pl, false)
+	if err != nil {
+		return err
+	}
+	gens, err := scanProtGens(mp)
+	if err != nil {
+		return err
+	}
+	g := gens.newest
+	if g == nil {
+		return recErr("the domains hold no intact metadata generation of set %s", set)
+	}
+	src := RecoverySource{Kind: "domains", ID: set, Seq: g.JournalSeq, Created: g.Created, Roots: len(p.Roots),
+		Settings: []string{"buckets", "versioning", "lifecycle", "owners", "tier_policy", "protection"}}
+	if g.StoreID != p.Store {
+		return recErr("the domains hold set %s of store %s, not of %s", set, g.StoreID, p.Store)
+	}
+	if p.JournalSeq > g.JournalSeq {
+		src.Behind = p.JournalSeq - g.JournalSeq
+	}
+	p.Sources = append(p.Sources, src)
+	name := "domains:" + set[:min(16, len(set))]
+	for i := range p.Roots {
+		// What the generation holds is the store as of its cut; a root it predates is not in it, and which roots those are is
+		// known only once it is restored. A generation that is not behind holds them all.
+		if src.Behind == 0 {
+			p.Roots[i].Covered = append(p.Roots[i].Covered, name)
+		}
+	}
+	return nil
+}
+
+// finish lists what no source holds.
+func (p *RecoveryPlan) finish() {
+	p.Uncovered, p.FromPlan = nil, nil
+	for i := range p.Roots {
+		if r := &p.Roots[i]; len(r.Covered) == 0 {
+			p.Uncovered = append(p.Uncovered, r.name())
+		}
+	}
+	carried := map[string]bool{}
+	for _, s := range p.Sources {
+		for _, x := range s.Settings {
+			carried[x] = true
+		}
+	}
+	set := &p.Settings
+	need := map[string]bool{"buckets": len(set.Buckets) > 0, "owners": len(set.Owners) > 0, "tier_policy": set.TierPolicy != "",
+		"protection": set.Protection != nil}
+	for _, b := range set.Buckets {
+		need["versioning"] = need["versioning"] || b.Versioning
+		need["lifecycle"] = need["lifecycle"] || b.Lifecycle != ""
+	}
+	for _, k := range slices.Sorted(maps.Keys(need)) {
+		if need[k] && !carried[k] {
+			p.FromPlan = append(p.FromPlan, k)
+		}
+	}
+}
+
+// makeRecoveryPlan reads the store at dir (also while it is served) and the sources given.
+func makeRecoveryPlan(dir string, archives, domains []string) (*RecoveryPlan, error) {
+	s, err := OpenStoreShared(dir)
+	if err != nil {
+		return nil, err
+	}
+	p, err := s.recoveryState()
+	var doms []string
+	if c, cerr := readProtectConfig(dir); err == nil && cerr == nil && c != nil && len(domains) == 0 {
+		for _, d := range c.Domains {
+			doms = append(doms, d.Path)
+		}
+	}
+	if cerr := s.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return nil, err
+	}
+	if len(domains) > 0 {
+		doms = domains
+	}
+	if err := p.recoveryArchives(archives); err != nil {
+		return nil, err
+	}
+	if len(doms) > 0 {
+		if err := p.recoveryDomains(doms); err != nil {
+			return nil, err
+		}
+	}
+	p.finish()
+	return p, nil
+}
+
+// ---- comparing ----
+
+// RecoveryCheck is what check and run report.
+type RecoveryCheck struct {
+	Plan        string   `json:"plan_sha256"`
+	Store       string   `json:"store_id"`
+	Roots       int      `json:"roots"`
+	Same        bool     `json:"same"`
+	Missing     []string `json:"missing,omitempty"`
+	Different   []string `json:"different,omitempty"` // roots at another commitment, and settings
+	Extra       []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
+	Accepted    []string `json:"accepted,omitempty"`  // differences the caller accepted
+	Applied     []string `json:"applied,omitempty"`   // settings run set from the plan
+	Rehomed     []string `json:"rehomed_owners,omitempty"`
+	Sources     []string `json:"sources,omitempty"`
+	ChunksIn    int64    `json:"chunks_imported,omitempty"`
+	ChunksAgain int64    `json:"chunks_reused,omitempty"`
+	Ms          float64  `json:"ms,omitempty"`
+}
+
+// compare says how the state of a store differs from the plan. accept names differences ("protection") that are not counted.
+func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryCheck {
+	c := RecoveryCheck{Plan: p.Sum, Store: got.Store, Roots: len(p.Roots)}
+	have := map[string]*RecoveryRoot{}
+	for i := range got.Roots {
+		have[got.Roots[i].name()] = &got.Roots[i]
+	}
+	for i := range p.Roots {
+		r := &p.Roots[i]
+		g := have[r.name()]
+		switch {
+		case g == nil:
+			c.Missing = append(c.Missing, r.name())
+		case g.Commitment != r.Commitment:
+			c.Different = append(c.Different, fmt.Sprintf("%s: commitment %.16s, the plan's %.16s", r.name(), g.Commitment, r.Commitment))
+		}
+		delete(have, r.name())
+	}
+	for _, k := range slices.Sorted(maps.Keys(have)) {
+		c.Extra = append(c.Extra, k)
+	}
+	diff := func(what, got, want string) {
+		if got != want {
+			c.Different = append(c.Different, fmt.Sprintf("%s: %s, the plan's %s", what, cmp.Or(got, "none"), cmp.Or(want, "none")))
+		}
+	}
+	gb := map[string]RecoveryBucket{}
+	for _, b := range got.Settings.Buckets {
+		gb[b.Name] = b
+	}
+	for _, b := range p.Settings.Buckets {
+		x, ok := gb[b.Name]
+		if !ok {
+			c.Missing = append(c.Missing, "bucket "+b.Name)
+			continue
+		}
+		diff("bucket "+b.Name+" created", x.Created.Format(time.RFC3339Nano), b.Created.Format(time.RFC3339Nano))
+		diff("bucket "+b.Name+" versioning", fmt.Sprint(x.Versioning), fmt.Sprint(b.Versioning))
+		diff("bucket "+b.Name+" lifecycle", recoveryShort(x.Lifecycle), recoveryShort(b.Lifecycle))
+	}
+	go_ := map[string]RecoveryOwner{}
+	for _, o := range got.Settings.Owners {
+		go_[o.ID] = o
+	}
+	for _, o := range p.Settings.Owners {
+		x, ok := go_[o.ID]
+		if !ok {
+			c.Missing = append(c.Missing, "owner "+o.Name)
+			continue
+		}
+		diff("owner "+o.Name, x.State+" "+strings.Join(x.Buckets, ","), o.State+" "+strings.Join(o.Buckets, ","))
+	}
+	diff("tier policy", recoveryShort(got.Settings.TierPolicy), recoveryShort(p.Settings.TierPolicy))
+	prot := func(x *RecoveryProtection) string {
+		if x == nil {
+			return ""
+		}
+		return fmt.Sprintf("k=%d m=%d domains=%d", x.K, x.M, x.Domains)
+	}
+	diff("protection", prot(got.Settings.Protection), prot(p.Settings.Protection))
+	c.Different = slices.DeleteFunc(c.Different, func(d string) bool {
+		for _, a := range accept {
+			if strings.HasPrefix(d, a+":") {
+				c.Accepted = append(c.Accepted, d)
+				return true
+			}
+		}
+		return false
+	})
+	c.Same = len(c.Missing) == 0 && len(c.Different) == 0
+	return c
+}
+
+// recoveryShort names a setting by its SHA-256, which is enough to tell two apart.
+func recoveryShort(x string) string {
+	if x == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(x))
+	return "sha256:" + hex.EncodeToString(sum[:6])
+}
+
+func checkRecovery(planFile, dir string, accept ...string) (RecoveryCheck, error) {
+	p, err := readRecoveryPlan(planFile)
+	if err != nil {
+		return RecoveryCheck{}, err
+	}
+	s, err := OpenStoreShared(dir)
+	if err != nil {
+		return RecoveryCheck{}, err
+	}
+	got, err := s.recoveryState()
+	if cerr := s.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return RecoveryCheck{}, err
+	}
+	return p.compare(got, accept...), nil
+}
+
+// ---- restoring ----
+
+type recoveryOptions struct {
+	Archives    []string
+	Domains     []string // the source's domains, to restore from
+	Protect     []string // domains for the new store
+	Unprotected bool
+}
+
+type recoveryMark struct {
+	Plan string `json:"plan_sha256"`
+}
+
+// runRecovery restores the plan's store into dest, which must not exist.
+func runRecovery(planFile, dest string, o recoveryOptions) (c RecoveryCheck, err error) {
+	start := time.Now()
+	defer func() { c.Ms = msSince(start) }()
+	p, err := readRecoveryPlan(planFile)
+	if err != nil {
+		return c, err
+	}
+	if (len(o.Archives) > 0) == (len(o.Domains) > 0) {
+		return c, recErr("give archives or the source's domains, one of them")
+	}
+	if dest, err = filepath.Abs(dest); err != nil {
+		return c, err
+	}
+	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+		return c, recErr("%s exists", dest)
+	}
+	stage := dest + recoveryStageExt
+	dir := filepath.Join(stage, "store")
+	mark := filepath.Join(stage, recoveryMarker)
+	switch b, err := os.ReadFile(mark); {
+	case err == nil:
+		var m recoveryMark
+		if json.Unmarshal(b, &m) != nil || m.Plan != p.Sum {
+			return c, recErr("%s is the staging directory of another recovery: finish that one, or remove it", stage)
+		}
+	case !os.IsNotExist(err):
+		return c, err
+	default:
+		if _, err := os.Lstat(stage); err == nil {
+			return c, recErr("%s exists and is no staging directory of a recovery", stage)
+		}
+		if err := os.MkdirAll(stage, 0o755); err != nil {
+			return c, err
+		}
+		b, _ := json.Marshal(recoveryMark{p.Sum})
+		if err := writeFileDurable(stage, mark, b); err != nil {
+			return c, err
+		}
+		if err := syncDir(filepath.Dir(stage)); err != nil {
+			return c, err
+		}
+	}
+	// The sources.
+	if len(o.Domains) > 0 {
+		c.Sources = append(c.Sources, "domains")
+		if _, err := os.Lstat(dir); os.IsNotExist(err) {
+			_, vr, err := protectRestore(context.Background(), o.Domains, "", dir)
+			if err != nil {
+				return c, err
+			}
+			if !vr.OK() {
+				return c, recErr("the store restored from the domains does not verify: %+v", vr.Issues)
+			}
+		}
+	} else {
+		res, err := importArchiveFiles(dir, o.Archives, nil)
+		if err != nil {
+			return c, err
+		}
+		c.ChunksIn, c.ChunksAgain = res.ChunksImported, res.ChunksReused
+		for _, a := range o.Archives {
+			c.Sources = append(c.Sources, filepath.Base(a))
+		}
+	}
+	fireTestHook(hookRecoveryStage)
+	// The settings.
+	applied, rehomed, err := p.applySettings(dir, o)
+	c.Applied, c.Rehomed = applied, rehomed
+	if err != nil {
+		return c, err
+	}
+	var accept []string
+	if o.Unprotected {
+		accept = append(accept, "protection")
+	}
+	chk, err := checkRecovery(planFile, dir, accept...)
+	if err != nil {
+		return c, err
+	}
+	chk.Applied, chk.Rehomed, chk.Sources, chk.ChunksIn, chk.ChunksAgain = c.Applied, c.Rehomed, c.Sources, c.ChunksIn, c.ChunksAgain
+	c = chk
+	if !c.Same {
+		return c, recErr("the store in %s differs from the plan; it stays there", stage)
+	}
+	if err := os.Rename(dir, dest); err != nil {
+		return c, err
+	}
+	if err := syncDir(filepath.Dir(dest)); err != nil {
+		return c, err
+	}
+	return c, os.RemoveAll(stage)
+}
+
+// applySettings sets on the restored store what the sources did not bring. A source's value that is not the plan's is left for
+// the check to report.
+func (p *RecoveryPlan) applySettings(dir string, o recoveryOptions) (applied, rehomed []string, err error) {
+	set := &p.Settings
+	if set.TierPolicy != "" {
+		tp, err := loadTierPolicy(dir)
+		if err != nil {
+			return applied, rehomed, err
+		}
+		if len(tp.rules) == 0 {
+			if err := json.Unmarshal([]byte(set.TierPolicy), &tp.rules); err != nil {
+				return applied, rehomed, recErr("tier policy: %v", err)
+			}
+			if err := saveTierPolicy(dir, tp); err != nil {
+				return applied, rehomed, err
+			}
+			applied = append(applied, "tier policy")
+		}
+	}
+	s, err := openStoreWith(dir, true, true, false)
+	if err != nil {
+		return applied, rehomed, err
+	}
+	defer func() {
+		if cerr := s.Close(); err == nil {
+			err = cerr
+		}
+	}()
+	for _, b := range set.Buckets {
+		if s.HeadBucket(b.Name) != nil {
+			if err := s.submitSerialMutation(func() error { return s.createBucketAt(b.Name, b.Created) }); err != nil {
+				return applied, rehomed, err
+			}
+			applied = append(applied, "bucket "+b.Name)
+		}
+		if b.Versioning && !s.keepsVersions(b.Name) {
+			if err := s.KeepVersions(b.Name); err != nil {
+				return applied, rehomed, err
+			}
+			applied = append(applied, "versioning of "+b.Name)
+		}
+		if l, err := s.lifecycleOf(b.Name); err != nil {
+			return applied, rehomed, err
+		} else if b.Lifecycle != "" && l == nil {
+			l, err := parseLifecycleJSON([]byte(b.Lifecycle))
+			if err != nil {
+				return applied, rehomed, recErr("rules of %s: %v", b.Name, err)
+			}
+			if err := s.SetLifecycle(b.Name, l); err != nil {
+				return applied, rehomed, err
+			}
+			applied = append(applied, "lifecycle of "+b.Name)
+		}
+	}
+	for _, ow := range set.Owners {
+		if ow.State != ownerAttached {
+			continue
+		}
+		ok, err := s.ownRehome(ow.ID)
+		if err != nil {
+			return applied, rehomed, err
+		}
+		if ok {
+			rehomed = append(rehomed, ow.Name)
+		}
+	}
+	if pr := set.Protection; pr != nil {
+		if c, err := readProtectConfig(dir); err == nil && c != nil {
+			return applied, rehomed, nil // the domains brought it
+		} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return applied, rehomed, err
+		}
+		if pr.Domains > 0 && len(o.Protect) == 0 {
+			return applied, rehomed, nil // reported by the check, unless accepted
+		}
+		if err := s.Close(); err != nil {
+			return applied, rehomed, err
+		}
+		perr := protectInit(dir, protInitOptions{K: pr.K, M: pr.M, Domains: o.Protect, SharedDevice: pr.Shared})
+		if s, err = openStoreWith(dir, true, true, false); err != nil {
+			return applied, rehomed, err
+		}
+		if perr != nil {
+			return applied, rehomed, perr
+		}
+		applied = append(applied, "protection")
+		if len(o.Protect) > 0 {
+			if _, err := s.protectSync(context.Background(), 0, nil, nil); err != nil {
+				return applied, rehomed, err
+			}
+		}
+	}
+	return applied, rehomed, nil
+}
+
+// ownRehome attaches to this store an owner that is attached to another one, when every bucket it holds is here with its creation
+// instant: they came back with a whole store. Otherwise it changes nothing; attach from a checkpoint is for that (`owner attach`).
+func (s *Store) ownRehome(id string) (bool, error) {
+	w := &s.owners
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	defer s.beginOp()()
+	if err := s.ownLoad(); err != nil {
+		return false, err
+	}
+	o, err := s.ownPick(id)
+	if err != nil || s.ownHere(o) || o.rec.State != ownerAttached {
+		return false, nil
+	}
+	keys, rows := s.ownRows(o, "bucket")
+	for _, k := range keys {
+		if !s.ownLive(k, rows[k]) {
+			return false, nil
+		}
+	}
+	return true, s.ownSetState(o, ownerAttached, nil)
+}
+
+// ---- the command ----
+
+const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+  plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+         and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
+  run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+         restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+         plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+  check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings`
+
+func runRecoveryCmd(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, recoveryUsage); os.Exit(2) }
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %s\n", strings.TrimPrefix(err.Error(), "recovery: "))
+			os.Exit(1)
+		}
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	f := flag.NewFlagSet("recovery "+args[0], flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), recoveryUsage) }
+	dir := f.String("store", "", "")
+	plan := f.String("plan", "", "")
+	out := f.String("out", "", "")
+	unprotected := f.Bool("unprotected", false, "")
+	var domains, protect stringsFlag
+	f.Var(&domains, "domain", "")
+	f.Var(&protect, "protect-domain", "")
+	f.Parse(args[1:])
+	switch args[0] {
+	case "plan":
+		if *dir == "" || *out == "" || *plan != "" {
+			usage()
+		}
+		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
+		fail(err)
+		b, err := p.seal()
+		fail(err)
+		fail(writeFileDurable(filepath.Dir(*out), *out, append(b, '\n')))
+		volPrint(struct {
+			Plan      string   `json:"plan_sha256"`
+			Roots     int      `json:"roots"`
+			Sources   int      `json:"sources"`
+			Uncovered []string `json:"uncovered,omitempty"`
+			FromPlan  []string `json:"from_the_plan,omitempty"`
+		}{p.Sum, len(p.Roots), len(p.Sources), p.Uncovered, p.FromPlan})
+	case "run":
+		if *plan == "" || *dir == "" {
+			usage()
+		}
+		c, err := runRecovery(*plan, *dir, recoveryOptions{Archives: f.Args(), Domains: domains, Protect: protect, Unprotected: *unprotected})
+		volPrint(c)
+		fail(err)
+	case "check":
+		if *plan == "" || *dir == "" || f.NArg() > 0 {
+			usage()
+		}
+		var accept []string
+		if *unprotected {
+			accept = append(accept, "protection")
+		}
+		c, err := checkRecovery(*plan, *dir, accept...)
+		fail(err)
+		volPrint(c)
+		if !c.Same {
+			os.Exit(1)
+		}
+	default:
+		usage()
+	}
+}
+
+// =============================================================================
 // 16zs. Object versions for S3 clients (DF196)
 //
 // The store has always retained what an overwrite, a completed upload or a delete replaces (section 7c). A bucket whose
@@ -315471,6 +316314,8 @@ func main() {
 		runBudgets(args)
 	case "lifecycle":
 		runLifecycleCLI(args)
+	case "recovery":
+		runRecoveryCmd(args)
 	case "changes":
 		runChanges(args)
 	case "transaction":
