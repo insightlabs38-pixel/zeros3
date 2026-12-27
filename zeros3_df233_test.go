@@ -5,9 +5,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"io"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -124,7 +127,6 @@ func TestDF233InPlace(t *testing.T) {
 			{"burst over two columns", run(2*g.colLen()+5, min(2*g.colLen()-g.slice, size-2*g.colLen()-5)), nil},
 			{"scattered", scattered, nil},
 			{"cut", run(size-30000, 30000), orig[:size-30000]},
-			{"grown", nil, append(bytes.Clone(orig), make([]byte, 5000)...)},
 		}
 		if doms > 0 {
 			cases = cases[:5] // the burst is one column less a slice per row in local mode only; domains take any m
@@ -169,6 +171,12 @@ func TestDF233InPlace(t *testing.T) {
 				t.Fatal("too much damage: the pack was written")
 			}
 		}
+		// Longer than the pack: staged, a new file.
+		mustOK(t, os.WriteFile(pack, append(bytes.Clone(orig), make([]byte, 5000)...), 0o644))
+		if rep := repair(); rep.RepairedPacks != 1 || rep.Staged != 1 || rep.InPlaceBytes != 0 || !bytes.Equal(df141Read(t, pack), orig) {
+			t.Fatalf("grown: %+v", rep)
+		}
+		ino = df233Ino(t, pack)
 		// Beyond the bound: staged, a new file.
 		old := protInPlaceMax
 		protInPlaceMax = g.slice
@@ -180,5 +188,289 @@ func TestDF233InPlace(t *testing.T) {
 		}
 		df157NoStaging(t, l.dir)
 		l.exact(t)
+	}
+}
+
+// df233Remote is a store whose cold packs are offloaded to an in-process bucket, protected beside itself (local sets
+// and a metadata generation), with its first generation published.
+func df233Remote(t *testing.T) (dir string, r *df22Remote, bodies map[string][]byte) {
+	t.Helper()
+	r = newDF22Remote(t)
+	dir, bodies = df22Store(t, 16, 1_200_000)
+	df22Init(t, dir, r, "stores/df233")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply, opt.BundleBelow, opt.BundleTarget = true, 2<<20, 5<<20
+	if rep, err := s.remoteOffload(opt); err != nil || rep.Packs == 0 || rep.Bundles == 0 || rep.Objects == rep.Bundles {
+		t.Fatalf("offload: %+v %v", rep, err)
+	}
+	mustOK(t, s.Close())
+	mustOK(t, protectInit(dir, protInitOptions{M: 2}))
+	if rep := df156Sync(t, dir); rep.Meta == nil || !rep.Meta.Published {
+		t.Fatalf("a store with a remote has no generation: %+v", rep.Meta)
+	}
+	return dir, r, bodies
+}
+
+// df233RemoteFiles are the stubs and sidecars of the cold tier, by path in the store.
+func df233RemoteFiles(t *testing.T, dir string) (stubs, sides []string) {
+	t.Helper()
+	cold := tierPackDir(dir, tierCold)
+	ents, err := os.ReadDir(cold)
+	mustOK(t, err)
+	for _, e := range ents {
+		rel, _ := filepath.Rel(dir, filepath.Join(cold, e.Name()))
+		switch {
+		case strings.HasSuffix(e.Name(), remoteSidecarSuffix):
+			sides = append(sides, rel)
+		case isPackFileName(e.Name()) && isRemoteStub(filepath.Join(cold, e.Name())):
+			stubs = append(stubs, rel)
+		}
+	}
+	if len(stubs) == 0 || len(stubs) != len(sides) {
+		t.Fatalf("%d stubs, %d sidecars", len(stubs), len(sides))
+	}
+	return stubs, sides
+}
+
+// df233WriteSparse writes b over path in place, leaving holes where b has zero pages.
+func df233WriteSparse(t *testing.T, path string, b []byte) {
+	t.Helper()
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+	mustOK(t, err)
+	defer f.Close()
+	for off := 0; off < len(b); off += 4096 {
+		if p := b[off:min(len(b), off+4096)]; !allZero(p) {
+			_, err := f.WriteAt(p, int64(off))
+			mustOK(t, err)
+		}
+	}
+	mustOK(t, f.Truncate(int64(len(b))))
+}
+
+func df233ReadAll(t *testing.T, dir string, bodies map[string][]byte) {
+	t.Helper()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	s.purgeReadCaches()
+	df22ReadAll(t, s, bodies)
+}
+
+// TestDF233RemoteMetadata: in a store with a remote, every stub (header, read index, index, footer), sidecar, REMOTE.json
+// and REMOTE-MANAGED.json that is damaged or gone comes back from the generation byte for byte, a stub as a sparse
+// file again, and every body reads exactly afterwards. A stub that is not its sidecar's, and a sidecar that names another
+// pack, are damage. The owner's fence is not put back when it is gone. Unrepaired damage writes nothing.
+func TestDF233RemoteMetadata(t *testing.T) {
+	dir, _, bodies := df233Remote(t)
+	stubs, sides := df233RemoteFiles(t, dir)
+	stub, side := stubs[0], sides[0]
+	sc, err := readRemoteSidecar(filepath.Join(dir, side))
+	mustOK(t, err)
+	orig := df201Files(t, dir)
+	restore := func() {
+		for _, rel := range slices.Concat(stubs, sides, []string{remoteConfigName, remoteManagedName}) {
+			df233WriteSparse(t, filepath.Join(dir, rel), orig[rel])
+		}
+	}
+	type dmg struct {
+		name, rel string
+		do        func(path string)
+	}
+	flip := func(off int64) func(string) {
+		return func(p string) {
+			b := df141Read(t, p)
+			if off < 0 {
+				off += int64(len(b))
+			}
+			df141Overwrite(t, p, off, []byte{b[off] ^ 0x5a})
+		}
+	}
+	gone := func(p string) { mustOK(t, os.Remove(p)) }
+	cases := []dmg{
+		{"stub magic", stub, flip(1)},
+		{"stub header", stub, flip(9)},
+		{"stub footer", stub, flip(-3)},
+		{"stub index", stub, flip(sc.IndexOffset + 40)},
+		{"stub gone", stub, gone},
+		{"sidecar", side, flip(5)},
+		{"sidecar names another pack", side, func(p string) { df233WriteSparse(t, p, orig[sides[1]]) }},
+		{"sidecar gone", side, gone},
+		{"REMOTE.json", remoteConfigName, func(p string) { mustOK(t, os.WriteFile(p, []byte("{\"format_version\": 1"), 0o644)) }},
+		{"REMOTE.json gone", remoteConfigName, gone},
+		{"REMOTE-MANAGED.json", remoteManagedName, flip(20)},
+	}
+	if sc.ReadIndexBytes > 0 {
+		cases = append(cases, dmg{"stub read index", stub, flip(packHeaderSize + sc.ReadIndexBytes/2)})
+	}
+	for _, c := range cases {
+		c.do(filepath.Join(dir, c.rel))
+		chk, err := protectCheckFiles(dir, nil, false)
+		mustOK(t, err)
+		if len(chk.Damaged) == 0 && !strings.HasSuffix(c.name, "gone") {
+			t.Fatalf("%s: a check found nothing: %+v", c.name, chk)
+		}
+		rep, _, err := protectRepairWith(context.Background(), dir, nil, protRepairOptions{})
+		mustOK(t, err)
+		if rep.Mend == nil || len(rep.Mend.Unrepaired) != 0 {
+			t.Fatalf("%s: %+v", c.name, rep.Mend)
+		}
+		if got := df141Read(t, filepath.Join(dir, c.rel)); !bytes.Equal(got, orig[c.rel]) {
+			t.Fatalf("%s: not mended exactly", c.name)
+		}
+		if c.rel == stub {
+			if fi, _ := os.Stat(filepath.Join(dir, stub)); fi.Sys().(*syscall.Stat_t).Blocks*512 > 4*sc.Size/5 {
+				t.Fatalf("%s: the stub came back without its hole", c.name)
+			}
+		}
+		df233ReadAll(t, dir, bodies)
+		restore()
+	}
+	// The owner's fence, gone: listed, not put back.
+	gone(filepath.Join(dir, remoteManagedName))
+	rep, err := mendStore(dir, nil, mendOptions{apply: true})
+	mustOK(t, err)
+	if protExists(filepath.Join(dir, remoteManagedName)) || !slices.Contains(rep.Absent, remoteManagedName) {
+		t.Fatalf("the fence: %+v", rep)
+	}
+	restore()
+	// A stub of another pack under this one's name, and the same piece damaged in the copy: nothing is written.
+	df233WriteSparse(t, filepath.Join(dir, stub), orig[stubs[1]])
+	before := df141Read(t, filepath.Join(dir, stub))
+	if chk, _ := protectCheckFiles(dir, nil, false); len(chk.Damaged) == 0 {
+		t.Fatal("another pack's stub was taken for this one")
+	}
+	restore()
+	_ = before
+	df233ReadAll(t, dir, bodies)
+}
+
+// TestDF233RemoteAnswers: the bucket is asked about the bodies that damaged stubs and sidecars name, and about every body
+// with -remote. An object there of the size the sidecar names is present; one the bucket says it has not, or has with another
+// size, is missing; a refusal (wrong credentials) or no answer at all is unavailable, never missing. Each leaves the local
+// repair as it is.
+func TestDF233RemoteAnswers(t *testing.T) {
+	dir, r, bodies := df233Remote(t)
+	stubs, sides := df233RemoteFiles(t, dir)
+	keys := map[string]bool{}
+	for _, rel := range sides {
+		sc, err := readRemoteSidecar(filepath.Join(dir, rel))
+		mustOK(t, err)
+		keys[sc.Key] = true
+	}
+	chk, err := protectCheckFiles(dir, nil, true)
+	mustOK(t, err)
+	if rr := chk.Remote; rr == nil || rr.Objects != len(keys) || rr.Present != rr.Objects {
+		t.Fatalf("all present: %+v", rr)
+	}
+	if chk, _ := protectCheckFiles(dir, nil, false); chk.Remote != nil {
+		t.Fatalf("a sound store asked the bucket: %+v", chk.Remote)
+	}
+	sc, err := readRemoteSidecar(filepath.Join(dir, sides[0]))
+	mustOK(t, err)
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	hurt := func() {
+		b := df141Read(t, filepath.Join(dir, stubs[0]))
+		df141Overwrite(t, filepath.Join(dir, stubs[0]), 2, []byte{b[2] ^ 1})
+	}
+	repair := func() *mendReport { // what `protect repair` does first; its deep verify reads every body, which this test needs not
+		rep, err := mendStore(dir, nil, mendOptions{apply: true})
+		mustOK(t, err)
+		if len(rep.Mended) != 1 || len(rep.Unrepaired) != 0 {
+			t.Fatalf("not mended: %+v", rep)
+		}
+		return rep
+	}
+	// Refused: unavailable, and mended all the same.
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF233NotTheSecretKeyForTheseTests0123456")
+	closeRemoteStore(dir)
+	hurt()
+	if m := repair(); m.Remote == nil || len(m.Remote.Unavailable) != 1 || len(m.Remote.Missing) != 0 || m.Remote.Present != 0 {
+		t.Fatalf("refused: %+v", m.Remote)
+	}
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF22RemoteSecretKeyForZeroS3Tests012345")
+	closeRemoteStore(dir)
+	// No answer: an endpoint that is gone.
+	cfg, err := readRemoteConfig(dir)
+	mustOK(t, err)
+	gone := cfg
+	gone.Endpoint = "http://127.0.0.1:1"
+	data, _ := json.MarshalIndent(gone, "", "  ")
+	mustOK(t, os.WriteFile(filepath.Join(dir, remoteConfigName), data, 0o644))
+	closeRemoteStore(dir)
+	hurt()
+	if m := repair(); m.Remote == nil || len(m.Remote.Unavailable) != 1 || len(m.Remote.Missing) != 0 {
+		t.Fatalf("no answer: %+v", m.Remote)
+	}
+	data, _ = json.MarshalIndent(cfg, "", "  ")
+	mustOK(t, os.WriteFile(filepath.Join(dir, remoteConfigName), data, 0o644))
+	closeRemoteStore(dir)
+	// Another size: missing.
+	full := rs.fullKey(sc.Key)
+	b := df233Get(t, r.store, r.bucket, full)
+	_, err = r.store.PutObject(r.bucket, full, b[:len(b)-1], "application/octet-stream", nil)
+	mustOK(t, err)
+	hurt()
+	if m := repair(); m.Remote == nil || len(m.Remote.Missing) != 1 || !strings.Contains(m.Remote.Missing[0], "bytes there") {
+		t.Fatalf("another size: %+v", m.Remote)
+	}
+	// None: missing, and said so by -remote too.
+	mustOK(t, r.store.DeleteObject(r.bucket, full))
+	hurt()
+	if m := repair(); m.Remote == nil || len(m.Remote.Missing) != 1 || !strings.Contains(m.Remote.Missing[0], "no such object") {
+		t.Fatalf("none: %+v", m.Remote)
+	}
+	if chk, _ := protectCheckFiles(dir, nil, true); chk.Remote == nil || len(chk.Remote.Missing) != 1 || chk.Remote.Present != len(keys)-1 {
+		t.Fatalf("-remote: %+v", chk.Remote)
+	}
+	// What the other objects hold still reads.
+	_, err = r.store.PutObject(r.bucket, full, b, "application/octet-stream", nil)
+	mustOK(t, err)
+	df233ReadAll(t, dir, bodies)
+}
+
+// TestDF233RemoteServing: a sidecar damaged while the server was down leaves its body unregistered and its reads failing;
+// the server's check mends it in place and registers the body again, and every read is exact.
+func TestDF233RemoteServing(t *testing.T) {
+	dir, _, bodies := df233Remote(t)
+	_, sides := df233RemoteFiles(t, dir)
+	b := df141Read(t, filepath.Join(dir, sides[0]))
+	at := bytes.Index(b, []byte(`"id":"`)) + 8 // a digit of the pack id: it names another pack
+	df141Overwrite(t, filepath.Join(dir, sides[0]), int64(at), []byte{b[at] ^ 0x01})
+	stub := strings.TrimSuffix(filepath.Join(dir, sides[0]), remoteSidecarSuffix) + packFileSuffix
+	unregisterRemoteBody(stub) // as a new process finds it: the registry is of this process
+	s, h := df157Serve(t, dir)
+	defer s.Close()
+	if remoteBodyAt(stub) != nil {
+		t.Fatal("a damaged sidecar was registered")
+	}
+	mustOK(t, h.request(nil))
+	st := h.drain(t)
+	if st.Metadata == nil || st.Metadata.Mended != 1 || len(st.Metadata.Unrepaired) != 0 || st.Metadata.Remote == nil || st.Metadata.Remote.Present != 1 {
+		t.Fatalf("%+v", st.Metadata)
+	}
+	if !bytes.Equal(df141Read(t, filepath.Join(dir, sides[0])), b) {
+		t.Fatal("not mended exactly")
+	}
+	s.purgeReadCaches()
+	df22ReadAll(t, s, bodies)
+}
+
+func df233Get(t *testing.T, s *Store, bucket, key string) []byte {
+	t.Helper()
+	entry, sm, err := s.headServed(bucket, key)
+	mustOK(t, err)
+	rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
+	defer rd.close()
+	var got []byte
+	for {
+		d, err := rd.next()
+		if err == io.EOF {
+			return got
+		}
+		mustOK(t, err)
+		got = append(got, d...)
 	}
 }

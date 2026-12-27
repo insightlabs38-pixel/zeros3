@@ -76848,6 +76848,15 @@ func probeRemoteStub(path string) (stub, exists bool, err error) {
 	return string(m[:]) == remoteStubMagic, true, nil
 }
 
+// registerRemoteBodies registers the stubs of the cold tier again, after a sidecar or stub was mended under a serving store
+// (DF233): an unreadable sidecar left its body unregistered.
+func (s *Store) registerRemoteBodies() {
+	dir := tierPackDir(s.root, tierCold)
+	if ents, err := os.ReadDir(dir); err == nil {
+		registerRemoteDir(s.root, dir, ents)
+	}
+}
+
 // registerRemoteDir registers the live stubs of one packs directory (whose
 // entries the caller listed) and forgets any it registered earlier that are
 // gone. A sidecar beside a full pack (an offload that stopped before its
@@ -191247,7 +191256,7 @@ const (
 // and is itself checked. The pack with those slices in place must then prove to be its id as a whole (the same proof as
 // protPackSound) before anything is written: reconstructable is not yet verified. Only then, holding what lock returns
 // (which keeps retirement and offload away and ends when the returned function is called), are the failed slices
-// written over the same inode, the file is cut to the pack's size, fsynced, and every written slice read back to its
+// written over the same inode, fsynced, and every written slice read back to its
 // digest: durable. A slice that proves itself is never written, so a crash or a failed write leaves at most the damage
 // that was there, and readers that hold the file see the repaired bytes. It returns the slices and bytes written;
 // errProtNotInPlace when the caller must stage (digests unknown, too much damage, the file cannot be written).
@@ -191265,6 +191274,9 @@ func protMendInPlace(r *protReader, path string, lock func() (func(), error)) (i
 		return 0, 0, fmt.Errorf("%w: %v", errProtNotInPlace, err)
 	}
 	defer f.Close()
+	if fi, err := f.Stat(); err != nil || fi.Size() > r.g.size {
+		return 0, 0, cmp.Or(err, errProtNotInPlace) // more than the pack: rare, and staged
+	}
 	v := &protFixView{f: f, r: r, good: map[[2]int]bool{}, fix: map[[2]int][]byte{}}
 	entries, sum, err := readPackLayout(v, r.g.size)
 	if err == nil && hex.EncodeToString(sum[:]) != r.id {
@@ -191295,7 +191307,7 @@ func protMendInPlace(r *protReader, path string, lock func() (func(), error)) (i
 	if err != nil {
 		return 0, 0, err
 	}
-	if len(v.fix) == 0 && fi.Size() == r.g.size {
+	if len(v.fix) == 0 {
 		return 0, 0, nil // sound now: what failed was a read
 	}
 	fireTestHook(hookMendPackProven)
@@ -191317,11 +191329,6 @@ func protMendInPlace(r *protReader, path string, lock func() (func(), error)) (i
 		}
 		written += int64(len(v.fix[at]))
 		fireTestHook(hookMendPackWritten)
-	}
-	if fi.Size() > r.g.size {
-		if err := f.Truncate(r.g.size); err != nil {
-			return 0, written, err
-		}
 	}
 	if err := f.Sync(); err != nil {
 		return 0, written, fmt.Errorf("protect: syncing the repaired pack: %w", err)
@@ -191595,6 +191602,7 @@ func (s *Store) protRebuildPack(ps *protSet, p *protPlaces, rep *protRepairRepor
 type protRepairOptions struct {
 	Domains []string // where the generation is, if PROTECT.json no longer says so
 	Missing bool     // put back roots that are gone (section 16j3)
+	Remote  bool     // ask the bucket about every offloaded body (DF233)
 }
 
 // protectRepairGone puts back content outside packs that is gone, for a store whose live closure is not whole. If that does not make it
@@ -191658,7 +191666,7 @@ func protectRepair(ctx context.Context, root string, only map[string]bool) (prot
 
 func protectRepairWith(ctx context.Context, root string, only map[string]bool, o protRepairOptions) (rep protRepairReport, vr VerifyResult, err error) {
 	if only == nil {
-		if rep.Mend, err = mendStore(root, o.Domains, mendOptions{apply: true, missing: o.Missing}); err != nil && !errors.Is(err, errMendNoSource) {
+		if rep.Mend, err = mendStore(root, o.Domains, mendOptions{apply: true, missing: o.Missing, remote: o.Remote}); err != nil && !errors.Is(err, errMendNoSource) {
 			rep.MendError = err.Error() // a generation that cannot be read may be written anew below
 		}
 	}
@@ -191904,6 +191912,7 @@ func runProtect(args []string) {
 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
+	remote := flags.Bool("remote", false, "check, repair: ask the bucket about every offloaded body, not only those whose stub or sidecar was damaged or gone (ZEROS3_REMOTE_* credentials)")
 	flags.Parse(args[1:])
 	if *root == "" || flags.NArg() != 0 {
 		log.Fatal("zeros3: protect requires -store")
@@ -191941,13 +191950,13 @@ func runProtect(args []string) {
 		var rep protRepairReport
 		fail(protectRepairFiles(ctx, *root, only, false, &rep))
 		if only == nil {
-			rep.Mend, err = protectCheckFiles(*root, domains)
+			rep.Mend, err = protectCheckFiles(*root, domains, *remote)
 			if err != nil && !errors.Is(err, errMendNoSource) {
 				rep.MendError = err.Error()
 			}
 		}
 		print(rep)
-		if rep.MendError != "" || rep.Mend != nil && len(rep.Mend.Damaged) > 0 {
+		if rep.MendError != "" || rep.Mend != nil && (len(rep.Mend.Damaged) > 0 || rep.Mend.Remote != nil && rep.Mend.Remote.Present < rep.Mend.Remote.Objects) {
 			os.Exit(1)
 		}
 		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 || rep.Meta != nil && len(rep.Meta.Damaged)+len(rep.Meta.Unavailable) > 0 {
@@ -191976,7 +191985,7 @@ func runProtect(args []string) {
 		}
 	case "repair":
 		start := time.Now()
-		rep, vr, err := protectRepairWith(ctx, *root, only, protRepairOptions{Domains: domains, Missing: *missing})
+		rep, vr, err := protectRepairWith(ctx, *root, only, protRepairOptions{Domains: domains, Missing: *missing, Remote: *remote})
 		fail(err)
 		print(map[string]any{"repair": rep, "deep_verify_ok": vr.OK(), "seconds": time.Since(start).Seconds()})
 		if !vr.OK() || len(rep.Unrecoverable) > 0 || rep.Mend != nil && len(rep.Mend.Unrepaired) > 0 {
@@ -192007,8 +192016,12 @@ func runProtect(args []string) {
 // snapshots, volume and tree roots with their flush logs, manifests, authority bodies and groups, representation
 // roots, tier policy, PROTECT.json. Payload outside packs: loose chunks and open segments. Left out because it is
 // rebuilt or holds nothing: namespace checkpoints, locators, similarity index, caches, the ack watermark (it speaks of
-// this file system), locks, staging, quarantined bytes. An entry of an unknown kind refuses the generation, and so does
-// a remote (its bodies live in a bucket under the managed backup's protection).
+// this file system), locks, staging, quarantined bytes. An entry of an unknown kind refuses the generation.
+//
+// A store with a remote (DF233): REMOTE.json, REMOTE-MANAGED.json, every sidecar (live and retired) and every stub are
+// covered files. A stub is the local part of an offloaded pack, its header, read index and the pack's index and footer
+// around a hole that stays a hole in the copy; the bodies themselves live in the bucket under the managed backup's
+// protection, as before.
 //
 // One moment, beside writers. The caller holds the maintenance lock, so nothing is collected, sealed, folded or
 // moved. Everything a root names is durable before the root, so roots are read before what they name: snapshots,
@@ -192060,8 +192073,11 @@ func protMetaClass(rel string) (why string, ok bool) {
 	base := rel[strings.LastIndexByte(rel, '/')+1:]
 	switch top {
 	case "FORMAT.json", tierPolicyFileName, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
-		segDirName, "bodies", "representations", fileTreesDir, "tiers", "packs":
+		segDirName, "bodies", "representations", fileTreesDir, "tiers", "packs", remoteConfigName, remoteManagedName:
 		if (top == "packs" || top == "tiers" && strings.Contains(rel, "/packs/")) && base != "packs" {
+			if strings.HasSuffix(base, remoteSidecarSuffix) || strings.HasSuffix(base, remoteRetiredSuffix) {
+				return "", true // what names an offloaded body (DF233); its stub is judged by its magic (protCapture.walk)
+			}
 			return "derived", true // parity sidecars and the like; packs themselves are listed apart
 		}
 		return "", true
@@ -192738,6 +192754,7 @@ type protCapture struct {
 	ents    []protMetaEnt
 	leftOut map[string]string
 	started time.Time
+	remote  bool // the store has a remote: its packs may be stubs, which are files of their own here (DF233)
 }
 
 func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
@@ -192811,7 +192828,7 @@ func (c *protCapture) open(rel string, f *os.File) error {
 	}
 	// Section 16j3: only files that prove themselves replace what the last generation has of them.
 	if h == nil && rel != "FORMAT.json" {
-		why := mendJudge(rel, f, e.size, 0)
+		why := mendJudgeAt(c.root, rel, f, e.size, 0)
 		if o := c.old[rel]; errors.Is(why, errMendUnknown) && (o == nil || o.kind != protEntFile || rel == tierPolicyFileName || o.sameRows(&e)) {
 			why = nil
 		}
@@ -192877,8 +192894,12 @@ func (c *protCapture) walk(rel string, skip func(rel string) bool) error {
 		if skip != nil && skip(r) {
 			continue
 		}
-		if strings.HasSuffix(r, remoteSidecarSuffix) || strings.HasSuffix(r, remoteRetiredSuffix) {
-			return errProtMetaRemote
+		if c.remote && isPackFileName(e.Name()) && e.Type().IsRegular() && isRemoteStub(filepath.Join(c.root, r)) {
+			// A stub holds the index and footer of a body in a bucket: what a set holds for a local pack. Small on disk.
+			if err := c.file(r); err != nil {
+				return err
+			}
+			continue
 		}
 		if why, _ := protMetaClass(r); why != "" {
 			if top, _, _ := strings.Cut(r, "/"); top == "journal" {
@@ -192912,7 +192933,6 @@ func (c *protCapture) walk(rel string, skip func(rel string) bool) error {
 	return nil
 }
 
-var errProtMetaRemote = errors.New("protect: the store has a remote: its bodies live in a bucket, and `zeros3 remote backup create` protects them together with the metadata")
 
 // snapshots adds a directory of immutable files that clients add and delete at will.
 func (c *protCapture) snapshots(rel string) error {
@@ -193197,9 +193217,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 	known := map[string]bool{}
 	for _, e := range names {
 		name := e.Name()
-		if name == remoteManagedName || name == remoteConfigName {
-			return nil, errProtMetaRemote
-		}
+		c.remote = c.remote || name == remoteConfigName
 		why, ok := protMetaClass(name)
 		if !ok {
 			return nil, fmt.Errorf("protect: the store holds %q, which this build does not know how to protect", name)
@@ -193261,7 +193279,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 		}
 	}
 	// A feature is recorded before its first use, so the format read now fits what was read before.
-	for _, name := range []string{tierPolicyFileName, protConfigName, "FORMAT.json"} {
+	for _, name := range []string{tierPolicyFileName, remoteConfigName, remoteManagedName, protConfigName, "FORMAT.json"} {
 		if known[name] {
 			if err := c.file(name); err != nil {
 				return nil, err
@@ -193396,9 +193414,6 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 	cut, err := s.protectCapture(c)
 	rep.LeftOut = c.leftOut
 	switch {
-	case errors.Is(err, errProtMetaRemote):
-		rep.Unsupported = err.Error()
-		return stay("", nil)
 	case errors.Is(err, errProtMetaMoved):
 		return stay(err.Error(), nil)
 	case err != nil:
@@ -193419,9 +193434,8 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 	}
 	seen := map[string]bool{}
 	for _, f := range files {
-		if remoteBodyAt(f.path) != nil {
-			rep.Unsupported = errProtMetaRemote.Error()
-			return stay("", nil)
+		if remoteBodyAt(f.path) != nil || c.remote && isRemoteStub(f.path) {
+			continue // a stub: captured as a file (DF233)
 		}
 		rel, err := filepath.Rel(s.root, f.path)
 		if err != nil {
@@ -194401,7 +194415,11 @@ func mendMayDiffer(rel string) bool { return strings.HasPrefix(rel, "representat
 
 // mendJudge decides from a file's own bytes whether it is what was written under its name; an append-only one must be sound
 // up to need. errMendUnknown: they cannot tell.
-func mendJudge(rel string, r io.ReaderAt, size, need int64) error {
+func mendJudge(rel string, r io.ReaderAt, size, need int64) error { return mendJudgeAt("", rel, r, size, need) }
+
+// mendJudgeAt is mendJudge in the store at root, where a file may be judged with another one beside it (a stub with its
+// sidecar). With root "" such files are judged alone.
+func mendJudgeAt(root, rel string, r io.ReaderAt, size, need int64) error {
 	top, _, _ := strings.Cut(rel, "/")
 	base := filepath.Base(rel)
 	stem, ext := base, filepath.Ext(base)
@@ -194536,6 +194554,45 @@ func mendJudge(rel string, r io.ReaderAt, size, need int64) error {
 			_, err = decodeSealDesc(b)
 		}
 		return err
+	case rel == remoteConfigName: // replaced at will by `remote init`; what validates is what was written
+		b, err := whole(1 << 20)
+		if err != nil {
+			return err
+		}
+		var c remoteConfig
+		if err := json.Unmarshal(b, &c); err != nil {
+			return err
+		}
+		return c.validate()
+	case rel == remoteManagedName: // the owner's fence, rewritten at each registry write; sealed by its digest
+		b, err := whole(64 << 10)
+		if err != nil {
+			return err
+		}
+		var m remoteManaged
+		if err := openJSON(b, &m, &m.Sum); err != nil {
+			return err
+		}
+		return m.validate()
+	case strings.HasSuffix(base, remoteSidecarSuffix) || strings.HasSuffix(base, remoteRetiredSuffix): // written once, renamed once
+		b, err := whole(64 << 10)
+		if err != nil {
+			return err
+		}
+		var c remoteSidecar
+		if err := json.Unmarshal(b, &c); err != nil {
+			return err
+		}
+		if err := c.validate(); err != nil {
+			return err
+		}
+		id, _, _ := strings.Cut(base, ".")
+		if err := named(c.ID == id, nil); err != nil {
+			return err
+		}
+		return errMendUnknown // a valid sidecar may still name another place: it never changes
+	case isPackFileName(base) && (top == "packs" || top == "tiers"):
+		return mendJudgePack(root, rel, r, size)
 	case rel == protConfigName:
 		b, err := whole(1 << 20)
 		if err != nil {
@@ -194556,9 +194613,75 @@ func mendJudge(rel string, r io.ReaderAt, size, need int64) error {
 	return errMendUnknown
 }
 
+// mendJudgePack judges a file under a pack's name that a generation holds: a stub (DF233). Its header must be the stub's
+// form of a pack header, its index and footer must name its id, and its read index must be what its sidecar says. A
+// whole pack in its place (recalled since) proves itself by its index and is left alone: its body has its own set.
+func mendJudgePack(root, rel string, r io.ReaderAt, size int64) error {
+	var hdr [packHeaderSize]byte
+	if _, err := r.ReadAt(hdr[:], 0); err != nil {
+		return err
+	}
+	id := strings.TrimSuffix(filepath.Base(rel), packFileSuffix)
+	layout := func(rd io.ReaderAt) error {
+		_, sum, err := readPackLayout(rd, size)
+		if err == nil && hex.EncodeToString(sum[:]) != id {
+			err = errors.New("its index names another pack")
+		}
+		return err
+	}
+	if string(hdr[:4]) != remoteStubMagic {
+		if h, _ := stubPackHeader(append([]byte(remoteStubMagic), hdr[4:]...)); h != hdr {
+			return errors.New("it is neither a stub nor a pack")
+		}
+		return layout(r)
+	}
+	h, err := stubPackHeader(hdr[:])
+	if err != nil {
+		return err
+	}
+	if err := layout(stubHeaderReader{r, h}); err != nil {
+		return err
+	}
+	if root == "" {
+		return errMendUnknown
+	}
+	side, err := readRemoteSidecar(filepath.Join(root, strings.TrimSuffix(rel, packFileSuffix)+remoteSidecarSuffix))
+	if err != nil || side.ID != id {
+		return errMendUnknown // the sidecar is judged by itself; without it the read index cannot be
+	}
+	if side.Size != size {
+		return fmt.Errorf("it is %d bytes, its sidecar says %d", size, side.Size)
+	}
+	if n := side.ReadIndexBytes; n > 0 {
+		ri := make([]byte, n)
+		if _, err := r.ReadAt(ri, packHeaderSize); err != nil {
+			return err
+		}
+		if sum := sha256.Sum256(ri); hex.EncodeToString(sum[:]) != side.ReadIndexSHA256 {
+			return errors.New("its read index is not the one its sidecar names")
+		}
+	}
+	return nil
+}
+
+// stubHeaderReader reads a stub with the pack header it stands for in place of its own.
+type stubHeaderReader struct {
+	r   io.ReaderAt
+	hdr [packHeaderSize]byte
+}
+
+func (s stubHeaderReader) ReadAt(p []byte, off int64) (int, error) {
+	n, err := s.r.ReadAt(p, off)
+	if off < packHeaderSize {
+		copy(p, s.hdr[off:])
+	}
+	return n, err
+}
+
 // ---- the run --------------------------------------------------------------------------------------------------------
 
 type mendOptions struct {
+	remote  bool // ask the bucket about every offloaded body, not only about those whose stub or sidecar was damaged or gone
 	apply   bool
 	missing bool                  // put back roots that are gone
 	payload bool                  // and content that is gone (the live closure lacks something)
@@ -194579,7 +194702,10 @@ type mendReport struct {
 	// Absent are roots the generation has and the store has not. They were deleted since, or lost.
 	Absent   []string `json:"roots_deleted_or_lost,omitempty"`
 	Restored []string `json:"put_back,omitempty"`
-	Micros   int64    `json:"us"`
+	// Remote is what the bucket says of the bodies that damaged or lost stubs and sidecars name (all of them with -remote).
+	Remote *mendRemote `json:"remote,omitempty"`
+	Micros int64       `json:"us"`
+	asked  map[string]bool // sidecars, by path in the store
 	gone     []string // absent files that hold content
 	put      []string // all of Restored
 	broken   []string // paths of Damaged, all of them
@@ -194597,7 +194723,107 @@ func (rep *mendReport) list(to *[]string, s string) {
 func (rep *mendReport) damaged(rel, why string) {
 	rep.broken = append(rep.broken, rel)
 	rep.list(&rep.Damaged, rel+": "+why)
+	rep.ask(rel)
 }
+
+// ask notes the offloaded body that a stub or sidecar at rel stands for: after the local files the bucket is asked whether
+// it still has it.
+func (rep *mendReport) ask(rel string) {
+	base := filepath.Base(rel)
+	switch {
+	case strings.HasSuffix(base, remoteSidecarSuffix):
+	case isPackFileName(base) && strings.HasPrefix(rel, "tiers/"):
+		rel = strings.TrimSuffix(rel, packFileSuffix) + remoteSidecarSuffix
+	default:
+		return
+	}
+	if rep.asked == nil {
+		rep.asked = map[string]bool{}
+	}
+	rep.asked[rel] = true
+}
+
+// mendRemote tells the three ways an offloaded body can be: a local file that names it may be damaged (that is in
+// Damaged and Mended or Unrepaired); the bucket may not answer (Unavailable: nothing is concluded, the store is left as
+// it is); or it may answer that it has no such object, or one of another size (Missing: nothing in this store brings it
+// back). Present objects are counted, never read: their bytes are proven by every read, as always.
+type mendRemote struct {
+	Objects     int      `json:"objects_asked"`
+	Present     int      `json:"objects_present"`
+	Unavailable []string `json:"unavailable,omitempty"`
+	Missing     []string `json:"missing,omitempty"`
+}
+
+// askRemote asks the bucket about the bodies of rep.asked, or of every live sidecar with all. A sidecar that cannot be read is
+// already a damaged file; it names nothing to ask about.
+func askRemote(root string, rep *mendReport, all bool) {
+	var sides []string
+	if all {
+		sides = storeSidecars(root)
+	} else {
+		sides = slices.Sorted(maps.Keys(rep.asked))
+	}
+	if len(sides) == 0 {
+		return
+	}
+	rr := &mendRemote{}
+	rep.Remote = rr
+	keys := map[string][]remoteSidecar{}
+	for _, rel := range sides {
+		side, err := readRemoteSidecar(filepath.Join(root, rel))
+		if err == nil {
+			keys[side.Key] = append(keys[side.Key], side)
+		}
+	}
+	rs, down := remoteStoreFor(root)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	for _, key := range slices.Sorted(maps.Keys(keys)) {
+		rr.Objects++
+		var ids []string
+		for _, side := range keys[key] {
+			ids = append(ids, side.ID)
+		}
+		what := key + " (pack " + strings.Join(ids, ", ") + ")"
+		err := down // once the bucket does not answer, the others are not asked
+		var size int64
+		if err == nil {
+			size, err = rs.head(ctx, key)
+		}
+		switch {
+		case errors.Is(err, errRemoteMissing):
+			rep.list(&rr.Missing, what+": the bucket has no such object")
+		case err != nil:
+			down = err
+			rep.list(&rr.Unavailable, what+": "+err.Error())
+		case size != keys[key][0].ObjectSize:
+			rep.list(&rr.Missing, fmt.Sprintf("%s: the bucket has an object of %d bytes there, the sidecar names %d", what, size, keys[key][0].ObjectSize))
+		default:
+			rr.Present++
+		}
+	}
+}
+
+// storeSidecars lists the live sidecars of a store, by path in it.
+func storeSidecars(root string) (out []string) {
+	dirs := []string{"packs"}
+	if tiers, err := os.ReadDir(filepath.Join(root, "tiers")); err == nil {
+		for _, t := range tiers {
+			dirs = append(dirs, "tiers/"+t.Name()+"/packs")
+		}
+	}
+	for _, d := range dirs {
+		ents, _ := os.ReadDir(filepath.Join(root, d))
+		for _, e := range ents {
+			if strings.HasSuffix(e.Name(), remoteSidecarSuffix) {
+				out = append(out, d+"/"+e.Name())
+			}
+		}
+	}
+	return out
+}
+
+func storeHasSidecars(root string) bool { return len(storeSidecars(root)) > 0 }
 
 type mender struct {
 	root string
@@ -194640,6 +194866,10 @@ func mendRun(root string, p *protPlaces, opt mendOptions) (*mendReport, error) {
 				return rep, err
 			}
 		}
+	}
+	askRemote(root, rep, opt.remote)
+	if opt.live != nil && opt.apply && slices.ContainsFunc(rep.Mended, func(rel string) bool { return strings.HasPrefix(rel, "tiers/") }) {
+		opt.live.registerRemoteBodies() // a mended stub or sidecar names its body again
 	}
 	return rep, nil
 }
@@ -194783,7 +195013,7 @@ func (m *mender) file(e *protMetaEnt) error {
 			need = min(need, size)
 		}
 	}
-	why := mendJudge(e.path, f, size, need)
+	why := mendJudgeAt(m.root, e.path, f, size, need)
 	if why == nil {
 		return nil // written since
 	}
@@ -194810,14 +195040,14 @@ func (m *mender) file(e *protMetaEnt) error {
 			return err
 		}
 	}
-	if why = mendJudge(e.path, v, v.size, need); why != nil && !errors.Is(why, errMendUnknown) {
+	if why = mendJudgeAt(m.root, e.path, v, v.size, need); why != nil && !errors.Is(why, errMendUnknown) {
 		m.rep.list(&m.rep.Unrepaired, e.path+": also with the generation's bytes: "+why.Error())
 		return nil
 	}
 	if err := m.write(e, f, v); err != nil || !grows || m.opt.live != nil {
 		return err
 	}
-	if why = mendJudge(e.path, v, v.size, v.size); why != nil {
+	if why = mendJudgeAt(m.root, e.path, v, v.size, v.size); why != nil {
 		m.rep.list(&m.rep.Unrepaired, e.path+": after the generation's end at "+strconv.FormatInt(e.size, 10)+": "+why.Error())
 	}
 	return nil
@@ -194952,7 +195182,19 @@ func (m *mender) write(e *protMetaEnt, f *os.File, v *mendView) error {
 	}
 	defer os.Remove(tmp.Name())
 	defer tmp.Close()
-	if n, err = io.Copy(tmp, io.NewSectionReader(v, 0, v.size)); err != nil {
+	for _, p := range v.patch { // holes stay holes: a stub is mostly one (DF233)
+		for at := int64(0); at < p.n && p.row.pack != 0; {
+			b, err := v.piece(mendPatch{p.off + at, min(p.n-at, protMetaPiece), p.skip + at, p.row})
+			if err == nil {
+				_, err = tmp.WriteAt(b, p.off+at)
+			}
+			if err != nil {
+				return err
+			}
+			at, n = at+int64(len(b)), n+int64(len(b))
+		}
+	}
+	if err := tmp.Truncate(v.size); err != nil {
 		return err
 	}
 	if err := errors.Join(tmp.Chmod(fs.FileMode(e.mode)|0o600), tmp.Sync(), os.Chtimes(tmp.Name(), time.Unix(0, e.mtime), time.Unix(0, e.mtime))); err != nil {
@@ -194977,8 +195219,35 @@ func firstOff(p []mendPatch) int64 {
 // absent decides about a file the generation has and the store has not.
 func (m *mender) absent(e *protMetaEnt) error {
 	top, rest, _ := strings.Cut(e.path, "/")
+	base := filepath.Base(e.path)
 	put := false
+	switch {
+	case strings.HasSuffix(base, remoteRetiredSuffix): // collected since
+		return nil
+	case strings.HasSuffix(base, remoteSidecarSuffix): // a stub without it is unreadable; without a stub it was retired
+		stub := filepath.Join(m.root, strings.TrimSuffix(e.path, remoteSidecarSuffix)+packFileSuffix)
+		if _, err := os.Stat(strings.TrimSuffix(stub, packFileSuffix) + remoteRetiredSuffix); err == nil || !isRemoteStub(stub) {
+			return nil
+		}
+		m.rep.ask(e.path)
+		top, put = "", true
+	case isPackFileName(base) && (top == "packs" || top == "tiers"): // a stub: wanted while its sidecar names the body
+		if _, err := os.Stat(filepath.Join(m.root, strings.TrimSuffix(e.path, packFileSuffix)+remoteSidecarSuffix)); err != nil {
+			return nil
+		}
+		m.rep.ask(e.path)
+		top, put = "", true
+	case e.path == remoteConfigName: // the bodies cannot be read without it
+		if !storeHasSidecars(m.root) {
+			return nil
+		}
+		top, put = "", true
+	case e.path == remoteManagedName: // the owner's fence: only `remote manage` writes one
+		m.rep.list(&m.rep.Absent, e.path)
+		return nil
+	}
 	switch top {
+	case "":
 	case "journal": // the keys: nothing deletes them
 		put = !strings.HasPrefix(rest, journalPartPagesDir+"/")
 		if !put {
@@ -195012,7 +195281,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 	if v.patch, err = m.compare(nil, 0, e, 0); err != nil {
 		return err
 	}
-	if why := mendJudge(e.path, v, v.size, v.size); why != nil && !errors.Is(why, errMendUnknown) {
+	if why := mendJudgeAt(m.root, e.path, v, v.size, v.size); why != nil && !errors.Is(why, errMendUnknown) {
 		m.rep.list(&m.rep.Unrepaired, e.path+": gone, and the generation's copy fails its check: "+why.Error())
 		return nil
 	}
@@ -195398,10 +195667,10 @@ func journalStartRetired(f *os.File, size int64) bool {
 
 // protectCheckFiles judges the covered files and changes nothing. It may run beside a server, which appends, seals and retires
 // meanwhile: damage is what a second and third look find too.
-func protectCheckFiles(root string, domains []string) (rep *mendReport, err error) {
+func protectCheckFiles(root string, domains []string, remote bool) (rep *mendReport, err error) {
 	for try := range 3 {
 		time.Sleep(time.Duration(try) * 50 * time.Millisecond)
-		if rep, err = mendStore(root, domains, mendOptions{}); err == nil && len(rep.Damaged) == 0 {
+		if rep, err = mendStore(root, domains, mendOptions{remote: remote}); err == nil && len(rep.Damaged) == 0 {
 			break
 		}
 	}
@@ -195451,6 +195720,7 @@ type MendStatus struct {
 	Recent     []string   `json:"recent,omitempty"`
 	Unrepaired []string   `json:"unrepaired,omitempty"`
 	CopyFaults []string   `json:"generation_faults,omitempty"` // the next pass writes it anew
+	Remote     *mendRemote `json:"remote,omitempty"`           // the bodies of damaged stubs and sidecars, as the bucket answered (DF233)
 	Problem    string     `json:"problem,omitempty"`
 }
 
@@ -195528,7 +195798,7 @@ func (h *healer) mend() {
 		h.mendAt = now.Add(mendRetry)
 		return
 	}
-	st.Seq, st.Created, st.Checked, st.Files, st.Bytes, st.Unrepaired = rep.Seq, rep.Created, &now, rep.Files, rep.Bytes, rep.Unrepaired
+	st.Seq, st.Created, st.Checked, st.Files, st.Bytes, st.Unrepaired, st.Remote = rep.Seq, rep.Created, &now, rep.Files, rep.Bytes, rep.Unrepaired, rep.Remote
 	if chk != nil {
 		st.CopyFaults = slices.Concat(chk.Damaged, chk.Unavailable)
 	}
@@ -196510,17 +196780,25 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 		return out, loss, errHealGone
 	}
 	pace := s.pacer(h.ctx, healDutyRepair)
-	damage := protPackSound(info.path, k.id, allocatedSize(info.path), pace)
-	if damage == nil {
-		out.Source = "sound"
+	alert := func() {
+		h.mu.Lock()
+		h.alert = time.Now()
+		h.mu.Unlock()
+	}
+	// With a set, the repair is the check: the read that proves the pack in place also finds its damage (DF233).
+	var damage error
+	judge := func() bool {
+		if damage = protPackSound(info.path, k.id, allocatedSize(info.path), pace); damage == nil {
+			out.Source = "sound"
+		}
+		return damage == nil
+	}
+	if (h.cfg == nil || !protExists(info.path)) && judge() {
 		return out, loss, nil
 	}
 	if err := h.ctx.Err(); err != nil {
 		return out, loss, err
 	}
-	h.mu.Lock()
-	h.alert = time.Now()
-	h.mu.Unlock()
 	if err := s.prepareTier(k.t); err != nil {
 		return out, loss, err
 	}
@@ -196528,15 +196806,24 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 	publish := func(staged string) error { return s.healPublish(k, staged) }
 	why := errors.New("the store has no protection sets")
 	if h.cfg != nil {
-		if out.Recovered, out.Helper, out.Written, err = h.fromSet(info, pace, spare, publish); err == nil {
-			out.Source = "set"
+		var sound bool
+		if out.Recovered, out.Helper, out.Written, sound, err = h.fromSet(info, pace, spare, publish); err == nil {
+			if out.Source = "set"; sound {
+				out.Source = "sound"
+			} else {
+				alert()
+			}
 			return out, loss, nil
 		}
 		if errors.Is(err, errHealGone) || h.ctx.Err() != nil {
 			return out, loss, err
 		}
+		if damage == nil && judge() { // the set failed, but the pack proves itself
+			return out, loss, nil
+		}
 		why = err
 	}
+	alert()
 	if err := spare(); err != nil {
 		return out, loss, err
 	}
@@ -196558,16 +196845,17 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 
 // fromSet restores a pack from its protection set: in place when it can (protMendInPlace), else as a staged copy, for
 // which spare is asked first. written is what the repair wrote of the pack.
-func (h *healer) fromSet(info packInfo, pace func() error, spare func() error, publish func(string) error) (recovered, helper, written int64, err error) {
+// sound: the read in place found nothing to repair.
+func (h *healer) fromSet(info packInfo, pace func() error, spare func() error, publish func(string) error) (recovered, helper, written int64, sound bool, err error) {
 	s := h.s
 	p, err := openProtPlaces(s.root, h.cfg, false)
 	if err != nil {
-		return 0, 0, 0, err
+		return 0, 0, 0, false, err
 	}
 	defer p.close()
 	sets, err := scanProtSets(p)
 	if err != nil {
-		return 0, 0, 0, err
+		return 0, 0, 0, false, err
 	}
 	err = errors.New("protect: the pack has no set")
 	k := healKey{info.tier, info.id}
@@ -196575,9 +196863,10 @@ func (h *healer) fromSet(info packInfo, pace func() error, spare func() error, p
 	for _, ps := range sets[info.id] {
 		var rep protRepairReport
 		if protExists(info.path) {
-			_, err = protRepairPack(s.root, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, ps, p, &rep, pace,
+			var n int
+			n, err = protRepairPack(s.root, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, ps, p, &rep, pace,
 				func() (func(), error) { return s.healHold(k) }, spare, pub)
-			written = rep.InPlaceBytes
+			written, sound = rep.InPlaceBytes, n == 0 && rep.Staged == 0
 			if rep.Staged > 0 {
 				written = info.size
 			}
@@ -196593,10 +196882,10 @@ func (h *healer) fromSet(info packInfo, pace func() error, spare func() error, p
 		}
 		recovered, helper = rep.RebuiltBytes, helper+rep.HelperBytes
 		if err == nil || errors.Is(err, errHealGone) || h.ctx.Err() != nil {
-			return recovered, helper, written, err
+			return recovered, helper, written, sound && err == nil, err
 		}
 	}
-	return 0, helper, 0, err
+	return 0, helper, 0, false, err
 }
 
 // fromCopies restores the damaged records of a pack whose index is sound from other copies in the store.

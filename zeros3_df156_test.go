@@ -932,14 +932,14 @@ func TestDF156DamageAndRefusals(t *testing.T) {
 		t.Fatalf("by name: %v %+v", err, rr)
 	}
 
-	// A remote: refused, and said so.
+	// A remote that does not validate is damage (DF233: a remote is covered): the pass keeps the last generation.
 	mustOK(t, os.WriteFile(filepath.Join(other, remoteConfigName), []byte("{}"), 0o600))
 	o, err = OpenStore(root)
 	mustOK(t, err)
 	defer o.Close()
 	mustOK(t, os.WriteFile(filepath.Join(root, remoteConfigName), []byte("{}"), 0o600))
 	sr, err := o.protectSync(context.Background(), 0, nil, nil)
-	if err != nil || sr.Meta.Published || !strings.Contains(sr.Meta.Unsupported, "remote backup create") {
+	if err != nil || sr.Meta.Published || !strings.Contains(sr.Meta.Deferred, "REMOTE.json") {
 		t.Fatalf("beside a remote: %v %+v", err, sr.Meta)
 	}
 }
