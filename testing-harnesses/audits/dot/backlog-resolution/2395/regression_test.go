@@ -11,7 +11,7 @@ func TestBacklogWideNativeStateRoute2395(t *testing.T){
   stock:=func(q interval)[]int{m:=map[int][][]byte{};for i:=range ix.blocks{last:=[]byte{0xff};if i+1<len(ix.blocks){last=ix.blocks[i+1].first};if bytes.Compare(last,q.lo)>0&&bytes.Compare(ix.blocks[i].first,q.hi)<0{m[i]=nil}};out:=make([]int,0,len(m));for i:=range m{out=append(out,i)};slices.Sort(out);return out}
   cand:=func(q interval)[]int{first:=max(0,ix.blockOf(q.lo));end,_:=slices.BinarySearchFunc(ix.blocks,q.hi,func(b stateBlockRef,k []byte)int{return bytes.Compare(b.first,k)});out:=make([]int,0,max(0,end-first));for i:=first;i<end;i++{out=append(out,i)};return out}
   rng:=rand.New(rand.NewSource(2395));qs:=map[string][]interval{}
-  for i:=range 256{at:=rng.Intn(n);for _,lane:=range []struct{name string;width int}{{"narrow",4},{"mid",256},{"wide",4096}}{q:=interval{stateWindowKey(int64(at)*1000-50000,nil),stateWindowKey(int64(at+lane.width)*1000-50000,nil)};qs[lane.name]=append(qs[lane.name],q)}}
+  for range 256{at:=rng.Intn(n);for _,lane:=range []struct{name string;width int}{{"narrow",4},{"mid",256},{"wide",4096}}{q:=interval{stateWindowKey(int64(at)*1000-50000,nil),stateWindowKey(int64(at+lane.width)*1000-50000,nil)};qs[lane.name]=append(qs[lane.name],q)}}
   for range 16{qs["whole"]=append(qs["whole"],interval{[]byte{'w'},[]byte{'x'}})}
   for _,q:=range []interval{{[]byte{'k'},[]byte{'w'}},{[]byte{'x'},[]byte{'w'}},{ix.blocks[0].first,ix.blocks[0].first},{ix.blocks[len(ix.blocks)-1].first,[]byte{'x'}}}{if !slices.Equal(stock(q),cand(q)){t.Fatal("exact bounds")}}
   for _,lane:=range []string{"narrow","mid","wide","whole"}{

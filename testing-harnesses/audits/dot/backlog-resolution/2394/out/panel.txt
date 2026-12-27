@@ -1,0 +1,23 @@
+=== RUN   TestBacklogBoundedPartSignature2394
+    regression_test.go:20: scope nodes=32 arm=0 rep=0 alloc=962648 retained_bytes=4096 retained_nodes=32 wall=1.277569ms
+    regression_test.go:20: scope nodes=32 arm=1 rep=0 alloc=147480 retained_bytes=4096 retained_nodes=32 wall=574.707µs
+    regression_test.go:20: scope nodes=32 arm=1 rep=1 alloc=150120 retained_bytes=4096 retained_nodes=32 wall=929.894µs
+    regression_test.go:20: scope nodes=32 arm=0 rep=1 alloc=962584 retained_bytes=4096 retained_nodes=32 wall=1.853898ms
+    regression_test.go:20: scope nodes=32 arm=0 rep=2 alloc=965224 retained_bytes=4096 retained_nodes=32 wall=1.964535ms
+    regression_test.go:20: scope nodes=32 arm=1 rep=2 alloc=150120 retained_bytes=4096 retained_nodes=32 wall=1.917304ms
+    regression_test.go:20: scope nodes=512 arm=0 rep=0 alloc=13843904 retained_bytes=57344 retained_nodes=512 wall=28.010216ms
+    regression_test.go:20: scope nodes=512 arm=1 rep=0 alloc=150120 retained_bytes=57344 retained_nodes=512 wall=10.422763ms
+    regression_test.go:20: scope nodes=512 arm=1 rep=1 alloc=150120 retained_bytes=57344 retained_nodes=512 wall=14.85232ms
+    regression_test.go:20: scope nodes=512 arm=0 rep=1 alloc=13844672 retained_bytes=57344 retained_nodes=512 wall=566.854828ms
+    regression_test.go:20: scope nodes=512 arm=0 rep=2 alloc=13855504 retained_bytes=57344 retained_nodes=512 wall=266.446742ms
+    regression_test.go:20: scope nodes=512 arm=1 rep=2 alloc=152872 retained_bytes=57344 retained_nodes=512 wall=102.858529ms
+    regression_test.go:20: scope nodes=2048 arm=0 rep=0 alloc=44674360 retained_bytes=0 retained_nodes=0 wall=155.83371ms
+    regression_test.go:20: scope nodes=2048 arm=1 rep=0 alloc=44675992 retained_bytes=0 retained_nodes=0 wall=132.429889ms
+    regression_test.go:20: scope nodes=2048 arm=1 rep=1 alloc=44682688 retained_bytes=0 retained_nodes=0 wall=88.557726ms
+    regression_test.go:20: scope nodes=2048 arm=0 rep=1 alloc=44671296 retained_bytes=0 retained_nodes=0 wall=83.653309ms
+    regression_test.go:20: scope nodes=2048 arm=0 rep=2 alloc=44661320 retained_bytes=0 retained_nodes=0 wall=61.33954ms
+    regression_test.go:20: scope nodes=2048 arm=1 rep=2 alloc=44660744 retained_bytes=0 retained_nodes=0 wall=74.038807ms
+    regression_test.go:27: native eligible=3 parts=3 nodes=7
+    regression_test.go:31: actual cache first_reuse=&{FeatureHits:7 FeatureMisses:0 ShortlistHits:5 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:7 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:16 PriceHits:0 PriceMisses:0 Corrupt:0 Written:3 WrittenBytes:688 Evicted:0 Skipped:0 Bytes:311296 Files:14 Entries:34} second_reuse=&{FeatureHits:7 FeatureMisses:0 ShortlistHits:5 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:7 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:2 ReadHits:15 ReadMisses:0 PriceHits:0 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:311296 Files:14 Entries:34} first_changes=2 second_changes=2
+--- PASS: TestBacklogBoundedPartSignature2394 (3.75s)
+PASS
