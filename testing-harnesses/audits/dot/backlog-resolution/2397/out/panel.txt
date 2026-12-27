@@ -1,0 +1,13 @@
+=== RUN   TestBacklogRecallCheck2397
+{
+  "job": "/workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-independent.kpXkmM/run/TestBacklogRecallCheck2397810989968/001/job",
+  "set": "597bdef808ccc979b42c42ce3a8999ed4bf08417b408a1983beb1928c7786ce5",
+  "status": "checked",
+  "compared_media": true,
+  "slices_checked": 515,
+  "bytes_read": 2109440,
+  "slices_unmarked": 0
+}
+    regression_test.go:41: native recall healthy=515 damaged_unmarked=1 missing_unmarked=123 restored=complete final=515
+--- PASS: TestBacklogRecallCheck2397 (0.38s)
+PASS
