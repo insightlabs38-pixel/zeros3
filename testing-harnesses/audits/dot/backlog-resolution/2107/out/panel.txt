@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107/map
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107/map/cut-false
+    regression_test.go:118: actual native map cut=false old=77 new=77 reused=4575555 missing=286059 total=4861614
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107/map/cut-true
+    regression_test.go:118: actual native map cut=true old=108 new=108 reused=4752212 missing=109402 total=4861614
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107/point
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107/point/cut-false
+    regression_test.go:118: actual native point cut=false old=75 new=76 reused=4714007 missing=267948 total=4981955
+=== RUN   TestBacklogNativeB2NDDeclaredCuts2107/point/cut-true
+    regression_test.go:118: actual native point cut=true old=333 new=333 reused=4961956 missing=19999 total=4981955
+--- PASS: TestBacklogNativeB2NDDeclaredCuts2107 (0.53s)
+    --- PASS: TestBacklogNativeB2NDDeclaredCuts2107/map (0.28s)
+        --- PASS: TestBacklogNativeB2NDDeclaredCuts2107/map/cut-false (0.13s)
+        --- PASS: TestBacklogNativeB2NDDeclaredCuts2107/map/cut-true (0.14s)
+    --- PASS: TestBacklogNativeB2NDDeclaredCuts2107/point (0.25s)
+        --- PASS: TestBacklogNativeB2NDDeclaredCuts2107/point/cut-false (0.12s)
+        --- PASS: TestBacklogNativeB2NDDeclaredCuts2107/point/cut-true (0.12s)
+PASS
