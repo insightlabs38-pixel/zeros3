@@ -251711,6 +251711,8 @@ type ExperimentRole struct {
 	Role   string `json:"role"`            // checkpoint, corpus, array or data
 	Order  string `json:"order,omitempty"` // corpus: a file of the member that names its shards in order, one per line
 	Seed   *int64 `json:"seed,omitempty"`  // corpus: the samples of epoch e are permuted by seed + e (see above)
+	// Plan is the order of a corpus of section 16zj5 (DF218): its split, shuffle, seed and window; epochs, ranks and worlds are the reader's.
+	Plan *CorpusPlan `json:"plan,omitempty"`
 }
 
 // ExperimentRequest makes a capture a capsule.
@@ -251779,6 +251781,10 @@ type ExpCorpus struct {
 	Sequence   string `json:"sequence"`   // SHA-256 of the same lines in the order of epoch 0
 	Seed       *int64 `json:"seed,omitempty"`
 	Order      string `json:"order,omitempty"`
+	// Of a corpus of section 16zj5 (DF218): Membership is its root, Sequence the SHA-256 of the IDs of epoch 0 of Plan, one a line in hex.
+	Root    string      `json:"root,omitempty"`
+	Plan    *CorpusPlan `json:"plan,omitempty"`
+	Parents []CorpusRef `json:"parents,omitempty"` // its lineage, as its head says; not needed to read it, and not kept
 }
 
 // ExpArray is one array of a Zarr hierarchy: its metadata and its chunks as encoded.
@@ -251820,7 +251826,7 @@ func expCheckRoles(roles []ExperimentRole, ms []CaptureMember) error {
 			return expErr("member %s: role %q is none of checkpoint, corpus, array and data", r.Member, r.Role)
 		case seen[r.Member]:
 			return expErr("member %s has two roles", r.Member)
-		case r.Role != "corpus" && (r.Order != "" || r.Seed != nil):
+		case r.Role != "corpus" && (r.Order != "" || r.Seed != nil || r.Plan != nil), r.Plan != nil && r.Order != "":
 			return expErr("member %s: an order and a seed are for a corpus", r.Member)
 		case r.Order != "" && (!fs.ValidPath(r.Order) || r.Order == "."):
 			return expErr("member %s: bad path of an order, %q", r.Member, r.Order)
@@ -251940,6 +251946,9 @@ func expLogical(p *ExperimentPart) string {
 		}
 	case p.Corpus != nil:
 		fmt.Fprintf(h, "%s\t%s\n", p.Corpus.Membership, p.Corpus.Sequence)
+		if p.Corpus.Plan != nil {
+			fmt.Fprintf(h, "plan %q %q %q %d\n", p.Corpus.Plan.Split, p.Corpus.Plan.Shuffle, p.Corpus.Plan.Seed, p.Corpus.Plan.Window)
+		}
 	case p.Role == "array":
 		for _, a := range p.Arrays {
 			fmt.Fprintf(h, "%q\t%s\t%s\t%v\t%v\t%q\t%s\t%s\t%s\n", a.Path, a.Format, a.DType, a.Shape, a.Chunks, a.Codecs, a.Metadata, a.Encoded, a.Elements)
@@ -252044,6 +252053,11 @@ func expShards(files *ckFiles, role ExperimentRole) ([]string, error) {
 
 // expCorpusOf finds the samples of a corpus.
 func expCorpusOf(files *ckFiles, role ExperimentRole) (*ExpCorpus, []byte, error) {
+	if _, ok := files.size[corpusHead]; ok && role.Order == "" {
+		return expCorpusHead(files, role)
+	} else if role.Plan != nil {
+		return nil, nil, expErr("corpus %s: a plan is for a corpus that zeros3 corpus built (corpus.json)", role.Member)
+	}
 	shards, err := expShards(files, role)
 	if err != nil {
 		return nil, nil, err
@@ -252107,6 +252121,72 @@ func expCorpusOf(files *ckFiles, role ExperimentRole) (*ExpCorpus, []byte, error
 	}
 	c.Sequence = fmt.Sprintf("%x", h.Sum(nil))
 	return c, b.Bytes(), nil
+}
+
+// expCorpusHead describes a corpus that `zeros3 corpus` built by its head: root, samples and lineage. The sequence of its plan is the store's
+// to derive (expCorpusPlan); restored files have it if they are the recorded ones.
+func expCorpusHead(files *ckFiles, role ExperimentRole) (*ExpCorpus, []byte, error) {
+	f, err := files.open(corpusHead)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
+	b := make([]byte, min(files.size[corpusHead], captureMax+1))
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, nil, err
+	}
+	var h CorpusHeadFile
+	if err := json.Unmarshal(b, &h); err != nil || h.Format != corpusFormat || len(h.Root) != 64 {
+		return nil, nil, expErr("corpus %s: %s is no corpus head", role.Member, corpusHead)
+	}
+	if got := cpRoot(h.Split, h.Pages); got != h.Root {
+		return nil, nil, expErr("corpus %s: the head's root is not that of its pages", role.Member)
+	}
+	plan := CorpusPlan{}
+	if role.Plan != nil {
+		plan = *role.Plan
+	}
+	if role.Seed != nil && plan.Seed == "" {
+		plan.Seed, plan.Shuffle = fmt.Sprint(*role.Seed), cmp.Or(plan.Shuffle, "global")
+	}
+	plan.Epoch, plan.Rank, plan.World = 0, 0, 0
+	if err := plan.check(); err != nil {
+		return nil, nil, err
+	}
+	c := &ExpCorpus{Shards: int(h.Items), Samples: h.Samples, Bytes: h.Bytes, Membership: h.Root, Root: h.Root, Plan: &plan, Parents: h.Parents}
+	return c, nil, nil
+}
+
+// expCorpusPlan derives the sequence of a built corpus' plan, and with verify proves the corpus from its own bytes (section 16zj5).
+func (s *Store) expCorpusPlan(p *ExperimentPart, tree string, gen uint64, verify bool) error {
+	c := p.Corpus
+	if c == nil || c.Root == "" {
+		return nil
+	}
+	if verify {
+		v, err := s.CorpusVerify(context.Background(), tree, gen)
+		if err != nil {
+			return err
+		}
+		if !v.OK || v.Root != c.Root {
+			return fmt.Errorf("corpus: %s", strings.Join(append(v.Problems, "not proven"), "; "))
+		}
+	}
+	g, err := s.cpOpen(tree, gen)
+	if err != nil {
+		return err
+	}
+	defer g.close()
+	h := sha256.New()
+	if err := g.walk(context.Background(), *c.Plan, 0, -1, func(_ int64, r *cpRec) error {
+		fmt.Fprintf(h, "%x\n", r.id)
+		return nil
+	}); err != nil {
+		return err
+	}
+	c.Sequence = fmt.Sprintf("%x", h.Sum(nil))
+	p.Logical = expLogical(p)
+	return nil
 }
 
 // expOrder is the order of n samples in an epoch: positions in the membership.
@@ -252386,6 +252466,9 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 		if err == nil && d.part.Role == "array" && d.part.Arrays[0].Elements == "" {
 			err = s.expElements(&d.part, m.ID, m.Generation)
 		}
+		if err == nil && d.part.Corpus != nil && d.part.Corpus.Root != "" && d.part.Corpus.Sequence == "" {
+			err = s.expCorpusPlan(&d.part, m.ID, m.Generation, true)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -252611,6 +252694,9 @@ func (s *Store) expCheckPart(x *ExperimentRecord, p *ExperimentPart, verify bool
 	if err == nil && p.Role == "array" {
 		err = s.expElements(&d.part, p.Tree, p.Generation)
 	}
+	if err == nil {
+		err = s.expCorpusPlan(&d.part, p.Tree, p.Generation, true)
+	}
 	if err != nil {
 		return "damaged", "damaged", err.Error()
 	}
@@ -252790,6 +252876,8 @@ func expCompareWith(a, b *ExperimentRecord, lists func(x *ExperimentRecord, memb
 				delete(was, t.Dir+"\x00"+t.Name)
 			}
 			m.Removed = len(was)
+		case p.Corpus != nil && q.Corpus != nil && (p.Corpus.Root != "" || q.Corpus.Root != ""):
+			m.Sequence = p.Corpus.Sequence == q.Corpus.Sequence // samples by `zeros3 corpus diff`
 		case p.Corpus != nil && q.Corpus != nil:
 			la, err := lists(a, p.Member, ".samples")
 			if err != nil {
@@ -252954,9 +253042,12 @@ func ExperimentCheckDir(x *ExperimentRecord, dir string) (out []ExpAvailable, al
 		if err == nil {
 			d, err = expDerive(files, x.role(p.Member), func() (*CheckpointReader, error) { return ckFilesReader(files) })
 		}
-		if err == nil && p.Role == "array" && d.part.Physical == p.Physical { // the same files: the same elements
+		if err == nil && d.part.Physical == p.Physical { // the same files: the same elements, the same sequence of a plan
 			for i := range d.part.Arrays {
 				d.part.Arrays[i].Elements = p.Arrays[i].Elements
+			}
+			if d.part.Corpus != nil && d.part.Corpus.Root != "" {
+				d.part.Corpus.Sequence = p.Corpus.Sequence
 			}
 			d.part.Logical = expLogical(&d.part)
 		}
@@ -253038,9 +253129,10 @@ func expShown(key string) string { return volKeyOf(expKeyOf(key)) }
 const experimentUsage = `usage: zeros3 experiment COMMAND [flags] ...
 A capsule: the corpus, checkpoint and arrays of a run, captured at one instant (see zeros3 capture), with what each part means
 apart from its files, kept from retention and deletion as long as the capsule is there.
-  create -name NAME -role MEMBER=ROLE[,order=PATH][,seed=N]... [-parent SERIES@N] MEMBER=tree:UUID...   a new series; prints it
+  create -name NAME -role MEMBER=ROLE[,OPTION=VALUE]... [-parent SERIES@N] MEMBER=tree:UUID...   a new series; prints it
          ROLE: checkpoint (a complete group, tensors by their row-major digests), corpus (samples of WebDataset tars, lines of JSON,
-         or files; in the order of the list PATH or of names; seed permutes each epoch), array (Zarr v2 or v3), data (files)
+         or files; in the order of the list order=PATH or of names; seed=N permutes each epoch; of a corpus that zeros3 corpus built,
+         its root and the plan of split=, shuffle=, seed= and window=), array (Zarr v2 or v3), data (files)
   take [-parent SERIES@N] SERIES   the same members at a new instant, with the same roles
   show [-verify] SERIES[@N]   the record, and of each part whether its record, metadata and data are there; -verify reads all
   diff SERIES@N SERIES@M      per member: same, layout (files differ, meaning does not) or changed; tensors and samples
@@ -253067,6 +253159,22 @@ func parseExpRole(x string) (r ExperimentRole, err error) {
 				return r, fmt.Errorf("-role %q: seed is a number", x)
 			}
 			r.Seed = &n
+		case "shuffle", "split", "window": // the plan of a corpus that zeros3 corpus built
+			if r.Plan == nil {
+				r.Plan = &CorpusPlan{}
+			}
+			switch k {
+			case "shuffle":
+				r.Plan.Shuffle = v
+			case "split":
+				r.Plan.Split = v
+			default:
+				n, perr := strconv.Atoi(v)
+				if perr != nil {
+					return r, fmt.Errorf("-role %q: window is a number", x)
+				}
+				r.Plan.Window = n
+			}
 		default:
 			ok = false
 		}
@@ -253294,6 +253402,16 @@ func runExperiment(args []string) {
 				defer o.Close()
 				w = o
 			}
+			built := func(x *ExperimentRecord) (*ExperimentPart, *CorpusQuery) {
+				i := slices.IndexFunc(x.Parts, func(p ExperimentPart) bool { return p.Member == member })
+				if i < 0 || x.Parts[i].Corpus == nil || x.Parts[i].Corpus.Root == "" {
+					return nil, nil
+				}
+				p := &x.Parts[i]
+				q := &CorpusQuery{Tree: p.Tree, Generation: p.Generation, Commitment: p.Commitment, Plan: *p.Corpus.Plan, From: *start, Count: *count, Format: map[bool]string{true: "index", false: "tar"}[*list]}
+				q.Plan.Epoch = *epoch
+				return p, q
+			}
 			pick := func(x *ExperimentRecord, b []byte) ([]ExpSampleOut, *ExperimentPart, error) {
 				i := slices.IndexFunc(x.Parts, func(p ExperimentPart) bool { return p.Member == member })
 				if i < 0 || x.Parts[i].Corpus == nil {
@@ -253325,6 +253443,24 @@ func runExperiment(args []string) {
 				if err != nil {
 					return nil, err
 				}
+				if _, q := built(&x.ExperimentRecord); q != nil { // the corpus' own route, which checks every sample by its ID
+					v := url.Values{"tree": {q.Tree}, "generation": {fmt.Sprint(q.Generation)}, "commitment": {q.Commitment}, "split": {q.Plan.Split}, "shuffle": {q.Plan.Shuffle},
+						"seed": {q.Plan.Seed}, "epoch": {fmt.Sprint(q.Plan.Epoch)}, "window": {fmt.Sprint(q.Plan.Window)}, "from": {fmt.Sprint(q.From)}, "format": {q.Format}}
+					if q.Count >= 0 {
+						v.Set("count", fmt.Sprint(q.Count))
+					}
+					resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, zeros3CorpusPath+"?"+v.Encode(), nil, nil)
+					if err != nil {
+						return nil, err
+					}
+					defer resp.Body.Close()
+					if resp.StatusCode != http.StatusOK {
+						b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+						return nil, nativeError(resp, b)
+					}
+					_, err = io.Copy(w, resp.Body)
+					return nil, err
+				}
 				b, err := expGetObject(cfg, treeBucketName(x.Series, x.Generation), path.Join(experimentDir, member+".samples"), 0, -1)
 				if err != nil {
 					return nil, err
@@ -253341,6 +253477,9 @@ func runExperiment(args []string) {
 				x, err := s.ExperimentAt(series, gen)
 				if err != nil {
 					return nil, err
+				}
+				if _, q := built(&x.ExperimentRecord); q != nil {
+					return nil, s.CorpusStream(context.Background(), *q, w, nil)
 				}
 				b, err := s.expList(&x.ExperimentRecord, member, ".samples")
 				if err != nil {

@@ -2555,7 +2555,9 @@ zeros3 experiment check ./run                                     # again, later
 - **Roles.** `checkpoint`: a complete group (see [checkpoints](#model-checkpoints)); each tensor is named by the SHA-256 of its bytes in row-major order, whatever files, ranks or mesh hold it,
   and the files with their parts are recorded beside it. A group that is incomplete, or whose parts do not say how they fit, is refused. `corpus`: shards in the order of a list in the member (`order=PATH`,
   one path a line) or of their names. A WebDataset tar gives a sample per key (`KEY.txt`, `KEY.json` ...), a file of JSON lines (`.jsonl`) a sample per line that is not empty, any other file one sample.
-  A sample is an exact byte range of its shard, so a range of a tar is itself a tar. `array`: Zarr v3 (`zarr.json`) and v2 (`.zarray`) arrays, by their metadata and encoded chunks, and where [arrays](#arrays) decode them (v3, understood codecs) by the SHA-256 of their elements in C order, as `array check -digest` gives it. `data`: files only.
+  A sample is an exact byte range of its shard, so a range of a tar is itself a tar. A corpus that `zeros3 corpus` built ([training corpora](#training-corpora)) is named by its root instead, and its order by
+  the plan of `split=`, `shuffle=`, `seed=` and `window=` (seed alone: a global shuffle); `samples` then reads its own stream, every sample checked by its ID, and `-verify` proves it with `corpus verify`.
+  Its lineage (parents) is recorded, not kept: a built corpus holds its data itself. `array`: Zarr v3 (`zarr.json`) and v2 (`.zarray`) arrays, by their metadata and encoded chunks, and where [arrays](#arrays) decode them (v3, understood codecs) by the SHA-256 of their elements in C order, as `array check -digest` gives it. `data`: files only.
   Roles are for trees; put objects into one with `compose` first.
 - **Two identities.** `physical` is the SHA-256 of the member's files with their sizes and digests (`experiment/MEMBER.files` in the series), `logical` that of what the role means. A checkpoint saved again in
   another layout has the same logical identity, and `diff` says `layout`.
