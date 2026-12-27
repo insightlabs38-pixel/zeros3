@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -148465,6 +148465,10 @@
+ }
+ 
+ func openAuthSimilarityRun(src io.ReaderAt, size int64) (*authSimilarityRun, error) {
++	return openAuthSimilarityRunCollect(src, size, 0, 0, nil)
++}
++
++func openAuthSimilarityRunCollect(src io.ReaderAt, size int64, wantedGeneration uint64, wantedCount uint32, entries *[]authSimilarityEntry) (*authSimilarityRun, error) {
+ 	var header [authSimilarityRunHeader + 4]byte
+ 	if size < int64(len(header)) {
+ 		return nil, fmt.Errorf("%w: truncated header", errAuthSimilarityRun)
+@@ -148488,6 +148492,11 @@
+ 	if gen == 0 || count > math.MaxUint32 || size != layout.base+int64(count)*int64(layout.entry)+4 {
+ 		return nil, fmt.Errorf("%w: generation, count, or file size", errAuthSimilarityRun)
+ 	}
++	// Collect only the expected immutable run, within the count already
++	// budgeted by the compaction caller. Other callers use the same verifier.
++	if gen != wantedGeneration || count != uint64(wantedCount) {
++		entries = nil
++	}
+ 	directory := make([]byte, int(layout.base)-layout.header)
+ 	if _, err := src.ReadAt(directory, int64(layout.header)); err != nil {
+ 		return nil, err
+@@ -148527,6 +148536,9 @@
+ 			}
+ 			lastFeature, lastID = feature, id
+ 			r.highestID = max(r.highestID, id)
++			if entries != nil {
++				*entries = append(*entries, authSimilarityEntry{feature | uint64(bucket)<<(64-r.prefix), id})
++			}
+ 		}
+ 	}
+ 	var trailer [4]byte
+@@ -149295,27 +149307,13 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	run, err := openAuthSimilarityRun(f, st.Size())
++	run, err := openAuthSimilarityRunCollect(f, st.Size(), generation, desc.Postings, &dst)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if run.generation != generation || run.count != desc.Postings || hex.EncodeToString(run.digest[:]) != desc.SHA256 {
+ 		return nil, errors.New("similarity compaction input differs from its descriptor")
+ 	}
+-	reader := bufio.NewReaderSize(io.NewSectionReader(f, run.base, int64(run.count)*int64(run.entry)), 64<<10)
+-	var raw [authSimilarityMaxEntry]byte
+-	for bucket := 0; bucket+1 < len(run.directory); bucket++ {
+-		for i := run.directory[bucket]; i < run.directory[bucket+1]; i++ {
+-			if _, err := io.ReadFull(reader, raw[:run.entry]); err != nil {
+-				return nil, err
+-			}
+-			feature, id, ok := run.posting(raw[:run.entry])
+-			if !ok {
+-				return nil, errAuthSimilarityRun
+-			}
+-			dst = append(dst, authSimilarityEntry{feature | uint64(bucket)<<(64-run.prefix), id})
+-		}
+-	}
+ 	return dst, nil
+ }
+ 
+@@ -157693,7 +157691,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "14a1d1e122b90874f8f1de0411003735d0f371fd1069a410a4bcca26abda3b20"
++const rgProducerSource = "ca947f0106f1b798715a2c6421dfd75bbfca6f8f306d79feeb644b9e49c9dbac"
+ 
+ // END rgProducerSource
+ 

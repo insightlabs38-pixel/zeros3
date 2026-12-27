@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeVerifiedCompaction2336
+    regression_test.go:41: actual_objects=512 source_bytes=16785812 postings=8192 arm=0 rep=0 alloc=1915760 output=91168 wall=1.747289ms
+    regression_test.go:41: actual_objects=512 source_bytes=16785812 postings=8192 arm=1 rep=0 alloc=1390240 output=91168 wall=2.040192ms
+    regression_test.go:41: actual_objects=512 source_bytes=16785812 postings=8192 arm=1 rep=1 alloc=1390240 output=91168 wall=1.604123ms
+    regression_test.go:41: actual_objects=512 source_bytes=16785812 postings=8192 arm=0 rep=1 alloc=1915760 output=91168 wall=1.507487ms
+    regression_test.go:41: actual_objects=512 source_bytes=16785812 postings=8192 arm=0 rep=2 alloc=1915760 output=91168 wall=1.679777ms
+    regression_test.go:41: actual_objects=512 source_bytes=16785812 postings=8192 arm=1 rep=2 alloc=1390240 output=91168 wall=1.77425ms
+    regression_test.go:41: actual_objects=2048 source_bytes=67144621 postings=32768 arm=0 rep=0 alloc=4856688 output=361504 wall=7.759109ms
+    regression_test.go:41: actual_objects=2048 source_bytes=67144621 postings=32768 arm=1 rep=0 alloc=4331168 output=361504 wall=5.651374ms
+    regression_test.go:41: actual_objects=2048 source_bytes=67144621 postings=32768 arm=1 rep=1 alloc=4331168 output=361504 wall=6.09092ms
+    regression_test.go:41: actual_objects=2048 source_bytes=67144621 postings=32768 arm=0 rep=1 alloc=4856688 output=361504 wall=12.446918ms
+    regression_test.go:41: actual_objects=2048 source_bytes=67144621 postings=32768 arm=0 rep=2 alloc=4856688 output=361504 wall=6.613608ms
+    regression_test.go:41: actual_objects=2048 source_bytes=67144621 postings=32768 arm=1 rep=2 alloc=4331168 output=361504 wall=6.118671ms
+--- PASS: TestBacklogNativeVerifiedCompaction2336 (7.48s)
+PASS
