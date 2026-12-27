@@ -1,0 +1,32 @@
+type hcBrotliz3_terminalTable struct{
+ num []uint16
+ small []uint32
+ grown map[uint32][]uint32
+ retained int
+}
+var hcBrotliz3_terminalPool sync.Pool
+type hcBrotliz3_terminalHasher struct{hcBrotliz3_hasher; sparse *hcBrotliz3_terminalTable}
+func hcBrotliz3_newTerminalHasher(quality,lgwin,sizeHint,mask int,legacy bool,dict *hcBrotliz3_encDict)*hcBrotliz3_terminalHasher{
+ h:=&hcBrotliz3_terminalHasher{hcBrotliz3_hasher:hcBrotliz3_hasher{dict:dict,blockBits:uint(quality-1),mask:mask,legacy:legacy}}
+ bucketBits:=uint(15);if sizeHint>=1<<20&&lgwin>=19{h.h6=true}else if quality<7{bucketBits=14}
+ h.shift=32-bucketBits;h.blockSize=1<<h.blockBits;h.blockMask=h.blockSize-1
+ switch{case quality<7:h.nLast=4;case quality<9:h.nLast=10;default:h.nLast=16}
+ if t,ok:=hcBrotliz3_terminalPool.Get().(*hcBrotliz3_terminalTable);ok&&len(t.num)==1<<bucketBits {h.sparse=t;clear(t.num)}else{h.sparse=&hcBrotliz3_terminalTable{num:make([]uint16,1<<bucketBits),small:make([]uint32,4<<bucketBits)}}
+ h.num=h.sparse.num;return h
+}
+func(h *hcBrotliz3_terminalHasher) releaseTerminal(){
+ // Do not keep an indefinitely expanding union of rows across unrelated streams.
+ // Retained overflow is bounded to the same number of uint32 slots as the four-slot base table.
+ if h.sparse.retained>len(h.sparse.small){h.sparse.grown=nil;h.sparse.retained=0}
+ hcBrotliz3_terminalPool.Put(h.sparse);h.sparse=nil;h.num=nil
+}
+func(h *hcBrotliz3_terminalHasher) row(key uint32)[]uint32{
+ if row:=h.sparse.grown[key];row!=nil{return row}
+ return h.sparse.small[key*4:key*4+4]
+}
+func(h *hcBrotliz3_terminalHasher) setSlot(key,index,value uint32,row []uint32){
+ if index>=uint32(len(row)){n:=min(h.blockSize,max(index+1,uint32(len(row))*2));next:=make([]uint32,n);copy(next,row)
+  if h.sparse.grown==nil{h.sparse.grown=make(map[uint32][]uint32)}
+  old:=h.sparse.grown[key];h.sparse.retained+=len(next)-len(old);h.sparse.grown[key]=next;row=next
+ };row[index]=value
+}
