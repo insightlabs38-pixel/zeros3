@@ -5416,3 +5416,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 23:02 UTC: cce71d87 verified23 paths2506 content-stable candidate and exact nine pair scanner preflight, automation refreshed22:58. 2508 actual464 external selected block packet generator0 and real irregular bitshuffle inverse control0, native primitive reference/driver2330 queued. Native2490 short race still active, other jobs serialized. Count550, user/Activity22:54 count550. No cumulative.
 
 2026-12-27 23:07 UTC: 8daba92b verified12 paths2508 reference source. Native2490 same-engine focused race retry completed953.87s exit0 and independent replay0, final34ccbc44 #551 pending verified publication; original normal0, earlier race timeout preserved. Count550 until verified. Native2498 started, later jobs serialized. No cumulative.
+
+2026-12-27 23:10 UTC: b5748d20 verified18 paths #551 after transient one-file readback retry, count551. Native2498 reference0, all168 actual ranges; 2509 external all20k labels exact generator0 on four persisted layouts, three real substitutions and all VL blocks independently decoded. Native2499 running, queue serialized. No cumulative.
