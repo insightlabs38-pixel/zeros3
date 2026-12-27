@@ -1,0 +1,12 @@
+=== RUN   TestBacklogCapsuleGeometryMemo2092
+    regression_test.go:189: actual roots=3 pair=0 memo=false bytes=129182622 hits=0 entries=0 cpu=159837000 wall=154513524 alloc=40342424
+    regression_test.go:189: actual roots=3 pair=0 memo=true bytes=59663586 hits=266 entries=94 cpu=77831000 wall=75151863 alloc=16140256
+    regression_test.go:189: actual roots=3 pair=1 memo=true bytes=59663586 hits=266 entries=94 cpu=71406000 wall=70059961 alloc=15163720
+    regression_test.go:189: actual roots=3 pair=1 memo=false bytes=129182622 hits=0 entries=0 cpu=184013000 wall=178408616 alloc=48074784
+    regression_test.go:189: actual roots=3 pair=2 memo=false bytes=129182622 hits=0 entries=0 cpu=171696000 wall=166882424 alloc=48479016
+    regression_test.go:189: actual roots=3 pair=2 memo=true bytes=59663586 hits=266 entries=94 cpu=82602000 wall=81178156 alloc=19519664
+    regression_test.go:189: actual roots=3 pair=3 memo=true bytes=59663586 hits=266 entries=94 cpu=73291000 wall=72177028 alloc=16331712
+    regression_test.go:189: actual roots=3 pair=3 memo=false bytes=129182622 hits=0 entries=0 cpu=1025659000 wall=963847071 alloc=50821312
+    regression_test.go:197: actual native cross-tree controls roots=3 changed=50c8f44b5f234aea88383660dbd3a78809f4bd8421060ec2910b9fb0dbc0801f
+--- PASS: TestBacklogCapsuleGeometryMemo2092 (2.30s)
+PASS
