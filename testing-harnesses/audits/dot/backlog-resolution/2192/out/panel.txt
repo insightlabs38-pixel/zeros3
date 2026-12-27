@@ -1,0 +1,45 @@
+=== RUN   TestBacklogGo127ExhaustiveRestart2192
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/zeros3.go
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=10674338 SHA=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84 raw=3268630 SHA=5b5be6240ff0f7a8341181ed070eff2f5f94b75eccd9a2fa422275e51b63b5f7 blocks=163 elapsed=4.479758288s
+    regression_test.go:212: actual restart prime-blocks=1 tested=162 same-window-decisions=77 same-nonstored-tokens=77 stored=0 bad-boundary=0 positional=2029639/2029987 primed_bytes=10616670 compressed_time=434.210179ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=162 same-window-decisions=162 same-nonstored-tokens=162 stored=0 bad-boundary=0 positional=2029987/2029987 primed_bytes=21167805 compressed_time=569.376451ms
+    regression_test.go:212: actual restart prime-blocks=4 tested=162 same-window-decisions=162 same-nonstored-tokens=162 stored=0 bad-boundary=0 positional=2029987/2029987 primed_bytes=42073470 compressed_time=820.183296ms
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/go
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=17142188 SHA=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 raw=7128836 SHA=ca162ed7b7346c2243530fe2d63d9e74f4425de1c20f59bd843e68a509afe55e blocks=262 elapsed=11.845803892s
+    regression_test.go:212: actual restart prime-blocks=1 tested=261 same-window-decisions=234 same-nonstored-tokens=233 stored=1 bad-boundary=0 positional=5710070/5710140 primed_bytes=17104635 compressed_time=817.103778ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=261 same-window-decisions=261 same-nonstored-tokens=260 stored=1 bad-boundary=0 positional=5710140/5710140 primed_bytes=34143735 compressed_time=1.181818927s
+    regression_test.go:212: actual restart prime-blocks=4 tested=261 same-window-decisions=261 same-nonstored-tokens=260 stored=1 bad-boundary=0 positional=5710140/5710140 primed_bytes=68025330 compressed_time=1.765365002s
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=5843968 SHA=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 raw=2853667 SHA=9838d19ba1c02fa8fc79e1aa23bad921c3ef0d13bf1a79fb72b99c49f14eb606 blocks=90 elapsed=5.012395734s
+    regression_test.go:212: actual restart prime-blocks=1 tested=89 same-window-decisions=85 same-nonstored-tokens=84 stored=1 bad-boundary=0 positional=2389471/2389489 primed_bytes=5832615 compressed_time=316.688142ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=89 same-window-decisions=89 same-nonstored-tokens=88 stored=1 bad-boundary=0 positional=2389489/2389489 primed_bytes=11599695 compressed_time=401.138765ms
+    regression_test.go:212: actual restart prime-blocks=4 tested=89 same-window-decisions=89 same-nonstored-tokens=88 stored=1 bad-boundary=0 positional=2389489/2389489 primed_bytes=22937250 compressed_time=865.065838ms
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/actual.h5
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=917417 SHA=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 raw=819987 SHA=9eb38bf41d0221d59ef6073089848297bd74953b9ce6ce4b352d9f2944ea0f07 blocks=14 elapsed=326.467875ms
+    regression_test.go:212: actual restart prime-blocks=1 tested=13 same-window-decisions=9 same-nonstored-tokens=1 stored=8 bad-boundary=0 positional=217039/217218 primed_bytes=851955 compressed_time=26.45076ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=13 same-window-decisions=13 same-nonstored-tokens=5 stored=8 bad-boundary=0 positional=217218/217218 primed_bytes=1638375 compressed_time=35.83467ms
+    regression_test.go:212: actual restart prime-blocks=4 tested=13 same-window-decisions=13 same-nonstored-tokens=5 stored=8 bad-boundary=0 positional=217218/217218 primed_bytes=3014610 compressed_time=57.313473ms
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/zarr-3.5.0.tar.gz
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=1040884 SHA=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 raw=1040966 SHA=86e0841546ada357fe5a0ae281839aba5023978f3b787c1e4a0f283534d4ff56 blocks=16 elapsed=21.314047ms
+    regression_test.go:212: actual restart prime-blocks=1 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0 primed_bytes=983025 compressed_time=4.432352ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0 primed_bytes=1900515 compressed_time=6.415243ms
+    regression_test.go:212: actual restart prime-blocks=4 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0 primed_bytes=3538890 compressed_time=6.022754ms
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/compile
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=20971520 SHA=44f05a74e2639ef0dd2ed8b40230d9e443ceaebff7a8ae06f1493b91dbc90bc7 raw=8246793 SHA=86ab70f06b422790b758f199cfc8c8fddf34ed486ecc5ea8f41c48bc84cd8214 blocks=321 elapsed=10.896854633s
+    regression_test.go:212: actual restart prime-blocks=1 tested=320 same-window-decisions=293 same-nonstored-tokens=293 stored=0 bad-boundary=0 positional=6756295/6756393 primed_bytes=20971200 compressed_time=897.571944ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=320 same-window-decisions=320 same-nonstored-tokens=320 stored=0 bad-boundary=0 positional=6756393/6756393 primed_bytes=41876865 compressed_time=1.320680185s
+    regression_test.go:212: actual restart prime-blocks=4 tested=320 same-window-decisions=320 same-nonstored-tokens=320 stored=0 bad-boundary=0 positional=6756393/6756393 primed_bytes=83491590 compressed_time=1.989907336s
+=== RUN   TestBacklogGo127ExhaustiveRestart2192/zeros3.go#01
+    regression_test.go:209: actual Go1.27 version=go1.27.0 body=10421146 SHA=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 raw=3194924 SHA=391308998f57ff0ace47945917d3631e9b61189e284eb18f68cb6a8652d57df5 blocks=160 elapsed=4.356818478s
+    regression_test.go:212: actual restart prime-blocks=1 tested=159 same-window-decisions=83 same-nonstored-tokens=83 stored=0 bad-boundary=0 positional=1984749/1985070 primed_bytes=10420065 compressed_time=409.943185ms
+    regression_test.go:212: actual restart prime-blocks=2 tested=159 same-window-decisions=159 same-nonstored-tokens=159 stored=0 bad-boundary=0 positional=1985070/1985070 primed_bytes=20774595 compressed_time=591.242406ms
+    regression_test.go:212: actual restart prime-blocks=4 tested=159 same-window-decisions=159 same-nonstored-tokens=159 stored=0 bad-boundary=0 positional=1985070/1985070 primed_bytes=41287050 compressed_time=845.084839ms
+--- PASS: TestBacklogGo127ExhaustiveRestart2192 (44.48s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/zeros3.go (6.20s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/go (14.19s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (5.40s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/actual.h5 (0.38s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/zarr-3.5.0.tar.gz (0.03s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/compile (12.87s)
+    --- PASS: TestBacklogGo127ExhaustiveRestart2192/zeros3.go#01 (5.41s)
+PASS

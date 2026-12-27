@@ -1,0 +1,25 @@
+=== RUN   TestBacklogGo127ExactCompactState2204
+=== RUN   TestBacklogGo127ExactCompactState2204/zs-base223-zeros3.go
+    backlog_state_test.go:184: actual pinned state source=/tmp/zs-base223/zeros3.go bytes=10674338 sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84 blocks=162 entries=4215972 masks_raw=1990656 masks_flate1=1490775 max_compressed=12295 no_match_blocks=0 elapsed=1.085796156s effective_table_full_bytes=393216
+=== RUN   TestBacklogGo127ExactCompactState2204/zs-base219-zeros3.go
+    backlog_state_test.go:184: actual pinned state source=/tmp/zs-base219/zeros3.go bytes=10421146 sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 blocks=159 entries=4146066 masks_raw=1953792 masks_flate1=1464296 max_compressed=12295 no_match_blocks=0 elapsed=1.021513146s effective_table_full_bytes=393216
+=== RUN   TestBacklogGo127ExactCompactState2204/bin-go
+    backlog_state_test.go:184: actual pinned state source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=17142188 sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 blocks=261 entries=7557493 masks_raw=3207168 masks_flate1=2412193 max_compressed=12295 no_match_blocks=1 elapsed=1.534911134s effective_table_full_bytes=393216
+=== RUN   TestBacklogGo127ExactCompactState2204/linux_amd64-compile
+    backlog_state_test.go:184: actual pinned state source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/pkg/tool/linux_amd64/compile bytes=20971520 sha=44f05a74e2639ef0dd2ed8b40230d9e443ceaebff7a8ae06f1493b91dbc90bc7 blocks=320 entries=8998571 masks_raw=3932160 masks_flate1=2873237 max_compressed=12295 no_match_blocks=0 elapsed=1.735596723s effective_table_full_bytes=393216
+=== RUN   TestBacklogGo127ExactCompactState2204/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    backlog_state_test.go:184: actual pinned state source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar bytes=5843968 sha=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 blocks=89 entries=2409297 masks_raw=1093632 masks_flate1=739618 max_compressed=12295 no_match_blocks=1 elapsed=558.037535ms effective_table_full_bytes=393216
+=== RUN   TestBacklogGo127ExactCompactState2204/2117-actual.h5
+    backlog_state_test.go:184: actual pinned state source=/tmp/zs-resume/studies/2117/actual.h5 bytes=917417 sha=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 blocks=13 entries=227553 masks_raw=159744 masks_flate1=64715 max_compressed=12295 no_match_blocks=6 elapsed=51.982202ms effective_table_full_bytes=393216
+=== RUN   TestBacklogGo127ExactCompactState2204/sdists-zarr-3.5.0.tar.gz
+    backlog_state_test.go:184: actual pinned state source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz bytes=1040884 sha=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 blocks=15 entries=2641 masks_raw=184320 masks_flate1=6759 max_compressed=508 no_match_blocks=14 elapsed=20.578433ms effective_table_full_bytes=393216
+--- PASS: TestBacklogGo127ExactCompactState2204 (6.14s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/zs-base223-zeros3.go (1.10s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/zs-base219-zeros3.go (1.03s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/bin-go (1.55s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/linux_amd64-compile (1.81s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (0.56s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/2117-actual.h5 (0.05s)
+    --- PASS: TestBacklogGo127ExactCompactState2204/sdists-zarr-3.5.0.tar.gz (0.02s)
+PASS
+ok  	compress/flate	6.145s

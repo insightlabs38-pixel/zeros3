@@ -1,0 +1,32 @@
+=== RUN   TestBacklogGo127StateCorrection2205
+=== RUN   TestBacklogGo127StateCorrection2205/zs-base223-zeros3.go
+    backlog_state_test.go:249: actual source=/tmp/zs-base223/zeros3.go bytes=10674338 sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84 primed=1 blocks=162 zero_mask_delta=2 changed_bits=10831 flate1_bytes=36651 sparse_bytes=20323 chosen_bytes_including_kind=20485 max=287 exact_tokens_without_correction=77 elapsed=2.337350355s
+    backlog_state_test.go:249: actual source=/tmp/zs-base223/zeros3.go bytes=10674338 sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84 primed=2 blocks=162 zero_mask_delta=162 changed_bits=0 flate1_bytes=4860 sparse_bytes=0 chosen_bytes_including_kind=162 max=1 exact_tokens_without_correction=162 elapsed=2.346926334s
+=== RUN   TestBacklogGo127StateCorrection2205/zs-base219-zeros3.go
+    backlog_state_test.go:249: actual source=/tmp/zs-base219/zeros3.go bytes=10421146 sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 primed=1 blocks=159 zero_mask_delta=2 changed_bits=10820 flate1_bytes=36058 sparse_bytes=20138 chosen_bytes_including_kind=20297 max=267 exact_tokens_without_correction=83 elapsed=2.362384105s
+    backlog_state_test.go:249: actual source=/tmp/zs-base219/zeros3.go bytes=10421146 sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 primed=2 blocks=159 zero_mask_delta=158 changed_bits=6 flate1_bytes=4811 sparse_bytes=10 chosen_bytes_including_kind=169 max=11 exact_tokens_without_correction=159 elapsed=2.369676225s
+=== RUN   TestBacklogGo127StateCorrection2205/bin-go
+    backlog_state_test.go:249: actual source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=17142188 sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 primed=1 blocks=261 zero_mask_delta=48 changed_bits=6003 flate1_bytes=27169 sparse_bytes=10649 chosen_bytes_including_kind=10568 max=722 exact_tokens_without_correction=234 elapsed=3.289221296s
+    backlog_state_test.go:249: actual source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=17142188 sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 primed=2 blocks=261 zero_mask_delta=261 changed_bits=0 flate1_bytes=7830 sparse_bytes=0 chosen_bytes_including_kind=261 max=1 exact_tokens_without_correction=261 elapsed=3.299997787s
+=== RUN   TestBacklogGo127StateCorrection2205/linux_amd64-compile
+    backlog_state_test.go:249: actual source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/pkg/tool/linux_amd64/compile bytes=20971520 sha=44f05a74e2639ef0dd2ed8b40230d9e443ceaebff7a8ae06f1493b91dbc90bc7 primed=1 blocks=320 zero_mask_delta=94 changed_bits=11311 flate1_bytes=29379 sparse_bytes=14035 chosen_bytes_including_kind=10973 max=1911 exact_tokens_without_correction=293 elapsed=3.563388197s
+    backlog_state_test.go:249: actual source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/pkg/tool/linux_amd64/compile bytes=20971520 sha=44f05a74e2639ef0dd2ed8b40230d9e443ceaebff7a8ae06f1493b91dbc90bc7 primed=2 blocks=320 zero_mask_delta=319 changed_bits=1 flate1_bytes=9607 sparse_bytes=3 chosen_bytes_including_kind=323 max=4 exact_tokens_without_correction=320 elapsed=3.575921161s
+=== RUN   TestBacklogGo127StateCorrection2205/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    backlog_state_test.go:249: actual source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar bytes=5843968 sha=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 primed=1 blocks=89 zero_mask_delta=35 changed_bits=1412 flate1_bytes=6788 sparse_bytes=2337 chosen_bytes_including_kind=2426 max=771 exact_tokens_without_correction=85 elapsed=998.056894ms
+    backlog_state_test.go:249: actual source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar bytes=5843968 sha=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 primed=2 blocks=89 zero_mask_delta=89 changed_bits=0 flate1_bytes=2670 sparse_bytes=0 chosen_bytes_including_kind=89 max=1 exact_tokens_without_correction=89 elapsed=1.001760017s
+=== RUN   TestBacklogGo127StateCorrection2205/2117-actual.h5
+    backlog_state_test.go:249: actual source=/tmp/zs-resume/studies/2117/actual.h5 bytes=917417 sha=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 primed=1 blocks=13 zero_mask_delta=9 changed_bits=2186 flate1_bytes=4332 sparse_bytes=3787 chosen_bytes_including_kind=3597 max=1935 exact_tokens_without_correction=9 elapsed=102.879072ms
+    backlog_state_test.go:249: actual source=/tmp/zs-resume/studies/2117/actual.h5 bytes=917417 sha=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 primed=2 blocks=13 zero_mask_delta=10 changed_bits=4 flate1_bytes=441 sparse_bytes=12 chosen_bytes_including_kind=25 max=7 exact_tokens_without_correction=13 elapsed=103.777687ms
+=== RUN   TestBacklogGo127StateCorrection2205/sdists-zarr-3.5.0.tar.gz
+    backlog_state_test.go:249: actual source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz bytes=1040884 sha=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 primed=1 blocks=15 zero_mask_delta=15 changed_bits=0 flate1_bytes=450 sparse_bytes=0 chosen_bytes_including_kind=15 max=1 exact_tokens_without_correction=15 elapsed=30.876623ms
+    backlog_state_test.go:249: actual source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz bytes=1040884 sha=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 primed=2 blocks=15 zero_mask_delta=15 changed_bits=0 flate1_bytes=450 sparse_bytes=0 chosen_bytes_including_kind=15 max=1 exact_tokens_without_correction=15 elapsed=31.713295ms
+--- PASS: TestBacklogGo127StateCorrection2205 (12.91s)
+    --- PASS: TestBacklogGo127StateCorrection2205/zs-base223-zeros3.go (2.36s)
+    --- PASS: TestBacklogGo127StateCorrection2205/zs-base219-zeros3.go (2.38s)
+    --- PASS: TestBacklogGo127StateCorrection2205/bin-go (3.33s)
+    --- PASS: TestBacklogGo127StateCorrection2205/linux_amd64-compile (3.69s)
+    --- PASS: TestBacklogGo127StateCorrection2205/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (1.01s)
+    --- PASS: TestBacklogGo127StateCorrection2205/2117-actual.h5 (0.10s)
+    --- PASS: TestBacklogGo127StateCorrection2205/sdists-zarr-3.5.0.tar.gz (0.03s)
+PASS
+ok  	compress/flate	12.917s

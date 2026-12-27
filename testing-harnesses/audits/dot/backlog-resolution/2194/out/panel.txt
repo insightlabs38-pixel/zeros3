@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNativeCrossShardReframe2194
+=== RUN   TestBacklogNativeCrossShardReframe2194/same-layout-edit
+=== RUN   TestBacklogNativeCrossShardReframe2194/same-layout-edit/false
+    regression_test.go:238: actual target=same-layout-edit direct-reframe=false logical=e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9 whole=3785180 changed-literal=334662 reused-range=0 actual-storage-growth=62100 wall=76.226913ms stock-stored-new=61019
+=== RUN   TestBacklogNativeCrossShardReframe2194/same-layout-edit/true
+    regression_test.go:238: actual target=same-layout-edit direct-reframe=true logical=e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9 whole=3785180 changed-literal=61019 reused-range=273643 actual-storage-growth=62176 wall=55.296133ms stock-stored-new=0
+=== RUN   TestBacklogNativeCrossShardReframe2194/split-same
+=== RUN   TestBacklogNativeCrossShardReframe2194/split-same/false
+    regression_test.go:238: actual target=split-same direct-reframe=false logical=08e94642de7dbe9727ce1bdbcf357f9199471d27b244bfe311c0b0aeba986267 whole=3815674 changed-literal=3815674 reused-range=0 actual-storage-growth=18548 wall=41.558673ms stock-stored-new=2232
+=== RUN   TestBacklogNativeCrossShardReframe2194/split-same/true
+    regression_test.go:238: actual target=split-same direct-reframe=true logical=08e94642de7dbe9727ce1bdbcf357f9199471d27b244bfe311c0b0aeba986267 whole=3815674 changed-literal=3417 reused-range=3812257 actual-storage-growth=72581 wall=59.314075ms stock-stored-new=0
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-edit
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-edit/false
+    regression_test.go:238: actual target=wide-start-edit direct-reframe=false logical=e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9 whole=3785118 changed-literal=3785118 reused-range=0 actual-storage-growth=73970 wall=20.159645ms stock-stored-new=62927
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-edit/true
+    regression_test.go:238: actual target=wide-start-edit direct-reframe=true logical=e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9 whole=3785118 changed-literal=64079 reused-range=3721039 actual-storage-growth=73893 wall=37.355463ms stock-stored-new=0
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-other-level
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-other-level/false
+    regression_test.go:238: actual target=wide-start-other-level direct-reframe=false logical=e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9 whole=3785089 changed-literal=3785089 reused-range=0 actual-storage-growth=85919 wall=87.432981ms stock-stored-new=74860
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-other-level/true
+    regression_test.go:238: actual target=wide-start-other-level direct-reframe=true logical=e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9 whole=3785089 changed-literal=76012 reused-range=3709077 actual-storage-growth=85860 wall=49.644409ms stock-stored-new=0
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-same
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-same/false
+    regression_test.go:238: actual target=wide-start-same direct-reframe=false logical=08e94642de7dbe9727ce1bdbcf357f9199471d27b244bfe311c0b0aeba986267 whole=3815521 changed-literal=3815521 reused-range=0 actual-storage-growth=13109 wall=25.630593ms stock-stored-new=2112
+=== RUN   TestBacklogNativeCrossShardReframe2194/wide-start-same/true
+    regression_test.go:238: actual target=wide-start-same direct-reframe=true logical=08e94642de7dbe9727ce1bdbcf357f9199471d27b244bfe311c0b0aeba986267 whole=3815521 changed-literal=3264 reused-range=3812257 actual-storage-growth=13109 wall=45.349354ms stock-stored-new=0
+--- PASS: TestBacklogNativeCrossShardReframe2194 (5.85s)
+    --- PASS: TestBacklogNativeCrossShardReframe2194/same-layout-edit (1.92s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/same-layout-edit/false (1.54s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/same-layout-edit/true (0.37s)
+    --- PASS: TestBacklogNativeCrossShardReframe2194/split-same (0.67s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/split-same/false (0.36s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/split-same/true (0.31s)
+    --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-edit (1.89s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-edit/false (0.30s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-edit/true (1.58s)
+    --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-other-level (0.79s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-other-level/false (0.46s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-other-level/true (0.32s)
+    --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-same (0.59s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-same/false (0.33s)
+        --- PASS: TestBacklogNativeCrossShardReframe2194/wide-start-same/true (0.26s)
+PASS
