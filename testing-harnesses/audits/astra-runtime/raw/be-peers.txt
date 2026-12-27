@@ -1,0 +1,35 @@
+TestAstraRunFlight
+TestAstraDecodeFlight
+TestAstraLiveDecode
+TestAstraSerialWindow
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+TestP2_PipeReaderCloseSemantics
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (0.11s)
+=== RUN   TestAstraDecodeFlight
+    zeros3_astra_peers_test.go:116: copies=156 bytes=14696448
+--- PASS: TestAstraDecodeFlight (0.01s)
+=== RUN   TestAstraLiveDecode
+    zeros3_astra_peers_test.go:232: copies=428 bytes=40321024
+--- PASS: TestAstraLiveDecode (0.01s)
+=== RUN   TestAstraSerialWindow
+--- PASS: TestAstraSerialWindow (0.04s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/27 00:09:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/27 00:09:18 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/27 00:09:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/27 00:09:18 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/27 00:09:19 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.75s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.35s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.21s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.19s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.08s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (0.07s)
+PASS
