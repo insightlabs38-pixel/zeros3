@@ -80,8 +80,19 @@ func TestBacklogNativeCapturedOwnerCopies2489(t *testing.T) {
 			must(e)
 			live, e := s.recoveryState()
 			must(e)
-			if before.compare(live).Same {
-				t.Fatal("live owner mutation not detected")
+			if len(live.Settings.Owners) != 1 || live.Settings.Owners[0].Name != "after-capture" || before.Settings.Owners[0].Name == live.Settings.Owners[0].Name {
+				t.Fatal("actual live owner name mutation not detected")
+			}
+			// Ordinary check deliberately tolerates additional roots and
+			// compares membership/state rather than name; use exact sealed
+			// declaration as the mutation oracle here.
+			live.Taken = before.Taken
+			x, e := live.seal()
+			must(e)
+			y, e := before.seal()
+			must(e)
+			if bytes.Equal(x, y) {
+				t.Fatal("exact live owner declaration unchanged")
 			}
 		}
 		restoredPath := filepath.Join(home, "restored-"+label)

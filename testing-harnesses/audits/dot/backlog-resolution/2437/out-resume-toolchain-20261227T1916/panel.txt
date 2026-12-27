@@ -1,0 +1,44 @@
+=== RUN   TestBacklogNativeIncrementalArchiveMedia2437
+{
+  "set": "f8ccea7af02cbd4322e3916e78b719c4c090b089103d85b91b74f3e303484a62",
+  "archive_id": "df96cd748dcbc670b64471339723593c7e8e998f1c17e734a74958eabe4cbb16",
+  "archive_bytes": 211456,
+  "base_archive_ids": [
+    "093d443014e3bf90595bae0d10dd1ba0e909e310e32176d123e81258b82a607b"
+  ],
+  "data_media": 2,
+  "parity_media": 1,
+  "media": [
+    "/workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-independent.dIfSWP/run/TestBacklogNativeIncrementalArchiveMedia2437111766344/001/cli/0/inc.m00.tar",
+    "/workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-independent.dIfSWP/run/TestBacklogNativeIncrementalArchiveMedia2437111766344/001/cli/1/inc.m01.tar",
+    "/workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-independent.dIfSWP/run/TestBacklogNativeIncrementalArchiveMedia2437111766344/001/cli/2/inc.m02.tar"
+  ],
+  "medium_bytes": [
+    166912,
+    165376,
+    166912
+  ],
+  "bootstrap_bytes": 41566,
+  "written_bytes": 499200,
+  "roots": [
+    {
+      "kind": "tree",
+      "id": "01a2b973-8f29-7016-abfb-b530b020b905",
+      "generation": 3,
+      "data_media": [
+        0,
+        1
+      ],
+      "stored_bytes": 169890,
+      "base_needs": [
+        {
+          "archive_id": "093d443014e3bf90595bae0d10dd1ba0e909e310e32176d123e81258b82a607b",
+          "stored_bytes": 6291456
+        }
+      ]
+    }
+  ]
+}
+    regression_test.go:207: base_bytes=6332928 child_bytes=211456 grand_bytes=246272 child_local_need=169890 child_base_need=6291456 grand_base_count=2 exact_degraded_read_and_recipient=true
+--- PASS: TestBacklogNativeIncrementalArchiveMedia2437 (0.47s)
+PASS

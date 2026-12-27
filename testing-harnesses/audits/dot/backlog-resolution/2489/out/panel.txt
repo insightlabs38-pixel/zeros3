@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeCapturedOwnerCopies2489
+    regression_test.go:204: stage=no-owner ownerCount=0 roots=1 exactOwnerChunks=0 exactOwnerBytes=0 captureNewBytes=68595 captureReadBytes=67875 nativeMetaWritten=47580 generation=1 sourceDomains=3 captureWall=12.368839ms nativePlanWall=1.280572ms fullRestoreHelper=29816 fullRestoreBytes=67875
+    regression_test.go:84: live owner mutation not detected
+--- FAIL: TestBacklogNativeCapturedOwnerCopies2489 (0.11s)
+FAIL
