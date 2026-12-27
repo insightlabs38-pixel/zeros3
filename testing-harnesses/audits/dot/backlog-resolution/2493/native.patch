@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285675,22 +285675,32 @@
+ 
+ // ---- comparing ----
+ 
++// RecoveryFollowNotice records local follow behavior without claiming that a
++// protected or archive restore reinstated the source association.
++type RecoveryFollowNotice struct {
++	Bucket    string `json:"bucket"`
++	Planned   bool   `json:"planned_follower"`
++	Observed  bool   `json:"observed_follower"`
++	LocalOnly bool   `json:"local_only"`
++}
++
+ // RecoveryCheck is what check and run report.
+ type RecoveryCheck struct {
+-	Plan        string   `json:"plan_sha256"`
+-	Store       string   `json:"store_id"`
+-	Roots       int      `json:"roots"`
+-	Same        bool     `json:"same"`
+-	Missing     []string `json:"missing,omitempty"`
+-	Different   []string `json:"different,omitempty"` // roots at another commitment, and settings
+-	Extra       []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
+-	Accepted    []string `json:"accepted,omitempty"`  // differences the caller accepted
+-	Applied     []string `json:"applied,omitempty"`   // settings run set from the plan
+-	Rehomed     []string `json:"rehomed_owners,omitempty"`
+-	Sources     []string `json:"sources,omitempty"`
+-	ChunksIn    int64    `json:"chunks_imported,omitempty"`
+-	ChunksAgain int64    `json:"chunks_reused,omitempty"`
+-	Ms          float64  `json:"ms,omitempty"`
++	Plan        string                 `json:"plan_sha256"`
++	Store       string                 `json:"store_id"`
++	Roots       int                    `json:"roots"`
++	Same        bool                   `json:"same"`
++	Missing     []string               `json:"missing,omitempty"`
++	Different   []string               `json:"different,omitempty"` // roots at another commitment, and settings
++	Extra       []string               `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
++	Accepted    []string               `json:"accepted,omitempty"`  // differences the caller accepted
++	Applied     []string               `json:"applied,omitempty"`   // settings run set from the plan
++	Rehomed     []string               `json:"rehomed_owners,omitempty"`
++	Sources     []string               `json:"sources,omitempty"`
++	FollowState []RecoveryFollowNotice `json:"follow_state,omitempty"`
++	ChunksIn    int64                  `json:"chunks_imported,omitempty"`
++	ChunksAgain int64                  `json:"chunks_reused,omitempty"`
++	Ms          float64                `json:"ms,omitempty"`
+ }
+ 
+ // compare says how the state of a store differs from the plan. accept names differences ("protection") that are not counted.
+@@ -285731,6 +285741,12 @@
+ 		}
+ 		diff("bucket "+b.Name+" created", x.Created.Format(time.RFC3339Nano), b.Created.Format(time.RFC3339Nano))
+ 		diff("bucket "+b.Name+" versioning", fmt.Sprint(x.Versioning), fmt.Sprint(b.Versioning))
++		// The capture deliberately leaves follower bindings local; never
++		// silently equate restoration of the bucket with restoration of
++		// follower fencing or an active upstream relationship.
++		if b.Follows || x.Follows {
++			c.FollowState = append(c.FollowState, RecoveryFollowNotice{Bucket: b.Name, Planned: b.Follows, Observed: x.Follows, LocalOnly: true})
++		}
+ 		diff("bucket "+b.Name+" lifecycle", recoveryShort(x.Lifecycle), recoveryShort(b.Lifecycle))
+ 	}
+ 	go_ := map[string]RecoveryOwner{}
