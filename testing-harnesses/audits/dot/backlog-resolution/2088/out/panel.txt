@@ -1,0 +1,43 @@
+=== RUN   TestBacklogStreamingCorpusTar2088
+=== RUN   TestBacklogStreamingCorpusTar2088/real.tar
+    regression_test.go:138: actual tar real.tar pair=0 stream=false sample-count=55 cpu=77533000 wall=63682085 alloc=37384376
+    regression_test.go:138: actual tar real.tar pair=0 stream=true sample-count=55 cpu=44435000 wall=42737601 alloc=183720
+    regression_test.go:138: actual tar real.tar pair=1 stream=true sample-count=55 cpu=38721000 wall=37799552 alloc=92744
+    regression_test.go:138: actual tar real.tar pair=1 stream=false sample-count=55 cpu=91447000 wall=75401306 alloc=37383456
+    regression_test.go:138: actual tar real.tar pair=2 stream=false sample-count=55 cpu=84114000 wall=66410347 alloc=37476128
+    regression_test.go:138: actual tar real.tar pair=2 stream=true sample-count=55 cpu=54519000 wall=52633327 alloc=166872
+    regression_test.go:138: actual tar real.tar pair=3 stream=true sample-count=55 cpu=49777000 wall=43174552 alloc=92744
+    regression_test.go:138: actual tar real.tar pair=3 stream=false sample-count=55 cpu=87537000 wall=70835400 alloc=37475096
+=== RUN   TestBacklogStreamingCorpusTar2088/real-reordered.tar
+    regression_test.go:138: actual tar real-reordered.tar pair=0 stream=false sample-count=55 cpu=55864000 wall=47693017 alloc=37233784
+    regression_test.go:138: actual tar real-reordered.tar pair=0 stream=true sample-count=55 cpu=50265000 wall=48194605 alloc=99400
+    regression_test.go:138: actual tar real-reordered.tar pair=1 stream=true sample-count=55 cpu=54278000 wall=53294010 alloc=144848
+    regression_test.go:138: actual tar real-reordered.tar pair=1 stream=false sample-count=55 cpu=59821000 wall=53761753 alloc=37188304
+    regression_test.go:138: actual tar real-reordered.tar pair=2 stream=false sample-count=55 cpu=61283000 wall=54659567 alloc=37278816
+    regression_test.go:138: actual tar real-reordered.tar pair=2 stream=true sample-count=55 cpu=55149000 wall=53450183 alloc=190264
+    regression_test.go:138: actual tar real-reordered.tar pair=3 stream=true sample-count=55 cpu=65286000 wall=63083972 alloc=99496
+    regression_test.go:138: actual tar real-reordered.tar pair=3 stream=false sample-count=55 cpu=62896000 wall=56619579 alloc=37233560
+=== RUN   TestBacklogStreamingCorpusTar2088/large-reversed-false
+    regression_test.go:138: actual tar large-reversed-false pair=0 stream=false sample-count=1 cpu=101030000 wall=86061989 alloc=72506752
+    regression_test.go:138: actual tar large-reversed-false pair=0 stream=true sample-count=1 cpu=65318000 wall=64151945 alloc=35768
+    regression_test.go:138: actual tar large-reversed-false pair=1 stream=true sample-count=1 cpu=88029000 wall=83158394 alloc=109656
+    regression_test.go:138: actual tar large-reversed-false pair=1 stream=false sample-count=1 cpu=116683000 wall=93366550 alloc=72498784
+    regression_test.go:138: actual tar large-reversed-false pair=2 stream=false sample-count=1 cpu=120275000 wall=110942404 alloc=72552008
+    regression_test.go:138: actual tar large-reversed-false pair=2 stream=true sample-count=1 cpu=85598000 wall=84038979 alloc=35768
+    regression_test.go:138: actual tar large-reversed-false pair=3 stream=true sample-count=1 cpu=82023000 wall=79387584 alloc=126504
+    regression_test.go:138: actual tar large-reversed-false pair=3 stream=false sample-count=1 cpu=77606000 wall=72055451 alloc=72498536
+=== RUN   TestBacklogStreamingCorpusTar2088/large-reversed-true
+    regression_test.go:138: actual tar large-reversed-true pair=0 stream=false sample-count=1 cpu=1592197000 wall=1408013756 alloc=72453264
+    regression_test.go:138: actual tar large-reversed-true pair=0 stream=true sample-count=1 cpu=87608000 wall=83255736 alloc=81152
+    regression_test.go:138: actual tar large-reversed-true pair=1 stream=true sample-count=1 cpu=96542000 wall=93711907 alloc=35704
+    regression_test.go:138: actual tar large-reversed-true pair=1 stream=false sample-count=1 cpu=99109000 wall=89466153 alloc=72543792
+    regression_test.go:138: actual tar large-reversed-true pair=2 stream=false sample-count=1 cpu=97379000 wall=93318567 alloc=72498536
+    regression_test.go:138: actual tar large-reversed-true pair=2 stream=true sample-count=1 cpu=94260000 wall=92072714 alloc=81152
+    regression_test.go:138: actual tar large-reversed-true pair=3 stream=true sample-count=1 cpu=89070000 wall=89343182 alloc=81152
+    regression_test.go:138: actual tar large-reversed-true pair=3 stream=false sample-count=1 cpu=83697000 wall=75044951 alloc=72552008
+--- PASS: TestBacklogStreamingCorpusTar2088 (6.46s)
+    --- PASS: TestBacklogStreamingCorpusTar2088/real.tar (2.22s)
+    --- PASS: TestBacklogStreamingCorpusTar2088/real-reordered.tar (1.02s)
+    --- PASS: TestBacklogStreamingCorpusTar2088/large-reversed-false (0.88s)
+    --- PASS: TestBacklogStreamingCorpusTar2088/large-reversed-true (2.20s)
+PASS

@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -249060,6 +249060,138 @@
+ 	return out, nil
+ }
+ 
++// A sparse tar member's logical body is not a contiguous physical range.
++// The incumbent scanner remains the fallback for that geometry.
++var errCPStreamSparse = errors.New("corpus tar: sparse member requires sequential scanner")
++
++// cpIndexTarStream hashes normal sorted samples as they pass, without
++// retaining their bodies. A noncanonical part order needs one read of
++// that sample's immutable ranges in sorted order, not a retained body.
++func cpIndexTarStream(it *cpItem, rd io.ReaderAt, r io.Reader) ([]*cpRec, error) {
++	cr := &countReader{r: r}
++	tr := tar.NewReader(cr)
++	var out []*cpRec
++	var cur *cpRec
++	h := sha256.New()
++	buf := make([]byte, 32<<10)
++	// Retain a bounded set of complete small parts until the sample's
++	// ordering is known. Ordinary ordered and small unordered groups
++	// can both use a single source pass; large groups remain bounded.
++	const retainCap = 512 << 10
++	type retainedPart struct {
++		off   int64
++		lo, n int
++	}
++	var kept []byte
++	var retained []retainedPart
++	ordered := true
++	start := func() { h.Reset(); h.Write([]byte(corpusSampleV)); ordered = true }
++	flush := func() error {
++		if cur == nil {
++			return nil
++		}
++		if !ordered {
++			slices.SortFunc(cur.parts, func(a, b cpPart) int { return strings.Compare(a.name, b.name) })
++			start()
++			for i, p := range cur.parts {
++				if i > 0 && cur.parts[i-1].name == p.name {
++					return cpErr("%s: sample %q has part %q twice", it.Path, cur.key, p.name)
++				}
++				fmt.Fprintf(h, "%s\n%d\n", p.name, p.n)
++				if k := slices.IndexFunc(retained, func(x retainedPart) bool { return x.off == p.off }); k >= 0 {
++					x := retained[k]
++					h.Write(kept[x.lo : x.lo+x.n])
++				} else {
++					n, err := io.CopyBuffer(h, io.NewSectionReader(rd, p.off, p.n), buf)
++					if err != nil || n != p.n {
++						return fmt.Errorf("%s: sample %s: %w", it.Path, cur.key, cmp.Or(err, io.ErrUnexpectedEOF))
++					}
++				}
++			}
++		}
++		h.Sum(cur.id[:0])
++		out = append(out, cur)
++		cur = nil
++		return nil
++	}
++	for {
++		th, err := tr.Next()
++		if err == io.EOF {
++			break
++		}
++		if err != nil {
++			return nil, cpErr("%s is no tar: %v", it.Path, err)
++		}
++		if th.Typeflag == tar.TypeGNUSparse {
++			return nil, errCPStreamSparse
++		}
++		for k := range th.PAXRecords {
++			if strings.HasPrefix(k, "GNU.sparse.") {
++				return nil, errCPStreamSparse
++			}
++		}
++		if th.Typeflag != tar.TypeReg && th.Typeflag != tar.TypeRegA || cpMetaName.MatchString(th.Name) {
++			continue
++		}
++		key, ext, ok := cpKey(th.Name)
++		if !ok {
++			continue
++		}
++		if cur != nil && cur.key != key {
++			if err := flush(); err != nil {
++				return nil, err
++			}
++		}
++		if cur == nil {
++			cur = &cpRec{key: key, at: it.Path}
++			kept, retained = kept[:0], retained[:0]
++			start()
++		}
++		if len(cur.parts) >= corpusPartsMax {
++			return nil, cpErr("%s: sample %q has more than %d parts", it.Path, key, corpusPartsMax)
++		}
++		if n := len(cur.parts); n > 0 && cur.parts[n-1].name >= ext {
++			ordered = false
++		}
++		at := cr.n
++		if th.Size < 0 || at > it.Size || th.Size > it.Size-at {
++			return nil, cpErr("%s: %s: %v", it.Path, th.Name, io.ErrUnexpectedEOF)
++		}
++		var dest io.Writer = io.Discard
++		if ordered {
++			fmt.Fprintf(h, "%s\n%d\n", ext, th.Size)
++			dest = h
++		}
++		var n int64
++		if th.Size <= int64(retainCap-len(kept)) {
++			lo, end := len(kept), len(kept)+int(th.Size)
++			if end > cap(kept) {
++				next := make([]byte, len(kept), min(retainCap, max(end, 2*cap(kept), 32<<10)))
++				copy(next, kept)
++				kept = next
++			}
++			kept = kept[:end]
++			var got int
++			got, err = io.ReadFull(tr, kept[lo:end])
++			n = int64(got)
++			if err == nil {
++				_, err = dest.Write(kept[lo:end])
++				retained = append(retained, retainedPart{at, lo, int(th.Size)})
++			}
++		} else {
++			n, err = io.CopyBuffer(dest, tr, buf)
++		}
++		if err != nil || n != th.Size {
++			return nil, cpErr("%s: %s: %v", it.Path, th.Name, cmp.Or(err, io.ErrUnexpectedEOF))
++		}
++		cur.parts = append(cur.parts, cpPart{ext, it, at, th.Size})
++	}
++	if err := flush(); err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
+ // cpIndexLines makes a sample of each line that is not empty: the part json (.jsonl, .ndjson) or txt, without its line end.
+ func cpIndexLines(it *cpItem, r io.Reader) ([]*cpRec, error) {
+ 	name := "txt"
+@@ -249932,7 +250064,12 @@
+ 	src := io.TeeReader(io.NewSectionReader(rd, 0, it.Size), h)
+ 	var recs []*cpRec
+ 	if mode == "tar" {
+-		recs, err = cpIndexTar(it, src)
++		recs, err = cpIndexTarStream(it, rd, src)
++		if errors.Is(err, errCPStreamSparse) {
++			h.Reset()
++			src = io.TeeReader(io.NewSectionReader(rd, 0, it.Size), h)
++			recs, err = cpIndexTar(it, src)
++		}
+ 	} else {
+ 		recs, err = cpIndexLines(it, src)
+ 	}
