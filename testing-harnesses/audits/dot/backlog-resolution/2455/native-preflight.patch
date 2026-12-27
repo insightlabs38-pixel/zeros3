@@ -1,0 +1,358 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -215501,6 +215501,8 @@
+   merge [-plan] [-prefer ours|theirs] [-resolve PATH=ours|theirs]... [-base TREE@GEN] TREE BRANCH[@GEN]
+                                           bring what BRANCH, a fork, did into TREE as its next generation; with
+                                           conflicts, which are listed, nothing changes
++  recoverable-record RECEIPT_TREE SPEC.json   record exact input and generated output identities (offline)
++  recoverable-check [-gen N] RECEIPT_TREE [CANDIDATE.json]  check exact roots and explicit regenerated outputs
+   check TREE | digest TREE
+   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+ -gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
+@@ -215529,6 +215531,7 @@
+ 	"retain": {1, 1, true, false}, "check": {1, 1, false, false}, "digest": {1, 1, false, false},
+ 	"bundle-export": {1, 1, false, false}, "bundle-import": {1, 1, true, true},
+ 	"diff": {2, 2, false, false}, "merge": {2, 2, true, false},
++	"recoverable-record": {2, 2, true, false}, "recoverable-check": {1, 2, false, false},
+ }
+ 
+ type treeArgs struct {
+@@ -215632,6 +215635,9 @@
+ 		}
+ 	}
+ 	if cfg, ok := online(); ok {
++		if cmd == "recoverable-record" || cmd == "recoverable-check" {
++			treeFail(errors.New("recoverable artifact receipts are offline tree commands"))
++		}
+ 		switch {
+ 		case cmd == "bundle-export":
+ 			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, a.base, "", "bundle", a.out))
+@@ -215782,6 +215788,39 @@
+ 		return edit(ops...)
+ 	}
+ 	switch cmd {
++	case "recoverable-record":
++		data, err := readBoundedFile(arg(1), captureMax)
++		if err != nil {
++			return err
++		}
++		var spec RecoverableSpec
++		if err = readRecoverableJSON(data, &spec); err != nil {
++			return err
++		}
++		return show(s.FileTreeRecordRecoverable(arg(0), spec))
++	case "recoverable-check":
++		var candidate *TransactionFrom
++		if len(args) > 1 {
++			data, err := readBoundedFile(arg(1), captureMax)
++			if err != nil {
++				return err
++			}
++			candidate = &TransactionFrom{}
++			if err = readRecoverableJSON(data, candidate); err != nil {
++				return err
++			}
++		}
++		rec, err := s.FileTreeCheckRecoverable(arg(0), a.gen, candidate)
++		if err != nil {
++			return err
++		}
++		if err = show(rec, nil); err != nil {
++			return err
++		}
++		if !rec.SourceVerified || !rec.OutputsVerified {
++			return errors.New("recoverable artifact receipt is not fully satisfied")
++		}
++		return nil
+ 	case "diff", "merge":
+ 		return treeBranches(cmd, args, &a, out, s.FileTreeDiff, s.FileTreeMerge)
+ 	case "create":
+@@ -217726,6 +217765,288 @@
+ 	}
+ 	return res, nil
+ }
++
++// RecoverableSpec declares exact immutable input and output roots, the
++// builder and parameter identities, and the relevant file names. It
++// describes an explicitly regenerable artifact contract, not an ordinary
++// exact checkpoint or permission to execute a builder.
++type RecoverableSpec struct {
++	Source     TransactionFrom `json:"source"`
++	Artifacts  TransactionFrom `json:"artifacts"`
++	Builder    string          `json:"builder_sha256"`
++	Parameters string          `json:"parameters_sha256"`
++	Inputs     []string        `json:"inputs"`
++	Outputs    []string        `json:"outputs"`
++}
++type RecoverableFile struct {
++	Path   string `json:"path"`
++	Size   int64  `json:"size"`
++	Mode   uint32 `json:"mode"`
++	SHA256 string `json:"sha256"`
++}
++type RecoverableReceipt struct {
++	Format     string            `json:"format"`
++	Version    int               `json:"version"`
++	Source     TransactionFrom   `json:"source"`
++	Artifacts  TransactionFrom   `json:"artifacts"`
++	Builder    string            `json:"builder_sha256"`
++	Parameters string            `json:"parameters_sha256"`
++	Inputs     []RecoverableFile `json:"inputs"`
++	Outputs    []RecoverableFile `json:"outputs"`
++	Sum        string            `json:"sha256"`
++}
++type RecoverableRecorded struct {
++	Receipt RecoverableReceipt `json:"receipt"`
++	Root    TransactionRooted  `json:"root"`
++}
++type RecoverableCheck struct {
++	Receipt           string          `json:"receipt_sha256"`
++	SourceVerified    bool            `json:"source_verified"`
++	OutputsVerified   bool            `json:"outputs_verified"`
++	NeedsRegeneration bool            `json:"needs_regeneration"`
++	SourceIssue       string          `json:"source_issue,omitempty"`
++	OutputIssue       string          `json:"output_issue,omitempty"`
++	Candidate         TransactionFrom `json:"candidate"`
++}
++
++const recoverableFile = "/recoverable.json"
++const recoverableFormat = "zeros3-recoverable-artifacts"
++
++func recoverableDigest(s string) bool { return isHexDigestSHA256(s) && s == strings.ToLower(s) }
++func recoverableRef(r TransactionFrom) bool {
++	return validSnapshotUUID(r.ID) && r.Generation > 0 && recoverableDigest(r.Commitment)
++}
++func recoverablePath(p string) bool {
++	return strings.HasPrefix(p, "/") && p != "/" && path.Clean(p) == p && fs.ValidPath(p[1:])
++}
++func recoverablePaths(p []string) ([]string, error) {
++	if len(p) == 0 {
++		return nil, fmt.Errorf("%w: recoverable artifact needs explicit file paths", errVolumeArgument)
++	}
++	out := slices.Clone(p)
++	slices.Sort(out)
++	for i, x := range out {
++		if !recoverablePath(x) || i > 0 && out[i-1] == x {
++			return nil, fmt.Errorf("%w: invalid or duplicate recoverable file path", errVolumeArgument)
++		}
++	}
++	return out, nil
++}
++func recoverableReadFiles(rd *FileTreeReader, names []string) (out []RecoverableFile, err error) {
++	for _, p := range names {
++		i, e := rd.Stat(p)
++		if e != nil {
++			return nil, e
++		}
++		if i.Type != 0 {
++			return nil, fmt.Errorf("%w: recoverable artifacts require regular files", errVolumeArgument)
++		}
++		f, e := rd.Open(p)
++		if e != nil {
++			return nil, e
++		}
++		h := sha256.New()
++		n, e := io.Copy(h, io.NewSectionReader(f, 0, i.Size))
++		if e != nil {
++			return nil, e
++		}
++		if n != i.Size {
++			return nil, io.ErrUnexpectedEOF
++		}
++		out = append(out, RecoverableFile{Path: p, Size: i.Size, Mode: i.Mode, SHA256: hex.EncodeToString(h.Sum(nil))})
++	}
++	return out, nil
++}
++func (s *Store) recoverableOpen(r TransactionFrom) (*FileTreeReader, error) {
++	if !recoverableRef(r) {
++		return nil, fmt.Errorf("%w: recoverable artifacts require immutable exact roots", errVolumeArgument)
++	}
++	rd, err := s.FileTreeOpenReader(r.ID, r.Generation)
++	if err != nil {
++		return nil, err
++	}
++	if fmt.Sprintf("%x", rd.root.commit) != r.Commitment {
++		rd.Close()
++		return nil, errVolumeConflict
++	}
++	return rd, nil
++}
++func (r *RecoverableReceipt) seal() ([]byte, error) {
++	r.Sum = ""
++	b, err := json.Marshal(r)
++	if err != nil {
++		return nil, err
++	}
++	h := sha256.Sum256(b)
++	r.Sum = hex.EncodeToString(h[:])
++	return json.Marshal(r)
++}
++func (r *RecoverableReceipt) validate() error {
++	if r.Format != recoverableFormat || r.Version != 1 || !recoverableRef(r.Source) || !recoverableRef(r.Artifacts) || r.Source.ID == r.Artifacts.ID || !recoverableDigest(r.Builder) || !recoverableDigest(r.Parameters) {
++		return fmt.Errorf("%w: invalid recoverable artifact receipt", errVolumeArgument)
++	}
++	for _, files := range [][]RecoverableFile{r.Inputs, r.Outputs} {
++		if len(files) == 0 {
++			return fmt.Errorf("%w: empty recoverable file declaration", errVolumeArgument)
++		}
++		for i, f := range files {
++			if !recoverablePath(f.Path) || f.Size < 0 || f.Mode > 07777 || !recoverableDigest(f.SHA256) || i > 0 && files[i-1].Path >= f.Path {
++				return fmt.Errorf("%w: invalid or unordered recoverable file declaration", errVolumeArgument)
++			}
++		}
++	}
++	want := r.Sum
++	b, err := r.seal()
++	if err != nil {
++		return err
++	}
++	if want != r.Sum || len(b) > captureMax {
++		return fmt.Errorf("%w: damaged or oversized recoverable artifact receipt", errVolumeArgument)
++	}
++	return nil
++}
++
++// FileTreeRecordRecoverable commits the receipt only while both exact
++// input and output roots remain current. It does not pin them after the
++// operation, modify retention, or consume any executable configuration.
++func (s *Store) FileTreeRecordRecoverable(id string, spec RecoverableSpec) (res RecoverableRecorded, err error) {
++	if !validSnapshotUUID(id) || isOwnerID(id) || id == spec.Source.ID || id == spec.Artifacts.ID || spec.Source.ID == spec.Artifacts.ID || !recoverableDigest(spec.Builder) || !recoverableDigest(spec.Parameters) {
++		return res, fmt.Errorf("%w: distinct roots and explicit builder/parameter digests required", errVolumeArgument)
++	}
++	inputs, err := recoverablePaths(spec.Inputs)
++	if err != nil {
++		return res, err
++	}
++	outputs, err := recoverablePaths(spec.Outputs)
++	if err != nil {
++		return res, err
++	}
++	r := RecoverableReceipt{Format: recoverableFormat, Version: 1, Source: spec.Source, Artifacts: spec.Artifacts, Builder: spec.Builder, Parameters: spec.Parameters}
++	a, err := s.recoverableOpen(spec.Source)
++	if err != nil {
++		return res, err
++	}
++	defer a.Close()
++	b, err := s.recoverableOpen(spec.Artifacts)
++	if err != nil {
++		return res, err
++	}
++	defer b.Close()
++	r.Inputs, err = recoverableReadFiles(a, inputs)
++	if err != nil {
++		return res, err
++	}
++	r.Outputs, err = recoverableReadFiles(b, outputs)
++	if err != nil {
++		return res, err
++	}
++	wire, err := r.seal()
++	if err != nil {
++		return res, err
++	}
++	if err = r.validate(); err != nil {
++		return res, err
++	}
++	head, err := s.FileTreeRootAt(id, 0)
++	if err != nil {
++		return res, err
++	}
++	req := TransactionRequest{Version: 2, If: []TransactionCondition{
++		{Tree: spec.Source.ID, Generation: spec.Source.Generation, Commitment: spec.Source.Commitment},
++		{Tree: spec.Artifacts.ID, Generation: spec.Artifacts.Generation, Commitment: spec.Artifacts.Commitment},
++	}, Roots: []TransactionRoot{{Tree: id, Expect: head.Gen, Commitment: fmt.Sprintf("%x", head.commit), Do: []FileTreeOp{{Op: "put", Path: recoverableFile, Data: wire}}}}}
++	result, err := s.Transact(context.Background(), req)
++	if err != nil {
++		return res, err
++	}
++	if len(result.Roots) != 1 {
++		return res, fmt.Errorf("recoverable artifact receipt was not published")
++	}
++	return RecoverableRecorded{Receipt: r, Root: result.Roots[0]}, nil
++}
++func readRecoverableJSON(data []byte, out any) error {
++	d := json.NewDecoder(bytes.NewReader(data))
++	d.DisallowUnknownFields()
++	if err := d.Decode(out); err != nil {
++		return err
++	}
++	var extra json.RawMessage
++	if err := d.Decode(&extra); err != io.EOF {
++		return fmt.Errorf("%w: recoverable artifact JSON has trailing data", errVolumeArgument)
++	}
++	return nil
++}
++func (s *Store) FileTreeRecoverableReceipt(id string, gen uint64) (r RecoverableReceipt, err error) {
++	rd, err := s.FileTreeOpenReader(id, gen)
++	if err != nil {
++		return r, err
++	}
++	defer rd.Close()
++	f, err := rd.Open(recoverableFile)
++	if err != nil {
++		return r, err
++	}
++	if f.Info.Size < 1 || f.Info.Size > captureMax {
++		return r, fmt.Errorf("%w: recoverable artifact receipt size", errVolumeArgument)
++	}
++	b, err := io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
++	if err != nil {
++		return r, err
++	}
++	if err = readRecoverableJSON(b, &r); err != nil {
++		return r, err
++	}
++	return r, r.validate()
++}
++func (s *Store) recoverableCompare(ref TransactionFrom, want []RecoverableFile) error {
++	rd, err := s.recoverableOpen(ref)
++	if err != nil {
++		return err
++	}
++	defer rd.Close()
++	names := make([]string, len(want))
++	for i, f := range want {
++		names[i] = f.Path
++	}
++	got, err := recoverableReadFiles(rd, names)
++	if err != nil {
++		return err
++	}
++	if !slices.Equal(got, want) {
++		return fmt.Errorf("recoverable declared file identities differ")
++	}
++	return nil
++}
++
++// FileTreeCheckRecoverable never silently substitutes the current artifact
++// head for a missing historical one. The caller may explicitly name and
++// verify regenerated output; the builder itself is never run here.
++func (s *Store) FileTreeCheckRecoverable(id string, gen uint64, candidate *TransactionFrom) (res RecoverableCheck, err error) {
++	r, err := s.FileTreeRecoverableReceipt(id, gen)
++	if err != nil {
++		return res, err
++	}
++	res.Receipt = r.Sum
++	res.Candidate = r.Artifacts
++	if candidate != nil {
++		if !recoverableRef(*candidate) {
++			return res, fmt.Errorf("%w: invalid candidate artifact root", errVolumeArgument)
++		}
++		res.Candidate = *candidate
++	}
++	if err = s.recoverableCompare(r.Source, r.Inputs); err == nil {
++		res.SourceVerified = true
++	} else {
++		res.SourceIssue = err.Error()
++	}
++	if err = s.recoverableCompare(res.Candidate, r.Outputs); err == nil {
++		res.OutputsVerified = true
++	} else {
++		res.OutputIssue = err.Error()
++		res.NeedsRegeneration = res.SourceVerified
++	}
++	return res, nil
++}
+ 
+ // TreeDiff is what differs between two generations of trees, as a CaptureDiff says it of a member.
+ type TreeDiff struct {

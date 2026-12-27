@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeReplicaDeclaration2452
+    regression_test.go:129: generation=1 proof_since=0 proofs=1 oldest_zero=false bytes=263163 disclosure_bytes=376
+    regression_test.go:129: generation=2 proof_since=1 proofs=2 oldest_zero=false bytes=263342 disclosure_bytes=582
+    regression_test.go:129: generation=3 proof_since=2 proofs=3 oldest_zero=false bytes=262984 disclosure_bytes=788
+    regression_test.go:227: historical declaration survives original file; filtered proof count=1 live capture count=1 full proof generation=3
+--- PASS: TestBacklogNativeReplicaDeclaration2452 (0.60s)
+PASS

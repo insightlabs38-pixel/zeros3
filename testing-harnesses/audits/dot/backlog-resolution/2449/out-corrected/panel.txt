@@ -1,0 +1,13 @@
+=== RUN   TestBacklogTelemetryActionHoldout2449
+    regression_test.go:230: initial files=64 misses=[64 64 1] hits=[0 0 0] clean_cpu_wall=248.898648ms native_wall=358.692078ms proof_bytes=0 staged_bytes=10264615 native_actions=129 native_distinct_blobs=129 native_blob_bytes=10264615
+    regression_test.go:230: unchanged files=64 misses=[0 0 0] hits=[64 64 1] clean_cpu_wall=241.653227ms native_wall=18.939983ms proof_bytes=10264615 staged_bytes=0 native_actions=129 native_distinct_blobs=129 native_blob_bytes=10264615
+    regression_test.go:230: whitespace-only files=64 misses=[1 0 0] hits=[63 64 1] clean_cpu_wall=237.962345ms native_wall=23.745635ms proof_bytes=10108762 staged_bytes=155853 native_actions=130 native_distinct_blobs=129 native_blob_bytes=10264615
+    regression_test.go:230: nonmetric-label files=64 misses=[1 1 0] hits=[63 63 1] clean_cpu_wall=224.825162ms native_wall=30.899056ms proof_bytes=10104747 staged_bytes=159915 native_actions=132 native_distinct_blobs=130 native_blob_bytes=10420515
+    regression_test.go:230: changed-metric files=64 misses=[1 1 1] hits=[63 63 0] clean_cpu_wall=1.17288384s native_wall=35.866006ms proof_bytes=10099499 staged_bytes=165145 native_actions=135 native_distinct_blobs=133 native_blob_bytes=10585660
+    regression_test.go:230: rename files=64 misses=[0 0 1] hits=[64 64 0] clean_cpu_wall=289.511852ms native_wall=68.23223ms proof_bytes=10259396 staged_bytes=5246 native_actions=136 native_distinct_blobs=134 native_blob_bytes=10590906
+    regression_test.go:230: changed-projection files=64 misses=[0 64 1] hits=[64 0 0] clean_cpu_wall=260.294955ms native_wall=127.878744ms proof_bytes=10003609 staged_bytes=44773 native_actions=201 native_distinct_blobs=199 native_blob_bytes=10635679
+    regression_test.go:265: native head trim actions=112 blobs=110 bytes=8657289
+    regression_test.go:230: after-budget-trim files=64 misses=[54 0 0] hits=[10 64 1] clean_cpu_wall=284.585127ms native_wall=203.030834ms proof_bytes=1615800 staged_bytes=8432582 native_actions=143 native_distinct_blobs=143 native_blob_bytes=10410972
+    regression_test.go:230: reopened files=64 misses=[0 0 0] hits=[64 64 1] clean_cpu_wall=261.274966ms native_wall=39.213716ms proof_bytes=10048382 staged_bytes=0 native_actions=143 native_distinct_blobs=143 native_blob_bytes=10410972
+--- PASS: TestBacklogTelemetryActionHoldout2449 (5.37s)
+PASS
