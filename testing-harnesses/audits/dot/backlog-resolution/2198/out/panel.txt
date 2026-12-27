@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeArrayImportRetention2198
+=== RUN   TestBacklogNativeArrayImportRetention2198/rep=0-arm=0
+    ref_2198_test.go:250: actual arm=0 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=36325608 alloc=39649720 wall=206.604098ms
+=== RUN   TestBacklogNativeArrayImportRetention2198/rep=0-arm=1
+    ref_2198_test.go:250: actual arm=1 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=9407664 alloc=38984400 wall=141.97872ms
+=== RUN   TestBacklogNativeArrayImportRetention2198/rep=1-arm=1
+    ref_2198_test.go:250: actual arm=1 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=8273328 alloc=38722616 wall=106.409363ms
+=== RUN   TestBacklogNativeArrayImportRetention2198/rep=1-arm=0
+    ref_2198_test.go:250: actual arm=0 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=37341224 alloc=38278080 wall=119.641523ms
+=== RUN   TestBacklogNativeArrayImportRetention2198/rep=2-arm=0
+    ref_2198_test.go:250: actual arm=0 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=38412280 alloc=39584600 wall=114.881043ms
+=== RUN   TestBacklogNativeArrayImportRetention2198/rep=2-arm=1
+    ref_2198_test.go:250: actual arm=1 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=10425920 alloc=39755712 wall=238.935632ms
+--- PASS: TestBacklogNativeArrayImportRetention2198 (12.18s)
+    --- PASS: TestBacklogNativeArrayImportRetention2198/rep=0-arm=0 (2.41s)
+    --- PASS: TestBacklogNativeArrayImportRetention2198/rep=0-arm=1 (1.34s)
+    --- PASS: TestBacklogNativeArrayImportRetention2198/rep=1-arm=1 (2.21s)
+    --- PASS: TestBacklogNativeArrayImportRetention2198/rep=1-arm=0 (2.26s)
+    --- PASS: TestBacklogNativeArrayImportRetention2198/rep=2-arm=0 (1.31s)
+    --- PASS: TestBacklogNativeArrayImportRetention2198/rep=2-arm=1 (2.64s)
+PASS

@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeArrayPieceStreaming2199
+    ref_2199_test.go:216: exact array piece geometry arm=0 rep=0 files=800 physical=21342581 read=21342581 alloc=22761536 wall=122.919869ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=1 rep=0 files=800 physical=21342581 read=21358789 alloc=23945536 wall=94.708811ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=1 rep=1 files=800 physical=21342581 read=21358789 alloc=23945432 wall=89.288006ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=0 rep=1 files=800 physical=21342581 read=21342581 alloc=22663704 wall=83.863715ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=0 rep=2 files=800 physical=21342581 read=21342581 alloc=22663552 wall=78.283788ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=1 rep=2 files=800 physical=21342581 read=21358789 alloc=23946616 wall=79.301746ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=1 rep=3 files=800 physical=21342581 read=21358789 alloc=23946328 wall=91.403786ms scratch=262144
+    ref_2199_test.go:216: exact array piece geometry arm=0 rep=3 files=800 physical=21342581 read=21342581 alloc=22662672 wall=426.725303ms scratch=262144
+--- PASS: TestBacklogNativeArrayPieceStreaming2199 (2.03s)
+PASS
