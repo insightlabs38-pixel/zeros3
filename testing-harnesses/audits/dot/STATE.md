@@ -5342,3 +5342,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 21:13 UTC: 05821f56 verified23 paths2473–2475 actual references, count539. Native2431 all0 final d90b4421 accepted #540 pending publication. Native2478 source/driver2113 queued (actual tier policy and explicit owner completeness controls);2476 normal0, race active; retry driver2431 complete,2432 onward outstanding. Hourly wake21:10 exact context verified; continuing same active work. No cumulative.
 
 2026-12-27 21:16 UTC: 697da9ef verified26 paths, #540 exact recovery setting comparison accepted;2478 native protected planner candidate and driver2113 durable. 2479 actual equal-work stock-vs-strict reference source/driver2116 queued;2476 normal0 and long race progressing. Count540. No cumulative.
+
+2026-12-27 21:14 UTC: 30e506c3 verified5 paths2479 source/driver; count540. Independent2480 threshold/spare helper reference and driver2118 queued. Native2476 normal0 long race progressing. No cumulative.
