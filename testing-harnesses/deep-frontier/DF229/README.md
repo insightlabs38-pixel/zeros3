@@ -28,7 +28,8 @@ Read: section 16zk (DF180 pools), 16zl (DF181 replicas), 16zd transfers, the Sig
 
 ## Lab (code/lab.sh, raw/lab.jsonl): 3 served stores in a pool (2 copies) + a source, the client behind a forward proxy of MBIT (code/linkproxy.go)
 Go 1.27.5's src (163 MB), then with test/ (21 MB), then without cmd/vendor and net/http and with misc/: three tree generations, put one after the other.
-Arms rotated, 2 rounds each; 279.5 MB reach the members in every arm, every root whole by `status -deep`.
+Arms rotated, 2 rounds each; 279.5 MB reach the members in every arm, every root whole by `status -deep`. Engine of 309e953f (the candidate
+adds only poolDrop's `absent`, off these paths).
 
 | client link | pin (DF227) | `-via-client` | **direct** | client bytes pin / direct | server CPU pin / direct |
 |---|---|---|---|---|---|

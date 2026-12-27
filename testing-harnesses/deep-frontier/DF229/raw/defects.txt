@@ -1,0 +1,23 @@
+Planted defects (code/defects.py), each one text replaced in zeros3.go of d4158cfc (engine blob 8f7844c88800), test binary built, ^TestDF229 run once.
+Two replacements first did not build (an unused variable); they were rewritten to build and run again (the last two lines).
+
+custody: deletion ignores holds: caught by TestDF229Custody, TestDF229CustodyRace
+custody: snapshots not kept: caught by TestDF229Custody
+custody: a forgotten root stays held: NOT CAUGHT
+custody: a drop counts other pools' holds as its own: caught by TestDF229Custody
+grant: any store takes it: caught by TestDF229Grants
+grant: no expiry: caught by TestDF229Grants
+grant: every other request admitted: caught by TestDF229Grants
+grant: presigned URLs take grants: caught by TestDF229Grants
+receipt: custody not asked: caught by TestDF229Receipt
+receipt: proofs never too old: caught by TestDF229Receipt
+receipt: one device counts twice: caught by TestDF229Receipt
+fetch: commitment not compared: NOT CAUGHT
+fetch: never used: caught by TestDF229Direct, TestDF229Interrupted
+grant: chunks outside the closure: caught by TestDF229Grants
+grant: signed with the store's own secret: caught by TestDF229Custody, TestDF229CustodyRace, TestDF229Direct, TestDF229Grants, TestDF229Interrupted, TestDF229Receipt
+
+Caught: 13 of 15. Not caught, both redundant guards:
+- a forgotten root stays held: a root marked drop leaves the catalog once its copies are dropped, and the drop itself bypasses its own pool's hold;
+  the guard matters only for a member that was away during the forget, until the pool's next sweep drops its copy.
+- fetch commitment not compared: the client looks for the part under its commitment at the holder before, and verifies it under its commitment at the member after.
