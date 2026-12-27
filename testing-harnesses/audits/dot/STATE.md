@@ -5161,3 +5161,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 16:55 UTC: d5f260b4 verified16 paths independent #512 and2400 source/driver1652. Count512. Native2389 all0 exact finaldcd1c83e SHA c9971938, independent #513 pending publication. Native2391 terminal reference0, profile analysis next. DF235 owner pinned, older DF231 jobs unchanged. No cumulative.
 
 2026-12-27 16:59 UTC: 8bf93ef6 verified13 paths independent #513, count513, Activity/user update16:57. 2391 current native rebase profile0 (bestNear67.4% cumulative),2392 native causal route reference0 (directory13.594→.958MB), results pending publication. 2401 DF235 prefix/snapshot class reference queued driver1659. Older exact DF231 qualification remains serial. No cumulative.
+
+2026-12-27 17:03 UTC: 1f08c279 verified15 paths2391 native CPU profile and2392 actual routing reference plus2401 source/driver1659. Count513. 2402 exact current DF235 dense matcher ablations and native probe census queued driver1702; 2393 native actual 16 nodes5 partitions4 multi-node oracles normal0, producer/race pending. User last16:57 count513. No cumulative.
