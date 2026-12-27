@@ -1,0 +1,105 @@
+=== RUN   TestBacklogSQLiteExtended2060
+=== RUN   TestBacklogSQLiteExtended2060/4096
+    regression_test.go:99: actual SQLite source=4096 pages=5952 unique components=3553 nodes=93 bytes=24379392
+    regression_test.go:195: actual page=4096 shape=cold pair=0 arm=0 cpu=16324000 wall=14511689 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=0 arm=0 cpu=13899000 wall=12819935 alloc=16084568 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=0 arm=1 cpu=12960000 wall=11847400 alloc=16001840 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=0 arm=1 cpu=9789000 wall=8701713 alloc=12385880 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=1 arm=1 cpu=20778000 wall=19636355 alloc=16001792 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=1 arm=1 cpu=9147000 wall=8075367 alloc=12385880 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=1 arm=0 cpu=14552000 wall=13399039 alloc=19999760 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=1 arm=0 cpu=9550000 wall=8506679 alloc=16354904 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=2 arm=0 cpu=12354000 wall=11240798 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=2 arm=0 cpu=8762000 wall=8318185 alloc=16354904 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=2 arm=1 cpu=12019000 wall=10929138 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=2 arm=1 cpu=10683000 wall=9622935 alloc=12385880 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=3 arm=1 cpu=12651000 wall=11590697 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=3 arm=1 cpu=8275000 wall=8275249 alloc=12385880 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=3 arm=0 cpu=15754000 wall=14663800 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=3 arm=0 cpu=11207000 wall=11162940 alloc=16084568 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=4 arm=0 cpu=12745000 wall=12129361 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=4 arm=0 cpu=8060000 wall=8058112 alloc=16354904 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=4 arm=1 cpu=11293000 wall=10930731 alloc=16001792 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=4 arm=1 cpu=7217000 wall=7217811 alloc=12656216 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=5 arm=1 cpu=12298000 wall=11216883 alloc=16001792 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=5 arm=1 cpu=7582000 wall=7506438 alloc=12656216 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=5 arm=0 cpu=15648000 wall=15055962 alloc=19729376 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=5 arm=0 cpu=8205000 wall=8154987 alloc=16354904 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=6 arm=0 cpu=15318000 wall=14761282 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=6 arm=0 cpu=8411000 wall=8331014 alloc=16084568 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=6 arm=1 cpu=13925000 wall=13379119 alloc=16001792 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=6 arm=1 cpu=8182000 wall=8121277 alloc=12385880 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=7 arm=1 cpu=15911000 wall=15240160 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=7 arm=1 cpu=8578000 wall=8505297 alloc=12656216 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=7 arm=0 cpu=13151000 wall=12548433 alloc=19729376 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=7 arm=0 cpu=9411000 wall=9349808 alloc=16354904 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=8 arm=0 cpu=11810000 wall=11529536 alloc=19729376 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=8 arm=0 cpu=9096000 wall=9052173 alloc=16084568 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=8 arm=1 cpu=15990000 wall=15056041 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=8 arm=1 cpu=10255000 wall=9475883 alloc=12656216 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=9 arm=1 cpu=13558000 wall=12501133 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=9 arm=1 cpu=8476000 wall=8474630 alloc=12656216 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=9 arm=0 cpu=14308000 wall=13717520 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=9 arm=0 cpu=8357000 wall=8294579 alloc=16354904 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=10 arm=0 cpu=13625000 wall=13238257 alloc=19999712 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=10 arm=0 cpu=8747000 wall=8687911 alloc=16084568 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=10 arm=1 cpu=18573000 wall=18310698 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=10 arm=1 cpu=7908000 wall=7831179 alloc=12656216 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=11 arm=1 cpu=14986000 wall=13790579 alloc=16272128 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=11 arm=1 cpu=9131000 wall=9129861 alloc=12385880 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=cold pair=11 arm=0 cpu=12076000 wall=12004092 alloc=19729376 checksum=1607808
+    regression_test.go:195: actual page=4096 shape=warm pair=11 arm=0 cpu=8567000 wall=8503334 alloc=16084568 checksum=1607808
+=== RUN   TestBacklogSQLiteExtended2060/16384
+    regression_test.go:99: actual SQLite source=16384 pages=1930 unique components=1191 nodes=31 bytes=31621120
+    regression_test.go:195: actual page=16384 shape=cold pair=0 arm=0 cpu=25801000 wall=19566333 alloc=28504216 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=0 arm=0 cpu=15865000 wall=13989741 alloc=22942792 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=0 arm=1 cpu=15148000 wall=13926426 alloc=18793344 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=0 arm=1 cpu=11238000 wall=10144201 alloc=14807872 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=1 arm=1 cpu=14945000 wall=13864592 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=1 arm=1 cpu=11869000 wall=10785591 alloc=14807872 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=1 arm=0 cpu=22363000 wall=18122242 alloc=28504216 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=1 arm=0 cpu=13872000 wall=12762007 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=2 arm=0 cpu=23393000 wall=21669225 alloc=28504200 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=2 arm=0 cpu=13039000 wall=11611469 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=2 arm=1 cpu=1021634000 wall=932084151 alloc=18793344 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=2 arm=1 cpu=144921000 wall=126569259 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=3 arm=1 cpu=40847000 wall=39506323 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=3 arm=1 cpu=16298000 wall=15335264 alloc=14807872 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=3 arm=0 cpu=55146000 wall=52497676 alloc=28774552 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=3 arm=0 cpu=14353000 wall=13272788 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=4 arm=0 cpu=23523000 wall=22593046 alloc=28504216 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=4 arm=0 cpu=14099000 wall=13007208 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=4 arm=1 cpu=15123000 wall=14928458 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=4 arm=1 cpu=14760000 wall=14653684 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=5 arm=1 cpu=19105000 wall=17771714 alloc=18793344 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=5 arm=1 cpu=15039000 wall=14499110 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=5 arm=0 cpu=41951000 wall=38308524 alloc=28774536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=5 arm=0 cpu=30441000 wall=29250178 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=6 arm=0 cpu=36904000 wall=34222537 alloc=28504216 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=6 arm=0 cpu=17794000 wall=16669348 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=6 arm=1 cpu=22036000 wall=21895683 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=6 arm=1 cpu=14437000 wall=13941197 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=7 arm=1 cpu=23174000 wall=20983425 alloc=18793344 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=7 arm=1 cpu=11672000 wall=11495784 alloc=14807872 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=7 arm=0 cpu=27892000 wall=24257300 alloc=28774712 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=7 arm=0 cpu=21326000 wall=20062763 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=8 arm=0 cpu=24520000 wall=23954272 alloc=28774552 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=8 arm=0 cpu=22482000 wall=21440165 alloc=23212864 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=8 arm=1 cpu=18059000 wall=17838489 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=8 arm=1 cpu=13054000 wall=12692532 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=9 arm=1 cpu=21485000 wall=20052598 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=9 arm=1 cpu=19816000 wall=19601398 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=9 arm=0 cpu=25132000 wall=23224700 alloc=28504216 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=9 arm=0 cpu=18563000 wall=17175863 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=10 arm=0 cpu=26381000 wall=25656674 alloc=28774648 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=10 arm=0 cpu=19642000 wall=18519793 alloc=22942528 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=10 arm=1 cpu=18895000 wall=18756822 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=10 arm=1 cpu=10432000 wall=10360188 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=11 arm=1 cpu=16966000 wall=15048881 alloc=18523008 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=11 arm=1 cpu=14007000 wall=13932814 alloc=14537536 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=cold pair=11 arm=0 cpu=24208000 wall=22896225 alloc=28774552 checksum=1607808
+    regression_test.go:195: actual page=16384 shape=warm pair=11 arm=0 cpu=14814000 wall=12258074 alloc=22942528 checksum=1607808
+--- PASS: TestBacklogSQLiteExtended2060 (3.26s)
+    --- PASS: TestBacklogSQLiteExtended2060/4096 (0.93s)
+    --- PASS: TestBacklogSQLiteExtended2060/16384 (2.33s)
+PASS
