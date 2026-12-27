@@ -108637,8 +108637,8 @@ if __name__ == "__main__":
 const (
 	archiveHistory  = "history"  // the archive feature
 	archiveSettings = "settings" // a history of a bucket with versioning or rules (DF234)
-	scopeURI       = "s3://"
-	scopeMaxRows   = 1 << 30
+	scopeURI        = "s3://"
+	scopeMaxRows    = 1 << 30
 )
 
 var scopeBatch = 2048 // journal frames of one durable group of an import; less in tests
