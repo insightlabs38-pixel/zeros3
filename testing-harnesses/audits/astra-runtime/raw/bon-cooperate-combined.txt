@@ -1,0 +1,15 @@
+TestAstraWaveDecode
+TestAstraPreparedCredits
+TestAstraServedOutput
+=== RUN   TestAstraWaveDecode
+2026/12/26 14:34:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_astra_cooperate_test.go:35: packed raw=141 compressed=192 logical=26579372 stored=15738021
+2026/12/26 14:34:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraWaveDecode (4.98s)
+=== RUN   TestAstraPreparedCredits
+--- PASS: TestAstraPreparedCredits (0.00s)
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (0.74s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+PASS

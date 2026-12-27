@@ -20,13 +20,23 @@ sub('if n > 2*maxPackedChunkBytes && t.startRoll(pr) {','''if compMode=="roll" &
  compMark(&compNow,&compHigh,2*maxPackedChunkBytes)''')
 sub('r.ready <- k','rollBatches.Add(1);r.ready <- k')
 sub('rollPairs.Put(r.pair)','rollPairs.Put(r.pair);rollNow.Add(-1);compNow.Add(-2*maxPackedChunkBytes)')
+sub('var rollPairs sync.Pool',"""var rollPairs sync.Pool
+var observeEarly=os.Getenv("PREVIEW_KIB")!=""
+var earlyChecked, earlyInflated atomic.Int64""")
+sub('if r.decoded += int(l.logical);',"""if observeEarly {
+ earlyChecked.Add(int64(l.logical))
+ if l.codec!=packCodecRaw{earlyInflated.Add(int64(l.logical))}
+ }
+ if r.decoded += int(l.logical);""")
 (p/'zeros3.go').write_text(s)
 s=(p/'lab.go').read_text()
+sub('if preview!=0 {t.Fatal("full transfers only")}','')
 sub('compMode!="wave"','compMode!="wave" && compMode!="roll"')
 sub('if packPrepared.Load()!=0','if rollNow.Load()!=0 || packPrepared.Load()!=0')
 sub('before := current()', '''rollHigh.Store(rollNow.Load())
+ ck,inf:=earlyChecked.Load(),earlyInflated.Load()
  r0,g0,b0:=rollTotal.Load(),rollBatches.Load(),rollPayload.Load()
  before := current()''')
 sub('after := current()', '''after := current()
- fmt.Printf("rolling=%s started=%d groups=%d logicalB=%d high=%d live=%d\\n",spec,rollTotal.Load()-r0,rollBatches.Load()-g0,rollPayload.Load()-b0,rollHigh.Load(),rollNow.Load())''')
+ fmt.Printf("rolling=%s started=%d groups=%d logicalB=%d high=%d live=%d verified=%d inflated=%d\\n",spec,rollTotal.Load()-r0,rollBatches.Load()-g0,rollPayload.Load()-b0,rollHigh.Load(),rollNow.Load(),earlyChecked.Load()-ck,earlyInflated.Load()-inf)''')
 (p/'lab.go').write_text(s)
