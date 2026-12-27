@@ -1,0 +1,6 @@
+=== RUN   TestBacklogProtectedSnapshotCoverage2421
+    regression_test.go:184: stage=older domains=3 sequence=65 stock_covered=6 exact_storage_roots=3 independently_restored_portable=3 forms=map[catalog:1 legacy:1 paged:1]
+    regression_test.go:184: stage=older-one-lost domains=2 sequence=65 stock_covered=6 exact_storage_roots=3 independently_restored_portable=3 forms=map[catalog:1 legacy:1 paged:1]
+    regression_test.go:184: stage=fresh domains=3 sequence=65 stock_covered=6 exact_storage_roots=6 independently_restored_portable=6 forms=map[catalog:2 legacy:2 paged:2]
+--- PASS: TestBacklogProtectedSnapshotCoverage2421 (1.91s)
+PASS
