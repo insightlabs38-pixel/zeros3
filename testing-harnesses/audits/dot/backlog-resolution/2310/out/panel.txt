@@ -1,0 +1,30 @@
+=== RUN   TestBacklogVerifiedDirectoryHistogram2310
+=== RUN   TestBacklogVerifiedDirectoryHistogram2310/4096
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=0 rep=0 alloc=9248 directory_wall=1.004918ms canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=1 rep=0 alloc=9216 directory_wall=26.52µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=1 rep=1 alloc=9216 directory_wall=37.907µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=0 rep=1 alloc=9216 directory_wall=820.38µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=0 rep=2 alloc=9216 directory_wall=868.892µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=1 rep=2 alloc=9216 directory_wall=24.958µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=1 rep=3 alloc=9216 directory_wall=66.15µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=0 rep=3 alloc=9216 directory_wall=298.952µs canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=0 rep=4 alloc=9216 directory_wall=1.741901ms canonical=361504
+    regression_test.go:150: per=4096 posting=32768 input_prefix=8 output_prefix=8 activation=85.882324ms arm=1 rep=4 alloc=9216 directory_wall=32.479µs canonical=361504
+=== RUN   TestBacklogVerifiedDirectoryHistogram2310/32768
+    regression_test.go:106: per=32768 runs=8 input_prefix=8 output_prefix=16 clean refusal activation=103.916228ms canonical=2883612
+=== RUN   TestBacklogVerifiedDirectoryHistogram2310/262144
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=0 rep=0 alloc=2162688 directory_wall=63.884382ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=1 rep=0 alloc=2162688 directory_wall=7.155448ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=1 rep=1 alloc=2162688 directory_wall=7.099032ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=0 rep=1 alloc=2162688 directory_wall=23.880179ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=0 rep=2 alloc=2162688 directory_wall=24.670102ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=1 rep=2 alloc=2162688 directory_wall=7.635893ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=1 rep=3 alloc=2162688 directory_wall=6.455721ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=0 rep=3 alloc=2162688 directory_wall=23.379814ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=0 rep=4 alloc=2162688 directory_wall=22.263993ms canonical=21233692
+    regression_test.go:150: per=262144 posting=2097152 input_prefix=16 output_prefix=16 activation=787.870551ms arm=1 rep=4 alloc=2162688 directory_wall=7.219395ms canonical=21233692
+--- PASS: TestBacklogVerifiedDirectoryHistogram2310 (5.27s)
+    --- PASS: TestBacklogVerifiedDirectoryHistogram2310/4096 (0.15s)
+    --- PASS: TestBacklogVerifiedDirectoryHistogram2310/32768 (0.16s)
+    --- PASS: TestBacklogVerifiedDirectoryHistogram2310/262144 (3.34s)
+PASS
