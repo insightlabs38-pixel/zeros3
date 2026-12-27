@@ -1,0 +1,52 @@
+[
+  {
+    "name": "zstd-v1-4k.parquet",
+    "size": 453603,
+    "sha256": "6cf92b4075f73ba9dc80eb168e390db1155f1b46861033451d03984300269500",
+    "source": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69",
+    "codec": "zstd",
+    "rows": 16000,
+    "page": 4096,
+    "producer": "25.0.1"
+  },
+  {
+    "name": "zstd-v2-64k.parquet",
+    "size": 387248,
+    "sha256": "861008ce771fabd8f4881c76f2a1f7639f3bbc554884602e6bb700f488fadc2b",
+    "source": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69",
+    "codec": "zstd",
+    "rows": 16000,
+    "page": 65536,
+    "producer": "25.0.1"
+  },
+  {
+    "name": "zstd-v1-1m.parquet",
+    "size": 2328859,
+    "sha256": "c998a308ce0f1b6f6771399cdaa71cd90323221cf4c1db5a63ce50fd18eb0ba6",
+    "source": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69",
+    "codec": "zstd",
+    "rows": 90000,
+    "page": 1048576,
+    "producer": "25.0.1"
+  },
+  {
+    "name": "zstd-v2-256k.parquet",
+    "size": 2381098,
+    "sha256": "9eae0d5806ab3f274cface79a1b1cafc9e6b2629174dbd7d9e5052fe530763c2",
+    "source": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69",
+    "codec": "zstd",
+    "rows": 90000,
+    "page": 262144,
+    "producer": "25.0.1"
+  },
+  {
+    "name": "snappy-v1.parquet",
+    "size": 505119,
+    "sha256": "784988674d696d603d2c8328275515d2495b6fb3a356d72e1e57a16dccdeb650",
+    "source": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69",
+    "codec": "snappy",
+    "rows": 16000,
+    "page": 65536,
+    "producer": "25.0.1"
+  }
+]
