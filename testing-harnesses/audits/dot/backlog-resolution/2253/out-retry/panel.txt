@@ -1,0 +1,4 @@
+=== RUN   TestBacklogMirrorSourceIdentity2253
+    regression_test.go:120: actual signed snapshot binds source at first durable save; mistaken endpoint leaves exact checkpoint and body unchanged; same-store update/recovery and recreated ordinary bucket exact
+--- PASS: TestBacklogMirrorSourceIdentity2253 (0.14s)
+PASS
