@@ -207,31 +207,31 @@ import (
 //   254964    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
 //   257077    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
 //   260185    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   261255    Consumers: a keyed projection of a stream, kept with its offset as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   262499    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   264826    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   266714    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   267951    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   270380    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   271665    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   272907    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   274559    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   275384    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   276180    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   277765    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   279530    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   284453    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   285531    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   287045    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   287294    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   288429    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   290747    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   292778    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   294518    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   296651    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   303694    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   308430    CLI dispatch, HTTP server/startup, and main
-//   329186    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   261255    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   262459    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   264786    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   266674    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   267911    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   270340    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   271625    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   272867    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   274519    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   275344    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   276140    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   277725    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   279490    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   284413    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   285491    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   287005    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   287254    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   288389    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   290707    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   292738    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   294478    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   296611    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   303654    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   308390    CLI dispatch, HTTP server/startup, and main
+//   329146    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -261252,33 +261252,38 @@ func expExportedForms(dir string) map[string]string {
 }
 
 // =============================================================================
-// 16zj9. Consumers: a keyed projection of a stream, kept with the position it was made to (`zeros3 consume`, DF227)
+// 16zj9. Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation (`zeros3 consume`, DF227)
 //
-// A consumer reads a stream (section 16zh) in the order it was appended and keeps, for each key that its lines name, the
-// latest line, or a tombstone. What it keeps and how far it has read are one generation of a file tree:
+// A consumer reads a stream (section 16zh) in the order it was appended, or the committed changes of a scope of the
+// namespace (section 16zs3), and keeps for each key the latest line (or the key's current object), or a tombstone. What it
+// keeps and where it has read to are one generation of a file tree:
 //
 //	state/SS.jsonl   the entries of the keys whose SHA-256 begins with byte SS, by key: {"k","o","t","d","v"}
 //	ids/SS.txt       operation IDs already applied whose SHA-256 begins with SS, in the order they were (with -id); a
 //	                 generation appends to it what it applied
-//	progress.json    the source, the rule, the next offset, the last bytes read, gaps, counts
+//	progress.json    the source, the rule, the place (a stream's receipt, section 16zh2, or a feed's cursor), gaps, counts
 //
 // Delivery, application and publication are three different promises:
-//   - Reading is at least once. A run reads from progress.json's offset; what a run read and did not publish is read
+//   - Reading is at least once. A run reads from progress.json's place; what a run read and did not publish is read
 //     again by the next one. Nothing tells a server that a consumer has read anything.
-//   - Application is idempotent within the rule: a line is applied at most once for its offset (the offset is the
-//     position), and with -id at most once for its operation ID wherever it appears again in the stream. With -time and
-//     order time a line older than the key's entry is late and changes nothing; with order stream the stream decides.
-//   - Publication is atomic: state and offset are one generation, made with expect, so a run that another run passed is
-//     refused, and a crash leaves the generation before or the one after. A consumer is exactly as current as its head.
+//   - Application is idempotent within the rule: a line is applied at most once for its offset, and with -id at most
+//     once for its operation ID wherever it appears again in the stream; an event of a feed once for its commit and its
+//     place in it. With -time and order time a line older than the key's entry is late and changes nothing; with order
+//     stream the stream decides.
+//   - Publication is atomic: state and place are one generation, made by a transaction (section 16zx) that expects the
+//     head, so a run that another run passed is refused, and a crash leaves the generation before or the one after.
 //
-// Continuity. progress.json names the stream by the digest of its catalog's first line, and the last range it read by
-// the SHA-256 of its bytes. A run reads that range again before it goes on (at most one block) and refuses a stream that
-// is not the one it read. When retention has dropped bytes the consumer had not read, it stops; with -resync it notes the
-// gap (from, to) in progress.json and goes on: a gap is explicit, never filled in by a guess.
+// Places. A stream's place is a receipt, published only where the read that took the lines proves one (an end of index
+// frames), so the state is exactly the stream up to it; the next run's read proves it again in whatever copy it reads,
+// under any name, before it applies a line after it. When retention dropped bytes the consumer had not read it stops;
+// with -resync it notes the gap (from, to) in progress.json and goes on: a gap is explicit, never filled in by a guess.
+// A feed's consumer begins with a snapshot of its scope; when a fold took what its cursor needs it stops, or with -resync
+// takes a new snapshot and notes the commits it never saw.
 //
 // Independence. The same bytes of the stream from the same origin give the same state files, byte for byte, however
 // many runs read them, where they stopped, and on which server: `consume check` replays the source into a new state and
-// compares. Captures (16zj) and archives move the stream and the tree together, so a consumer goes on elsewhere.
+// compares. A feed's consumer is checked against a new snapshot, its state brought to the snapshot's commit in memory.
+// Reads go through the tree's S3 names and publication through transactions, both also served below an owner's prefix.
 // =============================================================================
 
 const (

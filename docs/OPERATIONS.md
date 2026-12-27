@@ -2901,26 +2901,35 @@ zeros3 stream release alerts s3://logs/app
 
 ## State kept with its position: consumers of a stream or a change feed
 
-A consumer keeps the latest line of each key of a stream, and how far it has read, as one generation of a file tree:
+A consumer keeps the latest line of each key of a stream (or the current object of each key of a change feed), and where it
+has read to, as one generation of a file tree:
 
 ```bash
 zeros3 consume run -endpoint URL -tree UUID -key key -id id -time t -time-format unix -delete op=delete s3://logs/events
-zeros3 consume run -endpoint URL -tree UUID s3://logs/events          # later runs: from where the last one stopped
-zeros3 consume show -endpoint URL -tree UUID [KEY...]                  # progress, or the entries of keys
-zeros3 consume check -endpoint URL -tree UUID                          # replay the stream, compare byte for byte
+zeros3 consume run -endpoint URL -tree UUID -hold 24h s3://logs/events     # later runs go on from its place
+zeros3 consume run -endpoint URL -tree UUID changes:s3://docs/              # a feed: each key's version, ETag, size
+zeros3 consume show -endpoint URL -tree UUID [KEY...]                       # progress, or the entries of keys
+zeros3 consume check -endpoint URL -tree UUID                               # replay (a stream) or a snapshot (a feed)
 ```
 
 - **Three promises, not one.** Reading is at least once: what a run read and did not publish is read again. Applying is idempotent:
-  a line counts once for its offset, and with `-id` once for its operation ID wherever it is sent again. Publishing is atomic: the
-  state and the offset are one generation, made by a transaction that expects the last one, so a run that another one passed is refused.
+  a line counts once for its place, and with `-id` once for its operation ID wherever it is sent again; an event of a feed once for
+  its commit and place in it. Publishing is atomic: the state and its place are one generation, made by a transaction that expects
+  the last one, so a run that another one passed is refused, and a crash leaves the generation before or the one after.
+- The place in a stream is a receipt (`stream consume`, above), kept in the generation, and proven by the read that goes on from it, in
+  any copy of the stream, under any name. Generations are published only at places the read proves (ends of index frames).
 - The rule is given once, when the tree is made. `-order time` lets a later event time win and leaves a late line out; the default,
   stream order, lets the later line win and counts late ones. A consumer of IDs keeps every ID it applied: that grows with the stream.
-- A run reads again the last line it read and refuses a stream that is not the one it read (deleted and made again, another name).
-  If retention dropped what it had not read, it stops; `-resync` notes the gap in progress.json and goes on, and `check` then refuses.
+- If retention dropped what it had not read (or a fold took a feed's history), it stops; `-resync` notes the gap in progress.json and
+  goes on (a stream from its start, a feed from a new snapshot), and `check` of a stream then refuses. `-hold D` keeps the stream from
+  the consumer's place as `stream consume -hold` does, under the tree's ID: `stream release UUID` ends it.
+- A new consumer of a feed begins with a snapshot of the scope, then follows the feed. Of the whole store (`changes:s3://`) its keys are
+  BUCKET/KEY, and generations that transactions published are `/tree/ID` and `/volume/ID`, with the objects of the same commit.
 - Capture the stream's bucket and the tree together (`capture create log=s3://BUCKET/STREAM consumer=tree:UUID`), and the consumer goes
-  on wherever the capture is restored, at the same stream name. A fork of an older generation goes on from that generation's offset.
+  on wherever the capture is restored. A fork of an older generation goes on from that generation's place.
 - Everything it uses is also served below an owner's prefix: there the tree becomes the owner's, and other owners see neither.
-- Publication rewrites every shard a run changed (`-shards`, 256 by default). Changes spread over all keys touch all shards.
+- Publication rewrites every shard a run changed (`-shards`, 256 by default). Changes spread over all keys touch all shards, and a run
+  reads the shards it changes: when most keys change, a new consumer (a snapshot) is cheaper than a feed's consumer.
 
 ## Snapshots and multipart roots
 
