@@ -45735,6 +45735,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	if rawPath == zeros3PackagesPath || strings.HasPrefix(rawPath, zeros3PackagesPath+"/") {
+		srv.handlePackages(w, r, rawPath, rawQuery, check, func() { // a build reads what is new, an export as long as it is read
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3CorpusPath || strings.HasPrefix(rawPath, zeros3CorpusPath+"/") {
 		srv.handleCorpus(w, r, rawPath, rawQuery, check, func() { // a build reads what changed, a stream as long as it is read
 			srv.store.ops.exit(op)
@@ -86962,6 +86969,8 @@ type syncDiscoveryResponse struct {
 	Dataset int `json:"dataset,omitempty"`
 	// Corpus (DF218) is the version of requests zeros3CorpusPath answers (section 16zj5).
 	Corpus int `json:"corpus,omitempty"`
+	// Packages (DF222) is the version of requests zeros3PackagesPath answers (section 16zj7).
+	Packages int `json:"packages,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
@@ -88341,6 +88350,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
 	d.Corpus = corpusAPI
+	d.Packages = packagesAPI
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -204016,6 +204026,7 @@ var volErrorCodes = []struct {
 	{syscall.ENOSPC, http.StatusInsufficientStorage, "InsufficientStorage"},
 	{errVolumeFailed, http.StatusInternalServerError, "SessionFailed"},
 	{errVolumeLog, http.StatusInternalServerError, "VolumeLogDamaged"},
+	{errPackages, http.StatusConflict, "PackageSetConflict"},
 	{errVolumeArgument, http.StatusBadRequest, "InvalidArgument"},
 	{errNoSuchBucket, http.StatusNotFound, "NoSuchBucket"},
 	{errNoSuchView, http.StatusNotFound, "NoSuchView"},
@@ -296862,6 +296873,8 @@ func main() {
 		runDataset(args)
 	case "corpus":
 		runCorpus(args)
+	case "packages":
+		runPackages(args)
 	case "table":
 		runTable(args)
 	case "array":
@@ -296905,7 +296918,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, dataset, corpus, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, dataset, corpus, packages, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
