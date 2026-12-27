@@ -1,0 +1,24 @@
+=== RUN   TestBacklogRecoveryBudgetDeclaration2412
+{
+  "plan_sha256": "6edbc6395c6e9123aba07b13c3ff95c3d2dd570e345787ea689d5a061df34fd2",
+  "roots": 1,
+  "sources": 0,
+  "uncovered": [
+    "bucket:data"
+  ],
+  "from_the_plan": [
+    "buckets"
+  ]
+}
+{
+  "plan_sha256": "6edbc6395c6e9123aba07b13c3ff95c3d2dd570e345787ea689d5a061df34fd2",
+  "store_id": "01a2b8bd-1b66-72dc-910f-ada6878b8dbf",
+  "roots": 1,
+  "same": true,
+  "runtime_checked": [
+    "budgets (declaration only)"
+  ]
+}
+    regression_test.go:161: canonical_declaration_bytes=94 exact_check=true mismatch_detected=[runtime budgets: supplied declaration differs from the plan] explicit_signed_small=200 explicit_signed_large=403
+--- PASS: TestBacklogRecoveryBudgetDeclaration2412 (0.14s)
+PASS
