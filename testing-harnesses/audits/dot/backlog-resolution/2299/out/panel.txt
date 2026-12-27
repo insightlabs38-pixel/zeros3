@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeAMRFieldRanges2299
+=== RUN   TestBacklogNativeAMRFieldRanges2299/0
+    regression_test.go:157: actual RT_particles/plt00050/Level_0/Cell_D_00000 bytes=147538 fields=9 ordinary_chunks=1 aligned_chunks=10 ordinary_unique_logical=147538 aligned_unique_logical=131154 ordinary_intersect_full_chunk_upper=1327842 aligned_intersect_full_chunk_upper=147456 reused=0
+=== RUN   TestBacklogNativeAMRFieldRanges2299/1
+    regression_test.go:157: actual RT_particles/plt00050/Level_1/Cell_D_00000 bytes=110675 fields=9 ordinary_chunks=2 aligned_chunks=10 ordinary_unique_logical=110675 aligned_unique_logical=98387 ordinary_intersect_full_chunk_upper=587302 aligned_intersect_full_chunk_upper=110592 reused=0
+=== RUN   TestBacklogNativeAMRFieldRanges2299/2
+    regression_test.go:157: actual RT_particles/plt00050/Level_2/Cell_D_00000 bytes=221270 fields=9 ordinary_chunks=2 aligned_chunks=11 ordinary_unique_logical=221270 aligned_unique_logical=196694 ordinary_intersect_full_chunk_upper=1106350 aligned_intersect_full_chunk_upper=221184 reused=0
+=== RUN   TestBacklogNativeAMRFieldRanges2299/3
+    regression_test.go:157: actual castro_sedov_2d_cyl_in_cart_plt00150/Level_0/Cell_D_0000 bytes=204883 fields=25 ordinary_chunks=2 aligned_chunks=26 ordinary_unique_logical=204883 aligned_unique_logical=180307 ordinary_intersect_full_chunk_upper=3458448 aligned_intersect_full_chunk_upper=204800 reused=0
+=== RUN   TestBacklogNativeAMRFieldRanges2299/4
+    regression_test.go:157: actual castro_sedov_2d_cyl_in_cart_plt00150/Level_1/Cell_D_0000 bytes=819283 fields=25 ordinary_chunks=9 aligned_chunks=27 ordinary_unique_logical=819283 aligned_unique_logical=720979 ordinary_intersect_full_chunk_upper=3452216 aligned_intersect_full_chunk_upper=819200 reused=0
+=== RUN   TestBacklogNativeAMRFieldRanges2299/5
+    regression_test.go:157: actual castro_sedov_2d_cyl_in_cart_plt00150/Level_2/Cell_D_0000 bytes=2508885 fields=25 ordinary_chunks=29 aligned_chunks=48 ordinary_unique_logical=2508885 aligned_unique_logical=2207829 ordinary_intersect_full_chunk_upper=5396908 aligned_intersect_full_chunk_upper=2508800 reused=108044
+=== RUN   TestBacklogNativeAMRFieldRanges2299/6
+    regression_test.go:157: actual castro_sedov_2d_cyl_in_cart_plt00150/Level_3/Cell_D_0000 bytes=8000087 fields=25 ordinary_chunks=88 aligned_chunks=103 ordinary_unique_logical=7779903 aligned_unique_logical=7040087 ordinary_intersect_full_chunk_upper=11577415 aligned_intersect_full_chunk_upper=8000000 reused=3125458
+=== RUN   TestBacklogNativeAMRFieldRanges2299/7
+    regression_test.go:157: actual nyx_small/nyx_small_00000/Level_0/Cell_D_0000 bytes=49239 fields=12 ordinary_chunks=2 aligned_chunks=13 ordinary_unique_logical=49239 aligned_unique_logical=45143 ordinary_intersect_full_chunk_upper=429628 aligned_intersect_full_chunk_upper=49152 reused=0
+--- PASS: TestBacklogNativeAMRFieldRanges2299 (0.53s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/0 (0.04s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/1 (0.01s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/2 (0.01s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/3 (0.01s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/4 (0.04s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/5 (0.07s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/6 (0.17s)
+    --- PASS: TestBacklogNativeAMRFieldRanges2299/7 (0.01s)
+PASS

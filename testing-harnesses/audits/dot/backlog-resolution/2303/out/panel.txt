@@ -1,0 +1,14 @@
+=== RUN   TestBacklogActualRetirementOrder2303
+    regression_test.go:87: actual native records=1042 depths=[1026 4 12 0 0]
+    regression_test.go:137: arm=0 rep=0 runs=48 rows=1042 depth_array=1042 alloc=4846048 wall=76.256274ms
+    regression_test.go:137: arm=1 rep=0 runs=48 rows=1042 depth_array=1042 alloc=4904448 wall=11.854689ms
+    regression_test.go:137: arm=2 rep=0 runs=48 rows=1042 depth_array=1042 alloc=0 wall=559.825µs
+    regression_test.go:137: arm=1 rep=1 runs=48 rows=1042 depth_array=1042 alloc=4904560 wall=5.026337ms
+    regression_test.go:137: arm=2 rep=1 runs=48 rows=1042 depth_array=1042 alloc=0 wall=1.265ms
+    regression_test.go:137: arm=0 rep=1 runs=48 rows=1042 depth_array=1042 alloc=4846080 wall=44.821533ms
+    regression_test.go:137: arm=2 rep=2 runs=48 rows=1042 depth_array=1042 alloc=0 wall=495.779µs
+    regression_test.go:137: arm=0 rep=2 runs=48 rows=1042 depth_array=1042 alloc=4846080 wall=30.952799ms
+    regression_test.go:137: arm=1 rep=2 runs=48 rows=1042 depth_array=1042 alloc=4904448 wall=3.487824ms
+    regression_test.go:161: actual full native stock materialization/retirement elapsed=932.539535ms report={Records:1042 Materialized:1042 Retired:1042 LoweredTo:11}
+--- PASS: TestBacklogActualRetirementOrder2303 (13.17s)
+PASS
