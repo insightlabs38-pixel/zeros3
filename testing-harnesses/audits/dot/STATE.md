@@ -5038,3 +5038,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 13:49 UTC: durable fixture recovery note FIXTURES-20261227T1348.md records exact older/new owner blobs, corrected test source suffixes, public EAGLE/Django acquisition and manifest validation prerequisites. Driver1349 unchanged behavior; no duplicate active tests. Count499. No cumulative.
 
 2026-12-27 13:51 UTC: 16a9ad88 verified three recovery paths. 2318/2319/2320 exact reference all0; 2318 12–17% parser allocation benefit with empty control unchanged, 2335 exact DF231 native follow-up queued. 2319 actual 8 root dependency control, 2320 verified stage extraction 48–49% less requested input and exact output. Recovery driver1351. Count499; no cumulative.
+
+2026-12-27 13:53 UTC: 69f0a297 verified17 changed paths (other prereg sources existed already). 2336 independent exact DF231 native stage verifier/extractor candidate prepared from 2320 actual evidence; includes full compaction publication equality, fixture source distinct, common producer/race/replay. Queued behind prior native studies; recovery1353. Count499. No cumulative.
