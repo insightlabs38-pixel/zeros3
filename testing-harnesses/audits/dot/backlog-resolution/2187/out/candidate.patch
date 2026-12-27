@@ -1,0 +1,425 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157508,7 +157508,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac420ca6279f849d9380d6e44740313e47d2bc7116ff11f42502fd829c10ed67"
++const rgProducerSource = "7bd9e91278dabd065c75f8a1e2065ce68cd3fa27d232e98a4e4a1dc69dd71db8"
+ 
+ // END rgProducerSource
+ 
+@@ -255958,6 +255958,7 @@
+ 	psGoDir            = "go/"
+ 	psPyFiles          = "pypi/files/"
+ 	psPySimple         = "pypi/simple/"
++	psNpmFiles         = "npm/files/"
+ 	psRootV            = "zeros3-packages 1\n"
+ 	psStatementType    = "https://in-toto.io/Statement/v1"
+ 	psPredicateType    = "https://github.com/insightlabs38-pixel/zeros3/blob/main/docs/PROTOCOL.md#package-sets"
+@@ -255996,6 +255997,7 @@
+ 	H1             string `json:"h1,omitempty"`              // go: the hash in go.sum
+ 	Of             string `json:"of,omitempty"`              // metadata: the wheel it was read from
+ 	RequiresPython string `json:"requires_python,omitempty"` // pypi
++	NpmIntegrity   string `json:"npm_integrity,omitempty"`   // actual SHA512 SRI
+ }
+ 
+ // PackageMember is one version of one package.
+@@ -256154,6 +256156,11 @@
+ 			return nil, err
+ 		}
+ 		for _, f := range m.Files {
++			if m.Ecosystem == "npm" {
++				if x, ok := psNpmSRI(f.NpmIntegrity); !ok || x != f.NpmIntegrity {
++					return nil, psConflict("npm member %s: invalid SRI", m.key())
++				}
++			}
+ 			if f.Path != psFilePath(m, f) || seen[f.Path] || len(f.SHA256) != 64 || f.Size < 0 {
+ 				return nil, psConflict("%s: member %s has a file %q out of place", psHeadFile, m.key(), f.Path)
+ 			}
+@@ -256296,6 +256303,8 @@
+ 		ok = psGoPathOK(name) && psGoVersionOK(version)
+ 	case "pypi":
+ 		ok = psPyNameOK(name) && psPyVersionOK(version)
++	case "npm":
++		ok = psNpmNameOK(name) && psGoVersionOK("v"+version)
+ 	}
+ 	if !ok {
+ 		return psErr("%q %q %q is no member name", eco, name, version)
+@@ -256303,6 +256312,76 @@
+ 	return nil
+ }
+ 
++// npm package identity is the canonical public registry name, including scope
++// if present, and the exact release. The tarball-only path avoids a resolver.
++func psNpmNameOK(n string) bool {
++	if n == "" || len(n) > 214 {
++		return false
++	}
++	if strings.HasPrefix(n, "@") {
++		a, b, ok := strings.Cut(n[1:], "/")
++		if !ok || !psNpmPartOK(a) || !psNpmPartOK(b) {
++			return false
++		}
++		return true
++	}
++	return psNpmPartOK(n)
++}
++func psNpmPartOK(n string) bool {
++	if n == "" || n[0] == '.' || n[0] == '_' {
++		return false
++	}
++	for _, r := range n {
++		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || strings.ContainsRune("-._", r)) {
++			return false
++		}
++	}
++	return true
++}
++func psNpmTarPath(name, version string) string {
++	return "/" + name + "/-/" + path.Base(name) + "-" + version + ".tgz"
++}
++func psNpmSRI(s string) (string, bool) {
++	v, ok := strings.CutPrefix(s, "sha512-")
++	if !ok {
++		return "", false
++	}
++	b, e := base64.StdEncoding.DecodeString(v)
++	if e != nil || len(b) != sha512.Size {
++		return "", false
++	}
++	return "sha512-" + base64.StdEncoding.EncodeToString(b), true
++}
++func psNpmMeta(ra io.ReaderAt, size int64, name, version string) error {
++	g, e := gzip.NewReader(io.NewSectionReader(ra, 0, size))
++	if e != nil {
++		return e
++	}
++	defer g.Close()
++	t := tar.NewReader(g)
++	for {
++		h, e := t.Next()
++		if e != nil {
++			return psConflict("npm %s %s: missing package.json", name, version)
++		}
++		rel := strings.TrimPrefix(h.Name, "./")
++		top, rest, ok := strings.Cut(rel, "/")
++		// npm strips one directory layer; actual @types archives use their base name.
++		if !ok || rest != "package.json" || top == "" || top == "." || top == ".." || strings.ContainsRune(top, '\\') || strings.ContainsRune(top, 0) || h.Typeflag != tar.TypeReg {
++			continue
++		}
++		b, e := readAllLimited(t, psMetaMax)
++		if e != nil {
++			return e
++		}
++		var m struct{ Name, Version string }
++		if json.Unmarshal(b, &m) != nil || m.Name != name || m.Version != version {
++			return psConflict("npm %s %s: package.json identity differs", name, version)
++		}
++		return nil
++	}
++}
++
+ // psPyFileName reads a wheel's or source distribution's file name: the project as written there, the version, the kind.
+ func psPyFileName(base string) (name, version, kind string, ok bool) {
+ 	if strings.ContainsAny(base, "/\\ \n\r\t") || !utf8.ValidString(base) || len(base) > 512 {
+@@ -256335,6 +256414,10 @@
+ 		if f.Kind == "zip" || f.Kind == "mod" || f.Kind == "info" {
+ 			return psGoDir + psGoEscape(m.Name) + "/@v/" + psGoEscape(m.Version) + "." + f.Kind
+ 		}
++	case "npm":
++		if f.Kind == "tgz" {
++			return psNpmFiles + m.Name + "/" + m.Version + ".tgz"
++		}
+ 	case "pypi":
+ 		base := path.Base(f.Path)
+ 		switch f.Kind {
+@@ -256633,6 +256716,9 @@
+ 	if n.eco == "go" {
+ 		return fmt.Sprintf("go %s %s %s", n.name, n.version, n.kind)
+ 	}
++	if n.eco == "npm" {
++		return fmt.Sprintf("npm %s %s", n.name, n.version)
++	}
+ 	return fmt.Sprintf("pypi %s %s", n.name, n.version)
+ }
+ 
+@@ -256648,6 +256734,82 @@
+ 	return true
+ }
+ 
++// Parse the public-registry packages map of lockfile v3. The lock already
++// determines every installed path; preserve exact bytes and pin every archive.
++// Git, local links, registries other than npmjs and unsupported integrity
++// algorithms are reported instead of silently dropping required artifacts.
++func psParseNpmLock(data []byte) ([]psNeed, int, error) {
++	var l struct {
++		Version  int `json:"lockfileVersion"`
++		Packages map[string]struct {
++			Name, Version, Resolved, Integrity string
++			Link                               bool
++		} `json:"packages"`
++	}
++	if json.Unmarshal(data, &l) != nil || l.Version != 3 || l.Packages == nil {
++		return nil, 0, psErr("npm requires a package-lock v3 packages map")
++	}
++	if _, ok := l.Packages[""]; !ok {
++		return nil, 0, psErr("npm lock missing root project")
++	}
++	seen := map[string][]string{}
++	var needs []psNeed
++	for _, p := range slices.Sorted(maps.Keys(l.Packages)) {
++		if p == "" {
++			continue
++		}
++		a := l.Packages[p]
++		i := strings.LastIndex(p, "node_modules/")
++		if i < 0 || a.Link {
++			return nil, 0, psErr("npm unsupported lock entry %q", p)
++		}
++		name := a.Name
++		if name == "" {
++			name = p[i+len("node_modules/"):]
++		}
++		if psCheckName("npm", name, a.Version) != nil {
++			return nil, 0, psErr("npm invalid locked package %q", p)
++		}
++		u, e := url.Parse(a.Resolved)
++		if e != nil || u.Scheme != "https" || u.Host != "registry.npmjs.org" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != psNpmTarPath(name, a.Version) {
++			return nil, 0, psErr("npm unsupported resolved archive for %s", p)
++		}
++		var hashes []string
++		for _, x := range strings.Fields(a.Integrity) {
++			h, ok := psNpmSRI(x)
++			if ok {
++				hashes = append(hashes, h)
++			}
++		}
++		slices.Sort(hashes)
++		hashes = slices.Compact(hashes)
++		if len(hashes) == 0 {
++			return nil, 0, psErr("npm SHA512 integrity required for %s", p)
++		}
++		k := name + " " + a.Version
++		if old, ok := seen[k]; ok {
++			var both []string
++			for _, x := range old {
++				if slices.Contains(hashes, x) {
++					both = append(both, x)
++				}
++			}
++			if len(both) == 0 {
++				return nil, 0, psConflict("npm conflicting lock integrity for %s", k)
++			}
++			seen[k] = both
++			continue
++		}
++		seen[k] = hashes
++		needs = append(needs, psNeed{eco: "npm", name: name, version: a.Version, kind: "tgz"})
++	}
++	for i := range needs {
++		n := &needs[i]
++		n.hashes = seen[n.name+" "+n.version]
++	}
++	return needs, len(needs), nil
++}
++
+ // psParseLock reads go.sum, or a requirements file in pip's hash-checking form. eco "" decides by the content.
+ func psParseLock(data []byte, eco string) (string, []psNeed, int, error) {
+ 	if len(data) > psLockMax {
+@@ -256656,6 +256818,10 @@
+ 	if !utf8.Valid(data) {
+ 		return "", nil, 0, psErr("a lock that is not UTF-8")
+ 	}
++	if eco == "npm" || eco == "" && bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
++		n, c, e := psParseNpmLock(data)
++		return "npm", n, c, e
++	}
+ 	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+ 	if eco == "" {
+ 		eco = "go"
+@@ -256790,6 +256956,20 @@
+ 	for i := range needs {
+ 		n := &needs[i]
+ 		switch n.eco {
++		case "npm":
++			m := members["npm "+n.name+" "+n.version]
++			var f *PackageFile
++			if m != nil {
++				f = m.file("tgz")
++			}
++			if f == nil {
++				missing = append(missing, "npm "+n.name+" "+n.version)
++				continue
++			}
++			if !slices.Contains(n.hashes, f.NpmIntegrity) {
++				return nil, nil, nil, psConflict("npm %s %s: lock integrity differs", n.name, n.version)
++			}
++			got[f.Path] = true
+ 		case "go":
+ 			m := members["go "+n.name+" "+n.version]
+ 			var f *PackageFile
+@@ -256847,13 +257027,14 @@
+ 	rpath                    string
+ 	host                     string
+ 	// what reading it found
+-	sha256, h1 string
+-	meta       []byte
+-	info       psPyMetaInfo
+-	gomod      []byte
+-	time       string
+-	same       bool // the base's file of this path has the same bytes, found without reading
+-	fsys       psFS // instead of rd or host
++	sha256, h1   string
++	npmIntegrity string
++	meta         []byte
++	info         psPyMetaInfo
++	gomod        []byte
++	time         string
++	same         bool // the base's file of this path has the same bytes, found without reading
++	fsys         psFS // instead of rd or host
+ }
+ 
+ func (it *psItem) key() string { return it.eco + " " + it.name + " " + it.version }
+@@ -256880,6 +257061,17 @@
+ // psClassify says which package's file a path below a source is: Go's proxy layout (also below cache/download/, as GOMODCACHE
+ // has it, or below go/, as a set has it), or a wheel or source distribution by its name anywhere.
+ func psClassify(rel string) (eco, name, version, kind string, ok bool) {
++	if x, yes := strings.CutPrefix(rel, psNpmFiles); yes {
++		i := strings.LastIndexByte(x, '/')
++		if i > 0 {
++			n := x[:i]
++			v, ok := strings.CutSuffix(x[i+1:], ".tgz")
++			if ok && psCheckName("npm", n, v) == nil {
++				return "npm", n, v, "tgz", true
++			}
++		}
++		return "", "", "", "", false
++	}
+ 	r := strings.TrimPrefix(strings.TrimPrefix(rel, "cache/download/"), psGoDir)
+ 	if i := strings.Index(r, "/@v/"); i > 0 && !strings.HasPrefix(r, "sumdb/") {
+ 		esc, file := r[:i], r[i+4:]
+@@ -257002,12 +257194,24 @@
+ 	}
+ 	defer done()
+ 	h := sha256.New()
+-	if n, err := io.Copy(h, io.NewSectionReader(ra, 0, it.size)); err != nil {
++	var nh hash.Hash
++	var out io.Writer = h
++	if it.eco == "npm" {
++		nh = sha512.New()
++		out = io.MultiWriter(h, nh)
++	}
++	if n, err := io.Copy(out, io.NewSectionReader(ra, 0, it.size)); err != nil {
+ 		return err
+ 	} else if n != it.size {
+ 		return psConflict("%s changed while it was read", it.rel)
+ 	}
+ 	it.sha256 = hex.EncodeToString(h.Sum(nil))
++	if nh != nil {
++		it.npmIntegrity = "sha512-" + base64.StdEncoding.EncodeToString(nh.Sum(nil))
++	}
++	if it.kind == "tgz" {
++		return psNpmMeta(ra, it.size, it.name, it.version)
++	}
+ 	switch it.kind {
+ 	case "zip":
+ 		it.h1, err = psGoZipCheck(ra, it.size, it.name, it.version)
+@@ -257376,7 +257580,7 @@
+ 	eco, rest, ok := strings.Cut(x, ":")
+ 	i := strings.LastIndexByte(rest, '@')
+ 	if !ok || i <= 0 {
+-		return "", "", "", psErr("%q is not go:MODULE@VERSION or pypi:PROJECT@VERSION", x)
++		return "", "", "", psErr("%q is not go:MODULE@VERSION, pypi:PROJECT@VERSION or npm:PACKAGE@VERSION", x)
+ 	}
+ 	name, version = rest[:i], rest[i+1:]
+ 	if eco == "pypi" {
+@@ -257386,8 +257590,8 @@
+ }
+ 
+ func (it *psItem) target() string {
+-	if it.eco == "go" {
+-		return psFilePath(&PackageMember{Ecosystem: "go", Name: it.name, Version: it.version}, PackageFile{Kind: it.kind})
++	if it.eco == "go" || it.eco == "npm" {
++		return psFilePath(&PackageMember{Ecosystem: it.eco, Name: it.name, Version: it.version}, PackageFile{Kind: it.kind})
+ 	}
+ 	return psPyFiles + path.Base(it.rel)
+ }
+@@ -257504,12 +257708,14 @@
+ 		items, refs = append(items, l...), append(refs, ref)
+ 	}
+ 	if q.Only && len(needs) > 0 {
+-		goNeed, pyNeed := map[string]bool{}, map[string]bool{}
++		goNeed, pyNeed, npmNeed := map[string]bool{}, map[string]bool{}, map[string]bool{}
+ 		for _, l := range needs {
+ 			for _, n := range l {
+ 				if n.eco == "go" {
+ 					goNeed[n.name+" "+n.version+" "+n.kind] = true
+ 					goNeed[n.name+" "+n.version+" info"] = true
++				} else if n.eco == "npm" {
++					npmNeed[n.name+" "+n.version] = true
+ 				} else {
+ 					pyNeed[n.name] = true
+ 				}
+@@ -257517,7 +257723,7 @@
+ 		}
+ 		kept := items[:0]
+ 		for _, it := range items {
+-			if it.eco == "go" && goNeed[it.name+" "+it.version+" "+it.kind] || it.eco == "pypi" && pyNeed[it.name] {
++			if it.eco == "go" && goNeed[it.name+" "+it.version+" "+it.kind] || it.eco == "pypi" && pyNeed[it.name] || it.eco == "npm" && npmNeed[it.name+" "+it.version] {
+ 				kept = append(kept, it)
+ 			} else {
+ 				res.Skipped++
+@@ -257572,7 +257778,7 @@
+ 		}
+ 		kept := items[:0]
+ 		for _, it := range items {
+-			if it.eco == "go" || hashes[it.name+" "+it.sha256] {
++			if it.eco == "go" || it.eco == "npm" || hashes[it.name+" "+it.sha256] {
+ 				kept = append(kept, it)
+ 			} else {
+ 				res.Skipped++
+@@ -257607,7 +257813,7 @@
+ 		} else if !q.Fresh && baseKeys[it.key()] {
+ 			extended[it.key()] = true
+ 		}
+-		f := PackageFile{Path: t, Kind: it.kind, Size: it.size, SHA256: it.sha256, H1: it.h1, RequiresPython: it.info.requiresPython}
++		f := PackageFile{Path: t, Kind: it.kind, Size: it.size, SHA256: it.sha256, H1: it.h1, RequiresPython: it.info.requiresPython, NpmIntegrity: it.npmIntegrity}
+ 		m.Files = append(m.Files, f)
+ 		byTarget[t] = &m.Files[len(m.Files)-1]
+ 		took = append(took, psTaken{it, t})
+@@ -257956,6 +258162,9 @@
+ 			bad("%s: %v", f.Path, err)
+ 			return nil
+ 		}
++		if it.npmIntegrity != f.NpmIntegrity {
++			bad("%s: actual npm SRI differs", f.Path)
++		}
+ 		if it.sha256 != f.SHA256 || it.h1 != f.H1 {
+ 			bad("%s: sha256 %s h1 %q, the head says %s %q", f.Path, it.sha256, it.h1, f.SHA256, f.H1)
+ 		}
+@@ -258630,6 +258839,24 @@
+ 			return
+ 		}
+ 		x.small(w, r, "text/html; charset=utf-8", psPyPage(name, ms, "../../files/"))
++	case strings.HasPrefix(p, "/npm/"):
++		name, tail, ok := strings.Cut(strings.TrimPrefix(p, "/npm/"), "/-/")
++		if !ok || !psNpmNameOK(name) {
++			notFound()
++			return
++		}
++		v, ok := strings.CutPrefix(tail, path.Base(name)+"-")
++		v, ok2 := strings.CutSuffix(v, ".tgz")
++		if !ok || !ok2 || psCheckName("npm", name, v) != nil {
++			notFound()
++			return
++		}
++		rel := psNpmFiles + name + "/" + v + ".tgz"
++		if f := x.files[rel]; f != nil && f.Kind == "tgz" {
++			x.file(w, r, rel, "application/octet-stream")
++			return
++		}
++		notFound()
+ 	case strings.HasPrefix(p, "/files/"):
+ 		rel := psPyFiles + strings.TrimPrefix(p, "/files/")
+ 		if f := x.files[rel]; f == nil || f.Kind == "metadata" && !strings.HasSuffix(rel, ".metadata") {
