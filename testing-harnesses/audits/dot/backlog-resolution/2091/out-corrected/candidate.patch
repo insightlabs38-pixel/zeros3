@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "5cb5c1f30a850250fef64268d294f73c8964c717169980ce58f21d5e26d13587"
+ 
+ // END rgProducerSource
+ 
+@@ -249636,16 +249636,21 @@
+ 	if err != nil {
+ 		return "", err
+ 	}
++	// This is a private file geometry identity, not a whole-body digest.
++	// Use the same complete canonical extent row as the native tree,
++	// including woven lanes, source lengths, and inline bytes.
+ 	h := sha256.New()
++	var frame [16]byte
++	binary.LittleEndian.PutUint64(frame[:8], uint64(i.Size))
++	h.Write(frame[:8])
+ 	for _, e := range ext {
+-		fmt.Fprintf(h, "%d %d %d %d %x %x|", e.end, e.n, e.flags, e.off, e.sum, e.data)
+-		if e.weave != nil {
+-			for _, w := range e.weave.src {
+-				fmt.Fprintf(h, "w%x %d %d %d|", w.sum, w.clen, w.off, w.n)
+-			}
+-		}
++		b := e.encode()
++		binary.LittleEndian.PutUint64(frame[:8], uint64(e.end))
++		binary.LittleEndian.PutUint64(frame[8:], uint64(len(b)))
++		h.Write(frame[:])
++		h.Write(b)
+ 	}
+-	return "t" + hex.EncodeToString(h.Sum(nil))[:40], nil
++	return "t" + hex.EncodeToString(h.Sum(nil)), nil
+ }
+ 
+ // cpChange is what a build knows of one path of the new sources: an item that is new or other (it), or one that went (gone).
