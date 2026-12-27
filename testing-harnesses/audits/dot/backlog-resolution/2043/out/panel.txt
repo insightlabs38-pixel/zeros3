@@ -1,0 +1,42 @@
+=== RUN   TestBacklogExactRegionBoundedTop2043
+=== RUN   TestBacklogExactRegionBoundedTop2043/curl-curl-22d979400a
+    regression_test.go:153: actual pair=curl-curl-22d979400a contents=182 index=402806 top-groups=364 large=91 max-fanout=90 eligible=9175
+    regression_test.go:183: actual curl-curl-22d979400a pair=0 arm=0 cpu=40827000 wall=40428670 alloc=4680656 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=0 arm=1 cpu=18396000 wall=17333011 alloc=4303584 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=1 arm=1 cpu=16503000 wall=16442177 alloc=4298096 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=1 arm=0 cpu=17119000 wall=16346342 alloc=4680656 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=2 arm=0 cpu=25313000 wall=25065682 alloc=4686144 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=2 arm=1 cpu=14547000 wall=14599191 alloc=4298096 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=3 arm=1 cpu=21633000 wall=20282322 alloc=4303600 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=3 arm=0 cpu=14151000 wall=14085339 alloc=4680656 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=4 arm=0 cpu=17466000 wall=17300933 alloc=4686144 rankChecksum=13732104
+    regression_test.go:183: actual curl-curl-22d979400a pair=4 arm=1 cpu=15528000 wall=15383364 alloc=4298096 rankChecksum=13732104
+=== RUN   TestBacklogExactRegionBoundedTop2043/curl-curl-69a224d6b4
+    regression_test.go:153: actual pair=curl-curl-69a224d6b4 contents=242 index=587482 top-groups=484 large=162 max-fanout=111 eligible=16197
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=0 arm=0 cpu=47957000 wall=47705733 alloc=7096544 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=0 arm=1 cpu=29034000 wall=28806958 alloc=6102976 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=1 arm=1 cpu=18923000 wall=18705543 alloc=6095696 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=1 arm=0 cpu=24261000 wall=24143616 alloc=7096544 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=2 arm=0 cpu=22866000 wall=22645950 alloc=7096544 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=2 arm=1 cpu=30182000 wall=29983660 alloc=6102976 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=3 arm=1 cpu=23215000 wall=23097041 alloc=6102976 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=3 arm=0 cpu=27895000 wall=28169587 alloc=7096544 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=4 arm=0 cpu=27091000 wall=26895985 alloc=7096544 rankChecksum=24082944
+    regression_test.go:183: actual curl-curl-69a224d6b4 pair=4 arm=1 cpu=24256000 wall=24007590 alloc=6102976 rankChecksum=24082944
+=== RUN   TestBacklogExactRegionBoundedTop2043/golang-tools-ce308a945d
+    regression_test.go:153: actual pair=golang-tools-ce308a945d contents=169 index=208857 top-groups=338 large=45 max-fanout=44 eligible=4867
+    regression_test.go:183: actual golang-tools-ce308a945d pair=0 arm=0 cpu=10589000 wall=8153021 alloc=2377264 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=0 arm=1 cpu=9699000 wall=8669962 alloc=2281920 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=1 arm=1 cpu=10718000 wall=9120991 alloc=2286064 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=1 arm=0 cpu=12972000 wall=11563117 alloc=2382176 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=2 arm=0 cpu=5108000 wall=5110433 alloc=2377240 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=2 arm=1 cpu=9711000 wall=9664206 alloc=2277000 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=3 arm=1 cpu=9535000 wall=9486929 alloc=2281656 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=3 arm=0 cpu=8983000 wall=8931215 alloc=2381640 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=4 arm=0 cpu=5501000 wall=5507904 alloc=2376984 rankChecksum=2686371
+    regression_test.go:183: actual golang-tools-ce308a945d pair=4 arm=1 cpu=6616000 wall=6571398 alloc=2281656 rankChecksum=2686371
+--- PASS: TestBacklogExactRegionBoundedTop2043 (2.29s)
+    --- PASS: TestBacklogExactRegionBoundedTop2043/curl-curl-22d979400a (1.69s)
+    --- PASS: TestBacklogExactRegionBoundedTop2043/curl-curl-69a224d6b4 (0.42s)
+    --- PASS: TestBacklogExactRegionBoundedTop2043/golang-tools-ce308a945d (0.16s)
+PASS
