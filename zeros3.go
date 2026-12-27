@@ -32401,6 +32401,7 @@ type Store struct {
 	superseded   supersededRoots
 	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
 	restoring    []*scopeFence // scopes closed to other writers (section 16zr); guarded by commitMu
+	follows      followers     // buckets that follow another store (section 16zl3)
 	stages       stages        // section 16zx3
 	receiptTails receiptTails  // derived; see findReceipt
 	// DF78 background prefix digests (mpPrefix): started under mu while
@@ -32869,6 +32870,10 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 			s.Close()
 			return nil, err
 		}
+	}
+	if err := s.followLoad(); err != nil { // before any write can reach a followed bucket
+		s.Close()
+		return nil, err
 	}
 	if ownSegments {
 		s.viewsLoad() // before anything can delete what they read
@@ -41305,6 +41310,7 @@ type rootCommitReq struct {
 	marker               *objectEntry                   // of a delete in a bucket that keeps versions: its delete marker (section 16zs)
 	markerErr            error                          // why there is none
 	version              string                         // deleteRoot: this version goes for good, nothing else (section 16zs)
+	replaces             bool                           // the object that is current goes without a row, as another store's frame says (section 16zl3)
 	gone                 bool                           // the version that went was a delete marker
 	applied              bool
 	serial               func() error
@@ -41688,7 +41694,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				r.err = errNoSuchVersion
 				continue
 			}
-			if r.deleteRoot && !exists {
+			if r.deleteRoot && !exists && r.row == nil {
 				continue
 			}
 			extends := false
@@ -41699,6 +41705,9 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					r.err = err
 					continue
 				}
+			}
+			if r.replaces && exists {
+				extends = true // another store's frame says the object went without a row (section 16zl3)
 			}
 			var prev *journalArchivedVersionPayload
 			if exists && !extends {
@@ -41733,12 +41742,17 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				continue
 			}
 			if r.deleteRoot {
+				if !exists { // a row of no object, as another store kept it: a delete marker (section 16zl3)
+					prev = r.row
+				}
 				payload, err := s.marshalJournalDelete(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *prev})
 				if err != nil {
 					r.err = err
 					continue
 				}
-				budget.plan(r.bucket, r.key, budgetVec{budBytes: -cur.size, budObjects: -1}, false, nil, true)
+				if exists {
+					budget.plan(r.bucket, r.key, budgetVec{budBytes: -cur.size, budObjects: -1}, false, nil, true)
+				}
 				view[key], histView[ck] = nil, hist.list
 				items = append(items, item{r: r, hist: hist, existed: exists, frame: len(recs)})
 				recs = append(recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
@@ -41831,7 +41845,9 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 		if r.entry != nil {
 			r.entry.seq = seq
 		}
-		s.objSet(r.bucket, r.key, r.entry, it.existed)
+		if r.entry != nil || it.existed {
+			s.objSet(r.bucket, r.key, r.entry, it.existed)
+		}
 		it.hist.apply(s, seq)
 		s.superseded.add(it.extends)
 		r.applied = true
@@ -44554,7 +44570,7 @@ func s3ErrorStatus(code string) int {
 		return http.StatusInternalServerError
 	case "InsufficientStorage":
 		return http.StatusInsufficientStorage
-	case "SlowDown":
+	case "SlowDown", "GenerationUnavailable":
 		return http.StatusServiceUnavailable
 	case "PreconditionFailed":
 		return http.StatusPreconditionFailed
@@ -45772,6 +45788,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleRootHistory(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3FollowPath {
+		srv.handleFollow(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3CapturePath {
 		srv.handleCapture(w, r, rawQuery, check, func() { // lists of files can take long to check
 			srv.store.ops.exit(op)
@@ -45953,6 +45973,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(bucket, viewBucketPrefix) && srv.handleViewBucket(w, r, bucket, key, mpQuery, rawQuery) {
+		return
+	}
+	if srv.store.followAny() && srv.followGate(w, r, bucket, rawPath) {
 		return
 	}
 	_, hasUploads := mpQuery["uploads"]
@@ -84115,6 +84138,7 @@ var handoffKnown = []string{
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
 	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
 	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
+	followersDir,                 // followers, which go on at the destination with their cursors (section 16zl3)
 	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
 }
 
@@ -87057,6 +87081,8 @@ type syncDiscoveryResponse struct {
 	Lifecycle int `json:"lifecycle,omitempty"`
 	// Changes (DF224) is the version of feeds zeros3ChangesPath answers (section 16zs3).
 	Changes int `json:"changes,omitempty"`
+	// Follow (DF230) is the version of requests zeros3FollowPath answers: followers, their sources' states (section 16zl3).
+	Follow int `json:"follow,omitempty"`
 	// Stage (DF206) is the version of requests zeros3StagePath answers (section 16zx3).
 	Stage int `json:"stage,omitempty"`
 	// Capture (DF179) is the version of requests zeros3CapturePath speaks (sections 16zj, 16zj2).
@@ -88449,6 +88475,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
 	d.Changes = changesAPI
+	d.Follow = followAPI
 	d.Corpus = corpusAPI
 	d.Packages = packagesAPI
 	d.Ranges = 1
@@ -108500,6 +108527,10 @@ type scopeState struct {
 	state          string
 	leftOut        *archiveLeftOut
 	kept           bool // d is a snapshot of the store
+	// The bucket's settings when the state was taken: versioning, and its rules ("" none). Unset where they did not travel
+	// (archives); then an import leaves the store's as they are.
+	versioning string
+	lifecycle  *string
 }
 
 func scopeName(bucket, prefix string) string {
@@ -108540,6 +108571,11 @@ func (s *Store) scopeNow(bucket, prefix string) (*scopeState, error) {
 	if b := s.buckets[bucket]; b != nil {
 		at := b.createdAt
 		x.bucketCreated = &at
+		if b.versions {
+			x.versioning = versioningEnabled
+		}
+		rules := b.lifecycle.record()
+		x.lifecycle = &rules
 	}
 	uploads := 0
 	for _, u := range s.uploads {
@@ -191804,7 +191840,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 		return "", true
 	case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
 		return "derived", true
-	case "LOCK", "segments.lock", handoffName, viewsDir:
+	case "LOCK", "segments.lock", handoffName, viewsDir, followersDir:
 		return "local", true
 	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found":
 		return "disposable", true
@@ -204146,6 +204182,10 @@ var volErrorCodes = []struct {
 	{errVolumeFailed, http.StatusInternalServerError, "SessionFailed"},
 	{errVolumeLog, http.StatusInternalServerError, "VolumeLogDamaged"},
 	{errPackages, http.StatusConflict, "PackageSetConflict"},
+	{errFollowGone, http.StatusConflict, "FollowContentGone"},
+	{errFollowBehind, http.StatusServiceUnavailable, "GenerationUnavailable"},
+	{errFollowed, http.StatusConflict, "FollowerReadOnly"},
+	{errFollowConflict, http.StatusConflict, "FollowConflict"},
 	{errVolumeArgument, http.StatusBadRequest, "InvalidArgument"},
 	{errNoSuchBucket, http.StatusNotFound, "NoSuchBucket"},
 	{errNoSuchView, http.StatusNotFound, "NoSuchView"},
@@ -268837,6 +268877,1754 @@ func runReplica(args []string) {
 }
 
 // =============================================================================
+// 16zl3. Followers: a bucket that a second server serves at the source's generations (`zeros3 follow`, DF230)
+//
+// A replica (section 16zl) keeps captures; a view (16zx2) keeps one cut on the server that has it. Neither lets a second
+// server answer S3 reads of a bucket while the first goes on writing it, and say of every answer how new it is. A follower
+// does: it is a bucket of the same name on another server that takes no writes of its own, and that the source's change
+// feed (section 16zs3) brings forward commit by commit.
+//
+// Identity. Every change goes in as the source made it: the manifest's bytes (so the version ID, the manifest's SHA-256
+// and the chunks are the source's), the retained row with its ID, time and reason, the delete marker with its manifest,
+// the IDs a prune removes, the bucket's versioning and lifecycle rules. The follower writes the frames the source wrote.
+// A follower does not run lifecycle rules: their removals arrive from the source as the deletes and prunes they are.
+//
+// Generation. The follower's generation G is a sequence number of the source's journal: every commit of the source up to
+// G that touches the bucket is applied, and nothing after it is claimed. A commit is applied whole: the root changes of a
+// transaction in one group (one critical section, as readers see it). The record followers/BUCKET.json holds the source
+// store's ID, the cursor after G, G itself, and before commits are applied the last one of them (applying): a record with
+// applying is a follower whose state may lie between G and applying, after a crash or a refused commit. Applying them
+// again finds what is done by the identities and goes on; nothing is applied twice.
+//
+// Reads. Every answer for the bucket names the source store and G (X-Zeros3-Follow-Generation): the state read includes
+// every commit up to G. A request can need more:
+//
+//   - X-Zeros3-Min-Generation: N  the answer waits (X-Zeros3-Generation-Wait seconds, at most followWaitMax) until G >= N,
+//     or is 503 GenerationUnavailable. With N the source's head (a read index), the read is latest-confirmed: it sees
+//     every write the source acknowledged before N was asked for. Any authority can name N.
+//   - X-Zeros3-Max-Staleness: S  stale but exact: the state is the source's at G, and G was the source's newest commit at
+//     most S seconds ago (X-Zeros3-Follow-Confirmed-Age), else 503. A follower whose source is gone stays readable
+//     this way, at the generation it has, and says so; it never answers for a generation it has not got.
+//   - A view (section 16zx2) of the bucket is a fixed cut: its member records the generation it shows, taken between
+//     commits, and with follow_generation it is that generation or nothing.
+//
+// A cache hit or a plain read is no proof of the source's newest state; only N from the source is.
+//
+// Catch-up. `zeros3 follow run` reads pages of the feed after the follower's cursor, fetches the manifests the commits
+// make current from the source (POST ?manifests), gives them to the follower with the chunks it lacks (section 16zj's
+// import), and applies the commits (POST ?apply). A commit larger than a page is gathered first. Only the client holds
+// anything between pages; the follower holds its record. A cursor the source no longer serves (folded history, another
+// journal), and content the source no longer has, end in a resync: the source's scope history at one commit (GET
+// ?state, section 15n2, now with versioning and rules) is made the follower's, keys that went or parted are dropped,
+// and the feed goes on from that commit. A store moved by a handoff (sections 13g3, 13g4) keeps its ID and journal: the
+// follower goes on from the new address with the same cursor.
+//
+// Check. GET ?digest gives the scope's state_sha256 with versioning and rules: at the source with its head, at a follower
+// with G, under its lock. `zeros3 follow check` compares them at one generation and records the result.
+//
+//	GET    /_zeros3/v1/follow[?bucket=]                  followers, or one (its record and what is applied)
+//	GET    /_zeros3/v1/follow?bucket=&digest=1           the scope's digest at this moment, with its generation
+//	GET    /_zeros3/v1/follow?bucket=&state=1            (source) the scope history at one commit, with its cursor
+//	POST   /_zeros3/v1/follow?bucket=&manifests=1        (source) manifests of current or retained versions, by key and ID
+//	POST   /_zeros3/v1/follow?bucket=&history=1[&ask=1]  (follower) a state to begin from or to resync to
+//	POST   /_zeros3/v1/follow?bucket=&apply=1            (follower) FollowApply
+//	POST   /_zeros3/v1/follow?bucket=&checked=1          (follower) the result of a check
+//	DELETE /_zeros3/v1/follow?bucket=                    the bucket stops following: it takes writes, its rules run
+// =============================================================================
+
+const (
+	zeros3FollowPath = "/_zeros3/v1/follow"
+	followAPI        = 1
+	followersDir     = "followers"
+	followFormat     = "zeros3-follower"
+	followVersion    = 1
+
+	followGenHeader   = "X-Zeros3-Follow-Generation"
+	followStoreHeader = "X-Zeros3-Follow-Store"
+	followAgeHeader   = "X-Zeros3-Follow-Confirmed-Age" // milliseconds
+	followMinHeader   = "X-Zeros3-Min-Generation"
+	followStaleHeader = "X-Zeros3-Max-Staleness" // seconds
+	followWaitHeader  = "X-Zeros3-Generation-Wait"
+	followCursorHdr   = "X-Zeros3-Follow-Cursor"
+	followWaitMax     = 30 * time.Second
+	followMinWait     = 5 * time.Second // when a minimum is asked without a wait
+	followBatch       = 2048            // root commits of one group
+	followMaxPending  = 4 << 20         // events gathered for one commit at the client
+)
+
+var (
+	errFollow         = errors.New("follow")
+	errFollowConflict = fmt.Errorf("%w: conflict", errFollow)
+	errFollowGone     = fmt.Errorf("%w: the source no longer has that content", errFollow)
+	errFollowBehind   = fmt.Errorf("%w: the follower has not applied that generation", errFollow)
+	errFollowed       = fmt.Errorf("%w: the bucket follows another store and takes no writes", errFollow)
+	followTries       = 4 // resyncs one run may need in a row
+)
+
+func followErr(base error, format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{base}, a...)...)
+}
+
+// Follower is the record of a follower, in followers/BUCKET.json and in answers.
+type Follower struct {
+	Format     string `json:"format"`
+	Version    int    `json:"version"`
+	Bucket     string `json:"bucket"`
+	Store      string `json:"store"`            // the source's store ID
+	Source     string `json:"source,omitempty"` // as the client last named it
+	Cursor     string `json:"cursor"`           // after Generation
+	Generation uint64 `json:"generation"`
+	// Applying: commits up to it may be applied in part (crash, refused commit). Generation is still true of what is read.
+	Applying  uint64       `json:"applying,omitempty"`
+	Confirmed *time.Time   `json:"confirmed,omitempty"` // when the source's newest commit was last known to be Generation
+	Check     *FollowCheck `json:"check,omitempty"`     // the last check
+	Commits   int64        `json:"commits"`
+	Resyncs   int          `json:"resyncs,omitempty"`
+	Began     time.Time    `json:"began"`
+	Synced    time.Time    `json:"synced"` // the last state it was brought to
+}
+
+// FollowCheck is a comparison of source and follower at one generation.
+type FollowCheck struct {
+	Generation uint64    `json:"generation"`
+	State      string    `json:"state_sha256"`
+	Same       bool      `json:"same"`
+	At         time.Time `json:"at"`
+}
+
+// FollowDigest is a scope's state at one moment: of a follower at its generation, of a source at its newest commit.
+type FollowDigest struct {
+	Store      string  `json:"store"`
+	Bucket     string  `json:"bucket"`
+	Generation uint64  `json:"generation"`
+	State      string  `json:"state_sha256"` // versions and objects (section 15n2)
+	Versioning string  `json:"versioning,omitempty"`
+	Lifecycle  *string `json:"lifecycle,omitempty"`
+	Follower   bool    `json:"follower,omitempty"`
+	Unsettled  bool    `json:"unsettled,omitempty"`
+}
+
+func (d FollowDigest) same(o FollowDigest) bool {
+	return d.State == o.State && d.Versioning == o.Versioning && cmp.Or(ptrString(d.Lifecycle), "") == cmp.Or(ptrString(o.Lifecycle), "")
+}
+
+func ptrString(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
+}
+
+// FollowCommit is one commit of the source, its events in their order.
+type FollowCommit struct {
+	Seq    uint64        `json:"seq"`
+	Events []ChangeEvent `json:"events"`
+}
+
+// FollowApply carries commits from the source's feed to a follower.
+type FollowApply struct {
+	Store   string         `json:"store"`
+	After   string         `json:"after"`  // the follower's cursor, which the commits come after
+	Cursor  string         `json:"cursor"` // after them
+	Through uint64         `json:"through"`
+	Head    uint64         `json:"head"`   // the source's newest commit when the first page was asked for
+	AgeMS   int64          `json:"age_ms"` // since then
+	Source  string         `json:"source,omitempty"`
+	Commits []FollowCommit `json:"commits,omitempty"`
+}
+
+// FollowRef names a manifest of the source by the key and version it is of.
+type FollowRef struct {
+	Key    string `json:"key"`
+	ID     string `json:"id"`
+	SHA256 string `json:"sha256"`
+}
+
+// follower is a followed bucket of this store.
+type follower struct {
+	// mu is held for writing while commits are applied, for reading by views that take an instant of the bucket.
+	mu        sync.RWMutex
+	disk      sync.Mutex // of the record file
+	rec       Follower   // guarded by mu
+	gen       atomic.Uint64
+	confirmed atomic.Int64 // unix nanoseconds, 0: never
+	unsettled atomic.Bool
+	store     string
+	moved     chan struct{} // closed, and replaced, whenever gen moves; guarded by followers.mu
+}
+
+type followers struct {
+	mu sync.Mutex
+	by map[string]*follower
+}
+
+func (s *Store) followOf(bucket string) *follower {
+	w := &s.follows
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.by[bucket]
+}
+
+func (s *Store) followAny() bool {
+	w := &s.follows
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return len(w.by) > 0
+}
+
+// published makes rec what readers see. Held: f.mu for writing.
+func (s *Store) followPublish(f *follower) {
+	f.unsettled.Store(f.rec.Applying != 0)
+	if f.rec.Confirmed != nil {
+		f.confirmed.Store(f.rec.Confirmed.UnixNano())
+	}
+	if f.gen.Swap(f.rec.Generation) != f.rec.Generation {
+		w := &s.follows
+		w.mu.Lock()
+		close(f.moved)
+		f.moved = make(chan struct{})
+		w.mu.Unlock()
+	}
+}
+
+func (s *Store) followPath(bucket string) string {
+	return filepath.Join(s.root, followersDir, bucket+".json")
+}
+
+// followSave writes the record durably. Held: f.mu for writing.
+func (s *Store) followSave(f *follower) error {
+	f.disk.Lock()
+	defer f.disk.Unlock()
+	b, err := json.MarshalIndent(&f.rec, "", " ")
+	if err != nil {
+		return err
+	}
+	dir := filepath.Join(s.root, followersDir)
+	if err := os.Mkdir(dir, 0o755); err == nil {
+		if err := syncDir(s.root); err != nil {
+			return err
+		}
+	} else if !errors.Is(err, fs.ErrExist) {
+		return err
+	}
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), s.followPath(f.rec.Bucket), append(b, '\n')); err != nil {
+		return err
+	}
+	return syncDir(dir)
+}
+
+// followLoad takes in the followers that the store's records name. A record of a later build is left as it is, and its
+// bucket is closed to writes all the same.
+func (s *Store) followLoad() error {
+	ents, err := os.ReadDir(filepath.Join(s.root, followersDir))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	w := &s.follows
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for _, e := range ents {
+		name, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok || followBucketName(name) != nil {
+			continue // tmp files of an interrupted write
+		}
+		f := &follower{moved: make(chan struct{})}
+		b, err := readBoundedFile(filepath.Join(s.root, followersDir, e.Name()), 1<<20)
+		if err == nil {
+			err = json.Unmarshal(b, &f.rec)
+		}
+		if err == nil && (f.rec.Format != followFormat || f.rec.Version != followVersion || f.rec.Bucket != name) {
+			err = errors.New("not a follower of this build")
+		}
+		if err != nil {
+			log.Printf("zeros3: %s/%s: %v; the bucket takes no writes until it is resolved", followersDir, e.Name(), err)
+			f.rec = Follower{Bucket: name, Applying: 1}
+		}
+		f.store = f.rec.Store
+		f.gen.Store(f.rec.Generation)
+		f.unsettled.Store(f.rec.Applying != 0)
+		if f.rec.Confirmed != nil {
+			f.confirmed.Store(f.rec.Confirmed.UnixNano())
+		}
+		if w.by == nil {
+			w.by = map[string]*follower{}
+		}
+		w.by[name] = f
+	}
+	return nil
+}
+
+// status is what an answer says of a follower. Held: f.mu.
+func (f *follower) status() Follower {
+	r := f.rec
+	return r
+}
+
+// Followers lists the store's followers.
+func (s *Store) Followers() []Follower {
+	w := &s.follows
+	w.mu.Lock()
+	list := slices.Collect(maps.Values(w.by))
+	w.mu.Unlock()
+	out := []Follower{}
+	for _, f := range list {
+		f.mu.RLock()
+		out = append(out, f.status())
+		f.mu.RUnlock()
+	}
+	slices.SortFunc(out, func(a, b Follower) int { return strings.Compare(a.Bucket, b.Bucket) })
+	return out
+}
+
+func (s *Store) FollowShow(bucket string) (Follower, error) {
+	f := s.followOf(bucket)
+	if f == nil {
+		return Follower{}, followErr(errNoSuchBucket, "%s follows nothing here", bucket)
+	}
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	return f.status(), nil
+}
+
+// FollowStop ends following: the bucket takes writes again, and its lifecycle rules are carried out here.
+func (s *Store) FollowStop(bucket string) error {
+	w := &s.follows
+	w.mu.Lock()
+	f := w.by[bucket]
+	w.mu.Unlock()
+	if f == nil {
+		return followErr(errNoSuchBucket, "%s follows nothing here", bucket)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.disk.Lock()
+	err := os.Remove(s.followPath(bucket))
+	if err == nil || errors.Is(err, fs.ErrNotExist) {
+		err = syncDir(filepath.Join(s.root, followersDir))
+	}
+	f.disk.Unlock()
+	if err != nil {
+		return err
+	}
+	w.mu.Lock()
+	delete(w.by, bucket)
+	w.mu.Unlock()
+	if r := s.lifecycleRun.Load(); r != nil {
+		r.poke(false)
+	}
+	return nil
+}
+
+// ---- the source's side ----------------------------------------------------------------------
+
+// followState is the scope history of a bucket at one commit, with the cursor after that commit.
+func (s *Store) followState(bucket string) (x *scopeState, seq uint64, cursor string, err error) {
+	if s.journal == nil || s.journal.group != nil {
+		return nil, 0, "", changesErr("grouped journals (J2) have no change feed")
+	}
+	s.commitMu.Lock()
+	end, seq := s.journal.writeOffset, s.journal.nextSeq-1
+	x, err = s.scopeNow(bucket, "")
+	s.commitMu.Unlock()
+	if err != nil {
+		return nil, 0, "", err
+	}
+	if x.bucketCreated == nil {
+		return nil, 0, "", errNoSuchBucket
+	}
+	l, err := s.changesLog(end, seq)
+	if err != nil {
+		return nil, 0, "", err
+	}
+	p, err := l.head()
+	if err != nil {
+		return nil, 0, "", err
+	}
+	return x, seq, l.cursor(p), nil
+}
+
+// FollowDigestOf is the scope's digest now: a follower's at its generation, a source's at its newest commit.
+func (s *Store) FollowDigestOf(bucket string) (FollowDigest, error) {
+	d := FollowDigest{Store: s.formatSnapshot().StoreID, Bucket: bucket}
+	var x *scopeState
+	var err error
+	if f := s.followOf(bucket); f != nil {
+		f.mu.RLock()
+		d.Store, d.Generation, d.Follower, d.Unsettled = f.rec.Store, f.rec.Generation, true, f.rec.Applying != 0
+		x, err = s.scopeNow(bucket, "")
+		f.mu.RUnlock()
+	} else {
+		var seq uint64
+		x, seq, _, err = s.followState(bucket)
+		d.Generation = seq
+	}
+	if err != nil {
+		return d, err
+	}
+	d.State, d.Versioning, d.Lifecycle = x.state, x.versioning, x.lifecycle
+	return d, nil
+}
+
+// followManifests returns, in the framing of section 16zj, the manifests that refs name, as far as they fit one
+// answer. Each must be of a version the bucket has now, current or retained; otherwise errFollowGone.
+func (s *Store) followManifests(bucket string, refs []FollowRef) ([]byte, error) {
+	var out []byte
+	for _, r := range refs {
+		sum, err := decodeHexSHA256(r.SHA256)
+		if err != nil || !validSnapshotUUID(r.ID) {
+			return nil, fmt.Errorf("%w: follow: manifest %q", errVolumeArgument, r.ID)
+		}
+		has := false
+		s.mu.Lock()
+		cur, err := s.objFind(bucket, r.Key)
+		if err == nil {
+			has = cur != nil && cur.manifestUUID == r.ID && cur.manifestSHA256 == sum
+			if !has {
+				var rows []*historyVersionEntry
+				if rows, err = s.histFind(bucket, r.Key); err == nil {
+					has = slices.ContainsFunc(rows, func(e *historyVersionEntry) bool { return e.manifestUUID == r.ID && e.manifestSHA256 == sum })
+				}
+			}
+		}
+		s.mu.Unlock()
+		if err != nil {
+			return nil, err
+		}
+		if !has {
+			return nil, followErr(errFollowGone, "%s of %q", r.ID, r.Key)
+		}
+		ref := bundleManifestRef{r.ID, sum}
+		data, _, err := s.readBundleManifest(ref)
+		if err != nil {
+			return nil, followErr(errFollowGone, "%s of %q: %v", r.ID, r.Key, err)
+		}
+		if len(out) > 0 && len(out)+len(data) > snapManifestBatch {
+			break
+		}
+		out = appendSnapManifest(out, ref, data)
+	}
+	return out, nil
+}
+
+// ---- the follower's side --------------------------------------------------------------------
+
+// followClaim registers bucket as a follower of store, unsettled, before anything of it is written. A bucket that exists
+// and follows nothing is not taken.
+func (s *Store) followClaim(bucket, store, source string) (*follower, error) {
+	if err := followBucketName(bucket); err != nil {
+		return nil, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	if !validSnapshotUUID(store) {
+		return nil, fmt.Errorf("%w: follow: store %q", errVolumeArgument, store)
+	}
+	if store == s.formatSnapshot().StoreID {
+		return nil, followErr(errFollowConflict, "a store does not follow itself")
+	}
+	w := &s.follows
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	w.mu.Lock()
+	f := w.by[bucket]
+	w.mu.Unlock()
+	if f != nil {
+		if f.store != store {
+			return nil, followErr(errFollowConflict, "%s follows store %s, not %s", bucket, f.store, store)
+		}
+		return f, nil
+	}
+	s.mu.Lock()
+	_, exists := s.buckets[bucket]
+	s.mu.Unlock()
+	if exists {
+		return nil, followErr(errFollowConflict, "bucket %s exists here and follows nothing", bucket)
+	}
+	now := time.Now().UTC()
+	f = &follower{store: store, moved: make(chan struct{})}
+	f.rec = Follower{Format: followFormat, Version: followVersion, Bucket: bucket, Store: store, Source: source, Applying: 1, Began: now}
+	f.unsettled.Store(true)
+	if err := s.followSave(f); err != nil {
+		return nil, err
+	}
+	w.mu.Lock()
+	if w.by == nil {
+		w.by = map[string]*follower{}
+	}
+	w.by[bucket] = f
+	w.mu.Unlock()
+	return f, nil
+}
+
+// FollowHistory makes the follower's scope the source's state x, taken at generation seq with the cursor after it. With
+// ask it only says which manifests it lacks. Keys that went at the source, or whose history parted, are dropped first.
+func (s *Store) FollowHistory(ctx context.Context, x *scopeState, store, cursor, source string, seq uint64, ask bool) (o HistoryOffer, err error) {
+	if s.sharedOpen {
+		return o, errors.New("follow: the store is open read-only")
+	}
+	if x.prefix != "" || x.bucketCreated == nil {
+		return o, fmt.Errorf("%w: follow: a whole bucket's history", errVolumeArgument)
+	}
+	if _, err := parseChangeCursor(cursor); err != nil {
+		return o, err
+	}
+	if ask {
+		if f := s.followOf(x.bucket); f == nil {
+			s.mu.Lock()
+			_, exists := s.buckets[x.bucket]
+			s.mu.Unlock()
+			if exists {
+				return o, followErr(errFollowConflict, "bucket %s exists here and follows nothing", x.bucket)
+			}
+		} else if f.store != store {
+			return o, followErr(errFollowConflict, "%s follows store %s", x.bucket, f.store)
+		}
+		return s.followOffer(x)
+	}
+	f, err := s.followClaim(x.bucket, store, source)
+	if err != nil {
+		return o, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.rec.Generation > seq && f.rec.Applying == 0 {
+		return o, followErr(errFollowConflict, "the follower is at %d already, past %d", f.rec.Generation, seq)
+	}
+	f.rec.Applying = max(seq, 1)
+	if err := s.followSave(f); err != nil {
+		return o, err
+	}
+	s.followPublish(f)
+	if err := s.followDrop(x); err != nil {
+		return o, err
+	}
+	if o, err = s.HistoryImport(ctx, x, false); err != nil {
+		return o, err
+	}
+	if o.Status == "manifests" {
+		return o, nil
+	}
+	if o.Scope == nil || !o.Scope.Exact {
+		return o, followErr(errFollowConflict, "the state brought is not the source's")
+	}
+	now := time.Now().UTC()
+	resync := !f.rec.Synced.IsZero()
+	f.rec.Generation, f.rec.Cursor, f.rec.Applying, f.rec.Synced, f.rec.Source = seq, cursor, 0, now, cmp.Or(source, f.rec.Source)
+	f.rec.Resyncs += b2i(resync)
+	f.rec.Confirmed = nil
+	if err := s.followSave(f); err != nil {
+		return o, err
+	}
+	s.followPublish(f)
+	return o, nil
+}
+
+// followOffer says which manifests an import of x would need that the store has no copy of.
+func (s *Store) followOffer(x *scopeState) (o HistoryOffer, err error) {
+	o.Status = "ready"
+	seen := map[string]bool{}
+	add := func(e *snapshotEntryV1) {
+		if seen[e.ManifestUUID] {
+			return
+		}
+		seen[e.ManifestUUID] = true
+		sum, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil || !s.haveManifest(bundleManifestRef{e.ManifestUUID, sum}) {
+			o.Manifests = append(o.Manifests, e.ManifestUUID)
+		}
+	}
+	for i := range x.rows {
+		add(&x.rows[i].snapshotEntryV1)
+	}
+	for i := range x.d.Entries {
+		add(&x.d.Entries[i])
+	}
+	if len(o.Manifests) > 0 {
+		o.Status = "manifests"
+	}
+	return o, nil
+}
+
+// followDrop takes out of the follower's scope what the state x does not continue: keys it lacks or whose history
+// parted, and retained versions that the source has pruned since. What remains is a beginning of x.
+func (s *Store) followDrop(x *scopeState) error {
+	now, err := s.scopeNow(x.bucket, "")
+	if err != nil || now.bucketCreated == nil {
+		return err
+	}
+	if now.bucketCreated != nil && !now.bucketCreated.Equal(*x.bucketCreated) {
+		// Another bucket of the name: everything of the old one goes, then the bucket.
+		x = &scopeState{bucket: x.bucket}
+	}
+	var reqs []*rootCommitReq
+	prune := journalPruneHistoryPayload{}
+	dropRows := func(key string, ids []string) {
+		if len(ids) > 0 {
+			prune.Entries = append(prune.Entries, journalPruneHistoryEntry{Bucket: x.bucket, Key: key, VersionIDs: ids})
+		}
+	}
+	drop := func(a scopeKey) {
+		ids := []string{}
+		for _, r := range a.rows {
+			ids = append(ids, r.VersionID)
+		}
+		if a.cur != nil {
+			id := newUUIDv7()
+			sum, _ := decodeHexSHA256(a.cur.ManifestSHA256)
+			row := &journalArchivedVersionPayload{VersionID: id, ManifestUUID: a.cur.ManifestUUID, ManifestSHA256: hex.EncodeToString(sum[:]),
+				Size: a.cur.Size, ETag: a.cur.ETag, ContentType: a.cur.ContentType, ArchivedAt: time.Now().UTC(), Reason: historyReasonDeleted}
+			was := a.cur.ManifestUUID
+			reqs = append(reqs, &rootCommitReq{bucket: x.bucket, key: a.key, deleteRoot: true, restore: true, row: row,
+				check: func(cur *objectEntry, exists bool) error {
+					if !exists || cur.manifestUUID != was {
+						return followErr(errFollowConflict, "key %q changed meanwhile", a.key)
+					}
+					return nil
+				}})
+			ids = append(ids, id)
+		}
+		dropRows(a.key, ids)
+	}
+	have, want := now.keys(), x.keys()
+	b, okB := want()
+	for a, ok := have(); ok; a, ok = have() {
+		for okB && b.key < a.key {
+			b, okB = want()
+		}
+		if !okB || b.key != a.key {
+			drop(a)
+			continue
+		}
+		if _, _, why := scopeAlign(a, b); why != "" {
+			drop(a)
+			continue
+		}
+		keep := map[string]bool{}
+		for _, r := range b.rows {
+			keep[r.VersionID] = true
+		}
+		var gone []string
+		for _, r := range a.rows {
+			if !keep[r.VersionID] {
+				gone = append(gone, r.VersionID)
+			}
+		}
+		dropRows(a.key, gone)
+	}
+	if len(reqs) > 0 {
+		s.submitRootCommits(reqs)
+		for _, r := range reqs {
+			if r.err != nil {
+				return r.err
+			}
+		}
+	}
+	for len(prune.Entries) > 0 {
+		n := min(len(prune.Entries), 512)
+		p := journalPruneHistoryPayload{Entries: prune.Entries[:n]}
+		prune.Entries = prune.Entries[n:]
+		payload, err := json.Marshal(p)
+		if err != nil {
+			return err
+		}
+		var res HistoryPruneResult
+		if err := s.applyPruneFrame(&res, p, payload); err != nil {
+			return err
+		}
+	}
+	if x.bucketCreated == nil { // the old bucket of the name
+		if err := s.DeleteBucket(now.bucket); err != nil && !errors.Is(err, errNoSuchBucket) {
+			return err
+		}
+	}
+	return nil
+}
+
+// FollowApply applies the commits of a, which come after the follower's cursor, and moves the follower to a's cursor.
+func (s *Store) FollowApply(bucket string, a *FollowApply) (Follower, error) {
+	if s.sharedOpen {
+		return Follower{}, errors.New("follow: the store is open read-only")
+	}
+	f := s.followOf(bucket)
+	if f == nil {
+		return Follower{}, followErr(errNoSuchBucket, "%s follows nothing here", bucket)
+	}
+	defer s.beginOp()()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	r := &f.rec
+	switch {
+	case a.Store != r.Store:
+		return *r, followErr(errFollowConflict, "the commits are of store %s; the follower's source is %s", a.Store, r.Store)
+	case r.Cursor == "":
+		return *r, followErr(errFollowConflict, "the follower has no state yet; it begins from the source's state")
+	case a.Cursor == r.Cursor && a.Through == r.Generation: // the same apply again, whose answer was lost
+		return *r, nil
+	case a.After != r.Cursor:
+		return *r, followErr(errFollowConflict, "the commits do not come after the follower's cursor (generation %d)", r.Generation)
+	case a.Through < r.Generation:
+		return *r, followErr(errFollowConflict, "through %d is before the follower's generation %d", a.Through, r.Generation)
+	}
+	if _, err := parseChangeCursor(a.Cursor); err != nil {
+		return *r, err
+	}
+	last := r.Generation
+	for i := range a.Commits {
+		c := &a.Commits[i]
+		if c.Seq <= last || c.Seq > a.Through || len(c.Events) == 0 {
+			return *r, fmt.Errorf("%w: follow: commit %d is out of order", errVolumeArgument, c.Seq)
+		}
+		for j := range c.Events {
+			if e := &c.Events[j]; e.Bucket != bucket || e.Seq != c.Seq {
+				return *r, fmt.Errorf("%w: follow: an event of commit %d is of another bucket or commit", errVolumeArgument, c.Seq)
+			}
+		}
+		last = c.Seq
+	}
+	if len(a.Commits) > 0 {
+		retry := r.Applying != 0
+		r.Applying = a.Through
+		if err := s.followSave(f); err != nil {
+			return *r, err
+		}
+		s.followPublish(f)
+		if err := s.followCommits(bucket, a.Commits, retry); err != nil {
+			return *r, err
+		}
+		r.Commits += int64(len(a.Commits))
+	} else if r.Applying != 0 {
+		return *r, followErr(errFollowConflict, "the follower's last commits may be applied in part; they come again first")
+	}
+	r.Generation, r.Cursor, r.Applying = a.Through, a.Cursor, 0
+	if a.Source != "" {
+		r.Source = a.Source
+	}
+	if a.Head <= a.Through {
+		at := time.Now().Add(-time.Duration(max(a.AgeMS, 0)) * time.Millisecond).UTC()
+		if r.Confirmed == nil || at.After(*r.Confirmed) {
+			r.Confirmed = &at
+		}
+	}
+	if err := s.followSave(f); err != nil {
+		return *r, err
+	}
+	s.followPublish(f)
+	return *r, nil
+}
+
+// followRow is the retained row that a change names, as the source kept it.
+func followRow(o *ChangeObject) (*journalArchivedVersionPayload, error) {
+	if o == nil || o.Kept == "" || o.Manifest == "" || o.At == nil || o.Reason == "" {
+		return nil, fmt.Errorf("%w: follow: a change without its row (a source of an older build?)", errVolumeArgument)
+	}
+	return &journalArchivedVersionPayload{VersionID: o.Kept, ManifestUUID: o.Version, ManifestSHA256: o.Manifest, Size: o.Size,
+		ETag: o.ETag, ContentType: o.Type, ArchivedAt: o.At.UTC(), Reason: o.Reason}, nil
+}
+
+// followReq is the root commit that repeats a put, delete or marker of the source.
+func followReq(bucket string, e *ChangeEvent) (*rootCommitReq, error) {
+	r := &rootCommitReq{bucket: bucket, key: e.Key, restore: true}
+	key := e.Key
+	var err error
+	switch e.Op {
+	case "put":
+		n := e.New
+		if n == nil || n.Manifest == "" || !validSnapshotUUID(n.Version) {
+			return nil, fmt.Errorf("%w: follow: a put without its manifest", errVolumeArgument)
+		}
+		if r.manSHA, err = decodeHexSHA256(n.Manifest); err != nil {
+			return nil, err
+		}
+		r.manUUID = n.Version
+		r.man = manifestV1{ManifestUUID: n.Version, VersionID: n.Version, TotalLength: n.Size, ETag: n.ETag, ContentType: n.Type}
+		if e.Old != nil {
+			if r.row, err = followRow(e.Old); err != nil {
+				return nil, err
+			}
+			was := e.Old.Version
+			r.check = func(cur *objectEntry, exists bool) error {
+				if !exists || cur.manifestUUID != was {
+					return followErr(errFollowConflict, "key %q is not version %s", key, was)
+				}
+				return nil
+			}
+		} else {
+			r.replaces = true // what was current, if anything, went without a row
+		}
+	case "delete":
+		if r.row, err = followRow(e.Old); err != nil {
+			return nil, err
+		}
+		r.deleteRoot = true
+		was := e.Old.Version
+		r.check = func(cur *objectEntry, exists bool) error {
+			if !exists || cur.manifestUUID != was {
+				return followErr(errFollowConflict, "key %q is not version %s", key, was)
+			}
+			return nil
+		}
+	case "marker":
+		if r.row, err = followRow(e.New); err != nil {
+			return nil, err
+		}
+		r.deleteRoot = true
+		r.check = func(cur *objectEntry, exists bool) error {
+			if exists {
+				return followErr(errFollowConflict, "key %q has an object; a marker comes only on none", key)
+			}
+			return nil
+		}
+	default:
+		return nil, fmt.Errorf("%w: follow: %s is no root change", errVolumeArgument, e.Op)
+	}
+	return r, nil
+}
+
+// followDone reports whether the change e is applied already: by an earlier attempt whose record says applying.
+func (s *Store) followDone(bucket string, e *ChangeEvent) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	cur, err := s.objFind(bucket, e.Key)
+	if err != nil {
+		return false, err
+	}
+	rows, err := s.histFind(bucket, e.Key)
+	if err != nil {
+		return false, err
+	}
+	kept := func(id string) bool {
+		return slices.ContainsFunc(rows, func(h *historyVersionEntry) bool { return h.versionID == id })
+	}
+	switch e.Op {
+	case "put":
+		return cur != nil && cur.manifestUUID == e.New.Version, nil
+	case "delete":
+		return (cur == nil || cur.manifestUUID != e.Old.Version) && kept(e.Old.Kept), nil
+	case "marker":
+		return kept(e.New.Kept), nil
+	}
+	return false, nil
+}
+
+// followCommits applies commits in their order: root changes of consecutive commits in groups, a transaction whole in one,
+// prunes as the frame the source wrote, bucket records as they were. retry: some may be applied already.
+func (s *Store) followCommits(bucket string, cs []FollowCommit, retry bool) error {
+	var run []*rootCommitReq
+	flush := func() error {
+		if len(run) == 0 {
+			return nil
+		}
+		s.submitRootCommits(run)
+		defer func() { run = run[:0] }()
+		for _, r := range run {
+			if r.err != nil {
+				return fmt.Errorf("follow: key %q: %w", r.key, r.err)
+			}
+			if !r.applied {
+				return followErr(errFollowConflict, "key %q: the change was not applied", r.key)
+			}
+		}
+		return nil
+	}
+	for i := range cs {
+		c := &cs[i]
+		var prune journalPruneHistoryPayload
+		for j := range c.Events {
+			e := &c.Events[j]
+			switch e.Op {
+			case "put", "delete", "marker":
+				r, err := followReq(bucket, e)
+				if err != nil {
+					return err
+				}
+				if retry {
+					if done, err := s.followDone(bucket, e); err != nil {
+						return err
+					} else if done {
+						continue
+					}
+					if err := flush(); err != nil { // one at a time: each is decided by what the one before left
+						return err
+					}
+					run = append(run, r)
+					if err := flush(); err != nil {
+						return err
+					}
+					continue
+				}
+				run = append(run, r)
+			case "forget":
+				if !validSnapshotUUID(e.Version) {
+					return fmt.Errorf("%w: follow: forget of %q", errVolumeArgument, e.Version)
+				}
+				n := len(prune.Entries)
+				if n > 0 && prune.Entries[n-1].Key == e.Key {
+					prune.Entries[n-1].VersionIDs = append(prune.Entries[n-1].VersionIDs, e.Version)
+				} else {
+					prune.Entries = append(prune.Entries, journalPruneHistoryEntry{Bucket: bucket, Key: e.Key, VersionIDs: []string{e.Version}})
+				}
+			case "bucket", "bucket-config", "bucket-delete":
+				if err := flush(); err != nil {
+					return err
+				}
+				if err := s.followBucket(bucket, e); err != nil {
+					return err
+				}
+			case "upload", "abort", "root":
+				// Uploads in progress are not followed (as histories leave them out); roots belong to no bucket.
+			default:
+				return fmt.Errorf("%w: follow: change %q is unknown here", errVolumeArgument, e.Op)
+			}
+		}
+		if len(prune.Entries) > 0 {
+			if err := flush(); err != nil {
+				return err
+			}
+			if err := validatePruneHistoryPayload(prune); err != nil {
+				return fmt.Errorf("%w: follow: %v", errVolumeArgument, err)
+			}
+			payload, err := json.Marshal(prune)
+			if err != nil {
+				return err
+			}
+			var res HistoryPruneResult
+			if err := s.applyPruneFrame(&res, prune, payload); err != nil {
+				return err
+			}
+		}
+		if len(run) >= followBatch {
+			if err := flush(); err != nil {
+				return err
+			}
+		}
+	}
+	return flush()
+}
+
+// followBucket repeats a bucket record of the source.
+func (s *Store) followBucket(bucket string, e *ChangeEvent) error {
+	switch e.Op {
+	case "bucket":
+		if e.Created == nil {
+			return fmt.Errorf("%w: follow: a bucket without its time", errVolumeArgument)
+		}
+		s.mu.Lock()
+		b := s.buckets[bucket]
+		s.mu.Unlock()
+		if b != nil {
+			if !b.createdAt.Equal(*e.Created) {
+				return followErr(errFollowConflict, "bucket %s here was made at %s", bucket, b.createdAt)
+			}
+			return nil
+		}
+		return s.submitSerialMutation(func() error { return s.createBucketAt(bucket, e.Created.UTC()) })
+	case "bucket-config":
+		if e.Versioning != "" {
+			if e.Versioning != versioningEnabled {
+				return fmt.Errorf("%w: follow: versioning %q", errVolumeArgument, e.Versioning)
+			}
+			if err := s.KeepVersions(bucket); err != nil {
+				return err
+			}
+		}
+		if e.Lifecycle != nil {
+			return s.followRules(bucket, *e.Lifecycle)
+		}
+		return nil
+	case "bucket-delete":
+		if err := s.DeleteBucket(bucket); err != nil && !errors.Is(err, errNoSuchBucket) {
+			return err
+		}
+	}
+	return nil
+}
+
+// followRules gives a bucket the rules of a record ("" for none).
+func (s *Store) followRules(bucket, text string) error {
+	var l *lifecycle
+	if text != "" {
+		var err error
+		if l, err = parseLifecycleJSON([]byte(text)); err != nil {
+			return fmt.Errorf("%w: follow: rules: %v", errVolumeArgument, err)
+		}
+	}
+	return s.SetLifecycle(bucket, l)
+}
+
+// FollowChecked records a check of the follower against its source.
+func (s *Store) FollowChecked(bucket string, c FollowCheck) (Follower, error) {
+	f := s.followOf(bucket)
+	if f == nil {
+		return Follower{}, followErr(errNoSuchBucket, "%s follows nothing here", bucket)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if c.Generation != f.rec.Generation {
+		return f.rec, followErr(errFollowConflict, "the follower is at %d, not %d", f.rec.Generation, c.Generation)
+	}
+	c.At = time.Now().UTC()
+	f.rec.Check = &c
+	return f.rec, s.followSave(f)
+}
+
+// followInstant runs fn, which takes an instant of the bucket, between commits of its follower; gen is the generation
+// fn saw (0 and false: the bucket follows nothing).
+func (s *Store) followInstant(bucket string, fn func() error) (gen uint64, store string, ok bool, err error) {
+	f := s.followOf(bucket)
+	if f == nil {
+		return 0, "", false, fn()
+	}
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	if f.rec.Applying != 0 {
+		return 0, "", true, followErr(errFollowBehind, "the follower of %s is between generations", bucket)
+	}
+	return f.rec.Generation, f.rec.Store, true, fn()
+}
+
+// ---- reads at a follower ------------------------------------------------------------------
+
+// followGate answers what a followed bucket cannot take, and marks what it can: true if it answered.
+func (srv *Server) followGate(w http.ResponseWriter, r *http.Request, bucket, rawPath string) bool {
+	f := srv.store.followOf(bucket)
+	if f == nil {
+		return false
+	}
+	head := r.Method == http.MethodHead
+	refuse := func(code, msg string) bool {
+		w.Header().Set(followStoreHeader, f.store)
+		w.Header().Set(followGenHeader, strconv.FormatUint(f.gen.Load(), 10))
+		if head {
+			writeS3ErrorStatusOnly(w, code)
+		} else {
+			writeS3Error(w, code, msg, rawPath)
+		}
+		return true
+	}
+	if r.Method != http.MethodGet && !head {
+		return refuse("AccessDenied", fmt.Sprintf("bucket %s follows store %s and takes no writes", bucket, f.store))
+	}
+	min, stale, wait := uint64(0), time.Duration(-1), time.Duration(0)
+	parse := func(h string, max uint64) (uint64, bool) {
+		x := r.Header.Get(h)
+		if x == "" {
+			return 0, true
+		}
+		n, err := strconv.ParseUint(x, 10, 64)
+		return min64(n, max), err == nil
+	}
+	n, ok1 := parse(followMinHeader, math.MaxUint64)
+	st, ok2 := parse(followStaleHeader, 1<<31)
+	wt, ok3 := parse(followWaitHeader, uint64(followWaitMax/time.Second))
+	if !ok1 || !ok2 || !ok3 {
+		return refuse("InvalidArgument", "generation headers are whole numbers")
+	}
+	min = n
+	if r.Header.Get(followStaleHeader) != "" {
+		stale = time.Duration(st) * time.Second
+	}
+	wait = time.Duration(wt) * time.Second
+	if r.Header.Get(followWaitHeader) == "" && min > 0 {
+		wait = followMinWait
+	}
+	deadline := time.Now().Add(wait)
+	for f.gen.Load() < min {
+		srv.store.follows.mu.Lock()
+		moved := f.moved
+		srv.store.follows.mu.Unlock()
+		if f.gen.Load() >= min {
+			break
+		}
+		left := time.Until(deadline)
+		if left <= 0 {
+			return refuse("GenerationUnavailable", fmt.Sprintf("the follower has applied the source's commits up to %d, not %d", f.gen.Load(), min))
+		}
+		t := time.NewTimer(left)
+		select {
+		case <-moved:
+		case <-t.C:
+		case <-r.Context().Done():
+		}
+		t.Stop()
+		if r.Context().Err() != nil {
+			return true
+		}
+	}
+	gen := f.gen.Load()
+	conf := f.confirmed.Load()
+	if conf > 0 {
+		age := time.Since(time.Unix(0, conf))
+		w.Header().Set(followAgeHeader, strconv.FormatInt(age.Milliseconds(), 10))
+		if stale >= 0 && age > stale {
+			return refuse("GenerationUnavailable", fmt.Sprintf("generation %d was last confirmed as the source's newest %s ago", gen, age.Round(time.Millisecond)))
+		}
+	} else if stale >= 0 {
+		return refuse("GenerationUnavailable", fmt.Sprintf("generation %d was never confirmed as the source's newest", gen))
+	}
+	w.Header().Set(followStoreHeader, f.store)
+	w.Header().Set(followGenHeader, strconv.FormatUint(gen, 10))
+	return false
+}
+
+func min64(a, b uint64) uint64 {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+// ---- the route ------------------------------------------------------------------------------
+
+func (srv *Server) handleFollow(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3FollowPath, check, maxBundleDescriptor)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "bucket", "digest", "state", "manifests", "history", "ask", "apply", "checked", "store", "cursor", "generation", "source")
+	bucket := q.q.Get("bucket")
+	digest, state, mans, hist, ask, apply, checked := q.flag("digest"), q.flag("state"), q.flag("manifests"), q.flag("history"), q.flag("ask"), q.flag("apply"), q.flag("checked")
+	gen := uint64(q.num("generation", false))
+	err := q.err
+	if err == nil && bucket != "" {
+		if verr := followBucketName(bucket); verr != nil {
+			err = fmt.Errorf("%w: %v", errVolumeArgument, verr)
+		}
+	}
+	var res any
+	switch {
+	case err != nil:
+	case r.Method == http.MethodGet && bucket == "":
+		res = s.Followers()
+	case r.Method == http.MethodGet && digest:
+		res, err = s.FollowDigestOf(bucket)
+	case r.Method == http.MethodGet && state:
+		var x *scopeState
+		var seq uint64
+		var cursor string
+		if x, seq, cursor, err = s.followState(bucket); err == nil {
+			var b []byte
+			if b, err = encodeHistory(x); err == nil {
+				w.Header().Set("Content-Type", "application/gzip")
+				w.Header().Set(followStoreHeader, s.formatSnapshot().StoreID)
+				w.Header().Set(followGenHeader, strconv.FormatUint(seq, 10))
+				w.Header().Set(followCursorHdr, cursor)
+				w.Header().Set("Content-Length", strconv.Itoa(len(b)))
+				w.Write(b)
+				return
+			}
+		}
+	case r.Method == http.MethodGet:
+		res, err = s.FollowShow(bucket)
+	case r.Method == http.MethodPost && mans:
+		var refs []FollowRef
+		if err = volJSON(body, &refs); err == nil {
+			var b []byte
+			if b, err = s.followManifests(bucket, refs); err == nil {
+				w.Header().Set("Content-Type", "application/octet-stream")
+				w.Header().Set("Content-Length", strconv.Itoa(len(b)))
+				w.Write(b)
+				return
+			}
+		}
+	case r.Method == http.MethodPost && hist:
+		var x *scopeState
+		if x, err = decodeHistory(body); err == nil && x.bucket != bucket {
+			err = fmt.Errorf("%w: follow: the history is of %s", errVolumeArgument, x.bucket)
+		}
+		if err == nil {
+			res, err = s.FollowHistory(r.Context(), x, q.q.Get("store"), q.q.Get("cursor"), q.q.Get("source"), gen, ask)
+		}
+	case r.Method == http.MethodPost && apply:
+		var a FollowApply
+		if err = json.Unmarshal(body, &a); err == nil {
+			res, err = s.FollowApply(bucket, &a)
+		} else {
+			err = fmt.Errorf("%w: follow: %v", errVolumeArgument, err)
+		}
+	case r.Method == http.MethodPost && checked:
+		var c FollowCheck
+		if err = volJSON(body, &c); err == nil {
+			res, err = s.FollowChecked(bucket, c)
+		}
+	case r.Method == http.MethodDelete && bucket != "":
+		if err = s.FollowStop(bucket); err == nil {
+			res = struct{}{}
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown follow operation or method")
+		return
+	}
+	if err != nil {
+		if changesRefused(err) {
+			writeChangesError(w, err)
+			return
+		}
+		writeVolumeError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, res)
+}
+
+// ---- the client -----------------------------------------------------------------------------
+
+type followConfig struct {
+	Source, Dest syncClientConfig
+	Bucket       string
+	Wait         time.Duration // for a change, with Follow
+	Follow       bool          // go on until ctx ends
+	Pages        int           // stop after this many (0: none)
+	Limit        int
+	Log          func(format string, a ...any)
+}
+
+// FollowReport says what a run did.
+type FollowReport struct {
+	Bucket     string `json:"bucket"`
+	Generation uint64 `json:"generation"`
+	Head       uint64 `json:"head"` // the source's newest commit, when last asked
+	Pages      int    `json:"pages"`
+	Commits    int    `json:"commits"`
+	Events     int    `json:"events"`
+	Manifests  int    `json:"manifests_sent"`
+	Chunks     int    `json:"chunks_sent"`
+	Bytes      int64  `json:"bytes_sent"`
+	Wire       int64  `json:"wire_bytes"`
+	Feed       int64  `json:"feed_bytes"`
+	Resyncs    int    `json:"resyncs"`
+}
+
+func followCall(cfg syncClientConfig, method string, q url.Values, body []byte, out any) ([]byte, http.Header, error) {
+	resp, data, err := cfg.signAndDoLimit(context.Background(), method, zeros3FollowPath+"?"+q.Encode(), body, nil, maxBundleDescriptor)
+	if err != nil {
+		return nil, nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, resp.Header, nativeError(resp, data)
+	}
+	if out != nil {
+		err = json.Unmarshal(data, out)
+	}
+	return data, resp.Header, err
+}
+
+func followRefused(err error, code string) bool {
+	var pr *peerRefusal
+	return errors.As(err, &pr) && pr.code == code
+}
+
+type followClient struct {
+	c      followConfig
+	rt     rootTransferConfig
+	sd, dd syncDiscoveryResponse
+	rep    FollowReport
+	feed   ConsumeFeedStats
+	src    changesSource
+}
+
+// sendRefs brings the manifests refs name from the source to the follower, with the chunks it lacks.
+func (fc *followClient) sendRefs(refs []FollowRef) error {
+	q := url.Values{"bucket": {fc.c.Bucket}, "manifests": {"1"}}
+	for len(refs) > 0 {
+		body, err := json.Marshal(refs)
+		if err != nil {
+			return err
+		}
+		msg, _, err := followCall(fc.c.Source, http.MethodPost, q, body, nil)
+		if err != nil {
+			if followRefused(err, "FollowContentGone") {
+				return fmt.Errorf("%w: %v", errFollowGone, err)
+			}
+			return fmt.Errorf("source: %w", err)
+		}
+		n := 0
+		if err := parseSnapManifests(msg, func(bundleManifestRef, []byte) error { n++; return nil }); err != nil || n == 0 {
+			return cmp.Or(err, errors.New("source: no manifest in the answer"))
+		}
+		var res RootTransferResult
+		if err := sendSnapManifests(&fc.rt, fc.sd, fc.dd, msg, "", &res); err != nil {
+			return err
+		}
+		fc.rep.Manifests += n
+		fc.rep.Chunks, fc.rep.Bytes, fc.rep.Wire = fc.rep.Chunks+res.Chunks, fc.rep.Bytes+res.Bytes, fc.rep.Wire+res.Wire
+		refs = refs[n:]
+	}
+	return nil
+}
+
+// resync brings the follower to the source's state now.
+func (fc *followClient) resync() (Follower, error) {
+	c := &fc.c
+	for try := 0; ; try++ {
+		resp, data, err := c.Source.signAndDoLimit(context.Background(), http.MethodGet, zeros3FollowPath+"?"+url.Values{"bucket": {c.Bucket}, "state": {"1"}}.Encode(), nil, nil, maxBundleDescriptor)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		if err != nil {
+			return Follower{}, fmt.Errorf("source: %w", err)
+		}
+		x, err := decodeHistory(data)
+		if err != nil {
+			return Follower{}, fmt.Errorf("source: %w", err)
+		}
+		q := url.Values{"bucket": {c.Bucket}, "history": {"1"}, "store": {resp.Header.Get(followStoreHeader)},
+			"cursor": {resp.Header.Get(followCursorHdr)}, "generation": {resp.Header.Get(followGenHeader)}, "source": {c.Source.Endpoint}}
+		q.Set("ask", "1")
+		var o HistoryOffer
+		if _, _, err := followCall(c.Dest, http.MethodPost, q, data, &o); err != nil {
+			return Follower{}, fmt.Errorf("follower: %w", err)
+		}
+		q.Del("ask")
+		by := map[string]FollowRef{}
+		for i := range x.rows {
+			e := &x.rows[i].snapshotEntryV1
+			by[e.ManifestUUID] = FollowRef{e.Key, e.ManifestUUID, e.ManifestSHA256}
+		}
+		for i := range x.d.Entries {
+			e := &x.d.Entries[i]
+			by[e.ManifestUUID] = FollowRef{e.Key, e.ManifestUUID, e.ManifestSHA256}
+		}
+		var refs []FollowRef
+		for _, id := range o.Manifests {
+			if ref, ok := by[id]; ok {
+				refs = append(refs, ref)
+			}
+		}
+		err = fc.sendRefs(refs)
+		if err == nil {
+			if _, _, err = followCall(c.Dest, http.MethodPost, q, data, &o); err == nil && o.Status == "manifests" {
+				err = fmt.Errorf("%w: the follower still lacks %d manifests", errFollowGone, len(o.Manifests))
+			}
+		}
+		if errors.Is(err, errFollowGone) && try < followTries {
+			continue // the source moved on meanwhile: a newer state
+		}
+		if err != nil {
+			return Follower{}, err
+		}
+		fc.rep.Resyncs++
+		var f Follower
+		_, _, err = followCall(c.Dest, http.MethodGet, url.Values{"bucket": {c.Bucket}}, nil, &f)
+		if c.Log != nil {
+			c.Log("%s: brought to the source's state at %d (%d versions, %d objects)", c.Bucket, f.Generation, len(x.rows), len(x.d.Entries))
+		}
+		return f, err
+	}
+}
+
+// followRun brings the follower forward: from the source's state if it has none, then page after page of the feed.
+func followRun(ctx context.Context, c followConfig) (FollowReport, error) {
+	fc := &followClient{c: c}
+	fc.rep.Bucket = c.Bucket
+	fc.src = changesFrom(c.Source, &fc.feed)
+	defer func() { fc.rep.Feed = fc.feed.Bytes }()
+	var err error
+	if fc.sd, err = discoverZeroS3Sync(c.Source); err != nil {
+		return fc.rep, fmt.Errorf("source: %w", err)
+	}
+	if fc.dd, err = discoverZeroS3Sync(c.Dest); err != nil {
+		return fc.rep, fmt.Errorf("follower: %w", err)
+	}
+	if fc.sd.Changes < 1 || fc.sd.Follow < followAPI {
+		return fc.rep, errors.New("source: the server serves no feed to follow")
+	}
+	if fc.dd.Follow < followAPI {
+		return fc.rep, errors.New("follower: the server takes no followers")
+	}
+	fc.rt = rootTransferConfig{Source: c.Source, Dest: c.Dest, Workers: defaultTransferWorkers}
+	// Content in transit is no root's yet: the follower starts no maintenance pass while this run lasts.
+	token := newUUIDv7()
+	keep := func() error { _, err := rootHistCall(c.Dest, url.Values{"hold": {token}}, nil); return err }
+	if err := keep(); err != nil {
+		return fc.rep, fmt.Errorf("follower: %w", err)
+	}
+	defer keepHeld(c.Dest, token, func() { keep() })()
+
+	var f Follower
+	_, _, err = followCall(c.Dest, http.MethodGet, url.Values{"bucket": {c.Bucket}}, nil, &f)
+	if err != nil && !followRefused(err, "NoSuchBucket") {
+		return fc.rep, fmt.Errorf("follower: %w", err)
+	}
+	if err != nil || f.Cursor == "" {
+		if f, err = fc.resync(); err != nil {
+			return fc.rep, err
+		}
+	}
+	fc.rep.Generation = f.Generation
+	tries := 0
+	for page := 0; c.Pages == 0 || page < c.Pages; {
+		if ctx.Err() != nil {
+			return fc.rep, nil
+		}
+		a := FollowApply{Store: f.Store, After: f.Cursor, Source: c.Source.Endpoint}
+		at := time.Now()
+		var refs []FollowRef
+		var pending []ChangeEvent
+		cursor := f.Cursor
+		first := true
+		// Pages until the last event ends its commit: a commit is applied whole.
+		for {
+			q := ChangesQuery{Bucket: c.Bucket, After: cursor, Limit: c.Limit}
+			if c.Follow && first {
+				q.Wait = c.Wait
+			}
+			h, end, err := fc.src(ctx, q, func(e *ChangeEvent) error {
+				if len(pending) >= followMaxPending {
+					return errors.New("follow: a commit larger than the client takes")
+				}
+				pending = append(pending, *e)
+				return nil
+			})
+			if err != nil {
+				if changesRefused(err) && tries < followTries {
+					tries++
+					goto resync
+				}
+				if ctx.Err() != nil {
+					return fc.rep, nil
+				}
+				return fc.rep, fmt.Errorf("source: %w", err)
+			}
+			fc.rep.Pages++
+			page++
+			if first {
+				a.Head = h.Head
+				first = false
+			}
+			fc.rep.Head = max(fc.rep.Head, end.Head)
+			cursor, a.Cursor, a.Through = end.Cursor, end.Cursor, end.Through
+			if len(pending) == 0 || pending[len(pending)-1].End || !end.More {
+				break
+			}
+		}
+		for i := range pending {
+			e := &pending[i]
+			fc.rep.Events++
+			if n := len(a.Commits); n == 0 || a.Commits[n-1].Seq != e.Seq {
+				a.Commits = append(a.Commits, FollowCommit{Seq: e.Seq})
+			}
+			cm := &a.Commits[len(a.Commits)-1]
+			cm.Events = append(cm.Events, *e)
+			switch {
+			case e.Op == "put" && e.New != nil:
+				refs = append(refs, FollowRef{e.Key, e.New.Version, e.New.Manifest})
+			case e.Op == "marker" && e.New != nil:
+				refs = append(refs, FollowRef{e.Key, e.New.Version, e.New.Manifest})
+			}
+		}
+		if len(pending) > 0 && !pending[len(pending)-1].End {
+			return fc.rep, errors.New("follow: the feed ended inside a commit")
+		}
+		if err := fc.sendRefs(followUnique(refs)); err != nil {
+			if errors.Is(err, errFollowGone) && tries < followTries {
+				tries++
+				goto resync
+			}
+			return fc.rep, err
+		}
+		a.AgeMS = time.Since(at).Milliseconds()
+		if _, _, err := followCall(c.Dest, http.MethodPost, url.Values{"bucket": {c.Bucket}, "apply": {"1"}}, mustJSON(a), &f); err != nil {
+			return fc.rep, fmt.Errorf("follower: %w", err)
+		}
+		tries = 0
+		fc.rep.Commits += len(a.Commits)
+		fc.rep.Generation = f.Generation
+		if !c.Follow && a.Through >= fc.rep.Head {
+			return fc.rep, nil
+		}
+		continue
+	resync:
+		if c.Log != nil {
+			c.Log("%s: resync from the source's state", c.Bucket)
+		}
+		if f, err = fc.resync(); err != nil {
+			return fc.rep, err
+		}
+		fc.rep.Generation = f.Generation
+	}
+	return fc.rep, nil
+}
+
+func followUnique(refs []FollowRef) []FollowRef {
+	seen := map[string]bool{}
+	return slices.DeleteFunc(refs, func(r FollowRef) bool {
+		if seen[r.ID] {
+			return true
+		}
+		seen[r.ID] = true
+		return false
+	})
+}
+
+func mustJSON(v any) []byte {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+
+// followCheck compares follower and source at one generation, and records the result at the follower.
+func followCheck(ctx context.Context, c followConfig) (FollowCheck, error) {
+	var out FollowCheck
+	for try := 0; try < 8; try++ {
+		if _, err := followRun(ctx, followConfig{Source: c.Source, Dest: c.Dest, Bucket: c.Bucket, Limit: c.Limit}); err != nil {
+			return out, err
+		}
+		var src, dst FollowDigest
+		if _, _, err := followCall(c.Source, http.MethodGet, url.Values{"bucket": {c.Bucket}, "digest": {"1"}}, nil, &src); err != nil {
+			return out, fmt.Errorf("source: %w", err)
+		}
+		if _, _, err := followCall(c.Dest, http.MethodGet, url.Values{"bucket": {c.Bucket}, "digest": {"1"}}, nil, &dst); err != nil {
+			return out, fmt.Errorf("follower: %w", err)
+		}
+		if dst.Unsettled || src.Store != dst.Store {
+			return out, followErr(errFollowConflict, "the follower is unsettled or of another store")
+		}
+		// Equal states need equal generations, or no commit of the bucket between them.
+		same := dst.Generation == src.Generation
+		if !same && dst.Generation < src.Generation {
+			var f Follower
+			if _, _, err := followCall(c.Dest, http.MethodGet, url.Values{"bucket": {c.Bucket}}, nil, &f); err != nil {
+				return out, err
+			}
+			n := 0
+			src2 := changesFrom(c.Source)
+			_, end, err := src2(ctx, ChangesQuery{Bucket: c.Bucket, After: f.Cursor, Limit: 1}, func(e *ChangeEvent) error { n++; return nil })
+			if err != nil {
+				return out, fmt.Errorf("source: %w", err)
+			}
+			same = n == 0 && end.Through >= src.Generation || n > 0 && false
+		}
+		if !same {
+			continue
+		}
+		out = FollowCheck{Generation: dst.Generation, State: dst.State, Same: dst.same(src)}
+		if !out.Same {
+			out.State = dst.State + " (source " + src.State + ")"
+		}
+		var f Follower
+		if _, _, err := followCall(c.Dest, http.MethodPost, url.Values{"bucket": {c.Bucket}, "checked": {"1"}}, mustJSON(out), &f); err != nil {
+			return out, fmt.Errorf("follower: %w", err)
+		}
+		return out, nil
+	}
+	return out, errors.New("follow check: the source kept changing; no generation of both was found")
+}
+
+// FollowRead says where a read went and at what generation.
+type FollowRead struct {
+	Route      string `json:"route"` // follower or source
+	Generation uint64 `json:"generation,omitempty"`
+	Needed     uint64 `json:"needed,omitempty"`
+	AgeMS      int64  `json:"confirmed_age_ms,omitempty"`
+	Bytes      int64  `json:"bytes"`
+}
+
+// followGet reads an object for a client that names what it needs: latest (the source's head as a read index), at least a
+// generation, or at most so stale. The follower is asked first; latest and min may go to the source, which is the authority
+// for them; stale never does, and an older generation is never taken instead.
+func followGet(ctx context.Context, c followConfig, key, read string, w io.Writer) (FollowRead, error) {
+	var rd FollowRead
+	hdr := map[string]string{}
+	toSource := false
+	switch {
+	case read == "latest":
+		var st ChangesStatus
+		resp, b, err := c.Source.signAndDo(ctx, http.MethodGet, zeros3ChangesPath+"?status=1", nil, nil)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, b)
+		}
+		if err == nil {
+			err = json.Unmarshal(b, &st)
+		}
+		if err != nil {
+			return rd, followErr(errFollowBehind, "latest needs the source, which did not answer: %v", err)
+		}
+		rd.Needed, toSource = st.Head, true
+		hdr[followMinHeader] = strconv.FormatUint(st.Head, 10)
+	case strings.HasPrefix(read, "min:"):
+		n, err := strconv.ParseUint(read[4:], 10, 64)
+		if err != nil {
+			return rd, errors.New("min:GENERATION")
+		}
+		rd.Needed, toSource = n, true
+		hdr[followMinHeader] = strconv.FormatUint(n, 10)
+	case strings.HasPrefix(read, "stale:"):
+		d, err := time.ParseDuration(read[6:])
+		if err != nil {
+			return rd, errors.New("stale:DURATION")
+		}
+		hdr[followStaleHeader] = strconv.FormatInt(int64(d/time.Second), 10)
+	case read != "":
+		return rd, errors.New("read is latest, min:GENERATION or stale:DURATION")
+	}
+	get := func(cfg syncClientConfig, h map[string]string) (*http.Response, error) {
+		return cfg.signAndDoStream(ctx, http.MethodGet, "/"+c.Bucket+"/"+expS3Escape(key), nil, h)
+	}
+	resp, err := get(c.Dest, hdr)
+	rd.Route = "follower"
+	if err == nil && resp.StatusCode == http.StatusServiceUnavailable && toSource {
+		resp.Body.Close()
+		resp, err = get(c.Source, nil)
+		rd.Route = "source"
+	}
+	if err != nil {
+		return rd, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := readAllLimited(resp.Body, 64<<10)
+		return rd, fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(b))
+	}
+	rd.Generation, _ = strconv.ParseUint(resp.Header.Get(followGenHeader), 10, 64)
+	rd.AgeMS, _ = strconv.ParseInt(resp.Header.Get(followAgeHeader), 10, 64)
+	rd.Bytes, err = io.Copy(w, resp.Body)
+	return rd, err
+}
+
+const followUsage = `usage: zeros3 follow run|status|check|get|stop [flags]
+  zeros3 follow run -from SOURCE -to FOLLOWER -bucket B [-follow] [-wait 20s] [-pages N]
+        bring a bucket of FOLLOWER to the source's newest commit: from its state first, then by its change feed
+  zeros3 follow status -to FOLLOWER [-bucket B]
+  zeros3 follow check -from SOURCE -to FOLLOWER -bucket B     compare both at one generation, recorded at the follower
+  zeros3 follow get -from SOURCE -to FOLLOWER -bucket B -key K [-read latest|min:N|stale:DURATION] [-o FILE]
+  zeros3 follow stop -to FOLLOWER -bucket B                    the bucket takes writes again
+Credentials: -access-key/-secret-key (or the environment) for both, -to-access-key/-to-secret-key for the follower.`
+
+func runFollow(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, followUsage); os.Exit(2) }
+	if len(args) == 0 || !slices.Contains([]string{"run", "status", "check", "get", "stop"}, args[0]) {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("follow "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), followUsage) }
+	from, to := f.String("from", "", ""), f.String("to", "", "")
+	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
+	bucket, key, read, out := f.String("bucket", "", ""), f.String("key", "", ""), f.String("read", "", ""), f.String("o", "", "")
+	follow, wait, pages, limit := f.Bool("follow", false, ""), f.Duration("wait", 20*time.Second, ""), f.Int("pages", 0, ""), f.Int("limit", 0, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, other := online()
+	if f.NArg() != 0 || other || *to == "" || cmd != "status" && *bucket == "" || (cmd == "run" || cmd == "check" || cmd == "get") && *from == "" ||
+		cmd == "get" && *key == "" || *wait < 0 || *wait > changesWaitMax || *pages < 0 || *limit < 0 || *limit > changesLimitMax {
+		usage()
+	}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: follow %s: %v\n", cmd, err)
+			os.Exit(1)
+		}
+	}
+	c := followConfig{Source: cfg, Dest: cfg, Bucket: *bucket, Wait: *wait, Follow: *follow, Pages: *pages, Limit: *limit,
+		Log: func(format string, a ...any) { fmt.Fprintf(os.Stderr, "zeros3: follow: "+format+"\n", a...) }}
+	c.Source.Endpoint, c.Dest.Endpoint = *from, *to
+	c.Dest.Creds = Credentials{AccessKeyID: cmp.Or(*toAccessKey, cfg.Creds.AccessKeyID), SecretAccessKey: cmp.Or(*toSecretKey, cfg.Creds.SecretAccessKey)}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	switch cmd {
+	case "run":
+		rep, err := followRun(ctx, c)
+		volPrint(rep)
+		fail(err)
+	case "status":
+		q := url.Values{}
+		if *bucket != "" {
+			q.Set("bucket", *bucket)
+		}
+		b, _, err := followCall(c.Dest, http.MethodGet, q, nil, nil)
+		fail(err)
+		os.Stdout.Write(append(b, '\n'))
+	case "check":
+		res, err := followCheck(ctx, c)
+		volPrint(res)
+		fail(err)
+		if !res.Same {
+			os.Exit(1)
+		}
+	case "get":
+		w := io.Writer(os.Stdout)
+		if *out != "" {
+			fh, err := os.Create(*out)
+			fail(err)
+			defer fh.Close()
+			w = fh
+		}
+		rd, err := followGet(ctx, c, *key, *read, w)
+		b, _ := json.Marshal(rd)
+		fmt.Fprintf(os.Stderr, "%s\n", b)
+		fail(err)
+	case "stop":
+		_, _, err := followCall(c.Dest, http.MethodDelete, url.Values{"bucket": {*bucket}}, nil, nil)
+		fail(err)
+	}
+}
+
+// viewFollowed runs take, which takes the instant of a view's live members, between the commits of the followers among
+// them, and names in each such member the generation it shows. A member that asks for a generation gets that or nothing.
+func (s *Store) viewFollowed(x *view, live []CaptureMember, at []int, take func() error) error {
+	rec := &x.lease.Record
+	var fs []*follower
+	var names []string
+	for i, c := range live {
+		m := &rec.Members[at[i]]
+		f := (*follower)(nil)
+		if c.Kind == "snapshot" && c.Bucket != "" {
+			f = s.followOf(c.Bucket)
+		}
+		if f == nil {
+			if m.FollowGeneration != 0 {
+				return viewErr("member %s: bucket %s follows nothing here", m.Name, c.Bucket)
+			}
+			continue
+		}
+		if !slices.Contains(names, c.Bucket) {
+			names = append(names, c.Bucket)
+			fs = append(fs, f)
+		}
+	}
+	slices.SortFunc(fs, func(a, b *follower) int { return strings.Compare(a.rec.Bucket, b.rec.Bucket) })
+	for _, f := range fs {
+		f.mu.RLock()
+		defer f.mu.RUnlock()
+		if f.rec.Applying != 0 {
+			return followErr(errFollowBehind, "the follower of %s is between generations", f.rec.Bucket)
+		}
+	}
+	for i, c := range live {
+		m := &rec.Members[at[i]]
+		if f := s.followOf(c.Bucket); f != nil && c.Kind == "snapshot" && m.FollowGeneration != 0 && m.FollowGeneration != f.rec.Generation {
+			return followErr(errFollowBehind, "member %s: the follower of %s is at generation %d, not %d", m.Name, c.Bucket, f.rec.Generation, m.FollowGeneration)
+		}
+	}
+	if err := take(); err != nil {
+		return err
+	}
+	for i, c := range live {
+		if f := s.followOf(c.Bucket); f != nil && c.Kind == "snapshot" {
+			m := &rec.Members[at[i]]
+			m.FollowStore, m.FollowGeneration = f.rec.Store, f.rec.Generation
+		}
+	}
+	return nil
+}
+
+// followBucketName admits a bucket name as S3 writes it, which is also a file name of followers/.
+func followBucketName(name string) error {
+	ok := len(name) >= 3 && len(name) <= 63
+	for i := 0; ok && i < len(name); i++ {
+		c := name[i]
+		ok = c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || (c == '-' || c == '.') && i > 0 && i < len(name)-1
+	}
+	if !ok || strings.Contains(name, "..") {
+		return fmt.Errorf("bucket name %q is not one a follower takes", name)
+	}
+	return nil
+}
+
+// =============================================================================
 // 16zm. Scope catalogs: snapshots as committed maps with shared nodes (DF182)
 //
 // A bucket or prefix is a scope. Its live names are rows of the one namespace
@@ -276734,6 +278522,9 @@ type historyHead struct {
 	State         string     `json:"state_sha256"`
 	Versions      int        `json:"versions"`
 	Objects       int        `json:"objects"`
+	// The bucket's versioning and rules, where the state that is sent has them (DF230): an import gives them to the bucket.
+	Versioning string  `json:"versioning,omitempty"`
+	Lifecycle  *string `json:"lifecycle,omitempty"`
 }
 
 func encodeHistory(x *scopeState) ([]byte, error) {
@@ -276743,7 +278534,11 @@ func encodeHistory(x *scopeState) ([]byte, error) {
 		return nil, err
 	}
 	e := json.NewEncoder(z)
-	err = e.Encode(historyHead{x.id, x.bucket, x.prefix, x.bucketCreated, x.state, len(x.rows), len(x.d.Entries)})
+	h := historyHead{x.id, x.bucket, x.prefix, x.bucketCreated, x.state, len(x.rows), len(x.d.Entries), "", nil}
+	if x.prefix == "" && x.bucketCreated != nil { // settings are of whole buckets
+		h.Versioning, h.Lifecycle = x.versioning, x.lifecycle
+	}
+	err = e.Encode(h)
 	for i := range x.rows {
 		err = cmpErr(err, e.Encode(&x.rows[i]))
 	}
@@ -276772,7 +278567,15 @@ func decodeHistory(body []byte) (*scopeState, error) {
 		h.Versions < 0 || h.Objects < 0 || h.Versions > scopeMaxRows || h.Objects > scopeMaxRows {
 		return bad("bad first line")
 	}
-	x := &scopeState{id: h.ID, bucket: h.Bucket, prefix: h.Prefix, bucketCreated: h.BucketCreated}
+	x := &scopeState{id: h.ID, bucket: h.Bucket, prefix: h.Prefix, bucketCreated: h.BucketCreated, versioning: h.Versioning, lifecycle: h.Lifecycle}
+	if h.Versioning != "" && h.Versioning != versioningEnabled || (h.Versioning != "" || h.Lifecycle != nil) && (h.Prefix != "" || h.BucketCreated == nil) {
+		return bad("versioning or rules of a bucket only, and versioning is Enabled")
+	}
+	if h.Lifecycle != nil && *h.Lifecycle != "" {
+		if _, err := parseLifecycleJSON([]byte(*h.Lifecycle)); err != nil {
+			return bad("rules: %v", err)
+		}
+	}
 	c := scopeCheck{list: h.Prefix}
 	if c.list != "" {
 		c.list += "/"
@@ -276878,6 +278681,9 @@ func (s *Store) closeScope(bucket, prefix string) (open func(), err error) {
 
 // scopeClosed refuses a write to a key that is being restored. commitMu is held.
 func (s *Store) scopeClosed(bucket, key string) error {
+	if s.followAny() && s.followOf(bucket) != nil {
+		return fmt.Errorf("%w: %s", errFollowed, bucket)
+	}
 	for _, f := range s.restoring {
 		if f.has(bucket, key) {
 			return fmt.Errorf("%w: %s is being restored", errSlowDown, scopeName(bucket, strings.TrimSuffix(f.list, "/")))
@@ -276942,6 +278748,11 @@ func (s *Store) HistoryImport(ctx context.Context, x *scopeState, ask bool) (o H
 		}
 		o.Status, o.Scope = "imported", &done
 	}
+	if !ask {
+		if err := s.scopeSettings(x); err != nil {
+			return o, err
+		}
+	}
 	now, err := s.scopeNow(x.bucket, x.prefix)
 	if err != nil {
 		return o, err
@@ -276951,6 +278762,29 @@ func (s *Store) HistoryImport(ctx context.Context, x *scopeState, ask bool) (o H
 	}
 	o.Scope.State, o.Scope.Exact = now.state, now.state == x.state
 	return o, nil
+}
+
+// scopeSettings gives a whole bucket the versioning and rules that x was taken with, where x has them (DF230).
+func (s *Store) scopeSettings(x *scopeState) error {
+	if x.prefix != "" || x.bucketCreated == nil {
+		return nil
+	}
+	if x.versioning == versioningEnabled {
+		if err := s.KeepVersions(x.bucket); err != nil {
+			return err
+		}
+	}
+	if x.lifecycle == nil {
+		return nil
+	}
+	var l *lifecycle
+	if *x.lifecycle != "" {
+		var err error
+		if l, err = parseLifecycleJSON([]byte(*x.lifecycle)); err != nil {
+			return fmt.Errorf("%w: history: rules: %v", errVolumeArgument, err)
+		}
+	}
+	return s.SetLifecycle(x.bucket, l)
 }
 
 // manifests lists what the steps make current, with their sizes.
@@ -279377,7 +281211,7 @@ func (s *Store) lifecycles() map[string]*lifecycle {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		for name, b := range s.buckets {
-			if b.lifecycle != nil {
+			if b.lifecycle != nil && s.followOf(name) == nil { // a follower's removals come from its source (section 16zl3)
 				out[name] = b.lifecycle
 			}
 		}
@@ -279963,6 +281797,10 @@ type ChangeObject struct {
 	Type    string `json:"type,omitempty"`
 	// Kept is the ID of the retained row that holds this state from now on (old of a put or delete, and a marker).
 	Kept string `json:"kept,omitempty"`
+	// Manifest is the SHA-256 of its manifest; At and Reason are those of the retained row (section 16zl3 repeats them).
+	Manifest string     `json:"manifest,omitempty"`
+	At       *time.Time `json:"archived_at,omitempty"`
+	Reason   string     `json:"reason,omitempty"`
 }
 
 // ChangeRoot is a generation of a file tree or volume that a transaction published.
@@ -280396,7 +282234,13 @@ func changeObj(id, etag, typ string, size int64) *ChangeObject {
 
 func changeArchived(p *journalArchivedVersionPayload) *ChangeObject {
 	o := changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size)
-	o.Kept = p.VersionID
+	at := p.ArchivedAt.UTC()
+	o.Kept, o.Manifest, o.At, o.Reason = p.VersionID, p.ManifestSHA256, &at, p.Reason
+	return o
+}
+
+func changeMan(o *ChangeObject, sha string) *ChangeObject {
+	o.Manifest = sha
 	return o
 }
 
@@ -280432,28 +282276,32 @@ func changeEventsOf(rec journalRecord, out []ChangeEvent) ([]ChangeEvent, error)
 		if err := json.Unmarshal(rec.payload, &p); err != nil {
 			return bad(err)
 		}
-		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), nil, ""), nil
+		return put(p.Bucket, p.Key, changeMan(changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), p.ManifestSHA256), nil, ""), nil
 	case recordTypeCompleteMultipartUpload:
 		var p journalCompleteMultipartPayload
 		if err := json.Unmarshal(rec.payload, &p); err != nil {
 			return bad(err)
 		}
-		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), nil, p.UploadID), nil
+		return put(p.Bucket, p.Key, changeMan(changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), p.ManifestSHA256), nil, p.UploadID), nil
 	case recordTypeCompleteMultipartUploadV2:
 		var p journalCompleteMultipartPayloadV2
 		if err := json.Unmarshal(rec.payload, &p); err != nil {
 			return bad(err)
 		}
-		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), p.Previous, p.UploadID), nil
+		return put(p.Bucket, p.Key, changeMan(changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), p.ManifestSHA256), p.Previous, p.UploadID), nil
 	case recordTypePutObjectRootV2:
 		var p journalPutPayloadV2
 		var prev journalArchivedVersionPayload
 		has := false
 		if journalIsBinPut(rec.payload) {
-			var sum [32]byte
+			var sum, digest [32]byte
 			var err error
-			if _, has, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &sum, nil, nil); err != nil {
+			if digest, has, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &sum, nil, nil); err != nil {
 				return bad(err)
+			}
+			p.ManifestSHA256 = hex.EncodeToString(digest[:])
+			if has {
+				prev.ManifestSHA256 = hex.EncodeToString(sum[:])
 			}
 		} else {
 			var err error
@@ -280468,7 +282316,7 @@ func changeEventsOf(rec journalRecord, out []ChangeEvent) ([]ChangeEvent, error)
 		if has {
 			pp = &prev
 		}
-		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), pp, ""), nil
+		return put(p.Bucket, p.Key, changeMan(changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), p.ManifestSHA256), pp, ""), nil
 	case recordTypeDeleteObjectRoot:
 		var p journalDeleteObjectPayload
 		if err := json.Unmarshal(rec.payload, &p); err != nil {
@@ -290651,6 +292499,9 @@ type ViewMember struct {
 	// Select is set for a member that shows a selection (section 16ze2), and Selected says what that has. Commitment, Files and Bytes are the root's.
 	Select   *TableSelect   `json:"select,omitempty"`
 	Selected *TableSelected `json:"selected,omitempty"`
+	// A snapshot of a followed bucket (section 16zl3) shows the source's state at FollowGeneration. In a request: that one, or none.
+	FollowStore      string `json:"follow_store,omitempty"`
+	FollowGeneration uint64 `json:"follow_generation,omitempty"`
 }
 
 // live reports whether a requested member is to be found at the instant.
@@ -291016,7 +292867,11 @@ func (s *Store) viewFill(x *view, q *ViewRequest, o *owner, res *ViewResult) err
 		live, at = append(live, c), append(at, i)
 	}
 	if len(live) > 0 {
-		if err := s.viewTake(x, live, at, res); err != nil {
+		take := func() error { return s.viewTake(x, live, at, res) }
+		if s.followAny() {
+			take = func() error { return s.viewFollowed(x, live, at, func() error { return s.viewTake(x, live, at, res) }) }
+		}
+		if err := take(); err != nil {
 			return err
 		}
 	}
@@ -310696,6 +312551,8 @@ func main() {
 		runDataset(args)
 	case "corpus":
 		runCorpus(args)
+	case "follow":
+		runFollow(args)
 	case "packages":
 		runPackages(args)
 	case "table":
