@@ -41722,6 +41722,8 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				if r.row != nil {
 					prev = r.row
 				}
+			} else if r.deleteRoot && !exists { // a row of no object, as another store kept it: a delete marker (section 16zl3)
+				prev = r.row
 			}
 			ck := nsKey(r.bucket, r.key)
 			prior, seen := histView[ck]
@@ -41742,9 +41744,6 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				continue
 			}
 			if r.deleteRoot {
-				if !exists { // a row of no object, as another store kept it: a delete marker (section 16zl3)
-					prev = r.row
-				}
 				payload, err := s.marshalJournalDelete(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *prev})
 				if err != nil {
 					r.err = err
@@ -268950,6 +268949,10 @@ const (
 	followMinWait     = 5 * time.Second // when a minimum is asked without a wait
 	followBatch       = 2048            // root commits of one group
 	followMaxPending  = 4 << 20         // events gathered for one commit at the client
+
+	hookFollowApplying = "follow-applying" // the record says applying; nothing of the commits is written
+	hookFollowGroup    = "follow-group"    // a group of the commits is applied
+	hookFollowApplied  = "follow-applied"  // all are; the record still says applying
 )
 
 var (
@@ -268975,7 +268978,9 @@ type Follower struct {
 	Cursor     string `json:"cursor"`           // after Generation
 	Generation uint64 `json:"generation"`
 	// Applying: commits up to it may be applied in part (crash, refused commit). Generation is still true of what is read.
-	Applying  uint64       `json:"applying,omitempty"`
+	Applying uint64 `json:"applying,omitempty"`
+	// From is the follower's own feed (section 16zs3) before those commits: what it shows after From is what was applied.
+	From      string       `json:"from,omitempty"`
 	Confirmed *time.Time   `json:"confirmed,omitempty"` // when the source's newest commit was last known to be Generation
 	Check     *FollowCheck `json:"check,omitempty"`     // the last check
 	Commits   int64        `json:"commits"`
@@ -269235,6 +269240,7 @@ func (s *Store) followState(bucket string) (x *scopeState, seq uint64, cursor st
 	if x.bucketCreated == nil {
 		return nil, 0, "", errNoSuchBucket
 	}
+	x.id = newUUIDv7() // names this history in transit, as an archive's root
 	l, err := s.changesLog(end, seq)
 	if err != nil {
 		return nil, 0, "", err
@@ -269559,7 +269565,14 @@ func (s *Store) FollowApply(bucket string, a *FollowApply) (Follower, error) {
 		return *r, followErr(errFollowConflict, "the commits are of store %s; the follower's source is %s", a.Store, r.Store)
 	case r.Cursor == "":
 		return *r, followErr(errFollowConflict, "the follower has no state yet; it begins from the source's state")
-	case a.Cursor == r.Cursor && a.Through == r.Generation: // the same apply again, whose answer was lost
+	case a.Cursor == r.Cursor && a.Through == r.Generation: // nothing new, or the same apply again whose answer was lost
+		if r.Applying != 0 || !s.followConfirm(f, a) {
+			return *r, nil
+		}
+		if err := s.followSave(f); err != nil {
+			return *r, err
+		}
+		s.followPublish(f)
 		return *r, nil
 	case a.After != r.Cursor:
 		return *r, followErr(errFollowConflict, "the commits do not come after the follower's cursor (generation %d)", r.Generation)
@@ -269583,29 +269596,45 @@ func (s *Store) FollowApply(bucket string, a *FollowApply) (Follower, error) {
 		last = c.Seq
 	}
 	if len(a.Commits) > 0 {
-		retry := r.Applying != 0
+		skip := 0
+		if r.Applying != 0 { // an earlier attempt: its own journal says how far it went
+			if r.From == "" {
+				return *r, followErr(errFollowConflict, "the follower was being brought to a state; it begins from the source's state again")
+			}
+			var err error
+			if skip, err = s.followApplied(bucket, r.From, a.Commits); err != nil {
+				return *r, err
+			}
+		} else {
+			l, err := s.changesNow()
+			if err != nil {
+				return *r, err
+			}
+			p, err := l.head()
+			if err != nil {
+				return *r, err
+			}
+			r.From = l.cursor(p)
+		}
 		r.Applying = a.Through
 		if err := s.followSave(f); err != nil {
 			return *r, err
 		}
 		s.followPublish(f)
-		if err := s.followCommits(bucket, a.Commits, retry); err != nil {
+		fireTestHook(hookFollowApplying)
+		if err := s.followCommits(bucket, a.Commits, skip); err != nil {
 			return *r, err
 		}
+		fireTestHook(hookFollowApplied)
 		r.Commits += int64(len(a.Commits))
 	} else if r.Applying != 0 {
 		return *r, followErr(errFollowConflict, "the follower's last commits may be applied in part; they come again first")
 	}
-	r.Generation, r.Cursor, r.Applying = a.Through, a.Cursor, 0
+	r.Generation, r.Cursor, r.Applying, r.From = a.Through, a.Cursor, 0, ""
 	if a.Source != "" {
 		r.Source = a.Source
 	}
-	if a.Head <= a.Through {
-		at := time.Now().Add(-time.Duration(max(a.AgeMS, 0)) * time.Millisecond).UTC()
-		if r.Confirmed == nil || at.After(*r.Confirmed) {
-			r.Confirmed = &at
-		}
-	}
+	s.followConfirm(f, a)
 	if err := s.followSave(f); err != nil {
 		return *r, err
 	}
@@ -269613,9 +269642,24 @@ func (s *Store) FollowApply(bucket string, a *FollowApply) (Follower, error) {
 	return *r, nil
 }
 
+// followConfirm notes that the source's newest commit was the follower's generation when a's first page was asked for.
+// Held: f.mu for writing.
+func (s *Store) followConfirm(f *follower, a *FollowApply) bool {
+	r := &f.rec
+	if a.Head > a.Through || a.Through != r.Generation {
+		return false
+	}
+	at := time.Now().Add(-time.Duration(max(a.AgeMS, 0)) * time.Millisecond).UTC()
+	if r.Confirmed != nil && !at.After(*r.Confirmed) {
+		return false
+	}
+	r.Confirmed = &at
+	return true
+}
+
 // followRow is the retained row that a change names, as the source kept it.
 func followRow(o *ChangeObject) (*journalArchivedVersionPayload, error) {
-	if o == nil || o.Kept == "" || o.Manifest == "" || o.At == nil || o.Reason == "" {
+	if o == nil || o.Kept == "" || o.Manifest == "" || o.At.IsZero() || o.Reason == "" {
 		return nil, fmt.Errorf("%w: follow: a change without its row (a source of an older build?)", errVolumeArgument)
 	}
 	return &journalArchivedVersionPayload{VersionID: o.Kept, ManifestUUID: o.Version, ManifestSHA256: o.Manifest, Size: o.Size,
@@ -269681,35 +269725,86 @@ func followReq(bucket string, e *ChangeEvent) (*rootCommitReq, error) {
 	return r, nil
 }
 
-// followDone reports whether the change e is applied already: by an earlier attempt whose record says applying.
-func (s *Store) followDone(bucket string, e *ChangeEvent) (bool, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	cur, err := s.objFind(bucket, e.Key)
-	if err != nil {
-		return false, err
+// followWrites reports whether the follower writes a frame for a change of the source.
+func followWrites(op string) bool {
+	switch op {
+	case "put", "delete", "marker", "forget", "bucket", "bucket-config", "bucket-delete":
+		return true
 	}
-	rows, err := s.histFind(bucket, e.Key)
-	if err != nil {
-		return false, err
-	}
-	kept := func(id string) bool {
-		return slices.ContainsFunc(rows, func(h *historyVersionEntry) bool { return h.versionID == id })
+	return false
+}
+
+// followSame reports whether a change of the follower's own feed is the source's change e.
+func followSame(e, o *ChangeEvent) bool {
+	if e.Op != o.Op || e.Key != o.Key {
+		return false
 	}
 	switch e.Op {
 	case "put":
-		return cur != nil && cur.manifestUUID == e.New.Version, nil
+		return e.New != nil && o.New != nil && e.New.Version == o.New.Version
 	case "delete":
-		return (cur == nil || cur.manifestUUID != e.Old.Version) && kept(e.Old.Kept), nil
+		return e.Old != nil && o.Old != nil && e.Old.Kept == o.Old.Kept
 	case "marker":
-		return kept(e.New.Kept), nil
+		return e.New != nil && o.New != nil && e.New.Kept == o.New.Kept
+	case "forget":
+		return e.Version == o.Version
+	case "bucket":
+		return e.Created != nil && o.Created != nil && e.Created.Equal(*o.Created)
+	case "bucket-config":
+		return e.Versioning == o.Versioning && (e.Lifecycle == nil) == (o.Lifecycle == nil) && ptrString(e.Lifecycle) == ptrString(o.Lifecycle)
 	}
-	return false, nil
+	return true
+}
+
+// followApplied counts the changes of cs that an earlier attempt applied: the follower's own feed after from shows them,
+// a beginning of cs, since they are applied in their order and nothing else writes the bucket. One frame of the
+// follower's is one of the source's (a transaction's rows go one by one, in the order of its rows).
+func (s *Store) followApplied(bucket, from string, cs []FollowCommit) (int, error) {
+	var own []ChangeEvent
+	for after := from; ; {
+		var b bytes.Buffer
+		end, err := s.Changes(context.Background(), ChangesQuery{Bucket: bucket, After: after, Limit: changesLimitMax}, &b)
+		if err != nil {
+			return 0, err
+		}
+		if _, _, err := changesDecode(&b, func(e *ChangeEvent) error {
+			if followWrites(e.Op) {
+				own = append(own, *e)
+			}
+			return nil
+		}); err != nil {
+			return 0, err
+		}
+		if after = end.Cursor; !end.More {
+			break
+		}
+	}
+	n := 0
+	for i := range cs {
+		for j := range cs[i].Events {
+			e := &cs[i].Events[j]
+			if !followWrites(e.Op) {
+				continue
+			}
+			if n == len(own) {
+				return n, nil
+			}
+			if !followSame(e, &own[n]) {
+				return 0, followErr(errFollowConflict, "the follower's journal shows %s of %q, the source's commit %d %s", own[n].Op, own[n].Key, e.Seq, e.Op)
+			}
+			n++
+		}
+	}
+	if n < len(own) {
+		return 0, followErr(errFollowConflict, "the follower's journal shows %d changes more than the commits have", len(own)-n)
+	}
+	return n, nil
 }
 
 // followCommits applies commits in their order: root changes of consecutive commits in groups, a transaction whole in one,
-// prunes as the frame the source wrote, bucket records as they were. retry: some may be applied already.
-func (s *Store) followCommits(bucket string, cs []FollowCommit, retry bool) error {
+// prunes as the frame the source wrote, bucket records as they were. The first skip changes that the follower writes are
+// applied already.
+func (s *Store) followCommits(bucket string, cs []FollowCommit, skip int) error {
 	var run []*rootCommitReq
 	flush := func() error {
 		if len(run) == 0 {
@@ -269725,6 +269820,7 @@ func (s *Store) followCommits(bucket string, cs []FollowCommit, retry bool) erro
 				return followErr(errFollowConflict, "key %q: the change was not applied", r.key)
 			}
 		}
+		fireTestHook(hookFollowGroup)
 		return nil
 	}
 	for i := range cs {
@@ -269732,26 +269828,15 @@ func (s *Store) followCommits(bucket string, cs []FollowCommit, retry bool) erro
 		var prune journalPruneHistoryPayload
 		for j := range c.Events {
 			e := &c.Events[j]
+			if skip > 0 && followWrites(e.Op) {
+				skip--
+				continue
+			}
 			switch e.Op {
 			case "put", "delete", "marker":
 				r, err := followReq(bucket, e)
 				if err != nil {
 					return err
-				}
-				if retry {
-					if done, err := s.followDone(bucket, e); err != nil {
-						return err
-					} else if done {
-						continue
-					}
-					if err := flush(); err != nil { // one at a time: each is decided by what the one before left
-						return err
-					}
-					run = append(run, r)
-					if err := flush(); err != nil {
-						return err
-					}
-					continue
 				}
 				run = append(run, r)
 			case "forget":
@@ -270294,7 +270379,9 @@ func followRun(ctx context.Context, c followConfig) (FollowReport, error) {
 			}
 			fc.rep.Head = max(fc.rep.Head, end.Head)
 			cursor, a.Cursor, a.Through = end.Cursor, end.Cursor, end.Through
-			if len(pending) == 0 || pending[len(pending)-1].End || !end.More {
+			// An attempt that was cut off may have applied up to f.Applying: this one covers at least as much.
+			whole := len(pending) == 0 || pending[len(pending)-1].End
+			if whole && a.Through >= f.Applying || !end.More {
 				break
 			}
 		}
@@ -270325,6 +270412,13 @@ func followRun(ctx context.Context, c followConfig) (FollowReport, error) {
 		}
 		a.AgeMS = time.Since(at).Milliseconds()
 		if _, _, err := followCall(c.Dest, http.MethodPost, url.Values{"bucket": {c.Bucket}, "apply": {"1"}}, mustJSON(a), &f); err != nil {
+			if (followRefused(err, "FollowConflict") || changesRefused(err)) && tries < followTries {
+				tries++ // parted, or its own history is gone: the source's state again
+				if c.Log != nil {
+					c.Log("%s: %v", c.Bucket, err)
+				}
+				goto resync
+			}
 			return fc.rep, fmt.Errorf("follower: %w", err)
 		}
 		tries = 0
@@ -270611,14 +270705,15 @@ func (s *Store) viewFollowed(x *view, live []CaptureMember, at []int, take func(
 	return nil
 }
 
-// followBucketName admits a bucket name as S3 writes it, which is also a file name of followers/.
+// followBucketName admits a bucket name that is also a file name of followers/: letters, digits, '.', '_' and '-', not
+// beginning with a dot.
 func followBucketName(name string) error {
-	ok := len(name) >= 3 && len(name) <= 63
+	ok := len(name) >= 1 && len(name) <= 255 && name[0] != '.'
 	for i := 0; ok && i < len(name); i++ {
 		c := name[i]
-		ok = c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || (c == '-' || c == '.') && i > 0 && i < len(name)-1
+		ok = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '.' || c == '_'
 	}
-	if !ok || strings.Contains(name, "..") {
+	if !ok {
 		return fmt.Errorf("bucket name %q is not one a follower takes", name)
 	}
 	return nil
@@ -278037,7 +278132,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 	items := make([]transactionItem, 0, min(len(p.order)+len(p.gone), transactionMaxRows))
 	add := func(k *transactionKey) error {
 		bucket, key, _ := strings.Cut(k.ck, "\x00")
-		if len(s.restoring) > 0 {
+		if len(s.restoring) > 0 || s.followAny() {
 			if err := s.scopeClosed(bucket, key); err != nil {
 				return err
 			}
@@ -281798,9 +281893,9 @@ type ChangeObject struct {
 	// Kept is the ID of the retained row that holds this state from now on (old of a put or delete, and a marker).
 	Kept string `json:"kept,omitempty"`
 	// Manifest is the SHA-256 of its manifest; At and Reason are those of the retained row (section 16zl3 repeats them).
-	Manifest string     `json:"manifest,omitempty"`
-	At       *time.Time `json:"archived_at,omitempty"`
-	Reason   string     `json:"reason,omitempty"`
+	Manifest string    `json:"manifest,omitempty"`
+	At       time.Time `json:"archived_at,omitzero"`
+	Reason   string    `json:"reason,omitempty"`
 }
 
 // ChangeRoot is a generation of a file tree or volume that a transaction published.
@@ -282234,8 +282329,7 @@ func changeObj(id, etag, typ string, size int64) *ChangeObject {
 
 func changeArchived(p *journalArchivedVersionPayload) *ChangeObject {
 	o := changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size)
-	at := p.ArchivedAt.UTC()
-	o.Kept, o.Manifest, o.At, o.Reason = p.VersionID, p.ManifestSHA256, &at, p.Reason
+	o.Kept, o.Manifest, o.At, o.Reason = p.VersionID, p.ManifestSHA256, p.ArchivedAt.UTC(), p.Reason
 	return o
 }
 
@@ -282887,7 +282981,7 @@ func (s *Store) changesSnapshot(q ChangesQuery, w io.Writer) (ChangesEnd, error)
 		if err != nil {
 			return res, s.nsFailed(err)
 		}
-		if err := emit(&ChangeEvent{Op: "have", Bucket: b, Key: k, New: changeObj(o.manifestUUID, o.etag, o.contentType, o.size)}); err != nil {
+		if err := emit(&ChangeEvent{Op: "have", Bucket: b, Key: k, New: changeMan(changeObj(o.manifestUUID, o.etag, o.contentType, o.size), hex.EncodeToString(o.manifestSHA256[:]))}); err != nil {
 			return res, err
 		}
 	}
@@ -282908,7 +283002,7 @@ func (s *Store) changesSnapshot(q ChangesQuery, w io.Writer) (ChangesEnd, error)
 		}
 		for _, r := range rows {
 			o := changeObj(r.manifestUUID, r.etag, r.contentType, r.size)
-			o.Kept = r.versionID
+			o.Kept, o.Manifest, o.At, o.Reason = r.versionID, hex.EncodeToString(r.manifestSHA256[:]), r.archivedAt.UTC(), r.reason
 			if err := emit(&ChangeEvent{Op: "kept", Bucket: b, Key: k, Old: o}); err != nil {
 				return res, err
 			}
