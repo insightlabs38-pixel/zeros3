@@ -5274,3 +5274,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 19:31 UTC: 725cc413 verified6/6 paths2443 actual incremental action stage reference, correct owner checked in separate ref read after connector propagation. Count529 Activity/user updated19:31. Original LR38-IDEA-03 actual snapshot lineage reference2448 source/driver1934 queued; prior/current snapshot physical postprune controls. No cumulative.
 
 2026-12-27 19:32 UTC: 9aae7b07 verified5/5 paths2448 lineage source/driver1934. Count529. Connector separate verification continues correct owner and exact blobs; immediate in-cell read remains inconsistent, verify separately without repeated push. Retry2423 actual normal0 negative membership media ordering now held. 2444 actual native normal0 all seven capsule provenance scenarios, producer0/race pending. User last19:31 count529. No cumulative.
+
+2026-12-27 19:34 UTC: 3cc6e604 verified6 paths2423 negative media geometry result, distinct split connector publication/readback now works. Count529. Native2444 all0 final6315dc8b SHA82d8d87f #530 pending. User last19:31 count529. No cumulative.

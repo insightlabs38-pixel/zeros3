@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeExperimentProvenanceDiff2444
+    regression_test.go:111: case=unchanged output_files_and_meaning_same=true provenance_changes=[] native_capsules=1,2
+    regression_test.go:111: case=builder output_files_and_meaning_same=true provenance_changes=[builder] native_capsules=2,3
+    regression_test.go:111: case=material output_files_and_meaning_same=true provenance_changes=[recorded_materials] native_capsules=3,4
+    regression_test.go:111: case=ordered-declaration output_files_and_meaning_same=true provenance_changes=[declared_materials] native_capsules=4,5
+    regression_test.go:111: case=removed output_files_and_meaning_same=true provenance_changes=[declared_materials recorded_provenance] native_capsules=5,6
+    regression_test.go:111: case=builder-without-materials output_files_and_meaning_same=true provenance_changes=[builder] native_capsules=6,7
+    regression_test.go:111: case=reopened-material output_files_and_meaning_same=true provenance_changes=[recorded_materials] native_capsules=3,4
+--- PASS: TestBacklogNativeExperimentProvenanceDiff2444 (0.11s)
+PASS

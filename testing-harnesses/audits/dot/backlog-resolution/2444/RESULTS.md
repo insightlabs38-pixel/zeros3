@@ -1,0 +1,3 @@
+# Native experiment provenance comparison
+Exact DF235 normal/race/producer/replay all0. Seven actual verified capsule generations: unchanged content and provenance yields no optional field; changed builder, changed real material beyond unchanged prefix output read set, reordered declaration, material removal, and builder-only declaration are separately visible despite exact same output files/meaning. Reopen material comparison exact, all stock existing fields unchanged after removal of optional report field. No capsule/storage/identity change, no builder execution authenticity or cache eligibility claim. Normal .11s/race .19s panel.
+Final engine 6315dc8b0a43c4a92a714e71335cd82fd91f41ca SHA256 82d8d87fc152e1618d41081552ab0da89e4bc5991a61e850018c723834c4e996.

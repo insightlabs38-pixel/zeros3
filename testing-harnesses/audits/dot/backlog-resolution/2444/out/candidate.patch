@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "92b45c7824dd9dcd80724e7eefaf6a130a2357071fe7c9b0bf19111f23341823"
+ 
+ // END rgProducerSource
+ 
+@@ -261895,11 +261895,13 @@
+ 	Physical bool   `json:"files_same"`
+ 	Logical  bool   `json:"meaning_same"`
+ 	// Of a checkpoint: tensors that came, went or got other values; of a corpus: samples.
+-	Added    int  `json:"added,omitempty"`
+-	Removed  int  `json:"removed,omitempty"`
+-	Changed  int  `json:"changed,omitempty"`
+-	Kept     int  `json:"kept,omitempty"`
+-	Sequence bool `json:"sequence_same,omitempty"`
++	Added             int      `json:"added,omitempty"`
++	Removed           int      `json:"removed,omitempty"`
++	Changed           int      `json:"changed,omitempty"`
++	Kept              int      `json:"kept,omitempty"`
++	Sequence          bool     `json:"sequence_same,omitempty"`
++	ProvenanceChanges []string `json:"provenance_changes,omitempty"` // independent of file/meaning status; declared and recorded evidence
++
+ }
+ 
+ // ExperimentCompare compares capsule a with b.
+@@ -261918,6 +261920,8 @@
+ 		}
+ 		q := &b.Parts[i]
+ 		m := ExpMemberDiff{Member: p.Member, Role: q.Role, Physical: p.Physical == q.Physical, Logical: p.Logical == q.Logical}
++		m.ProvenanceChanges = expCompareProvenance(a.role(p.Member), b.role(q.Member), p.Provenance, q.Provenance)
++
+ 		switch {
+ 		case m.Physical && m.Logical:
+ 			m.Status = "same"
+@@ -262010,6 +262014,44 @@
+ 	return d, nil
+ }
+ 
++// expCompareProvenance reports changed declarations and recorded evidence
++// even where the produced files and their meaning are exactly unchanged.
++// These are descriptions of the capsule's promises, not cache eligibility
++// or proof that an arbitrary builder ran.
++func expCompareProvenance(a, b ExperimentRole, p, q *ExpProvenance) (out []string) {
++	if a.Builder != b.Builder {
++		out = append(out, "builder")
++	}
++	if !slices.Equal(a.From, b.From) {
++		out = append(out, "declared_materials")
++	}
++	if (p == nil) != (q == nil) {
++		return append(out, "recorded_provenance")
++	}
++	if p == nil {
++		return out
++	}
++	if p.Builder != q.Builder && a.Builder == b.Builder {
++		out = append(out, "recorded_builder")
++	}
++	if !slices.Equal(p.From, q.From) && slices.Equal(a.From, b.From) {
++		out = append(out, "recorded_material_order")
++	}
++	// Compare exact material records by member, not order, separately from
++	// the declared dependency order. Multiple records are retained.
++	sortMaterials := func(m []ExpMaterial) []ExpMaterial {
++		x := slices.Clone(m)
++		slices.SortFunc(x, func(a, b ExpMaterial) int {
++			return cmp.Or(strings.Compare(a.Member, b.Member), strings.Compare(a.Physical, b.Physical), strings.Compare(a.Logical, b.Logical), strings.Compare(a.Check, b.Check), cmp.Compare(a.Files, b.Files), cmp.Compare(a.Found, b.Found))
++		})
++		return x
++	}
++	if !slices.Equal(sortMaterials(p.Materials), sortMaterials(q.Materials)) {
++		out = append(out, "recorded_materials")
++	}
++	return out
++}
++
+ // expSampleIdentity is a sample by its content: a sample that moved to another shard or place is the same.
+ func expSampleIdentity(line string) string {
+ 	f := strings.Split(strings.TrimSuffix(line, "\n"), "\t")
