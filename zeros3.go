@@ -265128,6 +265128,9 @@ func (s *Store) poolDrop(p *PoolPart, pool string) (string, error) {
 	if errors.Is(err, errVolumeBusy) || errors.Is(err, errSnapshotBusy) {
 		return "busy", nil
 	}
+	if errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) || errors.Is(err, errNoSuchSnapshot) {
+		return "absent", nil // the member's own retention took it meanwhile, once no pool kept it (DF229)
+	}
 	return "dropped", err
 }
 
