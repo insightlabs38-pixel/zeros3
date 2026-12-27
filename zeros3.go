@@ -44985,7 +44985,7 @@ type Server struct {
 	snapSessions *snapshotSessionTable
 	// nsBatches remembers the namespace batches of runs in progress (DF121).
 	nsBatches nsBatchTable
-	poolJobs poolJobs // fetches of pools under way (section 16zk)
+	poolJobs  poolJobs // fetches of pools under way (section 16zk)
 	// vhostBase is the configured base domain for virtual-hosted-style
 	// addressing ("bucket.<vhostBase>"); empty (the default) disables it
 	// entirely and every request is parsed path-style, exactly as before
@@ -266616,7 +266616,7 @@ type PoolMoved struct {
 	Chunks   int    `json:"chunks_sent"`
 	Bytes    int64  `json:"bytes_sent"`
 	Wire     int64  `json:"wire_bytes"`
-	Verified int64  `json:"verified_bytes"` // read back
+	Verified int64  `json:"verified_bytes"`   // read back
 	Direct   bool   `json:"direct,omitempty"` // the member fetched it from the holder, not through the client (DF229)
 }
 

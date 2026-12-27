@@ -1,16 +1,21 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"math/rand/v2"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // df229Gens returns the generations of a volume or tree at a site.
@@ -242,13 +247,16 @@ func TestDF229Direct(t *testing.T) {
 	// The source goes; a member is lost; repair fetches from the other holder, and a fresh store gets everything, all directly.
 	src.set(true, nil)
 	dead := p.cat.Lineages[0].Members[0]
+	if dead == p.cat.Home {
+		dead = p.cat.Lineages[0].Members[1]
+	}
 	for _, y := range []*df180Site{a, b, c} {
 		if y.name == dead {
 			y.set(true, nil)
 		}
 	}
 	id := p.cat.ID
-	p = &poolClient{base: map[string]*df180Site{"a": b, "b": c, "c": a}[dead].cfg, workers: 3}
+	p = &poolClient{base: a.cfg, workers: 3}
 	cnt = df229Client(p, nil)
 	mustOK(t, p.open(p.base.Endpoint, id))
 	mustOK(t, p.change(func(c *PoolCatalog) error { c.member(dead).State = "lost"; return nil }))
@@ -277,5 +285,187 @@ func TestDF229Direct(t *testing.T) {
 		if !equalMaps(df179Dir(t, w), df179Dir(t, g)) {
 			t.Fatalf("%s came back differently", name)
 		}
+	}
+}
+
+// A grant reads what the roots it names need, at the store it names, until it expires; every other request is refused.
+func TestDF229Grants(t *testing.T) {
+	rng := rand.New(rand.NewPCG(229, 3))
+	a, b := df180Serve(t, "a"), df180Serve(t, "b")
+	vol, other := df179Volume(t, a.s, 2<<20), df179Volume(t, a.s, 2<<20)
+	df179WriteVolume(t, a.s, vol, rng)
+	df179WriteVolume(t, a.s, other, rng)
+	mustOK(t, a.s.CreateBucket("objs"))
+	_, err := a.s.PutObject("objs", "k", df150Bytes(rng, 100_000), "", nil)
+	mustOK(t, err)
+	snap := df140Snap(t, a.s, "objs")
+	_, err = a.s.PutObject("objs", "k", df150Bytes(rng, 90_000), "", nil)
+	mustOK(t, err)
+	snap2 := df140Snap(t, a.s, "objs")
+	part := func(name string) PoolPart {
+		r, _, _, err := poolRootAt(a.cfg, name)
+		mustOK(t, err)
+		return r.Parts[0]
+	}
+	pv, po, ps, ps2 := part("volume:"+vol), part("volume:"+other), part("snapshot:"+snap), part("snapshot:"+snap2)
+	id := func(x *df180Site) string { return x.s.formatSnapshot().StoreID }
+	chunks := func(p PoolPart) []syncChunkDescriptor {
+		l, err := a.s.poolNeeds(&p, nil)
+		mustOK(t, err)
+		var out []syncChunkDescriptor
+		for _, c := range l {
+			out = append(out, syncChunkDescriptor{hex.EncodeToString(c.sha[:]), int64(c.length)})
+		}
+		return out
+	}
+	mine, theirs := chunks(pv), chunks(po)
+	grant := func(src string, ttl time.Duration, parts, bases []PoolPart) syncClientConfig {
+		t.Helper()
+		cr, err := mintPoolGrant(a.cfg, src, id(b), parts, bases, ttl)
+		mustOK(t, err)
+		cfg := a.cfg
+		cfg.Creds = cr
+		return cfg
+	}
+	g := grant(id(a), time.Hour, []PoolPart{pv, ps2}, []PoolPart{ps})
+	ask := func(cfg syncClientConfig, method, path string, body []byte) (int, string) {
+		t.Helper()
+		resp, data, err := cfg.signAndDo(t.Context(), method, path, body, nil)
+		mustOK(t, err)
+		return resp.StatusCode, string(data)
+	}
+	fetch := func(want []syncChunkDescriptor) []byte {
+		b, err := encodeBulkDescriptors(bulkKindFetch, want)
+		mustOK(t, err)
+		return b
+	}
+	q := func(kv ...string) string {
+		v := url.Values{}
+		for i := 0; i < len(kv); i += 2 {
+			v.Set(kv[i], kv[i+1])
+		}
+		return "?" + v.Encode()
+	}
+	for _, c := range []struct{ method, path string }{
+		{http.MethodGet, zeros3SyncInfoPath},
+		{http.MethodGet, zeros3RootPath + q("volume", vol, "generation", fmt.Sprint(pv.Generation))},
+		{http.MethodGet, zeros3RootPath + q("volume", vol, "generation", fmt.Sprint(pv.Generation), "hold", newUUIDv7())},
+		{http.MethodGet, zeros3SyncChunksPrefix + mine[0].SHA256},
+		{http.MethodPost, zeros3BulkFetchPath},
+		{http.MethodGet, zeros3RootSnapPath + q("snapshot", snap2, "hold", newUUIDv7())},
+		{http.MethodGet, zeros3RootSnapPath + q("snapshot", snap2, "since", snap)},
+	} {
+		var body []byte
+		if c.path == zeros3BulkFetchPath {
+			body = fetch(mine[:min(3, len(mine))])
+		}
+		if code, data := ask(g, c.method, c.path, body); code != http.StatusOK {
+			t.Errorf("%s %s: %d %s", c.method, c.path, code, data)
+		}
+	}
+	for _, c := range []struct {
+		method, path string
+		body         []byte
+	}{
+		{http.MethodGet, "/", nil},
+		{http.MethodGet, "/objs/k", nil},
+		{http.MethodPut, "/objs/x", []byte("x")},
+		{http.MethodDelete, "/objs/k", nil},
+		{http.MethodGet, zeros3RootPath + q("volume", other), nil},
+		{http.MethodGet, zeros3RootPath + q("volume", vol, "tree", vol), nil},
+		{http.MethodPost, zeros3RootPath + q("volume", vol), []byte("{}")},
+		{http.MethodDelete, zeros3RootPath + q("volume", vol), nil},
+		{http.MethodGet, zeros3SyncChunksPrefix + theirs[len(theirs)-1].SHA256, nil},
+		{http.MethodPost, zeros3BulkFetchPath, fetch(append(mine[:1:1], theirs[len(theirs)-1]))},
+		{http.MethodGet, zeros3RootSnapPath + q("snapshot", snap), nil},
+		{http.MethodGet, zeros3RootSnapPath + q("snapshot", snap2, "since", newUUIDv7()), nil},
+		{http.MethodPost, zeros3RootSnapPath + q("import", "snapshot"), []byte("x")},
+		{http.MethodPost, zeros3PoolPath, []byte(`{"version":1,"op":"report"}`)},
+		{http.MethodGet, zeros3SnapshotListPath, nil},
+		{http.MethodGet, zeros3OwnerPrefix + "o/" + zeros3SyncInfoPath[1:], nil},
+	} {
+		if code, data := ask(g, c.method, c.path, c.body); code != http.StatusForbidden || !strings.Contains(data, "AccessDenied") {
+			t.Errorf("%s %s: %d %s", c.method, c.path, code, data)
+		}
+	}
+	// Grants that the store does not take.
+	tampered := g
+	tampered.Creds.AccessKeyID = poolGrantPrefix + "x" + g.Creds.AccessKeyID[len(poolGrantPrefix)+1:]
+	wrong := g
+	wrong.Creds.SecretAccessKey = poolGrantSecret("not the secret", g.Creds.AccessKeyID)
+	for name, cfg := range map[string]syncClientConfig{
+		"expired":     grant(id(a), -time.Minute, []PoolPart{pv}, nil),
+		"too long":    grant(id(a), 30*time.Hour, []PoolPart{pv}, nil),
+		"other store": grant(id(b), time.Hour, []PoolPart{pv}, nil),
+		"tampered":    tampered,
+		"wrong key":   wrong,
+	} {
+		if code, data := ask(cfg, http.MethodGet, zeros3SyncInfoPath, nil); code != http.StatusForbidden {
+			t.Errorf("%s: %d %s", name, code, data)
+		}
+	}
+	u, err := GeneratePresignedURL(g.Creds, g.Region, PresignRequest{Method: http.MethodGet, Endpoint: a.cfg.Endpoint, Bucket: "objs", Key: "k", Expires: time.Minute}, time.Now())
+	mustOK(t, err)
+	if resp, err := http.Get(u); err != nil || resp.StatusCode != http.StatusForbidden {
+		t.Errorf("a URL signed with a grant: %v %v", resp, err)
+	}
+}
+
+// A receipt counts copies that are there, kept for the pool and proven within its age, in distinct domains.
+func TestDF229Receipt(t *testing.T) {
+	rng := rand.New(rand.NewPCG(229, 4))
+	src, a, b, c := df180Serve(t, "src"), df180Serve(t, "a"), df180Serve(t, "b"), df180Serve(t, "c")
+	p := df180Pool(t, 2, a, b, c)
+	vol := df179Volume(t, src.s, 2<<20)
+	df179WriteVolume(t, src.s, vol, rng)
+	r, err := p.put(src.cfg, "volume:"+vol, false)
+	mustOK(t, err)
+	name := r.Root
+	rule := PoolRule{SameDevice: true}
+	rc, err := p.eligible(name, rule)
+	mustOK(t, err)
+	if !rc.Eligible || rc.Counted != 2 || len(rc.Copies) != 2 {
+		t.Fatalf("%+v", rc)
+	}
+	// The digest is of the receipt without it.
+	sum := rc.SHA256
+	rc.SHA256 = ""
+	j, _ := json.Marshal(rc)
+	if h := sha256.Sum256(j); hex.EncodeToString(h[:]) != sum {
+		t.Errorf("the receipt's digest")
+	}
+	// On one device, copies count once unless the rule says so.
+	if rc, err := p.eligible(name, PoolRule{}); err != nil || rc.Eligible || rc.Counted != 1 {
+		t.Errorf("one device: %+v %v", rc, err)
+	}
+	// An old proof does not count; a deep one is now.
+	mustOK(t, p.change(func(c *PoolCatalog) error {
+		for i := range c.Lineages[0].Roots[0].Copies {
+			c.Lineages[0].Roots[0].Copies[i].Verified = time.Now().Add(-3 * time.Hour)
+		}
+		return nil
+	}))
+	if rc, err := p.eligible(name, PoolRule{SameDevice: true, MaxAge: time.Hour}); err != nil || rc.Eligible || rc.Counted != 0 {
+		t.Errorf("old proofs: %+v %v", rc, err)
+	}
+	if rc, err := p.eligible(name, PoolRule{SameDevice: true, MaxAge: time.Hour, Deep: true}); err != nil || !rc.Eligible {
+		t.Errorf("deep: %+v %v", rc, err)
+	}
+	// A member that no longer keeps it, and then no longer has it.
+	held := map[string]*df180Site{"a": a, "b": b, "c": c}[rc.Copies[0].Member]
+	resp, _, err := held.cfg.signAndDo(t.Context(), http.MethodDelete, poolKey(p.cat.ID), nil, nil)
+	if err != nil || resp.StatusCode/100 != 2 {
+		t.Fatal(resp, err)
+	}
+	rc, err = p.eligible(name, rule)
+	if err != nil || rc.Eligible || rc.Copies[0].Kept || !rc.Copies[0].Present || rc.Counted != 1 {
+		t.Errorf("not kept: %+v %v", rc, err)
+	}
+	mustOK(t, held.s.VolumeDelete(vol))
+	if rc, err := p.eligible(name, PoolRule{Copies: 1, SameDevice: true}); err != nil || !rc.Eligible || rc.Copies[0].Present {
+		t.Errorf("gone at one, one asked for: %+v %v", rc, err)
+	}
+	if _, err := p.eligible("volume:"+newUUIDv7()+"@1", rule); err == nil {
+		t.Errorf("a root the pool does not know")
 	}
 }
