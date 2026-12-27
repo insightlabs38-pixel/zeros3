@@ -1,0 +1,168 @@
+{
+  "zarr_version": "3.5.0",
+  "numpy_version": "2.3.5",
+  "files": [
+    {
+      "file": "zarr-bools.bin",
+      "size": 25,
+      "sha256": "d693cc0ab890e65a401e3de8be23ed0ea8666e93388bfeccdac19189646cf6f4",
+      "source": "owner DF217 zarr-python fixture bools"
+    },
+    {
+      "file": "zarr-cplx.bin",
+      "size": 1152,
+      "sha256": "57c45510753fb07bbf4bf219adfbf7de8e56affdb8fe698e111e76fd4571e8f4",
+      "source": "owner DF217 zarr-python fixture cplx"
+    },
+    {
+      "file": "zarr-empty.bin",
+      "size": 3600,
+      "sha256": "7bf39c8eb988c0571720e42ed76b81f3f786a2486fa4028e7a22accc900f5da9",
+      "source": "owner DF217 zarr-python fixture empty"
+    },
+    {
+      "file": "zarr-grp-t.bin",
+      "size": 10296,
+      "sha256": "fb3daec54984b5c492d5427e4df11c23395e567a952a40076991bfddc8f0ed82",
+      "source": "owner DF217 zarr-python fixture grp/t"
+    },
+    {
+      "file": "zarr-gz.bin",
+      "size": 22440,
+      "sha256": "ab7bc93f097ca3a6de2fe1bff3decbc7aa6772e614e8b37375ec4d3a7b230a70",
+      "source": "owner DF217 zarr-python fixture gz"
+    },
+    {
+      "file": "zarr-half.bin",
+      "size": 3200,
+      "sha256": "3458eca5a6045e1a7e80aa4d22b6291687921940eb28410d2cebe11fa12dd5c2",
+      "source": "owner DF217 zarr-python fixture half"
+    },
+    {
+      "file": "zarr-plain.bin",
+      "size": 12600,
+      "sha256": "3ba6b5ea7adadd97fbf92efd8697661cf13f4dfd58edf9e7f735026db0ab71ed",
+      "source": "owner DF217 zarr-python fixture plain"
+    },
+    {
+      "file": "zarr-scalar.bin",
+      "size": 4,
+      "sha256": "e8a4b2ee7ede79a3afb332b5b6cc3d952a65fd8cffb897f5d18016577c33d7cc",
+      "source": "owner DF217 zarr-python fixture scalar"
+    },
+    {
+      "file": "zarr-sharded.bin",
+      "size": 12800,
+      "sha256": "2ae5ff0f2894a36f849c5a93721bf823aab942ac738de7f005a52b014dd867ce",
+      "source": "owner DF217 zarr-python fixture sharded"
+    },
+    {
+      "file": "air-int16-0.bin",
+      "size": 678400,
+      "sha256": "85ac5ec0e518c9c24688b5da321b35e0873ca01f78cfe0cf16fc6fd0d1ee86d9",
+      "source": "actual Xarray air_temperature.nc packed int16 time 0:256"
+    },
+    {
+      "file": "air-f32-0.bin",
+      "size": 678400,
+      "sha256": "e62bc4d0617411de6db02ea6bb360926d4cbd975427cf4d4a55b7764db97885b",
+      "source": "actual air temperature physical values time 0:128"
+    },
+    {
+      "file": "air-int16-1.bin",
+      "size": 678400,
+      "sha256": "950b0f4dc5bc60e7801a34fb08dd1c5cb4ddf8f4ca3a5515fafe3410d3c949ba",
+      "source": "actual Xarray air_temperature.nc packed int16 time 700:956"
+    },
+    {
+      "file": "air-f32-1.bin",
+      "size": 678400,
+      "sha256": "7594531191a995e3483cee6d9759808eaf271d090f351f92f382fa893af67d9a",
+      "source": "actual air temperature physical values time 700:828"
+    },
+    {
+      "file": "air-int16-2.bin",
+      "size": 678400,
+      "sha256": "bce91ffbb40e227116f959833fe4f64f8ea37dea07f01c391d1851c0eb759af1",
+      "source": "actual Xarray air_temperature.nc packed int16 time 1400:1656"
+    },
+    {
+      "file": "air-f32-2.bin",
+      "size": 678400,
+      "sha256": "8bdf97aa39db145b938815df4af2edd20d44ff0d12d15de513d3814a5a374096",
+      "source": "actual air temperature physical values time 1400:1528"
+    },
+    {
+      "file": "air-int16-3.bin",
+      "size": 678400,
+      "sha256": "7fba9c76706a73e3501a53d6453744b2e72789c578097c1a51de320144fe1451",
+      "source": "actual Xarray air_temperature.nc packed int16 time 2200:2456"
+    },
+    {
+      "file": "air-f32-3.bin",
+      "size": 678400,
+      "sha256": "b2120d907a513751f72cbc4c981422c56b732d076445a015192871cb232e01b8",
+      "source": "actual air temperature physical values time 2200:2328"
+    },
+    {
+      "file": "air-timeseries.bin",
+      "size": 678400,
+      "sha256": "34051a1e6fb1cc7016ba05e0ce9b0bed87d799f430de95ef10b35ca16d01f864",
+      "source": "actual air temperature reordered into point-local time series"
+    },
+    {
+      "file": "actual-vector-0.bin",
+      "size": 524288,
+      "sha256": "7ee39f9ecb722c8824850a79d9fd1b6a34e0a339e345caa5f6c10d1341574218",
+      "source": "vectors.bin study1939 offset 0"
+    },
+    {
+      "file": "actual-vector-1.bin",
+      "size": 524288,
+      "sha256": "9e575fde184cd84c4142631af84b2eee3aad9622d019b644bca2ff7ee68177f8",
+      "source": "vectors.bin study1939 offset 2097152"
+    },
+    {
+      "file": "actual-vector-2.bin",
+      "size": 524288,
+      "sha256": "5c9dcd95414d1b2e8845241e788fcb02c562736228b6b0f1f8fefebfa72903dd",
+      "source": "vectors.bin study1939 offset 6291456"
+    },
+    {
+      "file": "actual-vector-3.bin",
+      "size": 524288,
+      "sha256": "736f672bb9c26675b1c4e88a676c86ccc600281955f759a646f51f7d5a741ee3",
+      "source": "vectors.bin study1939 offset 10485760"
+    },
+    {
+      "file": "actual-weight-0-0.bin",
+      "size": 524288,
+      "sha256": "91535b89550711c8f6ba2fc816c11fd539e441b3d48662072f882ef193a379c2",
+      "source": "deepseek-v3-797.safetensors lm_head.weight BF16"
+    },
+    {
+      "file": "actual-weight-0-1.bin",
+      "size": 524288,
+      "sha256": "29d97b576d8044d7071f656107cbd33482972579306cabf0963a9857504d5ec4",
+      "source": "deepseek-v3-797.safetensors model.embed_tokens.weight BF16"
+    },
+    {
+      "file": "actual-weight-1-0.bin",
+      "size": 524288,
+      "sha256": "6bd72f2c9a6c726471b8eba2214cd6dc69a61a1228c0a370deb7b7a781359bd2",
+      "source": "deepseek-v3.1-tiny.safetensors lm_head.weight BF16"
+    },
+    {
+      "file": "actual-weight-1-1.bin",
+      "size": 524288,
+      "sha256": "d0bcf29d3ca505e028d9707f05251934e579eb617d0b19d955f774a263ccfa9b",
+      "source": "deepseek-v3.1-tiny.safetensors model.embed_tokens.weight BF16"
+    },
+    {
+      "file": "actual-weight-1-2.bin",
+      "size": 393216,
+      "sha256": "3a57b431233c671ecab80be1cb1bb1d75113d11a62fd5ce1cfbfccc9ab57962b",
+      "source": "deepseek-v3.1-tiny.safetensors model.layers.0.self_attn.kv_b_proj.weight BF16"
+    }
+  ]
+}
