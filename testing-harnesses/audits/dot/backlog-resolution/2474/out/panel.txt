@@ -1,0 +1,12 @@
+=== RUN   TestBacklogProtectedGenerationPlan2474
+    regression_test.go:151: actual native data pack a9e74a992def7e73f86df82074aed90240cdf8ff90707bb9f152cdb4ff1afc02 records=8
+    regression_test.go:151: actual native data pack e89f9e8186f82c156a0aac75dc9c9fd8b470b3e5320d3397ee6d81ffe606e159 records=8
+    regression_test.go:221: stage=old-degraded minimal=false exactPlan=true roots=7 files=12 omittedPack=1/524912 omittedFile=0/0 materializedBytes=2256369 helperBytes=1285002 fullBytes=2781281 fullHelper=1382453
+    regression_test.go:221: stage=old-degraded minimal=true exactPlan=true roots=7 files=11 omittedPack=1/524912 omittedFile=1/2245097 materializedBytes=11272 helperBytes=50629 fullBytes=2781281 fullHelper=1382453
+    regression_test.go:223: stage=old-degraded generation=1 journal=45 roots=7 buckets=2 source_domains=2 restored_bytes=2781281 helper_bytes=1382453 plan_bytes=2008
+    regression_test.go:221: stage=fresh minimal=false exactPlan=true roots=11 files=15 omittedPack=2/1049824 omittedFile=0/0 materializedBytes=2526800 helperBytes=976166 fullBytes=3576624 fullHelper=2025990
+    regression_test.go:221: stage=fresh minimal=true exactPlan=true roots=11 files=14 omittedPack=2/1049824 omittedFile=1/2511245 materializedBytes=15555 helperBytes=58662 fullBytes=3576624 fullHelper=2025990
+    regression_test.go:223: stage=fresh generation=2 journal=57 roots=11 buckets=3 source_domains=3 restored_bytes=3576624 helper_bytes=2025990 plan_bytes=2803
+    regression_test.go:233: old_generation=1 old_roots=7 fresh_generation=2 fresh_roots=11 live_changes=[bucket:alpha: commitment 48cbdc39c9e125f6, the plan's 7a7674b343b1e2f3 bucket alpha lifecycle: sha256:87706ab90ab3, the plan's sha256:22b983e90239]
+--- PASS: TestBacklogProtectedGenerationPlan2474 (0.44s)
+PASS

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogRingLocalRepair2475
+    regression_test.go:267: ring matrix all=4096 rankFull=1582 easyRepair=1582 successByErasure=[1 12 66 214 435 534 320 0 0 0 0 0 0] allByErasure=[1 12 66 220 495 792 924 792 495 220 66 12 1] maxSequentialRounds=6
+=== RUN   TestBacklogRingLocalRepair2475/16
+    regression_test.go:355: pack=1049744 geometry=nativeRS6+2 width=176128 physicalPayload=1409024 dataAllocated=1409024 proofBytes=11264 proofAllocated=11264 readLen=4096 cases=21 helperBytes=516096 helperReads=126 maxRound=1 wall=3.170037ms
+    regression_test.go:355: pack=1049744 geometry=nativeRS6+2 width=176128 physicalPayload=1409024 dataAllocated=1409024 proofBytes=11264 proofAllocated=11264 readLen=176128 cases=21 helperBytes=22192128 helperReads=126 maxRound=1 wall=49.236668ms
+    regression_test.go:355: pack=1049744 geometry=nativeRS6+6 width=176128 physicalPayload=2113536 dataAllocated=2113536 proofBytes=16896 proofAllocated=16896 readLen=4096 cases=21 helperBytes=516096 helperReads=126 maxRound=1 wall=1.570882ms
+    regression_test.go:355: pack=1049744 geometry=nativeRS6+6 width=176128 physicalPayload=2113536 dataAllocated=2113536 proofBytes=16896 proofAllocated=16896 readLen=176128 cases=21 helperBytes=22192128 helperReads=126 maxRound=1 wall=43.956715ms
+    regression_test.go:355: pack=1049744 geometry=ring6+6 width=176128 physicalPayload=2113536 dataAllocated=2113536 proofBytes=16896 proofAllocated=16896 readLen=4096 cases=21 helperBytes=286720 helperReads=70 maxRound=1 wall=614.989µs
+    regression_test.go:355: pack=1049744 geometry=ring6+6 width=176128 physicalPayload=2113536 dataAllocated=2113536 proofBytes=16896 proofAllocated=16896 readLen=176128 cases=21 helperBytes=12328960 helperReads=70 maxRound=1 wall=10.669842ms
+=== RUN   TestBacklogRingLocalRepair2475/64
+    regression_test.go:355: pack=4198736 geometry=nativeRS6+2 width=700416 physicalPayload=5603328 dataAllocated=5603328 proofBytes=44032 proofAllocated=44032 readLen=4096 cases=21 helperBytes=516096 helperReads=126 maxRound=1 wall=1.685956ms
+    regression_test.go:355: pack=4198736 geometry=nativeRS6+2 width=700416 physicalPayload=5603328 dataAllocated=5603328 proofBytes=44032 proofAllocated=44032 readLen=700416 cases=21 helperBytes=88252416 helperReads=126 maxRound=1 wall=185.193975ms
+    regression_test.go:355: pack=4198736 geometry=nativeRS6+6 width=700416 physicalPayload=8404992 dataAllocated=8404992 proofBytes=66048 proofAllocated=66048 readLen=4096 cases=21 helperBytes=516096 helperReads=126 maxRound=1 wall=1.446194ms
+    regression_test.go:355: pack=4198736 geometry=nativeRS6+6 width=700416 physicalPayload=8404992 dataAllocated=8404992 proofBytes=66048 proofAllocated=66048 readLen=700416 cases=21 helperBytes=88252416 helperReads=126 maxRound=1 wall=153.184339ms
+    regression_test.go:355: pack=4198736 geometry=ring6+6 width=700416 physicalPayload=8404992 dataAllocated=8404992 proofBytes=66048 proofAllocated=66048 readLen=4096 cases=21 helperBytes=286720 helperReads=70 maxRound=1 wall=703.182µs
+    regression_test.go:355: pack=4198736 geometry=ring6+6 width=700416 physicalPayload=8404992 dataAllocated=8404992 proofBytes=66048 proofAllocated=66048 readLen=700416 cases=21 helperBytes=49029120 helperReads=70 maxRound=1 wall=42.360801ms
+--- PASS: TestBacklogRingLocalRepair2475 (0.70s)
+    --- PASS: TestBacklogRingLocalRepair2475/16 (0.16s)
+    --- PASS: TestBacklogRingLocalRepair2475/64 (0.51s)
+PASS

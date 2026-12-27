@@ -1,0 +1,14 @@
+=== RUN   TestBacklogActualRemoteColdStage2473
+    regression_test.go:112: sourceOffload packs=2 verifiedBytes=2099488
+    regression_test.go:193: coldActual batch=0 budget=0 retained=0 fallbackCalls=53 fallbackLogical=3473408 retainedCalls=0 retainedLogical=0 remoteGET=7 remoteBytes=1049744 pageHits=249 coldBytes=384202 native=15 stageWall=1.094069932s
+    regression_test.go:193: coldActual batch=0 budget=524288 retained=524288 fallbackCalls=53 fallbackLogical=3473408 retainedCalls=0 retainedLogical=0 remoteGET=7 remoteBytes=1049744 pageHits=245 coldBytes=384202 native=15 stageWall=540.423283ms
+    regression_test.go:193: coldActual batch=0 budget=1048576 retained=1048576 fallbackCalls=53 fallbackLogical=3473408 retainedCalls=0 retainedLogical=0 remoteGET=7 remoteBytes=1049744 pageHits=249 coldBytes=384202 native=15 stageWall=548.095646ms
+    regression_test.go:193: coldActual batch=0 budget=2097152 retained=2097152 fallbackCalls=0 fallbackLogical=0 retainedCalls=53 retainedLogical=3473408 remoteGET=0 remoteBytes=0 pageHits=0 coldBytes=384202 native=15 stageWall=956.318931ms
+    regression_test.go:193: coldActual batch=1 budget=0 retained=0 fallbackCalls=53 fallbackLogical=3473408 retainedCalls=0 retainedLogical=0 remoteGET=6 remoteBytes=1049744 pageHits=238 coldBytes=360018 native=14 stageWall=608.185904ms
+    regression_test.go:193: coldActual batch=1 budget=524288 retained=524288 fallbackCalls=29 fallbackLogical=1900544 retainedCalls=24 retainedLogical=1572864 remoteGET=7 remoteBytes=1049744 pageHits=129 coldBytes=360018 native=14 stageWall=571.806542ms
+    regression_test.go:193: coldActual batch=1 budget=1048576 retained=1048576 fallbackCalls=0 fallbackLogical=0 retainedCalls=53 retainedLogical=3473408 remoteGET=0 remoteBytes=0 pageHits=0 coldBytes=360018 native=14 stageWall=564.671966ms
+    regression_test.go:193: coldActual batch=1 budget=2097152 retained=2097152 fallbackCalls=0 fallbackLogical=0 retainedCalls=53 retainedLogical=3473408 remoteGET=0 remoteBytes=0 pageHits=0 coldBytes=360018 native=14 stageWall=1.202750262s
+    regression_test.go:228: persistentWarm pass=0 actualGET=7 remoteBytes=1049744 diskHits=0 pageHits=242 stageWall=566.803208ms
+    regression_test.go:228: persistentWarm pass=1 actualGET=0 remoteBytes=0 diskHits=65 pageHits=253 stageWall=539.743557ms
+--- PASS: TestBacklogActualRemoteColdStage2473 (7.67s)
+PASS
