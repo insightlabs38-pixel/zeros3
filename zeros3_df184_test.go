@@ -931,7 +931,7 @@ func TestDF184View(t *testing.T) {
 		t.Fatal("delta sync is not served for one owner")
 	}
 	d, err := discoverZeroS3(cfg)
-	if err != nil || d.Owner == "" || d.DeltaSync || d.Pool > 0 || len(d.RootTransfer) > 0 || d.Capture == 0 || d.Volumes == nil {
+	if err != nil || d.Owner == "" || d.DeltaSync || d.Pool > 0 || !slices.Equal(d.RootTransfer, []string{"volume", "tree"}) || d.Capture == 0 || d.Volumes == nil {
 		t.Fatalf("%v %+v", err, d)
 	}
 

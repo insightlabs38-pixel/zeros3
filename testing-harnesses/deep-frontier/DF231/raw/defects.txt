@@ -1,0 +1,17 @@
+Planted defects in the DF231 code, each alone, against TestDF231OwnerTransfer (both subtests). 14 of 14 caught; 4 were caught only after
+cases were added (stage target, stage of another owner, takeover of an unowned root, mend), and one check was invalid at first:
+the rival's endpoint pointed at the server before the restart (fixed in the test).
+presence as the store's       an owner that has nothing at b learns that b holds 58 of 115 chunks
+no owner check on GET /root   another owner reads the root
+no possession rule on fetch   another owner fetches a chunk by digest: not refused
+no closure on a held GET      transfer: fetching 1 chunks from source: 404 NoSuchChunk
+stage list unfiltered         another owner lists 1 stages
+stage scope not checked       a stage of another owner's bucket: not refused
+stage target not checked      the owner stages a tree that is not its own: not refused
+stage not the owner's         another owner extends the team's stage: not refused
+stage bucket not claimed      the stage's bucket is not the owner's
+new root not claimed          the tree that came below the prefix is not the owner's
+existing root claimed         an import below the prefix claims a tree of the store
+mend by any digest            a mend below a prefix is the owner's only
+upload not counted as had     the destination still lacks 1 chunks after round 4
+(build) mend check removed    caught by the compiler (unused owner); then the test above

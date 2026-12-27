@@ -32647,6 +32647,7 @@ type Store struct {
 	views         views       // read sessions (section 16zx2)
 	tables        tableWork   // section 16zz2
 	ociScope      ociScope    // registries of owners (section 16zt)
+	ownHad        ownHad      // what owners had of volumes and trees (section 16zn, DF231)
 	facts         factsLog
 	selOnce       sync.Once
 	selSem        chan struct{}
@@ -92129,11 +92130,12 @@ func (srv *Server) handleBulkNegotiate(w http.ResponseWriter, r *http.Request, r
 	}
 	missing := make([]bulkRecord, 0)
 	var total int64
+	have := srv.store.ownPresent(ownScope(r)) // below an owner's prefix: what it has had (DF231)
 	for _, rec := range recs {
 		if rec.dup {
 			continue
 		}
-		if _, err := srv.store.casStatOrVirtual(rec.sum); err != nil {
+		if _, err := srv.store.casStatOrVirtual(rec.sum); err != nil || ownScope(r) != nil && !have(rec.sum, int64(rec.length)) {
 			missing = append(missing, rec)
 			total += int64(rec.length)
 		}
@@ -92156,6 +92158,10 @@ func (srv *Server) handleBulkNegotiate(w http.ResponseWriter, r *http.Request, r
 func (srv *Server) handleBulkFetch(w http.ResponseWriter, r *http.Request, rawPath string, check payloadCheck) {
 	recs, ok := readBulkDescriptors(w, r, rawPath, check, bulkKindFetch, bulkBatchLimits)
 	if !ok {
+		return
+	}
+	if err := srv.store.ownChunks(ownScope(r), recs); err != nil { // below an owner's prefix: what it has had (DF231)
+		writeSyncError(w, http.StatusNotFound, "NoSuchChunk", err.Error())
 		return
 	}
 	var total int64
@@ -92253,6 +92259,10 @@ func (srv *Server) handleBulkUpload(w http.ResponseWriter, r *http.Request, rawP
 	batch := srv.store.newArrivalSink(r.ContentLength)
 	defer batch.Abort()
 	var chunks int
+	var got map[[32]byte]int64 // below an owner's prefix: what it sent (DF231)
+	if ownScope(r) != nil {
+		got = map[[32]byte]int64{}
+	}
 	for {
 		rec, err := br.next(scratch)
 		if err == io.EOF {
@@ -92266,6 +92276,9 @@ func (srv *Server) handleBulkUpload(w http.ResponseWriter, r *http.Request, rawP
 		if err := batch.Put(rec.sum, rec.payload); err != nil {
 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 			return
+		}
+		if got != nil {
+			got[rec.sum] = int64(len(rec.payload))
 		}
 		chunks++
 	}
@@ -92292,6 +92305,7 @@ func (srv *Server) handleBulkUpload(w http.ResponseWriter, r *http.Request, rawP
 		return
 	}
 	fireTestHook(hookAfterChunksPublished)
+	srv.store.ownGot(ownScope(r), got)
 	writeSyncJSON(w, http.StatusOK, syncBulkUploadResponse{Chunks: chunks, Bytes: int64(br.sum)})
 }
 
@@ -220455,7 +220469,8 @@ func parseRootCursor(x string) (*rootCursor, error) {
 // rootMissingMax of them it stops and says where. Nodes that base, a complete generation, has too are complete and
 // not walked; what the walk finds present is pinned for the caller's operation. What lies before from is not looked
 // at again, so only a walk without from that finds nothing says that the generation is complete.
-func (s *Store) rootMissing(r, base *bundleRoot, from *rootCursor) (out []chunkSum, next *rootCursor, err error) {
+func (s *Store) rootMissing(r, base *bundleRoot, from *rootCursor, o *owner) (out []chunkSum, next *rootCursor, err error) {
+	have := s.ownPresent(o) // for an owner: what it has had (DF231)
 	var mine, theirs [256]map[[32]byte]volRef
 	add := func(l *[256]map[[32]byte]volRef, refs []volRef) {
 		for _, ref := range refs {
@@ -220480,10 +220495,10 @@ func (s *Store) rootMissing(r, base *bundleRoot, from *rootCursor) (out []chunkS
 		if seen[c.sum] {
 			return
 		}
-		if seen[c.sum] = true; s.knownPresent(c.sum, int(c.n)) {
+		if seen[c.sum] = true; have(c.sum, c.n) {
 			return
 		}
-		if !node && s.authMay() { // not a node: what lies below one is found by reading it here
+		if !node && o == nil && s.authMay() { // not a node: what lies below one is found by reading it here
 			if at, ok := s.authVirtualIndex()[c.sum]; ok && at.ln == c.n {
 				made = append(made, rootVirtual{c, at})
 				return
@@ -220533,7 +220548,7 @@ func (s *Store) rootMissing(r, base *bundleRoot, from *rootCursor) (out []chunkS
 			held := slices.Clone(walk[lo:min(lo+batch, len(walk))])
 			held = slices.DeleteFunc(held, func(ref volRef) bool {
 				missing(chunkSum{ref.sum, int64(ref.n)}, true)
-				return !s.knownPresent(ref.sum, int(ref.n))
+				return !have(ref.sum, int64(ref.n))
 			})
 			load(held, func(ref volRef, p volParsed, perr error) {
 				add(&mine, p.nodes)
@@ -220541,7 +220556,7 @@ func (s *Store) rootMissing(r, base *bundleRoot, from *rootCursor) (out []chunkS
 					return
 				}
 				var be *volBaseError
-				if errors.As(perr, &be) && !s.knownPresent(be.base.sum, int(be.base.n)) {
+				if errors.As(perr, &be) && !have(be.base.sum, int64(be.base.n)) {
 					perr = nil // the patch is here, its base is not
 					missing(chunkSum{be.base.sum, int64(be.base.n)}, true)
 				}
@@ -220621,6 +220636,11 @@ type RootOffer struct {
 // RootImport publishes r if the store holds all of it, and otherwise says what it lacks. as, when set, is the new ID
 // under which r becomes generation 1, and from the Next of the answer before.
 func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as, from string) (res RootOffer, err error) {
+	return s.rootImport(raw, base, baseCommit, as, from, nil)
+}
+
+// rootImport is RootImport for an owner, or for the store if o is nil.
+func (s *Store) rootImport(raw []byte, base uint64, baseCommit [32]byte, as, from string, o *owner) (res RootOffer, err error) {
 	if s.sharedOpen {
 		return res, errors.New("volume: the store is open read-only")
 	}
@@ -220661,9 +220681,9 @@ func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as, fro
 			return res, err
 		}
 	}
-	miss, next, err := s.rootMissing(r, br, at)
+	miss, next, err := s.rootMissing(r, br, at, o)
 	if err == nil && len(miss) == 0 && (at != nil || next != nil) {
-		miss, next, err = s.rootMissing(r, br, nil)
+		miss, next, err = s.rootMissing(r, br, nil, o)
 	}
 	if err != nil {
 		return res, err
@@ -220785,7 +220805,7 @@ func (srv *Server) handleRoot(w http.ResponseWriter, r *http.Request, rawQuery s
 	}
 	q := parseVolQuery(rawQuery, "volume", "tree", "generation", "hold", "base", "base_commitment", "as", "from")
 	gen, base := uint64(q.num("generation", false)), uint64(q.num("base", false))
-	err := q.err
+	err, o := q.err, ownScope(r)
 	switch {
 	case err != nil:
 	case r.Method == http.MethodGet:
@@ -220794,11 +220814,17 @@ func (srv *Server) handleRoot(w http.ResponseWriter, r *http.Request, rawQuery s
 			k, id = fileTreeKind, q.q.Get("tree")
 		}
 		var root *bundleRoot
+		if err = s.ownHas(o, k.name(), id, k.none); err != nil {
+			break
+		}
 		if root, err = s.typedRoot(k, id, gen); err != nil {
 			break
 		}
 		if token := q.q.Get("hold"); token != "" {
 			if err = s.holdRoot(root, token); err != nil {
+				break
+			}
+			if err = s.ownTook(o, k, id, root.gen); err != nil { // what a transfer then fetches (DF231)
 				break
 			}
 		}
@@ -220819,7 +220845,10 @@ func (srv *Server) handleRoot(w http.ResponseWriter, r *http.Request, rawQuery s
 			}
 		}
 		var res RootOffer
-		if res, err = s.RootImport(body, base, bc, q.q.Get("as"), q.q.Get("from")); err == nil {
+		if err = s.ownRootIn(o, body, q.q.Get("as"), base); err != nil {
+			break
+		}
+		if res, err = s.rootImport(body, base, bc, q.q.Get("as"), q.q.Get("from"), o); err == nil {
 			writeSyncJSON(w, http.StatusOK, res)
 			return
 		}
@@ -220898,13 +220927,26 @@ func keepRootHold(cfg syncClientConfig, q url.Values) func() {
 	return keepHeld(cfg, q.Get("hold"), func() { rootCall(cfg, http.MethodGet, q, nil, nil) })
 }
 
+// discoverRootPeer asks an end of a transfer what it offers. An owner's prefix has no delta sync, and moves chunks by the bulk
+// paths only (DF231).
+func discoverRootPeer(cfg syncClientConfig) (syncDiscoveryResponse, error) {
+	d, err := discoverZeroS3(cfg)
+	if err != nil || d.Owner == "" {
+		return discoverZeroS3Sync(cfg)
+	}
+	if _, ok := bulkCapsOf(d); !ok {
+		return d, errors.New("the owner's prefix offers no bulk transfer of chunks")
+	}
+	return d, nil
+}
+
 // transferRoot brings one generation to the destination, sending only the chunks that it says it lacks.
 func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
-	sd, err := discoverZeroS3Sync(cfg.Source)
+	sd, err := discoverRootPeer(cfg.Source)
 	if err != nil {
 		return res, fmt.Errorf("source: %w", err)
 	}
-	dd, err := discoverZeroS3Sync(cfg.Dest)
+	dd, err := discoverRootPeer(cfg.Dest)
 	if err != nil {
 		return res, fmt.Errorf("destination: %w", err)
 	}
@@ -268071,6 +268113,13 @@ func (srv *Server) handleRootCheck(w http.ResponseWriter, r *http.Request, rawQu
 	if q.err == nil && root.ID == "" {
 		q.err = fmt.Errorf("%w: name a volume, tree or snapshot", errVolumeArgument)
 	}
+	if q.err == nil { // below an owner's prefix, of its roots (DF231)
+		q.err = s.ownHas(ownScope(r), root.Kind, root.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree, "snapshot": errNoSuchSnapshot}[root.Kind])
+	}
+	if errors.Is(q.err, errNoSuchSnapshot) {
+		writeSnapshotLookupError(w, q.err)
+		return
+	}
 	if q.err != nil {
 		writeVolumeError(w, q.err)
 		return
@@ -268143,6 +268192,7 @@ func (srv *Server) handleRootMend(w http.ResponseWriter, r *http.Request, check 
 	h := &packHandles{} // as a verification reads: what a protection set could still decode counts as damaged
 	defer h.close()
 	scratch := make([]byte, maxSyncChunkBytes)
+	o := ownScope(r)
 	for {
 		rec, err := br.next(scratch)
 		if err == io.EOF {
@@ -268150,6 +268200,10 @@ func (srv *Server) handleRootMend(w http.ResponseWriter, r *http.Request, check 
 		}
 		if err != nil {
 			writeBulkParseError(w, err)
+			return
+		}
+		if o != nil && !s.ownHadIt(o, rec.sum, int64(len(rec.payload))) { // only what the owner has had (DF231)
+			writeSyncError(w, http.StatusNotFound, "NoSuchChunk", fmt.Sprintf("chunk %x is not the owner's", rec.sum))
 			return
 		}
 		s.mpin(rec.sum)
@@ -270095,7 +270149,8 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 //
 // Requests below /_zeros3/owner/NAME (or its ID) see one owner only: its roots exist, others do not, and what is made there is the
 // owner's. The prefix is part of the signed path. ownerOps lists what is served there; all else is refused, in particular
-// whatever takes or tells digests of content. This narrows what the store's one credential reaches. It is no access control:
+// whatever takes or tells digests of content, except by what the owner has had (registries, DF220; volumes, trees and their
+// chunks between servers, DF231). This narrows what the store's one credential reaches. It is no access control:
 // the same credential reaches everything without the prefix.
 //
 // Life. Buckets live in the store's one namespace, so an owner with buckets is attached to a store. A checkpoint records one
@@ -271912,6 +271967,10 @@ var ownerOps = map[string]bool{
 	// action caches (16zf2) as registries are, and package sets (16zj7) of the owner's trees (DF223)
 	"GET " + zeros3ActionsPath: true, "POST " + zeros3ActionsPath: true, "POST " + zeros3PackagesPath: true,
 	"GET " + zeros3PackagesPath + "/show": true, "GET " + zeros3PackagesPath + "/verify": true, "GET " + zeros3PackagesPath + "/diff": true, "GET " + zeros3PackagesPath + "/export": true,
+	// typed roots between servers and their chunks, by what the owner has had, and stages of its buckets and roots (DF231)
+	"GET " + zeros3RootPath: true, "POST " + zeros3RootPath: true, "DELETE " + zeros3RootPath: true, "GET " + zeros3RootCheckPath: true, "POST " + zeros3RootMendPath: true,
+	"POST " + zeros3BulkNegotiatePath: true, "POST " + zeros3BulkFetchPath: true, "POST " + zeros3BulkUploadPath: true,
+	"GET " + zeros3StagePath: true, "POST " + zeros3StagePath: true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -272229,11 +272288,214 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 	return s.ownCapture(o, &CaptureRequest{Series: series, Members: c.Members})
 }
 
+// ---- one owner's typed roots between servers (DF231)
+//
+// A volume or a tree goes from one running server to another by what the destination lacks (section 16zd): the destination walks
+// the root and names the chunks and map nodes it has not got, and the client fetches those from the source and uploads them. Below
+// an owner's prefix both ends answer for the owner, by DF220's rule (ociScope): no answer tells or gives content by a digest that
+// the owner has not had. What an owner has had, here, are the map nodes and chunks of its own generations that this process looked
+// at, and those it sent with their bytes. So:
+//   - GET /root gives only the owner's generations; with hold, that generation's closure becomes the owner's to fetch.
+//   - POST /root takes a root that is the owner's, or new and then claimed for it before anything is stored (the row first, as
+//     ownClaims does). What the walk finds present is what the store has and the owner has had: the base generation's closure, and
+//     what it uploaded. Chunks that the store holds for others are named missing, sent, and stored once as always.
+//   - The bulk paths negotiate, fetch and upload under the same rule; an upload is the owner's from then on.
+//   - /root/check and /root/mend name the owner's roots, and mend only chunks it has had.
+// Nothing is persisted: after a restart an owner sends again what it had sent, and the store keeps one copy. A digest that the owner
+// once had and that was collected since is answered as missing, which says only that it is gone.
+
+const ownHadMost = 1 << 22 // digests remembered for one owner (some 160 MiB); past this the owner starts again from its roots
+
+type ownHad struct {
+	mu   sync.Mutex
+	by   map[string]map[[32]byte]int64 // owner ID: digests and lengths
+	took map[string]uint64             // owner ID, kind and root: the generation whose closure was added last
+}
+
+// ownTook adds the closure of one of the owner's generations: what the owner has had. Of a root added before, only what the
+// generation has that the last one added has not.
+func (s *Store) ownTook(o *owner, k *rootKind, id string, gen uint64) error {
+	if o == nil {
+		return nil
+	}
+	r, err := s.typedRoot(k, id, gen)
+	if err != nil {
+		return err
+	}
+	x := &s.ownHad
+	key := o.id + "/" + k.name() + "/" + id
+	x.mu.Lock()
+	last, seen := x.took[key], x.by[o.id]
+	x.mu.Unlock()
+	if seen != nil && last == r.gen {
+		return nil
+	}
+	var base *bundleRoot
+	if seen != nil && last != 0 {
+		base, _ = s.typedRoot(k, id, last) // gone: the whole closure
+	}
+	var l []bundleChunkDesc
+	if r.vol != nil {
+		var b *VolumeRoot
+		if base != nil && base.vol.geo == r.vol.geo {
+			b = base.vol
+		}
+		l, err = s.volNeeds(r.vol, b)
+	} else {
+		var b *FileTreeRoot
+		if base != nil {
+			b = base.tree
+		}
+		l, err = s.ftNeeds(r.tree, b)
+	}
+	if err != nil {
+		return err
+	}
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	m := x.got(o)
+	for _, c := range l {
+		m[c.sha] = int64(c.length)
+	}
+	if x.took == nil {
+		x.took = map[string]uint64{}
+	}
+	x.took[key] = r.gen
+	return nil
+}
+
+// got is the owner's map, under x.mu; a full one starts again.
+func (x *ownHad) got(o *owner) map[[32]byte]int64 {
+	if x.by == nil {
+		x.by = map[string]map[[32]byte]int64{}
+	}
+	m := x.by[o.id]
+	if m == nil || len(m) >= ownHadMost {
+		m = map[[32]byte]int64{}
+		x.by[o.id] = m
+		for k := range x.took {
+			if strings.HasPrefix(k, o.id+"/") {
+				delete(x.took, k)
+			}
+		}
+	}
+	return m
+}
+
+// ownGot notes chunks that the owner sent with their bytes.
+func (s *Store) ownGot(o *owner, sums map[[32]byte]int64) {
+	if o == nil || len(sums) == 0 {
+		return
+	}
+	x := &s.ownHad
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	m := x.got(o)
+	for sum, n := range sums {
+		m[sum] = n
+	}
+}
+
+// ownPresent reports whether the owner has had a chunk and the store still has it. For a nil owner, whether the store has it.
+func (s *Store) ownPresent(o *owner) func(sum [32]byte, n int64) bool {
+	if o == nil {
+		return func(sum [32]byte, n int64) bool { return s.knownPresent(sum, int(n)) }
+	}
+	return func(sum [32]byte, n int64) bool { return s.ownHadIt(o, sum, n) && s.knownPresent(sum, int(n)) }
+}
+
+// ownHadIt reports whether the owner has had a chunk, whether the store still has it or not.
+func (s *Store) ownHadIt(o *owner, sum [32]byte, n int64) bool {
+	x := &s.ownHad
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	had, ok := x.by[o.id][sum]
+	return ok && had == n
+}
+
+// ownRootIn checks a root offered below an owner's prefix, and claims a new one for the owner. A root that exists is the
+// owner's, or does not exist for it. A base is the owner's generation: its closure is what the owner has had.
+func (s *Store) ownRootIn(o *owner, raw []byte, as string, base uint64) error {
+	if o == nil {
+		return nil
+	}
+	r, err := parseTypedRoot(raw)
+	if err != nil {
+		return err
+	}
+	id := cmp.Or(as, r.id)
+	if s.ownHas(o, r.kind.name(), id, r.kind.none) == nil {
+		if base != 0 {
+			return s.ownTook(o, r.kind, id, base)
+		}
+		return nil
+	}
+	if base != 0 || s.ownLive(ownKey{r.kind.name(), id}, nil) {
+		return r.kind.none // another's, or not to be had
+	}
+	return s.ownClaims([]ownClaim{{o, ownKey{r.kind.name(), id}}})
+}
+
+// ownChunks checks the digests of a bulk request below an owner's prefix: fetch and mend only what the owner has had.
+func (s *Store) ownChunks(o *owner, recs []bulkRecord) error {
+	if o == nil {
+		return nil
+	}
+	have := s.ownPresent(o)
+	for _, rec := range recs {
+		if !have(rec.sum, int64(rec.length)) {
+			return fmt.Errorf("chunk %x: %w", rec.sum, errNoSuchKey)
+		}
+	}
+	return nil
+}
+
+// ownStage checks a stage request below an owner's prefix. A stage is the owner's when its bucket is.
+func (s *Store) ownStage(o *owner, q *StageRequest) error {
+	if o == nil {
+		return nil
+	}
+	mine := s.ownHas(o, "bucket", stagePrefix+q.Stage, errNoSuchStage) == nil
+	if q.Op == "create" {
+		if !mine && s.HeadBucket(stagePrefix+q.Stage) == nil {
+			return errNoSuchStage
+		}
+		for _, x := range q.Scopes {
+			if b, _, err := parseS3DirURI(x); err == nil && s.ownHas(o, "bucket", b, errNoSuchBucket) != nil {
+				return fmt.Errorf("%w: %s", errNoSuchBucket, b)
+			}
+		}
+		return nil
+	}
+	if !mine {
+		return errNoSuchStage
+	}
+	if q.From != "" && s.ownHas(o, "snapshot", q.From, errNoSuchSnapshot) != nil {
+		return errNoSuchSnapshot
+	}
+	if x := q.Root; x != nil {
+		k := ownRootKind(x.Kind)
+		if k == nil {
+			return nil // refused by the operation
+		}
+		if err := s.ownHas(o, x.Kind, x.Target, k.none); err != nil {
+			return err
+		}
+		if x.Staged != "" && s.ownHas(o, x.Kind, x.Staged, k.none) != nil {
+			return k.none
+		}
+	}
+	return nil
+}
+
 // ownDiscovery leaves of a server's capabilities what is served for a single owner.
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Actions: d.Actions, Packages: d.Packages, Changes: d.Changes, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Actions: d.Actions, Packages: d.Packages, Changes: d.Changes, Owners: d.Owners, Owner: name,
+		// DF231: typed roots between servers, their chunks by the owner's possession, and stages
+		RootTransfer: slices.DeleteFunc(slices.Clone(d.RootTransfer), func(k string) bool { return k != volumeKind.name() && k != fileTreeKind.name() }),
+		BulkProtocol: d.BulkProtocol, MaxBulkChunks: d.MaxBulkChunks, MaxBulkBytes: d.MaxBulkBytes, Stage: d.Stage}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -293087,6 +293349,8 @@ type StageRequest struct {
 	Root *StageRoot `json:"root,omitempty"` // root: Kind, Target, and Staged if it is there already
 
 	Prepared string `json:"prepared,omitempty"` // commit: only if this is what check reported
+
+	own *owner // below an owner's prefix: the stage's bucket is made the owner's (DF231)
 }
 
 // StageReport is the answer.
@@ -293609,7 +293873,11 @@ func (s *Store) stageCreate(q StageRequest) (*StageReport, error) {
 			r.Snapshots = append(r.Snapshots, r.Scopes[i].Base)
 		}
 		s.stageShut(r.ID, false)
-		if err := s.CreateBucket(stagePrefix + r.ID); err != nil {
+		mk := s.CreateBucket
+		if q.own != nil { // the row first, then the bucket (DF231)
+			mk = func(name string) error { return s.ownCreateBucket(q.own, name) }
+		}
+		if err := mk(stagePrefix + r.ID); err != nil {
 			return nil, err
 		}
 		fireTestHook(hookStageStep)
@@ -294409,7 +294677,7 @@ func (srv *Server) handleStage(w http.ResponseWriter, r *http.Request, rawQuery 
 	if !ok {
 		return
 	}
-	s := srv.store
+	s, o := srv.store, ownScope(r)
 	q := parseVolQuery(rawQuery, "stage", "changes", "after")
 	id, changes := q.q.Get("stage"), q.flag("changes")
 	var res any
@@ -294419,9 +294687,13 @@ func (srv *Server) handleStage(w http.ResponseWriter, r *http.Request, rawQuery 
 	case r.Method == http.MethodGet && id == "":
 		var l []*StageReport
 		l, err = s.Stages()
+		l = slices.DeleteFunc(l, func(x *StageReport) bool { return s.ownHas(o, "bucket", x.Bucket, errNoSuchStage) != nil }) // an owner's (DF231)
 		res = map[string]any{"stages": l}
 	case r.Method == http.MethodGet:
 		var rec *StageRecord
+		if err = s.ownHas(o, "bucket", stagePrefix+id, errNoSuchStage); err != nil {
+			break
+		}
 		if rec, err = s.stageLoad(id); err != nil {
 			break
 		}
@@ -294441,7 +294713,10 @@ func (srv *Server) handleStage(w http.ResponseWriter, r *http.Request, rawQuery 
 	case r.Method == http.MethodPost && rawQuery == "":
 		var req StageRequest
 		if err = volJSON(body, &req); err == nil {
-			res, err = s.StageDo(r.Context(), req)
+			if err = s.ownStage(o, &req); err == nil {
+				req.own = o
+				res, err = s.StageDo(r.Context(), req)
+			}
 		}
 	default:
 		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown stage operation or method")

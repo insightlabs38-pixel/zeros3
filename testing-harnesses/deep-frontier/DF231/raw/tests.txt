@@ -1,0 +1,9 @@
+Own slice, engine blob adfb43b8181d16967efdaa158025f78a80884fbf (working tree of research/df231 before the peer merge). Host 4 vCPU, Go 1.27.5.
+normal: go test -count=1 -run '^(TestDF231OwnerTransfer|TestDF163Transfer|TestDF163TransferRefusals|TestDF179GroupLifecycle|TestDF180Lifecycle|
+  TestDF180Interrupted|TestDF181CheckAndMend|TestDF181Replica|TestDF181SnapshotTransfer|TestDF184Life|TestDF184View|TestDF206Life|TestDF206Crash|
+  TestDF206Roots|TestDF206Refused|TestDF223GroupOwners)$'   ok 10.7 s (16 tests: the new one; transfer, capture, pool, replica paths whose walk
+  now takes a presence rule; owners and their discovery; stages; the owner registry by possession)
+  first run: TestDF184View failed on its assertion that an owner's discovery announces no root transfer, which is now served on purpose;
+  the assertion now requires exactly volume and tree (snapshots stay refused). Rerun ok.
+retire-all: ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run '^(TestDF231OwnerTransfer|TestDF163Transfer|TestDF206Roots|TestDF184View)$'   ok 5.2 s
+race: go test -race -count=1 -run '^TestDF231OwnerTransfer$'   ok (145 s with the race build)

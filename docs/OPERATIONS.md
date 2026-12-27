@@ -2677,7 +2677,12 @@ zeros3 volume create -endpoint "$URL/_zeros3/owner/shop" -size 10G
   are made. Imported and transferred roots have none until adopted. A bucket that is deleted and made again is a new one, without owner.
 - **Moving roots:** `adopt -from OTHER` takes them over, `release` gives them up. If `adopt -from` is interrupted, run it again.
 - **Below the prefix** S3 works as usual, and of zeros3's commands `volume`, `snapshot create|list|show|delete|export`, `capture`, `compose`, `append`, `archive create`, `stream`, `owner show` and
-  `sync` (which sends whole objects there). Not `replicate`, `fork`, `snapshot restore`, `transfer`, `replica`, `pool`, `gocache`, `repair`: use the store's own address.
+  `sync` (which sends whole objects there), `stage` (a stage of the owner's buckets and roots is the owner's), and `transfer -volume|-tree` between two owners' prefixes,
+  on one server or two (DF231). Not `replicate`, `fork`, `snapshot restore`, `transfer -snapshot`, `replica`, `pool`, `gocache`, `repair`: use the store's own address.
+- **A transfer between prefixes tells nothing of the store.** Each end answers for the owner: a chunk counts as there only if the owner has had it, as part of a
+  generation of its own that the server looked at or as bytes it sent, so content that the store keeps for others is sent again (and stored once). The first
+  transfer of a tree into a store that already holds its files for others therefore costs the whole tree (207 MB against 8.6 MB in raw/lab.txt of DF231);
+  later generations cost what changed, as at the store's address. After a restart an owner sends again what it had sent but not published.
 - **It is not access control.** The same credential reaches everything without the prefix. Do not give it to anybody who must not see the rest.
 
 Taking an owner out of a store, and putting it into this or another one:
