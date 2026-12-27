@@ -1010,6 +1010,15 @@ Manifests are the leaves of a two-level tree, sorted by partition and age and bo
 Partitions are proven from footers. Columns are matched by field number, or by name through a mapping that the table keeps; a name that old files may mean differently cannot come back.
 Changes are planned while the tree's writer is held, on the head that they follow. The REST catalog turns the commit of another engine into such a change: it compares manifests, takes the files over by reference and keeps the snapshot's identity.
 
+### Arrays
+
+An array collection (section 16zz3, DF217) is a Zarr hierarchy, format 3, kept as a file tree: zarr.json files and chunks under their keys. One generation is one version of every node, proven by the root's commitment, and
+readers of Zarr read it under the tree's S3 name with ranges for the pieces of shards. There is no store feature, root kind or journal record. A chunk has two identities: the raw one of its bytes, which the tree keeps, and a
+logical one, the elements inside the array in C order and little endian, bit for bit; comparisons and checks use the second, so re-encoding is not a change. Changes are planned under the tree's writer on the head: the files
+that a change makes are stored with cuts at inner chunk boundaries, so a shard rewritten for one inner chunk names the rest of its bytes again, and a new layout that keeps the inner chunks copies their bytes. Levels of a
+pyramid record the source generation they were made from; a refresh compares that generation with the head chunk by chunk and recomputes only the cells that changed chunks reach, level after level.
+Arrays with codecs, types or grids that are not understood are kept as files and never decoded.
+
 ### Versions of datasets
 
 A captured prefix of data files is a version of a dataset. Feeds and Iceberg tables are derived from versions, by content: the feed names files by SHA-256, and a table has its own keys `data/PARTITION/SHA-256.parquet`, written as rows that

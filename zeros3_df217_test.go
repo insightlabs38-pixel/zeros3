@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"math/big"
 	"math/rand/v2"
@@ -1038,4 +1039,52 @@ func FuzzDF217Chunk(f *testing.F) {
 			t.Fatalf("%v", err)
 		}
 	})
+}
+
+// TestDF217Archive: arrays leave a store and come back exact, in a tree bundle (whole and from a base generation)
+// and as a host directory that is imported again.
+func TestDF217Archive(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	r := must2(s.ArrayImportDir(context.Background(), "testdata/df217/zarr", "", ""))
+	first := must2(s.ArrayCheck(r.Tree, 0, "", true))
+	data := bytes.Repeat([]byte{7, 0, 0, 0, 0, 0, 0, 0}, 4)
+	df217Do(t, s, ArrayChange{Tree: r.Tree, Path: "grp/t", Write: &ArrayWrite{Region: "0:2,0:2,0:1", Data: data}})
+	head := must2(s.ArrayCheck(r.Tree, 0, "", true))
+	digests := func(c *ArrayCheckResult) map[string]string {
+		m := map[string]string{}
+		for _, a := range c.Arrays {
+			m[a.Path] = a.Digest
+		}
+		return m
+	}
+	if maps.Equal(digests(first), digests(head)) {
+		t.Fatal("the write changed nothing")
+	}
+	var whole, delta bytes.Buffer
+	must2(s.FileTreeBundleExport(r.Tree, first.Generation, 0, &whole))
+	must2(s.FileTreeBundleExport(r.Tree, 0, first.Generation, &delta))
+	if delta.Len() >= whole.Len()/2 {
+		t.Fatalf("the bundle from a base is %d bytes, the whole one %d", delta.Len(), whole.Len())
+	}
+	s2 := df163Open(t, t.TempDir())
+	must2(s2.FileTreeBundleImport(&whole, false))
+	if c := must2(s2.ArrayCheck(r.Tree, 0, "", true)); !maps.Equal(digests(c), digests(first)) || c.Damaged != 0 {
+		t.Fatalf("whole bundle: %+v", c)
+	}
+	must2(s2.FileTreeBundleImport(&delta, false))
+	if c := must2(s2.ArrayCheck(r.Tree, 0, "", true)); !maps.Equal(digests(c), digests(head)) || c.Damaged != 0 || c.Generation != head.Generation {
+		t.Fatalf("bundle from a base: %+v", c)
+	}
+	// Out to a host directory and in again as a new tree: the same elements.
+	rd := must2(s2.FileTreeOpenReader(r.Tree, 0))
+	out := filepath.Join(t.TempDir(), "out")
+	_, err := rd.Export("", out, false)
+	rd.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	again := must2(s2.ArrayImportDir(context.Background(), out, "", ""))
+	if c := must2(s2.ArrayCheck(again.Tree, 0, "", true)); !maps.Equal(digests(c), digests(head)) {
+		t.Fatalf("host directory: %+v", c)
+	}
 }

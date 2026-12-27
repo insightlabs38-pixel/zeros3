@@ -1,0 +1,107 @@
+# DF217 focused tests. Source: zeros3.go blob 26c862880e0c2a5e2a07b262dea2693df2cd3af2, zeros3_df217_test.go blob e0a4afba74baa6961e128eb5f09e079d7ed012bb, go go1.27.5, 4 vCPU
+
+## normal mode: DF217 and the tests of what it touches (owner paths, discovery, zstd decoding): exit 0, wall 11.2 s (compile included)
+$ go test -count=1 -v -run TestDF217|TestDF184View|TestDF214Surfaces|TestDF212Service|TestDF212Parquet|TestDF113ZstdRanges|TestDF112ZstdPredefinedTablesShared|TestRepStructuredZstdWindowBeforeAllocation .
+--- PASS: TestDF112ZstdPredefinedTablesShared (0.00s)
+--- PASS: TestDF113ZstdRanges (7.36s)
+--- PASS: TestDF184View (0.24s)
+--- PASS: TestDF212Parquet (0.00s)
+--- PASS: TestDF212Service (0.06s)
+--- PASS: TestDF214Surfaces (0.06s)
+--- PASS: TestDF217Zstd (0.06s)
+--- PASS: TestDF217Model (0.49s)
+--- PASS: TestDF217Producers (0.03s)
+--- PASS: TestDF217Pyramid (0.28s)
+--- PASS: TestDF217Shards (0.04s)
+--- PASS: TestDF217Refused (0.01s)
+--- PASS: TestDF217Crash (0.20s)
+--- PASS: TestDF217Concurrent (0.05s)
+--- PASS: TestDF217Service (0.09s)
+--- PASS: TestDF217Archive (0.14s)
+--- PASS: TestRepStructuredZstdWindowBeforeAllocation (0.00s)
+PASS
+ok  	zeros3	9.218s
+
+## retire-all mode (every manifest retired): exit 0, wall 4.5 s (compile included)
+$ env ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -v -run TestDF217 .
+--- PASS: TestDF217Zstd (0.06s)
+--- PASS: TestDF217Model (0.70s)
+--- PASS: TestDF217Producers (0.04s)
+--- PASS: TestDF217Pyramid (0.43s)
+--- PASS: TestDF217Shards (0.06s)
+--- PASS: TestDF217Refused (0.02s)
+--- PASS: TestDF217Crash (0.24s)
+--- PASS: TestDF217Concurrent (0.06s)
+--- PASS: TestDF217Service (0.62s)
+--- PASS: TestDF217Archive (0.17s)
+PASS
+ok  	zeros3	2.389s
+
+## race: model, pyramid, concurrent writers and readers, service: exit 0, wall 131.0 s (compile included)
+$ go test -race -count=1 -v -run TestDF217(Model|Pyramid|Concurrent|Service|Archive) .
+--- PASS: TestDF217Model (3.76s)
+--- PASS: TestDF217Pyramid (3.33s)
+--- PASS: TestDF217Concurrent (0.18s)
+--- PASS: TestDF217Service (0.59s)
+--- PASS: TestDF217Archive (0.89s)
+PASS
+ok  	zeros3	9.818s
+
+## fuzz: chunk and shard bytes: exit 0, wall 34.1 s (compile included)
+$ go test -run ^$ -fuzz FuzzDF217Chunk -fuzztime 30s .
+fuzz: elapsed: 3s, execs: 2690 (897/sec), new interesting: 4 (total: 13)
+fuzz: elapsed: 6s, execs: 17374 (4893/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 9s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 12s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 15s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 18s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 21s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 24s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 27s, execs: 17374 (0/sec), new interesting: 16 (total: 25)
+fuzz: elapsed: 30s, execs: 73035 (18565/sec), new interesting: 17 (total: 26)
+fuzz: elapsed: 31s, execs: 73035 (0/sec), new interesting: 17 (total: 26)
+PASS
+ok  	zeros3	31.054s
+
+## fuzz: metadata: exit 0, wall 33.8 s (compile included)
+$ go test -run ^$ -fuzz FuzzDF217Metadata -fuzztime 30s .
+fuzz: elapsed: 3s, execs: 17 (6/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 6s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 9s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 12s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 15s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 18s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 21s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 24s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 27s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 30s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+fuzz: elapsed: 31s, execs: 17 (0/sec), new interesting: 0 (total: 7)
+PASS
+ok  	zeros3	31.024s
+
+## lab: 200000 mutated metadata files, none over a second (build tag df217lab): exit 0, wall 5.3 s (compile included)
+$ go test -tags df217lab -count=1 -v -run TestDF217LabMetaHang .
+--- PASS: TestDF217LabMetaHang (2.97s)
+PASS
+ok  	zeros3	2.975s
+
+## model, lab size: 60 seeds of 80 steps: exit 0, wall 19.9 s (compile included)
+$ env DF217_SEEDS=60 go test -count=1 -v -run TestDF217Model$ .
+--- PASS: TestDF217Model (17.64s)
+PASS
+ok  	zeros3	17.648s
+
+## Note on the fuzz counters
+go test prints a worker's executions only when the worker returns to the coordinator, so "0/sec" lines are not stalls. A SIGQUIT to the
+metadata worker at 22 s (during a separate run) reported 30935 executions, about 27000 a second; the input it held at that moment passes
+(go test -run FuzzDF217Metadata/<it>), and was deleted as an artifact of the kill. The lab test above runs 200000 mutations in-process.
+
+## After the runs above (blob 26c86288): two budgets lowered (decoded units kept by a re-layout 512 to 128 MiB, elements waiting to
+## be encoded 256 to 64 MiB) and `array define -new` creates an offline store. On the candidate, blob 45f98aa3b8cebcf5e956b6c661b0ea8b92ddc74e:
+$ go test -count=1 -run 'TestDF217|TestDF184View|TestDF214Surfaces|TestDF212Service' .   -> ok, 1.9 s (plus compile)
+$ ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run TestDF217 .                                -> ok, 2.1 s (plus compile)
+Race and fuzz were not repeated: no shared state, decoder or parser changed, and no test reaches either budget.
+
+## Timing receipts of the new tests (normal mode, seconds, from the first run above)
+TestDF217Zstd 0.06, Model 0.49, Producers 0.03, Pyramid 0.28, Shards 0.04, Refused 0.01, Crash 0.20, Concurrent 0.05, Service 0.09, Archive 0.14.
+Fuzz targets FuzzDF217Chunk and FuzzDF217Metadata run their seeds in under 0.1 s as tests.

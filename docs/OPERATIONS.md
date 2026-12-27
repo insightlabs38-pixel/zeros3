@@ -2171,6 +2171,37 @@ RestCatalog("z", uri=URL + "/_zeros3/v1/iceberg", warehouse="BUCKET", **{"rest.s
   in a workspace the first change writes the metadata anew; until then its addresses are those of the first table.
 - **DuckDB's `DELETE` and `UPDATE`** write delete files, which are refused: replace files instead. pyiceberg's `delete` and `overwrite` write files anew and work.
 
+### Arrays
+
+An array collection is a Zarr store (format 3) kept as a file tree: one generation is one version of every array and group in it, readers that know Zarr read it at `s3://tree-TREE-GEN/` (the head at
+`s3://tree-TREE/`), and retention, archives, bundles, transfers and owners treat it as any other tree.
+
+```sh
+zeros3 array import ./store.zarr                               # a host directory, or s3://BUCKET/PREFIX/ by reference; prints the tree
+zeros3 array show TREE                                         # nodes, types, chunks, shards, codecs; what is not understood and why
+zeros3 array read -box 5,:,: -npy -out map.npy TREE t2m        # elements of a box, C order, or .npy
+zeros3 array write -box 2,300:340,700:740 -npy TREE t2m fix.npy  # the next generation; -fill sets the box to the fill value
+zeros3 array layout -chunks 24,256,256 -inner 24,64,64 TREE t2m  # other shards, chunks or codecs (-unshard, -codecs JSON); -shape grows or shrinks
+zeros3 array pyramid -levels 3 -method mean -factors 1,2,2 TREE ""   # OME-NGFF 0.5 levels 1..3 of the group; again later: only what changed
+zeros3 array diff TREE@7 TREE@9                                # chunks whose elements differ, and those whose bytes alone do
+zeros3 array check -digest -gen 9 TREE                         # decode everything; SHA-256 of the elements as numpy's tobytes() gives them
+```
+
+```python
+zarr.open_group(zarr.storage.FsspecStore.from_url("s3://tree-TREE-9", storage_options=s3), mode="r")    # zarr-python 3
+ts.open({"driver": "zarr3", "kvstore": {"driver": "s3", "bucket": "tree-TREE-9", "path": "t2m/", "endpoint": URL}})  # TensorStore
+```
+
+- **Understood**: data types bool, int and uint of 8 to 64 bits, float16/32/64, complex64/128 and raw r8.. bytes; the regular grid; both chunk key encodings; codecs bytes, transpose, gzip, zstd, crc32c and
+  sharding_indexed, nested too. Anything else (another codec or grid, a storage transformer, a `must_understand` extension) is kept byte for byte, shown with the reason and refused for reading and writing.
+- **Exact.** Elements keep their bits: NaN payloads, -0 and fill values in hex are what they were. A level by `mean` sums floats in float64 in C order and keeps the first NaN of a block as it is; integers
+  are summed exactly and rounded half to even. `stride` copies. The method, factors and source generation are written in the group's `multiscales` metadata.
+- **What a change stores.** Inner chunks that a write does not reach keep their bytes, and a shard's file is cut at inner chunks, so a write stores what it changed and the shard's index. A new layout with the
+  same inner chunks stores only indexes. A chunk that becomes all fill value is removed, as Zarr's writers do.
+- **Writers of the codecs** are this program's: gzip at the array's level and zstd that other readers decode; their bytes are not those of libzstd. `array check -digest` compares content, not bytes.
+- **Concurrent changes** of one tree wait for each other; `-expect N` refuses one unless the head is generation N, and `-keep N` deletes older generations. A level whose source generation is gone is computed again in full.
+- **Files changed another way** (`tree` commands, a mount) are read as they are by the next `array` change; `array check` finds those that do not decode.
+
 ### Views of datasets
 
 A view is an ordinary object made of ranges of another and a little new metadata. Any reader of the format reads it, and it does
