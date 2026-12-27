@@ -1,0 +1,6 @@
+=== RUN   TestBacklogProtectedGenerationPlan2428
+    regression_test.go:190: stage=old-degraded generation=1 journal=37 roots=7 buckets=2 source_domains=2 restored_bytes=2252622 helper_bytes=856064 plan_bytes=2006
+    regression_test.go:190: stage=fresh generation=2 journal=41 roots=11 buckets=3 source_domains=3 restored_bytes=2519340 helper_bytes=968538 plan_bytes=2802
+    regression_test.go:200: old_generation=1 old_roots=7 fresh_generation=2 fresh_roots=11 live_changes=[bucket:alpha: commitment 3fe5fa2e478baea4, the plan's 3a2be3d6cb40b683 bucket alpha lifecycle: sha256:87706ab90ab3, the plan's sha256:22b983e90239]
+--- PASS: TestBacklogProtectedGenerationPlan2428 (0.81s)
+PASS

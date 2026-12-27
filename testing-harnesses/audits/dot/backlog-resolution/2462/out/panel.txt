@@ -1,0 +1,39 @@
+=== RUN   TestBacklogMigrationGroupPrice2462
+=== RUN   TestBacklogMigrationGroupPrice2462/0
+    regression_test.go:68: saving=0 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/0.1
+    regression_test.go:68: saving=0.1 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/0.9
+    regression_test.go:68: saving=0.9 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/1
+    regression_test.go:68: saving=1 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/1.1
+    regression_test.go:68: saving=1.1 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/-0.5
+    regression_test.go:68: saving=-0.5 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/-10
+    regression_test.go:68: saving=-10 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/-1e+100
+    regression_test.go:68: saving=-1e+100 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/1e+100
+    regression_test.go:68: saving=1e+100 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogMigrationGroupPrice2462/NaN
+    regression_test.go:68: saving=NaN actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=json: unsupported value: NaN
+=== RUN   TestBacklogMigrationGroupPrice2462/+Inf
+    regression_test.go:68: saving=+Inf actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=json: unsupported value: +Inf
+=== RUN   TestBacklogMigrationGroupPrice2462/-Inf
+    regression_test.go:68: saving=-Inf actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=true jsonError=json: unsupported value: -Inf
+--- PASS: TestBacklogMigrationGroupPrice2462 (19.26s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/0 (1.13s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/0.1 (1.46s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/0.9 (1.08s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/1 (1.76s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/1.1 (1.98s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/-0.5 (1.07s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/-10 (2.37s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/-1e+100 (2.29s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/1e+100 (1.21s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/NaN (1.74s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/+Inf (1.17s)
+    --- PASS: TestBacklogMigrationGroupPrice2462/-Inf (1.83s)
+PASS
