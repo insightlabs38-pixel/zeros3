@@ -1,0 +1,18 @@
+Focused tests of the candidate (go test -c once; Go 1.27.5, 4 vCPU). Not run, by assignment: scripts/validate.sh fast or authority, or any blanket suite.
+
+Selection (56 tests), as /tmp/zf.test -test.run '<below>':
+^(TestDF177.*|FuzzDF177Frames|FuzzDF225.*|TestDF179GroupLifecycle|TestDF49Graph.*|TestDF49ExplicitAuditCatchesDrift|TestDF49UsageFollowsFlips|TestDF82Graph.*|
+ TestDF117GraphTiersMatchOracle|TestDF140GraphFollowsVolumes|TestDF145GraphFollowsNodes|TestDF148GraphAndDamage|TestDF150GraphFollowsTrees|TestDF189Graph.*|
+ TestDF89GraphMarkUsesMemo|TestDF170.*|TestDF182(Model|Concurrent|Cuts|Damage|Tiers)|TestDF179(OneInstant|Series|KeepsGenerations)|TestDF204Readers|TestDF225.*)$
+Why: DF177's tests and TestDF179GroupLifecycle use the stream read path (After, streamJSON changed); the graph tests cover graphMark's snapshot
+cut (DF49/82/117 audits, DF140/145/148/150 volumes and trees, DF170 lists, DF182 catalogs, DF179 captures, DF204's concurrent readers).
+- normal: 56 PASS, 26 s.   retire-all (ZEROS3_G1_RETIRE_ALL=1): 56 PASS, 24 s.
+- race: go test -race -run '^(TestDF225StateLifecycle|TestDF225StateExact|TestDF225GraphAuditSnapshotCut|TestDF204Readers|TestDF177Writers)$': PASS, 15 s (146 s with the build), no race.
+- fuzz: FuzzDF225JSON 180 s, 743 692 runs, the scan equal to the old decoding (one difference found and fixed first: a lone quote);
+  FuzzDF225Run 120 s after it found two refusals that panicked or allocated without bound (fixed: short window keys; a set's count beyond its bits).
+- planted defects: raw/defects.txt (13 of 13 caught).
+- CLI on a real server (zeros3 serve, curl for the bucket): build, get by key, window range, generation, status, verify, retain, refusals.
+
+Seconds of the new tests (normal / retire-all), for the test-cost file:
+TestDF225GraphAuditSnapshotCut 0.02/0.02, TestDF225StateExact 0.78/0.93, TestDF225StateLifecycle 0.39/0.36, TestDF225StateEdges 0.05/0.08,
+TestDF225Decimals 0.01/0.01, FuzzDF225Run 0.00/0.00, FuzzDF225JSON 0.00/0.00 (seeds).

@@ -67,6 +67,8 @@ deployment shape, and persistent-format versions. For usage, start with
   that has the first of them, as whatever kind of root. xdelta3 reads the files, and its own apply here. One content per patch.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
+- **State of a stream:** `zeros3 stream state` (DF225) keeps latest values by key, or tumbling windows with exact decimal sums, of an exact
+  prefix of a stream, in generations of immutable runs; builds read only what came since; duplicates by id, late records counted. Client-side, one builder.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,
   sending only what the server lacks; trees keep devices, FIFOs, extended attributes, ACLs and capabilities. Not below an owner's address, nor while mounted for writing.
 - **Branches of file trees:** `zeros3 tree merge`, `tree diff` (DF208) bring forks of a tree together by file identity, with a common generation found from the roots, conflicts listed and nothing

@@ -1,0 +1,107 @@
+Lab (zeros3_df225_lab_test.go, tag df225lab; code/summary.py medians). Host 4 vCPU, 15 GiB, Go 1.27.5, in-process server on loopback, raw wire.
+Workloads: git = 20916 file changes of this repository's history (code/git_events.py: research/next, then two overlapping branch ranges: 1895 repeated ids, author times out of order), 3.8 MB;
+synthetic = 1e6 records, 100k Zipf keys, 5% late by up to 60 s, 3% sent again, 79.7 MB. Appended in 10 slices, a build after each. States: latest (key k, value v, id, order time), window (key dir, value v, id, 1 h | 1 min).
+Arms of a query, rotated over 5 rounds: state (get), index (the stream's selection by series or time, reduced), replay (the whole stream, reduced). Every arm gave the same entries; dumps equal code/oracle.py (Python, no shared code) in every run.
+
+== A: de8a7393 (before the JSON scan), runs A1 A2 interleaved with B
+git latest build (per step, median over runs): wall ms [31, 47, 49, 28, 53, 30, 35, 32, 80, 42]
+   last build: suffix 382028 B, read 1629082 B, written 42934 B, cpu 46 ms, alloc 16 MB, runs 2
+   rebuild of the whole prefix: wall 197 ms, cpu 215, alloc 83 MB, read 3821283; state 2095344 B; 10 builds wrote 8730329 B in 427 ms; stream 3821283 B
+git window build (per step, median over runs): wall ms [36, 45, 49, 31, 50, 34, 36, 62, 35, 27]
+   last build: suffix 382028 B, read 591890 B, written 28673 B, cpu 28 ms, alloc 10 MB, runs 3
+   rebuild of the whole prefix: wall 212 ms, cpu 224, alloc 85 MB, read 3821283; state 1384266 B; 10 builds wrote 5153527 B in 405 ms; stream 3821283 B
+  keys    state  wall     10.0 ms (7.8-12.5)  cpu     12.4  read     823681 B  alloc     2.3 MB  entries 50
+  keys    index  wall     60.7 ms (55.0-81.6)  cpu     65.7  read    2207875 B  alloc    19.9 MB  entries 50
+  keys    replay wall    180.9 ms (156.2-215.0)  cpu    190.9  read    3848914 B  alloc    80.3 MB  entries 50
+  windows state  wall      4.2 ms (2.6-5.8)  cpu      4.7  read     112923 B  alloc     0.7 MB  entries 210
+  windows index  wall     33.2 ms (28.0-39.3)  cpu     35.8  read     632801 B  alloc    12.0 MB  entries 210
+  windows replay wall    209.0 ms (182.4-247.9)  cpu    212.9  read    3848914 B  alloc    84.9 MB  entries 210
+synthetic latest build (per step, median over runs): wall ms [682, 869, 896, 728, 1083, 783, 831, 1265, 780, 899]
+   last build: suffix 7966647 B, read 13893614 B, written 6012203 B, cpu 982 ms, alloc 315 MB, runs 2
+   rebuild of the whole prefix: wall 7734 ms, cpu 8576, alloc 2120 MB, read 79666666; state 17756565 B; 10 builds wrote 70340390 B in 8817 ms; stream 79666666 B
+synthetic window build (per step, median over runs): wall ms [982, 1063, 1104, 966, 1219, 1095, 1159, 1058, 1646, 1153]
+   last build: suffix 7966647 B, read 9647048 B, written 1505002 B, cpu 1225 ms, alloc 341 MB, runs 2
+   rebuild of the whole prefix: wall 9876 ms, cpu 10963, alloc 2803 MB, read 79666666; state 14910856 B; 10 builds wrote 58047151 B in 11444 ms; stream 79666666 B
+  keys    state  wall     56.1 ms (45.9-73.2)  cpu     67.9  read    3334662 B  alloc    15.1 MB  entries 50
+  keys    index  wall    907.3 ms (782.8-1174.2)  cpu   1179.3  read   22449214 B  alloc   330.4 MB  entries 50
+  keys    replay wall   7441.2 ms (6736.2-8917.8)  cpu   8254.9  read   80584298 B  alloc  2264.3 MB  entries 50
+  windows state  wall     35.8 ms (28.6-44.3)  cpu     36.9  read    1481601 B  alloc    11.4 MB  entries 200
+  windows index  wall   1625.1 ms (1526.3-2090.3)  cpu   1789.2  read   15089514 B  alloc   562.5 MB  entries 200
+  windows replay wall   9819.0 ms (9201.6-10632.0)  cpu  10709.8  read   80584298 B  alloc  2937.5 MB  entries 200
+
+== B: JSON scan and decoded changes, runs B1 B2
+git latest build (per step, median over runs): wall ms [21, 31, 35, 24, 53, 21, 29, 25, 72, 37]
+   last build: suffix 382028 B, read 1629082 B, written 42934 B, cpu 40 ms, alloc 12 MB, runs 2
+   rebuild of the whole prefix: wall 149 ms, cpu 156, alloc 49 MB, read 3821283; state 2095344 B; 10 builds wrote 8730329 B in 350 ms; stream 3821283 B
+git window build (per step, median over runs): wall ms [21, 29, 31, 23, 39, 21, 29, 53, 23, 21]
+   last build: suffix 382028 B, read 591890 B, written 28673 B, cpu 22 ms, alloc 6 MB, runs 3
+   rebuild of the whole prefix: wall 154 ms, cpu 159, alloc 47 MB, read 3821283; state 1384266 B; 10 builds wrote 5153527 B in 290 ms; stream 3821283 B
+  keys    state  wall     11.7 ms (8.7-14.4)  cpu     14.3  read     823681 B  alloc     2.3 MB  entries 50
+  keys    index  wall     26.2 ms (24.5-37.9)  cpu     28.5  read    2207875 B  alloc     4.3 MB  entries 50
+  keys    replay wall    116.0 ms (103.2-150.7)  cpu    124.3  read    3848914 B  alloc    46.9 MB  entries 50
+  windows state  wall      4.3 ms (2.6-5.5)  cpu      4.9  read     112923 B  alloc     0.6 MB  entries 210
+  windows index  wall     17.1 ms (14.4-22.1)  cpu     18.9  read     632801 B  alloc     5.9 MB  entries 210
+  windows replay wall    108.8 ms (105.2-122.8)  cpu    114.5  read    3848914 B  alloc    47.4 MB  entries 210
+synthetic latest build (per step, median over runs): wall ms [375, 546, 567, 415, 707, 423, 523, 872, 428, 578]
+   last build: suffix 7966647 B, read 13893617 B, written 6012203 B, cpu 631 ms, alloc 187 MB, runs 2
+   rebuild of the whole prefix: wall 4361 ms, cpu 4840, alloc 877 MB, read 79666666; state 17756565 B; 10 builds wrote 70340392 B in 5434 ms; stream 79666666 B
+synthetic window build (per step, median over runs): wall ms [428, 545, 554, 454, 758, 447, 536, 477, 1032, 470]
+   last build: suffix 7966647 B, read 9647048 B, written 1505002 B, cpu 504 ms, alloc 175 MB, runs 2
+   rebuild of the whole prefix: wall 4955 ms, cpu 5549, alloc 1194 MB, read 79666666; state 14910856 B; 10 builds wrote 58047151 B in 5699 ms; stream 79666666 B
+  keys    state  wall     56.5 ms (50.3-70.3)  cpu     64.2  read    3334665 B  alloc    15.0 MB  entries 50
+  keys    index  wall    310.3 ms (294.1-338.8)  cpu    538.0  read   22449214 B  alloc    38.9 MB  entries 50
+  keys    replay wall   3967.2 ms (3817.0-4263.2)  cpu   4350.0  read   80584298 B  alloc  1030.5 MB  entries 50
+  windows state  wall     38.0 ms (32.0-49.7)  cpu     39.1  read    1481602 B  alloc    11.4 MB  entries 200
+  windows index  wall    673.5 ms (588.1-928.6)  cpu    755.0  read   15089514 B  alloc   256.7 MB  entries 200
+  windows replay wall   4657.9 ms (4334.4-4855.3)  cpu   5168.3  read   80584298 B  alloc  1343.1 MB  entries 200
+
+== C: id set apart from the index, 32 KiB blocks (C32-1, C32-2) and 8 KiB (C8-1, C8-2), interleaved
+git latest build (per step, median over runs): wall ms [19, 29, 33, 21, 49, 19, 27, 23, 69, 32]
+   last build: suffix 382028 B, read 1630330 B, written 43110 B, cpu 35 ms, alloc 12 MB, runs 2
+   rebuild of the whole prefix: wall 129 ms, cpu 137, alloc 49 MB, read 3821283; state 2095339 B; 10 builds wrote 8731721 B in 321 ms; stream 3821283 B
+git window build (per step, median over runs): wall ms [19, 28, 27, 22, 38, 20, 23, 49, 20, 17]
+   last build: suffix 382028 B, read 593044 B, written 28937 B, cpu 18 ms, alloc 6 MB, runs 3
+   rebuild of the whole prefix: wall 120 ms, cpu 125, alloc 47 MB, read 3821283; state 1384259 B; 10 builds wrote 5154917 B in 262 ms; stream 3821283 B
+  keys    state  wall      7.8 ms (6.6-9.3)  cpu      9.8  read     797561 B  alloc     2.1 MB  entries 50
+  keys    index  wall     25.4 ms (22.5-34.6)  cpu     27.4  read    2207875 B  alloc     4.3 MB  entries 50
+  keys    replay wall    109.0 ms (104.9-121.0)  cpu    113.4  read    3848914 B  alloc    46.9 MB  entries 50
+  windows state  wall      3.0 ms (1.7-3.3)  cpu      3.4  read      86798 B  alloc     0.5 MB  entries 210
+  windows index  wall     14.8 ms (12.4-21.4)  cpu     16.4  read     632801 B  alloc     5.8 MB  entries 210
+  windows replay wall    104.0 ms (94.6-108.3)  cpu    107.7  read    3848914 B  alloc    47.4 MB  entries 210
+synthetic latest build (per step, median over runs): wall ms [374, 480, 517, 416, 696, 428, 524, 850, 430, 551]
+   last build: suffix 7966647 B, read 13894775 B, written 6012378 B, cpu 595 ms, alloc 185 MB, runs 2
+   rebuild of the whole prefix: wall 4211 ms, cpu 4701, alloc 878 MB, read 79666666; state 17756559 B; 10 builds wrote 70341689 B in 5266 ms; stream 79666666 B
+synthetic window build (per step, median over runs): wall ms [424, 498, 534, 460, 684, 432, 521, 445, 1035, 463]
+   last build: suffix 7966647 B, read 9648305 B, written 1505181 B, cpu 501 ms, alloc 175 MB, runs 2
+   rebuild of the whole prefix: wall 4902 ms, cpu 5453, alloc 1188 MB, read 79666666; state 14910850 B; 10 builds wrote 58048538 B in 5495 ms; stream 79666666 B
+  keys    state  wall     19.4 ms (16.3-26.6)  cpu     27.1  read    1932610 B  alloc     3.6 MB  entries 50
+  keys    index  wall    302.8 ms (244.8-312.9)  cpu    510.1  read   22449214 B  alloc    41.8 MB  entries 50
+  keys    replay wall   3958.8 ms (3731.5-4105.2)  cpu   4409.0  read   80584298 B  alloc  1029.7 MB  entries 50
+  windows state  wall      3.1 ms (1.9-4.0)  cpu      3.4  read      79641 B  alloc     0.5 MB  entries 200
+  windows index  wall    679.9 ms (600.2-749.6)  cpu    756.5  read   15089514 B  alloc   257.2 MB  entries 200
+  windows replay wall   4501.5 ms (4229.2-4898.1)  cpu   4945.9  read   80584298 B  alloc  1345.1 MB  entries 200
+-- 8 KiB
+git latest build (per step, median over runs): wall ms [18, 27, 32, 19, 43, 18, 26, 20, 68, 33]
+   last build: suffix 382028 B, read 1182336 B, written 43396 B, cpu 38 ms, alloc 11 MB, runs 2
+   rebuild of the whole prefix: wall 122 ms, cpu 130, alloc 50 MB, read 3821283; state 2113028 B; 10 builds wrote 8805757 B in 303 ms; stream 3821283 B
+git window build (per step, median over runs): wall ms [18, 25, 27, 18, 34, 17, 23, 44, 19, 16]
+   last build: suffix 382028 B, read 598486 B, written 29157 B, cpu 17 ms, alloc 6 MB, runs 3
+   rebuild of the whole prefix: wall 118 ms, cpu 122, alloc 47 MB, read 3821283; state 1395935 B; 10 builds wrote 5198357 B in 240 ms; stream 3821283 B
+  keys    state  wall      8.4 ms (7.4-9.4)  cpu     10.6  read     403376 B  alloc     1.7 MB  entries 50
+  keys    index  wall     24.8 ms (22.4-28.3)  cpu     26.8  read    2207875 B  alloc     4.3 MB  entries 50
+  keys    replay wall    108.0 ms (100.8-114.7)  cpu    111.0  read    3848914 B  alloc    46.9 MB  entries 50
+  windows state  wall      2.8 ms (1.7-3.3)  cpu      3.3  read      45117 B  alloc     0.4 MB  entries 210
+  windows index  wall     14.8 ms (12.6-15.2)  cpu     16.0  read     632801 B  alloc     5.9 MB  entries 210
+  windows replay wall    104.3 ms (99.8-107.9)  cpu    108.0  read    3848914 B  alloc    47.4 MB  entries 210
+synthetic latest build (per step, median over runs): wall ms [377, 473, 521, 370, 703, 409, 508, 872, 429, 543]
+   last build: suffix 7966647 B, read 13844985 B, written 6034371 B, cpu 585 ms, alloc 188 MB, runs 2
+   rebuild of the whole prefix: wall 4195 ms, cpu 4702, alloc 880 MB, read 79666666; state 17820602 B; 10 builds wrote 70597472 B in 5204 ms; stream 79666666 B
+synthetic window build (per step, median over runs): wall ms [402, 439, 496, 426, 694, 441, 528, 453, 1011, 461]
+   last build: suffix 7966647 B, read 9630127 B, written 1510519 B, cpu 501 ms, alloc 178 MB, runs 2
+   rebuild of the whole prefix: wall 4842 ms, cpu 5350, alloc 1200 MB, read 79666666; state 14963375 B; 10 builds wrote 58252478 B in 5350 ms; stream 79666666 B
+  keys    state  wall     15.9 ms (12.8-28.5)  cpu     20.9  read     768012 B  alloc     3.2 MB  entries 50
+  keys    index  wall    294.5 ms (276.5-317.0)  cpu    508.4  read   22449214 B  alloc    43.4 MB  entries 50
+  keys    replay wall   3889.0 ms (3679.4-4277.3)  cpu   4268.9  read   80584298 B  alloc  1032.1 MB  entries 50
+  windows state  wall      3.3 ms (2.3-4.8)  cpu      3.6  read      97060 B  alloc     0.8 MB  entries 200
+  windows index  wall    667.1 ms (595.1-755.8)  cpu    758.9  read   15089514 B  alloc   257.3 MB  entries 200
+  windows replay wall   4610.8 ms (4212.5-5358.2)  cpu   5224.3  read   80584298 B  alloc  1345.2 MB  entries 200

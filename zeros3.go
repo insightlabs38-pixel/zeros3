@@ -103,135 +103,136 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      724    Content-defined chunking (CDC)
-//     1513    Content-addressed chunk storage (CAS)
-//     3709    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13299    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14624    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15834    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17668    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18966    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21120    Code records: machine code by the fields of its instructions (DF193)
-//    24528    Small-object segments (inline manifests, store level 11)
-//    26280    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27110    Manifests (immutable, JSON)
-//    28072    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29645    Visibility journal (append-only, checksummed)
-//    32267    Store: format, namespace, and object CRUD
-//    33266    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36196    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37736    Folded journal history: runs of what a range still means (DF144)
-//    42070    Version history/restore, history pruning, ListObjectsV2
-//    42915    SigV4 authentication (header and presigned-URL)
-//    44200    Request payload checksums and S3-shaped XML error/response types
-//    44934    HTTP routing and S3 operation handlers
-//    46149    Conditional operations (PUT/GET/HEAD preconditions)
-//    46373    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47551    Durable operation receipts (DF146)
-//    49853    CopyObject
-//    50178    Multipart upload
-//    52323    Stats and reachability scanning
-//    58417    Verify
-//    59301    Store locking and safe offline GC
-//    59651    Offline compaction (`zeros3 compact`)
-//    61448    Pack reclamation and repacking (`zeros3 repack`)
-//    64245    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64705    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70665    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71617    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72569    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73841    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80169    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83861    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85152    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85800    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86813    Delta sync client, credentials, and parallel transfer
-//    91759    Bulk logical-chunk transport (v2)
-//    92709    Recursive directory sync
-//    93674    Remote replication (`zeros3 replicate`)
-//    95056    Peer-assisted corruption repair (`zeros3 repair`)
-//    96042    Namespace (prefix/bucket) replication
-//    98974    Copy-on-write namespace fork (`zeros3 fork`)
-//    99182    Snapshots and restore
-//   102010    Structural diff and inspect (introspection)
-//   102578    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103349    Bundles read in place, tar streams, online export (DF151)
-//   104909    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108400    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111440    Portable snapshot bundles (`zeros3 bundle`)
-//   113458    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114343    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134588    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135462    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150352    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159477    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160685    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161800    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   163023    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163356    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   166164    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167619    Verified decoded-window cache (B9)
-//   170392    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171737    Windowed and estimated similarity deltas (extracted dcore)
-//   174426    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182617    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188889    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191669    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193765    Metadata mended in place, and kept beside a store without domains (DF201)
-//   195229    Recovery files: redundancy for archives and other kept files (DF201)
-//   195716    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196863    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   202308    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   204855    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   206320    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   212433    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   214571    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   216507    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   219412    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   221224    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   222341    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   225453    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   228889    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   230923    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   232998    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   235999    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   238525    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   239434    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   241548    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   242817    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   245319    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   246647    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   248825    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   251765    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   254964    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   257077    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   260185    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   261255    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   262459    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   264786    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   266674    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   267911    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   270340    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   271625    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   272867    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   274519    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   275344    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   276140    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   277725    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   279490    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   284413    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   285491    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   287005    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   287254    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   288389    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   290707    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   292738    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   294478    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   296611    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   303654    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   308390    CLI dispatch, HTTP server/startup, and main
-//   329146    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      725    Content-defined chunking (CDC)
+//     1514    Content-addressed chunk storage (CAS)
+//     3710    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13300    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14625    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15835    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17669    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18967    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21121    Code records: machine code by the fields of its instructions (DF193)
+//    24529    Small-object segments (inline manifests, store level 11)
+//    26281    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27111    Manifests (immutable, JSON)
+//    28073    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29646    Visibility journal (append-only, checksummed)
+//    32268    Store: format, namespace, and object CRUD
+//    33267    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36197    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37737    Folded journal history: runs of what a range still means (DF144)
+//    42071    Version history/restore, history pruning, ListObjectsV2
+//    42916    SigV4 authentication (header and presigned-URL)
+//    44201    Request payload checksums and S3-shaped XML error/response types
+//    44935    HTTP routing and S3 operation handlers
+//    46150    Conditional operations (PUT/GET/HEAD preconditions)
+//    46374    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47552    Durable operation receipts (DF146)
+//    49854    CopyObject
+//    50179    Multipart upload
+//    52324    Stats and reachability scanning
+//    58456    Verify
+//    59340    Store locking and safe offline GC
+//    59690    Offline compaction (`zeros3 compact`)
+//    61487    Pack reclamation and repacking (`zeros3 repack`)
+//    64284    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64744    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70705    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71657    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72609    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73881    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80209    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83901    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85192    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85840    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86853    Delta sync client, credentials, and parallel transfer
+//    91799    Bulk logical-chunk transport (v2)
+//    92749    Recursive directory sync
+//    93714    Remote replication (`zeros3 replicate`)
+//    95096    Peer-assisted corruption repair (`zeros3 repair`)
+//    96082    Namespace (prefix/bucket) replication
+//    99014    Copy-on-write namespace fork (`zeros3 fork`)
+//    99222    Snapshots and restore
+//   102050    Structural diff and inspect (introspection)
+//   102618    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103389    Bundles read in place, tar streams, online export (DF151)
+//   104949    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108440    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111480    Portable snapshot bundles (`zeros3 bundle`)
+//   113498    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114383    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134628    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135502    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150392    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159517    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160725    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161840    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   163063    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163396    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164967    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   166204    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167659    Verified decoded-window cache (B9)
+//   170432    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171777    Windowed and estimated similarity deltas (extracted dcore)
+//   174466    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182657    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188929    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191709    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193805    Metadata mended in place, and kept beside a store without domains (DF201)
+//   195269    Recovery files: redundancy for archives and other kept files (DF201)
+//   195756    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196903    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   202348    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204895    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   206360    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   212473    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   214611    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   216547    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   219452    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   221264    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   222381    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   225493    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   228929    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   230963    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   233038    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   236039    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   238683    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   239592    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   241600    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   243714    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   244983    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   247485    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   248813    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   250991    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   253931    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   257130    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   259243    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   262351    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   263421    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   264625    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   266952    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   268840    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   270077    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   272506    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   273791    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   275033    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   276685    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   277510    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   278306    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   279891    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   281656    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   286579    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   287657    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   289171    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   289420    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   290555    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   292873    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   294904    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   296644    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   298777    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   305820    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   310556    CLI dispatch, HTTP server/startup, and main
+//   331312    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -54299,8 +54300,23 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	newSnaps := map[string]graphSnap{}
 	seen := map[string]bool{}
 	sroots := g.sroots
+	// DF225: an explicit pass's graph counts the snapshots its scan listed. One published since is new at the next
+	// mark; one removed since stays counted until then. Its scan and this listing may differ in nothing else.
+	cut := mk.snaps
+	if scan == nil {
+		cut = nil
+	}
+	listed := map[string]bool{}
 	for i := range snaps {
 		ce := &snaps[i]
+		listed[ce.id] = true
+		if cut != nil {
+			m, ok := cut[ce.id]
+			if !ok {
+				continue
+			}
+			concurrent = concurrent || m.fp != ce.memo.fp // replaced in between: the scan read another file
+		}
 		res.SnapshotRootCount += ce.memo.summary.ObjectCount
 		if g.leaves && ce.memo.cat != nil {
 			continue // counted with the volumes' roots, below
@@ -54326,9 +54342,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			d.root(sum, se.ManifestUUID, 1, g.rootTier(scopeSnapshot, sn.SourceBucket, se.Key))
 		}
 	}
+	for id, m := range cut {
+		if _, had := g.snaps[id]; !listed[id] && !had && !(m.cat && g.leaves) {
+			concurrent = true // the scan counted a snapshot that was gone before the graph could read it
+		}
+	}
 	var dropped []string
 	for id, gs := range g.snaps {
-		if seen[id] {
+		if _, scanned := cut[id]; seen[id] || scanned && !listed[id] {
 			continue
 		}
 		if !gs.kept {
@@ -56478,6 +56499,15 @@ type maintMark struct {
 	trees map[[32]byte]listRef
 	// vols: the volume roots a full scan of this mark read, taken after the writer grace period (DF140).
 	vols *volCapture
+	// snaps (DF225): the snapshots a full scan of this mark listed, by fingerprint. The live graph's audit of the
+	// same pass counts these, not those published or removed after the scan listed them.
+	snaps map[string]markSnap
+}
+
+// markSnap is a snapshot as a mark's scan listed it (DF225).
+type markSnap struct {
+	fp  [32]byte
+	cat bool // a catalog (DF182), whose roots come with the volumes'
 }
 
 func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
@@ -56593,6 +56623,15 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		validSnaps, snapIssues = s.scanSnapshots()
 	} else {
 		snapSets, snapIssues = s.scanSnapshotRoots()
+	}
+	if o.mark != nil {
+		o.mark.snaps = make(map[string]markSnap, len(snapSets)+len(validSnaps))
+		for i := range snapSets {
+			o.mark.snaps[snapSets[i].id] = markSnap{snapSets[i].fp, snapSets[i].cat != nil}
+		}
+		for i := range validSnaps {
+			o.mark.snaps[validSnaps[i].SnapshotID] = markSnap{fp: graphSnapPrint(&validSnaps[i])}
+		}
 	}
 	// The history's view is taken here, after the snapshots were read.
 	hist, releaseHist := (*nsView[[]*historyVersionEntry])(nil), func() {}
@@ -66291,6 +66330,7 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *ti
 			s.graphDrop()
 			return rr, err
 		}
+		fireTestHook("graph audit")
 		g, why := s.graphMark(ep, mk, rep, &rr)
 		if why == "" && tg != nil && rep.GraphAudit == "" {
 			why = graphAuditTiers(s.graph, g.tierTr, tg)
@@ -236118,7 +236158,119 @@ func (p *streamParser) line(b []byte) (m streamMark, ok bool) {
 }
 
 // streamJSON is the value at path: the text of a string, anything else as it is written. nil when there is none.
+//
+// DF225: one check of the line and a scan for each name, without decoding the object into a map (which was most of
+// what a state build and an append spent). What the scan does not take the same way (names with escapes or bytes
+// beyond ASCII) is decoded as before, so the answer is the same.
 func streamJSON(b []byte, path []string) []byte {
+	if len(path) > 0 && !json.Valid(b) {
+		return nil
+	}
+	return streamJSONIn(b, path)
+}
+
+// streamJSONIn is streamJSON of a valid JSON value.
+func streamJSONIn(b []byte, path []string) []byte {
+	for i, name := range path {
+		v, ok := streamMember(b, name)
+		if !ok {
+			return streamJSONSlow(b, path[i:])
+		}
+		if b = v; b == nil {
+			return nil
+		}
+	}
+	if len(b) > 1 && b[0] == '"' && b[len(b)-1] == '"' && streamPlain(b[1:len(b)-1]) {
+		return append([]byte{}, b[1:len(b)-1]...)
+	}
+	return streamJSONSlow(b, nil)
+}
+
+// streamPlain reports bytes that a JSON string holds as they are: no quotes or escapes, nothing beyond ASCII.
+func streamPlain(b []byte) bool {
+	for _, c := range b {
+		if c == '\\' || c == '"' || c >= 0x80 || c < 0x20 {
+			return false
+		}
+	}
+	return true
+}
+
+// streamMember is the value of the last member called name of the valid JSON value b (nil: none, or b is no object).
+// ok is false when a member's name would have to be decoded to be compared.
+func streamMember(b []byte, name string) (v []byte, ok bool) {
+	if !streamPlain([]byte(name)) {
+		return nil, false
+	}
+	i := streamSpace(b, 0)
+	if i >= len(b) || b[i] != '{' {
+		return nil, true
+	}
+	i = streamSpace(b, i+1)
+	for i < len(b) && b[i] == '"' {
+		end := streamValueEnd(b, i)
+		key := b[i+1 : end-1]
+		if !streamPlain(key) {
+			return nil, false
+		}
+		i = streamSpace(b, end)
+		i = streamSpace(b, i+1) // the colon
+		end = streamValueEnd(b, i)
+		if string(key) == name {
+			v = b[i:end]
+		}
+		i = streamSpace(b, end)
+		if i < len(b) && b[i] == ',' {
+			i = streamSpace(b, i+1)
+		}
+	}
+	return v, true
+}
+
+func streamSpace(b []byte, i int) int {
+	for i < len(b) && (b[i] == ' ' || b[i] == '\t' || b[i] == '\n' || b[i] == '\r') {
+		i++
+	}
+	return i
+}
+
+// streamValueEnd is where the valid JSON value that begins at i ends.
+func streamValueEnd(b []byte, i int) int {
+	switch b[i] {
+	case '"':
+		for i++; i < len(b); i++ {
+			switch b[i] {
+			case '\\':
+				i++
+			case '"':
+				return i + 1
+			}
+		}
+		return len(b)
+	case '{', '[':
+		depth := 0
+		for ; i < len(b); i++ {
+			switch b[i] {
+			case '"':
+				i = streamValueEnd(b, i) - 1
+			case '{', '[':
+				depth++
+			case '}', ']':
+				if depth--; depth == 0 {
+					return i + 1
+				}
+			}
+		}
+		return len(b)
+	}
+	for i < len(b) && !strings.ContainsRune(",}] \t\r\n", rune(b[i])) {
+		i++
+	}
+	return i
+}
+
+// streamJSONSlow is streamJSON as it was first written: every object decoded.
+func streamJSONSlow(b []byte, path []string) []byte {
 	for _, name := range path {
 		var o map[string]json.RawMessage
 		if json.Unmarshal(b, &o) != nil {
@@ -238301,6 +238453,8 @@ const streamUsage = `usage: zeros3 stream COMMAND [flags] s3://BUCKET/STREAM
                        read from the consumer's place to the end, and acknowledge where it got to
   consumers            the consumers' places on the server, how far behind they are, their holds
   release NAME         end a consumer's holds and its place on the server
+  state COMMAND ... NAME s3://BUCKET/STREAM
+                       latest values by key, or windows of event time, kept in generations (zeros3 stream state)
 `
 
 type streamList []string
@@ -238330,6 +238484,10 @@ func runStream(args []string) {
 		usage()
 	}
 	cmd := args[0]
+	if cmd == "state" {
+		runStreamState(args[1:])
+		return
+	}
 	fail := func(err error) {
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
@@ -239428,6 +239586,2014 @@ func (c *streamClient) fallback(ctx context.Context, cat *streamCatalog, cur *St
 		return "", fb.stats, err
 	}
 	return "fallback-" + how, fb.stats, nil
+}
+
+// =============================================================================
+// 16zh3. State of a stream: latest values by key and windows of event time, kept in generations (`zeros3 stream state`, DF225)
+//
+// A state is a function of an exact prefix of a stream (section 16zh): the lines from Start to End, in the order they were
+// appended. Two kinds are defined, and nothing else runs:
+//
+//	latest   per key, the record that wins: the last in the stream (order stream), or the one with the latest event
+//	         time, the later one in the stream among equal times (order time). A record whose op field says delete wins
+//	         the same way and makes the key absent; it is kept, so a late record of an older time cannot bring it back.
+//	window   per tumbling window of event time and key: records, numeric values, their exact decimal sum, least and
+//	         greatest. With a lateness L, a record more than L older than the latest time before it in the stream is
+//	         counted as late in its window, and nowhere else.
+//
+// A record is a line that the stream's rule dates; its key, value, id and op come from JSON fields or a pattern of the
+// state. A record whose id a record before it in the prefix had changes nothing (a duplicate): that is the one boundary
+// of "once", and it holds for the whole prefix, across builds, retention and compaction, not for what a reader of the
+// stream does. Lines that are not records are counted, never lost: every value says the offset of the record that made it.
+//
+// Storage, under PREFIX/state/NAME/, ordinary objects as the stream's:
+//
+//	catalog        JSON lines: the stream's ID and the spec, then a row per generation and per retention step
+//	run/<sha256>   an immutable run: sorted entries in blocks, an index of first keys and block digests, a set of ids
+//
+// A generation is a list of runs, newest first, with what it read: End, the SHA-256 of the source bytes from Start to End
+// (its hash state goes on to the next generation, so a build reads only what came since), counters and the watermark.
+// A build writes one run of what changed in the suffix, needing nothing of the older runs but the ids, and merges runs
+// whose sizes are within a factor of two of each other (as differential dataflow's arrangements do): each entry is
+// written O(log n) times. Runs are named by their digest and shared by generations; retention of generations drops the
+// rows, then the runs that no kept generation names. The catalog proves the index, the index every block.
+//
+// A state can always be built again from the stream while the stream holds its prefix (verify does, and compares every
+// entry). It does not pin the stream: if retention drops what a state has not read, the next build refuses, or with
+// -skip-gap counts the bytes it never saw (gap) and goes on.
+// =============================================================================
+
+const (
+	streamStateVersion = 1
+	stateChunkBytes    = 8 << 20 // of the suffix, processed at once: its ids are looked up together
+	stateMaxKey        = 4 << 10
+	stateRunMagic      = "ZSR1"
+	stateMaxExp        = 1000 // of a decimal value; beyond it a value is not a number here
+)
+
+// stateBlockBytes is the size at which a run's block ends: what a point lookup reads at least. 8 KiB read half the bytes of
+// 32 KiB for 50 keys (DF225 raw/lab.txt) for 0.4-0.8% more state; a lab varies it.
+var stateBlockBytes = 8 << 10
+
+var (
+	errStateConflict = errors.New("stream state: another build was committed first")
+	errStateGap      = errors.New("stream state: the stream dropped bytes this state has not read")
+	errNoState       = errors.New("stream state: there is no such state")
+)
+
+// ---- the spec ----
+
+// StreamStateSpec defines a state. Fields name JSON values (a.b for nested ones), or groups of Match.
+type StreamStateSpec struct {
+	Kind     string `json:"kind"`                  // latest | window
+	Key      string `json:"key,omitempty"`         // the key; a window without one has a single key, ""
+	Value    string `json:"value,omitempty"`       // latest: kept (default: the whole line); window: a number
+	ID       string `json:"id,omitempty"`          // a record's identity: a later record with the same one is a duplicate
+	Op       string `json:"op,omitempty"`          // latest: a record whose op is Delete deletes its key
+	Delete   string `json:"delete,omitempty"`      // default "delete"
+	Match    string `json:"match,omitempty"`       // a pattern with groups key, value, id, op, in place of JSON fields
+	Order    string `json:"order,omitempty"`       // latest: stream (default) or time
+	Width    int64  `json:"width_us,omitempty"`    // window: microseconds
+	Lateness *int64 `json:"lateness_us,omitempty"` // window: microseconds
+}
+
+func (sp *StreamStateSpec) check() error {
+	bad := func(s string) error { return errors.New("stream state: " + s) }
+	switch sp.Kind {
+	case "latest":
+		if sp.Width != 0 || sp.Lateness != nil {
+			return bad("a latest state has no window")
+		}
+		if sp.Order != "" && sp.Order != "stream" && sp.Order != "time" {
+			return bad("order is stream or time")
+		}
+		if sp.Key == "" && sp.Match == "" {
+			return bad("a latest state needs a key")
+		}
+	case "window":
+		if sp.Width <= 0 || sp.Lateness != nil && *sp.Lateness < 0 || sp.Op != "" || sp.Order != "" {
+			return bad("a window state has a positive width, a lateness that is not negative, and no op or order")
+		}
+	default:
+		return bad("kind is latest or window")
+	}
+	if sp.Match != "" {
+		if sp.Key+sp.Value+sp.ID+sp.Op != "" {
+			return bad("fields come from JSON or from the pattern, not both")
+		}
+		re, err := regexp.Compile(sp.Match)
+		if err != nil {
+			return bad(err.Error())
+		}
+		if sp.Kind == "latest" && re.SubexpIndex("key") < 0 {
+			return bad("the pattern has no group (?P<key>...)")
+		}
+	}
+	return nil
+}
+
+func (sp *StreamStateSpec) byTime() bool { return sp.Order == "time" }
+
+func (sp *StreamStateSpec) deleteWord() string { return cmp.Or(sp.Delete, "delete") }
+
+// stateFields reads key, value, id and op of a record line.
+type stateFields struct {
+	re                        *regexp.Regexp
+	key, value, id, op        int
+	pkey, pvalue, pid, pop    []string
+	wholeValue, hasKey, hasID bool
+	top                       map[string]json.RawMessage
+}
+
+func newStateFields(sp *StreamStateSpec) *stateFields {
+	f := &stateFields{key: -1, value: -1, id: -1, op: -1}
+	split := func(s string) []string {
+		if s == "" {
+			return nil
+		}
+		return strings.Split(s, ".")
+	}
+	if sp.Match != "" {
+		f.re = regexp.MustCompile(sp.Match)
+		f.key, f.value, f.id, f.op = f.re.SubexpIndex("key"), f.re.SubexpIndex("value"), f.re.SubexpIndex("id"), f.re.SubexpIndex("op")
+		f.hasKey, f.hasID = f.key >= 0, f.id >= 0
+		f.wholeValue = sp.Kind == "latest" && f.value < 0
+	} else {
+		f.pkey, f.pvalue, f.pid, f.pop = split(sp.Key), split(sp.Value), split(sp.ID), split(sp.Op)
+		f.hasKey, f.hasID = f.pkey != nil, f.pid != nil
+		f.wholeValue = sp.Kind == "latest" && f.pvalue == nil
+	}
+	return f
+}
+
+// read returns the fields of line; a field that is absent is nil (with ok false for the key when the spec has one).
+func (f *stateFields) read(line []byte) (key, value, id, op []byte, ok bool) {
+	if f.re != nil {
+		at := f.re.FindSubmatchIndex(line)
+		group := func(g int) []byte {
+			if at == nil || g < 0 || at[2*g] < 0 {
+				return nil
+			}
+			return line[at[2*g]:at[2*g+1]]
+		}
+		key, value, id, op = group(f.key), group(f.value), group(f.id), group(f.op)
+		if f.wholeValue {
+			value = line
+		}
+		return key, value, id, op, !f.hasKey || key != nil
+	}
+	if !json.Valid(line) {
+		return nil, nil, nil, nil, !f.hasKey
+	}
+	get := func(path []string) []byte {
+		if path == nil {
+			return nil
+		}
+		return streamJSONIn(line, path)
+	}
+	key, value, id, op = get(f.pkey), get(f.pvalue), get(f.pid), get(f.pop)
+	if f.wholeValue {
+		value = line
+	}
+	return key, value, id, op, !f.hasKey || key != nil
+}
+
+// ---- exact decimals ----
+
+// stateDec is m * 10^e. The zero value is 0.
+type stateDec struct {
+	m big.Int
+	e int
+}
+
+// stateDecSyntax is [+-]? (digits [. digits?] | . digits) ([eE] [+-]? digits)?
+func stateDecSyntax(b []byte) bool {
+	i := 0
+	if i < len(b) && (b[i] == '+' || b[i] == '-') {
+		i++
+	}
+	digits := func() int {
+		n := 0
+		for i < len(b) && b[i] >= '0' && b[i] <= '9' {
+			i++
+			n++
+		}
+		return n
+	}
+	n := digits()
+	if i < len(b) && b[i] == '.' {
+		i++
+		n += digits()
+	}
+	if n == 0 {
+		return false
+	}
+	if i < len(b) && (b[i] == 'e' || b[i] == 'E') {
+		if i++; i < len(b) && (b[i] == '+' || b[i] == '-') {
+			i++
+		}
+		if digits() == 0 {
+			return false
+		}
+	}
+	return i == len(b)
+}
+
+// parseStateDec reads a decimal number exactly; ok is false for anything else (and for exponents beyond stateMaxExp).
+func parseStateDec(b []byte) (d stateDec, ok bool) {
+	s := string(b)
+	if len(s) > 400 || !stateDecSyntax(b) {
+		return d, false
+	}
+	mant, exp := s, 0
+	if i := strings.IndexAny(s, "eE"); i >= 0 {
+		n, err := strconv.Atoi(s[i+1:])
+		if err != nil || n > stateMaxExp || n < -stateMaxExp {
+			return d, false
+		}
+		mant, exp = s[:i], n
+	}
+	if i := strings.IndexByte(mant, '.'); i >= 0 {
+		exp -= len(mant) - i - 1
+		mant = mant[:i] + mant[i+1:]
+	}
+	if _, ok := d.m.SetString(strings.TrimPrefix(mant, "+"), 10); !ok {
+		return d, false
+	}
+	d.e = exp
+	d.norm()
+	return d, d.e <= stateMaxExp && d.e >= -2*stateMaxExp
+}
+
+var bigTen = big.NewInt(10)
+
+func (d *stateDec) norm() {
+	if d.m.Sign() == 0 {
+		d.e = 0
+		return
+	}
+	var q, r big.Int
+	for {
+		q.QuoRem(&d.m, bigTen, &r)
+		if r.Sign() != 0 {
+			return
+		}
+		d.m.Set(&q)
+		d.e++
+	}
+}
+
+// scaled is d's mantissa at exponent e <= d.e.
+func (d *stateDec) scaled(e int) *big.Int {
+	m := new(big.Int).Set(&d.m)
+	if d.e > e {
+		m.Mul(m, new(big.Int).Exp(bigTen, big.NewInt(int64(d.e-e)), nil))
+	}
+	return m
+}
+
+func (d *stateDec) add(o *stateDec) {
+	e := min(d.e, o.e)
+	m := d.scaled(e)
+	m.Add(m, o.scaled(e))
+	d.m.Set(m)
+	d.e = e
+	d.norm()
+}
+
+func (d *stateDec) cmp(o *stateDec) int {
+	e := min(d.e, o.e)
+	return d.scaled(e).Cmp(o.scaled(e))
+}
+
+// String writes d without an exponent: digits, a point only for a fraction.
+func (d *stateDec) String() string {
+	neg := d.m.Sign() < 0
+	s := new(big.Int).Abs(&d.m).String()
+	switch {
+	case d.e > 0:
+		s += strings.Repeat("0", d.e)
+	case d.e < 0:
+		if n := -d.e; len(s) <= n {
+			s = "0." + strings.Repeat("0", n-len(s)) + s
+		} else {
+			s = s[:len(s)-n] + "." + s[len(s)-n:]
+		}
+	}
+	if neg {
+		s = "-" + s
+	}
+	return s
+}
+
+// ---- entries ----
+//
+// Keys: 'k' and the key (latest), 'w', the window's start as 8 bytes that sort as signed numbers, and the key (window),
+// 'i' and an id. Values are what a run stores; stateMerge combines an older and a newer one of a key.
+
+type stateLatest struct {
+	off  int64
+	time int64
+	del  bool
+	val  []byte
+}
+
+type stateWindow struct {
+	count, values, late int64
+	sum, min, max       stateDec
+}
+
+func stateWindowKey(start int64, key []byte) []byte {
+	b := make([]byte, 9, 9+len(key))
+	b[0] = 'w'
+	binary.BigEndian.PutUint64(b[1:], uint64(start)^1<<63)
+	return append(b, key...)
+}
+
+func stateWindowStart(t, width int64) int64 {
+	s := t / width * width
+	if t < 0 && s != t {
+		s -= width
+	}
+	return s
+}
+
+func (l *stateLatest) encode() []byte {
+	b := []byte{0}
+	if l.del {
+		b[0] = 1
+	}
+	b = binary.AppendUvarint(b, uint64(l.off))
+	b = binary.AppendVarint(b, l.time)
+	return append(b, l.val...)
+}
+
+func decodeStateLatest(b []byte) (l stateLatest, err error) {
+	if len(b) < 1 || b[0] > 1 {
+		return l, errStateRun
+	}
+	l.del = b[0] == 1
+	d := streamDecoder{b: b[1:]}
+	l.off, l.time = int64(d.uvarint()), d.varint()
+	if d.bad || l.off < 0 {
+		return l, errStateRun
+	}
+	l.val = d.b
+	return l, nil
+}
+
+// wins reports whether n wins over o: the later in the stream, or (order time) the later event time.
+func (l *stateLatest) wins(o *stateLatest, byTime bool) bool {
+	if byTime && l.time != o.time {
+		return l.time > o.time
+	}
+	return l.off > o.off
+}
+
+func (w *stateWindow) encode() []byte {
+	b := binary.AppendUvarint(nil, uint64(w.count))
+	b = binary.AppendUvarint(b, uint64(w.values))
+	b = binary.AppendUvarint(b, uint64(w.late))
+	if w.values > 0 {
+		for _, d := range []*stateDec{&w.sum, &w.min, &w.max} {
+			s := d.String()
+			b = binary.AppendUvarint(b, uint64(len(s)))
+			b = append(b, s...)
+		}
+	}
+	return b
+}
+
+func decodeStateWindow(b []byte) (w stateWindow, err error) {
+	d := streamDecoder{b: b}
+	w.count, w.values, w.late = int64(d.uvarint()), int64(d.uvarint()), int64(d.uvarint())
+	if w.values > 0 {
+		for _, x := range []*stateDec{&w.sum, &w.min, &w.max} {
+			n := d.uvarint()
+			s := d.take(n)
+			v, ok := parseStateDec(s)
+			if d.bad || !ok {
+				return w, errStateRun
+			}
+			*x = v
+		}
+	}
+	if d.bad || len(d.b) != 0 || w.count < 0 || w.values < 0 || w.late < 0 || w.values > w.count {
+		return w, errStateRun
+	}
+	return w, nil
+}
+
+func (w *stateWindow) addValue(v *stateDec) {
+	if w.values == 0 {
+		w.sum.m.Set(&v.m)
+		w.sum.e = v.e
+		w.min, w.max = stateDec{e: v.e}, stateDec{e: v.e}
+		w.min.m.Set(&v.m)
+		w.max.m.Set(&v.m)
+	} else {
+		w.sum.add(v)
+		if v.cmp(&w.min) < 0 {
+			w.min.m.Set(&v.m)
+			w.min.e = v.e
+		}
+		if v.cmp(&w.max) > 0 {
+			w.max.m.Set(&v.m)
+			w.max.e = v.e
+		}
+	}
+	w.values++
+}
+
+func (w *stateWindow) merge(o *stateWindow) {
+	if o.values > 0 {
+		if w.values == 0 {
+			w.sum, w.min, w.max = stateDec{e: o.sum.e}, stateDec{e: o.min.e}, stateDec{e: o.max.e}
+			w.sum.m.Set(&o.sum.m)
+			w.min.m.Set(&o.min.m)
+			w.max.m.Set(&o.max.m)
+		} else {
+			w.sum.add(&o.sum)
+			if o.min.cmp(&w.min) < 0 {
+				w.min.m.Set(&o.min.m)
+				w.min.e = o.min.e
+			}
+			if o.max.cmp(&w.max) > 0 {
+				w.max.m.Set(&o.max.m)
+				w.max.e = o.max.e
+			}
+		}
+	}
+	w.count += o.count
+	w.values += o.values
+	w.late += o.late
+}
+
+// stateMerge combines two stored values of key k: old from an older run, nw from a newer one.
+func stateMerge(sp *StreamStateSpec, k, old, nw []byte) ([]byte, error) {
+	if len(k) == 0 || k[0] == 'w' && len(k) < 9 {
+		return nil, errStateRun
+	}
+	switch k[0] {
+	case 'k':
+		o, err := decodeStateLatest(old)
+		if err != nil {
+			return nil, err
+		}
+		n, err := decodeStateLatest(nw)
+		if err != nil {
+			return nil, err
+		}
+		if n.wins(&o, sp.byTime()) {
+			return nw, nil
+		}
+		return old, nil
+	case 'w':
+		o, err := decodeStateWindow(old)
+		if err != nil {
+			return nil, err
+		}
+		n, err := decodeStateWindow(nw)
+		if err != nil {
+			return nil, err
+		}
+		o.merge(&n)
+		return o.encode(), nil
+	case 'i':
+		return old, nil // the first one is the id's
+	}
+	return nil, errStateRun
+}
+
+// ---- runs ----
+
+var errStateRun = errors.New("stream state: a run is damaged")
+
+type stateBlockRef struct {
+	off, size int64
+	sum       [32]byte
+	first     []byte
+}
+
+// stateRunWriter cuts sorted entries into blocks.
+type stateRunWriter struct {
+	buf     bytes.Buffer
+	block   bytes.Buffer
+	first   []byte
+	last    []byte
+	refs    []stateBlockRef
+	ids     []uint64
+	entries int64
+}
+
+func newStateRunWriter() *stateRunWriter {
+	w := &stateRunWriter{}
+	w.buf.WriteString(stateRunMagic)
+	return w
+}
+
+func (w *stateRunWriter) add(k, v []byte) error {
+	if w.last != nil && bytes.Compare(k, w.last) <= 0 {
+		return errors.New("stream state: entries out of order")
+	}
+	w.last = append(w.last[:0], k...)
+	if w.block.Len() == 0 {
+		w.first = append([]byte{}, k...)
+	}
+	var n [binary.MaxVarintLen64]byte
+	w.block.Write(n[:binary.PutUvarint(n[:], uint64(len(k)))])
+	w.block.Write(k)
+	w.block.Write(n[:binary.PutUvarint(n[:], uint64(len(v)))])
+	w.block.Write(v)
+	if k[0] == 'i' {
+		w.ids = append(w.ids, streamHash(k[1:]))
+	}
+	w.entries++
+	if w.block.Len() >= stateBlockBytes {
+		w.endBlock()
+	}
+	return nil
+}
+
+func (w *stateRunWriter) endBlock() {
+	if w.block.Len() == 0 {
+		return
+	}
+	b := w.block.Bytes()
+	w.refs = append(w.refs, stateBlockRef{off: int64(w.buf.Len()), size: int64(len(b)), sum: sha256.Sum256(b), first: w.first})
+	w.buf.Write(b)
+	w.block.Reset()
+}
+
+// finish returns the run's bytes and its row.
+func (w *stateRunWriter) finish() ([]byte, stateRun) {
+	w.endBlock()
+	var r stateRun
+	if len(w.ids) > 0 { // apart from the index: only a build reads it
+		slices.Sort(w.ids)
+		w.ids = slices.Compact(w.ids)
+		set, _ := newStreamSet(w.ids, 1<<40)
+		y := binary.AppendUvarint(nil, uint64(set.n))
+		y = append(append(y, byte(set.p)), set.bits...)
+		ysum := sha256.Sum256(y)
+		r.SetAt, r.Set, r.IDs = int64(w.buf.Len()), hex.EncodeToString(ysum[:]), int64(len(w.ids))
+		w.buf.Write(y)
+	}
+	r.IndexAt = int64(w.buf.Len())
+	x := binary.AppendUvarint(nil, uint64(len(w.refs)))
+	for _, b := range w.refs {
+		x = binary.AppendUvarint(x, uint64(b.size))
+		x = append(x, b.sum[:]...)
+		x = binary.AppendUvarint(x, uint64(len(b.first)))
+		x = append(x, b.first...)
+	}
+	w.buf.Write(x)
+	b := w.buf.Bytes()
+	sum, isum := sha256.Sum256(b), sha256.Sum256(x)
+	r.Sum, r.Size, r.Index, r.Entries = hex.EncodeToString(sum[:]), int64(len(b)), hex.EncodeToString(isum[:]), w.entries
+	return b, r
+}
+
+// stateRun is a run as a generation names it.
+type stateRun struct {
+	Written uint64 `json:"written"` // by the build of this generation, which names it
+	Sum     string `json:"sum"`
+	Size    int64  `json:"size"`
+	IndexAt int64  `json:"index_at"`
+	Index   string `json:"index"`
+	Entries int64  `json:"entries"`
+	IDs     int64  `json:"ids,omitempty"`    // in the set of ids, which lies from SetAt to IndexAt
+	SetAt   int64  `json:"set_at,omitempty"` //
+	Set     string `json:"set,omitempty"`    // its SHA-256
+}
+
+// blocksEnd is where the blocks end.
+func (r *stateRun) blocksEnd() int64 {
+	if r.IDs > 0 {
+		return r.SetAt
+	}
+	return r.IndexAt
+}
+
+// stateRunIndex is a run's index, read and proved by its digest.
+type stateRunIndex struct {
+	run    stateRun
+	blocks []stateBlockRef
+	idN    uint64
+	idP    uint
+	idVals []uint64 // the set's mapped values, sorted; nil until the set is read
+}
+
+func parseStateRunIndex(r stateRun, x []byte) (*stateRunIndex, error) {
+	if s := sha256.Sum256(x); hex.EncodeToString(s[:]) != r.Index || int64(len(x)) != r.Size-r.IndexAt {
+		return nil, errStateRun
+	}
+	d := streamDecoder{b: x}
+	ix := &stateRunIndex{run: r}
+	n := d.uvarint()
+	off := int64(len(stateRunMagic))
+	for range min(n, uint64(len(x))) {
+		var b stateBlockRef
+		b.off, b.size = off, int64(d.uvarint())
+		copy(b.sum[:], d.take(32))
+		b.first = d.take(d.uvarint())
+		if d.bad || b.size <= 0 || len(b.first) == 0 || len(ix.blocks) > 0 && bytes.Compare(b.first, ix.blocks[len(ix.blocks)-1].first) <= 0 {
+			return nil, errStateRun
+		}
+		off += b.size
+		ix.blocks = append(ix.blocks, b)
+	}
+	if d.bad || len(d.b) != 0 || uint64(len(ix.blocks)) != n || off != r.blocksEnd() || r.IDs < 0 || r.IDs > 0 && r.SetAt >= r.IndexAt {
+		return nil, errStateRun
+	}
+	return ix, nil
+}
+
+// parseStateRunSet reads a run's set of ids, proved by its digest.
+func (ix *stateRunIndex) parseSet(y []byte) error {
+	r := ix.run
+	if s := sha256.Sum256(y); hex.EncodeToString(s[:]) != r.Set || int64(len(y)) != r.IndexAt-r.SetAt {
+		return errStateRun
+	}
+	d := streamDecoder{b: y}
+	n, p := d.uvarint(), uint(d.byte())
+	set := streamSet{n: int(n), p: p, bits: d.b}
+	if d.bad || n != uint64(r.IDs) || p > 10 || n > uint64(len(set.bits))*8/(uint64(p)+1) { // each member takes p+1 bits at least
+		return errStateRun
+	}
+	vals := set.values()
+	if uint64(len(vals)) != n {
+		return errStateRun
+	}
+	ix.idN, ix.idP, ix.idVals = n, p, vals
+	return nil
+}
+
+// values decodes every mapped value of the set, in order (fewer when it is damaged).
+func (s streamSet) values() []uint64 {
+	out := make([]uint64, 0, s.n)
+	at, end := 0, 8*len(s.bits)
+	v := uint64(0)
+	for range s.n {
+		for {
+			if at >= end {
+				return out
+			}
+			one := s.bits[at/8]>>(7-at%8)&1 == 1
+			if at++; !one {
+				break
+			}
+			v += 1 << s.p
+		}
+		if at+int(s.p) > end {
+			return out
+		}
+		low := uint64(0)
+		for range s.p {
+			low = low<<1 | uint64(s.bits[at/8]>>(7-at%8)&1)
+			at++
+		}
+		v += low
+		out = append(out, v)
+	}
+	return out
+}
+
+// mayHaveID reports whether the run may hold id.
+func (ix *stateRunIndex) mayHaveID(id []byte) bool {
+	if ix.idN == 0 {
+		return false
+	}
+	want, _ := bits.Mul64(streamHash(id), ix.idN<<ix.idP)
+	_, found := slices.BinarySearch(ix.idVals, want)
+	return found
+}
+
+// blockOf is the block that may hold k (-1: none).
+func (ix *stateRunIndex) blockOf(k []byte) int {
+	i, _ := slices.BinarySearchFunc(ix.blocks, k, func(b stateBlockRef, k []byte) int { return bytes.Compare(b.first, k) })
+	if i < len(ix.blocks) && bytes.Equal(ix.blocks[i].first, k) {
+		return i
+	}
+	return i - 1
+}
+
+// stateBlockEntries walks a block's entries.
+func stateBlockEntries(b []byte, f func(k, v []byte) error) error {
+	d := streamDecoder{b: b}
+	var last []byte
+	for len(d.b) > 0 {
+		k := d.take(d.uvarint())
+		v := d.take(d.uvarint())
+		if d.bad || len(k) == 0 || last != nil && bytes.Compare(k, last) <= 0 {
+			return errStateRun
+		}
+		last = k
+		if err := f(k, v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ---- the catalog ----
+
+type stateHeader struct {
+	Version int             `json:"zeros3_state"`
+	Stream  string          `json:"stream"` // the stream's ID
+	Spec    StreamStateSpec `json:"spec"`
+}
+
+// StateCounts are what a generation's prefix held, from Start on.
+type StateCounts struct {
+	Lines      int64 `json:"lines"`
+	Records    int64 `json:"records"`    // lines the stream's rule dates
+	Applied    int64 `json:"applied"`    // records that went into the state
+	Duplicates int64 `json:"duplicates"` // records with an id that came before
+	Late       int64 `json:"late,omitempty"`
+	Unkeyed    int64 `json:"unkeyed,omitempty"` // records without a key, or with a key or id longer than 4 KiB
+}
+
+type stateGen struct {
+	Gen       uint64      `json:"generation"`
+	Start     int64       `json:"start"`
+	End       int64       `json:"end"`
+	Source    string      `json:"source"`     // SHA-256 of the bytes read from Start to End
+	HashState string      `json:"hash_state"` // of that SHA-256, for the next build
+	Gap       int64       `json:"gap,omitempty"`
+	Counts    StateCounts `json:"counts"`
+	Watermark *int64      `json:"watermark,omitempty"`
+	Runs      []stateRun  `json:"runs"`
+	At        string      `json:"at"`
+}
+
+type stateRow struct {
+	Gen  *stateGen `json:"gen,omitempty"`
+	Drop []uint64  `json:"drop,omitempty"`
+}
+
+type stateCatalog struct {
+	stateHeader
+	gens []stateGen // kept, in order
+	last uint64     // the newest generation's number
+	size int64
+	etag string
+}
+
+func parseStateCatalog(b []byte) (*stateCatalog, error) {
+	c := &stateCatalog{size: int64(len(b))}
+	n := 0
+	for len(b) > 0 {
+		n++
+		i := bytes.IndexByte(b, '\n')
+		if i < 0 {
+			return nil, fmt.Errorf("stream state: damaged catalog: line %d has no end", n)
+		}
+		d := json.NewDecoder(bytes.NewReader(b[:i]))
+		d.DisallowUnknownFields()
+		line := b[:i]
+		b = b[i+1:]
+		if n == 1 {
+			if err := d.Decode(&c.stateHeader); err != nil {
+				return nil, fmt.Errorf("stream state: damaged catalog: %w", err)
+			}
+			if c.Version != streamStateVersion {
+				return nil, fmt.Errorf("stream state: the catalog has version %d; this program reads %d", c.Version, streamStateVersion)
+			}
+			if err := c.Spec.check(); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		var r stateRow
+		if err := d.Decode(&r); err != nil {
+			return nil, fmt.Errorf("stream state: damaged catalog: line %d: %w", n, err)
+		}
+		if err := c.apply(r); err != nil {
+			return nil, fmt.Errorf("stream state: damaged catalog: line %d: %v (%.80s)", n, err, line)
+		}
+	}
+	if n == 0 {
+		return nil, errors.New("stream state: damaged catalog: empty")
+	}
+	return c, nil
+}
+
+func (c *stateCatalog) apply(r stateRow) error {
+	switch {
+	case r.Gen != nil:
+		g := *r.Gen
+		if g.Gen != c.last+1 && !(c.last == 0 && g.Gen > 0) || len(g.Source) != 64 { // after retention, the first kept one
+			return fmt.Errorf("generation %d does not follow %d", g.Gen, c.last)
+		}
+		if p := c.newest(); p != nil && (g.Start != p.Start || g.End < p.End) {
+			return errors.New("a generation goes back")
+		}
+		for _, run := range g.Runs {
+			if len(run.Sum) != 64 || len(run.Index) != 64 || run.IndexAt < int64(len(stateRunMagic)) || run.IndexAt > run.Size ||
+				run.IDs > 0 && (len(run.Set) != 64 || run.SetAt < int64(len(stateRunMagic)) || run.SetAt > run.IndexAt) {
+				return errors.New("not a run")
+			}
+		}
+		c.gens, c.last = append(c.gens, g), g.Gen
+	case len(r.Drop) > 0:
+		for _, d := range r.Drop {
+			if d == c.last {
+				return errors.New("the newest generation is always kept")
+			}
+		}
+		c.gens = slices.DeleteFunc(c.gens, func(g stateGen) bool { return slices.Contains(r.Drop, g.Gen) })
+	default:
+		return errors.New("an empty row")
+	}
+	return nil
+}
+
+func (c *stateCatalog) newest() *stateGen {
+	if len(c.gens) == 0 || c.gens[len(c.gens)-1].Gen != c.last {
+		return nil
+	}
+	return &c.gens[len(c.gens)-1]
+}
+
+func (c *stateCatalog) gen(n uint64) *stateGen {
+	if n == 0 {
+		return c.newest()
+	}
+	for i := range c.gens {
+		if c.gens[i].Gen == n {
+			return &c.gens[i]
+		}
+	}
+	return nil
+}
+
+func (c *stateCatalog) bytes() []byte {
+	b := streamLine(c.stateHeader)
+	for i := range c.gens {
+		b = append(b, streamLine(stateRow{Gen: &c.gens[i]})...)
+	}
+	return b
+}
+
+// ---- the client ----
+
+type streamStateClient struct {
+	s      *streamClient
+	name   string
+	prefix string
+	stats  StateStats
+	cache  map[string]*stateRunIndex
+}
+
+// StateStats is what a command of a state asked and did.
+type StateStats struct {
+	Requests    int64  `json:"requests"`
+	SourceBytes int64  `json:"source_bytes"` // of the stream, read
+	StateBytes  int64  `json:"state_bytes"`  // of runs and the catalog, read
+	Written     int64  `json:"written_bytes"`
+	RunsWritten int    `json:"runs_written"`
+	RunsMerged  int    `json:"runs_merged"`
+	BlocksRead  int64  `json:"blocks_read"`
+	IDLookups   int64  `json:"id_lookups"`
+	Records     int64  `json:"records"`
+	Generation  uint64 `json:"generation"`
+	End         int64  `json:"end"`
+}
+
+var stateNameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
+
+func newStreamStateClient(s *streamClient, name string) (*streamStateClient, error) {
+	if !stateNameRE.MatchString(name) {
+		return nil, fmt.Errorf("stream state: %q is no name (letters, digits, . _ -, up to 64)", name)
+	}
+	return &streamStateClient{s: s, name: name, prefix: s.prefix + "state/" + name + "/", cache: map[string]*stateRunIndex{}}, nil
+}
+
+func (c *streamStateClient) get(ctx context.Context, key string, off, n int64) ([]byte, string, bool, error) {
+	b, _, etag, ok, err := c.s.get(ctx, key, off, n, &c.stats.StateBytes)
+	c.stats.Requests++
+	return b, etag, ok, err
+}
+
+func (c *streamStateClient) catalog(ctx context.Context) (*stateCatalog, error) {
+	b, etag, ok, err := c.get(ctx, c.prefix+"catalog", 0, -1)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, fmt.Errorf("%w: %s", errNoState, c.name)
+	}
+	cat, err := parseStateCatalog(b)
+	if err != nil {
+		return nil, err
+	}
+	cat.etag = etag
+	return cat, nil
+}
+
+func (c *streamStateClient) put(ctx context.Context, key string, b []byte, h map[string]string) (int, error) {
+	c.stats.Requests++
+	resp, data, err := c.s.cfg.signAndDo(ctx, http.MethodPut, syncObjectPath(c.s.cfg.Bucket, key), b, h)
+	if err != nil {
+		return 0, err
+	}
+	switch resp.StatusCode {
+	case http.StatusOK:
+		c.stats.Written += int64(len(b))
+		return resp.StatusCode, nil
+	case http.StatusPreconditionFailed, http.StatusConflict:
+		return resp.StatusCode, errStateConflict
+	}
+	return resp.StatusCode, fmt.Errorf("stream state: PUT %s: %w", key, nativeError(resp, data))
+}
+
+// runKey names a run by the generation whose build wrote it and its digest. A later build writes only names of a later
+// generation, so retention may delete any run of a generation up to the newest that no kept generation names.
+func (c *streamStateClient) runKey(r stateRun) string {
+	return fmt.Sprintf("%srun/%020d-%s", c.prefix, r.Written, r.Sum)
+}
+
+// index reads a run's index (once per client).
+func (c *streamStateClient) index(ctx context.Context, r stateRun) (*stateRunIndex, error) {
+	if ix := c.cache[r.Sum]; ix != nil {
+		return ix, nil
+	}
+	b, _, ok, err := c.get(ctx, c.runKey(r), r.IndexAt, r.Size-r.IndexAt)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, fmt.Errorf("stream state: run %.12s is gone (retention dropped its generations?)", r.Sum)
+	}
+	ix, err := parseStateRunIndex(r, b)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %.12s", err, r.Sum)
+	}
+	c.cache[r.Sum] = ix
+	return ix, nil
+}
+
+// ids reads a run's set of ids (once per client).
+func (c *streamStateClient) ids(ctx context.Context, ix *stateRunIndex) error {
+	if ix.idVals != nil || ix.run.IDs == 0 {
+		return nil
+	}
+	r := ix.run
+	b, _, ok, err := c.get(ctx, c.runKey(r), r.SetAt, r.IndexAt-r.SetAt)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("stream state: run %.12s is gone", r.Sum)
+	}
+	return ix.parseSet(b)
+}
+
+// block reads and proves block i of a run.
+func (c *streamStateClient) block(ctx context.Context, ix *stateRunIndex, i int) ([]byte, error) {
+	r := ix.blocks[i]
+	b, _, ok, err := c.get(ctx, c.runKey(ix.run), r.off, r.size)
+	if err != nil {
+		return nil, err
+	}
+	if !ok || sha256.Sum256(b) != r.sum {
+		return nil, fmt.Errorf("%w: %.12s block %d", errStateRun, ix.run.Sum, i)
+	}
+	c.stats.BlocksRead++
+	return b, nil
+}
+
+// whole reads a run and proves it.
+func (c *streamStateClient) whole(ctx context.Context, r stateRun) (*stateRunIndex, []byte, error) {
+	b, _, ok, err := c.get(ctx, c.runKey(r), 0, -1)
+	if err != nil {
+		return nil, nil, err
+	}
+	if s := sha256.Sum256(b); !ok || hex.EncodeToString(s[:]) != r.Sum || int64(len(b)) != r.Size || !bytes.HasPrefix(b, []byte(stateRunMagic)) {
+		return nil, nil, fmt.Errorf("%w: %.12s", errStateRun, r.Sum)
+	}
+	ix, err := parseStateRunIndex(r, b[r.IndexAt:])
+	if err == nil && r.IDs > 0 {
+		err = ix.parseSet(b[r.SetAt:r.IndexAt])
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	c.cache[r.Sum] = ix
+	return ix, b, nil
+}
+
+// ---- applying records ----
+
+// stateApplier turns records into entries: what changed in a suffix, the counts and the watermark.
+type stateApplier struct {
+	sp        *StreamStateSpec
+	parser    *streamParser
+	fields    *stateFields
+	counts    StateCounts
+	watermark *int64
+	lat       map[string]*stateLatest // what changed in the suffix, by key
+	win       map[string]*stateWindow
+	ids       map[string]int64
+	seen      func(ids [][]byte) (map[string]bool, error)
+	pending   []stateRecord
+	hash      stateHash
+	end       int64
+	partial   []byte // a line not yet ended
+	held      int
+}
+
+// stateHash is the SHA-256 of a state's source, whose state goes on to the next build.
+type stateHash interface {
+	io.Writer
+	encoding.BinaryMarshaler
+	Sum([]byte) []byte
+}
+
+func newStateHash() stateHash { return sha256.New().(stateHash) }
+
+type stateRecord struct {
+	off            int64
+	time           int64
+	key, value, id []byte
+	del            bool
+}
+
+func (a *stateApplier) Write(b []byte) (int, error) {
+	a.hash.Write(b)
+	n := len(b)
+	for len(b) > 0 {
+		i := bytes.IndexByte(b, '\n')
+		if i < 0 {
+			a.partial = append(a.partial, b...)
+			break
+		}
+		line := b[:i]
+		if len(a.partial) > 0 {
+			line = append(a.partial, line...)
+			a.partial = a.partial[:0]
+		}
+		a.line(line, a.end)
+		a.end += int64(len(line)) + 1
+		b = b[i+1:]
+		if a.held >= stateChunkBytes {
+			if err := a.flush(); err != nil {
+				return 0, err
+			}
+		}
+	}
+	return n, nil
+}
+
+// line takes a whole line at off (without its newline).
+func (a *stateApplier) line(b []byte, off int64) {
+	a.counts.Lines++
+	m, ok := a.parser.line(b)
+	if !ok {
+		return
+	}
+	a.counts.Records++
+	key, value, id, op, ok := a.fields.read(b)
+	if !ok || len(key) > stateMaxKey || len(id) > stateMaxKey {
+		a.counts.Unkeyed++
+		return
+	}
+	r := stateRecord{off: off, time: m.time, key: bytes.Clone(key), value: bytes.Clone(value), id: bytes.Clone(id)}
+	if op != nil && string(op) == a.sp.deleteWord() {
+		r.del, r.value = true, nil
+	}
+	a.pending = append(a.pending, r)
+	a.held += len(r.key) + len(r.value) + len(r.id) + 64
+}
+
+// flush applies the pending records in order, once the ids among them are known.
+func (a *stateApplier) flush() error {
+	var ids [][]byte
+	local := map[string]bool{}
+	for _, r := range a.pending {
+		if r.id != nil && !local[string(r.id)] {
+			local[string(r.id)] = true
+			if _, had := a.ids[string(r.id)]; !had {
+				ids = append(ids, r.id)
+			}
+		}
+	}
+	old := map[string]bool{}
+	if len(ids) > 0 && a.seen != nil {
+		var err error
+		if old, err = a.seen(ids); err != nil {
+			return err
+		}
+	}
+	for i := range a.pending {
+		r := &a.pending[i]
+		if r.id != nil {
+			if _, had := a.ids[string(r.id)]; had || old[string(r.id)] {
+				a.counts.Duplicates++
+				continue
+			}
+			a.ids[string(r.id)] = r.off
+		}
+		a.apply(r)
+	}
+	a.pending, a.held = a.pending[:0], 0
+	return nil
+}
+
+func (a *stateApplier) apply(r *stateRecord) {
+	if a.sp.Kind == "latest" {
+		n := &stateLatest{off: r.off, time: r.time, del: r.del, val: r.value}
+		if cur := a.lat[string(r.key)]; cur == nil || n.wins(cur, a.sp.byTime()) {
+			a.lat[string(r.key)] = n
+		}
+		a.counts.Applied++
+		return
+	}
+	k := string(stateWindowKey(stateWindowStart(r.time, a.sp.Width), r.key))
+	w := a.win[k]
+	if w == nil {
+		w = &stateWindow{}
+		a.win[k] = w
+	}
+	if a.sp.Lateness != nil && a.watermark != nil && r.time < *a.watermark-*a.sp.Lateness {
+		w.late++
+		a.counts.Late++
+	} else {
+		w.count++
+		if v, ok := parseStateDec(r.value); ok && r.value != nil {
+			w.addValue(&v)
+		}
+		a.counts.Applied++
+	}
+	if a.watermark == nil || r.time > *a.watermark {
+		t := r.time
+		a.watermark = &t
+	}
+}
+
+// entries is what the suffix changed, as a run stores it.
+func (a *stateApplier) entries() map[string][]byte {
+	out := make(map[string][]byte, len(a.lat)+len(a.win)+len(a.ids))
+	for k, l := range a.lat {
+		out["k"+k] = l.encode()
+	}
+	for k, w := range a.win {
+		out[k] = w.encode()
+	}
+	for id, off := range a.ids {
+		out["i"+id] = binary.AppendUvarint(nil, uint64(off))
+	}
+	return out
+}
+
+func newStateApplier(sp *StreamStateSpec, parser *streamParser, end int64) *stateApplier {
+	return &stateApplier{sp: sp, parser: parser, fields: newStateFields(sp), end: end,
+		lat: map[string]*stateLatest{}, win: map[string]*stateWindow{}, ids: map[string]int64{}}
+}
+
+// ---- building ----
+
+// StreamStateBuild is one run of `zeros3 stream state build`.
+type StreamStateBuild struct {
+	Spec    *StreamStateSpec // for a new state
+	SkipGap bool
+	Compact bool // merge every run into one
+}
+
+// StateGeneration is what a build made, or what status says of a generation.
+type StateGeneration struct {
+	Name       string      `json:"name"`
+	Generation uint64      `json:"generation"`
+	Start      int64       `json:"start"`
+	End        int64       `json:"end"`
+	Source     string      `json:"source"`
+	Gap        int64       `json:"gap,omitempty"`
+	Counts     StateCounts `json:"counts"`
+	Runs       int         `json:"runs"`
+	Entries    int64       `json:"entries"` // in the runs, counted again where runs share a key
+	Bytes      int64       `json:"bytes"`
+	Behind     int64       `json:"behind,omitempty"` // of the stream's end, when status looked
+}
+
+func (c *streamStateClient) describe(g *stateGen) StateGeneration {
+	d := StateGeneration{Name: c.name, Generation: g.Gen, Start: g.Start, End: g.End, Source: g.Source, Gap: g.Gap, Counts: g.Counts, Runs: len(g.Runs)}
+	for _, r := range g.Runs {
+		d.Entries += r.Entries
+		d.Bytes += r.Size
+	}
+	return d
+}
+
+// build advances the state to the stream's end: one run of what came since, merged with runs of about its size.
+func (c *streamStateClient) build(ctx context.Context, opt StreamStateBuild) (StateGeneration, error) {
+	if err := c.s.writes(); err != nil {
+		return StateGeneration{}, err
+	}
+	scat, err := c.s.catalog(ctx)
+	if err != nil {
+		return StateGeneration{}, err
+	}
+	cat, err := c.catalog(ctx)
+	if errors.Is(err, errNoState) && opt.Spec != nil {
+		if err = opt.Spec.check(); err != nil {
+			return StateGeneration{}, err
+		}
+		h := stateHeader{Version: streamStateVersion, Stream: scat.ID, Spec: *opt.Spec}
+		b := streamLine(h)
+		etag, err := c.s.extend(ctx, c.prefix+"catalog", 0, "", b)
+		if errors.Is(err, errStreamConflict) {
+			return StateGeneration{}, errStateConflict
+		} else if err != nil {
+			return StateGeneration{}, err
+		}
+		cat = &stateCatalog{stateHeader: h, size: int64(len(b)), etag: etag}
+	} else if err != nil {
+		return StateGeneration{}, err
+	} else if opt.Spec != nil && !stateSameSpec(opt.Spec, &cat.Spec) {
+		return StateGeneration{}, errors.New("stream state: the state exists with another spec")
+	}
+	if cat.Stream != scat.ID {
+		return StateGeneration{}, errors.New("stream state: the state belongs to another stream of this name")
+	}
+	prev := cat.newest()
+	if prev == nil && cat.last > 0 {
+		return StateGeneration{}, errors.New("stream state: the newest generation is missing from the catalog")
+	}
+	next := stateGen{Gen: cat.last + 1, Start: scat.start}
+	h := sha256.New()
+	if prev != nil {
+		next = stateGen{Gen: prev.Gen + 1, Start: prev.Start, End: prev.End, Gap: prev.Gap, Counts: prev.Counts, Watermark: prev.Watermark, Runs: prev.Runs}
+		st, err := base64.StdEncoding.DecodeString(prev.HashState)
+		if err != nil || h.(encoding.BinaryUnmarshaler).UnmarshalBinary(st) != nil {
+			return StateGeneration{}, errors.New("stream state: damaged catalog: hash state")
+		}
+	} else {
+		next.End = scat.start
+	}
+	if scat.start > next.End {
+		if !opt.SkipGap {
+			return StateGeneration{}, fmt.Errorf("%w: [%d, %d) (build with -skip-gap to go on without them)", errStateGap, next.End, scat.start)
+		}
+		next.Gap += scat.start - next.End
+		next.End = scat.start
+	}
+	a := newStateApplier(&cat.Spec, scat.parser, next.End)
+	a.counts, a.watermark = next.Counts, next.Watermark
+	a.hash = h.(stateHash)
+	a.seen = func(ids [][]byte) (map[string]bool, error) { return c.seenIDs(ctx, next.Runs, ids) }
+	before := c.s.stats.DataBytes
+	after := next.End
+	if err := c.s.read(ctx, a, StreamQuery{After: &after}); err != nil {
+		return StateGeneration{}, err
+	}
+	c.stats.SourceBytes += c.s.stats.DataBytes - before
+	if len(a.partial) > 0 {
+		return StateGeneration{}, errors.New("stream state: the stream does not end with a line")
+	}
+	if err := a.flush(); err != nil {
+		return StateGeneration{}, err
+	}
+	next.End, next.Counts, next.Watermark = a.end, a.counts, a.watermark
+	next.Source = hex.EncodeToString(a.hash.Sum(nil))
+	st, _ := a.hash.MarshalBinary()
+	next.HashState = base64.StdEncoding.EncodeToString(st)
+	c.stats.Records = next.Counts.Records - c.statsBase(prev)
+	if prev != nil && next.End == prev.End && next.Gap == prev.Gap && !opt.Compact {
+		c.stats.Generation, c.stats.End = prev.Gen, prev.End
+		return c.describe(prev), nil // nothing new
+	}
+	runs := slices.Clone(next.Runs)
+	if delta := a.entries(); len(delta) > 0 {
+		keys := make([]string, 0, len(delta))
+		for k := range delta {
+			keys = append(keys, k)
+		}
+		slices.Sort(keys)
+		w := newStateRunWriter()
+		for _, k := range keys {
+			if err := w.add([]byte(k), delta[k]); err != nil {
+				return StateGeneration{}, err
+			}
+		}
+		b, row := w.finish()
+		row.Written = next.Gen
+		if err := c.putRun(ctx, b, row); err != nil {
+			return StateGeneration{}, err
+		}
+		runs = append([]stateRun{row}, runs...)
+	}
+	// Runs of about the same size are merged, the newest first: sizes then grow by at least half from run to run.
+	for len(runs) > 1 && (opt.Compact || runs[0].Size*2 >= runs[1].Size) {
+		k := 2
+		for opt.Compact && k < len(runs) {
+			k++
+		}
+		m, err := c.merge(ctx, &cat.Spec, runs[:k], next.Gen)
+		if err != nil {
+			return StateGeneration{}, err
+		}
+		runs = append([]stateRun{m}, runs[k:]...)
+		if opt.Compact {
+			break
+		}
+	}
+	next.Runs = runs
+	next.At = time.Now().UTC().Format(time.RFC3339Nano)
+	line := streamLine(stateRow{Gen: &next})
+	if err := cat.apply(stateRow{Gen: &next}); err != nil {
+		return StateGeneration{}, err
+	}
+	if _, err := c.s.extend(ctx, c.prefix+"catalog", cat.size, cat.etag, line); err != nil {
+		if errors.Is(err, errStreamConflict) {
+			return StateGeneration{}, errStateConflict
+		}
+		return StateGeneration{}, err
+	}
+	c.stats.Written += int64(len(line))
+	c.stats.Generation, c.stats.End = next.Gen, next.End
+	return c.describe(&next), nil
+}
+
+func (c *streamStateClient) statsBase(prev *stateGen) int64 {
+	if prev == nil {
+		return 0
+	}
+	return prev.Counts.Records
+}
+
+func stateSameSpec(a, b *StreamStateSpec) bool {
+	x, _ := json.Marshal(a)
+	y, _ := json.Marshal(b)
+	return bytes.Equal(x, y)
+}
+
+func (c *streamStateClient) putRun(ctx context.Context, b []byte, r stateRun) error {
+	if _, err := c.put(ctx, c.runKey(r), b, nil); err != nil {
+		return err
+	}
+	c.stats.RunsWritten++
+	ix, err := parseStateRunIndex(r, b[r.IndexAt:])
+	if err == nil && r.IDs > 0 {
+		err = ix.parseSet(b[r.SetAt:r.IndexAt])
+	}
+	if err != nil {
+		return err
+	}
+	c.cache[r.Sum] = ix
+	return nil
+}
+
+// seenIDs says which of ids the runs hold: a run's set first, then the block its index points at.
+func (c *streamStateClient) seenIDs(ctx context.Context, runs []stateRun, ids [][]byte) (map[string]bool, error) {
+	out := map[string]bool{}
+	for _, r := range runs {
+		if r.IDs == 0 {
+			continue
+		}
+		ix, err := c.index(ctx, r)
+		if err == nil {
+			err = c.ids(ctx, ix)
+		}
+		if err != nil {
+			return nil, err
+		}
+		want := map[int][][]byte{}
+		for _, id := range ids {
+			if !out[string(id)] && ix.mayHaveID(id) {
+				k := append([]byte{'i'}, id...)
+				if b := ix.blockOf(k); b >= 0 {
+					want[b] = append(want[b], k)
+				}
+			}
+		}
+		for b, ks := range want {
+			c.stats.IDLookups += int64(len(ks))
+			data, err := c.block(ctx, ix, b)
+			if err != nil {
+				return nil, err
+			}
+			has := map[string]bool{}
+			if err := stateBlockEntries(data, func(k, _ []byte) error {
+				if k[0] == 'i' {
+					has[string(k)] = true
+				}
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+			for _, k := range ks {
+				if has[string(k)] {
+					out[string(k[1:])] = true
+				}
+			}
+		}
+	}
+	return out, nil
+}
+
+// merge writes one run of runs (newest first), each key's values combined from the oldest on.
+func (c *streamStateClient) merge(ctx context.Context, sp *StreamStateSpec, runs []stateRun, gen uint64) (stateRun, error) {
+	type src struct {
+		data []byte
+		ix   *stateRunIndex
+		bi   int
+		ents [][2][]byte
+		at   int
+	}
+	srcs := make([]*src, len(runs))
+	for i, r := range runs {
+		ix, b, err := c.whole(ctx, r)
+		if err != nil {
+			return stateRun{}, err
+		}
+		srcs[i] = &src{data: b, ix: ix, bi: -1}
+	}
+	next := func(s *src) ([]byte, []byte, error) { // the entry at s, loading blocks in turn
+		for s.at >= len(s.ents) {
+			if s.bi++; s.bi >= len(s.ix.blocks) {
+				return nil, nil, nil
+			}
+			r := s.ix.blocks[s.bi]
+			s.ents, s.at = s.ents[:0], 0
+			if err := stateBlockEntries(s.data[r.off:r.off+r.size], func(k, v []byte) error {
+				s.ents = append(s.ents, [2][]byte{k, v})
+				return nil
+			}); err != nil {
+				return nil, nil, err
+			}
+		}
+		e := s.ents[s.at]
+		return e[0], e[1], nil
+	}
+	w := newStateRunWriter()
+	for {
+		var low []byte
+		for _, s := range srcs {
+			k, _, err := next(s)
+			if err != nil {
+				return stateRun{}, err
+			}
+			if k != nil && (low == nil || bytes.Compare(k, low) < 0) {
+				low = k
+			}
+		}
+		if low == nil {
+			break
+		}
+		low = bytes.Clone(low)
+		var val []byte
+		for i := len(srcs) - 1; i >= 0; i-- { // the oldest first
+			s := srcs[i]
+			if k, v, _ := next(s); k != nil && bytes.Equal(k, low) {
+				if val == nil {
+					val = v
+				} else {
+					var err error
+					if val, err = stateMerge(sp, low, val, v); err != nil {
+						return stateRun{}, err
+					}
+				}
+				s.at++
+			}
+		}
+		if err := w.add(low, val); err != nil {
+			return stateRun{}, err
+		}
+	}
+	b, row := w.finish()
+	row.Written = gen
+	if err := c.putRun(ctx, b, row); err != nil {
+		return stateRun{}, err
+	}
+	c.stats.RunsMerged += len(runs)
+	return row, nil
+}
+
+// ---- reading ----
+
+// StateQuery selects entries of one generation (0: the newest).
+type StateQuery struct {
+	Generation uint64
+	Keys       []string
+	From, To   *int64 // windows that start in [From, To)
+	Deleted    bool   // latest: also keys whose winner deletes them
+}
+
+// StateEntry is a value of a state. Latest: Key, Value, Offset, Time, Deleted. Window: Window, Key and the aggregates.
+type StateEntry struct {
+	Key     string  `json:"key"`
+	Window  *int64  `json:"window,omitempty"` // its start, microseconds
+	Value   *string `json:"value,omitempty"`
+	Offset  *int64  `json:"offset,omitempty"` // of the record in the stream
+	Time    *int64  `json:"time,omitempty"`
+	Deleted bool    `json:"deleted,omitempty"`
+	Count   *int64  `json:"count,omitempty"`
+	Values  int64   `json:"values,omitempty"`
+	Sum     string  `json:"sum,omitempty"`
+	Min     string  `json:"min,omitempty"`
+	Max     string  `json:"max,omitempty"`
+	Late    int64   `json:"late,omitempty"`
+}
+
+// query returns the selected entries of a generation, in key order, and the generation.
+func (c *streamStateClient) query(ctx context.Context, q StateQuery) ([]StateEntry, *stateGen, *StreamStateSpec, error) {
+	cat, err := c.catalog(ctx)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	g := cat.gen(q.Generation)
+	if g == nil {
+		return nil, nil, nil, fmt.Errorf("stream state: %s has no generation %d (kept: %s)", c.name, q.Generation, stateKept(cat))
+	}
+	sp := &cat.Spec
+	merged := map[string][]byte{}
+	take := func(k, v []byte) error {
+		if old, ok := merged[string(k)]; ok {
+			m, err := stateMerge(sp, k, old, v)
+			if err != nil {
+				return err
+			}
+			merged[string(k)] = m
+		} else {
+			merged[string(k)] = bytes.Clone(v)
+		}
+		return nil
+	}
+	// The oldest run first, so that merging sees values in the order of the runs.
+	for i := len(g.Runs) - 1; i >= 0; i-- {
+		ix, err := c.index(ctx, g.Runs[i])
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		blocks := map[int][][]byte{} // block -> keys asked for in it (nil: all of it)
+		switch {
+		case len(q.Keys) > 0 && sp.Kind == "latest":
+			for _, k := range q.Keys {
+				kk := append([]byte{'k'}, k...)
+				if b := ix.blockOf(kk); b >= 0 {
+					blocks[b] = append(blocks[b], kk)
+				}
+			}
+		default:
+			lo, hi := []byte{'k'}, []byte{'l'}
+			if sp.Kind == "window" {
+				lo, hi = []byte{'w'}, []byte{'x'}
+				if q.From != nil {
+					lo = stateWindowKey(*q.From, nil)
+				}
+				if q.To != nil {
+					hi = stateWindowKey(*q.To, nil)
+				}
+			}
+			for b := range ix.blocks {
+				last := []byte{0xff}
+				if b+1 < len(ix.blocks) {
+					last = ix.blocks[b+1].first
+				}
+				if bytes.Compare(last, lo) > 0 && bytes.Compare(ix.blocks[b].first, hi) < 0 {
+					blocks[b] = nil
+				}
+			}
+			_ = hi
+		}
+		order := make([]int, 0, len(blocks))
+		for b := range blocks {
+			order = append(order, b)
+		}
+		slices.Sort(order)
+		for _, b := range order {
+			data, err := c.block(ctx, ix, b)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			want := blocks[b]
+			if err := stateBlockEntries(data, func(k, v []byte) error {
+				if want != nil && !slices.ContainsFunc(want, func(w []byte) bool { return bytes.Equal(w, k) }) {
+					return nil
+				}
+				if !stateSelected(sp, &q, k) {
+					return nil
+				}
+				return take(k, v)
+			}); err != nil {
+				return nil, nil, nil, err
+			}
+		}
+	}
+	keys := make([]string, 0, len(merged))
+	for k := range merged {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	out := make([]StateEntry, 0, len(keys))
+	for _, k := range keys {
+		e, err := stateEntryOf(sp, []byte(k), merged[k])
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		if e.Deleted && !q.Deleted {
+			continue
+		}
+		out = append(out, e)
+	}
+	c.stats.Generation, c.stats.End = g.Gen, g.End
+	return out, g, sp, nil
+}
+
+func stateSelected(sp *StreamStateSpec, q *StateQuery, k []byte) bool {
+	switch k[0] {
+	case 'k':
+		return sp.Kind == "latest" && (len(q.Keys) == 0 || slices.Contains(q.Keys, string(k[1:])))
+	case 'w':
+		if sp.Kind != "window" || len(k) < 9 {
+			return false
+		}
+		start := int64(binary.BigEndian.Uint64(k[1:9]) ^ 1<<63)
+		return (q.From == nil || start >= *q.From) && (q.To == nil || start < *q.To) && (len(q.Keys) == 0 || slices.Contains(q.Keys, string(k[9:])))
+	}
+	return false
+}
+
+func stateEntryOf(sp *StreamStateSpec, k, v []byte) (StateEntry, error) {
+	if len(k) == 0 || k[0] != 'k' && (k[0] != 'w' || len(k) < 9) {
+		return StateEntry{}, errStateRun
+	}
+	if k[0] == 'k' {
+		l, err := decodeStateLatest(v)
+		if err != nil {
+			return StateEntry{}, err
+		}
+		e := StateEntry{Key: string(k[1:]), Offset: &l.off, Time: &l.time, Deleted: l.del}
+		if !l.del {
+			s := string(l.val)
+			e.Value = &s
+		}
+		return e, nil
+	}
+	w, err := decodeStateWindow(v)
+	if err != nil {
+		return StateEntry{}, err
+	}
+	start := int64(binary.BigEndian.Uint64(k[1:9]) ^ 1<<63)
+	e := StateEntry{Key: string(k[9:]), Window: &start, Count: &w.count, Values: w.values, Late: w.late}
+	if w.values > 0 {
+		e.Sum, e.Min, e.Max = w.sum.String(), w.min.String(), w.max.String()
+	}
+	return e, nil
+}
+
+func stateKept(cat *stateCatalog) string {
+	var s []string
+	for _, g := range cat.gens {
+		s = append(s, strconv.FormatUint(g.Gen, 10))
+	}
+	return cmp.Or(strings.Join(s, ","), "none")
+}
+
+// ---- checks and retention ----
+
+// StateVerification is what verify found.
+type StateVerification struct {
+	Generation uint64   `json:"generation"`
+	Runs       int      `json:"runs"`
+	Entries    int      `json:"entries"`
+	Rebuilt    bool     `json:"rebuilt"` // from the stream, and every entry compared
+	Problems   []string `json:"problems,omitempty"`
+}
+
+// verify reads every run of a generation whole and, while the stream holds its prefix, builds the state again from
+// the stream in memory and compares every entry, the counts and the digest of the source.
+func (c *streamStateClient) verify(ctx context.Context, gen uint64) (v StateVerification, err error) {
+	cat, err := c.catalog(ctx)
+	if err != nil {
+		return v, err
+	}
+	g := cat.gen(gen)
+	if g == nil {
+		return v, fmt.Errorf("stream state: %s has no generation %d", c.name, gen)
+	}
+	v.Generation, v.Runs = g.Gen, len(g.Runs)
+	for _, r := range g.Runs {
+		if _, _, err := c.whole(ctx, r); err != nil {
+			v.Problems = append(v.Problems, err.Error())
+		}
+	}
+	if len(v.Problems) > 0 {
+		return v, nil
+	}
+	got, _, sp, err := c.query(ctx, StateQuery{Generation: g.Gen, Deleted: true})
+	if err != nil {
+		return v, err
+	}
+	v.Entries = len(got)
+	scat, err := c.s.catalog(ctx)
+	if err != nil {
+		return v, err
+	}
+	if g.Gap > 0 || scat.start > g.Start {
+		v.Problems = append(v.Problems, fmt.Sprintf("not rebuilt: the stream no longer holds [%d, %d)", g.Start, min(scat.start, g.End)))
+		return v, nil
+	}
+	a := newStateApplier(sp, scat.parser, g.Start)
+	a.hash = newStateHash()
+	lim := &stateLimit{w: a, n: g.End - g.Start}
+	start := g.Start
+	if err := c.s.read(ctx, lim, StreamQuery{After: &start}); err != nil && !errors.Is(err, errStateLimit) {
+		return v, err
+	}
+	if err := a.flush(); err != nil {
+		return v, err
+	}
+	if a.end != g.End || hex.EncodeToString(a.hash.Sum(nil)) != g.Source {
+		v.Problems = append(v.Problems, "the stream's bytes are not those the state read")
+		return v, nil
+	}
+	if a.counts != g.Counts {
+		v.Problems = append(v.Problems, fmt.Sprintf("counts: built %+v, stored %+v", a.counts, g.Counts))
+	}
+	q := StateQuery{Deleted: true}
+	var want []StateEntry
+	delta := a.entries()
+	keys := make([]string, 0, len(delta))
+	for k := range delta {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		if !stateSelected(sp, &q, []byte(k)) {
+			continue
+		}
+		e, err := stateEntryOf(sp, []byte(k), delta[k])
+		if err != nil {
+			return v, err
+		}
+		want = append(want, e)
+	}
+	if x, y := streamLine(want), streamLine(got); !bytes.Equal(x, y) {
+		v.Problems = append(v.Problems, fmt.Sprintf("entries differ from a build of the whole prefix (%d stored, %d built)", len(got), len(want)))
+	} else {
+		v.Rebuilt = true
+	}
+	return v, nil
+}
+
+var errStateLimit = errors.New("stream state: enough")
+
+// stateLimit passes on the first n bytes.
+type stateLimit struct {
+	w io.Writer
+	n int64
+}
+
+func (l *stateLimit) Write(b []byte) (int, error) {
+	if l.n <= 0 {
+		return 0, errStateLimit
+	}
+	k := min(int64(len(b)), l.n)
+	if _, err := l.w.Write(b[:k]); err != nil {
+		return 0, err
+	}
+	if l.n -= k; l.n == 0 {
+		return 0, errStateLimit
+	}
+	return len(b), nil
+}
+
+// StateRetention is what a retention step of a state did.
+type StateRetention struct {
+	Kept        []uint64 `json:"kept"`
+	Dropped     []uint64 `json:"dropped,omitempty"`
+	RunsDeleted int      `json:"runs_deleted"`
+	Bytes       int64    `json:"bytes"`
+}
+
+// retain keeps the newest keep generations: the catalog forgets the others, then their runs that no kept one names go.
+func (c *streamStateClient) retain(ctx context.Context, keep int) (res StateRetention, err error) {
+	if keep < 1 {
+		return res, errors.New("stream state: keep at least one generation")
+	}
+	cat, err := c.catalog(ctx)
+	if err != nil {
+		return res, err
+	}
+	n := max(len(cat.gens)-keep, 0)
+	drop := cat.gens[:n]
+	kept := map[string]bool{}
+	for _, g := range cat.gens[n:] {
+		res.Kept = append(res.Kept, g.Gen)
+		for _, r := range g.Runs {
+			kept[fmt.Sprintf("%020d-%s", r.Written, r.Sum)] = true
+		}
+	}
+	for _, g := range drop {
+		res.Dropped = append(res.Dropped, g.Gen)
+	}
+	if n > 0 {
+		cat.gens = slices.Clone(cat.gens[n:])
+		if _, err := c.put(ctx, c.prefix+"catalog", cat.bytes(), map[string]string{"If-Match": cat.etag}); err != nil {
+			return res, err
+		}
+	}
+	// Runs of dropped generations, and of builds that were never committed: any run written for a generation up to
+	// the newest that no kept generation names.
+	c.stats.Requests++
+	objs, err := listSourceObjects(c.s.cfg, c.prefix+"run/")
+	if err != nil {
+		return res, fmt.Errorf("stream state: the runs: %w", err)
+	}
+	for _, o := range objs {
+		name := strings.TrimPrefix(o.Key, c.prefix+"run/")
+		wrote, sum, ok := strings.Cut(name, "-")
+		gen, err := strconv.ParseUint(wrote, 10, 64)
+		if !ok || err != nil || len(sum) != 64 || kept[name] || gen > cat.last {
+			continue
+		}
+		c.stats.Requests++
+		resp, b, err := c.s.cfg.signAndDo(ctx, http.MethodDelete, syncObjectPath(c.s.cfg.Bucket, o.Key), nil, nil)
+		if err != nil {
+			return res, err
+		}
+		if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNotFound {
+			return res, fmt.Errorf("stream state: DELETE run %.12s: %w", sum, nativeError(resp, b))
+		}
+		res.RunsDeleted++
+		res.Bytes += o.Size
+	}
+	return res, nil
+}
+
+// status describes every kept generation, and how far the newest is behind the stream.
+func (c *streamStateClient) status(ctx context.Context) ([]StateGeneration, error) {
+	cat, err := c.catalog(ctx)
+	if err != nil {
+		return nil, err
+	}
+	scat, err := c.s.catalog(ctx)
+	if err != nil {
+		return nil, err
+	}
+	o, err := c.s.openLog(ctx, scat)
+	end := scat.end
+	if err == nil {
+		end = o.base + o.size
+	}
+	var out []StateGeneration
+	for i := range cat.gens {
+		d := c.describe(&cat.gens[i])
+		if cat.gens[i].Gen == cat.last {
+			d.Behind = end - d.End
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+// ---- command ----
+
+const streamStateUsage = `usage: zeros3 stream state COMMAND [flags] NAME s3://BUCKET/STREAM
+  build [-spec FILE | -kind latest|window -key F -value F -id F -op F -delete W -order stream|time -width D -lateness D
+        | -match RE] [-skip-gap] [-compact]
+                       make the state, or a new generation of it with what the stream has gained since
+  get [-key K]... [-from T] [-to T] [-generation N] [-deleted]
+                       print entries as JSON lines: values by key, or windows that start in [from, to)
+  status               generations kept, and how far the newest is behind the stream
+  verify [-generation N]
+                       read every run, build the state again from the stream and compare every entry
+  retain -keep N       keep the newest N generations
+`
+
+func runStreamState(args []string) {
+	usage := func() {
+		fmt.Fprint(os.Stderr, streamStateUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	f := flag.NewFlagSet("stream state "+cmd, flag.ExitOnError)
+	endpoint, accessKey, secretKey, region := snapshotClientFlags(f)
+	var specFile, width, lateness, from, to string
+	var sp StreamStateSpec
+	var b StreamStateBuild
+	var q StateQuery
+	var keep int
+	var stats bool
+	switch cmd {
+	case "build":
+		f.StringVar(&specFile, "spec", "", "the spec as a JSON file")
+		f.StringVar(&sp.Kind, "kind", "", "latest or window")
+		f.StringVar(&sp.Key, "key", "", "JSON field of the key (a.b for nested ones)")
+		f.StringVar(&sp.Value, "value", "", "JSON field of the value (latest: default the whole line; window: a number)")
+		f.StringVar(&sp.ID, "id", "", "JSON field of a record's identity: a later record with the same one is a duplicate")
+		f.StringVar(&sp.Op, "op", "", "latest: JSON field that deletes the key when it says -delete")
+		f.StringVar(&sp.Delete, "delete", "", "the op that deletes (default delete)")
+		f.StringVar(&sp.Match, "match", "", "a pattern with groups key, value, id, op in place of JSON fields")
+		f.StringVar(&sp.Order, "order", "", "latest: stream (the last appended wins) or time (the latest event time wins)")
+		f.StringVar(&width, "width", "", "window: its width, as 1m or 1h")
+		f.StringVar(&lateness, "lateness", "", "window: count a record as late when it is this much older than the latest before it")
+		f.BoolVar(&b.SkipGap, "skip-gap", false, "go on when the stream dropped bytes the state has not read, and count them")
+		f.BoolVar(&b.Compact, "compact", false, "merge every run into one")
+	case "get":
+		f.Var((*streamList)(&q.Keys), "key", "key to read (repeatable)")
+		f.StringVar(&from, "from", "", "window: the first start")
+		f.StringVar(&to, "to", "", "window: the start to stop before")
+		f.Uint64Var(&q.Generation, "generation", 0, "a kept generation (default the newest)")
+		f.BoolVar(&q.Deleted, "deleted", false, "latest: also keys whose last record deleted them")
+	case "verify":
+		f.Uint64Var(&q.Generation, "generation", 0, "a kept generation (default the newest)")
+	case "retain":
+		f.IntVar(&keep, "keep", 0, "generations to keep")
+	case "status":
+	default:
+		usage()
+	}
+	f.BoolVar(&stats, "stats", false, "print what was read and written to standard error")
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	if f.NArg() != 2 {
+		usage()
+	}
+	s, err := newStreamClient(syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, f.Arg(1))
+	fail(err)
+	c, err := newStreamStateClient(s, f.Arg(0))
+	fail(err)
+	ctx := context.Background()
+	dur := func(s string) *int64 {
+		if s == "" {
+			return nil
+		}
+		d, err := time.ParseDuration(s)
+		fail(err)
+		n := d.Microseconds()
+		return &n
+	}
+	defer func() {
+		if stats {
+			fmt.Fprintf(os.Stderr, "%s", streamLine(c.stats))
+		}
+	}()
+	switch cmd {
+	case "build":
+		if specFile != "" {
+			data, err := os.ReadFile(specFile)
+			fail(err)
+			d := json.NewDecoder(bytes.NewReader(data))
+			d.DisallowUnknownFields()
+			fail(d.Decode(&sp))
+		} else if w := dur(width); w != nil {
+			sp.Width = *w
+		}
+		if l := dur(lateness); l != nil {
+			sp.Lateness = l
+		}
+		if sp.Kind != "" {
+			b.Spec = &sp
+		}
+		g, err := c.build(ctx, b)
+		fail(err)
+		volPrint(g)
+	case "get":
+		var format string
+		if from+to != "" {
+			cat, err := s.catalog(ctx)
+			fail(err)
+			format = cat.Rule.TimeFormat
+		}
+		q.From, err = streamWhen(from, format)
+		fail(err)
+		q.To, err = streamWhen(to, format)
+		fail(err)
+		es, _, _, err := c.query(ctx, q)
+		fail(err)
+		out := bufio.NewWriter(os.Stdout)
+		for _, e := range es {
+			out.Write(streamLine(e))
+		}
+		fail(out.Flush())
+	case "status":
+		g, err := c.status(ctx)
+		fail(err)
+		volPrint(g)
+	case "verify":
+		v, err := c.verify(ctx, q.Generation)
+		fail(err)
+		volPrint(v)
+		if len(v.Problems) > 0 {
+			os.Exit(1)
+		}
+	case "retain":
+		r, err := c.retain(ctx, keep)
+		fail(err)
+		volPrint(r)
+	}
 }
 
 // =============================================================================

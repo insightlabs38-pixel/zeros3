@@ -1,0 +1,10 @@
+Live graph audit beside snapshots (supplementary). Host 4 vCPU, Go 1.27.5.
+Cause: an explicit pass's graphMark listed snapshots again after its full scan had listed them; a capture's snapshot
+published in between was counted by the graph only ("extra manifests", "extra chunks"); the graph was dropped and rebuilt.
+Diagnosis (instrumented worktree, TestDF204Readers): every audit drop came with "graph-only 1 scan-only 0" snapshots.
+TestDF204Readers, 'live graph ... dropped' lines per run (each run 1.5 s): pin a2580d87: 2, 2, 3 (+1 instrumented run 3);
+fix: 0, 0, 0, 0, 0 (five runs), also 0 in the retire-all lane below.
+TestDF225GraphAuditSnapshotCut: pin with the hook added: FAIL ("published after the scan: graph none: audit: extra chunks"); fix: PASS both modes.
+Graph lane (selection in graph_sel.txt, 37 tests incl. DF49/82/117/140/145/148/150/170/179/182/189/204Readers):
+Final candidate: the graph lane is part of raw/tests.txt's selection; "live graph ... dropped" lines there come only from planted damage
+(TestDF49ExplicitAuditCatchesDrift 6, TestDF170DriftIsCaught 10, TestDF148GraphAndDamage 2 rebuilds), none from TestDF204Readers.
