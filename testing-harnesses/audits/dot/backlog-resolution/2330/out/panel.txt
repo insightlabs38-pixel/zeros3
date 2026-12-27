@@ -1,0 +1,33 @@
+=== RUN   TestBacklogActualDecisionValue2330
+    regression_test.go:57: actual_roots=1 changed=1 rep=0 raw=877 full_deflate=535 delta_raw=1190 delta_deflate=660 full_64=4.106995ms delta_64=832.574621ms
+    regression_test.go:57: actual_roots=1 changed=1 rep=1 raw=877 full_deflate=535 delta_raw=1190 delta_deflate=660 full_64=276.461656ms delta_64=69.809485ms
+    regression_test.go:57: actual_roots=1 changed=1 rep=2 raw=877 full_deflate=535 delta_raw=1190 delta_deflate=660 full_64=36.968265ms delta_64=21.718628ms
+    regression_test.go:57: actual_roots=64 changed=1 rep=0 raw=10642 full_deflate=3894 delta_raw=1198 delta_deflate=670 full_64=9.134159ms delta_64=29.130524ms
+    regression_test.go:57: actual_roots=64 changed=1 rep=1 raw=10642 full_deflate=3894 delta_raw=1198 delta_deflate=670 full_64=20.514339ms delta_64=10.516958ms
+    regression_test.go:57: actual_roots=64 changed=1 rep=2 raw=10642 full_deflate=3894 delta_raw=1198 delta_deflate=670 full_64=14.266862ms delta_64=9.263874ms
+    regression_test.go:57: actual_roots=64 changed=8 rep=0 raw=10653 full_deflate=3881 delta_raw=3544 delta_deflate=1410 full_64=9.198315ms delta_64=10.475674ms
+    regression_test.go:57: actual_roots=64 changed=8 rep=1 raw=10653 full_deflate=3881 delta_raw=3544 delta_deflate=1410 full_64=10.777531ms delta_64=12.599603ms
+    regression_test.go:57: actual_roots=64 changed=8 rep=2 raw=10653 full_deflate=3881 delta_raw=3544 delta_deflate=1410 full_64=9.04937ms delta_64=12.857113ms
+    regression_test.go:57: actual_roots=64 changed=64 rep=0 raw=10664 full_deflate=3891 delta_raw=22309 delta_deflate=7276 full_64=9.649141ms delta_64=35.005409ms
+    regression_test.go:57: actual_roots=64 changed=64 rep=1 raw=10664 full_deflate=3891 delta_raw=22309 delta_deflate=7276 full_64=22.186284ms delta_64=33.050806ms
+    regression_test.go:57: actual_roots=64 changed=64 rep=2 raw=10664 full_deflate=3891 delta_raw=22309 delta_deflate=7276 full_64=11.649107ms delta_64=49.923358ms
+    regression_test.go:57: actual_roots=256 changed=1 rep=0 raw=40402 full_deflate=13840 delta_raw=1193 delta_deflate=672 full_64=84.262256ms delta_64=53.520319ms
+    regression_test.go:57: actual_roots=256 changed=1 rep=1 raw=40402 full_deflate=13840 delta_raw=1193 delta_deflate=672 full_64=30.130975ms delta_64=36.440788ms
+    regression_test.go:57: actual_roots=256 changed=1 rep=2 raw=40402 full_deflate=13840 delta_raw=1193 delta_deflate=672 full_64=40.896569ms delta_64=31.744673ms
+    regression_test.go:57: actual_roots=256 changed=8 rep=0 raw=40412 full_deflate=13817 delta_raw=3553 delta_deflate=1404 full_64=28.256504ms delta_64=34.708175ms
+    regression_test.go:57: actual_roots=256 changed=8 rep=1 raw=40412 full_deflate=13817 delta_raw=3553 delta_deflate=1404 full_64=28.988845ms delta_64=38.218924ms
+    regression_test.go:57: actual_roots=256 changed=8 rep=2 raw=40412 full_deflate=13817 delta_raw=3553 delta_deflate=1404 full_64=67.188043ms delta_64=41.80533ms
+    regression_test.go:57: actual_roots=256 changed=64 rep=0 raw=40426 full_deflate=14065 delta_raw=22355 delta_deflate=6878 full_64=38.151242ms delta_64=77.924982ms
+    regression_test.go:57: actual_roots=256 changed=64 rep=1 raw=40426 full_deflate=14065 delta_raw=22355 delta_deflate=6878 full_64=36.606573ms delta_64=62.309554ms
+    regression_test.go:57: actual_roots=256 changed=64 rep=2 raw=40426 full_deflate=14065 delta_raw=22355 delta_deflate=6878 full_64=33.014592ms delta_64=70.794777ms
+    regression_test.go:57: actual_roots=1024 changed=1 rep=0 raw=159443 full_deflate=53607 delta_raw=1195 delta_deflate=652 full_64=223.487222ms delta_64=139.16632ms
+    regression_test.go:57: actual_roots=1024 changed=1 rep=1 raw=159443 full_deflate=53607 delta_raw=1195 delta_deflate=652 full_64=178.001959ms delta_64=197.582545ms
+    regression_test.go:57: actual_roots=1024 changed=1 rep=2 raw=159443 full_deflate=53607 delta_raw=1195 delta_deflate=652 full_64=200.581974ms delta_64=131.815728ms
+    regression_test.go:57: actual_roots=1024 changed=8 rep=0 raw=159454 full_deflate=53593 delta_raw=3553 delta_deflate=1402 full_64=183.313177ms delta_64=133.817032ms
+    regression_test.go:57: actual_roots=1024 changed=8 rep=1 raw=159454 full_deflate=53593 delta_raw=3553 delta_deflate=1402 full_64=151.042623ms delta_64=177.445119ms
+    regression_test.go:57: actual_roots=1024 changed=8 rep=2 raw=159454 full_deflate=53593 delta_raw=3553 delta_deflate=1402 full_64=1.089714641s delta_64=149.895356ms
+    regression_test.go:57: actual_roots=1024 changed=64 rep=0 raw=159466 full_deflate=53918 delta_raw=22378 delta_deflate=6937 full_64=146.843471ms delta_64=166.999565ms
+    regression_test.go:57: actual_roots=1024 changed=64 rep=1 raw=159466 full_deflate=53918 delta_raw=22378 delta_deflate=6937 full_64=141.870474ms delta_64=182.021225ms
+    regression_test.go:57: actual_roots=1024 changed=64 rep=2 raw=159466 full_deflate=53918 delta_raw=22378 delta_deflate=6937 full_64=164.859921ms delta_64=1.360075031s
+--- PASS: TestBacklogActualDecisionValue2330 (34.97s)
+PASS
