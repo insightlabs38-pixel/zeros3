@@ -1,0 +1,9 @@
+=== RUN   TestBacklogRealScopedProtectionSets2432
+    regression_test.go:202: records=212 distinct_masks=map[0:68 1:12 2:111 3:21] actual_packs=22 assigned=map[{1 false}:5 {2 false}:2 {3 true}:15] geometry_base=1802240 scoped=1916928 blanket=1945600
+    regression_test.go:202: records=212 distinct_masks=map[0:68 1:12 2:111 3:21] actual_packs=22 assigned=map[{1 false}:5 {2 false}:2 {3 true}:15] geometry_base=1802240 scoped=1916928 blanket=1945600
+    regression_test.go:307: arm=0 actual_written=1764193 allocated_file_bytes=1802240 complete_native_pack_rebuilds=22
+    regression_test.go:307: arm=1 actual_written=1857452 allocated_file_bytes=1916928 complete_native_pack_rebuilds=37
+    regression_test.go:307: arm=2 actual_written=1884936 allocated_file_bytes=1945600 complete_native_pack_rebuilds=44
+    regression_test.go:312: actual_scoped_vs_blanket_written=1857452/1884936 actual_allocated=1916928/1945600 fully_missing_whole_recoveries=37
+--- PASS: TestBacklogRealScopedProtectionSets2432 (1.42s)
+PASS
