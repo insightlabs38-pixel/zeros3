@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeOffloadWitness2061
+    regression_test.go:95: actual target=104f65ea734f5f50c9002cc771172240c3151330000b333f11efb35e5970435b manifest=9a577310ba7ce1cb live-primary-payloads=0 records=2
+    regression_test.go:130: actual stable 100000 witness checks wall=4.80738ms
+    regression_test.go:163: actual old cold=104f65ea734f5f50c9002cc771172240c3151330000b333f11efb35e5970435b exact hot=bb1d8d465e040df6b21fccb6c0570e9c53bf14d1415a44dba9b984b2e44321d8 epoch-before=0 epoch-after=0 cached-suppresses=true fresh-kept=0 fresh-candidates=1
+--- PASS: TestBacklogNativeOffloadWitness2061 (0.15s)
+PASS
