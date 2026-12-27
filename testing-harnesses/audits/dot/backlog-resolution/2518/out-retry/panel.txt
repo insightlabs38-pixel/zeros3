@@ -1,0 +1,11 @@
+=== RUN   TestBacklogMixedRecallGroup2518
+    regression_test.go:119: child=1 externalRecordCount=67 declaredBase=e47faf1bf6119fe1f9f79ed533f543e79c2ae369ef39e60faab3de2595452f99
+    regression_test.go:119: child=2 externalRecordCount=68 declaredBase=e47faf1bf6119fe1f9f79ed533f543e79c2ae369ef39e60faab3de2595452f99
+    regression_test.go:119: child=3 externalRecordCount=0 declaredBase=e47faf1bf6119fe1f9f79ed533f543e79c2ae369ef39e60faab3de2595452f99
+    regression_test.go:213: arrival=0 status=waiting need=10964992 staged=5574656 rebuilt=6
+    regression_test.go:213: arrival=1 status=waiting need=10964992 staged=5656576 rebuilt=20
+    regression_test.go:213: arrival=2 status=waiting need=10964992 staged=10883072 rebuilt=1276
+    regression_test.go:213: arrival=3 status=complete need=10964992 staged=10973184 rebuilt=22
+    regression_test.go:283: actual mixed root exact selected 3, sets 4, independent needed=23441408 union=10964992 staged=10973184
+--- PASS: TestBacklogMixedRecallGroup2518 (0.94s)
+PASS
