@@ -32641,6 +32641,7 @@ type Store struct {
 	protMetaFresh bool
 	volHandles    volHandleTable
 	rootHolds     rootHolds
+	decisions     decisionNames // section 16zl2: acceptor state by register name
 	ckLayouts     ckLayouts
 	ckGroups      ckgRegistry // grouped reads of checkpoints (section 16zi2)
 	owners        owners      // named holders of roots (section 16zn)
@@ -45806,6 +45807,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3PoolPath && r.Method == http.MethodPost {
 		srv.handlePool(w, r, check)
+		return
+	}
+	if rawPath == zeros3DecisionPath && r.Method == http.MethodPost {
+		srv.handleDecision(w, r, check)
 		return
 	}
 	if rawPath == zeros3BudgetsPath && r.Method == http.MethodGet {
@@ -87080,6 +87085,8 @@ type syncDiscoveryResponse struct {
 	CheckpointGroups int `json:"checkpoint_groups,omitempty"`
 	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
 	Pool int `json:"pool,omitempty"`
+	// Decision (DF228) is the version of requests zeros3DecisionPath answers (section 16zl2).
+	Decision int `json:"decision,omitempty"`
 	// Owners (DF184) is the version of requests zeros3OwnerPath answers (section 16zn). Below an owner's prefix Owner is its ID,
 	// and what is not served there is not announced.
 	Owners int    `json:"owners,omitempty"`
@@ -88442,7 +88449,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Patch = patchVersion
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
-	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
+	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
@@ -90923,7 +90930,8 @@ func peerReplaySafe(method, path string) bool {
 		switch path {
 		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath,
 			nativeBatchDescribe, nativeBatchNegotiate,
-			zeros3PoolPath: // questions, and drops of named generations, which a second time are absent
+			zeros3PoolPath,     // questions, and drops of named generations, which a second time are absent
+			zeros3DecisionPath: // a ballot is promised or accepted once; the same request again changes nothing
 			return true
 		}
 		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
@@ -268837,6 +268845,971 @@ func runReplica(args []string) {
 }
 
 // =============================================================================
+// 16zl2. Decisions: one register that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//
+// Pools (16zk) and handoffs (13g3, 13g4) have one writer at a time, fenced by an epoch that the members are told about. Whoever
+// can reach the members decides; if the home is cut off, an operator says so, and what it recorded meanwhile is dropped. A
+// decision here is taken by a majority of a fixed set of servers instead, so that no single one is needed and no two can
+// decide differently: a register per name, small, changed by compare and set.
+//
+// Protocol. CASPaxos (Rystsov, 2018): single-decree Paxos used again for every change, with the register's whole value in
+// the accept, so there is no log to keep, compact or replay. Every member is an acceptor and keeps, per name, the ballot it
+// promised, the ballot and value it accepted last. A proposer is any client:
+//  1. prepare(b) to all, b greater than any it saw. An acceptor that promised less promises b, durably, and answers with
+//     what it accepted. A majority of promises lets the proposer go on.
+//  2. The value with the greatest accepted ballot among them is the current one (none: the register is empty). The change is
+//     a function of it, the next value. If a majority answered with that very ballot, it was decided already, and a read
+//     ends here: one round.
+//  3. accept(b, next) to all. An acceptor that promised no more than b keeps it, durably. A majority of acceptances decides it.
+// Ballots are (counter, proposer): no two proposers use one. A refusal names the promise that beat it; the proposer waits a
+// random while and begins again with a greater ballot. Two proposers can keep beating each other; that only takes time.
+//
+// Contract. A change returns once a majority has its value on disk. From then on every change and read sees it or a later
+// value: two majorities share a member, and what that member accepted is carried on (Paxos' P2c). A change that returns an error
+// may have taken effect or not; the same change sent again (same ID) is applied once, because a value names the last changes.
+// Reads are changes that keep the value, so they are linearizable too (like etcd's default reads); none is served from a
+// cache or a lease, and no clock is relied on. Values form one chain: each has the version and the SHA-256 of the one before.
+//
+// Members. The set is fixed when the register begins (init): names, addresses and store IDs, at most decisionMembersMax. Its
+// digest, the group, is in every request, and an acceptor that holds the name for another group refuses. An answer is taken
+// only from the store ID that the member has. What this cannot see: a member's directory copied, or restored from a backup, and
+// served in its place is a second acceptor with an older memory, and can break the majority's guarantee. The files are kept out
+// of archives and bundles for that reason, and the operator must never copy them back. A handoff move (13g4) keeps one.
+//
+// Use: committed generations. The value names a writer (a member), an epoch and the committed roots: snapshots, volume
+// and tree generations with their commitments.
+//   - take: a member becomes the writer, with the next epoch. It must first answer that it holds every committed root, under
+//     its commitment (pool "look"). Nothing is dropped from the record, unlike pool home -unreachable.
+//   - commit: the writer of the current epoch, and nobody else, names newer generations. A writer whose epoch is over is refused
+//     by the value itself, wherever it runs: it may go on publishing in its own store, and none of that is ever selected.
+//   - With copies, a generation is committed only once so many members answer that they hold it (DF229 decides more).
+// Readers (DF230) follow the register: they read it, and serve the committed generation from any member that holds it.
+//
+// Durability at an acceptor: the state is a file decisions/NAME.zdr, written whole beside it, synced, renamed, and the
+// directory synced, before the answer. Three syncs per round at a member; a change costs two rounds, a read one.
+//
+//	POST /_zeros3/v1/decision {"version":1,"op":"prepare"|"accept"|"state","name":..,"group":..,"ballot":{..},"value":..}
+//
+// Why not otherwise. A replicated log of the store's journal (Raft) would order every write by the consensus and keep the same
+// records twice, once in each log (XLL, NSDI 2026, measures that cost); here the journal stays local and only the decision which
+// generations count is shared. Leases would let reads skip a round, but depend on clocks. Membership does not change: a new set
+// is a new register. Not consensus for objects, and no failover that nobody asked for: a take is a request, as a handoff is.
+// =============================================================================
+
+const (
+	zeros3DecisionPath = "/_zeros3/v1/decision"
+
+	decisionFormat     = "zeros3-decision"
+	decisionVersion    = 1
+	decisionDir        = "decisions"
+	decisionExt        = ".zdr"
+	decisionMagic      = "ZDR1"
+	decisionMembersMax = 9
+	decisionValueMax   = 1 << 20
+	decisionRecent     = 32 // change IDs a value remembers
+	decisionRootsMax   = 4096
+	decisionTries      = 64
+	decisionAskTimeout = 10 * time.Second
+)
+
+var (
+	errDecision        = errors.New("decision")
+	errDecisionFenced  = fmt.Errorf("%w: fenced", errDecision)          // the value refuses the change: another writer or epoch
+	errDecisionUnknown = fmt.Errorf("%w: outcome unknown", errDecision) // no majority answered; the change may yet have taken effect
+	errDecisionGroup   = fmt.Errorf("%w: another membership", errDecision)
+)
+
+func decisionErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errDecision}, a...)...)
+}
+
+// DecisionBallot orders proposals: by N, then by proposer.
+type DecisionBallot struct {
+	N  uint64 `json:"n"`
+	By string `json:"by,omitempty"` // the proposer, 32 hex digits
+}
+
+func (a DecisionBallot) cmp(b DecisionBallot) int {
+	return cmp.Or(cmp.Compare(a.N, b.N), strings.Compare(a.By, b.By))
+}
+
+func (a DecisionBallot) zero() bool { return a.N == 0 && a.By == "" }
+
+// DecisionRequest asks one acceptor.
+type DecisionRequest struct {
+	Version int             `json:"version"`
+	Op      string          `json:"op"`
+	Name    string          `json:"name"`
+	Group   string          `json:"group"`
+	Ballot  DecisionBallot  `json:"ballot"`
+	Value   json.RawMessage `json:"value,omitempty"`
+}
+
+// DecisionReply is its answer. OK: promised (prepare) or accepted (accept).
+type DecisionReply struct {
+	StoreID  string          `json:"store_id"`
+	OK       bool            `json:"ok"`
+	Group    string          `json:"group,omitempty"`
+	Promised DecisionBallot  `json:"promised"`
+	Accepted DecisionBallot  `json:"accepted"`
+	Value    json.RawMessage `json:"value,omitempty"`
+}
+
+// decisionState is what an acceptor keeps of one name.
+type decisionState struct {
+	Format   string          `json:"format"`
+	Name     string          `json:"name"`
+	Group    string          `json:"group"`
+	Store    string          `json:"store_id"`
+	Promised DecisionBallot  `json:"promised"`
+	Accepted DecisionBallot  `json:"accepted"`
+	Value    json.RawMessage `json:"value,omitempty"`
+}
+
+// decisionNames serializes an acceptor's work on each name and caches its state.
+type decisionNames struct {
+	mu    sync.Mutex
+	names map[string]*decisionName
+	syncs atomic.Int64 // state files made durable, for tests and the lab
+}
+
+type decisionName struct {
+	mu sync.Mutex
+	st *decisionState // nil: not read yet
+}
+
+func validDecisionName(n string) bool {
+	return len(n) > 0 && len(n) <= 64 && strings.Trim(n, "abcdefghijklmnopqrstuvwxyz0123456789-_.") == "" && n[0] != '.'
+}
+
+func (s *Store) decisionPath(name string) string {
+	return filepath.Join(s.root, decisionDir, name+decisionExt)
+}
+
+func encodeDecisionState(st *decisionState) ([]byte, error) {
+	b, err := json.Marshal(st)
+	if err != nil {
+		return nil, err
+	}
+	b = append([]byte(decisionMagic), b...)
+	sum := sha256.Sum256(b)
+	return append(b, sum[:]...), nil
+}
+
+func parseDecisionState(b []byte) (*decisionState, error) {
+	n := len(b) - sha256.Size
+	if n < len(decisionMagic) || string(b[:len(decisionMagic)]) != decisionMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
+		return nil, errors.New("damaged state")
+	}
+	st := &decisionState{}
+	if err := json.Unmarshal(b[len(decisionMagic):n], st); err != nil || st.Format != decisionFormat {
+		return nil, errors.New("malformed state")
+	}
+	return st, nil
+}
+
+// decisionLoad reads the state of a name; an absent one is empty. Held: x.mu.
+func (s *Store) decisionLoad(name string, x *decisionName) error {
+	if x.st != nil {
+		return nil
+	}
+	b, err := os.ReadFile(s.decisionPath(name))
+	if os.IsNotExist(err) {
+		x.st = &decisionState{Format: decisionFormat, Name: name}
+		return nil
+	} else if err != nil {
+		return err
+	}
+	st, err := parseDecisionState(b)
+	if err == nil && st.Name != name {
+		err = errors.New("the state of another name")
+	}
+	if err != nil {
+		return fmt.Errorf("%w: %s%s: %v", errDecision, name, decisionExt, err) // refused, never taken for empty: it may have promised
+	}
+	x.st = st
+	return nil
+}
+
+// decisionSave makes st the durable state of its name before anything answers from it.
+func (s *Store) decisionSave(st *decisionState) error {
+	b, err := encodeDecisionState(st)
+	if err != nil {
+		return err
+	}
+	dir := filepath.Join(s.root, decisionDir)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if err := writeFileDurable(dir, s.decisionPath(st.Name), b); err != nil {
+		return err
+	}
+	s.decisions.syncs.Add(1)
+	return syncDir(dir)
+}
+
+// DecisionAnswer is an acceptor's side of one request.
+func (s *Store) DecisionAnswer(req DecisionRequest) (res DecisionReply, err error) {
+	res.StoreID = s.formatSnapshot().StoreID
+	switch {
+	case req.Version != decisionVersion:
+		return res, fmt.Errorf("%w: decision: request version %d is not supported (this build reads %d)", errVolumeArgument, req.Version, decisionVersion)
+	case !validDecisionName(req.Name):
+		return res, fmt.Errorf("%w: decision: a name is 1 to 64 of a-z 0-9 - _ .", errVolumeArgument)
+	case len(req.Group) != 64:
+		return res, fmt.Errorf("%w: decision: no group", errVolumeArgument)
+	case len(req.Value) > decisionValueMax:
+		return res, fmt.Errorf("%w: decision: the value is larger than %d bytes", errVolumeArgument, decisionValueMax)
+	case req.Op != "state" && (req.Ballot.N == 0 || len(req.Ballot.By) != 32):
+		return res, fmt.Errorf("%w: decision: no ballot", errVolumeArgument)
+	case req.Op == "accept" && !json.Valid(req.Value):
+		return res, fmt.Errorf("%w: decision: the value is not JSON", errVolumeArgument)
+	}
+	if req.Op != "state" && s.sharedOpen {
+		return res, errors.New("decision: the store is open read-only")
+	}
+	d := &s.decisions
+	d.mu.Lock()
+	if d.names == nil {
+		d.names = map[string]*decisionName{}
+	}
+	x := d.names[req.Name]
+	if x == nil {
+		x = &decisionName{}
+		d.names[req.Name] = x
+	}
+	d.mu.Unlock()
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if err := s.decisionLoad(req.Name, x); err != nil {
+		return res, err
+	}
+	st := x.st
+	reply := func() (DecisionReply, error) {
+		res.Group, res.Promised, res.Accepted, res.Value = st.Group, st.Promised, st.Accepted, st.Value
+		return res, nil
+	}
+	if req.Op == "state" {
+		return reply()
+	}
+	if st.Group != "" && st.Group != req.Group {
+		res.Group = st.Group
+		return res, fmt.Errorf("%w: %s belongs to group %s here", errDecisionGroup, req.Name, st.Group[:12])
+	}
+	next := *st
+	next.Group, next.Store = req.Group, res.StoreID
+	switch req.Op {
+	case "prepare":
+		if req.Ballot.cmp(st.Promised) <= 0 {
+			return reply()
+		}
+		next.Promised = req.Ballot
+	case "accept":
+		if req.Ballot.cmp(st.Promised) < 0 {
+			return reply()
+		}
+		next.Promised, next.Accepted, next.Value = req.Ballot, req.Ballot, req.Value
+	default:
+		return res, fmt.Errorf("%w: decision: unknown operation %q", errVolumeArgument, req.Op)
+	}
+	if err := s.decisionSave(&next); err != nil {
+		x.st = nil // what is on disk is not known: read it again
+		return res, err
+	}
+	*st = next
+	res.OK = true
+	return reply()
+}
+
+func (srv *Server) handleDecision(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3DecisionPath, check, decisionValueMax+64<<10)
+	if !ok {
+		return
+	}
+	var req DecisionRequest
+	res, err := DecisionReply{}, volJSON(body, &req)
+	if err == nil {
+		res, err = srv.store.DecisionAnswer(req)
+	}
+	switch {
+	case err == nil:
+		writeSyncJSON(w, http.StatusOK, res)
+	case errors.Is(err, errDecisionGroup):
+		writeSyncError(w, http.StatusConflict, "DecisionGroup", err.Error())
+	default:
+		writeVolumeError(w, err)
+	}
+}
+
+// ---- the value ------------------------------------------------------------------------
+
+// DecisionMember is one fixed member.
+type DecisionMember struct {
+	Name     string `json:"name"`
+	Endpoint string `json:"endpoint"`
+	StoreID  string `json:"store_id"`
+}
+
+// Decision is the register's value.
+type Decision struct {
+	Format   string           `json:"format"`
+	Name     string           `json:"name"`
+	Group    string           `json:"group"`
+	Version  uint64           `json:"version"`            // changes so far
+	Previous string           `json:"previous,omitempty"` // SHA-256 of the value before
+	Recent   []string         `json:"recent,omitempty"`   // IDs of the last changes, the newest last
+	Time     time.Time        `json:"time"`               // the proposer's clock; nothing relies on it
+	Members  []DecisionMember `json:"members"`
+
+	Epoch  uint64          `json:"epoch"`
+	Writer string          `json:"writer,omitempty"` // a member's name
+	Roots  []PoolPart      `json:"roots,omitempty"`  // committed, by kind and ID, one generation each
+	Body   json.RawMessage `json:"body,omitempty"`   // for other uses of the register
+}
+
+// decisionGroup is the digest of a membership.
+func decisionGroup(name string, ms []DecisionMember) string {
+	ids := make([]string, len(ms))
+	for i, m := range ms {
+		ids[i] = m.Name + "=" + m.StoreID
+	}
+	slices.Sort(ids)
+	sum := sha256.Sum256([]byte(decisionFormat + "\x00" + name + "\x00" + strings.Join(ids, "\x00")))
+	return hex.EncodeToString(sum[:])
+}
+
+func (v *Decision) has(change string) bool { return change != "" && slices.Contains(v.Recent, change) }
+
+func (v *Decision) member(name string) *DecisionMember {
+	for i := range v.Members {
+		if v.Members[i].Name == name {
+			return &v.Members[i]
+		}
+	}
+	return nil
+}
+
+func (v *Decision) root(kind, id string) *PoolPart {
+	for i := range v.Roots {
+		if v.Roots[i].Kind == kind && v.Roots[i].ID == id {
+			return &v.Roots[i]
+		}
+	}
+	return nil
+}
+
+// check is what any value must be.
+func (v *Decision) check(name, group string) error {
+	if v.Format != decisionFormat || v.Name != name || v.Group != group || v.Version == 0 || len(v.Members) == 0 {
+		return decisionErr("the value is not one of register %s", name)
+	}
+	if v.Writer != "" && v.member(v.Writer) == nil {
+		return decisionErr("the writer %s is no member", v.Writer)
+	}
+	seen := map[string]bool{}
+	for i := range v.Roots {
+		p := &v.Roots[i]
+		if !p.valid() || seen[p.Kind+":"+p.ID] {
+			return decisionErr("root %d is malformed or there twice", i)
+		}
+		seen[p.Kind+":"+p.ID] = true
+	}
+	return nil
+}
+
+// ---- the proposer ---------------------------------------------------------------------
+
+// DecisionConfig is what a client needs to know: written by init, the same for every client of the register.
+type DecisionConfig struct {
+	Format  string           `json:"format"`
+	Name    string           `json:"name"`
+	Group   string           `json:"group"`
+	Members []DecisionMember `json:"members"`
+}
+
+// DecisionStats counts a client's work.
+type DecisionStats struct {
+	Rounds    int64 `json:"rounds"`    // prepares and accepts sent to all
+	Requests  int64 `json:"requests"`  // to single members
+	Answers   int64 `json:"answers"`   // that came back
+	Refusals  int64 `json:"refusals"`  // promises or acceptances refused for a greater ballot
+	Conflicts int64 `json:"conflicts"` // attempts begun again
+	Sent      int64 `json:"sent_bytes"`
+	Received  int64 `json:"received_bytes"`
+	Reads1    int64 `json:"one_round_reads"` // ended after the prepare
+}
+
+// DecisionClient proposes changes of one register.
+type DecisionClient struct {
+	cfg DecisionConfig
+	id  string // this proposer
+	// ask sends a request to member i; tests replace it.
+	ask func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error)
+
+	mu    sync.Mutex
+	seen  uint64 // the greatest ballot counter seen
+	stats DecisionStats
+	rng   *rand.Rand
+}
+
+func (c *DecisionClient) Stats() DecisionStats { c.mu.Lock(); defer c.mu.Unlock(); return c.stats }
+
+func (c *DecisionClient) count(fn func(st *DecisionStats)) { c.mu.Lock(); fn(&c.stats); c.mu.Unlock() }
+
+// NewDecisionClient makes a proposer; base has the credentials, creds those of single endpoints.
+func NewDecisionClient(cfg DecisionConfig, base syncClientConfig, creds map[string]Credentials) (*DecisionClient, error) {
+	if err := cfg.check(); err != nil {
+		return nil, err
+	}
+	peers := make([]syncClientConfig, len(cfg.Members))
+	for i, m := range cfg.Members {
+		peers[i] = base
+		peers[i].Endpoint = m.Endpoint
+		if c, ok := creds[m.Endpoint]; ok {
+			peers[i].Creds = c
+		}
+	}
+	c := newDecisionClient(cfg)
+	c.ask = func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error) {
+		return decisionAsk(ctx, peers[i], req)
+	}
+	return c, nil
+}
+
+func newDecisionClient(cfg DecisionConfig) *DecisionClient {
+	var id [16]byte
+	cryptorand.Read(id[:])
+	return &DecisionClient{cfg: cfg, id: hex.EncodeToString(id[:]), rng: rand.New(rand.NewPCG(binary.LittleEndian.Uint64(id[:]), binary.LittleEndian.Uint64(id[8:])))}
+}
+
+func (cfg *DecisionConfig) check() error {
+	switch {
+	case cfg.Format != decisionFormat || !validDecisionName(cfg.Name):
+		return decisionErr("not a configuration of a register")
+	case len(cfg.Members) == 0 || len(cfg.Members) > decisionMembersMax:
+		return decisionErr("1 to %d members", decisionMembersMax)
+	case cfg.Group != decisionGroup(cfg.Name, cfg.Members):
+		return decisionErr("the group does not match the members")
+	}
+	names, ids := map[string]bool{}, map[string]bool{}
+	for _, m := range cfg.Members {
+		if !validBuildJob(m.Name) || m.Endpoint == "" || m.StoreID == "" || names[m.Name] || ids[m.StoreID] {
+			return decisionErr("member %q is malformed, or a name or store is there twice", m.Name)
+		}
+		names[m.Name], ids[m.StoreID] = true, true
+	}
+	return nil
+}
+
+func decisionAsk(ctx context.Context, cfg syncClientConfig, req DecisionRequest) (res DecisionReply, err error) {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return res, err
+	}
+	ctx, stop := context.WithTimeout(ctx, decisionAskTimeout)
+	defer stop()
+	resp, data, err := cfg.signAndDo(ctx, http.MethodPost, zeros3DecisionPath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return res, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return res, nativeError(resp, data)
+	}
+	return res, json.Unmarshal(data, &res)
+}
+
+// round sends req to every member and returns once a majority said yes, or a majority can no longer do so. Answers from a
+// store that is not the member's are not counted.
+func (c *DecisionClient) round(ctx context.Context, req DecisionRequest) (oks []DecisionReply, beaten DecisionBallot, err error) {
+	n := len(c.cfg.Members)
+	need := n/2 + 1
+	type answer struct {
+		res DecisionReply
+		err error
+	}
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	out := make(chan answer, n)
+	size := int64(len(req.Value) + 160)
+	for i := range c.cfg.Members {
+		go func() {
+			res, err := c.ask(ctx, i, req)
+			if err == nil && res.StoreID != c.cfg.Members[i].StoreID {
+				err = decisionErr("%s answers as store %s, not %s", c.cfg.Members[i].Name, res.StoreID, c.cfg.Members[i].StoreID)
+			}
+			out <- answer{res, err}
+		}()
+	}
+	c.count(func(st *DecisionStats) { st.Rounds++; st.Requests += int64(n); st.Sent += size * int64(n) })
+	var errs []error
+	no := 0
+	for range n {
+		a := <-out
+		if a.err == nil {
+			c.count(func(st *DecisionStats) { st.Answers++; st.Received += int64(len(a.res.Value) + 160) })
+		}
+		switch {
+		case a.err != nil:
+			errs = append(errs, a.err)
+			no++
+		case a.res.OK:
+			oks = append(oks, a.res)
+		default:
+			c.count(func(st *DecisionStats) { st.Refusals++ })
+			if a.res.Promised.cmp(beaten) > 0 {
+				beaten = a.res.Promised
+			}
+			no++
+		}
+		if len(oks) >= need {
+			return oks, beaten, nil
+		}
+		if no > n-need {
+			break
+		}
+	}
+	if !beaten.zero() {
+		return oks, beaten, nil
+	}
+	for _, e := range errs {
+		if errors.Is(e, errDecisionGroup) {
+			return oks, beaten, e
+		}
+	}
+	return oks, beaten, fmt.Errorf("%w: %d of %d members answered: %w", errDecisionUnknown, n-len(errs), n, errors.Join(errs...))
+}
+
+func (c *DecisionClient) ballot() DecisionBallot {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.seen++
+	return DecisionBallot{N: c.seen, By: c.id}
+}
+
+func (c *DecisionClient) saw(b DecisionBallot) {
+	c.mu.Lock()
+	c.seen = max(c.seen, b.N)
+	c.mu.Unlock()
+}
+
+func (c *DecisionClient) pause(try int) time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return time.Duration(c.rng.Int64N(int64(min(try, 8))*int64(2*time.Millisecond) + 1))
+}
+
+// Change applies fn to the register's value and makes the result its next value. fn gets nil for an empty register, and returns
+// nil to change nothing (a read). change names the change: if a value already has it, fn is not called again and that value is
+// returned. The error errDecisionUnknown means that it may yet have taken effect.
+func (c *DecisionClient) Change(ctx context.Context, change string, fn func(cur *Decision) (*Decision, error)) (*Decision, error) {
+	var lastErr error
+	for try := 1; try <= decisionTries; try++ {
+		if try > 1 {
+			c.count(func(st *DecisionStats) { st.Conflicts++ })
+			select {
+			case <-ctx.Done():
+				return nil, cmp.Or(lastErr, ctx.Err())
+			case <-time.After(c.pause(try)):
+			}
+		}
+		b := c.ballot()
+		oks, beaten, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "prepare", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b})
+		if err != nil {
+			if lastErr = err; errors.Is(err, errDecisionGroup) || ctx.Err() != nil {
+				return nil, err
+			}
+			continue
+		}
+		if !beaten.zero() && len(oks) <= len(c.cfg.Members)/2 {
+			c.saw(beaten)
+			lastErr = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
+			continue
+		}
+		top := DecisionBallot{}
+		var raw json.RawMessage
+		for _, r := range oks {
+			if r.Accepted.cmp(top) > 0 {
+				top, raw = r.Accepted, r.Value
+			}
+		}
+		decided := 0
+		for _, r := range oks {
+			if r.Accepted == top && bytes.Equal(r.Value, raw) {
+				decided++
+			}
+		}
+		var cur *Decision
+		if raw != nil {
+			cur = &Decision{}
+			if err := json.Unmarshal(raw, cur); err != nil {
+				return nil, decisionErr("the accepted value cannot be read: %v", err)
+			}
+			if err := cur.check(c.cfg.Name, c.cfg.Group); err != nil {
+				return nil, err
+			}
+		}
+		next := (*Decision)(nil)
+		if cur == nil || !cur.has(change) {
+			if next, err = fn(cur); err != nil {
+				return nil, err
+			}
+		}
+		value := raw
+		if next != nil {
+			if value, err = c.seal(cur, raw, next, change); err != nil {
+				return nil, err
+			}
+		} else if raw == nil {
+			return nil, nil // empty, and nothing to change
+		} else if decided > len(c.cfg.Members)/2 {
+			c.count(func(st *DecisionStats) { st.Reads1++ })
+			return cur, nil
+		}
+		// Accept: the new value, or the current one again so that it is decided before anyone is told of it.
+		oks, beaten, err = c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "accept", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b, Value: value})
+		if err == nil && len(oks) > len(c.cfg.Members)/2 {
+			if next != nil {
+				return next, nil
+			}
+			return cur, nil
+		}
+		if err != nil {
+			lastErr = err
+		} else {
+			c.saw(beaten)
+			lastErr = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
+		}
+		if errors.Is(err, errDecisionGroup) {
+			return nil, err
+		}
+	}
+	return nil, lastErr
+}
+
+// seal fills in what every value says of its place in the chain.
+func (c *DecisionClient) seal(cur *Decision, raw json.RawMessage, next *Decision, change string) (json.RawMessage, error) {
+	next.Format, next.Name, next.Group, next.Time = decisionFormat, c.cfg.Name, c.cfg.Group, time.Now().UTC()
+	next.Version, next.Previous, next.Recent = 1, "", nil
+	if cur != nil {
+		sum := sha256.Sum256(raw)
+		next.Version, next.Previous, next.Recent = cur.Version+1, hex.EncodeToString(sum[:]), slices.Clone(cur.Recent)
+	}
+	if change != "" {
+		next.Recent = append(next.Recent, change)
+		next.Recent = next.Recent[max(0, len(next.Recent)-decisionRecent):]
+	}
+	if err := next.check(c.cfg.Name, c.cfg.Group); err != nil {
+		return nil, err
+	}
+	b, err := json.Marshal(next)
+	if err == nil && len(b) > decisionValueMax {
+		err = decisionErr("the value would have %d bytes, more than %d", len(b), decisionValueMax)
+	}
+	return b, err
+}
+
+// Read returns the decided value: linearizable, one round if it is decided at a majority already.
+func (c *DecisionClient) Read(ctx context.Context) (*Decision, error) {
+	return c.Change(ctx, "", func(*Decision) (*Decision, error) { return nil, nil })
+}
+
+// Init makes the first value: the members, no writer.
+func (c *DecisionClient) Init(ctx context.Context) (*Decision, error) {
+	return c.Change(ctx, "init-"+newUUIDv7(), func(cur *Decision) (*Decision, error) {
+		if cur != nil {
+			return nil, decisionErr("register %s exists (version %d)", c.cfg.Name, cur.Version)
+		}
+		return &Decision{Members: c.cfg.Members}, nil
+	})
+}
+
+// Take makes member writer the writer of the next epoch. holds reports whether the member has all committed roots.
+func (c *DecisionClient) Take(ctx context.Context, writer, change string, holds func(m *DecisionMember, roots []PoolPart) error) (*Decision, error) {
+	return c.Change(ctx, change, func(cur *Decision) (*Decision, error) {
+		if cur == nil {
+			return nil, decisionErr("register %s is empty: init it", c.cfg.Name)
+		}
+		m := cur.member(writer)
+		if m == nil {
+			return nil, decisionErr("%s is no member", writer)
+		}
+		if holds != nil {
+			if err := holds(m, cur.Roots); err != nil {
+				return nil, fmt.Errorf("%w: %s cannot be the writer: %w", errDecisionFenced, writer, err)
+			}
+		}
+		next := *cur
+		next.Epoch, next.Writer = cur.Epoch+1, writer
+		return &next, nil
+	})
+}
+
+// Commit names newer generations, for the writer of epoch only.
+func (c *DecisionClient) Commit(ctx context.Context, writer string, epoch uint64, parts []PoolPart, change string) (*Decision, error) {
+	for i := range parts {
+		if !parts[i].valid() {
+			return nil, decisionErr("part %d is malformed", i)
+		}
+	}
+	return c.Change(ctx, change, func(cur *Decision) (*Decision, error) {
+		if cur == nil {
+			return nil, decisionErr("register %s is empty: init it", c.cfg.Name)
+		}
+		if cur.Writer != writer || cur.Epoch != epoch {
+			return nil, fmt.Errorf("%w: the writer is %q at epoch %d, not %q at %d", errDecisionFenced, cur.Writer, cur.Epoch, writer, epoch)
+		}
+		next := *cur
+		next.Roots = slices.Clone(cur.Roots)
+		for _, p := range parts {
+			if old := next.root(p.Kind, p.ID); old == nil {
+				next.Roots = append(next.Roots, p)
+			} else if p.Kind != "snapshot" && p.Generation < old.Generation {
+				return nil, decisionErr("%s is older than the committed generation %d", p, old.Generation)
+			} else {
+				*old = p
+			}
+		}
+		if len(next.Roots) > decisionRootsMax {
+			return nil, decisionErr("more than %d roots", decisionRootsMax)
+		}
+		return &next, nil
+	})
+}
+
+// ---- the command ----------------------------------------------------------------------
+
+const decideUsage = `usage: zeros3 decide init   -config FILE -name NAME [-credentials FILE] MEMBER=URL...
+       zeros3 decide read   -config FILE
+       zeros3 decide status -config FILE
+       zeros3 decide take   -config FILE -writer MEMBER [-change ID]
+       zeros3 decide commit -config FILE -writer MEMBER -epoch N [-copies K] [-change ID] KIND:ID[@GENERATION]...
+
+A register of committed generations that a majority of fixed members agrees on (section 16zl2). init asks every member for its
+store ID and writes the configuration that every client uses. take makes a member the writer of the next epoch once it holds
+every committed root. commit names generations of the writer's store (KIND is volume, tree or snapshot; without @ the head),
+refused unless the writer and epoch are the current ones; with -copies K once K members hold each under its commitment.`
+
+func runDecide(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, decideUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("decide "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), decideUsage) }
+	config, name, creds := f.String("config", "", ""), f.String("name", "", ""), f.String("credentials", "", "")
+	accessKey, secretKey := f.String("access-key", defaultAccessKeyID, ""), f.String("secret-key", defaultSecretAccessKey, "")
+	region := f.String("region", defaultRegion, "")
+	writer, epoch, copies, change := f.String("writer", "", ""), f.Uint64("epoch", 0, ""), f.Int("copies", 0, ""), f.String("change", "", "")
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	if *config == "" {
+		usage()
+	}
+	base := syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	res, err := func() (any, error) {
+		var cm map[string]Credentials
+		var err error
+		if *creds != "" {
+			if cm, err = readPoolCredentials(*creds); err != nil {
+				return nil, err
+			}
+		}
+		if *change == "" {
+			*change = newUUIDv7()
+		}
+		ctx := context.Background()
+		if cmd == "init" {
+			if *name == "" || f.NArg() == 0 {
+				usage()
+			}
+			cfg, err := decisionConfigure(*name, f.Args(), base, cm)
+			if err != nil {
+				return nil, err
+			}
+			c, err := NewDecisionClient(cfg, base, cm)
+			if err != nil {
+				return nil, err
+			}
+			b, _ := json.MarshalIndent(cfg, "", "  ")
+			if err := writeFileDurable(filepath.Dir(*config), *config, append(b, '\n')); err != nil {
+				return nil, err
+			}
+			return c.Init(ctx)
+		}
+		b, err := os.ReadFile(*config)
+		if err != nil {
+			return nil, err
+		}
+		var cfg DecisionConfig
+		if err := volJSON(b, &cfg); err != nil {
+			return nil, err
+		}
+		c, err := NewDecisionClient(cfg, base, cm)
+		if err != nil {
+			return nil, err
+		}
+		peer := func(m *DecisionMember) syncClientConfig {
+			x := base
+			x.Endpoint = m.Endpoint
+			if k, ok := cm[m.Endpoint]; ok {
+				x.Creds = k
+			}
+			return x
+		}
+		switch cmd {
+		case "read":
+			return c.Read(ctx)
+		case "status":
+			var out []DecisionReply
+			for i := range cfg.Members {
+				r, err := c.ask(ctx, i, DecisionRequest{Version: decisionVersion, Op: "state", Name: cfg.Name, Group: cfg.Group})
+				if err != nil {
+					r = DecisionReply{StoreID: "unreachable: " + err.Error()}
+				}
+				out = append(out, r)
+			}
+			return out, nil
+		case "take":
+			if *writer == "" {
+				usage()
+			}
+			return c.Take(ctx, *writer, *change, func(m *DecisionMember, roots []PoolPart) error { return decisionHolds(peer(m), m, roots) })
+		case "commit":
+			if *writer == "" || *epoch == 0 || f.NArg() == 0 {
+				usage()
+			}
+			cur, err := c.Read(ctx)
+			if err != nil {
+				return nil, err
+			}
+			if cur == nil {
+				return nil, decisionErr("register %s is empty: init it", cfg.Name)
+			}
+			m := cur.member(*writer)
+			if m == nil {
+				return nil, decisionErr("%s is no member", *writer)
+			}
+			parts, err := decisionParts(peer(m), f.Args())
+			if err != nil {
+				return nil, err
+			}
+			if *copies > 0 {
+				held := map[string]int{}
+				for i := range cur.Members {
+					if decisionHolds(peer(&cur.Members[i]), &cur.Members[i], parts) == nil {
+						held["all"]++
+					}
+				}
+				if held["all"] < *copies {
+					return nil, fmt.Errorf("%w: %d members hold every part, %d wanted", errDecisionFenced, held["all"], *copies)
+				}
+			}
+			return c.Commit(ctx, *writer, *epoch, parts, *change)
+		}
+		usage()
+		return nil, nil
+	}()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "zeros3 decide:", err)
+		os.Exit(1)
+	}
+	b, _ := json.MarshalIndent(res, "", "  ")
+	fmt.Println(string(b))
+}
+
+// decisionConfigure asks every member for its store.
+func decisionConfigure(name string, args []string, base syncClientConfig, creds map[string]Credentials) (DecisionConfig, error) {
+	cfg := DecisionConfig{Format: decisionFormat, Name: name}
+	for _, a := range args {
+		n, url, ok := strings.Cut(a, "=")
+		if !ok || !validBuildJob(n) || url == "" {
+			return cfg, decisionErr("%q is not MEMBER=URL", a)
+		}
+		x := base
+		x.Endpoint = strings.TrimRight(url, "/")
+		if k, ok := creds[x.Endpoint]; ok {
+			x.Creds = k
+		}
+		g, err := poolGreet(x, "")
+		if err != nil {
+			return cfg, fmt.Errorf("member %s: %w", n, err)
+		}
+		cfg.Members = append(cfg.Members, DecisionMember{Name: n, Endpoint: x.Endpoint, StoreID: g.StoreID})
+	}
+	cfg.Group = decisionGroup(name, cfg.Members)
+	return cfg, cfg.check()
+}
+
+// decisionHolds reports whether a member's store has all parts under their commitments.
+func decisionHolds(cfg syncClientConfig, m *DecisionMember, parts []PoolPart) error {
+	if len(parts) == 0 {
+		return nil
+	}
+	res, err := poolAsk(cfg, PoolRequest{Op: "look", Parts: parts})
+	if err == nil && res.StoreID != m.StoreID {
+		err = decisionErr("%s answers as store %s", m.Name, res.StoreID)
+	}
+	if err != nil {
+		return err
+	}
+	for i, st := range res.States {
+		if st != "held" {
+			return fmt.Errorf("%s is %s there", parts[i], st)
+		}
+	}
+	return nil
+}
+
+// decisionParts resolves KIND:ID[@GEN] at a server to parts with commitments.
+func decisionParts(cfg syncClientConfig, args []string) ([]PoolPart, error) {
+	var out []PoolPart
+	for _, a := range args {
+		kind, rest, _ := strings.Cut(a, ":")
+		id, at, _ := strings.Cut(rest, "@")
+		p := PoolPart{Kind: kind, ID: id}
+		switch kind {
+		case "volume", "tree":
+			gen := uint64(0)
+			if at != "" {
+				g, err := strconv.ParseUint(at, 10, 64)
+				if err != nil || g == 0 {
+					return nil, decisionErr("%q: a generation is a number from 1", a)
+				}
+				gen = g
+			}
+			q := url.Values{kind: {id}}
+			if gen > 0 {
+				q.Set("generation", strconv.FormatUint(gen, 10))
+			}
+			raw, err := rootCall(cfg, http.MethodGet, q, nil, nil)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", a, err)
+			}
+			r, err := parseTypedRoot(raw)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", a, err)
+			}
+			p.Generation, p.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+		case "snapshot":
+			frame, err := rootSnapCall(cfg, http.MethodGet, url.Values{"snapshot": {id}}, nil, nil)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", a, err)
+			}
+			sum := sha256.Sum256(frame)
+			p.Commitment = hex.EncodeToString(sum[:])
+		default:
+			return nil, decisionErr("%q: a kind is volume, tree or snapshot", a)
+		}
+		if !p.valid() {
+			return nil, decisionErr("%q is not KIND:UUID[@GENERATION]", a)
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+// =============================================================================
 // 16zm. Scope catalogs: snapshots as committed maps with shared nodes (DF182)
 //
 // A bucket or prefix is a scope. Its live names are rows of the one namespace
@@ -310730,6 +311703,8 @@ func main() {
 		runView(args)
 	case "pool":
 		runPool(args)
+	case "decide":
+		runDecide(args)
 	case "replica":
 		runReplica(args)
 	case "owner":
@@ -310747,7 +311722,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, changes, dataset, corpus, packages, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, changes, dataset, corpus, packages, transfer, capture, view, pool, decide, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
