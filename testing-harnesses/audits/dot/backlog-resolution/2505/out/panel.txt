@@ -1,0 +1,8 @@
+=== RUN   TestBacklogVolumeRangeProtection2505
+    regression_test.go:220: actual full records=514 bytes=11728388 scoped all generations=89 bytes=2135213 head-only=89 bytes=2135213 structural map records=32 bytes=20935
+    regression_test.go:256: actual volume physical packs=22 scoped stronger packs=5 remaining loose bytes=0 scoped loose=0
+    regression_test.go:328: arm=0 written=3002206 allocated=3043328 actual rebuilds=22
+    regression_test.go:328: arm=1 written=3209881 allocated=3252224 actual rebuilds=22
+    regression_test.go:328: arm=2 written=6345416 allocated=6402048 actual rebuilds=22
+--- PASS: TestBacklogVolumeRangeProtection2505 (2.73s)
+PASS
