@@ -1,0 +1,71 @@
+File: test
+Build ID: dd2d60235b4e3d98fbc1c51b3ab3ee8217d51244
+Type: cpu
+Time: 2026-12-27 11:55:42 EST
+Duration: 6.78s, Total samples = 6.81s (100.43%)
+Showing nodes accounting for 6.44s, 94.57% of 6.81s total
+Dropped 137 nodes (cum <= 0.03s)
+      flat  flat%   sum%        cum   cum%
+     4.07s 59.77% 59.77%      4.59s 67.40%  command-line-arguments.(*dwDcoreIndex).bestNear
+     0.55s  8.08% 67.84%      0.85s 12.48%  command-line-arguments.(*dwDcoreIndex).insertMixed
+     0.30s  4.41% 72.25%      0.30s  4.41%  command-line-arguments.(*dwDcoreIndex).insertM
+     0.26s  3.82% 76.06%      0.26s  3.82%  runtime.asyncPreempt
+     0.19s  2.79% 78.85%      0.26s  3.82%  compress/flate.(*fastEncL6).encode
+     0.18s  2.64% 81.50%      0.18s  2.64%  runtime.memclrNoHeapPointers
+     0.14s  2.06% 83.55%      4.82s 70.78%  command-line-arguments.(*dwDcoreIndex).MatchLocal
+     0.12s  1.76% 85.32%      0.24s  3.52%  command-line-arguments.dwDcore_commonPrefix (inline)
+     0.12s  1.76% 87.08%      0.13s  1.91%  encoding/binary.littleEndian.Uint64 (inline)
+     0.10s  1.47% 88.55%      0.12s  1.76%  compress/flate.(*huffmanBitWriter).writeTokens
+     0.08s  1.17% 89.72%      0.08s  1.17%  runtime.futex
+     0.08s  1.17% 90.90%      0.08s  1.17%  runtime.madvise
+     0.05s  0.73% 91.63%      0.05s  0.73%  internal/runtime/syscall/linux.Syscall6
+     0.04s  0.59% 92.22%      0.91s 13.36%  command-line-arguments.(*dwDcoreIndex).indexBase
+     0.04s  0.59% 92.80%      0.04s  0.59%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.04s  0.59% 93.39%      0.04s  0.59%  crypto/internal/fips140/sha256.blockSHANI
+     0.02s  0.29% 93.69%      0.46s  6.75%  command-line-arguments.xdEncodeOpsSum
+     0.01s  0.15% 93.83%      0.09s  1.32%  runtime.findRunnable
+     0.01s  0.15% 93.98%      0.06s  0.88%  runtime.futexwakeup
+     0.01s  0.15% 94.13%      0.11s  1.62%  runtime.mcall
+     0.01s  0.15% 94.27%      0.12s  1.76%  runtime.newstack
+     0.01s  0.15% 94.42%      0.08s  1.17%  runtime.startm
+     0.01s  0.15% 94.57%      0.09s  1.32%  runtime.sysUnusedOS
+         0     0% 94.57%      6.45s 94.71%  command-line-arguments.(*Store).authorityRebase
+         0     0% 94.57%      0.05s  0.73%  command-line-arguments.(*Store).manifestBytes
+         0     0% 94.57%      4.82s 70.78%  command-line-arguments.(*dwDcoreIndex).Match (inline)
+         0     0% 94.57%      6.45s 94.71%  command-line-arguments.TestBacklogNativeRebaseProfile2391
+         0     0% 94.57%      1.06s 15.57%  command-line-arguments.dwDcoreBuildIndex
+         0     0% 94.57%      1.06s 15.57%  command-line-arguments.dwDcoreBuildIndexInto (inline)
+         0     0% 94.57%      1.06s 15.57%  command-line-arguments.dwDcoreBuildIndexN
+         0     0% 94.57%      0.39s  5.73%  command-line-arguments.xdDeflate
+         0     0% 94.57%      0.41s  6.02%  command-line-arguments.xdEncodeOpsSum.func1 (inline)
+         0     0% 94.57%      0.18s  2.64%  compress/flate.(*Writer).Close (inline)
+         0     0% 94.57%      0.21s  3.08%  compress/flate.(*Writer).Write (inline)
+         0     0% 94.57%      0.18s  2.64%  compress/flate.(*compressor).close
+         0     0% 94.57%      0.39s  5.73%  compress/flate.(*compressor).deflateFast
+         0     0% 94.57%      0.21s  3.08%  compress/flate.(*compressor).write
+         0     0% 94.57%      0.13s  1.91%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+         0     0% 94.57%      0.04s  0.59%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 94.57%      0.04s  0.59%  crypto/internal/fips140/sha256.block
+         0     0% 94.57%      0.10s  1.47%  runtime.(*pageAlloc).scavenge
+         0     0% 94.57%      0.10s  1.47%  runtime.(*pageAlloc).scavenge.func1
+         0     0% 94.57%      0.10s  1.47%  runtime.(*pageAlloc).scavengeOne
+         0     0% 94.57%      0.09s  1.32%  runtime.(*scavengerState).init.func2
+         0     0% 94.57%      0.09s  1.32%  runtime.(*scavengerState).run
+         0     0% 94.57%      0.08s  1.17%  runtime.asyncPreempt2.func1
+         0     0% 94.57%      0.09s  1.32%  runtime.bgscavenge
+         0     0% 94.57%      0.19s  2.79%  runtime.gopreempt_m (inline)
+         0     0% 94.57%      0.19s  2.79%  runtime.goschedImpl
+         0     0% 94.57%      0.06s  0.88%  runtime.growslice
+         0     0% 94.57%      0.18s  2.64%  runtime.makeslice
+         0     0% 94.57%      0.22s  3.23%  runtime.mallocgc
+         0     0% 94.57%      0.22s  3.23%  runtime.mallocgcLarge
+         0     0% 94.57%      0.16s  2.35%  runtime.memclrNoHeapPointersChunked
+         0     0% 94.57%      0.11s  1.62%  runtime.morestack
+         0     0% 94.57%      0.06s  0.88%  runtime.notewakeup
+         0     0% 94.57%      0.11s  1.62%  runtime.schedule
+         0     0% 94.57%      0.05s  0.73%  runtime.stopm
+         0     0% 94.57%      0.09s  1.32%  runtime.sysUnused (inline)
+         0     0% 94.57%      0.16s  2.35%  runtime.systemstack
+         0     0% 94.57%      0.10s  1.47%  runtime.wakep
+         0     0% 94.57%      0.05s  0.73%  syscall.RawSyscall6
+         0     0% 94.57%      6.45s 94.71%  testing.tRunner
