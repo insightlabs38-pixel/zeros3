@@ -238175,6 +238175,7 @@ type ckgUnit struct {
 	data   []byte
 	err    error
 	dem    []ckgDemand // the pieces that still need it
+	batch  int32       // units that weave the same chunks, read together; -1: none
 }
 
 const (
@@ -238239,6 +238240,7 @@ type ckGroupState struct {
 	dropped int
 	demand  int64
 	planned int64
+	batches [][]int32
 	workers int
 	started bool
 	closed  bool
@@ -238373,7 +238375,100 @@ func (c *CheckpointReader) ckPlan(req []CheckpointConsumer, budget int64) (*ckGr
 		g.order = append(g.order, int32(i))
 	}
 	slices.SortStableFunc(g.order, func(a, b int32) int { return cmp.Compare(g.units[a].rank, g.units[b].rank) })
-	return g, nil
+	return g, g.weaves()
+}
+
+// weaves puts units whose files weave the same chunks into batches: the ranks of one matrix would each read all of it.
+func (g *ckGroupState) weaves() error {
+	by := map[[32]byte]int32{}
+	for i := range g.units {
+		g.units[i].batch = -1
+	}
+	if !g.c.r.root.woven {
+		return nil
+	}
+	defer g.c.r.st.s.beginRead()()
+	for i := range g.units {
+		u := &g.units[i]
+		ext, err := g.c.r.st.view.extents(g.files[u.file].Info.Ino, u.lo, u.hi)
+		if err != nil {
+			return err
+		}
+		for _, e := range ext {
+			if e.flags != ftWoven {
+				continue
+			}
+			b, ok := by[e.weave.src[0].sum]
+			if !ok || len(g.batches[b]) >= 16 {
+				b, by[e.weave.src[0].sum] = int32(len(g.batches)), int32(len(g.batches))
+				g.batches = append(g.batches, nil)
+			}
+			if u.batch < 0 {
+				u.batch = b
+				g.batches[b] = append(g.batches[b], int32(i))
+			}
+			break
+		}
+	}
+	return nil
+}
+
+// readWoven reads units together: their woven extents in one pass over the chunks that several of them weave.
+func (g *ckGroupState) readWoven(us []int) (bufs [][]byte, errs []error) {
+	s := g.c.r.st.s
+	defer s.beginRead()()
+	bufs, errs = make([][]byte, len(us)), make([]error, len(us))
+	type woven struct {
+		unit int
+		r    ftWovenRead
+	}
+	var all []woven
+	for k, i := range us {
+		u := &g.units[i]
+		bufs[k] = pieceBuf(u.hi - u.lo)
+		ext, err := g.c.r.st.view.extents(g.files[u.file].Info.Ino, u.lo, u.hi)
+		if err != nil {
+			errs[k] = err
+			continue
+		}
+		plain := ext[:0:0]
+		for _, e := range ext {
+			if e.flags != ftWoven {
+				plain = append(plain, e)
+				continue
+			}
+			lo, hi := max(e.start(), u.lo), min(e.end, u.hi)
+			all = append(all, woven{k, ftWovenRead{bufs[k][lo-u.lo : hi-u.lo], lo - e.start() + e.off, e.weave}})
+		}
+		if errs[k] = s.ftReadExtents(bufs[k], u.lo, plain); errs[k] != nil { // what no extent covers is zero
+			continue
+		}
+		if size := g.files[u.file].Info.Size; u.hi > size {
+			errs[k] = io.ErrUnexpectedEOF
+		}
+	}
+	slices.SortStableFunc(all, func(a, b woven) int { return cmp.Compare(len(b.r.w.src), len(a.r.w.src)) })
+	for len(all) > 0 { // as exportWoven: reads whose sources begin those of the first, together
+		set, rest := all[:1:1], []woven(nil)
+		for _, x := range all[1:] {
+			if src := x.r.w.src; slices.Equal(src, set[0].r.w.src[:min(len(src), len(set[0].r.w.src))]) && len(src) <= len(set[0].r.w.src) {
+				set = append(set, x)
+			} else {
+				rest = append(rest, x)
+			}
+		}
+		reads := make([]ftWovenRead, len(set))
+		for i := range set {
+			reads[i] = set[i].r
+		}
+		if err := s.ftReadWovens(reads); err != nil {
+			for _, x := range set {
+				errs[x.unit] = cmp.Or(errs[x.unit], fmt.Errorf("tree: reading file data: %w", err))
+			}
+		}
+		all = rest
+	}
+	return bufs, errs
 }
 
 // ckHead sorts the boxes as WriteSafetensors writes them and returns them with the file's header.
@@ -238426,25 +238521,46 @@ func (g *ckGroupState) work() {
 			g.cond.Wait()
 			continue
 		}
-		x := &g.units[u]
-		again := x.state == ckgLet
-		x.state = ckgReading
+		us := []int{u}
+		if b := g.units[u].batch; b >= 0 { // the others of its batch that are still needed
+			for _, i := range g.batches[b] {
+				if v := &g.units[i]; int(i) != u && (v.state == ckgCold || v.state == ckgLet) && (len(v.dem) > 0 || v.asked) {
+					us = append(us, int(i))
+				}
+			}
+		}
+		again := make([]bool, len(us))
+		for k, i := range us {
+			again[k] = g.units[i].state == ckgLet
+			g.units[i].state, g.units[i].asked = ckgReading, false
+		}
 		g.mu.Unlock()
-		buf := pieceBuf(x.hi - x.lo)
-		n, err := g.files[x.file].ReadAt(buf, x.lo)
-		if n == len(buf) && errors.Is(err, io.EOF) {
-			err = nil
-		} else if err == nil && n < len(buf) {
-			err = io.ErrUnexpectedEOF
+		var bufs [][]byte
+		var errs []error
+		if len(us) > 1 || g.units[u].batch >= 0 {
+			bufs, errs = g.readWoven(us)
+		} else {
+			x := &g.units[u]
+			buf := pieceBuf(x.hi - x.lo)
+			n, err := g.files[x.file].ReadAt(buf, x.lo)
+			if n == len(buf) && errors.Is(err, io.EOF) {
+				err = nil
+			} else if err == nil && n < len(buf) {
+				err = io.ErrUnexpectedEOF
+			}
+			bufs, errs = [][]byte{buf}, []error{err}
 		}
 		g.mu.Lock()
-		x.data, x.err, x.state = buf, err, ckgHeld
-		g.held += x.hi - x.lo
-		g.peak = max(g.peak, g.held)
-		if g.read += x.hi - x.lo; again {
-			g.reread += x.hi - x.lo
+		for k, i := range us {
+			x := &g.units[i]
+			x.data, x.err, x.state = bufs[k], errs[k], ckgHeld
+			g.held += x.hi - x.lo
+			if g.read += x.hi - x.lo; again[k] {
+				g.reread += x.hi - x.lo
+			}
+			g.free(i)
 		}
-		g.free(u)
+		g.peak = max(g.peak, g.held)
 		g.cond.Broadcast()
 	}
 }

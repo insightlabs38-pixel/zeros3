@@ -1,0 +1,16 @@
+//go:build df216lab
+
+package main
+
+// A lab build only (go build -tags df216lab): CPU profiles of a running server at ZEROS3_PPROF (host:port).
+import (
+	"net/http"
+	_ "net/http/pprof"
+	"os"
+)
+
+func init() {
+	if a := os.Getenv("ZEROS3_PPROF"); a != "" {
+		go http.ListenAndServe(a, nil)
+	}
+}

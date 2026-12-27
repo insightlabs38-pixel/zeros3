@@ -145,7 +145,7 @@ type df216Writer struct {
 	bytes.Buffer
 	before chan struct{} // closed: may write
 	fail   int           // > 0: fail after so many bytes
-	end    time.Time
+	n      atomic.Int64  // written
 }
 
 func (w *df216Writer) Write(p []byte) (int, error) {
@@ -156,7 +156,7 @@ func (w *df216Writer) Write(p []byte) (int, error) {
 		return 0, errors.New("the consumer went away")
 	}
 	n, err := w.Buffer.Write(p)
-	w.end = time.Now()
+	w.n.Add(int64(n))
 	return n, err
 }
 
@@ -190,7 +190,7 @@ func TestDF216Slow(t *testing.T) {
 	for k := range 4 {
 		f := ws[fmt.Sprint("fast", k)]
 		go func() { // the slow one may begin when every fast one has its whole file
-			for f.Len() < len(want) {
+			for f.n.Load() < int64(len(want)) {
 				time.Sleep(time.Millisecond)
 			}
 			fast.Done()
