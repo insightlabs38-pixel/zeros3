@@ -1,0 +1,33 @@
+=== RUN   TestBacklogZarrV2NativeReference2099
+=== RUN   TestBacklogZarrV2NativeReference2099/zstd-c
+    regression_test.go:245: actual v2 reference zstd-c codec=zstd dtype=<i2 order=C sep="/" chunks=60 missing=0 logical=172250 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/blosc-bit-aligned
+    regression_test.go:245: actual v2 reference blosc-bit-aligned codec=blosc dtype=<f4 order=C sep="." chunks=80 missing=0 logical=344500 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/blosc-lz4
+    regression_test.go:245: actual v2 reference blosc-lz4 codec=blosc dtype=<i2 order=C sep="." chunks=60 missing=0 logical=172250 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/blosc-lz4-multi
+    regression_test.go:245: actual v2 reference blosc-lz4-multi codec=blosc dtype=<i2 order=C sep="." chunks=2 missing=0 logical=172250 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/blosc-zstd-multi
+    regression_test.go:245: actual v2 reference blosc-zstd-multi codec=blosc dtype=<f4 order=C sep="." chunks=2 missing=0 logical=344500 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/gzip-f
+    regression_test.go:245: actual v2 reference gzip-f codec=gzip dtype=>f4 order=F sep="/" chunks=60 missing=0 logical=344500 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/raw-c
+    regression_test.go:245: actual v2 reference raw-c codec= dtype=<i2 order=C sep="." chunks=60 missing=0 logical=172250 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/zlib-f
+    regression_test.go:245: actual v2 reference zlib-f codec=zlib dtype=>i2 order=F sep="." chunks=60 missing=0 logical=172250 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/blosc-zstd
+    regression_test.go:245: actual v2 reference blosc-zstd codec=blosc dtype=<f4 order=C sep="/" chunks=60 missing=0 logical=344500 SHA exact
+=== RUN   TestBacklogZarrV2NativeReference2099/sparse
+    regression_test.go:245: actual v2 reference sparse codec=zstd dtype=<i2 order=C sep="." chunks=15 missing=45 logical=172250 SHA exact
+--- PASS: TestBacklogZarrV2NativeReference2099 (0.09s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/zstd-c (0.01s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/blosc-bit-aligned (0.02s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/blosc-lz4 (0.00s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/blosc-lz4-multi (0.00s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/blosc-zstd-multi (0.01s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/gzip-f (0.01s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/raw-c (0.00s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/zlib-f (0.01s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/blosc-zstd (0.01s)
+    --- PASS: TestBacklogZarrV2NativeReference2099/sparse (0.00s)
+PASS

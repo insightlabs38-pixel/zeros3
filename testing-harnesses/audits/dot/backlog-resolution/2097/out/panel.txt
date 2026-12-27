@@ -1,0 +1,12 @@
+=== RUN   TestBacklogCrossCorpusMembership2097
+    regression_test.go:171: actual versions=5 targets=8 pair=0 memo=false decoded-pages=25 decoded-bytes=8087100 cache-hits=0 cpu=334038000 wall=290950068 alloc=88423496
+    regression_test.go:171: actual versions=5 targets=8 pair=0 memo=true decoded-pages=13 decoded-bytes=5422752 cache-hits=12 cpu=214222000 wall=189509371 alloc=58596048
+    regression_test.go:171: actual versions=5 targets=8 pair=1 memo=true decoded-pages=13 decoded-bytes=5422752 cache-hits=12 cpu=192513000 wall=170122815 alloc=58595120
+    regression_test.go:171: actual versions=5 targets=8 pair=1 memo=false decoded-pages=25 decoded-bytes=8087100 cache-hits=0 cpu=312119000 wall=270927441 alloc=87838936
+    regression_test.go:171: actual versions=5 targets=8 pair=2 memo=false decoded-pages=25 decoded-bytes=8087100 cache-hits=0 cpu=361271000 wall=316948531 alloc=87854680
+    regression_test.go:171: actual versions=5 targets=8 pair=2 memo=true decoded-pages=13 decoded-bytes=5422752 cache-hits=12 cpu=653824000 wall=516563880 alloc=58600752
+    regression_test.go:171: actual versions=5 targets=8 pair=3 memo=true decoded-pages=13 decoded-bytes=5422752 cache-hits=12 cpu=773691000 wall=669628285 alloc=58590384
+    regression_test.go:171: actual versions=5 targets=8 pair=3 memo=false decoded-pages=25 decoded-bytes=8087100 cache-hits=0 cpu=324979000 wall=289682923 alloc=87854872
+    regression_test.go:198: actual exact membership, duplicate and absence across 5 native generations, no actual training-use claim
+--- PASS: TestBacklogCrossCorpusMembership2097 (5.77s)
+PASS
