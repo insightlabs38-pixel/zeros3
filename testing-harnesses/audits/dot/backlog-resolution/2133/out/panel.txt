@@ -1,0 +1,37 @@
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133/large-global
+    regression_test.go:178: actual large-global pair=0 candidate=false sampled-heap-above-baseline=160374736 alloc=170659720 wall=232157748 tar=151069696
+    regression_test.go:178: actual large-global pair=0 candidate=true sampled-heap-above-baseline=94287424 alloc=153146432 wall=207564728 tar=151069696
+    regression_test.go:178: actual large-global pair=1 candidate=true sampled-heap-above-baseline=79308848 alloc=152806704 wall=208826379 tar=151069696
+    regression_test.go:178: actual large-global pair=1 candidate=false sampled-heap-above-baseline=151475136 alloc=152521112 wall=184631926 tar=151069696
+    regression_test.go:178: actual large-global pair=2 candidate=false sampled-heap-above-baseline=151430344 alloc=152520568 wall=168904052 tar=151069696
+    regression_test.go:178: actual large-global pair=2 candidate=true sampled-heap-above-baseline=91695112 alloc=152522272 wall=182100588 tar=151069696
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133/large-canonical
+    regression_test.go:178: actual large-canonical pair=0 candidate=false sampled-heap-above-baseline=151448024 alloc=152524824 wall=1172013838 tar=151069696
+    regression_test.go:178: actual large-canonical pair=0 candidate=true sampled-heap-above-baseline=151444392 alloc=152513584 wall=215809505 tar=151069696
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133/large-window
+    regression_test.go:178: actual large-window pair=0 candidate=false sampled-heap-above-baseline=151429912 alloc=152528896 wall=198094110 tar=151069696
+    regression_test.go:178: actual large-window pair=0 candidate=true sampled-heap-above-baseline=151441632 alloc=152527728 wall=174368385 tar=151069696
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133/single-over-budget
+    regression_test.go:178: actual single-over-budget pair=0 candidate=false sampled-heap-above-baseline=73167840 alloc=73359280 wall=105491553 tar=72354304
+    regression_test.go:178: actual single-over-budget pair=0 candidate=true sampled-heap-above-baseline=72584824 alloc=73008080 wall=118394312 tar=72354304
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133/real-small
+    regression_test.go:178: actual real-small pair=0 candidate=false sampled-heap-above-baseline=22284672 alloc=22602856 wall=26218234 tar=16574464
+    regression_test.go:178: actual real-small pair=0 candidate=true sampled-heap-above-baseline=19276280 alloc=19547888 wall=22795930 tar=16574464
+    regression_test.go:178: actual real-small pair=1 candidate=true sampled-heap-above-baseline=18952152 alloc=19205936 wall=22135547 tar=16574464
+    regression_test.go:178: actual real-small pair=1 candidate=false sampled-heap-above-baseline=18838096 alloc=19090568 wall=20371784 tar=16574464
+=== RUN   TestBacklogNativeGlobalCorpusBatchBudget2133/actual-skew
+    regression_test.go:178: actual actual-skew pair=0 candidate=false sampled-heap-above-baseline=128241128 alloc=133107784 wall=141897297 tar=120633344
+    regression_test.go:178: actual actual-skew pair=0 candidate=true sampled-heap-above-baseline=103875704 alloc=123922888 wall=135698497 tar=120633344
+    regression_test.go:178: actual actual-skew pair=1 candidate=true sampled-heap-above-baseline=102215896 alloc=122198032 wall=135874329 tar=120633344
+    regression_test.go:178: actual actual-skew pair=1 candidate=false sampled-heap-above-baseline=120978032 alloc=123672016 wall=141257965 tar=120633344
+    regression_test.go:178: actual actual-skew pair=2 candidate=false sampled-heap-above-baseline=120833864 alloc=122098856 wall=148345139 tar=120633344
+    regression_test.go:178: actual actual-skew pair=2 candidate=true sampled-heap-above-baseline=94640960 alloc=121916424 wall=796132616 tar=120633344
+--- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133 (7.23s)
+    --- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133/large-global (1.20s)
+    --- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133/large-canonical (1.39s)
+    --- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133/large-window (0.38s)
+    --- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133/single-over-budget (0.23s)
+    --- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133/real-small (0.10s)
+    --- PASS: TestBacklogNativeGlobalCorpusBatchBudget2133/actual-skew (1.51s)
+PASS

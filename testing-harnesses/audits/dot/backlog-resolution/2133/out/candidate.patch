@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "8d6fce8ade5370e8a72ce4c2fbaaee46239c47d0f7811828baad15151efa2c45"
+ 
+ // END rgProducerSource
+ 
+@@ -250715,6 +250715,8 @@
+ 	last := ""
+ 	var batch []*cpRec
+ 	var at []int64
++	var queuedBytes int64
++	bounded := q.Plan.Shuffle == "global"
+ 	flush := func() error {
+ 		data := make([][][]byte, len(batch))
+ 		errs := make([]error, len(batch))
+@@ -250747,12 +250749,32 @@
+ 				}
+ 			}
+ 		}
+-		batch, at = batch[:0], at[:0]
++		batch, at, queuedBytes = batch[:0], at[:0], 0
+ 		return nil
+ 	}
+ 	g.flush = flush
+ 	err = g.walk(ctx, q.Plan, q.From, q.Count, func(pos int64, r *cpRec) error {
+-		if batch, at = append(batch, r), append(at, pos); len(batch) == cpAhead {
++		// Keep a materialized batch near the existing page-span budget.
++		// A larger individual sample is still accepted and read alone.
++		// This is a scheduling bound, not a new limit on user data.
++		n := int64(0)
++		if bounded {
++			for _, p := range r.parts {
++				if p.n >= cpSpanMax-n {
++					n = cpSpanMax
++					break
++				}
++				n += p.n
++			}
++		}
++		if bounded && len(batch) > 0 && n > cpSpanMax-queuedBytes {
++			if err := flush(); err != nil {
++				return err
++			}
++		}
++		batch, at = append(batch, r), append(at, pos)
++		queuedBytes += n
++		if len(batch) == cpAhead || bounded && queuedBytes >= cpSpanMax {
+ 			return flush()
+ 		}
+ 		return nil
