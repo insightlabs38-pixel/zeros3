@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeStateProjection2382
+    regression_test.go:49: wide=false cap=8192 keys=1 full=false blocks=1 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=2 split_requests=2 ordinary_bytes=23089 split_bytes=22898
+    regression_test.go:49: wide=false cap=8192 keys=1 full=true blocks=1 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=2 split_requests=3 ordinary_bytes=23089 split_bytes=29382
+    regression_test.go:49: wide=false cap=8192 keys=8 full=false blocks=8 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=9 split_requests=9 ordinary_bytes=81131 split_bytes=35022
+    regression_test.go:49: wide=false cap=8192 keys=8 full=true blocks=8 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=9 split_requests=17 ordinary_bytes=81131 split_bytes=87638
+    regression_test.go:49: wide=false cap=8192 keys=64 full=false blocks=62 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=63 split_requests=63 ordinary_bytes=531050 split_bytes=131461
+    regression_test.go:49: wide=false cap=8192 keys=64 full=true blocks=62 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=63 split_requests=125 ordinary_bytes=531050 split_bytes=539079
+    regression_test.go:49: wide=false cap=8192 keys=5290 full=false blocks=184 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=185 split_requests=185 ordinary_bytes=1542417 split_bytes=344933
+    regression_test.go:49: wide=false cap=8192 keys=5290 full=true blocks=184 ordinary_stored=1542421 split_stored=1553963 ordinary_requests=185 split_requests=369 ordinary_bytes=1542417 split_bytes=1553963
+    regression_test.go:49: wide=false cap=65536 keys=1 full=false blocks=1 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=2 split_requests=2 ordinary_bytes=67619 split_bytes=16161
+    regression_test.go:49: wide=false cap=65536 keys=1 full=true blocks=1 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=2 split_requests=3 ordinary_bytes=67619 split_bytes=68681
+    regression_test.go:49: wide=false cap=65536 keys=8 full=false blocks=5 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=6 split_requests=6 ordinary_bytes=281209 split_bytes=60573
+    regression_test.go:49: wide=false cap=65536 keys=8 full=true blocks=5 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=6 split_requests=11 ordinary_bytes=281209 split_bytes=283075
+    regression_test.go:49: wide=false cap=65536 keys=64 full=false blocks=13 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=14 split_requests=14 ordinary_bytes=807178 split_bytes=174569
+    regression_test.go:49: wide=false cap=65536 keys=64 full=true blocks=13 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=14 split_requests=27 ordinary_bytes=807178 split_bytes=810789
+    regression_test.go:49: wide=false cap=65536 keys=5290 full=false blocks=24 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=25 split_requests=25 ordinary_bytes=1529621 split_bytes=326696
+    regression_test.go:49: wide=false cap=65536 keys=5290 full=true blocks=24 ordinary_stored=1529625 split_stored=1535726 ordinary_requests=25 split_requests=49 ordinary_bytes=1529621 split_bytes=1535726
+    regression_test.go:49: wide=true cap=8192 keys=1 full=false blocks=1 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=2 split_requests=2 ordinary_bytes=218217 split_bytes=298547
+    regression_test.go:49: wide=true cap=8192 keys=1 full=true blocks=1 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=2 split_requests=3 ordinary_bytes=218217 split_bytes=306739
+    regression_test.go:49: wide=true cap=8192 keys=8 full=false blocks=8 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=9 split_requests=9 ordinary_bytes=276283 split_bytes=299283
+    regression_test.go:49: wide=true cap=8192 keys=8 full=true blocks=8 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=9 split_requests=17 ordinary_bytes=276283 split_bytes=364819
+    regression_test.go:49: wide=true cap=8192 keys=64 full=false blocks=64 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=65 split_requests=65 ordinary_bytes=742166 split_bytes=306526
+    regression_test.go:49: wide=true cap=8192 keys=64 full=true blocks=64 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=65 split_requests=129 ordinary_bytes=742166 split_bytes=830814
+    regression_test.go:49: wide=true cap=8192 keys=5290 full=false blocks=2645 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=2646 split_requests=2646 ordinary_bytes=22196609 split_bytes=622579
+    regression_test.go:49: wide=true cap=8192 keys=5290 full=true blocks=2645 ordinary_stored=22196613 split_stored=22290419 ordinary_requests=2646 split_requests=5291 ordinary_bytes=22196609 split_bytes=22290419
+    regression_test.go:49: wide=true cap=65536 keys=1 full=false blocks=1 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=2 split_requests=2 ordinary_bytes=92830 split_bytes=38564
+    regression_test.go:49: wide=true cap=65536 keys=1 full=true blocks=1 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=2 split_requests=3 ordinary_bytes=92830 split_bytes=104100
+    regression_test.go:49: wide=true cap=65536 keys=8 full=false blocks=8 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=9 split_requests=9 ordinary_bytes=557662 split_bytes=44756
+    regression_test.go:49: wide=true cap=65536 keys=8 full=true blocks=8 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=9 split_requests=17 ordinary_bytes=557662 split_bytes=569044
+    regression_test.go:49: wide=true cap=65536 keys=64 full=false blocks=64 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=65 split_requests=65 ordinary_bytes=4284428 split_bytes=102402
+    regression_test.go:49: wide=true cap=65536 keys=64 full=true blocks=64 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=65 split_requests=129 ordinary_bytes=4284428 split_bytes=4296706
+    regression_test.go:49: wide=true cap=65536 keys=5290 full=false blocks=331 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=332 split_requests=332 ordinary_bytes=22013272 split_bytes=361976
+    regression_test.go:49: wide=true cap=65536 keys=5290 full=true blocks=331 ordinary_stored=22013276 split_stored=22029816 ordinary_requests=332 split_requests=663 ordinary_bytes=22013272 split_bytes=22029816
+--- PASS: TestBacklogNativeStateProjection2382 (11.20s)
+PASS

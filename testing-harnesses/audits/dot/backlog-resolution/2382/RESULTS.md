@@ -1,0 +1,8 @@
+# Actual signed native latest projection reference, conditional strong
+Exact DF231 native build/panel0. Two actual Django state generations, exact full native state replay, merged5,290 latest rows including deleted. Actual native stock run writer and signed range GET vs private packed metadata/value projection with separately digest-bound compact directory. Every metadata-only/full query exact native row bytes; complete signed value ranges and deep store proof. Source-backed4KiB payloads separate control.
+
+64KiB target, genuine actual row values: ordinary/split raw stored1,529,625/1,535,726 (+0.4%); metadata1 key67,619→16,161B (−76.1%), 64 keys807,178→174,569 (−78.4%), whole1,529,621→326,696 (−78.6%). Same request counts for metadata; full64 keys14→27 requests for near-identical byte cost.
+
+4KiB source-backed values,64KiB target: raw stored22,013,276→22,029,816 (+0.08%). Metadata1 key92,830→38,564B (−58.5%); 8 keys557,662→44,756 (−92.0%);64 keys4,284,428→102,402 (−97.6%), full metadata22,013,272→361,976 (−98.4%), identical request count per matched selection. Full all values reads22,013,272→22,029,816 but request332→663; single full value +12.1% bytes due directory. 8KiB geometry explicit in receipts.
+
+Strong conditional metadata-only projection feature case, but separately reading values costs requests. A native format should allow coalescing metadata+value range for full rows or use explicit full-query preference, maintain exact data digest, root binding and legacy read compatibility. These are actual signed logical ranges, not physical pack/device/remote network or unopened-body existence proof. No generic default or native format adopted.
