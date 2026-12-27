@@ -1,0 +1,5 @@
+=== RUN   TestBacklogCausalWorkspaceAliasClosure2450
+    regression_test.go:90: actual native diff added=2 removed=1 changed=1 renamed=1 listed=5
+    regression_test.go:193: actual naive subtree rollback retained displaced alias; explicit closure restored three exact hardlink names, symlink, xattrs, affected directory metadata and retained independent file; native reopen exact
+--- PASS: TestBacklogCausalWorkspaceAliasClosure2450 (0.07s)
+PASS

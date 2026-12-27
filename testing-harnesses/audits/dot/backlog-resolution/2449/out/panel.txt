@@ -1,0 +1,7 @@
+=== RUN   TestBacklogTelemetryActionHoldout2449
+    regression_test.go:230: initial files=64 misses=[64 64 1] hits=[0 0 0] clean_cpu_wall=276.735708ms native_wall=1.088518003s proof_bytes=0 staged_bytes=10264615 native_actions=129 native_distinct_blobs=129 native_blob_bytes=10264615
+    regression_test.go:230: unchanged files=64 misses=[0 0 0] hits=[64 64 1] clean_cpu_wall=265.288321ms native_wall=25.801523ms proof_bytes=10264615 staged_bytes=0 native_actions=129 native_distinct_blobs=129 native_blob_bytes=10264615
+    regression_test.go:230: whitespace-only files=64 misses=[1 0 0] hits=[63 64 1] clean_cpu_wall=264.001878ms native_wall=24.202027ms proof_bytes=10108762 staged_bytes=155853 native_actions=130 native_distinct_blobs=129 native_blob_bytes=10264615
+    regression_test.go:220: nonmetric-label misses actual=[1 1 0] expected=[1 0 0]
+--- FAIL: TestBacklogTelemetryActionHoldout2449 (2.47s)
+FAIL

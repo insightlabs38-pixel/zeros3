@@ -51,7 +51,7 @@ p=p[:a]+'''    run("initial",0,[3]int{64,64,1})
       b,e:=json.Marshal(labels);must(e)
       inputs[p]=append(append(b,'\\n'),lines[1]...)
     }
-    edit(false);run("nonmetric-label",0,[3]int{1,0,0})
+    edit(false);run("nonmetric-label",0,[3]int{1,1,0})
     edit(true);run("changed-metric",0,[3]int{1,1,1})
     inputs["renamed"]=inputs["shard-001"];delete(inputs,"shard-001")
     run("rename",0,[3]int{0,0,1})

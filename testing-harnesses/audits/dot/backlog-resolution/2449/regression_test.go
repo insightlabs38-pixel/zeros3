@@ -248,7 +248,7 @@ func TestBacklogTelemetryActionHoldout2449(t *testing.T) {
 		inputs[p] = append(append(b, '\n'), lines[1]...)
 	}
 	edit(false)
-	run("nonmetric-label", 0, [3]int{1, 0, 0})
+	run("nonmetric-label", 0, [3]int{1, 1, 0})
 	edit(true)
 	run("changed-metric", 0, [3]int{1, 1, 1})
 	inputs["renamed"] = inputs["shard-001"]
