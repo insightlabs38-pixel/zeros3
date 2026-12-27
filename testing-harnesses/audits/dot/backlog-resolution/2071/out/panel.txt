@@ -1,0 +1,158 @@
+=== RUN   TestBacklogEarlierAdaptiveVsList2071
+    regression_test.go:303: actual raw pack records=1 read-index=128 pack=9c29b1ea5229b59d2f25e6e503c5277f646ac8839d364a1cf7ada5a752e39322
+    regression_test.go:303: actual raw pack records=512 read-index=57360 pack=281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4
+    regression_test.go:361: actual eviction stubs=609 retained=584 charge=33498240
+2026/12/26 22:13:46 zeros3: read index of offloaded pack 281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4 does not match its sidecar; reading records whole
+2026/12/26 22:13:46 zeros3: read index of offloaded pack 281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4 does not match its sidecar; reading records whole
+=== RUN   TestBacklogEarlierAdaptiveVsList2071/16
+    regression_test.go:454: cold fill stubs=16 pair=0 arm=0 cpu=153000 wall=146421 alloc=13208 mallocs=140 live-heap-delta=3904 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=0 arm=0 cpu=1657000 wall=1476260 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=0 arm=0 cpu=2316000 wall=2070127 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=0 arm=1 cpu=481000 wall=294515 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=0 arm=1 cpu=1109000 wall=1106611 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=0 arm=1 cpu=1436000 wall=1433085 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=1 arm=1 cpu=352000 wall=216277 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=1 arm=1 cpu=3046000 wall=1985970 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=1 arm=1 cpu=1326000 wall=1318462 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=1 arm=0 cpu=243000 wall=177378 alloc=13208 mallocs=140 live-heap-delta=5040 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=1 arm=0 cpu=2047000 wall=1511323 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=1 arm=0 cpu=2218000 wall=2118600 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=2 arm=0 cpu=134000 wall=131809 alloc=13208 mallocs=140 live-heap-delta=5040 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=2 arm=0 cpu=1349000 wall=1347596 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=2 arm=0 cpu=3818000 wall=2595140 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=2 arm=1 cpu=307000 wall=218720 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=2 arm=1 cpu=1496000 wall=1197769 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=2 arm=1 cpu=2196000 wall=1785487 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=3 arm=1 cpu=438000 wall=226392 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=3 arm=1 cpu=2309000 wall=1952900 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=3 arm=1 cpu=1612000 wall=1612606 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=3 arm=0 cpu=570000 wall=292512 alloc=13208 mallocs=140 live-heap-delta=5040 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=3 arm=0 cpu=2678000 wall=1726693 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=3 arm=0 cpu=2223000 wall=2221626 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=4 arm=0 cpu=170000 wall=167363 alloc=13208 mallocs=140 live-heap-delta=5040 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=4 arm=0 cpu=1273000 wall=1271200 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=4 arm=0 cpu=4128000 wall=2860070 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=4 arm=1 cpu=367000 wall=223067 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=4 arm=1 cpu=1187000 wall=1185380 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=4 arm=1 cpu=2085000 wall=1731436 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=5 arm=1 cpu=512000 wall=266503 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=5 arm=1 cpu=1091000 wall=1089336 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=5 arm=1 cpu=1672000 wall=1490011 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=5 arm=0 cpu=195000 wall=164648 alloc=13208 mallocs=140 live-heap-delta=5040 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=5 arm=0 cpu=3062000 wall=2021183 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=5 arm=0 cpu=2162000 wall=2022004 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=6 arm=0 cpu=601000 wall=317129 alloc=13208 mallocs=140 live-heap-delta=4912 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=6 arm=0 cpu=1918000 wall=1551033 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=6 arm=0 cpu=3033000 wall=2757005 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=6 arm=1 cpu=141000 wall=139751 alloc=13672 mallocs=166 live-heap-delta=5984 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=6 arm=1 cpu=1106000 wall=1103187 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=6 arm=1 cpu=1342000 wall=1339222 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=7 arm=1 cpu=124000 wall=121393 alloc=13672 mallocs=166 live-heap-delta=5856 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=7 arm=1 cpu=1112000 wall=1109536 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=7 arm=1 cpu=2310000 wall=1852152 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=16 pair=7 arm=0 cpu=114000 wall=112981 alloc=13208 mallocs=140 live-heap-delta=5040 retained=16 raw-charge=2048
+    regression_test.go:482: actual stubs=16 shape=tail pair=7 arm=0 cpu=1421000 wall=1418783 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=16 shape=rotating pair=7 arm=0 cpu=2398000 wall=2397872 alloc=0 sum=4194304
+=== RUN   TestBacklogEarlierAdaptiveVsList2071/512
+    regression_test.go:454: cold fill stubs=512 pair=0 arm=0 cpu=3741000 wall=3690846 alloc=545808 mallocs=4136 live-heap-delta=239392 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=0 arm=0 cpu=2343000 wall=2340346 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=0 arm=0 cpu=2736000 wall=2735092 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=0 arm=1 cpu=2364000 wall=2362198 alloc=448904 mallocs=5136 live-heap-delta=212448 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=0 arm=1 cpu=1086000 wall=1084548 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=0 arm=1 cpu=1791000 wall=1789033 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=1 arm=1 cpu=4691000 wall=4626819 alloc=448904 mallocs=5136 live-heap-delta=212320 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=1 arm=1 cpu=1998000 wall=1995194 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=1 arm=1 cpu=2271000 wall=2268671 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=1 arm=0 cpu=255559000 wall=234083891 alloc=545808 mallocs=4136 live-heap-delta=239752 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=1 arm=0 cpu=2582000 wall=2578916 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=1 arm=0 cpu=7618000 wall=7447369 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=2 arm=0 cpu=316807000 wall=270897186 alloc=545808 mallocs=4136 live-heap-delta=239880 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=2 arm=0 cpu=2328000 wall=2325452 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=2 arm=0 cpu=2851000 wall=2849454 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=2 arm=1 cpu=9925000 wall=9925503 alloc=448904 mallocs=5136 live-heap-delta=212448 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=2 arm=1 cpu=1515000 wall=1513106 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=2 arm=1 cpu=2457000 wall=2455980 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=3 arm=1 cpu=6162000 wall=6105763 alloc=448904 mallocs=5136 live-heap-delta=212448 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=3 arm=1 cpu=1198000 wall=1195836 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=3 arm=1 cpu=1771000 wall=1770174 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=3 arm=0 cpu=4277000 wall=4235718 alloc=545808 mallocs=4136 live-heap-delta=239752 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=3 arm=0 cpu=2475000 wall=2474778 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=3 arm=0 cpu=2891000 wall=2792338 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=4 arm=0 cpu=2753000 wall=2752187 alloc=545808 mallocs=4136 live-heap-delta=239752 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=4 arm=0 cpu=2228000 wall=2227845 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=4 arm=0 cpu=3276000 wall=3240485 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=4 arm=1 cpu=3885000 wall=3883786 alloc=448904 mallocs=5136 live-heap-delta=212448 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=4 arm=1 cpu=1483000 wall=1481137 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=4 arm=1 cpu=3591000 wall=3298272 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=5 arm=1 cpu=3697000 wall=3695512 alloc=448904 mallocs=5136 live-heap-delta=212448 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=5 arm=1 cpu=1280000 wall=1277249 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=5 arm=1 cpu=1927000 wall=1927351 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=5 arm=0 cpu=4459000 wall=4459767 alloc=545808 mallocs=4136 live-heap-delta=239880 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=5 arm=0 cpu=5835000 wall=5608612 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=5 arm=0 cpu=4943000 wall=4945921 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=6 arm=0 cpu=3193000 wall=3192012 alloc=545808 mallocs=4136 live-heap-delta=239880 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=6 arm=0 cpu=2177000 wall=2175106 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=6 arm=0 cpu=2982000 wall=2894342 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=6 arm=1 cpu=3458000 wall=3457312 alloc=448904 mallocs=5136 live-heap-delta=212448 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=6 arm=1 cpu=2262000 wall=2269814 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=6 arm=1 cpu=1800000 wall=1734970 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=7 arm=1 cpu=2755000 wall=2753600 alloc=448904 mallocs=5136 live-heap-delta=212320 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=7 arm=1 cpu=1270000 wall=1269317 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=7 arm=1 cpu=1643000 wall=1618295 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=512 pair=7 arm=0 cpu=5091000 wall=5047565 alloc=545808 mallocs=4136 live-heap-delta=239880 retained=512 raw-charge=65536
+    regression_test.go:482: actual stubs=512 shape=tail pair=7 arm=0 cpu=2009000 wall=2008484 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=512 shape=rotating pair=7 arm=0 cpu=2740000 wall=2597714 alloc=0 sum=4194304
+=== RUN   TestBacklogEarlierAdaptiveVsList2071/4096
+    regression_test.go:454: cold fill stubs=4096 pair=0 arm=0 cpu=52512000 wall=46737535 alloc=4909168 mallocs=32876 live-heap-delta=1966072 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=0 arm=0 cpu=2979000 wall=2978660 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=0 arm=0 cpu=6770000 wall=6596705 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=0 arm=1 cpu=31424000 wall=27286913 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=0 arm=1 cpu=1575000 wall=1572015 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=0 arm=1 cpu=16714000 wall=16392812 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=1 arm=1 cpu=35077000 wall=32847570 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=1 arm=1 cpu=1127000 wall=1123748 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=1 arm=1 cpu=4258000 wall=4260386 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=1 arm=0 cpu=33539000 wall=29856310 alloc=4909168 mallocs=32876 live-heap-delta=1966136 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=1 arm=0 cpu=2452000 wall=2275998 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=1 arm=0 cpu=6527000 wall=6531215 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=2 arm=0 cpu=32358000 wall=29512240 alloc=4909168 mallocs=32876 live-heap-delta=1966264 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=2 arm=0 cpu=2596000 wall=2594289 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=2 arm=0 cpu=6084000 wall=5692438 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=2 arm=1 cpu=32701000 wall=29708687 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=2 arm=1 cpu=1536000 wall=1427326 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=2 arm=1 cpu=5063000 wall=4421579 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=3 arm=1 cpu=29233000 wall=27079255 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=3 arm=1 cpu=1316000 wall=1314266 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=3 arm=1 cpu=3698000 wall=3699939 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=3 arm=0 cpu=37797000 wall=33266145 alloc=4909168 mallocs=32876 live-heap-delta=1966264 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=3 arm=0 cpu=2744000 wall=2358723 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=3 arm=0 cpu=6427000 wall=6430775 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=4 arm=0 cpu=32143000 wall=28645220 alloc=4909168 mallocs=32876 live-heap-delta=1966264 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=4 arm=0 cpu=5152000 wall=4563058 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=4 arm=0 cpu=12673000 wall=12189373 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=4 arm=1 cpu=31530000 wall=30192828 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=4 arm=1 cpu=1392000 wall=1391042 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=4 arm=1 cpu=3609000 wall=3610394 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=5 arm=1 cpu=25765000 wall=23224022 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=5 arm=1 cpu=1310000 wall=1307305 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=5 arm=1 cpu=5148000 wall=4290040 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=5 arm=0 cpu=30166000 wall=26927841 alloc=4909168 mallocs=32876 live-heap-delta=1966264 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=5 arm=0 cpu=2216000 wall=2215416 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=5 arm=0 cpu=5686000 wall=5626400 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=6 arm=0 cpu=29471000 wall=26434761 alloc=4909168 mallocs=32876 live-heap-delta=1966136 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=6 arm=0 cpu=2575000 wall=2275137 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=6 arm=0 cpu=5568000 wall=5571977 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=6 arm=1 cpu=29819000 wall=26175220 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=6 arm=1 cpu=1404000 wall=1401728 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=6 arm=1 cpu=5199000 wall=5202028 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=7 arm=1 cpu=25322000 wall=22652002 alloc=3632056 mallocs=41007 live-heap-delta=1703672 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=7 arm=1 cpu=1742000 wall=1741180 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=7 arm=1 cpu=4529000 wall=4013934 alloc=0 sum=4194304
+    regression_test.go:454: cold fill stubs=4096 pair=7 arm=0 cpu=29496000 wall=26421187 alloc=4909168 mallocs=32876 live-heap-delta=1966264 retained=4096 raw-charge=524288
+    regression_test.go:482: actual stubs=4096 shape=tail pair=7 arm=0 cpu=2193000 wall=2191991 alloc=0 sum=4194304
+    regression_test.go:482: actual stubs=4096 shape=rotating pair=7 arm=0 cpu=4831000 wall=4833822 alloc=0 sum=4194304
+--- PASS: TestBacklogEarlierAdaptiveVsList2071 (2.56s)
+    --- PASS: TestBacklogEarlierAdaptiveVsList2071/16 (0.12s)
+    --- PASS: TestBacklogEarlierAdaptiveVsList2071/512 (0.93s)
+    --- PASS: TestBacklogEarlierAdaptiveVsList2071/4096 (0.97s)
+PASS

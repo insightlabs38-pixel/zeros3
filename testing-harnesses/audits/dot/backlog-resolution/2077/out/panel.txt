@@ -1,0 +1,10 @@
+/tmp/zs-resume/studies/2077/checkpoint.py:74: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  a=DeltaTable(str(root),version=target).to_pyarrow_table().sort_by('row_id')
+/tmp/zs-resume/studies/2077/checkpoint.py:76: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  b=table.to_pyarrow_table().sort_by('row_id')
+/tmp/zs-resume/studies/2077/checkpoint.py:74: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  a=DeltaTable(str(root),version=target).to_pyarrow_table().sort_by('row_id')
+actual checkpoint restore without preceding JSON {'checkpoint': 2, 'target': 3, 'live_files': 5, 'rows': 1020, 'checkpoint_suffix_bytes': 18736, 'full_json_prefix_bytes': 8889, 'checkpoint_sha256': '06d1a7c30fd454bc5fa1eac19b2f91ad9e6637d95c74c7b6b2b43425df41b617'}
+actual checkpoint restore without preceding JSON {'checkpoint': 2, 'target': 4, 'live_files': 3, 'rows': 1020, 'checkpoint_suffix_bytes': 22335, 'full_json_prefix_bytes': 12488, 'checkpoint_sha256': '06d1a7c30fd454bc5fa1eac19b2f91ad9e6637d95c74c7b6b2b43425df41b617'}
+actual checkpoint restore without preceding JSON {'checkpoint': 4, 'target': 4, 'live_files': 3, 'rows': 1020, 'checkpoint_suffix_bytes': 17232, 'full_json_prefix_bytes': 12488, 'checkpoint_sha256': '9487c5aac2da03c589d7af2a04606bb997c2bb235e291fd3e931e452fdd9540b'}
+missing suffix refused
