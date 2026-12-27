@@ -251716,6 +251716,9 @@ type ExperimentRole struct {
 	Seed   *int64 `json:"seed,omitempty"`  // corpus: the samples of epoch e are permuted by seed + e (see above)
 	// Plan is the order of a corpus of section 16zj5 (DF218): its split, shuffle, seed and window; epochs, ranks and worlds are the reader's.
 	Plan *CorpusPlan `json:"plan,omitempty"`
+	// From are the members this one was made of, Builder what made it: the caller's word (section 16zj7).
+	From    []string `json:"from,omitempty"`
+	Builder string   `json:"builder,omitempty"`
 }
 
 // ExperimentRequest makes a capture a capsule.
@@ -251750,6 +251753,9 @@ type ExperimentPart struct {
 	Checkpoint *ExpCheckpoint `json:"checkpoint,omitempty"`
 	Corpus     *ExpCorpus     `json:"corpus,omitempty"`
 	Arrays     []ExpArray     `json:"arrays,omitempty"`
+	Image      *ExpImage      `json:"image,omitempty"`      // section 16zj7
+	Cache      *ExpCache      `json:"gocache,omitempty"`    // section 16zj7
+	Provenance *ExpProvenance `json:"provenance,omitempty"` // section 16zj7; not part of either identity
 }
 
 // ExpCheckpoint is what a checkpoint's files declare, and the digests of its tensors.
@@ -251810,7 +251816,7 @@ func expErr(format string, a ...any) error {
 	return fmt.Errorf("%w: experiment: "+format, append([]any{errVolumeArgument}, a...)...)
 }
 
-var expRoles = map[string]bool{"checkpoint": true, "corpus": true, "array": true, "data": true}
+var expRoles = map[string]bool{"checkpoint": true, "corpus": true, "array": true, "data": true, "image": true, "gocache": true}
 
 // expCheckRoles checks roles against the members of a capture.
 func expCheckRoles(roles []ExperimentRole, ms []CaptureMember) error {
@@ -251826,7 +251832,7 @@ func expCheckRoles(roles []ExperimentRole, ms []CaptureMember) error {
 		case ms[i].Kind != "tree":
 			return expErr("member %s is a %s; roles are for trees (compose objects into one first)", r.Member, ms[i].Kind)
 		case !expRoles[r.Role]:
-			return expErr("member %s: role %q is none of checkpoint, corpus, array and data", r.Member, r.Role)
+			return expErr("member %s: role %q is none of checkpoint, corpus, array, image, gocache and data", r.Member, r.Role)
 		case seen[r.Member]:
 			return expErr("member %s has two roles", r.Member)
 		case r.Role != "corpus" && (r.Order != "" || r.Seed != nil || r.Plan != nil), r.Plan != nil && r.Order != "":
@@ -251835,6 +251841,16 @@ func expCheckRoles(roles []ExperimentRole, ms []CaptureMember) error {
 			return expErr("member %s: bad path of an order, %q", r.Member, r.Order)
 		}
 		seen[r.Member] = true
+	}
+	for _, r := range roles {
+		for _, m := range r.From {
+			if m == r.Member || !slices.ContainsFunc(roles, func(q ExperimentRole) bool { return q.Member == m }) {
+				return expErr("member %s: from %q is not another member with a role", r.Member, m)
+			}
+		}
+		if len(r.Builder) > 1024 {
+			return expErr("member %s: the builder is longer than 1024 bytes", r.Member)
+		}
 	}
 	return nil
 }
@@ -251867,6 +251883,8 @@ type expDerived struct {
 	part    ExperimentPart
 	files   []byte // MEMBER.files
 	samples []byte // MEMBER.samples
+	blobs   []byte // MEMBER.blobs (section 16zj7)
+	actions []byte // MEMBER.actions
 }
 
 // expSum reads n bytes at off and returns their digest.
@@ -251878,8 +251896,9 @@ func expSum(r io.ReaderAt, off, n int64) (sum [32]byte, err error) {
 	return sum, err
 }
 
-// expDerive finds the identities of a member's files for its role. ck opens them as a checkpoint group.
-func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader, error)) (*expDerived, error) {
+// expDerive finds the identities of a member's files for its role. ck opens them as a checkpoint group. deep rebuilds the
+// blobs of an image that are kept as recipes.
+func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader, error), deep bool) (*expDerived, error) {
 	if len(files.names) > expMaxFiles {
 		return nil, expErr("member %s has more than %d files", role.Member, expMaxFiles)
 	}
@@ -251930,6 +251949,10 @@ func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader
 		if err == nil && len(d.part.Arrays) == 0 {
 			err = expErr("member %s has no Zarr array (zarr.json or .zarray)", role.Member)
 		}
+	case "image":
+		d.part.Image, d.blobs, err = expImageOf(files, list, deep)
+	case "gocache":
+		d.part.Cache, d.actions, err = expCacheOf(files, list)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("member %s: %w", role.Member, err)
@@ -251956,6 +251979,13 @@ func expLogical(p *ExperimentPart) string {
 		for _, a := range p.Arrays {
 			fmt.Fprintf(h, "%q\t%s\t%s\t%v\t%v\t%q\t%s\t%s\t%s\n", a.Path, a.Format, a.DType, a.Shape, a.Chunks, a.Codecs, a.Metadata, a.Encoded, a.Elements)
 		}
+	case p.Image != nil: // the references and the closure; not where or how the blobs are kept
+		for _, r := range p.Image.Refs {
+			fmt.Fprintf(h, "%q\t%q\t%s\t%s\n", r.Repository, r.Tag, r.Digest, r.MediaType)
+		}
+		fmt.Fprintf(h, "%s\t%q\n", p.Image.Graph, p.Image.Foreign)
+	case p.Cache != nil: // actions to outputs; not the times of use
+		fmt.Fprintf(h, "%s\n", p.Cache.Entries)
 	default:
 		fmt.Fprintf(h, "%s\n", p.Physical)
 	}
@@ -252452,6 +252482,7 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 	if err := t.MkdirAll(experimentDir, 0o755); err != nil {
 		return nil, err
 	}
+	lists := map[string][]byte{}
 	for _, role := range req.Roles {
 		m := &rec.Members[slices.IndexFunc(rec.Members, func(m CaptureMember) bool { return m.Name == role.Member })]
 		d, err := s.expReuse(was, role, m)
@@ -252462,7 +252493,7 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 			}
 			files, _, ferr := ckTreeFiles(rd)
 			if err = ferr; err == nil {
-				d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+				d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) }, false)
 			}
 			rd.Close()
 		}
@@ -252477,10 +252508,11 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 		}
 		d.part.Tree, d.part.Generation, d.part.Commitment = m.ID, m.Generation, m.Commitment
 		x.Parts = append(x.Parts, d.part)
+		lists[role.Member] = d.files
 		for _, f := range []struct {
 			ext string
 			b   []byte
-		}{{".files", d.files}, {".samples", d.samples}} {
+		}{{".files", d.files}, {".samples", d.samples}, {expBlobsExt, d.blobs}, {expActionsExt, d.actions}} {
 			if f.b == nil {
 				continue
 			}
@@ -252488,6 +252520,9 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 				return nil, err
 			}
 		}
+	}
+	if err := s.expProvenanceOf(x, func(member string) ([]byte, error) { return lists[member], nil }); err != nil {
+		return nil, err
 	}
 	b, err := json.MarshalIndent(x, "", " ")
 	if err == nil && len(b) > captureMax {
@@ -252511,9 +252546,20 @@ func (s *Store) expReuse(was *ExperimentRecord, role ExperimentRole, m *CaptureM
 		return nil, nil
 	}
 	d := &expDerived{part: was.Parts[i]}
+	d.part.Provenance = nil // made again with this capsule's materials
 	var err error
 	if d.files, err = s.expList(was, m.Name, ".files"); err == nil && fmt.Sprintf("%x", sha256.Sum256(d.files)) != d.part.Physical {
 		err = fmt.Errorf("experiment: the list of files of %s in %s is damaged", m.Name, volKey(was.Series, was.Generation))
+	}
+	if err == nil && d.part.Image != nil {
+		if d.blobs, err = s.expList(was, m.Name, expBlobsExt); err == nil && fmt.Sprintf("%x", sha256.Sum256(d.blobs)) != d.part.Image.Graph {
+			err = fmt.Errorf("experiment: the closure of %s in %s is damaged", m.Name, volKey(was.Series, was.Generation))
+		}
+	}
+	if err == nil && d.part.Cache != nil {
+		if d.actions, err = s.expList(was, m.Name, expActionsExt); err == nil && fmt.Sprintf("%x", sha256.Sum256(d.actions)) != d.part.Cache.Entries {
+			err = fmt.Errorf("experiment: the actions of %s in %s are damaged", m.Name, volKey(was.Series, was.Generation))
+		}
 	}
 	if err == nil && d.part.Corpus != nil {
 		if d.samples, err = s.expList(was, m.Name, ".samples"); err == nil && fmt.Sprintf("%x", sha256.Sum256(d.samples)) != d.part.Corpus.Membership {
@@ -252661,6 +252707,36 @@ func (s *Store) ExperimentShow(series string, gen uint64, verify bool) (*Experim
 		a.Ready = a.Record == "present" && a.Root == "present" && a.Metadata == "present" && a.Data != "missing" && a.Data != "damaged" && a.Data != "differs"
 		x.Available = append(x.Available, a)
 	}
+	if verify {
+		lists := func(m string) ([]byte, error) { return s.expList(&x.ExperimentRecord, m, ".files") }
+		var rds []*FileTreeReader
+		problems := expProvenanceAgain(&x.ExperimentRecord, lists, func(m string) (*ckFiles, []expFile, error) {
+			p := x.Parts[slices.IndexFunc(x.Parts, func(p ExperimentPart) bool { return p.Member == m })]
+			rd, err := s.FileTreeOpenReader(p.Tree, p.Generation)
+			if err != nil {
+				return nil, nil, err
+			}
+			rds = append(rds, rd)
+			files, _, err := ckTreeFiles(rd)
+			if err != nil {
+				return nil, nil, err
+			}
+			b, err := lists(m)
+			if err != nil {
+				return nil, nil, err
+			}
+			list, err := expParseFiles(b)
+			return files, list, err
+		})
+		for _, rd := range rds {
+			rd.Close()
+		}
+		for i := range x.Available {
+			if pr, ok := problems[x.Available[i].Member]; ok {
+				x.Available[i].Problem, x.Available[i].Ready = pr, false
+			}
+		}
+	}
 	return x, nil
 }
 
@@ -252690,10 +252766,22 @@ func (s *Store) expCheckPart(x *ExperimentRecord, p *ExperimentPart, verify bool
 			if _, err := expShards(files, role); err != nil {
 				return "damaged", "unverified", err.Error()
 			}
+		case "image": // the closure, by the files' recorded digests: every blob there, as it came or as layer and recipe
+			b, err := s.expList(x, p.Member, ".files")
+			var list []expFile
+			if err == nil {
+				list, err = expParseFiles(b)
+			}
+			if err == nil {
+				_, _, err = expImageGraph(files, list)
+			}
+			if err != nil {
+				return "damaged", "unverified", err.Error()
+			}
 		}
 		return "present", "unverified", ""
 	}
-	d, err := expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+	d, err := expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) }, true)
 	if err == nil && p.Role == "array" {
 		err = s.expElements(&d.part, p.Tree, p.Generation)
 	}
@@ -252906,6 +252994,34 @@ func expCompareWith(a, b *ExperimentRecord, lists func(x *ExperimentRecord, memb
 				m.Removed += n
 			}
 			m.Sequence = p.Corpus.Sequence == q.Corpus.Sequence
+		case p.Image != nil && q.Image != nil, p.Cache != nil && q.Cache != nil: // blobs by digest, actions by key (section 16zj7)
+			ext := map[bool]string{true: expBlobsExt, false: expActionsExt}[p.Image != nil]
+			la, err := lists(a, p.Member, ext)
+			if err != nil {
+				return nil, err
+			}
+			lb, err := lists(b, q.Member, ext)
+			if err != nil {
+				return nil, err
+			}
+			was := map[string]string{}
+			for l := range strings.Lines(string(la)) {
+				k, v, _ := strings.Cut(l, "\t")
+				was[k] = v
+			}
+			for l := range strings.Lines(string(lb)) {
+				k, v, _ := strings.Cut(l, "\t")
+				switch w, ok := was[k]; {
+				case !ok:
+					m.Added++
+				case w != v:
+					m.Changed++
+				default:
+					m.Kept++
+				}
+				delete(was, k)
+			}
+			m.Removed = len(was)
 		}
 		d.Members = append(d.Members, m)
 	}
@@ -253037,13 +253153,16 @@ func (s *Store) ExperimentRestore(series string, gen uint64, out string, owners 
 // ExperimentCheckDir checks restored files, a directory per member below dir, against a record.
 func ExperimentCheckDir(x *ExperimentRecord, dir string) (out []ExpAvailable, all bool) {
 	all = true
+	forms := expExportedForms(dir)
+	lists, opened := map[string][]byte{}, map[string]*ckFiles{}
 	for i := range x.Parts {
 		p := &x.Parts[i]
 		a := ExpAvailable{Member: p.Member, Role: p.Role, Record: "present", Root: "files"}
 		files, err := ckHostFiles(filepath.Join(dir, p.Member))
 		var d *expDerived
 		if err == nil {
-			d, err = expDerive(files, x.role(p.Member), func() (*CheckpointReader, error) { return ckFilesReader(files) })
+			opened[p.Member] = files
+			d, err = expDerive(files, x.role(p.Member), func() (*CheckpointReader, error) { return ckFilesReader(files) }, true)
 		}
 		if err == nil && d.part.Physical == p.Physical { // the same files: the same elements, the same sequence of a plan
 			for i := range d.part.Arrays {
@@ -253058,12 +253177,56 @@ func ExperimentCheckDir(x *ExperimentRecord, dir string) (out []ExpAvailable, al
 			a.Metadata, a.Data, a.Problem = "damaged", "missing", err.Error()
 		} else {
 			a.Metadata, a.Data, a.Problem = expCompare(p, &d.part)
+			if form := forms[p.Member]; form == "oci-layout" && d.part.Logical == p.Logical && d.part.Image != nil && d.part.Image.Stored == d.part.Image.Blobs {
+				a.Root, a.Data, a.Problem = form, "verified", "" // exported: every blob as a file of its digest, the same references and closure
+			}
 		}
 		a.Ready = a.Data == "verified"
+		if d != nil {
+			lists[p.Member] = d.files
+		}
 		all = all && a.Ready
 		out = append(out, a)
 	}
+	if problems := expProvenanceAgain(x, func(m string) ([]byte, error) { return lists[m], nil }, func(m string) (*ckFiles, []expFile, error) {
+		list, err := expParseFiles(lists[m])
+		return opened[m], list, err
+	}); len(problems) > 0 {
+		for i := range out {
+			if pr, ok := problems[out[i].Member]; ok {
+				out[i].Problem, out[i].Ready, all = pr, false, false
+			}
+		}
+	}
 	return out, all
+}
+
+// expProvenanceAgain checks again what a capsule's parts were made of; it returns a problem by member where the check
+// does not come out as recorded.
+func expProvenanceAgain(x *ExperimentRecord, lists func(member string) ([]byte, error), open func(member string) (*ckFiles, []expFile, error)) map[string]string {
+	if !slices.ContainsFunc(x.Parts, func(p ExperimentPart) bool { return p.Provenance != nil }) {
+		return nil
+	}
+	y := *x
+	y.Parts = slices.Clone(x.Parts)
+	for i := range y.Parts {
+		y.Parts[i].Provenance = nil
+	}
+	problems := map[string]string{}
+	if err := expProvenance(&y, lists, open); err != nil {
+		for _, p := range x.Parts {
+			if p.Provenance != nil {
+				problems[p.Member] = "what it was made of: " + err.Error()
+			}
+		}
+		return problems
+	}
+	for i := range x.Parts {
+		if want, got := x.Parts[i].Provenance, y.Parts[i].Provenance; !reflect.DeepEqual(want, got) {
+			problems[x.Parts[i].Member] = "what it was made of no longer checks as recorded"
+		}
+	}
+	return problems
 }
 
 // captureExpAt reads a series' generation as a capture, and as a capsule if it is one.
@@ -253129,18 +253292,22 @@ func expShown(key string) string { return volKeyOf(expKeyOf(key)) }
 
 // ---- the command -------------------------------------------------------------------
 
-const experimentUsage = `usage: zeros3 experiment COMMAND [flags] ...
-A capsule: the corpus, checkpoint and arrays of a run, captured at one instant (see zeros3 capture), with what each part means
-apart from its files, kept from retention and deletion as long as the capsule is there.
+const experimentUsage = `usage: zeros3 experiment|release COMMAND [flags] ...
+A capsule: the corpus, checkpoint and arrays of a run, or the sources, caches, programs and images of a release, captured at one
+instant (see zeros3 capture), with what each part means apart from its files, kept from retention and deletion as long as the capsule is there.
   create -name NAME -role MEMBER=ROLE[,OPTION=VALUE]... [-parent SERIES@N] MEMBER=tree:UUID...   a new series; prints it
          ROLE: checkpoint (a complete group, tensors by their row-major digests), corpus (samples of WebDataset tars, lines of JSON,
          or files; in the order of the list order=PATH or of names; seed=N permutes each epoch; of a corpus that zeros3 corpus built,
-         its root and the plan of split=, shuffle=, seed= and window=), array (Zarr v2 or v3), data (files)
+         its root and the plan of split=, shuffle=, seed= and window=), array (Zarr v2 or v3), image (a registry of zeros3 oci or an
+         OCI image layout: references and the closure of their blobs), gocache (a go command's cache: actions to outputs), data (files)
+         from=MEMBER+MEMBER: what the part was made of, builder=TEXT what made it; recorded, and an image checked to hold the files
   take [-parent SERIES@N] SERIES   the same members at a new instant, with the same roles
   show [-verify] SERIES[@N]   the record, and of each part whether its record, metadata and data are there; -verify reads all
   diff SERIES@N SERIES@M      per member: same, layout (files differ, meaning does not) or changed; tensors and samples
   samples [-epoch E] [-start I] [-n K] [-list] [-out FILE] SERIES@N MEMBER   samples in the order of an epoch, checked
   export -out FILE [-base FILE]... [-compression gzip|lzma|off] SERIES[@N]   as one archive (capture archive); gzip by default
+  export -layout DIR SERIES[@N]   for consumers without zeros3: images as OCI image layouts with exact blobs, caches as GOCACHE,
+                              files as files, with experiment.json, exported.json and provenance.intoto.jsonl (not signed); checked
   restore -out DIR [-owners] SERIES[@N]   as files, each part checked against both identities; exits 1 unless all are recovered
   check DIR                   restored files against their experiment.json, without a store
 Prune and delete capsules with zeros3 capture prune|delete: a capsule that another names as its parent stays.
@@ -253162,6 +253329,10 @@ func parseExpRole(x string) (r ExperimentRole, err error) {
 				return r, fmt.Errorf("-role %q: seed is a number", x)
 			}
 			r.Seed = &n
+		case "from": // materials, MEMBER+MEMBER (section 16zj7)
+			r.From = strings.Split(v, "+")
+		case "builder":
+			r.Builder = v
 		case "shuffle", "split", "window": // the plan of a corpus that zeros3 corpus built
 			if r.Plan == nil {
 				r.Plan = &CorpusPlan{}
@@ -253183,7 +253354,7 @@ func parseExpRole(x string) (r ExperimentRole, err error) {
 		}
 	}
 	if !ok || !expRoles[r.Role] {
-		return r, fmt.Errorf("-role %q: want MEMBER=checkpoint|corpus|array|data[,order=PATH][,seed=N]", x)
+		return r, fmt.Errorf("-role %q: want MEMBER=checkpoint|corpus|array|image|gocache|data[,order=PATH][,seed=N][,from=MEMBER+...][,builder=TEXT]", x)
 	}
 	return r, nil
 }
@@ -253251,7 +253422,7 @@ func runExperiment(args []string) {
 	f.Var(&from, "from", "")
 	f.Var(&base, "base", "")
 	f.Var(&roles, "role", "")
-	name, declared, out, parent := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", ""), f.String("parent", "", "")
+	name, declared, out, parent, layout := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", ""), f.String("parent", "", ""), f.String("layout", "", "")
 	verify, list, owners, compression := f.Bool("verify", false, ""), f.Bool("list", false, ""), f.Bool("owners", false, ""), f.String("compression", "gzip", "")
 	epoch, start, count := f.Uint64("epoch", 0, ""), f.Int64("start", 0, ""), f.Int64("n", -1, "")
 	online := snapshotExportFlags(f)
@@ -253511,6 +253682,18 @@ func runExperiment(args []string) {
 				})
 			})
 		case "export":
+			if *layout != "" { // for consumers without zeros3 (section 16zj7)
+				if *out != "" || remote || len(from) > 0 || f.NArg() != 1 {
+					usage()
+				}
+				return with(false, func(s *Store) (any, error) {
+					r, err := s.ExperimentExportLayout(series, gen, *layout)
+					if err == nil {
+						failed = !r.Recovered
+					}
+					return r, err
+				})
+			}
 			codec, ok := archiveCodecs[*compression]
 			if !ok || *out == "" || f.NArg() != 1 {
 				usage()
@@ -253582,6 +253765,824 @@ func expCompareRemote(cfg syncClientConfig, a, b *ExperimentRecord) (*Experiment
 	return expCompareWith(a, b, func(x *ExperimentRecord, member, ext string) ([]byte, error) {
 		return expGetObject(cfg, treeBucketName(x.Series, x.Generation), path.Join(experimentDir, member+ext), 0, -1)
 	})
+}
+
+// =============================================================================
+// 16zj7. Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//
+// A release or a build is several artifacts that only work together: sources, the modules they need, a build cache,
+// the programs built, the images they went into. Each already has a form here: a file tree of files, a cache of the go
+// command (section 16zf), a registry of images (16zt). A capsule (16zj6) names one instant of all of them, keeps what it
+// names and says what each part means apart from its files. Two roles are added for software, and what one part was made of:
+//
+//   - image: a registry's tree, or a plain OCI image layout. Its meaning is the references of index.json (repository, tag,
+//     digest) and the closure of their manifests: every index, manifest, configuration and layer by digest, size and media
+//     type (MEMBER.blobs). A blob is there as it came (verified by the digest of its file) or as its uncompressed layer and a
+//     recipe (verified when it is rebuilt: by show -verify, check and export). A DiffID or an uncompressed equivalent never
+//     stands for a blob. Non-distributable layers are named and listed as foreign; any other blob that is not there
+//     refuses the part.
+//   - gocache: a cache of the go command. Its meaning is the map of actions to outputs and sizes (MEMBER.actions), not the
+//     times of last use. Every action's output must be there with the size it states; its digest is that of its file.
+//   - from: what a part was made of, other members of the capsule. That is the caller's word: a capsule proves bytes, not
+//     builds. What can be checked is checked and said apart from the word: whether each material is a part of the capsule,
+//     and of an image made of files whether those files are in its layers, byte for byte (contains).
+//
+// Export. Restoring a capsule (16zj6) gives the members' files as they are kept: a registry's layers uncompressed, beside
+// their recipes. `export -layout DIR` writes what consumers without zeros3 take instead: each image as an OCI image layout
+// with every blob exact (docker load, ctr import, skopeo), a cache as a GOCACHE, files as files; experiment.json and the lists,
+// exported.json (which parts are in which form) and provenance.intoto.jsonl, one in-toto statement (SLSA provenance) per part
+// that names its materials. The statements are not signed: they say what the capsule recorded and checked, no more.
+// `check DIR` derives both identities again from the directory alone; an exported image is verified by its meaning.
+// =============================================================================
+
+const (
+	expBlobsExt   = ".blobs"   // an image's closure: "digest\tsize\tmedia type\n", by digest
+	expActionsExt = ".actions" // a cache's map: "action\toutput\tsize\n", by action
+	expExported   = "exported.json"
+	expStatements = "provenance.intoto.jsonl"
+	expLayoutText = `{"imageLayoutVersion":"1.0.0"}`
+	expLayerScan  = 64 << 30 // bytes of layers read for contains
+)
+
+// ExpImage is an image part: the references and the closure of what they name.
+type ExpImage struct {
+	Form    string        `json:"form"` // registry (the tree of zeros3 oci) or layout (an OCI image layout)
+	Refs    []ExpImageRef `json:"refs"`
+	Blobs   int           `json:"blobs"` // indexes, manifests, configurations and layers of the closure
+	Bytes   int64         `json:"bytes"`
+	Stored  int           `json:"stored"`            // as they came
+	Recipes int           `json:"recipes"`           // as layer and recipe
+	Rebuilt int           `json:"rebuilt,omitempty"` // of those, rebuilt and compared with their digest just now
+	Foreign []string      `json:"foreign,omitempty"` // non-distributable layers: named, not kept
+	Graph   string        `json:"graph"`             // SHA-256 of MEMBER.blobs
+}
+
+type ExpImageRef struct {
+	Repository string   `json:"repository,omitempty"`
+	Tag        string   `json:"tag,omitempty"`
+	Digest     string   `json:"digest"`
+	MediaType  string   `json:"media_type"`
+	Platforms  []string `json:"platforms,omitempty"`
+}
+
+// ExpCache is a build cache part.
+type ExpCache struct {
+	Actions int    `json:"actions"`
+	Outputs int    `json:"outputs"`           // distinct, named by an action
+	Bytes   int64  `json:"bytes"`             // of those outputs
+	Unnamed int    `json:"unnamed,omitempty"` // outputs that no action names
+	Bad     int    `json:"malformed,omitempty"`
+	Entries string `json:"entries"` // SHA-256 of MEMBER.actions
+}
+
+// ExpProvenance is what a part was made of: recorded, and what of it was checked.
+type ExpProvenance struct {
+	From      []string      `json:"from"`
+	Builder   string        `json:"builder,omitempty"` // the caller's word
+	Materials []ExpMaterial `json:"materials"`
+}
+
+type ExpMaterial struct {
+	Member   string `json:"member"`
+	Physical string `json:"physical"`
+	Logical  string `json:"logical"`
+	// Contains: files of the material (not empty) and how many of them an image's layers hold byte for byte.
+	Files int    `json:"files,omitempty"`
+	Found int    `json:"found,omitempty"`
+	Check string `json:"check"` // contained, partly contained, not contained, recorded (nothing to check), unchecked (a layer not read)
+}
+
+// ---- images -----------------------------------------------------------------------
+
+// expBlob is a blob of an image's closure and where it is.
+type expBlob struct {
+	desc   ociDesc
+	path   string // of its file, or of its layer
+	recipe string // of its recipe, if it is kept as one
+}
+
+// expImageGraph reads the closure of an image part: from index.json down. Files' digests come from list.
+func expImageGraph(files *ckFiles, list []expFile) (img *ExpImage, blobs map[string]*expBlob, err error) {
+	sums := map[string]expFile{}
+	img = &ExpImage{Form: "layout", Refs: []ExpImageRef{}}
+	for _, f := range list {
+		sums[f.path] = f
+		if strings.HasPrefix(f.path, "zeros3/") {
+			img.Form = "registry"
+		}
+	}
+	read := func(name string, most int64) ([]byte, error) {
+		n, ok := files.size[name]
+		if !ok {
+			return nil, fs.ErrNotExist
+		}
+		if n > most {
+			return nil, fmt.Errorf("%s: %d bytes", name, n)
+		}
+		r, err := files.open(name)
+		if err != nil {
+			return nil, err
+		}
+		defer r.Close()
+		b := make([]byte, n)
+		_, err = r.ReadAt(b, 0)
+		if err == io.EOF {
+			err = nil
+		}
+		return b, err
+	}
+	text, err := read("index.json", ociMaxManifest)
+	if err != nil {
+		return nil, nil, expErr("an image needs index.json: %v", err)
+	}
+	var ix struct {
+		Manifests []struct {
+			ociDesc
+			Platform *ociPlatformDesc `json:"platform,omitempty"`
+		} `json:"manifests"`
+	}
+	if err := json.Unmarshal(text, &ix); err != nil {
+		return nil, nil, expErr("index.json: %v", err)
+	}
+	blobs = map[string]*expBlob{}
+	var missing []string
+	var walk func(d ociDesc, depth int) ([]string, error)
+	walk = func(d ociDesc, depth int) (platforms []string, err error) {
+		sum, ok := parseOCIDigest(d.Digest)
+		if !ok || d.Size < 0 {
+			return nil, expErr("image: bad descriptor %q", d.Digest)
+		}
+		if b := blobs[d.Digest]; b != nil {
+			if b.desc.Size != d.Size {
+				return nil, expErr("image: %s is named with sizes %d and %d", d.Digest, b.desc.Size, d.Size)
+			}
+			return nil, nil
+		}
+		if depth > 8 {
+			return nil, expErr("image: indexes nested deeper than 8")
+		}
+		h := hex.EncodeToString(sum[:])
+		b := &expBlob{desc: d}
+		blobs[d.Digest] = b
+		raw := ociBlobDir + h
+		if f, ok := sums[raw]; ok {
+			if f.size != d.Size || f.sum != sum {
+				return nil, expErr("image: %s is damaged (%d bytes, digest %x)", raw, f.size, f.sum)
+			}
+			b.path = raw
+		} else if _, ok := files.size[ociReplayDir+h]; ok {
+			rb, err := read(ociReplayDir+h, 2*ociMaxReplay)
+			var p *ociReplay
+			if err == nil {
+				p, err = parseOCIReplay(rb, true)
+			}
+			if err != nil {
+				return nil, expErr("image: recipe of %s: %v", d.Digest, err)
+			}
+			layer := ociLayerDir + hex.EncodeToString(p.diff[:]) + ".tar"
+			if lf, ok := sums[layer]; !ok || lf.size != p.plain || lf.sum != p.diff || p.blob != d.Size {
+				return nil, expErr("image: the layer of %s is missing or damaged (%s)", d.Digest, layer)
+			}
+			b.path, b.recipe = layer, ociReplayDir+h
+		} else if d.foreign() {
+			img.Foreign = append(img.Foreign, d.Digest)
+			return nil, nil
+		} else {
+			missing = append(missing, d.Digest)
+			return nil, nil
+		}
+		switch d.MediaType {
+		case ociIndexType, ociListType, ociImageType, ociDockerType, "":
+		default:
+			return nil, nil // a blob, whatever it is
+		}
+		if b.recipe != "" {
+			return nil, expErr("image: manifest %s is kept as a layer", d.Digest)
+		}
+		body, err := read(b.path, ociMaxManifest)
+		if err != nil {
+			return nil, err
+		}
+		doc, err := parseOCIDoc(body, d.MediaType)
+		if err != nil {
+			return nil, expErr("image: %s: %v", d.Digest, err)
+		}
+		if d.MediaType == "" {
+			b.desc.MediaType = doc.mediaType
+		}
+		for _, x := range doc.blobs() {
+			if _, err := walk(x, depth+1); err != nil {
+				return nil, err
+			}
+		}
+		if doc.isIndex() {
+			var plat struct {
+				Manifests []struct {
+					Platform *ociPlatformDesc `json:"platform,omitempty"`
+				} `json:"manifests"`
+			}
+			json.Unmarshal(body, &plat)
+			for i, m := range doc.Manifests {
+				if _, err := walk(m, depth+1); err != nil {
+					return nil, err
+				}
+				if i < len(plat.Manifests) && plat.Manifests[i].Platform != nil {
+					platforms = append(platforms, plat.Manifests[i].Platform.String())
+				}
+			}
+		}
+		return platforms, nil
+	}
+	for _, e := range ix.Manifests {
+		ps, err := walk(e.ociDesc, 0)
+		if err != nil {
+			return nil, nil, err
+		}
+		if e.Platform != nil {
+			ps = append(ps, e.Platform.String())
+		}
+		mt := e.MediaType
+		if b := blobs[e.Digest]; b != nil {
+			mt = b.desc.MediaType
+		}
+		img.Refs = append(img.Refs, ExpImageRef{Repository: e.repo(), Tag: e.tag(), Digest: e.Digest, MediaType: mt, Platforms: ps})
+	}
+	if len(missing) > 0 {
+		slices.Sort(missing)
+		return nil, nil, expErr("image: %d blobs of the closure are not there, the first %s", len(missing), missing[0])
+	}
+	slices.SortFunc(img.Refs, func(a, b ExpImageRef) int {
+		return cmp.Or(cmp.Compare(a.Repository, b.Repository), cmp.Compare(a.Tag, b.Tag), cmp.Compare(a.Digest, b.Digest))
+	})
+	slices.Sort(img.Foreign)
+	for _, b := range blobs {
+		if b.path == "" {
+			continue
+		}
+		img.Blobs++
+		img.Bytes += b.desc.Size
+		if b.recipe != "" {
+			img.Recipes++
+		} else {
+			img.Stored++
+		}
+	}
+	return img, blobs, nil
+}
+
+// ociPlatformDesc is the platform of a descriptor in an index.
+type ociPlatformDesc struct {
+	Architecture string `json:"architecture"`
+	OS           string `json:"os"`
+	Variant      string `json:"variant,omitempty"`
+}
+
+func (p *ociPlatformDesc) String() string {
+	return strings.TrimSuffix(p.OS+"/"+p.Architecture+"/"+p.Variant, "/")
+}
+
+// expBlobLines lists a closure as MEMBER.blobs.
+func expBlobLines(blobs map[string]*expBlob) []byte {
+	var lines []string
+	for d, b := range blobs {
+		if b.path != "" {
+			lines = append(lines, fmt.Sprintf("%s\t%d\t%s\n", d, b.desc.Size, b.desc.MediaType))
+		}
+	}
+	slices.Sort(lines)
+	return []byte(strings.Join(lines, ""))
+}
+
+// expImageOf derives an image part; deep rebuilds every blob kept as a recipe and compares it with its digest.
+func expImageOf(files *ckFiles, list []expFile, deep bool) (*ExpImage, []byte, error) {
+	img, blobs, err := expImageGraph(files, list)
+	if err != nil {
+		return nil, nil, err
+	}
+	lines := expBlobLines(blobs)
+	img.Graph = fmt.Sprintf("%x", sha256.Sum256(lines))
+	if deep {
+		for _, d := range slices.Sorted(maps.Keys(blobs)) {
+			if b := blobs[d]; b.recipe != "" {
+				if err := expBlobWrite(files, b, io.Discard); err != nil {
+					return nil, nil, err
+				}
+				img.Rebuilt++
+			}
+		}
+	}
+	return img, lines, nil
+}
+
+// expBlobWrite writes a blob of the closure exactly; one kept as a recipe is rebuilt, and its digest is compared before the
+// last bytes leave.
+func expBlobWrite(files *ckFiles, b *expBlob, w io.Writer) error {
+	sum, _ := parseOCIDigest(b.desc.Digest)
+	src, err := files.open(b.path)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	proof := &ociProof{w: &ociSkip{w: w, last: b.desc.Size}, h: sha256.New()}
+	if b.recipe == "" {
+		if _, err := io.Copy(proof, io.NewSectionReader(src, 0, b.desc.Size)); err != nil {
+			return err
+		}
+		return proof.finish(sum)
+	}
+	rf, err := files.open(b.recipe)
+	if err != nil {
+		return err
+	}
+	text := make([]byte, files.size[b.recipe])
+	_, err = rf.ReadAt(text, 0)
+	rf.Close()
+	if err != nil && err != io.EOF {
+		return err
+	}
+	p, err := parseOCIReplay(text, false)
+	if err != nil {
+		return err
+	}
+	out := bufio.NewWriterSize(proof, 64<<10)
+	if err := p.rebuild(out, io.NewSectionReader(src, 0, p.plain), maintWorkers()); err != nil {
+		return fmt.Errorf("rebuilding %s: %w", b.desc.Digest, err)
+	}
+	if err := out.Flush(); err != nil {
+		return err
+	}
+	if err := proof.finish(sum); err != nil {
+		return fmt.Errorf("rebuilding %s: %w", b.desc.Digest, err)
+	}
+	return nil
+}
+
+// expLayers calls fn with each regular file of an image's layers, by the SHA-256 of its content, in closure order. A layer
+// that cannot be read without a decoder this build lacks is counted and passed over.
+func expLayers(files *ckFiles, blobs map[string]*expBlob, fn func(sum [32]byte)) (unread int, err error) {
+	budget := int64(expLayerScan)
+	for _, d := range slices.Sorted(maps.Keys(blobs)) {
+		b := blobs[d]
+		mt := b.desc.MediaType
+		if b.path == "" || !strings.Contains(mt, "layer") && !strings.Contains(mt, "rootfs") {
+			continue
+		}
+		var r io.Reader
+		f, err := files.open(b.path)
+		if err != nil {
+			return unread, err
+		}
+		n := files.size[b.path]
+		if budget -= n; budget < 0 {
+			f.Close()
+			unread++
+			continue
+		}
+		r = io.NewSectionReader(f, 0, n)
+		switch {
+		case b.recipe != "", strings.HasSuffix(mt, ".tar"), strings.HasSuffix(mt, "tar.v1"):
+		case strings.HasSuffix(mt, "+gzip"), strings.HasSuffix(mt, ".tar.gzip"):
+			z, err := gzip.NewReader(r)
+			if err != nil {
+				f.Close()
+				return unread, fmt.Errorf("layer %s: %w", d, err)
+			}
+			r = z
+		default:
+			f.Close()
+			unread++
+			continue
+		}
+		tr := tar.NewReader(r)
+		for {
+			h, err := tr.Next()
+			if err == io.EOF {
+				break
+			} else if err != nil {
+				f.Close()
+				return unread, fmt.Errorf("layer %s: %w", d, err)
+			}
+			if h.Typeflag != tar.TypeReg || h.Size == 0 {
+				continue
+			}
+			x := sha256.New()
+			if _, err := io.Copy(x, tr); err != nil {
+				f.Close()
+				return unread, fmt.Errorf("layer %s: %w", d, err)
+			}
+			fn([32]byte(x.Sum(nil)))
+		}
+		f.Close()
+	}
+	return unread, nil
+}
+
+// ---- build caches ------------------------------------------------------------------
+
+// expCacheOf derives a gocache part from its files and their digests.
+func expCacheOf(files *ckFiles, list []expFile) (*ExpCache, []byte, error) {
+	c := &ExpCache{}
+	outs := map[string]expFile{}
+	for _, f := range list {
+		if dir, name, ok := strings.Cut(f.path, "/"); ok && len(dir) == 2 && len(name) == 66 && strings.HasSuffix(name, "-d") && strings.HasPrefix(name, dir) {
+			outs[name[:64]] = f
+		}
+	}
+	named := map[string]bool{}
+	var lines []string
+	var missing []string
+	for _, f := range list {
+		dir, name, ok := strings.Cut(f.path, "/")
+		if !ok || len(dir) != 2 || len(name) != 66 || !strings.HasSuffix(name, "-a") || !strings.HasPrefix(name, dir) {
+			continue
+		}
+		r, err := files.open(f.path)
+		if err != nil {
+			return nil, nil, err
+		}
+		b := make([]byte, min(f.size, buildEntrySize+1))
+		_, err = r.ReadAt(b, 0)
+		r.Close()
+		if err != nil && err != io.EOF {
+			return nil, nil, err
+		}
+		action, out, size, _, ok := parseBuildEntry(b)
+		if !ok || hex.EncodeToString(action[:]) != name[:64] {
+			c.Bad++
+			continue
+		}
+		oh := hex.EncodeToString(out[:])
+		if o, ok := outs[oh]; !ok || o.size != size || o.sum != out {
+			missing = append(missing, name[:64])
+			continue
+		}
+		c.Actions++
+		if !named[oh] {
+			named[oh] = true
+			c.Outputs++
+			c.Bytes += size
+		}
+		lines = append(lines, fmt.Sprintf("%s\t%s\t%d\n", name[:64], oh, size))
+	}
+	if len(missing) > 0 {
+		return nil, nil, expErr("gocache: %d actions name an output that is not there in its size and digest, the first %s", len(missing), missing[0])
+	}
+	if c.Actions == 0 {
+		return nil, nil, expErr("gocache: no action (xx/ACTION-a) is there")
+	}
+	c.Unnamed = len(outs) - len(named)
+	slices.Sort(lines)
+	b := []byte(strings.Join(lines, ""))
+	c.Entries = fmt.Sprintf("%x", sha256.Sum256(b))
+	return c, b, nil
+}
+
+// ---- what a part was made of ---------------------------------------------------------
+
+// expProvenance records the materials of each part that names some and checks what can be checked: an image made of
+// files holds them in its layers. lists gives a part's MEMBER.files, open its files.
+func expProvenance(x *ExperimentRecord, lists func(member string) ([]byte, error), open func(member string) (*ckFiles, []expFile, error)) error {
+	for i := range x.Parts {
+		p := &x.Parts[i]
+		role := x.role(p.Member)
+		if len(role.From) == 0 {
+			continue
+		}
+		pv := &ExpProvenance{From: role.From, Builder: role.Builder, Materials: []ExpMaterial{}}
+		var found map[[32]byte]bool
+		unread := 0
+		for _, m := range role.From {
+			j := slices.IndexFunc(x.Parts, func(q ExperimentPart) bool { return q.Member == m })
+			if j < 0 {
+				return expErr("member %s: material %s is no part of the capsule", p.Member, m)
+			}
+			q := &x.Parts[j]
+			mat := ExpMaterial{Member: m, Physical: q.Physical, Logical: q.Logical, Check: "recorded"}
+			if p.Image != nil && q.Role != "image" {
+				if found == nil {
+					files, list, err := open(p.Member)
+					if err != nil {
+						return err
+					}
+					_, blobs, err := expImageGraph(files, list)
+					if err != nil {
+						return err
+					}
+					found = map[[32]byte]bool{}
+					if unread, err = expLayers(files, blobs, func(sum [32]byte) { found[sum] = true }); err != nil {
+						return fmt.Errorf("member %s: %w", p.Member, err)
+					}
+				}
+				b, err := lists(m)
+				if err != nil {
+					return err
+				}
+				fl, err := expParseFiles(b)
+				if err != nil {
+					return fmt.Errorf("material %s: %w", m, err)
+				}
+				seen := map[[32]byte]bool{}
+				for _, f := range fl {
+					if f.size == 0 || seen[f.sum] {
+						continue
+					}
+					seen[f.sum] = true
+					mat.Files++
+					if found[f.sum] {
+						mat.Found++
+					}
+				}
+				switch {
+				case mat.Files > 0 && mat.Found == mat.Files:
+					mat.Check = "contained"
+				case unread > 0:
+					mat.Check = "unchecked"
+				case mat.Found > 0:
+					mat.Check = "partly contained"
+				default:
+					mat.Check = "not contained"
+				}
+			}
+			pv.Materials = append(pv.Materials, mat)
+		}
+		p.Provenance = pv
+	}
+	return nil
+}
+
+// expProvenanceOf records and checks the materials of a capsule's parts, opening members in the store.
+func (s *Store) expProvenanceOf(x *ExperimentRecord, lists func(member string) ([]byte, error)) error {
+	var rds []*FileTreeReader
+	defer func() {
+		for _, rd := range rds {
+			rd.Close()
+		}
+	}()
+	return expProvenance(x, lists, func(member string) (*ckFiles, []expFile, error) {
+		i := slices.IndexFunc(x.Parts, func(p ExperimentPart) bool { return p.Member == member })
+		rd, err := s.FileTreeOpenReader(x.Parts[i].Tree, x.Parts[i].Generation)
+		if err != nil {
+			return nil, nil, err
+		}
+		rds = append(rds, rd)
+		files, _, err := ckTreeFiles(rd)
+		if err != nil {
+			return nil, nil, err
+		}
+		b, err := lists(member)
+		if err != nil {
+			return nil, nil, err
+		}
+		list, err := expParseFiles(b)
+		return files, list, err
+	})
+}
+
+// expParseFiles reads MEMBER.files.
+func expParseFiles(b []byte) (out []expFile, err error) {
+	for l := range strings.Lines(string(b)) {
+		var f expFile
+		var name string
+		var sum string
+		if _, err := fmt.Sscanf(strings.TrimSuffix(l, "\n"), "%q\t%d\t%s", &name, &f.size, &sum); err != nil {
+			return nil, fmt.Errorf("a list of files: %w", err)
+		}
+		if f.sum, err = decodeHexSHA256(sum); err != nil {
+			return nil, err
+		}
+		f.path = name
+		out = append(out, f)
+	}
+	return out, nil
+}
+
+// ---- standard layouts -------------------------------------------------------------
+
+// ExpExported is exported.json: the form each part was written in.
+type ExpExported struct {
+	Format  string            `json:"format"`
+	Version int               `json:"version"`
+	Capsule string            `json:"capsule"`
+	Forms   map[string]string `json:"forms"` // member: oci-layout, gocache or files
+}
+
+const expExportedFormat = "zeros3-exported"
+
+// ExperimentExportLayout writes a capsule for consumers without zeros3 into dir, which must not exist: a directory per
+// member, an image as an OCI image layout with every blob exact. Then it checks dir as `check` does.
+func (s *Store) ExperimentExportLayout(series string, gen uint64, dir string) (*ExpRecovered, error) {
+	x, err := s.ExperimentAt(series, gen)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := os.Lstat(dir); err == nil {
+		return nil, fmt.Errorf("%s exists", dir)
+	}
+	tmp := dir + ".partial"
+	if err := os.RemoveAll(tmp); err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(filepath.Join(tmp, experimentDir), 0o755); err != nil {
+		return nil, err
+	}
+	ex := &ExpExported{Format: expExportedFormat, Version: 1, Capsule: volKey(x.Series, x.Generation), Forms: map[string]string{}}
+	for i := range x.Parts {
+		p := &x.Parts[i]
+		if err := s.expExportPart(&x.ExperimentRecord, p, filepath.Join(tmp, p.Member), ex); err != nil {
+			return nil, fmt.Errorf("member %s: %w", p.Member, err)
+		}
+		for _, ext := range []string{".files", ".samples", expBlobsExt, expActionsExt} {
+			b, err := s.expList(&x.ExperimentRecord, p.Member, ext)
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			} else if err != nil {
+				return nil, err
+			}
+			if err := os.WriteFile(filepath.Join(tmp, experimentDir, p.Member+ext), b, 0o644); err != nil {
+				return nil, err
+			}
+		}
+	}
+	rec, err := json.MarshalIndent(&x.ExperimentRecord, "", " ")
+	if err != nil {
+		return nil, err
+	}
+	exb, _ := json.MarshalIndent(ex, "", " ")
+	stmts, err := expStatementsOf(&x.ExperimentRecord)
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range []struct {
+		name string
+		b    []byte
+	}{{experimentFile, append(rec, '\n')}, {expExported, append(exb, '\n')}, {expStatements, stmts}} {
+		if err := writeFileDurable(tmp, filepath.Join(tmp, f.name), f.b); err != nil {
+			return nil, err
+		}
+	}
+	if err := syncDir(tmp); err != nil {
+		return nil, err
+	}
+	if err := os.Rename(tmp, dir); err != nil {
+		return nil, err
+	}
+	if err := syncDir(filepath.Dir(dir)); err != nil {
+		return nil, err
+	}
+	res := &ExpRecovered{}
+	res.Parts, res.Recovered = ExperimentCheckDir(&x.ExperimentRecord, dir)
+	return res, nil
+}
+
+// expExportPart writes one member in its standard form.
+func (s *Store) expExportPart(x *ExperimentRecord, p *ExperimentPart, out string, ex *ExpExported) error {
+	rd, err := s.FileTreeOpenReader(p.Tree, p.Generation)
+	if err != nil {
+		return err
+	}
+	defer rd.Close()
+	files, _, err := ckTreeFiles(rd)
+	if err != nil {
+		return err
+	}
+	write := func(name string, fn func(w io.Writer) error) error {
+		at := filepath.Join(out, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(at), 0o755); err != nil {
+			return err
+		}
+		f, err := os.OpenFile(at, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if err != nil {
+			return err
+		}
+		w := bufio.NewWriterSize(f, 256<<10)
+		err = fn(w)
+		err = cmp.Or(err, w.Flush(), f.Sync())
+		return errors.Join(err, f.Close())
+	}
+	copyFile := func(name string) error {
+		return write(name, func(w io.Writer) error {
+			r, err := files.open(name)
+			if err != nil {
+				return err
+			}
+			defer r.Close()
+			_, err = io.Copy(w, io.NewSectionReader(r, 0, files.size[name]))
+			return err
+		})
+	}
+	if p.Image == nil {
+		ex.Forms[p.Member] = map[bool]string{true: "gocache", false: "files"}[p.Cache != nil]
+		for _, name := range files.names {
+			if err := copyFile(name); err != nil {
+				return err
+			}
+		}
+		return expSyncTree(out)
+	}
+	ex.Forms[p.Member] = "oci-layout"
+	list := make([]expFile, 0, len(files.names))
+	want, err := s.expList(x, p.Member, ".files")
+	if err != nil {
+		return err
+	}
+	if list, err = expParseFiles(want); err != nil {
+		return err
+	}
+	_, blobs, err := expImageGraph(files, list)
+	if err != nil {
+		return err
+	}
+	if err := write(ociLayoutFileName, func(w io.Writer) error { _, err := io.WriteString(w, expLayoutText); return err }); err != nil {
+		return err
+	}
+	if err := copyFile("index.json"); err != nil {
+		return err
+	}
+	ds := slices.Sorted(maps.Keys(blobs))
+	errs := make([]error, len(ds))
+	parallelFor(len(ds), max(1, maintWorkers()/2), 1, func(i int) {
+		b := blobs[ds[i]]
+		if b.path != "" {
+			errs[i] = write(ociPathOf(ociBlobDir, ds[i]), func(w io.Writer) error { return expBlobWrite(files, b, w) })
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	return expSyncTree(out)
+}
+
+const ociLayoutFileName = "oci-layout"
+
+// expSyncTree makes the directories of a written tree durable.
+func expSyncTree(dir string) error {
+	return filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.IsDir() {
+			return err
+		}
+		return syncDir(p)
+	})
+}
+
+// expStatementsOf writes one in-toto statement (SLSA provenance v1, not signed) per part that names materials: its
+// subjects are the part's files, or an image's manifests, its dependencies the materials by the digest of their lists.
+func expStatementsOf(x *ExperimentRecord) ([]byte, error) {
+	var out bytes.Buffer
+	for i := range x.Parts {
+		p := &x.Parts[i]
+		if p.Provenance == nil {
+			continue
+		}
+		type digest = map[string]string
+		type subject struct {
+			Name   string `json:"name"`
+			Digest digest `json:"digest"`
+		}
+		var subjects []subject
+		if p.Image != nil {
+			for _, r := range p.Image.Refs {
+				name := strings.TrimSuffix(cmp.Or(r.Repository, p.Member)+":"+r.Tag, ":")
+				subjects = append(subjects, subject{Name: name, Digest: digest{"sha256": strings.TrimPrefix(r.Digest, "sha256:")}})
+			}
+		} else {
+			subjects = append(subjects, subject{Name: p.Member + ".files", Digest: digest{"sha256": p.Physical}})
+		}
+		var deps []map[string]any
+		for _, m := range p.Provenance.Materials {
+			deps = append(deps, map[string]any{"name": m.Member, "uri": "zeros3-capsule:" + volKey(x.Series, x.Generation) + "/" + m.Member,
+				"digest": digest{"sha256": m.Physical}, "annotations": map[string]string{"check": m.Check, "meaning": m.Logical}})
+		}
+		st := map[string]any{
+			"_type":         "https://in-toto.io/Statement/v1",
+			"subject":       subjects,
+			"predicateType": "https://slsa.dev/provenance/v1",
+			"predicate": map[string]any{
+				"buildDefinition": map[string]any{
+					"buildType":            "urn:zeros3:capsule:v1",
+					"externalParameters":   map[string]any{"member": p.Member, "role": p.Role},
+					"resolvedDependencies": deps,
+				},
+				"runDetails": map[string]any{"builder": map[string]any{"id": "urn:zeros3:recorded:" + url.PathEscape(cmp.Or(p.Provenance.Builder, "unstated"))},
+					"metadata": map[string]any{"invocationId": volKey(x.Series, x.Generation)}},
+			},
+		}
+		b, err := json.Marshal(st)
+		if err != nil {
+			return nil, err
+		}
+		out.Write(append(b, '\n'))
+	}
+	return out.Bytes(), nil
+}
+
+// expExportedForms reads exported.json of a directory, if it has one.
+func expExportedForms(dir string) map[string]string {
+	b, err := os.ReadFile(filepath.Join(dir, expExported))
+	ex := &ExpExported{}
+	if err != nil || json.Unmarshal(b, ex) != nil || ex.Format != expExportedFormat {
+		return nil
+	}
+	return ex.Forms
 }
 
 // =============================================================================
@@ -296882,7 +297883,7 @@ func main() {
 		runStream(args)
 	case "capture":
 		runCapture(args)
-	case "experiment":
+	case "experiment", "release":
 		runExperiment(args)
 	case "workspace":
 		runWorkspace(args)
