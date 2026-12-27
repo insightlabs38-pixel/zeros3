@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116504,7 +116504,7 @@
+ 	if ulen == 0 || ulen > repMaxUUIDLen || uint64(len(body)-pos) < ulen+32 {
+ 		return nil, fmt.Errorf("%w: manifest identity", errRepDescriptor)
+ 	}
+-	r := &repRoot{ManifestUUID: string(body[pos : pos+int(ulen)]), Descs: map[[32]byte]*repDesc{}}
++	r := &repRoot{ManifestUUID: string(body[pos : pos+int(ulen)])}
+ 	pos += int(ulen)
+ 	copy(r.ObjSHA[:], body[pos:])
+ 	pos += 32
+@@ -116527,6 +116527,14 @@
+ 	if nd > uint64(len(body)-pos)/36 {
+ 		return nil, fmt.Errorf("%w: %d descriptors in %d bytes", errRepDescriptor, nd, len(body)-pos)
+ 	}
++    // The serialized descriptor count has already been checked against
++    // the containing frame. A bounded hint avoids repeated map growth
++    // on larger actual roots without committing an unbounded allocation.
++    if nd > 8 {
++        r.Descs = make(map[[32]byte]*repDesc, int(min(nd,1024)))
++    } else {
++        r.Descs = map[[32]byte]*repDesc{}
++    }
+ 	var prev [32]byte
+ 	for i := uint64(0); i < nd; i++ {
+ 		if len(body)-pos < 32 {

@@ -1,0 +1,15 @@
+=== RUN   TestBacklogVerifiedReadCounters2320
+    regression_test.go:138: actual_objects=512 source_bytes=16785812 postings=8192 arm=0 rep=0 actual_readat_requests=40 actual_input_bytes=188672 alloc=1916984 output=91168 wall=3.743503ms
+    regression_test.go:138: actual_objects=512 source_bytes=16785812 postings=8192 arm=1 rep=0 actual_readat_requests=32 actual_input_bytes=98560 alloc=1390808 output=91168 wall=1.818566ms
+    regression_test.go:138: actual_objects=512 source_bytes=16785812 postings=8192 arm=1 rep=1 actual_readat_requests=32 actual_input_bytes=98560 alloc=1390504 output=91168 wall=2.109825ms
+    regression_test.go:138: actual_objects=512 source_bytes=16785812 postings=8192 arm=0 rep=1 actual_readat_requests=40 actual_input_bytes=188672 alloc=1916376 output=91168 wall=3.003776ms
+    regression_test.go:138: actual_objects=512 source_bytes=16785812 postings=8192 arm=0 rep=2 actual_readat_requests=40 actual_input_bytes=188672 alloc=1916376 output=91168 wall=3.259181ms
+    regression_test.go:138: actual_objects=512 source_bytes=16785812 postings=8192 arm=1 rep=2 actual_readat_requests=32 actual_input_bytes=98560 alloc=1390504 output=91168 wall=2.00713ms
+    regression_test.go:138: actual_objects=2048 source_bytes=67144621 postings=32768 arm=0 rep=0 actual_readat_requests=40 actual_input_bytes=729344 alloc=4857000 output=361504 wall=14.156568ms
+    regression_test.go:138: actual_objects=2048 source_bytes=67144621 postings=32768 arm=1 rep=0 actual_readat_requests=32 actual_input_bytes=368896 alloc=4331736 output=361504 wall=12.606041ms
+    regression_test.go:138: actual_objects=2048 source_bytes=67144621 postings=32768 arm=1 rep=1 actual_readat_requests=32 actual_input_bytes=368896 alloc=4331736 output=361504 wall=6.823224ms
+    regression_test.go:138: actual_objects=2048 source_bytes=67144621 postings=32768 arm=0 rep=1 actual_readat_requests=40 actual_input_bytes=729344 alloc=4857000 output=361504 wall=13.125251ms
+    regression_test.go:138: actual_objects=2048 source_bytes=67144621 postings=32768 arm=0 rep=2 actual_readat_requests=40 actual_input_bytes=729344 alloc=4857000 output=361504 wall=13.129156ms
+    regression_test.go:138: actual_objects=2048 source_bytes=67144621 postings=32768 arm=1 rep=2 actual_readat_requests=32 actual_input_bytes=368896 alloc=4331736 output=361504 wall=7.829072ms
+--- PASS: TestBacklogVerifiedReadCounters2320 (9.52s)
+PASS

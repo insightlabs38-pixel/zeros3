@@ -1,0 +1,35 @@
+=== RUN   TestBacklogActualRepRootMapHint2318
+=== RUN   TestBacklogActualRepRootMapHint2318/0
+    regression_test.go:107: members=0 desc=0 wire=115 arm=0 rep=0 calls=128 alloc=26624 wall=92.75µs
+    regression_test.go:107: members=0 desc=0 wire=115 arm=1 rep=0 calls=128 alloc=26624 wall=69.044µs
+    regression_test.go:107: members=0 desc=0 wire=115 arm=1 rep=1 calls=128 alloc=26624 wall=87.873µs
+    regression_test.go:107: members=0 desc=0 wire=115 arm=0 rep=1 calls=128 alloc=26624 wall=112.36µs
+    regression_test.go:107: members=0 desc=0 wire=115 arm=0 rep=2 calls=128 alloc=26624 wall=69.906µs
+    regression_test.go:107: members=0 desc=0 wire=115 arm=1 rep=2 calls=128 alloc=26624 wall=117.267µs
+=== RUN   TestBacklogActualRepRootMapHint2318/16
+    regression_test.go:107: members=16 desc=16 wire=3978 arm=0 rep=0 calls=128 alloc=1072128 wall=1.604111ms
+    regression_test.go:107: members=16 desc=16 wire=3978 arm=1 rep=0 calls=128 alloc=939008 wall=1.034982ms
+    regression_test.go:107: members=16 desc=16 wire=3978 arm=1 rep=1 calls=128 alloc=939008 wall=769.351µs
+    regression_test.go:107: members=16 desc=16 wire=3978 arm=0 rep=1 calls=128 alloc=1072128 wall=1.078382ms
+    regression_test.go:107: members=16 desc=16 wire=3978 arm=0 rep=2 calls=128 alloc=1072128 wall=755.78µs
+    regression_test.go:107: members=16 desc=16 wire=3978 arm=1 rep=2 calls=128 alloc=939008 wall=1.180401ms
+=== RUN   TestBacklogActualRepRootMapHint2318/64
+    regression_test.go:107: members=64 desc=64 wire=13364 arm=0 rep=0 calls=128 alloc=3898368 wall=2.765975ms
+    regression_test.go:107: members=64 desc=64 wire=13364 arm=1 rep=0 calls=128 alloc=3232768 wall=3.852234ms
+    regression_test.go:107: members=64 desc=64 wire=13364 arm=1 rep=1 calls=128 alloc=3232768 wall=2.646184ms
+    regression_test.go:107: members=64 desc=64 wire=13364 arm=0 rep=1 calls=128 alloc=3898368 wall=3.769489ms
+    regression_test.go:107: members=64 desc=64 wire=13364 arm=0 rep=2 calls=128 alloc=3898368 wall=12.167489ms
+    regression_test.go:107: members=64 desc=64 wire=13364 arm=1 rep=2 calls=128 alloc=3232768 wall=4.247259ms
+=== RUN   TestBacklogActualRepRootMapHint2318/192
+    regression_test.go:107: members=192 desc=192 wire=38851 arm=0 rep=0 calls=128 alloc=10134528 wall=9.788066ms
+    regression_test.go:107: members=192 desc=192 wire=38851 arm=1 rep=0 calls=128 alloc=8776704 wall=6.344788ms
+    regression_test.go:107: members=192 desc=192 wire=38851 arm=1 rep=1 calls=128 alloc=8776704 wall=6.864573ms
+    regression_test.go:107: members=192 desc=192 wire=38851 arm=0 rep=1 calls=128 alloc=10134528 wall=8.230975ms
+    regression_test.go:107: members=192 desc=192 wire=38851 arm=0 rep=2 calls=128 alloc=10134528 wall=6.75643ms
+    regression_test.go:107: members=192 desc=192 wire=38851 arm=1 rep=2 calls=128 alloc=8776704 wall=5.948469ms
+--- PASS: TestBacklogActualRepRootMapHint2318 (6.54s)
+    --- PASS: TestBacklogActualRepRootMapHint2318/0 (2.03s)
+    --- PASS: TestBacklogActualRepRootMapHint2318/16 (0.89s)
+    --- PASS: TestBacklogActualRepRootMapHint2318/64 (0.58s)
+    --- PASS: TestBacklogActualRepRootMapHint2318/192 (3.00s)
+PASS
