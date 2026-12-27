@@ -1006,6 +1006,24 @@ zeros3 changes status -endpoint "$URL"                                      # wh
   settles what was overwritten meanwhile (`mirror` keeps such keys `pending`).
 - A tree or volume published by itself, outside a transaction, is no change of the feed: its generations are listed as ever (`tree generations`, `volume generations`).
 
+### Followers
+
+A second server can serve a bucket's reads at the source's generations ([protocol](ZEROS3_PROTOCOL.md#followers)):
+
+```sh
+zeros3 follow run -from "$SRC" -to "$FOLLOWER" -bucket data -follow        # first the source's state, then every commit; -to-access-key/-to-secret-key for the follower
+zeros3 follow status -to "$FOLLOWER"                                        # generation, cursor, when last confirmed, the last check
+zeros3 follow check -from "$SRC" -to "$FOLLOWER" -bucket data               # both at one generation: state, versioning and rules (exit 1 if they differ)
+zeros3 follow get -from "$SRC" -to "$FOLLOWER" -bucket data -key k -read latest   # the source's head as the minimum; also min:N, stale:10m
+zeros3 follow stop -to "$FOLLOWER" -bucket data                            # the follower becomes an ordinary bucket: writes, and its rules run here
+```
+
+- The bucket must not exist at the follower. It takes no writes there and does not run its lifecycle rules: their removals come from the source.
+- `latest` and `min` wait at the follower, then read at the source; `stale` never leaves the follower. Nothing is read at an older generation than asked.
+- A follower that falls behind folded history, or whose source pruned what a commit needs, is brought to the source's state again (`resyncs`). A source moved by
+  `handoff` is followed on at its new address with the same cursor.
+- A follower that was cut off while applying is `applying`: its own feed shows how far it went, and the next run applies the rest once.
+
 ### Garbage collection
 
 Inspect unreachable data:

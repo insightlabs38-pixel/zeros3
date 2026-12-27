@@ -1,0 +1,12 @@
+    zeros3_df230_lab_test.go:194: acknowledged write to a follower read that needs it: p50 4.094785ms p90 5.348338ms p99 8.396594ms max 37.778236ms
+    zeros3_df230_lab_test.go:195: plain 1 KiB GET: follower p50 57.611µs p99 122.203µs; source p50 32.157µs p99 98.311µs
+    zeros3_df230_lab_test.go:207: source down: 200 of 200 stale-bounded reads served, 200 of 200 latest reads refused
+--- PASS: TestDF230LabReads (32.01s)
+	/home/user/zeros3/zeros3_df230_lab_test.go:223 +0x5f
+    zeros3_df230_lab_test.go:242: 3000 commits behind: cut after 118ms at generation 4 (applying 2504); reopen 9ms; caught up in 160ms (3000 commits, 0 resyncs)
+    zeros3_df230_lab_test.go:248: the whole state, uncut, into a new follower: 183ms
+--- PASS: TestDF230LabRecovery (1.54s)
+
+real	0m33.563s
+user	0m2.285s
+sys	0m1.256s
