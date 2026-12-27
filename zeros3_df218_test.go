@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -14,6 +15,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"path"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -473,4 +475,100 @@ func TestDF218Feeds(t *testing.T) {
 			t.Fatalf("seed %d: no feed was made from catalogs", seed)
 		}
 	}
+}
+
+// TestDF218Renamed: a selection of a table finds a renamed column in files that have its old name, shows it under its new one, and
+// keeps every row group where DuckDB found a row with the condition written in the new names.
+func TestDF218Renamed(t *testing.T) {
+	files, expect := df213Fixtures(t)
+	const a, b, d = "part=old/a-nostats.parquet", "part=old/b-delta.parquet", "part=new/d-duckdb.parquet"
+	ctx := context.Background()
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("in"))
+	for _, p := range []string{a, b, d} {
+		_, err := s.PutObject("in", p, files[p], "", nil)
+		mustOK(t, err)
+	}
+	add := func(p string) TableAdd { return TableAdd{From: ComposeSource{Bucket: "in", Key: p}, Path: "data/" + p} }
+	made, err := s.TableChange(ctx, TableChange{Create: true, Add: []TableAdd{add(a), add(d)}, MergeSchema: true, AllowUnmapped: true})
+	mustOK(t, err)
+	_, err = s.TableChange(ctx, TableChange{Table: made.Table, Evolve: []TableEvolve{{Op: "rename", Path: "trip_distance", To: "miles"}, {Op: "rename", Path: "PULocationID", To: "pickup"}, {Op: "drop", Path: "VendorID"}}})
+	mustOK(t, err)
+	// A file written later, with the old names: the table's mapping says which fields they are.
+	_, err = s.TableChange(ctx, TableChange{Table: made.Table, Add: []TableAdd{add(b)}, MergeSchema: true, AllowUnmapped: true})
+	mustOK(t, err)
+	pick := func(q TableSelect) (*ViewResult, error) {
+		return s.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), Members: []ViewMember{{Name: "t", Kind: "tree", ID: made.Table}}, Select: map[string]TableSelect{"t": q}}, nil)
+	}
+	word := func(n string) *regexp.Regexp { return regexp.MustCompile(`"?\b` + n + `\b"?`) }
+	asked, kept, with := 0, 0, 0
+	for _, q := range expect.Conditions {
+		w := q.Where
+		ok := word("trip_distance").MatchString(w) || word("PULocationID").MatchString(w)
+		w = word("trip_distance").ReplaceAllString(w, `"miles"`)
+		w = word("PULocationID").ReplaceAllString(w, `"pickup"`)
+		for _, c := range []string{"zone", "d", "VendorID", "u64", "u32", "nan", "long", "dec", "dec30", "f", "ms", "ehail_fee", "yes", "fare_amount"} {
+			ok = ok && !regexp.MustCompile(`"`+c+`"|(^|[ (])`+c+`[ )]`).MatchString(w)
+		}
+		if !ok {
+			continue
+		}
+		v, err := pick(TableSelect{Columns: []string{"miles", "pickup"}, Where: w})
+		if err != nil {
+			t.Fatalf("%s: %v", w, err)
+		}
+		plan := df213Plan(t, s.viewClient(), v.View, "t")
+		if len(plan) != 3 {
+			t.Fatalf("%s: %d files of 3", w, len(plan))
+		}
+		asked++
+		for _, p := range []string{a, b, d} {
+			f, ok := plan["data/"+p]
+			if !ok {
+				t.Fatalf("%s: %s is not in the plan: %v", w, p, maps.Keys(plan))
+			}
+			for _, g := range q.Groups[p] {
+				with++
+				if !slices.Contains(f.Groups, g) {
+					t.Fatalf("%s: row group %d of %s has a row and is left out: %+v", w, g, p, f)
+				}
+			}
+			kept += len(f.Groups)
+			if f.State == "rows" || f.State == "empty" {
+				m := df213Meta(t, df218ViewFile(t, s, v.View, "t/data/"+p, cmp.Or(f.ShownSize, f.Size)))
+				if !slices.Equal(m.names, []string{"pickup", "miles"}) && !slices.Equal(m.names, []string{"miles", "pickup"}) {
+					t.Fatalf("%s: %s shows %v", w, p, m.names)
+				}
+			}
+		}
+		mustOK(t, s.ViewEnd(v.View, nil))
+	}
+	if asked < 10 {
+		t.Fatalf("only %d conditions", asked)
+	}
+	t.Logf("%d conditions, %d row groups kept, %d with a row", asked, kept, with)
+	// The old names are no columns of the table any more, and the dropped one is not shown.
+	for _, q := range []TableSelect{{Where: `trip_distance > 3`}, {Columns: []string{"VendorID"}}} {
+		if _, err := pick(q); err == nil || !strings.Contains(err.Error(), "has the column") {
+			t.Fatalf("%+v: %v", q, err)
+		}
+	}
+	v, err := pick(TableSelect{Where: `miles > 3`})
+	mustOK(t, err)
+	f := df213Plan(t, s.viewClient(), v.View, "t")["data/"+a]
+	m := df213Meta(t, df218ViewFile(t, s, v.View, "t/data/"+a, cmp.Or(f.ShownSize, f.Size)))
+	if slices.Contains(m.names, "VendorID") || slices.Contains(m.names, "trip_distance") || !slices.Contains(m.names, "miles") {
+		t.Fatalf("a selection of all columns shows %v", m.names)
+	}
+}
+
+// df218ViewFile reads a whole file of a view.
+func df218ViewFile(t *testing.T, s *Store, view, p string, n int64) []byte {
+	t.Helper()
+	var out []byte
+	mustOK(t, viewReads(s.viewClient(), view, []ViewRead{{Path: p, Length: n}}, func(i int, r ViewReadResult, b []byte) error {
+		out = append(out, b...)
+		return nil
+	}))
+	return out
 }

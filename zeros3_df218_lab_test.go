@@ -19,6 +19,10 @@ import (
 // TestDF218LabFeeds: what a version that changes 20 of 20 000 files costs a feed, and its publication (DF214's scale case, in process).
 func TestDF218LabFeeds(t *testing.T) {
 	ctx := context.Background()
+	if x := os.Getenv("DF218_MANIFEST"); x != "" {
+		defer func(a int) { dsManifestFiles = a }(dsManifestFiles)
+		fmt.Sscan(x, &dsManifestFiles)
+	}
 	r := rand.New(rand.NewPCG(1, 2))
 	s := df163Open(t, t.TempDir())
 	mustOK(t, s.CreateBucket("lake"))
@@ -31,9 +35,11 @@ func TestDF218LabFeeds(t *testing.T) {
 	df218Set(t, s, "lake", "x/", map[string][]byte{}, now)
 	c := df214Take(t, s, "", "lake", "x/")
 	series := c.Series
-	_, err := s.DatasetPublish(ctx, DatasetPublish{Version: 1, Series: series, To: "s3://tables/x"})
+	t0 := time.Now()
+	p0, err := s.DatasetPublish(ctx, DatasetPublish{Version: 1, Series: series, To: "s3://tables/x"})
 	mustOK(t, err)
 	out := json.NewEncoder(os.Stdout)
+	out.Encode(map[string]any{"what": "first publication", "manifest_files": dsManifestFiles, "ms": float64(time.Since(t0).Microseconds()) / 1000, "metadata_bytes": p0.MetaBytes, "written": p0.Written})
 	for v := range 9 {
 		was := now
 		now = maps.Clone(now)
@@ -55,6 +61,8 @@ func TestDF218LabFeeds(t *testing.T) {
 		modes := []bool{false, true, false, true}
 		if os.Getenv("DF218_FAST") != "" {
 			modes = []bool{false, false, false, false, false, false}
+		} else if os.Getenv("DF218_MANIFEST") != "" {
+			modes = nil
 		}
 		for _, slow := range modes {
 			dsFeedSlow = slow
@@ -72,6 +80,6 @@ func TestDF218LabFeeds(t *testing.T) {
 		t0 := time.Now()
 		p, err := s.DatasetPublish(ctx, DatasetPublish{Version: 1, Series: series, To: "s3://tables/x"})
 		mustOK(t, err)
-		out.Encode(map[string]any{"what": kind + ": publication", "ms": float64(time.Since(t0).Microseconds()) / 1000, "metadata_bytes": p.MetaBytes, "written": p.Written})
+		out.Encode(map[string]any{"what": kind + ": publication", "manifest_files": dsManifestFiles, "ms": float64(time.Since(t0).Microseconds()) / 1000, "metadata_bytes": p.MetaBytes, "written": p.Written})
 	}
 }

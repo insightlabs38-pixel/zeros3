@@ -221327,6 +221327,8 @@ type pqMeta struct {
 	groups  []pqGroup // from check on
 	ordered []bool
 	read    func(off, n int64) ([]byte, error)
+	rename  map[string]string // project: top-level columns shown under other names (DF218)
+	none    bool              // project: no columns is none, not all
 }
 
 // pqTop is a top-level column: a subtree of the schema, which is a tree in depth-first order, with a run of leaves.
@@ -221486,11 +221488,19 @@ func (m *pqMeta) project(read func(off, n int64) ([]byte, error), columns []stri
 	}
 	// Columns stay in the file's order: readers find them by name, and what lies together stays so.
 	newSchema, leaves, kept := []*tcFields{schema[0]}, []int(nil), []int(nil)
+	renamed := map[int]string{} // leaves of a column that is shown under another name
 	for i, name := range names {
-		if c := have[name]; len(columns) == 0 || slices.Contains(columns, name) {
+		if c := have[name]; len(columns) == 0 && !m.none || slices.Contains(columns, name) {
+			to := m.rename[name]
+			if to != "" && to != name {
+				schema[c.from].set(4, tcBinary, []byte(to))
+			}
 			newSchema = append(newSchema, schema[c.from:c.to]...)
 			for l := range c.leaves {
 				leaves = append(leaves, c.leaf+l)
+				if to != "" && to != name {
+					renamed[c.leaf+l] = to
+				}
 			}
 			kept = append(kept, i)
 		}
@@ -221550,6 +221560,13 @@ func (m *pqMeta) project(read func(off, n int64) ([]byte, error), columns []stri
 			}
 			if d, ok := tcGet[int64](md, 11); ok && d > 0 && d < off {
 				off = d
+			}
+			if to := renamed[l]; to != "" {
+				if p, ok := tcGet[*tcList](md, 3); ok && len(p.items) > 0 {
+					items := slices.Clone(p.items)
+					items[0] = []byte(to)
+					md.set(3, tcListType, &tcList{t: p.t, items: items})
+				}
 			}
 			delta := total - off
 			if !add(off, n) {
@@ -224383,6 +224400,8 @@ type selSource struct {
 	leaves []selLeaf
 	cols   map[string]selCol
 	term   *selTerm
+	to     map[string]string // of a table's file: top-level column as the file has it, and as the table has it now
+	from   map[string]string
 }
 
 type selTerm struct {
@@ -224450,7 +224469,19 @@ func hivePart(p, name string) (value string, found, exact bool) {
 	return value, found, exact
 }
 
-func (x *selSource) resolve(name string) selCol {
+func (x *selSource) resolve(as string) selCol {
+	name := x.fileName(as)
+	if name == "" { // a field that the file lacks
+		value, hive, exact := hivePart(x.f.path, as)
+		c := selCol{state: 'a', hive: hive, value: value, null: value == "__HIVE_DEFAULT_PARTITION__"}
+		if hive {
+			c.state = 'p'
+			if !exact {
+				c.state = 'u'
+			}
+		}
+		return c
+	}
 	leaf, n, near := 0, 0, false
 	for i, l := range x.leaves {
 		if l.name == name {
@@ -224614,6 +224645,7 @@ type selPlanner struct {
 	columns map[string]bool // asked, and whether a file has it
 	memory  int64
 	largest int // values in a footer
+	table   *selTable // the member is a table: columns are fields (DF218)
 }
 
 // facts returns what is known about a column chunk, and finds it out if nothing is.
@@ -224799,10 +224831,11 @@ func (r *viewRoot) selectFiles() (*selection, error) {
 	if len(l.page.contents) > selFilesMax {
 		return nil, viewErr("member %s has more than %d files", r.m.Name, selFilesMax)
 	}
-	live, err := r.tableFiles(slices.Sorted(maps.Keys(p.columns)))
+	live, table, err := r.tableFiles()
 	if err != nil {
 		return nil, err
 	}
+	p.table = table
 	out := &selection{}
 	for i, o := range l.page.contents {
 		if live == nil || live[strings.TrimPrefix(o.key, r.at)] {
@@ -224859,50 +224892,102 @@ func (r *viewRoot) selectFiles() (*selection, error) {
 }
 
 // tableFiles are the files of the current snapshot if the member is a tree that is a table (section 16zz2), nil if not: the tree has those of all
-// snapshots. Files keep the names that columns had when they were written, and a selection goes by names. So a column that was renamed, or
-// has the name of an earlier one, is refused: its rows would be missing without a word.
-func (r *viewRoot) tableFiles(columns []string) (map[string]bool, error) {
+// snapshots. Files keep the names that columns had when they were written; the table says which field each one is, by the file's field numbers
+// or by its name mapping. So a selection asks for fields by their names now, finds each in every file under the name it has there, and shows it
+// under the name it has now: a column that was renamed is one column, and one whose name another column had is not that one (DF218).
+func (r *viewRoot) tableFiles() (map[string]bool, *selTable, error) {
 	if r.m.Kind != "tree" {
-		return nil, nil
+		return nil, nil, nil
 	}
 	t, err := r.s.tableOpen(r.m.ID, r.m.Generation)
 	if errors.Is(err, errNoSuchTable) {
-		return nil, nil
+		return nil, nil, nil
 	} else if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer t.close()
-	if len(columns) == 0 || len(r.m.Select.Columns) == 0 {
-		for _, f := range t.meta.schema(t.meta.CurrentSchema).fields {
-			columns = append(columns, f.name)
-		}
+	x := &selTable{cur: map[int]string{}, byName: map[string]int{}}
+	for _, f := range t.meta.schema(t.meta.CurrentSchema).fields {
+		x.cur[f.id] = f.name
+		x.names = append(x.names, f.name)
 	}
-	for _, name := range columns {
-		ids := map[int]bool{}
-		for _, x := range t.meta.Schemas {
-			for _, f := range x.fields {
-				if f.name == name {
-					ids[f.id] = true
-				}
-			}
-		}
-		for _, x := range t.meta.Schemas {
-			for _, f := range x.fields {
-				if len(ids) > 1 || ids[f.id] && f.name != name {
-					return nil, viewErr("column %q of table %s was renamed, and its files have the names of their time: a selection cannot find it in all of them. Read the table as one (zeros3 table)", name, r.m.ID)
-				}
+	names, err := t.meta.names()
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, n := range names {
+		for _, name := range n.Names {
+			if n.ID != nil {
+				x.byName[name] = *n.ID
 			}
 		}
 	}
 	scan, err := r.s.TableScan(r.m.ID, TableScanOptions{Generation: r.m.Generation})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	live := map[string]bool{}
 	for _, f := range scan.Files {
 		live[f.Path] = true
 	}
-	return live, nil
+	return live, x, nil
+}
+
+// selTable is what a selection of a table knows of its fields.
+type selTable struct {
+	cur    map[int]string // field number: name now
+	names  []string       // now, in the schema's order
+	byName map[string]int // any name that files without numbers use (schema.name-mapping.default)
+}
+
+// mapTable finds the field of each top-level column of the file. A column that is no field now is not shown.
+func (x *selSource) mapTable(t *selTable) {
+	x.to, x.from = map[string]string{}, map[string]string{}
+	for _, n := range x.meta.names {
+		id, ok := tcGet[int64](x.meta.schema[x.meta.have[n].from], 9)
+		if !ok {
+			id = int64(t.byName[n])
+		}
+		if c := t.cur[int(id)]; c != "" && id > 0 {
+			if _, twice := x.from[c]; !twice {
+				x.to[n], x.from[c] = c, n
+			}
+		}
+	}
+}
+
+// fileName is the name that the file has for a column of the selection, with its fields after a dot; "" if it lacks it.
+func (x *selSource) fileName(c string) string {
+	if x.from == nil {
+		return c
+	}
+	top, rest, dot := strings.Cut(c, ".")
+	n, ok := x.from[top]
+	if !ok {
+		return ""
+	}
+	if dot {
+		n += "." + rest
+	}
+	return n
+}
+
+// wanted are the columns of the selection and of its condition, as the file has them.
+func (x *selSource) wanted(p *selPlanner) []string {
+	want := slices.Concat(p.sel.Columns, p.where.columns(nil))
+	if x.from != nil && len(p.sel.Columns) == 0 {
+		want = slices.Concat(p.table.names, p.where.columns(nil))
+	}
+	if x.from == nil {
+		return want
+	}
+	var out []string
+	for _, c := range want {
+		if n := x.fileName(c); n != "" {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // batch judges some files, whose footers are held meanwhile.
@@ -224965,7 +225050,7 @@ func (p *selPlanner) batch(files []selFile) error {
 		files[i].of = len(x.meta.groups)
 		name := path.Base(files[i].path)
 		hidden := name[0] == '_' || name[0] == '.' // readers pass over such names
-		s := x.meta.selSchema(p.sel.Columns, p.where)
+		s := x.meta.selSchema(x.wanted(p), x.to)
 		shown[i] = len(files[i].groups) > 0 || !hidden && !p.seen[s] || hidden
 		if shown[i] && !hidden {
 			p.seen[s] = true
@@ -224994,8 +225079,12 @@ func (p *selPlanner) batch(files []selFile) error {
 }
 
 // has reports whether the file has the column, or its path does.
-func (x *selSource) has(c string) bool {
-	_, hive, _ := hivePart(x.f.path, c)
+func (x *selSource) has(as string) bool {
+	_, hive, _ := hivePart(x.f.path, as)
+	c := x.fileName(as)
+	if c == "" {
+		return hive
+	}
 	return hive || slices.ContainsFunc(x.leaves, func(l selLeaf) bool {
 		return strings.EqualFold(l.name, c) || len(l.name) > len(c) && l.name[len(c)] == '.' && strings.EqualFold(l.name[:len(c)], c)
 	})
@@ -225056,6 +225145,9 @@ func (p *selPlanner) open(f *selFile) (*selSource, error) {
 	}
 	m.read = read
 	x := &selSource{f: f, in: in, meta: m, leaves: m.selLeaves(), cols: map[string]selCol{}}
+	if p.table != nil {
+		x.mapTable(p.table)
+	}
 	if p.where != nil {
 		x.term = x.bind(p.where)
 	}
@@ -225069,10 +225161,16 @@ func (p *selPlanner) project(x *selSource) error {
 	if len(f.groups) == 0 {
 		f.state = "empty"
 	}
-	columns := m.selColumns(p.sel.Columns, p.where)
-	if len(f.groups) == len(m.groups) && (len(columns) == 0 || len(columns) == len(m.names)) {
+	columns := m.selColumns(x.wanted(p))
+	renamed := false
+	for n, c := range x.to {
+		renamed = renamed || n != c && (len(columns) == 0 || slices.Contains(columns, n))
+	}
+	m.none = x.to != nil && len(columns) == 0 // a file of a table with no column that is a field now shows none
+	if len(f.groups) == len(m.groups) && (len(columns) == 0 && !m.none || len(columns) == len(m.names)) && !renamed {
 		return nil
 	}
+	m.rename = x.to
 	var rerr error
 	read := m.read
 	ranges, size, err := m.project(func(off, n int64) ([]byte, error) {
@@ -225120,11 +225218,10 @@ func (p *selPlanner) project(x *selSource) error {
 }
 
 // selColumns are the top-level columns of the file that a selection shows; none: all of them.
-func (m *pqMeta) selColumns(columns []string, where *selNode) (out []string) {
-	if len(columns) == 0 {
+func (m *pqMeta) selColumns(want []string) (out []string) {
+	if len(want) == 0 {
 		return nil
 	}
-	want := slices.Concat(columns, where.columns(nil))
 	for _, name := range m.names {
 		if slices.ContainsFunc(want, func(w string) bool {
 			return strings.EqualFold(w, name) || len(w) > len(name) && w[len(name)] == '.' && strings.EqualFold(w[:len(name)], name)
@@ -225136,11 +225233,12 @@ func (m *pqMeta) selColumns(columns []string, where *selNode) (out []string) {
 }
 
 // selSchema names the schema that a reader sees.
-func (m *pqMeta) selSchema(columns []string, where *selNode) string {
-	keep := m.selColumns(columns, where)
+func (m *pqMeta) selSchema(want []string, rename map[string]string) string {
+	keep := m.selColumns(want)
 	h := sha256.New()
 	for _, name := range m.names {
 		if c := m.have[name]; len(keep) == 0 || slices.Contains(keep, name) {
+			fmt.Fprintf(h, "%q", rename[name])
 			for _, e := range m.schema[c.from:c.to] {
 				h.Write(tcAppendFields(nil, e))
 			}
@@ -225261,7 +225359,7 @@ const (
 
 // Bounds; variables so that tests can move them.
 var (
-	dsManifestFiles = 5_000 // entries of a manifest at most
+	dsManifestFiles = 250 // entries of a manifest at most: a change rewrites those that lose a file (DF218, raw/manifests.jsonl)
 	dsManifestMerge = 32    // a list with more small manifests has them merged
 )
 
