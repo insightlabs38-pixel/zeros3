@@ -1,0 +1,85 @@
+=== RUN   TestBacklogNativeGitPhysicalRange2059
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2053
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2053/no-delta
+    regression_test.go:98: actual mode=no-delta objects=565 delta=0 pack=3478448 whole-physical-decoded=3498569 whole-records=567
+    regression_test.go:169: paired actual mode=no-delta pair=0 arm=0 cpu=209229000 wall=177652022 alloc=91561672 fetched=27988552 records=4536
+    regression_test.go:169: paired actual mode=no-delta pair=0 arm=1 cpu=805000 wall=802663 alloc=1720128 fetched=275723 records=31
+    regression_test.go:169: paired actual mode=no-delta pair=1 arm=1 cpu=1055000 wall=813660 alloc=1720128 fetched=275723 records=31
+    regression_test.go:169: paired actual mode=no-delta pair=1 arm=0 cpu=162670000 wall=137849629 alloc=91291304 fetched=27988552 records=4536
+    regression_test.go:169: paired actual mode=no-delta pair=2 arm=0 cpu=117183000 wall=98317115 alloc=91561864 fetched=27988552 records=4536
+    regression_test.go:169: paired actual mode=no-delta pair=2 arm=1 cpu=3082000 wall=2031700 alloc=1720128 fetched=275723 records=31
+    regression_test.go:169: paired actual mode=no-delta pair=3 arm=1 cpu=852000 wall=850355 alloc=1990464 fetched=275723 records=31
+    regression_test.go:169: paired actual mode=no-delta pair=3 arm=0 cpu=112959000 wall=96637978 alloc=91291568 fetched=27988552 records=4536
+    regression_test.go:234: actual mode=no-delta shape=cold requests=64 logical-output=262144 fetched-decoded=2504766 records=240 stock-full-sample-bytes=13994276 stock-full-sample-records=2268
+    regression_test.go:234: actual mode=no-delta shape=warm requests=64 logical-output=262144 fetched-decoded=2504766 records=240 stock-full-sample-bytes=0 stock-full-sample-records=0
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2053/delta
+    regression_test.go:98: actual mode=delta objects=565 delta=207 pack=1978058 whole-physical-decoded=1997761 whole-records=567
+    regression_test.go:169: paired actual mode=delta pair=0 arm=0 cpu=90680000 wall=73672719 alloc=52773328 fetched=15982088 records=4536
+    regression_test.go:169: paired actual mode=delta pair=0 arm=1 cpu=1880000 wall=1878208 alloc=2014224 fetched=319196 records=31
+    regression_test.go:169: paired actual mode=delta pair=1 arm=1 cpu=956000 wall=954263 alloc=1743888 fetched=319196 records=31
+    regression_test.go:169: paired actual mode=delta pair=1 arm=0 cpu=84959000 wall=69356978 alloc=52773048 fetched=15982088 records=4536
+    regression_test.go:169: paired actual mode=delta pair=2 arm=0 cpu=101348000 wall=82733827 alloc=53043464 fetched=15982088 records=4536
+    regression_test.go:169: paired actual mode=delta pair=2 arm=1 cpu=1977000 wall=1584735 alloc=2014224 fetched=319196 records=31
+    regression_test.go:169: paired actual mode=delta pair=3 arm=1 cpu=953000 wall=950857 alloc=2014224 fetched=319196 records=31
+    regression_test.go:169: paired actual mode=delta pair=3 arm=0 cpu=108576000 wall=88915294 alloc=52773176 fetched=15982088 records=4536
+    regression_test.go:234: actual mode=delta shape=cold requests=64 logical-output=262144 fetched-decoded=2311405 records=250 stock-full-sample-bytes=7991044 stock-full-sample-records=2268
+    regression_test.go:234: actual mode=delta shape=warm requests=64 logical-output=262144 fetched-decoded=2311405 records=250 stock-full-sample-bytes=0 stock-full-sample-records=0
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2053/ref-delta
+    regression_test.go:98: actual mode=ref-delta objects=565 delta=207 pack=1981685 whole-physical-decoded=2001639 whole-records=567
+    regression_test.go:169: paired actual mode=ref-delta pair=0 arm=0 cpu=116892000 wall=95770573 alloc=53248776 fetched=16013112 records=4536
+    regression_test.go:169: paired actual mode=ref-delta pair=0 arm=1 cpu=941000 wall=938709 alloc=2116416 fetched=333575 records=29
+    regression_test.go:169: paired actual mode=ref-delta pair=1 arm=1 cpu=1065000 wall=1063457 alloc=1846080 fetched=333575 records=29
+    regression_test.go:169: paired actual mode=ref-delta pair=1 arm=0 cpu=83885000 wall=67641075 alloc=52978440 fetched=16013112 records=4536
+    regression_test.go:169: paired actual mode=ref-delta pair=2 arm=0 cpu=86880000 wall=70616733 alloc=53248776 fetched=16013112 records=4536
+    regression_test.go:169: paired actual mode=ref-delta pair=2 arm=1 cpu=2120000 wall=1606398 alloc=1846080 fetched=333575 records=29
+    regression_test.go:169: paired actual mode=ref-delta pair=3 arm=1 cpu=1312000 wall=1310670 alloc=1846080 fetched=333575 records=29
+    regression_test.go:169: paired actual mode=ref-delta pair=3 arm=0 cpu=112690000 wall=88793765 alloc=52978488 fetched=16013112 records=4536
+    regression_test.go:234: actual mode=ref-delta shape=cold requests=64 logical-output=262144 fetched-decoded=2561560 records=265 stock-full-sample-bytes=8006556 stock-full-sample-records=2268
+    regression_test.go:234: actual mode=ref-delta shape=warm requests=64 logical-output=262144 fetched-decoded=2561560 records=265 stock-full-sample-bytes=0 stock-full-sample-records=0
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2054
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2054/no-delta
+    regression_test.go:98: actual mode=no-delta objects=565 delta=0 pack=3478460 whole-physical-decoded=3498569 whole-records=567
+    regression_test.go:169: paired actual mode=no-delta pair=0 arm=0 cpu=197600000 wall=162609252 alloc=91290376 fetched=27988552 records=4536
+    regression_test.go:169: paired actual mode=no-delta pair=0 arm=1 cpu=5013000 wall=3871317 alloc=1771112 fetched=301409 records=28
+    regression_test.go:169: paired actual mode=no-delta pair=1 arm=1 cpu=1548000 wall=1495840 alloc=2041448 fetched=301409 records=28
+    regression_test.go:169: paired actual mode=no-delta pair=1 arm=0 cpu=221628000 wall=188830787 alloc=91560664 fetched=27988552 records=4536
+    regression_test.go:169: paired actual mode=no-delta pair=2 arm=0 cpu=191846000 wall=158110608 alloc=91560664 fetched=27988552 records=4536
+    regression_test.go:169: paired actual mode=no-delta pair=2 arm=1 cpu=1327000 wall=1325868 alloc=1771112 fetched=301409 records=28
+    regression_test.go:169: paired actual mode=no-delta pair=3 arm=1 cpu=1084000 wall=1081213 alloc=2041448 fetched=301409 records=28
+    regression_test.go:169: paired actual mode=no-delta pair=3 arm=0 cpu=182815000 wall=155238820 alloc=91290360 fetched=27988552 records=4536
+    regression_test.go:234: actual mode=no-delta shape=cold requests=64 logical-output=262144 fetched-decoded=2643383 records=238 stock-full-sample-bytes=13994276 stock-full-sample-records=2268
+    regression_test.go:234: actual mode=no-delta shape=warm requests=64 logical-output=262144 fetched-decoded=2643383 records=238 stock-full-sample-bytes=0 stock-full-sample-records=0
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2054/delta
+    regression_test.go:98: actual mode=delta objects=565 delta=207 pack=1978080 whole-physical-decoded=1997766 whole-records=567
+    regression_test.go:169: paired actual mode=delta pair=0 arm=0 cpu=76649000 wall=62779663 alloc=53055280 fetched=15982128 records=4536
+    regression_test.go:169: paired actual mode=delta pair=0 arm=1 cpu=979000 wall=977917 alloc=2018544 fetched=317746 records=35
+    regression_test.go:169: paired actual mode=delta pair=1 arm=1 cpu=873000 wall=869704 alloc=1748208 fetched=317746 records=35
+    regression_test.go:169: paired actual mode=delta pair=1 arm=0 cpu=89577000 wall=76881819 alloc=52784992 fetched=15982128 records=4536
+    regression_test.go:169: paired actual mode=delta pair=2 arm=0 cpu=78198000 wall=65062872 alloc=53055048 fetched=15982128 records=4536
+    regression_test.go:169: paired actual mode=delta pair=2 arm=1 cpu=1130000 wall=1127543 alloc=2018544 fetched=317746 records=35
+    regression_test.go:169: paired actual mode=delta pair=3 arm=1 cpu=1230000 wall=1228075 alloc=1748208 fetched=317746 records=35
+    regression_test.go:169: paired actual mode=delta pair=3 arm=0 cpu=89157000 wall=74084554 alloc=52784728 fetched=15982128 records=4536
+    regression_test.go:234: actual mode=delta shape=cold requests=64 logical-output=262144 fetched-decoded=2432285 records=271 stock-full-sample-bytes=7991064 stock-full-sample-records=2268
+    regression_test.go:234: actual mode=delta shape=warm requests=64 logical-output=262144 fetched-decoded=2432285 records=271 stock-full-sample-bytes=0 stock-full-sample-records=0
+=== RUN   TestBacklogNativeGitPhysicalRange2059/2054/ref-delta
+    regression_test.go:98: actual mode=ref-delta objects=565 delta=207 pack=1984183 whole-physical-decoded=2004125 whole-records=567
+    regression_test.go:169: paired actual mode=ref-delta pair=0 arm=0 cpu=135900000 wall=108965987 alloc=53329912 fetched=16033000 records=4536
+    regression_test.go:169: paired actual mode=ref-delta pair=0 arm=1 cpu=2415000 wall=2398275 alloc=2119320 fetched=343428 records=32
+    regression_test.go:169: paired actual mode=ref-delta pair=1 arm=1 cpu=1360000 wall=1357281 alloc=2119320 fetched=343428 records=32
+    regression_test.go:169: paired actual mode=ref-delta pair=1 arm=0 cpu=152322000 wall=117019780 alloc=53600264 fetched=16033000 records=4536
+    regression_test.go:169: paired actual mode=ref-delta pair=2 arm=0 cpu=126526000 wall=100882083 alloc=53059592 fetched=16033000 records=4536
+    regression_test.go:169: paired actual mode=ref-delta pair=2 arm=1 cpu=1169000 wall=1167454 alloc=1848984 fetched=343428 records=32
+    regression_test.go:169: paired actual mode=ref-delta pair=3 arm=1 cpu=1052000 wall=1049045 alloc=2119320 fetched=343428 records=32
+    regression_test.go:169: paired actual mode=ref-delta pair=3 arm=0 cpu=105953000 wall=84065338 alloc=53329960 fetched=16033000 records=4536
+    regression_test.go:234: actual mode=ref-delta shape=cold requests=64 logical-output=262144 fetched-decoded=2728082 records=253 stock-full-sample-bytes=8016500 stock-full-sample-records=2268
+    regression_test.go:234: actual mode=ref-delta shape=warm requests=64 logical-output=262144 fetched-decoded=2728082 records=253 stock-full-sample-bytes=0 stock-full-sample-records=0
+--- PASS: TestBacklogNativeGitPhysicalRange2059 (8.91s)
+    --- PASS: TestBacklogNativeGitPhysicalRange2059/2053 (3.77s)
+        --- PASS: TestBacklogNativeGitPhysicalRange2059/2053/no-delta (1.67s)
+        --- PASS: TestBacklogNativeGitPhysicalRange2059/2053/delta (1.33s)
+        --- PASS: TestBacklogNativeGitPhysicalRange2059/2053/ref-delta (0.74s)
+    --- PASS: TestBacklogNativeGitPhysicalRange2059/2054 (5.13s)
+        --- PASS: TestBacklogNativeGitPhysicalRange2059/2054/no-delta (2.46s)
+        --- PASS: TestBacklogNativeGitPhysicalRange2059/2054/delta (0.66s)
+        --- PASS: TestBacklogNativeGitPhysicalRange2059/2054/ref-delta (2.01s)
+PASS

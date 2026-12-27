@@ -1,0 +1,195 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131874,6 +131874,16 @@
+ // repRangeReader returns the kind's native decoder of [off, off+n), or nil when it has none for that range.
+ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
+ 	switch c.Rep.Kind {
++	case repKindGit:
++		if n <= 64<<20 {
++			spans, ok, err := gitPhysicalRangePlan(c, off, n)
++			if err != nil {
++				return nil, err
++			}
++			if ok {
++				return func(w io.Writer) error { return gitPhysicalReadRange(c, spans, off, n, w) }, nil
++			}
++		}
+ 	case repKindSQLite:
+ 		return func(w io.Writer) error { return sqliteReadRange(c, off, n, w) }, nil
+ 	case repKindCAR:
+@@ -134435,6 +134445,166 @@
+ 	return meta, out, nil
+ }
+ 
++type gitPhysicalReadSpan struct {
++	off, n  int64
++	id      [32]byte
++	literal []byte
++}
++
++func gitPhysicalRangePlan(c *repCall, off, n int64) ([]gitPhysicalReadSpan, bool, error) {
++	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
++		return nil, false, nil
++	}
++	meta, pieces, err := gitTable(c)
++	if err != nil {
++		return nil, false, err
++	}
++	m := &repGTmreader{b: meta}
++	if m.byte() != repGTmetaMagic {
++		return nil, false, repGTcorrupt("recipe magic")
++	}
++	algo := repGTAlgo(m.byte())
++	if algo != repGTSHA1 && algo != repGTSHA256 {
++		return nil, false, repGTcorrupt("recipe algo")
++	}
++	ver, count := m.uv(3), m.uv(1<<32)
++	if m.err != nil {
++		return nil, false, m.err
++	}
++	if ver < 2 || count > uint64(len(pieces)) {
++		return nil, false, repGTcorrupt("recipe version/count")
++	}
++	end := c.Rep.Size - int64(algo.Size())
++	if end < 12 {
++		return nil, false, repGTcorrupt("physical pack size")
++	}
++	// The original whole decoder computes the trailer over every byte.
++	// Do not generate it from a partial read.
++	if off > end || n > end-off {
++		return nil, false, nil
++	}
++	sizes := make(map[[32]byte]int64, len(pieces))
++	for _, pc := range pieces {
++		if prior, ok := sizes[pc.sha]; ok && prior != pc.size {
++			return nil, false, nil
++		}
++		sizes[pc.sha] = pc.size
++	}
++	var spans []gitPhysicalReadSpan
++	add := func(pos, sz int64, id [32]byte, literal []byte) {
++		if sz <= 0 || pos >= off+n || pos+sz <= off {
++			return
++		}
++		if literal != nil {
++			literal = append([]byte(nil), literal...)
++		}
++		spans = append(spans, gitPhysicalReadSpan{pos, sz, id, literal})
++	}
++	var hdr [12]byte
++	copy(hdr[:], "PACK")
++	binary.BigEndian.PutUint32(hdr[4:], uint32(ver))
++	binary.BigEndian.PutUint32(hdr[8:], uint32(count))
++	add(0, 12, [32]byte{}, hdr[:])
++	pos := int64(12)
++	pi := 0
++	offsets := make([]int64, 0, min(count, 1<<20))
++	for i := uint64(0); i < count; i++ {
++		b := m.byte()
++		kind, mode, zc := b&7, int(b>>3)&1, (b>>4)&7
++		if zc == 7 {
++			_ = m.take(2)
++		} else if zc >= 4 {
++			return nil, false, repGTcorrupt("zlib header code")
++		}
++		var base []byte
++		var baseScratch [32]byte
++		switch kind {
++		case 1, 2, 3, 4:
++		case repGTofsDelta:
++			d := m.uv(i)
++			if m.err != nil {
++				return nil, false, m.err
++			}
++			if d == 0 || d > i {
++				return nil, false, repGTcorrupt("OFS distance")
++			}
++			base = repGTencodeOfs(baseScratch[:0], uint64(pos-offsets[i-d]))
++		case repGTrefDelta:
++			base = m.take(algo.Size())
++		default:
++			return nil, false, repGTcorrupt("entry kind")
++		}
++		if m.err != nil {
++			return nil, false, m.err
++		}
++		if mode != repGTModeZ {
++			return nil, false, nil
++		}
++		size := int64(m.uv(1 << 40))
++		nz := int(m.uv(1 << 20))
++		if m.err != nil {
++			return nil, false, m.err
++		}
++		if nz == 0 || nz > len(pieces)-pi {
++			return nil, false, repGTcorrupt("recipe pieces exhausted")
++		}
++		var scratch [48]byte
++		eh := append(repGTencodeEntryHeader(scratch[:0], kind, size), base...)
++		if int64(len(eh)) > end-pos {
++			return nil, false, repGTcorrupt("header size")
++		}
++		offsets = append(offsets, pos)
++		add(pos, int64(len(eh)), [32]byte{}, eh)
++		pos += int64(len(eh))
++		var total int64
++		for _, pc := range pieces[pi : pi+nz] {
++			if pc.size < 0 || pc.size > 64<<20-total || pc.size > end-pos {
++				return nil, false, repGTcorrupt("compressed entry size")
++			}
++			add(pos, pc.size, pc.sha, nil)
++			pos += pc.size
++			total += pc.size
++		}
++		pi += nz
++	}
++	if m.err != nil {
++		return nil, false, m.err
++	}
++	if pi != len(pieces) || m.pos != len(m.b) || pos != end {
++		return nil, false, repGTcorrupt("complete pre-checksum geometry")
++	}
++	return spans, true, nil
++}
++
++func gitPhysicalReadRange(c *repCall, spans []gitPhysicalReadSpan, off, n int64, w io.Writer) error {
++	for _, q := range spans {
++		lo, hi := max(off, q.off), min(off+n, q.off+q.n)
++		if lo >= hi {
++			continue
++		}
++		b := q.literal
++		if b == nil {
++			var err error
++			b, err = c.getExact(q.id, q.n)
++			if err != nil {
++				return err
++			}
++		}
++		if int64(len(b)) != q.n {
++			return repGTcorrupt("exact span length")
++		}
++		part := b[lo-q.off : hi-q.off]
++		wrote, err := w.Write(part)
++		if err != nil {
++			return err
++		}
++		if wrote != len(part) {
++			return io.ErrShortWrite
++		}
++	}
++	return nil
++}
++
+ type gitDecoder struct{}
+ 
+ func (gitDecoder) Decode(c *repCall) error {
+@@ -157445,7 +157615,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "1a93558d33308d80758c4994103c4bc079c73c0b30fefa78bbd0ca29688fc808"
+ 
+ // END rgProducerSource
+ 
