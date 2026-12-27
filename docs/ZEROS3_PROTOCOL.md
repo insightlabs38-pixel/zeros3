@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 4, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "checkpoint_groups": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "packages": 1, "checkpoint_groups": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1620,6 +1620,34 @@ Positions count the rank's share. Every sample's bytes are checked against its I
 The root is the SHA-256 of `"zeros3-corpus 1\n"`, `"split "` and the split as JSON without HTML escapes, `"\n"`, then for each page `"page " SHA-256 " " samples "\n"`. A sample's ID is the SHA-256 of `"zeros3-sample 1\n"` and, for each part
 in byte order of names, `name "\n" length "\n" bytes`. The global order sorts by the first 8 bytes, big-endian, of SHA-256(`"zeros3-order 1\0" seed "\0" epoch "\0" ID-hex`), ties by canonical place; `window` sorts pages
 by the same key of `"page\0"` and their first ID, and samples within each run of `window` pages. A split by hash puts a sample at SHA-256(`"zeros3-split\0" seed "\0" ID-hex`) modulo the sum of weights.
+
+## Package sets
+
+`"packages": 1` announces `/_zeros3/v1/packages` ([operations](./OPERATIONS.md#package-sets-go-modules-and-python-packages-for-builds-without-the-internet); section 16zj7). A set is a file tree; each generation has
+`packages.json` (the head), `go/ESCAPED-MODULE/@v/ESCAPED-VERSION.mod|.zip|.info` and `@v/list` (Go's module proxy protocol, escaped as the go command escapes), `pypi/files/NAME` and `NAME.metadata` (PEP 658),
+`pypi/simple/[PROJECT/]index.html` (PEP 503, repository version 1.1), `zeros3/locks/NAME` and `zeros3/statement.json`. Not served below an owner's address.
+
+`POST` builds the next generation:
+
+```json
+{"packages_version": 1, "tree": "UUID", "create": false, "expect": 0, "fresh": false, "sources": [{"tree": "UUID", "generation": 3, "prefix": "cache/download"}],
+ "locks": [{"name": "app.sum", "ecosystem": "go", "data": "BASE64"}], "unlock": ["old.sum"], "remove": ["go:example.com/a@v1.0.0", "pypi:numpy@2.2.0"],
+ "only_locked": true, "prune": false, "parents": [{"tree": "UUID", "generation": 2}], "derivation": {"by": "ci"}, "plan": false}
+```
+
+A source is a tree (or a host directory, only for a build in the process that opened the store). The answer has `status` (`committed`, `unchanged`, `planned`, `incomplete` with `plan`), `generation`, `base`, `commitment`, `root`,
+`members`, `files`, `bytes`, `locks`, `members_added`, `members_extended`, `members_removed`, `files_same`, `files_same_unread` (known equal by their extents), `files_read`, `bytes_read`, `files_taken`, `bytes_taken`,
+`files_skipped`, `files_ignored`, `bytes_written`, `missing`, `conditional`. 409 `PackageSetConflict`: a version with other bytes, a lock whose hash a file does not have, a closure that is not complete (nothing is committed);
+409 `VolumeConflict`: `expect` is not the head, or another build came first.
+
+- `GET /show?tree=UUID[&generation=G][&members=1]`, `GET /verify?...` (`ok`, `root`, `bad`: every file, METADATA, page, lock and the statement against the head), `GET /diff?tree=&generation=&with=&with_generation=`
+  (`added`, `removed`, `changed`, `locks_added|removed|changed`, `bytes_added`).
+- `GET /export?tree=UUID[&generation=G][&lock=NAME]`: a tar, `packages.json` first, then every file by path. With `lock` it is that lock's closure (its files, their versions' `.info` and their wheels' metadata) as a set
+  of its own: one lock, the generation as parent with `relation` `selected`, its own root. Each file's bytes are compared with the head before the last of them is sent; a tar that breaks off is cut, not ended.
+
+The root is the SHA-256 of `"zeros3-packages 1\n"`, then for each member in order of ecosystem, name and version `"member " ECOSYSTEM " " NAME " " VERSION "\n"` and for each of its files in order of paths
+`"file " PATH " " KIND " " SIZE " " SHA-256 "\n"`, then for each lock in order of names `"lock " NAME " " SHA-256 "\n"`. A Go member's name is its module path, a Python member's its PEP 503 normalized name.
+Kinds: `zip`, `mod`, `info`, `wheel`, `sdist`, `metadata`. `h1` is golang.org/x/mod/sumdb/dirhash.Hash1 of the zip's files, or of `go.mod` alone.
 
 ## Histories: a scope with its versions
 

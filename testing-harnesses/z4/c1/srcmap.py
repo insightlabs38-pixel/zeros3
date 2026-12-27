@@ -117,6 +117,7 @@ ents = [
  ("Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)", "// 16zj4. Tables that move"),
  ("Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)", "// 16zj5. Training corpora"),
  ("Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)", "// 16zj6. Experiments"),
+ ("Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)", "// 16zj7. Package sets"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),

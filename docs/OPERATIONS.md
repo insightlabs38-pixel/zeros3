@@ -2704,6 +2704,31 @@ go vet ./...
   Bundles, archives and `transfer` work as for any tree. `zeros3 gocache status -tree $ID` shows what a generation offers.
 - Downloads are compressed on links below 200 Mbit/s (measured; `-wire-link-mbit` sets it), results that are sent always.
 
+## Package sets: Go modules and Python packages for builds without the internet
+
+A set holds the exact files that jobs' locks name, for go and pip on hosts that may not reach a registry (section 16zj7):
+
+```bash
+SET=$(uuidgen)                                                        # any new UUID names the set
+zeros3 packages build -store D -only-locked -lock app=go.sum -lock py=requirements.txt $SET "$(go env GOMODCACHE)/cache/download" ./wheelhouse
+zeros3 packages export -store D -lock app -out /mnt/offline $SET      # then: GOPROXY=file:///mnt/offline/go GOSUMDB=off go build ./...
+zeros3 packages serve -endpoint "$URL" -lock py $SET &                  # pip install --require-hashes -r requirements.txt --index-url http://127.0.0.1:8070/simple/
+```
+
+- **A lock is go.sum, or requirements pinned with `==` and `--hash`** (what `pip-compile --generate-hashes` or `uv pip compile --generate-hashes` write). A build
+  commits only if every file of every lock of the set is there with that hash; otherwise it lists what is missing and changes nothing. `-plan` lists without trying.
+  A requirement under a marker the set lacks (`; sys_platform == "win32"`) is reported as conditional, not missing. The set solves nothing: the lock is the closure.
+- **A version never changes.** Other bytes under a version the set has, or two sources that disagree, are refused. `-remove go:PATH@V` and `-unlock NAME` take things out;
+  `-prune` drops members no lock names. A build that changes no member and no lock commits nothing.
+- Sources: GOMODCACHE or any directory in Go's proxy layout, wheels and `.tar.gz` source distributions anywhere below a directory, a tree, an earlier set. Over `-endpoint`, sync the
+  directory into a tree first (`zeros3 tree sync -endpoint "$URL" DIR STAGE`) and build from `tree:STAGE`: then only what changed is read again. `-only-locked` takes from a large cache only what the locks name.
+- **Every file is read when it is taken**: SHA-256, the h1 of go.sum recomputed from the zip and go.mod, module paths, a wheel's METADATA against its name. Signatures, the Go checksum database and whether
+  anything builds are **not** checked; `zeros3/statement.json` (an in-toto Statement, unsigned) says so. Sign it with your own tooling if a signature is wanted.
+- An export or a generation as files needs no ZeroS3: `go/` is a GOPROXY directory, `pypi/simple/` a PEP 503 index with hashes and PEP 658 metadata. `zeros3 packages check DIR` checks such a directory
+  by itself, `verify` a generation in the store. `-lock NAME` exports or serves that lock's closure only, as a set of its own with its own root.
+- `serve` has no users and listens on loopback (`-addr`). It answers `/go/` (module proxy protocol), `/simple/` (HTML, or PEP 691 JSON when asked) and `/files/`, compares every byte with the head
+  before the last of a file leaves, and breaks the download off otherwise. Generations are tree generations: retention, bundles, `transfer`, captures and archives carry them.
+
 ## Container images
 
 One registry on a running server, for docker, containerd, podman, skopeo, crane and other clients of the OCI distribution API:

@@ -1,0 +1,23 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/spf13/cobra"
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+)
+
+func main() {
+	c := prometheus.NewCounter(prometheus.CounterOpts{Name: "hits"})
+	prometheus.MustRegister(c)
+	cmd := &cobra.Command{Use: "app", Run: func(*cobra.Command, []string) {
+		c.Inc()
+		fmt.Println(cases.Title(language.English).String("served"), promhttp.Handler() != nil)
+	}}
+	_ = http.ListenAndServe
+	cmd.Execute()
+}
