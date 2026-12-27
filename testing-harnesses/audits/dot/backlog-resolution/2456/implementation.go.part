@@ -1,0 +1,79 @@
+// RecoveryPoolDeclaration records semantic pool placement intent, not
+// runtime endpoints, credentials, catalog sequence or observed copies.
+type RecoveryPoolDeclaration struct{
+ ID string `json:"id"`
+ Name string `json:"name"`
+ Home string `json:"home"`
+ Copies int `json:"copies"`
+ Slack int `json:"slack_percent"`
+ Members []RecoveryPoolMember `json:"members"`
+ Lineages []RecoveryPoolLineage `json:"lineages"`
+}
+type RecoveryPoolMember struct{
+ Name string `json:"name"`
+ StoreID string `json:"store_id"`
+ Domain string `json:"domain"`
+ Capacity int64 `json:"capacity,omitempty"`
+ State string `json:"state,omitempty"`
+}
+type RecoveryPoolRoot struct{
+ Name string `json:"name"`
+ Parts []PoolPart `json:"parts"`
+ Drop bool `json:"drop,omitempty"`
+}
+type RecoveryPoolLineage struct{
+ Name string `json:"name"`
+ Members []string `json:"members"`
+ Roots []RecoveryPoolRoot `json:"roots"`
+}
+func recoveryPoolProjection(c *PoolCatalog)RecoveryPoolDeclaration{
+ p:=RecoveryPoolDeclaration{ID:c.ID,Name:c.Name,Home:c.Home,Copies:c.Copies,Slack:c.Slack}
+ for _,m:=range c.Members{p.Members=append(p.Members,RecoveryPoolMember{Name:m.Name,StoreID:m.StoreID,Domain:m.Domain,Capacity:m.Capacity,State:m.State})}
+ slices.SortFunc(p.Members,func(a,b RecoveryPoolMember)int{return strings.Compare(a.Name,b.Name)})
+ for _,l:=range c.Lineages{
+  x:=RecoveryPoolLineage{Name:l.Name,Members:slices.Clone(l.Members)};slices.Sort(x.Members)
+  for _,r:=range l.Roots{x.Roots=append(x.Roots,RecoveryPoolRoot{Name:r.Name,Parts:slices.Clone(r.Parts),Drop:r.Drop})}
+  p.Lineages=append(p.Lineages,x)
+ }
+ slices.SortFunc(p.Lineages,func(a,b RecoveryPoolLineage)int{return strings.Compare(a.Name,b.Name)})
+ return p
+}
+func recoveryValidatePools(store string,ps []RecoveryPoolDeclaration)error{
+ for i,p:=range ps{
+  if !validSnapshotUUID(p.ID)||p.Name==""||p.Copies<1||p.Slack<0||len(p.Members)>poolMembersMax||i>0&&ps[i-1].ID>=p.ID{return recErr("invalid or duplicate pool declaration")}
+  members,stores:=map[string]bool{},map[string]bool{}
+  for j,m:=range p.Members{
+   if !validBuildJob(m.Name)||!validSnapshotUUID(m.StoreID)||m.Domain==""||m.Capacity<0||m.State!=""&&m.State!="draining"&&m.State!="lost"||stores[m.StoreID]||j>0&&p.Members[j-1].Name>=m.Name{return recErr("invalid pool declaration member")}
+   members[m.Name],stores[m.StoreID]=true,true
+  }
+  if !members[p.Home]||!stores[store]{return recErr("pool declaration is unrelated to the planned store or lacks its home")}
+  seen:=map[string]bool{}
+  for j,l:=range p.Lineages{
+   if l.Name==""||seen[l.Name]||j>0&&p.Lineages[j-1].Name>=l.Name{return recErr("invalid pool declaration lineage")}
+   seen[l.Name]=true
+   for k,m:=range l.Members{if !members[m]||k>0&&l.Members[k-1]>=m{return recErr("invalid pool declaration placement")}}
+   for _,r:=range l.Roots{
+    if r.Name==""||seen[r.Name]||len(r.Parts)==0{return recErr("invalid pool declaration root")}
+    seen[r.Name]=true
+    for _,part:=range r.Parts{if !part.valid()||part.Commitment!=strings.ToLower(part.Commitment){return recErr("invalid pool declaration part")}}
+   }
+  }
+ }
+ return nil
+}
+func recoveryPoolFiles(store string,files []string)(ps []RecoveryPoolDeclaration,err error){
+ var total int64
+ for _,file:=range files{
+  b,err:=readBoundedFile(file,recoveryMaxBytes-total);if err!=nil{return nil,err};total+=int64(len(b))
+  var c PoolCatalog
+  d:=json.NewDecoder(bytes.NewReader(b));d.DisallowUnknownFields()
+  if err=d.Decode(&c);err!=nil{return nil,err}
+  var extra json.RawMessage;if err=d.Decode(&extra);err!=io.EOF{return nil,recErr("pool catalog has trailing data")}
+  if c.Format!=poolFormat||c.Version!=poolVersion{return nil,recErr("unsupported pool catalog")}
+  if err=c.check();err!=nil{return nil,err}
+  ps=append(ps,recoveryPoolProjection(&c))
+ }
+ slices.SortFunc(ps,func(a,b RecoveryPoolDeclaration)int{return strings.Compare(a.ID,b.ID)})
+ if err=recoveryValidatePools(store,ps);err!=nil{return nil,err}
+ return ps,nil
+}

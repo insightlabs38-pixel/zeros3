@@ -1,0 +1,326 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "b58db209066d9325abe873506b8bc7d8099929ba636c56bfc253a5810b8eefc3"
+ 
+ // END rgProducerSource
+ 
+@@ -286060,6 +286060,281 @@
+ 
+ // ---- the command ----
+ 
++// RecoverySelection prices a dependency-closed catalog selection, not data verification.
++type RecoverySelection struct {
++	Plan       string   `json:"plan_sha256"`
++	Mode       string   `json:"mode"`
++	Exact      bool     `json:"exact"`
++	Budget     int64    `json:"budget_bytes"`
++	Activation int64    `json:"activation_bytes_per_source"`
++	Cost       int64    `json:"estimated_cost_bytes"`
++	Files      []string `json:"files"`
++	IDs        []string `json:"source_ids"`
++	Covered    []string `json:"catalog_covered"`
++	Uncovered  []string `json:"uncovered"`
++	Unusable   []string `json:"unusable_source_ids,omitempty"`
++}
++type recoverySelectionSource struct {
++	id, path string
++	bytes    int64
++	deps     []string
++	claims   map[string]string
++	catalog  [][2]string
++	roots    []string
++}
++
++// recoverySelectionRead uses actual archive identity and native typed-root record proof;
++// history and snapshot coverage here are only catalog declarations.
++func recoverySelectionRead(path string) (x recoverySelectionSource, err error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return x, err
++	}
++	defer f.Close()
++	st, err := f.Stat()
++	if err != nil {
++		return x, err
++	}
++	a, err := openArchive(f, st.Size(), path)
++	if err != nil {
++		return x, err
++	}
++	x = recoverySelectionSource{id: hex.EncodeToString(a.id[:]), path: path, bytes: st.Size(), deps: slices.Clone(a.hdr.Bases), claims: map[string]string{}}
++	for _, r := range a.hdr.Roots {
++		var name, sum string
++		switch r.Kind {
++		case "tree", "volume":
++			if r.Record == nil || *r.Record >= a.hdr.Records {
++				return x, recErr("%s: absent native root", path)
++			}
++			b, err := a.record(int(*r.Record))
++			if err != nil {
++				return x, err
++			}
++			k := volumeKind
++			if r.Kind == "tree" {
++				k = fileTreeKind
++			}
++			v, err := parseBundleRoot(k, b)
++			if err != nil || v.id != r.ID || v.gen != r.Generation {
++				return x, recErr("%s: invalid native root %s", path, r.ID)
++			}
++			name = fmt.Sprintf("%s:%s@%d", r.Kind, r.ID, r.Generation)
++			sum = hex.EncodeToString(v.commit[:])
++		case "snapshot":
++			name, sum = "snapshot:"+r.ID, r.Descriptor
++		case "history":
++			if r.Prefix != "" {
++				continue
++			}
++			name, sum = "bucket:"+r.Bucket, r.State
++		default:
++			return x, recErr("%s: unsupported root kind %s", path, r.Kind)
++		}
++		if _, err := decodeHexSHA256(sum); err != nil {
++			return x, recErr("%s: invalid catalog commitment %s", path, name)
++		}
++		if !strings.HasPrefix(name, "bucket:") {
++			if old, ok := x.claims[name]; ok && old != sum {
++				return x, recErr("%s: inconsistent root %s", path, name)
++			}
++			x.claims[name] = sum
++		}
++		x.catalog = append(x.catalog, [2]string{name, sum})
++	}
++	return x, nil
++}
++func recoverySelect(p *RecoveryPlan, files []string, budget, activation int64) (out RecoverySelection, err error) {
++	out = RecoverySelection{Plan: p.Sum, Mode: "catalog-only", Budget: budget, Activation: activation, Files: []string{}, IDs: []string{}, Covered: []string{}, Uncovered: []string{}}
++	if budget < 0 || activation < 0 {
++		return out, recErr("negative selection budget or activation cost")
++	}
++	want := map[string]string{}
++	for i := range p.Roots {
++		r := &p.Roots[i]
++		n := r.name()
++		if _, ok := want[n]; ok {
++			return out, recErr("duplicate plan root %s", n)
++		}
++		want[n] = r.Commitment
++	}
++	paths := slices.Clone(files)
++	slices.Sort(paths)
++	paths = slices.Compact(paths)
++	var src []recoverySelectionSource
++	index := map[string]int{}
++	for _, path := range paths {
++		x, e := recoverySelectionRead(path)
++		if e != nil {
++			return out, e
++		}
++		if _, ok := index[x.id]; ok {
++			continue
++		}
++		if x.bytes > math.MaxInt64-activation {
++			return out, recErr("source cost overflows for %s", x.id)
++		}
++		x.bytes += activation
++		for _, v := range x.catalog {
++			if want[v[0]] == v[1] {
++				x.roots = append(x.roots, v[0])
++			}
++		}
++		slices.Sort(x.roots)
++		x.roots = slices.Compact(x.roots)
++		index[x.id] = len(src)
++		src = append(src, x)
++	}
++	// Topological closure per source; missing bases and cycles make a source unavailable.
++	closures := make([][]int, len(src))
++	valid := make([]bool, len(src))
++	for i := range src {
++		state := make([]uint8, len(src))
++		var order []int
++		var visit func(int) bool
++		visit = func(j int) bool {
++			if state[j] == 1 {
++				return false
++			}
++			if state[j] == 2 {
++				return true
++			}
++			state[j] = 1
++			for _, id := range src[j].deps {
++				k, ok := index[id]
++				if !ok || !visit(k) {
++					return false
++				}
++			}
++			state[j] = 2
++			order = append(order, j)
++			return true
++		}
++		if visit(i) {
++			valid[i] = true
++			closures[i] = order
++		} else {
++			out.Unusable = append(out.Unusable, src[i].id)
++		}
++	}
++	// Evaluate real closure once, rejecting conflicting versions under the same root identity.
++	// A history's current bucket differs legitimately from another history; only simultaneous
++	// incompatible typed/snapshot root claims are a conflict in archive view.
++	evaluate := func(sel []bool) (int, int64, map[string]bool, bool) {
++		cost := int64(0)
++		covered := map[string]bool{}
++		claims := map[string]string{}
++		for i, yes := range sel {
++			if !yes {
++				continue
++			}
++			if !valid[i] || src[i].bytes > budget-cost {
++				return 0, 0, nil, false
++			}
++			cost += src[i].bytes
++			for _, j := range closures[i] {
++				if !sel[j] {
++					return 0, 0, nil, false
++				}
++			}
++			for n, v := range src[i].claims {
++				if strings.HasPrefix(n, "bucket:") {
++					continue
++				}
++				if old, ok := claims[n]; ok && old != v {
++					return 0, 0, nil, false
++				}
++				claims[n] = v
++			}
++			for _, n := range src[i].roots {
++				covered[n] = true
++			}
++		}
++		return len(covered), cost, covered, true
++	}
++	best := make([]bool, len(src))
++	bc, bp := 0, int64(0)
++	work := int64(max(1, len(src)))
++	for _, x := range src {
++		work += int64(len(x.catalog) + len(x.deps))
++	}
++	// Cap exhaustive *algorithm work*, never the number of usable input sources.
++	// Larger inventories are still considered with deterministic closure-aware greedy.
++	out.Exact = len(src) < 20 && work <= 4_000_000/int64(uint64(1)<<uint(len(src)))
++	if out.Exact {
++		trial := make([]bool, len(src))
++		for mask := uint64(1); mask < uint64(1)<<uint(len(src)); mask++ {
++			for i := range trial {
++				trial[i] = mask&(uint64(1)<<uint(i)) != 0
++			}
++			n, c, _, ok := evaluate(trial)
++			if ok && (n > bc || n == bc && c < bp) {
++				copy(best, trial)
++				bc, bp = n, c
++			}
++		}
++	} else {
++		for {
++			var pick []bool
++			score := -1.0
++			pn, pc := bc, bp
++			for i := range src {
++				if best[i] || !valid[i] {
++					continue
++				}
++				trial := slices.Clone(best)
++				for _, j := range closures[i] {
++					trial[j] = true
++				}
++				n, c, _, ok := evaluate(trial)
++				if !ok || n <= bc {
++					continue
++				}
++				value := float64(n-bc) / float64(max(int64(1), c-bp))
++				if value > score || value == score && (n > pn || n == pn && c < pc) {
++					pick, score, pn, pc = trial, value, n, c
++				}
++			}
++			if pick == nil {
++				break
++			}
++			best, bc, bp = pick, pn, pc
++		}
++	}
++	_, total, covered, _ := evaluate(best)
++	out.Cost = total
++	seen := map[int]bool{}
++	for i, yes := range best {
++		if !yes {
++			continue
++		}
++		for _, j := range closures[i] {
++			if !seen[j] {
++				seen[j] = true
++				out.Files = append(out.Files, src[j].path)
++				out.IDs = append(out.IDs, src[j].id)
++			}
++		}
++	}
++	// Native selected catalog open checks dependency availability and view metadata; it
++	// does not read all payload bytes or certify restoration, as the mode explicitly says.
++	if len(out.Files) > 0 {
++		v, e := openBundles(out.Files, false)
++		if e != nil {
++			return out, e
++		}
++		closeBundles(v)
++	}
++	for _, n := range slices.Sorted(maps.Keys(want)) {
++		if covered[n] {
++			out.Covered = append(out.Covered, n)
++		} else {
++			out.Uncovered = append(out.Uncovered, n)
++		}
++	}
++	return out, nil
++}
++
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+   plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+@@ -286068,6 +286343,7 @@
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+   check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings
++  select -plan PLAN -budget-bytes N [-activation-bytes N] ARCHIVE...  estimate catalog coverage under a dependency-closed cost budget
+   discard -store NEW     remove what a run that did not finish left in NEW.recovering`
+ 
+ func runRecoveryCmd(args []string) {
+@@ -286087,6 +286363,8 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
++	budget := f.Int64("budget-bytes", -1, "")
++	activation := f.Int64("activation-bytes", 0, "")
+ 	var domains, protect stringsFlag
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+@@ -286115,6 +286393,15 @@
+ 		c, err := runRecovery(*plan, *dir, recoveryOptions{Archives: f.Args(), Domains: domains, Protect: protect, Unprotected: *unprotected})
+ 		volPrint(c)
+ 		fail(err)
++	case "select":
++		if *plan == "" || *dir != "" || *out != "" || *budget < 0 || *activation < 0 || len(domains) > 0 || len(protect) > 0 || *unprotected {
++			usage()
++		}
++		p, err := readRecoveryPlan(*plan)
++		fail(err)
++		r, err := recoverySelect(p, f.Args(), *budget, *activation)
++		fail(err)
++		volPrint(r)
+ 	case "discard":
+ 		if *dir == "" || *plan != "" || f.NArg() > 0 {
+ 			usage()
