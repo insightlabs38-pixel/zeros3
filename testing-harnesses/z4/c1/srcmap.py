@@ -110,6 +110,7 @@ ents = [
  ("Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)", "// 16zf2. Action caches"),
  ("Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)", "// 16zg. Disk image histories"),
  ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zh. Ordered streams"),
+ ("State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)", "// 16zh2. State of a stream"),
  ("Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)", "// 16zi. Generations read from afar"),
  ("Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)", "// 16zi2. Grouped reads"),
  ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),

@@ -2851,6 +2851,31 @@ zeros3 stream read s3://logs/app > app.log                                      
 - Reading needs only ranged GETs. A ZeroS3 server also takes many ranges in one request and compresses them for a reader that is far away or gets
   them slowly (`-wire`).
 
+### State of a stream
+
+A state keeps what a stream says per key, without reading the stream again (`zeros3 stream state`, DF225):
+
+```bash
+zeros3 stream state build -kind latest -key repo.name -value type -id id s3://logs/events     # repo -> its last event
+zeros3 stream state build -kind window -width 1m -lateness 10s -key type -value size -id id per-minute s3://logs/events
+zeros3 stream state get -key torvalds/linux latest s3://logs/events                            # JSON lines
+zeros3 stream state get -from 2026-12-01T10:00:00Z -to 2026-12-01T11:00:00Z per-minute s3://logs/events
+```
+
+- **What it is.** `latest`: per key the last record in the stream, or with `-order time` the one with the latest event time (the later
+  in the stream among equal times); a record whose `-op` field says `delete` wins the same way and hides the key (`get -deleted` shows it).
+  `window`: per tumbling window of event time and key, records, numeric values, and their exact decimal sum, least and greatest.
+  Every value names the offset of the record that made it. Records are the lines the stream's rule dates.
+- **Duplicates.** With `-id`, a record whose id a record before it had (in the whole prefix the state read) changes nothing and is counted.
+  That is the only "once": a producer that sends a line twice is covered, a reader of the stream is not.
+- **Late records.** By default a late record goes into its window, which is reopened. With `-lateness D` it is counted as late in its
+  window instead, when it is more than D older than the latest time before it in the stream; nothing is dropped unseen.
+- **Generations.** Each `build` reads only what the stream gained since and commits a generation: its end, the SHA-256 of every byte
+  read, the counts. `get -generation N` reads a kept one as it was; `retain -keep N` drops older ones and their runs.
+- **Rebuild.** `verify` reads every run and, while the stream still holds the prefix, builds the state again in memory and compares every
+  entry. A state does not pin the stream: if retention drops bytes it has not read, `build` refuses, and `-skip-gap` goes on and counts them.
+- One builder at a time; a second one fails with a conflict and leaves nothing. Builds may run while the stream is appended to.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.

@@ -1140,6 +1140,20 @@ lines is the only identity; times and series are read out of them by a declared 
   (`stream verify` does).
 - Retention commits the new start first, deletes objects next and rewrites the catalog last; each step can be repeated.
 
+### State of a stream
+
+A state (section 16zh2, DF225) is a pure function of an exact prefix of a stream, stored beside it as ordinary objects by its
+client: a catalog of generations and immutable runs of sorted entries. No store format is new.
+
+- A build reads the suffix since the last generation through the stream's verified read path, and writes one run of what changed;
+  values of a key merge (latest: by stream or time order; windows: sums of counts and exact decimals), so it needs nothing of older runs
+  but the ids of records, looked up by a Golomb-coded set per run and the block it points at.
+- Runs within a factor of two in size are merged, so an entry is written O(log n) times (as differential dataflow's arrangements);
+  a run is named by the generation that wrote it and its SHA-256, so retention can delete any run of a generation up to the newest that no
+  kept one names, also those of builds that lost a race.
+- The SHA-256 of the source bytes is carried by its hash state from generation to generation, so a generation names its exact prefix
+  without reading it again, and `verify` can rebuild and compare.
+
 ## Portable bundles
 
 Portable bundles contain logical storage state, never physical pack/tier state.

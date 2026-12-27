@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -566,4 +568,138 @@ func TestDF225StateLifecycle(t *testing.T) {
 	}
 	check(c, g, [][]byte{data[:stateEnd], data[res.Start:]}, []int64{0, res.Start})
 	t.Logf("%d builds beside appends, %d generations, %d runs deleted", len(built), cat.last, r.RunsDeleted)
+}
+
+// Edges the random lines rarely meet: a record exactly at the lateness bound, a late record of a key in a newer run than
+// the key's winner (merged), negative times, a value with an exponent, a delete that a late record must not undo.
+func TestDF225StateEdges(t *testing.T) {
+	ctx := context.Background()
+	l := newDF177Lab(t)
+	cfg := df225Config()
+	lines := func(s ...string) []byte { return []byte(strings.Join(s, "\n") + "\n") }
+	first := lines(
+		`{"t":1000000,"k":"a","id":"1","op":"put","v":"5"}`,
+		`{"t":-1,"k":"neg","id":"2","op":"put","v":"1.5e2"}`,
+		`{"t":-60000001,"k":"neg","id":"3","op":"put","v":"-0.25"}`, // late, in the window before -60 s
+		`{"t":2000000,"k":"d","id":"4","op":"delete","v":"0"}`,
+	)
+	second := lines(
+		`{"t":400000,"k":"a","id":"5","op":"put","v":"7"}`,    // late for a: older than its winner, in a newer run
+		`{"t":800000,"k":"edge","id":"6","op":"put","v":"1"}`, // watermark 2000000, lateness 1200000: exactly on time
+		`{"t":799999,"k":"edge","id":"7","op":"put","v":"1"}`, // one microsecond late
+		`{"t":1500000,"k":"d","id":"8","op":"put","v":"9"}`,   // older than the delete
+		`{"t":1500000,"k":"d","id":"4","op":"put","v":"9"}`,   // a duplicate id
+	)
+	l.add("e", first, cfg)
+	specs := map[string]StreamStateSpec{
+		"time":   {Kind: "latest", Key: "k", Value: "v", ID: "id", Op: "op", Order: "time"},
+		"stream": {Kind: "latest", Key: "k", Value: "v", Op: "op"},
+		"win":    {Kind: "window", Key: "k", Value: "v", ID: "id", Width: 60_000_000, Lateness: new(int64(1_200_000))},
+	}
+	for name, sp := range specs {
+		_, err := df225State(l, "e", name).build(ctx, StreamStateBuild{Spec: &sp})
+		mustOK(t, err)
+	}
+	l.add("e", second, cfg)
+	data := append(slices.Clone(first), second...)
+	for name, sp := range specs {
+		c := df225State(l, "e", name)
+		g, err := c.build(ctx, StreamStateBuild{})
+		mustOK(t, err)
+		want := df225Ref(t, sp, [][]byte{data}, []int64{0})
+		for _, compact := range []bool{false, true} {
+			if compact {
+				_, err := c.build(ctx, StreamStateBuild{Compact: true})
+				mustOK(t, err)
+			}
+			got, _, _, err := c.query(ctx, StateQuery{Deleted: true})
+			mustOK(t, err)
+			df225Same(t, fmt.Sprintf("%s (compacted %v)", name, compact), got, want)
+		}
+		_ = g
+	}
+	// What the definition gives, written out.
+	got, _, _, err := df225State(l, "e", "time").query(ctx, StateQuery{Keys: []string{"a", "d"}, Deleted: true})
+	mustOK(t, err)
+	if len(got) != 2 || *got[0].Value != "5" || !got[1].Deleted {
+		t.Fatalf("time order: %s", streamLine(got))
+	}
+	got, _, _, err = df225State(l, "e", "stream").query(ctx, StateQuery{Keys: []string{"a", "d"}})
+	mustOK(t, err)
+	if len(got) != 2 || *got[0].Value != "7" || *got[1].Value != "9" {
+		t.Fatalf("stream order: %s", streamLine(got))
+	}
+	from, to := int64(0), int64(60_000_000)
+	got, _, _, err = df225State(l, "e", "win").query(ctx, StateQuery{Keys: []string{"edge"}, From: &from, To: &to})
+	mustOK(t, err)
+	if len(got) != 1 || *got[0].Count != 1 || got[0].Late != 1 {
+		t.Fatalf("the lateness bound: %s", streamLine(got))
+	}
+	from = -120_000_000
+	got, _, _, err = df225State(l, "e", "win").query(ctx, StateQuery{Keys: []string{"neg"}, From: &from, To: &to})
+	mustOK(t, err)
+	if len(got) != 2 || *got[0].Window != -120_000_000 || got[0].Late != 1 || *got[0].Count != 0 || *got[1].Window != -60_000_000 || got[1].Sum != "150" {
+		t.Fatalf("negative times: %s", streamLine(got))
+	}
+}
+
+func TestDF225Decimals(t *testing.T) {
+	for _, c := range []struct{ a, b, sum string }{
+		{"1.50", "2.5", "4"}, {"-0.001", "1e-3", "0"}, {"9e3", "1", "9001"}, {"0.1", "0.2", "0.3"}, {"+12", "-12.000", "0"},
+		{"123456789012345678901234567890", "0.000000000000000000001", "123456789012345678901234567890.000000000000000000001"},
+	} {
+		x, ok1 := parseStateDec([]byte(c.a))
+		y, ok2 := parseStateDec([]byte(c.b))
+		if !ok1 || !ok2 {
+			t.Fatalf("%s, %s", c.a, c.b)
+		}
+		x.add(&y)
+		if x.String() != c.sum {
+			t.Fatalf("%s + %s = %s, want %s", c.a, c.b, x.String(), c.sum)
+		}
+	}
+	for _, s := range []string{"", "x", "1/2", "1e1001", "0x10", "1.2.3", "NaN", "Inf", "1e", " 1"} {
+		if _, ok := parseStateDec([]byte(s)); ok {
+			t.Fatalf("%q is a number", s)
+		}
+	}
+}
+
+// The decoders of runs, entries and catalogs refuse what they do not read, without a panic.
+func FuzzDF225Run(f *testing.F) {
+	w := newStateRunWriter()
+	for i := range 3000 {
+		k := fmt.Sprintf("k%06d", i)
+		if i < 1000 {
+			k = fmt.Sprintf("i%06d", i)
+		}
+		if err := w.add([]byte(k), (&stateLatest{off: int64(i), time: int64(-i), val: []byte("v")}).encode()); err != nil {
+			f.Fatal(err)
+		}
+	}
+	b, row := w.finish()
+	f.Add(b[row.IndexAt:], b[:min(len(b), 300)], []byte(`{"zeros3_state":1,"stream":"x","spec":{"kind":"latest","key":"k"}}`+"\n"))
+	win := stateWindow{count: 3, values: 2}
+	win.addValue(&stateDec{e: -2})
+	f.Add([]byte{0}, win.encode(), []byte("{}\n"))
+	f.Fuzz(func(t *testing.T, index, block, catalog []byte) {
+		r := stateRun{Size: int64(len(index)) + 4, IndexAt: 4}
+		s := sha256.Sum256(index)
+		r.Index = hex.EncodeToString(s[:])
+		if ix, err := parseStateRunIndex(r, index); err == nil {
+			for _, b := range ix.blocks {
+				ix.blockOf(b.first)
+			}
+			ix.mayHaveID(block)
+		}
+		stateBlockEntries(block, func(k, v []byte) error {
+			stateMerge(&StreamStateSpec{Kind: "window"}, k, v, v)
+			stateEntryOf(&StreamStateSpec{}, k, v)
+			return nil
+		})
+		decodeStateLatest(block)
+		decodeStateWindow(block)
+		parseStateDec(block)
+		parseStateCatalog(catalog)
+	})
 }
