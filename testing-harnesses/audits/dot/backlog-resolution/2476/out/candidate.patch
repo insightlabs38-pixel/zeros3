@@ -1,0 +1,213 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146239,6 +146239,8 @@
+ 	used   int64
+ 	m      map[[32]byte]*authIdxEnt
+ 	order  [][32]byte // oldest first
++
++	forceWide bool // reference/control: preserve full-width cached stepped table
+ }
+ 
+ type authIdxEnt struct {
+@@ -146263,7 +146265,7 @@
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+-		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		x, err := dwDcoreBuildIndexNMode([][]byte{b}, p, nil, 1, !c.forceWide)
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -146271,7 +146273,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = int64(cap(x.table)+cap(x.bloom))*8 + int64(cap(x.narrowLow))*4 + int64(cap(x.narrowHigh))*3 + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+@@ -159240,17 +159242,17 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+-	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
++	'D': "61169fd397533fcf2675758893e1775662d8eeb0900e9f0dc72a1a9820a4aca5",
++	'E': "61169fd397533fcf2675758893e1775662d8eeb0900e9f0dc72a1a9820a4aca5",
+ 	'F': "",
+ 	'G': "",
+ 	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "dec1f65a010f104e8460a6095a19955ad78da11a3c2e4cda8685c8719a0da9f8",
++	'J': "7965acb340d95c4deab7238f86bdca0583d017b5d9aa690f288638f1cbd7993f",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
++	'O': "5fbac3f976d31b4f0ea0f8f07c0c98f9bdeeabea93a67966474188451c853a2c",
++	'P': "5fbac3f976d31b4f0ea0f8f07c0c98f9bdeeabea93a67966474188451c853a2c",
+ 	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+ 	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
+ 	'Z': "",
+@@ -159262,7 +159264,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "3520c995837db728dc4da8ea32958ced509804e6c1f7df14c211ebd497b28156"
+ 
+ // END rgProducerSource
+ 
+@@ -173784,6 +173786,9 @@
+ 	step   int      // Params.Step in effect (0: every sampled position)
+ 	bloom  []uint64 // step > 0: two bits per anchor hash in one word, at least 8 bits per anchor
+ 	bshift uint
++
++	narrowLow  []uint32 // cached single stepped base: position24 and tag low8
++	narrowHigh [][3]byte // tag high8 and both original side checks
+ 	// Stats from the build (not used for correctness).
+ 	Anchors, Dropped int
+ 	touch            uint64 // insertMixed's prefetch loads land here (unused)
+@@ -173830,6 +173835,10 @@
+ // dwDcoreBuildIndexN is BuildIndexInto with workers goroutines hashing a stepped index's anchors; the inserts keep
+ // their order, so the index does not depend on workers.
+ func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int) (*dwDcoreIndex, error) {
++	return dwDcoreBuildIndexNMode(bases, p, recycle, workers, false)
++}
++
++func dwDcoreBuildIndexNMode(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int, narrow bool) (*dwDcoreIndex, error) {
+ 	if !p.valid() || len(bases) > dwDcore_maxBases {
+ 		return nil, dwDcoreErrParams
+ 	}
+@@ -173847,7 +173856,10 @@
+ 	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
+ 	x.density()
+ 	tbits := x.tableBits()
+-	if recycle != nil && len(*recycle) >= 1<<tbits {
++	if narrow && x.step > 0 && len(bases) == 1 && total < 1<<24 && recycle == nil {
++		x.narrowLow = make([]uint32, 1<<tbits)
++		x.narrowHigh = make([][3]byte, 1<<tbits)
++	} else if recycle != nil && len(*recycle) >= 1<<tbits {
+ 		x.table = (*recycle)[:1<<tbits]
+ 		clear(x.table)
+ 	} else {
+@@ -174176,6 +174188,10 @@
+ }
+ 
+ func (x *dwDcoreIndex) insertStep(m uint64, voff int64, sides uint64) {
++	if x.narrowLow != nil {
++		x.insertStepNarrow(m, voff, sides)
++		return
++	}
+ 	slot, tag, n := m>>x.tshift, m>>8&0xffff, 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+ 		e := x.table[slot]
+@@ -174196,6 +174212,9 @@
+ 
+ // bestStep is bestNear over a stepped table.
+ func (x *dwDcoreIndex) bestStep(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	if x.narrowLow != nil {
++		return x.bestStepNarrow(t, i, lo, m, hint, loc, dc)
++	}
+ 	slot, tag, score := m>>x.tshift, m>>8&0xffff, 0
+ 	var sides uint64
+ 	checked := i >= 8 && i+24 <= len(t)
+@@ -174240,6 +174259,77 @@
+ 	return
+ }
+ 
++func (x *dwDcoreIndex) insertStepNarrow(m uint64, voff int64, sides uint64) {
++	slot, tag, n := m>>x.tshift, m>>8&0xffff, 0
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.narrowLow[slot]
++		if e == 0 {
++			x.putNarrow(slot, tag, uint64(voff+1), sides)
++			x.Anchors++
++			return
++		}
++		if uint64(e>>24) == tag&0xff && uint64(x.narrowHigh[slot][0]) == tag>>8 {
++			if n++; n >= x.p.Slots {
++				break
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	x.Dropped++
++}
++
++func (x *dwDcoreIndex) bestStepNarrow(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	slot, tag, score := m>>x.tshift, m>>8&0xffff, 0
++	var sides uint64
++	checked := i >= 8 && i+24 <= len(t)
++	if checked {
++		sides = dwDcore_stepSides(t[i-8:])
++	}
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		at := slot
++		e := x.narrowLow[at]
++		if e == 0 {
++			break
++		}
++		slot = (slot + 1) & x.tmask
++		if uint64(e>>24) != tag&0xff || uint64(x.narrowHigh[at][0]) != tag>>8 {
++			continue
++		}
++		v := int64(e&0xffffff) - 1
++		b, o := x.locate(v)
++		src := x.bases[b]
++		if d := (uint64(x.narrowHigh[at][1]) | uint64(x.narrowHigh[at][2])<<8) ^ sides; checked && d&0xff != 0 && d>>8 != 0 && o >= 8 && o+24 <= int64(len(src)) {
++			continue
++		}
++		f, bk, ok := dc.get(v-int64(i), i)
++		if !ok {
++			f = dwDcore_commonPrefix(src[o:], t[i:])
++			if f >= dwDcoreStepWindow {
++				bk = min(i-lo, int(o))
++				bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
++				dc.put(v-int64(i), i-bk, i+f)
++			}
++		}
++		if f < dwDcoreStepWindow {
++			continue
++		}
++		sc := f + bk
++		if hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius {
++			sc -= loc
++		}
++		if sc > score {
++			score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
++		}
++	}
++	return
++}
++
++func (x *dwDcoreIndex) putNarrow(i, tag, pos, sides uint64) {
++	x.narrowLow[i] = uint32(pos | tag<<24)
++	x.narrowHigh[i] = [3]byte{byte(tag >> 8), byte(sides), byte(sides >> 8)}
++}
++
++
+ func (x *dwDcoreIndex) indexStep(bi int, b []byte, workers int) {
+ 	n, vs := (len(b)-dwDcoreStepWindow)/x.step+1, x.starts[bi]
+ 	if len(b) < dwDcoreStepWindow {
+@@ -174250,9 +174340,16 @@
+ 		for len(hs) > 0 {
+ 			m := min(len(hs), batch)
+ 			var touch uint64
+-			for _, h := range hs[:m] { // as insertMixed: the batch's cache misses overlap
+-				x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
+-				touch += x.table[h>>x.tshift]
++			if x.narrowLow != nil {
++				for _, h := range hs[:m] {
++					x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
++					touch += uint64(x.narrowLow[h>>x.tshift])
++				}
++			} else {
++				for _, h := range hs[:m] { // as insertMixed: the batch's cache misses overlap
++					x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
++					touch += x.table[h>>x.tshift]
++				}
+ 			}
+ 			x.touch += touch
+ 			for j, h := range hs[:m] {

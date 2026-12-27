@@ -232,7 +232,17 @@
  // recoveryDomains adds the newest generation of the store's domains as a source: it holds the whole store as of its cut.
  func (p *RecoveryPlan) recoveryDomains(domains []string) error {
  	pl, set, err := protRestorePlaces(domains, "")
-@@ -285861,7 +286034,11 @@
+@@ -285825,6 +285998,9 @@
+ 	if (len(o.Archives) > 0) == (len(o.Domains) > 0) {
+ 		return c, recErr("give archives or the source's domains, one of them")
+ 	}
++	if p.ProtectedOrigin != nil && len(o.Domains) == 0 {
++		return c, recErr("a protected-generation plan requires its source domains")
++	}
+ 	if dest, err = filepath.Abs(dest); err != nil {
+ 		return c, err
+ 	}
+@@ -285861,7 +286037,11 @@
  	if len(o.Domains) > 0 {
  		c.Sources = append(c.Sources, "domains")
  		if _, err := os.Lstat(dir); os.IsNotExist(err) {
@@ -245,7 +255,7 @@
  			if err != nil {
  				return c, err
  			}
-@@ -286062,7 +286239,8 @@
+@@ -286062,7 +286242,8 @@
  
  const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
  What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
@@ -255,7 +265,7 @@
           and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
    run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
           restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
-@@ -286087,10 +286265,14 @@
+@@ -286087,10 +286268,14 @@
  	plan := f.String("plan", "", "")
  	out := f.String("out", "", "")
  	unprotected := f.Bool("unprotected", false, "")
@@ -270,7 +280,7 @@
  	switch args[0] {
  	case "plan":
  		if *dir == "" || *out == "" || *plan != "" {
-@@ -286108,6 +286290,22 @@
+@@ -286108,6 +286293,22 @@
  			Uncovered []string `json:"uncovered,omitempty"`
  			FromPlan  []string `json:"from_the_plan,omitempty"`
  		}{p.Sum, len(p.Roots), len(p.Sources), p.Uncovered, p.FromPlan})

@@ -20,6 +20,11 @@ q='''\tif g.Set != set {
 \t}'''
 one(q,q+'''
 \tif expected!=nil && !expected.matches(g,set){return rep,vr,errors.New("protect restore: newest source generation differs from the protected plan declaration")}''')
+q='\tif dest, err = filepath.Abs(dest); err != nil {'
+a=s.index('func runRecovery(');b=s.index('\n}\n',a)+2;f=s[a:b]
+assert f.count(q)==1
+f=f.replace(q,'\tif p.ProtectedOrigin != nil && len(o.Domains) == 0 {return c,recErr("a protected-generation plan requires its source domains")}\n'+q,1)
+s=s[:a]+f+s[b:]
 q='\t\t\t_, vr, err := protectRestore(context.Background(), o.Domains, "", dir)'
 one(q,'''\t\t\tset:="";if p.ProtectedOrigin!=nil{set=p.ProtectedOrigin.Set}
 \t\t\t_, vr, err := protectRestoreExpected(context.Background(), o.Domains, set, dir,p.ProtectedOrigin)''')

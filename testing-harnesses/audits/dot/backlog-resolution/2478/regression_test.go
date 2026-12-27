@@ -318,6 +318,13 @@ func TestBacklogNativeProtectedPlan2478(t *testing.T) {
 	if _, e = os.Stat(staleDest); !os.IsNotExist(e) {
 		t.Fatal("stale run published destination")
 	}
+	archiveDest := filepath.Join(dir, "archive-bypass")
+	if _, e = runRecovery(newPlanPath, archiveDest, recoveryOptions{Archives: []string{filepath.Join(dir, "unused.archive")}}); e == nil || !strings.Contains(e.Error(), "requires its source domains") {
+		t.Fatal("generation-bound plan did not require exact source domains", e)
+	}
+	if _, e = os.Stat(archiveDest + recoveryStageExt); !os.IsNotExist(e) {
+		t.Fatal("unsupported source created staging destination")
+	}
 	goodDest := filepath.Join(dir, "fresh-run")
 	checked, e := runRecovery(newPlanPath, goodDest, recoveryOptions{Domains: domains})
 	must(e)
