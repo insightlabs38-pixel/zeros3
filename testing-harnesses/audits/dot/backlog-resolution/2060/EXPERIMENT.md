@@ -1,0 +1,3 @@
+# Extended exact 2051 SQLite read-path cost control
+
+Use only the exact producer-qualified standalone candidate from 2051, not a new patch or cumulative source. Initial normal allocation reductions were 16–40%, but 4KiB CPU medians were strongly adverse in a very noisy panel (individual candidate warm 712 ms versus nearby 2–3 ms samples). Repeat 12 alternating pairs and 512 exact original ranges per cold/warm/page-size arm, all actual SQLite producer files and generic/whole proof unchanged. Preserve first panel and compare paired ratios as well as aggregate cost; do not accept if meaningful systematic regression persists. No race rerun of unchanged source here; independent original 2051 race/replay remain required.

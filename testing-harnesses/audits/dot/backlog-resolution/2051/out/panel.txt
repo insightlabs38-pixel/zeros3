@@ -1,0 +1,41 @@
+=== RUN   TestBacklogNativeSQLiteBorrow2051
+=== RUN   TestBacklogNativeSQLiteBorrow2051/4096
+    regression_test.go:99: actual SQLite source=4096 pages=5952 unique components=3553 nodes=93 bytes=24379392
+    regression_test.go:195: actual page=4096 shape=cold pair=0 arm=0 cpu=5786000 wall=4891467 alloc=5202816 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=0 arm=0 cpu=2536000 wall=2552284 alloc=4023944 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=0 arm=1 cpu=100387000 wall=91873406 alloc=4269920 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=0 arm=1 cpu=712325000 wall=638255861 alloc=3369560 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=1 arm=1 cpu=72859000 wall=61637438 alloc=4269872 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=1 arm=1 cpu=10769000 wall=8863977 alloc=3369560 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=1 arm=0 cpu=20598000 wall=19453760 alloc=5202800 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=1 arm=0 cpu=4165000 wall=4226393 alloc=4294232 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=2 arm=0 cpu=4373000 wall=4347576 alloc=4932464 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=2 arm=0 cpu=2292000 wall=2290169 alloc=4023896 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=2 arm=1 cpu=2929000 wall=2927811 alloc=3999536 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=2 arm=1 cpu=2469000 wall=2466795 alloc=3099224 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=3 arm=1 cpu=3563000 wall=3560678 alloc=3999536 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=3 arm=1 cpu=3854000 wall=2799453 alloc=3369560 checksum=401952
+    regression_test.go:195: actual page=4096 shape=cold pair=3 arm=0 cpu=4842000 wall=4687960 alloc=5202800 checksum=401952
+    regression_test.go:195: actual page=4096 shape=warm pair=3 arm=0 cpu=4006000 wall=2957577 alloc=4023896 checksum=401952
+=== RUN   TestBacklogNativeSQLiteBorrow2051/16384
+    regression_test.go:99: actual SQLite source=16384 pages=1930 unique components=1191 nodes=31 bytes=31621120
+    regression_test.go:195: actual page=16384 shape=cold pair=0 arm=0 cpu=5534000 wall=5527260 alloc=7115656 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=0 arm=0 cpu=5796000 wall=4718454 alloc=6006592 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=0 arm=1 cpu=8990000 wall=7476971 alloc=4620424 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=0 arm=1 cpu=6743000 wall=6739943 alloc=3635008 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=1 arm=1 cpu=8348000 wall=7292724 alloc=4620424 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=1 arm=1 cpu=4022000 wall=4021966 alloc=3635008 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=1 arm=0 cpu=11137000 wall=10078356 alloc=7385992 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=1 arm=0 cpu=3508000 wall=3500062 alloc=6006592 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=2 arm=0 cpu=9695000 wall=8613800 alloc=7385992 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=2 arm=0 cpu=5846000 wall=4762560 alloc=5736256 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=2 arm=1 cpu=5801000 wall=5798557 alloc=4890760 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=2 arm=1 cpu=3959000 wall=3957259 alloc=3635008 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=3 arm=1 cpu=10867000 wall=9345179 alloc=4620424 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=3 arm=1 cpu=5297000 wall=4228297 alloc=3905344 checksum=401952
+    regression_test.go:195: actual page=16384 shape=cold pair=3 arm=0 cpu=4508000 wall=4507677 alloc=7115656 checksum=401952
+    regression_test.go:195: actual page=16384 shape=warm pair=3 arm=0 cpu=5069000 wall=3891776 alloc=6006592 checksum=401952
+--- PASS: TestBacklogNativeSQLiteBorrow2051 (1.94s)
+    --- PASS: TestBacklogNativeSQLiteBorrow2051/4096 (1.31s)
+    --- PASS: TestBacklogNativeSQLiteBorrow2051/16384 (0.63s)
+PASS
