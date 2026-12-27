@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -241330,7 +241330,10 @@
+ 		}
+ 		want = append(want, e)
+ 	}
+-	if x, y := streamLine(want), streamLine(got); !bytes.Equal(x, y) {
++	// A nil versus non-nil empty result has the same zero entries.
++	// Keep full canonical comparison for every non-empty result, and
++	// preserve the independent source digest and counts checks above.
++	if x, y := streamLine(want), streamLine(got); !(len(want) == 0 && len(got) == 0) && !bytes.Equal(x, y) {
+ 		v.Problems = append(v.Problems, fmt.Sprintf("entries differ from a build of the whole prefix (%d stored, %d built)", len(got), len(want)))
+ 	} else {
+ 		v.Rebuilt = true

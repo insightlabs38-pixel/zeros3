@@ -1,0 +1,133 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http/httptest"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func TestBacklogNativeStateReceiptGap2277(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	raw, e := os.ReadFile("/tmp/zs-base227/zeros3.go")
+	must(e)
+	lines := bytes.Split(raw, []byte{10})
+	ctx := context.Background()
+	s, e := OpenStore(t.TempDir())
+	must(e)
+	defer s.Close()
+	must(s.CreateBucket("state2277"))
+	cred := Credentials{AccessKeyID: "LOCAL2277", SecretAccessKey: "OwnedStateReceiptGap"}
+	srv := httptest.NewServer(NewServer(s, cred, "us-east-1"))
+	defer srv.Close()
+	cfg := syncClientConfig{Endpoint: srv.URL, Creds: cred, Region: "us-east-1", HTTPClient: srv.Client(), Workers: 2, Out: io.Discard}
+	c, e := newStreamClient(cfg, "s3://state2277/source")
+	must(e)
+	_, e = c.append(ctx, bytes.NewReader(nil), StreamAppendConfig{Rule: streamRule{Time: "t", TimeFormat: "unix_ms"}, Segment: 64 << 10, Block: 8 << 10, At: -1})
+	must(e)
+	st, e := newStreamStateClient(c, "latest")
+	must(e)
+	spec := &StreamStateSpec{Kind: "latest", Key: "key", ID: "id"}
+	z, e := st.build(ctx, StreamStateBuild{Spec: spec})
+	must(e)
+	if z.SourceReceipt == nil || z.End != 0 || z.Source != fmt.Sprintf("%x", sha256.Sum256(nil)) {
+		t.Fatal("empty exact", z)
+	}
+	v, e := st.verify(ctx, z.Generation)
+	must(e)
+	// Stock verify compares nil and empty JSON arrays as different. Isolate
+	// this inherited defect from the new receipt: create a native v1 state
+	// on the very same empty stream and compare its complete result.
+	cat, e := c.catalog(ctx)
+	must(e)
+	legacy, e := newStreamStateClient(c, "legacy-empty")
+	must(e)
+	_, e = c.extend(ctx, legacy.prefix+"catalog", 0, "", streamLine(stateHeader{Version: 1, Stream: cat.ID, Spec: *spec}))
+	must(e)
+	old, e := legacy.build(ctx, StreamStateBuild{})
+	must(e)
+	oldV, e := legacy.verify(ctx, old.Generation)
+	must(e)
+	if v.SourceReceipt != "start" || v.Rebuilt != oldV.Rebuilt || !reflect.DeepEqual(v.Problems, oldV.Problems) || oldV.SourceReceipt != "" {
+		t.Fatal("receipt and exact inherited empty behavior", v, oldV)
+	}
+	if oldV.Rebuilt || len(oldV.Problems) != 1 || oldV.Problems[0] != "entries differ from a build of the whole prefix (0 stored, 0 built)" {
+		t.Fatal("inherited empty verify control changed", oldV)
+	}
+	t.Log("empty v2 receipt=start; exact unchanged legacy empty-array verification defect tracked separately")
+	makeRows := func(a, b int) []byte {
+		var out bytes.Buffer
+		for i := a; i < b; i++ {
+			p, e := json.Marshal(map[string]any{"t": 100000 + i, "key": fmt.Sprintf("key-%d", i), "id": fmt.Sprintf("id-%d", i), "value": string(lines[i%len(lines)])})
+			must(e)
+			out.Write(p)
+			out.WriteByte(10)
+		}
+		return out.Bytes()
+	}
+	first := makeRows(0, 1000)
+	rest := makeRows(1000, 22000)
+	_, e = c.append(ctx, bytes.NewReader(first), StreamAppendConfig{At: -1})
+	must(e)
+	before, e := st.build(ctx, StreamStateBuild{})
+	must(e)
+	if before.End != int64(len(first)) || before.SourceReceipt == nil {
+		t.Fatal("initial")
+	}
+	_, e = c.append(ctx, bytes.NewReader(rest), StreamAppendConfig{At: -1})
+	must(e)
+	_, e = c.retain(ctx, nil, 128<<10, false)
+	must(e)
+	retained, e := c.catalog(ctx)
+	must(e)
+	if retained.start <= before.End {
+		t.Fatal("expected true gap", retained.start, before.End)
+	}
+	v, e = st.verify(ctx, before.Generation)
+	must(e)
+	if v.SourceReceipt != "expired" || v.Rebuilt {
+		t.Fatal("expired historical receipt", v)
+	}
+	if _, e = st.build(ctx, StreamStateBuild{}); !errors.Is(e, errStateGap) {
+		t.Fatal("default gap refusal", e)
+	}
+	after, e := st.build(ctx, StreamStateBuild{SkipGap: true})
+	must(e)
+	full := append(bytes.Clone(first), rest...)
+	observed := append(bytes.Clone(first), full[retained.start:]...)
+	if after.Gap != retained.start-before.End || after.End != int64(len(full)) || after.Source != fmt.Sprintf("%x", sha256.Sum256(observed)) || after.SourceReceipt == nil {
+		t.Fatal("exact gap and observed-only hash", after)
+	}
+	v, e = st.verify(ctx, after.Generation)
+	must(e)
+	if v.Rebuilt || v.SourceReceipt == "" || v.SourceReceipt == "expired" || len(v.Problems) == 0 {
+		t.Fatal("gap is not full history", v)
+	}
+	final := makeRows(22000, 23000)
+	_, e = c.append(ctx, bytes.NewReader(final), StreamAppendConfig{At: -1})
+	must(e)
+	next, e := st.build(ctx, StreamStateBuild{})
+	must(e)
+	observed = append(observed, final...)
+	if next.Gap != after.Gap || next.Source != fmt.Sprintf("%x", sha256.Sum256(observed)) || next.End != after.End+int64(len(final)) {
+		t.Fatal("exact next continuation", next)
+	}
+	deep, e := s.Verify(true)
+	must(e)
+	if !deep.OK() {
+		t.Fatal(deep.Issues)
+	}
+	t.Logf("actual empty, lag %d, retention %d, skipped %d; observed SHA exact through %d, history remains explicitly incomplete", before.End, retained.start, next.Gap, next.End)
+}
