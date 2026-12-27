@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeZarrV2Scalar2021
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-dot/0
+    regression_test.go:121: actual name=v2-dot shape=[64 8 8] present=15 missing=1 bytes=15232
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-dot/1
+    regression_test.go:121: actual name=v2-dot shape=[48 4 8] present=5 missing=1 bytes=5098
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-dot/2
+    regression_test.go:121: actual name=v2-dot shape=[16 4 4] present=0 missing=1 bytes=0
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-dot/3
+    regression_test.go:121: actual name=v2-dot shape=[64 8 4] present=8 missing=0 bytes=8127
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-slash/4
+    regression_test.go:121: actual name=v2-slash shape=[64 8 8] present=15 missing=1 bytes=15232
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-slash/5
+    regression_test.go:121: actual name=v2-slash shape=[48 4 8] present=5 missing=1 bytes=5098
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-slash/6
+    regression_test.go:121: actual name=v2-slash shape=[16 4 4] present=0 missing=1 bytes=0
+=== RUN   TestBacklogNativeZarrV2Scalar2021/v2-slash/7
+    regression_test.go:121: actual name=v2-slash shape=[64 8 4] present=8 missing=0 bytes=8127
+=== RUN   TestBacklogNativeZarrV2Scalar2021/scalar-default-0/8
+    regression_test.go:121: actual name=scalar-default-0 shape=[] present=0 missing=1 bytes=0
+=== RUN   TestBacklogNativeZarrV2Scalar2021/scalar-default-1/9
+    regression_test.go:121: actual name=scalar-default-1 shape=[] present=1 missing=0 bytes=13
+=== RUN   TestBacklogNativeZarrV2Scalar2021/scalar-v2-0/10
+    regression_test.go:121: actual name=scalar-v2-0 shape=[] present=0 missing=1 bytes=0
+=== RUN   TestBacklogNativeZarrV2Scalar2021/scalar-v2-1/11
+    regression_test.go:121: actual name=scalar-v2-1 shape=[] present=1 missing=0 bytes=13
+--- PASS: TestBacklogNativeZarrV2Scalar2021 (0.11s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-dot/0 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-dot/1 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-dot/2 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-dot/3 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-slash/4 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-slash/5 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-slash/6 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/v2-slash/7 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/scalar-default-0/8 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/scalar-default-1/9 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/scalar-v2-0/10 (0.00s)
+    --- PASS: TestBacklogNativeZarrV2Scalar2021/scalar-v2-1/11 (0.00s)
+PASS
