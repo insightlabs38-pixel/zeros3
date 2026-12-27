@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeSparseHugeZarr2014
+    regression_test.go:112: actual shape=[17179869184 1048576] present=4 missing=4398046511100 selected=60885 elapsed=2.189548ms
+    regression_test.go:112: actual shape=[1024 64] present=2 missing=14 selected=30433 elapsed=2.742098ms
+    regression_test.go:112: actual shape=[1024 64] present=1 missing=15 selected=15215 elapsed=2.363315ms
+    regression_test.go:112: actual shape=[512 512] present=0 missing=64 selected=0 elapsed=2.827642ms
+--- PASS: TestBacklogNativeSparseHugeZarr2014 (0.06s)
+PASS
