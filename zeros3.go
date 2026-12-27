@@ -236270,6 +236270,8 @@ type streamBlock struct {
 	any       bool // the set of series was too large to keep
 	set       streamSet
 	sum       [32]byte
+	frame     bool     // the last block of its frame (DF226)
+	link      [32]byte // with frame: the chain's link after the frame
 }
 
 // streamIndexer makes the index of a segment from its bytes, in whole lines.
@@ -236514,6 +236516,7 @@ func streamFrames(b []byte, chain [32]byte, limit int64) (blocks []streamBlock, 
 		if d.uvarint() != uint64(done) {
 			return bad()
 		}
+		had := len(blocks)
 		for range d.byte() {
 			k := streamBlock{off: done}
 			size, records := d.uvarint(), d.uvarint()
@@ -236545,6 +236548,9 @@ func streamFrames(b []byte, chain [32]byte, limit int64) (blocks []streamBlock, 
 		}
 		if end = d.mark(); d.bad || len(d.b) > 0 {
 			return bad()
+		}
+		if len(blocks) > had {
+			blocks[len(blocks)-1].frame, blocks[len(blocks)-1].link = true, sum
 		}
 		chain = sum
 		at += 8 + int(n)
@@ -236751,6 +236757,7 @@ type StreamStats struct {
 	BlocksUnused int64 `json:"blocks_unused"`
 	Unindexed    int64 `json:"unindexed_bytes"` // scanned without an index
 	Records      int64 `json:"records"`
+	ProofBytes   int64 `json:"proof_bytes,omitempty"` // of segments, read to prove a place (DF226)
 	Bytes        int64 `json:"bytes"` // written out
 	Start        int64 `json:"start"`
 	End          int64 `json:"end"`
@@ -236765,6 +236772,8 @@ type streamClient struct {
 
 	ranges  bool // the server takes many ranges in one request
 	wire    string
+	rtt     time.Duration // of the last catalog read
+	now     func() time.Time // holds expire by it (nil: the clock)
 	deflate atomic.Bool
 
 	mu      sync.Mutex // also of warnings; what blocks that came as they are cost
@@ -236868,7 +236877,9 @@ func (c *streamClient) extend(ctx context.Context, key string, off int64, etag s
 var errNoStream = errors.New("stream: there is no such stream")
 
 func (c *streamClient) catalog(ctx context.Context) (*streamCatalog, error) {
+	t := time.Now()
 	b, _, etag, ok, err := c.get(ctx, c.prefix+"catalog", 0, -1, &c.stats.CatalogBytes)
+	c.rtt = time.Since(t)
 	if err != nil {
 		return nil, err
 	}
@@ -237378,6 +237389,18 @@ type StreamQuery struct {
 	Pin      string
 	Digest   string // the pin's, from outside
 	Warn     func(string)
+
+	// A read from a consumer's place (DF226, section 16zh2). After is the offset to begin at, the start of a line;
+	// Until, when above 0, an offset not to read at or past: the end of a segment, or a place in the open one.
+	// Progress is told of places at the ends of index frames, about Every bytes of the stream apart, once the lines
+	// before them were written out; reach is where the read ended.
+	After    *int64
+	Until    int64
+	Every    int64
+	Progress func(StreamPoint) error
+	reach    StreamPoint
+	pending  StreamPoint
+	told     int64
 }
 
 func (q *StreamQuery) selects() bool { return q.From != nil || q.To != nil || len(q.Series) > 0 }
@@ -237401,6 +237424,7 @@ type streamPiece struct {
 	blocks          []streamBlock
 	begin           streamMark // when there are no blocks
 	sum             string     // hex, of a piece without blocks that a pin proves
+	link            [32]byte   // of a piece without blocks: the chain's link where it begins (off)
 	data            []byte     // read already
 	whole           *streamSegment
 	cat             *streamCatalog
@@ -237446,13 +237470,22 @@ func streamOrder[J, T any](ctx context.Context, ahead int, jobs func(yield func(
 // read writes the selected lines of a stream to w, in the stream's order. Every block is checked against its index entry
 // and every index against the catalog; the end of the open segment, which no frame covers yet, is as the server gave it.
 func (c *streamClient) read(ctx context.Context, w io.Writer, q StreamQuery) error {
+	return c.readFrom(ctx, w, &q, nil)
+}
+
+// readFrom is read with a catalog that was read already (nil: it reads one), and q's place and reach (DF226).
+func (c *streamClient) readFrom(ctx context.Context, w io.Writer, q *StreamQuery, cat *streamCatalog) (err error) {
 	known := make(chan struct{})
 	go func() { c.discover(); close(known) }()
-	t := time.Now()
-	cat, err := c.catalog(ctx)
-	c.deflate.Store(c.wire == "deflate" || c.wire == "" && time.Since(t) > streamNear)
+	if cat == nil {
+		cat, err = c.catalog(ctx)
+	}
+	c.deflate.Store(c.wire == "deflate" || c.wire == "" && c.rtt > streamNear)
 	<-known
 	if err != nil {
+		return err
+	}
+	if err := q.place(cat); err != nil {
 		return err
 	}
 	var pin *streamPin
@@ -237469,6 +237502,8 @@ func (c *streamClient) read(ctx context.Context, w io.Writer, q StreamQuery) err
 	c.stats.Start = cat.start
 	if pin != nil {
 		c.stats.Start, c.stats.End = pin.Start, pin.End
+	} else if q.After != nil {
+		c.stats.Start = *q.After
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -237476,7 +237511,7 @@ func (c *streamClient) read(ctx context.Context, w io.Writer, q StreamQuery) err
 	planned := make(chan error, 1)
 	go func() {
 		defer close(pieces)
-		planned <- c.plan(ctx, cat, pin, &q, func(ps []streamPiece) error {
+		planned <- c.plan(ctx, cat, pin, q, func(ps []streamPiece) error {
 			for _, p := range ps {
 				select {
 				case pieces <- p:
@@ -237494,7 +237529,19 @@ func (c *streamClient) read(ctx context.Context, w io.Writer, q StreamQuery) err
 				return
 			}
 		}
-	}, c.fetch, func(p streamPiece) error { return c.emit(out, p, &q) })
+	}, c.fetch, func(p streamPiece) error {
+		if err := c.emit(out, p, q); err != nil {
+			return err
+		}
+		if pt := q.pending; q.Progress != nil && pt.Offset-q.told >= max(q.Every, 1) {
+			if err := out.Flush(); err != nil {
+				return err
+			}
+			q.told = pt.Offset
+			return q.Progress(pt)
+		}
+		return nil
+	})
 	cancel()
 	return cmp.Or(err, <-planned, out.Flush())
 }
@@ -237514,6 +237561,9 @@ func (c *streamClient) plan(ctx context.Context, cat *streamCatalog, pin *stream
 	err := streamOrder(ctx, streamAhead, func(yield func(streamSegment) bool) {
 		for _, s := range cat.live() {
 			if pin != nil && (s.Base < pin.Start || s.Base+s.Size > pin.End) {
+				continue
+			}
+			if q.After != nil && s.Base+s.Size <= *q.After || q.Until > 0 && s.Base >= q.Until {
 				continue
 			}
 			if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) {
@@ -237547,6 +237597,9 @@ func (c *streamClient) pieces(cat *streamCatalog, base int64, blocks []streamBlo
 		want = append(want, streamHash([]byte(s)))
 	}
 	for i, k := range blocks {
+		if q.After != nil && base+k.off+k.size <= *q.After || q.Until > 0 && base+k.off >= q.Until {
+			continue
+		}
 		if q.selects() && !(q.spans(k.spans) && (k.any || want == nil || slices.ContainsFunc(want, k.set.has))) {
 			continue
 		}
@@ -237598,6 +237651,9 @@ func (c *streamClient) warn(q *StreamQuery, base int64) {
 // openPieces plans the read of the segment that no row covers: the open one, or the part of a segment that a pin ends in.
 func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *streamPin, q *StreamQuery) (out []streamPiece, found bool, err error) {
 	base, begin := cat.end, cat.before(cat.end)
+	if pin == nil && q.Until > 0 && q.Until <= cat.end {
+		return nil, true, nil // place() has set the reach
+	}
 	if pin != nil {
 		base = pin.Start
 		for _, s := range cat.live() {
@@ -237625,18 +237681,31 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 	lost := err != nil
 	if lost { // all of it is read, and a pin proven by an index made again
 		c.warn(q, base)
-		blocks, done = nil, 0
+		blocks, done, link = nil, 0, cat.chain(base)
+	}
+	stop := int64(-1) // relative to base
+	if pin != nil {
+		stop = pin.End - base
+	} else if q.Until > 0 {
+		if stop = q.Until - base; stop < done {
+			if i := slices.IndexFunc(blocks, func(k streamBlock) bool { return k.off+k.size == stop && k.frame }); i < 0 {
+				return nil, false, fmt.Errorf("stream: %d is no end of a frame of segment %d", q.Until, base)
+			} else {
+				blocks, done, link, end = blocks[:i+1], stop, blocks[i].link, streamMark{}
+				begin = streamMark{} // no rest piece follows
+			}
+		}
 	}
 	if len(blocks) > 0 {
 		atomic.AddInt64(&c.stats.Segments, 1)
 		begin = end
 	}
 	out = c.pieces(cat, base, blocks, q)
-	rest := streamPiece{cat: cat, base: base, off: done, begin: begin}
-	for at := done; pin == nil || at < pin.End-base; {
+	rest := streamPiece{cat: cat, base: base, off: done, begin: begin, link: link}
+	for at := done; stop < 0 || at < stop; {
 		n := int64(4 << 20)
-		if pin != nil {
-			n = min(n, pin.End-base-at)
+		if stop >= 0 {
+			n = min(n, stop-at)
 		}
 		b, size, _, ok, err := c.get(ctx, c.key("log", base), at, n, &c.stats.DataBytes)
 		if err != nil {
@@ -237663,6 +237732,13 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 			}
 			rest.sum = ""
 		}
+	}
+	if pin == nil && q.Until > 0 && q.Until > base+done+int64(len(rest.data)) {
+		return nil, false, fmt.Errorf("%w: segment %d ends before %d", errStreamAhead, base, q.Until)
+	}
+	if pin == nil {
+		s := sha256.Sum256(rest.data)
+		q.reach = StreamPoint{Offset: base + done + int64(len(rest.data)), Proof: StreamProof{base, done, hex.EncodeToString(link[:]), hex.EncodeToString(s[:])}}
 	}
 	if rest.size = int64(len(rest.data)); rest.size > 0 {
 		atomic.AddInt64(&c.stats.Unindexed, rest.size)
@@ -237693,6 +237769,18 @@ func (c *streamClient) fetch(ctx context.Context, p streamPiece) (streamPiece, e
 
 func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 	cat := p.cat
+	// cut is where in data a read from a place begins (DF226): the place is the start of a line, and the mark there
+	// is read from the lines before it.
+	cut := func(data []byte, off int64, m streamMark) ([]byte, streamMark, error) {
+		if q.After == nil || *q.After <= p.base+off {
+			return data, m, nil
+		}
+		n := *q.After - p.base - off
+		if n > int64(len(data)) || data[n-1] != '\n' {
+			return nil, m, fmt.Errorf("%w: %d", errStreamNoLine, *q.After)
+		}
+		return data[n:], streamMarkAt(cat.parser, data[:n], m), nil
+	}
 	if p.whole != nil {
 		x := cat.indexer(cat.parser, p.base, cat.before(p.base))
 		x.add(p.data)
@@ -237700,13 +237788,22 @@ func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 			return fmt.Errorf("%w: segment %d", errStreamBytes, p.base)
 		}
 		atomic.AddInt64(&c.stats.Unindexed, p.size)
-		return c.filter(w, cat.parser, p.data, cat.before(p.base), q)
+		b, m, err := cut(p.data, 0, cat.before(p.base))
+		if err == nil {
+			err = c.filter(w, cat.parser, b, m, q)
+		}
+		q.pending = StreamPoint{p.base + p.size, StreamProof{p.base, p.size, p.whole.Index, streamEmptySum}, c.stats.Bytes}
+		return err
 	}
 	if p.blocks == nil {
 		if s := sha256.Sum256(p.data); p.sum != "" && hex.EncodeToString(s[:]) != p.sum {
 			return fmt.Errorf("%w: segment %d at %d", errStreamBytes, p.base, p.off)
 		}
-		return c.filter(w, cat.parser, p.data, p.begin, q)
+		b, m, err := cut(p.data, p.off, p.begin)
+		if err != nil {
+			return err
+		}
+		return c.filter(w, cat.parser, b, m, q)
 	}
 	rest := p.data
 	for _, k := range p.blocks {
@@ -237717,17 +237814,24 @@ func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 		}
 		c.stats.Blocks++
 		before := c.stats.Bytes
-		if len(q.Series) == 0 && !k.undated && q.selects() && !slices.ContainsFunc(k.spans, func(s streamSpan) bool { return !q.inTime(s.lo, s.lo) || !q.inTime(s.hi, s.hi) }) {
+		b, m, err := cut(b, k.off, k.begin)
+		if err != nil {
+			return err
+		}
+		if int64(len(b)) == k.size && len(q.Series) == 0 && !k.undated && q.selects() && !slices.ContainsFunc(k.spans, func(s streamSpan) bool { return !q.inTime(s.lo, s.lo) || !q.inTime(s.hi, s.hi) }) {
 			c.stats.Records += k.records // every line is in the window
 			c.stats.Bytes += k.size
 			if _, err := w.Write(b); err != nil {
 				return err
 			}
-		} else if err := c.filter(w, cat.parser, b, k.begin, q); err != nil {
+		} else if err := c.filter(w, cat.parser, b, m, q); err != nil {
 			return err
 		}
 		if c.stats.Bytes == before {
 			c.stats.BlocksUnused++
+		}
+		if k.frame {
+			q.pending = StreamPoint{p.base + k.off + k.size, StreamProof{p.base, k.off + k.size, hex.EncodeToString(k.link[:]), streamEmptySum}, c.stats.Bytes}
 		}
 	}
 	return nil
@@ -237842,6 +237946,7 @@ type StreamRetention struct {
 	Segments int    `json:"segments"`
 	Bytes    int64  `json:"bytes"`
 	HeldBy   string `json:"held_by,omitempty"` // a pin without which more would go
+	Expired  []string `json:"expired_holds,omitempty"` // holds of consumers whose lease had ended, and that it ended (DF226)
 }
 
 // retain drops closed segments from the front: those whose every time is before before, or that leave keep bytes in
@@ -237851,8 +237956,18 @@ func (c *streamClient) retain(ctx context.Context, before *int64, keep int64, dr
 	if err := c.writes(); err != nil {
 		return res, err
 	}
-	cat, err := c.commit(ctx, func(cat *streamCatalog) (*streamRow, error) {
+	cat, err := c.commitRows(ctx, func(cat *streamCatalog) ([]streamRow, error) {
 		res = StreamRetention{Start: cat.start}
+		var rows []streamRow
+		for _, p := range cat.pins {
+			if c.expired(p) {
+				res.Expired = append(res.Expired, p.Name)
+				rows = append(rows, streamRow{Unpin: p.Name})
+			}
+		}
+		if dry {
+			rows = nil
+		}
 		n, live := 0, cat.live()
 		for i, s := range live {
 			if before != nil && slices.ContainsFunc(s.Times, func(t [2]int64) bool { return t[1] >= *before }) || keep >= 0 && cat.end-s.Base-s.Size < keep {
@@ -237863,13 +237978,13 @@ func (c *streamClient) retain(ctx context.Context, before *int64, keep int64, dr
 			}
 		}
 		for i, s := range live[:n] {
-			if p := slices.IndexFunc(cat.pins, func(p streamPin) bool { return p.Start < s.Base+s.Size }); p >= 0 {
+			if p := slices.IndexFunc(cat.pins, func(p streamPin) bool { return p.Start < s.Base+s.Size && !c.expired(p) }); p >= 0 {
 				n, res.HeldBy = i, cat.pins[p].Name
 				break
 			}
 		}
 		if n == 0 {
-			return nil, nil
+			return rows, nil
 		}
 		last := live[n-1]
 		for _, s := range live[:n] {
@@ -237879,7 +237994,7 @@ func (c *streamClient) retain(ctx context.Context, before *int64, keep int64, dr
 		if dry {
 			return nil, nil
 		}
-		return &streamRow{Start: &res.Start, Last: last.Last}, nil
+		return append(rows, streamRow{Start: &res.Start, Last: last.Last}), nil
 	})
 	if err != nil || dry {
 		return res, err
@@ -238086,6 +238201,11 @@ const streamUsage = `usage: zeros3 stream COMMAND [flags] s3://BUCKET/STREAM
   retain -before T | -keep-bytes N [-dry-run]
                        drop closed segments from the front
   verify [-repair]     read everything and compare it with the index
+  consume -consumer NAME [-receipt FILE] [-o FILE] [-hold DURATION] [-resync earliest] [-fallback s3://BUCKET/STREAM]
+          [-from T] [-to T] [-series S]... [-every BYTES] [-no-commit]
+                       read from the consumer's place to the end, and acknowledge where it got to
+  consumers            the consumers' places on the server, how far behind they are, their holds
+  release NAME         end a consumer's holds and its place on the server
 `
 
 type streamList []string
@@ -238129,6 +238249,8 @@ func runStream(args []string) {
 	var acks, stats, dry, repair bool
 	keep := int64(-1)
 	operands := 1
+	var cons StreamConsume
+	var receipt, fallback, fallbackEndpoint string
 	switch cmd {
 	case "append":
 		operands = 2
@@ -238161,7 +238283,23 @@ func runStream(args []string) {
 		f.BoolVar(&dry, "dry-run", false, "only say what would go")
 	case "verify":
 		f.BoolVar(&repair, "repair", false, "store missing or damaged indexes again")
-	case "status":
+	case "consume":
+		f.StringVar(&cons.Consumer, "consumer", "", "the consumer's name; its place is kept on the server too")
+		f.StringVar(&receipt, "receipt", "", "the consumer's own receipt file, read first and replaced at every acknowledgement (default with -o: FILE.receipt)")
+		f.StringVar(&output, "o", "", "append to this file, exactly: it is cut back to what the receipt counts (default: standard output, at least once)")
+		f.DurationVar(&cons.Hold, "hold", 0, "keep the stream from the consumer's place on for so long, renewed as it reads (at most 720h)")
+		f.StringVar(&cons.Resync, "resync", "", "earliest: where retention dropped what comes next, go on from the start and count the gap")
+		f.StringVar(&fallback, "fallback", "", "another copy of the stream, s3://BUCKET/STREAM, to read what retention dropped here")
+		f.StringVar(&fallbackEndpoint, "fallback-endpoint", "", "its server (default: the same)")
+		f.Int64Var(&cons.Every, "every", streamCursorEvery, "acknowledge about so many bytes of the stream apart")
+		f.BoolVar(&cons.NoCommit, "no-commit", false, "keep nothing on the server")
+		f.StringVar(&from, "from", "", "first event time")
+		f.StringVar(&to, "to", "", "event time to stop before")
+		f.Var((*streamList)(&q.Series), "series", "series to read (repeatable)")
+		f.StringVar(&wire, "wire", "", "as for read")
+	case "release":
+		operands = 2
+	case "status", "consumers":
 	default:
 		usage()
 	}
@@ -238246,6 +238384,45 @@ func runStream(args []string) {
 		if len(v.Problems) > 0 {
 			os.Exit(1)
 		}
+	case "consume":
+		cons.Receipt, cons.Select = receipt, StreamSelect{From: q.From, To: q.To, Series: q.Series}
+		if fallback != "" {
+			fcfg := c.cfg
+			fcfg.Endpoint = cmp.Or(fallbackEndpoint, *endpoint)
+			cons.Fallback, err = newStreamClient(fcfg, fallback)
+			fail(err)
+			cons.Fallback.wire = wire
+		}
+		report := os.Stderr
+		if output != "" && cons.Receipt == "" {
+			cons.Receipt = output + ".receipt"
+		}
+		if output != "" {
+			cons.File, err = os.OpenFile(output, os.O_RDWR|os.O_CREATE, 0o644)
+			fail(err)
+			report = os.Stdout
+		} else {
+			cons.Out = os.Stdout
+		}
+		res, err := c.consume(ctx, cons)
+		if cons.File != nil {
+			err = cmp.Or(err, cons.File.Close())
+		}
+		if res.Gap > 0 {
+			fmt.Fprintf(os.Stderr, "zeros3: stream: %d bytes were dropped by retention before this consumer took them; it went on from %d\n", res.Gap, res.From+res.Gap)
+		}
+		if err == nil {
+			fmt.Fprintf(report, "%s", streamLine(res))
+		}
+		fail(err)
+	case "consumers":
+		list, err := c.consumers(ctx)
+		fail(err)
+		volPrint(list)
+	case "release":
+		n, err := c.release(ctx, f.Arg(0))
+		fail(err)
+		fmt.Printf("released %q: %d holds\n", f.Arg(0), n)
 	}
 }
 
