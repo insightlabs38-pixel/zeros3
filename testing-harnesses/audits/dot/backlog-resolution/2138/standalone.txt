@@ -1,0 +1,149 @@
+=== RUN   TestBacklogMRNativeGF256Pair2138
+    prerequisite_test.go:350: actual GF256 subgroup85/3 cosets local triple and pair-slope proof, exhaustive rank [0 36 630 7140 52785]
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[0] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[32] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[34] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[0 1] exact=true reads=34
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[0 1 2] exact=true reads=33
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[0 1 2 16] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[0 1 16 17] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[0 1 2 3] exact=false reads=0
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[32 33 34 35] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[34] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[24 12] exact=true reads=34
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[15 6 7] exact=true reads=33
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[9 5 34 25] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[12 16 7 25 22] exact=false reads=0
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[4] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[29 22] exact=true reads=34
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[35 6 18] exact=true reads=33
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[31 1 18 15] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[10 7 15 27 18] exact=false reads=0
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[27] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-base219/zeros3.go pair loss=[24 25] exact=true reads=34
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=0 arm=0 encode-ns=1950817 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=0 arm=1 encode-ns=3682001 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=0 arm=2 encode-ns=2874021 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=1 arm=1 encode-ns=3305182 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=1 arm=2 encode-ns=2935273 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=1 arm=0 encode-ns=997336 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=2 arm=2 encode-ns=2843295 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=2 arm=0 encode-ns=690874 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=2 arm=1 encode-ns=2841372 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=3 arm=0 encode-ns=586445 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=3 arm=1 encode-ns=2890897 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=3 arm=2 encode-ns=2328257 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=4 arm=1 encode-ns=4143509 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=4 arm=2 encode-ns=2527588 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    prerequisite_test.go:439: actual /tmp/zs-base219/zeros3.go pair=4 arm=0 encode-ns=1027932 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[0] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[32] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[34] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[0 1] exact=true reads=34
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[0 1 2] exact=true reads=33
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[0 1 2 16] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[0 1 16 17] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[0 1 2 3] exact=false reads=0
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[32 33 34 35] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[34] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[24 12] exact=true reads=34
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[15 6 7] exact=true reads=33
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[9 5 34 25] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[12 16 7 25 22] exact=false reads=0
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[4] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[29 22] exact=true reads=34
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[35 6 18] exact=true reads=33
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[31 1 18 15] exact=true reads=32
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[10 7 15 27 18] exact=false reads=0
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[27] exact=true reads=17
+    prerequisite_test.go:414: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair loss=[24 25] exact=true reads=34
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=0 encode-ns=835192 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=1 encode-ns=2140283 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=2 encode-ns=1919459 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=1 encode-ns=2812789 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=2 encode-ns=2126702 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=0 encode-ns=562220 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=2 encode-ns=2448928 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=0 encode-ns=568769 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=1 encode-ns=1821692 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=0 encode-ns=468808 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=1 encode-ns=2591294 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=2 encode-ns=2013401 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=1 encode-ns=2775533 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=2 encode-ns=5302889 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    prerequisite_test.go:439: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=0 encode-ns=486986 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+--- PASS: TestBacklogMRNativeGF256Pair2138 (0.49s)
+=== RUN   TestBacklogMRCoefficientRecurrence2138
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=0 arm=0 encode-ns=390450 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=0 arm=1 encode-ns=2333474 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=0 arm=2 encode-ns=2534708 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=0 arm=3 encode-ns=2554989 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=0 arm=4 encode-ns=3374628 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=1 arm=1 encode-ns=2946330 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=1 arm=2 encode-ns=2753929 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=1 arm=3 encode-ns=1850285 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=1 arm=4 encode-ns=2900080 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=1 arm=0 encode-ns=801381 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=2 arm=2 encode-ns=2555751 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=2 arm=3 encode-ns=1953591 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=2 arm=4 encode-ns=2729663 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=2 arm=0 encode-ns=460415 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=2 arm=1 encode-ns=2938368 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=3 arm=3 encode-ns=2181514 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=3 arm=4 encode-ns=3246894 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=3 arm=0 encode-ns=640607 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=3 arm=1 encode-ns=2597624 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=3 arm=2 encode-ns=4304452 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=4 arm=4 encode-ns=28336860 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=4 arm=0 encode-ns=20483268 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=4 arm=1 encode-ns=29564144 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=4 arm=2 encode-ns=31587611 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=4 arm=3 encode-ns=6643435 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=5 arm=0 encode-ns=3023026 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=5 arm=1 encode-ns=3508389 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=5 arm=2 encode-ns=6911689 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=5 arm=3 encode-ns=3972641 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=5 arm=4 encode-ns=31700751 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=6 arm=1 encode-ns=37848306 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=6 arm=2 encode-ns=42752248 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=6 arm=3 encode-ns=83723057 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=6 arm=4 encode-ns=9479808 parity=92245e069076549f86a5e55c5cfefd9143975dea83bda5c21444bc28a14d7016
+    regression_test.go:158: actual /tmp/zs-base219/zeros3.go pair=6 arm=0 encode-ns=2842764 parity=2400cd0b2988841307bd5b20d54e8f68c2007f0081b81356a95a97808e352d24
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=0 encode-ns=892818 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=1 encode-ns=26879599 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=2 encode-ns=25088825 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=3 encode-ns=39761637 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=0 arm=4 encode-ns=19807669 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=1 encode-ns=4463201 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=2 encode-ns=5051090 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=3 encode-ns=2600888 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=4 encode-ns=3456290 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=1 arm=0 encode-ns=1537402 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=2 encode-ns=3597243 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=3 encode-ns=2764686 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=4 encode-ns=3892759 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=0 encode-ns=779768 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=2 arm=1 encode-ns=28460978 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=3 encode-ns=31901495 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=4 encode-ns=4539678 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=0 encode-ns=724384 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=1 encode-ns=3901132 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=3 arm=2 encode-ns=3750986 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=4 encode-ns=2803705 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=0 encode-ns=1151579 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=1 encode-ns=5886265 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=2 encode-ns=2726018 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=4 arm=3 encode-ns=2280284 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=5 arm=0 encode-ns=1015454 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=5 arm=1 encode-ns=7577711 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=5 arm=2 encode-ns=1974402 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=5 arm=3 encode-ns=1717804 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=5 arm=4 encode-ns=2261841 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=6 arm=1 encode-ns=1865507 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=6 arm=2 encode-ns=4436701 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=6 arm=3 encode-ns=4993382 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=6 arm=4 encode-ns=4199714 parity=e8b0bcebb66a9a7c8cb23de4d7491ed5cd3e4c1c2dafd0cdd71be78af66c929c
+    regression_test.go:158: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar pair=6 arm=0 encode-ns=2052100 parity=81107e18a8a77fe4cf782be22c2d06a59fada66bef7615d22a16d852fa419472
+--- PASS: TestBacklogMRCoefficientRecurrence2138 (1.04s)
+PASS
+ok  	_/tmp/zs-resume/studies/2138/standalone	1.535s
