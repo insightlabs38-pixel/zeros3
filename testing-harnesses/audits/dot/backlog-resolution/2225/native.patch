@@ -1,0 +1,429 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -230978,6 +230978,294 @@
+ 	return sum, hex.EncodeToString(sum[:]) == s
+ }
+ 
++// An explicit ordered map of independently named CAS blobs. It is not an
++// ActionResult, a retention pin, or an assertion that every component is live.
++const actMappingDir = "mapping/"
++
++type ActionsMappingPart struct {
++	SHA256 string `json:"sha256"`
++	Length int64  `json:"length"`
++}
++type ActionsMapping struct {
++	Parent string               `json:"parent"`
++	Size   int64                `json:"size"`
++	Parts  []ActionsMappingPart `json:"parts"`
++}
++type ActionsMappingInfo struct {
++	Mapping       ActionsMapping `json:"mapping"`
++	Tree          string         `json:"tree"`
++	Generation    uint64         `json:"generation"`
++	ParentPresent bool           `json:"parent_present"`
++	Present       int            `json:"present_occurrences"`
++}
++
++func (m ActionsMapping) encode() ([]byte, error) {
++	parent, ok := actSumOf(m.Parent)
++	if !ok || m.Size <= 0 || len(m.Parts) == 0 || len(m.Parts) > actMaxClosure {
++		return nil, errActSet
++	}
++	b := append([]byte("Z3AM1"), parent[:]...)
++	b = binary.AppendUvarint(b, uint64(m.Size))
++	b = binary.AppendUvarint(b, uint64(len(m.Parts)))
++	var total int64
++	for _, p := range m.Parts {
++		sum, ok := actSumOf(p.SHA256)
++		if !ok || p.Length <= 0 || p.Length > m.Size-total {
++			return nil, errActSet
++		}
++		total += p.Length
++		b = append(b, sum[:]...)
++		b = binary.AppendUvarint(b, uint64(p.Length))
++	}
++	if total != m.Size || len(b) > actMaxMessage {
++		return nil, errActSet
++	}
++	return b, nil
++}
++func parseActionsMapping(b []byte) (m ActionsMapping, err error) {
++	if len(b) < 37 || len(b) > actMaxMessage || string(b[:5]) != "Z3AM1" {
++		return m, errActSet
++	}
++	m.Parent = hex.EncodeToString(b[5:37])
++	b = b[37:]
++	read := func() (uint64, bool) {
++		v, n := binary.Uvarint(b)
++		if n <= 0 || n != len(binary.AppendUvarint(nil, v)) {
++			return 0, false
++		}
++		b = b[n:]
++		return v, true
++	}
++	size, ok := read()
++	if !ok || size == 0 || size > math.MaxInt64 {
++		return m, errActSet
++	}
++	m.Size = int64(size)
++	n, ok := read()
++	if !ok || n == 0 || n > actMaxClosure || n > uint64(len(b)/33) {
++		return m, errActSet
++	}
++	var total uint64
++	for range n {
++		if len(b) < 32 {
++			return m, errActSet
++		}
++		sum := hex.EncodeToString(b[:32])
++		b = b[32:]
++		k, ok := read()
++		if !ok || k == 0 || k > size-total {
++			return m, errActSet
++		}
++		total += k
++		m.Parts = append(m.Parts, ActionsMappingPart{sum, int64(k)})
++	}
++	if total != size || len(b) != 0 {
++		return m, errActSet
++	}
++	return m, nil
++}
++func actMappingOf(rd *FileTreeReader, parent [32]byte) (ActionsMapping, []byte, error) {
++	v := &actView{st: &rd.st}
++	info, ok, e := v.stat(actPath(actMappingDir, parent))
++	if e != nil || !ok {
++		return ActionsMapping{}, nil, cmp.Or(e, fs.ErrNotExist)
++	}
++	b, e := v.file(info, actMaxMessage)
++	if e != nil {
++		return ActionsMapping{}, nil, e
++	}
++	m, e := parseActionsMapping(b)
++	if e != nil || m.Parent != hex.EncodeToString(parent[:]) {
++		return ActionsMapping{}, nil, cmp.Or(e, errActSet)
++	}
++	return m, b, nil
++}
++func actMappingProof(rd *FileTreeReader, m ActionsMapping, source *FileTreeFileReader, verifyChildren bool) (ranges []RootRange, missing []FileTreeOp, err error) {
++	v := &actView{st: &rd.st}
++	parent, _ := actSumOf(m.Parent)
++	pname := actPath(actCASDir, parent)
++	if source != nil && source.Info.Size != m.Size {
++		return nil, nil, errActSet
++	}
++	h := sha256.New()
++	var off int64
++	seen := map[[32]byte]int64{}
++	for _, p := range m.Parts {
++		sum, _ := actSumOf(p.SHA256)
++		name := actPath(actCASDir, sum)
++		prior, duplicate := seen[sum]
++		if duplicate && prior != p.Length {
++			return nil, nil, errActSet
++		}
++		seen[sum] = p.Length
++		fi, exists, e := v.stat(name)
++		if e != nil {
++			return nil, nil, e
++		}
++		if exists && fi.Size != p.Length {
++			return nil, nil, errActSet
++		}
++		if source == nil && !exists {
++			return nil, nil, fs.ErrNotExist
++		}
++		if source != nil {
++			ph := sha256.New()
++			n, e := io.Copy(io.MultiWriter(h, ph), io.NewSectionReader(source, off, p.Length))
++			if e != nil || n != p.Length || [32]byte(ph.Sum(nil)) != sum {
++				return nil, nil, cmp.Or(e, errActSet)
++			}
++			if !exists && !duplicate {
++				from := ComposeSource{Tree: rd.root.Tree, Generation: rd.root.Gen, Commitment: fmt.Sprintf("%x", rd.root.commit), Path: pname}
++				ln := p.Length
++				missing = append(missing, FileTreeOp{Op: "compose", Path: name, All: true, Ranges: []RootRange{{From: &from, Offset: off, Length: &ln}}, SHA256: p.SHA256})
++			}
++		}
++		if exists && (source == nil || verifyChildren && !duplicate) {
++			ph := sha256.New()
++			var dst io.Writer = ph
++			if source == nil {
++				dst = io.MultiWriter(ph, h)
++			}
++			n, e := io.Copy(dst, io.NewSectionReader(&FileTreeFileReader{r: rd, Info: fi}, 0, fi.Size))
++			if e != nil || n != fi.Size || [32]byte(ph.Sum(nil)) != sum {
++				return nil, nil, cmp.Or(e, errActSet)
++			}
++		}
++		if source == nil {
++			from := ComposeSource{Tree: rd.root.Tree, Generation: rd.root.Gen, Commitment: fmt.Sprintf("%x", rd.root.commit), Path: name}
++			ln := p.Length
++			ranges = append(ranges, RootRange{From: &from, Length: &ln})
++		}
++		off += p.Length
++	}
++	if off != m.Size || [32]byte(h.Sum(nil)) != parent {
++		return nil, nil, errActSet
++	}
++	return ranges, missing, nil
++}
++
++// ActionsRegisterMapping proves and publishes an explicit local mapping and
++// its missing names in one expected-generation transaction.
++func (s *Store) ActionsRegisterMapping(tree string, m ActionsMapping, expect uint64) (res ActionsMappingInfo, err error) {
++	wire, e := m.encode()
++	if e != nil {
++		return res, e
++	}
++	rd, e := s.FileTreeOpenReader(tree, 0)
++	if e != nil {
++		return res, e
++	}
++	defer rd.Close()
++	if expect != 0 && rd.root.Gen != expect {
++		return res, errVolumeConflict
++	}
++	parent, _ := actSumOf(m.Parent)
++	pname := actPath(actCASDir, parent)
++	v := &actView{st: &rd.st}
++	fi, exists, e := v.stat(pname)
++	if e != nil {
++		return res, e
++	}
++	var src *FileTreeFileReader
++	if exists {
++		src = &FileTreeFileReader{r: rd, Info: fi}
++	}
++	ranges, missing, e := actMappingProof(rd, m, src, true)
++	if e != nil {
++		return res, e
++	}
++	var ops []FileTreeOp
++	dirs := map[string]bool{}
++	add := func(op FileTreeOp) {
++		p := path.Dir(op.Path)
++		if !dirs[p] {
++			dirs[p] = true
++			ops = append(ops, FileTreeOp{Op: "mkdir", Path: p, All: true})
++		}
++		ops = append(ops, op)
++	}
++	for _, op := range missing {
++		add(op)
++	}
++	if src == nil {
++		add(FileTreeOp{Op: "compose", Path: pname, All: true, Ranges: ranges, SHA256: m.Parent})
++	}
++	mp := actPath(actMappingDir, parent)
++	prev, ok, e := v.stat(mp)
++	if e != nil {
++		return res, e
++	}
++	same := false
++	if ok {
++		b, e := v.file(prev, actMaxMessage)
++		if e != nil {
++			return res, e
++		}
++		same = bytes.Equal(b, wire)
++	}
++	if !same {
++		add(FileTreeOp{Op: "put", Path: mp, Data: wire})
++	}
++	gen := rd.root.Gen
++	{
++		ap, e := s.FileTreeApply(tree, FileTreeApplyOptions{Expect: gen, Commitment: rd.root.commit}, func(fn func(int, *FileTreeOp) error) error {
++			for i := range ops {
++				if e := fn(i+1, &ops[i]); e != nil {
++					return e
++				}
++			}
++			return nil
++		})
++		if e != nil {
++			return res, e
++		}
++		gen = ap.Root.Gen
++	}
++	return ActionsMappingInfo{Mapping: m, Tree: tree, Generation: gen, ParentPresent: true, Present: len(m.Parts)}, nil
++}
++func (s *Store) ActionsShowMapping(tree string, gen uint64, parent string) (res ActionsMappingInfo, err error) {
++	sum, ok := actSumOf(parent)
++	if !ok {
++		return res, errActSet
++	}
++	rd, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return res, e
++	}
++	defer rd.Close()
++	m, _, e := actMappingOf(rd, sum)
++	if e != nil {
++		return res, e
++	}
++	res = ActionsMappingInfo{Mapping: m, Tree: tree, Generation: rd.root.Gen}
++	v := &actView{st: &rd.st}
++	res.ParentPresent, e = v.has(actDigest{sum, m.Size})
++	if e != nil {
++		return res, e
++	}
++	for _, p := range m.Parts {
++		sum, _ := actSumOf(p.SHA256)
++		ok, e := v.has(actDigest{sum, p.Length})
++		if e != nil {
++			return res, e
++		}
++		if ok {
++			res.Present++
++		}
++	}
++	return res, nil
++}
++func (s *Store) ActionsRestoreMapping(tree, parent string, expect uint64) (ActionsMappingInfo, error) {
++	m, e := s.ActionsShowMapping(tree, 0, parent)
++	if e != nil {
++		return m, e
++	}
++	if expect != 0 && m.Generation != expect {
++		return m, errVolumeConflict
++	}
++	return s.ActionsRegisterMapping(tree, m.Mapping, m.Generation)
++}
++
+ // ---- protocol buffers -------------------------------------------------------
+ 
+ // pbField is one field of an encoded message: varints in v, length-delimited fields in data, the whole field in raw.
+@@ -231877,6 +232165,16 @@
+ 		if err := drop(path.Dir(info.Path), path.Base(info.Path)); err != nil {
+ 			return err
+ 		}
++		if sum, ok := actSumOf(path.Base(info.Path)); ok {
++			mp := actPath(actMappingDir, sum)
++			if _, exists, err := v.stat(mp); err != nil {
++				return err
++			} else if exists {
++				if err := drop(path.Dir(mp), path.Base(mp)); err != nil {
++					return err
++				}
++			}
++		}
+ 		res.TrimmedBlobs++
+ 		res.TrimmedBytes += info.Size
+ 	}
+@@ -231969,6 +232267,32 @@
+ 		}
+ 		return nil
+ 	})
++	if err == nil {
++		err = actWalk(v.st, actMappingDir, func(name string, info FileTreeInfo) error {
++			parent, ok := actSumOf(name)
++			if !ok || info.Path != actPath(actMappingDir, parent) {
++				out.Bad = append(out.Bad, info.Path)
++				return nil
++			}
++			m, _, e := actMappingOf(rd, parent)
++			if e != nil {
++				out.Bad = append(out.Bad, info.Path)
++				return nil
++			}
++			fi, exists, e := v.stat(actPath(actCASDir, parent))
++			if e != nil {
++				return e
++			}
++			if !exists {
++				out.Bad = append(out.Bad, info.Path)
++				return nil
++			}
++			if _, _, e = actMappingProof(rd, m, &FileTreeFileReader{r: rd, Info: fi}, false); e != nil {
++				out.Bad = append(out.Bad, info.Path)
++			}
++			return nil
++		})
++	}
+ 	out.Named = len(named)
+ 	out.OK = err == nil && len(out.Bad) == 0 && len(out.Broken) == 0
+ 	return out, err
+@@ -232814,12 +233138,81 @@
+   status -tree ID         the head generation, as JSON
+   verify -tree ID         read every blob, walk every result's closure; exit 1 if anything is wrong
+   trim -tree ID           drop results unused for -trim-days, and what then fits under -max-mib
++  mapping-register -store DIR -tree ID -file MAP.json   prove and publish ordered named blobs in a stopped store
++  mapping-show -store DIR -tree ID -parent SHA256      inspect descriptor and current named occurrence count
++  mapping-restore -store DIR -tree ID -parent SHA256   restore missing names from exact parent or ordered components
++Mapping JSON: {"parent":"sha256 hex","size":N,"parts":[{"sha256":"sha256 hex","length":N}]}.
++Mappings do not keep components alive; ordinary trim removes a mapping with its parent.
+ Every generation holds ac/xx/HASH (results as they were put) and cas/xx/HASH (blobs): 'zeros3 tree export' gives
+ them as files, bundles and 'transfer' take them elsewhere. -owner NAME: below that owner's prefix, a cache of its own;
+ a commit there finds only content the owner has had, as a registry's does.
+ `
+ 
++func runActionsMapping(args []string) {
++	cmd := args[0]
++	f := flag.NewFlagSet("actions "+cmd, flag.ExitOnError)
++	dir := f.String("store", "", "stopped store directory")
++	tree := f.String("tree", "", "cache file tree ID")
++	expect := f.Uint64("expect", 0, "expected head generation")
++	gen := f.Uint64("gen", 0, "show historical generation")
++	parent := f.String("parent", "", "parent SHA-256")
++	input := f.String("file", "", "mapping JSON input")
++	f.Parse(args[1:])
++	fail := func(e error) { fmt.Fprintf(os.Stderr, "zeros3: actions %s: %v\n", cmd, e); os.Exit(1) }
++	if *dir == "" || *tree == "" || f.NArg() != 0 || cmd == "mapping-register" && (*input == "" || *parent != "" || *gen != 0) || cmd != "mapping-register" && (*parent == "" || *input != "") || cmd == "mapping-restore" && *gen != 0 || cmd == "mapping-show" && *expect != 0 {
++		fail(errActSet)
++	}
++	res, e := func() (ActionsMappingInfo, error) {
++		s, done, e := captureOpen(*dir, nil, cmd != "mapping-show")
++		if e != nil {
++			return ActionsMappingInfo{}, e
++		}
++		var r ActionsMappingInfo
++		switch cmd {
++		case "mapping-register":
++			file, err := os.Open(*input)
++			if err != nil {
++				return r, errors.Join(err, done())
++			}
++			b, err := io.ReadAll(io.LimitReader(file, actMaxMessage+1))
++			file.Close()
++			if err == nil && len(b) > actMaxMessage {
++				err = errActSet
++			}
++			var m ActionsMapping
++			if err == nil {
++				d := json.NewDecoder(bytes.NewReader(b))
++				d.DisallowUnknownFields()
++				err = d.Decode(&m)
++				if err == nil {
++					var extra any
++					if d.Decode(&extra) != io.EOF {
++						err = errActSet
++					}
++				}
++			}
++			if err == nil {
++				r, err = s.ActionsRegisterMapping(*tree, m, *expect)
++			}
++			e = err
++		case "mapping-show":
++			r, e = s.ActionsShowMapping(*tree, *gen, *parent)
++		case "mapping-restore":
++			r, e = s.ActionsRestoreMapping(*tree, *parent, *expect)
++		}
++		return r, errors.Join(e, done())
++	}()
++	if e != nil {
++		fail(e)
++	}
++	volPrint(res)
++}
++
+ func runActions(args []string) {
++	if len(args) > 0 && slices.Contains([]string{"mapping-register", "mapping-show", "mapping-restore"}, args[0]) {
++		runActionsMapping(args)
++		return
++	}
+ 	if len(args) == 0 || !slices.Contains([]string{"create", "serve", "status", "verify", "trim"}, args[0]) {
+ 		fmt.Fprint(os.Stderr, actionsUsage)
+ 		os.Exit(2)
