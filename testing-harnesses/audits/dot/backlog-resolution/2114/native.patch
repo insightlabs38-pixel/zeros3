@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -250548,7 +250548,29 @@
+ 			if err != nil {
+ 				return err
+ 			}
+-			g.spansOf(i, l)
++			// A canonical query may name only a small interval or a selected
++			// rank. The page span cache must cover those records, not every
++			// record on the page. Keep the ordinary whole-page hot path.
++			if plan.Split == "" && world == 1 && j >= from &&
++				(count < 0 || j < from+count && int64(len(l)) <= from+count-j) {
++				g.spansOf(i, l)
++			} else {
++				var selected []*cpRec
++				k := j
++				for _, r := range l {
++					if !inSplit(r) {
++						continue
++					}
++					if k%world == rank && k/world >= from {
++						if count >= 0 && k/world >= from+count {
++							break
++						}
++						selected = append(selected, r)
++					}
++					k++
++				}
++				g.spansOf(i, selected)
++			}
+ 			for _, r := range l {
+ 				if inSplit(r) {
+ 					if err := emit(r); err != nil {
