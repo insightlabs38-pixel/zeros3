@@ -1,0 +1,8 @@
+# Exact real-source geometry, no native representation claim
+8,192 actual Go source files, 81,120,731 original bytes; 1,784,073-byte initial full canonical checkpoint. Six simulated page updates per workload, each reconstructed exactly with historical base unchanged.
+- Sparse 8 dispersed keys, hash256: 10,704,419 full page bytes vs 445,199 bytes incl manifests, 54 writes. Hash1024 is worse (505,637 bytes), manifest overhead.
+- Cluster 128 adjacent path names, stable range64: 10,695,356 vs 215,114, only 12 writes; hash256 4,493,672, hash1024 1,839,170. Stable range boundaries separately serialized and included in cost.
+- Random128: hash1024 1,834,208, range1024 1,843,478 vs 10,696,370. More writes (732/690) and higher recovery metadata.
+- Dense 4,096 updates: every shard policy loses to full snapshot, up to 11,072,594 vs 10,423,712, 6,138 writes (range1024). Single full replacement or batched packed shards preferable for dense.
+- Idle only cursor changes: 16-shard hash manifest saves 10.7 MB→7,170 bytes, 6 writes, but this is just a representation model. Current full native mirror still requires independent proof and exact cursor semantics.
+Sweep demonstrates locality-sensitive range partitions, bounded manifest overhead and dense fallback. Do not prescribe hash256 or range64 universally. Boundaries pinned from first inventory; model does not include online growth/rebalancing, fsync performance or actual physical storage. Actual source changes are synthetic substitutions with real data digests, not native event receipt. Next actual signed mirror workload and crash-folding boundary required.
