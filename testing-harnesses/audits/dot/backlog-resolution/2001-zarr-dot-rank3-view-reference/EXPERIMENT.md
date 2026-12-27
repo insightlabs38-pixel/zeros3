@@ -1,0 +1,2 @@
+# Zarr default-dot and sparse rank-three aligned view holdout
+Separate external reference for the 1999 slash-key implementation boundary. Genuine previously verified tensor payload reshaped to three positive dimensions, actual Zarr v3 producer with default '.' chunk keys, unsharded and indexed sharded, plus controlled missing fill. Compare exact encoded object SHA and full external logical bytes for aligned cuts on each axis. Check genuinely unaligned controls; no native support claim. 

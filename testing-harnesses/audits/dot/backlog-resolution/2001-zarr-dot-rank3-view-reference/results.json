@@ -1,0 +1,935 @@
+[
+  {
+    "name": "dot-raw",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-raw",
+    "lo": [
+      0,
+      0,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      8
+    ],
+    "shape": [
+      32,
+      8,
+      8
+    ],
+    "selected": 8192,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    32,\n    8,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.0",
+        "target": "c.0.0.0",
+        "bytes": 1024,
+        "sha256": "3ef6acd3ec1483e560b45fa06305f3fc7a4dbb2901456c0b60e1d77941d5c6d5"
+      },
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.1",
+        "bytes": 1024,
+        "sha256": "ad3d7cc99fd4eac0f1a64e0544a5f9817b8350f47ad67d68f24286d8995ade44"
+      },
+      {
+        "source": "c.0.1.0",
+        "target": "c.0.1.0",
+        "bytes": 1024,
+        "sha256": "25bb349507f605a2db997cec9609d031e2232214ced381c3ec55445cc06ba776"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.1",
+        "bytes": 1024,
+        "sha256": "474343740503692f1cdfcdb04c7b946e465871c261e6cfd1a16781935eb6982b"
+      },
+      {
+        "source": "c.1.0.0",
+        "target": "c.1.0.0",
+        "bytes": 1024,
+        "sha256": "40cae7181b0f70a9b51e4c585cd4709a258c2d4fd57ddf96a2d415a465f4e49d"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.1",
+        "bytes": 1024,
+        "sha256": "d1d6d665fea43835de2dd2ceb1e8d50ed8d47626c0d14d57172ace05f3418409"
+      },
+      {
+        "source": "c.1.1.0",
+        "target": "c.1.1.0",
+        "bytes": 1024,
+        "sha256": "b1a2accce50112010ed8aae257cc451b0614b480a5a0a02861cf9981923004ea"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.1",
+        "bytes": 1024,
+        "sha256": "0fa7b45bca499f349331eb8d5378d76177fc7465cc86d7dc11e67da0ddd53cb8"
+      }
+    ],
+    "logical_sha256": "ebdbf828aeb06f43b5aa236a61c9312e2b39fb12e164098c9b34515662e4e674"
+  },
+  {
+    "name": "dot-raw",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-raw",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      48,
+      4,
+      8
+    ],
+    "selected": 6144,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    48,\n    4,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.0",
+        "target": "c.0.0.0",
+        "bytes": 1024,
+        "sha256": "b1a2accce50112010ed8aae257cc451b0614b480a5a0a02861cf9981923004ea"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.0.0.1",
+        "bytes": 1024,
+        "sha256": "0fa7b45bca499f349331eb8d5378d76177fc7465cc86d7dc11e67da0ddd53cb8"
+      },
+      {
+        "source": "c.2.1.0",
+        "target": "c.1.0.0",
+        "bytes": 1024,
+        "sha256": "4af4cf0fe01eebc1580d445e97f57bd9dc892b662ac73c6ec0acfc2d482453a1"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.1.0.1",
+        "bytes": 1024,
+        "sha256": "fc57e9cf0e1f9d6162d49e2cc4e0df2952250989b7638295f30dea96b88bcad5"
+      },
+      {
+        "source": "c.3.1.0",
+        "target": "c.2.0.0",
+        "bytes": 1024,
+        "sha256": "8f110b6f610733b5dee6e3eb1c352fc0ad82363d8a5b696d4e80d69011a8146f"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.2.0.1",
+        "bytes": 1024,
+        "sha256": "abc84290166e618cef645b1adfd4e2ec9af51bf18db727be963fb80e5c3dd88c"
+      }
+    ],
+    "logical_sha256": "c4bfa54cf47136f5166cde62d81a30be2df7ae07af3f396174845873d37e4715"
+  },
+  {
+    "name": "dot-raw",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-raw",
+    "lo": [
+      0,
+      0,
+      4
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      64,
+      8,
+      4
+    ],
+    "selected": 8192,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    64,\n    8,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.0",
+        "bytes": 1024,
+        "sha256": "ad3d7cc99fd4eac0f1a64e0544a5f9817b8350f47ad67d68f24286d8995ade44"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.0",
+        "bytes": 1024,
+        "sha256": "474343740503692f1cdfcdb04c7b946e465871c261e6cfd1a16781935eb6982b"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.0",
+        "bytes": 1024,
+        "sha256": "d1d6d665fea43835de2dd2ceb1e8d50ed8d47626c0d14d57172ace05f3418409"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.0",
+        "bytes": 1024,
+        "sha256": "0fa7b45bca499f349331eb8d5378d76177fc7465cc86d7dc11e67da0ddd53cb8"
+      },
+      {
+        "source": "c.2.0.1",
+        "target": "c.2.0.0",
+        "bytes": 1024,
+        "sha256": "b0cb73f276f8fbd295a1d22894baecdc7c54fc5f618f8eb9c51e1a40442d15eb"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.2.1.0",
+        "bytes": 1024,
+        "sha256": "fc57e9cf0e1f9d6162d49e2cc4e0df2952250989b7638295f30dea96b88bcad5"
+      },
+      {
+        "source": "c.3.0.1",
+        "target": "c.3.0.0",
+        "bytes": 1024,
+        "sha256": "2b5140e25f8d8e3fd3c090156d18b59e9152650e89821904dda298a57a82cb2d"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.3.1.0",
+        "bytes": 1024,
+        "sha256": "abc84290166e618cef645b1adfd4e2ec9af51bf18db727be963fb80e5c3dd88c"
+      }
+    ],
+    "logical_sha256": "e5b46afd5368ba814a042daad78459223c32ac0e070d9aca279f09c9b2dc2084"
+  },
+  {
+    "name": "dot-raw",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-raw",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      4
+    ],
+    "shape": [
+      16,
+      4,
+      4
+    ],
+    "selected": 1024,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    16,\n    4,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.0",
+        "target": "c.0.0.0",
+        "bytes": 1024,
+        "sha256": "b1a2accce50112010ed8aae257cc451b0614b480a5a0a02861cf9981923004ea"
+      }
+    ],
+    "logical_sha256": "b1a2accce50112010ed8aae257cc451b0614b480a5a0a02861cf9981923004ea"
+  },
+  {
+    "name": "dot-zstd",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-zstd",
+    "lo": [
+      0,
+      0,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      8
+    ],
+    "shape": [
+      32,
+      8,
+      8
+    ],
+    "selected": 8113,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    32,\n    8,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.0",
+        "target": "c.0.0.0",
+        "bytes": 1014,
+        "sha256": "bfab69c5ecbb1447877e4d30faced39d1b361822bdfc6b09466803edd0a11c10"
+      },
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.1",
+        "bytes": 1012,
+        "sha256": "a9fe8fcb8586cc33bc43cbe1c81a146325ceddc654b70b1ec6aa2486bd3fd5cc"
+      },
+      {
+        "source": "c.0.1.0",
+        "target": "c.0.1.0",
+        "bytes": 1012,
+        "sha256": "ce420efb24e3526636c8cfe703d200b2a2e196f1a58fad9f61d705c6f862c0c4"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.1",
+        "bytes": 1011,
+        "sha256": "e928b428a0ab95ad77fc1fd193534f6b1ec4e4842259dcd280683856cd66bc05"
+      },
+      {
+        "source": "c.1.0.0",
+        "target": "c.1.0.0",
+        "bytes": 1012,
+        "sha256": "2e77e35887baf2c530287c7d3c59361fc10fa47fb558df25970173c929a0a859"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.1",
+        "bytes": 1008,
+        "sha256": "440c1b341a6fb3d74a6ccbca684464dc003a1166fb0ebee2e55588d68da7ae38"
+      },
+      {
+        "source": "c.1.1.0",
+        "target": "c.1.1.0",
+        "bytes": 1010,
+        "sha256": "85ab18340285f79226290a685eb7ca24f98be5d614626442a8a6d58cc78673e0"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.1",
+        "bytes": 1034,
+        "sha256": "2430a8200faafe560f57d50540587314ab2d4cc31d6b966a3c6ce484ac78fa30"
+      }
+    ],
+    "logical_sha256": "ebdbf828aeb06f43b5aa236a61c9312e2b39fb12e164098c9b34515662e4e674"
+  },
+  {
+    "name": "dot-zstd",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-zstd",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      48,
+      4,
+      8
+    ],
+    "selected": 6108,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    48,\n    4,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.0",
+        "target": "c.0.0.0",
+        "bytes": 1010,
+        "sha256": "85ab18340285f79226290a685eb7ca24f98be5d614626442a8a6d58cc78673e0"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.0.0.1",
+        "bytes": 1034,
+        "sha256": "2430a8200faafe560f57d50540587314ab2d4cc31d6b966a3c6ce484ac78fa30"
+      },
+      {
+        "source": "c.2.1.0",
+        "target": "c.1.0.0",
+        "bytes": 1034,
+        "sha256": "734c8e56bdc96a999aa4f3d494a31b91bfd63b74d903fba3d08439104c2979fa"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.1.0.1",
+        "bytes": 1010,
+        "sha256": "ed8b771a38a54433bb3609fbdfc01ff5e83f775143a77a20cb8b1a3964e75bf6"
+      },
+      {
+        "source": "c.3.1.0",
+        "target": "c.2.0.0",
+        "bytes": 1011,
+        "sha256": "e2532bf1cf00bfc5a69ba6ce661518bb9fa0f019b71a24cd53e907688387bdae"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.2.0.1",
+        "bytes": 1009,
+        "sha256": "5e1d5f7aae251ae0fefeefd6b4f022b5a35ce1a6130f86156a567c7166ac19cb"
+      }
+    ],
+    "logical_sha256": "c4bfa54cf47136f5166cde62d81a30be2df7ae07af3f396174845873d37e4715"
+  },
+  {
+    "name": "dot-zstd",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-zstd",
+    "lo": [
+      0,
+      0,
+      4
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      64,
+      8,
+      4
+    ],
+    "selected": 8127,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    64,\n    8,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.0",
+        "bytes": 1012,
+        "sha256": "a9fe8fcb8586cc33bc43cbe1c81a146325ceddc654b70b1ec6aa2486bd3fd5cc"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.0",
+        "bytes": 1011,
+        "sha256": "e928b428a0ab95ad77fc1fd193534f6b1ec4e4842259dcd280683856cd66bc05"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.0",
+        "bytes": 1008,
+        "sha256": "440c1b341a6fb3d74a6ccbca684464dc003a1166fb0ebee2e55588d68da7ae38"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.0",
+        "bytes": 1034,
+        "sha256": "2430a8200faafe560f57d50540587314ab2d4cc31d6b966a3c6ce484ac78fa30"
+      },
+      {
+        "source": "c.2.0.1",
+        "target": "c.2.0.0",
+        "bytes": 1034,
+        "sha256": "878a401da099d8542040d161cf006f8889b20d41c7413e6f977e8e400928766a"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.2.1.0",
+        "bytes": 1010,
+        "sha256": "ed8b771a38a54433bb3609fbdfc01ff5e83f775143a77a20cb8b1a3964e75bf6"
+      },
+      {
+        "source": "c.3.0.1",
+        "target": "c.3.0.0",
+        "bytes": 1009,
+        "sha256": "5d4d14cc9575462a0c972dfbef36b5d414f483ce1f3f6281433e4480dba0491c"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.3.1.0",
+        "bytes": 1009,
+        "sha256": "5e1d5f7aae251ae0fefeefd6b4f022b5a35ce1a6130f86156a567c7166ac19cb"
+      }
+    ],
+    "logical_sha256": "e5b46afd5368ba814a042daad78459223c32ac0e070d9aca279f09c9b2dc2084"
+  },
+  {
+    "name": "dot-zstd",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-zstd",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      4
+    ],
+    "shape": [
+      16,
+      4,
+      4
+    ],
+    "selected": 1010,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    16,\n    4,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.0",
+        "target": "c.0.0.0",
+        "bytes": 1010,
+        "sha256": "85ab18340285f79226290a685eb7ca24f98be5d614626442a8a6d58cc78673e0"
+      }
+    ],
+    "logical_sha256": "b1a2accce50112010ed8aae257cc451b0614b480a5a0a02861cf9981923004ea"
+  },
+  {
+    "name": "dot-shard",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-shard",
+    "lo": [
+      0,
+      0,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      8
+    ],
+    "shape": [
+      32,
+      8,
+      8
+    ],
+    "selected": 9824,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    32,\n    8,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"sharding_indexed\",\n      \"configuration\": {\n        \"chunk_shape\": [\n          8,\n          2,\n          2\n        ],\n        \"codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"zstd\",\n            \"configuration\": {\n              \"level\": 3,\n              \"checksum\": false\n            }\n          }\n        ],\n        \"index_codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"crc32c\"\n          }\n        ],\n        \"index_location\": \"end\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.0",
+        "target": "c.0.0.0",
+        "bytes": 1228,
+        "sha256": "b182a5c58e1dc223fa3cc8c7a6ebffda5cb83962ed519a45badbd074bd31f30b"
+      },
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.1",
+        "bytes": 1228,
+        "sha256": "3b897c1b716611dd759b443c5f04437b5c581a074e78e62ef36b3fa7cc1d056c"
+      },
+      {
+        "source": "c.0.1.0",
+        "target": "c.0.1.0",
+        "bytes": 1228,
+        "sha256": "a47c3b6e3c2d556b5f8d581e426d0cc2806a3f1b18e32c5c46a97448bb203139"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.1",
+        "bytes": 1228,
+        "sha256": "818f8787b9c7fb9f4a937dd5ddff78f68004f619724405d0905189b53bb1ecd7"
+      },
+      {
+        "source": "c.1.0.0",
+        "target": "c.1.0.0",
+        "bytes": 1228,
+        "sha256": "a56a08a1c16c83548e57ae7ddfc1ec0f2e25bf885d63dd5788cc2358dc9800e9"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.1",
+        "bytes": 1228,
+        "sha256": "08810aa94034128fb9db24f2ef607abef341275aa41907d0d5f081138bf68658"
+      },
+      {
+        "source": "c.1.1.0",
+        "target": "c.1.1.0",
+        "bytes": 1228,
+        "sha256": "e013b8eafb485453849f5d78fcb7ff974b88e6d98e96a067f2da0898c4625e57"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.1",
+        "bytes": 1228,
+        "sha256": "ef53c5b9759a469b461d6284a2301c5ef244f918b8acaa1d997b57b935357a8a"
+      }
+    ],
+    "logical_sha256": "ebdbf828aeb06f43b5aa236a61c9312e2b39fb12e164098c9b34515662e4e674"
+  },
+  {
+    "name": "dot-shard",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-shard",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      48,
+      4,
+      8
+    ],
+    "selected": 7368,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    48,\n    4,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"sharding_indexed\",\n      \"configuration\": {\n        \"chunk_shape\": [\n          8,\n          2,\n          2\n        ],\n        \"codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"zstd\",\n            \"configuration\": {\n              \"level\": 3,\n              \"checksum\": false\n            }\n          }\n        ],\n        \"index_codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"crc32c\"\n          }\n        ],\n        \"index_location\": \"end\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.0",
+        "target": "c.0.0.0",
+        "bytes": 1228,
+        "sha256": "e013b8eafb485453849f5d78fcb7ff974b88e6d98e96a067f2da0898c4625e57"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.0.0.1",
+        "bytes": 1228,
+        "sha256": "ef53c5b9759a469b461d6284a2301c5ef244f918b8acaa1d997b57b935357a8a"
+      },
+      {
+        "source": "c.2.1.0",
+        "target": "c.1.0.0",
+        "bytes": 1228,
+        "sha256": "ece7ecb19b94c80b33a6bec089e6b0073f7624fce88ead7553effb537b908500"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.1.0.1",
+        "bytes": 1228,
+        "sha256": "2ec81d7a9371d5432f00d3d3234be6eefff47a12c9c0a97e5052b96b10bb36ff"
+      },
+      {
+        "source": "c.3.1.0",
+        "target": "c.2.0.0",
+        "bytes": 1228,
+        "sha256": "8ce2a3e602e8c4832cb51b650388893a1e2cba5d22b415f424d036c151c840d9"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.2.0.1",
+        "bytes": 1228,
+        "sha256": "304953e961c81ed5808b87a1e4b934b87cfa0f35cfe1b1177b0c6112f81a8923"
+      }
+    ],
+    "logical_sha256": "c4bfa54cf47136f5166cde62d81a30be2df7ae07af3f396174845873d37e4715"
+  },
+  {
+    "name": "dot-shard",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-shard",
+    "lo": [
+      0,
+      0,
+      4
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      64,
+      8,
+      4
+    ],
+    "selected": 9824,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    64,\n    8,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"sharding_indexed\",\n      \"configuration\": {\n        \"chunk_shape\": [\n          8,\n          2,\n          2\n        ],\n        \"codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"zstd\",\n            \"configuration\": {\n              \"level\": 3,\n              \"checksum\": false\n            }\n          }\n        ],\n        \"index_codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"crc32c\"\n          }\n        ],\n        \"index_location\": \"end\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.0",
+        "bytes": 1228,
+        "sha256": "3b897c1b716611dd759b443c5f04437b5c581a074e78e62ef36b3fa7cc1d056c"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.0",
+        "bytes": 1228,
+        "sha256": "818f8787b9c7fb9f4a937dd5ddff78f68004f619724405d0905189b53bb1ecd7"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.0",
+        "bytes": 1228,
+        "sha256": "08810aa94034128fb9db24f2ef607abef341275aa41907d0d5f081138bf68658"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.0",
+        "bytes": 1228,
+        "sha256": "ef53c5b9759a469b461d6284a2301c5ef244f918b8acaa1d997b57b935357a8a"
+      },
+      {
+        "source": "c.2.0.1",
+        "target": "c.2.0.0",
+        "bytes": 1228,
+        "sha256": "33c0c346cac1ebc55b7aa0130fcaa3ff04f83e6d91994a7b2e127e2fc10a1b45"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.2.1.0",
+        "bytes": 1228,
+        "sha256": "2ec81d7a9371d5432f00d3d3234be6eefff47a12c9c0a97e5052b96b10bb36ff"
+      },
+      {
+        "source": "c.3.0.1",
+        "target": "c.3.0.0",
+        "bytes": 1228,
+        "sha256": "c971851ce15a6f7d0b6c40daaafc64f4fa1ebfc9ba5991b63e5fbed9d2ad0d5f"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.3.1.0",
+        "bytes": 1228,
+        "sha256": "304953e961c81ed5808b87a1e4b934b87cfa0f35cfe1b1177b0c6112f81a8923"
+      }
+    ],
+    "logical_sha256": "e5b46afd5368ba814a042daad78459223c32ac0e070d9aca279f09c9b2dc2084"
+  },
+  {
+    "name": "dot-shard",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-shard",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      4
+    ],
+    "shape": [
+      16,
+      4,
+      4
+    ],
+    "selected": 1228,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    16,\n    4,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"sharding_indexed\",\n      \"configuration\": {\n        \"chunk_shape\": [\n          8,\n          2,\n          2\n        ],\n        \"codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"zstd\",\n            \"configuration\": {\n              \"level\": 3,\n              \"checksum\": false\n            }\n          }\n        ],\n        \"index_codecs\": [\n          {\n            \"name\": \"bytes\",\n            \"configuration\": {\n              \"endian\": \"little\"\n            }\n          },\n          {\n            \"name\": \"crc32c\"\n          }\n        ],\n        \"index_location\": \"end\"\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.0",
+        "target": "c.0.0.0",
+        "bytes": 1228,
+        "sha256": "e013b8eafb485453849f5d78fcb7ff974b88e6d98e96a067f2da0898c4625e57"
+      }
+    ],
+    "logical_sha256": "b1a2accce50112010ed8aae257cc451b0614b480a5a0a02861cf9981923004ea"
+  },
+  {
+    "name": "dot-sparse",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-sparse",
+    "lo": [
+      0,
+      0,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      8
+    ],
+    "shape": [
+      32,
+      8,
+      8
+    ],
+    "selected": 7103,
+    "missing": 1,
+    "metadata": "{\n  \"shape\": [\n    32,\n    8,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.0",
+        "target": "c.0.0.0",
+        "bytes": 1014,
+        "sha256": "bfab69c5ecbb1447877e4d30faced39d1b361822bdfc6b09466803edd0a11c10"
+      },
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.1",
+        "bytes": 1012,
+        "sha256": "a9fe8fcb8586cc33bc43cbe1c81a146325ceddc654b70b1ec6aa2486bd3fd5cc"
+      },
+      {
+        "source": "c.0.1.0",
+        "target": "c.0.1.0",
+        "bytes": 1012,
+        "sha256": "ce420efb24e3526636c8cfe703d200b2a2e196f1a58fad9f61d705c6f862c0c4"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.1",
+        "bytes": 1011,
+        "sha256": "e928b428a0ab95ad77fc1fd193534f6b1ec4e4842259dcd280683856cd66bc05"
+      },
+      {
+        "source": "c.1.0.0",
+        "target": "c.1.0.0",
+        "bytes": 1012,
+        "sha256": "2e77e35887baf2c530287c7d3c59361fc10fa47fb558df25970173c929a0a859"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.1",
+        "bytes": 1008,
+        "sha256": "440c1b341a6fb3d74a6ccbca684464dc003a1166fb0ebee2e55588d68da7ae38"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.1",
+        "bytes": 1034,
+        "sha256": "2430a8200faafe560f57d50540587314ab2d4cc31d6b966a3c6ce484ac78fa30"
+      }
+    ],
+    "logical_sha256": "fde2c823747d9bdad0a2167b77c5e55f0295e6b1c8253894e9a8f6d49686b221"
+  },
+  {
+    "name": "dot-sparse",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-sparse",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      48,
+      4,
+      8
+    ],
+    "selected": 5098,
+    "missing": 1,
+    "metadata": "{\n  \"shape\": [\n    48,\n    4,\n    8\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.1.1.1",
+        "target": "c.0.0.1",
+        "bytes": 1034,
+        "sha256": "2430a8200faafe560f57d50540587314ab2d4cc31d6b966a3c6ce484ac78fa30"
+      },
+      {
+        "source": "c.2.1.0",
+        "target": "c.1.0.0",
+        "bytes": 1034,
+        "sha256": "734c8e56bdc96a999aa4f3d494a31b91bfd63b74d903fba3d08439104c2979fa"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.1.0.1",
+        "bytes": 1010,
+        "sha256": "ed8b771a38a54433bb3609fbdfc01ff5e83f775143a77a20cb8b1a3964e75bf6"
+      },
+      {
+        "source": "c.3.1.0",
+        "target": "c.2.0.0",
+        "bytes": 1011,
+        "sha256": "e2532bf1cf00bfc5a69ba6ce661518bb9fa0f019b71a24cd53e907688387bdae"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.2.0.1",
+        "bytes": 1009,
+        "sha256": "5e1d5f7aae251ae0fefeefd6b4f022b5a35ce1a6130f86156a567c7166ac19cb"
+      }
+    ],
+    "logical_sha256": "4937d6bfe29ed9ea3753c2676b09ca51e275d155a16ba9662ed0719390683bae"
+  },
+  {
+    "name": "dot-sparse",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-sparse",
+    "lo": [
+      0,
+      0,
+      4
+    ],
+    "hi": [
+      64,
+      8,
+      8
+    ],
+    "shape": [
+      64,
+      8,
+      4
+    ],
+    "selected": 8127,
+    "missing": 0,
+    "metadata": "{\n  \"shape\": [\n    64,\n    8,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [
+      {
+        "source": "c.0.0.1",
+        "target": "c.0.0.0",
+        "bytes": 1012,
+        "sha256": "a9fe8fcb8586cc33bc43cbe1c81a146325ceddc654b70b1ec6aa2486bd3fd5cc"
+      },
+      {
+        "source": "c.0.1.1",
+        "target": "c.0.1.0",
+        "bytes": 1011,
+        "sha256": "e928b428a0ab95ad77fc1fd193534f6b1ec4e4842259dcd280683856cd66bc05"
+      },
+      {
+        "source": "c.1.0.1",
+        "target": "c.1.0.0",
+        "bytes": 1008,
+        "sha256": "440c1b341a6fb3d74a6ccbca684464dc003a1166fb0ebee2e55588d68da7ae38"
+      },
+      {
+        "source": "c.1.1.1",
+        "target": "c.1.1.0",
+        "bytes": 1034,
+        "sha256": "2430a8200faafe560f57d50540587314ab2d4cc31d6b966a3c6ce484ac78fa30"
+      },
+      {
+        "source": "c.2.0.1",
+        "target": "c.2.0.0",
+        "bytes": 1034,
+        "sha256": "878a401da099d8542040d161cf006f8889b20d41c7413e6f977e8e400928766a"
+      },
+      {
+        "source": "c.2.1.1",
+        "target": "c.2.1.0",
+        "bytes": 1010,
+        "sha256": "ed8b771a38a54433bb3609fbdfc01ff5e83f775143a77a20cb8b1a3964e75bf6"
+      },
+      {
+        "source": "c.3.0.1",
+        "target": "c.3.0.0",
+        "bytes": 1009,
+        "sha256": "5d4d14cc9575462a0c972dfbef36b5d414f483ce1f3f6281433e4480dba0491c"
+      },
+      {
+        "source": "c.3.1.1",
+        "target": "c.3.1.0",
+        "bytes": 1009,
+        "sha256": "5e1d5f7aae251ae0fefeefd6b4f022b5a35ce1a6130f86156a567c7166ac19cb"
+      }
+    ],
+    "logical_sha256": "e5b46afd5368ba814a042daad78459223c32ac0e070d9aca279f09c9b2dc2084"
+  },
+  {
+    "name": "dot-sparse",
+    "source": "/tmp/zs-resume/studies/2001/data/dot-sparse",
+    "lo": [
+      16,
+      4,
+      0
+    ],
+    "hi": [
+      32,
+      8,
+      4
+    ],
+    "shape": [
+      16,
+      4,
+      4
+    ],
+    "selected": 0,
+    "missing": 1,
+    "metadata": "{\n  \"shape\": [\n    16,\n    4,\n    4\n  ],\n  \"data_type\": \"float32\",\n  \"chunk_grid\": {\n    \"name\": \"regular\",\n    \"configuration\": {\n      \"chunk_shape\": [\n        16,\n        4,\n        4\n      ]\n    }\n  },\n  \"chunk_key_encoding\": {\n    \"name\": \"default\",\n    \"configuration\": {\n      \"separator\": \".\"\n    }\n  },\n  \"fill_value\": 0.0,\n  \"codecs\": [\n    {\n      \"name\": \"bytes\",\n      \"configuration\": {\n        \"endian\": \"little\"\n      }\n    },\n    {\n      \"name\": \"zstd\",\n      \"configuration\": {\n        \"level\": 3,\n        \"checksum\": false\n      }\n    }\n  ],\n  \"attributes\": {},\n  \"zarr_format\": 3,\n  \"node_type\": \"array\",\n  \"storage_transformers\": []\n}\n",
+    "entries": [],
+    "logical_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+  }
+]

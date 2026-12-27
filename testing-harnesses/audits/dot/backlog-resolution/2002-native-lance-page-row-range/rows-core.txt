@@ -1,0 +1,31 @@
+type lanceProjRows struct{lo,hi uint64}
+func lanceProjPlainColumn(fs []lanceProjField)bool{
+ // Column-wide encoding must be the released default Value encoding, with no shared buffers.
+ enc,yes,e:=lanceProjOne(fs,1,2);if e!=nil||!yes{return false}
+ for _,f:=range fs{if f.f!=1&&f.f!=2{return false}}
+ z,e:=lanceProjFields(enc.b);if e!=nil||len(z)!=1||z[0].f!=2||z[0].w!=2{return false}
+ w,e:=lanceProjFields(z[0].b);if e!=nil||len(w)!=1||w[0].f!=1||w[0].w!=2{return false}
+ a,e:=lanceProjFields(w[0].b);if e!=nil||len(a)!=2{return false}
+ typ,ok,e:=lanceProjOne(a,1,2);if e!=nil||!ok||string(typ.b)!="/lance.encodings.ColumnEncoding"{return false}
+ b,ok,e:=lanceProjOne(a,2,2);return e==nil&&ok&&bytes.Equal(b.b,[]byte{0x0a,0})
+}
+func(p *lanceProjPlan) remapRows(raw []byte,limit,total uint64,cut *lanceProjRows,modern bool)([]byte,error){
+ fs,e:=lanceProjFields(raw);if e!=nil{return nil,e};if !lanceProjPlainColumn(fs){return nil,fmt.Errorf("Lance row range requires standard column-local encoding")}
+ var out,pages []byte;var pos,start,end uint64;seen:=false
+ for _,f:=range fs{
+  if f.f!=2{out=append(out,f.raw...);continue};if f.w!=2{return nil,fmt.Errorf("Lance page wire")}
+  v,e:=lanceProjFields(f.b);if e!=nil{return nil,e};length,ok,e:=lanceProjOne(v,3,0);if e!=nil||!ok||length.v==0||pos>total||length.v>total-pos{return nil,fmt.Errorf("Lance page row count")}
+  priority,_,e:=lanceProjOne(v,5,0);if e!=nil||modern&&priority.v!=pos||!modern&&priority.v!=0{return nil,fmt.Errorf("Lance page row priority")}
+  stop:=pos+length.v
+  if pos<cut.hi&&stop>cut.lo{
+   if pos<cut.lo||stop>cut.hi{return nil,fmt.Errorf("Lance row cut is not aligned to all selected pages")}
+   if !seen{start=pos;seen=true}else if end!=pos{return nil,fmt.Errorf("Lance row cut page gap")};end=stop
+   b,e:=p.remap(f.b,limit,true);if e!=nil{return nil,e};fields,e:=lanceProjFields(b);if e!=nil{return nil,e};b=nil
+   for _,x:=range fields{if x.f!=5{b=append(b,x.raw...)}}
+   if modern&&pos!=cut.lo{b=binary.AppendUvarint(b,5<<3);b=binary.AppendUvarint(b,pos-cut.lo)}
+   pages=lanceProjBytes(pages,2,b)
+  };pos=stop
+ }
+ if pos!=total||!seen||start!=cut.lo||end!=cut.hi{return nil,fmt.Errorf("Lance row cut does not cover exact declared rows")}
+ return append(out,pages...),nil
+}
