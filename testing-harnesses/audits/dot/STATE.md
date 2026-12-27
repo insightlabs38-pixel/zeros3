@@ -5072,3 +5072,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 14:25 UTC: d9afedd6 verified5 HDF external exact result paths. 2335 all native gates0 and replay finalb6d69f1b SHA5bb48fa9, descriptor allocation −13–17% normal/−10–14% race, empty unchanged. #501 acceptance pending verified publication; count500 remote until then. 2346 actual native immutable scientific cache read reference queued, source generator+manifest, driver1425. No cumulative.
 
 2026-12-27 14:28 UTC: ed1366a2 verified25 paths incl #501 native descriptor map exact all gates/replay, count501 verified, user and Activity updated14:27. 2346 native immutable scientific reference source verified. 2347 original LR11-01 actual speculative lifecycle reference prepared/queued, source refined before phase, driver1428. No cumulative.
+
+2026-12-27 14:29 UTC: 2346 producer second independent regeneration exactly matches all48 fixture hashes and manifest. New recovery FIXTURES-20261227T1429.md records exact older owner/source fixtures and corrected paths. Count501 verified, currently native2336 normal/producer0, race pending. No cumulative.
