@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"io"
 	"math/rand/v2"
@@ -169,6 +170,26 @@ func TestDF233InPlace(t *testing.T) {
 			}
 			if !bytes.Equal(df141Read(t, pack), hurt) {
 				t.Fatal("too much damage: the pack was written")
+			}
+		}
+		// Slices are each proven by their digests; the whole proof still decides. A digest that vouches for other bytes (an
+		// in-memory lie, as a set of another past would be) leaves a slice wrong: then not even the rebuilt slices are written.
+		if doms == 0 {
+			cfg, _ := readProtectConfig(l.dir)
+			p, err := openProtPlaces(l.dir, cfg, false)
+			mustOK(t, err)
+			sets, _ := scanProtSets(p)
+			r, err := openProtSet(sets[id][0], p, pack)
+			mustOK(t, err)
+			lo, hi := g.span(1, 0)
+			lie := flip(size/2, g.colLen()+lo+7)
+			r.sums[1][0] = sha256.Sum256(lie[g.colLen()+lo : g.colLen()+hi])
+			mustOK(t, os.WriteFile(pack, lie, 0o644))
+			n, w, err := protMendInPlace(r, pack, func() (func(), error) { return func() {}, nil })
+			r.close()
+			p.close()
+			if err == nil || n != 0 || w != 0 || !bytes.Equal(df141Read(t, pack), lie) {
+				t.Fatalf("a slice that only its digest vouches for: %d %d %v", n, w, err)
 			}
 		}
 		// Longer than the pack: staged, a new file.
@@ -463,6 +484,9 @@ func TestDF233RemoteServing(t *testing.T) {
 	}
 	if !bytes.Equal(df141Read(t, filepath.Join(dir, sides[0])), b) {
 		t.Fatal("not mended exactly")
+	}
+	if remoteBodyAt(stub) == nil {
+		t.Fatal("the mended sidecar's body is not registered")
 	}
 	s.purgeReadCaches()
 	df22ReadAll(t, s, bodies)
