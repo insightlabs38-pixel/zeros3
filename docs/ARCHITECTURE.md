@@ -1312,7 +1312,10 @@ remote offload, remote compaction and collection while serving.
 
 A damaged sealed pack is repaired online by replacing it with the same bytes. Its id fixes them,
 so locators, generations and pins stay valid and no reader has to be drained; a pack that
-maintenance retired meanwhile is not brought back. Until then requests, but not verification or
+maintenance retired meanwhile is not brought back. From a set the bytes go into the same file (DF233):
+the slices that fail their digests are rebuilt, the pack with them in place is proven by its id,
+and only then are they written and read back, under the hold a rename takes. A staged copy is left
+for lost packs and damage beyond 64 MiB. Until then requests, but not verification or
 maintenance, decode its records from the pack's protection set.
 
 ### Metadata generations
@@ -1327,7 +1330,8 @@ domains holds the rest, so that the domains alone rebuild the store:
 | packs | `packs/`, `tiers/*/packs/` | by id; their sets hold the bytes |
 | derived | namespace checkpoints, locators, similarity index, pack sidecars | no, rebuilt |
 | local or disposable | locks, ack watermark, handoff record, caches, staging, quarantine | no |
-| remote bodies | bucket | such a store gets no generation; the managed backup covers it |
+| a remote's local files | `REMOTE.json`, `REMOTE-MANAGED.json`, sidecars and stubs in `tiers/*/packs/` | yes (DF233); a stub as the sparse file it is |
+| remote bodies | bucket | no; the managed backup covers them |
 
 - **Bytes.** Files are cut into 64 KiB pieces named by SHA-256, in ordinary packs that are coded like any
   other. A piece is written once and named by later generations. Small packs of pieces are merged as in a log-structured tree.

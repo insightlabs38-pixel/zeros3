@@ -1547,7 +1547,11 @@ the missing columns.
 
 `repair` rebuilds damaged packs and set files, brings back lost packs that hold live
 data, and ends with `verify -deep`. A rebuilt pack is published only after it verifies
-as the pack its id names. What a set cannot restore is listed and left as it was;
+as the pack its id names. A present pack is repaired where it is: only the slices that
+fail their digests are written, after the pack with them in place has verified, so one bad
+sector of a 64 MiB pack writes 16 KiB and needs no free space (`written_in_place_bytes`).
+A lost pack, a pack longer than it should be, or more than 64 MiB of damage is rebuilt
+as a staged copy and renamed (`repairs_staged`). What a set cannot restore is listed and left as it was;
 then use `zeros3 repair` with a peer.
 
 A copied or restored store directory may read the sets in domains to repair itself
@@ -1561,7 +1565,9 @@ and not the sets.
 
 - **Reads** of a damaged or lost pack that has a set are decoded from the set and verified
   until the pack is back. Without a set they fail, as before.
-- **Repair** starts when a read or maintenance meets damage. It uses the set, or other copies
+- **Repair** starts when a read or maintenance meets damage. With a set it is written in place
+  (see `protect repair` above): readers that hold the file see the repaired bytes, and
+  `written_bytes` counts only those. It uses the set, or other copies
   of the damaged records in the store. Without a set, run `zeros3 repair -from PEER` beside
   the server: reads work as soon as its copies arrive, and the pack is restored from them.
   Writing the same content again does the same. A lost file, or a pack with a damaged index,
@@ -1594,6 +1600,11 @@ the generation stays.
 - **Roots that are gone.** A snapshot, volume or file tree that the generation has and the store has not was deleted since, or lost.
   Nothing tells which, so `protect check` and `protect repair` list it under `roots_deleted_or_lost`. `protect repair -missing` puts
   these back, unless content they need has been collected.
+- **A store with a remote.** Damaged or lost stubs and sidecars, `REMOTE.json` and `REMOTE-MANAGED.json` are mended like the
+  rest (a lost owner's fence is listed, not put back). The bucket is then asked about the bodies they name: `remote.missing`
+  lists objects it says it has not, or has with another size (nothing here brings them back), `remote.unavailable` those it
+  did not answer for (wrong credentials, no connection: nothing is concluded). `protect check -remote` and `protect repair
+  -remote` ask about every body, with one HEAD per object.
 - `PROTECT.json` lost or damaged: beside the store it is mended too. With domains, name them: `protect repair -domain /mnt/a/z ...`,
   then `protect init -adopt`.
 - **Cost.** The copy holds the open segment (new small objects not yet in a pack) and the journal, compressed: a few MB, whatever the size of the
@@ -1626,7 +1637,10 @@ them missing:
   takes in more than 256 MiB per pass), when the store is damaged, or when it holds an entry this build does not
   know. The report's `metadata.deferred` says which, `protect sync` exits 1, and the previous generation
   stays complete: sets of packs it needs are kept, although the store has dropped them.
-- **Stores with a remote** get no generation: their bodies are in a bucket. Use `remote backup create`.
+- **Stores with a remote** get a generation of their local files too: `REMOTE.json`, `REMOTE-MANAGED.json`, the
+  sidecars and the stubs (sparse, as they are). The bodies stay in the bucket: `remote backup create` protects those.
+  A rebuilt store reads them from there; its owner's fence names another directory, so `remote collect` stays off
+  until `remote manage -takeover` makes it the owner.
 - The rebuilt store has the identity of the lost one. Do not run both, and adopt the sets only
   when the old directory is gone for good.
 - The domains then hold everything the store holds, `journal/txn.key` included. Protect them like the

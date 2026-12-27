@@ -195,6 +195,12 @@ func TestDF233InPlace(t *testing.T) {
 // and a metadata generation), with its first generation published.
 func df233Remote(t *testing.T) (dir string, r *df22Remote, bodies map[string][]byte) {
 	t.Helper()
+	return df233RemoteIn(t, nil)
+}
+
+// df233RemoteIn is df233Remote with its sets and generation in domains.
+func df233RemoteIn(t *testing.T, doms []string) (dir string, r *df22Remote, bodies map[string][]byte) {
+	t.Helper()
 	r = newDF22Remote(t)
 	dir, bodies = df22Store(t, 16, 1_200_000)
 	df22Init(t, dir, r, "stores/df233")
@@ -206,7 +212,11 @@ func df233Remote(t *testing.T) (dir string, r *df22Remote, bodies map[string][]b
 		t.Fatalf("offload: %+v %v", rep, err)
 	}
 	mustOK(t, s.Close())
-	mustOK(t, protectInit(dir, protInitOptions{M: 2}))
+	o := protInitOptions{M: 2}
+	if len(doms) > 0 {
+		o = protInitOptions{K: 2, M: 1, Domains: doms, SharedDevice: true}
+	}
+	mustOK(t, protectInit(dir, o))
 	if rep := df156Sync(t, dir); rep.Meta == nil || !rep.Meta.Published {
 		t.Fatalf("a store with a remote has no generation: %+v", rep.Meta)
 	}
@@ -472,5 +482,34 @@ func df233Get(t *testing.T, s *Store, bucket, key string) []byte {
 		}
 		mustOK(t, err)
 		got = append(got, d...)
+	}
+}
+
+// TestDF233RemoteRestore: a store with a remote whose directory is lost is rebuilt from its domains, stubs and sidecars
+// included; every body reads exactly from the bucket, and the rebuilt directory, which is not the owner's, cannot collect.
+func TestDF233RemoteRestore(t *testing.T) {
+	base := t.TempDir()
+	doms := []string{filepath.Join(base, "a"), filepath.Join(base, "b"), filepath.Join(base, "c")}
+	dir, _, bodies := df233RemoteIn(t, doms)
+	cfg, err := readProtectConfig(dir)
+	mustOK(t, err)
+	// Lost: moved out of reach, so that its inode is not given to the new directory (the fence knows a directory by it).
+	mustOK(t, os.Rename(dir, filepath.Join(base, "lost")))
+	R := filepath.Join(base, "R")
+	if _, _, err := protectRestore(context.Background(), doms, cfg.Set, R); err != nil {
+		t.Fatal(err)
+	}
+	stubs, _ := df233RemoteFiles(t, R)
+	for _, rel := range stubs {
+		if fi, _ := os.Stat(filepath.Join(R, rel)); fi.Sys().(*syscall.Stat_t).Blocks*512 >= fi.Size() {
+			t.Fatalf("%s came back without its hole", rel)
+		}
+	}
+	df233ReadAll(t, R, bodies)
+	s, err := OpenStore(R)
+	mustOK(t, err)
+	defer s.Close()
+	if _, err := s.remoteCollect(0, true); err == nil || !strings.Contains(err.Error(), "not the one that became the repository owner") {
+		t.Fatalf("a rebuilt directory collected in the owner's bucket: %v", err)
 	}
 }

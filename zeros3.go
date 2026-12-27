@@ -192933,7 +192933,6 @@ func (c *protCapture) walk(rel string, skip func(rel string) bool) error {
 	return nil
 }
 
-
 // snapshots adds a directory of immutable files that clients add and delete at will.
 func (c *protCapture) snapshots(rel string) error {
 	at := len(c.ents)
@@ -194415,7 +194414,9 @@ func mendMayDiffer(rel string) bool { return strings.HasPrefix(rel, "representat
 
 // mendJudge decides from a file's own bytes whether it is what was written under its name; an append-only one must be sound
 // up to need. errMendUnknown: they cannot tell.
-func mendJudge(rel string, r io.ReaderAt, size, need int64) error { return mendJudgeAt("", rel, r, size, need) }
+func mendJudge(rel string, r io.ReaderAt, size, need int64) error {
+	return mendJudgeAt("", rel, r, size, need)
+}
 
 // mendJudgeAt is mendJudge in the store at root, where a file may be judged with another one beside it (a stub with its
 // sidecar). With root "" such files are judged alone.
@@ -194703,12 +194704,12 @@ type mendReport struct {
 	Absent   []string `json:"roots_deleted_or_lost,omitempty"`
 	Restored []string `json:"put_back,omitempty"`
 	// Remote is what the bucket says of the bodies that damaged or lost stubs and sidecars name (all of them with -remote).
-	Remote *mendRemote `json:"remote,omitempty"`
-	Micros int64       `json:"us"`
+	Remote *mendRemote     `json:"remote,omitempty"`
+	Micros int64           `json:"us"`
 	asked  map[string]bool // sidecars, by path in the store
-	gone     []string // absent files that hold content
-	put      []string // all of Restored
-	broken   []string // paths of Damaged, all of them
+	gone   []string        // absent files that hold content
+	put    []string        // all of Restored
+	broken []string        // paths of Damaged, all of them
 }
 
 func (rep *mendReport) list(to *[]string, s string) {
@@ -195711,17 +195712,17 @@ func mendSegment(root, name string) bool {
 
 // MendStatus is the part of HealStatus about files outside packs.
 type MendStatus struct {
-	Seq        uint64     `json:"generation"` // the newest one, 0: none yet
-	Created    string     `json:"created,omitempty"`
-	Checked    *time.Time `json:"checked,omitempty"` // when every covered file was last read
-	Files      int        `json:"files_checked"`
-	Bytes      int64      `json:"bytes_checked"`
-	Mended     int64      `json:"files_mended"` // since the server started
-	Recent     []string   `json:"recent,omitempty"`
-	Unrepaired []string   `json:"unrepaired,omitempty"`
-	CopyFaults []string   `json:"generation_faults,omitempty"` // the next pass writes it anew
-	Remote     *mendRemote `json:"remote,omitempty"`           // the bodies of damaged stubs and sidecars, as the bucket answered (DF233)
-	Problem    string     `json:"problem,omitempty"`
+	Seq        uint64      `json:"generation"` // the newest one, 0: none yet
+	Created    string      `json:"created,omitempty"`
+	Checked    *time.Time  `json:"checked,omitempty"` // when every covered file was last read
+	Files      int         `json:"files_checked"`
+	Bytes      int64       `json:"bytes_checked"`
+	Mended     int64       `json:"files_mended"` // since the server started
+	Recent     []string    `json:"recent,omitempty"`
+	Unrepaired []string    `json:"unrepaired,omitempty"`
+	CopyFaults []string    `json:"generation_faults,omitempty"` // the next pass writes it anew
+	Remote     *mendRemote `json:"remote,omitempty"`            // the bodies of damaged stubs and sidecars, as the bucket answered (DF233)
+	Problem    string      `json:"problem,omitempty"`
 }
 
 // mendDue makes the metadata check due now, or as soon as what failed may be tried again.
