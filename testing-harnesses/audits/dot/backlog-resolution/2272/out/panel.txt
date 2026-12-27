@@ -1,0 +1,4 @@
+=== RUN   TestBacklogMirrorNativeProcessCut2272
+    regression_test.go:173: actual native signed sparse delta and dense compaction: child exits immediately after record sync and immediately after publication; old/new checkpoint and all body bytes exact, lock reacquired
+--- PASS: TestBacklogMirrorNativeProcessCut2272 (1.77s)
+PASS

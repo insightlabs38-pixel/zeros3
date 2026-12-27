@@ -1,0 +1,2 @@
+# Exact final native child process holdout PASS
+Build/panel/qualification0. Exact upstream2262 final69c0940b384e8692d173c5be61f6140b5aba083e, SHA df26290fb330a7d464b3715fb0bb5089739626102b76b2debaa59218a3296b44. Actual native signed sparse delta and dense compaction child exits immediately after record sync, then native publication in separate run: old/new checkpoint and all body bytes exact, lock reacquired. This completes 2262's specific adoption prerequisite; does not add a second independent count.
