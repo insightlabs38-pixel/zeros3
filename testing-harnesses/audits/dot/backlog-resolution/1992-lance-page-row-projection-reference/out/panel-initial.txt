@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/1992/row-aligned.py", line 36, in <module>
+    p=base/'data'/(r['name']+'.lance');body=p.read_bytes();by,ma,mi=schema_geometry(body);n=r['rows']
+                                                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/1992/row-aligned.py", line 11, in schema_geometry
+    x=wire(raw);name=one(x,2).decode();o,l=struct.unpack_from('<QQ',body,c+i*16);col=wire(body[o:o+l]);enc=wire(one(col,1));assert set(enc)=={3} and not col.get(3) and not col.get(4)
+                                                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

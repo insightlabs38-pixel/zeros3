@@ -1,0 +1,48 @@
+=== RUN   TestBacklogNativeLanceGeometry1986
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-major-old-2.2-16384-rev0
+    regression_test.go:150: native exact actual-major-old-2.2-16384-rev0 edge=103 members=103 rawModel=463813 repModel=447736 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-major-old-2.2-131072-rev0
+    regression_test.go:150: native exact actual-major-old-2.2-131072-rev0 edge=73 members=77 rawModel=431653 repModel=419366 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-major-old-2.2-16384-rev1
+    regression_test.go:150: native exact actual-major-old-2.2-16384-rev1 edge=103 members=103 rawModel=462446 repModel=448372 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-major-old-2.0-16384-rev0
+    regression_test.go:150: native exact actual-major-old-2.0-16384-rev0 edge=169 members=168 rawModel=470604 repModel=455453 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-major-new-2.2-16384-rev0
+    regression_test.go:150: native exact actual-major-new-2.2-16384-rev0 edge=107 members=108 rawModel=488580 repModel=471064 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-major-new-2.2-131072-rev0
+    regression_test.go:150: native exact actual-major-new-2.2-131072-rev0 edge=77 members=81 rawModel=440410 repModel=437425 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-old-2.2-16384-rev0
+    regression_test.go:150: native exact actual-near-old-2.2-16384-rev0 edge=31 members=31 rawModel=96805 repModel=99747 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-old-2.2-131072-rev0
+    regression_test.go:150: native exact actual-near-old-2.2-131072-rev0 edge=17 members=19 rawModel=92243 repModel=88825 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-old-2.2-16384-rev1
+    regression_test.go:150: native exact actual-near-old-2.2-16384-rev1 edge=31 members=31 rawModel=98567 repModel=99884 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-old-2.0-16384-rev0
+    regression_test.go:150: native exact actual-near-old-2.0-16384-rev0 edge=35 members=35 rawModel=96994 repModel=93329 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-new-2.2-16384-rev0
+    regression_test.go:150: native exact actual-near-new-2.2-16384-rev0 edge=31 members=31 rawModel=96820 repModel=99771 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-new-2.2-131072-rev0
+    regression_test.go:150: native exact actual-near-new-2.2-131072-rev0 edge=17 members=19 rawModel=92244 repModel=88820 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-v2.1
+    regression_test.go:150: native exact actual-near-v2.1 edge=31 members=31 rawModel=96758 repModel=99630 record=165
+=== RUN   TestBacklogNativeLanceGeometry1986/actual-near-v2.3
+=== NAME  TestBacklogNativeLanceGeometry1986
+    regression_test.go:164: actual group=actual-major rawPackedModel=2757506 repPackedPlusRecords=1901863
+    regression_test.go:164: actual group=actual-near rawPackedModel=521407 repPackedPlusRecords=357790
+    regression_test.go:175: native applied=13 retainedCDC=0 added=2360343 source=3375671
+--- PASS: TestBacklogNativeLanceGeometry1986 (4.16s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-major-old-2.2-16384-rev0 (0.39s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-major-old-2.2-131072-rev0 (0.24s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-major-old-2.2-16384-rev1 (0.20s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-major-old-2.0-16384-rev0 (1.47s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-major-new-2.2-16384-rev0 (0.52s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-major-new-2.2-131072-rev0 (0.25s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-old-2.2-16384-rev0 (0.04s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-old-2.2-131072-rev0 (0.04s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-old-2.2-16384-rev1 (0.03s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-old-2.0-16384-rev0 (0.05s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-new-2.2-16384-rev0 (0.02s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-new-2.2-131072-rev0 (0.04s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-v2.1 (0.04s)
+    --- PASS: TestBacklogNativeLanceGeometry1986/actual-near-v2.3 (0.00s)
+PASS

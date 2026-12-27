@@ -1,0 +1,283 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120560,6 +120560,241 @@
+ 	return out, nil
+ }
+ 
++// Encoder-only selector; durable output is the established concat kind.
++const repAnalyzeLance repKind = 21
++
++type lancePieceRange struct{ off, n uint64 }
++type lancePieceFooter struct{ a, c, g, nc, ng uint64 }
++
++func lancePieceFooterAt(src io.ReaderAt, size int64) (lancePieceFooter, bool) {
++	var x lancePieceFooter
++	if size < 40 {
++		return x, false
++	}
++	var b [40]byte
++	if repReadFullAt(src, b[:], size-40) != nil {
++		return x, false
++	}
++	ma, mi := binary.LittleEndian.Uint16(b[32:]), binary.LittleEndian.Uint16(b[34:])
++	if string(b[36:]) != "LANC" || !(ma == 0 && mi == 3 || ma == 2 && (mi == 1 || mi == 2)) {
++		return x, false
++	}
++	x = lancePieceFooter{a: binary.LittleEndian.Uint64(b[:]), c: binary.LittleEndian.Uint64(b[8:]), g: binary.LittleEndian.Uint64(b[16:]), ng: uint64(binary.LittleEndian.Uint32(b[24:])), nc: uint64(binary.LittleEndian.Uint32(b[28:]))}
++	end := uint64(size - 40)
++	return x, x.a <= x.c && x.c <= x.g && x.g <= end && x.nc > 0 && x.nc <= (x.g-x.c)/16 && x.ng <= (end-x.g)/16
++}
++
++type lancePieceWire struct {
++	f uint64
++	w byte
++	n uint64
++	b []byte
++}
++
++func lancePieceWalk(raw []byte, emit func(lancePieceWire) error) error {
++	for len(raw) > 0 {
++		k, n := binary.Uvarint(raw)
++		if n <= 0 || k>>3 == 0 || k>>3 > 0x1fffffff {
++			return errRepUnsupported
++		}
++		raw = raw[n:]
++		x := lancePieceWire{f: k >> 3, w: byte(k & 7)}
++		switch x.w {
++		case 0:
++			v, n := binary.Uvarint(raw)
++			if n <= 0 {
++				return errRepUnsupported
++			}
++			x.n = v
++			raw = raw[n:]
++		case 2:
++			l, n := binary.Uvarint(raw)
++			if n <= 0 || l > uint64(len(raw)-n) {
++				return errRepUnsupported
++			}
++			raw = raw[n:]
++			x.b = raw[:int(l)]
++			raw = raw[int(l):]
++		case 1, 5:
++			n := 8
++			if x.w == 5 {
++				n = 4
++			}
++			if len(raw) < n {
++				return errRepUnsupported
++			}
++			x.b = raw[:n]
++			raw = raw[n:]
++		default:
++			return errRepUnsupported
++		}
++		if e := emit(x); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++func lancePiecePacked(x lancePieceWire, dst []uint64) ([]uint64, error) {
++	if x.w == 0 {
++		return append(dst, x.n), nil
++	}
++	if x.w != 2 {
++		return nil, errRepUnsupported
++	}
++	b := x.b
++	for len(b) > 0 {
++		v, n := binary.Uvarint(b)
++		if n <= 0 {
++			return nil, errRepUnsupported
++		}
++		dst = append(dst, v)
++		if len(dst) > repMaxTarEntries {
++			return nil, errRepLimit
++		}
++		b = b[n:]
++	}
++	return dst, nil
++}
++func lancePieceEdges(src io.ReaderAt, size int64) ([]int64, error) {
++	f, ok := lancePieceFooterAt(src, size)
++	if !ok {
++		return nil, errRepUnsupported
++	}
++	if f.nc > repMaxTarEntries || f.ng > repMaxTarEntries {
++		return nil, errRepLimit
++	}
++	ranges := make([]lancePieceRange, 0)
++	add := func(o, n uint64) error {
++		if o > f.a || n > f.a-o {
++			return errRepUnsupported
++		}
++		if n == 0 {
++			return nil
++		}
++		if len(ranges) >= repMaxTarEntries {
++			return errRepLimit
++		}
++		ranges = append(ranges, lancePieceRange{o, n})
++		return nil
++	}
++	pair := func(a, b []uint64) error {
++		if len(a) != len(b) {
++			return errRepUnsupported
++		}
++		for i, o := range a {
++			if e := add(o, b[i]); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	var h [16]byte
++	for i := uint64(0); i < f.ng; i++ {
++		if e := repReadFullAt(src, h[:], int64(f.g+16*i)); e != nil {
++			return nil, e
++		}
++		if e := add(binary.LittleEndian.Uint64(h[:]), binary.LittleEndian.Uint64(h[8:])); e != nil {
++			return nil, e
++		}
++	}
++	var lastMeta uint64 = f.a
++	for i := uint64(0); i < f.nc; i++ {
++		if e := repReadFullAt(src, h[:], int64(f.c+16*i)); e != nil {
++			return nil, e
++		}
++		o, n := binary.LittleEndian.Uint64(h[:]), binary.LittleEndian.Uint64(h[8:])
++		if o < lastMeta || o > f.c || n > f.c-o || n > bergObjectMax {
++			return nil, errRepUnsupported
++		}
++		lastMeta = o + n
++		raw := make([]byte, int(n))
++		if e := repReadFullAt(src, raw, int64(o)); e != nil {
++			return nil, e
++		}
++		var offsets, sizes []uint64
++		e := lancePieceWalk(raw, func(x lancePieceWire) error {
++			switch x.f {
++			case 2:
++				if x.w != 2 {
++					return errRepUnsupported
++				}
++				var a, b []uint64
++				e := lancePieceWalk(x.b, func(y lancePieceWire) error {
++					var e error
++					switch y.f {
++					case 1:
++						a, e = lancePiecePacked(y, a)
++					case 2:
++						b, e = lancePiecePacked(y, b)
++					}
++					return e
++				})
++				if e != nil {
++					return e
++				}
++				return pair(a, b)
++			case 3:
++				var e error
++				offsets, e = lancePiecePacked(x, offsets)
++				return e
++			case 4:
++				var e error
++				sizes, e = lancePiecePacked(x, sizes)
++				return e
++			}
++			return nil
++		})
++		if e != nil {
++			return nil, e
++		}
++		if e = pair(offsets, sizes); e != nil {
++			return nil, e
++		}
++	}
++	slices.SortFunc(ranges, func(a, b lancePieceRange) int { return cmp.Or(cmp.Compare(a.off, b.off), cmp.Compare(a.n, b.n)) })
++	ranges = slices.Compact(ranges)
++	edges := []int64{0, int64(f.a), size}
++	var end uint64
++	for _, r := range ranges {
++		if r.off < end {
++			return nil, errRepUnsupported
++		}
++		end = r.off + r.n
++		// 4 KiB was the strongest two-family actual full-union and selected column result.
++		// Avoid needless small pieces and retain conventional CDC in every interval.
++		if r.n >= 4096 {
++			edges = append(edges, int64(r.off), int64(end))
++		}
++	}
++	slices.Sort(edges)
++	edges = slices.Compact(edges)
++	if len(edges) <= 2 {
++		return nil, errRepUnsupported
++	}
++	return edges, nil
++}
++func (b *repBuilder) encodeLancePieces(src io.ReaderAt, size int64) (*repObject, error) {
++	edges, e := lancePieceEdges(src, size)
++	if e != nil {
++		return nil, e
++	}
++	if e = b.budget.entries(len(edges) - 1); e != nil {
++		return nil, e
++	}
++	if e = b.budget.inspect(size); e != nil {
++		return nil, e
++	}
++	out := &repObject{Kind: repKindConcat, Size: size}
++	for i := 1; i < len(edges); i++ {
++		if e = b.putCDC(io.NewSectionReader(src, edges[i-1], edges[i]-edges[i-1]), func(sum [32]byte, n int64) {
++			out.Members = append(out.Members, repMember{Role: repStored, SHA: sum, Size: n})
++		}); e != nil {
++			return nil, e
++		}
++	}
++	return out, nil
++}
++
+ func (b *repBuilder) encodeKind(k repKind, src io.ReaderAt, size int64) (*repObject, error) {
+ 	if b.depth >= 3 || ((k == repKindGzip || k == repKindZstd) && b.depth >= 2) {
+ 		return nil, fmt.Errorf("%w: analysis nesting", errRepDepth)
+@@ -120568,6 +120803,8 @@
+ 	defer func() { b.depth-- }()
+ 
+ 	switch k {
++	case repAnalyzeLance:
++		return b.encodeLancePieces(src, size)
+ 	case repAnalyzeELF:
+ 		return b.encodeELFSections(src, size)
+ 	case repKindDEX, repKindCLR:
+@@ -120639,6 +120876,11 @@
+ 		var tail [8]byte
+ 		if n, _ := src.ReadAt(tail[:], size-8); n == 8 {
+ 			magic := binary.LittleEndian.Uint64(tail[:])
++			if string(tail[4:]) == "LANC" {
++				if _, ok := lancePieceFooterAt(src, size); ok {
++					return repAnalyzeLance, true
++				}
++			}
+ 			if magic == repSSblockBasedMagic || magic == repSSpebbleMagic {
+ 				return repKindSST, true
+ 			}
+@@ -144700,7 +144942,7 @@
+ 
+ func repKindName(k repKind) string {
+ 	names := map[repKind]string{repKindConcat: "concat", repKindCAR: "car", repKindSQLite: "sqlite", repKindGit: "git", repKindMerkle: "merkle",
+-		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice", repKindSource: "source"}
++		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice", repKindSource: "source", repAnalyzeLance: "lance"}
+ 	if n, ok := names[k]; ok {
+ 		return n
+ 	}
+@@ -157445,7 +157687,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "47831f620c64ec3a5acbfb9314c24bf186cb4440bec338718daff188f2b9db8b"
+ 
+ // END rgProducerSource
+ 

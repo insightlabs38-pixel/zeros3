@@ -1,0 +1,84 @@
+type lanceProjField struct{f uint64;w byte;v uint64;b,raw []byte}
+func lanceProjFields(b []byte)([]lanceProjField,error){
+ var out []lanceProjField
+ for len(b)>0{start:=b;k,n:=binary.Uvarint(b);if n<=0||k>>3==0||k>>3>0x1fffffff{return nil,fmt.Errorf("Lance projection protobuf key")};b=b[n:];x:=lanceProjField{f:k>>3,w:byte(k&7)}
+  switch x.w{case 0:v,n:=binary.Uvarint(b);if n<=0{return nil,fmt.Errorf("Lance projection varint")};x.v=v;b=b[n:]
+  case 2:l,n:=binary.Uvarint(b);if n<=0||l>uint64(len(b)-n){return nil,fmt.Errorf("Lance projection protobuf length")};b=b[n:];x.b=b[:int(l)];b=b[int(l):]
+  case 1,5:n:=8;if x.w==5{n=4};if len(b)<n{return nil,io.ErrUnexpectedEOF};x.b=b[:n];b=b[n:]
+  default:return nil,fmt.Errorf("Lance projection unsupported protobuf wire")};x.raw=start[:len(start)-len(b)];out=append(out,x)
+ };return out,nil
+}
+func lanceProjOne(fs []lanceProjField,k uint64,w byte)(lanceProjField,bool,error){var v lanceProjField;found:=false;for _,f:=range fs{if f.f==k{if found||f.w!=w{return v,false,fmt.Errorf("Lance projection duplicate/type field %d",k)};v=f;found=true}};return v,found,nil}
+func lanceProjPacked(fs []lanceProjField,k uint64)([]uint64,error){var out []uint64;for _,f:=range fs{if f.f!=k{continue};if f.w==0{out=append(out,f.v);continue};if f.w!=2{return nil,fmt.Errorf("Lance projection packed wire")};b:=f.b;for len(b)>0{v,n:=binary.Uvarint(b);if n<=0{return nil,fmt.Errorf("Lance projection packed varint")};out=append(out,v);b=b[n:]}};return out,nil}
+func lanceProjBytes(dst []byte,k uint64,b []byte)[]byte{dst=binary.AppendUvarint(dst,k<<3|2);dst=binary.AppendUvarint(dst,uint64(len(b)));return append(dst,b...)}
+func lanceProjEncoding(b []byte)bool{fs,e:=lanceProjFields(b);return e==nil&&len(fs)==1&&fs[0].w==2&&(fs[0].f==2||fs[0].f==3)}
+type lanceProjRangeKey struct{o,n uint64}
+type lanceProjPlan struct{src ComposeSource;at,sourceBytes,metaRead int64;rs []RootRange;copied map[lanceProjRangeKey]uint64;columns []string;ids []int32}
+func(p *lanceProjPlan) literal(b []byte){if len(b)>0{p.rs=append(p.rs,RootRange{Data:b});p.at+=int64(len(b))}}
+func(p *lanceProjPlan) align(){if n:=(-p.at)&63;n!=0{p.rs=append(p.rs,RootRange{Zeros:n});p.at+=n}}
+func(p *lanceProjPlan) transfer(o,n,limit uint64)(uint64,error){
+ if o>limit||n>limit-o||n>math.MaxInt64||n>uint64(math.MaxInt64-p.at-63){return 0,fmt.Errorf("Lance projection buffer range")}
+ k:=lanceProjRangeKey{o,n};if at,ok:=p.copied[k];ok{return at,nil};p.align();at:=uint64(p.at);p.copied[k]=at
+ if n>0{l:=int64(n);p.rs=append(p.rs,RootRange{From:&p.src,Offset:int64(o),Length:&l});p.at+=l;p.sourceBytes+=l};return at,nil
+}
+func(p *lanceProjPlan) remap(raw []byte,limit uint64,page bool)([]byte,error){
+ fs,e:=lanceProjFields(raw);if e!=nil{return nil,e};of,sf:=uint64(3),uint64(4);if page{of,sf=1,2};offs,e:=lanceProjPacked(fs,of);if e!=nil{return nil,e};sizes,e:=lanceProjPacked(fs,sf);if e!=nil||len(offs)!=len(sizes){return nil,fmt.Errorf("Lance projection buffer pairs")}
+ var out,packed []byte
+ for i,o:=range offs{v,e:=p.transfer(o,sizes[i],limit);if e!=nil{return nil,e};packed=binary.AppendUvarint(packed,v)}
+ if len(packed)>0{out=lanceProjBytes(out,of,packed)}
+ for _,f:=range fs{if f.f==of{continue}
+  if page&&f.f==4||!page&&f.f==1{if f.w!=2||!lanceProjEncoding(f.b){return nil,fmt.Errorf("Lance indirect encoding projection not covered")}}
+  if !page&&f.f==2{if f.w!=2{return nil,fmt.Errorf("Lance projection page wire")};v,e:=p.remap(f.b,limit,true);if e!=nil{return nil,e};out=lanceProjBytes(out,2,v)}else{out=append(out,f.raw...)}
+ };return out,nil
+}
+func lancePlanProjection(ctx context.Context,r io.ReaderAt,size int64,src ComposeSource,names []string,ids []int32)(*lanceProjPlan,error){
+ if size<40||len(names)==0&&len(ids)==0||len(names)>0&&len(ids)>0{return nil,fmt.Errorf("Lance projection requires one nonempty ordered selector")}
+ p:=&lanceProjPlan{src:src,copied:map[lanceProjRangeKey]uint64{}}
+ read:=func(o,n uint64)([]byte,error){if e:=ctx.Err();e!=nil{return nil,e};if o>uint64(size)||n>uint64(size)-o||n>bergObjectMax{return nil,fmt.Errorf("Lance projection metadata range")};b:=make([]byte,int(n));if e:=repReadFullAt(r,b,int64(o));e!=nil{return nil,e};p.metaRead+=int64(n);return b,nil}
+ f,e:=read(uint64(size-40),40);if e!=nil{return nil,e}
+ a,c,g:=binary.LittleEndian.Uint64(f),binary.LittleEndian.Uint64(f[8:]),binary.LittleEndian.Uint64(f[16:]);ng,nc:=uint64(binary.LittleEndian.Uint32(f[24:])),uint64(binary.LittleEndian.Uint32(f[28:]));maj,minor:=binary.LittleEndian.Uint16(f[32:]),binary.LittleEndian.Uint16(f[34:])
+ end:=uint64(size-40);if string(f[36:])!="LANC"||!(maj==0&&minor==3||maj==2&&(minor==1||minor==2))||ng!=1||nc==0||a>c||c>g||g>end||nc>(g-c)/16||16>end-g{return nil,fmt.Errorf("Lance projection unsupported file geometry")}
+ q,e:=read(g,16);if e!=nil{return nil,e};goff,glen:=binary.LittleEndian.Uint64(q),binary.LittleEndian.Uint64(q[8:]);if goff>a||glen>a-goff{return nil,fmt.Errorf("Lance file descriptor extent")}
+ raw,e:=read(goff,glen);if e!=nil{return nil,e};desc,e:=lanceProjFields(raw);if e!=nil{return nil,e};schema,yes,e:=lanceProjOne(desc,1,2);if e!=nil||!yes{return nil,fmt.Errorf("Lance projection schema")};fs,e:=lanceProjFields(schema.b);if e!=nil||uint64(len(fs))!=nc{return nil,fmt.Errorf("Lance nested/schema metadata projection unsupported")}
+ type field struct{i int;id int32;name string;raw []byte}
+ byName:=map[string]field{};byID:=map[int32]field{}
+ for i,f:=range fs{
+  if f.f!=1||f.w!=2{return nil,fmt.Errorf("Lance projection schema metadata unsupported")};v,e:=lanceProjFields(f.b);if e!=nil{return nil,e}
+  n,ok,e:=lanceProjOne(v,2,2);if e!=nil||!ok||len(n.b)==0||!utf8.Valid(n.b){return nil,fmt.Errorf("Lance field name")}
+  ix,_,e:=lanceProjOne(v,3,0);if e!=nil||ix.v>math.MaxInt32{return nil,fmt.Errorf("Lance field ID")};parent,yes,e:=lanceProjOne(v,4,0);if e!=nil||!yes||int32(parent.v)!=-1{return nil,fmt.Errorf("Lance nested field projection unsupported")}
+  ty,yes,e:=lanceProjOne(v,5,2);if e!=nil||!yes{return nil,fmt.Errorf("Lance logical type")};typ:=string(ty.b)
+  switch typ{case "int64","int32","binary","string","float","double","uint32","uint64","bool":default:if !strings.HasPrefix(typ,"fixed_size_list:float:"){return nil,fmt.Errorf("Lance projection unsupported logical type %q",typ)}}
+  for _,x:=range v{if x.f==10{return nil,fmt.Errorf("Lance extension metadata requires projection-specific handling")}}
+  k:=field{i,int32(ix.v),string(n.b),f.b};if _,ok:=byName[k.name];ok{return nil,fmt.Errorf("Lance duplicate field name")};if _,ok:=byID[k.id];ok{return nil,fmt.Errorf("Lance duplicate field ID")};byName[k.name],byID[k.id]=k,k
+ }
+ selected:=[]field{};seen:=map[int32]bool{}
+ add:=func(k field,ok bool)error{if !ok||seen[k.id]{return fmt.Errorf("Lance missing/duplicate projected field")};seen[k.id]=true;selected=append(selected,k);p.columns=append(p.columns,k.name);p.ids=append(p.ids,k.id);return nil}
+ for _,n:=range names{k,ok:=byName[n];if e:=add(k,ok);e!=nil{return nil,e}};for _,id:=range ids{k,ok:=byID[id];if e:=add(k,ok);e!=nil{return nil,e}}
+ var cols [][]byte;var schemaOut []byte
+ for _,k:=range selected{
+  q,e:=read(c+16*uint64(k.i),16);if e!=nil{return nil,e};o,n:=binary.LittleEndian.Uint64(q),binary.LittleEndian.Uint64(q[8:]);if o<a||o>c||n>c-o{return nil,fmt.Errorf("Lance column metadata extent")}
+  b,e:=read(o,n);if e!=nil{return nil,e};b,e=p.remap(b,a,false);if e!=nil{return nil,e};cols=append(cols,b);schemaOut=lanceProjBytes(schemaOut,1,k.raw)
+ }
+ p.align();global:=p.at;var descriptor []byte
+ for _,f:=range desc{if f.f==1{descriptor=lanceProjBytes(descriptor,1,schemaOut)}else{descriptor=append(descriptor,f.raw...)}}
+ p.literal(descriptor);meta:=p.at;var cmo []byte
+ for _,b:=range cols{cmo=binary.LittleEndian.AppendUint64(cmo,uint64(p.at));cmo=binary.LittleEndian.AppendUint64(cmo,uint64(len(b)));p.literal(b)}
+ cm:=p.at;p.literal(cmo);gb:=p.at;gbo:=binary.LittleEndian.AppendUint64(nil,uint64(global));gbo=binary.LittleEndian.AppendUint64(gbo,uint64(len(descriptor)));p.literal(gbo)
+ foot:=binary.LittleEndian.AppendUint64(nil,uint64(meta));foot=binary.LittleEndian.AppendUint64(foot,uint64(cm));foot=binary.LittleEndian.AppendUint64(foot,uint64(gb));foot=binary.LittleEndian.AppendUint32(foot,1);foot=binary.LittleEndian.AppendUint32(foot,uint32(len(cols)));foot=binary.LittleEndian.AppendUint16(foot,maj);foot=binary.LittleEndian.AppendUint16(foot,minor);foot=append(foot,"LANC"...);p.literal(foot);return p,nil
+}
+type LanceProjectionResult struct{SourceGeneration uint64 `json:"source_generation"`;SourceCommitment string `json:"source_commitment"`;TargetTree string `json:"target_tree"`;TargetGeneration uint64 `json:"target_generation"`;Path string `json:"path"`;Columns []string `json:"columns"`;FieldIDs []int32 `json:"field_ids"`;Bytes int64 `json:"bytes"`;SourcePayloadBytes int64 `json:"source_payload_bytes"`;PlanMetadataRead int64 `json:"plan_metadata_read_bytes"`;Ranges int `json:"ranges"`}
+func(s *Store) LanceProject(ctx context.Context,tree string,gen uint64,source string,names []string,ids []int32,dest,output string)(LanceProjectionResult,error){
+ var res LanceProjectionResult;if source==""||output==""||source!=path.Clean(source)||output!=path.Clean(output)||strings.HasPrefix(source,"/")||strings.HasPrefix(output,"/")||strings.HasPrefix(source,"../")||strings.HasPrefix(output,"../")||source==".."||output==".."{return res,fmt.Errorf("Lance projection invalid source/output")}
+ if dest=="new"{dest=newUUIDv7()};if dest==tree{return res,fmt.Errorf("Lance projection requires separate destination tree")}
+ r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return res,e};defer r.Close();f,e:=r.Open(source);if e!=nil{return res,e};src:=ComposeSource{Tree:tree,Generation:r.root.Gen,Commitment:hex.EncodeToString(r.root.commit[:]),Path:source}
+ p,e:=lancePlanProjection(ctx,f,f.Info.Size,src,names,ids);if e!=nil{return res,e}
+ applied,e:=s.FileTreeApply(dest,FileTreeApplyOptions{Create:true},func(fn func(int,*FileTreeOp)error)error{n:=0;if q:=path.Dir(output);q!="."{n++;if e:=fn(n,&FileTreeOp{Op:"mkdir",Path:q,All:true});e!=nil{return e}};n++;if e:=ctx.Err();e!=nil{return e};return fn(n,&FileTreeOp{Op:"compose",Path:output,All:true,Ranges:p.rs})})
+ if e!=nil{return res,e};if applied.Status!="committed"||applied.Root==nil{return res,fmt.Errorf("Lance projection target not committed")}
+ return LanceProjectionResult{SourceGeneration:src.Generation,SourceCommitment:src.Commitment,TargetTree:dest,TargetGeneration:applied.Root.Gen,Path:output,Columns:p.columns,FieldIDs:p.ids,Bytes:p.at,SourcePayloadBytes:p.sourceBytes,PlanMetadataRead:p.metaRead,Ranges:len(p.rs)},nil
+}
+func runDatasetLanceProjection(args []string){
+ f:=flag.NewFlagSet("dataset lance-columns",flag.ExitOnError);store:=f.String("store","./zeros3-data","offline store");gen:=f.Uint64("generation",0,"pinned source tree generation");columns:=f.String("columns","","ordered comma-separated field names");fieldIDs:=f.String("field-ids","","ordered comma-separated stable field IDs");out:=f.String("output","projection.lance","destination path");f.Parse(args);if f.NArg()!=3||(*columns=="")==(*fieldIDs==""){fmt.Fprintln(os.Stderr,"usage: zeros3 dataset lance-columns -store DIR [-generation N] (-columns A,B|-field-ids X,Y) [-output FILE] SOURCE FILE DEST|new");os.Exit(2)}
+ fail:=func(e error){if e!=nil{fmt.Fprintln(os.Stderr,"zeros3: dataset lance-columns:",e);os.Exit(1)}};var names []string;var ids []int32
+ if *columns!=""{names=strings.Split(*columns,",")}else{for _,x:=range strings.Split(*fieldIDs,","){v,e:=strconv.ParseInt(x,10,32);fail(e);if v<0{fail(fmt.Errorf("negative stable field ID"))};ids=append(ids,int32(v))}}
+ _,e:=os.Stat(*store);fail(e);s,e:=OpenStore(*store);fail(e);defer s.Close();x,e:=s.LanceProject(context.Background(),f.Arg(0),*gen,f.Arg(1),names,ids,f.Arg(2),*out);fail(e);volPrint(x)
+}
