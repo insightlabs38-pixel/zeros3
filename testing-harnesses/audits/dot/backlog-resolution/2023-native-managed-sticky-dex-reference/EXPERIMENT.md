@@ -1,0 +1,2 @@
+# Actual adjacent Loop Android DEX releases
+Official iSoron/uhabits GitHub release assets v2.3.0/1/2, current asset API provides SHA-256. Acquire complete signed release APK files from the exact public primary asset URL and verify full published digest and size, then extract every complete classes*.dex and record original file SHA. No app execution; use source bytes only. Native actual DEX holdout for DOT-I-106 sticky grouping and DOT-I-103 immutable materialized offset-hash path. 
