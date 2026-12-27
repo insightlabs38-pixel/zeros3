@@ -1,0 +1,692 @@
+{
+  "source": "21d1d7e3938638e87cda24a67f916169d0d8f4ae",
+  "arrays": {
+    "/PartType1/Coordinates": {
+      "shape": [
+        1000,
+        3
+      ],
+      "dtype": "<f8",
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2"
+    },
+    "/PartType1/Velocity": {
+      "shape": [
+        1000,
+        3
+      ],
+      "dtype": "<f4",
+      "sha256": "d60f5f0561884a8ce3e737474590c5826767ee788f69ce81dcf093880b26dd31"
+    }
+  },
+  "array_responses": 22,
+  "metadata_responses": 76,
+  "fragment_controls": 88,
+  "payload": 232792,
+  "msgpack": 233866,
+  "json_base64": 312075,
+  "multi_responses": 9,
+  "rows": [
+    {
+      "cassette": "test_dataset_index_with_array[index0].msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            0
+          ],
+          [
+            1000
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_index_with_array[index1].msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            0
+          ],
+          [
+            1000
+          ]
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        1
+      ],
+      "raw": 8000,
+      "msgpack": 8050,
+      "json_base64": 10745,
+      "sha256": "b10fcbd99e8ad79909234dca9925b22aabd30684d3bbb209d8030f3dbd36a50d",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_index_with_array[index2].msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            0
+          ],
+          [
+            1000
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_index_with_array[index3].msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            0
+          ],
+          [
+            1000
+          ]
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        1
+      ],
+      "raw": 8000,
+      "msgpack": 8050,
+      "json_base64": 10745,
+      "sha256": "8ae52d9ddca46eb29f4aa4fae50a96a01af19395459852ec899f6da225df8b60",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_index_with_array[index4].msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            5,
+            17,
+            19,
+            100
+          ],
+          [
+            4,
+            1,
+            2,
+            4
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        11,
+        3
+      ],
+      "raw": 264,
+      "msgpack": 312,
+      "json_base64": 426,
+      "sha256": "e385b24cd30144a2f73d4d542abe015611e7bc3f48382806b918330ff64a7ace",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_multi_slice.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            0,
+            500
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_multi_slice.msgpack.gz",
+      "response": 5,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            0,
+            500
+          ],
+          [
+            500,
+            500
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_multi_slice.msgpack.gz",
+      "response": 6,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            300,
+            600
+          ],
+          [
+            100,
+            100
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        200,
+        3
+      ],
+      "raw": 4800,
+      "msgpack": 4849,
+      "json_base64": 6476,
+      "sha256": "4ab0a28f3ced08364f6f63bc7e3b93d93ac3b6d602631edec738cdc037ccbde0",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_multi_slice.msgpack.gz",
+      "response": 7,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          [
+            300,
+            600
+          ],
+          [
+            100,
+            100
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        200,
+        3
+      ],
+      "raw": 4800,
+      "msgpack": 4849,
+      "json_base64": 6476,
+      "sha256": "4ab0a28f3ced08364f6f63bc7e3b93d93ac3b6d602631edec738cdc037ccbde0",
+      "multi": true
+    },
+    {
+      "cassette": "test_dataset_slice.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": false
+    },
+    {
+      "cassette": "test_dataset_slice.msgpack.gz",
+      "response": 5,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          500,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1,
+        3
+      ],
+      "raw": 24,
+      "msgpack": 69,
+      "json_base64": 104,
+      "sha256": "e0c43d2b73bdf5f5f4d463066bf868f105eae3f7c772910bc58145f58f11feed",
+      "multi": false
+    },
+    {
+      "cassette": "test_dataset_slice.msgpack.gz",
+      "response": 6,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          910,
+          10
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        10,
+        3
+      ],
+      "raw": 240,
+      "msgpack": 286,
+      "json_base64": 394,
+      "sha256": "69ab0e8628013c3c4e30283a3a4b4086bda47cd6bf23f9f1526073ba65c75c53",
+      "multi": false
+    },
+    {
+      "cassette": "test_dataset_slice.msgpack.gz",
+      "response": 7,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": false
+    },
+    {
+      "cassette": "test_dataset_slice.msgpack.gz",
+      "response": 8,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          500,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1,
+        3
+      ],
+      "raw": 24,
+      "msgpack": 69,
+      "json_base64": 104,
+      "sha256": "e0c43d2b73bdf5f5f4d463066bf868f105eae3f7c772910bc58145f58f11feed",
+      "multi": false
+    },
+    {
+      "cassette": "test_dataset_slice.msgpack.gz",
+      "response": 9,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          910,
+          10
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        10,
+        3
+      ],
+      "raw": 240,
+      "msgpack": 286,
+      "json_base64": 394,
+      "sha256": "69ab0e8628013c3c4e30283a3a4b4086bda47cd6bf23f9f1526073ba65c75c53",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_all_pos.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 24000,
+      "msgpack": 24050,
+      "json_base64": 32078,
+      "sha256": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_all_vel_as_float64.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Velocity",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f4",
+      "shape": [
+        1000,
+        3
+      ],
+      "raw": 12000,
+      "msgpack": 12050,
+      "json_base64": 16078,
+      "sha256": "d60f5f0561884a8ce3e737474590c5826767ee788f69ce81dcf093880b26dd31",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_axis_pos.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        1
+      ],
+      "raw": 8000,
+      "msgpack": 8050,
+      "json_base64": 10745,
+      "sha256": "0b72fc445907edd3d964d7d4a11c3bb50f728465a5029c876b364c56a6d1db43",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_axis_pos.msgpack.gz",
+      "response": 9,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        1
+      ],
+      "raw": 8000,
+      "msgpack": 8050,
+      "json_base64": 10745,
+      "sha256": "b10fcbd99e8ad79909234dca9925b22aabd30684d3bbb209d8030f3dbd36a50d",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_axis_pos.msgpack.gz",
+      "response": 14,
+      "dataset": "/PartType1/Coordinates",
+      "slice": [
+        [
+          0,
+          1000
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dtype": "<f8",
+      "shape": [
+        1000,
+        1
+      ],
+      "raw": 8000,
+      "msgpack": 8050,
+      "json_base64": 10745,
+      "sha256": "8ae52d9ddca46eb29f4aa4fae50a96a01af19395459852ec899f6da225df8b60",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_partial_vel_no_conversion.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Velocity",
+      "slice": [
+        [
+          200,
+          100
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f4",
+      "shape": [
+        100,
+        3
+      ],
+      "raw": 1200,
+      "msgpack": 1248,
+      "json_base64": 1676,
+      "sha256": "34688d45c39d9bdb17f7361050b5c0206a528475906c00e8a7d0cec8ecad6905",
+      "multi": false
+    },
+    {
+      "cassette": "test_read_partial_vel_with_conversion.msgpack.gz",
+      "response": 4,
+      "dataset": "/PartType1/Velocity",
+      "slice": [
+        [
+          200,
+          100
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "dtype": "<f4",
+      "shape": [
+        100,
+        3
+      ],
+      "raw": 1200,
+      "msgpack": 1248,
+      "json_base64": 1676,
+      "sha256": "34688d45c39d9bdb17f7361050b5c0206a528475906c00e8a7d0cec8ecad6905",
+      "multi": false
+    }
+  ],
+  "timings": [
+    {
+      "arm": 0,
+      "repeat": 0,
+      "ns": 4508559,
+      "peak_python_bytes": 48931
+    },
+    {
+      "arm": 1,
+      "repeat": 0,
+      "ns": 1229928,
+      "peak_python_bytes": 1186881
+    },
+    {
+      "arm": 1,
+      "repeat": 1,
+      "ns": 7343091,
+      "peak_python_bytes": 1186881
+    },
+    {
+      "arm": 0,
+      "repeat": 1,
+      "ns": 1569851,
+      "peak_python_bytes": 48931
+    },
+    {
+      "arm": 0,
+      "repeat": 2,
+      "ns": 2659627,
+      "peak_python_bytes": 48931
+    },
+    {
+      "arm": 1,
+      "repeat": 2,
+      "ns": 963275,
+      "peak_python_bytes": 1186881
+    },
+    {
+      "arm": 1,
+      "repeat": 3,
+      "ns": 875302,
+      "peak_python_bytes": 1186881
+    },
+    {
+      "arm": 0,
+      "repeat": 3,
+      "ns": 1555619,
+      "peak_python_bytes": 48931
+    },
+    {
+      "arm": 0,
+      "repeat": 4,
+      "ns": 1666717,
+      "peak_python_bytes": 48931
+    },
+    {
+      "arm": 1,
+      "repeat": 4,
+      "ns": 958417,
+      "peak_python_bytes": 1186881
+    }
+  ]
+}
