@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeDegradedHelperLatency2430
+    regression_test.go:200: lane=healthy adaptive=false rows=84 native_verified_helper_bytes=5440080 induced_service_us=0 observed_wall_us=9703 p95_us=213 selected=[0 84 84 83 84 0] native_bad=0
+    regression_test.go:200: lane=healthy adaptive=true rows=84 native_verified_helper_bytes=5440080 induced_service_us=0 observed_wall_us=9488 p95_us=181 selected=[0 70 42 80 83 60] native_bad=0
+    regression_test.go:200: lane=persistent adaptive=false rows=84 native_verified_helper_bytes=5440080 induced_service_us=168000 observed_wall_us=191813 p95_us=2336 selected=[0 84 84 83 84 0] native_bad=0
+    regression_test.go:200: lane=persistent adaptive=true rows=84 native_verified_helper_bytes=5440080 induced_service_us=22000 observed_wall_us=35824 p95_us=2307 selected=[0 11 82 80 82 80] native_bad=0
+    regression_test.go:200: lane=drift adaptive=false rows=84 native_verified_helper_bytes=5440080 induced_service_us=168000 observed_wall_us=192309 p95_us=2391 selected=[0 84 84 83 84 0] native_bad=0
+    regression_test.go:200: lane=drift adaptive=true rows=84 native_verified_helper_bytes=5440080 induced_service_us=30000 observed_wall_us=42072 p95_us=2305 selected=[0 39 48 82 83 83] native_bad=0
+    regression_test.go:200: lane=all-pressure adaptive=false rows=84 native_verified_helper_bytes=5440080 induced_service_us=335000 observed_wall_us=380655 p95_us=4673 selected=[0 84 84 83 84 0] native_bad=0
+    regression_test.go:200: lane=all-pressure adaptive=true rows=84 native_verified_helper_bytes=5440080 induced_service_us=335000 observed_wall_us=381457 p95_us=4741 selected=[0 70 63 81 73 48] native_bad=0
+    regression_test.go:200: lane=no-spare adaptive=false rows=84 native_verified_helper_bytes=5440080 induced_service_us=168000 observed_wall_us=196962 p95_us=2401 selected=[0 0 84 83 84 84] native_bad=0
+    regression_test.go:200: lane=no-spare adaptive=true rows=84 native_verified_helper_bytes=5440080 induced_service_us=168000 observed_wall_us=515130 p95_us=16600 selected=[0 0 84 83 84 84] native_bad=0
+--- PASS: TestBacklogNativeDegradedHelperLatency2430 (2.12s)
+PASS

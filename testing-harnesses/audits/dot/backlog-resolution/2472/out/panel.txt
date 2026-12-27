@@ -1,0 +1,25 @@
+=== RUN   TestBacklogCausalAnchorCost2472
+    regression_test.go:89: DF191 bytes=1048576 sha=6075edb27b9e5f56cc3d6610beff350cfd3a5a30e42baaeb48e1b12304fe5be5
+    regression_test.go:89: DF195 bytes=3145728 sha=8df848250f65ee569a05a003d5c6f1dcb76bbf51531ef9c7fb09a3e5664a7731
+    regression_test.go:89: DF199 bytes=6291456 sha=4d1f994d8e414e98312bb3092b7ff3d46633c13933d39442d670718b228fef8c
+    regression_test.go:89: DF203 bytes=8178892 sha=4dbcdac23b8fa34d59956ec559c7cad58900c6a799e1be443b31527f2a37a28c
+    regression_test.go:89: DF207 bytes=9255030 sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3
+    regression_test.go:89: DF211 bytes=9541827 sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd
+=== RUN   TestBacklogCausalAnchorCost2472/0
+    regression_test.go:224: trace=0 round=0 mode=0 hits=13 misses=15 evicts=11 peakCharge=46387513 finalCharge=43423939 build=204.92274ms match=9.218781ms total=216.445221ms heapAllocDelta=23397664 heapInuseDelta=23396352 rssDelta=72753152
+    regression_test.go:224: trace=0 round=0 mode=1 hits=16 misses=12 evicts=8 peakCharge=46387513 finalCharge=43423939 build=759.817571ms match=15.872102ms total=781.370258ms heapAllocDelta=23396888 heapInuseDelta=23396352 rssDelta=1830912
+    regression_test.go:224: trace=0 round=0 mode=2 hits=10 misses=18 evicts=14 peakCharge=46387513 finalCharge=43423939 build=172.19522ms match=8.096602ms total=182.161608ms heapAllocDelta=23396888 heapInuseDelta=23396352 rssDelta=1703936
+    regression_test.go:224: trace=0 round=1 mode=1 hits=16 misses=12 evicts=8 peakCharge=46387513 finalCharge=43423939 build=201.285689ms match=12.169975ms total=215.58661ms heapAllocDelta=23396888 heapInuseDelta=23396352 rssDelta=3842048
+    regression_test.go:224: trace=0 round=1 mode=2 hits=12 misses=16 evicts=12 peakCharge=46387513 finalCharge=43423939 build=182.295622ms match=9.618945ms total=194.635092ms heapAllocDelta=23396856 heapInuseDelta=23396352 rssDelta=2056192
+    regression_test.go:224: trace=0 round=1 mode=0 hits=13 misses=15 evicts=11 peakCharge=46387513 finalCharge=43423939 build=189.35285ms match=10.019189ms total=201.442004ms heapAllocDelta=23396856 heapInuseDelta=23396352 rssDelta=1544192
+=== RUN   TestBacklogCausalAnchorCost2472/1
+    regression_test.go:224: trace=1 round=0 mode=0 hits=10 misses=18 evicts=14 peakCharge=46387513 finalCharge=43423939 build=446.309671ms match=11.860838ms total=460.547188ms heapAllocDelta=23397520 heapInuseDelta=23396352 rssDelta=-3883008
+    regression_test.go:224: trace=1 round=0 mode=1 hits=12 misses=16 evicts=12 peakCharge=45311375 finalCharge=42061004 build=449.585385ms match=15.780205ms total=468.141133ms heapAllocDelta=23396888 heapInuseDelta=23404544 rssDelta=-5062656
+    regression_test.go:224: trace=1 round=0 mode=2 hits=8 misses=20 evicts=17 peakCharge=46387513 finalCharge=39898316 build=877.12543ms match=18.040508ms total=901.605805ms heapAllocDelta=22282464 heapInuseDelta=22290432 rssDelta=-2260992
+    regression_test.go:224: trace=1 round=1 mode=1 hits=12 misses=16 evicts=12 peakCharge=45311375 finalCharge=42061004 build=298.482152ms match=17.12095ms total=318.149249ms heapAllocDelta=23396904 heapInuseDelta=23404544 rssDelta=7028736
+    regression_test.go:224: trace=1 round=1 mode=2 hits=5 misses=23 evicts=21 peakCharge=46387513 finalCharge=33372278 build=273.790874ms match=7.925639ms total=283.799366ms heapAllocDelta=17825720 heapInuseDelta=17842176 rssDelta=5279744
+    regression_test.go:224: trace=1 round=1 mode=0 hits=10 misses=18 evicts=14 peakCharge=46387513 finalCharge=43423939 build=283.677528ms match=11.708336ms total=297.54571ms heapAllocDelta=23396856 heapInuseDelta=23396352 rssDelta=1966080
+--- PASS: TestBacklogCausalAnchorCost2472 (4.62s)
+    --- PASS: TestBacklogCausalAnchorCost2472/0 (1.80s)
+    --- PASS: TestBacklogCausalAnchorCost2472/1 (2.73s)
+PASS
