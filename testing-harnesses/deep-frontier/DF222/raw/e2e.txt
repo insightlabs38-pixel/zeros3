@@ -1,0 +1,6 @@
+First end-to-end run (2026-12-27 ~03:10Z, before the lab), offline consumers, every proxy refused (HTTPS_PROXY=http://127.0.0.1:9):
+- set from a real GOMODCACHE/cache/download (cobra v1.8.0, x/text v0.14.0) with its go.sum: 11 members, 21 files; the lock's h1 equals the engine's for every line.
+- export -lock: 8 members, 15 files; `packages check` ok. GOPROXY=file://export/go, GOSUMDB=off, empty GOMODCACHE: go build ran, program printed "Hello World".
+- serve -lock (GOPROXY=http://127.0.0.1:8071/go): go build ran; @latest gives cobra v1.8.0 .info; a version outside the lock: 404.
+- wheels of requests 2.31.0 with uv's hashed requirements: serve -lock py1.txt; pip 24.0 install --require-hashes --index-url http://127.0.0.1:8072/simple/ --target: requests 2.31.0
+  imported from the target. PEP 691 JSON with core-metadata hashes was served alongside PEP 503 HTML.

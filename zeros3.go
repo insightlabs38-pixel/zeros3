@@ -204,29 +204,29 @@ import (
 //   248482    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
 //   251681    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
 //   253600    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   256677    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   259004    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   260892    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   262129    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   264550    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   265835    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   267077    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   268729    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   269554    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   270350    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   271935    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   275834    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   276912    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   278426    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   278675    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   279810    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   282128    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   284159    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   285899    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   288032    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   295075    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   299811    CLI dispatch, HTTP server/startup, and main
-//   320561    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   256684    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   259011    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   260899    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   262136    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   264557    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   265842    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   267084    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   268736    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   269561    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   270357    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   271942    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   275841    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   276919    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   278433    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   278682    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   279817    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   282135    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   284166    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   285906    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   288039    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   295082    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   299818    CLI dispatch, HTTP server/startup, and main
+//   320568    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -157481,7 +157481,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "bf795b9b493042af08a64aedf89c3a408ca5db57b466c0863c2fe6d6d4308cef"
+const rgProducerSource = "c540d8ebd3582b4917de3a2f92540d4d2df3af849d1d729d0f0333b21adc2b74"
 
 // END rgProducerSource
 
@@ -256379,9 +256379,10 @@ const packagesUsage = `usage: zeros3 packages COMMAND [-endpoint URL | -store DI
   export [-lock NAME] -out NEWDIR SET[@G]
                                    the generation, or one lock's closure as a set of its own, checked as it is written;
                                    then GOPROXY=file://NEWDIR/go, pip --index-url file://NEWDIR/pypi/simple
-  serve [-addr HOST:PORT] [-lock NAME] [-dir DIR] SET[@G]
+  serve [-addr HOST:PORT] [-public] [-lock NAME] [-dir DIR] SET[@G]
                                    Go's module proxy (/go/) and the simple repository API (/simple/, /files/) for go and pip,
-                                   from a server, a stopped store, or an exported directory (-dir, no SET)
+                                   from a server, a stopped store, or an exported directory (-dir, no SET); it has no users,
+                                   so it refuses an address that is not loopback without -public
   check DIR                        an exported directory, by itself: no store, no server`
 
 func psArg(x string) (tree string, gen uint64, err error) { return corpusArg(x) }
@@ -256427,6 +256428,7 @@ func runPackages(args []string) {
 	f.Var(&parents, "parent", "")
 	f.Var(&derive, "derive", "")
 	members, out, addr, from := f.Bool("members", false, ""), f.String("out", "", ""), f.String("addr", "127.0.0.1:8070", ""), f.String("dir", "", "")
+	public := f.Bool("public", false, "")
 	online := snapshotExportFlags(f)
 	f.Parse(args[1:])
 	cfg, remote := online()
@@ -256447,7 +256449,7 @@ func runPackages(args []string) {
 			if f.NArg() != 0 || remote || *dir != "" {
 				return nil, errors.New("serve -dir takes no SET, -store or -endpoint")
 			}
-			return nil, psServeDir(*from, lockName, *addr)
+			return nil, psServeDir(*from, lockName, *addr, *public)
 		}
 		if archiveSources(*dir != "", remote) != 1 {
 			return nil, errors.New("give one of -store and -endpoint")
@@ -256584,7 +256586,7 @@ func runPackages(args []string) {
 			}
 			return map[string]any{"out": *out, "root": h.Root, "members": h.Members, "files": h.Files, "bytes": h.Bytes, "seconds": time.Since(t0).Seconds()}, nil
 		case "serve":
-			return nil, psServeRemote(cfg, tree, gen, lockName, *addr)
+			return nil, psServeRemote(cfg, tree, gen, lockName, *addr, *public)
 		}
 		return nil, nil
 	}()
@@ -256603,12 +256605,12 @@ func (p *psStringFlag) String() string     { return string(*p) }
 func (p *psStringFlag) Set(v string) error { *p = psStringFlag(v); return nil }
 
 // psServeRemote serves a generation that a server (or a store this process opened) has, through the generation's S3 names.
-func psServeRemote(cfg syncClientConfig, tree string, gen uint64, lock, addr string) error {
+func psServeRemote(cfg syncClientConfig, tree string, gen uint64, lock, addr string, public bool) error {
 	x, err := psServerFor(cfg, tree, gen, lock)
 	if err != nil {
 		return err
 	}
-	return psListen(x, addr)
+	return psListen(x, addr, public)
 }
 
 func psServerFor(cfg syncClientConfig, tree string, gen uint64, lock string) (*psServer, error) {
@@ -256645,7 +256647,7 @@ func psServerFor(cfg syncClientConfig, tree string, gen uint64, lock string) (*p
 	}), nil
 }
 
-func psServeDir(dir, lock, addr string) error {
+func psServeDir(dir, lock, addr string, public bool) error {
 	raw, err := os.ReadFile(filepath.Join(dir, psHeadFile))
 	if err != nil {
 		return err
@@ -256660,10 +256662,15 @@ func psServeDir(dir, lock, addr string) error {
 	}
 	return psListen(newPSServer(h, func(_ context.Context, p string) (io.ReadCloser, error) {
 		return os.Open(filepath.Join(dir, filepath.FromSlash(p)))
-	}), addr)
+	}), addr, public)
 }
 
-func psListen(x *psServer, addr string) error {
+// psListen serves on addr; serve has no users, so only on a loopback address unless public.
+func psListen(x *psServer, addr string, public bool) error {
+	host, _, err := net.SplitHostPort(addr)
+	if ip := net.ParseIP(host); err == nil && !public && (ip == nil && host != "localhost" || ip != nil && !ip.IsLoopback()) {
+		return fmt.Errorf("serve has no users: %s is not a loopback address (-public serves it anyway)", addr)
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err

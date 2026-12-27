@@ -1,0 +1,13 @@
+Focused tests only, by assignment: no scripts/validate.sh fast or authority, no blanket suite. Host 4 vCPU, 15 GiB, Go 1.27.5. Source: the frozen candidate (STATE names its commit and blobs).
+Selected (go test -list printed exactly these 20): TestDF222{Closure,Histories,Python,Tampered,Server}, FuzzDF222Lock (seeds and the corpus entry it found), TestDF45ProducerIdentity (producer source),
+  TestSync_Discovery_{Supported,UnknownExtensionPathNotBucketParsed,AuthFailureRejected}, TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable (the discovery field), TestDF218Elsewhere (the neighbouring route, through the
+  in-process server), TestDF184* (8: owner views, whose discovery and routes must not show packages). Why no more: the change adds one section and one route, and touches shared code only in the discovery struct, the
+  dispatcher, the error table and the command list; trees, compose and S3 names are used as they are.
+normal:     20 pass, 0 fail, 0 skip, 12.7 s (test binary built once beforehand). New tests: Closure 0.02, Histories 0.84 (4 seeds x 6 generations: fresh build of each export = incremental root; tree sources read
+            only new files), Python 0.02, Tampered 0.03, Server 0.20 (go mod tidy and go build through serve and through an export, offline), Fuzz seeds 0.00; TestDF45ProducerIdentity 5.6.
+retire-all: ZEROS3_G1_RETIRE_ALL=1, the same 20: 20 pass, 0 fail, 0 skip, 17.0 s.
+race:       (on the candidate before serve's address check and the +incompatible case, the only later changes) go test -race -run '^(TestDF222.*)$': pass, no report, 2.75 s test (114 s with the build). Shared state: serve's counters, psEach's workers.
+fuzz:       FuzzDF222Lock 60 s (lock readers, path classification, Go escaping): first run found unescaping of bad UTF-8 that did not round-trip (testdata/fuzz/FuzzDF222Lock/3f195680697164b9),
+            fixed (psGoUnescape refuses it); second run 60 s, no finding.
+Publication: generations are made by FileTreeApply as for every tree; no new journal record, root kind or store feature, so no new crash test.
+Regenerated: source map (toc_check: 125 entries), producer source (ZEROS3_PRODUCER_UPDATE=1, then TestDF45ProducerIdentity passes). Not regenerated: test costs (times above are the receipts).

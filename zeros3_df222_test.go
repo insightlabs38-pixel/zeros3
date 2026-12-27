@@ -512,8 +512,9 @@ func TestDF222Server(t *testing.T) {
 	a2 := df222Mod(t, "example.com/Alpha", "v1.1.0", nil, map[string]string{"alpha.go": "package alpha\n\nfunc F() int { return 2 }\n"})
 	b1 := df222Mod(t, "example.com/beta", "v0.3.0", []string{"example.com/Alpha v1.0.0"},
 		map[string]string{"beta.go": "package beta\n\nimport \"example.com/Alpha\"\n\nfunc G() int { return alpha.F() + 10 }\n"})
+	old := df222Mod(t, "example.com/old", "v2.0.0+incompatible", nil, map[string]string{"old.go": "package old\n"})
 	mirror := t.TempDir()
-	df222Write(t, mirror, a1, a2, b1)
+	df222Write(t, mirror, a1, a2, b1, old)
 	// The mirror as a tree on the server, then a set built from it over HTTP.
 	stage, err := s.FileTreeCreate()
 	mustOK(t, err)
@@ -529,7 +530,7 @@ func TestDF222Server(t *testing.T) {
 		t.Fatalf("a directory over HTTP: %v", err)
 	}
 	res, err := build(PackagesBuild{Tree: set, Sources: []PackageSource{{Tree: stage.Tree}}})
-	if err != nil || res.Members != 3 {
+	if err != nil || res.Members != 4 {
 		t.Fatalf("build: %+v %v", res, err)
 	}
 	gobin, err := exec.LookPath("go")
@@ -572,6 +573,21 @@ func TestDF222Server(t *testing.T) {
 	}
 	if c, _ := http.Get(ts.URL + "/go/example.com/!alpha/@v/v1.1.0.zip"); c.StatusCode != 404 {
 		t.Fatalf("a version outside the lock's closure was served: %d", c.StatusCode)
+	}
+	// All of the head through the S3 names: a version with "+", a module path with upper case.
+	all, err := psServerFor(peer, set, 0, "")
+	mustOK(t, err)
+	ta := httptest.NewServer(all)
+	defer ta.Close()
+	for p, want := range map[string][]byte{"/go/example.com/old/@v/v2.0.0+incompatible.zip": old.zip, "/go/example.com/!alpha/@v/v1.1.0.mod": a2.mod,
+		"/go/example.com/!alpha/@v/list": []byte("v1.0.0\nv1.1.0\n"), "/go/example.com/!alpha/@latest": a2.info} {
+		resp, err := http.Get(ta.URL + p)
+		mustOK(t, err)
+		got, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != 200 || !bytes.Equal(got, want) {
+			t.Fatalf("%s: %d %q", p, resp.StatusCode, got)
+		}
 	}
 	// An export of the closure, read by file://.
 	resp, err := peer.signAndDoStream(ctx, http.MethodGet, zeros3PackagesPath+"/export?tree="+set+"&lock=app.sum", nil, nil)

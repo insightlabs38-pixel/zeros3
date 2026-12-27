@@ -2726,7 +2726,7 @@ zeros3 packages serve -endpoint "$URL" -lock py $SET &                  # pip in
   anything builds are **not** checked; `zeros3/statement.json` (an in-toto Statement, unsigned) says so. Sign it with your own tooling if a signature is wanted.
 - An export or a generation as files needs no ZeroS3: `go/` is a GOPROXY directory, `pypi/simple/` a PEP 503 index with hashes and PEP 658 metadata. `zeros3 packages check DIR` checks such a directory
   by itself, `verify` a generation in the store. `-lock NAME` exports or serves that lock's closure only, as a set of its own with its own root.
-- `serve` has no users and listens on loopback (`-addr`). It answers `/go/` (module proxy protocol), `/simple/` (HTML, or PEP 691 JSON when asked) and `/files/`, compares every byte with the head
+- `serve` has no users: it refuses an `-addr` that is not loopback without `-public`; put a proxy with authentication in front of it. It answers `/go/` (module proxy protocol), `/simple/` (HTML, or PEP 691 JSON when asked) and `/files/`, compares every byte with the head
   before the last of a file leaves, and breaks the download off otherwise. Generations are tree generations: retention, bundles, `transfer`, captures and archives carry them.
 
 ## Container images
