@@ -1,0 +1,69 @@
+=== RUN   TestBacklogNativeVLBlock2510
+=== RUN   TestBacklogNativeVLBlock2510/batch8
+=== RUN   TestBacklogNativeVLBlock2510/batch8/floor--2
+    regression_test.go:217: layout=batch8 floor=-2 rows=58 paged=false files=9 allocated=3878912 growth=0 fileBytes=3850163 unmatched=0 points=128 fullChunks=3126545 selectedWithMetadata=319126 overlapAll=26865956 uniqueOrdinal=15976902
+    regression_test.go:217: layout=batch8-changed floor=-2 rows=58 paged=false files=10 allocated=4042752 growth=163840 fileBytes=4008852 unmatched=155863 points=128 fullChunks=3126115 selectedWithMetadata=319151 overlapAll=26827420 uniqueOrdinal=15945346
+=== RUN   TestBacklogNativeVLBlock2510/batch8/floor--1
+    regression_test.go:217: layout=batch8 floor=-1 rows=179 paged=false files=9 allocated=3891200 growth=0 fileBytes=3862749 unmatched=0 points=128 fullChunks=3126545 selectedWithMetadata=319126 overlapAll=6308641 uniqueOrdinal=3192860
+    regression_test.go:217: layout=batch8-changed floor=-1 rows=179 paged=false files=14 allocated=3964928 growth=73728 fileBytes=3923396 unmatched=53748 points=128 fullChunks=3126115 selectedWithMetadata=319151 overlapAll=6307982 uniqueOrdinal=3192430
+=== RUN   TestBacklogNativeVLBlock2510/batch8/floor-0
+    regression_test.go:217: layout=batch8 floor=0 rows=58 paged=false files=9 allocated=3878912 growth=0 fileBytes=3850164 unmatched=0 points=128 fullChunks=3126545 selectedWithMetadata=319126 overlapAll=26865956 uniqueOrdinal=15976902
+    regression_test.go:217: layout=batch8-changed floor=0 rows=58 paged=false files=10 allocated=4042752 growth=163840 fileBytes=4008853 unmatched=155863 points=128 fullChunks=3126115 selectedWithMetadata=319151 overlapAll=26827420 uniqueOrdinal=15945346
+=== RUN   TestBacklogNativeVLBlock2510/batch8/floor-4096
+    regression_test.go:217: layout=batch8 floor=4096 rows=831 paged=true files=9 allocated=3956736 growth=0 fileBytes=3931469 unmatched=0 points=128 fullChunks=3126545 selectedWithMetadata=319126 overlapAll=2021420 uniqueOrdinal=1838883
+    regression_test.go:217: layout=batch8-changed floor=4096 rows=831 paged=true files=15 allocated=4009984 growth=53248 fileBytes=3962180 unmatched=23800 points=128 fullChunks=3126115 selectedWithMetadata=319151 overlapAll=2021667 uniqueOrdinal=1839056
+=== RUN   TestBacklogNativeVLBlock2510/batch8/floor-16384
+    regression_test.go:217: layout=batch8 floor=16384 rows=227 paged=false files=9 allocated=3895296 growth=0 fileBytes=3867741 unmatched=0 points=128 fullChunks=3126545 selectedWithMetadata=319126 overlapAll=7072936 uniqueOrdinal=5856792
+    regression_test.go:217: layout=batch8-changed floor=16384 rows=227 paged=false files=10 allocated=3977216 growth=81920 fileBytes=3948066 unmatched=71278 points=128 fullChunks=3126115 selectedWithMetadata=319151 overlapAll=7033832 uniqueOrdinal=5825014
+=== RUN   TestBacklogNativeVLBlock2510/batch32
+=== RUN   TestBacklogNativeVLBlock2510/batch32/floor--2
+    regression_test.go:217: layout=batch32 floor=-2 rows=41 paged=false files=9 allocated=3121152 growth=0 fileBytes=3094704 unmatched=0 points=128 fullChunks=2509483 selectedWithMetadata=748436 overlapAll=44764044 uniqueOrdinal=30917608
+    regression_test.go:217: layout=batch32-changed floor=-2 rows=41 paged=false files=10 allocated=3358720 growth=237568 fileBytes=3332176 unmatched=235258 points=128 fullChunks=2508752 selectedWithMetadata=748018 overlapAll=44730846 uniqueOrdinal=30892714
+=== RUN   TestBacklogNativeVLBlock2510/batch32/floor--1
+    regression_test.go:217: layout=batch32 floor=-1 rows=167 paged=false files=9 allocated=3133440 growth=0 fileBytes=3107809 unmatched=0 points=128 fullChunks=2509483 selectedWithMetadata=748436 overlapAll=5183879 uniqueOrdinal=2605062
+    regression_test.go:217: layout=batch32-changed floor=-1 rows=167 paged=false files=14 allocated=3198976 growth=65536 fileBytes=3158374 unmatched=44098 points=128 fullChunks=2508752 selectedWithMetadata=748018 overlapAll=5182417 uniqueOrdinal=2604331
+=== RUN   TestBacklogNativeVLBlock2510/batch32/floor-0
+    regression_test.go:217: layout=batch32 floor=0 rows=783 paged=true files=9 allocated=3203072 growth=0 fileBytes=3173362 unmatched=0 points=128 fullChunks=2509483 selectedWithMetadata=748436 overlapAll=842666 uniqueOrdinal=754436
+    regression_test.go:217: layout=batch32-changed floor=0 rows=783 paged=true files=16 allocated=3248128 growth=45056 fileBytes=3193526 unmatched=14993 points=128 fullChunks=2508752 selectedWithMetadata=748018 overlapAll=842248 uniqueOrdinal=754018
+=== RUN   TestBacklogNativeVLBlock2510/batch32/floor-4096
+    regression_test.go:217: layout=batch32 floor=4096 rows=625 paged=true files=9 allocated=3182592 growth=0 fileBytes=3156714 unmatched=0 points=128 fullChunks=2509483 selectedWithMetadata=748436 overlapAll=2122642 uniqueOrdinal=1833682
+    regression_test.go:217: layout=batch32-changed floor=4096 rows=625 paged=true files=13 allocated=3215360 growth=32768 fileBytes=3176110 unmatched=14993 points=128 fullChunks=2508752 selectedWithMetadata=748018 overlapAll=2102677 uniqueOrdinal=1814576
+=== RUN   TestBacklogNativeVLBlock2510/batch32/floor-16384
+    regression_test.go:217: layout=batch32 floor=16384 rows=165 paged=false files=9 allocated=3133440 growth=0 fileBytes=3107601 unmatched=0 points=128 fullChunks=2509483 selectedWithMetadata=748436 overlapAll=8878347 uniqueOrdinal=5646115
+    regression_test.go:217: layout=batch32-changed floor=16384 rows=165 paged=false files=12 allocated=3190784 growth=57344 fileBytes=3158094 unmatched=44098 points=128 fullChunks=2508752 selectedWithMetadata=748018 overlapAll=8847573 uniqueOrdinal=5621802
+=== RUN   TestBacklogNativeVLBlock2510/batch128
+=== RUN   TestBacklogNativeVLBlock2510/batch128/floor--2
+    regression_test.go:217: layout=batch128 floor=-2 rows=35 paged=false files=9 allocated=2482176 growth=0 fileBytes=2454637 unmatched=0 points=128 fullChunks=1987990 selectedWithMetadata=2098454 overlapAll=91359035 uniqueOrdinal=54790489
+    regression_test.go:217: layout=batch128-changed floor=-2 rows=36 paged=false files=10 allocated=2957312 growth=475136 fileBytes=2927654 unmatched=470915 points=128 fullChunks=1987277 selectedWithMetadata=2097741 overlapAll=89909525 uniqueOrdinal=54155962
+=== RUN   TestBacklogNativeVLBlock2510/batch128/floor--1
+    regression_test.go:217: layout=batch128 floor=-1 rows=159 paged=false files=9 allocated=2494464 growth=0 fileBytes=2467534 unmatched=0 points=128 fullChunks=1987990 selectedWithMetadata=2098454 overlapAll=4173996 uniqueOrdinal=2098454
+    regression_test.go:217: layout=batch128-changed floor=-1 rows=159 paged=false files=14 allocated=2547712 growth=53248 fileBytes=2509627 unmatched=35914 points=128 fullChunks=1987277 selectedWithMetadata=2097741 overlapAll=4172570 uniqueOrdinal=2097741
+=== RUN   TestBacklogNativeVLBlock2510/batch128/floor-0
+    regression_test.go:217: layout=batch128 floor=0 rows=315 paged=false files=9 allocated=2510848 growth=0 fileBytes=2483758 unmatched=0 points=128 fullChunks=1987990 selectedWithMetadata=2098454 overlapAll=2191151 uniqueOrdinal=2102954
+    regression_test.go:217: layout=batch128-changed floor=0 rows=315 paged=false files=16 allocated=2580480 growth=69632 fileBytes=2531467 unmatched=35914 points=128 fullChunks=1987277 selectedWithMetadata=2097741 overlapAll=2190438 uniqueOrdinal=2102241
+=== RUN   TestBacklogNativeVLBlock2510/batch128/floor-4096
+    regression_test.go:217: layout=batch128 floor=4096 rows=158 paged=false files=9 allocated=2494464 growth=0 fileBytes=2467430 unmatched=0 points=128 fullChunks=1987990 selectedWithMetadata=2098454 overlapAll=6138846 uniqueOrdinal=4016204
+    regression_test.go:217: layout=batch128-changed floor=4096 rows=158 paged=false files=13 allocated=2543616 growth=49152 fileBytes=2509487 unmatched=35914 points=128 fullChunks=1987277 selectedWithMetadata=2097741 overlapAll=6120012 uniqueOrdinal=3998491
+=== RUN   TestBacklogNativeVLBlock2510/batch128/floor-16384
+    regression_test.go:217: layout=batch128 floor=16384 rows=99 paged=false files=9 allocated=2486272 growth=0 fileBytes=2461293 unmatched=0 points=128 fullChunks=1987990 selectedWithMetadata=2098454 overlapAll=11527646 uniqueOrdinal=7707228
+    regression_test.go:217: layout=batch128-changed floor=16384 rows=99 paged=false files=10 allocated=2576384 growth=90112 fileBytes=2548136 unmatched=82473 points=128 fullChunks=1987277 selectedWithMetadata=2097741 overlapAll=11508118 uniqueOrdinal=7689304
+--- PASS: TestBacklogNativeVLBlock2510 (3.11s)
+    --- PASS: TestBacklogNativeVLBlock2510/batch8 (0.58s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch8/floor--2 (0.14s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch8/floor--1 (0.11s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch8/floor-0 (0.12s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch8/floor-4096 (0.11s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch8/floor-16384 (0.10s)
+    --- PASS: TestBacklogNativeVLBlock2510/batch32 (0.70s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch32/floor--2 (0.14s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch32/floor--1 (0.13s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch32/floor-0 (0.14s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch32/floor-4096 (0.15s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch32/floor-16384 (0.13s)
+    --- PASS: TestBacklogNativeVLBlock2510/batch128 (1.83s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch128/floor--2 (0.17s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch128/floor--1 (0.99s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch128/floor-0 (0.25s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch128/floor-4096 (0.22s)
+        --- PASS: TestBacklogNativeVLBlock2510/batch128/floor-16384 (0.19s)
+PASS

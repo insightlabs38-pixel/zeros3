@@ -1,0 +1,54 @@
+=== RUN   TestBacklogProtectionConversion2511
+=== RUN   TestBacklogProtectionConversion2511/524288
+=== RUN   TestBacklogProtectionConversion2511/524288/local-true
+    regression_test.go:138: native pack=9f0fb42c021bf0bb5b067a4f8eeaf8967def5df751762bd9f4073c950dd11df5 size=526888 local=true shape=1+1 sourceReads=526888 wrote=531444 files=1
+    regression_test.go:138: native pack=9f0fb42c021bf0bb5b067a4f8eeaf8967def5df751762bd9f4073c950dd11df5 size=526888 local=true shape=2+2 sourceReads=526888 wrote=537228 files=1
+    regression_test.go:138: native pack=9f0fb42c021bf0bb5b067a4f8eeaf8967def5df751762bd9f4073c950dd11df5 size=526888 local=true shape=1+2 sourceReads=526888 wrote=1060508 files=1
+    regression_test.go:171: conversion local=true 1+1→2+2 actualNewPayload=532480 exactReuse=0 samePlacement=0 parityReuse=0 columns=0
+    regression_test.go:171: conversion local=true 1+1→2+2 actualNewPayload=532480 exactReuse=0 samePlacement=0 parityReuse=0 columns=0
+    regression_test.go:171: conversion local=true 1+1→1+2 actualNewPayload=1053776 exactReuse=526888 samePlacement=526888 parityReuse=526888 columns=1
+=== RUN   TestBacklogProtectionConversion2511/524288/local-false
+    regression_test.go:138: native pack=9f0fb42c021bf0bb5b067a4f8eeaf8967def5df751762bd9f4073c950dd11df5 size=526888 local=false shape=4+1 sourceReads=526888 wrote=667492 files=5
+    regression_test.go:138: native pack=9f0fb42c021bf0bb5b067a4f8eeaf8967def5df751762bd9f4073c950dd11df5 size=526888 local=false shape=4+2 sourceReads=526888 wrote=804144 files=6
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=797224 exactReuse=662056 samePlacement=662056 parityReuse=135168 columns=5
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=797224 exactReuse=662056 samePlacement=662056 parityReuse=135168 columns=5
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=797224 exactReuse=662056 samePlacement=662056 parityReuse=135168 columns=5
+=== RUN   TestBacklogProtectionConversion2511/2097152
+=== RUN   TestBacklogProtectionConversion2511/2097152/local-true
+    regression_test.go:138: native pack=423a128c42d36b0cf80802e6b1fe25ee5479aa243b76042359e3841083c5cb8c size=2106624 local=true shape=4+1 sourceReads=2106624 wrote=539404 files=1
+    regression_test.go:138: native pack=423a128c42d36b0cf80802e6b1fe25ee5479aa243b76042359e3841083c5cb8c size=2106624 local=true shape=4+2 sourceReads=2106624 wrote=1069964 files=1
+    regression_test.go:138: native pack=423a128c42d36b0cf80802e6b1fe25ee5479aa243b76042359e3841083c5cb8c size=2106624 local=true shape=2+2 sourceReads=2106624 wrote=2130636 files=1
+    regression_test.go:171: conversion local=true 4+1→4+2 actualNewPayload=1056768 exactReuse=528384 samePlacement=528384 parityReuse=528384 columns=1
+    regression_test.go:171: conversion local=true 4+1→2+2 actualNewPayload=2113536 exactReuse=0 samePlacement=0 parityReuse=0 columns=0
+    regression_test.go:171: conversion local=true 4+1→4+2 actualNewPayload=1056768 exactReuse=528384 samePlacement=528384 parityReuse=528384 columns=1
+=== RUN   TestBacklogProtectionConversion2511/2097152/local-false
+    regression_test.go:138: native pack=423a128c42d36b0cf80802e6b1fe25ee5479aa243b76042359e3841083c5cb8c size=2106624 local=false shape=4+1 sourceReads=2106624 wrote=2648124 files=5
+    regression_test.go:138: native pack=423a128c42d36b0cf80802e6b1fe25ee5479aa243b76042359e3841083c5cb8c size=2106624 local=false shape=4+2 sourceReads=2106624 wrote=3179528 files=6
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=3163392 exactReuse=2635008 samePlacement=2635008 parityReuse=528384 columns=5
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=3163392 exactReuse=2635008 samePlacement=2635008 parityReuse=528384 columns=5
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=3163392 exactReuse=2635008 samePlacement=2635008 parityReuse=528384 columns=5
+=== RUN   TestBacklogProtectionConversion2511/8388608
+=== RUN   TestBacklogProtectionConversion2511/8388608/local-true
+    regression_test.go:138: native pack=2e3a1580594318f434342a80906299349e927872ac927358267929172aabc5c5 size=8422872 local=true shape=4+1 sourceReads=8422872 wrote=2151180 files=1
+    regression_test.go:138: native pack=2e3a1580594318f434342a80906299349e927872ac927358267929172aabc5c5 size=8422872 local=true shape=4+2 sourceReads=8422872 wrote=4268940 files=1
+    regression_test.go:138: native pack=2e3a1580594318f434342a80906299349e927872ac927358267929172aabc5c5 size=8422872 local=true shape=2+2 sourceReads=8422872 wrote=8496012 files=1
+    regression_test.go:171: conversion local=true 4+1→4+2 actualNewPayload=4218880 exactReuse=2109440 samePlacement=2109440 parityReuse=2109440 columns=1
+    regression_test.go:171: conversion local=true 4+1→2+2 actualNewPayload=8429568 exactReuse=0 samePlacement=0 parityReuse=0 columns=0
+    regression_test.go:171: conversion local=true 4+1→4+2 actualNewPayload=4218880 exactReuse=2109440 samePlacement=2109440 parityReuse=2109440 columns=1
+=== RUN   TestBacklogProtectionConversion2511/8388608/local-false
+    regression_test.go:138: native pack=2e3a1580594318f434342a80906299349e927872ac927358267929172aabc5c5 size=8422872 local=false shape=4+1 sourceReads=8422872 wrote=10576148 files=5
+    regression_test.go:138: native pack=2e3a1580594318f434342a80906299349e927872ac927358267929172aabc5c5 size=8422872 local=false shape=4+2 sourceReads=8422872 wrote=12694752 files=6
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=12641752 exactReuse=10532312 samePlacement=10532312 parityReuse=2109440 columns=5
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=12641752 exactReuse=10532312 samePlacement=10532312 parityReuse=2109440 columns=5
+    regression_test.go:171: conversion local=false 4+1→4+2 actualNewPayload=12641752 exactReuse=10532312 samePlacement=10532312 parityReuse=2109440 columns=5
+--- PASS: TestBacklogProtectionConversion2511 (1.86s)
+    --- PASS: TestBacklogProtectionConversion2511/524288 (0.81s)
+        --- PASS: TestBacklogProtectionConversion2511/524288/local-true (0.26s)
+        --- PASS: TestBacklogProtectionConversion2511/524288/local-false (0.47s)
+    --- PASS: TestBacklogProtectionConversion2511/2097152 (0.26s)
+        --- PASS: TestBacklogProtectionConversion2511/2097152/local-true (0.05s)
+        --- PASS: TestBacklogProtectionConversion2511/2097152/local-false (0.10s)
+    --- PASS: TestBacklogProtectionConversion2511/8388608 (0.78s)
+        --- PASS: TestBacklogProtectionConversion2511/8388608/local-true (0.15s)
+        --- PASS: TestBacklogProtectionConversion2511/8388608/local-false (0.35s)
+PASS
