@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativePerFileArrayImport2218
+=== RUN   TestBacklogNativePerFileArrayImport2218/rep=0-arm=0
+    regression_test.go:122: actual arm=0 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=34171912 alloc=39578392 wall=176.347663ms
+=== RUN   TestBacklogNativePerFileArrayImport2218/rep=0-arm=1
+    regression_test.go:122: actual arm=1 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=9853152 alloc=39470000 wall=567.373787ms
+=== RUN   TestBacklogNativePerFileArrayImport2218/rep=1-arm=1
+    regression_test.go:122: actual arm=1 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=7354096 alloc=38430568 wall=124.853164ms
+=== RUN   TestBacklogNativePerFileArrayImport2218/rep=1-arm=0
+    regression_test.go:122: actual arm=0 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=37837328 alloc=39546784 wall=112.695278ms
+=== RUN   TestBacklogNativePerFileArrayImport2218/rep=2-arm=0
+    regression_test.go:122: actual arm=0 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=38360960 alloc=39561952 wall=150.421598ms
+=== RUN   TestBacklogNativePerFileArrayImport2218/rep=2-arm=1
+    regression_test.go:122: actual arm=1 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=8769168 alloc=38653368 wall=190.307089ms
+--- PASS: TestBacklogNativePerFileArrayImport2218 (15.35s)
+    --- PASS: TestBacklogNativePerFileArrayImport2218/rep=0-arm=0 (2.80s)
+    --- PASS: TestBacklogNativePerFileArrayImport2218/rep=0-arm=1 (3.00s)
+    --- PASS: TestBacklogNativePerFileArrayImport2218/rep=1-arm=1 (1.24s)
+    --- PASS: TestBacklogNativePerFileArrayImport2218/rep=1-arm=0 (2.78s)
+    --- PASS: TestBacklogNativePerFileArrayImport2218/rep=2-arm=0 (2.71s)
+    --- PASS: TestBacklogNativePerFileArrayImport2218/rep=2-arm=1 (2.82s)
+=== RUN   TestBacklogNativePerFileArrayImportExisting2218
+--- PASS: TestBacklogNativePerFileArrayImportExisting2218 (0.41s)
+PASS

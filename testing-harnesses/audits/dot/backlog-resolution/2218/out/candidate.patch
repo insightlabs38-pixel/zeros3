@@ -1,0 +1,108 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157508,7 +157508,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac420ca6279f849d9380d6e44740313e47d2bc7116ff11f42502fd829c10ed67"
++const rgProducerSource = "23061622281699ada78db69e536386a175a015bea2aaca7ec95cd3acadeb9f16"
+ 
+ // END rgProducerSource
+ 
+@@ -303135,7 +303135,7 @@
+ // ArrayImportDir makes a host directory that holds a Zarr store into a tree, at a path of a new one or of tree. Shards
+ // are cut at their inner chunks.
+ func (s *Store) ArrayImportDir(ctx context.Context, dir, tree, at string) (res ArrayCommit, err error) {
+-	files := map[string][]byte{}
++	sizes := map[string]int64{}
+ 	var names []string
+ 	nodes := map[string]*arrayNode{}
+ 	err = arrayWalkHost(dir, func(rel string) error {
+@@ -303143,6 +303143,11 @@
+ 			return arrayErr("too many files")
+ 		}
+ 		names = append(names, rel)
++		st, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel)))
++		if err != nil {
++			return err
++		}
++		sizes[rel] = st.Size()
+ 		if path.Base(rel) == arrayMetaName {
+ 			b, err := readHostFile(dir, rel)
+ 			if err != nil {
+@@ -303153,7 +303158,6 @@
+ 				return err
+ 			}
+ 			nodes[arrayClean(path.Dir(rel))] = n
+-			files[rel] = b
+ 		}
+ 		return nil
+ 	})
+@@ -303169,7 +303173,6 @@
+ 	defer s.beginOp()()
+ 	var ops []FileTreeOp
+ 	a, err := s.FileTreeApply(x.Tree, FileTreeApplyOptions{Create: x.Create, plan: func(head *FileTreeRoot) (bool, error) {
+-		p := &arrayPlan{s: s, files: &arrayFiles{}, res: &res}
+ 		if head != nil && head.Gen > 0 {
+ 			rd, err := s.FileTreeOpenReader(x.Tree, head.Gen)
+ 			if err != nil {
+@@ -303179,8 +303182,19 @@
+ 			if _, err := rd.Stat(at); err == nil {
+ 				return false, arrayErr("%q is there already", at)
+ 			}
+-			p.files.rd = rd
+ 		}
++		slices.Sort(names)
++		var total int64
++		for _, rel := range names {
++			if sizes[rel] < 0 || total > math.MaxInt64-sizes[rel] {
++				return false, arrayErr("array import byte total overflow")
++			}
++			total += sizes[rel]
++		}
++		var st VolumeCommitStats
++		sink := s.newVolSink(total, &st)
++		defer sink.abort()
++		dirs := map[string]bool{}
+ 		for _, rel := range names {
+ 			if err := ctx.Err(); err != nil {
+ 				return false, err
+@@ -303203,13 +303217,32 @@
+ 					break
+ 				}
+ 			}
+-			p.files.put(path.Join(at, rel), b, cuts)
+-			p.res.Files++
+-			p.res.FileBytes += int64(len(b))
++			if int64(len(b)) != sizes[rel] {
++				return false, arrayErr("source file %s changed size during import", rel)
++			}
++			name := path.Join(at, rel)
++			if d := path.Dir(name); d != "." && !dirs[d] {
++				dirs[d] = true
++				ops = append(ops, FileTreeOp{Op: "mkdir", Path: d, All: true})
++			}
++			if len(b) <= arrayInlineData && cuts == nil {
++				ops = append(ops, FileTreeOp{Op: "put", Path: name, Data: b})
++			} else {
++				pieces, err := arrayPieces(b, cuts, func(sum [32]byte, b []byte) error { return sink.put(sum, b, false) })
++				if err != nil {
++					return false, err
++				}
++				size := int64(len(b))
++				ops = append(ops, FileTreeOp{Op: "put", Path: name, Chunks: pieces, Size: &size})
++			}
++			res.Files++
++			res.FileBytes += int64(len(b))
+ 		}
+-		var err error
+-		ops, err = p.ops()
+-		return false, err
++		if err := sink.flush(); err != nil {
++			return false, err
++		}
++		res.StoredNew = st.BlockBytes
++		return false, nil
+ 	}}, func(fn func(n int, op *FileTreeOp) error) error {
+ 		for i := range ops {
+ 			if err := fn(i+1, &ops[i]); err != nil {
