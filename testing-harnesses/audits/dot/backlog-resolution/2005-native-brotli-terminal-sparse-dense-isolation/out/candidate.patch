@@ -1,0 +1,324 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "d77870761d04dba1c6feea6144651cc3285e087b7ebf2898214377e2ff1da421"
+ 
+ // END rgProducerSource
+ 
+@@ -184304,19 +184304,25 @@
+ 			return
+ 		}
+ 	}
+-	if e.h == nil {
+-		e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())
+-	}
+-	// InitOrStitchToPreviousBlock
+-	if bytes >= e.h.typeLen()-1 && pos >= 3 {
+-		e.h.store(e.rb.buf, pos-3)
+-		e.h.store(e.rb.buf, pos-2)
+-		e.h.store(e.rb.buf, pos-1)
+-	}
+-	if len(e.cmds) > 0 && e.lastInsertLen == 0 {
+-		e.extendLastCommand(&bytes, &pos)
++	if e.h == nil && isLast && bytes > 0 && bytes <= 64<<10 && pos == 0 && len(e.cmds) == 0 && e.quality >= 8 {
++		h := hcBrotliz3_newTerminalHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())
++		e.createTerminalBackwardReferences(h, bytes, pos)
++		h.releaseTerminal()
++	} else {
++		if e.h == nil {
++			e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())
++		}
++		// InitOrStitchToPreviousBlock
++		if bytes >= e.h.typeLen()-1 && pos >= 3 {
++			e.h.store(e.rb.buf, pos-3)
++			e.h.store(e.rb.buf, pos-2)
++			e.h.store(e.rb.buf, pos-1)
++		}
++		if len(e.cmds) > 0 && e.lastInsertLen == 0 {
++			e.extendLastCommand(&bytes, &pos)
++		}
++		e.createBackwardReferences(bytes, pos)
+ 	}
+-	e.createBackwardReferences(bytes, pos)
+ 	if e.probe != nil && !e.probe.check(e.cmds, e.lastFlush) {
+ 		e.failed = true
+ 		return
+@@ -185367,6 +185373,274 @@
+ 	h.buckets[off] = uint32(ix)
+ }
+ 
++type hcBrotliz3_terminalTable struct {
++	num      []uint16
++	small    []uint32
++	grown    map[uint32][]uint32
++	retained int
++}
++
++var hcBrotliz3_terminalPool sync.Pool
++
++type hcBrotliz3_terminalHasher struct {
++	hcBrotliz3_hasher
++	sparse *hcBrotliz3_terminalTable
++}
++
++func hcBrotliz3_newTerminalHasher(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict) *hcBrotliz3_terminalHasher {
++	h := &hcBrotliz3_terminalHasher{hcBrotliz3_hasher: hcBrotliz3_hasher{dict: dict, blockBits: uint(quality - 1), mask: mask, legacy: legacy}}
++	bucketBits := uint(15)
++	if sizeHint >= 1<<20 && lgwin >= 19 {
++		h.h6 = true
++	} else if quality < 7 {
++		bucketBits = 14
++	}
++	h.shift = 32 - bucketBits
++	h.blockSize = 1 << h.blockBits
++	h.blockMask = h.blockSize - 1
++	switch {
++	case quality < 7:
++		h.nLast = 4
++	case quality < 9:
++		h.nLast = 10
++	default:
++		h.nLast = 16
++	}
++	if t, ok := hcBrotliz3_terminalPool.Get().(*hcBrotliz3_terminalTable); ok && len(t.num) == 1<<bucketBits {
++		h.sparse = t
++		clear(t.num)
++	} else {
++		h.sparse = &hcBrotliz3_terminalTable{num: make([]uint16, 1<<bucketBits), small: make([]uint32, 4<<bucketBits)}
++	}
++	h.num = h.sparse.num
++	return h
++}
++func (h *hcBrotliz3_terminalHasher) releaseTerminal() {
++	// Do not keep an indefinitely expanding union of rows across unrelated streams.
++	// Retained overflow is bounded to the same number of uint32 slots as the four-slot base table.
++	if h.sparse.retained > len(h.sparse.small) {
++		h.sparse.grown = nil
++		h.sparse.retained = 0
++	}
++	hcBrotliz3_terminalPool.Put(h.sparse)
++	h.sparse = nil
++	h.num = nil
++}
++func (h *hcBrotliz3_terminalHasher) row(key uint32) []uint32 {
++	if row := h.sparse.grown[key]; row != nil {
++		return row
++	}
++	return h.sparse.small[key*4 : key*4+4]
++}
++func (h *hcBrotliz3_terminalHasher) setSlot(key, index, value uint32, row []uint32) {
++	if index >= uint32(len(row)) {
++		n := min(h.blockSize, max(index+1, uint32(len(row))*2))
++		next := make([]uint32, n)
++		copy(next, row)
++		if h.sparse.grown == nil {
++			h.sparse.grown = make(map[uint32][]uint32)
++		}
++		old := h.sparse.grown[key]
++		h.sparse.retained += len(next) - len(old)
++		h.sparse.grown[key] = next
++		row = next
++	}
++	row[index] = value
++}
++
++func (h *hcBrotliz3_terminalHasher) store(data []byte, ix int) {
++	key := h.key(data, ix)
++	index := uint32(h.num[key]) & h.blockMask
++	h.num[key]++
++	h.setSlot(key, index, uint32(ix), h.row(key))
++}
++
++func (h *hcBrotliz3_terminalHasher) findLongestMatch(data []byte, dc *[16]int32, cur int, maxLength, maxBackward, dictDistance, maxDistance uint64, out *hcBrotliz3_searchResult) {
++	minScore, bestScore, bestLen := out.score, out.score, out.len
++	key := h.key(data, cur)
++	cm := cur & h.mask
++	bucket := h.row(key)
++	out.len, out.lenCodeDelta = 0, 0
++	for i := 0; i < h.nLast; i++ {
++		backward := uint64(int64(dc[i])) // size_t conversion of an int
++		prev := uint64(cur) - backward
++		if prev >= uint64(cur) {
++			continue
++		}
++		if backward > maxBackward {
++			continue
++		}
++		p := int(prev) & h.mask
++		if cm+int(bestLen) > h.mask { // where a probe would leave the ring: 1.2.0 ends the search, <= 1.1.0 skips the candidate
++			if h.legacy {
++				continue
++			}
++			break
++		}
++		if p+int(bestLen) > h.mask || data[cm+int(bestLen)] != data[p+int(bestLen)] {
++			continue
++		}
++		l := uint64(hcBrotliz3_matchLen(data, p, cm, int(maxLength)))
++		if l >= 3 || (l == 2 && i < 2) {
++			score := 135*l + hcBrotliz3_scoreBase + 15
++			if bestScore < score {
++				if i != 0 {
++					score -= 39 + uint64((0x1CA10>>(uint(i)&0xE))&0xE)
++				}
++				if bestScore < score {
++					bestScore, bestLen = score, l
++					out.len, out.distance, out.score = l, backward, score
++				}
++			}
++		}
++	}
++	if bestLen < 3 && !h.legacy {
++		bestLen = 3
++	}
++	nk := uint32(h.num[key])
++	down := uint32(0)
++	if nk > h.blockSize {
++		down = nk - h.blockSize
++	}
++	first4 := binary.LittleEndian.Uint32(data[cm:])
++	bl := int(bestLen)
++	var tail uint32
++	if !h.legacy {
++		tail = binary.LittleEndian.Uint32(data[cm+bl-3:]) // the four bytes ending at best_len
++	}
++	for i := nk; i > down; {
++		i--
++		prev := bucket[i&h.blockMask]
++		backward := uint64(cur) - uint64(prev)
++		if backward > maxBackward {
++			break
++		}
++		p := int(prev) & h.mask
++		if h.legacy {
++			if cm+bl > h.mask || p+bl > h.mask || data[cm+bl] != data[p+bl] {
++				continue
++			}
++		} else {
++			if cm+bl > h.mask {
++				break
++			}
++			if p+bl > h.mask || binary.LittleEndian.Uint32(data[p+bl-3:]) != tail {
++				continue
++			}
++		}
++		var l uint64
++		if h.h6 {
++			if binary.LittleEndian.Uint32(data[p:]) != first4 {
++				continue
++			}
++			l = uint64(hcBrotliz3_matchLen(data, p+4, cm+4, int(maxLength)-4)) + 4
++		} else {
++			if l = uint64(hcBrotliz3_matchLen(data, p, cm, int(maxLength))); l < 4 {
++				continue
++			}
++		}
++		if score := hcBrotliz3_backwardScore(l, backward); bestScore < score {
++			bestScore, bestLen = score, l
++			out.len, out.distance, out.score = l, backward, score
++			bl = int(l)
++			if !h.legacy {
++				tail = binary.LittleEndian.Uint32(data[cm+bl-3:])
++			}
++		}
++	}
++	h.setSlot(key, uint32(h.num[key])&h.blockMask, uint32(cur), bucket)
++	h.num[key]++
++	if minScore == out.score {
++		h.searchStaticDictionary(data, cur, maxLength, dictDistance, maxDistance, out)
++	}
++}
++
++func (e *hcBrotliz3_encoder) createTerminalBackwardReferences(h *hcBrotliz3_terminalHasher, numBytes, position int) {
++	data, dc := e.rb.buf, &e.distCache
++	maxBackwardLimit := uint64(1)<<uint(e.lgwin) - hcBrotliz3_windowGap
++	insertLength := e.lastInsertLen
++	posEnd := position + numBytes
++	look := h.typeLen()
++	storeEnd := position
++	if numBytes >= look {
++		storeEnd = position + numBytes - look + 1
++	}
++	spree := 64
++	if e.quality >= 9 {
++		spree = 512
++	}
++	applyRandom := position + spree
++	const minScore = hcBrotliz3_scoreBase + 100
++	const maxDist = 0x3FFFFFC
++	hcBrotliz3_prepareDistanceCache(dc, h.nLast)
++	for position+look < posEnd {
++		maxLength := uint64(posEnd - position)
++		maxDistance := min(uint64(position), maxBackwardLimit)
++		sr := hcBrotliz3_searchResult{score: minScore}
++		h.findLongestMatch(data, dc, position, maxLength, maxDistance, maxDistance, maxDist, &sr)
++		if sr.score > minScore {
++			delayed := 0
++			maxLength--
++			for ; ; maxLength-- {
++				sr2 := hcBrotliz3_searchResult{score: minScore}
++				md := min(uint64(position+1), maxBackwardLimit)
++				h.findLongestMatch(data, dc, position+1, maxLength, md, md, maxDist, &sr2)
++				if sr2.score >= sr.score+175 {
++					position++
++					insertLength++
++					sr = sr2
++					if delayed++; delayed < 4 && position+look < posEnd {
++						continue
++					}
++				}
++				break
++			}
++			applyRandom = position + 2*int(sr.len) + spree
++			dictStart := min(uint64(position), maxBackwardLimit)
++			code := hcBrotliz3_computeDistanceCode(sr.distance, dictStart, dc)
++			if sr.distance <= dictStart && code > 0 {
++				dc[3], dc[2], dc[1], dc[0] = dc[2], dc[1], dc[0], int32(sr.distance)
++				hcBrotliz3_prepareDistanceCache(dc, h.nLast)
++			}
++			e.cmds = append(e.cmds, hcBrotliz3_command{})
++			e.cmds[len(e.cmds)-1].init(uint32(insertLength), uint32(sr.len), sr.lenCodeDelta, code)
++			e.numLiterals += insertLength
++			insertLength = 0
++			rs := position + 2
++			re := min(position+int(sr.len), storeEnd)
++			if sr.distance < sr.len>>2 {
++				rs = min(re, max(rs, position+int(sr.len)-int(sr.distance<<2)))
++			}
++			for i := rs; i < re; i++ {
++				h.store(data, i)
++			}
++			position += int(sr.len)
++		} else {
++			insertLength++
++			position++
++			if position > applyRandom {
++				if position > applyRandom+4*spree {
++					margin := max(look-1, 4)
++					jump := min(position+16, posEnd-margin)
++					for ; position < jump; position += 4 {
++						h.store(data, position)
++						insertLength += 4
++					}
++				} else {
++					margin := max(look-1, 2)
++					jump := min(position+8, posEnd-margin)
++					for ; position < jump; position += 2 {
++						h.store(data, position)
++						insertLength += 2
++					}
++				}
++			}
++		}
++	}
++	insertLength += posEnd - position
++	e.lastInsertLen = insertLength
++}
++
+ func hcBrotliz3_matchLen(data []byte, a, b int, limit int) int {
+ 	n := 0
+ 	for n+8 <= limit {
