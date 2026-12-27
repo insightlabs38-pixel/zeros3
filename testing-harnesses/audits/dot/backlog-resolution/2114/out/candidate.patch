@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "f29c7405ba3fdbc8f1819adefc2f8bbdd0b8dbbcf359f4db2302e5af9753821a"
+ 
+ // END rgProducerSource
+ 
+@@ -250548,7 +250548,29 @@
+ 			if err != nil {
+ 				return err
+ 			}
+-			g.spansOf(i, l)
++			// A canonical query may name only a small interval or a selected
++			// rank. The page span cache must cover those records, not every
++			// record on the page. Keep the ordinary whole-page hot path.
++			if plan.Split == "" && world == 1 && j >= from &&
++				(count < 0 || j < from+count && int64(len(l)) <= from+count-j) {
++				g.spansOf(i, l)
++			} else {
++				var selected []*cpRec
++				k := j
++				for _, r := range l {
++					if !inSplit(r) {
++						continue
++					}
++					if k%world == rank && k/world >= from {
++						if count >= 0 && k/world >= from+count {
++							break
++						}
++						selected = append(selected, r)
++					}
++					k++
++				}
++				g.spansOf(i, selected)
++			}
+ 			for _, r := range l {
+ 				if inSplit(r) {
+ 					if err := emit(r); err != nil {
