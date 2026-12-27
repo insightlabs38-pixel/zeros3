@@ -1,0 +1,48 @@
+=== RUN   TestBacklogNativeCausalSparse2378
+    regression_test.go:61: version=1 slots=11404 pages=12 wire=73119 allocated=282624
+    regression_test.go:61: version=2 slots=11404 pages=12 wire=48427 allocated=385024
+    regression_test.go:61: version=3 slots=11404 pages=12 wire=48450 allocated=483328
+    regression_test.go:61: version=4 slots=11404 pages=12 wire=48427 allocated=585728
+    regression_test.go:61: version=5 slots=11404 pages=12 wire=48347 allocated=684032
+    regression_test.go:61: version=6 slots=11404 pages=12 wire=48236 allocated=786432
+    regression_test.go:61: version=7 slots=11579 pages=12 wire=51688 allocated=888832
+    regression_test.go:61: version=8 slots=20800 pages=21 wire=56876 allocated=1052672
+    regression_test.go:61: version=9 slots=20800 pages=21 wire=5534 allocated=1069056
+    regression_test.go:61: version=10 slots=20800 pages=21 wire=5539 allocated=1085440
+    regression_test.go:61: version=11 slots=20800 pages=21 wire=5540 allocated=1101824
+    regression_test.go:61: version=12 slots=20800 pages=21 wire=5537 allocated=1118208
+    regression_test.go:61: version=13 slots=20800 pages=21 wire=5545 allocated=1134592
+    regression_test.go:61: version=14 slots=20800 pages=21 wire=29218 allocated=1208320
+    regression_test.go:61: version=15 slots=20800 pages=21 wire=34093 allocated=1290240
+    regression_test.go:61: version=16 slots=20800 pages=21 wire=34089 allocated=1376256
+    regression_test.go:61: version=17 slots=20800 pages=21 wire=51865 allocated=1478656
+    regression_test.go:61: version=18 slots=20800 pages=21 wire=35695 allocated=1564672
+    regression_test.go:61: version=19 slots=20800 pages=21 wire=52478 allocated=1671168
+    regression_test.go:61: version=20 slots=20800 pages=21 wire=35583 allocated=1757184
+    regression_test.go:61: version=21 slots=20800 pages=21 wire=52506 allocated=1859584
+    regression_test.go:61: version=22 slots=20800 pages=21 wire=35677 allocated=1945600
+    regression_test.go:61: version=23 slots=20800 pages=21 wire=35584 allocated=2035712
+    regression_test.go:61: version=24 slots=20800 pages=21 wire=52436 allocated=2138112
+    regression_test.go:61: version=25 slots=20800 pages=21 wire=35697 allocated=2224128
+    regression_test.go:61: version=26 slots=20800 pages=21 wire=52500 allocated=2326528
+    regression_test.go:61: version=27 slots=20800 pages=21 wire=35555 allocated=2416640
+    regression_test.go:61: version=28 slots=20800 pages=21 wire=34294 allocated=2498560
+    regression_test.go:61: version=29 slots=20800 pages=21 wire=52475 allocated=2605056
+    regression_test.go:61: version=30 slots=20800 pages=21 wire=35671 allocated=2691072
+    regression_test.go:61: version=31 slots=20800 pages=21 wire=52530 allocated=2793472
+    regression_test.go:61: version=32 slots=20800 pages=21 wire=35667 allocated=2879488
+    regression_test.go:61: version=33 slots=20800 pages=21 wire=34312 allocated=2965504
+    regression_test.go:61: version=34 slots=20800 pages=21 wire=52435 allocated=3067904
+    regression_test.go:61: version=35 slots=20800 pages=21 wire=35690 allocated=3153920
+    regression_test.go:61: version=36 slots=20800 pages=21 wire=34333 allocated=3239936
+    regression_test.go:61: version=37 slots=20800 pages=21 wire=52480 allocated=3342336
+    regression_test.go:61: version=38 slots=20800 pages=21 wire=35549 allocated=3432448
+    regression_test.go:61: version=39 slots=20800 pages=21 wire=34285 allocated=3514368
+    regression_test.go:61: version=40 slots=20800 pages=21 wire=52411 allocated=3616768
+    regression_test.go:61: version=41 slots=20800 pages=21 wire=35602 allocated=3706880
+    regression_test.go:61: version=42 slots=20800 pages=21 wire=52504 allocated=3809280
+    regression_test.go:61: version=43 slots=20800 pages=21 wire=35580 allocated=3895296
+    regression_test.go:61: version=44 slots=20800 pages=21 wire=34282 allocated=3981312
+    regression_test.go:69: causal coord_changes=23 data_changes=674 initial_wire=73119 incremental_wire=1651222 selected_dir_bytes=13593648 selected_payload_bytes=522223 allocated=4018176 pack_bytes=3735583 logical=3699191 stored=3699191 wall=4.172663512s
+--- PASS: TestBacklogNativeCausalSparse2378 (4.27s)
+PASS
