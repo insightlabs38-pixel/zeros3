@@ -1,0 +1,49 @@
+=== RUN   TestBacklogNativeManagedSticky2022
+    regression_test.go:71: actual native name=newtonsoft.json-13.0.1 bytes=695336 components=272 metaSHA=c82e1c79a488e195c8db2133a1e458585eadd4dc2bbd8f46dcf18a0d3eee775c
+    regression_test.go:71: actual native name=newtonsoft.json-13.0.2 bytes=705296 components=268 metaSHA=38fa0c56e8b2a685825be4932f0bd73572ac1d4805bb275408053baa9fc3168b
+    regression_test.go:71: actual native name=newtonsoft.json-13.0.3 bytes=705296 components=268 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd
+    regression_test.go:71: actual native name=system.text.json-9.0.0 bytes=716592 components=199 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27
+    regression_test.go:71: actual native name=system.text.json-9.0.1 bytes=716600 components=200 metaSHA=cf9a79ea43d4f6cdf3b7313a9b4f501aa6348d14c447146914d391346f153b7e
+    regression_test.go:71: actual native name=system.text.json-9.0.2 bytes=716592 components=199 metaSHA=1224adbdd3833264e9cde58f043461fbe87100ba1523d659650aa2c360878697
+=== RUN   TestBacklogNativeManagedSticky2022/newtonsoft.json/stock
+    regression_test.go:234: family=newtonsoft.json mode=stock version=0 groups=271 shared=2 misses=270 packed=324060 cumulative=324060 directory=8704 logical=900794 isolated=900794 whole-unique=900666
+    regression_test.go:234: family=newtonsoft.json mode=stock version=1 groups=145 shared=124 misses=144 packed=283627 cumulative=607687 directory=8576 logical=912653 isolated=912653 whole-unique=912525
+    regression_test.go:234: family=newtonsoft.json mode=stock version=2 groups=18 shared=251 misses=17 packed=57702 cumulative=665389 directory=8576 logical=912659 isolated=912659 whole-unique=912531
+=== RUN   TestBacklogNativeManagedSticky2022/newtonsoft.json/blind4
+    regression_test.go:234: family=newtonsoft.json mode=blind4 version=0 groups=69 shared=0 misses=272 packed=295655 cumulative=295655 directory=18629 logical=900794 isolated=3603176 whole-unique=900794
+    regression_test.go:234: family=newtonsoft.json mode=blind4 version=1 groups=66 shared=0 misses=268 packed=299672 cumulative=595327 directory=18359 logical=912653 isolated=3650612 whole-unique=912653
+    regression_test.go:234: family=newtonsoft.json mode=blind4 version=2 groups=15 shared=0 misses=268 packed=103511 cumulative=698838 directory=18359 logical=912659 isolated=3650636 whole-unique=912659
+=== RUN   TestBacklogNativeManagedSticky2022/newtonsoft.json/sticky4
+    regression_test.go:234: family=newtonsoft.json mode=sticky4 version=0 groups=70 shared=2 misses=270 packed=295062 cumulative=295062 directory=18563 logical=900794 isolated=3589182 whole-unique=900666
+    regression_test.go:234: family=newtonsoft.json mode=sticky4 version=1 groups=60 shared=124 misses=144 packed=269066 cumulative=564128 directory=17642 logical=912653 isolated=3445300 whole-unique=1470452
+    regression_test.go:234: family=newtonsoft.json mode=sticky4 version=2 groups=15 shared=251 misses=17 packed=61070 cumulative=625198 directory=17252 logical=912659 isolated=3378986 whole-unique=1573796
+=== RUN   TestBacklogNativeManagedSticky2022/newtonsoft.json/sticky8
+    regression_test.go:234: family=newtonsoft.json mode=sticky8 version=0 groups=36 shared=2 misses=270 packed=284543 cumulative=284543 directory=18732 logical=900794 isolated=7164488 whole-unique=900666
+    regression_test.go:234: family=newtonsoft.json mode=sticky8 version=1 groups=51 shared=124 misses=144 packed=266169 cumulative=550712 directory=17853 logical=912653 isolated=5874060 whole-unique=1696704
+    regression_test.go:234: family=newtonsoft.json mode=sticky8 version=2 groups=15 shared=251 misses=17 packed=60255 cumulative=610967 directory=17420 logical=912659 isolated=5617009 whole-unique=1823275
+=== RUN   TestBacklogNativeManagedSticky2022/system.text.json/stock
+    regression_test.go:234: family=system.text.json mode=stock version=0 groups=198 shared=2 misses=197 packed=304930 cumulative=304930 directory=6368 logical=895682 isolated=895682 whole-unique=895642
+    regression_test.go:234: family=system.text.json mode=stock version=1 groups=43 shared=158 misses=42 packed=95933 cumulative=400863 directory=6400 logical=895632 isolated=895632 whole-unique=895603
+    regression_test.go:234: family=system.text.json mode=stock version=2 groups=12 shared=188 misses=11 packed=28102 cumulative=428965 directory=6368 logical=895623 isolated=895623 whole-unique=895583
+=== RUN   TestBacklogNativeManagedSticky2022/system.text.json/blind4
+    regression_test.go:234: family=system.text.json mode=blind4 version=0 groups=51 shared=0 misses=199 packed=276098 cumulative=276098 directory=13690 logical=895682 isolated=3556286 whole-unique=895682
+    regression_test.go:234: family=system.text.json mode=blind4 version=1 groups=25 shared=0 misses=200 packed=154422 cumulative=430520 directory=13759 logical=895632 isolated=3582528 whole-unique=895632
+    regression_test.go:234: family=system.text.json mode=blind4 version=2 groups=11 shared=0 misses=199 packed=54890 cumulative=485410 directory=13691 logical=895623 isolated=3556113 whole-unique=895623
+=== RUN   TestBacklogNativeManagedSticky2022/system.text.json/sticky4
+    regression_test.go:234: family=system.text.json mode=sticky4 version=0 groups=52 shared=2 misses=197 packed=275895 cumulative=275895 directory=13650 logical=895682 isolated=3586841 whole-unique=895642
+    regression_test.go:234: family=system.text.json mode=sticky4 version=1 groups=27 shared=158 misses=42 packed=96334 cumulative=372229 directory=13218 logical=895632 isolated=3277456 whole-unique=1090364
+    regression_test.go:234: family=system.text.json mode=sticky4 version=2 groups=10 shared=188 misses=11 packed=30490 cumulative=402719 directory=13080 logical=895623 isolated=3245322 whole-unique=1124389
+=== RUN   TestBacklogNativeManagedSticky2022/system.text.json/sticky8
+    regression_test.go:234: family=system.text.json mode=sticky8 version=0 groups=27 shared=2 misses=197 packed=265251 cumulative=265251 directory=13762 logical=895682 isolated=7094791 whole-unique=895642
+    regression_test.go:234: family=system.text.json mode=sticky8 version=1 groups=26 shared=158 misses=42 packed=95443 cumulative=360694 directory=13317 logical=895632 isolated=6084219 whole-unique=1150315
+    regression_test.go:234: family=system.text.json mode=sticky8 version=2 groups=10 shared=188 misses=11 packed=29855 cumulative=390549 directory=13176 logical=895623 isolated=6001527 whole-unique=1184340
+--- PASS: TestBacklogNativeManagedSticky2022 (12.91s)
+    --- PASS: TestBacklogNativeManagedSticky2022/newtonsoft.json/stock (1.82s)
+    --- PASS: TestBacklogNativeManagedSticky2022/newtonsoft.json/blind4 (0.77s)
+    --- PASS: TestBacklogNativeManagedSticky2022/newtonsoft.json/sticky4 (0.65s)
+    --- PASS: TestBacklogNativeManagedSticky2022/newtonsoft.json/sticky8 (2.37s)
+    --- PASS: TestBacklogNativeManagedSticky2022/system.text.json/stock (0.65s)
+    --- PASS: TestBacklogNativeManagedSticky2022/system.text.json/blind4 (2.05s)
+    --- PASS: TestBacklogNativeManagedSticky2022/system.text.json/sticky4 (0.54s)
+    --- PASS: TestBacklogNativeManagedSticky2022/system.text.json/sticky8 (0.59s)
+PASS

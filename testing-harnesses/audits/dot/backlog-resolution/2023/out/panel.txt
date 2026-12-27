@@ -1,0 +1,24 @@
+=== RUN   TestBacklogNativeDexSticky2023
+    regression_test.go:57: actual native name=v2.3.0-classes.dex bytes=7853232 components=1732 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    regression_test.go:57: actual native name=v2.3.1-classes.dex bytes=7856388 components=1738 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    regression_test.go:57: actual native name=v2.3.2-classes.dex bytes=7857300 components=1742 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/stock
+    regression_test.go:212: actual packed records
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/blind4
+    regression_test.go:232: family=classes.dex mode=blind4 version=0 groups=436 shared=0 misses=1732 packed=3219230 cumulative=3219230 directory=119479 logical=10323682 isolated=40178476 whole-unique=10139272
+    regression_test.go:232: family=classes.dex mode=blind4 version=1 groups=418 shared=0 misses=1738 packed=3041169 cumulative=6260399 directory=119908 logical=10327783 isolated=40267944 whole-unique=10143373
+    regression_test.go:232: family=classes.dex mode=blind4 version=2 groups=66 shared=0 misses=1742 packed=585298 cumulative=6845697 directory=120148 logical=10328984 isolated=40149834 whole-unique=10144574
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/sticky4
+    regression_test.go:232: family=classes.dex mode=sticky4 version=0 groups=436 shared=12 misses=1720 packed=3219401 cumulative=3219401 directory=118996 logical=10323682 isolated=39575281 whole-unique=10077802
+    regression_test.go:232: family=classes.dex mode=sticky4 version=1 groups=85 shared=1569 misses=169 packed=471481 cumulative=3690882 directory=117957 logical=10327783 isolated=38920261 whole-unique=11240721
+    regression_test.go:232: family=classes.dex mode=sticky4 version=2 groups=45 shared=1656 misses=86 packed=275417 cumulative=3966299 directory=117726 logical=10328984 isolated=38544299 whole-unique=11548731
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/sticky8
+    regression_test.go:232: family=classes.dex mode=sticky8 version=0 groups=218 shared=12 misses=1720 packed=3096312 cumulative=3096312 directory=119769 logical=10323682 isolated=79739911 whole-unique=10077802
+    regression_test.go:232: family=classes.dex mode=sticky8 version=1 groups=76 shared=1569 misses=169 packed=462324 cumulative=3558636 directory=118760 logical=10327783 isolated=76186417 whole-unique=11436938
+    regression_test.go:232: family=classes.dex mode=sticky8 version=2 groups=41 shared=1656 misses=86 packed=267930 cumulative=3826566 directory=118517 logical=10328984 isolated=75319749 whole-unique=11682860
+--- FAIL: TestBacklogNativeDexSticky2023 (25.70s)
+    --- FAIL: TestBacklogNativeDexSticky2023/classes.dex/stock (2.40s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/blind4 (6.44s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/sticky4 (5.03s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/sticky8 (5.22s)
+FAIL
