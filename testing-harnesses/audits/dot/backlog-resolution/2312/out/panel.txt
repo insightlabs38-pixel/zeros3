@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeAvroDecodeOnly2312
+=== RUN   TestBacklogNativeAvroDecodeOnly2312/ELF-wide
+    regression_test.go:132: actual blocks=2 arm=0 rep=0 compressed=1820101 alloc=94060952 wall=629.010205ms
+    regression_test.go:132: actual blocks=2 arm=1 rep=0 compressed=1820101 alloc=49383640 wall=140.56594ms
+    regression_test.go:132: actual blocks=2 arm=1 rep=1 compressed=1820101 alloc=49383752 wall=147.638912ms
+    regression_test.go:132: actual blocks=2 arm=0 rep=1 compressed=1820101 alloc=94060952 wall=2.268058069s
+    regression_test.go:132: actual blocks=2 arm=0 rep=2 compressed=1820101 alloc=94060936 wall=559.03817ms
+    regression_test.go:132: actual blocks=2 arm=1 rep=2 compressed=1820101 alloc=49383752 wall=105.021386ms
+=== RUN   TestBacklogNativeAvroDecodeOnly2312/source-repeat
+    regression_test.go:132: actual blocks=2 arm=0 rep=0 compressed=17567 alloc=28102704 wall=28.689379ms
+    regression_test.go:132: actual blocks=2 arm=1 rep=0 compressed=17567 alloc=8887232 wall=5.768076ms
+    regression_test.go:132: actual blocks=2 arm=1 rep=1 compressed=17567 alloc=8887248 wall=6.333992ms
+    regression_test.go:132: actual blocks=2 arm=0 rep=1 compressed=17567 alloc=28102704 wall=22.240971ms
+    regression_test.go:132: actual blocks=2 arm=0 rep=2 compressed=17567 alloc=28102704 wall=14.925923ms
+    regression_test.go:132: actual blocks=2 arm=1 rep=2 compressed=17567 alloc=8887248 wall=4.46895ms
+=== RUN   TestBacklogNativeAvroDecodeOnly2312/source-small
+    regression_test.go:132: actual blocks=9 arm=0 rep=0 compressed=181499 alloc=44984064 wall=65.860957ms
+    regression_test.go:132: actual blocks=9 arm=1 rep=0 compressed=181499 alloc=19467152 wall=21.555591ms
+    regression_test.go:132: actual blocks=9 arm=1 rep=1 compressed=181499 alloc=19467168 wall=24.683771ms
+    regression_test.go:132: actual blocks=9 arm=0 rep=1 compressed=181499 alloc=44984048 wall=52.297076ms
+    regression_test.go:132: actual blocks=9 arm=0 rep=2 compressed=181499 alloc=44984064 wall=52.503037ms
+    regression_test.go:132: actual blocks=9 arm=1 rep=2 compressed=181499 alloc=19467136 wall=18.994828ms
+=== RUN   TestBacklogNativeAvroDecodeOnly2312/source-wide
+    regression_test.go:132: actual blocks=5 arm=0 rep=0 compressed=1288060 alloc=139586840 wall=593.591217ms
+    regression_test.go:132: actual blocks=5 arm=1 rep=0 compressed=1288060 alloc=50437976 wall=119.787293ms
+    regression_test.go:132: actual blocks=5 arm=1 rep=1 compressed=1288060 alloc=50438008 wall=143.926711ms
+    regression_test.go:132: actual blocks=5 arm=0 rep=1 compressed=1288060 alloc=139586840 wall=1.964979645s
+    regression_test.go:132: actual blocks=5 arm=0 rep=2 compressed=1288060 alloc=139586840 wall=645.886325ms
+    regression_test.go:132: actual blocks=5 arm=1 rep=2 compressed=1288060 alloc=50437976 wall=105.482003ms
+--- PASS: TestBacklogNativeAvroDecodeOnly2312 (16.86s)
+    --- PASS: TestBacklogNativeAvroDecodeOnly2312/ELF-wide (8.95s)
+    --- PASS: TestBacklogNativeAvroDecodeOnly2312/source-repeat (0.20s)
+    --- PASS: TestBacklogNativeAvroDecodeOnly2312/source-small (0.37s)
+    --- PASS: TestBacklogNativeAvroDecodeOnly2312/source-wide (7.34s)
+PASS

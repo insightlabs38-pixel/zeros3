@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157599,7 +157599,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "738cecb7434039235b7df9f50bae1b8552bbee14a5fd4a954d3c671a989e7251"
+ 
+ // END rgProducerSource
+ 
+@@ -251385,7 +251385,15 @@
+ 		}
+ 	case "zstandard":
+ 		var w bytes.Buffer
+-		_, err = repZSParse(bytes.NewReader(b), &w, io.Discard, repZSOptions{repZSLimits: repZSLimits{MaxTotalDecoded: bergBlockMax}})
++		lim := repZSLimits{MaxTotalDecoded: bergBlockMax}
++		// Avro consumes decoded bytes, not model-coded representation units.
++		// Keep ordinary parser structural/frame checks; if the cheaper explicit
++		// mode encounters any error, use original admission and diagnostics.
++		_, err = repZSParse(bytes.NewReader(b), &w, io.Discard, repZSOptions{repZSLimits: lim, NoSeqModel: true})
++		if err != nil {
++			w.Reset()
++			_, err = repZSParse(bytes.NewReader(b), &w, io.Discard, repZSOptions{repZSLimits: lim})
++		}
+ 		out = w.Bytes()
+ 	default:
+ 		return nil, bergErr("Avro codec %q is not supported", codec)
