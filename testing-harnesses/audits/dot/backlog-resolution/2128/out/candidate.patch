@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "a3e92f9a1e2f42fdddcda098e46db0073cd3d8f9fe481d60e032bff368393bc3"
+ 
+ // END rgProducerSource
+ 
+@@ -250601,9 +250601,6 @@
+ 			if err := errors.Join(errs...); err != nil {
+ 				return err
+ 			}
+-			for k, l := range ls {
+-				g.spansOf(int(win[k].at), l)
+-			}
+ 			var all []cpKeyed
+ 			for _, l := range ls {
+ 				for _, r := range l {
+@@ -250613,6 +250610,31 @@
+ 				}
+ 			}
+ 			cpSortKeyed(all)
++			// Compute the exact emitted subset in its existing shuffled
++			// window order before admitting page spans. Whole windows
++			// retain the ordinary complete-page geometry.
++			if plan.Split == "" && world == 1 && j >= from && (count < 0 || j < from+count && int64(len(all)) <= from+count-j) {
++				for k, l := range ls {
++					g.spansOf(int(win[k].at), l)
++				}
++			} else {
++				selected := map[int][]*cpRec{}
++				k := j
++				for _, x := range all {
++					if k%world == rank && k/world >= from {
++						if count >= 0 && k/world >= from+count {
++							break
++						}
++						selected[x.rec.page] = append(selected[x.rec.page], x.rec)
++					}
++					k++
++				}
++				for _, x := range win {
++					if l := selected[int(x.at)]; len(l) > 0 {
++						g.spansOf(int(x.at), l)
++					}
++				}
++			}
+ 			for _, x := range all {
+ 				if err := emit(x.rec); err != nil {
+ 					return err

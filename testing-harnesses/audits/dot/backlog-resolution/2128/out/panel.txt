@@ -1,0 +1,114 @@
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128
+    regression_test.go:91: actual corpus real-tar samples=55 pages=1
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/head1
+    regression_test.go:128: actual real-tar/head1 candidate=false samples=1 held-total=16516222 peak=16516222
+    regression_test.go:128: actual real-tar/head1 candidate=true samples=1 held-total=43215 peak=43215
+    regression_test.go:154: actual real-tar/head1 pair=0 candidate=false wall=15396537 alloc=21047944 tar=46080
+    regression_test.go:154: actual real-tar/head1 pair=0 candidate=true wall=551222 alloc=223840 tar=46080
+    regression_test.go:154: actual real-tar/head1 pair=1 candidate=true wall=480566 alloc=223840 tar=46080
+    regression_test.go:154: actual real-tar/head1 pair=1 candidate=false wall=13144506 alloc=21037448 tar=46080
+    regression_test.go:154: actual real-tar/head1 pair=2 candidate=false wall=12380772 alloc=16850520 tar=46080
+    regression_test.go:154: actual real-tar/head1 pair=2 candidate=true wall=852638 alloc=223840 tar=46080
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/middle5
+    regression_test.go:128: actual real-tar/middle5 candidate=false samples=5 held-total=16516222 peak=16516222
+    regression_test.go:128: actual real-tar/middle5 candidate=true samples=5 held-total=10636785 peak=10636785
+    regression_test.go:154: actual real-tar/middle5 pair=0 candidate=false wall=16139200 alloc=16934904 tar=1573888
+    regression_test.go:154: actual real-tar/middle5 pair=0 candidate=true wall=5165903 alloc=10899192 tar=1573888
+    regression_test.go:154: actual real-tar/middle5 pair=1 candidate=true wall=7580281 alloc=10899192 tar=1573888
+    regression_test.go:154: actual real-tar/middle5 pair=1 candidate=false wall=12238205 alloc=21064304 tar=1573888
+    regression_test.go:154: actual real-tar/middle5 pair=2 candidate=false wall=13759394 alloc=16852544 tar=1573888
+    regression_test.go:154: actual real-tar/middle5 pair=2 candidate=true wall=8274519 alloc=10899192 tar=1573888
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/rank-small
+    regression_test.go:128: actual real-tar/rank-small candidate=false samples=3 held-total=16516222 peak=16516222
+    regression_test.go:128: actual real-tar/rank-small candidate=true samples=3 held-total=7239721 peak=7239721
+    regression_test.go:154: actual real-tar/rank-small pair=0 candidate=false wall=9566651 alloc=16820808 tar=710144
+    regression_test.go:154: actual real-tar/rank-small pair=0 candidate=true wall=5132462 alloc=7461200 tar=710144
+    regression_test.go:154: actual real-tar/rank-small pair=1 candidate=true wall=5333537 alloc=7461200 tar=710144
+    regression_test.go:154: actual real-tar/rank-small pair=1 candidate=false wall=12760847 alloc=21025856 tar=710144
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/split-small
+    regression_test.go:128: actual real-tar/split-small candidate=false samples=4 held-total=16516222 peak=16516222
+    regression_test.go:128: actual real-tar/split-small candidate=true samples=4 held-total=16516222 peak=16516222
+    regression_test.go:154: actual real-tar/split-small pair=0 candidate=false wall=9132876 alloc=21026752 tar=1046016
+    regression_test.go:154: actual real-tar/split-small pair=0 candidate=true wall=7481090 alloc=16830264 tar=1046016
+    regression_test.go:154: actual real-tar/split-small pair=1 candidate=true wall=25602890 alloc=21026808 tar=1046016
+    regression_test.go:154: actual real-tar/split-small pair=1 candidate=false wall=9282784 alloc=21027632 tar=1046016
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/full-window
+    regression_test.go:128: actual real-tar/full-window candidate=false samples=55 held-total=16516222 peak=16516222
+    regression_test.go:128: actual real-tar/full-window candidate=true samples=55 held-total=16516222 peak=16516222
+    regression_test.go:154: actual real-tar/full-window pair=0 candidate=false wall=27890278 alloc=21108000 tar=16574464
+    regression_test.go:154: actual real-tar/full-window pair=0 candidate=true wall=24778629 alloc=21107520 tar=16574464
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/canonical-control
+    regression_test.go:128: actual real-tar/canonical-control candidate=false samples=3 held-total=16516222 peak=16516222
+    regression_test.go:128: actual real-tar/canonical-control candidate=true samples=3 held-total=16516222 peak=16516222
+    regression_test.go:154: actual real-tar/canonical-control pair=0 candidate=false wall=7672178 alloc=16813576 tar=977920
+    regression_test.go:154: actual real-tar/canonical-control pair=0 candidate=true wall=7365084 alloc=21009168 tar=977920
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/global-control
+    regression_test.go:128: actual real-tar/global-control candidate=false samples=5 held-total=0 peak=0
+    regression_test.go:128: actual real-tar/global-control candidate=true samples=5 held-total=0 peak=0
+    regression_test.go:154: actual real-tar/global-control pair=0 candidate=false wall=2369890 alloc=1722312 tar=1516032
+    regression_test.go:154: actual real-tar/global-control pair=0 candidate=true wall=2312243 alloc=1722312 tar=1516032
+=== NAME  TestBacklogNativeWindowCorpusSelectedSpans2128
+    regression_test.go:91: actual corpus actual-source-lines samples=18998 pages=10
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/head1
+    regression_test.go:128: actual actual-source-lines/head1 candidate=false samples=1 held-total=82769 peak=82769
+    regression_test.go:128: actual actual-source-lines/head1 candidate=true samples=1 held-total=48 peak=48
+    regression_test.go:154: actual actual-source-lines/head1 pair=0 candidate=false wall=23597355 alloc=11458488 tar=3072
+    regression_test.go:154: actual actual-source-lines/head1 pair=0 candidate=true wall=23574075 alloc=11366024 tar=3072
+    regression_test.go:154: actual actual-source-lines/head1 pair=1 candidate=true wall=38074941 alloc=11374312 tar=3072
+    regression_test.go:154: actual actual-source-lines/head1 pair=1 candidate=false wall=25972088 alloc=11456592 tar=3072
+    regression_test.go:154: actual actual-source-lines/head1 pair=2 candidate=false wall=23920259 alloc=11456528 tar=3072
+    regression_test.go:154: actual actual-source-lines/head1 pair=2 candidate=true wall=36511406 alloc=11365960 tar=3072
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/middle5
+    regression_test.go:128: actual actual-source-lines/middle5 candidate=false samples=5 held-total=167426 peak=167426
+    regression_test.go:128: actual actual-source-lines/middle5 candidate=true samples=5 held-total=109790 peak=109790
+    regression_test.go:154: actual actual-source-lines/middle5 pair=0 candidate=false wall=26171018 alloc=8163152 tar=11264
+    regression_test.go:154: actual actual-source-lines/middle5 pair=0 candidate=true wall=273648459 alloc=8104128 tar=11264
+    regression_test.go:154: actual actual-source-lines/middle5 pair=1 candidate=true wall=94140817 alloc=8098112 tar=11264
+    regression_test.go:154: actual actual-source-lines/middle5 pair=1 candidate=false wall=166350710 alloc=8163216 tar=11264
+    regression_test.go:154: actual actual-source-lines/middle5 pair=2 candidate=false wall=378016343 alloc=8168912 tar=11264
+    regression_test.go:154: actual actual-source-lines/middle5 pair=2 candidate=true wall=66265720 alloc=8108376 tar=11264
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/rank-small
+    regression_test.go:128: actual actual-source-lines/rank-small candidate=false samples=3 held-total=189614 peak=189614
+    regression_test.go:128: actual actual-source-lines/rank-small candidate=true samples=3 held-total=27753 peak=27753
+    regression_test.go:154: actual actual-source-lines/rank-small pair=0 candidate=false wall=47565762 alloc=14684176 tar=7168
+    regression_test.go:154: actual actual-source-lines/rank-small pair=0 candidate=true wall=57185495 alloc=14503440 tar=7168
+    regression_test.go:154: actual actual-source-lines/rank-small pair=1 candidate=true wall=49794074 alloc=14503312 tar=7168
+    regression_test.go:154: actual actual-source-lines/rank-small pair=1 candidate=false wall=46514068 alloc=14667224 tar=7168
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/split-small
+    regression_test.go:128: actual actual-source-lines/split-small candidate=false samples=4 held-total=133651 peak=133651
+    regression_test.go:128: actual actual-source-lines/split-small candidate=true samples=4 held-total=25305 peak=25305
+    regression_test.go:154: actual actual-source-lines/split-small pair=0 candidate=false wall=22966235 alloc=6938040 tar=9216
+    regression_test.go:154: actual actual-source-lines/split-small pair=0 candidate=true wall=22202151 alloc=6816416 tar=9216
+    regression_test.go:154: actual actual-source-lines/split-small pair=1 candidate=true wall=33748038 alloc=6830560 tar=9216
+    regression_test.go:154: actual actual-source-lines/split-small pair=1 candidate=false wall=21683597 alloc=6938032 tar=9216
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/full-window
+    regression_test.go:128: actual actual-source-lines/full-window candidate=false samples=18998 held-total=640284 peak=178323
+    regression_test.go:128: actual actual-source-lines/full-window candidate=true samples=18998 held-total=640284 peak=178323
+    regression_test.go:154: actual actual-source-lines/full-window pair=0 candidate=false wall=319660972 alloc=59403288 tar=38908928
+    regression_test.go:154: actual actual-source-lines/full-window pair=0 candidate=true wall=355562344 alloc=59396280 tar=38908928
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/canonical-control
+    regression_test.go:128: actual actual-source-lines/canonical-control candidate=false samples=3 held-total=139567 peak=139567
+    regression_test.go:128: actual actual-source-lines/canonical-control candidate=true samples=3 held-total=139567 peak=139567
+    regression_test.go:154: actual actual-source-lines/canonical-control pair=0 candidate=false wall=14390930 alloc=5250680 tar=7168
+    regression_test.go:154: actual actual-source-lines/canonical-control pair=0 candidate=true wall=15302847 alloc=5257648 tar=7168
+=== RUN   TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/global-control
+    regression_test.go:128: actual actual-source-lines/global-control candidate=false samples=5 held-total=0 peak=0
+    regression_test.go:128: actual actual-source-lines/global-control candidate=true samples=5 held-total=0 peak=0
+    regression_test.go:154: actual actual-source-lines/global-control pair=0 candidate=false wall=76017508 alloc=33329456 tar=11264
+    regression_test.go:154: actual actual-source-lines/global-control pair=0 candidate=true wall=133855084 alloc=33342128 tar=11264
+--- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128 (4.74s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/head1 (0.08s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/middle5 (0.11s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/rank-small (0.05s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/split-small (0.08s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/full-window (0.11s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/canonical-control (0.03s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/real-tar/global-control (0.01s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/head1 (0.24s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/middle5 (1.22s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/rank-small (0.32s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/split-small (0.15s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/full-window (1.00s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/canonical-control (0.06s)
+    --- PASS: TestBacklogNativeWindowCorpusSelectedSpans2128/actual-source-lines/global-control (0.39s)
+PASS
