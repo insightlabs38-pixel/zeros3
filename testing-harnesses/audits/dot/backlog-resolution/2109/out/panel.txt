@@ -1,0 +1,26 @@
+=== RUN   TestBacklogXDDeferredSingleton2109
+    regression_test.go:145: actual singleton candidate=false speculative CAS reads=1 full piece reads=2 decoded=1 dicts=0
+    regression_test.go:145: actual singleton candidate=true speculative CAS reads=0 full piece reads=2 decoded=1 dicts=0
+    regression_test.go:145: actual mixed-singleton candidate=false speculative CAS reads=1 full piece reads=5 decoded=3 dicts=1
+    regression_test.go:145: actual mixed-singleton candidate=true speculative CAS reads=0 full piece reads=5 decoded=3 dicts=1
+    regression_test.go:145: actual no-eligible candidate=false speculative CAS reads=0 full piece reads=4 decoded=2 dicts=1
+    regression_test.go:145: actual no-eligible candidate=true speculative CAS reads=0 full piece reads=4 decoded=2 dicts=1
+    regression_test.go:145: actual two candidate=false speculative CAS reads=2 full piece reads=3 decoded=2 dicts=0
+    regression_test.go:145: actual two candidate=true speculative CAS reads=2 full piece reads=3 decoded=2 dicts=0
+    regression_test.go:145: actual all candidate=false speculative CAS reads=3 full piece reads=7 decoded=5 dicts=1
+    regression_test.go:145: actual all candidate=true speculative CAS reads=3 full piece reads=7 decoded=5 dicts=1
+    regression_test.go:174: actual singleton pair=0 candidate=false wall=31523788 alloc=4039920 payload=19236
+    regression_test.go:174: actual singleton pair=0 candidate=true wall=34687438 alloc=3423632 payload=19236
+    regression_test.go:174: actual singleton pair=1 candidate=true wall=32068632 alloc=3423600 payload=19236
+    regression_test.go:174: actual singleton pair=1 candidate=false wall=35554398 alloc=4039920 payload=19236
+    regression_test.go:174: actual singleton pair=2 candidate=false wall=31631325 alloc=4039920 payload=19236
+    regression_test.go:174: actual singleton pair=2 candidate=true wall=30546095 alloc=3423600 payload=19236
+    regression_test.go:174: actual singleton pair=3 candidate=true wall=29090332 alloc=3423600 payload=19236
+    regression_test.go:174: actual singleton pair=3 candidate=false wall=31531810 alloc=4039920 payload=19236
+    regression_test.go:174: actual singleton pair=4 candidate=false wall=33889172 alloc=4039920 payload=19236
+    regression_test.go:174: actual singleton pair=4 candidate=true wall=29978694 alloc=3423600 payload=19236
+    regression_test.go:205: actual shared cache candidate=false stats={Entries:5 Bytes:308150 Budget:8388608 Hits:20 First:5 Misses:5 Admits:5 Evictions:0 Waits:0}
+    regression_test.go:205: actual shared cache candidate=true stats={Entries:5 Bytes:308150 Budget:8388608 Hits:12 First:5 Misses:5 Admits:5 Evictions:0 Waits:8}
+    regression_test.go:208: actual source slices owner=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 base=6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7 target=4a8bb16eced89a010f5206295683ae27348edb0da2d8767fb82eeb77ddd1d6a5 frames=5 envelope=137723 pieces=7 source=zeros3.go
+--- PASS: TestBacklogXDDeferredSingleton2109 (1.62s)
+PASS
