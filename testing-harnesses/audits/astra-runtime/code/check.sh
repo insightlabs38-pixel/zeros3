@@ -74,6 +74,9 @@ case "$2" in
  verified) sel='^(TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF125OverlappedReads)$'; n=6;;
  verified-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  verified-race) sel='^(TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;
+ splice) sel='^(TestAstraSplicePartition|TestAstraSpliceNested|TestAstraNestedDestinations|TestAstraWindowContention|TestAstraPieceSteps|TestDF127ServedLongReads|TestDF106RawFramesCorruptPiece)$'; n=7;;
+ splice-retired) sel='^(TestDF42ServedReadsExact|TestAstraSpliceNested)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ splice-race) sel='^(TestAstraSpliceNested|TestAstraNestedDestinations|TestDF125OverlappedReads)$'; n=3;;
  routed) sel='^(TestAstraNestedDestinations|TestAstraWindowContention|TestAstraPieceSteps|TestDF127ServedLongReads|TestDF106RawFramesCorruptPiece)$'; n=5;;
  routed-retired) sel='^(TestDF42ServedReadsExact|TestAstraNestedDestinations)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  routed-race) sel='^(TestAstraNestedDestinations|TestAstraWindowContention|TestDF125OverlappedReads|TestAstraScratchLifetime)$'; n=4;;

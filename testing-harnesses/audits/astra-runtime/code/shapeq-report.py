@@ -19,6 +19,10 @@ for name in sys.argv[1:]:
             assert p['fallback']==sum(p[k] for k in ('residual','overlap','reordered','unsupported'))
             assert p['literalFull']+p['literalSlice']<=p['literalMiss']
             assert p['literalWire']<=p['largeWire']<=p['wire']
+            if "spliced" in p:
+                assert p["scratch"]<=p["added"]<=p["xorCopy"]
+                assert p["spliced"]<=p["fallback"]
+                assert p["copied"]+p["added"]+p["available"]-p["scratch"]<=p["rejectedCopyB"]
             if not header:
                 header=list(p)
                 print('set case',*header)
