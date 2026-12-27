@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeProtectedPlacement2371
+    regression_test.go:84: mode=equal arm=0 actual_total_copied=1566360 stock_baseline=1566360
+    regression_test.go:91: mode=equal arm=0 actual_packs=24 affected=24 moved=1566360 up=[376780 0 0 482904 0 0 319280 0 0 387396 0 0] down=[341460 0 0 387396 0 0 376780 0 0 460724 0 0] modeled_peak_seconds=0.007196 sequential_copy_wall=182.937157ms
+    regression_test.go:84: mode=equal arm=1 actual_total_copied=1556956 stock_baseline=1566360
+    regression_test.go:91: mode=equal arm=1 actual_packs=24 affected=24 moved=1556956 up=[176988 120472 72156 182820 182756 149860 111232 89816 104024 156784 133392 76656] down=[111232 89816 104024 147764 169136 49932 176988 120472 72156 182820 182756 149860] modeled_peak_seconds=0.002724 sequential_copy_wall=131.464385ms
+    regression_test.go:84: mode=heterogeneous arm=0 actual_total_copied=1566360 stock_baseline=1566360
+    regression_test.go:91: mode=heterogeneous arm=0 actual_packs=24 affected=24 moved=1566360 up=[376780 0 0 482904 0 0 319280 0 0 387396 0 0] down=[341460 0 0 387396 0 0 376780 0 0 460724 0 0] modeled_peak_seconds=0.018308 sequential_copy_wall=182.374331ms
+    regression_test.go:84: mode=heterogeneous arm=1 actual_total_copied=1570476 stock_baseline=1566360
+    regression_test.go:91: mode=heterogeneous arm=1 actual_packs=24 affected=24 moved=1570476 up=[176988 149860 49932 70540 182756 262140 255316 26724 29388 225248 141584 0] down=[124568 201876 0 225248 43576 98008 297460 29388 49932 62284 126652 311484] modeled_peak_seconds=0.002723 sequential_copy_wall=128.832293ms
+--- PASS: TestBacklogNativeProtectedPlacement2371 (3.87s)
+PASS

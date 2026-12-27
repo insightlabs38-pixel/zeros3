@@ -1,0 +1,6 @@
+# Actual native protected placement reference, policy held
+Exact DF231 build/panel exit0. Twenty-four real source/ELF-derived native k4/m2 sets, original six columns across12 independent logical paths, operator groups then changed to four groups of3. Both stock and test-only tie selector physically copy and prove native columns, then remove only private scratch copy and sync directory. Exact target spread, all final column proofs, actual complete native pack reconstruction after loss of each declared group.
+
+Equal-rate model: actual moved bytes 1,566,360 →1,556,956 (−0.60%), modeled normalized peak0.007196→0.002724s (−62.1%). Heterogeneous declared rates:1,566,360→1,570,476 (+0.26%), modeled peak0.018308→0.002723s (−85.1%). Stock concentrated copies at four paths, candidate spreads across paths. Local sequential wall 183→131ms and182→129ms; single-host, no measured network/independent storage throughput or tail claim.
+
+Hold production policy. Exact real local native recovery is proven, normalized bandwidth lower bound is modeled rather than measured. Need independently characterized provider capacity, failure-domain semantics, existing duplicate/crash accounting and actual pacing/parallelism before choosing a default. Small additional bytes may be reasonable under explicit movement budget, not an unlimited migration policy.

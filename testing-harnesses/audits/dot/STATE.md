@@ -5131,3 +5131,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 
 2026-12-27 16:03 UTC: 4219b344 verified20 paths #509 append-owned JSONL and2381 actual reference. Count509 verified, Activity updated16:03. 2381 exact model reference0 strong conditional metadata projection; actual native signed source2382 queued driver1603. Go1.28rc1 native forward2368 build ongoing. No cumulative.
 2026-12-27 16:04 UTC: 2368 Go1.28rc1 exact unmodified DF231 focused build + producer identity/native Zarr pass0, publication pending. 2381 deterministic replay0. Count509 verified.
+
+2026-12-27 16:06 UTC: 6a1f6501 verified13 paths2368 official RC focused forward0,2381 replay0 and2382 native reference source/driver1603. 2371 actual native protected placement0, modeled equal/heterogeneous peaks lower; hold policy, publication pending. 2383 original LR35-IDEA-01 genuine periodic prevalence reference underway. Aged current/RC reproducible archives reclaimed175,316,088+150,098,890 bytes, RC toolchain remains. Count509, no cumulative.
