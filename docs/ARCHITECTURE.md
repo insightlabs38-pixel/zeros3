@@ -707,6 +707,14 @@ A bucket's lifecycle rules (section 16zs2, DF203) are a field of its record, as 
 and rows; each candidate is decided again under the commit lock from the state and rules of that moment, and goes by an ordinary DELETE, prune or abort frame. So a pass has no state to recover: cut off, it was a shorter one.
 Ages end at midnights, so between two of them there is nothing to look for.
 
+A change feed (section 16zs3, DF224) reads the journal and nothing else, from a cursor up to the end that commitMu last let go, which is always a commit
+group's end: what it serves is durable and applied. Changes are named by the sequence of the frame that decided them and their place in it, never by an offset:
+the cursor's offset is a hint, checked with the store's ID, the digest of the first frame and the CRC of the frame before. A transaction's changes share its last
+part's sequence; a page inside one finds the part it continues from by the parts' heads, so a large transaction is read once, not once per page. A fold keeps a run's
+net effect only, so the feed begins after the newest run: older cursors are refused, and a snapshot taken under commitMu from views of the namespace starts a
+consumer again at one commit. `-changes-keep` keeps segments that end within that many bytes of the journal's end out of folds. Owners' feeds tell buckets
+of one name apart by the records of their creation and deletion, read once from the oldest retained commit and extended as the journal grows.
+
 ### Snapshots
 
 A snapshot captures immutable object roots for a bucket/prefix by copying

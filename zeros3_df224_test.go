@@ -399,6 +399,9 @@ func TestDF224Model(t *testing.T) {
 
 func df224Model(t *testing.T, seed uint64) (expired int) {
 	df144Small(t, 2<<20)
+	if seed%2 == 1 {
+		df188Parts(t, 120) // transactions of several parts, read on from their middle
+	}
 	rng := rand.New(rand.NewPCG(224, seed))
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
@@ -411,6 +414,9 @@ func df224Model(t *testing.T, seed uint64) (expired int) {
 	l.want(200, "PUT", "/v?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
 	r := newDF224Reader(t, s)
 	c := newDF224Consumer(t)
+	pScope := url.Values{"bucket": {"p"}}
+	cp := newDF224Consumer(t) // of bucket p alone
+	r.resync(cp, pScope)
 	first := "" // a cursor kept from the start, until a fold passes it
 	keys := []string{"a", "b", "c", "d/1", "d/2", "e"}
 	key := func() string { return keys[rng.IntN(len(keys))] }
@@ -494,6 +500,10 @@ func df224Model(t *testing.T, seed uint64) (expired int) {
 			}
 			r.same(fmt.Sprintf("step %d", step), c, nil)
 			l.planned(c)
+			if code := r.drain(cp, rng, pScope); code == "ChangesExpired" {
+				r.resync(cp, pScope)
+			}
+			r.same(fmt.Sprintf("step %d, bucket p", step), cp, pScope)
 		}
 	}
 	if code := r.drain(c, rng, nil); code == "ChangesExpired" {
@@ -707,9 +717,13 @@ func TestDF224Cursors(t *testing.T) {
 	df188Parts(t, 600)
 	dir := t.TempDir()
 	s := df188Open(t, dir)
+	r := newDF224Reader(t, s)
+	_, empty := df224Ops(t, r, url.Values{"from": {"now"}}) // of a journal without a frame
 	mustOK(t, s.CreateBucket("b"))
 	mustOK(t, s.CreateBucket("o"))
-	r := newDF224Reader(t, s)
+	if ops, _ := df224Ops(t, r, url.Values{"after": {empty.Cursor}}); len(ops) != 2 {
+		t.Fatalf("after an empty journal: %q", ops)
+	}
 	_, start := df224Ops(t, r, nil)
 	var do []TransactionChange
 	for i := range 300 {
@@ -729,6 +743,9 @@ func TestDF224Cursors(t *testing.T) {
 		ops, end := df224Ops(t, r, url.Values{"after": {cur}, "limit": {"7"}})
 		parts, cur = append(parts, ops...), end.Cursor
 		pages++
+		if pages > 2 && end.Scanned > wend.Scanned/10 {
+			t.Fatalf("page %d read %d bytes of the transaction's %d again", pages, end.Scanned, wend.Scanned)
+		}
 		if !end.More {
 			break
 		}

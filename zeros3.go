@@ -275441,6 +275441,7 @@ const (
 var (
 	changesLimitDefault       = 1000
 	changesScanBudget   int64 = 64 << 20 // journal bytes one page reads at most
+	changesSkipParts          = true     // a cursor inside a transaction reads from the part that holds it (false: a lab's control)
 
 	errChanges        = errors.New("changes")
 	errChangesExpired = fmt.Errorf("%w: that history is not retained any more", errChanges)
@@ -275677,7 +275678,7 @@ func (l *changesLog) resolve(after, from string) (changePos, error) {
 	}
 	p := c.pos
 	switch {
-	case c.store != l.store || l.end > 0 && c.epoch != l.epoch:
+	case c.store != l.store || l.end > 0 && c.epoch != l.epoch && !(p.off == 0 && c.epoch == [8]byte{}): // a cursor of an empty journal has no epoch
 		return p, fmt.Errorf("%w: another store, or a journal that began otherwise", errChangesForeign)
 	case p.off > l.end || p.off == l.end && p.seq != l.seq+1 || p.seq > l.seq+1:
 		return p, fmt.Errorf("%w: it is ahead of this journal, which lost or never had what the consumer read", errChangesForeign)
@@ -275722,6 +275723,7 @@ type changeReader struct {
 	seq  uint64 // of the frame before
 	crc  uint32 // and its checksum
 	read int64
+	cont *changeCont
 }
 
 func newChangeReader(l *changesLog, p changePos) *changeReader {
@@ -275780,6 +275782,10 @@ func (c *changeReader) commits(fn func(*changeCommit) (bool, error)) error {
 	var parts []changeFrame
 	var head transactionHead
 	var f changeFrame
+	next, start := 0, changePos{} // the part expected next, and where its transaction began
+	if k := c.cont; k != nil {
+		head, next, start = k.head, k.next, k.start
+	}
 	for {
 		ok, err := c.next(&f)
 		if err != nil || !ok {
@@ -275791,26 +275797,92 @@ func (c *changeReader) commits(fn func(*changeCommit) (bool, error)) error {
 				return fmt.Errorf("seq %d: %w", f.seq, err)
 			}
 			if h.part == 0 {
-				parts, head = parts[:0], h
-			} else if len(parts) != h.part || h.txn != head.txn || h.parts != head.parts {
-				parts = parts[:0]
+				parts, head, next = parts[:0], h, 0
+				start = changePos{off: f.off, seq: f.seq, crc: f.before}
+			} else if h.part != next || h.txn != head.txn || h.parts != head.parts {
+				parts, next = parts[:0], -1
 				continue
 			}
-			if parts = append(parts, f); len(parts) < head.parts {
+			if parts, next = append(parts, f), next+1; next < head.parts {
 				continue
 			}
 		} else {
-			parts = append(parts[:0], f)
+			parts, next = append(parts[:0], f), -1
+			start = changePos{off: f.off, seq: f.seq, crc: f.before}
 		}
-		cm := &changeCommit{seq: f.seq, recs: parts,
-			start: changePos{off: parts[0].off, seq: parts[0].seq, crc: parts[0].before},
-			end:   changePos{off: f.next, seq: f.seq + 1, crc: f.crc}}
+		cm := &changeCommit{seq: f.seq, recs: parts, start: start, end: changePos{off: f.next, seq: f.seq + 1, crc: f.crc}}
 		more, err := fn(cm)
 		parts = nil
 		if err != nil || !more {
 			return err
 		}
 	}
+}
+
+// changeCont is a transaction that a cursor is inside of: its head, the part that holds the first change to read, and where
+// the transaction began.
+type changeCont struct {
+	head  transactionHead
+	next  int
+	start changePos
+}
+
+// partFor finds, for a cursor inside a transaction of several parts, the part that holds change p.i, by the heads of the parts
+// alone: the parts before it are not read again. Nil: begin at p.
+func (l *changesLog) partFor(p changePos) (*changeCont, changePos, error) {
+	type frame struct {
+		off, next int64
+		h         transactionHead
+	}
+	read := func(off int64, seq uint64) (fr frame, ok bool, err error) {
+		var hdr [journalHeaderSize]byte
+		if off+journalHeaderSize > l.end {
+			return fr, false, nil
+		}
+		if _, err := l.log.ReadAt(hdr[:], off); err != nil {
+			return fr, false, err
+		}
+		plen := int64(binary.BigEndian.Uint32(hdr[16:20]))
+		if string(hdr[:4]) != journalMagic || hdr[6] != recordTypeTransaction || binary.BigEndian.Uint64(hdr[8:16]) != seq ||
+			plen > maxJournalPayload || off+journalHeaderSize+plen+4 > l.end {
+			return fr, false, nil
+		}
+		b := make([]byte, min(plen, map[bool]int64{true: 4 << 10, false: 64}[off == p.off])) // a receipt is in the first part only
+		if _, err := l.log.ReadAt(b, off+journalHeaderSize); err != nil {
+			return fr, false, err
+		}
+		h, _, err := parseTransactionPart(b)
+		if err != nil {
+			return fr, false, nil // a head longer than what was read: read it all
+		}
+		return frame{off: off, next: off + journalHeaderSize + plen + 4, h: h}, true, nil
+	}
+	first, ok, err := read(p.off, p.seq)
+	if err != nil || !ok || first.h.part != 0 || first.h.parts < 2 {
+		return nil, p, err
+	}
+	// Every part is there (a cursor is no proof that its transaction was complete), and the one to begin with is found.
+	at, last := first, first
+	for k := 1; k < first.h.parts; k++ {
+		fr, ok, err := read(last.next, p.seq+uint64(k))
+		if err != nil || !ok || fr.h.part != k || fr.h.txn != first.h.txn || fr.h.parts != first.h.parts {
+			return nil, p, err
+		}
+		if fr.h.base <= uint64(p.i) {
+			at = fr
+		}
+		last = fr
+	}
+	if at.off == first.off {
+		return nil, p, nil
+	}
+	var b [4]byte
+	if _, err := l.log.ReadAt(b[:], at.off-4); err != nil {
+		return nil, p, err
+	}
+	k := at.h.part
+	from := changePos{off: at.off, seq: p.seq + uint64(k), crc: binary.BigEndian.Uint32(b[:])}
+	return &changeCont{head: first.h, next: k, start: changePos{off: p.off, seq: p.seq, crc: p.crc}}, from, nil
 }
 
 // ---- what a commit says ----------------------------------------------------------------
@@ -275953,8 +276025,11 @@ func (cm *changeCommit) events(out []ChangeEvent) ([]ChangeEvent, error) {
 		out, err = changeEventsOf(journalRecord{seq: f.seq, recType: f.typ, payload: f.payload}, out)
 	} else {
 		want := uint64(0)
-		for _, f := range cm.recs {
+		for j, f := range cm.recs {
 			h, rest, perr := parseTransactionPart(f.payload)
+			if j == 0 && perr == nil {
+				want = h.base // a cursor inside the transaction began at a later part
+			}
 			if perr == nil && h.base != want {
 				perr = errors.New("journal: a transaction's rows are not consecutive")
 			}
@@ -275974,18 +276049,26 @@ func (cm *changeCommit) events(out []ChangeEvent) ([]ChangeEvent, error) {
 				if row.op == transactionRowRoot {
 					r := &row.root
 					kind := map[byte]string{1: "volume", 2: "tree"}[r.kind]
-					out = append(out, ChangeEvent{Op: "root", Root: &ChangeRoot{Kind: kind, ID: string(nsAppendUUID(nil, r.id[:])), Generation: r.gen, Commitment: hex.EncodeToString(r.commit[:])}})
+					out = append(out, ChangeEvent{Op: "root", I: int(row.index), Root: &ChangeRoot{Kind: kind, ID: string(nsAppendUUID(nil, r.id[:])), Generation: r.gen, Commitment: hex.EncodeToString(r.commit[:])}})
 					continue
 				}
+				n := len(out)
 				if out, err = changeEventsOf(h.record(&row, f.seq), out); err != nil {
 					return out, err
+				}
+				for i := n; i < len(out); i++ {
+					out[i].I = int(row.index)
 				}
 			}
 			want = t.index
 		}
 	}
+	txn := cm.recs[0].typ == recordTypeTransaction
 	for i := from; i < len(out); i++ {
-		out[i].Seq, out[i].I, out[i].Txn = cm.seq, i-from, cm.recs[0].typ == recordTypeTransaction
+		out[i].Seq, out[i].Txn = cm.seq, txn
+		if !txn {
+			out[i].I = i - from
+		}
 	}
 	return out, err
 }
@@ -276037,8 +276120,14 @@ func (s *Store) changeBucketIndex(l *changesLog) (*changeBuckets, error) {
 	}
 	rd := newChangeReader(l, changePos{off: b.end, seq: b.seq + 1, crc: b.crc})
 	var f changeFrame
-	for {
+	for again := true; ; {
 		ok, err := rd.next(&f)
+		if errors.Is(err, errJournalFolded) && again { // a fold took what the index had not read yet: from the oldest again
+			again = false
+			b.from, b.end, b.seq, b.crc, b.lives = l.oldest.off, l.oldest.off, l.oldest.seq-1, l.oldest.crc, map[string][]changeLife{}
+			rd = newChangeReader(l, l.oldest)
+			continue
+		}
 		if err != nil {
 			b.lives = nil
 			return nil, err
@@ -276233,6 +276322,25 @@ func (l *changesLog) page(scope *changeScope, p changePos, limit int, page []Cha
 	// A fold between two reads makes the second one fail (errJournalFolded): the page ends before it, and the cursor is
 	// then refused as expired. What was read stays true; a fold never changes a byte of what it leaves readable.
 	rd := newChangeReader(l, p)
+	if p.i > 0 && changesSkipParts { // inside a transaction: from the part that holds change i
+		cont, from, err := l.partFor(p)
+		if err != nil {
+			return page, res, 0, err
+		}
+		if cont != nil {
+			rd = newChangeReader(l, from)
+			done, err := l.pageInside(scope, rd, cont, p, limit, &page, &res)
+			if err != nil || !done {
+				res.Events = len(page)
+				if err == nil {
+					res.Cursor = l.cursor(changePos{off: p.off, seq: p.seq, crc: p.crc, i: page[len(page)-1].I + 1})
+				}
+				return page, res, rd.read, err
+			}
+			p = changePos{off: rd.at, seq: rd.seq + 1, crc: rd.crc}
+			rd = newChangeReader(l, p)
+		}
+	}
 	pos := p
 	var buf, kept []ChangeEvent
 	err := rd.commits(func(cm *changeCommit) (bool, error) {
@@ -276284,6 +276392,45 @@ func (l *changesLog) page(scope *changeScope, p changePos, limit int, page []Cha
 }
 
 // ---- snapshots ---------------------------------------------------------------------------
+
+// pageInside reads on in a transaction whose parts partFor found, part by part, and stops once the page has more than limit
+// changes of the scope: the parts after that are not read. done: the transaction ended in this page.
+func (l *changesLog) pageInside(scope *changeScope, rd *changeReader, cont *changeCont, p changePos, limit int, page *[]ChangeEvent, res *ChangesEnd) (done bool, err error) {
+	seq := cont.start.seq + uint64(cont.head.parts) - 1
+	missing := errors.New("journal: a transaction's part is missing")
+	var acc, buf []ChangeEvent
+	var f changeFrame
+	for part := cont.next; part < cont.head.parts; part++ {
+		ok, err := rd.next(&f)
+		if err != nil || !ok || f.typ != recordTypeTransaction {
+			return false, cmp.Or(err, missing)
+		}
+		h, _, err := parseTransactionPart(f.payload)
+		if err != nil || h.part != part || h.txn != cont.head.txn || h.parts != cont.head.parts {
+			return false, cmp.Or(err, missing)
+		}
+		cm := &changeCommit{seq: seq, recs: []changeFrame{f}}
+		if buf, err = cm.events(buf[:0]); err != nil {
+			return false, err
+		}
+		for i := range buf {
+			if e := &buf[i]; e.I >= p.i && scope.keep(e) {
+				acc = append(acc, *e)
+			}
+		}
+		if len(acc) > limit {
+			*page = append(*page, acc[:limit]...)
+			res.More = true
+			return false, nil
+		}
+	}
+	if len(acc) > 0 {
+		acc[len(acc)-1].End = true
+	}
+	*page = append(*page, acc...)
+	res.Through = seq
+	return true, nil
+}
 
 // changesSnapshot writes the scope's state at one commit, and the cursor after it.
 func (s *Store) changesSnapshot(q ChangesQuery, w io.Writer) (ChangesEnd, error) {
