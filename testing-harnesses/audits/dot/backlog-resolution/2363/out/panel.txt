@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeConsumerFragments2363
+    regression_test.go:50: record=4512 frag=31 arm=0 rep=0 alloc=3308296 wall=1.375758ms
+    regression_test.go:50: record=4512 frag=31 arm=1 rep=0 alloc=182464 wall=276.678µs
+    regression_test.go:50: record=4512 frag=31 arm=1 rep=1 alloc=182464 wall=355.817µs
+    regression_test.go:50: record=4512 frag=31 arm=0 rep=1 alloc=3307968 wall=1.111158ms
+    regression_test.go:50: record=4512 frag=31 arm=0 rep=2 alloc=3307968 wall=1.458343ms
+    regression_test.go:50: record=4512 frag=31 arm=1 rep=2 alloc=182464 wall=557.082µs
+    regression_test.go:50: record=4512 frag=4096 arm=0 rep=0 alloc=115136 wall=74.713µs
+    regression_test.go:50: record=4512 frag=4096 arm=1 rep=0 alloc=108992 wall=82.946µs
+    regression_test.go:50: record=4512 frag=4096 arm=1 rep=1 alloc=108992 wall=107.012µs
+    regression_test.go:50: record=4512 frag=4096 arm=0 rep=1 alloc=115136 wall=88.313µs
+    regression_test.go:50: record=4512 frag=4096 arm=0 rep=2 alloc=115136 wall=78.388µs
+    regression_test.go:50: record=4512 frag=4096 arm=1 rep=2 alloc=108992 wall=75.855µs
+    regression_test.go:50: record=4512 frag=65536 arm=0 rep=0 alloc=39360 wall=65.449µs
+    regression_test.go:50: record=4512 frag=65536 arm=1 rep=0 alloc=39360 wall=78.789µs
+    regression_test.go:50: record=4512 frag=65536 arm=1 rep=1 alloc=39360 wall=63.987µs
+    regression_test.go:50: record=4512 frag=65536 arm=0 rep=1 alloc=39360 wall=84.127µs
+    regression_test.go:50: record=4512 frag=65536 arm=0 rep=2 alloc=39360 wall=79.821µs
+    regression_test.go:50: record=4512 frag=65536 arm=1 rep=2 alloc=39360 wall=80.271µs
+    regression_test.go:50: record=285537 frag=4096 arm=0 rep=0 alloc=133320192 wall=33.364492ms
+    regression_test.go:50: record=285537 frag=4096 arm=1 rep=0 alloc=14340544 wall=8.471947ms
+    regression_test.go:50: record=285537 frag=4096 arm=1 rep=1 alloc=14340544 wall=6.885965ms
+    regression_test.go:50: record=285537 frag=4096 arm=0 rep=1 alloc=133320192 wall=31.746053ms
+    regression_test.go:50: record=285537 frag=4096 arm=0 rep=2 alloc=133320192 wall=32.957873ms
+    regression_test.go:50: record=285537 frag=4096 arm=1 rep=2 alloc=14340560 wall=12.551248ms
+    regression_test.go:50: record=285537 frag=65536 arm=0 rep=0 alloc=15729104 wall=6.307145ms
+    regression_test.go:50: record=285537 frag=65536 arm=1 rep=0 alloc=10486224 wall=5.935434ms
+    regression_test.go:50: record=285537 frag=65536 arm=1 rep=1 alloc=10486224 wall=4.836254ms
+    regression_test.go:50: record=285537 frag=65536 arm=0 rep=1 alloc=15729104 wall=7.108426ms
+    regression_test.go:50: record=285537 frag=65536 arm=0 rep=2 alloc=15729104 wall=5.977077ms
+    regression_test.go:50: record=285537 frag=65536 arm=1 rep=2 alloc=10486224 wall=4.891127ms
+--- PASS: TestBacklogNativeConsumerFragments2363 (0.51s)
+PASS

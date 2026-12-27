@@ -1,0 +1,2 @@
+# Matched original-order page control for sealed semantic grouping
+2375 showed promising selective reads, but compared mixed16/64/256KiB pages to ordinary1MiB blocks. Use same original block and page byte targets, independent zlib6 original-order page bytes, exact page counts/lengths and compressed per-page category presence for equal category skipping. Compare complete stored bytes and identical deterministic cold selection/category proofs against 2375. No new native format.
