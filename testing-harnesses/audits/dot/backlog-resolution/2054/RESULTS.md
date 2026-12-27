@@ -1,0 +1,3 @@
+# Real SHA-256 physical Git range: positive reference
+
+Actual Git 2.56.1 SHA-256 packs of same 565 independently verified original contents; no-delta 3,478,460 B and 207-delta 1,978,080 B, strict index verification and native full exact reconstruction. Whole physical decoded 3,498,569 and 1,997,766 B (567 records each). Across 64 actual 4096 B pre-checksum ranges (262,144 B output) cold/reused test-only direct planning fetched 2,643,383 B/238 records and 2,432,285 B/271 records respectively, identical original bytes. Complete geometry including OFS; 32-byte derived trailer explicitly refused by reference. Native direct range absent; follow-up native integration must fall back when trailer is touched. No claim of measured network reduction, no new default.

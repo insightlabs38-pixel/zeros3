@@ -1,0 +1,13 @@
+=== RUN   TestBacklogActualGitPhysicalRange2054
+=== RUN   TestBacklogActualGitPhysicalRange2054/no-delta
+    ref_2054_test.go:196: actual mode=no-delta objects=565 delta=0 pack=3478460 whole-physical-decoded=3498569 whole-records=567
+    ref_2054_test.go:243: actual mode=no-delta shape=cold native-direct-range-absent=true requests=64 logical-output=262144 fetched-decoded=2643383 records=238
+    ref_2054_test.go:243: actual mode=no-delta shape=warm native-direct-range-absent=true requests=64 logical-output=262144 fetched-decoded=2643383 records=238
+=== RUN   TestBacklogActualGitPhysicalRange2054/delta
+    ref_2054_test.go:196: actual mode=delta objects=565 delta=207 pack=1978080 whole-physical-decoded=1997766 whole-records=567
+    ref_2054_test.go:243: actual mode=delta shape=cold native-direct-range-absent=true requests=64 logical-output=262144 fetched-decoded=2432285 records=271
+    ref_2054_test.go:243: actual mode=delta shape=warm native-direct-range-absent=true requests=64 logical-output=262144 fetched-decoded=2432285 records=271
+--- PASS: TestBacklogActualGitPhysicalRange2054 (2.20s)
+    --- PASS: TestBacklogActualGitPhysicalRange2054/no-delta (1.90s)
+    --- PASS: TestBacklogActualGitPhysicalRange2054/delta (0.31s)
+PASS

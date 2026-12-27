@@ -1,0 +1,3 @@
+# Managed remote finite cohorts: real tradeoff, no rank policy
+
+Real three arrival waves; each of two separate caps maintained an actual managed backup to keep an original remote object through three epochs, then released it. Every surviving native body and signed provider state verified through release and complete deep check. Cap 2: retained original-byte epochs 2,394,456; maintenance GETs 13 and bytes 71,051. Cap 4: retained original-byte epochs 997,690; maintenance GETs 17 and bytes 168,287. Larger cap reduces deferred original storage but increases maintenance access. Stage/publish ext4 allocated blocks sampled per epoch in full log, not extrapolated storage utilization. No universal default or new scheduling policy from two controlled cohorts.

@@ -1,0 +1,19 @@
+=== RUN   TestBacklogActualCohortFiniteWork2056
+=== RUN   TestBacklogActualCohortFiniteWork2056/2
+    ref_2056_test.go:231: actual cap=2 epoch=0 pinned=true candidates=8 source-deferred=6 retired=2 written=12504 stage-publish-blocks=16384 original-objects=3 original-bytes=598614 provider-bytes=598614 deleted=0 GETs=5 GETbytes=34595 pin-blocks=1
+    ref_2056_test.go:231: actual cap=2 epoch=1 pinned=true candidates=6 source-deferred=4 retired=2 written=31140 stage-publish-blocks=32768 original-objects=3 original-bytes=598614 provider-bytes=598614 deleted=0 GETs=1 GETbytes=776 pin-blocks=1
+    ref_2056_test.go:231: actual cap=2 epoch=2 pinned=true candidates=4 source-deferred=2 retired=2 written=31140 stage-publish-blocks=32768 original-objects=2 original-bytes=399076 provider-bytes=399076 deleted=1 GETs=1 GETbytes=776 pin-blocks=1
+    ref_2056_test.go:231: actual cap=2 epoch=3 pinned=false candidates=6 source-deferred=4 retired=2 written=12504 stage-publish-blocks=16384 original-objects=2 original-bytes=399076 provider-bytes=399076 deleted=0 GETs=4 GETbytes=33836 pin-blocks=0
+    ref_2056_test.go:231: actual cap=2 epoch=4 pinned=false candidates=4 source-deferred=2 retired=2 written=31140 stage-publish-blocks=32768 original-objects=2 original-bytes=399076 provider-bytes=399076 deleted=0 GETs=1 GETbytes=534 pin-blocks=0
+    ref_2056_test.go:231: actual cap=2 epoch=5 pinned=false candidates=2 source-deferred=0 retired=2 written=31140 stage-publish-blocks=32768 original-objects=0 original-bytes=0 provider-bytes=0 deleted=2 GETs=1 GETbytes=534 pin-blocks=0
+    ref_2056_test.go:262: actual cap=2 retained-original-byte-epochs=2394456 maintenance-GETs=13 maintenance-GETbytes=71051
+=== RUN   TestBacklogActualCohortFiniteWork2056/4
+    ref_2056_test.go:231: actual cap=4 epoch=0 pinned=true candidates=8 source-deferred=4 retired=4 written=43564 stage-publish-blocks=45056 original-objects=3 original-bytes=598614 provider-bytes=598614 deleted=0 GETs=8 GETbytes=83747 pin-blocks=1
+    ref_2056_test.go:231: actual cap=4 epoch=1 pinned=true candidates=4 source-deferred=0 retired=4 written=62200 stage-publish-blocks=65536 original-objects=1 original-bytes=199538 provider-bytes=199538 deleted=2 GETs=1 GETbytes=776 pin-blocks=1
+    ref_2056_test.go:231: actual cap=4 epoch=2 pinned=true candidates=0 source-deferred=0 retired=0 written=0 stage-publish-blocks=0 original-objects=1 original-bytes=199538 provider-bytes=199538 deleted=0 GETs=1 GETbytes=776 pin-blocks=1
+    ref_2056_test.go:231: actual cap=4 epoch=3 pinned=false candidates=4 source-deferred=0 retired=4 written=43564 stage-publish-blocks=45056 original-objects=0 original-bytes=0 provider-bytes=0 deleted=1 GETs=7 GETbytes=82988 pin-blocks=0
+    ref_2056_test.go:262: actual cap=4 retained-original-byte-epochs=997690 maintenance-GETs=17 maintenance-GETbytes=168287
+--- PASS: TestBacklogActualCohortFiniteWork2056 (2.17s)
+    --- PASS: TestBacklogActualCohortFiniteWork2056/2 (1.66s)
+    --- PASS: TestBacklogActualCohortFiniteWork2056/4 (0.47s)
+PASS
