@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeVectorAppend2352
+    regression_test.go:69: base_gen=2 native_wire=4498972 chunk_bytes=8117069 chunks=459
+    regression_test.go:79: layout=append_clustered changed_pages=50 wall=176.794054ms allocated_before=8204288 allocated_after=9199616
+    regression_test.go:82: layout=append_clustered incremental_wire=976976 full_wire=5042706 inc_chunks=59 inc_chunk_bytes=1607907 full_chunks=511 full_chunk_bytes=9064639
+    regression_test.go:60: layout=append_clustered native_query_bytes=13107200 queries=25 recall_counts=map[8:174 16:205 32:226]
+    regression_test.go:79: layout=recluster changed_pages=500 wall=282.51384ms allocated_before=8204288 allocated_after=17264640
+    regression_test.go:82: layout=recluster incremental_wire=4992433 full_wire=4992433 inc_chunks=511 inc_chunk_bytes=9019518 full_chunks=511 full_chunk_bytes=9019518
+    regression_test.go:60: layout=recluster native_query_bytes=13107200 queries=25 recall_counts=map[8:182 16:220 32:234]
+--- PASS: TestBacklogNativeVectorAppend2352 (6.35s)
+PASS
