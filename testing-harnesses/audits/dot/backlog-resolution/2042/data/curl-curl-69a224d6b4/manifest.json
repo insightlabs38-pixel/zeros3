@@ -1,0 +1,3616 @@
+{
+  "repo": "curl/curl",
+  "pair": "curl-curl-69a224d6b4",
+  "renames": [
+    {
+      "n": "lib/Makefile.inc",
+      "s": "modified",
+      "a": 26,
+      "d": 20,
+      "sha": "754275b78c952dd5f5564e0d98d73b00d9a2f1d1"
+    },
+    {
+      "n": "lib/amigaos.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "3f615651838f66dbf61ee02685d7f9f67277efc5"
+    },
+    {
+      "n": "lib/cf-https-connect.c",
+      "s": "modified",
+      "a": 3,
+      "d": 3,
+      "sha": "e1a97097ac269430cc4c6f32bea73eb5bcc1f22a"
+    },
+    {
+      "n": "lib/cf-ip-happy.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "c9c65bacb7171feed30d67de2dcb53ddf5289e2f"
+    },
+    {
+      "n": "lib/connect.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "2a6c4f767741f0de6d2807049d1beeee1c252194"
+    },
+    {
+      "n": "lib/connect.h",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "33bc1cad49a60428037bc1eaca1f71273f167ce3"
+    },
+    {
+      "n": "lib/curl_trc.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "44eeef88f412948974a28aeaf86d0af715f73c86"
+    },
+    {
+      "n": "lib/easy.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "eeb2791706d37fbfa8591926012fe7590db4b199"
+    },
+    {
+      "n": "lib/ftp.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "c1b05eeccb982e8e0b57abcbc45531820d04e0ff"
+    },
+    {
+      "n": "lib/http.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "98d01c4305e4b63f6691de0ed749c70bc8834b79"
+    },
+    {
+      "n": "lib/imap.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "a1a4ac4363b1467663dafef1187eb7953cd2567e"
+    },
+    {
+      "n": "lib/multihandle.h",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "60d49af1e952272a50cf592eed014765baf78184"
+    },
+    {
+      "n": "lib/pop3.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "7634dfb6294e1ecf0f4e3ad2668632156ea81182"
+    },
+    {
+      "n": "lib/request.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "51672bfe00cb037850773564fc9315584f32de3a"
+    },
+    {
+      "n": "lib/setopt.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "ef4be53386a6d2b4e0efe73754a2abed574312d7"
+    },
+    {
+      "n": "lib/smtp.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "c01151e4557396d56c4f968070daca2c15c2fc66"
+    },
+    {
+      "n": "lib/socks.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "4f98912a54c4875873806cd6bc583798c192a357"
+    },
+    {
+      "n": "lib/transfer.c",
+      "s": "modified",
+      "a": 0,
+      "d": 2,
+      "sha": "569cdeec057e8dea9a951604b8c9ef1d593f8e30"
+    },
+    {
+      "n": "lib/url.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "8272a85e4e85e4a46531a4da9228c717008d04c1"
+    },
+    {
+      "n": "lib/urldata.h",
+      "s": "modified",
+      "a": 2,
+      "d": 2,
+      "sha": "ce991ac249c6929c64d6f723b1e3e7ddcf7950e9"
+    },
+    {
+      "n": "lib/vdns/asyn-ares.c",
+      "p": "lib/asyn-ares.c",
+      "s": "renamed",
+      "a": 2,
+      "d": 2,
+      "sha": "7d27c7fc8d733fe09e9264bcad3ff53d9b335e46"
+    },
+    {
+      "n": "lib/vdns/asyn-base.c",
+      "p": "lib/asyn-base.c",
+      "s": "renamed",
+      "a": 2,
+      "d": 2,
+      "sha": "fafc394850653879c8638d1332129581c2229a10"
+    },
+    {
+      "n": "lib/vdns/asyn-thrdd.c",
+      "p": "lib/asyn-thrdd.c",
+      "s": "renamed",
+      "a": 2,
+      "d": 2,
+      "sha": "13c918bd816ba56722af55352681b4d9b982c164"
+    },
+    {
+      "n": "lib/vdns/asyn.h",
+      "p": "lib/asyn.h",
+      "s": "renamed",
+      "a": 1,
+      "d": 1,
+      "sha": "7eade656a52bc8df7271d28b48a091a5b3b6e00d"
+    },
+    {
+      "n": "lib/vdns/cf-dns.c",
+      "p": "lib/cf-dns.c",
+      "s": "renamed",
+      "a": 3,
+      "d": 3,
+      "sha": "f02b37f126ff4b3904c563ca388fb771c0d6187b"
+    },
+    {
+      "n": "lib/vdns/cf-dns.h",
+      "p": "lib/cf-dns.h",
+      "s": "renamed",
+      "a": 0,
+      "d": 0,
+      "sha": "ef90d711e2f7db58bc21ec8cd4f342fa16d66c47"
+    },
+    {
+      "n": "lib/vdns/dnscache.c",
+      "p": "lib/dnscache.c",
+      "s": "renamed",
+      "a": 3,
+      "d": 3,
+      "sha": "c1523af84d21e3e818cadb41087514c83bab5e07"
+    },
+    {
+      "n": "lib/vdns/dnscache.h",
+      "p": "lib/dnscache.h",
+      "s": "renamed",
+      "a": 0,
+      "d": 0,
+      "sha": "1b9518b3bf10c89a6b5e864254bfd9927a04ed65"
+    },
+    {
+      "n": "lib/vdns/doh.c",
+      "p": "lib/doh.c",
+      "s": "renamed",
+      "a": 2,
+      "d": 2,
+      "sha": "592cb07583fe22a42367f845fb35d0ebe4e14e02"
+    },
+    {
+      "n": "lib/vdns/doh.h",
+      "p": "lib/doh.h",
+      "s": "renamed",
+      "a": 0,
+      "d": 0,
+      "sha": "5179c28caecfc06f27337d964bbbe381ae0b659e"
+    },
+    {
+      "n": "lib/vdns/hostip.c",
+      "p": "lib/hostip.c",
+      "s": "renamed",
+      "a": 4,
+      "d": 4,
+      "sha": "747acac5e5780f8e679ab4d6302e35932d9d3d60"
+    },
+    {
+      "n": "lib/vdns/hostip.h",
+      "p": "lib/hostip.h",
+      "s": "renamed",
+      "a": 0,
+      "d": 0,
+      "sha": "eef799184794c0baae4598e1609b32f3f5beb873"
+    },
+    {
+      "n": "lib/vdns/hostip4.c",
+      "p": "lib/hostip4.c",
+      "s": "renamed",
+      "a": 1,
+      "d": 1,
+      "sha": "83896a82b27fa2626cc4a79c79400b69dbfae05d"
+    },
+    {
+      "n": "lib/vdns/hostip6.c",
+      "p": "lib/hostip6.c",
+      "s": "renamed",
+      "a": 1,
+      "d": 1,
+      "sha": "e33a154d2f421ec2b5260ac08e275b21dde634fc"
+    },
+    {
+      "n": "lib/vdns/httpsrr.c",
+      "p": "lib/httpsrr.c",
+      "s": "renamed",
+      "a": 1,
+      "d": 1,
+      "sha": "29c78a333b9f3cabada99ca56693655a576d81a8"
+    },
+    {
+      "n": "lib/vdns/httpsrr.h",
+      "p": "lib/httpsrr.h",
+      "s": "renamed",
+      "a": 0,
+      "d": 0,
+      "sha": "8d6eed1c936cb09bf83b1af7081f007d4c6478ee"
+    },
+    {
+      "n": "lib/vquic/cf-ngtcp2-cmn.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "771b77b43431b7e4bf9a617ba51d5b5630994b52"
+    },
+    {
+      "n": "lib/vquic/cf-ngtcp2.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "e97a3d827140a79faa0330d7a39145e8850bbc54"
+    },
+    {
+      "n": "lib/vquic/cf-quiche.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "fa3367549731690ccb853f2c47a622c10e8a43a3"
+    },
+    {
+      "n": "lib/vquic/vquic.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "4975b8794d1f51597a0cd88cee716ea71e9dddc2"
+    },
+    {
+      "n": "lib/vssh/libssh.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "3a72b31bc8825db408804c96235a8dd43c55472e"
+    },
+    {
+      "n": "lib/vssh/libssh2.c",
+      "s": "modified",
+      "a": 0,
+      "d": 1,
+      "sha": "65a03ef3116ea20b647134f4e11ebf82eea1406f"
+    },
+    {
+      "n": "lib/vtls/hostcheck.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "0af540993ffda47696ec5c6dac6fd0f33ff97997"
+    },
+    {
+      "n": "lib/vtls/openssl.c",
+      "s": "modified",
+      "a": 2,
+      "d": 2,
+      "sha": "8c98d15412436e032a32dc72e3b12026e8278ef7"
+    },
+    {
+      "n": "lib/vtls/rustls.c",
+      "s": "modified",
+      "a": 2,
+      "d": 2,
+      "sha": "6590adc4072450c10dcc9171ca853960e8ca8b83"
+    },
+    {
+      "n": "lib/vtls/vtls.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "4a9d9df1ce78aca7b780b8d46894d402640fb78c"
+    },
+    {
+      "n": "lib/vtls/wolfssl.c",
+      "s": "modified",
+      "a": 2,
+      "d": 2,
+      "sha": "d1642f77ccabce2608eaf766e432957d1d63d319"
+    },
+    {
+      "n": "projects/Windows/generate.bat",
+      "s": "modified",
+      "a": 4,
+      "d": 0,
+      "sha": "7bfb98efd3a4f2a46703386cb681e22dab3e8bc9"
+    },
+    {
+      "n": "projects/Windows/tmpl/libcurl.vcxproj",
+      "s": "modified",
+      "a": 2,
+      "d": 0,
+      "sha": "767256f6a52b7a8a652bdacacb6f754e2ce4c240"
+    },
+    {
+      "n": "src/curlinfo.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "5357a36fa853e2ee47956ac8149c83a047670481"
+    },
+    {
+      "n": "tests/unit/unit1305.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "f6bf67ed36d4295e85c9493f6bf234981139f4a4"
+    },
+    {
+      "n": "tests/unit/unit1650.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "1e6217176d9462e5c6a4fa2f9d2e573015f6e8d3"
+    },
+    {
+      "n": "tests/unit/unit1655.c",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "12ea149c2b1d363952dd99fd42ed6a3cb2bda547"
+    },
+    {
+      "n": "tests/unit/unit1658.c",
+      "s": "modified",
+      "a": 2,
+      "d": 2,
+      "sha": "f8d2531dc05a0651a16a2e7be1455d159a6ca6c5"
+    }
+  ],
+  "parent": {
+    "url": "https://codeload.github.com/curl/curl/tar.gz/e5b5846c10d181b4a6b9695412b7557f62ae530f",
+    "commit": "e5b5846c10d181b4a6b9695412b7557f62ae530f",
+    "archive_sha256": "d03de52f0e9e89340c350d7d46121a40c8d2d8fe8097f07676b52a9acb483611",
+    "archive_bytes": 3642516,
+    "files": [
+      {
+        "path": "lib/altsvc.c",
+        "blob": "11c75d45dfd3252ca755c34f6c7b6e29886418e7",
+        "sha256": "1517aa2144d287017768a473aa7616c4681a9cf5c9b9ae8d1b41a3e107dd5993",
+        "bytes": 21407,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-1517aa2144d287017768a473aa7616c4681a9cf5c9b9ae8d1b41a3e107dd5993",
+        "rename": false
+      },
+      {
+        "path": "lib/amigaos.c",
+        "blob": "e4f3bfb77c1c7839f8478addfe653070c6e3ad31",
+        "sha256": "54ce2b25d64c492e6b0e328a3ac26e1052d4da12dc83e823456d4ea7931f5215",
+        "bytes": 6284,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-54ce2b25d64c492e6b0e328a3ac26e1052d4da12dc83e823456d4ea7931f5215",
+        "rename": false
+      },
+      {
+        "path": "lib/api.c",
+        "blob": "93035029783370c5b3ab9d5ec90d6f6c32f086c7",
+        "sha256": "a0e7601664a7b94d816c41dd0975f55ad827baed612026ba25703d3813ee130c",
+        "bytes": 14430,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a0e7601664a7b94d816c41dd0975f55ad827baed612026ba25703d3813ee130c",
+        "rename": false
+      },
+      {
+        "path": "lib/api.h",
+        "blob": "c6810a392ebb0ff8f33c38c40131f72a243503d4",
+        "sha256": "2713f858043377b737d24de3ba02901ad556015a2611b0a842cb10d27497db30",
+        "bytes": 6561,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2713f858043377b737d24de3ba02901ad556015a2611b0a842cb10d27497db30",
+        "rename": false
+      },
+      {
+        "path": "lib/asyn-ares.c",
+        "blob": "a3dcd7071d5c41dee299b14354cf4fc800e5ca4b",
+        "sha256": "c012b1e937a4919b0b019ae7bbd525f1dc6a62bb4dc9bc6ab5509b7fc506a0d2",
+        "bytes": 22688,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c012b1e937a4919b0b019ae7bbd525f1dc6a62bb4dc9bc6ab5509b7fc506a0d2",
+        "rename": true
+      },
+      {
+        "path": "lib/asyn-base.c",
+        "blob": "28e0c671d11a302659942e8ac3f651d31a26418a",
+        "sha256": "c525f0461ac644e3542cc81f1b2de9c744681cd9c41bf3f8a280b5f41caae593",
+        "bytes": 7582,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c525f0461ac644e3542cc81f1b2de9c744681cd9c41bf3f8a280b5f41caae593",
+        "rename": true
+      },
+      {
+        "path": "lib/asyn-thrdd.c",
+        "blob": "5e7c40eb53b78c577f2a380eb039e47895658bde",
+        "sha256": "6db78b8fb4bbfedc6bda6fd6417e903bc6366acd162e1746ad79ef0d5f7df847",
+        "bytes": 26563,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6db78b8fb4bbfedc6bda6fd6417e903bc6366acd162e1746ad79ef0d5f7df847",
+        "rename": true
+      },
+      {
+        "path": "lib/asyn.h",
+        "blob": "01611175be140f7581d68750d602e905e19d6c88",
+        "sha256": "31eca07f91b438a228bc92b05dfb6cd0d0db0db21cff39e76220a9e050011b0c",
+        "bytes": 9408,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-31eca07f91b438a228bc92b05dfb6cd0d0db0db21cff39e76220a9e050011b0c",
+        "rename": true
+      },
+      {
+        "path": "lib/bufq.c",
+        "blob": "750d86888f381586bfabd8ef60d9900ac120a190",
+        "sha256": "92d514d01af47642547c484068d7b538d6fbed4a6ebdfe5dad87e40d4d12a6c2",
+        "bytes": 15150,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-92d514d01af47642547c484068d7b538d6fbed4a6ebdfe5dad87e40d4d12a6c2",
+        "rename": false
+      },
+      {
+        "path": "lib/bufq.h",
+        "blob": "c53749d84e3653dd0cb500d6b97c775a5d3e2df8",
+        "sha256": "b2720e80e701795a2db29d8030f40c054fa7e765f7ea6d13f14d4c89f5411afc",
+        "bytes": 9841,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b2720e80e701795a2db29d8030f40c054fa7e765f7ea6d13f14d4c89f5411afc",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-dns.c",
+        "blob": "984d7a404d2b64f23c84243a2d27f8fa5eab3087",
+        "sha256": "55aea0d44dd7bae04750de6e786af78e5bd6e487d8fc35c61d0a3b083dd5e59e",
+        "bytes": 21212,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-55aea0d44dd7bae04750de6e786af78e5bd6e487d8fc35c61d0a3b083dd5e59e",
+        "rename": true
+      },
+      {
+        "path": "lib/cf-h1-proxy.c",
+        "blob": "b425249588642f937a96bf62d5c508e85321cff1",
+        "sha256": "b6ce8a2f481c6f0b16d8d5f3e80487674ae34bf497c46286b145f4eb46f43e3c",
+        "bytes": 30874,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b6ce8a2f481c6f0b16d8d5f3e80487674ae34bf497c46286b145f4eb46f43e3c",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-h2-proxy.c",
+        "blob": "86e04fc0ec145775a71cd13c2a32228e647543c3",
+        "sha256": "6410e6ce537a20a80a137cba60bdf435cddf6879b9d529fe4d95e27fba3f58d6",
+        "bytes": 45849,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6410e6ce537a20a80a137cba60bdf435cddf6879b9d529fe4d95e27fba3f58d6",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-haproxy.c",
+        "blob": "16ee25066c0e932745c5bc1cebf6428e3a5d495d",
+        "sha256": "c9c248b808a87b4662aeeb4a46fc3cd76cdb3f7d7323c6da5f99422895a7b689",
+        "bytes": 6658,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c9c248b808a87b4662aeeb4a46fc3cd76cdb3f7d7323c6da5f99422895a7b689",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-https-connect.c",
+        "blob": "c39f59f2ee3a20d57bae871333c73f645d0bcb2c",
+        "sha256": "dbbe2c95371f532a11dfdc61a5e467d11a53b287746c50ff2a1551acf3706890",
+        "bytes": 23560,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-dbbe2c95371f532a11dfdc61a5e467d11a53b287746c50ff2a1551acf3706890",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-ip-happy.c",
+        "blob": "794d5e4cb9ab37b21d7f9fd19b6bc560ca59ed77",
+        "sha256": "261994a367995bd8f0ee1ce8535b55ae77ce174e938e314ac02236b00b41aad4",
+        "bytes": 31898,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-261994a367995bd8f0ee1ce8535b55ae77ce174e938e314ac02236b00b41aad4",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-setup.c",
+        "blob": "7699ef5dfea3a44b6d37145f86c612350ccb101e",
+        "sha256": "479e7a18e2f8e5c93fcc31285627cae2ba6f0700a310038a8b842b134ca5f4c2",
+        "bytes": 14926,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-479e7a18e2f8e5c93fcc31285627cae2ba6f0700a310038a8b842b134ca5f4c2",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-socket.c",
+        "blob": "9c65963ce3d4b6d687c1fb1aa14c5bf5a1e4b312",
+        "sha256": "ce91b19e848d4b877fb5710750b9b854a267f468fda29b1547e07c66e8b6a1c5",
+        "bytes": 73211,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ce91b19e848d4b877fb5710750b9b854a267f468fda29b1547e07c66e8b6a1c5",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-socket.h",
+        "blob": "37ddc02576b3e3cabaf671603f3d05a172e2b0b5",
+        "sha256": "808ecfff00049a7499995b55e20a322accd6c02544a083ddbd841fe4f01f8991",
+        "bytes": 6106,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-808ecfff00049a7499995b55e20a322accd6c02544a083ddbd841fe4f01f8991",
+        "rename": false
+      },
+      {
+        "path": "lib/cfilters.c",
+        "blob": "0af8c4bede88fa25779a21b886f09a9f9e22c090",
+        "sha256": "c1ff40f3d4b0867961f4dcd134c49d47e44f1a373d726518fdb7b7b77622cfaf",
+        "bytes": 30668,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c1ff40f3d4b0867961f4dcd134c49d47e44f1a373d726518fdb7b7b77622cfaf",
+        "rename": false
+      },
+      {
+        "path": "lib/cfilters.h",
+        "blob": "cfdb5782ee7a69a26510caed3f1fa3766a0e56df",
+        "sha256": "2dde7d852926eb47bb83fbe387203c271c97747cc7438dc623925d1aba5e7ac6",
+        "bytes": 28328,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2dde7d852926eb47bb83fbe387203c271c97747cc7438dc623925d1aba5e7ac6",
+        "rename": false
+      },
+      {
+        "path": "lib/config-os400.h",
+        "blob": "8ff560c920448d9e32a98ec3159880165ed71675",
+        "sha256": "7a71a792cc5b4d90c89f86dd24ddd71ffabe91dbd08801310567c927b91951e2",
+        "bytes": 9380,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7a71a792cc5b4d90c89f86dd24ddd71ffabe91dbd08801310567c927b91951e2",
+        "rename": false
+      },
+      {
+        "path": "lib/config-win32.h",
+        "blob": "81f1e51ceed7ab56cba20e7caf220953be1857e0",
+        "sha256": "0b230f3f8b831164c6afa2624d3cfc3d59aee55b0d8dfa12be1e7b259a19fd6e",
+        "bytes": 9544,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-0b230f3f8b831164c6afa2624d3cfc3d59aee55b0d8dfa12be1e7b259a19fd6e",
+        "rename": false
+      },
+      {
+        "path": "lib/conncache.c",
+        "blob": "11ef03343557609f72ff5338c556c365a3e1b621",
+        "sha256": "29c247c59d69e341384bd033fcef9709115535c7db64daeda5fb365226d6026c",
+        "bytes": 29040,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-29c247c59d69e341384bd033fcef9709115535c7db64daeda5fb365226d6026c",
+        "rename": false
+      },
+      {
+        "path": "lib/conncache.h",
+        "blob": "4924c038b36f13486ca4f77ed25eb6a1e712b0e1",
+        "sha256": "5761c015c5d3bf155e42db2cdc9d4ce81b7982f84844c30305dff84267b40fee",
+        "bytes": 6055,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-5761c015c5d3bf155e42db2cdc9d4ce81b7982f84844c30305dff84267b40fee",
+        "rename": false
+      },
+      {
+        "path": "lib/connect.c",
+        "blob": "c22047538907b6a3af00ee4ffa0b1f89b4412582",
+        "sha256": "841ad9bb8ed0643f7a83308060d7e84089d86b1a7a42ec02fa6f3dac51a6e236",
+        "bytes": 14915,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-841ad9bb8ed0643f7a83308060d7e84089d86b1a7a42ec02fa6f3dac51a6e236",
+        "rename": false
+      },
+      {
+        "path": "lib/connect.h",
+        "blob": "91cd92490112a8da0b631558f180f50959e7366a",
+        "sha256": "7666c8797d7ae1bd8620c7999a4fef11530a3b6f3a324340282e73afeee11e93",
+        "bytes": 5104,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7666c8797d7ae1bd8620c7999a4fef11530a3b6f3a324340282e73afeee11e93",
+        "rename": false
+      },
+      {
+        "path": "lib/content_encoding.c",
+        "blob": "e23850783619a85f600fb73a2be01773455aa6c8",
+        "sha256": "a985157eeae819e15d02fa915f7e9225351878cffc92eb4426a82d84fdda1a03",
+        "bytes": 26055,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a985157eeae819e15d02fa915f7e9225351878cffc92eb4426a82d84fdda1a03",
+        "rename": false
+      },
+      {
+        "path": "lib/cookie.c",
+        "blob": "83baf435f118b6f6b07ffca891a1cdda64ffc764",
+        "sha256": "3cb80fff588723ee9d0e3beba8c1e59874a41224a66473591f6e63ccfe6e92f9",
+        "bytes": 48354,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3cb80fff588723ee9d0e3beba8c1e59874a41224a66473591f6e63ccfe6e92f9",
+        "rename": false
+      },
+      {
+        "path": "lib/cookie.h",
+        "blob": "286c47fd3afa00b11bff363a7b840bb194e3bc60",
+        "sha256": "7d770979b9709403efe820d2d6c575edd3d04788084c8485740cba0b7da6ec08",
+        "bytes": 5897,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7d770979b9709403efe820d2d6c575edd3d04788084c8485740cba0b7da6ec08",
+        "rename": false
+      },
+      {
+        "path": "lib/creds.c",
+        "blob": "5507ae86f6acead6b7349abb83cc0bb3bcd52275",
+        "sha256": "a83523a45e75613ba44e323a08e3b80d1e8b13ddddc0b5acb5ac7e6fc893d54c",
+        "bytes": 6070,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a83523a45e75613ba44e323a08e3b80d1e8b13ddddc0b5acb5ac7e6fc893d54c",
+        "rename": false
+      },
+      {
+        "path": "lib/cshutdn.c",
+        "blob": "30cbaa552acb745f6ae62a08f4fb038e09237e14",
+        "sha256": "e6f8edbac08b819c1b498ecfd1d1ece8e32177c5c1af817e0bf98e70feec746e",
+        "bytes": 15926,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e6f8edbac08b819c1b498ecfd1d1ece8e32177c5c1af817e0bf98e70feec746e",
+        "rename": false
+      },
+      {
+        "path": "lib/cshutdn.h",
+        "blob": "8479524993cfbe25154f40f226872c0252de2015",
+        "sha256": "eb3c92cfc18c60983ccc6a5bcd1cb09df9c1b1ec51a3964fe234ad665d8a2f62",
+        "bytes": 4352,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-eb3c92cfc18c60983ccc6a5bcd1cb09df9c1b1ec51a3964fe234ad665d8a2f62",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_addrinfo.c",
+        "blob": "98ba7aec1c1f353aa77ceaf38738c56fba303c08",
+        "sha256": "859acfb9436f902e8ca2e74923f7319acc4bf7237c613f041bdef4ecc8b28f8d",
+        "bytes": 18501,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-859acfb9436f902e8ca2e74923f7319acc4bf7237c613f041bdef4ecc8b28f8d",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_ed25519.c",
+        "blob": "44311ec54e4ce8f3bbbbf9d1ad1426cf145dddaa",
+        "sha256": "c5a4ad9c65bd9e5d0a4d0b40452fef0ea3ade2056a2b84d720c60b0a6bac9750",
+        "bytes": 4736,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c5a4ad9c65bd9e5d0a4d0b40452fef0ea3ade2056a2b84d720c60b0a6bac9750",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_fnmatch.c",
+        "blob": "d165554f8db5f775d0da6da4d4c015125accbc41",
+        "sha256": "36b9adb0905075c269faaf7fd6efe89b5bffbb18e45231ed941c53d09bba6465",
+        "bytes": 10238,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-36b9adb0905075c269faaf7fd6efe89b5bffbb18e45231ed941c53d09bba6465",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_fopen.c",
+        "blob": "75054ffb77bf6af45c671190efb1b91b34016557",
+        "sha256": "c34c775425f6206392ed2df9ba76853c957d5d2d13c19caef4fab32cee97190b",
+        "bytes": 4751,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c34c775425f6206392ed2df9ba76853c957d5d2d13c19caef4fab32cee97190b",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_gssapi.c",
+        "blob": "437f76d04a46d7f63aff4376dc610ee9e95ce907",
+        "sha256": "50177b1615f190f390984ad56779a22132b5a5265a7d9a3060161f977c19f85d",
+        "bytes": 20144,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-50177b1615f190f390984ad56779a22132b5a5265a7d9a3060161f977c19f85d",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_ntlm_core.c",
+        "blob": "6978d42d93dd22c35b7e389a68b1d731368f3c5f",
+        "sha256": "f021aea029c459ead471b819e489827410a3d8dc1c74e93909e17c52e2a8f5eb",
+        "bytes": 19836,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-f021aea029c459ead471b819e489827410a3d8dc1c74e93909e17c52e2a8f5eb",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sasl.c",
+        "blob": "2af6b97e9f4498523b3719401fb7306c2f516fe6",
+        "sha256": "ab48810509c35619f86daedfca01d73f80406f8b6bc4b274e4cf8aa3cdff2fdf",
+        "bytes": 28622,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ab48810509c35619f86daedfca01d73f80406f8b6bc4b274e4cf8aa3cdff2fdf",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sasl.h",
+        "blob": "8a97f52adcff1c1730743e90575565aebd024431",
+        "sha256": "005e9c0a541dbca202289ebc425c4c8401f807c0dc91fd7e5686434dfcafe536",
+        "bytes": 6325,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-005e9c0a541dbca202289ebc425c4c8401f807c0dc91fd7e5686434dfcafe536",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_setup.h",
+        "blob": "9d18875b9d4f9c49a4daa06cede5aa6af9a641d3",
+        "sha256": "8bb16788d4850042aada03be1a4cee2d460a3423ff0b36c7e9d50c33be0b5a1b",
+        "bytes": 50903,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-8bb16788d4850042aada03be1a4cee2d460a3423ff0b36c7e9d50c33be0b5a1b",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sha512_256.c",
+        "blob": "d0c81e7a5528389c842989a0f69f1f02c0555277",
+        "sha256": "ec0873a4d1f754f593d336bd981f62d07491ee5e354da2136e3b4224322c50b2",
+        "bytes": 30484,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ec0873a4d1f754f593d336bd981f62d07491ee5e354da2136e3b4224322c50b2",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_share.c",
+        "blob": "b7c331adf7e95797d4631dc7f7c7268955d7af92",
+        "sha256": "ecd3082ddb58a57811ec11bf5d8b56bad0e18e981dae1c265e433b533f1327cf",
+        "bytes": 11842,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ecd3082ddb58a57811ec11bf5d8b56bad0e18e981dae1c265e433b533f1327cf",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sspi.c",
+        "blob": "5b4e6e41fdeae7f8964ac061221da453b69752e4",
+        "sha256": "f08558edd4a3ee77b05f6421b6cc0812b071486634943ba30ac5c999a771412b",
+        "bytes": 6277,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-f08558edd4a3ee77b05f6421b6cc0812b071486634943ba30ac5c999a771412b",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_trc.c",
+        "blob": "6fd9507a8e5be019e347d993bae3d7846e18f2e2",
+        "sha256": "4f9f3af478f1de274018aad50d79480cbb8270b754589fb325557470aaac636c",
+        "bytes": 20388,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-4f9f3af478f1de274018aad50d79480cbb8270b754589fb325557470aaac636c",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_trc.h",
+        "blob": "fc0e6dedcf9606fc00aae4c52eee45410b4471d0",
+        "sha256": "11764f0a1af229e03822b84c9fd28398f52bab01c9974f053587ff594a726220",
+        "bytes": 12403,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-11764f0a1af229e03822b84c9fd28398f52bab01c9974f053587ff594a726220",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/base64.c",
+        "blob": "519b045cfe309c4c75e157f14403a689a8a867c1",
+        "sha256": "3a5d81ddd024759990d5458503436e0b77ab2c15b31178c88fc31cab5794f855",
+        "bytes": 7814,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3a5d81ddd024759990d5458503436e0b77ab2c15b31178c88fc31cab5794f855",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/dynbuf.c",
+        "blob": "1e5ea5177daf4bf4b16442525c2f1b55270114bb",
+        "sha256": "13dfbf1e9e118b54119abeddced25ff1594544e272298ea5b5e37b60df720654",
+        "bytes": 6865,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-13dfbf1e9e118b54119abeddced25ff1594544e272298ea5b5e37b60df720654",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/fopen.c",
+        "blob": "30754b310a6d837203e5383c3923bc422ddb4662",
+        "sha256": "c09b0ce660ff6784a31991305c6023f94c2465acd6d1eecc76126307c6897202",
+        "bytes": 13639,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c09b0ce660ff6784a31991305c6023f94c2465acd6d1eecc76126307c6897202",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/inet_ntop.c",
+        "blob": "7f6028a7910162d981f1cb50839d0979c0cbf74a",
+        "sha256": "7b610c42484bbbd4541f07351fcff8491c2566cbc8d1f8fa60f20d50a6812088",
+        "bytes": 6179,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7b610c42484bbbd4541f07351fcff8491c2566cbc8d1f8fa60f20d50a6812088",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/inet_pton.c",
+        "blob": "b3e806602a0169edfc6bf8fa0ebb0fb63182c2f5",
+        "sha256": "2cb566888da10a5097eb58637c31a6d148740802b9b83b1db992f1548735cd7b",
+        "bytes": 5711,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2cb566888da10a5097eb58637c31a6d148740802b9b83b1db992f1548735cd7b",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/strerr.c",
+        "blob": "8e906cc6bdfbfbadafac04b946d5b4ec51001d06",
+        "sha256": "77013938f8339f965a0b8c6d2b7b8d6718f3ca9e8fd2cac3acbd457a15f8408a",
+        "bytes": 8630,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-77013938f8339f965a0b8c6d2b7b8d6718f3ca9e8fd2cac3acbd457a15f8408a",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/strparse.c",
+        "blob": "736f62050438723381a38886b6609acdae351567",
+        "sha256": "29484d6318956946a9965e4eed3c7cda3b8b21b8404b489b94b17219118289d4",
+        "bytes": 8896,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-29484d6318956946a9965e4eed3c7cda3b8b21b8404b489b94b17219118289d4",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/strparse.h",
+        "blob": "7963dd62128aed0ec8a3f4c08e2375ab08408ece",
+        "sha256": "0b96105919295385c603e07b69a176a5de096caffeeb4d25114546005ce7f8fb",
+        "bytes": 4168,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-0b96105919295385c603e07b69a176a5de096caffeeb4d25114546005ce7f8fb",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/timeval.c",
+        "blob": "01b20b4da132039430a0a58cf0136743108b2ea8",
+        "sha256": "3e8adc46de9792e3f93656b87387c00551476b3cadfce47aac0179978e8b832a",
+        "bytes": 7928,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3e8adc46de9792e3f93656b87387c00551476b3cadfce47aac0179978e8b832a",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/version_win32.c",
+        "blob": "296a38d9247b176476cd5613ca6c7d1859bd1875",
+        "sha256": "ca91c71bb9ecab7dc58cb14c67d9f51d87f4a18cda0a2598125cf0db203287be",
+        "bytes": 8051,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ca91c71bb9ecab7dc58cb14c67d9f51d87f4a18cda0a2598125cf0db203287be",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/warnless.c",
+        "blob": "5fc36ac9a8762103e3688a6dd5e31236ff7b176c",
+        "sha256": "073b1c2be4b34abb7e82dc63781d872ffaa1590f809b2f1b26bcd3dbe0636da0",
+        "bytes": 7456,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-073b1c2be4b34abb7e82dc63781d872ffaa1590f809b2f1b26bcd3dbe0636da0",
+        "rename": false
+      },
+      {
+        "path": "lib/cw-out.c",
+        "blob": "b47587781682a91aac12c08ec4ffadd465692c21",
+        "sha256": "b63877519da592fe2cf247af00ada18e2deebdd540cb37b80113260ce537231f",
+        "bytes": 15204,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b63877519da592fe2cf247af00ada18e2deebdd540cb37b80113260ce537231f",
+        "rename": false
+      },
+      {
+        "path": "lib/cw-pause.c",
+        "blob": "a5b9ba148e08bcc2aab38c1b387ece7cdb923101",
+        "sha256": "b4ce5472329154a4f578e5d2faddd70ae96d84148839bfa3d45a5ebf7bb6a832",
+        "bytes": 6478,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b4ce5472329154a4f578e5d2faddd70ae96d84148839bfa3d45a5ebf7bb6a832",
+        "rename": false
+      },
+      {
+        "path": "lib/dict.c",
+        "blob": "2a0053e9343a8b4319552eb64de279c91308b991",
+        "sha256": "fc7b56908041f90ce041f59ecf310c6cdcb54a695c51b6c09e61c7f2efb72c97",
+        "bytes": 8332,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-fc7b56908041f90ce041f59ecf310c6cdcb54a695c51b6c09e61c7f2efb72c97",
+        "rename": false
+      },
+      {
+        "path": "lib/dnscache.c",
+        "blob": "44db67720b9bb59ab77b8e36f089a8be4c3ff875",
+        "sha256": "73767ab13022a776faa991aaaad01d75ec88ee1baa61e71d29db894494c3be8d",
+        "bytes": 29930,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-73767ab13022a776faa991aaaad01d75ec88ee1baa61e71d29db894494c3be8d",
+        "rename": true
+      },
+      {
+        "path": "lib/doh.c",
+        "blob": "d335204199e1a7037bc56f2489818058c3468535",
+        "sha256": "2d31b5cdf0baba28c1b7ddbf70ba08736b474e4702cc634e45a383fe212e4ac2",
+        "bytes": 41066,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2d31b5cdf0baba28c1b7ddbf70ba08736b474e4702cc634e45a383fe212e4ac2",
+        "rename": true
+      },
+      {
+        "path": "lib/dynhds.c",
+        "blob": "097306cec98f223ec247503002a4b618f3a158d8",
+        "sha256": "e1ac6ba31164964a218ed53ab5da0c122b6b3a0666623e4cd527b706106daff9",
+        "bytes": 10707,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e1ac6ba31164964a218ed53ab5da0c122b6b3a0666623e4cd527b706106daff9",
+        "rename": false
+      },
+      {
+        "path": "lib/dynhds.h",
+        "blob": "d5337eb35354e6f790bfce907061681e88d35c93",
+        "sha256": "39c1a87d2818f60f0f8f2296c85b018aaca2a9830189e4dbd948d9c9ffbd7d10",
+        "bytes": 4520,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-39c1a87d2818f60f0f8f2296c85b018aaca2a9830189e4dbd948d9c9ffbd7d10",
+        "rename": false
+      },
+      {
+        "path": "lib/easy.c",
+        "blob": "88b4c194c29edbcc8aa7a826d70bbc762824deae",
+        "sha256": "dd0c58026e5daffacaf07655a1b0b768d55615a0d769c67e7de86eff2463766a",
+        "bytes": 39136,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-dd0c58026e5daffacaf07655a1b0b768d55615a0d769c67e7de86eff2463766a",
+        "rename": false
+      },
+      {
+        "path": "lib/escape.c",
+        "blob": "a1a714f8f59230254d3f581690a0a7ed6d2adb59",
+        "sha256": "bf158795ae19f3a1c709b1e83c3fb3bd5e5baa68bf2cf517ef6588cfe5204814",
+        "bytes": 6162,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-bf158795ae19f3a1c709b1e83c3fb3bd5e5baa68bf2cf517ef6588cfe5204814",
+        "rename": false
+      },
+      {
+        "path": "lib/fake_addrinfo.c",
+        "blob": "6857d6348518bc40ce36032b502d2954f95e8b90",
+        "sha256": "2fceb78039205425427d5412faa7b24f3cb491b8011b0ac1bfe26b6bbd90873f",
+        "bytes": 5738,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2fceb78039205425427d5412faa7b24f3cb491b8011b0ac1bfe26b6bbd90873f",
+        "rename": false
+      },
+      {
+        "path": "lib/file.c",
+        "blob": "2ebfd0c67bcca8d6790fd6531b702a3cfad7f771",
+        "sha256": "d214775d8e14c6745c8b7e001f5baacad4b00263fe4c3ae77d613943084fdc65",
+        "bytes": 17650,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-d214775d8e14c6745c8b7e001f5baacad4b00263fe4c3ae77d613943084fdc65",
+        "rename": false
+      },
+      {
+        "path": "lib/formdata.c",
+        "blob": "0c81d8c781c935fc5f2e6d10508f7911335a1d9a",
+        "sha256": "23ae335f50316ca782fee2562e3181dd1bd87b1ceaacde7548469a22da644e6f",
+        "bytes": 26859,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-23ae335f50316ca782fee2562e3181dd1bd87b1ceaacde7548469a22da644e6f",
+        "rename": false
+      },
+      {
+        "path": "lib/ftp-int.h",
+        "blob": "8d7e14127488a1c7524b6f1d1272de27fb3a3cbd",
+        "sha256": "1ee95c4cc3038cdbefdf8564ee591ecc3ed256e0709739b4acd7a9c54a015656",
+        "bytes": 6729,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-1ee95c4cc3038cdbefdf8564ee591ecc3ed256e0709739b4acd7a9c54a015656",
+        "rename": false
+      },
+      {
+        "path": "lib/ftp.c",
+        "blob": "811e58508b0a437487c4b102e3d6b69dcab92017",
+        "sha256": "5e9bd0734755dce3dcc06d549709dfa9a07d26a0a6bc514802d3e3828d1df45d",
+        "bytes": 142361,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-5e9bd0734755dce3dcc06d549709dfa9a07d26a0a6bc514802d3e3828d1df45d",
+        "rename": false
+      },
+      {
+        "path": "lib/ftplistparser.c",
+        "blob": "2fbff9ea38f7ca7eaa131dbc69663d73521307b4",
+        "sha256": "978175a2410b6008019cfef3fd57087583161a1a06a957a782eb0a347e34bf76",
+        "bytes": 29992,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-978175a2410b6008019cfef3fd57087583161a1a06a957a782eb0a347e34bf76",
+        "rename": false
+      },
+      {
+        "path": "lib/getinfo.c",
+        "blob": "fde4aa4ef2d35f2233f45351eb4cc6eab8554b78",
+        "sha256": "6d6af5ed4e5adaff2fcbc458274a87b35407e9b120157b1a4dcf59a5ae6cfd05",
+        "bytes": 18768,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6d6af5ed4e5adaff2fcbc458274a87b35407e9b120157b1a4dcf59a5ae6cfd05",
+        "rename": false
+      },
+      {
+        "path": "lib/gopher.c",
+        "blob": "57dfa263e08e53a30c6f925fece15e5c0db858dc",
+        "sha256": "baf3b6a31da5c2811e3bf6e23c5cf2fef4329f5c496368dd04280499bb9ca927",
+        "bytes": 7225,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-baf3b6a31da5c2811e3bf6e23c5cf2fef4329f5c496368dd04280499bb9ca927",
+        "rename": false
+      },
+      {
+        "path": "lib/hash.c",
+        "blob": "3eae1d26a7919cbc161830237450fc809496e13b",
+        "sha256": "a2e330aedfb619c1304784565759c8cfb9b62f3b0cd9562910bc1c6f9f10d47e",
+        "bytes": 9877,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a2e330aedfb619c1304784565759c8cfb9b62f3b0cd9562910bc1c6f9f10d47e",
+        "rename": false
+      },
+      {
+        "path": "lib/hmac.c",
+        "blob": "a4d6ebdd8a64e853f7ffb58945b28d77a4f0630b",
+        "sha256": "e403026601c77bd8ac94c5a396ed3752713de693a527ca6838a1526b1ceab698",
+        "bytes": 5282,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e403026601c77bd8ac94c5a396ed3752713de693a527ca6838a1526b1ceab698",
+        "rename": false
+      },
+      {
+        "path": "lib/hostip.c",
+        "blob": "3eb85d7e3ff14d9fa206ca0194fbc507d8451354",
+        "sha256": "e04bb54aac70343955a44655f9a6f20e7b110f1e945105e877e5b7b4864fb747",
+        "bytes": 37116,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e04bb54aac70343955a44655f9a6f20e7b110f1e945105e877e5b7b4864fb747",
+        "rename": true
+      },
+      {
+        "path": "lib/hostip.h",
+        "blob": "eef799184794c0baae4598e1609b32f3f5beb873",
+        "sha256": "61875e6bc9106604be1da1d5446f2248b165af5b16b3afaeb5a8580d8d60e232",
+        "bytes": 7936,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-61875e6bc9106604be1da1d5446f2248b165af5b16b3afaeb5a8580d8d60e232",
+        "rename": false
+      },
+      {
+        "path": "lib/hostip4.c",
+        "blob": "b4566c5baadad59692b9652790fffb9e909071db",
+        "sha256": "6a83df3f19a07cc38e4c7657b0cafb034dfdbd68267dfb3331d57d4897595f68",
+        "bytes": 10059,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6a83df3f19a07cc38e4c7657b0cafb034dfdbd68267dfb3331d57d4897595f68",
+        "rename": true
+      },
+      {
+        "path": "lib/hsts.c",
+        "blob": "b8745a5195e4cfbeef779670786f712260334487",
+        "sha256": "688d22a0a6f8c9370ff178a5c784128ba3b6d0d228b2650e6d2281b5753a65e4",
+        "bytes": 18288,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-688d22a0a6f8c9370ff178a5c784128ba3b6d0d228b2650e6d2281b5753a65e4",
+        "rename": false
+      },
+      {
+        "path": "lib/http.c",
+        "blob": "4feb930069c4f488678f53a7477028c6a5958dfe",
+        "sha256": "4e9b7847a37cd9819d184e64a24f56054d775b3e5c8c814977b4dc5c58b55e01",
+        "bytes": 157606,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-4e9b7847a37cd9819d184e64a24f56054d775b3e5c8c814977b4dc5c58b55e01",
+        "rename": false
+      },
+      {
+        "path": "lib/http.h",
+        "blob": "83b4cc6c64146ac0f9a2906da67a41b2f6d49dc1",
+        "sha256": "246e76bb4fc599bd441a9a5461e6a8c11b2835cad1b5b851b95896f0b24b935b",
+        "bytes": 10498,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-246e76bb4fc599bd441a9a5461e6a8c11b2835cad1b5b851b95896f0b24b935b",
+        "rename": false
+      },
+      {
+        "path": "lib/http1.c",
+        "blob": "60ad32ce89b95832a753d01baa75303aac013b7b",
+        "sha256": "3467958484db28d19ced68a5d84e6e0c43b86f02bf813c39800445b2526c1abc",
+        "bytes": 9789,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3467958484db28d19ced68a5d84e6e0c43b86f02bf813c39800445b2526c1abc",
+        "rename": false
+      },
+      {
+        "path": "lib/http2.c",
+        "blob": "08dfb6d919730a7d0b8f1f8c5c15bc89071f5e8b",
+        "sha256": "4574b40f58dd8cd643c7f2608bc6c0e4307fb71a190a96c6da72931a839e031c",
+        "bytes": 95848,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-4574b40f58dd8cd643c7f2608bc6c0e4307fb71a190a96c6da72931a839e031c",
+        "rename": false
+      },
+      {
+        "path": "lib/http_aws_sigv4.c",
+        "blob": "bff66a9582270f86ad5b1a12d64f3973698c2325",
+        "sha256": "6707310e725695720aa1a2f5b87ae8ae6a98681d862097dd7353e1dcc8e6006c",
+        "bytes": 39154,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6707310e725695720aa1a2f5b87ae8ae6a98681d862097dd7353e1dcc8e6006c",
+        "rename": false
+      },
+      {
+        "path": "lib/http_chunks.c",
+        "blob": "f67459bf55baf4783c04e96230d671824e076307",
+        "sha256": "848b143675f27114f6c41aae3d9a51cdf60f5b7a3dc89973f17112730ff36cb1",
+        "bytes": 20957,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-848b143675f27114f6c41aae3d9a51cdf60f5b7a3dc89973f17112730ff36cb1",
+        "rename": false
+      },
+      {
+        "path": "lib/http_chunks.h",
+        "blob": "d8e5982e6d8715c9b6d9c0283170f2c2e9d3a1b9",
+        "sha256": "e594df58b16f9fb3a94b265717d152d262b5ae66228a5e4b8a0558fe7101ef59",
+        "bytes": 5190,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e594df58b16f9fb3a94b265717d152d262b5ae66228a5e4b8a0558fe7101ef59",
+        "rename": false
+      },
+      {
+        "path": "lib/http_digest.c",
+        "blob": "90350a1d1e8d965cd6676286abf3f25c8e9cd564",
+        "sha256": "361de4eb51bcdd59cc7644e4059e0e3659a6c1c119959662800f018f4a629759",
+        "bytes": 4885,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-361de4eb51bcdd59cc7644e4059e0e3659a6c1c119959662800f018f4a629759",
+        "rename": false
+      },
+      {
+        "path": "lib/http_httpsig.c",
+        "blob": "bcf796900f6c9d697c0e2c63adb39bc68441da0f",
+        "sha256": "27ffce04e87c3e16d268d74c8a1d49a8f332d911315b834e5a3c2e6961863aa2",
+        "bytes": 20043,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-27ffce04e87c3e16d268d74c8a1d49a8f332d911315b834e5a3c2e6961863aa2",
+        "rename": false
+      },
+      {
+        "path": "lib/http_negotiate.c",
+        "blob": "7aaa6878d11398a710df7995c2777306488e66fa",
+        "sha256": "8bf7d18001bc719b56b0105f6b1b430b72eb1f3cf3e3ff113a7d05f9a8b822ee",
+        "bytes": 7612,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-8bf7d18001bc719b56b0105f6b1b430b72eb1f3cf3e3ff113a7d05f9a8b822ee",
+        "rename": false
+      },
+      {
+        "path": "lib/http_ntlm.c",
+        "blob": "b0a73a6c8a0e53939d497a9f6714e486309a1ce1",
+        "sha256": "df0ca1188cea7536eb4ca2c053c26ccf9bd627f72f63cbba34852d16150320f4",
+        "bytes": 7898,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-df0ca1188cea7536eb4ca2c053c26ccf9bd627f72f63cbba34852d16150320f4",
+        "rename": false
+      },
+      {
+        "path": "lib/http_proxy.c",
+        "blob": "c658b824781e4d0df14acbbb1d817f303dc92daf",
+        "sha256": "4d92f89e14ead4adf68e1b79e2156e8d5eabf4a0b893360a85d31c8dfa258129",
+        "bytes": 23517,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-4d92f89e14ead4adf68e1b79e2156e8d5eabf4a0b893360a85d31c8dfa258129",
+        "rename": false
+      },
+      {
+        "path": "lib/httpsrr.c",
+        "blob": "441fe350b117fa56a8f791e159c20a89d8352d0f",
+        "sha256": "2d69955f8208195938c10d1c82e21aab6fe8e9674ae1d3bc1eccc6a46901db33",
+        "bytes": 9117,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2d69955f8208195938c10d1c82e21aab6fe8e9674ae1d3bc1eccc6a46901db33",
+        "rename": true
+      },
+      {
+        "path": "lib/idn.c",
+        "blob": "943a520eff5ed0c7677c8daa173a7d33759a5451",
+        "sha256": "12e203da418f2ea33e911f891534e99c66c5d971f69eaeb6043847fe699eee24",
+        "bytes": 10555,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-12e203da418f2ea33e911f891534e99c66c5d971f69eaeb6043847fe699eee24",
+        "rename": false
+      },
+      {
+        "path": "lib/if2ip.c",
+        "blob": "5ae256e13c391f15d6f389aedef1899caa3fae1c",
+        "sha256": "323b6b06150a1d987d9d6f49d0dbf28bf97f2035b5d32ca3d23a45490e8618e0",
+        "bytes": 7366,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-323b6b06150a1d987d9d6f49d0dbf28bf97f2035b5d32ca3d23a45490e8618e0",
+        "rename": false
+      },
+      {
+        "path": "lib/imap.c",
+        "blob": "cb8f7e8cca559e0c43d826371690db6ad95b8b49",
+        "sha256": "472b3b76f01745b8c58c957fd716a9b897d00046223dfb09aaa2d04cb8777340",
+        "bytes": 68403,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-472b3b76f01745b8c58c957fd716a9b897d00046223dfb09aaa2d04cb8777340",
+        "rename": false
+      },
+      {
+        "path": "lib/ldap.c",
+        "blob": "c8830b3edcd561cdefecc1b18e73725040d9cc83",
+        "sha256": "5eb97d00a6cf8c8ffb57941c81d75e15d957bef0eb3d8aa5562fbe15af34bbc0",
+        "bytes": 28150,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-5eb97d00a6cf8c8ffb57941c81d75e15d957bef0eb3d8aa5562fbe15af34bbc0",
+        "rename": false
+      },
+      {
+        "path": "lib/llist.c",
+        "blob": "6528ebaef2c3961e32037b8ab6de01f853407ab2",
+        "sha256": "73c55f8fb8ff5bfba321c382ff617eb31a32919a1b18f94168da3ba4aaa67bea",
+        "bytes": 6592,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-73c55f8fb8ff5bfba321c382ff617eb31a32919a1b18f94168da3ba4aaa67bea",
+        "rename": false
+      },
+      {
+        "path": "lib/md4.c",
+        "blob": "e030ffac30c2cbc054062e9a46f0d1e3efc26fb2",
+        "sha256": "a7c24356a4db713ed5ffed9a4fd77cfa33232358b268d183a59be7aaaad5d423",
+        "bytes": 13844,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a7c24356a4db713ed5ffed9a4fd77cfa33232358b268d183a59be7aaaad5d423",
+        "rename": false
+      },
+      {
+        "path": "lib/md5.c",
+        "blob": "358f0744ea32121ac6bc566be1cba38e253ffe1b",
+        "sha256": "2a2d8bbfb81553c718e2fa83869dc7a3f0595eec968aeb7371e39a110c3ed19e",
+        "bytes": 18341,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2a2d8bbfb81553c718e2fa83869dc7a3f0595eec968aeb7371e39a110c3ed19e",
+        "rename": false
+      },
+      {
+        "path": "lib/memdebug.c",
+        "blob": "b6af2c6d3528d44a7000ff0e1f769925e2733bf3",
+        "sha256": "e1e5cbeaf0af7e955d5456ad37aeb9081d0495ccce0548ede67305283679c785",
+        "bytes": 14951,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e1e5cbeaf0af7e955d5456ad37aeb9081d0495ccce0548ede67305283679c785",
+        "rename": false
+      },
+      {
+        "path": "lib/mime.c",
+        "blob": "638831d9c88feabc9a8877a9e306f505721a25ce",
+        "sha256": "7bad5a32b306a0a12f197c96388b0a94429e52956eac68cd840114a50359c4ca",
+        "bytes": 63298,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7bad5a32b306a0a12f197c96388b0a94429e52956eac68cd840114a50359c4ca",
+        "rename": false
+      },
+      {
+        "path": "lib/mime.h",
+        "blob": "e84f04051b534a0230881cfc810d6b2f53cd1988",
+        "sha256": "6872a24e75d10c1ea2cb21680acd3f140eaf88ceb16f8816ebc9fc1d9c4516d8",
+        "bytes": 7346,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6872a24e75d10c1ea2cb21680acd3f140eaf88ceb16f8816ebc9fc1d9c4516d8",
+        "rename": false
+      },
+      {
+        "path": "lib/mqtt.c",
+        "blob": "29e92ce5c1336d15fb20622f3dde3574f95209de",
+        "sha256": "b57ac246d53e188e9e9b71b55333f5bce090161daa84e66c08ee21811ae44d2e",
+        "bytes": 29476,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b57ac246d53e188e9e9b71b55333f5bce090161daa84e66c08ee21811ae44d2e",
+        "rename": false
+      },
+      {
+        "path": "lib/multi_ev.c",
+        "blob": "3b7eeb0dc3a6914e46c08f368d6f561b15f48de7",
+        "sha256": "23a9cc982437254564709fd4b0c1f73531ae442c46b79f351172f9f43e78bbac",
+        "bytes": 20508,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-23a9cc982437254564709fd4b0c1f73531ae442c46b79f351172f9f43e78bbac",
+        "rename": false
+      },
+      {
+        "path": "lib/multi_ntfy.c",
+        "blob": "48c37239519afca002a1b629e007e27f832348d0",
+        "sha256": "ae581c0a322e195509fd054ef98166fafc38ba709827ee3eede7a16b9e3d981b",
+        "bytes": 6179,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ae581c0a322e195509fd054ef98166fafc38ba709827ee3eede7a16b9e3d981b",
+        "rename": false
+      },
+      {
+        "path": "lib/multihandle.h",
+        "blob": "b0c10e92c181fb890a12c0894c27364ca2e0839e",
+        "sha256": "59a33395ca099ba77f3dd14dc96896b8bb6a7d73cb8b6c03fb5a6345e8aa48d9",
+        "bytes": 8707,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-59a33395ca099ba77f3dd14dc96896b8bb6a7d73cb8b6c03fb5a6345e8aa48d9",
+        "rename": false
+      },
+      {
+        "path": "lib/multiif.h",
+        "blob": "aaac33e94267728dee327b343607c39b123fc211",
+        "sha256": "1509ca8e46b3054df4a473527c0a03ddbc64c2dadfe688a03c7a84ecac4930a6",
+        "bytes": 7635,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-1509ca8e46b3054df4a473527c0a03ddbc64c2dadfe688a03c7a84ecac4930a6",
+        "rename": false
+      },
+      {
+        "path": "lib/netrc.c",
+        "blob": "7c8e1fb2ab3f47993a47640b89470041600086ba",
+        "sha256": "2300b4e43bc449ff1ea83a0c8cf81ee683c28c99efbe073dd2e6adda84f2ddbd",
+        "bytes": 17757,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2300b4e43bc449ff1ea83a0c8cf81ee683c28c99efbe073dd2e6adda84f2ddbd",
+        "rename": false
+      },
+      {
+        "path": "lib/openldap.c",
+        "blob": "6c15734d29acdb59be52a4dea2eec88014f4de99",
+        "sha256": "95505e1d8aac15bc89c1af6ef95f2626230e5751b969d489d3e1f95460a4ea00",
+        "bytes": 37594,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-95505e1d8aac15bc89c1af6ef95f2626230e5751b969d489d3e1f95460a4ea00",
+        "rename": false
+      },
+      {
+        "path": "lib/parsedate.c",
+        "blob": "ec9f21296b5e1b3df6d5bc45a8c588a1411c8158",
+        "sha256": "3963bd704b260cf87b95f2b9189ccdb86edabd1f7271a251103383e28732dd57",
+        "bytes": 17264,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3963bd704b260cf87b95f2b9189ccdb86edabd1f7271a251103383e28732dd57",
+        "rename": false
+      },
+      {
+        "path": "lib/peer.c",
+        "blob": "4a7a12d8cf06271aef73446c98bf1e9deb1c0b9b",
+        "sha256": "ab3fc6b101f813491d93359ab5eb44310e06f074eab0b38b4186f2438e5e7b50",
+        "bytes": 19763,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ab3fc6b101f813491d93359ab5eb44310e06f074eab0b38b4186f2438e5e7b50",
+        "rename": false
+      },
+      {
+        "path": "lib/pingpong.c",
+        "blob": "b40d968b3f4833c3071bb6b285c4b3f6b9659b08",
+        "sha256": "7bcc18b61db38020e32362fb118e0cd836784dd4fbf5facdd9a5fe62abc3d79a",
+        "bytes": 12075,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7bcc18b61db38020e32362fb118e0cd836784dd4fbf5facdd9a5fe62abc3d79a",
+        "rename": false
+      },
+      {
+        "path": "lib/pingpong.h",
+        "blob": "02f496123036ba94b80d3debce857c70b77751b8",
+        "sha256": "37d8d43cde4b1176ae9e332cbc42fbb5d84ad6dcb78eee2b415e6bed30729fad",
+        "bytes": 6092,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-37d8d43cde4b1176ae9e332cbc42fbb5d84ad6dcb78eee2b415e6bed30729fad",
+        "rename": false
+      },
+      {
+        "path": "lib/pop3.c",
+        "blob": "9ebe7ce4bffdd791340bd1f4cdedd2b057eea0d5",
+        "sha256": "f54649c29dae9c60adac09cf28eb6dbfdde0e2b49aab5bee9e54a4b032bcf751",
+        "bytes": 48563,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-f54649c29dae9c60adac09cf28eb6dbfdde0e2b49aab5bee9e54a4b032bcf751",
+        "rename": false
+      },
+      {
+        "path": "lib/progress.c",
+        "blob": "b6322461d54466e76e4347dffd0c7c34b7dd7453",
+        "sha256": "188575c74d4d08f0c4eebc2844b767dcb08eb638a4d015e9f2a14871b61d6b8c",
+        "bytes": 23119,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-188575c74d4d08f0c4eebc2844b767dcb08eb638a4d015e9f2a14871b61d6b8c",
+        "rename": false
+      },
+      {
+        "path": "lib/protocol.c",
+        "blob": "8d57c058c6b7c4147e1f4bad0dde3fcaa1f44707",
+        "sha256": "dc91c12e0e98446bcc4068b15aa79cf2a947a73fa3ae3a906aa0f4a3a094a379",
+        "bytes": 16863,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-dc91c12e0e98446bcc4068b15aa79cf2a947a73fa3ae3a906aa0f4a3a094a379",
+        "rename": false
+      },
+      {
+        "path": "lib/protocol.h",
+        "blob": "031bb834e417a3d08abc013f2371cd4424d1b584",
+        "sha256": "c6c50628e234639c5cb47fc7809de77325dc425e39ef644b6deb6086abfa7e9d",
+        "bytes": 13270,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c6c50628e234639c5cb47fc7809de77325dc425e39ef644b6deb6086abfa7e9d",
+        "rename": false
+      },
+      {
+        "path": "lib/proxy.c",
+        "blob": "b69d89a2ce0a442e1f09d3daa0582e76115d1094",
+        "sha256": "071a11f064c7a43bded67f61d214b800f14687723c160f5f28af8a6ee33408da",
+        "bytes": 20217,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-071a11f064c7a43bded67f61d214b800f14687723c160f5f28af8a6ee33408da",
+        "rename": false
+      },
+      {
+        "path": "lib/rand.c",
+        "blob": "d0527aa3c0320735529fb8ab2d3dd7b78e929ec5",
+        "sha256": "c7ff8ca501cc0ce483d131e9957ee6006e8b44128aa53d8db20377837015dd8e",
+        "bytes": 6087,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c7ff8ca501cc0ce483d131e9957ee6006e8b44128aa53d8db20377837015dd8e",
+        "rename": false
+      },
+      {
+        "path": "lib/ratelimit.h",
+        "blob": "3548f55608ff0e886c962e6b9d36f923047f3fdb",
+        "sha256": "6079150bd1cb6fa60ea75881331ef8c0e852d6afd2c8b5aa66db4ef9b4e9a8e4",
+        "bytes": 4801,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6079150bd1cb6fa60ea75881331ef8c0e852d6afd2c8b5aa66db4ef9b4e9a8e4",
+        "rename": false
+      },
+      {
+        "path": "lib/request.c",
+        "blob": "56dd2c4a15c9c00d591f92888c63bfc52d755c17",
+        "sha256": "61a778c0c0a82ab56b9cc0da68361dc344ad7c9fb70d577205c5242a62dd2388",
+        "bytes": 14427,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-61a778c0c0a82ab56b9cc0da68361dc344ad7c9fb70d577205c5242a62dd2388",
+        "rename": false
+      },
+      {
+        "path": "lib/request.h",
+        "blob": "ec127cb82e1b49abda0af33cbf0905707f814136",
+        "sha256": "6fcfae271ad6a43502d9efa88a0c7174927415670219daed1672a39861238006",
+        "bytes": 10700,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6fcfae271ad6a43502d9efa88a0c7174927415670219daed1672a39861238006",
+        "rename": false
+      },
+      {
+        "path": "lib/rtsp.c",
+        "blob": "bc8d32622a9584342aeeb080e0990b45e93b70c5",
+        "sha256": "7067008ad383b1833776bba76e600e1bb9aa0bf805e03cc856bb60ceee69e496",
+        "bytes": 33231,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7067008ad383b1833776bba76e600e1bb9aa0bf805e03cc856bb60ceee69e496",
+        "rename": false
+      },
+      {
+        "path": "lib/select.c",
+        "blob": "76b56bc0426b2b1abd6ad3fc5ff3e87f974abc1e",
+        "sha256": "9b6ae377f7a941d7021dc857adf705e020cf5b6a1b50917e0470db5cffbf2521",
+        "bytes": 20939,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-9b6ae377f7a941d7021dc857adf705e020cf5b6a1b50917e0470db5cffbf2521",
+        "rename": false
+      },
+      {
+        "path": "lib/select.h",
+        "blob": "8fe519aee6612134879a87d468c7401e70e75dcc",
+        "sha256": "2f66143758305474cd350544c40db3619a8012fb1633198b79d64e2c3949542d",
+        "bytes": 7817,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2f66143758305474cd350544c40db3619a8012fb1633198b79d64e2c3949542d",
+        "rename": false
+      },
+      {
+        "path": "lib/sendf.c",
+        "blob": "78cda23cfec65013432f3efca043d0656f9a8310",
+        "sha256": "a90b8248d6108eb77c5932becb98575f884981614a5492096d6d3397c2cd7d3f",
+        "bytes": 40746,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a90b8248d6108eb77c5932becb98575f884981614a5492096d6d3397c2cd7d3f",
+        "rename": false
+      },
+      {
+        "path": "lib/sendf.h",
+        "blob": "9863c5b0dcaa71d6ce50f348f95c4a49324b989d",
+        "sha256": "16d1af96ab7c52df2c04533d49f404fc3be3fcb7442b0450dd1171d718c79d7c",
+        "bytes": 17069,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-16d1af96ab7c52df2c04533d49f404fc3be3fcb7442b0450dd1171d718c79d7c",
+        "rename": false
+      },
+      {
+        "path": "lib/setopt.c",
+        "blob": "427cce07af39576fcd8ba8b56d0a131f5169a354",
+        "sha256": "61b5a64a8016c92cace2a84f0df4c7377a76bbb0cc0ff23a8493c3be8fa83395",
+        "bytes": 85751,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-61b5a64a8016c92cace2a84f0df4c7377a76bbb0cc0ff23a8493c3be8fa83395",
+        "rename": false
+      },
+      {
+        "path": "lib/setup-vms.h",
+        "blob": "35d12f0b42b38d66ae38ef33b66cbb6b87e6f33e",
+        "sha256": "073784f8d8df866e973601c23adb8809a2ce9170d02138c96ba0337664068a76",
+        "bytes": 15165,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-073784f8d8df866e973601c23adb8809a2ce9170d02138c96ba0337664068a76",
+        "rename": false
+      },
+      {
+        "path": "lib/sha256.c",
+        "blob": "e2278d36641322c6eef8e48ebe8731dcf9a65520",
+        "sha256": "309a21e36afd1fbcc853413628961b708f1a4bc01a11fc7a07668890358d3e8b",
+        "bytes": 15031,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-309a21e36afd1fbcc853413628961b708f1a4bc01a11fc7a07668890358d3e8b",
+        "rename": false
+      },
+      {
+        "path": "lib/smb.c",
+        "blob": "4299190ff57779c0cc611bc26f8f62692218883f",
+        "sha256": "93012432d420aba30023ccd20c5cdbbd67fa8ffad102b4448222f42b45285fa5",
+        "bytes": 35478,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-93012432d420aba30023ccd20c5cdbbd67fa8ffad102b4448222f42b45285fa5",
+        "rename": false
+      },
+      {
+        "path": "lib/smtp.c",
+        "blob": "616fa8c00f052291083290a9375bf11b4e3d22ae",
+        "sha256": "d2880f5538481f99e9c041410fbdb796b67d46feaa7c877c5090e84bbc76fc35",
+        "bytes": 61392,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-d2880f5538481f99e9c041410fbdb796b67d46feaa7c877c5090e84bbc76fc35",
+        "rename": false
+      },
+      {
+        "path": "lib/socketpair.c",
+        "blob": "39a0e319b0f4d81c1dd1d40e334e3d37ea5952ee",
+        "sha256": "e42e266c45093d4a10fe78a9e5d91ada97579ae8aaf6810a192dcc8d91887ca9",
+        "bytes": 8743,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e42e266c45093d4a10fe78a9e5d91ada97579ae8aaf6810a192dcc8d91887ca9",
+        "rename": false
+      },
+      {
+        "path": "lib/socks.c",
+        "blob": "67810d3fca9ffc93debda28f2e11b81e09b23843",
+        "sha256": "bc1167d8189aac8bb20daa0a58cbaf1c20b5def598b055b21f7dcc6e95f5def1",
+        "bytes": 41397,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-bc1167d8189aac8bb20daa0a58cbaf1c20b5def598b055b21f7dcc6e95f5def1",
+        "rename": false
+      },
+      {
+        "path": "lib/socks_gssapi.c",
+        "blob": "c1cfba5b71892154b35187bdbb78e5b4b37d5dd3",
+        "sha256": "50a8e9580e5ea9ac94e64e873ff3b32c6cc03a7a45986e42435c3c67b59fe840",
+        "bytes": 22532,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-50a8e9580e5ea9ac94e64e873ff3b32c6cc03a7a45986e42435c3c67b59fe840",
+        "rename": false
+      },
+      {
+        "path": "lib/socks_sspi.c",
+        "blob": "4474180e7b848b5c56640a653cf191ecf9049151",
+        "sha256": "9c6c396d869499781eed2129b699eb4cf1e6d67d84eef80309d989d0f201b148",
+        "bytes": 18390,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-9c6c396d869499781eed2129b699eb4cf1e6d67d84eef80309d989d0f201b148",
+        "rename": false
+      },
+      {
+        "path": "lib/splay.c",
+        "blob": "ddab7a4d6e2cfabc69e686311b9784921a814f24",
+        "sha256": "4450561e340013e9dedbcee92270978ca68ee577cb16bc92e346dfa5bb5851de",
+        "bytes": 7902,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-4450561e340013e9dedbcee92270978ca68ee577cb16bc92e346dfa5bb5851de",
+        "rename": false
+      },
+      {
+        "path": "lib/strerror.c",
+        "blob": "6fc801dc612864d03a5662293fdfdd96ea6f138c",
+        "sha256": "65ec1d07ea02d990852a2401af674cf7758139d5d619799b161415c21f6e209f",
+        "bytes": 17982,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-65ec1d07ea02d990852a2401af674cf7758139d5d619799b161415c21f6e209f",
+        "rename": false
+      },
+      {
+        "path": "lib/telnet.c",
+        "blob": "d135477c2064a52dbf4346c4428b3710f327f45d",
+        "sha256": "735d2b669dcfddea7e7e4587c375733d9f6262109d4925d37895793d7625442a",
+        "bytes": 44319,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-735d2b669dcfddea7e7e4587c375733d9f6262109d4925d37895793d7625442a",
+        "rename": false
+      },
+      {
+        "path": "lib/tftp.c",
+        "blob": "c101edebedba0a09b3c9d5b74cba83da07b28f8c",
+        "sha256": "b4436f54649fd1b11cc3a143dc4c129d030dd617d4427ac1025436bd7c08b1b9",
+        "bytes": 40521,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b4436f54649fd1b11cc3a143dc4c129d030dd617d4427ac1025436bd7c08b1b9",
+        "rename": false
+      },
+      {
+        "path": "lib/thrdpool.c",
+        "blob": "51fabf04a6655ca96404cdbff55e3a5e217c5972",
+        "sha256": "ae403ba7886d697acd0df73fbafcc9a91424946424531e3bb65312ea667fd612",
+        "bytes": 14173,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ae403ba7886d697acd0df73fbafcc9a91424946424531e3bb65312ea667fd612",
+        "rename": false
+      },
+      {
+        "path": "lib/thrdpool.h",
+        "blob": "cc81fb6fcba511d94c3b7439edb7162a4cb58b47",
+        "sha256": "5c8dd64a6a9d06643a197d62016cf4ce8e43deb0090daa6a300513fdce9174b1",
+        "bytes": 4649,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-5c8dd64a6a9d06643a197d62016cf4ce8e43deb0090daa6a300513fdce9174b1",
+        "rename": false
+      },
+      {
+        "path": "lib/thrdqueue.h",
+        "blob": "0d84f6f6f1440159c585b443eb3e68bed8897fb9",
+        "sha256": "6a2516bb19e31fe9b5374d7f405ec56c8febff34ffb5090fbb75bf4a1794e585",
+        "bytes": 5161,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6a2516bb19e31fe9b5374d7f405ec56c8febff34ffb5090fbb75bf4a1794e585",
+        "rename": false
+      },
+      {
+        "path": "lib/transfer.c",
+        "blob": "3a7b6bc1360f48a2b653a850a075b0833d5a10d6",
+        "sha256": "e7bdb5eb15fe919a3c20c6340ea3b8a4c5c3c6f7f991513d5d4ed3f231a5261d",
+        "bytes": 29335,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e7bdb5eb15fe919a3c20c6340ea3b8a4c5c3c6f7f991513d5d4ed3f231a5261d",
+        "rename": false
+      },
+      {
+        "path": "lib/transfer.h",
+        "blob": "9bdc93f3ed420ba8c6aac1e1d6f8c18c7615491e",
+        "sha256": "4818c1643e4a2d3c04e91b72a8efd1e1a23ebcf6dee72735c6356c3da9dbcfd9",
+        "bytes": 5957,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-4818c1643e4a2d3c04e91b72a8efd1e1a23ebcf6dee72735c6356c3da9dbcfd9",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-bset.c",
+        "blob": "55aedb234b05e026e3c900783b17f931cde151a8",
+        "sha256": "40f70c7a62e67fb6e0e1455ee2306c74db1302369ecd37240ccd1923a65514c8",
+        "bytes": 6630,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-40f70c7a62e67fb6e0e1455ee2306c74db1302369ecd37240ccd1923a65514c8",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-bset.h",
+        "blob": "ce0450c53ca934385c814caa6df728fb130cd1da",
+        "sha256": "ffa287706f438eef72053fa2ccaac1cb04c1cbe69b4d62f393a07a452be83a21",
+        "bytes": 4122,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ffa287706f438eef72053fa2ccaac1cb04c1cbe69b4d62f393a07a452be83a21",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-hash.c",
+        "blob": "c37448fd11302a597bcaa179074e424aff00055d",
+        "sha256": "41c2bf264288a59692bd8568bd813b9ba84a196450df42c7a720b6f7bbe756d9",
+        "bytes": 5960,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-41c2bf264288a59692bd8568bd813b9ba84a196450df42c7a720b6f7bbe756d9",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-spbset.c",
+        "blob": "66b0fcb6708cb9a59cc7963ced9ed64536e93399",
+        "sha256": "b29d16fcfcfcd73af22d00c1781fda5599e8da40cba5f6ff04918fc7556cbf7c",
+        "bytes": 8822,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b29d16fcfcfcd73af22d00c1781fda5599e8da40cba5f6ff04918fc7556cbf7c",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-table.c",
+        "blob": "addd2c9cb2e1fe58664380c0bc23f2165be53189",
+        "sha256": "bbd67801b34d0bf53bf10944712b083ed3bea18464f470fc4877ae7d678d77b1",
+        "bytes": 5531,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-bbd67801b34d0bf53bf10944712b083ed3bea18464f470fc4877ae7d678d77b1",
+        "rename": false
+      },
+      {
+        "path": "lib/url.c",
+        "blob": "a77309d372ab34c0156ad093dd77ed7cfb3d26cb",
+        "sha256": "96f85495700ab305fe1a9b69fce5d89725677abc1903359b0701baf96279b2f8",
+        "bytes": 81189,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-96f85495700ab305fe1a9b69fce5d89725677abc1903359b0701baf96279b2f8",
+        "rename": false
+      },
+      {
+        "path": "lib/urlapi.c",
+        "blob": "1e61fbcae57d2aa99251b0b09013dcdd186c02aa",
+        "sha256": "ce49b70fa9e2de663aba713eb11331c62c822046f551e0b2d5852ad840d67669",
+        "bytes": 60373,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ce49b70fa9e2de663aba713eb11331c62c822046f551e0b2d5852ad840d67669",
+        "rename": false
+      },
+      {
+        "path": "lib/urldata.h",
+        "blob": "2b8712f8ca691c32a0f3dcf426c6f9e2442352cb",
+        "sha256": "d47e3a3f09ee8db3fb54a1696e0e63831c395423d75da78ffdc706c34cb28269",
+        "bytes": 52857,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-d47e3a3f09ee8db3fb54a1696e0e63831c395423d75da78ffdc706c34cb28269",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/digest.c",
+        "blob": "683933a953b6e6de9f75990ecb757e22b5357585",
+        "sha256": "5c9b28fd1ff1b4761ad195442c7aa95d95ddead0f60906ccc436d767f7b3da79",
+        "bytes": 33193,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-5c9b28fd1ff1b4761ad195442c7aa95d95ddead0f60906ccc436d767f7b3da79",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/digest_sspi.c",
+        "blob": "c9b1432830a13014eef60eb68537bfa62c4f01d8",
+        "sha256": "66c88e2a5a3467e5d97911998ed1c29beb0f392847e24cedc2680aed309995a9",
+        "bytes": 20343,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-66c88e2a5a3467e5d97911998ed1c29beb0f392847e24cedc2680aed309995a9",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/krb5_gssapi.c",
+        "blob": "6d9a125177430e169b38e018d91f56ccbd40d543",
+        "sha256": "1fe7b5c28a05bd8e1160ad1b3a6a4a695aceb728638f83fe6f35430e23ffff18",
+        "bytes": 10918,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-1fe7b5c28a05bd8e1160ad1b3a6a4a695aceb728638f83fe6f35430e23ffff18",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/krb5_sspi.c",
+        "blob": "543a6fe284bc0857812b8d7b85275d8255606100",
+        "sha256": "dd477c383ec800d1c498245848ddcb34a9e83e20c3634addd260d48b500da481",
+        "bytes": 15129,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-dd477c383ec800d1c498245848ddcb34a9e83e20c3634addd260d48b500da481",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/ntlm.c",
+        "blob": "3f1ffb50ce7a1ccba5dc0aacaf0f62719022cb26",
+        "sha256": "8ec8a8772a92a645c5f2023076c6ee48875bf7e1d96370dc541a9e26f6e3183c",
+        "bytes": 30008,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-8ec8a8772a92a645c5f2023076c6ee48875bf7e1d96370dc541a9e26f6e3183c",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/ntlm_sspi.c",
+        "blob": "2e98e86e5f3d70953e1ab998e0008c88937b0d12",
+        "sha256": "5c568ae219af255f12ab6d6e389253fe307c18a4e7acfe8b7eba4bcc043eeca5",
+        "bytes": 11850,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-5c568ae219af255f12ab6d6e389253fe307c18a4e7acfe8b7eba4bcc043eeca5",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/spnego_gssapi.c",
+        "blob": "b2bc28fb3fa7c965af75b2e129a770cd5e27b28e",
+        "sha256": "f9a22bc7cd6c119a951c753fa4f628673a7ab6187f85e70790372ab1f71163a0",
+        "bytes": 12581,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-f9a22bc7cd6c119a951c753fa4f628673a7ab6187f85e70790372ab1f71163a0",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/spnego_sspi.c",
+        "blob": "da9d7b023b952052a74d09d13fbe235375e0b8a0",
+        "sha256": "1792926e177565cbf55e4ed026dc477fb8adad16b6b175a812a25b8edc3f3f62",
+        "bytes": 12616,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-1792926e177565cbf55e4ed026dc477fb8adad16b6b175a812a25b8edc3f3f62",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/vauth.c",
+        "blob": "3259556e5f780f634e93bbc19611e696a7ecaf94",
+        "sha256": "f5da938246241c12c93652535af68c499b3259180993729d24789897a7c751e6",
+        "bytes": 7295,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-f5da938246241c12c93652535af68c499b3259180993729d24789897a7c751e6",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/vauth.h",
+        "blob": "f8ec563e92bbe367ab5827a7c21b259110a99418",
+        "sha256": "944de94d1fabff20fdb3ba940cd8d527059f4fdeee7983c88162748a1070c371",
+        "bytes": 12600,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-944de94d1fabff20fdb3ba940cd8d527059f4fdeee7983c88162748a1070c371",
+        "rename": false
+      },
+      {
+        "path": "lib/version.c",
+        "blob": "c4cdde6377bb62871e3defe750e82e4a271855aa",
+        "sha256": "8ee02c1f085cc568441a0b1da2788ce2fb01438f19982bad57a2f17569b5b62d",
+        "bytes": 17173,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-8ee02c1f085cc568441a0b1da2788ce2fb01438f19982bad57a2f17569b5b62d",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/capsule.c",
+        "blob": "4bbdae3ace44bf2389ac9f39d06f2b3823c899ac",
+        "sha256": "2f5d655305460273dee5b68439fbd64c9314dd20f58a29ff83472a9801ef447e",
+        "bytes": 8493,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2f5d655305460273dee5b68439fbd64c9314dd20f58a29ff83472a9801ef447e",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-capsule.c",
+        "blob": "3ff7827bba93b503bb60e0a066dba6f694592c76",
+        "sha256": "3a17709296ec805cccfb547b210b2a437038b1be4816ef8df8950d120921d947",
+        "bytes": 8283,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3a17709296ec805cccfb547b210b2a437038b1be4816ef8df8950d120921d947",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2-cmn.c",
+        "blob": "ea214ff8b06b73ba31c4508c1602ffe6daf274c2",
+        "sha256": "3ae641f29774ede9289b006d45f0d82236081cb2ccd37908cd928c3f03db98e8",
+        "bytes": 64928,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3ae641f29774ede9289b006d45f0d82236081cb2ccd37908cd928c3f03db98e8",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2-cmn.h",
+        "blob": "88554edfb6d303118c8275b79b8f01d274bd6328",
+        "sha256": "2c76ed356b1b904032c7349e37158380102aa6c100af6d0df1dff72537387c2e",
+        "bytes": 9929,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2c76ed356b1b904032c7349e37158380102aa6c100af6d0df1dff72537387c2e",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2-proxy.c",
+        "blob": "f5c967c5b1e4c8acaf7a94beb3057a6d0cedea3d",
+        "sha256": "2e4354ecbc3bbe74bc2f9ceb6d5ce341c450f5e8066ec2cdf75c9994c6c879b1",
+        "bytes": 42212,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-2e4354ecbc3bbe74bc2f9ceb6d5ce341c450f5e8066ec2cdf75c9994c6c879b1",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2.c",
+        "blob": "4d5c122183fb26028b0b42d41b042f1a02bca2d8",
+        "sha256": "7b3e4836a88df668f735864a6168c76764964be1d73ae8b112eccfe04cb822b5",
+        "bytes": 37669,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-7b3e4836a88df668f735864a6168c76764964be1d73ae8b112eccfe04cb822b5",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-quiche.c",
+        "blob": "bfc68adf14ff358e16196487c69bdbda03191720",
+        "sha256": "9eb8ad9ba19881b3b84dbd7d9de411fc2780908d4829dc9e86c3f9b2ca546a8b",
+        "bytes": 52888,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-9eb8ad9ba19881b3b84dbd7d9de411fc2780908d4829dc9e86c3f9b2ca546a8b",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/vquic-tls.c",
+        "blob": "58f139306a3de2de15f472f5698893b57322a239",
+        "sha256": "c36cf5d1e29d34ada28c95b8674c9131ba3a74b5fd4ca7624fd01980030d443b",
+        "bytes": 7954,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c36cf5d1e29d34ada28c95b8674c9131ba3a74b5fd4ca7624fd01980030d443b",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/vquic-tls.h",
+        "blob": "e8d2418b0611ab4a9ee990d2db0434d9274c03fe",
+        "sha256": "a241f73d848b2928c0845cda439b2ecbec57a053a9c5579b5f3ed4409c425026",
+        "bytes": 5019,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a241f73d848b2928c0845cda439b2ecbec57a053a9c5579b5f3ed4409c425026",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/vquic.c",
+        "blob": "3844f4e88a591a692497927a82622fcfc8d27fae",
+        "sha256": "71275bfc02e66a5776f4ada098b79ca4ae044482a2fd208f62af83b19cc0a288",
+        "bytes": 38372,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-71275bfc02e66a5776f4ada098b79ca4ae044482a2fd208f62af83b19cc0a288",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/libssh.c",
+        "blob": "f1a206ba2d1d37024827f2978db5c27471c87526",
+        "sha256": "56d041c8104e19661db50e32f6051e7be06b239e05783a1b5e86dd1042f8adf2",
+        "bytes": 94632,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-56d041c8104e19661db50e32f6051e7be06b239e05783a1b5e86dd1042f8adf2",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/libssh2.c",
+        "blob": "940c678358059086f01c89cafe42e32bb3abd07d",
+        "sha256": "c1eca87d70de60ca253d55e7ad09488ddef1149471d70c4d88ad3e2bee6341e3",
+        "bytes": 123499,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-c1eca87d70de60ca253d55e7ad09488ddef1149471d70c4d88ad3e2bee6341e3",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/ssh.h",
+        "blob": "a299c3c4764cf21bbd2e3a17706cd99d04bce528",
+        "sha256": "a1ef4d387f756786189817e0567fc3e80e37bd4c7acd939ee03e0231c73a99e0",
+        "bytes": 8885,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a1ef4d387f756786189817e0567fc3e80e37bd4c7acd939ee03e0231c73a99e0",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/vssh.c",
+        "blob": "ac021718290788476150ec458f22f7ff52a00846",
+        "sha256": "b3979b21fa4707ad3bc8a098500f5240279b970504856342b009a5cd8555ad68",
+        "bytes": 13141,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b3979b21fa4707ad3bc8a098500f5240279b970504856342b009a5cd8555ad68",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/apple.c",
+        "blob": "0535ca00c600e1c4fa3e65f77a6ddd37e0b733c4",
+        "sha256": "83d69ba1d6d7825ef048d423343097474de2f98ce6d3d348248f06cb1e6b0292",
+        "bytes": 9299,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-83d69ba1d6d7825ef048d423343097474de2f98ce6d3d348248f06cb1e6b0292",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/cipher_suite.c",
+        "blob": "2c6a0c02d021e3cdc46cbb669947e1b88df51921",
+        "sha256": "aaf81940f6026d3b048ad8a315d484db46c3bcfbd0729c95eaa9e1565dd01af1",
+        "bytes": 28737,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-aaf81940f6026d3b048ad8a315d484db46c3bcfbd0729c95eaa9e1565dd01af1",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/gtls.c",
+        "blob": "92607b1135cd2baa4e459e5731284f125b792f3c",
+        "sha256": "8ba4cb6d04fceafeb30fc0bb208087dbd1b77db57158d3c98f9ebb1a1df94fe8",
+        "bytes": 74340,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-8ba4cb6d04fceafeb30fc0bb208087dbd1b77db57158d3c98f9ebb1a1df94fe8",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/hostcheck.c",
+        "blob": "ad09b8319413891c9065116c7bb8a2d871a8caa5",
+        "sha256": "74161ea9d04b39bff8ec7548e831fd9c66af3a2f731629939944a4e7bb2e7df3",
+        "bytes": 4245,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-74161ea9d04b39bff8ec7548e831fd9c66af3a2f731629939944a4e7bb2e7df3",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/openssl.c",
+        "blob": "12903038f1769e022d488778cc72c6c975cfae8f",
+        "sha256": "32f35c3f96df0b4a414a1147d9719d9d5fc8db7c2ab5bb748cd336d2139c2392",
+        "bytes": 172843,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-32f35c3f96df0b4a414a1147d9719d9d5fc8db7c2ab5bb748cd336d2139c2392",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/openssl.h",
+        "blob": "dfac78c21e57b34cd28b78f2ede57734c38963a3",
+        "sha256": "3b76b5f9301e775faf287e30d71eb550488385a0de876c108e9fa35452ca6291",
+        "bytes": 7911,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-3b76b5f9301e775faf287e30d71eb550488385a0de876c108e9fa35452ca6291",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/rustls.c",
+        "blob": "950f17021239f7248933ef77aa67fc167f132dd5",
+        "sha256": "e8bffdfdff99abf36a5347dd3110f5269480e6293f30b2428d87dd1bdcd0ad24",
+        "bytes": 45849,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e8bffdfdff99abf36a5347dd3110f5269480e6293f30b2428d87dd1bdcd0ad24",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/schannel.c",
+        "blob": "88d7ccec88f0d907c63a25684c98a1f7399ec95d",
+        "sha256": "a77843d6e0df3d5a3d499908e54bae04f9e5201df900b36f13b0f926307ce876",
+        "bytes": 100388,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-a77843d6e0df3d5a3d499908e54bae04f9e5201df900b36f13b0f926307ce876",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/schannel_verify.c",
+        "blob": "6e55c9b839ba1e38c30bd38ae641e87f98951104",
+        "sha256": "b2ceaa8d3db5804c244768176e13af3d3be22b9358c303a2d5b4fb94407db173",
+        "bytes": 29065,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b2ceaa8d3db5804c244768176e13af3d3be22b9358c303a2d5b4fb94407db173",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls.c",
+        "blob": "952c5e5e711801f0d77e4371a9b1a7795923e787",
+        "sha256": "ab2677349991e079509ee857a057a215f0dee64fc2cc0f228c6b4df3dfc87eef",
+        "bytes": 51185,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-ab2677349991e079509ee857a057a215f0dee64fc2cc0f228c6b4df3dfc87eef",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls.h",
+        "blob": "96cb7d15ed531587a0dc1daae31d520dfd582e9b",
+        "sha256": "dc35b6ecb7c37562abdcfde72b0d1bb258afe1d310b96fe2d26790eecc158312",
+        "bytes": 9605,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-dc35b6ecb7c37562abdcfde72b0d1bb258afe1d310b96fe2d26790eecc158312",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_config.c",
+        "blob": "252c5ad885ce51f086947397d2e2afe09336f680",
+        "sha256": "b05830a8512a22efda545c3c420c5783b196417120fce9b90737df3de933d36b",
+        "bytes": 14550,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-b05830a8512a22efda545c3c420c5783b196417120fce9b90737df3de933d36b",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_config.h",
+        "blob": "4372743fa2f7ced32ac5646bf422b234e5054a76",
+        "sha256": "e3ff31444a75ba1d117b4b3f473c9acb533d617d92dfb2502844afa881fcedd1",
+        "bytes": 5256,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e3ff31444a75ba1d117b4b3f473c9acb533d617d92dfb2502844afa881fcedd1",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_scache.c",
+        "blob": "3a4c467699a932e58a1372e123dd4276418aa840",
+        "sha256": "54a6d97d99df22aaa8b46f7feb51943000efd69d03a20fda2070dc27350637b3",
+        "bytes": 41169,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-54a6d97d99df22aaa8b46f7feb51943000efd69d03a20fda2070dc27350637b3",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_scache.h",
+        "blob": "c9f35e800f620ce181688752754442e432c88c96",
+        "sha256": "9f945d43c5b0f2e58362e4670bf59355bcb21f22d19d918805d38497378ab423",
+        "bytes": 9869,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-9f945d43c5b0f2e58362e4670bf59355bcb21f22d19d918805d38497378ab423",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_spack.c",
+        "blob": "d8e51c4fd118a4c6dfe4b70e667aebc36326a1c2",
+        "sha256": "18eddb2f573b29c4494905724a479dac465357df186765750072c92be2e39fbd",
+        "bytes": 9139,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-18eddb2f573b29c4494905724a479dac465357df186765750072c92be2e39fbd",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/wolfssl.c",
+        "blob": "9fe0dc1c884ad6208258fbfb18a8d2beff7172d7",
+        "sha256": "352da55cf2f9644669ee864b5244ce9315bc78d6cdba4ddf3d9ee60c386ed2e7",
+        "bytes": 73694,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-352da55cf2f9644669ee864b5244ce9315bc78d6cdba4ddf3d9ee60c386ed2e7",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/x509asn1.c",
+        "blob": "4c5dac3e8b8344fd7bd12d798b2f777fa8f5776f",
+        "sha256": "36cb001e262e395617a106bd0c7260466a153d25e2e15d34c8f181d1e01fe741",
+        "bytes": 35473,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-36cb001e262e395617a106bd0c7260466a153d25e2e15d34c8f181d1e01fe741",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/x509asn1.h",
+        "blob": "dda55ac77fcc311abfcf594cf8bc5705f2daf1b4",
+        "sha256": "6fafc6ee4b5b67445b19b2ed115c594a89c4f71e77062d8e5c58bf4038a1e4b6",
+        "bytes": 4521,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-6fafc6ee4b5b67445b19b2ed115c594a89c4f71e77062d8e5c58bf4038a1e4b6",
+        "rename": false
+      },
+      {
+        "path": "lib/ws.c",
+        "blob": "46f4505a6a11fd2436cbfa2127f17eb07b115e77",
+        "sha256": "e50fb9d449f409f199c1419cf244d781451f671306d833f19a5dbc55feba9455",
+        "bytes": 64909,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/parent-e50fb9d449f409f199c1419cf244d781451f671306d833f19a5dbc55feba9455",
+        "rename": false
+      }
+    ]
+  },
+  "target": {
+    "url": "https://codeload.github.com/curl/curl/tar.gz/69a224d6b48edb43df29cb69881ca8edc90f1527",
+    "commit": "69a224d6b48edb43df29cb69881ca8edc90f1527",
+    "archive_sha256": "fccad5ef212cc56f0956696b32e31efa2267bccec288c6017826265ce3f9ac69",
+    "archive_bytes": 3641578,
+    "files": [
+      {
+        "path": "lib/altsvc.c",
+        "blob": "11c75d45dfd3252ca755c34f6c7b6e29886418e7",
+        "sha256": "1517aa2144d287017768a473aa7616c4681a9cf5c9b9ae8d1b41a3e107dd5993",
+        "bytes": 21407,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-1517aa2144d287017768a473aa7616c4681a9cf5c9b9ae8d1b41a3e107dd5993",
+        "rename": false
+      },
+      {
+        "path": "lib/amigaos.c",
+        "blob": "3f615651838f66dbf61ee02685d7f9f67277efc5",
+        "sha256": "2d6b5ef66a7b90f4ca860884573580d488a1da18541e1737253f7dcbce6e15a6",
+        "bytes": 6289,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2d6b5ef66a7b90f4ca860884573580d488a1da18541e1737253f7dcbce6e15a6",
+        "rename": false
+      },
+      {
+        "path": "lib/api.c",
+        "blob": "93035029783370c5b3ab9d5ec90d6f6c32f086c7",
+        "sha256": "a0e7601664a7b94d816c41dd0975f55ad827baed612026ba25703d3813ee130c",
+        "bytes": 14430,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a0e7601664a7b94d816c41dd0975f55ad827baed612026ba25703d3813ee130c",
+        "rename": false
+      },
+      {
+        "path": "lib/api.h",
+        "blob": "c6810a392ebb0ff8f33c38c40131f72a243503d4",
+        "sha256": "2713f858043377b737d24de3ba02901ad556015a2611b0a842cb10d27497db30",
+        "bytes": 6561,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2713f858043377b737d24de3ba02901ad556015a2611b0a842cb10d27497db30",
+        "rename": false
+      },
+      {
+        "path": "lib/bufq.c",
+        "blob": "750d86888f381586bfabd8ef60d9900ac120a190",
+        "sha256": "92d514d01af47642547c484068d7b538d6fbed4a6ebdfe5dad87e40d4d12a6c2",
+        "bytes": 15150,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-92d514d01af47642547c484068d7b538d6fbed4a6ebdfe5dad87e40d4d12a6c2",
+        "rename": false
+      },
+      {
+        "path": "lib/bufq.h",
+        "blob": "c53749d84e3653dd0cb500d6b97c775a5d3e2df8",
+        "sha256": "b2720e80e701795a2db29d8030f40c054fa7e765f7ea6d13f14d4c89f5411afc",
+        "bytes": 9841,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b2720e80e701795a2db29d8030f40c054fa7e765f7ea6d13f14d4c89f5411afc",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-h1-proxy.c",
+        "blob": "b425249588642f937a96bf62d5c508e85321cff1",
+        "sha256": "b6ce8a2f481c6f0b16d8d5f3e80487674ae34bf497c46286b145f4eb46f43e3c",
+        "bytes": 30874,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b6ce8a2f481c6f0b16d8d5f3e80487674ae34bf497c46286b145f4eb46f43e3c",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-h2-proxy.c",
+        "blob": "86e04fc0ec145775a71cd13c2a32228e647543c3",
+        "sha256": "6410e6ce537a20a80a137cba60bdf435cddf6879b9d529fe4d95e27fba3f58d6",
+        "bytes": 45849,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6410e6ce537a20a80a137cba60bdf435cddf6879b9d529fe4d95e27fba3f58d6",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-haproxy.c",
+        "blob": "16ee25066c0e932745c5bc1cebf6428e3a5d495d",
+        "sha256": "c9c248b808a87b4662aeeb4a46fc3cd76cdb3f7d7323c6da5f99422895a7b689",
+        "bytes": 6658,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c9c248b808a87b4662aeeb4a46fc3cd76cdb3f7d7323c6da5f99422895a7b689",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-https-connect.c",
+        "blob": "e1a97097ac269430cc4c6f32bea73eb5bcc1f22a",
+        "sha256": "42c4dde41fc0f93c0487438286f8c3ea8b7d5042a5116f6709cbfe52c9efb6a8",
+        "bytes": 23575,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-42c4dde41fc0f93c0487438286f8c3ea8b7d5042a5116f6709cbfe52c9efb6a8",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-ip-happy.c",
+        "blob": "c9c65bacb7171feed30d67de2dcb53ddf5289e2f",
+        "sha256": "a5f003c0bc0342edce657d06dc0ab41b57a763d1382f1f13aa476520bb7c7ad9",
+        "bytes": 31903,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a5f003c0bc0342edce657d06dc0ab41b57a763d1382f1f13aa476520bb7c7ad9",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-setup.c",
+        "blob": "7699ef5dfea3a44b6d37145f86c612350ccb101e",
+        "sha256": "479e7a18e2f8e5c93fcc31285627cae2ba6f0700a310038a8b842b134ca5f4c2",
+        "bytes": 14926,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-479e7a18e2f8e5c93fcc31285627cae2ba6f0700a310038a8b842b134ca5f4c2",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-socket.c",
+        "blob": "9c65963ce3d4b6d687c1fb1aa14c5bf5a1e4b312",
+        "sha256": "ce91b19e848d4b877fb5710750b9b854a267f468fda29b1547e07c66e8b6a1c5",
+        "bytes": 73211,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ce91b19e848d4b877fb5710750b9b854a267f468fda29b1547e07c66e8b6a1c5",
+        "rename": false
+      },
+      {
+        "path": "lib/cf-socket.h",
+        "blob": "37ddc02576b3e3cabaf671603f3d05a172e2b0b5",
+        "sha256": "808ecfff00049a7499995b55e20a322accd6c02544a083ddbd841fe4f01f8991",
+        "bytes": 6106,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-808ecfff00049a7499995b55e20a322accd6c02544a083ddbd841fe4f01f8991",
+        "rename": false
+      },
+      {
+        "path": "lib/cfilters.c",
+        "blob": "0af8c4bede88fa25779a21b886f09a9f9e22c090",
+        "sha256": "c1ff40f3d4b0867961f4dcd134c49d47e44f1a373d726518fdb7b7b77622cfaf",
+        "bytes": 30668,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c1ff40f3d4b0867961f4dcd134c49d47e44f1a373d726518fdb7b7b77622cfaf",
+        "rename": false
+      },
+      {
+        "path": "lib/cfilters.h",
+        "blob": "cfdb5782ee7a69a26510caed3f1fa3766a0e56df",
+        "sha256": "2dde7d852926eb47bb83fbe387203c271c97747cc7438dc623925d1aba5e7ac6",
+        "bytes": 28328,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2dde7d852926eb47bb83fbe387203c271c97747cc7438dc623925d1aba5e7ac6",
+        "rename": false
+      },
+      {
+        "path": "lib/config-os400.h",
+        "blob": "8ff560c920448d9e32a98ec3159880165ed71675",
+        "sha256": "7a71a792cc5b4d90c89f86dd24ddd71ffabe91dbd08801310567c927b91951e2",
+        "bytes": 9380,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7a71a792cc5b4d90c89f86dd24ddd71ffabe91dbd08801310567c927b91951e2",
+        "rename": false
+      },
+      {
+        "path": "lib/config-win32.h",
+        "blob": "81f1e51ceed7ab56cba20e7caf220953be1857e0",
+        "sha256": "0b230f3f8b831164c6afa2624d3cfc3d59aee55b0d8dfa12be1e7b259a19fd6e",
+        "bytes": 9544,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-0b230f3f8b831164c6afa2624d3cfc3d59aee55b0d8dfa12be1e7b259a19fd6e",
+        "rename": false
+      },
+      {
+        "path": "lib/conncache.c",
+        "blob": "11ef03343557609f72ff5338c556c365a3e1b621",
+        "sha256": "29c247c59d69e341384bd033fcef9709115535c7db64daeda5fb365226d6026c",
+        "bytes": 29040,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-29c247c59d69e341384bd033fcef9709115535c7db64daeda5fb365226d6026c",
+        "rename": false
+      },
+      {
+        "path": "lib/conncache.h",
+        "blob": "4924c038b36f13486ca4f77ed25eb6a1e712b0e1",
+        "sha256": "5761c015c5d3bf155e42db2cdc9d4ce81b7982f84844c30305dff84267b40fee",
+        "bytes": 6055,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5761c015c5d3bf155e42db2cdc9d4ce81b7982f84844c30305dff84267b40fee",
+        "rename": false
+      },
+      {
+        "path": "lib/connect.c",
+        "blob": "2a6c4f767741f0de6d2807049d1beeee1c252194",
+        "sha256": "3e02857e023d7b3e2d637232bc6658c13a90161ea913e4d4a28e6c71118f7929",
+        "bytes": 14920,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3e02857e023d7b3e2d637232bc6658c13a90161ea913e4d4a28e6c71118f7929",
+        "rename": false
+      },
+      {
+        "path": "lib/connect.h",
+        "blob": "33bc1cad49a60428037bc1eaca1f71273f167ce3",
+        "sha256": "47a6b9f726914c431e46eae528f3691566cfc932b9f3f5cd52a35237575311f1",
+        "bytes": 5109,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-47a6b9f726914c431e46eae528f3691566cfc932b9f3f5cd52a35237575311f1",
+        "rename": false
+      },
+      {
+        "path": "lib/content_encoding.c",
+        "blob": "e23850783619a85f600fb73a2be01773455aa6c8",
+        "sha256": "a985157eeae819e15d02fa915f7e9225351878cffc92eb4426a82d84fdda1a03",
+        "bytes": 26055,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a985157eeae819e15d02fa915f7e9225351878cffc92eb4426a82d84fdda1a03",
+        "rename": false
+      },
+      {
+        "path": "lib/cookie.c",
+        "blob": "83baf435f118b6f6b07ffca891a1cdda64ffc764",
+        "sha256": "3cb80fff588723ee9d0e3beba8c1e59874a41224a66473591f6e63ccfe6e92f9",
+        "bytes": 48354,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3cb80fff588723ee9d0e3beba8c1e59874a41224a66473591f6e63ccfe6e92f9",
+        "rename": false
+      },
+      {
+        "path": "lib/cookie.h",
+        "blob": "286c47fd3afa00b11bff363a7b840bb194e3bc60",
+        "sha256": "7d770979b9709403efe820d2d6c575edd3d04788084c8485740cba0b7da6ec08",
+        "bytes": 5897,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7d770979b9709403efe820d2d6c575edd3d04788084c8485740cba0b7da6ec08",
+        "rename": false
+      },
+      {
+        "path": "lib/creds.c",
+        "blob": "5507ae86f6acead6b7349abb83cc0bb3bcd52275",
+        "sha256": "a83523a45e75613ba44e323a08e3b80d1e8b13ddddc0b5acb5ac7e6fc893d54c",
+        "bytes": 6070,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a83523a45e75613ba44e323a08e3b80d1e8b13ddddc0b5acb5ac7e6fc893d54c",
+        "rename": false
+      },
+      {
+        "path": "lib/cshutdn.c",
+        "blob": "30cbaa552acb745f6ae62a08f4fb038e09237e14",
+        "sha256": "e6f8edbac08b819c1b498ecfd1d1ece8e32177c5c1af817e0bf98e70feec746e",
+        "bytes": 15926,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e6f8edbac08b819c1b498ecfd1d1ece8e32177c5c1af817e0bf98e70feec746e",
+        "rename": false
+      },
+      {
+        "path": "lib/cshutdn.h",
+        "blob": "8479524993cfbe25154f40f226872c0252de2015",
+        "sha256": "eb3c92cfc18c60983ccc6a5bcd1cb09df9c1b1ec51a3964fe234ad665d8a2f62",
+        "bytes": 4352,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-eb3c92cfc18c60983ccc6a5bcd1cb09df9c1b1ec51a3964fe234ad665d8a2f62",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_addrinfo.c",
+        "blob": "98ba7aec1c1f353aa77ceaf38738c56fba303c08",
+        "sha256": "859acfb9436f902e8ca2e74923f7319acc4bf7237c613f041bdef4ecc8b28f8d",
+        "bytes": 18501,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-859acfb9436f902e8ca2e74923f7319acc4bf7237c613f041bdef4ecc8b28f8d",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_ed25519.c",
+        "blob": "44311ec54e4ce8f3bbbbf9d1ad1426cf145dddaa",
+        "sha256": "c5a4ad9c65bd9e5d0a4d0b40452fef0ea3ade2056a2b84d720c60b0a6bac9750",
+        "bytes": 4736,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c5a4ad9c65bd9e5d0a4d0b40452fef0ea3ade2056a2b84d720c60b0a6bac9750",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_fnmatch.c",
+        "blob": "d165554f8db5f775d0da6da4d4c015125accbc41",
+        "sha256": "36b9adb0905075c269faaf7fd6efe89b5bffbb18e45231ed941c53d09bba6465",
+        "bytes": 10238,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-36b9adb0905075c269faaf7fd6efe89b5bffbb18e45231ed941c53d09bba6465",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_fopen.c",
+        "blob": "75054ffb77bf6af45c671190efb1b91b34016557",
+        "sha256": "c34c775425f6206392ed2df9ba76853c957d5d2d13c19caef4fab32cee97190b",
+        "bytes": 4751,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c34c775425f6206392ed2df9ba76853c957d5d2d13c19caef4fab32cee97190b",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_gssapi.c",
+        "blob": "437f76d04a46d7f63aff4376dc610ee9e95ce907",
+        "sha256": "50177b1615f190f390984ad56779a22132b5a5265a7d9a3060161f977c19f85d",
+        "bytes": 20144,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-50177b1615f190f390984ad56779a22132b5a5265a7d9a3060161f977c19f85d",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_ntlm_core.c",
+        "blob": "6978d42d93dd22c35b7e389a68b1d731368f3c5f",
+        "sha256": "f021aea029c459ead471b819e489827410a3d8dc1c74e93909e17c52e2a8f5eb",
+        "bytes": 19836,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-f021aea029c459ead471b819e489827410a3d8dc1c74e93909e17c52e2a8f5eb",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sasl.c",
+        "blob": "2af6b97e9f4498523b3719401fb7306c2f516fe6",
+        "sha256": "ab48810509c35619f86daedfca01d73f80406f8b6bc4b274e4cf8aa3cdff2fdf",
+        "bytes": 28622,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ab48810509c35619f86daedfca01d73f80406f8b6bc4b274e4cf8aa3cdff2fdf",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sasl.h",
+        "blob": "8a97f52adcff1c1730743e90575565aebd024431",
+        "sha256": "005e9c0a541dbca202289ebc425c4c8401f807c0dc91fd7e5686434dfcafe536",
+        "bytes": 6325,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-005e9c0a541dbca202289ebc425c4c8401f807c0dc91fd7e5686434dfcafe536",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_setup.h",
+        "blob": "9d18875b9d4f9c49a4daa06cede5aa6af9a641d3",
+        "sha256": "8bb16788d4850042aada03be1a4cee2d460a3423ff0b36c7e9d50c33be0b5a1b",
+        "bytes": 50903,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-8bb16788d4850042aada03be1a4cee2d460a3423ff0b36c7e9d50c33be0b5a1b",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_sha512_256.c",
+        "blob": "d0c81e7a5528389c842989a0f69f1f02c0555277",
+        "sha256": "ec0873a4d1f754f593d336bd981f62d07491ee5e354da2136e3b4224322c50b2",
+        "bytes": 30484,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ec0873a4d1f754f593d336bd981f62d07491ee5e354da2136e3b4224322c50b2",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_share.c",
+        "blob": "b7c331adf7e95797d4631dc7f7c7268955d7af92",
+        "sha256": "ecd3082ddb58a57811ec11bf5d8b56bad0e18e981dae1c265e433b533f1327cf",
+        "bytes": 11842,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ecd3082ddb58a57811ec11bf5d8b56bad0e18e981dae1c265e433b533f1327cf",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_trc.c",
+        "blob": "44eeef88f412948974a28aeaf86d0af715f73c86",
+        "sha256": "244b82173cc9c1309473f3516b75fb2c30698dbd73a2adf75f43d7eb630eb307",
+        "bytes": 20393,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-244b82173cc9c1309473f3516b75fb2c30698dbd73a2adf75f43d7eb630eb307",
+        "rename": false
+      },
+      {
+        "path": "lib/curl_trc.h",
+        "blob": "fc0e6dedcf9606fc00aae4c52eee45410b4471d0",
+        "sha256": "11764f0a1af229e03822b84c9fd28398f52bab01c9974f053587ff594a726220",
+        "bytes": 12403,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-11764f0a1af229e03822b84c9fd28398f52bab01c9974f053587ff594a726220",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/base64.c",
+        "blob": "519b045cfe309c4c75e157f14403a689a8a867c1",
+        "sha256": "3a5d81ddd024759990d5458503436e0b77ab2c15b31178c88fc31cab5794f855",
+        "bytes": 7814,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3a5d81ddd024759990d5458503436e0b77ab2c15b31178c88fc31cab5794f855",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/dynbuf.c",
+        "blob": "1e5ea5177daf4bf4b16442525c2f1b55270114bb",
+        "sha256": "13dfbf1e9e118b54119abeddced25ff1594544e272298ea5b5e37b60df720654",
+        "bytes": 6865,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-13dfbf1e9e118b54119abeddced25ff1594544e272298ea5b5e37b60df720654",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/fopen.c",
+        "blob": "30754b310a6d837203e5383c3923bc422ddb4662",
+        "sha256": "c09b0ce660ff6784a31991305c6023f94c2465acd6d1eecc76126307c6897202",
+        "bytes": 13639,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c09b0ce660ff6784a31991305c6023f94c2465acd6d1eecc76126307c6897202",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/inet_ntop.c",
+        "blob": "7f6028a7910162d981f1cb50839d0979c0cbf74a",
+        "sha256": "7b610c42484bbbd4541f07351fcff8491c2566cbc8d1f8fa60f20d50a6812088",
+        "bytes": 6179,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7b610c42484bbbd4541f07351fcff8491c2566cbc8d1f8fa60f20d50a6812088",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/inet_pton.c",
+        "blob": "b3e806602a0169edfc6bf8fa0ebb0fb63182c2f5",
+        "sha256": "2cb566888da10a5097eb58637c31a6d148740802b9b83b1db992f1548735cd7b",
+        "bytes": 5711,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2cb566888da10a5097eb58637c31a6d148740802b9b83b1db992f1548735cd7b",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/strerr.c",
+        "blob": "8e906cc6bdfbfbadafac04b946d5b4ec51001d06",
+        "sha256": "77013938f8339f965a0b8c6d2b7b8d6718f3ca9e8fd2cac3acbd457a15f8408a",
+        "bytes": 8630,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-77013938f8339f965a0b8c6d2b7b8d6718f3ca9e8fd2cac3acbd457a15f8408a",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/strparse.c",
+        "blob": "736f62050438723381a38886b6609acdae351567",
+        "sha256": "29484d6318956946a9965e4eed3c7cda3b8b21b8404b489b94b17219118289d4",
+        "bytes": 8896,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-29484d6318956946a9965e4eed3c7cda3b8b21b8404b489b94b17219118289d4",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/strparse.h",
+        "blob": "7963dd62128aed0ec8a3f4c08e2375ab08408ece",
+        "sha256": "0b96105919295385c603e07b69a176a5de096caffeeb4d25114546005ce7f8fb",
+        "bytes": 4168,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-0b96105919295385c603e07b69a176a5de096caffeeb4d25114546005ce7f8fb",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/timeval.c",
+        "blob": "01b20b4da132039430a0a58cf0136743108b2ea8",
+        "sha256": "3e8adc46de9792e3f93656b87387c00551476b3cadfce47aac0179978e8b832a",
+        "bytes": 7928,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3e8adc46de9792e3f93656b87387c00551476b3cadfce47aac0179978e8b832a",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/version_win32.c",
+        "blob": "296a38d9247b176476cd5613ca6c7d1859bd1875",
+        "sha256": "ca91c71bb9ecab7dc58cb14c67d9f51d87f4a18cda0a2598125cf0db203287be",
+        "bytes": 8051,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ca91c71bb9ecab7dc58cb14c67d9f51d87f4a18cda0a2598125cf0db203287be",
+        "rename": false
+      },
+      {
+        "path": "lib/curlx/warnless.c",
+        "blob": "5fc36ac9a8762103e3688a6dd5e31236ff7b176c",
+        "sha256": "073b1c2be4b34abb7e82dc63781d872ffaa1590f809b2f1b26bcd3dbe0636da0",
+        "bytes": 7456,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-073b1c2be4b34abb7e82dc63781d872ffaa1590f809b2f1b26bcd3dbe0636da0",
+        "rename": false
+      },
+      {
+        "path": "lib/cw-out.c",
+        "blob": "b47587781682a91aac12c08ec4ffadd465692c21",
+        "sha256": "b63877519da592fe2cf247af00ada18e2deebdd540cb37b80113260ce537231f",
+        "bytes": 15204,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b63877519da592fe2cf247af00ada18e2deebdd540cb37b80113260ce537231f",
+        "rename": false
+      },
+      {
+        "path": "lib/cw-pause.c",
+        "blob": "a5b9ba148e08bcc2aab38c1b387ece7cdb923101",
+        "sha256": "b4ce5472329154a4f578e5d2faddd70ae96d84148839bfa3d45a5ebf7bb6a832",
+        "bytes": 6478,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b4ce5472329154a4f578e5d2faddd70ae96d84148839bfa3d45a5ebf7bb6a832",
+        "rename": false
+      },
+      {
+        "path": "lib/dict.c",
+        "blob": "2a0053e9343a8b4319552eb64de279c91308b991",
+        "sha256": "fc7b56908041f90ce041f59ecf310c6cdcb54a695c51b6c09e61c7f2efb72c97",
+        "bytes": 8332,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-fc7b56908041f90ce041f59ecf310c6cdcb54a695c51b6c09e61c7f2efb72c97",
+        "rename": false
+      },
+      {
+        "path": "lib/dynhds.c",
+        "blob": "097306cec98f223ec247503002a4b618f3a158d8",
+        "sha256": "e1ac6ba31164964a218ed53ab5da0c122b6b3a0666623e4cd527b706106daff9",
+        "bytes": 10707,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e1ac6ba31164964a218ed53ab5da0c122b6b3a0666623e4cd527b706106daff9",
+        "rename": false
+      },
+      {
+        "path": "lib/dynhds.h",
+        "blob": "d5337eb35354e6f790bfce907061681e88d35c93",
+        "sha256": "39c1a87d2818f60f0f8f2296c85b018aaca2a9830189e4dbd948d9c9ffbd7d10",
+        "bytes": 4520,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-39c1a87d2818f60f0f8f2296c85b018aaca2a9830189e4dbd948d9c9ffbd7d10",
+        "rename": false
+      },
+      {
+        "path": "lib/easy.c",
+        "blob": "eeb2791706d37fbfa8591926012fe7590db4b199",
+        "sha256": "0f11dba62905b8656593f9b625897a67d8685d4fbfdbf55585394fda18e39870",
+        "bytes": 39141,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-0f11dba62905b8656593f9b625897a67d8685d4fbfdbf55585394fda18e39870",
+        "rename": false
+      },
+      {
+        "path": "lib/escape.c",
+        "blob": "a1a714f8f59230254d3f581690a0a7ed6d2adb59",
+        "sha256": "bf158795ae19f3a1c709b1e83c3fb3bd5e5baa68bf2cf517ef6588cfe5204814",
+        "bytes": 6162,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-bf158795ae19f3a1c709b1e83c3fb3bd5e5baa68bf2cf517ef6588cfe5204814",
+        "rename": false
+      },
+      {
+        "path": "lib/fake_addrinfo.c",
+        "blob": "6857d6348518bc40ce36032b502d2954f95e8b90",
+        "sha256": "2fceb78039205425427d5412faa7b24f3cb491b8011b0ac1bfe26b6bbd90873f",
+        "bytes": 5738,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2fceb78039205425427d5412faa7b24f3cb491b8011b0ac1bfe26b6bbd90873f",
+        "rename": false
+      },
+      {
+        "path": "lib/file.c",
+        "blob": "2ebfd0c67bcca8d6790fd6531b702a3cfad7f771",
+        "sha256": "d214775d8e14c6745c8b7e001f5baacad4b00263fe4c3ae77d613943084fdc65",
+        "bytes": 17650,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-d214775d8e14c6745c8b7e001f5baacad4b00263fe4c3ae77d613943084fdc65",
+        "rename": false
+      },
+      {
+        "path": "lib/formdata.c",
+        "blob": "0c81d8c781c935fc5f2e6d10508f7911335a1d9a",
+        "sha256": "23ae335f50316ca782fee2562e3181dd1bd87b1ceaacde7548469a22da644e6f",
+        "bytes": 26859,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-23ae335f50316ca782fee2562e3181dd1bd87b1ceaacde7548469a22da644e6f",
+        "rename": false
+      },
+      {
+        "path": "lib/ftp-int.h",
+        "blob": "8d7e14127488a1c7524b6f1d1272de27fb3a3cbd",
+        "sha256": "1ee95c4cc3038cdbefdf8564ee591ecc3ed256e0709739b4acd7a9c54a015656",
+        "bytes": 6729,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-1ee95c4cc3038cdbefdf8564ee591ecc3ed256e0709739b4acd7a9c54a015656",
+        "rename": false
+      },
+      {
+        "path": "lib/ftp.c",
+        "blob": "c1b05eeccb982e8e0b57abcbc45531820d04e0ff",
+        "sha256": "4cff25729138dc05ef46569f82adaf619b0a2d752f5a12d5b2c3c9d16f0e391e",
+        "bytes": 142366,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-4cff25729138dc05ef46569f82adaf619b0a2d752f5a12d5b2c3c9d16f0e391e",
+        "rename": false
+      },
+      {
+        "path": "lib/ftplistparser.c",
+        "blob": "2fbff9ea38f7ca7eaa131dbc69663d73521307b4",
+        "sha256": "978175a2410b6008019cfef3fd57087583161a1a06a957a782eb0a347e34bf76",
+        "bytes": 29992,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-978175a2410b6008019cfef3fd57087583161a1a06a957a782eb0a347e34bf76",
+        "rename": false
+      },
+      {
+        "path": "lib/getinfo.c",
+        "blob": "fde4aa4ef2d35f2233f45351eb4cc6eab8554b78",
+        "sha256": "6d6af5ed4e5adaff2fcbc458274a87b35407e9b120157b1a4dcf59a5ae6cfd05",
+        "bytes": 18768,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6d6af5ed4e5adaff2fcbc458274a87b35407e9b120157b1a4dcf59a5ae6cfd05",
+        "rename": false
+      },
+      {
+        "path": "lib/gopher.c",
+        "blob": "57dfa263e08e53a30c6f925fece15e5c0db858dc",
+        "sha256": "baf3b6a31da5c2811e3bf6e23c5cf2fef4329f5c496368dd04280499bb9ca927",
+        "bytes": 7225,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-baf3b6a31da5c2811e3bf6e23c5cf2fef4329f5c496368dd04280499bb9ca927",
+        "rename": false
+      },
+      {
+        "path": "lib/hash.c",
+        "blob": "3eae1d26a7919cbc161830237450fc809496e13b",
+        "sha256": "a2e330aedfb619c1304784565759c8cfb9b62f3b0cd9562910bc1c6f9f10d47e",
+        "bytes": 9877,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a2e330aedfb619c1304784565759c8cfb9b62f3b0cd9562910bc1c6f9f10d47e",
+        "rename": false
+      },
+      {
+        "path": "lib/hmac.c",
+        "blob": "a4d6ebdd8a64e853f7ffb58945b28d77a4f0630b",
+        "sha256": "e403026601c77bd8ac94c5a396ed3752713de693a527ca6838a1526b1ceab698",
+        "bytes": 5282,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e403026601c77bd8ac94c5a396ed3752713de693a527ca6838a1526b1ceab698",
+        "rename": false
+      },
+      {
+        "path": "lib/hsts.c",
+        "blob": "b8745a5195e4cfbeef779670786f712260334487",
+        "sha256": "688d22a0a6f8c9370ff178a5c784128ba3b6d0d228b2650e6d2281b5753a65e4",
+        "bytes": 18288,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-688d22a0a6f8c9370ff178a5c784128ba3b6d0d228b2650e6d2281b5753a65e4",
+        "rename": false
+      },
+      {
+        "path": "lib/http.c",
+        "blob": "98d01c4305e4b63f6691de0ed749c70bc8834b79",
+        "sha256": "ac744f44452a3976b74e85eaf4a341c2d8e2f2a33f1af764bced938cd89cad85",
+        "bytes": 157586,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ac744f44452a3976b74e85eaf4a341c2d8e2f2a33f1af764bced938cd89cad85",
+        "rename": false
+      },
+      {
+        "path": "lib/http.h",
+        "blob": "83b4cc6c64146ac0f9a2906da67a41b2f6d49dc1",
+        "sha256": "246e76bb4fc599bd441a9a5461e6a8c11b2835cad1b5b851b95896f0b24b935b",
+        "bytes": 10498,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-246e76bb4fc599bd441a9a5461e6a8c11b2835cad1b5b851b95896f0b24b935b",
+        "rename": false
+      },
+      {
+        "path": "lib/http1.c",
+        "blob": "60ad32ce89b95832a753d01baa75303aac013b7b",
+        "sha256": "3467958484db28d19ced68a5d84e6e0c43b86f02bf813c39800445b2526c1abc",
+        "bytes": 9789,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3467958484db28d19ced68a5d84e6e0c43b86f02bf813c39800445b2526c1abc",
+        "rename": false
+      },
+      {
+        "path": "lib/http2.c",
+        "blob": "08dfb6d919730a7d0b8f1f8c5c15bc89071f5e8b",
+        "sha256": "4574b40f58dd8cd643c7f2608bc6c0e4307fb71a190a96c6da72931a839e031c",
+        "bytes": 95848,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-4574b40f58dd8cd643c7f2608bc6c0e4307fb71a190a96c6da72931a839e031c",
+        "rename": false
+      },
+      {
+        "path": "lib/http_aws_sigv4.c",
+        "blob": "bff66a9582270f86ad5b1a12d64f3973698c2325",
+        "sha256": "6707310e725695720aa1a2f5b87ae8ae6a98681d862097dd7353e1dcc8e6006c",
+        "bytes": 39154,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6707310e725695720aa1a2f5b87ae8ae6a98681d862097dd7353e1dcc8e6006c",
+        "rename": false
+      },
+      {
+        "path": "lib/http_chunks.c",
+        "blob": "f67459bf55baf4783c04e96230d671824e076307",
+        "sha256": "848b143675f27114f6c41aae3d9a51cdf60f5b7a3dc89973f17112730ff36cb1",
+        "bytes": 20957,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-848b143675f27114f6c41aae3d9a51cdf60f5b7a3dc89973f17112730ff36cb1",
+        "rename": false
+      },
+      {
+        "path": "lib/http_chunks.h",
+        "blob": "d8e5982e6d8715c9b6d9c0283170f2c2e9d3a1b9",
+        "sha256": "e594df58b16f9fb3a94b265717d152d262b5ae66228a5e4b8a0558fe7101ef59",
+        "bytes": 5190,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e594df58b16f9fb3a94b265717d152d262b5ae66228a5e4b8a0558fe7101ef59",
+        "rename": false
+      },
+      {
+        "path": "lib/http_digest.c",
+        "blob": "90350a1d1e8d965cd6676286abf3f25c8e9cd564",
+        "sha256": "361de4eb51bcdd59cc7644e4059e0e3659a6c1c119959662800f018f4a629759",
+        "bytes": 4885,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-361de4eb51bcdd59cc7644e4059e0e3659a6c1c119959662800f018f4a629759",
+        "rename": false
+      },
+      {
+        "path": "lib/http_httpsig.c",
+        "blob": "bcf796900f6c9d697c0e2c63adb39bc68441da0f",
+        "sha256": "27ffce04e87c3e16d268d74c8a1d49a8f332d911315b834e5a3c2e6961863aa2",
+        "bytes": 20043,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-27ffce04e87c3e16d268d74c8a1d49a8f332d911315b834e5a3c2e6961863aa2",
+        "rename": false
+      },
+      {
+        "path": "lib/http_negotiate.c",
+        "blob": "7aaa6878d11398a710df7995c2777306488e66fa",
+        "sha256": "8bf7d18001bc719b56b0105f6b1b430b72eb1f3cf3e3ff113a7d05f9a8b822ee",
+        "bytes": 7612,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-8bf7d18001bc719b56b0105f6b1b430b72eb1f3cf3e3ff113a7d05f9a8b822ee",
+        "rename": false
+      },
+      {
+        "path": "lib/http_ntlm.c",
+        "blob": "b0a73a6c8a0e53939d497a9f6714e486309a1ce1",
+        "sha256": "df0ca1188cea7536eb4ca2c053c26ccf9bd627f72f63cbba34852d16150320f4",
+        "bytes": 7898,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-df0ca1188cea7536eb4ca2c053c26ccf9bd627f72f63cbba34852d16150320f4",
+        "rename": false
+      },
+      {
+        "path": "lib/http_proxy.c",
+        "blob": "c658b824781e4d0df14acbbb1d817f303dc92daf",
+        "sha256": "4d92f89e14ead4adf68e1b79e2156e8d5eabf4a0b893360a85d31c8dfa258129",
+        "bytes": 23517,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-4d92f89e14ead4adf68e1b79e2156e8d5eabf4a0b893360a85d31c8dfa258129",
+        "rename": false
+      },
+      {
+        "path": "lib/idn.c",
+        "blob": "943a520eff5ed0c7677c8daa173a7d33759a5451",
+        "sha256": "12e203da418f2ea33e911f891534e99c66c5d971f69eaeb6043847fe699eee24",
+        "bytes": 10555,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-12e203da418f2ea33e911f891534e99c66c5d971f69eaeb6043847fe699eee24",
+        "rename": false
+      },
+      {
+        "path": "lib/if2ip.c",
+        "blob": "5ae256e13c391f15d6f389aedef1899caa3fae1c",
+        "sha256": "323b6b06150a1d987d9d6f49d0dbf28bf97f2035b5d32ca3d23a45490e8618e0",
+        "bytes": 7366,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-323b6b06150a1d987d9d6f49d0dbf28bf97f2035b5d32ca3d23a45490e8618e0",
+        "rename": false
+      },
+      {
+        "path": "lib/imap.c",
+        "blob": "a1a4ac4363b1467663dafef1187eb7953cd2567e",
+        "sha256": "a339700927b7ed33b8624b665369c7c2f79d2f492b0848e8a304b710e8d199ff",
+        "bytes": 68383,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a339700927b7ed33b8624b665369c7c2f79d2f492b0848e8a304b710e8d199ff",
+        "rename": false
+      },
+      {
+        "path": "lib/ldap.c",
+        "blob": "c8830b3edcd561cdefecc1b18e73725040d9cc83",
+        "sha256": "5eb97d00a6cf8c8ffb57941c81d75e15d957bef0eb3d8aa5562fbe15af34bbc0",
+        "bytes": 28150,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5eb97d00a6cf8c8ffb57941c81d75e15d957bef0eb3d8aa5562fbe15af34bbc0",
+        "rename": false
+      },
+      {
+        "path": "lib/llist.c",
+        "blob": "6528ebaef2c3961e32037b8ab6de01f853407ab2",
+        "sha256": "73c55f8fb8ff5bfba321c382ff617eb31a32919a1b18f94168da3ba4aaa67bea",
+        "bytes": 6592,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-73c55f8fb8ff5bfba321c382ff617eb31a32919a1b18f94168da3ba4aaa67bea",
+        "rename": false
+      },
+      {
+        "path": "lib/md4.c",
+        "blob": "e030ffac30c2cbc054062e9a46f0d1e3efc26fb2",
+        "sha256": "a7c24356a4db713ed5ffed9a4fd77cfa33232358b268d183a59be7aaaad5d423",
+        "bytes": 13844,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a7c24356a4db713ed5ffed9a4fd77cfa33232358b268d183a59be7aaaad5d423",
+        "rename": false
+      },
+      {
+        "path": "lib/md5.c",
+        "blob": "358f0744ea32121ac6bc566be1cba38e253ffe1b",
+        "sha256": "2a2d8bbfb81553c718e2fa83869dc7a3f0595eec968aeb7371e39a110c3ed19e",
+        "bytes": 18341,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2a2d8bbfb81553c718e2fa83869dc7a3f0595eec968aeb7371e39a110c3ed19e",
+        "rename": false
+      },
+      {
+        "path": "lib/memdebug.c",
+        "blob": "b6af2c6d3528d44a7000ff0e1f769925e2733bf3",
+        "sha256": "e1e5cbeaf0af7e955d5456ad37aeb9081d0495ccce0548ede67305283679c785",
+        "bytes": 14951,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e1e5cbeaf0af7e955d5456ad37aeb9081d0495ccce0548ede67305283679c785",
+        "rename": false
+      },
+      {
+        "path": "lib/mime.c",
+        "blob": "638831d9c88feabc9a8877a9e306f505721a25ce",
+        "sha256": "7bad5a32b306a0a12f197c96388b0a94429e52956eac68cd840114a50359c4ca",
+        "bytes": 63298,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7bad5a32b306a0a12f197c96388b0a94429e52956eac68cd840114a50359c4ca",
+        "rename": false
+      },
+      {
+        "path": "lib/mime.h",
+        "blob": "e84f04051b534a0230881cfc810d6b2f53cd1988",
+        "sha256": "6872a24e75d10c1ea2cb21680acd3f140eaf88ceb16f8816ebc9fc1d9c4516d8",
+        "bytes": 7346,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6872a24e75d10c1ea2cb21680acd3f140eaf88ceb16f8816ebc9fc1d9c4516d8",
+        "rename": false
+      },
+      {
+        "path": "lib/mqtt.c",
+        "blob": "29e92ce5c1336d15fb20622f3dde3574f95209de",
+        "sha256": "b57ac246d53e188e9e9b71b55333f5bce090161daa84e66c08ee21811ae44d2e",
+        "bytes": 29476,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b57ac246d53e188e9e9b71b55333f5bce090161daa84e66c08ee21811ae44d2e",
+        "rename": false
+      },
+      {
+        "path": "lib/multi_ev.c",
+        "blob": "3b7eeb0dc3a6914e46c08f368d6f561b15f48de7",
+        "sha256": "23a9cc982437254564709fd4b0c1f73531ae442c46b79f351172f9f43e78bbac",
+        "bytes": 20508,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-23a9cc982437254564709fd4b0c1f73531ae442c46b79f351172f9f43e78bbac",
+        "rename": false
+      },
+      {
+        "path": "lib/multi_ntfy.c",
+        "blob": "48c37239519afca002a1b629e007e27f832348d0",
+        "sha256": "ae581c0a322e195509fd054ef98166fafc38ba709827ee3eede7a16b9e3d981b",
+        "bytes": 6179,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ae581c0a322e195509fd054ef98166fafc38ba709827ee3eede7a16b9e3d981b",
+        "rename": false
+      },
+      {
+        "path": "lib/multihandle.h",
+        "blob": "60d49af1e952272a50cf592eed014765baf78184",
+        "sha256": "da54b078f83855f9fa3e88d8d358d02908322d465c24f2e622831284df67a700",
+        "bytes": 8712,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-da54b078f83855f9fa3e88d8d358d02908322d465c24f2e622831284df67a700",
+        "rename": false
+      },
+      {
+        "path": "lib/multiif.h",
+        "blob": "aaac33e94267728dee327b343607c39b123fc211",
+        "sha256": "1509ca8e46b3054df4a473527c0a03ddbc64c2dadfe688a03c7a84ecac4930a6",
+        "bytes": 7635,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-1509ca8e46b3054df4a473527c0a03ddbc64c2dadfe688a03c7a84ecac4930a6",
+        "rename": false
+      },
+      {
+        "path": "lib/netrc.c",
+        "blob": "7c8e1fb2ab3f47993a47640b89470041600086ba",
+        "sha256": "2300b4e43bc449ff1ea83a0c8cf81ee683c28c99efbe073dd2e6adda84f2ddbd",
+        "bytes": 17757,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2300b4e43bc449ff1ea83a0c8cf81ee683c28c99efbe073dd2e6adda84f2ddbd",
+        "rename": false
+      },
+      {
+        "path": "lib/openldap.c",
+        "blob": "6c15734d29acdb59be52a4dea2eec88014f4de99",
+        "sha256": "95505e1d8aac15bc89c1af6ef95f2626230e5751b969d489d3e1f95460a4ea00",
+        "bytes": 37594,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-95505e1d8aac15bc89c1af6ef95f2626230e5751b969d489d3e1f95460a4ea00",
+        "rename": false
+      },
+      {
+        "path": "lib/parsedate.c",
+        "blob": "ec9f21296b5e1b3df6d5bc45a8c588a1411c8158",
+        "sha256": "3963bd704b260cf87b95f2b9189ccdb86edabd1f7271a251103383e28732dd57",
+        "bytes": 17264,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3963bd704b260cf87b95f2b9189ccdb86edabd1f7271a251103383e28732dd57",
+        "rename": false
+      },
+      {
+        "path": "lib/peer.c",
+        "blob": "4a7a12d8cf06271aef73446c98bf1e9deb1c0b9b",
+        "sha256": "ab3fc6b101f813491d93359ab5eb44310e06f074eab0b38b4186f2438e5e7b50",
+        "bytes": 19763,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ab3fc6b101f813491d93359ab5eb44310e06f074eab0b38b4186f2438e5e7b50",
+        "rename": false
+      },
+      {
+        "path": "lib/pingpong.c",
+        "blob": "b40d968b3f4833c3071bb6b285c4b3f6b9659b08",
+        "sha256": "7bcc18b61db38020e32362fb118e0cd836784dd4fbf5facdd9a5fe62abc3d79a",
+        "bytes": 12075,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7bcc18b61db38020e32362fb118e0cd836784dd4fbf5facdd9a5fe62abc3d79a",
+        "rename": false
+      },
+      {
+        "path": "lib/pingpong.h",
+        "blob": "02f496123036ba94b80d3debce857c70b77751b8",
+        "sha256": "37d8d43cde4b1176ae9e332cbc42fbb5d84ad6dcb78eee2b415e6bed30729fad",
+        "bytes": 6092,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-37d8d43cde4b1176ae9e332cbc42fbb5d84ad6dcb78eee2b415e6bed30729fad",
+        "rename": false
+      },
+      {
+        "path": "lib/pop3.c",
+        "blob": "7634dfb6294e1ecf0f4e3ad2668632156ea81182",
+        "sha256": "1b0954a0b01e6f3b96c42710d273564c4d5cca746b93ea59042139db037f86e6",
+        "bytes": 48543,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-1b0954a0b01e6f3b96c42710d273564c4d5cca746b93ea59042139db037f86e6",
+        "rename": false
+      },
+      {
+        "path": "lib/progress.c",
+        "blob": "b6322461d54466e76e4347dffd0c7c34b7dd7453",
+        "sha256": "188575c74d4d08f0c4eebc2844b767dcb08eb638a4d015e9f2a14871b61d6b8c",
+        "bytes": 23119,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-188575c74d4d08f0c4eebc2844b767dcb08eb638a4d015e9f2a14871b61d6b8c",
+        "rename": false
+      },
+      {
+        "path": "lib/protocol.c",
+        "blob": "8d57c058c6b7c4147e1f4bad0dde3fcaa1f44707",
+        "sha256": "dc91c12e0e98446bcc4068b15aa79cf2a947a73fa3ae3a906aa0f4a3a094a379",
+        "bytes": 16863,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-dc91c12e0e98446bcc4068b15aa79cf2a947a73fa3ae3a906aa0f4a3a094a379",
+        "rename": false
+      },
+      {
+        "path": "lib/protocol.h",
+        "blob": "031bb834e417a3d08abc013f2371cd4424d1b584",
+        "sha256": "c6c50628e234639c5cb47fc7809de77325dc425e39ef644b6deb6086abfa7e9d",
+        "bytes": 13270,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c6c50628e234639c5cb47fc7809de77325dc425e39ef644b6deb6086abfa7e9d",
+        "rename": false
+      },
+      {
+        "path": "lib/proxy.c",
+        "blob": "b69d89a2ce0a442e1f09d3daa0582e76115d1094",
+        "sha256": "071a11f064c7a43bded67f61d214b800f14687723c160f5f28af8a6ee33408da",
+        "bytes": 20217,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-071a11f064c7a43bded67f61d214b800f14687723c160f5f28af8a6ee33408da",
+        "rename": false
+      },
+      {
+        "path": "lib/rand.c",
+        "blob": "d0527aa3c0320735529fb8ab2d3dd7b78e929ec5",
+        "sha256": "c7ff8ca501cc0ce483d131e9957ee6006e8b44128aa53d8db20377837015dd8e",
+        "bytes": 6087,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c7ff8ca501cc0ce483d131e9957ee6006e8b44128aa53d8db20377837015dd8e",
+        "rename": false
+      },
+      {
+        "path": "lib/ratelimit.h",
+        "blob": "3548f55608ff0e886c962e6b9d36f923047f3fdb",
+        "sha256": "6079150bd1cb6fa60ea75881331ef8c0e852d6afd2c8b5aa66db4ef9b4e9a8e4",
+        "bytes": 4801,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6079150bd1cb6fa60ea75881331ef8c0e852d6afd2c8b5aa66db4ef9b4e9a8e4",
+        "rename": false
+      },
+      {
+        "path": "lib/request.c",
+        "blob": "51672bfe00cb037850773564fc9315584f32de3a",
+        "sha256": "613f3245b7f5318f31a9e6229f875a7ca646cf0010ad2b718fbda33523dac799",
+        "bytes": 14410,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-613f3245b7f5318f31a9e6229f875a7ca646cf0010ad2b718fbda33523dac799",
+        "rename": false
+      },
+      {
+        "path": "lib/request.h",
+        "blob": "ec127cb82e1b49abda0af33cbf0905707f814136",
+        "sha256": "6fcfae271ad6a43502d9efa88a0c7174927415670219daed1672a39861238006",
+        "bytes": 10700,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6fcfae271ad6a43502d9efa88a0c7174927415670219daed1672a39861238006",
+        "rename": false
+      },
+      {
+        "path": "lib/rtsp.c",
+        "blob": "bc8d32622a9584342aeeb080e0990b45e93b70c5",
+        "sha256": "7067008ad383b1833776bba76e600e1bb9aa0bf805e03cc856bb60ceee69e496",
+        "bytes": 33231,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7067008ad383b1833776bba76e600e1bb9aa0bf805e03cc856bb60ceee69e496",
+        "rename": false
+      },
+      {
+        "path": "lib/select.c",
+        "blob": "76b56bc0426b2b1abd6ad3fc5ff3e87f974abc1e",
+        "sha256": "9b6ae377f7a941d7021dc857adf705e020cf5b6a1b50917e0470db5cffbf2521",
+        "bytes": 20939,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-9b6ae377f7a941d7021dc857adf705e020cf5b6a1b50917e0470db5cffbf2521",
+        "rename": false
+      },
+      {
+        "path": "lib/select.h",
+        "blob": "8fe519aee6612134879a87d468c7401e70e75dcc",
+        "sha256": "2f66143758305474cd350544c40db3619a8012fb1633198b79d64e2c3949542d",
+        "bytes": 7817,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2f66143758305474cd350544c40db3619a8012fb1633198b79d64e2c3949542d",
+        "rename": false
+      },
+      {
+        "path": "lib/sendf.c",
+        "blob": "78cda23cfec65013432f3efca043d0656f9a8310",
+        "sha256": "a90b8248d6108eb77c5932becb98575f884981614a5492096d6d3397c2cd7d3f",
+        "bytes": 40746,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a90b8248d6108eb77c5932becb98575f884981614a5492096d6d3397c2cd7d3f",
+        "rename": false
+      },
+      {
+        "path": "lib/sendf.h",
+        "blob": "9863c5b0dcaa71d6ce50f348f95c4a49324b989d",
+        "sha256": "16d1af96ab7c52df2c04533d49f404fc3be3fcb7442b0450dd1171d718c79d7c",
+        "bytes": 17069,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-16d1af96ab7c52df2c04533d49f404fc3be3fcb7442b0450dd1171d718c79d7c",
+        "rename": false
+      },
+      {
+        "path": "lib/setopt.c",
+        "blob": "ef4be53386a6d2b4e0efe73754a2abed574312d7",
+        "sha256": "193eb559a122862341ec313e2efefe86612aa831ac8be9f8eb111989397794dd",
+        "bytes": 85731,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-193eb559a122862341ec313e2efefe86612aa831ac8be9f8eb111989397794dd",
+        "rename": false
+      },
+      {
+        "path": "lib/setup-vms.h",
+        "blob": "35d12f0b42b38d66ae38ef33b66cbb6b87e6f33e",
+        "sha256": "073784f8d8df866e973601c23adb8809a2ce9170d02138c96ba0337664068a76",
+        "bytes": 15165,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-073784f8d8df866e973601c23adb8809a2ce9170d02138c96ba0337664068a76",
+        "rename": false
+      },
+      {
+        "path": "lib/sha256.c",
+        "blob": "e2278d36641322c6eef8e48ebe8731dcf9a65520",
+        "sha256": "309a21e36afd1fbcc853413628961b708f1a4bc01a11fc7a07668890358d3e8b",
+        "bytes": 15031,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-309a21e36afd1fbcc853413628961b708f1a4bc01a11fc7a07668890358d3e8b",
+        "rename": false
+      },
+      {
+        "path": "lib/smb.c",
+        "blob": "4299190ff57779c0cc611bc26f8f62692218883f",
+        "sha256": "93012432d420aba30023ccd20c5cdbbd67fa8ffad102b4448222f42b45285fa5",
+        "bytes": 35478,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-93012432d420aba30023ccd20c5cdbbd67fa8ffad102b4448222f42b45285fa5",
+        "rename": false
+      },
+      {
+        "path": "lib/smtp.c",
+        "blob": "c01151e4557396d56c4f968070daca2c15c2fc66",
+        "sha256": "f66bd32b2dc86e4c9596cc7c89b7ff7ba528653313dc37f37b80920c4bd3e1c2",
+        "bytes": 61372,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-f66bd32b2dc86e4c9596cc7c89b7ff7ba528653313dc37f37b80920c4bd3e1c2",
+        "rename": false
+      },
+      {
+        "path": "lib/socketpair.c",
+        "blob": "39a0e319b0f4d81c1dd1d40e334e3d37ea5952ee",
+        "sha256": "e42e266c45093d4a10fe78a9e5d91ada97579ae8aaf6810a192dcc8d91887ca9",
+        "bytes": 8743,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e42e266c45093d4a10fe78a9e5d91ada97579ae8aaf6810a192dcc8d91887ca9",
+        "rename": false
+      },
+      {
+        "path": "lib/socks.c",
+        "blob": "4f98912a54c4875873806cd6bc583798c192a357",
+        "sha256": "9a2e4fc5cdb2acc15af1266c74bad57cdd95e6132d6621dcd8a6bab894b6ef2a",
+        "bytes": 41402,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-9a2e4fc5cdb2acc15af1266c74bad57cdd95e6132d6621dcd8a6bab894b6ef2a",
+        "rename": false
+      },
+      {
+        "path": "lib/socks_gssapi.c",
+        "blob": "c1cfba5b71892154b35187bdbb78e5b4b37d5dd3",
+        "sha256": "50a8e9580e5ea9ac94e64e873ff3b32c6cc03a7a45986e42435c3c67b59fe840",
+        "bytes": 22532,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-50a8e9580e5ea9ac94e64e873ff3b32c6cc03a7a45986e42435c3c67b59fe840",
+        "rename": false
+      },
+      {
+        "path": "lib/socks_sspi.c",
+        "blob": "4474180e7b848b5c56640a653cf191ecf9049151",
+        "sha256": "9c6c396d869499781eed2129b699eb4cf1e6d67d84eef80309d989d0f201b148",
+        "bytes": 18390,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-9c6c396d869499781eed2129b699eb4cf1e6d67d84eef80309d989d0f201b148",
+        "rename": false
+      },
+      {
+        "path": "lib/splay.c",
+        "blob": "ddab7a4d6e2cfabc69e686311b9784921a814f24",
+        "sha256": "4450561e340013e9dedbcee92270978ca68ee577cb16bc92e346dfa5bb5851de",
+        "bytes": 7902,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-4450561e340013e9dedbcee92270978ca68ee577cb16bc92e346dfa5bb5851de",
+        "rename": false
+      },
+      {
+        "path": "lib/strerror.c",
+        "blob": "6fc801dc612864d03a5662293fdfdd96ea6f138c",
+        "sha256": "65ec1d07ea02d990852a2401af674cf7758139d5d619799b161415c21f6e209f",
+        "bytes": 17982,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-65ec1d07ea02d990852a2401af674cf7758139d5d619799b161415c21f6e209f",
+        "rename": false
+      },
+      {
+        "path": "lib/telnet.c",
+        "blob": "d135477c2064a52dbf4346c4428b3710f327f45d",
+        "sha256": "735d2b669dcfddea7e7e4587c375733d9f6262109d4925d37895793d7625442a",
+        "bytes": 44319,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-735d2b669dcfddea7e7e4587c375733d9f6262109d4925d37895793d7625442a",
+        "rename": false
+      },
+      {
+        "path": "lib/tftp.c",
+        "blob": "c101edebedba0a09b3c9d5b74cba83da07b28f8c",
+        "sha256": "b4436f54649fd1b11cc3a143dc4c129d030dd617d4427ac1025436bd7c08b1b9",
+        "bytes": 40521,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b4436f54649fd1b11cc3a143dc4c129d030dd617d4427ac1025436bd7c08b1b9",
+        "rename": false
+      },
+      {
+        "path": "lib/thrdpool.c",
+        "blob": "51fabf04a6655ca96404cdbff55e3a5e217c5972",
+        "sha256": "ae403ba7886d697acd0df73fbafcc9a91424946424531e3bb65312ea667fd612",
+        "bytes": 14173,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ae403ba7886d697acd0df73fbafcc9a91424946424531e3bb65312ea667fd612",
+        "rename": false
+      },
+      {
+        "path": "lib/thrdpool.h",
+        "blob": "cc81fb6fcba511d94c3b7439edb7162a4cb58b47",
+        "sha256": "5c8dd64a6a9d06643a197d62016cf4ce8e43deb0090daa6a300513fdce9174b1",
+        "bytes": 4649,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5c8dd64a6a9d06643a197d62016cf4ce8e43deb0090daa6a300513fdce9174b1",
+        "rename": false
+      },
+      {
+        "path": "lib/thrdqueue.h",
+        "blob": "0d84f6f6f1440159c585b443eb3e68bed8897fb9",
+        "sha256": "6a2516bb19e31fe9b5374d7f405ec56c8febff34ffb5090fbb75bf4a1794e585",
+        "bytes": 5161,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6a2516bb19e31fe9b5374d7f405ec56c8febff34ffb5090fbb75bf4a1794e585",
+        "rename": false
+      },
+      {
+        "path": "lib/transfer.c",
+        "blob": "569cdeec057e8dea9a951604b8c9ef1d593f8e30",
+        "sha256": "c6a90f8fe469bc5b5bab808f1e581c56a758d64b2acf83029ca597d561e87e77",
+        "bytes": 29293,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c6a90f8fe469bc5b5bab808f1e581c56a758d64b2acf83029ca597d561e87e77",
+        "rename": false
+      },
+      {
+        "path": "lib/transfer.h",
+        "blob": "9bdc93f3ed420ba8c6aac1e1d6f8c18c7615491e",
+        "sha256": "4818c1643e4a2d3c04e91b72a8efd1e1a23ebcf6dee72735c6356c3da9dbcfd9",
+        "bytes": 5957,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-4818c1643e4a2d3c04e91b72a8efd1e1a23ebcf6dee72735c6356c3da9dbcfd9",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-bset.c",
+        "blob": "55aedb234b05e026e3c900783b17f931cde151a8",
+        "sha256": "40f70c7a62e67fb6e0e1455ee2306c74db1302369ecd37240ccd1923a65514c8",
+        "bytes": 6630,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-40f70c7a62e67fb6e0e1455ee2306c74db1302369ecd37240ccd1923a65514c8",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-bset.h",
+        "blob": "ce0450c53ca934385c814caa6df728fb130cd1da",
+        "sha256": "ffa287706f438eef72053fa2ccaac1cb04c1cbe69b4d62f393a07a452be83a21",
+        "bytes": 4122,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ffa287706f438eef72053fa2ccaac1cb04c1cbe69b4d62f393a07a452be83a21",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-hash.c",
+        "blob": "c37448fd11302a597bcaa179074e424aff00055d",
+        "sha256": "41c2bf264288a59692bd8568bd813b9ba84a196450df42c7a720b6f7bbe756d9",
+        "bytes": 5960,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-41c2bf264288a59692bd8568bd813b9ba84a196450df42c7a720b6f7bbe756d9",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-spbset.c",
+        "blob": "66b0fcb6708cb9a59cc7963ced9ed64536e93399",
+        "sha256": "b29d16fcfcfcd73af22d00c1781fda5599e8da40cba5f6ff04918fc7556cbf7c",
+        "bytes": 8822,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b29d16fcfcfcd73af22d00c1781fda5599e8da40cba5f6ff04918fc7556cbf7c",
+        "rename": false
+      },
+      {
+        "path": "lib/uint-table.c",
+        "blob": "addd2c9cb2e1fe58664380c0bc23f2165be53189",
+        "sha256": "bbd67801b34d0bf53bf10944712b083ed3bea18464f470fc4877ae7d678d77b1",
+        "bytes": 5531,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-bbd67801b34d0bf53bf10944712b083ed3bea18464f470fc4877ae7d678d77b1",
+        "rename": false
+      },
+      {
+        "path": "lib/url.c",
+        "blob": "8272a85e4e85e4a46531a4da9228c717008d04c1",
+        "sha256": "d31687fc4248d436d4edc587f7a3e90a732e1081bfa11d5f89c9730d9f88e2d2",
+        "bytes": 81169,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-d31687fc4248d436d4edc587f7a3e90a732e1081bfa11d5f89c9730d9f88e2d2",
+        "rename": false
+      },
+      {
+        "path": "lib/urlapi.c",
+        "blob": "1e61fbcae57d2aa99251b0b09013dcdd186c02aa",
+        "sha256": "ce49b70fa9e2de663aba713eb11331c62c822046f551e0b2d5852ad840d67669",
+        "bytes": 60373,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ce49b70fa9e2de663aba713eb11331c62c822046f551e0b2d5852ad840d67669",
+        "rename": false
+      },
+      {
+        "path": "lib/urldata.h",
+        "blob": "ce991ac249c6929c64d6f723b1e3e7ddcf7950e9",
+        "sha256": "ca10a03c3b0fff8bfe7ab031d9debae73df3f31b1199ad762801df777045893a",
+        "bytes": 52867,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ca10a03c3b0fff8bfe7ab031d9debae73df3f31b1199ad762801df777045893a",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/digest.c",
+        "blob": "683933a953b6e6de9f75990ecb757e22b5357585",
+        "sha256": "5c9b28fd1ff1b4761ad195442c7aa95d95ddead0f60906ccc436d767f7b3da79",
+        "bytes": 33193,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5c9b28fd1ff1b4761ad195442c7aa95d95ddead0f60906ccc436d767f7b3da79",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/digest_sspi.c",
+        "blob": "c9b1432830a13014eef60eb68537bfa62c4f01d8",
+        "sha256": "66c88e2a5a3467e5d97911998ed1c29beb0f392847e24cedc2680aed309995a9",
+        "bytes": 20343,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-66c88e2a5a3467e5d97911998ed1c29beb0f392847e24cedc2680aed309995a9",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/krb5_gssapi.c",
+        "blob": "6d9a125177430e169b38e018d91f56ccbd40d543",
+        "sha256": "1fe7b5c28a05bd8e1160ad1b3a6a4a695aceb728638f83fe6f35430e23ffff18",
+        "bytes": 10918,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-1fe7b5c28a05bd8e1160ad1b3a6a4a695aceb728638f83fe6f35430e23ffff18",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/ntlm.c",
+        "blob": "3f1ffb50ce7a1ccba5dc0aacaf0f62719022cb26",
+        "sha256": "8ec8a8772a92a645c5f2023076c6ee48875bf7e1d96370dc541a9e26f6e3183c",
+        "bytes": 30008,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-8ec8a8772a92a645c5f2023076c6ee48875bf7e1d96370dc541a9e26f6e3183c",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/ntlm_sspi.c",
+        "blob": "2e98e86e5f3d70953e1ab998e0008c88937b0d12",
+        "sha256": "5c568ae219af255f12ab6d6e389253fe307c18a4e7acfe8b7eba4bcc043eeca5",
+        "bytes": 11850,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5c568ae219af255f12ab6d6e389253fe307c18a4e7acfe8b7eba4bcc043eeca5",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/spnego_gssapi.c",
+        "blob": "b2bc28fb3fa7c965af75b2e129a770cd5e27b28e",
+        "sha256": "f9a22bc7cd6c119a951c753fa4f628673a7ab6187f85e70790372ab1f71163a0",
+        "bytes": 12581,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-f9a22bc7cd6c119a951c753fa4f628673a7ab6187f85e70790372ab1f71163a0",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/spnego_sspi.c",
+        "blob": "da9d7b023b952052a74d09d13fbe235375e0b8a0",
+        "sha256": "1792926e177565cbf55e4ed026dc477fb8adad16b6b175a812a25b8edc3f3f62",
+        "bytes": 12616,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-1792926e177565cbf55e4ed026dc477fb8adad16b6b175a812a25b8edc3f3f62",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/vauth.c",
+        "blob": "3259556e5f780f634e93bbc19611e696a7ecaf94",
+        "sha256": "f5da938246241c12c93652535af68c499b3259180993729d24789897a7c751e6",
+        "bytes": 7295,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-f5da938246241c12c93652535af68c499b3259180993729d24789897a7c751e6",
+        "rename": false
+      },
+      {
+        "path": "lib/vauth/vauth.h",
+        "blob": "f8ec563e92bbe367ab5827a7c21b259110a99418",
+        "sha256": "944de94d1fabff20fdb3ba940cd8d527059f4fdeee7983c88162748a1070c371",
+        "bytes": 12600,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-944de94d1fabff20fdb3ba940cd8d527059f4fdeee7983c88162748a1070c371",
+        "rename": false
+      },
+      {
+        "path": "lib/vdns/asyn-ares.c",
+        "blob": "7d27c7fc8d733fe09e9264bcad3ff53d9b335e46",
+        "sha256": "a48c58bed109411e44583931fd3f0da69111ee1f0961cfcf64dbc83a4ec5d77e",
+        "bytes": 22698,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a48c58bed109411e44583931fd3f0da69111ee1f0961cfcf64dbc83a4ec5d77e",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/asyn-base.c",
+        "blob": "fafc394850653879c8638d1332129581c2229a10",
+        "sha256": "72b3cd7793329a9c7e960e6cb1ee137467c73bfd5a9670017c5fe1c7ac4d7ace",
+        "bytes": 7592,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-72b3cd7793329a9c7e960e6cb1ee137467c73bfd5a9670017c5fe1c7ac4d7ace",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/asyn-thrdd.c",
+        "blob": "13c918bd816ba56722af55352681b4d9b982c164",
+        "sha256": "9fc3c25b00a2e66cf62e9c6662b0df36d01f2ab02b3a2479427c723af58dc774",
+        "bytes": 26573,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-9fc3c25b00a2e66cf62e9c6662b0df36d01f2ab02b3a2479427c723af58dc774",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/asyn.h",
+        "blob": "7eade656a52bc8df7271d28b48a091a5b3b6e00d",
+        "sha256": "5827291193c2a36c0a9d9ef0032f8ff088bedc9dcac564d9167b3b7bb3ced134",
+        "bytes": 9413,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5827291193c2a36c0a9d9ef0032f8ff088bedc9dcac564d9167b3b7bb3ced134",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/cf-dns.c",
+        "blob": "f02b37f126ff4b3904c563ca388fb771c0d6187b",
+        "sha256": "68459104d28b8bfb23a5a50d2542a046d00188a1fd29be2b06af9c8a9d4750bc",
+        "bytes": 21227,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-68459104d28b8bfb23a5a50d2542a046d00188a1fd29be2b06af9c8a9d4750bc",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/dnscache.c",
+        "blob": "c1523af84d21e3e818cadb41087514c83bab5e07",
+        "sha256": "ba4890ee027af50a3ce6010960bd06b0d1c3883e7017f42fe1d6050962e502b5",
+        "bytes": 29945,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ba4890ee027af50a3ce6010960bd06b0d1c3883e7017f42fe1d6050962e502b5",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/dnscache.h",
+        "blob": "1b9518b3bf10c89a6b5e864254bfd9927a04ed65",
+        "sha256": "92f90f476f0e5380bd1f5c791be5f4baa6b24a57acaf03784736b906746bf444",
+        "bytes": 5125,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-92f90f476f0e5380bd1f5c791be5f4baa6b24a57acaf03784736b906746bf444",
+        "rename": false
+      },
+      {
+        "path": "lib/vdns/doh.c",
+        "blob": "592cb07583fe22a42367f845fb35d0ebe4e14e02",
+        "sha256": "107888f965421abc370132d3e48114a75c723b0579bb4e22f937ada99a104222",
+        "bytes": 41076,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-107888f965421abc370132d3e48114a75c723b0579bb4e22f937ada99a104222",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/doh.h",
+        "blob": "5179c28caecfc06f27337d964bbbe381ae0b659e",
+        "sha256": "409b2e0698db8bb287e2f8ef1dde47e32571c283786ca3c87ea5c2d2ce9b90db",
+        "bytes": 5057,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-409b2e0698db8bb287e2f8ef1dde47e32571c283786ca3c87ea5c2d2ce9b90db",
+        "rename": false
+      },
+      {
+        "path": "lib/vdns/hostip.c",
+        "blob": "747acac5e5780f8e679ab4d6302e35932d9d3d60",
+        "sha256": "7e28c7ea0f0e614200d36c6e7e2c647215b765093cee9c616e0dae67147eb2e2",
+        "bytes": 37136,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7e28c7ea0f0e614200d36c6e7e2c647215b765093cee9c616e0dae67147eb2e2",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/hostip.h",
+        "blob": "eef799184794c0baae4598e1609b32f3f5beb873",
+        "sha256": "61875e6bc9106604be1da1d5446f2248b165af5b16b3afaeb5a8580d8d60e232",
+        "bytes": 7936,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-61875e6bc9106604be1da1d5446f2248b165af5b16b3afaeb5a8580d8d60e232",
+        "rename": false
+      },
+      {
+        "path": "lib/vdns/hostip4.c",
+        "blob": "83896a82b27fa2626cc4a79c79400b69dbfae05d",
+        "sha256": "101fb8830e18ed9792d714b04cca8728334d3b94004800916c811ffd16bda306",
+        "bytes": 10064,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-101fb8830e18ed9792d714b04cca8728334d3b94004800916c811ffd16bda306",
+        "rename": true
+      },
+      {
+        "path": "lib/vdns/httpsrr.c",
+        "blob": "29c78a333b9f3cabada99ca56693655a576d81a8",
+        "sha256": "45f7215c9bf3bab07fa1d53ebb8952e15b6d0f4f163dc450011ce66f8cdcb790",
+        "bytes": 9122,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-45f7215c9bf3bab07fa1d53ebb8952e15b6d0f4f163dc450011ce66f8cdcb790",
+        "rename": true
+      },
+      {
+        "path": "lib/version.c",
+        "blob": "c4cdde6377bb62871e3defe750e82e4a271855aa",
+        "sha256": "8ee02c1f085cc568441a0b1da2788ce2fb01438f19982bad57a2f17569b5b62d",
+        "bytes": 17173,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-8ee02c1f085cc568441a0b1da2788ce2fb01438f19982bad57a2f17569b5b62d",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/capsule.c",
+        "blob": "4bbdae3ace44bf2389ac9f39d06f2b3823c899ac",
+        "sha256": "2f5d655305460273dee5b68439fbd64c9314dd20f58a29ff83472a9801ef447e",
+        "bytes": 8493,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2f5d655305460273dee5b68439fbd64c9314dd20f58a29ff83472a9801ef447e",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-capsule.c",
+        "blob": "3ff7827bba93b503bb60e0a066dba6f694592c76",
+        "sha256": "3a17709296ec805cccfb547b210b2a437038b1be4816ef8df8950d120921d947",
+        "bytes": 8283,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3a17709296ec805cccfb547b210b2a437038b1be4816ef8df8950d120921d947",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2-cmn.c",
+        "blob": "771b77b43431b7e4bf9a617ba51d5b5630994b52",
+        "sha256": "3f8b435675c0fe1d0f81702806988467ea630931f652bd915f22485a1b144321",
+        "bytes": 64933,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3f8b435675c0fe1d0f81702806988467ea630931f652bd915f22485a1b144321",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2-cmn.h",
+        "blob": "88554edfb6d303118c8275b79b8f01d274bd6328",
+        "sha256": "2c76ed356b1b904032c7349e37158380102aa6c100af6d0df1dff72537387c2e",
+        "bytes": 9929,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2c76ed356b1b904032c7349e37158380102aa6c100af6d0df1dff72537387c2e",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2-proxy.c",
+        "blob": "f5c967c5b1e4c8acaf7a94beb3057a6d0cedea3d",
+        "sha256": "2e4354ecbc3bbe74bc2f9ceb6d5ce341c450f5e8066ec2cdf75c9994c6c879b1",
+        "bytes": 42212,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-2e4354ecbc3bbe74bc2f9ceb6d5ce341c450f5e8066ec2cdf75c9994c6c879b1",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-ngtcp2.c",
+        "blob": "e97a3d827140a79faa0330d7a39145e8850bbc54",
+        "sha256": "7ac8b967a8aa4536e17ea8f2b885b52098f0a6bb44249f0db5b100c948a2f8b3",
+        "bytes": 37674,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-7ac8b967a8aa4536e17ea8f2b885b52098f0a6bb44249f0db5b100c948a2f8b3",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/cf-quiche.c",
+        "blob": "fa3367549731690ccb853f2c47a622c10e8a43a3",
+        "sha256": "5dc9094d77fe566032b68ba36c2640c6ab2d53497556424a81a8406f55d6a77f",
+        "bytes": 52893,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5dc9094d77fe566032b68ba36c2640c6ab2d53497556424a81a8406f55d6a77f",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/vquic-tls.c",
+        "blob": "58f139306a3de2de15f472f5698893b57322a239",
+        "sha256": "c36cf5d1e29d34ada28c95b8674c9131ba3a74b5fd4ca7624fd01980030d443b",
+        "bytes": 7954,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-c36cf5d1e29d34ada28c95b8674c9131ba3a74b5fd4ca7624fd01980030d443b",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/vquic-tls.h",
+        "blob": "e8d2418b0611ab4a9ee990d2db0434d9274c03fe",
+        "sha256": "a241f73d848b2928c0845cda439b2ecbec57a053a9c5579b5f3ed4409c425026",
+        "bytes": 5019,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a241f73d848b2928c0845cda439b2ecbec57a053a9c5579b5f3ed4409c425026",
+        "rename": false
+      },
+      {
+        "path": "lib/vquic/vquic.c",
+        "blob": "4975b8794d1f51597a0cd88cee716ea71e9dddc2",
+        "sha256": "fd3eba6f3afb2a90ac9fa17418f7dfa7bdce08bef60b71d3241ad78cd3250872",
+        "bytes": 38377,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-fd3eba6f3afb2a90ac9fa17418f7dfa7bdce08bef60b71d3241ad78cd3250872",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/libssh.c",
+        "blob": "3a72b31bc8825db408804c96235a8dd43c55472e",
+        "sha256": "ad0a134d396b60d2333034ec07cbee4782701010a3f58ec60ad59813d7df529c",
+        "bytes": 94612,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-ad0a134d396b60d2333034ec07cbee4782701010a3f58ec60ad59813d7df529c",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/libssh2.c",
+        "blob": "65a03ef3116ea20b647134f4e11ebf82eea1406f",
+        "sha256": "43d73c8b78cb09a38676447536d4d83b9e8961b021ebc466929b8e03139162e9",
+        "bytes": 123479,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-43d73c8b78cb09a38676447536d4d83b9e8961b021ebc466929b8e03139162e9",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/ssh.h",
+        "blob": "a299c3c4764cf21bbd2e3a17706cd99d04bce528",
+        "sha256": "a1ef4d387f756786189817e0567fc3e80e37bd4c7acd939ee03e0231c73a99e0",
+        "bytes": 8885,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a1ef4d387f756786189817e0567fc3e80e37bd4c7acd939ee03e0231c73a99e0",
+        "rename": false
+      },
+      {
+        "path": "lib/vssh/vssh.c",
+        "blob": "ac021718290788476150ec458f22f7ff52a00846",
+        "sha256": "b3979b21fa4707ad3bc8a098500f5240279b970504856342b009a5cd8555ad68",
+        "bytes": 13141,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b3979b21fa4707ad3bc8a098500f5240279b970504856342b009a5cd8555ad68",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/apple.c",
+        "blob": "0535ca00c600e1c4fa3e65f77a6ddd37e0b733c4",
+        "sha256": "83d69ba1d6d7825ef048d423343097474de2f98ce6d3d348248f06cb1e6b0292",
+        "bytes": 9299,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-83d69ba1d6d7825ef048d423343097474de2f98ce6d3d348248f06cb1e6b0292",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/cipher_suite.c",
+        "blob": "2c6a0c02d021e3cdc46cbb669947e1b88df51921",
+        "sha256": "aaf81940f6026d3b048ad8a315d484db46c3bcfbd0729c95eaa9e1565dd01af1",
+        "bytes": 28737,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-aaf81940f6026d3b048ad8a315d484db46c3bcfbd0729c95eaa9e1565dd01af1",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/gtls.c",
+        "blob": "92607b1135cd2baa4e459e5731284f125b792f3c",
+        "sha256": "8ba4cb6d04fceafeb30fc0bb208087dbd1b77db57158d3c98f9ebb1a1df94fe8",
+        "bytes": 74340,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-8ba4cb6d04fceafeb30fc0bb208087dbd1b77db57158d3c98f9ebb1a1df94fe8",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/hostcheck.c",
+        "blob": "0af540993ffda47696ec5c6dac6fd0f33ff97997",
+        "sha256": "87e311c6bfca711fecf61141e5409b5224dd27dfb5012f95d5b0c78e08ca01bf",
+        "bytes": 4250,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-87e311c6bfca711fecf61141e5409b5224dd27dfb5012f95d5b0c78e08ca01bf",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/openssl.c",
+        "blob": "8c98d15412436e032a32dc72e3b12026e8278ef7",
+        "sha256": "df1903f4dc21e8d6f32eae4477ba08b5bc13c7a165a558690745a95513f856cd",
+        "bytes": 172853,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-df1903f4dc21e8d6f32eae4477ba08b5bc13c7a165a558690745a95513f856cd",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/openssl.h",
+        "blob": "dfac78c21e57b34cd28b78f2ede57734c38963a3",
+        "sha256": "3b76b5f9301e775faf287e30d71eb550488385a0de876c108e9fa35452ca6291",
+        "bytes": 7911,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-3b76b5f9301e775faf287e30d71eb550488385a0de876c108e9fa35452ca6291",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/rustls.c",
+        "blob": "6590adc4072450c10dcc9171ca853960e8ca8b83",
+        "sha256": "a44dfbade5671232be35e514dbdd1ffc36549972b14624de9c5548a31e163f56",
+        "bytes": 45859,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a44dfbade5671232be35e514dbdd1ffc36549972b14624de9c5548a31e163f56",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/schannel.c",
+        "blob": "88d7ccec88f0d907c63a25684c98a1f7399ec95d",
+        "sha256": "a77843d6e0df3d5a3d499908e54bae04f9e5201df900b36f13b0f926307ce876",
+        "bytes": 100388,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-a77843d6e0df3d5a3d499908e54bae04f9e5201df900b36f13b0f926307ce876",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/schannel_verify.c",
+        "blob": "6e55c9b839ba1e38c30bd38ae641e87f98951104",
+        "sha256": "b2ceaa8d3db5804c244768176e13af3d3be22b9358c303a2d5b4fb94407db173",
+        "bytes": 29065,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b2ceaa8d3db5804c244768176e13af3d3be22b9358c303a2d5b4fb94407db173",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls.c",
+        "blob": "4a9d9df1ce78aca7b780b8d46894d402640fb78c",
+        "sha256": "5b7ed17070d0dea6ec98476115524c0ff71da07c035e1c8e02bf9ee2c98d1570",
+        "bytes": 51190,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-5b7ed17070d0dea6ec98476115524c0ff71da07c035e1c8e02bf9ee2c98d1570",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls.h",
+        "blob": "96cb7d15ed531587a0dc1daae31d520dfd582e9b",
+        "sha256": "dc35b6ecb7c37562abdcfde72b0d1bb258afe1d310b96fe2d26790eecc158312",
+        "bytes": 9605,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-dc35b6ecb7c37562abdcfde72b0d1bb258afe1d310b96fe2d26790eecc158312",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_config.c",
+        "blob": "252c5ad885ce51f086947397d2e2afe09336f680",
+        "sha256": "b05830a8512a22efda545c3c420c5783b196417120fce9b90737df3de933d36b",
+        "bytes": 14550,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-b05830a8512a22efda545c3c420c5783b196417120fce9b90737df3de933d36b",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_config.h",
+        "blob": "4372743fa2f7ced32ac5646bf422b234e5054a76",
+        "sha256": "e3ff31444a75ba1d117b4b3f473c9acb533d617d92dfb2502844afa881fcedd1",
+        "bytes": 5256,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e3ff31444a75ba1d117b4b3f473c9acb533d617d92dfb2502844afa881fcedd1",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_scache.c",
+        "blob": "3a4c467699a932e58a1372e123dd4276418aa840",
+        "sha256": "54a6d97d99df22aaa8b46f7feb51943000efd69d03a20fda2070dc27350637b3",
+        "bytes": 41169,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-54a6d97d99df22aaa8b46f7feb51943000efd69d03a20fda2070dc27350637b3",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_scache.h",
+        "blob": "c9f35e800f620ce181688752754442e432c88c96",
+        "sha256": "9f945d43c5b0f2e58362e4670bf59355bcb21f22d19d918805d38497378ab423",
+        "bytes": 9869,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-9f945d43c5b0f2e58362e4670bf59355bcb21f22d19d918805d38497378ab423",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/vtls_spack.c",
+        "blob": "d8e51c4fd118a4c6dfe4b70e667aebc36326a1c2",
+        "sha256": "18eddb2f573b29c4494905724a479dac465357df186765750072c92be2e39fbd",
+        "bytes": 9139,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-18eddb2f573b29c4494905724a479dac465357df186765750072c92be2e39fbd",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/wolfssl.c",
+        "blob": "d1642f77ccabce2608eaf766e432957d1d63d319",
+        "sha256": "648f8451b506f637222a01c7b464fccc9dde17a4c3283ebc1b6ec02b896b1401",
+        "bytes": 73704,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-648f8451b506f637222a01c7b464fccc9dde17a4c3283ebc1b6ec02b896b1401",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/x509asn1.c",
+        "blob": "4c5dac3e8b8344fd7bd12d798b2f777fa8f5776f",
+        "sha256": "36cb001e262e395617a106bd0c7260466a153d25e2e15d34c8f181d1e01fe741",
+        "bytes": 35473,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-36cb001e262e395617a106bd0c7260466a153d25e2e15d34c8f181d1e01fe741",
+        "rename": false
+      },
+      {
+        "path": "lib/vtls/x509asn1.h",
+        "blob": "dda55ac77fcc311abfcf594cf8bc5705f2daf1b4",
+        "sha256": "6fafc6ee4b5b67445b19b2ed115c594a89c4f71e77062d8e5c58bf4038a1e4b6",
+        "bytes": 4521,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-6fafc6ee4b5b67445b19b2ed115c594a89c4f71e77062d8e5c58bf4038a1e4b6",
+        "rename": false
+      },
+      {
+        "path": "lib/ws.c",
+        "blob": "46f4505a6a11fd2436cbfa2127f17eb07b115e77",
+        "sha256": "e50fb9d449f409f199c1419cf244d781451f671306d833f19a5dbc55feba9455",
+        "bytes": 64909,
+        "file": "/tmp/zs-resume/studies/2042/data/curl-curl-69a224d6b4/target-e50fb9d449f409f199c1419cf244d781451f671306d833f19a5dbc55feba9455",
+        "rename": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,2755 @@
+{
+  "repo": "golang/tools",
+  "pair": "golang-tools-ce308a945d",
+  "renames": [
+    {
+      "n": "go/gcexportdata/exportdata.go",
+      "s": "added",
+      "a": 153,
+      "d": 0,
+      "sha": "18f341ce7829f953a3b9919792e08d6f0a39ac04"
+    },
+    {
+      "n": "go/gcexportdata/gcexportdata.go",
+      "s": "modified",
+      "a": 2,
+      "d": 2,
+      "sha": "ebebd34f2d05dc92d4767a17ce9ee843f0435062"
+    },
+    {
+      "n": "go/gcexportdata/gcimporter_copy.go",
+      "s": "added",
+      "a": 89,
+      "d": 0,
+      "sha": "4259b3a3e1640924dc85d98c20c6bdb0e876897f"
+    },
+    {
+      "n": "go/gcexportdata/support.go",
+      "p": "internal/gcimporter/support.go",
+      "s": "renamed",
+      "a": 1,
+      "d": 1,
+      "sha": "2610b992caead58b45ce48228b287423f83c1cce"
+    },
+    {
+      "n": "go/gcexportdata/testdata/versions/test.go",
+      "p": "internal/gcimporter/testdata/versions/test.go",
+      "s": "renamed",
+      "a": 2,
+      "d": 2,
+      "sha": "9538bd3ae902897a4a2ae56d1947efb92de832fd"
+    },
+    {
+      "n": "go/gcexportdata/testdata/versions/test_go1.20_u.a",
+      "p": "internal/gcimporter/testdata/versions/test_go1.20_u.a",
+      "s": "renamed",
+      "a": 0,
+      "d": 0,
+      "sha": "608dba8362402551fed063aa39a5c00417dd9849"
+    },
+    {
+      "n": "go/gcexportdata/ureader.go",
+      "p": "internal/gcimporter/ureader.go",
+      "s": "renamed",
+      "a": 4,
+      "d": 3,
+      "sha": "e6c797d7bfe38b7252674c1db960f2fc9f5e1f60"
+    },
+    {
+      "n": "go/gcexportdata/ureader_test.go",
+      "s": "added",
+      "a": 86,
+      "d": 0,
+      "sha": "9eb4ce04f37caecf451d71fc60b8fc8f1fe0b451"
+    },
+    {
+      "n": "internal/gcimporter/bimport.go",
+      "s": "modified",
+      "a": 1,
+      "d": 2,
+      "sha": "beb441fac4fe80a24f117a6f37dafbdabffecedf"
+    },
+    {
+      "n": "internal/gcimporter/exportdata.go",
+      "s": "removed",
+      "a": 0,
+      "d": 422,
+      "sha": "885369d4264fdd58cd9b63a3162b5bfa4262396a"
+    },
+    {
+      "n": "internal/gcimporter/gcimporter.go",
+      "s": "modified",
+      "a": 6,
+      "d": 97,
+      "sha": "303bb32fd4b74807225c66f573f81a34e0c18db5"
+    },
+    {
+      "n": "internal/gcimporter/gcimporter_test.go",
+      "s": "modified",
+      "a": 10,
+      "d": 80,
+      "sha": "fff32ebad5d6baef27e190306acf0cb040eb29a6"
+    },
+    {
+      "n": "internal/gcimporter/iexport_go118_test.go",
+      "s": "modified",
+      "a": 1,
+      "d": 1,
+      "sha": "3964e1b51a1c2f2a52db273d75acbf092005c217"
+    },
+    {
+      "n": "internal/gcimporter/import_test.go",
+      "s": "added",
+      "a": 236,
+      "d": 0,
+      "sha": "befd22ff00cbf3f0f705f0b024342471bc2e8a47"
+    },
+    {
+      "n": "internal/gcimporter/main.go",
+      "s": "removed",
+      "a": 0,
+      "d": 116,
+      "sha": "a1e79b4f62b48142e5facd9865eb690c8204f7fc"
+    }
+  ],
+  "parent": {
+    "url": "https://codeload.github.com/golang/tools/tar.gz/f24becfb388ecededea441090704572cb37207d9",
+    "commit": "f24becfb388ecededea441090704572cb37207d9",
+    "archive_sha256": "71494ca2ff459c119048a29526523dfd011063bdfbefbbb865124d58fe7e1d9f",
+    "archive_bytes": 8839775,
+    "files": [
+      {
+        "path": "go/analysis/analysis.go",
+        "blob": "4ba28a5b916987378960f583209be759991dc397",
+        "sha256": "40d4886ad4440f3c6a6a71da949495fa3b97232697e2ba884aab88dd838992d3",
+        "bytes": 10518,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-40d4886ad4440f3c6a6a71da949495fa3b97232697e2ba884aab88dd838992d3",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/checker/checker.go",
+        "blob": "bc844ca3ea6fa1b9fc178534359e4b6a6e049f6f",
+        "sha256": "b225db44b08fc0ec9dc457b7e9826c1ac015174146c1bd10d25ac35d28b9e888",
+        "bytes": 20762,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b225db44b08fc0ec9dc457b7e9826c1ac015174146c1bd10d25ac35d28b9e888",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/internal/analysisflags/flags.go",
+        "blob": "2c4a8e7339cc9faee86c3100ccb4a3935360f99e",
+        "sha256": "4df2ebc76b1246120f2a35fab26bb871ccbe967c2fb7c2865fb44522433ad4af",
+        "bytes": 8344,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-4df2ebc76b1246120f2a35fab26bb871ccbe967c2fb7c2865fb44522433ad4af",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/internal/checker/checker_test.go",
+        "blob": "3ac2681c139030f045dffffa41c0263c9dd9c051",
+        "sha256": "f7fbb6ea48596040dbb36e9969f3717daadc269b18ed2cd17992a0de08760ac1",
+        "bytes": 8713,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f7fbb6ea48596040dbb36e9969f3717daadc269b18ed2cd17992a0de08760ac1",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/internal/checker/fix_test.go",
+        "blob": "59efad8d4637291c9730156990e9202b1f1b06e9",
+        "sha256": "e2bd045e14ca0caff626ac6ec5818ab3cfba4cf403393608e18688e28027e692",
+        "bytes": 18540,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-e2bd045e14ca0caff626ac6ec5818ab3cfba4cf403393608e18688e28027e692",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/buildtag/buildtag.go",
+        "blob": "d0b28e5b8489559e2e77445e1552848a12682c38",
+        "sha256": "15fbaca35f621ccddbd63e6cdc08880ca93e8da0d7b20c9c73f448ce72304fbf",
+        "bytes": 10630,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-15fbaca35f621ccddbd63e6cdc08880ca93e8da0d7b20c9c73f448ce72304fbf",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/copylock/copylock.go",
+        "blob": "8b92e2cab9da24f8bc4a4131f8e011e708830157",
+        "sha256": "7e425c6d4046bcecc08eeb87528868d1a50a408a8080314dffc2aa2af43dfaa8",
+        "bytes": 11464,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-7e425c6d4046bcecc08eeb87528868d1a50a408a8080314dffc2aa2af43dfaa8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/ctrlflow/ctrlflow.go",
+        "blob": "4e6ea9d67fedf09a33ac55940cf7d8876c520e39",
+        "sha256": "b6aea9ad7a3e3eb8c0565ebcd55511a308e4fa2139567416038f1577a6b40f6f",
+        "bytes": 9277,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b6aea9ad7a3e3eb8c0565ebcd55511a308e4fa2139567416038f1577a6b40f6f",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/directive/directive.go",
+        "blob": "c8619fa33161a3981b820df4e64b6daf0bf16d64",
+        "sha256": "00eca2930d733761a6c581edd5ea86813e5f16bf2bd07d1d6245435afd4fa002",
+        "bytes": 5346,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-00eca2930d733761a6c581edd5ea86813e5f16bf2bd07d1d6245435afd4fa002",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/fieldalignment/fieldalignment.go",
+        "blob": "47b086be1e526c447499e678d0434a8f020ba3e7",
+        "sha256": "f23c1f9ac777917f771ae819d8409920797103f3adf1b5ee0a1ef674e1233d63",
+        "bytes": 11431,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f23c1f9ac777917f771ae819d8409920797103f3adf1b5ee0a1ef674e1233d63",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/hostport/hostport.go",
+        "blob": "46c93195aed115185deaafef21cbc3fe69f3c367",
+        "sha256": "6626a90641691b6f0b557472742cd4a896dfc90cdda791fb6638f2a100f3be8a",
+        "bytes": 6209,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-6626a90641691b6f0b557472742cd4a896dfc90cdda791fb6638f2a100f3be8a",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/inline/inline_test.go",
+        "blob": "26bdb9f655f32f74f501ba8f10e4b7c235e14260",
+        "sha256": "93b1e0b0f05c4100bf06da7813c8ffead6121166d611d79db6d99af6afb469db",
+        "bytes": 5738,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-93b1e0b0f05c4100bf06da7813c8ffead6121166d611d79db6d99af6afb469db",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/inline/testdata/src/a/a.go",
+        "blob": "96f4f4d4e13110032689d2916f816de20ebfd5f2",
+        "sha256": "1af818a97bd379670e19fbc2c84332601f4c464926cb33f578d4b5d534be01d8",
+        "bytes": 4183,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-1af818a97bd379670e19fbc2c84332601f4c464926cb33f578d4b5d534be01d8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/loopclosure/loopclosure.go",
+        "blob": "3cf1692a881880528ef57b8f33bfeab46bd8216a",
+        "sha256": "d5136f785a59f419e16b9873fe88b4ab2db5365a987ae2106eb9af6c4e9e88f3",
+        "bytes": 10063,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d5136f785a59f419e16b9873fe88b4ab2db5365a987ae2106eb9af6c4e9e88f3",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/embedlit.go",
+        "blob": "e3df83091ff5248b51a52aa7ba60b0db3bec89c2",
+        "sha256": "68c81e807939dbc6638a02b65b24e6db79145bd246843790e607979c9373dea4",
+        "bytes": 17553,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-68c81e807939dbc6638a02b65b24e6db79145bd246843790e607979c9373dea4",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/fmtappendf.go",
+        "blob": "c108719fd5c434ccd4dc8fb756d9ab7eed52bd39",
+        "sha256": "75880236f8a526bd4a77d9a49796adb95d2e81ab31489e75a51e5290eea2091b",
+        "bytes": 5776,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-75880236f8a526bd4a77d9a49796adb95d2e81ab31489e75a51e5290eea2091b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/maps.go",
+        "blob": "38d0f2323452e72c215a957913b35915dcbf5228",
+        "sha256": "f65b997a08061a0ae6fd99bd928ae732cc1d0f72ef6dbc06679ccd9c410e135e",
+        "bytes": 8607,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f65b997a08061a0ae6fd99bd928ae732cc1d0f72ef6dbc06679ccd9c410e135e",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/modernize.go",
+        "blob": "6957fe673f6300934c4effda639e4fee6d27659b",
+        "sha256": "25595b82518080ed86d7409664eb17841770b9d8ea6390db6555d8c16014672a",
+        "bytes": 8456,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-25595b82518080ed86d7409664eb17841770b9d8ea6390db6555d8c16014672a",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/modernize_test.go",
+        "blob": "37060dce3da925cf205f6ba3fd949a4d5a5c2d68",
+        "sha256": "35d428be69028dd43dec2fce0321d2b063ee448aa6925655d002ba359de898c8",
+        "bytes": 5177,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-35d428be69028dd43dec2fce0321d2b063ee448aa6925655d002ba359de898c8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/newexpr.go",
+        "blob": "3bc742a14f3b3960f4d6a0bd07de0d012ac945d3",
+        "sha256": "9644d3ad49078f6dcf25fc7a686308461b7e55e61fffba9a469ef19f839c1949",
+        "bytes": 7611,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9644d3ad49078f6dcf25fc7a686308461b7e55e61fffba9a469ef19f839c1949",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/rangeint.go",
+        "blob": "15fd1b034cfba0a980cfa61971d230b5665dbf1b",
+        "sha256": "8ae93bb761c9b7a2ca86af5b98e0976d7696237d34af15d6a8b63c2c7c8c996f",
+        "bytes": 11638,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8ae93bb761c9b7a2ca86af5b98e0976d7696237d34af15d6a8b63c2c7c8c996f",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/slices.go",
+        "blob": "0b29c115c08c3433c01b11a775a13e80ac9f2add",
+        "sha256": "adfed384177b48ae17f135725afc7e3080d5378a4af192e6ab319263c2bc901e",
+        "bytes": 10571,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-adfed384177b48ae17f135725afc7e3080d5378a4af192e6ab319263c2bc901e",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/slicesbackward.go",
+        "blob": "d8a2a2e9934585870d218949d6596ea652a2604d",
+        "sha256": "eb3808ccc97a70e3c88d38bb8d9d4c1eb4102a520c58f61b939655c797945348",
+        "bytes": 14894,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-eb3808ccc97a70e3c88d38bb8d9d4c1eb4102a520c58f61b939655c797945348",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/sortslice.go",
+        "blob": "c8535f110e62a14d9bcfdadb3407b6c3413f58db",
+        "sha256": "2ab3846b95456c83b7e560264917345fbcdc5da28ec028a6eaf4dd506f021fed",
+        "bytes": 4186,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-2ab3846b95456c83b7e560264917345fbcdc5da28ec028a6eaf4dd506f021fed",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/stringscut.go",
+        "blob": "fa526e143333f9e8980b45b114a88caa11fd57b4",
+        "sha256": "92d8e27e0ee7762c97b86131f5fda46f7302c8f7b85547d51873e46bd077755b",
+        "bytes": 30735,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-92d8e27e0ee7762c97b86131f5fda46f7302c8f7b85547d51873e46bd077755b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/embedlit/embedlit_go127.go",
+        "blob": "c4991e169a5c1b42bac1887d0e03cac0f2feec93",
+        "sha256": "56e421d769908bf2701bd90a8f9a8f924d1076d661a29861cfacb1728ecf57db",
+        "bytes": 6690,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-56e421d769908bf2701bd90a8f9a8f924d1076d661a29861cfacb1728ecf57db",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/mapsloop/mapsloop.go",
+        "blob": "0f075b9c80e203e18a8b2d50ad1a946eef3996ee",
+        "sha256": "472b468aaa239150341aaf6e0487c3e8aaf4e97b0b81a07192d9f59d11152be0",
+        "bytes": 6833,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-472b468aaa239150341aaf6e0487c3e8aaf4e97b0b81a07192d9f59d11152be0",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/slicesbackward/slicesbackward.go",
+        "blob": "2136f251d00041fd2041049e2c3c3d771bbe56d2",
+        "sha256": "c37ded7c8f2f15e05bfe112aff3a455c544e425af79d2cdc0a967608c091f851",
+        "bytes": 18197,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c37ded7c8f2f15e05bfe112aff3a455c544e425af79d2cdc0a967608c091f851",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/slicescontains/slicescontains.go",
+        "blob": "8e3c8408b57f4396b78b2bcb80b5096e5a74ed1c",
+        "sha256": "cba034662eba8dc68006c35caeb1c9b63010fb408fa4c42d74fb6063eed15b52",
+        "bytes": 5303,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-cba034662eba8dc68006c35caeb1c9b63010fb408fa4c42d74fb6063eed15b52",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/nilness/nilness.go",
+        "blob": "a7fd59a8840674ef4c8cc00a73d64af6ce5f7a1a",
+        "sha256": "d4a9a5f6f0c4de62f14a1f2d709c0f30614a4bc91e3b2266613a9fb0902f17d8",
+        "bytes": 16663,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d4a9a5f6f0c4de62f14a1f2d709c0f30614a4bc91e3b2266613a9fb0902f17d8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/nilness/testdata/src/a/a.go",
+        "blob": "aa26e66cb54f9a41ad260416f3e46b5c372aa0dc",
+        "sha256": "651d5a163e14567a149167053ca875fc93a19615c24281f9fe8ba197fdfcfed8",
+        "bytes": 6197,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-651d5a163e14567a149167053ca875fc93a19615c24281f9fe8ba197fdfcfed8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/printf/doc.go",
+        "blob": "1d5366483a6272e7023b600ae3fbc7041eac586b",
+        "sha256": "182d61e873ec38ec7e42d282a2955ac9274cc5bb845c0b2131be0e873156d206",
+        "bytes": 5636,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-182d61e873ec38ec7e42d282a2955ac9274cc5bb845c0b2131be0e873156d206",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/printf/printf.go",
+        "blob": "bf299cd9c2900ea98b4dbfb1c7a5ca8529503127",
+        "sha256": "a1f4e375925194cc01d76e0dbf19a2ce1755f45bb0f12a840dd258752ef39c6b",
+        "bytes": 39463,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-a1f4e375925194cc01d76e0dbf19a2ce1755f45bb0f12a840dd258752ef39c6b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/scannererr/scannererr.go",
+        "blob": "059b16289d4edae60b68546a7c3e83a23db925f8",
+        "sha256": "d83dab8e30fcdecb44fd7565b1036dad80523d25f1d49f2b0bd5423107969f0d",
+        "bytes": 4838,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d83dab8e30fcdecb44fd7565b1036dad80523d25f1d49f2b0bd5423107969f0d",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/shadow/shadow.go",
+        "blob": "8e60e389421a7b176c2a9d6e029f9bd845273d1d",
+        "sha256": "d37bf6662faebdc64b8268faaaa574c2661554794f3288925ebce1cd807bbe26",
+        "bytes": 8155,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d37bf6662faebdc64b8268faaaa574c2661554794f3288925ebce1cd807bbe26",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/sqlrowserr/sqlrowserr.go",
+        "blob": "4ae15296db376951cb6828d4c3c39f779fa7291c",
+        "sha256": "c844840f09a0a5586c3eaaab30fe4365bf3bbdf30463cb5b0cdb83e0d2753774",
+        "bytes": 4741,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c844840f09a0a5586c3eaaab30fe4365bf3bbdf30463cb5b0cdb83e0d2753774",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/stdmethods/stdmethods.go",
+        "blob": "b68385b24247a4e9b0eabf2b17df35931b75a033",
+        "sha256": "f11404d3b5e6f9088447bc7d94abc936db9f8220dfbfba82e5325094790b6b6c",
+        "bytes": 7029,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f11404d3b5e6f9088447bc7d94abc936db9f8220dfbfba82e5325094790b6b6c",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/testinggoroutine/testinggoroutine.go",
+        "blob": "e38c266afe9a2ffd6bb12b1689e54e7d53bdeb1b",
+        "sha256": "bb1a4265fde0e4c11714f17f651b3c1d18b736202193594a6400369d383f3bad",
+        "bytes": 7951,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-bb1a4265fde0e4c11714f17f651b3c1d18b736202193594a6400369d383f3bad",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/tests/testdata/src/a/go118_test.go",
+        "blob": "909539d557e165ee4b53a89ab12c1f5248bfd817",
+        "sha256": "33be142e33d864604fd751c103a6242ec668169cbc8a9dde5ab19d33e0dc4e4b",
+        "bytes": 4133,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-33be142e33d864604fd751c103a6242ec668169cbc8a9dde5ab19d33e0dc4e4b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/unsafeptr/unsafeptr.go",
+        "blob": "ce785725e37a526c22e94262b220850cd033f0d5",
+        "sha256": "f7544a0a895de9ee5ac95a5c5f59d3e5e4e4ec5d7908ebd6e55f7525097a70a0",
+        "bytes": 4805,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f7544a0a895de9ee5ac95a5c5f59d3e5e4e4ec5d7908ebd6e55f7525097a70a0",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/unusedwrite/unusedwrite.go",
+        "blob": "9bf9f5455f8536b0bc77f7a42844bf809ee4129b",
+        "sha256": "db059cefe470782de7969c2142ae7d56f5d2c655f0247a2d50c67ed4114f05cc",
+        "bytes": 4606,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-db059cefe470782de7969c2142ae7d56f5d2c655f0247a2d50c67ed4114f05cc",
+        "rename": false
+      },
+      {
+        "path": "go/ast/astutil/enclosing_test.go",
+        "blob": "09483c4c8f481637b2fc5d33170960e7f687d5a5",
+        "sha256": "ebba789b0d7910052569df181e93b17534011d01c2445f0f369a2f61033831e7",
+        "bytes": 6153,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ebba789b0d7910052569df181e93b17534011d01c2445f0f369a2f61033831e7",
+        "rename": false
+      },
+      {
+        "path": "go/ast/astutil/imports_test.go",
+        "blob": "2a383e467b77856525f1ace42fd83fb6df21e140",
+        "sha256": "44ad7dbdf8820abc09ce5fcb103acc243d8f79ce13d78f6b942aca8d9d4b1796",
+        "bytes": 26012,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-44ad7dbdf8820abc09ce5fcb103acc243d8f79ce13d78f6b942aca8d9d4b1796",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/cursor.go",
+        "blob": "9b5a0fac0515171d1b4ee92be3f8e038851f8823",
+        "sha256": "cd7a5216c7bd0f3b7073ae80ef2b2db028224f3ea3a127f9d17b03f69d1e7c10",
+        "bytes": 18306,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-cd7a5216c7bd0f3b7073ae80ef2b2db028224f3ea3a127f9d17b03f69d1e7c10",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/cursor_test.go",
+        "blob": "0a4b5c485f2fa103a88136fce38919caac6a7f45",
+        "sha256": "c03e411d8232126576a98925f3487aca12efc22d15be9e2816d90476b9a652b5",
+        "bytes": 20331,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c03e411d8232126576a98925f3487aca12efc22d15be9e2816d90476b9a652b5",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/inspector_test.go",
+        "blob": "316e7c2ed5740704fdc9c1909b64ce7014fa0a5e",
+        "sha256": "4e8fd402522feb071f8b2c6200989f6ac64da8d5a9b28f91b15938f5ede9caca",
+        "bytes": 7066,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-4e8fd402522feb071f8b2c6200989f6ac64da8d5a9b28f91b15938f5ede9caca",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/walk.go",
+        "blob": "5f1c93c8a73c4a55ca875e8b4d38703e4335b522",
+        "sha256": "7255d3b8c0199fcb08936bca99a3665c7783603282fbc51d7311c5c0b3a4d828",
+        "bytes": 7924,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-7255d3b8c0199fcb08936bca99a3665c7783603282fbc51d7311c5c0b3a4d828",
+        "rename": false
+      },
+      {
+        "path": "go/buildutil/util.go",
+        "blob": "bee6390de4cff110f3d84a8cebb1d99ebb4c144b",
+        "sha256": "44ab7b94eee0b950e1a67e7830b651359552ec2f8eec7fb6f8d63e778fb5d90c",
+        "bytes": 5871,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-44ab7b94eee0b950e1a67e7830b651359552ec2f8eec7fb6f8d63e778fb5d90c",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/callgraph_test.go",
+        "blob": "2a6c4cfc2abd84aaf582b0f5b0d2f6a33215fc9f",
+        "sha256": "9282b203b4741634e452f8303c86aa039c0c4dcbf555cdcd831050984214941e",
+        "bytes": 6082,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9282b203b4741634e452f8303c86aa039c0c4dcbf555cdcd831050984214941e",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/cha/cha_test.go",
+        "blob": "922541d6c5649d66658662da98a316c1f14fa160",
+        "sha256": "4e64bfe017a10ff697b6bab77d50209783b44a72f0927f808e7a2f3c597f7d20",
+        "bytes": 5339,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-4e64bfe017a10ff697b6bab77d50209783b44a72f0927f808e7a2f3c597f7d20",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/graph.go",
+        "blob": "c4710580d04e1f985baeb12f34acdec250f4852d",
+        "sha256": "7a9feb27dd8161f3fe71ef70241b642636d3902a1e4ca5d07f34a600bf21a452",
+        "bytes": 24001,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-7a9feb27dd8161f3fe71ef70241b642636d3902a1e4ca5d07f34a600bf21a452",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/graph_test.go",
+        "blob": "2c57ca34a139caf2e634b6f6ad58cfe2cad0d041",
+        "sha256": "14ebe5b6cbbbab681fb6b59833d5cd281b1ee38b870f1532158a690f167f06d6",
+        "bytes": 6560,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-14ebe5b6cbbbab681fb6b59833d5cd281b1ee38b870f1532158a690f167f06d6",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/internal/trie/op_test.go",
+        "blob": "535e7ac2775b892ae7a1aa6e6569f502f2692fd1",
+        "sha256": "ee917fa5ad0370ae4cc64163cd06efc198641a084d05834138ede7b1021e0a29",
+        "bytes": 9750,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ee917fa5ad0370ae4cc64163cd06efc198641a084d05834138ede7b1021e0a29",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/internal/trie/trie.go",
+        "blob": "a848019255629a6f31592119393ac32202c21dd3",
+        "sha256": "8239ab3684cba8a2a78b9fdc7ea715e0eee178cb7292ff9a633e13ea4ae3ad3f",
+        "bytes": 6274,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8239ab3684cba8a2a78b9fdc7ea715e0eee178cb7292ff9a633e13ea4ae3ad3f",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/internal/trie/trie_test.go",
+        "blob": "817cb5c5e285bd2d6fb4c0dacf358e5b3833f195",
+        "sha256": "9bc97841a43dc51e2d63d31776bfd7b939c6a0fee13aec6a971cb200d17a281f",
+        "bytes": 13154,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9bc97841a43dc51e2d63d31776bfd7b939c6a0fee13aec6a971cb200d17a281f",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/propagation_test.go",
+        "blob": "7471d5668fb6b301a1cf3dee8d7c48388a59402d",
+        "sha256": "f2f48d1aa5de2a1969ce396b035d687183be81386697eabce7679e5d7d668450",
+        "bytes": 11404,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f2f48d1aa5de2a1969ce396b035d687183be81386697eabce7679e5d7d668450",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/utils.go",
+        "blob": "f8fb26f77ab9913824fab3b0caeb08bf21133082",
+        "sha256": "604d0ddb6180450bdac0b3fdf642c7dd8c6d741c2a1233735f345a0c42033b0a",
+        "bytes": 4331,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-604d0ddb6180450bdac0b3fdf642c7dd8c6d741c2a1233735f345a0c42033b0a",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/vta_test.go",
+        "blob": "73f178310629bd5681b29c83dc6255e93ab6abe0",
+        "sha256": "4f30770d330fae8f829398f72795a8cf48a1d461979e8ea6d6b41a8b934e5243",
+        "bytes": 6069,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-4f30770d330fae8f829398f72795a8cf48a1d461979e8ea6d6b41a8b934e5243",
+        "rename": false
+      },
+      {
+        "path": "go/cfg/builder.go",
+        "blob": "f16cd4230924d09d83c385dc4890d19355e96ca0",
+        "sha256": "9aa7a6cbdfdaed21f16f9ce7815d7ad082126daa9cf9cf31564a5d4734a34826",
+        "bytes": 11875,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9aa7a6cbdfdaed21f16f9ce7815d7ad082126daa9cf9cf31564a5d4734a34826",
+        "rename": false
+      },
+      {
+        "path": "go/cfg/cfg.go",
+        "blob": "f69912c80051ba7afba6013d16f6982aa997edae",
+        "sha256": "ba0132ea1839cb6fa4cc868c792db6f0233022b7626a6f39d28db57190ce3529",
+        "bytes": 8796,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ba0132ea1839cb6fa4cc868c792db6f0233022b7626a6f39d28db57190ce3529",
+        "rename": false
+      },
+      {
+        "path": "go/gcexportdata/gcexportdata.go",
+        "blob": "eea17afeec96e28bac72ed047aadafe710f8de47",
+        "sha256": "19a397ba66a2ae857d99818da389f80f0cbca85a0572b7ea6c215ce3c7f8e658",
+        "bytes": 8409,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-19a397ba66a2ae857d99818da389f80f0cbca85a0572b7ea6c215ce3c7f8e658",
+        "rename": false
+      },
+      {
+        "path": "go/internal/cgo/cgo.go",
+        "blob": "735efeb531d960bfe20201ee65f5f1fdce0a5507",
+        "sha256": "144d7ea9c29a7e301bd39ecdacb697730c45d3c8988474d1ad40f943bc8ff043",
+        "bytes": 7387,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-144d7ea9c29a7e301bd39ecdacb697730c45d3c8988474d1ad40f943bc8ff043",
+        "rename": false
+      },
+      {
+        "path": "go/internal/gccgoimporter/gccgoinstallation_test.go",
+        "blob": "5bf7f11cbd9e8c4214816b25fb3e74a07aa9eccb",
+        "sha256": "30938da1e4dd68bc5e4f3855afeb2dd4bbf82de71188f754421a0048b1b9ddb9",
+        "bytes": 4452,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-30938da1e4dd68bc5e4f3855afeb2dd4bbf82de71188f754421a0048b1b9ddb9",
+        "rename": false
+      },
+      {
+        "path": "go/internal/gccgoimporter/importer.go",
+        "blob": "53f34c2fbf5d2b0639303635ef681b25681f7c55",
+        "sha256": "ca72e2b38b08285bb1f4996bade7d47e19927265814f9e5b3e00f1ff50bdd03f",
+        "bytes": 6708,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ca72e2b38b08285bb1f4996bade7d47e19927265814f9e5b3e00f1ff50bdd03f",
+        "rename": false
+      },
+      {
+        "path": "go/loader/doc.go",
+        "blob": "769a1fcf7c6ec41f2db7ec88646617a97b349f08",
+        "sha256": "340f40b536bba5ff9032e872d08e258a927e035b46e60629237fc73df59e8451",
+        "bytes": 9563,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-340f40b536bba5ff9032e872d08e258a927e035b46e60629237fc73df59e8451",
+        "rename": false
+      },
+      {
+        "path": "go/loader/loader.go",
+        "blob": "3c9d4fe75244c76fe3cdd3b3ce1aa67239b8a0ea",
+        "sha256": "a8903260d81a1e4d8c03b1d72aa7fc41349747a0a861928abc2fadf63f9f7b28",
+        "bytes": 33671,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-a8903260d81a1e4d8c03b1d72aa7fc41349747a0a861928abc2fadf63f9f7b28",
+        "rename": false
+      },
+      {
+        "path": "go/packages/external.go",
+        "blob": "f37bc6510090163bbd602742f5f767f9645a7083",
+        "sha256": "913aeda530dbc214b50ebd179d3a5aded8855ed2e121451b512903eb1b174974",
+        "bytes": 5338,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-913aeda530dbc214b50ebd179d3a5aded8855ed2e121451b512903eb1b174974",
+        "rename": false
+      },
+      {
+        "path": "go/packages/golist.go",
+        "blob": "8f66c35570a8882dde58cb290aaf63b0e1d71197",
+        "sha256": "15d0e1a08a2f927818d2ad644e6b658d3d3919efa7d6dd5721d5631db7588e88",
+        "bytes": 39750,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-15d0e1a08a2f927818d2ad644e6b658d3d3919efa7d6dd5721d5631db7588e88",
+        "rename": false
+      },
+      {
+        "path": "go/packages/internal/linecount/linecount.go",
+        "blob": "bedb7ed6b31f8b91f1728cf28776ba4c25042c97",
+        "sha256": "2779987d256e3ae18333e160f9b81e66eb64424d133cd206f5b8b4e6d4c2aeac",
+        "bytes": 5452,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-2779987d256e3ae18333e160f9b81e66eb64424d133cd206f5b8b4e6d4c2aeac",
+        "rename": false
+      },
+      {
+        "path": "go/packages/overlay_test.go",
+        "blob": "4dfa9a800588be691ac63a7d383432973e5e4e62",
+        "sha256": "9332aca23b1e62f6243ff1bcdaf4d8d1d9573538b8ec373eef3293dc90a355ff",
+        "bytes": 36710,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9332aca23b1e62f6243ff1bcdaf4d8d1d9573538b8ec373eef3293dc90a355ff",
+        "rename": false
+      },
+      {
+        "path": "go/packages/packages.go",
+        "blob": "210fa470071066af7fa9e1a017a033a8d71b59b9",
+        "sha256": "ee91efa0ce5dd10a41be961f9953088e5c57b73b8c489355d1a2fa82b2e41f42",
+        "bytes": 52444,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ee91efa0ce5dd10a41be961f9953088e5c57b73b8c489355d1a2fa82b2e41f42",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/blockopt.go",
+        "blob": "7dabce8ca34b9855aa564cb1dd8f03744ec7b649",
+        "sha256": "f6af102e18988740f4f78c321dfc5942a3d71d69501a17f7cabecfeb1dd8882a",
+        "bytes": 4484,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f6af102e18988740f4f78c321dfc5942a3d71d69501a17f7cabecfeb1dd8882a",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/builder_test.go",
+        "blob": "378fce8fe933b540cf312659cf443142531f0b2c",
+        "sha256": "dc7c918f9a6c3d3d00933466c5e24bc1b84f19fe2b6036f0c5d7fad1551823be",
+        "bytes": 48240,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-dc7c918f9a6c3d3d00933466c5e24bc1b84f19fe2b6036f0c5d7fad1551823be",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/create.go",
+        "blob": "3d20e555fdbbed57ccb61c8332f2dd48f22bffba",
+        "sha256": "b5aeefe23d94fdd724a0c0a8a02265b36394389d75d3332b7cbbb4ae77752005",
+        "bytes": 9215,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b5aeefe23d94fdd724a0c0a8a02265b36394389d75d3332b7cbbb4ae77752005",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/dom.go",
+        "blob": "78f651c8ee9000ef679a43fb6fb9c080fb80502a",
+        "sha256": "9871bc1973a6a506b1a2422c8b7ade7283b7ba2ee9d7b797ae17522492cde5f9",
+        "bytes": 9672,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9871bc1973a6a506b1a2422c8b7ade7283b7ba2ee9d7b797ae17522492cde5f9",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/generic_methods_test.go",
+        "blob": "1f60ee8376cf215e69e8df732c6558c357a3997c",
+        "sha256": "d798950eb56e4d366d2782ae44e4870f6bce0c0530e4f65e7b36969adad169d2",
+        "bytes": 10623,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d798950eb56e4d366d2782ae44e4870f6bce0c0530e4f65e7b36969adad169d2",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/instantiate.go",
+        "blob": "4eb53aa2c0c6b4457c2ef5c54fadedad36e32fec",
+        "sha256": "c4f7496ec5eb61405d34050a581ecb7a18a01e47a13abc25ab107451859a1e95",
+        "bytes": 4785,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c4f7496ec5eb61405d34050a581ecb7a18a01e47a13abc25ab107451859a1e95",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/instantiate_test.go",
+        "blob": "e80b3d17d407b6f114d69edbb928107b767ba016",
+        "sha256": "fddeb2386def3e5e46177fabbe4c6b6d70a519f2a5ddbbed20ac3d8694658a78",
+        "bytes": 7971,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-fddeb2386def3e5e46177fabbe4c6b6d70a519f2a5ddbbed20ac3d8694658a78",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/external.go",
+        "blob": "537679365d7a27291e1d2a5398bb19ab700de3ac",
+        "sha256": "82b01597ac0dfea6256a05befbd9d73442cb741acadc5ad8c536f9fd4d021ec3",
+        "bytes": 11278,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-82b01597ac0dfea6256a05befbd9d73442cb741acadc5ad8c536f9fd4d021ec3",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/rangefunc_test.go",
+        "blob": "201ba85730b0d09117a4d5b3ff2e299078bd30a8",
+        "sha256": "8bbb524349f2dadb081fff0cf5470de2301e99aeb127ca1feb63db2a74cfd213",
+        "bytes": 4873,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8bbb524349f2dadb081fff0cf5470de2301e99aeb127ca1feb63db2a74cfd213",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/testdata/forvarlifetime_go122.go",
+        "blob": "b41a2f82205bd92ebeb27c22b829613412db63c7",
+        "sha256": "ac6045e3fb224fb1d3ebf14f03a760c0be77b338a5d5d5b509cee083691e5109",
+        "bytes": 6132,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ac6045e3fb224fb1d3ebf14f03a760c0be77b338a5d5d5b509cee083691e5109",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/value.go",
+        "blob": "c207cf291b02cb434cfe01fcf6a545d30d97f047",
+        "sha256": "12b96cecb3bd215792992acaa72cb79b53254f4d681ece36d5515fc2fa367028",
+        "bytes": 11589,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-12b96cecb3bd215792992acaa72cb79b53254f4d681ece36d5515fc2fa367028",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/lift.go",
+        "blob": "d7c1bf5063effd445fdcb1f6de66e980d7c93c8b",
+        "sha256": "b9da517437891c942788bbe22ab9e98bfa069cf227d7ddc64b283610b19fad76",
+        "bytes": 19285,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b9da517437891c942788bbe22ab9e98bfa069cf227d7ddc64b283610b19fad76",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/sanity.go",
+        "blob": "065496dd55948bfaa4b373ade1c7ddab9f2d247e",
+        "sha256": "f49ee5b90db4ed3db76957830ec435faa9b0e74b76fb54830fa29486a81e5702",
+        "bytes": 20038,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f49ee5b90db4ed3db76957830ec435faa9b0e74b76fb54830fa29486a81e5702",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/source_test.go",
+        "blob": "c1b7d28d9b0d49e996fded46cf35757f08b01758",
+        "sha256": "862b27edb4851b5a58876ff88ba0faf255f472a0786cac0e14735c4d4203734c",
+        "bytes": 10758,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-862b27edb4851b5a58876ff88ba0faf255f472a0786cac0e14735c4d4203734c",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssa.go",
+        "blob": "a68a51708dee00fc12570d2f28a0e8e5fe68c697",
+        "sha256": "b29239c57151a4b3179a4a3e6b961c62f2652db4af7482a7c786f1c9ceb8254b",
+        "bytes": 68220,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b29239c57151a4b3179a4a3e6b961c62f2652db4af7482a7c786f1c9ceb8254b",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssautil/load.go",
+        "blob": "c64b03f177fe7ed4c360ad723e11bc8ed3a1346a",
+        "sha256": "75d8dfc8c53af6a209147e419d6ebf0b637d21de527972b1ecaf5922d69715c0",
+        "bytes": 6785,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-75d8dfc8c53af6a209147e419d6ebf0b637d21de527972b1ecaf5922d69715c0",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssautil/switch.go",
+        "blob": "dd4b04e762128ebbe30be511629abe6c24a53664",
+        "sha256": "b482570dcd2c671ccecd79edc9fa2db4a0b8b63baf3fbdd97128478a4aba4617",
+        "bytes": 6955,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b482570dcd2c671ccecd79edc9fa2db4a0b8b63baf3fbdd97128478a4aba4617",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssautil/visit.go",
+        "blob": "3cfc2bac0dc4a7c39efe487cb4f74d89d278e51d",
+        "sha256": "8f76eeaea8ae0666a416a58b9d27d1127f8514ae7b7516f9d7eaf9270bdd0c7d",
+        "bytes": 5489,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8f76eeaea8ae0666a416a58b9d27d1127f8514ae7b7516f9d7eaf9270bdd0c7d",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/subst.go",
+        "blob": "f33caca1a2b30ec37735ce69f9f29c64acbe69b5",
+        "sha256": "3a34e290ee515020946a9fc2a6c65ec03113ebc744f9c20231d78b2b6410fc8b",
+        "bytes": 17855,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-3a34e290ee515020946a9fc2a6c65ec03113ebc744f9c20231d78b2b6410fc8b",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/testutil_test.go",
+        "blob": "3a605d289fb64005cbfe767d1bda3f1613621f67",
+        "sha256": "0369faa19ef1633cd0fe3d326056fb15b71db589c7bcd35abae4197fef9a8d89",
+        "bytes": 4415,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-0369faa19ef1633cd0fe3d326056fb15b71db589c7bcd35abae4197fef9a8d89",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/wrappers.go",
+        "blob": "fbb067437b57d668a7eaf9cc72d92965aa53acf5",
+        "sha256": "adcc6e6e2a9395362d00ae96eaa84af24e77c397840db6116167f76bb747450f",
+        "bytes": 10856,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-adcc6e6e2a9395362d00ae96eaa84af24e77c397840db6116167f76bb747450f",
+        "rename": false
+      },
+      {
+        "path": "go/types/internal/play/play.go",
+        "blob": "d1935d9088791c907c7ce99f973408088c83158a",
+        "sha256": "363fde105032ca5458720cafdd765fe65cdb8a1af8dcbc23810e75d0ad65447a",
+        "bytes": 13821,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-363fde105032ca5458720cafdd765fe65cdb8a1af8dcbc23810e75d0ad65447a",
+        "rename": false
+      },
+      {
+        "path": "go/types/typeutil/callee_test.go",
+        "blob": "74d31ccafd536eb121e58f03c0d85bd5eb2f3706",
+        "sha256": "a3f0bfe4fcfd2b213041a51f581a57e9226644b8290c987edc0728bc27a00592",
+        "bytes": 5357,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-a3f0bfe4fcfd2b213041a51f581a57e9226644b8290c987edc0728bc27a00592",
+        "rename": false
+      },
+      {
+        "path": "internal/analysis/driverutil/fix.go",
+        "blob": "f5a82875e8c3c40bdd48098f5d640e3b20d4c4ab",
+        "sha256": "8f7edf8be7b153a9be0ff278e207211c5a58e228ace8a041cdec4bdc78cd753d",
+        "bytes": 16059,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8f7edf8be7b153a9be0ff278e207211c5a58e228ace8a041cdec4bdc78cd753d",
+        "rename": false
+      },
+      {
+        "path": "internal/analysis/intconv/intconv.go",
+        "blob": "12ec0f0ed5d3079a70e4f97fbc1321bee6a6df15",
+        "sha256": "ad644f83f26615b8394696c0a01e51baf1281ee59e00c22b87c97cecf6459bbb",
+        "bytes": 9574,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ad644f83f26615b8394696c0a01e51baf1281ee59e00c22b87c97cecf6459bbb",
+        "rename": false
+      },
+      {
+        "path": "internal/astutil/comment_test.go",
+        "blob": "3f738777cc3415f4dfd0a665b8931b4efed8e668",
+        "sha256": "ebda4827ece7f9833a56bdccaa4f70a98e342e9a430fa18457957db079ad212b",
+        "bytes": 5465,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ebda4827ece7f9833a56bdccaa4f70a98e342e9a430fa18457957db079ad212b",
+        "rename": false
+      },
+      {
+        "path": "internal/astutil/purge_test.go",
+        "blob": "7ae8fa64cdea087e05040eedf977e1233ad4024a",
+        "sha256": "aa11857df0887f556918ae6d3ab3d24557144d6c0bb24783b67befd347083c42",
+        "bytes": 7356,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-aa11857df0887f556918ae6d3ab3d24557144d6c0bb24783b67befd347083c42",
+        "rename": false
+      },
+      {
+        "path": "internal/astutil/util.go",
+        "blob": "77e7f069b1a7d5610ae908288d53ae90d302d21d",
+        "sha256": "23048aaad939bed62dae09340fa8ddf46c1ac649b611084a1efec4594400022e",
+        "bytes": 7819,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-23048aaad939bed62dae09340fa8ddf46c1ac649b611084a1efec4594400022e",
+        "rename": false
+      },
+      {
+        "path": "internal/collection/internal/fmtsort/sort.go",
+        "blob": "a363adaddb44dfd674c906af2a9aec1e398cfb0f",
+        "sha256": "89e9a6adb604270d54558f6d7faaaa3f6fee2ffe21f0a406c289918efdfd1d1e",
+        "bytes": 5182,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-89e9a6adb604270d54558f6d7faaaa3f6fee2ffe21f0a406c289918efdfd1d1e",
+        "rename": false
+      },
+      {
+        "path": "internal/collection/set/set.go",
+        "blob": "035e925366517021bce84cc99dfc9e2e31156ae6",
+        "sha256": "cdf98405337308df0a2e429df49b6a744ab0ca5cce49c670818ceef0327c1424",
+        "bytes": 6871,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-cdf98405337308df0a2e429df49b6a744ab0ca5cce49c670818ceef0327c1424",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/diff.go",
+        "blob": "c12bdfd2acd6527b9c8d50c41bf4c63cc87a250a",
+        "sha256": "a17d0115f90fef50359b26cc6d17a73ebdb2e8f94c8a9d5488359ad5535cf20f",
+        "bytes": 5235,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-a17d0115f90fef50359b26cc6d17a73ebdb2e8f94c8a9d5488359ad5535cf20f",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/difftest/difftest.go",
+        "blob": "a0ac43a826918c9c8b538fac179cda0ebca61a5f",
+        "sha256": "a5b6469dc8b0d58d3cc0182a8913f5be87f3a9168c19589b1461fa783901b69a",
+        "bytes": 7900,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-a5b6469dc8b0d58d3cc0182a8913f5be87f3a9168c19589b1461fa783901b69a",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/lcs/old.go",
+        "blob": "d6265c8c7f6c8c1a12e842dc8ea246424ff3334d",
+        "sha256": "ac50d45ec21fad4cb6fce220d2248d201427039605f26d04d08ab1d357aafdc4",
+        "bytes": 13065,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ac50d45ec21fad4cb6fce220d2248d201427039605f26d04d08ab1d357aafdc4",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/unified.go",
+        "blob": "aeeb49f1d5ebc6d9683a93fc61eb765b8164fe98",
+        "sha256": "110ac15097e1dd0400db835a49e2f8fb501778e9eecd66db20864e13062591c3",
+        "bytes": 8653,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-110ac15097e1dd0400db835a49e2f8fb501778e9eecd66db20864e13062591c3",
+        "rename": false
+      },
+      {
+        "path": "internal/diffp/diff.go",
+        "blob": "54ab0888482aae42675b5d8ebdbfb0f03e2c123b",
+        "sha256": "f0f19b668e9dcb4a67ba57ccaa31fe0fe9a2c50836127a9aef6b3a1f3c74e1ea",
+        "bytes": 7920,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f0f19b668e9dcb4a67ba57ccaa31fe0fe9a2c50836127a9aef6b3a1f3c74e1ea",
+        "rename": false
+      },
+      {
+        "path": "internal/event/event.go",
+        "blob": "4d55e577d1a80283fd0dd68c75eb82cd99267cbc",
+        "sha256": "7c047e8aae01bd441f81bb710e9dc26a639b0bd7cdf1f6b55d425103046f33a1",
+        "bytes": 4464,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-7c047e8aae01bd441f81bb710e9dc26a639b0bd7cdf1f6b55d425103046f33a1",
+        "rename": false
+      },
+      {
+        "path": "internal/event/export/otel/otel.go",
+        "blob": "e4ad0513c0582e023dc795f214d82b449bf73b25",
+        "sha256": "be9935564e07b4434128b5f354e538a0e8c74a656f7b4b35a3fbaf8570e06ee3",
+        "bytes": 5270,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-be9935564e07b4434128b5f354e538a0e8c74a656f7b4b35a3fbaf8570e06ee3",
+        "rename": false
+      },
+      {
+        "path": "internal/event/export/otel/otlp.go",
+        "blob": "6cde07b9ea4c1b2fcf1a7843d3bfb4054342fcfd",
+        "sha256": "c96700a3d2a859db6f75497554bed0343378abcc209cf88e8a483a1acfe75f3e",
+        "bytes": 7848,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c96700a3d2a859db6f75497554bed0343378abcc209cf88e8a483a1acfe75f3e",
+        "rename": false
+      },
+      {
+        "path": "internal/event/label/label.go",
+        "blob": "e84226f879bdc67562138716289a19605f18a9cb",
+        "sha256": "edc13c7542de258d48493794fe0186680d2609a72cffe1698956f463664ab9c6",
+        "bytes": 5431,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-edc13c7542de258d48493794fe0186680d2609a72cffe1698956f463664ab9c6",
+        "rename": false
+      },
+      {
+        "path": "internal/event/label/label_test.go",
+        "blob": "a2b58185b7529de400d2f7ef1932f6b1490a7e30",
+        "sha256": "f60fcb0d0425a0f307227f92c7ffb75248ca75f0234d69186aa96e4cdc7feb80",
+        "bytes": 6323,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f60fcb0d0425a0f307227f92c7ffb75248ca75f0234d69186aa96e4cdc7feb80",
+        "rename": false
+      },
+      {
+        "path": "internal/expect/expect.go",
+        "blob": "273f048ba7cd8f51b403542d685c0ab08b4a18f0",
+        "sha256": "83a5eba5a15db7cfd40673300af91ff24bae5c68ebeeac9f08f119df4b9dafe2",
+        "bytes": 4642,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-83a5eba5a15db7cfd40673300af91ff24bae5c68ebeeac9f08f119df4b9dafe2",
+        "rename": false
+      },
+      {
+        "path": "internal/expect/expect_test.go",
+        "blob": "86c1976a8c544b939fc61f6fa9dac11510dfd66b",
+        "sha256": "fcc08ecd3250d85bd4bbf5626b5c78335801d3fd6a6dc0672349efbcababf5a1",
+        "bytes": 5526,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-fcc08ecd3250d85bd4bbf5626b5c78335801d3fd6a6dc0672349efbcababf5a1",
+        "rename": false
+      },
+      {
+        "path": "internal/expect/extract.go",
+        "blob": "ff3c4d3774ea5b4b90416d1ff4b1eb1c71229fee",
+        "sha256": "a3fe5bf73c7cb86c1ce390587bb2d31bbf5b1869ae112a85663f26f063c1df4c",
+        "bytes": 11173,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-a3fe5bf73c7cb86c1ce390587bb2d31bbf5b1869ae112a85663f26f063c1df4c",
+        "rename": false
+      },
+      {
+        "path": "internal/facts/facts.go",
+        "blob": "a31caa19d53c05b6c99cb0e193f334ca9667f9d9",
+        "sha256": "dc7495bca102497479d3b0b5a676c5ab5dfc3505e8dadad13c1a40b98b51bba6",
+        "bytes": 11873,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-dc7495bca102497479d3b0b5a676c5ab5dfc3505e8dadad13c1a40b98b51bba6",
+        "rename": false
+      },
+      {
+        "path": "internal/facts/facts_test.go",
+        "blob": "83e20d53fd9184d4fb8467a8b7ea22147ca89c56",
+        "sha256": "4c990dcc64a9488a789fa241e344f277690c9ecde76ee4f65538414fa52797da",
+        "bytes": 17542,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-4c990dcc64a9488a789fa241e344f277690c9ecde76ee4f65538414fa52797da",
+        "rename": false
+      },
+      {
+        "path": "internal/flow/forward_test.go",
+        "blob": "e7c81cce7d1d4957c80997eb108cfc690a1fa84d",
+        "sha256": "513b926a2e534ac8f6c691ee6bc65554d9280c9c1062d70640fdf00d7ab610af",
+        "bytes": 5053,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-513b926a2e534ac8f6c691ee6bc65554d9280c9c1062d70640fdf00d7ab610af",
+        "rename": false
+      },
+      {
+        "path": "internal/fmtstr/parse.go",
+        "blob": "9ab264f45d6d7597801414e44af676a972d1f0e9",
+        "sha256": "de5ddad17db7b48100d37a611dd3db9c189226382c7e6ad00232004dd92928f9",
+        "bytes": 10848,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-de5ddad17db7b48100d37a611dd3db9c189226382c7e6ad00232004dd92928f9",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/bexport_test.go",
+        "blob": "2d92da8aaeee857ebcded9efc6f86dc9a700d18f",
+        "sha256": "45b6a3d64bd5409fc39fee1488bdfe1bb0471fc466ef3d3bcf89252a7b5822b9",
+        "bytes": 11621,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-45b6a3d64bd5409fc39fee1488bdfe1bb0471fc466ef3d3bcf89252a7b5822b9",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/gcimporter_test.go",
+        "blob": "49b3c32265be95983387aa6512872f0a10979cbb",
+        "sha256": "799b67ac8d22a7a600d72c2d1f7795442a8b35538a31672c6f1c1d94894077b7",
+        "bytes": 37197,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-799b67ac8d22a7a600d72c2d1f7795442a8b35538a31672c6f1c1d94894077b7",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/iexport_go118_test.go",
+        "blob": "1675423d1bdf259c486fffb894e04269acad533a",
+        "sha256": "c518820e1733267ac1cbae10dcfd3228130d0dca53406d7a4f17c6746b8bad8e",
+        "bytes": 5792,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c518820e1733267ac1cbae10dcfd3228130d0dca53406d7a4f17c6746b8bad8e",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/iexport_test.go",
+        "blob": "a0e826357e0ab55992156bb8eaa26731f740f1db",
+        "sha256": "bba4205028259543549d92da1e33461d29d53d873725a5d8bfe1fe3f53c19b61",
+        "bytes": 19205,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-bba4205028259543549d92da1e33461d29d53d873725a5d8bfe1fe3f53c19b61",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/iimport.go",
+        "blob": "7038bd848e39493a1e76c454c483432268fe9abd",
+        "sha256": "3fec73c81e08c6e5a93f09bc895ea72f8ddc0a3033fd54a678761518ad0fdcf0",
+        "bytes": 30682,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-3fec73c81e08c6e5a93f09bc895ea72f8ddc0a3033fd54a678761518ad0fdcf0",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/typepath_test.go",
+        "blob": "081caa151a12a22cdb4d544cf92cbe829886db31",
+        "sha256": "3f1c94ec05278722b3bcda782a9e9d8b3e59261bb39d44b7ad329e948ab1e0c0",
+        "bytes": 7183,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-3f1c94ec05278722b3bcda782a9e9d8b3e59261bb39d44b7ad329e948ab1e0c0",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/ureader.go",
+        "blob": "ffc0b54dcc10f7b58e3c5421027c0f3d9ec5d919",
+        "sha256": "72afb4ddc76b3c47cd38fcc5b361a91a333f769d7b21a7c04768ef675f2c3e05",
+        "bytes": 22327,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-72afb4ddc76b3c47cd38fcc5b361a91a333f769d7b21a7c04768ef675f2c3e05",
+        "rename": true
+      },
+      {
+        "path": "internal/gocommand/invoke.go",
+        "blob": "ec4e713cea7d801f6cf4b1870e76a066d362ae18",
+        "sha256": "6aa4c34f5f35bd06a676f7afaaa2837358912860313ca9fd241d5ba7e861611f",
+        "bytes": 17484,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-6aa4c34f5f35bd06a676f7afaaa2837358912860313ca9fd241d5ba7e861611f",
+        "rename": false
+      },
+      {
+        "path": "internal/gocommand/vendor.go",
+        "blob": "e38d1fb48888c05e1353bae7961e8ab2dd21ba2c",
+        "sha256": "e945f1e01b59274b673488b1cbb5a0bdb470b47d26c0dfdc12f859e5860fe3be",
+        "bytes": 5242,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-e945f1e01b59274b673488b1cbb5a0bdb470b47d26c0dfdc12f859e5860fe3be",
+        "rename": false
+      },
+      {
+        "path": "internal/gopathwalk/walk.go",
+        "blob": "5252144d046693d4673e87f6bc628049401bfa7a",
+        "sha256": "277b79261cd408e61391b87fd69fa628cdf888a2157f8774d9499180d53cf5a1",
+        "bytes": 9759,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-277b79261cd408e61391b87fd69fa628cdf888a2157f8774d9499180d53cf5a1",
+        "rename": false
+      },
+      {
+        "path": "internal/gopathwalk/walk_test.go",
+        "blob": "8028f818588930ecd61bb9bd433ce6093bd2129d",
+        "sha256": "e4dee0d3d91597a43d388ec2883d85c8b0a236b5a185d379cd597420227729fa",
+        "bytes": 6152,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-e4dee0d3d91597a43d388ec2883d85c8b0a236b5a185d379cd597420227729fa",
+        "rename": false
+      },
+      {
+        "path": "internal/imports/fix.go",
+        "blob": "b4544aa012c00d0dcd842ef51abaaa0d9c5e1716",
+        "sha256": "c85ffa1ff38df8358ba66a67faefefd7f1ee1981a2026774db2ad6e856073996",
+        "bytes": 60864,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c85ffa1ff38df8358ba66a67faefefd7f1ee1981a2026774db2ad6e856073996",
+        "rename": false
+      },
+      {
+        "path": "internal/imports/mod_cache.go",
+        "blob": "b96c9d4bf718c7a4560c01fe4043d4e91debdcf5",
+        "sha256": "97e0b92d05692ee3252cf5f8dabefbc42dde6654936308c7849aa699ba9c733e",
+        "bytes": 10426,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-97e0b92d05692ee3252cf5f8dabefbc42dde6654936308c7849aa699ba9c733e",
+        "rename": false
+      },
+      {
+        "path": "internal/imports/mod_test.go",
+        "blob": "f02e51603917e67494d0d9fbb51aab3db88f9977",
+        "sha256": "9fc8159bedb42bc00bfd458128dccf6519b9da6c50a3e55f9eb27ce19a39c03f",
+        "bytes": 31541,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-9fc8159bedb42bc00bfd458128dccf6519b9da6c50a3e55f9eb27ce19a39c03f",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/conn.go",
+        "blob": "195951bd34d11c1f12c27e2b9142e91822e90685",
+        "sha256": "6ce8d11f4e1cf1dbd06010bb1d64f43e00e6f30fadd7178f8edcf0a5e98bd053",
+        "bytes": 8128,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-6ce8d11f4e1cf1dbd06010bb1d64f43e00e6f30fadd7178f8edcf0a5e98bd053",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/serve.go",
+        "blob": "76df52cd43b1c38da85a4a050504fbdf13c7c881",
+        "sha256": "ebcb4d5f0af2cb38da596f21b807486b4a8a7b3e4c0dcdc63d759d07b29916f2",
+        "bytes": 4416,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-ebcb4d5f0af2cb38da596f21b807486b4a8a7b3e4c0dcdc63d759d07b29916f2",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/stream.go",
+        "blob": "b22be7ee3cd6d1854abe51b35912cf8f975ad032",
+        "sha256": "f55784b0fd7573827dbbadf9535ff7d0afda6d3c3abd866183389efdae464b2a",
+        "bytes": 4391,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-f55784b0fd7573827dbbadf9535ff7d0afda6d3c3abd866183389efdae464b2a",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/wire.go",
+        "blob": "7dcd262ec11904237411ae1b64c45ea2dac84630",
+        "sha256": "d72c7fb72bae0ad11cb2538c524d507232d2681a5d12ade9e910eaf0fb4f1dc3",
+        "bytes": 5228,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d72c7fb72bae0ad11cb2538c524d507232d2681a5d12ade9e910eaf0fb4f1dc3",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2_v2/frame.go",
+        "blob": "551a75eaeed5484fbea3392d6ae5896265eb0ca3",
+        "sha256": "bd2e451a15b2cd332a2f59e3f0a4891989d4bad3a5bdf3b1bec01dfe4ad94fb0",
+        "bytes": 5219,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-bd2e451a15b2cd332a2f59e3f0a4891989d4bad3a5bdf3b1bec01dfe4ad94fb0",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2_v2/messages.go",
+        "blob": "639c735ed0adcaf9518bee413b5ae0b215e163d5",
+        "sha256": "5a90fdd777be85713517adbb3504e0edf3b0450776dbf215d80ddb5b73f3ddd0",
+        "bytes": 6028,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-5a90fdd777be85713517adbb3504e0edf3b0450776dbf215d80ddb5b73f3ddd0",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2_v2/serve_test.go",
+        "blob": "4d2845713fc141a013aece1ab6da6ef9ed09934e",
+        "sha256": "d51a09c99083139635e317b68ae748ec3d003e2ef661bfd718083a35a6e5aa73",
+        "bytes": 10963,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d51a09c99083139635e317b68ae748ec3d003e2ef661bfd718083a35a6e5aa73",
+        "rename": false
+      },
+      {
+        "path": "internal/modindex/dir_test.go",
+        "blob": "7be5aad30743fbac304f6ed04e176e705a942fb9",
+        "sha256": "18c593ee466cc6a9b11bbb556fa004c00d6461acfd5614937df81e09d8918a0e",
+        "bytes": 8007,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-18c593ee466cc6a9b11bbb556fa004c00d6461acfd5614937df81e09d8918a0e",
+        "rename": false
+      },
+      {
+        "path": "internal/modindex/lookup.go",
+        "blob": "83bd49cd4bfd246a1113eef3ac9430857d51129d",
+        "sha256": "d3cc73b9bc5f600fbe9c46972958dbd9b6876492f6f9bb1863d48a3cc566c684",
+        "bytes": 4170,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-d3cc73b9bc5f600fbe9c46972958dbd9b6876492f6f9bb1863d48a3cc566c684",
+        "rename": false
+      },
+      {
+        "path": "internal/modindex/symbols.go",
+        "blob": "8e9702d84be48077a95114410b4299a8b5ef5796",
+        "sha256": "e0b5a462edc0b0e6db66d38df8a07fccec7f88019a347639af4f1f426cb8af02",
+        "bytes": 6673,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-e0b5a462edc0b0e6db66d38df8a07fccec7f88019a347639af4f1f426cb8af02",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/expect.go",
+        "blob": "dffbabe3309d3432113d314993b082f406d971f6",
+        "sha256": "e611ff17d5c878aefaa5f689db82618489d9ee3a626f035f0938f62a072732fe",
+        "bytes": 14797,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-e611ff17d5c878aefaa5f689db82618489d9ee3a626f035f0938f62a072732fe",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/export.go",
+        "blob": "a211f7e305b0ec7cfc2d5ed2a7090a0a579b372f",
+        "sha256": "453c1c57f76a6bab950362d7a18aea965aa3d08b3eb7fdc4d27ddae509ad64a9",
+        "bytes": 20712,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-453c1c57f76a6bab950362d7a18aea965aa3d08b3eb7fdc4d27ddae509ad64a9",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/export_test.go",
+        "blob": "fae8bd2d5babd3c3bbe9f821eeceb33de54e7c27",
+        "sha256": "50e019b0888fe27a77b03739835bc94b2e43aadad1cce2f1118f9b9f36f712c5",
+        "bytes": 6153,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-50e019b0888fe27a77b03739835bc94b2e43aadad1cce2f1118f9b9f36f712c5",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/modules.go",
+        "blob": "0c8d3d8fec9c968e81bc7051757f7b2a09776cb2",
+        "sha256": "5db39ace88c6023d09992620592a9e7a0b4ddc830c05ebf741f315f01aa04b50",
+        "bytes": 6459,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-5db39ace88c6023d09992620592a9e7a0b4ddc830c05ebf741f315f01aa04b50",
+        "rename": false
+      },
+      {
+        "path": "internal/pkgbits/decoder.go",
+        "blob": "f05e2696eeefe94d68d2380efbc26d69722025b9",
+        "sha256": "fcf77ce065b755d2243b35be8abf013da78bb17de5c85537bf069cf1248ca6e6",
+        "bytes": 13847,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-fcf77ce065b755d2243b35be8abf013da78bb17de5c85537bf069cf1248ca6e6",
+        "rename": false
+      },
+      {
+        "path": "internal/pkgbits/encoder.go",
+        "blob": "ac9c8e8b3fa9dce6e8736256748ba8d43b08c299",
+        "sha256": "8d3c48b361f746db293cc60d060d17829ae124f5b355249413c5828d4815e634",
+        "bytes": 9862,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8d3c48b361f746db293cc60d060d17829ae124f5b355249413c5828d4815e634",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/delete.go",
+        "blob": "0add88695b483f1e3df6d9a2cac8f74bfbf7c550",
+        "sha256": "5d4beccfb8df7a5589e459f7e41ccca9f696e3e0e655214b5e733cda0c8f75c8",
+        "bytes": 22435,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-5d4beccfb8df7a5589e459f7e41ccca9f696e3e0e655214b5e733cda0c8f75c8",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/imports.go",
+        "blob": "0ec35630dfde89c7a165bade0925d13be0b92ed4",
+        "sha256": "b2282d265ced4d022aaf573d43487fa9b3bd1812959af214757664e408294f3c",
+        "bytes": 5786,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b2282d265ced4d022aaf573d43487fa9b3bd1812959af214757664e408294f3c",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/imports_test.go",
+        "blob": "9385d7c952c726c40c72ee8754e1cca56303c7d1",
+        "sha256": "218e6c5b2e33385a44e642a88d9c851dc2db081f10be585e0305315bae7cc870",
+        "bytes": 7531,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-218e6c5b2e33385a44e642a88d9c851dc2db081f10be585e0305315bae7cc870",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/callee.go",
+        "blob": "760290dbfb762c529dd34764817c68f02877073d",
+        "sha256": "57abb9a2734edde6d4c98c9c31ce071c7ccb7f541c7a02a176d8567a9b0dc2f3",
+        "bytes": 33779,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-57abb9a2734edde6d4c98c9c31ce071c7ccb7f541c7a02a176d8567a9b0dc2f3",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/calleefx.go",
+        "blob": "6dcf0b975a4b179f87b6a26faafad762f5ec0ed5",
+        "sha256": "7f7660c0988bfb802b6bc37b76c5f373c28182d2ad198765c0273b352548e683",
+        "bytes": 8886,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-7f7660c0988bfb802b6bc37b76c5f373c28182d2ad198765c0273b352548e683",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/falcon_test.go",
+        "blob": "62d21e2d5dc10e376d852d9ce214dbec40dc5e27",
+        "sha256": "1994d09dd741d5d48b28e8a15f020b7c8edc72420ec2dade588386ce520b05dd",
+        "bytes": 10183,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-1994d09dd741d5d48b28e8a15f020b7c8edc72420ec2dade588386ce520b05dd",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/inline.go",
+        "blob": "42899a42277e63db36442c893b8d650caa1f1795",
+        "sha256": "df33e4695852fb30efce675134382adb58e8e151f83d8b7c1c74be8034cc8e63",
+        "bytes": 125543,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-df33e4695852fb30efce675134382adb58e8e151f83d8b7c1c74be8034cc8e63",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/util.go",
+        "blob": "2b625d92756cd31d53c264d1e4d204a78896bb0c",
+        "sha256": "c820cc975b524f2f10331e10e0f31fff4535aac86c8546b1bc7923cdd9d8eed3",
+        "bytes": 6297,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c820cc975b524f2f10331e10e0f31fff4535aac86c8546b1bc7923cdd9d8eed3",
+        "rename": false
+      },
+      {
+        "path": "internal/stdlib/deps.go",
+        "blob": "abd3c8754b4c033759cba37589cbf28025373ee9",
+        "sha256": "8acfbf61fea3956818cad2d50ae2f4b2269aa4605b63c1a7a7e4ee4f5bf8a1fa",
+        "bytes": 28844,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-8acfbf61fea3956818cad2d50ae2f4b2269aa4605b63c1a7a7e4ee4f5bf8a1fa",
+        "rename": false
+      },
+      {
+        "path": "internal/testenv/exec.go",
+        "blob": "f2ab5f5eb8d399a4c39a78b42d577a2d7c22a961",
+        "sha256": "bf99c20d4317d52b290c323634186ae07452bd64b43bdd484a264b9c08d38516",
+        "bytes": 6562,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-bf99c20d4317d52b290c323634186ae07452bd64b43bdd484a264b9c08d38516",
+        "rename": false
+      },
+      {
+        "path": "internal/testenv/testenv.go",
+        "blob": "b02de1539b820220c9febfdad081dbc7c9427ce8",
+        "sha256": "7d93b61b5697aef472a92a16de750d95b731b71def1778b4dd54282642293840",
+        "bytes": 17288,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-7d93b61b5697aef472a92a16de750d95b731b71def1778b4dd54282642293840",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/assignedaddress_test.go",
+        "blob": "beed1656412246be92f517a05502b93b766beedb",
+        "sha256": "63ae17cc9766f8d6fdc98d6d74b5a85a8d3410430e1a393f9b036f29b566d747",
+        "bytes": 6529,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-63ae17cc9766f8d6fdc98d6d74b5a85a8d3410430e1a393f9b036f29b566d747",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/classify_call.go",
+        "blob": "d5c40a2e50f55b4afada6f801e24d9a967541919",
+        "sha256": "c21f7aac6fddbb500ba90df9627e552b9a73b87df03999925548c31f70ade0c3",
+        "bytes": 4958,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-c21f7aac6fddbb500ba90df9627e552b9a73b87df03999925548c31f70ade0c3",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/element.go",
+        "blob": "7491bffa373ee58ef6cc4f515576a7abc93b09d7",
+        "sha256": "b2d5ace81848043868087b73edbce82315074196f89bf4edea57d38b5f6f50a6",
+        "bytes": 4689,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-b2d5ace81848043868087b73edbce82315074196f89bf4edea57d38b5f6f50a6",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/errorcode.go",
+        "blob": "235a6defc4c73364ad59ba7d4f135e6b4031bdbc",
+        "sha256": "194f42c4cfa2bcb5ac5ebd9b8400a6424d4ffb4d2e4996d3763598791467207b",
+        "bytes": 34767,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-194f42c4cfa2bcb5ac5ebd9b8400a6424d4ffb4d2e4996d3763598791467207b",
+        "rename": false
+      },
+      {
+        "path": "internal/versions/types_test.go",
+        "blob": "8ffcd0b24f903478792e928c6fd50c0687fc7c67",
+        "sha256": "31e93790513150fea69ac1ba56c8c717c97dddaa7d533e0bc5cdb83617b93516",
+        "bytes": 5512,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/parent-31e93790513150fea69ac1ba56c8c717c97dddaa7d533e0bc5cdb83617b93516",
+        "rename": false
+      }
+    ]
+  },
+  "target": {
+    "url": "https://codeload.github.com/golang/tools/tar.gz/ce308a945d4826894e96a7d5e405564393d74e78",
+    "commit": "ce308a945d4826894e96a7d5e405564393d74e78",
+    "archive_sha256": "1f46bb2e8637ac8c384f2377c5a365c5e8cc2d24c3520adf4d12011e63f3a252",
+    "archive_bytes": 8838936,
+    "files": [
+      {
+        "path": "go/analysis/analysis.go",
+        "blob": "4ba28a5b916987378960f583209be759991dc397",
+        "sha256": "40d4886ad4440f3c6a6a71da949495fa3b97232697e2ba884aab88dd838992d3",
+        "bytes": 10518,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-40d4886ad4440f3c6a6a71da949495fa3b97232697e2ba884aab88dd838992d3",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/checker/checker.go",
+        "blob": "bc844ca3ea6fa1b9fc178534359e4b6a6e049f6f",
+        "sha256": "b225db44b08fc0ec9dc457b7e9826c1ac015174146c1bd10d25ac35d28b9e888",
+        "bytes": 20762,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b225db44b08fc0ec9dc457b7e9826c1ac015174146c1bd10d25ac35d28b9e888",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/internal/analysisflags/flags.go",
+        "blob": "2c4a8e7339cc9faee86c3100ccb4a3935360f99e",
+        "sha256": "4df2ebc76b1246120f2a35fab26bb871ccbe967c2fb7c2865fb44522433ad4af",
+        "bytes": 8344,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-4df2ebc76b1246120f2a35fab26bb871ccbe967c2fb7c2865fb44522433ad4af",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/internal/checker/checker_test.go",
+        "blob": "3ac2681c139030f045dffffa41c0263c9dd9c051",
+        "sha256": "f7fbb6ea48596040dbb36e9969f3717daadc269b18ed2cd17992a0de08760ac1",
+        "bytes": 8713,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f7fbb6ea48596040dbb36e9969f3717daadc269b18ed2cd17992a0de08760ac1",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/internal/checker/fix_test.go",
+        "blob": "59efad8d4637291c9730156990e9202b1f1b06e9",
+        "sha256": "e2bd045e14ca0caff626ac6ec5818ab3cfba4cf403393608e18688e28027e692",
+        "bytes": 18540,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-e2bd045e14ca0caff626ac6ec5818ab3cfba4cf403393608e18688e28027e692",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/buildtag/buildtag.go",
+        "blob": "d0b28e5b8489559e2e77445e1552848a12682c38",
+        "sha256": "15fbaca35f621ccddbd63e6cdc08880ca93e8da0d7b20c9c73f448ce72304fbf",
+        "bytes": 10630,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-15fbaca35f621ccddbd63e6cdc08880ca93e8da0d7b20c9c73f448ce72304fbf",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/copylock/copylock.go",
+        "blob": "8b92e2cab9da24f8bc4a4131f8e011e708830157",
+        "sha256": "7e425c6d4046bcecc08eeb87528868d1a50a408a8080314dffc2aa2af43dfaa8",
+        "bytes": 11464,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-7e425c6d4046bcecc08eeb87528868d1a50a408a8080314dffc2aa2af43dfaa8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/ctrlflow/ctrlflow.go",
+        "blob": "4e6ea9d67fedf09a33ac55940cf7d8876c520e39",
+        "sha256": "b6aea9ad7a3e3eb8c0565ebcd55511a308e4fa2139567416038f1577a6b40f6f",
+        "bytes": 9277,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b6aea9ad7a3e3eb8c0565ebcd55511a308e4fa2139567416038f1577a6b40f6f",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/directive/directive.go",
+        "blob": "c8619fa33161a3981b820df4e64b6daf0bf16d64",
+        "sha256": "00eca2930d733761a6c581edd5ea86813e5f16bf2bd07d1d6245435afd4fa002",
+        "bytes": 5346,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-00eca2930d733761a6c581edd5ea86813e5f16bf2bd07d1d6245435afd4fa002",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/fieldalignment/fieldalignment.go",
+        "blob": "47b086be1e526c447499e678d0434a8f020ba3e7",
+        "sha256": "f23c1f9ac777917f771ae819d8409920797103f3adf1b5ee0a1ef674e1233d63",
+        "bytes": 11431,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f23c1f9ac777917f771ae819d8409920797103f3adf1b5ee0a1ef674e1233d63",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/hostport/hostport.go",
+        "blob": "46c93195aed115185deaafef21cbc3fe69f3c367",
+        "sha256": "6626a90641691b6f0b557472742cd4a896dfc90cdda791fb6638f2a100f3be8a",
+        "bytes": 6209,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-6626a90641691b6f0b557472742cd4a896dfc90cdda791fb6638f2a100f3be8a",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/inline/inline_test.go",
+        "blob": "26bdb9f655f32f74f501ba8f10e4b7c235e14260",
+        "sha256": "93b1e0b0f05c4100bf06da7813c8ffead6121166d611d79db6d99af6afb469db",
+        "bytes": 5738,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-93b1e0b0f05c4100bf06da7813c8ffead6121166d611d79db6d99af6afb469db",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/inline/testdata/src/a/a.go",
+        "blob": "96f4f4d4e13110032689d2916f816de20ebfd5f2",
+        "sha256": "1af818a97bd379670e19fbc2c84332601f4c464926cb33f578d4b5d534be01d8",
+        "bytes": 4183,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-1af818a97bd379670e19fbc2c84332601f4c464926cb33f578d4b5d534be01d8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/loopclosure/loopclosure.go",
+        "blob": "3cf1692a881880528ef57b8f33bfeab46bd8216a",
+        "sha256": "d5136f785a59f419e16b9873fe88b4ab2db5365a987ae2106eb9af6c4e9e88f3",
+        "bytes": 10063,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d5136f785a59f419e16b9873fe88b4ab2db5365a987ae2106eb9af6c4e9e88f3",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/embedlit.go",
+        "blob": "e3df83091ff5248b51a52aa7ba60b0db3bec89c2",
+        "sha256": "68c81e807939dbc6638a02b65b24e6db79145bd246843790e607979c9373dea4",
+        "bytes": 17553,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-68c81e807939dbc6638a02b65b24e6db79145bd246843790e607979c9373dea4",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/fmtappendf.go",
+        "blob": "c108719fd5c434ccd4dc8fb756d9ab7eed52bd39",
+        "sha256": "75880236f8a526bd4a77d9a49796adb95d2e81ab31489e75a51e5290eea2091b",
+        "bytes": 5776,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-75880236f8a526bd4a77d9a49796adb95d2e81ab31489e75a51e5290eea2091b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/maps.go",
+        "blob": "38d0f2323452e72c215a957913b35915dcbf5228",
+        "sha256": "f65b997a08061a0ae6fd99bd928ae732cc1d0f72ef6dbc06679ccd9c410e135e",
+        "bytes": 8607,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f65b997a08061a0ae6fd99bd928ae732cc1d0f72ef6dbc06679ccd9c410e135e",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/modernize.go",
+        "blob": "6957fe673f6300934c4effda639e4fee6d27659b",
+        "sha256": "25595b82518080ed86d7409664eb17841770b9d8ea6390db6555d8c16014672a",
+        "bytes": 8456,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-25595b82518080ed86d7409664eb17841770b9d8ea6390db6555d8c16014672a",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/modernize_test.go",
+        "blob": "37060dce3da925cf205f6ba3fd949a4d5a5c2d68",
+        "sha256": "35d428be69028dd43dec2fce0321d2b063ee448aa6925655d002ba359de898c8",
+        "bytes": 5177,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-35d428be69028dd43dec2fce0321d2b063ee448aa6925655d002ba359de898c8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/newexpr.go",
+        "blob": "3bc742a14f3b3960f4d6a0bd07de0d012ac945d3",
+        "sha256": "9644d3ad49078f6dcf25fc7a686308461b7e55e61fffba9a469ef19f839c1949",
+        "bytes": 7611,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9644d3ad49078f6dcf25fc7a686308461b7e55e61fffba9a469ef19f839c1949",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/rangeint.go",
+        "blob": "15fd1b034cfba0a980cfa61971d230b5665dbf1b",
+        "sha256": "8ae93bb761c9b7a2ca86af5b98e0976d7696237d34af15d6a8b63c2c7c8c996f",
+        "bytes": 11638,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-8ae93bb761c9b7a2ca86af5b98e0976d7696237d34af15d6a8b63c2c7c8c996f",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/slices.go",
+        "blob": "0b29c115c08c3433c01b11a775a13e80ac9f2add",
+        "sha256": "adfed384177b48ae17f135725afc7e3080d5378a4af192e6ab319263c2bc901e",
+        "bytes": 10571,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-adfed384177b48ae17f135725afc7e3080d5378a4af192e6ab319263c2bc901e",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/slicesbackward.go",
+        "blob": "d8a2a2e9934585870d218949d6596ea652a2604d",
+        "sha256": "eb3808ccc97a70e3c88d38bb8d9d4c1eb4102a520c58f61b939655c797945348",
+        "bytes": 14894,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-eb3808ccc97a70e3c88d38bb8d9d4c1eb4102a520c58f61b939655c797945348",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/sortslice.go",
+        "blob": "c8535f110e62a14d9bcfdadb3407b6c3413f58db",
+        "sha256": "2ab3846b95456c83b7e560264917345fbcdc5da28ec028a6eaf4dd506f021fed",
+        "bytes": 4186,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-2ab3846b95456c83b7e560264917345fbcdc5da28ec028a6eaf4dd506f021fed",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/stringscut.go",
+        "blob": "fa526e143333f9e8980b45b114a88caa11fd57b4",
+        "sha256": "92d8e27e0ee7762c97b86131f5fda46f7302c8f7b85547d51873e46bd077755b",
+        "bytes": 30735,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-92d8e27e0ee7762c97b86131f5fda46f7302c8f7b85547d51873e46bd077755b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/embedlit/embedlit_go127.go",
+        "blob": "c4991e169a5c1b42bac1887d0e03cac0f2feec93",
+        "sha256": "56e421d769908bf2701bd90a8f9a8f924d1076d661a29861cfacb1728ecf57db",
+        "bytes": 6690,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-56e421d769908bf2701bd90a8f9a8f924d1076d661a29861cfacb1728ecf57db",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/mapsloop/mapsloop.go",
+        "blob": "0f075b9c80e203e18a8b2d50ad1a946eef3996ee",
+        "sha256": "472b468aaa239150341aaf6e0487c3e8aaf4e97b0b81a07192d9f59d11152be0",
+        "bytes": 6833,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-472b468aaa239150341aaf6e0487c3e8aaf4e97b0b81a07192d9f59d11152be0",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/slicesbackward/slicesbackward.go",
+        "blob": "2136f251d00041fd2041049e2c3c3d771bbe56d2",
+        "sha256": "c37ded7c8f2f15e05bfe112aff3a455c544e425af79d2cdc0a967608c091f851",
+        "bytes": 18197,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c37ded7c8f2f15e05bfe112aff3a455c544e425af79d2cdc0a967608c091f851",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/modernize/testdata/src/slicescontains/slicescontains.go",
+        "blob": "8e3c8408b57f4396b78b2bcb80b5096e5a74ed1c",
+        "sha256": "cba034662eba8dc68006c35caeb1c9b63010fb408fa4c42d74fb6063eed15b52",
+        "bytes": 5303,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-cba034662eba8dc68006c35caeb1c9b63010fb408fa4c42d74fb6063eed15b52",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/nilness/nilness.go",
+        "blob": "a7fd59a8840674ef4c8cc00a73d64af6ce5f7a1a",
+        "sha256": "d4a9a5f6f0c4de62f14a1f2d709c0f30614a4bc91e3b2266613a9fb0902f17d8",
+        "bytes": 16663,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d4a9a5f6f0c4de62f14a1f2d709c0f30614a4bc91e3b2266613a9fb0902f17d8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/nilness/testdata/src/a/a.go",
+        "blob": "aa26e66cb54f9a41ad260416f3e46b5c372aa0dc",
+        "sha256": "651d5a163e14567a149167053ca875fc93a19615c24281f9fe8ba197fdfcfed8",
+        "bytes": 6197,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-651d5a163e14567a149167053ca875fc93a19615c24281f9fe8ba197fdfcfed8",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/printf/doc.go",
+        "blob": "1d5366483a6272e7023b600ae3fbc7041eac586b",
+        "sha256": "182d61e873ec38ec7e42d282a2955ac9274cc5bb845c0b2131be0e873156d206",
+        "bytes": 5636,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-182d61e873ec38ec7e42d282a2955ac9274cc5bb845c0b2131be0e873156d206",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/printf/printf.go",
+        "blob": "bf299cd9c2900ea98b4dbfb1c7a5ca8529503127",
+        "sha256": "a1f4e375925194cc01d76e0dbf19a2ce1755f45bb0f12a840dd258752ef39c6b",
+        "bytes": 39463,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-a1f4e375925194cc01d76e0dbf19a2ce1755f45bb0f12a840dd258752ef39c6b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/scannererr/scannererr.go",
+        "blob": "059b16289d4edae60b68546a7c3e83a23db925f8",
+        "sha256": "d83dab8e30fcdecb44fd7565b1036dad80523d25f1d49f2b0bd5423107969f0d",
+        "bytes": 4838,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d83dab8e30fcdecb44fd7565b1036dad80523d25f1d49f2b0bd5423107969f0d",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/shadow/shadow.go",
+        "blob": "8e60e389421a7b176c2a9d6e029f9bd845273d1d",
+        "sha256": "d37bf6662faebdc64b8268faaaa574c2661554794f3288925ebce1cd807bbe26",
+        "bytes": 8155,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d37bf6662faebdc64b8268faaaa574c2661554794f3288925ebce1cd807bbe26",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/sqlrowserr/sqlrowserr.go",
+        "blob": "4ae15296db376951cb6828d4c3c39f779fa7291c",
+        "sha256": "c844840f09a0a5586c3eaaab30fe4365bf3bbdf30463cb5b0cdb83e0d2753774",
+        "bytes": 4741,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c844840f09a0a5586c3eaaab30fe4365bf3bbdf30463cb5b0cdb83e0d2753774",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/stdmethods/stdmethods.go",
+        "blob": "b68385b24247a4e9b0eabf2b17df35931b75a033",
+        "sha256": "f11404d3b5e6f9088447bc7d94abc936db9f8220dfbfba82e5325094790b6b6c",
+        "bytes": 7029,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f11404d3b5e6f9088447bc7d94abc936db9f8220dfbfba82e5325094790b6b6c",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/testinggoroutine/testinggoroutine.go",
+        "blob": "e38c266afe9a2ffd6bb12b1689e54e7d53bdeb1b",
+        "sha256": "bb1a4265fde0e4c11714f17f651b3c1d18b736202193594a6400369d383f3bad",
+        "bytes": 7951,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-bb1a4265fde0e4c11714f17f651b3c1d18b736202193594a6400369d383f3bad",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/tests/testdata/src/a/go118_test.go",
+        "blob": "909539d557e165ee4b53a89ab12c1f5248bfd817",
+        "sha256": "33be142e33d864604fd751c103a6242ec668169cbc8a9dde5ab19d33e0dc4e4b",
+        "bytes": 4133,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-33be142e33d864604fd751c103a6242ec668169cbc8a9dde5ab19d33e0dc4e4b",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/unsafeptr/unsafeptr.go",
+        "blob": "ce785725e37a526c22e94262b220850cd033f0d5",
+        "sha256": "f7544a0a895de9ee5ac95a5c5f59d3e5e4e4ec5d7908ebd6e55f7525097a70a0",
+        "bytes": 4805,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f7544a0a895de9ee5ac95a5c5f59d3e5e4e4ec5d7908ebd6e55f7525097a70a0",
+        "rename": false
+      },
+      {
+        "path": "go/analysis/passes/unusedwrite/unusedwrite.go",
+        "blob": "9bf9f5455f8536b0bc77f7a42844bf809ee4129b",
+        "sha256": "db059cefe470782de7969c2142ae7d56f5d2c655f0247a2d50c67ed4114f05cc",
+        "bytes": 4606,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-db059cefe470782de7969c2142ae7d56f5d2c655f0247a2d50c67ed4114f05cc",
+        "rename": false
+      },
+      {
+        "path": "go/ast/astutil/enclosing_test.go",
+        "blob": "09483c4c8f481637b2fc5d33170960e7f687d5a5",
+        "sha256": "ebba789b0d7910052569df181e93b17534011d01c2445f0f369a2f61033831e7",
+        "bytes": 6153,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ebba789b0d7910052569df181e93b17534011d01c2445f0f369a2f61033831e7",
+        "rename": false
+      },
+      {
+        "path": "go/ast/astutil/imports_test.go",
+        "blob": "2a383e467b77856525f1ace42fd83fb6df21e140",
+        "sha256": "44ad7dbdf8820abc09ce5fcb103acc243d8f79ce13d78f6b942aca8d9d4b1796",
+        "bytes": 26012,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-44ad7dbdf8820abc09ce5fcb103acc243d8f79ce13d78f6b942aca8d9d4b1796",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/cursor.go",
+        "blob": "9b5a0fac0515171d1b4ee92be3f8e038851f8823",
+        "sha256": "cd7a5216c7bd0f3b7073ae80ef2b2db028224f3ea3a127f9d17b03f69d1e7c10",
+        "bytes": 18306,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-cd7a5216c7bd0f3b7073ae80ef2b2db028224f3ea3a127f9d17b03f69d1e7c10",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/cursor_test.go",
+        "blob": "0a4b5c485f2fa103a88136fce38919caac6a7f45",
+        "sha256": "c03e411d8232126576a98925f3487aca12efc22d15be9e2816d90476b9a652b5",
+        "bytes": 20331,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c03e411d8232126576a98925f3487aca12efc22d15be9e2816d90476b9a652b5",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/inspector_test.go",
+        "blob": "316e7c2ed5740704fdc9c1909b64ce7014fa0a5e",
+        "sha256": "4e8fd402522feb071f8b2c6200989f6ac64da8d5a9b28f91b15938f5ede9caca",
+        "bytes": 7066,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-4e8fd402522feb071f8b2c6200989f6ac64da8d5a9b28f91b15938f5ede9caca",
+        "rename": false
+      },
+      {
+        "path": "go/ast/inspector/walk.go",
+        "blob": "5f1c93c8a73c4a55ca875e8b4d38703e4335b522",
+        "sha256": "7255d3b8c0199fcb08936bca99a3665c7783603282fbc51d7311c5c0b3a4d828",
+        "bytes": 7924,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-7255d3b8c0199fcb08936bca99a3665c7783603282fbc51d7311c5c0b3a4d828",
+        "rename": false
+      },
+      {
+        "path": "go/buildutil/util.go",
+        "blob": "bee6390de4cff110f3d84a8cebb1d99ebb4c144b",
+        "sha256": "44ab7b94eee0b950e1a67e7830b651359552ec2f8eec7fb6f8d63e778fb5d90c",
+        "bytes": 5871,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-44ab7b94eee0b950e1a67e7830b651359552ec2f8eec7fb6f8d63e778fb5d90c",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/callgraph_test.go",
+        "blob": "2a6c4cfc2abd84aaf582b0f5b0d2f6a33215fc9f",
+        "sha256": "9282b203b4741634e452f8303c86aa039c0c4dcbf555cdcd831050984214941e",
+        "bytes": 6082,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9282b203b4741634e452f8303c86aa039c0c4dcbf555cdcd831050984214941e",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/cha/cha_test.go",
+        "blob": "922541d6c5649d66658662da98a316c1f14fa160",
+        "sha256": "4e64bfe017a10ff697b6bab77d50209783b44a72f0927f808e7a2f3c597f7d20",
+        "bytes": 5339,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-4e64bfe017a10ff697b6bab77d50209783b44a72f0927f808e7a2f3c597f7d20",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/graph.go",
+        "blob": "c4710580d04e1f985baeb12f34acdec250f4852d",
+        "sha256": "7a9feb27dd8161f3fe71ef70241b642636d3902a1e4ca5d07f34a600bf21a452",
+        "bytes": 24001,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-7a9feb27dd8161f3fe71ef70241b642636d3902a1e4ca5d07f34a600bf21a452",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/graph_test.go",
+        "blob": "2c57ca34a139caf2e634b6f6ad58cfe2cad0d041",
+        "sha256": "14ebe5b6cbbbab681fb6b59833d5cd281b1ee38b870f1532158a690f167f06d6",
+        "bytes": 6560,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-14ebe5b6cbbbab681fb6b59833d5cd281b1ee38b870f1532158a690f167f06d6",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/internal/trie/op_test.go",
+        "blob": "535e7ac2775b892ae7a1aa6e6569f502f2692fd1",
+        "sha256": "ee917fa5ad0370ae4cc64163cd06efc198641a084d05834138ede7b1021e0a29",
+        "bytes": 9750,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ee917fa5ad0370ae4cc64163cd06efc198641a084d05834138ede7b1021e0a29",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/internal/trie/trie.go",
+        "blob": "a848019255629a6f31592119393ac32202c21dd3",
+        "sha256": "8239ab3684cba8a2a78b9fdc7ea715e0eee178cb7292ff9a633e13ea4ae3ad3f",
+        "bytes": 6274,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-8239ab3684cba8a2a78b9fdc7ea715e0eee178cb7292ff9a633e13ea4ae3ad3f",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/internal/trie/trie_test.go",
+        "blob": "817cb5c5e285bd2d6fb4c0dacf358e5b3833f195",
+        "sha256": "9bc97841a43dc51e2d63d31776bfd7b939c6a0fee13aec6a971cb200d17a281f",
+        "bytes": 13154,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9bc97841a43dc51e2d63d31776bfd7b939c6a0fee13aec6a971cb200d17a281f",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/propagation_test.go",
+        "blob": "7471d5668fb6b301a1cf3dee8d7c48388a59402d",
+        "sha256": "f2f48d1aa5de2a1969ce396b035d687183be81386697eabce7679e5d7d668450",
+        "bytes": 11404,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f2f48d1aa5de2a1969ce396b035d687183be81386697eabce7679e5d7d668450",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/utils.go",
+        "blob": "f8fb26f77ab9913824fab3b0caeb08bf21133082",
+        "sha256": "604d0ddb6180450bdac0b3fdf642c7dd8c6d741c2a1233735f345a0c42033b0a",
+        "bytes": 4331,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-604d0ddb6180450bdac0b3fdf642c7dd8c6d741c2a1233735f345a0c42033b0a",
+        "rename": false
+      },
+      {
+        "path": "go/callgraph/vta/vta_test.go",
+        "blob": "73f178310629bd5681b29c83dc6255e93ab6abe0",
+        "sha256": "4f30770d330fae8f829398f72795a8cf48a1d461979e8ea6d6b41a8b934e5243",
+        "bytes": 6069,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-4f30770d330fae8f829398f72795a8cf48a1d461979e8ea6d6b41a8b934e5243",
+        "rename": false
+      },
+      {
+        "path": "go/cfg/builder.go",
+        "blob": "f16cd4230924d09d83c385dc4890d19355e96ca0",
+        "sha256": "9aa7a6cbdfdaed21f16f9ce7815d7ad082126daa9cf9cf31564a5d4734a34826",
+        "bytes": 11875,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9aa7a6cbdfdaed21f16f9ce7815d7ad082126daa9cf9cf31564a5d4734a34826",
+        "rename": false
+      },
+      {
+        "path": "go/cfg/cfg.go",
+        "blob": "f69912c80051ba7afba6013d16f6982aa997edae",
+        "sha256": "ba0132ea1839cb6fa4cc868c792db6f0233022b7626a6f39d28db57190ce3529",
+        "bytes": 8796,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ba0132ea1839cb6fa4cc868c792db6f0233022b7626a6f39d28db57190ce3529",
+        "rename": false
+      },
+      {
+        "path": "go/gcexportdata/exportdata.go",
+        "blob": "18f341ce7829f953a3b9919792e08d6f0a39ac04",
+        "sha256": "9b97a66bc98637fba6957e394830b9e88e74033919b9eed9a36958fb6473eb17",
+        "bytes": 4681,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9b97a66bc98637fba6957e394830b9e88e74033919b9eed9a36958fb6473eb17",
+        "rename": false
+      },
+      {
+        "path": "go/gcexportdata/gcexportdata.go",
+        "blob": "ebebd34f2d05dc92d4767a17ce9ee843f0435062",
+        "sha256": "b02a0f883a392d250f790a187d5f3a89a19e619581770711c1fe70e2faa48de1",
+        "bytes": 8387,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b02a0f883a392d250f790a187d5f3a89a19e619581770711c1fe70e2faa48de1",
+        "rename": false
+      },
+      {
+        "path": "go/gcexportdata/ureader.go",
+        "blob": "e6c797d7bfe38b7252674c1db960f2fc9f5e1f60",
+        "sha256": "357e907db240f154bcd3dd8540453e7c0e34c26d8fa9ab6d4127bfbf0477429f",
+        "bytes": 22412,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-357e907db240f154bcd3dd8540453e7c0e34c26d8fa9ab6d4127bfbf0477429f",
+        "rename": true
+      },
+      {
+        "path": "go/internal/cgo/cgo.go",
+        "blob": "735efeb531d960bfe20201ee65f5f1fdce0a5507",
+        "sha256": "144d7ea9c29a7e301bd39ecdacb697730c45d3c8988474d1ad40f943bc8ff043",
+        "bytes": 7387,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-144d7ea9c29a7e301bd39ecdacb697730c45d3c8988474d1ad40f943bc8ff043",
+        "rename": false
+      },
+      {
+        "path": "go/internal/gccgoimporter/gccgoinstallation_test.go",
+        "blob": "5bf7f11cbd9e8c4214816b25fb3e74a07aa9eccb",
+        "sha256": "30938da1e4dd68bc5e4f3855afeb2dd4bbf82de71188f754421a0048b1b9ddb9",
+        "bytes": 4452,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-30938da1e4dd68bc5e4f3855afeb2dd4bbf82de71188f754421a0048b1b9ddb9",
+        "rename": false
+      },
+      {
+        "path": "go/internal/gccgoimporter/importer.go",
+        "blob": "53f34c2fbf5d2b0639303635ef681b25681f7c55",
+        "sha256": "ca72e2b38b08285bb1f4996bade7d47e19927265814f9e5b3e00f1ff50bdd03f",
+        "bytes": 6708,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ca72e2b38b08285bb1f4996bade7d47e19927265814f9e5b3e00f1ff50bdd03f",
+        "rename": false
+      },
+      {
+        "path": "go/loader/doc.go",
+        "blob": "769a1fcf7c6ec41f2db7ec88646617a97b349f08",
+        "sha256": "340f40b536bba5ff9032e872d08e258a927e035b46e60629237fc73df59e8451",
+        "bytes": 9563,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-340f40b536bba5ff9032e872d08e258a927e035b46e60629237fc73df59e8451",
+        "rename": false
+      },
+      {
+        "path": "go/loader/loader.go",
+        "blob": "3c9d4fe75244c76fe3cdd3b3ce1aa67239b8a0ea",
+        "sha256": "a8903260d81a1e4d8c03b1d72aa7fc41349747a0a861928abc2fadf63f9f7b28",
+        "bytes": 33671,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-a8903260d81a1e4d8c03b1d72aa7fc41349747a0a861928abc2fadf63f9f7b28",
+        "rename": false
+      },
+      {
+        "path": "go/packages/external.go",
+        "blob": "f37bc6510090163bbd602742f5f767f9645a7083",
+        "sha256": "913aeda530dbc214b50ebd179d3a5aded8855ed2e121451b512903eb1b174974",
+        "bytes": 5338,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-913aeda530dbc214b50ebd179d3a5aded8855ed2e121451b512903eb1b174974",
+        "rename": false
+      },
+      {
+        "path": "go/packages/golist.go",
+        "blob": "8f66c35570a8882dde58cb290aaf63b0e1d71197",
+        "sha256": "15d0e1a08a2f927818d2ad644e6b658d3d3919efa7d6dd5721d5631db7588e88",
+        "bytes": 39750,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-15d0e1a08a2f927818d2ad644e6b658d3d3919efa7d6dd5721d5631db7588e88",
+        "rename": false
+      },
+      {
+        "path": "go/packages/internal/linecount/linecount.go",
+        "blob": "bedb7ed6b31f8b91f1728cf28776ba4c25042c97",
+        "sha256": "2779987d256e3ae18333e160f9b81e66eb64424d133cd206f5b8b4e6d4c2aeac",
+        "bytes": 5452,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-2779987d256e3ae18333e160f9b81e66eb64424d133cd206f5b8b4e6d4c2aeac",
+        "rename": false
+      },
+      {
+        "path": "go/packages/overlay_test.go",
+        "blob": "4dfa9a800588be691ac63a7d383432973e5e4e62",
+        "sha256": "9332aca23b1e62f6243ff1bcdaf4d8d1d9573538b8ec373eef3293dc90a355ff",
+        "bytes": 36710,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9332aca23b1e62f6243ff1bcdaf4d8d1d9573538b8ec373eef3293dc90a355ff",
+        "rename": false
+      },
+      {
+        "path": "go/packages/packages.go",
+        "blob": "210fa470071066af7fa9e1a017a033a8d71b59b9",
+        "sha256": "ee91efa0ce5dd10a41be961f9953088e5c57b73b8c489355d1a2fa82b2e41f42",
+        "bytes": 52444,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ee91efa0ce5dd10a41be961f9953088e5c57b73b8c489355d1a2fa82b2e41f42",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/blockopt.go",
+        "blob": "7dabce8ca34b9855aa564cb1dd8f03744ec7b649",
+        "sha256": "f6af102e18988740f4f78c321dfc5942a3d71d69501a17f7cabecfeb1dd8882a",
+        "bytes": 4484,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f6af102e18988740f4f78c321dfc5942a3d71d69501a17f7cabecfeb1dd8882a",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/builder_test.go",
+        "blob": "378fce8fe933b540cf312659cf443142531f0b2c",
+        "sha256": "dc7c918f9a6c3d3d00933466c5e24bc1b84f19fe2b6036f0c5d7fad1551823be",
+        "bytes": 48240,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-dc7c918f9a6c3d3d00933466c5e24bc1b84f19fe2b6036f0c5d7fad1551823be",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/create.go",
+        "blob": "3d20e555fdbbed57ccb61c8332f2dd48f22bffba",
+        "sha256": "b5aeefe23d94fdd724a0c0a8a02265b36394389d75d3332b7cbbb4ae77752005",
+        "bytes": 9215,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b5aeefe23d94fdd724a0c0a8a02265b36394389d75d3332b7cbbb4ae77752005",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/dom.go",
+        "blob": "78f651c8ee9000ef679a43fb6fb9c080fb80502a",
+        "sha256": "9871bc1973a6a506b1a2422c8b7ade7283b7ba2ee9d7b797ae17522492cde5f9",
+        "bytes": 9672,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9871bc1973a6a506b1a2422c8b7ade7283b7ba2ee9d7b797ae17522492cde5f9",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/generic_methods_test.go",
+        "blob": "1f60ee8376cf215e69e8df732c6558c357a3997c",
+        "sha256": "d798950eb56e4d366d2782ae44e4870f6bce0c0530e4f65e7b36969adad169d2",
+        "bytes": 10623,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d798950eb56e4d366d2782ae44e4870f6bce0c0530e4f65e7b36969adad169d2",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/instantiate.go",
+        "blob": "4eb53aa2c0c6b4457c2ef5c54fadedad36e32fec",
+        "sha256": "c4f7496ec5eb61405d34050a581ecb7a18a01e47a13abc25ab107451859a1e95",
+        "bytes": 4785,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c4f7496ec5eb61405d34050a581ecb7a18a01e47a13abc25ab107451859a1e95",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/instantiate_test.go",
+        "blob": "e80b3d17d407b6f114d69edbb928107b767ba016",
+        "sha256": "fddeb2386def3e5e46177fabbe4c6b6d70a519f2a5ddbbed20ac3d8694658a78",
+        "bytes": 7971,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-fddeb2386def3e5e46177fabbe4c6b6d70a519f2a5ddbbed20ac3d8694658a78",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/external.go",
+        "blob": "537679365d7a27291e1d2a5398bb19ab700de3ac",
+        "sha256": "82b01597ac0dfea6256a05befbd9d73442cb741acadc5ad8c536f9fd4d021ec3",
+        "bytes": 11278,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-82b01597ac0dfea6256a05befbd9d73442cb741acadc5ad8c536f9fd4d021ec3",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/testdata/forvarlifetime_go122.go",
+        "blob": "b41a2f82205bd92ebeb27c22b829613412db63c7",
+        "sha256": "ac6045e3fb224fb1d3ebf14f03a760c0be77b338a5d5d5b509cee083691e5109",
+        "bytes": 6132,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ac6045e3fb224fb1d3ebf14f03a760c0be77b338a5d5d5b509cee083691e5109",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/interp/value.go",
+        "blob": "c207cf291b02cb434cfe01fcf6a545d30d97f047",
+        "sha256": "12b96cecb3bd215792992acaa72cb79b53254f4d681ece36d5515fc2fa367028",
+        "bytes": 11589,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-12b96cecb3bd215792992acaa72cb79b53254f4d681ece36d5515fc2fa367028",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/lift.go",
+        "blob": "d7c1bf5063effd445fdcb1f6de66e980d7c93c8b",
+        "sha256": "b9da517437891c942788bbe22ab9e98bfa069cf227d7ddc64b283610b19fad76",
+        "bytes": 19285,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b9da517437891c942788bbe22ab9e98bfa069cf227d7ddc64b283610b19fad76",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/sanity.go",
+        "blob": "065496dd55948bfaa4b373ade1c7ddab9f2d247e",
+        "sha256": "f49ee5b90db4ed3db76957830ec435faa9b0e74b76fb54830fa29486a81e5702",
+        "bytes": 20038,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f49ee5b90db4ed3db76957830ec435faa9b0e74b76fb54830fa29486a81e5702",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/source_test.go",
+        "blob": "c1b7d28d9b0d49e996fded46cf35757f08b01758",
+        "sha256": "862b27edb4851b5a58876ff88ba0faf255f472a0786cac0e14735c4d4203734c",
+        "bytes": 10758,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-862b27edb4851b5a58876ff88ba0faf255f472a0786cac0e14735c4d4203734c",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssa.go",
+        "blob": "a68a51708dee00fc12570d2f28a0e8e5fe68c697",
+        "sha256": "b29239c57151a4b3179a4a3e6b961c62f2652db4af7482a7c786f1c9ceb8254b",
+        "bytes": 68220,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b29239c57151a4b3179a4a3e6b961c62f2652db4af7482a7c786f1c9ceb8254b",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssautil/load.go",
+        "blob": "c64b03f177fe7ed4c360ad723e11bc8ed3a1346a",
+        "sha256": "75d8dfc8c53af6a209147e419d6ebf0b637d21de527972b1ecaf5922d69715c0",
+        "bytes": 6785,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-75d8dfc8c53af6a209147e419d6ebf0b637d21de527972b1ecaf5922d69715c0",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssautil/switch.go",
+        "blob": "dd4b04e762128ebbe30be511629abe6c24a53664",
+        "sha256": "b482570dcd2c671ccecd79edc9fa2db4a0b8b63baf3fbdd97128478a4aba4617",
+        "bytes": 6955,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b482570dcd2c671ccecd79edc9fa2db4a0b8b63baf3fbdd97128478a4aba4617",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/ssautil/visit.go",
+        "blob": "3cfc2bac0dc4a7c39efe487cb4f74d89d278e51d",
+        "sha256": "8f76eeaea8ae0666a416a58b9d27d1127f8514ae7b7516f9d7eaf9270bdd0c7d",
+        "bytes": 5489,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-8f76eeaea8ae0666a416a58b9d27d1127f8514ae7b7516f9d7eaf9270bdd0c7d",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/subst.go",
+        "blob": "f33caca1a2b30ec37735ce69f9f29c64acbe69b5",
+        "sha256": "3a34e290ee515020946a9fc2a6c65ec03113ebc744f9c20231d78b2b6410fc8b",
+        "bytes": 17855,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-3a34e290ee515020946a9fc2a6c65ec03113ebc744f9c20231d78b2b6410fc8b",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/testutil_test.go",
+        "blob": "3a605d289fb64005cbfe767d1bda3f1613621f67",
+        "sha256": "0369faa19ef1633cd0fe3d326056fb15b71db589c7bcd35abae4197fef9a8d89",
+        "bytes": 4415,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-0369faa19ef1633cd0fe3d326056fb15b71db589c7bcd35abae4197fef9a8d89",
+        "rename": false
+      },
+      {
+        "path": "go/ssa/wrappers.go",
+        "blob": "fbb067437b57d668a7eaf9cc72d92965aa53acf5",
+        "sha256": "adcc6e6e2a9395362d00ae96eaa84af24e77c397840db6116167f76bb747450f",
+        "bytes": 10856,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-adcc6e6e2a9395362d00ae96eaa84af24e77c397840db6116167f76bb747450f",
+        "rename": false
+      },
+      {
+        "path": "go/types/internal/play/play.go",
+        "blob": "d1935d9088791c907c7ce99f973408088c83158a",
+        "sha256": "363fde105032ca5458720cafdd765fe65cdb8a1af8dcbc23810e75d0ad65447a",
+        "bytes": 13821,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-363fde105032ca5458720cafdd765fe65cdb8a1af8dcbc23810e75d0ad65447a",
+        "rename": false
+      },
+      {
+        "path": "go/types/typeutil/callee_test.go",
+        "blob": "74d31ccafd536eb121e58f03c0d85bd5eb2f3706",
+        "sha256": "a3f0bfe4fcfd2b213041a51f581a57e9226644b8290c987edc0728bc27a00592",
+        "bytes": 5357,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-a3f0bfe4fcfd2b213041a51f581a57e9226644b8290c987edc0728bc27a00592",
+        "rename": false
+      },
+      {
+        "path": "internal/analysis/driverutil/fix.go",
+        "blob": "f5a82875e8c3c40bdd48098f5d640e3b20d4c4ab",
+        "sha256": "8f7edf8be7b153a9be0ff278e207211c5a58e228ace8a041cdec4bdc78cd753d",
+        "bytes": 16059,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-8f7edf8be7b153a9be0ff278e207211c5a58e228ace8a041cdec4bdc78cd753d",
+        "rename": false
+      },
+      {
+        "path": "internal/analysis/intconv/intconv.go",
+        "blob": "12ec0f0ed5d3079a70e4f97fbc1321bee6a6df15",
+        "sha256": "ad644f83f26615b8394696c0a01e51baf1281ee59e00c22b87c97cecf6459bbb",
+        "bytes": 9574,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ad644f83f26615b8394696c0a01e51baf1281ee59e00c22b87c97cecf6459bbb",
+        "rename": false
+      },
+      {
+        "path": "internal/astutil/comment_test.go",
+        "blob": "3f738777cc3415f4dfd0a665b8931b4efed8e668",
+        "sha256": "ebda4827ece7f9833a56bdccaa4f70a98e342e9a430fa18457957db079ad212b",
+        "bytes": 5465,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ebda4827ece7f9833a56bdccaa4f70a98e342e9a430fa18457957db079ad212b",
+        "rename": false
+      },
+      {
+        "path": "internal/astutil/purge_test.go",
+        "blob": "7ae8fa64cdea087e05040eedf977e1233ad4024a",
+        "sha256": "aa11857df0887f556918ae6d3ab3d24557144d6c0bb24783b67befd347083c42",
+        "bytes": 7356,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-aa11857df0887f556918ae6d3ab3d24557144d6c0bb24783b67befd347083c42",
+        "rename": false
+      },
+      {
+        "path": "internal/astutil/util.go",
+        "blob": "77e7f069b1a7d5610ae908288d53ae90d302d21d",
+        "sha256": "23048aaad939bed62dae09340fa8ddf46c1ac649b611084a1efec4594400022e",
+        "bytes": 7819,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-23048aaad939bed62dae09340fa8ddf46c1ac649b611084a1efec4594400022e",
+        "rename": false
+      },
+      {
+        "path": "internal/collection/internal/fmtsort/sort.go",
+        "blob": "a363adaddb44dfd674c906af2a9aec1e398cfb0f",
+        "sha256": "89e9a6adb604270d54558f6d7faaaa3f6fee2ffe21f0a406c289918efdfd1d1e",
+        "bytes": 5182,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-89e9a6adb604270d54558f6d7faaaa3f6fee2ffe21f0a406c289918efdfd1d1e",
+        "rename": false
+      },
+      {
+        "path": "internal/collection/set/set.go",
+        "blob": "035e925366517021bce84cc99dfc9e2e31156ae6",
+        "sha256": "cdf98405337308df0a2e429df49b6a744ab0ca5cce49c670818ceef0327c1424",
+        "bytes": 6871,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-cdf98405337308df0a2e429df49b6a744ab0ca5cce49c670818ceef0327c1424",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/diff.go",
+        "blob": "c12bdfd2acd6527b9c8d50c41bf4c63cc87a250a",
+        "sha256": "a17d0115f90fef50359b26cc6d17a73ebdb2e8f94c8a9d5488359ad5535cf20f",
+        "bytes": 5235,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-a17d0115f90fef50359b26cc6d17a73ebdb2e8f94c8a9d5488359ad5535cf20f",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/difftest/difftest.go",
+        "blob": "a0ac43a826918c9c8b538fac179cda0ebca61a5f",
+        "sha256": "a5b6469dc8b0d58d3cc0182a8913f5be87f3a9168c19589b1461fa783901b69a",
+        "bytes": 7900,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-a5b6469dc8b0d58d3cc0182a8913f5be87f3a9168c19589b1461fa783901b69a",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/lcs/old.go",
+        "blob": "d6265c8c7f6c8c1a12e842dc8ea246424ff3334d",
+        "sha256": "ac50d45ec21fad4cb6fce220d2248d201427039605f26d04d08ab1d357aafdc4",
+        "bytes": 13065,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ac50d45ec21fad4cb6fce220d2248d201427039605f26d04d08ab1d357aafdc4",
+        "rename": false
+      },
+      {
+        "path": "internal/diff/unified.go",
+        "blob": "aeeb49f1d5ebc6d9683a93fc61eb765b8164fe98",
+        "sha256": "110ac15097e1dd0400db835a49e2f8fb501778e9eecd66db20864e13062591c3",
+        "bytes": 8653,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-110ac15097e1dd0400db835a49e2f8fb501778e9eecd66db20864e13062591c3",
+        "rename": false
+      },
+      {
+        "path": "internal/diffp/diff.go",
+        "blob": "54ab0888482aae42675b5d8ebdbfb0f03e2c123b",
+        "sha256": "f0f19b668e9dcb4a67ba57ccaa31fe0fe9a2c50836127a9aef6b3a1f3c74e1ea",
+        "bytes": 7920,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f0f19b668e9dcb4a67ba57ccaa31fe0fe9a2c50836127a9aef6b3a1f3c74e1ea",
+        "rename": false
+      },
+      {
+        "path": "internal/event/event.go",
+        "blob": "4d55e577d1a80283fd0dd68c75eb82cd99267cbc",
+        "sha256": "7c047e8aae01bd441f81bb710e9dc26a639b0bd7cdf1f6b55d425103046f33a1",
+        "bytes": 4464,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-7c047e8aae01bd441f81bb710e9dc26a639b0bd7cdf1f6b55d425103046f33a1",
+        "rename": false
+      },
+      {
+        "path": "internal/event/export/otel/otel.go",
+        "blob": "e4ad0513c0582e023dc795f214d82b449bf73b25",
+        "sha256": "be9935564e07b4434128b5f354e538a0e8c74a656f7b4b35a3fbaf8570e06ee3",
+        "bytes": 5270,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-be9935564e07b4434128b5f354e538a0e8c74a656f7b4b35a3fbaf8570e06ee3",
+        "rename": false
+      },
+      {
+        "path": "internal/event/export/otel/otlp.go",
+        "blob": "6cde07b9ea4c1b2fcf1a7843d3bfb4054342fcfd",
+        "sha256": "c96700a3d2a859db6f75497554bed0343378abcc209cf88e8a483a1acfe75f3e",
+        "bytes": 7848,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c96700a3d2a859db6f75497554bed0343378abcc209cf88e8a483a1acfe75f3e",
+        "rename": false
+      },
+      {
+        "path": "internal/event/label/label.go",
+        "blob": "e84226f879bdc67562138716289a19605f18a9cb",
+        "sha256": "edc13c7542de258d48493794fe0186680d2609a72cffe1698956f463664ab9c6",
+        "bytes": 5431,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-edc13c7542de258d48493794fe0186680d2609a72cffe1698956f463664ab9c6",
+        "rename": false
+      },
+      {
+        "path": "internal/event/label/label_test.go",
+        "blob": "a2b58185b7529de400d2f7ef1932f6b1490a7e30",
+        "sha256": "f60fcb0d0425a0f307227f92c7ffb75248ca75f0234d69186aa96e4cdc7feb80",
+        "bytes": 6323,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f60fcb0d0425a0f307227f92c7ffb75248ca75f0234d69186aa96e4cdc7feb80",
+        "rename": false
+      },
+      {
+        "path": "internal/expect/expect.go",
+        "blob": "273f048ba7cd8f51b403542d685c0ab08b4a18f0",
+        "sha256": "83a5eba5a15db7cfd40673300af91ff24bae5c68ebeeac9f08f119df4b9dafe2",
+        "bytes": 4642,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-83a5eba5a15db7cfd40673300af91ff24bae5c68ebeeac9f08f119df4b9dafe2",
+        "rename": false
+      },
+      {
+        "path": "internal/expect/expect_test.go",
+        "blob": "86c1976a8c544b939fc61f6fa9dac11510dfd66b",
+        "sha256": "fcc08ecd3250d85bd4bbf5626b5c78335801d3fd6a6dc0672349efbcababf5a1",
+        "bytes": 5526,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-fcc08ecd3250d85bd4bbf5626b5c78335801d3fd6a6dc0672349efbcababf5a1",
+        "rename": false
+      },
+      {
+        "path": "internal/expect/extract.go",
+        "blob": "ff3c4d3774ea5b4b90416d1ff4b1eb1c71229fee",
+        "sha256": "a3fe5bf73c7cb86c1ce390587bb2d31bbf5b1869ae112a85663f26f063c1df4c",
+        "bytes": 11173,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-a3fe5bf73c7cb86c1ce390587bb2d31bbf5b1869ae112a85663f26f063c1df4c",
+        "rename": false
+      },
+      {
+        "path": "internal/facts/facts.go",
+        "blob": "a31caa19d53c05b6c99cb0e193f334ca9667f9d9",
+        "sha256": "dc7495bca102497479d3b0b5a676c5ab5dfc3505e8dadad13c1a40b98b51bba6",
+        "bytes": 11873,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-dc7495bca102497479d3b0b5a676c5ab5dfc3505e8dadad13c1a40b98b51bba6",
+        "rename": false
+      },
+      {
+        "path": "internal/facts/facts_test.go",
+        "blob": "83e20d53fd9184d4fb8467a8b7ea22147ca89c56",
+        "sha256": "4c990dcc64a9488a789fa241e344f277690c9ecde76ee4f65538414fa52797da",
+        "bytes": 17542,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-4c990dcc64a9488a789fa241e344f277690c9ecde76ee4f65538414fa52797da",
+        "rename": false
+      },
+      {
+        "path": "internal/flow/forward_test.go",
+        "blob": "e7c81cce7d1d4957c80997eb108cfc690a1fa84d",
+        "sha256": "513b926a2e534ac8f6c691ee6bc65554d9280c9c1062d70640fdf00d7ab610af",
+        "bytes": 5053,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-513b926a2e534ac8f6c691ee6bc65554d9280c9c1062d70640fdf00d7ab610af",
+        "rename": false
+      },
+      {
+        "path": "internal/fmtstr/parse.go",
+        "blob": "9ab264f45d6d7597801414e44af676a972d1f0e9",
+        "sha256": "de5ddad17db7b48100d37a611dd3db9c189226382c7e6ad00232004dd92928f9",
+        "bytes": 10848,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-de5ddad17db7b48100d37a611dd3db9c189226382c7e6ad00232004dd92928f9",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/bexport_test.go",
+        "blob": "2d92da8aaeee857ebcded9efc6f86dc9a700d18f",
+        "sha256": "45b6a3d64bd5409fc39fee1488bdfe1bb0471fc466ef3d3bcf89252a7b5822b9",
+        "bytes": 11621,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-45b6a3d64bd5409fc39fee1488bdfe1bb0471fc466ef3d3bcf89252a7b5822b9",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/gcimporter_test.go",
+        "blob": "fff32ebad5d6baef27e190306acf0cb040eb29a6",
+        "sha256": "194946ccd901993d70283152910e72cf8a473465cc9eaeaff42b0336ab928bca",
+        "bytes": 35024,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-194946ccd901993d70283152910e72cf8a473465cc9eaeaff42b0336ab928bca",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/iexport_go118_test.go",
+        "blob": "3964e1b51a1c2f2a52db273d75acbf092005c217",
+        "sha256": "e8d8d291a1a48189b1bb79c393301f8caeccd82f50463359a4d3a55a22511011",
+        "bytes": 5781,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-e8d8d291a1a48189b1bb79c393301f8caeccd82f50463359a4d3a55a22511011",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/iexport_test.go",
+        "blob": "a0e826357e0ab55992156bb8eaa26731f740f1db",
+        "sha256": "bba4205028259543549d92da1e33461d29d53d873725a5d8bfe1fe3f53c19b61",
+        "bytes": 19205,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-bba4205028259543549d92da1e33461d29d53d873725a5d8bfe1fe3f53c19b61",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/iimport.go",
+        "blob": "7038bd848e39493a1e76c454c483432268fe9abd",
+        "sha256": "3fec73c81e08c6e5a93f09bc895ea72f8ddc0a3033fd54a678761518ad0fdcf0",
+        "bytes": 30682,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-3fec73c81e08c6e5a93f09bc895ea72f8ddc0a3033fd54a678761518ad0fdcf0",
+        "rename": false
+      },
+      {
+        "path": "internal/gcimporter/typepath_test.go",
+        "blob": "081caa151a12a22cdb4d544cf92cbe829886db31",
+        "sha256": "3f1c94ec05278722b3bcda782a9e9d8b3e59261bb39d44b7ad329e948ab1e0c0",
+        "bytes": 7183,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-3f1c94ec05278722b3bcda782a9e9d8b3e59261bb39d44b7ad329e948ab1e0c0",
+        "rename": false
+      },
+      {
+        "path": "internal/gocommand/invoke.go",
+        "blob": "ec4e713cea7d801f6cf4b1870e76a066d362ae18",
+        "sha256": "6aa4c34f5f35bd06a676f7afaaa2837358912860313ca9fd241d5ba7e861611f",
+        "bytes": 17484,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-6aa4c34f5f35bd06a676f7afaaa2837358912860313ca9fd241d5ba7e861611f",
+        "rename": false
+      },
+      {
+        "path": "internal/gocommand/vendor.go",
+        "blob": "e38d1fb48888c05e1353bae7961e8ab2dd21ba2c",
+        "sha256": "e945f1e01b59274b673488b1cbb5a0bdb470b47d26c0dfdc12f859e5860fe3be",
+        "bytes": 5242,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-e945f1e01b59274b673488b1cbb5a0bdb470b47d26c0dfdc12f859e5860fe3be",
+        "rename": false
+      },
+      {
+        "path": "internal/gopathwalk/walk.go",
+        "blob": "5252144d046693d4673e87f6bc628049401bfa7a",
+        "sha256": "277b79261cd408e61391b87fd69fa628cdf888a2157f8774d9499180d53cf5a1",
+        "bytes": 9759,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-277b79261cd408e61391b87fd69fa628cdf888a2157f8774d9499180d53cf5a1",
+        "rename": false
+      },
+      {
+        "path": "internal/gopathwalk/walk_test.go",
+        "blob": "8028f818588930ecd61bb9bd433ce6093bd2129d",
+        "sha256": "e4dee0d3d91597a43d388ec2883d85c8b0a236b5a185d379cd597420227729fa",
+        "bytes": 6152,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-e4dee0d3d91597a43d388ec2883d85c8b0a236b5a185d379cd597420227729fa",
+        "rename": false
+      },
+      {
+        "path": "internal/imports/fix.go",
+        "blob": "b4544aa012c00d0dcd842ef51abaaa0d9c5e1716",
+        "sha256": "c85ffa1ff38df8358ba66a67faefefd7f1ee1981a2026774db2ad6e856073996",
+        "bytes": 60864,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c85ffa1ff38df8358ba66a67faefefd7f1ee1981a2026774db2ad6e856073996",
+        "rename": false
+      },
+      {
+        "path": "internal/imports/mod_cache.go",
+        "blob": "b96c9d4bf718c7a4560c01fe4043d4e91debdcf5",
+        "sha256": "97e0b92d05692ee3252cf5f8dabefbc42dde6654936308c7849aa699ba9c733e",
+        "bytes": 10426,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-97e0b92d05692ee3252cf5f8dabefbc42dde6654936308c7849aa699ba9c733e",
+        "rename": false
+      },
+      {
+        "path": "internal/imports/mod_test.go",
+        "blob": "f02e51603917e67494d0d9fbb51aab3db88f9977",
+        "sha256": "9fc8159bedb42bc00bfd458128dccf6519b9da6c50a3e55f9eb27ce19a39c03f",
+        "bytes": 31541,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-9fc8159bedb42bc00bfd458128dccf6519b9da6c50a3e55f9eb27ce19a39c03f",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/conn.go",
+        "blob": "195951bd34d11c1f12c27e2b9142e91822e90685",
+        "sha256": "6ce8d11f4e1cf1dbd06010bb1d64f43e00e6f30fadd7178f8edcf0a5e98bd053",
+        "bytes": 8128,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-6ce8d11f4e1cf1dbd06010bb1d64f43e00e6f30fadd7178f8edcf0a5e98bd053",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/serve.go",
+        "blob": "76df52cd43b1c38da85a4a050504fbdf13c7c881",
+        "sha256": "ebcb4d5f0af2cb38da596f21b807486b4a8a7b3e4c0dcdc63d759d07b29916f2",
+        "bytes": 4416,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-ebcb4d5f0af2cb38da596f21b807486b4a8a7b3e4c0dcdc63d759d07b29916f2",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/stream.go",
+        "blob": "b22be7ee3cd6d1854abe51b35912cf8f975ad032",
+        "sha256": "f55784b0fd7573827dbbadf9535ff7d0afda6d3c3abd866183389efdae464b2a",
+        "bytes": 4391,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-f55784b0fd7573827dbbadf9535ff7d0afda6d3c3abd866183389efdae464b2a",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2/wire.go",
+        "blob": "7dcd262ec11904237411ae1b64c45ea2dac84630",
+        "sha256": "d72c7fb72bae0ad11cb2538c524d507232d2681a5d12ade9e910eaf0fb4f1dc3",
+        "bytes": 5228,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d72c7fb72bae0ad11cb2538c524d507232d2681a5d12ade9e910eaf0fb4f1dc3",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2_v2/frame.go",
+        "blob": "551a75eaeed5484fbea3392d6ae5896265eb0ca3",
+        "sha256": "bd2e451a15b2cd332a2f59e3f0a4891989d4bad3a5bdf3b1bec01dfe4ad94fb0",
+        "bytes": 5219,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-bd2e451a15b2cd332a2f59e3f0a4891989d4bad3a5bdf3b1bec01dfe4ad94fb0",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2_v2/messages.go",
+        "blob": "639c735ed0adcaf9518bee413b5ae0b215e163d5",
+        "sha256": "5a90fdd777be85713517adbb3504e0edf3b0450776dbf215d80ddb5b73f3ddd0",
+        "bytes": 6028,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-5a90fdd777be85713517adbb3504e0edf3b0450776dbf215d80ddb5b73f3ddd0",
+        "rename": false
+      },
+      {
+        "path": "internal/jsonrpc2_v2/serve_test.go",
+        "blob": "4d2845713fc141a013aece1ab6da6ef9ed09934e",
+        "sha256": "d51a09c99083139635e317b68ae748ec3d003e2ef661bfd718083a35a6e5aa73",
+        "bytes": 10963,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d51a09c99083139635e317b68ae748ec3d003e2ef661bfd718083a35a6e5aa73",
+        "rename": false
+      },
+      {
+        "path": "internal/modindex/dir_test.go",
+        "blob": "7be5aad30743fbac304f6ed04e176e705a942fb9",
+        "sha256": "18c593ee466cc6a9b11bbb556fa004c00d6461acfd5614937df81e09d8918a0e",
+        "bytes": 8007,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-18c593ee466cc6a9b11bbb556fa004c00d6461acfd5614937df81e09d8918a0e",
+        "rename": false
+      },
+      {
+        "path": "internal/modindex/lookup.go",
+        "blob": "83bd49cd4bfd246a1113eef3ac9430857d51129d",
+        "sha256": "d3cc73b9bc5f600fbe9c46972958dbd9b6876492f6f9bb1863d48a3cc566c684",
+        "bytes": 4170,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-d3cc73b9bc5f600fbe9c46972958dbd9b6876492f6f9bb1863d48a3cc566c684",
+        "rename": false
+      },
+      {
+        "path": "internal/modindex/symbols.go",
+        "blob": "8e9702d84be48077a95114410b4299a8b5ef5796",
+        "sha256": "e0b5a462edc0b0e6db66d38df8a07fccec7f88019a347639af4f1f426cb8af02",
+        "bytes": 6673,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-e0b5a462edc0b0e6db66d38df8a07fccec7f88019a347639af4f1f426cb8af02",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/expect.go",
+        "blob": "dffbabe3309d3432113d314993b082f406d971f6",
+        "sha256": "e611ff17d5c878aefaa5f689db82618489d9ee3a626f035f0938f62a072732fe",
+        "bytes": 14797,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-e611ff17d5c878aefaa5f689db82618489d9ee3a626f035f0938f62a072732fe",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/export.go",
+        "blob": "a211f7e305b0ec7cfc2d5ed2a7090a0a579b372f",
+        "sha256": "453c1c57f76a6bab950362d7a18aea965aa3d08b3eb7fdc4d27ddae509ad64a9",
+        "bytes": 20712,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-453c1c57f76a6bab950362d7a18aea965aa3d08b3eb7fdc4d27ddae509ad64a9",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/export_test.go",
+        "blob": "fae8bd2d5babd3c3bbe9f821eeceb33de54e7c27",
+        "sha256": "50e019b0888fe27a77b03739835bc94b2e43aadad1cce2f1118f9b9f36f712c5",
+        "bytes": 6153,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-50e019b0888fe27a77b03739835bc94b2e43aadad1cce2f1118f9b9f36f712c5",
+        "rename": false
+      },
+      {
+        "path": "internal/packagestest/modules.go",
+        "blob": "0c8d3d8fec9c968e81bc7051757f7b2a09776cb2",
+        "sha256": "5db39ace88c6023d09992620592a9e7a0b4ddc830c05ebf741f315f01aa04b50",
+        "bytes": 6459,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-5db39ace88c6023d09992620592a9e7a0b4ddc830c05ebf741f315f01aa04b50",
+        "rename": false
+      },
+      {
+        "path": "internal/pkgbits/decoder.go",
+        "blob": "f05e2696eeefe94d68d2380efbc26d69722025b9",
+        "sha256": "fcf77ce065b755d2243b35be8abf013da78bb17de5c85537bf069cf1248ca6e6",
+        "bytes": 13847,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-fcf77ce065b755d2243b35be8abf013da78bb17de5c85537bf069cf1248ca6e6",
+        "rename": false
+      },
+      {
+        "path": "internal/pkgbits/encoder.go",
+        "blob": "ac9c8e8b3fa9dce6e8736256748ba8d43b08c299",
+        "sha256": "8d3c48b361f746db293cc60d060d17829ae124f5b355249413c5828d4815e634",
+        "bytes": 9862,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-8d3c48b361f746db293cc60d060d17829ae124f5b355249413c5828d4815e634",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/delete.go",
+        "blob": "0add88695b483f1e3df6d9a2cac8f74bfbf7c550",
+        "sha256": "5d4beccfb8df7a5589e459f7e41ccca9f696e3e0e655214b5e733cda0c8f75c8",
+        "bytes": 22435,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-5d4beccfb8df7a5589e459f7e41ccca9f696e3e0e655214b5e733cda0c8f75c8",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/imports.go",
+        "blob": "0ec35630dfde89c7a165bade0925d13be0b92ed4",
+        "sha256": "b2282d265ced4d022aaf573d43487fa9b3bd1812959af214757664e408294f3c",
+        "bytes": 5786,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b2282d265ced4d022aaf573d43487fa9b3bd1812959af214757664e408294f3c",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/imports_test.go",
+        "blob": "9385d7c952c726c40c72ee8754e1cca56303c7d1",
+        "sha256": "218e6c5b2e33385a44e642a88d9c851dc2db081f10be585e0305315bae7cc870",
+        "bytes": 7531,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-218e6c5b2e33385a44e642a88d9c851dc2db081f10be585e0305315bae7cc870",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/callee.go",
+        "blob": "760290dbfb762c529dd34764817c68f02877073d",
+        "sha256": "57abb9a2734edde6d4c98c9c31ce071c7ccb7f541c7a02a176d8567a9b0dc2f3",
+        "bytes": 33779,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-57abb9a2734edde6d4c98c9c31ce071c7ccb7f541c7a02a176d8567a9b0dc2f3",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/calleefx.go",
+        "blob": "6dcf0b975a4b179f87b6a26faafad762f5ec0ed5",
+        "sha256": "7f7660c0988bfb802b6bc37b76c5f373c28182d2ad198765c0273b352548e683",
+        "bytes": 8886,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-7f7660c0988bfb802b6bc37b76c5f373c28182d2ad198765c0273b352548e683",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/falcon_test.go",
+        "blob": "62d21e2d5dc10e376d852d9ce214dbec40dc5e27",
+        "sha256": "1994d09dd741d5d48b28e8a15f020b7c8edc72420ec2dade588386ce520b05dd",
+        "bytes": 10183,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-1994d09dd741d5d48b28e8a15f020b7c8edc72420ec2dade588386ce520b05dd",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/inline.go",
+        "blob": "42899a42277e63db36442c893b8d650caa1f1795",
+        "sha256": "df33e4695852fb30efce675134382adb58e8e151f83d8b7c1c74be8034cc8e63",
+        "bytes": 125543,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-df33e4695852fb30efce675134382adb58e8e151f83d8b7c1c74be8034cc8e63",
+        "rename": false
+      },
+      {
+        "path": "internal/refactor/inline/util.go",
+        "blob": "2b625d92756cd31d53c264d1e4d204a78896bb0c",
+        "sha256": "c820cc975b524f2f10331e10e0f31fff4535aac86c8546b1bc7923cdd9d8eed3",
+        "bytes": 6297,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c820cc975b524f2f10331e10e0f31fff4535aac86c8546b1bc7923cdd9d8eed3",
+        "rename": false
+      },
+      {
+        "path": "internal/stdlib/deps.go",
+        "blob": "abd3c8754b4c033759cba37589cbf28025373ee9",
+        "sha256": "8acfbf61fea3956818cad2d50ae2f4b2269aa4605b63c1a7a7e4ee4f5bf8a1fa",
+        "bytes": 28844,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-8acfbf61fea3956818cad2d50ae2f4b2269aa4605b63c1a7a7e4ee4f5bf8a1fa",
+        "rename": false
+      },
+      {
+        "path": "internal/testenv/exec.go",
+        "blob": "f2ab5f5eb8d399a4c39a78b42d577a2d7c22a961",
+        "sha256": "bf99c20d4317d52b290c323634186ae07452bd64b43bdd484a264b9c08d38516",
+        "bytes": 6562,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-bf99c20d4317d52b290c323634186ae07452bd64b43bdd484a264b9c08d38516",
+        "rename": false
+      },
+      {
+        "path": "internal/testenv/testenv.go",
+        "blob": "b02de1539b820220c9febfdad081dbc7c9427ce8",
+        "sha256": "7d93b61b5697aef472a92a16de750d95b731b71def1778b4dd54282642293840",
+        "bytes": 17288,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-7d93b61b5697aef472a92a16de750d95b731b71def1778b4dd54282642293840",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/assignedaddress_test.go",
+        "blob": "beed1656412246be92f517a05502b93b766beedb",
+        "sha256": "63ae17cc9766f8d6fdc98d6d74b5a85a8d3410430e1a393f9b036f29b566d747",
+        "bytes": 6529,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-63ae17cc9766f8d6fdc98d6d74b5a85a8d3410430e1a393f9b036f29b566d747",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/classify_call.go",
+        "blob": "d5c40a2e50f55b4afada6f801e24d9a967541919",
+        "sha256": "c21f7aac6fddbb500ba90df9627e552b9a73b87df03999925548c31f70ade0c3",
+        "bytes": 4958,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-c21f7aac6fddbb500ba90df9627e552b9a73b87df03999925548c31f70ade0c3",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/element.go",
+        "blob": "7491bffa373ee58ef6cc4f515576a7abc93b09d7",
+        "sha256": "b2d5ace81848043868087b73edbce82315074196f89bf4edea57d38b5f6f50a6",
+        "bytes": 4689,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-b2d5ace81848043868087b73edbce82315074196f89bf4edea57d38b5f6f50a6",
+        "rename": false
+      },
+      {
+        "path": "internal/typesinternal/errorcode.go",
+        "blob": "235a6defc4c73364ad59ba7d4f135e6b4031bdbc",
+        "sha256": "194f42c4cfa2bcb5ac5ebd9b8400a6424d4ffb4d2e4996d3763598791467207b",
+        "bytes": 34767,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-194f42c4cfa2bcb5ac5ebd9b8400a6424d4ffb4d2e4996d3763598791467207b",
+        "rename": false
+      },
+      {
+        "path": "internal/versions/types_test.go",
+        "blob": "8ffcd0b24f903478792e928c6fd50c0687fc7c67",
+        "sha256": "31e93790513150fea69ac1ba56c8c717c97dddaa7d533e0bc5cdb83617b93516",
+        "bytes": 5512,
+        "file": "/tmp/zs-resume/studies/2042/data/golang-tools-ce308a945d/target-31e93790513150fea69ac1ba56c8c717c97dddaa7d533e0bc5cdb83617b93516",
+        "rename": false
+      }
+    ]
+  }
+}
