@@ -1,0 +1,202 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -193597,7 +193597,7 @@
+ 	var domains, packs packIDList
+ 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
+ 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
+-	classRoot := flags.String("root", "", "class: the root, as bucket:NAME, volume:ID or tree:ID; -m gives its parity columns")
++	classRoot := flags.String("root", "", "class: bucket:NAME, volume:ID, tree:ID, snapshot:ID or prefix:BUCKET/PREFIX; -m gives parity columns")
+ 	whole := flags.Bool("whole", false, "class: beside the store, k <= m: the parity alone gives each of its packs back")
+ 	remove := flags.Bool("remove", false, "class: take the root's class away")
+ 	deep := flags.Bool("deep", false, "commitments: read and prove every set and pack the classes rely on")
+@@ -198395,6 +198395,49 @@
+ 	return n
+ }
+ 
++// scopedClassOwners returns additional, overlapping scope memberships.
++// Bucket/tree/volume ownership remains intact, including explicit weaker root
++// classes. A prefix or snapshot class joins the need of everything it reaches;
++// the stronger requirement wins for shared content, not the last matching rule.
++func (c *protectConfig) scopedClassOwners() func(UsageRoot) []string {
++	type rule struct{ prefix, name string }
++	prefixes := map[string][]rule{}
++	snapshots := map[string]string{}
++	for _, cl := range c.Classes {
++		kind, id, _ := strings.Cut(cl.Root, ":")
++		switch kind {
++		case "prefix":
++			bucket, prefix, _ := strings.Cut(id, "/")
++			prefixes[bucket] = append(prefixes[bucket], rule{prefix, cl.Root})
++		case "snapshot":
++			snapshots[id] = cl.Root
++		}
++	}
++	if len(prefixes) == 0 && len(snapshots) == 0 {
++		return nil
++	}
++	return func(r UsageRoot) []string {
++		var out []string
++		if r.Kind == "snapshot" {
++			if name := snapshots[r.ID]; name != "" {
++				out = append(out, name)
++			}
++		}
++		if r.Kind == "snapshot" || r.Kind == "bucket" {
++			for _, p := range prefixes[r.Bucket] {
++				if strings.HasPrefix(r.Key, p.prefix) {
++					out = append(out, p.name)
++				}
++			}
++		}
++		return out
++	}
++}
++
++func protScopedClass(name string) bool {
++	return strings.HasPrefix(name, "prefix:") || strings.HasPrefix(name, "snapshot:")
++}
++
+ func (c *protectConfig) classOf(root string) (protClass, bool) {
+ 	i := slices.IndexFunc(c.Classes, func(cl protClass) bool { return cl.Root == root })
+ 	if i < 0 {
+@@ -198411,12 +198454,17 @@
+ 		if id != "" && len(id) <= 255 && !strings.ContainsAny(id, "/\\\x00") && strings.TrimSpace(id) == id && utf8.ValidString(id) {
+ 			return nil
+ 		}
+-	case "volume", "tree":
++	case "volume", "tree", "snapshot":
+ 		if validSnapshotUUID(id) {
+ 			return nil
+ 		}
++	case "prefix":
++		bucket, prefix, ok := strings.Cut(id, "/")
++		if ok && prefix != "" && len(prefix) <= maxPolicyPrefixBytes && !strings.ContainsRune(prefix, 0) && utf8.ValidString(prefix) && protClassRoot("bucket:"+bucket) == nil {
++			return nil
++		}
+ 	}
+-	return fmt.Errorf("protect: a class names a root as bucket:NAME, volume:ID or tree:ID, not %q", root)
++	return fmt.Errorf("protect: a class names bucket:NAME, volume:ID, tree:ID, snapshot:ID or prefix:BUCKET/PREFIX, not %q", root)
+ }
+ 
+ func (c *protectConfig) validateClasses() error {
+@@ -198526,7 +198574,7 @@
+ func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
+ 	start := time.Now()
+ 	defer s.beginRead()()
+-	u := &ownerMarks{inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
++	u := &ownerMarks{extra: cfg.scopedClassOwners(), inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
+ 	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+ 	if err != nil {
+ 		return nil, err
+@@ -198569,17 +198617,22 @@
+ 			return x
+ 		}
+ 		first := true
++		ordinaryOwners := 0
+ 		for n := set; n != 0; n = u.sets.nodes[n].parent {
+ 			o := u.sets.nodes[n].owner
++			if !protScopedClass(u.owners[o]) {
++				ordinaryOwners++
++			}
+ 			if first {
+ 				x.need, first = needOf[o], false
+ 			} else {
+-				x.need, x.many = x.need.join(needOf[o]), true
++				x.need = x.need.join(needOf[o])
+ 			}
+ 			if byOwner[o] != nil {
+ 				x.owners = append(x.owners, o)
+ 			}
+ 		}
++		x.many = ordinaryOwners > 1
+ 		return x
+ 	}
+ 	st := s.packSnap()
+@@ -280356,6 +280409,7 @@
+ 
+ // ownerMarks is what a reachability scan learns for a report (reachOpts.owners). Its methods do nothing on nil.
+ type ownerMarks struct {
++	extra  func(UsageRoot) []string // optional overlapping protection scopes, alongside ordinary ownership
+ 	name   func(UsageRoot) string
+ 	owners []string
+ 	byName map[string]uint32
+@@ -280402,24 +280456,43 @@
+ 	if name == "" {
+ 		name = own[0] + ":" + own[1]
+ 	}
++	o := u.namedOwner(name)
++	if u.name == nil {
++		u.byRoot[own] = o
++	}
++	return o
++}
++func (u *ownerMarks) namedOwner(name string) uint32 {
+ 	o, ok := u.byName[name]
+ 	if !ok {
+ 		o, name = uint32(len(u.owners)), strings.Clone(name)
+ 		u.owners = append(u.owners, name)
+ 		u.byName[name] = o
+ 	}
+-	if u.name == nil {
+-		u.byRoot[own] = o
+-	}
+ 	return o
+ }
+ 
++// rootSet preserves the ordinary root and adds each matching scope to the
++// same immutable owner set. No change to ordinary usage accounting.
++func (u *ownerMarks) rootSet(r UsageRoot, class uint8) uint32 {
++	set := u.sets.push(0, u.owner(r), class)
++	if u.extra != nil {
++		for _, name := range u.extra(r) {
++			set = u.sets.push(set, u.namedOwner(name), class)
++		}
++	}
++	return set
++}
++
+ // leafGroups tells apart the catalogs whose rows may have different owners.
+ func (u *ownerMarks) leafGroups() func(*snapCatalog) string {
+ 	if u == nil {
+ 		return nil
+ 	}
+ 	return func(c *snapCatalog) string {
++		if u.extra != nil {
++			return c.bucket + "\x00" + c.id
++		}
+ 		if u.name == nil {
+ 			return c.bucket
+ 		}
+@@ -280456,12 +280529,12 @@
+ 			case scopeSnapshot:
+ 				root.Kind, root.ID = "snapshot", st.second()
+ 			}
+-			u.vers.add(u.sets, int(st.aux), u.sets.push(0, u.owner(root), class))
++			u.vers.add(u.sets, int(st.aux), u.rootSet(root, class))
+ 		}
+ 	}
+ 	u.vers.settle(u.sets)
+ 	for _, sn := range u.snapshots {
+-		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{"snapshot", sn[0], sn[1], ""}), usageRetained)
++		u.files["snapshots/"+sn[0]+".snap"] = u.rootSet(UsageRoot{"snapshot", sn[0], sn[1], ""}, usageRetained)
+ 	}
+ }
+ 
+@@ -280503,7 +280576,7 @@
+ // part begins the merge of an open upload's part.
+ func (u *ownerMarks) part(bucket, key string, size int64) {
+ 	if u != nil {
+-		u.at = u.sets.push(0, u.owner(UsageRoot{"bucket", bucket, bucket, key}), usagePending)
++		u.at = u.rootSet(UsageRoot{"bucket", bucket, bucket, key}, usagePending)
+ 		a := u.amount(u.at)
+ 		a[usageVersions]++
+ 		a[usageLogical] += size
+@@ -280597,7 +280670,7 @@
+ 		r := &c.roots[i]
+ 		var set uint32
+ 		if r.snap != nil {
+-			set = u.sets.push(0, u.owner(UsageRoot{"snapshot", r.snap.id, r.snap.bucket, r.snap.prefix}), usageRetained)
++			set = u.rootSet(UsageRoot{"snapshot", r.snap.id, r.snap.bucket, r.snap.prefix}, usageRetained)
+ 			u.files["snapshots/"+r.snap.id+".snap"] = set
+ 		} else {
+ 			kind, k := "volume", volumeKind

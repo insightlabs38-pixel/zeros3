@@ -1,0 +1,36 @@
+// scopedClassOwners returns additional, overlapping scope memberships.
+// Bucket/tree/volume ownership remains intact, including explicit weaker root
+// classes. A prefix or snapshot class joins the need of everything it reaches;
+// the stronger requirement wins for shared content, not the last matching rule.
+func (c *protectConfig) scopedClassOwners() func(UsageRoot) []string {
+    type rule struct{ prefix, name string }
+    prefixes:=map[string][]rule{}
+    snapshots:=map[string]string{}
+    for _,cl:=range c.Classes {
+        kind,id,_:=strings.Cut(cl.Root,":")
+        switch kind{
+        case "prefix":
+            bucket,prefix,_:=strings.Cut(id,"/")
+            prefixes[bucket]=append(prefixes[bucket],rule{prefix,cl.Root})
+        case "snapshot":
+            snapshots[id]=cl.Root
+        }
+    }
+    if len(prefixes)==0&&len(snapshots)==0{return nil}
+    return func(r UsageRoot) []string{
+        var out []string
+        if r.Kind=="snapshot"{
+            if name:=snapshots[r.ID];name!=""{out=append(out,name)}
+        }
+        if r.Kind=="snapshot"||r.Kind=="bucket"{
+            for _,p:=range prefixes[r.Bucket]{
+                if strings.HasPrefix(r.Key,p.prefix){out=append(out,p.name)}
+            }
+        }
+        return out
+    }
+}
+
+func protScopedClass(name string) bool {
+    return strings.HasPrefix(name,"prefix:")||strings.HasPrefix(name,"snapshot:")
+}
