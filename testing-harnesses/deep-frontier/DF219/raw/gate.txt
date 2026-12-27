@@ -1,0 +1,45 @@
+# Gates of DF219, commit f096e86d57896c4b8500f7245541d24ef4c9fa34 (frozen candidate f096e86d; the commit after it holds only STATE), engine 333791bdbdf441b62a4ef7146493b00e2ccec4fe. One after the other.
+
+## scripts/validate.sh fast: FAILED, 1 of 3228 (exit 1, 428 s; 2935 pass, 292 skip, 1 fail)
+t1run: 306 of 3228 selected tests have no recorded cost in /home/user/work/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+FAIL    0.23s TestDF159Groups
+--- FAIL TestDF159Groups (0.2s)
+=== RUN   TestDF159Groups
+    zeros3_df159_test.go:353: moving columns of 5 sets: {Encoded:{Packs:0 PackBytes:0 ReadBytes:0 Files:0 Written:0} Covered:11 Degraded:0 Uncovered:0 UncoveredBytes:0 SpaceDeferred:0 RemotePacks:0 Retired:0 RetiredBytes:0 Kept:0 MovedBytes:0 Pinned:0 Meta:0x11a424172240 Mended:<nil> Missing:[] Bad:[] More:false Micros:23028}
+--- FAIL: TestDF159Groups (0.23s)
+t1run normal (subset, non-strict): 3228 selected of 3816, 3228 fresh, 0 reused: 2935 pass, 292 skip, 1 fail; 0 unexpected skips, 1 failing; build 119.0s wall 423.0s (test wall 1190s, cpu 1037s = 85% of 4 jobs, idle slots 0s, peak rss 2440 MiB, scratch 559 MiB) bin=0f6a2668410b id=bd9d65d8 run=20261227T022037Z-8277c4f60048
+note: processes left behind by TestDF172Columns,TestDF172ColumnsRefused,TestDF172ComposeCuts,TestDF172ComposeVersions,TestDF172CutsBounded,TestDF172CutsOff,TestDF172HeadOfLarge,TestDF172Views,TestDF173Cache,TestDF173LinesSearch,TestDF173RowsSearch,TestDF174UnitDamage,TestDF175Commit,TestDF175Edges,TestDF175GoCommand,TestDF175HelperProcess were killed
+== summary
+  FAIL  428s  fast
+== FAILED stages: fast
+real	7m9.280s
+user	19m1.330s
+sys	3m36.726s
+exit 1
+Sun Dec 27 02:27:40 UTC 2026
+
+Failing: TestDF159Groups (protection domains, DF159): zeros3_df159_test.go:353, 'moving columns of 5 sets', MovedBytes 0.
+Neither the test nor protection code changed since the pin (git diff 3d9d7c5f..candidate has no hunk there).
+Focused, same candidate: go test -count=8 isolated 8/8 pass; -count=40 candidate and pin test binaries side by side 40/40 and 40/40;
+4 x 25 beside another load 100/100; t1run -fresh -run ^TestDF159Groups$ 6/6. Not reproduced in 206 runs. Pack IDs are UUIDv7 (time), so placement differs per run; read as a
+rare, ID-dependent outcome of the test's simulated crash, present at the pin as well. Not fixed (no introduced defect); the gate is NOT reported as clean.
+
+## scripts/validate.sh authority: exit 0, 1410 s (clean)
+Sun Dec 27 02:31:41 UTC 2026
+== candidate 6f45ac26e8799b7781435d242afab8060677dd9b engine 333791bdbdf441b62a4ef7146493b00e2ccec4fe
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (1410s)
+== summary
+  PASS  1410s  authority
+== all requested stages passed
+real	23m31.047s
+user	70m5.291s
+sys	16m2.411s
+exit 0
+Sun Dec 27 02:55:12 UTC 2026
+t1run: 301 of 3691 selected tests have no recorded cost in /home/user/work/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3691 selected of 3816, 3691 fresh, 0 reused: 3409 pass, 282 skip; 0 unexpected skips, 0 failing; build 3.8s wall 1333.8s (test wall 9113s, cpu 4882s = 92% of 4 jobs, idle slots 0s, peak rss 4931 MiB, scratch 1261 MiB) bin=0f6a2668410b id=102d684a run=20261227T023143Z-af0e824f939a
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/work/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3816, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.2s wall 75.0s (test wall 520s, cpu 265s = 89% of 4 jobs, idle slots 0s, peak rss 2062 MiB, scratch 264 MiB) bin=0f6a2668410b id=bd9d65d8 run=20261227T025357Z-51377057ca0f
+
+TestDF159Groups passed in authority's lane (1.31 s). Not run: race lanes beyond the named tests, root-qualify, qualify.
