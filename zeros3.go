@@ -29760,6 +29760,9 @@ type journalUploadPartPayload struct {
 // chunks.
 type journalAbortMultipartPayload struct {
 	UploadID string `json:"upload_id"`
+	// Bucket and Key are for readers of changes (section 16zs3); replay ignores them, and frames from before lack them.
+	Bucket string `json:"bucket,omitempty"`
+	Key    string `json:"key,omitempty"`
 }
 
 // journalCompleteMultipartPayload is the record-type-8 payload. It is
@@ -30314,6 +30317,27 @@ type Journal struct {
 	// sealSyncFailed is set (without mu: a seal may not take it) when the
 	// fsync before a seal failed; the next append treats it as poison.
 	sealSyncFailed atomic.Pointer[error]
+	// grew is closed when the journal grows past what a waiter saw (section 16zs3).
+	grew atomic.Pointer[chan struct{}]
+}
+
+// watch returns a channel that is closed once the journal grows. A waiter takes it, then looks at the end, then waits.
+func (j *Journal) watch() <-chan struct{} {
+	for {
+		if p := j.grew.Load(); p != nil {
+			return *p
+		}
+		c := make(chan struct{})
+		if j.grew.CompareAndSwap(nil, &c) {
+			return c
+		}
+	}
+}
+
+func (j *Journal) wake() {
+	if p := j.grew.Swap(nil); p != nil {
+		close(*p)
+	}
 }
 
 // tailBefore returns the up to txnTailBytes journal bytes that end at off.
@@ -30802,6 +30826,7 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
 	j.end.Store(j.writeOffset)
+	j.wake()
 	j.nextSeq = first + uint64(len(recs))
 	j.lastCRC = lastCRC
 	if j.group != nil {
@@ -30913,6 +30938,7 @@ func (j *Journal) appendFramesWith(recs []journalFrameIn, commit txnCommitFunc) 
 	j.lastFrameOff = j.writeOffset + int64(lastStart)
 	j.writeOffset += int64(len(frames))
 	j.end.Store(j.writeOffset)
+	j.wake()
 	j.nextSeq = first + uint64(len(recs))
 	j.lastCRC = lastCRC
 	if j.group != nil {
@@ -32495,6 +32521,12 @@ type Store struct {
 	// (HeadBucket, GET, LIST) are never blocked behind a disk flush; no other
 	// mutator can start while it waits, because it holds commitMu.
 	commitMu sync.Mutex
+
+	// Change feeds (section 16zs3): the journal's epoch once read, the buckets by their lives for owners' feeds, and how
+	// much of the newest journal folds leave alone (serve -changes-keep).
+	changeEpoch atomic.Pointer[[8]byte]
+	changeLives changeBuckets
+	changesKeep atomic.Int64
 
 	// sealMu serializes journal seals (section 7e): one writer of journal/history.
 	sealMu sync.Mutex
@@ -38869,6 +38901,10 @@ func (s *Store) foldHistory(rep *FoldReport, any bool) error {
 			break
 		} else {
 			for lo = below; lo < hi && st.segs[lo].meta.Start < barrier; lo++ {
+			}
+		}
+		if keep := s.changesKeep.Load(); keep > 0 { // change feeds resume in the newest journal (section 16zs3)
+			for limit := s.journal.end.Load() - keep; hi > lo && st.segs[hi-1].meta.End > limit; hi-- {
 			}
 		}
 		if lo >= hi {
@@ -45702,6 +45738,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleTransaction(w, r, check)
 		return
 	}
+	if rawPath == zeros3ChangesPath {
+		srv.handleChanges(w, r, rawQuery, func() {
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3RootPath {
 		srv.handleRoot(w, r, rawQuery, check)
 		return
@@ -50849,7 +50892,7 @@ func (s *Store) abortMultipartUpload(bucket, key, uploadID string) error {
 	if err != nil {
 		return err
 	}
-	payload, err := json.Marshal(journalAbortMultipartPayload{UploadID: uploadID})
+	payload, err := json.Marshal(journalAbortMultipartPayload{UploadID: uploadID, Bucket: up.bucket, Key: up.key})
 	if err != nil {
 		return err
 	}
@@ -86969,6 +87012,8 @@ type syncDiscoveryResponse struct {
 	Actions int `json:"actions,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
 	Lifecycle int `json:"lifecycle,omitempty"`
+	// Changes (DF224) is the version of feeds zeros3ChangesPath answers (section 16zs3).
+	Changes int `json:"changes,omitempty"`
 	// Stage (DF206) is the version of requests zeros3StagePath answers (section 16zx3).
 	Stage int `json:"stage,omitempty"`
 	// Capture (DF179) is the version of requests zeros3CapturePath speaks (sections 16zj, 16zj2).
@@ -88360,6 +88405,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
+	d.Changes = changesAPI
 	d.Corpus = corpusAPI
 	d.Packages = packagesAPI
 	d.Ranges = 1
@@ -110479,6 +110525,7 @@ func runServe(args []string) {
 	maintDeletes := fs.Int("maintenance-max-deletes", 1<<18, "online gc: most loose files and roots removed per pass")
 	maintWait := fs.Duration("maintenance-wait", 10*time.Minute, "online maintenance: longest wait for in-flight requests at each grace period before a pass defers")
 	maintPlace := fs.Bool("maintenance-placement", false, "online maintenance also applies the tier policy (what `tier rebalance -apply` does) within its pack and rewrite budget, then offloads local cold packs and collects retired remote objects when the store has a remote (ZEROS3_REMOTE_* credentials); needs -maintenance gc, all or optimize")
+	changesKeepFlag := fs.Int64("changes-keep", 0, "journal bytes, the newest, that folds leave whole, so change feeds (GET /_zeros3/v1/changes) can resume within them (0: folds as ever)")
 	maintKeep := fs.Int("maintenance-keep-versions", -1, "online maintenance: before each pass, prune history to this many versions per key in every bucket (-1: never prune)")
 	maintWorkersN := fs.Int("maintenance-workers", max(1, runtime.GOMAXPROCS(0)/2), "online maintenance: parallel workers of a pass (ZEROS3_MAINT_WORKERS overrides)")
 	maintBlocks := fs.String("maintenance-record-blocks", "off", "online repack: restartable compressed records in rewritten packs, off or the block size in KiB (research)")
@@ -110642,6 +110689,7 @@ func runServe(args []string) {
 			store.space.floor = reserveFree << 20
 		}
 		store.ingestSlots.n = *maxIngest
+		store.changesKeep.Store(max(*changesKeepFlag, 0))
 		if *budgetFile != "" {
 			if err := store.loadBudgets(*budgetFile); err != nil {
 				return nil, fmt.Errorf("serve: -budgets: %w", err)
@@ -267348,7 +267396,8 @@ func ownScope(r *http.Request) *owner {
 var ownerOps = map[string]bool{
 	"GET " + zeros3OwnerPath: true, "GET " + zeros3SyncInfoPath: true, "GET " + zeros3SyncObjectPath: true, "GET " + zeros3RangesPath: true,
 	"GET " + zeros3ViewPath: true, "POST " + zeros3ViewPath: true, "DELETE " + zeros3ViewPath: true, "POST " + zeros3ViewReadPath: true, "GET " + zeros3ViewExtentsPath: true, "GET " + zeros3ViewPlanPath: true,
-	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "GET " + zeros3PatchPath: true, "POST " + zeros3TransactionPath: true,
+	"GET " + zeros3ChangesPath: true, // of the owner's buckets, trees and volumes (section 16zs3)
+	"PUT " + zeros3AppendPath:  true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "GET " + zeros3PatchPath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true, "DELETE " + zeros3CheckpointPath: true,
@@ -267681,7 +267730,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Actions: d.Actions, Packages: d.Packages, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Actions: d.Actions, Packages: d.Packages, Changes: d.Changes, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -275333,6 +275382,1614 @@ func runLifecycleCLI(args []string) {
 		}
 	}
 	closeStore()
+}
+
+// =============================================================================
+// 16zs3. Change feeds: what the namespace committed, in order, resumed by a cursor (`zeros3 changes`, DF224)
+//
+// A consumer that keeps an index or a backup of a bucket had two ways to follow it: list everything again and compare, or
+// read the journal's frames, which are the store's own and change with its format (compact roots, transactions in parts,
+// folds). GET /_zeros3/v1/changes is the third: the committed changes themselves, as lines of JSON, in the order the store
+// decided them, with the identities a client uses (S3 version IDs, ETags, sizes) and a cursor to go on from.
+//
+// Order and identity. A change is named by its commit and its place in it: (seq, i). seq is the journal sequence of the
+// frame that decided it; for a transaction (sections 16zq, 16zx) that is its last part, and all its changes share it, in
+// the order of its rows. A request's other frames (an overwrite and its archive are one frame; a delete with its marker, a
+// delete by version and the version made current again are consecutive frames) follow one another, also on one page.
+// Nothing about the position in the file is part of a change's name: the cursor holds the offset only as a hint that it
+// checks, with the store's ID, the digest of the journal's first frame and the checksum of the frame before it.
+//
+// What a change says. put: the key's current object is new, with its version (the manifest's UUID, as S3 sees it), ETag,
+// size and type; old is what it replaced and kept is the retained row that holds old from now on. A put without old
+// replaced nothing that is still retained (a delete by version, or a store from before history). delete: the current
+// object went, and is kept as old.kept. marker: a delete marker became the newest version of a key that has no current
+// object (section 16zs). forget: a retained version is gone for good (a prune, a delete by version, a lifecycle rule).
+// bucket, bucket-config (versioning, lifecycle rules), bucket-delete, upload and abort (multipart uploads; their parts are
+// not changes) and root: a transaction published generation N of a file tree or volume. Lifecycle rules (section 16zs2)
+// act by the same frames as clients do, so their removals are deletes, markers, forgets and aborts like any other.
+//
+// What a page holds. Events of commits after the cursor, up to the journal's end as it was when the page began, which is
+// always the boundary of a commit group: a reader never sees what is not durable and applied. A page ends at a commit,
+// unless one commit alone has more events than the page may hold. end marks the last event of a commit that the page holds
+// in its scope; through says that every commit up to it was read, so an empty page of a narrow scope still moves on and a
+// gap is never ambiguous. A page reads at most changesScanBudget bytes of journal, so a narrow scope over a busy store
+// answers in bounded time and says more.
+//
+// Scope. A bucket and a prefix, or everything; an owner's prefix (section 16zn) narrows to the buckets it holds now (each
+// by its creation, so the events of an earlier bucket of the same name stay out) and its trees and volumes.
+//
+// Retention. Every change since the newest folded run (section 7e2) is served, sealed or not; sealing keeps every frame. A
+// fold keeps a run's net effect only, so a cursor below its end is answered 410 ChangesExpired, never with a gap: the
+// consumer starts again from a snapshot (snapshot=1), which lists the scope's objects, retained versions, uploads and
+// buckets at one commit and ends in a cursor for it. `-changes-keep` (serve) keeps that many bytes of the newest journal
+// out of folds; nothing else holds history back for a consumer.
+//
+// Prior art: Kafka's log start offset and its tiered segments, read as one log of offsets; Iceberg's incremental reads
+// between snapshots that must both be retained; Debezium's initial snapshot followed by the log. Not their protocols.
+// =============================================================================
+
+const (
+	zeros3ChangesPath = "/_zeros3/v1/changes"
+	changesAPI        = 1
+	changeFeedFormat  = "zeros3-change-feed"
+	changesType       = "application/x-ndjson"
+	changesCursorTag  = "zc1."
+	changesLimitMax   = 100000
+	changesWaitMax    = 60 * time.Second
+)
+
+var (
+	changesLimitDefault       = 1000
+	changesScanBudget   int64 = 64 << 20 // journal bytes one page reads at most
+
+	errChanges        = errors.New("changes")
+	errChangesExpired = fmt.Errorf("%w: that history is not retained any more", errChanges)
+	errChangesForeign = fmt.Errorf("%w: the cursor is of another journal", errChanges)
+)
+
+func changesErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errChanges}, a...)...)
+}
+
+// ChangeObject is an object's state as S3 clients see it.
+type ChangeObject struct {
+	Version string `json:"version"` // its S3 version ID: the UUID of its manifest
+	ETag    string `json:"etag"`
+	Size    int64  `json:"size"`
+	Type    string `json:"type,omitempty"`
+	// Kept is the ID of the retained row that holds this state from now on (old of a put or delete, and a marker).
+	Kept string `json:"kept,omitempty"`
+}
+
+// ChangeRoot is a generation of a file tree or volume that a transaction published.
+type ChangeRoot struct {
+	Kind       string `json:"kind"` // "tree" or "volume"
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+}
+
+// ChangeEvent is one line of a feed.
+type ChangeEvent struct {
+	Seq        uint64        `json:"seq"`
+	I          int           `json:"i"`
+	End        bool          `json:"end,omitempty"` // the last of its commit in this scope
+	Op         string        `json:"op"`
+	Txn        bool          `json:"txn,omitempty"` // of a transaction
+	Bucket     string        `json:"bucket,omitempty"`
+	Key        string        `json:"key,omitempty"`
+	New        *ChangeObject `json:"new,omitempty"`
+	Old        *ChangeObject `json:"old,omitempty"`
+	Version    string        `json:"version,omitempty"` // forget
+	Upload     string        `json:"upload,omitempty"`
+	Created    *time.Time    `json:"created,omitempty"` // bucket
+	Versioning string        `json:"versioning,omitempty"`
+	Lifecycle  *string       `json:"lifecycle,omitempty"` // bucket-config: the rules from now on, "" for none
+	Root       *ChangeRoot   `json:"root,omitempty"`
+}
+
+// ChangesHead is a feed's first line.
+type ChangesHead struct {
+	Format   string `json:"format"`
+	Version  int    `json:"version"`
+	Store    string `json:"store"`
+	Oldest   uint64 `json:"oldest"` // the first commit a cursor can still be before
+	Head     uint64 `json:"head"`   // the newest commit when the page began
+	Snapshot bool   `json:"snapshot,omitempty"`
+}
+
+// ChangesEnd is a feed's last line.
+type ChangesEnd struct {
+	End     bool   `json:"end"`
+	Cursor  string `json:"cursor"`  // to go on from
+	Through uint64 `json:"through"` // every commit up to it is in this page or an earlier one
+	Head    uint64 `json:"head"`
+	Events  int    `json:"events"`
+	More    bool   `json:"more,omitempty"` // committed already and not in this page
+	Scanned int64  `json:"scanned"`        // journal bytes read
+}
+
+// ChangesQuery asks for one page.
+type ChangesQuery struct {
+	Bucket, Prefix string
+	After          string // a cursor; or
+	From           string // "oldest" (the default) or "now"
+	Limit          int
+	Wait           time.Duration // for the first change, if there is none yet
+	Snapshot       bool          // the scope's state at one commit instead
+	Versions       bool          // the snapshot lists retained versions too
+
+	owner *owner
+}
+
+// ChangesStatus is what the feed of a store holds.
+type ChangesStatus struct {
+	Store    string `json:"store"`
+	Oldest   uint64 `json:"oldest"`
+	Head     uint64 `json:"head"`
+	Retained int64  `json:"retained_bytes"` // journal from oldest on
+	Folded   uint64 `json:"folded_through,omitempty"`
+	Keep     int64  `json:"keep_bytes,omitempty"`
+}
+
+// ---- positions and cursors -----------------------------------------------------------
+
+// changePos is a place in the journal: the frame at off has sequence seq, i changes of the commit that begins there are
+// delivered, and crc is the checksum of the frame that ends at off (0 at 0).
+type changePos struct {
+	off int64
+	seq uint64
+	i   int
+	crc uint32
+}
+
+type changeCursor struct {
+	store [16]byte
+	epoch [8]byte
+	pos   changePos
+}
+
+func (c changeCursor) String() string {
+	b := append(append(make([]byte, 0, 64), c.store[:]...), c.epoch[:]...)
+	b = binary.AppendUvarint(b, uint64(c.pos.off))
+	b = binary.AppendUvarint(b, c.pos.seq)
+	b = binary.AppendUvarint(b, uint64(c.pos.i))
+	b = binary.BigEndian.AppendUint32(b, c.pos.crc)
+	return changesCursorTag + base64.RawURLEncoding.EncodeToString(b)
+}
+
+func parseChangeCursor(x string) (c changeCursor, err error) {
+	bad := changesErr("malformed cursor")
+	rest, ok := strings.CutPrefix(x, changesCursorTag)
+	if !ok || len(rest) > 128 {
+		return c, bad
+	}
+	b, err := base64.RawURLEncoding.DecodeString(rest)
+	if err != nil || len(b) < 16+8+3+4 {
+		return c, bad
+	}
+	copy(c.store[:], b)
+	copy(c.epoch[:], b[16:])
+	r := binaryManifestReader{rest: b[24:]}
+	c.pos.off = int64(r.uvarint(math.MaxInt64 / 2))
+	c.pos.seq = r.uvarint(math.MaxInt64)
+	c.pos.i = int(r.uvarint(uint64(transactionMaxRows) * 2))
+	crc := r.take(4)
+	if r.err != nil || len(r.rest) != 0 || c.pos.seq == 0 || c.pos.off == 0 && (c.pos.seq != 1 || binary.BigEndian.Uint32(crc) != 0) {
+		return c, bad
+	}
+	c.pos.crc = binary.BigEndian.Uint32(crc)
+	if c.String() != x {
+		return c, bad // one cursor, one spelling
+	}
+	return c, nil
+}
+
+// changesLog is what a request reads: the journal up to a commit boundary, and what is retained of it.
+type changesLog struct {
+	log    *journalLog
+	end    int64
+	seq    uint64 // of the frame that ends at end
+	oldest changePos
+	store  [16]byte
+	epoch  [8]byte
+}
+
+func (s *Store) changesLog(end int64, seq uint64) (*changesLog, error) {
+	if s.journal == nil || s.journal.log == nil {
+		return nil, changesErr("the store has no journal to read")
+	}
+	if s.journal.group != nil {
+		return nil, changesErr("grouped journals (J2) have no change feed")
+	}
+	l := &changesLog{log: s.journal.log, store: volUUIDBytes(s.formatSnapshot().StoreID), end: end, seq: seq}
+	l.oldest = changePos{seq: 1}
+	if st := l.log.st.Load(); st != nil {
+		if m := st.lastRun(); m != nil {
+			l.oldest = changePos{off: m.End, seq: m.LastSeq + 1, crc: m.LastCRC}
+		}
+	}
+	if l.end == 0 {
+		return l, nil
+	}
+	e, err := s.changesEpoch()
+	if err != nil {
+		return nil, err
+	}
+	l.epoch = e
+	return l, nil
+}
+
+// changesEpoch is the digest of the journal's first frame, which a fold keeps: what tells two journals apart that begin alike.
+func (s *Store) changesEpoch() ([8]byte, error) {
+	if e := s.changeEpoch.Load(); e != nil {
+		return *e, nil
+	}
+	log := s.journal.log
+	var d [32]byte
+	var err error
+	if log.folded() {
+		d = log.st.Load().desc.Epoch
+	} else if d, err = journalFirstFrameDigest(log); err != nil {
+		return [8]byte{}, err
+	}
+	var e [8]byte
+	copy(e[:], d[:])
+	s.changeEpoch.Store(&e)
+	return e, nil
+}
+
+// head is the position after the last commit.
+func (l *changesLog) head() (changePos, error) {
+	p := changePos{off: l.end, seq: l.seq + 1}
+	if l.end == 0 {
+		return p, nil
+	}
+	if l.oldest.off == l.end {
+		return l.oldest, nil
+	}
+	var b [4]byte
+	if _, err := l.log.ReadAt(b[:], l.end-4); err != nil {
+		return p, err
+	}
+	p.crc = binary.BigEndian.Uint32(b[:])
+	return p, nil
+}
+
+func (l *changesLog) cursor(p changePos) string {
+	return changeCursor{store: l.store, epoch: l.epoch, pos: p}.String()
+}
+
+// resolve finds where a request begins.
+func (l *changesLog) resolve(after, from string) (changePos, error) {
+	if after == "" {
+		switch from {
+		case "", "oldest":
+			return l.oldest, nil
+		case "now":
+			return l.head()
+		}
+		return changePos{}, changesErr("from is oldest or now")
+	}
+	c, err := parseChangeCursor(after)
+	if err != nil {
+		return changePos{}, err
+	}
+	p := c.pos
+	switch {
+	case c.store != l.store || l.end > 0 && c.epoch != l.epoch:
+		return p, fmt.Errorf("%w: another store, or a journal that began otherwise", errChangesForeign)
+	case p.off > l.end || p.off == l.end && p.seq != l.seq+1 || p.seq > l.seq+1:
+		return p, fmt.Errorf("%w: it is ahead of this journal, which lost or never had what the consumer read", errChangesForeign)
+	case p.off < l.oldest.off || p.off == l.oldest.off && p.seq != l.oldest.seq:
+		return p, fmt.Errorf("%w: commits up to %d were folded into their net effect (oldest is %d); start again from a snapshot", errChangesExpired, l.oldest.seq-1, l.oldest.seq)
+	}
+	if p.off > 0 {
+		crc := l.oldest.crc
+		if p.off != l.oldest.off {
+			var b [4]byte
+			if _, err := l.log.ReadAt(b[:], p.off-4); err != nil {
+				if errors.Is(err, errJournalFolded) {
+					return p, fmt.Errorf("%w: %v", errChangesExpired, err)
+				}
+				return p, err
+			}
+			crc = binary.BigEndian.Uint32(b[:])
+		}
+		if crc != p.crc {
+			return p, fmt.Errorf("%w: the journal differs where the cursor was made", errChangesForeign)
+		}
+	}
+	return p, nil
+}
+
+// ---- reading -------------------------------------------------------------------------
+
+// changeFrame is a frame as the feed reads it.
+type changeFrame struct {
+	off, next int64
+	seq       uint64
+	typ       byte
+	payload   []byte // owned
+	crc       uint32
+	before    uint32 // the checksum of the frame before
+}
+
+type changeReader struct {
+	r    *bufio.Reader
+	at   int64
+	end  int64
+	seq  uint64 // of the frame before
+	crc  uint32 // and its checksum
+	read int64
+}
+
+func newChangeReader(l *changesLog, p changePos) *changeReader {
+	return &changeReader{r: newSectionReader(l.log, p.off, l.end-p.off, journalReadBuffer), at: p.off, end: l.end, seq: p.seq - 1, crc: p.crc}
+}
+
+// next reads a frame, false at the end.
+func (c *changeReader) next(f *changeFrame) (bool, error) {
+	if c.at == c.end {
+		return false, nil
+	}
+	var hdr [journalHeaderSize]byte
+	if c.end-c.at < journalHeaderSize {
+		return false, fmt.Errorf("journal: frame header past the end at offset %d", c.at)
+	}
+	if _, err := io.ReadFull(c.r, hdr[:]); err != nil {
+		return false, fmt.Errorf("journal: read at offset %d: %w", c.at, err)
+	}
+	plen := int64(binary.BigEndian.Uint32(hdr[16:20]))
+	seq := binary.BigEndian.Uint64(hdr[8:16])
+	if string(hdr[:4]) != journalMagic || binary.BigEndian.Uint16(hdr[4:6]) != journalFrameVersion || !journalKnownType(hdr[6]) ||
+		plen > maxJournalPayload || c.at+journalHeaderSize+plen+4 > c.end {
+		return false, fmt.Errorf("journal: no valid frame at offset %d", c.at)
+	}
+	rest := make([]byte, plen+4)
+	if _, err := io.ReadFull(c.r, rest); err != nil {
+		return false, fmt.Errorf("journal: read at offset %d: %w", c.at, err)
+	}
+	crc := crc32.Update(crc32.Checksum(hdr[:], castagnoliTable), castagnoliTable, rest[:plen])
+	if crc != binary.BigEndian.Uint32(rest[plen:]) {
+		return false, fmt.Errorf("journal: checksum mismatch at offset %d", c.at)
+	}
+	if seq != c.seq+1 {
+		if c.read == 0 {
+			return false, fmt.Errorf("%w: the frame there has sequence %d, the cursor says %d", errChangesForeign, seq, c.seq+1)
+		}
+		return false, fmt.Errorf("journal: sequence %d after %d at offset %d", seq, c.seq, c.at)
+	}
+	*f = changeFrame{off: c.at, next: c.at + journalHeaderSize + plen + 4, seq: seq, typ: hdr[6], payload: rest[:plen], crc: crc, before: c.crc}
+	c.at, c.seq, c.crc = f.next, seq, crc
+	c.read += f.next - f.off
+	return true, nil
+}
+
+// changeCommit is a commit: one frame, or the parts of a transaction.
+type changeCommit struct {
+	start changePos // of its first frame (i 0)
+	seq   uint64    // that decided it
+	end   changePos // after its last frame
+	recs  []changeFrame
+}
+
+// commits hands each commit to fn, in order, until fn says stop or the journal's end. Parts of a transaction that no
+// last part follows were cut off by a crash and are passed over.
+func (c *changeReader) commits(fn func(*changeCommit) (bool, error)) error {
+	var parts []changeFrame
+	var head transactionHead
+	var f changeFrame
+	for {
+		ok, err := c.next(&f)
+		if err != nil || !ok {
+			return err
+		}
+		if f.typ == recordTypeTransaction {
+			h, _, err := parseTransactionPart(f.payload)
+			if err != nil {
+				return fmt.Errorf("seq %d: %w", f.seq, err)
+			}
+			if h.part == 0 {
+				parts, head = parts[:0], h
+			} else if len(parts) != h.part || h.txn != head.txn || h.parts != head.parts {
+				parts = parts[:0]
+				continue
+			}
+			if parts = append(parts, f); len(parts) < head.parts {
+				continue
+			}
+		} else {
+			parts = append(parts[:0], f)
+		}
+		cm := &changeCommit{seq: f.seq, recs: parts,
+			start: changePos{off: parts[0].off, seq: parts[0].seq, crc: parts[0].before},
+			end:   changePos{off: f.next, seq: f.seq + 1, crc: f.crc}}
+		more, err := fn(cm)
+		parts = nil
+		if err != nil || !more {
+			return err
+		}
+	}
+}
+
+// ---- what a commit says ----------------------------------------------------------------
+
+func changeObj(id, etag, typ string, size int64) *ChangeObject {
+	return &ChangeObject{Version: id, ETag: etag, Size: size, Type: typ}
+}
+
+func changeArchived(p *journalArchivedVersionPayload) *ChangeObject {
+	o := changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size)
+	o.Kept = p.VersionID
+	return o
+}
+
+// events appends the changes of one ordinary record.
+func changeEventsOf(rec journalRecord, out []ChangeEvent) ([]ChangeEvent, error) {
+	bad := func(err error) ([]ChangeEvent, error) { return out, fmt.Errorf("seq %d: %w", rec.seq, err) }
+	put := func(bucket, key string, n *ChangeObject, prev *journalArchivedVersionPayload, upload string) []ChangeEvent {
+		e := ChangeEvent{Op: "put", Bucket: bucket, Key: key, New: n, Upload: upload}
+		if prev != nil {
+			e.Old = changeArchived(prev)
+		}
+		return append(out, e)
+	}
+	switch rec.recType {
+	case recordTypeCreateBucket:
+		var p journalCreateBucketPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		if p.Versioning == "" && p.Lifecycle == nil {
+			at := p.CreatedAt
+			return append(out, ChangeEvent{Op: "bucket", Bucket: p.Bucket, Created: &at}), nil
+		}
+		return append(out, ChangeEvent{Op: "bucket-config", Bucket: p.Bucket, Versioning: p.Versioning, Lifecycle: p.Lifecycle}), nil
+	case recordTypeDeleteBucket:
+		var p journalDeleteBucketPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return append(out, ChangeEvent{Op: "bucket-delete", Bucket: p.Bucket}), nil
+	case recordTypePutObjectRoot:
+		var p journalPutPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), nil, ""), nil
+	case recordTypeCompleteMultipartUpload:
+		var p journalCompleteMultipartPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), nil, p.UploadID), nil
+	case recordTypeCompleteMultipartUploadV2:
+		var p journalCompleteMultipartPayloadV2
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), p.Previous, p.UploadID), nil
+	case recordTypePutObjectRootV2:
+		var p journalPutPayloadV2
+		var prev journalArchivedVersionPayload
+		has := false
+		if journalIsBinPut(rec.payload) {
+			var sum [32]byte
+			var err error
+			if _, has, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &sum, nil, nil); err != nil {
+				return bad(err)
+			}
+		} else {
+			var err error
+			if p, err = decodePutV2JSON(rec.payload, nil); err != nil {
+				return bad(err)
+			}
+			if has = p.Previous != nil; has {
+				prev = *p.Previous
+			}
+		}
+		var pp *journalArchivedVersionPayload
+		if has {
+			pp = &prev
+		}
+		return put(p.Bucket, p.Key, changeObj(p.ManifestUUID, p.ETag, p.ContentType, p.Size), pp, ""), nil
+	case recordTypeDeleteObjectRoot:
+		var p journalDeleteObjectPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return append(out, ChangeEvent{Op: "delete", Bucket: p.Bucket, Key: p.Key}), nil
+	case recordTypeDeleteObjectRootV2:
+		var p journalDeleteObjectPayloadV2
+		var err error
+		if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
+			p, err = decodeJournalBinDelete(rec.payload)
+		} else {
+			p, err = decodeDeleteV2JSON(rec.payload, nil)
+		}
+		if err != nil {
+			return bad(err)
+		}
+		a := &p.Archived
+		if a.ContentType == versionMarkerType && a.Size == 0 && a.VersionID == a.ManifestUUID {
+			return append(out, ChangeEvent{Op: "marker", Bucket: p.Bucket, Key: p.Key, New: changeArchived(a)}), nil
+		}
+		return append(out, ChangeEvent{Op: "delete", Bucket: p.Bucket, Key: p.Key, Old: changeArchived(a)}), nil
+	case recordTypePruneHistory:
+		var p journalPruneHistoryPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		for _, e := range p.Entries {
+			for _, id := range e.VersionIDs {
+				out = append(out, ChangeEvent{Op: "forget", Bucket: e.Bucket, Key: e.Key, Version: id})
+			}
+		}
+		return out, nil
+	case recordTypeCreateMultipartUpload:
+		var p journalCreateMultipartPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return append(out, ChangeEvent{Op: "upload", Bucket: p.Bucket, Key: p.Key, Upload: p.UploadID}), nil
+	case recordTypeAbortMultipartUpload:
+		var p journalAbortMultipartPayload
+		if err := json.Unmarshal(rec.payload, &p); err != nil {
+			return bad(err)
+		}
+		return append(out, ChangeEvent{Op: "abort", Bucket: p.Bucket, Key: p.Key, Upload: p.UploadID}), nil
+	case recordTypeUploadPart:
+		return out, nil
+	}
+	return bad(fmt.Errorf("record type %d has no change", rec.recType))
+}
+
+// events are the changes of a commit, i of each its place.
+func (cm *changeCommit) events(out []ChangeEvent) ([]ChangeEvent, error) {
+	from := len(out)
+	var err error
+	if f := &cm.recs[0]; f.typ != recordTypeTransaction {
+		out, err = changeEventsOf(journalRecord{seq: f.seq, recType: f.typ, payload: f.payload}, out)
+	} else {
+		want := uint64(0)
+		for _, f := range cm.recs {
+			h, rest, perr := parseTransactionPart(f.payload)
+			if perr == nil && h.base != want {
+				perr = errors.New("journal: a transaction's rows are not consecutive")
+			}
+			if perr != nil {
+				return out, fmt.Errorf("seq %d: %w", f.seq, perr)
+			}
+			var row transactionRow
+			t := transactionRows{r: binaryManifestReader{rest: rest}, index: h.base}
+			for {
+				ok, rerr := t.next(&row)
+				if rerr != nil {
+					return out, fmt.Errorf("seq %d: %w", f.seq, rerr)
+				}
+				if !ok {
+					break
+				}
+				if row.op == transactionRowRoot {
+					r := &row.root
+					kind := map[byte]string{1: "volume", 2: "tree"}[r.kind]
+					out = append(out, ChangeEvent{Op: "root", Root: &ChangeRoot{Kind: kind, ID: string(nsAppendUUID(nil, r.id[:])), Generation: r.gen, Commitment: hex.EncodeToString(r.commit[:])}})
+					continue
+				}
+				if out, err = changeEventsOf(h.record(&row, f.seq), out); err != nil {
+					return out, err
+				}
+			}
+			want = t.index
+		}
+	}
+	for i := from; i < len(out); i++ {
+		out[i].Seq, out[i].I, out[i].Txn = cm.seq, i-from, cm.recs[0].typ == recordTypeTransaction
+	}
+	return out, err
+}
+
+// ---- scope -----------------------------------------------------------------------------
+
+// changeLife is one bucket of a name, by the sequences of its creation and deletion (0: before what was indexed, or alive).
+type changeLife struct {
+	from, to uint64
+	created  time.Time
+	known    bool // created is known: its creation was indexed
+}
+
+// changeBuckets tells which bucket of a name a change belongs to, for an owner's feed. It is built from the oldest
+// retained commit on, by reading the records of buckets once, and extended as the journal grows.
+type changeBuckets struct {
+	mu    sync.Mutex
+	from  int64 // the offset indexing began at
+	end   int64
+	seq   uint64
+	crc   uint32
+	lives map[string][]changeLife
+}
+
+// at returns the life of bucket that seq belongs to.
+func (b *changeBuckets) at(bucket string, seq uint64) (changeLife, bool) {
+	lives := b.lives[bucket]
+	for i := len(lives) - 1; i >= 0; i-- {
+		if l := lives[i]; l.from <= seq && (l.to == 0 || seq <= l.to) {
+			return l, true // a bucket's deletion is its own last change
+		}
+	}
+	if len(lives) == 0 {
+		return changeLife{}, true // one life, from before the index to now
+	}
+	return changeLife{}, false
+}
+
+// changeBucketIndex brings the index up to l.
+func (s *Store) changeBucketIndex(l *changesLog) (*changeBuckets, error) {
+	b := &s.changeLives
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.lives == nil || b.from < l.oldest.off && b.end < l.oldest.off || b.end > l.end {
+		b.from, b.end, b.seq, b.crc, b.lives = l.oldest.off, l.oldest.off, l.oldest.seq-1, l.oldest.crc, map[string][]changeLife{}
+	}
+	if b.end == l.end {
+		return b, nil
+	}
+	rd := newChangeReader(l, changePos{off: b.end, seq: b.seq + 1, crc: b.crc})
+	var f changeFrame
+	for {
+		ok, err := rd.next(&f)
+		if err != nil {
+			b.lives = nil
+			return nil, err
+		}
+		if !ok {
+			break
+		}
+		b.end, b.seq, b.crc = f.next, f.seq, f.crc
+		if f.typ != recordTypeCreateBucket && f.typ != recordTypeDeleteBucket {
+			continue
+		}
+		ev, err := changeEventsOf(journalRecord{seq: f.seq, recType: f.typ, payload: f.payload}, nil)
+		if err != nil {
+			b.lives = nil
+			return nil, err
+		}
+		e := &ev[0]
+		lives := b.lives[e.Bucket]
+		switch e.Op {
+		case "bucket":
+			if n := len(lives); n == 0 || lives[n-1].to != 0 {
+				b.lives[e.Bucket] = append(lives, changeLife{from: f.seq, created: *e.Created, known: true})
+			}
+		case "bucket-delete":
+			if n := len(lives); n > 0 && lives[n-1].to == 0 {
+				lives[n-1].to = f.seq
+			} else {
+				b.lives[e.Bucket] = append(lives, changeLife{to: f.seq})
+			}
+		}
+	}
+	return b, nil
+}
+
+// changeScope is what a request asked for.
+type changeScope struct {
+	s              *Store
+	bucket, prefix string
+	o              *owner
+	lives          *changeBuckets
+}
+
+func (s *Store) ownsBucketBorn(o *owner, name string, created time.Time) bool {
+	if s.ownReady() != nil {
+		return false
+	}
+	k := ownKey{"bucket", name}.index(&ownRow{Created: &created})
+	w := &s.owners
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	x := w.by[k]
+	return x != nil && x.id == o.id
+}
+
+func (c *changeScope) keep(e *ChangeEvent) bool {
+	if e.Op == "root" {
+		if c.bucket != "" {
+			return false
+		}
+		return c.o == nil || c.s.ownHas(c.o, e.Root.Kind, e.Root.ID, errNoSuchOwner) == nil
+	}
+	if c.bucket != "" && e.Bucket != c.bucket || c.prefix != "" && e.Key != "" && !strings.HasPrefix(e.Key, c.prefix) {
+		return false
+	}
+	if c.o == nil {
+		return true
+	}
+	if e.Bucket == "" {
+		return false
+	}
+	life, ok := c.lives.at(e.Bucket, e.Seq)
+	if !ok {
+		return false
+	}
+	if !life.known {
+		if life.to != 0 {
+			return false // a bucket that is gone was nobody's now
+		}
+		c.s.mu.Lock()
+		b := c.s.buckets[e.Bucket]
+		if b != nil {
+			life.created = b.createdAt
+		}
+		c.s.mu.Unlock()
+		if b == nil {
+			return false
+		}
+	}
+	return c.s.ownsBucketBorn(c.o, e.Bucket, life.created)
+}
+
+// ---- pages -------------------------------------------------------------------------------
+
+// changesLog of the journal as it is: what commitMu last let go.
+func (s *Store) changesNow() (*changesLog, error) {
+	end, seq := s.journalEnd()
+	return s.changesLog(end, seq)
+}
+
+// Changes writes one page: a head line, the events after the cursor, and an end line.
+func (s *Store) Changes(ctx context.Context, q ChangesQuery, w io.Writer) (ChangesEnd, error) {
+	var res ChangesEnd
+	if q.Limit == 0 {
+		q.Limit = changesLimitDefault
+	}
+	if q.Limit < 0 || q.Limit > changesLimitMax || q.Wait < 0 || q.Wait > changesWaitMax {
+		return res, changesErr("limit is 1 to %d and wait at most %s", changesLimitMax, changesWaitMax)
+	}
+	if q.Prefix != "" && q.Bucket == "" {
+		return res, changesErr("a prefix needs a bucket")
+	}
+	if q.owner != nil && q.Bucket != "" && s.ownHas(q.owner, "bucket", q.Bucket, errNoSuchBucket) != nil {
+		return res, errNoSuchBucket
+	}
+	if q.Snapshot {
+		return s.changesSnapshot(q, w)
+	}
+	l, err := s.changesNow()
+	if err != nil {
+		return res, err
+	}
+	p, err := l.resolve(q.After, q.From)
+	if err != nil {
+		return res, err
+	}
+	scope := &changeScope{s: s, bucket: q.Bucket, prefix: q.Prefix, o: q.owner}
+	deadline := time.Now().Add(q.Wait)
+	var page []ChangeEvent
+	var scanned int64
+	for {
+		if q.owner != nil {
+			if scope.lives, err = s.changeBucketIndex(l); err != nil {
+				return res, err
+			}
+		}
+		var n int64
+		page, res, n, err = l.page(scope, p, q.Limit, page[:0])
+		scanned += n
+		if err != nil {
+			return res, err
+		}
+		left := time.Until(deadline)
+		if len(page) > 0 || res.More || left <= 0 {
+			break
+		}
+		// Nothing in the scope yet: wait for the journal to grow, then go on from where this read ended.
+		if p, err = l.resolve(res.Cursor, ""); err != nil {
+			return res, err
+		}
+		grew := s.journal.watch()
+		if now, err := s.changesNow(); err != nil || now.end != l.end {
+			l = now
+			if err != nil {
+				return res, err
+			}
+			continue
+		}
+		t := time.NewTimer(left)
+		select {
+		case <-grew:
+		case <-t.C:
+		case <-ctx.Done():
+		}
+		t.Stop()
+		if ctx.Err() != nil {
+			return res, ctx.Err()
+		}
+		if l, err = s.changesNow(); err != nil {
+			return res, err
+		}
+	}
+	res.Scanned = scanned
+	bw := bufio.NewWriterSize(w, 64<<10)
+	enc := json.NewEncoder(bw)
+	if err := enc.Encode(ChangesHead{Format: changeFeedFormat, Version: changesAPI, Store: s.formatSnapshot().StoreID, Oldest: l.oldest.seq, Head: l.seq}); err != nil {
+		return res, err
+	}
+	for i := range page {
+		if err := enc.Encode(&page[i]); err != nil {
+			return res, err
+		}
+	}
+	if err := enc.Encode(res); err != nil {
+		return res, err
+	}
+	return res, bw.Flush()
+}
+
+// page reads from p: whole commits while they fit in limit and the scan budget, or the first part of one that alone does not.
+func (l *changesLog) page(scope *changeScope, p changePos, limit int, page []ChangeEvent) ([]ChangeEvent, ChangesEnd, int64, error) {
+	res := ChangesEnd{End: true, Head: l.seq, Through: p.seq - 1}
+	// A fold between two reads makes the second one fail (errJournalFolded): the page ends before it, and the cursor is
+	// then refused as expired. What was read stays true; a fold never changes a byte of what it leaves readable.
+	rd := newChangeReader(l, p)
+	pos := p
+	var buf, kept []ChangeEvent
+	err := rd.commits(func(cm *changeCommit) (bool, error) {
+		var err error
+		if buf, err = cm.events(buf[:0]); err != nil {
+			return false, err
+		}
+		skip := 0
+		if cm.start.off == p.off {
+			skip = p.i
+		}
+		kept = kept[:0]
+		for i := range buf {
+			if e := &buf[i]; e.I >= skip && scope.keep(e) {
+				kept = append(kept, *e)
+			}
+		}
+		if len(page) > 0 && len(page)+len(kept) > limit {
+			res.More = true
+			return false, nil
+		}
+		if len(kept) > limit {
+			page = append(page, kept[:limit]...)
+			pos = cm.start
+			pos.i = kept[limit].I
+			res.More = true
+			return false, nil
+		}
+		if len(kept) > 0 {
+			kept[len(kept)-1].End = true
+			page = append(page, kept...)
+		}
+		pos, res.Through = cm.end, cm.seq
+		if rd.read >= changesScanBudget && pos.off < l.end {
+			res.More = true
+			return false, nil
+		}
+		return true, nil
+	})
+	if err != nil && len(page) > 0 {
+		log.Printf("zeros3: changes: a page ends early: %v", err)
+		res.More, err = true, nil
+	}
+	if errors.Is(err, errJournalFolded) {
+		err = fmt.Errorf("%w: %v", errChangesExpired, err)
+	}
+	res.Cursor, res.Events = l.cursor(pos), len(page)
+	return page, res, rd.read, err
+}
+
+// ---- snapshots ---------------------------------------------------------------------------
+
+// changesSnapshot writes the scope's state at one commit, and the cursor after it.
+func (s *Store) changesSnapshot(q ChangesQuery, w io.Writer) (ChangesEnd, error) {
+	var res ChangesEnd
+	type upload struct{ bucket, key, id string }
+	var buckets []ChangeEvent
+	var uploads []upload
+	lo := ""
+	if q.Bucket != "" {
+		lo = nsKey(q.Bucket, q.Prefix)
+	}
+	s.commitMu.Lock()
+	end, seq := s.journal.writeOffset, s.journal.nextSeq-1
+	s.mu.Lock()
+	for _, name := range slices.Sorted(maps.Keys(s.buckets)) {
+		b := s.buckets[name]
+		if q.Bucket != "" && name != q.Bucket {
+			continue
+		}
+		at := b.createdAt
+		e := ChangeEvent{Op: "bucket", Bucket: name, Created: &at}
+		if b.versions {
+			e.Versioning = versioningEnabled
+		}
+		if r := b.lifecycle.record(); r != "" {
+			e.Lifecycle = &r
+		}
+		buckets = append(buckets, e)
+	}
+	for _, up := range s.uploads {
+		if slices.ContainsFunc(buckets, func(e ChangeEvent) bool { return e.Bucket == up.bucket }) && strings.HasPrefix(up.key, q.Prefix) {
+			uploads = append(uploads, upload{up.bucket, up.key, up.uploadID})
+		}
+	}
+	objs, releaseObjs, err := s.nsObjectView(lo)
+	var hist *nsView[[]*historyVersionEntry]
+	releaseHist := func() {}
+	if err == nil && q.Versions {
+		hist, releaseHist, err = s.nsHistoryView(lo)
+		if err != nil {
+			releaseObjs()
+		}
+	}
+	s.mu.Unlock()
+	s.commitMu.Unlock()
+	if err != nil {
+		return res, err
+	}
+	if q.owner != nil { // whose they are now; the store's locks are not held for that
+		buckets = slices.DeleteFunc(buckets, func(e ChangeEvent) bool { return !s.ownsBucketBorn(q.owner, e.Bucket, *e.Created) })
+		uploads = slices.DeleteFunc(uploads, func(u upload) bool {
+			return !slices.ContainsFunc(buckets, func(e ChangeEvent) bool { return e.Bucket == u.bucket })
+		})
+	}
+	defer releaseObjs()
+	defer releaseHist()
+	l, err := s.changesLog(end, seq)
+	if err != nil {
+		return res, err
+	}
+	bw := bufio.NewWriterSize(w, 256<<10)
+	enc := json.NewEncoder(bw)
+	if err := enc.Encode(ChangesHead{Format: changeFeedFormat, Version: changesAPI, Store: s.formatSnapshot().StoreID, Oldest: l.oldest.seq, Head: seq, Snapshot: true}); err != nil {
+		return res, err
+	}
+	n := 0
+	emit := func(e *ChangeEvent) error {
+		e.Seq, e.I = seq, n
+		n++
+		return enc.Encode(e)
+	}
+	// What a bucket without versions retained stays when the bucket goes, and a bucket made later under its name has it again:
+	// such rows are listed too, unless the scope is an owner's.
+	in := func(key []byte, orphans bool) (bucket, k string, ok bool) {
+		b, k, _ := strings.Cut(string(key), "\x00")
+		if !(orphans && q.owner == nil) && !slices.ContainsFunc(buckets, func(e ChangeEvent) bool { return e.Bucket == b }) || q.Bucket != "" && !strings.HasPrefix(k, q.Prefix) {
+			return "", "", false
+		}
+		return b, k, true
+	}
+	for i := range buckets {
+		if err := emit(&buckets[i]); err != nil {
+			return res, err
+		}
+	}
+	slices.SortFunc(uploads, func(a, b upload) int {
+		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(a.key, b.key), strings.Compare(a.id, b.id))
+	})
+	for _, up := range uploads {
+		if err := emit(&ChangeEvent{Op: "upload", Bucket: up.bucket, Key: up.key, Upload: up.id}); err != nil {
+			return res, err
+		}
+	}
+	for objs.next() {
+		if lo != "" && !bytes.HasPrefix(objs.key, []byte(lo)) {
+			break
+		}
+		b, k, ok := in(objs.key, false)
+		if !ok {
+			continue
+		}
+		o, err := objs.value()
+		if err != nil {
+			return res, s.nsFailed(err)
+		}
+		if err := emit(&ChangeEvent{Op: "have", Bucket: b, Key: k, New: changeObj(o.manifestUUID, o.etag, o.contentType, o.size)}); err != nil {
+			return res, err
+		}
+	}
+	if err := s.nsFailed(objs.err); err != nil {
+		return res, err
+	}
+	for hist != nil && hist.next() {
+		if lo != "" && !bytes.HasPrefix(hist.key, []byte(lo)) {
+			break
+		}
+		b, k, ok := in(hist.key, true)
+		if !ok {
+			continue
+		}
+		rows, err := hist.value()
+		if err != nil {
+			return res, s.nsFailed(err)
+		}
+		for _, r := range rows {
+			o := changeObj(r.manifestUUID, r.etag, r.contentType, r.size)
+			o.Kept = r.versionID
+			if err := emit(&ChangeEvent{Op: "kept", Bucket: b, Key: k, Old: o}); err != nil {
+				return res, err
+			}
+		}
+	}
+	if hist != nil {
+		if err := s.nsFailed(hist.err); err != nil {
+			return res, err
+		}
+	}
+	at, err := l.head()
+	if err != nil {
+		return res, err
+	}
+	res = ChangesEnd{End: true, Cursor: l.cursor(at), Through: seq, Head: seq, Events: n}
+	if err := enc.Encode(res); err != nil {
+		return res, err
+	}
+	return res, bw.Flush()
+}
+
+// ChangesStatus reports what the feed holds.
+func (s *Store) ChangesStatus() (ChangesStatus, error) {
+	l, err := s.changesNow()
+	if err != nil {
+		return ChangesStatus{}, err
+	}
+	st := ChangesStatus{Store: s.formatSnapshot().StoreID, Oldest: l.oldest.seq, Head: l.seq, Retained: l.end - l.oldest.off, Keep: s.changesKeep.Load()}
+	if l.oldest.off > 0 {
+		st.Folded = l.oldest.seq - 1
+	}
+	return st, nil
+}
+
+// ---- the server -----------------------------------------------------------------------------
+
+// handleChanges serves zeros3ChangesPath. A feed reads the journal and no content, so it takes no part in the maintenance epoch.
+func (srv *Server) handleChanges(w http.ResponseWriter, r *http.Request, rawQuery string, release func()) {
+	release()
+	if r.Method != http.MethodGet {
+		writeSyncError(w, http.StatusMethodNotAllowed, "MethodNotAllowed", "changes are read with GET")
+		return
+	}
+	s := srv.store
+	p := parseVolQuery(rawQuery, "bucket", "prefix", "after", "from", "limit", "wait", "snapshot", "versions", "status")
+	if p.flag("status") {
+		st, err := s.ChangesStatus()
+		if err = cmp.Or(p.err, err); err != nil {
+			writeChangesError(w, err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, st)
+		return
+	}
+	q := ChangesQuery{Bucket: p.q.Get("bucket"), Prefix: p.q.Get("prefix"), After: p.q.Get("after"), From: p.q.Get("from"),
+		Limit: int(min(p.num("limit", false), changesLimitMax+1)), Wait: time.Duration(min(p.num("wait", false), 3600)) * time.Second,
+		Snapshot: p.flag("snapshot"), Versions: p.flag("versions"), owner: ownScope(r)}
+	if p.err != nil {
+		writeChangesError(w, p.err)
+		return
+	}
+	out := &firstWrite{w: w, start: func() {
+		w.Header().Set("Content-Type", changesType)
+		w.WriteHeader(http.StatusOK)
+	}}
+	if _, err := s.Changes(r.Context(), q, out); err != nil {
+		if out.begun {
+			panic(http.ErrAbortHandler) // without its end line
+		}
+		writeChangesError(w, err)
+	}
+}
+
+func writeChangesError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, errChangesExpired):
+		writeSyncError(w, http.StatusGone, "ChangesExpired", err.Error())
+	case errors.Is(err, errChangesForeign):
+		writeSyncError(w, http.StatusGone, "ChangesForeign", err.Error())
+	case errors.Is(err, errNoSuchBucket):
+		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", err.Error())
+	case errors.Is(err, errChanges), errors.Is(err, errVolumeArgument):
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+	case errors.Is(err, context.Canceled):
+	default:
+		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+	}
+}
+
+// ---- clients ---------------------------------------------------------------------------
+
+// changesSource reads one page: from a server, or from a store opened here.
+type changesSource func(ctx context.Context, q ChangesQuery, each func(*ChangeEvent) error) (ChangesHead, ChangesEnd, error)
+
+func changesFrom(cfg syncClientConfig) changesSource {
+	return func(ctx context.Context, q ChangesQuery, each func(*ChangeEvent) error) (h ChangesHead, end ChangesEnd, err error) {
+		v := url.Values{}
+		for k, x := range map[string]string{"bucket": q.Bucket, "prefix": q.Prefix, "after": q.After, "from": q.From} {
+			if x != "" {
+				v.Set(k, x)
+			}
+		}
+		if q.Limit > 0 {
+			v.Set("limit", strconv.Itoa(q.Limit))
+		}
+		if q.Wait > 0 {
+			v.Set("wait", strconv.Itoa(int((q.Wait+time.Second-1)/time.Second)))
+		}
+		if q.Snapshot {
+			v.Set("snapshot", "1")
+		}
+		if q.Versions {
+			v.Set("versions", "1")
+		}
+		resp, err := cfg.signAndDoStream(ctx, http.MethodGet, zeros3ChangesPath+"?"+v.Encode(), nil, nil)
+		if err != nil {
+			return h, end, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			b, _ := readAllLimited(resp.Body, 64<<10)
+			return h, end, nativeError(resp, b)
+		}
+		return changesDecode(resp.Body, each)
+	}
+}
+
+func changesLocal(s *Store) changesSource {
+	return func(ctx context.Context, q ChangesQuery, each func(*ChangeEvent) error) (ChangesHead, ChangesEnd, error) {
+		var b bytes.Buffer
+		if _, err := s.Changes(ctx, q, &b); err != nil {
+			return ChangesHead{}, ChangesEnd{}, err
+		}
+		return changesDecode(&b, each)
+	}
+}
+
+// changesDecode reads a page; one that was cut off, or lacks events, is an error.
+func changesDecode(r io.Reader, each func(*ChangeEvent) error) (h ChangesHead, end ChangesEnd, err error) {
+	d := json.NewDecoder(r)
+	if err := d.Decode(&h); err != nil || h.Format != changeFeedFormat || h.Version != changesAPI {
+		return h, end, cmp.Or(err, errors.New("changes: the server sent no feed"))
+	}
+	for n := 0; ; n++ {
+		var raw json.RawMessage
+		if err := d.Decode(&raw); err != nil {
+			return h, end, fmt.Errorf("changes: the page was cut off: %w", err)
+		}
+		if bytes.HasPrefix(raw, []byte(`{"end":true`)) {
+			if err := json.Unmarshal(raw, &end); err != nil || end.Events != n || end.Cursor == "" {
+				return h, end, cmp.Or(err, errors.New("changes: the page lacks events"))
+			}
+			return h, end, nil
+		}
+		var e ChangeEvent
+		if err := json.Unmarshal(raw, &e); err != nil {
+			return h, end, err
+		}
+		if each != nil {
+			if err := each(&e); err != nil {
+				return h, end, err
+			}
+		}
+	}
+}
+
+// changesRefused reports whether err is the answer that a cursor's history is gone, or of another journal.
+func changesRefused(err error) bool {
+	var pr *peerRefusal
+	return errors.As(err, &pr) && (pr.code == "ChangesExpired" || pr.code == "ChangesForeign") ||
+		errors.Is(err, errChangesExpired) || errors.Is(err, errChangesForeign)
+}
+
+// saveFileSynced writes path through a synced file renamed over it.
+func saveFileSynced(path string, b []byte) error {
+	dir := filepath.Dir(path)
+	if err := writeFileDurable(dir, path, b); err != nil {
+		return err
+	}
+	return syncDir(dir)
+}
+
+// ---- a backup that follows a bucket ------------------------------------------------------
+
+const changesMirrorFormat = "zeros3-changes-mirror"
+
+// ChangesMirror is the state of a backup made from a feed: what each key's object is, and where the feed goes on.
+type ChangesMirror struct {
+	Format    string                        `json:"format"`
+	Bucket    string                        `json:"bucket"`
+	Prefix    string                        `json:"prefix,omitempty"`
+	Store     string                        `json:"store,omitempty"`
+	Cursor    string                        `json:"cursor"`
+	Through   uint64                        `json:"through"`
+	Versioned bool                          `json:"versioned,omitempty"`
+	Objects   map[string]ChangesMirrorEntry `json:"objects"`
+	Pending   []string                      `json:"pending,omitempty"` // keys whose version was replaced before it was fetched
+	Resyncs   int                           `json:"resyncs,omitempty"`
+}
+
+// ChangesMirrorEntry is one object of a backup; its bytes are blobs/SHA256.
+type ChangesMirrorEntry struct {
+	Version string `json:"version"`
+	ETag    string `json:"etag"`
+	Size    int64  `json:"size"`
+	SHA256  string `json:"sha256"`
+}
+
+// ChangesMirrorReport says what a run did.
+type ChangesMirrorReport struct {
+	Pages, Events, Fetched, Removed, Resyncs int
+	Bytes                                    int64 // fetched
+	Through                                  uint64
+	Pending                                  int
+}
+
+type changesMirror struct {
+	dir    string
+	src    changesSource
+	get    func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error)
+	st     ChangesMirror
+	report ChangesMirrorReport
+}
+
+var errMirrorGone = errors.New("the version is not current any more")
+
+func (m *changesMirror) statePath() string { return filepath.Join(m.dir, "mirror.json") }
+
+func (m *changesMirror) load(bucket, prefix string) error {
+	b, err := os.ReadFile(m.statePath())
+	if errors.Is(err, os.ErrNotExist) {
+		m.st = ChangesMirror{Format: changesMirrorFormat, Bucket: bucket, Prefix: prefix, Objects: map[string]ChangesMirrorEntry{}}
+		return os.MkdirAll(filepath.Join(m.dir, "blobs"), 0o755)
+	}
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(b, &m.st); err != nil || m.st.Format != changesMirrorFormat {
+		return cmp.Or(err, errors.New("changes mirror: not a mirror's state"))
+	}
+	if m.st.Bucket != bucket || m.st.Prefix != prefix {
+		return fmt.Errorf("changes mirror: the directory mirrors s3://%s/%s", m.st.Bucket, m.st.Prefix)
+	}
+	if m.st.Objects == nil {
+		m.st.Objects = map[string]ChangesMirrorEntry{}
+	}
+	return nil
+}
+
+func (m *changesMirror) save() error {
+	b, err := json.Marshal(&m.st)
+	if err != nil {
+		return err
+	}
+	return saveFileSynced(m.statePath(), b)
+}
+
+// fetch stores the bytes of want as a blob and returns its entry.
+func (m *changesMirror) fetch(ctx context.Context, key string, want *ChangeObject) (ChangesMirrorEntry, error) {
+	e := ChangesMirrorEntry{Version: want.Version, ETag: want.ETag, Size: want.Size}
+	body, err := m.get(ctx, m.st.Bucket, key, want, m.st.Versioned)
+	if err != nil {
+		return e, err
+	}
+	defer body.Close()
+	tmp, err := os.CreateTemp(filepath.Join(m.dir, "blobs"), "fetch-*")
+	if err != nil {
+		return e, err
+	}
+	defer os.Remove(tmp.Name())
+	h, md := sha256.New(), md5.New()
+	n, err := io.Copy(io.MultiWriter(tmp, h, md), io.LimitReader(body, want.Size+1))
+	if err == nil {
+		err = tmp.Sync()
+	}
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return e, err
+	}
+	etag := strings.Trim(want.ETag, `"`)
+	if n != want.Size || !strings.Contains(etag, "-") && hex.EncodeToString(md.Sum(nil)) != etag {
+		return e, fmt.Errorf("changes mirror: %s: %d bytes that are not version %s", key, n, want.Version)
+	}
+	e.SHA256 = hex.EncodeToString(h.Sum(nil))
+	if err := os.Rename(tmp.Name(), filepath.Join(m.dir, "blobs", e.SHA256)); err != nil {
+		return e, err
+	}
+	m.report.Fetched++
+	m.report.Bytes += n
+	return e, nil
+}
+
+// settle makes the backup what want says of each key (nil: no object), in key order.
+func (m *changesMirror) settle(ctx context.Context, want map[string]*ChangeObject) error {
+	pending := map[string]bool{}
+	for _, k := range m.st.Pending {
+		pending[k] = true
+	}
+	for _, k := range slices.Sorted(maps.Keys(want)) {
+		w := want[k]
+		delete(pending, k)
+		if w == nil {
+			if _, ok := m.st.Objects[k]; ok {
+				delete(m.st.Objects, k)
+				m.report.Removed++
+			}
+			continue
+		}
+		if cur, ok := m.st.Objects[k]; ok && cur.Version == w.Version && cur.ETag == w.ETag {
+			continue
+		}
+		e, err := m.fetch(ctx, k, w)
+		if errors.Is(err, errMirrorGone) {
+			delete(m.st.Objects, k) // a later change of the key settles it
+			pending[k] = true
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		m.st.Objects[k] = e
+	}
+	m.st.Pending = slices.Sorted(maps.Keys(pending))
+	return syncDir(filepath.Join(m.dir, "blobs"))
+}
+
+// resync makes the backup what a snapshot says, and goes on from it.
+func (m *changesMirror) resync(ctx context.Context) error {
+	want := map[string]*ChangeObject{}
+	for k := range m.st.Objects {
+		want[k] = nil
+	}
+	for _, k := range m.st.Pending {
+		want[k] = nil
+	}
+	_, end, err := m.src(ctx, ChangesQuery{Bucket: m.st.Bucket, Prefix: m.st.Prefix, Snapshot: true}, func(e *ChangeEvent) error {
+		switch e.Op {
+		case "have":
+			want[e.Key] = e.New
+		case "bucket":
+			m.st.Versioned = e.Versioning == versioningEnabled
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	m.st.Pending = nil
+	if err := m.settle(ctx, want); err != nil {
+		return err
+	}
+	m.st.Cursor, m.st.Through = end.Cursor, end.Through
+	m.st.Resyncs++
+	m.report.Resyncs++
+	return m.save()
+}
+
+// run follows the feed: page after page until it is read (and with wait, for as long as ctx lasts).
+func (m *changesMirror) run(ctx context.Context, wait time.Duration, pages int) error {
+	if m.st.Cursor == "" {
+		if err := m.resync(ctx); err != nil {
+			return err
+		}
+	}
+	for n := 0; pages == 0 || n < pages; n++ {
+		want := map[string]*ChangeObject{}
+		q := ChangesQuery{Bucket: m.st.Bucket, Prefix: m.st.Prefix, After: m.st.Cursor, Wait: wait}
+		h, end, err := m.src(ctx, q, func(e *ChangeEvent) error {
+			m.report.Events++
+			switch e.Op {
+			case "put":
+				want[e.Key] = e.New
+			case "delete":
+				want[e.Key] = nil
+			case "bucket-delete":
+				for k := range m.st.Objects {
+					want[k] = nil
+				}
+				for k := range want {
+					want[k] = nil
+				}
+			case "bucket-config":
+				if e.Versioning == versioningEnabled {
+					m.st.Versioned = true
+				}
+			}
+			return nil
+		})
+		if changesRefused(err) {
+			if err := m.resync(ctx); err != nil {
+				return err
+			}
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if m.st.Store == "" {
+			m.st.Store = h.Store
+		} else if m.st.Store != h.Store {
+			return fmt.Errorf("changes mirror: the feed is of store %s, the backup of %s", h.Store, m.st.Store)
+		}
+		if err := m.settle(ctx, want); err != nil {
+			return err
+		}
+		m.st.Cursor, m.st.Through = end.Cursor, end.Through
+		if err := m.save(); err != nil {
+			return err
+		}
+		m.report.Pages++
+		m.report.Through = end.Through
+		if !end.More && wait == 0 || ctx.Err() != nil {
+			break
+		}
+	}
+	m.report.Pending = len(m.st.Pending)
+	return nil
+}
+
+// s3Get reads an object as a mirror needs it: the version wanted, or errMirrorGone.
+func changesS3Get(cfg syncClientConfig) func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error) {
+	return func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error) {
+		path := "/" + bucket + "/" + expS3Escape(key)
+		headers := map[string]string{"If-Match": `"` + strings.Trim(want.ETag, `"`) + `"`}
+		if versioned {
+			path += "?versionId=" + url.QueryEscape(want.Version)
+			headers = nil
+		}
+		resp, err := cfg.signAndDoStream(ctx, http.MethodGet, path, nil, headers)
+		if err != nil {
+			return nil, err
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			if v := resp.Header.Get(versionIDHeader); versioned && v != want.Version {
+				resp.Body.Close()
+				return nil, fmt.Errorf("changes mirror: %s: version %s, not %s", key, v, want.Version)
+			}
+			return resp.Body, nil
+		case http.StatusPreconditionFailed, http.StatusNotFound:
+			resp.Body.Close()
+			return nil, errMirrorGone
+		}
+		b, _ := readAllLimited(resp.Body, 64<<10)
+		resp.Body.Close()
+		return nil, nativeError(resp, b)
+	}
+}
+
+// ---- the command -------------------------------------------------------------------------
+
+func runChanges(args []string) {
+	sub := "read"
+	if len(args) > 0 && slices.Contains([]string{"read", "status", "snapshot", "mirror"}, args[0]) {
+		sub, args = args[0], args[1:]
+	}
+	f := flag.NewFlagSet("changes "+sub, flag.ExitOnError)
+	endpoint, accessKey, secretKey, region := snapshotClientFlags(f)
+	root := f.String("store", "", "read this store directly (a shared open, also beside its server) instead of -endpoint")
+	ownerName := f.String("owner", "", "the owner (name or ID) whose buckets, trees and volumes the feed is of: requests go below its prefix")
+	bucket := f.String("bucket", "", "only this bucket (empty: everything the scope has)")
+	prefix := f.String("prefix", "", "only keys below this prefix (with -bucket)")
+	from := f.String("from", "oldest", "without a cursor, begin at the oldest retained commit or now")
+	after := f.String("after", "", "the cursor to go on from")
+	cursorFile := f.String("cursor", "", "a file with the cursor to go on from; after each page the new one is written to it, synced")
+	limit := f.Int("limit", 0, "events per page (0: the server's default)")
+	follow := f.Bool("follow", false, "go on as changes are committed")
+	wait := f.Duration("wait", 20*time.Second, "with -follow: how long one request waits for a change")
+	pages := f.Int("pages", 0, "stop after this many pages (0: none)")
+	versions := f.Bool("versions", false, "snapshot: also every retained version")
+	dir := f.String("dir", "", "mirror: the backup's directory (state in mirror.json, contents in blobs/ by SHA-256)")
+	f.Usage = func() {
+		fmt.Fprintln(f.Output(), "usage: zeros3 changes [read|status|snapshot|mirror] [flags]  (committed changes of buckets, objects, versions and roots, in order; docs/OPERATIONS.md)")
+		f.PrintDefaults()
+	}
+	f.Parse(args)
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	fail := func(err error) {
+		fmt.Fprintf(os.Stderr, "zeros3: changes %s: %v\n", sub, err)
+		if changesRefused(err) {
+			os.Exit(3)
+		}
+		os.Exit(1)
+	}
+	cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	if *ownerName != "" {
+		cfg.Endpoint = strings.TrimSuffix(cfg.Endpoint, "/") + zeros3OwnerPrefix + url.PathEscape(*ownerName)
+	}
+	src := changesFrom(cfg)
+	if *root != "" {
+		if *ownerName != "" || sub == "mirror" {
+			fail(errors.New("-store reads all of a store, for an owner or a mirror use -endpoint"))
+		}
+		s, err := OpenStoreShared(*root)
+		if err != nil {
+			fail(err)
+		}
+		defer s.Close()
+		src = changesLocal(s)
+		if sub == "status" {
+			st, err := s.ChangesStatus()
+			if err != nil {
+				fail(err)
+			}
+			volPrint(st)
+			return
+		}
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	switch sub {
+	case "status":
+		resp, b, err := cfg.signAndDo(ctx, http.MethodGet, zeros3ChangesPath+"?status=1", nil, nil)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, b)
+		}
+		if err != nil {
+			fail(err)
+		}
+		os.Stdout.Write(append(b, '\n'))
+	case "mirror":
+		if *dir == "" || *bucket == "" {
+			fail(errors.New("mirror needs -dir and -bucket"))
+		}
+		m := &changesMirror{dir: *dir, src: src, get: changesS3Get(cfg)}
+		if err := m.load(*bucket, *prefix); err != nil {
+			fail(err)
+		}
+		w := time.Duration(0)
+		if *follow {
+			w = *wait
+		}
+		err := m.run(ctx, w, *pages)
+		volPrint(m.report)
+		if err != nil && ctx.Err() == nil {
+			fail(err)
+		}
+	default:
+		out := bufio.NewWriter(os.Stdout)
+		defer out.Flush()
+		enc := json.NewEncoder(out)
+		q := ChangesQuery{Bucket: *bucket, Prefix: *prefix, After: *after, From: *from, Limit: *limit, Snapshot: sub == "snapshot", Versions: *versions}
+		if *cursorFile != "" && q.After == "" {
+			if b, err := os.ReadFile(*cursorFile); err == nil {
+				q.After = strings.TrimSpace(string(b))
+			} else if !errors.Is(err, os.ErrNotExist) {
+				fail(err)
+			}
+		}
+		if *follow {
+			q.Wait = *wait
+		}
+		for n := 0; *pages == 0 || n < *pages; n++ {
+			_, end, err := src(ctx, q, func(e *ChangeEvent) error { return enc.Encode(e) })
+			if err != nil {
+				if ctx.Err() != nil {
+					return
+				}
+				fail(err)
+			}
+			if err := out.Flush(); err != nil {
+				fail(err)
+			}
+			if *cursorFile != "" {
+				if err := saveFileSynced(*cursorFile, []byte(end.Cursor+"\n")); err != nil {
+					fail(err)
+				}
+			}
+			if q.Snapshot || !end.More && !*follow {
+				if *cursorFile == "" {
+					fmt.Fprintf(os.Stderr, "zeros3: changes: through %d, cursor %s\n", end.Through, end.Cursor)
+				}
+				return
+			}
+			q.After = end.Cursor
+		}
+	}
 }
 
 // =============================================================================
@@ -304419,6 +306076,8 @@ func main() {
 		runBudgets(args)
 	case "lifecycle":
 		runLifecycleCLI(args)
+	case "changes":
+		runChanges(args)
 	case "transaction":
 		runTransaction(args)
 	case "rename":
@@ -304426,7 +306085,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, dataset, corpus, packages, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, changes, dataset, corpus, packages, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
