@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeCompiledNomination2351
+    regression_test.go:81: job=0 mode=bitpatch receipt_bytes=3476 candidate_record_bytes=131792 compile_and_graph=73.740701ms
+    regression_test.go:81: job=1 mode=distance-corrected receipt_bytes=2011 candidate_record_bytes=98543 compile_and_graph=26.183061ms
+    regression_test.go:81: job=2 mode=relative receipt_bytes=2014 candidate_record_bytes=98543 compile_and_graph=49.560029ms
+    regression_test.go:81: job=3 mode=bitpatch receipt_bytes=3384 candidate_record_bytes=131713 compile_and_graph=61.886962ms
+    regression_test.go:81: job=4 mode=distance-corrected receipt_bytes=1884 candidate_record_bytes=91924 compile_and_graph=34.31577ms
+    regression_test.go:81: job=5 mode=relative receipt_bytes=1888 candidate_record_bytes=91924 compile_and_graph=55.246398ms
+    regression_test.go:81: job=6 mode=bitpatch receipt_bytes=3347 candidate_record_bytes=131767 compile_and_graph=48.260175ms
+    regression_test.go:81: job=7 mode=distance-corrected receipt_bytes=1876 candidate_record_bytes=87457 compile_and_graph=23.802185ms
+    regression_test.go:81: job=8 mode=relative receipt_bytes=1877 candidate_record_bytes=87457 compile_and_graph=31.571578ms
+    regression_test.go:83: cache_alloc=8192 cache_files=1
+    regression_test.go:106: reopen_job=0 lookup_graph=351.3µs fresh_recompile_stage_proof=159.2498ms modeled_write_before=5286 after=4096
+    regression_test.go:106: reopen_job=1 lookup_graph=952.649µs fresh_recompile_stage_proof=789.559651ms modeled_write_before=51305 after=4096
+    regression_test.go:106: reopen_job=2 lookup_graph=9.355875ms fresh_recompile_stage_proof=917.047599ms modeled_write_before=5538 after=4096
+    regression_test.go:106: reopen_job=3 lookup_graph=8.516167ms fresh_recompile_stage_proof=201.67925ms modeled_write_before=5181 after=4096
+    regression_test.go:106: reopen_job=4 lookup_graph=2.112581ms fresh_recompile_stage_proof=45.430343ms modeled_write_before=47675 after=4096
+    regression_test.go:106: reopen_job=5 lookup_graph=335.005µs fresh_recompile_stage_proof=43.560617ms modeled_write_before=5447 after=4096
+    regression_test.go:106: reopen_job=6 lookup_graph=2.041063ms fresh_recompile_stage_proof=131.244362ms modeled_write_before=5257 after=4096
+    regression_test.go:106: reopen_job=7 lookup_graph=8.894624ms fresh_recompile_stage_proof=58.063532ms modeled_write_before=45195 after=4096
+    regression_test.go:106: reopen_job=8 lookup_graph=143.857µs fresh_recompile_stage_proof=41.146071ms modeled_write_before=5430 after=4096
+--- PASS: TestBacklogNativeCompiledNomination2351 (3.17s)
+PASS

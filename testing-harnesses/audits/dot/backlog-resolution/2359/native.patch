@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -312277,9 +312277,15 @@
+ // shape. src holds the chunk's bytes as chain made them.
+ func (a *arrayNode) gather(src arraySrc, chain *arrayChain, cs, origin []int64, s arraySel, out []byte, st *arrayReadStats) error {
+ 	if chain.ab.shard == nil {
+-		raw, err := src.readAt(0, src.size())
+-		if err != nil {
+-			return err
++		// Only a cache bound to this immutable source reader may serve a
++		// verified decoded unit before reading its encoded bytes again.
++		fixed := st.dec != nil && st.decFixed
++		var raw []byte
++		var err error
++		if !fixed {
++			if raw, err = src.readAt(0, src.size()); err != nil {
++				return err
++			}
+ 		}
+ 		var key string
+ 		var elems []byte
+@@ -312288,6 +312294,11 @@
+ 			elems = st.dec.get(key)
+ 		}
+ 		if elems == nil {
++			if fixed {
++				if raw, err = src.readAt(0, src.size()); err != nil {
++					return err
++				}
++			}
+ 			st.Bytes += int64(len(raw))
+ 			st.Chunks++
+ 			if elems, err = chain.decode(raw, cs, a.dtype); err != nil {
+@@ -312412,11 +312423,13 @@
+ 	Bytes   int64   `json:"bytes_read"`     // of files
+ 	Out     int64   `json:"bytes"`          // of elements
+ 	dec     *arrayDecoded
++	decFixed bool // the cache belongs to this fixed source view, not an overlay
+ }
+ 
+ // arrayDecoded keeps decoded units while a change reads the same ones again, as a new layout does
+ // when its units cut across the old ones; the oldest go first past a budget.
+ type arrayDecoded struct {
++	owner *FileTreeReader // immutable source view for an early decoded hit
+ 	m    map[string][]byte
+ 	keys []string
+ 	n    int64
+@@ -312439,7 +312452,8 @@
+ 
+ // read gives the elements of a selection in C order, little endian.
+ func (f *arrayFiles) readSel(a *arrayNode, s arraySel) ([]byte, ArrayReadStats, error) {
+-	st := ArrayReadStats{Shape: s.count, Region: s.String(), dec: f.dec}
++	st := ArrayReadStats{Shape: s.count, Region: s.String(), dec: f.dec,
++		decFixed: f.dec != nil && f.rd != nil && f.dec.owner == f.rd && f.over == nil}
+ 	n := arrayProd(s.count) * int64(a.dtype.size)
+ 	if n > arrayMaxRead {
+ 		return nil, st, arrayErr("a selection of %d bytes is larger than %d", n, arrayMaxRead)
+@@ -313056,7 +313070,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	src := &arrayFiles{rd: p.files.rd, dec: &arrayDecoded{m: map[string][]byte{}}}
++	src := &arrayFiles{rd: p.files.rd, dec: &arrayDecoded{owner: p.files.rd, m: map[string][]byte{}}}
+ 	old, err := src.cells(a)
+ 	if err != nil {
+ 		return err
