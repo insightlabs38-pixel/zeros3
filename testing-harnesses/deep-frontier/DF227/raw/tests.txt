@@ -14,3 +14,15 @@ real	2m33.101s
 $ ZEROS3 retire-all mode: ZEROS3_TEST_RETIRE_ALL? (see below)
 $ ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run TestDF227 .  (retire-all: what authority runs)
 ok  	zeros3	2.955s (real 5.4 s)
+
+## Combined tree (DF224 + DF226 + DF225 merged into DF227), focused, normal mode, one test binary (go test -c, 62 s build)
+-test.run '^(TestDF177.*|FuzzDF177Frames|FuzzDF225.*|TestDF179GroupLifecycle|TestDF49Graph.*|TestDF49ExplicitAuditCatchesDrift|TestDF49UsageFollowsFlips|
+  TestDF82Graph.*|TestDF117GraphTiersMatchOracle|TestDF140GraphFollowsVolumes|TestDF145GraphFollowsNodes|TestDF148GraphAndDamage|TestDF150GraphFollowsTrees|
+  TestDF189Graph.*|TestDF89GraphMarkUsesMemo|TestDF170.*|TestDF182(Model|Concurrent|Cuts|Damage|Tiers)|TestDF179(OneInstant|Series|KeepsGenerations)|
+  TestDF204Readers|TestDF225.*|TestDF224.*|TestDF226.*|TestDF227.*)$'  (DF225's selection plus the group's tests): PASS
+  ("live graph ... dropped" lines only from planted damage tests)
+TestDF204Readers alone, three runs: 0, 0, 0 "live graph ... dropped" lines (DF225 measured 2, 2, 3 on the pin, 0 after its fix): the fix holds combined.
+toc_check: Source map 131 entries PASS, Test map 40 entries PASS (after srcmap.py, run twice: the new row shifts the lines once).
+ZEROS3_PRODUCER_UPDATE=1 go test -run '^TestDF45ProducerIdentity$': regenerated; then plain: ok 7.3 s.
+t1run -mode normal -tests <the group's 29 new tests> -add-costs: 29 pass, 29 entries added, none changed (99 s with build).
+Unknown costs after: 306 of 3876 tests (7.9%, under the 10% guard of -fast); the 306 predate the pin.

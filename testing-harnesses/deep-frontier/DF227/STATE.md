@@ -6,7 +6,7 @@
   DF220_DF221_DF222_DF223_INTEGRATED, all leases released), engine blob ac32978f4668135edb6a7102af576b2c78bcff34; tested source 82ee840a.
   Its gates (DF223 raw/gate.txt): authority clean 1079 s on 82ee840a; fast once on 9b506151 failed TestProbe (introduced, fixed in test 82ee840a, rerun pass; fast not rerun). Carried as such.
 - Predecessor slot DF223: COMPLETE, released, published at the pin. No recovery needed.
-- Own slice READY (not a marker): section 16zj9 `zeros3 consume` (README), zeros3_df227_test.go (5 tests, normal/race/retire-all: raw/tests.txt), lab raw/lab.txt.
-  Also fixed: the pin's Test map in zeros3_test.go was one line off since 82ee840a (toc_check, run by fast, failed); regenerated. Source map has the 16zj9 row (srcmap.py).
-- Not yet done (at integration, once): producer source/sums (TestDF45ProducerIdentity fails until then), test costs of new tests, gates.
-- Next: wait for DF224_READY, DF225_READY, DF226_READY on the pin (poll every 5 min), then integrate.
+- Own slice: section 16zj9 `zeros3 consume` (stream and feed sources), zeros3_df227_test.go (6 tests: raw/tests.txt), labs raw/lab.txt, raw/feedlab.txt.
+- Integrated: DF224_READY caadbcf1 (16zs3), DF226_READY f39101a1 (16zh2), DF225_READY 1dbc2e6c (renumbered 16zh3); reconciliation in README.
+  Maps, producer source, 29 test costs regenerated once on the combined tree. Also fixed: the pin's Test map was one line off since 82ee840a.
+- Next: freeze candidate, scripts/validate.sh fast then authority (once each, raw/gate.txt), publish the five markers by fast-forward.

@@ -311,6 +311,22 @@
   "cpu": 0.01,
   "rss_mib": 26
  },
+ "FuzzDF224Cursor": {
+  "s": 0,
+  "rss_mib": 26
+ },
+ "FuzzDF225JSON": {
+  "s": 0,
+  "rss_mib": 26
+ },
+ "FuzzDF225Run": {
+  "s": 0,
+  "rss_mib": 26
+ },
+ "FuzzDF226Receipt": {
+  "s": 0,
+  "rss_mib": 26
+ },
  "FuzzDF22ContentRange": {
   "s": 0,
   "rss_mib": 202,
@@ -8190,6 +8206,131 @@
   "s": 0.3,
   "cpu": 0.34,
   "rss_mib": 57
+ },
+ "TestDF224Concurrent": {
+  "s": 0.07,
+  "cpu": 0.06,
+  "rss_mib": 39
+ },
+ "TestDF224Cursors": {
+  "s": 0.07,
+  "cpu": 0.06,
+  "rss_mib": 38
+ },
+ "TestDF224Keep": {
+  "s": 0.88,
+  "cpu": 0.63,
+  "rss_mib": 44
+ },
+ "TestDF224Lifecycle": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 36
+ },
+ "TestDF224Mirror": {
+  "s": 0.51,
+  "cpu": 0.42,
+  "rss_mib": 45
+ },
+ "TestDF224Model": {
+  "s": 1.21,
+  "cpu": 1.08,
+  "rss_mib": 48
+ },
+ "TestDF224Roots": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 37
+ },
+ "TestDF224Wait": {
+  "s": 1.23,
+  "cpu": 0.02,
+  "rss_mib": 35
+ },
+ "TestDF225Decimals": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 26
+ },
+ "TestDF225GraphAuditSnapshotCut": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 39
+ },
+ "TestDF225StateEdges": {
+  "s": 0.06,
+  "cpu": 0.07,
+  "rss_mib": 43
+ },
+ "TestDF225StateExact": {
+  "s": 0.99,
+  "cpu": 1.07,
+  "rss_mib": 56
+ },
+ "TestDF225StateLifecycle": {
+  "s": 0.6,
+  "cpu": 0.67,
+  "rss_mib": 53
+ },
+ "TestDF226ColdTier": {
+  "s": 0.32,
+  "cpu": 0.28,
+  "rss_mib": 70
+ },
+ "TestDF226ConcurrentAppend": {
+  "s": 0.32,
+  "cpu": 0.26,
+  "rss_mib": 49
+ },
+ "TestDF226Proofs": {
+  "s": 0.32,
+  "cpu": 0.25,
+  "rss_mib": 48
+ },
+ "TestDF226Restore": {
+  "s": 0.28,
+  "cpu": 0.21,
+  "rss_mib": 57
+ },
+ "TestDF226ResumeExact": {
+  "s": 0.56,
+  "cpu": 0.52,
+  "rss_mib": 47
+ },
+ "TestDF226Retention": {
+  "s": 0.24,
+  "cpu": 0.19,
+  "rss_mib": 48
+ },
+ "TestDF227ConsumeCrashAndFence": {
+  "s": 0.33,
+  "cpu": 0.28,
+  "rss_mib": 53
+ },
+ "TestDF227ConsumeExact": {
+  "s": 1.1,
+  "cpu": 1.11,
+  "rss_mib": 56
+ },
+ "TestDF227ConsumeFeed": {
+  "s": 0.56,
+  "cpu": 0.42,
+  "rss_mib": 48
+ },
+ "TestDF227ConsumeGapAndSource": {
+  "s": 0.63,
+  "cpu": 0.59,
+  "rss_mib": 54
+ },
+ "TestDF227ConsumeOwner": {
+  "s": 0.2,
+  "cpu": 0.18,
+  "rss_mib": 52
+ },
+ "TestDF227ConsumeTransfer": {
+  "s": 0.35,
+  "cpu": 0.33,
+  "rss_mib": 64
  },
  "TestDF22BenchOpen": {
   "s": 0,

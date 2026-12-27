@@ -69,6 +69,9 @@ deployment shape, and persistent-format versions. For usage, start with
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **State of a stream:** `zeros3 stream state` (DF225) keeps latest values by key, or tumbling windows with exact decimal sums, of an exact
   prefix of a stream, in generations of immutable runs; builds read only what came since; duplicates by id, late records counted. Client-side, one builder.
+- **Consumers:** `zeros3 stream consume` (DF226) reads on from a receipt that any copy of the stream proves (restores, tiers), with holds against
+  retention; `zeros3 consume` (DF227) keeps a keyed projection of a stream or a change feed together with its place as one tree generation, published by a
+  transaction that expects the head: reading at least once, application idempotent (by offset or operation ID), publication atomic; `consume check` replays.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,
   sending only what the server lacks; trees keep devices, FIFOs, extended attributes, ACLs and capabilities. Not below an owner's address, nor while mounted for writing.
 - **Branches of file trees:** `zeros3 tree merge`, `tree diff` (DF208) bring forks of a tree together by file identity, with a common generation found from the roots, conflicts listed and nothing
