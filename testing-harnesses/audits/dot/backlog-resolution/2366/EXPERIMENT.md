@@ -1,0 +1,3 @@
+# Go 1.28rc1 process-memory attribution boundary
+
+Official Go1.28 draft notes describe procmem profile that separates actual Go heap/stacks/metadata from estimated native/file-backed memory, important because ZeroS3 retained index/cache reports often use HeapAlloc rather than RSS. Verify actual RC API on this host with controlled exact owner source bytes: baseline, known owned 64 MiB live buffers, release half after GC, actual read-only mmap source file page touches. Capture heap and procmem profiles plus runtime.MemStats and /proc/self/status, report actual profiler categories/limits, not production process RSS or direct physical I/O. Official RC checksum same2365. No toolchain upgrade or public profiling HTTP endpoint.

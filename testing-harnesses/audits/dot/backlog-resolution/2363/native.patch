@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -264227,11 +264227,25 @@
+ 
+ func (w *consumeLines) Write(b []byte) (int, error) {
+ 	n := len(b)
++	end := w.at + int64(len(w.pend))
+ 	if len(w.carry) > 0 {
+-		b = append(w.carry, b...)
+-		w.carry = nil
++		// carry is owned; scan only the new bytes rather than cloning the
++		// entire partial line on every fragment. pend owns completed lines.
++		i := bytes.IndexByte(b, '\n')
++		if i < 0 {
++			w.carry = append(w.carry, b...)
++			return n, nil
++		}
++		if w.stop > 0 && end >= w.stop {
++			w.carry = nil
++			w.stopped = true
++			return n, errConsumeStop
++		}
++		end += int64(len(w.carry)) + int64(i) + 1
++		w.pend = append(w.pend, w.carry...)
++		w.pend = append(w.pend, b[:i+1]...)
++		w.carry, b = nil, b[i+1:]
+ 	}
+-	end := w.at + int64(len(w.pend))
+ 	for len(b) > 0 {
+ 		i := bytes.IndexByte(b, '\n')
+ 		if i < 0 {

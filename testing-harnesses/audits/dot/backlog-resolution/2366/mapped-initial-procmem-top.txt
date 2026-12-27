@@ -1,0 +1,48 @@
+File: procmem
+Build ID: 34e0fd242f9022391b7f989d399460258b657059
+Some Go Memory is not resident: Go Memory (84830488 bytes) > Anonymous RSS (81416192 bytes). Anonymous Non-Go Memory not shown.
+Type: procmem_space
+Time: 2026-12-27 10:21:55 EST
+Showing nodes accounting for 93.18MB, 99.12% of 94.01MB total
+Dropped 9 nodes (cum <= 0.47MB)
+      flat  flat%   sum%        cum   cum%
+   31.62MB 33.64% 33.64%    31.62MB 33.64%  [Free Heap]
+   31.59MB 33.60% 67.24%    43.82MB 46.61%  main.main
+   13.11MB 13.94% 81.19%    13.11MB 13.94%  [File & Shared]
+    9.95MB 10.59% 91.78%     9.95MB 10.59%  os.readFileContents
+    2.05MB  2.18% 93.95%     2.05MB  2.18%  [Other Metadata]
+    1.38MB  1.47% 95.42%     1.38MB  1.47%  [Profiling Buckets]
+    0.71MB  0.76% 96.18%     0.71MB  0.76%  [Other Runtime]
+    0.63MB  0.67% 96.85%     0.63MB  0.67%  compress/flate.(*fastGen).addBlock
+    0.60MB  0.64% 97.49%     1.64MB  1.75%  compress/flate.NewWriter (inline)
+    0.54MB  0.57% 98.06%     0.54MB  0.57%  compress/flate.newFastEnc (inline)
+    0.50MB  0.53% 98.60%     1.04MB  1.10%  compress/flate.(*compressor).init
+    0.49MB  0.53% 99.12%     0.49MB  0.53%  runtime.mallocgc
+         0     0% 99.12%    12.23MB 13.01%  [Dead Heap]
+         0     0% 99.12%    80.90MB 86.06%  [Go Memory]
+         0     0% 99.12%    76.41MB 81.27%  [Heap]
+         0     0% 99.12%    32.08MB 34.13%  [Live Heap]
+         0     0% 99.12%     2.09MB  2.23%  [Metadata]
+         0     0% 99.12%    13.11MB 13.94%  [Non-Go Memory]
+         0     0% 99.12%     4.18MB  4.45%  [Runtime]
+         0     0% 99.12%     0.63MB  0.67%  compress/flate.(*Writer).Close (inline)
+         0     0% 99.12%     0.63MB  0.67%  compress/flate.(*compressor).close
+         0     0% 99.12%     0.63MB  0.67%  compress/flate.(*compressor).deflateFast
+         0     0% 99.12%     0.63MB  0.67%  compress/flate.(*fastEncL1).encode
+         0     0% 99.12%     0.63MB  0.67%  compress/gzip.(*Writer).Close
+         0     0% 99.12%     1.64MB  1.75%  compress/gzip.(*Writer).Write
+         0     0% 99.12%     2.28MB  2.42%  main.main.func1
+         0     0% 99.12%     9.95MB 10.59%  os.ReadFile
+         0     0% 99.12%    43.82MB 46.61%  runtime.main
+         0     0% 99.12%     0.49MB  0.53%  runtime.malg
+         0     0% 99.12%     0.49MB  0.53%  runtime.newobject
+         0     0% 99.12%     0.49MB  0.53%  runtime.newproc.func1
+         0     0% 99.12%     0.49MB  0.53%  runtime.newproc1
+         0     0% 99.12%     0.49MB  0.53%  runtime.systemstack
+         0     0% 99.12%     2.28MB  2.42%  runtime/pprof.(*Profile).WriteTo
+         0     0% 99.12%     2.28MB  2.42%  runtime/pprof.(*profileBuilder).build
+         0     0% 99.12%     1.17MB  1.25%  runtime/pprof.writeHeap
+         0     0% 99.12%     1.17MB  1.25%  runtime/pprof.writeHeapInternal
+         0     0% 99.12%     1.17MB  1.25%  runtime/pprof.writeHeapProto
+         0     0% 99.12%     1.11MB  1.18%  runtime/pprof.writeProcmem
+         0     0% 99.12%     1.11MB  1.18%  runtime/pprof.writeProcmemProto

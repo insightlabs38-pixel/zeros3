@@ -1,0 +1,25 @@
+File: procmem
+Build ID: 8245c86248b80691af88700736711c935fa40e5a
+Some Go Memory is not resident: Go Memory (15579400 bytes) > Anonymous RSS (12197888 bytes). Anonymous Non-Go Memory not shown.
+Type: procmem_space
+Time: 2026-12-27 10:22:31 EST
+Showing nodes accounting for 17651.72kB, 99.33% of 17771.29kB total
+Dropped 7 nodes (cum <= 88.86kB)
+      flat  flat%   sum%        cum   cum%
+10881.11kB 61.23% 61.23% 10881.11kB 61.23%  os.readFileContents
+    2556kB 14.38% 75.61%     2556kB 14.38%  [File & Shared]
+ 1776.27kB 10.00% 85.61%  1776.27kB 10.00%  [Other Metadata]
+ 1409.04kB  7.93% 93.54%  1409.04kB  7.93%  [Profiling Buckets]
+  469.39kB  2.64% 96.18%   469.39kB  2.64%  [Other Runtime]
+     320kB  1.80% 97.98%      320kB  1.80%  [Goroutine Stacks]
+  239.92kB  1.35% 99.33%   239.92kB  1.35%  [Unused Heap]
+         0     0% 99.33% 15215.29kB 85.62%  [Go Memory]
+         0     0% 99.33% 11193.03kB 62.98%  [Heap]
+         0     0% 99.33% 10881.11kB 61.23%  [Live Heap]
+         0     0% 99.33%  1823.84kB 10.26%  [Metadata]
+         0     0% 99.33%     2556kB 14.38%  [Non-Go Memory]
+         0     0% 99.33%  3702.26kB 20.83%  [Runtime]
+         0     0% 99.33%      320kB  1.80%  [Stacks]
+         0     0% 99.33% 10881.11kB 61.23%  main.main
+         0     0% 99.33% 10881.11kB 61.23%  os.ReadFile
+         0     0% 99.33% 10881.11kB 61.23%  runtime.main

@@ -1,0 +1,3 @@
+# Consumer JSONL row encoder successor: append-owned writer
+
+2356 stdlib Encoder→bytes.Buffer exact native normal/race/producer/replay0 with normal allocation−18–34%, but race allocation+0.9–23.5% (especially small256 shards). Hold it as a standalone result. Compare stdlib JSON streaming into append-owned private byte slice with stock append growth policy (no guessed reservations, no per-row result allocation). Exact same original Django cohorts, all canonical map output/error, real native signed consumer/replay controls, normal/race/producer/replay. Candidate independently pinned to DF231, not stacked on2356 or consumer-ID patch. Retain only if normal gain and robust controls.

@@ -1,0 +1,13 @@
+version=go1.27.0-X:simd lanes=16 widened_bytes=31438400 widen_alloc=31449088 widen_wall=22.616859ms
+arm=scalar-byte rep=0 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=1.025538649s
+arm=scalar-wide rep=0 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=197.907179ms
+arm=portable-wide rep=0 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=48.562817ms
+arm=portable-raw rep=0 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=228.342798ms
+arm=scalar-wide rep=1 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=156.47691ms
+arm=portable-wide rep=1 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=56.909028ms
+arm=portable-raw rep=1 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=226.245831ms
+arm=scalar-byte rep=1 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=237.692659ms
+arm=portable-wide rep=2 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=69.698079ms
+arm=portable-raw rep=2 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=232.043667ms
+arm=scalar-byte rep=2 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=239.41389ms
+arm=scalar-wide rep=2 bytes=1000000 sha=c9098e67d6fecb202c290d384f3551a12cb102dcde5e4bc9030b7feaa36f00d7 alloc=1007616 wall=157.120597ms
