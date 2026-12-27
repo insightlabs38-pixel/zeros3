@@ -1,0 +1,204 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -294661,7 +294661,7 @@
+ // same codecs keep their bytes.
+ func (p *arrayPlan) layout(a *arrayNode, l *ArrayLayout) error {
+ 	if a.legacy {
+-		return arrayErr("v2 layout changes require a v2 metadata and consolidation rewrite")
++		return p.layoutV2Shape(a, l)
+ 	}
+ 	chunk := a.chunk
+ 	if l.Chunks != nil {
+@@ -294826,10 +294826,15 @@
+ 	return src.readAt(int64(off), int64(n))
+ }
+ 
+-// removeConsolidatedV2 removes entries of a v2 subtree from every retained
+-// ancestor consolidation. All files are staged in the same tree plan.
+-func (p *arrayPlan) removeConsolidatedV2(at string) error {
+-	for base := path.Dir(at); ; base = path.Dir(base) {
++// editConsolidatedV2 changes only relevant metadata entries of each
++// retained ancestor (and, for a shape change, the node's own index).
++// All updated indexes remain part of the same tree plan.
++func (p *arrayPlan) editConsolidatedV2(at string, self bool, edit func(string, map[string]json.RawMessage) (bool, error)) error {
++	base := path.Dir(at)
++	if self {
++		base = at
++	}
++	for ; ; base = path.Dir(base) {
+ 		if base == "." {
+ 			base = ""
+ 		}
+@@ -294847,15 +294852,16 @@
+ 			}
+ 			rel := at
+ 			if base != "" {
+-				rel = strings.TrimPrefix(at, base+"/")
+-			}
+-			changed := false
+-			for k := range entries {
+-				if k == rel || strings.HasPrefix(k, rel+"/") {
+-					delete(entries, k)
+-					changed = true
++				if base == at {
++					rel = ""
++				} else {
++					rel = strings.TrimPrefix(at, base+"/")
+ 				}
+ 			}
++			changed, err := edit(rel, entries)
++			if err != nil {
++				return err
++			}
+ 			if changed {
+ 				updated, err := json.Marshal(entries)
+ 				if err != nil {
+@@ -294876,6 +294882,148 @@
+ 	}
+ }
+ 
++func (p *arrayPlan) removeConsolidatedV2(at string) error {
++	return p.editConsolidatedV2(at, false, func(rel string, entries map[string]json.RawMessage) (bool, error) {
++		changed := false
++		for k := range entries {
++			if k == rel || strings.HasPrefix(k, rel+"/") {
++				delete(entries, k)
++				changed = true
++			}
++		}
++		return changed, nil
++	})
++}
++
++// layoutV2Shape changes only shape while preserving the native layout's
++// discard/fill contract. Physical cells which become newly visible from
++// an externally clipped source are not allowed to resurrect old values.
++func (p *arrayPlan) layoutV2Shape(a *arrayNode, l *ArrayLayout) error {
++	if l.Shape == nil || l.Chunks != nil || l.Inner != nil || l.Unshard || len(l.Codecs) != 0 || l.IndexAtStart != nil {
++		return arrayErr("v2 layout currently supports shape-only changes")
++	}
++	if len(l.Shape) != len(a.shape) {
++		return arrayErr("the new shape has %d axes, the array %d", len(l.Shape), len(a.shape))
++	}
++	if slices.Equal(l.Shape, a.shape) {
++		return nil
++	}
++	for i, v := range l.Shape {
++		if v < 0 || v > math.MaxInt64-a.chunk[i]+1 || a.shape[i] > math.MaxInt64-a.chunk[i]+1 {
++			return arrayErr("v2 shape is outside representable grid arithmetic")
++		}
++	}
++	doc := map[string]json.RawMessage{}
++	for k, v := range a.doc {
++		doc[k] = v
++	}
++	shape, err := json.Marshal(l.Shape)
++	if err != nil {
++		return err
++	}
++	doc["shape"] = shape
++	meta, err := json.Marshal(doc)
++	if err != nil {
++		return err
++	}
++	b, err := parseArrayV2(a.path, meta, a.attrs, false)
++	if err != nil {
++		return err
++	}
++	if b.opaque != "" {
++		return arrayErr("v2 shape metadata: %s", b.opaque)
++	}
++	// Rewrite the direct node metadata and the same node in every present
++	// valid consolidation. Existing unrelated metadata values are untouched.
++	if err = p.editConsolidatedV2(a.path, true, func(rel string, entries map[string]json.RawMessage) (bool, error) {
++		k := path.Join(rel, ".zarray")
++		entries[k] = meta
++		if len(a.attrs) > 0 {
++			ak := path.Join(rel, ".zattrs")
++			if _, ok := entries[ak]; !ok {
++				entries[ak] = a.attrs
++			}
++		}
++		return true, nil
++	}); err != nil {
++		return err
++	}
++	p.files.put(path.Join(a.path, ".zarray"), meta, nil)
++	p.res.Files++
++	if p.files.nodes == nil {
++		p.files.nodes = map[string]*arrayNode{}
++	}
++	p.files.nodes[a.path] = b
++	src := &arrayFiles{rd: p.files.rd}
++	old, err := src.cells(a)
++	if err != nil {
++		return err
++	}
++	newer, err := src.cells(b)
++	if err != nil {
++		return err
++	}
++	all := map[string][]int64{}
++	for _, c := range old {
++		all[a.fileOf(c)] = c
++	}
++	for _, c := range newer {
++		all[b.fileOf(c)] = c
++	}
++	for _, file := range slices.Sorted(maps2Keys(all)) {
++		c := all[file]
++		at := arrayOrigin(c, a.chunk)
++		overlap := make([]int64, len(at))
++		full := true
++		present := true
++		for i, x := range at {
++			n := min(a.shape[i], b.shape[i]) - x
++			if n <= 0 {
++				present = false
++				break
++			}
++			overlap[i] = min(a.chunk[i], n)
++			if overlap[i] != a.chunk[i] {
++				full = false
++			}
++		}
++		if !present {
++			p.place(file, true, nil, nil)
++			continue
++		}
++		if full {
++			p.res.Kept++
++			continue
++		}
++		stored, err := src.open(file)
++		if err != nil {
++			return err
++		}
++		if stored == nil {
++			continue
++		}
++		raw, err := stored.readAt(0, stored.size())
++		if err != nil {
++			return err
++		}
++		original, err := a.chain.decode(raw, a.chunk, a.dtype)
++		if err != nil {
++			return err
++		}
++		cleaned := arrayFillOf(a.fill, arrayProd(a.chunk))
++		zero, ones := make([]int64, len(at)), slices.Repeat([]int64{1}, len(at))
++		arrayCopy(cleaned, a.chunk, zero, ones, original, a.chunk, zero, ones, overlap, a.dtype.size)
++		if bytes.Equal(original, cleaned) {
++			p.res.Kept++
++			continue
++		}
++		if err = p.editCellFrom(b, c, true, func(_ []int64, _ func() ([]byte, error)) (arrayUnit, error) { return arrayUnit{elems: cleaned}, nil }); err != nil {
++			return err
++		}
++	}
++	return p.flushCells()
++}
++
+ // removeNode removes a node and everything below it.
+ func (p *arrayPlan) removeNode(at string) error {
+ 	n, err := p.files.node(at)
