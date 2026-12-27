@@ -1,0 +1,27 @@
+TestAstraRollingDecode
+TestAstraRollingAbort
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraRollingDecode
+2026/12/27 00:35:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_astra_rolling_test.go:35: packed raw=141 compressed=192 logical=26579372 stored=15738021
+2026/12/27 00:36:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraRollingDecode (49.33s)
+=== RUN   TestAstraRollingAbort
+--- PASS: TestAstraRollingAbort (0.00s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/27 00:36:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/27 00:36:07 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/27 00:36:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/27 00:36:10 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/27 00:36:13 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (8.01s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (2.99s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (2.52s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (2.49s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.38s)
+PASS
