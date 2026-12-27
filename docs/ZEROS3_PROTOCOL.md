@@ -1532,7 +1532,7 @@ A manifest travels as UUID (36 bytes), SHA-256 (32), length (4, big-endian) and 
 before its content, and publishes the descriptor when every manifest and its content is there and agrees with it.
 What nothing names yet may be collected; the next answer asks for it again.
 
-`"capture": 4` announces `/_zeros3/v1/capture`; 1 has no `with`, `of`, `revert` and `DELETE`, 2 no `fork`, `apply`, `workspace` and `with=base`, 3 no `experiment`. `POST` takes a capture:
+`"capture": 5` announces `/_zeros3/v1/capture`; 1 has no `with`, `of`, `revert` and `DELETE`, 2 no `fork`, `apply`, `workspace` and `with=base`, 3 no `experiment`, 4 no `beside`. `POST` takes a capture:
 
 ```json
 {"version": 1, "series": "UUID", "new": true, "operation": "UUID", "name": "shop", "declared": "paused",
@@ -1560,6 +1560,9 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
   `{"capture": RECORD, "applied": "SERIES@N", "base": "SERIES@K", "before": "SERIES@M", "written", "removed", "members": [{"name", "kind", "status": "kept|taken|merged|conflict", "taken", "own", "conflicts": [{"path", "kind",
   "ours", "theirs"}], "more"}], "conflicts": 0, "refused"}`. The record has `applied`, as `fork`. With conflicts the answer is 200 with `refused`, and nothing has changed. Without a `capture` nothing had to. 409 `VolumeConflict`: no common state, or
   the members changed meanwhile.
+- `POST` with `"new": true`, `"members"` and `"beside": {"of": "SERIES@N"}` (DF239) makes a series beside a workspace from what another copy of it made after capture N: its trees and volumes as they are (the client brought
+  them under new IDs), its snapshots' objects in `work-SERIES` below `MEMBER/`. Every member must be one of capture N's. The record has `"fork": {"of", "commitment", "members", "copy": true}`; `apply` of the series into
+  the workspace then has capture N as its base, and merges trees against their generation there: files that both copies made since, with the same numbers, are two files.
 - `GET ?series=UUID&generation=N&with=base` compares a workspace (N = 0: as it is now) with the newest state that came from what it was forked from.
 - `GET /_zeros3/v1/export?format=changes&changes=SERIES&generation=N[&since=K|&full=1][&compression=lzma|gzip|off]` streams a file of changes: the container of an archive with the feature `changes` (its README.txt has the format).
   A client imports it with the requests for roots, snapshots and chunks.
