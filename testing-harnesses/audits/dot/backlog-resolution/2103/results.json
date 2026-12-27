@@ -1,0 +1,52 @@
+[
+  {
+    "name": "blosc-bit-aligned",
+    "frames": 80,
+    "raw": 655360,
+    "original": 178052,
+    "reference": 180596,
+    "ratio": 1.0142879608204345,
+    "python_cpu_seconds": 0.12100793200000015,
+    "logical_sha256": "60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f"
+  },
+  {
+    "name": "blosc-lz4",
+    "frames": 60,
+    "raw": 265200,
+    "original": 159370,
+    "reference": 153458,
+    "ratio": 0.9629039342410742,
+    "python_cpu_seconds": 0.051952484000000076,
+    "logical_sha256": "9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75"
+  },
+  {
+    "name": "blosc-lz4-multi",
+    "frames": 2,
+    "raw": 339200,
+    "original": 141389,
+    "reference": 141441,
+    "ratio": 1.0003677796716859,
+    "python_cpu_seconds": 0.009142714000000218,
+    "logical_sha256": "9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75"
+  },
+  {
+    "name": "blosc-zstd",
+    "frames": 60,
+    "raw": 530400,
+    "original": 147238,
+    "reference": 150328,
+    "ratio": 1.0209864301335254,
+    "python_cpu_seconds": 0.056054853000000016,
+    "logical_sha256": "60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f"
+  },
+  {
+    "name": "blosc-zstd-multi",
+    "frames": 2,
+    "raw": 678400,
+    "original": 170555,
+    "reference": 171585,
+    "ratio": 1.006039107619243,
+    "python_cpu_seconds": 0.03260614900000025,
+    "logical_sha256": "60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f"
+  }
+]
