@@ -1236,10 +1236,10 @@ func FuzzDF188Decode(f *testing.F) {
 	w.head.txn, _ = nsParseUUID(uuid)
 	odd := e(9)
 	odd.manifestUUID = "not a UUID"
-	w.add("b\x00to/1", e(1), nil, "")
-	w.add("b\x00from/1", nil, e(1), historyReasonDeleted)
-	w.add("b\x00x", e(3), e(4), historyReasonOverwritten)
-	w.add("b\x00y", odd, nil, "")
+	w.add("b\x00to/1", e(1), nil, "", "")
+	w.add("b\x00from/1", nil, e(1), historyReasonDeleted, "")
+	w.add("b\x00x", e(3), e(4), historyReasonOverwritten, "")
+	w.add("b\x00y", odd, nil, "", "")
 	recs, err := w.frames()
 	if err != nil {
 		f.Fatal(err)

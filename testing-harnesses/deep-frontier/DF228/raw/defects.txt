@@ -1,0 +1,17 @@
+# Planted defects on candidate 63bbe2d9 (code/defects.py; each run of the 12 DF228 tests must fail)
+caught acceptor promises a ballot twice: TestDF228Acceptor (73 s)
+caught acceptor accepts below its promise: TestDF228Acceptor TestDF228Register (75 s)
+caught acceptor answers before its state is durable: TestDF228Acceptor (78 s)
+caught proposer takes the first value, not the greatest ballot: TestDF228Register (78 s)
+caught a read believes one member: TestDF228Generations TestDF228Register (14 s)
+caught a change counts one acceptance as decided: TestDF228Partition (72 s)
+caught a retried change is applied again: TestDF228Generations TestDF228Register (73 s)
+caught an old writer commits: TestDF228Partition (75 s)
+caught take without the committed generations: TestDF228Generations (74 s)
+caught a session's unflushed edits are left out: TestDF228Session TestDF228SessionBeside TestDF228SessionCrash (73 s)
+caught a refused transaction keeps the mount's operations: TestDF228Mount (76 s)
+caught a versioned removal leaves no marker: TestDF228Versions (72 s)
+caught J2 recovery forgets decided transactions: TestDF228Grouped (74 s)
+13 of 13 caught
+
+# Earlier runs: before 3f9b0fdc 10 of 13, then 3 of 4 and 1 of 1 once tests were added; on 3f9b0fdc 11 of 13 (two masked, see README)

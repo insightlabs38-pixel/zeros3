@@ -1,0 +1,19 @@
+# Race detector, candidate 63bbe2d9, -race -run '^TestDF228.*$' (all 12 DF228 tests; 2 races found earlier and fixed in 3f9b0fdc)
+--- PASS: TestDF228Register (8.81s)
+--- PASS: TestDF228Acceptor (0.01s)
+--- PASS: TestDF228Generations (3.08s)
+--- PASS: TestDF228Session (0.04s)
+--- PASS: TestDF228SessionCrash (0.10s)
+--- PASS: TestDF228SessionBeside (0.18s)
+--- PASS: TestDF228Mount (0.07s)
+--- PASS: TestDF228MountKernel (1.07s)
+--- PASS: TestDF228MountCrash (0.04s)
+--- PASS: TestDF228Versions (0.02s)
+--- PASS: TestDF228Grouped (0.12s)
+--- PASS: TestDF228Partition (2.04s)
+PASS
+ok  	zeros3	16.621s
+
+real	2m9.229s
+user	2m37.496s
+sys	0m7.975s

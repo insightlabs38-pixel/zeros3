@@ -32643,6 +32643,7 @@ type Store struct {
 	protMetaFresh bool
 	volHandles    volHandleTable
 	rootHolds     rootHolds
+	decisions     decisionNames // section 16zl2: acceptor state by register name
 	ckLayouts     ckLayouts
 	ckGroups      ckgRegistry // grouped reads of checkpoints (section 16zi2)
 	owners        owners      // named holders of roots (section 16zn)
@@ -45855,6 +45856,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3PoolPath && r.Method == http.MethodPost {
 		srv.handlePool(w, r, check)
+		return
+	}
+	if rawPath == zeros3DecisionPath && r.Method == http.MethodPost {
+		srv.handleDecision(w, r, check)
 		return
 	}
 	if rawPath == zeros3BudgetsPath && r.Method == http.MethodGet {
@@ -84167,6 +84172,7 @@ var handoffKnown = []string{
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
 	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
 	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
+	decisionDir,                  // acceptor state: the store moves, and stays one acceptor (section 16zl2)
 	followersDir,                 // followers, which go on at the destination with their cursors (section 16zl3)
 	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
 }
@@ -87138,6 +87144,8 @@ type syncDiscoveryResponse struct {
 	CheckpointGroups int `json:"checkpoint_groups,omitempty"`
 	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
 	Pool int `json:"pool,omitempty"`
+	// Decision (DF228) is the version of requests zeros3DecisionPath answers (section 16zl2).
+	Decision int `json:"decision,omitempty"`
 	// Owners (DF184) is the version of requests zeros3OwnerPath answers (section 16zn). Below an owner's prefix Owner is its ID,
 	// and what is not served there is not announced.
 	Owners int    `json:"owners,omitempty"`
@@ -88500,7 +88508,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Patch = patchVersion
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
-	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
+	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
@@ -90982,7 +90990,8 @@ func peerReplaySafe(method, path string) bool {
 		switch path {
 		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath,
 			nativeBatchDescribe, nativeBatchNegotiate,
-			zeros3PoolPath: // questions, and drops of named generations, which a second time are absent
+			zeros3PoolPath,     // questions, and drops of named generations, which a second time are absent
+			zeros3DecisionPath: // a ballot is promised or accepted once; the same request again changes nothing
 			return true
 		}
 		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
@@ -199467,8 +199476,9 @@ type VolumeWriter struct {
 	closed   bool
 
 	// What the open found in the flush log (section 16z2).
-	online     bool // a session's writer: the session removes what a commit supersedes
-	logged     int  // records replayed into the working state
+	online     bool           // a session's writer: the session removes what a commit supersedes
+	sess       *VolumeSession // that session, which a transaction may hold (section 16zx)
+	logged     int            // records replayed into the working state
 	logSession [16]byte
 	logSeq     uint64
 	own        []uint64 // checkpoints' generations
@@ -203065,6 +203075,8 @@ type VolumeSession struct {
 
 	lastSession [16]byte // found at open
 	lastSeq     uint64
+
+	held bool // under mu: a transaction makes the next generation of the present state; edits wait (section 16zx)
 }
 
 // VolumeSessionStats counts a session's work.
@@ -203089,6 +203101,9 @@ func (s *Store) VolumeOpenSession(vol string, expect uint64, id [16]byte) (*Volu
 		own: w.own, lastSession: w.logSession, lastSeq: w.logSeq}
 	d.cond = sync.NewCond(&d.mu)
 	d.a = newVolLayer(w.Size())
+	s.vols.mu.Lock()
+	w.sess = d
+	s.vols.mu.Unlock()
 	if w.logged > 0 { // the recovered edits lie in w: commit them, so that the base has everything
 		d.a.edited = true
 		d.mu.Lock()
@@ -203206,14 +203221,7 @@ func (d *VolumeSession) checkpoint(f *volLayer, old *volLog) {
 
 // commit applies the layer to w and publishes it, also when nothing changed: the next log names the generation.
 func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
-	if err := volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
-		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
-			if err := put(b, l.blocks[b].d); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
+	if err := l.apply(w); err != nil {
 		return nil, err
 	}
 	if l.src != nil {
@@ -203222,6 +203230,43 @@ func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
 		}
 	}
 	return w.CommitNote(l.note)
+}
+
+// apply makes the layer's edits the working state of w.
+func (l *volLayer) apply(w *VolumeWriter) error {
+	return volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
+		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
+			if err := put(b, l.blocks[b].d); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// hold stops the session for a transaction: the checkpoint under way ends, no edit, flush, checkpoint or publication begins
+// until unhold, and reads go on. The edits that returned before are all in the layer.
+func (d *VolumeSession) hold() error {
+	d.flushMu.Lock()
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for d.f != nil && d.err == nil {
+		d.cond.Wait()
+	}
+	if err := d.usable(); err != nil {
+		d.flushMu.Unlock()
+		return err
+	}
+	d.held = true
+	return nil
+}
+
+func (d *VolumeSession) unhold() {
+	d.mu.Lock()
+	d.held = false
+	d.cond.Broadcast()
+	d.mu.Unlock()
+	d.flushMu.Unlock()
 }
 
 // clean removes what the head supersedes: older logs, and own generations nobody reads. What fails is tried again
@@ -203770,7 +203815,7 @@ func (d *VolumeSession) Clone(src *VolumeReader, parts []VolumeClone) (uint64, e
 
 // cloned waits until no clone is being committed: an edit of a part of a block must not see it as it was. mu is held.
 func (d *VolumeSession) cloned() {
-	for d.f != nil && d.f.src != nil && d.err == nil && !d.closed {
+	for (d.held || d.f != nil && d.f.src != nil) && d.err == nil && !d.closed {
 		d.cond.Wait()
 	}
 }
@@ -208654,7 +208699,8 @@ type FileTree struct {
 	// own are the generations a mount made on its way, under s.vols.mu; nil: the writer's commits all stay. One gets in when
 	// it gets its name, so nothing else can be taken for one, and a capture takes out what it names.
 	own   map[uint64]bool
-	clean bool // the next commit folds whatever it costs
+	clean bool   // the next commit folds whatever it costs
+	mount *Mount // the writable mount that holds this writer (section 16zx: a transaction may take part through it)
 }
 
 // FileTreeCreate publishes generation 1 of a new tree: an empty root directory.
@@ -216152,7 +216198,10 @@ func (m *Mount) tend() {
 		case <-m.stop:
 			return
 		case <-tick:
-			m.failed("commit", m.commit())
+			m.gate.RLock() // not while a transaction holds the mount
+			err := m.commit()
+			m.gate.RUnlock()
+			m.failed("commit", err)
 		case <-m.kick:
 		}
 		m.failed("removing replaced generations", m.prune())
@@ -216227,7 +216276,7 @@ func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
 			if err != nil {
 				return nil, err
 			}
-			t.own = map[uint64]bool{}
+			t.own, t.mount = map[uint64]bool{}, m
 			m.w, m.fs = t, &mountTree{st: &t.st, view: t.read, w: t}
 			m.xattr = opt.Xattrs || t.meta
 			return m, nil
@@ -269799,6 +269848,1157 @@ func runReplica(args []string) {
 }
 
 // =============================================================================
+// 16zl2. Decisions: one register that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//
+// Pools (16zk) and handoffs (13g3, 13g4) have one writer at a time, fenced by an epoch that the members are told about. Whoever
+// can reach the members decides; if the home is cut off, an operator says so, and what it recorded meanwhile is dropped. A
+// decision here is taken by a majority of a fixed set of servers instead, so that no single one is needed and no two can
+// decide differently: a register per name, small, changed by compare and set.
+//
+// Protocol. CASPaxos (Rystsov, 2018): single-decree Paxos used again for every change, with the register's whole value in
+// the accept, so there is no log to keep, compact or replay. Every member is an acceptor and keeps, per name, the ballot it
+// promised, the ballot and value it accepted last. A proposer is any client:
+//  1. prepare(b) to all, b greater than any it saw. An acceptor that promised less promises b, durably, and answers with
+//     what it accepted. A majority of promises lets the proposer go on.
+//  2. The value with the greatest accepted ballot among them is the current one (none: the register is empty). The change is
+//     a function of it, the next value. If a majority answered with that very ballot, it was decided already, and a read
+//     ends here: one round.
+//  3. accept(b, next) to all. An acceptor that promised no more than b keeps it, durably. A majority of acceptances decides it.
+// Ballots are (counter, proposer): no two proposers use one. A refusal names the promise that beat it; the proposer waits a
+// random while and begins again with a greater ballot. Two proposers can keep beating each other; that only takes time.
+//
+// Contract. A change returns once a majority has its value on disk. From then on every change and read sees it or a later
+// value: two majorities share a member, and what that member accepted is carried on (Paxos' P2c). A change that returns an error
+// may have taken effect or not; the same change sent again (same ID) is applied once, because a value names the last changes.
+// Reads are changes that keep the value, so they are linearizable too (like etcd's default reads); none is served from a
+// cache or a lease, and no clock is relied on. Values form one chain: each has the version and the SHA-256 of the one before.
+//
+// Members. The set is fixed when the register begins (init): names, addresses and store IDs, at most decisionMembersMax. Its
+// digest, the group, is in every request, and an acceptor that holds the name for another group refuses. An answer is taken
+// only from the store ID that the member has. What this cannot see: a member's directory copied, or restored from a backup, and
+// served in its place is a second acceptor with an older memory, and can break the majority's guarantee. The files are kept out
+// of archives and bundles for that reason, and the operator must never copy them back. A handoff move (13g4) keeps one.
+//
+// Use: committed generations. The value names a writer (a member), an epoch and the committed roots: snapshots, volume
+// and tree generations with their commitments.
+//   - take: a member becomes the writer, with the next epoch. It must first answer that it holds every committed root, under
+//     its commitment (pool "look"). Nothing is dropped from the record, unlike pool home -unreachable.
+//   - commit: the writer of the current epoch, and nobody else, names newer generations. A writer whose epoch is over is refused
+//     by the value itself, wherever it runs: it may go on publishing in its own store, and none of that is ever selected.
+//   - With copies, a generation is committed only once so many members answer that they hold it (DF229 decides more).
+// Readers (DF230) follow the register: they read it, and serve the committed generation from any member that holds it.
+//
+// Durability at an acceptor: the state is a file decisions/NAME.zdr, written whole beside it, synced, renamed, and the
+// directory synced, before the answer. Three syncs per round at a member; a change costs two rounds, a read one.
+//
+//	POST /_zeros3/v1/decision {"version":1,"op":"prepare"|"accept"|"state","name":..,"group":..,"ballot":{..},"value":..}
+//
+// Why not otherwise. A replicated log of the store's journal (Raft) would order every write by the consensus and keep the same
+// records twice, once in each log (XLL, NSDI 2026, measures that cost); here the journal stays local and only the decision which
+// generations count is shared. Leases would let reads skip a round, but depend on clocks. Membership does not change: a new set
+// is a new register. Not consensus for objects, and no failover that nobody asked for: a take is a request, as a handoff is.
+// =============================================================================
+
+const (
+	zeros3DecisionPath = "/_zeros3/v1/decision"
+
+	decisionFormat     = "zeros3-decision"
+	decisionVersion    = 1
+	decisionDir        = "decisions"
+	decisionExt        = ".zdr"
+	decisionPromiseExt = ".zdp"
+	decisionMagic      = "ZDR1"
+	decisionMembersMax = 9
+	decisionValueMax   = 1 << 20
+	decisionRecent     = 32 // change IDs a value remembers
+	decisionClients    = 64 // proposers whose last change it remembers
+	decisionRootsMax   = 4096
+	decisionTries      = 64
+	decisionAskTimeout = 10 * time.Second
+)
+
+var (
+	errDecision        = errors.New("decision")
+	errDecisionFenced  = fmt.Errorf("%w: fenced", errDecision)          // the value refuses the change: another writer or epoch
+	errDecisionUnknown = fmt.Errorf("%w: outcome unknown", errDecision) // no majority answered; the change may yet have taken effect
+	errDecisionGroup   = fmt.Errorf("%w: another membership", errDecision)
+)
+
+func decisionErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errDecision}, a...)...)
+}
+
+// DecisionBallot orders proposals: by N, then by proposer.
+type DecisionBallot struct {
+	N  uint64 `json:"n"`
+	By string `json:"by,omitempty"` // the proposer, 32 hex digits
+}
+
+func (a DecisionBallot) cmp(b DecisionBallot) int {
+	return cmp.Or(cmp.Compare(a.N, b.N), strings.Compare(a.By, b.By))
+}
+
+func (a DecisionBallot) zero() bool { return a.N == 0 && a.By == "" }
+
+// DecisionRequest asks one acceptor.
+type DecisionRequest struct {
+	Version int             `json:"version"`
+	Op      string          `json:"op"`
+	Name    string          `json:"name"`
+	Group   string          `json:"group"`
+	Ballot  DecisionBallot  `json:"ballot"`
+	Value   json.RawMessage `json:"value,omitempty"`
+	// Known is the SHA-256 of a value the proposer has: an answer leaves that value out.
+	Known string `json:"known,omitempty"`
+	// Next, of an accept: also promise this greater ballot of the same proposer, so that its next change needs no prepare.
+	Next DecisionBallot `json:"next"`
+}
+
+// DecisionReply is its answer. OK: promised (prepare) or accepted (accept).
+type DecisionReply struct {
+	StoreID  string          `json:"store_id"`
+	OK       bool            `json:"ok"`
+	Group    string          `json:"group,omitempty"`
+	Promised DecisionBallot  `json:"promised"`
+	Accepted DecisionBallot  `json:"accepted"`
+	Value    json.RawMessage `json:"value,omitempty"`
+	Sum      string          `json:"value_sha256,omitempty"` // of the accepted value, also when it is left out
+}
+
+// decisionState is what an acceptor keeps of one name.
+type decisionState struct {
+	Format   string          `json:"format"`
+	Name     string          `json:"name"`
+	Group    string          `json:"group"`
+	Store    string          `json:"store_id"`
+	Promised DecisionBallot  `json:"promised"`
+	Accepted DecisionBallot  `json:"accepted"`
+	Value    json.RawMessage `json:"value,omitempty"`
+
+	sum string // of Value
+}
+
+// decisionNames serializes an acceptor's work on each name and caches its state.
+type decisionNames struct {
+	mu    sync.Mutex
+	names map[string]*decisionName
+	syncs atomic.Int64 // state files made durable, for tests and the lab
+}
+
+type decisionName struct {
+	mu sync.Mutex
+	st *decisionState // nil: not read yet
+}
+
+func validDecisionName(n string) bool {
+	return len(n) > 0 && len(n) <= 64 && strings.Trim(n, "abcdefghijklmnopqrstuvwxyz0123456789-_.") == "" && n[0] != '.'
+}
+
+func (s *Store) decisionPath(name string) string {
+	return filepath.Join(s.root, decisionDir, name+decisionExt)
+}
+
+// A prepare changes only the promise, which therefore has a small file of its own: NAME.zdp, the same form without a value.
+// What counts is the greater of the two promises.
+func (s *Store) decisionPromisePath(name string) string {
+	return filepath.Join(s.root, decisionDir, name+decisionPromiseExt)
+}
+
+func encodeDecisionState(st *decisionState) ([]byte, error) {
+	b, err := json.Marshal(st)
+	if err != nil {
+		return nil, err
+	}
+	b = append([]byte(decisionMagic), b...)
+	sum := sha256.Sum256(b)
+	return append(b, sum[:]...), nil
+}
+
+func parseDecisionState(b []byte) (*decisionState, error) {
+	n := len(b) - sha256.Size
+	if n < len(decisionMagic) || string(b[:len(decisionMagic)]) != decisionMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
+		return nil, errors.New("damaged state")
+	}
+	st := &decisionState{}
+	if err := json.Unmarshal(b[len(decisionMagic):n], st); err != nil || st.Format != decisionFormat {
+		return nil, errors.New("malformed state")
+	}
+	return st, nil
+}
+
+// decisionLoad reads the state of a name; an absent one is empty. Held: x.mu.
+func (s *Store) decisionLoad(name string, x *decisionName) error {
+	if x.st != nil {
+		return nil
+	}
+	st := &decisionState{Format: decisionFormat, Name: name}
+	for i, path := range []string{s.decisionPath(name), s.decisionPromisePath(name)} {
+		b, err := os.ReadFile(path)
+		if os.IsNotExist(err) {
+			continue
+		} else if err != nil {
+			return err
+		}
+		f, err := parseDecisionState(b)
+		if err == nil && (f.Name != name || st.Group != "" && f.Group != st.Group || i == 1 && f.Value != nil) {
+			err = errors.New("the state of another name or group")
+		}
+		if err != nil {
+			return fmt.Errorf("%w: %s: %v", errDecision, filepath.Base(path), err) // refused, never taken for empty: it may have promised
+		}
+		if i == 0 {
+			st.Accepted, st.Value = f.Accepted, f.Value
+		}
+		st.Group, st.Store = f.Group, f.Store
+		if f.Promised.cmp(st.Promised) > 0 {
+			st.Promised = f.Promised
+		}
+	}
+	st.digest()
+	x.st = st
+	return nil
+}
+
+func (st *decisionState) digest() {
+	st.sum = ""
+	if st.Value != nil {
+		sum := sha256.Sum256(st.Value)
+		st.sum = hex.EncodeToString(sum[:])
+	}
+}
+
+// decisionSave makes st the durable state of its name before anything answers from it; promise: only its promise.
+func (s *Store) decisionSave(st *decisionState, promise bool) error {
+	path := s.decisionPath(st.Name)
+	if promise {
+		x := *st
+		x.Accepted, x.Value, path = DecisionBallot{}, nil, s.decisionPromisePath(st.Name)
+		st = &x
+	}
+	b, err := encodeDecisionState(st)
+	if err != nil {
+		return err
+	}
+	dir := filepath.Join(s.root, decisionDir)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if err := writeFileDurable(dir, path, b); err != nil {
+		return err
+	}
+	s.decisions.syncs.Add(1)
+	return syncDir(dir)
+}
+
+// DecisionAnswer is an acceptor's side of one request.
+func (s *Store) DecisionAnswer(req DecisionRequest) (res DecisionReply, err error) {
+	res.StoreID = s.formatSnapshot().StoreID
+	switch {
+	case req.Version != decisionVersion:
+		return res, fmt.Errorf("%w: decision: request version %d is not supported (this build reads %d)", errVolumeArgument, req.Version, decisionVersion)
+	case !validDecisionName(req.Name):
+		return res, fmt.Errorf("%w: decision: a name is 1 to 64 of a-z 0-9 - _ .", errVolumeArgument)
+	case len(req.Group) != 64 || req.Known != "" && len(req.Known) != 64:
+		return res, fmt.Errorf("%w: decision: no group", errVolumeArgument)
+	case len(req.Value) > decisionValueMax:
+		return res, fmt.Errorf("%w: decision: the value is larger than %d bytes", errVolumeArgument, decisionValueMax)
+	case (req.Op == "prepare" || req.Op == "accept") && (req.Ballot.N == 0 || len(req.Ballot.By) != 32):
+		return res, fmt.Errorf("%w: decision: no ballot", errVolumeArgument)
+	case req.Op == "accept" && !json.Valid(req.Value):
+		return res, fmt.Errorf("%w: decision: the value is not JSON", errVolumeArgument)
+	}
+	if (req.Op == "prepare" || req.Op == "accept") && s.sharedOpen {
+		return res, errors.New("decision: the store is open read-only")
+	}
+	d := &s.decisions
+	d.mu.Lock()
+	if d.names == nil {
+		d.names = map[string]*decisionName{}
+	}
+	x := d.names[req.Name]
+	if x == nil {
+		x = &decisionName{}
+		d.names[req.Name] = x
+	}
+	d.mu.Unlock()
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if err := s.decisionLoad(req.Name, x); err != nil {
+		return res, err
+	}
+	st := x.st
+	reply := func() (DecisionReply, error) {
+		res.Group, res.Promised, res.Accepted, res.Sum = st.Group, st.Promised, st.Accepted, st.sum
+		if req.Known == "" || req.Known != st.sum {
+			res.Value = st.Value
+		}
+		return res, nil
+	}
+	if req.Op == "state" {
+		return reply()
+	}
+	if st.Group != "" && st.Group != req.Group {
+		res.Group = st.Group
+		return res, fmt.Errorf("%w: %s belongs to group %s here", errDecisionGroup, req.Name, st.Group[:12])
+	}
+	next := *st
+	next.Group, next.Store = req.Group, res.StoreID
+	switch req.Op {
+	case "peek": // what was accepted, and nothing promised: a read that a majority answers alike needs no more
+		res.OK = true
+		return reply()
+	case "prepare":
+		if req.Ballot.cmp(st.Promised) <= 0 {
+			return reply()
+		}
+		next.Promised = req.Ballot
+	case "accept":
+		if req.Ballot.cmp(st.Promised) < 0 {
+			return reply()
+		}
+		next.Promised, next.Accepted, next.Value = req.Ballot, req.Ballot, req.Value
+		if req.Next.By == req.Ballot.By && req.Next.cmp(req.Ballot) > 0 {
+			next.Promised = req.Next
+		}
+		next.digest()
+	default:
+		return res, fmt.Errorf("%w: decision: unknown operation %q", errVolumeArgument, req.Op)
+	}
+	if err := s.decisionSave(&next, req.Op == "prepare"); err != nil {
+		x.st = nil // what is on disk is not known: read it again
+		return res, err
+	}
+	*st = next
+	res.OK = true
+	return reply()
+}
+
+func (srv *Server) handleDecision(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3DecisionPath, check, decisionValueMax+64<<10)
+	if !ok {
+		return
+	}
+	var req DecisionRequest
+	res, err := DecisionReply{}, volJSON(body, &req)
+	if err == nil {
+		res, err = srv.store.DecisionAnswer(req)
+	}
+	switch {
+	case err == nil:
+		writeSyncJSON(w, http.StatusOK, res)
+	case errors.Is(err, errDecisionGroup):
+		writeSyncError(w, http.StatusConflict, "DecisionGroup", err.Error())
+	default:
+		writeVolumeError(w, err)
+	}
+}
+
+// ---- the value ------------------------------------------------------------------------
+
+// DecisionMember is one fixed member.
+type DecisionMember struct {
+	Name     string `json:"name"`
+	Endpoint string `json:"endpoint"`
+	StoreID  string `json:"store_id"`
+}
+
+// Decision is the register's value.
+type Decision struct {
+	Format   string   `json:"format"`
+	Name     string   `json:"name"`
+	Group    string   `json:"group"`
+	Version  uint64   `json:"version"`            // changes so far
+	Previous string   `json:"previous,omitempty"` // SHA-256 of the value before
+	Recent   []string `json:"recent,omitempty"`   // IDs of the last changes, the newest last
+	// Clients has, for each of the proposers that changed it last, the ID of its last change: so a change that a client sends
+	// again after an unknown outcome is applied once, however many others came between, as long as it is one of these.
+	Clients []DecisionLast   `json:"clients,omitempty"`
+	Time    time.Time        `json:"time"` // the proposer's clock; nothing relies on it
+	Members []DecisionMember `json:"members"`
+
+	Epoch  uint64          `json:"epoch"`
+	Writer string          `json:"writer,omitempty"` // a member's name
+	Roots  []PoolPart      `json:"roots,omitempty"`  // committed, by kind and ID, one generation each
+	Body   json.RawMessage `json:"body,omitempty"`   // for other uses of the register
+}
+
+// DecisionLast is a proposer's last change.
+type DecisionLast struct {
+	By     string `json:"by"`
+	Change string `json:"change"`
+}
+
+// decisionGroup is the digest of a membership.
+func decisionGroup(name string, ms []DecisionMember) string {
+	ids := make([]string, len(ms))
+	for i, m := range ms {
+		ids[i] = m.Name + "=" + m.StoreID
+	}
+	slices.Sort(ids)
+	sum := sha256.Sum256([]byte(decisionFormat + "\x00" + name + "\x00" + strings.Join(ids, "\x00")))
+	return hex.EncodeToString(sum[:])
+}
+
+func (v *Decision) has(change string) bool {
+	return change != "" && (slices.Contains(v.Recent, change) || slices.ContainsFunc(v.Clients, func(l DecisionLast) bool { return l.Change == change }))
+}
+
+func (v *Decision) member(name string) *DecisionMember {
+	for i := range v.Members {
+		if v.Members[i].Name == name {
+			return &v.Members[i]
+		}
+	}
+	return nil
+}
+
+func (v *Decision) root(kind, id string) *PoolPart {
+	for i := range v.Roots {
+		if v.Roots[i].Kind == kind && v.Roots[i].ID == id {
+			return &v.Roots[i]
+		}
+	}
+	return nil
+}
+
+// check is what any value must be.
+func (v *Decision) check(name, group string) error {
+	if v.Format != decisionFormat || v.Name != name || v.Group != group || v.Version == 0 || len(v.Members) == 0 {
+		return decisionErr("the value is not one of register %s", name)
+	}
+	if v.Writer != "" && v.member(v.Writer) == nil {
+		return decisionErr("the writer %s is no member", v.Writer)
+	}
+	seen := map[string]bool{}
+	for i := range v.Roots {
+		p := &v.Roots[i]
+		if !p.valid() || seen[p.Kind+":"+p.ID] {
+			return decisionErr("root %d is malformed or there twice", i)
+		}
+		seen[p.Kind+":"+p.ID] = true
+	}
+	return nil
+}
+
+// ---- the proposer ---------------------------------------------------------------------
+
+// DecisionConfig is what a client needs to know: written by init, the same for every client of the register.
+type DecisionConfig struct {
+	Format  string           `json:"format"`
+	Name    string           `json:"name"`
+	Group   string           `json:"group"`
+	Members []DecisionMember `json:"members"`
+}
+
+// DecisionStats counts a client's work.
+type DecisionStats struct {
+	Rounds    int64 `json:"rounds"`    // prepares and accepts sent to all
+	Requests  int64 `json:"requests"`  // to single members
+	Answers   int64 `json:"answers"`   // that came back
+	Refusals  int64 `json:"refusals"`  // promises or acceptances refused for a greater ballot
+	Conflicts int64 `json:"conflicts"` // attempts begun again
+	Sent      int64 `json:"sent_bytes"`
+	Received  int64 `json:"received_bytes"`
+	Reads1    int64 `json:"one_round_reads"`   // ended after a round that wrote nothing
+	Changes1  int64 `json:"one_round_changes"` // went to accept at once
+}
+
+// DecisionClient proposes changes of one register.
+type DecisionClient struct {
+	cfg DecisionConfig
+	id  string // this proposer
+	// ask sends a request to member i; tests replace it.
+	ask func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error)
+
+	mu    sync.Mutex
+	seen  uint64 // the greatest ballot counter seen
+	stats DecisionStats
+	rng   *rand.Rand
+	// known is the last value this client saw decided, raw; fast, when set, the ballot that the majority which accepted it
+	// promised along with it: the next change of this client can go to accept at once.
+	known    json.RawMessage
+	knownSum string
+	knownAt  DecisionBallot
+	fast     *DecisionBallot
+}
+
+func (c *DecisionClient) Stats() DecisionStats { c.mu.Lock(); defer c.mu.Unlock(); return c.stats }
+
+func (c *DecisionClient) count(fn func(st *DecisionStats)) { c.mu.Lock(); fn(&c.stats); c.mu.Unlock() }
+
+// NewDecisionClient makes a proposer; base has the credentials, creds those of single endpoints.
+func NewDecisionClient(cfg DecisionConfig, base syncClientConfig, creds map[string]Credentials) (*DecisionClient, error) {
+	if err := cfg.check(); err != nil {
+		return nil, err
+	}
+	peers := make([]syncClientConfig, len(cfg.Members))
+	for i, m := range cfg.Members {
+		peers[i] = base
+		peers[i].Endpoint = m.Endpoint
+		if c, ok := creds[m.Endpoint]; ok {
+			peers[i].Creds = c
+		}
+	}
+	c := newDecisionClient(cfg)
+	c.ask = func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error) {
+		return decisionAsk(ctx, peers[i], req)
+	}
+	return c, nil
+}
+
+func newDecisionClient(cfg DecisionConfig) *DecisionClient {
+	var id [16]byte
+	cryptorand.Read(id[:])
+	return &DecisionClient{cfg: cfg, id: hex.EncodeToString(id[:]), rng: rand.New(rand.NewPCG(binary.LittleEndian.Uint64(id[:]), binary.LittleEndian.Uint64(id[8:])))}
+}
+
+func (cfg *DecisionConfig) check() error {
+	switch {
+	case cfg.Format != decisionFormat || !validDecisionName(cfg.Name):
+		return decisionErr("not a configuration of a register")
+	case len(cfg.Members) == 0 || len(cfg.Members) > decisionMembersMax:
+		return decisionErr("1 to %d members", decisionMembersMax)
+	case cfg.Group != decisionGroup(cfg.Name, cfg.Members):
+		return decisionErr("the group does not match the members")
+	}
+	names, ids := map[string]bool{}, map[string]bool{}
+	for _, m := range cfg.Members {
+		if !validBuildJob(m.Name) || m.Endpoint == "" || m.StoreID == "" || names[m.Name] || ids[m.StoreID] {
+			return decisionErr("member %q is malformed, or a name or store is there twice", m.Name)
+		}
+		names[m.Name], ids[m.StoreID] = true, true
+	}
+	return nil
+}
+
+func decisionAsk(ctx context.Context, cfg syncClientConfig, req DecisionRequest) (res DecisionReply, err error) {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return res, err
+	}
+	ctx, stop := context.WithTimeout(ctx, decisionAskTimeout)
+	defer stop()
+	resp, data, err := cfg.signAndDo(ctx, http.MethodPost, zeros3DecisionPath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return res, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return res, nativeError(resp, data)
+	}
+	return res, json.Unmarshal(data, &res)
+}
+
+// round sends req to every member and returns once enough of the answers said yes, or so many said no or failed that this
+// cannot come. Answers from a store that is not the member's are not counted. The value of an answer that names known is known.
+func (c *DecisionClient) round(ctx context.Context, req DecisionRequest, enough func(oks []DecisionReply) bool) (oks []DecisionReply, beaten DecisionBallot, err error) {
+	n := len(c.cfg.Members)
+	need := n/2 + 1
+	type answer struct {
+		res DecisionReply
+		err error
+	}
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	out := make(chan answer, n)
+	size := int64(len(req.Value) + 200)
+	c.mu.Lock()
+	known, sum := c.known, c.knownSum
+	c.mu.Unlock()
+	req.Known = sum
+	ask := c.ask // read once: answers that come after the round are dropped, not looked at
+	for i := range c.cfg.Members {
+		go func() {
+			res, err := ask(ctx, i, req)
+			if err == nil && res.StoreID != c.cfg.Members[i].StoreID {
+				err = decisionErr("%s answers as store %s, not %s", c.cfg.Members[i].Name, res.StoreID, c.cfg.Members[i].StoreID)
+			}
+			out <- answer{res, err}
+		}()
+	}
+	c.count(func(st *DecisionStats) { st.Rounds++; st.Requests += int64(n); st.Sent += size * int64(n) })
+	var errs []error
+	no := 0
+	for range n {
+		a := <-out
+		if a.err == nil {
+			c.count(func(st *DecisionStats) { st.Answers++; st.Received += int64(len(a.res.Value) + 200) })
+			if a.res.Value == nil && a.res.Sum != "" {
+				if a.res.Sum != sum {
+					a.err = decisionErr("an answer left out a value that is not known")
+				} else {
+					a.res.Value = known
+				}
+			}
+		}
+		switch {
+		case a.err != nil:
+			errs = append(errs, a.err)
+			no++
+		case a.res.OK:
+			oks = append(oks, a.res)
+		default:
+			c.count(func(st *DecisionStats) { st.Refusals++ })
+			if a.res.Promised.cmp(beaten) > 0 {
+				beaten = a.res.Promised
+			}
+			no++
+		}
+		if enough(oks) {
+			return oks, beaten, nil
+		}
+		if no > n-need {
+			break
+		}
+	}
+	if !beaten.zero() {
+		return oks, beaten, nil
+	}
+	for _, e := range errs {
+		if errors.Is(e, errDecisionGroup) {
+			return oks, beaten, e
+		}
+	}
+	return oks, beaten, fmt.Errorf("%w: %d of %d members answered: %w", errDecisionUnknown, n-len(errs), n, errors.Join(errs...))
+}
+
+func (c *DecisionClient) majority() func([]DecisionReply) bool {
+	return func(oks []DecisionReply) bool { return len(oks) > len(c.cfg.Members)/2 }
+}
+
+// alike finds the accepted ballot and value that most of oks have, and how many have them.
+func alike(oks []DecisionReply) (top DecisionBallot, raw json.RawMessage, n int) {
+	for _, r := range oks {
+		if r.Accepted.cmp(top) > 0 {
+			top, raw = r.Accepted, r.Value
+		}
+	}
+	for _, r := range oks {
+		if r.Accepted == top && bytes.Equal(r.Value, raw) {
+			n++
+		}
+	}
+	return top, raw, n
+}
+
+func (c *DecisionClient) ballot() DecisionBallot {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.seen++
+	return DecisionBallot{N: c.seen, By: c.id}
+}
+
+func (c *DecisionClient) saw(b DecisionBallot) {
+	c.mu.Lock()
+	c.seen = max(c.seen, b.N)
+	c.mu.Unlock()
+}
+
+// learn keeps raw, decided at b; with fast also the ballot that the deciding majority promised.
+func (c *DecisionClient) learn(raw json.RawMessage, b DecisionBallot, fast *DecisionBallot) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if raw == nil {
+		return
+	}
+	if !bytes.Equal(raw, c.known) {
+		sum := sha256.Sum256(raw)
+		c.known, c.knownSum = raw, hex.EncodeToString(sum[:])
+	}
+	c.knownAt, c.fast = b, fast
+	if fast != nil {
+		c.seen = max(c.seen, fast.N)
+	}
+}
+
+func (c *DecisionClient) pause(try int) time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return time.Duration(c.rng.Int64N(int64(time.Millisecond)<<min(try, 7) + 1)) // up to 128 ms: proposers that beat each other part
+}
+
+func (c *DecisionClient) parse(raw json.RawMessage) (*Decision, error) {
+	if raw == nil {
+		return nil, nil
+	}
+	cur := &Decision{}
+	if err := json.Unmarshal(raw, cur); err != nil {
+		return nil, decisionErr("the accepted value cannot be read: %v", err)
+	}
+	return cur, cur.check(c.cfg.Name, c.cfg.Group)
+}
+
+// accept sends value at b, with the next ballot to promise; ok once a majority accepted it.
+func (c *DecisionClient) accept(ctx context.Context, b DecisionBallot, value json.RawMessage) (ok bool, beaten DecisionBallot, err error) {
+	next := DecisionBallot{N: b.N + 1, By: b.By}
+	oks, beaten, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "accept", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b, Value: value, Next: next}, c.majority())
+	if err == nil && len(oks) > len(c.cfg.Members)/2 {
+		c.learn(value, b, &next)
+		return true, beaten, nil
+	}
+	c.mu.Lock()
+	c.fast = nil
+	c.mu.Unlock()
+	if err == nil {
+		c.saw(beaten)
+		err = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
+	}
+	return false, beaten, err
+}
+
+// Change applies fn to the register's value and makes the result its next value. fn gets nil for an empty register, and returns
+// nil to change nothing (a read). change names the change: if a value already has it, fn is not called again and that value is
+// returned. The error errDecisionUnknown means that it may yet have taken effect.
+//
+// Rounds: a read is one round when a majority answers alike, and writes nothing. A change by the client whose change was the
+// last one decided is one round (accept with the ballot promised then); otherwise prepare and accept.
+func (c *DecisionClient) Change(ctx context.Context, change string, fn func(cur *Decision) (*Decision, error)) (*Decision, error) {
+	var lastErr error
+	read := false
+	for try := 1; try <= decisionTries; try++ {
+		if try > 1 {
+			c.count(func(st *DecisionStats) { st.Conflicts++ })
+			select {
+			case <-ctx.Done():
+				return nil, cmp.Or(lastErr, ctx.Err())
+			case <-time.After(c.pause(try)):
+			}
+		}
+		c.mu.Lock()
+		fast, known := c.fast, c.known
+		c.mu.Unlock()
+		if fast != nil && !read {
+			cur, err := c.parse(known)
+			if err != nil {
+				return nil, err
+			}
+			if cur.has(change) {
+				return cur, nil // decided, and seen so by this client
+			}
+			next, err := fn(cur)
+			if err != nil {
+				return nil, err
+			}
+			if next != nil {
+				value, err := c.seal(cur, known, next, change)
+				if err != nil {
+					return nil, err
+				}
+				ok, _, err := c.accept(ctx, *fast, value)
+				if ok {
+					c.count(func(st *DecisionStats) { st.Changes1++ })
+					return next, nil
+				}
+				lastErr = err
+				if errors.Is(err, errDecisionGroup) {
+					return nil, err
+				}
+				continue
+			}
+			read = true // a read: what the client knows may be old
+		}
+		if try == 1 || read {
+			// Peek: a majority that has accepted the same ballot and value has decided it.
+			need := len(c.cfg.Members)/2 + 1
+			oks, _, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "peek", Name: c.cfg.Name, Group: c.cfg.Group},
+				func(oks []DecisionReply) bool { _, _, n := alike(oks); return n >= need })
+			if errors.Is(err, errDecisionGroup) {
+				return nil, err
+			}
+			if top, raw, n := alike(oks); err == nil && n >= need {
+				cur, err := c.parse(raw)
+				if err != nil {
+					return nil, err
+				}
+				if cur != nil && cur.has(change) {
+					c.count(func(st *DecisionStats) { st.Reads1++ })
+					return cur, nil
+				}
+				next, err := fn(cur)
+				if err != nil {
+					return nil, err
+				}
+				if next == nil { // a read, or a change that is nothing: decided as it is
+					c.learn(raw, top, nil)
+					c.count(func(st *DecisionStats) { st.Reads1++ })
+					return cur, nil
+				}
+				read = false
+			}
+		}
+		b := c.ballot()
+		oks, beaten, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "prepare", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b}, c.majority())
+		if err != nil {
+			if lastErr = err; errors.Is(err, errDecisionGroup) || ctx.Err() != nil {
+				return nil, err
+			}
+			continue
+		}
+		if len(oks) <= len(c.cfg.Members)/2 {
+			c.saw(beaten)
+			lastErr = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
+			continue
+		}
+		_, raw, _ := alike(oks)
+		cur, err := c.parse(raw)
+		if err != nil {
+			return nil, err
+		}
+		next := (*Decision)(nil)
+		if cur == nil || !cur.has(change) {
+			if next, err = fn(cur); err != nil {
+				return nil, err
+			}
+		}
+		value := raw
+		if next != nil {
+			if value, err = c.seal(cur, raw, next, change); err != nil {
+				return nil, err
+			}
+		} else if raw == nil {
+			return nil, nil // empty, and nothing to change
+		}
+		// Accept: the new value, or the current one again, so that it is decided before anyone is told of it.
+		ok, _, err := c.accept(ctx, b, value)
+		if ok {
+			if next != nil {
+				return next, nil
+			}
+			return cur, nil
+		}
+		if lastErr = err; errors.Is(err, errDecisionGroup) {
+			return nil, err
+		}
+	}
+	return nil, lastErr
+}
+
+// seal fills in what every value says of its place in the chain.
+func (c *DecisionClient) seal(cur *Decision, raw json.RawMessage, next *Decision, change string) (json.RawMessage, error) {
+	next.Format, next.Name, next.Group, next.Time = decisionFormat, c.cfg.Name, c.cfg.Group, time.Now().UTC()
+	next.Version, next.Previous, next.Recent, next.Clients = 1, "", nil, nil
+	if cur != nil {
+		sum := sha256.Sum256(raw)
+		next.Version, next.Previous, next.Recent = cur.Version+1, hex.EncodeToString(sum[:]), slices.Clone(cur.Recent)
+		next.Clients = slices.DeleteFunc(slices.Clone(cur.Clients), func(l DecisionLast) bool { return l.By == c.id })
+	}
+	if change != "" {
+		next.Recent = append(next.Recent, change)
+		next.Recent = next.Recent[max(0, len(next.Recent)-decisionRecent):]
+		next.Clients = append(next.Clients, DecisionLast{By: c.id, Change: change})
+		next.Clients = next.Clients[max(0, len(next.Clients)-decisionClients):]
+	}
+	if err := next.check(c.cfg.Name, c.cfg.Group); err != nil {
+		return nil, err
+	}
+	b, err := json.Marshal(next)
+	if err == nil && len(b) > decisionValueMax {
+		err = decisionErr("the value would have %d bytes, more than %d", len(b), decisionValueMax)
+	}
+	return b, err
+}
+
+// Read returns the decided value: linearizable, one round if it is decided at a majority already.
+func (c *DecisionClient) Read(ctx context.Context) (*Decision, error) {
+	return c.Change(ctx, "", func(*Decision) (*Decision, error) { return nil, nil })
+}
+
+// Init makes the first value: the members, no writer.
+func (c *DecisionClient) Init(ctx context.Context) (*Decision, error) {
+	return c.Change(ctx, "init-"+newUUIDv7(), func(cur *Decision) (*Decision, error) {
+		if cur != nil {
+			return nil, decisionErr("register %s exists (version %d)", c.cfg.Name, cur.Version)
+		}
+		return &Decision{Members: c.cfg.Members}, nil
+	})
+}
+
+// Take makes member writer the writer of the next epoch. holds reports whether the member has all committed roots.
+func (c *DecisionClient) Take(ctx context.Context, writer, change string, holds func(m *DecisionMember, roots []PoolPart) error) (*Decision, error) {
+	return c.Change(ctx, change, func(cur *Decision) (*Decision, error) {
+		if cur == nil {
+			return nil, decisionErr("register %s is empty: init it", c.cfg.Name)
+		}
+		m := cur.member(writer)
+		if m == nil {
+			return nil, decisionErr("%s is no member", writer)
+		}
+		if holds != nil {
+			if err := holds(m, cur.Roots); err != nil {
+				return nil, fmt.Errorf("%w: %s cannot be the writer: %w", errDecisionFenced, writer, err)
+			}
+		}
+		next := *cur
+		next.Epoch, next.Writer = cur.Epoch+1, writer
+		return &next, nil
+	})
+}
+
+// Commit names newer generations, for the writer of epoch only.
+func (c *DecisionClient) Commit(ctx context.Context, writer string, epoch uint64, parts []PoolPart, change string) (*Decision, error) {
+	for i := range parts {
+		if !parts[i].valid() {
+			return nil, decisionErr("part %d is malformed", i)
+		}
+	}
+	return c.Change(ctx, change, func(cur *Decision) (*Decision, error) {
+		if cur == nil {
+			return nil, decisionErr("register %s is empty: init it", c.cfg.Name)
+		}
+		if cur.Writer != writer || cur.Epoch != epoch {
+			return nil, fmt.Errorf("%w: the writer is %q at epoch %d, not %q at %d", errDecisionFenced, cur.Writer, cur.Epoch, writer, epoch)
+		}
+		next := *cur
+		next.Roots = slices.Clone(cur.Roots)
+		for _, p := range parts {
+			if old := next.root(p.Kind, p.ID); old == nil {
+				next.Roots = append(next.Roots, p)
+			} else if p.Kind != "snapshot" && p.Generation < old.Generation {
+				return nil, decisionErr("%s is older than the committed generation %d", p, old.Generation)
+			} else {
+				*old = p
+			}
+		}
+		if len(next.Roots) > decisionRootsMax {
+			return nil, decisionErr("more than %d roots", decisionRootsMax)
+		}
+		return &next, nil
+	})
+}
+
+// ---- the command ----------------------------------------------------------------------
+
+const decideUsage = `usage: zeros3 decide init   -config FILE -name NAME [-credentials FILE] MEMBER=URL...
+       zeros3 decide read   -config FILE
+       zeros3 decide status -config FILE
+       zeros3 decide take   -config FILE -writer MEMBER [-change ID]
+       zeros3 decide commit -config FILE -writer MEMBER -epoch N [-copies K] [-change ID] KIND:ID[@GENERATION]...
+
+A register of committed generations that a majority of fixed members agrees on (section 16zl2). init asks every member for its
+store ID and writes the configuration that every client uses. take makes a member the writer of the next epoch once it holds
+every committed root. commit names generations of the writer's store (KIND is volume, tree or snapshot; without @ the head),
+refused unless the writer and epoch are the current ones; with -copies K once K members hold each under its commitment.`
+
+func runDecide(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, decideUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("decide "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), decideUsage) }
+	config, name, creds := f.String("config", "", ""), f.String("name", "", ""), f.String("credentials", "", "")
+	accessKey, secretKey := f.String("access-key", defaultAccessKeyID, ""), f.String("secret-key", defaultSecretAccessKey, "")
+	region := f.String("region", defaultRegion, "")
+	writer, epoch, copies, change := f.String("writer", "", ""), f.Uint64("epoch", 0, ""), f.Int("copies", 0, ""), f.String("change", "", "")
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	if *config == "" {
+		usage()
+	}
+	base := syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	res, err := func() (any, error) {
+		var cm map[string]Credentials
+		var err error
+		if *creds != "" {
+			if cm, err = readPoolCredentials(*creds); err != nil {
+				return nil, err
+			}
+		}
+		if *change == "" {
+			*change = newUUIDv7()
+		}
+		ctx := context.Background()
+		if cmd == "init" {
+			if *name == "" || f.NArg() == 0 {
+				usage()
+			}
+			cfg, err := decisionConfigure(*name, f.Args(), base, cm)
+			if err != nil {
+				return nil, err
+			}
+			c, err := NewDecisionClient(cfg, base, cm)
+			if err != nil {
+				return nil, err
+			}
+			b, _ := json.MarshalIndent(cfg, "", "  ")
+			if err := writeFileDurable(filepath.Dir(*config), *config, append(b, '\n')); err != nil {
+				return nil, err
+			}
+			return c.Init(ctx)
+		}
+		b, err := os.ReadFile(*config)
+		if err != nil {
+			return nil, err
+		}
+		var cfg DecisionConfig
+		if err := volJSON(b, &cfg); err != nil {
+			return nil, err
+		}
+		c, err := NewDecisionClient(cfg, base, cm)
+		if err != nil {
+			return nil, err
+		}
+		peer := func(m *DecisionMember) syncClientConfig {
+			x := base
+			x.Endpoint = m.Endpoint
+			if k, ok := cm[m.Endpoint]; ok {
+				x.Creds = k
+			}
+			return x
+		}
+		switch cmd {
+		case "read":
+			return c.Read(ctx)
+		case "status":
+			var out []DecisionReply
+			for i := range cfg.Members {
+				r, err := c.ask(ctx, i, DecisionRequest{Version: decisionVersion, Op: "state", Name: cfg.Name, Group: cfg.Group})
+				if err != nil {
+					r = DecisionReply{StoreID: "unreachable: " + err.Error()}
+				}
+				out = append(out, r)
+			}
+			return out, nil
+		case "take":
+			if *writer == "" {
+				usage()
+			}
+			return c.Take(ctx, *writer, *change, func(m *DecisionMember, roots []PoolPart) error { return decisionHolds(peer(m), m, roots) })
+		case "commit":
+			if *writer == "" || *epoch == 0 || f.NArg() == 0 {
+				usage()
+			}
+			cur, err := c.Read(ctx)
+			if err != nil {
+				return nil, err
+			}
+			if cur == nil {
+				return nil, decisionErr("register %s is empty: init it", cfg.Name)
+			}
+			m := cur.member(*writer)
+			if m == nil {
+				return nil, decisionErr("%s is no member", *writer)
+			}
+			parts, err := decisionParts(peer(m), f.Args())
+			if err != nil {
+				return nil, err
+			}
+			if *copies > 0 {
+				held := map[string]int{}
+				for i := range cur.Members {
+					if decisionHolds(peer(&cur.Members[i]), &cur.Members[i], parts) == nil {
+						held["all"]++
+					}
+				}
+				if held["all"] < *copies {
+					return nil, fmt.Errorf("%w: %d members hold every part, %d wanted", errDecisionFenced, held["all"], *copies)
+				}
+			}
+			return c.Commit(ctx, *writer, *epoch, parts, *change)
+		}
+		usage()
+		return nil, nil
+	}()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "zeros3 decide:", err)
+		os.Exit(1)
+	}
+	b, _ := json.MarshalIndent(res, "", "  ")
+	fmt.Println(string(b))
+}
+
+// decisionConfigure asks every member for its store.
+func decisionConfigure(name string, args []string, base syncClientConfig, creds map[string]Credentials) (DecisionConfig, error) {
+	cfg := DecisionConfig{Format: decisionFormat, Name: name}
+	for _, a := range args {
+		n, url, ok := strings.Cut(a, "=")
+		if !ok || !validBuildJob(n) || url == "" {
+			return cfg, decisionErr("%q is not MEMBER=URL", a)
+		}
+		x := base
+		x.Endpoint = strings.TrimRight(url, "/")
+		if k, ok := creds[x.Endpoint]; ok {
+			x.Creds = k
+		}
+		g, err := poolGreet(x, "")
+		if err != nil {
+			return cfg, fmt.Errorf("member %s: %w", n, err)
+		}
+		cfg.Members = append(cfg.Members, DecisionMember{Name: n, Endpoint: x.Endpoint, StoreID: g.StoreID})
+	}
+	cfg.Group = decisionGroup(name, cfg.Members)
+	return cfg, cfg.check()
+}
+
+// decisionHolds reports whether a member's store has all parts under their commitments.
+func decisionHolds(cfg syncClientConfig, m *DecisionMember, parts []PoolPart) error {
+	if len(parts) == 0 {
+		return nil
+	}
+	res, err := poolAsk(cfg, PoolRequest{Op: "look", Parts: parts})
+	if err == nil && res.StoreID != m.StoreID {
+		err = decisionErr("%s answers as store %s", m.Name, res.StoreID)
+	}
+	if err != nil {
+		return err
+	}
+	for i, st := range res.States {
+		if st != "held" {
+			return fmt.Errorf("%s is %s there", parts[i], st)
+		}
+	}
+	return nil
+}
+
+// decisionParts resolves KIND:ID[@GEN] at a server to parts with commitments.
+func decisionParts(cfg syncClientConfig, args []string) ([]PoolPart, error) {
+	var out []PoolPart
+	for _, a := range args {
+		kind, rest, _ := strings.Cut(a, ":")
+		id, at, _ := strings.Cut(rest, "@")
+		p := PoolPart{Kind: kind, ID: id}
+		switch kind {
+		case "volume", "tree":
+			gen := uint64(0)
+			if at != "" {
+				g, err := strconv.ParseUint(at, 10, 64)
+				if err != nil || g == 0 {
+					return nil, decisionErr("%q: a generation is a number from 1", a)
+				}
+				gen = g
+			}
+			q := url.Values{kind: {id}}
+			if gen > 0 {
+				q.Set("generation", strconv.FormatUint(gen, 10))
+			}
+			raw, err := rootCall(cfg, http.MethodGet, q, nil, nil)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", a, err)
+			}
+			r, err := parseTypedRoot(raw)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", a, err)
+			}
+			p.Generation, p.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+		case "snapshot":
+			frame, err := rootSnapCall(cfg, http.MethodGet, url.Values{"snapshot": {id}}, nil, nil)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", a, err)
+			}
+			sum := sha256.Sum256(frame)
+			p.Commitment = hex.EncodeToString(sum[:])
+		default:
+			return nil, decisionErr("%q: a kind is volume, tree or snapshot", a)
+		}
+		if !p.valid() {
+			return nil, decisionErr("%q is not KIND:UUID[@GENERATION]", a)
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+// =============================================================================
 // 16zl3. Followers: a bucket that a second server serves at the source's generations (`zeros3 follow`, DF230)
 //
 // A replica (section 16zl) keeps captures; a view (16zx2) keeps one cut on the server that has it. Neither lets a second
@@ -278070,6 +279270,12 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 // single operations. A copied or moved object is the same version under another name: it keeps its manifest, and with it ETag,
 // metadata and Last-Modified. So nothing is read or written for it but a row of the namespace, whatever its size.
 //
+// Buckets that keep versions for S3 clients (section 16zs, DF228) get what the single operations leave: what a row replaces
+// is archived as the version it was (its manifest's UUID), a removal (delete, the source of a move) leaves a delete marker in a
+// row of its own, and a copied, moved or restored object gets a manifest of its own, as CopyObject does, so that a version ID
+// names one version of one key. Such rows are ordinary records within the parts: no format changes, and replay makes the same
+// history. Version conditions and IDs in the reply are those S3 clients use.
+//
 // Record. A transaction is one or more consecutive journal frames of type 14, its parts:
 //
 //	"ZJT1", UUID, time (seconds, nanoseconds), index of the part, number of parts, index of its first row,
@@ -278470,6 +279676,29 @@ func (w *transactionWriter) room() {
 	}
 }
 
+// addMarker appends the delete marker of ck, a key that a row before removed: the row of an object that was never current, as a
+// delete in a bucket with versions leaves it (section 16zs).
+func (w *transactionWriter) addMarker(ck string, marker *objectEntry) (part int, err error) {
+	bucket, key, _ := strings.Cut(ck, "\x00")
+	w.room()
+	part = len(w.bodies) - 1
+	from := len(w.bodies[part])
+	p := w.archived(marker, w.n, historyReasonDeleted)
+	p.VersionID = marker.manifestUUID
+	data, err := json.Marshal(journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *p})
+	if err != nil {
+		return 0, err
+	}
+	b := binary.AppendUvarint(append(w.bodies[part], transactionRowRaw, recordTypeDeleteObjectRootV2), uint64(len(data)))
+	w.bodies[part] = append(b, data...)
+	w.set = nil
+	w.n++
+	if w.bytes += len(w.bodies[part]) - from; w.bytes > transactionMaxFrames {
+		return 0, fmt.Errorf("%w: its record would pass %d bytes", errTransaction, transactionMaxFrames)
+	}
+	return part, nil
+}
+
 // addRoot appends the row of a root that the transaction publishes.
 func (w *transactionWriter) addRoot(r rootTxnRow) {
 	w.room()
@@ -278483,14 +279712,17 @@ func (w *transactionWriter) addRoot(r rootTxnRow) {
 
 // add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
 // transactionVersion of the row's index. It returns the part that holds the row.
-func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
+//
+// version, if not empty, is the ID that old is archived under, as in a bucket that keeps versions for S3 clients (section 16zs):
+// the row is an ordinary record then, which holds it.
+func (w *transactionWriter) add(ck string, set, old *objectEntry, reason, version string) (part int, err error) {
 	bucket, key, _ := strings.Cut(ck, "\x00")
 	w.room()
 	part = len(w.bodies) - 1
 	b := w.bodies[part]
 	from := len(b)
 	op, setRoot, oldRoot := byte(0), []byte(nil), []byte(nil)
-	compact := utf8.ValidString(bucket) && utf8.ValidString(key)
+	compact := utf8.ValidString(bucket) && utf8.ValidString(key) && version == ""
 	if set != nil {
 		op, setRoot = transactionRowSet, transactionRoot(set)
 		compact = compact && setRoot != nil
@@ -278524,7 +279756,9 @@ func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string)
 		var v any
 		var prev *journalArchivedVersionPayload
 		if old != nil {
-			prev = w.archived(old, w.n, reason)
+			if prev = w.archived(old, w.n, reason); version != "" {
+				prev.VersionID = version
+			}
 		}
 		if set == nil {
 			typ, v = recordTypeDeleteObjectRootV2, journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *prev}
@@ -278622,14 +279856,15 @@ type TransactionChange struct {
 
 // TransactionResult is the reply.
 type TransactionResult struct {
-	Transaction string              `json:"transaction,omitempty"` // its UUID; none if nothing had to change
-	Written     int64               `json:"written"`               // keys that got another object
-	Removed     int64               `json:"removed"`               // keys that are gone
-	Unchanged   int64               `json:"unchanged,omitempty"`   // keys that had the object already
-	Bytes       int64               `json:"bytes"`                 // of the objects written
-	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
-	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
-	Tables      []TableCommit       `json:"tables,omitempty"`      // what changes of tables did, by the tables' IDs
+	Transaction string              `json:"transaction,omitempty"`    // its UUID; none if nothing had to change
+	Written     int64               `json:"written"`                  // keys that got another object
+	Removed     int64               `json:"removed"`                  // keys that are gone
+	Unchanged   int64               `json:"unchanged,omitempty"`      // keys that had the object already
+	Markers     int64               `json:"delete_markers,omitempty"` // left by removals in buckets with versions (section 16zs)
+	Bytes       int64               `json:"bytes"`                    // of the objects written
+	Objects     []TransactionObject `json:"objects,omitempty"`        // those put, in order
+	Roots       []TransactionRooted `json:"roots,omitempty"`          // the generations made, in order
+	Tables      []TableCommit       `json:"tables,omitempty"`         // what changes of tables did, by the tables' IDs
 	DryRun      bool                `json:"dry_run,omitempty"`
 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
 }
@@ -279226,6 +280461,9 @@ type transactionItem struct {
 	set  *objectEntry // a copy of its own
 	hist *histPending
 	part int
+	// In a bucket with versions: the delete marker that a removal leaves, in a row of its own.
+	mark     *histPending
+	markPart int
 }
 
 func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPut, res *TransactionResult) (err error) {
@@ -279276,15 +280514,18 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 	}
 	w.head.txn, _ = nsParseUUID(id)
 	items := make([]transactionItem, 0, min(len(p.order)+len(p.gone), transactionMaxRows))
+	fresh := map[string]bool{} // manifests of the objects put
+	for _, x := range puts {
+		if x != nil {
+			fresh[x.e.manifestUUID] = true
+		}
+	}
 	add := func(k *transactionKey) error {
 		bucket, key, _ := strings.Cut(k.ck, "\x00")
 		if len(s.restoring) > 0 || s.followAny() {
 			if err := s.scopeClosed(bucket, key); err != nil {
 				return err
 			}
-		}
-		if s.keepsVersions(bucket) { // its rows cannot hold version IDs, nor deletes their markers
-			return txnErr("bucket %s keeps versions for S3 clients: change its objects one by one", bucket)
 		}
 		if len(items) >= transactionMaxRows {
 			return txnErr("more than %d objects would change", transactionMaxRows)
@@ -279294,7 +280535,30 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		if k.set == nil {
 			reason = historyReasonDeleted
 		}
-		part, err := w.add(k.ck, k.set, k.cur, reason)
+		// In a bucket with versions what a row replaces is archived as the version it was, and a removal leaves a marker
+		// (section 16zs): as the single operations do, in the transaction's rows.
+		versions := s.keepsVersions(bucket)
+		version := ""
+		if versions && k.set != nil && !fresh[k.set.manifestUUID] { // copied, moved, restored: a version of its own, as after a copy
+			var err error
+			if k.set, err = s.txnOwnVersion(k.set); err != nil {
+				return err
+			}
+		}
+		var prior []*historyVersionEntry
+		if k.cur != nil {
+			s.mu.Lock()
+			var err error
+			prior, err = s.histFindCK(k.ck)
+			s.mu.Unlock()
+			if err != nil {
+				return err
+			}
+			if versions && versionIndex(prior, k.cur.manifestUUID, false) < 0 {
+				version = k.cur.manifestUUID
+			}
+		}
+		part, err := w.add(k.ck, k.set, k.cur, reason, version)
 		if err != nil {
 			return err
 		}
@@ -279308,16 +280572,26 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 			res.Removed++
 		}
 		if old := k.cur; old != nil {
-			s.mu.Lock()
-			prior, err := s.histFindCK(k.ck)
-			s.mu.Unlock()
+			v := transactionVersion(w.head.txn, i)
+			e := &historyVersionEntry{versionID: cmp.Or(version, string(nsAppendUUID(nil, v[:]))), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
+				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
+			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
+		}
+		if versions && k.set == nil {
+			marker, err := s.txnMarker(req)
 			if err != nil {
 				return err
 			}
-			v := transactionVersion(w.head.txn, i)
-			e := &historyVersionEntry{versionID: string(nsAppendUUID(nil, v[:])), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
-				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
-			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
+			if it.markPart, err = w.addMarker(k.ck, marker); err != nil {
+				return err
+			}
+			e := versionEntryOf(marker, now)
+			list := prior
+			if it.hist != nil {
+				list = it.hist.list
+			}
+			it.mark = &histPending{ck: k.ck, e: e, list: append(slices.Clip(list), e)}
+			res.Markers++
 		}
 		items = append(items, it)
 		return nil
@@ -279418,6 +280692,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		bucket, _, _ := strings.Cut(it.key.ck, "\x00")
 		s.objSetCK(bucket, it.key.ck, it.set, it.key.cur != nil)
 		it.hist.apply(s, seq)
+		it.mark.apply(s, first+uint64(it.markPart))
 	}
 	s.superseded.add(w.head.receiptEntry())
 	s.txnRows.Add(int64(len(items)))
@@ -280630,6 +281905,44 @@ var (
 	errNoMarker     = errors.New("versions: the bucket keeps versions, and the delete brought no marker")
 	errDeleteMarker = errors.New("the version is a delete marker")
 )
+
+// txnOwnVersion gives an object that a transaction copies into a bucket with versions a manifest of its own, whose UUID is its
+// version ID there, as CopyObject does; the content is shared. Unused, it is collected as any.
+func (s *Store) txnOwnVersion(e *objectEntry) (*objectEntry, error) {
+	man, err := s.readVerifiedManifest(e.manifestUUID, e.manifestSHA256)
+	if err != nil {
+		return nil, err
+	}
+	man.ManifestUUID = newUUIDv7()
+	man.VersionID, man.CreatedAt = man.ManifestUUID, time.Now().UTC()
+	id, sum, err := s.publishManifest(man)
+	if err != nil {
+		return nil, err
+	}
+	x := *e
+	x.manifestUUID, x.manifestSHA256 = id, sum
+	return &x, nil
+}
+
+// txnMarker makes the manifest of a delete marker that a transaction leaves. Unused, it is collected as any.
+func (s *Store) txnMarker(req *TransactionRequest) (*objectEntry, error) {
+	empty := md5.Sum(nil) //nolint:gosec // an S3 ETag
+	man := buildManifestV1FromRefs(nil, 0, sha256.Sum256(nil), hex.EncodeToString(empty[:]), versionMarkerType, nil)
+	if req.op != nil {
+		req.op.stamp(&man, operationRoot)
+	}
+	id, sum, err := s.publishManifest(man)
+	if err != nil {
+		return nil, err
+	}
+	return &objectEntry{manifestUUID: id, manifestSHA256: sum, etag: man.ETag, contentType: man.ContentType}, nil
+}
+
+// versionEntryOf is the history row of a marker, as replay makes it of its record.
+func versionEntryOf(e *objectEntry, at time.Time) *historyVersionEntry {
+	return &historyVersionEntry{versionID: e.manifestUUID, manifestUUID: e.manifestUUID, manifestSHA256: e.manifestSHA256, size: e.size,
+		etag: e.etag, contentType: e.contentType, archivedAt: at, reason: historyReasonDeleted}
+}
 
 // versionShown reports whether a retained row is a version for S3 clients.
 func versionShown(e *historyVersionEntry) bool { return e.versionID == e.manifestUUID }
@@ -292520,6 +293833,21 @@ func hostBootID() []byte {
 // It always gets the number expect+1, so that an object of the same transaction can name it. A condition on a tree or volume
 // names a head that must not move, without changing it.
 //
+// Roots in use (DF228). A volume open in a session, and a tree mounted for writing, take part through their writer, which the
+// transaction holds for its whole course: the session's edits, flushes and checkpoints wait (reads go on), the mount's kernel
+// requests wait. The next generation is the state that its clients were told of, every edit that returned, flushed or not,
+// and the transaction's operations over it; so expect is the head, and the number is expect+1 as always. Before the decision
+// a volume's flush log for the new generation is made, with the session's sequence: after a crash a client that reopens finds
+// its edits counted in the generation and sends none again. Afterwards the session and the mount go on from the new generation,
+// which is not one of their own (nothing removes it when it is superseded), and the kernel is told to forget the names and
+// inodes that operations touched. A transaction that does not take effect leaves both as they were, edits not yet committed
+// included (the mount's working state is saved before and put back). If nobody knows what became of it, the session fails and
+// the mount answers EIO, until the next open. Refused: from over a session with edits after its head (they would be lost), and
+// from or merge into a mounted tree (its processes hold files that would be replaced under them).
+//
+// Grouped journal frames (J2) take part since DF228: recovery reads the grouped chain for the transaction's rows from its genesis,
+// since an intent knows where the journal ended, and a boundary there needs the sequence that a group's footer holds.
+//
 // Steps, and what a crash leaves after each:
 //  1. Every participant is opened as its only writer, in the order of kinds and IDs, and a stale expectation ends the
 //     request before anything is stored. Then content, map nodes and roots are stored, without a lock on anything else.
@@ -292845,9 +294173,22 @@ type rootPart struct {
 
 	vol  *VolumeWriter
 	tree *FileTree
-	src  *bundleRoot     // of from
-	rd   *FileTreeReader // its reader, of a tree
-	free func() error
+	src  *bundleRoot // of from
+
+	// sess is the volume's session, held while the transaction runs; its writer is vol. log is the flush log of the new
+	// generation, made before the decision, so that what the session's edits were numbered survives a crash after it.
+	sess    *VolumeSession
+	sessLog *volLog
+	// mount holds the tree's writer, tree; the transaction holds mount's gate, so no request of the kernel is at work.
+	// saved is the working state before, for a transaction that does not take effect; touched what the kernel must forget.
+	mount   *Mount
+	saved   *ftSaved
+	touched [][2]uint64 // (directory, inode) of every name an operation concerns, with names in names
+	names   []string
+	resumed bool            // the session goes on from the new generation
+	doubt   error           // of the transaction, when it ends
+	rd      *FileTreeReader // its reader, of a tree
+	free    func() error
 
 	next  *bundleRoot
 	tmp   string // the staged file of next
@@ -292862,6 +294203,13 @@ func (p *rootPart) path() string { return p.s.rootPath(p.kind, p.id, p.next.gen)
 func (p *rootPart) stage(tmp string, err error, next *bundleRoot, named func()) error {
 	if err != nil {
 		return err
+	}
+	if p.mount != nil { // a published generation, not one the mount made on its way
+		t, gen, own := p.tree, next.gen, named
+		named = func() {
+			own()
+			delete(t.own, gen)
+		}
 	}
 	p.tmp, p.next, p.named = tmp, next, named
 	p.made = p.head == nil
@@ -292881,7 +294229,24 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			return err
 		}
 	}
-	if p.kind == fileTreeKind {
+	if p.kind == fileTreeKind && !q.Create {
+		if m := s.treeTxnMount(p.id); m != nil {
+			m.gate.Lock()
+			if m.ended || m.w == nil {
+				m.gate.Unlock()
+			} else {
+				p.mount, p.tree, p.saved = m, m.w, m.w.save()
+				r := p.tree.Head()
+				p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+				if q.From != nil {
+					return fmt.Errorf("%w: tree %s is mounted for writing; it takes operations, not the content of another generation", errVolumeBusy, p.id)
+				}
+			}
+		}
+	}
+	if p.kind == fileTreeKind && p.mount != nil {
+		// the mount's writer
+	} else if p.kind == fileTreeKind {
 		p.tree, err = composeWriter(ctx, func() bool { return s.treeMounted(p.id) }, func() (*FileTree, error) {
 			if q.Create {
 				return s.fileTreeNewOnly(p.id)
@@ -292893,34 +294258,48 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
 		}
 	} else {
-		p.vol, err = composeWriter(ctx, func() bool { return s.volHandles.writerOf(p.id) != "" }, func() (*VolumeWriter, error) {
-			if !q.Create {
-				return s.VolumeOpenWriter(p.id, q.Expect)
+		if !q.Create {
+			if d := s.volTxnSession(p.id); d != nil {
+				if err := d.hold(); err == nil {
+					d.mu.RLock()
+					h := d.head
+					d.mu.RUnlock()
+					p.sess, p.vol, p.head = d, d.w, &bundleRoot{volumeKind, h.Volume, h.Gen, h.commit, h, nil}
+				} else if !errors.Is(err, errVolumeClosed) {
+					return err
+				}
 			}
-			geo, err := VolumeGeometry{}.geo()
-			size := q.Size
-			if p.src != nil {
-				geo, size = p.src.vol.geo, p.src.vol.Size
+		}
+		if p.sess == nil {
+			p.vol, err = composeWriter(ctx, func() bool { return s.volHandles.writerOf(p.id) != "" }, func() (*VolumeWriter, error) {
+				if !q.Create {
+					return s.VolumeOpenWriter(p.id, q.Expect)
+				}
+				geo, err := VolumeGeometry{}.geo()
+				size := q.Size
+				if p.src != nil {
+					geo, size = p.src.vol.geo, p.src.vol.Size
+				}
+				if err == nil && size > volMaxSize {
+					err = fmt.Errorf("%w: a volume of %d bytes", errVolumeArgument, size)
+				}
+				if err != nil {
+					return nil, err
+				}
+				w, err := s.volWriter(&VolumeRoot{Volume: p.id, Size: size, geo: geo}, 0)
+				if err != nil {
+					return nil, err
+				}
+				if _, err = s.VolumeRootAt(p.id, 0); !errors.Is(err, errNoSuchVolume) { // looked at as its only writer
+					w.Close()
+					return nil, cmp.Or(err, fmt.Errorf("%w: volume %s exists", errVolumeConflict, p.id))
+				}
+				return w, nil
+			})
+			if err == nil && !q.Create {
+				r := p.vol.Head()
+				p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
 			}
-			if err == nil && size > volMaxSize {
-				err = fmt.Errorf("%w: a volume of %d bytes", errVolumeArgument, size)
-			}
-			if err != nil {
-				return nil, err
-			}
-			w, err := s.volWriter(&VolumeRoot{Volume: p.id, Size: size, geo: geo}, 0)
-			if err != nil {
-				return nil, err
-			}
-			if _, err = s.VolumeRootAt(p.id, 0); !errors.Is(err, errNoSuchVolume) { // looked at as its only writer
-				w.Close()
-				return nil, cmp.Or(err, fmt.Errorf("%w: volume %s exists", errVolumeConflict, p.id))
-			}
-			return w, nil
-		})
-		if err == nil && !q.Create {
-			r := p.vol.Head()
-			p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
 		}
 	}
 	if err != nil || p.head == nil {
@@ -292936,11 +294315,185 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 		if p.src.vol.geo != p.head.vol.geo {
 			return fmt.Errorf("%w: volume %s has other blocks than %s", errVolumeArgument, p.src.id, p.id)
 		}
-		if p.vol.logged > 0 {
+		if p.sess == nil && p.vol.logged > 0 {
 			return fmt.Errorf("%w: volume %s has flushed edits after generation %d, which would be lost: publish them first", errVolumeConflict, p.id, p.head.gen)
+		}
+		if p.sess != nil && p.sess.a.edited { // held: the layer stays as it is
+			return fmt.Errorf("%w: volume %s has edits of its session after generation %d, which from would replace: publish them first", errVolumeConflict, p.id, p.head.gen)
 		}
 	}
 	return nil
+}
+
+// treeTxnMount returns the writable mount of a tree, if any.
+func (s *Store) treeTxnMount(id string) *Mount {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if t := s.vols.trees[id]; t != nil && t.own != nil {
+		return t.mount
+	}
+	return nil
+}
+
+// look notes, for a mounted tree, the directory and inode of every name the operations concern, before and after them: the
+// kernel has been told that nothing else changes the tree, and must forget those.
+func (p *rootPart) look() {
+	t := p.tree
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	for i := range p.q.Do {
+		op := &p.q.Do[i]
+		for _, path := range []string{op.Path, string(op.PathRaw), op.To, string(op.ToRaw)} {
+			if path == "" {
+				continue
+			}
+			dir, name := path, ""
+			if j := strings.LastIndexByte(strings.TrimRight(path, "/"), '/'); j >= 0 {
+				dir, name = path[:j], strings.TrimRight(path, "/")[j+1:]
+			} else {
+				dir, name = "", strings.TrimRight(path, "/")
+			}
+			d, _, err := t.st.lookup("look", cmp.Or(dir, "/"))
+			if err != nil {
+				continue
+			}
+			ino, _, _ := t.st.lookup("look", path)
+			p.touched, p.names = append(p.touched, [2]uint64{d, ino}), append(p.names, name)
+		}
+	}
+}
+
+// forget tells the kernel of a mount that the names and inodes a transaction changed are no longer what it keeps. It runs
+// after the mount's requests go on: the kernel may wait for one of them while it forgets.
+func (p *rootPart) forget() {
+	m := p.mount
+	if m.fd <= 0 {
+		return // not attached to a kernel
+	}
+	const invalInode, invalEntry = 2, 3
+	done := map[uint64]bool{}
+	for i, x := range p.touched {
+		if name := p.names[i]; name != "" && len(name) < 256 {
+			out := make(fuseOut, 0, fuseOutHeader+16+len(name)+1)
+			out.u32(uint32(fuseOutHeader+16+len(name)+1), invalEntry)
+			out.u64(0, x[0])
+			out.u32(uint32(len(name)), 0)
+			out = append(append(out, name...), 0)
+			syscall.Write(m.fd, out) // refused for what the kernel does not know: nothing to forget
+		}
+		for _, ino := range []uint64{x[0], x[1]} {
+			if ino != 0 && !done[ino] {
+				done[ino] = true
+				out := make(fuseOut, 0, fuseOutHeader+24)
+				out.u32(uint32(fuseOutHeader+24), invalInode)
+				out.u64(0, ino, 0, 0)
+				syscall.Write(m.fd, out)
+			}
+		}
+	}
+}
+
+// ftSaved is a writer's working state, to go back to.
+type ftSaved struct {
+	t     FileTree // the fields below mu, shallow
+	delta *ftRows
+	open  map[uint64]*ftOpenFile // by inode: the same files, which handles point to
+	was   map[*ftOpenFile]ftOpenFile
+	segs  map[*ftOpenFile][]ftSeg
+	own   map[uint64]bool
+}
+
+// save copies the working state of t; what an operation changes in place is copied deeply. The caller keeps t from changing.
+func (t *FileTree) save() *ftSaved {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	x := &ftSaved{open: maps.Clone(t.st.open), was: map[*ftOpenFile]ftOpenFile{}, segs: map[*ftOpenFile][]ftSeg{}}
+	x.t.st, x.t.head, x.t.refs, x.t.folded, x.t.counts, x.t.nextIno = t.st, t.head, slices.Clone(t.refs), t.folded, t.counts, t.nextIno
+	x.t.woven, x.t.meta, x.t.dead, x.t.staged, x.t.listed, x.t.stats = t.woven, t.meta, t.dead, t.staged, t.listed, t.stats
+	x.t.broken, x.t.from, x.t.took, x.t.clean = t.broken, t.from, t.took, t.clean
+	x.t.capRefs, x.t.capSums = slices.Clone(t.capRefs), slices.Clone(t.capSums)
+	x.t.st.view.runs = slices.Clone(t.st.view.runs)
+	if d := t.st.view.delta; d != nil {
+		x.delta = &ftRows{blocks: make([][]ftRow, len(d.blocks)), n: d.n, bytes: d.bytes}
+		for i, b := range d.blocks {
+			x.delta.blocks[i] = slices.Clone(b)
+		}
+	}
+	for _, f := range t.st.open {
+		x.was[f] = *f
+		for _, g := range f.segs {
+			x.segs[f] = append(x.segs[f], ftSeg{g.off, bytes.Clone(g.b)})
+		}
+	}
+	return x
+}
+
+// restore makes the saved state the working state again. Held: t.mu.
+func (t *FileTree) restore(x *ftSaved) {
+	if t.from != nil && t.from != x.t.from {
+		t.from.held.close()
+	}
+	open := x.open
+	for f, was := range x.was {
+		*f = was
+		f.segs = x.segs[f]
+	}
+	t.st.view, t.st.open = x.t.st.view, open
+	t.st.view.delta = x.delta
+	t.head, t.refs, t.folded, t.counts, t.nextIno = x.t.head, x.t.refs, x.t.folded, x.t.counts, x.t.nextIno
+	t.woven, t.meta, t.dead, t.staged, t.listed, t.stats = x.t.woven, x.t.meta, x.t.dead, x.t.staged, x.t.listed, x.t.stats
+	t.broken, t.from, t.took, t.clean, t.part = x.t.broken, x.t.from, x.t.took, x.t.clean, nil
+	t.capRefs, t.capSums = x.t.capRefs, x.t.capSums
+}
+
+// volTxnSession returns the session that writes a volume, if any.
+func (s *Store) volTxnSession(vol string) *VolumeSession {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if w := s.vols.writers[vol]; w != nil {
+		return w.sess
+	}
+	return nil
+}
+
+// sessionLog makes the flush log of the generation that a held session will stand on.
+func (p *rootPart) sessionLog() (err error) {
+	d := p.sess
+	d.mu.RLock()
+	h := volLogHead{base: p.next.gen, prev: p.head.commit, session: d.owner, seq: d.seq, own: slices.Clone(d.own)}
+	d.mu.RUnlock()
+	p.sessLog, err = p.s.volLogCreate(p.id, d.geo, h)
+	return err
+}
+
+// resume moves the session onto the new generation, which holds every edit it had. Its sequence numbers stay: what a
+// client was told is in the generation, and nothing of it is sent again after a reopen.
+func (p *rootPart) resume() {
+	d, next := p.sess, p.next.vol
+	rd, err := p.s.VolumeOpenReader(p.id, next.Gen)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if err == nil && d.w.Head().commit != next.commit { // from: the writer did not make it
+		err = d.w.reset(next)
+	}
+	if err != nil {
+		d.fail(err)
+		return
+	}
+	d.w.part, d.w.note = nil, nil
+	if d.base != nil {
+		d.base.release()
+	}
+	for _, x := range d.a.blocks {
+		d.recycle(x.d)
+	}
+	d.base, d.head, d.a = newVolBase(rd), next, newVolLayer(next.Size)
+	d.logged, d.durable = d.seq, d.seq
+	old := d.log
+	d.log, p.sessLog = p.sessLog, nil
+	old.close()
+	p.resumed = true
+	d.cond.Broadcast()
 }
 
 // source holds the generation that the new one is made from.
@@ -292990,6 +294543,9 @@ func (p *rootPart) fill(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		if p.mount != nil {
+			p.look()
+		}
 		if err := each(func(n int, op *FileTreeOp) error {
 			if err := t.Apply(op); err != nil {
 				return fmt.Errorf("operation %d: %w", n, err)
@@ -293003,6 +294559,11 @@ func (p *rootPart) fill(ctx context.Context) error {
 		return err
 	}
 	w := p.vol
+	if p.sess != nil && p.sess.a.edited {
+		if err := p.sess.a.apply(w); err != nil { // what the session's clients were told is written comes first
+			return err
+		}
+	}
 	if q.Size != 0 && q.Size != w.Size() {
 		if err := w.Resize(q.Size); err != nil {
 			return err
@@ -293060,6 +294621,44 @@ func (p *rootPart) adopt() error {
 }
 
 func (p *rootPart) close() {
+	if d := p.sess; d != nil {
+		if !p.resumed { // the session goes on as before, unless nobody knows what became of the transaction
+			d.mu.Lock()
+			if err := cmp.Or(p.doubt, d.w.reset(d.head)); err != nil {
+				d.fail(err)
+			}
+			d.w.part, d.w.note = nil, nil
+			d.mu.Unlock()
+			if p.sessLog != nil {
+				p.sessLog.close()
+				if p.doubt == nil {
+					os.Remove(p.s.volLogPath(p.id, p.next.gen))
+				}
+			}
+		}
+		d.unhold()
+		if p.resumed {
+			d.clean()
+		}
+		p.vol = nil // the session's
+	}
+	if m := p.mount; m != nil {
+		t := p.tree
+		if !p.resumed {
+			t.mu.Lock()
+			if p.doubt != nil {
+				t.broken = p.doubt // the mount answers EIO: nothing says what its files hold until the store is opened again
+			} else {
+				t.restore(p.saved)
+			}
+			t.mu.Unlock()
+		}
+		m.gate.Unlock()
+		if p.resumed {
+			p.forget()
+		}
+		p.tree = nil // the mount's
+	}
 	if p.vol != nil {
 		p.vol.Close()
 	}
@@ -293114,9 +294713,6 @@ type rootTxn struct {
 func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootTxn, err error) {
 	if s.sharedOpen {
 		return nil, errors.New("transaction: the store is open read-only")
-	}
-	if s.journal.group != nil {
-		return nil, txnErr("trees and volumes take no part in a store with grouped journal frames")
 	}
 	x = &rootTxn{s: s}
 	defer func() {
@@ -293192,6 +294788,23 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	}
 	if q.DryRun {
 		return x, nil
+	}
+	for _, p := range x.parts {
+		if p.sess != nil {
+			if err := p.sessionLog(); err != nil {
+				return x, err
+			}
+			p.after = p.resume
+		}
+		if p.mount != nil {
+			p.after = func() {
+				p.tree.mu.Lock()
+				p.tree.part = nil
+				p.tree.mu.Unlock()
+				p.look()
+				p.resumed = true
+			}
+		}
 	}
 	if err := cmp.Or(s.ensureFeature(transactionFeature), s.ensureFeature(rootTxnFeature)); err != nil {
 		return x, err
@@ -293396,6 +295009,7 @@ func (x *rootTxn) end() {
 	}
 	s.vols.mu.Unlock()
 	for _, p := range x.parts {
+		p.doubt = x.doubt
 		p.close()
 	}
 }
@@ -293477,12 +295091,8 @@ func globQuote(p string) string {
 func (s *Store) decidedRoots(from int64, roots []*bundleRoot) (bool, error) {
 	j := s.journal
 	end := j.end.Load()
-	if from >= end || j.log == nil {
+	if from >= end || j.log == nil && j.group == nil {
 		return false, nil
-	}
-	start, seq, ok := j.log.frameFrom(from, end)
-	if !ok || start != from {
-		return false, fmt.Errorf("the journal has no frame at offset %d, where it ended before the transaction", from)
 	}
 	got := map[[16]byte]map[rootTxnRow]bool{}
 	parts := transactionParts{lenient: true, root: func(txn [16]byte, r rootTxnRow) {
@@ -293491,7 +295101,20 @@ func (s *Store) decidedRoots(from int64, roots []*bundleRoot) (bool, error) {
 		}
 		got[txn][r] = true
 	}}
-	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, parts.each(func(journalRecord) error { return nil }))
+	var sc journalScan
+	var applyErr, err error
+	if j.group == nil {
+		start, seq, ok := j.log.frameFrom(from, end)
+		if !ok || start != from {
+			return false, fmt.Errorf("the journal has no frame at offset %d, where it ended before the transaction", from)
+		}
+		sc, applyErr, err = scanJournalRange(j.log, start, end, seq-1, false, parts.each(func(journalRecord) error { return nil }))
+	} else {
+		// Grouped frames (J2) are found from a group's boundary with the sequence before it, which the intent does not hold: the
+		// whole chain is read, once an intent is left by a crash. The rows name generations with their commitments, so only this
+		// transaction has them all.
+		sc, _, applyErr, err = scanJournalGroups(j.f, 0, end, 0, false, parts.each(func(journalRecord) error { return nil }))
+	}
 	if err = cmp.Or(err, applyErr); err == nil && sc.Damage != nil {
 		err = errors.New(sc.Damage.Detail)
 	}
@@ -296677,9 +298300,6 @@ func (s *Store) stageCreate(q StageRequest) (*StageReport, error) {
 		}
 		if err := s.HeadBucket(bucket); err != nil {
 			return nil, fmt.Errorf("%w: %s", err, bucket)
-		}
-		if s.keepsVersions(bucket) { // the transaction would refuse it, after all was staged
-			return nil, stageErr("bucket %s keeps versions for S3 clients, whose objects change one by one only", bucket)
 		}
 		scopes = append(scopes, c)
 	}
@@ -313840,6 +315460,8 @@ func main() {
 		runView(args)
 	case "pool":
 		runPool(args)
+	case "decide":
+		runDecide(args)
 	case "replica":
 		runReplica(args)
 	case "owner":
@@ -313857,7 +315479,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, changes, dataset, corpus, packages, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, changes, dataset, corpus, packages, transfer, capture, view, pool, decide, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

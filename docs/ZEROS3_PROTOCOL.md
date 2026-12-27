@@ -1322,7 +1322,9 @@ The reply: `{"transaction": "<UUID>", "written": 812, "removed": 811, "unchanged
 `objects` lists the puts; a repeated request may leave it out where there are many. Without `transaction` nothing had to change. Other errors: 400 `InvalidArgument` (also for unknown fields),
 404 `NoSuchKey`, `NoSuchBucket`; 403 `QuotaExceeded`, judged for the transaction as a whole.
 
-A bucket that keeps [S3 versions](../S3_COMPAT.md#object-versions) can be a source of copies, not changed: 400.
+In a bucket that keeps [S3 versions](../S3_COMPAT.md#object-versions) a transaction leaves what the single requests leave: what it replaces stays as the version it was,
+each removal (a delete, the source of a move) leaves a delete marker, and an object copied, moved or restored into it is a version of its own with a new ID and date, as after
+`CopyObject` (its content is shared). The reply counts the markers in `delete_markers`. Before DF228 such a bucket was refused.
 
 This is no isolation between several requests of one client: read first, then state what was read as conditions. Bucket creation and multipart uploads take no part.
 
@@ -1350,7 +1352,11 @@ With `"transaction": 2` a request of `transaction_version` 2 can also publish th
   Sources are read in the state before the transaction. Chunks that a batch names must be there: else 409 `MissingChunk`.
 - **What readers find.** All of it or nothing: a request that begins after another one saw any part of the transaction finds the rest. Two requests are still two looks: to see several roots at one
   instant take a capture, or read the pointer object and then the generations it names. These are immutable, and stay until somebody deletes them.
-- **Others.** A participant has no other writer from the beginning of the request: a volume that a client has open for writing, or a tree mounted for writing, is 409 `VolumeBusy`. Other volumes, trees and
+- **Volumes in a session, trees mounted for writing** take part (since DF228): the transaction holds the session or the mount while it runs, and edits and kernel requests wait (reads of a
+  session go on). The new generation is every edit that returned before, flushed or not, with the transaction's own changes over it; `expect` is the head as always. The session and the mount
+  go on from it, the kernel forgets what the operations changed, and a reopened session finds its edits counted. Refused: `from` over a session's edits that are not published (409
+  `VolumeConflict`), `from` or `merge` into a mounted tree (409 `VolumeBusy`).
+- **Others.** A participant has no other writer from the beginning of the request. Other volumes, trees and
   objects are written as before; only one short commit of the journal is shared. A single publication or deletion of a root that is named in `if` waits for that commit.
 - **Receipts, dry runs, owners' addresses** work as above. The reply has `"roots": [{"tree" or "volume", "generation", "commitment"}]` in the order of the request.
 - What a refused or interrupted request had stored is never shown, and is collected like that of any failed write.
@@ -1699,6 +1705,27 @@ the archive's `state_sha256` covers them, in order of their keys, the versions o
 - 503 `SlowDown`: another restore of the scope is going on. Ordinary writes to the scope get the same while it is committed.
 - `scope.exact` in the answer compares the scope afterwards with `state_sha256`. A repeated request answers `present`.
 
+## Decisions
+
+`"decision": 1` announces `POST /_zeros3/v1/decision`, by which the members of a register agree on its value (section 16zl2, DF228). A client is the proposer; every member answers
+for itself, from a file `decisions/NAME.zdr` (and `NAME.zdp` for a promise) that is synced before it answers.
+
+```json
+{"version": 1, "op": "prepare|accept|peek|state", "name": "app", "group": "<SHA-256 of the membership>", "ballot": {"n": 7, "by": "<32 hex>"},
+ "value": {...}, "known": "<SHA-256 of a value the proposer has>", "next": {"n": 8, "by": "<the same>"}}
+```
+
+| op | what the member does | answer |
+|---|---|---|
+| `prepare` | promises the ballot if it is greater than every promise | `ok`, `promised`, `accepted`, `value` |
+| `accept` | keeps the value if the ballot is not less than its promise; with `next` (same proposer, greater) promises that one too | the same |
+| `peek` | nothing | what it accepted; a client that finds a majority alike has read the decided value |
+| `state` | nothing, any group | its state, for `decide status` |
+
+`value` is left out when it has the SHA-256 in `known`; `value_sha256` names it always. A member that holds the name for another group answers 409 `DecisionGroup`. The value of the
+register of committed generations is `{"format": "zeros3-decision", "name", "group", "version", "previous": SHA-256, "members": [{"name", "endpoint", "store_id"}], "epoch", "writer",
+"roots": [{"kind", "id", "generation", "commitment"}], "recent", "clients"}`. Requests may be repeated.
+
 ## Pool members
 
 `"pool": 1` announces `POST /_zeros3/v1/pool`, by which a client asks a store about roots. The body names an operation and parts, each a snapshot or
@@ -1946,7 +1973,7 @@ the retained row (DF230: a follower repeats them).
 object) and with `versions=1` `kept` lines (retained rows, also of removed buckets) at one commit, and ends in its cursor; its events have that commit's `seq`.
 `wait` (at most 60 s) holds an empty page until something of the scope is committed. A page reads at most 64 MiB of journal; `more` says to ask again.
 Refusals: `410 ChangesExpired` (folded history: start again from a snapshot), `410 ChangesForeign` (another store, another journal, or a cursor ahead of this one),
-`400 InvalidArgument`, `404 NoSuchBucket` (below an owner's path, a bucket that is not the owner's). Not for grouped journals (J2).
+`400 InvalidArgument`, `404 NoSuchBucket` (below an owner's path, a bucket that is not the owner's). Not for grouped journals (J2), which do take part in transactions over trees and volumes since DF228.
 
 ## Followers
 
