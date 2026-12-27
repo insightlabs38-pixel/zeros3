@@ -1,0 +1,43 @@
+# lab.sh on 6363d8240+worktree, 2026-12-27T00:10:07Z, 4 vCPU, loopback
+{"step": "checkpoint save, 166 MB", "s": 1.093}
+{"step": "tree import of the corpus, 22 shards", "s": 0.25}
+{"step": "tree import of the arrays", "s": 0.147}
+{"step": "capture create, the same members (control)", "s": 0.018}
+{"step": "experiment create (capsule 1)", "s": 2.151}
+{"step": "store, MB: before / with capsule 1", "s": 0, "before": 265.7, "after": 268.3}
+{"step": "checkpoint save, DCP layout", "s": 0.186, "store_mb": 268.6}
+{"step": "experiment take (capsule 2)", "s": 2.199}
+[('ckpt', 'layout', 94, None, None, None), ('data', 'changed', 20989, 1001, 1001, None), ('grid', 'same', None, None, None, None)]
+[('ckpt', 'changed', 92, 2), ('data', 'changed', 20989, None), ('grid', 'removed', None, None)]
+== retention and deletion
+{'deleted': 0}
+zeros3: tree: VolumeBusy: in use: 01a2b4d5-4b3d-7179-9323-fb8a73745648@1 is kept by experiment 01a2b4d5-51ad-7d52-8415-c22d9d6164e9@1; delet
+{'captures': 0, 'snapshots': 0, 'generations': 0, 'in_use': 1}
+[('ckpt', True), ('data', True), ('grid', True)]
+== a temporary derived index lost, the store cold
+[('ckpt', 'verified'), ('data', 'verified'), ('grid', 'verified')]
+{"step": "experiment show -verify, cold", "s": 2.376}
+== export and restore elsewhere
+{"step": "experiment export gzip", "s": 1.927, "mb": 211.1}
+{"step": "experiment export lzma", "s": 119.806, "mb": 190.2}
+(True, [('ckpt', 'verified'), ('data', 'verified'), ('grid', 'verified')])
+{"step": "experiment restore from the gzip archive, checked", "s": 1.762}
+ckpt checkpoint: 94 tensors by PyTorch, all equal
+data corpus: 21990 samples by tarfile, membership and sequence equal
+  epoch 0: ['shard-0008.tar:0008/000316', 'shard-0009.tar:0009/000475', 'shard-0001.tar:0001/000524']
+  epoch 1: ['shard-0021.tar:0021/000152', 'shard-0002.tar:0002/000379', 'shard-0007.tar:0007/000920']
+grid arrays: 2 read by zarr-python, shapes and types equal
+{"step": "independent reader (PyTorch, tarfile, zarr-python)", "s": 6.598}
+== the plain way: the directories as tar, and sha256sum
+{"step": "tar.gz with sha256sum", "s": 9.389, "mb": 197.7}
+{"step": "untar and sha256sum -c", "s": 2.609}
+== another server, by what it lacks; first usable reads there
+{'series': '01a2b4d5-51ad-7d52-8415-c22d9d6164e9', 'generation': 2, 'status': 'imported', 'chunks_sent': 3824, 'bytes_sent': 268282874, 'wire_bytes': 268282874, 'members': [{'status': 'imported', 'kind': 'tree', 'id': '01a2b4d5-4b3d-7179-9323-fb8a73745648', 'generation': 2, 'commitment': 'c23f61e2d148be409303b25abf2a108e00f43904cd3cb30dde49f2e7824b245e', 'rounds': 3, 'chunks_sent': 2140, 'bytes_sent': 145653984, 'wire_bytes': 145653984}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b4d5-4f8e-7f9f-b665-e3f48436e03e', 'generation': 2, 'commitment': '5594c8928e53ef8d8e07bee7fc0e3a176eb2805bb7463f402750a4569e5c0ce1', 'rounds': 3, 'chunks_sent': 408, 'bytes_sent': 58996065, 'wire_bytes': 58996065}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b4d5-5099-7c99-8070-0fe5868160af', 'generation': 1, 'commitment': '731357718a65aae729cdbb59ddf258e967a12c7bbfc25e74cfd810625deed662', 'rounds': 3, 'chunks_sent': 1201, 'bytes_sent': 61017457, 'wire_bytes': 61017457}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b4d5-51ad-7d52-8415-c22d9d6164e9', 'generation': 2, 'commitment': '845ce4f48937417da94c86e76feace2c0b6f9eab0479d5c45df9f80c00211ba3', 'rounds': 2, 'chunks_sent': 75, 'bytes_sent': 2615368, 'wire_bytes': 2615368}]}
+{"step": "capture send of capsule 2", "s": 0.935}
+{"step": "first sample of epoch 0, from server 2", "s": 0.038, "bytes": 3072}
+{"step": "1000 samples of epoch 1, from server 2", "s": 0.532, "mb": 2.7}
+{"step": "4096 rows of the embedding, from server 2", "s": 0.037, "bytes": 4194304}
+['shard-0021.tar:0021/000152', 'shard-0002.tar:0002/000379', 'shard-0007.tar:0007/000920']
+rows read from server 2 equal what PyTorch loads: True
+{"step": "full: an archive of server 2 (no compression)", "s": 0.891}
+{"step": "full: restore it, checked", "s": 1.995}

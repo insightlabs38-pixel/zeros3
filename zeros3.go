@@ -247216,17 +247216,35 @@ func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader
 	}
 	d := &expDerived{part: ExperimentPart{Member: role.Member, Role: role.Role}}
 	list := make([]expFile, len(files.names))
+	errs := make([]error, len(files.names))
+	var wg sync.WaitGroup
+	next := make(chan int)
+	for range min(len(list), maintWorkers()) {
+		wg.Go(func() {
+			for i := range next {
+				name := files.names[i]
+				list[i] = expFile{path: name, size: files.size[name]}
+				f, err := files.open(name)
+				if err == nil {
+					list[i].sum, err = expSum(f, 0, list[i].size)
+					err = errors.Join(err, f.Close())
+				}
+				if err != nil {
+					errs[i] = fmt.Errorf("%s: %w", name, err)
+				}
+			}
+		})
+	}
+	for i := range list {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
 	var b bytes.Buffer
-	for i, name := range files.names {
-		f, err := files.open(name)
-		if err != nil {
-			return nil, err
-		}
-		list[i] = expFile{path: name, size: files.size[name]}
-		list[i].sum, err = expSum(f, 0, list[i].size)
-		if err = errors.Join(err, f.Close()); err != nil {
-			return nil, fmt.Errorf("%s: %w", name, err)
-		}
+	for i := range list {
 		b.WriteString(list[i].line())
 		d.part.Files, d.part.Bytes = d.part.Files+1, d.part.Bytes+list[i].size
 	}
@@ -247371,16 +247389,45 @@ func expCorpusOf(files *ckFiles, role ExperimentRole) (*ExpCorpus, []byte, error
 		return nil, nil, err
 	}
 	c := &ExpCorpus{Shards: len(shards), Seed: role.Seed, Order: role.Order}
+	per := make([][]expSample, len(shards))
+	errs := make([]error, len(shards))
+	var wg sync.WaitGroup
+	next := make(chan int)
+	for range min(len(shards), maintWorkers()) {
+		wg.Go(func() {
+			for i := range next {
+				name := shards[i]
+				f, err := files.open(name)
+				if err == nil {
+					r, n := io.ReaderAt(f), files.size[name]
+					if n <= 64<<20 { // read once, cut in memory
+						b := make([]byte, n)
+						if _, err = f.ReadAt(b, 0); err == io.EOF {
+							err = nil
+						}
+						r = bytes.NewReader(b)
+					}
+					if err == nil {
+						per[i], err = expShardSamples(name, r, n)
+					}
+					err = errors.Join(err, f.Close())
+				}
+				if err != nil {
+					errs[i] = fmt.Errorf("%s: %w", name, err)
+				}
+			}
+		})
+	}
+	for i := range shards {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return nil, nil, err
+	}
 	var all []expSample
-	for _, name := range shards {
-		f, err := files.open(name)
-		if err != nil {
-			return nil, nil, err
-		}
-		l, err := expShardSamples(name, f, files.size[name])
-		if err = errors.Join(err, f.Close()); err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", name, err)
-		}
+	for _, l := range per {
 		if all = append(all, l...); len(all) > expMaxSamples {
 			return nil, nil, expErr("corpus %s has more than %d samples", role.Member, expMaxSamples)
 		}
@@ -247650,6 +247697,12 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 		}
 	}
 	x := &ExperimentRecord{Format: experimentFormat, Version: experimentVersion, Series: rec.Series, Generation: rec.Generation, Parent: req.Parent, Roles: req.Roles}
+	var was *ExperimentRecord // the capsule before: a member that rested has the same identities
+	if rec.Generation > 1 {
+		if h, err := s.ExperimentAt(rec.Series, rec.Generation-1); err == nil {
+			was = &h.ExperimentRecord
+		}
+	}
 	if err := t.RemoveAll(experimentDir); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
@@ -247658,16 +247711,18 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 	}
 	for _, role := range req.Roles {
 		m := &rec.Members[slices.IndexFunc(rec.Members, func(m CaptureMember) bool { return m.Name == role.Member })]
-		rd, err := s.FileTreeOpenReader(m.ID, m.Generation)
-		if err != nil {
-			return nil, err
+		d, err := s.expReuse(was, role, m)
+		if err == nil && d == nil {
+			var rd *FileTreeReader
+			if rd, err = s.FileTreeOpenReader(m.ID, m.Generation); err != nil {
+				return nil, err
+			}
+			files, _, ferr := ckTreeFiles(rd)
+			if err = ferr; err == nil {
+				d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+			}
+			rd.Close()
 		}
-		files, _, err := ckTreeFiles(rd)
-		var d *expDerived
-		if err == nil {
-			d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
-		}
-		rd.Close()
 		if err != nil {
 			return nil, err
 		}
@@ -247693,6 +247748,33 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 		return nil, err
 	}
 	return x, expPut(t, experimentFile, append(b, '\n'))
+}
+
+// expReuse takes a part over from the capsule before if the member is the same generation with the same role; nil if not.
+func (s *Store) expReuse(was *ExperimentRecord, role ExperimentRole, m *CaptureMember) (*expDerived, error) {
+	if was == nil || !slices.ContainsFunc(was.Roles, func(r ExperimentRole) bool { return reflect.DeepEqual(r, role) }) {
+		return nil, nil
+	}
+	i := slices.IndexFunc(was.Parts, func(p ExperimentPart) bool {
+		return p.Member == m.Name && p.Tree == m.ID && p.Generation == m.Generation && p.Commitment == m.Commitment
+	})
+	if i < 0 {
+		return nil, nil
+	}
+	d := &expDerived{part: was.Parts[i]}
+	var err error
+	if d.files, err = s.expList(was, m.Name, ".files"); err == nil && fmt.Sprintf("%x", sha256.Sum256(d.files)) != d.part.Physical {
+		err = fmt.Errorf("experiment: the list of files of %s in %s is damaged", m.Name, volKey(was.Series, was.Generation))
+	}
+	if err == nil && d.part.Corpus != nil {
+		if d.samples, err = s.expList(was, m.Name, ".samples"); err == nil && fmt.Sprintf("%x", sha256.Sum256(d.samples)) != d.part.Corpus.Membership {
+			err = fmt.Errorf("experiment: the list of samples of %s in %s is damaged", m.Name, volKey(was.Series, was.Generation))
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return d, nil
 }
 
 func expPut(t *FileTree, name string, b []byte) error {
@@ -248269,7 +248351,7 @@ apart from its files, kept from retention and deletion as long as the capsule is
   show [-verify] SERIES[@N]   the record, and of each part whether its record, metadata and data are there; -verify reads all
   diff SERIES@N SERIES@M      per member: same, layout (files differ, meaning does not) or changed; tensors and samples
   samples [-epoch E] [-start I] [-n K] [-list] [-out FILE] SERIES@N MEMBER   samples in the order of an epoch, checked
-  export -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]   as one archive (capture archive)
+  export -out FILE [-base FILE]... [-compression gzip|lzma|off] SERIES[@N]   as one archive (capture archive); gzip by default
   restore -out DIR [-owners] SERIES[@N]   as files, each part checked against both identities; exits 1 unless all are recovered
   check DIR                   restored files against their experiment.json, without a store
 Prune and delete capsules with zeros3 capture prune|delete: a capsule that another names as its parent stays.
@@ -248365,7 +248447,7 @@ func runExperiment(args []string) {
 	f.Var(&base, "base", "")
 	f.Var(&roles, "role", "")
 	name, declared, out, parent := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", ""), f.String("parent", "", "")
-	verify, list, owners, compression := f.Bool("verify", false, ""), f.Bool("list", false, ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
+	verify, list, owners, compression := f.Bool("verify", false, ""), f.Bool("list", false, ""), f.Bool("owners", false, ""), f.String("compression", "gzip", "")
 	epoch, start, count := f.Uint64("epoch", 0, ""), f.Int64("start", 0, ""), f.Int64("n", -1, "")
 	online := snapshotExportFlags(f)
 	f.Parse(args[1:])
@@ -256237,6 +256319,11 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 	}
 	if of, _, _ := strings.Cut(q.Of, "@"); of != "" && s.ownHas(o, "tree", of, errNoSuchFileTree) != nil {
 		return errNoSuchFileTree
+	}
+	if x := q.Experiment; x != nil && x.Parent != "" { // a capsule's parent is the owner's, too (section 16zj5)
+		if p, _, _ := strings.Cut(x.Parent, "@"); s.ownHas(o, "tree", p, errNoSuchFileTree) != nil {
+			return fmt.Errorf("parent: %w", errNoSuchFileTree)
+		}
 	}
 	if s.ownHas(o, "tree", q.Series, errNoSuchFileTree) == nil {
 		return nil

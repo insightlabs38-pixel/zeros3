@@ -9,8 +9,11 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -438,5 +441,146 @@ func TestDF219Record(t *testing.T) {
 				t.Fatalf("not a permutation: %v", p)
 			}
 		}
+	}
+}
+
+// Whatever a shard holds, its samples lie inside it, one after the other, and their digests are those of their ranges.
+func FuzzDF219Shards(f *testing.F) {
+	b, _ := df219Tar(&testing.T{}, []string{"a/1", "a/1", "b.x/2"}, rand.New(rand.NewPCG(1, 2)))
+	l, _ := df219Lines(5, "f")
+	f.Add(b, true)
+	f.Add(l, false)
+	f.Add([]byte("x\n\n{\"a\":1}"), false)
+	f.Fuzz(func(t *testing.T, b []byte, tarred bool) {
+		name := map[bool]string{true: "s.tar", false: "s.jsonl"}[tarred]
+		out, err := expShardSamples(name, bytes.NewReader(b), int64(len(b)))
+		if err != nil {
+			return
+		}
+		end := int64(0)
+		for _, x := range out {
+			if x.off < end || x.len <= 0 || x.off+x.len > int64(len(b)) || sha256.Sum256(b[x.off:x.off+x.len]) != x.sum {
+				t.Fatalf("%+v of %d bytes after %d", x, len(b), end)
+			}
+			end = x.off + x.len
+		}
+		l, err := expParseSamples([]byte(strings.Join(func() (o []string) {
+			for _, x := range out {
+				o = append(o, x.line())
+			}
+			return
+		}(), "")))
+		if err != nil || len(l) != len(out) {
+			t.Fatal(err)
+		}
+	})
+}
+
+// Generations are deleted and retained beside capsules that are taken: every capsule stays complete.
+func TestDF219Race(t *testing.T) {
+	x := df219New(t, t.TempDir())
+	s := x.s
+	a := x.take(t, "", "")
+	stop := make(chan struct{})
+	done := make(chan int)
+	go func() {
+		n := 0
+		for {
+			select {
+			case <-stop:
+				done <- n
+				return
+			default:
+			}
+			gens, err := s.FileTreeGenerations(x.corpus.id)
+			if err == nil && len(gens) > 1 {
+				if s.FileTreeDeleteGeneration(x.corpus.id, gens[x.rng.IntN(len(gens)-1)]) == nil {
+					n++
+				}
+			}
+			s.FileTreeRetain(x.ckpt, 1)
+		}
+	}()
+	var series []uint64
+	for i := range 12 {
+		df150Put(t, x.corpus, "extra/readme.md", fmt.Appendf(nil, "round %d\n", i))
+		df150Commit(t, x.corpus)
+		df150Put(t, x.corpus, "extra/readme.md", fmt.Appendf(nil, "round %d, again\n", i))
+		df150Commit(t, x.corpus)
+		series = append(series, x.take(t, a.Series, "").Generation)
+	}
+	close(stop)
+	if n := <-done; n == 0 {
+		t.Log("nothing was deleted beside the capsules")
+	}
+	for _, g := range append([]uint64{1}, series...) {
+		if v := must2(s.ExperimentShow(a.Series, g, true)); slices.ContainsFunc(v.Available, func(a ExpAvailable) bool { return !a.Ready }) {
+			t.Fatalf("capsule %d: %+v", g, v.Available)
+		}
+	}
+}
+
+// On a server: capsules made by request, read by S3 names, samples by ranges; for owners, a parent of another is refused.
+func TestDF219Server(t *testing.T) {
+	x := df219New(t, t.TempDir())
+	s := x.s
+	cfg := df145Serve(t, s)
+	req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "run", Members: x.members(),
+		Experiment: &ExperimentRequest{Roles: []ExperimentRole{{Member: "ckpt", Role: "checkpoint"}, {Member: "data", Role: "corpus", Seed: df219Seed(3)}, {Member: "grid", Role: "array"}}}}
+	mustOK(t, captureCall(cfg, http.MethodPost, url.Values{}, req, &CaptureResult{}))
+	r, err := expRemoteAt(cfg, req.Series, 1)
+	mustOK(t, err)
+	local := must2(s.ExperimentAt(req.Series, 1))
+	if !reflect.DeepEqual(r.ExperimentRecord, local.ExperimentRecord) || len(r.Capture.Missing) > 0 {
+		t.Fatal("the record by S3 names is not the store's")
+	}
+	b, err := expGetObject(cfg, treeBucketName(req.Series, 1), "experiment/data.samples", 0, -1)
+	mustOK(t, err)
+	l := must2(expParseSamples(b))
+	p := df219Part(t, r, "data")
+	sel := expSelect(l, p.Corpus.Seed, 2, 10, 20)
+	var got bytes.Buffer
+	mustOK(t, expRead(sel, func(shard string, off, n int64) ([]byte, error) {
+		return expGetObject(cfg, treeBucketName(p.Tree, p.Generation), shard, off, n)
+	}, &got))
+	if want := df219Sequence(t, x, local, 2)[10:30]; len(sel) != 20 || sel[0].Shard+"|"+sel[0].Key != want[0] || sel[19].Shard+"|"+sel[19].Key != want[19] {
+		t.Fatalf("%v", sel[:2])
+	}
+	d, err := expCompareRemote(cfg, &r.ExperimentRecord, &r.ExperimentRecord)
+	mustOK(t, err)
+	for _, m := range d.Members {
+		if m.Status != "same" {
+			t.Fatalf("%+v", m)
+		}
+	}
+
+	rng := rand.New(rand.NewPCG(219, 9))
+	at := map[string]syncClientConfig{}
+	series := map[string]string{}
+	for _, o := range []string{"alpha", "beta"} {
+		_, roots := df184Owner(t, s, rng, o, []byte("same"))
+		c := cfg
+		c.Endpoint += zeros3OwnerPrefix + o
+		at[o] = c
+		var ms []CaptureMember
+		var roles []ExperimentRole
+		for _, k := range roots {
+			if kind, id, _ := strings.Cut(k, ":"); kind == "tree" {
+				ms = append(ms, CaptureMember{Name: "t" + id[30:], Kind: "tree", ID: id})
+				roles = append(roles, ExperimentRole{Member: "t" + id[30:], Role: "data"})
+			}
+		}
+		q := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: o, Members: ms, Experiment: &ExperimentRequest{Roles: roles}}
+		mustOK(t, captureCall(c, http.MethodPost, url.Values{}, q, &CaptureResult{}))
+		series[o] = q.Series
+	}
+	q := CaptureRequest{Version: 1, Series: series["beta"], Operation: newUUIDv7(), Experiment: &ExperimentRequest{Parent: series["alpha"] + "@1"}}
+	if err := captureCall(at["beta"], http.MethodPost, url.Values{}, q, &CaptureResult{}); err == nil {
+		t.Fatal("beta's capsule names alpha's as its parent")
+	}
+	q.Experiment.Parent = series["beta"] + "@1"
+	mustOK(t, captureCall(at["beta"], http.MethodPost, url.Values{}, q, &CaptureResult{}))
+	if h := must2(s.ExperimentShow(series["beta"], 1, false)); !slices.Equal(h.Holds, []string{series["beta"] + "@2"}) {
+		t.Fatalf("%v", h.Holds)
 	}
 }

@@ -2322,7 +2322,7 @@ zeros3 capture revert -endpoint "$URL" $SERIES@3                   # all members
 - **The members stay what they are.** They have the IDs and commitments of ordinary snapshots and
   generations. Rules that keep the newest so many (`volume retain`, `tree retain`, `-keep`) leave out what a capture names, so a captured generation goes when its
   last capture does; deleting one by its number still works, breaks the captures that name it, and `show` says so. `prune` removes what was made for old
-  captures, never generations that the application published. The series itself is a small file tree, so
+  captures, never generations that the application published. A [capsule](#experiments-a-corpus-a-checkpoint-and-arrays-as-one-capsule) keeps its members from deletion by number, too. The series itself is a small file tree, so
   bundles, archives, `transfer` and protection treat it as one.
 - **`send`** brings the members first and the record last: where the record is, everything is. After an interruption run it again. The
   copy continues the history, so keep the last capture that was sent. A member that was written at the destination takes no further captures.
@@ -2451,6 +2451,40 @@ zeros3 workspace delete -endpoint "$URL" $W
 - **Refused** as for `capture revert`: members in use that would change, buckets with S3 versioning, more than 31 trees and volumes, a client that changes the application all the time (after three tries).
 - Object names stay as they are, whatever they look like: `a`, `a/` and `a//b` are three keys. They become file names only with `capture restore`, which refuses those that cannot be files.
 - A workspace lives until `delete`. Its captures keep what they name; `capture prune` works on them. Not served below an owner's address.
+
+## Experiments: a corpus, a checkpoint and arrays as one capsule
+
+A run consumes things that must fit together: a corpus in an order, a checkpoint in some layout of ranks, arrays, configuration.
+A *capsule* is a [capture](#captures-one-application-one-instant) of their trees that also says what each part means, apart from its files, and keeps all of it:
+
+```bash
+E=$(zeros3 experiment create -endpoint "$URL" -name pythia -role ckpt=checkpoint -role data=corpus,order=order.txt,seed=219 -role grid=array \
+      ckpt=tree:$CKPT data=tree:$CORPUS grid=tree:$ARRAYS | jq -r .series)
+zeros3 experiment take -endpoint "$URL" $E                        # the next state, with the same roles
+zeros3 experiment diff -endpoint "$URL" $E@1 $E@2                 # ckpt: layout (other files, the same tensors); data: samples kept, added, removed
+zeros3 experiment samples -endpoint "$URL" -epoch 3 -start 1000 -n 64 $E@2 data > batch.tar   # exact samples, each checked
+zeros3 experiment create -endpoint "$URL" -name tuned -parent $E@1 -role ckpt=checkpoint ckpt=tree:$TUNED data=tree:$CORPUS
+zeros3 experiment export -endpoint "$URL" -out run.tar $E@2       # one archive (gzip; -compression lzma is ten percent smaller and many times slower)
+zeros3 experiment restore -from run.tar -out ./run $E@2           # files, each part checked; exits 1 unless all are recovered
+zeros3 experiment check ./run                                     # again, later, without a store
+```
+
+- **Roles.** `checkpoint`: a complete group (see [checkpoints](#model-checkpoints)); each tensor is named by the SHA-256 of its bytes in row-major order, whatever files, ranks or mesh hold it,
+  and the files with their parts are recorded beside it. A group that is incomplete, or whose parts do not say how they fit, is refused. `corpus`: shards in the order of a list in the member (`order=PATH`,
+  one path a line) or of their names. A WebDataset tar gives a sample per key (`KEY.txt`, `KEY.json` ...), a file of JSON lines (`.jsonl`) a sample per line that is not empty, any other file one sample.
+  A sample is an exact byte range of its shard, so a range of a tar is itself a tar. `array`: Zarr v3 (`zarr.json`) and v2 (`.zarray`) arrays, by their metadata and encoded chunks. `data`: files only.
+  Roles are for trees; put objects into one with `compose` first.
+- **Two identities.** `physical` is the SHA-256 of the member's files with their sizes and digests (`experiment/MEMBER.files` in the series), `logical` that of what the role means. A checkpoint saved again in
+  another layout has the same logical identity, and `diff` says `layout`.
+- **Order.** `experiment/MEMBER.samples` lists the samples in the order of shards. With `seed`, epoch E is a permutation of SplitMix64 started at seed + E * 0x9E3779B97F4A7C15, by Fisher and Yates
+  (j = next() mod (i+1), i from the last down). That is all a reader needs; `-list` prints positions, shards, keys, ranges and digests.
+- **What is kept.** As long as a capsule is there, its members and the capsule it names with `-parent` are not deleted: retention rules pass over them, and deleting them by number, or their trees, answers
+  "in use" with the capsule that keeps them. `capture prune` and `capture delete` of a series leave a capsule that another one names as its parent. Nothing needs to be renewed, and no derived index is needed:
+  `plan-cache/` and the layouts that readers keep can be deleted. Builds before DF219 do not know capsules: they delete such generations by number, and a capture they take of a capsule's series is no capsule.
+- **What is there.** `show` says per part whether its record, root, metadata and data are there (`ready`); `-verify` reads everything and derives both identities again (not with `-endpoint`). A restore counts a part only
+  if its files and their meaning are the recorded ones: other files with the same meaning are `differs`, never recovered.
+- An unchanged member costs nothing in the next capsule. A new one is read once: about 1.7 s for 166 MB of checkpoint, 57 MB of corpus in 22 shards and 60 MB of arrays on four cores.
+- Not decoded: elements of arrays (their chunks are compared as stored), Parquet rows, tensors whose parts give no shape. Below an owner's address capsules are served as captures are: of the owner's trees, with a parent of the owner's.
 
 ## Pools: several stores, one record of where things are
 
