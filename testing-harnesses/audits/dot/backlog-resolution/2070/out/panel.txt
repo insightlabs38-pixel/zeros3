@@ -1,0 +1,7 @@
+=== RUN   TestBacklogRawCarryFallback2070
+=== RUN   TestBacklogRawCarryFallback2070/6144/contiguous
+    regression_test.go:150: actual complete offline fallback width=6144 geometry=contiguous GETs=9 rejected=1 provider-bytes=49280 wall=9.533157ms
+    regression_test.go:189: actual replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf recalled={DryRun:false Packs:1 Bytes:49776}
+--- PASS: TestBacklogRawCarryFallback2070 (0.20s)
+    --- PASS: TestBacklogRawCarryFallback2070/6144/contiguous (0.17s)
+PASS
