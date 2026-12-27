@@ -1,0 +1,21 @@
+=== RUN   TestBacklogSignedSpool2258
+=== RUN   TestBacklogSignedSpool2258/0-0
+    regression_test.go:368: actual arm=0 rep=0 entries=600000 output=19681906 parts=0 peak_extra=52881520 alloc=100668192 writer_wall=498.907779ms upload=132.007949ms ETag="af4399fa83e5eac117e28fefd0fa81a4" exact recipient SHA
+=== RUN   TestBacklogSignedSpool2258/0-1
+    regression_test.go:368: actual arm=1 rep=0 entries=600000 output=19681906 parts=3 peak_extra=39416472 alloc=58736064 writer_wall=378.912318ms upload=206.895768ms ETag="80ae38387632e8311ca8713bdb776d1f-3" exact recipient SHA
+=== RUN   TestBacklogSignedSpool2258/0-2
+    regression_test.go:368: actual arm=2 rep=0 entries=600000 output=19681906 parts=0 peak_extra=51291632 alloc=58736992 writer_wall=881.835418ms upload=58.225443ms ETag="af4399fa83e5eac117e28fefd0fa81a4" exact recipient SHA
+=== RUN   TestBacklogSignedSpool2258/1-1
+    regression_test.go:368: actual arm=1 rep=1 entries=600000 output=19681906 parts=3 peak_extra=52542184 alloc=58735632 writer_wall=376.464316ms upload=124.84459ms ETag="80ae38387632e8311ca8713bdb776d1f-3" exact recipient SHA
+=== RUN   TestBacklogSignedSpool2258/1-2
+    regression_test.go:368: actual arm=2 rep=1 entries=600000 output=19681906 parts=0 peak_extra=53946576 alloc=58736640 writer_wall=525.546518ms upload=50.297786ms ETag="af4399fa83e5eac117e28fefd0fa81a4" exact recipient SHA
+=== RUN   TestBacklogSignedSpool2258/1-0
+    regression_test.go:368: actual arm=0 rep=1 entries=600000 output=19681906 parts=0 peak_extra=56662880 alloc=100669424 writer_wall=1.409958383s upload=81.256563ms ETag="af4399fa83e5eac117e28fefd0fa81a4" exact recipient SHA
+--- PASS: TestBacklogSignedSpool2258 (5.84s)
+    --- PASS: TestBacklogSignedSpool2258/0-0 (0.69s)
+    --- PASS: TestBacklogSignedSpool2258/0-1 (1.06s)
+    --- PASS: TestBacklogSignedSpool2258/0-2 (1.15s)
+    --- PASS: TestBacklogSignedSpool2258/1-1 (0.57s)
+    --- PASS: TestBacklogSignedSpool2258/1-2 (0.65s)
+    --- PASS: TestBacklogSignedSpool2258/1-0 (1.55s)
+PASS
