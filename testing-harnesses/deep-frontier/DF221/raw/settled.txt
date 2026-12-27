@@ -1,0 +1,5 @@
+# Confirmation on the final engine (zeros3.go 7a7b7b56b2fd710f43d9e4ed6c87ce5ce02bfb1d): one round, arms remote and zeros3, then the zeros3 store settled offline.
+brotli zeros3 as left 7816255, after gc 7844243, after repack 968986; bazel-remote 5122854 (bytes, du -sb)
+libuv zeros3 as left 23127997, after gc 23127997, after repack 2406772; bazel-remote 4634774 (bytes, du -sb)
+cmark zeros3 as left 5835658, after gc 5861150, after repack 740645; bazel-remote 2240549 (bytes, du -sb)
+# The repacked cmark store was served again: zeros3 actions verify read 511 blobs (7278129 bytes) and walked 227 results: ok.

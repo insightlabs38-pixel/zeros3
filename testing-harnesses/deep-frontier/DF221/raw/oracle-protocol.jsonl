@@ -1,0 +1,24 @@
+{"cache": "zeros3", "scenario": "result before its blobs", "put": 400, "get": 404}
+{"cache": "zeros3", "scenario": "blob under a wrong digest", "put": 400}
+{"cache": "zeros3", "scenario": "puts of blobs", "status": [200, 200, 200, 200]}
+{"cache": "zeros3", "scenario": "result after its blobs", "put": 200, "get": 200, "exact": true}
+{"cache": "zeros3", "scenario": "repeated puts", "status": [200, 200], "exact": true}
+{"cache": "zeros3", "scenario": "same outputs, other metadata", "put": 200, "served": "first"}
+{"cache": "zeros3", "scenario": "conflicting outputs", "put": 200, "served": "first"}
+{"cache": "zeros3", "scenario": "48 MiB blob", "get": 200, "exact": true, "head": 200}
+{"cache": "zeros3", "scenario": "200 KB blob", "get": 200, "exact": true, "head": 200}
+{"cache": "zeros3", "scenario": "empty blob", "get": 200, "exact": true, "head": 200}
+{"cache": "zeros3", "scenario": "tree that lacks a file", "put": 400, "get": 404}
+{"cache": "zeros3", "scenario": "tree whole", "put": 200, "get": 200}
+{"cache": "bazel-remote", "scenario": "result before its blobs", "put": 200, "get": 404}
+{"cache": "bazel-remote", "scenario": "blob under a wrong digest", "put": 500}
+{"cache": "bazel-remote", "scenario": "puts of blobs", "status": [200, 200, 200, 200]}
+{"cache": "bazel-remote", "scenario": "result after its blobs", "put": 200, "get": 200, "exact": true}
+{"cache": "bazel-remote", "scenario": "repeated puts", "status": [200, 200], "exact": true}
+{"cache": "bazel-remote", "scenario": "same outputs, other metadata", "put": 200, "served": "second"}
+{"cache": "bazel-remote", "scenario": "conflicting outputs", "put": 200, "served": "second"}
+{"cache": "bazel-remote", "scenario": "48 MiB blob", "get": 200, "exact": true, "head": 200}
+{"cache": "bazel-remote", "scenario": "200 KB blob", "get": 200, "exact": true, "head": 200}
+{"cache": "bazel-remote", "scenario": "empty blob", "get": 200, "exact": true, "head": 200}
+{"cache": "bazel-remote", "scenario": "tree that lacks a file", "put": 200, "get": 404}
+{"cache": "bazel-remote", "scenario": "tree whole", "put": 200, "get": 200}

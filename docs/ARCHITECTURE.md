@@ -988,6 +988,16 @@ Chunks that arrive as DEFLATE over the native stream are stored in packs as they
 came, and a client that says it is behind a slow link gets such records as
 they are stored. Each is decoded and compared with its digest on the way.
 
+### Action caches
+
+An action cache (section 16zf2, DF221) holds REAPI's two kinds of names apart: blobs under the SHA-256 and length of their bytes (`cas/xx/HASH`), and results
+under the digest of an action (`ac/xx/KEY`), a claim of whoever ran it. A result is an ActionResult kept as sent; the server reads in it the digests of output
+files, standard output and error, and of output directories, whose Tree (or root Directory) blobs it reads to find their files. A generation publishes a result only
+together with that whole closure, and a lookup checks it again, so a result never leads to a missing blob; a trim removes a blob only with the last result that
+names it. A commit merges into the head under the tree's writer, so writers on many hosts need no retry; a second result for an action stays out unless
+it differs only in execution metadata. No format, store feature or root kind is new. `zeros3 actions serve` speaks Bazel's HTTP protocol and cuts archives at
+their members, so that a static library and its object files share chunks.
+
 ### Container images
 
 A registry (section 16zt, DF198) is a tree: `oci-layout` and `index.json` of the OCI image layout, `blobs/sha256/` with manifests,

@@ -1428,6 +1428,31 @@ A commit's pieces are whole chunks. Chunks travel by the bulk protocol and the n
 `application/x-zeros3-native-stream`: the frame of the native stream, whose records are raw or DEFLATE. A server that does
 not know the header answers with a plain frame.
 
+## Action cache endpoint
+
+Discovery announces `"actions": 1`. `/_zeros3/v1/actions` treats a file tree as an action cache: `ac/xx/KEY` holds an ActionResult (REAPI v2) as it was put,
+`cas/xx/HASH` a blob, both named by lower-case hexadecimal SHA-256.
+
+- `POST ?create=1` makes an empty cache.
+- `GET ?tree=&generation=&hold=&action=KEY...&blob=HASH...` (at most 4096 of each) answers for actions and blobs of a generation (0: the head).
+- `GET ?tree=&generation=&verify=1` reads every blob, compares it with its name and walks every result's closure (JSON).
+- `POST ?tree=&trim=SECONDS&max=BYTES&keep=N` merges blobs, results and uses into the head. The answer (JSON) is `missing` with chunks to send, or
+  `committed` or `unchanged`, with one entry per result: `added`, `same` (equal but for execution metadata, field 9), `kept` (another one stays) or
+  `incomplete` with the blobs it lacks. A repeated commit changes nothing.
+
+Both use one message; integers are unsigned varints:
+
+```text
+"ZSAC0001" | length | blobs: the message of the image endpoint ("ZSIM0001": generation, commitment, files under cas/ with their SHA-256)
+actions | per action: 32-byte key, status (1 byte; answers: 0 absent, 1 offered, 2 present but not whole), length, the ActionResult
+used | per action: 32-byte key (its age starts again; at most once a day)
+32-byte SHA-256 of everything before
+```
+
+An answer offers a result only if every digest in it (output files, stdout, stderr, Tree or root Directory blobs and their files) is in the
+generation in its size; it describes those blobs too. A Tree must hold every directory its directories name, and a root Directory digest given beside a
+Tree must be that Tree's root. The empty blob is always there.
+
 ## Image endpoint
 
 Discovery announces `"images": 2`, below an owner's prefix too. `/_zeros3/v1/images` reads and changes the file tree of a registry; it knows files and

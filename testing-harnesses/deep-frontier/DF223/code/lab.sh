@@ -20,14 +20,15 @@ MODS=$W/mods/cache/download
 echo "== release 1"
 t0
 SRC=$("$Z" tree import -store $S1 $W/src1 | get 'x["root"]["tree"]')
-MOD=$("$Z" tree import -store $S1 $MODS | get 'x["root"]["tree"]')
+MOD=$(python3 -c 'import uuid; print(uuid.uuid4())')
+"$Z" packages build -store $S1 -create -only-locked -lock app=$W/src1/go.sum $MOD $W/mods >/dev/null
 GC=$("$Z" tree import -store $S1 $W/gocache1 | get 'x["root"]["tree"]')
 BIN=$("$Z" tree import -store $S1 $W/bin1 | get 'x["root"]["tree"]')
-step "tree import: sources, modules, cache, program" $(t1) "\"store_mb\": $(mb $S1)"
+step "tree import: sources, cache, program; packages build of the modules go.sum names" $(t1) "\"store_mb\": $(mb $S1)"
 serve $S1 $P
 REG=$("$Z" oci create -endpoint $U | tr -d '\n')
 t0; "$Z" oci push -endpoint $U -tree $REG $OCI $W/oci1 lab/gron:v1 >/dev/null; step "oci push and settle, image v1" $(t1)
-R="-role src=data -role mods=data -role cache=gocache -role bin=data,from=src+mods+cache,builder=go1.27.5-trimpath -role image=image,from=bin"
+R="-role src=data -role mods=packages -role cache=gocache -role bin=data,from=src+mods+cache,builder=go1.27.5-trimpath -role image=image,from=bin"
 M="src=tree:$SRC mods=tree:$MOD cache=tree:$GC bin=tree:$BIN image=tree:$REG"
 t0; "$Z" capture create -endpoint $U -name plain $M >/dev/null; step "capture create, the same members (control)" $(t1)
 t0; E=$("$Z" release create -endpoint $U -name gron $R $M | get 'x["series"]'); step "release create (capsule 1)" $(t1)
@@ -72,10 +73,10 @@ for v in v1 v2; do
 done
 echo "-- a build from the exported modules and cache, offline"
 B=$L/build && mkdir -p $B && cp -r $W/src2 $B/src
-t0; (cd $B/src && GOMODCACHE=$B/mods GOCACHE=$L/x2/cache GOPROXY=file://$L/x2/mods GOFLAGS="-modcacherw -trimpath" GONOSUMDB=* GOSUMDB=off CGO_ENABLED=0 GOTOOLCHAIN=local go build -o $B/gron . ); step "go build from exported cache and modules (offline proxy)" $(t1)
+t0; (cd $B/src && GOMODCACHE=$B/mods GOCACHE=$L/x2/cache GOPROXY=file://$L/x2/mods/go GOFLAGS="-modcacherw -trimpath" GOSUMDB=off CGO_ENABLED=0 GOTOOLCHAIN=local go build -o $B/gron . ); step "go build from the exported cache and package set (offline proxy)" $(t1)
 echo "the program equals capsule 2's bin/gron: $(cmp -s $B/gron $L/x2/bin/gron && echo yes || echo no)"
 cp -r $W/src2 $B/cold
-t0; (cd $B/cold && GOMODCACHE=$B/mods2 GOCACHE=$B/empty GOPROXY=file://$L/x2/mods GOFLAGS="-modcacherw -trimpath" GOSUMDB=off CGO_ENABLED=0 GOTOOLCHAIN=local go build -o $B/gron-cold . ); step "control: go build with an empty cache (offline proxy)" $(t1)
+t0; (cd $B/cold && GOMODCACHE=$B/mods2 GOCACHE=$B/empty GOPROXY=file://$L/x2/mods/go GOFLAGS="-modcacherw -trimpath" GOSUMDB=off CGO_ENABLED=0 GOTOOLCHAIN=local go build -o $B/gron-cold . ); step "control: go build with an empty cache (offline proxy)" $(t1)
 echo "cold program equal too: $(cmp -s $B/gron-cold $L/x2/bin/gron && echo yes || echo no)"
 
 echo "== the plain way: directories, file-level copies by hard link, sha256sum"

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -127,5 +128,59 @@ func TestDF223GroupOwnerRegistry(t *testing.T) {
 		if got, err := os.ReadFile(filepath.Join(out, "image", ociPathOf(ociBlobDir, df198Sum(b)))); err != nil || !bytes.Equal(got, b) {
 			t.Fatalf("blob %s: %v", df198Sum(b), err)
 		}
+	}
+}
+
+// TestDF223GroupActions: an action cache of section 16zf2 (DF221) as a part: each result by its outputs without execution
+// metadata, every blob of its closure there through its trees. Another worker's run of the same action is the same meaning;
+// a result whose blob is gone refuses the part; exported, ac/ and cas/ are verified from the directory.
+func TestDF223GroupActions(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	w := df150New(t, s)
+	put := func(dir string, key, b []byte) {
+		h := sha256.Sum256(key)
+		df219Put(t, w, actPath(dir, h), b)
+	}
+	blob := func(b []byte) { put(actCASDir, b, b) }
+	obj, lib, out := []byte("object file"), []byte("library"), []byte("stdout of the compile")
+	leaf := df221Directory(map[string][]byte{"lib.a": lib}, nil)
+	tree := df221Tree(leaf)
+	for _, b := range [][]byte{obj, lib, out, tree} {
+		blob(b)
+	}
+	blob([]byte("a blob that no result names"))
+	put(actACDir, []byte("compile main"), df221Result(map[string][]byte{"main.o": obj}, nil, out, 0, "worker-1"))
+	put(actACDir, []byte("compile main again"), df221Result(map[string][]byte{"main.o": obj}, nil, nil, 0, ""))
+	put(actACDir, []byte("archive"), df221Result(nil, map[string][]byte{"out": tree}, nil, 0, "worker-2"))
+	df150Commit(t, w)
+	roles := []ExperimentRole{{Member: "cache", Role: "actions"}}
+	req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "build", Experiment: &ExperimentRequest{Roles: roles},
+		Members: []CaptureMember{{Name: "cache", Kind: "tree", ID: w.id}}}
+	must2(s.CaptureTake(req, nil))
+	x := must2(s.ExperimentAt(req.Series, 0))
+	if a := df219Part(t, x, "cache").Actions; a == nil || a.Actions != 3 || a.Blobs != 4 || a.Unnamed != 1 {
+		t.Fatalf("actions: %+v", a)
+	}
+	// Another worker ran "compile main" and wrote its result again: other files, the same meaning.
+	put(actACDir, []byte("compile main"), df221Result(map[string][]byte{"main.o": obj}, nil, out, 0, "worker-9"))
+	df150Commit(t, w)
+	must2(s.CaptureTake(CaptureRequest{Version: 1, Series: req.Series, Operation: newUUIDv7(), Experiment: &ExperimentRequest{}}, nil))
+	y := must2(s.ExperimentAt(req.Series, 0))
+	d := must2(s.ExperimentCompare(&x.ExperimentRecord, &y.ExperimentRecord))
+	if m := d.Members[0]; m.Status != "layout" || m.Kept != 3 {
+		t.Fatalf("diff: %+v", m)
+	}
+	out2 := filepath.Join(t.TempDir(), "x")
+	df223Ready(t, "export", must2(s.ExperimentExportLayout(req.Series, 2, out2)).Parts)
+	// The library inside the tree's directory goes: the archive's result loses its closure.
+	mustOK(t, w.Remove(actPath(actCASDir, sha256.Sum256(lib))))
+	df150Commit(t, w)
+	if _, err := s.CaptureTake(CaptureRequest{Version: 1, Series: req.Series, Operation: newUUIDv7(), Experiment: &ExperimentRequest{}}, nil); !errors.Is(err, errVolumeArgument) {
+		t.Fatalf("a result without its blob: %v", err)
+	}
+	mustOK(t, os.Remove(filepath.Join(out2, "cache", filepath.FromSlash(actPath(actCASDir, sha256.Sum256(obj))))))
+	rec := must2(s.ExperimentAt(req.Series, 2))
+	if parts, all := ExperimentCheckDir(&rec.ExperimentRecord, out2); all || parts[0].Ready {
+		t.Fatalf("an exported cache without a blob: %+v", parts)
 	}
 }

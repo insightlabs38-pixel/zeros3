@@ -1,36 +1,36 @@
 == release 1
-{"step": "tree import: sources, modules, cache, program", "s": 0.692, "store_mb": 110.24}
-{"step": "oci push and settle, image v1", "s": 0.823}
-{"step": "capture create, the same members (control)", "s": 0.013}
-{"step": "release create (capsule 1)", "s": 0.201}
-[('src', 'data', 66, 1.48), ('mods', 'data', 36, 1.79), ('cache', 'gocache', 1443, 96.27), ('bin', 'data', 1, 10.41), ('image', 'image', 26, 13.56)]
+{"step": "tree import: sources, cache, program; packages build of the modules go.sum names", "s": 0.79, "store_mb": 110.25}
+{"step": "oci push and settle, image v1", "s": 0.864}
+{"step": "capture create, the same members (control)", "s": 0.015}
+{"step": "release create (capsule 1)", "s": 0.217}
+[('src', 'data', 66, 1.48), ('mods', 'packages', 27, 1.8), ('cache', 'gocache', 1443, 96.27), ('bin', 'data', 1, 10.41), ('image', 'image', 26, 13.56)]
 [('bin', [('src', 'recorded'), ('mods', 'recorded'), ('cache', 'recorded')]), ('image', [('bin', 'contained')])]
 ([('lab/gron', None, 'sha256:d91ac2f2c6d8', None), ('lab/gron', None, 'sha256:df4271b2ae3d', None), ('lab/gron', 'v1', 'sha256:a63f89a9b52d', ['linux/amd64', 'unknown/unknown'])], [(19, 14, 5)], [(826, 615, 0)])
-{"step": "store after capsule 1", "s": 0, "store_mb": 118.99}
-{"step": "repack -apply (settled)", "s": 6.578, "store_mb": 35.18}
+{"step": "store after capsule 1", "s": 0, "store_mb": 119.00}
+{"step": "repack -apply (settled)", "s": 6.633, "store_mb": 35.18}
 == release 2: one source edit, the cache after the second build, the new program and image
 {"step": "tree sync: sources, cache, program", "s": 0.218}
-{"step": "oci push and settle, image v2", "s": 0.606}
-{"step": "release take (capsule 2)", "s": 0.385}
+{"step": "oci push and settle, image v2", "s": 0.582}
+{"step": "release take (capsule 2)", "s": 0.387}
 [('src', 'changed', None, None, None, None), ('mods', 'same', None, None, None, None), ('cache', 'changed', 826, 5, None, None), ('bin', 'changed', None, None, None, None), ('image', 'changed', 19, 6, None, None)]
 == the registry moves on: v1 removed, its tree retained to one generation by oci itself
 [9, 13, 14]
-zeros3: tree: VolumeBusy: in use: 01a2b593-f3c3-7e46-b8f8-be9d5f55ae47@13 is kept by experiment 01a2b593-f730-7aab-b9b5-9a63ae0f3337@2; dele
-{"step": "store after capsule 2", "s": 0, "store_mb": 47.24}
-{"step": "repack -apply (settled)", "s": 1.629, "store_mb": 37.09}
+zeros3: tree: VolumeBusy: in use: 01a2b5d9-f68c-7fcb-9457-1fafce57fa6d@13 is kept by experiment 01a2b5d9-fa28-755d-8c17-aa62052a578e@2; dele
+{"step": "store after capsule 2", "s": 0, "store_mb": 47.25}
+{"step": "repack -apply (settled)", "s": 1.461, "store_mb": 37.09}
 [('src', 'verified', True), ('mods', 'verified', True), ('cache', 'verified', True), ('bin', 'verified', True), ('image', 'verified', True)]
-{"step": "release show -verify capsule 1, cold", "s": 0.627}
+{"step": "release show -verify capsule 1, cold", "s": 0.716}
 == export for consumers without zeros3, and check
 True
-{"step": "release export -layout capsule 2 (images rebuilt and checked)", "s": 1.888, "mb": 123.42}
+{"step": "release export -layout capsule 2 (images rebuilt and checked)", "s": 1.958, "mb": 123.43}
 True
-{"step": "release check of the directory, no store", "s": 0.3}
+{"step": "release check of the directory, no store", "s": 0.299}
 src data agrees {'files': True}
-mods data agrees {'files': True}
+mods packages agrees {'files': True}
 cache gocache agrees {'files': True, 'actions': True}
 bin data agrees {'files': True}
 image image agrees {'closure': True, 'refs': True, 'files': True}
-{"step": "independent reader (code/relcheck.py), no zeros3", "s": 0.299}
+{"step": "independent reader (code/relcheck.py), no zeros3", "s": 0.29}
 -- docker load of the exported image, and its digests
 Loaded image ID: sha256:d91ac2f2c6d89e5ad550670bed5abbe4de7dbffe11304732d83d9a717627dd5e
 Loaded image ID: sha256:df4271b2ae3dd06bbf3cb96d29f994b605b71a090ef3f93e5f266f79ab45cfa7
@@ -38,7 +38,7 @@ Loaded image: lab/gron:v1
 Loaded image ID: sha256:add529451f23ab7786c31506bf9a5e82f0fb481c6267c817de356a3bb66c66d8
 Loaded image ID: sha256:7aa3fbef2dbde4c3c2471d993d2a5dcdfb32679b73a01fa05d2f6972b563e81b
 Loaded image: lab/gron:v2
-{"step": "docker load of the export (both tags)", "s": 0.242}
+{"step": "docker load of the export (both tags)", "s": 0.252}
 lab/gron:v1 docker id sha256:a63f89a9b52daf7c719bd3e6b2411e2bb5cab75c14ac70eff9512a08a38e160d, published index digest sha256:a63f89a9b52daf7c719bd3e6b2411e2bb5cab75c14ac70eff9512a08a38e160d, equal: yes
 lab/gron:v2 docker id sha256:9c3164956aa6a862a50c053555319078268a12280ec44a93101695170dccacac, published index digest sha256:9c3164956aa6a862a50c053555319078268a12280ec44a93101695170dccacac, equal: yes
 -- a build from the exported modules and cache, offline
@@ -47,27 +47,27 @@ go: downloading github.com/mattn/go-colorable v0.0.9
 go: downloading github.com/nwidger/jsoncolor v0.0.0-20170215171346-75a6de4340e5
 go: downloading github.com/pkg/errors v0.8.0
 go: downloading github.com/mattn/go-isatty v0.0.4
-{"step": "go build from exported cache and modules (offline proxy)", "s": 0.443}
+{"step": "go build from the exported cache and package set (offline proxy)", "s": 0.464}
 the program equals capsule 2's bin/gron: yes
 go: downloading github.com/fatih/color v1.7.0
 go: downloading github.com/mattn/go-colorable v0.0.9
 go: downloading github.com/nwidger/jsoncolor v0.0.0-20170215171346-75a6de4340e5
 go: downloading github.com/pkg/errors v0.8.0
 go: downloading github.com/mattn/go-isatty v0.0.4
-{"step": "control: go build with an empty cache (offline proxy)", "s": 9.573}
+{"step": "control: go build with an empty cache (offline proxy)", "s": 9.55}
 cold program equal too: yes
 == the plain way: directories, file-level copies by hard link, sha256sum
-{"step": "mirror 1: copies and sha256sum", "s": 0.275, "mb": 116.82}
-{"step": "mirror 2: rsync -c --link-dest and sha256sum", "s": 0.567, "both_mb": 135.40}
-{"step": "mirror 1 as tar.gz -1", "s": 1.717, "mb": 42.80}
-{"step": "mirrors 1 and 2 as one tar.gz -1 (links once)", "s": 2.138, "mb": 55.67}
-{"step": "mirror recovery: copy back and sha256sum -c", "s": 0.162}
+{"step": "mirror 1: copies and sha256sum", "s": 0.337, "mb": 116.82}
+{"step": "mirror 2: rsync -c --link-dest and sha256sum", "s": 0.574, "both_mb": 135.40}
+{"step": "mirror 1 as tar.gz -1", "s": 1.737, "mb": 42.80}
+{"step": "mirrors 1 and 2 as one tar.gz -1 (links once)", "s": 2.197, "mb": 55.67}
+{"step": "mirror recovery: copy back and sha256sum -c", "s": 0.182}
 the mirror of image v2 holds v1? 19 blobs; its index names 1 image(s)
 == independent recovery: an archive of capsule 1 into an empty store, the registry served from it
-{"step": "release export (archive) capsule 1", "s": 0.605, "mb": 40.80}
-{"step": "archive import into an empty store", "s": 0.573, "store_mb": 40.96}
+{"step": "release export (archive) capsule 1", "s": 0.569, "mb": 40.87}
+{"step": "archive import into an empty store", "s": 0.612, "store_mb": 40.96}
 [('src', True), ('mods', True), ('cache', True), ('bin', True), ('image', True)]
 {"step": "release show on the second store", "s": 0.024}
 sha256:a63f89a9b52daf7c719bd3e6b2411e2bb5cab75c14ac70eff9512a08a38e160d
-{"step": "oci pull v1 from the restored registry (capsule 1's generation is its head there)", "s": 0.292}
+{"step": "oci pull v1 from the restored registry (capsule 1's generation is its head there)", "s": 0.326}
 pulled blobs 19 all byte-equal to the published ones: True ; top digest a63f89a9b52d in published: True

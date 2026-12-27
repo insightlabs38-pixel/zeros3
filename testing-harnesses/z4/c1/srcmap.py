@@ -107,6 +107,7 @@ ents = [
  ("Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)", "// 16ze2. Selections"),
  ("Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)", "// 16ze3. Datasets with versions"),
  ("Build caches as generations of a file tree (`zeros3 gocache`, DF175)", "// 16zf. Build caches"),
+ ("Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)", "// 16zf2. Action caches"),
  ("Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)", "// 16zg. Disk image histories"),
  ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zh. Ordered streams"),
  ("Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)", "// 16zi. Generations read from afar"),

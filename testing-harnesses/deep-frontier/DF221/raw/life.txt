@@ -1,0 +1,28 @@
+# bench.py life on libuv 1.46.0, zeros3 arm. life2: frozen candidate bb917c2c (engine 475529e5): after another client's trim the front end skipped
+# puts of blobs it had described before, and 204 results were refused (fixed; TestDF221AfterTrim). life3: final engine.
+life2 {"life": "reference: cold, whole", "ok": true, "wall_s": 10.154, "processes": "250 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life2 {"life": "cold, server and front end killed after 4 s", "ok": true, "wall_s": 9.235, "processes": "250 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 2}
+life2 {"life": "after the kill, reopened", "verify": {"tree": "01a2b5e0-701f-76fd-b4c4-1c98b03758bf", "generation": 90, "actions": 89, "blobs": 340, "blob_bytes": 2495087, "blobs_named": 162, "ok": true}}
+life2 {"life": "warm after the kill", "ok": true, "wall_s": 6.129, "processes": "89 remote cache hit, 161 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life2 {"life": "published before the kill are hits", "expected_hits": 89, "processes": "89 remote cache hit, 161 linux-sandbox", "same": true}
+life2 {"life": "warm again", "ok": true, "wall_s": 0.792, "processes": "250 remote cache hit", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life2 {"life": "whole again", "same": true, "verify": {"tree": "01a2b5e0-701f-76fd-b4c4-1c98b03758bf", "generation": 250, "actions": 250, "blobs": 993, "blob_bytes": 8285892, "blobs_named": 493, "ok": true}}
+life2 {"life": "trimmed to half of its bytes", "trim": {"status": "committed", "tree": "01a2b5e0-701f-76fd-b4c4-1c98b03758bf", "generation": 251, "commitment": "5b30bd922799e9be91f9bf8a3757b4ee0d9c2c101848f60600769c5ab71295f9", "actions_trimmed": 205, "blobs_trimmed": 391, "blob_bytes_trimmed": 4787557, "generations_deleted": 1}, "verify": {"tree": "01a2b5e0-701f-76fd-b4c4-1c98b03758bf", "generation": 251, "actions": 45, "blobs": 602, "blob_bytes": 3498335, "blobs_named": 102, "ok": true}}
+life2 {"life": "after the trim", "ok": true, "wall_s": 7.699, "processes": "45 remote cache hit, 205 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 204}
+life2 {"life": "after the trim, same outputs", "same": true}
+life2 {"life": "exported generation, checked by oracle.py", "export_ok": true, "layout": {"layout": "/home/user/lab/bench/life/export", "blobs": 602, "blob_bytes": 3498335, "results": 46, "incomplete": 0, "bad": []}}
+life2 {"life": "after a clean restart", "ok": true, "wall_s": 7.445, "processes": "46 remote cache hit, 204 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life2 {"life": "retained across a restart", "processes": "46 remote cache hit, 204 linux-sandbox", "same": true}
+life3 {"life": "reference: cold, whole", "ok": true, "wall_s": 10.174, "processes": "250 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life3 {"life": "cold, server and front end killed after 4 s", "ok": true, "wall_s": 9.716, "processes": "250 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 3}
+life3 {"life": "after the kill, reopened", "verify": {"tree": "01a2b5e7-8e5a-7926-8f22-1f32e4db434c", "generation": 93, "actions": 93, "blobs": 372, "blob_bytes": 2318007, "blobs_named": 186, "ok": true}}
+life3 {"life": "warm after the kill", "ok": true, "wall_s": 6.817, "processes": "93 remote cache hit, 157 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life3 {"life": "published before the kill are hits", "expected_hits": 93, "processes": "93 remote cache hit, 157 linux-sandbox", "same": true}
+life3 {"life": "warm again", "ok": true, "wall_s": 0.749, "processes": "250 remote cache hit", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life3 {"life": "whole again", "same": true, "verify": {"tree": "01a2b5e7-8e5a-7926-8f22-1f32e4db434c", "generation": 249, "actions": 250, "blobs": 993, "blob_bytes": 8285892, "blobs_named": 493, "ok": true}}
+life3 {"life": "trimmed to half of its bytes", "trim": {"status": "committed", "tree": "01a2b5e7-8e5a-7926-8f22-1f32e4db434c", "generation": 250, "commitment": "b140a079c9e7d5664e119013b64debc1e615c0742a8591d4ecd158aec18be201", "actions_trimmed": 212, "blobs_trimmed": 404, "blob_bytes_trimmed": 4789675, "generations_deleted": 1}, "verify": {"tree": "01a2b5e7-8e5a-7926-8f22-1f32e4db434c", "generation": 250, "actions": 38, "blobs": 589, "blob_bytes": 3496217, "blobs_named": 89, "ok": true}}
+life3 {"life": "after the trim", "ok": true, "wall_s": 7.442, "processes": "38 remote cache hit, 212 linux-sandbox", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life3 {"life": "after the trim, same outputs", "same": true}
+life3 {"life": "exported generation, checked by oracle.py", "export_ok": true, "layout": {"layout": "/home/user/lab/bench/life/export", "blobs": 993, "blob_bytes": 8285892, "results": 250, "incomplete": 0, "bad": []}}
+life3 {"life": "after a clean restart", "ok": true, "wall_s": 0.585, "processes": "250 remote cache hit", "outputs": "19713742f93f5925", "usable": true, "warnings": 0}
+life3 {"life": "retained across a restart", "processes": "250 remote cache hit", "same": true}
