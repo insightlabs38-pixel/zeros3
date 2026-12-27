@@ -1,0 +1,414 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "3d2afdba092cb9e9aca1e0da50c5d9b66dd8570c4fe83d7e9c82aa46a51d13f4"
+ 
+ // END rgProducerSource
+ 
+@@ -215501,6 +215501,7 @@
+   merge [-plan] [-prefer ours|theirs] [-resolve PATH=ours|theirs]... [-base TREE@GEN] TREE BRANCH[@GEN]
+                                           bring what BRANCH, a fork, did into TREE as its next generation; with
+                                           conflicts, which are listed, nothing changes
++  causal-revert [-apply] TREE TRACE.json    plan or publish a declared flat-file causal rollback (offline only)
+   check TREE | digest TREE
+   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+ -gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
+@@ -215529,6 +215530,7 @@
+ 	"retain": {1, 1, true, false}, "check": {1, 1, false, false}, "digest": {1, 1, false, false},
+ 	"bundle-export": {1, 1, false, false}, "bundle-import": {1, 1, true, true},
+ 	"diff": {2, 2, false, false}, "merge": {2, 2, true, false},
++	"causal-revert": {2, 2, true, false},
+ }
+ 
+ type treeArgs struct {
+@@ -215545,6 +215547,7 @@
+ 	common            bool
+ 	limit             int
+ 	track             string
++	causalApply       bool
+ }
+ 
+ func runTree(args []string) {
+@@ -215598,6 +215601,9 @@
+ 	f.BoolVar(&a.far.update, "update", false, "with -endpoint, export -out: DIR may exist; only what differs is fetched and written")
+ 	f.BoolVar(&a.far.remove, "delete", false, "with -update: remove what the tree does not have")
+ 	f.BoolVar(&a.merge.Plan, "plan", false, "merge: say what would happen, change nothing")
++	if cmd == "causal-revert" {
++		f.BoolVar(&a.causalApply, "apply", false, "publish the exact checked rollback as one generation")
++	}
+ 	f.StringVar(&a.merge.Prefer, "prefer", "", "merge: ours or theirs: whose changes count in conflicts")
+ 	f.Func("resolve", "merge: PATH=ours or PATH=theirs, for one conflict; may be given again", func(x string) error {
+ 		i := strings.LastIndexByte(x, '=')
+@@ -215632,6 +215638,9 @@
+ 		}
+ 	}
+ 	if cfg, ok := online(); ok {
++		if cmd == "causal-revert" {
++			treeFail(errors.New("causal-revert is an offline tree command"))
++		}
+ 		switch {
+ 		case cmd == "bundle-export":
+ 			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, a.base, "", "bundle", a.out))
+@@ -215782,6 +215791,15 @@
+ 		return edit(ops...)
+ 	}
+ 	switch cmd {
++	case "causal-revert":
++		q, err := readFileTreeCausalTrace(arg(1))
++		if err != nil {
++			return err
++		}
++		if q.Tree != arg(0) {
++			return fmt.Errorf("%w: trace belongs to another tree", errVolumeArgument)
++		}
++		return show(s.FileTreeCausalRevert(q, a.causalApply))
+ 	case "diff", "merge":
+ 		return treeBranches(cmd, args, &a, out, s.FileTreeDiff, s.FileTreeMerge)
+ 	case "create":
+@@ -217727,6 +217745,342 @@
+ 	return res, nil
+ }
+ 
++// FileTreeCausalTrace is an explicitly declared serial history of one
++// workspace. Each step is one existing immutable generation. Writes are
++// checked against native diffs; reads/dependencies are caller declarations,
++// not an inferred process or context trace.
++type FileTreeCausalTrace struct {
++	Version int                  `json:"version"`
++	Tree    string               `json:"tree"`
++	Base    TransactionFrom      `json:"base"`
++	Steps   []FileTreeCausalStep `json:"steps"`
++	Targets []string             `json:"targets"`
++}
++type FileTreeCausalStep struct {
++	Generation uint64   `json:"generation"`
++	Commitment string   `json:"commitment"`
++	Reads      []string `json:"reads,omitempty"`
++	Writes     []string `json:"writes"`
++	Depends    []uint64 `json:"depends,omitempty"` // earlier generation receipts
++}
++type FileTreeCausalReport struct {
++	Tree       string        `json:"tree"`
++	Head       uint64        `json:"head"`
++	Commitment string        `json:"head_commitment"`
++	DryRun     bool          `json:"dry_run"`
++	Selected   []uint64      `json:"selected,omitempty"`
++	Retained   int           `json:"retained"`
++	Operations []FileTreeOp  `json:"operations,omitempty"`
++	Applied    bool          `json:"applied"`
++	Root       *FileTreeRoot `json:"root,omitempty"`
++}
++
++func causalFlatPath(p string) bool {
++	return strings.HasPrefix(p, "/") && p != "/" && path.Clean(p) == p && !strings.Contains(p[1:], "/") && fs.ValidPath(p[1:])
++}
++func causalDigest(p string) bool { return isHexDigestSHA256(p) && p == strings.ToLower(p) }
++func causalPathCheck(rd *FileTreeReader, p string) error {
++	if !causalFlatPath(p) {
++		return fmt.Errorf("%w: causal-revert requires flat regular file paths", errVolumeArgument)
++	}
++	i, err := rd.Stat(p)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		return err
++	}
++	if i.Type != 0 || i.Nlink != 1 {
++		return fmt.Errorf("%w: causal-revert does not infer aliases, symlinks or directory dependencies", errVolumeArgument)
++	}
++	a, err := rd.Xattrs(p)
++	if err != nil {
++		return err
++	}
++	if len(a) != 0 {
++		return fmt.Errorf("%w: causal-revert does not infer extended attribute effects", errVolumeArgument)
++	}
++	return nil
++}
++
++// FileTreeCausalRevert plans a mixed-generation regular-file rollback from
++// exact declared read/receipt edges and complete native visible-write
++// diffs. Every changed path must be declared. This is intentionally not a
++// complete process trace, namespace alias inference or context rollback.
++// A dry run publishes no root; apply fences the exact checked current head.
++func (s *Store) FileTreeCausalRevert(q FileTreeCausalTrace, apply bool) (res FileTreeCausalReport, err error) {
++	res = FileTreeCausalReport{Tree: q.Tree, DryRun: !apply}
++	if q.Version != 1 || !validSnapshotUUID(q.Tree) || isOwnerID(q.Tree) || q.Base.ID != q.Tree || q.Base.Generation == 0 || !causalDigest(q.Base.Commitment) || len(q.Steps) == 0 || len(q.Targets) == 0 {
++		return res, fmt.Errorf("%w: causal-revert requires exact tree, base, steps and target paths", errVolumeArgument)
++	}
++	endRead := sync.OnceFunc(s.beginRead())
++	defer endRead()
++	base, err := s.FileTreeRootAt(q.Tree, q.Base.Generation)
++	if err != nil {
++		return res, err
++	}
++	if fmt.Sprintf("%x", base.commit) != q.Base.Commitment {
++		return res, errVolumeConflict
++	}
++	head, err := s.FileTreeRootAt(q.Tree, 0)
++	if err != nil {
++		return res, err
++	}
++	final := q.Steps[len(q.Steps)-1]
++	if head.Gen != final.Generation || !causalDigest(final.Commitment) || fmt.Sprintf("%x", head.commit) != final.Commitment {
++		return res, errVolumeConflict
++	}
++	res.Head, res.Commitment = head.Gen, final.Commitment
++	targets := map[string]bool{}
++	for _, p := range q.Targets {
++		if !causalFlatPath(p) || targets[p] {
++			return res, fmt.Errorf("%w: invalid or duplicate rollback target %q", errVolumeArgument, p)
++		}
++		targets[p] = true
++	}
++	roots := []*FileTreeRoot{base}
++	selected := make([]bool, len(q.Steps))
++	last := map[string]int{}
++	first := map[string]int{}
++	var rootMtime time.Time
++	for i, step := range q.Steps {
++		prev := roots[i]
++		if step.Generation != prev.Gen+1 || !causalDigest(step.Commitment) {
++			return res, fmt.Errorf("%w: causal-revert needs consecutive exact generations", errVolumeArgument)
++		}
++		next, e := s.FileTreeRootAt(q.Tree, step.Generation)
++		if e != nil {
++			return res, e
++		}
++		if next.ParentGen != prev.Gen || next.Parent != prev.commit || fmt.Sprintf("%x", next.commit) != step.Commitment {
++			return res, errVolumeConflict
++		}
++		roots = append(roots, next)
++		prevRef := TransactionFrom{ID: q.Tree, Generation: prev.Gen, Commitment: fmt.Sprintf("%x", prev.commit)}
++		nextRef := TransactionFrom{ID: q.Tree, Generation: next.Gen, Commitment: step.Commitment}
++		diff, e := s.FileTreeDiff(prevRef, nextRef, false, captureMaxListed)
++		if e != nil {
++			return res, e
++		}
++		if diff.More {
++			return res, fmt.Errorf("%w: causal-revert needs a complete native write diff", errVolumeArgument)
++		}
++		writes := map[string]bool{}
++		for _, p := range step.Writes {
++			if !causalFlatPath(p) || writes[p] {
++				return res, fmt.Errorf("%w: invalid or duplicate declared write %q", errVolumeArgument, p)
++			}
++			writes[p] = true
++		}
++		for _, change := range diff.Changes {
++			p := "/" + strings.TrimPrefix(change.Path, "/")
++			if change.Change == "renamed" || change.Change == "type" || !writes[p] {
++				return res, fmt.Errorf("%w: causal-revert has undeclared or unsupported native change %q (%s)", errVolumeArgument, change.Path, change.Change)
++			}
++		}
++		deps := map[int]bool{}
++		for _, p := range append(slices.Clone(step.Reads), step.Writes...) {
++			if j, ok := last[p]; ok {
++				deps[j] = true
++			}
++		}
++		for _, g := range step.Depends {
++			if g <= base.Gen || g >= step.Generation {
++				return res, fmt.Errorf("%w: invalid causal receipt %d", errVolumeArgument, g)
++			}
++			deps[int(g-base.Gen-1)] = true
++		}
++		for p := range writes {
++			if targets[p] {
++				selected[i] = true
++			}
++		}
++		for j := range deps {
++			if selected[j] {
++				selected[i] = true
++			}
++		}
++		// Pin both sides while checking declared paths and the directory's
++		// ordinary mtime. Directory effects other than that timestamp are out
++		// of scope; flat entry operations may naturally change it.
++		e = func() error {
++			a, e := s.FileTreeOpenReader(q.Tree, prev.Gen)
++			if e != nil {
++				return e
++			}
++			defer a.Close()
++			b, e := s.FileTreeOpenReader(q.Tree, next.Gen)
++			if e != nil {
++				return e
++			}
++			defer b.Close()
++			// Check the complete flat namespace, not just reported changed
++			// paths: a hidden alias topology is outside this first feature.
++			scope := func(rd *FileTreeReader) error {
++				return rd.Walk("/", func(i FileTreeInfo) error {
++					if i.Path == "" {
++						return nil
++					}
++					if !causalFlatPath("/"+strings.TrimPrefix(i.Path, "/")) || i.Type != 0 || i.Nlink != 1 {
++						return fmt.Errorf("%w: causal-revert requires a flat unaliased regular-file workspace", errVolumeArgument)
++					}
++					return nil
++				})
++			}
++			if i == 0 {
++				if e = scope(a); e != nil {
++					return e
++				}
++			}
++			if e = scope(b); e != nil {
++				return e
++			}
++			for _, p := range append(slices.Clone(step.Reads), step.Writes...) {
++				if e = causalPathCheck(a, p); e != nil {
++					return e
++				}
++				if e = causalPathCheck(b, p); e != nil {
++					return e
++				}
++			}
++			x, e := a.Stat("/")
++			if e != nil {
++				return e
++			}
++			y, e := b.Stat("/")
++			if e != nil {
++				return e
++			}
++			if x.Mode != y.Mode || x.UID != y.UID || x.GID != y.GID {
++				return fmt.Errorf("%w: undeclared root-directory attribute effect", errVolumeArgument)
++			}
++			xa, e := a.Xattrs("/")
++			if e != nil {
++				return e
++			}
++			ya, e := b.Xattrs("/")
++			if e != nil {
++				return e
++			}
++			if !slices.EqualFunc(xa, ya, func(x, y FileTreeXattr) bool { return x.Name == y.Name && bytes.Equal(x.Value, y.Value) }) {
++				return fmt.Errorf("%w: root-directory xattr effect", errVolumeArgument)
++			}
++			if i == 0 {
++				rootMtime = x.Mtime
++			}
++			if !selected[i] && !x.Mtime.Equal(y.Mtime) {
++				rootMtime = y.Mtime
++			}
++			return nil
++		}()
++		if e != nil {
++			return res, e
++		}
++		if selected[i] {
++			res.Selected = append(res.Selected, step.Generation)
++		} else {
++			res.Retained++
++		}
++		for p := range writes {
++			last[p] = i
++			if selected[i] {
++				if _, ok := first[p]; !ok {
++					first[p] = i
++				}
++			}
++		}
++	}
++	if len(res.Selected) == 0 {
++		return res, nil
++	}
++	for _, p := range slices.Sorted(maps.Keys(first)) {
++		i := first[p]
++		if !selected[last[p]] {
++			return res, fmt.Errorf("%w: selected file has a retained later writer", errVolumeArgument)
++		}
++		prev := roots[i]
++		e := func() error {
++			a, e := s.FileTreeOpenReader(q.Tree, prev.Gen)
++			if e != nil {
++				return e
++			}
++			defer a.Close()
++			f, e := a.Open(p)
++			if errors.Is(e, fs.ErrNotExist) {
++				b, e := s.FileTreeOpenReader(q.Tree, head.Gen)
++				if e != nil {
++					return e
++				}
++				defer b.Close()
++				if _, e = b.Stat(p); errors.Is(e, fs.ErrNotExist) {
++					return nil
++				} else if e != nil {
++					return e
++				}
++				res.Operations = append(res.Operations, FileTreeOp{Op: "remove", Path: p})
++				return nil
++			}
++			if e != nil {
++				return e
++			}
++			h := sha256.New()
++			n, e := io.Copy(h, io.NewSectionReader(f, 0, f.Info.Size))
++			if e != nil {
++				return e
++			}
++			if n != f.Info.Size {
++				return io.ErrUnexpectedEOF
++			}
++			res.Operations = append(res.Operations, FileTreeOp{Op: "compose", Path: p, From: &ComposeSource{Tree: q.Tree, Generation: prev.Gen, Commitment: fmt.Sprintf("%x", prev.commit), Path: p}, SHA256: hex.EncodeToString(h.Sum(nil))})
++			return nil
++		}()
++		if e != nil {
++			return res, e
++		}
++	}
++	// A mixed-generation namespace has the most recent retained directory
++	// timestamp effect, not the incidental timestamp of applying rollback.
++	res.Operations = append(res.Operations, FileTreeOp{Op: "setattr", Path: "/", Mtime: rootMtime.Format(time.RFC3339Nano)})
++	if !apply {
++		return res, nil
++	}
++	// Do not retain our broad read operation through a write which might wait
++	// on maintenance; the native exact head expectation and source pins
++	// inside composition preserve the publication boundary.
++	endRead()
++	x, err := s.FileTreeApply(q.Tree, FileTreeApplyOptions{Expect: head.Gen, Commitment: head.commit}, func(fn func(int, *FileTreeOp) error) error {
++		for i := range res.Operations {
++			if e := fn(i+1, &res.Operations[i]); e != nil {
++				return e
++			}
++		}
++		return nil
++	})
++	if err != nil {
++		return res, err
++	}
++	res.Applied = x.Status == "committed"
++	res.Root = x.Root
++	return res, nil
++}
++
++func readFileTreeCausalTrace(file string) (q FileTreeCausalTrace, err error) {
++	b, err := readBoundedFile(file, treeMaxBatch)
++	if err != nil {
++		return q, err
++	}
++	d := json.NewDecoder(bytes.NewReader(b))
++	d.DisallowUnknownFields()
++	if err = d.Decode(&q); err != nil {
++		return q, err
++	}
++	var extra json.RawMessage
++	if err = d.Decode(&extra); err != io.EOF {
++		return q, fmt.Errorf("%w: causal trace has trailing JSON", errVolumeArgument)
++	}
++	return q, nil
++}
++
+ // TreeDiff is what differs between two generations of trees, as a CaptureDiff says it of a member.
+ type TreeDiff struct {
+ 	From string `json:"from"`

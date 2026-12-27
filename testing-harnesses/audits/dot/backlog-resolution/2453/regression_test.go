@@ -20,7 +20,7 @@ func TestBacklogFreshMemoIdentity2453(t *testing.T) {
 	}
 	switch os.Getenv("ZS_MEMO_CHILD_2453") {
 	case "cli":
-		runAuthority([]string{"optimize", "-store", os.Getenv("ZS_MEMO_STORE_2453"), "-apply", "-reuse-analysis", "-no-rep", "-no-delta", "-profile", "archive", "-workers", "2"})
+		runAuthority([]string{"optimize", "-store", os.Getenv("ZS_MEMO_STORE_2453"), "-apply", "-reuse-analysis", "-no-delta", "-algorithm", "current", "-profile", "archive", "-workers", "2"})
 		os.Exit(0)
 	case "hash":
 		start := time.Now()

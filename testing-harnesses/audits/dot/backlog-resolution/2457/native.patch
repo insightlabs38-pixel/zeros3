@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151917,7 +151917,7 @@
+ 		defer stop()
+ 		pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: *order, MaxDepth: *depth, MaxBases: *bases, MinSaving: *saving, Candidates: *cands, Bucket: *bucket, Prefix: *prefix,
+ 			AllowRep: !*noRep, AllowDelta: !*noDelta, HardCodecs: *hard, Workers: *workers, Apply: *apply, SegmentKiB: *segmentKiB, ReserveFreeBytes: *reserveMiB << 20,
+-			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
++			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, ExplicitNoGenericForms: *noRep && *noDelta, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
+ 			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets, WorkBudget: *workMiB << 20,
+ 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
+ 			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement, CohortExchange: *cohortExchange}
+@@ -152136,8 +152136,9 @@
+ 	yield      func()     // DF27: called before each unit of fresh analysis (scheduled slices yield to S3 requests)
+ 	// DF125, scheduled slices: lean leaves out what only a report reads (the CDC, current and local-rule states);
+ 	// analyze returns once a work budget cut the analysis short, without solving or publishing the partial plan.
+-	lean, analyze bool
+-	drafts        *rgPlanDrafts
++	lean, analyze          bool
++	drafts                 *rgPlanDrafts
++	ExplicitNoGenericForms bool `json:"explicit_no_generic_forms,omitempty"` // both generic form disables were explicitly requested
+ }
+ 
+ // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
+@@ -152171,7 +152172,9 @@
+ 			p.MaxDepth = pr.depth
+ 		}
+ 	}
+-	if !p.AllowDelta && !p.AllowRep {
++	if p.ExplicitNoGenericForms {
++		p.AllowDelta, p.AllowRep = false, false
++	} else if !p.AllowDelta && !p.AllowRep {
+ 		p.AllowDelta = true
+ 	}
+ 	p.AuthPolicy = p.AuthPolicy.norm()

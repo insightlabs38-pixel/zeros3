@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeCausalRevert2454
+=== RUN   TestBacklogNativeCausalRevert2454/64
+    regression_test.go:377: actual_calls=64 selected=19 retained=45 baseline_suffix_removed=64 selected_paths=16 surviving_files=37 preview_wall=10.599689ms publish_wall=11.512968ms allocated_preview_delta=16384 allocated_publish_delta=8192
+=== RUN   TestBacklogNativeCausalRevert2454/256
+    regression_test.go:377: actual_calls=256 selected=67 retained=189 baseline_suffix_removed=256 selected_paths=52 surviving_files=145 preview_wall=6.641161ms publish_wall=35.314833ms allocated_preview_delta=20480 allocated_publish_delta=12288
+--- PASS: TestBacklogNativeCausalRevert2454 (2.05s)
+    --- PASS: TestBacklogNativeCausalRevert2454/64 (1.34s)
+    --- PASS: TestBacklogNativeCausalRevert2454/256 (0.70s)
+PASS
