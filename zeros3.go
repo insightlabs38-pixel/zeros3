@@ -84120,6 +84120,7 @@ var handoffKnown = []string{
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
 	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
 	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
+	decisionDir,                  // acceptor state: the store moves, and stays one acceptor (section 16zl2)
 	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
 }
 
@@ -268903,10 +268904,12 @@ const (
 	decisionVersion    = 1
 	decisionDir        = "decisions"
 	decisionExt        = ".zdr"
+	decisionPromiseExt = ".zdp"
 	decisionMagic      = "ZDR1"
 	decisionMembersMax = 9
 	decisionValueMax   = 1 << 20
 	decisionRecent     = 32 // change IDs a value remembers
+	decisionClients    = 64 // proposers whose last change it remembers
 	decisionRootsMax   = 4096
 	decisionTries      = 64
 	decisionAskTimeout = 10 * time.Second
@@ -268943,6 +268946,10 @@ type DecisionRequest struct {
 	Group   string          `json:"group"`
 	Ballot  DecisionBallot  `json:"ballot"`
 	Value   json.RawMessage `json:"value,omitempty"`
+	// Known is the SHA-256 of a value the proposer has: an answer leaves that value out.
+	Known string `json:"known,omitempty"`
+	// Next, of an accept: also promise this greater ballot of the same proposer, so that its next change needs no prepare.
+	Next DecisionBallot `json:"next"`
 }
 
 // DecisionReply is its answer. OK: promised (prepare) or accepted (accept).
@@ -268953,6 +268960,7 @@ type DecisionReply struct {
 	Promised DecisionBallot  `json:"promised"`
 	Accepted DecisionBallot  `json:"accepted"`
 	Value    json.RawMessage `json:"value,omitempty"`
+	Sum      string          `json:"value_sha256,omitempty"` // of the accepted value, also when it is left out
 }
 
 // decisionState is what an acceptor keeps of one name.
@@ -268964,6 +268972,8 @@ type decisionState struct {
 	Promised DecisionBallot  `json:"promised"`
 	Accepted DecisionBallot  `json:"accepted"`
 	Value    json.RawMessage `json:"value,omitempty"`
+
+	sum string // of Value
 }
 
 // decisionNames serializes an acceptor's work on each name and caches its state.
@@ -268984,6 +268994,12 @@ func validDecisionName(n string) bool {
 
 func (s *Store) decisionPath(name string) string {
 	return filepath.Join(s.root, decisionDir, name+decisionExt)
+}
+
+// A prepare changes only the promise, which therefore has a small file of its own: NAME.zdp, the same form without a value.
+// What counts is the greater of the two promises.
+func (s *Store) decisionPromisePath(name string) string {
+	return filepath.Join(s.root, decisionDir, name+decisionPromiseExt)
 }
 
 func encodeDecisionState(st *decisionState) ([]byte, error) {
@@ -269013,26 +269029,50 @@ func (s *Store) decisionLoad(name string, x *decisionName) error {
 	if x.st != nil {
 		return nil
 	}
-	b, err := os.ReadFile(s.decisionPath(name))
-	if os.IsNotExist(err) {
-		x.st = &decisionState{Format: decisionFormat, Name: name}
-		return nil
-	} else if err != nil {
-		return err
+	st := &decisionState{Format: decisionFormat, Name: name}
+	for i, path := range []string{s.decisionPath(name), s.decisionPromisePath(name)} {
+		b, err := os.ReadFile(path)
+		if os.IsNotExist(err) {
+			continue
+		} else if err != nil {
+			return err
+		}
+		f, err := parseDecisionState(b)
+		if err == nil && (f.Name != name || st.Group != "" && f.Group != st.Group || i == 1 && f.Value != nil) {
+			err = errors.New("the state of another name or group")
+		}
+		if err != nil {
+			return fmt.Errorf("%w: %s: %v", errDecision, filepath.Base(path), err) // refused, never taken for empty: it may have promised
+		}
+		if i == 0 {
+			st.Accepted, st.Value = f.Accepted, f.Value
+		}
+		st.Group, st.Store = f.Group, f.Store
+		if f.Promised.cmp(st.Promised) > 0 {
+			st.Promised = f.Promised
+		}
 	}
-	st, err := parseDecisionState(b)
-	if err == nil && st.Name != name {
-		err = errors.New("the state of another name")
-	}
-	if err != nil {
-		return fmt.Errorf("%w: %s%s: %v", errDecision, name, decisionExt, err) // refused, never taken for empty: it may have promised
-	}
+	st.digest()
 	x.st = st
 	return nil
 }
 
-// decisionSave makes st the durable state of its name before anything answers from it.
-func (s *Store) decisionSave(st *decisionState) error {
+func (st *decisionState) digest() {
+	st.sum = ""
+	if st.Value != nil {
+		sum := sha256.Sum256(st.Value)
+		st.sum = hex.EncodeToString(sum[:])
+	}
+}
+
+// decisionSave makes st the durable state of its name before anything answers from it; promise: only its promise.
+func (s *Store) decisionSave(st *decisionState, promise bool) error {
+	path := s.decisionPath(st.Name)
+	if promise {
+		x := *st
+		x.Accepted, x.Value, path = DecisionBallot{}, nil, s.decisionPromisePath(st.Name)
+		st = &x
+	}
 	b, err := encodeDecisionState(st)
 	if err != nil {
 		return err
@@ -269041,7 +269081,7 @@ func (s *Store) decisionSave(st *decisionState) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := writeFileDurable(dir, s.decisionPath(st.Name), b); err != nil {
+	if err := writeFileDurable(dir, path, b); err != nil {
 		return err
 	}
 	s.decisions.syncs.Add(1)
@@ -269056,16 +269096,16 @@ func (s *Store) DecisionAnswer(req DecisionRequest) (res DecisionReply, err erro
 		return res, fmt.Errorf("%w: decision: request version %d is not supported (this build reads %d)", errVolumeArgument, req.Version, decisionVersion)
 	case !validDecisionName(req.Name):
 		return res, fmt.Errorf("%w: decision: a name is 1 to 64 of a-z 0-9 - _ .", errVolumeArgument)
-	case len(req.Group) != 64:
+	case len(req.Group) != 64 || req.Known != "" && len(req.Known) != 64:
 		return res, fmt.Errorf("%w: decision: no group", errVolumeArgument)
 	case len(req.Value) > decisionValueMax:
 		return res, fmt.Errorf("%w: decision: the value is larger than %d bytes", errVolumeArgument, decisionValueMax)
-	case req.Op != "state" && (req.Ballot.N == 0 || len(req.Ballot.By) != 32):
+	case (req.Op == "prepare" || req.Op == "accept") && (req.Ballot.N == 0 || len(req.Ballot.By) != 32):
 		return res, fmt.Errorf("%w: decision: no ballot", errVolumeArgument)
 	case req.Op == "accept" && !json.Valid(req.Value):
 		return res, fmt.Errorf("%w: decision: the value is not JSON", errVolumeArgument)
 	}
-	if req.Op != "state" && s.sharedOpen {
+	if (req.Op == "prepare" || req.Op == "accept") && s.sharedOpen {
 		return res, errors.New("decision: the store is open read-only")
 	}
 	d := &s.decisions
@@ -269086,7 +269126,10 @@ func (s *Store) DecisionAnswer(req DecisionRequest) (res DecisionReply, err erro
 	}
 	st := x.st
 	reply := func() (DecisionReply, error) {
-		res.Group, res.Promised, res.Accepted, res.Value = st.Group, st.Promised, st.Accepted, st.Value
+		res.Group, res.Promised, res.Accepted, res.Sum = st.Group, st.Promised, st.Accepted, st.sum
+		if req.Known == "" || req.Known != st.sum {
+			res.Value = st.Value
+		}
 		return res, nil
 	}
 	if req.Op == "state" {
@@ -269099,6 +269142,9 @@ func (s *Store) DecisionAnswer(req DecisionRequest) (res DecisionReply, err erro
 	next := *st
 	next.Group, next.Store = req.Group, res.StoreID
 	switch req.Op {
+	case "peek": // what was accepted, and nothing promised: a read that a majority answers alike needs no more
+		res.OK = true
+		return reply()
 	case "prepare":
 		if req.Ballot.cmp(st.Promised) <= 0 {
 			return reply()
@@ -269109,10 +269155,14 @@ func (s *Store) DecisionAnswer(req DecisionRequest) (res DecisionReply, err erro
 			return reply()
 		}
 		next.Promised, next.Accepted, next.Value = req.Ballot, req.Ballot, req.Value
+		if req.Next.By == req.Ballot.By && req.Next.cmp(req.Ballot) > 0 {
+			next.Promised = req.Next
+		}
+		next.digest()
 	default:
 		return res, fmt.Errorf("%w: decision: unknown operation %q", errVolumeArgument, req.Op)
 	}
-	if err := s.decisionSave(&next); err != nil {
+	if err := s.decisionSave(&next, req.Op == "prepare"); err != nil {
 		x.st = nil // what is on disk is not known: read it again
 		return res, err
 	}
@@ -269152,19 +269202,28 @@ type DecisionMember struct {
 
 // Decision is the register's value.
 type Decision struct {
-	Format   string           `json:"format"`
-	Name     string           `json:"name"`
-	Group    string           `json:"group"`
-	Version  uint64           `json:"version"`            // changes so far
-	Previous string           `json:"previous,omitempty"` // SHA-256 of the value before
-	Recent   []string         `json:"recent,omitempty"`   // IDs of the last changes, the newest last
-	Time     time.Time        `json:"time"`               // the proposer's clock; nothing relies on it
-	Members  []DecisionMember `json:"members"`
+	Format   string   `json:"format"`
+	Name     string   `json:"name"`
+	Group    string   `json:"group"`
+	Version  uint64   `json:"version"`            // changes so far
+	Previous string   `json:"previous,omitempty"` // SHA-256 of the value before
+	Recent   []string `json:"recent,omitempty"`   // IDs of the last changes, the newest last
+	// Clients has, for each of the proposers that changed it last, the ID of its last change: so a change that a client sends
+	// again after an unknown outcome is applied once, however many others came between, as long as it is one of these.
+	Clients []DecisionLast   `json:"clients,omitempty"`
+	Time    time.Time        `json:"time"` // the proposer's clock; nothing relies on it
+	Members []DecisionMember `json:"members"`
 
 	Epoch  uint64          `json:"epoch"`
 	Writer string          `json:"writer,omitempty"` // a member's name
 	Roots  []PoolPart      `json:"roots,omitempty"`  // committed, by kind and ID, one generation each
 	Body   json.RawMessage `json:"body,omitempty"`   // for other uses of the register
+}
+
+// DecisionLast is a proposer's last change.
+type DecisionLast struct {
+	By     string `json:"by"`
+	Change string `json:"change"`
 }
 
 // decisionGroup is the digest of a membership.
@@ -269178,7 +269237,9 @@ func decisionGroup(name string, ms []DecisionMember) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (v *Decision) has(change string) bool { return change != "" && slices.Contains(v.Recent, change) }
+func (v *Decision) has(change string) bool {
+	return change != "" && (slices.Contains(v.Recent, change) || slices.ContainsFunc(v.Clients, func(l DecisionLast) bool { return l.Change == change }))
+}
 
 func (v *Decision) member(name string) *DecisionMember {
 	for i := range v.Members {
@@ -269236,7 +269297,8 @@ type DecisionStats struct {
 	Conflicts int64 `json:"conflicts"` // attempts begun again
 	Sent      int64 `json:"sent_bytes"`
 	Received  int64 `json:"received_bytes"`
-	Reads1    int64 `json:"one_round_reads"` // ended after the prepare
+	Reads1    int64 `json:"one_round_reads"`   // ended after a round that wrote nothing
+	Changes1  int64 `json:"one_round_changes"` // went to accept at once
 }
 
 // DecisionClient proposes changes of one register.
@@ -269250,6 +269312,12 @@ type DecisionClient struct {
 	seen  uint64 // the greatest ballot counter seen
 	stats DecisionStats
 	rng   *rand.Rand
+	// known is the last value this client saw decided, raw; fast, when set, the ballot that the majority which accepted it
+	// promised along with it: the next change of this client can go to accept at once.
+	known    json.RawMessage
+	knownSum string
+	knownAt  DecisionBallot
+	fast     *DecisionBallot
 }
 
 func (c *DecisionClient) Stats() DecisionStats { c.mu.Lock(); defer c.mu.Unlock(); return c.stats }
@@ -269318,9 +269386,9 @@ func decisionAsk(ctx context.Context, cfg syncClientConfig, req DecisionRequest)
 	return res, json.Unmarshal(data, &res)
 }
 
-// round sends req to every member and returns once a majority said yes, or a majority can no longer do so. Answers from a
-// store that is not the member's are not counted.
-func (c *DecisionClient) round(ctx context.Context, req DecisionRequest) (oks []DecisionReply, beaten DecisionBallot, err error) {
+// round sends req to every member and returns once enough of the answers said yes, or so many said no or failed that this
+// cannot come. Answers from a store that is not the member's are not counted. The value of an answer that names known is known.
+func (c *DecisionClient) round(ctx context.Context, req DecisionRequest, enough func(oks []DecisionReply) bool) (oks []DecisionReply, beaten DecisionBallot, err error) {
 	n := len(c.cfg.Members)
 	need := n/2 + 1
 	type answer struct {
@@ -269330,7 +269398,11 @@ func (c *DecisionClient) round(ctx context.Context, req DecisionRequest) (oks []
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 	out := make(chan answer, n)
-	size := int64(len(req.Value) + 160)
+	size := int64(len(req.Value) + 200)
+	c.mu.Lock()
+	known, sum := c.known, c.knownSum
+	c.mu.Unlock()
+	req.Known = sum
 	for i := range c.cfg.Members {
 		go func() {
 			res, err := c.ask(ctx, i, req)
@@ -269346,7 +269418,14 @@ func (c *DecisionClient) round(ctx context.Context, req DecisionRequest) (oks []
 	for range n {
 		a := <-out
 		if a.err == nil {
-			c.count(func(st *DecisionStats) { st.Answers++; st.Received += int64(len(a.res.Value) + 160) })
+			c.count(func(st *DecisionStats) { st.Answers++; st.Received += int64(len(a.res.Value) + 200) })
+			if a.res.Value == nil && a.res.Sum != "" {
+				if a.res.Sum != sum {
+					a.err = decisionErr("an answer left out a value that is not known")
+				} else {
+					a.res.Value = known
+				}
+			}
 		}
 		switch {
 		case a.err != nil:
@@ -269361,7 +269440,7 @@ func (c *DecisionClient) round(ctx context.Context, req DecisionRequest) (oks []
 			}
 			no++
 		}
-		if len(oks) >= need {
+		if enough(oks) {
 			return oks, beaten, nil
 		}
 		if no > n-need {
@@ -269379,6 +269458,25 @@ func (c *DecisionClient) round(ctx context.Context, req DecisionRequest) (oks []
 	return oks, beaten, fmt.Errorf("%w: %d of %d members answered: %w", errDecisionUnknown, n-len(errs), n, errors.Join(errs...))
 }
 
+func (c *DecisionClient) majority() func([]DecisionReply) bool {
+	return func(oks []DecisionReply) bool { return len(oks) > len(c.cfg.Members)/2 }
+}
+
+// alike finds the accepted ballot and value that most of oks have, and how many have them.
+func alike(oks []DecisionReply) (top DecisionBallot, raw json.RawMessage, n int) {
+	for _, r := range oks {
+		if r.Accepted.cmp(top) > 0 {
+			top, raw = r.Accepted, r.Value
+		}
+	}
+	for _, r := range oks {
+		if r.Accepted == top && bytes.Equal(r.Value, raw) {
+			n++
+		}
+	}
+	return top, raw, n
+}
+
 func (c *DecisionClient) ballot() DecisionBallot {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -269392,17 +269490,67 @@ func (c *DecisionClient) saw(b DecisionBallot) {
 	c.mu.Unlock()
 }
 
+// learn keeps raw, decided at b; with fast also the ballot that the deciding majority promised.
+func (c *DecisionClient) learn(raw json.RawMessage, b DecisionBallot, fast *DecisionBallot) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if raw == nil {
+		return
+	}
+	if !bytes.Equal(raw, c.known) {
+		sum := sha256.Sum256(raw)
+		c.known, c.knownSum = raw, hex.EncodeToString(sum[:])
+	}
+	c.knownAt, c.fast = b, fast
+	if fast != nil {
+		c.seen = max(c.seen, fast.N)
+	}
+}
+
 func (c *DecisionClient) pause(try int) time.Duration {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return time.Duration(c.rng.Int64N(int64(min(try, 8))*int64(2*time.Millisecond) + 1))
+	return time.Duration(c.rng.Int64N(int64(time.Millisecond)<<min(try, 7) + 1)) // up to 128 ms: proposers that beat each other part
+}
+
+func (c *DecisionClient) parse(raw json.RawMessage) (*Decision, error) {
+	if raw == nil {
+		return nil, nil
+	}
+	cur := &Decision{}
+	if err := json.Unmarshal(raw, cur); err != nil {
+		return nil, decisionErr("the accepted value cannot be read: %v", err)
+	}
+	return cur, cur.check(c.cfg.Name, c.cfg.Group)
+}
+
+// accept sends value at b, with the next ballot to promise; ok once a majority accepted it.
+func (c *DecisionClient) accept(ctx context.Context, b DecisionBallot, value json.RawMessage) (ok bool, beaten DecisionBallot, err error) {
+	next := DecisionBallot{N: b.N + 1, By: b.By}
+	oks, beaten, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "accept", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b, Value: value, Next: next}, c.majority())
+	if err == nil && len(oks) > len(c.cfg.Members)/2 {
+		c.learn(value, b, &next)
+		return true, beaten, nil
+	}
+	c.mu.Lock()
+	c.fast = nil
+	c.mu.Unlock()
+	if err == nil {
+		c.saw(beaten)
+		err = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
+	}
+	return false, beaten, err
 }
 
 // Change applies fn to the register's value and makes the result its next value. fn gets nil for an empty register, and returns
 // nil to change nothing (a read). change names the change: if a value already has it, fn is not called again and that value is
 // returned. The error errDecisionUnknown means that it may yet have taken effect.
+//
+// Rounds: a read is one round when a majority answers alike, and writes nothing. A change by the client whose change was the
+// last one decided is one round (accept with the ballot promised then); otherwise prepare and accept.
 func (c *DecisionClient) Change(ctx context.Context, change string, fn func(cur *Decision) (*Decision, error)) (*Decision, error) {
 	var lastErr error
+	read := false
 	for try := 1; try <= decisionTries; try++ {
 		if try > 1 {
 			c.count(func(st *DecisionStats) { st.Conflicts++ })
@@ -269412,41 +269560,85 @@ func (c *DecisionClient) Change(ctx context.Context, change string, fn func(cur 
 			case <-time.After(c.pause(try)):
 			}
 		}
+		c.mu.Lock()
+		fast, known := c.fast, c.known
+		c.mu.Unlock()
+		if fast != nil && !read {
+			cur, err := c.parse(known)
+			if err != nil {
+				return nil, err
+			}
+			if cur.has(change) {
+				return cur, nil // decided, and seen so by this client
+			}
+			next, err := fn(cur)
+			if err != nil {
+				return nil, err
+			}
+			if next != nil {
+				value, err := c.seal(cur, known, next, change)
+				if err != nil {
+					return nil, err
+				}
+				ok, _, err := c.accept(ctx, *fast, value)
+				if ok {
+					c.count(func(st *DecisionStats) { st.Changes1++ })
+					return next, nil
+				}
+				lastErr = err
+				if errors.Is(err, errDecisionGroup) {
+					return nil, err
+				}
+				continue
+			}
+			read = true // a read: what the client knows may be old
+		}
+		if try == 1 || read {
+			// Peek: a majority that has accepted the same ballot and value has decided it.
+			need := len(c.cfg.Members)/2 + 1
+			oks, _, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "peek", Name: c.cfg.Name, Group: c.cfg.Group},
+				func(oks []DecisionReply) bool { _, _, n := alike(oks); return n >= need })
+			if errors.Is(err, errDecisionGroup) {
+				return nil, err
+			}
+			if top, raw, n := alike(oks); err == nil && n >= need {
+				cur, err := c.parse(raw)
+				if err != nil {
+					return nil, err
+				}
+				if cur != nil && cur.has(change) {
+					c.count(func(st *DecisionStats) { st.Reads1++ })
+					return cur, nil
+				}
+				next, err := fn(cur)
+				if err != nil {
+					return nil, err
+				}
+				if next == nil { // a read, or a change that is nothing: decided as it is
+					c.learn(raw, top, nil)
+					c.count(func(st *DecisionStats) { st.Reads1++ })
+					return cur, nil
+				}
+				read = false
+			}
+		}
 		b := c.ballot()
-		oks, beaten, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "prepare", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b})
+		oks, beaten, err := c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "prepare", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b}, c.majority())
 		if err != nil {
 			if lastErr = err; errors.Is(err, errDecisionGroup) || ctx.Err() != nil {
 				return nil, err
 			}
 			continue
 		}
-		if !beaten.zero() && len(oks) <= len(c.cfg.Members)/2 {
+		if len(oks) <= len(c.cfg.Members)/2 {
 			c.saw(beaten)
 			lastErr = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
 			continue
 		}
-		top := DecisionBallot{}
-		var raw json.RawMessage
-		for _, r := range oks {
-			if r.Accepted.cmp(top) > 0 {
-				top, raw = r.Accepted, r.Value
-			}
-		}
-		decided := 0
-		for _, r := range oks {
-			if r.Accepted == top && bytes.Equal(r.Value, raw) {
-				decided++
-			}
-		}
-		var cur *Decision
-		if raw != nil {
-			cur = &Decision{}
-			if err := json.Unmarshal(raw, cur); err != nil {
-				return nil, decisionErr("the accepted value cannot be read: %v", err)
-			}
-			if err := cur.check(c.cfg.Name, c.cfg.Group); err != nil {
-				return nil, err
-			}
+		_, raw, _ := alike(oks)
+		cur, err := c.parse(raw)
+		if err != nil {
+			return nil, err
 		}
 		next := (*Decision)(nil)
 		if cur == nil || !cur.has(change) {
@@ -269461,25 +269653,16 @@ func (c *DecisionClient) Change(ctx context.Context, change string, fn func(cur 
 			}
 		} else if raw == nil {
 			return nil, nil // empty, and nothing to change
-		} else if decided > len(c.cfg.Members)/2 {
-			c.count(func(st *DecisionStats) { st.Reads1++ })
-			return cur, nil
 		}
-		// Accept: the new value, or the current one again so that it is decided before anyone is told of it.
-		oks, beaten, err = c.round(ctx, DecisionRequest{Version: decisionVersion, Op: "accept", Name: c.cfg.Name, Group: c.cfg.Group, Ballot: b, Value: value})
-		if err == nil && len(oks) > len(c.cfg.Members)/2 {
+		// Accept: the new value, or the current one again, so that it is decided before anyone is told of it.
+		ok, _, err := c.accept(ctx, b, value)
+		if ok {
 			if next != nil {
 				return next, nil
 			}
 			return cur, nil
 		}
-		if err != nil {
-			lastErr = err
-		} else {
-			c.saw(beaten)
-			lastErr = fmt.Errorf("%w: beaten by ballot %d", errDecisionUnknown, beaten.N)
-		}
-		if errors.Is(err, errDecisionGroup) {
+		if lastErr = err; errors.Is(err, errDecisionGroup) {
 			return nil, err
 		}
 	}
@@ -269489,14 +269672,17 @@ func (c *DecisionClient) Change(ctx context.Context, change string, fn func(cur 
 // seal fills in what every value says of its place in the chain.
 func (c *DecisionClient) seal(cur *Decision, raw json.RawMessage, next *Decision, change string) (json.RawMessage, error) {
 	next.Format, next.Name, next.Group, next.Time = decisionFormat, c.cfg.Name, c.cfg.Group, time.Now().UTC()
-	next.Version, next.Previous, next.Recent = 1, "", nil
+	next.Version, next.Previous, next.Recent, next.Clients = 1, "", nil, nil
 	if cur != nil {
 		sum := sha256.Sum256(raw)
 		next.Version, next.Previous, next.Recent = cur.Version+1, hex.EncodeToString(sum[:]), slices.Clone(cur.Recent)
+		next.Clients = slices.DeleteFunc(slices.Clone(cur.Clients), func(l DecisionLast) bool { return l.By == c.id })
 	}
 	if change != "" {
 		next.Recent = append(next.Recent, change)
 		next.Recent = next.Recent[max(0, len(next.Recent)-decisionRecent):]
+		next.Clients = append(next.Clients, DecisionLast{By: c.id, Change: change})
+		next.Clients = next.Clients[max(0, len(next.Clients)-decisionClients):]
 	}
 	if err := next.check(c.cfg.Name, c.cfg.Group); err != nil {
 		return nil, err

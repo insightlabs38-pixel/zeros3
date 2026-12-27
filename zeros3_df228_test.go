@@ -146,8 +146,8 @@ func df228Check(t *testing.T, ops []df228Op, final *Decision) {
 	chain := df228Body(final)
 	at := map[string]int{}
 	for i, id := range chain {
-		if _, ok := at[id]; ok {
-			t.Fatalf("change %s is in the chain twice", id)
+		if j, ok := at[id]; ok {
+			t.Fatalf("change %s is in the chain twice, at %d and %d", id, j, i)
 		}
 		at[id] = i
 	}

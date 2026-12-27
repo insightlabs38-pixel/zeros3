@@ -1,0 +1,34 @@
+# engine 02d4f5fd3+worktree, 2026-12-27T10:03:10Z, 3 members
+{"answers_per_op":2,"case":"commit, 1 roots in the value","conflicts":0,"members":3,"one_round_reads":0,"ops":100,"p50_ms":1.264,"p99_ms":2.145,"received_per_op":2523,"requests_per_op":3,"sent_per_op":3785}
+{"answers_per_op":2,"case":"read, 1 roots","conflicts":0,"members":3,"one_round_reads":100,"ops":100,"p50_ms":0.37,"p99_ms":1.463,"received_per_op":400,"requests_per_op":3,"sent_per_op":600}
+{"case":"state file","file_bytes":1702,"members":3,"roots":1,"value_bytes":1089}
+{"answers_per_op":2,"case":"commit, 100 roots in the value","conflicts":0,"members":3,"one_round_reads":0,"ops":100,"p50_ms":2.255,"p99_ms":3.515,"received_per_op":33870,"requests_per_op":3,"sent_per_op":50805}
+{"answers_per_op":2,"case":"read, 100 roots","conflicts":0,"members":3,"one_round_reads":100,"ops":100,"p50_ms":0.47,"p99_ms":1.602,"received_per_op":400,"requests_per_op":3,"sent_per_op":600}
+{"case":"state file","file_bytes":17364,"members":3,"roots":101,"value_bytes":16749}
+{"answers_per_op":2,"case":"commit, 1000 roots in the value","conflicts":0,"members":3,"one_round_reads":0,"ops":100,"p50_ms":10.653,"p99_ms":14.528,"received_per_op":347735,"requests_per_op":3,"sent_per_op":521603}
+{"answers_per_op":2,"case":"read, 1000 roots","conflicts":0,"members":3,"one_round_reads":100,"ops":100,"p50_ms":1.846,"p99_ms":4.055,"received_per_op":400,"requests_per_op":3,"sent_per_op":600}
+{"case":"state file","file_bytes":174292,"members":3,"roots":1101,"value_bytes":173677}
+{"answers_per_op":0,"case":"single home: PUT If-Match, 1000 roots","conflicts":0,"members":3,"one_round_reads":0,"ops":100,"p50_ms":1.333,"p99_ms":7.387,"received_per_op":0,"requests_per_op":0,"sent_per_op":0}
+{"answers_per_op":2,"case":"commit, one member killed","conflicts":0,"members":3,"one_round_reads":0,"ops":50,"p50_ms":10.261,"p99_ms":12.179,"received_per_op":348003,"requests_per_op":3,"sent_per_op":522005}
+{"all_hold_newest":true,"case":"restart of a killed member","first_change_ms":10.814,"members":3,"process_up_ms":11}
+{"answers_per_op":2.12,"case":"commit, two proposers at once","conflicts":2,"members":3,"one_round_reads":0,"ops":100,"p50_ms":11.523,"p99_ms":28.005,"received_per_op":347847,"requests_per_op":3.18,"sent_per_op":532195}
+{"case":"the other proposer","members":3,"stats":{"rounds":125,"requests":375,"answers":250,"refusals":42,"conflicts":21,"sent_bytes":53244444,"received_bytes":43487634,"one_round_reads":0,"one_round_changes":99}}
+{"case":"majority killed","members":3,"refused":true,"unknown":true}
+{"case":"majority back","has_nomajority":false,"members":3,"read_ms":8,"version":557}
+# 5 members
+{"answers_per_op":3,"case":"commit, 1 roots in the value","conflicts":0,"members":5,"one_round_reads":0,"ops":100,"p50_ms":1.718,"p99_ms":3.626,"received_per_op":4385,"requests_per_op":5,"sent_per_op":7309}
+{"answers_per_op":3,"case":"read, 1 roots","conflicts":0,"members":5,"one_round_reads":100,"ops":100,"p50_ms":0.467,"p99_ms":1.073,"received_per_op":600,"requests_per_op":5,"sent_per_op":1000}
+{"case":"state file","file_bytes":1902,"members":5,"roots":1,"value_bytes":1289}
+{"answers_per_op":3,"case":"commit, 100 roots in the value","conflicts":0,"members":5,"one_round_reads":0,"ops":100,"p50_ms":3.207,"p99_ms":5.227,"received_per_op":51405,"requests_per_op":5,"sent_per_op":85676}
+{"answers_per_op":3,"case":"read, 100 roots","conflicts":0,"members":5,"one_round_reads":100,"ops":100,"p50_ms":0.65,"p99_ms":1.623,"received_per_op":600,"requests_per_op":5,"sent_per_op":1000}
+{"case":"state file","file_bytes":17564,"members":5,"roots":101,"value_bytes":16949}
+{"answers_per_op":3,"case":"commit, 1000 roots in the value","conflicts":0,"members":5,"one_round_reads":0,"ops":100,"p50_ms":14.034,"p99_ms":23.959,"received_per_op":522203,"requests_per_op":5,"sent_per_op":870339}
+{"answers_per_op":3,"case":"read, 1000 roots","conflicts":0,"members":5,"one_round_reads":100,"ops":100,"p50_ms":2.043,"p99_ms":4.391,"received_per_op":600,"requests_per_op":5,"sent_per_op":1000}
+{"case":"state file","file_bytes":174492,"members":5,"roots":1101,"value_bytes":173877}
+{"answers_per_op":0,"case":"single home: PUT If-Match, 1000 roots","conflicts":0,"members":5,"one_round_reads":0,"ops":100,"p50_ms":1.37,"p99_ms":54.774,"received_per_op":0,"requests_per_op":0,"sent_per_op":0}
+{"answers_per_op":3,"case":"commit, one member killed","conflicts":0,"members":5,"one_round_reads":0,"ops":50,"p50_ms":12.965,"p99_ms":19.527,"received_per_op":522605,"requests_per_op":5,"sent_per_op":871009}
+{"all_hold_newest":true,"case":"restart of a killed member","first_change_ms":18.852,"members":5,"process_up_ms":10}
+{"answers_per_op":4.15,"case":"commit, two proposers at once","conflicts":27,"members":5,"one_round_reads":0,"ops":100,"p50_ms":14.184,"p99_ms":1613.694,"received_per_op":698431,"requests_per_op":6.75,"sent_per_op":923340}
+{"case":"the other proposer","members":5,"stats":{"rounds":113,"requests":565,"answers":342,"refusals":19,"conflicts":6,"sent_bytes":91446725,"received_bytes":55564547,"one_round_reads":0,"one_round_changes":96}}
+{"case":"majority killed","members":5,"refused":true,"unknown":true}
+{"case":"majority back","has_nomajority":false,"members":5,"read_ms":26,"version":557}
