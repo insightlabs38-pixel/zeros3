@@ -1,0 +1,4 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:65:136: not enough arguments in call to c.mergeSpool2354
+	have (context.Context, *StreamStateSpec, []stateRun, string, int64, func())
+	want (context.Context, *StreamStateSpec, []stateRun, uint64, string, int64, func())

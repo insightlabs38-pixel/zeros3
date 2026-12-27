@@ -1,0 +1,108 @@
+{
+  "source_sha256": "097eafb56492a61f12a449fbca7fb4e96a05112b7d010b6bd8cf63859b4f230d",
+  "scipy": "1.17.0",
+  "numpy": "2.3.5",
+  "cases": [
+    {
+      "field": "real",
+      "emitted_sha256": "d91741cb635ab882764435626e33ff820d16ccb6ae498b4a097412c04cd9a017",
+      "emitted_bytes": 2246,
+      "records": 76,
+      "unique_coordinates": 64,
+      "coalesced_records": 64,
+      "typed_semantic_sha256": "df9d32899a17f6d3c1c5ca530e961c016c919f546bf6acabfa66166e65636060",
+      "coalesced_semantic_sha256": "efd9dddcc91ac7a363c6bccaf1c197ab17c1132e19e1830bed1e8cc035ff5580",
+      "input_typed_sha256": "df9d32899a17f6d3c1c5ca530e961c016c919f546bf6acabfa66166e65636060",
+      "same_input_record_order": true,
+      "input_bitwise_exact": true,
+      "producer_or_reader_changed_values": 0,
+      "explicit_zero_records": 8,
+      "negative_zero_real_records": 2,
+      "integer_exact_above_2p53": null
+    },
+    {
+      "field": "integer",
+      "emitted_sha256": "23707ff26838ca5900b9ea395a777cffda6841daf23ab69fc198943318213e8b",
+      "emitted_bytes": 773,
+      "records": 76,
+      "unique_coordinates": 64,
+      "coalesced_records": 64,
+      "typed_semantic_sha256": "a3d19f0d503f395c2c7b69ce92fd929da33afd21ee679857803a507e9ea2c84a",
+      "coalesced_semantic_sha256": "a4db56b3e296fa4587ad80346232f897adca9b0209c5c75e63fe41db4d546aa6",
+      "input_typed_sha256": "a3d19f0d503f395c2c7b69ce92fd929da33afd21ee679857803a507e9ea2c84a",
+      "same_input_record_order": true,
+      "input_bitwise_exact": true,
+      "producer_or_reader_changed_values": 0,
+      "explicit_zero_records": 3,
+      "negative_zero_real_records": null,
+      "integer_exact_above_2p53": [
+        9007199254740993,
+        -9007199254740993,
+        9223372036854775807,
+        -9223372036854775808,
+        9007199254740995,
+        -9007199254740995
+      ]
+    },
+    {
+      "field": "complex",
+      "emitted_sha256": "1ba058ca634754e9600c49bd28516c0454a196f34ad00a29be1a9bc692fa8cfa",
+      "emitted_bytes": 4036,
+      "records": 76,
+      "unique_coordinates": 64,
+      "coalesced_records": 64,
+      "typed_semantic_sha256": "e268a8823cc8ced3f6672ce16ac207810ae5751b6de31cbddd968561f4d1655a",
+      "coalesced_semantic_sha256": "7fea5afa8f5a1079f7db201a714658225abf217654af306196e2ce6ae3b24b5b",
+      "input_typed_sha256": "e268a8823cc8ced3f6672ce16ac207810ae5751b6de31cbddd968561f4d1655a",
+      "same_input_record_order": true,
+      "input_bitwise_exact": true,
+      "producer_or_reader_changed_values": 0,
+      "explicit_zero_records": 4,
+      "negative_zero_real_records": 2,
+      "integer_exact_above_2p53": null
+    },
+    {
+      "field": "pattern",
+      "emitted_sha256": "79cfac2838a9887b3bb164f7bd345c250a9313c90c33746cd56e0dfb36afb9e4",
+      "emitted_bytes": 464,
+      "records": 76,
+      "unique_coordinates": 64,
+      "coalesced_records": 64,
+      "typed_semantic_sha256": "fb944fc9db430dc3d2aa8b37a348da7e31a7bc4910d073653551625dd3ae2f66",
+      "coalesced_semantic_sha256": "f873a56cdfa4d9be37a48509827a3be375b62bdb9aaa11494f5165ebd0cd8e58",
+      "input_typed_sha256": "fb944fc9db430dc3d2aa8b37a348da7e31a7bc4910d073653551625dd3ae2f66",
+      "same_input_record_order": true,
+      "input_bitwise_exact": true,
+      "producer_or_reader_changed_values": 0,
+      "explicit_zero_records": 0,
+      "negative_zero_real_records": null,
+      "integer_exact_above_2p53": null
+    }
+  ],
+  "symmetry_controls": [
+    {
+      "symmetry": "symmetric",
+      "field": "real",
+      "stored_records": 10,
+      "expanded_records": 16,
+      "emitted_sha256": "15b02f0c61c177896643b8a4e3e154b1ebe4f921edcaa8c97b815b7b718880e5",
+      "semantic_sha256": "963cf18c74ef8c4e9b05c78e71261c664fd2dbf2a4dc3ae7379a3dba64310943"
+    },
+    {
+      "symmetry": "skew-symmetric",
+      "field": "real",
+      "stored_records": 6,
+      "expanded_records": 12,
+      "emitted_sha256": "58a7ff266713e8e10053b2f1ac7e1ac810bcac5b93bdbc605321f826c73eae82",
+      "semantic_sha256": "b62a76cc4ddb7da210a2e4aae26e678a7a950b0091f6bc0e7da8ddd53662eab3"
+    },
+    {
+      "symmetry": "hermitian",
+      "field": "complex",
+      "stored_records": 10,
+      "expanded_records": 16,
+      "emitted_sha256": "ea1367d10bae104bff72004c675b078adb1bfaeeeb27ebbec174632c8b8723c2",
+      "semantic_sha256": "0d725e2dd5737942c94f802ffff5789dbd717b495ea04f299cfed322e6fa4e01"
+    }
+  ]
+}

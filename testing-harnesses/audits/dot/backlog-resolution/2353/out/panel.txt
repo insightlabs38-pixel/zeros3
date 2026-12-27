@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeStateRunCache2353
+    regression_test.go:65: rows_per_run=64 arm=0 rep=0 native_input=1612440 exact_index_bytes=11718 live_delta=-982464 total_alloc=1871912 wall=4.455675ms
+    regression_test.go:65: rows_per_run=64 arm=1 rep=0 native_input=1612440 exact_index_bytes=11718 live_delta=32368 total_alloc=1880840 wall=6.269209ms
+    regression_test.go:65: rows_per_run=64 arm=1 rep=1 native_input=1612440 exact_index_bytes=11718 live_delta=32976 total_alloc=1881048 wall=3.13158ms
+    regression_test.go:65: rows_per_run=64 arm=0 rep=1 native_input=1612440 exact_index_bytes=11718 live_delta=1642480 total_alloc=1868536 wall=6.115503ms
+    regression_test.go:65: rows_per_run=64 arm=0 rep=2 native_input=1612440 exact_index_bytes=11718 live_delta=1645184 total_alloc=1874328 wall=3.36561ms
+    regression_test.go:65: rows_per_run=64 arm=1 rep=2 native_input=1612440 exact_index_bytes=11718 live_delta=35312 total_alloc=1887128 wall=8.763398ms
+    regression_test.go:65: rows_per_run=1024 arm=0 rep=0 native_input=25800780 exact_index_bytes=188868 live_delta=26149104 total_alloc=30746272 wall=76.564611ms
+    regression_test.go:65: rows_per_run=1024 arm=1 rep=0 native_input=25800780 exact_index_bytes=188868 live_delta=541520 total_alloc=26745272 wall=60.544203ms
+    regression_test.go:65: rows_per_run=1024 arm=1 rep=1 native_input=25800780 exact_index_bytes=188868 live_delta=-3655320 total_alloc=26756440 wall=73.392629ms
+    regression_test.go:65: rows_per_run=1024 arm=0 rep=1 native_input=25800780 exact_index_bytes=188868 live_delta=34538688 total_alloc=34950616 wall=70.102751ms
+    regression_test.go:65: rows_per_run=1024 arm=0 rep=2 native_input=25800780 exact_index_bytes=188868 live_delta=30339064 total_alloc=39143888 wall=60.296128ms
+    regression_test.go:65: rows_per_run=1024 arm=1 rep=2 native_input=25800780 exact_index_bytes=188868 live_delta=4731256 total_alloc=35148912 wall=58.292512ms
+--- PASS: TestBacklogNativeStateRunCache2353 (2.48s)
+PASS

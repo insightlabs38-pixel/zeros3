@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157693,7 +157693,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "14a1d1e122b90874f8f1de0411003735d0f371fd1069a410a4bcca26abda3b20"
++const rgProducerSource = "8241d13cc9a2fa44ad222c3ba339fd221c18b1dc4ae3606ddecc77fa5f5b99b5"
+ 
+ // END rgProducerSource
+ 
+@@ -240743,7 +240743,8 @@
+ 	if s := sha256.Sum256(b); !ok || hex.EncodeToString(s[:]) != r.Sum || int64(len(b)) != r.Size || !bytes.HasPrefix(b, []byte(stateRunMagic)) {
+ 		return nil, nil, fmt.Errorf("%w: %.12s", errStateRun, r.Sum)
+ 	}
+-	ix, err := parseStateRunIndex(r, b[r.IndexAt:])
++	// The cached first-key slices must not retain the whole run buffer.
++	ix, err := parseStateRunIndex(r, bytes.Clone(b[r.IndexAt:]))
+ 	if err == nil && r.IDs > 0 {
+ 		err = ix.parseSet(b[r.SetAt:r.IndexAt])
+ 	}
+@@ -241103,7 +241104,8 @@
+ 		return err
+ 	}
+ 	c.stats.RunsWritten++
+-	ix, err := parseStateRunIndex(r, b[r.IndexAt:])
++	// The cached first-key slices must not retain the whole run buffer.
++	ix, err := parseStateRunIndex(r, bytes.Clone(b[r.IndexAt:]))
+ 	if err == nil && r.IDs > 0 {
+ 		err = ix.parseSet(b[r.SetAt:r.IndexAt])
+ 	}

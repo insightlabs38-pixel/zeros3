@@ -62,7 +62,7 @@ func TestBacklogNativeStateSpool2354(t *testing.T){
    observed:=func(){runtime.GC();runtime.ReadMemStats(&mid)}
    start:=time.Now();var out stateRun
    gen:=uint64(n*100+rep*3+lane)
-   if arm==0{out,e=c.mergeStock2354(t.Context(),sp,runs,gen,observed)}else{out,e=c.mergeSpool2354(t.Context(),sp,runs,t.TempDir(),span,observed)};must(e)
+   if arm==0{out,e=c.mergeStock2354(t.Context(),sp,runs,gen,observed)}else{out,e=c.mergeSpool2354(t.Context(),sp,runs,gen,t.TempDir(),span,observed)};must(e)
    wall:=time.Since(start);runtime.ReadMemStats(&after);stats:=c.stats
    _,p,e:=c.whole(t.Context(),out);must(e);out.Written=0
    if rep==0&&lane==0{oracle=out;expected=p}else if !reflect.DeepEqual(oracle,out)||!bytes.Equal(expected,p){t.Fatal("exact canonical merged row and bytes")}
