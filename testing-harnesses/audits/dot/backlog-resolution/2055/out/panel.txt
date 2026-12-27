@@ -1,0 +1,25 @@
+=== RUN   TestBacklogCurrentRemoteRawCarry2055
+=== RUN   TestBacklogCurrentRemoteRawCarry2055/6144
+    regression_test.go:142: actual width=6144 geometry=contiguous pair=0 arm=0 GETs=8 bytes=49280 wall=3.424888ms replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf
+    regression_test.go:142: actual width=6144 geometry=contiguous pair=0 arm=1 GETs=1 bytes=49280 wall=1.491068ms replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf
+    regression_test.go:142: actual width=6144 geometry=contiguous pair=1 arm=1 GETs=1 bytes=49280 wall=1.733965ms replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf
+    regression_test.go:142: actual width=6144 geometry=contiguous pair=1 arm=0 GETs=8 bytes=49280 wall=4.100799ms replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf
+    regression_test.go:142: actual width=6144 geometry=spread pair=0 arm=0 GETs=8 bytes=49280 wall=3.629732ms replacement=8d56f118dbb089c9dc3909d1a3de14051efb15ccb3a45d0900f54422abc97ccb
+    regression_test.go:142: actual width=6144 geometry=spread pair=0 arm=1 GETs=8 bytes=49280 wall=3.32329ms replacement=8d56f118dbb089c9dc3909d1a3de14051efb15ccb3a45d0900f54422abc97ccb
+    regression_test.go:142: actual width=6144 geometry=spread pair=1 arm=1 GETs=8 bytes=49280 wall=3.228627ms replacement=8d56f118dbb089c9dc3909d1a3de14051efb15ccb3a45d0900f54422abc97ccb
+    regression_test.go:142: actual width=6144 geometry=spread pair=1 arm=0 GETs=8 bytes=49280 wall=3.157641ms replacement=8d56f118dbb089c9dc3909d1a3de14051efb15ccb3a45d0900f54422abc97ccb
+    regression_test.go:190: actual replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf recalled={DryRun:false Packs:1 Bytes:49776}
+=== RUN   TestBacklogCurrentRemoteRawCarry2055/49152
+    regression_test.go:142: actual width=49152 geometry=contiguous pair=0 arm=0 GETs=8 bytes=393344 wall=5.830087ms replacement=62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5
+    regression_test.go:142: actual width=49152 geometry=contiguous pair=0 arm=1 GETs=4 bytes=393344 wall=4.178217ms replacement=62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5
+    regression_test.go:142: actual width=49152 geometry=contiguous pair=1 arm=1 GETs=4 bytes=393344 wall=4.018751ms replacement=62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5
+    regression_test.go:142: actual width=49152 geometry=contiguous pair=1 arm=0 GETs=8 bytes=393344 wall=6.253481ms replacement=62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5
+    regression_test.go:142: actual width=49152 geometry=spread pair=0 arm=0 GETs=8 bytes=393344 wall=6.040133ms replacement=651c42bcda2bb30799680bd79cfce1779af03c38d04f91ec9d1a465c69c076d2
+    regression_test.go:142: actual width=49152 geometry=spread pair=0 arm=1 GETs=8 bytes=393344 wall=5.636279ms replacement=651c42bcda2bb30799680bd79cfce1779af03c38d04f91ec9d1a465c69c076d2
+    regression_test.go:142: actual width=49152 geometry=spread pair=1 arm=1 GETs=8 bytes=393344 wall=6.667622ms replacement=651c42bcda2bb30799680bd79cfce1779af03c38d04f91ec9d1a465c69c076d2
+    regression_test.go:142: actual width=49152 geometry=spread pair=1 arm=0 GETs=8 bytes=393344 wall=5.9785ms replacement=651c42bcda2bb30799680bd79cfce1779af03c38d04f91ec9d1a465c69c076d2
+    regression_test.go:190: actual replacement=62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5 recalled={DryRun:false Packs:1 Bytes:393840}
+--- PASS: TestBacklogCurrentRemoteRawCarry2055 (0.50s)
+    --- PASS: TestBacklogCurrentRemoteRawCarry2055/6144 (0.21s)
+    --- PASS: TestBacklogCurrentRemoteRawCarry2055/49152 (0.25s)
+PASS
