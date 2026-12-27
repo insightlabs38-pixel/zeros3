@@ -1,0 +1,8 @@
+func(s *Store) zarrScalarView(ctx context.Context,r *FileTreeReader,tree,prefix,dest string,l zarrViewLayout,raw []byte)(ZarrViewResult,error){
+ var res ZarrViewResult;res.Shape=make([]int64,0);res.SourceGeneration=r.root.Gen;res.SourceCommitment=hex.EncodeToString(r.root.commit[:]);res.TargetTree=dest;res.MetadataBytes=int64(len(raw))
+ key:="c";if l.Key.Name=="v2"{key="0"};srcPath:=path.Join(prefix,key)
+ st,e:=r.Stat(srcPath);if errors.Is(e,fs.ErrNotExist){res.Missing=1}else if e!=nil{return res,e}else{if !st.Type.IsRegular()||st.Size<0{return res,fmt.Errorf("Zarr scalar chunk is not a file")};res.Present=1;res.SourceBytes=st.Size}
+ a,e:=s.FileTreeApply(dest,FileTreeApplyOptions{Create:true},func(fn func(int,*FileTreeOp)error)error{
+  if e:=ctx.Err();e!=nil{return e};if e:=fn(1,&FileTreeOp{Op:"compose",Path:"zarr.json",All:true,Ranges:[]RootRange{{Data:raw}}});e!=nil{return e};if res.Present==0{return nil};src:=ComposeSource{Tree:tree,Generation:res.SourceGeneration,Commitment:res.SourceCommitment,Path:srcPath};return fn(2,&FileTreeOp{Op:"compose",Path:key,All:true,From:&src})
+ });if e!=nil{return res,e};if a.Root==nil||a.Status!="committed"{return res,fmt.Errorf("Zarr scalar view not committed")};res.TargetGeneration=a.Root.Gen;return res,nil
+}

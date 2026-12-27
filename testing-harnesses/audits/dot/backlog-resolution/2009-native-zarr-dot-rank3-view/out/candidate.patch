@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "95e05a56960d561911fc132fd13c0b8aaa98c26856e6b8a22be335770d66a8ea"
++const rgProducerSource = "43036624859c5409871429f37c11841633d605339b7b56830dd8cf5455ec5d03"
+ 
+ // END rgProducerSource
+ 
+@@ -222156,7 +222156,7 @@
+ 	}
+ 	g := l.ChunkGrid.Configuration.ChunkShape
+ 	n := len(l.Shape)
+-	if l.ZarrFormat != 3 || l.NodeType != "array" || n == 0 || len(g) != n || len(lo) != n || len(hi) != n || l.ChunkGrid.Name != "regular" || l.Key.Name != "default" || l.Key.Configuration.Separator != "/" || len(l.StorageTransformers) != 0 || !zarrViewCodecs(l.Codecs, g, true) {
++	if l.ZarrFormat != 3 || l.NodeType != "array" || n == 0 || len(g) != n || len(lo) != n || len(hi) != n || l.ChunkGrid.Name != "regular" || l.Key.Name != "default" || (l.Key.Configuration.Separator != "/" && l.Key.Configuration.Separator != ".") || len(l.StorageTransformers) != 0 || !zarrViewCodecs(l.Codecs, g, true) {
+ 		return res, fmt.Errorf("unsupported Zarr view layout")
+ 	}
+ 	start, end := make([]int64, n), make([]int64, n)
+@@ -222229,9 +222229,47 @@
+ 		}
+ 		return nil
+ 	}
+-	if e = visit(path.Join(prefix, "c"), "c", 0); e != nil {
++	if l.Key.Configuration.Separator == "." {
++		rows, e := r.ReadDir(prefix)
++		if e != nil {
++			return res, e
++		}
++		for _, entry := range rows {
++			if e := ctx.Err(); e != nil {
++				return res, e
++			}
++			if !strings.HasPrefix(entry.Path, "c.") {
++				continue
++			}
++			q := strings.Split(entry.Path[2:], ".")
++			if len(q) != n {
++				return res, fmt.Errorf("invalid Zarr dot chunk rank")
++			}
++			keep := true
++			for i, v := range q {
++				x, e := strconv.ParseInt(v, 10, 64)
++				if e != nil || x < 0 || strconv.FormatInt(x, 10) != v {
++					return res, fmt.Errorf("invalid Zarr dot chunk coordinate")
++				}
++				if x < start[i] || x >= end[i] {
++					keep = false
++				} else {
++					q[i] = strconv.FormatInt(x-start[i], 10)
++				}
++			}
++			if !keep {
++				continue
++			}
++			if !entry.Type.IsRegular() || entry.Size < 0 || res.SourceBytes > math.MaxInt64-entry.Size {
++				return res, fmt.Errorf("invalid Zarr dot chunk file")
++			}
++			selected = append(selected, point{path.Join(prefix, entry.Path), "c." + strings.Join(q, "."), entry.Size})
++			res.SourceBytes += entry.Size
++		}
++	} else if e = visit(path.Join(prefix, "c"), "c", 0); e != nil {
+ 		return res, e
+ 	}
++
+ 	res.Present = uint64(len(selected))
+ 	if res.Present > total {
+ 		return res, fmt.Errorf("Zarr view duplicate chunk geometry")
+@@ -222254,7 +222292,7 @@
+ 				return e
+ 			}
+ 			dir := path.Dir(p.target)
+-			if !made[dir] {
++			if dir != "." && !made[dir] {
+ 				k++
+ 				if e := fn(k, &FileTreeOp{Op: "mkdir", Path: dir, All: true}); e != nil {
+ 					return e

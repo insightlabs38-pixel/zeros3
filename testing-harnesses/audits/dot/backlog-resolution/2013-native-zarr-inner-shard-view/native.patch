@@ -1,0 +1,353 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -222109,7 +222109,338 @@
+ 	return true
+ }
+ 
++type zarrInnerConfig struct {
++	ChunkShape  []int64 `json:"chunk_shape"`
++	IndexCodecs []struct {
++		Name          string `json:"name"`
++		Configuration struct {
++			Endian string `json:"endian"`
++		} `json:"configuration"`
++	} `json:"index_codecs"`
++	IndexLocation string `json:"index_location"`
++}
++type zarrInnerSpan struct {
++	source string
++	off, n int64
++}
++type zarrInnerShard struct{ slots map[uint64]zarrInnerSpan }
++
++func zarrViewShardSources(ctx context.Context, r *FileTreeReader, prefix, sep string, start, end []int64, each func([]int64, string, FileTreeInfo) error) error {
++	n := len(start)
++	parse := func(k string) (int64, error) {
++		x, e := strconv.ParseInt(k, 10, 64)
++		if e != nil || x < 0 || strconv.FormatInt(x, 10) != k {
++			return 0, fmt.Errorf("invalid Zarr shard coordinate")
++		}
++		return x, nil
++	}
++	if sep == "." {
++		rows, e := r.ReadDir(prefix)
++		if e != nil {
++			return e
++		}
++		for _, v := range rows {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			if !strings.HasPrefix(v.Path, "c.") {
++				continue
++			}
++			f := strings.Split(v.Path[2:], ".")
++			if len(f) != n {
++				return fmt.Errorf("invalid Zarr shard rank")
++			}
++			k := make([]int64, n)
++			yes := true
++			for i, z := range f {
++				x, e := parse(z)
++				if e != nil {
++					return e
++				}
++				k[i] = x
++				if x < start[i] || x >= end[i] {
++					yes = false
++				}
++			}
++			if yes {
++				if !v.Type.IsRegular() {
++					return fmt.Errorf("Zarr shard is not a file")
++				}
++				if e := each(k, path.Join(prefix, v.Path), v); e != nil {
++					return e
++				}
++			}
++		}
++		return nil
++	}
++	k := make([]int64, n)
++	var walk func(string, int) error
++	walk = func(p string, axis int) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		rows, e := r.ReadDir(p)
++		if errors.Is(e, fs.ErrNotExist) {
++			return nil
++		}
++		if e != nil {
++			return e
++		}
++		for _, v := range rows {
++			x, e := parse(v.Path)
++			if e != nil {
++				return e
++			}
++			if x < start[axis] || x >= end[axis] {
++				continue
++			}
++			k[axis] = x
++			q := path.Join(p, v.Path)
++			if axis+1 < n {
++				if !v.Type.IsDir() {
++					return fmt.Errorf("Zarr shard prefix is not a directory")
++				}
++				if e = walk(q, axis+1); e != nil {
++					return e
++				}
++			} else {
++				if !v.Type.IsRegular() {
++					return fmt.Errorf("Zarr shard is not a file")
++				}
++				if e = each(k, q, v); e != nil {
++					return e
++				}
++			}
++		}
++		return nil
++	}
++	return walk(path.Join(prefix, "c"), 0)
++}
++func (s *Store) zarrInnerView(ctx context.Context, r *FileTreeReader, tree, prefix, dest string, l zarrViewLayout, raw map[string]json.RawMessage, lo, hi []int64) (ZarrViewResult, error) {
++	var res ZarrViewResult
++	if len(l.Codecs) != 1 {
++		return res, fmt.Errorf("unaligned Zarr view requires supported indexed shard")
++	}
++	var codec struct {
++		Name          string          `json:"name"`
++		Configuration zarrInnerConfig `json:"configuration"`
++	}
++	if json.Unmarshal(l.Codecs[0], &codec) != nil || codec.Name != "sharding_indexed" {
++		return res, fmt.Errorf("unaligned Zarr view requires indexed shard")
++	}
++	c := codec.Configuration
++	outer := l.ChunkGrid.Configuration.ChunkShape
++	inner := c.ChunkShape
++	n := len(l.Shape)
++	if len(inner) != n || len(c.IndexCodecs) != 2 || c.IndexCodecs[0].Name != "bytes" || c.IndexCodecs[0].Configuration.Endian != "little" || c.IndexCodecs[1].Name != "crc32c" || c.IndexLocation != "" && c.IndexLocation != "end" && c.IndexLocation != "start" {
++		return res, fmt.Errorf("unsupported Zarr inner shard index configuration")
++	}
++	start, end, ratio, innerStart, innerEnd := make([]int64, n), make([]int64, n), make([]int64, n), make([]int64, n), make([]int64, n)
++	res.Shape = make([]int64, n)
++	slots, totalShards, totalInner := uint64(1), uint64(1), uint64(1)
++	mul := func(p *uint64, n uint64) bool {
++		if n == 0 || *p > math.MaxUint64/n {
++			return false
++		}
++		*p *= n
++		return true
++	}
++	for i, z := range l.Shape {
++		a, b, g, k := lo[i], hi[i], outer[i], inner[i]
++		if k <= 0 || g <= 0 || g%k != 0 || a < 0 || b <= a || b > z || a%k != 0 || b%k != 0 && b != z {
++			return res, fmt.Errorf("unaligned Zarr inner view axis %d", i)
++		}
++		start[i] = a / g
++		end[i] = 1 + (b-1)/g
++		ratio[i] = g / k
++		innerStart[i] = a / k
++		innerEnd[i] = 1 + (b-1)/k
++		res.Shape[i] = b - a
++		if !mul(&slots, uint64(ratio[i])) || !mul(&totalShards, uint64(1+(res.Shape[i]-1)/g)) || !mul(&totalInner, uint64(innerEnd[i]-innerStart[i])) {
++			return res, fmt.Errorf("Zarr inner grid count overflow")
++		}
++	}
++	if slots > (uint64(bergObjectMax)-4)/16 || slots > (uint64(math.MaxInt)-4)/16 {
++		return res, fmt.Errorf("Zarr shard index exceeds existing metadata bounds")
++	}
++	idxSize := int(slots*16 + 4)
++	shards := map[string]*zarrInnerShard{}
++	index := make([]byte, idxSize)
++	sep := l.Key.Configuration.Separator
++	atStart := c.IndexLocation == "start"
++	// Metadata-only source planning: read each selected actual shard index once, never enumerate absent source shards.
++	err := zarrViewShardSources(ctx, r, prefix, sep, start, end, func(coord []int64, src string, v FileTreeInfo) error {
++		if v.Size < int64(idxSize) || res.IndexReadBytes > math.MaxInt64-int64(idxSize) {
++			return fmt.Errorf("Zarr shard index range")
++		}
++		f, e := r.Open(src)
++		if e != nil {
++			return e
++		}
++		at := v.Size - int64(idxSize)
++		payloadStart, payloadEnd := int64(0), at
++		if atStart {
++			at = 0
++			payloadStart = int64(idxSize)
++			payloadEnd = v.Size
++		}
++		if e = repReadFullAt(f, index, at); e != nil {
++			return e
++		}
++		res.IndexReadBytes += int64(idxSize)
++		if crc32.Checksum(index[:idxSize-4], castagnoliTable) != binary.LittleEndian.Uint32(index[idxSize-4:]) {
++			return fmt.Errorf("Zarr shard index checksum")
++		}
++		dstKey := make([]string, n)
++		for ord := uint64(0); ord < slots; ord++ {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			p := index[ord*16:]
++			o, k := binary.LittleEndian.Uint64(p), binary.LittleEndian.Uint64(p[8:])
++			if o == math.MaxUint64 && k == math.MaxUint64 {
++				continue
++			}
++			if o < uint64(payloadStart) || o > uint64(payloadEnd) || k > uint64(payloadEnd)-o {
++				return fmt.Errorf("Zarr inner encoded span outside payload")
++			}
++			v := ord
++			dstOrd := uint64(0)
++			stride := uint64(1)
++			keep := true
++			for j := n - 1; j >= 0; j-- {
++				local := int64(v % uint64(ratio[j]))
++				v /= uint64(ratio[j])
++				global := coord[j]*ratio[j] + local
++				if global < innerStart[j] || global >= innerEnd[j] {
++					keep = false
++					break
++				}
++				p := global - innerStart[j]
++				dstKey[j] = strconv.FormatInt(p/ratio[j], 10)
++				dstOrd += uint64(p%ratio[j]) * stride
++				stride *= uint64(ratio[j])
++			}
++			if !keep {
++				continue
++			}
++			key := "c" + sep + strings.Join(dstKey, sep)
++			sh := shards[key]
++			if sh == nil {
++				sh = &zarrInnerShard{slots: map[uint64]zarrInnerSpan{}}
++				shards[key] = sh
++			}
++			if _, ok := sh.slots[dstOrd]; ok || res.SourceBytes > math.MaxInt64-int64(k) || res.InnerPresent == math.MaxUint64 {
++				return fmt.Errorf("Zarr duplicate or overflowing inner slot")
++			}
++			sh.slots[dstOrd] = zarrInnerSpan{src, int64(o), int64(k)}
++			res.SourceBytes += int64(k)
++			res.InnerPresent++
++		}
++		return nil
++	})
++	if err != nil {
++		return res, err
++	}
++	res.Present = uint64(len(shards))
++	if res.Present > totalShards || res.InnerPresent > totalInner || res.Present > uint64(math.MaxInt64/int64(idxSize)) {
++		return res, fmt.Errorf("Zarr inner result geometry")
++	}
++	res.Missing = totalShards - res.Present
++	res.InnerMissing = totalInner - res.InnerPresent
++	res.IndexBytes = int64(res.Present) * int64(idxSize)
++	raw["shape"], err = json.Marshal(res.Shape)
++	if err != nil {
++		return res, err
++	}
++	meta, err := json.Marshal(raw)
++	if err != nil {
++		return res, err
++	}
++	res.MetadataBytes = int64(len(meta))
++	res.SourceGeneration = r.root.Gen
++	res.SourceCommitment = hex.EncodeToString(r.root.commit[:])
++	res.TargetTree = dest
++	keys := make([]string, 0, len(shards))
++	for k := range shards {
++		keys = append(keys, k)
++	}
++	sort.Strings(keys)
++	a, err := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		i := 1
++		if e := fn(i, &FileTreeOp{Op: "compose", Path: "zarr.json", All: true, Ranges: []RootRange{{Data: meta}}}); e != nil {
++			return e
++		}
++		made := map[string]bool{}
++		for _, key := range keys {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			dir := path.Dir(key)
++			if dir != "." && !made[dir] {
++				i++
++				if e := fn(i, &FileTreeOp{Op: "mkdir", Path: dir, All: true}); e != nil {
++					return e
++				}
++				made[dir] = true
++			}
++			// One checked index allocation per emitted shard, not a retained dense logical-grid table.
++			idx := make([]byte, idxSize)
++			for j := 0; j < idxSize-4; j++ {
++				idx[j] = 0xff
++			}
++			at := int64(0)
++			if atStart {
++				at = int64(idxSize)
++			}
++			spans := shards[key].slots
++			ord := make([]uint64, 0, len(spans))
++			for k := range spans {
++				ord = append(ord, k)
++			}
++			slices.Sort(ord)
++			ranges := make([]RootRange, 0, len(spans)+1)
++			if atStart {
++				ranges = append(ranges, RootRange{Data: idx})
++			}
++			for _, k := range ord {
++				p := spans[k]
++				if at > math.MaxInt64-p.n {
++					return fmt.Errorf("Zarr emitted shard size overflow")
++				}
++				binary.LittleEndian.PutUint64(idx[k*16:], uint64(at))
++				binary.LittleEndian.PutUint64(idx[k*16+8:], uint64(p.n))
++				at += p.n
++				if p.n > 0 {
++					src := ComposeSource{Tree: tree, Generation: res.SourceGeneration, Commitment: res.SourceCommitment, Path: p.source}
++					length := p.n
++					ranges = append(ranges, RootRange{From: &src, Offset: p.off, Length: &length})
++				}
++			}
++			binary.LittleEndian.PutUint32(idx[idxSize-4:], crc32.Checksum(idx[:idxSize-4], castagnoliTable))
++			if !atStart {
++				ranges = append(ranges, RootRange{Data: idx})
++			}
++			i++
++			if e := fn(i, &FileTreeOp{Op: "compose", Path: key, All: true, Ranges: ranges}); e != nil {
++				return e
++			}
++		}
++		return nil
++	})
++	if err != nil {
++		return res, err
++	}
++	if a.Root == nil || a.Status != "committed" {
++		return res, fmt.Errorf("Zarr inner view not committed")
++	}
++	res.TargetGeneration = a.Root.Gen
++	return res, nil
++}
++
+ type ZarrViewResult struct {
++	InnerPresent, InnerMissing uint64
++	IndexBytes, IndexReadBytes int64
+ 	SourceGeneration           uint64  `json:"source_generation"`
+ 	SourceCommitment           string  `json:"source_commitment"`
+ 	TargetTree                 string  `json:"target_tree"`
+@@ -222158,6 +222489,11 @@
+ 	n := len(l.Shape)
+ 	if l.ZarrFormat != 3 || l.NodeType != "array" || n == 0 || len(g) != n || len(lo) != n || len(hi) != n || l.ChunkGrid.Name != "regular" || l.Key.Name != "default" || (l.Key.Configuration.Separator != "/" && l.Key.Configuration.Separator != ".") || len(l.StorageTransformers) != 0 || !zarrViewCodecs(l.Codecs, g, true) {
+ 		return res, fmt.Errorf("unsupported Zarr view layout")
++	}
++	for i, z := range l.Shape {
++		if g[i] > 0 && lo[i] >= 0 && hi[i] > lo[i] && hi[i] <= z && (lo[i]%g[i] != 0 || hi[i]%g[i] != 0 && hi[i] != z) {
++			return s.zarrInnerView(ctx, r, tree, prefix, dest, l, raw, lo, hi)
++		}
+ 	}
+ 	start, end := make([]int64, n), make([]int64, n)
+ 	res.Shape = make([]int64, n)

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeZarrInnerUpdate2012
+=== RUN   TestBacklogNativeZarrInnerUpdate2012/false
+    regression_test.go:248: reuse=false whole-changed=334662 new-literals=334662 old-ranges=0 native-store-growth=335397 elapsed=10.201627ms
+=== RUN   TestBacklogNativeZarrInnerUpdate2012/true
+    regression_test.go:248: reuse=true whole-changed=334662 new-literals=61019 old-ranges=273643 native-store-growth=122949 elapsed=5.371548ms
+--- PASS: TestBacklogNativeZarrInnerUpdate2012 (0.57s)
+    --- PASS: TestBacklogNativeZarrInnerUpdate2012/false (0.29s)
+    --- PASS: TestBacklogNativeZarrInnerUpdate2012/true (0.28s)
+PASS
