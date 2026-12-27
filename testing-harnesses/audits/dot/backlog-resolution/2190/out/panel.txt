@@ -1,0 +1,283 @@
+=== RUN   TestBacklogBoundedLinkedReplay2190
+=== RUN   TestBacklogBoundedLinkedReplay2190/full-source
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=5119490 plain=10674338 allocation=189905160 wall=126.981224ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=5119490 plain=10674338 allocation=133484552 wall=93.955678ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=5119490 plain=10674338 allocation=133484552 wall=101.252018ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=5119490 plain=10674338 allocation=189905160 wall=98.69723ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=5119490 plain=10674338 allocation=189905272 wall=90.726952ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=5119490 plain=10674338 allocation=133484552 wall=84.576858ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=5 arm=0 rep=0 wire=5119490 plain=10674338 allocation=201513224 wall=122.429208ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=5 arm=1 rep=0 wire=5119490 plain=10674338 allocation=145092632 wall=114.528735ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=5 arm=1 rep=1 wire=5119490 plain=10674338 allocation=145092616 wall=105.191843ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=5 arm=0 rep=1 wire=5119490 plain=10674338 allocation=201513224 wall=111.702302ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=5 arm=0 rep=2 wire=5119490 plain=10674338 allocation=201513224 wall=102.650821ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=5 arm=1 rep=2 wire=5119490 plain=10674338 allocation=145092616 wall=106.055299ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=11 arm=0 rep=0 wire=5119490 plain=10674338 allocation=88392176 wall=60.68667ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=11 arm=1 rep=0 wire=5119490 plain=10674338 allocation=31990000 wall=56.472194ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=11 arm=1 rep=1 wire=5119490 plain=10674338 allocation=31990000 wall=61.458855ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=11 arm=0 rep=1 wire=5119490 plain=10674338 allocation=88392192 wall=79.329177ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=11 arm=0 rep=2 wire=5119490 plain=10674338 allocation=88392192 wall=57.853095ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+    regression_test.go:134: actual prefix-explicit=11 arm=1 rep=2 wire=5119490 plain=10674338 allocation=31990000 wall=52.556885ms sha=b4f97d0fcba45cf39955ca458c77fa97b34ac29d51b18fa78ba4194dddd463b5
+=== RUN   TestBacklogBoundedLinkedReplay2190/go-b4-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2014677 plain=4194304 allocation=65988608 wall=447.132846ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2014677 plain=4194304 allocation=41827312 wall=482.536119ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2014677 plain=4194304 allocation=41827296 wall=60.417107ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2014677 plain=4194304 allocation=65988608 wall=84.51876ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2014677 plain=4194304 allocation=65988576 wall=59.521439ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2014677 plain=4194304 allocation=41827328 wall=49.675643ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=0 wire=2014677 plain=4194304 allocation=70764528 wall=53.256762ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=0 wire=2014677 plain=4194304 allocation=46603248 wall=43.849815ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=1 wire=2014677 plain=4194304 allocation=46603248 wall=40.226136ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=1 wire=2014677 plain=4194304 allocation=70764672 wall=43.376294ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=2 wire=2014677 plain=4194304 allocation=70764496 wall=72.553543ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=2 wire=2014677 plain=4194304 allocation=46603280 wall=39.973725ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=0 wire=2014677 plain=4194304 allocation=37299648 wall=34.887178ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=0 wire=2014677 plain=4194304 allocation=13156800 wall=27.161725ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=1 wire=2014677 plain=4194304 allocation=13156800 wall=32.106628ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=1 wire=2014677 plain=4194304 allocation=37299648 wall=28.002144ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=2 wire=2014677 plain=4194304 allocation=37299696 wall=30.613799ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=2 wire=2014677 plain=4194304 allocation=13156816 wall=28.099676ms sha=f7fca1dbcc19e4107ad308cf82a8eecd6bf1815db9ff503e10b31cd3fab2eb71
+=== RUN   TestBacklogBoundedLinkedReplay2190/go-b5-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2014113 plain=4194304 allocation=72403152 wall=47.283145ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2014113 plain=4194304 allocation=47808416 wall=39.882557ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2014113 plain=4194304 allocation=47808416 wall=37.975047ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2014113 plain=4194304 allocation=72403104 wall=43.568875ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2014113 plain=4194304 allocation=72403104 wall=51.994ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2014113 plain=4194304 allocation=47808416 wall=35.140225ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=0 wire=2014113 plain=4194304 allocation=77097104 wall=40.866213ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=0 wire=2014113 plain=4194304 allocation=52502448 wall=45.442986ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=1 wire=2014113 plain=4194304 allocation=52502416 wall=47.777647ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=1 wire=2014113 plain=4194304 allocation=77097120 wall=44.483241ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=2 wire=2014113 plain=4194304 allocation=77097120 wall=51.903494ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=2 wire=2014113 plain=4194304 allocation=52502432 wall=47.235442ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=0 wire=2014113 plain=4194304 allocation=37429776 wall=31.12817ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=0 wire=2014113 plain=4194304 allocation=12853520 wall=30.2799ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=1 wire=2014113 plain=4194304 allocation=12853520 wall=28.554172ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=1 wire=2014113 plain=4194304 allocation=37429776 wall=26.04978ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=2 wire=2014113 plain=4194304 allocation=37429776 wall=32.914043ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=2 wire=2014113 plain=4194304 allocation=12853504 wall=34.967974ms sha=f60cb5f7a443f63a59c9bcba2541c25e0a1fff170ddc86bfa8a5f1997960f80c
+=== RUN   TestBacklogBoundedLinkedReplay2190/go-b5-l9
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=1445955 plain=4194304 allocation=72098016 wall=410.654775ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=1445955 plain=4194304 allocation=72098016 wall=399.228722ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=1445955 plain=4194304 allocation=72098016 wall=323.008017ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=1445955 plain=4194304 allocation=72098032 wall=1.37756701s sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=1445955 plain=4194304 allocation=72098032 wall=272.987447ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=1445955 plain=4194304 allocation=72098016 wall=350.454744ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=0 wire=1445955 plain=4194304 allocation=76792000 wall=317.689028ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=0 wire=1445955 plain=4194304 allocation=76792000 wall=317.328578ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=1 wire=1445955 plain=4194304 allocation=76792032 wall=1.247710335s sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=1 wire=1445955 plain=4194304 allocation=76792000 wall=275.752057ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=2 wire=1445955 plain=4194304 allocation=76792016 wall=268.564626ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=2 wire=1445955 plain=4194304 allocation=76792032 wall=262.778943ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=0 wire=1445955 plain=4194304 allocation=36676112 wall=33.821126ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=0 wire=1445955 plain=4194304 allocation=12099840 wall=25.808257ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=1 wire=1445955 plain=4194304 allocation=12099856 wall=32.149931ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=1 wire=1445955 plain=4194304 allocation=36676112 wall=34.06111ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=2 wire=1445955 plain=4194304 allocation=36676112 wall=28.137392ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=2 wire=1445955 plain=4194304 allocation=12099840 wall=22.949073ms sha=60844eed9607c68d1b4586fb195df9318c179bfc6b10840f619f3c6ec00e58e7
+=== RUN   TestBacklogBoundedLinkedReplay2190/go-b6-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2013943 plain=4194304 allocation=65652944 wall=48.624517ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2013943 plain=4194304 allocation=51962000 wall=54.125535ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2013943 plain=4194304 allocation=51962000 wall=47.045852ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2013943 plain=4194304 allocation=65652944 wall=58.828314ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2013943 plain=4194304 allocation=65652944 wall=59.485552ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2013943 plain=4194304 allocation=51962000 wall=37.86236ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=0 wire=2013943 plain=4194304 allocation=70338752 wall=49.372807ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=0 wire=2013943 plain=4194304 allocation=56647808 wall=61.43442ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=1 wire=2013943 plain=4194304 allocation=56647808 wall=47.424208ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=1 wire=2013943 plain=4194304 allocation=70338752 wall=43.524137ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=2 wire=2013943 plain=4194304 allocation=70338752 wall=42.317009ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=2 wire=2013943 plain=4194304 allocation=56647808 wall=53.657509ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=0 wire=2013943 plain=4194304 allocation=27468048 wall=964.423087ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=0 wire=2013943 plain=4194304 allocation=13795536 wall=117.603449ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=1 wire=2013943 plain=4194304 allocation=13795536 wall=38.759797ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=1 wire=2013943 plain=4194304 allocation=27468064 wall=51.728517ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=2 wire=2013943 plain=4194304 allocation=27468048 wall=37.825965ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=2 wire=2013943 plain=4194304 allocation=13795536 wall=28.968882ms sha=d32867dfe1fd97589936d87efc4540c2ad6911b6df6572e98d7dd86a445f2411
+=== RUN   TestBacklogBoundedLinkedReplay2190/hdf5-b4-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=3956479 plain=4194304 allocation=28433720 wall=33.030486ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=3956479 plain=4194304 allocation=4272408 wall=8.994298ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=3956479 plain=4194304 allocation=4272408 wall=10.857181ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=3956479 plain=4194304 allocation=28433704 wall=23.395643ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=3956479 plain=4194304 allocation=28433688 wall=35.170975ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=3956479 plain=4194304 allocation=4272408 wall=7.993545ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=0 wire=3956479 plain=4194304 allocation=25732544 wall=17.021658ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=0 wire=3956479 plain=4194304 allocation=1589696 wall=7.794054ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=1 wire=3956479 plain=4194304 allocation=1589696 wall=8.540411ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=1 wire=3956479 plain=4194304 allocation=25732592 wall=27.503778ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=2 wire=3956479 plain=4194304 allocation=25732544 wall=18.05926ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=2 wire=3956479 plain=4194304 allocation=1589696 wall=6.460259ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=0 wire=3956479 plain=4194304 allocation=25732544 wall=15.996695ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=0 wire=3956479 plain=4194304 allocation=1589696 wall=6.795014ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=1 wire=3956479 plain=4194304 allocation=1589696 wall=9.225677ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=1 wire=3956479 plain=4194304 allocation=25732560 wall=16.331861ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=2 wire=3956479 plain=4194304 allocation=25732544 wall=13.407233ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=2 wire=3956479 plain=4194304 allocation=1589696 wall=8.406249ms sha=102dbe39c41acadf61d11501eef0006665b7e681c413609dc13a73afa62b76d7
+=== RUN   TestBacklogBoundedLinkedReplay2190/hdf5-b5-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=3956323 plain=4194304 allocation=30444000 wall=13.801579ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=3956323 plain=4194304 allocation=5849296 wall=8.046215ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=3956323 plain=4194304 allocation=5849296 wall=10.641586ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=3956323 plain=4194304 allocation=30444016 wall=14.196856ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=3956323 plain=4194304 allocation=30443984 wall=14.085428ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=3956323 plain=4194304 allocation=5849296 wall=13.425466ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=0 wire=3956323 plain=4194304 allocation=26649104 wall=22.031355ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=0 wire=3956323 plain=4194304 allocation=2072832 wall=7.267519ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=1 wire=3956323 plain=4194304 allocation=2072832 wall=11.158026ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=1 wire=3956323 plain=4194304 allocation=26649216 wall=20.657431ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=2 wire=3956323 plain=4194304 allocation=26649104 wall=17.785206ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=2 wire=3956323 plain=4194304 allocation=2072832 wall=11.271642ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=0 wire=3956323 plain=4194304 allocation=26649104 wall=17.783128ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=0 wire=3956323 plain=4194304 allocation=2072832 wall=9.200498ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=1 wire=3956323 plain=4194304 allocation=2072832 wall=8.215546ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=1 wire=3956323 plain=4194304 allocation=26649104 wall=22.953564ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=2 wire=3956323 plain=4194304 allocation=26649104 wall=29.947429ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=2 wire=3956323 plain=4194304 allocation=2072832 wall=12.675558ms sha=3dd933c746d95b3ff59c65f3fa7938f3c4ba1391d4d4bc7b4ff41c24f90b370f
+=== RUN   TestBacklogBoundedLinkedReplay2190/hdf5-b6-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=3958273 plain=4194304 allocation=22829320 wall=22.836171ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=3958273 plain=4194304 allocation=9138360 wall=8.443219ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=3958273 plain=4194304 allocation=9138360 wall=9.937041ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=3958273 plain=4194304 allocation=22829304 wall=15.310939ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=3958273 plain=4194304 allocation=22829320 wall=11.52202ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=3958273 plain=4194304 allocation=9138360 wall=9.416339ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=0 wire=3958273 plain=4194304 allocation=18383120 wall=13.896026ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=0 wire=3958273 plain=4194304 allocation=4710608 wall=7.478487ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=1 wire=3958273 plain=4194304 allocation=4710608 wall=8.070441ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=1 wire=3958273 plain=4194304 allocation=18383152 wall=17.298562ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=2 wire=3958273 plain=4194304 allocation=18383136 wall=8.572655ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=2 wire=3958273 plain=4194304 allocation=4710608 wall=11.033248ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=0 wire=3958273 plain=4194304 allocation=18383136 wall=25.29463ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=0 wire=3958273 plain=4194304 allocation=4710608 wall=6.91792ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=1 wire=3958273 plain=4194304 allocation=4710608 wall=7.49996ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=1 wire=3958273 plain=4194304 allocation=18383120 wall=12.584335ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=2 wire=3958273 plain=4194304 allocation=18383104 wall=6.697106ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=2 wire=3958273 plain=4194304 allocation=4710608 wall=9.652932ms sha=735a0b474322727d2da31bfd89ea63fac35a4fe574133f1b87dc65c42f9c4ede
+=== RUN   TestBacklogBoundedLinkedReplay2190/oci-b4-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2870365 plain=4194304 allocation=49159176 wall=45.674667ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2870365 plain=4194304 allocation=24997864 wall=29.906368ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2870365 plain=4194304 allocation=24997880 wall=28.569603ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2870365 plain=4194304 allocation=49159128 wall=43.409053ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2870365 plain=4194304 allocation=49159144 wall=46.419767ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2870365 plain=4194304 allocation=24997864 wall=44.777677ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=0 wire=2870365 plain=4194304 allocation=51632232 wall=35.292413ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=0 wire=2870365 plain=4194304 allocation=27470952 wall=33.531368ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=1 wire=2870365 plain=4194304 allocation=27470984 wall=42.903371ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=1 wire=2870365 plain=4194304 allocation=51632232 wall=56.449197ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=2 wire=2870365 plain=4194304 allocation=51632248 wall=60.547574ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=2 wire=2870365 plain=4194304 allocation=27470952 wall=65.419544ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=0 wire=2870365 plain=4194304 allocation=36457712 wall=902.493274ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=0 wire=2870365 plain=4194304 allocation=12314816 wall=45.647286ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=1 wire=2870365 plain=4194304 allocation=12314832 wall=26.945575ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=1 wire=2870365 plain=4194304 allocation=36457696 wall=56.735591ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=2 wire=2870365 plain=4194304 allocation=36457680 wall=37.410278ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=2 wire=2870365 plain=4194304 allocation=12314832 wall=17.132049ms sha=94bdea5976f33ff672f0a41ef929aff46fdafdaee450e623ce8fa74454d4f840
+=== RUN   TestBacklogBoundedLinkedReplay2190/oci-b5-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2872380 plain=4194304 allocation=55404688 wall=49.514628ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2872380 plain=4194304 allocation=30810000 wall=28.406883ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2872380 plain=4194304 allocation=30810000 wall=58.59257ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2872380 plain=4194304 allocation=55404688 wall=68.894258ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2872380 plain=4194304 allocation=55404672 wall=52.596573ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2872380 plain=4194304 allocation=30810000 wall=28.71692ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=0 wire=2872380 plain=4194304 allocation=57813136 wall=36.317157ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=0 wire=2872380 plain=4194304 allocation=33218464 wall=29.49863ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=1 wire=2872380 plain=4194304 allocation=33218480 wall=28.730932ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=1 wire=2872380 plain=4194304 allocation=57813152 wall=57.629712ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=8 arm=0 rep=2 wire=2872380 plain=4194304 allocation=57813136 wall=50.548464ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=8 arm=1 rep=2 wire=2872380 plain=4194304 allocation=33218448 wall=47.193737ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=0 wire=2872380 plain=4194304 allocation=37904912 wall=25.42359ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=0 wire=2872380 plain=4194304 allocation=13328656 wall=14.578693ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=1 wire=2872380 plain=4194304 allocation=13328656 wall=16.643972ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=1 wire=2872380 plain=4194304 allocation=37904912 wall=19.546102ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=2 wire=2872380 plain=4194304 allocation=37904912 wall=20.953017ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=2 wire=2872380 plain=4194304 allocation=13328640 wall=20.794833ms sha=0062f2579843ef884f3ef464a65d4c318443a9c8f6bd4f5a7ea62fcfee102b85
+=== RUN   TestBacklogBoundedLinkedReplay2190/oci-b6-l0
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2872032 plain=4194304 allocation=49465552 wall=51.185507ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2872032 plain=4194304 allocation=35774592 wall=26.918349ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2872032 plain=4194304 allocation=35774608 wall=28.556808ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2872032 plain=4194304 allocation=49465552 wall=31.249211ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2872032 plain=4194304 allocation=49465552 wall=32.325346ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2872032 plain=4194304 allocation=35774608 wall=32.26435ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=0 wire=2872032 plain=4194304 allocation=51841216 wall=50.804556ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=0 wire=2872032 plain=4194304 allocation=38150272 wall=36.304357ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=1 wire=2872032 plain=4194304 allocation=38150272 wall=33.511358ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=1 wire=2872032 plain=4194304 allocation=51841216 wall=34.660594ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=2 arm=0 rep=2 wire=2872032 plain=4194304 allocation=51841216 wall=43.417107ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=2 arm=1 rep=2 wire=2872032 plain=4194304 allocation=38150288 wall=32.135329ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=0 wire=2872032 plain=4194304 allocation=28401936 wall=17.619291ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=0 wire=2872032 plain=4194304 allocation=14729440 wall=14.84449ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=1 wire=2872032 plain=4194304 allocation=14729440 wall=14.703462ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=1 wire=2872032 plain=4194304 allocation=28401936 wall=16.886909ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=4 arm=0 rep=2 wire=2872032 plain=4194304 allocation=28401936 wall=17.37059ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+    regression_test.go:134: actual prefix-explicit=4 arm=1 rep=2 wire=2872032 plain=4194304 allocation=14729424 wall=17.505559ms sha=86897a893727ac194228d7123fe599cd7640e56b90e7aa2a2a6e23febf5f304f
+=== RUN   TestBacklogBoundedLinkedReplay2190/source-indep
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2090795 plain=4194304 allocation=81283416 wall=56.168294ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2090795 plain=4194304 allocation=81209552 wall=1.062842175s sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2090795 plain=4194304 allocation=81135616 wall=84.855359ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2090795 plain=4194304 allocation=81061920 wall=52.246018ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2090795 plain=4194304 allocation=81061920 wall=65.20535ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2090795 plain=4194304 allocation=81135664 wall=82.401203ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=0 wire=2090795 plain=4194304 allocation=61359872 wall=65.039495ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=0 wire=2090795 plain=4194304 allocation=61433600 wall=85.51795ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=1 wire=2090795 plain=4194304 allocation=61359592 wall=64.309903ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=1 wire=2090795 plain=4194304 allocation=61433600 wall=52.458129ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=2 wire=2090795 plain=4194304 allocation=61359904 wall=42.903501ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=2 wire=2090795 plain=4194304 allocation=61433600 wall=42.045915ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=0 wire=2090795 plain=4194304 allocation=41289152 wall=39.365221ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=0 wire=2090795 plain=4194304 allocation=41289152 wall=30.496684ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=1 wire=2090795 plain=4194304 allocation=41289152 wall=32.278204ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=1 wire=2090795 plain=4194304 allocation=41289168 wall=31.388341ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=64 arm=0 rep=2 wire=2090795 plain=4194304 allocation=41289168 wall=50.195642ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+    regression_test.go:134: actual prefix-explicit=64 arm=1 rep=2 wire=2090795 plain=4194304 allocation=41289152 wall=28.618131ms sha=91c08971bdc864d450a4e141473aa7516df2b44293ea6e731cdfe3716a64d545
+=== RUN   TestBacklogBoundedLinkedReplay2190/tar-indep
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=1329850 plain=2097152 allocation=28913544 wall=102.447489ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=1329850 plain=2097152 allocation=29314704 wall=113.006855ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=1329850 plain=2097152 allocation=28913296 wall=99.289643ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=1329850 plain=2097152 allocation=28913296 wall=93.630901ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=1329850 plain=2097152 allocation=28913312 wall=124.916601ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=1329850 plain=2097152 allocation=29314720 wall=792.674282ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=0 wire=1329850 plain=2097152 allocation=22375392 wall=98.397777ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=0 wire=1329850 plain=2097152 allocation=22375392 wall=72.296102ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=1 wire=1329850 plain=2097152 allocation=22776816 wall=84.83739ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=1 wire=1329850 plain=2097152 allocation=22776784 wall=58.690973ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=2 wire=1329850 plain=2097152 allocation=22777048 wall=70.435658ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=2 wire=1329850 plain=2097152 allocation=22776800 wall=53.808323ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=0 wire=1329850 plain=2097152 allocation=18552656 wall=14.06197ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=0 wire=1329850 plain=2097152 allocation=18552640 wall=13.644229ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=1 wire=1329850 plain=2097152 allocation=18552656 wall=13.343615ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=1 wire=1329850 plain=2097152 allocation=18552656 wall=17.475074ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=2 wire=1329850 plain=2097152 allocation=18552656 wall=24.205559ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=2 wire=1329850 plain=2097152 allocation=18552656 wall=25.495494ms sha=67c1fa4d994066e8ebb2feec08b74666db108251499ae5cb4e9e98efb43be4f3
+=== RUN   TestBacklogBoundedLinkedReplay2190/zstd-indep
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=0 wire=2095818 plain=2097152 allocation=12774888 wall=12.62875ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=0 wire=2095818 plain=2097152 allocation=12774888 wall=7.263371ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=1 wire=2095818 plain=2097152 allocation=12774888 wall=8.247902ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=1 wire=2095818 plain=2097152 allocation=12774888 wall=7.50138ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=0 arm=0 rep=2 wire=2095818 plain=2097152 allocation=12774904 wall=12.818307ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=0 arm=1 rep=2 wire=2095818 plain=2097152 allocation=12774888 wall=11.506665ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=0 wire=2095818 plain=2097152 allocation=12768000 wall=11.49313ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=0 wire=2095818 plain=2097152 allocation=12767984 wall=8.515668ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=1 wire=2095818 plain=2097152 allocation=12767968 wall=10.623136ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=1 wire=2095818 plain=2097152 allocation=12768000 wall=5.811227ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=16 arm=0 rep=2 wire=2095818 plain=2097152 allocation=12767984 wall=8.831014ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=16 arm=1 rep=2 wire=2095818 plain=2097152 allocation=12767984 wall=10.48366ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=0 wire=2095818 plain=2097152 allocation=12677632 wall=8.742235ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=0 wire=2095818 plain=2097152 allocation=12677632 wall=12.910055ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=1 wire=2095818 plain=2097152 allocation=12677632 wall=10.939608ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=1 wire=2095818 plain=2097152 allocation=12677648 wall=5.812714ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=32 arm=0 rep=2 wire=2095818 plain=2097152 allocation=12677632 wall=11.546731ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+    regression_test.go:134: actual prefix-explicit=32 arm=1 rep=2 wire=2095818 plain=2097152 allocation=12677648 wall=4.579327ms sha=db88f1a8f4fa1ed7a65d1701e3f7e714feb005aa22fd007884b46167836a0380
+--- PASS: TestBacklogBoundedLinkedReplay2190 (24.63s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/full-source (2.94s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/go-b4-l0 (1.91s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/go-b5-l0 (0.89s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/go-b5-l9 (7.91s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/go-b6-l0 (2.05s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/hdf5-b4-l0 (0.35s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/hdf5-b5-l0 (0.35s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/hdf5-b6-l0 (0.28s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/oci-b4-l0 (1.76s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/oci-b5-l0 (0.79s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/oci-b6-l0 (0.69s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/source-indep (2.17s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/tar-indep (2.33s)
+    --- PASS: TestBacklogBoundedLinkedReplay2190/zstd-indep (0.20s)
+PASS
