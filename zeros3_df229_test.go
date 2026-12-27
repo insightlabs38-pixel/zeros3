@@ -2,10 +2,14 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"io"
 	"math/rand/v2"
 	"net/http"
+	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -131,3 +135,147 @@ func TestDF229Custody(t *testing.T) {
 }
 
 func volKeyOfName(kind, id string, gen uint64) string { return kind + ":" + volKeyOf(id, gen) }
+
+// df229Count counts the bytes that pass a client, both ways.
+type df229Count struct {
+	mu   sync.Mutex
+	n    int64
+	reqs int
+}
+
+func (c *df229Count) RoundTrip(r *http.Request) (*http.Response, error) {
+	c.mu.Lock()
+	c.reqs++
+	if r.ContentLength > 0 {
+		c.n += r.ContentLength
+	}
+	c.mu.Unlock()
+	resp, err := http.DefaultTransport.RoundTrip(r)
+	if err == nil {
+		resp.Body = &df229Body{ReadCloser: resp.Body, c: c}
+	}
+	return resp, err
+}
+
+type df229Body struct {
+	io.ReadCloser
+	c *df229Count
+}
+
+func (b *df229Body) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	b.c.mu.Lock()
+	b.c.n += int64(n)
+	b.c.mu.Unlock()
+	return n, err
+}
+
+func (c *df229Count) take() (n int64, reqs int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n, reqs, c.n, c.reqs = c.n, c.reqs, 0, 0
+	return n, reqs
+}
+
+func df229Client(p *poolClient, src *syncClientConfig) *df229Count {
+	c := &df229Count{}
+	p.base.HTTPClient = &http.Client{Transport: c}
+	if src != nil {
+		src.HTTPClient = p.base.HTTPClient
+	}
+	return c
+}
+
+// Members fetch from holders by grants: what a pool puts, gets back and repairs passes the client as requests and answers about
+// the roots, not their bytes, and every root comes back equal. With -via-client the bytes pass twice, as before.
+func TestDF229Direct(t *testing.T) {
+	rng := rand.New(rand.NewPCG(229, 2))
+	src, a, b, c := df180Serve(t, "src"), df180Serve(t, "a"), df180Serve(t, "b"), df180Serve(t, "c")
+	x := df180App(t, src.s, rng)
+	var names []string
+	series := ""
+	for range 2 {
+		r := df179Take(t, src.s, series, x.members...)
+		series = r.Series
+		names = append(names, fmt.Sprintf("capture:%s@%d", series, r.Generation))
+		x.step(t, rng)
+	}
+	vol := df179Volume(t, src.s, 4<<20)
+	df179WriteVolume(t, src.s, vol, rng)
+	names = append(names, "volume:"+vol)
+	put := func(p *poolClient, from syncClientConfig) (bytes int64, sent int64, direct int) {
+		t.Helper()
+		for _, n := range names {
+			r, err := p.put(from, n, false)
+			mustOK(t, err)
+			bytes += r.Bytes
+			for _, m := range r.Moved {
+				if sent += m.Bytes; m.Direct {
+					direct++
+				}
+			}
+		}
+		return
+	}
+	p := df180Pool(t, 2, a, b, c)
+	from := src.cfg
+	cnt := df229Client(p, &from)
+	size, sent, direct := put(p, from)
+	through, reqs := cnt.take()
+	df180Whole(t, p, len(names))
+	t.Logf("direct: %d bytes of roots, %d sent, %d copies fetched; %d bytes through the client in %d requests", size, sent, direct, through, reqs)
+	if direct != 2*len(names) || through > sent/10 {
+		t.Errorf("direct: %d of %d copies fetched by their members, %d of %d bytes through the client", direct, 2*len(names), through, sent)
+	}
+
+	// The same through the client, into another pool of other stores.
+	q := df180Pool(t, 2, df180Serve(t, "d"), df180Serve(t, "e"), df180Serve(t, "f"))
+	q.viaClient = true
+	cnt = df229Client(q, &from)
+	_, sent2, direct2 := put(q, from)
+	through2, _ := cnt.take()
+	t.Logf("via the client: %d sent, %d bytes through the client", sent2, through2)
+	if direct2 != 0 || through2 < sent2 {
+		t.Errorf("via the client: %d fetched, %d of %d bytes", direct2, through2, sent2)
+	}
+
+	// The source goes; a member is lost; repair fetches from the other holder, and a fresh store gets everything, all directly.
+	src.set(true, nil)
+	dead := p.cat.Lineages[0].Members[0]
+	for _, y := range []*df180Site{a, b, c} {
+		if y.name == dead {
+			y.set(true, nil)
+		}
+	}
+	id := p.cat.ID
+	p = &poolClient{base: map[string]*df180Site{"a": b, "b": c, "c": a}[dead].cfg, workers: 3}
+	cnt = df229Client(p, nil)
+	mustOK(t, p.open(p.base.Endpoint, id))
+	mustOK(t, p.change(func(c *PoolCatalog) error { c.member(dead).State = "lost"; return nil }))
+	moved, err := p.repair(nil)
+	mustOK(t, err)
+	if len(moved) == 0 || slices.ContainsFunc(moved, func(m PoolMoved) bool { return !m.Direct }) {
+		t.Errorf("repair: %+v", moved)
+	}
+	df180Whole(t, p, len(names))
+	fresh := df180Serve(t, "fresh")
+	got, err := p.get(fresh.cfg, nil)
+	mustOK(t, err)
+	if through, _ := cnt.take(); len(got) != len(names) || slices.ContainsFunc(got, func(m PoolMoved) bool { return !m.Direct }) || through > sent/10 {
+		t.Errorf("get: %d bytes through the client; %+v", through, got)
+	}
+	df145Verify(t, fresh.s)
+	for _, name := range names[:2] {
+		_, id, _ := strings.Cut(name, ":")
+		s, gen, err := captureArg(id)
+		mustOK(t, err)
+		w, g := filepath.Join(t.TempDir(), "w"), filepath.Join(t.TempDir(), "g")
+		_, err = src.s.CaptureRestore(s, gen, w, nil, false)
+		mustOK(t, err)
+		_, err = fresh.s.CaptureRestore(s, gen, g, nil, false)
+		mustOK(t, err)
+		if !equalMaps(df179Dir(t, w), df179Dir(t, g)) {
+			t.Fatalf("%s came back differently", name)
+		}
+	}
+}

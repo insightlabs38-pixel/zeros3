@@ -43536,6 +43536,7 @@ func (srv *Server) authenticate(r *http.Request, rawPath, rawQuery string) (sign
 type signedPayload struct {
 	sha256 string
 	stream *awsChunkedStream
+	grant  *poolGrant // the request was signed with a pool's grant (section 16zk): it may read what the grant names, nothing else
 }
 
 // hasQueryAuth cheaply decides whether a request is presigned, before any
@@ -43566,8 +43567,13 @@ func (srv *Server) sigv4VerifyCore(r *http.Request, rawPath, canonicalQuery stri
 	if auth.service != sigv4ServiceName {
 		return &authError{code: scopeErrCode, msg: "service mismatch"}
 	}
+	secret := srv.creds.SecretAccessKey
 	if auth.accessKeyID != srv.creds.AccessKeyID {
-		return &authError{code: "InvalidAccessKeyId", msg: "unknown access key"}
+		g, err := srv.poolGrantOf(auth.accessKeyID)
+		if err != nil || scopeErrCode != "AuthorizationHeaderMalformed" { // a grant signs headers, never a URL
+			return &authError{code: "InvalidAccessKeyId", msg: "unknown access key"}
+		}
+		secret = g.secret
 	}
 
 	// The canonical request is built in one buffer, then the string to sign
@@ -43591,7 +43597,7 @@ func (srv *Server) sigv4VerifyCore(r *http.Request, rawPath, canonicalQuery stri
 	sts = append(append(append(append(append(sts, auth.date...), '/'), auth.region...), '/'), auth.service...)
 	sts = hex.AppendEncode(append(sts, "/aws4_request\n"...), crHash[:])
 
-	signingKey := sigv4SigningKey(srv.creds.SecretAccessKey, auth.date, auth.region, auth.service)
+	signingKey := sigv4SigningKey(secret, auth.date, auth.region, auth.service)
 	expected := hmacSHA256Sum(signingKey, sts)
 	// The signature is hex in either case: decode it and compare the digests.
 	var got [sha256.Size]byte
@@ -43701,6 +43707,13 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 		return signedPayload{}, err
 	}
 
+	if auth.accessKeyID != srv.creds.AccessKeyID {
+		g, _ := srv.poolGrantOf(auth.accessKeyID)
+		if payloadKind != sigv4PayloadFixedSHA256 {
+			return signedPayload{}, &authError{code: "AccessDenied", msg: "a pool grant signs fixed payloads only"}
+		}
+		return signedPayload{sha256: fixedDigest, grant: g}, nil
+	}
 	switch payloadKind {
 	case sigv4PayloadFixedSHA256:
 		return signedPayload{sha256: fixedDigest}, nil
@@ -44972,6 +44985,7 @@ type Server struct {
 	snapSessions *snapshotSessionTable
 	// nsBatches remembers the namespace batches of runs in progress (DF121).
 	nsBatches nsBatchTable
+	poolJobs poolJobs // fetches of pools under way (section 16zk)
 	// vhostBase is the configured base domain for virtual-hosted-style
 	// addressing ("bucket.<vhostBase>"); empty (the default) disables it
 	// entirely and every request is parsed path-style, exactly as before
@@ -45673,6 +45687,12 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeRequestError(w, err, rawPath)
 		return
+	}
+	if payload.grant != nil {
+		if err := srv.poolGrantAdmits(r, rawPath, rawQuery, payload.grant); err != nil {
+			writeS3Error(w, "AccessDenied", err.Error(), rawPath)
+			return
+		}
 	}
 
 	if strings.HasPrefix(rawPath, zeros3OwnerPrefix) { // one owner's view, by the path that was signed (section 16zn)
@@ -85542,6 +85562,9 @@ type handoffLiveEvent struct {
 func (f *serveFront) handleHandoff(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string) {
 	srv := f.cur.Load().srv
 	payload, err := srv.authenticate(r, rawPath, rawQuery)
+	if err == nil && payload.grant != nil {
+		err = errors.New("a pool grant moves nothing")
+	}
 	if err != nil {
 		code := "AccessDenied"
 		var ae *authError
@@ -220898,6 +220921,7 @@ type rootTransferConfig struct {
 	Workers      int
 	WireMbit     int              // as replicate's
 	order        map[[32]byte]int // the source reads chunks best in this order (nil: any)
+	noCatalog    bool             // a snapshot goes by its frame or a difference, never its catalog (a pool's grant, DF229)
 }
 
 // keepRootHold renews the hold that q, the query of a root, has on its generation until the returned function gives it up.
@@ -246682,7 +246706,7 @@ func rootSnapCall(cfg syncClientConfig, method string, q url.Values, body []byte
 // transferSnapshot brings a snapshot to another server under the same ID, sending the manifests and chunks it lacks.
 func transferSnapshot(cfg rootTransferConfig, sd, dd syncDiscoveryResponse) (res RootTransferResult, err error) {
 	// By its catalog if both know them (section 16zm), else as a difference to one that both have (16zl), else whole.
-	if slices.Contains(sd.RootTransfer, "catalog") && slices.Contains(dd.RootTransfer, "catalog") {
+	if !cfg.noCatalog && slices.Contains(sd.RootTransfer, "catalog") && slices.Contains(dd.RootTransfer, "catalog") {
 		token := newUUIDv7()
 		held := url.Values{"snapshot": {cfg.ID}, "hold": {token}, "form": {"root"}}
 		root, err := rootSnapCall(cfg.Source, http.MethodGet, held, nil, nil)
@@ -264735,6 +264759,10 @@ type PoolRequest struct {
 	Sample []syncChunkDescriptor `json:"sample,omitempty"`
 	// Pool is the ID of the pool that asks: its drop does not count its own hold, another pool's hold answers "kept" (DF229).
 	Pool string `json:"pool,omitempty"`
+	// Fetch: the job, the holder with a grant, and how many chunk transfers may run at once.
+	Job     string      `json:"job,omitempty"`
+	Source  *PoolSource `json:"source,omitempty"`
+	Workers int         `json:"workers,omitempty"`
 }
 
 // PoolReply is the answer; an operation sets what concerns it.
@@ -264754,6 +264782,10 @@ type PoolReply struct {
 	Damage string                `json:"damage,omitempty"` // verify: what cannot be read, or is not what it should be
 	// Kept, for look with the request's pool: whether this store keeps the part for that pool (DF229). Absent from older servers.
 	Kept []bool `json:"kept,omitempty"`
+	// Fetch, of report: this server fetches by grants and takes them (DF229). Running and Moved: of a fetch.
+	Fetch   bool       `json:"fetch,omitempty"`
+	Running bool       `json:"running,omitempty"`
+	Moved   *PoolMoved `json:"moved,omitempty"`
 }
 
 // ---- a member's side ---------------------------------------------------------------
@@ -265109,7 +265141,7 @@ func (s *Store) PoolAnswer(req PoolRequest) (res PoolReply, err error) {
 	}
 	switch req.Op {
 	case "report":
-		res.Device, res.Used = poolDevice(s.root), s.allocatedBytes()
+		res.Device, res.Used, res.Fetch = poolDevice(s.root), s.allocatedBytes(), true
 		res.Free, res.Total, err = s.space.stat(s.root)
 	case "look":
 		for i := range req.Parts {
@@ -265183,7 +265215,9 @@ func (srv *Server) handlePool(w http.ResponseWriter, r *http.Request, check payl
 		err = fmt.Errorf("%w: pool: request version %d is not supported (this build reads %d)", errVolumeArgument, req.Version, poolVersion)
 	}
 	var res PoolReply
-	if err == nil {
+	if err == nil && req.Op == "fetch" {
+		res, err = srv.poolFetch(req)
+	} else if err == nil {
 		res, err = srv.store.PoolAnswer(req)
 	}
 	if err == nil {
@@ -265210,6 +265244,7 @@ type poolCustody struct {
 	held     map[string][]string // part key: the pools that hold it, "NAME (ID)"
 	bad      []string            // catalogs that could not be read
 	dropping map[string]string   // part key: the pool whose drop takes it now
+	grants   []*poolClosure      // what grants that were used lately may read, newest last
 }
 
 func poolHoldKey(p *PoolPart) string {
@@ -265355,6 +265390,584 @@ func (s *Store) poolDropping(p *PoolPart, by string) func() {
 		delete(c.dropping, k)
 		c.mu.Unlock()
 	}
+}
+
+// ---- grants: a member copies from a holder directly (DF229) --------------------------
+//
+// So that a copy's bytes do not pass through the client, the client gives the member that is to have them a grant for the
+// holder: credentials that the client derives from the holder's own, good for reading only the parts named, until an
+// expiry, at the store with the holder's ID. The access key carries the claims and the secret is the HMAC of the
+// holder's secret over the key, so the holder checks a grant without keeping anything, and nobody without that
+// secret makes one. A request signed with a grant may ask for the discovery, the parts' roots and holds, snapshots'
+// frames, differences and manifests among the parts and their bases, and chunks of the parts' closure; any other request,
+// a URL signed with it, a streamed body, a handoff and an owner's path are refused. A grant gives what the named roots
+// already hold and nothing else: no write, list or digest outside them.
+//
+//	access key  "ZG1" | base64url(JSON {"src": holder's store ID, "dst": member's store ID, "parts": [...], "bases": [...],
+//	            "exp": UNIX seconds, "n": random}); secret: hex(HMAC-SHA256(holder's secret, "zeros3 pool grant 1\x00" | access key))
+
+const (
+	poolGrantPrefix = "ZG1"
+	poolGrantTTL    = time.Hour
+	poolGrantMax    = 24 * time.Hour // the latest expiry a holder accepts
+	poolGrantBytes  = 32 << 10       // of an access key
+	poolGrantCached = 8              // closures a server keeps
+)
+
+type poolGrant struct {
+	Source string     `json:"src"`
+	Dest   string     `json:"dst"`
+	Parts  []PoolPart `json:"parts"`
+	Bases  []PoolPart `json:"bases,omitempty"`
+	Exp    int64      `json:"exp"`
+	Nonce  string     `json:"n"`
+	key    string
+	secret string
+}
+
+func poolGrantSecret(holderSecret, key string) string {
+	return hex.EncodeToString(hmacSHA256([]byte(holderSecret), "zeros3 pool grant 1\x00"+key))
+}
+
+// mintPoolGrant makes the credentials with which the store dst reads parts at the store src, whose credentials holder has.
+func mintPoolGrant(holder syncClientConfig, src, dst string, parts, bases []PoolPart, ttl time.Duration) (Credentials, error) {
+	g := poolGrant{Source: src, Dest: dst, Parts: parts, Bases: slices.DeleteFunc(slices.Clone(bases), func(b PoolPart) bool { return b.ID == "" }),
+		Exp: time.Now().Add(ttl).Unix(), Nonce: newUUIDv7()}
+	b, err := json.Marshal(g)
+	if err != nil {
+		return Credentials{}, err
+	}
+	key := poolGrantPrefix + base64.RawURLEncoding.EncodeToString(b)
+	if len(key) > poolGrantBytes {
+		return Credentials{}, poolErr("a grant for %d parts is too large", len(parts))
+	}
+	return Credentials{AccessKeyID: key, SecretAccessKey: poolGrantSecret(holder.Creds.SecretAccessKey, key)}, nil
+}
+
+// poolGrantOf checks an access key as a grant for this store, now.
+func (srv *Server) poolGrantOf(key string) (*poolGrant, error) {
+	rest, ok := strings.CutPrefix(key, poolGrantPrefix)
+	if !ok || len(key) > poolGrantBytes || srv.store == nil {
+		return nil, errors.New("not a grant")
+	}
+	b, err := base64.RawURLEncoding.DecodeString(rest)
+	if err != nil {
+		return nil, err
+	}
+	g := &poolGrant{}
+	if err := volJSON(b, g); err != nil {
+		return nil, err
+	}
+	now := time.Now().Unix()
+	if g.Source != srv.store.formatSnapshot().StoreID || g.Exp < now || g.Exp > now+int64(poolGrantMax/time.Second) || len(g.Parts) == 0 {
+		return nil, errors.New("a grant for another store, or out of its time")
+	}
+	for _, x := range slices.Concat(g.Parts, g.Bases) {
+		if !x.valid() {
+			return nil, errors.New("a grant for a malformed part")
+		}
+	}
+	g.key, g.secret = key, poolGrantSecret(srv.creds.SecretAccessKey, key)
+	return g, nil
+}
+
+func (g *poolGrant) names(kind, id string, bases bool) bool {
+	l := g.Parts
+	if bases {
+		l = slices.Concat(g.Parts, g.Bases)
+	}
+	return id != "" && slices.ContainsFunc(l, func(x PoolPart) bool { return x.Kind == kind && x.ID == id })
+}
+
+// poolGrantAdmits refuses every request but the reads that copying the grant's parts takes.
+func (srv *Server) poolGrantAdmits(r *http.Request, rawPath, rawQuery string, g *poolGrant) error {
+	deny := func(why string) error { return fmt.Errorf("a pool grant does not allow this: %s", why) }
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return deny("the query")
+	}
+	only := func(keys ...string) bool {
+		for k := range q {
+			if !slices.Contains(keys, k) {
+				return false
+			}
+		}
+		return true
+	}
+	switch {
+	case rawPath == zeros3SyncInfoPath && r.Method == http.MethodGet:
+		return nil
+	case rawPath == zeros3RootPath && r.Method == http.MethodDelete && only("hold"):
+		return nil
+	case rawPath == zeros3RootPath && r.Method == http.MethodGet && only("volume", "tree", "generation", "hold"):
+		if len(q["volume"])+len(q["tree"]) != 1 || !g.names("volume", q.Get("volume"), true) && !g.names("tree", q.Get("tree"), true) {
+			return deny("another root")
+		}
+		return nil
+	case rawPath == zeros3RootSnapPath && (r.Method == http.MethodGet && only("snapshot", "since", "hold", "form") ||
+		r.Method == http.MethodPost && only("manifests", "refs", "since", "from")):
+		id := cmp.Or(q.Get("snapshot"), q.Get("manifests"), q.Get("refs"))
+		if len(q["snapshot"])+len(q["manifests"])+len(q["refs"]) != 1 || !g.names("snapshot", id, false) || q.Has("since") && !g.names("snapshot", q.Get("since"), true) {
+			return deny("another snapshot")
+		}
+		return nil
+	case strings.HasPrefix(rawPath, zeros3SyncChunksPrefix) && r.Method == http.MethodGet && len(q) == 0:
+		sum, err := decodeHexSHA256(strings.TrimPrefix(rawPath, zeros3SyncChunksPrefix))
+		if err != nil {
+			return deny("the chunk's name")
+		}
+		return srv.store.poolGrantReads(g, [][32]byte{sum})
+	case rawPath == zeros3BulkFetchPath && r.Method == http.MethodPost && len(q) == 0:
+		body, err := readAllLimited(r.Body, bulkMaxControlBytes)
+		if err != nil {
+			return deny("the request")
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body)) // the handler checks it against the signature
+		br, err := newBulkReader(bytes.NewReader(body), bulkKindFetch, bulkBatchLimits)
+		if err != nil {
+			return deny("the request")
+		}
+		var want [][32]byte
+		for {
+			rec, err := br.next(nil)
+			if err == io.EOF {
+				break
+			} else if err != nil {
+				return deny("the request")
+			}
+			want = append(want, rec.sum)
+		}
+		return srv.store.poolGrantReads(g, want)
+	}
+	return deny(r.Method + " " + rawPath)
+}
+
+// poolGrantReads refuses chunks that the grant's parts do not need. Each grant's closure is listed once.
+func (s *Store) poolGrantReads(g *poolGrant, want [][32]byte) error {
+	set, err := s.poolGrantClosure(g)
+	if err != nil {
+		return fmt.Errorf("the grant's roots: %v", err)
+	}
+	for _, sum := range want {
+		if !set[sum] {
+			return fmt.Errorf("a pool grant does not allow this: chunk %x is not of the roots it names", sum)
+		}
+	}
+	return nil
+}
+
+type poolClosure struct {
+	key  string
+	exp  int64
+	set  map[[32]byte]bool
+	once sync.Once
+	err  error
+}
+
+func (s *Store) poolGrantClosure(g *poolGrant) (map[[32]byte]bool, error) {
+	c := &s.poolKeep
+	c.mu.Lock()
+	var x *poolClosure
+	now := time.Now().Unix()
+	c.grants = slices.DeleteFunc(c.grants, func(o *poolClosure) bool { return o.exp < now })
+	if i := slices.IndexFunc(c.grants, func(o *poolClosure) bool { return o.key == g.key }); i >= 0 {
+		x = c.grants[i]
+	} else {
+		x = &poolClosure{key: g.key, exp: g.Exp}
+		if c.grants = append(c.grants, x); len(c.grants) > poolGrantCached {
+			c.grants = c.grants[1:]
+		}
+	}
+	c.mu.Unlock()
+	x.once.Do(func() {
+		x.set = map[[32]byte]bool{}
+		for i := range g.Parts {
+			l, err := s.poolNeeds(&g.Parts[i], nil)
+			if err != nil {
+				x.err = fmt.Errorf("%s: %w", g.Parts[i], err)
+				return
+			}
+			for _, d := range l {
+				x.set[d.sha] = true
+			}
+		}
+	})
+	return x.set, x.err
+}
+
+// ---- fetch: the member brings a root from a holder itself (DF229) -------------------
+//
+// op "fetch" names the parts, the bases for their differences, and the holder with a grant. The member runs the transfer
+// of section 16zd against itself and keeps the job under the request's job ID: a request with that ID starts it if it is
+// not there (after a restart too: what came already is not sent again) and answers "running" or the result, which it gives
+// once. The client verifies as before. Catalogs of snapshots (16zm) are not used under a grant: their map nodes are no
+// chunks of the closure the holder checks; frames, differences and manifests are.
+
+const (
+	poolFetchJobs  = 8                // at once, per server
+	poolFetchWait  = 2 * time.Second  // a request waits this long for the job to end
+	poolFetchKept  = 10 * time.Minute // an ended job's result waits for its client
+	poolFetchQuery = "op=fetch"       // in the URL, to tell the operation in a server's log
+)
+
+// PoolSource is the holder that a member fetches from.
+type PoolSource struct {
+	Endpoint  string `json:"endpoint"`
+	AccessKey string `json:"access_key"`
+	SecretKey string `json:"secret_key"`
+	Region    string `json:"region"`
+}
+
+type poolJob struct {
+	done  chan struct{}
+	moved PoolMoved
+	err   error
+	ended time.Time
+}
+
+type poolJobs struct {
+	mu   sync.Mutex
+	jobs map[string]*poolJob
+}
+
+// selfClient is a client of this server inside its own process, with its own credentials.
+func (srv *Server) selfClient() syncClientConfig {
+	return syncClientConfig{Endpoint: "http://zeros3-self.invalid", Creds: srv.creds, Region: srv.region, HTTPClient: &http.Client{Transport: selfTransport{srv}}}
+}
+
+type selfTransport struct{ srv *Server }
+
+func (t selfTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	r := req.Clone(req.Context())
+	r.RequestURI, r.Host, r.RemoteAddr = req.URL.RequestURI(), req.URL.Host, "127.0.0.1:0"
+	if r.Body == nil {
+		r.Body = http.NoBody
+	}
+	w := &selfWriter{h: http.Header{}}
+	t.srv.ServeHTTP(w, r)
+	if req.Body != nil {
+		req.Body.Close()
+	}
+	if w.code == 0 {
+		w.code = http.StatusOK
+	}
+	return &http.Response{StatusCode: w.code, Status: fmt.Sprintf("%d %s", w.code, http.StatusText(w.code)), Header: w.h, Body: io.NopCloser(&w.buf),
+		ContentLength: int64(w.buf.Len()), Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1, Request: req}, nil
+}
+
+type selfWriter struct {
+	h    http.Header
+	code int
+	buf  bytes.Buffer
+}
+
+func (w *selfWriter) Header() http.Header { return w.h }
+func (w *selfWriter) WriteHeader(code int) {
+	if w.code == 0 {
+		w.code = code
+	}
+}
+func (w *selfWriter) Write(b []byte) (int, error) {
+	w.WriteHeader(http.StatusOK)
+	return w.buf.Write(b)
+}
+
+// poolFetch starts or follows the job of a fetch.
+func (srv *Server) poolFetch(req PoolRequest) (res PoolReply, err error) {
+	res.StoreID = srv.store.formatSnapshot().StoreID
+	if src := req.Source; src == nil || !validSnapshotUUID(req.Job) || len(req.Parts) == 0 || len(req.Bases) != 0 && len(req.Bases) != len(req.Parts) {
+		return res, fmt.Errorf("%w: pool: a fetch names its job, parts and holder", errVolumeArgument)
+	} else if u, err := url.Parse(src.Endpoint); err != nil || u.Host == "" || u.User != nil || u.Scheme != "http" && u.Scheme != "https" {
+		return res, fmt.Errorf("%w: pool: the holder's endpoint must be an http or https URL", errVolumeArgument)
+	}
+	if srv.store.sharedOpen || srv.readOnly != "" {
+		return res, errors.New("pool: the store is open read-only")
+	}
+	if err := validateWorkers(max(req.Workers, 1)); err != nil {
+		return res, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	q := &srv.poolJobs
+	q.mu.Lock()
+	for id, j := range q.jobs {
+		if !j.ended.IsZero() && time.Since(j.ended) > poolFetchKept {
+			delete(q.jobs, id)
+		}
+	}
+	j := q.jobs[req.Job]
+	if j == nil {
+		running := 0
+		for _, o := range q.jobs {
+			if o.ended.IsZero() {
+				running++
+			}
+		}
+		if running >= poolFetchJobs {
+			q.mu.Unlock()
+			return res, fmt.Errorf("%w: pool: %d fetches are under way here", errVolumeBusy, running)
+		}
+		if q.jobs == nil {
+			q.jobs = map[string]*poolJob{}
+		}
+		j = &poolJob{done: make(chan struct{})}
+		q.jobs[req.Job] = j
+		go func() {
+			moved, err := srv.poolFetchRun(req)
+			q.mu.Lock()
+			j.moved, j.err, j.ended = moved, err, time.Now()
+			q.mu.Unlock()
+			close(j.done)
+		}()
+	}
+	q.mu.Unlock()
+	select {
+	case <-j.done:
+	case <-time.After(poolFetchWait):
+		res.Running = true
+		return res, nil
+	}
+	q.mu.Lock()
+	delete(q.jobs, req.Job)
+	q.mu.Unlock()
+	if j.err != nil {
+		return res, j.err
+	}
+	res.Moved = &j.moved
+	return res, nil
+}
+
+// poolFetchRun brings the parts from the holder to this server.
+func (srv *Server) poolFetchRun(req PoolRequest) (m PoolMoved, err error) {
+	from := syncClientConfig{Endpoint: strings.TrimRight(req.Source.Endpoint, "/"), Region: req.Source.Region,
+		Creds: Credentials{AccessKeyID: req.Source.AccessKey, SecretAccessKey: req.Source.SecretKey}}
+	to := srv.selfClient()
+	for i := range req.Parts {
+		x := &req.Parts[i]
+		cfg := rootTransferConfig{Source: from, Dest: to, Snapshot: x.Kind == "snapshot", ID: x.ID, Generation: x.Generation, Workers: max(req.Workers, 1), noCatalog: true}
+		cfg.Kind = x.member().rootKind()
+		if cfg.Snapshot && len(req.Bases) > 0 && req.Bases[i].Kind == "snapshot" {
+			cfg.Since = req.Bases[i].ID
+		}
+		t, err := transferRoot(cfg)
+		m.Chunks, m.Bytes, m.Wire = m.Chunks+t.Chunks, m.Bytes+t.Bytes, m.Wire+t.Wire
+		if err == nil && t.Commitment != x.Commitment {
+			err = poolErr("the holder sent %s, the pool knows %s", t.Commitment, x.Commitment)
+		}
+		if err != nil {
+			return m, fmt.Errorf("%s: %w", x, err)
+		}
+	}
+	return m, nil
+}
+
+// fetchable says whether the member to can fetch from the store from by itself, and their IDs.
+func (p *poolClient) fetchable(from, to syncClientConfig) (src, dst string, ok bool) {
+	if p.viaClient {
+		return "", "", false
+	}
+	who := func(cfg syncClientConfig) *PoolReply {
+		for name, r := range p.reports {
+			if m := p.cat.member(name); m != nil && m.Endpoint == cfg.Endpoint {
+				return r
+			}
+		}
+		if p.asked == nil {
+			p.asked = map[string]*PoolReply{}
+		}
+		r, ok := p.asked[cfg.Endpoint]
+		if !ok {
+			if x, err := poolAsk(cfg, PoolRequest{Op: "report"}); err == nil {
+				r = &x
+			}
+			p.asked[cfg.Endpoint] = r
+		}
+		return r
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	a, b := who(from), who(to)
+	if a == nil || b == nil || !a.Fetch || !b.Fetch || a.StoreID == b.StoreID {
+		return "", "", false
+	}
+	return a.StoreID, b.StoreID, true
+}
+
+// fetch has the member behind to bring r's parts from the holder behind from, with a grant, and follows the job.
+func (p *poolClient) fetch(r *PoolRoot, bases []PoolPart, from, to syncClientConfig, src, dst string) (m PoolMoved, err error) {
+	creds, err := mintPoolGrant(from, src, dst, r.Parts, bases, poolGrantTTL)
+	if err != nil {
+		return m, err
+	}
+	req := PoolRequest{Op: "fetch", Parts: r.Parts, Pool: p.cat.ID, Job: newUUIDv7(), Workers: max(p.workers, 1),
+		Source: &PoolSource{Endpoint: from.Endpoint, AccessKey: creds.AccessKeyID, SecretKey: creds.SecretAccessKey, Region: from.Region}}
+	if slices.ContainsFunc(bases, func(b PoolPart) bool { return b.ID != "" }) {
+		req.Bases = bases
+	}
+	for wait := 20 * time.Millisecond; ; wait = min(2*wait, time.Second) {
+		res, err := poolAsk(to, req)
+		if err != nil {
+			return m, err
+		}
+		if res.Moved != nil {
+			return *res.Moved, nil
+		}
+		if !res.Running {
+			return m, poolErr("%s gave no result for its fetch", to.Endpoint)
+		}
+		time.Sleep(wait)
+	}
+}
+
+// ---- receipts: whether a root's copies are there to decide on (DF229) ---------------
+//
+// A decision that a generation is safe (DF228's, or an operator's) needs more than the catalog's word: the catalog says
+// what the pool planned and when a copy was last proven, a member alone says whether the bytes are there now and whether
+// it keeps them. A receipt asks each member that the catalog names for the root's parts and its custody, takes the proof's
+// age from the catalog or, with deep, has each member read every byte now, and counts a copy only if it is present, kept
+// by the member for this pool, proven within the rule's age, and at a domain and device that no counted copy has. The
+// receipt is plain JSON with its own SHA-256; it is evidence of a moment, as the proofs are.
+
+const poolReceiptFormat = "zeros3-pool-receipt"
+
+// PoolRule is what a decision asks of a root's copies.
+type PoolRule struct {
+	Copies int           `json:"copies"`            // 0: as many as the pool keeps
+	MaxAge time.Duration `json:"max_age,omitempty"` // a proof older than this does not count; 0: any
+	Deep   bool          `json:"deep,omitempty"`    // every member reads every byte now
+	// SameDevice counts copies that lie on one device of one running system, as for a test: they are not independent.
+	SameDevice bool `json:"same_device,omitempty"`
+}
+
+// PoolReceiptCopy is one member's copy as the receipt found it.
+type PoolReceiptCopy struct {
+	Member   string    `json:"member"`
+	StoreID  string    `json:"store_id"`
+	Domain   string    `json:"domain"`
+	Device   string    `json:"device,omitempty"`
+	Planned  bool      `json:"planned"`  // the lineage is placed there
+	Present  bool      `json:"present"`  // every part is there under its commitment
+	Kept     bool      `json:"kept"`     // the member keeps every part for this pool
+	Verified time.Time `json:"verified"` // its last proof, zero: none
+	Counts   bool      `json:"counts"`
+	Why      string    `json:"why,omitempty"`
+}
+
+// PoolReceipt says whether a root's copies meet a rule.
+type PoolReceipt struct {
+	Format   string            `json:"format"`
+	Pool     string            `json:"pool"`
+	Epoch    uint64            `json:"epoch"`
+	Seq      uint64            `json:"seq"`
+	Root     string            `json:"root"`
+	Parts    []PoolPart        `json:"parts"`
+	Bytes    int64             `json:"bytes"`
+	Rule     PoolRule          `json:"rule"`
+	Copies   []PoolReceiptCopy `json:"copies"`
+	Counted  int               `json:"counted"`
+	Eligible bool              `json:"eligible"`
+	Issued   time.Time         `json:"issued"`
+	SHA256   string            `json:"sha256"` // of this JSON with this field empty
+}
+
+// eligible writes a receipt for the root name under rule.
+func (p *poolClient) eligible(name string, rule PoolRule) (rc PoolReceipt, err error) {
+	var l *PoolLineage
+	var r *PoolRoot
+	for i := range p.cat.Lineages {
+		if x := p.cat.Lineages[i].root(name); x != nil {
+			l, r = &p.cat.Lineages[i], x
+		}
+	}
+	if r == nil {
+		return rc, poolErr("no root %s", name)
+	}
+	if rule.Copies <= 0 {
+		rule.Copies = p.cat.Copies
+	}
+	rc = PoolReceipt{Format: poolReceiptFormat, Pool: p.cat.ID, Epoch: p.cat.Epoch, Seq: p.cat.Seq, Root: r.Name, Parts: r.Parts, Bytes: r.Bytes, Rule: rule}
+	now := time.Now().UTC()
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for _, c := range r.Copies {
+		m := p.cat.member(c.Member)
+		x := PoolReceiptCopy{Member: m.Name, StoreID: m.StoreID, Domain: m.Domain, Planned: slices.Contains(l.Members, m.Name), Verified: c.Verified}
+		if rep := p.reports[m.Name]; rep != nil {
+			x.Device = rep.Device
+		}
+		wg.Go(func() {
+			why := func() string {
+				switch {
+				case r.Drop:
+					return "the root is being forgotten"
+				case m.State == "lost":
+					return "the member is lost"
+				case p.away[m.Name] != nil:
+					return fmt.Sprintf("the member does not answer: %v", p.away[m.Name])
+				}
+				res, err := poolAsk(p.cfg(m.Name), PoolRequest{Op: "look", Parts: r.Parts, Pool: p.cat.ID})
+				if err != nil {
+					return fmt.Sprintf("look: %v", err)
+				} else if res.StoreID != m.StoreID {
+					return "another store answers at the member's address"
+				}
+				x.Present = len(res.States) == len(r.Parts) && !slices.ContainsFunc(res.States, func(s string) bool { return s != "held" })
+				x.Kept = len(res.Kept) == len(r.Parts) && !slices.Contains(res.Kept, false)
+				switch {
+				case !x.Present:
+					return "not every part is there: " + strings.Join(res.States, " ")
+				case res.Kept == nil:
+					return "the member does not say what it keeps (an older server)"
+				case !x.Kept:
+					return "the member does not keep every part for this pool"
+				}
+				if rule.Deep {
+					if _, err := poolVerifyAt(p.cfg(m.Name), r.Parts, nil); err != nil {
+						return fmt.Sprintf("verification: %v", err)
+					}
+					x.Verified = time.Now().UTC()
+				}
+				switch {
+				case x.Verified.IsZero():
+					return "never verified"
+				case rule.MaxAge > 0 && now.Sub(x.Verified) > rule.MaxAge:
+					return fmt.Sprintf("verified %s ago, more than %s", now.Sub(x.Verified).Round(time.Second), rule.MaxAge)
+				}
+				return ""
+			}()
+			x.Why = why
+			mu.Lock()
+			rc.Copies = append(rc.Copies, x)
+			mu.Unlock()
+		})
+	}
+	wg.Wait()
+	slices.SortFunc(rc.Copies, func(a, b PoolReceiptCopy) int { return cmp.Compare(a.Member, b.Member) })
+	domains, devices := map[string]bool{}, map[string]bool{}
+	for i := range rc.Copies {
+		x := &rc.Copies[i]
+		if x.Why != "" {
+			continue
+		}
+		switch {
+		case domains[x.Domain]:
+			x.Why = "a counted copy has its domain"
+		case x.Device != "" && devices[x.Device] && !rule.SameDevice:
+			x.Why = "a counted copy is on its device"
+		default:
+			x.Counts, domains[x.Domain] = true, true
+			if x.Device != "" {
+				devices[x.Device] = true
+			}
+			rc.Counted++
+		}
+	}
+	rc.Eligible, rc.Issued = rc.Counted >= rule.Copies, time.Now().UTC()
+	b, err := json.Marshal(rc)
+	if err != nil {
+		return rc, err
+	}
+	sum := sha256.Sum256(b)
+	rc.SHA256 = hex.EncodeToString(sum[:])
+	return rc, nil
 }
 
 // ---- the catalog -------------------------------------------------------------------
@@ -265609,6 +266222,10 @@ type poolClient struct {
 	stale   map[string]error     // members that could not be given the newest catalog
 	reports map[string]*PoolReply
 	notes   []string
+
+	viaClient bool                  // copies pass through this client, as before DF229, even where members fetch by grants
+	mu        sync.Mutex            // asked
+	asked     map[string]*PoolReply // reports of stores that are not members, by endpoint
 }
 
 // poolStamp is a copy's version, kept beside it as metadata so that it can be compared without reading the copy.
@@ -265652,7 +266269,11 @@ func poolAsk(cfg syncClientConfig, req PoolRequest) (res PoolReply, err error) {
 		ctx, stop = context.WithTimeout(ctx, poolAskTimeout)
 		defer stop()
 	}
-	resp, data, err := cfg.signAndDo(ctx, http.MethodPost, zeros3PoolPath, body, map[string]string{"Content-Type": "application/json"})
+	path := zeros3PoolPath
+	if req.Op == "fetch" {
+		path += "?" + poolFetchQuery
+	}
+	resp, data, err := cfg.signAndDo(ctx, http.MethodPost, path, body, map[string]string{"Content-Type": "application/json"})
 	if err != nil {
 		return res, err
 	}
@@ -265996,15 +266617,20 @@ type PoolMoved struct {
 	Bytes    int64  `json:"bytes_sent"`
 	Wire     int64  `json:"wire_bytes"`
 	Verified int64  `json:"verified_bytes"` // read back
+	Direct   bool   `json:"direct,omitempty"` // the member fetched it from the holder, not through the client (DF229)
 }
 
 // bring moves a root's parts from one store to another and has them read there.
 func (p *poolClient) bring(r *PoolRoot, bases []PoolPart, from, to syncClientConfig) (m PoolMoved, err error) {
 	m.Root = r.Name
+	src, dst, direct := p.fetchable(from, to)
 	for i := range r.Parts {
 		x := &r.Parts[i]
 		if err := p.gives(from, x); err != nil {
 			return m, fmt.Errorf("%s: %w", x, err)
+		}
+		if direct {
+			continue
 		}
 		cfg := rootTransferConfig{Source: from, Dest: to, Snapshot: x.Kind == "snapshot", ID: x.ID, Generation: x.Generation, Workers: p.workers, WireMbit: p.link}
 		cfg.Kind = x.member().rootKind()
@@ -266015,6 +266641,13 @@ func (p *poolClient) bring(r *PoolRoot, bases []PoolPart, from, to syncClientCon
 		}
 		if err != nil {
 			return m, fmt.Errorf("%s: %w", x, err)
+		}
+	}
+	if direct {
+		x, err := p.fetch(r, bases, from, to, src, dst)
+		m.Chunks, m.Bytes, m.Wire, m.Direct = x.Chunks, x.Bytes, x.Wire, true
+		if err != nil {
+			return m, fmt.Errorf("%s: fetch at %s: %w", r.Name, to.Endpoint, err)
 		}
 	}
 	fireTestHook(hookPoolBrought)
@@ -266931,13 +267564,19 @@ Which of several running stores keeps which snapshots, volume and tree generatio
   where ROOT                  the members that have it now, with their endpoints
   get -to URL [ROOT|LINEAGE]...  bring roots (none named: all) to a store from whichever members have them, and verify them there
   repair [LINEAGE]...         finish what was interrupted, replace members that are lost or drained
+  eligible [-copies N] [-max-age D] [-deep] ROOT...  a receipt: copies that are there, kept by their member and proven
+                              within D, in different domains and devices; -deep: proven now. Exits 1 if fewer than N (the pool's)
+         -allow-shared-device                            count copies on one device (for tests)
   forget ROOT|LINEAGE         delete the copies that the pool made, then the record; of a volume, tree or series oldest first
   drain NAME, undrain NAME    give up a member that works: repair then moves what it has
   lost NAME                   a member that is gone for good: repair then makes new copies
   home [-unreachable] NAME    make another member the home; -unreachable: the old one cannot be asked
 Where: -at URL (any member), -pool ID if it has several, -credentials FILE: JSON {"NAME or URL": {"access_key": "", "secret_key": ""}},
 readable by you alone; without it, and for members it does not name, -access-key and -secret-key or the AWS_ variables.
-Data passes through this command: -workers N, -wire-link-mbit N as for transfer.`
+A member copies from a holder itself, with a grant that reads only those roots for an hour; with servers older than DF229,
+or -via-client, data passes through this command. -workers N, and -wire-link-mbit N for what passes here, as for transfer.
+A member keeps what a pool records there: its retention passes over it and deletions refuse it until the pool forgets it,
+or zeros3-pool/ID.json is deleted at that member.`
 
 func parsePoolMember(x string) (m PoolMember, err error) {
 	name, rest, ok := strings.Cut(x, "=")
@@ -267009,9 +267648,10 @@ func runPool(args []string) {
 	from, to := f.String("from", "", ""), f.String("to", "", "")
 	shared, dry, deep, unreachable := f.Bool("allow-shared-device", false, ""), f.Bool("dry-run", false, ""), f.Bool("deep", false, ""), f.Bool("unreachable", false, "")
 	workers, link := f.Int("workers", defaultTransferWorkers, ""), f.Int("wire-link-mbit", 0, "")
+	viaClient, maxAge := f.Bool("via-client", false, ""), f.Duration("max-age", 0, "")
 	f.Parse(args[1:])
 	applyCredentialEnvFallback(f, accessKey, secretKey, region)
-	p := &poolClient{base: syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, workers: *workers, link: *link}
+	p := &poolClient{base: syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, workers: *workers, link: *link, viaClient: *viaClient}
 	res, err := func() (any, error) {
 		err := validateWorkers(*workers)
 		if err == nil && *creds != "" {
@@ -267115,6 +267755,26 @@ func runPool(args []string) {
 			return p.get(p.at("", strings.TrimRight(*to, "/")), f.Args())
 		case "repair":
 			return p.repair(f.Args())
+		case "eligible":
+			if f.NArg() == 0 {
+				usage()
+			}
+			rule := PoolRule{MaxAge: *maxAge, Deep: *deep, SameDevice: *shared}
+			f.Visit(func(x *flag.Flag) { // the pool's number, unless one is given
+				if x.Name == "copies" {
+					rule.Copies = *copies
+				}
+			})
+			out := []PoolReceipt{}
+			var errs []error
+			for _, n := range f.Args() {
+				rc, err := p.eligible(n, rule)
+				if err == nil && !rc.Eligible {
+					err = poolErr("%s: %d of %d copies count", n, rc.Counted, rc.Rule.Copies)
+				}
+				out, errs = append(out, rc), append(errs, err)
+			}
+			return out, errors.Join(errs...)
 		case "forget":
 			n := one()
 			return map[string]string{"forgotten": n}, p.forget(n)
