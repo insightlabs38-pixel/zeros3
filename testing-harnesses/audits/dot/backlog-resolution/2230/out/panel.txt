@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeOCIOrderedDiffIDs2230
+    regression_test.go:147: actual manifest=sha256:93db771f71b0225ab2082b3e84085c8910a43a0ff9575fc79aa7a1fb2121d90b chain=sha256:a4c708f23e8c7037c68ca66ecc19310326c3fa096064d59a7cdfecdc1c8f3f23 layers=3 exact config and DiffIDs
+    regression_test.go:147: actual manifest=sha256:279fc526347e824aa49b8bcc2c817fbaab0158265aba38fd7537ef5ea2ecb643 chain=sha256:3da38a4ee94b907b8ff5cf885665e80a499c9fba7569672e50d3c89eba88afd8 layers=3 exact config and DiffIDs
+    regression_test.go:152: actual same three layer identities across two manifests decoded once per layer; independent chain roots, native image closure=7305252c0a2a4e2972abfd27ab2d35f91e3f39875f650cdd58b296c9873cb579
+--- PASS: TestBacklogNativeOCIOrderedDiffIDs2230 (0.05s)
+PASS

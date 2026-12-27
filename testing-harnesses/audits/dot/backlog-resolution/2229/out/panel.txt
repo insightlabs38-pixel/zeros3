@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeOCISpool2229
+=== RUN   TestBacklogNativeOCISpool2229/gzip
+    regression_test.go:193: actual gzip arm=0 rep=0 wire=2716420 decoded=5843968 files=71 heap_extra=18169968 allocation=31157192 wall=61.011467ms
+    regression_test.go:193: actual gzip arm=1 rep=0 wire=2716420 decoded=5843968 files=71 heap_extra=6222040 allocation=6784080 wall=73.521017ms
+    regression_test.go:193: actual gzip arm=1 rep=1 wire=2716420 decoded=5843968 files=71 heap_extra=6239880 allocation=6783400 wall=245.060431ms
+    regression_test.go:193: actual gzip arm=0 rep=1 wire=2716420 decoded=5843968 files=71 heap_extra=25474400 allocation=31146400 wall=537.898799ms
+    regression_test.go:193: actual gzip arm=0 rep=2 wire=2716420 decoded=5843968 files=71 heap_extra=25466104 allocation=31145688 wall=124.984188ms
+    regression_test.go:193: actual gzip arm=1 rep=2 wire=2716420 decoded=5843968 files=71 heap_extra=6229384 allocation=6789112 wall=72.380197ms
+=== RUN   TestBacklogNativeOCISpool2229/zstd
+    regression_test.go:193: actual zstd arm=1 rep=0 wire=2863042 decoded=5843968 files=71 heap_extra=15585376 allocation=23868888 wall=56.553815ms
+    regression_test.go:193: actual zstd arm=1 rep=1 wire=2863042 decoded=5843968 files=71 heap_extra=19845936 allocation=23863656 wall=56.655098ms
+    regression_test.go:193: actual zstd arm=1 rep=2 wire=2863042 decoded=5843968 files=71 heap_extra=19845248 allocation=23861744 wall=52.434005ms
+--- PASS: TestBacklogNativeOCISpool2229 (1.88s)
+    --- PASS: TestBacklogNativeOCISpool2229/gzip (1.61s)
+    --- PASS: TestBacklogNativeOCISpool2229/zstd (0.23s)
+PASS
