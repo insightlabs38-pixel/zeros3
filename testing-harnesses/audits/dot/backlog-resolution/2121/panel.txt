@@ -1,0 +1,8 @@
+actual v2 and v3 extension arrays 7 files 702
+v2/sparse [{'id': 'zlib', 'level': 3}]
+v2/shuffle [{'id': 'shuffle', 'elementsize': 2}, {'id': 'zlib', 'level': 4}]
+v2/raw None
+v2/gzip [{'id': 'zlib', 'level': 3}]
+v3/v3-big-shuffle-zlib [{'name': 'bytes', 'configuration': {'endian': 'big'}}, {'name': 'numcodecs.shuffle', 'configuration': {'elementsize': 2}}, {'name': 'numcodecs.zlib', 'configuration': {'level': 4}}]
+v3/v3-zlib [{'name': 'bytes', 'configuration': {'endian': 'little'}}, {'name': 'numcodecs.zlib', 'configuration': {'level': 3}}]
+v3/v3-shuffle-zlib [{'name': 'bytes', 'configuration': {'endian': 'little'}}, {'name': 'numcodecs.shuffle', 'configuration': {'elementsize': 2}}, {'name': 'numcodecs.zlib', 'configuration': {'level': 4}}]
