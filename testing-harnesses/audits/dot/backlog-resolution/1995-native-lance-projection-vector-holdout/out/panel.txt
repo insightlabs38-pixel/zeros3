@@ -1,0 +1,57 @@
+=== RUN   TestBacklogNativeLanceProjection1995
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-65536-rev0/0
+    regression_test.go:99: native projection t5-zstd-base-2.2-65536-rev0 [id] original=4181028 target=58619 payload=58112 metadata-read=439
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-65536-rev0/1
+    regression_test.go:99: native projection t5-zstd-base-2.2-65536-rev0 [value] original=4181028 target=4122463 payload=4120848 metadata-read=1595
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-65536-rev0/2
+    regression_test.go:99: native projection t5-zstd-base-2.2-65536-rev0 [value id] original=4181028 target=4181030 payload=4178960 metadata-read=1892
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-1048576-rev1/3
+    regression_test.go:99: native projection t5-zstd-base-2.2-1048576-rev1 [id] original=4180743 target=58339 payload=58112 metadata-read=282
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-1048576-rev1/4
+    regression_test.go:99: native projection t5-zstd-base-2.2-1048576-rev1 [value] original=4180743 target=4122461 payload=4120848 metadata-read=1595
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-1048576-rev1/5
+    regression_test.go:99: native projection t5-zstd-base-2.2-1048576-rev1 [value id] original=4180743 target=4180743 payload=4178960 metadata-read=1735
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-edit-2.2-65536-rev0/6
+    regression_test.go:99: native projection t5-zstd-edit-2.2-65536-rev0 [id] original=4181028 target=58619 payload=58112 metadata-read=439
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-edit-2.2-65536-rev0/7
+    regression_test.go:99: native projection t5-zstd-edit-2.2-65536-rev0 [value] original=4181028 target=4122463 payload=4120848 metadata-read=1595
+=== RUN   TestBacklogNativeLanceProjection1995/t5-zstd-edit-2.2-65536-rev0/8
+    regression_test.go:99: native projection t5-zstd-edit-2.2-65536-rev0 [value id] original=4181028 target=4181030 payload=4178960 metadata-read=1892
+=== RUN   TestBacklogNativeLanceProjection1995/t5-shard-edit-2.1-65536-rev0/9
+    regression_test.go:99: native projection t5-shard-edit-2.1-65536-rev0 [id] original=4179005 target=58613 payload=58048 metadata-read=433
+=== RUN   TestBacklogNativeLanceProjection1995/t5-shard-edit-2.1-65536-rev0/10
+    regression_test.go:99: native projection t5-shard-edit-2.1-65536-rev0 [value] original=4179005 target=4120446 payload=4118840 metadata-read=1562
+=== RUN   TestBacklogNativeLanceProjection1995/t5-shard-edit-2.1-65536-rev0/11
+    regression_test.go:99: native projection t5-shard-edit-2.1-65536-rev0 [value id] original=4179005 target=4179007 payload=4176888 metadata-read=1853
+=== RUN   TestBacklogNativeLanceProjection1995/llama-raw-2.2-65536-rev0/12
+    regression_test.go:99: native projection llama-raw-2.2-65536-rev0 [id] original=2082169 target=27292 payload=27072 metadata-read=276
+=== RUN   TestBacklogNativeLanceProjection1995/llama-raw-2.2-65536-rev0/13
+    regression_test.go:99: native projection llama-raw-2.2-65536-rev0 [value] original=2082169 target=2054934 payload=2054000 metadata-read=882
+=== RUN   TestBacklogNativeLanceProjection1995/llama-raw-2.2-65536-rev0/14
+    regression_test.go:99: native projection llama-raw-2.2-65536-rev0 [value id] original=2082169 target=2082169 payload=2081072 metadata-read=1017
+=== RUN   TestBacklogNativeLanceProjection1995/llama-raw-2.2-1048576-rev1/15
+    regression_test.go:99: native projection llama-raw-2.2-1048576-rev1 [id] original=2082169 target=27294 payload=27072 metadata-read=276
+=== RUN   TestBacklogNativeLanceProjection1995/llama-raw-2.2-1048576-rev1/16
+    regression_test.go:99: native projection llama-raw-2.2-1048576-rev1 [value] original=2082169 target=2054932 payload=2054000 metadata-read=882
+=== RUN   TestBacklogNativeLanceProjection1995/llama-raw-2.2-1048576-rev1/17
+    regression_test.go:99: native projection llama-raw-2.2-1048576-rev1 [value id] original=2082169 target=2082169 payload=2081072 metadata-read=1017
+--- PASS: TestBacklogNativeLanceProjection1995 (0.42s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-65536-rev0/0 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-65536-rev0/1 (0.03s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-65536-rev0/2 (0.02s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-1048576-rev1/3 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-1048576-rev1/4 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-base-2.2-1048576-rev1/5 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-edit-2.2-65536-rev0/6 (0.00s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-edit-2.2-65536-rev0/7 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-zstd-edit-2.2-65536-rev0/8 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-shard-edit-2.1-65536-rev0/9 (0.00s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-shard-edit-2.1-65536-rev0/10 (0.02s)
+    --- PASS: TestBacklogNativeLanceProjection1995/t5-shard-edit-2.1-65536-rev0/11 (0.02s)
+    --- PASS: TestBacklogNativeLanceProjection1995/llama-raw-2.2-65536-rev0/12 (0.00s)
+    --- PASS: TestBacklogNativeLanceProjection1995/llama-raw-2.2-65536-rev0/13 (0.02s)
+    --- PASS: TestBacklogNativeLanceProjection1995/llama-raw-2.2-65536-rev0/14 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/llama-raw-2.2-1048576-rev1/15 (0.00s)
+    --- PASS: TestBacklogNativeLanceProjection1995/llama-raw-2.2-1048576-rev1/16 (0.01s)
+    --- PASS: TestBacklogNativeLanceProjection1995/llama-raw-2.2-1048576-rev1/17 (0.01s)
+PASS
