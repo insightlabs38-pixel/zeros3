@@ -1,0 +1,9 @@
+# The capsule's array role after DF217 was merged: element digests of arrays1 (embedding 50304 x 512 float32, 404 zstd chunks, 61 MB stored), offline, wall s.
+# A/B on one host, interleaved, own slice before merge (b5f588bf6) vs combined (983f34f6a+costs):
+zeros3old array 0.086 ckpt 0.80     (no element digests)
+zeros3bin array 3.18  ckpt 0.80     (ArrayCheck with digest: a check pass and a digest pass, each decodes every chunk)
+zeros3old array 0.090 ckpt 0.75
+zeros3bin array 3.09  ckpt 0.72
+# array check (DF217's command): without -digest 1.70, with -digest 3.64; array read of all elements 1.63; sha256sum of them 0.10.
+# After: the capsule hashes without the check pass (arrayCheck units=false; a decode error refuses the part all the same): 2.04, 1.79. Digest unchanged, ad5374e5..., equal to numpy's (code/expreader.py).
+# Left: DF217's zstd decoder runs at about 37 MB/s of stored bytes on one core; that is the cost of naming elements.

@@ -224,8 +224,8 @@ import (
 //   282810    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
 //   284943    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
 //   291986    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   296714    CLI dispatch, HTTP server/startup, and main
-//   317462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   296722    CLI dispatch, HTTP server/startup, and main
+//   317470    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -157470,7 +157470,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9dfb9272ab8d3252accf0c29928fb12ef4a08f959c1734f5e5eb847345272cc5"
+const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
 
 // END rgProducerSource
 
@@ -252709,7 +252709,7 @@ func (s *Store) expCheckPart(x *ExperimentRecord, p *ExperimentPart, verify bool
 // expElements adds the digests of elements that the arrays of section 16zz3 decode: Zarr v3 in its understood subset. An array
 // with chunks that do not decode refuses the part; one whose codecs are not understood keeps its encoded identity alone.
 func (s *Store) expElements(p *ExperimentPart, tree string, gen uint64) error {
-	c, err := s.ArrayCheck(tree, gen, "", true)
+	c, err := s.arrayCheck(tree, gen, "", true, false) // hashing decodes every chunk; a second pass would find nothing new
 	if err != nil {
 		return err
 	}
@@ -295832,6 +295832,11 @@ type ArrayCheckItem struct {
 
 // ArrayCheck decodes every stored chunk of the arrays at and below root; digest also hashes all their elements in order.
 func (s *Store) ArrayCheck(tree string, gen uint64, root string, digest bool) (*ArrayCheckResult, error) {
+	return s.arrayCheck(tree, gen, root, digest, true)
+}
+
+// arrayCheck is ArrayCheck; without units it only hashes the elements, which decodes every stored chunk as well (section 16zj6).
+func (s *Store) arrayCheck(tree string, gen uint64, root string, digest, units bool) (*ArrayCheckResult, error) {
 	f, err := s.arrayOpen(tree, gen)
 	if err != nil {
 		return nil, err
@@ -295853,6 +295858,9 @@ func (s *Store) ArrayCheck(tree string, gen uint64, root string, digest bool) (*
 		}
 		it.Files = len(cells)
 		for _, c := range cells {
+			if !units {
+				break
+			}
 			src, err := f.open(a.fileOf(c))
 			if err == nil && src != nil {
 				var st arrayReadStats

@@ -1,0 +1,43 @@
+# lab.sh on af74c2802 (the combined tree), 2026-12-27T02:11:43Z, 4 vCPU, loopback
+{"step": "checkpoint save, 166 MB", "s": 1.072}
+{"step": "tree import of the corpus, 22 shards", "s": 0.251}
+{"step": "tree import of the arrays", "s": 0.237}
+{"step": "capture create, the same members (control)", "s": 0.019}
+{"step": "experiment create (capsule 1)", "s": 4.25}
+{"step": "store, MB: before / with capsule 1", "s": 0, "before": 265.7, "after": 268.3}
+{"step": "checkpoint save, DCP layout", "s": 0.233, "store_mb": 268.6}
+{"step": "experiment take (capsule 2)", "s": 4.078}
+[('ckpt', 'layout', 94, None, None, None), ('data', 'changed', 20989, 1001, 1001, None), ('grid', 'same', None, None, None, None)]
+[('ckpt', 'changed', 92, 2), ('data', 'changed', 20989, None), ('grid', 'removed', None, None)]
+== retention and deletion
+{'deleted': 0}
+zeros3: tree: VolumeBusy: in use: 01a2b544-a161-7102-81f8-c65e87412dc7@1 is kept by experiment 01a2b544-a800-778a-9d33-c889ae243617@1; delet
+{'captures': 0, 'snapshots': 0, 'generations': 0, 'in_use': 1}
+[('ckpt', True), ('data', True), ('grid', True)]
+== a temporary derived index lost, the store cold
+[('ckpt', 'verified'), ('data', 'verified'), ('grid', 'verified')]
+{"step": "experiment show -verify, cold", "s": 4.143}
+== export and restore elsewhere
+{"step": "experiment export gzip", "s": 1.772, "mb": 211.1}
+{"step": "experiment export lzma", "s": 124.796, "mb": 190.2}
+(True, [('ckpt', 'verified'), ('data', 'verified'), ('grid', 'verified')])
+{"step": "experiment restore from the gzip archive, checked", "s": 7.106}
+ckpt checkpoint: 94 tensors by PyTorch, all equal
+data corpus: 21990 samples by tarfile, membership and sequence equal
+  epoch 0: ['shard-0008.tar:0008/000316', 'shard-0009.tar:0009/000475', 'shard-0001.tar:0001/000524']
+  epoch 1: ['shard-0021.tar:0021/000152', 'shard-0002.tar:0002/000379', 'shard-0007.tar:0007/000920']
+grid arrays: 2 read by zarr-python, shapes, types and elements (where recorded) equal
+{"step": "independent reader (PyTorch, tarfile, zarr-python)", "s": 16.56}
+== the plain way: the directories as tar, and sha256sum
+{"step": "tar.gz with sha256sum", "s": 14.104, "mb": 197.7}
+{"step": "untar and sha256sum -c", "s": 2.862}
+== another server, by what it lacks; first usable reads there
+{'series': '01a2b544-a800-778a-9d33-c889ae243617', 'generation': 2, 'status': 'imported', 'chunks_sent': 3824, 'bytes_sent': 268282960, 'wire_bytes': 268282960, 'members': [{'status': 'imported', 'kind': 'tree', 'id': '01a2b544-a161-7102-81f8-c65e87412dc7', 'generation': 2, 'commitment': 'ee72b4dde6bc86d1f34bcb67dbb9062a74fa3e7af37aaf0552f12cdd11372500', 'rounds': 3, 'chunks_sent': 2140, 'bytes_sent': 145653984, 'wire_bytes': 145653984}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b544-a5ab-7cfb-b6fb-057a0e6b6196', 'generation': 2, 'commitment': '76394fc34cb0e777fe9200dfc55b09a8cfbe36a37a2b89aced678c1e1768bcc2', 'rounds': 3, 'chunks_sent': 408, 'bytes_sent': 58996065, 'wire_bytes': 58996065}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b544-a6b6-7239-a93b-247bbcf2d0cb', 'generation': 1, 'commitment': '03d18788f338b50351a9e3e600ca81176b8f694ad2086939326ad22234d9fe6b', 'rounds': 3, 'chunks_sent': 1201, 'bytes_sent': 61017457, 'wire_bytes': 61017457}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b544-a800-778a-9d33-c889ae243617', 'generation': 2, 'commitment': 'bbde527159b55a86ecef463565d07aaa3b8f1c49203c6fd247a5793840f2baf3', 'rounds': 2, 'chunks_sent': 75, 'bytes_sent': 2615454, 'wire_bytes': 2615454}]}
+{"step": "capture send of capsule 2", "s": 1.395}
+{"step": "first sample of epoch 0, from server 2", "s": 0.063, "bytes": 3072}
+{"step": "1000 samples of epoch 1, from server 2", "s": 0.52, "mb": 2.7}
+{"step": "4096 rows of the embedding, from server 2", "s": 0.036, "bytes": 4194304}
+['shard-0021.tar:0021/000152', 'shard-0002.tar:0002/000379', 'shard-0007.tar:0007/000920']
+rows read from server 2 equal what PyTorch loads: True
+{"step": "full: an archive of server 2 (no compression)", "s": 0.889}
+{"step": "full: restore it, checked", "s": 3.466}
