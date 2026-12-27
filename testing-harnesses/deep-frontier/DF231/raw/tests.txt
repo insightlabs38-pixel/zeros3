@@ -17,3 +17,8 @@ retire-all: ZEROS3_G1_RETIRE_ALL=1 -run '^(TestDF231OwnerTransfer|TestDF231Group
   TestDF229Custody|TestDF230Settings|TestDF206Roots|TestDF184View)$': ok 5.6 s.
 ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated; then plain: ok 6.5 s. toc_check: Source map 133, Test map 40 PASS.
 Contributors' own suites were not rerun (their receipts in DF228-DF230 raw/).
+
+After fast run 1 (failed, raw/gate.txt): TestDF209ChangesOfOwners asserted that a checkout below an owner's path is refused ("roots and
+chunks are the whole store's"); since DF231 they are served by possession. The test now requires the owner's own volume to check out and
+another's to be refused. go test -run '^TestDF209' ok 15.6 s; retire-all TestDF209ChangesOfOwners ok.
+All 24 test functions that use an owner's prefix (TestDF184View ... TestDF231GroupMemberLoss): normal ok 29.4 s, retire-all ok 10.5 s.

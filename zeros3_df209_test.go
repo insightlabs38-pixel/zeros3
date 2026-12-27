@@ -191,11 +191,16 @@ func TestDF209ChangesOfOwners(t *testing.T) {
 	if _, err := c.changesFrom(theirs.Volume, 1, mine.Volume, 1, false); !errors.Is(err, errNoSuchVolume) {
 		t.Fatalf("a volume of somebody else was compared: %v", err)
 	}
+	// Since DF231 roots and chunks are served below an owner's path by what the owner has had: its own volume checks out, another's not.
 	src := c.volAway().src(1, 0)
 	defer src.close()
-	_, err = checkoutDisk(context.Background(), DiskCheckout{Volume: mine.Volume, Out: filepath.Join(t.TempDir(), "d"), Source: src})
-	if err == nil || !strings.Contains(err.Error(), "not served for a single owner") { // roots and chunks are the whole store's
-		t.Fatalf("checkout below an owner's path: %v", err)
+	if _, err = checkoutDisk(context.Background(), DiskCheckout{Volume: mine.Volume, Out: filepath.Join(t.TempDir(), "d"), Source: src}); err != nil {
+		t.Fatalf("checkout of the owner's volume below its path: %v", err)
+	}
+	other := c.volAway().src(1, 0)
+	defer other.close()
+	if _, err = checkoutDisk(context.Background(), DiskCheckout{Volume: theirs.Volume, Out: filepath.Join(t.TempDir(), "e"), Source: other}); err == nil {
+		t.Fatal("checkout of a volume of somebody else below an owner's path")
 	}
 }
 
