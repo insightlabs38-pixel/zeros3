@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -252696,7 +252696,7 @@
+ 	}
+ 	d, err := expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+ 	if err == nil && p.Role == "array" {
+-		err = s.expElements(&d.part, p.Tree, p.Generation)
++		err = s.expElementsRecorded(&d.part, p, p.Tree, p.Generation)
+ 	}
+ 	if err == nil {
+ 		err = s.expCorpusPlan(&d.part, p.Tree, p.Generation, true)
+@@ -252707,7 +252707,7 @@
+ 	return expCompare(p, &d.part)
+ }
+ 
+-// expElements adds the digests of elements that the arrays of section 16zz3 decode: Zarr v3 in its understood subset. An array
++// expElements adds the digests of elements that section 16zz3 decodes: Zarr v2 and v3 in their understood subsets. An array
+ // with chunks that do not decode refuses the part; one whose codecs are not understood keeps its encoded identity alone.
+ func (s *Store) expElements(p *ExperimentPart, tree string, gen uint64) error {
+ 	c, err := s.arrayCheck(tree, gen, "", true, false) // hashing decodes every chunk; a second pass would find nothing new
+@@ -252720,7 +252720,7 @@
+ 		}
+ 		at := cmp.Or(strings.Trim(it.Path, "/"), ".")
+ 		for i := range p.Arrays {
+-			if a := &p.Arrays[i]; a.Path == at && a.Format == "zarr3" {
++			if a := &p.Arrays[i]; a.Path == at && a.Format == it.format {
+ 				a.Elements = it.Digest
+ 			}
+ 		}
+@@ -252729,6 +252729,61 @@
+ 	return nil
+ }
+ 
++// expElementsRecorded verifies exactly the semantic coverage recorded
++// in a historical capsule. Every file has already been independently
++// hashed by expDerive. A newly supported codec or metadata format must
++// not retroactively add meanings to an encoded-only record.
++func (s *Store) expElementsRecorded(got, want *ExperimentPart, tree string, gen uint64) error {
++	all := len(got.Arrays) == len(want.Arrays)
++	for i := range want.Arrays {
++		if i >= len(got.Arrays) || want.Arrays[i].Elements == "" || want.Arrays[i].Path != got.Arrays[i].Path || want.Arrays[i].Format != got.Arrays[i].Format {
++			all = false
++			break
++		}
++	}
++	if all {
++		return s.expElements(got, tree, gen)
++	}
++	byName := make(map[[2]string]int, len(got.Arrays))
++	for i, a := range got.Arrays {
++		byName[[2]string{a.Path, a.Format}] = i
++	}
++	for _, claim := range want.Arrays {
++		if claim.Elements == "" {
++			continue
++		}
++		i, ok := byName[[2]string{claim.Path, claim.Format}]
++		if !ok {
++			return fmt.Errorf("array %s: recorded array is absent", claim.Path)
++		}
++		at := arrayClean(claim.Path)
++		c, err := s.arrayCheck(tree, gen, at, true, false)
++		if err != nil {
++			return err
++		}
++		found := false
++		for _, it := range c.Arrays {
++			if it.Path != at || it.format != claim.Format {
++				continue
++			}
++			if len(it.Problems) > 0 {
++				return fmt.Errorf("array %s: %s", it.Path, it.Problems[0])
++			}
++			if it.Digest == "" {
++				return fmt.Errorf("array %s: recorded element digest cannot be derived", claim.Path)
++			}
++			got.Arrays[i].Elements = it.Digest
++			found = true
++			break
++		}
++		if !found {
++			return fmt.Errorf("array %s: recorded element digest cannot be derived", claim.Path)
++		}
++	}
++	got.Logical = expLogical(got)
++	return nil
++}
++
+ func (x *ExperimentRecord) role(member string) ExperimentRole {
+ 	if i := slices.IndexFunc(x.Roles, func(r ExperimentRole) bool { return r.Member == member }); i >= 0 {
+ 		return x.Roles[i]
+@@ -296056,6 +296111,7 @@
+ }
+ 
+ type ArrayCheckItem struct {
++	format   string   // internal metadata format for exact capsule semantics
+ 	Path     string   `json:"path"`
+ 	Files    int      `json:"files"`
+ 	Units    int      `json:"chunks_decoded"`
+@@ -296081,7 +296137,10 @@
+ 		if a.group {
+ 			return nil
+ 		}
+-		it := ArrayCheckItem{Path: a.path, Opaque: a.opaque}
++		it := ArrayCheckItem{Path: a.path, Opaque: a.opaque, format: "zarr3"}
++		if a.legacy {
++			it.format = "zarr2"
++		}
+ 		defer func() { res.Arrays = append(res.Arrays, it) }()
+ 		if a.opaque != "" {
+ 			return nil

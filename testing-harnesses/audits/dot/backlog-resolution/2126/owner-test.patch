@@ -1,0 +1,19 @@
+--- a/zeros3_df219_test.go
++++ b/zeros3_df219_test.go
+@@ -232,8 +232,15 @@
+ 			elems = append(elems, b...)
+ 		}
+ 	}
++	var oldElems []byte
++	for i := range 2 {
++		h := must2(rd.Open(fmt.Sprintf("old/%d", i)))
++		b := make([]byte, 16)
++		must2(h.ReadAt(b, 0))
++		oldElems = append(oldElems, b...)
++	}
+ 	rd.Close()
+-	if grid.Arrays[0].Elements != fmt.Sprintf("%x", sha256.Sum256(elems)) || grid.Arrays[1].Elements != "" {
++	if grid.Arrays[0].Elements != fmt.Sprintf("%x", sha256.Sum256(elems)) || grid.Arrays[1].Elements != fmt.Sprintf("%x", sha256.Sum256(oldElems)) {
+ 		t.Fatalf("elements: %+v", grid.Arrays)
+ 	}
+ 	e0, e1 := df219Sequence(t, x, a, 0), df219Sequence(t, x, a, 1)
