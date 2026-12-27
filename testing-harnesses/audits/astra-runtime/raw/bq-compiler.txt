@@ -1,0 +1,24 @@
+arm=BQ set=compiler HOLD=1 NOTRACE=1 AUTH=0
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=3 workers=2
+shape=exe/0/1/1 lower=3148 wire=9469472 program=26328620 contained=939218 largeWire=8497430 largeTemp=22605936 literalWire=8497430 literalSpan=22605892 literalFull=21587654 literalSlice=4194304 already=0 literalMiss=34170566 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=1735241 pinDemand=16384 emitted=0 literalCopy=25781958 xorCopy=0 plainCopy=27297
+chunkHits=0 misses=517 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=736
+periods=2 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:25165824 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:3148 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=exe/0/1/1 MBs=158.7 wallMS=177.93 cpuUSop=258160.0 first50=32760 first95=32760 p50=177910 p95=177910 p99=177910 heapBop=86914728 allocOp=34926 rssKiB=184420 packBop=0 preads=0.00 syscr=1513 syscw=13 diskR=0 diskW=0 scrub=0
+shape=exe/0/3/23 lower=3165 wire=41346699 program=97634763 contained=939218 largeWire=40374657 largeTemp=93909189 literalWire=40374657 literalSpan=93909060 literalFull=328743882 literalSlice=12582912 already=251658240 literalMiss=366492618 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=39910543 pinDemand=376832 emitted=0 literalCopy=341326794 xorCopy=0 plainCopy=627831
+chunkHits=6444 misses=629 admits=475 evictions=0 keptB=9800613 budgetB=33554432
+gcRuns=8 gcPauseUS=8855
+periods=13 throttled=13 throttledUS=946989
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:12632064 Budget:25165824 DecodeNS:0 DecodedBytes:0 SpanHits:100 SpanMisses:0 SpanKept:192}
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:69016 First:3157 Misses:3156 Admits:3144 Evictions:0 Waits:163}
+case=exe/0/3/23 MBs=486.2 wallMS=1335.87 cpuUSop=114728.3 first50=11195 first95=35948 p50=161033 p95=202659 p99=268634 heapBop=33386738 allocOp=13895 rssKiB=289660 packBop=0 preads=0.00 syscr=11615 syscw=364 diskR=0 diskW=0 scrub=0
+shape=exe/4177/3/87 lower=30 wire=49495422 program=121640066 contained=5 largeWire=49495417 largeTemp=121634961 literalWire=49495417 literalSpan=121634816 literalFull=62454553 literalSlice=100344526 already=147127088 literalMiss=358104958 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=17431755 pinDemand=303104 emitted=0 literalCopy=162799079 xorCopy=0 plainCopy=344571
+chunkHits=6440 misses=65 admits=13 evictions=0 keptB=10195754 budgetB=33554432
+gcRuns=5 gcPauseUS=4051
+periods=7 throttled=6 throttledUS=350549
+cache={Hits:0 Misses:0 Joins:0 Evictions:719 Bypass:0 Corrupt:0 Bytes:23997184 Budget:25165824 DecodeNS:0 DecodedBytes:0 SpanHits:247 SpanMisses:0 SpanKept:8669}
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:108118 First:3172 Misses:3171 Admits:3144 Evictions:0 Waits:171}
+case=exe/4177/3/87 MBs=519.0 wallMS=716.97 cpuUSop=16758.2 first50=6624 first95=41211 p50=16330 p95=59966 p99=92622 heapBop=6063147 allocOp=2424 rssKiB=289660 packBop=0 preads=0.00 syscr=6713 syscw=742 diskR=0 diskW=0 scrub=0
+PASS
