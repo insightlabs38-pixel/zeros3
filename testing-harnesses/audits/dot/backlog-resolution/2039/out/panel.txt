@@ -1,0 +1,48 @@
+=== RUN   TestBacklogNativeDexPrivateIdentityExtended2039
+=== RUN   TestBacklogNativeDexPrivateIdentityExtended2039/v2.3.0
+    regression_test.go:57: actual source=v2.3.0 bytes=7853232 components=1732 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad componentSHA=2ad71e765995abd4490db9852229bf470af12fa5dace76f7bfaccb1a7d300d72
+    regression_test.go:84: actual v2.3.0 pair=0 arm=0 cpu=2305800000 wall=2341740281 alloc=332630664 mallocs=977850
+    regression_test.go:84: actual v2.3.0 pair=0 arm=1 cpu=2373774000 wall=2293521224 alloc=248384760 mallocs=22740
+    regression_test.go:84: actual v2.3.0 pair=1 arm=1 cpu=1150323000 wall=1142644615 alloc=248384760 mallocs=22740
+    regression_test.go:84: actual v2.3.0 pair=1 arm=0 cpu=2774123000 wall=2610760085 alloc=332630680 mallocs=977850
+    regression_test.go:84: actual v2.3.0 pair=2 arm=0 cpu=2264459000 wall=2175461282 alloc=332630680 mallocs=977850
+    regression_test.go:84: actual v2.3.0 pair=2 arm=1 cpu=1293155000 wall=1283981773 alloc=248384760 mallocs=22740
+    regression_test.go:84: actual v2.3.0 pair=3 arm=1 cpu=2032419000 wall=2010371967 alloc=248384760 mallocs=22740
+    regression_test.go:84: actual v2.3.0 pair=3 arm=0 cpu=2023621000 wall=1992934047 alloc=332630680 mallocs=977850
+    regression_test.go:84: actual v2.3.0 pair=4 arm=0 cpu=1112049000 wall=1104680548 alloc=332630680 mallocs=977850
+    regression_test.go:84: actual v2.3.0 pair=4 arm=1 cpu=2275592000 wall=2201781497 alloc=248384760 mallocs=22740
+    regression_test.go:84: actual v2.3.0 pair=5 arm=1 cpu=2435298000 wall=2323359393 alloc=248384760 mallocs=22740
+    regression_test.go:84: actual v2.3.0 pair=5 arm=0 cpu=2622986000 wall=2507668175 alloc=332630680 mallocs=977850
+=== RUN   TestBacklogNativeDexPrivateIdentityExtended2039/v2.3.1
+    regression_test.go:57: actual source=v2.3.1 bytes=7856388 components=1738 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373 componentSHA=ea7dab1e893446f6b6b3c3625be4983844290c09884171b16da8ea7f1f190c6f
+    regression_test.go:84: actual v2.3.1 pair=0 arm=0 cpu=2563577000 wall=2504678591 alloc=332743528 mallocs=978288
+    regression_test.go:84: actual v2.3.1 pair=0 arm=1 cpu=2406732000 wall=2293693141 alloc=248465400 mallocs=22812
+    regression_test.go:84: actual v2.3.1 pair=1 arm=1 cpu=1476958000 wall=1465185410 alloc=248465400 mallocs=22812
+    regression_test.go:84: actual v2.3.1 pair=1 arm=0 cpu=2261014000 wall=2151726933 alloc=332743528 mallocs=978288
+    regression_test.go:84: actual v2.3.1 pair=2 arm=0 cpu=2837975000 wall=2703967543 alloc=332743528 mallocs=978288
+    regression_test.go:84: actual v2.3.1 pair=2 arm=1 cpu=2404896000 wall=2379016250 alloc=248465400 mallocs=22812
+    regression_test.go:84: actual v2.3.1 pair=3 arm=1 cpu=2264965000 wall=2244231764 alloc=248465400 mallocs=22812
+    regression_test.go:84: actual v2.3.1 pair=3 arm=0 cpu=2477042000 wall=2454785980 alloc=332743512 mallocs=978288
+    regression_test.go:84: actual v2.3.1 pair=4 arm=0 cpu=2133991000 wall=2118647120 alloc=332743512 mallocs=978288
+    regression_test.go:84: actual v2.3.1 pair=4 arm=1 cpu=2108612000 wall=2141636744 alloc=248465400 mallocs=22812
+    regression_test.go:84: actual v2.3.1 pair=5 arm=1 cpu=1666393000 wall=1656962948 alloc=248465416 mallocs=22812
+    regression_test.go:84: actual v2.3.1 pair=5 arm=0 cpu=1439909000 wall=1430515437 alloc=332743528 mallocs=978288
+=== RUN   TestBacklogNativeDexPrivateIdentityExtended2039/v2.3.2
+    regression_test.go:57: actual source=v2.3.2 bytes=7857300 components=1742 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd componentSHA=33ce28e1c8e7f480ab69d2183474c5caba3a14eabdac65179c5850009108a50b
+    regression_test.go:84: actual v2.3.2 pair=0 arm=0 cpu=1480401000 wall=1468979452 alloc=332755000 mallocs=978414
+    regression_test.go:84: actual v2.3.2 pair=0 arm=1 cpu=2073827000 wall=2065509776 alloc=248470008 mallocs=22860
+    regression_test.go:84: actual v2.3.2 pair=1 arm=1 cpu=1587457000 wall=1570983556 alloc=248470008 mallocs=22860
+    regression_test.go:84: actual v2.3.2 pair=1 arm=0 cpu=1466742000 wall=1457728523 alloc=332754984 mallocs=978414
+    regression_test.go:84: actual v2.3.2 pair=2 arm=0 cpu=1773350000 wall=1764098187 alloc=332755000 mallocs=978414
+    regression_test.go:84: actual v2.3.2 pair=2 arm=1 cpu=1638533000 wall=1633069352 alloc=248470008 mallocs=22860
+    regression_test.go:84: actual v2.3.2 pair=3 arm=1 cpu=1549000000 wall=1563881753 alloc=248470008 mallocs=22860
+    regression_test.go:84: actual v2.3.2 pair=3 arm=0 cpu=1366950000 wall=1359083698 alloc=332754984 mallocs=978414
+    regression_test.go:84: actual v2.3.2 pair=4 arm=0 cpu=1589735000 wall=1580153539 alloc=332755000 mallocs=978414
+    regression_test.go:84: actual v2.3.2 pair=4 arm=1 cpu=1641971000 wall=1624875311 alloc=248470024 mallocs=22860
+    regression_test.go:84: actual v2.3.2 pair=5 arm=1 cpu=1416550000 wall=1407269847 alloc=248470008 mallocs=22860
+    regression_test.go:84: actual v2.3.2 pair=5 arm=0 cpu=1723413000 wall=1738734122 alloc=332755000 mallocs=978414
+--- PASS: TestBacklogNativeDexPrivateIdentityExtended2039 (71.33s)
+    --- PASS: TestBacklogNativeDexPrivateIdentityExtended2039/v2.3.0 (24.79s)
+    --- PASS: TestBacklogNativeDexPrivateIdentityExtended2039/v2.3.1 (26.35s)
+    --- PASS: TestBacklogNativeDexPrivateIdentityExtended2039/v2.3.2 (20.18s)
+PASS
