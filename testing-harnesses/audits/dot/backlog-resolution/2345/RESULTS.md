@@ -1,0 +1,5 @@
+# Accepted independent native patch #504
+
+Exact DF231 all normal, producer identity, race and replay zero; final 5e84a650f416747e889abfb934e54a591d9dbff6 SHA256 c36851dd8f739273e23f7f5d644cfeeb79902d15b9f70e7ef67bd9ae8aff23ee. Private immutable round request encoding >=4KiB and >=3 peers, snapshot after existing Known value, complete typed equality and ordinary fallback. Existing actual signed 3/5-member Change/Read/idempotence, canonical request and modified typed request control, native deep proof. No format, signature, quorum, retries, timing or transport accounting change; immutable bytes never recycled.
+
+Three peers normal allocation savings at4KiB/128KiB/512KiB 28.6/32.6/32.9%, race37.7/39.5/40.9%. Five peers normal57.7/59.6/60.0%, race65.2/64.1/63.0%; 128B control effectively unchanged. 512KiB 5-member median helper alloc190.619→76.217MB normal and233.354→86.307MB race across 320 peer encodings; time varies across repetitions but large median helper favorable. Actual signed functional panel separate, no end-to-end transport throughput claim. Standalone exact patch, no cumulative.
