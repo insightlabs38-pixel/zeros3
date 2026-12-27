@@ -1,0 +1,8 @@
+=== RUN   TestBacklogMultipartResource1493
+    zeros3_backlog_multipartresource1493_test.go:156: multipartresource1493 mode=candidate phase=before pool=0 heap=8977456 rss=22929408 peak=22929408 totalalloc=9067752
+    zeros3_backlog_multipartresource1493_test.go:156: multipartresource1493 mode=candidate phase=big0 pool=0 heap=9190296 rss=48168960 peak=48168960 totalalloc=31800464
+    zeros3_backlog_multipartresource1493_test.go:156: multipartresource1493 mode=candidate phase=big1 pool=0 heap=9160312 rss=48500736 peak=48500736 totalalloc=54388128
+    zeros3_backlog_multipartresource1493_test.go:156: multipartresource1493 mode=candidate phase=tail pool=0 heap=606952 rss=33067008 peak=47935488 totalalloc=68921344
+    zeros3_backlog_multipartresource1493_test.go:181: multipartresource1493 timings mode=candidate big=[196.814 393.111] small_median=7.663 small_p95=15.679
+--- PASS: TestBacklogMultipartResource1493 (1.87s)
+PASS
