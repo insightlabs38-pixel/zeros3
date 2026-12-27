@@ -5310,3 +5310,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 20:22 UTC: 6d0f794b verified13 paths2461 negative,2465 bounded joint/driver2022 plus canonical2020 driver. Count535. 2462 threshold actual0 confirmed finite overflow/nonfinite serialization,2466 range-safe native source/driver2025 queued. Retry2428 actual degraded/fresh generation full-restore plan reference0. Native2457 normal0 producer0 race pending. User20:08 count534. No cumulative.
 
 2026-12-27 20:24 UTC: 3f6b40fa verified23 paths2462/2428 actual and2466 candidate/driver2025 after transient blob creation failure verified old head and exact same retry; count535. Native2457 all0 final41062145 SHA054c5fd9 #536 pending. User and Activity20:23 count535 (corrected compact residency2→3, misses18→9 not doubled). No cumulative.
+
+2026-12-27 20:26 UTC: 75c83ac4 verified14 paths #536 native explicit dual optimizer flag, count536. 2467 exact generation selective private scratch reference/driver2028 queued. Current retry2428 done, native2459/2456 corrected and2466/remaining references queued on same lock. User20:23 count535. No cumulative.
