@@ -45847,6 +45847,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	if rawPath == zeros3IntervalsPath || strings.HasPrefix(rawPath, zeros3IntervalsPath+"/") {
+		srv.handleIntervals(w, r, rawPath, rawQuery, check, func() { // a change reads the pages it changes, an export as long as it is read
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3CorpusPath || strings.HasPrefix(rawPath, zeros3CorpusPath+"/") {
 		srv.handleCorpus(w, r, rawPath, rawQuery, check, func() { // a build reads what changed, a stream as long as it is read
 			srv.store.ops.exit(op)
@@ -87176,6 +87183,8 @@ type syncDiscoveryResponse struct {
 	Corpus int `json:"corpus,omitempty"`
 	// Packages (DF222) is the version of requests zeros3PackagesPath answers (section 16zj7).
 	Packages int `json:"packages,omitempty"`
+	// Intervals (DF237) is the version of requests zeros3IntervalsPath answers: interval collections (section 16zj10).
+	Intervals int `json:"intervals,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
@@ -88563,6 +88572,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Follow = followAPI
 	d.Corpus = corpusAPI
 	d.Packages = packagesAPI
+	d.Intervals = intervalsAPI
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -279307,6 +279317,9 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RootPath: true, "POST " + zeros3RootPath: true, "DELETE " + zeros3RootPath: true, "GET " + zeros3RootCheckPath: true, "POST " + zeros3RootMendPath: true,
 	"POST " + zeros3BulkNegotiatePath: true, "POST " + zeros3BulkFetchPath: true, "POST " + zeros3BulkUploadPath: true,
 	"GET " + zeros3StagePath: true, "POST " + zeros3StagePath: true,
+	// interval collections (16zj10) of the owner's trees, from the owner's sources (DF237)
+	"GET " + zeros3IntervalsPath: true, "POST " + zeros3IntervalsPath: true, "GET " + zeros3IntervalsPath + "/export": true,
+	"GET " + zeros3IntervalsPath + "/show": true, "GET " + zeros3IntervalsPath + "/verify": true, "GET " + zeros3IntervalsPath + "/diff": true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -279446,9 +279459,13 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 		need("snapshot", q.Get("id"), errNoSuchSnapshot)
 	case zeros3CheckpointPath, zeros3ImagesPath, zeros3ActionsPath, zeros3PackagesPath + "/show", zeros3PackagesPath + "/verify", zeros3PackagesPath + "/export":
 		need("tree", q.Get("tree"), errNoSuchFileTree)
-	case zeros3PackagesPath + "/diff":
+	case zeros3PackagesPath + "/diff", zeros3IntervalsPath + "/diff":
 		need("tree", q.Get("tree"), errNoSuchFileTree)
 		need("tree", q.Get("with"), errNoSuchFileTree)
+	case zeros3IntervalsPath, zeros3IntervalsPath + "/export", zeros3IntervalsPath + "/show", zeros3IntervalsPath + "/verify":
+		if r.Method == http.MethodGet {
+			need("tree", q.Get("tree"), errNoSuchFileTree)
+		}
 	case zeros3CapturePath:
 		need("tree", q.Get("series"), errNoSuchFileTree)
 		if with, _, other := strings.Cut(q.Get("with"), "@"); other { // compared with another series (section 16zj2)
@@ -319718,6 +319735,8 @@ func main() {
 		runFollow(args)
 	case "packages":
 		runPackages(args)
+	case "intervals":
+		runIntervals(args)
 	case "table":
 		runTable(args)
 	case "array":
