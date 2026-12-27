@@ -103,132 +103,133 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      721    Content-defined chunking (CDC)
-//     1510    Content-addressed chunk storage (CAS)
-//     3706    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13296    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14621    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15831    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17665    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18963    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21117    Code records: machine code by the fields of its instructions (DF193)
-//    24525    Small-object segments (inline manifests, store level 11)
-//    26277    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27107    Manifests (immutable, JSON)
-//    28069    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29642    Visibility journal (append-only, checksummed)
-//    32238    Store: format, namespace, and object CRUD
-//    33231    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36161    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37701    Folded journal history: runs of what a range still means (DF144)
-//    42031    Version history/restore, history pruning, ListObjectsV2
-//    42876    SigV4 authentication (header and presigned-URL)
-//    44161    Request payload checksums and S3-shaped XML error/response types
-//    44895    HTTP routing and S3 operation handlers
-//    46103    Conditional operations (PUT/GET/HEAD preconditions)
-//    46327    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47505    Durable operation receipts (DF146)
-//    49807    CopyObject
-//    50132    Multipart upload
-//    52277    Stats and reachability scanning
-//    58371    Verify
-//    59255    Store locking and safe offline GC
-//    59605    Offline compaction (`zeros3 compact`)
-//    61402    Pack reclamation and repacking (`zeros3 repack`)
-//    64199    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64659    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70619    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71571    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72523    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73795    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80123    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83815    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85106    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85754    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86767    Delta sync client, credentials, and parallel transfer
-//    91710    Bulk logical-chunk transport (v2)
-//    92660    Recursive directory sync
-//    93625    Remote replication (`zeros3 replicate`)
-//    95007    Peer-assisted corruption repair (`zeros3 repair`)
-//    95993    Namespace (prefix/bucket) replication
-//    98925    Copy-on-write namespace fork (`zeros3 fork`)
-//    99133    Snapshots and restore
-//   101961    Structural diff and inspect (introspection)
-//   102529    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103300    Bundles read in place, tar streams, online export (DF151)
-//   104860    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108351    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111389    Portable snapshot bundles (`zeros3 bundle`)
-//   113407    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114292    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134537    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135411    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150301    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159426    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160634    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161749    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162972    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163305    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164876    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   166113    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167568    Verified decoded-window cache (B9)
-//   170341    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171686    Windowed and estimated similarity deltas (extracted dcore)
-//   174375    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182566    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188838    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191618    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193714    Metadata mended in place, and kept beside a store without domains (DF201)
-//   195178    Recovery files: redundancy for archives and other kept files (DF201)
-//   195665    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196812    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   202257    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   204804    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   206269    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   212382    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   214520    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   216456    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   219361    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   221173    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   222290    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   225402    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   228838    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   230872    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   232947    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   235948    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   238253    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   240367    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   241636    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   244138    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   245466    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   247644    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   250584    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   253783    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   255896    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   259004    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   260074    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   262401    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   264289    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   265526    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   267954    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   269239    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   270481    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   272133    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   272958    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   273754    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   275339    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   280262    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   281340    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   282854    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   283103    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   284238    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   286556    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   288587    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   290327    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   292460    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   299503    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   304239    CLI dispatch, HTTP server/startup, and main
-//   324991    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      722    Content-defined chunking (CDC)
+//     1511    Content-addressed chunk storage (CAS)
+//     3707    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13297    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14622    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15832    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17666    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18964    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21118    Code records: machine code by the fields of its instructions (DF193)
+//    24526    Small-object segments (inline manifests, store level 11)
+//    26278    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27108    Manifests (immutable, JSON)
+//    28070    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29643    Visibility journal (append-only, checksummed)
+//    32239    Store: format, namespace, and object CRUD
+//    33232    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36162    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37702    Folded journal history: runs of what a range still means (DF144)
+//    42032    Version history/restore, history pruning, ListObjectsV2
+//    42877    SigV4 authentication (header and presigned-URL)
+//    44162    Request payload checksums and S3-shaped XML error/response types
+//    44896    HTTP routing and S3 operation handlers
+//    46104    Conditional operations (PUT/GET/HEAD preconditions)
+//    46328    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47506    Durable operation receipts (DF146)
+//    49808    CopyObject
+//    50133    Multipart upload
+//    52278    Stats and reachability scanning
+//    58372    Verify
+//    59256    Store locking and safe offline GC
+//    59606    Offline compaction (`zeros3 compact`)
+//    61403    Pack reclamation and repacking (`zeros3 repack`)
+//    64200    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64660    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70620    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71572    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72524    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73796    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83816    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85107    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85755    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86768    Delta sync client, credentials, and parallel transfer
+//    91711    Bulk logical-chunk transport (v2)
+//    92661    Recursive directory sync
+//    93626    Remote replication (`zeros3 replicate`)
+//    95008    Peer-assisted corruption repair (`zeros3 repair`)
+//    95994    Namespace (prefix/bucket) replication
+//    98926    Copy-on-write namespace fork (`zeros3 fork`)
+//    99134    Snapshots and restore
+//   101962    Structural diff and inspect (introspection)
+//   102530    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103301    Bundles read in place, tar streams, online export (DF151)
+//   104861    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108352    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111390    Portable snapshot bundles (`zeros3 bundle`)
+//   113408    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114293    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134538    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135412    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150302    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159427    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160635    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161750    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162973    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163306    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164877    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   166114    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167569    Verified decoded-window cache (B9)
+//   170342    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171687    Windowed and estimated similarity deltas (extracted dcore)
+//   174376    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182567    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188839    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191619    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193715    Metadata mended in place, and kept beside a store without domains (DF201)
+//   195179    Recovery files: redundancy for archives and other kept files (DF201)
+//   195666    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196813    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   202258    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204805    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   206270    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   212383    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   214521    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   216457    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   219362    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   221174    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   222291    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   225403    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   228839    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   230873    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   232948    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   235949    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   238254    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   240368    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   241637    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   244139    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   245467    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   247645    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   250585    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   253784    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   255897    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   259005    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   260075    Consumers: a keyed projection of a stream, kept with its offset as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   261047    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   263374    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   265262    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   266499    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   268927    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   270212    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   271454    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   273106    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   273931    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   274727    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   276312    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   281235    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   282313    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   283827    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   284076    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   285211    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   287529    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   289560    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   291300    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   293433    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   300476    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   305212    CLI dispatch, HTTP server/startup, and main
+//   325966    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -260077,7 +260078,8 @@ func expExportedForms(dir string) map[string]string {
 // latest line, or a tombstone. What it keeps and how far it has read are one generation of a file tree:
 //
 //	state/SS.jsonl   the entries of the keys whose SHA-256 begins with byte SS, by key: {"k","o","t","d","v"}
-//	ids/SS.txt       operation IDs already applied, of the same shard by ID, one per line (with -id)
+//	ids/SS.txt       operation IDs already applied whose SHA-256 begins with SS, in the order they were (with -id); a
+//	                 generation appends to it what it applied
 //	progress.json    the source, the rule, the next offset, the last bytes read, gaps, counts
 //
 // Delivery, application and publication are three different promises:
@@ -260103,7 +260105,8 @@ const (
 	consumeVersion  = 1
 	consumeShards   = 256
 	consumeProgress = "progress.json"
-	consumeEvery    = 1 << 16 // lines between generations of a long run
+	consumeEvery    = 1 << 16  // lines between generations of a long run
+	consumeBatch    = 16 << 20 // or about this much to send, in a transaction of at most 64 MiB
 )
 
 var (
@@ -260161,16 +260164,17 @@ type consumeGap struct {
 
 // ConsumeProgress is progress.json.
 type ConsumeProgress struct {
-	Version int           `json:"consume_version"`
-	Source  string        `json:"source"` // s3://BUCKET/STREAM
-	Stream  string        `json:"stream"` // SHA-256 of the catalog's first line
-	Rule    ConsumeRule   `json:"rule"`
-	Shards  int           `json:"shards"`
-	Origin  int64         `json:"origin"` // where the first run began
-	Offset  int64         `json:"offset"` // the next byte to read
-	Last    *consumeAt    `json:"last,omitempty"`
-	Gaps    []consumeGap  `json:"gaps,omitempty"`
-	Counts  ConsumeCounts `json:"counts"`
+	Version    int           `json:"consume_version"`
+	Generation uint64        `json:"generation"` // of the tree that this file is in
+	Source     string        `json:"source"`     // s3://BUCKET/STREAM
+	Stream     string        `json:"stream"`     // SHA-256 of the catalog's first line
+	Rule       ConsumeRule   `json:"rule"`
+	Shards     int           `json:"shards"`
+	Origin     int64         `json:"origin"` // where the first run began
+	Offset     int64         `json:"offset"` // the next byte to read
+	Last       *consumeAt    `json:"last,omitempty"`
+	Gaps       []consumeGap  `json:"gaps,omitempty"`
+	Counts     ConsumeCounts `json:"counts"`
 }
 
 // consumeEntry is a key's line in a shard.
@@ -260190,8 +260194,12 @@ type consumeState struct {
 	delVal string
 	shards []map[string]*consumeEntry
 	ids    []map[string]bool
+	order  [][]string // of ids, as applied
+	added  []int      // of order, ids since the last generation
 	loaded []bool
-	dirty  []bool
+	dirty  []bool // entries changed
+	newIDs []bool
+	size   []int64 // of a shard's files, about
 	load   func(shard int) (entries, ids []byte, err error)
 	keys   int64
 }
@@ -260215,7 +260223,8 @@ func newConsumeState(p ConsumeProgress, load func(int) ([]byte, []byte, error)) 
 		s.del, s.delVal = split(f), v
 	}
 	s.shards, s.ids = make([]map[string]*consumeEntry, p.Shards), make([]map[string]bool, p.Shards)
-	s.loaded, s.dirty = make([]bool, p.Shards), make([]bool, p.Shards)
+	s.order, s.added = make([][]string, p.Shards), make([]int, p.Shards)
+	s.loaded, s.dirty, s.newIDs, s.size = make([]bool, p.Shards), make([]bool, p.Shards), make([]bool, p.Shards), make([]int64, p.Shards)
 	s.keys = p.Counts.Keys
 	return s, nil
 }
@@ -260247,11 +260256,13 @@ func (s *consumeState) get(i int) error {
 		}
 		s.shards[i][e.K] = e
 	}
+	s.size[i] = int64(len(ents))
 	for _, id := range strings.Split(string(ids), "\n") {
 		if id != "" {
-			s.ids[i][id] = true
+			s.ids[i][id], s.order[i] = true, append(s.order[i], id)
 		}
 	}
+	s.added[i] = len(s.order[i])
 	return nil
 }
 
@@ -260287,7 +260298,7 @@ func (s *consumeState) apply(off int64, line []byte) error {
 				c.Duplicates++
 				return nil
 			}
-			s.ids[i][id], s.dirty[i] = true, true
+			s.ids[i][id], s.order[i], s.newIDs[i] = true, append(s.order[i], id), true
 		}
 	}
 	e := &consumeEntry{K: key, O: off}
@@ -260329,41 +260340,76 @@ func (s *consumeState) apply(off int64, line []byte) error {
 	} else {
 		c.Applied++
 	}
-	s.shards[i][key], s.dirty[i] = e, true
+	if old != nil {
+		s.size[i] -= int64(len(old.K) + len(old.V) + 40)
+	}
+	s.shards[i][key], s.dirty[i], s.size[i] = e, true, s.size[i]+int64(len(e.K)+len(e.V)+40)
 	c.Keys = s.keys
 	return nil
 }
 
-// files is the content of the dirty shards (all with every set), by path in the tree.
-func (s *consumeState) files(every bool) (map[string][]byte, error) {
-	out := map[string][]byte{}
+// files is the content of the dirty shards (all with every set), by path in the tree, and what to append to files of IDs.
+func (s *consumeState) files(every bool) (put, add map[string][]byte, err error) {
+	put, add = map[string][]byte{}, map[string][]byte{}
 	for i := range s.shards {
-		if !every && !s.dirty[i] {
+		if !every && !s.dirty[i] && !s.newIDs[i] {
 			continue
 		}
 		if err := s.get(i); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		keys := slices.Sorted(maps.Keys(s.shards[i]))
-		var b []byte
-		for _, k := range keys {
-			line, err := json.Marshal(s.shards[i][k])
-			if err != nil {
-				return nil, err
+		if every || s.dirty[i] {
+			keys := slices.Sorted(maps.Keys(s.shards[i]))
+			var b []byte
+			for _, k := range keys {
+				line, err := json.Marshal(s.shards[i][k])
+				if err != nil {
+					return nil, nil, err
+				}
+				b = append(append(b, line...), '\n')
 			}
-			b = append(append(b, line...), '\n')
+			put[fmt.Sprintf("state/%02x.jsonl", i)] = b
 		}
-		out[fmt.Sprintf("state/%02x.jsonl", i)] = b
-		if s.path[1] != nil {
-			ids := slices.Sorted(maps.Keys(s.ids[i]))
-			var t []byte
-			for _, id := range ids {
-				t = append(append(t, id...), '\n')
-			}
-			out[fmt.Sprintf("ids/%02x.txt", i)] = t
+		if s.path[1] == nil || !every && !s.newIDs[i] {
+			continue
+		}
+		from := s.added[i]
+		if every {
+			from = 0
+		}
+		var t []byte
+		for _, id := range s.order[i][from:] {
+			t = append(append(t, id...), '\n')
+		}
+		if name := fmt.Sprintf("ids/%02x.txt", i); every || from == 0 {
+			put[name] = t
+		} else if len(t) > 0 {
+			add[name] = t
 		}
 	}
-	return out, nil
+	return put, add, nil
+}
+
+// pending is about what the next generation sends.
+func (s *consumeState) pending() (n int64) {
+	for i, d := range s.dirty {
+		if d {
+			n += s.size[i]
+		}
+		if s.newIDs[i] {
+			n += 64 * int64(len(s.order[i])-s.added[i])
+		}
+	}
+	return n
+}
+
+// published says that what files gave is in a generation.
+func (s *consumeState) published() {
+	clear(s.dirty)
+	clear(s.newIDs)
+	for i := range s.order {
+		s.added[i] = len(s.order[i])
+	}
 }
 
 // ---- reading a stream from an offset ----
@@ -260536,54 +260582,94 @@ type ConsumeResult struct {
 	Sent        int64         `json:"batch_bytes"`
 }
 
-// consumeHead reads progress.json and the shards of a consumer's head, or of generation gen.
+// consumeHead reads progress.json and the shards of a consumer's head, or of generation gen, as S3 objects of the tree's
+// buckets (section 16zi), which are also served below an owner's prefix.
 type consumeHead struct {
 	cfg  syncClientConfig
-	peer *treePeer
-	r    *FileTreeReader
+	tree string
 	gen  uint64
 	p    ConsumeProgress
 	read int64 // bytes of state files read
 }
 
+var errConsumeNone = errors.New("consume: no such consumer")
+
 func openConsumer(cfg syncClientConfig, tree string, gen uint64) (*consumeHead, error) {
-	h := &consumeHead{cfg: cfg, peer: &treePeer{cfg: cfg, workers: 4}}
-	r, err := h.peer.load(tree, gen, false)
-	if err != nil {
-		h.peer.close()
-		return nil, err
+	h := &consumeHead{cfg: cfg, tree: tree, gen: gen}
+	bucket := treeBucketPrefix + tree // the head
+	if gen > 0 {
+		bucket = treeBucketName(tree, gen)
 	}
-	h.r, h.gen = r, r.Root().Gen
-	b, err := h.file(consumeProgress)
+	b, found, err := h.get(bucket, consumeProgress)
+	if err == nil && !found {
+		return nil, fmt.Errorf("consume: tree %s has no %s: it is no consumer", tree, consumeProgress)
+	}
 	if err == nil {
 		err = json.Unmarshal(b, &h.p)
 	}
 	if err == nil && h.p.Version != consumeVersion {
-		err = fmt.Errorf("consume: progress.json has version %d; this program reads %d", h.p.Version, consumeVersion)
+		err = fmt.Errorf("version %d; this program reads %d", h.p.Version, consumeVersion)
 	}
 	if err != nil {
-		h.close()
-		return nil, fmt.Errorf("consume: tree %s is no consumer: %w", tree, err)
+		return nil, fmt.Errorf("consume: tree %s: %s: %w", tree, consumeProgress, err)
 	}
+	if gen > 0 {
+		return h, nil
+	}
+	// The head is the generation progress.json names if that one has the same file; a fork or a revert numbers
+	// generations anew, and then the tree says which one is its head (not below an owner's prefix).
+	if x, ok, err := h.get(treeBucketName(tree, h.p.Generation), consumeProgress); err == nil && ok && bytes.Equal(x, b) {
+		h.gen = h.p.Generation
+		return h, nil
+	}
+	var head struct {
+		Generation uint64 `json:"generation"`
+	}
+	if err := (treeClient{cfg}).do(http.MethodGet, "show", url.Values{"tree": {tree}}, nil, &head); err != nil {
+		return nil, fmt.Errorf("consume: tree %s: the generation that progress.json names is not the head, and the head is unknown: %w", tree, err)
+	}
+	if x, ok, err := h.get(treeBucketName(tree, head.Generation), consumeProgress); err != nil || !ok || !bytes.Equal(x, b) {
+		return nil, fmt.Errorf("consume: tree %s changed while it was read; try again", tree)
+	}
+	h.gen = head.Generation
 	return h, nil
 }
 
-func (h *consumeHead) close() { h.peer.close() } // a reader from afar holds nothing at the server
-
-// file reads a file of the generation as an S3 object of its bucket (section 16zi); nil when there is none.
-func (h *consumeHead) file(path string) ([]byte, error) {
-	resp, b, err := h.cfg.signAndDoLimit(context.Background(), http.MethodGet, syncObjectPath(treeBucketName(h.r.Root().Tree, h.gen), path), nil, nil, 1<<30)
+// get reads an object; found is false when there is none. A tree that does not exist is errConsumeNone.
+func (h *consumeHead) get(bucket, key string) (b []byte, found bool, err error) {
+	resp, b, err := h.cfg.signAndDoLimit(context.Background(), http.MethodGet, syncObjectPath(bucket, key), nil, nil, 1<<30)
 	switch {
 	case err != nil:
-		return nil, err
+		return nil, false, err
+	case resp.StatusCode == http.StatusOK:
+		h.read += int64(len(b))
+		return b, true, nil
+	case resp.StatusCode == http.StatusNotFound && bytes.Contains(b, []byte("NoSuchBucket")):
+		return nil, false, errConsumeNone
 	case resp.StatusCode == http.StatusNotFound:
-		return nil, nil
-	case resp.StatusCode != http.StatusOK:
-		return nil, fmt.Errorf("consume: %s: %w", path, nativeError(resp, b))
+		return nil, false, nil
 	}
-	h.read += int64(len(b))
-	return b, nil
+	return nil, false, fmt.Errorf("consume: %s/%s: %s %s", bucket, key, resp.Status, bytes.TrimSpace(b[:min(len(b), 300)]))
 }
+
+func (h *consumeHead) file(path string) ([]byte, error) {
+	b, _, err := h.get(treeBucketName(h.tree, h.gen), path)
+	return b, err
+}
+
+// files lists the files of the generation.
+func (h *consumeHead) files() ([]string, error) {
+	cfg := h.cfg
+	cfg.Bucket = treeBucketName(h.tree, h.gen)
+	l, err := listSourceObjects(cfg, "")
+	out := make([]string, len(l))
+	for i := range l {
+		out[i] = l[i].Key
+	}
+	return out, err
+}
+
+func (h *consumeHead) close() {}
 
 func (h *consumeHead) shard(i int) ([]byte, []byte, error) {
 	ents, err := h.file(fmt.Sprintf("state/%02x.jsonl", i))
@@ -260614,8 +260700,7 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 	var head *consumeHead
 	var p ConsumeProgress
 	create := false
-	var refused *peerRefusal
-	if head, err = openConsumer(cc, cfg.Tree, 0); errors.As(err, &refused) && refused.code == "NoSuchTree" {
+	if head, err = openConsumer(cc, cfg.Tree, 0); errors.Is(err, errConsumeNone) {
 		create, err = true, nil
 		if cfg.Shards == 0 {
 			cfg.Shards = consumeShards
@@ -260667,23 +260752,24 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 				return err
 			}
 		}
-		files, err := st.files(create)
+		files, adds, err := st.files(create)
 		if err != nil {
 			return err
 		}
+		st.p.Generation = expect + 1
 		pj, err := json.MarshalIndent(st.p, "", " ")
 		if err != nil {
 			return err
 		}
 		files[consumeProgress] = append(pj, '\n')
-		gen, sent, err := consumePublish(cc, cfg.Tree, create, expect, files)
+		gen, sent, err := consumePublish(cc, cfg.Tree, create, expect, files, adds)
 		if err != nil {
 			return err
 		}
 		res.Generation, res.Generations, res.Sent = gen, res.Generations+1, res.Sent+sent
-		res.Shards += len(files) - 1
+		res.Shards += len(files) + len(adds) - 1
 		expect, create = gen, false
-		clear(st.dirty)
+		st.published()
 		if cfg.published != nil {
 			cfg.published(st.p)
 		}
@@ -260702,7 +260788,8 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 		sum := sha256.Sum256(append(line, '\n'))
 		st.p.Offset = off + int64(len(line)) + 1
 		st.p.Last = &consumeAt{base, off - base, int64(len(line)) + 1, hex.EncodeToString(sum[:])}
-		if lines++; lines%every == 0 {
+		if lines++; lines%every == 0 || lines%1024 == 0 && st.pending() > consumeBatch {
+			lines = 0
 			return publish()
 		}
 		return nil
@@ -260713,7 +260800,7 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 	if err != nil {
 		return res, err
 	}
-	if lines%every != 0 || res.Gap != nil || create {
+	if lines > 0 || res.Gap != nil || create {
 		if err := publish(); err != nil {
 			return res, err
 		}
@@ -260722,48 +260809,37 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 	return res, nil
 }
 
-// consumePublish makes the next generation of the consumer's tree, with expect (or create): one decision for state and
-// offset. It returns the new generation and the bytes of the batch.
-func consumePublish(cfg syncClientConfig, tree string, create bool, expect uint64, files map[string][]byte) (uint64, int64, error) {
-	d, err := newTreeSend(cfg, 4, 0)
-	if err != nil {
-		return 0, 0, err
-	}
-	d.begin(4)
+// consumePublish makes the next generation of the consumer's tree by a transaction (section 16zx) with expect, or create:
+// one decision for state and offset, which a retry with the same operation ID repeats rather than makes twice. It returns
+// the new generation and the bytes of the request.
+func consumePublish(cfg syncClientConfig, tree string, create bool, expect uint64, files, adds map[string][]byte) (uint64, int64, error) {
+	root := TransactionRoot{Tree: tree, Create: create, Expect: expect}
 	if create {
 		for _, dir := range []string{"state", "ids"} {
-			d.ops = append(d.ops, &treeWork{op: FileTreeOp{Op: "mkdir", Path: dir, All: true, Mtime: "@0.000000000"}})
+			root.Do = append(root.Do, FileTreeOp{Op: "mkdir", Path: dir, All: true, Mtime: "@0.000000000"})
 		}
 	}
-	for _, path := range slices.Sorted(maps.Keys(files)) {
-		w := &treeWork{op: FileTreeOp{Op: "put", Path: path, Mtime: "@0.000000000"}}
-		w.op.src = bytes.NewReader(files[path])
-		if err := d.source(&w.op); err != nil {
-			d.stop(err)
-			break
+	sent := int64(0)
+	for _, x := range []struct {
+		op    string
+		files map[string][]byte
+	}{{"put", files}, {"append", adds}} {
+		for _, path := range slices.Sorted(maps.Keys(x.files)) {
+			op := FileTreeOp{Op: x.op, Path: path, Data: x.files[path]}
+			if x.op == "put" {
+				op.Mtime = "@0.000000000"
+			}
+			root.Do, sent = append(root.Do, op), sent+int64(len(op.Data))
 		}
-		d.ops = append(d.ops, w)
 	}
-	if err := d.end(); err != nil {
-		return 0, 0, err
-	}
-	q := url.Values{"tree": {tree}}
-	if create {
-		q.Set("create", "1")
-	} else {
-		q.Set("expect", fmt.Sprint(expect))
-	}
-	res, sent, err := d.apply(q)
+	res, err := postTransaction(cfg, &TransactionRequest{Roots: []TransactionRoot{root}}, "")
 	if err != nil {
 		return 0, sent, fmt.Errorf("consume: publishing generation %d of %s: %w", expect+1, tree, err)
 	}
-	var head struct {
-		Generation uint64 `json:"generation"`
+	if len(res.Roots) != 1 || res.Roots[0].Generation != expect+1 {
+		return 0, sent, fmt.Errorf("consume: the transaction made %+v, not generation %d", res.Roots, expect+1)
 	}
-	if err := json.Unmarshal(res.RootJSON, &head); err != nil || head.Generation == 0 {
-		return 0, sent, fmt.Errorf("consume: the server's answer names no generation: %s", res.Status)
-	}
-	return head.Generation, sent, nil
+	return expect + 1, sent, nil
 }
 
 // ConsumeCheck is what `consume check` found.
@@ -260809,7 +260885,7 @@ func CheckConsumer(ctx context.Context, cc syncClientConfig, tree string, gen ui
 		return res, fmt.Errorf("%w: the stream starts at %d, the consumer at %d", errConsumeGap, cat.start, p.Origin)
 	}
 	fresh := p
-	fresh.Offset, fresh.Last, fresh.Counts = p.Origin, nil, ConsumeCounts{}
+	fresh.Offset, fresh.Last, fresh.Counts, fresh.Generation = p.Origin, nil, ConsumeCounts{}, 0
 	st, err := newConsumeState(fresh, nil)
 	if err != nil {
 		return res, err
@@ -260829,7 +260905,7 @@ func CheckConsumer(ctx context.Context, cc syncClientConfig, tree string, gen ui
 	if err != nil {
 		return res, err
 	}
-	files, err := st.files(true)
+	files, _, err := st.files(true)
 	if err != nil {
 		return res, err
 	}
@@ -260845,14 +260921,14 @@ func CheckConsumer(ctx context.Context, cc syncClientConfig, tree string, gen ui
 			res.Differ = append(res.Differ, path)
 		}
 	}
-	err = h.r.Walk("", func(i FileTreeInfo) error {
-		if i.Type == 0 && i.Path != consumeProgress && !seen[i.Path] {
-			res.Differ = append(res.Differ, i.Path)
-		}
-		return nil
-	})
+	names, err := h.files()
 	if err != nil {
 		return res, err
+	}
+	for _, name := range names {
+		if name != consumeProgress && !seen[name] {
+			res.Differ = append(res.Differ, name)
+		}
 	}
 	if st.p.Counts != p.Counts {
 		res.Differ = append(res.Differ, consumeProgress+" (counts)")

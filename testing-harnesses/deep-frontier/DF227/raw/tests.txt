@@ -1,0 +1,16 @@
+# DF227 tests. Engine blob 8ed72d55cc124dd793c324bfa1488dc162055beb, test file ef03e5428513f9a739ff14d520b7600c33ec7655, on 89fa76bcd+worktree
+Sun Dec 27 06:55:07 UTC 2026
+$ go test -count=1 -run TestDF227 -v .
+--- PASS: TestDF227ConsumeExact (1.68s)
+--- PASS: TestDF227ConsumeCrashAndFence (0.36s)
+--- PASS: TestDF227ConsumeGapAndSource (0.32s)
+--- PASS: TestDF227ConsumeTransfer (0.42s)
+--- PASS: TestDF227ConsumeOwner (0.19s)
+ok  	zeros3	2.988s
+real	0m5.487s
+$ go test -race -count=1 -run TestDF227 .
+ok  	zeros3	18.822s
+real	2m33.101s
+$ ZEROS3 retire-all mode: ZEROS3_TEST_RETIRE_ALL? (see below)
+$ ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run TestDF227 .  (retire-all: what authority runs)
+ok  	zeros3	2.955s (real 5.4 s)

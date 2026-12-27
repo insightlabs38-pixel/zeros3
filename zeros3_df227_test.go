@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	mrand "math/rand"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -366,4 +367,71 @@ func TestDF227ConsumeTransfer(t *testing.T) {
 	if !chk.Equal {
 		t.Fatalf("%+v", chk)
 	}
+	// A fork of an older generation numbers its generations anew, and goes on from that generation's offset.
+	var fork struct {
+		Tree string `json:"tree"`
+	}
+	mustOK(t, (treeClient{cb}).do("POST", "fork", url.Values{"tree": {tree}, "generation": {"1"}}, nil, &fork))
+	got, err = Consume(ctx, cb, ConsumeConfig{Source: "s3://b/log", Tree: fork.Tree})
+	mustOK(t, err)
+	if got.From != int64(len(data)) || got.Generation != 2 {
+		t.Fatalf("the fork: %+v", got)
+	}
+	df227Compare(t, cb, fork.Tree, want, counts)
+}
+
+// Below an owner's prefix: the owner's stream, a consumer that becomes the owner's, and another owner that sees neither.
+func TestDF227ConsumeOwner(t *testing.T) {
+	ctx := context.Background()
+	a := df163Open(t, t.TempDir())
+	ca := df145Serve(t, a)
+	for _, n := range []string{"team", "rival"} {
+		must2(a.ownCreate(OwnerRequest{Op: "create", Name: n}))
+	}
+	at := func(o string) syncClientConfig {
+		x := ca
+		x.Endpoint += zeros3OwnerPrefix + o
+		x.found = nil
+		return x
+	}
+	for _, o := range []string{"team", "rival"} {
+		resp, b, err := at(o).signAndDo(ctx, "PUT", "/"+o+"-logs", nil, nil)
+		if mustOK(t, err); resp.StatusCode != 200 {
+			t.Fatalf("%d %s", resp.StatusCode, b)
+		}
+	}
+	rnd := mrand.New(mrand.NewSource(4227))
+	data := df227Lines(rnd, 1500, 40, 0)
+	c, err := newStreamClient(at("team"), "s3://team-logs/s")
+	mustOK(t, err)
+	_, err = c.append(ctx, bytes.NewReader(data), df227StreamConfig())
+	mustOK(t, err)
+	tree := newUUIDv7()
+	cfg := ConsumeConfig{Source: "s3://team-logs/s", Tree: tree, Rule: df227Rule, Shards: 8, Every: 500}
+	_, err = Consume(ctx, at("team"), cfg)
+	mustOK(t, err)
+	if o := a.ownerOf("tree", tree); o == nil || o.rec.Name != "team" {
+		t.Fatalf("the consumer's tree belongs to %v", o)
+	}
+	want, counts := df227Model(data, 0, false)
+	df227Compare(t, at("team"), tree, want, counts)
+	chk, err := CheckConsumer(ctx, at("team"), tree, 0)
+	if mustOK(t, err); !chk.Equal {
+		t.Fatalf("%+v", chk)
+	}
+	if _, err := openConsumer(at("rival"), tree, 0); !errors.Is(err, errConsumeNone) {
+		t.Fatalf("another owner read the consumer: %v", err)
+	}
+	if _, err := Consume(ctx, at("rival"), cfg); err == nil {
+		t.Fatal("another owner read the stream")
+	}
+	other, err := newStreamClient(at("rival"), "s3://rival-logs/s")
+	mustOK(t, err)
+	_, err = other.append(ctx, bytes.NewReader(data[:bytes.LastIndexByte(data[:4096], '\n')+1]), df227StreamConfig())
+	mustOK(t, err)
+	cfg.Source = "s3://rival-logs/s"
+	if _, err := Consume(ctx, at("rival"), cfg); err == nil || !strings.Contains(err.Error(), "publishing") {
+		t.Fatalf("another owner published into the team's consumer: %v", err)
+	}
+	df227Compare(t, at("team"), tree, want, counts)
 }

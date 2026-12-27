@@ -2851,6 +2851,29 @@ zeros3 stream read s3://logs/app > app.log                                      
 - Reading needs only ranged GETs. A ZeroS3 server also takes many ranges in one request and compresses them for a reader that is far away or gets
   them slowly (`-wire`).
 
+## Consumers of streams
+
+A consumer keeps the latest line of each key of a stream, and how far it has read, as one generation of a file tree:
+
+```bash
+zeros3 consume run -endpoint URL -tree UUID -key key -id id -time t -time-format unix -delete op=delete s3://logs/events
+zeros3 consume run -endpoint URL -tree UUID s3://logs/events          # later runs: from where the last one stopped
+zeros3 consume show -endpoint URL -tree UUID [KEY...]                  # progress, or the entries of keys
+zeros3 consume check -endpoint URL -tree UUID                          # replay the stream, compare byte for byte
+```
+
+- **Three promises, not one.** Reading is at least once: what a run read and did not publish is read again. Applying is idempotent:
+  a line counts once for its offset, and with `-id` once for its operation ID wherever it is sent again. Publishing is atomic: the
+  state and the offset are one generation, made by a transaction that expects the last one, so a run that another one passed is refused.
+- The rule is given once, when the tree is made. `-order time` lets a later event time win and leaves a late line out; the default,
+  stream order, lets the later line win and counts late ones. A consumer of IDs keeps every ID it applied: that grows with the stream.
+- A run reads again the last line it read and refuses a stream that is not the one it read (deleted and made again, another name).
+  If retention dropped what it had not read, it stops; `-resync` notes the gap in progress.json and goes on, and `check` then refuses.
+- Capture the stream's bucket and the tree together (`capture create log=s3://BUCKET/STREAM consumer=tree:UUID`), and the consumer goes
+  on wherever the capture is restored, at the same stream name. A fork of an older generation goes on from that generation's offset.
+- Everything it uses is also served below an owner's prefix: there the tree becomes the owner's, and other owners see neither.
+- Publication rewrites every shard a run changed (`-shards`, 256 by default). Changes spread over all keys touch all shards.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.

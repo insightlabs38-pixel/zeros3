@@ -101,12 +101,12 @@ import (
 //    34180    Z2-07: bulk logical-chunk transport (v2)
 //    35660    Hot/warm/cold physical pack tiers
 //    36446    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37201    Z2-10: content-aware tier policy and rebalance
-//    38257    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38944    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40414    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41769    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43192    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    37202    Z2-10: content-aware tier policy and rebalance
+//    38258    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38945    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40415    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41770    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43193    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
