@@ -5266,3 +5266,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 19:22 UTC: eac6d115 verified15 paths #528 native offline singleton sidecar all0. Count528. Native2441 snapshot coverage normal0 old3/fresh6 with one-lost control; race/producer pending. 2445 causal rollback and2446 explicit recoverable artifacts source/driver1925 queued. Pinned individual retry sequence still active; no duplicates. User last19:15 count527. No cumulative.
 
 2026-12-27 19:24 UTC: a9762655 verified7 paths2445/2446 source, latest driver1925. Count528, hourly task refreshed19:24, next20:04, owner DF235 verified19:22. Native2441 all0 final2538ad34 SHAcce81ace #529 pending. User last19:15 count527. No cumulative.
+
+2026-12-27 19:26 UTC: ccc542f9 verified15/15 native #529 exact snapshot result; immediate readback encountered ref propagation lag, second read verified correct owner identity and all exact blobs without duplicate write. Count529. 2442 actual model0 (63/304/7454),2447 continuation reference source/driver1930 queued. User last19:15 count527. No cumulative.
