@@ -878,10 +878,11 @@ func TestDF232SegmentRows(t *testing.T) {
 	if src.g.Version != protGenVersionParity || len(src.g.Parity) != 1 || src.g.Parity[0].Path != seg || e == nil || e.rows[0].pack != protPackLive {
 		t.Fatalf("generation %d, parity %+v", src.g.Version, src.g.Parity)
 	}
-	rows := (len(protRowPieces(e)) + protRowK - 1) / protRowK
+	rows := int(e.size / (protRowK * protMetaPiece)) // whole ones; the last is a copy
+	tail := slices.IndexFunc(e.rows, func(r protMetaRow) bool { return r.pack != protPackLive && r.pack != 0 })
 	src.r.close()
-	if rows < 3 || len(src.g.Parity[0].Groups) != rows {
-		t.Fatalf("%d rows, %d groups", rows, len(src.g.Parity[0].Groups))
+	if rows < 3 || len(src.g.Parity[0].Groups) != rows || tail != rows*protRowK || e.size%(protRowK*protMetaPiece) == 0 {
+		t.Fatalf("%d whole rows, %d groups, the copy from row %d", rows, len(src.g.Parity[0].Groups), tail)
 	}
 	meta := allocatedBytes(filepath.Join(dir, protLocalDir, protMetaDir))
 	walk := func(d string) (n int64) {
@@ -894,7 +895,8 @@ func TestDF232SegmentRows(t *testing.T) {
 		return n
 	}
 	meta = walk(filepath.Join(dir, protLocalDir, protMetaDir))
-	if meta*4 > segBytes {
+	// Random bytes: the copied last row does not compress. Parity is 2 of 16 for the rest.
+	if meta > int64(rows)*2*protMetaPiece+(segBytes-int64(rows)*protRowK*protMetaPiece)+256<<10 || meta*2 > segBytes {
 		t.Fatalf("the generation takes %d bytes for a segment of %d", meta, segBytes)
 	}
 	orig := df141Read(t, filepath.Join(dir, seg))
@@ -915,6 +917,7 @@ func TestDF232SegmentRows(t *testing.T) {
 		{"the last row", []int64{last, piece(int(last/protMetaPiece) - 1)}, true},
 		{"one piece in each row", []int64{piece(3), piece(19), piece(35)}, true},
 		{"three pieces of one row", []int64{piece(16), piece(18), piece(30)}, false},
+		{"three pieces of the copied row", []int64{piece(rows * protRowK), piece(rows*protRowK + 1), last}, true},
 	}
 	for _, c := range cases {
 		d := df201Copy(t, dir)
@@ -935,6 +938,12 @@ func TestDF232SegmentRows(t *testing.T) {
 		if c.ok && !df232Objects(t, d, want) {
 			t.Fatalf("%s: objects", c.name)
 		}
+	}
+	// Cut within the copied row: it comes back.
+	d0 := df201Copy(t, dir)
+	mustOK(t, os.Truncate(filepath.Join(d0, seg), piece(rows*protRowK)+100))
+	if mrep, err := mendStore(d0, nil, mendOptions{apply: true}); err != nil || !bytes.Equal(df141Read(t, filepath.Join(d0, seg)), orig) {
+		t.Fatalf("a cut in the last row: %v %+v", err, mrep)
 	}
 	// The next open mends a damaged start before it would cut the segment.
 	d := df201Copy(t, dir)
@@ -972,7 +981,7 @@ func TestDF232SegmentRows(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 	rep = df156Sync(t, dir)
-	if !rep.Meta.Published || rep.Meta.NewBytes-rep.Meta.TableBytes > added/2 {
+	if !rep.Meta.Published || rep.Meta.NewBytes-rep.Meta.TableBytes > added+4*protMetaPiece { // the new rows: copied where not whole
 		t.Fatalf("after %d bytes more: %+v", added, rep.Meta)
 	}
 	d = df201Copy(t, dir)

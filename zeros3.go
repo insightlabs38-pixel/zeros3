@@ -192124,7 +192124,9 @@ func (e *protMetaEnt) same(o *protMetaEnt) bool {
 
 // sameRows compares content alone.
 func (e *protMetaEnt) sameRows(o *protMetaEnt) bool {
-	return e.size == o.size && slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool { return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) })
+	return e.size == o.size && slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool {
+		return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) && (a.pack == protPackLive) == (b.pack == protPackLive)
+	})
 }
 
 // encodeProtTable writes entries (sorted by path) as pieces. A piece ends after an entry its path's hash picks, so
@@ -192637,7 +192639,7 @@ type protPieces struct {
 	buf   []byte
 	dirty map[int]bool
 	room  int64 // staging bytes the free-space floor has allowed
-	live  bool  // read names the live file's bytes instead of copying them (parity rows)
+	live  int64 // read names the live file's bytes below this offset instead of copying them (parity rows)
 }
 
 const protMetaRoom = 16 << 20
@@ -192740,7 +192742,7 @@ func (w *protPieces) read(e *protMetaEnt, src *os.File, from, size int64, h hash
 		if h != nil {
 			h.Write(b)
 		}
-		if w.live {
+		if off <= w.live {
 			e.rows = append(e.rows, protMetaRow{n: int64(len(b)), pack: protPackLive, sum: sha256.Sum256(b)})
 			continue
 		}
@@ -192867,28 +192869,47 @@ func (c *protCapture) prefix(rel string, f *os.File, size int64, grows bool) err
 	e := protStatEnt(rel, fi)
 	e.size, e.ctime = size, 0
 	from := int64(0)
-	live := c.liveRows(rel)
+	// Parity rows: the rows of protRowK whole pieces are named by their parity, the last row that is not whole yet by a copy, which the
+	// next capture names again where it did not change.
+	live, until := c.liveRows(rel), int64(0)
+	if live {
+		until = size / (protRowK * protMetaPiece) * (protRowK * protMetaPiece)
+	}
 	if o := c.old[rel]; grows && o != nil && o.ino == e.ino && o.size <= size {
 		n := 0
 		for n < len(o.rows) && (from+o.rows[n].n)%protMetaPiece == 0 {
 			from += o.rows[n].n
 			n++
 		}
-		if c.reusable(o.rows[:n]) && live == !slices.ContainsFunc(o.rows[:n], func(r protMetaRow) bool { return r.pack != 0 && r.pack != protPackLive }) &&
-			(live || !slices.ContainsFunc(o.rows[:n], func(r protMetaRow) bool { return r.pack == protPackLive })) {
-			e.rows = slices.Clone(o.rows[:n])
+		rows, at, ok := slices.Clone(o.rows[:n]), int64(0), true
+		for i := range rows {
+			r := &rows[i]
+			switch {
+			case r.pack == 0:
+			case at+r.n <= until:
+				r.pack = protPackLive // named by its row's parity now
+			case r.pack == protPackLive:
+				ok = false // a row that was whole is not now: another file
+			default:
+				p, have := c.have[r.sum]
+				ok = ok && have && p == r.pack
+			}
+			at += r.n
+		}
+		if ok {
+			e.rows = rows
 		} else {
 			from = 0
 		}
 	}
-	c.live = live
+	c.live = until
 	err = c.read(&e, f, from, size, nil)
-	c.live = false
+	c.live = 0
 	if err != nil {
 		return fmt.Errorf("protect: reading %s: %w", rel, err)
 	}
-	if live {
-		if err := c.makeParity(rel, f, &e); err != nil {
+	if until > 0 {
+		if err := c.makeParity(rel, f, &e, until); err != nil {
 			return err
 		}
 	}
@@ -192896,8 +192917,9 @@ func (c *protCapture) prefix(rel string, f *os.File, size int64, grows bool) err
 	return nil
 }
 
-// liveRows: beside the store an open segment is the other copy of itself. A generation keeps the parity of its pieces, which mends
-// damage to any M pieces in each row of protRowK, not the loss of the file (section 16j3, parity rows; DF232).
+// liveRows: beside the store an open segment is the other copy of itself. A generation keeps the parity of its whole rows of protRowK
+// pieces, which mends damage to any M pieces of each, and a copy of the row after them; not the loss of the file (section 16j3,
+// parity rows; DF232).
 func (c *protCapture) liveRows(rel string) bool {
 	_, _, seg := parseSegName(filepath.Base(rel))
 	return seg && c.cfg.local() && c.cfg.SegmentRows == protSegmentParity && strings.HasPrefix(rel, segDirName+"/") && strings.Count(rel, "/") == 1 && c.cfg.M > 0
@@ -192928,8 +192950,8 @@ func protRowPieces(e *protMetaEnt) (out []protRowPiece) {
 
 // makeParity writes the parity of e's pieces, the rows the previous generation already had kept as they are. A piece read again
 // must still be what its row says.
-func (c *protCapture) makeParity(rel string, f *os.File, e *protMetaEnt) error {
-	pieces := protRowPieces(e)
+func (c *protCapture) makeParity(rel string, f *os.File, e *protMetaEnt, until int64) error {
+	pieces := protRowPieces(e)[:until/protMetaPiece]
 	par := protGenParity{Path: rel, K: protRowK, M: c.cfg.M}
 	old := map[int]protGenParityGroup{}
 	var was []protRowPiece
@@ -192945,7 +192967,7 @@ func (c *protCapture) makeParity(rel string, f *os.File, e *protMetaEnt) error {
 		if !slices.ContainsFunc(members, func(p protRowPiece) bool { return !p.hole }) {
 			continue // zeros: nothing to keep
 		}
-		if og, ok := old[g]; ok && len(was) >= hi && (hi < len(pieces) || len(was) == hi) && slices.Equal(was[lo:hi], members) &&
+		if og, ok := old[g]; ok && len(was) >= hi && slices.Equal(was[lo:hi], members) &&
 			!slices.ContainsFunc(og.Pieces, func(t protGenPiece) bool {
 				sum, err := decodeHexSHA256(t.Sum)
 				n, have := c.have[sum]
