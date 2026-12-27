@@ -1,0 +1,18 @@
+=== RUN   TestBacklogGo127FrozenSeek2217
+=== RUN   TestBacklogGo127FrozenSeek2217/zeros3.go
+    regression_test.go:978: actual seek source=/tmp/zs-base223/zeros3.go plain=2097152 raw=647697 frozen_pred=32 fallback=0 frozen_recipe=2676 index=95 stock_recipe_units=76903 index=302 12 exact selected 4KiB stock plain/out/units/header/recipe/wall=2823041/91856/66/46/50393/103.434598ms frozen=2359312/149176/14/0/28/80.008198ms
+=== RUN   TestBacklogGo127FrozenSeek2217/go
+    regression_test.go:978: actual seek source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go plain=2097152 raw=981285 frozen_pred=32 fallback=0 frozen_recipe=3672 index=95 stock_recipe_units=73615 index=281 12 exact selected 4KiB stock plain/out/units/header/recipe/wall=2922339/148062/64/48/50857/106.687958ms frozen=2490382/228211/16/0/32/86.160575ms
+=== RUN   TestBacklogGo127FrozenSeek2217/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    regression_test.go:978: actual seek source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar plain=2097152 raw=1166225 frozen_pred=30 fallback=0 frozen_recipe=3196 index=95 stock_recipe_units=43326 index=256 12 exact selected 4KiB stock plain/out/units/header/recipe/wall=2483991/131980/35/20/21923/105.715255ms frozen=2359312/273014/14/0/27/148.46747ms
+=== RUN   TestBacklogGo127FrozenSeek2217/actual.h5
+    regression_test.go:978: actual seek source=/tmp/zs-resume/studies/2117/actual.h5 plain=917417 raw=819987 frozen_pred=6 fallback=0 frozen_recipe=568 index=17 stock_recipe_units=6691 index=62 12 exact selected 4KiB stock plain/out/units/header/recipe/wall=3994308/2465550/22/8/5802/31.411701ms frozen=4521862/2928109/12/0/57/88.035347ms
+=== RUN   TestBacklogGo127FrozenSeek2217/zarr-3.5.0.tar.gz
+    regression_test.go:978: actual seek source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz plain=1040884 raw=1040966 frozen_pred=0 fallback=0 frozen_recipe=116 index=0 stock_recipe_units=0 index=0 12 exact selected 4KiB stock plain/out/units/header/recipe/wall=6676894/6677406/0/0/0/4.94622ms frozen=6676894/6677406/0/0/0/11.220396ms
+--- PASS: TestBacklogGo127FrozenSeek2217 (4.97s)
+    --- PASS: TestBacklogGo127FrozenSeek2217/zeros3.go (2.26s)
+    --- PASS: TestBacklogGo127FrozenSeek2217/go (0.90s)
+    --- PASS: TestBacklogGo127FrozenSeek2217/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (1.46s)
+    --- PASS: TestBacklogGo127FrozenSeek2217/actual.h5 (0.30s)
+    --- PASS: TestBacklogGo127FrozenSeek2217/zarr-3.5.0.tar.gz (0.03s)
+PASS
