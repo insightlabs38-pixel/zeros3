@@ -1,0 +1,105 @@
+=== RUN   TestBacklogNativeZstdParseReach2288
+=== RUN   TestBacklogNativeZstdParseReach2288/multiframe.zst
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=661228 plain=4194304 compressed_blocks=32 alloc=874819976 wall=452.978806ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=661228 plain=4194304 compressed_blocks=32 alloc=710712896 wall=364.365861ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=661228 plain=4194304 compressed_blocks=32 alloc=710712896 wall=416.217964ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=661228 plain=4194304 compressed_blocks=32 alloc=874819960 wall=1.679761334s
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=661228 plain=4194304 compressed_blocks=32 alloc=39929432 wall=78.391765ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=661228 plain=4194304 compressed_blocks=32 alloc=31012624 wall=46.840256ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=661228 plain=4194304 compressed_blocks=32 alloc=31012624 wall=45.16023ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=661228 plain=4194304 compressed_blocks=32 alloc=39929416 wall=83.510235ms
+=== RUN   TestBacklogNativeZstdParseReach2288/base.zst
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=276144 plain=873472 compressed_blocks=381 alloc=835999536 wall=155.789979ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=276144 plain=873472 compressed_blocks=381 alloc=818695360 wall=170.341489ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=276144 plain=873472 compressed_blocks=381 alloc=818695552 wall=147.25541ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=276144 plain=873472 compressed_blocks=381 alloc=835999616 wall=190.26115ms
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=276144 plain=873472 compressed_blocks=381 alloc=18314736 wall=758.984121ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=276144 plain=873472 compressed_blocks=381 alloc=11864704 wall=54.616532ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=276144 plain=873472 compressed_blocks=381 alloc=11864704 wall=23.748048ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=276144 plain=873472 compressed_blocks=381 alloc=18314736 wall=47.027018ms
+=== RUN   TestBacklogNativeZstdParseReach2288/changed.zst
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=272409 plain=862720 compressed_blocks=369 alloc=810385544 wall=185.873973ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=272409 plain=862720 compressed_blocks=369 alloc=793312624 wall=209.973246ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=272409 plain=862720 compressed_blocks=369 alloc=793312688 wall=171.561442ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=272409 plain=862720 compressed_blocks=369 alloc=810385352 wall=211.763196ms
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=272409 plain=862720 compressed_blocks=369 alloc=18108008 wall=42.689302ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=272409 plain=862720 compressed_blocks=369 alloc=11747088 wall=23.159595ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=272409 plain=862720 compressed_blocks=369 alloc=11747088 wall=24.964911ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=272409 plain=862720 compressed_blocks=369 alloc=18108008 wall=40.316573ms
+=== RUN   TestBacklogNativeZstdParseReach2288/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.zst
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=2863042 plain=5843968 compressed_blocks=148 alloc=1192760968 wall=1.755618484s
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=2863042 plain=5843968 compressed_blocks=148 alloc=980645728 wall=557.529487ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=2863042 plain=5843968 compressed_blocks=148 alloc=980645744 wall=1.965368182s
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=2863042 plain=5843968 compressed_blocks=148 alloc=1192760968 wall=1.01703054s
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=2863042 plain=5843968 compressed_blocks=148 alloc=98837736 wall=229.146271ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=2863042 plain=5843968 compressed_blocks=148 alloc=68298064 wall=956.316958ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=2863042 plain=5843968 compressed_blocks=148 alloc=68298048 wall=120.81904ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=2863042 plain=5843968 compressed_blocks=148 alloc=98837736 wall=188.733403ms
+=== RUN   TestBacklogNativeZstdParseReach2288/source-1
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=2156411 plain=6291456 compressed_blocks=50 alloc=115458856 wall=714.824325ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=2156411 plain=6291456 compressed_blocks=50 alloc=80114016 wall=554.419659ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=2156411 plain=6291456 compressed_blocks=50 alloc=80114032 wall=434.71423ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=2156411 plain=6291456 compressed_blocks=50 alloc=115458856 wall=1.56790526s
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=2156411 plain=6291456 compressed_blocks=50 alloc=84664584 wall=1.698220344s
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=2156411 plain=6291456 compressed_blocks=50 alloc=56790992 wall=180.015686ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=2156411 plain=6291456 compressed_blocks=50 alloc=56790992 wall=245.563381ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=2156411 plain=6291456 compressed_blocks=50 alloc=84664600 wall=325.805032ms
+=== RUN   TestBacklogNativeZstdParseReach2288/source-5
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=1773319 plain=6291456 compressed_blocks=53 alloc=160572680 wall=2.614602782s
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=1773319 plain=6291456 compressed_blocks=53 alloc=108547888 wall=768.917406ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=1773319 plain=6291456 compressed_blocks=53 alloc=108547904 wall=1.492141181s
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=1773319 plain=6291456 compressed_blocks=53 alloc=160572696 wall=1.644644701s
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=1773319 plain=6291456 compressed_blocks=53 alloc=82355560 wall=193.823052ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=1773319 plain=6291456 compressed_blocks=53 alloc=58249216 wall=144.146197ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=1773319 plain=6291456 compressed_blocks=53 alloc=58249232 wall=145.603663ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=1773319 plain=6291456 compressed_blocks=53 alloc=82355560 wall=215.5373ms
+=== RUN   TestBacklogNativeZstdParseReach2288/ELF-1
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=2048108 plain=4194304 compressed_blocks=40 alloc=87933064 wall=569.054758ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=2048108 plain=4194304 compressed_blocks=40 alloc=55919056 wall=232.398311ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=2048108 plain=4194304 compressed_blocks=40 alloc=55919072 wall=241.170109ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=2048108 plain=4194304 compressed_blocks=40 alloc=87933048 wall=381.941956ms
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=2048108 plain=4194304 compressed_blocks=40 alloc=63716536 wall=126.813855ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=2048108 plain=4194304 compressed_blocks=40 alloc=39173808 wall=108.729629ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=2048108 plain=4194304 compressed_blocks=40 alloc=39173792 wall=77.475607ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=2048108 plain=4194304 compressed_blocks=40 alloc=63716552 wall=121.91413ms
+=== RUN   TestBacklogNativeZstdParseReach2288/ELF-5
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=1708685 plain=4194304 compressed_blocks=52 alloc=135656048 wall=661.347376ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=1708685 plain=4194304 compressed_blocks=52 alloc=85559168 wall=454.2176ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=1708685 plain=4194304 compressed_blocks=52 alloc=85559152 wall=364.979661ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=1708685 plain=4194304 compressed_blocks=52 alloc=135656064 wall=1.090316639s
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=1708685 plain=4194304 compressed_blocks=52 alloc=65761744 wall=155.666714ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=1708685 plain=4194304 compressed_blocks=52 alloc=43583312 wall=101.218678ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=1708685 plain=4194304 compressed_blocks=52 alloc=43583296 wall=89.423021ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=1708685 plain=4194304 compressed_blocks=52 alloc=65761728 wall=141.237211ms
+=== RUN   TestBacklogNativeZstdParseReach2288/short-1
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=38899 plain=98304 compressed_blocks=1 alloc=13011208 wall=6.424517ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=38899 plain=98304 compressed_blocks=1 alloc=9606944 wall=4.135184ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=38899 plain=98304 compressed_blocks=1 alloc=9606944 wall=3.665552ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=38899 plain=98304 compressed_blocks=1 alloc=13011208 wall=6.281269ms
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=38899 plain=98304 compressed_blocks=1 alloc=3677352 wall=2.410397ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=38899 plain=98304 compressed_blocks=1 alloc=2992960 wall=1.642643ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=38899 plain=98304 compressed_blocks=1 alloc=2992960 wall=1.548079ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=38899 plain=98304 compressed_blocks=1 alloc=3677352 wall=2.410978ms
+=== RUN   TestBacklogNativeZstdParseReach2288/short-5
+    regression_test.go:89: explicit=false arm=0 rep=0 raw=34347 plain=98304 compressed_blocks=1 alloc=33563456 wall=18.583876ms
+    regression_test.go:89: explicit=false arm=1 rep=0 raw=34347 plain=98304 compressed_blocks=1 alloc=30196528 wall=8.288535ms
+    regression_test.go:89: explicit=false arm=1 rep=1 raw=34347 plain=98304 compressed_blocks=1 alloc=30196528 wall=7.186673ms
+    regression_test.go:89: explicit=false arm=0 rep=1 raw=34347 plain=98304 compressed_blocks=1 alloc=33563456 wall=11.806363ms
+    regression_test.go:89: explicit=true arm=0 rep=0 raw=34347 plain=98304 compressed_blocks=1 alloc=5237968 wall=2.979992ms
+    regression_test.go:89: explicit=true arm=1 rep=0 raw=34347 plain=98304 compressed_blocks=1 alloc=4590912 wall=1.655632ms
+    regression_test.go:89: explicit=true arm=1 rep=1 raw=34347 plain=98304 compressed_blocks=1 alloc=4590912 wall=2.443538ms
+    regression_test.go:89: explicit=true arm=0 rep=1 raw=34347 plain=98304 compressed_blocks=1 alloc=5237968 wall=3.151612ms
+=== NAME  TestBacklogNativeZstdParseReach2288
+    regression_test.go:158: actual signed-store native seek root reach blocks=381, 48 exact native ranges
+--- PASS: TestBacklogNativeZstdParseReach2288 (56.09s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/multiframe.zst (6.01s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/base.zst (2.43s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/changed.zst (1.39s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.zst (10.71s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/source-1 (8.79s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/source-5 (13.86s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/ELF-1 (4.26s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/ELF-5 (5.48s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/short-1 (0.06s)
+    --- PASS: TestBacklogNativeZstdParseReach2288/short-5 (0.10s)
+PASS

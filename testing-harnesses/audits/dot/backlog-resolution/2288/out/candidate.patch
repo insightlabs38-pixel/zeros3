@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120422,7 +120422,7 @@
+ 	sink := &repCodecSink{b: b, plain: plain, max: min(int64(MaxZstdPlain), size*MaxZstdRatio+1<<20), digest: sha256.New()}
+ 	unitWriter := repCodecTempWriter{b.s, units, b.reserve}
+ 	explicit := b.depth == 1 && b.zstdExplicit
+-	result, err := repZSParse(io.NewSectionReader(src, 0, size), sink, unitWriter, repZSOptions{repZSLimits: repZstdLimits(), NoSeqModel: explicit})
++	result, err := repZSParse(io.NewSectionReader(src, 0, size), sink, unitWriter, repZSOptions{repZSLimits: repZstdLimits(), NoSeqModel: explicit, RecordReach: b.seek})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%w: zstd analysis: %w", errRepUnsupported, err)
+ 	}
+@@ -120486,15 +120486,13 @@
+ 			return nil, err
+ 		}
+ 		out.Recipe = repSeekAppend(out.Recipe, sizes)
+-		// A reach table that cannot be built leaves the object on full-window restarts.
+-		var unitBytes int64
+-		for _, n := range result.UnitSizes {
+-			unitBytes += int64(n)
+-		}
+-		reach, rerr := zsBlockReach(result.Skeleton, bufio.NewReaderSize(io.NewSectionReader(units, 0, unitBytes), 1<<16),
+-			bufio.NewReaderSize(io.NewSectionReader(plain, 0, sink.n), 1<<16))
+-		if rerr == nil && len(reach) == len(sizes) {
+-			out.Recipe = repReachAppend(out.Recipe, reach)
++		// encode already round-trips each rank-coded record. Its optional
++		// observation avoids replaying the private plaintext and unit files.
++		// The unchanged full native representation proof independently
++		// checks every admitted bound; absent/incomplete observations leave
++		// ordinary full-window restarts.
++		if len(result.Reach) == len(sizes) {
++			out.Recipe = repReachAppend(out.Recipe, result.Reach)
+ 		}
+ 	}
+ 	return out, nil
+@@ -129761,6 +129759,9 @@
+ 	// NoSeqModel keeps every block's sequences as explicit varints instead of the
+ 	// plaintext-derived match model (model.go).
+ 	NoSeqModel bool
++	// RecordReach records the immediate rank-decode proof's oldest source
++	// position for each transformed compressed block.
++	RecordReach bool
+ 	// CheckpointEvery records a Checkpoint at every n-th block of each frame (0: none).
+ 	CheckpointEvery int
+ }
+@@ -129771,6 +129772,7 @@
+ 	Skeleton  *repZSSkeleton
+ 	Raw       []byte   // Skeleton.Marshal()
+ 	UnitSizes []uint32 // bytes each unit contributed to the unit stream, in block order
++	Reach     []uint64 // optional compressed-block rank reach, in block order
+ 	// Checkpoints are the requested replay starting points, in stream order.
+ 	Checkpoints []repZSCheckpoint
+ 	Stats       repZSStats
+@@ -129789,11 +129791,11 @@
+ 	if plain == nil {
+ 		plain = io.Discard
+ 	}
+-	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
++	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, recordReach: opt.RecordReach, ckEvery: opt.CheckpointEvery}
+ 	if err := p.run(); err != nil {
+ 		return nil, err
+ 	}
+-	res := &repZSResult{Skeleton: &p.skel, Stats: p.st, UnitSizes: p.usizes}
++	res := &repZSResult{Skeleton: &p.skel, Stats: p.st, UnitSizes: p.usizes, Reach: p.reach}
+ 	if len(p.cps) > 0 {
+ 		next := 0
+ 		res.Raw = p.skel.marshal(func(fi, bi, off int) {
+@@ -129816,18 +129818,20 @@
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
+ type repZSparser struct {
+-	br      *bufio.Reader
+-	plain   io.Writer
+-	units   io.Writer
+-	usizes  []uint32
+-	noModel bool
+-	ckEvery int
+-	cps     []repZSCheckpoint
+-	model   *repZSmatchModel // created on the first block that can use it
+-	window  int64
+-	lim     repZSLimits
+-	skel    repZSSkeleton
+-	st      repZSStats
++	br          *bufio.Reader
++	plain       io.Writer
++	units       io.Writer
++	usizes      []uint32
++	noModel     bool
++	recordReach bool
++	reach       []uint64
++	ckEvery     int
++	cps         []repZSCheckpoint
++	model       *repZSmatchModel // created on the first block that can use it
++	window      int64
++	lim         repZSLimits
++	skel        repZSSkeleton
++	st          repZSStats
+ 
+ 	blocks    int
+ 	decoded   int64
+@@ -130054,11 +130058,24 @@
+ 	if p.model != nil {
+ 		end := total + int64(len(p.hist.buf)-start)
+ 		v := &repZSblockView{buf: p.hist.buf, base: total - int64(start), start: total, end: end}
++		if p.recordReach {
++			p.model.lo = math.MaxInt64
++		}
+ 		if u, ok := p.model.encode(v, trip); ok {
+ 			rec.Model = true
++			if p.recordReach {
++				var reach uint64
++				if p.model.lo != math.MaxInt64 && p.model.lo < v.start {
++					reach = uint64(v.start - p.model.lo)
++				}
++				p.reach = append(p.reach, reach)
++			}
+ 			return u
+ 		}
+ 	}
++	if p.recordReach {
++		p.reach = append(p.reach, 0)
++	}
+ 	return repZSencodeTriples(trip)
+ }
+ 
+@@ -157599,7 +157616,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "3a2a44b9e5753f00c3931233b1a2df0503bfa7b0a12bf15e9f1e4c69db748bb2"
+ 
+ // END rgProducerSource
+ 
