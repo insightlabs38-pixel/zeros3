@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139410,6 +139410,23 @@
+ 		if err != nil {
+ 			return 0, true, err
+ 		}
++	case repKindGit:
++		// Only sparse authority base reads avoid full materialization.
++		// A checksum intersection still needs the incumbent full proof.
++		if !b.c.sparse {
++			b.noSeek = true
++			return 0, false, nil
++		}
++		read, err := repRangeCached(call, off, want)
++		if err != nil {
++			return 0, true, err
++		}
++		if read == nil {
++			return 0, false, nil
++		}
++		if err := read(repAppendWriter{&buf}); err != nil {
++			return 0, true, err
++		}
+ 	case repKindModel:
+ 		// DF110 (F32 M2c): a model base serves the sparse requests of a served range read; a whole or long read
+ 		// reaches the base window by window and reconstructs it once instead.
