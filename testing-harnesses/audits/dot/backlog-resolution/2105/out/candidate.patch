@@ -1,0 +1,323 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "3170541c637ccbc19506d1c0799cce54928d048c562a11cd21b5903287614496"
+ 
+ // END rgProducerSource
+ 
+@@ -292292,6 +292292,7 @@
+ 	level    int   // gzip, zstd
+ 	checksum bool  // zstd
+ 	shard    *arrayShard
++	blosc    *arrayBloscOptions
+ }
+ 
+ type arrayShard struct {
+@@ -292444,8 +292445,43 @@
+ 			}
+ 			x.shard = sh
+ 			ch.ab, stage = x, 1
+-		case "gzip", "zstd", "crc32c":
++		case "gzip", "zstd", "crc32c", "blosc":
+ 			switch c.Name {
++			case "blosc":
++				var conf struct {
++					CName     string `json:"cname"`
++					CLevel    *int   `json:"clevel"`
++					Shuffle   string `json:"shuffle"`
++					TypeSize  *int   `json:"typesize"`
++					BlockSize *int   `json:"blocksize"`
++				}
++				if err := arrayConf(c, &conf); err != nil {
++					return nil, err
++				}
++				cfg := &arrayBloscOptions{cname: conf.CName, shuffle: conf.Shuffle, typesize: 1}
++				if conf.CLevel == nil || *conf.CLevel < 0 || *conf.CLevel > 9 {
++					return nil, errors.New("blosc: clevel needs 0 to 9")
++				}
++				cfg.level = *conf.CLevel
++				if cfg.cname != "lz4" && cfg.cname != "lz4hc" && cfg.cname != "zstd" {
++					return nil, fmt.Errorf("blosc: compressor %q is not understood", cfg.cname)
++				}
++				if cfg.shuffle != "noshuffle" && cfg.shuffle != "shuffle" && cfg.shuffle != "bitshuffle" {
++					return nil, fmt.Errorf("blosc: shuffle %q", cfg.shuffle)
++				}
++				if conf.TypeSize != nil {
++					cfg.typesize = *conf.TypeSize
++				}
++				if (cfg.shuffle != "noshuffle" && conf.TypeSize == nil) || cfg.typesize < 1 || cfg.typesize > 255 {
++					return nil, errors.New("blosc: typesize needs 1 to 255")
++				}
++				if conf.BlockSize != nil {
++					cfg.blocksize = *conf.BlockSize
++				}
++				if cfg.blocksize < 0 || int64(cfg.blocksize) > arrayMaxChunk {
++					return nil, errors.New("blosc: blocksize out of range")
++				}
++				x.blosc = cfg
+ 			case "gzip":
+ 				var conf struct {
+ 					Level *int `json:"level"`
+@@ -292502,6 +292538,9 @@
+ 		conf["level"] = c.level
+ 	case "zstd":
+ 		conf["level"], conf["checksum"] = c.level, c.checksum
++	case "blosc":
++		b := c.blosc
++		conf["cname"], conf["clevel"], conf["shuffle"], conf["typesize"], conf["blocksize"] = b.cname, b.level, b.shuffle, b.typesize, b.blocksize
+ 	case "sharding_indexed":
+ 		conf["chunk_shape"] = c.shard.inner
+ 		conf["codecs"] = c.shard.chain.jsonOf()
+@@ -292673,6 +292712,12 @@
+ 			b = buf.Bytes()
+ 		case "zstd":
+ 			b = arrayZstd(b, c.checksum)
++		case "blosc":
++			var err error
++			b, err = arrayBloscEncode(b, *c.blosc)
++			if err != nil {
++				return nil, err
++			}
+ 		case "crc32c":
+ 			b = binary.LittleEndian.AppendUint32(slices.Clip(b), crc32.Checksum(b, arrayCastagnoli))
+ 		}
+@@ -292721,6 +292766,12 @@
+ 				return nil, fmt.Errorf("%w: zstd: %v", errArrayDamaged, err)
+ 			}
+ 			b = out
++		case "blosc":
++			out, err := arrayBloscDecode(b, w)
++			if err != nil {
++				return nil, err
++			}
++			b = out
+ 		}
+ 	}
+ 	return b, nil
+@@ -292797,6 +292848,222 @@
+ 	return sh.index.encode(elems, append(slices.Clone(per), 2), arrayDType{"uint64", 8, 'u'})
+ }
+ 
++// ---- Blosc, an ordinary bytes-to-bytes container ----------------------
++type arrayBloscOptions struct {
++	cname, shuffle             string
++	level, typesize, blocksize int
++}
++
++// arrayBloscShuffle makes the byte plane or bit plane order of one
++// ordinary Blosc1 block; its inverse is in the checked reader.
++func arrayBloscShuffle(p []byte, ts int, mode string) []byte {
++	elems := len(p) / ts
++	switch {
++	case mode == "shuffle" && ts > 1:
++		b := make([]byte, len(p))
++		for i := 0; i < elems; i++ {
++			for j := 0; j < ts; j++ {
++				b[j*elems+i] = p[i*ts+j]
++			}
++		}
++		copy(b[elems*ts:], p[elems*ts:])
++		return b
++	case mode == "bitshuffle" && elems%8 == 0:
++		b := make([]byte, len(p))
++		for j := 0; j < ts; j++ {
++			for bit := 0; bit < 8; bit++ {
++				for i := 0; i < elems/8; i++ {
++					var v byte
++					for k := 0; k < 8; k++ {
++						v |= (p[(i*8+k)*ts+j] >> bit & 1) << k
++					}
++					b[(j*8+bit)*(elems/8)+i] = v
++				}
++			}
++		}
++		copy(b[elems*ts:], p[elems*ts:])
++		return b
++	default:
++		return p
++	}
++}
++
++// arrayBloscEncode writes an ordinary Blosc1 buffer of independently
++// compressed nonsplit blocks. Raw blocks and memcpy frames are valid
++// fallbacks; no external library or new storage feature is required.
++func arrayBloscEncode(p []byte, o arrayBloscOptions) ([]byte, error) {
++	n := len(p)
++	if n == 0 || int64(n) > arrayMaxChunk {
++		return nil, arrayErr("blosc: invalid chunk size")
++	}
++	ts := o.typesize
++	block := o.blocksize
++	if block == 0 {
++		block = 32 << 10
++	}
++	block = min(n, max(ts, block/ts*ts))
++	comp := byte(1)
++	if o.cname == "zstd" {
++		comp = 4
++	}
++	flags := comp<<5 | 16
++	switch o.shuffle {
++	case "shuffle":
++		flags |= 1
++	case "bitshuffle":
++		flags |= 4
++	}
++	header := func(b []byte, flag byte) []byte {
++		b[0], b[1], b[2], b[3] = 2, 1, flag, byte(ts)
++		binary.LittleEndian.PutUint32(b[4:], uint32(n))
++		binary.LittleEndian.PutUint32(b[8:], uint32(block))
++		binary.LittleEndian.PutUint32(b[12:], uint32(len(b)))
++		return b
++	}
++	if o.level == 0 {
++		return header(append(make([]byte, 16, len(p)+16), p...), flags|2), nil
++	}
++	blocks := (n + block - 1) / block
++	out := make([]byte, 16+4*blocks)
++	for i := 0; i < blocks; i++ {
++		plain := arrayBloscShuffle(p[i*block:min(n, (i+1)*block)], ts, o.shuffle)
++		var coded []byte
++		switch o.cname {
++		case "lz4":
++			coded, _ = hcLz4z3PredictBlock(hcLz4z3PredDefault, plain, max(1, 10-o.level))
++		case "lz4hc":
++			if seq, ok := hcLz4z3HCSeqs(plain, max(3, o.level+2)); ok {
++				coded, _ = hcLz4z3Build(plain, seq)
++			}
++		case "zstd":
++			coded = arrayZstd(plain, false)
++		}
++		if len(coded) == 0 || len(coded) >= len(plain) {
++			coded = plain
++		}
++		binary.LittleEndian.PutUint32(out[16+4*i:], uint32(len(out)))
++		out = binary.LittleEndian.AppendUint32(out, uint32(len(coded)))
++		out = append(out, coded...)
++		if len(out) >= n+16 {
++			return header(append(make([]byte, 16, n+16), p...), flags|2), nil
++		}
++	}
++	return header(out, flags), nil
++}
++
++func arrayBloscDecode(b []byte, want int64) ([]byte, error) {
++	bad := func(s string) ([]byte, error) { return nil, fmt.Errorf("%w: blosc: %s", errArrayDamaged, s) }
++	if len(b) < 16 || b[0] != 2 || b[1] != 1 || b[3] == 0 || b[2]&8 != 0 || b[2]&5 == 5 {
++		return bad("header")
++	}
++	flags, ts := b[2], int(b[3])
++	n, block, cbytes := int(binary.LittleEndian.Uint32(b[4:])), int(binary.LittleEndian.Uint32(b[8:])), int(binary.LittleEndian.Uint32(b[12:]))
++	if (want >= 0 && int64(n) != want) || n <= 0 || n > arrayMaxChunk || block <= 0 || block > n || cbytes != len(b) {
++		return bad("size")
++	}
++	if flags&2 != 0 {
++		if len(b) != 16+n {
++			return bad("memcpy size")
++		}
++		return bytes.Clone(b[16:]), nil
++	}
++	blocks := (n + block - 1) / block
++	if blocks > (len(b)-16)/4 {
++		return bad("block table")
++	}
++	type pos struct{ at, i int }
++	order := make([]pos, blocks)
++	for i := range order {
++		at := int(binary.LittleEndian.Uint32(b[16+4*i:]))
++		if at < 16+4*blocks || at >= len(b) {
++			return bad("block offset")
++		}
++		order[i] = pos{at, i}
++	}
++	slices.SortFunc(order, func(a, b pos) int { return a.at - b.at })
++	out := make([]byte, n)
++	for k, x := range order {
++		end := len(b)
++		if k+1 < len(order) {
++			end = order[k+1].at
++		}
++		if x.at >= end {
++			return bad("block overlap")
++		}
++		lenBlock := min(block, n-x.i*block)
++		splits := 1
++		if flags&0x10 == 0 && ts <= 16 && lenBlock/ts >= 128 && lenBlock == block {
++			splits = ts
++		}
++		if lenBlock%splits != 0 {
++			return bad("split geometry")
++		}
++		each := lenBlock / splits
++		plain := make([]byte, lenBlock)
++		at := x.at
++		for j := 0; j < splits; j++ {
++			if end-at < 4 {
++				return bad("split header")
++			}
++			size := int(binary.LittleEndian.Uint32(b[at:]))
++			at += 4
++			if size < 0 || size > end-at {
++				return bad("split size")
++			}
++			raw := b[at : at+size]
++			at += size
++			dest := plain[j*each : (j+1)*each]
++			if size == each {
++				copy(dest, raw)
++				continue
++			}
++			var v []byte
++			var err error
++			switch flags >> 5 {
++			case 1:
++				v, _, err = hcLz4z3Decode(raw, each, hcLz4z3Limits{MaxDecoded: each})
++			case 4:
++				v, err = arrayUnzstd(raw, int64(each))
++			default:
++				return bad("compressor")
++			}
++			if err != nil || len(v) != each {
++				return bad(fmt.Sprintf("decode split: %v", err))
++			}
++			copy(dest, v)
++		}
++		if at != end {
++			return bad("block tail")
++		}
++		dest := out[x.i*block : x.i*block+lenBlock]
++		elems := lenBlock / ts
++		switch {
++		case flags&1 != 0 && ts > 1:
++			for i := 0; i < elems; i++ {
++				for j := 0; j < ts; j++ {
++					dest[i*ts+j] = plain[j*elems+i]
++				}
++			}
++			copy(dest[elems*ts:], plain[elems*ts:])
++		case flags&4 != 0 && elems%8 == 0:
++			for j := 0; j < ts; j++ {
++				for bit := 0; bit < 8; bit++ {
++					for i := 0; i < elems/8; i++ {
++						v := plain[(j*8+bit)*(elems/8)+i]
++						for k := 0; k < 8; k++ {
++							dest[(i*8+k)*ts+j] |= (v >> k & 1) << bit
++						}
++					}
++				}
++			}
++			copy(dest[elems*ts:], plain[elems*ts:])
++		default:
++			copy(dest, plain)
++		}
++	}
++	return out, nil
++}
++
+ // ---- zstd ---------------------------------------------------------------------------
+ 
+ // arrayUnzstd decodes zstd frames and checks the content checksum of each that has one.
