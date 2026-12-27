@@ -72,6 +72,7 @@ ents = [
  ("Bundles read in place, tar streams, online export (DF151)", "// 15m. Bundles read in place"),
  ("Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)", "// 15n. Portable archives"),
  ("Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)", "// 15n2. "),
+ ("Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)", "// 15n3. "),
  ("Portable snapshot bundles (`zeros3 bundle`)", "// 16b. Portable snapshot bundles"),
  ("Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)", "// 16c. Delta (thin) snapshot bundles"),
  ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)", "// 16d. Structured representations"),

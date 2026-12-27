@@ -384,7 +384,7 @@ member explains the format, the second is a reader that needs only Python.
 ```
 
 - **Not in it:** what buckets hold now and their versions, unless named by `-scope`
-  (below); multipart uploads, the journal, settings. `-all` takes existing snapshots.
+  (below, with the bucket's versioning and lifecycle rules); multipart uploads, the journal, other settings. `-all` takes existing snapshots.
 - **Smaller next time:** `-base 2027-01.tar` leaves out what that archive holds.
   The new file then needs it, and everything it was itself based on, for ever;
   `archive inspect` lists the IDs. Nothing opens while one is missing. Losing a
@@ -421,6 +421,27 @@ member explains the format, the second is a reader that needs only Python.
 - `repair` takes damaged copies, recovery files and pieces together, in any order.
 - `zs3recover.py`, written beside the first file, does the same with Python's standard library and says what the format is.
 
+### Media sets: an archive on offline media
+
+For disks or cartridges kept apart, `archive media` writes an archive as K+M media, one per directory. Any K are the archive, and
+each one alone lists it and plans any root, so a restore needs only the media that hold what it wants:
+
+```bash
+./zeros3 archive media -k 4 -m 2 -to /mnt/c1 -to /mnt/c2 -to /mnt/c3 -to /mnt/c4 -to /mnt/c5 -to /mnt/c6 -label 2027-01 2027-01.tar
+./zeros3 archive list /mnt/c5/2027-01.m04.tar                         # one medium: every root, and medium.json says which media hold each
+./zeros3 archive cat -snapshot ID -key etc/app.conf /mnt/c1/*.tar     # works if the content is on the media given, else names those that would do
+./zeros3 archive recall -plan -volume ID@3 /mnt/c1/*.tar              # what each medium gives, and a model of the time (tape, disk or MOUNT,SEEK,MBPS)
+./zeros3 archive recall -job ./r1 -volume ID@3 /mnt/c2/*.tar          # stages what that medium holds of it; again for each medium as it comes back
+./zeros3 archive recall -job ./r1 -lost 1 /mnt/c5/*.tar /mnt/c6/*.tar # medium 1 will not come: its part is rebuilt from the others
+./zeros3 archive import -store /srv/restored ./r1                      # the job, once complete, is read instead of the media
+./zeros3 archive repair -out 2027-01.tar /mnt/c[1-4]/*.tar            # the archive file again, byte for byte
+```
+
+- A medium is a tar: medium.json, the archive's bytes outside its content blocks (about 1% of an archive), the recovery piece of
+  `archive protect -to` unchanged, and the digest of every slice. Older builds and Python repair from the pieces taken out with tar.
+- Every slice staged or decoded is proven before it counts; a recall that breaks off is run again. The job holds only what the roots need.
+- Space: (K+M)/K of the archive, and on each medium its metadata and slice digests (at most 1.5 MiB). The model is a model, not a measurement.
+
 ### One owner's bucket or prefix, with its versions
 
 A scope is a bucket or a prefix of it. Its archive holds the objects, every retained
@@ -436,6 +457,9 @@ of one instant, and nothing of its neighbours.
 ./zeros3 archive cat -key team-a/report -version VERSION_ID a1.tar
 ```
 
+- **Settings:** the archive of a whole bucket also carries its versioning and lifecycle rules, and an import, offline or into a running
+  server, gives them to the bucket. One with either set needs the feature `settings`: builds before DF234 refuse it rather than
+  import a bucket that would behave otherwise. An owner's checkpoint keeps them too, and attach gives them back.
 - **Is it all there?** `state_sha256` is a digest of the scope's objects and versions.
   Two stores that give the same with `-plan` hold the same. An import compares it itself.
 - **Moving an owner** with a short stop: archive and import while clients go on, then

@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // df234Media writes an archive of x's roots and its K+M media; the store is then removed, so the media alone remain.
@@ -475,4 +476,80 @@ func TestDF234OwnerSettings(t *testing.T) {
 		t.Fatalf("%+v %v", r, err)
 	}
 	same("restored elsewhere", d, "papers")
+}
+
+// FuzzDF234Medium: a medium with any bytes changed, cut or extended is refused, or read as no more than it proves.
+func FuzzDF234Medium(f *testing.F) {
+	dir := f.TempDir()
+	s, err := OpenStore(filepath.Join(dir, "s"))
+	if err != nil {
+		f.Fatal(err)
+	}
+	s.CreateBucket("b")
+	want := map[string]string{}
+	for i := range 20 {
+		b := df156Noise(uint64(i), 3000+i*997)
+		s.PutObject("b", fmt.Sprint("k", i), b, "", nil)
+		want[fmt.Sprint("k", i)] = string(b)
+	}
+	entries, err := s.captureSnapshotEntries("b", "")
+	if err != nil {
+		f.Fatal(err)
+	}
+	snapID := newUUIDv7()
+	if err := s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snapID, CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}); err != nil {
+		f.Fatal(err)
+	}
+	roots, _ := s.archiveRoots()
+	var ab bytes.Buffer
+	if _, err := writeArchive(s, nil, roots, &ab, archiveOptions{codec: archRaw}); err != nil {
+		f.Fatal(err)
+	}
+	s.Close()
+	name := filepath.Join(dir, "a.tar")
+	os.WriteFile(name, ab.Bytes(), 0o644)
+	var dirs []string
+	for i := range 3 {
+		dirs = append(dirs, filepath.Join(dir, fmt.Sprint("d", i)))
+		os.Mkdir(dirs[i], 0o755)
+	}
+	st, err := writeMedia(name, 2, 1, dirs, "")
+	if err != nil {
+		f.Fatal(err)
+	}
+	orig, _ := os.ReadFile(st.Media[0])
+	f.Add(uint32(0), []byte("x"), false)
+	f.Add(uint32(700), []byte(`{"format":"zeros3-medium"}`), false)
+	f.Add(uint32(len(orig)-1024), []byte{1, 2, 3}, true)
+	f.Fuzz(func(t *testing.T, at uint32, b []byte, cut bool) {
+		m := slices.Clone(orig)
+		at %= uint32(len(m))
+		if cut {
+			m = m[:at]
+		} else {
+			copy(m[at:], b)
+		}
+		p := filepath.Join(t.TempDir(), "m.tar")
+		os.WriteFile(p, m, 0o644)
+		v, err := openBundles([]string{p, st.Media[1]}, false)
+		if err != nil {
+			return
+		}
+		defer closeBundles(v)
+		sv, err := v.SnapshotOpenView(snapID)
+		if err != nil {
+			return
+		}
+		defer sv.Close()
+		for i := range sv.d.Entries {
+			o, err := sv.open(&sv.d.Entries[i])
+			if err != nil {
+				continue
+			}
+			got, err := io.ReadAll(io.NewSectionReader(o, 0, o.Size))
+			if err == nil && string(got) != want[o.Key] {
+				t.Fatalf("%q read as other bytes", o.Key)
+			}
+		}
+	})
 }
