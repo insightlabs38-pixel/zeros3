@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeSparseSemanticCommit2148
+    regression_test.go:233: actual native sparse semantic root /tmp/zs-resume/studies/2146/plain name= logical=1359450 physical-cells=465 decoded=1359450 changed=21 page-count=21 node-visits=54 wall=84.070741ms root=3ec0d9042a259cc04c8b2846f31d35b4eb0907bd760ef890e4429e5f22512ff0
+    regression_test.go:233: actual native sparse semantic root /tmp/zs-resume/studies/2146/sharded name= logical=1359450 physical-cells=28 decoded=1359450 changed=21 page-count=21 node-visits=54 wall=86.319892ms root=3ec0d9042a259cc04c8b2846f31d35b4eb0907bd760ef890e4429e5f22512ff0
+    regression_test.go:233: actual native sparse semantic root /tmp/zs-resume/studies/2143/actual name=huge logical=68719476736 physical-cells=3 decoded=6144 changed=3 page-count=1048576 node-visits=170 wall=12.955797ms root=a261850318b7db79f5a775d1f30bf6a64c58cc6f078bdd2fbe81e01b69ad3ba3
+--- PASS: TestBacklogNativeSparseSemanticCommit2148 (1.45s)
+PASS
