@@ -1,0 +1,41 @@
+=== RUN   TestBacklogMergeWindowSensitivity2271
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/0-0
+    regression_test.go:365: actual latest arm=0 rep=0 exact bytes=49545210 entries=1600000 requests=4 state_bytes=73392512 peak_extra=271581472 alloc=340066696 wall=1.924081606s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/0-1
+    regression_test.go:365: actual latest arm=1 rep=0 exact bytes=49545210 entries=1600000 requests=28 state_bytes=73392512 peak_extra=251100120 alloc=359208744 wall=991.343592ms
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/0-2
+    regression_test.go:365: actual latest arm=2 rep=0 exact bytes=49545210 entries=1600000 requests=19 state_bytes=73392512 peak_extra=249242624 alloc=339214072 wall=1.738244429s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/0-3
+    regression_test.go:365: actual latest arm=3 rep=0 exact bytes=49545210 entries=1600000 requests=16 state_bytes=73392512 peak_extra=273018536 alloc=351803640 wall=886.862192ms
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/1-1
+    regression_test.go:365: actual latest arm=1 rep=1 exact bytes=49545210 entries=1600000 requests=28 state_bytes=73392512 peak_extra=262878464 alloc=369998800 wall=1.668571741s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/1-2
+    regression_test.go:365: actual latest arm=2 rep=1 exact bytes=49545210 entries=1600000 requests=19 state_bytes=73392512 peak_extra=241806024 alloc=345140912 wall=1.744549867s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/1-3
+    regression_test.go:365: actual latest arm=3 rep=1 exact bytes=49545210 entries=1600000 requests=16 state_bytes=73392512 peak_extra=255268944 alloc=351845984 wall=929.804914ms
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/1-0
+    regression_test.go:365: actual latest arm=0 rep=1 exact bytes=49545210 entries=1600000 requests=4 state_bytes=73392512 peak_extra=314765936 alloc=340612360 wall=1.339224284s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/2-2
+    regression_test.go:365: actual latest arm=2 rep=2 exact bytes=49545210 entries=1600000 requests=19 state_bytes=73392512 peak_extra=245796512 alloc=343548968 wall=891.662899ms
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/2-3
+    regression_test.go:365: actual latest arm=3 rep=2 exact bytes=49545210 entries=1600000 requests=16 state_bytes=73392512 peak_extra=253766208 alloc=349224936 wall=1.491806535s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/2-0
+    regression_test.go:365: actual latest arm=0 rep=2 exact bytes=49545210 entries=1600000 requests=4 state_bytes=73392512 peak_extra=242793080 alloc=339825424 wall=1.208167613s
+=== RUN   TestBacklogMergeWindowSensitivity2271/latest/2-1
+    regression_test.go:365: actual latest arm=1 rep=2 exact bytes=49545210 entries=1600000 requests=28 state_bytes=73392512 peak_extra=254174120 alloc=361669104 wall=960.47348ms
+--- PASS: TestBacklogMergeWindowSensitivity2271 (23.05s)
+    --- PASS: TestBacklogMergeWindowSensitivity2271/latest (21.32s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/0-0 (2.13s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/0-1 (1.15s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/0-2 (1.92s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/0-3 (1.05s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/1-1 (1.85s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/1-2 (1.94s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/1-3 (1.11s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/1-0 (1.52s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/2-2 (1.07s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/2-3 (1.71s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/2-0 (1.42s)
+        --- PASS: TestBacklogMergeWindowSensitivity2271/latest/2-1 (1.11s)
+PASS
