@@ -14,6 +14,7 @@ case "$1" in
     if [[ -f "$src/zeros3_astra_fanout_test.go" ]];then
       files=(zeros3.go zeros3_astra_fanout_test.go zeros3_astra_rolling_test.go)
       stamp=bx
+      if [[ $(git hash-object "$src/zeros3_astra_rolling_test.go") == $(tail -1 "$D/raw/bx2-source.txt") ]];then stamp=bx2;fi
     else
       files=(zeros3.go zeros3_astra_rolling_test.go)
       stamp=bv

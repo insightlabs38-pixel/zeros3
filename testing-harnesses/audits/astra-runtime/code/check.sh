@@ -3,6 +3,7 @@
 set -eu
 bin=$1
 case "$2" in
+ fanout-ownership) sel='^TestAstraRollingDecode$'; n=1;;
  fanout) sel='^(TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraRollingCredits|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=8;;
  fanout-race) sel='^(TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
  fanout-retired) sel='^(TestAstraRollingDecode|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
