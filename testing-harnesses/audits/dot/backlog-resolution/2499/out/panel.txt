@@ -1,0 +1,28 @@
+=== RUN   TestBacklogRecoveryOwnerInventory2499
+    regression_test.go:112: owners=0 arm=0 rep=0 wall=208.175µs alloc=46384
+    regression_test.go:112: owners=0 arm=1 rep=0 wall=8.082µs alloc=0
+    regression_test.go:112: owners=0 arm=1 rep=1 wall=5.639µs alloc=0
+    regression_test.go:112: owners=0 arm=0 rep=1 wall=155.415µs alloc=54600
+    regression_test.go:112: owners=0 arm=0 rep=2 wall=202.777µs alloc=46384
+    regression_test.go:112: owners=0 arm=1 rep=2 wall=4.847µs alloc=0
+    regression_test.go:112: owners=0 arm=1 rep=3 wall=4.728µs alloc=0
+    regression_test.go:112: owners=0 arm=0 rep=3 wall=184.669µs alloc=54600
+    regression_test.go:112: owners=32 arm=0 rep=0 wall=599.035µs alloc=440544
+    regression_test.go:112: owners=32 arm=1 rep=0 wall=122.996µs alloc=52920
+    regression_test.go:112: owners=32 arm=1 rep=1 wall=120.893µs alloc=52920
+    regression_test.go:112: owners=32 arm=0 rep=1 wall=556.04µs alloc=448760
+    regression_test.go:112: owners=32 arm=0 rep=2 wall=546.677µs alloc=448760
+    regression_test.go:112: owners=32 arm=1 rep=2 wall=106.501µs alloc=52920
+    regression_test.go:112: owners=32 arm=1 rep=3 wall=105.39µs alloc=52920
+    regression_test.go:112: owners=32 arm=0 rep=3 wall=586.347µs alloc=448760
+    regression_test.go:112: owners=128 arm=0 rep=0 wall=2.598729ms alloc=1713080
+    regression_test.go:112: owners=128 arm=1 rep=0 wall=499.385µs alloc=223480
+    regression_test.go:112: owners=128 arm=1 rep=1 wall=343.329µs alloc=223480
+    regression_test.go:112: owners=128 arm=0 rep=1 wall=1.909557ms alloc=1713080
+    regression_test.go:112: owners=128 arm=0 rep=2 wall=2.129138ms alloc=1704864
+    regression_test.go:112: owners=128 arm=1 rep=2 wall=337.56µs alloc=223480
+    regression_test.go:112: owners=128 arm=1 rep=3 wall=337.591µs alloc=223480
+    regression_test.go:112: owners=128 arm=0 rep=3 wall=1.686039ms alloc=1713080
+    regression_test.go:212: actual damaged owner omission stock=127, native refusal and repaired/reopened=128
+--- PASS: TestBacklogRecoveryOwnerInventory2499 (1.21s)
+PASS
