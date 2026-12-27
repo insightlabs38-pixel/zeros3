@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -201255,10 +201255,13 @@
+ 	// a volume's generation number with other content, so the graph must not take its old references for it
+ 	cache volCache
+ 
+-	published uint64              // counts generations of trees that got their names
+-	captured  map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
+-	expHeld   map[string][]string // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
+-	txns      rootTxns            // transactions that publish roots (section 16zx)
++	published  uint64              // counts generations of trees that got their names
++	captured   map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
++	expHeld    map[string][]string // by a capsule's generation: the generations it keeps from deletion (section 16zj6)
++	expScanned bool                // a complete holder inventory was observed at expScanAt
++	expScanAt  uint64
++
++	txns rootTxns // transactions that publish roots (section 16zx)
+ }
+ 
+ // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
+@@ -252258,7 +252261,7 @@
+ 					s.vols.captured = map[string][]string{}
+ 					s.vols.expHeld = map[string][]string{}
+ 				}
+-				if _, err := os.Lstat(s.rootPath(fileTreeKind, id, g)); err == nil { // removals wait for the lock
++				if _, err := os.Lstat(s.rootPath(fileTreeKind, id, g)); err == nil && s.vols.published == at { // removals wait for the lock; no stale publication cache
+ 					s.vols.captured[key] = l
+ 					if held != nil {
+ 						s.vols.expHeld[key] = held
+@@ -261833,14 +261836,46 @@
+ 
+ // expRemove removes generations unless a capsule holds them; except says which holders do not count (a series that
+ // goes as a whole, or the capsule that a prune removes).
++// expHeldEpoch certifies one complete holder inventory at an unchanged native
++// publication epoch. Removals delete cached holder records under vols.mu;
++// a native tree publication advances published, so it must refresh first.
++func (s *Store) expHeldEpoch() (uint64, error) {
++	for {
++		s.vols.mu.Lock()
++		if s.vols.expScanned && s.vols.expScanAt == s.vols.published {
++			at := s.vols.published
++			s.vols.mu.Unlock()
++			return at, nil
++		}
++		s.vols.mu.Unlock()
++		_, at, err := s.capturedRoots()
++		if err != nil {
++			return 0, err
++		}
++		s.vols.mu.Lock()
++		if s.vols.published == at {
++			s.vols.expScanned = true
++			s.vols.expScanAt = at
++			s.vols.mu.Unlock()
++			return at, nil
++		}
++		s.vols.mu.Unlock()
++	}
++}
++
+ func (s *Store) expRemove(k *rootKind, id string, gens []uint64, all bool, except func(holder string) bool) error {
+ 	again := errors.New("published since")
+ 	for {
+-		if _, _, err := s.capturedRoots(); err != nil {
++		at, err := s.expHeldEpoch()
++		if err != nil {
+ 			return err
+ 		}
++		fireTestHook("exp-remove-after-holder-scan")
+ 		s.vols.mu.Lock()
+-		at := s.vols.published
++		if s.vols.published != at {
++			s.vols.mu.Unlock()
++			continue
++		}
+ 		var held error
+ 		for holder, l := range s.vols.expHeld {
+ 			if except != nil && except(holder) {
+@@ -261856,7 +261891,7 @@
+ 		if held != nil {
+ 			return held
+ 		}
+-		err := s.removeRootsIf(k, id, gens, all, func() error {
++		err = s.removeRootsIf(k, id, gens, all, func() error {
+ 			if s.vols.published != at {
+ 				return again
+ 			}

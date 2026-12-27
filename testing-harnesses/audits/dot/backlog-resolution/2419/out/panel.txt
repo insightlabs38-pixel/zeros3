@@ -1,0 +1,7 @@
+=== RUN   TestBacklogRemoteUnnamedRecovery2419
+    regression_test.go:191: native rooted=false exact_pack=197702d951c453057ccd0b57433c1625c745f84ff2d8032ae7db81f9f8cec0ee object_bytes=131288 reconstructed_sidecar=430 read_index=368
+    regression_test.go:191: native rooted=true exact_pack=bb43349be41119154bd472c7b6f787e3a7d0e7e33c5e089a33987a6f1ea205e6 object_bytes=131288 reconstructed_sidecar=430 read_index=368
+    regression_test.go:206: bundle=false actual_packs=2 repaired_single_sidecars=2 signed_full_object_bytes=262576 native_reopened_records=4
+    regression_test.go:206: bundle=true actual_packs=8 repaired_single_sidecars=0 signed_full_object_bytes=0 native_reopened_records=16
+--- PASS: TestBacklogRemoteUnnamedRecovery2419 (0.60s)
+PASS
