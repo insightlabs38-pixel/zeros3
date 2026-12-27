@@ -1,0 +1,1 @@
+Corrected wrapper build succeeded; launcher selected nonexistent TestBacklogNativeOCISpool2268, guard correctly refused qualification125 because no tests executed. Exact test is TestBacklogNativeOCISpoolDiffID2268. Source and patch unchanged, preserve no-tests receipt; retry distinct output.

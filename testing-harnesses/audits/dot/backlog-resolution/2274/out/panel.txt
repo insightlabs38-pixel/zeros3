@@ -1,0 +1,42 @@
+=== RUN   TestBacklogCARWholeHandoff2274
+=== RUN   TestBacklogCARWholeHandoff2274/0
+    regression_test.go:193: kind=0 rep=0 threshold=0 bytes=128747 calls=73 physical=127104 chunks=72 alloc=575728 wall=636.281µs
+    regression_test.go:193: kind=0 rep=0 threshold=32768 bytes=128747 calls=73 physical=127104 chunks=72 alloc=574952 wall=613.367µs
+    regression_test.go:193: kind=0 rep=0 threshold=131072 bytes=128747 calls=73 physical=127104 chunks=72 alloc=304616 wall=318.481µs
+    regression_test.go:193: kind=0 rep=1 threshold=32768 bytes=128747 calls=73 physical=127104 chunks=72 alloc=304616 wall=261.275µs
+    regression_test.go:193: kind=0 rep=1 threshold=131072 bytes=128747 calls=73 physical=127104 chunks=72 alloc=574952 wall=1.395708ms
+    regression_test.go:193: kind=0 rep=1 threshold=0 bytes=128747 calls=73 physical=127104 chunks=72 alloc=304616 wall=248.856µs
+    regression_test.go:193: kind=0 rep=2 threshold=131072 bytes=128747 calls=73 physical=127104 chunks=72 alloc=304616 wall=257.689µs
+    regression_test.go:193: kind=0 rep=2 threshold=0 bytes=128747 calls=73 physical=127104 chunks=72 alloc=574952 wall=423.55µs
+    regression_test.go:193: kind=0 rep=2 threshold=32768 bytes=128747 calls=73 physical=127104 chunks=72 alloc=304616 wall=307.184µs
+=== RUN   TestBacklogCARWholeHandoff2274/1
+    regression_test.go:193: kind=1 rep=0 threshold=0 bytes=11012915 calls=73 physical=11011200 chunks=72 alloc=26779792 wall=30.187281ms
+    regression_test.go:193: kind=1 rep=0 threshold=32768 bytes=11012915 calls=145 physical=11011200 chunks=72 alloc=26262920 wall=43.205441ms
+    regression_test.go:193: kind=1 rep=0 threshold=131072 bytes=11012915 calls=121 physical=11011200 chunks=72 alloc=26336648 wall=30.555802ms
+    regression_test.go:193: kind=1 rep=1 threshold=32768 bytes=11012915 calls=145 physical=11011200 chunks=72 alloc=26262920 wall=870.490409ms
+    regression_test.go:193: kind=1 rep=1 threshold=131072 bytes=11012915 calls=121 physical=11011200 chunks=72 alloc=22142344 wall=96.341643ms
+    regression_test.go:193: kind=1 rep=1 threshold=0 bytes=11012915 calls=73 physical=11011200 chunks=72 alloc=22584712 wall=18.212704ms
+    regression_test.go:193: kind=1 rep=2 threshold=131072 bytes=11012915 calls=121 physical=11011200 chunks=72 alloc=26336648 wall=22.293344ms
+    regression_test.go:193: kind=1 rep=2 threshold=0 bytes=11012915 calls=73 physical=11011200 chunks=72 alloc=26779016 wall=27.296673ms
+    regression_test.go:193: kind=1 rep=2 threshold=32768 bytes=11012915 calls=145 physical=11011200 chunks=72 alloc=26262920 wall=25.111612ms
+    regression_test.go:261: actual HTTP cancelled limit=0 write_result=write tcp 127.0.0.1:46149->127.0.0.1:50540: write: broken pipe
+    regression_test.go:261: actual HTTP cancelled limit=32768 write_result=write tcp 127.0.0.1:46149->127.0.0.1:50546: write: connection reset by peer
+    regression_test.go:261: actual HTTP cancelled limit=131072 write_result=write tcp 127.0.0.1:46149->127.0.0.1:50550: write: connection reset by peer
+=== RUN   TestBacklogCARWholeHandoff2274/2
+    regression_test.go:193: kind=2 rep=0 threshold=0 bytes=5977193 calls=78 physical=5975424 chunks=72 alloc=16539296 wall=12.164172ms
+    regression_test.go:193: kind=2 rep=0 threshold=32768 bytes=5977193 calls=114 physical=5975424 chunks=72 alloc=16194456 wall=15.532386ms
+    regression_test.go:193: kind=2 rep=0 threshold=131072 bytes=5977193 calls=96 physical=5975424 chunks=72 alloc=16268184 wall=36.338517ms
+    regression_test.go:193: kind=2 rep=1 threshold=32768 bytes=5977193 calls=114 physical=5975424 chunks=72 alloc=12000152 wall=10.450188ms
+    regression_test.go:193: kind=2 rep=1 threshold=131072 bytes=5977193 calls=96 physical=5975424 chunks=72 alloc=16268184 wall=14.468208ms
+    regression_test.go:193: kind=2 rep=1 threshold=0 bytes=5977193 calls=78 physical=5975424 chunks=72 alloc=16538520 wall=11.869762ms
+    regression_test.go:193: kind=2 rep=2 threshold=131072 bytes=5977193 calls=96 physical=5975424 chunks=72 alloc=12073880 wall=10.011164ms
+    regression_test.go:193: kind=2 rep=2 threshold=0 bytes=5977193 calls=78 physical=5975424 chunks=72 alloc=16538520 wall=10.133288ms
+    regression_test.go:193: kind=2 rep=2 threshold=32768 bytes=5977193 calls=114 physical=5975424 chunks=72 alloc=16194456 wall=11.650652ms
+    regression_test.go:261: actual HTTP cancelled limit=0 write_result=write tcp 127.0.0.1:45775->127.0.0.1:53968: write: connection reset by peer
+    regression_test.go:261: actual HTTP cancelled limit=32768 write_result=write tcp 127.0.0.1:45775->127.0.0.1:53984: write: connection reset by peer
+    regression_test.go:261: actual HTTP cancelled limit=131072 write_result=write tcp 127.0.0.1:45775->127.0.0.1:53990: write: connection reset by peer
+--- PASS: TestBacklogCARWholeHandoff2274 (2.37s)
+    --- PASS: TestBacklogCARWholeHandoff2274/0 (0.05s)
+    --- PASS: TestBacklogCARWholeHandoff2274/1 (1.82s)
+    --- PASS: TestBacklogCARWholeHandoff2274/2 (0.46s)
+PASS
