@@ -16,7 +16,10 @@ func TestDF219GroupCheckpoint(t *testing.T) {
 	x := df219New(t, t.TempDir())
 	a := x.take(t, "", "")
 	p := df219Part(t, a, "ckpt")
-	mustOK(t, func() error { _, err := x.s.CheckpointSave(x.state.layout(t, x.host, 7), x.ckpt, 0, nil, false, false); return err }())
+	mustOK(t, func() error {
+		_, err := x.s.CheckpointSave(x.state.layout(t, x.host, 7), x.ckpt, 0, nil, false, false)
+		return err
+	}())
 	c, err := x.s.CheckpointOpen(p.Tree, p.Generation) // the capsule's generation, no longer the head
 	mustOK(t, err)
 	defer c.Close()
