@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCausalWorkspaceRollback2445
+=== RUN   TestBacklogCausalWorkspaceRollback2445/64
+    regression_test.go:303: actual_calls=64 selected=19 retained=45 baseline_suffix_removed=64 selected_paths=16 surviving_files=37 preview_wall=3.533077ms publish_wall=4.323992ms allocated_preview_delta=16384 allocated_publish_delta=8192
+=== RUN   TestBacklogCausalWorkspaceRollback2445/256
+    regression_test.go:303: actual_calls=256 selected=67 retained=189 baseline_suffix_removed=256 selected_paths=52 surviving_files=145 preview_wall=9.486289ms publish_wall=10.194187ms allocated_preview_delta=20480 allocated_publish_delta=12288
+--- PASS: TestBacklogCausalWorkspaceRollback2445 (0.86s)
+    --- PASS: TestBacklogCausalWorkspaceRollback2445/64 (0.18s)
+    --- PASS: TestBacklogCausalWorkspaceRollback2445/256 (0.66s)
+PASS

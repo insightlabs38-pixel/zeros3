@@ -5276,3 +5276,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 19:32 UTC: 9aae7b07 verified5/5 paths2448 lineage source/driver1934. Count529. Connector separate verification continues correct owner and exact blobs; immediate in-cell read remains inconsistent, verify separately without repeated push. Retry2423 actual normal0 negative membership media ordering now held. 2444 actual native normal0 all seven capsule provenance scenarios, producer0/race pending. User last19:31 count529. No cumulative.
 
 2026-12-27 19:34 UTC: 3cc6e604 verified6 paths2423 negative media geometry result, distinct split connector publication/readback now works. Count529. Native2444 all0 final6315dc8b SHA82d8d87f #530 pending. User last19:31 count529. No cumulative.
+
+2026-12-27 19:38 UTC: 77a34533 verified15 paths native #530 provenance reporting all0. Count530. 2445 actual causal reference0,2446 actual small generated workspace0 held adverse allocated/wall,2447 actual four crash cuts0. 2449 telemetry action holdout and2450 alias boundary source/driver1940 queued. User last19:31 count529. No cumulative.

@@ -1,0 +1,8 @@
+=== RUN   TestBacklogAtomicContinuationRecord2447
+    regression_test.go:168: actual_cut=root-txn-staged last_durable_step=3 workspace_and_semantic_history_exact=true process_not_durable=true external_not_restored=true
+2026/12/27 14:37:08 zeros3: completed a transaction: 2 of its 2 generations were not in place
+    regression_test.go:168: actual_cut=root-txn-decided last_durable_step=4 workspace_and_semantic_history_exact=true process_not_durable=true external_not_restored=true
+    regression_test.go:168: actual_cut=root-txn-installed last_durable_step=4 workspace_and_semantic_history_exact=true process_not_durable=true external_not_restored=true
+    regression_test.go:168: actual_cut=root-txn-synced last_durable_step=4 workspace_and_semantic_history_exact=true process_not_durable=true external_not_restored=true
+--- PASS: TestBacklogAtomicContinuationRecord2447 (1.06s)
+PASS
