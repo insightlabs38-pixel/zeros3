@@ -1,0 +1,292 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -195081,6 +195081,141 @@
+ }
+ 
+ // protectCapture reads everything a generation covers but the packs, in the order the section comment gives.
++// captureOwnerClosure adds ordinary verified loose-chunk copies of the exact
++// owner-head closure already named by this distributed capture. These copies
++// are optional physical replicas, never another source of ownership authority.
++// The root bytes must match the capture's immutable file-piece declaration.
++func (s *Store) captureOwnerClosure(c *protCapture) error {
++	if c.cfg.local() || c.remote {
++		return nil
++	}
++	type capturedHead struct {
++		gen uint64
++		ent *protMetaEnt
++	}
++	heads := map[string]capturedHead{}
++	for i := range c.ents {
++		ent := &c.ents[i]
++		if ent.kind != protEntFile {
++			continue
++		}
++		top, rest, ok := strings.Cut(ent.path, "/")
++		if !ok || top != fileTreesDir {
++			continue
++		}
++		id, name, ok := strings.Cut(rest, "/")
++		if !ok || !isOwnerID(id) {
++			continue
++		}
++		hexgen, ok := strings.CutSuffix(name, fileTreeKind.ext)
++		gen, e := strconv.ParseUint(hexgen, 16, 64)
++		if !ok || e != nil || len(hexgen) != 16 || gen == 0 {
++			continue
++		}
++		if gen > heads[id].gen {
++			heads[id] = capturedHead{gen, ent}
++		}
++	}
++	if len(heads) == 0 {
++		return nil
++	}
++	// If the ordinary free-space check does not permit another metadata pack,
++	// leave the existing generation capture path alone rather than mandate
++	// this additional physical copy. An actual write error remains fatal.
++	if err := s.space.spare(tierTmpDir(s.root, tierHot), protMetaRoom, 1); err != nil {
++		return nil
++	}
++	defer s.beginRead()()
++	want := map[string]bundleChunkDesc{}
++	for _, id := range slices.Sorted(maps.Keys(heads)) {
++		if err := c.ctx.Err(); err != nil {
++			return err
++		}
++		head := heads[id]
++		raw, err := s.readRootFile(fileTreeKind, id, head.gen)
++		if err != nil || !protectedCapturedFileMatches(head.ent, raw) {
++			continue
++		}
++		r, err := parseFileTreeRoot(raw)
++		if err != nil || r.Tree != id || r.Gen != head.gen {
++			continue
++		}
++		// Acquire a native generation reader, compare its exact commitment,
++		// and retain the source while enumerating the closure.
++		rd, err := s.FileTreeOpenReader(id, head.gen)
++		if err != nil {
++			continue
++		}
++		if rd.root.commit != r.commit {
++			rd.Close()
++			continue
++		}
++		needs, err := s.ftNeeds(rd.root, nil)
++		rd.Close()
++		if err != nil {
++			continue
++		}
++		for _, n := range needs {
++			path := protChunkRel(n.sha)
++			if old, ok := want[path]; ok && old.length != n.length {
++				return errProtMetaDamaged
++			}
++			want[path] = n
++		}
++	}
++	// Existing captured loose copies already prove the same content. Do not
++	// add a duplicate table path even if the physical store moved meanwhile.
++	for i := range c.ents {
++		delete(want, c.ents[i].path)
++	}
++	for _, path := range slices.Sorted(maps.Keys(want)) {
++		if err := c.ctx.Err(); err != nil {
++			return err
++		}
++		ref := want[path]
++		ent := protMetaEnt{path: path, kind: protEntFile, size: int64(ref.length), mode: 0600}
++		if old := c.old[path]; old != nil && old.kind == protEntFile && old.size == ent.size && old.covered() == ent.size && c.reusable(old.rows) {
++			ent.rows = old.rows
++		} else {
++			data, err := s.casRead(ref.sha)
++			if err != nil || int64(len(data)) != ent.size || sha256.Sum256(data) != ref.sha {
++				continue
++			}
++			c.rep.ReadBytes += int64(len(data))
++			for i := 0; i < len(data); i += protMetaPiece {
++				row, err := c.put(data[i:min(len(data), i+protMetaPiece)])
++				if err != nil {
++					return err
++				}
++				ent.rows = append(ent.rows, row)
++			}
++		}
++		c.ents = append(c.ents, ent)
++	}
++	return nil
++}
++func protectedCapturedFileMatches(ent *protMetaEnt, b []byte) bool {
++	if ent == nil || int64(len(b)) != ent.size || ent.covered() != ent.size {
++		return false
++	}
++	var pos int64
++	for _, row := range ent.rows {
++		if row.n < 0 || row.n > ent.size-pos {
++			return false
++		}
++		part := b[pos : pos+row.n]
++		if row.pack == 0 {
++			if !allZero(part) {
++				return false
++			}
++		} else if sha256.Sum256(part) != row.sum {
++			return false
++		}
++		pos += row.n
++	}
++	return pos == ent.size
++}
++
+ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
+ 	names, err := os.ReadDir(s.root)
+ 	if err != nil {
+@@ -195158,6 +195293,9 @@
+ 			}
+ 		}
+ 	}
++	if err := s.captureOwnerClosure(c); err != nil {
++		return nil, err
++	}
+ 	return cut, nil
+ }
+ 
+@@ -285613,6 +285751,101 @@
+ // of the newest distributed generation. The scratch directory is deliberately
+ // not a recovered store and is never published. Ordinary recovery still
+ // reconstructs and deeply verifies the actual protected bodies.
++// protectedPlanOwnerCopies reads only the exact captured loose copies named
++// by the owner head. It never opens a live source or claims other data is
++// available; older generations lacking copies retain an explicit refusal.
++func protectedPlanOwnerCopies(ctx context.Context, m *mendSource, root string, heads []*FileTreeRoot) error {
++	seen := map[[32]byte]int64{}
++	walked := map[[32]byte]bool{}
++	get := func(sum [32]byte, n int64) ([]byte, error) {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		rel := protChunkRel(sum)
++		ent := m.at(rel)
++		if ent == nil || ent.size != n || ent.covered() != n {
++			return nil, recErr("protected metadata cannot independently read owner records: missing captured chunk %x", sum)
++		}
++		b, err := m.bytes(ent)
++		if err != nil {
++			return nil, err
++		}
++		if int64(len(b)) != n || sha256.Sum256(b) != sum {
++			return nil, recErr("protected owner metadata chunk differs")
++		}
++		path := filepath.Join(root, rel)
++		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++			return nil, err
++		}
++		if err := os.WriteFile(path, b, 0600); err != nil {
++			return nil, err
++		}
++		seen[sum] = n
++		return b, nil
++	}
++	var node func(volRef) error
++	node = func(ref volRef) error {
++		if walked[ref.sum] {
++			if seen[ref.sum] != int64(ref.n) {
++				return recErr("contradictory owner node length")
++			}
++			return nil
++		}
++		walked[ref.sum] = true
++		b, err := get(ref.sum, int64(ref.n))
++		if err != nil {
++			return err
++		}
++		x, err := ftTreeMap.parse(b, ref.level)
++		if err != nil {
++			return err
++		}
++		if ref.level != 0 && ref.level != volRunLevel {
++			for _, kid := range x.kids {
++				if err := node(kid); err != nil {
++					return err
++				}
++			}
++			return nil
++		}
++		for i, v := range x.vals {
++			k := x.keys[i]
++			if len(v) == 0 || k[8] != ftKindExtent || v[0] == ftInline {
++				continue
++			}
++			ext, err := ftDecodeExtent(k, v)
++			if err != nil {
++				return err
++			}
++			var failure error
++			ext.chunks(func(sum [32]byte, n int64) {
++				if failure != nil {
++					return
++				}
++				if old, ok := seen[sum]; ok {
++					if old != n {
++						failure = recErr("contradictory owner extent length")
++					}
++					return
++				}
++				_, failure = get(sum, n)
++			})
++			if failure != nil {
++				return failure
++			}
++		}
++		return nil
++	}
++	for _, r := range heads {
++		for _, ref := range r.refs() {
++			if err := node(ref); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}
++
+ func makeProtectedRecoveryPlan(ctx context.Context, domains []string, set string) (*RecoveryPlan, error) {
+ 	if len(domains) == 0 {
+ 		return nil, recErr("give the protected source domains")
+@@ -285707,6 +285940,35 @@
+ 	if err != nil {
+ 		return nil, recErr("protected metadata cannot open independently: %v", err)
+ 	}
++	ids, err := s.rootIDs(fileTreeKind)
++	if err != nil {
++		s.Close()
++		return nil, err
++	}
++	var heads []*FileTreeRoot
++	for _, id := range ids {
++		if !isOwnerID(id) {
++			continue
++		}
++		root, err := s.FileTreeRootAt(id, 0)
++		if err != nil {
++			s.Close()
++			return nil, err
++		}
++		heads = append(heads, root)
++	}
++	if len(heads) > 0 {
++		if err := s.Close(); err != nil {
++			return nil, err
++		}
++		if err := protectedPlanOwnerCopies(ctx, m, stage, heads); err != nil {
++			return nil, err
++		}
++		s, err = OpenStoreShared(stage)
++		if err != nil {
++			return nil, recErr("protected owner metadata cannot open independently: %v", err)
++		}
++	}
+ 	p, err := s.recoveryState()
+ 	if err == nil {
+ 		// Unlike the ordinary advisory listing, a generation-bound declaration

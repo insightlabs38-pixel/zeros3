@@ -1,0 +1,82 @@
+// captureOwnerClosure adds ordinary verified loose-chunk copies of the exact
+// owner-head closure already named by this distributed capture. These copies
+// are optional physical replicas, never another source of ownership authority.
+// The root bytes must match the capture's immutable file-piece declaration.
+func (s *Store) captureOwnerClosure(c *protCapture) error {
+    if c.cfg.local()||c.remote{return nil}
+    type capturedHead struct{gen uint64; ent *protMetaEnt}
+    heads:=map[string]capturedHead{}
+    for i:=range c.ents{
+        ent:=&c.ents[i]
+        if ent.kind!=protEntFile{continue}
+        top,rest,ok:=strings.Cut(ent.path,"/")
+        if !ok||top!=fileTreesDir{continue}
+        id,name,ok:=strings.Cut(rest,"/")
+        if !ok||!isOwnerID(id){continue}
+        hexgen,ok:=strings.CutSuffix(name,fileTreeKind.ext)
+        gen,e:=strconv.ParseUint(hexgen,16,64)
+        if !ok||e!=nil||len(hexgen)!=16||gen==0{continue}
+        if gen>heads[id].gen{heads[id]=capturedHead{gen,ent}}
+    }
+    if len(heads)==0{return nil}
+    // If the ordinary free-space check does not permit another metadata pack,
+    // leave the existing generation capture path alone rather than mandate
+    // this additional physical copy. An actual write error remains fatal.
+    if err:=s.space.spare(tierTmpDir(s.root,tierHot),protMetaRoom,1);err!=nil{return nil}
+    defer s.beginRead()()
+    want:=map[string]bundleChunkDesc{}
+    for _,id:=range slices.Sorted(maps.Keys(heads)){
+        if err:=c.ctx.Err();err!=nil{return err}
+        head:=heads[id]
+        raw,err:=s.readRootFile(fileTreeKind,id,head.gen)
+        if err!=nil||!protectedCapturedFileMatches(head.ent,raw){continue}
+        r,err:=parseFileTreeRoot(raw)
+        if err!=nil||r.Tree!=id||r.Gen!=head.gen{continue}
+        // Acquire a native generation reader, compare its exact commitment,
+        // and retain the source while enumerating the closure.
+        rd,err:=s.FileTreeOpenReader(id,head.gen)
+        if err!=nil{continue}
+        if rd.root.commit!=r.commit {rd.Close();continue}
+        needs,err:=s.ftNeeds(rd.root,nil)
+        rd.Close()
+        if err!=nil{continue}
+        for _,n:=range needs{
+            path:=protChunkRel(n.sha)
+            if old,ok:=want[path];ok&&old.length!=n.length{return errProtMetaDamaged}
+            want[path]=n
+        }
+    }
+    // Existing captured loose copies already prove the same content. Do not
+    // add a duplicate table path even if the physical store moved meanwhile.
+    for i:=range c.ents{delete(want,c.ents[i].path)}
+    for _,path:=range slices.Sorted(maps.Keys(want)){
+        if err:=c.ctx.Err();err!=nil{return err}
+        ref:=want[path]
+        ent:=protMetaEnt{path:path,kind:protEntFile,size:int64(ref.length),mode:0600}
+        if old:=c.old[path];old!=nil&&old.kind==protEntFile&&old.size==ent.size&&old.covered()==ent.size&&c.reusable(old.rows){
+            ent.rows=old.rows
+        }else{
+            data,err:=s.casRead(ref.sha)
+            if err!=nil||int64(len(data))!=ent.size||sha256.Sum256(data)!=ref.sha{continue}
+            c.rep.ReadBytes+=int64(len(data))
+            for i:=0;i<len(data);i+=protMetaPiece{
+                row,err:=c.put(data[i:min(len(data),i+protMetaPiece)])
+                if err!=nil{return err}
+                ent.rows=append(ent.rows,row)
+            }
+        }
+        c.ents=append(c.ents,ent)
+    }
+    return nil
+}
+func protectedCapturedFileMatches(ent *protMetaEnt, b []byte)bool{
+    if ent==nil||int64(len(b))!=ent.size||ent.covered()!=ent.size{return false}
+    var pos int64
+    for _,row:=range ent.rows{
+        if row.n<0||row.n>ent.size-pos{return false}
+        part:=b[pos:pos+row.n]
+        if row.pack==0{if !allZero(part){return false}}else if sha256.Sum256(part)!=row.sum{return false}
+        pos+=row.n
+    }
+    return pos==ent.size
+}

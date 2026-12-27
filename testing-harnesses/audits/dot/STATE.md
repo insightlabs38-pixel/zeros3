@@ -5366,3 +5366,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 21:39 UTC: 1abf3e8d verified17 paths2481/2482 actual and2486 source/driver2143. Native2483 all0 finalbdb95283 #543 pending verification; 2487 actual broader exact single-dependency scope holdout/driver2148 queued. User/Activity21:25 count542. No cumulative.
 
 2026-12-27 21:42 UTC: 2a26506e verified18 paths #543 native scoped class and2487 source. Actual2485 HC bound0,2486 copy economics0,2487 supplemental0,2436 lazy vector0 held;2488 source/driver2153 queued. Count543. User/Activity21:25 count542. No cumulative.
+
+2026-12-27 21:44 UTC: 347ce28e verified33 paths2485/2486/2487/2436 and2488 source. #543 normal/race/producer/replay0 and supplemental2487 verified. Native2489 exact single dependency2478, actual captured owner closure copies and planner/driver2158 queued. User/Activity21:44 count543. Retry2437 normal0; remaining2438/2439/2417 and2488 pending. No cumulative.

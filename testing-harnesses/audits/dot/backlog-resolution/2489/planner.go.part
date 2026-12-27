@@ -1,0 +1,47 @@
+// protectedPlanOwnerCopies reads only the exact captured loose copies named
+// by the owner head. It never opens a live source or claims other data is
+// available; older generations lacking copies retain an explicit refusal.
+func protectedPlanOwnerCopies(ctx context.Context, m *mendSource, root string, heads []*FileTreeRoot) error {
+    seen:=map[[32]byte]int64{}
+    walked:=map[[32]byte]bool{}
+    get:=func(sum [32]byte,n int64)([]byte,error){
+        if err:=ctx.Err();err!=nil{return nil,err}
+        rel:=protChunkRel(sum)
+        ent:=m.at(rel)
+        if ent==nil||ent.size!=n||ent.covered()!=n{return nil,recErr("protected metadata cannot independently read owner records: missing captured chunk %x",sum)}
+        b,err:=m.bytes(ent)
+        if err!=nil{return nil,err}
+        if int64(len(b))!=n||sha256.Sum256(b)!=sum{return nil,recErr("protected owner metadata chunk differs")}
+        path:=filepath.Join(root,rel)
+        if err:=os.MkdirAll(filepath.Dir(path),0700);err!=nil{return nil,err}
+        if err:=os.WriteFile(path,b,0600);err!=nil{return nil,err}
+        seen[sum]=n
+        return b,nil
+    }
+    var node func(volRef)error
+    node=func(ref volRef)error{
+        if walked[ref.sum]{if seen[ref.sum]!=int64(ref.n){return recErr("contradictory owner node length")};return nil}
+        walked[ref.sum]=true
+        b,err:=get(ref.sum,int64(ref.n));if err!=nil{return err}
+        x,err:=ftTreeMap.parse(b,ref.level);if err!=nil{return err}
+        if ref.level!=0&&ref.level!=volRunLevel{
+            for _,kid:=range x.kids{if err:=node(kid);err!=nil{return err}}
+            return nil
+        }
+        for i,v:=range x.vals{
+            k:=x.keys[i]
+            if len(v)==0||k[8]!=ftKindExtent||v[0]==ftInline{continue}
+            ext,err:=ftDecodeExtent(k,v);if err!=nil{return err}
+            var failure error
+            ext.chunks(func(sum [32]byte,n int64){
+                if failure!=nil{return}
+                if old,ok:=seen[sum];ok{if old!=n{failure=recErr("contradictory owner extent length")};return}
+                _,failure=get(sum,n)
+            })
+            if failure!=nil{return failure}
+        }
+        return nil
+    }
+    for _,r:=range heads{for _,ref:=range r.refs(){if err:=node(ref);err!=nil{return err}}}
+    return nil
+}
