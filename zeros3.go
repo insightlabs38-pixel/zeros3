@@ -54253,8 +54253,23 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	newSnaps := map[string]graphSnap{}
 	seen := map[string]bool{}
 	sroots := g.sroots
+	// DF225: an explicit pass's graph counts the snapshots its scan listed. One published since is new at the next
+	// mark; one removed since stays counted until then. Its scan and this listing may differ in nothing else.
+	cut := mk.snaps
+	if scan == nil {
+		cut = nil
+	}
+	listed := map[string]bool{}
 	for i := range snaps {
 		ce := &snaps[i]
+		listed[ce.id] = true
+		if cut != nil {
+			m, ok := cut[ce.id]
+			if !ok {
+				continue
+			}
+			concurrent = concurrent || m.fp != ce.memo.fp // replaced in between: the scan read another file
+		}
 		res.SnapshotRootCount += ce.memo.summary.ObjectCount
 		if g.leaves && ce.memo.cat != nil {
 			continue // counted with the volumes' roots, below
@@ -54280,9 +54295,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			d.root(sum, se.ManifestUUID, 1, g.rootTier(scopeSnapshot, sn.SourceBucket, se.Key))
 		}
 	}
+	for id, m := range cut {
+		if _, had := g.snaps[id]; !listed[id] && !had && !(m.cat && g.leaves) {
+			concurrent = true // the scan counted a snapshot that was gone before the graph could read it
+		}
+	}
 	var dropped []string
 	for id, gs := range g.snaps {
-		if seen[id] {
+		if _, scanned := cut[id]; seen[id] || scanned && !listed[id] {
 			continue
 		}
 		if !gs.kept {
@@ -56432,6 +56452,15 @@ type maintMark struct {
 	trees map[[32]byte]listRef
 	// vols: the volume roots a full scan of this mark read, taken after the writer grace period (DF140).
 	vols *volCapture
+	// snaps (DF225): the snapshots a full scan of this mark listed, by fingerprint. The live graph's audit of the
+	// same pass counts these, not those published or removed after the scan listed them.
+	snaps map[string]markSnap
+}
+
+// markSnap is a snapshot as a mark's scan listed it (DF225).
+type markSnap struct {
+	fp  [32]byte
+	cat bool // a catalog (DF182), whose roots come with the volumes'
 }
 
 func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
@@ -56547,6 +56576,15 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		validSnaps, snapIssues = s.scanSnapshots()
 	} else {
 		snapSets, snapIssues = s.scanSnapshotRoots()
+	}
+	if o.mark != nil {
+		o.mark.snaps = make(map[string]markSnap, len(snapSets)+len(validSnaps))
+		for i := range snapSets {
+			o.mark.snaps[snapSets[i].id] = markSnap{snapSets[i].fp, snapSets[i].cat != nil}
+		}
+		for i := range validSnaps {
+			o.mark.snaps[validSnaps[i].SnapshotID] = markSnap{fp: graphSnapPrint(&validSnaps[i])}
+		}
 	}
 	// The history's view is taken here, after the snapshots were read.
 	hist, releaseHist := (*nsView[[]*historyVersionEntry])(nil), func() {}
@@ -66245,6 +66283,7 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, tg *ti
 			s.graphDrop()
 			return rr, err
 		}
+		fireTestHook("graph audit")
 		g, why := s.graphMark(ep, mk, rep, &rr)
 		if why == "" && tg != nil && rep.GraphAudit == "" {
 			why = graphAuditTiers(s.graph, g.tierTr, tg)
