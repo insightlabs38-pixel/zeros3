@@ -1,0 +1,1150 @@
+{
+  "producer": "0.6.0",
+  "pyarrow": "25.0.1",
+  "tables": {
+    "cow": {
+      "archive": {
+        "bytes": 219572,
+        "sha256": "4795bbba8ef3b6a8364723b5acafa8d06fd46901365e6cd8494ae17b31f75796"
+      },
+      "captured_archive": {
+        "bytes": 191807,
+        "logical_file_bytes": 4216726,
+        "paths": 331,
+        "sha256": "e03ff77688b12f7c4e7df9e7180fd6be550574b82435cf4194077df2b51e9014",
+        "unique_blob_bytes": 1251369,
+        "unique_blobs": 85
+      },
+      "completed": [
+        {
+          "action": "commit",
+          "requested": "20261226222022426",
+          "state": ""
+        },
+        {
+          "action": "commit",
+          "requested": "20261226222022496",
+          "state": ""
+        },
+        {
+          "action": "commit",
+          "requested": "20261226222022596",
+          "state": ""
+        },
+        {
+          "action": "commit",
+          "requested": "20261226222022763",
+          "state": ""
+        }
+      ],
+      "metadata_bytes": 1371343,
+      "metadata_files": 104,
+      "phases": [
+        {
+          "captured_equal": true,
+          "completion": "20261226222022449",
+          "files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8900,
+              "kind": "base",
+              "sha256": "cc9c7d14c2ea8d5148917fd37a606c6004e91612fc963dd87c438a7175820f9b"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8900,
+              "kind": "base",
+              "sha256": "cc9c7d14c2ea8d5148917fd37a606c6004e91612fc963dd87c438a7175820f9b"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            }
+          ],
+          "name": "append1",
+          "physical_drift": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222022426",
+          "restore_equal": true,
+          "restore_rows": 170,
+          "row_count": 170,
+          "row_sha256": "4c78358f2dd44dd3aff3e4573c9698bb7f13970d970d2633ac7ae7a8609da6f4",
+          "slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222022528",
+          "files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8900,
+              "kind": "base",
+              "sha256": "cc9c7d14c2ea8d5148917fd37a606c6004e91612fc963dd87c438a7175820f9b"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            },
+            "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "d7ccbd294c03d1a7bdfdddc32396859cbaafa735cee389e8506db9ac4d0b8e4e"
+            },
+            "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 10013,
+              "kind": "base",
+              "sha256": "8b6d3f9e462e35a673311f8230e9f85e1d68781956878b7b53f1447287d7aa5a"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8900,
+              "kind": "base",
+              "sha256": "cc9c7d14c2ea8d5148917fd37a606c6004e91612fc963dd87c438a7175820f9b"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            },
+            "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "d7ccbd294c03d1a7bdfdddc32396859cbaafa735cee389e8506db9ac4d0b8e4e"
+            },
+            "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 10013,
+              "kind": "base",
+              "sha256": "8b6d3f9e462e35a673311f8230e9f85e1d68781956878b7b53f1447287d7aa5a"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet",
+              "file_id": "37c0f13d-43cc-4311-9907-df1b3aad7c25-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet",
+              "file_id": "fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            }
+          ],
+          "name": "append2",
+          "physical_drift": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222022496",
+          "restore_equal": true,
+          "restore_rows": 340,
+          "row_count": 340,
+          "row_sha256": "17d26869629f758702e5d095342537b97032b2176cda92b6245a28317c1d09e5",
+          "slices": [
+            {
+              "base": "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet",
+              "file_id": "fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet",
+              "file_id": "37c0f13d-43cc-4311-9907-df1b3aad7c25-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022426.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222022660",
+          "files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022596.parquet": {
+              "bytes": 9047,
+              "kind": "base",
+              "sha256": "6ef496569d9021def00bdc2f4cdc9c83eb594a89db729b21e4ba5855f20d91df"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            },
+            "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "d7ccbd294c03d1a7bdfdddc32396859cbaafa735cee389e8506db9ac4d0b8e4e"
+            },
+            "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 10013,
+              "kind": "base",
+              "sha256": "8b6d3f9e462e35a673311f8230e9f85e1d68781956878b7b53f1447287d7aa5a"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022596.parquet": {
+              "bytes": 9047,
+              "kind": "base",
+              "sha256": "6ef496569d9021def00bdc2f4cdc9c83eb594a89db729b21e4ba5855f20d91df"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            },
+            "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "d7ccbd294c03d1a7bdfdddc32396859cbaafa735cee389e8506db9ac4d0b8e4e"
+            },
+            "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 10013,
+              "kind": "base",
+              "sha256": "8b6d3f9e462e35a673311f8230e9f85e1d68781956878b7b53f1447287d7aa5a"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet",
+              "file_id": "fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022596.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022596",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet",
+              "file_id": "37c0f13d-43cc-4311-9907-df1b3aad7c25-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ],
+          "name": "update",
+          "physical_drift": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222022596",
+          "restore_equal": true,
+          "restore_rows": 340,
+          "row_count": 340,
+          "row_sha256": "529e335c9c21d29bb31cabc011fb2d75d19d924394731c7fb1a95ba031279af7",
+          "slices": [
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022596.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022596",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet",
+              "file_id": "37c0f13d-43cc-4311-9907-df1b3aad7c25-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet",
+              "file_id": "fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222022806",
+          "files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022763.parquet": {
+              "bytes": 8946,
+              "kind": "base",
+              "sha256": "d1fcf8d2576daa45db91e06e6a50037efc7a41f49f6f0d1c6433da75199e640b"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            },
+            "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "d7ccbd294c03d1a7bdfdddc32396859cbaafa735cee389e8506db9ac4d0b8e4e"
+            },
+            "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 10013,
+              "kind": "base",
+              "sha256": "8b6d3f9e462e35a673311f8230e9f85e1d68781956878b7b53f1447287d7aa5a"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022763.parquet": {
+              "bytes": 8946,
+              "kind": "base",
+              "sha256": "d1fcf8d2576daa45db91e06e6a50037efc7a41f49f6f0d1c6433da75199e640b"
+            },
+            "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "b07af8fefd2492ab5b77eee03d454a5d00da3c4d691b5cd1c12d93bb8f57f09d"
+            },
+            "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "d7ccbd294c03d1a7bdfdddc32396859cbaafa735cee389e8506db9ac4d0b8e4e"
+            },
+            "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet": {
+              "bytes": 10013,
+              "kind": "base",
+              "sha256": "8b6d3f9e462e35a673311f8230e9f85e1d68781956878b7b53f1447287d7aa5a"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022763.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022763",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet",
+              "file_id": "fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet",
+              "file_id": "37c0f13d-43cc-4311-9907-df1b3aad7c25-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ],
+          "name": "delete",
+          "physical_drift": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222022763",
+          "restore_equal": true,
+          "restore_rows": 327,
+          "row_count": 327,
+          "row_sha256": "84718532dc0878801d77e7e3571a84c2afea35dd6765b094006c81cda0666576",
+          "slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/37c0f13d-43cc-4311-9907-df1b3aad7c25-0_0-0-0_20261226222022496.parquet",
+              "file_id": "37c0f13d-43cc-4311-9907-df1b3aad7c25-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/1a692038-15cd-468a-97c2-07c44ca831cf-0_0-0-0_20261226222022426.parquet",
+              "file_id": "1a692038-15cd-468a-97c2-07c44ca831cf-0",
+              "instant": "20261226222022426",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/537bb1be-2e30-49f2-80f6-da6add30823c-0_0-0-0_20261226222022763.parquet",
+              "file_id": "537bb1be-2e30-49f2-80f6-da6add30823c-0",
+              "instant": "20261226222022763",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0_0-0-0_20261226222022496.parquet",
+              "file_id": "fa3fb2f9-f76f-43da-a2bd-f92841483fa2-0",
+              "instant": "20261226222022496",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            }
+          ]
+        }
+      ]
+    },
+    "mor": {
+      "archive": {
+        "bytes": 209745,
+        "sha256": "9101ce7722d6b96c82a1f1453480a183bab0730af8d2a133fe7be6218d25b3f1"
+      },
+      "captured_archive": {
+        "bytes": 181794,
+        "logical_file_bytes": 5145836,
+        "paths": 428,
+        "sha256": "524936ac80e38b6d67a15dac5a9452e15238fff1389c031cf44cda08028cefe8",
+        "unique_blob_bytes": 1141864,
+        "unique_blobs": 85
+      },
+      "completed": [
+        {
+          "action": "deltacommit",
+          "requested": "20261226222023392",
+          "state": ""
+        },
+        {
+          "action": "deltacommit",
+          "requested": "20261226222023477",
+          "state": ""
+        },
+        {
+          "action": "deltacommit",
+          "requested": "20261226222023634",
+          "state": ""
+        },
+        {
+          "action": "deltacommit",
+          "requested": "20261226222023886",
+          "state": ""
+        },
+        {
+          "action": "commit",
+          "requested": "20261226222024721",
+          "state": ""
+        }
+      ],
+      "metadata_bytes": 1255241,
+      "metadata_files": 105,
+      "phases": [
+        {
+          "captured_equal": true,
+          "completion": "20261226222023417",
+          "files": {
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0": {
+              "bytes": 7816,
+              "kind": "log",
+              "sha256": "241c6d9059006bcd17445abcbdd28c4178e55b69b34cacd156a41a6ef0eb6da0"
+            },
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0": {
+              "bytes": 7826,
+              "kind": "log",
+              "sha256": "565beb558a003bef693f13f4e63fe3aa294d6fc20a93150143a3af87f1ba9194"
+            },
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+              ],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ],
+          "name": "append1",
+          "physical_drift": {
+            "added": [
+              "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+              "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+            ],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222023392",
+          "restore_equal": true,
+          "restore_rows": 170,
+          "row_count": 170,
+          "row_sha256": "4c78358f2dd44dd3aff3e4573c9698bb7f13970d970d2633ac7ae7a8609da6f4",
+          "slices": [
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222023513",
+          "files": {
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0": {
+              "bytes": 7816,
+              "kind": "log",
+              "sha256": "241c6d9059006bcd17445abcbdd28c4178e55b69b34cacd156a41a6ef0eb6da0"
+            },
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0": {
+              "bytes": 7826,
+              "kind": "log",
+              "sha256": "565beb558a003bef693f13f4e63fe3aa294d6fc20a93150143a3af87f1ba9194"
+            },
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+              ],
+              "partition": "cohort=curl-curl-22d979400a"
+            }
+          ],
+          "name": "append2",
+          "physical_drift": {
+            "added": [
+              "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+              "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+            ],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222023477",
+          "restore_equal": true,
+          "restore_rows": 340,
+          "row_count": 340,
+          "row_sha256": "17d26869629f758702e5d095342537b97032b2176cda92b6245a28317c1d09e5",
+          "slices": [
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222023690",
+          "files": {
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0": {
+              "bytes": 7816,
+              "kind": "log",
+              "sha256": "241c6d9059006bcd17445abcbdd28c4178e55b69b34cacd156a41a6ef0eb6da0"
+            },
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0": {
+              "bytes": 7816,
+              "kind": "log",
+              "sha256": "241c6d9059006bcd17445abcbdd28c4178e55b69b34cacd156a41a6ef0eb6da0"
+            },
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0": {
+              "bytes": 7826,
+              "kind": "log",
+              "sha256": "565beb558a003bef693f13f4e63fe3aa294d6fc20a93150143a3af87f1ba9194"
+            },
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+              ],
+              "partition": "cohort=curl-curl-22d979400a"
+            }
+          ],
+          "name": "update",
+          "physical_drift": {
+            "added": [
+              "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+            ],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222023634",
+          "restore_equal": true,
+          "restore_rows": 340,
+          "row_count": 340,
+          "row_sha256": "529e335c9c21d29bb31cabc011fb2d75d19d924394731c7fb1a95ba031279af7",
+          "slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0"
+              ],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222023962",
+          "files": {
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0": {
+              "bytes": 7816,
+              "kind": "log",
+              "sha256": "241c6d9059006bcd17445abcbdd28c4178e55b69b34cacd156a41a6ef0eb6da0"
+            },
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0": {
+              "bytes": 7826,
+              "kind": "log",
+              "sha256": "565beb558a003bef693f13f4e63fe3aa294d6fc20a93150143a3af87f1ba9194"
+            },
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0": {
+              "bytes": 7816,
+              "kind": "log",
+              "sha256": "241c6d9059006bcd17445abcbdd28c4178e55b69b34cacd156a41a6ef0eb6da0"
+            },
+            "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0": {
+              "bytes": 7826,
+              "kind": "log",
+              "sha256": "565beb558a003bef693f13f4e63fe3aa294d6fc20a93150143a3af87f1ba9194"
+            },
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8899,
+              "kind": "base",
+              "sha256": "2d14ae7bc1c111838157954ee71a08ad7b59dfc1c1e86ca6d9b8a915d4b63d09"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+              ],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ],
+          "name": "delete",
+          "omitted_logs_equal": false,
+          "omitted_logs_error": "HudiCoreError: Storage error: Object at location /tmp/zs-resume/studies/2076/restored-mor/delete-base-only/cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0 not found: No such file or directory (os error 2)",
+          "physical_drift": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "read_optimized_equal": false,
+          "read_optimized_rows": 340,
+          "requested": "20261226222023886",
+          "restore_equal": true,
+          "restore_rows": 327,
+          "row_count": 327,
+          "row_sha256": "84718532dc0878801d77e7e3571a84c2afea35dd6765b094006c81cda0666576",
+          "slices": [
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222023392.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222023392",
+              "logs": [
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023634.log.1_0-0-0",
+                "cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_20261226222023886.log.1_0-0-0"
+              ],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ]
+        },
+        {
+          "captured_equal": true,
+          "completion": "20261226222024760",
+          "files": {
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222024721.parquet": {
+              "bytes": 8948,
+              "kind": "base",
+              "sha256": "8cad329ef877b100e9e9503226d71563045d005d564fdc4c5f72df66afa457b3"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_files": {
+            "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222024721.parquet": {
+              "bytes": 8948,
+              "kind": "base",
+              "sha256": "8cad329ef877b100e9e9503226d71563045d005d564fdc4c5f72df66afa457b3"
+            },
+            "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 9382,
+              "kind": "base",
+              "sha256": "8dccf07a022e7967d51a8352278b3ff97cca31e12d0bb19e86076cbc554bba42"
+            },
+            "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet": {
+              "bytes": 8242,
+              "kind": "base",
+              "sha256": "aa15505ccb24537472e65d09bce1e3e72b4c21a910b7d9eb988b4aae889617aa"
+            },
+            "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet": {
+              "bytes": 10014,
+              "kind": "base",
+              "sha256": "7a2c58108195ed03d703658d8671b61ccbd1540c9bc89a0162c65b76f3a6cb65"
+            }
+          },
+          "later_as_of_slices": [
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222024721.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222024721",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            }
+          ],
+          "name": "compact",
+          "physical_drift": {
+            "added": [],
+            "changed": [],
+            "removed": []
+          },
+          "requested": "20261226222024721",
+          "restore_equal": true,
+          "restore_rows": 327,
+          "row_count": 327,
+          "row_sha256": "84718532dc0878801d77e7e3571a84c2afea35dd6765b094006c81cda0666576",
+          "slices": [
+            {
+              "base": "cohort=curl-curl-22d979400a/15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0_0-0-0_20261226222024721.parquet",
+              "file_id": "15d9aae3-3f1d-42c5-bf8a-d6dda3a4489b-0",
+              "instant": "20261226222024721",
+              "logs": [],
+              "partition": "cohort=curl-curl-22d979400a"
+            },
+            {
+              "base": "cohort=golang-tools-ce308a945d/3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0_0-0-0_20261226222023477.parquet",
+              "file_id": "3d3da7c1-0334-4f30-9c02-4989e0a5ed6f-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=golang-tools-ce308a945d"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/2b9dea3d-1748-4334-a21d-e9642566eeeb-0_0-0-0_20261226222023477.parquet",
+              "file_id": "2b9dea3d-1748-4334-a21d-e9642566eeeb-0",
+              "instant": "20261226222023477",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            },
+            {
+              "base": "cohort=curl-curl-69a224d6b4/b376812d-0689-433b-8602-057f579f3311-0_0-0-0_20261226222023392.parquet",
+              "file_id": "b376812d-0689-433b-8602-057f579f3311-0",
+              "instant": "20261226222023392",
+              "logs": [],
+              "partition": "cohort=curl-curl-69a224d6b4"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

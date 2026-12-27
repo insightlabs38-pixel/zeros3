@@ -1,0 +1,23 @@
+actual cow append1 requested 20261226221818863 complete 20261226221818890 rows 170 base 2 log 0 bytes 17145
+actual cow append2 requested 20261226221818960 complete 20261226221819009 rows 340 base 4 log 0 bytes 36542
+actual cow update requested 20261226221819104 complete 20261226221819164 rows 340 base 4 log 0 bytes 36692
+actual cow delete requested 20261226221819258 complete 20261226221819307 rows 327 base 4 log 0 bytes 36593
+actual cow metadata files 104 bytes 1371255 completed [{'requested': '20261226221818863', 'action': 'commit', 'state': ''}, {'requested': '20261226221818960', 'action': 'commit', 'state': ''}, {'requested': '20261226221819104', 'action': 'commit', 'state': ''}, {'requested': '20261226221819258', 'action': 'commit', 'state': ''}]
+actual as-of physical drift cow append1 same-path-changed 0 added 0 removed 0
+actual restore cow append1 True 170 
+actual as-of physical drift cow append2 same-path-changed 0 added 0 removed 0
+actual restore cow append2 True 340 
+actual as-of physical drift cow update same-path-changed 0 added 0 removed 0
+actual restore cow update True 340 
+actual as-of physical drift cow delete same-path-changed 0 added 0 removed 0
+actual restore cow delete True 327 
+actual captured archive cow {'bytes': 192292, 'sha256': '653348bf9a6ceac6f0b25986976b78799628b3f3a7a5ca06a0b4df91b44d32a1', 'logical_file_bytes': 4216460, 'unique_blob_bytes': 1251296, 'paths': 331, 'unique_blobs': 85}
+actual archive cow {'bytes': 220016, 'sha256': '7289452a5c50c023d2743bd9aed857877880babbb458e715d740989ea8969228'}
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2076/produce-and-check.py", line 70, in <module>
+    first=source[:170];result=table.append(pa.Table.from_pylist(first));expected.update((r['id'],r) for r in first);record('append1',result)
+                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/2076/produce-and-check.py", line 65, in record
+    data,slices=files(root)
+                ^^^^^^^^^^^
+TypeError: 'dict' object is not callable

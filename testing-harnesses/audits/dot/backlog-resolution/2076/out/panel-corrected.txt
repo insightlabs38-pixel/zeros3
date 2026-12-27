@@ -1,0 +1,35 @@
+actual cow append1 requested 20261226222022426 complete 20261226222022449 rows 170 base 2 log 0 bytes 17142
+actual cow append2 requested 20261226222022496 complete 20261226222022528 rows 340 base 4 log 0 bytes 36537
+actual cow update requested 20261226222022596 complete 20261226222022660 rows 340 base 4 log 0 bytes 36684
+actual cow delete requested 20261226222022763 complete 20261226222022806 rows 327 base 4 log 0 bytes 36583
+actual cow metadata files 104 bytes 1371343 completed [{'requested': '20261226222022426', 'action': 'commit', 'state': ''}, {'requested': '20261226222022496', 'action': 'commit', 'state': ''}, {'requested': '20261226222022596', 'action': 'commit', 'state': ''}, {'requested': '20261226222022763', 'action': 'commit', 'state': ''}]
+actual as-of physical drift cow append1 same-path-changed 0 added 0 removed 0
+actual restore cow append1 True 170 
+actual as-of physical drift cow append2 same-path-changed 0 added 0 removed 0
+actual restore cow append2 True 340 
+actual as-of physical drift cow update same-path-changed 0 added 0 removed 0
+actual restore cow update True 340 
+actual as-of physical drift cow delete same-path-changed 0 added 0 removed 0
+actual restore cow delete True 327 
+actual captured archive cow {'bytes': 191807, 'sha256': 'e03ff77688b12f7c4e7df9e7180fd6be550574b82435cf4194077df2b51e9014', 'logical_file_bytes': 4216726, 'unique_blob_bytes': 1251369, 'paths': 331, 'unique_blobs': 85}
+actual archive cow {'bytes': 219572, 'sha256': '4795bbba8ef3b6a8364723b5acafa8d06fd46901365e6cd8494ae17b31f75796'}
+actual mor append1 requested 20261226222023392 complete 20261226222023417 rows 170 base 2 log 0 bytes 17141
+actual mor append2 requested 20261226222023477 complete 20261226222023513 rows 340 base 4 log 0 bytes 36537
+actual mor update requested 20261226222023634 complete 20261226222023690 rows 340 base 4 log 1 bytes 44353
+actual mor delete requested 20261226222023886 complete 20261226222023962 rows 327 base 4 log 2 bytes 52179
+actual MOR read-optimized rows 340 equals snapshot False
+actual mor compact requested 20261226222024721 complete 20261226222024760 rows 327 base 4 log 0 bytes 36586
+actual mor metadata files 105 bytes 1255241 completed [{'requested': '20261226222023392', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226222023477', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226222023634', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226222023886', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226222024721', 'action': 'commit', 'state': ''}]
+actual as-of physical drift mor append1 same-path-changed 0 added 2 removed 0
+actual restore mor append1 True 170 
+actual as-of physical drift mor append2 same-path-changed 0 added 2 removed 0
+actual restore mor append2 True 340 
+actual as-of physical drift mor update same-path-changed 0 added 1 removed 0
+actual restore mor update True 340 
+actual as-of physical drift mor delete same-path-changed 0 added 0 removed 0
+actual restore mor delete True 327 
+actual as-of physical drift mor compact same-path-changed 0 added 0 removed 0
+actual restore mor compact True 327 
+actual MOR omit logs normal snapshot equal False error HudiCoreError: Storage error: Object at location /tmp/zs-resume/studies/2076/restored-mor/delete-base-only/cohort=curl-curl-22d979400a/.15d9aae3-3f1d-42c5-bf8a-
+actual captured archive mor {'bytes': 181794, 'sha256': '524936ac80e38b6d67a15dac5a9452e15238fff1389c031cf44cda08028cefe8', 'logical_file_bytes': 5145836, 'unique_blob_bytes': 1141864, 'paths': 428, 'unique_blobs': 85}
+actual archive mor {'bytes': 209745, 'sha256': '9101ce7722d6b96c82a1f1453480a183bab0730af8d2a133fe7be6218d25b3f1'}

@@ -1,0 +1,22 @@
+actual cow append1 requested 20261226221712942 complete 20261226221712971 rows 170 base 2 log 0 bytes 17145
+actual cow append2 requested 20261226221713027 complete 20261226221713095 rows 340 base 4 log 0 bytes 36540
+actual cow update requested 20261226221713149 complete 20261226221713206 rows 340 base 4 log 0 bytes 36689
+actual cow delete requested 20261226221713266 complete 20261226221713309 rows 327 base 4 log 0 bytes 36589
+actual cow metadata files 104 bytes 1371491 completed [{'requested': '20261226221712942', 'action': 'commit', 'state': ''}, {'requested': '20261226221713027', 'action': 'commit', 'state': ''}, {'requested': '20261226221713149', 'action': 'commit', 'state': ''}, {'requested': '20261226221713266', 'action': 'commit', 'state': ''}]
+actual restore cow append1 True 170 
+actual restore cow append2 True 340 
+actual restore cow update True 340 
+actual restore cow delete True 327 
+actual archive cow {'bytes': 219765, 'sha256': '1953532cc79108066479b7b96f71440bc093fd178407beae7f0d0c7b45cf5629'}
+actual mor append1 requested 20261226221713764 complete 20261226221713784 rows 170 base 2 log 0 bytes 17144
+actual mor append2 requested 20261226221713819 complete 20261226221713859 rows 340 base 4 log 0 bytes 36540
+actual mor update requested 20261226221713917 complete 20261226221714014 rows 340 base 4 log 1 bytes 44356
+actual mor delete requested 20261226221714190 complete 20261226221714199 rows 327 base 4 log 2 bytes 52182
+actual MOR read-optimized rows 340 equals snapshot False
+actual mor compact requested 20261226221714320 complete 20261226221714359 rows 327 base 4 log 0 bytes 36585
+actual mor metadata files 105 bytes 1255411 completed [{'requested': '20261226221713764', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226221713819', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226221713917', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226221714190', 'action': 'deltacommit', 'state': ''}, {'requested': '20261226221714320', 'action': 'commit', 'state': ''}]
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2076/produce-and-check.py", line 93, in <module>
+    data,slices=files(root,ts);assert data==phase['files'],(kind,phase['name'],'as-of physical slice')
+                                      ^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('mor', 'append1', 'as-of physical slice')
