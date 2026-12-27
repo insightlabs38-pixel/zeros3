@@ -1,0 +1,9 @@
+=== RUN   TestBacklogParquetDerivedNativeTree2131
+=== RUN   TestBacklogParquetDerivedNativeTree2131/fine-4096
+    regression_test.go:103: actual parquet-derived local tree fine-4096 refs=20079 bytes=6147608 named=0 copied=6147315 publication=378.355831ms alloc=166744608 generation=1
+=== RUN   TestBacklogParquetDerivedNativeTree2131/mixed
+    regression_test.go:103: actual parquet-derived local tree mixed refs=290 bytes=908643 named=341850 copied=547643 publication=31.926986ms alloc=5287024 generation=1
+--- PASS: TestBacklogParquetDerivedNativeTree2131 (3.38s)
+    --- PASS: TestBacklogParquetDerivedNativeTree2131/fine-4096 (3.10s)
+    --- PASS: TestBacklogParquetDerivedNativeTree2131/mixed (0.28s)
+PASS
