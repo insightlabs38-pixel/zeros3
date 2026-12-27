@@ -1,0 +1,6 @@
+=== RUN   TestBacklogDomainTypedCoverage2405
+    regression_test.go:186: stage=old domains=3 source_sequence=2 plan_sequence=2 typed=6 recorded_covered=6 verified_typed_records=4 independently_restored=4 unsupported_coverage=2
+    regression_test.go:186: stage=old-one-lost domains=2 source_sequence=2 plan_sequence=2 typed=6 recorded_covered=6 verified_typed_records=4 independently_restored=4 unsupported_coverage=2
+    regression_test.go:186: stage=fresh domains=3 source_sequence=2 plan_sequence=2 typed=6 recorded_covered=6 verified_typed_records=6 independently_restored=6 unsupported_coverage=0
+--- PASS: TestBacklogDomainTypedCoverage2405 (0.69s)
+PASS
