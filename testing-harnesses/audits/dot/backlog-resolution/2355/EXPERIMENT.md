@@ -1,0 +1,3 @@
+# Actual direct-cut AMR signed range economics
+
+2344 separated temporary retained source cost from direct aligned input. Now compare ordinary and direct verified aligned ingress (no temporary source) under the same ordinary locality repack, authentic eight AMReX/CASTRO/Nyx source files and 139 exact field ranges. Reopen stores before each panel, exact signed full field sweep and a sparse fixed subset plus ordinary complete reads; native pack heat, actual coalesced and single-record trace counters, physical allocation, total bytes and wall. Independent from earlier Compose-only 2316; no new public input API or default. If equal or worse, hold explicit direct ingest as storage-only result rather than assuming latency.
