@@ -5214,3 +5214,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 18:10 UTC: cfd0e4af verified5 paths2424 replica reference and driver1810. Owner research/next still exact DF235 b811b52a. Before test launch corrected fixture series name to valid existing slug rule, unchanged test intent; previous immutable commit preserves original. Count520.
 
 2026-12-27 18:10 UTC: 5493677c verified2 paths pre-run fixture slug correction. Actual corrected2395 reference0 proves native qualified2379 route on8192 checked blocks, #521 pending. Canonical exact prior patch retained, no duplicate. Count520.
+
+2026-12-27 18:12 UTC: 23ee51ef verified6 paths2395 actual wide state index acceptance of existing #521. Count521. Actual2408 reference0 seven archive sources,48 outcomes,5 independent restores; naive infeasible31, feasible greedy suboptimal5. 2425 real pool declaration queued driver1813. User last17:55 count518. No cumulative.
