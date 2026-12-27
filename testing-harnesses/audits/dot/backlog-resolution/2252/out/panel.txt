@@ -1,0 +1,4 @@
+=== RUN   TestBacklogMirrorPageCheckpoint2252
+    regression_test.go:223: actual native signed mirror: 1024 initial, 1000 final objects; twelve full checkpoint bytes 2381767 vs framed delta 34774; initial 201026; delta serialization+sync 35.850808ms, cumulative replay 86.005873ms; all intermediate and interrupted final records exact
+--- PASS: TestBacklogMirrorPageCheckpoint2252 (6.79s)
+PASS
