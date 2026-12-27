@@ -87037,6 +87037,8 @@ const (
 	zeros3MaintenancePath = "/_zeros3/v1/maintenance"
 	// zeros3RepairPath reports (GET) or requests (POST) online repair of sealed packs (section 16k).
 	zeros3RepairPath = "/_zeros3/v1/repair"
+	// zeros3ProtectPath gives the receipt of the protection classes (GET, ?deep=1) or sets one root's class (POST, section 16j5).
+	zeros3ProtectPath = "/_zeros3/v1/protect"
 )
 
 // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
@@ -87879,6 +87881,8 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 		writeSyncJSON(w, http.StatusAccepted, srv.store.maintenanceStatus())
 	case rawPath == zeros3RepairPath && (r.Method == http.MethodGet || r.Method == http.MethodPost):
 		srv.handleRepair(w, r.Method, body)
+	case rawPath == zeros3ProtectPath && (r.Method == http.MethodGet || r.Method == http.MethodPost):
+		srv.handleProtectClasses(w, r, body)
 	case rawPath == zeros3ReachabilityPath && r.Method == http.MethodGet:
 		srv.handleReachabilityQuery(w, r)
 	default:
@@ -189292,6 +189296,9 @@ type protectConfig struct {
 	Set          string `json:"set,omitempty"`   // directory of this store's files in every domain
 	Owner        string `json:"owner,omitempty"` // what OWNER must say in every domain
 	Inode        uint64 `json:"inode,omitempty"` // of this file: a copied store directory has another one
+	// Format 4 (section 16j5): Base is the version the configuration has besides Classes, the protection that roots ask for.
+	Base    int         `json:"base_version,omitempty"`
+	Classes []protClass `json:"classes,omitempty"`
 }
 
 type protDomainConf struct {
@@ -189339,33 +189346,44 @@ func (c *protectConfig) tolerates(g protGeom) int {
 func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
 
 // generations reports that metadata is kept as well as packs.
-func (c *protectConfig) generations() bool { return c.FormatVersion >= 2 }
+func (c *protectConfig) generations() bool { return c.mode() >= 2 }
+
+// mode is the version without classes: 1 packs only, 2 generations in domains, 3 a generation beside the store.
+func (c *protectConfig) mode() int {
+	if c.FormatVersion == protClassVersion {
+		return c.Base
+	}
+	return c.FormatVersion
+}
 
 // metaGeom is the shape of a metadata pack's set. Beside the store it is one copy: the live files are the other.
 func (c *protectConfig) metaGeom(size int64) protGeom {
 	if c.local() {
 		return protGeom{k: 1, slice: c.Slice, size: size}
 	}
-	return c.geom(size)
+	return c.geomFor(size, c.strongest()) // a root's metadata survives what its packs survive
 }
 
 func (c *protectConfig) validate() error {
-	if c.FormatVersion < 1 || c.FormatVersion > 3 {
+	if c.FormatVersion < 1 || c.FormatVersion > protClassVersion || c.mode() < 1 || c.mode() > 3 {
 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
+	}
+	if (c.FormatVersion == protClassVersion) != (len(c.Classes) > 0) {
+		return errors.New("protect: version 4 is a configuration with classes, and only it has them")
 	}
 	if !(protGeom{k: c.K, m: c.M, slice: c.Slice, size: 1 << 20}).valid() || c.Column < protPage {
 		return fmt.Errorf("protect: geometry k=%d m=%d slice=%d column=%d is out of range (k 1..%d, m 0..%d)", c.K, c.M, c.Slice, c.Column, protMaxData, protMaxParity)
 	}
 	if c.local() {
-		if c.FormatVersion == 2 || c.FormatVersion == 3 && len(c.Set) != 32 {
+		if c.mode() == 2 || c.mode() == 3 && len(c.Set) != 32 {
 			return errors.New("protect: the configuration is neither for packs alone nor for a generation beside the store")
 		}
 		if c.M < 1 {
 			return errors.New("protect: local sets need at least one parity column")
 		}
-		return nil
+		return c.validateClasses()
 	}
-	if c.FormatVersion == 3 {
+	if c.mode() == 3 {
 		return errors.New("protect: a generation beside the store and domains exclude each other")
 	}
 	if len(c.Domains) < c.K+c.M {
@@ -189387,17 +189405,25 @@ func (c *protectConfig) validate() error {
 	if len(c.Set) != 32 || len(c.Owner) != 32 {
 		return errors.New("protect: the configuration lacks its owner")
 	}
-	return nil
+	return c.validateClasses()
 }
 
-// geom is the shape of a new set for a pack of size bytes: the k with the least allocated bytes, the smaller of
-// equals. In local mode either every column is at least Column long, or k <= m and the parity alone gives the pack.
-func (c *protectConfig) geom(size int64) protGeom {
+// geom is the shape of a new set for a pack of size bytes that no class asks more or less of.
+func (c *protectConfig) geom(size int64) protGeom { return c.geomFor(size, c.base()) }
+
+// geomFor is the shape of a new set for a pack of size bytes with n.m parity columns: the k with the least allocated bytes,
+// the smaller of equals. In local mode either every column is at least Column long, or k <= m and the parity alone gives the
+// pack, which n.whole asks for. In domains k+m columns need as many domains.
+func (c *protectConfig) geomFor(size int64, n protNeed) protGeom {
 	limit := c.K
 	if c.local() {
-		limit = min(c.K, max(c.M, int(min(size/c.Column, protMaxData))))
+		if limit = min(c.K, max(n.m, int(min(size/c.Column, protMaxData)))); n.whole {
+			limit = min(limit, n.m)
+		}
+	} else {
+		limit = min(limit, len(c.Domains)-n.m)
 	}
-	best := protGeom{k: 1, m: c.M, slice: c.Slice, size: size}
+	best := protGeom{k: 1, m: n.m, slice: c.Slice, size: size}
 	for k := 2; k <= limit; k++ {
 		g := best
 		if g.k = k; g.allocated(c.local()) < best.allocated(c.local()) {
@@ -189537,6 +189563,9 @@ func protectInit(root string, o protInitOptions) error {
 			return fmt.Errorf("protect: %s on a device already used by the store or another domain: its failure would take both (-allow-shared-device accepts that)", strings.Join(shared, ", "))
 		}
 	}
+	if old != nil && len(old.Classes) > 0 { // the roots ask for the same, in the new places too
+		c.Base, c.FormatVersion, c.Classes = c.FormatVersion, protClassVersion, old.Classes
+	}
 	if err := c.validate(); err != nil {
 		return err
 	}
@@ -189561,6 +189590,23 @@ func protectInit(root string, o protInitOptions) error {
 			return err
 		}
 	}
+	if err := writeProtConfig(root, &c); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Join(root, protLocalDir, "tmp"), 0o755); err != nil {
+		return err
+	}
+	if err := refreshFormatTwin(root); err != nil {
+		return err
+	}
+	if n > 0 { // the generation beside the store would never be renewed
+		return os.RemoveAll(filepath.Join(root, protLocalDir, protMetaDir))
+	}
+	return nil
+}
+
+// writeProtConfig replaces PROTECT.json by c, which records the new file's inode.
+func writeProtConfig(root string, c *protectConfig) error {
 	tmp, err := os.CreateTemp(filepath.Join(root, "tmp"), "zs3-*.tmp")
 	if err != nil {
 		return err
@@ -189583,16 +189629,7 @@ func protectInit(root string, o protInitOptions) error {
 	if err := os.Rename(tmp.Name(), filepath.Join(root, protConfigName)); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(root, protLocalDir, "tmp"), 0o755); err != nil {
-		return err
-	}
-	if err := errors.Join(syncDir(root), refreshFormatTwin(root)); err != nil {
-		return err
-	}
-	if n > 0 { // the generation beside the store would never be renewed
-		return os.RemoveAll(filepath.Join(root, protLocalDir, protMetaDir))
-	}
-	return nil
+	return syncDir(root)
 }
 
 // protDomainID reads the identity of a domain, creating it (create != "") where there is none.
@@ -190495,24 +190532,36 @@ func protRecords(ps *protSet, p *protPlaces) ([][32]byte, int64, error) {
 // ---- sync ------------------------------------------------------------------------------------------------------------
 
 type protSyncReport struct {
-	Encoded        protEncodeStats `json:"encoded"`
-	Covered        int             `json:"covered_packs"`
-	Degraded       int             `json:"degraded_packs"` // a set exists but lacks columns
-	Uncovered      int             `json:"uncovered_packs"`
-	UncoveredBytes int64           `json:"uncovered_bytes"`
-	SpaceDeferred  int             `json:"space_deferred,omitempty"` // of those, at the store's free-space floor or after a full domain
-	RemotePacks    int             `json:"remote_packs"`
-	Retired        int             `json:"retired_sets"`
-	RetiredBytes   int64           `json:"retired_bytes"`
-	Kept           int             `json:"sets_of_absent_packs_kept"`
-	MovedBytes     int64           `json:"moved_bytes,omitempty"`                   // columns copied to another group of domains
-	Pinned         int             `json:"sets_pinned_by_the_generation,omitempty"` // kept for the newest metadata generation
-	Meta           *protMetaReport `json:"metadata,omitempty"`                      // section 16j2
-	Mended         *mendReport     `json:"metadata_mended,omitempty"`               // section 16j3: damage met while reading for it
-	Missing        []string        `json:"missing_domains,omitempty"`
-	Bad            []string        `json:"bad,omitempty"`
-	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
-	Micros         int64           `json:"us"`
+	Encoded        protEncodeStats  `json:"encoded"`
+	Covered        int              `json:"covered_packs"`
+	Degraded       int              `json:"degraded_packs"` // a set exists but lacks columns
+	Uncovered      int              `json:"uncovered_packs"`
+	UncoveredBytes int64            `json:"uncovered_bytes"`
+	SpaceDeferred  int              `json:"space_deferred,omitempty"` // of those, at the store's free-space floor or after a full domain
+	RemotePacks    int              `json:"remote_packs"`
+	Retired        int              `json:"retired_sets"`
+	RetiredBytes   int64            `json:"retired_bytes"`
+	Kept           int              `json:"sets_of_absent_packs_kept"`
+	MovedBytes     int64            `json:"moved_bytes,omitempty"`                   // columns copied to another group of domains
+	Pinned         int              `json:"sets_pinned_by_the_generation,omitempty"` // kept for the newest metadata generation
+	Meta           *protMetaReport  `json:"metadata,omitempty"`                      // section 16j2
+	Mended         *mendReport      `json:"metadata_mended,omitempty"`               // section 16j3: damage met while reading for it
+	Missing        []string         `json:"missing_domains,omitempty"`
+	Bad            []string         `json:"bad,omitempty"`
+	More           bool             `json:"more,omitempty"`    // the pass budget ran out: the next pass goes on
+	Classes        *protClassReport `json:"classes,omitempty"` // section 16j5
+	Micros         int64            `json:"us"`
+}
+
+// protClassReport is what the classes did to a pass (section 16j5).
+type protClassReport struct {
+	Complete bool   `json:"complete"`
+	Issue    string `json:"issue,omitempty"`
+	Above    int    `json:"packs_above_base"`
+	Below    int    `json:"packs_below_base"`
+	Unneeded int    `json:"packs_without_need,omitempty"` // locally m = 0: no set
+	Shared   int    `json:"shared_packs"`
+	Micros   int64  `json:"us"`
 }
 
 // protectSync gives every local pack its set, at most maxBytes of packs (0: no limit), and drops the sets of packs
@@ -190545,6 +190594,29 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 	if err != nil {
 		return rep, err
 	}
+	// Section 16j5: the classes of the roots shape each pack's set. Without a complete assignment nothing is lowered: a pack keeps
+	// a set that gives at least the base.
+	var cls *protClasses
+	if len(cfg.Classes) > 0 {
+		rep.Classes = &protClassReport{}
+		if cls, err = s.protClassify(cfg); err != nil {
+			rep.Classes.Issue = err.Error()
+		} else {
+			rep.Classes.Complete, rep.Classes.Issue, rep.Classes.Micros = cls.complete, cls.why, cls.micros
+		}
+	}
+	lowers := cls != nil && cls.complete
+	shapeOf := func(id string, size int64) protGeom {
+		g := cfg.geomFor(size, cls.need(cfg, id))
+		if len(cfg.Classes) > 0 && !lowers {
+			for _, ps := range sets[id] {
+				if h := (protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}); h.valid() && ps.m >= g.m && ps.complete(h, p, cfg.local()) && (g.m == 0 || ps.m > 0) {
+					return h
+				}
+			}
+		}
+		return g
+	}
 	type todo struct {
 		path, id string
 		g        protGeom
@@ -190565,8 +190637,24 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			continue
 		}
 		present[id] = true
-		q := todo{path: f.path, id: id, g: cfg.geom(fi.Size())}
+		q := todo{path: f.path, id: id, g: shapeOf(id, fi.Size())}
 		shape[id] = q.g
+		if rep.Classes != nil {
+			switch n := cls.need(cfg, id); {
+			case n.m > cfg.M || n.whole:
+				rep.Classes.Above++
+			case n.m < cfg.M:
+				rep.Classes.Below++
+			}
+			if cls != nil && cls.shared[id] {
+				rep.Classes.Shared++
+			}
+		}
+		if cfg.local() && q.g.m == 0 { // no root that reaches it asks for a set
+			rep.Classes.Unneeded++
+			covered[id] = true
+			continue
+		}
 		for _, ps := range sets[id] {
 			if ps.is(q.g) {
 				q.set = ps
@@ -190694,7 +190782,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 				if present[id] || full != nil || rep.More {
 					continue
 				}
-				g := cfg.geom(allocatedSize(f.path))
+				g := shapeOf(id, allocatedSize(f.path))
 				if maxBytes > 0 && rep.Encoded.PackBytes+g.size > maxBytes && rep.Encoded.PackBytes > 0 {
 					rep.More = true
 					continue
@@ -190725,6 +190813,11 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 	rep.Covered = len(covered)
 	if err := syncTouched(); err != nil {
 		return rep, err
+	}
+	if cls != nil {
+		if err := writeProtClassRecord(s.root, cls); err != nil {
+			rep.Bad = append(rep.Bad, "classes: "+err.Error())
+		}
 	}
 	fireTestHook("protect-synced")
 	if len(p.missing) > 0 {
@@ -191543,6 +191636,11 @@ type protStatus struct {
 	MissingDomains []string `json:"missing_domains,omitempty"`
 	SharedDevice   []string `json:"domains_on_a_shared_device,omitempty"`
 	Owner          bool     `json:"owner"`
+
+	// Classes (section 16j5); a pack counts as covered by a set of the need the last pass assigned it (assigned_at).
+	Classes    []protClass `json:"classes,omitempty"`
+	AssignedAt string      `json:"assigned_at,omitempty"`
+	Unneeded   int         `json:"packs_without_need,omitempty"`
 }
 
 func protectStatus(root string) (st protStatus, err error) {
@@ -191589,7 +191687,7 @@ func protectStatus(root string) (st protStatus, err error) {
 		if st.SharedDevice, err = protSharedDevices(paths); err != nil {
 			return st, err
 		}
-		if cfg.FormatVersion >= 2 {
+		if cfg.generations() {
 			if st.Metadata, err = protectMetaStatus(root, p); err != nil {
 				return st, err
 			}
@@ -191630,6 +191728,18 @@ func protectStatus(root string) (st protStatus, err error) {
 	}
 	st.Geometries, st.Outside = map[string]int{}, map[string]int64{}
 	present := map[string]bool{}
+	needOf := func(string) protNeed { return cfg.base() }
+	if st.Classes = cfg.Classes; len(cfg.Classes) > 0 {
+		if rec := readProtClassRecord(root); rec != nil && rec.Complete {
+			st.AssignedAt = rec.At
+			needOf = func(id string) protNeed {
+				if m, ok := rec.Packs[id]; ok {
+					return protNeed{m, slices.Contains(rec.Whole, id)}
+				}
+				return cfg.base()
+			}
+		}
+	}
 	for _, f := range files {
 		id := strings.TrimSuffix(f.name, packFileSuffix)
 		if b := remoteBodyAt(f.path); b != nil {
@@ -191644,10 +191754,16 @@ func protectStatus(root string) (st protStatus, err error) {
 		present[id] = true
 		st.Packs++
 		st.PackBytes += size
-		covered := false
+		covered, need := false, needOf(id)
+		if need.m == 0 && cfg.local() {
+			st.Unneeded++
+			st.Covered++
+			st.CoveredBytes += size
+			continue
+		}
 		for _, ps := range sets[id] {
 			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
-			if g.valid() && ps.m >= cfg.M && ps.complete(g, p, cfg.local()) {
+			if g.valid() && need.meets(g, cfg.local()) && ps.complete(g, p, cfg.local()) {
 				covered = true
 				if declared && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
 					st.Crowded++
@@ -191700,8 +191816,8 @@ func protectStatus(root string) (st protStatus, err error) {
 // ---- CLI -------------------------------------------------------------------------------------------------------------
 
 func runProtect(args []string) {
-	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair", "restore"}, args[0]) {
-		log.Fatal("zeros3: protect requires init, sync, status, check, repair or restore")
+	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair", "restore", "class", "commitments"}, args[0]) {
+		log.Fatal("zeros3: protect requires init, sync, status, check, repair, restore, class or commitments")
 	}
 	if args[0] == "restore" {
 		runProtectRestore(args[1:])
@@ -191716,6 +191832,10 @@ func runProtect(args []string) {
 	var domains, packs packIDList
 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
+	classRoot := flags.String("root", "", "class: the root, as bucket:NAME, volume:ID or tree:ID; -m gives its parity columns")
+	whole := flags.Bool("whole", false, "class: beside the store, k <= m: the parity alone gives each of its packs back")
+	remove := flags.Bool("remove", false, "class: take the root's class away")
+	deep := flags.Bool("deep", false, "commitments: read and prove every set and pack the classes rely on")
 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
 	flags.Parse(args[1:])
 	if *root == "" || flags.NArg() != 0 {
@@ -191772,6 +191892,23 @@ func runProtect(args []string) {
 	fail(err)
 	defer lock.release()
 	switch args[0] {
+	case "class":
+		if *m < 0 && !*remove {
+			log.Fatal("zeros3: protect class requires -root and -m (or -remove)")
+		}
+		cfg, err := protectSetClass(*root, protClass{Root: *classRoot, M: max(0, *m), Whole: *whole}, *remove)
+		fail(err)
+		print(map[string]any{"format_version": cfg.FormatVersion, "base_m": cfg.M, "classes": cfg.Classes})
+	case "commitments":
+		s, err := OpenStore(*root)
+		fail(err)
+		r, err := s.protectCommitments(ctx, *deep)
+		fail(errors.Join(err, s.Close()))
+		print(r)
+		if !r.Complete || slices.ContainsFunc(r.Roots, func(rs ProtectRootState) bool { return !rs.Met }) {
+			lock.release()
+			os.Exit(1)
+		}
 	case "init":
 		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared}))
 		st, err := protectStatus(*root)
@@ -195845,6 +195982,614 @@ if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
     main(sys.argv[1], sys.argv[2:])
 `
+
+// =============================================================================
+// 16j5. Protection classes: what a root asks of the sets of the packs it reaches (`zeros3 protect class`, DF232)
+//
+// Sets (16j) used one shape for every pack: m parity columns, k by the pack's length. A store holds roots that need
+// different things, and they share packs: a chunk written once serves every root that has it. A class is a root's own
+// promise, kept in PROTECT.json:
+//
+//	{"root": "volume:<id>", "m": 3}            every pack it reaches has a set of at least 3 parity columns
+//	{"root": "bucket:scratch", "m": 0}         what only it reaches needs no set
+//	{"root": "tree:<id>", "m": 2, "whole": true} locally: k <= m, so the parity alone gives the pack back
+//
+// A root is a usage owner (section 16zo): a bucket with its versions, uploads and snapshots, a volume or a file tree with all
+// of their generations. A pack's need is the strongest class among the owners of its live records, by the copy that reads
+// use (as repack counts); an owner without a class, or a record without an owner, asks for the store's m. So a class raises
+// the sets of shared packs for everyone and lowers only what its own root alone holds.
+//
+// When. Every protect pass with classes runs the usage scan (one reachability scan that tells owners apart) and shapes the
+// queue by it: k follows the need as it follows the length (protectConfig.geomFor). A pack whose need changed gets a new set
+// and loses the old one only after the new one is complete, as for any change of shape (16j). A scan that is not complete
+// (damage, too many sets of owners) lowers nothing: a set stronger than the default is then kept beside a new one. A pack
+// published after the scan has the default until the next pass.
+//
+// In domains a set of k+m columns needs as many domains, and the metadata generation (16j2) takes the strongest class of all,
+// since every root's own files are in it. Beside the store the generation is one copy, whatever the classes.
+//
+// What a class promises is the shape of its packs' sets and nothing about devices: the receipt (`protect commitments`) says,
+// per root, how many of its packs have a complete set of its class now (with -deep: every slice of it and the pack read and
+// proven), what of its content is outside packs and whether the newest generation holds it, and what protects its own files.
+// PROTECT.json with classes is version 4 (base_version keeps what it was): older builds refuse it rather than retiring the
+// stronger sets. Removing the last class writes the base version again. protect/CLASSES.json is the last pass's assignment, a
+// record for `protect status`; nothing is decided from it.
+// =============================================================================
+
+const (
+	protClassVersion = 4
+	protClassFile    = "CLASSES.json" // in the protect directory
+	protClassListMax = 64             // packs a receipt names below their class
+)
+
+// protClass is what one root asks for.
+type protClass struct {
+	Root  string `json:"root"` // bucket:NAME, volume:ID or tree:ID
+	M     int    `json:"m"`
+	Whole bool   `json:"whole,omitempty"`
+}
+
+// protNeed is what a pack's set must be: m parity columns, and locally, whole: k <= m.
+type protNeed struct {
+	m     int
+	whole bool
+}
+
+func (n protNeed) join(o protNeed) protNeed { return protNeed{max(n.m, o.m), n.whole || o.whole} }
+
+// meets reports that a set of shape g keeps the promise of n.
+func (n protNeed) meets(g protGeom, local bool) bool {
+	return g.m >= n.m && (!local || !n.whole || g.k <= g.m)
+}
+
+func (c *protectConfig) base() protNeed { return protNeed{m: c.M} }
+
+// strongest is what the strongest class asks, or the base if it asks more.
+func (c *protectConfig) strongest() protNeed {
+	n := c.base()
+	for _, cl := range c.Classes {
+		n = n.join(protNeed{cl.M, cl.Whole})
+	}
+	return n
+}
+
+func (c *protectConfig) classOf(root string) (protClass, bool) {
+	i := slices.IndexFunc(c.Classes, func(cl protClass) bool { return cl.Root == root })
+	if i < 0 {
+		return protClass{Root: root, M: c.M}, false
+	}
+	return c.Classes[i], true
+}
+
+// protClassRoot checks a root's name as a class names it.
+func protClassRoot(root string) error {
+	kind, id, _ := strings.Cut(root, ":")
+	switch kind {
+	case "bucket":
+		if id != "" && len(id) <= 255 && !strings.ContainsAny(id, "/\\\x00") && strings.TrimSpace(id) == id && utf8.ValidString(id) {
+			return nil
+		}
+	case "volume", "tree":
+		if validSnapshotUUID(id) {
+			return nil
+		}
+	}
+	return fmt.Errorf("protect: a class names a root as bucket:NAME, volume:ID or tree:ID, not %q", root)
+}
+
+func (c *protectConfig) validateClasses() error {
+	seen := map[string]bool{}
+	for _, cl := range c.Classes {
+		if err := protClassRoot(cl.Root); err != nil {
+			return err
+		}
+		if seen[cl.Root] {
+			return fmt.Errorf("protect: %s has two classes", cl.Root)
+		}
+		seen[cl.Root] = true
+		switch {
+		case cl.M < 0 || cl.M > protMaxParity:
+			return fmt.Errorf("protect: %s: m must be 0..%d", cl.Root, protMaxParity)
+		case cl.Whole && (cl.M < 1 || !c.local()):
+			return fmt.Errorf("protect: %s: whole is for sets beside the store, with m of at least 1 (in domains every set survives the loss of its pack)", cl.Root)
+		case !c.local() && len(c.Domains) < cl.M+1:
+			return fmt.Errorf("protect: %s: %d parity columns and one of data need %d domains; %d configured", cl.Root, cl.M, cl.M+1, len(c.Domains))
+		case !c.local() && cl.M > 0 && c.tolerates(protGeom{k: min(c.K, len(c.Domains)-cl.M), m: cl.M}) == 0:
+			return fmt.Errorf("protect: %s: the loss of one declared group would take more than %d columns of a set", cl.Root, cl.M)
+		}
+	}
+	return nil
+}
+
+// protectSetClass gives root its class (remove: takes it away) and writes PROTECT.json. The caller holds the store lock.
+// The next protect pass reshapes the sets.
+func protectSetClass(root string, cl protClass, remove bool) (*protectConfig, error) {
+	cfg, err := readProtectConfig(root)
+	if err != nil {
+		return nil, err
+	}
+	if cfg == nil {
+		return nil, errors.New("protect: the store has no " + protConfigName + "; `zeros3 protect init` first")
+	}
+	if err := protClassRoot(cl.Root); err != nil {
+		return nil, err
+	}
+	if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
+		return nil, err
+	} else if !cfg.local() && ino != cfg.Inode {
+		return nil, errProtNotOwner
+	}
+	c := *cfg
+	c.Classes = slices.DeleteFunc(slices.Clone(cfg.Classes), func(o protClass) bool { return o.Root == cl.Root })
+	if !remove {
+		c.Classes = append(c.Classes, cl)
+		slices.SortFunc(c.Classes, func(a, b protClass) int { return cmp.Compare(a.Root, b.Root) })
+	}
+	switch {
+	case len(c.Classes) > 0 && c.FormatVersion != protClassVersion:
+		c.Base, c.FormatVersion = c.FormatVersion, protClassVersion
+	case len(c.Classes) == 0 && c.FormatVersion == protClassVersion:
+		c.FormatVersion, c.Base = c.Base, 0
+	}
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if err := writeProtConfig(root, &c); err != nil {
+		return nil, err
+	}
+	return &c, nil
+}
+
+// ---- the assignment ------------------------------------------------------------------------------------------------
+
+// protRootCover is what one owner reaches, as the scan saw it.
+type protRootCover struct {
+	packs map[string]int64 // pack id: live bytes of its records there
+	loose []protLoose      // records outside packs
+	any   bool             // the scan met the owner
+}
+
+// protLoose is a record that is not in a pack: in an open segment (at off, stored bytes) or a file of its own.
+type protLoose struct {
+	sum     [32]byte
+	segment string // the segment's path below the store; "" for a file of its own
+	end     int64  // in the segment: the end of the record's bytes
+	stored  int64
+}
+
+// protClasses is the need of each pack, from one usage scan.
+type protClasses struct {
+	packs    map[string]protNeed // packs whose live records ask for other than the base
+	shared   map[string]bool     // packs that serve more than one owner
+	roots    map[string]*protRootCover
+	complete bool   // every live record was attributed: a pack not in packs asks for the base
+	why      string // what made it incomplete
+	micros   int64
+}
+
+// need is what the pack id asks for. An incomplete scan answers the base.
+func (cl *protClasses) need(cfg *protectConfig, id string) protNeed {
+	if cl != nil && cl.complete {
+		if n, ok := cl.packs[id]; ok {
+			return n
+		}
+	}
+	return cfg.base()
+}
+
+// protClassify attributes every live record to its owners and gives each pack the strongest class among them. The roots of
+// classes get their packs and loose records listed.
+func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
+	start := time.Now()
+	defer s.beginRead()()
+	u := &ownerMarks{inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
+	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+	if err != nil {
+		return nil, err
+	}
+	u.recs.settle(u.sets)
+	u.manSets.settle(u.sets)
+	cl := &protClasses{packs: map[string]protNeed{}, shared: map[string]bool{}, roots: map[string]*protRootCover{}, complete: rr.OK() && !u.sets.over}
+	switch {
+	case !rr.OK():
+		cl.why = "the live closure is not whole"
+	case u.sets.over:
+		cl.why = "too many sets of owners"
+	}
+	byOwner := make([]*protRootCover, len(u.owners)) // the owners with a class
+	needOf := make([]protNeed, len(u.owners))
+	for i, name := range u.owners {
+		c, ok := cfg.classOf(name)
+		needOf[i] = protNeed{c.M, c.Whole}
+		if ok {
+			byOwner[i] = &protRootCover{packs: map[string]int64{}, any: true}
+			cl.roots[name] = byOwner[i]
+		}
+	}
+	type setInfo struct {
+		need   protNeed
+		owners []uint32 // with a class
+		many   bool
+		done   bool
+	}
+	sets := make([]setInfo, len(u.sets.nodes))
+	of := func(set uint32) *setInfo {
+		x := &sets[set]
+		if x.done {
+			return x
+		}
+		x.done = true
+		if set == 0 {
+			x.need = cfg.base()
+			return x
+		}
+		first := true
+		for n := set; n != 0; n = u.sets.nodes[n].parent {
+			o := u.sets.nodes[n].owner
+			if first {
+				x.need, first = needOf[o], false
+			} else {
+				x.need, x.many = x.need.join(needOf[o]), true
+			}
+			if byOwner[o] != nil {
+				x.owners = append(x.owners, o)
+			}
+		}
+		return x
+	}
+	st := s.packSnap()
+	visit := func(sum [32]byte, set uint32) {
+		x := of(set)
+		loc, ok := st.lookup(sum)
+		if !ok || int(loc.pack) >= len(st.packs) || st.packs[loc.pack].open {
+			if len(x.owners) == 0 {
+				return
+			}
+			l := protLoose{sum: sum, stored: int64(loc.stored)}
+			if ok {
+				if rel, err := filepath.Rel(s.root, st.packs[loc.pack].path); err == nil {
+					l.segment, l.end = filepath.ToSlash(rel), int64(loc.off)+int64(loc.stored)
+				}
+			} else if n, err := s.casStat(sum); err == nil {
+				l.stored = n
+			}
+			for _, o := range x.owners {
+				byOwner[o].loose = append(byOwner[o].loose, l)
+			}
+			return
+		}
+		id := st.packs[loc.pack].id
+		if prev, seen := cl.packs[id]; seen {
+			if prev != x.need {
+				cl.shared[id] = true
+			}
+			cl.packs[id] = prev.join(x.need)
+		} else {
+			cl.packs[id] = x.need
+		}
+		if x.many {
+			cl.shared[id] = true
+		}
+		for _, o := range x.owners {
+			byOwner[o].packs[id] += int64(loc.stored)
+		}
+	}
+	for p := range rr.tbl.len() {
+		set := uint32(0)
+		if p < len(u.recs.at) {
+			set = u.recs.at[p]
+		}
+		visit(rr.tbl.keys[p], set)
+	}
+	for p := range u.mans.len() {
+		set := uint32(0)
+		if p < len(u.manSets.at) {
+			set = u.manSets.at[p]
+		}
+		visit(u.mans.keys[p], set)
+	}
+	// What asks for the base is told by its absence.
+	maps.DeleteFunc(cl.packs, func(_ string, n protNeed) bool { return n == cfg.base() })
+	for _, c := range cfg.Classes {
+		if cl.roots[c.Root] == nil {
+			cl.roots[c.Root] = &protRootCover{packs: map[string]int64{}}
+		}
+	}
+	cl.micros = time.Since(start).Microseconds()
+	return cl, nil
+}
+
+// protClassRecord is protect/CLASSES.json: the last pass's assignment, for `protect status`.
+type protClassRecord struct {
+	At       string         `json:"at"`
+	Complete bool           `json:"complete"`
+	Packs    map[string]int `json:"packs"`           // pack id: m, where it is not the base
+	Whole    []string       `json:"whole,omitempty"` // packs whose parity must give them back alone
+}
+
+func writeProtClassRecord(root string, cl *protClasses) error {
+	r := protClassRecord{At: time.Now().UTC().Format(time.RFC3339), Complete: cl.complete, Packs: map[string]int{}}
+	for id, n := range cl.packs {
+		r.Packs[id] = n.m
+		if n.whole {
+			r.Whole = append(r.Whole, id)
+		}
+	}
+	slices.Sort(r.Whole)
+	data, err := json.Marshal(&r)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Join(root, protLocalDir, "tmp"), "classes-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(data)
+	if err = errors.Join(err, tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), filepath.Join(root, protLocalDir, protClassFile))
+}
+
+// readProtClassRecord is nil where there is none.
+func readProtClassRecord(root string) *protClassRecord {
+	data, err := os.ReadFile(filepath.Join(root, protLocalDir, protClassFile))
+	if err != nil {
+		return nil
+	}
+	var r protClassRecord
+	if json.Unmarshal(data, &r) != nil {
+		return nil
+	}
+	return &r
+}
+
+// ---- the receipt ---------------------------------------------------------------------------------------------------
+
+// ProtectReceipt says, root by root, whether the sets of a store keep what the classes promise, as of At.
+type ProtectReceipt struct {
+	StoreID  string             `json:"store_id"`
+	At       string             `json:"at"`
+	Mode     string             `json:"mode"` // local | domains
+	Base     int                `json:"base_m"`
+	Complete bool               `json:"scan_complete"` // every live record was attributed to its owners
+	Issue    string             `json:"issue,omitempty"`
+	Deep     bool               `json:"deep"`
+	Roots    []ProtectRootState `json:"roots"`
+	SHA256   string             `json:"sha256"`
+}
+
+// ProtectRootState is one root with a class.
+type ProtectRootState struct {
+	Root     string `json:"root"`
+	M        int    `json:"m"`
+	Whole    bool   `json:"whole,omitempty"`
+	Survives string `json:"survives"`
+	Present  bool   `json:"present"` // the scan met it
+	Met      bool   `json:"met"`
+
+	Packs     int      `json:"packs"`
+	PackBytes int64    `json:"pack_bytes"` // of its live records
+	Shared    int      `json:"shared_packs"`
+	AtClass   int      `json:"packs_at_class"` // a complete set of the class (and, in domains, spread for its groups)
+	Below     []string `json:"packs_below_class,omitempty"`
+	Remote    int      `json:"remote_packs,omitempty"` // bodies in a bucket: outside these sets
+	Geometry  []string `json:"geometries"`             // k+m of the sets that keep the class
+	Verified  int      `json:"packs_verified,omitempty"`
+	Damaged   []string `json:"damaged,omitempty"` // -deep: a set or pack that did not prove itself
+
+	Loose        int64  `json:"loose_bytes"`         // records outside packs: open segments and files
+	LooseCovered int64  `json:"loose_covered_bytes"` // of those, what the newest metadata generation holds
+	Metadata     string `json:"metadata"`            // what protects its roots, manifests and journal
+}
+
+// protectCommitments is the receipt. deep reads every slice of the sets that keep a class and every pack they cover.
+func (s *Store) protectCommitments(ctx context.Context, deep bool) (*ProtectReceipt, error) {
+	cfg, err := readProtectConfig(s.root)
+	if err != nil {
+		return nil, err
+	}
+	if cfg == nil {
+		return nil, errors.New("protect: the store has no " + protConfigName)
+	}
+	r := &ProtectReceipt{StoreID: s.formatSnapshot().StoreID, At: time.Now().UTC().Format(time.RFC3339Nano), Mode: "local", Base: cfg.M, Deep: deep}
+	if !cfg.local() {
+		r.Mode = "domains"
+	}
+	if len(cfg.Classes) == 0 {
+		r.Complete = true
+		_, err := sealJSON(r, &r.SHA256)
+		return r, err
+	}
+	p, err := openProtPlaces(s.root, cfg, false)
+	if err != nil {
+		return nil, err
+	}
+	defer p.close()
+	cl, err := s.protClassify(cfg)
+	if err != nil {
+		return nil, err
+	}
+	r.Complete, r.Issue = cl.complete, cl.why
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return nil, err
+	}
+	st := s.packSnap()
+	where := map[string]string{} // pack id: its file
+	for i := range st.packs {
+		if pk := &st.packs[i]; !st.isGone(uint32(i)) && !pk.open {
+			where[pk.id] = pk.path
+		}
+	}
+	// What the newest generation holds of loose content, and how it is kept.
+	meta, metaFiles := "no metadata generation: roots, manifests and the journal are outside every set", map[string]int64{}
+	if cfg.generations() {
+		if mp, err := protMetaPlaces(p, false); err == nil {
+			if gens, err := scanProtGens(mp); err == nil && gens.newest != nil {
+				g := gens.newest
+				meta = fmt.Sprintf("metadata generation %d of %s", g.Seq, g.Created)
+				if cfg.local() {
+					meta += ", one copy beside the store (damage, not the loss of the device)"
+				} else {
+					sh := cfg.metaGeom(protMetaPackBytes)
+					meta += fmt.Sprintf(", in the domains with %d parity columns", sh.m)
+				}
+				msets, _ := scanProtSets(mp)
+				if ents, err := protGenTable(g, msets, mp); err == nil {
+					for i := range ents {
+						metaFiles[ents[i].path] = ents[i].covered()
+					}
+				} else {
+					meta += "; its table could not be read: " + err.Error()
+				}
+			}
+		}
+	}
+	proven := map[string]error{}
+	for _, c := range cfg.Classes {
+		need := protNeed{c.M, c.Whole}
+		rs := ProtectRootState{Root: c.Root, M: c.M, Whole: c.Whole, Metadata: meta}
+		rs.Survives = protClassPromise(cfg, need)
+		cov := cl.roots[c.Root]
+		rs.Present = cov != nil && cov.any
+		shapes := map[string]bool{}
+		for _, id := range slices.Sorted(maps.Keys(cov.packs)) {
+			rs.Packs++
+			rs.PackBytes += cov.packs[id]
+			if cl.shared[id] {
+				rs.Shared++
+			}
+			path := where[id]
+			if path == "" {
+				rs.Below = append(rs.Below, id+": not found")
+				continue
+			}
+			if remoteBodyAt(path) != nil {
+				rs.Remote++
+				continue
+			}
+			size := allocatedSize(path)
+			if need.m == 0 && cfg.local() { // nothing to keep: the pack is all it asked for
+				rs.AtClass++
+				continue
+			}
+			var keep *protSet
+			for _, ps := range sets[id] {
+				g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
+				if !g.valid() || !need.meets(g, cfg.local()) || !ps.complete(g, p, cfg.local()) {
+					continue
+				}
+				if !cfg.local() && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
+					continue
+				}
+				if keep == nil || ps.m > keep.m {
+					keep = ps
+				}
+			}
+			if keep == nil {
+				if len(rs.Below) < protClassListMax {
+					rs.Below = append(rs.Below, id)
+				}
+				continue
+			}
+			if deep {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+				key := id + fmt.Sprintf(".k%dm%d", keep.k, keep.m)
+				perr, done := proven[key]
+				if !done {
+					perr = protPackSound(path, id, size, nil)
+					for _, f := range keep.files {
+						perr = cmp.Or(perr, protFileSound(filepath.Join(p.all[f.place].dir, f.name), f))
+					}
+					proven[key] = perr
+				}
+				if perr != nil {
+					rs.Damaged = append(rs.Damaged, id+": "+perr.Error())
+					continue
+				}
+				rs.Verified++
+			}
+			rs.AtClass++
+			shapes[fmt.Sprintf("%d+%d", keep.k, keep.m)] = true
+		}
+		rs.Geometry = slices.Sorted(maps.Keys(shapes))
+		seen := map[[32]byte]bool{}
+		for _, l := range cov.loose {
+			if seen[l.sum] {
+				continue
+			}
+			seen[l.sum] = true
+			rs.Loose += l.stored
+			if l.segment != "" {
+				if metaFiles[l.segment] >= l.end {
+					rs.LooseCovered += l.stored
+				}
+			} else if _, ok := metaFiles[protChunkRel(l.sum)]; ok {
+				rs.LooseCovered += l.stored
+			}
+		}
+		rs.Met = rs.Present && r.Complete && rs.AtClass == rs.Packs-rs.Remote && len(rs.Damaged) == 0 && (rs.Loose == rs.LooseCovered || need.m == 0)
+		r.Roots = append(r.Roots, rs)
+	}
+	_, err = sealJSON(r, &r.SHA256)
+	return r, err
+}
+
+func protChunkRel(sum [32]byte) string {
+	h := hex.EncodeToString(sum[:])
+	return "chunks/" + h[0:2] + "/" + h[2:4] + "/" + h
+}
+
+var protClassMu sync.Mutex // one change of PROTECT.json at a time in a server
+
+// handleProtectClasses answers zeros3ProtectPath. A POST body is {"root": ..., "m": ..., "whole": ..., "remove": ...}.
+func (srv *Server) handleProtectClasses(w http.ResponseWriter, r *http.Request, body []byte) {
+	if r.Method == http.MethodGet {
+		rc, err := srv.store.protectCommitments(r.Context(), r.URL.Query().Get("deep") == "1")
+		if err != nil {
+			writeSyncError(w, http.StatusConflict, "ProtectClasses", err.Error())
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, rc)
+		return
+	}
+	var req struct {
+		protClass
+		Remove bool `json:"remove"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidRequest", err.Error())
+		return
+	}
+	protClassMu.Lock()
+	cfg, err := protectSetClass(srv.store.root, req.protClass, req.Remove)
+	protClassMu.Unlock()
+	if err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidClass", err.Error())
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, map[string]any{"format_version": cfg.FormatVersion, "base_m": cfg.M, "classes": cfg.Classes})
+}
+
+// protClassPromise says what a set of the need survives, in this store's mode.
+func protClassPromise(cfg *protectConfig, n protNeed) string {
+	switch {
+	case n.m == 0 && cfg.local():
+		return "nothing: its packs need no set"
+	case cfg.local() && n.whole:
+		return fmt.Sprintf("the loss of each of its pack files, or damage to any %d columns of each set; not the loss of the device", n.m)
+	case cfg.local():
+		return fmt.Sprintf("damage to any %d columns per row of each of its packs' sets; not the loss of the device", n.m)
+	}
+	g := protGeom{k: min(cfg.K, len(cfg.Domains)-n.m), m: n.m}
+	return fmt.Sprintf("the loss of its pack files and of any %d of the %d domains (%d declared groups)", n.m, len(cfg.Domains), cfg.tolerates(g))
+}
 
 // =============================================================================
 // 16k. Online repair: exact replacement of damaged packs in a serving store (DF157)

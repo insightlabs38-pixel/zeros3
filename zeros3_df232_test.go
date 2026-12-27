@@ -1,0 +1,593 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// df232Lab is a store with three buckets, a volume and a file tree in sealed packs of about 100 KiB, sets beside the store
+// (or in domains) with small columns, and an oracle of every root's bytes that reads nothing the classes decide.
+type df232Lab struct {
+	*df141Lab
+	vol, tree string
+	want      map[string][32]byte // root -> digest of what it reads (see df232Read)
+}
+
+// newDF232Lab: gold and bulk share three objects byte for byte, scratch has its own, written last so that packs of it alone exist.
+func newDF232Lab(t *testing.T, domains, k, m int) *df232Lab {
+	t.Helper()
+	old := segTargetBytes
+	segTargetBytes = 96 << 10
+	defer func() { segTargetBytes = old }()
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	rng := rand.New(rand.NewPCG(232, 1))
+	for _, b := range []string{"gold", "bulk", "scratch"} {
+		mustOK(t, s.CreateBucket(b))
+	}
+	put := func(b, key string, body []byte) {
+		t.Helper()
+		_, err := s.PutObject(b, key, body, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for i := range 6 {
+		body := df150Bytes(rng, 20_000+i*5_000)
+		put("gold", fmt.Sprintf("g%d", i), body)
+		if i%2 == 0 {
+			put("bulk", fmt.Sprintf("shared%d", i), body)
+		}
+	}
+	for i := range 8 {
+		put("bulk", fmt.Sprintf("b%d", i), df150Bytes(rng, 30_000+i*3_000))
+	}
+	vol := df179Volume(t, s, 2<<20)
+	df179WriteVolume(t, s, vol, rng)
+	df179WriteVolume(t, s, vol, rng)
+	w := df150New(t, s)
+	df150Put(t, w, "a", df150Bytes(rng, 40_000))
+	df150Put(t, w, "b", df150Bytes(rng, 25_000))
+	tree := df150Commit(t, w).Tree
+	for i := range 8 {
+		put("scratch", fmt.Sprintf("s%d", i), df150Bytes(rng, 30_000+i*2_000))
+	}
+	s.sealSegments()
+	l := &df232Lab{df141Lab: &df141Lab{df120Lab: &df120Lab{dir: dir}}, vol: vol, tree: tree}
+	l.want = map[string][32]byte{}
+	for _, r := range []string{"bucket:gold", "bucket:bulk", "bucket:scratch", "volume:" + vol, "tree:" + tree} {
+		b, err := df232Read(s, r)
+		mustOK(t, err)
+		l.want[r] = sha256.Sum256(b)
+	}
+	mustOK(t, s.Close())
+	base := t.TempDir()
+	for i := range domains {
+		l.doms = append(l.doms, filepath.Join(base, fmt.Sprintf("d%d", i)))
+	}
+	l.init(t, protInitOptions{K: k, M: m, Domains: l.doms, SharedDevice: true})
+	return l
+}
+
+// df232Read is every byte a root reads, in a fixed order: each object and version of a bucket by key, every generation of a
+// volume and a tree.
+func df232Read(s *Store, root string) ([]byte, error) {
+	kind, id, _ := strings.Cut(root, ":")
+	var out bytes.Buffer
+	switch kind {
+	case "bucket":
+		page, err := s.ListObjectsV2(id, "", "", "", 10000)
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range page.contents {
+			_, b, err := s.GetObject(id, o.key)
+			if err != nil {
+				return nil, fmt.Errorf("%s/%s: %w", id, o.key, err)
+			}
+			out.WriteString(o.key)
+			out.Write(b)
+		}
+	case "volume":
+		gens, err := s.volGenerations(id)
+		if err != nil {
+			return nil, err
+		}
+		for _, g := range gens {
+			r, err := s.VolumeOpenReader(id, g)
+			if err != nil {
+				return nil, err
+			}
+			b := make([]byte, r.Size())
+			_, err = r.ReadAt(b, 0)
+			r.Close()
+			if err != nil {
+				return nil, fmt.Errorf("volume %s@%d: %w", id, g, err)
+			}
+			out.Write(b)
+		}
+	case "tree":
+		gens, err := s.rootGenerations(fileTreeKind, id)
+		if err != nil {
+			return nil, err
+		}
+		for _, g := range gens {
+			for _, p := range []string{"a", "b"} {
+				b, err := df232TreeFile(s, id, g, p)
+				if err != nil {
+					return nil, fmt.Errorf("tree %s@%d/%s: %w", id, g, p, err)
+				}
+				out.Write(b)
+			}
+		}
+	}
+	return out.Bytes(), nil
+}
+
+func df232TreeFile(s *Store, id string, gen uint64, path string) ([]byte, error) {
+	r, err := s.FileTreeOpenReader(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	f, err := r.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	b := make([]byte, f.Info.Size)
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	return b, nil
+}
+
+// df232Packs is the oracle of which packs hold a root's records: manifests and chunks of a bucket's objects, the chunks of every
+// generation of a volume or tree, by the copy reads use.
+func df232Packs(t *testing.T, s *Store, root string) map[string]bool {
+	t.Helper()
+	kind, id, _ := strings.Cut(root, ":")
+	st := s.packSnap()
+	out := map[string]bool{}
+	add := func(sum [32]byte) {
+		if loc, ok := st.lookup(sum); ok && !st.packs[loc.pack].open {
+			out[st.packs[loc.pack].id] = true
+		}
+	}
+	switch kind {
+	case "bucket":
+		cur, err := s.snapshotNamespace()
+		mustOK(t, err)
+		for _, o := range cur {
+			if o.bucket != id {
+				continue
+			}
+			vs, _, err := s.ListVersions(o.bucket, o.key)
+			mustOK(t, err)
+			type ref struct {
+				uuid string
+				sha  [32]byte
+			}
+			refs := []ref{{o.entry.manifestUUID, o.entry.manifestSHA256}}
+			for _, v := range vs {
+				refs = append(refs, ref{v.manifestUUID, v.manifestSHA256})
+			}
+			for _, p := range refs {
+				man, err := s.readVerifiedManifest(p.uuid, p.sha)
+				mustOK(t, err)
+				add(p.sha)
+				for _, c := range man.Chunks {
+					d, err := hex.DecodeString(c.SHA256)
+					mustOK(t, err)
+					add([32]byte(d))
+				}
+			}
+		}
+	default:
+		k := volumeKind
+		if kind == "tree" {
+			k = fileTreeKind
+		}
+		gens, err := s.rootGenerations(k, id)
+		mustOK(t, err)
+		for _, g := range gens {
+			l, err := s.poolNeeds(&PoolPart{Kind: kind, ID: id, Generation: g}, nil)
+			mustOK(t, err)
+			for _, c := range l {
+				add(c.sha)
+			}
+		}
+	}
+	return out
+}
+
+func (l *df232Lab) open(t *testing.T) *Store {
+	t.Helper()
+	s, err := OpenStore(l.dir)
+	mustOK(t, err)
+	return s
+}
+
+func (l *df232Lab) class(t *testing.T, root string, m int, whole, remove bool) {
+	t.Helper()
+	if _, err := protectSetClass(l.dir, protClass{Root: root, M: m, Whole: whole}, remove); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (l *df232Lab) receipt(t *testing.T, deep bool) *ProtectReceipt {
+	t.Helper()
+	s := l.open(t)
+	defer s.Close()
+	r, err := s.protectCommitments(context.Background(), deep)
+	mustOK(t, err)
+	return r
+}
+
+// exactRoots reports which roots read their oracle's bytes.
+func (l *df232Lab) exactRoots(t *testing.T) map[string]bool {
+	t.Helper()
+	s := l.open(t)
+	defer s.Close()
+	s.purgeReadCaches()
+	out := map[string]bool{}
+	for r, want := range l.want {
+		b, err := df232Read(s, r)
+		out[r] = err == nil && sha256.Sum256(b) == want
+	}
+	return out
+}
+
+// shapes lists the complete sets of every present pack.
+func (l *df232Lab) shapes(t *testing.T) map[string][]protGeom {
+	t.Helper()
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	p, err := openProtPlaces(l.dir, cfg, false)
+	mustOK(t, err)
+	defer p.close()
+	sets, err := scanProtSets(p)
+	mustOK(t, err)
+	out := map[string][]protGeom{}
+	for _, path := range l.packs(t) {
+		id := strings.TrimSuffix(filepath.Base(path), packFileSuffix)
+		size := allocatedSize(path)
+		out[id] = []protGeom{}
+		for _, ps := range sets[id] {
+			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
+			if ps.complete(g, p, cfg.local()) {
+				out[id] = append(out[id], g)
+			}
+		}
+	}
+	return out
+}
+
+// expected is the need of every pack by the oracle: the strongest class of the roots that reach it, the base for the others.
+func (l *df232Lab) expected(t *testing.T, cfg *protectConfig) (map[string]protNeed, map[string]map[string]bool) {
+	t.Helper()
+	s := l.open(t)
+	defer s.Close()
+	reach := map[string]map[string]bool{}
+	need := map[string]protNeed{}
+	for r := range l.want {
+		reach[r] = df232Packs(t, s, r)
+		c, _ := cfg.classOf(r)
+		for id := range reach[r] {
+			if n, ok := need[id]; ok {
+				need[id] = n.join(protNeed{c.M, c.Whole})
+			} else {
+				need[id] = protNeed{c.M, c.Whole}
+			}
+		}
+	}
+	return need, reach
+}
+
+// checkShapes: every pack has exactly the set its need asks for (none for m = 0 beside the store).
+func (l *df232Lab) checkShapes(t *testing.T) map[string]protNeed {
+	t.Helper()
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	need, _ := l.expected(t, cfg)
+	for id, have := range l.shapes(t) {
+		n, ok := need[id]
+		if !ok {
+			n = cfg.base()
+		}
+		want := cfg.geomFor(have0(have).size, n)
+		switch {
+		case cfg.local() && n.m == 0:
+			if len(have) != 0 {
+				t.Fatalf("pack %s needs no set and has %+v", id, have)
+			}
+		case len(have) != 1 || have[0].k != want.k || have[0].m != want.m:
+			t.Fatalf("pack %s needs %+v: sets %+v, want %d+%d", id, n, have, want.k, want.m)
+		case !n.meets(have[0], cfg.local()):
+			t.Fatalf("pack %s: %+v does not keep %+v", id, have[0], n)
+		}
+	}
+	return need
+}
+
+func have0(g []protGeom) protGeom {
+	if len(g) == 0 {
+		return protGeom{}
+	}
+	return g[0]
+}
+
+func df232Sync(t *testing.T, l *df232Lab) protSyncReport {
+	t.Helper()
+	rep := l.sync(t)
+	if len(rep.Bad) != 0 || rep.Uncovered != 0 {
+		t.Fatalf("sync: %+v", rep)
+	}
+	return rep
+}
+
+// TestDF232LocalClasses: a root asks for more than the store's m, one for nothing, one for its packs whole. Each pack gets the strongest
+// class of the roots that reach it by an independent oracle, shared packs included; eligible losses come back exact, and the same losses
+// of a root without the class do not; lowering a class reshapes only after the new set is there, and an incomplete scan lowers nothing.
+func TestDF232LocalClasses(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF232Lab(t, 0, 8, 1)
+	df232Sync(t, l)
+	before := l.shapes(t)
+	l.class(t, "bucket:gold", 3, false, false)
+	l.class(t, "volume:"+l.vol, 2, true, false)
+	l.class(t, "bucket:scratch", 0, false, false)
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	if cfg.FormatVersion != protClassVersion || cfg.Base != 3 || len(cfg.Classes) != 3 {
+		t.Fatalf("configuration: %+v", cfg)
+	}
+	rep := df232Sync(t, l)
+	if rep.Classes == nil || !rep.Classes.Complete || rep.Classes.Above == 0 || rep.Classes.Below == 0 || rep.Classes.Unneeded == 0 || rep.Classes.Shared == 0 {
+		t.Fatalf("classes: %+v", rep.Classes)
+	}
+	need := l.checkShapes(t)
+	_, reach := l.expected(t, cfg)
+	shared := 0
+	for id := range reach["bucket:gold"] {
+		if reach["bucket:bulk"][id] {
+			shared++
+			if need[id].m != 3 {
+				t.Fatalf("a pack of gold and bulk needs %+v", need[id])
+			}
+		}
+	}
+	if shared == 0 || len(before) != len(l.shapes(t)) {
+		t.Fatalf("%d shared packs; %d packs before, %d after", shared, len(before), len(l.shapes(t)))
+	}
+	r := l.receipt(t, true)
+	for _, rs := range r.Roots {
+		if !rs.Met || !rs.Present || rs.Packs != len(reach[rs.Root]) || rs.Verified != rs.Packs && rs.M > 0 {
+			t.Fatalf("receipt of %s: %+v (oracle %d packs)", rs.Root, rs, len(reach[rs.Root]))
+		}
+	}
+	if st := l.status(t); st.Covered != st.Packs || st.Unneeded == 0 || st.AssignedAt == "" {
+		t.Fatalf("status: %+v", st)
+	}
+
+	// Eligible: every pack file of the volume gone, three columns of each gold pack damaged.
+	for id := range reach["volume:"+l.vol] {
+		os.Remove(filepath.Join(l.dir, "packs", id+packFileSuffix))
+	}
+	damaged := 0
+	for _, path := range l.packs(t) {
+		id := strings.TrimSuffix(filepath.Base(path), packFileSuffix)
+		if !reach["bucket:gold"][id] || reach["volume:"+l.vol][id] {
+			continue
+		}
+		g := cfg.geomFor(allocatedSize(path), need[id])
+		if g.k <= 3 {
+			continue
+		}
+		df141Overwrite(t, path, g.colLen(), bytes.Repeat([]byte{0xa5}, int(3*g.colLen()-g.slice)))
+		damaged++
+	}
+	if damaged == 0 {
+		t.Fatal("no gold pack with more than three data columns")
+	}
+	if rep, ok := l.repair(t); !ok || len(rep.RebuiltPacks) == 0 || len(rep.Unrecoverable) != 0 {
+		t.Fatalf("eligible losses: %+v", rep)
+	}
+	if ex := l.exactRoots(t); !ex["bucket:gold"] || !ex["volume:"+l.vol] || !ex["bucket:bulk"] {
+		t.Fatalf("after eligible losses: %v", ex)
+	}
+
+	// Ineligible for bulk, eligible for gold: the same two-column damage to a pack of each.
+	var bulkOnly, goldOnly string
+	for _, path := range l.packs(t) {
+		id := strings.TrimSuffix(filepath.Base(path), packFileSuffix)
+		g := cfg.geomFor(allocatedSize(path), need[id])
+		switch {
+		case g.k < 3:
+		case bulkOnly == "" && need[id] == cfg.base() && reach["bucket:bulk"][id] && !reach["bucket:gold"][id]:
+			bulkOnly = path
+		case goldOnly == "" && reach["bucket:gold"][id] && !reach["volume:"+l.vol][id] && need[id].m == 3: // bulk's records in it too
+			goldOnly = path
+		}
+	}
+	if bulkOnly == "" || goldOnly == "" {
+		t.Fatalf("packs for the comparison: %q %q", bulkOnly, goldOnly)
+	}
+	for _, path := range []string{bulkOnly, goldOnly} {
+		id := strings.TrimSuffix(filepath.Base(path), packFileSuffix)
+		g := cfg.geomFor(allocatedSize(path), need[id])
+		df141Overwrite(t, path, 0, bytes.Repeat([]byte{0x5a}, int(2*g.colLen()-g.slice)))
+	}
+	if rep, _ := l.repair(t); rep.RepairedPacks != 1 || len(rep.Unrecoverable) == 0 {
+		t.Fatalf("one of two damaged packs is within its class: %+v", rep)
+	}
+	if ex := l.exactRoots(t); !ex["bucket:gold"] || ex["bucket:bulk"] {
+		t.Fatalf("after the same damage to both: %v", ex)
+	}
+}
+
+// TestDF232Lowering: a class taken back reshapes its packs only once the new sets are complete; a scan that is not complete lowers nothing.
+func TestDF232Lowering(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF232Lab(t, 0, 8, 1)
+	l.class(t, "bucket:gold", 3, false, false)
+	l.class(t, "bucket:bulk", 1, false, false)
+	df232Sync(t, l)
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	_, reach := l.expected(t, cfg)
+	strong := func() (n int) {
+		for id, gs := range l.shapes(t) {
+			if reach["bucket:gold"][id] && slices.ContainsFunc(gs, func(g protGeom) bool { return g.m == 3 }) {
+				n++
+			}
+		}
+		return n
+	}
+	if strong() != len(reach["bucket:gold"]) {
+		t.Fatalf("%d of %d gold packs with m=3", strong(), len(reach["bucket:gold"]))
+	}
+	// A pack of scratch alone is lost without a set: the live closure is not whole.
+	var lost string
+	for _, path := range l.packs(t) {
+		id := strings.TrimSuffix(filepath.Base(path), packFileSuffix)
+		if reach["bucket:scratch"][id] && !reach["bucket:gold"][id] && !reach["bucket:bulk"][id] && !reach["volume:"+l.vol][id] && !reach["tree:"+l.tree][id] {
+			lost = path
+		}
+	}
+	if lost == "" {
+		t.Fatal("no pack of scratch alone")
+	}
+	saved, err := os.ReadFile(lost)
+	mustOK(t, err)
+	os.Remove(lost)
+	l.class(t, "bucket:gold", 1, false, false)
+	rep := l.sync(t)
+	if rep.Classes == nil || rep.Classes.Complete || strong() != len(reach["bucket:gold"]) {
+		t.Fatalf("an incomplete scan lowered: %+v, %d strong", rep.Classes, strong())
+	}
+	mustOK(t, os.WriteFile(lost, saved, 0o644))
+	// Interrupted after the new sets and before the old ones go: both are there, and the next pass finishes.
+	crashed := false
+	func() {
+		defer func() { crashed = recover() != nil }()
+		testHook = func(p string) {
+			if p == "protect-synced" {
+				panic("crash")
+			}
+		}
+		defer func() { testHook = nil }()
+		l.sync(t)
+	}()
+	both := 0
+	for id, gs := range l.shapes(t) {
+		if !reach["bucket:gold"][id] {
+			continue
+		}
+		if !slices.ContainsFunc(gs, func(g protGeom) bool { return g.m == 1 }) {
+			t.Fatalf("pack %s without its new set after the interruption: %+v", id, gs)
+		}
+		if slices.ContainsFunc(gs, func(g protGeom) bool { return g.m == 3 }) {
+			both++
+		}
+	}
+	if !crashed || both != len(reach["bucket:gold"]) {
+		t.Fatalf("interrupted %v; %d of %d gold packs with both sets", crashed, both, len(reach["bucket:gold"]))
+	}
+	df232Sync(t, l)
+	if strong() != 0 {
+		t.Fatalf("%d gold packs kept m=3", strong())
+	}
+	l.checkShapes(t)
+	l.class(t, "bucket:gold", 0, false, true)
+	l.class(t, "bucket:bulk", 0, false, true)
+	if cfg, _ := readProtectConfig(l.dir); cfg.FormatVersion != 3 || cfg.Base != 0 || len(cfg.Classes) != 0 {
+		t.Fatalf("without classes: %+v", cfg)
+	}
+	df232Sync(t, l)
+	l.checkShapes(t)
+	if ex := l.exactRoots(t); slices.Contains(slicesValues(ex), false) {
+		t.Fatalf("roots: %v", ex)
+	}
+}
+
+func slicesValues(m map[string]bool) (out []bool) {
+	for _, v := range m {
+		out = append(out, v)
+	}
+	return out
+}
+
+// TestDF232Config: names, ranges, domains and versions of classes.
+func TestDF232Config(t *testing.T) {
+	local := protectConfig{FormatVersion: 1, K: 8, M: 2, Slice: 16384, Column: 4096}
+	doms := local
+	doms.FormatVersion, doms.Set, doms.Owner = 2, strings.Repeat("a", 32), strings.Repeat("b", 32)
+	for i := range 4 {
+		doms.Domains = append(doms.Domains, protDomainConf{Path: fmt.Sprintf("/d%d", i), ID: strings.Repeat(fmt.Sprint(i), 32)})
+	}
+	doms.K = 2
+	ok := func(c protectConfig, cls ...protClass) error {
+		c.Base, c.FormatVersion, c.Classes = c.FormatVersion, protClassVersion, cls
+		return c.validate()
+	}
+	uuid := newUUIDv7()
+	for _, bad := range []struct {
+		c  protectConfig
+		cl protClass
+	}{
+		{local, protClass{Root: "gold", M: 1}}, {local, protClass{Root: "bucket:", M: 1}}, {local, protClass{Root: "volume:x", M: 1}},
+		{local, protClass{Root: "bucket:a/b", M: 1}}, {local, protClass{Root: "bucket:g", M: 5}}, {local, protClass{Root: "bucket:g", M: -1}},
+		{local, protClass{Root: "bucket:g", M: 0, Whole: true}}, {doms, protClass{Root: "bucket:g", M: 2, Whole: true}},
+		{doms, protClass{Root: "volume:" + uuid, M: 4}},
+	} {
+		if ok(bad.c, bad.cl) == nil {
+			t.Fatalf("accepted %+v in %d domains", bad.cl, len(bad.c.Domains))
+		}
+	}
+	if ok(local, protClass{Root: "bucket:g", M: 1}, protClass{Root: "bucket:g", M: 2}) == nil {
+		t.Fatal("two classes of one root")
+	}
+	if err := ok(doms, protClass{Root: "volume:" + uuid, M: 3}, protClass{Root: "tree:" + uuid, M: 0}, protClass{Root: "bucket:g", M: 2}); err != nil {
+		t.Fatal(err)
+	}
+	c := doms
+	c.Base, c.FormatVersion = 2, protClassVersion
+	if c.validate() == nil {
+		t.Fatal("version 4 without classes")
+	}
+	c = doms
+	c.Classes = []protClass{{Root: "bucket:g", M: 2}}
+	if c.validate() == nil {
+		t.Fatal("classes in version 2")
+	}
+	c.Base, c.FormatVersion = 2, protClassVersion
+	if g := c.geomFor(1<<20, c.strongest()); g.m != 2 || g.k != 2 || c.metaGeom(1<<20).m != 2 {
+		t.Fatalf("shapes: %+v %+v", g, c.metaGeom(1<<20))
+	}
+	if g := c.geomFor(1<<20, protNeed{m: 3}); g.k != 1 {
+		t.Fatalf("three parity columns in four domains: %+v", g)
+	}
+	w := local
+	w.Column = 8192
+	for _, size := range []int64{50_000, 300_000, 3 << 20} {
+		if g := w.geomFor(size, protNeed{m: 2, whole: true}); g.k > 2 || !g.valid() {
+			t.Fatalf("whole at %d: %+v", size, g)
+		}
+	}
+	var j protectConfig
+	data, _ := json.Marshal(protectConfig{FormatVersion: protClassVersion, Base: 3, Classes: []protClass{{Root: "bucket:g", M: 1}}})
+	mustOK(t, json.Unmarshal(data, &j))
+	if j.mode() != 3 || !j.generations() {
+		t.Fatalf("mode of %s", data)
+	}
+}
