@@ -1,0 +1,11 @@
+=== RUN   TestBacklogAMRLivePack2333
+    regression_test.go:104: arm=0 stage=before allocated=11956224 pack_bytes=11859302 live_stored=11847152 dead_stored=1778 live_logical=11847152 total_logical=11848930 live_records=141 dead_records=8 named_current_unique_chunks=133 named_current_unique_logical=11841676
+    regression_test.go:104: arm=0 stage=after-gc allocated=11956224 pack_bytes=11859302 live_stored=11847152 dead_stored=1778 live_logical=11847152 total_logical=11848930 live_records=141 dead_records=8 named_current_unique_chunks=133 named_current_unique_logical=11841676
+    regression_test.go:104: arm=0 stage=ordinary-repack allocated=10821632 pack_bytes=10724095 live_stored=10675959 dead_stored=0 live_logical=11847152 total_logical=11847152 live_records=141 dead_records=0 named_current_unique_chunks=133 named_current_unique_logical=11841676
+    regression_test.go:104: arm=0 stage=stronger-repack allocated=4149248 pack_bytes=4052462 live_stored=3791075 dead_stored=0 live_logical=11847152 total_logical=11847152 live_records=141 dead_records=0 named_current_unique_chunks=133 named_current_unique_logical=11841676
+    regression_test.go:104: arm=1 stage=before allocated=19599360 pack_bytes=19493500 live_stored=19463990 dead_stored=5582 live_logical=19463990 total_logical=19469572 live_records=322 dead_records=24 named_current_unique_chunks=227 named_current_unique_logical=10620580
+    regression_test.go:104: arm=1 stage=after-gc allocated=19599360 pack_bytes=19493500 live_stored=19463990 dead_stored=5582 live_logical=19463990 total_logical=19469572 live_records=322 dead_records=24 named_current_unique_chunks=227 named_current_unique_logical=10620580
+    regression_test.go:104: arm=1 stage=ordinary-repack allocated=17145856 pack_bytes=17043128 live_stored=16560054 dead_stored=0 live_logical=19463990 total_logical=19463990 live_records=322 dead_records=0 named_current_unique_chunks=227 named_current_unique_logical=10620580
+    regression_test.go:104: arm=1 stage=stronger-repack allocated=4714496 pack_bytes=4615337 live_stored=2029613 dead_stored=0 live_logical=19463990 total_logical=19463990 live_records=322 dead_records=0 named_current_unique_chunks=227 named_current_unique_logical=10620580
+--- PASS: TestBacklogAMRLivePack2333 (14.16s)
+PASS
