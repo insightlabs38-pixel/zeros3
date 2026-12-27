@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeCapsuleMemo2096
+    regression_test.go:182: actual shared-real pair=0 memo=false entries=0 cpu=322075000 wall=168064476 alloc=42322800
+    regression_test.go:182: actual shared-real pair=0 memo=true entries=94 cpu=135959000 wall=101572091 alloc=18388632
+    regression_test.go:182: actual shared-real pair=1 memo=true entries=94 cpu=108785000 wall=79425777 alloc=16424864
+    regression_test.go:182: actual shared-real pair=1 memo=false entries=0 cpu=237197000 wall=131299925 alloc=47901112
+    regression_test.go:182: actual shared-real pair=2 memo=false entries=0 cpu=205500000 wall=113032204 alloc=46957016
+    regression_test.go:182: actual shared-real pair=2 memo=true entries=94 cpu=1882041000 wall=1281833026 alloc=21127512
+    regression_test.go:182: actual shared-real pair=3 memo=true entries=94 cpu=144288000 wall=101385475 alloc=16672312
+    regression_test.go:182: actual shared-real pair=3 memo=false entries=0 cpu=191214000 wall=100487337 alloc=46886104
+    regression_test.go:182: actual disjoint pair=0 memo=false entries=0 cpu=40204000 wall=31786238 alloc=1988880
+    regression_test.go:182: actual disjoint pair=0 memo=true entries=3 cpu=9112000 wall=9010158 alloc=838784
+    regression_test.go:182: actual disjoint pair=1 memo=true entries=3 cpu=22606000 wall=18700705 alloc=773592
+    regression_test.go:182: actual disjoint pair=1 memo=false entries=0 cpu=19878000 wall=16740354 alloc=422464
+    regression_test.go:182: actual disjoint pair=2 memo=false entries=0 cpu=35416000 wall=31502348 alloc=709648
+    regression_test.go:182: actual disjoint pair=2 memo=true entries=3 cpu=7789000 wall=7679829 alloc=722016
+    regression_test.go:182: actual disjoint pair=3 memo=true entries=3 cpu=18837000 wall=18591630 alloc=467856
+    regression_test.go:182: actual disjoint pair=3 memo=false entries=0 cpu=10834000 wall=10303000 alloc=422464
+    regression_test.go:246: actual integrated native multi-role capsule and exact restore roots=3
+--- PASS: TestBacklogNativeCapsuleMemo2096 (5.67s)
+PASS

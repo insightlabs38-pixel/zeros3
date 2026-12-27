@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "c292f70981e896b9a90e998ab624206726019a5c2b4910df3b5c1e046c669613"
+ 
+ // END rgProducerSource
+ 
+@@ -251878,8 +251878,74 @@
+ 	return sum, err
+ }
+ 
++// expVerifiedFileSum always reads and proves the complete file.
++func expVerifiedFileSum(files *ckFiles, name string) (sum [32]byte, err error) {
++	f, err := files.open(name)
++	if err != nil {
++		return sum, err
++	}
++	sum, err = expSum(f, 0, files.size[name])
++	return sum, errors.Join(err, f.Close())
++}
++
++// expDigestMemo shares only whole-file digests already verified during
++// this request, keyed by exact immutable file geometry. This is not a
++// derivation of body SHA-256 from independent chunk digests.
++type expDigestMemo struct {
++	mu         sync.Mutex
++	byGeometry map[[32]byte][32]byte
++	limit      int
++}
++
++const expDigestMemoEntries = 1 << 16
++
++func (m *expDigestMemo) file(rd *FileTreeReader, files *ckFiles, ino uint64, name string) ([32]byte, error) {
++	if m.limit <= 0 {
++		return expVerifiedFileSum(files, name)
++	}
++	h := sha256.New()
++	var frame [16]byte
++	binary.LittleEndian.PutUint64(frame[:8], uint64(files.size[name]))
++	h.Write(frame[:8])
++	done := rd.st.s.beginRead()
++	ext, err := rd.st.view.extents(ino, 0, files.size[name])
++	done()
++	if err != nil {
++		return [32]byte{}, err
++	}
++	for _, e := range ext {
++		b := e.encode()
++		binary.LittleEndian.PutUint64(frame[:8], uint64(e.end))
++		binary.LittleEndian.PutUint64(frame[8:], uint64(len(b)))
++		h.Write(frame[:])
++		h.Write(b)
++	}
++	var key [32]byte
++	h.Sum(key[:0])
++	m.mu.Lock()
++	sum, ok := m.byGeometry[key]
++	m.mu.Unlock()
++	if ok {
++		return sum, nil
++	}
++	sum, err = expVerifiedFileSum(files, name)
++	if err != nil {
++		return sum, err
++	}
++	m.mu.Lock()
++	if len(m.byGeometry) < m.limit {
++		if m.byGeometry == nil {
++			m.byGeometry = make(map[[32]byte][32]byte)
++		}
++		m.byGeometry[key] = sum
++	}
++	m.mu.Unlock()
++	return sum, nil
++}
++
+ // expDerive finds the identities of a member's files for its role. ck opens them as a checkpoint group.
+-func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader, error)) (*expDerived, error) {
++// A capture-local memo is optional; ordinary independent verification never uses it.
++func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader, error), memo ...func(string) ([32]byte, error)) (*expDerived, error) {
+ 	if len(files.names) > expMaxFiles {
+ 		return nil, expErr("member %s has more than %d files", role.Member, expMaxFiles)
+ 	}
+@@ -251893,10 +251959,11 @@
+ 			for i := range next {
+ 				name := files.names[i]
+ 				list[i] = expFile{path: name, size: files.size[name]}
+-				f, err := files.open(name)
+-				if err == nil {
+-					list[i].sum, err = expSum(f, 0, list[i].size)
+-					err = errors.Join(err, f.Close())
++				var err error
++				if len(memo) > 0 && memo[0] != nil {
++					list[i].sum, err = memo[0](name)
++				} else {
++					list[i].sum, err = expVerifiedFileSum(files, name)
+ 				}
+ 				if err != nil {
+ 					errs[i] = fmt.Errorf("%s: %w", name, err)
+@@ -252452,6 +252519,10 @@
+ 	if err := t.MkdirAll(experimentDir, 0o755); err != nil {
+ 		return nil, err
+ 	}
++	var memo *expDigestMemo
++	if len(req.Roles) > 1 {
++		memo = &expDigestMemo{limit: expDigestMemoEntries}
++	}
+ 	for _, role := range req.Roles {
+ 		m := &rec.Members[slices.IndexFunc(rec.Members, func(m CaptureMember) bool { return m.Name == role.Member })]
+ 		d, err := s.expReuse(was, role, m)
+@@ -252460,9 +252531,13 @@
+ 			if rd, err = s.FileTreeOpenReader(m.ID, m.Generation); err != nil {
+ 				return nil, err
+ 			}
+-			files, _, ferr := ckTreeFiles(rd)
++			files, inos, ferr := ckTreeFiles(rd)
+ 			if err = ferr; err == nil {
+-				d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
++				var sum func(string) ([32]byte, error)
++				if memo != nil {
++					sum = func(name string) ([32]byte, error) { return memo.file(rd, files, inos[name], name) }
++				}
++				d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) }, sum)
+ 			}
+ 			rd.Close()
+ 		}
