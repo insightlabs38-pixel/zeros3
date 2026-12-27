@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeFeedIdle2269
+=== RUN   TestBacklogNativeFeedIdle2269/bucket
+    regression_test.go:103: actual bucket idle invocation 0 generation 3->4 committed offset 7 source events=&{Requests:1 Bytes:229 Snapshots:0}
+    regression_test.go:103: actual bucket idle invocation 1 generation 4->5 committed offset 8 source events=&{Requests:1 Bytes:229 Snapshots:0}
+    regression_test.go:103: actual bucket idle invocation 2 generation 5->6 committed offset 9 source events=&{Requests:1 Bytes:229 Snapshots:0}
+    regression_test.go:103: actual bucket idle invocation 3 generation 6->7 committed offset 10 source events=&{Requests:1 Bytes:232 Snapshots:0}
+    regression_test.go:103: actual bucket idle invocation 4 generation 7->8 committed offset 11 source events=&{Requests:1 Bytes:232 Snapshots:0}
+    regression_test.go:116: bucket no application data changes: initial generation 2, five idle calls made 5 generations, sent 2492 bytes, final generation 8; object check equal; typed roots from post-snapshot transactions only
+=== RUN   TestBacklogNativeFeedIdle2269/whole
+    regression_test.go:103: actual whole idle invocation 0 generation 3->4 committed offset 7 source events=&{Requests:1 Bytes:441 Snapshots:0}
+    regression_test.go:103: actual whole idle invocation 1 generation 4->5 committed offset 8 source events=&{Requests:1 Bytes:441 Snapshots:0}
+    regression_test.go:103: actual whole idle invocation 2 generation 5->6 committed offset 9 source events=&{Requests:1 Bytes:441 Snapshots:0}
+    regression_test.go:103: actual whole idle invocation 3 generation 6->7 committed offset 10 source events=&{Requests:1 Bytes:445 Snapshots:0}
+    regression_test.go:103: actual whole idle invocation 4 generation 7->8 committed offset 11 source events=&{Requests:1 Bytes:445 Snapshots:0}
+    regression_test.go:116: whole no application data changes: initial generation 2, five idle calls made 5 generations, sent 3217 bytes, final generation 8; object check equal; typed roots from post-snapshot transactions only
+--- PASS: TestBacklogNativeFeedIdle2269 (1.47s)
+    --- PASS: TestBacklogNativeFeedIdle2269/bucket (0.35s)
+    --- PASS: TestBacklogNativeFeedIdle2269/whole (1.06s)
+PASS
