@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219/t5
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219/t5/false
+    regression_test.go:181: actual online array=t5 typed=false first_payload=3784007 update_payload=3540086 update_chunk_wire=3547737 update_batch_wire=4044 native_growth=3549400 exact_forced_pieces=0 wall=33.935147ms
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219/t5/true
+    regression_test.go:181: actual online array=t5 typed=true first_payload=3784007 update_payload=44501 update_chunk_wire=47172 update_batch_wire=7963 native_growth=54811 exact_forced_pieces=162 wall=277.330004ms
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219/weather
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219/weather/false
+    regression_test.go:181: actual online array=weather typed=false first_payload=990757 update_payload=988817 update_chunk_wire=1001094 update_batch_wire=37666 native_growth=1036069 exact_forced_pieces=0 wall=25.842872ms
+=== RUN   TestBacklogNativeOnlineArrayForcedCuts2219/weather/true
+    regression_test.go:181: actual online array=weather typed=true first_payload=1023711 update_payload=58635 update_chunk_wire=83398 update_batch_wire=38786 native_growth=108655 exact_forced_pieces=885 wall=40.73212ms
+--- PASS: TestBacklogNativeOnlineArrayForcedCuts2219 (2.17s)
+    --- PASS: TestBacklogNativeOnlineArrayForcedCuts2219/t5 (1.46s)
+        --- PASS: TestBacklogNativeOnlineArrayForcedCuts2219/t5/false (0.30s)
+        --- PASS: TestBacklogNativeOnlineArrayForcedCuts2219/t5/true (1.16s)
+    --- PASS: TestBacklogNativeOnlineArrayForcedCuts2219/weather (0.71s)
+        --- PASS: TestBacklogNativeOnlineArrayForcedCuts2219/weather/false (0.35s)
+        --- PASS: TestBacklogNativeOnlineArrayForcedCuts2219/weather/true (0.35s)
+PASS
