@@ -1,0 +1,19 @@
+Focused tests only, by assignment: no scripts/validate.sh fast or authority, no blanket suite. Host 4 vCPU, 15 GiB, Go 1.27.5.
+Source: the frozen candidate, engine zeros3.go blob 15d1bb451d69cd3fb860807ea33f1d1aef74172b, zeros3_df226_test.go dc716631b61d39bd42500ca531203d912d56e5e6 (STATE names the commit).
+Selected (go test -list printed exactly these 20): TestDF226{ResumeExact,ConcurrentAppend,Retention,Restore,ColdTier,Proofs}, FuzzDF226Receipt (seeds),
+  TestDF177* (11: the read path that now begins at a place, retention with expired holds, pins), TestDF179GroupLifecycle (a stream in captures, restored and read),
+  TestDF45ProducerIdentity (producer source). Why no more: the change is the stream client (16zh read, plan, emit, retain) and a new section; no server route,
+  store format, journal record or root kind; captures, restores and remote tiers are used as they are.
+normal:     20 pass, 0 fail, 0 skip, 18.1 s (test binary built once beforehand). New tests: ResumeExact 0.31, ConcurrentAppend 0.14, Retention 0.13, Restore 0.14,
+            ColdTier 0.19, Proofs 0.16, Fuzz seeds 0.00; TestDF45ProducerIdentity 7.4; TestDF177* 9.6 in all.
+retire-all: ZEROS3_G1_RETIRE_ALL=1, the same 20: 20 pass, 0 fail, 0 skip, 17.8 s.
+repeats:    TestDF226ConcurrentAppend -count=30: pass (8.7 s). An earlier run of it failed 5 of 8 times: a receipt at the end of a segment that was closed after it
+            was taken was never proven (the plan skipped that segment); fixed (plan keeps the receipt's segment), and TestDF226Proofs has that place ("ended") now:
+            it fails on the engine before the fix.
+race:       go test -race -run '^(TestDF226.*)$' on engine e8ac3ff7 (the candidate but for consumers() listing [] instead of null): pass, no report, 133 s with the build.
+            Shared state: a read's check and reach (set by planning goroutines, read after the hand-off), consume's acknowledgement closure.
+fuzz:       FuzzDF226Receipt 60 s on e8ac3ff7 (receipt parser and its bounds; the parser did not change after): 353k execs, no finding.
+Publication: receipts are ordinary objects (If-Match), holds are catalog rows of an existing kind; one append carries several rows. No new crash test: a
+            catalog append is atomic as before, and receipts are replaced whole (temporary file, sync, rename, sync of the directory).
+Regenerated: source map (toc_check: 128 entries), producer source (ZEROS3_PRODUCER_UPDATE=1, then TestDF45ProducerIdentity passes). Not regenerated: test costs (times above).
+Lab (not a regression test, build tag df226lab): raw/lab.jsonl, 81 s, engine e8ac3ff7.
