@@ -1,0 +1,245 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -254149,9 +254149,9 @@
+ 	Verified time.Time `json:"verified,omitzero"`
+ }
+ 
+-// PoolRoot is one root and where it is. A capture's parts are its members and then its record.
++// PoolRoot is one root and where it is. A capture's parts are its members then its record; an experiment additionally includes its ancestor closure.
+ type PoolRoot struct {
+-	Name   string     `json:"name"` // snapshot:ID, volume:ID@N, tree:ID@N or capture:ID@N
++	Name   string     `json:"name"` // snapshot:ID, volume:ID@N, tree:ID@N, capture:ID@N or experiment:ID@N
+ 	Parts  []PoolPart `json:"parts"`
+ 	Chunks int64      `json:"chunks"`
+ 	Bytes  int64      `json:"bytes"`
+@@ -254171,7 +254171,7 @@
+ 
+ // PoolLineage is placed as a whole.
+ type PoolLineage struct {
+-	Name    string     `json:"name"` // snapshot:BUCKET/PREFIX, volume:ID, tree:ID or capture:ID
++	Name    string     `json:"name"` // snapshot:BUCKET/PREFIX, volume:ID, tree:ID, capture:ID or experiment:ID
+ 	Members []string   `json:"members"`
+ 	Roots   []PoolRoot `json:"roots"` // oldest first
+ }
+@@ -254792,6 +254792,7 @@
+ 	}
+ 	fireTestHook(hookPoolBrought)
+ 	m.Verified, err = poolVerifyAt(to, r.Parts, bases)
++	if err == nil {err=poolCheckExperimentParts(to,r)}
+ 	if err != nil {
+ 		err = fmt.Errorf("%s: verification at %s: %w", r.Name, to.Endpoint, err)
+ 	}
+@@ -254995,6 +254996,7 @@
+ 	if here {
+ 		x = PoolMoved{Root: r.Name, To: m}
+ 		x.Verified, err = poolVerifyAt(p.cfg(m), r.Parts, bases)
++		if err == nil {err=poolCheckExperimentParts(p.cfg(m),r)}
+ 		return x, err
+ 	}
+ 	var errs []error
+@@ -255202,10 +255204,185 @@
+ 	return errors.Join(errs...)
+ }
+ 
++type poolExperimentNode struct {
++	record  PoolPart
++	members []PoolPart
++	parent  *PoolPart
++}
++type poolExperimentPartKey struct {
++	kind, id string
++	gen      uint64
++}
++type poolExperimentReady []int
++
++func (h poolExperimentReady) Len() int           { return len(h) }
++func (h poolExperimentReady) Less(i, j int) bool { return h[i] < h[j] }
++func (h poolExperimentReady) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
++func (h *poolExperimentReady) Push(x any)        { *h = append(*h, x.(int)) }
++func (h *poolExperimentReady) Pop() any          { a := *h; x := a[len(a)-1]; *h = a[:len(a)-1]; return x }
++func poolOrderedExperimentParts(caps []poolExperimentNode, target PoolPart) ([]PoolPart, error) {
++	var parts []PoolPart
++	idx := map[poolExperimentPartKey]int{}
++	var edges [][2]int
++	add := func(p PoolPart) (int, error) {
++		if !p.valid() {
++			return 0, poolErr("invalid experiment part")
++		}
++		k := poolExperimentPartKey{p.Kind, p.ID, p.Generation}
++		if i, ok := idx[k]; ok {
++			if parts[i] != p {
++				return 0, poolErr("conflicting experiment commitment for %s", p.String())
++			}
++			return i, nil
++		}
++		i := len(parts)
++		idx[k] = i
++		parts = append(parts, p)
++		return i, nil
++	}
++	for _, c := range caps {
++		ri, e := add(c.record)
++		if e != nil {
++			return nil, e
++		}
++		for _, p := range c.members {
++			i, e := add(p)
++			if e != nil {
++				return nil, e
++			}
++			edges = append(edges, [2]int{i, ri})
++		}
++		if c.parent != nil {
++			i, e := add(*c.parent)
++			if e != nil {
++				return nil, e
++			}
++			edges = append(edges, [2]int{i, ri})
++		}
++	}
++	targetI, e := add(target)
++	if e != nil {
++		return nil, e
++	}
++	groups := map[[2]string][]int{}
++	for i, p := range parts {
++		k := [2]string{p.Kind, p.ID}
++		groups[k] = append(groups[k], i)
++	}
++	for _, g := range groups {
++		slices.SortFunc(g, func(i, j int) int {
++			if parts[i].Generation < parts[j].Generation {
++				return -1
++			}
++			if parts[i].Generation > parts[j].Generation {
++				return 1
++			}
++			return 0
++		})
++		for j := 1; j < len(g); j++ {
++			edges = append(edges, [2]int{g[j-1], g[j]})
++		}
++	}
++	for i := range parts {
++		if i != targetI {
++			edges = append(edges, [2]int{i, targetI})
++		}
++	}
++	degree := make([]int, len(parts))
++	next := make([][]int, len(parts))
++	seen := map[[2]int]bool{}
++	for _, p := range edges {
++		if !seen[p] {
++			seen[p] = true
++			degree[p[1]]++
++			next[p[0]] = append(next[p[0]], p[1])
++		}
++	}
++	var q poolExperimentReady
++	for i, n := range degree {
++		if n == 0 {
++			q = append(q, i)
++		}
++	}
++	heap.Init(&q)
++	var out []PoolPart
++	for len(q) > 0 {
++		i := heap.Pop(&q).(int)
++		out = append(out, parts[i])
++		for _, j := range next[i] {
++			degree[j]--
++			if degree[j] == 0 {
++				heap.Push(&q, j)
++			}
++		}
++	}
++	if len(out) != len(parts) || out[len(out)-1] != target {
++		return nil, poolErr("experiment cycle or incompatible typed generation order")
++	}
++	return out, nil
++}
++func poolExperimentParts(cfg syncClientConfig, series string, gen uint64) (string, []PoolPart, error) {
++	var chain []poolExperimentNode
++	seen := map[string]bool{}
++	var target PoolPart
++	for {
++		x, e := expRemoteAt(cfg, series, gen)
++		if e != nil {
++			return "", nil, e
++		}
++		if x.Series != series || gen != 0 && x.Generation != gen {
++ return "", nil, poolErr("experiment returned a different generation")
++ }
++ if len(x.Capture.Missing) != 0 {
++			return "", nil, poolErr("incomplete capture member")
++		}
++		name := fmt.Sprintf("%s@%d", x.Series, x.Generation)
++		if seen[name] {
++			return "", nil, poolErr("experiment parent cycle")
++		}
++		seen[name] = true
++		n := poolExperimentNode{record: PoolPart{"tree", x.Series, x.Generation, x.Capture.Commitment}}
++		for _, m := range x.Capture.Members {
++			n.members = append(n.members, PoolPart{m.Kind, m.ID, m.Generation, m.Commitment})
++		}
++		if len(chain) == 0 {
++			target = n.record
++		} else {
++			chain[len(chain)-1].parent = &n.record
++		}
++		chain = append(chain, n)
++		if x.Parent == "" {
++			break
++		}
++		series, gen, e = captureArg(x.Parent)
++		if e != nil {
++			return "", nil, e
++		}
++	}
++	slices.Reverse(chain)
++	parts, e := poolOrderedExperimentParts(chain, target)
++	if e != nil {
++		return "", nil, e
++	}
++	return fmt.Sprintf("experiment:%s@%d", target.ID, target.Generation), parts, nil
++}
++
++// poolCheckExperimentParts re-derives the semantic closure of a verified experiment root.
++func poolCheckExperimentParts(cfg syncClientConfig, r *PoolRoot) error {
++ name, experiment := strings.CutPrefix(r.Name, "experiment:")
++ if !experiment { return nil }
++ series, gen, err := captureArg(name)
++ if err != nil { return err }
++ actual, parts, err := poolExperimentParts(cfg,series,gen)
++ if err != nil { return err }
++ if actual != r.Name || !slices.Equal(parts,r.Parts) { return poolErr("experiment closure differs for %s",r.Name) }
++ return nil
++}
++
+ // poolRootAt finds out what a root's name means at a store: its parts with their commitments, its lineage and its size.
+ func poolRootAt(cfg syncClientConfig, name string) (r PoolRoot, lineage string, sample []syncChunkDescriptor, err error) {
+ 	bad := func() (PoolRoot, string, []syncChunkDescriptor, error) {
+-		return r, "", nil, poolErr("%q is none of snapshot:ID, volume:ID[@N], tree:ID[@N] and capture:ID[@N]", name)
++		return r, "", nil, poolErr("%q is none of snapshot:ID, volume:ID[@N], tree:ID[@N] capture:ID[@N] and experiment:ID[@N]", name)
+ 	}
+ 	kind, id, _ := strings.Cut(name, ":")
+ 	id, g, given := strings.Cut(id, "@")
+@@ -255246,6 +255423,9 @@
+ 		lineage = kind + ":" + id
+ 		r.Name = fmt.Sprintf("%s@%d", lineage, x.gen)
+ 		r.Parts = []PoolPart{{kind, id, x.gen, hex.EncodeToString(x.commit[:])}}
++	case "experiment":
++		r.Name,r.Parts,err = poolExperimentParts(cfg,id,gen)
++		if err != nil { return r,"",nil,err }; lineage="experiment:"+id
+ 	case "capture":
+ 		c, err := captureGet(cfg, id, gen, true)
+ 		if err == nil && len(c.Missing) > 0 {
+@@ -255674,7 +255854,7 @@
+          -allow-shared-device                            accept domains on one device (for tests: they are not independent)
+   add MEMBER...               more members; nothing moves because of that
+   put -from URL|MEMBER ROOT...   place a root and make its copies; again for each new generation
+-         ROOT: snapshot:ID, volume:ID[@N], tree:ID[@N] or capture:ID[@N]
++         ROOT: snapshot:ID, volume:ID[@N], tree:ID[@N], capture:ID[@N] or experiment:ID[@N]
+          -dry-run             only say where it would go and why
+   status [-deep]              ask the members for every copy; -deep: they read every byte. Exits 1 if copies are missing
+   where ROOT                  the members that have it now, with their endpoints
