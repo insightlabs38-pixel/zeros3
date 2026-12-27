@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeScopedFeedIdle2279
+=== RUN   TestBacklogNativeScopedFeedIdle2279/bucket
+    regression_test.go:159: actual bucket: initial=1 durable=3 offset=9 matching and unrelated events exact
+=== RUN   TestBacklogNativeScopedFeedIdle2279/prefix
+    regression_test.go:159: actual prefix: initial=1 durable=3 offset=9 matching and unrelated events exact
+=== RUN   TestBacklogNativeScopedFeedIdle2279/whole
+    regression_test.go:159: actual whole: initial=2 durable=9 offset=15 matching and unrelated events exact
+--- PASS: TestBacklogNativeScopedFeedIdle2279 (0.65s)
+    --- PASS: TestBacklogNativeScopedFeedIdle2279/bucket (0.17s)
+    --- PASS: TestBacklogNativeScopedFeedIdle2279/prefix (0.17s)
+    --- PASS: TestBacklogNativeScopedFeedIdle2279/whole (0.26s)
+PASS

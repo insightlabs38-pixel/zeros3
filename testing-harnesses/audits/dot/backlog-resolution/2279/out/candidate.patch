@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157599,7 +157599,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "c9511ac4b89a50dc4993814f97f7508ca86c6dc233cdd43d10f99ad3ac1230bc"
+ 
+ // END rgProducerSource
+ 
+@@ -264257,6 +264257,16 @@
+ 			break
+ 		}
+ 	}
++	// A scoped feed cannot contain its consumer's own typed-root commit.
++	// Publishing solely to advance across that one commit makes every idle
++	// invocation produce another identical generation. Bound the durable
++	// cursor lag to one commit without dropping any observed event. If more
++	// unrelated commits arrive, publish the checkpoint as before. Whole-store
++	// feeds do include typed roots; preserve their existing semantics.
++	if bucket != "" && since == 0 && st.p.Offset >= pub.at && st.p.Offset-pub.at <= 1 {
++		res.Offset, res.Counts = pub.at, st.p.Counts
++		return res, nil
++	}
+ 	if since > 0 || st.p.Offset != pub.at {
+ 		if err := pub.publish(); err != nil {
+ 			return res, err
