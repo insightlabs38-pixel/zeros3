@@ -5232,3 +5232,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 18:28 UTC: 34b4f5a3 verified7 paths2431 exact settings native source/driver1830. Count522. Native2412 all0 final55942b17 SHAa418ac1a #523 pending. User last18:15 count521. No cumulative.
 
 2026-12-27 18:29 UTC: b7ec30b0 verified13 paths #523 native explicit runtime budget declaration normal/race/producer/replay0. Count523. 2432 actual scoped native physical parity qualification reference queued driver1832. User last18:15 count521. No cumulative.
+
+2026-12-27 18:30 UTC: d5636160 verified5 paths2432 physical scoped set source/driver1832. Count523. Added resume-only existing shared reference compilation groups1833a/b for nine pure test-only same-owner studies with no stock-oracle or init; each panel fresh process, failed/attempted preserved, individual fallback. This does not cancel/restart active serial queue or combine native candidates. New authoritative driver1833 after verification. User last18:15 count521. No cumulative.
