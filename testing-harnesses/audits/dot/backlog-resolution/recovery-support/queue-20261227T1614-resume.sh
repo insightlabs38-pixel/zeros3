@@ -1,0 +1,188 @@
+#!/bin/bash
+set -u
+# Restore exact fixture prerequisites per FIXTURES-20261227T1348.md and OWNER-DF231.md before replay.
+w=/tmp/zs-resume
+base=/tmp/zs-base227/zeros3.go
+blob=e53ae50caa87e9a1232c86e26fa788751562dcb4
+guard="$w/producer_guard227_test.go";helpers="$w/owner_helpers1467_test.go"
+export PATH="/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE="$w/cache" TMPDIR="/workspace/scratch/59970b1bf780/zs-native-stage-tmp"
+reclaim(){ python - <<'PY'
+from pathlib import Path
+import time
+for p in Path('/tmp/zs-resume/cache').glob('*/*'):
+ try:
+  s=p.stat()
+  if s.st_size>60*1024**2 and time.time()-s.st_mtime>180 and p.open('rb').read(8)==b'!<arch>\n':p.unlink()
+ except FileNotFoundError:pass
+PY
+}
+run(){
+ local n=$1 kind=$2 src=$3 hash=$4 regex=$5 outname=$6 g=${7:-$guard}
+ local dir="$w/studies/$n";local out="$dir/$outname";mkdir -p "$out"
+ local alternate
+ for alternate in "$dir/$outname"-resume-*;do
+  [[ -d "$alternate" ]]||continue
+  if [[ -f "$alternate/qualification.exit" ]];then
+   printf '%s skip terminal resumed qualification receipt\n' "$n";return
+  fi
+  for f in "$alternate"/*.exit;do
+   [[ -f "$f" ]]||continue
+   if [[ "$(cat "$f")" != 0 ]];then
+    printf '%s explicit failed resumed phase; preserve for diagnosis\n' "$n";return
+   fi
+  done
+ done
+ # A completed or failed actual attempt is immutable; a future correction
+ # uses an explicit different output path. A launch lost before any phase
+ # produced an exit receipt can be replayed from the same frozen candidate.
+ if [[ -f "$out/qualification.exit" ]];then
+  printf '%s skip terminal qualification receipt\n' "$n";return
+ fi
+ if compgen -G "$out/*.exit" >/dev/null;then
+  for f in "$out"/*.exit;do
+   if [[ "$(cat "$f")" != 0 ]];then
+    printf '%s explicit failed phase; preserve and diagnose before retry\n' "$n";return
+   fi
+  done
+  # A successful partial attempt has no verified full replay. A lost private
+  # build cannot be resumed in place; replay the exact incomplete qualification
+  # under a distinct output directory and preserve every prior receipt.
+  outname="$outname-resume-$(date -u +%Y%m%dT%H%M%S)"
+  out="$dir/$outname";mkdir -p "$out"
+ fi
+ reclaim
+ if [[ "$kind" = native ]];then
+  bash "$w/recovery-support/qualify-independent.sh" "$src" "$hash" "$dir" "$regex" "$g" "$helpers" "$out" >"$dir/$outname-launch.txt" 2>&1
+ else
+  bash "$w/recovery-support/qualify-reference.single-20261226T1617.sh" "$src" "$hash" "$dir" "$regex" "$helpers" "$out" >"$dir/$outname-launch.txt" 2>&1
+ fi
+ local rc=$?;printf '%s terminal launch status %s\n' "$n" "$rc"
+}
+run 2277 ref "$w/studies/2259/final/zeros3.go" f983c5526202f854af78aeb8a8194c3dd880f055 '^TestBacklogNativeStateReceiptGap2277$' out
+run 2273 native "$base" "$blob" '^TestBacklogNative(LargeMerge|SmallMerge|SpoolWriter)2273$' out
+run 2279 native "$base" "$blob" '^TestBacklogNativeScopedFeedIdle2279$' out
+run 2268 native "$w/studies/1596/final/zeros3.go" d9b34f1d92862a75345c2494f226c239d424999f '^TestBacklogNativeOCISpool2268$' out-retry "$w/producer_guard_test.go"
+run 2274 ref "$base" "$blob" '^TestBacklogCARWholeHandoff2274$' out
+run 2275 ref "$base" "$blob" '^TestBacklogGenericPrefetch2275$' out
+run 2276 ref "$base" "$blob" '^TestBacklogBorrowedRemoteFill2276$' out
+run 2280 ref "$base" "$blob" '^TestBacklogPACEOrderedReservation2280$' out
+run 2281 ref "$base" "$blob" '^TestBacklogLogDriveBoundedTail2281$' out
+run 2277 ref "$w/studies/2259/final/zeros3.go" f983c5526202f854af78aeb8a8194c3dd880f055 '^TestBacklogNativeStateReceiptGap2277$' out-retry
+run 2273 native "$base" "$blob" '^TestBacklogNative(LargeMerge|SmallMerge|SpoolWriter)2273$' out-retry
+run 2282 ref "$base" "$blob" '^TestBacklogNativeEmptyStateVerify2282$' out-stock
+run 2282 native "$base" "$blob" '^TestBacklogNativeEmptyStateVerify2282$' out
+run 2283 ref "$w/studies/2279/final/zeros3.go" e1a2ee27c3d32b286745277c18d1dab7bec35f8f '^TestBacklogScopedFeedRetention2283$' out
+run 2285 ref "$base" "$blob" '^TestBacklogSparseLongDescriptors2285$' out
+run 2268 native "$w/studies/1596/final/zeros3.go" d9b34f1d92862a75345c2494f226c239d424999f '^TestBacklogNativeOCISpoolDiffID2268$' out-retry2 "$w/producer_guard_test.go"
+run 2286 ref "$base" "$blob" '^TestBacklogOwningSectionRepack2286$' out
+run 2276 ref "$base" "$blob" '^TestBacklogBorrowedRemoteFill2276$' out-retry
+run 2287 native "$base" "$blob" '^TestBacklogGenericPrefetch2287$' out
+run 2288 native "$base" "$blob" '^TestBacklogNativeZstdParseReach2288$' out
+# Recovery-only compile reuse: skip all already attempted phases, run every
+# unattempted same-owner test-only panel in its own process. No effect on live
+# existing queues: caller must own the exclusive native-stage lock.
+shared="$w/recovery-support/reference-batch-20261227T1249"
+if [[ ! -f "$shared/build.exit" ]];then
+ reclaim
+ bash "$w/recovery-support/qualify-reference-batch.sh" "$base" "$blob" "$helpers" "$w/recovery-support/reference-batch-20261227T1249.tsv" "$shared" || true
+fi
+if [[ ! -f "$w/studies/2289/out/qualification.exit" || ! -f "$w/studies/2290/out/qualification.exit" ]];then
+ shared="$w/recovery-support/reference-batch-20261227T1148"
+ if [[ ! -f "$shared/build.exit" ]];then
+  bash "$w/recovery-support/qualify-reference-batch.sh" "$base" "$blob" "$helpers" "$w/recovery-support/reference-batch-20261227T1148.tsv" "$shared" || true
+ fi
+ # Shared compile diagnostics can fail due a conflicting test-only symbol.
+ # Individual fallback is only for a study with no attempted phase receipt.
+ run 2289 ref "$base" "$blob" '^TestBacklogCurrentExactLongPredictor2289$' out
+ run 2290 ref "$base" "$blob" '^TestBacklogRootCacheCharge2290$' out
+fi
+run 2291 ref "$w/studies/2273/final/zeros3.go" 57f36ebfb599c116866a903dbb8d316772ecf4e7 '^TestBacklogNativeSpoolSmallHoldout2291$' out
+run 2292 ref "$base" "$blob" '^TestBacklogActualRingCopy2292$' out
+run 2285 ref "$base" "$blob" '^TestBacklogSparseLongDescriptors2285$' out-retry
+run 2293 native "$base" "$blob" '^TestBacklogNativeRelay2293$' out
+run 2295 ref "$base" "$blob" '^TestBacklogDecodedOnlyZstd2295$' out
+run 2296 ref "$base" "$blob" '^TestBacklogOwningSectionRepack2296$' out
+run 2298 ref "$base" "$blob" '^TestBacklogProjectedRebaseCensus2298$' out
+run 2299 ref "$base" "$blob" '^TestBacklogNativeAMRFieldRanges2299$' out
+run 2301 ref "$w/studies/2287/final/zeros3.go" 1e04dca936ba352bb13993537f107f9a6e319259 '^TestBacklogGenericPrefetch2301$' out
+run 2303 ref "$base" "$blob" '^TestBacklogActualRetirementOrder2303$' out
+run 2304 ref "$base" "$blob" '^TestBacklogRecordScratch2304$' out
+run 2305 ref "$base" "$blob" '^TestBacklogLazyRepresentationTransport2305$' out
+run 2308 native "$base" "$blob" '^TestBacklogNativeContiguousRing2308$' out
+run 2310 ref "$base" "$blob" '^TestBacklogVerifiedDirectoryHistogram2310$' out
+run 2311 native "$base" "$blob" '^TestBacklogNamedAuthorityAvailability2311$' out
+run 2312 native "$base" "$blob" '^TestBacklogNativeAvroDecodeOnly2312$' out
+# Recovery-only independent reference sharing against the same exact owner;
+# preserve every attempted phase, fall back to individual cases below.
+newshared="$w/recovery-support/reference-batch-20261227T1309"
+if [[ ! -f "$newshared/build.exit" ]];then
+ reclaim
+ bash "$w/recovery-support/qualify-reference-batch.sh" "$base" "$blob" "$helpers" "$w/recovery-support/reference-batch-20261227T1309.tsv" "$newshared" || true
+fi
+run 2313 ref "$base" "$blob" '^TestBacklogOwningSectionRepack2313$' out
+run 2314 native "$base" "$blob" '^TestBacklogNativeProjectedRebase2314$' out
+run 2315 native "$base" "$blob" '^TestBacklogNativeRetirementOrder2315$' out
+run 2304 ref "$base" "$blob" '^TestBacklogRecordScratch2304$' out-retry
+run 2316 ref "$base" "$blob" '^TestBacklogAMRPackPhysical2316$' out
+run 2317 ref "$base" "$blob" '^TestBacklogActualArtifactGroup2317$' out
+run 2318 ref "$base" "$blob" '^TestBacklogActualRepRootMapHint2318$' out
+run 2319 ref "$base" "$blob" '^TestBacklogDependencyReceipt2319$' out
+run 2320 ref "$base" "$blob" '^TestBacklogVerifiedReadCounters2320$' out
+run 2321 ref "$base" "$blob" '^TestBacklogActualReadCostMap2321$' out
+run 2322 ref "$base" "$blob" '^TestBacklogActualThinClosure2322$' out-corrected
+run 2323 native "$base" "$blob" '^TestBacklogNativeScopedMetadata2323$' out
+run 2324 ref "$base" "$blob" '^TestBacklogCompiledRestartReference2324$' out
+run 2325 ref "$base" "$blob" '^TestBacklogActualCapFrontier2325$' out
+run 2327 ref "$base" "$blob" '^TestBacklogNativeHDFMultiSlice2327$' out
+run 2329 ref "$base" "$blob" '^TestBacklogActualIDLoad2329$' out
+run 2330 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogActualDecisionValue2330$' out
+run 2331 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogFrozenFollowManifests2331$' out
+run 2332 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogExactOwnIndex2332$' out
+run 2333 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogAMRLivePack2333$' out
+run 2334 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogActualDecisionMarshal2334$' out
+run 2335 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeRepRootMapHint2335$" out "$w/producer_guard231_test.go"
+run 2336 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeVerifiedCompaction2336$" out "$w/producer_guard231_test.go"
+run 2337 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeVectorPages2337$" out
+run 2338 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeAtompack2338$" out
+run 2339 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeCompiledPacedCache2339$" out
+run 2340 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeConsumerID2340$" out "$w/producer_guard231_test.go"
+run 2341 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogActualJointFamilyCap2341$" out
+run 2342 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogActualStagePrefix2342$" out
+run 2344 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogDirectAMRAlignedIngress2344$" out
+run 2345 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeDecisionRoundBody2345$" out "$w/producer_guard231_test.go"
+run 2346 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogActualImmutableArrayCache2346$" out
+run 2347 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogNativeSpeculativeLedger2347$" out
+run 2349 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 "^TestBacklogActualSignedThinReplica2349$" out
+run 2351 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeCompiledNomination2351$' out
+run 2352 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeVectorAppend2352$' out
+run 2353 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeStateRunCache2353$' out "$w/producer_guard231_test.go"
+run 2354 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeStateSpool2354$' out
+run 2355 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeAMRDirectField2355$' out
+run 2356 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeConsumerFiles2356$' out "$w/producer_guard231_test.go"
+run 2357 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeConsumerReceipt2357$' out "$w/producer_guard231_test.go"
+run 2359 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogActualImmutableArrayCache2359$' out "$w/producer_guard231_test.go"
+run 2347 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeSpeculativeLedger2347$' out-corrected
+run 2349 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogActualSignedThinReplica2349$' out-corrected
+run 2361 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeSparseSequence2361$' out
+run 2354 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeStateSpool2354$' out-corrected
+run 2363 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeConsumerFragments2363$' out "$w/producer_guard231_test.go"
+run 2364 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeAMRLiteralDirect2364$' out
+run 2367 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeConsumerFiles2367$' out "$w/producer_guard231_test.go"
+# Distinct forward-compatibility study, official verified RC from2365/acquire.md.
+rc="/workspace/scratch/59970b1bf780/zs-go128rc1"
+out="$w/studies/2368/out"
+if [[ ! -f "$out/qualification.exit" && -x "$rc/go/bin/go" ]];then
+  flock /tmp/native-stage-0329.lock bash "$w/studies/2368/qualify-rc.sh" /tmp/zs-base231/zeros3.go "$w/producer_guard231_test.go" "$helpers" "$w/studies/2346/regression_test.go" "$rc/go/bin/go" "$rc/cache" "$out"
+else
+  printf '2368 skip terminal receipt or restore pinned Go1.28rc1 before forward qualification\n'
+fi
+run 2371 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeProtectedPlacement2371$' out
+run 2372 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeProtectedPartialAggregation2372$' out
+run 2349 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogActualSignedThinReplica2349$' out-second
+run 2376 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogStateQueryKeys2376$' out "$w/producer_guard231_test.go"
+run 2378 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeCausalSparse2378$' out
+run 2379 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogState(QueryRanges|BlockBounds)2379$' out "$w/producer_guard231_test.go"
+run 2380 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogStateWindowSelective2380$' out
+run 2382 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeStateProjection2382$' out
+run 2385 ref /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogNativeAnchorPageOccupancy2385$' out
+run 2386 native /tmp/zs-base231/zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5 '^TestBacklogExecutableClip2386$' out "$w/producer_guard231_test.go"
