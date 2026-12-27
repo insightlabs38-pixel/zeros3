@@ -1,0 +1,13 @@
+=== RUN   TestBacklogActualDeltaNativeTrees2074
+    regression_test.go:245: actual Delta version=0 tree generation=2 files=3 live-parquet=2 root=3464157877dfbbb92ccd8554a073f819b23649d9cfc0adff6468e9dc51038263
+    regression_test.go:245: actual Delta version=1 tree generation=3 files=6 live-parquet=4 root=69407b41c1fed014b68f1851adafc509d21a459a32bc05d3b2168740d4316dd8
+    regression_test.go:245: actual Delta version=2 tree generation=4 files=8 live-parquet=5 root=5debebe16d55056f551eca26a3654e8f501f773f095689dc453dc906593d3491
+    regression_test.go:245: actual Delta version=3 tree generation=5 files=9 live-parquet=5 root=98b59756ce1e410051047af17d24ec7a5167d7ce37bdf76447c804e8796d99f3
+    regression_test.go:245: actual Delta version=4 tree generation=6 files=8 live-parquet=3 root=1c66071e6ead2eb1feaeb5d71cc7f296c0ffc53f66e5685a8f116eab9c6ad531
+    regression_test.go:260: actual target full bundle=56792 chunks=8 payload=76951
+    regression_test.go:295: actual native base=0 target=4 seed-bundle=26550 seed-chunks=4 delta-bundle=55590 delta-chunks=7 delta-payload=73973
+    regression_test.go:295: actual native base=1 target=4 seed-bundle=58840 seed-chunks=7 delta-bundle=54556 delta-chunks=6 delta-payload=71814
+    regression_test.go:295: actual native base=2 target=4 seed-bundle=77645 seed-chunks=10 delta-bundle=53549 delta-chunks=5 delta-payload=69602
+    regression_test.go:295: actual native base=3 target=4 seed-bundle=77029 seed-chunks=9 delta-bundle=36450 delta-chunks=4 delta-payload=43211
+--- PASS: TestBacklogActualDeltaNativeTrees2074 (0.43s)
+PASS

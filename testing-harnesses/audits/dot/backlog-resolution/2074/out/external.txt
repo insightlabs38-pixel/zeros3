@@ -1,0 +1,8 @@
+/tmp/zs-resume/studies/2074/verify-native.py:4: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  root=D.parent/'2073'/'table';want=DeltaTable(str(root),version=4).to_pyarrow_table().sort_by('row_id')
+/tmp/zs-resume/studies/2074/verify-native.py:7: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  got=tab.to_pyarrow_table().sort_by('row_id');assert got.equals(want,check_metadata=True)
+actual native imported tree Delta base 0 target rows 1020 live files 3
+actual native imported tree Delta base 1 target rows 1020 live files 3
+actual native imported tree Delta base 2 target rows 1020 live files 3
+actual native imported tree Delta base 3 target rows 1020 live files 3
