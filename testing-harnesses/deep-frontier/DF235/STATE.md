@@ -6,4 +6,17 @@
   DF228_DF229_DF230_DF231_INTEGRATED, all leases released; FF from b6d507fd). Tested source 9f5c2e63, engine blob
   e68faa8b5e37c816c6b4fdae4d019df7b51361c5. Gates there (DF231 raw/gate.txt): fast PASS 201 s (run 2), then authority PASS 1020 s.
 - Predecessor slot DF231: COMPLETE, released, published at the pin. No recovery needed.
-- Next: read protection/repair/archive/restore source and peers' claims; select own slice (independent recovery incl. operational configuration).
+- Cost map (pin, probe): an archive of every root plus the bucket's scope, imported into a fresh store, brings content and versions back
+  exactly but not versioning, lifecycle rules, empty buckets, owners' attachment (detached: new store ID), tier policy or protection;
+  domains (DF156) bring all of it at their generation, but only for stores in domain mode without a remote. Nothing says, before or after a
+  restore, which retained roots and which settings an independent copy covers; a restored store can behave differently without a word.
+- Compared: (a) recovery plans (audit, portable plan, driven restore, check); (b) a whole-store archive kind with settings (DF234's
+  archives); (c) reading one bucket out of a domain generation (DF191 rejected; DF233's repair). Selected (a).
+- Selected scope (section 16zr2, `zeros3 recovery plan|run|check`, GET /_zeros3/v1/recovery): a plan is a portable, self-checking file of a
+  store's retained roots (snapshots, volume and tree generations, bucket histories, with commitments), its operational settings (buckets
+  with created instants, versioning, lifecycle, owners, tier policy, protection class) and which given archives or domain generation cover
+  each. run restores into a fresh directory from those sources, applies settings that a source lacks, re-homes attached owners, checks
+  everything against the plan, and only then renames the staging directory; check compares any store with a plan. Invariant: a restore
+  that the plan calls complete has every planned root at its commitment and every setting equal, or the differences are listed.
+- Seam: DF234's archive settings, if present, come with the import and must equal the plan (a difference is reported, not chosen); DF232
+  protection classes and DF233 repair state go into the plan's protection part at integration.
