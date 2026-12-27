@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeEmptyStateVerify2282
+=== RUN   TestBacklogNativeEmptyStateVerify2282/latest
+    regression_test.go:50: empty full verification {1 0 0 false [entries differ from a build of the whole prefix (0 stored, 0 built)]}
+=== RUN   TestBacklogNativeEmptyStateVerify2282/window
+    regression_test.go:50: empty full verification {1 0 0 false [entries differ from a build of the whole prefix (0 stored, 0 built)]}
+--- FAIL: TestBacklogNativeEmptyStateVerify2282 (0.07s)
+    --- FAIL: TestBacklogNativeEmptyStateVerify2282/latest (0.04s)
+    --- FAIL: TestBacklogNativeEmptyStateVerify2282/window (0.01s)
+FAIL
