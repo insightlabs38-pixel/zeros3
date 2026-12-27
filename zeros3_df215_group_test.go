@@ -103,7 +103,7 @@ func TestDF215GroupTables(t *testing.T) {
 	same("the native table", df215Live(t, away, next.Metadata, ""), a, d)
 	same("its first state", df215Live(t, away, next.Metadata, "capture-1"), a, b)
 
-	// A selection of the table itself has the files of its current snapshot, though the tree has those of all. What was renamed is refused.
+	// A selection of the table itself has the files of its current snapshot, though the tree has those of all. A renamed column is found by its field (DF218).
 	pick := func(q TableSelect) (*ViewResult, error) {
 		return away.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), Members: []ViewMember{{Name: "t", Kind: "tree", ID: made.Table}}, Select: map[string]TableSelect{"t": q}}, nil)
 	}
@@ -118,10 +118,13 @@ func TestDF215GroupTables(t *testing.T) {
 		}
 	}
 	mustOK(t, away.ViewEnd(v.View, nil))
-	for _, q := range []TableSelect{{Where: "miles > 3"}, {Columns: []string{"PULocationID"}, Where: "trip_distance > 3"}, {Columns: []string{"miles"}}, {Where: "PULocationID = 74"}} {
-		if _, err := pick(q); err == nil || !strings.Contains(err.Error(), "was renamed") {
-			t.Fatalf("%+v: %v", q, err)
-		}
+	for _, q := range []TableSelect{{Where: "miles > 3"}, {Columns: []string{"miles"}}, {Where: "PULocationID = 74"}} {
+		v, err := pick(q)
+		mustOK(t, err)
+		mustOK(t, away.ViewEnd(v.View, nil))
+	}
+	if _, err := pick(TableSelect{Columns: []string{"PULocationID"}, Where: "trip_distance > 3"}); err == nil || !strings.Contains(err.Error(), `has the column "trip_distance"`) {
+		t.Fatalf("an old name: %v", err)
 	}
 
 	// As an ordinary table beside it, and home as a file.

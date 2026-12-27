@@ -2192,8 +2192,9 @@ RestCatalog("z", uri=URL + "/_zeros3/v1/iceberg", warehouse="BUCKET", **{"rest.s
   `-keep-generations` frees nothing yet. A transaction that expires may leave up to 16 MiB of removed files in use until a later change.
 - **Concurrent changes** of one table wait for each other. Appends all succeed. A removal of a file that is gone already is a conflict; so is `-if-snapshot N` when the branch moved. Use `-operation-id` for changes that a script may repeat.
 - **Do not change the tree itself** (`tree batch`, a mount) below `data/` and `metadata/`. `table check -deep` compares everything that the metadata says with the files and their footers.
-- **Selections** (`view open t=tree:TABLE -where ...`, below) show the files of the table's current snapshot only, for readers that know Parquet and not Iceberg. Files have the names that columns had when they
-  were written, so a column that was renamed is refused there.
+- **Selections** (`view open t=tree:TABLE -where ...`, below) show the files of the table's current snapshot only, for readers that know Parquet and not Iceberg. Columns are found by field number (or by the name
+  mapping, for files without numbers) and shown under the names that they have now, in every file: a renamed column reads under its new name in files written before the rename, a dropped one is not shown, and the old name
+  is refused (DF218).
 - **Copies.** `transfer -tree`, captures, archives and bundles carry a table with all its snapshots, and it keeps its address. `table fork` makes another one that shares the files. After `tree fork` or
   in a workspace the first change writes the metadata anew; until then its addresses are those of the first table.
 - **DuckDB's `DELETE` and `UPDATE`** write delete files, which are refused: replace files instead. pyiceberg's `delete` and `overwrite` write files anew and work.
@@ -2285,6 +2286,30 @@ select * from c.db.events version as of 'capture-3';
 - Readers (tried: DuckDB 2.0, pyiceberg 0.11, Spark 4.0 with Iceberg 1.10): pyiceberg does not open files with untyped columns, and reads null lists as empty ones; Spark does not read 8- and 16-bit unsigned columns. For files with milliseconds, untyped columns or
   encodings that Iceberg's vectorized Java reader gets wrong or refuses, the table sets `read.parquet.vectorization.enabled` to `false`; do not override it.
 - Tables that other engines write are not the matter of these commands.
+
+### Training corpora: samples, orders and lineage
+
+A corpus is a file tree whose generations are sets of samples, made from shards, files or lines of a snapshot, a capture, a tree or another corpus, by reference. A job reads it in an order that a plan names, the same every time:
+
+```bash
+C=$(uuidgen)
+zeros3 corpus build -endpoint "$URL" -create -split train=98,val=2:s1 $C capture:$S@7          # generation 1: WebDataset shards, JSONL lines or files grouped by key
+zeros3 corpus build -endpoint "$URL" $C capture:$S@8                                             # generation 2: reads only pages that a change falls in
+zeros3 corpus read -endpoint "$URL" -split train -shuffle global -seed s -epoch 3 -rank 1 -world 8 $C@2 | python3 train.py   # a WebDataset tar
+curl "$URL/_zeros3/v1/corpus?tree=$C&generation=2&split=train&shuffle=window&seed=s&epoch=3&rank=1&world=8&from=40000"      # presigned too: wds.WebDataset([url])
+zeros3 corpus verify -endpoint "$URL" $C@2; zeros3 corpus diff -endpoint "$URL" $C@1 2; zeros3 corpus sample -endpoint "$URL" -id ID -proof $C@2
+```
+
+- **Samples.** In tars, members with one key (`000123.jpg`, `000123.json`) are one sample of parts `jpg` and `json`, as WebDataset groups them; in `.jsonl`, `.ndjson` and `.txt` files every line that is not empty is one; other
+  files with one key in one directory are one. `-samples` forces one way. A sample's ID is a SHA-256 of its parts' names and bytes, so it is the same in whatever shard it lies.
+- **What a generation promises.** Its `root` names exactly its samples in their order and its splits; `verify` proves pages, items and every sample against it from the tree alone, and `code/verify.py` of DF218 does without
+  zeros3. Sources, parents (`-parent TREE@G`) and `-derive KEY=VALUE` are recorded beside the root: the head says where a generation came from, not its file names.
+- **Plans.** `none` is the canonical order; `global` a permutation of the whole split by `seed` and `epoch`; `window` permutes pages, then samples within groups of `-window` pages (8), so a reader holds a few pages.
+  Rank `r` of `world` gets positions `r, r+world, ...` of that order, so each sample is read once an epoch by one rank. `-from N` starts at the N-th sample of the rank's share, after a restart. Equal plans on equal roots give equal streams, byte for byte.
+- **Splits** are by hash of the ID with a seed, or by the first directory below the source (`dir`). A sample keeps its split across generations. `corpus:ID@G:train` takes the samples of a split into a new corpus.
+- **Space.** A generation holds its items as any tree does, so it stays when the source is deleted or pruned; pages are about 1.7 % of shard bytes and 6 % of text. Keep the generations that a model was trained on
+  (`tree keep`, captures of the tree, archives), because older generations of a tree go with its retention.
+- **Limits.** 256 parts to a sample, lines of up to 64 MiB, keys of up to 4096 bytes, 64 sources. Compressed tars (`.tar.gz`) are not opened: each is a file with its part. An item that a change replaced is indexed anew in full.
 
 ### Tables that move (Apache Iceberg)
 

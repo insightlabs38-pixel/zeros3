@@ -78,6 +78,8 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Versions of datasets:** captures of a directory of Parquet files give exact change feeds and verified fetches, and are published as snapshots of an Iceberg table by reference (`zeros3 dataset changes|fetch|publish`, DF214).
 - **Iceberg tables that move:** tables of other engines (format versions 1 to 3, with delete files) are verified, cloned by reference, exported whole or by what is new, and imported at any address (`zeros3 iceberg`, DF215). This carries
   tables; it is no catalog and reads no rows. Version 4 and encrypted tables are refused.
+- **Training corpora:** generations of samples from WebDataset shards, JSONL lines or files of snapshots, captures, trees or other corpora, by reference, with sample IDs of content, a root of exact membership, deterministic splits and
+  shuffles, disjoint shares for ranks, resume by position, lineage, and builds that read only the pages a change falls in (`zeros3 corpus`, DF218). Not opened: compressed tars. Selections of tables find renamed columns by field number.
 - **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores
   that prove and keep what a host already has (`zeros3 checkpoint ... -endpoint`, DF178).
 - **Many consumers of one checkpoint:** a group plans the boxes of all ranks, replicas or stages of a load at once; each stored byte is read and proved once

@@ -1,0 +1,12 @@
+Focused tests only, by assignment: no scripts/validate.sh fast or authority, no blanket suite. Host 4 vCPU, Go 1.27.5.
+New tests, normal, seconds: TestDF218Histories 4.80 (6 seeds x 10 versions; incremental root = fresh root; plans vs a model; resume; added/removed vs the model), TestDF218Feeds 0.70, TestDF218Renamed 0.18,
+  TestDF218Sources 0.15, TestDF218Refused 0.06, TestDF218Elsewhere 0.09, TestDF218Race 0.19, TestDF218Files 0.55; FuzzDF218Page and FuzzDF218Tar seeds 0.00.
+Selected for what the change touches (captures and their commitments, feeds, manifests, selections of tables, footers, discovery, routing, owners): TestDF214*, TestDF215Group, TestDF213*, TestDF212*, TestDF45ProducerIdentity,
+  TestDF179*, TestDF207*, TestDF205*, TestDF172*, TestDF182*, TestDF184*, TestSync_Discovery_*, TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable.
+One run of all of these together, normal: 113 pass, 0 fail, 0 skip; package 77.0 s, 81 s with the build (raw output not kept; the list is the -run pattern above).
+Race detector, TestDF218* and FuzzDF218*: see the last line (first run found a data race in parallel verify, cpGen.sample, fixed; then clean, 32.8 s).
+Fuzz: FuzzDF218Page 60 s, 322 000 inputs (found an escaping defect in page keys first, fixed); FuzzDF218Tar 60 s, 128 000 inputs, no finding.
+Lab tests (build tag df218lab, not in any suite): TestDF218LabFeeds (raw/feeds.jsonl, raw/manifests.jsonl), TestDF218LabStream.
+Defects found by the lab's hard controls and fixed, with TestDF218Files: a later build without -samples took "auto" and rebuilt in full; a full rebuild over a base removed data/ after making its directories.
+Regenerated: producer source and sums (TestDF45ProducerIdentity passes), source map (toc_check: 121 entries). Not regenerated: test costs.
+Race detector, last run on the candidate: TestDF218* and FuzzDF218* pass, no report, 36.4 s (183 s with the build).
