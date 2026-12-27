@@ -1,0 +1,9 @@
+=== RUN   TestBacklogAtomicRecoveryNamespace2399
+=== RUN   TestBacklogAtomicRecoveryNamespace2399/2
+    regression_test.go:41: buckets=2 objects_per_bucket=64 per_root_mixed=true journal_old=5 journal_cut=6 journal_later=7 hold=4.196µs materialize=127.933µs exact_namespace_cut=true
+=== RUN   TestBacklogAtomicRecoveryNamespace2399/32
+    regression_test.go:41: buckets=32 objects_per_bucket=64 per_root_mixed=true journal_old=80 journal_cut=81 journal_later=82 hold=42.213µs materialize=1.971337ms exact_namespace_cut=true
+--- PASS: TestBacklogAtomicRecoveryNamespace2399 (0.26s)
+    --- PASS: TestBacklogAtomicRecoveryNamespace2399/2 (0.04s)
+    --- PASS: TestBacklogAtomicRecoveryNamespace2399/32 (0.20s)
+PASS

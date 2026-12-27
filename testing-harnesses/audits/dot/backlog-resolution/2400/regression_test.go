@@ -20,7 +20,7 @@ func TestBacklogNativeRepairProofCost2400(t *testing.T){
    r,e:=openProtSet(sets[id][0],places,scratch);must(e);f,e:=os.Open(scratch);must(e);v:=&protFixView{f:f,r:r,good:map[[2]int]bool{},fix:map[[2]int][]byte{}}
    es,sum,e:=readPackLayout(v,g.size);must(e);if sum!=[32]byte(sha256OfID2400(id)){t.Fatal("root proof id")}
    proof:=newPackBodyProof(id,es);buf:=make([]byte,1<<20);for off:=int64(0);off<g.size-packFooterSize;off+=int64(len(buf)){b:=buf[:min(int64(len(buf)),g.size-packFooterSize-off)];n,e:=v.ReadAt(b,off);must(e);if n!=len(b){t.Fatal("full view")};proof.Write(b)};if !proof.ok(){t.Fatal("exact full reconstructed proof")}
-   var ranges [][2]int64;var fixBytes int64;for at,p:=range v.fix{lo,hi:=g.span(at[0],at[1]);off:=int64(at[0])*g.colLen()+lo;fixBytes+=int64(len(p));if !bytes.Equal(p,original[off:off+hi]){t.Fatal("exact reconstructed slice")};ranges=append(ranges,[2]int64{off,off+hi})}
+   var ranges [][2]int64;var fixBytes int64;for at,p:=range v.fix{lo,hi:=g.span(at[0],at[1]);off:=int64(at[0])*g.colLen()+lo;fixBytes+=int64(len(p));if !bytes.Equal(p,original[off:off+hi-lo]){t.Fatal("exact reconstructed slice")};ranges=append(ranges,[2]int64{off,off+hi-lo})}
    slices.SortFunc(ranges,func(a,b [2]int64)int{if a[0]<b[0]{return -1};if a[0]>b[0]{return 1};return 0})
    affected:=0;var payload int64
    for _,x:=range es{a,z:=int64(x.off)-x.recHdr(),int64(x.off)+int64(x.stored);hit:=false;for _,y:=range ranges{if a<y[1]&&y[0]<z{hit=true;break}};if !hit{continue};affected++;payload+=int64(x.stored);p:=make([]byte,z-a);n,e:=v.ReadAt(p,a);must(e);if n!=len(p)||!packRecordHeaderOK(p,x)||!bytes.Equal(p,original[a:z]){t.Fatal("affected record exact bytes")};if rooted&&sha256.Sum256(p[x.recHdr():])!=x.sha{t.Fatal("affected rooted digest")}}
