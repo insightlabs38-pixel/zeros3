@@ -3,8 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"maps"
+	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -143,5 +146,98 @@ func TestDF239WorkspaceCopies(t *testing.T) {
 	df211Same(t, "reopened", df211State(t, home, w.Series, 0), want)
 	if rep := must2(home.Verify(true)); !rep.OK() {
 		t.Fatal(rep.Issues)
+	}
+}
+
+// TestDF239Owners: below an owner's prefix the file tree API and workspaces are served for the owner's trees and series: a tree is
+// made, written, forked, merged and listed; an application of the owner's is forked, worked on and brought back; another owner sees
+// none of it and can fork none of it.
+func TestDF239Owners(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	team := df231Owner(t, s, "team")
+	df231Owner(t, s, "rival")
+	at, rival := df231At(c, "team"), df231At(c, "rival")
+	tc, rc := treeClient{at}, treeClient{rival}
+	var made FileTreeRoot
+	mustOK(t, tc.do(http.MethodPost, "create", nil, nil, &made))
+	if o := s.ownerOf("tree", made.Tree); o == nil || o.id != team.id {
+		t.Fatalf("a tree made below the prefix is not the owner's: %+v", made)
+	}
+	batch := func(ops ...string) []byte { return []byte(strings.Join(ops, "\n")) }
+	q := url.Values{"tree": {made.Tree}}
+	mustOK(t, tc.do(http.MethodPost, "apply", q, batch(`{"op":"put","path":"a","text":"one"}`, `{"op":"put","path":"b","text":"two"}`), nil))
+	if err := tc.do(http.MethodPost, "apply", q, batch(`{"op":"put","path":"c","chunks":[{"sha256":"`+strings.Repeat("0", 64)+`","length":1}]}`), nil); err == nil {
+		t.Fatal("a batch below an owner's prefix named chunks by digest")
+	}
+	var fork FileTreeRoot
+	mustOK(t, tc.do(http.MethodPost, "fork", q, nil, &fork))
+	mustOK(t, tc.do(http.MethodPost, "apply", url.Values{"tree": {fork.Tree}}, batch(`{"op":"put","path":"a","text":"branch"}`), nil))
+	var m TreeMerged
+	body, _ := json.Marshal(TreeMergeRequest{From: TransactionFrom{ID: fork.Tree}})
+	mustOK(t, tc.do(http.MethodPost, "merge", q, body, &m))
+	if m.Status != "fast-forward" && m.Status != "merged" {
+		t.Fatalf("%+v", m)
+	}
+	var diff map[string]any
+	mustOK(t, tc.do(http.MethodGet, "diff", url.Values{"tree": {made.Tree}, "with": {fork.Tree}}, nil, &diff))
+	var list struct{ Trees []FileTreeRoot }
+	mustOK(t, tc.do(http.MethodGet, "list", nil, nil, &list))
+	if len(list.Trees) != 2 {
+		t.Fatalf("the owner's trees: %+v", list)
+	}
+	mustOK(t, rc.do(http.MethodGet, "list", nil, nil, &list))
+	for _, x := range [][2]string{{"GET", "show"}, {"POST", "fork"}, {"DELETE", "delete"}} {
+		if err := rc.do(x[0], x[1], q, nil, nil); len(list.Trees) != 0 || err == nil {
+			t.Fatalf("another owner: %s %v %+v", x[1], err, list)
+		}
+	}
+	if err := rc.do(http.MethodPost, "merge", url.Values{"tree": {fork.Tree}}, body, nil); err == nil {
+		t.Fatal("another owner merged")
+	}
+
+	// An application of the owner's: a bucket and the tree.
+	mustOK(t, s.ownCreateBucket(team, "teamb"))
+	must2(s.PutObject("teamb", "docs/x", []byte("x"), "", nil))
+	app := &CaptureResult{}
+	mustOK(t, captureCall(at, http.MethodPost, url.Values{}, CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Name: "app", Operation: newUUIDv7(),
+		Members: []CaptureMember{{Name: "docs", Kind: "snapshot", Bucket: "teamb", Prefix: "docs"}, {Name: "conf", Kind: "tree", ID: made.Tree}}}, app))
+	ws := &CaptureResult{}
+	fork1 := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Name: "work", Operation: newUUIDv7(), Fork: &CaptureForkRequest{Of: app.Series}}
+	if err := captureCall(rival, http.MethodPost, url.Values{}, fork1, ws); err == nil {
+		t.Fatal("another owner forked the application")
+	}
+	mustOK(t, captureCall(at, http.MethodPost, url.Values{}, fork1, ws))
+	for _, x := range ws.Members {
+		k, id := x.Kind, x.ID
+		if k == "snapshot" {
+			k, id = "bucket", x.Bucket
+		}
+		if o := s.ownerOf(k, id); o == nil || o.id != team.id {
+			t.Fatalf("member %s of the workspace is not the owner's", x.Name)
+		}
+	}
+	conf := df211Members(t, s, ws.Series)["conf"].ID
+	mustOK(t, tc.do(http.MethodPost, "apply", url.Values{"tree": {conf}}, batch(`{"op":"put","path":"b","text":"worked on"}`), nil))
+	saved := &CaptureResult{}
+	mustOK(t, captureCall(at, http.MethodPost, url.Values{}, CaptureRequest{Version: 1, Series: ws.Series, Operation: newUUIDv7()}, saved))
+	applied := &CaptureApplied{}
+	if err := captureCall(rival, http.MethodPost, url.Values{}, CaptureRequest{Version: 1, Series: app.Series, Operation: newUUIDv7(), Apply: &CaptureApply{Of: ws.Series}}, applied); err == nil {
+		t.Fatal("another owner applied")
+	}
+	mustOK(t, captureCall(at, http.MethodPost, url.Values{}, CaptureRequest{Version: 1, Series: app.Series, Operation: newUUIDv7(), Apply: &CaptureApply{Of: ws.Series}}, applied))
+	if applied.Capture == nil || applied.Conflicts != 0 {
+		t.Fatalf("%+v", applied)
+	}
+	if got := df211State(t, s, app.Series, 0)["conf|b"]; !strings.Contains(got, "worked on") {
+		t.Fatalf("not applied: %q", got)
+	}
+	var dropped WorkspaceDropped
+	if err := captureCall(rival, http.MethodDelete, url.Values{"series": {ws.Series}, "workspace": {"1"}}, nil, &dropped); err == nil {
+		t.Fatal("another owner deleted the workspace")
+	}
+	mustOK(t, captureCall(at, http.MethodDelete, url.Values{"series": {ws.Series}, "workspace": {"1"}}, nil, &dropped))
+	if dropped.Captures == 0 {
+		t.Fatalf("%+v", dropped)
 	}
 }

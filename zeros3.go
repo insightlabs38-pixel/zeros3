@@ -232003,7 +232003,7 @@ func (t *dsTable) commit(ctx context.Context, res *DatasetPublished) error {
 		if err := t.s.ownDerived("bucket", t.from, "bucket", t.bucket); err != nil {
 			return err
 		}
-		if err := t.s.CreateBucket(t.bucket); err != nil {
+		if err := t.s.CreateBucket(t.bucket); err != nil && t.s.HeadBucket(t.bucket) != nil {
 			return err
 		}
 	}
@@ -250487,15 +250487,16 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		res, err = s.CapturePrune(series, int(keep))
 	case r.Method == http.MethodPost:
 		var req CaptureRequest
-		if err = volJSON(body, &req); err == nil {
-			err = s.ownCapture(ownScope(r), &req)
+		if err = volJSON(body, &req); err == nil && (req.Fork != nil || req.Beside != nil) {
+			err = s.ownWorkspace(ownScope(r), &req) // the new series is derived from what it reads, as its forks are
+		} else if err == nil {
+			err = cmp.Or(s.ownWorkspace(ownScope(r), &req), s.ownCapture(ownScope(r), &req))
 		}
 		if err == nil && (req.Fork != nil || req.Apply != nil || req.Beside != nil) {
 			limit := int(min(q.num("limit", false), captureMaxListed))
 			if err = q.err; err != nil {
 			} else if req.Revert != nil || req.Fork != nil && req.Apply != nil || req.Beside != nil && (req.Fork != nil || req.Apply != nil) {
 				err = capErr("fork, apply and beside are requests of their own")
-			} else if err = s.ownWorkspace(ownScope(r), &req); err != nil {
 			} else if req.Fork != nil {
 				res, err = s.captureFork(r.Context(), &req)
 			} else if req.Beside != nil {
@@ -252634,7 +252635,7 @@ func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *Capt
 		}
 		return rec.put()
 	}})
-	if len(snaps) > 0 {
+	if len(snaps) > 0 && s.HeadBucket(bucket) != nil { // an owner's is there: it was made with its row
 		if err := s.CreateBucket(bucket); err != nil {
 			return nil, err
 		}
@@ -252745,7 +252746,7 @@ func (s *Store) captureBeside(ctx context.Context, req *CaptureRequest) (res *Ca
 		return nil, err
 	}
 	t.Roots = append(t.Roots, TransactionRoot{Tree: req.Series, Create: true, last: func([]TransactionRooted) ([]FileTreeOp, error) { return rec.put() }})
-	if len(snaps) > 0 {
+	if len(snaps) > 0 && s.HeadBucket(bucket) != nil { // an owner's is there: it was made with its row
 		if err := s.CreateBucket(bucket); err != nil {
 			return nil, err
 		}
@@ -278265,7 +278266,9 @@ func (s *Store) ownDerived(fromKind, from, kind, id string) error {
 	if err := s.ownReady(); err != nil { // no reason to refuse a snapshot
 		log.Printf("zeros3: %s %s gets no owner: %v", kind, id, err)
 	}
-	if o := s.ownerOf(fromKind, from); o != nil {
+	if o := s.ownerOf(fromKind, from); o != nil && kind == "bucket" { // its row names when it was made: it is made here (DF239)
+		return s.ownCreateBucket(o, id)
+	} else if o != nil {
 		return s.ownClaims([]ownClaim{{o, ownKey{kind, id}}})
 	}
 	return nil
@@ -279600,6 +279603,81 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3StagePath: true, "POST " + zeros3StagePath: true,
 }
 
+// ownerTreeOps are the operations of the file tree API (section 16za) below an owner's prefix, on its trees (DF239). handleTree checks
+// each by ownTree once the body is read.
+var ownerTreeOps = map[string]bool{
+	"GET list": true, "GET show": true, "GET generations": true, "GET stat": true, "GET ls": true, "GET diff": true,
+	"POST merge": true, "POST create": true, "POST fork": true, "POST retain": true, "DELETE delete": true, "POST apply": true,
+}
+
+// ownTree checks a request to the file tree API below an owner's prefix. Every tree that it names is the owner's; a new tree of apply
+// is claimed for it first. A batch that names chunks by digest or the bytes of other roots is refused: what the owner may read of
+// those is decided where content moves (DF231), and a batch of text, data and the tree's own names is enough here.
+func (s *Store) ownTree(o *owner, op, rawQuery string, body []byte) error {
+	if o == nil {
+		return nil
+	}
+	q, _ := url.ParseQuery(rawQuery)
+	tree, with := q.Get("tree"), q.Get("with")
+	switch op {
+	case "GET list", "POST create":
+		return nil
+	case "POST apply":
+		if q.Get("create") == "1" || q.Get("create") == "true" {
+			if !validSnapshotUUID(tree) || s.ownLive(ownKey{"tree", tree}, nil) {
+				return errNoSuchFileTree
+			}
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"tree", tree}}}); err != nil {
+				return err
+			}
+		} else if err := s.ownHas(o, "tree", tree, errNoSuchFileTree); err != nil {
+			return err
+		}
+		b := treeBatch{body, q.Get("deflate") == "1" || q.Get("deflate") == "true"}
+		return b.each(func(n int, op *FileTreeOp) error {
+			if len(op.Chunks) > 0 || len(op.Ranges) > 0 || op.From != nil {
+				return fmt.Errorf("%w: operation %d: below an owner's prefix a batch gives its bytes; chunks and ranges of other roots go by a transaction", errVolumeArgument, n)
+			}
+			return nil
+		})
+	case "POST merge":
+		var req TreeMergeRequest
+		if json.Unmarshal(body, &req) != nil {
+			return nil // refused by the operation
+		}
+		for _, id := range []string{tree, req.From.ID} {
+			if err := s.ownHas(o, "tree", id, errNoSuchFileTree); err != nil {
+				return err
+			}
+		}
+		if req.Base != nil {
+			return s.ownHas(o, "tree", req.Base.ID, errNoSuchFileTree)
+		}
+		return nil
+	}
+	if err := s.ownHas(o, "tree", tree, errNoSuchFileTree); err != nil {
+		return err
+	}
+	if op == "GET diff" && with != "" {
+		return s.ownHas(o, "tree", with, errNoSuchFileTree)
+	}
+	return nil
+}
+
+// ownTreeCreate makes a new tree that is the owner's: the row first, then its first generation.
+func (s *Store) ownTreeCreate(o *owner) (*FileTreeRoot, error) {
+	id := newUUIDv7()
+	if err := s.ownClaims([]ownClaim{{o, ownKey{"tree", id}}}); err != nil {
+		return nil, err
+	}
+	t, err := s.fileTreeNewAs(id)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	return t.Commit()
+}
+
 // ownRoute finds the owner in a path, and the path below its prefix.
 func (srv *Server) ownRoute(r *http.Request, rawPath string) (*http.Request, string, error) {
 	name, rest, _ := strings.Cut(strings.TrimPrefix(rawPath, zeros3OwnerPrefix), "/")
@@ -279714,7 +279792,7 @@ func (s *Store) ownCreateBucket(o *owner, name string) error {
 // ownAdmit checks a native request by its query. It reports whether it answered.
 func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath string) bool {
 	o, s := ownScope(r), srv.store
-	if !ownerOps[r.Method+" "+rawPath] && !strings.HasPrefix(rawPath, zeros3VolumePrefix) {
+	if !ownerOps[r.Method+" "+rawPath] && !strings.HasPrefix(rawPath, zeros3VolumePrefix) && !ownerTreeOps[r.Method+" "+strings.TrimPrefix(rawPath, zeros3TreePrefix)] {
 		writeSyncError(w, http.StatusNotImplemented, "NotImplemented", "not served for a single owner")
 		return true
 	}
@@ -279931,12 +280009,25 @@ func (s *Store) ownWorkspace(o *owner, q *CaptureRequest) error {
 	case q.Beside != nil:
 		of = q.Beside.Of
 	}
+	if of == "" {
+		return nil
+	}
 	id, gen, err := captureArg(of)
 	if err != nil {
 		return nil // refused by the operation
 	}
 	if err := s.ownHas(o, "tree", id, errNoSuchFileTree); err != nil {
 		return err
+	}
+	if q.Beside != nil { // what came from the other copy
+		for i := range q.Members {
+			m := &q.Members[i]
+			if m.Kind == "tree" || m.Kind == "volume" {
+				if err := s.ownHas(o, m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree}[m.Kind]); err != nil {
+					return fmt.Errorf("member %s: %w", m.Name, err)
+				}
+			}
+		}
 	}
 	return s.ownMembers(o, id, gen)
 }
@@ -296935,7 +297026,21 @@ func (srv *Server) handleTree(w http.ResponseWriter, r *http.Request, rawPath, r
 	if !ok {
 		return
 	}
-	reply, err := srv.store.treeOp(op, rawQuery, body)
+	var reply any
+	err := srv.store.ownTree(ownScope(r), op, rawQuery, body) // below an owner's prefix: its trees (DF239)
+	switch o := ownScope(r); {
+	case err != nil:
+	case o != nil && op == "GET list":
+		var rows []*FileTreeRoot
+		if rows, err = srv.store.fileTreeHeads(); err == nil {
+			rows = slices.DeleteFunc(rows, func(x *FileTreeRoot) bool { return srv.store.ownHas(o, "tree", x.Tree, errNoSuchFileTree) != nil })
+		}
+		reply = map[string]any{"trees": rows}
+	case o != nil && op == "POST create":
+		reply, err = volReply(srv.store.ownTreeCreate(o))
+	default:
+		reply, err = srv.store.treeOp(op, rawQuery, body)
+	}
 	if err != nil {
 		writeTreeError(w, err)
 		return

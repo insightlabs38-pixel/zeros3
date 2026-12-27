@@ -1962,6 +1962,9 @@ zeros3 tree merge -store ./data -resolve etc/app.conf=theirs TREE "$FORK"       
   one that it was forked from, and after a merge the merged generation of the branch is the common one.
 - To undo a merge use `tree revert`. The branch counts as merged all the same: merging it again brings only what is new in it since.
 - Forks made by builds before DF208 can be merged once. The first merge marks the store with `treemerge`, which older builds refuse.
+- **A branch of another copy of the tree.** A tree that a store got by `transfer`, `bundle-import` or a workspace import goes on there under the same ID. A branch made from such a copy, beyond the generation that
+  this store has, is not believed to contain this store's newer generations: before DF239 a merge took it as a fast-forward and lost what only this store had. It is refused without `-base`; with `-base TREE@N`,
+  a generation that both copies had, it is merged, and files that both copies made since are two files, whatever their numbers. Such a merge can be done once; go on from the result.
 - With several trees that belong together, or an object that names the state, put `"merge": {}` beside `from` in a transaction ([protocol](./ZEROS3_PROTOCOL.md#merging-branches-of-a-tree)).
 
 ### Trees on a running server
@@ -2626,7 +2629,10 @@ zeros3 workspace delete -endpoint "$URL" $W
   cannot be read without a store that has it: a receiver gets the base first, by `capture send`, `capture archive` or an earlier file. `-full` leaves nothing out and needs nothing. `inspect` checks a file without a store,
   except for what is in blocks that are coded against the base; `archive protect` and `archive repair` work on it.
 - **An import** gives the same IDs, generations and commitments, checked by the receiving store from its own content before anything is published. Refused, before anything is sent: a base that is missing, one with another
-  content under the same name, and a copy of the workspace that was changed there since. One workspace is one line of work. For two people, fork twice.
+  content under the same name, and a copy of the workspace that was changed there since. One workspace is one line of work; for two people, fork twice.
+- **Two copies that both went on** (DF239): export the other copy against a capture that both have, `export -since N`, and `import -beside` it here. It lands as a new series beside this copy, with its trees and volumes
+  under new IDs; `apply` of that series brings the other copy's work into this one by the same rules, with capture N as the base. Files that both copies made since then are two files, also where they got the same
+  inode numbers on both sides, which they do, since both copies number on from one place. What both changed is a conflict, as always. Once applied, delete the series beside; to go on there, fork anew from this copy.
 - **`apply`** compares with the newest state that both sides have had: the fork, or what was applied or updated last. What only the workspace changed is taken, what only the application changed stays, object by object. A tree
   that both changed is merged file by file, as `tree merge` does. The same key, or the same fact of a file, changed otherwise on both sides, or one volume on both: that is a conflict. Then nothing changes, all are listed, and the
   command exits with 3. `-take docs=theirs` (the workspace's) or `docs=ours` decides those of a member; of a volume it takes the whole.
@@ -2637,7 +2643,8 @@ zeros3 workspace delete -endpoint "$URL" $W
 - **`update`** is the other direction: what happened in the application comes into the workspace, with the same rules. If both sides take older states of each other crosswise, there is no newest common state, and both are refused.
 - **Refused** as for `capture revert`: members in use that would change, buckets with S3 versioning, more than 31 trees and volumes, a client that changes the application all the time (after three tries).
 - Object names stay as they are, whatever they look like: `a`, `a/` and `a//b` are three keys. They become file names only with `capture restore`, which refuses those that cannot be files.
-- A workspace lives until `delete`. Its captures keep what they name; `capture prune` works on them. Not served below an owner's address.
+- A workspace lives until `delete`. Its captures keep what they name; `capture prune` works on them. Below an owner's address `create`, `apply`, `update`, `diff` and `delete` are served for the owner's
+  applications and workspaces, whose forks and bucket are the owner's (DF239); `import` and `export` there are not, as snapshots do not move below the prefix.
 
 ## Experiments: a corpus, a checkpoint and arrays as one capsule
 
@@ -2770,7 +2777,8 @@ zeros3 volume create -endpoint "$URL/_zeros3/owner/shop" -size 10G
 - **Moving roots:** `adopt -from OTHER` takes them over, `release` gives them up. If `adopt -from` is interrupted, run it again.
 - **Below the prefix** S3 works as usual, and of zeros3's commands `volume`, `snapshot create|list|show|delete|export`, `capture`, `compose`, `append`, `archive create`, `stream`, `owner show` and
   `sync` (which sends whole objects there), `stage` (a stage of the owner's buckets and roots is the owner's), and `transfer -volume|-tree` between two owners' prefixes,
-  on one server or two (DF231). Not `replicate`, `fork`, `snapshot restore`, `transfer -snapshot`, `replica`, `pool`, `gocache`, `repair`: use the store's own address.
+  on one server or two (DF231); `tree create|list|show|ls|stat|diff|merge|fork|retain|delete|apply` on the owner's trees, and workspaces (DF239). A tree batch there gives its bytes: one that names
+  chunks or ranges of other roots is refused, as a transaction moves those. Not `replicate`, `snapshot restore`, `transfer -snapshot`, `replica`, `pool`, `gocache`, `repair`: use the store's own address.
 - **A transfer between prefixes tells nothing of the store.** Each end answers for the owner: a chunk counts as there only if the owner has had it, as part of a
   generation of its own that the server looked at or as bytes it sent, so content that the store keeps for others is sent again (and stored once). The first
   transfer of a tree into a store that already holds its files for others therefore costs the whole tree (207 MB against 8.6 MB in raw/lab.txt of DF231);
