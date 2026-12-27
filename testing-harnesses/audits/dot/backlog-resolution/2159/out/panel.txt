@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeDatasetDirectoryMemo2159
+=== RUN   TestBacklogNativeDatasetDirectoryMemo2159/fine
+    regression_test.go:156: actual fine pair=0 candidate=false files=20079 bytes=6147608 named=0 copied=6147315 wall=480726392 alloc=164015072
+    regression_test.go:156: actual fine pair=0 candidate=true files=20079 bytes=6147608 named=0 copied=6147315 wall=420761190 alloc=162444496
+    regression_test.go:156: actual fine pair=1 candidate=true files=20079 bytes=6147608 named=0 copied=6147315 wall=416126437 alloc=165951832
+    regression_test.go:156: actual fine pair=1 candidate=false files=20079 bytes=6147608 named=0 copied=6147315 wall=613779298 alloc=164005216
+=== RUN   TestBacklogNativeDatasetDirectoryMemo2159/mixed
+    regression_test.go:156: actual mixed pair=0 candidate=false files=290 bytes=908643 named=341850 copied=547643 wall=19904420 alloc=4403840
+    regression_test.go:156: actual mixed pair=0 candidate=true files=290 bytes=908643 named=341850 copied=547643 wall=22060096 alloc=4974960
+    regression_test.go:156: actual mixed pair=1 candidate=true files=290 bytes=908643 named=341850 copied=547643 wall=26781537 alloc=4386640
+    regression_test.go:156: actual mixed pair=1 candidate=false files=290 bytes=908643 named=341850 copied=547643 wall=12766491 alloc=4994448
+=== RUN   TestBacklogNativeDatasetDirectoryMemo2159/wide-paths
+    regression_test.go:156: actual wide-paths pair=0 candidate=false files=4096 bytes=1000134 named=0 copied=0 wall=78313202 alloc=32412664
+    regression_test.go:156: actual wide-paths pair=0 candidate=true files=4096 bytes=1000134 named=0 copied=0 wall=80059337 alloc=31632048
+    regression_test.go:156: actual wide-paths pair=1 candidate=true files=4096 bytes=1000134 named=0 copied=0 wall=83065367 alloc=31632080
+    regression_test.go:156: actual wide-paths pair=1 candidate=false files=4096 bytes=1000134 named=0 copied=0 wall=83705811 alloc=32416280
+--- PASS: TestBacklogNativeDatasetDirectoryMemo2159 (8.97s)
+    --- PASS: TestBacklogNativeDatasetDirectoryMemo2159/fine (5.70s)
+    --- PASS: TestBacklogNativeDatasetDirectoryMemo2159/mixed (0.38s)
+    --- PASS: TestBacklogNativeDatasetDirectoryMemo2159/wide-paths (0.51s)
+PASS

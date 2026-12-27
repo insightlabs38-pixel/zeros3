@@ -1,0 +1,179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -256029,6 +256029,7 @@
+ 	Entries     int      `json:"entries"`
+ 	Needs       []string `json:"needs"`                 // paths of the files it names, in order
+ 	Conditional []string `json:"conditional,omitempty"` // requirements under markers that the set lacks
++	VersionMatch string `json:"version_match,omitempty"` // empty: historical textual rule
+ }
+ 
+ // PackageSource is where a build took files from.
+@@ -256096,6 +256097,7 @@
+ 	}
+ 	for _, l := range locks {
+ 		fmt.Fprintf(h, "lock %s %s\n", l.Name, l.SHA256)
++		if l.VersionMatch!=""{fmt.Fprintf(h,"lock-version-match %s %s\n",l.Name,l.VersionMatch)}
+ 	}
+ 	return hex.EncodeToString(h.Sum(nil))
+ }
+@@ -256160,6 +256162,7 @@
+ 			seen[f.Path] = true
+ 		}
+ 	}
++	for _,l:=range h.Locks{if l.VersionMatch!=""&&(l.VersionMatch!="pep440-v1"||l.Ecosystem!="pypi"){return nil,psConflict("unknown lock version matching %q",l.VersionMatch)}}
+ 	if psRoot(h.Content, h.Locks) != h.Root {
+ 		return nil, psConflict("%s: the members and locks do not give its root", psHeadFile)
+ 	}
+@@ -256352,8 +256355,33 @@
+ }
+ 
+ // psPyVersionEq compares versions as written in a file name and in METADATA or a lock: equal but for case and a leading v.
+-func psPyVersionEq(a, b string) bool {
+-	return strings.EqualFold(strings.TrimPrefix(strings.ToLower(a), "v"), strings.TrimPrefix(strings.ToLower(b), "v"))
++func psPyVersionTextEq(a,b string) bool {
++ return strings.EqualFold(strings.TrimPrefix(strings.ToLower(a),"v"),strings.TrimPrefix(strings.ToLower(b),"v"))
++}
++
++// psPyVersionKey is PEP 440 equality normalization, not presentation or sorting.
++var psPyVersionPattern = regexp.MustCompile(`(?i)^v?(?:([0-9]+)!)?([0-9]+(?:\.[0-9]+)*)(?:[._-]?(alpha|a|beta|b|preview|pre|rc|c)[._-]?([0-9]+)?)?(?:(?:-([0-9]+)|[._-]?(post|rev|r)[._-]?([0-9]+)?))?(?:[._-]?(dev)[._-]?([0-9]+)?)?(?:\+([a-z0-9]+(?:[._-][a-z0-9]+)*))?$`)
++func psPyVersionKey(v string)(string,bool){
++ if len(v)>128{return "",false}
++ m:=psPyVersionPattern.FindStringSubmatch(v);if m==nil{return "",false}
++ num:=func(x string)string{x=strings.TrimLeft(x,"0");if x==""{return "0"};return x}
++ r:=strings.Split(m[2],".");for i:=range r{r[i]=num(r[i])};for len(r)>1&&r[len(r)-1]=="0"{r=r[:len(r)-1]}
++ var b strings.Builder
++ b.WriteString(num(m[1]));b.WriteByte('!');b.WriteString(strings.Join(r,"."))
++ if m[3]!=""{switch strings.ToLower(m[3]){case "a","alpha":b.WriteByte('a');case "b","beta":b.WriteByte('b');default:b.WriteString("rc")};b.WriteString(num(m[4]))}
++ if m[5]!=""||m[6]!=""{b.WriteString(".post");b.WriteString(num(cmp.Or(m[5],m[7])))}
++ if m[8]!=""{b.WriteString(".dev");b.WriteString(num(m[9]))}
++ if m[10]!=""{b.WriteByte('+');parts:=strings.FieldsFunc(strings.ToLower(m[10]),func(r rune)bool{return r=='.'||r=='_'||r=='-'});for i,p:=range parts{if strings.Trim(p,"0123456789")==""{parts[i]=num(p)}};b.WriteString(strings.Join(parts,"."))}
++ return b.String(),true
++}
++func psPyVersionEq(a,b string) bool {
++ x,ok:=psPyVersionKey(a);y,yes:=psPyVersionKey(b)
++ if ok&&yes{return x==y};return psPyVersionTextEq(a,b)
++}
++func psPyLockVersionEq(a,b string)bool{
++ x,ok:=psPyVersionKey(a);y,yes:=psPyVersionKey(b)
++ if ok&&yes{if !strings.Contains(y,"+"){x,_,_=strings.Cut(x,"+")};return x==y}
++ return psPyVersionTextEq(a,b)
+ }
+ 
+ // ---- content ---------------------------------------------------------------------------------------
+@@ -256626,6 +256654,8 @@
+ 	h1                 string   // go
+ 	hashes             []string // pypi: hex SHA-256
+ 	marker             string   // pypi: an environment marker
++	pep440 bool
++	arbitrary bool
+ 	line               int
+ }
+ 
+@@ -256649,7 +256679,8 @@
+ }
+ 
+ // psParseLock reads go.sum, or a requirements file in pip's hash-checking form. eco "" decides by the content.
+-func psParseLock(data []byte, eco string) (string, []psNeed, int, error) {
++func psParseLock(data []byte, eco string) (string, []psNeed, int,error){return psParseLockMode(data,eco,true)}
++func psParseLockMode(data []byte, eco string,pep440 bool)(string,[]psNeed,int,error){
+ 	if len(data) > psLockMax {
+ 		return "", nil, 0, psErr("a lock of %d bytes", len(data))
+ 	}
+@@ -256755,6 +256786,7 @@
+ 			}
+ 			req = strings.ReplaceAll(req, " ", "")
+ 			name, ver, ok := strings.Cut(req, "===")
++			n.arbitrary=ok; n.pep440=pep440
+ 			if !ok {
+ 				name, ver, ok = strings.Cut(req, "==")
+ 			}
+@@ -256762,13 +256794,14 @@
+ 				name = name[:i]
+ 			}
+ 			n.name, n.version = psPyNormalize(name), ver
+-			if !ok || len(n.hashes) == 0 || strings.ContainsAny(ver, "*,<>!~ ") || !psPyNameOK(n.name) || !psPyVersionOK(ver) {
++			badVersion := strings.ContainsAny(ver,"*,<>~ ")
++			if strings.Contains(ver,"!"){_,valid:=psPyVersionKey(ver);badVersion=badVersion||!pep440||!valid}
++			if !ok || len(n.hashes) == 0 || badVersion || !psPyNameOK(n.name) || !psPyVersionOK(ver) {
+ 				return "", nil, 0, psErr("requirements line %d: a lock pins NAME==VERSION with --hash=sha256:...", n.line)
+ 			}
+-			if seen[n.String()+n.marker] {
+-				continue
+-			}
+-			seen[n.String()+n.marker] = true
++			key:=n.String()+n.marker
++			if pep440&&n.arbitrary{key+=" ==="}
++			if seen[key]{continue};seen[key]=true
+ 			out = append(out, n)
+ 			entries++
+ 		}
+@@ -256807,7 +256840,9 @@
+ 		case "pypi":
+ 			found, other := false, ""
+ 			for _, m := range byName[n.name] {
+-				if !psPyVersionEq(m.Version, n.version) {
++				equal:=psPyVersionTextEq(m.Version,n.version)
++				if n.pep440&&!n.arbitrary{equal=psPyLockVersionEq(m.Version,n.version)}
++				if !equal {
+ 					continue
+ 				}
+ 				for _, f := range m.Files {
+@@ -257438,6 +257473,7 @@
+ 		}
+ 	}
+ 	baseKeys := map[string]bool{}
++	lockMode:=map[string]string{}
+ 	if base != nil {
+ 		res.Base = base.rd.root.Gen
+ 		for i := range base.head.Content {
+@@ -257455,6 +257491,7 @@
+ 					return nil, fmt.Errorf("lock %s of the base: %w", l.Name, err)
+ 				}
+ 				locks[l.Name], lockEco[l.Name] = b, l.Ecosystem
++				lockMode[l.Name]=l.VersionMatch
+ 			}
+ 		}
+ 	}
+@@ -257474,20 +257511,23 @@
+ 			return nil, psConflict("the set has no lock %q", n)
+ 		}
+ 		delete(locks, n)
++		delete(lockMode,n)
+ 	}
+ 	for _, l := range q.Locks {
+ 		if !psLockNameOK(l.Name) {
+ 			return nil, psErr("%q is no lock name: letters, digits, dot, dash and underscore", l.Name)
+ 		}
+ 		locks[l.Name], lockEco[l.Name] = l.Data, l.Ecosystem
++		lockMode[l.Name]="pep440-v1"
+ 	}
+ 	needs := map[string][]psNeed{}
+ 	for n, data := range locks {
+-		eco, l, _, err := psParseLock(data, lockEco[n])
++		eco, l, _, err := psParseLockMode(data, lockEco[n],lockMode[n]=="pep440-v1")
+ 		if err != nil {
+ 			return nil, fmt.Errorf("lock %s: %w", n, err)
+ 		}
+ 		lockEco[n], needs[n] = eco, l
++		if eco!="pypi"{delete(lockMode,n)}
+ 	}
+ 	// The sources.
+ 	var items []*psItem
+@@ -257651,7 +257691,7 @@
+ 			needed[p] = true
+ 		}
+ 		sum := sha256.Sum256(locks[n])
+-		lockList = append(lockList, PackageLock{Name: n, Ecosystem: lockEco[n], Path: psLockDir + n, SHA256: hex.EncodeToString(sum[:]), Entries: len(needs[n]), Needs: paths, Conditional: cond})
++		lockList = append(lockList, PackageLock{Name: n, Ecosystem: lockEco[n], Path: psLockDir + n, SHA256: hex.EncodeToString(sum[:]), Entries: len(needs[n]), Needs: paths, Conditional: cond,VersionMatch:lockMode[n]})
+ 	}
+ 	if q.Prune {
+ 		for k, m := range members {
+@@ -257985,7 +258025,7 @@
+ 			bad("lock %s: %s is not the lock the head names", l.Name, l.Path)
+ 			continue
+ 		}
+-		_, needs, _, err := psParseLock(b, l.Ecosystem)
++		_, needs, _, err := psParseLockMode(b,l.Ecosystem,l.VersionMatch=="pep440-v1")
+ 		if err != nil {
+ 			bad("lock %s: %v", l.Name, err)
+ 			continue
