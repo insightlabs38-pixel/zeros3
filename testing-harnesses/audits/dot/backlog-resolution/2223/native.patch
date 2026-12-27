@@ -1,0 +1,225 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -303134,8 +303134,94 @@
+ 
+ // ArrayImportDir makes a host directory that holds a Zarr store into a tree, at a path of a new one or of tree. Shards
+ // are cut at their inner chunks.
++type arrayHostImportSource struct {
++	f    *os.File
++	n    int64
++	read int64
++}
++
++func (h *arrayHostImportSource) size() int64 { return h.n }
++func (h *arrayHostImportSource) readAt(off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || off > h.n || n > h.n-off {
++		return nil, fmt.Errorf("source range")
++	}
++	if n > arrayMaxChunk+1<<20 {
++		return nil, arrayErr("host shard span too large")
++	}
++	b := make([]byte, n)
++	x, e := h.f.ReadAt(b, off)
++	h.read += int64(x)
++	return b, e
++}
++func arrayHostImportCuts(a *arrayNode, c []int64, src arraySrc) []int64 {
++	sh := a.chain.ab.shard
++	per := make([]int64, len(c))
++	for i := range per {
++		per[i] = a.chunk[i] / sh.inner[i]
++	}
++	var st arrayReadStats
++	ix, e := a.readShardIndex(src, sh, per, &st)
++	if e != nil {
++		return nil
++	}
++	isz := sh.indexSize(arrayProd(per))
++	var cuts []int64
++	if sh.atStart {
++		cuts = append(cuts, isz)
++	} else {
++		cuts = append(cuts, src.size()-isz)
++	}
++	for j := 0; j < len(ix); j += 2 {
++		if ix[j] == arrayEmpty && ix[j+1] == arrayEmpty || ix[j] > uint64(src.size()) || ix[j+1] > uint64(src.size())-ix[j] {
++			continue
++		}
++		cuts = append(cuts, int64(ix[j]), int64(ix[j]+ix[j+1]))
++	}
++	slices.Sort(cuts)
++	return slices.Compact(cuts)
++}
++func arrayHostImportPieces(src io.ReaderAt, size int64, cuts []int64, buf []byte, put func([32]byte, []byte) error) ([]FileTreePiece, error) {
++	var out []FileTreePiece
++	at := int64(0)
++	ends := append(slices.Clone(cuts), size)
++	for _, end := range ends {
++		if end <= at || end > size {
++			continue
++		}
++		r := io.NewSectionReader(src, at, end-at)
++		valid := 0
++		for at < end {
++			want := int(min(end-at, int64(len(buf))))
++			if valid < want {
++				if _, e := io.ReadFull(r, buf[valid:want]); e != nil {
++					return nil, e
++				}
++			}
++			n := findCDCBoundary(buf[:want])
++			c := buf[:n:n]
++			if volIsZero(c) {
++				if k := len(out); k > 0 && out[k-1].SHA256 == "" {
++					out[k-1].Length += int64(n)
++				} else {
++					out = append(out, FileTreePiece{Length: int64(n)})
++				}
++			} else {
++				sum := sha256.Sum256(c)
++				if e := put(sum, bytes.Clone(c)); e != nil {
++					return nil, e
++				}
++				out = append(out, FileTreePiece{SHA256: hex.EncodeToString(sum[:]), Length: int64(n)})
++			}
++			valid = copy(buf, buf[n:want])
++			at += int64(n)
++		}
++	}
++	return out, nil
++}
++
+ func (s *Store) ArrayImportDir(ctx context.Context, dir, tree, at string) (res ArrayCommit, err error) {
+ 	sizes := map[string]int64{}
++	meta := map[string][32]byte{}
+ 	var names []string
+ 	nodes := map[string]*arrayNode{}
+ 	err = arrayWalkHost(dir, func(rel string) error {
+@@ -303158,6 +303244,7 @@
+ 				return err
+ 			}
+ 			nodes[arrayClean(path.Dir(rel))] = n
++			meta[rel] = sha256.Sum256(b)
+ 		}
+ 		return nil
+ 	})
+@@ -303195,48 +303282,90 @@
+ 		sink := s.newVolSink(total, &st)
+ 		defer sink.abort()
+ 		dirs := map[string]bool{}
++		scratch := make([]byte, cdcMaxChunkSize)
+ 		for _, rel := range names {
+ 			if err := ctx.Err(); err != nil {
+ 				return false, err
+ 			}
+-			b, err := readHostFile(dir, rel)
+-			if err != nil {
+-				return false, err
+-			}
+-			var cuts []int64
+-			for d := path.Dir(rel); ; d = path.Dir(d) {
+-				d = arrayClean(d)
+-				if n := nodes[d]; n != nil && !n.group {
+-					key := strings.TrimPrefix(strings.TrimPrefix(rel, d), "/")
+-					if c, ok := n.cellOf(key); ok && n.opaque == "" && n.chain.ab.shard != nil {
+-						cuts = arrayShardCuts(n, c, b)
+-					}
+-					break
+-				}
+-				if d == "" {
+-					break
+-				}
+-			}
+-			if int64(len(b)) != sizes[rel] {
+-				return false, arrayErr("source file %s changed size during import", rel)
+-			}
++
+ 			name := path.Join(at, rel)
+ 			if d := path.Dir(name); d != "." && !dirs[d] {
+ 				dirs[d] = true
+ 				ops = append(ops, FileTreeOp{Op: "mkdir", Path: d, All: true})
+ 			}
+-			if len(b) <= arrayInlineData && cuts == nil {
+-				ops = append(ops, FileTreeOp{Op: "put", Path: name, Data: b})
+-			} else {
+-				pieces, err := arrayPieces(b, cuts, func(sum [32]byte, b []byte) error { return sink.put(sum, b, false) })
++			nbytes := sizes[rel]
++			err := func() error {
++				f, err := os.Open(filepath.Join(dir, filepath.FromSlash(rel)))
++				if err != nil {
++					return err
++				}
++				defer f.Close()
++				before, err := f.Stat()
++				if err != nil {
++					return err
++				}
++				if !before.Mode().IsRegular() || before.Size() != nbytes {
++					return arrayErr("source file %s changed during import", rel)
++				}
++				var cuts []int64
++				for d := path.Dir(rel); ; d = path.Dir(d) {
++					d = arrayClean(d)
++					if n := nodes[d]; n != nil && !n.group {
++						key := strings.TrimPrefix(strings.TrimPrefix(rel, d), "/")
++						if c, ok := n.cellOf(key); ok && n.opaque == "" && n.chain.ab.shard != nil {
++							cuts = arrayHostImportCuts(n, c, &arrayHostImportSource{f: f, n: nbytes})
++						}
++						break
++					}
++					if d == "" {
++						break
++					}
++				}
++				// Metadata is normally small. Read exactly the original bytes
++				// whether or not the descriptor path requires a chunked file.
++				var body []byte
++				if want, ok := meta[rel]; ok {
++					h := sha256.New()
++					n, err := io.Copy(h, io.NewSectionReader(f, 0, nbytes))
++					if err != nil {
++						return err
++					}
++					if n != nbytes || [32]byte(h.Sum(nil)) != want {
++						return arrayErr("array metadata %s changed during import", rel)
++					}
++				}
++				if nbytes <= arrayInlineData && cuts == nil {
++					body = make([]byte, nbytes)
++					if _, err := io.ReadFull(io.NewSectionReader(f, 0, nbytes), body); err != nil {
++						return err
++					}
++					if want, ok := meta[rel]; ok && sha256.Sum256(body) != want {
++						return arrayErr("array metadata %s changed during import", rel)
++					}
++					ops = append(ops, FileTreeOp{Op: "put", Path: name, Data: body})
++				} else {
++					pieces, err := arrayHostImportPieces(f, nbytes, cuts, scratch, func(sum [32]byte, b []byte) error { return sink.put(sum, b, false) })
++					if err != nil {
++						return err
++					}
++					size := nbytes
++					ops = append(ops, FileTreeOp{Op: "put", Path: name, Chunks: pieces, Size: &size})
++				}
++				after, err := f.Stat()
+ 				if err != nil {
+-					return false, err
++					return err
++				}
++				if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
++					return arrayErr("source file %s changed while reading", rel)
+ 				}
+-				size := int64(len(b))
+-				ops = append(ops, FileTreeOp{Op: "put", Path: name, Chunks: pieces, Size: &size})
++				return nil
++			}()
++			if err != nil {
++				return false, err
+ 			}
++
+ 			res.Files++
+-			res.FileBytes += int64(len(b))
++			res.FileBytes += nbytes
+ 		}
+ 		if err := sink.flush(); err != nil {
+ 			return false, err
