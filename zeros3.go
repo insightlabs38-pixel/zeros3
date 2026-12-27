@@ -32644,6 +32644,7 @@ type Store struct {
 	ckLayouts     ckLayouts
 	ckGroups      ckgRegistry // grouped reads of checkpoints (section 16zi2)
 	owners        owners      // named holders of roots (section 16zn)
+	poolKeep      poolCustody // what pools record at this store (section 16zk, DF229)
 	views         views       // read sessions (section 16zx2)
 	tables        tableWork   // section 16zz2
 	ociScope      ociScope    // registries of owners (section 16zt)
@@ -100977,6 +100978,9 @@ func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snap
 // respect, so a concurrent reader can never observe a half-removed file.
 func (s *Store) deleteSnapshot(id string) error {
 	if err := s.ownNeeds(id); err != nil {
+		return err
+	}
+	if err := s.poolKeepsSnapshot(id); err != nil {
 		return err
 	}
 	return s.dropSnapshot(id)
@@ -198179,6 +198183,9 @@ func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, 
 	if s.sharedOpen {
 		return errors.New("volume: the store is open read-only")
 	}
+	if err := s.poolKeeps(vol, gens); err != nil {
+		return err
+	}
 	dir := s.rootDir(k, vol)
 	err := func() error {
 		s.vols.mu.Lock()
@@ -264726,6 +264733,8 @@ type PoolRequest struct {
 	Bases  []PoolPart            `json:"bases,omitempty"`
 	From   int                   `json:"from,omitempty"`
 	Sample []syncChunkDescriptor `json:"sample,omitempty"`
+	// Pool is the ID of the pool that asks: its drop does not count its own hold, another pool's hold answers "kept" (DF229).
+	Pool string `json:"pool,omitempty"`
 }
 
 // PoolReply is the answer; an operation sets what concerns it.
@@ -264736,13 +264745,15 @@ type PoolReply struct {
 	Free    int64  `json:"free_bytes,omitempty"`
 	Used    int64  `json:"used_bytes,omitempty"` // allocated to the store's files
 
-	States []string `json:"states,omitempty"` // look, drop: held, absent, other or damaged; drop also dropped, busy, or head: older generations are under it
+	States []string `json:"states,omitempty"` // look, drop: held, absent, other or damaged; drop also dropped, busy, kept: another pool holds it, or head: older generations are under it
 
 	Chunks int64                 `json:"chunks,omitempty"` // describe, and sample: how many are here; verify: read in this request
 	Bytes  int64                 `json:"bytes,omitempty"`
 	Sample []syncChunkDescriptor `json:"sample,omitempty"`
 	Next   int                   `json:"next,omitempty"`
 	Damage string                `json:"damage,omitempty"` // verify: what cannot be read, or is not what it should be
+	// Kept, for look with the request's pool: whether this store keeps the part for that pool (DF229). Absent from older servers.
+	Kept []bool `json:"kept,omitempty"`
 }
 
 // ---- a member's side ---------------------------------------------------------------
@@ -265050,11 +265061,21 @@ func (v *SnapshotView) prove(e *snapshotEntryV1, buf []byte) (int64, error) {
 }
 
 // poolDrop deletes a part. A head goes only as the last generation of its volume or tree.
-func (s *Store) poolDrop(p *PoolPart) (string, error) {
+func (s *Store) poolDrop(p *PoolPart, pool string) (string, error) {
 	st, err := s.poolLook(p)
 	if err != nil || st != "held" {
 		return st, err
 	}
+	if pool != "" { // an older client does not say which pool it is: its drop counts no hold, as before
+		who, err := s.poolKept(poolHoldKey(p))
+		if err != nil {
+			return "", err
+		}
+		if slices.ContainsFunc(who, func(w string) bool { return !strings.HasSuffix(w, "("+pool+")") }) {
+			return "kept", nil
+		}
+	}
+	defer s.poolDropping(p, pool)()
 	if k := p.member().rootKind(); k == nil {
 		err = s.deleteSnapshot(p.ID)
 	} else {
@@ -265097,6 +265118,13 @@ func (s *Store) PoolAnswer(req PoolRequest) (res PoolReply, err error) {
 				return res, err
 			}
 			res.States = append(res.States, st)
+			if req.Pool != "" {
+				who, err := s.poolKept(poolHoldKey(&req.Parts[i]))
+				if err != nil {
+					return res, err
+				}
+				res.Kept = append(res.Kept, slices.ContainsFunc(who, func(w string) bool { return strings.HasSuffix(w, "("+req.Pool+")") }))
+			}
 		}
 	case "describe":
 		err = s.poolDescribe(req.Parts, &res)
@@ -265120,7 +265148,7 @@ func (s *Store) PoolAnswer(req PoolRequest) (res PoolReply, err error) {
 			return res, errors.New("pool: the store is open read-only")
 		}
 		for i := range req.Parts {
-			st, err := s.poolDrop(&req.Parts[i])
+			st, err := s.poolDrop(&req.Parts[i], req.Pool)
 			if err != nil {
 				return res, err
 			}
@@ -265164,6 +265192,168 @@ func (srv *Server) handlePool(w http.ResponseWriter, r *http.Request, check payl
 		writeSnapshotLookupError(w, err)
 	} else {
 		writeVolumeError(w, err)
+	}
+}
+
+// ---- custody: what a member keeps for the pools that record it there (DF229) --------
+//
+// A member keeps each part of a root that a pool's catalog, as this member has its copy, records at this store and does not
+// mark to be forgotten: deletion by number, of a whole volume or tree, of a snapshot, and retention refuse it or pass it
+// over. That pool gives it up by its drop; another pool that also records it keeps it. The catalogs are the record, so a hold
+// writes nothing new, and deleting zeros3-pool/ID.json here releases what pool ID holds here. A catalog this build cannot
+// read holds nothing: its pool is told so by status, which asks for custody.
+
+// poolCustody caches the holds by the ETags of the catalogs they were read from.
+type poolCustody struct {
+	mu       sync.Mutex
+	tags     map[string]string   // catalog key: its ETag when read
+	held     map[string][]string // part key: the pools that hold it, "NAME (ID)"
+	bad      []string            // catalogs that could not be read
+	dropping map[string]string   // part key: the pool whose drop takes it now
+}
+
+func poolHoldKey(p *PoolPart) string {
+	if p.Kind == "snapshot" {
+		return "snapshot:" + p.ID
+	}
+	return volKey(p.ID, p.Generation)
+}
+
+// poolHolds returns the part keys that pools hold here, read again where a catalog changed.
+func (s *Store) poolHolds() (map[string][]string, error) {
+	c := &s.poolKeep
+	entries, err := s.captureSnapshotEntries(poolBucket, "")
+	if errors.Is(err, errNoSuchBucket) {
+		entries, err = nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	tags := map[string]string{}
+	for _, e := range entries {
+		if strings.HasSuffix(e.Key, ".json") && validSnapshotUUID(strings.TrimSuffix(e.Key, ".json")) {
+			tags[e.Key] = e.ETag
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.held != nil && maps.Equal(c.tags, tags) {
+		return c.held, nil
+	}
+	me := s.formatSnapshot().StoreID
+	held, bad := map[string][]string{}, []string(nil)
+	for key := range tags {
+		cat, err := s.poolCatalogHere(key)
+		if err != nil {
+			bad = append(bad, fmt.Sprintf("%s: %v", key, err))
+			continue
+		} else if cat == nil {
+			delete(tags, key) // gone meanwhile
+			continue
+		}
+		who := fmt.Sprintf("%s (%s)", cat.Name, cat.ID)
+		for _, m := range cat.Members {
+			if m.StoreID != me {
+				continue
+			}
+			for li := range cat.Lineages {
+				for ri := range cat.Lineages[li].Roots {
+					r := &cat.Lineages[li].Roots[ri]
+					if r.Drop || r.copyAt(m.Name) == nil {
+						continue
+					}
+					for pi := range r.Parts {
+						k := poolHoldKey(&r.Parts[pi])
+						if !slices.Contains(held[k], who) {
+							held[k] = append(held[k], who)
+						}
+					}
+				}
+			}
+		}
+	}
+	slices.Sort(bad)
+	c.tags, c.held, c.bad = tags, held, bad
+	return held, nil
+}
+
+// poolCatalogHere reads this store's copy of a pool's catalog; nil if there is none.
+func (s *Store) poolCatalogHere(key string) (*PoolCatalog, error) {
+	e, err := s.lookupObject(poolBucket, key)
+	if errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if e.size > poolBodyMax {
+		return nil, poolErr("the catalog has %d bytes", e.size)
+	}
+	b, err := s.dsContent(e)
+	if err != nil {
+		return nil, err
+	}
+	return parsePoolCatalog(b)
+}
+
+// poolKept says which pools keep the part key here, but for one whose drop takes it now.
+func (s *Store) poolKept(key string) ([]string, error) {
+	held, err := s.poolHolds()
+	if err != nil {
+		return nil, err
+	}
+	c := &s.poolKeep
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	who := held[key]
+	if by, ok := c.dropping[key]; ok {
+		who = slices.DeleteFunc(slices.Clone(who), func(w string) bool { return by == "" || strings.HasSuffix(w, "("+by+")") })
+	}
+	return who, nil
+}
+
+// poolKeeps refuses to remove generations of id that a pool keeps here.
+func (s *Store) poolKeeps(id string, gens []uint64) error {
+	if s.sharedOpen {
+		return nil // nothing is removed
+	}
+	for _, g := range gens {
+		who, err := s.poolKept(volKey(id, g))
+		if err != nil {
+			return fmt.Errorf("%w: what pools keep here cannot be read: %v", errVolumeBusy, err)
+		}
+		if len(who) > 0 {
+			return fmt.Errorf("%w: %s is kept by pool %s; forget it there first", errVolumeBusy, volKeyOf(id, g), strings.Join(who, ", "))
+		}
+	}
+	return nil
+}
+
+// poolKeepsSnapshot refuses to delete a snapshot that a pool keeps here.
+func (s *Store) poolKeepsSnapshot(id string) error {
+	who, err := s.poolKept("snapshot:" + id)
+	if err != nil {
+		return fmt.Errorf("%w: what pools keep here cannot be read: %v", errSnapshotBusy, err)
+	}
+	if len(who) > 0 {
+		return fmt.Errorf("%w: snapshot %s is kept by pool %s; forget it there first", errSnapshotBusy, id, strings.Join(who, ", "))
+	}
+	return nil
+}
+
+// poolDropping lets the drop of pool `by` take the part while it runs.
+func (s *Store) poolDropping(p *PoolPart, by string) func() {
+	c := &s.poolKeep
+	k := poolHoldKey(p)
+	c.mu.Lock()
+	if c.dropping == nil {
+		c.dropping = map[string]string{}
+	}
+	c.dropping[k] = by
+	c.mu.Unlock()
+	return func() {
+		c.mu.Lock()
+		delete(c.dropping, k)
+		c.mu.Unlock()
 	}
 }
 
@@ -266183,9 +266373,11 @@ func (p *poolClient) sweep(name string) error {
 					kept[c.Member] = append(kept[c.Member], x)
 					continue
 				}
-				res, err := poolAsk(p.cfg(c.Member), PoolRequest{Op: "drop", Parts: []PoolPart{x}})
+				res, err := poolAsk(p.cfg(c.Member), PoolRequest{Op: "drop", Parts: []PoolPart{x}, Pool: p.cat.ID})
 				if err == nil && res.States[0] == "busy" {
 					err = poolErr("in use there")
+				} else if err == nil && res.States[0] == "kept" {
+					p.notes = append(p.notes, fmt.Sprintf("%s keeps %s for another pool", c.Member, x))
 				} else if err == nil && res.States[0] == "head" {
 					if slices.ContainsFunc(slices.Collect(maps.Keys(needed)), func(o PoolPart) bool { return o.Kind == x.Kind && o.ID == x.ID }) {
 						err = poolErr("it is the newest there; it can go after the older ones or once there is a newer one")
@@ -266237,6 +266429,28 @@ func (p *poolClient) sweep(name string) error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// forget marks a root, or all of a lineage, to be forgotten and has the members drop what the pool made there.
+func (p *poolClient) forget(n string) error {
+	lineage := ""
+	if err := p.change(func(c *PoolCatalog) error {
+		for i := range c.Lineages {
+			l := &c.Lineages[i]
+			for j := range l.Roots {
+				if r := &l.Roots[j]; l.Name == n || r.Name == n {
+					lineage, r.Drop = l.Name, true
+				}
+			}
+		}
+		if lineage == "" {
+			return poolErr("no root or lineage %s", n)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	return p.sweep(lineage)
 }
 
 // poolRootAt finds out what a root's name means at a store: its parts with their commitments, its lineage and its size.
@@ -266902,24 +267116,8 @@ func runPool(args []string) {
 		case "repair":
 			return p.repair(f.Args())
 		case "forget":
-			n, lineage := one(), ""
-			if err := p.change(func(c *PoolCatalog) error {
-				for i := range c.Lineages {
-					l := &c.Lineages[i]
-					for j := range l.Roots {
-						if r := &l.Roots[j]; l.Name == n || r.Name == n {
-							lineage, r.Drop = l.Name, true
-						}
-					}
-				}
-				if lineage == "" {
-					return poolErr("no root or lineage %s", n)
-				}
-				return nil
-			}); err != nil {
-				return nil, err
-			}
-			return map[string]string{"forgotten": n}, p.sweep(lineage)
+			n := one()
+			return map[string]string{"forgotten": n}, p.forget(n)
 		case "drain":
 			return mark("draining")
 		case "undrain":
@@ -271599,7 +271797,9 @@ func (s *Store) ownDelete(o *owner, plan bool) (*OwnerReport, error) {
 		case "tree":
 			err = s.FileTreeDelete(k.id)
 		case "snapshot":
-			err = s.dropSnapshot(k.id)
+			if err = s.poolKeepsSnapshot(k.id); err == nil {
+				err = s.dropSnapshot(k.id)
+			}
 		}
 		if err != nil && !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchSnapshot) {
 			return nil, fmt.Errorf("%s: %w (the same command goes on)", k, err)
