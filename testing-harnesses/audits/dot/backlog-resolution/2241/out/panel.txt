@@ -1,0 +1,55 @@
+=== RUN   TestBacklogBoundedStateMerge2241
+=== RUN   TestBacklogBoundedStateMerge2241/latest
+=== RUN   TestBacklogBoundedStateMerge2241/latest/0-0
+    regression_test.go:333: actual latest arm=0 rep=0 exact bytes=8023263 entries=240000 requests=4 state_bytes=12089651 peak_extra=43139120 alloc=56663960 wall=325.806338ms
+=== RUN   TestBacklogBoundedStateMerge2241/latest/0-1
+    regression_test.go:333: actual latest arm=1 rep=0 exact bytes=8023263 entries=240000 requests=215 state_bytes=12089651 peak_extra=41935296 alloc=81743104 wall=288.516791ms
+=== RUN   TestBacklogBoundedStateMerge2241/latest/0-2
+    regression_test.go:333: actual latest arm=2 rep=0 exact bytes=8023263 entries=240000 requests=34 state_bytes=12089651 peak_extra=28041640 alloc=49127168 wall=183.364865ms
+=== RUN   TestBacklogBoundedStateMerge2241/latest/0-3
+    regression_test.go:333: actual latest arm=3 rep=0 exact bytes=8023263 entries=240000 requests=13 state_bytes=12089651 peak_extra=37096304 alloc=49489064 wall=215.749469ms
+=== RUN   TestBacklogBoundedStateMerge2241/latest/1-1
+    regression_test.go:333: actual latest arm=1 rep=1 exact bytes=8023263 entries=240000 requests=215 state_bytes=12089651 peak_extra=36934344 alloc=64680664 wall=1.300610169s
+=== RUN   TestBacklogBoundedStateMerge2241/latest/1-2
+    regression_test.go:333: actual latest arm=2 rep=1 exact bytes=8023263 entries=240000 requests=34 state_bytes=12089651 peak_extra=39471000 alloc=49884112 wall=208.96033ms
+=== RUN   TestBacklogBoundedStateMerge2241/latest/1-3
+    regression_test.go:333: actual latest arm=3 rep=1 exact bytes=8023263 entries=240000 requests=13 state_bytes=12089651 peak_extra=42511224 alloc=48683040 wall=222.135861ms
+=== RUN   TestBacklogBoundedStateMerge2241/latest/1-0
+    regression_test.go:333: actual latest arm=0 rep=1 exact bytes=8023263 entries=240000 requests=4 state_bytes=12089651 peak_extra=43507608 alloc=51658056 wall=140.41737ms
+=== RUN   TestBacklogBoundedStateMerge2241/window
+=== RUN   TestBacklogBoundedStateMerge2241/window/0-0
+    regression_test.go:333: actual window arm=0 rep=0 exact bytes=5530858 entries=240000 requests=4 state_bytes=8270041 peak_extra=68281928 alloc=97090792 wall=335.556815ms
+=== RUN   TestBacklogBoundedStateMerge2241/window/0-1
+    regression_test.go:333: actual window arm=1 rep=0 exact bytes=5530858 entries=240000 requests=150 state_bytes=8270041 peak_extra=46932344 alloc=111655400 wall=2.289096732s
+=== RUN   TestBacklogBoundedStateMerge2241/window/0-2
+    regression_test.go:333: actual window arm=2 rep=0 exact bytes=5530858 entries=240000 requests=28 state_bytes=8270041 peak_extra=54038832 alloc=90731144 wall=378.163107ms
+=== RUN   TestBacklogBoundedStateMerge2241/window/0-3
+    regression_test.go:333: actual window arm=3 rep=0 exact bytes=5530858 entries=240000 requests=13 state_bytes=8270041 peak_extra=67892512 alloc=95409352 wall=422.852055ms
+=== RUN   TestBacklogBoundedStateMerge2241/window/1-1
+    regression_test.go:333: actual window arm=1 rep=1 exact bytes=5530858 entries=240000 requests=150 state_bytes=8270041 peak_extra=47530048 alloc=99844360 wall=1.048264698s
+=== RUN   TestBacklogBoundedStateMerge2241/window/1-2
+    regression_test.go:333: actual window arm=2 rep=1 exact bytes=5530858 entries=240000 requests=28 state_bytes=8270041 peak_extra=57416696 alloc=91515304 wall=339.915307ms
+=== RUN   TestBacklogBoundedStateMerge2241/window/1-3
+    regression_test.go:333: actual window arm=3 rep=1 exact bytes=5530858 entries=240000 requests=13 state_bytes=8270041 peak_extra=69261000 alloc=97719328 wall=393.441759ms
+=== RUN   TestBacklogBoundedStateMerge2241/window/1-0
+    regression_test.go:333: actual window arm=0 rep=1 exact bytes=5530858 entries=240000 requests=4 state_bytes=8270041 peak_extra=67578224 alloc=94432976 wall=291.812119ms
+--- PASS: TestBacklogBoundedStateMerge2241 (11.99s)
+    --- PASS: TestBacklogBoundedStateMerge2241/latest (4.63s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/0-0 (0.37s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/0-1 (0.31s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/0-2 (0.22s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/0-3 (0.24s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/1-1 (1.35s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/1-2 (0.24s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/1-3 (0.26s)
+        --- PASS: TestBacklogBoundedStateMerge2241/latest/1-0 (0.17s)
+    --- PASS: TestBacklogBoundedStateMerge2241/window (7.18s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/0-0 (0.36s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/0-1 (2.34s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/0-2 (0.44s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/0-3 (0.45s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/1-1 (1.92s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/1-2 (0.41s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/1-3 (0.42s)
+        --- PASS: TestBacklogBoundedStateMerge2241/window/1-0 (0.32s)
+PASS
