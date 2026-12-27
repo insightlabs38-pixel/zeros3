@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "3dda836aa33bb2f142bf971d0e4fbb606557dcab7beb9ce21f80e744ab6f5d6f"
+ 
+ // END rgProducerSource
+ 
+@@ -285715,8 +285715,13 @@
+ 		c.Extra = append(c.Extra, k)
+ 	}
+ 	diff := func(what, got, want string) {
+-		if got != want {
+-			c.Different = append(c.Different, fmt.Sprintf("%s: %s, the plan's %s", what, cmp.Or(got, "none"), cmp.Or(want, "none")))
++		if d := recoverySettingDifference(what, got, want, func(x string) string { return x }); d != "" {
++			c.Different = append(c.Different, d)
++		}
++	}
++	shortDiff := func(what, got, want string) {
++		if d := recoverySettingDifference(what, got, want, recoveryShort); d != "" {
++			c.Different = append(c.Different, d)
+ 		}
+ 	}
+ 	gb := map[string]RecoveryBucket{}
+@@ -285731,7 +285736,7 @@
+ 		}
+ 		diff("bucket "+b.Name+" created", x.Created.Format(time.RFC3339Nano), b.Created.Format(time.RFC3339Nano))
+ 		diff("bucket "+b.Name+" versioning", fmt.Sprint(x.Versioning), fmt.Sprint(b.Versioning))
+-		diff("bucket "+b.Name+" lifecycle", recoveryShort(x.Lifecycle), recoveryShort(b.Lifecycle))
++		shortDiff("bucket "+b.Name+" lifecycle", x.Lifecycle, b.Lifecycle)
+ 	}
+ 	go_ := map[string]RecoveryOwner{}
+ 	for _, o := range got.Settings.Owners {
+@@ -285745,7 +285750,7 @@
+ 		}
+ 		diff("owner "+o.Name, x.State+" "+strings.Join(x.Buckets, ","), o.State+" "+strings.Join(o.Buckets, ","))
+ 	}
+-	diff("tier policy", recoveryShort(got.Settings.TierPolicy), recoveryShort(p.Settings.TierPolicy))
++	shortDiff("tier policy", got.Settings.TierPolicy, p.Settings.TierPolicy)
+ 	prot := func(x *RecoveryProtection) string {
+ 		if x == nil {
+ 			return ""
+@@ -285757,6 +285762,9 @@
+ 		if x.Copies {
+ 			cl += " segment-copies"
+ 		}
++		if x.Domains > 0 && x.Shared {
++			cl += " shared-device-permitted"
++		}
+ 		return fmt.Sprintf("k=%d m=%d domains=%d%s", x.K, x.M, x.Domains, cl)
+ 	}
+ 	diff("protection", prot(got.Settings.Protection), prot(p.Settings.Protection))
+@@ -285773,6 +285781,15 @@
+ 	return c
+ }
+ 
++// Compare the full canonical value, and only then render a concise diagnostic.
++// Human-readable shortened digests are never recovery equality predicates.
++func recoverySettingDifference(what, got, want string, render func(string) string) string {
++	if got == want {
++		return ""
++	}
++	return fmt.Sprintf("%s: %s, the plan's %s", what, cmp.Or(render(got), "none"), cmp.Or(render(want), "none"))
++}
++
+ // recoveryShort names a setting by its SHA-256, which is enough to tell two apart.
+ func recoveryShort(x string) string {
+ 	if x == "" {

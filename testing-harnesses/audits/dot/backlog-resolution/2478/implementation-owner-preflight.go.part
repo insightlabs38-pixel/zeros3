@@ -1,0 +1,152 @@
+// RecoveryProtectedOrigin binds a metadata-derived plan to one immutable
+// protected generation. It is not a certificate that its payload is readable.
+type RecoveryProtectedOrigin struct {
+	Set           string `json:"set"`
+	Store         string `json:"store_id"`
+	Generation    uint64 `json:"generation"`
+	GenerationSHA string `json:"generation_sha256"`
+	JournalEnd    int64  `json:"journal_end"`
+	JournalSeq    uint64 `json:"journal_seq"`
+	MetadataOnly  bool   `json:"metadata_only"`
+}
+
+func (p *RecoveryPlan) checkProtectedOrigin() error {
+	r := p.ProtectedOrigin
+	if r == nil {
+		return nil
+	}
+	if !r.MetadataOnly || r.Store != p.Store || r.JournalSeq != p.JournalSeq || r.JournalEnd < 0 || r.Generation == 0 || !isLowerHex(r.Set, 32) || !isLowerHex(r.GenerationSHA, 64) {
+		return recErr("invalid protected generation declaration")
+	}
+	return nil
+}
+func (o *RecoveryProtectedOrigin) matches(g *protGeneration, set string) bool {
+	return o != nil && o.MetadataOnly && o.Set == set && o.Set == g.Set && o.Store == g.StoreID && o.Generation == g.Seq && o.GenerationSHA == g.Sum && o.JournalEnd == g.JournalEnd && o.JournalSeq == g.JournalSeq
+}
+
+// protectedPlanMetadata selects captured authority-bearing local metadata, not
+// data packs or remote bindings. Unknown payload-dependent roots must fail
+// the existing shared-open/state reader rather than be synthesized.
+func protectedPlanMetadata(rel string) bool {
+	top, _, _ := strings.Cut(rel, "/")
+	switch top {
+	case "FORMAT.json", tierPolicyFileName, protConfigName, "manifests", "snapshots", snapshotPagesDir, "journal", volumesDir, fileTreesDir:
+		return true
+	case "tiers":
+		return strings.Count(rel, "/") == 2 && filepath.Base(rel) == tierMarkerName
+	}
+	return false
+}
+
+// makeProtectedRecoveryPlan proves the descriptor and selected local metadata
+// of the newest distributed generation. The scratch directory is deliberately
+// not a recovered store and is never published. Ordinary recovery still
+// reconstructs and deeply verifies the actual protected bodies.
+func makeProtectedRecoveryPlan(ctx context.Context, domains []string, set string) (*RecoveryPlan, error) {
+	if len(domains) == 0 {
+		return nil, recErr("give the protected source domains")
+	}
+	pl, set, err := protRestorePlaces(domains, set)
+	if err != nil {
+		return nil, err
+	}
+	defer pl.close()
+	m, err := openMendSource(pl)
+	if err != nil {
+		return nil, err
+	}
+	defer m.r.close()
+	g := m.g
+	if g.Set != set || len(g.Parity) != 0 {
+		return nil, recErr("this generation is not a distributed metadata-piece capture")
+	}
+	o := &RecoveryProtectedOrigin{Set: set, Store: g.StoreID, Generation: g.Seq, GenerationSHA: g.Sum, JournalEnd: g.JournalEnd, JournalSeq: g.JournalSeq, MetadataOnly: true}
+	taken, err := time.Parse(time.RFC3339Nano, g.Created)
+	if err != nil {
+		return nil, err
+	}
+	stage, err := os.MkdirTemp("", "zeros3-protected-plan-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(stage)
+	for _, ent := range m.ents {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !filepath.IsLocal(ent.path) {
+			return nil, recErr("nonlocal captured metadata path")
+		}
+		path := filepath.Join(stage, ent.path)
+		if ent.kind == protEntDir {
+			if err := os.MkdirAll(path, 0o700); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		if ent.kind == protEntPack || !protectedPlanMetadata(ent.path) {
+			continue
+		}
+		if ent.kind != protEntFile || ent.covered() != ent.size {
+			return nil, recErr("invalid captured metadata file %s", ent.path)
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			return nil, err
+		}
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err != nil {
+			return nil, err
+		}
+		err = func() error {
+			if err := f.Truncate(ent.size); err != nil {
+				return err
+			}
+			var pos int64
+			for _, row := range ent.rows {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+				if row.pack != 0 {
+					b, err := m.r.piece(row.pack, row.sum)
+					if err != nil {
+						return err
+					}
+					if int64(len(b)) != row.n {
+						return recErr("captured metadata piece length differs")
+					}
+					if n, err := f.WriteAt(b, pos); err != nil {
+						return err
+					} else if n != len(b) {
+						return io.ErrShortWrite
+					}
+				}
+				pos += row.n
+			}
+			return nil
+		}()
+		if err := errors.Join(err, f.Close()); err != nil {
+			return nil, err
+		}
+	}
+	// A shared opener needs a local scratch lock. It is not protected metadata.
+	if err := os.WriteFile(filepath.Join(stage, "LOCK"), nil, 0o600); err != nil {
+		return nil, err
+	}
+	s, err := OpenStoreShared(stage)
+	if err != nil {
+		return nil, recErr("protected metadata cannot open independently: %v", err)
+	}
+	p, err := s.recoveryState()
+	end, seq := s.journalEnd()
+	if err = errors.Join(err, s.Close()); err != nil {
+		return nil, err
+	}
+	if p.Store != g.StoreID || p.JournalSeq != g.JournalSeq || seq != g.JournalSeq || end != g.JournalEnd {
+		return nil, recErr("protected metadata read at another generation cut")
+	}
+	p.Taken = taken.UTC()
+	p.ProtectedOrigin = o
+	// No root has been certified physically available by this operation.
+	p.finish()
+	return p, p.checkProtectedOrigin()
+}
