@@ -1,0 +1,27 @@
+Showing nodes accounting for 1.94s, 65.32% of 2.97s total
+Dropped 87 nodes (cum <= 0.01s)
+Showing top 25 nodes out of 151
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.06s 69.36%  zeros3.repIRReconstructStream.func2.3
+         0     0%     0%      2.05s 69.02%  zeros3.(*repIRpredictor).decodeUnitCarry
+     0.10s  3.37%  3.37%      2.05s 69.02%  zeros3.dfxDecode
+         0     0%  3.37%      2.05s 69.02%  zeros3.repIRReconstructStream.func2.2
+     1.20s 40.40% 43.77%      1.71s 57.58%  zeros3.(*dfxRun).find
+         0     0% 43.77%      0.64s 21.55%  net/http.(*conn).serve
+         0     0% 43.77%      0.64s 21.55%  net/http.serverHandler.ServeHTTP
+         0     0% 43.77%      0.53s 17.85%  zeros3.(*ociBlob).rebuild
+         0     0% 43.77%      0.53s 17.85%  zeros3.(*ociBlob).write
+         0     0% 43.77%      0.53s 17.85%  zeros3.(*ociReplay).rebuild
+         0     0% 43.77%      0.53s 17.85%  zeros3.(*ociServer).ServeHTTP
+         0     0% 43.77%      0.53s 17.85%  zeros3.(*ociServer).blob
+     0.03s  1.01% 44.78%      0.53s 17.85%  zeros3.repIRReconstructStream
+     0.34s 11.45% 56.23%      0.35s 11.78%  zeros3.(*dfxRun).insert
+     0.06s  2.02% 58.25%      0.21s  7.07%  zeros3.repIRReconstructStream.func4
+         0     0% 58.25%      0.15s  5.05%  zeros3.(*treePeer).fetch.func1
+         0     0% 58.25%      0.15s  5.05%  zeros3.fetchBulkChunks
+         0     0% 58.25%      0.15s  5.05%  zeros3.fetchWireChunks
+         0     0% 58.25%      0.15s  5.05%  zeros3.readBulkData
+     0.01s  0.34% 58.59%      0.15s  5.05%  zeros3.repIRReconstructStream.func1
+     0.05s  1.68% 60.27%      0.14s  4.71%  zeros3.(*repDFStreamWriter).Token
+     0.03s  1.01% 61.28%      0.13s  4.38%  zeros3.repIRpredictBlock
+     0.12s  4.04% 65.32%      0.12s  4.04%  internal/runtime/syscall/linux.Syscall6

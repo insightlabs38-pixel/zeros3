@@ -269327,7 +269327,7 @@ type ociScope struct {
 	held map[string]map[[32]byte]int64 // by tree: chunks and their lengths
 }
 
-const ociHeldMost = 1 << 22 // chunks of a tree that are remembered; past this, its head again
+const ociHeldMost = 1 << 20 // chunks of a tree that are remembered (some 64 MiB); past this, its head again
 
 // ociHeld returns what the owner of a tree has had, locked: the caller unlocks s.ociScope.mu.
 func (s *Store) ociHeld(tree string) (map[[32]byte]int64, error) {
@@ -270026,6 +270026,7 @@ type ImageStats struct {
 	FetchedBytes  int64 `json:"fetched_bytes,omitempty"`
 	FetchedWire   int64 `json:"fetched_wire_bytes,omitempty"`
 	CachedBytes   int64 `json:"cached_bytes,omitempty"`
+	KeptBytes     int64 `json:"kept_blob_bytes,omitempty"` // answered from blobs this host rebuilt before
 	Rebuilt       int64 `json:"blobs_rebuilt,omitempty"`
 	RecipeBytes   int64 `json:"recipe_bytes,omitempty"`
 	MessageBytes  int64 `json:"message_bytes,omitempty"`
@@ -270049,6 +270050,8 @@ type ociClient struct {
 	pull    ociPull // what `oci pull` writes besides the image
 	cacheMu sync.Mutex
 	cached  int64
+	flights map[[32]byte]*ociFlight // blobs being rebuilt to be kept
+	proven  map[[32]byte]time.Time  // kept blobs this process proved, by the time of their file
 }
 
 func newOCIClient(cfg ociConfig) (*ociClient, error) {
@@ -270056,7 +270059,8 @@ func newOCIClient(cfg ociConfig) (*ociClient, error) {
 		return nil, errors.New("-tree must be the ID that `zeros3 oci create` printed")
 	}
 	c := &ociClient{cfg: cfg, caps: bulkCaps{maxRecords: 256, maxBytes: maxNativeStreamLogical},
-		docs: map[string]*ociDoc{}, derived: map[string]*ociDoc{}, staged: map[[32]byte]*ociStaged{}, local: map[[32]byte]string{}, wake: make(chan struct{}, 1)}
+		docs: map[string]*ociDoc{}, derived: map[string]*ociDoc{}, staged: map[[32]byte]*ociStaged{}, local: map[[32]byte]string{}, wake: make(chan struct{}, 1),
+		flights: map[[32]byte]*ociFlight{}, proven: map[[32]byte]time.Time{}}
 	if cfg.Owner != "" {
 		c.cfg.Peer.Endpoint = strings.TrimSuffix(cfg.Peer.Endpoint, "/") + zeros3OwnerPrefix + url.PathEscape(cfg.Owner)
 		c.cfg.Peer.found = nil
@@ -270204,9 +270208,14 @@ func (c *ociClient) cachePut(sum [32]byte, data []byte) {
 		os.Remove(f.Name())
 		return
 	}
+	c.cacheAdd(int64(len(data)))
+}
+
+// cacheAdd counts a file that was kept, and makes room if the bound is passed: the files used longest ago go first.
+func (c *ociClient) cacheAdd(n int64) {
 	c.cacheMu.Lock()
 	defer c.cacheMu.Unlock()
-	if c.cached += int64(len(data)); c.cached > c.cfg.CacheBytes {
+	if c.cached += n; c.cached > c.cfg.CacheBytes {
 		var files []ociCached
 		files, c.cached = c.cacheList()
 		slices.SortFunc(files, func(a, b ociCached) int { return cmp.Compare(a.at, b.at) })
@@ -270229,6 +270238,12 @@ type ociCached struct {
 func (c *ociClient) cacheList() (files []ociCached, total int64) {
 	filepath.WalkDir(filepath.Join(c.cfg.Dir, "chunks"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
+			return nil
+		}
+		if strings.HasPrefix(d.Name(), ".tmp-") { // a blob being rebuilt; one that a process left behind goes after a day
+			if fi, err := d.Info(); err == nil && time.Since(fi.ModTime()) > ociUploadAge {
+				os.Remove(path)
+			}
 			return nil
 		}
 		if fi, err := d.Info(); err == nil {
@@ -270267,7 +270282,9 @@ func (c *ociClient) load(ctx context.Context, gen uint64, want []chunkSum) (map[
 	t0, wire := time.Now(), c.peer.wire.Load()
 	fetch := c.peer.fetch
 	if c.cfg.Owner != "" {
-		fetch = func(ctx context.Context, miss []chunkSum, put func(int, []byte) error) error { return c.fetchOwned(ctx, gen, miss, put) }
+		fetch = func(ctx context.Context, miss []chunkSum, put func(int, []byte) error) error {
+			return c.fetchOwned(ctx, gen, miss, put)
+		}
 	}
 	err := fetch(ctx, miss, func(i int, data []byte) error {
 		data = bytes.Clone(data)
@@ -270452,6 +270469,7 @@ type ociBlob struct {
 	replay *ociReplay // what they follow from
 	layer  *ociFile
 	close  func()
+	fresh  bool // rebuilt even if this host kept the blob from an earlier rebuild (verify)
 }
 
 // ociRebuildRate is about how many bytes of a blob are rebuilt in a second.
@@ -270543,6 +270561,17 @@ func (b *ociBlob) write(ctx context.Context, off, end int64, w io.Writer) error 
 		}
 		return proof.finish(b.sum)
 	}
+	if !b.fresh && b.c.cfg.CacheBytes > 0 && b.c.cfg.Dir != "" && ociKeepRebuilt {
+		return b.writeKept(ctx, off, end, w)
+	}
+	if err := b.rebuild(ctx, proof); err != nil {
+		return err
+	}
+	return proof.finish(b.sum)
+}
+
+// rebuild writes the blob from its layer and recipe.
+func (b *ociBlob) rebuild(ctx context.Context, w io.Writer) error {
 	atomic.AddInt64(&b.c.stats.Rebuilt, 1)
 	pr, pw := io.Pipe()
 	done := make(chan struct{})
@@ -270550,14 +270579,184 @@ func (b *ociBlob) write(ctx context.Context, off, end int64, w io.Writer) error 
 		defer close(done)
 		pw.CloseWithError(b.c.stream(ctx, b.layer, 0, b.layer.size, pw))
 	}()
-	out := bufio.NewWriterSize(proof, 64<<10)
+	out := bufio.NewWriterSize(w, 64<<10)
 	err := b.replay.rebuild(out, pr, b.c.workers)
 	pr.Close()
 	<-done
-	if err = cmp.Or(err, out.Flush()); err != nil {
+	return cmp.Or(err, out.Flush())
+}
+
+// ---- rebuilt blobs kept
+//
+// A blob that is rebuilt from its layer costs about as much CPU as compressing it once more (DF198: 10-40 MB/s on four cores),
+// and before DF220 that was paid for each request: the second pull of the same release, a resumed download that asks for the rest
+// by Range, and two clients at once each rebuilt it from its first byte. Now a host that keeps content seen before (-cache-mib)
+// also keeps what it rebuilt, under the same budget and the same eviction, as chunks/blobs/HEX: one rebuild for any number of
+// requests while the file stays, one at a time for each digest. The rebuild goes on when the client that asked for it leaves, so
+// that it asks again for what is kept. A file is read only once it is proven: by the rebuild that wrote it, or by its digest once
+// in this process if an earlier one wrote it; a whole answer from it is proven again on its way out as any other.
+
+var ociKeepRebuilt = true // false: as before DF220, each answer rebuilds (for comparisons in the lab)
+
+type ociFlight struct {
+	done chan struct{}
+	err  error
+}
+
+func (c *ociClient) keptPath(sum [32]byte) string {
+	return filepath.Join(c.cfg.Dir, "chunks", "blobs", hex.EncodeToString(sum[:]))
+}
+
+// keptOpen opens a kept blob of the size, proving it unless this process has; nil if there is none that is good.
+func (c *ociClient) keptOpen(sum [32]byte, size int64) *os.File {
+	path := c.keptPath(sum)
+	f, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	fi, err := f.Stat()
+	if err != nil || fi.Size() != size {
+		f.Close()
+		return nil
+	}
+	c.cacheMu.Lock()
+	proven := c.proven[sum] == fi.ModTime()
+	c.cacheMu.Unlock()
+	if !proven {
+		h := sha256.New()
+		if _, err := io.Copy(h, f); err != nil || [32]byte(h.Sum(nil)) != sum {
+			f.Close()
+			os.Remove(path)
+			return nil
+		}
+		c.cacheMu.Lock()
+		c.proven[sum] = fi.ModTime()
+		c.cacheMu.Unlock()
+	}
+	now := time.Now() // used now: the last to go
+	if os.Chtimes(path, now, now) == nil {
+		if fi, err := f.Stat(); err == nil {
+			c.cacheMu.Lock()
+			c.proven[sum] = fi.ModTime()
+			c.cacheMu.Unlock()
+		}
+	}
+	return f
+}
+
+// ociDetached passes bytes on until its writer fails, then only counts them: the rebuild that it serves goes on.
+type ociDetached struct {
+	w   io.Writer
+	err error
+}
+
+func (d *ociDetached) Write(p []byte) (int, error) {
+	if d.err == nil {
+		_, d.err = d.w.Write(p)
+	}
+	return len(p), nil
+}
+
+// writeKept answers from the kept blob, rebuilding it first if no other request is doing so.
+func (b *ociBlob) writeKept(ctx context.Context, off, end int64, w io.Writer) error {
+	c := b.c
+	for {
+		if f := c.keptOpen(b.sum, b.size); f != nil {
+			defer f.Close()
+			atomic.AddInt64(&c.stats.KeptBytes, end-off)
+			r := io.NewSectionReader(f, 0, b.size)
+			if off > 0 || end < b.size {
+				_, err := io.Copy(w, io.NewSectionReader(f, off, end-off))
+				return err
+			}
+			proof := &ociProof{w: w, h: sha256.New()}
+			if _, err := io.CopyBuffer(proof, r, make([]byte, 256<<10)); err != nil {
+				return err
+			}
+			return proof.finish(b.sum)
+		}
+		c.cacheMu.Lock()
+		fl := c.flights[b.sum]
+		mine := fl == nil
+		if mine {
+			fl = &ociFlight{done: make(chan struct{})}
+			c.flights[b.sum] = fl
+		}
+		c.cacheMu.Unlock()
+		if mine {
+			return b.rebuildKept(ctx, fl, off, end, w)
+		}
+		select {
+		case <-fl.done: // then what it kept, or, if it could not keep it, one more rebuild
+			if fl.err != nil {
+				return fl.err
+			}
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+}
+
+// rebuildKept rebuilds the blob into a file of the kept ones and to w at once, and ends the flight.
+func (b *ociBlob) rebuildKept(ctx context.Context, fl *ociFlight, off, end int64, w io.Writer) (err error) {
+	c := b.c
+	down := &ociDetached{w: &ociSkip{w: w, off: off, last: end}}
+	var tmp *os.File
+	defer func() {
+		if tmp != nil {
+			tmp.Close()
+			os.Remove(tmp.Name())
+		}
+		c.cacheMu.Lock()
+		delete(c.flights, b.sum)
+		fl.err = err
+		if down.err != nil && err == nil {
+			fl.err = nil // the blob is kept; only this answer failed
+		}
+		c.cacheMu.Unlock()
+		close(fl.done)
+		if err == nil {
+			err = down.err
+		}
+	}()
+	dir := filepath.Dir(c.keptPath(b.sum))
+	if err = os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	return proof.finish(b.sum)
+	if tmp, err = os.CreateTemp(dir, ".tmp-*"); err != nil { // not counted, nor evicted, until it is complete
+		return err
+	}
+	file := bufio.NewWriterSize(tmp, 1<<20)
+	proof := &ociProof{w: io.MultiWriter(file, down), h: sha256.New()}
+	// The last bytes go to the file first: the answer is complete only once the blob is kept.
+	err = b.rebuild(context.WithoutCancel(ctx), proof) // one that is begun is finished
+	if err == nil && [32]byte(proof.h.Sum(nil)) != b.sum {
+		err = fmt.Errorf("%w: the bytes do not have the digest %x", errRepMismatch, b.sum)
+	}
+	if err != nil {
+		return err
+	}
+	if _, err = file.Write(proof.held); err != nil {
+		return err
+	}
+	if err = cmp.Or(file.Flush(), tmp.Sync()); err != nil {
+		return err
+	}
+	fi, err := tmp.Stat()
+	if err != nil {
+		return err
+	}
+	if err = os.Rename(tmp.Name(), c.keptPath(b.sum)); err != nil {
+		return err
+	}
+	tmp.Close()
+	tmp = nil
+	c.cacheMu.Lock()
+	c.proven[b.sum] = fi.ModTime()
+	c.cacheMu.Unlock()
+	c.cacheAdd(b.size)
+	_, err = down.Write(proof.held)
+	return err
 }
 
 // ---- writing
@@ -271948,7 +272147,7 @@ func (c *ociClient) manifestNow(ctx context.Context, repo, ref string) (*ociDoc,
 type ociServer struct {
 	c        *ociClient
 	ReadOnly bool
-	Auth     bool // ask clients for the credential that the registry signs with (HTTP Basic: access key ID, secret key)
+	Auth     bool   // ask clients for the credential that the registry signs with (HTTP Basic: access key ID, secret key)
 	dir      string // uploads
 	mu       sync.Mutex
 	uploads  map[string]*ociUpload
@@ -273125,6 +273324,7 @@ func (c *ociClient) verify(ctx context.Context, gen uint64) (res ImageVerifyResu
 		rebuilt := false
 		if err == nil {
 			defer b.close()
+			b.fresh = true // a blob this host kept proves nothing about the recipe
 			err = b.write(ctx, 0, b.size, io.Discard)
 			rebuilt = b.replay != nil
 		}
@@ -273132,7 +273332,7 @@ func (c *ociClient) verify(ctx context.Context, gen uint64) (res ImageVerifyResu
 			if set, e := c.get(ctx, ix.gen, "", 0, ociPathOf(ociReplayDir, todo[i])); e != nil {
 				err = e
 			} else if set.files[0].how != ociAbsent {
-				r := ociBlob{c: c, sum: sum, size: b.size}
+				r := ociBlob{c: c, sum: sum, size: b.size, fresh: true}
 				if r.replay, r.layer, err = c.recipe(ctx, ix.gen, &set.files[0]); err == nil {
 					err = r.write(ctx, 0, r.size, io.Discard)
 					rebuilt = true
@@ -273341,12 +273541,6 @@ func (c *ociClient) serve(ctx context.Context, o ociServe) error {
 	if ip := net.ParseIP(host); !o.public && host != "localhost" && (ip == nil || !ip.IsLoopback()) && !(o.auth && o.cert != "") {
 		return fmt.Errorf("%s can be reached from elsewhere: a registry there needs -auth and TLS (-tls-cert, -tls-key), or -public", o.listen)
 	}
-	s, err := newOCIServer(c, o.readOnly)
-	if err != nil {
-		return err
-	}
-	s.Auth = o.auth
-	defer s.Close()
 	if _, err := c.index(ctx, 0); err != nil {
 		return err
 	}
@@ -273355,6 +273549,18 @@ func (c *ociClient) serve(ctx context.Context, o ociServe) error {
 		return err
 	}
 	fmt.Fprintf(os.Stderr, "zeros3 oci: registry on %s (tls=%v, auth=%v)\n", l.Addr(), o.cert != "", o.auth)
+	return c.serveOn(ctx, l, o)
+}
+
+// serveOn serves the registry on a listener until ctx ends.
+func (c *ociClient) serveOn(ctx context.Context, l net.Listener, o ociServe) error {
+	s, err := newOCIServer(c, o.readOnly)
+	if err != nil {
+		l.Close()
+		return err
+	}
+	s.Auth = o.auth
+	defer s.Close()
 	var settling sync.WaitGroup
 	defer settling.Wait()
 	if ctx, cancel := context.WithCancel(ctx); !o.readOnly {

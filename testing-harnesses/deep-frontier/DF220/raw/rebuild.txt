@@ -1,0 +1,36 @@
+    zeros3_df220_lab_test.go:146: src: layer 71.2 MB, blob 14.4 MB
+DF220LAB rebuild corpus=src round=0 keep=false step=first wall_s=0.91 cpu_s=2.99 rebuilt=1 MBps=15.9
+DF220LAB rebuild corpus=src round=0 keep=false step=again wall_s=0.84 cpu_s=2.73 rebuilt=1 MBps=17.1
+DF220LAB rebuild corpus=src round=0 keep=false step=resume wall_s=0.78 cpu_s=2.69 rebuilt=1 MBps=18.6
+DF220LAB rebuild corpus=src round=0 keep=false step=two-cold wall_s=1.54 cpu_s=5.81 rebuilt=2 MBps=9.3
+DF220LAB rebuild corpus=src round=1 keep=true step=first wall_s=0.87 cpu_s=2.88 rebuilt=1 MBps=16.6
+DF220LAB rebuild corpus=src round=1 keep=true step=again wall_s=0.02 cpu_s=0.04 rebuilt=0 MBps=641.2
+DF220LAB rebuild corpus=src round=1 keep=true step=resume wall_s=0.03 cpu_s=0.04 rebuilt=0 MBps=475.8
+DF220LAB rebuild corpus=src round=1 keep=true step=two-cold wall_s=0.88 cpu_s=2.98 rebuilt=1 MBps=16.3
+DF220LAB rebuild corpus=src round=2 keep=false step=first wall_s=0.86 cpu_s=2.97 rebuilt=1 MBps=16.7
+DF220LAB rebuild corpus=src round=2 keep=false step=again wall_s=0.80 cpu_s=2.63 rebuilt=1 MBps=18.1
+DF220LAB rebuild corpus=src round=2 keep=false step=resume wall_s=0.77 cpu_s=2.73 rebuilt=1 MBps=18.7
+DF220LAB rebuild corpus=src round=2 keep=false step=two-cold wall_s=1.51 cpu_s=5.66 rebuilt=2 MBps=9.6
+DF220LAB rebuild corpus=src round=3 keep=true step=first wall_s=0.83 cpu_s=2.83 rebuilt=1 MBps=17.4
+DF220LAB rebuild corpus=src round=3 keep=true step=again wall_s=0.02 cpu_s=0.04 rebuilt=0 MBps=630.9
+DF220LAB rebuild corpus=src round=3 keep=true step=resume wall_s=0.03 cpu_s=0.04 rebuilt=0 MBps=452.3
+DF220LAB rebuild corpus=src round=3 keep=true step=two-cold wall_s=0.90 cpu_s=2.99 rebuilt=1 MBps=16.1
+    zeros3_df220_lab_test.go:146: pkg: layer 63.2 MB, blob 23.5 MB
+DF220LAB rebuild corpus=pkg round=0 keep=false step=first wall_s=1.13 cpu_s=3.86 rebuilt=1 MBps=20.8
+DF220LAB rebuild corpus=pkg round=0 keep=false step=again wall_s=1.09 cpu_s=3.61 rebuilt=1 MBps=21.5
+DF220LAB rebuild corpus=pkg round=0 keep=false step=resume wall_s=1.04 cpu_s=3.58 rebuilt=1 MBps=22.7
+DF220LAB rebuild corpus=pkg round=0 keep=false step=two-cold wall_s=1.98 cpu_s=7.57 rebuilt=2 MBps=11.9
+DF220LAB rebuild corpus=pkg round=1 keep=true step=first wall_s=1.16 cpu_s=3.92 rebuilt=1 MBps=20.3
+DF220LAB rebuild corpus=pkg round=1 keep=true step=again wall_s=0.03 cpu_s=0.05 rebuilt=0 MBps=733.8
+DF220LAB rebuild corpus=pkg round=1 keep=true step=resume wall_s=0.04 cpu_s=0.05 rebuilt=0 MBps=589.8
+DF220LAB rebuild corpus=pkg round=1 keep=true step=two-cold wall_s=1.26 cpu_s=4.19 rebuilt=1 MBps=18.7
+DF220LAB rebuild corpus=pkg round=2 keep=false step=first wall_s=1.13 cpu_s=3.82 rebuilt=1 MBps=20.7
+DF220LAB rebuild corpus=pkg round=2 keep=false step=again wall_s=1.17 cpu_s=3.85 rebuilt=1 MBps=20.0
+DF220LAB rebuild corpus=pkg round=2 keep=false step=resume wall_s=1.35 cpu_s=4.42 rebuilt=1 MBps=17.4
+DF220LAB rebuild corpus=pkg round=2 keep=false step=two-cold wall_s=1.75 cpu_s=6.81 rebuilt=2 MBps=13.4
+DF220LAB rebuild corpus=pkg round=3 keep=true step=first wall_s=1.14 cpu_s=3.90 rebuilt=1 MBps=20.5
+DF220LAB rebuild corpus=pkg round=3 keep=true step=again wall_s=0.03 cpu_s=0.05 rebuilt=0 MBps=904.3
+DF220LAB rebuild corpus=pkg round=3 keep=true step=resume wall_s=0.04 cpu_s=0.05 rebuilt=0 MBps=568.7
+DF220LAB rebuild corpus=pkg round=3 keep=true step=two-cold wall_s=1.32 cpu_s=4.17 rebuilt=1 MBps=17.8
+--- PASS: TestDF220LabRebuild (63.88s)
+ok  	zeros3	63.912s
