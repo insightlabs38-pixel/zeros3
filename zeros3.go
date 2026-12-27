@@ -45729,6 +45729,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	if rawPath == zeros3CorpusPath || strings.HasPrefix(rawPath, zeros3CorpusPath+"/") {
+		srv.handleCorpus(w, r, rawPath, rawQuery, check, func() { // a build reads what changed, a stream as long as it is read
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3ViewPath || rawPath == zeros3ViewReadPath || rawPath == zeros3ViewExtentsPath || rawPath == zeros3ViewPlanPath {
 		srv.handleView(w, r, rawPath, rawQuery, check)
 		return
@@ -86941,6 +86948,8 @@ type syncDiscoveryResponse struct {
 	Views int `json:"views,omitempty"`
 	// Dataset (DF214) is the version of requests zeros3DatasetPath answers (section 16ze3).
 	Dataset int `json:"dataset,omitempty"`
+	// Corpus (DF218) is the version of requests zeros3CorpusPath answers (section 16zj5).
+	Corpus int `json:"corpus,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
@@ -88316,6 +88325,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
+	d.Corpus = corpusAPI
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -285465,6 +285475,8 @@ func main() {
 		runSource(args)
 	case "dataset":
 		runDataset(args)
+	case "corpus":
+		runCorpus(args)
 	case "table":
 		runTable(args)
 	case "iceberg":
@@ -285504,7 +285516,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, dataset, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, dataset, corpus, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
