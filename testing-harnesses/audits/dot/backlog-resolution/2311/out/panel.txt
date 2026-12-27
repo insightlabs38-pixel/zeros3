@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNamedAuthorityAvailability2311
+=== RUN   TestBacklogNamedAuthorityAvailability2311/0/pin
+    regression_test.go:92: actual inventory=2 form=pin arm=0 rep=0 calls=16 alloc=203272 wall=944.006µs
+    regression_test.go:92: actual inventory=2 form=pin arm=1 rep=0 calls=16 alloc=171648 wall=255.286µs
+    regression_test.go:92: actual inventory=2 form=pin arm=1 rep=1 calls=16 alloc=171648 wall=205.129µs
+    regression_test.go:92: actual inventory=2 form=pin arm=0 rep=1 calls=16 alloc=211488 wall=692.346µs
+    regression_test.go:92: actual inventory=2 form=pin arm=0 rep=2 calls=16 alloc=211488 wall=672.836µs
+    regression_test.go:92: actual inventory=2 form=pin arm=1 rep=2 calls=16 alloc=171648 wall=342.317µs
+=== RUN   TestBacklogNamedAuthorityAvailability2311/0/rep
+    regression_test.go:92: actual inventory=2 form=rep arm=0 rep=0 calls=16 alloc=6756184 wall=11.675274ms
+    regression_test.go:92: actual inventory=2 form=rep arm=1 rep=0 calls=16 alloc=6445984 wall=18.019517ms
+    regression_test.go:92: actual inventory=2 form=rep arm=1 rep=1 calls=16 alloc=6716056 wall=10.311846ms
+    regression_test.go:92: actual inventory=2 form=rep arm=0 rep=1 calls=16 alloc=6485584 wall=12.123491ms
+    regression_test.go:92: actual inventory=2 form=rep arm=0 rep=2 calls=16 alloc=6756184 wall=15.858543ms
+    regression_test.go:92: actual inventory=2 form=rep arm=1 rep=2 calls=16 alloc=6445720 wall=17.996211ms
+=== RUN   TestBacklogNamedAuthorityAvailability2311/256/pin
+    regression_test.go:92: actual inventory=258 form=pin arm=0 rep=0 calls=16 alloc=2208672 wall=17.546953ms
+    regression_test.go:92: actual inventory=258 form=pin arm=1 rep=0 calls=16 alloc=171648 wall=1.952745ms
+    regression_test.go:92: actual inventory=258 form=pin arm=1 rep=1 calls=16 alloc=171648 wall=1.39034ms
+    regression_test.go:92: actual inventory=258 form=pin arm=0 rep=1 calls=16 alloc=2208672 wall=4.672758ms
+    regression_test.go:92: actual inventory=258 form=pin arm=0 rep=2 calls=16 alloc=2208672 wall=2.258771ms
+    regression_test.go:92: actual inventory=258 form=pin arm=1 rep=2 calls=16 alloc=171648 wall=309.007µs
+=== RUN   TestBacklogNamedAuthorityAvailability2311/256/rep
+    regression_test.go:92: actual inventory=258 form=rep arm=0 rep=0 calls=16 alloc=8744904 wall=120.316476ms
+    regression_test.go:92: actual inventory=258 form=rep arm=1 rep=0 calls=16 alloc=6716320 wall=7.934274ms
+    regression_test.go:92: actual inventory=258 form=rep arm=1 rep=1 calls=16 alloc=6716320 wall=13.563637ms
+    regression_test.go:92: actual inventory=258 form=rep arm=0 rep=1 calls=16 alloc=8753368 wall=16.536017ms
+    regression_test.go:92: actual inventory=258 form=rep arm=0 rep=2 calls=16 alloc=8753368 wall=18.322905ms
+    regression_test.go:92: actual inventory=258 form=rep arm=1 rep=2 calls=16 alloc=6716320 wall=8.99103ms
+=== RUN   TestBacklogNamedAuthorityAvailability2311/2048/pin
+    regression_test.go:92: actual inventory=2050 form=pin arm=0 rep=0 calls=16 alloc=17032736 wall=30.65361ms
+    regression_test.go:92: actual inventory=2050 form=pin arm=1 rep=0 calls=16 alloc=171648 wall=167.984µs
+    regression_test.go:92: actual inventory=2050 form=pin arm=1 rep=1 calls=16 alloc=171648 wall=169.496µs
+    regression_test.go:92: actual inventory=2050 form=pin arm=0 rep=1 calls=16 alloc=17049168 wall=26.710504ms
+    regression_test.go:92: actual inventory=2050 form=pin arm=0 rep=2 calls=16 alloc=17032720 wall=17.784933ms
+    regression_test.go:92: actual inventory=2050 form=pin arm=1 rep=2 calls=16 alloc=171648 wall=147.893µs
+=== RUN   TestBacklogNamedAuthorityAvailability2311/2048/rep
+    regression_test.go:92: actual inventory=2050 form=rep arm=0 rep=0 calls=16 alloc=23864992 wall=28.217379ms
+    regression_test.go:92: actual inventory=2050 form=rep arm=1 rep=0 calls=16 alloc=6716320 wall=9.357934ms
+    regression_test.go:92: actual inventory=2050 form=rep arm=1 rep=1 calls=16 alloc=6445720 wall=10.407996ms
+    regression_test.go:92: actual inventory=2050 form=rep arm=0 rep=1 calls=16 alloc=23586192 wall=38.742156ms
+    regression_test.go:92: actual inventory=2050 form=rep arm=0 rep=2 calls=16 alloc=23307376 wall=30.496857ms
+    regression_test.go:92: actual inventory=2050 form=rep arm=1 rep=2 calls=16 alloc=6716320 wall=10.018152ms
+--- PASS: TestBacklogNamedAuthorityAvailability2311 (14.40s)
+    --- PASS: TestBacklogNamedAuthorityAvailability2311/0/pin (0.02s)
+    --- PASS: TestBacklogNamedAuthorityAvailability2311/0/rep (0.10s)
+    --- PASS: TestBacklogNamedAuthorityAvailability2311/256/pin (0.08s)
+    --- PASS: TestBacklogNamedAuthorityAvailability2311/256/rep (0.19s)
+    --- PASS: TestBacklogNamedAuthorityAvailability2311/2048/pin (0.09s)
+    --- PASS: TestBacklogNamedAuthorityAvailability2311/2048/rep (0.14s)
+PASS
