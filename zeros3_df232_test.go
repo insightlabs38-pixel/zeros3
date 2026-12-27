@@ -863,6 +863,7 @@ func df232Objects(t *testing.T, dir string, want map[string][32]byte) bool {
 // fraction of a copy, written again only where a row changed; damage to any two pieces of a row comes back byte for byte, also at the
 // start and in the last row, at the next open too; a third piece in one row, or the whole file, does not, and nothing is written then.
 func TestDF232SegmentRows(t *testing.T) {
+	g1CDCSpecific(t, "layout") // it damages the segment that holds the objects' chunks
 	dir, seg, want := df232Segment(t, 70, false)
 	rep := df156Sync(t, dir)
 	if rep.Meta == nil || !rep.Meta.Published || len(rep.Bad) > 0 {
@@ -1000,4 +1001,37 @@ func TestDF232SegmentRows(t *testing.T) {
 	if _, vr, err := protectRepair(context.Background(), dir2, nil); err != nil || !vr.OK() || !df232Objects(t, dir2, want2) {
 		t.Fatalf("a copied segment did not come back: %v %v", err, vr.OK())
 	}
+}
+
+// FuzzDF232Config: a PROTECT.json with classes and segment rows is accepted only whole, and an accepted one gives every class a valid shape;
+// a generation root with parity is accepted only with sound groups.
+func FuzzDF232Config(f *testing.F) {
+	f.Add([]byte(`{"format_version":4,"base_version":3,"k":16,"m":2,"slice_bytes":16384,"column_bytes":524288,"set":"00000000000000000000000000000000","segment_rows":"parity","classes":[{"root":"bucket:g","m":3},{"root":"bucket:s","m":0},{"root":"volume:01a2b7d8-70e0-70b0-912b-ab137db71f46","m":2,"whole":true}]}`))
+	f.Add([]byte(`{"format_version":4,"base_version":2,"k":3,"m":1,"slice_bytes":16384,"column_bytes":524288,"set":"00000000000000000000000000000000","owner":"11111111111111111111111111111111","domains":[{"path":"/a","id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"path":"/b","id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},{"path":"/c","id":"cccccccccccccccccccccccccccccccc"},{"path":"/d","id":"dddddddddddddddddddddddddddddddd"}],"classes":[{"root":"tree:01a2b7d8-70e0-70b0-912b-ab137db71f46","m":3}]}`))
+	f.Add([]byte(`{"version":2,"store_id":"x","set":"00000000000000000000000000000000","seq":1,"journal_end":0,"metadata_packs":[{"n":1,"id":"` + strings.Repeat("a", 64) + `","size":64}],"next_pack":2,"table":[{"sum":"` + strings.Repeat("b", 64) + `","bytes":1,"pack":1}],"parity":[{"path":"segments/0000000000000001.sg2","k":16,"m":2,"groups":[{"g":0,"pieces":[{"sum":"` + strings.Repeat("c", 64) + `","bytes":65536,"pack":1},{"sum":"` + strings.Repeat("d", 64) + `","bytes":65536,"pack":1}]}]}]}`))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		var c protectConfig
+		if json.Unmarshal(b, &c) == nil && c.validate() == nil {
+			for _, cl := range c.Classes {
+				for _, size := range []int64{packFixedBytes, 100_000, 5 << 20} {
+					if g := c.geomFor(size, protNeed{cl.M, cl.Whole}); !g.valid() && !(c.local() && cl.M == 0) || !protNeed(protNeed{cl.M, cl.Whole}).meets(g, c.local()) {
+						t.Fatalf("class %+v: shape %+v", cl, g)
+					}
+				}
+			}
+			if g := c.metaGeom(1 << 20); !g.valid() {
+				t.Fatalf("metadata shape %+v", g)
+			}
+		}
+		var g protGeneration
+		if json.Unmarshal(b, &g) == nil && g.validate() == nil {
+			for _, p := range g.Parity {
+				for _, gr := range p.Groups {
+					if len(gr.Pieces) != p.M || p.K < 1 {
+						t.Fatalf("parity %+v", p)
+					}
+				}
+			}
+		}
+	})
 }
