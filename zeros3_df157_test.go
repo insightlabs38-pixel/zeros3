@@ -73,6 +73,10 @@ func df157NoStaging(t *testing.T, dir string) {
 // file, and the store verifies.
 func TestDF157DamagedPackServesAndHeals(t *testing.T) {
 	g1CDCSpecific(t, "layout")
+	df233Modes(t, df157DamagedPackServesAndHeals)
+}
+
+func df157DamagedPackServesAndHeals(t *testing.T, staged bool) {
 	l := newDF141Lab(t, 0, 8, 2)
 	s, h := df157Serve(t, l.dir)
 	pack := l.packs(t)[0]
@@ -114,10 +118,14 @@ func TestDF157DamagedPackServesAndHeals(t *testing.T) {
 	}
 	close(stop)
 	wg.Wait()
-	staged := false
+	point, written := hookHealBeforePublish, int64(len(orig))
+	if !staged {
+		point, written = hookMendPackBeforeWrite, 0
+	}
+	fired := false
 	withTestHook(t, func(p string) {
-		if p == hookHealBeforePublish && !staged {
-			staged = true
+		if p == point && !fired {
+			fired = true
 			if n := df157Exact(t, s, l.roots); n != 0 {
 				t.Errorf("%d roots failed while the repair was staged", n)
 			}
@@ -127,14 +135,21 @@ func TestDF157DamagedPackServesAndHeals(t *testing.T) {
 		}
 	})
 	st = h.drain(t)
-	if !staged || !st.Clean || st.PacksRepaired != 1 || st.Recent[0].Source != "set" || st.RecoveredBytes < 9000 || st.RecoveredBytes > 9000+4*4096 || st.WrittenBytes != int64(len(orig)) {
+	if !fired || !st.Clean || st.PacksRepaired != 1 || st.Recent[0].Source != "set" || st.RecoveredBytes < 9000 || st.RecoveredBytes > 9000+4*4096 ||
+		staged && st.WrittenBytes != written || !staged && (st.WrittenBytes != st.RecoveredBytes || st.WrittenBytes > 9100+4*4096) {
 		t.Fatalf("status after the repair: %+v", st)
 	}
 	if !bytes.Equal(df141Read(t, pack), orig) {
 		t.Fatal("the repaired pack has other bytes")
 	}
-	if !held.dead.Load() {
+	if staged && !held.dead.Load() {
 		t.Fatal("the damaged file is still served from the descriptor cache")
+	}
+	if !staged { // the same file, repaired: what a reader holds reads the pack
+		b := make([]byte, len(orig))
+		if _, err := held.f.ReadAt(b, 0); err != nil || !bytes.Equal(b, orig) {
+			t.Fatalf("a held descriptor after a repair in place: %v", err)
+		}
 	}
 	s.fds.put(held)
 	before := st.DegradedReads
@@ -241,6 +256,10 @@ func TestDF157BesideTraffic(t *testing.T) {
 // TestDF157RetiredPackStaysGone: a pack that a pass retires while its repair is staged is not brought back.
 func TestDF157RetiredPackStaysGone(t *testing.T) {
 	g1CDCSpecific(t, "layout")
+	df233Modes(t, df157RetiredPackStaysGone)
+}
+
+func df157RetiredPackStaysGone(t *testing.T, staged bool) {
 	l := newDF141Lab(t, 5, 3, 2)
 	s, h := df157Serve(t, l.dir)
 	defer s.Close()
@@ -248,9 +267,12 @@ func TestDF157RetiredPackStaysGone(t *testing.T) {
 	id := strings.TrimSuffix(filepath.Base(pack), packFileSuffix)
 	df141Overwrite(t, pack, 500, make([]byte, 5000))
 	h.add(healKey{tierHot, id}, "test", false)
-	fired := false
+	fired, point := false, hookHealBeforePublish
+	if !staged {
+		point = hookMendPackProven
+	}
 	withTestHook(t, func(p string) {
-		if p != hookHealBeforePublish || fired {
+		if p != point || fired {
 			return
 		}
 		fired = true
@@ -447,6 +469,10 @@ func TestDF157Check(t *testing.T) {
 // leaves the damaged pack, one after it the repaired pack, and the next server completes either.
 func TestDF157ShutdownAndCrash(t *testing.T) {
 	g1CDCSpecific(t, "layout")
+	df233Modes(t, df157ShutdownAndCrash)
+}
+
+func df157ShutdownAndCrash(t *testing.T, staged bool) {
 	l := newDF141Lab(t, 0, 8, 2)
 	pack := l.packs(t)[0]
 	id := strings.TrimSuffix(filepath.Base(pack), packFileSuffix)
@@ -463,7 +489,11 @@ func TestDF157ShutdownAndCrash(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 	df157NoStaging(t, l.dir)
-	for _, point := range []string{hookHealBeforePublish, hookHealPublished} {
+	points := []string{hookHealBeforePublish, hookHealPublished}
+	if !staged {
+		points = []string{hookMendPackBeforeWrite, hookMendPackWritten}
+	}
+	for _, point := range points {
 		mustOK(t, os.WriteFile(pack, damaged, 0o644))
 		s, h := df157Serve(t, l.dir)
 		h.add(healKey{tierHot, id}, "test", false)
@@ -478,7 +508,17 @@ func TestDF157ShutdownAndCrash(t *testing.T) {
 		if point == hookHealPublished {
 			want = orig
 		}
-		if !bytes.Equal(df141Read(t, pack), want) {
+		if got := df141Read(t, pack); point == hookMendPackWritten {
+			// Cut after the first slice: every byte is the damaged or the repaired one, and some are repaired.
+			for i := range got {
+				if got[i] != orig[i] && got[i] != damaged[i] {
+					t.Fatalf("%s: byte %d is neither", point, i)
+				}
+			}
+			if bytes.Equal(got, damaged) || bytes.Equal(got, orig) {
+				t.Fatalf("%s: one slice of several was to be written", point)
+			}
+		} else if !bytes.Equal(got, want) {
 			t.Fatalf("%s: the pack is neither the damaged nor the repaired file", point)
 		}
 		h.mu.Lock()
