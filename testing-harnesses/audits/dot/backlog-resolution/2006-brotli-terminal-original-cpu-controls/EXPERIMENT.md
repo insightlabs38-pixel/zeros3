@@ -1,0 +1,2 @@
+# Actual independent stock-vs-sparse terminal CPU controls for 2005
+Exact DF215 stock and exact independently qualified2005 final binaries, same 18 authentic external libbrotli complete streams. Eight order-rotated fresh process pairs, same single GOMAXPROCS and normal runtime, exact external output on every run, mixed <=64KiB, wide unchanged, warm q9, low q5. Compare CPU pair ratios and allocation; no acceptance unless dense/warm controls show parity or justified noise and meaningful mixed gain. This is pending exact2005 replay, not an acceptance claim.

@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeDerivedFlight1988
+=== RUN   TestBacklogNativeDerivedFlight1988/major-snappy
+    regression_test.go:136: actual name=major-snappy blocks=4682 bytes=3802699 recipe=195533 cacheCost=983189 builds=12 distinct=12 elapsed=4.450444ms allocated=9855472
+=== RUN   TestBacklogNativeDerivedFlight1988/near-raw
+    regression_test.go:136: actual name=near-raw blocks=9363 bytes=9694137 recipe=383927 cacheCost=1957991 builds=12 distinct=12 elapsed=5.309091ms allocated=19298208
+=== RUN   TestBacklogNativeDerivedFlight1988/error
+=== RUN   TestBacklogNativeDerivedFlight1988/oversize
+--- PASS: TestBacklogNativeDerivedFlight1988 (0.29s)
+    --- PASS: TestBacklogNativeDerivedFlight1988/major-snappy (0.17s)
+    --- PASS: TestBacklogNativeDerivedFlight1988/near-raw (0.12s)
+    --- PASS: TestBacklogNativeDerivedFlight1988/error (0.00s)
+    --- PASS: TestBacklogNativeDerivedFlight1988/oversize (0.00s)
+PASS
