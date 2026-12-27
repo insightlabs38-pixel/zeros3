@@ -6,4 +6,26 @@
   Pin gates (DF235 raw/gate.txt): fast PASS 569 s, then authority PASS 2325 s, on 7151b02b (host ~2.5x slower, A/B shows no code cost).
 - Predecessor slot DF234: READY dc19df41, released, integrated at the pin. No recovery needed.
 - Supplementary (owner, DF238 only): investigate whether workspace and branch dependency tracking can reuse the dependency-lifetime mechanisms of derived computation; DF208 lets automatic retention remove a branch's required merge base; preserve it where it fits, without retaining unneeded generations.
-- Remaining: cost map, selection, implementation, tests, measurements, report.
+- Cost map (pin, source read): `compose` (DF163, DF199) puts ranges of any root into objects, tree files and volumes by naming chunks,
+  but records no recipe and depends on no source; "a tar stream goes into objects only": nothing makes a tree of an archive's members.
+  Recipes of DF133 generate bytes of one object. Domain derivations exist only per kind (DF218 corpora, DF225/DF227 projections,
+  DF221 action results), each with its own records. Captures (DF179) are the only dependency lifetime: a capture generation keeps what it
+  names from retention, a prune of the series lets it go, and `Made` members go with the last record. Tree branches have none:
+  `retain` removes the common generation (DF208 limit), and a merge is then refused.
+- Compared: (a) derivations of file trees from immutable inputs by a fixed set of declared operators (select, copy, unpack of tar, gzip and
+  zip, placement), each unit keyed by operator version and input identity, reused across generations from the retained records;
+  (b) lazy composed view objects with a recipe: compose already gives exact objects by reference, laziness adds a read path and no reuse;
+  (c) derived Parquet projections: overlaps DF212-DF215 and DF213 already selects without writing. Selected (a).
+- Selected scope (section 16zu2, `zeros3 derive`, /_zeros3/v1/derive): a derivation is a series of captures; each record has
+  derive.json (recipe, its structural ID, operator versions, input commitments, units with keys and outputs, output tree commitment) beside
+  capture.json, whose members are the inputs (tree generations, a snapshot made of an object prefix) and the output tree generation (made).
+  So the record holds its inputs and output against retention, and `derive prune -keep N` ends that lifetime. Uncompressed tar members and
+  stored zip members are files by reference to the input's chunks; compressed ones are decoded. A refresh starts from the last recorded
+  output: unchanged units cost nothing, moved ones are copied by reference, zip members are reused by the SHA-256 of their compressed bytes.
+  `derive verify` decodes again from the recorded inputs, writes nothing, compares every file.
+  Invariant: the output generation is a function of recipe and recorded input commitments only; a record is published after its output, and
+  never for an output with a conflict or a refused member. Seam: DF239 reconciles the typed root layer; owner scoping left to DF239.
+- Supplementary selected: a dependency of the same kind for branches. `retain` (retainRoots) keeps, beside what captures name, the newest
+  common generation of every tree with each tree its head took from or that took from it (or generation 1 of a fork in its place). A merge,
+  a sync of the branch or its deletion moves or ends the hold, so one generation per live pair is kept at most.
+- Remaining: implementation, tests, lab on authentic artifacts, report.
