@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "af1ce0619843b94f32469a6751d11f6a0df05f628b19f4233f8958d361029ad9"
+ 
+ // END rgProducerSource
+ 
+@@ -285743,6 +285743,7 @@
+ 			c.Missing = append(c.Missing, "owner "+o.Name)
+ 			continue
+ 		}
++		diff("owner "+o.Name+" name", x.Name, o.Name)
+ 		diff("owner "+o.Name, x.State+" "+strings.Join(x.Buckets, ","), o.State+" "+strings.Join(o.Buckets, ","))
+ 	}
+ 	diff("tier policy", recoveryShort(got.Settings.TierPolicy), recoveryShort(p.Settings.TierPolicy))
