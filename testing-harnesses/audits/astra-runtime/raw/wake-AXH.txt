@@ -1,0 +1,18 @@
+arm=AXH procs=2 work=mix clients=4 trace=on
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=2
+periods=31 throttled=0 throttledUS=0 cpuUS=4419340 maxRSSKiB=192844
+slots=750 missed=98
+phase=scheduled count=652 p50=1315 p95=4701 p99=8307 max=28091
+phase=startLag count=652 p50=625 p95=3046 p99=4092 max=4205
+phase=roundtrip count=652 p50=508 p95=3744 p99=7237 max=27035
+phase=overhead count=652 p50=413 p95=3681 p99=7059 max=22001
+phase=handler count=652 p50=70 p95=202 p99=325 max=5034
+worker=0 key=k4 count=179
+worker=1 key=bulk count=9
+worker=2 key=k4 count=179
+worker=3 key=bulk count=9
+phase=large count=376 p50=15461 p95=46399 p99=431165 max=452913
+clients=4 wallMS=3033 MBs=607.0
+PASS
+process utime=4.472635 stime=1.631203 maxrss=192972 minflt=54701 majflt=6 inblock=8688 oublock=48096 nvcsw=12554 nivcsw=3209
+1bd71d14409347b485190c6b615fc3a2dff2f04f000d50fed4249653ff0d1b5e

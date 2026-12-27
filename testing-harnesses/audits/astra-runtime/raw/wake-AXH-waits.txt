@@ -1,0 +1,11 @@
+starts 4 priorServers 1
+scope.state.cause count totalMS medianUS p95US p99US maxUS
+all.ready.gate 2914 276.608 33.79 414.4 817.02 3070.72
+all.ready.io 3688 799.937 41.22 895.81 2332.67 8074.37
+all.wait.gate 2926 7376.692 1745.6 6419.65 11287.74 18686.78
+short.ready.io 653 56.513 0.51 351.36 2160.7 5779.07
+short.ready.other 4 4.542 60.74 3192.19 3192.19 3192.19
+short.ready.preempt 2 0.517 130.11 386.43 386.43 386.43
+short.ready.sync.(*Cond).Wait 652 0.724 0.9 1.66 1.98 50.18
+short.wait.io 655 2827.344 4301.06 7558.4 9627.46 20569.28
+short.wait.sync.(*Cond).Wait 652 2.032 2.62 4.67 20.03 61.06

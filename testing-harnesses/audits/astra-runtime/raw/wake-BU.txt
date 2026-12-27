@@ -1,0 +1,18 @@
+arm=BU procs=2 work=mix clients=4 trace=on
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=2
+periods=30 throttled=12 throttledUS=46502 cpuUS=5810961 maxRSSKiB=220968
+slots=750 missed=461
+phase=scheduled count=289 p50=7529 p95=18536 p99=27128 max=30857
+phase=startLag count=289 p50=712 p95=3780 p99=4006 max=4142
+phase=roundtrip count=289 p50=6578 p95=17647 p99=25817 max=30425
+phase=overhead count=289 p50=6485 p95=17583 p99=25663 max=30362
+phase=handler count=289 p50=88 p95=256 p99=437 max=7335
+worker=0 key=k4 count=122
+worker=1 key=bulk count=81
+worker=2 key=k4 count=119
+worker=3 key=bulk count=80
+phase=large count=402 p50=27324 p95=53685 p99=70546 max=80349
+clients=4 wallMS=3029 MBs=821.4
+PASS
+process utime=4.995663 stime=2.430645 maxrss=221096 minflt=62936 majflt=2 inblock=2488 oublock=48408 nvcsw=10062 nivcsw=5599
+a7278372b8fab3e4f17c0c46008cfae5ea93797aa25a9a0261d4e68d6b32292b
