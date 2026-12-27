@@ -69,3 +69,12 @@ every commit by insightlabs38-pixel. Merged; all three heads are ancestors; each
 - Owner's supplementary items: **DF220's** referrers with exact identity, traversal and retention; native authentication and owner scoping; superseded reconstruction (repeated
   rebuilds removed, one rebuild's cost unchanged and profiled); TLS with the engine's flags and server, qualified with docker, oras, crane: done as DF220 reports, its tests pass on the
   combined tree. **DF223's**: above.
+
+## Gates (raw/gate.txt): authority clean; fast's one failure fixed and rerun
+Frozen candidate 82ee840a, engine ac32978f; the commit after it holds only STATE, the receipt and this report.
+- `scripts/validate.sh fast` (once, on 9b506151, same engine): **exit 1**, 249 s; 3256 selected, 2963 pass, 292 skip, **1 failing: TestProbe**. The probe refuses any discovery text with "pack" in it;
+  DF222's new discovery key `packages` contains it. Introduced by this group's integration, not a baseline failure. **Fixed in the test (82ee840a):** the probe sets that one key aside and still
+  refuses any "pack" or "tier" field. The engine did not change, so only TestProbe was invalidated: rerun on 82ee840a, pass. fast was not run again.
+- `scripts/validate.sh authority` (once, on 82ee840a): **exit 0, 1079 s**; 3722 selected, 3440 pass, 282 skip; natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips. TestProbe passed there.
+  TestDF159Groups, the pin's carried fast failure, passed in this group's fast and authority.
+- Costs of the group's 31 new tests were added, no entry changed: 306 of the 3256 that fast selects have none (9.4%, limit 10%). Not run: race lanes beyond the named tests, root-qualify, qualify.
