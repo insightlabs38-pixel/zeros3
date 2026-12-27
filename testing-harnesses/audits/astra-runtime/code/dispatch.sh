@@ -1,29 +1,26 @@
 #!/bin/bash
-# Compare H (fixed at open), S (forced serial), I (drain and resume).
+# Matched CA diagnostic only. One warm quartet then a Williams square.
 set -euo pipefail
-unset ZEROS3_PIPE_WORKERS ZEROS3_WINDOW_CACHE_MIB ZEROS3_CHUNK_CACHE_MIB HOLD AUTH SIDE NOTRACE FOOTPRINT OBSERVE_XD ZEROS3_G1_RETIRE_ALL
-case "$3" in
- overlap)
-  export SIDE='tiny medium' CASES='bulk/0/1/112 exe/0/1/72'
-  order='H I S S I H I H S' ;;
- noCache)
-  export ZEROS3_WINDOW_CACHE_MIB=0 ZEROS3_CHUNK_CACHE_MIB=0
-  export CASES='bulk/0/1/96 bulk/0/4/144 exe/5031/3/132'
-  order='S H I H I S I S H' ;;
- loaded)
-  export AUTH=1 SIDE='hist1 hist4' CASES='bulk/0/1/96 exe/0/1/56+scrub'
-  order='I H H I' ;;
- unseen)
-  lab=$(mktemp -d "${TMPDIR:?}/i.XXXXXX")
-  mkdir "$lab/bin"
-  ln -s "$(go env GOROOT)/pkg/tool/linux_amd64/asm" "$lab/bin/go"
-  export GOROOT=$lab NOTRACE=1 SIDE='tiny' CASES='exe/0/3/192 exe/0/1/176'
-  order='I H H I' ;;
- *) exit 2 ;;
+unset STRIPES PREVIEW_KIB ZEROS3_CHUNK_CACHE_MIB AUTH PRIME_LONG HOLD NOTRACE ZEROS3_G1_RETIRE_ALL VERSIONS SIDE SAMPLE_RSS FOOTPRINT ZEROS3_WINDOW_CACHE_MIB ZEROS3_PIPE_STREAMS ZEROS3_PIPE_WORKERS GOMAXPROCS PROFILE
+export PERIOD_US=40000 ZEROS3_WINDOW_CACHE_MIB=0
+case "$2" in
+ raw) export GOMAXPROCS=4;spec=bulk/0/4/93;;
+ wider) export GOMAXPROCS=4;spec=exe/0/4/34;;
+ solo) export SIDE="tiny medium" PERIOD_US=8000;spec=exe/0/1/21;;
+ ordinary) export SIDE="tiny medium" PERIOD_US=8000;spec=exe/0/4/36;;
+ soloCut) export PREVIEW_KIB=309 ZEROS3_CHUNK_CACHE_MIB=0;spec=exe/0/1/42;;
+ early) export PREVIEW_KIB=309 ZEROS3_CHUNK_CACHE_MIB=0 ZEROS3_PIPE_STREAMS=8;spec=exe/0/6/82;;
+ queue) export ZEROS3_PIPE_STREAMS=16 ZEROS3_PIPE_WORKERS=3;spec=exe/0/10/42;;
+ *) exit 2;;
 esac
-for arm in $order; do
- unset ZEROS3_PIPE_WORKERS
- case "$arm" in H) bin=$1;; I) bin=$2;; S) bin=$1; export ZEROS3_PIPE_WORKERS=1;; esac
- echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=${AUTH:-0} set=$3"
- "$bin" -test.run '^TestAstraLab$'
+CASES=
+for arm in BR BV BX CA  BR BV CA BX  BV BX BR CA  BX CA BV BR  CA BR BX BV;do
+ case "$2" in
+  solo|ordinary|soloCut) case "$arm" in BX) arm=CW;;CA) arm=CB;;esac;;
+ esac
+ CASES+=" $arm:$spec"
 done
+export CASES
+echo "set=$2"
+[[ $("$1" -test.list '^TestAstraLab$') == TestAstraLab ]]
+python3 "$(dirname "$0")/noise.py" "$1" -test.run '^TestAstraLab$' -test.timeout 12m

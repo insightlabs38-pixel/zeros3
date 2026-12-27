@@ -26,6 +26,8 @@ case "$1" in
  BN) patch=BN-cooperate; name=cooperate; stamp=bn; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BP) patch=BP-rolling; name=rolling; stamp=bp; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BY) patch=BY-serial-pages; name=pages; stamp=by; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ BZ) patch=BZ-prefix; name=repeat; stamp=bz; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ CA) patch=CA-front; name=fanout; stamp=ca; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BX2) patch=BX2-ownership; name=fanout; stamp=bx2; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BX) patch=BX-fanout; name=fanout; stamp=bx; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BV) patch=BV-bounded; name=rolling; stamp=bv; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
@@ -55,18 +57,25 @@ case "$1" in
  *) exit 2 ;;
 esac
 git read-tree "$base"
-if [[ $1 == BX || $1 == BX2 || $1 == BY ]];then
+if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY ]];then
  gzip -dc "$D/patches/alternatives/BV-bounded.patch.gz" > "$tmp/bv"
  grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/bv"
  git apply --cached --check "$tmp/bv"
  git apply --cached "$tmp/bv"
  [[ $(git rev-parse :zeros3.go) == 637d3b428f847e19b96c8f32c3d70fa6de55dd51 ]]
 fi
-if [[ $1 == BX2 ]];then
+if [[ $1 == BX2 || $1 == CA ]];then
  gzip -dc "$D/patches/alternatives/BX-fanout.patch.gz" > "$tmp/bx"
  grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/bx"
  git apply --cached --check "$tmp/bx"
  git apply --cached "$tmp/bx"
+fi
+if [[ $1 == CA ]];then
+gzip -dc "$D/patches/alternatives/BX2-ownership.patch.gz" > "$tmp/ownership"
+grep -Fx "From: insightlabs38-pixel <insightlabs38@gmail.com>" "$tmp/ownership"
+git apply --cached --check "$tmp/ownership"
+git apply --cached "$tmp/ownership"
+[[ $(git rev-parse :zeros3_astra_rolling_test.go) == 24963614e09873221081d40856cb47628c65b0f6 ]]
 fi
 gzip -dc "$D/patches/alternatives/$patch.patch.gz" > "$tmp/patch"
 grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/patch"
@@ -82,7 +91,7 @@ if [[ $1 == AJc || $1 == AJd ]];then
 fi
 file=zeros3_astra_${name}_test.go
 files=(zeros3.go "$file")
-if [[ $1 == BX || $1 == BX2 || $1 == BY ]];then files+=(zeros3_astra_rolling_test.go);fi
+if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY ]];then files+=(zeros3_astra_rolling_test.go);fi
 if [[ $1 == AD ]];then files+=(zeros3_astra_buffers_test.go);fi
 stampfile="$D/raw/$stamp-build.txt"
 if [[ -e "$D/raw/$stamp-source.txt" ]];then

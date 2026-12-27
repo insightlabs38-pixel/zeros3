@@ -41,13 +41,14 @@ for line in Path(sys.argv[1]).read_text().splitlines():
         r['ok']=True
 assert len(runs)==18 and not r
 blocks=[{x['arm']:x for x in runs[i:i+3]} for i in range(0,18,3)]
-assert set(map(tuple,blocks))==set(permutations(('BR','BV','BX')))
+names=('BV','BX','CA') if 'CA' in blocks[0] else ('BR','BV','BX')
+assert set(map(tuple,blocks))==set(permutations(names))
 print('block arm rate cpuMSop activeCPUs first95MS p99MS tiny99MS history99MS tinyDone historyDone packBop allocBop sharesOp borrowedBop groupsOp refusedOp chargedBop stealPct throttledPct beforeMS afterMS')
 def fmt(x):return f'{x:.5g}'
 for j,r in enumerate(runs):
     print(j//3,r['arm'],*(fmt(r[k]) for k in 'rate cpu cpus first p99 tiny99 long-hist499 tinyDone long-hist4Done pack alloc shares logical groups refused charged steal throttle before after'.split()))
 print('trial control field medianRatio belowOne aboveOne ratios')
-for trial,control in [('BV','BR'),('BX','BR'),('BX','BV')]:
+for trial,control in [(names[1],names[0]),(names[2],names[0]),(names[2],names[1])]:
     for k in 'rate cpu cpus first p99 tiny99 long-hist499 pack alloc refMS'.split():
         v=[b[trial][k]/b[control][k] for b in blocks]
         print(trial,control,k,fmt(median(v)),sum(x<1 for x in v),sum(x>1 for x in v),','.join(map(fmt,v)))

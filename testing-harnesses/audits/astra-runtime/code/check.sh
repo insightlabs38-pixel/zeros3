@@ -3,6 +3,14 @@
 set -eu
 bin=$1
 case "$2" in
+ matched) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams)$'; n=7;;
+ matched-race) sel='^(TestAstraMatchedPlan|TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;
+ repeat) sel='^(TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
+ repeat-retired) sel='^(TestDF42ServedReadsExact|TestAstraServedOutput)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ repeat-race) sel='^(TestAstraPackPrefix|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
+ pages) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
+ pages-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ pages-race) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  fanout-ownership) sel='^TestAstraRollingDecode$'; n=1;;
  fanout) sel='^(TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraRollingCredits|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=8;;
  fanout-race) sel='^(TestAstraChargedGroup|TestAstraRollingDecode|TestAstraRollingAbort|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestPackRun_ConcurrentReadersAndHTTP)$'; n=5;;

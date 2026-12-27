@@ -19,7 +19,7 @@ for file in sys.argv[1:]:
             n=int(v['case'].split('/')[-1])
             a=[int(row[k]) for k in ('groups','shares','charged','capacities','logical','refused')]
             assert min(a)>=0 and a[3]>=a[4] and bool(a[2])==bool(a[0])
-            assert arm['arm']=='BX' or not any(a)
+            assert arm['arm'] in ('BX','CA') or not any(a)
             print(arm['set'],v['case'],arm['arm'],*(f'{x/n:.3f}' for x in a),v['packBop'],v['cpuUSop'])
             row=None
         if line=='PASS':
