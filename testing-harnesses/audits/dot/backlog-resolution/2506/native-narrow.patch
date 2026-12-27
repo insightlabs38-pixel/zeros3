@@ -1,0 +1,143 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -900,7 +900,8 @@
+ 	pqStart = iota // expect PAR1 at 0
+ 	pqOn           // walking
+ 	pqDone
+-	pqSeek // looking for a header from next on
++	pqSeek   // looking for a header from next on
++	pqCFrame // following physical chunks in a contiguous Blosc2 frame
+ )
+ 
+ // pqCut is a place where a chunk ends if it is at least least bytes long there.
+@@ -909,19 +910,20 @@
+ // pqWalk finds the format cuts of one stream. feed takes the bytes in order and finds the places, which depend on them
+ // alone; limit decides, chunk by chunk, which of them are cuts. The zero value is ready.
+ type pqWalk struct {
+-	state     int8
+-	afterMeta bool              // next follows inline metadata (or the magic): a cut whatever the segment before it
+-	declared  func(int64) int64 // instead of a walk: ingestOptions.cuts
+-	pos       int64             // bytes fed
+-	next      int64             // the next position (a header, or the end of the chain); nothing is known from there on
+-	carry     []byte            // the bytes from next on, when a header there is not all here yet
+-	tried     int               // how many of them were parsed in vain
+-	col, rows int64             // values in the pages since the last column start, and between the two starts before (0: unknown)
+-	enc       int64             // encoding of the last data page
+-	places    []pqCut           // ascending; those a chunk went past are dropped
+-	cuts      int64             // format cuts made
+-	keep      bool              // note each format cut in at
+-	at        []int64
++	state         int8
++	afterMeta     bool              // next follows inline metadata (or the magic): a cut whatever the segment before it
++	declared      func(int64) int64 // instead of a walk: ingestOptions.cuts
++	pos           int64             // bytes fed
++	next          int64             // the next position (a header, or the end of the chain); nothing is known from there on
++	carry         []byte            // the bytes from next on, when a header there is not all here yet
++	tried         int               // how many of them were parsed in vain
++	col, rows     int64             // values in the pages since the last column start, and between the two starts before (0: unknown)
++	enc           int64             // encoding of the last data page
++	places        []pqCut           // ascending; those a chunk went past are dropped
++	cfEnd, cfLast int64             // physical data end and latest bounded cut hint
++	cuts          int64             // format cuts made
++	keep          bool              // note each format cut in at
++	at            []int64
+ }
+ 
+ // newPQWalk is the walk of a stream with these options.
+@@ -951,7 +953,7 @@
+ 
+ // feed walks on over the stream's next bytes. It keeps a copy of those it needs again: little more than cdcPQHeaderMax.
+ func (w *pqWalk) feed(p []byte) {
+-	if w.off() || w.state == pqOn && w.next >= w.pos+int64(len(p)) {
++	if w.off() || (w.state == pqOn || w.state == pqCFrame) && w.next >= w.pos+int64(len(p)) {
+ 		w.pos += int64(len(p))
+ 		return
+ 	}
+@@ -987,6 +989,21 @@
+ 				wait()
+ 				return
+ 			}
++			// CFrame cuts are physical hints only, not a claim about the
++			// logical index, codec or complete validity of the producer file.
++			if len(hdr) >= 4 && string(hdr[:4]) == "\x9e\xa8b2" {
++				if len(hdr) < 47 && !eof {
++					wait()
++					return
++				}
++				h, end, ok := cframePhysicalStart(hdr)
++				if !ok {
++					w.state = pqDone
++					return
++				}
++				w.state, w.next, w.cfEnd = pqCFrame, h, end
++				continue
++			}
+ 			if len(hdr) < 4 || string(hdr[:4]) != "PAR1" {
+ 				w.state = pqDone
+ 				return
+@@ -994,6 +1011,35 @@
+ 			// The magic is a chunk of its own, so the first page starts a chunk
+ 			// as it does wherever it stands in another file.
+ 			w.state, w.next, w.afterMeta = pqOn, 4, true
++			continue
++		case pqCFrame:
++			if len(hdr) < 32 && !eof {
++				wait()
++				return
++			}
++			n, ok := cframePhysicalChunk(hdr, w.cfEnd-w.next)
++			if !ok {
++				w.state = pqDone
++				return
++			}
++			// Separate the small frame header from the first ordinary
++			// component. Further hints are spaced; the ordinary budget in
++			// limit also bounds admitted cuts by the bytes already seen.
++			if w.cfLast == 0 {
++				w.places = append(w.places, pqCut{w.next, 1})
++				w.cfLast = w.next
++			} else if w.next-w.cfLast >= cdcMinChunkSize {
++				w.places = append(w.places, pqCut{w.next, cdcFormatMinSegment})
++				w.cfLast = w.next
++			}
++			w.next += n
++			if w.next == w.cfEnd {
++				if w.next-w.cfLast >= cdcMinChunkSize {
++					w.places = append(w.places, pqCut{w.next, cdcFormatMinSegment})
++				}
++				w.state = pqDone
++				return
++			}
+ 			continue
+ 		case pqSeek:
+ 			i := pqHeaderLike(hdr)
+@@ -1052,6 +1098,29 @@
+ 		w.next += int64(h.n) + h.payload
+ 		w.afterMeta = meta
+ 	}
++}
++
++// cframePhysicalStart recognizes the producer's regular contiguous frame
++// header only. The declared size is a routing bound, never authority over
++// the actual input length. Small files remain ordinary CDC.
++func cframePhysicalStart(h []byte) (int64, int64, bool) {
++	if len(h) < 47 || h[0] != 0x9e || h[1] != 0xa8 || string(h[2:10]) != "b2frame\x00" || h[10] != 0xd2 || h[15] != 0xcf || h[24] != 0xa4 || h[25] != 0x12 || h[26] != 0 || h[29] != 0xd3 || h[38] != 0xd3 {
++		return 0, 0, false
++	}
++	start := uint64(binary.BigEndian.Uint32(h[11:15]))
++	total, data := binary.BigEndian.Uint64(h[16:24]), binary.BigEndian.Uint64(h[39:47])
++	if start < 87 || total > math.MaxInt64 || start > total || data < cdcMinChunkSize || data > total-start || total-start-data < 55 {
++		return 0, 0, false
++	}
++	return int64(start), int64(start + data), true
++}
++
++func cframePhysicalChunk(h []byte, remaining int64) (int64, bool) {
++	if len(h) < 32 || h[0] != 5 || h[2]&5 != 5 || h[31]&8 != 0 || binary.LittleEndian.Uint32(h[4:8]) == 0 {
++		return 0, false
++	}
++	n := int64(binary.LittleEndian.Uint32(h[12:16]))
++	return n, n >= 32 && n <= remaining
+ }
+ 
+ // pqHeaderLike returns the first offset in b at which a PageHeader of a data or
