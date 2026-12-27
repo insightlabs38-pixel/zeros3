@@ -1,0 +1,193 @@
+# binaries: new = research/df234 candidate, pin = research/next 7db1c913. Files from TestDF234Lab (raw/lab.txt), store removed.
+$ new archive list m4/repo.m04.tar
+[
+  {
+    "kind": "snapshot",
+    "id": "01a2b7c1-8554-738f-957f-bb90e806c157",
+(exit 0)
+$ new archive cat -snapshot 01a2b7c1-8be5-7bed-8557-2bfa4e498ce8 -key README.md m4/repo.m04.tar
+zeros3: bundle cat: chunk read failed: m4/repo.m04.tar: archive: medium 0 of set 03abf732c3044943 (lab) holds bytes 172032 to 176128 of the archive and is not among the files; or any 3 more of media 1, 2, 3, 5
+(exit 1)
+$ new archive cat -snapshot 01a2b7c1-8be5-7bed-8557-2bfa4e498ce8 -key README.md m0/repo.m00.tar
+# ZeroS3
+
+(exit 0)
+$ new archive extract -volume 01a2b7c1-8388-75a0-86e5-5ad370a8c7ab@5 -out v5.img m1/repo.m01.tar m2/repo.m02.tar m3/repo.m03.tar m4/repo.m04.tar m5/repo.m05.tar
+zeros3: bundle extract: volume: no such volume or generation
+(exit 1)
+$ new archive recall -job cjob -volume 01a2b7c1-8388-75a0-86e5-5ad370a8c7ab@5 -lost 2 m1/repo.m01.tar
+{
+  "job": "cjob",
+  "set": "03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a",
+  "archive_id": "e6458e54f7fb4eb249380e3e94ea62ba26d9a067061977f9c9e6035ae635aa91",
+  "status": "waiting",
+  "media": [
+    {
+      "medium": 0,
+      "slices_wanted": 1398,
+      "slices_staged": 0,
+      "bytes_wanted": 5726208,
+      "extents": 1,
+      "read_span": 5726208,
+      "model": "tape",
+      "model_seconds": 140.01908736
+    },
+    {
+      "medium": 1,
+      "given": true,
+      "slices_wanted": 1398,
+      "slices_staged": 1398,
+      "bytes_wanted": 5726208,
+      "bytes_staged_now": 5726208,
+      "extents": 1,
+      "read_span": 5726208,
+      "model": "tape",
+      "model_seconds": 140.01908736
+    },
+    {
+      "medium": 2,
+      "lost": true,
+      "slices_wanted": 0,
+      "slices_staged": 0,
+      "bytes_wanted": 0,
+      "extents": 0,
+      "read_span": 0,
+      "model": "tape"
+    },
+    {
+      "medium": 3,
+(exit 0)
+$ new archive recall -job cjob m3/repo.m03.tar m4/repo.m04.tar
+{
+  "job": "cjob",
+  "set": "03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a",
+  "archive_id": "e6458e54f7fb4eb249380e3e94ea62ba26d9a067061977f9c9e6035ae635aa91",
+  "status": "waiting",
+  "media": [
+    {
+      "medium": 0,
+      "slices_wanted": 1398,
+      "slices_staged": 0,
+      "bytes_wanted": 5726208,
+      "extents": 1,
+      "read_span": 5726208,
+      "model": "tape",
+      "model_seconds": 140.01908736
+    },
+    {
+      "medium": 1,
+      "slices_wanted": 1398,
+      "slices_staged": 1398,
+      "bytes_wanted": 5726208,
+      "extents": 0,
+      "read_span": 0,
+      "model": "tape"
+    },
+    {
+      "medium": 2,
+      "lost": true,
+      "slices_wanted": 0,
+      "slices_staged": 0,
+      "bytes_wanted": 0,
+      "extents": 0,
+      "read_span": 0,
+      "model": "tape"
+    },
+    {
+      "medium": 3,
+      "given": true,
+      "slices_wanted": 1395,
+      "slices_staged": 1395,
+(exit 0)
+$ new archive import -store cli-dst cjob
+zeros3: archive: cjob: archive: medium 0 of set 03abf732c3044943 (lab) holds bytes 172032 to 176128 of the archive and is not among the files; or any 1 more of media 2, 5
+(exit 1)
+$ new archive verify m0/repo.m00.tar m2/repo.m02.tar m4/repo.m04.tar m5/repo.m05.tar
+[
+  {
+    "archive": "e6458e54f7fb4eb249380e3e94ea62ba26d9a067061977f9c9e6035ae635aa91",
+(exit 0)
+$ pin archive list m0/repo.m00.tar
+zeros3: bundle list: m0/repo.m00.tar: bundle is invalid: not a bundle: magic "zeros3-m"
+(exit 1)
+$ pin archive list settings.tar
+zeros3: bundle list: settings.tar: bundle is invalid: archive: settings.tar: it needs features this build does not know: history, settings
+(exit 1)
+$ new archive import -store cli-dst2 settings.tar
+{
+  "scopes": [
+    {
+      "scope": "s3://repo",
+      "versions_added": 21,
+      "objects_set": 5,
+      "state_sha256": "ea3b4d8f21b43d2f51ea99bbd8ba6ce080d3473ef0259a7ee3b3f093e9e7b5c3",
+      "exact": true
+    }
+  ],
+  "imported": [
+    {
+      "kind": "history",
+      "id": "01a2b7c1-8d82-789b-ab36-704a5af05a3c",
+      "created": "0001-01-01T00:00:00Z",
+      "line": 0,
+      "lines": 0
+    }
+  ],
+  "records": 231,
+  "chunks_imported": 205,
+  "chunks_reused": 0,
+  "chunks_repaired": 0,
+  "logical_bytes": 21483503
+}
+(exit 0)
+$ pin archive repair -out old/repo.tar old/repo.00.zps old/repo.02.zps old/repo.03.zps old/repo.05.zps
+{
+  "file": "old/repo.tar",
+  "sha256": "03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a",
+  "bytes": 22889984,
+  "data_columns": 4,
+  "parity_columns": 2,
+  "repairs_a_run_of": 0,
+  "slices_rebuilt": 1398,
+  "status": "repaired",
+  "archive_id": "e6458e54f7fb4eb249380e3e94ea62ba26d9a067061977f9c9e6035ae635aa91"
+}
+(exit 0)
+$ python3 old/zs3recover.py py.tar old/repo.00.zps old/repo.02.zps old/repo.03.zps old/repo.05.zps
+py.tar: 22889984 bytes, 1398 slices rebuilt, SHA-256 03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a
+(exit 0)
+$ sha256sum repo.tar old/repo.tar py.tar
+03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a  repo.tar
+03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a  old/repo.tar
+03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a  py.tar
+$ new archive extract -volume 01a2b7c1-8388-75a0-86e5-5ad370a8c7ab -gen 5 -out v5.img m1/repo.m01.tar m2/repo.m02.tar m3/repo.m03.tar m4/repo.m04.tar m5/repo.m05.tar
+{
+  "generation": 5,
+  "out": "v5.img",
+(exit 0)
+v5.img 67108864
+$ new archive recall -job cjob m5/repo.m05.tar
+{
+  "job": "cjob",
+  "set": "03abf732c304494367692a2e8cf17c447dd4d4f109e7f87c835fc6f66e8c177a",
+  "archive_id": "e6458e54f7fb4eb249380e3e94ea62ba26d9a067061977f9c9e6035ae635aa91",
+  "status": "complete",
+  "media": [
+    {
+      "medium": 0,
+(exit 0)
+"status": "complete"
+$ new archive import -store cli-dst cjob
+{
+  "imported": [
+    {
+      "kind": "volume",
+      "id": "01a2b7c1-8388-75a0-86e5-5ad370a8c7ab",
+      "generation": 5,
+(exit 0)
+$ new archive extract -volume 01a2b7c1-8388-75a0-86e5-5ad370a8c7ab -gen 5 -out v5b.img cjob
+{
+  "generation": 5,
+  "out": "v5b.img",
+(exit 0)
+v5b.img 67108864

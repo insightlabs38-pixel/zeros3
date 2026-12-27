@@ -1,0 +1,30 @@
+    zeros3_df234_lab_test.go:91: store: 5 commits, 5 snapshots, volume 01a2b7c1-8388-75a0-86e5-5ad370a8c7ab 5 generations, tree 01a2b7c1-8388-75e5-bb2e-16f91299c16f; archive 15 roots, 22889984 bytes (content 74071672 stored 22697540), written in 334ms
+    zeros3_df234_lab_test.go:124: media 4+2 written in 283ms: 37663232 bytes in all (1.645x the archive), bootstrap 178935 bytes on each (0.78% of the archive), [6279680 6279680 6279680 6264832 6279680 6279680]
+    zeros3_df234_lab_test.go:128: root snapshot 01a2b7c1 0: content 7538665 stored bytes on data media [0 1]
+    zeros3_df234_lab_test.go:128: root tree 01a2b7c1 1: content 1336136 stored bytes on data media [0]
+    zeros3_df234_lab_test.go:128: root tree 01a2b7c1 2: content 1336136 stored bytes on data media [0]
+    zeros3_df234_lab_test.go:128: root tree 01a2b7c1 3: content 1336136 stored bytes on data media [0]
+    zeros3_df234_lab_test.go:128: root tree 01a2b7c1 4: content 1336136 stored bytes on data media [0]
+    zeros3_df234_lab_test.go:128: root tree 01a2b7c1 5: content 1336136 stored bytes on data media [0]
+    zeros3_df234_lab_test.go:128: root volume 01a2b7c1 1: content 15350789 stored bytes on data media [1 2 3]
+    zeros3_df234_lab_test.go:128: root volume 01a2b7c1 2: content 16393486 stored bytes on data media [1 2 3]
+    zeros3_df234_lab_test.go:128: root volume 01a2b7c1 3: content 16393486 stored bytes on data media [1 2 3]
+    zeros3_df234_lab_test.go:128: root volume 01a2b7c1 4: content 16393486 stored bytes on data media [1 2 3]
+    zeros3_df234_lab_test.go:128: root volume 01a2b7c1 5: content 16393486 stored bytes on data media [1 2 3]
+    zeros3_df234_lab_test.go:148: round 0: archive file              first result (catalog open)  3.902ms, volume generation 5 verified    346ms,   16393486 bytes read
+    zeros3_df234_lab_test.go:164: round 0: media, all six            first result (catalog open)  5.082ms, volume generation 5 verified    355ms,   16408576 bytes read
+    zeros3_df234_lab_test.go:170: round 0: media, without medium 1   first result (catalog open)  4.929ms, volume generation 5 verified    386ms,   31311360 bytes read
+    zeros3_df234_lab_test.go:148: round 1: archive file              first result (catalog open)   3.01ms, volume generation 5 verified    332ms,   16393486 bytes read
+    zeros3_df234_lab_test.go:164: round 1: media, all six            first result (catalog open)  4.674ms, volume generation 5 verified    375ms,   16408576 bytes read
+    zeros3_df234_lab_test.go:170: round 1: media, without medium 1   first result (catalog open)  4.837ms, volume generation 5 verified    394ms,   31311360 bytes read
+    zeros3_df234_lab_test.go:148: round 2: archive file              first result (catalog open)  2.855ms, volume generation 5 verified    333ms,   16393486 bytes read
+    zeros3_df234_lab_test.go:164: round 2: media, all six            first result (catalog open)   4.58ms, volume generation 5 verified    380ms,   16408576 bytes read
+    zeros3_df234_lab_test.go:170: round 2: media, without medium 1   first result (catalog open)  6.055ms, volume generation 5 verified    395ms,   31311360 bytes read
+    zeros3_df234_lab_test.go:180: whole file rebuilt first from media 0, 2, 3, 4: 88ms, 1398 slices decoded, 22889984 bytes read, then the root from it
+    zeros3_df234_lab_test.go:198: model tape: recall of the last generation needs 16408576 bytes; plan 420.1 s over media [1: 1 extents 4972544 bytes 2: 1 extents 5726208 bytes 3: 1 extents 5709824 bytes]; the whole archive from 4 media 560.1 s
+    zeros3_df234_lab_test.go:198: model disk: recall of the last generation needs 16408576 bytes; plan 0.1 s over media [1: 1 extents 4972544 bytes 2: 1 extents 5726208 bytes 3: 1 extents 5709824 bytes]; the whole archive from 4 media 0.2 s
+    zeros3_df234_lab_test.go:217: recall, media given one by one: complete after 60ms, 16408576 bytes staged of 16408576 needed
+    zeros3_df234_lab_test.go:218: recall job alone                   first result (catalog open)  3.569ms, volume generation 5 verified    360ms,   16408576 bytes read
+--- PASS: TestDF234Lab (6.91s)
+PASS
+ok  	zeros3	6.922s

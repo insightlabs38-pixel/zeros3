@@ -187,23 +187,39 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	if len(p.Uncovered) > 0 {
 		t.Fatalf("uncovered: %q", p.Uncovered)
 	}
-	df235Has(t, "from the plan", p.FromPlan, "buckets", "lifecycle", "owners", "protection", "tier_policy", "versioning")
+	// The archive carries the bucket's versioning and rules (DF234); the rest only the plan has.
+	if !slices.Equal(p.FromPlan, []string{"owners", "protection", "tier_policy"}) {
+		t.Fatalf("from the plan: %q", p.FromPlan)
+	}
 	// The plan is the store's: the source itself checks equal, and changes after it are found.
 	c, err := checkRecovery(planFile, src.root)
 	if err != nil || !c.Same || len(c.Extra) > 0 {
 		t.Fatalf("source against its own plan: %+v %v", c, err)
 	}
 
-	// The pin's way: the archive alone, imported into a fresh store. The bytes are there; the store behaves otherwise.
+	// The archive alone, imported into a fresh store. The bytes are there, and the bucket's settings (DF234, qualified here); the
+	// store still behaves otherwise. (On the pin the versioning and rules differed too: raw/lab.txt.)
 	plain := filepath.Join(t.TempDir(), "plain")
 	_, err = importArchiveFiles(plain, []string{arch}, nil)
 	mustOK(t, err)
 	c, err = checkRecovery(planFile, plain)
 	mustOK(t, err)
-	if c.Same || len(c.Different) == 0 {
-		t.Fatalf("a plain import is called the same: %+v", c)
+	if c.Same || len(c.Different) != 3 || len(c.Missing) > 0 {
+		t.Fatalf("a plain import: %+v", c)
 	}
-	df235Has(t, "plain import", c.Different, "bucket own versioning", "bucket own lifecycle", "owner team", "tier policy", "protection")
+	df235Has(t, "plain import", c.Different, "owner team", "tier policy", "protection")
+	// Settings that a copy lacks come from the plan: here also the rules, taken away after the import.
+	ps, err := openStoreWith(plain, true, true, false)
+	mustOK(t, err)
+	mustOK(t, ps.SetLifecycle("own", nil))
+	mustOK(t, ps.Close())
+	applied, _, err := p.applySettings(plain, recoveryOptions{})
+	mustOK(t, err)
+	df235Has(t, "applied to a copy without rules", applied, "lifecycle of own")
+	if c, err := checkRecovery(planFile, plain); err != nil || !c.Same { // and the owner, the policy and protection
+
+		t.Fatalf("after applying: %+v %v", c, err)
+	}
 
 	// An edited plan is refused.
 	b, err := os.ReadFile(planFile)
@@ -237,7 +253,9 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	if err != nil || !c.Same {
 		t.Fatalf("run: %+v %v", c, err)
 	}
-	df235Has(t, "applied", c.Applied, "versioning of own", "lifecycle of own", "tier policy", "protection")
+	if !slices.Equal(c.Applied, []string{"tier policy", "protection"}) {
+		t.Fatalf("applied: %q", c.Applied)
+	}
 	if !slices.Equal(c.Rehomed, []string{"team"}) {
 		t.Fatalf("rehomed: %q", c.Rehomed)
 	}

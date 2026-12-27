@@ -1,0 +1,99 @@
+# DF234 focused tests. Host 4 vCPU, Go 1.27.5. Selected (shared code each touches): archives DF158, scopes DF187, online restore DF191,
+# bundle views DF151, recovery pieces DF201, history settings DF230, owners DF184, lifecycle DF203; DF234's own.
+# selection: ^(TestDF234Media|TestDF234Recall|TestDF234Settings|TestDF234OwnerSettings|TestDF151BundlesInPlace|TestDF151BundleRefusals|TestDF151CLI|TestDF158Archive|TestDF158Bases|TestDF158FromBundles|TestDF158Damage|TestDF158ImportConflicts|TestDF158Online|TestDF158Rows|TestDF187HistoryAt|TestDF187Scope|TestDF187Continue|TestDF187Odd|TestDF187Damage|TestDF187Online|TestDF187Align|TestDF191Restore|TestDF191Bundles|TestDF191Refused|TestDF191Owner|TestDF201RecoveryFile|TestDF201RecoveryPieces|TestDF201ProtectedArchive|TestDF230Settings|TestDF184Life|TestDF184Crash|TestDF184Concurrent|TestDF203Configuration|TestDF203Scopes|TestDF203Commands)$
+
+candidate ac3c3b617bd78ad87a77f87ecf7d2c9d3a7479df zeros3.go 76c193c92ffcf46ba8b225bec2a5713c59eac423, mode normal, go test -count=1 -run SEL (raw/tests.txt top)
+--- PASS: TestDF151BundlesInPlace (2.48s)
+--- PASS: TestDF151BundleRefusals (0.89s)
+--- PASS: TestDF151CLI (31.75s)
+--- PASS: TestDF158Archive (10.17s)
+--- PASS: TestDF158Bases (3.88s)
+--- PASS: TestDF158FromBundles (2.74s)
+--- PASS: TestDF158Damage (3.98s)
+--- PASS: TestDF158ImportConflicts (4.60s)
+--- PASS: TestDF158Online (13.62s)
+--- PASS: TestDF158Rows (0.02s)
+--- PASS: TestDF184Life (0.42s)
+--- PASS: TestDF184Crash (1.24s)
+--- PASS: TestDF184Concurrent (0.38s)
+--- PASS: TestDF187HistoryAt (0.05s)
+--- PASS: TestDF187Scope (1.13s)
+--- PASS: TestDF187Continue (0.76s)
+--- PASS: TestDF187Odd (0.05s)
+--- PASS: TestDF187Damage (0.25s)
+--- PASS: TestDF187Online (2.75s)
+--- PASS: TestDF187Align (0.00s)
+--- PASS: TestDF191Restore (3.42s)
+--- PASS: TestDF191Bundles (0.29s)
+--- PASS: TestDF191Refused (0.36s)
+--- PASS: TestDF191Owner (2.55s)
+--- PASS: TestDF201RecoveryFile (2.14s)
+--- PASS: TestDF201RecoveryPieces (0.52s)
+--- PASS: TestDF201ProtectedArchive (0.28s)
+--- PASS: TestDF203Configuration (0.02s)
+--- PASS: TestDF203Commands (0.02s)
+--- PASS: TestDF203Scopes (0.01s)
+--- PASS: TestDF230Settings (0.04s)
+--- PASS: TestDF234Media (8.63s)
+--- PASS: TestDF234Recall (3.82s)
+--- PASS: TestDF234Settings (0.05s)
+--- PASS: TestDF234OwnerSettings (0.15s)
+ok  	zeros3	103.505s
+
+real	2m51.270s
+user	5m10.285s
+sys	0m32.461s
+
+candidate ac3c3b617bd78ad87a77f87ecf7d2c9d3a7479df, mode retire-all (ZEROS3_G1_RETIRE_ALL=1), same selection
+--- PASS: TestDF151BundlesInPlace (2.42s)
+--- PASS: TestDF151BundleRefusals (0.99s)
+--- PASS: TestDF151CLI (2.38s)
+--- PASS: TestDF158Archive (8.85s)
+--- PASS: TestDF158Bases (3.88s)
+--- PASS: TestDF158FromBundles (2.09s)
+--- PASS: TestDF158Damage (4.06s)
+--- PASS: TestDF158ImportConflicts (5.03s)
+--- PASS: TestDF158Online (13.02s)
+--- PASS: TestDF158Rows (0.02s)
+--- PASS: TestDF184Life (0.89s)
+--- PASS: TestDF184Crash (3.28s)
+--- PASS: TestDF184Concurrent (0.35s)
+--- PASS: TestDF187HistoryAt (0.28s)
+--- PASS: TestDF187Scope (1.42s)
+--- PASS: TestDF187Continue (0.91s)
+--- PASS: TestDF187Odd (0.05s)
+--- PASS: TestDF187Damage (0.48s)
+--- PASS: TestDF187Online (2.77s)
+--- PASS: TestDF187Align (0.00s)
+--- PASS: TestDF191Restore (3.71s)
+--- PASS: TestDF191Bundles (0.57s)
+--- PASS: TestDF191Refused (0.64s)
+--- PASS: TestDF191Owner (3.03s)
+--- PASS: TestDF201RecoveryFile (1.93s)
+--- PASS: TestDF201RecoveryPieces (0.49s)
+--- PASS: TestDF201ProtectedArchive (0.63s)
+--- PASS: TestDF203Configuration (0.02s)
+--- PASS: TestDF203Commands (0.02s)
+--- PASS: TestDF203Scopes (0.01s)
+--- PASS: TestDF230Settings (0.09s)
+--- PASS: TestDF234Media (8.92s)
+--- PASS: TestDF234Recall (4.44s)
+--- PASS: TestDF234Settings (0.04s)
+--- PASS: TestDF234OwnerSettings (0.34s)
+ok  	zeros3	78.119s
+
+real	1m20.668s
+user	1m12.145s
+sys	0m16.247s
+
+## race, candidate before the job-import change (media reads and recall only):
+go test -race -count=1 -run '^(TestDF234Media|TestDF234Recall)$' ./
+ok  	zeros3	84.445s
+
+real	3m38.014s
+user	4m52.047s
+sys	0m21.817s
+
+## fuzz: go test -run '^$' -fuzz FuzzDF234Medium -fuzztime 90s ./ : PASS (90.1 s of fuzzing, 4 m with the build and seed corpus)
+
+## development run, earlier candidate (before owner settings), 28 tests normal: raw/focused1.txt
