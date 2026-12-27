@@ -1,0 +1,42 @@
+func (s *repDXwalkSource) spanStock2031(off, n int64) []byte {
+	if n < 0 || n > 2<<20 || off < 0 || off > s.size || n > s.size-off {
+		if s.err == nil {
+			s.err = fmt.Errorf("%w: source span %d+%d", repDXErrLimit, off, n)
+		}
+		// Parser call sites request fixed-width values or already-bounded instructions.
+		// Invalid sizes cannot reach a slicing caller through the checked walker.
+		return make([]byte, 4)
+	}
+	if n == 0 {
+		return nil
+	}
+	if off >= s.lo && off+n <= s.lo+int64(len(s.buf)) {
+		return s.buf[off-s.lo : off-s.lo+n]
+	}
+	if n > 64<<10 {
+		b := make([]byte, n)
+		s.read(b, off)
+		return b
+	}
+	lo := off &^ int64((64<<10)-1)
+	size := int64(64 << 10)
+	if size > s.size-lo {
+		size = s.size - lo
+	}
+	if off+n > lo+size {
+		lo = off
+		size = int64(64 << 10)
+		if size > s.size-lo {
+			size = s.size - lo
+		}
+	}
+	if cap(s.buf) < int(size) {
+		s.buf = make([]byte, size)
+	} else {
+		s.buf = s.buf[:size]
+	}
+	s.lo = lo
+	s.read(s.buf, lo)
+	return s.buf[off-lo : off-lo+n]
+}
+

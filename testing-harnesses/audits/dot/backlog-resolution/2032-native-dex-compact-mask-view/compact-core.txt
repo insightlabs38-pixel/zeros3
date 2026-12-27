@@ -1,0 +1,32 @@
+type repDXcompactMask uint64
+func repDXcompactMaskOf(off int64,width uint8,b [5]byte)(repDXcompactMask,error){
+ if off<0||off>math.MaxUint32||width==0||width>5{return 0,repIXbad("compact mask bounds")}
+ v:=uint64(uint32(off))|uint64(width)<<32
+ for i:=uint8(0);i<width;i++{var q uint64;switch b[i]{case 0:q=0;case 1:q=1;case 0x80:q=2;case 0x81:q=3;default:return 0,repIXbad("compact mask symbol")};v|=q<<(35+2*i)}
+ return repDXcompactMask(v),nil
+}
+func(p repDXcompactMask) offset()int64{return int64(uint32(p))}
+func(p repDXcompactMask) length()int64{return int64(uint64(p)>>32&7)}
+func(p repDXcompactMask) symbol(i int64)byte{q:=byte(uint64(p)>>(35+2*i)&3);return q&1|(q&2)<<6}
+type repDXcompactView struct{r io.ReaderAt;spans []repIXviewSpan;patches []repDXcompactMask;size int64}
+func repDXNewCompactView(r io.ReaderAt,size int64,excised []repIXSpan,patches []repDXcompactMask)(*repDXcompactView,error){
+ if size<0||len(patches)>4<<20||len(excised)>1<<16{return nil,repIXbad("masked view limits")}
+ v:=&repDXcompactView{r:r,patches:patches};pos:=int64(0)
+ for _,x:=range excised{if x.Off<pos||x.Off>size||x.Len<0||x.Len>size-x.Off{return nil,repIXbad("excised geometry")};if pos<x.Off{v.spans=append(v.spans,repIXviewSpan{pos,v.size,x.Off-pos});v.size+=x.Off-pos};pos=x.Off+x.Len}
+ if pos<size{v.spans=append(v.spans,repIXviewSpan{pos,v.size,size-pos});v.size+=size-pos}
+ sort.SliceStable(v.patches,func(i,j int)bool{return v.patches[i].offset()<v.patches[j].offset()})
+ end:=int64(0);for _,p:=range v.patches{off,n:=p.offset(),p.length();if n==0||n>5||off<end||off>size||n>size-off{return nil,repIXbad("mask geometry")};end=off+n}
+ return v,nil
+}
+func(v *repDXcompactView)Size()int64{return v.size}
+func(v *repDXcompactView)ReadAt(b []byte,off int64)(int,error){
+ if off<0{return 0,fmt.Errorf("negative payload offset")};if len(b)==0{return 0,nil};if off>=v.size{return 0,io.EOF}
+ n:=0
+ for n<len(b)&&off<v.size{
+  i:=sort.Search(len(v.spans),func(i int)bool{return v.spans[i].payload+v.spans[i].n>off});s:=v.spans[i];file:=s.file+off-s.payload;take:=int64(len(b)-n);if take>s.n-(off-s.payload){take=s.n-(off-s.payload)}
+  dst:=b[n:n+int(take)];got,err:=v.r.ReadAt(dst,file);if err!=nil&&err!=io.EOF{return n+got,err};if got!=len(dst){return n+got,io.ErrUnexpectedEOF}
+  j:=sort.Search(len(v.patches),func(j int)bool{return v.patches[j].offset()+v.patches[j].length()>file})
+  for ;j<len(v.patches)&&v.patches[j].offset()<file+take;j++{p:=v.patches[j];o:=p.offset();a,z:=max(o,file),min(o+p.length(),file+take);for i:=a;i<z;i++{dst[i-file]=p.symbol(i-o)}}
+  n+=int(take);off+=take
+ };if n<len(b){return n,io.EOF};return n,nil
+}
