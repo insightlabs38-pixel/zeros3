@@ -1,0 +1,19 @@
+=== RUN   TestBacklogStoredOnlyRange2221
+=== RUN   TestBacklogStoredOnlyRange2221/zeros3.go-0-false
+    regression_test.go:80: geometry blocks=[17 1 0 0] units=0 offsets=0 tail=6 stream=1048663 stored=1048661 first={Final:false Kind:stored PadBits:0 PadLen:0 StoredLen:65535 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:true PredBy:0} last={Final:true Kind:fixed PadBits:0 PadLen:0 StoredLen:0 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:false PredBy:0}
+    regression_test.go:142: actual level=0 stored-only=true raw=1048663 ranges=36 plain=19988255->49234 emitted=19989813->49343 wall=25.466475ms->467.032µs
+=== RUN   TestBacklogStoredOnlyRange2221/go-0-true
+    regression_test.go:80: geometry blocks=[17 1 0 0] units=0 offsets=0 tail=6 stream=1048663 stored=1048661 first={Final:false Kind:stored PadBits:21 PadLen:5 StoredLen:65535 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:false PredBy:0} last={Final:true Kind:fixed PadBits:0 PadLen:0 StoredLen:0 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:false PredBy:0}
+    regression_test.go:142: actual level=0 stored-only=true raw=1048663 ranges=36 plain=19988255->49234 emitted=19989813->49343 wall=10.061987ms->314.147µs
+=== RUN   TestBacklogStoredOnlyRange2221/zarr-3.5.0.tar.gz--1-false
+    regression_test.go:80: geometry blocks=[16 1 0 0] units=0 offsets=0 tail=6 stream=1040966 stored=1040964 first={Final:false Kind:stored PadBits:0 PadLen:0 StoredLen:65535 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:true PredBy:0} last={Final:true Kind:fixed PadBits:0 PadLen:0 StoredLen:0 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:false PredBy:0}
+    regression_test.go:142: actual level=-1 stored-only=true raw=1040966 ranges=35 plain=18901235->49229 emitted=18902688->49333 wall=14.891112ms->224.538µs
+=== RUN   TestBacklogStoredOnlyRange2221/zeros3.go--1-false
+    regression_test.go:80: geometry blocks=[1 1 16 0] units=58 offsets=58 tail=6 stream=331119 stored=21 first={Final:false Kind:dynamic PadBits:0 PadLen:0 StoredLen:0 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:16632 Pred:true AutoPad:false PredBy:1} last={Final:true Kind:fixed PadBits:0 PadLen:0 StoredLen:0 HLIT:0 HDIST:0 HCLEN:0 CLLens:[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] CLSyms:[] NTokens:0 Pred:false AutoPad:false PredBy:0}
+    regression_test.go:142: actual level=-1 stored-only=false raw=331119 ranges=18 plain=3300713->3300713 emitted=104992->104992 wall=111.556895ms->104.09311ms
+--- PASS: TestBacklogStoredOnlyRange2221 (0.45s)
+    --- PASS: TestBacklogStoredOnlyRange2221/zeros3.go-0-false (0.06s)
+    --- PASS: TestBacklogStoredOnlyRange2221/go-0-true (0.03s)
+    --- PASS: TestBacklogStoredOnlyRange2221/zarr-3.5.0.tar.gz--1-false (0.02s)
+    --- PASS: TestBacklogStoredOnlyRange2221/zeros3.go--1-false (0.34s)
+PASS
