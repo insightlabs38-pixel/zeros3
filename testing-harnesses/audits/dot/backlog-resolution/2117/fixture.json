@@ -1,0 +1,152 @@
+{
+  "h5py": "3.16.0",
+  "hdf5": "2.0.0",
+  "kerchunk": "0.2.10",
+  "source_bytes": 917417,
+  "source_sha256": "6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3",
+  "refs": 290,
+  "range_refs": 280,
+  "range_bytes": 907635,
+  "arrays": {
+    "gzip": {
+      "shape": [
+        129,
+        25,
+        53
+      ],
+      "bytes": 683700,
+      "sha256": "21de42458891352179161c8249d70e004f1a784c9052fb63ba4a8e34e1263e56",
+      "ranges": 120,
+      "encoded_bytes": 303797,
+      "metadata": {
+        "shape": [
+          129,
+          25,
+          53
+        ],
+        "chunks": [
+          17,
+          10,
+          13
+        ],
+        "dtype": "<f4",
+        "fill_value": 0.0,
+        "order": "C",
+        "filters": [
+          {
+            "id": "zlib",
+            "level": 3
+          }
+        ],
+        "dimension_separator": ".",
+        "compressor": null,
+        "zarr_format": 2
+      }
+    },
+    "raw": {
+      "shape": [
+        129,
+        25,
+        53
+      ],
+      "bytes": 341850,
+      "sha256": "2c839ca836d2e3570713676b5cd0b117e72ad2ff7a92aa63004e05b502d934c7",
+      "ranges": 1,
+      "encoded_bytes": 341850,
+      "metadata": {
+        "shape": [
+          129,
+          25,
+          53
+        ],
+        "chunks": [
+          129,
+          25,
+          53
+        ],
+        "dtype": "<i2",
+        "fill_value": 0,
+        "order": "C",
+        "filters": null,
+        "dimension_separator": ".",
+        "compressor": null,
+        "zarr_format": 2
+      }
+    },
+    "shuffle": {
+      "shape": [
+        129,
+        25,
+        53
+      ],
+      "bytes": 341850,
+      "sha256": "2c839ca836d2e3570713676b5cd0b117e72ad2ff7a92aa63004e05b502d934c7",
+      "ranges": 144,
+      "encoded_bytes": 241305,
+      "metadata": {
+        "shape": [
+          129,
+          25,
+          53
+        ],
+        "chunks": [
+          16,
+          8,
+          16
+        ],
+        "dtype": "<i2",
+        "fill_value": 0,
+        "order": "C",
+        "filters": [
+          {
+            "id": "shuffle",
+            "elementsize": 2
+          },
+          {
+            "id": "zlib",
+            "level": 4
+          }
+        ],
+        "dimension_separator": ".",
+        "compressor": null,
+        "zarr_format": 2
+      }
+    },
+    "sparse": {
+      "shape": [
+        129,
+        25,
+        53
+      ],
+      "bytes": 341850,
+      "sha256": "d43e29f3c196e2abf144c750e7f5dcc2a259ed2d541d591dc9eebb0ce4301ef8",
+      "ranges": 15,
+      "encoded_bytes": 20683,
+      "metadata": {
+        "shape": [
+          129,
+          25,
+          53
+        ],
+        "chunks": [
+          17,
+          10,
+          13
+        ],
+        "dtype": "<i2",
+        "fill_value": -999,
+        "order": "C",
+        "filters": [
+          {
+            "id": "zlib",
+            "level": 3
+          }
+        ],
+        "dimension_separator": ".",
+        "compressor": null,
+        "zarr_format": 2
+      }
+    }
+  },
+  "native_catalog_sha256": "ef0ce2990eabfc0b5a05497a150a78d4397b3bf95ffdec90170438b4fa70b7f7"
+}
