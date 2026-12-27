@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157599,7 +157599,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "60bc13b46753bf2da005e09a851274df1048931b82c453996b69ca5be273fbc9"
+ 
+ // END rgProducerSource
+ 
+@@ -241330,7 +241330,10 @@
+ 		}
+ 		want = append(want, e)
+ 	}
+-	if x, y := streamLine(want), streamLine(got); !bytes.Equal(x, y) {
++	// A nil versus non-nil empty result has the same zero entries.
++	// Keep full canonical comparison for every non-empty result, and
++	// preserve the independent source digest and counts checks above.
++	if x, y := streamLine(want), streamLine(got); !(len(want) == 0 && len(got) == 0) && !bytes.Equal(x, y) {
+ 		v.Problems = append(v.Problems, fmt.Sprintf("entries differ from a build of the whole prefix (%d stored, %d built)", len(got), len(want)))
+ 	} else {
+ 		v.Rebuilt = true

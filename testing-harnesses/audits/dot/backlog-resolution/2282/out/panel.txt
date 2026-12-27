@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeEmptyStateVerify2282
+=== RUN   TestBacklogNativeEmptyStateVerify2282/latest
+    regression_test.go:91: actual latest empty/zero-entry/nonempty and source-digest refusal
+=== RUN   TestBacklogNativeEmptyStateVerify2282/window
+    regression_test.go:91: actual window empty/zero-entry/nonempty and source-digest refusal
+--- PASS: TestBacklogNativeEmptyStateVerify2282 (0.19s)
+    --- PASS: TestBacklogNativeEmptyStateVerify2282/latest (0.11s)
+    --- PASS: TestBacklogNativeEmptyStateVerify2282/window (0.05s)
+PASS
