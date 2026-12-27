@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeActionMappingRematerialize2209
+=== RUN   TestBacklogNativeActionMappingRematerialize2209/compiler-cdc
+    ref_2209_test.go:279: actual cache parent=12582912 mode_cdc=true ordered=130 first_named=130 first_disk_growth=43349 first_wall=50.163805ms mapping_bytes=14070 retired_recreated=44 recreate_disk_growth=8702 recreate_wall=19.383412ms reverse_growth=6403 reverse_wall=16.17743ms exact parent/components/reopen
+=== RUN   TestBacklogNativeActionMappingRematerialize2209/oci-fixed
+    ref_2209_test.go:279: actual cache parent=5843968 mode_cdc=false ordered=12 first_named=12 first_disk_growth=53198 first_wall=21.930204ms mapping_bytes=1390 retired_recreated=4 recreate_disk_growth=2265 recreate_wall=7.120624ms reverse_growth=6475 reverse_wall=10.780161ms exact parent/components/reopen
+--- PASS: TestBacklogNativeActionMappingRematerialize2209 (3.36s)
+    --- PASS: TestBacklogNativeActionMappingRematerialize2209/compiler-cdc (2.72s)
+    --- PASS: TestBacklogNativeActionMappingRematerialize2209/oci-fixed (0.64s)
+PASS

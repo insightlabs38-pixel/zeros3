@@ -1,0 +1,18 @@
+=== RUN   TestBacklogGo127ExactExperimentalRecipe2212
+=== RUN   TestBacklogGo127ExactExperimentalRecipe2212/zeros3.go
+    regression_test.go:545: actual source=/tmp/zs-base223/zeros3.go bytes=2097152 raw=647697 raw_sha=20232329bda309873a665798f42f94175d39e79696be1f2b70c9ab854eb3401e stock_table=4299 stock_external_units=76903 stock_seek_index=302 stock_recipe_without_index=81202 stock_recipe_with_index=81504 stock_wall=191.790033ms frozen_recipe_no_wire_index=2676 pred_windows=32 explicit_fallback=0 sparse_correction=0 frozen_encode=161.991089ms frozen_decode=155.847889ms
+=== RUN   TestBacklogGo127ExactExperimentalRecipe2212/go
+    regression_test.go:545: actual source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=2097152 raw=981285 raw_sha=2b4217e96ef612371429a644d255990fab3e929a4269368b39c809956aef30e4 stock_table=4158 stock_external_units=73615 stock_seek_index=281 stock_recipe_without_index=77773 stock_recipe_with_index=78054 stock_wall=646.617626ms frozen_recipe_no_wire_index=3672 pred_windows=32 explicit_fallback=0 sparse_correction=0 frozen_encode=159.825224ms frozen_decode=149.02811ms
+=== RUN   TestBacklogGo127ExactExperimentalRecipe2212/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    regression_test.go:545: actual source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar bytes=2097152 raw=1166225 raw_sha=6359d25159dca3f633f3c7a7244ac1c9aae390a9f80a29713eff690fa4b84208 stock_table=4760 stock_external_units=42850 stock_seek_index=256 stock_recipe_without_index=47610 stock_recipe_with_index=47866 stock_wall=176.260074ms frozen_recipe_no_wire_index=3196 pred_windows=30 explicit_fallback=0 sparse_correction=0 frozen_encode=172.377568ms frozen_decode=157.669816ms
+=== RUN   TestBacklogGo127ExactExperimentalRecipe2212/actual.h5
+    regression_test.go:545: actual source=/tmp/zs-resume/studies/2117/actual.h5 bytes=917417 raw=819987 raw_sha=9eb38bf41d0221d59ef6073089848297bd74953b9ce6ce4b352d9f2944ea0f07 stock_table=1114 stock_external_units=6689 stock_seek_index=62 stock_recipe_without_index=7803 stock_recipe_with_index=7865 stock_wall=57.58461ms frozen_recipe_no_wire_index=568 pred_windows=6 explicit_fallback=0 sparse_correction=12 frozen_encode=41.711948ms frozen_decode=37.70446ms
+=== RUN   TestBacklogGo127ExactExperimentalRecipe2212/zarr-3.5.0.tar.gz
+    regression_test.go:545: actual source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz bytes=1040884 raw=1040966 raw_sha=86e0841546ada357fe5a0ae281839aba5023978f3b787c1e4a0f283534d4ff56 stock_table=80 stock_external_units=0 stock_seek_index=0 stock_recipe_without_index=80 stock_recipe_with_index=80 stock_wall=1.543109ms frozen_recipe_no_wire_index=116 pred_windows=0 explicit_fallback=0 sparse_correction=0 frozen_encode=5.40572ms frozen_decode=1.58976ms
+--- PASS: TestBacklogGo127ExactExperimentalRecipe2212 (2.45s)
+    --- PASS: TestBacklogGo127ExactExperimentalRecipe2212/zeros3.go (0.58s)
+    --- PASS: TestBacklogGo127ExactExperimentalRecipe2212/go (1.05s)
+    --- PASS: TestBacklogGo127ExactExperimentalRecipe2212/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (0.64s)
+    --- PASS: TestBacklogGo127ExactExperimentalRecipe2212/actual.h5 (0.15s)
+    --- PASS: TestBacklogGo127ExactExperimentalRecipe2212/zarr-3.5.0.tar.gz (0.02s)
+PASS

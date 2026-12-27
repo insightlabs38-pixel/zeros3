@@ -1,0 +1,295 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -210841,6 +210841,9 @@
+ 		y.res.Created++
+ 	}
+ 	read := created || y.opt.Checksum || old.Size != fi.Size() || !old.Mtime.Equal(fi.ModTime())
++	if y.far != nil && y.far.arrayNodes != nil && filepath.Base(host) == arrayMetaName {
++		read = true
++	}
+ 	if !read { // the common case touches nothing
+ 		if st != nil {
+ 			y.host[old.Ino] = id
+@@ -281792,13 +281795,14 @@
+ type treeWork struct {
+ 	op FileTreeOp // of a file: put, with its attributes
+ 
+-	host     string // "": only op
+-	fi       fs.FileInfo
+-	old      []ftExt // what the tree has of the file
+-	pieces   []FileTreePiece
+-	size     int64
+-	read     int64
+-	changing bool
++	host       string // "": only op
++	fi         fs.FileInfo
++	old        []ftExt // what the tree has of the file
++	pieces     []FileTreePiece
++	size       int64
++	read       int64
++	changing   bool
++	arrayExact bool // preserve producer inner encoded chunk boundaries
+ }
+ 
+ // treePlace is where the host has a chunk.
+@@ -281834,7 +281838,10 @@
+ 	batch  []treeChunk
+ 	batchN int
+ 
+-	memo map[string]*treeWork // files read by an earlier try, by host path
++	memo       map[string]*treeWork // files read by an earlier try, by host path
++	arrayNodes map[string]*arrayNode
++	arrayMeta  map[string][32]byte
++	arrayRoot  string
+ 
+ 	chunks, sent, wire atomic.Int64
+ }
+@@ -282064,7 +282071,7 @@
+ 	m := d.memo[w.host]
+ 	d.mu.Unlock()
+ 	if m != nil && !m.changing && os.SameFile(m.fi, w.fi) && m.fi.Size() == w.fi.Size() && m.fi.ModTime().Equal(w.fi.ModTime()) {
+-		w.size, w.pieces, w.op.Data = m.size, m.pieces, m.op.Data
++		w.size, w.pieces, w.op.Data, w.arrayExact = m.size, m.pieces, m.op.Data, m.arrayExact
+ 		return nil
+ 	}
+ 	f, err := os.OpenFile(w.host, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+@@ -282080,7 +282087,13 @@
+ 		return fmt.Errorf("%w: %s is no file any more", errTreeHostChanged, w.host)
+ 	}
+ 	w.size = before.Size()
+-	if w.size <= ftInlineMax {
++	typed, metaRead, err := d.arrayContent(w, f)
++	if err != nil {
++		return err
++	}
++	if typed {
++		// The exact descriptor vector is already prepared with native forced cuts.
++	} else if w.size <= ftInlineMax {
+ 		b := make([]byte, w.size)
+ 		n, err := f.ReadAt(b, 0)
+ 		if err != nil && err != io.EOF {
+@@ -282123,6 +282136,10 @@
+ 	}
+ 	same := func(a, b fs.FileInfo) bool { return a.Size() == b.Size() && a.ModTime().Equal(b.ModTime()) }
+ 	w.changing = !same(before, after) || !same(before, w.fi)
++	w.read += metaRead
++	if d.arrayNodes != nil && w.changing {
++		return fmt.Errorf("%w: %s changed while the array was read", errTreeHostChanged, w.host)
++	}
+ 	d.mu.Lock()
+ 	d.memo[w.host] = w
+ 	d.mu.Unlock()
+@@ -282169,6 +282186,12 @@
+ 	if op.Size = &w.size; len(w.pieces) == 0 {
+ 		return fn(&op)
+ 	}
++	if w.arrayExact {
++		// Force exact closed inner records even when an earlier generic import
++		// used open or cross-inner CDC extents.
++		op.Chunks = w.pieces
++		return fn(&op)
++	}
+ 	// Ranges that differ from what is there; the last operation also sets size and attributes.
+ 	at, first, start, last := int64(0), -1, int64(0), op
+ 	flush := func(i int) error {
+@@ -282303,6 +282326,7 @@
+ 	Workers int
+ 	Mbit    int    // of the link, as transfer's; 0: a fast one
+ 	Cache   string // directory for the maps of trees; "": none
++	Array   bool   // preserve understood Zarr inner shard boundaries
+ }
+ 
+ // TreeSyncResult reports a sync to a server.
+@@ -282376,6 +282400,12 @@
+ 		q.Set("commitment", hex.EncodeToString(r.root.commit[:]))
+ 	}
+ 	t.st.open = map[uint64]*ftOpenFile{}
++	if cfg.Array {
++		if err := d.prepareArray(cfg.Dir); err != nil {
++			return false, err
++		}
++		clear(d.memo) // metadata/geometry may have changed between attempts
++	}
+ 	d.begin(cfg.Workers)
+ 	y := &ftSync{opt: cfg.Opt, far: d}
+ 	_, err = t.syncFrom(cfg.Dir, cfg.Path, y)
+@@ -303227,13 +303257,16 @@
+ 
+ // arrayShardCuts says where a shard's pieces end: its index, and each inner chunk; nil if the index cannot be read.
+ func arrayShardCuts(a *arrayNode, c []int64, b []byte) []int64 {
++	return arrayShardCutsSource(a, c, arrayBytes(b))
++}
++func arrayShardCutsSource(a *arrayNode, c []int64, src arraySrc) []int64 {
+ 	sh := a.chain.ab.shard
+ 	per := make([]int64, len(c))
+ 	for i := range per {
+ 		per[i] = a.chunk[i] / sh.inner[i]
+ 	}
+ 	var st arrayReadStats
+-	ix, err := a.readShardIndex(arrayBytes(b), sh, per, &st)
++	ix, err := a.readShardIndex(src, sh, per, &st)
+ 	if err != nil {
+ 		return nil
+ 	}
+@@ -303242,10 +303275,10 @@
+ 	if sh.atStart {
+ 		cuts = append(cuts, isz)
+ 	} else {
+-		cuts = append(cuts, int64(len(b))-isz)
++		cuts = append(cuts, src.size()-isz)
+ 	}
+ 	for j := 0; j < len(ix); j += 2 {
+-		if ix[j] == arrayEmpty && ix[j+1] == arrayEmpty || ix[j] > uint64(len(b)) || ix[j+1] > uint64(len(b))-ix[j] {
++		if ix[j] == arrayEmpty && ix[j+1] == arrayEmpty || ix[j] > uint64(src.size()) || ix[j+1] > uint64(src.size())-ix[j] {
+ 			continue
+ 		}
+ 		cuts = append(cuts, int64(ix[j]), int64(ix[j]+ix[j+1]))
+@@ -303254,6 +303287,139 @@
+ 	return slices.Compact(cuts)
+ }
+ 
++// arraySyncSource reads the small native shard index without materializing the shard.
++type arraySyncSource struct {
++	f       *os.File
++	n, read int64
++}
++
++func (x *arraySyncSource) size() int64 { return x.n }
++func (x *arraySyncSource) readAt(off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || off > x.n || n > x.n-off {
++		return nil, arrayErr("host shard span")
++	}
++	b := make([]byte, n)
++	k, e := x.f.ReadAt(b, off)
++	x.read += int64(k)
++	return b, e
++}
++
++// prepareArray records the exact metadata from which forced cuts follow.
++func (d *treeSend) prepareArray(dir string) error {
++	root, e := filepath.Abs(dir)
++	if e != nil {
++		return e
++	}
++	d.arrayRoot = root
++	d.arrayNodes = map[string]*arrayNode{}
++	d.arrayMeta = map[string][32]byte{}
++	return arrayWalkHost(root, func(rel string) error {
++		if path.Base(rel) != arrayMetaName {
++			return nil
++		}
++		b, e := readHostFile(root, rel)
++		if e != nil {
++			return e
++		}
++		n, e := parseArrayNode(path.Dir(rel), b)
++		if e != nil {
++			return e
++		}
++		d.arrayNodes[filepath.Join(root, filepath.FromSlash(path.Dir(rel)))] = n
++		d.arrayMeta[filepath.Join(root, filepath.FromSlash(rel))] = sha256.Sum256(b)
++		return nil
++	})
++}
++
++// For understood sharded arrays, use the same forced cuts as native stopped
++// import. One reusable CDC window, with stable bytes handed to async sender.
++func (d *treeSend) arrayContent(w *treeWork, f *os.File) (bool, int64, error) {
++	if d.arrayNodes == nil {
++		return false, 0, nil
++	}
++	host, e := filepath.Abs(w.host)
++	if e != nil {
++		return false, 0, e
++	}
++	if want, ok := d.arrayMeta[host]; ok {
++		h := sha256.New()
++		n, e := io.Copy(h, io.NewSectionReader(f, 0, w.size))
++		if e != nil {
++			return false, n, e
++		}
++		if n != w.size || [32]byte(h.Sum(nil)) != want {
++			return false, n, fmt.Errorf("%w: array metadata %s changed", errTreeHostChanged, w.host)
++		}
++		return false, n, nil
++	}
++	var n *arrayNode
++	var cell []int64
++	for parent := filepath.Dir(host); ; parent = filepath.Dir(parent) {
++		if a := d.arrayNodes[parent]; a != nil && !a.group {
++			if a.opaque == "" && a.chain.ab.shard != nil {
++				rel, e := filepath.Rel(parent, host)
++				if e != nil {
++					return false, 0, e
++				}
++				if c, ok := a.cellOf(filepath.ToSlash(rel)); ok {
++					n, cell = a, c
++				}
++			}
++			break
++		}
++		if parent == d.arrayRoot || parent == filepath.Dir(parent) {
++			break
++		}
++	}
++	if n == nil {
++		return false, 0, nil
++	}
++	src := &arraySyncSource{f: f, n: w.size}
++	cuts := arrayShardCutsSource(n, cell, src)
++	if cuts == nil {
++		return false, src.read, nil
++	}
++	var out []FileTreePiece
++	at := int64(0)
++	buf := make([]byte, cdcMaxChunkSize)
++	ends := append(slices.Clone(cuts), w.size)
++	for _, end := range ends {
++		if end <= at || end > w.size {
++			continue
++		}
++		r := io.NewSectionReader(f, at, end-at)
++		valid := 0
++		for at < end {
++			if err := context.Cause(d.ctx); err != nil {
++				return false, src.read, err
++			}
++			want := int(min(end-at, int64(len(buf))))
++			if valid < want {
++				if _, err := io.ReadFull(r, buf[valid:want]); err != nil {
++					return false, src.read, err
++				}
++			}
++			size := findCDCBoundary(buf[:want])
++			p := buf[:size:size]
++			if volIsZero(p) {
++				if k := len(out); k > 0 && out[k-1].SHA256 == "" {
++					out[k-1].Length += int64(size)
++				} else {
++					out = append(out, FileTreePiece{Length: int64(size)})
++				}
++			} else {
++				sum := sha256.Sum256(p)
++				d.add(treeChunk{sum, bytes.Clone(p)}, treePlace{w.host, at, size})
++				out = append(out, FileTreePiece{SHA256: hex.EncodeToString(sum[:]), Length: int64(size)})
++			}
++			valid = copy(buf, buf[size:want])
++			at += int64(size)
++		}
++	}
++	w.pieces, w.arrayExact, w.read = out, true, w.size
++	return true, src.read, nil
++}
++
+ // ArrayImportFrom makes the objects below a prefix into a new tree, by reference: no byte is copied.
+ func (s *Store) ArrayImportFrom(ctx context.Context, id string, from ComposeSource, at string) (ArrayCommit, error) {
+ 	if from.Bucket == "" || from.Key != "" || from.Tree != "" || from.Volume != "" || from.Snapshot != "" {
+@@ -303868,7 +304034,7 @@
+ 			return
+ 		}
+ 		if isOnline {
+-			res, err := syncTreeTo(treeSyncConfig{Peer: cfg, Dir: arg[0], Tree: *treeFlag, Path: *pathFlag, Workers: *workers})
++			res, err := syncTreeTo(treeSyncConfig{Peer: cfg, Dir: arg[0], Tree: *treeFlag, Path: *pathFlag, Workers: *workers, Array: true, Expect: *expect, Keep: *keep})
+ 			arrayFail(err)
+ 			b, _ := json.MarshalIndent(res, "", "  ")
+ 			fmt.Println(string(b))

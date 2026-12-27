@@ -1,0 +1,38 @@
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/raw-3
+    regression_test.go:387: actual raw-3 total_pages=4 selected=[0] siblings=2 naive_single_path_hashes=2 raw_proof_bytes=65612 fill_eliding_wire=65612 spool_write=0 wall=491.402µs
+    regression_test.go:387: actual raw-3 total_pages=4 selected=[0 1 2 3] siblings=0 naive_single_path_hashes=8 raw_proof_bytes=262158 fill_eliding_wire=131086 spool_write=0 wall=786.888µs
+    regression_test.go:387: actual raw-3 total_pages=4 selected=[1 2 3] siblings=1 naive_single_path_hashes=6 raw_proof_bytes=196654 fill_eliding_wire=65582 spool_write=0 wall=1.175023ms
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/raw-5
+    regression_test.go:387: actual raw-5 total_pages=7 selected=[0] siblings=3 naive_single_path_hashes=3 raw_proof_bytes=65646 fill_eliding_wire=65646 spool_write=0 wall=1.204037ms
+    regression_test.go:387: actual raw-5 total_pages=7 selected=[0 1 2 6] siblings=3 naive_single_path_hashes=12 raw_proof_bytes=262260 fill_eliding_wire=131188 spool_write=0 wall=1.306562ms
+    regression_test.go:387: actual raw-5 total_pages=7 selected=[1 3 6] siblings=4 naive_single_path_hashes=9 raw_proof_bytes=196756 fill_eliding_wire=65684 spool_write=0 wall=2.052949ms
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/huge-raw3
+    regression_test.go:387: actual huge-raw3 total_pages=1572864 selected=[0] siblings=21 naive_single_path_hashes=21 raw_proof_bytes=66279 fill_eliding_wire=66279 spool_write=0 wall=1.48456ms
+    regression_test.go:387: actual huge-raw3 total_pages=1572864 selected=[0 1 2 1572863] siblings=39 naive_single_path_hashes=84 raw_proof_bytes=263545 fill_eliding_wire=132473 spool_write=0 wall=1.648558ms
+    regression_test.go:387: actual huge-raw3 total_pages=1572864 selected=[393216 786432 1572863] siblings=58 naive_single_path_hashes=63 raw_proof_bytes=198712 fill_eliding_wire=67640 spool_write=0 wall=1.015513ms
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/plain
+    regression_test.go:387: actual plain total_pages=21 selected=[0] siblings=5 naive_single_path_hashes=5 raw_proof_bytes=65714 fill_eliding_wire=65714 spool_write=0 wall=47.049785ms
+    regression_test.go:387: actual plain total_pages=21 selected=[0 1 2 20] siblings=7 naive_single_path_hashes=20 raw_proof_bytes=262396 fill_eliding_wire=262396 spool_write=0 wall=48.277428ms
+    regression_test.go:387: actual plain total_pages=21 selected=[5 10 20] siblings=10 naive_single_path_hashes=15 raw_proof_bytes=196960 fill_eliding_wire=196960 spool_write=0 wall=47.175024ms
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/sharded
+    regression_test.go:387: actual sharded total_pages=21 selected=[0] siblings=5 naive_single_path_hashes=5 raw_proof_bytes=65714 fill_eliding_wire=65714 spool_write=0 wall=34.344619ms
+    regression_test.go:387: actual sharded total_pages=21 selected=[0 1 2 20] siblings=7 naive_single_path_hashes=20 raw_proof_bytes=262396 fill_eliding_wire=262396 spool_write=0 wall=33.82422ms
+    regression_test.go:387: actual sharded total_pages=21 selected=[5 10 20] siblings=10 naive_single_path_hashes=15 raw_proof_bytes=196960 fill_eliding_wire=196960 spool_write=0 wall=27.935912ms
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/scalar
+    regression_test.go:387: actual scalar total_pages=1 selected=[0] siblings=0 naive_single_path_hashes=0 raw_proof_bytes=65544 fill_eliding_wire=65544 spool_write=0 wall=496.749µs
+    regression_test.go:387: actual scalar total_pages=1 selected=[0] siblings=0 naive_single_path_hashes=0 raw_proof_bytes=65544 fill_eliding_wire=65544 spool_write=0 wall=274.154µs
+    regression_test.go:387: actual scalar total_pages=1 selected=[0] siblings=0 naive_single_path_hashes=0 raw_proof_bytes=65544 fill_eliding_wire=65544 spool_write=0 wall=440.665µs
+=== RUN   TestBacklogNativeStreamingMerkleMultiproof2215/dense-spill
+    regression_test.go:387: actual dense-spill total_pages=128 selected=[0] siblings=7 naive_single_path_hashes=7 raw_proof_bytes=65782 fill_eliding_wire=65782 spool_write=16252928 wall=82.326832ms
+    regression_test.go:387: actual dense-spill total_pages=128 selected=[0 1 2 127] siblings=11 naive_single_path_hashes=28 raw_proof_bytes=262532 fill_eliding_wire=262532 spool_write=16252928 wall=78.498825ms
+    regression_test.go:387: actual dense-spill total_pages=128 selected=[32 64 127] siblings=16 naive_single_path_hashes=21 raw_proof_bytes=197164 fill_eliding_wire=197164 spool_write=16252928 wall=91.325644ms
+--- PASS: TestBacklogNativeStreamingMerkleMultiproof2215 (0.58s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/raw-3 (0.00s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/raw-5 (0.00s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/huge-raw3 (0.00s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/plain (0.14s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/sharded (0.10s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/scalar (0.00s)
+    --- PASS: TestBacklogNativeStreamingMerkleMultiproof2215/dense-spill (0.25s)
+PASS

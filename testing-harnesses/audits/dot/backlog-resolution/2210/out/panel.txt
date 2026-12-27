@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeSignedArrayPieceExchange2210
+=== RUN   TestBacklogNativeSignedArrayPieceExchange2210/t5
+    ref_2210_test.go:202: actual signed array exact label=t5 target=3785105 changed=3785105 pieces=162 unique_source_places=162 inline=1152 missing_chunks=18 uploaded_logical=44501 chunk_wire=47172 compressed_apply_wire=15182 total_measured_wire=62354 native_growth=55307 wall=20.063288ms
+=== RUN   TestBacklogNativeSignedArrayPieceExchange2210/weather
+    ref_2210_test.go:202: actual signed array exact label=weather target=1022643 changed=1022643 pieces=885 unique_source_places=884 inline=1176 missing_chunks=184 uploaded_logical=58635 chunk_wire=83089 compressed_apply_wire=72716 total_measured_wire=155805 native_growth=108458 wall=40.011156ms
+--- PASS: TestBacklogNativeSignedArrayPieceExchange2210 (1.61s)
+    --- PASS: TestBacklogNativeSignedArrayPieceExchange2210/t5 (0.26s)
+    --- PASS: TestBacklogNativeSignedArrayPieceExchange2210/weather (1.35s)
+PASS

@@ -1,0 +1,24 @@
+=== RUN   TestBacklogGo127HeaderGeometry2206
+=== RUN   TestBacklogGo127HeaderGeometry2206/zs-base223-zeros3.go
+    regression_test.go:191: actual Go1.27 header source=/tmp/zs-base223/zeros3.go bytes=10674338 sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84 raw=3268630 dyn=158 fixed=1 stored=0 >32767=3 max_tokens=47365 old_go_exact=152 wide_go_exact=154 old_any_exact=152 newly_go=2 dynamic_header_bits=96417 explicit_meta=12605 potential_added_meta_savings=139
+=== RUN   TestBacklogGo127HeaderGeometry2206/zs-base219-zeros3.go
+    regression_test.go:191: actual Go1.27 header source=/tmp/zs-base219/zeros3.go bytes=10421146 sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 raw=3194924 dyn=147 fixed=1 stored=0 >32767=4 max_tokens=95154 old_go_exact=139 wide_go_exact=141 old_any_exact=139 newly_go=2 dynamic_header_bits=89700 explicit_meta=11727 potential_added_meta_savings=136
+=== RUN   TestBacklogGo127HeaderGeometry2206/bin-go
+    regression_test.go:191: actual Go1.27 header source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=17142188 sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 raw=7128836 dyn=222 fixed=1 stored=1 >32767=47 max_tokens=141612 old_go_exact=172 wide_go_exact=199 old_any_exact=178 newly_go=27 dynamic_header_bits=180326 explicit_meta=23466 potential_added_meta_savings=1867
+=== RUN   TestBacklogGo127HeaderGeometry2206/linux_amd64-compile
+    regression_test.go:191: actual Go1.27 header source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/pkg/tool/linux_amd64/compile bytes=20971520 sha=44f05a74e2639ef0dd2ed8b40230d9e443ceaebff7a8ae06f1493b91dbc90bc7 raw=8246793 dyn=288 fixed=1 stored=0 >32767=53 max_tokens=96195 old_go_exact=234 wide_go_exact=269 old_any_exact=240 newly_go=35 dynamic_header_bits=238689 explicit_meta=31006 potential_added_meta_savings=2725
+=== RUN   TestBacklogGo127HeaderGeometry2206/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    regression_test.go:191: actual Go1.27 header source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar bytes=5843968 sha=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 raw=2853667 dyn=86 fixed=1 stored=1 >32767=23 max_tokens=76521 old_go_exact=62 wide_go_exact=83 old_any_exact=67 newly_go=21 dynamic_header_bits=72642 explicit_meta=9439 potential_added_meta_savings=1427
+=== RUN   TestBacklogGo127HeaderGeometry2206/2117-actual.h5
+    regression_test.go:191: actual Go1.27 header source=/tmp/zs-resume/studies/2117/actual.h5 bytes=917417 sha=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 raw=819987 dyn=4 fixed=1 stored=8 >32767=4 max_tokens=119898 old_go_exact=0 wide_go_exact=3 old_any_exact=1 newly_go=3 dynamic_header_bits=3365 explicit_meta=438 potential_added_meta_savings=193
+=== RUN   TestBacklogGo127HeaderGeometry2206/sdists-zarr-3.5.0.tar.gz
+    regression_test.go:191: actual Go1.27 header source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz bytes=1040884 sha=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 raw=1040966 dyn=0 fixed=1 stored=16 >32767=0 max_tokens=0 old_go_exact=0 wide_go_exact=0 old_any_exact=0 newly_go=0 dynamic_header_bits=0 explicit_meta=0 potential_added_meta_savings=0
+--- PASS: TestBacklogGo127HeaderGeometry2206 (4.18s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/zs-base223-zeros3.go (1.40s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/zs-base219-zeros3.go (0.33s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/bin-go (0.64s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/linux_amd64-compile (1.58s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (0.20s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/2117-actual.h5 (0.02s)
+    --- PASS: TestBacklogGo127HeaderGeometry2206/sdists-zarr-3.5.0.tar.gz (0.01s)
+PASS
