@@ -1,0 +1,54 @@
+=== RUN   TestBacklogNativeCFrameCuts2506
+=== RUN   TestBacklogNativeCFrameCuts2506/map
+    regression_test.go:141: actual map stock=77/77 native=106/106 unmatched=286059 -> 109402
+=== RUN   TestBacklogNativeCFrameCuts2506/point
+    regression_test.go:141: actual point stock=75/76 native=189/189 unmatched=267948 -> 71193
+=== RUN   TestBacklogNativeCFrameCuts2506/lz4
+    regression_test.go:141: actual lz4 stock=106/107 native=143/143 unmatched=372652 -> 169873
+    regression_test.go:177: actual multipart reopened canonical=143
+=== RUN   TestBacklogNativeCFrameCuts2506/fashion-bitshuffle
+    regression_test.go:141: actual fashion-bitshuffle stock=87/86 native=159/159 unmatched=150336 -> 58825
+=== RUN   TestBacklogNativeCFrameCuts2506/fashion-edge
+    regression_test.go:141: actual fashion-edge stock=75/75 native=245/246 unmatched=245630 -> 51540
+=== RUN   TestBacklogNativeCFrameCuts2506/sift-bitshuffle
+    regression_test.go:141: actual sift-bitshuffle stock=26/26 native=86/86 unmatched=56599 -> 47406
+=== RUN   TestBacklogNativeCFrameCuts2506/sift-edge
+    regression_test.go:141: actual sift-edge stock=47/47 native=170/170 unmatched=136646 -> 64353
+=== RUN   TestBacklogNativeCFrameCuts2506/fashion-blosclz-multiedit
+    regression_test.go:141: actual fashion-blosclz-multiedit stock=76/76 native=205/206 unmatched=290935 -> 125975
+=== RUN   TestBacklogNativeCFrameCuts2506/sift-zlib-multiedit
+    regression_test.go:141: actual sift-zlib-multiedit stock=25/25 native=69/70 unmatched=140064 -> 80644
+--- PASS: TestBacklogNativeCFrameCuts2506 (2.54s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/map (0.20s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/point (0.20s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/lz4 (0.29s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/fashion-bitshuffle (0.19s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/fashion-edge (0.17s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/sift-bitshuffle (0.10s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/sift-edge (0.19s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/fashion-blosclz-multiedit (0.96s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/sift-zlib-multiedit (0.07s)
+=== RUN   TestBacklogNativeVariableCFrame2514
+=== RUN   TestBacklogNativeVariableCFrame2514/object
+    regression_test.go:280: actual variable=object stock=119/119 actual=119/119 unmatched=244803→244803
+=== RUN   TestBacklogNativeVariableCFrame2514/batch8
+    regression_test.go:280: actual variable=batch8 stock=58/58 actual=141/141 unmatched=155863→53748
+=== RUN   TestBacklogNativeVariableCFrame2514/batch32
+    regression_test.go:280: actual variable=batch32 stock=41/41 actual=120/120 unmatched=235258→67877
+=== RUN   TestBacklogNativeVariableCFrame2514/batch128
+    regression_test.go:280: actual variable=batch128 stock=35/36 actual=89/90 unmatched=470915→113427
+=== RUN   TestBacklogNativeVariableCFrame2514/labels-lz4
+    regression_test.go:280: actual variable=labels-lz4 stock=49/49 actual=103/103 unmatched=527851→223189
+=== RUN   TestBacklogNativeVariableCFrame2514/go-zstd
+    regression_test.go:280: actual variable=go-zstd stock=21/21 actual=42/41 unmatched=228163→53584
+=== RUN   TestBacklogNativeVariableCFrame2514/parquet-arrow
+    regression_test.go:280: actual variable=parquet-arrow stock=9/9 actual=24/23 unmatched=274438→102570
+--- PASS: TestBacklogNativeVariableCFrame2514 (1.00s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/object (0.25s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/batch8 (0.13s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/batch32 (0.11s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/batch128 (0.11s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/labels-lz4 (0.32s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/go-zstd (0.05s)
+    --- PASS: TestBacklogNativeVariableCFrame2514/parquet-arrow (0.04s)
+PASS

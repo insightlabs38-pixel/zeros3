@@ -1,0 +1,150 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -286249,6 +286249,91 @@
+ 	Plan string `json:"plan_sha256"`
+ }
+ 
++// A domain-only run needs no externally prepared plan. Derive the declaration from the
++// exact captured metadata, and publish its sealed bytes with the existing staging
++// marker before doing any body restoration. A retry never adopts a newer generation.
++const recoveryAutoPlan = "PLAN.json"
++
++func runProtectedRecovery(ctx context.Context, dest, set string, o recoveryOptions) (RecoveryCheck, error) {
++	if len(o.Domains) == 0 || len(o.Archives) != 0 {
++		return RecoveryCheck{}, recErr("automatic recovery needs only its source domains")
++	}
++	dest, e := filepath.Abs(dest)
++	if e != nil {
++		return RecoveryCheck{}, e
++	}
++	if _, e = os.Lstat(dest); !os.IsNotExist(e) {
++		return RecoveryCheck{}, recErr("%s exists", dest)
++	}
++	stage := dest + recoveryStageExt
++	plan := filepath.Join(stage, recoveryAutoPlan)
++	if fi, e := os.Lstat(stage); e == nil {
++		if !fi.IsDir() {
++			return RecoveryCheck{}, recErr("%s is not a recovery directory", stage)
++		}
++		p, e := readRecoveryPlan(plan)
++		if e != nil {
++			return RecoveryCheck{}, recErr("automatic recovery cannot read its saved plan; an existing manual recovery needs its original -plan: %v", e)
++		}
++		b, e := os.ReadFile(filepath.Join(stage, recoveryMarker))
++		var m recoveryMark
++		if e != nil || json.Unmarshal(b, &m) != nil || m.Plan != p.Sum || p.ProtectedOrigin == nil || (set != "" && p.ProtectedOrigin.Set != set) {
++			return RecoveryCheck{}, recErr("saved automatic recovery plan disagrees with its staging identity or source set")
++		}
++	} else if !os.IsNotExist(e) {
++		return RecoveryCheck{}, e
++	} else {
++		p, e := makeProtectedRecoveryPlan(ctx, o.Domains, set)
++		if e != nil {
++			return RecoveryCheck{}, e
++		}
++		b, e := p.seal()
++		if e != nil {
++			return RecoveryCheck{}, e
++		}
++		if e = ctx.Err(); e != nil {
++			return RecoveryCheck{}, e
++		}
++		parent := filepath.Dir(stage)
++		if e = os.MkdirAll(parent, 0755); e != nil {
++			return RecoveryCheck{}, e
++		}
++		tmp, e := os.MkdirTemp(parent, ".zeros3-recovery-plan-")
++		if e != nil {
++			return RecoveryCheck{}, e
++		}
++		defer os.RemoveAll(tmp)
++		if e = writeFileDurable(tmp, filepath.Join(tmp, recoveryAutoPlan), append(b, '\n')); e != nil {
++			return RecoveryCheck{}, e
++		}
++		m, e := json.Marshal(recoveryMark{p.Sum})
++		if e != nil {
++			return RecoveryCheck{}, e
++		}
++		if e = writeFileDurable(tmp, filepath.Join(tmp, recoveryMarker), m); e != nil {
++			return RecoveryCheck{}, e
++		}
++		if e = syncDir(tmp); e != nil {
++			return RecoveryCheck{}, e
++		}
++		fireTestHook("recovery-auto-before-publish")
++		if _, e = os.Lstat(stage); !os.IsNotExist(e) {
++			return RecoveryCheck{}, recErr("%s exists", stage)
++		}
++		if e = ctx.Err(); e != nil {
++			return RecoveryCheck{}, e
++		}
++		if e = os.Rename(tmp, stage); e != nil {
++			return RecoveryCheck{}, e
++		}
++		if e = syncDir(parent); e != nil {
++			return RecoveryCheck{}, e
++		}
++		fireTestHook("recovery-auto-published")
++	}
++	return runRecovery(plan, dest, o)
++}
++
+ // runRecovery restores the plan's store into dest, which must not exist.
+ func runRecovery(planFile, dest string, o recoveryOptions) (c RecoveryCheck, err error) {
+ 	start := time.Now()
+@@ -286505,7 +286590,10 @@
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+   plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN
+-  plan-protected -domain DIR ... [-set ID] -out PLAN   derive metadata-only plan; never certifies bodies   read the store (also while it is served) and which roots the archives,
++  plan-protected -domain DIR ... [-set ID] -out PLAN   derive metadata-only plan; never certifies bodies
++  run -store NEW -domain DIR ... [-set ID] [-protect-domain DIR ...] [-unprotected]
++         derive and durably stage the exact protected plan automatically, then restore and verify it.
++         The explicit plan command reads the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+@@ -286530,12 +286618,12 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
+-	set := f.String("set", "", "protected generation set for plan-protected")
++	set := f.String("set", "", "protected generation set for plan-protected or automatic domain recovery")
+ 	var domains, protect stringsFlag
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
+-	if *set != "" && args[0] != "plan-protected" {
++	if *set != "" && args[0] != "plan-protected" && !(args[0] == "run" && *plan == "") {
+ 		usage()
+ 	}
+ 	switch args[0] {
+@@ -286572,12 +286660,24 @@
+ 			Origin *RecoveryProtectedOrigin `json:"protected_origin"`
+ 		}{p.Sum, len(p.Roots), p.ProtectedOrigin})
+ 	case "run":
+-		if *plan == "" || *dir == "" {
++		if *dir == "" {
+ 			usage()
+ 		}
+-		c, err := runRecovery(*plan, *dir, recoveryOptions{Archives: f.Args(), Domains: domains, Protect: protect, Unprotected: *unprotected})
+-		volPrint(c)
+-		fail(err)
++		o := recoveryOptions{Archives: f.Args(), Domains: domains, Protect: protect, Unprotected: *unprotected}
++		if *plan == "" {
++			if len(domains) == 0 || f.NArg() > 0 || *out != "" {
++				usage()
++			}
++			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
++			defer stop()
++			c, e := runProtectedRecovery(ctx, *dir, *set, o)
++			volPrint(c)
++			fail(e)
++		} else {
++			c, e := runRecovery(*plan, *dir, o)
++			volPrint(c)
++			fail(e)
++		}
+ 	case "discard":
+ 		if *dir == "" || *plan != "" || f.NArg() > 0 {
+ 			usage()

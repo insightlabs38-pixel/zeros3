@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -922,6 +922,7 @@
+ 	places    []pqCut           // ascending; those a chunk went past are dropped
+ 	cfEnd     int64             // physical data end
+ 	cfSeen    bool              // the header cut has been discovered
++	cfVL      bool              // genuine contiguous variable-length-block frame header
+ 	cuts      int64             // format cuts made
+ 	keep      bool              // note each format cut in at
+ 	at        []int64
+@@ -1003,6 +1004,7 @@
+ 					return
+ 				}
+ 				w.state, w.next, w.cfEnd = pqCFrame, h, end
++				w.cfVL = hdr[25] == 0xd3
+ 				continue
+ 			}
+ 			if len(hdr) < 4 || string(hdr[:4]) != "PAR1" {
+@@ -1018,7 +1020,7 @@
+ 				wait()
+ 				return
+ 			}
+-			n, ok := cframePhysicalChunk(hdr, w.cfEnd-w.next)
++			n, ok := cframePhysicalChunk(hdr, w.cfEnd-w.next, w.cfVL)
+ 			if !ok {
+ 				w.state = pqDone
+ 				return
+@@ -1121,7 +1123,7 @@
+ // header only. The declared size is a routing bound, never authority over
+ // the actual input length. Small files remain ordinary CDC.
+ func cframePhysicalStart(h []byte) (int64, int64, bool) {
+-	if len(h) < 47 || h[0] != 0x9e || h[1] != 0xa8 || string(h[2:10]) != "b2frame\x00" || h[10] != 0xd2 || h[15] != 0xcf || h[24] != 0xa4 || h[25] != 0x12 || h[26] != 0 || h[29] != 0xd3 || h[38] != 0xd3 {
++	if len(h) < 47 || h[0] != 0x9e || h[1] != 0xa8 || string(h[2:10]) != "b2frame\x00" || h[10] != 0xd2 || h[15] != 0xcf || h[24] != 0xa4 || (h[25] != 0x12 && h[25] != 0xd3) || h[26] != 0 || h[29] != 0xd3 || h[38] != 0xd3 {
+ 		return 0, 0, false
+ 	}
+ 	start := uint64(binary.BigEndian.Uint32(h[11:15]))
+@@ -1132,12 +1134,26 @@
+ 	return int64(start), int64(start + data), true
+ }
+ 
+-func cframePhysicalChunk(h []byte, remaining int64) (int64, bool) {
+-	if len(h) < 32 || h[0] != 5 || h[2]&5 != 5 || h[31]&8 != 0 || binary.LittleEndian.Uint32(h[4:8]) == 0 {
++func cframePhysicalChunk(h []byte, remaining int64, variable bool) (int64, bool) {
++	if len(h) < 32 || h[2]&5 != 5 || h[31]&8 != 0 || binary.LittleEndian.Uint32(h[4:8]) == 0 {
+ 		return 0, false
+ 	}
+ 	n := int64(binary.LittleEndian.Uint32(h[12:16]))
+-	return n, n >= 32 && n <= remaining
++	if n < 32 || n > remaining {
++		return 0, false
++	}
++	if variable {
++		// Only the observed v6 variable-block header. Its blocksize field is a
++		// count, not bytes. Each block needs a table entry and decoded-size prefix;
++		// no claim about the logical contents or validation of the whole table.
++		count := int64(binary.LittleEndian.Uint32(h[8:12]))
++		if h[0] != 6 || h[30] != 1 || count <= 0 || count > (n-32)/8 {
++			return 0, false
++		}
++	} else if h[0] != 5 {
++		return 0, false
++	}
++	return n, true
+ }
+ 
+ // pqHeaderLike returns the first offset in b at which a PageHeader of a data or
+@@ -159348,7 +159364,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6c759abbbb00b823d483e38930a5fa2e1159cdcdea0d3dba1b3c893ca9a80697"
++const rgProducerSource = "a811e249c4e3ae76cf6a5d9800874a815b7bdf78be6521a4a23b3d47471e3973"
+ 
+ // END rgProducerSource
+ 
