@@ -1,0 +1,12 @@
+=== RUN   TestBacklogExactCorpusOccurrence2086
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=0 old=true cpu=53937000 wall=49707274 alloc=13497088
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=0 old=false cpu=2071000 wall=2064678 alloc=798728
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=1 old=false cpu=3380000 wall=2083888 alloc=798184
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=1 old=true cpu=34773000 wall=32884236 alloc=13494640
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=2 old=true cpu=41733000 wall=38182071 alloc=13500448
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=2 old=false cpu=1754000 wall=1752667 alloc=802232
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=3 old=false cpu=1479000 wall=1477132 alloc=807496
+    regression_test.go:208: actual late proof samples=9002 pages=7 pair=3 old=true cpu=31988000 wall=29992843 alloc=13503936
+    regression_test.go:226: actual repeated proof pages/lines 0/1 6/515; native corpus 9002 records 7 pages
+--- PASS: TestBacklogExactCorpusOccurrence2086 (2.21s)
+PASS
