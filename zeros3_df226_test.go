@@ -8,6 +8,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"math/rand"
@@ -117,7 +118,11 @@ func (k *df226Consumer) untilDone(rnd *rand.Rand) int {
 	k.t.Helper()
 	cuts := 0
 	for {
-		_, err := k.run(int64(1 + rnd.Intn(12)))
+		at := int64(1 + rnd.Intn(12))
+		if cuts >= 24 {
+			at = 0 // enough: the rest in one run
+		}
+		_, err := k.run(at)
 		if err == nil {
 			return cuts
 		}
@@ -552,9 +557,14 @@ func TestDF226Proofs(t *testing.T) {
 	mustOK(t, err)
 	blocks, _, _, _, _, err := streamFrames(idx, cat.chain(seg.Base), -1)
 	mustOK(t, err)
+	var ended StreamPoint // the segment's end, as a receipt taken before it was closed proves it: frames, then bytes
 	for _, b := range blocks {
 		if b.frame && b.off+b.size < seg.Size && mid.Offset == 0 {
 			mid = StreamPoint{Offset: seg.Base + b.off + b.size, Proof: StreamProof{seg.Base, b.off + b.size, fmt.Sprintf("%x", b.link), streamEmptySum}}
+		}
+		if b.frame && b.off+b.size < seg.Size {
+			sum := sha256.Sum256(data[seg.Base+b.off+b.size : seg.Base+seg.Size])
+			ended = StreamPoint{Offset: seg.Base + seg.Size, Proof: StreamProof{seg.Base, b.off + b.size, fmt.Sprintf("%x", b.link), fmt.Sprintf("%x", sum)}}
 		}
 	}
 	tail := l.consumer("p", "")
@@ -563,7 +573,7 @@ func TestDF226Proofs(t *testing.T) {
 	half := len(data) / 2
 	more := append(slices226(data), df177Lines(rand.New(rand.NewSource(22)), 3000)...)
 	l.add("p", more[len(data):], cfg)
-	points := map[string]StreamPoint{"frame": mid, "row": df226Point(t, l.client("p"), seg.Base+seg.Size), "tail": tail.receipt().StreamPoint}
+	points := map[string]StreamPoint{"frame": mid, "row": df226Point(t, l.client("p"), seg.Base+seg.Size), "tail": tail.receipt().StreamPoint, "ended": ended}
 	p := func(v int64) *int64 { return &v }
 	for name, pt := range points {
 		if pt.Offset == 0 {

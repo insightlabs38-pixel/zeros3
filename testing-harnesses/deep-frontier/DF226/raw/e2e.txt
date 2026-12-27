@@ -1,0 +1,20 @@
+# DF226 command line against a zeros3 serve process (loopback), engine e8ac3ff7f7034a813b35c2800a1ea04fda2337de; workload: code/gitlog.sh lines 1-40000, then 40001-75000
+create bucket: 200
+$ zeros3 stream append -match RE -time-format unix part1 s3://logs/git
+s3://logs/git ends at 2322502
+$ zeros3 stream consume -consumer idx -o out.log -hold 24h s3://logs/git
+{'from': 0, 'proven': 'start', 'written_bytes': 2322502, 'acks': 1, 'hold': 'consumer/idx/until/20261228T074727Z'} offset 2322502 exactly-once-file
+$ zeros3 stream append part2 s3://logs/git
+s3://logs/git ends at 4445555
+$ zeros3 stream consumers s3://logs/git
+{'name': 'idx', 'lag_bytes': 2123053, 'hold': 0, 'until': '2026-12-28T07:47:27Z', 'expired': None} at 2322502
+$ zeros3 stream consume -consumer idx -o out.log s3://logs/git
+{'from': 2322502, 'proven': 'read', 'written_bytes': 2123053, 'acks': 2} offset 4445555 seq 3
+$ cat part1 part2 | cmp - out.log
+equal: 4445555 bytes
+$ zeros3 stream consume -consumer other -series nobody -no-commit s3://logs/git (selects nothing, to stdout)
+{'from': 0, 'written_bytes': 0} offset 4445555 at-least-once
+$ zeros3 stream release idx s3://logs/git
+released "idx": 1 holds
+$ zeros3 stream consumers s3://logs/git
+null

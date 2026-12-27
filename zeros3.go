@@ -157509,7 +157509,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "e3f7432dfd9ae71800761d3ad821609a610e8566e5e1d2b1427a504f7fbc3fb3"
+const rgProducerSource = "d6ab421f5cefae2d02f8d3644024c4ee4cc837afec97ec5217b63ca214ba289f"
 
 // END rgProducerSource
 
@@ -237571,7 +237571,7 @@ func (c *streamClient) plan(ctx context.Context, cat *streamCatalog, pin *stream
 			if pin != nil && (s.Base < pin.Start || s.Base+s.Size > pin.End) {
 				continue
 			}
-			if q.After != nil && s.Base+s.Size <= *q.After || q.Until > 0 && s.Base >= q.Until {
+			if q.After != nil && s.Base+s.Size <= *q.After && !q.check.in(s.Base) || q.Until > 0 && s.Base >= q.Until {
 				continue
 			}
 			if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) && !q.check.in(s.Base) {
@@ -239063,7 +239063,7 @@ func (c *streamClient) consumers(ctx context.Context) ([]StreamConsumer, error) 
 			e.Hold, e.Until, e.Expired = &p.Start, until.Format(time.RFC3339), c.expired(p)
 		}
 	}
-	var out []StreamConsumer
+	out := []StreamConsumer{}
 	for _, e := range byName {
 		out = append(out, *e)
 	}
