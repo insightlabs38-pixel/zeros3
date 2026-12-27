@@ -191259,7 +191259,8 @@ const (
 // written over the same inode, fsynced, and every written slice read back to its
 // digest: durable. A slice that proves itself is never written, so a crash or a failed write leaves at most the damage
 // that was there, and readers that hold the file see the repaired bytes. It returns the slices and bytes written;
-// errProtNotInPlace when the caller must stage (digests unknown, too much damage, the file cannot be written).
+// errProtNotInPlace when the caller must stage (digests unknown, too much damage, the file cannot be written, a write,
+// fsync or read back fails: the staged copy goes elsewhere on the device).
 func protMendInPlace(r *protReader, path string, lock func() (func(), error)) (int, int64, error) {
 	for j := range r.g.k {
 		if r.sums[j] == nil && r.g.colBytes(j) > 0 {
@@ -191325,19 +191326,19 @@ func protMendInPlace(r *protReader, path string, lock func() (func(), error)) (i
 	for _, at := range slots {
 		lo, _ := r.g.span(at[0], at[1])
 		if _, err := f.WriteAt(v.fix[at], int64(at[0])*r.g.colLen()+lo); err != nil {
-			return 0, written, fmt.Errorf("protect: writing a repaired slice: %w", err)
+			return 0, written, fmt.Errorf("%w: writing a repaired slice: %v", errProtNotInPlace, err)
 		}
 		written += int64(len(v.fix[at]))
 		fireTestHook(hookMendPackWritten)
 	}
 	if err := f.Sync(); err != nil {
-		return 0, written, fmt.Errorf("protect: syncing the repaired pack: %w", err)
+		return 0, written, fmt.Errorf("%w: syncing the repaired pack: %v", errProtNotInPlace, err)
 	}
 	b := make([]byte, r.g.slice)
 	for _, at := range slots {
 		lo, hi := r.g.span(at[0], at[1])
 		if _, err := f.ReadAt(b[:hi-lo], int64(at[0])*r.g.colLen()+lo); err != nil || sha256.Sum256(b[:hi-lo]) != r.sums[at[0]][at[1]] {
-			return 0, written, cmp.Or(err, errors.New("protect: a repaired slice does not read back"))
+			return 0, written, fmt.Errorf("%w: a repaired slice does not read back (%v)", errProtNotInPlace, err)
 		}
 	}
 	r.rebuilt += written

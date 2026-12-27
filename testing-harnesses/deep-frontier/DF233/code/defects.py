@@ -6,7 +6,7 @@ D = [
  ("in place: written without the whole proof", "		if err == nil && !proof.ok() {\n			err = errProtDamaged\n		}\n	}\n	if err != nil {\n		if errors.Is(err, errProtNotInPlace) {",
   "		if false {\n			err = errProtDamaged\n		}\n	}\n	if err != nil {\n		if errors.Is(err, errProtNotInPlace) {"),
  ("in place: sound slices written too", "			if err == nil && sha256.Sum256(b) == v.r.sums[j][at[1]] {", "			if false && err == nil && sha256.Sum256(b) == v.r.sums[j][at[1]] {"),
- ("in place: written slices not read back", "			return 0, written, cmp.Or(err, errors.New(\"protect: a repaired slice does not read back\"))", "			_ = written"),
+ ("in place: written slices not read back", "		if _, err := f.ReadAt(b[:hi-lo], int64(at[0])*r.g.colLen()+lo); err != nil || sha256.Sum256(b[:hi-lo]) != r.sums[at[0]][at[1]] {", "		if _, err := f.ReadAt(b[:hi-lo], int64(at[0])*r.g.colLen()+lo); false && (err != nil || sha256.Sum256(b[:hi-lo]) != r.sums[at[0]][at[1]]) {"),
  ("in place: no hold and no inode check", "	unlock, err := lock()\n	if err != nil {\n		return 0, 0, err\n	}\n	defer unlock()\n	if now, err := os.Stat(path); err != nil || !os.SameFile(now, fi) {",
   "	if now, err := os.Stat(path); false && (err != nil || !os.SameFile(now, fi)) {"),
  ("in place: a sound pack reported repaired", "			written, sound = rep.InPlaceBytes, n == 0 && rep.Staged == 0", "			written, sound = rep.InPlaceBytes, n < 0"),
