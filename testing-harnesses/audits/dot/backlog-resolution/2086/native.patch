@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -248673,11 +248673,11 @@
+ 
+ // cpRec is a sample. Its parts name items by pointer while it is in memory, by place in a page's list in the file.
+ type cpRec struct {
+-	id    [32]byte
+-	key   string
+-	parts []cpPart
+-	at    string // canonical: the least path of its items
+-	page  int    // of a generation that was read: its page
++	id         [32]byte
++	key        string
++	parts      []cpPart
++	at         string // canonical: the least path of its items
++	page, line uint32 // exact occurrence in a verified page (line starts at 1)
+ }
+ 
+ type cpPart struct {
+@@ -249341,8 +249341,8 @@
+ 	if err == nil && len(l) != p.Samples {
+ 		err = fmt.Errorf("%w: page %s has %d samples, the head says %d", errCorpus, p.SHA256, len(l), p.Samples)
+ 	}
+-	for _, r := range l {
+-		r.page = i
++	for j, r := range l {
++		r.page, r.line = uint32(i), uint32(j+1)
+ 	}
+ 	return l, err
+ }
+@@ -249411,7 +249411,7 @@
+ 	for i := 0; i < len(r.parts); {
+ 		p := r.parts[i]
+ 		g.mu.Lock()
+-		x := g.spans[cpSpanKey{r.page, p.item}]
++		x := g.spans[cpSpanKey{int(r.page), p.item}]
+ 		if x != nil && (x.hi-x.lo > cpSpanMax || !x.counted && g.held+(x.hi-x.lo) > cpSpansHeld) {
+ 			x = nil
+ 		}
+@@ -250911,7 +250911,7 @@
+ 		if len(l) == 0 {
+ 			continue
+ 		}
+-		g.spansOf(l[0].page, l)
++		g.spansOf(int(l[0].page), l)
+ 		parallelFor(len(l), min(8, maintWorkers()), 64, func(i int) {
+ 			if ctx.Err() != nil {
+ 				return
+@@ -250926,7 +250926,7 @@
+ 				bad("sample %x (%s) has other bytes than its ID", r.id[:8], r.key)
+ 			}
+ 		})
+-		g.dropSpans(l[0].page)
++		g.dropSpans(int(l[0].page))
+ 	}
+ 	if err := ctx.Err(); err != nil {
+ 		return nil, err
+@@ -251069,25 +251069,19 @@
+ 	for _, p := range hit.parts {
+ 		x.Sample.Parts = append(x.Sample.Parts, CorpusIndexRange{p.name, corpusData + p.item.Path, p.off, p.n})
+ 	}
+-	for i := range g.head.Pages {
+-		if g.head.Pages[i].First > hit.at {
+-			break
+-		}
+-		l, err := g.page(i)
++	// page() already checked the selected record's exact occurrence.
++	// Do not rediscover it by an identity shared by repeated samples.
++	x.Page, x.Line = int(hit.page), int(hit.line)
++	if proof {
++		p := &g.head.Pages[x.Page]
++		b, err := treeReadAll(g.rd, p.path(), 1<<30)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if k := slices.IndexFunc(l, func(r *cpRec) bool { return r.id == hit.id && r.key == hit.key && r.at == hit.at }); k >= 0 {
+-			x.Page, x.Line = i, k+1
+-			if proof {
+-				b, err := treeReadAll(g.rd, g.head.Pages[i].path(), 1<<30)
+-				if err != nil {
+-					return nil, err
+-				}
+-				x.HeadText, x.PageText = string(g.raw), string(b)
+-			}
+-			break
++		if sum := sha256.Sum256(b); hex.EncodeToString(sum[:]) != p.SHA256 {
++			return nil, fmt.Errorf("%w: page %s has other bytes", errCorpus, p.SHA256)
+ 		}
++		x.HeadText, x.PageText = string(g.raw), string(b)
+ 	}
+ 	if w != nil {
+ 		tw := tar.NewWriter(w)

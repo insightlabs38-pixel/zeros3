@@ -1,0 +1,204 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -239573,7 +239573,7 @@
+ 
+ 	captureFormat  = "zeros3-capture"
+ 	captureVersion = 1 // of requests and records
+-	captureAPI     = 4 // 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3); 3: no experiment (16zj6)
++	captureAPI     = 5 // 5: explicit historical experiment members; 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3); 3: no experiment (16zj6)
+ 	captureFile    = "capture.json"
+ 	captureMax     = 8 << 20 // bytes of a record or a request
+ 	captureMembers = 256
+@@ -240170,6 +240170,9 @@
+ 		head.Present = true
+ 		return head, nil
+ 	}
++	if req.Experiment != nil && len(req.Experiment.Fixed) != 0 && (req.Of != "" || req.Revert != nil || req.Fork != nil || req.Apply != nil) {
++		return nil, expErr("fixed generations are for an ordinary experiment take")
++	}
+ 	if req.Of != "" {
+ 		return s.captureKeep(&req, cmp.Or(err, fmt.Errorf("%w: series %s exists", errVolumeConflict, req.Series)))
+ 	}
+@@ -240201,7 +240204,41 @@
+ 	if err := captureCheckMembers(rec.Members); err != nil {
+ 		return nil, err
+ 	}
+-	c, err := s.captureCut(rec.Members, false)
++	// An explicit immutable generation is not part of the current-head
++	// cut. Keep it independently until the capsule itself has published.
++	// The remaining members retain the ordinary same-instant semantics.
++	var fixed map[int]*FileTreeReader
++	live := rec.Members
++	var liveIndex []int
++	if req.Experiment != nil && len(req.Experiment.Fixed) != 0 {
++		fixed = make(map[int]*FileTreeReader, len(req.Experiment.Fixed))
++		defer func() {
++			for _, rd := range fixed {
++				rd.Close()
++			}
++		}()
++		live = make([]CaptureMember, 0, len(rec.Members))
++		liveIndex = make([]int, len(rec.Members))
++		for name, gen := range req.Experiment.Fixed {
++			i := slices.IndexFunc(rec.Members, func(m CaptureMember) bool { return m.Name == name })
++			if i < 0 || gen == 0 || rec.Members[i].Kind != "tree" {
++				return nil, expErr("fixed member %q needs an existing nonzero tree generation", name)
++			}
++		}
++		for i, m := range rec.Members {
++			if gen, ok := req.Experiment.Fixed[m.Name]; ok {
++				rd, e := s.FileTreeOpenReader(m.ID, gen)
++				if e != nil {
++					return nil, fmt.Errorf("fixed member %s: %w", m.Name, e)
++				}
++				fixed[i] = rd
++			} else {
++				liveIndex[i] = len(live)
++				live = append(live, m)
++			}
++		}
++	}
++	c, err := s.captureCut(live, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -240234,8 +240271,17 @@
+ 	}()
+ 	for i := range rec.Members {
+ 		m := &rec.Members[i]
+-		if m.Kind == "snapshot" {
+-			if err := s.captureSnapshot(m, c, i); err != nil {
++		if rd := fixed[i]; rd != nil {
++			r := rd.root
++			m.Generation, m.Commitment = r.Gen, hex.EncodeToString(r.commit[:])
++			m.Files, m.Bytes = r.Counts.Files, r.Counts.Bytes
++			// It was explicitly selected, not made by this capture.
++		} else if m.Kind == "snapshot" {
++			at := i
++			if liveIndex != nil {
++				at = liveIndex[i]
++			}
++			if err := s.captureSnapshot(m, c, at); err != nil {
+ 				return nil, fmt.Errorf("member %s: %w", m.Name, err)
+ 			}
+ 			made = append(made, *m)
+@@ -241413,6 +241459,8 @@
+ 		return errors.New("the server does not know workspaces")
+ 	case d.Capture < 4 && x.Experiment != nil:
+ 		return errors.New("the server does not know experiments")
++	case d.Capture < 5 && x.Experiment != nil && len(x.Experiment.Fixed) != 0:
++		return errors.New("the server does not support explicit historical experiment generations")
+ 	}
+ 	var body []byte
+ 	if req != nil {
+@@ -241484,6 +241532,9 @@
+ 		if err = volJSON(body, &req); err == nil {
+ 			err = s.ownCapture(ownScope(r), &req)
+ 		}
++		if err == nil && req.Experiment != nil && len(req.Experiment.Fixed) != 0 && (req.Fork != nil || req.Apply != nil || req.Revert != nil || req.Of != "") {
++			err = expErr("fixed generations are for an ordinary experiment take")
++		}
+ 		if err == nil && (req.Fork != nil || req.Apply != nil) {
+ 			limit := int(min(q.num("limit", false), captureMaxListed))
+ 			if err = q.err; err != nil {
+@@ -251720,8 +251771,9 @@
+ 
+ // ExperimentRequest makes a capture a capsule.
+ type ExperimentRequest struct {
+-	Roles  []ExperimentRole `json:"roles,omitempty"`  // absent: those of the series' newest capsule
+-	Parent string           `json:"parent,omitempty"` // SERIES@N, a capsule this one needs: kept as long as this one is
++	Roles  []ExperimentRole  `json:"roles,omitempty"`  // absent: those of the series' newest capsule
++	Parent string            `json:"parent,omitempty"` // SERIES@N, a capsule this one needs: kept as long as this one is
++	Fixed  map[string]uint64 `json:"fixed,omitempty"`  // this request only: named existing tree generations
+ }
+ 
+ // ExperimentRecord is experiment.json.
+@@ -253132,11 +253184,11 @@
+ const experimentUsage = `usage: zeros3 experiment COMMAND [flags] ...
+ A capsule: the corpus, checkpoint and arrays of a run, captured at one instant (see zeros3 capture), with what each part means
+ apart from its files, kept from retention and deletion as long as the capsule is there.
+-  create -name NAME -role MEMBER=ROLE[,OPTION=VALUE]... [-parent SERIES@N] MEMBER=tree:UUID...   a new series; prints it
++  create -name NAME -role MEMBER=ROLE[,OPTION=VALUE]... [-parent SERIES@N] MEMBER=tree:UUID[@N]...   a new series; prints it
+          ROLE: checkpoint (a complete group, tensors by their row-major digests), corpus (samples of WebDataset tars, lines of JSON,
+          or files; in the order of the list order=PATH or of names; seed=N permutes each epoch; of a corpus that zeros3 corpus built,
+          its root and the plan of split=, shuffle=, seed= and window=), array (Zarr v2 or v3), data (files)
+-  take [-parent SERIES@N] SERIES   the same members at a new instant, with the same roles
++  take [-parent SERIES@N] [-at MEMBER=N]... SERIES   same members/roles; unqualified members at a new instant
+   show [-verify] SERIES[@N]   the record, and of each part whether its record, metadata and data are there; -verify reads all
+   diff SERIES@N SERIES@M      per member: same, layout (files differ, meaning does not) or changed; tensors and samples
+   samples [-epoch E] [-start I] [-n K] [-list] [-out FILE] SERIES@N MEMBER   samples in the order of an epoch, checked
+@@ -253146,6 +253198,32 @@
+ Prune and delete capsules with zeros3 capture prune|delete: a capsule that another names as its parent stays.
+ Where: -endpoint URL (a running server), -store DIR (stopped), or -from FILE, repeated: archives (show, diff, samples, restore).`
+ 
++// expFixed selects an immutable member for this request, without
++// changing the plan of future head-based captures.
++func expFixed(req *ExperimentRequest, name string, gen uint64) error {
++	if name == "" || gen == 0 || req.Fixed[name] != 0 {
++		return expErr("invalid or repeated fixed generation for %q", name)
++	}
++	if req.Fixed == nil {
++		req.Fixed = map[string]uint64{}
++	}
++	req.Fixed[name] = gen
++	return nil
++}
++
++func expMember(x string, req *ExperimentRequest) (CaptureMember, error) {
++	m, err := parseCaptureMember(x)
++	if err != nil || m.Kind != "tree" || !strings.Contains(m.ID, "@") {
++		return m, err
++	}
++	id, g, err := captureArg(m.ID)
++	if err != nil {
++		return m, err
++	}
++	m.ID = id
++	return m, expFixed(req, m.Name, g)
++}
++
+ // parseExpRole reads MEMBER=ROLE[,order=PATH][,seed=N].
+ func parseExpRole(x string) (r ExperimentRole, err error) {
+ 	m, rest, ok := strings.Cut(x, "=")
+@@ -253247,7 +253325,8 @@
+ 	f := flag.NewFlagSet("experiment "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), experimentUsage) }
+ 	dir := f.String("store", "", "")
+-	var from, base, roles stringsFlag
++	var from, base, roles, at stringsFlag
++	f.Var(&at, "at", "explicit member generation for this capture, MEMBER=N")
+ 	f.Var(&from, "from", "")
+ 	f.Var(&base, "base", "")
+ 	f.Var(&roles, "role", "")
+@@ -253277,6 +253356,9 @@
+ 			failed = !all
+ 			return &ExpRecovered{Parts: parts, Recovered: all}, nil
+ 		}
++		if len(at) != 0 && cmd != "create" && cmd != "take" {
++			return nil, expErr("-at applies to create or take")
++		}
+ 		reads := cmd == "show" || cmd == "diff" || cmd == "samples" || cmd == "restore"
+ 		if archiveSources(*dir != "", remote, len(from) > 0) != 1 || len(from) > 0 && !reads || remote && cmd == "restore" || remote && *verify {
+ 			return nil, errors.New("give one of -store, -endpoint and -from (see zeros3 experiment); a server's capsule is restored and verified from an archive of it, or with -store while it is stopped")
+@@ -253303,10 +253385,20 @@
+ 		switch cmd {
+ 		case "create", "take":
+ 			req := CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Name: *name, Declared: *declared, Experiment: &ExperimentRequest{Parent: *parent}}
++			for _, a := range at {
++				member, g, ok := strings.Cut(a, "=")
++				n, err := strconv.ParseUint(g, 10, 64)
++				if !ok || err != nil {
++					return nil, expErr("want -at MEMBER=N")
++				}
++				if err := expFixed(req.Experiment, member, n); err != nil {
++					return nil, err
++				}
++			}
+ 			if cmd == "create" {
+ 				req.Series, req.New = newUUIDv7(), true
+ 				for _, a := range f.Args() {
+-					m, err := parseCaptureMember(a)
++					m, err := expMember(a, req.Experiment)
+ 					if err != nil {
+ 						return nil, err
+ 					}
