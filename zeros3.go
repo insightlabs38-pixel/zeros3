@@ -146,21 +146,21 @@ import (
 //    88856    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109821    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124715    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   133301    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   134398    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   135537    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136974    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   138211    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139666    Verified decoded-window cache (B9)
-//   142728    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   144073    Windowed and estimated similarity deltas (extracted dcore)
-//   146753    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154939    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   161211    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   163432    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   167098    CLI dispatch, HTTP server/startup, and main
-//   187782    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124823    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133409    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134506    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135645    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   137082    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   138319    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139774    Verified decoded-window cache (B9)
+//   142836    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   144181    Windowed and estimated similarity deltas (extracted dcore)
+//   146861    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   155047    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   161319    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163540    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   167206    CLI dispatch, HTTP server/startup, and main
+//   187890    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -116699,7 +116699,7 @@ func (x *authLong) canProject(b authBody) bool {
 
 // Output in ascending source order with gaps. A given base byte can
 // route to one destination only. If a unit needs fanout, residuals or
-// reordering, materialize that unit through the existing bounded path.
+// reordering, try the bounded splice before materializing the unit.
 func (r *authProjection) appendUnit(exts []authLongExt, i int, at []int64, size int64) ([]authLongExt, bool) {
 	cs := r.copies(r.first + i)
 	// Each extra extent occupies up to 32 bytes before slice growth.
@@ -116725,6 +116725,101 @@ func (r *authProjection) appendUnit(exts []authLongExt, i int, at []int64, size 
 	return exts, true
 }
 
+// A unit with non-monotone copies need not become a private base.
+// Sort the demands, assign the uncovered suffix of each to a disjoint
+// destination, and distribute shared bytes only after fill has joined.
+// Residual destinations contain addends already. Give their uncovered
+// suffixes separate space, so no one can read a modified source.
+//
+// The original copy lists and order survive fallback. Only the parent
+// stepper owns the partition of dst. Never route user-supplied buffers
+// or unverified plans. canProject still excludes Win frames, joint
+// programs, proof and planning work.
+type authSplice struct {
+	copies []authLongCopy
+	base   int64
+	lo, hi int // slice of the nested fill's source-ordered extents
+}
+
+func (r *authProjection) splice(exts []authLongExt, i int, at []int64, size int64) ([]authLongExt, authSplice) {
+	cs := r.copies(r.first + i)
+	// Keep dense fanout on the reusable unit path. Bound both metadata
+	// and extra storage by the cost of the unit or its sparse subset.
+	if len(cs) == 0 || int64(len(cs)) > size/256 {
+		return exts, authSplice{}
+	}
+	var total, residual int64
+	for _, c := range cs {
+		n := int64(c.n &^ authLongRes)
+		if n == 0 || int64(c.src)+n > at[i+1]-at[i] {
+			return exts, authSplice{}
+		}
+		total += n
+		if c.n&authLongRes != 0 {
+			residual += n
+		}
+		if total > size+size/2 || residual > size/8 {
+			return exts, authSplice{}
+		}
+	}
+	s := authSplice{copies: slices.Clone(cs), base: at[i], lo: len(exts)}
+	slices.SortFunc(s.copies, func(a, b authLongCopy) int {
+		// For a tie use the longest plain destination first.
+		if a.src != b.src {
+			return cmp.Compare(a.src, b.src)
+		}
+		if a.n&authLongRes != b.n&authLongRes {
+			return cmp.Compare(a.n&authLongRes, b.n&authLongRes)
+		}
+		return cmp.Compare(b.n, a.n)
+	})
+	var covered int64
+	for _, c := range s.copies {
+		off := int64(c.src)
+		end := off + int64(c.n&^authLongRes)
+		if end <= covered {
+			continue
+		}
+		start := max(covered, off)
+		var dest []byte
+		if c.n&authLongRes != 0 {
+			dest = make([]byte, end-start)
+		} else {
+			lo, hi := int64(c.dst)+start-off, int64(c.dst)+end-off
+			dest = r.dst[c.ext].p[lo:hi:hi]
+		}
+		exts = append(exts, authLongExt{s.base + start, dest})
+		covered = end
+	}
+	s.hi = len(exts)
+	return exts, s
+}
+
+// Starts are monotone even when ends are not. Each overlap reads a
+// plain final destination or a temporary slice, never a residual sink.
+// The source partition covers every requested byte by construction.
+func (s authSplice) finish(exts, dst []authLongExt) {
+	src := exts[s.lo:s.hi]
+	for _, c := range s.copies {
+		off := s.base + int64(c.src)
+		for src[0].off+int64(len(src[0].p)) <= off {
+			src = src[1:]
+		}
+		p := dst[c.ext].p[c.dst : c.dst+(c.n&^authLongRes)]
+		for k := 0; len(p) > 0; k++ {
+			b := src[k].p[off-src[k].off:]
+			n := min(len(b), len(p))
+			if c.n&authLongRes != 0 {
+				addBytes(p[:n], b[:n])
+			} else if &p[0] != &b[0] {
+				copy(p[:n], b[:n])
+			}
+			p = p[n:]
+			off += int64(n)
+		}
+	}
+}
+
 // produce returns the units need of the base b, whose unit starts are at: kept ones, those with a part only in that
 // part (nil in parts afterwards: the unit was kept whole), and the others whole.
 // A nil output marks a unit routed into the parent's disjoint destination slices.
@@ -116732,6 +116827,7 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 	out := make([][]byte, len(need))
 	own := authLongBody(b)
 	var exts []authLongExt
+	var pending []authSplice
 	x.mu.Lock()
 	for k := 0; k < len(need); {
 		if out[k] = x.kept[authLongKey{b, int32(need[k]), 0}]; out[k] != nil {
@@ -116749,6 +116845,12 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 			}
 			var projected bool
 			if exts, projected = route.appendUnit(exts, i, at, size); projected {
+				k++
+				continue
+			}
+			var plan authSplice
+			if exts, plan = route.splice(exts, i, at, size); plan.copies != nil {
+				pending = append(pending, plan)
 				k++
 				continue
 			}
@@ -116788,6 +116890,12 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 	}
 	if err := x.fill(b, exts); err != nil {
 		return nil, err
+	}
+	for _, plan := range pending {
+		if x.stop.Load() {
+			return nil, errAuthLongStopped
+		}
+		plan.finish(exts, route.dst)
 	}
 	x.mu.Lock()
 	defer x.mu.Unlock()
