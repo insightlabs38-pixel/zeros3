@@ -51,6 +51,10 @@ deployment shape, and persistent-format versions. For usage, start with
   roots (nothing passes the client), and `pool eligible` writes a receipt of the copies that are there, kept and proven, by domain and device.
 - **Owners:** `zeros3 owner` (DF184) records which buckets, volumes, trees and snapshots belong together, shows a client one owner alone below a signed path prefix, and takes an owner
   out of a store and into another whole. One credential as before: order among projects that trust each other, not access control.
+  Since DF231 an owner moves, checks, mends and stages its volumes and trees between servers below its prefix, answered by what it has had, never by what the store holds for others.
+- **Decisions and followers:** `zeros3 decide` (DF228) keeps one register of committed generations that a majority of a fixed set of servers agrees on
+  (CASPaxos, no log): a writer takes over only if it holds every committed generation, and a stale writer's commit is refused. `zeros3 follow` (DF230) serves a
+  bucket read-only on a second server at the source's generations, with versions and settings. Not consensus for objects, no automatic failover.
 - **Replicas:** `zeros3 replica` (DF181) keeps a series of captures on a second server the operator names: missing generations in order, each read back
   and proven there, damage replaced on request. Asynchronous, one writing server, no failover.
 - **Budgets:** `serve -budgets FILE` (DF186) limits bytes, objects, retained, staged and unique bytes of named buckets and prefixes, and their

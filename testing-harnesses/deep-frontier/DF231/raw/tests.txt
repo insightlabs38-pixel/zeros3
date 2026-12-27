@@ -7,3 +7,13 @@ normal: go test -count=1 -run '^(TestDF231OwnerTransfer|TestDF163Transfer|TestDF
   the assertion now requires exactly volume and tree (snapshots stay refused). Rerun ok.
 retire-all: ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run '^(TestDF231OwnerTransfer|TestDF163Transfer|TestDF206Roots|TestDF184View)$'   ok 5.2 s
 race: go test -race -count=1 -run '^TestDF231OwnerTransfer$'   ok (145 s with the race build)
+
+Combined tree (DF229, DF230, DF228 merged, then the group test), before the final freeze:
+normal: go test -run '^(TestDF231OwnerTransfer|TestDF184View|TestDF229Grants|TestDF229Direct|TestDF229Custody|TestDF230Reads|TestDF230Moved|
+  TestDF206Roots|TestDF163Transfer)$' on DF229+DF230 (54605d6b): ok 5.7 s. After DF228: the same with TestDF231GroupMemberLoss, TestDF206Life,
+  TestDF206Refused, TestDF228Generations, TestDF228Versions, TestDF230Settings: ok 7.9 s (68 s with build).
+t1run -mode normal -tests <the group's 26 new test functions> -add-costs: 26 pass, 26 entries added, none changed (43 s with build).
+retire-all: ZEROS3_G1_RETIRE_ALL=1 -run '^(TestDF231OwnerTransfer|TestDF231GroupMemberLoss|TestDF228Generations|TestDF228Versions|
+  TestDF229Custody|TestDF230Settings|TestDF206Roots|TestDF184View)$': ok 5.6 s.
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated; then plain: ok 6.5 s. toc_check: Source map 133, Test map 40 PASS.
+Contributors' own suites were not rerun (their receipts in DF228-DF230 raw/).

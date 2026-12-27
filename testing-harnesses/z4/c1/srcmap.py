@@ -125,6 +125,7 @@ ents = [
  ("Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)", "// 16zj9. Consumers"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
+ ("Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)", "// 16zl2. Decisions"),
  ("Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)", "// 16zl3. Followers"),
  ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),
  ("Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)", "// 16zn. Owners"),
