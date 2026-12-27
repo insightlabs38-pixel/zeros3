@@ -1,0 +1,14 @@
+# 59a042005 engine a210c122, 2026-12-27T00:25:20Z
+$ go test -run "TestDF(162|178|179|205|207|211|219)|FuzzDF219" -count=1 .  (50 affected: checkpoint readers, captures, views, prune and keep, workspaces, owners; 7 own)
+ok  	zeros3	39.616s
+
+real	1m48.191s
+user	3m14.487s
+sys	0m30.031s
+$ go test -run TestDF219Race -race -count=1 .
+ok  	zeros3	1.998s
+
+real	2m11.766s
+user	2m50.761s
+sys	0m7.677s
+fuzz: go test -run '^$' -fuzz FuzzDF219Shards -fuzztime 60s . -> PASS, 1496 execs (instrumented build of the whole package), 11 new inputs
