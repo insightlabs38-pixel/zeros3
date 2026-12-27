@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeAtomicRecoveryNamespace2415
+=== RUN   TestBacklogNativeAtomicRecoveryNamespace2415/2
+    regression_test.go:138: buckets=2 persisted=false captured_seq=5 later_seq=9 actual_hold=6.79µs materialization=819.357µs exact_stock_scope=true captured_pair_and_settings=true
+=== RUN   TestBacklogNativeAtomicRecoveryNamespace2415/32
+    regression_test.go:138: buckets=32 persisted=true captured_seq=80 later_seq=84 actual_hold=17.326µs materialization=217.405717ms exact_stock_scope=true captured_pair_and_settings=true
+--- PASS: TestBacklogNativeAtomicRecoveryNamespace2415 (1.49s)
+    --- PASS: TestBacklogNativeAtomicRecoveryNamespace2415/2 (0.34s)
+    --- PASS: TestBacklogNativeAtomicRecoveryNamespace2415/32 (1.13s)
+PASS

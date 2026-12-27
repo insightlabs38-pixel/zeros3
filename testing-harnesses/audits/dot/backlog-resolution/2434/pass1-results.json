@@ -1,0 +1,258 @@
+{
+  "fashion": {
+    "append_clustered": {
+      "coarse": {
+        "directory_deflate": 67248,
+        "directory_raw": 98000,
+        "groups": 49,
+        "independent_row_deflate": 88007,
+        "mean_cold_raw_bytes": 5051702.4,
+        "mean_exact_pages": 302.35,
+        "mean_warm_data_bytes": 4953702.4,
+        "p95_exact_pages": 433.45
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4570388.7299999995,
+        "mean_cold_raw_bytes": 4754756.16,
+        "mean_exact_pages": 255.29,
+        "mean_fine_rows": 302.35,
+        "mean_warm_data_bytes": 4182671.36
+      },
+      "full": {
+        "directory_deflate": 492576,
+        "directory_raw": 784000,
+        "groups": 784,
+        "independent_row_deflate": 516662,
+        "mean_cold_raw_bytes": 5079884.8,
+        "mean_exact_pages": 262.2,
+        "mean_warm_data_bytes": 4295884.8,
+        "p95_exact_pages": 375.94999999999993
+      },
+      "hybrid-large": {
+        "directory_deflate": 248805,
+        "directory_raw": 348000,
+        "groups": 304,
+        "independent_row_deflate": 273620,
+        "mean_cold_raw_bytes": 5080518.4,
+        "mean_exact_pages": 288.85,
+        "mean_warm_data_bytes": 4732518.4,
+        "p95_exact_pages": 411.15
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4829572.0,
+        "mean_cold_raw_bytes": 5073372.4799999995,
+        "mean_exact_pages": 260.77,
+        "mean_fine_rows": 288.85,
+        "mean_warm_data_bytes": 4272455.68
+      },
+      "hybrid-small": {
+        "directory_deflate": 114975,
+        "directory_raw": 162000,
+        "groups": 113,
+        "independent_row_deflate": 139008,
+        "mean_cold_raw_bytes": 5052624.0,
+        "mean_exact_pages": 298.5,
+        "mean_warm_data_bytes": 4890624.0,
+        "p95_exact_pages": 423.34999999999997
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4642851.31,
+        "mean_cold_raw_bytes": 4840899.84,
+        "mean_exact_pages": 257.01,
+        "mean_fine_rows": 298.5,
+        "mean_warm_data_bytes": 4210851.84
+      }
+    },
+    "recluster": {
+      "coarse": {
+        "directory_deflate": 66745,
+        "directory_raw": 98000,
+        "groups": 49,
+        "independent_row_deflate": 87326,
+        "mean_cold_raw_bytes": 4757773.44,
+        "mean_exact_pages": 284.41,
+        "mean_warm_data_bytes": 4659773.44,
+        "p95_exact_pages": 423.0
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4268059.37,
+        "mean_cold_raw_bytes": 4443838.4,
+        "mean_exact_pages": 238.03,
+        "mean_fine_rows": 284.41,
+        "mean_warm_data_bytes": 3899883.52
+      },
+      "full": {
+        "directory_deflate": 490979,
+        "directory_raw": 784000,
+        "groups": 784,
+        "independent_row_deflate": 514806,
+        "mean_cold_raw_bytes": 4806435.84,
+        "mean_exact_pages": 245.51,
+        "mean_warm_data_bytes": 4022435.84,
+        "p95_exact_pages": 354.45
+      },
+      "hybrid-large": {
+        "directory_deflate": 248143,
+        "directory_raw": 348000,
+        "groups": 304,
+        "independent_row_deflate": 273127,
+        "mean_cold_raw_bytes": 4795600.64,
+        "mean_exact_pages": 271.46,
+        "mean_warm_data_bytes": 4447600.64,
+        "p95_exact_pages": 384.1
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4535909.93,
+        "mean_cold_raw_bytes": 4771345.28,
+        "mean_exact_pages": 244.0,
+        "mean_fine_rows": 271.46,
+        "mean_warm_data_bytes": 3997696.0
+      },
+      "hybrid-small": {
+        "directory_deflate": 114354,
+        "directory_raw": 162000,
+        "groups": 113,
+        "independent_row_deflate": 138305,
+        "mean_cold_raw_bytes": 4771474.56,
+        "mean_exact_pages": 281.34,
+        "mean_warm_data_bytes": 4609474.56,
+        "p95_exact_pages": 409.1
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4345707.11,
+        "mean_cold_raw_bytes": 4535628.8,
+        "mean_exact_pages": 240.02,
+        "mean_fine_rows": 281.34,
+        "mean_warm_data_bytes": 3932487.68
+      }
+    }
+  },
+  "sift": {
+    "cluster": {
+      "coarse": {
+        "directory_deflate": 14486,
+        "directory_raw": 20672,
+        "groups": 16,
+        "independent_row_deflate": 23352,
+        "mean_cold_raw_bytes": 5312704.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3703897.2,
+        "mean_cold_raw_bytes": 3720947.2,
+        "mean_exact_pages": 220.8,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 3617587.2
+      },
+      "full": {
+        "directory_deflate": 58482,
+        "directory_raw": 82688,
+        "groups": 128,
+        "independent_row_deflate": 71824,
+        "mean_cold_raw_bytes": 3700275.2,
+        "mean_exact_pages": 220.8,
+        "mean_warm_data_bytes": 3617587.2,
+        "p95_exact_pages": 295.4
+      },
+      "hybrid-large": {
+        "directory_deflate": 45062,
+        "directory_raw": 62016,
+        "groups": 80,
+        "independent_row_deflate": 57786,
+        "mean_cold_raw_bytes": 3872934.4,
+        "mean_exact_pages": 232.6,
+        "mean_warm_data_bytes": 3810918.4,
+        "p95_exact_pages": 309.8
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3713601.28,
+        "mean_cold_raw_bytes": 3738493.44,
+        "mean_exact_pages": 220.76,
+        "mean_fine_rows": 232.6,
+        "mean_warm_data_bytes": 3616931.84
+      },
+      "hybrid-small": {
+        "directory_deflate": 30773,
+        "directory_raw": 41344,
+        "groups": 48,
+        "independent_row_deflate": 42820,
+        "mean_cold_raw_bytes": 4229749.76,
+        "mean_exact_pages": 255.64,
+        "mean_warm_data_bytes": 4188405.76,
+        "p95_exact_pages": 319.0
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3705107.24,
+        "mean_cold_raw_bytes": 3724375.04,
+        "mean_exact_pages": 220.8,
+        "mean_fine_rows": 255.64,
+        "mean_warm_data_bytes": 3617587.2
+      }
+    },
+    "ordered": {
+      "coarse": {
+        "directory_deflate": 14120,
+        "directory_raw": 20672,
+        "groups": 16,
+        "independent_row_deflate": 23012,
+        "mean_cold_raw_bytes": 5312704.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5364334.64,
+        "mean_cold_raw_bytes": 5394736.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "full": {
+        "directory_deflate": 45224,
+        "directory_raw": 82688,
+        "groups": 128,
+        "independent_row_deflate": 58838,
+        "mean_cold_raw_bytes": 5374064.64,
+        "mean_exact_pages": 322.96,
+        "mean_warm_data_bytes": 5291376.64,
+        "p95_exact_pages": 323.0
+      },
+      "hybrid-large": {
+        "directory_deflate": 34368,
+        "directory_raw": 62016,
+        "groups": 80,
+        "independent_row_deflate": 47643,
+        "mean_cold_raw_bytes": 5354048.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5384582.64,
+        "mean_cold_raw_bytes": 5436080.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "hybrid-small": {
+        "directory_deflate": 24883,
+        "directory_raw": 41344,
+        "groups": 48,
+        "independent_row_deflate": 37071,
+        "mean_cold_raw_bytes": 5333376.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5375097.64,
+        "mean_cold_raw_bytes": 5415408.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      }
+    }
+  }
+}

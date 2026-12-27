@@ -1,0 +1,530 @@
+{
+  "fashion": {
+    "append_clustered": {
+      "coarse": {
+        "directory_deflate": 67248,
+        "directory_raw": 98000,
+        "groups": 49,
+        "independent_row_deflate": 88007,
+        "mean_cold_raw_bytes": 5051702.4,
+        "mean_exact_pages": 302.35,
+        "mean_warm_data_bytes": 4953702.4,
+        "p95_exact_pages": 433.45
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4570388.7299999995,
+        "mean_cold_raw_bytes": 4754756.16,
+        "mean_exact_pages": 255.29,
+        "mean_fine_rows": 302.35,
+        "mean_warm_data_bytes": 4182671.36
+      },
+      "full": {
+        "directory_deflate": 492576,
+        "directory_raw": 784000,
+        "groups": 784,
+        "independent_row_deflate": 516662,
+        "mean_cold_raw_bytes": 5079884.8,
+        "mean_exact_pages": 262.2,
+        "mean_warm_data_bytes": 4295884.8,
+        "p95_exact_pages": 375.94999999999993
+      },
+      "haar2": {
+        "directory_deflate": 137467,
+        "directory_raw": 196000,
+        "groups": 98,
+        "independent_row_deflate": 166338,
+        "mean_cold_raw_bytes": 4808751.36,
+        "mean_exact_pages": 281.54,
+        "mean_warm_data_bytes": 4612751.36,
+        "p95_exact_pages": 409.99999999999994
+      },
+      "haar2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4527906.34,
+        "mean_cold_raw_bytes": 4729194.88,
+        "mean_exact_pages": 249.74,
+        "mean_fine_rows": 281.54,
+        "mean_warm_data_bytes": 4091740.16
+      },
+      "haar4": {
+        "directory_deflate": 272779,
+        "directory_raw": 392000,
+        "groups": 196,
+        "independent_row_deflate": 304466,
+        "mean_cold_raw_bytes": 4740641.28,
+        "mean_exact_pages": 265.42,
+        "mean_warm_data_bytes": 4348641.28,
+        "p95_exact_pages": 399.0999999999999
+      },
+      "haar4+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4556016.54,
+        "mean_cold_raw_bytes": 4809642.88,
+        "mean_exact_pages": 244.23,
+        "mean_fine_rows": 265.42,
+        "mean_warm_data_bytes": 4001464.32
+      },
+      "hybrid-large": {
+        "directory_deflate": 248805,
+        "directory_raw": 348000,
+        "groups": 304,
+        "independent_row_deflate": 273620,
+        "mean_cold_raw_bytes": 5080518.4,
+        "mean_exact_pages": 288.85,
+        "mean_warm_data_bytes": 4732518.4,
+        "p95_exact_pages": 411.15
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4829572.0,
+        "mean_cold_raw_bytes": 5073372.4799999995,
+        "mean_exact_pages": 260.77,
+        "mean_fine_rows": 288.85,
+        "mean_warm_data_bytes": 4272455.68
+      },
+      "hybrid-small": {
+        "directory_deflate": 114975,
+        "directory_raw": 162000,
+        "groups": 113,
+        "independent_row_deflate": 139008,
+        "mean_cold_raw_bytes": 5052624.0,
+        "mean_exact_pages": 298.5,
+        "mean_warm_data_bytes": 4890624.0,
+        "p95_exact_pages": 423.34999999999997
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4642851.31,
+        "mean_cold_raw_bytes": 4840899.84,
+        "mean_exact_pages": 257.01,
+        "mean_fine_rows": 298.5,
+        "mean_warm_data_bytes": 4210851.84
+      },
+      "pair1": {
+        "directory_deflate": 256105,
+        "directory_raw": 392000,
+        "groups": 392,
+        "independent_row_deflate": 283727,
+        "mean_cold_raw_bytes": 4806832.64,
+        "mean_exact_pages": 269.46,
+        "mean_warm_data_bytes": 4414832.64,
+        "p95_exact_pages": 401.2
+      },
+      "pair1+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4813662.15,
+        "mean_cold_raw_bytes": 5084347.5200000005,
+        "mean_exact_pages": 260.61,
+        "mean_fine_rows": 269.46,
+        "mean_warm_data_bytes": 4269834.24
+      },
+      "pair2": {
+        "directory_deflate": 555880,
+        "directory_raw": 784000,
+        "groups": 784,
+        "independent_row_deflate": 595538,
+        "mean_cold_raw_bytes": 4970767.359999999,
+        "mean_exact_pages": 255.54,
+        "mean_warm_data_bytes": 4186767.36,
+        "p95_exact_pages": 377.2
+      },
+      "pair2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4995045.49,
+        "mean_cold_raw_bytes": 5350810.24,
+        "mean_exact_pages": 254.28,
+        "mean_fine_rows": 255.54,
+        "mean_warm_data_bytes": 4166123.52
+      }
+    },
+    "recluster": {
+      "coarse": {
+        "directory_deflate": 66745,
+        "directory_raw": 98000,
+        "groups": 49,
+        "independent_row_deflate": 87326,
+        "mean_cold_raw_bytes": 4757773.44,
+        "mean_exact_pages": 284.41,
+        "mean_warm_data_bytes": 4659773.44,
+        "p95_exact_pages": 423.0
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4268059.37,
+        "mean_cold_raw_bytes": 4443838.4,
+        "mean_exact_pages": 238.03,
+        "mean_fine_rows": 284.41,
+        "mean_warm_data_bytes": 3899883.52
+      },
+      "full": {
+        "directory_deflate": 490979,
+        "directory_raw": 784000,
+        "groups": 784,
+        "independent_row_deflate": 514806,
+        "mean_cold_raw_bytes": 4806435.84,
+        "mean_exact_pages": 245.51,
+        "mean_warm_data_bytes": 4022435.84,
+        "p95_exact_pages": 354.45
+      },
+      "haar2": {
+        "directory_deflate": 135880,
+        "directory_raw": 196000,
+        "groups": 98,
+        "independent_row_deflate": 164700,
+        "mean_cold_raw_bytes": 4514986.24,
+        "mean_exact_pages": 263.61,
+        "mean_warm_data_bytes": 4318986.24,
+        "p95_exact_pages": 396.29999999999995
+      },
+      "haar2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4226761.03,
+        "mean_cold_raw_bytes": 4420422.720000001,
+        "mean_exact_pages": 232.61,
+        "mean_fine_rows": 263.61,
+        "mean_warm_data_bytes": 3811082.24
+      },
+      "haar4": {
+        "directory_deflate": 269365,
+        "directory_raw": 392000,
+        "groups": 196,
+        "independent_row_deflate": 301278,
+        "mean_cold_raw_bytes": 4458508.8,
+        "mean_exact_pages": 248.2,
+        "mean_warm_data_bytes": 4066508.8,
+        "p95_exact_pages": 382.69999999999993
+      },
+      "haar4+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4261053.1,
+        "mean_cold_raw_bytes": 4509192.96,
+        "mean_exact_pages": 227.54,
+        "mean_fine_rows": 248.2,
+        "mean_warm_data_bytes": 3728015.36
+      },
+      "hybrid-large": {
+        "directory_deflate": 248143,
+        "directory_raw": 348000,
+        "groups": 304,
+        "independent_row_deflate": 273127,
+        "mean_cold_raw_bytes": 4795600.64,
+        "mean_exact_pages": 271.46,
+        "mean_warm_data_bytes": 4447600.64,
+        "p95_exact_pages": 384.1
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4535909.93,
+        "mean_cold_raw_bytes": 4771345.28,
+        "mean_exact_pages": 244.0,
+        "mean_fine_rows": 271.46,
+        "mean_warm_data_bytes": 3997696.0
+      },
+      "hybrid-small": {
+        "directory_deflate": 114354,
+        "directory_raw": 162000,
+        "groups": 113,
+        "independent_row_deflate": 138305,
+        "mean_cold_raw_bytes": 4771474.56,
+        "mean_exact_pages": 281.34,
+        "mean_warm_data_bytes": 4609474.56,
+        "p95_exact_pages": 409.1
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4345707.11,
+        "mean_cold_raw_bytes": 4535628.8,
+        "mean_exact_pages": 240.02,
+        "mean_fine_rows": 281.34,
+        "mean_warm_data_bytes": 3932487.68
+      },
+      "pair1": {
+        "directory_deflate": 254270,
+        "directory_raw": 392000,
+        "groups": 392,
+        "independent_row_deflate": 281752,
+        "mean_cold_raw_bytes": 4521914.88,
+        "mean_exact_pages": 252.07,
+        "mean_warm_data_bytes": 4129914.88,
+        "p95_exact_pages": 371.2
+      },
+      "pair1+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4515625.07,
+        "mean_cold_raw_bytes": 4779207.36,
+        "mean_exact_pages": 243.65,
+        "mean_fine_rows": 252.07,
+        "mean_warm_data_bytes": 3991961.6
+      },
+      "pair2": {
+        "directory_deflate": 547298,
+        "directory_raw": 784000,
+        "groups": 784,
+        "independent_row_deflate": 587708,
+        "mean_cold_raw_bytes": 4696663.04,
+        "mean_exact_pages": 238.81,
+        "mean_warm_data_bytes": 3912663.04,
+        "p95_exact_pages": 353.5
+      },
+      "pair2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 4693431.23,
+        "mean_cold_raw_bytes": 5049162.5600000005,
+        "mean_exact_pages": 237.47,
+        "mean_fine_rows": 238.81,
+        "mean_warm_data_bytes": 3890708.48
+      }
+    }
+  },
+  "sift": {
+    "cluster": {
+      "coarse": {
+        "directory_deflate": 14486,
+        "directory_raw": 20672,
+        "groups": 16,
+        "independent_row_deflate": 23352,
+        "mean_cold_raw_bytes": 5312704.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3703897.2,
+        "mean_cold_raw_bytes": 3720947.2,
+        "mean_exact_pages": 220.8,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 3617587.2
+      },
+      "full": {
+        "directory_deflate": 58482,
+        "directory_raw": 82688,
+        "groups": 128,
+        "independent_row_deflate": 71824,
+        "mean_cold_raw_bytes": 3700275.2,
+        "mean_exact_pages": 220.8,
+        "mean_warm_data_bytes": 3617587.2,
+        "p95_exact_pages": 295.4
+      },
+      "haar2": {
+        "directory_deflate": 28955,
+        "directory_raw": 41344,
+        "groups": 32,
+        "independent_row_deflate": 43074,
+        "mean_cold_raw_bytes": 5333376.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "haar2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3718366.2,
+        "mean_cold_raw_bytes": 3741619.2,
+        "mean_exact_pages": 220.8,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 3617587.2
+      },
+      "haar4": {
+        "directory_deflate": 59334,
+        "directory_raw": 82688,
+        "groups": 64,
+        "independent_row_deflate": 77174,
+        "mean_cold_raw_bytes": 5368166.4,
+        "mean_exact_pages": 322.6,
+        "mean_warm_data_bytes": 5285478.4,
+        "p95_exact_pages": 323.0
+      },
+      "haar4+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3748656.0,
+        "mean_cold_raw_bytes": 3782860.8000000003,
+        "mean_exact_pages": 220.8,
+        "mean_fine_rows": 322.6,
+        "mean_warm_data_bytes": 3617587.2
+      },
+      "hybrid-large": {
+        "directory_deflate": 45062,
+        "directory_raw": 62016,
+        "groups": 80,
+        "independent_row_deflate": 57786,
+        "mean_cold_raw_bytes": 3872934.4,
+        "mean_exact_pages": 232.6,
+        "mean_warm_data_bytes": 3810918.4,
+        "p95_exact_pages": 309.8
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3713601.28,
+        "mean_cold_raw_bytes": 3738493.44,
+        "mean_exact_pages": 220.76,
+        "mean_fine_rows": 232.6,
+        "mean_warm_data_bytes": 3616931.84
+      },
+      "hybrid-small": {
+        "directory_deflate": 30773,
+        "directory_raw": 41344,
+        "groups": 48,
+        "independent_row_deflate": 42820,
+        "mean_cold_raw_bytes": 4229749.76,
+        "mean_exact_pages": 255.64,
+        "mean_warm_data_bytes": 4188405.76,
+        "p95_exact_pages": 319.0
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3705107.24,
+        "mean_cold_raw_bytes": 3724375.04,
+        "mean_exact_pages": 220.8,
+        "mean_fine_rows": 255.64,
+        "mean_warm_data_bytes": 3617587.2
+      },
+      "pair1": {
+        "directory_deflate": 31034,
+        "directory_raw": 41344,
+        "groups": 64,
+        "independent_row_deflate": 42578,
+        "mean_cold_raw_bytes": 3926318.08,
+        "mean_exact_pages": 237.12,
+        "mean_warm_data_bytes": 3884974.08,
+        "p95_exact_pages": 311.6
+      },
+      "pair1+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3684195.1999999997,
+        "mean_cold_raw_bytes": 3702594.56,
+        "mean_exact_pages": 219.76,
+        "mean_fine_rows": 237.12,
+        "mean_warm_data_bytes": 3600547.84
+      },
+      "pair2": {
+        "directory_deflate": 71256,
+        "directory_raw": 82688,
+        "groups": 128,
+        "independent_row_deflate": 86120,
+        "mean_cold_raw_bytes": 3740252.16,
+        "mean_exact_pages": 223.24,
+        "mean_warm_data_bytes": 3657564.16,
+        "p95_exact_pages": 300.4
+      },
+      "pair2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 3673480.8,
+        "mean_cold_raw_bytes": 3692544.0,
+        "mean_exact_pages": 216.84,
+        "mean_fine_rows": 223.24,
+        "mean_warm_data_bytes": 3552706.56
+      }
+    },
+    "ordered": {
+      "coarse": {
+        "directory_deflate": 14120,
+        "directory_raw": 20672,
+        "groups": 16,
+        "independent_row_deflate": 23012,
+        "mean_cold_raw_bytes": 5312704.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "coarse+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5364334.64,
+        "mean_cold_raw_bytes": 5394736.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "full": {
+        "directory_deflate": 45224,
+        "directory_raw": 82688,
+        "groups": 128,
+        "independent_row_deflate": 58838,
+        "mean_cold_raw_bytes": 5374064.64,
+        "mean_exact_pages": 322.96,
+        "mean_warm_data_bytes": 5291376.64,
+        "p95_exact_pages": 323.0
+      },
+      "haar2": {
+        "directory_deflate": 28338,
+        "directory_raw": 41344,
+        "groups": 32,
+        "independent_row_deflate": 42754,
+        "mean_cold_raw_bytes": 5333376.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "haar2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5378552.64,
+        "mean_cold_raw_bytes": 5415408.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "haar4": {
+        "directory_deflate": 58698,
+        "directory_raw": 82688,
+        "groups": 64,
+        "independent_row_deflate": 77145,
+        "mean_cold_raw_bytes": 5374720.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "haar4+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5408912.64,
+        "mean_cold_raw_bytes": 5456752.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "hybrid-large": {
+        "directory_deflate": 34368,
+        "directory_raw": 62016,
+        "groups": 80,
+        "independent_row_deflate": 47643,
+        "mean_cold_raw_bytes": 5354048.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "hybrid-large+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5384582.64,
+        "mean_cold_raw_bytes": 5436080.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "hybrid-small": {
+        "directory_deflate": 24883,
+        "directory_raw": 41344,
+        "groups": 48,
+        "independent_row_deflate": 37071,
+        "mean_cold_raw_bytes": 5333376.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "hybrid-small+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5375097.64,
+        "mean_cold_raw_bytes": 5415408.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "pair1": {
+        "directory_deflate": 25495,
+        "directory_raw": 41344,
+        "groups": 64,
+        "independent_row_deflate": 38133,
+        "mean_cold_raw_bytes": 5333376.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "pair1+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5375709.64,
+        "mean_cold_raw_bytes": 5415408.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      },
+      "pair2": {
+        "directory_deflate": 65178,
+        "directory_raw": 82688,
+        "groups": 128,
+        "independent_row_deflate": 81016,
+        "mean_cold_raw_bytes": 5374720.0,
+        "mean_exact_pages": 323.0,
+        "mean_warm_data_bytes": 5292032.0,
+        "p95_exact_pages": 323.0
+      },
+      "pair2+lazy-full": {
+        "mean_cold_independent_deflate_directory_plus_uncompressed_data": 5415392.64,
+        "mean_cold_raw_bytes": 5456752.64,
+        "mean_exact_pages": 322.96,
+        "mean_fine_rows": 323.0,
+        "mean_warm_data_bytes": 5291376.64
+      }
+    }
+  }
+}
