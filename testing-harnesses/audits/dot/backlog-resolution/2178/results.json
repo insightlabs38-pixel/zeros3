@@ -1,0 +1,1210 @@
+[
+  {
+    "project": "serde",
+    "label": "available-cache-index",
+    "commands": [
+      {
+        "command": [
+          "generate-lockfile"
+        ],
+        "exit": 0,
+        "stderr": "    Updating `offline-mirror` index\n     Locking 10 packages to latest compatible versions\n      Adding serde v1.0.219 (available: v1.0.228)\n      Adding serde_derive v1.0.219 (available: v1.0.228)\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "fetch",
+          "--locked"
+        ],
+        "exit": 0,
+        "stderr": " Downloading crates ...\n  Downloaded serde_json v1.0.140 (registry `offline-mirror`)\n  Downloaded serde v1.0.219 (registry `offline-mirror`)\n  Downloaded serde_derive v1.0.219 (registry `offline-mirror`)\n  Downloaded quote v1.0.47 (registry `offline-mirror`)\n  Downloaded itoa v1.0.19 (registry `offline-mirror`)\n  Downloaded ryu v1.0.23 (registry `offline-mirror`)\n  Downloaded proc-macro2 v1.0.107 (registry `offline-mirror`)\n  Downloaded memchr v2.8.4 (registry `offline-mirror`)\n  Downloaded syn v2.0.119 (registry `offline-mirror`)\n  Downloaded unicode-ident v1.0.27 (registry `offline-mirror`)\n",
+        "stdout": ""
+      }
+    ],
+    "index_bytes": 14226,
+    "crate_bytes": 907307,
+    "trace": [
+      {
+        "path": "index/config.json",
+        "status": 200,
+        "bytes": 69
+      },
+      {
+        "path": "index/it/oa/itoa",
+        "status": 200,
+        "bytes": 446
+      },
+      {
+        "path": "index/3/r/ryu",
+        "status": 200,
+        "bytes": 919
+      },
+      {
+        "path": "index/se/rd/serde",
+        "status": 200,
+        "bytes": 1266
+      },
+      {
+        "path": "index/se/rd/serde_json",
+        "status": 200,
+        "bytes": 2065
+      },
+      {
+        "path": "index/se/rd/serde_derive",
+        "status": 200,
+        "bytes": 1596
+      },
+      {
+        "path": "index/me/mc/memchr",
+        "status": 200,
+        "bytes": 730
+      },
+      {
+        "path": "index/pr/oc/proc-macro2",
+        "status": 200,
+        "bytes": 968
+      },
+      {
+        "path": "index/qu/ot/quote",
+        "status": 200,
+        "bytes": 633
+      },
+      {
+        "path": "index/3/s/syn",
+        "status": 200,
+        "bytes": 4623
+      },
+      {
+        "path": "index/un/ic/unicode-ident",
+        "status": 200,
+        "bytes": 911
+      },
+      {
+        "path": "crate/serde_json/1.0.140",
+        "status": 200,
+        "bytes": 154852
+      },
+      {
+        "path": "crate/serde/1.0.219",
+        "status": 200,
+        "bytes": 78983
+      },
+      {
+        "path": "crate/serde_derive/1.0.219",
+        "status": 200,
+        "bytes": 57798
+      },
+      {
+        "path": "crate/quote/1.0.47",
+        "status": 200,
+        "bytes": 31622
+      },
+      {
+        "path": "crate/itoa/1.0.19",
+        "status": 200,
+        "bytes": 16014
+      },
+      {
+        "path": "crate/ryu/1.0.23",
+        "status": 200,
+        "bytes": 52823
+      },
+      {
+        "path": "crate/proc-macro2/1.0.107",
+        "status": 200,
+        "bytes": 59588
+      },
+      {
+        "path": "crate/memchr/2.8.4",
+        "status": 200,
+        "bytes": 99413
+      },
+      {
+        "path": "crate/syn/2.0.119",
+        "status": 200,
+        "bytes": 307407
+      },
+      {
+        "path": "crate/unicode-ident/1.0.27",
+        "status": 200,
+        "bytes": 48807
+      }
+    ],
+    "lock_sha": "3725d7bc13609c0885ea21158af39fc75398d7d555ed6d051509516fe6b7dd46",
+    "crates": {
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "serde_derive-1.0.219.crate": "5b0276cf7f2c73365f7157c8123c21cd9a50fbbd844757af28ca1f5925fc2a00",
+      "serde-1.0.219.crate": "5f0e2c6ed6606019b4e29e69dbaba95b11854410e5347d525002456dbbb786b6",
+      "serde_json-1.0.140.crate": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373"
+    }
+  },
+  {
+    "project": "serde",
+    "label": "full-public-cached-index",
+    "commands": [
+      {
+        "command": [
+          "fetch",
+          "--locked"
+        ],
+        "exit": 0,
+        "stderr": "    Updating `offline-mirror` index\n Downloading crates ...\n  Downloaded serde_json v1.0.140 (registry `offline-mirror`)\n  Downloaded serde v1.0.219 (registry `offline-mirror`)\n  Downloaded quote v1.0.47 (registry `offline-mirror`)\n  Downloaded proc-macro2 v1.0.107 (registry `offline-mirror`)\n  Downloaded itoa v1.0.19 (registry `offline-mirror`)\n  Downloaded ryu v1.0.23 (registry `offline-mirror`)\n  Downloaded unicode-ident v1.0.27 (registry `offline-mirror`)\n  Downloaded memchr v2.8.4 (registry `offline-mirror`)\n  Downloaded serde_derive v1.0.219 (registry `offline-mirror`)\n  Downloaded syn v2.0.119 (registry `offline-mirror`)\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "fetch",
+          "--locked",
+          "--offline"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "index_bytes": 1534649,
+    "crate_bytes": 907307,
+    "trace": [
+      {
+        "path": "index/config.json",
+        "status": 200,
+        "bytes": 69
+      },
+      {
+        "path": "index/it/oa/itoa",
+        "status": 200,
+        "bytes": 9919
+      },
+      {
+        "path": "index/3/r/ryu",
+        "status": 200,
+        "bytes": 21454
+      },
+      {
+        "path": "index/se/rd/serde",
+        "status": 200,
+        "bytes": 165482
+      },
+      {
+        "path": "index/se/rd/serde_json",
+        "status": 200,
+        "bytes": 291124
+      },
+      {
+        "path": "index/se/rd/serde_derive",
+        "status": 200,
+        "bytes": 197351
+      },
+      {
+        "path": "index/me/mc/memchr",
+        "status": 200,
+        "bytes": 29153
+      },
+      {
+        "path": "index/pr/oc/proc-macro2",
+        "status": 200,
+        "bytes": 92618
+      },
+      {
+        "path": "index/qu/ot/quote",
+        "status": 200,
+        "bytes": 42026
+      },
+      {
+        "path": "index/3/s/syn",
+        "status": 200,
+        "bytes": 659907
+      },
+      {
+        "path": "index/un/ic/unicode-ident",
+        "status": 200,
+        "bytes": 25546
+      },
+      {
+        "path": "crate/serde_json/1.0.140",
+        "status": 200,
+        "bytes": 154852
+      },
+      {
+        "path": "crate/serde/1.0.219",
+        "status": 200,
+        "bytes": 78983
+      },
+      {
+        "path": "crate/quote/1.0.47",
+        "status": 200,
+        "bytes": 31622
+      },
+      {
+        "path": "crate/proc-macro2/1.0.107",
+        "status": 200,
+        "bytes": 59588
+      },
+      {
+        "path": "crate/itoa/1.0.19",
+        "status": 200,
+        "bytes": 16014
+      },
+      {
+        "path": "crate/ryu/1.0.23",
+        "status": 200,
+        "bytes": 52823
+      },
+      {
+        "path": "crate/unicode-ident/1.0.27",
+        "status": 200,
+        "bytes": 48807
+      },
+      {
+        "path": "crate/memchr/2.8.4",
+        "status": 200,
+        "bytes": 99413
+      },
+      {
+        "path": "crate/serde_derive/1.0.219",
+        "status": 200,
+        "bytes": 57798
+      },
+      {
+        "path": "crate/syn/2.0.119",
+        "status": 200,
+        "bytes": 307407
+      }
+    ],
+    "lock_sha": "3725d7bc13609c0885ea21158af39fc75398d7d555ed6d051509516fe6b7dd46",
+    "crates": {
+      "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "serde_derive-1.0.219.crate": "5b0276cf7f2c73365f7157c8123c21cd9a50fbbd844757af28ca1f5925fc2a00",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "serde-1.0.219.crate": "5f0e2c6ed6606019b4e29e69dbaba95b11854410e5347d525002456dbbb786b6",
+      "serde_json-1.0.140.crate": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373"
+    }
+  },
+  {
+    "project": "serde",
+    "label": "locked-only-index",
+    "commands": [
+      {
+        "command": [
+          "fetch",
+          "--locked"
+        ],
+        "exit": 0,
+        "stderr": "    Updating `offline-mirror` index\n Downloading crates ...\n  Downloaded serde_json v1.0.140 (registry `offline-mirror`)\n  Downloaded serde v1.0.219 (registry `offline-mirror`)\n  Downloaded quote v1.0.47 (registry `offline-mirror`)\n  Downloaded proc-macro2 v1.0.107 (registry `offline-mirror`)\n  Downloaded itoa v1.0.19 (registry `offline-mirror`)\n  Downloaded ryu v1.0.23 (registry `offline-mirror`)\n  Downloaded unicode-ident v1.0.27 (registry `offline-mirror`)\n  Downloaded memchr v2.8.4 (registry `offline-mirror`)\n  Downloaded serde_derive v1.0.219 (registry `offline-mirror`)\n  Downloaded syn v2.0.119 (registry `offline-mirror`)\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "fetch",
+          "--locked",
+          "--offline"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "index_bytes": 10508,
+    "crate_bytes": 907307,
+    "trace": [
+      {
+        "path": "index/config.json",
+        "status": 200,
+        "bytes": 69
+      },
+      {
+        "path": "index/it/oa/itoa",
+        "status": 200,
+        "bytes": 446
+      },
+      {
+        "path": "index/3/r/ryu",
+        "status": 200,
+        "bytes": 919
+      },
+      {
+        "path": "index/se/rd/serde",
+        "status": 200,
+        "bytes": 657
+      },
+      {
+        "path": "index/se/rd/serde_json",
+        "status": 200,
+        "bytes": 2065
+      },
+      {
+        "path": "index/se/rd/serde_derive",
+        "status": 200,
+        "bytes": 798
+      },
+      {
+        "path": "index/me/mc/memchr",
+        "status": 200,
+        "bytes": 730
+      },
+      {
+        "path": "index/pr/oc/proc-macro2",
+        "status": 200,
+        "bytes": 968
+      },
+      {
+        "path": "index/qu/ot/quote",
+        "status": 200,
+        "bytes": 633
+      },
+      {
+        "path": "index/3/s/syn",
+        "status": 200,
+        "bytes": 2312
+      },
+      {
+        "path": "index/un/ic/unicode-ident",
+        "status": 200,
+        "bytes": 911
+      },
+      {
+        "path": "crate/serde_json/1.0.140",
+        "status": 200,
+        "bytes": 154852
+      },
+      {
+        "path": "crate/serde/1.0.219",
+        "status": 200,
+        "bytes": 78983
+      },
+      {
+        "path": "crate/quote/1.0.47",
+        "status": 200,
+        "bytes": 31622
+      },
+      {
+        "path": "crate/proc-macro2/1.0.107",
+        "status": 200,
+        "bytes": 59588
+      },
+      {
+        "path": "crate/itoa/1.0.19",
+        "status": 200,
+        "bytes": 16014
+      },
+      {
+        "path": "crate/ryu/1.0.23",
+        "status": 200,
+        "bytes": 52823
+      },
+      {
+        "path": "crate/unicode-ident/1.0.27",
+        "status": 200,
+        "bytes": 48807
+      },
+      {
+        "path": "crate/memchr/2.8.4",
+        "status": 200,
+        "bytes": 99413
+      },
+      {
+        "path": "crate/serde_derive/1.0.219",
+        "status": 200,
+        "bytes": 57798
+      },
+      {
+        "path": "crate/syn/2.0.119",
+        "status": 200,
+        "bytes": 307407
+      }
+    ],
+    "lock_sha": "3725d7bc13609c0885ea21158af39fc75398d7d555ed6d051509516fe6b7dd46",
+    "crates": {
+      "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "serde_derive-1.0.219.crate": "5b0276cf7f2c73365f7157c8123c21cd9a50fbbd844757af28ca1f5925fc2a00",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "serde-1.0.219.crate": "5f0e2c6ed6606019b4e29e69dbaba95b11854410e5347d525002456dbbb786b6",
+      "serde_json-1.0.140.crate": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373"
+    }
+  },
+  {
+    "project": "combined",
+    "label": "available-cache-index",
+    "commands": [
+      {
+        "command": [
+          "generate-lockfile"
+        ],
+        "exit": 0,
+        "stderr": "    Updating `offline-mirror` index\n     Locking 20 packages to latest compatible versions\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "fetch",
+          "--locked"
+        ],
+        "exit": 0,
+        "stderr": " Downloading crates ...\n  Downloaded serde_json v1.0.140 (registry `offline-mirror`)\n  Downloaded serde v1.0.228 (registry `offline-mirror`)\n  Downloaded serde_derive v1.0.228 (registry `offline-mirror`)\n  Downloaded quote v1.0.47 (registry `offline-mirror`)\n  Downloaded constant_time_eq v0.3.1 (registry `offline-mirror`)\n  Downloaded memchr v2.8.4 (registry `offline-mirror`)\n  Downloaded arrayvec v0.7.9 (registry `offline-mirror`)\n  Downloaded ryu v1.0.23 (registry `offline-mirror`)\n  Downloaded cc v1.15.0 (registry `offline-mirror`)\n  Downloaded syn v2.0.119 (registry `offline-mirror`)\n  Downloaded itoa v1.0.19 (registry `offline-mirror`)\n  Downloaded cfg-if v1.0.5 (registry `offline-mirror`)\n  Downloaded blake3 v1.6.1 (registry `offline-mirror`)\n  Downloaded serde_core v1.0.228 (registry `offline-mirror`)\n  Downloaded arrayref v0.3.9 (registry `offline-mirror`)\n  Downloaded bytes v1.12.2 (registry `offline-mirror`)\n  Downloaded proc-macro2 v1.0.107 (registry `offline-mirror`)\n  Downloaded shlex v2.0.1 (registry `offline-mirror`)\n  Downloaded find-msvc-tools v0.1.18 (registry `offline-mirror`)\n  Downloaded unicode-ident v1.0.27 (registry `offline-mirror`)\n",
+        "stdout": ""
+      }
+    ],
+    "index_bytes": 21732,
+    "crate_bytes": 1520880,
+    "trace": [
+      {
+        "path": "index/config.json",
+        "status": 200,
+        "bytes": 69
+      },
+      {
+        "path": "index/bl/ak/blake3",
+        "status": 200,
+        "bytes": 2632
+      },
+      {
+        "path": "index/by/te/bytes",
+        "status": 200,
+        "bytes": 753
+      },
+      {
+        "path": "index/se/rd/serde",
+        "status": 200,
+        "bytes": 1266
+      },
+      {
+        "path": "index/se/rd/serde_json",
+        "status": 200,
+        "bytes": 2065
+      },
+      {
+        "path": "index/ar/ra/arrayref",
+        "status": 200,
+        "bytes": 298
+      },
+      {
+        "path": "index/ar/ra/arrayvec",
+        "status": 200,
+        "bytes": 925
+      },
+      {
+        "path": "index/se/rd/serde_core",
+        "status": 200,
+        "bytes": 648
+      },
+      {
+        "path": "index/3/r/ryu",
+        "status": 200,
+        "bytes": 919
+      },
+      {
+        "path": "index/se/rd/serde_derive",
+        "status": 200,
+        "bytes": 1596
+      },
+      {
+        "path": "index/cf/g-/cfg-if",
+        "status": 200,
+        "bytes": 380
+      },
+      {
+        "path": "index/2/cc",
+        "status": 200,
+        "bytes": 905
+      },
+      {
+        "path": "index/co/ns/constant_time_eq",
+        "status": 200,
+        "bytes": 522
+      },
+      {
+        "path": "index/it/oa/itoa",
+        "status": 200,
+        "bytes": 446
+      },
+      {
+        "path": "index/me/mc/memchr",
+        "status": 200,
+        "bytes": 730
+      },
+      {
+        "path": "index/fi/nd/find-msvc-tools",
+        "status": 200,
+        "bytes": 214
+      },
+      {
+        "path": "index/sh/le/shlex",
+        "status": 200,
+        "bytes": 229
+      },
+      {
+        "path": "index/pr/oc/proc-macro2",
+        "status": 200,
+        "bytes": 968
+      },
+      {
+        "path": "index/3/s/syn",
+        "status": 200,
+        "bytes": 4623
+      },
+      {
+        "path": "index/qu/ot/quote",
+        "status": 200,
+        "bytes": 633
+      },
+      {
+        "path": "index/un/ic/unicode-ident",
+        "status": 200,
+        "bytes": 911
+      },
+      {
+        "path": "crate/serde_json/1.0.140",
+        "status": 200,
+        "bytes": 154852
+      },
+      {
+        "path": "crate/serde/1.0.228",
+        "status": 200,
+        "bytes": 83652
+      },
+      {
+        "path": "crate/serde_derive/1.0.228",
+        "status": 200,
+        "bytes": 59605
+      },
+      {
+        "path": "crate/quote/1.0.47",
+        "status": 200,
+        "bytes": 31622
+      },
+      {
+        "path": "crate/memchr/2.8.4",
+        "status": 200,
+        "bytes": 99413
+      },
+      {
+        "path": "crate/constant_time_eq/0.3.1",
+        "status": 200,
+        "bytes": 11561
+      },
+      {
+        "path": "crate/arrayvec/0.7.9",
+        "status": 200,
+        "bytes": 35336
+      },
+      {
+        "path": "crate/ryu/1.0.23",
+        "status": 200,
+        "bytes": 52823
+      },
+      {
+        "path": "crate/cc/1.15.0",
+        "status": 200,
+        "bytes": 160586
+      },
+      {
+        "path": "crate/syn/2.0.119",
+        "status": 200,
+        "bytes": 307407
+      },
+      {
+        "path": "crate/itoa/1.0.19",
+        "status": 200,
+        "bytes": 16014
+      },
+      {
+        "path": "crate/cfg-if/1.0.5",
+        "status": 200,
+        "bytes": 9578
+      },
+      {
+        "path": "crate/blake3/1.6.1",
+        "status": 200,
+        "bytes": 186007
+      },
+      {
+        "path": "crate/serde_core/1.0.228",
+        "status": 200,
+        "bytes": 63111
+      },
+      {
+        "path": "crate/arrayref/0.3.9",
+        "status": 200,
+        "bytes": 9186
+      },
+      {
+        "path": "crate/bytes/1.12.2",
+        "status": 200,
+        "bytes": 79024
+      },
+      {
+        "path": "crate/proc-macro2/1.0.107",
+        "status": 200,
+        "bytes": 59588
+      },
+      {
+        "path": "crate/shlex/2.0.1",
+        "status": 200,
+        "bytes": 19332
+      },
+      {
+        "path": "crate/find-msvc-tools/0.1.18",
+        "status": 200,
+        "bytes": 33376
+      },
+      {
+        "path": "crate/unicode-ident/1.0.27",
+        "status": 200,
+        "bytes": 48807
+      }
+    ],
+    "lock_sha": "72a51098886e62b778853f6c34deba200d01da86f14f3ec26834e5a8f1d77754",
+    "crates": {
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "find-msvc-tools-0.1.18.crate": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
+      "shlex-2.0.1.crate": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "bytes-1.12.2.crate": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
+      "arrayref-0.3.9.crate": "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb",
+      "serde_core-1.0.228.crate": "41d385c7d4ca58e59fc732af25c3983b67ac852c1a25000afe1175de458b67ad",
+      "blake3-1.6.1.crate": "675f87afced0413c9bb02843499dbbd3882a237645883f71a2b59644a6d2f753",
+      "cfg-if-1.0.5.crate": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "cc-1.15.0.crate": "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915",
+      "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "arrayvec-0.7.9.crate": "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "constant_time_eq-0.3.1.crate": "7c74b8349d32d297c9134b8c88677813a227df8f779daa29bfc29c183fe3dca6",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "serde_derive-1.0.228.crate": "d540f220d3187173da220f885ab66608367b6574e925011a9353e4badda91d79",
+      "serde-1.0.228.crate": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+      "serde_json-1.0.140.crate": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373"
+    }
+  },
+  {
+    "project": "combined",
+    "label": "full-public-cached-index",
+    "commands": [
+      {
+        "command": [
+          "fetch",
+          "--locked"
+        ],
+        "exit": 0,
+        "stderr": "    Updating `offline-mirror` index\n Downloading crates ...\n  Downloaded serde_json v1.0.140 (registry `offline-mirror`)\n  Downloaded serde v1.0.228 (registry `offline-mirror`)\n  Downloaded syn v2.0.119 (registry `offline-mirror`)\n  Downloaded unicode-ident v1.0.27 (registry `offline-mirror`)\n  Downloaded memchr v2.8.4 (registry `offline-mirror`)\n  Downloaded constant_time_eq v0.3.1 (registry `offline-mirror`)\n  Downloaded find-msvc-tools v0.1.18 (registry `offline-mirror`)\n  Downloaded quote v1.0.47 (registry `offline-mirror`)\n  Downloaded itoa v1.0.19 (registry `offline-mirror`)\n  Downloaded cc v1.15.0 (registry `offline-mirror`)\n  Downloaded serde_derive v1.0.228 (registry `offline-mirror`)\n  Downloaded bytes v1.12.2 (registry `offline-mirror`)\n  Downloaded arrayvec v0.7.9 (registry `offline-mirror`)\n  Downloaded ryu v1.0.23 (registry `offline-mirror`)\n  Downloaded arrayref v0.3.9 (registry `offline-mirror`)\n  Downloaded cfg-if v1.0.5 (registry `offline-mirror`)\n  Downloaded blake3 v1.6.1 (registry `offline-mirror`)\n  Downloaded shlex v2.0.1 (registry `offline-mirror`)\n  Downloaded proc-macro2 v1.0.107 (registry `offline-mirror`)\n  Downloaded serde_core v1.0.228 (registry `offline-mirror`)\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "fetch",
+          "--locked",
+          "--offline"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "index_bytes": 1888707,
+    "crate_bytes": 1520880,
+    "trace": [
+      {
+        "path": "index/config.json",
+        "status": 200,
+        "bytes": 69
+      },
+      {
+        "path": "index/bl/ak/blake3",
+        "status": 200,
+        "bytes": 97940
+      },
+      {
+        "path": "index/by/te/bytes",
+        "status": 200,
+        "bytes": 31664
+      },
+      {
+        "path": "index/se/rd/serde_json",
+        "status": 200,
+        "bytes": 291124
+      },
+      {
+        "path": "index/se/rd/serde",
+        "status": 200,
+        "bytes": 165482
+      },
+      {
+        "path": "index/ar/ra/arrayref",
+        "status": 200,
+        "bytes": 4446
+      },
+      {
+        "path": "index/ar/ra/arrayvec",
+        "status": 200,
+        "bytes": 35961
+      },
+      {
+        "path": "index/se/rd/serde_core",
+        "status": 200,
+        "bytes": 7127
+      },
+      {
+        "path": "index/3/r/ryu",
+        "status": 200,
+        "bytes": 21454
+      },
+      {
+        "path": "index/se/rd/serde_derive",
+        "status": 200,
+        "bytes": 197351
+      },
+      {
+        "path": "index/cf/g-/cfg-if",
+        "status": 200,
+        "bytes": 4972
+      },
+      {
+        "path": "index/it/oa/itoa",
+        "status": 200,
+        "bytes": 9919
+      },
+      {
+        "path": "index/me/mc/memchr",
+        "status": 200,
+        "bytes": 29153
+      },
+      {
+        "path": "index/co/ns/constant_time_eq",
+        "status": 200,
+        "bytes": 9503
+      },
+      {
+        "path": "index/2/cc",
+        "status": 200,
+        "bytes": 156570
+      },
+      {
+        "path": "index/fi/nd/find-msvc-tools",
+        "status": 200,
+        "bytes": 4036
+      },
+      {
+        "path": "index/sh/le/shlex",
+        "status": 200,
+        "bytes": 1839
+      },
+      {
+        "path": "index/pr/oc/proc-macro2",
+        "status": 200,
+        "bytes": 92618
+      },
+      {
+        "path": "index/qu/ot/quote",
+        "status": 200,
+        "bytes": 42026
+      },
+      {
+        "path": "index/3/s/syn",
+        "status": 200,
+        "bytes": 659907
+      },
+      {
+        "path": "index/un/ic/unicode-ident",
+        "status": 200,
+        "bytes": 25546
+      },
+      {
+        "path": "crate/serde_json/1.0.140",
+        "status": 200,
+        "bytes": 154852
+      },
+      {
+        "path": "crate/serde/1.0.228",
+        "status": 200,
+        "bytes": 83652
+      },
+      {
+        "path": "crate/syn/2.0.119",
+        "status": 200,
+        "bytes": 307407
+      },
+      {
+        "path": "crate/unicode-ident/1.0.27",
+        "status": 200,
+        "bytes": 48807
+      },
+      {
+        "path": "crate/memchr/2.8.4",
+        "status": 200,
+        "bytes": 99413
+      },
+      {
+        "path": "crate/constant_time_eq/0.3.1",
+        "status": 200,
+        "bytes": 11561
+      },
+      {
+        "path": "crate/find-msvc-tools/0.1.18",
+        "status": 200,
+        "bytes": 33376
+      },
+      {
+        "path": "crate/quote/1.0.47",
+        "status": 200,
+        "bytes": 31622
+      },
+      {
+        "path": "crate/itoa/1.0.19",
+        "status": 200,
+        "bytes": 16014
+      },
+      {
+        "path": "crate/cc/1.15.0",
+        "status": 200,
+        "bytes": 160586
+      },
+      {
+        "path": "crate/serde_derive/1.0.228",
+        "status": 200,
+        "bytes": 59605
+      },
+      {
+        "path": "crate/bytes/1.12.2",
+        "status": 200,
+        "bytes": 79024
+      },
+      {
+        "path": "crate/arrayvec/0.7.9",
+        "status": 200,
+        "bytes": 35336
+      },
+      {
+        "path": "crate/ryu/1.0.23",
+        "status": 200,
+        "bytes": 52823
+      },
+      {
+        "path": "crate/arrayref/0.3.9",
+        "status": 200,
+        "bytes": 9186
+      },
+      {
+        "path": "crate/cfg-if/1.0.5",
+        "status": 200,
+        "bytes": 9578
+      },
+      {
+        "path": "crate/blake3/1.6.1",
+        "status": 200,
+        "bytes": 186007
+      },
+      {
+        "path": "crate/shlex/2.0.1",
+        "status": 200,
+        "bytes": 19332
+      },
+      {
+        "path": "crate/proc-macro2/1.0.107",
+        "status": 200,
+        "bytes": 59588
+      },
+      {
+        "path": "crate/serde_core/1.0.228",
+        "status": 200,
+        "bytes": 63111
+      }
+    ],
+    "lock_sha": "72a51098886e62b778853f6c34deba200d01da86f14f3ec26834e5a8f1d77754",
+    "crates": {
+      "serde_core-1.0.228.crate": "41d385c7d4ca58e59fc732af25c3983b67ac852c1a25000afe1175de458b67ad",
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "shlex-2.0.1.crate": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+      "blake3-1.6.1.crate": "675f87afced0413c9bb02843499dbbd3882a237645883f71a2b59644a6d2f753",
+      "cfg-if-1.0.5.crate": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "arrayref-0.3.9.crate": "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb",
+      "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "arrayvec-0.7.9.crate": "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d",
+      "bytes-1.12.2.crate": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
+      "serde_derive-1.0.228.crate": "d540f220d3187173da220f885ab66608367b6574e925011a9353e4badda91d79",
+      "cc-1.15.0.crate": "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "find-msvc-tools-0.1.18.crate": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
+      "constant_time_eq-0.3.1.crate": "7c74b8349d32d297c9134b8c88677813a227df8f779daa29bfc29c183fe3dca6",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "serde-1.0.228.crate": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+      "serde_json-1.0.140.crate": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373"
+    }
+  },
+  {
+    "project": "combined",
+    "label": "locked-only-index",
+    "commands": [
+      {
+        "command": [
+          "fetch",
+          "--locked"
+        ],
+        "exit": 0,
+        "stderr": "    Updating `offline-mirror` index\n Downloading crates ...\n  Downloaded serde_json v1.0.140 (registry `offline-mirror`)\n  Downloaded serde v1.0.228 (registry `offline-mirror`)\n  Downloaded quote v1.0.47 (registry `offline-mirror`)\n  Downloaded memchr v2.8.4 (registry `offline-mirror`)\n  Downloaded constant_time_eq v0.3.1 (registry `offline-mirror`)\n  Downloaded cfg-if v1.0.5 (registry `offline-mirror`)\n  Downloaded find-msvc-tools v0.1.18 (registry `offline-mirror`)\n  Downloaded syn v2.0.119 (registry `offline-mirror`)\n  Downloaded ryu v1.0.23 (registry `offline-mirror`)\n  Downloaded cc v1.15.0 (registry `offline-mirror`)\n  Downloaded serde_derive v1.0.228 (registry `offline-mirror`)\n  Downloaded itoa v1.0.19 (registry `offline-mirror`)\n  Downloaded arrayvec v0.7.9 (registry `offline-mirror`)\n  Downloaded serde_core v1.0.228 (registry `offline-mirror`)\n  Downloaded arrayref v0.3.9 (registry `offline-mirror`)\n  Downloaded blake3 v1.6.1 (registry `offline-mirror`)\n  Downloaded bytes v1.12.2 (registry `offline-mirror`)\n  Downloaded shlex v2.0.1 (registry `offline-mirror`)\n  Downloaded unicode-ident v1.0.27 (registry `offline-mirror`)\n  Downloaded proc-macro2 v1.0.107 (registry `offline-mirror`)\n",
+        "stdout": ""
+      },
+      {
+        "command": [
+          "fetch",
+          "--locked",
+          "--offline"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ],
+    "index_bytes": 17966,
+    "crate_bytes": 1520880,
+    "trace": [
+      {
+        "path": "index/config.json",
+        "status": 200,
+        "bytes": 69
+      },
+      {
+        "path": "index/bl/ak/blake3",
+        "status": 200,
+        "bytes": 2632
+      },
+      {
+        "path": "index/by/te/bytes",
+        "status": 200,
+        "bytes": 753
+      },
+      {
+        "path": "index/se/rd/serde",
+        "status": 200,
+        "bytes": 609
+      },
+      {
+        "path": "index/se/rd/serde_json",
+        "status": 200,
+        "bytes": 2065
+      },
+      {
+        "path": "index/ar/ra/arrayref",
+        "status": 200,
+        "bytes": 298
+      },
+      {
+        "path": "index/ar/ra/arrayvec",
+        "status": 200,
+        "bytes": 925
+      },
+      {
+        "path": "index/se/rd/serde_core",
+        "status": 200,
+        "bytes": 648
+      },
+      {
+        "path": "index/3/r/ryu",
+        "status": 200,
+        "bytes": 919
+      },
+      {
+        "path": "index/se/rd/serde_derive",
+        "status": 200,
+        "bytes": 798
+      },
+      {
+        "path": "index/cf/g-/cfg-if",
+        "status": 200,
+        "bytes": 380
+      },
+      {
+        "path": "index/2/cc",
+        "status": 200,
+        "bytes": 905
+      },
+      {
+        "path": "index/co/ns/constant_time_eq",
+        "status": 200,
+        "bytes": 522
+      },
+      {
+        "path": "index/it/oa/itoa",
+        "status": 200,
+        "bytes": 446
+      },
+      {
+        "path": "index/me/mc/memchr",
+        "status": 200,
+        "bytes": 730
+      },
+      {
+        "path": "index/fi/nd/find-msvc-tools",
+        "status": 200,
+        "bytes": 214
+      },
+      {
+        "path": "index/sh/le/shlex",
+        "status": 200,
+        "bytes": 229
+      },
+      {
+        "path": "index/pr/oc/proc-macro2",
+        "status": 200,
+        "bytes": 968
+      },
+      {
+        "path": "index/qu/ot/quote",
+        "status": 200,
+        "bytes": 633
+      },
+      {
+        "path": "index/3/s/syn",
+        "status": 200,
+        "bytes": 2312
+      },
+      {
+        "path": "index/un/ic/unicode-ident",
+        "status": 200,
+        "bytes": 911
+      },
+      {
+        "path": "crate/serde_json/1.0.140",
+        "status": 200,
+        "bytes": 154852
+      },
+      {
+        "path": "crate/serde/1.0.228",
+        "status": 200,
+        "bytes": 83652
+      },
+      {
+        "path": "crate/quote/1.0.47",
+        "status": 200,
+        "bytes": 31622
+      },
+      {
+        "path": "crate/memchr/2.8.4",
+        "status": 200,
+        "bytes": 99413
+      },
+      {
+        "path": "crate/constant_time_eq/0.3.1",
+        "status": 200,
+        "bytes": 11561
+      },
+      {
+        "path": "crate/cfg-if/1.0.5",
+        "status": 200,
+        "bytes": 9578
+      },
+      {
+        "path": "crate/find-msvc-tools/0.1.18",
+        "status": 200,
+        "bytes": 33376
+      },
+      {
+        "path": "crate/syn/2.0.119",
+        "status": 200,
+        "bytes": 307407
+      },
+      {
+        "path": "crate/ryu/1.0.23",
+        "status": 200,
+        "bytes": 52823
+      },
+      {
+        "path": "crate/cc/1.15.0",
+        "status": 200,
+        "bytes": 160586
+      },
+      {
+        "path": "crate/serde_derive/1.0.228",
+        "status": 200,
+        "bytes": 59605
+      },
+      {
+        "path": "crate/itoa/1.0.19",
+        "status": 200,
+        "bytes": 16014
+      },
+      {
+        "path": "crate/arrayvec/0.7.9",
+        "status": 200,
+        "bytes": 35336
+      },
+      {
+        "path": "crate/serde_core/1.0.228",
+        "status": 200,
+        "bytes": 63111
+      },
+      {
+        "path": "crate/arrayref/0.3.9",
+        "status": 200,
+        "bytes": 9186
+      },
+      {
+        "path": "crate/blake3/1.6.1",
+        "status": 200,
+        "bytes": 186007
+      },
+      {
+        "path": "crate/bytes/1.12.2",
+        "status": 200,
+        "bytes": 79024
+      },
+      {
+        "path": "crate/shlex/2.0.1",
+        "status": 200,
+        "bytes": 19332
+      },
+      {
+        "path": "crate/unicode-ident/1.0.27",
+        "status": 200,
+        "bytes": 48807
+      },
+      {
+        "path": "crate/proc-macro2/1.0.107",
+        "status": 200,
+        "bytes": 59588
+      }
+    ],
+    "lock_sha": "72a51098886e62b778853f6c34deba200d01da86f14f3ec26834e5a8f1d77754",
+    "crates": {
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "shlex-2.0.1.crate": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+      "bytes-1.12.2.crate": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
+      "blake3-1.6.1.crate": "675f87afced0413c9bb02843499dbbd3882a237645883f71a2b59644a6d2f753",
+      "arrayref-0.3.9.crate": "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb",
+      "serde_core-1.0.228.crate": "41d385c7d4ca58e59fc732af25c3983b67ac852c1a25000afe1175de458b67ad",
+      "arrayvec-0.7.9.crate": "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "serde_derive-1.0.228.crate": "d540f220d3187173da220f885ab66608367b6574e925011a9353e4badda91d79",
+      "cc-1.15.0.crate": "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915",
+      "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+      "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "find-msvc-tools-0.1.18.crate": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
+      "cfg-if-1.0.5.crate": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "constant_time_eq-0.3.1.crate": "7c74b8349d32d297c9134b8c88677813a227df8f779daa29bfc29c183fe3dca6",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "serde-1.0.228.crate": "9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",
+      "serde_json-1.0.140.crate": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373"
+    }
+  }
+]
