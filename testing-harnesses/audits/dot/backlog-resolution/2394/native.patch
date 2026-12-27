@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -150837,6 +150837,8 @@
+ )
+ 
+ type rgGraph struct {
++	partSigNodes []int32 // bounded temporary canonical node order
++	partSigBytes []byte // bounded temporary signature bytes
+ 	s           *Store
+ 	pol         OptimizePolicy
+ 	nodes       []*rgNode
+@@ -156821,7 +156823,18 @@
+ 	if g.pc == nil || g.pol.JointPlacement || g.pol.Oracle {
+ 		return sig, false
+ 	}
+-	nodes := slices.Clone(part)
++	// The sequential graph search owns this scratch. Oversized parts
++	// retain the original temporary path rather than widening residency.
++	reuse := len(part) <= 1024
++	var nodes []int32
++	var buf []byte
++	if reuse {
++		nodes = append(g.partSigNodes[:0], part...)
++		g.partSigNodes = nodes[:0]
++		buf = g.partSigBytes[:0]
++	} else {
++		nodes = slices.Clone(part)
++	}
+ 	slices.SortFunc(nodes, func(a, b int32) int { return bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]) })
+ 	sp := g.pol
+ 	sp.Apply, sp.ReserveFreeBytes, sp.Pareto, sp.IndexedGeneration, sp.WorkBudget = false, 0, nil, "", 0
+@@ -156829,7 +156842,7 @@
+ 	if err != nil {
+ 		return sig, false
+ 	}
+-	w := rgPW{b: append(g.pc.params['S'][:], pol...)}
++	w := rgPW{b: append(append(buf, g.pc.params['S'][:]...), pol...)}
+ 	w.b = fmt.Appendf(w.b, "%v|%d|%v|%v|", g.model, g.block, g.grouped, g.share != nil)
+ 	phrases := map[int32]uint64{} // in order of first use: their numbers change from pass to pass
+ 	for _, v := range nodes {
+@@ -156869,7 +156882,15 @@
+ 			}
+ 		}
+ 	}
+-	return g.pc.key('S', w.b), true
++	sig = g.pc.key('S', w.b)
++	if reuse {
++		if cap(w.b) <= 256<<10 {
++			g.partSigBytes = w.b[:0]
++		} else {
++			g.partSigBytes = nil
++		}
++	}
++	return sig, true
+ }
+ 
+ // searchB7 is the B6/B7 search of one partition: an arborescence start and the current start, each improved

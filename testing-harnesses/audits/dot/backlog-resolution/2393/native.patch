@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156222,7 +156222,11 @@
+ 			return false
+ 		}
+ 	}
+-	best := slices.Clone(e.sel)
++	// A best selection is restored only for this ordered partition.
++	best := make([]int32, len(part))
++	for i, v := range part {
++		best[i] = e.sel[v]
++	}
+ 	bestJ := math.Inf(1)
+ 	if e.feasibleAll(part) {
+ 		bestJ = e.objective()
+@@ -156235,7 +156239,9 @@
+ 			if e.storageBelow(bestJ) && e.feasibleAll(part) {
+ 				if j := e.objectiveBelow(bestJ); j < bestJ-1e-6 {
+ 					bestJ = j
+-					copy(best, e.sel)
++					for i, v := range part {
++						best[i] = e.sel[v]
++					}
+ 				}
+ 			}
+ 			return
+@@ -156252,8 +156258,8 @@
+ 		e.set(v, old)
+ 	}
+ 	rec(0)
+-	for _, v := range part {
+-		e.set(v, best[v])
++	for i, v := range part {
++		e.set(v, best[i])
+ 	}
+ 	return true
+ }

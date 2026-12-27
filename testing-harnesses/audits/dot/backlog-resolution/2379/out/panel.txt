@@ -1,0 +1,45 @@
+=== RUN   TestBacklogStateQueryRanges2379
+    regression_test.go:33: kind=latest keys=0 arm=0 rep=0 rows=5290 requests=187 statebytes=1592352 alloc=11159016 wall=87.679258ms
+    regression_test.go:33: kind=latest keys=0 arm=1 rep=0 rows=5290 requests=187 statebytes=1592352 alloc=10985456 wall=47.263077ms
+    regression_test.go:33: kind=latest keys=0 arm=1 rep=1 rows=5290 requests=187 statebytes=1592352 alloc=10882168 wall=84.636581ms
+    regression_test.go:33: kind=latest keys=0 arm=0 rep=1 rows=5290 requests=187 statebytes=1592352 alloc=10901968 wall=84.671243ms
+    regression_test.go:33: kind=latest keys=33 arm=0 rep=0 rows=31 requests=32 statebytes=305926 alloc=1036512 wall=11.120963ms
+    regression_test.go:33: kind=latest keys=33 arm=1 rep=0 rows=31 requests=32 statebytes=305926 alloc=1017376 wall=5.979144ms
+    regression_test.go:33: kind=latest keys=33 arm=1 rep=1 rows=31 requests=32 statebytes=305926 alloc=1011056 wall=6.45642ms
+    regression_test.go:33: kind=latest keys=33 arm=0 rep=1 rows=31 requests=32 statebytes=305926 alloc=1017280 wall=6.623824ms
+    regression_test.go:33: kind=latest keys=130 arm=0 rep=0 rows=128 requests=126 statebytes=1089468 alloc=3106016 wall=71.7563ms
+    regression_test.go:33: kind=latest keys=130 arm=1 rep=0 rows=128 requests=126 statebytes=1089468 alloc=3049184 wall=27.814271ms
+    regression_test.go:33: kind=latest keys=130 arm=1 rep=1 rows=128 requests=126 statebytes=1089468 alloc=3063152 wall=21.086616ms
+    regression_test.go:33: kind=latest keys=130 arm=0 rep=1 rows=128 requests=126 statebytes=1089468 alloc=3037152 wall=24.301418ms
+    regression_test.go:33: kind=latest keys=2050 arm=0 rep=0 rows=2048 requests=187 statebytes=1592352 alloc=6635480 wall=42.748106ms
+    regression_test.go:33: kind=latest keys=2050 arm=1 rep=0 rows=2048 requests=187 statebytes=1592352 alloc=6635096 wall=44.727451ms
+    regression_test.go:33: kind=latest keys=2050 arm=1 rep=1 rows=2048 requests=187 statebytes=1592352 alloc=6648408 wall=44.709042ms
+    regression_test.go:33: kind=latest keys=2050 arm=0 rep=1 rows=2048 requests=187 statebytes=1592352 alloc=6616336 wall=39.021384ms
+    regression_test.go:33: kind=latest keys=1024 arm=0 rep=0 rows=998 requests=41 statebytes=382183 alloc=2273192 wall=16.10915ms
+    regression_test.go:33: kind=latest keys=1024 arm=1 rep=0 rows=998 requests=41 statebytes=382183 alloc=2285960 wall=18.112366ms
+    regression_test.go:33: kind=latest keys=1024 arm=1 rep=1 rows=998 requests=41 statebytes=382183 alloc=2262768 wall=32.391682ms
+    regression_test.go:33: kind=latest keys=1024 arm=0 rep=1 rows=998 requests=41 statebytes=382183 alloc=2260576 wall=13.369997ms
+    regression_test.go:33: kind=window keys=0 arm=0 rep=0 rows=31049 requests=315 statebytes=2639741 alloc=40555088 wall=273.446818ms
+    regression_test.go:33: kind=window keys=0 arm=1 rep=0 rows=31049 requests=315 statebytes=2639741 alloc=40276432 wall=525.766974ms
+    regression_test.go:33: kind=window keys=0 arm=1 rep=1 rows=31049 requests=315 statebytes=2639741 alloc=40482200 wall=214.080414ms
+    regression_test.go:33: kind=window keys=0 arm=0 rep=1 rows=31049 requests=315 statebytes=2639741 alloc=39570136 wall=201.61894ms
+    regression_test.go:33: kind=window keys=33 arm=0 rep=0 rows=186 requests=315 statebytes=2639741 alloc=9513296 wall=47.782056ms
+    regression_test.go:33: kind=window keys=33 arm=1 rep=0 rows=186 requests=315 statebytes=2639741 alloc=9394040 wall=32.706158ms
+    regression_test.go:33: kind=window keys=33 arm=1 rep=1 rows=186 requests=315 statebytes=2639741 alloc=9419584 wall=37.39387ms
+    regression_test.go:33: kind=window keys=33 arm=0 rep=1 rows=186 requests=315 statebytes=2639741 alloc=9392888 wall=43.455068ms
+    regression_test.go:33: kind=window keys=130 arm=0 rep=0 rows=665 requests=315 statebytes=2639741 alloc=9495736 wall=64.831347ms
+    regression_test.go:33: kind=window keys=130 arm=1 rep=0 rows=665 requests=315 statebytes=2639741 alloc=9393064 wall=134.297686ms
+    regression_test.go:33: kind=window keys=130 arm=1 rep=1 rows=665 requests=315 statebytes=2639741 alloc=9377176 wall=82.361915ms
+    regression_test.go:33: kind=window keys=130 arm=0 rep=1 rows=665 requests=315 statebytes=2639741 alloc=9299672 wall=56.424945ms
+    regression_test.go:33: kind=window keys=2050 arm=0 rep=0 rows=12268 requests=315 statebytes=2639741 alloc=19085056 wall=323.769846ms
+    regression_test.go:33: kind=window keys=2050 arm=1 rep=0 rows=12268 requests=315 statebytes=2639741 alloc=19047848 wall=274.190315ms
+    regression_test.go:33: kind=window keys=2050 arm=1 rep=1 rows=12268 requests=315 statebytes=2639741 alloc=19036168 wall=1.269785504s
+    regression_test.go:33: kind=window keys=2050 arm=0 rep=1 rows=12268 requests=315 statebytes=2639741 alloc=19009440 wall=218.754448ms
+    regression_test.go:33: kind=window keys=1024 arm=0 rep=0 rows=2645 requests=169 statebytes=1443005 alloc=6840696 wall=60.984012ms
+    regression_test.go:33: kind=window keys=1024 arm=1 rep=0 rows=2645 requests=169 statebytes=1443005 alloc=6821424 wall=64.769106ms
+    regression_test.go:33: kind=window keys=1024 arm=1 rep=1 rows=2645 requests=169 statebytes=1443005 alloc=6821968 wall=71.202177ms
+    regression_test.go:33: kind=window keys=1024 arm=0 rep=1 rows=2645 requests=169 statebytes=1443005 alloc=6839944 wall=73.791043ms
+--- PASS: TestBacklogStateQueryRanges2379 (14.61s)
+=== RUN   TestBacklogStateBlockBounds2379
+--- PASS: TestBacklogStateBlockBounds2379 (0.15s)
+PASS
