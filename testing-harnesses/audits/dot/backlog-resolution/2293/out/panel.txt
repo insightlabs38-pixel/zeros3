@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeRelay2293
+=== RUN   TestBacklogNativeRelay2293/source
+    regression_test.go:147: profile=0 arm=0 rep=0 units=4 wire=8584 retained_cap=9217 alloc=457896 wall=23.863169ms
+    regression_test.go:147: profile=0 arm=1 rep=0 units=4 wire=8584 retained_cap=9224 alloc=47264 wall=23.561654ms
+    regression_test.go:147: profile=0 arm=1 rep=1 units=4 wire=8584 retained_cap=9224 alloc=47264 wall=20.005082ms
+    regression_test.go:147: profile=0 arm=0 rep=1 units=4 wire=8584 retained_cap=9217 alloc=457920 wall=22.137784ms
+    regression_test.go:147: profile=0 arm=0 rep=2 units=4 wire=8584 retained_cap=9217 alloc=457920 wall=30.928615ms
+    regression_test.go:147: profile=0 arm=1 rep=2 units=4 wire=8584 retained_cap=9224 alloc=47264 wall=25.428654ms
+    regression_test.go:147: profile=7 arm=0 rep=0 units=4 wire=11104 retained_cap=11649 alloc=71232 wall=22.085615ms
+    regression_test.go:147: profile=7 arm=1 rep=0 units=4 wire=11104 retained_cap=12296 alloc=59552 wall=12.376471ms
+    regression_test.go:147: profile=7 arm=1 rep=1 units=4 wire=11104 retained_cap=12296 alloc=460960 wall=16.71277ms
+    regression_test.go:147: profile=7 arm=0 rep=1 units=4 wire=11104 retained_cap=11649 alloc=71232 wall=20.46735ms
+    regression_test.go:147: profile=7 arm=0 rep=2 units=4 wire=11104 retained_cap=11649 alloc=472640 wall=14.335054ms
+    regression_test.go:147: profile=7 arm=1 rep=2 units=4 wire=11104 retained_cap=12296 alloc=59552 wall=23.82684ms
+    regression_test.go:177: full workers=1 units=14 source=ae725ea0a11fa811ccc4a2a294cd6eefe825b5272f8942327473250ed2339293 encoded=3b61fd075026303875f27f2b8e86d1782963079129be4363b9fc3a25de8a766e
+    regression_test.go:177: full workers=3 units=14 source=ae725ea0a11fa811ccc4a2a294cd6eefe825b5272f8942327473250ed2339293 encoded=3b61fd075026303875f27f2b8e86d1782963079129be4363b9fc3a25de8a766e
+=== RUN   TestBacklogNativeRelay2293/ELF
+    regression_test.go:147: profile=0 arm=0 rep=0 units=4 wire=6822 retained_cap=7425 alloc=51624 wall=21.431727ms
+    regression_test.go:147: profile=0 arm=1 rep=0 units=4 wire=6822 retained_cap=8200 alloc=445632 wall=25.934707ms
+    regression_test.go:147: profile=0 arm=1 rep=1 units=4 wire=6822 retained_cap=8200 alloc=44192 wall=20.044252ms
+    regression_test.go:147: profile=0 arm=0 rep=1 units=4 wire=6822 retained_cap=7425 alloc=51648 wall=18.55977ms
+    regression_test.go:147: profile=0 arm=0 rep=2 units=4 wire=6822 retained_cap=7425 alloc=453072 wall=18.870354ms
+    regression_test.go:147: profile=0 arm=1 rep=2 units=4 wire=6822 retained_cap=8200 alloc=44192 wall=20.925833ms
+    regression_test.go:147: profile=7 arm=0 rep=0 units=4 wire=8557 retained_cap=8961 alloc=60352 wall=14.728744ms
+    regression_test.go:147: profile=7 arm=1 rep=0 units=4 wire=8557 retained_cap=10248 alloc=452768 wall=61.053365ms
+    regression_test.go:147: profile=7 arm=1 rep=1 units=4 wire=8557 retained_cap=10248 alloc=452768 wall=13.283641ms
+    regression_test.go:147: profile=7 arm=0 rep=1 units=4 wire=8557 retained_cap=8961 alloc=60352 wall=15.612149ms
+    regression_test.go:147: profile=7 arm=0 rep=2 units=4 wire=8557 retained_cap=8961 alloc=60352 wall=23.066486ms
+    regression_test.go:147: profile=7 arm=1 rep=2 units=4 wire=8557 retained_cap=10248 alloc=51360 wall=12.98427ms
+    regression_test.go:177: full workers=1 units=10 source=31cd7c8df91eef738940acd33c21b7880a3940b44f26d271943c4834688fde08 encoded=8e7d30fbc5d09c8db91169c9d1b7b312488c13c46e47bb1241b184aef971146a
+    regression_test.go:177: full workers=3 units=10 source=31cd7c8df91eef738940acd33c21b7880a3940b44f26d271943c4834688fde08 encoded=8e7d30fbc5d09c8db91169c9d1b7b312488c13c46e47bb1241b184aef971146a
+=== RUN   TestBacklogNativeRelay2293/repeated
+    regression_test.go:147: profile=0 arm=0 rep=0 units=3 wire=805 retained_cap=817 alloc=19544 wall=2.524182ms
+    regression_test.go:147: profile=0 arm=1 rep=0 units=3 wire=805 retained_cap=1032 alloc=18752 wall=154.896926ms
+    regression_test.go:147: profile=0 arm=1 rep=1 units=3 wire=805 retained_cap=1032 alloc=18736 wall=23.130281ms
+    regression_test.go:147: profile=0 arm=0 rep=1 units=3 wire=805 retained_cap=817 alloc=420976 wall=7.408259ms
+    regression_test.go:147: profile=0 arm=0 rep=2 units=3 wire=805 retained_cap=817 alloc=420976 wall=6.560888ms
+    regression_test.go:147: profile=0 arm=1 rep=2 units=3 wire=805 retained_cap=1032 alloc=18736 wall=5.238381ms
+    regression_test.go:147: profile=7 arm=0 rep=0 units=3 wire=966 retained_cap=1089 alloc=20096 wall=4.662933ms
+    regression_test.go:147: profile=7 arm=1 rep=0 units=3 wire=966 retained_cap=1160 alloc=420400 wall=4.750514ms
+    regression_test.go:147: profile=7 arm=1 rep=1 units=3 wire=966 retained_cap=1160 alloc=420400 wall=5.751486ms
+    regression_test.go:147: profile=7 arm=0 rep=1 units=3 wire=966 retained_cap=1089 alloc=20096 wall=4.093411ms
+    regression_test.go:147: profile=7 arm=0 rep=2 units=3 wire=966 retained_cap=1089 alloc=20096 wall=6.197209ms
+    regression_test.go:147: profile=7 arm=1 rep=2 units=3 wire=966 retained_cap=1160 alloc=18992 wall=8.49491ms
+    regression_test.go:177: full workers=1 units=13 source=5a8b5f522e3c0afc9776c92ee4ff035ca3fdaba3b0ca803ed3fbcfc1c2b6f2d6 encoded=fc45eccab3867c01d06651c3d3b76c0d1999f5bcf859fe8346b30c8ba31c8306
+    regression_test.go:177: full workers=3 units=13 source=5a8b5f522e3c0afc9776c92ee4ff035ca3fdaba3b0ca803ed3fbcfc1c2b6f2d6 encoded=fc45eccab3867c01d06651c3d3b76c0d1999f5bcf859fe8346b30c8ba31c8306
+--- PASS: TestBacklogNativeRelay2293 (2.49s)
+    --- PASS: TestBacklogNativeRelay2293/source (0.65s)
+    --- PASS: TestBacklogNativeRelay2293/ELF (0.69s)
+    --- PASS: TestBacklogNativeRelay2293/repeated (1.10s)
+PASS

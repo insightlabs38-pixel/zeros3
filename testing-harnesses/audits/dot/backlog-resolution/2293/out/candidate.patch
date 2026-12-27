@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -125240,7 +125240,12 @@
+ 		}
+ 	}
+ 	p.Stats.Work += w.work
+-	return append([]byte{byte(repIRPred) | p.prof.ID<<4}, e.finish()...), nil
++	// finish drops the reserved leading byte. The encoder is private to
++	// this unit; transfer ownership of the same backing buffer.
++	payload := e.finish()
++	out := e.out[:len(payload)+1]
++	out[0] = byte(repIRPred) | p.prof.ID<<4
++	return out, nil
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -157599,7 +157604,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "9acf3e17f7ffead53f7e238c58255bd69b63b810b15ab3b64272ca0117001d22"
+ 
+ // END rgProducerSource
+ 

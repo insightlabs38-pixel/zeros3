@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142736,8 +142736,13 @@
+ 	}
+ }
+ 
++// newAuthClosureCtx is the exact per-body graph walker without whole-store
++// inventory. Full reachability still adds inventory and diagnostics below.
++func (s *Store) newAuthClosureCtx(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++}
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthClosureCtx(res)
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -148181,12 +148186,15 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthClosureCtx(&res)
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+ 		return true, lerr
+ 	}
++	if rec == nil {
++		return true, errAuthMissing
++	}
+ 	if rec.Size != man.TotalLength {
+ 		return true, errAuthMismatch
+ 	}
