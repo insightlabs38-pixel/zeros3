@@ -1,0 +1,35 @@
+=== RUN   TestBacklogBorrowedRemoteFill2276
+=== RUN   TestBacklogBorrowedRemoteFill2276/16-false
+    regression_test.go:228: mode=0 rep=0 cold=16 fragmented=false gets=1 bytes=262144 diskWrites=16 alloc=798464 wall=21.475673ms
+    regression_test.go:228: mode=1 rep=0 cold=16 fragmented=false gets=1 bytes=262144 diskWrites=16 alloc=303944 wall=5.439965ms
+    regression_test.go:228: mode=2 rep=0 cold=16 fragmented=false gets=1 bytes=262144 diskWrites=16 alloc=338864 wall=6.506176ms
+    regression_test.go:228: mode=1 rep=1 cold=16 fragmented=false gets=1 bytes=262144 diskWrites=16 alloc=306560 wall=1.113542ms
+    regression_test.go:228: mode=2 rep=1 cold=16 fragmented=false gets=1 bytes=262144 diskWrites=16 alloc=313936 wall=1.539781ms
+    regression_test.go:228: mode=0 rep=1 cold=16 fragmented=false gets=1 bytes=262144 diskWrites=16 alloc=303640 wall=1.756638ms
+=== RUN   TestBacklogBorrowedRemoteFill2276/16-true
+    regression_test.go:228: mode=0 rep=0 cold=16 fragmented=true gets=5 bytes=196608 diskWrites=12 alloc=363216 wall=2.142716ms
+    regression_test.go:228: mode=1 rep=0 cold=16 fragmented=true gets=5 bytes=196608 diskWrites=12 alloc=522120 wall=1.21126ms
+    regression_test.go:228: mode=2 rep=0 cold=16 fragmented=true gets=5 bytes=196608 diskWrites=12 alloc=521328 wall=820.479µs
+    regression_test.go:228: mode=1 rep=1 cold=16 fragmented=true gets=5 bytes=196608 diskWrites=12 alloc=531608 wall=1.168013ms
+    regression_test.go:228: mode=2 rep=1 cold=16 fragmented=true gets=5 bytes=196608 diskWrites=12 alloc=520896 wall=713.658µs
+    regression_test.go:228: mode=0 rep=1 cold=16 fragmented=true gets=5 bytes=196608 diskWrites=12 alloc=520704 wall=840.369µs
+=== RUN   TestBacklogBorrowedRemoteFill2276/128-false
+    regression_test.go:228: mode=0 rep=0 cold=128 fragmented=false gets=1 bytes=2097152 diskWrites=128 alloc=10608448 wall=61.985043ms
+    regression_test.go:228: mode=1 rep=0 cold=128 fragmented=false gets=1 bytes=2097152 diskWrites=128 alloc=2374848 wall=4.742166ms
+    regression_test.go:228: mode=2 rep=0 cold=128 fragmented=false gets=1 bytes=2097152 diskWrites=128 alloc=2216024 wall=5.186954ms
+    regression_test.go:228: mode=1 rep=1 cold=128 fragmented=false gets=1 bytes=2097152 diskWrites=128 alloc=2206000 wall=9.983904ms
+    regression_test.go:228: mode=2 rep=1 cold=128 fragmented=false gets=1 bytes=2097152 diskWrites=128 alloc=2238768 wall=9.068476ms
+    regression_test.go:228: mode=0 rep=1 cold=128 fragmented=false gets=1 bytes=2097152 diskWrites=128 alloc=2207152 wall=6.290229ms
+=== RUN   TestBacklogBorrowedRemoteFill2276/128-true
+    regression_test.go:228: mode=0 rep=0 cold=128 fragmented=true gets=33 bytes=1572864 diskWrites=96 alloc=2261384 wall=4.766018ms
+    regression_test.go:228: mode=1 rep=0 cold=128 fragmented=true gets=33 bytes=1572864 diskWrites=96 alloc=2189712 wall=5.063452ms
+    regression_test.go:228: mode=2 rep=0 cold=128 fragmented=true gets=33 bytes=1572864 diskWrites=96 alloc=2189688 wall=4.081528ms
+    regression_test.go:228: mode=1 rep=1 cold=128 fragmented=true gets=33 bytes=1572864 diskWrites=96 alloc=2208336 wall=4.527487ms
+    regression_test.go:228: mode=2 rep=1 cold=128 fragmented=true gets=33 bytes=1572864 diskWrites=96 alloc=2191384 wall=4.421367ms
+    regression_test.go:228: mode=0 rep=1 cold=128 fragmented=true gets=33 bytes=1572864 diskWrites=96 alloc=2207432 wall=5.739923ms
+--- PASS: TestBacklogBorrowedRemoteFill2276 (1.58s)
+    --- PASS: TestBacklogBorrowedRemoteFill2276/16-false (0.12s)
+    --- PASS: TestBacklogBorrowedRemoteFill2276/16-true (0.03s)
+    --- PASS: TestBacklogBorrowedRemoteFill2276/128-false (0.13s)
+    --- PASS: TestBacklogBorrowedRemoteFill2276/128-true (0.10s)
+PASS
