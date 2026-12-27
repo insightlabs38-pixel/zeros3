@@ -1,0 +1,32 @@
+=== RUN   TestBacklogNativeDexPrivateSpan2031
+=== RUN   TestBacklogNativeDexPrivateSpan2031/v2.3.0
+    regression_test.go:58: actual source=v2.3.0 bytes=7853232 components=1732 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad componentSHA=2ad71e765995abd4490db9852229bf470af12fa5dace76f7bfaccb1a7d300d72
+    regression_test.go:80: actual v2.3.0 pair=0 arm=0 cpu=423628000 wall=412559658 alloc=110876968 mallocs=325950
+    regression_test.go:80: actual v2.3.0 pair=0 arm=1 cpu=1365137000 wall=1238800758 alloc=110278952 mallocs=325941
+    regression_test.go:80: actual v2.3.0 pair=1 arm=1 cpu=375119000 wall=359409327 alloc=110278952 mallocs=325941
+    regression_test.go:80: actual v2.3.0 pair=1 arm=0 cpu=386077000 wall=375425356 alloc=110876952 mallocs=325950
+    regression_test.go:80: actual v2.3.0 pair=2 arm=0 cpu=338762000 wall=328057774 alloc=110876952 mallocs=325950
+    regression_test.go:80: actual v2.3.0 pair=2 arm=1 cpu=348661000 wall=336448390 alloc=110278952 mallocs=325941
+=== RUN   TestBacklogNativeDexPrivateSpan2031/v2.3.1
+    regression_test.go:58: actual source=v2.3.1 bytes=7856388 components=1738 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373 componentSHA=ea7dab1e893446f6b6b3c3625be4983844290c09884171b16da8ea7f1f190c6f
+    regression_test.go:80: actual v2.3.1 pair=0 arm=0 cpu=377596000 wall=367830194 alloc=110914584 mallocs=326096
+    regression_test.go:80: actual v2.3.1 pair=0 arm=1 cpu=332321000 wall=320574688 alloc=110316568 mallocs=326087
+    regression_test.go:80: actual v2.3.1 pair=1 arm=1 cpu=362070000 wall=348748744 alloc=110316552 mallocs=326087
+    regression_test.go:80: actual v2.3.1 pair=1 arm=0 cpu=380170000 wall=369138038 alloc=110914568 mallocs=326096
+    regression_test.go:80: actual v2.3.1 pair=2 arm=0 cpu=1589351000 wall=1519960692 alloc=110914584 mallocs=326096
+    regression_test.go:80: actual v2.3.1 pair=2 arm=1 cpu=347773000 wall=328676056 alloc=110316552 mallocs=326087
+=== RUN   TestBacklogNativeDexPrivateSpan2031/v2.3.2
+    regression_test.go:58: actual source=v2.3.2 bytes=7857300 components=1742 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd componentSHA=33ce28e1c8e7f480ab69d2183474c5caba3a14eabdac65179c5850009108a50b
+    regression_test.go:80: actual v2.3.2 pair=0 arm=0 cpu=435094000 wall=419258159 alloc=110918392 mallocs=326138
+    regression_test.go:80: actual v2.3.2 pair=0 arm=1 cpu=1690903000 wall=1597795045 alloc=110320376 mallocs=326129
+    regression_test.go:80: actual v2.3.2 pair=1 arm=1 cpu=404261000 wall=385966410 alloc=110320376 mallocs=326129
+    regression_test.go:80: actual v2.3.2 pair=1 arm=0 cpu=355585000 wall=337751579 alloc=110918408 mallocs=326138
+    regression_test.go:80: actual v2.3.2 pair=2 arm=0 cpu=379074000 wall=365403366 alloc=110918408 mallocs=326138
+    regression_test.go:80: actual v2.3.2 pair=2 arm=1 cpu=1496954000 wall=1393986805 alloc=110320392 mallocs=326129
+--- PASS: TestBacklogNativeDexPrivateSpan2031 (13.56s)
+    --- PASS: TestBacklogNativeDexPrivateSpan2031/v2.3.0 (3.72s)
+    --- PASS: TestBacklogNativeDexPrivateSpan2031/v2.3.1 (4.63s)
+    --- PASS: TestBacklogNativeDexPrivateSpan2031/v2.3.2 (5.22s)
+=== RUN   TestBacklogGenericDexSpanTrace2031
+--- PASS: TestBacklogGenericDexSpanTrace2031 (0.01s)
+PASS
