@@ -5208,3 +5208,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 18:07 UTC: 81a8d530 verified18 paths including #519 native explicit unnamed remote inventory operational diagnostic all0 final0e2a0742 SHAeb82e2c9 and2422 sidecar candidate driver1803. Count519. Exact current DF235 unchanged locally. 2423 reference media membership ordering source and driver1807 queued behind same lock. User last17:55 count518. No cumulative.
 
 2026-12-27 18:09 UTC: dd48f92a verified7 paths2423 actual media membership reference source/reproduction and driver1807. Count519. 2407 exact native all0 finalae7f9458 SHA1d0e7fbb #520 pending, source signed native independent single/bundle controls. Next queued2408 etc. No cumulative.
+
+2026-12-27 18:11 UTC: 3a15192c verified13 paths2407 #520 exact native remote sidecar digest syntax and bundle identity. Count520. 2424 actual replica declaration source and driver1810 queued; 2423 already behind lock. Hourly prompt updated18:06 count519; next19:04:15. User last17:55 count518. No cumulative.
