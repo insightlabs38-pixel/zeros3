@@ -1,0 +1,19 @@
+=== RUN   TestBacklogFreshMemoIdentity2453
+    regression_test.go:70: fresh_process=0 actual_test_cli_executable_bytes=40141142 executable_sha=e9aed6642115518798cef9b43da1564a3ab7fba336c5597ff854a19388185635 first_complete_hash=35.830452ms warm_once=1.632µs process_wall=56.433242ms
+    regression_test.go:70: fresh_process=1 actual_test_cli_executable_bytes=40141142 executable_sha=e9aed6642115518798cef9b43da1564a3ab7fba336c5597ff854a19388185635 first_complete_hash=31.613924ms warm_once=1.322µs process_wall=39.575257ms
+    regression_test.go:70: fresh_process=2 actual_test_cli_executable_bytes=40141142 executable_sha=e9aed6642115518798cef9b43da1564a3ab7fba336c5597ff854a19388185635 first_complete_hash=30.009551ms warm_once=1.302µs process_wall=37.122524ms
+    regression_test.go:70: fresh_process=3 actual_test_cli_executable_bytes=40141142 executable_sha=e9aed6642115518798cef9b43da1564a3ab7fba336c5597ff854a19388185635 first_complete_hash=30.201321ms warm_once=1.172µs process_wall=37.148883ms
+    regression_test.go:98: objects=32 stage=first actual_cli_reused=false reported_seconds=0.031968 process_wall=111.63482ms
+    regression_test.go:98: objects=32 stage=fresh-repeat-0 actual_cli_reused=true reported_seconds=0.033434 process_wall=40.629775ms
+    regression_test.go:98: objects=32 stage=fresh-repeat-1 actual_cli_reused=true reported_seconds=0.031313 process_wall=40.646136ms
+    regression_test.go:98: objects=32 stage=fresh-repeat-2 actual_cli_reused=true reported_seconds=0.030201 process_wall=37.679114ms
+    regression_test.go:98: objects=32 stage=actual-root-change actual_cli_reused=false reported_seconds=0.033891 process_wall=111.892884ms
+    regression_test.go:98: objects=32 stage=fresh-after-change actual_cli_reused=true reported_seconds=0.042741 process_wall=52.172834ms
+    regression_test.go:98: objects=512 stage=first actual_cli_reused=false reported_seconds=0.510890 process_wall=776.370647ms
+    regression_test.go:98: objects=512 stage=fresh-repeat-0 actual_cli_reused=true reported_seconds=0.349521 process_wall=436.019755ms
+    regression_test.go:98: objects=512 stage=fresh-repeat-1 actual_cli_reused=true reported_seconds=0.053389 process_wall=78.632934ms
+    regression_test.go:98: objects=512 stage=fresh-repeat-2 actual_cli_reused=true reported_seconds=0.033623 process_wall=59.078513ms
+    regression_test.go:98: objects=512 stage=actual-root-change actual_cli_reused=false reported_seconds=0.533060 process_wall=619.201964ms
+    regression_test.go:98: objects=512 stage=fresh-after-change actual_cli_reused=true reported_seconds=0.030533 process_wall=39.01392ms
+--- PASS: TestBacklogFreshMemoIdentity2453 (3.27s)
+PASS

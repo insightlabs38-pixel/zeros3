@@ -250,6 +250,22 @@ func TestBacklogNativePoolDeclaration2456(t *testing.T) {
 	if !matched.Same {
 		t.Fatal("endpoint/observation-only changes altered intent", matched)
 	}
+	// Isolate declaration mismatch from the real native catalog storage changes:
+	// changing only the explicitly supplied file leaves the member's actual roots unchanged.
+	c.member("store2").Capacity += 1 << 28
+	off, e := json.Marshal(c)
+	must(e)
+	must(os.WriteFile(cf, off, 0600))
+	mismatchOnly, e := checkRecoveryWithPools(pf, member.root, []string{cf})
+	must(e)
+	if mismatchOnly.Same || !slices.Contains(mismatchOnly.Different, "pool placement declaration differs from the plan") {
+		t.Fatal("explicit supplied intent mismatch did not fail on unchanged native roots", mismatchOnly)
+	}
+	plain, e = checkRecovery(pf, member.root)
+	must(e)
+	if !plain.Same || len(plain.Different) != 0 {
+		t.Fatal("unchecked declaration changed ordinary current root state", plain)
+	}
 	// Actual native capacity and home changes are meaningful; all catalog copies must agree after each.
 	must(p.change(func(c *PoolCatalog) error { c.member("store2").Capacity += 1 << 28; return nil }))
 	capacity, _ := checkCopies()
@@ -271,8 +287,23 @@ func TestBacklogNativePoolDeclaration2456(t *testing.T) {
 	}
 	plain, e = checkRecovery(pf, member.root)
 	must(e)
-	if !plain.Same {
-		t.Fatal("ordinary check conflates operational intent with root state")
+	// Real pool mutations can also alter the actual backing catalog bucket's
+	// native root. An ordinary check must retain every stock root difference,
+	// rather than ignoring it merely because the optional intent is unchecked.
+	got, e := member.recoveryState()
+	must(e)
+	stock := *plan
+	stock.PoolDeclarations = nil
+	wanted := stock.compare(got)
+	if plain.Same != wanted.Same || !slices.Equal(plain.Different, wanted.Different) || !slices.Equal(plain.Missing, wanted.Missing) || !slices.Equal(plain.Extra, wanted.Extra) || plain.PoolDeclarations != "recorded placement intent, not checked or applied" {
+		t.Fatal("ordinary root-state comparison differs from stock", plain, wanted)
+	}
+	if wanted.Same || len(wanted.Different) == 0 {
+		t.Fatal("actual catalog writes did not change recorded native root", wanted)
+	}
+	t.Logf("ordinary native catalog root differences preserved: %v", plain.Different)
+	if !slices.Contains(mismatch.Different, "pool placement declaration differs from the plan") {
+		t.Fatal("actual intent mismatch not explicitly identified", mismatch)
 	}
 	t.Logf("native pool members=%d lineages=%d captures=%d populated_bytes=%d final_bytes=%d catalog_epoch=%d final_seq=%d", len(p.cat.Members), len(p.cat.Lineages), len(commits), len(b), len(final), p.cat.Epoch, p.cat.Seq)
 }
