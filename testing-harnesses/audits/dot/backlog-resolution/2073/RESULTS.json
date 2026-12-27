@@ -1,0 +1,344 @@
+{
+  "checkpoints": [
+    {
+      "bytes": 17196,
+      "live_files": 5,
+      "sha256": "06d1a7c30fd454bc5fa1eac19b2f91ad9e6637d95c74c7b6b2b43425df41b617",
+      "version": 2
+    },
+    {
+      "bytes": 17170,
+      "live_files": 3,
+      "sha256": "9487c5aac2da03c589d7af2a04606bb997c2bb235e291fd3e931e452fdd9540b",
+      "version": 4
+    }
+  ],
+  "false_actions": 6,
+  "history": [
+    {
+      "adds": 2,
+      "columns": [
+        "row_id",
+        "cohort",
+        "arm",
+        "path",
+        "blob",
+        "sha256",
+        "size"
+      ],
+      "live_files": {
+        "cohort=curl%20vdns%25data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet": {
+          "bytes": 10046,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet",
+          "sha256": "f89924d5bb251aacf057bf3caf18f1844b14c06e2fa3f72484646809953bd759"
+        },
+        "cohort=curl%2Fvquic/part-00000-44656898-bfcb-4c77-9339-3c4a0a3effd6-c000.snappy.parquet": {
+          "bytes": 26895,
+          "raw_path": "cohort=curl%252Fvquic/part-00000-44656898-bfcb-4c77-9339-3c4a0a3effd6-c000.snappy.parquet",
+          "sha256": "dd84fa0aac745bcc847408b494a2acb8ed12415ee7de9a86275971ab13b1fcc4"
+        }
+      },
+      "log_sha256": "fd9efd54efe465d8f4b26c9fcf4b8d4337f3201d0608c068c30fe2ff2999a1bd",
+      "metadata": {
+        "configuration": {},
+        "createdTime": 1798340686100,
+        "description": null,
+        "format": {
+          "options": {},
+          "provider": "parquet"
+        },
+        "id": "8258a013-f8d8-457b-b170-858da932ad94",
+        "name": null,
+        "partitionColumns": [
+          "cohort"
+        ],
+        "schemaString": "{\"type\":\"struct\",\"fields\":[{\"name\":\"row_id\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"cohort\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"arm\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"path\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"blob\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"sha256\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"size\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}}]}"
+      },
+      "protocol": {
+        "minReaderVersion": 1,
+        "minWriterVersion": 2
+      },
+      "removes": 0,
+      "rows": 400,
+      "version": 0
+    },
+    {
+      "adds": 2,
+      "columns": [
+        "row_id",
+        "cohort",
+        "arm",
+        "path",
+        "blob",
+        "sha256",
+        "size"
+      ],
+      "live_files": {
+        "cohort=curl%20vdns%25data/part-00000-87441255-0a3d-49b2-b9be-f01ccd3bb5b6-c000.snappy.parquet": {
+          "bytes": 32585,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-87441255-0a3d-49b2-b9be-f01ccd3bb5b6-c000.snappy.parquet",
+          "sha256": "d22b2656e579861792ad0786d4f746c85b7d5840c27ac9e027a8213209df2d62"
+        },
+        "cohort=curl%20vdns%25data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet": {
+          "bytes": 10046,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet",
+          "sha256": "f89924d5bb251aacf057bf3caf18f1844b14c06e2fa3f72484646809953bd759"
+        },
+        "cohort=curl%2Fvquic/part-00000-44656898-bfcb-4c77-9339-3c4a0a3effd6-c000.snappy.parquet": {
+          "bytes": 26895,
+          "raw_path": "cohort=curl%252Fvquic/part-00000-44656898-bfcb-4c77-9339-3c4a0a3effd6-c000.snappy.parquet",
+          "sha256": "dd84fa0aac745bcc847408b494a2acb8ed12415ee7de9a86275971ab13b1fcc4"
+        },
+        "cohort=golang%20tools/part-00000-cafe8f0a-3e06-4d48-acbf-ad3ea204214c-c000.snappy.parquet": {
+          "bytes": 10427,
+          "raw_path": "cohort=golang%2520tools/part-00000-cafe8f0a-3e06-4d48-acbf-ad3ea204214c-c000.snappy.parquet",
+          "sha256": "795ce9b98db317845f05bd298fca6f82d78b92069f6e9922c9cc8ba350de2e85"
+        }
+      },
+      "log_sha256": "513731c0f9df426cefc83b52f43b3133524c9043b112b0d5fd1afa96276aff7f",
+      "metadata": {
+        "configuration": {},
+        "createdTime": 1798340686100,
+        "description": null,
+        "format": {
+          "options": {},
+          "provider": "parquet"
+        },
+        "id": "8258a013-f8d8-457b-b170-858da932ad94",
+        "name": null,
+        "partitionColumns": [
+          "cohort"
+        ],
+        "schemaString": "{\"type\":\"struct\",\"fields\":[{\"name\":\"row_id\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"cohort\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"arm\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"path\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"blob\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"sha256\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"size\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}}]}"
+      },
+      "protocol": {
+        "minReaderVersion": 1,
+        "minWriterVersion": 2
+      },
+      "removes": 0,
+      "rows": 800,
+      "version": 1
+    },
+    {
+      "adds": 1,
+      "columns": [
+        "row_id",
+        "arm",
+        "path",
+        "blob",
+        "sha256",
+        "size",
+        "cohort",
+        "extension"
+      ],
+      "live_files": {
+        "cohort=curl%20vdns%25data/part-00000-87441255-0a3d-49b2-b9be-f01ccd3bb5b6-c000.snappy.parquet": {
+          "bytes": 32585,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-87441255-0a3d-49b2-b9be-f01ccd3bb5b6-c000.snappy.parquet",
+          "sha256": "d22b2656e579861792ad0786d4f746c85b7d5840c27ac9e027a8213209df2d62"
+        },
+        "cohort=curl%20vdns%25data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet": {
+          "bytes": 10046,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet",
+          "sha256": "f89924d5bb251aacf057bf3caf18f1844b14c06e2fa3f72484646809953bd759"
+        },
+        "cohort=curl%2Fvquic/part-00000-44656898-bfcb-4c77-9339-3c4a0a3effd6-c000.snappy.parquet": {
+          "bytes": 26895,
+          "raw_path": "cohort=curl%252Fvquic/part-00000-44656898-bfcb-4c77-9339-3c4a0a3effd6-c000.snappy.parquet",
+          "sha256": "dd84fa0aac745bcc847408b494a2acb8ed12415ee7de9a86275971ab13b1fcc4"
+        },
+        "cohort=golang%20tools/part-00000-bfebd328-faa3-48ed-8d3b-30af5089348d-c000.snappy.parquet": {
+          "bytes": 26496,
+          "raw_path": "cohort=golang%2520tools/part-00000-bfebd328-faa3-48ed-8d3b-30af5089348d-c000.snappy.parquet",
+          "sha256": "948ad05cb8e7286aba68af5e3f488789fad94173b14cfc8f6ca6f2e5713f0ed1"
+        },
+        "cohort=golang%20tools/part-00000-cafe8f0a-3e06-4d48-acbf-ad3ea204214c-c000.snappy.parquet": {
+          "bytes": 10427,
+          "raw_path": "cohort=golang%2520tools/part-00000-cafe8f0a-3e06-4d48-acbf-ad3ea204214c-c000.snappy.parquet",
+          "sha256": "795ce9b98db317845f05bd298fca6f82d78b92069f6e9922c9cc8ba350de2e85"
+        }
+      },
+      "log_sha256": "27de6b43b97420b729f9672d95ed1680cfb56b4df38846e50d36dd7a18159bbe",
+      "metadata": {
+        "configuration": {},
+        "createdTime": 1798340686100,
+        "description": null,
+        "format": {
+          "options": {},
+          "provider": "parquet"
+        },
+        "id": "8258a013-f8d8-457b-b170-858da932ad94",
+        "name": null,
+        "partitionColumns": [
+          "cohort"
+        ],
+        "schemaString": "{\"type\":\"struct\",\"fields\":[{\"name\":\"row_id\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"arm\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"path\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"blob\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"sha256\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"size\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"cohort\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"extension\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}}]}"
+      },
+      "protocol": {
+        "minReaderVersion": 1,
+        "minWriterVersion": 2
+      },
+      "removes": 0,
+      "rows": 1070,
+      "version": 2
+    },
+    {
+      "adds": 1,
+      "columns": [
+        "row_id",
+        "arm",
+        "path",
+        "blob",
+        "sha256",
+        "size",
+        "cohort",
+        "extension"
+      ],
+      "live_files": {
+        "cohort=curl%20vdns%25data/part-00000-87441255-0a3d-49b2-b9be-f01ccd3bb5b6-c000.snappy.parquet": {
+          "bytes": 32585,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-87441255-0a3d-49b2-b9be-f01ccd3bb5b6-c000.snappy.parquet",
+          "sha256": "d22b2656e579861792ad0786d4f746c85b7d5840c27ac9e027a8213209df2d62"
+        },
+        "cohort=curl%20vdns%25data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet": {
+          "bytes": 10046,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-928e48cc-d9a1-4f4a-88c2-86a82917d8a3-c000.snappy.parquet",
+          "sha256": "f89924d5bb251aacf057bf3caf18f1844b14c06e2fa3f72484646809953bd759"
+        },
+        "cohort=curl%2Fvquic/part-00000-bc4ec73e-cfa8-44b9-9b1b-1f88d28e2b48-c000.snappy.parquet": {
+          "bytes": 26391,
+          "raw_path": "cohort=curl%252Fvquic/part-00000-bc4ec73e-cfa8-44b9-9b1b-1f88d28e2b48-c000.snappy.parquet",
+          "sha256": "8940077fbea1c10a89199d31c0263d09b2b526576c9ca0f05f95b95ab5fff361"
+        },
+        "cohort=golang%20tools/part-00000-bfebd328-faa3-48ed-8d3b-30af5089348d-c000.snappy.parquet": {
+          "bytes": 26496,
+          "raw_path": "cohort=golang%2520tools/part-00000-bfebd328-faa3-48ed-8d3b-30af5089348d-c000.snappy.parquet",
+          "sha256": "948ad05cb8e7286aba68af5e3f488789fad94173b14cfc8f6ca6f2e5713f0ed1"
+        },
+        "cohort=golang%20tools/part-00000-cafe8f0a-3e06-4d48-acbf-ad3ea204214c-c000.snappy.parquet": {
+          "bytes": 10427,
+          "raw_path": "cohort=golang%2520tools/part-00000-cafe8f0a-3e06-4d48-acbf-ad3ea204214c-c000.snappy.parquet",
+          "sha256": "795ce9b98db317845f05bd298fca6f82d78b92069f6e9922c9cc8ba350de2e85"
+        }
+      },
+      "log_sha256": "ee8c469632807a16bd3b25665bc4f3e1c19229a8e3dc2b33bb60582bbca1c70c",
+      "metadata": {
+        "configuration": {},
+        "createdTime": 1798340686100,
+        "description": null,
+        "format": {
+          "options": {},
+          "provider": "parquet"
+        },
+        "id": "8258a013-f8d8-457b-b170-858da932ad94",
+        "name": null,
+        "partitionColumns": [
+          "cohort"
+        ],
+        "schemaString": "{\"type\":\"struct\",\"fields\":[{\"name\":\"row_id\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"arm\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"path\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"blob\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"sha256\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"size\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"cohort\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"extension\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}}]}"
+      },
+      "protocol": {
+        "minReaderVersion": 1,
+        "minWriterVersion": 2
+      },
+      "removes": 1,
+      "rows": 1020,
+      "version": 3
+    },
+    {
+      "adds": 2,
+      "columns": [
+        "row_id",
+        "arm",
+        "path",
+        "blob",
+        "sha256",
+        "size",
+        "cohort",
+        "extension"
+      ],
+      "live_files": {
+        "cohort=curl%20vdns%25data/part-00000-69c71eb4-f241-4027-bc2b-092368fe0fbb-c000.zstd.parquet": {
+          "bytes": 20849,
+          "raw_path": "cohort=curl%2520vdns%2525data/part-00000-69c71eb4-f241-4027-bc2b-092368fe0fbb-c000.zstd.parquet",
+          "sha256": "ac4c97c15a84770b9ce0289ddd888b063731a4d73119dfb92ac90b61d0d17128"
+        },
+        "cohort=curl%2Fvquic/part-00000-bc4ec73e-cfa8-44b9-9b1b-1f88d28e2b48-c000.snappy.parquet": {
+          "bytes": 26391,
+          "raw_path": "cohort=curl%252Fvquic/part-00000-bc4ec73e-cfa8-44b9-9b1b-1f88d28e2b48-c000.snappy.parquet",
+          "sha256": "8940077fbea1c10a89199d31c0263d09b2b526576c9ca0f05f95b95ab5fff361"
+        },
+        "cohort=golang%20tools/part-00000-f69db854-4a04-4596-a6da-a4ce5ef8bb0b-c000.zstd.parquet": {
+          "bytes": 16135,
+          "raw_path": "cohort=golang%2520tools/part-00000-f69db854-4a04-4596-a6da-a4ce5ef8bb0b-c000.zstd.parquet",
+          "sha256": "cc39976cc1045e77efe1566328274e10444e50563ce8e3eb4f81dd6301e2fe86"
+        }
+      },
+      "log_sha256": "a44080dcb17fb96d115f30f573634387b76385feaf6d5596445496619783aa3e",
+      "metadata": {
+        "configuration": {},
+        "createdTime": 1798340686100,
+        "description": null,
+        "format": {
+          "options": {},
+          "provider": "parquet"
+        },
+        "id": "8258a013-f8d8-457b-b170-858da932ad94",
+        "name": null,
+        "partitionColumns": [
+          "cohort"
+        ],
+        "schemaString": "{\"type\":\"struct\",\"fields\":[{\"name\":\"row_id\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"arm\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"path\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"blob\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"sha256\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"size\",\"type\":\"long\",\"nullable\":true,\"metadata\":{}},{\"name\":\"cohort\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"extension\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}}]}"
+      },
+      "protocol": {
+        "minReaderVersion": 1,
+        "minWriterVersion": 2
+      },
+      "removes": 4,
+      "rows": 1020,
+      "version": 4
+    }
+  ],
+  "latest": 4,
+  "multi_base": [
+    {
+      "base": 0,
+      "log_tail_bytes": 9510,
+      "new_paths": 3,
+      "new_unique_blobs": 3,
+      "new_unique_bytes": 63375,
+      "removed_paths": 2,
+      "target": 4
+    },
+    {
+      "base": 1,
+      "log_tail_bytes": 7351,
+      "new_paths": 3,
+      "new_unique_blobs": 3,
+      "new_unique_bytes": 63375,
+      "removed_paths": 4,
+      "target": 4
+    },
+    {
+      "base": 2,
+      "log_tail_bytes": 5139,
+      "new_paths": 3,
+      "new_unique_blobs": 3,
+      "new_unique_bytes": 63375,
+      "removed_paths": 5,
+      "target": 4
+    },
+    {
+      "base": 3,
+      "log_tail_bytes": 3599,
+      "new_paths": 2,
+      "new_unique_blobs": 2,
+      "new_unique_bytes": 36984,
+      "removed_paths": 4,
+      "target": 4
+    }
+  ],
+  "producer": "1.7.0",
+  "pyarrow": "25.0.1",
+  "rows_original": 1070
+}
