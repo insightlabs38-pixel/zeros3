@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -193035,14 +193035,24 @@
+ 			continue
+ 		}
+ 		if !v.good[at] {
+-			if v.buf == nil {
+-				v.buf = make([]byte, g.slice)
++			// A whole unexamined slice can be read and verified directly into
++			// the caller's buffer. Partial windows keep the original scratch.
++			direct := pos == base && k == hi-lo
++			b := p[n : n+int(k)]
++			if !direct {
++				if v.buf == nil {
++					v.buf = make([]byte, g.slice)
++				}
++				b = v.buf[:hi-lo]
+ 			}
+-			b := v.buf[:hi-lo]
+ 			_, err := v.f.ReadAt(b, base)
+ 			if err == nil && sha256.Sum256(b) == v.r.sums[j][at[1]] {
+ 				v.good[at] = true
+-				n += copy(p[n:n+int(k)], b[pos-base:])
++				if direct {
++					n += int(k)
++				} else {
++					n += copy(p[n:n+int(k)], b[pos-base:])
++				}
+ 				continue
+ 			}
+ 			got, rerr := v.r.row(at[1], []int{j})

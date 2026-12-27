@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeRepairProofCost2400
+    regression_test.go:30: rooted=true lane=one pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=16384 affected_records=4 conditional_payload_bytes=159744 full_body_bytes=5440016
+    regression_test.go:30: rooted=true lane=eight pack_bytes=5440080 records=128 fixed_slices=8 fixed_bytes=131072 affected_records=19 conditional_payload_bytes=1077248 full_body_bytes=5440016
+    regression_test.go:30: rooted=true lane=header pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=16384 affected_records=3 conditional_payload_bytes=28672 full_body_bytes=5440016
+    regression_test.go:30: rooted=true lane=index pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=4688 affected_records=0 conditional_payload_bytes=0 full_body_bytes=5440016
+    regression_test.go:30: rooted=true lane=footer pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=4688 affected_records=0 conditional_payload_bytes=0 full_body_bytes=5440016
+    regression_test.go:30: rooted=false lane=one pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=16384 affected_records=4 conditional_payload_bytes=159744 full_body_bytes=5440016
+    regression_test.go:30: rooted=false lane=eight pack_bytes=5440080 records=128 fixed_slices=8 fixed_bytes=131072 affected_records=19 conditional_payload_bytes=1077248 full_body_bytes=5440016
+    regression_test.go:30: rooted=false lane=header pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=16384 affected_records=3 conditional_payload_bytes=28672 full_body_bytes=5440016
+    regression_test.go:30: rooted=false lane=index pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=4688 affected_records=0 conditional_payload_bytes=0 full_body_bytes=5440016
+    regression_test.go:30: rooted=false lane=footer pack_bytes=5440080 records=128 fixed_slices=1 fixed_bytes=4688 affected_records=0 conditional_payload_bytes=0 full_body_bytes=5440016
+--- PASS: TestBacklogNativeRepairProofCost2400 (7.41s)
+PASS
