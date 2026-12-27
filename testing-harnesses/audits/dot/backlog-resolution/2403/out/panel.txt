@@ -1,0 +1,11 @@
+=== RUN   TestBacklogSealedJournalParity2403
+    regression_test.go:62: seal stage=0 logical=2406102 native_stored=1531046 segments=1 frontier=65
+    regression_test.go:62: seal stage=1 logical=2405962 native_stored=1531569 segments=1 frontier=129
+    regression_test.go:162: m=1 actual_segment=seg-0000000000000000-000000000024b6d6.zjh bytes=1531046 full_rows=1 tail=482470 sha=985865d251dccb29f6d81554246cc9455ef8d773f70c15ee9277d3a35df0fdfa
+    regression_test.go:162: m=1 actual_segment=seg-000000000024b6d6-0000000000496d20.zjh bytes=1531569 full_rows=1 tail=482993 sha=11c466719a1cb721254b9cafbd82afe87234dc8707d7bdc7df232f88642f6bf9
+    regression_test.go:176: m=1 actual_segments=2 physical_source=3062615 source_alloc=3063808 full_rows=2 copied_tail=965463 unique_piece_copy=3062615 modeled_copy_alloc=3063808 parity_and_tail_unique=1096535 modeled_parity_alloc=1097728 digest_list_bytes=1600 local_row_recovery_only=true proof_wall=34.832114ms
+    regression_test.go:162: m=2 actual_segment=seg-0000000000000000-000000000024b6d6.zjh bytes=1531046 full_rows=1 tail=482470 sha=985865d251dccb29f6d81554246cc9455ef8d773f70c15ee9277d3a35df0fdfa
+    regression_test.go:162: m=2 actual_segment=seg-000000000024b6d6-0000000000496d20.zjh bytes=1531569 full_rows=1 tail=482993 sha=11c466719a1cb721254b9cafbd82afe87234dc8707d7bdc7df232f88642f6bf9
+    regression_test.go:176: m=2 actual_segments=2 physical_source=3062615 source_alloc=3063808 full_rows=2 copied_tail=965463 unique_piece_copy=3062615 modeled_copy_alloc=3063808 parity_and_tail_unique=1227607 modeled_parity_alloc=1228800 digest_list_bytes=1664 local_row_recovery_only=true proof_wall=75.724061ms
+--- PASS: TestBacklogSealedJournalParity2403 (2.72s)
+PASS
