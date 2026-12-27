@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeHDFMultiSlice2327
+    regression_test.go:44: arm=0 rep=0 responses=22 calls=29 cells=126 chunks_decoded=126 native_decoded_input_bytes=368640 returned=232792 alloc=2032344 wall=5.827435ms
+    regression_test.go:44: arm=1 rep=0 responses=22 calls=29 cells=126 chunks_decoded=126 native_decoded_input_bytes=368640 returned=232792 alloc=1641408 wall=2.358424ms
+    regression_test.go:44: arm=2 rep=0 responses=22 calls=27 cells=124 chunks_decoded=121 native_decoded_input_bytes=353280 returned=232792 alloc=1614416 wall=2.067805ms
+    regression_test.go:44: arm=1 rep=1 responses=22 calls=29 cells=126 chunks_decoded=126 native_decoded_input_bytes=368640 returned=232792 alloc=1640784 wall=2.138751ms
+    regression_test.go:44: arm=2 rep=1 responses=22 calls=27 cells=124 chunks_decoded=121 native_decoded_input_bytes=353280 returned=232792 alloc=1614416 wall=1.599377ms
+    regression_test.go:44: arm=0 rep=1 responses=22 calls=29 cells=126 chunks_decoded=126 native_decoded_input_bytes=368640 returned=232792 alloc=1696448 wall=2.884879ms
+    regression_test.go:44: arm=2 rep=2 responses=22 calls=27 cells=124 chunks_decoded=121 native_decoded_input_bytes=353280 returned=232792 alloc=1608672 wall=2.185076ms
+    regression_test.go:44: arm=0 rep=2 responses=22 calls=29 cells=126 chunks_decoded=126 native_decoded_input_bytes=368640 returned=232792 alloc=1696448 wall=1.626387ms
+    regression_test.go:44: arm=1 rep=2 responses=22 calls=29 cells=126 chunks_decoded=126 native_decoded_input_bytes=368640 returned=232792 alloc=1640784 wall=1.852479ms
+--- PASS: TestBacklogNativeHDFMultiSlice2327 (0.12s)
+PASS

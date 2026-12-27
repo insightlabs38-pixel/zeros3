@@ -1,0 +1,21 @@
+=== RUN   TestBacklogActualIDLoad2329
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=0 rep=0 alloc=3740576 wall=8.227415ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=1 rep=0 alloc=3408640 wall=4.212168ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=2 rep=0 alloc=3340544 wall=5.505027ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=1 rep=1 alloc=3408656 wall=5.611092ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=2 rep=1 alloc=3340544 wall=6.670638ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=0 rep=1 alloc=3740544 wall=15.945504ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=2 rep=2 alloc=3340544 wall=8.408889ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=0 rep=2 alloc=3740544 wall=6.373959ms
+    regression_test.go:39: actual_cohort=small IDs=2332 bytes=173765 arm=1 rep=2 alloc=3408640 wall=6.717118ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=0 rep=0 alloc=68617216 wall=100.893874ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=1 rep=0 alloc=63638528 wall=63.720805ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=2 rep=0 alloc=41641984 wall=39.019253ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=1 rep=1 alloc=63638528 wall=1.306162517s
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=2 rep=1 alloc=41641984 wall=90.74083ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=0 rep=1 alloc=68617216 wall=101.586756ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=2 rep=2 alloc=41641984 wall=31.870938ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=0 rep=2 alloc=68617216 wall=86.334874ms
+    regression_test.go:39: actual_cohort=large IDs=35757 bytes=2742973 arm=1 rep=2 alloc=63638528 wall=113.121227ms
+--- PASS: TestBacklogActualIDLoad2329 (2.82s)
+PASS

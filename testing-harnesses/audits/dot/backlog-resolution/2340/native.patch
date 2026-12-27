@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -263782,7 +263782,16 @@
+ 		s.shards[i][e.K] = e
+ 	}
+ 	s.size[i] = int64(len(ents))
+-	for _, id := range strings.Split(string(ids), "\n") {
++	// IDs are retained by both the map and the ordered slice. Count
++	// ordinary non-tiny rows only for a bounded growth hint, and iterate
++	// the owned string directly instead of allocating a split slice.
++	owned := string(ids)
++	if n := strings.Count(owned, "\n") + 1; n > 16 && len(ids)/n >= 8 && len(s.order[i]) == 0 {
++		hint := min(n, 4096)
++		s.ids[i] = make(map[string]bool, hint)
++		s.order[i] = make([]string, 0, hint)
++	}
++	for id := range strings.SplitSeq(owned, "\n") {
+ 		if id != "" {
+ 			s.ids[i][id], s.order[i] = true, append(s.order[i], id)
+ 		}
