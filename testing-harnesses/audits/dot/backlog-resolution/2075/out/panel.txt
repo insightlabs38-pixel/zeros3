@@ -1,0 +1,255 @@
+=== RUN   TestBacklogNativeGitAuthoritySparse2075
+=== RUN   TestBacklogNativeGitAuthoritySparse2075/2053/no-delta
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=0 sparse=false cpu=18601000 wall=15984352 alloc=15163728 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=0 sparse=true cpu=205000 wall=200413 alloc=196528 authority-fetched=26161
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=1 sparse=true cpu=366000 wall=194974 alloc=196528 authority-fetched=26161
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=1 sparse=false cpu=20196000 wall=17539723 alloc=14893392 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=2 sparse=false cpu=20859000 wall=17717149 alloc=14893392 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=2 sparse=true cpu=151000 wall=147944 alloc=196528 authority-fetched=26161
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=3 sparse=true cpu=183000 wall=181044 alloc=466864 authority-fetched=26161
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=1 pair=3 sparse=false cpu=23308000 wall=18712413 alloc=14893392 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=0 sparse=false cpu=17895000 wall=15531858 alloc=15176016 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=0 sparse=true cpu=527000 wall=523741 alloc=835784 authority-fetched=130376
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=1 sparse=true cpu=597000 wall=594578 alloc=835784 authority-fetched=130376
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=1 sparse=false cpu=51743000 wall=33216009 alloc=15176016 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=2 sparse=false cpu=15356000 wall=13139846 alloc=14905680 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=2 sparse=true cpu=498000 wall=494838 alloc=1106120 authority-fetched=130376
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=3 sparse=true cpu=613000 wall=496660 alloc=835784 authority-fetched=130376
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=4 pair=3 sparse=false cpu=18912000 wall=16806985 alloc=15176016 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=0 sparse=false cpu=15992000 wall=13830458 alloc=15225168 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=0 sparse=true cpu=9231000 wall=5707907 alloc=3988576 authority-fetched=692314
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=1 sparse=true cpu=5800000 wall=4465533 alloc=3988576 authority-fetched=692314
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=1 sparse=false cpu=28632000 wall=22954506 alloc=15225168 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=2 sparse=false cpu=27352000 wall=21810452 alloc=14954832 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=2 sparse=true cpu=12397000 wall=10483294 alloc=3988576 authority-fetched=692314
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=3 sparse=true cpu=4943000 wall=3858208 alloc=3988576 authority-fetched=692314
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=16 pair=3 sparse=false cpu=38198000 wall=27174824 alloc=15225168 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=0 sparse=false cpu=19194000 wall=16885234 alloc=15151440 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=0 sparse=true cpu=21038000 wall=19880417 alloc=14588576 authority-fetched=2519509
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=1 sparse=true cpu=21514000 wall=16804322 alloc=14318520 authority-fetched=2519509
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=1 sparse=false cpu=22657000 wall=18008029 alloc=15421776 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=2 sparse=false cpu=16313000 wall=14075658 alloc=15421776 authority-fetched=3478448
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=2 sparse=true cpu=17783000 wall=13874326 alloc=14318520 authority-fetched=2519509
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=3 sparse=true cpu=15406000 wall=11889347 alloc=14318504 authority-fetched=2519509
+    regression_test.go:112: actual reused format=2053 mode=no-delta count=64 pair=3 sparse=false cpu=42955000 wall=30016287 alloc=15421776 authority-fetched=3478448
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=0 sparse=false cpu=197571000 wall=151430669 alloc=120498800 authority-fetched=27827584
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=0 sparse=true cpu=1427000 wall=1422638 alloc=2025056 authority-fetched=298818
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=1 sparse=true cpu=1040000 wall=1037407 alloc=1754720 authority-fetched=298818
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=1 sparse=false cpu=221152000 wall=162821073 alloc=120499056 authority-fetched=27827584
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=2 sparse=false cpu=206819000 wall=159439186 alloc=120228200 authority-fetched=27827584
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=2 sparse=true cpu=1386000 wall=1383139 alloc=2025056 authority-fetched=298818
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=3 sparse=true cpu=1433000 wall=1080822 alloc=2025056 authority-fetched=298818
+    regression_test.go:137: actual cold format=2053 mode=no-delta pair=3 sparse=false cpu=237442000 wall=180205610 alloc=119958144 authority-fetched=27827584
+=== RUN   TestBacklogNativeGitAuthoritySparse2075/2053/delta
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=0 sparse=false cpu=21902000 wall=17062470 alloc=8850256 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=0 sparse=true cpu=144000 wall=141173 alloc=188080 authority-fetched=26082
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=1 sparse=true cpu=282000 wall=258020 alloc=458416 authority-fetched=26082
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=1 sparse=false cpu=16258000 wall=14545890 alloc=8579920 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=2 sparse=false cpu=14627000 wall=12238361 alloc=8580048 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=2 sparse=true cpu=422000 wall=311280 alloc=188080 authority-fetched=26082
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=3 sparse=true cpu=172000 wall=166272 alloc=188080 authority-fetched=26082
+    regression_test.go:112: actual reused format=2053 mode=delta count=1 pair=3 sparse=false cpu=13765000 wall=11867604 alloc=8850272 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=0 sparse=false cpu=16067000 wall=13144849 alloc=8592224 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=0 sparse=true cpu=672000 wall=669772 alloc=1080432 authority-fetched=132841
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=1 sparse=true cpu=1373000 wall=937406 alloc=1080432 authority-fetched=132841
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=1 sparse=false cpu=15484000 wall=12860709 alloc=8592208 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=2 sparse=false cpu=16336000 wall=12868948 alloc=8592208 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=2 sparse=true cpu=1518000 wall=1516521 alloc=1080432 authority-fetched=132841
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=3 sparse=true cpu=600000 wall=597933 alloc=1080432 authority-fetched=132841
+    regression_test.go:112: actual reused format=2053 mode=delta count=4 pair=3 sparse=false cpu=12245000 wall=10995892 alloc=8862560 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=0 sparse=false cpu=13859000 wall=11183427 alloc=8641376 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=0 sparse=true cpu=5214000 wall=3538935 alloc=3315904 authority-fetched=566913
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=1 sparse=true cpu=3850000 wall=3093532 alloc=3315904 authority-fetched=566913
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=1 sparse=false cpu=12495000 wall=10961952 alloc=8911696 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=2 sparse=false cpu=14176000 wall=11875048 alloc=8641376 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=2 sparse=true cpu=5057000 wall=3433646 alloc=3586224 authority-fetched=566913
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=3 sparse=true cpu=4325000 wall=3318893 alloc=3315904 authority-fetched=566913
+    regression_test.go:112: actual reused format=2053 mode=delta count=16 pair=3 sparse=false cpu=12348000 wall=10734522 alloc=8911712 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=0 sparse=false cpu=12468000 wall=10207398 alloc=8837984 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=0 sparse=true cpu=17728000 wall=12673837 alloc=13659312 authority-fetched=2451669
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=1 sparse=true cpu=14775000 wall=11479219 alloc=13659048 authority-fetched=2451669
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=1 sparse=false cpu=13838000 wall=11250883 alloc=9108336 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=2 sparse=false cpu=10107000 wall=8490915 alloc=9108304 authority-fetched=1978058
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=2 sparse=true cpu=14160000 wall=10850458 alloc=13659048 authority-fetched=2451669
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=3 sparse=true cpu=16093000 wall=11922316 alloc=13659344 authority-fetched=2451669
+    regression_test.go:112: actual reused format=2053 mode=delta count=64 pair=3 sparse=false cpu=10837000 wall=9273482 alloc=9108304 authority-fetched=1978058
+    regression_test.go:137: actual cold format=2053 mode=delta pair=0 sparse=false cpu=1292813000 wall=1009789873 alloc=68908424 authority-fetched=15824464
+    regression_test.go:137: actual cold format=2053 mode=delta pair=0 sparse=true cpu=3262000 wall=1966791 alloc=1920496 authority-fetched=278981
+    regression_test.go:137: actual cold format=2053 mode=delta pair=1 sparse=true cpu=3174000 wall=2000005 alloc=1920496 authority-fetched=278981
+    regression_test.go:137: actual cold format=2053 mode=delta pair=1 sparse=false cpu=101476000 wall=86688813 alloc=69178744 authority-fetched=15824464
+    regression_test.go:137: actual cold format=2053 mode=delta pair=2 sparse=false cpu=132809000 wall=110014575 alloc=68638104 authority-fetched=15824464
+    regression_test.go:137: actual cold format=2053 mode=delta pair=2 sparse=true cpu=1142000 wall=1139662 alloc=1650160 authority-fetched=278981
+    regression_test.go:137: actual cold format=2053 mode=delta pair=3 sparse=true cpu=924000 wall=853930 alloc=1920496 authority-fetched=278981
+    regression_test.go:137: actual cold format=2053 mode=delta pair=3 sparse=false cpu=136805000 wall=116168752 alloc=68908192 authority-fetched=15824464
+=== RUN   TestBacklogNativeGitAuthoritySparse2075/2053/ref-delta
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=0 sparse=false cpu=16555000 wall=13834464 alloc=8875056 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=0 sparse=true cpu=2514000 wall=1954282 alloc=474928 authority-fetched=29960
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=1 sparse=true cpu=291000 wall=289136 alloc=204592 authority-fetched=29960
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=1 sparse=false cpu=23154000 wall=19750941 alloc=8604736 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=2 sparse=false cpu=12725000 wall=10332751 alloc=8875056 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=2 sparse=true cpu=132000 wall=129276 alloc=204592 authority-fetched=29960
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=3 sparse=true cpu=384000 wall=230568 alloc=204592 authority-fetched=29960
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=1 pair=3 sparse=false cpu=11450000 wall=9881740 alloc=8875104 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=0 sparse=false cpu=10466000 wall=8504810 alloc=8617008 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=0 sparse=true cpu=948000 wall=945448 alloc=1142280 authority-fetched=146390
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=1 sparse=true cpu=811000 wall=734870 alloc=871944 authority-fetched=146390
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=1 sparse=false cpu=10839000 wall=9138022 alloc=8887440 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=2 sparse=false cpu=11514000 wall=9057961 alloc=8617008 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=2 sparse=true cpu=657000 wall=654999 alloc=1142280 authority-fetched=146390
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=3 sparse=true cpu=645000 wall=507977 alloc=1142280 authority-fetched=146390
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=4 pair=3 sparse=false cpu=12509000 wall=10885151 alloc=8616992 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=0 sparse=false cpu=11663000 wall=9909862 alloc=8666160 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=0 sparse=true cpu=4718000 wall=3204406 alloc=3598376 authority-fetched=635651
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=1 sparse=true cpu=3601000 wall=2792428 alloc=3598360 authority-fetched=635651
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=1 sparse=false cpu=13109000 wall=11250603 alloc=8936480 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=2 sparse=false cpu=12309000 wall=10161173 alloc=8666176 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=2 sparse=true cpu=5255000 wall=3739788 alloc=3868712 authority-fetched=635651
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=3 sparse=true cpu=4172000 wall=2999511 alloc=3598360 authority-fetched=635651
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=16 pair=3 sparse=false cpu=10724000 wall=8807532 alloc=8936496 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=0 sparse=false cpu=11384000 wall=9246656 alloc=8862768 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=0 sparse=true cpu=14736000 wall=10919128 alloc=14841080 authority-fetched=2625740
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=1 sparse=true cpu=12496000 wall=9819101 alloc=14570480 authority-fetched=2625740
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=1 sparse=false cpu=11499000 wall=9645302 alloc=8862752 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=2 sparse=false cpu=11294000 wall=9468812 alloc=9133088 authority-fetched=1981685
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=2 sparse=true cpu=16704000 wall=11927365 alloc=14840816 authority-fetched=2625740
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=3 sparse=true cpu=14390000 wall=10634974 alloc=15111512 authority-fetched=2625740
+    regression_test.go:112: actual reused format=2053 mode=ref-delta count=64 pair=3 sparse=false cpu=12617000 wall=10721719 alloc=8862752 authority-fetched=1981685
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=0 sparse=false cpu=105926000 wall=78887365 alloc=69106992 authority-fetched=15853480
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=0 sparse=true cpu=1103000 wall=1099441 alloc=1726120 authority-fetched=282479
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=1 sparse=true cpu=1093000 wall=950225 alloc=1996456 authority-fetched=282479
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=1 sparse=false cpu=89248000 wall=72687577 alloc=69106760 authority-fetched=15853480
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=2 sparse=false cpu=107045000 wall=92238580 alloc=68835944 authority-fetched=15853480
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=2 sparse=true cpu=2933000 wall=1865127 alloc=1726120 authority-fetched=282479
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=3 sparse=true cpu=1217000 wall=1078950 alloc=1996456 authority-fetched=282479
+    regression_test.go:137: actual cold format=2053 mode=ref-delta pair=3 sparse=false cpu=88203000 wall=74076404 alloc=68836144 authority-fetched=15853480
+=== RUN   TestBacklogNativeGitAuthoritySparse2075/2054/no-delta
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=0 sparse=false cpu=19466000 wall=16821206 alloc=15163768 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=0 sparse=true cpu=174000 wall=171158 alloc=201072 authority-fetched=27811
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=1 sparse=true cpu=455000 wall=267975 alloc=471408 authority-fetched=27811
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=1 sparse=false cpu=41978000 wall=26853349 alloc=15163752 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=2 sparse=false cpu=15463000 wall=13729262 alloc=15163752 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=2 sparse=true cpu=449000 wall=445743 alloc=471408 authority-fetched=27811
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=3 sparse=true cpu=728000 wall=475177 alloc=471408 authority-fetched=27811
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=1 pair=3 sparse=false cpu=37028000 wall=26752727 alloc=15163752 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=0 sparse=false cpu=22987000 wall=19540839 alloc=15176056 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=0 sparse=true cpu=580000 wall=577502 alloc=922456 authority-fetched=167624
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=1 sparse=true cpu=600000 wall=513375 alloc=1192792 authority-fetched=167624
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=1 sparse=false cpu=30663000 wall=21933959 alloc=15176040 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=2 sparse=false cpu=16438000 wall=14892759 alloc=15176040 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=2 sparse=true cpu=727000 wall=723824 alloc=922456 authority-fetched=167624
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=3 sparse=true cpu=834000 wall=603802 alloc=1192792 authority-fetched=167624
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=4 pair=3 sparse=false cpu=44863000 wall=28885012 alloc=15176040 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=0 sparse=false cpu=17367000 wall=15180197 alloc=14954856 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=0 sparse=true cpu=1685000 wall=1679437 alloc=3557280 authority-fetched=620136
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=1 sparse=true cpu=2053000 wall=2049176 alloc=3557280 authority-fetched=620136
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=1 sparse=false cpu=23630000 wall=20618366 alloc=15225192 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=2 sparse=false cpu=19666000 wall=16586948 alloc=14954840 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=2 sparse=true cpu=2579000 wall=2136727 alloc=3557544 authority-fetched=620136
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=3 sparse=true cpu=2823000 wall=2089116 alloc=3827880 authority-fetched=620136
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=16 pair=3 sparse=false cpu=754570000 wall=626758047 alloc=15225192 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=0 sparse=false cpu=143421000 wall=99753939 alloc=15421800 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=0 sparse=true cpu=13989000 wall=10896312 alloc=14874624 authority-fetched=2529570
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=1 sparse=true cpu=12651000 wall=10223938 alloc=14333952 authority-fetched=2529570
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=1 sparse=false cpu=39646000 wall=27837670 alloc=15421800 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=2 sparse=false cpu=18101000 wall=15320704 alloc=15421800 authority-fetched=3478460
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=2 sparse=true cpu=12651000 wall=9508392 alloc=14333952 authority-fetched=2529570
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=3 sparse=true cpu=12302000 wall=9678432 alloc=14604288 authority-fetched=2529570
+    regression_test.go:112: actual reused format=2054 mode=no-delta count=64 pair=3 sparse=false cpu=94381000 wall=62713813 alloc=15421800 authority-fetched=3478460
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=0 sparse=false cpu=189570000 wall=139852565 alloc=120228640 authority-fetched=27827680
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=0 sparse=true cpu=2378000 wall=2376509 alloc=2102896 authority-fetched=332564
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=1 sparse=true cpu=1061000 wall=966200 alloc=2102896 authority-fetched=332564
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=1 sparse=false cpu=195039000 wall=147274891 alloc=119688000 authority-fetched=27827680
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=2 sparse=false cpu=144424000 wall=122362821 alloc=119686896 authority-fetched=27827680
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=2 sparse=true cpu=1632000 wall=1628980 alloc=1832560 authority-fetched=332564
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=3 sparse=true cpu=3054000 wall=2118770 alloc=1832560 authority-fetched=332564
+    regression_test.go:137: actual cold format=2054 mode=no-delta pair=3 sparse=false cpu=176133000 wall=138855726 alloc=120228160 authority-fetched=27827680
+=== RUN   TestBacklogNativeGitAuthoritySparse2075/2054/delta
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=0 sparse=false cpu=10974000 wall=9041401 alloc=8850296 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=0 sparse=true cpu=190000 wall=187624 alloc=192624 authority-fetched=27715
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=1 sparse=true cpu=152000 wall=148634 alloc=192624 authority-fetched=27715
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=1 sparse=false cpu=13157000 wall=11074036 alloc=8850280 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=2 sparse=false cpu=10427000 wall=8439616 alloc=8579944 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=2 sparse=true cpu=151000 wall=147773 alloc=462960 authority-fetched=27715
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=3 sparse=true cpu=408000 wall=253833 alloc=462960 authority-fetched=27715
+    regression_test.go:112: actual reused format=2054 mode=delta count=1 pair=3 sparse=false cpu=12673000 wall=10719130 alloc=8850280 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=0 sparse=false cpu=15166000 wall=14196732 alloc=8592232 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=0 sparse=true cpu=698000 wall=696272 alloc=1145744 authority-fetched=162713
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=1 sparse=true cpu=1206000 wall=855132 alloc=1145744 authority-fetched=162713
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=1 sparse=false cpu=14254000 wall=12282971 alloc=8592232 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=2 sparse=false cpu=11301000 wall=9489869 alloc=8592232 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=2 sparse=true cpu=659000 wall=655831 alloc=875408 authority-fetched=162713
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=3 sparse=true cpu=700000 wall=517772 alloc=875408 authority-fetched=162713
+    regression_test.go:112: actual reused format=2054 mode=delta count=4 pair=3 sparse=false cpu=13132000 wall=11498187 alloc=8862584 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=0 sparse=false cpu=13609000 wall=11301405 alloc=8911736 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=0 sparse=true cpu=4513000 wall=3005644 alloc=3626568 authority-fetched=586104
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=1 sparse=true cpu=3591000 wall=2611840 alloc=3356248 authority-fetched=586104
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=1 sparse=false cpu=12214000 wall=10114201 alloc=8641384 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=2 sparse=false cpu=13263000 wall=10905277 alloc=8911736 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=2 sparse=true cpu=5022000 wall=3488218 alloc=3626568 authority-fetched=586104
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=3 sparse=true cpu=5362000 wall=3950136 alloc=3356248 authority-fetched=586104
+    regression_test.go:112: actual reused format=2054 mode=delta count=16 pair=3 sparse=false cpu=18977000 wall=16356564 alloc=8641384 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=0 sparse=false cpu=14576000 wall=12195115 alloc=8838008 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=0 sparse=true cpu=18252000 wall=14083611 alloc=13818128 authority-fetched=2393576
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=1 sparse=true cpu=18528000 wall=14212752 alloc=13818584 authority-fetched=2393576
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=1 sparse=false cpu=13735000 wall=11701354 alloc=8837992 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=2 sparse=false cpu=12739000 wall=10528502 alloc=8838008 authority-fetched=1978080
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=2 sparse=true cpu=14709000 wall=11338024 alloc=14088640 authority-fetched=2393576
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=3 sparse=true cpu=15666000 wall=11869733 alloc=13548056 authority-fetched=2393576
+    regression_test.go:112: actual reused format=2054 mode=delta count=64 pair=3 sparse=false cpu=17354000 wall=15372123 alloc=8837992 authority-fetched=1978080
+    regression_test.go:137: actual cold format=2054 mode=delta pair=0 sparse=false cpu=94541000 wall=79565735 alloc=68637752 authority-fetched=15824640
+    regression_test.go:137: actual cold format=2054 mode=delta pair=0 sparse=true cpu=1094000 wall=1083517 alloc=1996568 authority-fetched=312917
+    regression_test.go:137: actual cold format=2054 mode=delta pair=1 sparse=true cpu=2227000 wall=1390230 alloc=1726232 authority-fetched=312917
+    regression_test.go:137: actual cold format=2054 mode=delta pair=1 sparse=false cpu=89505000 wall=72940684 alloc=68638000 authority-fetched=15824640
+    regression_test.go:137: actual cold format=2054 mode=delta pair=2 sparse=false cpu=83571000 wall=70309535 alloc=68908072 authority-fetched=15824640
+    regression_test.go:137: actual cold format=2054 mode=delta pair=2 sparse=true cpu=903000 wall=901622 alloc=1996568 authority-fetched=312917
+    regression_test.go:137: actual cold format=2054 mode=delta pair=3 sparse=true cpu=1689000 wall=1839959 alloc=1996568 authority-fetched=312917
+    regression_test.go:137: actual cold format=2054 mode=delta pair=3 sparse=false cpu=96895000 wall=73816045 alloc=68908864 authority-fetched=15824640
+=== RUN   TestBacklogNativeGitAuthoritySparse2075/2054/ref-delta
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=0 sparse=false cpu=19041000 wall=13543186 alloc=8623784 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=0 sparse=true cpu=300000 wall=292883 alloc=213360 authority-fetched=34074
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=1 sparse=true cpu=136000 wall=133171 alloc=213360 authority-fetched=34074
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=1 sparse=false cpu=13920000 wall=11750028 alloc=8894104 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=2 sparse=false cpu=13651000 wall=11268590 alloc=8623784 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=2 sparse=true cpu=158000 wall=155845 alloc=213360 authority-fetched=34074
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=3 sparse=true cpu=226000 wall=220183 alloc=483696 authority-fetched=34074
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=1 pair=3 sparse=false cpu=16557000 wall=13821750 alloc=8894120 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=0 sparse=false cpu=11542000 wall=9244242 alloc=8906408 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=0 sparse=true cpu=1632000 wall=1167774 alloc=958400 authority-fetched=188149
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=1 sparse=true cpu=648000 wall=645856 alloc=1228736 authority-fetched=188149
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=1 sparse=false cpu=12739000 wall=10773917 alloc=8636088 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=2 sparse=false cpu=11840000 wall=9770297 alloc=8636088 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=2 sparse=true cpu=660000 wall=653867 alloc=958400 authority-fetched=188149
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=3 sparse=true cpu=997000 wall=737124 alloc=1228736 authority-fetched=188149
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=4 pair=3 sparse=false cpu=12239000 wall=9808619 alloc=8636072 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=0 sparse=false cpu=11768000 wall=9806281 alloc=8685224 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=0 sparse=true cpu=4881000 wall=3544543 alloc=3985672 authority-fetched=703343
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=1 sparse=true cpu=3075000 wall=2278622 alloc=3715336 authority-fetched=703343
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=1 sparse=false cpu=10852000 wall=8903958 alloc=8955560 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=2 sparse=false cpu=10962000 wall=8809516 alloc=8685224 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=2 sparse=true cpu=4502000 wall=3216588 alloc=3715336 authority-fetched=703343
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=3 sparse=true cpu=3956000 wall=2788341 alloc=3985672 authority-fetched=703343
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=16 pair=3 sparse=false cpu=14852000 wall=12140677 alloc=8685224 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=0 sparse=false cpu=14203000 wall=12011015 alloc=8881832 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=0 sparse=true cpu=729034000 wall=599326625 alloc=15107144 authority-fetched=2782666
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=1 sparse=true cpu=30238000 wall=26691098 alloc=15107144 authority-fetched=2782666
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=1 sparse=false cpu=45236000 wall=42339249 alloc=9152152 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=2 sparse=false cpu=18010000 wall=15770023 alloc=9152184 authority-fetched=1984183
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=2 sparse=true cpu=20452000 wall=16226945 alloc=14836768 authority-fetched=2782666
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=3 sparse=true cpu=14050000 wall=10801202 alloc=15107336 authority-fetched=2782666
+    regression_test.go:112: actual reused format=2054 mode=ref-delta count=64 pair=3 sparse=false cpu=15663000 wall=12141688 alloc=9152184 authority-fetched=1984183
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=0 sparse=false cpu=118151000 wall=95482344 alloc=69800472 authority-fetched=15873464
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=0 sparse=true cpu=1170000 wall=1167935 alloc=1886384 authority-fetched=361106
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=1 sparse=true cpu=4489000 wall=3101609 alloc=1886384 authority-fetched=361106
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=1 sparse=false cpu=113897000 wall=98598387 alloc=68988904 authority-fetched=15873464
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=2 sparse=false cpu=99578000 wall=84920198 alloc=69259304 authority-fetched=15873464
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=2 sparse=true cpu=1163000 wall=1158620 alloc=2156720 authority-fetched=361106
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=3 sparse=true cpu=1128000 wall=1070857 alloc=2156720 authority-fetched=361106
+    regression_test.go:137: actual cold format=2054 mode=ref-delta pair=3 sparse=false cpu=76465000 wall=66037843 alloc=69259008 authority-fetched=15873464
+--- PASS: TestBacklogNativeGitAuthoritySparse2075 (9.01s)
+    --- PASS: TestBacklogNativeGitAuthoritySparse2075/2053/no-delta (2.05s)
+    --- PASS: TestBacklogNativeGitAuthoritySparse2075/2053/delta (1.86s)
+    --- PASS: TestBacklogNativeGitAuthoritySparse2075/2053/ref-delta (0.78s)
+    --- PASS: TestBacklogNativeGitAuthoritySparse2075/2054/no-delta (2.06s)
+    --- PASS: TestBacklogNativeGitAuthoritySparse2075/2054/delta (0.80s)
+    --- PASS: TestBacklogNativeGitAuthoritySparse2075/2054/ref-delta (1.46s)
+PASS

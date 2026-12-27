@@ -1,0 +1,3 @@
+# Native sparse Git base: hold, not an admitted successor
+
+Exact independent prerequisite: accepted2059; candidate engine 9827180cfda990272631704b6d37357a9fae88d1, SHA256 503a3e7e1f9ca4938edc918e0084e0a293da02e8aaf9fd202d6a0ab721ac52f7. Normal, race, producer, replay all zero. Six genuine Git SHA1 and SHA256 physical pack variants; sparse actual internal base reads have strong results at 1/4/16 reused ranges, but for 64 repeated ranges delta variants cost 1.198–1.505x CPU and 1.5–1.675x allocations against one full reconstruction. Retain patch and results as a held alternative. 2079 examines a lazy reusable layout; 2082 is a separate narrow successor against 2059, not this patch.

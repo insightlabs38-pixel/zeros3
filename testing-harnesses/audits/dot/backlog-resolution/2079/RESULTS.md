@@ -1,0 +1,3 @@
+# Actual native sparse base lazy layout reference
+
+Exact 2075 native candidate source, test-only reference, six real Git packs. Normal reference passed. On 64 ranges shared cached layout versus one full verified reconstruction, CPU ratio .107–.347 and allocation ratio .216–.374 across six packs. Retained capacity and literal proxy 86,400–94,680 bytes; 1,131 spans. First read directly; second materializes verified layout; subsequent reads search ordered spans. This establishes a promising alternative, not a native default. 2082 separately tests bounded request-owned layout admission against 2059.
