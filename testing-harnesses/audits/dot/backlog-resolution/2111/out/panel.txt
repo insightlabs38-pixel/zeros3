@@ -1,0 +1,25 @@
+=== RUN   TestBacklogSampleSpool2111
+=== RUN   TestBacklogSampleSpool2111/large-multipart
+    regression_test.go:205: actual large-multipart pair=0 arm=0 payload=100663296 output=100665344 logical-range-input=100663296 spool-IO=0 cpu=266031000 wall=260688650 alloc=115150832
+    regression_test.go:205: actual large-multipart pair=0 arm=1 payload=100663296 output=100665344 logical-range-input=201326592 spool-IO=0 cpu=1486888000 wall=1381486859 alloc=31868496
+    regression_test.go:205: actual large-multipart pair=0 arm=2 payload=100663296 output=100665344 logical-range-input=100663296 spool-IO=201326592 cpu=637911000 wall=580293844 alloc=10559264
+    regression_test.go:205: actual large-multipart pair=1 arm=1 payload=100663296 output=100665344 logical-range-input=201326592 spool-IO=0 cpu=379373000 wall=364593731 alloc=20011784
+    regression_test.go:205: actual large-multipart pair=1 arm=2 payload=100663296 output=100665344 logical-range-input=100663296 spool-IO=201326592 cpu=281253000 wall=275107402 alloc=8552120
+    regression_test.go:205: actual large-multipart pair=1 arm=0 payload=100663296 output=100665344 logical-range-input=100663296 spool-IO=0 cpu=316601000 wall=311460608 alloc=109777576
+    regression_test.go:205: actual large-multipart pair=2 arm=2 payload=100663296 output=100665344 logical-range-input=100663296 spool-IO=201326592 cpu=1222440000 wall=1157546134 alloc=8823648
+    regression_test.go:205: actual large-multipart pair=2 arm=0 payload=100663296 output=100665344 logical-range-input=100663296 spool-IO=0 cpu=278857000 wall=273448491 alloc=109611080
+    regression_test.go:205: actual large-multipart pair=2 arm=1 payload=100663296 output=100665344 logical-range-input=201326592 spool-IO=0 cpu=380746000 wall=374810396 alloc=16360800
+=== RUN   TestBacklogSampleSpool2111/real-small
+    regression_test.go:205: actual real-small pair=0 arm=0 payload=16433035 output=16518144 logical-range-input=16433035 spool-IO=0 cpu=71688000 wall=52597850 alloc=21904696
+    regression_test.go:205: actual real-small pair=0 arm=1 payload=16433035 output=16518144 logical-range-input=32866070 spool-IO=0 cpu=70943000 wall=65155907 alloc=5153232
+    regression_test.go:205: actual real-small pair=0 arm=2 payload=16433035 output=16518144 logical-range-input=16433035 spool-IO=32866070 cpu=54773000 wall=52546062 alloc=2609768
+    regression_test.go:205: actual real-small pair=1 arm=1 payload=16433035 output=16518144 logical-range-input=32866070 spool-IO=0 cpu=52130000 wall=50714565 alloc=5009592
+    regression_test.go:205: actual real-small pair=1 arm=2 payload=16433035 output=16518144 logical-range-input=16433035 spool-IO=32866070 cpu=43803000 wall=41980200 alloc=1717936
+    regression_test.go:205: actual real-small pair=1 arm=0 payload=16433035 output=16518144 logical-range-input=16433035 spool-IO=0 cpu=37656000 wall=31124267 alloc=22262080
+    regression_test.go:205: actual real-small pair=2 arm=2 payload=16433035 output=16518144 logical-range-input=16433035 spool-IO=32866070 cpu=49063000 wall=46959425 alloc=1599288
+    regression_test.go:205: actual real-small pair=2 arm=0 payload=16433035 output=16518144 logical-range-input=16433035 spool-IO=0 cpu=41944000 wall=34872539 alloc=17502704
+    regression_test.go:205: actual real-small pair=2 arm=1 payload=16433035 output=16518144 logical-range-input=32866070 spool-IO=0 cpu=47037000 wall=45763257 alloc=2709496
+--- PASS: TestBacklogSampleSpool2111 (7.07s)
+    --- PASS: TestBacklogSampleSpool2111/large-multipart (5.01s)
+    --- PASS: TestBacklogSampleSpool2111/real-small (0.44s)
+PASS

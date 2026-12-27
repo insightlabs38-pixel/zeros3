@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -252695,7 +252695,7 @@
+ 	}
+ 	d, err := expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+ 	if err == nil && p.Role == "array" {
+-		err = s.expElements(&d.part, p.Tree, p.Generation)
++		err = s.expElementsRecorded(&d.part, p, p.Tree, p.Generation)
+ 	}
+ 	if err == nil {
+ 		err = s.expCorpusPlan(&d.part, p.Tree, p.Generation, true)
+@@ -252728,6 +252728,64 @@
+ 	return nil
+ }
+ 
++// expElementsRecorded verifies exactly the semantic coverage recorded
++// in a historical capsule. Every file has already been independently
++// hashed by expDerive. A newly supported codec must not retroactively
++// add meanings to a record that promised only encoded identity.
++func (s *Store) expElementsRecorded(got, want *ExperimentPart, tree string, gen uint64) error {
++	all := len(got.Arrays) == len(want.Arrays)
++	for i := range want.Arrays {
++		if i >= len(got.Arrays) || want.Arrays[i].Elements == "" || want.Arrays[i].Path != got.Arrays[i].Path || want.Arrays[i].Format != got.Arrays[i].Format {
++			all = false
++			break
++		}
++	}
++	if all {
++		return s.expElements(got, tree, gen)
++	}
++	byName := make(map[[2]string]int, len(got.Arrays))
++	for i, a := range got.Arrays {
++		byName[[2]string{a.Path, a.Format}] = i
++	}
++	for _, claim := range want.Arrays {
++		if claim.Elements == "" {
++			continue
++		}
++		if claim.Format != "zarr3" {
++			return fmt.Errorf("array %s: recorded element format is not understood", claim.Path)
++		}
++		i, ok := byName[[2]string{claim.Path, claim.Format}]
++		if !ok {
++			return fmt.Errorf("array %s: recorded array is absent", claim.Path)
++		}
++		at := arrayClean(claim.Path)
++		c, err := s.arrayCheck(tree, gen, at, true, false)
++		if err != nil {
++			return err
++		}
++		found := false
++		for _, it := range c.Arrays {
++			if it.Path != at {
++				continue
++			}
++			if len(it.Problems) > 0 {
++				return fmt.Errorf("array %s: %s", it.Path, it.Problems[0])
++			}
++			if it.Digest == "" {
++				return fmt.Errorf("array %s: recorded element digest cannot be derived", claim.Path)
++			}
++			got.Arrays[i].Elements = it.Digest
++			found = true
++			break
++		}
++		if !found {
++			return fmt.Errorf("array %s: recorded element digest cannot be derived", claim.Path)
++		}
++	}
++	got.Logical = expLogical(got)
++	return nil
++}
++
+ func (x *ExperimentRecord) role(member string) ExperimentRole {
+ 	if i := slices.IndexFunc(x.Roles, func(r ExperimentRole) bool { return r.Member == member }); i >= 0 {
+ 		return x.Roles[i]

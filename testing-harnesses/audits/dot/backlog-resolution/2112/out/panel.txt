@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/map
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/map/arm-0
+    regression_test.go:133: actual native map arm=0 old=77 new=77 reused=4575555 missing=286059 total=4861614
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/map/arm-1
+    regression_test.go:92: actual native map arm=1 v=0 source-reused=0
+    regression_test.go:92: actual native map arm=1 v=1 source-reused=0
+    regression_test.go:133: actual native map arm=1 old=108 new=108 reused=4752212 missing=109402 total=4861614
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/map/arm-2
+    regression_test.go:92: actual native map arm=2 v=0 source-reused=709331
+    regression_test.go:92: actual native map arm=2 v=1 source-reused=712239
+    regression_test.go:133: actual native map arm=2 old=108 new=108 reused=4752212 missing=109402 total=4861614
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/point
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/point/arm-0
+    regression_test.go:133: actual native point arm=0 old=75 new=76 reused=4714007 missing=267948 total=4981955
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/point/arm-1
+    regression_test.go:92: actual native point arm=1 v=0 source-reused=0
+    regression_test.go:92: actual native point arm=1 v=1 source-reused=0
+    regression_test.go:133: actual native point arm=1 old=333 new=333 reused=4961956 missing=19999 total=4981955
+=== RUN   TestBacklogNativeB2NDSourceAlignment2112/point/arm-2
+    regression_test.go:92: actual native point arm=2 v=0 source-reused=0
+    regression_test.go:92: actual native point arm=2 v=1 source-reused=0
+    regression_test.go:133: actual native point arm=2 old=333 new=333 reused=4961956 missing=19999 total=4981955
+--- PASS: TestBacklogNativeB2NDSourceAlignment2112 (0.86s)
+    --- PASS: TestBacklogNativeB2NDSourceAlignment2112/map (0.41s)
+        --- PASS: TestBacklogNativeB2NDSourceAlignment2112/map/arm-0 (0.16s)
+        --- PASS: TestBacklogNativeB2NDSourceAlignment2112/map/arm-1 (0.09s)
+        --- PASS: TestBacklogNativeB2NDSourceAlignment2112/map/arm-2 (0.15s)
+    --- PASS: TestBacklogNativeB2NDSourceAlignment2112/point (0.45s)
+        --- PASS: TestBacklogNativeB2NDSourceAlignment2112/point/arm-0 (0.11s)
+        --- PASS: TestBacklogNativeB2NDSourceAlignment2112/point/arm-1 (0.16s)
+        --- PASS: TestBacklogNativeB2NDSourceAlignment2112/point/arm-2 (0.18s)
+PASS
