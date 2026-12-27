@@ -1,0 +1,96 @@
+#!/bin/bash
+set -u
+w=/tmp/zs-resume
+base=/tmp/zs-base227/zeros3.go
+blob=e53ae50caa87e9a1232c86e26fa788751562dcb4
+guard="$w/producer_guard227_test.go";helpers="$w/owner_helpers1467_test.go"
+export PATH="/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE="$w/cache" TMPDIR="/workspace/scratch/59970b1bf780/zs-native-stage-tmp"
+reclaim(){ python - <<'PY'
+from pathlib import Path
+import time
+for p in Path('/tmp/zs-resume/cache').glob('*/*'):
+ try:
+  s=p.stat()
+  if s.st_size>60*1024**2 and time.time()-s.st_mtime>180 and p.open('rb').read(8)==b'!<arch>\n':p.unlink()
+ except FileNotFoundError:pass
+PY
+}
+run(){
+ local n=$1 kind=$2 src=$3 hash=$4 regex=$5 outname=$6 g=${7:-$guard}
+ local dir="$w/studies/$n";local out="$dir/$outname";mkdir -p "$out"
+ local alternate
+ for alternate in "$dir/$outname"-resume-*;do
+  [[ -d "$alternate" ]]||continue
+  if [[ -f "$alternate/qualification.exit" ]];then
+   printf '%s skip terminal resumed qualification receipt\n' "$n";return
+  fi
+  for f in "$alternate"/*.exit;do
+   [[ -f "$f" ]]||continue
+   if [[ "$(cat "$f")" != 0 ]];then
+    printf '%s explicit failed resumed phase; preserve for diagnosis\n' "$n";return
+   fi
+  done
+ done
+ # A completed or failed actual attempt is immutable; a future correction
+ # uses an explicit different output path. A launch lost before any phase
+ # produced an exit receipt can be replayed from the same frozen candidate.
+ if [[ -f "$out/qualification.exit" ]];then
+  printf '%s skip terminal qualification receipt\n' "$n";return
+ fi
+ if compgen -G "$out/*.exit" >/dev/null;then
+  for f in "$out"/*.exit;do
+   if [[ "$(cat "$f")" != 0 ]];then
+    printf '%s explicit failed phase; preserve and diagnose before retry\n' "$n";return
+   fi
+  done
+  # A successful partial attempt has no verified full replay. A lost private
+  # build cannot be resumed in place; replay the exact incomplete qualification
+  # under a distinct output directory and preserve every prior receipt.
+  outname="$outname-resume-$(date -u +%Y%m%dT%H%M%S)"
+  out="$dir/$outname";mkdir -p "$out"
+ fi
+ reclaim
+ if [[ "$kind" = native ]];then
+  bash "$w/recovery-support/qualify-independent.sh" "$src" "$hash" "$dir" "$regex" "$g" "$helpers" "$out" >"$dir/$outname-launch.txt" 2>&1
+ else
+  bash "$w/recovery-support/qualify-reference.single-20261226T1617.sh" "$src" "$hash" "$dir" "$regex" "$helpers" "$out" >"$dir/$outname-launch.txt" 2>&1
+ fi
+ local rc=$?;printf '%s terminal launch status %s\n' "$n" "$rc"
+}
+run 2277 ref "$w/studies/2259/final/zeros3.go" f983c5526202f854af78aeb8a8194c3dd880f055 '^TestBacklogNativeStateReceiptGap2277$' out
+run 2273 native "$base" "$blob" '^TestBacklogNative(LargeMerge|SmallMerge|SpoolWriter)2273$' out
+run 2279 native "$base" "$blob" '^TestBacklogNativeScopedFeedIdle2279$' out
+run 2268 native "$w/studies/1596/final/zeros3.go" d9b34f1d92862a75345c2494f226c239d424999f '^TestBacklogNativeOCISpool2268$' out-retry "$w/producer_guard_test.go"
+run 2274 ref "$base" "$blob" '^TestBacklogCARWholeHandoff2274$' out
+run 2275 ref "$base" "$blob" '^TestBacklogGenericPrefetch2275$' out
+run 2276 ref "$base" "$blob" '^TestBacklogBorrowedRemoteFill2276$' out
+run 2280 ref "$base" "$blob" '^TestBacklogPACEOrderedReservation2280$' out
+run 2281 ref "$base" "$blob" '^TestBacklogLogDriveBoundedTail2281$' out
+run 2277 ref "$w/studies/2259/final/zeros3.go" f983c5526202f854af78aeb8a8194c3dd880f055 '^TestBacklogNativeStateReceiptGap2277$' out-retry
+run 2273 native "$base" "$blob" '^TestBacklogNative(LargeMerge|SmallMerge|SpoolWriter)2273$' out-retry
+run 2282 ref "$base" "$blob" '^TestBacklogNativeEmptyStateVerify2282$' out-stock
+run 2282 native "$base" "$blob" '^TestBacklogNativeEmptyStateVerify2282$' out
+run 2283 ref "$w/studies/2279/final/zeros3.go" e1a2ee27c3d32b286745277c18d1dab7bec35f8f '^TestBacklogScopedFeedRetention2283$' out
+run 2285 ref "$base" "$blob" '^TestBacklogSparseLongDescriptors2285$' out
+run 2268 native "$w/studies/1596/final/zeros3.go" d9b34f1d92862a75345c2494f226c239d424999f '^TestBacklogNativeOCISpoolDiffID2268$' out-retry2 "$w/producer_guard_test.go"
+run 2286 ref "$base" "$blob" '^TestBacklogOwningSectionRepack2286$' out
+run 2276 ref "$base" "$blob" '^TestBacklogBorrowedRemoteFill2276$' out-retry
+run 2287 native "$base" "$blob" '^TestBacklogGenericPrefetch2287$' out
+run 2288 native "$base" "$blob" '^TestBacklogNativeZstdParseReach2288$' out
+if [[ ! -f "$w/studies/2289/out/qualification.exit" || ! -f "$w/studies/2290/out/qualification.exit" ]];then
+ shared="$w/recovery-support/reference-batch-20261227T1148"
+ if [[ ! -f "$shared/build.exit" ]];then
+  bash "$w/recovery-support/qualify-reference-batch.sh" "$base" "$blob" "$helpers" "$w/recovery-support/reference-batch-20261227T1148.tsv" "$shared" || true
+ fi
+ # Shared compile diagnostics can fail due a conflicting test-only symbol.
+ # Individual fallback is only for a study with no attempted phase receipt.
+ run 2289 ref "$base" "$blob" '^TestBacklogCurrentExactLongPredictor2289$' out
+ run 2290 ref "$base" "$blob" '^TestBacklogRootCacheCharge2290$' out
+fi
+run 2291 ref "$w/studies/2273/final/zeros3.go" 57f36ebfb599c116866a903dbb8d316772ecf4e7 '^TestBacklogNativeSpoolSmallHoldout2291$' out
+run 2292 ref "$base" "$blob" '^TestBacklogActualRingCopy2292$' out
+run 2285 ref "$base" "$blob" '^TestBacklogSparseLongDescriptors2285$' out-retry
+run 2293 native "$base" "$blob" '^TestBacklogNativeRelay2293$' out
+run 2295 ref "$base" "$blob" '^TestBacklogDecodedOnlyZstd2295$' out
+run 2296 ref "$base" "$blob" '^TestBacklogOwningSectionRepack2296$' out
+run 2298 ref "$base" "$blob" '^TestBacklogProjectedRebaseCensus2298$' out
