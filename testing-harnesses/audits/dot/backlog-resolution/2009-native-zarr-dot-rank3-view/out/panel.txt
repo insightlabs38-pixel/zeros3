@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeZarrView2009
+=== RUN   TestBacklogNativeZarrView2009/dot-raw/0
+    regression_test.go:146: actual name=dot-raw shape=[32 8 8] present=8 missing=0 src=8192 metadata=346
+=== RUN   TestBacklogNativeZarrView2009/dot-raw/1
+    regression_test.go:146: actual name=dot-raw shape=[48 4 8] present=6 missing=0 src=6144 metadata=346
+=== RUN   TestBacklogNativeZarrView2009/dot-raw/2
+    regression_test.go:146: actual name=dot-raw shape=[64 8 4] present=8 missing=0 src=8192 metadata=346
+=== RUN   TestBacklogNativeZarrView2009/dot-raw/3
+    regression_test.go:146: actual name=dot-raw shape=[16 4 4] present=1 missing=0 src=1024 metadata=346
+=== RUN   TestBacklogNativeZarrView2009/dot-zstd/4
+    regression_test.go:146: actual name=dot-zstd shape=[32 8 8] present=8 missing=0 src=8113 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-zstd/5
+    regression_test.go:146: actual name=dot-zstd shape=[48 4 8] present=6 missing=0 src=6108 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-zstd/6
+    regression_test.go:146: actual name=dot-zstd shape=[64 8 4] present=8 missing=0 src=8127 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-zstd/7
+    regression_test.go:146: actual name=dot-zstd shape=[16 4 4] present=1 missing=0 src=1010 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-shard/8
+    regression_test.go:146: actual name=dot-shard shape=[32 8 8] present=8 missing=0 src=9824 metadata=597
+=== RUN   TestBacklogNativeZarrView2009/dot-shard/9
+    regression_test.go:146: actual name=dot-shard shape=[48 4 8] present=6 missing=0 src=7368 metadata=597
+=== RUN   TestBacklogNativeZarrView2009/dot-shard/10
+    regression_test.go:146: actual name=dot-shard shape=[64 8 4] present=8 missing=0 src=9824 metadata=597
+=== RUN   TestBacklogNativeZarrView2009/dot-shard/11
+    regression_test.go:146: actual name=dot-shard shape=[16 4 4] present=1 missing=0 src=1228 metadata=597
+=== RUN   TestBacklogNativeZarrView2009/dot-sparse/12
+    regression_test.go:146: actual name=dot-sparse shape=[32 8 8] present=7 missing=1 src=7103 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-sparse/13
+    regression_test.go:146: actual name=dot-sparse shape=[48 4 8] present=5 missing=1 src=5098 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-sparse/14
+    regression_test.go:146: actual name=dot-sparse shape=[64 8 4] present=8 missing=0 src=8127 metadata=407
+=== RUN   TestBacklogNativeZarrView2009/dot-sparse/15
+    regression_test.go:146: actual name=dot-sparse shape=[16 4 4] present=0 missing=1 src=0 metadata=407
+--- PASS: TestBacklogNativeZarrView2009 (0.41s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-raw/0 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-raw/1 (0.00s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-raw/2 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-raw/3 (0.00s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-zstd/4 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-zstd/5 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-zstd/6 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-zstd/7 (0.00s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-shard/8 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-shard/9 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-shard/10 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-shard/11 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-sparse/12 (0.00s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-sparse/13 (0.01s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-sparse/14 (0.00s)
+    --- PASS: TestBacklogNativeZarrView2009/dot-sparse/15 (0.00s)
+PASS
