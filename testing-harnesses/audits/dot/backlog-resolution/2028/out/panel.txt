@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeHugeZarrExactCount2028
+    regression_test.go:94: actual shape=[1073741824 1073741824 1048576] present=2 missing=18446744073709551615 exact=295147905179352825854
+    regression_test.go:94: actual shape=[16 16 16] present=1 missing=0 exact=
+    regression_test.go:94: actual shape=[16 16 16] present=0 missing=1 exact=
+--- PASS: TestBacklogNativeHugeZarrExactCount2028 (0.05s)
+PASS
