@@ -1,49 +1,49 @@
 {"generation_1": "d88ec42bd0a37340c8477a6f20bf26e58bd84735", "lines": 144001, "mb": 32.60, "generation_2": "8d9901c961bf9d5cfa6bddddbbcebfbf487a5125", "lines_2": 5924, "mb_2": 1.32}
-{"step": "append generation 1", "s": 0.783}
+{"step": "append generation 1", "s": 0.788}
 == consumer, generation 1
-{"s": 2.602, "from": 0, "offset": 32595949, "generation": 3, "lines": 144001, "duplicates": 0, "late": 8440, "keys": 6778, "read_mb": 32.823, "requests": 507, "shards_written": 1536, "batch_kb": 18699.9}
+{"s": 2.203, "from": 0, "offset": 32595949, "generation": 3, "lines": 144001, "duplicates": 0, "late": 8440, "keys": 6778, "read_mb": 32.82, "requests": 50, "shards_written": 1536, "batch_kb": 18762.5}
 {"paths": 11388, "live": 6778, "entries": 11388, "extra": 0, "wrong": 0, "first_wrong": [], "counts": {"lines": 144001, "applied": 139273, "deletes": 4728, "duplicates": 0, "late": 8440, "skipped": 0, "keys": 6778}, "offset": 32595949, "ok": true}
-{"step": "append generation 2", "s": 0.055}
+{"step": "append generation 2", "s": 0.054}
 == incremental and rebuild, interleaved: fork of the generation-1 state + suffix / a new consumer from 0 (3 rounds; first round A/A of incremental)
-incremental 1: {"s": 0.393, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.374, "requests": 25, "shards_written": 511, "batch_kb": 2960.1}
-incremental A/A: {"s": 0.394, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.374, "requests": 25, "shards_written": 511, "batch_kb": 2960.1}
-rebuild 1: {"s": 2.542, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 34.152, "requests": 528, "shards_written": 1536, "batch_kb": 18963.0}
-incremental 2: {"s": 0.365, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.374, "requests": 25, "shards_written": 511, "batch_kb": 2960.1}
-rebuild 2: {"s": 2.517, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 34.152, "requests": 528, "shards_written": 1536, "batch_kb": 18963.0}
-incremental 3: {"s": 0.351, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.374, "requests": 25, "shards_written": 511, "batch_kb": 2960.1}
-rebuild 3: {"s": 2.656, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 34.152, "requests": 528, "shards_written": 1536, "batch_kb": 18963.0}
+incremental 1: {"s": 0.376, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.437, "requests": 7, "shards_written": 511, "batch_kb": 2960.4}
+incremental A/A: {"s": 0.358, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.437, "requests": 7, "shards_written": 511, "batch_kb": 2960.4}
+rebuild 1: {"s": 2.241, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 34.15, "requests": 53, "shards_written": 1536, "batch_kb": 19025.6}
+incremental 2: {"s": 0.362, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.437, "requests": 7, "shards_written": 511, "batch_kb": 2960.4}
+rebuild 2: {"s": 2.223, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 34.15, "requests": 53, "shards_written": 1536, "batch_kb": 19025.6}
+incremental 3: {"s": 0.355, "from": 32595949, "offset": 33916019, "generation": 2, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.437, "requests": 7, "shards_written": 511, "batch_kb": 2960.4}
+rebuild 3: {"s": 2.279, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 34.15, "requests": 53, "shards_written": 1536, "batch_kb": 19025.6}
 == the consumer itself goes on; check against git; check by replay
-{"s": 0.39, "from": 32595949, "offset": 33916019, "generation": 4, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.374, "requests": 25, "shards_written": 511, "batch_kb": 2960.1}
+{"s": 0.354, "from": 32595949, "offset": 33916019, "generation": 4, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 1.437, "requests": 7, "shards_written": 511, "batch_kb": 2960.4}
 {"paths": 11498, "live": 6870, "entries": 11498, "extra": 0, "wrong": 0, "first_wrong": [], "counts": {"lines": 149925, "applied": 142299, "deletes": 4746, "duplicates": 2880, "late": 8745, "skipped": 0, "keys": 6870}, "offset": 33916019, "ok": true}
 {'equal': True, 'files': 512, 'offset': 33916019}
-{"step": "consume check (replay from 0)", "s": 2.325}
+{"step": "consume check (replay from 0)", "s": 2.054}
 == control: no operation IDs (duplicates applied again)
 {"paths": 11498, "live": 6870, "entries": 11498, "extra": 0, "wrong": 1692, "first_wrong": [["commit", "docs/ref/contrib/gis/install/geolibs.txt", "5d5a2bd299", "8d9901c961"], ["commit", "django/db/migrations/state.py", "88786afbff", "c534b6c493"], ["commit", "tests/migrations/test_operations.py", "e0f8104a96", "c534b6c493"], ["commit", "tests/model_forms/tests.py", "2767ef3ca7", "fcd9d08379"], ["commit", "django/db/migrations/questioner.py", "0d7929266e", "f05edb2b43"]], "counts": {"lines": 149925, "applied": 145077, "deletes": 4848, "duplicates": 0, "late": 10919, "skipped": 0, "keys": 7299}, "offset": 33916019, "ok": false}
 == control: order by time (author times are late in a first-parent history)
-{"s": 2.82, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 10004, "keys": 6901, "read_mb": 34.152, "requests": 528, "shards_written": 1536, "batch_kb": 18976.4}
+{"s": 2.214, "from": 0, "offset": 33916019, "generation": 3, "lines": 149925, "duplicates": 2880, "late": 10004, "keys": 6901, "read_mb": 34.15, "requests": 53, "shards_written": 1536, "batch_kb": 19039.0}
 {"paths": 11498, "live": 6870, "entries": 11498, "extra": 0, "wrong": 216, "first_wrong": [["commit", "docs/ref/databases.txt", "9609b48b91", "0d9872fc9a"], ["commit", "tests/admin_scripts/tests.py", "58cc91275a", "2ce4545de1"], ["commit", "tests/migrations/test_commands.py", "58cc91275a", "2ce4545de1"], ["commit", "django/db/backends/postgresql/operations.py", "b0b3024720", "a16eedcf9c"], ["commit", "django/db/models/fields/json.py", "b28438f379", "8f8dc5a1fc"]], "counts": {"lines": 149925, "applied": 132326, "deletes": 4715, "duplicates": 2880, "late": 10004, "skipped": 0, "keys": 6901}, "offset": 33916019, "ok": false}
 == storage
 {'start': 0, 'end': 33916019, 'closed_segments': 8, 'open_segment': 33555261}
-{'generation': 4, 'files': 513, 'bytes': 14435707}
+{'generation': 4, 'files': 513, 'bytes': 14435985}
 4
 == a capture of stream and consumer, sent to a second server; the copy goes on there
-{"step": "capture", "s": 0.031}
-{'members': [{'status': 'imported', 'kind': 'snapshot', 'id': '01a2b647-83a1-7e0b-8688-1f243d02dd61', 'generation': 0, 'commitment': '83d720015d09a3641d5e3e114938780148c53bf417f9cff59f53505320c43c27', 'rounds': 1, 'chunks_sent': 478, 'bytes_sent': 34149917, 'wire_bytes': 34190761, 'manifests_sent': 19}, {'status': 'imported', 'kind': 'tree', 'id': '2d900e82-211c-4f21-9842-c50aed76b966', 'generation': 4, 'commitment': '4659731a1f1c974e75b2fe3a797e181822be8f8ee382746aacbda4beb515d156', 'rounds': 3, 'chunks_sent': 1319, 'bytes_sent': 14513595, 'wire_bytes': 14513595}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b647-839f-780c-a5ec-5a480bc8683c', 'generation': 1, 'commitment': 'e05fc4ab9ab60926986ff4521b2f69473888c5810fea7fb25b76b2d5f2590af3', 'rounds': 1, 'chunks_sent': 1, 'bytes_sent': 871, 'wire_bytes': 871}]}
-{"step": "capture send", "s": 0.206}
-{"step": "snapshot restore of the stream at the second server", "s": 0.039}
+{"step": "capture", "s": 0.025}
+{'members': [{'status': 'imported', 'kind': 'snapshot', 'id': '01a2b68f-06a1-7f00-b452-3b99d508bb7b', 'generation': 0, 'commitment': 'b4b382019f948c07e191830243981becb30c108a498768eed8a233850b79fa74', 'rounds': 1, 'chunks_sent': 476, 'bytes_sent': 34149917, 'wire_bytes': 34190617, 'manifests_sent': 19}, {'status': 'imported', 'kind': 'tree', 'id': '1881e1b7-c993-4957-9267-0d8eeaae472d', 'generation': 4, 'commitment': '717e32a7f39865addc58cc8df67588d048587a72e42a5bc4bafe81002b1f9792', 'rounds': 3, 'chunks_sent': 1319, 'bytes_sent': 14513645, 'wire_bytes': 14513645}, {'status': 'imported', 'kind': 'tree', 'id': '01a2b68f-06a0-7384-8a3b-5d9459b1afb2', 'generation': 1, 'commitment': '147c73394bfd9b8ab82f6517bf3c902c68ba32fcbf99bb4d66b5acdc1b97cddb', 'rounds': 1, 'chunks_sent': 1, 'bytes_sent': 871, 'wire_bytes': 871}]}
+{"step": "capture send", "s": 0.187}
+{"step": "snapshot restore of the stream at the second server", "s": 0.05}
 {"generation_3": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5", "lines": 9101}
-second server: {"s": 0.575, "from": 33916019, "offset": 35897814, "generation": 5, "lines": 159026, "duplicates": 2880, "late": 10067, "keys": 7109, "read_mb": 2.035, "requests": 34, "shards_written": 512, "batch_kb": 3503.0}
+second server: {"s": 0.47, "from": 33916019, "offset": 35897814, "generation": 5, "lines": 159026, "duplicates": 2880, "late": 10067, "keys": 7109, "read_mb": 2.098, "requests": 6, "shards_written": 512, "batch_kb": 3503.3}
 {"paths": 11797, "live": 7109, "entries": 11797, "extra": 0, "wrong": 0, "first_wrong": [], "counts": {"lines": 159026, "applied": 151336, "deletes": 4810, "duplicates": 2880, "late": 10067, "skipped": 0, "keys": 7109}, "offset": 35897814, "ok": true}
 {'equal': True, 'files': 512, 'offset': 35897814}
-{"step": "consume check at the second server", "s": 2.452}
+{"step": "consume check at the second server", "s": 2.11}
 == retention at the first server: the consumer at its end needs nothing it dropped; one at generation 1 meets a gap
 {'start': 25166470, 'segments': 6, 'bytes': 25166470}
-{"s": 0.011, "from": 33916019, "offset": 33916019, "generation": 4, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 0.004, "requests": 5, "shards_written": 0, "batch_kb": 0.0}
-zeros3: consume: retention dropped what the consumer had not read: it read up to 14997926, the stream starts at 25166470 (-resync goes on and notes the gap)
-with -resync: {"s": 1.006, "from": 14997926, "offset": 33916019, "generation": 2, "lines": 104712, "duplicates": 1977, "late": 5210, "keys": 7428, "read_mb": 8.811, "requests": 138, "shards_written": 512, "batch_kb": 5691.2}
-{'gaps': [{'from': 14997926, 'to': 25166470}], 'origin': 0}
+{"s": 0.013, "from": 33916019, "offset": 33916019, "generation": 4, "lines": 149925, "duplicates": 2880, "late": 8745, "keys": 6870, "read_mb": 0.101, "requests": 4, "shards_written": 0, "batch_kb": 0.0}
+zeros3: consume: retention dropped what the consumer had not read: it read up to 15472855, the stream starts at 25166470 (-resync goes on and notes the gap)
+with -resync: {"s": 0.802, "from": 15472855, "offset": 33916019, "generation": 2, "lines": 106930, "duplicates": 2017, "late": 5260, "keys": 7388, "read_mb": 8.811, "requests": 17, "shards_written": 512, "batch_kb": 5684.3}
+{'gaps': [{'from': 15472855, 'to': 25166470}], 'origin': 0}
 zeros3: consume: 1 gaps: what it did not read cannot be read again
-a new consumer of what is left: {"s": 0.716, "from": 25166470, "offset": 33916019, "generation": 1, "lines": 39176, "duplicates": 661, "late": 4890, "keys": 6054, "read_mb": 8.811, "requests": 138, "shards_written": 512, "batch_kb": 5047.8}
+a new consumer of what is left: {"s": 0.66, "from": 25166470, "offset": 33916019, "generation": 1, "lines": 39176, "duplicates": 661, "late": 4890, "keys": 6054, "read_mb": 8.811, "requests": 17, "shards_written": 512, "batch_kb": 5048.1}
 {'equal': True, 'origin': 25166470, 'offset': 33916019}
 == stores (MB on disk, unsettled): first, second
-81.05 55.20
+81.23 55.75

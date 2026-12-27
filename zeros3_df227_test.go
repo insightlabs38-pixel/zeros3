@@ -282,13 +282,31 @@ func TestDF227ConsumeGapAndSource(t *testing.T) {
 		t.Fatalf("retention kept everything: %+v", r)
 	}
 	cfg.Stop = 0
+	// A consumer with a hold keeps the stream from its place: retention stops there, and after release it does not.
+	held := ConsumeConfig{Source: "s3://b/s", Tree: newUUIDv7(), Rule: df227Rule, Shards: 4, Every: 50, Hold: time.Hour}
+	got, err := Consume(ctx, l.cfg, held)
+	mustOK(t, err)
+	hp, err := openConsumer(l.cfg, held.Tree, 0)
+	mustOK(t, err)
+	more2 := df227Lines(rnd, 3000, 30, len(data))
+	data = append(data, more2...)
+	l.add("s", more2, df227StreamConfig())
+	if h, err := l.client("s").retain(ctx, nil, 0, false); err != nil || !strings.HasPrefix(h.HeldBy, "consumer/"+held.Tree+"/") || h.Start > hp.p.Receipt.Proof.Base {
+		t.Fatalf("retention past a held consumer (%s, at %d): %+v %v", got.Hold, hp.p.Offset, h, err)
+	}
+	if _, err := Consume(ctx, l.cfg, ConsumeConfig{Source: "s3://b/s", Tree: held.Tree}); err != nil {
+		t.Fatalf("the held consumer: %v", err)
+	}
+	if _, err := l.client("s").release(ctx, held.Tree); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := Consume(ctx, l.cfg, cfg); !errors.Is(err, errConsumeGap) {
 		t.Fatalf("%v", err)
 	}
 	cfg.Resync = true
 	res, err := Consume(ctx, l.cfg, cfg)
 	mustOK(t, err)
-	if res.Gap == nil || res.Gap.To != r.Start || res.Offset != int64(len(data)) {
+	if now, _ := l.client("s").catalog(ctx); res.Gap == nil || res.Gap.To != now.start || res.Offset != int64(len(data)) {
 		t.Fatalf("%+v", res)
 	}
 	if _, err := CheckConsumer(ctx, l.cfg, tree, 0); err == nil || !strings.Contains(err.Error(), "gaps") {
@@ -369,6 +387,18 @@ func TestDF227ConsumeTransfer(t *testing.T) {
 	mustOK(t, err)
 	if !chk.Equal {
 		t.Fatalf("%+v", chk)
+	}
+	// The same stream restored under another name is the same stream (its ID): a copy of the consumer goes on there.
+	res2, err := restoreNamespace(restoreNamespaceConfig{Snapshot: cb, SnapshotID: capt.Members[0].ID, Dest: dest, DestPrefix: "copy"})
+	if err != nil || len(res2.Failures) > 0 {
+		t.Fatalf("%+v %v", res2, err)
+	}
+	var copied struct {
+		Tree string `json:"tree"`
+	}
+	mustOK(t, (treeClient{cb}).do("POST", "fork", url.Values{"tree": {tree}, "generation": {"1"}}, nil, &copied))
+	if got, err := Consume(ctx, cb, ConsumeConfig{Source: "s3://b/copy", Tree: copied.Tree}); err != nil || got.From != int64(len(data)) || got.Offset != int64(len(data)) {
+		t.Fatalf("the copy under another name: %+v %v", got, err)
 	}
 	// A fork of an older generation numbers its generations anew, and goes on from that generation's offset.
 	var fork struct {

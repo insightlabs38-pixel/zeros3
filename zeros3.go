@@ -261333,14 +261333,6 @@ type ConsumeCounts struct {
 	Keys       int64 `json:"keys"`    // live, after
 }
 
-// consumeAt is a range of the stream that was read: the segment's base, the offset in it, the size and the SHA-256.
-type consumeAt struct {
-	Base int64  `json:"base"`
-	Off  int64  `json:"off"`
-	Size int64  `json:"size"`
-	Sum  string `json:"sha256"`
-}
-
 type consumeGap struct {
 	From int64 `json:"from"`
 	To   int64 `json:"to"`
@@ -261351,12 +261343,12 @@ type ConsumeProgress struct {
 	Version    int           `json:"consume_version"`
 	Generation uint64        `json:"generation"` // of the tree that this file is in
 	Source     string        `json:"source"`     // s3://BUCKET/STREAM
-	Stream     string        `json:"stream"`     // SHA-256 of the catalog's first line
+	Stream     string        `json:"stream"`     // the stream's ID (its catalog's)
 	Rule       ConsumeRule   `json:"rule"`
 	Shards     int           `json:"shards"`
-	Origin     int64         `json:"origin"` // where the first run began
-	Offset     int64         `json:"offset"` // the next byte to read
-	Last       *consumeAt    `json:"last,omitempty"`
+	Origin     int64         `json:"origin"`            // where the first run began
+	Offset     int64         `json:"offset"`            // the next byte to read
+	Receipt    *StreamCursor `json:"receipt,omitempty"` // the place of Offset, with its proof (section 16zh2)
 	Gaps       []consumeGap  `json:"gaps,omitempty"`
 	Counts     ConsumeCounts `json:"counts"`
 
@@ -261610,157 +261602,18 @@ func (s *consumeState) published() {
 	}
 }
 
-// ---- reading a stream from an offset ----
-
-// consumeRead hands every whole line of the stream from from on to fn, in order, with its offset, and returns the offset
-// after the last one. Bytes that the index speaks of are proven by its blocks; the rest of the
-// open segment is believed, as by every reader of a stream (section 16zh).
-func (c *streamClient) consumeRead(ctx context.Context, cat *streamCatalog, from int64, fn func(base, off int64, line []byte) error) (end int64, err error) {
-	end = from
-	// take hands on the lines of b, which begins at off in the segment at base, from end on. It keeps a line that is not
-	// ended yet for the next range.
-	var carry []byte
-	carryAt := int64(-1)
-	take := func(base, off int64, b []byte) error {
-		at := base + off
-		if carryAt >= 0 && carryAt+int64(len(carry)) == at {
-			b, at = append(carry, b...), carryAt
-		}
-		carry, carryAt = nil, -1
-		for len(b) > 0 {
-			i := bytes.IndexByte(b, '\n')
-			if i < 0 {
-				carry, carryAt = slices.Clone(b), at
-				return nil
-			}
-			if at >= end {
-				if err := fn(base, at, b[:i]); err != nil {
-					return err
-				}
-				end = at + int64(i) + 1
-			}
-			at, b = at+int64(i)+1, b[i+1:]
-		}
-		return nil
-	}
-	blocksOf := func(base int64, want *streamSegment) ([]streamBlock, int64, error) {
-		idx, _, _, _, err := c.get(ctx, c.key("idx", base), 0, -1, &c.stats.IndexBytes)
-		if err != nil {
-			return nil, 0, err
-		}
-		blocks, _, done, link, _, err := streamFrames(idx, cat.chain(base), -1)
-		if want != nil && (err != nil || done != want.Size || hex.EncodeToString(link[:]) != want.Index) {
-			return nil, 0, nil // read whole, proven by the row
-		}
-		if err != nil {
-			return nil, 0, nil
-		}
-		return blocks, done, nil
-	}
-	readBlocks := func(base int64, blocks []streamBlock) error {
-		for _, k := range blocks {
-			if base+k.off+k.size <= end {
-				continue
-			}
-			b, _, _, ok, err := c.get(ctx, c.key("log", base), k.off, k.size, &c.stats.DataBytes)
-			if err != nil {
-				return err
-			}
-			if !ok || int64(len(b)) != k.size || sha256.Sum256(b) != k.sum {
-				return fmt.Errorf("%w: segment %d at %d", errStreamBytes, base, k.off)
-			}
-			c.stats.Blocks++
-			if err := take(base, k.off, b); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
-	for _, s := range cat.live() {
-		if s.Base+s.Size <= from {
-			continue
-		}
-		atomic.AddInt64(&c.stats.Segments, 1)
-		blocks, _, err := blocksOf(s.Base, &s)
-		if err != nil {
-			return end, err
-		}
-		if blocks == nil {
-			b, _, _, ok, err := c.get(ctx, c.key("log", s.Base), 0, s.Size, &c.stats.DataBytes)
-			if err != nil {
-				return end, err
-			}
-			x := cat.indexer(cat.parser, s.Base, cat.before(s.Base))
-			if ok {
-				x.add(b)
-				x.finish()
-			}
-			if !ok || x.done != s.Size || hex.EncodeToString(x.chain[:]) != s.Index {
-				return end, fmt.Errorf("%w: segment %d", errStreamBytes, s.Base)
-			}
-			c.stats.Unindexed += s.Size
-			if err := take(s.Base, 0, b); err != nil {
-				return end, err
-			}
-			continue
-		}
-		if err := readBlocks(s.Base, blocks); err != nil {
-			return end, err
-		}
-	}
-	base := cat.end
-	blocks, done, err := blocksOf(base, nil)
-	if err != nil {
-		return end, err
-	}
-	if err := readBlocks(base, blocks); err != nil {
-		return end, err
-	}
-	for at := max(done, end-base); ; {
-		b, size, _, ok, err := c.get(ctx, c.key("log", base), at, 4<<20, &c.stats.DataBytes)
-		if err != nil {
-			return end, err
-		}
-		if !ok {
-			break
-		}
-		c.stats.Unindexed += int64(len(b))
-		if err := take(base, at, b); err != nil {
-			return end, err
-		}
-		if at += int64(len(b)); at >= size {
-			break
-		}
-	}
-	return end, nil
-}
-
-// streamID names a stream by its catalog's first line, which holds its rule and sizes.
-func (c *streamClient) streamID(ctx context.Context) (string, error) {
-	b, _, _, ok, err := c.get(ctx, c.prefix+"catalog", 0, 64<<10, &c.stats.CatalogBytes)
-	if err != nil {
-		return "", err
-	}
-	line, _, found := bytes.Cut(b, []byte("\n"))
-	if !ok || !found {
-		return "", fmt.Errorf("%w: s3://%s/%s", errNoStream, c.cfg.Bucket, c.prefix)
-	}
-	sum := sha256.Sum256(fmt.Appendf(nil, "zeros3 stream\ns3://%s/%s\n%s", c.cfg.Bucket, strings.TrimSuffix(c.prefix, "/"), line))
-	return hex.EncodeToString(sum[:]), nil
-}
-
 // ---- the consumer ----
 
 // ConsumeConfig is one run of `zeros3 consume run`.
 type ConsumeConfig struct {
-	Source string      // s3://BUCKET/STREAM
-	Tree   string      // the consumer's file tree, a UUID
-	Rule   ConsumeRule // for a new consumer; an existing one keeps its own
-	Shards int         // for a new consumer (default 256)
-	Every  int64       // lines between generations (default 65536)
-	Resync bool        // go on after a gap, and note it
-	Origin int64       // where a new consumer begins (default: the stream's start)
-	Stop   int64       // read no further than this offset (0: to the end); for tests and labs
+	Source string        // s3://BUCKET/STREAM
+	Tree   string        // the consumer's file tree, a UUID
+	Rule   ConsumeRule   // for a new consumer; an existing one keeps its own
+	Shards int           // for a new consumer (default 256)
+	Every  int64         // lines between generations (default 65536)
+	Resync bool          // go on after a gap, and note it
+	Stop   int64         // read no line that begins at or after this offset (0: to the end), and publish no more; for tests
+	Hold   time.Duration // keep the stream from the consumer's place for so long, renewed as it publishes (section 16zh2)
 
 	published     func(p ConsumeProgress) // after each generation
 	beforePublish func() error            // a crash between reading and publishing, in tests
@@ -261782,6 +261635,7 @@ type ConsumeResult struct {
 	Offset      int64             `json:"offset"`
 	Counts      ConsumeCounts     `json:"counts"`
 	Gap         *consumeGap       `json:"gap,omitempty"`
+	Hold        string            `json:"hold,omitempty"` // the pin that keeps the stream from its place
 	Shards      int               `json:"shards_written"`
 	Stats       StreamStats       `json:"read"`
 	Feed        *ConsumeFeedStats `json:"feed,omitempty"`
@@ -261897,10 +261751,6 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 		return res, err
 	}
 	src := "s3://" + c.cfg.Bucket + "/" + strings.TrimSuffix(c.prefix, "/")
-	id, err := c.streamID(ctx)
-	if err != nil {
-		return res, err
-	}
 	cat, err := c.catalog(ctx)
 	if err != nil {
 		return res, err
@@ -261911,22 +261761,18 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 	create := false
 	if head, err = openConsumer(cc, cfg.Tree, 0); errors.Is(err, errConsumeNone) {
 		create, err = true, nil
-		if cfg.Shards == 0 {
-			cfg.Shards = consumeShards
-		}
-		origin := max(cfg.Origin, cat.start)
-		p = ConsumeProgress{Version: consumeVersion, Source: src, Stream: id, Rule: cfg.Rule, Shards: cfg.Shards, Origin: origin, Offset: origin}
-		if p.Rule.Order == "" {
-			p.Rule.Order = "stream"
-		}
+		cur := StreamCursor{Version: streamCursorVersion, Stream: cat.ID, StreamPoint: cat.startPoint(), Delivery: "at-least-once"}
+		p = ConsumeProgress{Version: consumeVersion, Source: src, Stream: cat.ID, Rule: cfg.Rule, Shards: cmp.Or(cfg.Shards, consumeShards),
+			Origin: cat.start, Offset: cat.start, Receipt: &cur}
+		p.Rule.Order = cmp.Or(p.Rule.Order, "stream")
 	} else if err != nil {
 		return res, err
 	} else {
-		defer head.close()
 		p, res.Generation = head.p, head.gen
-		if p.Source != src || p.Stream != id {
-			return res, fmt.Errorf("%w: it read %s (%s), this is %s (%s)", errConsumeSource, p.Source, p.Stream[:12], src, id[:12])
+		if p.Stream != cat.ID || p.Receipt == nil {
+			return res, fmt.Errorf("%w: it read stream %s at %s, this is %s at %s", errConsumeSource, p.Stream, p.Source, cat.ID, src)
 		}
+		p.Source = src // the same stream, here: a copy may have been restored under another name
 	}
 	var load func(int) ([]byte, []byte, error)
 	if head != nil {
@@ -261937,58 +261783,149 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 		return res, err
 	}
 	res.From = p.Offset
-	// Continuity: the last range read is still those bytes, or the bytes before the offset are gone by retention.
-	if p.Offset < cat.start {
-		if !cfg.Resync {
-			return res, fmt.Errorf("%w: it read up to %d, the stream starts at %d (-resync goes on and notes the gap)", errConsumeGap, p.Offset, cat.start)
-		}
+	// The place is proven by the read itself (section 16zh2): the bytes before it are those it was taken from.
+	cur := *p.Receipt
+	var check *streamCheck
+	_, err = c.prove(ctx, cat, &cur, &check)
+	switch {
+	case errors.Is(err, errStreamExpired) && !cfg.Resync:
+		return res, fmt.Errorf("%w: it read up to %d, the stream starts at %d (-resync goes on and notes the gap)", errConsumeGap, p.Offset, cat.start)
+	case errors.Is(err, errStreamExpired):
 		res.Gap = &consumeGap{p.Offset, cat.start}
 		st.p.Gaps = append(st.p.Gaps, *res.Gap)
-		st.p.Offset, st.p.Last = cat.start, nil
-	} else if l := p.Last; l != nil && l.Base+l.Off+l.Size > cat.start {
-		b, _, _, ok, err := c.get(ctx, c.key("log", l.Base), l.Off, l.Size, &c.stats.DataBytes)
-		if err != nil {
+		cur.Gap += cat.start - cur.Offset
+		cur.StreamPoint, check, err = cat.startPoint(), nil, nil
+		st.p.Offset, st.p.Receipt = cat.start, &cur
+	case err != nil:
+		return res, fmt.Errorf("%w: %v", errConsumeSource, err)
+	}
+	pub := &consumePub{cc: cc, cfg: &cfg, st: st, res: &res, create: create, expect: res.Generation, at: p.Offset}
+	if cfg.Hold < 0 || cfg.Hold > streamMaxHold {
+		return res, fmt.Errorf("consume: a hold lasts up to %v", streamMaxHold)
+	} else if cfg.Hold > 0 {
+		if err := c.writes(); err != nil {
 			return res, err
 		}
-		if sum := sha256.Sum256(b); !ok || int64(len(b)) != l.Size || hex.EncodeToString(sum[:]) != l.Sum {
-			return res, fmt.Errorf("%w: the bytes at %d are not those it read", errConsumeSource, l.Base+l.Off)
-		}
-	}
-	pub := &consumePub{cc: cc, cfg: &cfg, st: st, res: &res, create: create, expect: res.Generation}
-	publish := pub.publish
-	every := cmp.Or(cfg.Every, consumeEvery)
-	stop := errors.New("stop")
-	lines := int64(0)
-	_, err = c.consumeRead(ctx, cat, st.p.Offset, func(base, off int64, line []byte) error {
-		if cfg.Stop > 0 && off >= cfg.Stop {
-			return stop
-		}
-		if err := st.apply(off, line); err != nil {
+		pub.after = func() error { // the hold is the tree's: zeros3 stream release TREE ends it
+			now := c.clock()
+			p, err := c.hold(ctx, cfg.Tree, st.p.Receipt.Proof.Base, now.Add(cfg.Hold).Truncate(time.Second), now.Add(cfg.Hold/2))
+			if err == nil {
+				res.Hold = p.Name
+			}
 			return err
 		}
-		sum := sha256.Sum256(append(line, '\n'))
-		st.p.Offset = off + int64(len(line)) + 1
-		st.p.Last = &consumeAt{base, off - base, int64(len(line)) + 1, hex.EncodeToString(sum[:])}
-		if lines++; lines%every == 0 || lines%1024 == 0 && st.pending() > consumeBatch {
-			lines = 0
-			return publish()
+	}
+	every := cmp.Or(cfg.Every, consumeEvery)
+	lines := int64(0)
+	w := &consumeLines{at: cur.Offset, stop: cfg.Stop, fn: func(off int64, line []byte) error {
+		lines++
+		return st.apply(off, line)
+	}}
+	// at applies what lies before a place that a read proves (an end of index frames), and publishes the state with it.
+	at := func(pt StreamPoint) error {
+		if err := w.take(pt.Offset); err != nil {
+			return err
 		}
-		return nil
-	})
-	if errors.Is(err, stop) {
+		next := cur
+		next.StreamPoint, next.Seq, next.Time = pt, cur.Seq+1, time.Now().UTC().Format(time.RFC3339Nano)
+		next.Output += pt.Offset - cur.Offset
+		st.p.Offset, st.p.Receipt, cur = pt.Offset, &next, next
+		return pub.publish()
+	}
+	after := cur.Offset
+	q := StreamQuery{After: &after, Every: 1, check: check, Progress: func(pt StreamPoint) error {
+		if pt.Offset <= cur.Offset {
+			return nil
+		}
+		if err := w.take(pt.Offset); err != nil {
+			return err
+		}
+		if lines < every && st.pending() < consumeBatch {
+			return nil
+		}
+		lines = 0
+		return at(pt)
+	}}
+	c.stats.Bytes = 0
+	err = c.readFrom(ctx, w, &q, cat)
+	if errors.Is(err, errConsumeStop) {
 		err = nil
+	} else if err == nil && !w.stopped {
+		reach := q.reach
+		if pt, ok := cat.rowPoint(reach.Offset); ok && reach.Offset == reach.Proof.Base && reach.Offset > 0 {
+			reach = pt
+		}
+		if reach.Offset > cur.Offset {
+			err = at(reach)
+		}
 	}
 	if err != nil {
 		return res, err
 	}
-	if lines > 0 || res.Gap != nil || create {
-		if err := publish(); err != nil {
+	if res.Generations == 0 && (create || res.Gap != nil) {
+		if err := pub.publish(); err != nil {
 			return res, err
 		}
 	}
 	res.Offset, res.Counts, res.Stats = st.p.Offset, st.p.Counts, c.stats
 	return res, nil
 }
+
+var errConsumeStop = errors.New("consume: stop")
+
+// consumeLines keeps the whole lines written to it, from at on, until take hands them on with their offsets: a read
+// writes ahead of the places it proves, and a state is published only with the place where it ends. stop, above 0,
+// ends the read at the first line that begins there or later.
+type consumeLines struct {
+	at, stop int64 // at: where the lines taken end
+	pend     []byte
+	carry    []byte
+	stopped  bool
+	fn       func(off int64, line []byte) error
+}
+
+func (w *consumeLines) Write(b []byte) (int, error) {
+	n := len(b)
+	if len(w.carry) > 0 {
+		b = append(w.carry, b...)
+		w.carry = nil
+	}
+	end := w.at + int64(len(w.pend))
+	for len(b) > 0 {
+		i := bytes.IndexByte(b, '\n')
+		if i < 0 {
+			w.carry = slices.Clone(b)
+			break
+		}
+		if w.stop > 0 && end >= w.stop {
+			w.stopped = true
+			return n, errConsumeStop
+		}
+		w.pend, end, b = append(w.pend, b[:i+1]...), end+int64(i)+1, b[i+1:]
+	}
+	return n, nil
+}
+
+// take hands on the lines before to, which must end there.
+func (w *consumeLines) take(to int64) error {
+	for w.at < to {
+		i := bytes.IndexByte(w.pend, '\n')
+		if i < 0 || w.at+int64(i)+1 > to {
+			return fmt.Errorf("consume: no line ends at %d (%d bytes kept from %d)", to, len(w.pend), w.at)
+		}
+		if err := w.fn(w.at, w.pend[:i]); err != nil {
+			return err
+		}
+		w.at, w.pend = w.at+int64(i)+1, w.pend[i+1:]
+	}
+	if len(w.pend) == 0 {
+		w.pend = nil // what was taken is not kept
+	}
+	return nil
+}
+
+// all hands on every line kept.
+func (w *consumeLines) all() error { return w.take(w.at + int64(len(w.pend))) }
 
 // ---- consumers of change feeds ----
 
@@ -262222,6 +262159,7 @@ type consumePub struct {
 	full   bool   // the next one writes every shard (after a resync)
 	expect uint64 // the head
 	at     int64  // the offset it published
+	after  func() error
 }
 
 func (x *consumePub) publish() error {
@@ -262251,6 +262189,9 @@ func (x *consumePub) publish() error {
 	st.published()
 	if x.cfg.published != nil {
 		x.cfg.published(st.p)
+	}
+	if x.after != nil {
+		return x.after()
 	}
 	return nil
 }
@@ -262321,35 +262262,36 @@ func CheckConsumer(ctx context.Context, cc syncClientConfig, tree string, gen ui
 	if err != nil {
 		return res, err
 	}
-	if id, err := c.streamID(ctx); err != nil {
-		return res, err
-	} else if id != p.Stream {
-		return res, errConsumeSource
-	}
 	cat, err := c.catalog(ctx)
 	if err != nil {
 		return res, err
 	}
-	if cat.start > p.Origin {
+	switch {
+	case cat.ID != p.Stream || p.Receipt == nil:
+		return res, errConsumeSource
+	case cat.start > p.Origin:
 		return res, fmt.Errorf("%w: the stream starts at %d, the consumer at %d", errConsumeGap, cat.start, p.Origin)
 	}
+	if _, err := c.prove(ctx, cat, p.Receipt, nil); err != nil { // the place, by the bytes before it
+		return res, fmt.Errorf("%w: %v", errConsumeSource, err)
+	}
 	fresh := p
-	fresh.Offset, fresh.Last, fresh.Counts, fresh.Generation = p.Origin, nil, ConsumeCounts{}, 0
+	fresh.Offset, fresh.Receipt, fresh.Counts, fresh.Generation = p.Origin, nil, ConsumeCounts{}, 0
 	st, err := newConsumeState(fresh, nil)
 	if err != nil {
 		return res, err
 	}
-	stop := errors.New("stop")
-	end, err := c.consumeRead(ctx, cat, p.Origin, func(base, off int64, line []byte) error {
-		if off >= p.Offset {
-			return stop
-		}
-		return st.apply(off, line)
-	})
-	if errors.Is(err, stop) {
+	w := &consumeLines{at: p.Origin, stop: p.Offset, fn: st.apply}
+	from := p.Origin
+	err = c.readFrom(ctx, w, &StreamQuery{After: &from}, cat)
+	if errors.Is(err, errConsumeStop) {
 		err = nil
-	} else if err == nil && end < p.Offset {
-		err = fmt.Errorf("consume: the stream ends at %d, before the consumer's offset %d", end, p.Offset)
+	}
+	if err == nil {
+		err = w.all()
+	}
+	if err == nil && w.at != p.Offset {
+		err = fmt.Errorf("consume: the stream ends at %d, before the consumer's offset %d", w.at, p.Offset)
 	}
 	if err != nil {
 		return res, err
@@ -262398,7 +262340,7 @@ type ConsumeValue struct {
 }
 
 const consumeUsage = `usage:
-  zeros3 consume run   -endpoint URL -tree UUID [-key F [-id F] [-time F [-time-format X] [-order stream|time]] [-delete F=V] [-shards N]] [-every N] [-resync] s3://BUCKET/STREAM
+  zeros3 consume run   -endpoint URL -tree UUID [-key F [-id F] [-time F [-time-format X] [-order stream|time]] [-delete F=V] [-shards N]] [-every N] [-resync] [-hold D] s3://BUCKET/STREAM
   zeros3 consume run   -endpoint URL -tree UUID [-shards N] [-every N] [-resync] changes:s3://BUCKET[/PREFIX]
   zeros3 consume show  -endpoint URL -tree UUID [-generation N] [KEY...]
   zeros3 consume check -endpoint URL -tree UUID [-generation N]
@@ -262440,7 +262382,8 @@ func runConsume(args []string) {
 		f.StringVar(&cfg.Rule.Delete, "delete", "", "FIELD=VALUE: such a line removes its key")
 		f.IntVar(&cfg.Shards, "shards", consumeShards, "files the state is kept in, 1 to 256")
 		f.Int64Var(&cfg.Every, "every", consumeEvery, "lines between generations")
-		f.BoolVar(&cfg.Resync, "resync", false, "after a gap left by retention, note it and go on")
+		f.BoolVar(&cfg.Resync, "resync", false, "after a gap left by retention (or a fold of a feed), note it and go on")
+		f.DurationVar(&cfg.Hold, "hold", 0, "of a stream: keep it from the consumer's place for so long (up to 720h), renewed as it publishes")
 	case "show", "check":
 		f.Uint64Var(&gen, "generation", 0, "this generation (default: the head)")
 	default:
