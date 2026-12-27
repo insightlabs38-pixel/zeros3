@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "0d1f64c9b6974b63cfe23d418c584d6ccfdb35a4f2791a02b261a45308b2f932"
+ 
+ // END rgProducerSource
+ 
+@@ -297264,6 +297264,41 @@
+ 	return payload, streams, nil
+ }
+ 
++func repIXSplitCompInto(c []byte, ls []uint64, streams [][]byte) (payload []byte, err error) {
++	pl, k := binary.Uvarint(c)
++	if k <= 0 {
++		return nil, repIXbad("component header")
++	}
++	c = c[k:]
++	for i := range ls {
++		if ls[i], k = binary.Uvarint(c); k <= 0 {
++			return nil, repIXbad("component header")
++		}
++		c = c[k:]
++	}
++	if pl > uint64(len(c)) {
++		return nil, repIXbad("component payload length")
++	}
++	tot := pl
++	for _, l := range ls {
++		if l > uint64(len(c))-tot {
++			return nil, repIXbad("component stream length")
++		}
++		tot += l
++		if tot > uint64(len(c)) {
++			return nil, repIXbad("component length")
++		}
++	}
++	if tot != uint64(len(c)) {
++		return nil, repIXbad("component has %d trailing bytes", uint64(len(c))-tot)
++	}
++	payload, c = c[:pl], c[pl:]
++	for i, l := range ls {
++		streams[i], c = c[:l], c[l:]
++	}
++	return payload, nil
++}
++
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Sec is one section of a masked payload with the start offsets of its records (items or array
+ // rows) and, when known, a digest of each record's bytes and reference bytes. Cutters group
+@@ -301391,6 +301426,8 @@
+ 	}
+ 	// Preflight payload geometry and exact stream capacity without retaining groups.
+ 	var expectedStreams [repCLNumStreams]int
++	var splitLens [repCLNumStreams]uint64
++	var splitStreams [repCLNumStreams][]byte
+ 	var checkedPayload, checkedBytes int64
+ 	for i := 0; i < count; i++ {
+ 		component, err := get(i)
+@@ -301401,14 +301438,15 @@
+ 			return nil, repCLlimit("component bytes")
+ 		}
+ 		checkedBytes += int64(len(component))
+-		payload, streams, err := repIXSplitComp(component, repCLNumStreams)
++		payload, err := repIXSplitCompInto(component, splitLens[:], splitStreams[:])
+ 		if err != nil {
+ 			return nil, repCLidxErr(err)
+ 		}
+ 		checkedPayload += int64(len(payload))
+-		for k, b := range streams {
++		for k, b := range splitStreams {
+ 			expectedStreams[k] += len(b)
+ 		}
++		clear(splitStreams[:])
+ 	}
+ 	if checkedPayload != int64(size)-exc {
+ 		return nil, repCLbad("payload is %d bytes, the header describes %d", checkedPayload, int64(size)-exc)
+@@ -301429,7 +301467,7 @@
+ 			return nil, repCLlimit("component bytes")
+ 		}
+ 		totalComp += int64(len(component))
+-		part, streams, err := repIXSplitComp(component, repCLNumStreams)
++		part, err := repIXSplitCompInto(component, splitLens[:], splitStreams[:])
+ 		if err != nil {
+ 			return nil, repCLidxErr(err)
+ 		}
+@@ -301461,12 +301499,13 @@
+ 			part = part[n:]
+ 			tilePos += n
+ 		}
+-		for k := range streams {
+-			if len(streams[k]) > expectedStreams[k]-len(in[k]) {
++		for k := range splitStreams {
++			if len(splitStreams[k]) > expectedStreams[k]-len(in[k]) {
+ 				return nil, repCLbad("component streams changed")
+ 			}
+-			in[k] = append(in[k], streams[k]...)
++			in[k] = append(in[k], splitStreams[k]...)
+ 		}
++		clear(splitStreams[:])
+ 	}
+ 	if plen != int64(size)-exc {
+ 		return nil, repCLbad("payload is %d bytes, the header describes %d", plen, int64(size)-exc)
