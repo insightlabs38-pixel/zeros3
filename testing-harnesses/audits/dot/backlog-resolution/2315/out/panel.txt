@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeRetirementOrder2315
+    regression_test.go:50: pins=256 arm=0 actual_depths=[258 4 6 0 0] checked_bodies=268 report={Records:268 Materialized:268 Retired:268 LoweredTo:11} alloc=2406640 wall=228.503795ms
+    regression_test.go:50: pins=256 arm=1 actual_depths=[258 4 6 0 0] checked_bodies=268 report={Records:268 Materialized:268 Retired:268 LoweredTo:11} alloc=2374512 wall=332.530615ms
+    regression_test.go:50: pins=1024 arm=0 actual_depths=[1026 4 6 0 0] checked_bodies=1036 report={Records:1036 Materialized:1036 Retired:1036 LoweredTo:11} alloc=9277712 wall=2.361853815s
+    regression_test.go:50: pins=1024 arm=1 actual_depths=[1026 4 6 0 0] checked_bodies=1036 report={Records:1036 Materialized:1036 Retired:1036 LoweredTo:11} alloc=9170648 wall=800.626709ms
+--- PASS: TestBacklogNativeRetirementOrder2315 (26.79s)
+PASS

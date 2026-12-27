@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146296,14 +146296,28 @@
+ 		return rep, fmt.Errorf("authority revert: live manifests: %w", err)
+ 	}
+ 	fireTestHook(hookAuthRevertMaterial)
+-	order := slices.Collect(maps.Keys(depth))
+-	slices.SortFunc(order, func(a, b [32]byte) int { return cmp.Or(cmp.Compare(depth[b], depth[a]), bytes.Compare(a[:], b[:])) })
+-	for _, sha := range order {
+-		if err := s.authRetire(sha); err != nil {
+-			return rep, err
+-		}
+-		rep.Retired++
+-	}
++    // authFiles returns sorted identifiers. Retain the already validated
++    // membership map for materialization and encode its depth in two bytes
++    // per identifier, instead of allocating and sorting another ID slice.
++    // Use maxDepth from the actual loaded values, preserving the original
++    // depth ordering even if the supported record range grows.
++    levels := make([]uint16, len(files))
++    var maxLevel uint16
++    for i, sha := range files {
++        if i > 0 && sha == files[i-1] { continue }
++        if d, ok := depth[sha]; ok {
++            level := uint16(d)+1
++            levels[i] = level
++            maxLevel = max(maxLevel, level)
++        }
++    }
++    for level := maxLevel; level > 0; level-- {
++        for i, sha := range files {
++            if levels[i] != level { continue }
++            if err := s.authRetire(sha); err != nil { return rep, err }
++            rep.Retired++
++        }
++    }
+ 	lowered, err := s.authLowerFloor()
+ 	rep.LoweredTo = lowered
+ 	return rep, err
+@@ -157599,7 +157613,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "dc64ae31aee6027647bb9c2e9587f738396e593c73b0e340f48f06dbd650c1b5"
+ 
+ // END rgProducerSource
+ 
