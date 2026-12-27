@@ -1,0 +1,24 @@
+=== RUN   TestBacklogHDF5AliasEconomics2120
+=== RUN   TestBacklogHDF5AliasEconomics2120/ordinary
+    regression_test.go:189: actual ordinary named=341850 copied=565785 persisted-store-logical-delta=589364 allocated-delta=593920 files-delta=1 ranged-inline=108383 per-file-piece-geometry=870566 distinct-piece-geometry=870566
+    regression_test.go:210: actual ordinary read pair=0 wall=3247896 alloc=2646216
+    regression_test.go:210: actual ordinary read pair=1 wall=3423060 alloc=2916552
+    regression_test.go:210: actual ordinary read pair=2 wall=3292864 alloc=2916552
+    regression_test.go:217: actual ordinary external export=/tmp/zs-resume/studies/2120/native-ordinary-1737266319
+=== RUN   TestBacklogHDF5AliasEconomics2120/aligned
+    regression_test.go:189: actual aligned named=381167 copied=526468 persisted-store-logical-delta=908977 allocated-delta=913408 files-delta=1 ranged-inline=108383 per-file-piece-geometry=799252 distinct-piece-geometry=799252
+    regression_test.go:210: actual aligned read pair=0 wall=3559546 alloc=2916968
+    regression_test.go:210: actual aligned read pair=1 wall=2149506 alloc=1335624
+    regression_test.go:210: actual aligned read pair=2 wall=2682682 alloc=2916968
+    regression_test.go:217: actual aligned external export=/tmp/zs-resume/studies/2120/native-aligned-1055508593
+=== RUN   TestBacklogHDF5AliasEconomics2120/partial-alias
+    regression_test.go:189: actual partial-alias named=907635 copied=0 persisted-store-logical-delta=26908 allocated-delta=28672 files-delta=1 ranged-inline=0 per-file-piece-geometry=21103721 distinct-piece-geometry=917417
+    regression_test.go:210: actual partial-alias read pair=0 wall=3510297 alloc=3308728
+    regression_test.go:210: actual partial-alias read pair=1 wall=2323028 alloc=1997744
+    regression_test.go:210: actual partial-alias read pair=2 wall=3094023 alloc=3579064
+    regression_test.go:217: actual partial-alias external export=/tmp/zs-resume/studies/2120/native-partial-alias-4211408980
+--- PASS: TestBacklogHDF5AliasEconomics2120 (0.27s)
+    --- PASS: TestBacklogHDF5AliasEconomics2120/ordinary (0.10s)
+    --- PASS: TestBacklogHDF5AliasEconomics2120/aligned (0.09s)
+    --- PASS: TestBacklogHDF5AliasEconomics2120/partial-alias (0.07s)
+PASS
