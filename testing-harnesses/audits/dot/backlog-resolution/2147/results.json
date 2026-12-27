@@ -1,0 +1,104 @@
+[
+  {
+    "name": "plain",
+    "mode": "modify",
+    "page_ids": [
+      0,
+      1
+    ],
+    "selected_logical_bytes": 135150,
+    "physical_rescan_decoded_bytes": 1359450,
+    "physical_cells": 465,
+    "root": "bafdb67e5941d5d7d2d9ee2d5fb747096c9b4d0b11e03fe74324424877395d80",
+    "digest_leaves": 21,
+    "node_visits": 47,
+    "seconds": 0.03266205200634431
+  },
+  {
+    "name": "plain",
+    "mode": "restore",
+    "page_ids": [
+      0,
+      1
+    ],
+    "selected_logical_bytes": 135150,
+    "physical_rescan_decoded_bytes": 1359450,
+    "physical_cells": 465,
+    "root": "3ec0d9042a259cc04c8b2846f31d35b4eb0907bd760ef890e4429e5f22512ff0",
+    "digest_leaves": 21,
+    "node_visits": 47,
+    "seconds": 0.04755914300039876
+  },
+  {
+    "name": "sharded",
+    "mode": "modify",
+    "page_ids": [
+      0,
+      1
+    ],
+    "selected_logical_bytes": 135150,
+    "physical_rescan_decoded_bytes": 1359450,
+    "physical_cells": 28,
+    "root": "bafdb67e5941d5d7d2d9ee2d5fb747096c9b4d0b11e03fe74324424877395d80",
+    "digest_leaves": 21,
+    "node_visits": 47,
+    "seconds": 0.023985280000488274
+  },
+  {
+    "name": "sharded",
+    "mode": "restore",
+    "page_ids": [
+      0,
+      1
+    ],
+    "selected_logical_bytes": 135150,
+    "physical_rescan_decoded_bytes": 1359450,
+    "physical_cells": 28,
+    "root": "3ec0d9042a259cc04c8b2846f31d35b4eb0907bd760ef890e4429e5f22512ff0",
+    "digest_leaves": 21,
+    "node_visits": 47,
+    "seconds": 0.026551501010544598
+  },
+  {
+    "name": "huge",
+    "mode": "create",
+    "page_ids": [
+      1
+    ],
+    "selected_logical_bytes": 65536,
+    "physical_rescan_decoded_bytes": 8192,
+    "physical_cells": 4,
+    "root": "ce7909097ab41bff4444d365a8495db35c65ecc1b3799cbc0d7fa93dd7f8559a",
+    "digest_leaves": 4,
+    "node_visits": 115,
+    "seconds": 0.28533398800936993
+  },
+  {
+    "name": "huge",
+    "mode": "clear",
+    "page_ids": [
+      1
+    ],
+    "selected_logical_bytes": 65536,
+    "physical_rescan_decoded_bytes": 6144,
+    "physical_cells": 3,
+    "root": "a261850318b7db79f5a775d1f30bf6a64c58cc6f078bdd2fbe81e01b69ad3ba3",
+    "digest_leaves": 3,
+    "node_visits": 115,
+    "seconds": 0.011833184005809017
+  },
+  {
+    "name": "huge",
+    "mode": "modify",
+    "page_ids": [
+      0
+    ],
+    "selected_logical_bytes": 65536,
+    "physical_rescan_decoded_bytes": 6144,
+    "physical_cells": 3,
+    "root": "b72fea50ec4e485c95c095d10041cf112714a425e426bc2ee37dd8668617f293",
+    "digest_leaves": 3,
+    "node_visits": 115,
+    "seconds": 0.010540061004576273
+  }
+]
