@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285409,23 +285409,9 @@
+ 			}
+ 		}
+ 	}
+-	if err := s.ownReady(); err != nil {
++	set.Owners, err = s.recoveryOwners()
++	if err != nil {
+ 		return nil, err
+-	}
+-	if l, err := s.Owners(false); err != nil {
+-		return nil, err
+-	} else {
+-		for _, o := range l.Owners {
+-			ro := RecoveryOwner{ID: o.ID, Name: o.Name, State: o.State}
+-			if x, err := s.ownFind(o.ID); err == nil {
+-				keys, _ := s.ownRows(x, "bucket")
+-				for _, k := range keys {
+-					ro.Buckets = append(ro.Buckets, k.id)
+-				}
+-			}
+-			slices.Sort(ro.Buckets)
+-			set.Owners = append(set.Owners, ro)
+-		}
+ 	}
+ 	tp, err := loadTierPolicy(s.root)
+ 	if err != nil {
+@@ -285442,6 +285428,52 @@
+ 	}
+ 	p.sort()
+ 	return p, nil
++}
++
++// recoveryOwners captures only the owner settings a recovery plan records.
++// Owners(false) also enumerates every unowned root and returns damaged owner
++// records as a separate report field. A plan must not silently omit them.
++func (s *Store) recoveryOwners() ([]RecoveryOwner, error) {
++	w := &s.owners
++	for attempt := 0; attempt < protMetaAttempts; attempt++ {
++		if err := s.ownReady(); err != nil {
++			return nil, err
++		}
++		w.idx.RLock()
++		if !w.loaded || w.events.Load() != w.mine.Load() {
++			w.idx.RUnlock()
++			continue
++		}
++		if len(w.bad) != 0 {
++			id := slices.Sorted(maps.Keys(w.bad))[0]
++			err := w.bad[id]
++			w.idx.RUnlock()
++			return nil, fmt.Errorf("recovery: owner %s: %w", id, err)
++		}
++		var out []RecoveryOwner
++		for _, o := range w.byID {
++			r := RecoveryOwner{ID: o.rec.ID, Name: o.rec.Name, State: s.ownState(o)}
++			for k := range o.rows {
++				if k.kind == "bucket" {
++					r.Buckets = append(r.Buckets, k.id)
++				}
++			}
++			out = append(out, r)
++		}
++		// A direct root publication may advance events before its index
++		// update; retry rather than certify an already superseded inventory.
++		stable := w.events.Load() == w.mine.Load()
++		w.idx.RUnlock()
++		if !stable {
++			continue
++		}
++		for i := range out {
++			slices.Sort(out[i].Buckets)
++		}
++		slices.SortFunc(out, func(a, b RecoveryOwner) int { return strings.Compare(a.ID, b.ID) })
++		return out, nil
++	}
++	return nil, errors.New("recovery: owner inventory changed while it was read")
+ }
+ 
+ func recoveryTierPolicy(p tierPolicy) (string, error) {
