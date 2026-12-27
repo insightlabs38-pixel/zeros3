@@ -1,0 +1,502 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3f44276e8125658075a018a66554ad98ac506c2fdd252d3c20ee8381aa250c7d"
++const rgProducerSource = "4b72cc171f232dd79d9735839aabab6d401d46121f7fd5953cf7cf16b7ece53a"
+ 
+ // END rgProducerSource
+ 
+@@ -222524,7 +222524,482 @@
+ 	volPrint(x)
+ }
+ 
++type LanceConcatSource struct {
++	Tree       string `json:"tree"`
++	Generation uint64 `json:"generation"`
++	Path       string `json:"path"`
++}
++type lanceConcatInput struct {
++	src             ComposeSource
++	r               io.ReaderAt
++	size            int64
++	limit, rows     uint64
++	major, minor    uint16
++	desc            []lanceProjField
++	schema, nonRows []byte
++	cols            [][]byte
++}
++
++func lanceConcatOpen(ctx context.Context, r io.ReaderAt, size int64, src ComposeSource) (*lanceConcatInput, error) {
++	if size < 40 {
++		return nil, fmt.Errorf("Lance concat source is short")
++	}
++	p := &lanceConcatInput{src: src, r: r, size: size}
++	read := func(o, n uint64) ([]byte, error) {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		if o > uint64(size) || n > uint64(size)-o || n > bergObjectMax {
++			return nil, fmt.Errorf("Lance concat metadata extent")
++		}
++		b := make([]byte, int(n))
++		if e := repReadFullAt(r, b, int64(o)); e != nil {
++			return nil, e
++		}
++		return b, nil
++	}
++	f, e := read(uint64(size-40), 40)
++	if e != nil {
++		return nil, e
++	}
++	a, c, g := binary.LittleEndian.Uint64(f), binary.LittleEndian.Uint64(f[8:]), binary.LittleEndian.Uint64(f[16:])
++	ng, nc := uint64(binary.LittleEndian.Uint32(f[24:])), uint64(binary.LittleEndian.Uint32(f[28:]))
++	p.major, p.minor = binary.LittleEndian.Uint16(f[32:]), binary.LittleEndian.Uint16(f[34:])
++	end := uint64(size - 40)
++	if string(f[36:]) != "LANC" || !(p.major == 0 && p.minor == 3 || p.major == 2 && (p.minor == 1 || p.minor == 2)) || ng != 1 || nc == 0 || a > c || c > g || g > end || nc > (g-c)/16 || 16 > end-g {
++		return nil, fmt.Errorf("unsupported Lance concat geometry")
++	}
++	p.limit = a
++	q, e := read(g, 16)
++	if e != nil {
++		return nil, e
++	}
++	o, n := binary.LittleEndian.Uint64(q), binary.LittleEndian.Uint64(q[8:])
++	if o > a || n > a-o {
++		return nil, fmt.Errorf("Lance concat descriptor range")
++	}
++	b, e := read(o, n)
++	if e != nil {
++		return nil, e
++	}
++	p.desc, e = lanceProjFields(b)
++	if e != nil {
++		return nil, e
++	}
++	schema, ok, e := lanceProjOne(p.desc, 1, 2)
++	if e != nil || !ok {
++		return nil, fmt.Errorf("Lance concat schema")
++	}
++	p.schema = schema.b
++	rs, ok, e := lanceProjOne(p.desc, 2, 0)
++	if e != nil || !ok || rs.v == 0 {
++		return nil, fmt.Errorf("Lance concat row count")
++	}
++	p.rows = rs.v
++	fields, e := lanceProjFields(p.schema)
++	if e != nil || uint64(len(fields)) != nc {
++		return nil, fmt.Errorf("Lance concat flat schema required")
++	}
++	for _, f := range fields {
++		if f.f != 1 || f.w != 2 {
++			return nil, fmt.Errorf("Lance concat schema metadata unsupported")
++		}
++		v, e := lanceProjFields(f.b)
++		if e != nil {
++			return nil, e
++		}
++		parent, ok, e := lanceProjOne(v, 4, 0)
++		if e != nil || !ok || int32(parent.v) != -1 {
++			return nil, fmt.Errorf("Lance concat nested schema unsupported")
++		}
++		for _, x := range v {
++			if x.f == 10 {
++				return nil, fmt.Errorf("Lance concat extension unsupported")
++			}
++		}
++	}
++	for _, f := range p.desc {
++		if f.f != 2 {
++			p.nonRows = append(p.nonRows, f.raw...)
++		}
++	}
++	for i := uint64(0); i < nc; i++ {
++		d, e := read(c+16*i, 16)
++		if e != nil {
++			return nil, e
++		}
++		o, n := binary.LittleEndian.Uint64(d), binary.LittleEndian.Uint64(d[8:])
++		if o < a || o > c || n > c-o {
++			return nil, fmt.Errorf("Lance concat column extent")
++		}
++		b, e := read(o, n)
++		if e != nil {
++			return nil, e
++		}
++		p.cols = append(p.cols, b)
++	}
++	return p, nil
++}
++func lanceConcatDefaultColumn(fs []lanceProjField) ([]byte, error) {
++	var out []byte
++	enc, ok, e := lanceProjOne(fs, 1, 2)
++	if e != nil || !ok {
++		return nil, fmt.Errorf("Lance concat column encoding")
++	}
++	for _, f := range fs {
++		if f.f != 1 && f.f != 2 {
++			return nil, fmt.Errorf("Lance concat shared column metadata unsupported")
++		}
++		if f.f != 2 {
++			out = append(out, f.raw...)
++		}
++	}
++	a, e := lanceProjFields(enc.b)
++	if e != nil || len(a) != 1 || a[0].f != 2 || a[0].w != 2 {
++		return nil, fmt.Errorf("Lance concat indirect encoding")
++	}
++	b, e := lanceProjFields(a[0].b)
++	if e != nil || len(b) != 1 || b[0].f != 1 || b[0].w != 2 {
++		return nil, fmt.Errorf("Lance concat encoding")
++	}
++	c, e := lanceProjFields(b[0].b)
++	if e != nil || len(c) != 2 {
++		return nil, fmt.Errorf("Lance concat default encoding")
++	}
++	typ, ok, e := lanceProjOne(c, 1, 2)
++	if e != nil || !ok || string(typ.b) != "/lance.encodings.ColumnEncoding" {
++		return nil, fmt.Errorf("Lance concat column encoding kind")
++	}
++	v, ok, e := lanceProjOne(c, 2, 2)
++	if e != nil || !ok || !bytes.Equal(v.b, []byte{0x0a, 0}) {
++		return nil, fmt.Errorf("Lance concat default column only")
++	}
++	return out, nil
++}
++
++type lanceConcatRangeKey struct {
++	i    int
++	o, n uint64
++}
++type lanceConcatPlan struct {
++	inputs      []*lanceConcatInput
++	at, payload int64
++	rows        uint64
++	ranges      []RootRange
++	copied      map[lanceConcatRangeKey]uint64
++}
++
++func (p *lanceConcatPlan) literal(b []byte) error {
++	if int64(len(b)) > math.MaxInt64-p.at {
++		return fmt.Errorf("Lance concat metadata size overflow")
++	}
++	if len(b) > 0 {
++		p.ranges = append(p.ranges, RootRange{Data: b})
++		p.at += int64(len(b))
++	}
++	return nil
++}
++func (p *lanceConcatPlan) align() error {
++	if n := (-p.at) & 63; n != 0 {
++		if n > math.MaxInt64-p.at {
++			return fmt.Errorf("Lance concat alignment overflow")
++		}
++		p.ranges = append(p.ranges, RootRange{Zeros: n})
++		p.at += n
++	}
++	return nil
++}
++func (p *lanceConcatPlan) transfer(i int, o, n uint64) (uint64, error) {
++	x := p.inputs[i]
++	if o > x.limit || n > x.limit-o || n > math.MaxInt64 || n > uint64(math.MaxInt64-p.at-63) {
++		return 0, fmt.Errorf("Lance concat buffer range")
++	}
++	key := lanceConcatRangeKey{i, o, n}
++	if v, ok := p.copied[key]; ok {
++		return v, nil
++	}
++	if e := p.align(); e != nil {
++		return 0, e
++	}
++	at := uint64(p.at)
++	p.copied[key] = at
++	if n > 0 {
++		l := int64(n)
++		p.ranges = append(p.ranges, RootRange{From: &x.src, Offset: int64(o), Length: &l})
++		p.at += l
++		p.payload += l
++	}
++	return at, nil
++}
++func (p *lanceConcatPlan) page(i int, raw []byte, pos, prior uint64) ([]byte, error) {
++	f, e := lanceProjFields(raw)
++	if e != nil {
++		return nil, e
++	}
++	o, e := lanceProjPacked(f, 1)
++	if e != nil {
++		return nil, e
++	}
++	n, e := lanceProjPacked(f, 2)
++	if e != nil || len(o) != len(n) {
++		return nil, fmt.Errorf("Lance concat page buffer pairs")
++	}
++	var out, packed []byte
++	for j, v := range o {
++		at, e := p.transfer(i, v, n[j])
++		if e != nil {
++			return nil, e
++		}
++		packed = binary.AppendUvarint(packed, at)
++	}
++	if len(packed) > 0 {
++		out = lanceProjBytes(out, 1, packed)
++	}
++	for _, v := range f {
++		if v.f == 1 || v.f == 5 {
++			continue
++		}
++		if v.f == 4 && (v.w != 2 || !lanceProjEncoding(v.b)) {
++			return nil, fmt.Errorf("Lance concat indirect page encoding unsupported")
++		}
++		out = append(out, v.raw...)
++	}
++	if p.inputs[i].major != 0 || p.inputs[i].minor != 3 {
++		if pos+prior > 0 {
++			out = binary.AppendUvarint(out, 5<<3)
++			out = binary.AppendUvarint(out, pos+prior)
++		}
++	}
++	return out, nil
++}
++func lancePlanConcat(inputs []*lanceConcatInput) (*lanceConcatPlan, error) {
++	if len(inputs) < 2 {
++		return nil, fmt.Errorf("Lance concat requires at least two files")
++	}
++	p := &lanceConcatPlan{inputs: inputs, copied: map[lanceConcatRangeKey]uint64{}}
++	first := inputs[0]
++	for _, x := range inputs {
++		if x.major != first.major || x.minor != first.minor || !bytes.Equal(x.nonRows, first.nonRows) || len(x.cols) != len(first.cols) || p.rows > math.MaxUint64-x.rows {
++			return nil, fmt.Errorf("Lance concat schema/version/row mismatch")
++		}
++		p.rows += x.rows
++	}
++	var columns [][]byte
++	for col := range first.cols {
++		var column, firstRaw []byte
++		var prior uint64
++		for i, x := range inputs {
++			fs, e := lanceProjFields(x.cols[col])
++			if e != nil {
++				return nil, e
++			}
++			raw, e := lanceConcatDefaultColumn(fs)
++			if e != nil {
++				return nil, e
++			}
++			if i == 0 {
++				firstRaw = raw
++				column = append(column, raw...)
++			} else if !bytes.Equal(raw, firstRaw) {
++				return nil, fmt.Errorf("Lance concat column encoding mismatch")
++			}
++			var pos uint64
++			for _, f := range fs {
++				if f.f != 2 {
++					continue
++				}
++				if f.w != 2 {
++					return nil, fmt.Errorf("Lance concat page wire")
++				}
++				v, e := lanceProjFields(f.b)
++				if e != nil {
++					return nil, e
++				}
++				size, ok, e := lanceProjOne(v, 3, 0)
++				if e != nil || !ok || size.v == 0 || pos > x.rows || size.v > x.rows-pos {
++					return nil, fmt.Errorf("Lance concat page rows")
++				}
++				priority, _, e := lanceProjOne(v, 5, 0)
++				modern := x.major != 0 || x.minor != 3
++				if e != nil || modern && priority.v != pos || !modern && priority.v != 0 {
++					return nil, fmt.Errorf("Lance concat priority")
++				}
++				b, e := p.page(i, f.b, pos, prior)
++				if e != nil {
++					return nil, e
++				}
++				column = lanceProjBytes(column, 2, b)
++				pos += size.v
++			}
++			if pos != x.rows {
++				return nil, fmt.Errorf("Lance concat column row count")
++			}
++			prior += x.rows
++		}
++		columns = append(columns, column)
++	}
++	if e := p.align(); e != nil {
++		return nil, e
++	}
++	global := p.at
++	var desc []byte
++	for _, f := range first.desc {
++		if f.f == 2 {
++			desc = binary.AppendUvarint(desc, 2<<3)
++			desc = binary.AppendUvarint(desc, p.rows)
++		} else {
++			desc = append(desc, f.raw...)
++		}
++	}
++	if e := p.literal(desc); e != nil {
++		return nil, e
++	}
++	meta := p.at
++	var cmo []byte
++	for _, b := range columns {
++		cmo = binary.LittleEndian.AppendUint64(cmo, uint64(p.at))
++		cmo = binary.LittleEndian.AppendUint64(cmo, uint64(len(b)))
++		if e := p.literal(b); e != nil {
++			return nil, e
++		}
++	}
++	cm := p.at
++	if e := p.literal(cmo); e != nil {
++		return nil, e
++	}
++	gb := p.at
++	gbo := binary.LittleEndian.AppendUint64(nil, uint64(global))
++	gbo = binary.LittleEndian.AppendUint64(gbo, uint64(len(desc)))
++	if e := p.literal(gbo); e != nil {
++		return nil, e
++	}
++	foot := binary.LittleEndian.AppendUint64(nil, uint64(meta))
++	foot = binary.LittleEndian.AppendUint64(foot, uint64(cm))
++	foot = binary.LittleEndian.AppendUint64(foot, uint64(gb))
++	foot = binary.LittleEndian.AppendUint32(foot, 1)
++	foot = binary.LittleEndian.AppendUint32(foot, uint32(len(columns)))
++	foot = binary.LittleEndian.AppendUint16(foot, first.major)
++	foot = binary.LittleEndian.AppendUint16(foot, first.minor)
++	foot = append(foot, "LANC"...)
++	if e := p.literal(foot); e != nil {
++		return nil, e
++	}
++	return p, nil
++}
++
++type LanceConcatResult struct {
++	TargetTree                string `json:"target_tree"`
++	TargetGeneration          uint64 `json:"target_generation"`
++	Path                      string `json:"path"`
++	Rows                      uint64 `json:"rows"`
++	Bytes, SourcePayloadBytes int64
++	Sources                   []ComposeSource `json:"sources"`
++	Ranges                    int
++}
++
++func (s *Store) LanceConcat(ctx context.Context, sources []LanceConcatSource, dest, output string) (LanceConcatResult, error) {
++	var res LanceConcatResult
++	valid := func(p string) bool {
++		return p != "" && p == path.Clean(p) && p != "." && p != ".." && !strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "../")
++	}
++	if !valid(output) || len(sources) < 2 {
++		return res, fmt.Errorf("Lance concat invalid paths/source count")
++	}
++	if dest == "new" {
++		dest = newUUIDv7()
++	}
++	var inputs []*lanceConcatInput
++	for _, x := range sources {
++		if !valid(x.Path) || dest == x.Tree {
++			return res, fmt.Errorf("Lance concat requires separate destination and source path")
++		}
++		if e := ctx.Err(); e != nil {
++			return res, e
++		}
++		r, e := s.FileTreeOpenReader(x.Tree, x.Generation)
++		if e != nil {
++			return res, e
++		}
++		defer r.Close()
++		f, e := r.Open(x.Path)
++		if e != nil {
++			return res, e
++		}
++		src := ComposeSource{Tree: x.Tree, Generation: r.root.Gen, Commitment: hex.EncodeToString(r.root.commit[:]), Path: x.Path}
++		p, e := lanceConcatOpen(ctx, f, f.Info.Size, src)
++		if e != nil {
++			return res, e
++		}
++		inputs = append(inputs, p)
++		res.Sources = append(res.Sources, src)
++	}
++	p, e := lancePlanConcat(inputs)
++	if e != nil {
++		return res, e
++	}
++	a, e := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		k := 1
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		if dir := path.Dir(output); dir != "." {
++			if e := fn(k, &FileTreeOp{Op: "mkdir", Path: dir, All: true}); e != nil {
++				return e
++			}
++			k++
++		}
++		return fn(k, &FileTreeOp{Op: "compose", Path: output, All: true, Ranges: p.ranges})
++	})
++	if e != nil {
++		return res, e
++	}
++	if a.Root == nil || a.Status != "committed" {
++		return res, fmt.Errorf("Lance concat target not committed")
++	}
++	res.TargetTree = dest
++	res.TargetGeneration = a.Root.Gen
++	res.Path = output
++	res.Rows = p.rows
++	res.Bytes = p.at
++	res.SourcePayloadBytes = p.payload
++	res.Ranges = len(p.ranges)
++	return res, nil
++}
++func runDatasetLanceConcat(args []string) {
++	f := flag.NewFlagSet("dataset lance-concat", flag.ExitOnError)
++	store := f.String("store", "./zeros3-data", "offline store")
++	sources := f.String("sources", "", "JSON array of {tree,generation,path}")
++	output := f.String("output", "concat.lance", "destination path")
++	f.Parse(args)
++	if *sources == "" || f.NArg() != 1 {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset lance-concat -store DIR -sources PLAN.json [-output FILE] DEST|new")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset lance-concat:", e)
++			os.Exit(1)
++		}
++	}
++	raw, e := os.ReadFile(*sources)
++	fail(e)
++	var src []LanceConcatSource
++	fail(json.Unmarshal(raw, &src))
++	_, e = os.Stat(*store)
++	fail(e)
++	s, e := OpenStore(*store)
++	fail(e)
++	defer s.Close()
++	r, e := s.LanceConcat(context.Background(), src, f.Arg(0), *output)
++	fail(e)
++	volPrint(r)
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && args[0] == "lance-concat" {
++		runDatasetLanceConcat(args[1:])
++		return
++	}
+ 	if len(args) > 0 && args[0] == "lance-columns" {
+ 		runDatasetLanceProjection(args[1:])
+ 		return
+@@ -222534,6 +223009,7 @@
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
+        zeros3 dataset lance-columns -store DIR [-generation N] (-columns A,B|-field-ids X,Y) [-output FILE] SOURCE FILE DEST|new
++       zeros3 dataset lance-concat -store DIR -sources PLAN.json [-output FILE] DEST|new
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)

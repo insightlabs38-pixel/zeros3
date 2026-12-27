@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNativeLanceConcat2020
+=== RUN   TestBacklogNativeLanceConcat2020/1980/0
+    regression_test.go:95: actual family=1980 rows=25138 bytes=2680777 source-payload=2666472 ranges=351
+=== RUN   TestBacklogNativeLanceConcat2020/1980/1
+    regression_test.go:95: actual family=1980 rows=25680 bytes=2741607 source-payload=2726772 ranges=364
+=== RUN   TestBacklogNativeLanceConcat2020/1980/2
+    regression_test.go:95: actual family=1980 rows=26222 bytes=2800504 source-payload=2785224 ranges=374
+=== RUN   TestBacklogNativeLanceConcat2020/1980/3
+    regression_test.go:95: actual family=1980 rows=16485 bytes=1669018 source-payload=1660160 ranges=215
+=== RUN   TestBacklogNativeLanceConcat2020/1980/4
+    regression_test.go:95: actual family=1980 rows=6748 bytes=542136 source-payload=537984 ranges=102
+=== RUN   TestBacklogNativeLanceConcat2020/1980/5
+    regression_test.go:95: actual family=1980 rows=6748 bytes=542136 source-payload=538024 ranges=102
+=== RUN   TestBacklogNativeLanceConcat2020/1980/6
+    regression_test.go:95: actual family=1980 rows=6748 bytes=542136 source-payload=538056 ranges=102
+=== RUN   TestBacklogNativeLanceConcat2020/1980/7
+    regression_test.go:95: actual family=1980 rows=15943 bytes=1612731 source-payload=1602780 ranges=248
+=== RUN   TestBacklogNativeLanceConcat2020/1980/8
+    regression_test.go:95: actual family=1980 rows=15943 bytes=1614381 source-payload=1602732 ranges=288
+=== RUN   TestBacklogNativeLanceConcat2020/1980/9
+    regression_test.go:95: actual family=1980 rows=15943 bytes=1888736 source-payload=1804356 ranges=1594
+=== RUN   TestBacklogNativeLanceConcat2020/1989/10
+    regression_test.go:95: actual family=1989 rows=64200 bytes=8361822 source-payload=8357920 ranges=96
+=== RUN   TestBacklogNativeLanceConcat2020/1989/11
+    regression_test.go:95: actual family=1989 rows=48100 bytes=6262967 source-payload=6260032 ranges=71
+=== RUN   TestBacklogNativeLanceConcat2020/1989/12
+    regression_test.go:95: actual family=1989 rows=48100 bytes=6262966 source-payload=6260032 ranges=71
+=== RUN   TestBacklogNativeLanceConcat2020/1989/13
+    regression_test.go:95: actual family=1989 rows=48100 bytes=6262689 source-payload=6260032 ranges=62
+--- PASS: TestBacklogNativeLanceConcat2020 (0.82s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/0 (0.02s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/1 (0.02s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/2 (0.02s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/3 (0.01s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/4 (0.00s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/5 (0.01s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/6 (0.01s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/7 (0.01s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/8 (0.01s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1980/9 (0.05s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1989/10 (0.02s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1989/11 (0.02s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1989/12 (0.04s)
+    --- PASS: TestBacklogNativeLanceConcat2020/1989/13 (0.03s)
+PASS
