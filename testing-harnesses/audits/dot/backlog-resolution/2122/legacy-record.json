@@ -1,0 +1,502 @@
+{
+  "format": "zeros3-experiment",
+  "version": 1,
+  "series": "01a2b5fd-3c31-7e33-8c90-af9b540925a6",
+  "generation": 1,
+  "roles": [
+    {
+      "member": "v3",
+      "role": "array"
+    },
+    {
+      "member": "v2",
+      "role": "array"
+    }
+  ],
+  "parts": [
+    {
+      "member": "v3",
+      "role": "array",
+      "tree": "01a2b5fd-3c06-7654-a1e4-d016bdb0b111",
+      "generation": 1,
+      "commitment": "7aca9a90c0d909ba7a419c868d8a24f8458708b5bde7f1d2bca735129bca5d21",
+      "files": 389,
+      "bytes": 1970810,
+      "physical": "c158c13d61fd47ee618108a6a37a6e3ce1ea2a8706c57fffc00abed0bf520ad0",
+      "logical": "c508ed40591bc22401f8fd326f3f1fb744202fc25751c1a1e4d04dd035770a06",
+      "arrays": [
+        {
+          "path": "lz4-byte",
+          "format": "zarr3",
+          "dtype": "int16",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "bytes",
+            "blosc"
+          ],
+          "metadata": "60fe956e10f955723419b712cb68abf4437a5425aa33ba627cff4f4d4d3346cf",
+          "chunk_files": 60,
+          "chunk_bytes": 161694,
+          "encoded": "7e508ebe8246335aaa09003595ca5ea1b63893b758af0550dd029d342df763cf"
+        },
+        {
+          "path": "lz4-none-big",
+          "format": "zarr3",
+          "dtype": "int16",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "bytes",
+            "blosc"
+          ],
+          "metadata": "5911cf10d0303f4fceb9bc1501f02c40d5988aa7576db9964c95e96791aaa51e",
+          "chunk_files": 60,
+          "chunk_bytes": 183239,
+          "encoded": "eb30b4ed50b024c54c4e63f2e389c6b08ddfcce82a9d1180581be292184098da"
+        },
+        {
+          "path": "plain-known",
+          "format": "zarr3",
+          "dtype": "float32",
+          "shape": [
+            513,
+            25,
+            53
+          ],
+          "chunks": [
+            37,
+            10,
+            17
+          ],
+          "codecs": [
+            "bytes",
+            "zstd"
+          ],
+          "metadata": "10271c4c29e011218257c1502bcec2a4618dde565fa7a58c307231d6fb2d49a0",
+          "chunk_files": 168,
+          "chunk_bytes": 1109057,
+          "encoded": "5ea55e50bfeba2970da1b7ccfad052c5b2f1910e1868572244bcc8e4b74bdb4d",
+          "elements_sha256": "2f481e4d0bcbe42a9191bffdf8df9ef1b681f005cf0fb87a1ecdda0c50132c05"
+        },
+        {
+          "path": "sharded",
+          "format": "zarr3",
+          "dtype": "int16",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            34,
+            20,
+            26
+          ],
+          "codecs": [
+            "sharding_indexed"
+          ],
+          "metadata": "d01874630b1576a7401a4097126b5c49f38e18b3c8e55557512f92ec8fe71394",
+          "chunk_files": 12,
+          "chunk_bytes": 163278,
+          "encoded": "972af19ad9f3ae233ff32b7282c2c8664de20cd6ce92c97b61ed42ceccf1e7cc"
+        },
+        {
+          "path": "zstd-bit",
+          "format": "zarr3",
+          "dtype": "float32",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            16,
+            8,
+            16
+          ],
+          "codecs": [
+            "bytes",
+            "blosc"
+          ],
+          "metadata": "24fe3693947a60a78e40d23f28479168f1b0144fd97075b3bca298695c086bfe",
+          "chunk_files": 80,
+          "chunk_bytes": 178052,
+          "encoded": "fb7b3f1f9eb6e46f9cf091569a55e177c6f76637f112a8ca9df5428792aa8457"
+        },
+        {
+          "path": "zstd-multi",
+          "format": "zarr3",
+          "dtype": "float32",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            64,
+            25,
+            53
+          ],
+          "codecs": [
+            "bytes",
+            "blosc"
+          ],
+          "metadata": "311bf6bcd14d6ba2bc3380a5156c1a7d1da289a26b01a62ff2fda861b7ea7fa3",
+          "chunk_files": 2,
+          "chunk_bytes": 170555,
+          "encoded": "ed4ad1d589a8900211cf9d9f490d3b817360e503944480ba10a892661bb1ba66"
+        }
+      ]
+    },
+    {
+      "member": "v2",
+      "role": "array",
+      "tree": "01a2b5fd-3c20-7440-a900-59fca446aca9",
+      "generation": 1,
+      "commitment": "dc969bfcc48cf4d5554c10cbd9ee94194fa7efdf5fdbd1413cd26aa53024372c",
+      "files": 502,
+      "bytes": 1499349,
+      "physical": "08a2658a5fbec0ac2736f08d6112ee80e89e1452fdf674e68e3b319822c56b13",
+      "logical": "b9b4a0b26d470f7d76e2db835c9613fb962fd771dd531a5a78becc569bbd5070",
+      "arrays": [
+        {
+          "path": "blosc-bit-aligned",
+          "format": "zarr2",
+          "dtype": "\u003cf4",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            16,
+            8,
+            16
+          ],
+          "codecs": [
+            "blosc"
+          ],
+          "metadata": "b1868a562595b0977065f9535652d4fd01fdfdeacbdb4991d71a14053473e081",
+          "chunk_files": 80,
+          "chunk_bytes": 178052,
+          "encoded": "3612bc80992a30e6693d9fee63ee42a3c8935e4dc85e1cb134682b8276371806"
+        },
+        {
+          "path": "blosc-lz4-multi",
+          "format": "zarr2",
+          "dtype": "\u003ci2",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            64,
+            25,
+            53
+          ],
+          "codecs": [
+            "blosc"
+          ],
+          "metadata": "16c7bf4446d5ac938eaba131d014af269f48b2326c16891c16cebaa0054ddebf",
+          "chunk_files": 2,
+          "chunk_bytes": 141389,
+          "encoded": "274b45f7f17c00c5cd206257a72822227c3f4058c154e3a2ad84141d9d1be944"
+        },
+        {
+          "path": "blosc-lz4",
+          "format": "zarr2",
+          "dtype": "\u003ci2",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "blosc"
+          ],
+          "metadata": "907735fcc31f15e8f760455c99f45a9493beef8d1113adc2af7dc5179c45b829",
+          "chunk_files": 60,
+          "chunk_bytes": 159370,
+          "encoded": "ab523a56aa1bfcde3f8d818723e3ee277347353838e3839816d520d668ebeb91"
+        },
+        {
+          "path": "blosc-zstd-multi",
+          "format": "zarr2",
+          "dtype": "\u003cf4",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            64,
+            25,
+            53
+          ],
+          "codecs": [
+            "blosc"
+          ],
+          "metadata": "4687cc95587e9be51e92cf21199f6dbabf2a64ae1e70b47e3a2fae6c1bc16ab9",
+          "chunk_files": 2,
+          "chunk_bytes": 170555,
+          "encoded": "b4888791498851aa7fae1f53174e923d593c490bf55c78a606187ec9ad4931d6"
+        },
+        {
+          "path": "blosc-zstd",
+          "format": "zarr2",
+          "dtype": "\u003cf4",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "blosc"
+          ],
+          "metadata": "797d31d6ce8d73587f25937afdf6a12427d90411b828c6f8385044f868913deb",
+          "chunk_files": 60,
+          "chunk_bytes": 147238,
+          "encoded": "6d0ceab6688c8b94e34e4ebf388341192648297e5cfb3ab41f04aeedf513dae5"
+        },
+        {
+          "path": "bool",
+          "format": "zarr2",
+          "dtype": "|b1",
+          "shape": [
+            2,
+            2
+          ],
+          "chunks": [
+            2,
+            2
+          ],
+          "metadata": "5c1641c7f65cbd75409ae74774dcb04bfecb2ea1beb293ad82fa63906404fb00",
+          "chunk_files": 1,
+          "chunk_bytes": 4,
+          "encoded": "40d9c7ec61112ba91009e6197802a7f5b563b267c61882f2f3873e651ed6c0d9"
+        },
+        {
+          "path": "complex",
+          "format": "zarr2",
+          "dtype": "\u003ec8",
+          "shape": [
+            2,
+            2
+          ],
+          "chunks": [
+            2,
+            2
+          ],
+          "codecs": [
+            "gzip"
+          ],
+          "metadata": "3d167b2ba00d60fce36a4ec0c0aa84d543a45e1ebe5127b854774764815f5f88",
+          "chunk_files": 1,
+          "chunk_bytes": 43,
+          "encoded": "4ceca7cbf5756a8fa1d4c155c9bde7a7b7b56261cd739922ce478e4ff2115343"
+        },
+        {
+          "path": "delta-filter",
+          "format": "zarr2",
+          "dtype": "\u003ci4",
+          "shape": [
+            64
+          ],
+          "chunks": [
+            16
+          ],
+          "codecs": [
+            "zlib"
+          ],
+          "metadata": "fea13b7f79d6605b8f25e71e37235ac5b7c24d700575484b87d6de9d03b0c5f1",
+          "chunk_files": 4,
+          "chunk_bytes": 60,
+          "encoded": "3128bd8588e2b435b6fdc3850c1929030018258a9da3a0f98dbc2296a10b4ff7"
+        },
+        {
+          "path": "empty",
+          "format": "zarr2",
+          "dtype": "\u003ci2",
+          "shape": [
+            0,
+            4
+          ],
+          "chunks": [
+            2,
+            2
+          ],
+          "metadata": "8ab91136a4fd6a10ac515f8f0475c4bcf76e8627f1e34dcceaea55173dc7fa49",
+          "chunk_files": 0,
+          "chunk_bytes": 0,
+          "encoded": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "gzip-f",
+          "format": "zarr2",
+          "dtype": "\u003ef4",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "gzip"
+          ],
+          "metadata": "7fabb11810fbefedb61915f7d8425b17aae4212ebda55877029733f29e777c81",
+          "chunk_files": 60,
+          "chunk_bytes": 146127,
+          "encoded": "40fed4fff5b08de6dbfdb69d6ff2c80a6283ad279ca938c6d3d4ffe8cf070c74"
+        },
+        {
+          "path": "half",
+          "format": "zarr2",
+          "dtype": "\u003cf2",
+          "shape": [
+            2,
+            2
+          ],
+          "chunks": [
+            2,
+            2
+          ],
+          "codecs": [
+            "zlib"
+          ],
+          "metadata": "aa735042e2010345d5a92e1261597ea809c26bd387080d68be0e4a31491142f6",
+          "chunk_files": 1,
+          "chunk_bytes": 16,
+          "encoded": "f4b06f8c10f8d1a0303ba7df2e4ed3c0537a85f0468d3465db117678d3eab0be"
+        },
+        {
+          "path": "raw-c",
+          "format": "zarr2",
+          "dtype": "\u003ci2",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "metadata": "ff37b0f9330770b637619d4ca93905877e845bcff3a9a5b216199f05607c8ca0",
+          "chunk_files": 60,
+          "chunk_bytes": 265200,
+          "encoded": "83a4ad3a8cdde0f1b1391da78fbf36d8ac0eb4ebc68551bb79b8d093a337aee7"
+        },
+        {
+          "path": "scalar",
+          "format": "zarr2",
+          "dtype": "\u003ei4",
+          "shape": [],
+          "chunks": [],
+          "metadata": "71ab6df73324c8ae1ce19e1e0e167fadc0d2e4843ea3ba8d99eecb2e75b26272",
+          "chunk_files": 1,
+          "chunk_bytes": 4,
+          "encoded": "3dc99720bf7f9f45a1c6724398e7ccf265747e1bf00a7eef7a672108058dab77"
+        },
+        {
+          "path": "sparse",
+          "format": "zarr2",
+          "dtype": "\u003ci2",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "zstd"
+          ],
+          "metadata": "a3411188650e07f666269af13751f7c3c199dd46f31582b803a305f64deba12c",
+          "chunk_files": 15,
+          "chunk_bytes": 21541,
+          "encoded": "0153b3878c857f254c8350066ebec71683b2a3429e993ce906f0511377fd6081"
+        },
+        {
+          "path": "zlib-f",
+          "format": "zarr2",
+          "dtype": "\u003ei2",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "zlib"
+          ],
+          "metadata": "c110061bbc950c0604b18c52fd518742a44717456915e3be5aae408e278bfa0d",
+          "chunk_files": 60,
+          "chunk_bytes": 126875,
+          "encoded": "cfa8bce151a02c7ffc75b08a66fb4daf9569709aee586e4fb412733ea4dd170a"
+        },
+        {
+          "path": "zstd-c",
+          "format": "zarr2",
+          "dtype": "\u003ci2",
+          "shape": [
+            65,
+            25,
+            53
+          ],
+          "chunks": [
+            17,
+            10,
+            13
+          ],
+          "codecs": [
+            "zstd"
+          ],
+          "metadata": "49f61f3554ec5767d0b52cfbdddd09512a58197946d374497fa417fd660866a4",
+          "chunk_files": 60,
+          "chunk_bytes": 134180,
+          "encoded": "f3ead47dc45b24b39e07c4631f27de3c2ecadc18fa330fe3def8a539aaf65855"
+        }
+      ]
+    }
+  ]
+}
