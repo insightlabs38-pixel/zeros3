@@ -1,0 +1,7 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:282:6: base redeclared in this block
+	./regression_test.go:83:2: other declaration of base
+./regression_test.go:285:11: cannot use c (variable of struct type recallGroupChild) as string value in assignment
+./regression_test.go:288:14: base.job undefined (type string has no field or method job)
+./regression_test.go:291:33: base.dir undefined (type string has no field or method dir)
+./regression_test.go:300:27: base.dir undefined (type string has no field or method dir)

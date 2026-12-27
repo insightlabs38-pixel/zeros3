@@ -1,0 +1,3 @@
+# Exact shared base delayed-recall reference
+
+Single dependency2437 final69c9ac68, reference0 (1.02s), actual native two target archives with one lost column each set, all four restored exact recipient/native deep. Independent base twice and childA/B vs shared base once: actual total needed12,996,608→6,701,056B; staged13,002,240→6,706,176B; local allocated19,894,272→10,309,632B; submissions8→6. Each first arrival waiting; native reconstructed base765 slices, children20/22. Optional native tape model 1680.065→1260.033 seconds, not measured tape hardware or latency. Test-only reference uses exact set/column/slice union; no native cross-request parent coordinator claim. 2501 single-source parent implementation proceeds separately.

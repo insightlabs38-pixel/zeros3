@@ -1,0 +1,9 @@
+=== RUN   TestBacklogSharedDependentRecall2500
+    regression_test.go:191: label=independent-base-A first=waiting need=6295552 staged=6296064 rebuilt=765 allocated=9584640 fileBytes=9641145 tape-model-seconds=420.031
+    regression_test.go:191: label=independent-base-B first=waiting need=6295552 staged=6296064 rebuilt=765 allocated=9584640 fileBytes=9641145 tape-model-seconds=420.031
+    regression_test.go:191: label=shared-base first=waiting need=6295552 staged=6296064 rebuilt=765 allocated=9584640 fileBytes=9641145 tape-model-seconds=420.031
+    regression_test.go:191: label=child-A first=waiting need=196608 staged=199168 rebuilt=20 allocated=352256 fileBytes=401861 tape-model-seconds=420.001
+    regression_test.go:191: label=child-B first=waiting need=208896 staged=210944 rebuilt=22 allocated=372736 fileBytes=422182 tape-model-seconds=420.001
+    regression_test.go:242: actual independent total need=12996608 staged=13002240 allocated=19894272 submissions=8 tape-model=1680.065; shared need=6701056 staged=6706176 allocated=10309632 submissions=6 tape-model=1260.033; exact four native recipients
+--- PASS: TestBacklogSharedDependentRecall2500 (1.02s)
+PASS
