@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76761,6 +76761,10 @@
+ 		return fmt.Errorf("invalid pack id %q", c.ID)
+ 	case !remoteObjectKeyOK(c.Key):
+ 		return fmt.Errorf("invalid object key %q", c.Key)
++	case !isLowerHex(c.ObjectSHA256, 64):
++		return errors.New("object digest is malformed")
++	case strings.HasPrefix(c.Key, "bundles/") && c.Key != "bundles/"+c.ObjectSHA256+remoteBundleSuffix:
++		return errors.New("bundle key contradicts its object digest")
+ 	case c.Offset < 0 || c.Size < packHeaderSize+packFooterSize || c.Offset > c.ObjectSize-c.Size:
+ 		return errors.New("pack extent lies outside its object")
+ 	case c.IndexOffset < packHeaderSize || c.IndexOffset > c.Size-packFooterSize:
+@@ -159262,7 +159266,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "91b065123e8cb274e521a9757c5726f303c168e011f4e8b0bccf3a6ca519b806"
+ 
+ // END rgProducerSource
+ 
