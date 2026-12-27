@@ -5346,3 +5346,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 21:14 UTC: 30e506c3 verified5 paths2479 source/driver; count540. Independent2480 threshold/spare helper reference and driver2118 queued. Native2476 normal0 long race progressing. No cumulative.
 
 2026-12-27 21:17 UTC: d6a75b81 verified5 paths2480 source/driver. User/Activity21:13 count540, automation refreshed21:14 active. Native2476 all0 final37292d05 #541 pending verification; actual long race complete, tight real9 extra hits and exact history. Native2478 second preflight before launch restricts generation-bound plans to domains, source/patch/test originals preserved; other queued studies unchanged. No cumulative.
+
+2026-12-27 21:21 UTC: f33715ab verified22 paths, #541 scope compact planning index accepted. 2478 corrected source actual normal0 incl domain-only and owner refusal, race/producer ongoing. 2477 actual inverse reference0 26312 matrices;2481 actual packed owner closure reference and driver2123 queued. Owner DF235 confirmed unchanged21:18. Count541. No cumulative.
