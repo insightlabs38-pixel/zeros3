@@ -1,0 +1,25 @@
+=== RUN   TestBacklogFrozenGo127Matcher2207
+=== RUN   TestBacklogFrozenGo127Matcher2207/zs-base223-zeros3.go
+    backlog_model_test.go:214: actual frozen matcher source=/tmp/zs-base223/zeros3.go bytes=10674338 SHA=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84 exact sequential+snapshot=163 wall=703.008878ms
+=== RUN   TestBacklogFrozenGo127Matcher2207/zs-base219-zeros3.go
+    backlog_model_test.go:214: actual frozen matcher source=/tmp/zs-base219/zeros3.go bytes=10421146 SHA=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890 exact sequential+snapshot=160 wall=1.577714418s
+=== RUN   TestBacklogFrozenGo127Matcher2207/bin-go
+    backlog_model_test.go:214: actual frozen matcher source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=17142188 SHA=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 exact sequential+snapshot=262 wall=1.532408065s
+=== RUN   TestBacklogFrozenGo127Matcher2207/linux_amd64-compile
+    backlog_model_test.go:214: actual frozen matcher source=/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/pkg/tool/linux_amd64/compile bytes=20971520 SHA=44f05a74e2639ef0dd2ed8b40230d9e443ceaebff7a8ae06f1493b91dbc90bc7 exact sequential+snapshot=321 wall=1.952106814s
+=== RUN   TestBacklogFrozenGo127Matcher2207/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    backlog_model_test.go:214: actual frozen matcher source=/tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar bytes=5843968 SHA=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 exact sequential+snapshot=90 wall=1.08349235s
+=== RUN   TestBacklogFrozenGo127Matcher2207/2117-actual.h5
+    backlog_model_test.go:214: actual frozen matcher source=/tmp/zs-resume/studies/2117/actual.h5 bytes=917417 SHA=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 exact sequential+snapshot=14 wall=41.966613ms
+=== RUN   TestBacklogFrozenGo127Matcher2207/sdists-zarr-3.5.0.tar.gz
+    backlog_model_test.go:214: actual frozen matcher source=/tmp/zs-resume/studies/2170/sdists/zarr-3.5.0.tar.gz bytes=1040884 SHA=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 exact sequential+snapshot=16 wall=11.084101ms
+--- PASS: TestBacklogFrozenGo127Matcher2207 (7.44s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/zs-base223-zeros3.go (0.71s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/zs-base219-zeros3.go (1.59s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/bin-go (1.57s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/linux_amd64-compile (2.43s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/oci-fixtures-0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (1.09s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/2117-actual.h5 (0.04s)
+    --- PASS: TestBacklogFrozenGo127Matcher2207/sdists-zarr-3.5.0.tar.gz (0.01s)
+PASS
+ok  	compress/flate	7.448s

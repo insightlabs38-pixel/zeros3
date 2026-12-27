@@ -1,0 +1,42 @@
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/raw-3
+    regression_test.go:61: actual native semantic Merkle raw-3 logical=237711 physical files=2 pages=4 spool-write=0 root=b1817c23e1b62bd5c0fdbea5fae8cf3ed40902df60ce92a9dac0bf21e4bc1feb elapsed=1.110046ms
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/raw-5
+    regression_test.go:61: actual native semantic Merkle raw-5 logical=396185 physical files=2 pages=7 spool-write=0 root=e7b3e228f87ffcac83989f33a50f0d0859580e8cd2b8f94434e0c3f1c4654203 elapsed=674.418µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/raw-7
+    regression_test.go:61: actual native semantic Merkle raw-7 logical=554659 physical files=2 pages=9 spool-write=0 root=4675fab3805cefc95e8d3623669533108ef6642857dfee4bbfc04abf3236491a elapsed=1.332552ms
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/raw-12
+    regression_test.go:61: actual native semantic Merkle raw-12 logical=950844 physical files=2 pages=15 spool-write=0 root=54a39fd2b69edfd761a37a0ef5ea408169b18346fe24fd189bd75303a04c60a4 elapsed=537.331µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/huge-raw3
+    regression_test.go:61: actual native semantic Merkle huge-raw3 logical=103079215104 physical files=3 pages=1572864 spool-write=0 root=decfacc3bd2d26a6f146797c2f0169cd943c1eaef4c4d65e708047613ed3d071 elapsed=1.424932ms
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/plain
+    regression_test.go:61: actual native semantic Merkle plain logical=1359450 physical files=465 pages=21 spool-write=0 root=3ec0d9042a259cc04c8b2846f31d35b4eb0907bd760ef890e4429e5f22512ff0 elapsed=95.782261ms
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/sharded
+    regression_test.go:61: actual native semantic Merkle sharded logical=1359450 physical files=28 pages=21 spool-write=0 root=3ec0d9042a259cc04c8b2846f31d35b4eb0907bd760ef890e4429e5f22512ff0 elapsed=60.791995ms
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/scalar
+    regression_test.go:61: actual native semantic Merkle scalar logical=4 physical files=1 pages=1 spool-write=0 root=27af5ffdcdd82019d629cfd5f6707bc98a823c64568e295d7322568bf1dd1e0f elapsed=319.192µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/empty
+    regression_test.go:61: actual native semantic Merkle empty logical=0 physical files=0 pages=0 spool-write=0 root=fd8c6444a9b6c922573270edf6483b5aba5a3b6b6c706d384714d433d3f9d202 elapsed=95.213µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/bool
+    regression_test.go:61: actual native semantic Merkle bool logical=4 physical files=1 pages=1 spool-write=0 root=9ff56f063347f222ae077922274debdb45541afc4cd7672a3d4f7478dece45bf elapsed=195.135µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/half
+    regression_test.go:61: actual native semantic Merkle half logical=8 physical files=1 pages=1 spool-write=0 root=f1cc98eec985bd2b4da5307ba9d3b24d96caa022fe9c8e418dd2754c06409dd8 elapsed=206.442µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/complex
+    regression_test.go:61: actual native semantic Merkle complex logical=32 physical files=1 pages=1 spool-write=0 root=b6daa9ee00fe5313758b099d99c76fb0dd309119647a348f39bf1fe9ac20d7f2 elapsed=169.676µs
+=== RUN   TestBacklogNativeBoundedSemanticMerkle2189/dense-spill
+    regression_test.go:61: actual native semantic Merkle dense-spill logical=8388608 physical files=8 pages=128 spool-write=16252928 root=1a92a2eddf561dd7130d64ead9341fe06792950e9db219f6234889376f2a4bfe elapsed=292.016256ms
+--- PASS: TestBacklogNativeBoundedSemanticMerkle2189 (0.69s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/raw-3 (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/raw-5 (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/raw-7 (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/raw-12 (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/huge-raw3 (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/plain (0.10s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/sharded (0.06s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/scalar (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/empty (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/bool (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/half (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/complex (0.00s)
+    --- PASS: TestBacklogNativeBoundedSemanticMerkle2189/dense-spill (0.29s)
+PASS
