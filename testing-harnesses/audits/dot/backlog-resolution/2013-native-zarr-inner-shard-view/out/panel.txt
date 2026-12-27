@@ -1,0 +1,81 @@
+=== RUN   TestBacklogNativeZarrInnerView2013
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-t5-shard-edit-0
+    regression_test.go:126: group=2003 actual=t5-shard-edit shape=[31844 32] payload=3751436 index=2176 index-read=2176 inner=124 missing=1 shards=32
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-t5-shard-edit-1
+    regression_test.go:126: group=2003 actual=t5-shard-edit shape=[512 32] payload=60802 index=68 index-read=68 inner=2 missing=0 shards=1
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-bert-shard-control-2
+    regression_test.go:126: group=2003 actual=bert-shard-control shape=[868 32] payload=102719 index=68 index-read=136 inner=4 missing=0 shards=1
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-bert-shard-control-3
+    regression_test.go:126: group=2003 actual=bert-shard-control shape=[512 32] payload=60529 index=68 index-read=68 inner=2 missing=0 shards=1
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-4
+    regression_test.go:126: group=2003 actual=t5-zstd-edit-multiaxis shape=[31844 32] payload=3765764 index=8448 index-read=8448 inner=496 missing=4 shards=64
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-5
+    regression_test.go:126: group=2003 actual=t5-zstd-edit-multiaxis shape=[512 32] payload=61052 index=264 index-read=264 inner=8 missing=0 shards=2
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-6
+    regression_test.go:126: group=2003 actual=t5-zstd-edit-multiaxis shape=[32100 24] payload=2847254 index=8448 index-read=8448 inner=375 missing=3 shards=64
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-7
+    regression_test.go:126: group=2003 actual=t5-zstd-edit-multiaxis shape=[32100 16] payload=1898197 index=4224 index-read=8448 inner=250 missing=2 shards=32
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-dot-shard-8
+    regression_test.go:126: group=2003 actual=dot-shard shape=[56 8 8] payload=15344 index=2112 index-read=2112 inner=112 missing=0 shards=16
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-dot-shard-9
+    regression_test.go:126: group=2003 actual=dot-shard shape=[16 8 8] payload=4384 index=528 index-read=1056 inner=32 missing=0 shards=4
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-dot-shard-10
+    regression_test.go:126: group=2003 actual=dot-shard shape=[64 6 8] payload=13152 index=2112 index-read=2112 inner=96 missing=0 shards=16
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-dot-shard-11
+    regression_test.go:126: group=2003 actual=dot-shard shape=[64 4 8] payload=8768 index=1056 index-read=2112 inner=64 missing=0 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-dot-shard-12
+    regression_test.go:126: group=2003 actual=dot-shard shape=[64 8 6] payload=13152 index=2112 index-read=2112 inner=96 missing=0 shards=16
+=== RUN   TestBacklogNativeZarrInnerView2013/2003-dot-shard-13
+    regression_test.go:126: group=2003 actual=dot-shard shape=[64 8 4] payload=8768 index=1056 index-read=2112 inner=64 missing=0 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-0
+    regression_test.go:126: group=2010 actual=start-slash-raw shape=[112 16 8] payload=56320 index=1056 index-read=1056 inner=55 missing=1 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-1
+    regression_test.go:126: group=2010 actual=start-slash-raw shape=[32 16 8] payload=15360 index=264 index-read=528 inner=15 missing=1 shards=2
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-2
+    regression_test.go:126: group=2010 actual=start-slash-raw shape=[128 12 8] payload=48128 index=1056 index-read=1056 inner=47 missing=1 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-3
+    regression_test.go:126: group=2010 actual=start-slash-raw shape=[128 8 8] payload=31744 index=528 index-read=1056 inner=31 missing=1 shards=4
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-4
+    regression_test.go:126: group=2010 actual=start-slash-raw shape=[128 16 4] payload=32768 index=1056 index-read=1056 inner=32 missing=0 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-5
+    regression_test.go:126: group=2010 actual=start-slash-raw shape=[128 16 4] payload=32768 index=1056 index-read=1056 inner=32 missing=0 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-6
+    regression_test.go:126: group=2010 actual=start-dot-zstd shape=[112 16 8] payload=55619 index=1056 index-read=1056 inner=55 missing=1 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-7
+    regression_test.go:126: group=2010 actual=start-dot-zstd shape=[32 16 8] payload=15155 index=264 index-read=528 inner=15 missing=1 shards=2
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-8
+    regression_test.go:126: group=2010 actual=start-dot-zstd shape=[128 12 8] payload=47562 index=1056 index-read=1056 inner=47 missing=1 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-9
+    regression_test.go:126: group=2010 actual=start-dot-zstd shape=[128 8 8] payload=31407 index=528 index-read=1056 inner=31 missing=1 shards=4
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-10
+    regression_test.go:126: group=2010 actual=start-dot-zstd shape=[128 16 4] payload=32340 index=1056 index-read=1056 inner=32 missing=0 shards=8
+=== RUN   TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-11
+    regression_test.go:126: group=2010 actual=start-dot-zstd shape=[128 16 4] payload=32340 index=1056 index-read=1056 inner=32 missing=0 shards=8
+--- PASS: TestBacklogNativeZarrInnerView2013 (0.89s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-t5-shard-edit-0 (0.02s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-t5-shard-edit-1 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-bert-shard-control-2 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-bert-shard-control-3 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-4 (0.11s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-5 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-6 (0.05s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-t5-zstd-edit-multiaxis-7 (0.03s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-dot-shard-8 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-dot-shard-9 (0.00s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-dot-shard-10 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-dot-shard-11 (0.00s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-dot-shard-12 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2003-dot-shard-13 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-0 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-1 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-2 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-3 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-4 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-slash-raw-5 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-6 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-7 (0.00s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-8 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-9 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-10 (0.01s)
+    --- PASS: TestBacklogNativeZarrInnerView2013/2010-start-dot-zstd-11 (0.01s)
+PASS

@@ -1,0 +1,1 @@
+Initial native candidate compile failure test-only source variable b already []byte in outer scope. Preserve original failed test/build proof; corrected test local source-variable names and own extracted-output location. Production native.patch unchanged exact1991 predecessor. External verification script uses variant directory.

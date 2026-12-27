@@ -1,0 +1,84 @@
+=== RUN   TestBacklogNativeSpliceWarmup2007
+=== RUN   TestBacklogNativeSpliceWarmup2007/tar-a
+    regression_test.go:172: actual name=tar-a output=1961984 deep=8433859 children=2 pages=0 segments=5
+    regression_test.go:237: kind=codec pos=0 warm=false out=4096 predicted=79220 body=262144 bodycalls=1 metadata=4250 metacalls=3 alloc=1477816 elapsed=1.004666ms
+    regression_test.go:237: kind=codec pos=0 warm=true out=4096 predicted=79220 body=262144 bodycalls=1 metadata=4250 metacalls=3 alloc=543640 elapsed=863.793µs
+    regression_test.go:237: kind=codec pos=1 warm=false out=4096 predicted=210292 body=262144 bodycalls=1 metadata=4250 metacalls=3 alloc=567832 elapsed=1.759014ms
+    regression_test.go:237: kind=codec pos=1 warm=true out=4096 predicted=210292 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=402488 elapsed=2.571861ms
+    regression_test.go:237: kind=codec pos=2 warm=false out=4096 predicted=144756 body=145839 bodycalls=1 metadata=4250 metacalls=3 alloc=417456 elapsed=1.692595ms
+    regression_test.go:237: kind=codec pos=2 warm=true out=4096 predicted=144756 body=145839 bodycalls=1 metadata=0 metacalls=0 alloc=252112 elapsed=1.654126ms
+    regression_test.go:237: kind=codec pos=0 warm=false out=4096 predicted=91518 body=262144 bodycalls=1 metadata=30353 metacalls=4 alloc=29071544 elapsed=9.332305ms
+    regression_test.go:237: kind=codec pos=0 warm=true out=4096 predicted=91518 body=262144 bodycalls=1 metadata=30328 metacalls=3 alloc=29069952 elapsed=8.788363ms
+    regression_test.go:237: kind=codec pos=1 warm=false out=4096 predicted=2188670 body=262144 bodycalls=1 metadata=30791 metacalls=4 alloc=30598656 elapsed=8.298394ms
+    regression_test.go:237: kind=codec pos=1 warm=true out=4096 predicted=2188670 body=262144 bodycalls=1 metadata=27575 metacalls=1 alloc=29059080 elapsed=9.772658ms
+    regression_test.go:237: kind=codec pos=2 warm=false out=4096 predicted=2123134 body=524178 bodycalls=2 metadata=31310 metacalls=4 alloc=33341632 elapsed=10.052863ms
+    regression_test.go:237: kind=codec pos=2 warm=true out=4096 predicted=2123134 body=524178 bodycalls=2 metadata=28094 metacalls=1 alloc=31801776 elapsed=14.540303ms
+    regression_test.go:237: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=25 metacalls=1 alloc=16336 elapsed=88.835µs
+    regression_test.go:237: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=14280 elapsed=147.663µs
+    regression_test.go:237: kind=copy pos=1 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=25 metacalls=1 alloc=16336 elapsed=35.013µs
+    regression_test.go:237: kind=copy pos=1 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=14280 elapsed=23.125µs
+    regression_test.go:237: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=25 metacalls=1 alloc=16336 elapsed=22.824µs
+    regression_test.go:237: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=14280 elapsed=41.723µs
+=== RUN   TestBacklogNativeSpliceWarmup2007/tar-b
+    regression_test.go:172: actual name=tar-b output=1932800 deep=8404675 children=2 pages=0 segments=5
+    regression_test.go:237: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=24 metacalls=1 alloc=288448 elapsed=100.071µs
+    regression_test.go:237: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=24 metacalls=1 alloc=17520 elapsed=58.578µs
+    regression_test.go:237: kind=copy pos=1 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=24 metacalls=1 alloc=18112 elapsed=92.619µs
+    regression_test.go:237: kind=copy pos=1 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=14280 elapsed=52.069µs
+    regression_test.go:237: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=24 metacalls=1 alloc=18112 elapsed=50.326µs
+    regression_test.go:237: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=14280 elapsed=54.863µs
+    regression_test.go:237: kind=codec pos=0 warm=false out=4096 predicted=91518 body=262144 bodycalls=1 metadata=30352 metacalls=4 alloc=29344176 elapsed=9.023833ms
+    regression_test.go:237: kind=codec pos=0 warm=true out=4096 predicted=91518 body=262144 bodycalls=1 metadata=27137 metacalls=1 alloc=28842952 elapsed=8.441705ms
+    regression_test.go:237: kind=codec pos=1 warm=false out=4096 predicted=2188670 body=262144 bodycalls=1 metadata=30790 metacalls=4 alloc=30600952 elapsed=14.88228ms
+    regression_test.go:237: kind=codec pos=1 warm=true out=4096 predicted=2188670 body=262144 bodycalls=1 metadata=27575 metacalls=1 alloc=29059080 elapsed=10.903466ms
+    regression_test.go:237: kind=codec pos=2 warm=false out=4096 predicted=2123134 body=524178 bodycalls=2 metadata=31309 metacalls=4 alloc=33344000 elapsed=11.920972ms
+    regression_test.go:237: kind=codec pos=2 warm=true out=4096 predicted=2123134 body=524178 bodycalls=2 metadata=28094 metacalls=1 alloc=31801848 elapsed=13.300048ms
+    regression_test.go:237: kind=codec pos=0 warm=false out=4096 predicted=79220 body=262144 bodycalls=1 metadata=4249 metacalls=3 alloc=1209776 elapsed=1.153191ms
+    regression_test.go:237: kind=codec pos=0 warm=true out=4096 predicted=79220 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=378296 elapsed=765.956µs
+    regression_test.go:237: kind=codec pos=1 warm=false out=4096 predicted=210292 body=262144 bodycalls=1 metadata=4249 metacalls=3 alloc=570128 elapsed=1.74916ms
+    regression_test.go:237: kind=codec pos=1 warm=true out=4096 predicted=210292 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=402488 elapsed=1.606885ms
+    regression_test.go:237: kind=codec pos=2 warm=false out=4096 predicted=144756 body=145839 bodycalls=1 metadata=4249 metacalls=3 alloc=419824 elapsed=1.837573ms
+    regression_test.go:237: kind=codec pos=2 warm=true out=4096 predicted=144756 body=145839 bodycalls=1 metadata=0 metacalls=0 alloc=252184 elapsed=1.389056ms
+=== RUN   TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/long-text-v1.parquet
+    regression_test.go:172: actual name=/tmp/zs-resume/studies/1933/data/long-text-v1.parquet output=324368 deep=3579006 children=0 pages=72 segments=145
+    regression_test.go:237: kind=page pos=0 warm=false out=4096 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=331648 elapsed=451.912µs
+    regression_test.go:237: kind=page pos=0 warm=true out=4096 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=60432 elapsed=322.947µs
+    regression_test.go:237: kind=page pos=1 warm=false out=2654 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=59616 elapsed=292.642µs
+    regression_test.go:237: kind=page pos=1 warm=true out=2654 predicted=8199 body=8199 bodycalls=1 metadata=0 metacalls=0 alloc=33816 elapsed=297.289µs
+    regression_test.go:237: kind=page pos=2 warm=false out=4096 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=61024 elapsed=415.447µs
+    regression_test.go:237: kind=page pos=2 warm=true out=4096 predicted=8199 body=8199 bodycalls=1 metadata=0 metacalls=0 alloc=35224 elapsed=352.082µs
+    regression_test.go:237: kind=page pos=0 warm=false out=4096 predicted=434527 body=434527 bodycalls=1 metadata=737 metacalls=1 alloc=2546776 elapsed=948.922µs
+    regression_test.go:237: kind=page pos=0 warm=true out=4096 predicted=434527 body=434527 bodycalls=1 metadata=0 metacalls=0 alloc=1210256 elapsed=809.662µs
+    regression_test.go:237: kind=page pos=1 warm=false out=4096 predicted=434527 body=434527 bodycalls=1 metadata=737 metacalls=1 alloc=1236056 elapsed=763.122µs
+    regression_test.go:237: kind=page pos=1 warm=true out=4096 predicted=434527 body=434527 bodycalls=1 metadata=0 metacalls=0 alloc=1210256 elapsed=821.15µs
+    regression_test.go:237: kind=page pos=2 warm=false out=4096 predicted=434527 body=434527 bodycalls=1 metadata=737 metacalls=1 alloc=1236056 elapsed=1.175795ms
+    regression_test.go:237: kind=page pos=2 warm=true out=4096 predicted=434527 body=434527 bodycalls=1 metadata=0 metacalls=0 alloc=1210256 elapsed=858.266µs
+    regression_test.go:237: kind=page pos=0 warm=false out=4096 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=61024 elapsed=240.162µs
+    regression_test.go:237: kind=page pos=0 warm=true out=4096 predicted=8199 body=8199 bodycalls=1 metadata=0 metacalls=0 alloc=35224 elapsed=207.043µs
+    regression_test.go:237: kind=page pos=1 warm=false out=2613 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=59616 elapsed=560.897µs
+    regression_test.go:237: kind=page pos=1 warm=true out=2613 predicted=8199 body=8199 bodycalls=1 metadata=0 metacalls=0 alloc=33816 elapsed=210.348µs
+    regression_test.go:237: kind=page pos=2 warm=false out=4096 predicted=8199 body=8199 bodycalls=1 metadata=737 metacalls=1 alloc=61024 elapsed=230.058µs
+    regression_test.go:237: kind=page pos=2 warm=true out=4096 predicted=8199 body=8199 bodycalls=1 metadata=0 metacalls=0 alloc=35224 elapsed=285.831µs
+    regression_test.go:237: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=737 metacalls=1 alloc=35680 elapsed=157.057µs
+    regression_test.go:237: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=9880 elapsed=125.319µs
+    regression_test.go:237: kind=copy pos=1 warm=false out=2216 predicted=2216 body=2216 bodycalls=1 metadata=737 metacalls=1 alloc=32096 elapsed=146.611µs
+    regression_test.go:237: kind=copy pos=1 warm=true out=2216 predicted=2216 body=2216 bodycalls=1 metadata=0 metacalls=0 alloc=6296 elapsed=135.234µs
+    regression_test.go:237: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=737 metacalls=1 alloc=35680 elapsed=176.426µs
+    regression_test.go:237: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=9880 elapsed=145.189µs
+=== RUN   TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/null-v1.parquet
+    regression_test.go:111: actual splice refused /tmp/zs-resume/studies/1933/data/null-v1.parquet: representation: unsupported version or kind: no decodable unit
+=== RUN   TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1988/data/major-snappy.sst
+    regression_test.go:172: actual name=/tmp/zs-resume/studies/1988/data/major-snappy.sst output=3802699 deep=4804455 children=0 pages=3527 segments=7054
+    regression_test.go:237: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=35793 metacalls=1 alloc=2309424 elapsed=1.554997ms
+    regression_test.go:237: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=35793 metacalls=1 alloc=2309096 elapsed=2.928472ms
+    regression_test.go:237: kind=copy pos=1 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=35793 metacalls=1 alloc=2039088 elapsed=594.637µs
+    regression_test.go:237: kind=copy pos=1 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=11368 elapsed=37.997µs
+    regression_test.go:237: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=35793 metacalls=1 alloc=2039088 elapsed=370.109µs
+    regression_test.go:237: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=11368 elapsed=39.7µs
+--- PASS: TestBacklogNativeSpliceWarmup2007 (5.47s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007/tar-a (2.41s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007/tar-b (2.13s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/long-text-v1.parquet (0.10s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/null-v1.parquet (0.01s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1988/data/major-snappy.sst (0.58s)
+PASS
