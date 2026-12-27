@@ -1,0 +1,144 @@
+{
+  "shape": [
+    32100,
+    32
+  ],
+  "unchanged_shards": 29,
+  "changed_shards": 3,
+  "selected_slots": 12,
+  "changed_slots": 3,
+  "whole_changed_bytes": 334662,
+  "new_payload_bytes": 60815,
+  "reused_old_payload_bytes": 273643,
+  "literal_bytes": 204,
+  "logical_sha256": "e665f1722c9a7e08eb479af804f97fc0bae4d7fecdd3e856c2628ca8f10b58b9",
+  "changed": [
+    {
+      "path": "c/0/0",
+      "bytes": 121700,
+      "sha256": "c301c338b98a8bdd61c01b8214088c934ce6a516075bdc8448ec1821f95c0659",
+      "plan": [
+        {
+          "slot": 0,
+          "source": "new",
+          "offset": 0,
+          "length": 30418,
+          "destination": 0,
+          "sha256": "0cf70309cc2a11176661f8995e680f2ba2b8556fd0eadd7faea889341174a079"
+        },
+        {
+          "slot": 1,
+          "source": "old",
+          "offset": 30416,
+          "length": 30406,
+          "destination": 30418,
+          "sha256": "fe930dc194782e98b4f9039ef6d3a1f27c0f59e96fd6926a105b5ece81df6891"
+        },
+        {
+          "slot": 2,
+          "source": "old",
+          "offset": 60822,
+          "length": 30396,
+          "destination": 60824,
+          "sha256": "11f2f3c4c68d0485fc9c59e06fd16695c9bf05ccc1d84d160570f18e81a59d6c"
+        },
+        {
+          "slot": 3,
+          "source": "old",
+          "offset": 91218,
+          "length": 30412,
+          "destination": 91220,
+          "sha256": "493d6a693dfe4ae8edb44961845a761dfd31be78f00d1d0d0e40a6c567d36b50"
+        }
+      ],
+      "literal": [
+        [
+          121632,
+          "0000000000000000d276000000000000d276000000000000c67600000000000098ed000000000000bc760000000000005464010000000000cc76000000000000ee8fe669"
+        ]
+      ]
+    },
+    {
+      "path": "c/4/0",
+      "bytes": 121689,
+      "sha256": "6808ca513092e799480cb7c1d6b4b81017feccff4a011388f654915be9cf50c7",
+      "plan": [
+        {
+          "slot": 0,
+          "source": "old",
+          "offset": 0,
+          "length": 30389,
+          "destination": 0,
+          "sha256": "3f56a0ad83856050eb966bf808e15ccce4e2e6c8c5447c780094cc80d34da732"
+        },
+        {
+          "slot": 1,
+          "source": "old",
+          "offset": 30389,
+          "length": 30418,
+          "destination": 30389,
+          "sha256": "927b6f16028b6e25126ad7107fc29bdd670bbf61f2da2c317df78c57593df20e"
+        },
+        {
+          "slot": 2,
+          "source": "old",
+          "offset": 60807,
+          "length": 30417,
+          "destination": 60807,
+          "sha256": "3e95a9f2da6d4c9ab7da9e48a68692e3436e1f0106d1d4dbe04cbd3290d837ef"
+        },
+        {
+          "slot": 3,
+          "source": "new",
+          "offset": 91224,
+          "length": 30397,
+          "destination": 91224,
+          "sha256": "87d9389973aa3fb4dff55f6a411798c117ad66a966ea3f22370b93370b00eae7"
+        }
+      ],
+      "literal": [
+        [
+          121621,
+          "0000000000000000b576000000000000b576000000000000d27600000000000087ed000000000000d1760000000000005864010000000000bd760000000000009c522ed5"
+        ]
+      ]
+    },
+    {
+      "path": "c/8/0",
+      "bytes": 91273,
+      "sha256": "87fc1ba651c050a82f00b7eb9b2a1f4be417dd212945b4e58ea1724f2c27323c",
+      "plan": [
+        {
+          "slot": 1,
+          "source": "old",
+          "offset": 30411,
+          "length": 30396,
+          "destination": 0,
+          "sha256": "c89c08e4fe13bc4d6a200fcaedb33b3e0905a3e673acd345bc8a8e564b03c639"
+        },
+        {
+          "slot": 2,
+          "source": "old",
+          "offset": 60807,
+          "length": 30417,
+          "destination": 30396,
+          "sha256": "32a7616701698ff61b9a7fdda6255203ec3458a7ccdc1a2b1013f3388309d907"
+        },
+        {
+          "slot": 3,
+          "source": "old",
+          "offset": 91224,
+          "length": 30392,
+          "destination": 60813,
+          "sha256": "c0a4e1b90bd18e5e3db0f6e225d85ff616103e3113cd8f824ecedb376e483af0"
+        }
+      ],
+      "literal": [
+        [
+          91205,
+          "ffffffffffffffffffffffffffffffff0000000000000000bc76000000000000bc76000000000000d1760000000000008ded000000000000b8760000000000002383ae61"
+        ]
+      ]
+    }
+  ]
+}

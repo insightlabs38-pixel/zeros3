@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNativeZarrInnerShard2004
+=== RUN   TestBacklogNativeZarrInnerShard2004/t5-shard-edit/0
+    regression_test.go:184: actual name=t5-shard-edit selected=3751436 index=2176 metadata=1151 whole-store-growth=330467 elapsed=36.192518ms shards=32
+=== RUN   TestBacklogNativeZarrInnerShard2004/t5-shard-edit/1
+    regression_test.go:184: actual name=t5-shard-edit selected=60802 index=68 metadata=1149 whole-store-growth=1860 elapsed=6.159862ms shards=1
+=== RUN   TestBacklogNativeZarrInnerShard2004/bert-shard-control/2
+    regression_test.go:184: actual name=bert-shard-control selected=102719 index=68 metadata=1149 whole-store-growth=20909 elapsed=7.831097ms shards=1
+=== RUN   TestBacklogNativeZarrInnerShard2004/bert-shard-control/3
+    regression_test.go:184: actual name=bert-shard-control selected=60529 index=68 metadata=1149 whole-store-growth=1853 elapsed=4.801882ms shards=1
+=== RUN   TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/4
+    regression_test.go:184: actual name=t5-zstd-edit-multiaxis selected=3765764 index=8448 metadata=1150 whole-store-growth=3785067 elapsed=53.858206ms shards=64
+=== RUN   TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/5
+    regression_test.go:184: actual name=t5-zstd-edit-multiaxis selected=61052 index=264 metadata=1148 whole-store-growth=63119 elapsed=22.860034ms shards=2
+=== RUN   TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/6
+    regression_test.go:184: actual name=t5-zstd-edit-multiaxis selected=2847254 index=8448 metadata=1150 whole-store-growth=2866217 elapsed=101.552741ms shards=64
+=== RUN   TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/7
+    regression_test.go:184: actual name=t5-zstd-edit-multiaxis selected=1898197 index=4224 metadata=1150 whole-store-growth=1909177 elapsed=48.777298ms shards=32
+=== RUN   TestBacklogNativeZarrInnerShard2004/dot-shard/8
+    regression_test.go:184: actual name=dot-shard selected=15344 index=2112 metadata=1172 whole-store-growth=19888 elapsed=14.735183ms shards=16
+=== RUN   TestBacklogNativeZarrInnerShard2004/dot-shard/9
+    regression_test.go:184: actual name=dot-shard selected=4384 index=528 metadata=1172 whole-store-growth=6628 elapsed=15.059998ms shards=4
+=== RUN   TestBacklogNativeZarrInnerShard2004/dot-shard/10
+    regression_test.go:184: actual name=dot-shard selected=13152 index=2112 metadata=1172 whole-store-growth=17550 elapsed=15.016428ms shards=16
+=== RUN   TestBacklogNativeZarrInnerShard2004/dot-shard/11
+    regression_test.go:184: actual name=dot-shard selected=8768 index=1056 metadata=1172 whole-store-growth=11734 elapsed=9.074464ms shards=8
+=== RUN   TestBacklogNativeZarrInnerShard2004/dot-shard/12
+    regression_test.go:184: actual name=dot-shard selected=13152 index=2112 metadata=1172 whole-store-growth=17684 elapsed=65.816912ms shards=16
+=== RUN   TestBacklogNativeZarrInnerShard2004/dot-shard/13
+    regression_test.go:184: actual name=dot-shard selected=8768 index=1056 metadata=1172 whole-store-growth=11732 elapsed=10.833722ms shards=8
+--- PASS: TestBacklogNativeZarrInnerShard2004 (3.55s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/t5-shard-edit/0 (0.21s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/t5-shard-edit/1 (0.16s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/bert-shard-control/2 (0.05s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/bert-shard-control/3 (0.03s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/4 (0.25s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/5 (1.29s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/6 (0.50s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/t5-zstd-edit-multiaxis/7 (0.30s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/dot-shard/8 (0.17s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/dot-shard/9 (0.14s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/dot-shard/10 (0.11s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/dot-shard/11 (0.09s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/dot-shard/12 (0.15s)
+    --- PASS: TestBacklogNativeZarrInnerShard2004/dot-shard/13 (0.09s)
+PASS
