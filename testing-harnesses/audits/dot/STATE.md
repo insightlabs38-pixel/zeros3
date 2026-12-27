@@ -5128,3 +5128,6 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 15:59 UTC: e040a347 verified10 paths2377 corrected deterministic replay and2379 range candidate/driver1557. 2380 primary FAST27 deployed replicated KV paper studied, exact native window selective block-fence reference queued, driver1559. 2367 normal/producer0 race build in progress. Count508 verified, no cumulative.
 
 2026-12-27 16:01 UTC: 308e4aec verified7 paths2380 reference and driver1559. Hourly saved recovery prompt updated15:59 count508 exact branch/owner/driver, next16:04:15. 2367 all normal/race/producer/replay0 final3f3c5c1f SHA5400c2c8 #509 pending. 2381 metadata/value reference initial missing import argument corrected run. Tmp aged archive cleanup291,640,482B. No cumulative.
+
+2026-12-27 16:03 UTC: 4219b344 verified20 paths #509 append-owned JSONL and2381 actual reference. Count509 verified, Activity updated16:03. 2381 exact model reference0 strong conditional metadata projection; actual native signed source2382 queued driver1603. Go1.28rc1 native forward2368 build ongoing. No cumulative.
+2026-12-27 16:04 UTC: 2368 Go1.28rc1 exact unmodified DF231 focused build + producer identity/native Zarr pass0, publication pending. 2381 deterministic replay0. Count509 verified.
