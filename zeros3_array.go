@@ -61,6 +61,7 @@ import (
 	"io/fs"
 	"math"
 	"math/big"
+	"math/bits"
 	"net/http"
 	"net/url"
 	"os"
@@ -869,12 +870,8 @@ func arrayZstd(p []byte, checksum bool) []byte {
 		fhd |= 1 << 2
 	}
 	out = append(append(out, fhd), fcs...)
-	const hashBits = 16
-	table := make([]int32, 1<<hashBits)
-	for i := range table {
-		table[i] = -1
-	}
-	hash := func(i int) uint32 { return binary.LittleEndian.Uint32(p[i:]) * 2654435761 >> (32 - hashBits) }
+	m := newArrayMatcher(p)
+	rep := [3]int{1, 4, 8} // the decoder's repeated offsets, which stay from block to block
 	if len(p) == 0 {
 		out = append(out, repZSblockHeader(true, repZSBlockRaw, 0)...)
 	}
@@ -885,48 +882,50 @@ func arrayZstd(p []byte, checksum bool) []byte {
 		if same := bytes.Count(block, block[:1]) == len(block); same {
 			out = append(append(out, repZSblockHeader(last, repZSBlockRLE, len(block))...), block[0])
 			for i := start; i+4 <= end; i += 64 {
-				table[hash(i)] = int32(i)
+				m.insert(i)
 			}
 			start = end
 			continue
 		}
+		before := rep
 		var trip []repZSseqRec
 		var lits []byte
 		lit := start
 		for i := start; i+4 <= end; {
-			h := hash(i)
-			c := int(table[h])
-			table[h] = int32(i)
-			if c < 0 || i-c > arrayZstdWindow || binary.LittleEndian.Uint32(p[c:]) != binary.LittleEndian.Uint32(p[i:]) {
-				i++
+			c, n := m.find(i, end, lit, rep[0])
+			if n == 0 {
+				m.insert(i)
+				i += 1 + (i-lit)>>8 // faster over what does not repeat
 				continue
 			}
-			m := 4
-			for i+m < end && m < 131074 && p[c+m] == p[i+m] {
-				m++
+			for c > 0 && i > lit && p[c-1] == p[i-1] && n < arrayZstdMaxMatch { // back over literals
+				c, i, n = c-1, i-1, n+1
 			}
-			for c > 0 && i > lit && p[c-1] == p[i-1] && m < 131074 { // back over literals
-				c, i, m = c-1, i-1, m+1
+			off := i - c
+			r := repZSseqRec{ll: uint32(i - lit), ml: uint32(n), of: uint32(off) + 3}
+			if r.ll > 0 && off == rep[0] {
+				r.of = 1
+			} else {
+				rep = [3]int{off, rep[0], rep[1]}
 			}
-			trip = append(trip, repZSseqRec{ll: uint32(i - lit), ml: uint32(m), of: uint32(i-c) + 3})
+			trip = append(trip, r)
 			lits = append(lits, p[lit:i]...)
-			for k := i + 1; k < i+m && k+4 <= end; k += max(1, m/16) {
-				table[hash(k)] = int32(k)
+			for k := i; k < i+n && k+4 <= end; k += max(1, n/32) {
+				m.insert(k)
 			}
-			i += m
+			i += n
 			lit = i
 		}
 		lits = append(lits, p[lit:end]...)
 		var comp []byte
-		if len(trip) > 0 {
-			if body, err := arrayZstdBlock(lits, trip); err == nil && len(body) < len(block) {
-				comp = body
-			}
+		if body, err := arrayZstdBlock(lits, trip); err == nil && len(body) < len(block) && (len(trip) > 0 || len(lits) >= 64) {
+			comp = body
 		}
 		if comp != nil {
 			out = append(append(out, repZSblockHeader(last, repZSBlockCompressed, len(comp))...), comp...)
 		} else {
 			out = append(append(out, repZSblockHeader(last, repZSBlockRaw, len(block))...), block...)
+			rep = before // a raw block leaves the decoder's offsets as they were
 		}
 		start = end
 	}
@@ -939,25 +938,213 @@ func arrayZstd(p []byte, checksum bool) []byte {
 }
 
 func arrayZstdBlock(lits []byte, trip []repZSseqRec) ([]byte, error) {
-	form := uint8(0)
-	switch {
-	case len(lits) > 4095:
-		form = 3
-	case len(lits) > 31:
-		form = 1
+	l, ok := arrayHuffLiterals(lits)
+	if !ok {
+		form := uint8(0)
+		switch {
+		case len(lits) > 4095:
+			form = 3
+		case len(lits) > 31:
+			form = 1
+		}
+		h, err := repZSlitHeader(repZSlitRaw, form, len(lits), 0)
+		if err != nil {
+			return nil, err
+		}
+		l = append(h, lits...)
 	}
-	h, err := repZSlitHeader(repZSlitRaw, form, len(lits), 0)
+	out := append(l, repZSseqCountHeader(len(trip))...)
+	if len(trip) == 0 {
+		return out, nil
+	}
+	seqs, err := arrayZstdSeqs(trip)
 	if err != nil {
 		return nil, err
 	}
-	out := append(h, lits...)
-	out = append(out, repZSseqCountHeader(len(trip))...)
-	out = append(out, 0) // all three predefined
-	stream, err := repZSencodeSeqs(repZSpredTables, trip, [3]uint32{})
-	if err != nil {
-		return nil, err
+	return append(out, seqs...), nil
+}
+
+const arrayZstdMaxMatch = 131074
+
+// arrayZstdSeqs codes the sequences of a block with the predefined tables or with tables of their own, whichever is shorter.
+func arrayZstdSeqs(trip []repZSseqRec) ([]byte, error) {
+	var best []byte
+	if len(trip) < 64 { // with more, tables of their own always paid in the development set
+		pre, err := repZSencodeSeqs(repZSpredTables, trip, [3]uint32{})
+		if err != nil {
+			return nil, err
+		}
+		best = append([]byte{0}, pre...)
 	}
-	return append(out, stream...), nil
+	fallback := func() ([]byte, error) {
+		if best != nil {
+			return best, nil
+		}
+		pre, err := repZSencodeSeqs(repZSpredTables, trip, [3]uint32{})
+		return append([]byte{0}, pre...), err
+	}
+	var hist [3][64]int
+	for _, t := range trip {
+		hist[repZSiLL][repZSllCode(t.ll)]++
+		hist[repZSiOF][repZSofCode(t.of)]++
+		hist[repZSiML][repZSmlCode(t.ml)]++
+	}
+	var tabs [3]*repZSfseTable
+	var modes byte
+	var desc []byte
+	for k := 0; k < 3; k++ {
+		h := hist[k][:repZSmaxSym[k]+1]
+		top, distinct := 0, 0
+		for s, c := range h {
+			if c > 0 {
+				top, distinct = s, distinct+1
+			}
+		}
+		if distinct == 1 {
+			tabs[k] = repZSrleTable(uint8(top))
+			modes |= 1 << uint(6-2*k)
+			desc = append(desc, byte(top))
+			continue
+		}
+		acc := min(repZSmaxAcc[k], max(5, bits.Len(uint(len(trip)))))
+		for 1<<acc < distinct {
+			acc++
+		}
+		if acc > repZSmaxAcc[k] {
+			return fallback()
+		}
+		norm := arrayNormalize(h[:top+1], len(trip), acc)
+		t, err := repZSbuildFSE(norm, acc)
+		if err != nil {
+			return fallback()
+		}
+		t.initEnc()
+		tabs[k] = t
+		modes |= 2 << uint(6-2*k)
+		desc = append(desc, arrayFSEDesc(norm, acc)...)
+	}
+	own, err := repZSencodeSeqs(tabs, trip, [3]uint32{})
+	if err != nil {
+		return fallback()
+	}
+	if best == nil || 1+len(desc)+len(own) < len(best) {
+		best = append(append([]byte{modes}, desc...), own...)
+	}
+	return best, nil
+}
+
+// arrayNormalize scales counts (of total) to sum to 2^acc, every one that is there at least 1.
+func arrayNormalize(h []int, total, acc int) []int16 {
+	norm := make([]int16, len(h))
+	sum, big := 0, -1
+	for s, c := range h {
+		if c == 0 {
+			continue
+		}
+		norm[s] = int16(max(1, c*(1<<acc)/total))
+		sum += int(norm[s])
+		if big < 0 || norm[s] > norm[big] {
+			big = s
+		}
+	}
+	for d := 1<<acc - sum; d != 0; { // the rest goes to (or comes from) the most frequent, keeping each above 0
+		if d > 0 {
+			norm[big] += int16(d)
+			break
+		}
+		take := min(-d, int(norm[big])-1)
+		norm[big] -= int16(take)
+		d += take
+		if d != 0 {
+			big = -1
+			for s := range norm {
+				if norm[s] > 1 && (big < 0 || norm[s] > norm[big]) {
+					big = s
+				}
+			}
+			if big < 0 {
+				break
+			}
+		}
+	}
+	return norm
+}
+
+// arrayMatcher finds earlier occurrences of four bytes by chains of a hash, over a window that is a power of two.
+type arrayMatcher struct {
+	p    []byte
+	head []int32
+	prev []int32
+	mask int
+}
+
+const (
+	arrayZstdHashBits = 16
+	arrayZstdDepth    = 8
+)
+
+func newArrayMatcher(p []byte) *arrayMatcher {
+	w := 1 << bits.Len(uint(max(len(p), 1)))
+	w = min(w, arrayZstdWindow)
+	m := &arrayMatcher{p: p, head: make([]int32, 1<<arrayZstdHashBits), prev: make([]int32, w), mask: w - 1}
+	for i := range m.head {
+		m.head[i] = -1
+	}
+	return m
+}
+
+func (m *arrayMatcher) hash(i int) uint32 {
+	return binary.LittleEndian.Uint32(m.p[i:]) * 2654435761 >> (32 - arrayZstdHashBits)
+}
+
+func (m *arrayMatcher) insert(i int) {
+	if i+4 > len(m.p) {
+		return
+	}
+	h := m.hash(i)
+	m.prev[i&m.mask] = m.head[h]
+	m.head[h] = int32(i)
+}
+
+// find gives the source and length of the best match at i that ends by end, preferring the repeated offset rep while
+// literals come before it; length 0: none of at least four bytes.
+func (m *arrayMatcher) find(i, end, lit, rep int) (src, n int) {
+	p := m.p
+	limit := min(end-i, arrayZstdMaxMatch)
+	length := func(c int) int {
+		k := 0
+		for k+8 <= limit {
+			if x := binary.LittleEndian.Uint64(p[c+k:]) ^ binary.LittleEndian.Uint64(p[i+k:]); x != 0 {
+				return k + bits.TrailingZeros64(x)/8
+			}
+			k += 8
+		}
+		for k < limit && p[c+k] == p[i+k] {
+			k++
+		}
+		return k
+	}
+	if i > lit && rep <= i && binary.LittleEndian.Uint32(p[i-rep:]) == binary.LittleEndian.Uint32(p[i:]) {
+		src, n = i-rep, length(i-rep)
+	}
+	want := binary.LittleEndian.Uint32(p[i:])
+	c := int(m.head[m.hash(i)])
+	for d := 0; d < arrayZstdDepth && c >= 0 && i-c <= m.mask && c < i; d++ {
+		if binary.LittleEndian.Uint32(p[c:]) == want {
+			if k := length(c); k > n+2 || n == 0 && k >= 4 {
+				src, n = c, k
+			}
+		}
+		next := int(m.prev[c&m.mask])
+		if next >= c {
+			break
+		}
+		c = next
+	}
+	if n < 4 {
+		return 0, 0
+	}
+	return src, n
 }
 
 // ---- metadata --------------------------------------------------------------------
@@ -1414,6 +1601,7 @@ type arrayFiles struct {
 	rd    *FileTreeReader // nil: a new tree
 	over  map[string]*arrayFile
 	nodes map[string]*arrayNode
+	ix    map[string][]uint64 // shard indexes read, by file
 }
 
 // arrayFile is a file as a change makes it: its bytes and where its chunks must end (nil: removed).
@@ -1488,6 +1676,7 @@ func (f *arrayFiles) read(p string) ([]byte, error) {
 }
 
 func (f *arrayFiles) put(p string, b []byte, cuts []int64) {
+	delete(f.ix, p)
 	if f.over == nil {
 		f.over = map[string]*arrayFile{}
 	}
@@ -1495,6 +1684,7 @@ func (f *arrayFiles) put(p string, b []byte, cuts []int64) {
 }
 
 func (f *arrayFiles) remove(p string) {
+	delete(f.ix, p)
 	if f.over == nil {
 		f.over = map[string]*arrayFile{}
 	}
@@ -1863,6 +2053,9 @@ type arrayPlan struct {
 	files *arrayFiles
 	res   *ArrayCommit
 	gen   uint64 // of the head
+
+	pending      []*arrayPending
+	pendingBytes int64
 }
 
 func arrayOrigin(c, chunk []int64) []int64 {
@@ -1895,10 +2088,29 @@ type arrayUnit struct {
 }
 
 // editCell makes the file of cell c anew. edit is called for each unit (the chunk, or each inner chunk of a shard) with its
-// origin and a way to its elements as they are; a unit that it keeps stays byte for byte.
+// origin and a way to its elements as they are; a unit that it keeps stays byte for byte. The encoding waits until the
+// plan flushes its cells, which encodes the units of many cells at once.
 func (p *arrayPlan) editCell(a *arrayNode, c []int64, edit func(origin []int64, old func() ([]byte, error)) (arrayUnit, error)) error {
 	return p.editCellFrom(a, c, false, edit)
 }
+
+// arrayPending is a cell whose units are known and not yet encoded.
+type arrayPending struct {
+	a     *arrayNode
+	file  string
+	was   bool
+	per   []int64 // shards: inner chunks along each axis
+	units []arrayPendingUnit
+}
+
+type arrayPendingUnit struct {
+	at   []int64
+	u    arrayUnit
+	raw  []byte
+	kept bool
+}
+
+const arrayFlushBytes = 256 << 20 // of elements waiting to be encoded
 
 // editCellFrom is editCell; with fresh the file that is there is not read: every unit comes from edit.
 func (p *arrayPlan) editCellFrom(a *arrayNode, c []int64, fresh bool, edit func(origin []int64, old func() ([]byte, error)) (arrayUnit, error)) error {
@@ -1912,24 +2124,10 @@ func (p *arrayPlan) editCellFrom(a *arrayNode, c []int64, fresh bool, edit func(
 		src = nil
 	}
 	origin := arrayOrigin(c, a.chunk)
-	unit, chain := a.unitShape(), a.unitChain()
-	if chain.ab.shard != nil {
+	if a.unitChain().ab.shard != nil {
 		return arrayErr("%s: shards inside shards are read, not written", file)
 	}
-	var st arrayReadStats
-	encode := func(u arrayUnit, at []int64) ([]byte, error) {
-		if u.raw != nil {
-			return u.raw, nil
-		}
-		if u.elems == nil || arrayAllFill(u.elems, unit, at, a.shape, a.fill) {
-			if u.elems != nil {
-				p.res.Emptied++
-			}
-			return nil, nil
-		}
-		p.res.Encoded++
-		return chain.encode(u.elems, unit, a.dtype)
-	}
+	pc := &arrayPending{a: a, file: file, was: was}
 	sh := a.chain.ab.shard
 	if sh == nil {
 		old := func() ([]byte, error) {
@@ -1946,20 +2144,17 @@ func (p *arrayPlan) editCellFrom(a *arrayNode, c []int64, fresh bool, edit func(
 		if err != nil || u.keep {
 			return err
 		}
-		b, err := encode(u, origin)
-		if err != nil {
-			return err
-		}
-		p.place(file, was, b, nil)
-		return nil
+		pc.units = []arrayPendingUnit{{at: origin, u: u}}
+		return p.pend(pc)
 	}
-	per := make([]int64, len(c))
-	for i := range per {
-		per[i] = a.chunk[i] / sh.inner[i]
+	var st arrayReadStats
+	pc.per = make([]int64, len(c))
+	for i := range pc.per {
+		pc.per[i] = a.chunk[i] / sh.inner[i]
 	}
 	var ix []uint64
 	if src != nil {
-		if ix, err = a.readShardIndex(src, sh, per, &st); err != nil {
+		if ix, err = a.readShardIndex(src, sh, pc.per, &st); err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
 	}
@@ -1973,9 +2168,8 @@ func (p *arrayPlan) editCellFrom(a *arrayNode, c []int64, fresh bool, edit func(
 		}
 		return src.readAt(int64(off), int64(n))
 	}
-	raws := make([][]byte, arrayProd(per))
 	changed := false
-	err = arrayEach(per, func(j int64, ic []int64) error {
+	err = arrayEach(pc.per, func(j int64, ic []int64) error {
 		at := make([]int64, len(ic))
 		for i := range ic {
 			at[i] = origin[i] + ic[i]*sh.inner[i]
@@ -1991,25 +2185,90 @@ func (p *arrayPlan) editCellFrom(a *arrayNode, c []int64, fresh bool, edit func(
 		if err != nil {
 			return err
 		}
+		x := arrayPendingUnit{at: at, u: u}
 		if u.keep {
-			raws[j], err = inner(j)
-			if raws[j] != nil {
-				p.res.Kept++
-			}
-			return err
+			x.raw, err = inner(j)
+			x.kept = x.raw != nil
+		} else {
+			changed = true
 		}
-		changed = true
-		raws[j], err = encode(u, at)
+		pc.units = append(pc.units, x)
 		return err
 	})
 	if err != nil || !changed && src != nil {
 		return err
 	}
-	b, cuts, err := sh.assemble(per, raws)
-	if err != nil {
+	return p.pend(pc)
+}
+
+func (p *arrayPlan) pend(pc *arrayPending) error {
+	p.pending = append(p.pending, pc)
+	for _, u := range pc.units {
+		p.pendingBytes += int64(len(u.u.elems))
+	}
+	if p.pendingBytes >= arrayFlushBytes {
+		return p.flushCells()
+	}
+	return nil
+}
+
+// flushCells encodes the units of the pending cells, on several cores, and puts the files in the change.
+func (p *arrayPlan) flushCells() error {
+	type job struct{ c, u int }
+	var jobs []job
+	for i, pc := range p.pending {
+		for k := range pc.units {
+			if x := &pc.units[k]; !x.u.keep && x.u.raw == nil && x.u.elems != nil {
+				jobs = append(jobs, job{i, k})
+			}
+		}
+	}
+	errs := make([]error, len(jobs))
+	parallelFor(len(jobs), maintWorkers(), 1, func(i int) {
+		pc := p.pending[jobs[i].c]
+		x := &pc.units[jobs[i].u]
+		a := pc.a
+		unit := a.unitShape()
+		if arrayAllFill(x.u.elems, unit, x.at, a.shape, a.fill) {
+			x.u.elems = nil
+			x.kept = true // counted as emptied below
+			return
+		}
+		x.raw, errs[i] = a.unitChain().encode(x.u.elems, unit, a.dtype)
+		x.u.elems = nil
+	})
+	if err := errors.Join(errs...); err != nil {
 		return err
 	}
-	p.place(file, was, b, cuts)
+	for _, pc := range p.pending {
+		raws := make([][]byte, len(pc.units))
+		for k := range pc.units {
+			x := &pc.units[k]
+			switch {
+			case x.u.keep:
+				if x.kept {
+					p.res.Kept++
+				}
+			case x.u.raw != nil:
+				x.raw = x.u.raw
+			case x.raw == nil && x.kept:
+				p.res.Emptied++
+			case x.raw != nil:
+				p.res.Encoded++
+			}
+			raws[k] = x.raw
+		}
+		if sh := pc.a.chain.ab.shard; sh != nil {
+			b, cuts, err := sh.assemble(pc.per, raws)
+			if err != nil {
+				return err
+			}
+			p.place(pc.file, pc.was, b, cuts)
+		} else {
+			p.place(pc.file, pc.was, raws[0], nil)
+		}
+	}
+	p.pending, p.pendingBytes = nil, 0
 	return nil
 }
 
@@ -2076,7 +2335,7 @@ func (p *arrayPlan) write(a *arrayNode, box arrayBox, data []byte) error {
 	}
 	unit := a.unitShape()
 	ones := slices.Repeat([]int64{1}, len(unit))
-	return a.cellsOf(s, func(c []int64) error {
+	err := a.cellsOf(s, func(c []int64) error {
 		return p.editCell(a, c, func(at []int64, old func() ([]byte, error)) (arrayUnit, error) {
 			k0, n, in, _, ok := arrayPart(s, at, unit, a.shape)
 			if !ok {
@@ -2102,6 +2361,10 @@ func (p *arrayPlan) write(a *arrayNode, box arrayBox, data []byte) error {
 			return arrayUnit{elems: elems}, nil
 		})
 	})
+	if err != nil {
+		return err
+	}
+	return p.flushCells()
 }
 
 // cells lists the cells of an array whose files are there.
@@ -2260,6 +2523,9 @@ func (p *arrayPlan) layout(a *arrayNode, l *ArrayLayout) error {
 			return arrayUnit{elems: full}, nil
 		})
 	})
+	if err == nil {
+		err = p.flushCells()
+	}
 	if err != nil {
 		return err
 	}
@@ -2303,10 +2569,17 @@ func (f *arrayFiles) unitRaw(a *arrayNode, at []int64) ([]byte, error) {
 	for i := range c {
 		j += (at[i] - c[i]*a.chunk[i]) / sh.inner[i] * strides[i]
 	}
-	var st arrayReadStats
-	ix, err := a.readShardIndex(src, sh, per, &st)
-	if err != nil {
-		return nil, err
+	file := a.fileOf(c)
+	ix := f.ix[file]
+	if ix == nil {
+		var st arrayReadStats
+		if ix, err = a.readShardIndex(src, sh, per, &st); err != nil {
+			return nil, err
+		}
+		if f.ix == nil {
+			f.ix = map[string][]uint64{}
+		}
+		f.ix[file] = ix
 	}
 	if ix[2*j] == arrayEmpty && ix[2*j+1] == arrayEmpty {
 		return nil, nil
@@ -2341,6 +2614,9 @@ const arrayInlineData = 64 << 10 // a shorter file without cuts goes into the ba
 
 // ops turns what the change made into operations of the tree, after the chunks of its files are stored.
 func (p *arrayPlan) ops() ([]FileTreeOp, error) {
+	if err := p.flushCells(); err != nil {
+		return nil, err
+	}
 	var ops []FileTreeOp
 	dirs := map[string]bool{}
 	var st VolumeCommitStats
@@ -2902,71 +3178,99 @@ func (p *arrayPlan) pyramid(ctx context.Context, g string, x *ArrayPyramid, tree
 				boxes = append(boxes, nb)
 			}
 		}
-		done := map[string]bool{}
+		var cells [][]int64 // that the boxes meet, each once
+		seen := map[string]bool{}
 		for _, box := range boxes {
 			if box.empty() {
 				continue
 			}
 			err := lv.cellsOf(box.sel(), func(c []int64) error {
-				file := lv.fileOf(c)
-				o := arrayOrigin(c, lv.chunk)
-				cbox := arrayBox{o, make([]int64, len(o))}
-				for i := range o {
-					cbox.hi[i] = min(o[i]+lv.chunk[i], shape[i])
+				if k := lv.fileOf(c); !seen[k] {
+					seen[k] = true
+					cells = append(cells, slices.Clone(c))
 				}
-				sbox := arrayBox{make([]int64, len(o)), make([]int64, len(o))}
-				for i := range o {
-					sbox.lo[i], sbox.hi[i] = cbox.lo[i]*f[i], min(cbox.hi[i]*f[i], prevShape[i])
-				}
-				in, _, err := p.files.readSel(prev, sbox.sel())
-				if err != nil {
-					return err
-				}
-				n := cbox.sel().count
-				elems, err := arrayDownsample(in, sbox.sel().count, n, f, a.dtype, method)
-				if err != nil {
-					return err
-				}
-				if !done[file] {
-					done[file] = true
-					level.Cells++
-				}
-				return p.editCell(lv, c, func(at []int64, old func() ([]byte, error)) (arrayUnit, error) {
-					unit := lv.unitShape()
-					ubox := arrayBox{at, make([]int64, len(at))}
-					meet := false
-					for i := range at {
-						ubox.hi[i] = min(at[i]+unit[i], shape[i])
-					}
-					if !full {
-						for _, b := range boxes {
-							in := true
-							for i := range at {
-								in = in && ubox.lo[i] < b.hi[i] && b.lo[i] < ubox.hi[i]
-							}
-							meet = meet || in
-						}
-						if !meet {
-							return arrayUnit{keep: true}, nil
-						}
-					}
-					u := arrayFillOf(a.fill, arrayProd(unit))
-					us := ubox.sel()
-					if arrayProd(us.count) == 0 {
-						return arrayUnit{elems: u}, nil
-					}
-					ones := slices.Repeat([]int64{1}, len(at))
-					rel := make([]int64, len(at))
-					for i := range at {
-						rel[i] = at[i] - o[i]
-					}
-					arrayCopy(u, unit, make([]int64, len(at)), ones, elems, n, rel, ones, us.count, a.dtype.size)
-					return arrayUnit{elems: u}, nil
-				})
+				return nil
 			})
 			if err != nil {
 				return err
 			}
+		}
+		// down computes a box of the level from the level above it.
+		down := func(box arrayBox) ([]byte, []int64, error) {
+			sbox := arrayBox{make([]int64, len(f)), make([]int64, len(f))}
+			for i := range f {
+				sbox.lo[i], sbox.hi[i] = box.lo[i]*f[i], min(box.hi[i]*f[i], prevShape[i])
+			}
+			in, _, err := p.files.readSel(prev, sbox.sel())
+			if err != nil {
+				return nil, nil, err
+			}
+			n := box.sel().count
+			elems, err := arrayDownsample(in, sbox.sel().count, n, f, a.dtype, method)
+			return elems, n, err
+		}
+		for _, c := range cells {
+			o := arrayOrigin(c, lv.chunk)
+			cbox := arrayBox{o, make([]int64, len(o))}
+			for i := range o {
+				cbox.hi[i] = min(o[i]+lv.chunk[i], shape[i])
+			}
+			var whole []byte // of the cell, when every unit is computed
+			var wn []int64
+			if full {
+				var err error
+				if whole, wn, err = down(cbox); err != nil {
+					return err
+				}
+			}
+			level.Cells++
+			err := p.editCell(lv, c, func(at []int64, old func() ([]byte, error)) (arrayUnit, error) {
+				unit := lv.unitShape()
+				ubox := arrayBox{at, make([]int64, len(at))}
+				for i := range at {
+					ubox.hi[i] = min(at[i]+unit[i], shape[i])
+				}
+				if !full {
+					meet := false
+					for _, b := range boxes {
+						in := true
+						for i := range at {
+							in = in && ubox.lo[i] < b.hi[i] && b.lo[i] < ubox.hi[i]
+						}
+						meet = meet || in
+					}
+					if !meet {
+						return arrayUnit{keep: true}, nil
+					}
+				}
+				u := arrayFillOf(a.fill, arrayProd(unit))
+				us := ubox.sel()
+				if arrayProd(us.count) == 0 {
+					return arrayUnit{elems: u}, nil
+				}
+				ones := slices.Repeat([]int64{1}, len(at))
+				zero := make([]int64, len(at))
+				if full {
+					rel := make([]int64, len(at))
+					for i := range at {
+						rel[i] = at[i] - o[i]
+					}
+					arrayCopy(u, unit, zero, ones, whole, wn, rel, ones, us.count, a.dtype.size)
+					return arrayUnit{elems: u}, nil
+				}
+				elems, n, err := down(ubox)
+				if err != nil {
+					return arrayUnit{}, err
+				}
+				arrayCopy(u, unit, zero, ones, elems, n, zero, ones, us.count, a.dtype.size)
+				return arrayUnit{elems: u}, nil
+			})
+			if err != nil {
+				return err
+			}
+		}
+		if err := p.flushCells(); err != nil { // the next level reads this one
+			return err
 		}
 		p.res.Levels = append(p.res.Levels, level)
 		changed = boxes
@@ -4079,4 +4383,295 @@ func runArray(args []string) {
 	case "rm":
 		change(ArrayChange{Tree: arg[0], Path: arg[1], Remove: true})
 	}
+}
+
+// ---- zstd literals with a Huffman code ------------------------------------------------------------
+
+// arrayHuffLengths gives code lengths for symbols of counts, at most limit bits, as a complete prefix code; nil for fewer
+// than two symbols.
+func arrayHuffLengths(counts *[256]int, limit int) []int {
+	type node struct {
+		w    int
+		sym  int
+		l, r int
+	}
+	var nodes []node
+	var live []int
+	for s, c := range counts {
+		if c > 0 {
+			nodes = append(nodes, node{c, s, -1, -1})
+			live = append(live, len(nodes)-1)
+		}
+	}
+	if len(live) < 2 {
+		return nil
+	}
+	for len(live) > 1 { // two lightest; n is at most 256, so a sort each time is cheap enough
+		slices.SortFunc(live, func(a, b int) int { return cmp.Or(cmp.Compare(nodes[a].w, nodes[b].w), cmp.Compare(a, b)) })
+		a, b := live[0], live[1]
+		nodes = append(nodes, node{nodes[a].w + nodes[b].w, -1, a, b})
+		live = append(live[2:], len(nodes)-1)
+	}
+	lens := make([]int, 256)
+	var depth func(i, d int)
+	depth = func(i, d int) {
+		if nodes[i].sym >= 0 {
+			lens[nodes[i].sym] = max(d, 1)
+			return
+		}
+		depth(nodes[i].l, d+1)
+		depth(nodes[i].r, d+1)
+	}
+	depth(live[0], 0)
+	// Limit, then make the code complete again: Kraft's sum in units of 2^-limit.
+	kraft := 0
+	for s := range lens {
+		if lens[s] > limit {
+			lens[s] = limit
+		}
+		if lens[s] > 0 {
+			kraft += 1 << (limit - lens[s])
+		}
+	}
+	syms := []int{}
+	for s := range lens {
+		if lens[s] > 0 {
+			syms = append(syms, s)
+		}
+	}
+	slices.SortFunc(syms, func(a, b int) int { return cmp.Or(cmp.Compare(counts[a], counts[b]), cmp.Compare(a, b)) }) // rarest first
+	for kraft > 1<<limit {                                                                                            // longer codes for the rarest symbols
+		for _, s := range syms {
+			if lens[s] < limit {
+				kraft -= 1 << (limit - lens[s] - 1)
+				lens[s]++
+				break
+			}
+		}
+	}
+	for kraft < 1<<limit { // shorter ones for the most frequent, where it fits
+		done := false
+		for i := len(syms) - 1; i >= 0 && !done; i-- {
+			s := syms[i]
+			if lens[s] > 1 && kraft+(1<<(limit-lens[s])) <= 1<<limit {
+				kraft += 1 << (limit - lens[s])
+				lens[s]--
+				done = true
+			}
+		}
+		if !done {
+			return nil
+		}
+	}
+	return lens
+}
+
+// arrayFSEDesc writes a normalized distribution as zstd's FSE table description.
+func arrayFSEDesc(norm []int16, acc int) []byte {
+	var w repZSrevWriter
+	w.write(uint32(acc-5), 4)
+	remaining := 1<<acc + 1
+	threshold := 1 << acc
+	nbBits := acc + 1
+	for i := 0; i < len(norm) && remaining > 1; i++ {
+		c := int(norm[i])
+		v := c + 1
+		max := 2*threshold - 1 - remaining
+		switch {
+		case v < max:
+			w.write(uint32(v), nbBits-1)
+		case v < threshold:
+			w.write(uint32(v), nbBits)
+		default:
+			w.write(uint32(v+max), nbBits)
+		}
+		if c < 0 {
+			remaining--
+		} else {
+			remaining -= c
+		}
+		if c == 0 { // a run of zeros follows, in groups of three
+			j := i + 1
+			for j < len(norm) && norm[j] == 0 {
+				j++
+			}
+			run := j - i - 1
+			for run >= 3 {
+				w.write(3, 2)
+				run -= 3
+			}
+			w.write(uint32(run), 2)
+			i = j - 1
+		}
+		for remaining < threshold && threshold > 1 {
+			nbBits--
+			threshold >>= 1
+		}
+	}
+	if w.n > 0 {
+		w.buf = append(w.buf, byte(w.acc))
+	}
+	return w.buf
+}
+
+// arrayHuffWeights writes the tree description of listed weights, compressed by FSE; nil if that does not work out.
+func arrayHuffWeights(listed []uint8) []byte {
+	if len(listed) < 2 {
+		return nil
+	}
+	var hist [16]int
+	top := 0
+	for _, x := range listed {
+		hist[x]++
+		top = max(top, int(x))
+	}
+	const acc = 6
+	norm := make([]int16, top+1)
+	total, sum, big := len(listed), 0, 0
+	for s := 0; s <= top; s++ {
+		if hist[s] > 0 {
+			norm[s] = int16(max(1, hist[s]*(1<<acc)/total))
+			sum += int(norm[s])
+			if norm[s] > norm[big] {
+				big = s
+			}
+		}
+	}
+	norm[big] += int16(1<<acc - sum)
+	if norm[big] < 1 {
+		return nil
+	}
+	t, err := repZSbuildFSE(norm, acc)
+	if err != nil {
+		return nil
+	}
+	t.initEnc()
+	desc := arrayFSEDesc(norm, acc)
+	// States: the decoder reads A then B, emits A, B, A, ... and stops when the update after the next to last symbol
+	// would read past the end; that state must read at least one bit.
+	n := len(listed)
+	st := make([]int, n)
+	pick := func(sym int, needBits bool) (int, bool) {
+		for rank := uint32(0); ; rank++ {
+			s, ok := t.stateAt(sym, rank)
+			if !ok {
+				return 0, false
+			}
+			if !needBits || t.dec[s].nb > 0 {
+				return s, true
+			}
+		}
+	}
+	var ok bool
+	if st[n-1], ok = pick(int(listed[n-1]), false); !ok {
+		return nil
+	}
+	if st[n-2], ok = pick(int(listed[n-2]), true); !ok {
+		return nil
+	}
+	var w repZSrevWriter
+	for k := n - 3; k >= 0; k-- {
+		ps, bits, nb, ok := t.prev(int(listed[k]), st[k+2])
+		if !ok {
+			return nil
+		}
+		w.write(bits, nb)
+		st[k] = ps
+	}
+	w.write(uint32(st[1]), acc)
+	w.write(uint32(st[0]), acc)
+	out := append(desc, w.finish()...)
+	if len(out) >= 128 {
+		return nil
+	}
+	return append([]byte{byte(len(out))}, out...)
+}
+
+// arrayHuffLiterals codes the literals of a block with a Huffman tree of their own; ok false: they stay raw.
+func arrayHuffLiterals(lits []byte) ([]byte, bool) {
+	if len(lits) < 64 {
+		return nil, false
+	}
+	var counts [256]int
+	for _, b := range lits {
+		counts[b]++
+	}
+	lens := arrayHuffLengths(&counts, repZSmaxHuffBits)
+	if lens == nil {
+		return nil, false
+	}
+	mb, last := 0, 0
+	for s, l := range lens {
+		mb = max(mb, l)
+		if l > 0 {
+			last = s
+		}
+	}
+	weights := make([]uint8, last)
+	for s := 0; s < last; s++ {
+		if lens[s] > 0 {
+			weights[s] = uint8(mb + 1 - lens[s])
+		}
+	}
+	desc := arrayHuffWeights(weights)
+	if desc == nil {
+		if last > 128 {
+			return nil, false
+		}
+		desc = []byte{byte(127 + len(weights))}
+		for i := 0; i < len(weights); i += 2 {
+			x := weights[i] << 4
+			if i+1 < len(weights) {
+				x |= weights[i+1]
+			}
+			desc = append(desc, x)
+		}
+	}
+	tree, n, err := repZSreadHuffTree(desc)
+	if err != nil || n != len(desc) {
+		return nil, false
+	}
+	body := slices.Clone(desc)
+	form := uint8(0)
+	switch {
+	case len(lits) >= 16384:
+		form = 3
+	case len(lits) >= 1024:
+		form = 2
+	}
+	if form == 0 {
+		var ok bool
+		if body, ok = tree.encodeStream(body, lits); !ok {
+			return nil, false
+		}
+	} else {
+		seg := (len(lits) + 3) / 4
+		var sizes [3]int
+		var streams []byte
+		for i := 0; i < 4; i++ {
+			lo, hi := min(i*seg, len(lits)), min((i+1)*seg, len(lits))
+			if i == 3 {
+				hi = len(lits)
+			}
+			before := len(streams)
+			var ok bool
+			if streams, ok = tree.encodeStream(streams, lits[lo:hi]); !ok {
+				return nil, false
+			}
+			if i < 3 {
+				if sizes[i] = len(streams) - before; sizes[i] > 65535 {
+					return nil, false
+				}
+			}
+		}
+		for _, s := range sizes {
+			body = binary.LittleEndian.AppendUint16(body, uint16(s))
+		}
+		body = append(body, streams...)
+	}
+	h, err := repZSlitHeader(repZSlitComp, form, len(lits), len(body))
+	if err != nil || len(h)+len(body) >= len(lits) {
+		return nil, false
+	}
+	return append(h, body...), true
 }
