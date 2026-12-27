@@ -1912,8 +1912,9 @@ GET /_zeros3/v1/changes?status=1                                                
 
 A page is a head `{"format": "zeros3-change-feed", "version": 1, "store", "oldest", "head"}`, events, and an end `{"end": true, "cursor", "through", "head", "events",
 "more", "scanned"}`. An event is `{"seq", "i", "end", "op", "txn", "bucket", "key", "new", "old", "version", "upload", "created", "versioning", "lifecycle", "root"}`
-with what applies; `new` and `old` are `{"version", "etag", "size", "type", "kept"}`, the version being the S3 version ID (the manifest's UUID) and `kept` the ID of
-the retained row that holds the state from now on.
+with what applies; `new` and `old` are `{"version", "etag", "size", "type", "kept", "manifest", "archived_at", "reason"}`, the version being the S3 version ID
+(the manifest's UUID), `kept` the ID of the retained row that holds the state from now on, `manifest` the manifest's SHA-256, and `archived_at` and `reason` those of
+the retained row (DF230: a follower repeats them).
 
 | op | means |
 |---|---|
@@ -1931,6 +1932,30 @@ object) and with `versions=1` `kept` lines (retained rows, also of removed bucke
 `wait` (at most 60 s) holds an empty page until something of the scope is committed. A page reads at most 64 MiB of journal; `more` says to ask again.
 Refusals: `410 ChangesExpired` (folded history: start again from a snapshot), `410 ChangesForeign` (another store, another journal, or a cursor ahead of this one),
 `400 InvalidArgument`, `404 NoSuchBucket` (below an owner's path, a bucket that is not the owner's). Not for grouped journals (J2).
+
+## Followers
+
+A bucket of a second server that the source's change feed brings forward, commit by commit, with the source's identities: manifests byte for byte, version
+IDs, retained rows (ID, time, reason), markers, prunes, versioning and lifecycle rules (DF230, section 16zl3). Discovery: `follow` 1; not below an owner's path.
+
+```text
+GET    /_zeros3/v1/follow[?bucket=]                  the followers, or one: {"bucket", "store", "cursor", "generation", "applying", "from", "confirmed", "check", ...}
+GET    /_zeros3/v1/follow?bucket=&digest=1           {"store", "generation", "state_sha256", "versioning", "lifecycle", "follower", "unsettled"}
+GET    /_zeros3/v1/follow?bucket=&state=1            source: the bucket's history (section 15n2) at one commit; X-Zeros3-Follow-Store, -Generation, -Cursor
+POST   /_zeros3/v1/follow?bucket=&manifests=1        source: [{"key", "id", "sha256"}] of current or retained versions -> manifests (as root/snapshot sends them)
+POST   /_zeros3/v1/follow?bucket=&history=1&store=&cursor=&generation=[&ask=1]   follower: a state to begin from or to be brought to
+POST   /_zeros3/v1/follow?bucket=&apply=1            follower: {"store", "after", "cursor", "through", "head", "age_ms", "commits": [{"seq", "events"}]}
+POST   /_zeros3/v1/follow?bucket=&checked=1          follower: {"generation", "state_sha256", "same"}
+DELETE /_zeros3/v1/follow?bucket=                    the bucket stops following
+```
+
+The generation is a sequence number of the source's journal: every commit of the bucket up to it is applied, nothing later is claimed. Answers for a followed bucket
+carry `X-Zeros3-Follow-Store`, `X-Zeros3-Follow-Generation` and `X-Zeros3-Follow-Confirmed-Age` (ms since the generation was last the source's newest commit). A
+request may send `X-Zeros3-Min-Generation: N` (waits `X-Zeros3-Generation-Wait` seconds, default 5, at most 30, then `503 GenerationUnavailable`) and
+`X-Zeros3-Max-Staleness: SECONDS` (`503` if the generation was not confirmed that recently). A view member (`ViewMember`) of a followed bucket names
+`follow_store` and `follow_generation`; asked with `follow_generation` it is that generation or `503`. Writes to a followed bucket are `403 AccessDenied`, other
+roots' writes into it `409 FollowerReadOnly`; its rules are not carried out there. Refusals: `409 FollowConflict` (not this follower's cursor or store, or parted),
+`409 FollowContentGone` (the source pruned what a commit needs: bring it to the state again), `410 ChangesExpired`. Not for grouped journals (J2).
 
 ## Online repair endpoint
 

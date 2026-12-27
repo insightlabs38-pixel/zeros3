@@ -211,6 +211,10 @@ func TestDF230Model(t *testing.T) {
 			if _, err := dst.s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{{Put: "s3://p/t", Text: new(string)}}}); !errors.Is(err, errFollowed) {
 				t.Fatalf("a transaction into a follower: %v", err)
 			}
+			one := 1
+			if res, err := dst.s.PlanHistoryPrune(historyPruneOptions{Bucket: "v", KeepLast: &one}); err != nil || len(res.Versions) > 0 && !errors.Is(dst.s.ApplyHistoryPrune(&res), errFollowed) {
+				t.Fatalf("a prune of a follower's versions: %v", err)
+			}
 			if lc := dst.s.lifecycles(); len(lc) != 0 {
 				t.Fatalf("the follower would carry out rules itself: %v", lc)
 			}
@@ -282,6 +286,7 @@ func TestDF230Reads(t *testing.T) {
 	g = df230Same(t, "third", src, dst, "v")
 	src.ts.Close()
 	c := followConfig{Source: src.cfg, Dest: dst.cfg, Bucket: "v"}
+	t0 := time.Now()
 	if _, err := followRun(context.Background(), c); err == nil {
 		t.Fatal("a run without its source")
 	}
@@ -296,6 +301,7 @@ func TestDF230Reads(t *testing.T) {
 	if rd, err := followGet(context.Background(), c, "k", fmt.Sprintf("min:%d", g+1), &out); err == nil {
 		t.Fatalf("a minimum the follower lacks, with no source: %+v", rd)
 	}
+	t.Logf("without the source: %v", time.Since(t0))
 	// Stopped: an ordinary bucket.
 	mustOK(t, dst.s.FollowStop("v"))
 	dst.l.want(200, "PUT", "/v/k", "mine")
