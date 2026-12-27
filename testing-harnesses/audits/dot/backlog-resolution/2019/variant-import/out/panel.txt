@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeWindowBound2019
+=== RUN   TestBacklogNativeWindowBound2019/actual-owner-source
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=0 memory=false arm=0 record=171852 read-beyond-index=191742439 skips=0 elapsed=75.354043ms alloc=28631408 sha=76129a656a0d8553ed1e3ea38e825dbc36ec1efc58358aa3eb56afbb8b5678dd
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=0 memory=false arm=1 record=171852 read-beyond-index=191676903 skips=5 elapsed=69.721981ms alloc=26474704 sha=76129a656a0d8553ed1e3ea38e825dbc36ec1efc58358aa3eb56afbb8b5678dd
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=0 memory=true arm=0 record=171852 read-beyond-index=191742439 skips=0 elapsed=60.035104ms alloc=24377184 sha=76129a656a0d8553ed1e3ea38e825dbc36ec1efc58358aa3eb56afbb8b5678dd
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=0 memory=true arm=1 record=171852 read-beyond-index=191676903 skips=5 elapsed=55.560894ms alloc=25453696 sha=76129a656a0d8553ed1e3ea38e825dbc36ec1efc58358aa3eb56afbb8b5678dd
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=64 memory=false arm=0 record=171507 read-beyond-index=35035331 skips=0 elapsed=64.437797ms alloc=15047472 sha=71642eaa1f6e84f1ee3f9c7ba9d8bf3641d5659d891427440a85e43f4c6c43f4
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=64 memory=false arm=1 record=171507 read-beyond-index=35035331 skips=1 elapsed=71.723556ms alloc=17198992 sha=71642eaa1f6e84f1ee3f9c7ba9d8bf3641d5659d891427440a85e43f4c6c43f4
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=64 memory=true arm=0 record=171507 read-beyond-index=35035331 skips=0 elapsed=62.792357ms alloc=12950496 sha=71642eaa1f6e84f1ee3f9c7ba9d8bf3641d5659d891427440a85e43f4c6c43f4
+    ref_2019corrected_test.go:81: actual actual-owner-source loc=64 memory=true arm=1 record=171507 read-beyond-index=35035331 skips=1 elapsed=73.201183ms alloc=12950016 sha=71642eaa1f6e84f1ee3f9c7ba9d8bf3641d5659d891427440a85e43f4c6c43f4
+=== RUN   TestBacklogNativeWindowBound2019/actual-lance-model
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=0 memory=false arm=0 record=1141 read-beyond-index=4181028 skips=0 elapsed=7.614006ms alloc=6779608 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=0 memory=false arm=1 record=1141 read-beyond-index=4181028 skips=2 elapsed=8.190948ms alloc=6779608 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=0 memory=true arm=0 record=1141 read-beyond-index=4181028 skips=0 elapsed=6.055724ms alloc=4682936 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=0 memory=true arm=1 record=1141 read-beyond-index=4181028 skips=2 elapsed=6.650691ms alloc=5758520 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=64 memory=false arm=0 record=1141 read-beyond-index=4181028 skips=0 elapsed=8.365271ms alloc=7855928 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=64 memory=false arm=1 record=1141 read-beyond-index=4181028 skips=0 elapsed=7.5309ms alloc=7855560 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=64 memory=true arm=0 record=1141 read-beyond-index=4181028 skips=0 elapsed=90.335266ms alloc=5786032 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+    ref_2019corrected_test.go:81: actual actual-lance-model loc=64 memory=true arm=1 record=1141 read-beyond-index=4181028 skips=0 elapsed=11.282543ms alloc=4683112 sha=0b34671482727bab20385edcc05a0933e1d4833b789b72cd08e2f63be26bf87d
+=== RUN   TestBacklogNativeWindowBound2019/controlled-repeated-real
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=0 memory=false arm=0 record=6671 read-beyond-index=62324736 skips=0 elapsed=93.20479ms alloc=7982728 sha=4506cbd2c27ad8520b0cde63ec0b8ee7dd62f6655bb522bc15dee693fded2938
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=0 memory=false arm=1 record=6671 read-beyond-index=33947648 skips=32 elapsed=47.220238ms alloc=7976152 sha=4506cbd2c27ad8520b0cde63ec0b8ee7dd62f6655bb522bc15dee693fded2938
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=0 memory=true arm=0 record=6671 read-beyond-index=62324736 skips=0 elapsed=45.368502ms alloc=5858400 sha=4506cbd2c27ad8520b0cde63ec0b8ee7dd62f6655bb522bc15dee693fded2938
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=0 memory=true arm=1 record=6671 read-beyond-index=33947648 skips=32 elapsed=36.950225ms alloc=6954936 sha=4506cbd2c27ad8520b0cde63ec0b8ee7dd62f6655bb522bc15dee693fded2938
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=64 memory=false arm=0 record=6009 read-beyond-index=34930688 skips=0 elapsed=38.712822ms alloc=6778544 sha=987cf46752cc42859010b79844c1ab29fcd38efdfc3f29286f019ad1b6543f42
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=64 memory=false arm=1 record=6009 read-beyond-index=33882112 skips=3 elapsed=38.595665ms alloc=6778032 sha=987cf46752cc42859010b79844c1ab29fcd38efdfc3f29286f019ad1b6543f42
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=64 memory=true arm=0 record=6009 read-beyond-index=34930688 skips=0 elapsed=35.813663ms alloc=4681392 sha=987cf46752cc42859010b79844c1ab29fcd38efdfc3f29286f019ad1b6543f42
+    ref_2019corrected_test.go:81: actual controlled-repeated-real loc=64 memory=true arm=1 record=6009 read-beyond-index=33882112 skips=3 elapsed=33.545306ms alloc=5756720 sha=987cf46752cc42859010b79844c1ab29fcd38efdfc3f29286f019ad1b6543f42
+--- PASS: TestBacklogNativeWindowBound2019 (3.24s)
+    --- PASS: TestBacklogNativeWindowBound2019/actual-owner-source (0.91s)
+    --- PASS: TestBacklogNativeWindowBound2019/actual-lance-model (0.81s)
+    --- PASS: TestBacklogNativeWindowBound2019/controlled-repeated-real (1.38s)
+PASS

@@ -1,0 +1,151 @@
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/native
+    ref_2040_test.go:279: family=newtonsoft.json mode=native version=0 full-decoded=1802433
+    ref_2040_test.go:284: family=newtonsoft.json mode=native version=0 body=695336 packed=324633 cumulative=324633 reusedLogical=128 newLogical=910247 overlay=0 directory=8736
+    ref_2040_test.go:279: family=newtonsoft.json mode=native version=1 full-decoded=1826151
+    ref_2040_test.go:284: family=newtonsoft.json mode=native version=1 body=705296 packed=284202 cumulative=608835 reusedLogical=109893 newLogical=812213 overlay=0 directory=8608
+    ref_2040_test.go:279: family=newtonsoft.json mode=native version=2 full-decoded=1826163
+    ref_2040_test.go:284: family=newtonsoft.json mode=native version=2 body=705296 packed=58277 cumulative=667112 reusedLogical=786062 newLogical=136050 overlay=0 directory=8608
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/raw4k
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw4k version=0 full-decoded=695336
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw4k version=0 sampled64-isolated-decoded=524288 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw4k version=0 body=695336 packed=307558 cumulative=307558 reusedLogical=0 newLogical=700781 overlay=0 directory=5445
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw4k version=1 full-decoded=705296
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw4k version=1 sampled64-isolated-decoded=524288 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw4k version=1 body=705296 packed=315171 cumulative=622729 reusedLogical=0 newLogical=710837 overlay=0 directory=5541
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw4k version=2 full-decoded=705296
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw4k version=2 sampled64-isolated-decoded=524288 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw4k version=2 body=705296 packed=292513 cumulative=915242 reusedLogical=49152 newLogical=661685 overlay=0 directory=5541
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/raw8k
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw8k version=0 full-decoded=695336
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw8k version=0 sampled64-isolated-decoded=802816 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw8k version=0 body=695336 packed=261696 cumulative=261696 reusedLogical=0 newLogical=698061 overlay=0 directory=2725
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw8k version=1 full-decoded=705296
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw8k version=1 sampled64-isolated-decoded=860160 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw8k version=1 body=705296 packed=269304 cumulative=531000 reusedLogical=0 newLogical=708085 overlay=0 directory=2789
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw8k version=2 full-decoded=705296
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw8k version=2 sampled64-isolated-decoded=860160 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw8k version=2 body=705296 packed=253098 cumulative=784098 reusedLogical=40960 newLogical=667125 overlay=0 directory=2789
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/raw16k
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw16k version=0 full-decoded=695336
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw16k version=0 sampled64-isolated-decoded=1376256 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw16k version=0 body=695336 packed=246100 cumulative=246100 reusedLogical=0 newLogical=696718 overlay=0 directory=1382
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw16k version=1 full-decoded=705296
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw16k version=1 sampled64-isolated-decoded=1376256 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw16k version=1 body=705296 packed=254468 cumulative=500568 reusedLogical=0 newLogical=706710 overlay=0 directory=1414
+    ref_2040_test.go:257: family=newtonsoft.json mode=raw16k version=2 full-decoded=705296
+    ref_2040_test.go:276: family=newtonsoft.json mode=raw16k version=2 sampled64-isolated-decoded=1376256 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=raw16k version=2 body=705296 packed=248326 cumulative=748894 reusedLogical=16384 newLogical=690326 overlay=0 directory=1414
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/mask4k
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask4k version=0 full-decoded=1134969
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask4k version=0 sampled64-isolated-decoded=862523 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask4k version=0 body=695336 packed=357050 cumulative=357050 reusedLogical=45056 newLogical=1099784 overlay=439633 directory=9871
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask4k version=1 full-decoded=1149266
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask4k version=1 sampled64-isolated-decoded=862125 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask4k version=1 body=705296 packed=364136 cumulative=721186 reusedLogical=53248 newLogical=1106020 overlay=443970 directory=10002
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask4k version=2 full-decoded=1149176
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask4k version=2 sampled64-isolated-decoded=862089 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask4k version=2 body=705296 packed=333951 cumulative=1055137 reusedLogical=146638 newLogical=1012540 overlay=443880 directory=10002
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/mask8k
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask8k version=0 full-decoded=1134952
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask8k version=0 sampled64-isolated-decoded=1318383 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask8k version=0 body=695336 packed=322395 cumulative=322395 reusedLogical=32768 newLogical=1107170 overlay=439616 directory=4986
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask8k version=1 full-decoded=1149247
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask8k version=1 sampled64-isolated-decoded=1392187 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask8k version=1 body=705296 packed=328572 cumulative=650967 reusedLogical=40960 newLogical=1113307 overlay=443951 directory=5020
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask8k version=2 full-decoded=1149155
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask8k version=2 sampled64-isolated-decoded=1391924 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask8k version=2 body=705296 packed=303861 cumulative=954828 reusedLogical=126933 newLogical=1027242 overlay=443859 directory=5020
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/mask16k
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask16k version=0 full-decoded=1134947
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask16k version=0 sampled64-isolated-decoded=2259009 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask16k version=0 body=695336 packed=300691 cumulative=300691 reusedLogical=0 newLogical=1137492 overlay=439611 directory=2545
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask16k version=1 full-decoded=1149235
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask16k version=1 sampled64-isolated-decoded=2240438 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask16k version=1 body=705296 packed=308207 cumulative=608898 reusedLogical=32768 newLogical=1119045 overlay=443939 directory=2578
+    ref_2040_test.go:257: family=newtonsoft.json mode=mask16k version=2 full-decoded=1149147
+    ref_2040_test.go:276: family=newtonsoft.json mode=mask16k version=2 sampled64-isolated-decoded=2240077 logical=262144
+    ref_2040_test.go:284: family=newtonsoft.json mode=mask16k version=2 body=705296 packed=292440 cumulative=901338 reusedLogical=89297 newLogical=1062428 overlay=443851 directory=2578
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/native
+    ref_2040_test.go:279: family=system.text.json mode=native version=0 full-decoded=1792209
+    ref_2040_test.go:284: family=system.text.json mode=native version=0 body=716592 packed=305509 cumulative=305509 reusedLogical=40 newLogical=902887 overlay=0 directory=6400
+    ref_2040_test.go:279: family=system.text.json mode=native version=1 full-decoded=1792109
+    ref_2040_test.go:284: family=system.text.json mode=native version=1 body=716600 packed=96513 cumulative=402022 reusedLogical=640959 newLogical=261950 overlay=0 directory=6432
+    ref_2040_test.go:279: family=system.text.json mode=native version=2 full-decoded=1792091
+    ref_2040_test.go:284: family=system.text.json mode=native version=2 body=716592 packed=28682 cumulative=430704 reusedLogical=840261 newLogical=62607 overlay=0 directory=6400
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/raw4k
+    ref_2040_test.go:257: family=system.text.json mode=raw4k version=0 full-decoded=716592
+    ref_2040_test.go:276: family=system.text.json mode=raw4k version=0 sampled64-isolated-decoded=524288 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw4k version=0 body=716592 packed=302264 cumulative=302264 reusedLogical=0 newLogical=722197 overlay=0 directory=5605
+    ref_2040_test.go:257: family=system.text.json mode=raw4k version=1 full-decoded=716600
+    ref_2040_test.go:276: family=system.text.json mode=raw4k version=1 sampled64-isolated-decoded=524288 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw4k version=1 body=716600 packed=284734 cumulative=586998 reusedLogical=53248 newLogical=668957 overlay=0 directory=5605
+    ref_2040_test.go:257: family=system.text.json mode=raw4k version=2 full-decoded=716592
+    ref_2040_test.go:276: family=system.text.json mode=raw4k version=2 sampled64-isolated-decoded=524288 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw4k version=2 body=716592 packed=131792 cumulative=718790 reusedLogical=397312 newLogical=324885 overlay=0 directory=5605
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/raw8k
+    ref_2040_test.go:257: family=system.text.json mode=raw8k version=0 full-decoded=716592
+    ref_2040_test.go:276: family=system.text.json mode=raw8k version=0 sampled64-isolated-decoded=761856 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw8k version=0 body=716592 packed=258010 cumulative=258010 reusedLogical=0 newLogical=719413 overlay=0 directory=2821
+    ref_2040_test.go:257: family=system.text.json mode=raw8k version=1 full-decoded=716600
+    ref_2040_test.go:276: family=system.text.json mode=raw8k version=1 sampled64-isolated-decoded=761856 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw8k version=1 body=716600 packed=249844 cumulative=507854 reusedLogical=32768 newLogical=686653 overlay=0 directory=2821
+    ref_2040_test.go:257: family=system.text.json mode=raw8k version=2 full-decoded=716592
+    ref_2040_test.go:276: family=system.text.json mode=raw8k version=2 sampled64-isolated-decoded=761856 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw8k version=2 body=716592 packed=119359 cumulative=627213 reusedLogical=385024 newLogical=334389 overlay=0 directory=2821
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/raw16k
+    ref_2040_test.go:257: family=system.text.json mode=raw16k version=0 full-decoded=716592
+    ref_2040_test.go:276: family=system.text.json mode=raw16k version=0 sampled64-isolated-decoded=1240880 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw16k version=0 body=716592 packed=243537 cumulative=243537 reusedLogical=0 newLogical=718006 overlay=0 directory=1414
+    ref_2040_test.go:257: family=system.text.json mode=raw16k version=1 full-decoded=716600
+    ref_2040_test.go:276: family=system.text.json mode=raw16k version=1 sampled64-isolated-decoded=1240888 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw16k version=1 body=716600 packed=241345 cumulative=484882 reusedLogical=16384 newLogical=701630 overlay=0 directory=1414
+    ref_2040_test.go:257: family=system.text.json mode=raw16k version=2 full-decoded=716592
+    ref_2040_test.go:276: family=system.text.json mode=raw16k version=2 sampled64-isolated-decoded=1240880 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=raw16k version=2 body=716592 packed=124143 cumulative=609025 reusedLogical=360448 newLogical=357558 overlay=0 directory=1414
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/mask4k
+    ref_2040_test.go:257: family=system.text.json mode=mask4k version=0 full-decoded=1122070
+    ref_2040_test.go:276: family=system.text.json mode=mask4k version=0 sampled64-isolated-decoded=826578 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask4k version=0 body=716592 packed=349365 cumulative=349365 reusedLogical=45056 newLogical=1086826 overlay=405478 directory=9812
+    ref_2040_test.go:257: family=system.text.json mode=mask4k version=1 full-decoded=1121994
+    ref_2040_test.go:276: family=system.text.json mode=mask4k version=1 sampled64-isolated-decoded=826642 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask4k version=1 body=716600 packed=300300 cumulative=649665 reusedLogical=225129 newLogical=906677 overlay=405394 directory=9812
+    ref_2040_test.go:257: family=system.text.json mode=mask4k version=2 full-decoded=1122000
+    ref_2040_test.go:276: family=system.text.json mode=mask4k version=2 sampled64-isolated-decoded=826642 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask4k version=2 body=716592 packed=137266 cumulative=786931 reusedLogical=757033 newLogical=374779 overlay=405408 directory=9812
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/mask8k
+    ref_2040_test.go:257: family=system.text.json mode=mask8k version=0 full-decoded=1122056
+    ref_2040_test.go:276: family=system.text.json mode=mask8k version=0 sampled64-isolated-decoded=1201393 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask8k version=0 body=716592 packed=314882 cumulative=314882 reusedLogical=32768 newLogical=1094213 overlay=405464 directory=4925
+    ref_2040_test.go:257: family=system.text.json mode=mask8k version=1 full-decoded=1121980
+    ref_2040_test.go:276: family=system.text.json mode=mask8k version=1 sampled64-isolated-decoded=1201279 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask8k version=1 body=716600 packed=275487 cumulative=590369 reusedLogical=197833 newLogical=929072 overlay=405380 directory=4925
+    ref_2040_test.go:257: family=system.text.json mode=mask8k version=2 full-decoded=1121986
+    ref_2040_test.go:276: family=system.text.json mode=mask8k version=2 sampled64-isolated-decoded=1201293 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask8k version=2 body=716592 packed=128182 cumulative=718551 reusedLogical=737406 newLogical=389505 overlay=405394 directory=4925
+=== RUN   TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/mask16k
+    ref_2040_test.go:257: family=system.text.json mode=mask16k version=0 full-decoded=1122048
+    ref_2040_test.go:276: family=system.text.json mode=mask16k version=0 sampled64-isolated-decoded=1956803 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask16k version=0 body=716592 packed=292707 cumulative=292707 reusedLogical=0 newLogical=1124562 overlay=405456 directory=2514
+    ref_2040_test.go:257: family=system.text.json mode=mask16k version=1 full-decoded=1121974
+    ref_2040_test.go:276: family=system.text.json mode=mask16k version=1 sampled64-isolated-decoded=1956718 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask16k version=1 body=716600 packed=263951 cumulative=556658 reusedLogical=144378 newLogical=980110 overlay=405374 directory=2514
+    ref_2040_test.go:257: family=system.text.json mode=mask16k version=2 full-decoded=1121980
+    ref_2040_test.go:276: family=system.text.json mode=mask16k version=2 sampled64-isolated-decoded=1956728 logical=262144
+    ref_2040_test.go:284: family=system.text.json mode=mask16k version=2 body=716592 packed=128318 cumulative=684976 reusedLogical=704390 newLogical=420104 overlay=405388 directory=2514
+--- PASS: TestBacklogCLRPhysicalMaskOverlay2040 (8.62s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/native (0.57s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/raw4k (0.16s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/raw8k (0.53s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/raw16k (0.54s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/mask4k (0.54s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/mask8k (0.48s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/newtonsoft.json/mask16k (0.64s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/native (0.48s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/raw4k (0.14s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/raw8k (0.79s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/raw16k (0.51s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/mask4k (0.29s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/mask8k (0.57s)
+    --- PASS: TestBacklogCLRPhysicalMaskOverlay2040/system.text.json/mask16k (0.79s)
+PASS

@@ -1,0 +1,38 @@
+=== RUN   TestBacklogNativeDexSticky2023
+    ref_2023corrected_test.go:57: actual native name=v2.3.0-classes.dex bytes=7853232 components=1732 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    ref_2023corrected_test.go:57: actual native name=v2.3.1-classes.dex bytes=7856388 components=1738 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    ref_2023corrected_test.go:57: actual native name=v2.3.2-classes.dex bytes=7857300 components=1742 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/stock
+    ref_2023corrected_test.go:224: physical records=1723 requested=1721 context=2
+    ref_2023corrected_test.go:243: family=classes.dex mode=stock version=0 groups=1721 shared=12 misses=1720 packed=3533960 cumulative=3533960 directory=55424 logical=10323682 isolated=10323682 whole-unique=10077802
+    ref_2023corrected_test.go:224: physical records=170 requested=170 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=stock version=1 groups=170 shared=1569 misses=169 packed=468567 cumulative=4002527 directory=55616 logical=10327783 isolated=10327783 whole-unique=10081903
+    ref_2023corrected_test.go:224: physical records=87 requested=87 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=stock version=2 groups=87 shared=1656 misses=86 packed=261440 cumulative=4263967 directory=55744 logical=10328984 isolated=10328984 whole-unique=10083104
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/blind4
+    ref_2023corrected_test.go:224: physical records=436 requested=436 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=blind4 version=0 groups=436 shared=0 misses=1732 packed=3219230 cumulative=3219230 directory=119479 logical=10323682 isolated=40178476 whole-unique=10139272
+    ref_2023corrected_test.go:224: physical records=418 requested=418 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=blind4 version=1 groups=418 shared=0 misses=1738 packed=3041169 cumulative=6260399 directory=119908 logical=10327783 isolated=40267944 whole-unique=10143373
+    ref_2023corrected_test.go:224: physical records=66 requested=66 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=blind4 version=2 groups=66 shared=0 misses=1742 packed=585298 cumulative=6845697 directory=120148 logical=10328984 isolated=40149834 whole-unique=10144574
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/sticky4
+    ref_2023corrected_test.go:224: physical records=436 requested=436 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=sticky4 version=0 groups=436 shared=12 misses=1720 packed=3219401 cumulative=3219401 directory=118996 logical=10323682 isolated=39575281 whole-unique=10077802
+    ref_2023corrected_test.go:224: physical records=85 requested=85 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=sticky4 version=1 groups=85 shared=1569 misses=169 packed=471481 cumulative=3690882 directory=117957 logical=10327783 isolated=38920261 whole-unique=11240721
+    ref_2023corrected_test.go:224: physical records=45 requested=45 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=sticky4 version=2 groups=45 shared=1656 misses=86 packed=275417 cumulative=3966299 directory=117726 logical=10328984 isolated=38544299 whole-unique=11548731
+=== RUN   TestBacklogNativeDexSticky2023/classes.dex/sticky8
+    ref_2023corrected_test.go:224: physical records=218 requested=218 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=sticky8 version=0 groups=218 shared=12 misses=1720 packed=3096312 cumulative=3096312 directory=119769 logical=10323682 isolated=79739911 whole-unique=10077802
+    ref_2023corrected_test.go:224: physical records=76 requested=76 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=sticky8 version=1 groups=76 shared=1569 misses=169 packed=462324 cumulative=3558636 directory=118760 logical=10327783 isolated=76186417 whole-unique=11436938
+    ref_2023corrected_test.go:224: physical records=41 requested=41 context=0
+    ref_2023corrected_test.go:243: family=classes.dex mode=sticky8 version=2 groups=41 shared=1656 misses=86 packed=267930 cumulative=3826566 directory=118517 logical=10328984 isolated=75319749 whole-unique=11682860
+--- PASS: TestBacklogNativeDexSticky2023 (21.13s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/stock (3.62s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/blind4 (5.66s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/sticky4 (3.95s)
+    --- PASS: TestBacklogNativeDexSticky2023/classes.dex/sticky8 (3.61s)
+PASS

@@ -1,0 +1,90 @@
+=== RUN   TestBacklogNativeSpliceWarmup2029
+=== RUN   TestBacklogNativeSpliceWarmup2029/tar-a
+    ref_2029_test.go:183: actual name=tar-a output=13971968 deep=19819333 children=3 pages=0 segments=7
+    ref_2029_test.go:248: kind=codec-6 pos=0 warm=false out=4096 predicted=76307 body=262144 bodycalls=1 metadata=834 metacalls=3 alloc=1023256 elapsed=2.948333ms
+    ref_2029_test.go:248: kind=codec-6 pos=0 warm=true out=4096 predicted=76307 body=262144 bodycalls=1 metadata=834 metacalls=3 alloc=752920 elapsed=2.934994ms
+    ref_2029_test.go:248: kind=codec-6 pos=1 warm=false out=4096 predicted=207379 body=262144 bodycalls=1 metadata=834 metacalls=3 alloc=2194664 elapsed=5.544235ms
+    ref_2029_test.go:248: kind=codec-6 pos=1 warm=true out=4096 predicted=207379 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=853816 elapsed=5.103148ms
+    ref_2029_test.go:248: kind=codec-6 pos=2 warm=false out=4096 predicted=141843 body=162382 bodycalls=1 metadata=834 metacalls=3 alloc=608120 elapsed=1.94654ms
+    ref_2029_test.go:248: kind=codec-6 pos=2 warm=true out=4096 predicted=141843 body=162382 bodycalls=1 metadata=0 metacalls=0 alloc=577992 elapsed=1.782021ms
+    ref_2029_test.go:248: kind=codec-7 pos=0 warm=false out=4096 predicted=76291 body=262144 bodycalls=1 metadata=18251 metacalls=3 alloc=15602128 elapsed=4.681146ms
+    ref_2029_test.go:248: kind=codec-7 pos=0 warm=true out=4096 predicted=76291 body=262144 bodycalls=1 metadata=18219 metacalls=2 alloc=15600816 elapsed=3.791527ms
+    ref_2029_test.go:248: kind=codec-7 pos=1 warm=false out=4096 predicted=2173444 body=1963691 bodycalls=2 metadata=44709 metacalls=4 alloc=30872464 elapsed=56.689337ms
+    ref_2029_test.go:248: kind=codec-7 pos=1 warm=true out=4096 predicted=2173444 body=1963691 bodycalls=2 metadata=26458 metacalls=1 alloc=25463848 elapsed=102.223714ms
+    ref_2029_test.go:248: kind=codec-7 pos=2 warm=false out=4096 predicted=2107907 body=253900 bodycalls=1 metadata=41175 metacalls=4 alloc=16981200 elapsed=11.755516ms
+    ref_2029_test.go:248: kind=codec-7 pos=2 warm=true out=4096 predicted=2107907 body=253900 bodycalls=1 metadata=22924 metacalls=1 alloc=14455064 elapsed=9.383534ms
+    ref_2029_test.go:248: kind=zip-14 pos=0 warm=false out=4096 predicted=69842 body=3782 bodycalls=1 metadata=201047 metacalls=3 alloc=2662128 elapsed=960.461µs
+    ref_2029_test.go:248: kind=zip-14 pos=0 warm=true out=4096 predicted=69842 body=3782 bodycalls=1 metadata=201015 metacalls=2 alloc=1332976 elapsed=680.387µs
+    ref_2029_test.go:248: kind=zip-14 pos=1 warm=false out=4096 predicted=200914 body=4096 bodycalls=1 metadata=201047 metacalls=3 alloc=1188320 elapsed=507.918µs
+    ref_2029_test.go:248: kind=zip-14 pos=1 warm=true out=4096 predicted=200914 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=24192 elapsed=99.43µs
+    ref_2029_test.go:248: kind=zip-14 pos=2 warm=false out=4096 predicted=135378 body=0 bodycalls=0 metadata=201047 metacalls=3 alloc=1168984 elapsed=419.133µs
+    ref_2029_test.go:248: kind=zip-14 pos=2 warm=true out=4096 predicted=135378 body=0 bodycalls=0 metadata=0 metacalls=0 alloc=4856 elapsed=10.395µs
+    ref_2029_test.go:248: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=32 metacalls=1 alloc=21456 elapsed=52.649µs
+    ref_2029_test.go:248: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=19400 elapsed=40.331µs
+    ref_2029_test.go:248: kind=copy pos=1 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=32 metacalls=1 alloc=21456 elapsed=55.644µs
+    ref_2029_test.go:248: kind=copy pos=1 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=19400 elapsed=64.507µs
+    ref_2029_test.go:248: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=32 metacalls=1 alloc=21704 elapsed=59.64µs
+    ref_2029_test.go:248: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=19648 elapsed=49.796µs
+=== RUN   TestBacklogNativeSpliceWarmup2029/tar-b
+    ref_2029_test.go:183: actual name=tar-b output=13942784 deep=19790149 children=3 pages=0 segments=7
+    ref_2029_test.go:248: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=31 metacalls=1 alloc=293584 elapsed=134.683µs
+    ref_2029_test.go:248: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=31 metacalls=1 alloc=22656 elapsed=87.262µs
+    ref_2029_test.go:248: kind=copy pos=1 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=31 metacalls=1 alloc=23248 elapsed=94.592µs
+    ref_2029_test.go:248: kind=copy pos=1 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=19400 elapsed=226.632µs
+    ref_2029_test.go:248: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=31 metacalls=1 alloc=23248 elapsed=108.934µs
+    ref_2029_test.go:248: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=19400 elapsed=84.548µs
+    ref_2029_test.go:248: kind=zip-14 pos=0 warm=false out=4096 predicted=69842 body=3782 bodycalls=1 metadata=201046 metacalls=3 alloc=1607384 elapsed=986.41µs
+    ref_2029_test.go:248: kind=zip-14 pos=0 warm=true out=4096 predicted=69842 body=3782 bodycalls=1 metadata=0 metacalls=0 alloc=170608 elapsed=183.107µs
+    ref_2029_test.go:248: kind=zip-14 pos=1 warm=false out=4096 predicted=200914 body=4096 bodycalls=1 metadata=201046 metacalls=3 alloc=1190632 elapsed=561.979µs
+    ref_2029_test.go:248: kind=zip-14 pos=1 warm=true out=4096 predicted=200914 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=24192 elapsed=74.432µs
+    ref_2029_test.go:248: kind=zip-14 pos=2 warm=false out=4096 predicted=135378 body=0 bodycalls=0 metadata=201046 metacalls=3 alloc=1171296 elapsed=428.397µs
+    ref_2029_test.go:248: kind=zip-14 pos=2 warm=true out=4096 predicted=135378 body=0 bodycalls=0 metadata=0 metacalls=0 alloc=4856 elapsed=10.686µs
+    ref_2029_test.go:248: kind=codec-7 pos=0 warm=false out=4096 predicted=76291 body=262144 bodycalls=1 metadata=18250 metacalls=3 alloc=15604440 elapsed=7.863939ms
+    ref_2029_test.go:248: kind=codec-7 pos=0 warm=true out=4096 predicted=76291 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=14386768 elapsed=2.308177ms
+    ref_2029_test.go:248: kind=codec-7 pos=1 warm=false out=4096 predicted=2173444 body=1963691 bodycalls=2 metadata=44708 metacalls=4 alloc=30875024 elapsed=85.123298ms
+    ref_2029_test.go:248: kind=codec-7 pos=1 warm=true out=4096 predicted=2173444 body=1963691 bodycalls=2 metadata=26458 metacalls=1 alloc=25463848 elapsed=50.852683ms
+    ref_2029_test.go:248: kind=codec-7 pos=2 warm=false out=4096 predicted=2107907 body=253900 bodycalls=1 metadata=41174 metacalls=4 alloc=16982952 elapsed=18.941641ms
+    ref_2029_test.go:248: kind=codec-7 pos=2 warm=true out=4096 predicted=2107907 body=253900 bodycalls=1 metadata=22924 metacalls=1 alloc=14455064 elapsed=13.092786ms
+    ref_2029_test.go:248: kind=codec-6 pos=0 warm=false out=4096 predicted=76307 body=262144 bodycalls=1 metadata=833 metacalls=3 alloc=755552 elapsed=4.12458ms
+    ref_2029_test.go:248: kind=codec-6 pos=0 warm=true out=4096 predicted=76307 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=722792 elapsed=2.789695ms
+    ref_2029_test.go:248: kind=codec-6 pos=1 warm=false out=4096 predicted=207379 body=262144 bodycalls=1 metadata=833 metacalls=3 alloc=886240 elapsed=7.131973ms
+    ref_2029_test.go:248: kind=codec-6 pos=1 warm=true out=4096 predicted=207379 body=262144 bodycalls=1 metadata=0 metacalls=0 alloc=853816 elapsed=4.833201ms
+    ref_2029_test.go:248: kind=codec-6 pos=2 warm=false out=4096 predicted=141843 body=162382 bodycalls=1 metadata=833 metacalls=3 alloc=611592 elapsed=2.790104ms
+    ref_2029_test.go:248: kind=codec-6 pos=2 warm=true out=4096 predicted=141843 body=162382 bodycalls=1 metadata=0 metacalls=0 alloc=578072 elapsed=1.669141ms
+=== RUN   TestBacklogNativeSpliceWarmup2029//tmp/zs-resume/studies/1933/data/mixed-v2.parquet
+    ref_2029_test.go:183: actual name=/tmp/zs-resume/studies/1933/data/mixed-v2.parquet output=156009 deep=465333 children=0 pages=64 segments=129
+    ref_2029_test.go:248: kind=page pos=0 warm=false out=4096 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=919464 elapsed=477.632µs
+    ref_2029_test.go:248: kind=page pos=0 warm=true out=4096 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=648536 elapsed=387.315µs
+    ref_2029_test.go:248: kind=page pos=1 warm=false out=2109 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=647336 elapsed=431.933µs
+    ref_2029_test.go:248: kind=page pos=1 warm=true out=2109 predicted=8192 body=8192 bodycalls=1 metadata=0 metacalls=0 alloc=244088 elapsed=226.723µs
+    ref_2029_test.go:248: kind=page pos=2 warm=false out=4096 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=649128 elapsed=365.131µs
+    ref_2029_test.go:248: kind=page pos=2 warm=true out=4096 predicted=8192 body=8192 bodycalls=1 metadata=0 metacalls=0 alloc=245880 elapsed=262.857µs
+    ref_2029_test.go:248: kind=page pos=0 warm=false out=4096 predicted=20317 body=20317 bodycalls=1 metadata=111041 metacalls=2 alloc=961528 elapsed=913.96µs
+    ref_2029_test.go:248: kind=page pos=0 warm=true out=4096 predicted=20317 body=20317 bodycalls=1 metadata=0 metacalls=0 alloc=558016 elapsed=643.542µs
+    ref_2029_test.go:248: kind=page pos=1 warm=false out=4096 predicted=20317 body=20317 bodycalls=1 metadata=111041 metacalls=2 alloc=1231600 elapsed=649.161µs
+    ref_2029_test.go:248: kind=page pos=1 warm=true out=4096 predicted=20317 body=20317 bodycalls=1 metadata=0 metacalls=0 alloc=558016 elapsed=600.918µs
+    ref_2029_test.go:248: kind=page pos=2 warm=false out=4096 predicted=20317 body=20317 bodycalls=1 metadata=111041 metacalls=2 alloc=961264 elapsed=672.365µs
+    ref_2029_test.go:248: kind=page pos=2 warm=true out=4096 predicted=20317 body=20317 bodycalls=1 metadata=0 metacalls=0 alloc=558016 elapsed=457.381µs
+    ref_2029_test.go:248: kind=page pos=0 warm=false out=4096 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=652424 elapsed=421.647µs
+    ref_2029_test.go:248: kind=page pos=0 warm=true out=4096 predicted=8192 body=8192 bodycalls=1 metadata=0 metacalls=0 alloc=249176 elapsed=234.084µs
+    ref_2029_test.go:248: kind=page pos=1 warm=false out=2077 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=650632 elapsed=336.318µs
+    ref_2029_test.go:248: kind=page pos=1 warm=true out=2077 predicted=8192 body=8192 bodycalls=1 metadata=0 metacalls=0 alloc=247384 elapsed=311.941µs
+    ref_2029_test.go:248: kind=page pos=2 warm=false out=4096 predicted=8192 body=8192 bodycalls=1 metadata=111041 metacalls=2 alloc=652424 elapsed=359.924µs
+    ref_2029_test.go:248: kind=page pos=2 warm=true out=4096 predicted=8192 body=8192 bodycalls=1 metadata=0 metacalls=0 alloc=249176 elapsed=219.162µs
+    ref_2029_test.go:248: kind=copy pos=0 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=111041 metacalls=2 alloc=412728 elapsed=166.712µs
+    ref_2029_test.go:248: kind=copy pos=0 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=9480 elapsed=23.706µs
+    ref_2029_test.go:248: kind=copy pos=1 warm=false out=2208 predicted=2208 body=2208 bodycalls=1 metadata=111041 metacalls=2 alloc=409144 elapsed=151.228µs
+    ref_2029_test.go:248: kind=copy pos=1 warm=true out=2208 predicted=2208 body=2208 bodycalls=1 metadata=0 metacalls=0 alloc=5896 elapsed=21.803µs
+    ref_2029_test.go:248: kind=copy pos=2 warm=false out=4096 predicted=4096 body=4096 bodycalls=1 metadata=111041 metacalls=2 alloc=412728 elapsed=144.138µs
+    ref_2029_test.go:248: kind=copy pos=2 warm=true out=4096 predicted=4096 body=4096 bodycalls=1 metadata=0 metacalls=0 alloc=9480 elapsed=23.165µs
+=== RUN   TestBacklogNativeSpliceWarmup2029//tmp/zs-resume/studies/1933/data/null-v1.parquet
+    ref_2029_test.go:122: actual splice refused /tmp/zs-resume/studies/1933/data/null-v1.parquet: representation: unsupported version or kind: no decodable unit
+=== RUN   TestBacklogNativeSpliceWarmup2029//tmp/zs-resume/studies/1988/data/near-raw.sst
+    ref_2029_test.go:122: actual splice refused /tmp/zs-resume/studies/1988/data/near-raw.sst: representation: unsupported version or kind: no decodable unit
+--- PASS: TestBacklogNativeSpliceWarmup2029 (10.94s)
+    --- PASS: TestBacklogNativeSpliceWarmup2029/tar-a (5.30s)
+    --- PASS: TestBacklogNativeSpliceWarmup2029/tar-b (5.16s)
+    --- PASS: TestBacklogNativeSpliceWarmup2029//tmp/zs-resume/studies/1933/data/mixed-v2.parquet (0.11s)
+    --- PASS: TestBacklogNativeSpliceWarmup2029//tmp/zs-resume/studies/1933/data/null-v1.parquet (0.00s)
+    --- PASS: TestBacklogNativeSpliceWarmup2029//tmp/zs-resume/studies/1988/data/near-raw.sst (0.06s)
+PASS
