@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeCFrameCuts2506
+=== RUN   TestBacklogNativeCFrameCuts2506/map
+    regression_test.go:141: actual map stock=77/77 native=106/106 unmatched=286059 -> 109402
+=== RUN   TestBacklogNativeCFrameCuts2506/point
+    regression_test.go:141: actual point stock=75/76 native=189/189 unmatched=267948 -> 71193
+=== RUN   TestBacklogNativeCFrameCuts2506/lz4
+    regression_test.go:141: actual lz4 stock=106/107 native=143/143 unmatched=372652 -> 169873
+    regression_test.go:177: actual multipart reopened canonical=143
+=== RUN   TestBacklogNativeCFrameCuts2506/fashion-bitshuffle
+    regression_test.go:141: actual fashion-bitshuffle stock=87/86 native=159/159 unmatched=150336 -> 58825
+=== RUN   TestBacklogNativeCFrameCuts2506/fashion-edge
+    regression_test.go:141: actual fashion-edge stock=75/75 native=245/246 unmatched=245630 -> 51540
+=== RUN   TestBacklogNativeCFrameCuts2506/sift-bitshuffle
+    regression_test.go:141: actual sift-bitshuffle stock=26/26 native=86/86 unmatched=56599 -> 47406
+=== RUN   TestBacklogNativeCFrameCuts2506/sift-edge
+    regression_test.go:141: actual sift-edge stock=47/47 native=170/170 unmatched=136646 -> 64353
+=== RUN   TestBacklogNativeCFrameCuts2506/fashion-blosclz-multiedit
+    regression_test.go:141: actual fashion-blosclz-multiedit stock=76/76 native=205/206 unmatched=290935 -> 125975
+=== RUN   TestBacklogNativeCFrameCuts2506/sift-zlib-multiedit
+    regression_test.go:141: actual sift-zlib-multiedit stock=25/25 native=69/70 unmatched=140064 -> 80644
+--- PASS: TestBacklogNativeCFrameCuts2506 (1.32s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/map (0.15s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/point (0.14s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/lz4 (0.24s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/fashion-bitshuffle (0.13s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/fashion-edge (0.15s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/sift-bitshuffle (0.06s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/sift-edge (0.10s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/fashion-blosclz-multiedit (0.13s)
+    --- PASS: TestBacklogNativeCFrameCuts2506/sift-zlib-multiedit (0.06s)
+PASS

@@ -1,0 +1,143 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -900,7 +900,8 @@
+ 	pqStart = iota // expect PAR1 at 0
+ 	pqOn           // walking
+ 	pqDone
+-	pqSeek // looking for a header from next on
++	pqSeek   // looking for a header from next on
++	pqCFrame // following physical chunks in a contiguous Blosc2 frame
+ )
+ 
+ // pqCut is a place where a chunk ends if it is at least least bytes long there.
+@@ -919,6 +920,8 @@
+ 	col, rows int64             // values in the pages since the last column start, and between the two starts before (0: unknown)
+ 	enc       int64             // encoding of the last data page
+ 	places    []pqCut           // ascending; those a chunk went past are dropped
++	cfEnd     int64             // physical data end
++	cfSeen    bool              // the header cut has been discovered
+ 	cuts      int64             // format cuts made
+ 	keep      bool              // note each format cut in at
+ 	at        []int64
+@@ -951,7 +954,7 @@
+ 
+ // feed walks on over the stream's next bytes. It keeps a copy of those it needs again: little more than cdcPQHeaderMax.
+ func (w *pqWalk) feed(p []byte) {
+-	if w.off() || w.state == pqOn && w.next >= w.pos+int64(len(p)) {
++	if w.off() || (w.state == pqOn || w.state == pqCFrame) && w.next >= w.pos+int64(len(p)) {
+ 		w.pos += int64(len(p))
+ 		return
+ 	}
+@@ -987,6 +990,21 @@
+ 				wait()
+ 				return
+ 			}
++			// CFrame cuts are physical hints only, not a claim about the
++			// logical index, codec or complete validity of the producer file.
++			if len(hdr) >= 4 && string(hdr[:4]) == "\x9e\xa8b2" {
++				if len(hdr) < 47 && !eof {
++					wait()
++					return
++				}
++				h, end, ok := cframePhysicalStart(hdr)
++				if !ok {
++					w.state = pqDone
++					return
++				}
++				w.state, w.next, w.cfEnd = pqCFrame, h, end
++				continue
++			}
+ 			if len(hdr) < 4 || string(hdr[:4]) != "PAR1" {
+ 				w.state = pqDone
+ 				return
+@@ -995,6 +1013,51 @@
+ 			// as it does wherever it stands in another file.
+ 			w.state, w.next, w.afterMeta = pqOn, 4, true
+ 			continue
++		case pqCFrame:
++			if len(hdr) < 32 && !eof {
++				wait()
++				return
++			}
++			n, ok := cframePhysicalChunk(hdr, w.cfEnd-w.next)
++			if !ok {
++				w.state = pqDone
++				return
++			}
++			// The producer may remove/reinsert a changed physical chunk, shifting
++			// every subsequent ordinal. Sample stable encoded component content
++			// instead of ordinal or accumulated size. Large components are cut
++			// directly; smaller ones get a proportional deterministic chance
++			// against twice the CDC minimum, leaving room under limit's budget.
++			const target = 2 * cdcMinChunkSize
++			prefix := min(n, int64(64))
++			if int64(len(hdr)) < prefix {
++				if !eof {
++					wait()
++					return
++				}
++				w.state = pqDone
++				return
++			}
++			if !w.cfSeen {
++				w.places = append(w.places, pqCut{w.next, 1})
++				w.cfSeen = true
++			} else {
++				selected := n >= target
++				if !selected && n >= cdcFormatMinSegment {
++					h := sha256.Sum256(hdr[:prefix])
++					selected = int64(binary.LittleEndian.Uint32(h[:4])%target) < n
++				}
++				if selected {
++					w.places = append(w.places, pqCut{w.next, cdcFormatMinSegment})
++				}
++			}
++			w.next += n
++			if w.next == w.cfEnd {
++				w.places = append(w.places, pqCut{w.next, cdcFormatMinSegment})
++				w.state = pqDone
++				return
++			}
++			continue
+ 		case pqSeek:
+ 			i := pqHeaderLike(hdr)
+ 			if w.next += int64(i); w.next > cdcPQSeekMax {
+@@ -1054,6 +1117,29 @@
+ 	}
+ }
+ 
++// cframePhysicalStart recognizes the producer's regular contiguous frame
++// header only. The declared size is a routing bound, never authority over
++// the actual input length. Small files remain ordinary CDC.
++func cframePhysicalStart(h []byte) (int64, int64, bool) {
++	if len(h) < 47 || h[0] != 0x9e || h[1] != 0xa8 || string(h[2:10]) != "b2frame\x00" || h[10] != 0xd2 || h[15] != 0xcf || h[24] != 0xa4 || h[25] != 0x12 || h[26] != 0 || h[29] != 0xd3 || h[38] != 0xd3 {
++		return 0, 0, false
++	}
++	start := uint64(binary.BigEndian.Uint32(h[11:15]))
++	total, data := binary.BigEndian.Uint64(h[16:24]), binary.BigEndian.Uint64(h[39:47])
++	if start < 87 || total > math.MaxInt64 || start > total || data < cdcMinChunkSize || data > total-start || total-start-data < 55 {
++		return 0, 0, false
++	}
++	return int64(start), int64(start + data), true
++}
++
++func cframePhysicalChunk(h []byte, remaining int64) (int64, bool) {
++	if len(h) < 32 || h[0] != 5 || h[2]&5 != 5 || h[31]&8 != 0 || binary.LittleEndian.Uint32(h[4:8]) == 0 {
++		return 0, false
++	}
++	n := int64(binary.LittleEndian.Uint32(h[12:16]))
++	return n, n >= 32 && n <= remaining
++}
++
+ // pqHeaderLike returns the first offset in b at which a PageHeader of a data or
+ // dictionary page may start (its type, and the tag of the field after it), as far
+ // as b tells.
+@@ -159262,7 +159348,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "6c759abbbb00b823d483e38930a5fa2e1159cdcdea0d3dba1b3c893ca9a80697"
+ 
+ // END rgProducerSource
+ 
