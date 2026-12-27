@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151917,7 +151917,7 @@
+ 		defer stop()
+ 		pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: *order, MaxDepth: *depth, MaxBases: *bases, MinSaving: *saving, Candidates: *cands, Bucket: *bucket, Prefix: *prefix,
+ 			AllowRep: !*noRep, AllowDelta: !*noDelta, HardCodecs: *hard, Workers: *workers, Apply: *apply, SegmentKiB: *segmentKiB, ReserveFreeBytes: *reserveMiB << 20,
+-			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
++			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, ExplicitNoGenericForms: *noRep && *noDelta, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
+ 			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets, WorkBudget: *workMiB << 20,
+ 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
+ 			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement, CohortExchange: *cohortExchange}
+@@ -152136,8 +152136,9 @@
+ 	yield      func()     // DF27: called before each unit of fresh analysis (scheduled slices yield to S3 requests)
+ 	// DF125, scheduled slices: lean leaves out what only a report reads (the CDC, current and local-rule states);
+ 	// analyze returns once a work budget cut the analysis short, without solving or publishing the partial plan.
+-	lean, analyze bool
+-	drafts        *rgPlanDrafts
++	lean, analyze          bool
++	drafts                 *rgPlanDrafts
++	ExplicitNoGenericForms bool `json:"explicit_no_generic_forms,omitempty"` // both generic form disables were explicitly requested
+ }
+ 
+ // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
+@@ -152171,7 +152172,9 @@
+ 			p.MaxDepth = pr.depth
+ 		}
+ 	}
+-	if !p.AllowDelta && !p.AllowRep {
++	if p.ExplicitNoGenericForms {
++		p.AllowDelta, p.AllowRep = false, false
++	} else if !p.AllowDelta && !p.AllowRep {
+ 		p.AllowDelta = true
+ 	}
+ 	p.AuthPolicy = p.AuthPolicy.norm()
+@@ -159239,20 +159242,20 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+-	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
++	'C': "5a10be92810b82601181b2febb7127e04db69f0ccd229ec390eca7bc927433a1",
++	'D': "023aa16dc33aaef40b7937678fa668c4134373e7914ee0338164b70f493cd9a6",
++	'E': "023aa16dc33aaef40b7937678fa668c4134373e7914ee0338164b70f493cd9a6",
+ 	'F': "",
+ 	'G': "",
+-	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "dec1f65a010f104e8460a6095a19955ad78da11a3c2e4cda8685c8719a0da9f8",
++	'H': "49ceca7fcdf28652253e81142f298696a10d0bae2c80986f85004064b0d87b9d",
++	'J': "5d606c906c8552d97e85715f2dd2b3b77ee300ca170aa8c63ed804381deef512",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+-	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
++	'O': "781f439c4771703431a9a8bb04158b1d183264b75d07fdf448af34b93183f9af",
++	'P': "781f439c4771703431a9a8bb04158b1d183264b75d07fdf448af34b93183f9af",
++	'R': "efa98c87cc88451101d10a3a3b7c8234ccc55bf7ade31824d914096b289cbd24",
++	'S': "75e2f89eada4c58dc1c6f4ce359ffe36c1f8818f82e6bdcb59e32153d382a674",
+ 	'Z': "",
+ }
+ 
+@@ -159262,7 +159265,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "3313ba9ee16c905be7afd725ad2444e13f5cdf305250d4a9ad8007b0f8d7cacd"
+ 
+ // END rgProducerSource
+ 
