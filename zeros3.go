@@ -218649,12 +218649,21 @@ func (t *CheckpointTensor) box(from, to []int64) (b ckBox, err error) {
 	return b, nil
 }
 
+// openFile opens a file of the group, in the generation or on the host.
+func (c *CheckpointReader) openFile(name string) (ckFileReader, error) {
+	if c.files != nil {
+		return c.files.open(name)
+	}
+	f, err := c.r.Open(name)
+	return ckTreeFile{f}, err
+}
+
 // readSeg returns the bytes of a segment. in is scratch.
 func (c *CheckpointReader) readSeg(g *ckSeg, in *[]byte) ([]byte, error) {
 	buf := pieceBuf(g.bytes())
 	p, o := g.period(), int64(0)
 	for _, l := range g.lanes {
-		f, err := c.files.open(l.part.file)
+		f, err := c.openFile(l.part.file)
 		if err != nil {
 			return nil, err
 		}
