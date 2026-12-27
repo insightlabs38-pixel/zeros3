@@ -1,0 +1,59 @@
+=== RUN   TestBacklogBoundedTarRetention2094
+=== RUN   TestBacklogBoundedTarRetention2094/real-sorted
+    regression_test.go:142: actual real-sorted pair=0 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=54841000 wall=45471549 alloc=37532928
+    regression_test.go:142: actual real-sorted pair=0 mode=1 logical=16527360 read-bytes=16527360 calls=800 cpu=30850000 wall=29968858 alloc=129832
+    regression_test.go:142: actual real-sorted pair=0 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=30502000 wall=29228756 alloc=993936
+    regression_test.go:142: actual real-sorted pair=1 mode=1 logical=16527360 read-bytes=16527360 calls=800 cpu=31053000 wall=30747163 alloc=138256
+    regression_test.go:142: actual real-sorted pair=1 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=26919000 wall=26666462 alloc=994032
+    regression_test.go:142: actual real-sorted pair=1 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=52271000 wall=43220676 alloc=37619504
+    regression_test.go:142: actual real-sorted pair=2 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=28324000 wall=26719768 alloc=1031024
+    regression_test.go:142: actual real-sorted pair=2 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=47154000 wall=38811559 alloc=37346040
+    regression_test.go:142: actual real-sorted pair=2 mode=1 logical=16527360 read-bytes=16527360 calls=800 cpu=29320000 wall=28011673 alloc=138208
+    regression_test.go:142: actual real-sorted pair=3 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=51430000 wall=41822059 alloc=37483032
+    regression_test.go:142: actual real-sorted pair=3 mode=1 logical=16527360 read-bytes=16527360 calls=800 cpu=29653000 wall=27922844 alloc=129832
+    regression_test.go:142: actual real-sorted pair=3 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=28605000 wall=28386032 alloc=1039400
+=== RUN   TestBacklogBoundedTarRetention2094/real-reordered
+    regression_test.go:142: actual real-reordered pair=0 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=77122000 wall=64112389 alloc=37520160
+    regression_test.go:142: actual real-reordered pair=0 mode=1 logical=16527360 read-bytes=32960395 calls=1382 cpu=38140000 wall=37279857 alloc=99352
+    regression_test.go:142: actual real-reordered pair=0 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=38633000 wall=38246757 alloc=999752
+    regression_test.go:142: actual real-reordered pair=1 mode=1 logical=16527360 read-bytes=32960395 calls=1382 cpu=42328000 wall=41723565 alloc=144800
+    regression_test.go:142: actual real-reordered pair=1 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=35725000 wall=34978381 alloc=999800
+    regression_test.go:142: actual real-reordered pair=1 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=54100000 wall=44002994 alloc=37711056
+    regression_test.go:142: actual real-reordered pair=2 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=45144000 wall=46924327 alloc=954304
+    regression_test.go:142: actual real-reordered pair=2 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=68919000 wall=58953016 alloc=37554168
+    regression_test.go:142: actual real-reordered pair=2 mode=1 logical=16527360 read-bytes=32960395 calls=1382 cpu=50150000 wall=49104255 alloc=99352
+    regression_test.go:142: actual real-reordered pair=3 mode=0 logical=16527360 read-bytes=16527360 calls=1512 cpu=50916000 wall=40146278 alloc=37627536
+    regression_test.go:142: actual real-reordered pair=3 mode=1 logical=16527360 read-bytes=32960395 calls=1382 cpu=40252000 wall=39756396 alloc=99480
+    regression_test.go:142: actual real-reordered pair=3 mode=2 logical=16527360 read-bytes=16527360 calls=334 cpu=38283000 wall=37711888 alloc=954304
+=== RUN   TestBacklogBoundedTarRetention2094/large-partial-false
+    regression_test.go:142: actual large-partial-false pair=0 mode=0 logical=33556480 read-bytes=33556480 calls=58 cpu=108950000 wall=89979008 alloc=72552256
+    regression_test.go:142: actual large-partial-false pair=0 mode=1 logical=33556480 read-bytes=67110912 calls=3588 cpu=76885000 wall=74938054 alloc=81152
+    regression_test.go:142: actual large-partial-false pair=0 mode=2 logical=33556480 read-bytes=67110912 calls=3588 cpu=75384000 wall=73538210 alloc=35704
+    regression_test.go:142: actual large-partial-false pair=1 mode=1 logical=33556480 read-bytes=67110912 calls=3588 cpu=99785000 wall=96906870 alloc=35704
+    regression_test.go:142: actual large-partial-false pair=1 mode=2 logical=33556480 read-bytes=67110912 calls=3588 cpu=88717000 wall=85982319 alloc=44112
+    regression_test.go:142: actual large-partial-false pair=1 mode=0 logical=33556480 read-bytes=33556480 calls=58 cpu=1116431000 wall=1007041087 alloc=72515408
+    regression_test.go:142: actual large-partial-false pair=2 mode=2 logical=33556480 read-bytes=67110912 calls=3588 cpu=208574000 wall=200046253 alloc=72744
+    regression_test.go:142: actual large-partial-false pair=2 mode=0 logical=33556480 read-bytes=33556480 calls=58 cpu=170622000 wall=133125167 alloc=72544040
+    regression_test.go:142: actual large-partial-false pair=2 mode=1 logical=33556480 read-bytes=67110912 calls=3588 cpu=79130000 wall=77576368 alloc=81152
+    regression_test.go:142: actual large-partial-false pair=3 mode=0 logical=33556480 read-bytes=33556480 calls=58 cpu=105539000 wall=80448013 alloc=72498784
+    regression_test.go:142: actual large-partial-false pair=3 mode=1 logical=33556480 read-bytes=67110912 calls=3588 cpu=74908000 wall=72269584 alloc=72952
+    regression_test.go:142: actual large-partial-false pair=3 mode=2 logical=33556480 read-bytes=67110912 calls=3588 cpu=75369000 wall=73922570 alloc=72744
+=== RUN   TestBacklogBoundedTarRetention2094/large-partial-true
+    regression_test.go:142: actual large-partial-true pair=0 mode=0 logical=16910336 read-bytes=16910336 calls=46 cpu=45853000 wall=36167118 alloc=36575720
+    regression_test.go:142: actual large-partial-true pair=0 mode=1 logical=16910336 read-bytes=33818624 calls=1048 cpu=42941000 wall=41719419 alloc=126616
+    regression_test.go:142: actual large-partial-true pair=0 mode=2 logical=16910336 read-bytes=33687552 calls=1029 cpu=48302000 wall=45664852 alloc=166752
+    regression_test.go:142: actual large-partial-true pair=1 mode=1 logical=16910336 read-bytes=33818624 calls=1048 cpu=50946000 wall=49737571 alloc=81152
+    regression_test.go:142: actual large-partial-true pair=1 mode=2 logical=16910336 read-bytes=33687552 calls=1029 cpu=40433000 wall=38366237 alloc=166752
+    regression_test.go:142: actual large-partial-true pair=1 mode=0 logical=16910336 read-bytes=16910336 calls=46 cpu=132212000 wall=77750035 alloc=36575720
+    regression_test.go:142: actual large-partial-true pair=2 mode=2 logical=16910336 read-bytes=33687552 calls=1029 cpu=37808000 wall=36584637 alloc=166752
+    regression_test.go:142: actual large-partial-true pair=2 mode=0 logical=16910336 read-bytes=16910336 calls=46 cpu=86348000 wall=61224940 alloc=36620960
+    regression_test.go:142: actual large-partial-true pair=2 mode=1 logical=16910336 read-bytes=33818624 calls=1048 cpu=73472000 wall=67423324 alloc=43920
+    regression_test.go:142: actual large-partial-true pair=3 mode=0 logical=16910336 read-bytes=16910336 calls=46 cpu=50667000 wall=40036724 alloc=36612760
+    regression_test.go:142: actual large-partial-true pair=3 mode=1 logical=16910336 read-bytes=33818624 calls=1048 cpu=45607000 wall=43411375 alloc=35704
+    regression_test.go:142: actual large-partial-true pair=3 mode=2 logical=16910336 read-bytes=33687552 calls=1029 cpu=53999000 wall=51873801 alloc=212200
+--- PASS: TestBacklogBoundedTarRetention2094 (3.71s)
+    --- PASS: TestBacklogBoundedTarRetention2094/real-sorted (0.41s)
+    --- PASS: TestBacklogBoundedTarRetention2094/real-reordered (0.54s)
+    --- PASS: TestBacklogBoundedTarRetention2094/large-partial-false (2.12s)
+    --- PASS: TestBacklogBoundedTarRetention2094/large-partial-true (0.61s)
+PASS
