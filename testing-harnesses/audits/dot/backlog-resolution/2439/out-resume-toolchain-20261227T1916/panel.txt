@@ -1,0 +1,8 @@
+=== RUN   TestBacklogCertifiedWorkspaceHolderEpoch2439
+    regression_test.go:116: roots_initial=1025 retired=256 rep=0 arm=0 wall=2.110153833s exact_retained=true
+    regression_test.go:116: roots_initial=1025 retired=256 rep=0 arm=1 wall=295.091735ms exact_retained=true
+    regression_test.go:116: roots_initial=1025 retired=256 rep=1 arm=1 wall=315.618569ms exact_retained=true
+    regression_test.go:116: roots_initial=1025 retired=256 rep=1 arm=0 wall=1.942129589s exact_retained=true
+    regression_test.go:163: actual capsule during certified scan refused deletion; removed holder permits legitimate retirement
+--- PASS: TestBacklogCertifiedWorkspaceHolderEpoch2439 (10.59s)
+PASS

@@ -5390,3 +5390,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 22:20 UTC: e5db2645 verified8 paths2498 real native range reference source. Native2491 all0 finalc6ebe17b #546 pending verification, count545 until verified. 2492 delayed recall reference next, others serialized. No cumulative.
 
 2026-12-27 22:24 UTC: 87082ab0 verified21 paths #546 exact owner name comparison; count546. Native2439 corrected-toolchain normal0 actual 1025 roots/256 retired stock2.110/1.942s vs candidate.295/.316s, actual holder publication fence refusing removal, race underway. Native2499 exact ordinary owner metadata inventory candidate source/driver2255 queued, no full-store cut claim. User/Activity22:17 count545. No cumulative.
+
+2026-12-27 22:26 UTC: be03ed11 verified7 paths2499 owner inventory source. Native2439 corrected all0 finalf98881ee #547 pending verification, actual normal6.1–7.2x local paired removal and publication fence. Reference2492 exact global delayed recall0, one bootstrap per set and804 rebuilt slices; native parent candidate next. Reference2500 shared base source/driver2300 queued. Count546 until verified. No cumulative.

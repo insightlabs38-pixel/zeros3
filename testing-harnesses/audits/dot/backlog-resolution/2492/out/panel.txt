@@ -1,0 +1,7 @@
+=== RUN   TestBacklogDependencyRecall2492
+    regression_test.go:277: stage set=057de3a41660a51dc0d369eca0edd0abe9b124e64d83362224abd9355c4f68d4 archive=720a5218bd98dbd08fd36b8c751f0ed036224185d89e7703aa2a8d3e0ea72f7d first=waiting needed=208896 staged=209408 rebuiltSlices=22 originalArchiveBytes=246272
+    regression_test.go:277: stage set=25e6102b789e2e5e4ef9141d436cab88f575c9327342ccafbdd29cd7c16220fd archive=d73f6edd506c39692dc4f1e1d4be1f17d1a3eec5926e9c8cc3b8db4e3237297d first=waiting needed=6295552 staged=6296064 rebuiltSlices=765 originalArchiveBytes=6332928
+    regression_test.go:277: stage set=411c864b7e3053b564911db547b31111dba5379bd8b70ed92c31303043d17904 archive=bba4cc2a173bdb0eea7ecd0cb10149a173287840a5d902115f3e9bea099da70e first=waiting needed=172032 staged=174592 rebuiltSlices=17 originalArchiveBytes=211456
+    regression_test.go:320: global exact delayed recall bootstrapOnly=true sets=3 waiting=3 needed=6676480 staged=6680064 rebuilt=804 combinedArchiveBytes=6790656 completeNativeRecipient=true
+--- PASS: TestBacklogDependencyRecall2492 (0.78s)
+PASS
