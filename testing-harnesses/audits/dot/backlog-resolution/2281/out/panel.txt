@@ -1,0 +1,12 @@
+=== RUN   TestBacklogLogDriveBoundedTail2281
+    regression_test.go:115: actual independently verified prefix entries=4096 digest=1ba4b68831a58f49bde42d1cbe569af2f7d92659ac04aa20e8fdaf5ba04aa96a listbytes=906968 calls=6
+    regression_test.go:160: wave=0 phase=0 head=4107 full_entries=4191 tail_entries=95 full_wire=927963 tail_wire=21757 full_calls=6 tail_calls=3 full_wall=43.466943ms tail_wall=2.732578ms
+    regression_test.go:160: wave=0 phase=1 head=4192 full_entries=4192 tail_entries=96 full_wire=928184 tail_wire=21978 full_calls=6 tail_calls=3 full_wall=48.134636ms tail_wall=2.050372ms
+    regression_test.go:160: wave=1 phase=0 head=4220 full_entries=4287 tail_entries=95 full_wire=949179 tail_wire=21757 full_calls=6 tail_calls=3 full_wall=38.216758ms tail_wall=2.123803ms
+    regression_test.go:160: wave=1 phase=1 head=4288 full_entries=4288 tail_entries=96 full_wire=949400 tail_wire=21978 full_calls=6 tail_calls=3 full_wall=44.31657ms tail_wall=1.838477ms
+    regression_test.go:160: wave=2 phase=0 head=4333 full_entries=4383 tail_entries=95 full_wire=970395 tail_wire=21757 full_calls=6 tail_calls=3 full_wall=59.518873ms tail_wall=2.175956ms
+    regression_test.go:160: wave=2 phase=1 head=4384 full_entries=4384 tail_entries=96 full_wire=970616 tail_wire=21978 full_calls=6 tail_calls=3 full_wall=68.445329ms tail_wall=2.852748ms
+    regression_test.go:160: wave=3 phase=0 head=4446 full_entries=4479 tail_entries=95 full_wire=991611 tail_wire=21757 full_calls=6 tail_calls=3 full_wall=60.729445ms tail_wall=2.984072ms
+    regression_test.go:160: wave=3 phase=1 head=4480 full_entries=4480 tail_entries=96 full_wire=991832 tail_wire=21978 full_calls=6 tail_calls=3 full_wall=43.003708ms tail_wall=4.133022ms
+--- PASS: TestBacklogLogDriveBoundedTail2281 (10.46s)
+PASS
