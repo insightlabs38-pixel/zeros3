@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeOCISpoolDiffID2268
+    regression_test.go:164: actual application/vnd.oci.image.layer.v1.tar+gzip arm=0 total_alloc=31151888 sampled_heap_delta=19914064 decode=59.350006ms exact decoded SHA
+    regression_test.go:164: actual application/vnd.oci.image.layer.v1.tar+gzip arm=1 total_alloc=6788360 sampled_heap_delta=3844192 decode=72.654811ms exact decoded SHA
+    regression_test.go:164: actual application/vnd.oci.image.layer.v1.tar+zstd arm=0 total_alloc=990661136 sampled_heap_delta=36019592 decode=498.956867ms exact decoded SHA
+    regression_test.go:164: actual application/vnd.oci.image.layer.v1.tar+zstd arm=1 total_alloc=966186544 sampled_heap_delta=115601384 decode=1.432384299s exact decoded SHA
+    regression_test.go:211: exact previously accepted OCI raw+DiffID proof preserved, 71 regular paths, 5843968 bytes, actual overlay and local lifetime
+--- PASS: TestBacklogNativeOCISpoolDiffID2268 (5.39s)
+PASS
