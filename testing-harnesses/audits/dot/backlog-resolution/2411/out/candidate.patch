@@ -1,0 +1,148 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "fdcc5945fb3e0f1132311df3140df90f97acd446d9334176117547c83bd1ccab"
+ 
+ // END rgProducerSource
+ 
+@@ -285677,20 +285677,22 @@
+ 
+ // RecoveryCheck is what check and run report.
+ type RecoveryCheck struct {
+-	Plan        string   `json:"plan_sha256"`
+-	Store       string   `json:"store_id"`
+-	Roots       int      `json:"roots"`
+-	Same        bool     `json:"same"`
+-	Missing     []string `json:"missing,omitempty"`
+-	Different   []string `json:"different,omitempty"` // roots at another commitment, and settings
+-	Extra       []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
+-	Accepted    []string `json:"accepted,omitempty"`  // differences the caller accepted
+-	Applied     []string `json:"applied,omitempty"`   // settings run set from the plan
+-	Rehomed     []string `json:"rehomed_owners,omitempty"`
+-	Sources     []string `json:"sources,omitempty"`
+-	ChunksIn    int64    `json:"chunks_imported,omitempty"`
+-	ChunksAgain int64    `json:"chunks_reused,omitempty"`
+-	Ms          float64  `json:"ms,omitempty"`
++	Plan         string   `json:"plan_sha256"`
++	ScopeBuckets []string `json:"scope_buckets,omitempty"`
++	NotChecked   []string `json:"not_checked,omitempty"`
++	Store        string   `json:"store_id"`
++	Roots        int      `json:"roots"`
++	Same         bool     `json:"same"`
++	Missing      []string `json:"missing,omitempty"`
++	Different    []string `json:"different,omitempty"` // roots at another commitment, and settings
++	Extra        []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
++	Accepted     []string `json:"accepted,omitempty"`  // differences the caller accepted
++	Applied      []string `json:"applied,omitempty"`   // settings run set from the plan
++	Rehomed      []string `json:"rehomed_owners,omitempty"`
++	Sources      []string `json:"sources,omitempty"`
++	ChunksIn     int64    `json:"chunks_imported,omitempty"`
++	ChunksAgain  int64    `json:"chunks_reused,omitempty"`
++	Ms           float64  `json:"ms,omitempty"`
+ }
+ 
+ // compare says how the state of a store differs from the plan. accept names differences ("protection") that are not counted.
+@@ -285801,6 +285803,59 @@
+ 	return p.compare(got, accept...), nil
+ }
+ 
++// recoverBucketScope projects only the roots and bucket settings whose
++// ownership is recorded directly in the plan. Global settings and other
++// roots are deliberately outside this explicit partial check.
++func (p *RecoveryPlan) recoverBucketScope(names map[string]bool) *RecoveryPlan {
++	q := *p
++	q.Roots = nil
++	q.Settings = RecoverySettings{}
++	for _, r := range p.Roots {
++		if r.Kind == "bucket" && names[r.ID] || r.Kind == "snapshot" && names[r.Bucket] {
++			q.Roots = append(q.Roots, r)
++		}
++	}
++	for _, b := range p.Settings.Buckets {
++		if names[b.Name] {
++			q.Settings.Buckets = append(q.Settings.Buckets, b)
++		}
++	}
++	return &q
++}
++
++func checkRecoveryBuckets(planFile, dir string, buckets []string) (RecoveryCheck, error) {
++	p, err := readRecoveryPlan(planFile)
++	if err != nil {
++		return RecoveryCheck{}, err
++	}
++	names := map[string]bool{}
++	for _, b := range buckets {
++		if !slices.ContainsFunc(p.Settings.Buckets, func(x RecoveryBucket) bool { return x.Name == b }) ||
++			!slices.ContainsFunc(p.Roots, func(x RecoveryRoot) bool { return x.Kind == "bucket" && x.ID == b }) {
++			return RecoveryCheck{}, recErr("bucket %s is not in the plan", b)
++		}
++		names[b] = true
++	}
++	if len(names) == 0 {
++		return RecoveryCheck{}, recErr("give at least one bucket")
++	}
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		return RecoveryCheck{}, err
++	}
++	got, err := s.recoveryState()
++	if cerr := s.Close(); err == nil {
++		err = cerr
++	}
++	if err != nil {
++		return RecoveryCheck{}, err
++	}
++	c := p.recoverBucketScope(names).compare(got.recoverBucketScope(names))
++	c.ScopeBuckets = slices.Sorted(maps.Keys(names))
++	c.NotChecked = []string{"other buckets and snapshots", "volume and tree roots", "owners", "tier policy", "protection"}
++	return c, nil
++}
++
+ // ---- restoring ----
+ 
+ type recoveryOptions struct {
+@@ -286068,6 +286123,8 @@
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+   check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings
++  check -plan PLAN -store DIR -bucket NAME [-bucket NAME ...]
++         compare selected whole buckets and their retained snapshots and bucket settings; other roots and global settings are not checked
+   discard -store NEW     remove what a run that did not finish left in NEW.recovering`
+ 
+ func runRecoveryCmd(args []string) {
+@@ -286087,10 +286144,14 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
+-	var domains, protect stringsFlag
++	var domains, protect, buckets stringsFlag
++	f.Var(&buckets, "bucket", "")
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++	if len(buckets) > 0 && (args[0] != "check" || *unprotected) {
++		usage()
++	}
+ 	switch args[0] {
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+@@ -286128,7 +286189,13 @@
+ 		if *unprotected {
+ 			accept = append(accept, "protection")
+ 		}
+-		c, err := checkRecovery(*plan, *dir, accept...)
++		var c RecoveryCheck
++		var err error
++		if len(buckets) > 0 {
++			c, err = checkRecoveryBuckets(*plan, *dir, buckets)
++		} else {
++			c, err = checkRecovery(*plan, *dir, accept...)
++		}
+ 		fail(err)
+ 		volPrint(c)
+ 		if !c.Same {

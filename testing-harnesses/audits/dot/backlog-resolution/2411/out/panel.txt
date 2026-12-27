@@ -1,0 +1,20 @@
+=== RUN   TestBacklogPartialRecoveryCheck2411
+{
+  "plan_sha256": "ec040432e94195e8583d87d134976d7309ec363ba9ce7c19c5b16b15fa896f3b",
+  "scope_buckets": [
+    "alpha"
+  ],
+  "not_checked": [
+    "other buckets and snapshots",
+    "volume and tree roots",
+    "owners",
+    "tier policy",
+    "protection"
+  ],
+  "store_id": "01a2b8b6-f9d3-7c63-a0a0-8135c8a1c2fb",
+  "roots": 2,
+  "same": true
+}
+    regression_test.go:127: whole_missing=5 scoped_roots=2 exact=true omitted=[other buckets and snapshots volume and tree roots owners tier policy protection] selected_change_different=[bucket:alpha: commitment d3ec465fe0fcfdf7, the plan's 3b2eb8ef68cdff3b]
+--- PASS: TestBacklogPartialRecoveryCheck2411 (0.42s)
+PASS
