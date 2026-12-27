@@ -1,0 +1,10 @@
+--- go1.27.0/deflate.go
++++ go1.27.5/deflate.go
+@@ -250,6 +250,7 @@
+ 	// Update window information.
+ 	d.windowEnd += n
+ 	s.index = n
++	d.blockStart = d.windowEnd
+ }
+ 
+ // findMatch finds the longest match starting at pos in the hash chain starting
