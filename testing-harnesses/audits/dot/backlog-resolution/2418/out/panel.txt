@@ -1,0 +1,10 @@
+=== RUN   TestBacklogActualFileTreeForkScale2418
+    regression_test.go:110: ordinary_materialized=64 logical_ingest=134217728 roots=1→65 unique_records=130→258 allocated=2220032→3739648 wall=1.882246711s
+    regression_test.go:131: forks=64 added=64 unique_records=130 root_ids=65 allocated_delta=524288 logical_shared_bytes=134217728 wall=174.653611ms
+    regression_test.go:131: forks=512 added=448 unique_records=130 root_ids=513 allocated_delta=4231168 logical_shared_bytes=1073741824 wall=2.718126187s
+    regression_test.go:131: forks=2048 added=1536 unique_records=130 root_ids=2049 allocated_delta=16912384 logical_shared_bytes=4294967296 wall=12.02034814s
+    regression_test.go:168: edited_forks=128 actual_payload_written=524288 roots=2049 unique_records=386 allocated=20230144 duration=1.938356796s
+    regression_test.go:179: retired_unmodified=512 roots=1537 unique_records=386 allocated=16035840 wall=19.159616812s
+    regression_test.go:208: final roots=1537 unique_records=386 allocation=16035840
+--- PASS: TestBacklogActualFileTreeForkScale2418 (38.59s)
+PASS

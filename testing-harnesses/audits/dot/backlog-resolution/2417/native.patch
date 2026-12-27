@@ -107,6 +107,24 @@
  	c.ents = append(c.ents, e)
  	return nil
  }
+@@ -197399,7 +197430,7 @@
+ 			if err != nil {
+ 				return err
+ 			}
+-			v := &mendView{f: hf, size: he.size, src: m.src}
++			v := &mendView{f: hf, size: he.size, src: m.src, ent: he}
+ 			fixes = append(fixes, histFix{he, hf, v})
+ 			if v.patch, err = m.compare(hf, hsize, he, 0); err != nil {
+ 				return err
+@@ -197543,7 +197574,7 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		v := &mendView{f: hf, size: he.size, src: m.src}
++		v := &mendView{f: hf, size: he.size, src: m.src, ent: he}
+ 		parts = append(parts, part{he, hf, v})
+ 		v.patch, err = m.compare(hf, hsize, he, 0)
+ 		return v, err
 @@ -285311,13 +285342,14 @@
  }
  

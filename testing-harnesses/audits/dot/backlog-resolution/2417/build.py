@@ -87,4 +87,8 @@ rep('''		if x.Copies {
 		}
         if x.JournalParity {cl+=" journal-parity"}''')
 rep('''SharedDevice: pr.Shared, SegmentCopies: pr.Copies}''','''SharedDevice: pr.Shared, SegmentCopies: pr.Copies,JournalParity:pr.JournalParity}''')
+# Sealed journal repair's view needs the exact generation entry for live-row parity.
+a='v := &mendView{f: hf, size: he.size, src: m.src}'
+assert s.count(a)==2
+s=s.replace(a,'v := &mendView{f: hf, size: he.size, src: m.src, ent: he}')
 Path(sys.argv[2]).write_text(s)
