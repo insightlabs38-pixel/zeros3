@@ -1,0 +1,17 @@
+=== RUN   TestDF224LabLatency
+latency from acknowledgement to event, 300 PUTs: p50 0.06 ms p90 0.11 p99 0.39 max 0.64
+--- PASS: TestDF224LabLatency (3.00s)
+=== RUN   TestDF224LabLarge
+    zeros3_df224_lab_test.go:310: transaction: 828.006297ms
+skip parts true: 100 pages, 100000 events, 1.05s in all, page p50 3.6 ms max 128.0 ms, journal read 45 MB, sent 20 MB
+skip parts false: 100 pages, 100000 events, 9.267s in all, page p50 84.9 ms max 168.0 ms, journal read 678 MB, sent 20 MB
+skip parts true: 100 pages, 100000 events, 1.045s in all, page p50 3.6 ms max 177.1 ms, journal read 45 MB, sent 20 MB
+skip parts false: 100 pages, 100000 events, 9.017s in all, page p50 83.1 ms max 181.0 ms, journal read 678 MB, sent 20 MB
+--- PASS: TestDF224LabLarge (21.46s)
+=== RUN   TestDF224LabKeep
+keep 0: journal 11698156 B logical, history stored 4833886 B, feed retained 3198200 B from commit 43662 of 60001
+keep 1048576: journal 11697462 B logical, history stored 4247628 B, feed retained 1240841 B from commit 53665 of 60001
+keep 4194304: journal 11698397 B logical, history stored 6068770 B, feed retained 7829654 B from commit 20002 of 60001
+--- PASS: TestDF224LabKeep (47.63s)
+PASS
+ok  	zeros3	72.103s

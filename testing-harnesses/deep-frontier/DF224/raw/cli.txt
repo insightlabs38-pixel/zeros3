@@ -1,0 +1,57 @@
+$ zeros3 changes -bucket b -cursor c.txt
+{"seq":1,"i":0,"end":true,"op":"bucket","bucket":"b","created":"2026-12-27T07:36:29.953085497Z"}
+{"seq":2,"i":0,"end":true,"op":"put","bucket":"b","key":"x","new":{"version":"01a2b66d-f802-7c89-8cdc-65ab39474a8a","etag":"f97c5d29941bfb1b2fdab0874906ab82","size":3,"type":"application/x-www-form-urlencoded"}}
+{"seq":3,"i":0,"end":true,"op":"put","bucket":"b","key":"y","new":{"version":"01a2b66d-f806-7ebd-8d52-e38f3a2dd2e0","etag":"b8a9f715dbb64fd5c56e7783c6820a61","size":3,"type":"application/x-www-form-urlencoded"}}
+{"seq":4,"i":0,"end":true,"op":"put","bucket":"b","key":"x","new":{"version":"01a2b66d-f807-7eea-a2f1-74183fbe1f9c","etag":"35d6d33467aae9a2e3dccb4b6b027878","size":5,"type":"application/x-www-form-urlencoded"},"old":{"version":"01a2b66d-f802-7c89-8cdc-65ab39474a8a","etag":"f97c5d29941bfb1b2fdab0874906ab82","size":3,"type":"application/x-www-form-urlencoded","kept":"01a2b66d-f807-7f1f-aff9-935501fba49f"}}
+{"seq":5,"i":0,"end":true,"op":"delete","bucket":"b","key":"y","old":{"version":"01a2b66d-f806-7ebd-8d52-e38f3a2dd2e0","etag":"b8a9f715dbb64fd5c56e7783c6820a61","size":3,"type":"application/x-www-form-urlencoded","kept":"01a2b66d-f808-7afc-8d3d-18a2a15d9df7"}}
+exit 0
+cursor file: zc1.AaK2be_Uc6CnIuEyGz2WesaSEpxlcBvrhAYGAGPkRfg
+PUT /b/z 200
+$ zeros3 changes -bucket b -cursor c.txt   (again)
+{"seq":6,"i":0,"end":true,"op":"put","bucket":"b","key":"z","new":{"version":"01a2b66e-215e-7d45-9169-5165c94d54cc","etag":"22af645d1859cb5ca6da0c484f1f37ea","size":3,"type":"application/x-www-form-urlencoded"}}
+exit 0
+$ zeros3 changes status
+{"store":"01a2b66d-efd4-73a0-a722-e1321b3d967a","oldest":1,"head":6,"retained_bytes":906}
+exit 0
+$ zeros3 changes status -store (beside the server)
+{
+  "store": "01a2b66d-efd4-73a0-a722-e1321b3d967a",
+  "oldest": 1,
+  "head": 6,
+  "retained_bytes": 906
+}
+exit 0
+$ zeros3 changes snapshot -bucket b -versions
+{"seq":6,"i":0,"op":"bucket","bucket":"b","created":"2026-12-27T07:36:29.953085497Z"}
+{"seq":6,"i":1,"op":"have","bucket":"b","key":"x","new":{"version":"01a2b66d-f807-7eea-a2f1-74183fbe1f9c","etag":"35d6d33467aae9a2e3dccb4b6b027878","size":5,"type":"application/x-www-form-urlencoded"}}
+{"seq":6,"i":2,"op":"have","bucket":"b","key":"z","new":{"version":"01a2b66e-215e-7d45-9169-5165c94d54cc","etag":"22af645d1859cb5ca6da0c484f1f37ea","size":3,"type":"application/x-www-form-urlencoded"}}
+{"seq":6,"i":3,"op":"kept","bucket":"b","key":"x","old":{"version":"01a2b66d-f802-7c89-8cdc-65ab39474a8a","etag":"f97c5d29941bfb1b2fdab0874906ab82","size":3,"type":"application/x-www-form-urlencoded","kept":"01a2b66d-f807-7f1f-aff9-935501fba49f"}}
+{"seq":6,"i":4,"op":"kept","bucket":"b","key":"y","old":{"version":"01a2b66d-f806-7ebd-8d52-e38f3a2dd2e0","etag":"b8a9f715dbb64fd5c56e7783c6820a61","size":3,"type":"application/x-www-form-urlencoded","kept":"01a2b66d-f808-7afc-8d3d-18a2a15d9df7"}}
+zeros3: changes: through 6, cursor zc1.AaK2be_Uc6CnIuEyGz2WesaSEpxlcBvrigcHABvhwus
+exit 0
+$ zeros3 changes mirror -bucket b -dir m
+{
+  "Pages": 1,
+  "Events": 0,
+  "Fetched": 2,
+  "Removed": 0,
+  "Resyncs": 1,
+  "Bytes": 8,
+  "Through": 6,
+  "Pending": 0
+}
+exit 0
+m:
+blobs
+mirror.json
+
+m/blobs:
+11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437
+8b5b9db0c13db24256c829aa364aa90c6d2eba318b9232a4ab9313b954d3555f
+$ zeros3 changes -after zc1.AAAA
+zeros3: changes read: InvalidArgument: changes: malformed cursor
+exit 1
+$ zeros3 changes -follow -wait 2s -pages 2 (a put after 1 s)
+{"seq":7,"i":0,"end":true,"op":"put","bucket":"b","key":"w","new":{"version":"01a2b66e-25b7-7c10-9aba-0d8887adac4b","etag":"c18788c2f274c779da72d9854ea4bfbf","size":5,"type":"application/x-www-form-urlencoded"}}
+[1]+  Done                    ( sleep 1; python3 s3.py "PUT /b/w later" > /dev/null 2>&1 )
+exit 0

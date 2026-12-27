@@ -984,6 +984,28 @@ zeros3 lifecycle status -endpoint "$URL"                                        
 - `-maintenance-keep-versions` and `-maintenance-abort-multipart-*` go on working beside rules.
 - The first rules mark the store with `objectlifecycle`: builds before DF203 refuse it.
 
+### Following changes
+
+An index, a backup or a cache of a bucket reads what changed instead of listing it again ([protocol](ZEROS3_PROTOCOL.md#change-feeds)):
+
+```sh
+zeros3 changes -endpoint "$URL" -bucket data -cursor data.cursor            # what changed since the cursor in the file (first time: all that is retained), and the new one
+zeros3 changes -endpoint "$URL" -bucket data -cursor data.cursor -follow    # and go on, waiting for each next change
+zeros3 changes snapshot -endpoint "$URL" -bucket data -versions             # the objects and versions now, and a cursor to go on from
+zeros3 changes mirror -endpoint "$URL" -bucket data -dir /backup/data       # a backup that follows the bucket: mirror.json and blobs/ by SHA-256
+zeros3 changes status -endpoint "$URL"                                      # what a cursor can still be before; also -store DIR, beside a server
+```
+
+- **Exit status 3** means the cursor is no longer good: history was folded (`ChangesExpired`) or it is of another journal (`ChangesForeign`). Start again from `snapshot`;
+  `mirror` does by itself, and fetches only what differs.
+- A consumer applies the events of a commit together (up to `end`), and after a restart skips what it applied, by `(seq, i)`. The feed is read at least once; applying
+  idempotently is the consumer's part.
+- **Retention:** every change since the newest folded run. Folds keep superseded roots' net effect only and run where a third of the history is superseded, so a
+  consumer that is far behind may have to start over. `serve -changes-keep BYTES` keeps that much of the newest journal whole: as much more history is stored.
+- A put names the object's version, so a consumer reads exactly it where the bucket keeps versions; elsewhere it reads with `If-Match` and the next change of the key
+  settles what was overwritten meanwhile (`mirror` keeps such keys `pending`).
+- A tree or volume published by itself, outside a transaction, is no change of the feed: its generations are listed as ever (`tree generations`, `volume generations`).
+
 ### Garbage collection
 
 Inspect unreachable data:

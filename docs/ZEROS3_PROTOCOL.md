@@ -1880,6 +1880,39 @@ POST /_zeros3/v1/lifecycle?plan=    {"bucket", "rules": {"Rules": [...]}, "at"} 
 "delete_markers", "uploads", "upload_bytes"}], "scanned", "changed", "refused", "skipped", "next", "ms", "error"}`, with one entry for every enabled rule; zeros are left out except in `scanned` and `ms`.
 A plan counts what is there now: an object that expires is not counted as a version as well. None of this is served below an owner's path; `?lifecycle` is.
 
+## Change feeds
+
+The committed changes of buckets, objects, versions, uploads and roots, in the order of the journal (DF224, section 16zs3). Discovery: `changes` 1. Also below an
+owner's path, for the owner's buckets (each by its creation), trees and volumes.
+
+```text
+GET /_zeros3/v1/changes?bucket=&prefix=&after=CURSOR|from=oldest|now&limit=1000&wait=SECONDS   a page (application/x-ndjson)
+GET /_zeros3/v1/changes?snapshot=1&bucket=&prefix=&versions=1                                    the scope's state at one commit
+GET /_zeros3/v1/changes?status=1                                                                {"store", "oldest", "head", "retained_bytes", "folded_through", "keep_bytes"}
+```
+
+A page is a head `{"format": "zeros3-change-feed", "version": 1, "store", "oldest", "head"}`, events, and an end `{"end": true, "cursor", "through", "head", "events",
+"more", "scanned"}`. An event is `{"seq", "i", "end", "op", "txn", "bucket", "key", "new", "old", "version", "upload", "created", "versioning", "lifecycle", "root"}`
+with what applies; `new` and `old` are `{"version", "etag", "size", "type", "kept"}`, the version being the S3 version ID (the manifest's UUID) and `kept` the ID of
+the retained row that holds the state from now on.
+
+| op | means |
+|---|---|
+| `put` | `new` is the key's current object; `old` what it replaced, retained as `old.kept`. Without `old`, what it replaced (if anything) is not retained. `upload`: it completed that upload |
+| `delete` | the current object went, retained as `old.kept` |
+| `marker` | a delete marker (`new`) is the newest version of a key without a current object |
+| `forget` | the retained row `version` is gone for good |
+| `bucket`, `bucket-config`, `bucket-delete` | made (`created`); versioning or lifecycle rules from now on (`lifecycle` "": none); removed. A bucket without versions keeps its retained rows past its removal, and a later bucket of the name has them |
+| `upload`, `abort` | a multipart upload began, or was given up (by a client or a rule); parts are not changes |
+| `root` | a transaction published `{"kind": "tree"\|"volume", "id", "generation", "commitment"}` |
+
+`(seq, i)` names an event: `seq` is the commit (a transaction's last part), `i` its place there. Events of one commit come in one page unless there are more than
+`limit` of them; `end` marks a commit's last event in the scope, and every commit up to `through` was read. `snapshot=1` lists `bucket`, `upload`, `have` (a current
+object) and with `versions=1` `kept` lines (retained rows, also of removed buckets) at one commit, and ends in its cursor; its events have that commit's `seq`.
+`wait` (at most 60 s) holds an empty page until something of the scope is committed. A page reads at most 64 MiB of journal; `more` says to ask again.
+Refusals: `410 ChangesExpired` (folded history: start again from a snapshot), `410 ChangesForeign` (another store, another journal, or a cursor ahead of this one),
+`400 InvalidArgument`, `404 NoSuchBucket` (below an owner's path, a bucket that is not the owner's). Not for grouped journals (J2).
+
 ## Online repair endpoint
 
 ```text

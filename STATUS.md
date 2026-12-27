@@ -90,6 +90,10 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Container images and artifact graphs:** a registry for docker, containerd, oras, crane and others over one file tree (`zeros3 oci`, DF198), with the
   referrers API, signatures and SBOMs kept as long as their subject, layouts with referrers or of one platform, `oci graph`, TLS and the store's credential, and
   registries of one owner (DF220). Rebuilt blobs of superseded releases are kept by the host that rebuilt them. Images are never run.
+- **Change feeds:** what the namespace committed, in order, as lines of JSON with S3 version IDs, ETags and the version each change kept: puts, deletes, markers,
+  forgotten versions (deletes by version, lifecycle rules), buckets and their settings, uploads, and the trees and volumes that transactions publish; a cursor that is
+  checked, never trusted; pages that end at commits, waits for the next change, a snapshot to start or start over from when folds took the history, an owner's scope,
+  and a backup that follows a bucket (`GET /_zeros3/v1/changes`, `zeros3 changes`, DF224). Grouped journals (J2) have none.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see
@@ -190,6 +194,7 @@ understand a required format must refuse the store instead of guessing.
 | Snapshot descriptor | 1 | immutable namespace snapshot descriptor |
 | Transaction | 1 | journal frames of type 14, `ZJT1`: changes of many objects that count once the last part is read (DF188, feature `objecttxn`, from the first transaction on). With generations of trees and volumes (DF204, feature `roottxn`) also rows of kind 16, and an intent `journal/roots-<uuid>.zrp`, magic `ZRP1`, while one is under way |
 | Object versions | 1 | no record of its own: `versioning` in a bucket's creation record, repeated when it begins to keep versions for S3 clients, and history rows whose version ID is their manifest's UUID; a delete marker is such a row of an empty object of type `application/x-zeros3-delete-marker`. Store feature `objectversions` (DF196) |
+| Change feed | 1 | no record of its own: it reads the journal. A cursor is `zc1.` and base64url of the store ID, 8 bytes of the first frame's digest, an offset, a sequence, an index and a CRC (DF224); abort frames (type 7) also name bucket and key, which replay ignores |
 | Lifecycle rules | 1 | no record of its own: `lifecycle` in a bucket's creation record, repeated with every change (the rules in the JSON of the AWS command line; empty: none), and in the bucket rows of checkpoints. Store feature `objectlifecycle` (DF203) |
 | Snapshot catalog | 1 | root `ZSCR` over map nodes `ZSN1`, which are CAS records (DF182, feature `snapcatalogs`; new stores, from 32 objects; `ZEROS3_SNAPSHOT_CATALOGS=off\|on`); its portable form is the descriptor |
 | Full snapshot bundle | 1 | `.zs3b`, magic `ZS3BNDL1` |
