@@ -61602,6 +61602,8 @@ type packEncoding struct {
 	recode bool
 	// fanout narrows the encoding workers per staging window (packCompressor.fanout).
 	fanout func(workers int) int
+	// class: records of different keys go to different packs (section 16j5: what their roots ask of protection).
+	class func(sum [32]byte) int
 	// note sees the verified bytes of the records a carry reads, and their windows if it scanned them, from several workers (DF155).
 	note func(sum [32]byte, data []byte, scan []rsFeat)
 	// sealProof (DF122, exclusive offline repack only): each staged
@@ -63642,6 +63644,22 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				return nil, err
 			}
 		}
+		if enc.class != nil {
+			var parts [][]compactCandidate
+			for _, g := range groups {
+				at := map[int]int{}
+				for _, c := range g {
+					k := enc.class(c.sum)
+					i, ok := at[k]
+					if !ok {
+						i, at[k] = len(parts), len(parts)
+						parts = append(parts, nil)
+					}
+					parts[i] = append(parts[i], c)
+				}
+			}
+			groups = parts
+		}
 		var batches [][]compactCandidate
 		for _, g := range groups {
 			b, tail := planPackBatches(g, target, target/packMinFraction)
@@ -63856,7 +63874,9 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				recs = append(recs, slices.Concat(pl.batches...)...)
 			}
 		}
-		if len(recs) == u.LiveRecords && coded >= u.Size-deadRecords(u) && joinable(paths[u.idx], map[[32]byte]bool{}) {
+		// Records that the classes put apart (section 16j5) stay apart: one pack of them all would be the pack again.
+		apart := enc.class != nil && slices.ContainsFunc(recs, func(c compactCandidate) bool { return enc.class(c.sum) != enc.class(recs[0].sum) })
+		if len(recs) == u.LiveRecords && coded >= u.Size-deadRecords(u) && !apart && joinable(paths[u.idx], map[[32]byte]bool{}) {
 			var hash [32]byte
 			path, entries, err := s.stageJoined(u.tier, []packUsage{u}, byIdx, paths, recs, abort, 0, enc, &hash)
 			if err != nil {
@@ -65972,6 +65992,9 @@ type MaintReport struct {
 	Trimmed int `json:"trimmed_packs,omitempty"`
 	// Joined counts the packs this pass put into one as they were, because their protection sets cost more apart (DF159).
 	Joined int `json:"joined_packs,omitempty"`
+	// ClassSplit: packs rewritten so that the records a stronger class needs are in packs apart from the others (section 16j5).
+	ClassSplit int               `json:"class_split_packs,omitempty"`
+	classKeep  map[[32]byte]bool // their records that keep the pack's class
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
 	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
 	RotateDue *time.Time `json:"rotate_due,omitempty"`
@@ -66643,6 +66666,8 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	enc.checkpoint = checkpoint
 	enc.isolate = true
 	enc.keepSmaller = enc.Compress && maintTrimOn
+	enc.class = s.maintClassKey(rep.classKeep)
+	rep.classKeep = nil
 	if opt.Layout == layoutRecon {
 		if doomed, err = s.maintRelayout(ep, live, held, opt, doomed, &enc, &rep); err != nil {
 			return rep, err
@@ -67436,9 +67461,12 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 			}
 		}
 		sel = s.maintRealize(st, live, usages, held, sel, ep, opt, rep)
-		sel = maintMergeSmall(st, small, sel, rep)
+		sel = maintMergeSmall(st, s.maintClassSmall(small), sel, rep)
 		if len(sel) == 0 && !opt.Placement && opt.Layout != layoutRecon && opt.BlockLog == 0 {
 			sel = s.maintJoin(st, usages, held, ep, opt, rep)
+		}
+		if len(sel) == 0 && !opt.Placement && opt.Layout != layoutRecon && opt.BlockLog == 0 {
+			sel = s.maintClassSplit(st, usages, held, ep, rep)
 		}
 	}
 	rep.CandidatePacks = len(sel)
@@ -196159,8 +196187,10 @@ type protLoose struct {
 
 // protClasses is the need of each pack, from one usage scan.
 type protClasses struct {
-	packs    map[string]protNeed // packs whose live records ask for other than the base
-	shared   map[string]bool     // packs that serve more than one owner
+	packs    map[string]protNeed           // packs whose live records ask for other than the base
+	shared   map[string]bool               // packs that serve more than one owner
+	byNeed   map[string]map[protNeed]int64 // live stored bytes of each pack by what its records ask for
+	keep     map[string][][32]byte         // of packs to split: the records that ask for the pack's need
 	roots    map[string]*protRootCover
 	complete bool   // every live record was attributed: a pack not in packs asks for the base
 	why      string // what made it incomplete
@@ -196189,7 +196219,8 @@ func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
 	}
 	u.recs.settle(u.sets)
 	u.manSets.settle(u.sets)
-	cl := &protClasses{packs: map[string]protNeed{}, shared: map[string]bool{}, roots: map[string]*protRootCover{}, complete: rr.OK() && !u.sets.over}
+	cl := &protClasses{packs: map[string]protNeed{}, shared: map[string]bool{}, byNeed: map[string]map[protNeed]int64{}, keep: map[string][][32]byte{},
+		roots: map[string]*protRootCover{}, complete: rr.OK() && !u.sets.over}
 	switch {
 	case !rr.OK():
 		cl.why = "the live closure is not whole"
@@ -196259,6 +196290,10 @@ func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
 			return
 		}
 		id := st.packs[loc.pack].id
+		if cl.byNeed[id] == nil {
+			cl.byNeed[id] = map[protNeed]int64{}
+		}
+		cl.byNeed[id][x.need] += int64(loc.stored)
 		if prev, seen := cl.packs[id]; seen {
 			if prev != x.need {
 				cl.shared[id] = true
@@ -196288,6 +196323,44 @@ func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
 		}
 		visit(u.mans.keys[p], set)
 	}
+	// Packs whose records ask for different things are listed, record by record, if apart they would cost less (protSplitGain).
+	sizes := map[string]int64{}
+	for i := range st.packs {
+		if !st.isGone(uint32(i)) {
+			sizes[st.packs[i].id] = st.packs[i].size
+		}
+	}
+	if cl.complete {
+		for id, by := range cl.byNeed {
+			if len(by) > 1 && len(cl.keep) < protSplitMax && protSplitGain(cfg, cl.packs[id], by, sizes[id]) > 0 {
+				cl.keep[id] = [][32]byte{}
+			}
+		}
+	}
+	if len(cl.keep) > 0 {
+		gather := func(sum [32]byte, set uint32) {
+			if loc, ok := st.lookup(sum); ok && int(loc.pack) < len(st.packs) && !st.packs[loc.pack].open {
+				id := st.packs[loc.pack].id
+				if l, ok := cl.keep[id]; ok && of(set).need == cl.packs[id] {
+					cl.keep[id] = append(l, sum)
+				}
+			}
+		}
+		for p := range rr.tbl.len() {
+			set := uint32(0)
+			if p < len(u.recs.at) {
+				set = u.recs.at[p]
+			}
+			gather(rr.tbl.keys[p], set)
+		}
+		for p := range u.mans.len() {
+			set := uint32(0)
+			if p < len(u.manSets.at) {
+				set = u.manSets.at[p]
+			}
+			gather(u.mans.keys[p], set)
+		}
+	}
 	// What asks for the base is told by its absence.
 	maps.DeleteFunc(cl.packs, func(_ string, n protNeed) bool { return n == cfg.base() })
 	for _, c := range cfg.Classes {
@@ -196305,6 +196378,9 @@ type protClassRecord struct {
 	Complete bool           `json:"complete"`
 	Packs    map[string]int `json:"packs"`           // pack id: m, where it is not the base
 	Whole    []string       `json:"whole,omitempty"` // packs whose parity must give them back alone
+	// Split: packs whose records ask for different things, with the records that ask for the pack's need, for maintenance to put
+	// apart (maintClassSplit). A placement and nothing more: the next pass classifies the packs it writes again.
+	Split map[string][]string `json:"split,omitempty"`
 }
 
 func writeProtClassRecord(root string, cl *protClasses) error {
@@ -196313,6 +196389,14 @@ func writeProtClassRecord(root string, cl *protClasses) error {
 		r.Packs[id] = n.m
 		if n.whole {
 			r.Whole = append(r.Whole, id)
+		}
+	}
+	for id, keep := range cl.keep {
+		if r.Split == nil {
+			r.Split = map[string][]string{}
+		}
+		for _, d := range keep {
+			r.Split[id] = append(r.Split[id], hex.EncodeToString(d[:]))
 		}
 	}
 	slices.Sort(r.Whole)
@@ -196343,6 +196427,146 @@ func readProtClassRecord(root string) *protClassRecord {
 		return nil
 	}
 	return &r
+}
+
+// ---- placement -----------------------------------------------------------------------------------------------------
+//
+// A class raises a shared pack for all its records. Where most of a pack's records ask for less than its need, maintenance rewrites it
+// (an optional rewrite, when nothing else is selected, like maintJoin): the records that ask for the need go to packs of their own, the
+// others to others, each pack then gets the set its own records ask for. Records that more than one class reaches go with the strongest.
+
+const protSplitMax = 64 // packs a record lists to split
+
+// protSplitGain is what the sets of a pack of size bytes would cost less if its records went apart by what they ask for (by: live
+// stored bytes by need), less realizeMin of the bytes rewritten. need is the pack's.
+func protSplitGain(cfg *protectConfig, need protNeed, by map[protNeed]int64, size int64) int64 {
+	cost := func(n protNeed, size int64) int64 {
+		if size <= 0 || n.m == 0 && cfg.local() {
+			return 0
+		}
+		return cfg.geomFor(max(size, packFixedBytes), n).allocated(cfg.local())
+	}
+	var live, keep, rest int64
+	other := protNeed{m: -1}
+	for n, b := range by {
+		if live += b; n == need {
+			keep += b
+		} else {
+			rest += b
+			if other.m < 0 {
+				other = n
+			} else {
+				other = other.join(n)
+			}
+		}
+	}
+	if live == 0 || rest < protMetaPiece || other.m < 0 {
+		return 0
+	}
+	apart := cost(need, size*keep/live) + cost(other, size*rest/live)
+	return cost(need, size) - apart - int64(realizeMin*float64(live))
+}
+
+// maintClassSplit selects the packs the last protect pass found worth splitting, and leaves the records that keep their class in rep.
+func (s *Store) maintClassSplit(st *packState, usages []packUsage, held map[[2]string]bool, ep *maintEpoch, rep *MaintReport) []packUsage {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil || len(cfg.Classes) == 0 {
+		return nil
+	}
+	rec := readProtClassRecord(s.root)
+	if rec == nil || !rec.Complete || len(rec.Split) == 0 {
+		return nil
+	}
+	var sel []packUsage
+	keep := map[[32]byte]bool{}
+	for _, u := range usages {
+		list, ok := rec.Split[u.ID]
+		if !ok || !ep.packs0[[2]string{u.Tier, u.ID}] || held[[2]string{u.Tier, u.ID}] || st.packs[u.idx].open || u.LiveRecords == 0 ||
+			u.v2 != s.packFormatV2() || remoteBodyAt(st.packs[u.idx].path) != nil {
+			continue
+		}
+		// Records coded against others of their pack (a reference, dictionaries, related records) would lose what they gain apart.
+		if u.ref || u.overhead > 0 || protCodedTogether(st.packs[u.idx].path) {
+			continue
+		}
+		for _, h := range list {
+			if d, err := decodeHexSHA256(h); err == nil {
+				keep[d] = true
+			}
+		}
+		u.optional = true
+		sel = append(sel, u)
+	}
+	if len(sel) == 0 {
+		return nil
+	}
+	rep.ClassSplit, rep.classKeep = len(sel), keep
+	return sel
+}
+
+// protCodedTogether reports that a record of the pack needs others of it, or the pack cannot be read: it is not split.
+func protCodedTogether(path string) bool {
+	_, es, err := loadPackFile(path)
+	return err != nil || slices.ContainsFunc(es, func(e packEntry) bool { return usesContext(e.codec) })
+}
+
+// maintClassKey keys the records a pass carries by what their roots ask for, as the last protect pass found it: the class of the pack
+// they come from, and for a pack to split, its class only for the records that ask for it. nil without classes.
+func (s *Store) maintClassKey(keep map[[32]byte]bool) func(sum [32]byte) int {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil || len(cfg.Classes) == 0 {
+		return nil
+	}
+	rec := readProtClassRecord(s.root)
+	if rec == nil || !rec.Complete {
+		return nil
+	}
+	st := s.packSnap()
+	return func(sum [32]byte) int {
+		loc, ok := st.lookup(sum)
+		if !ok || int(loc.pack) >= len(st.packs) {
+			return -1
+		}
+		id := st.packs[loc.pack].id
+		k := rec.key(cfg, id)
+		if _, split := rec.Split[id]; split && keep != nil && !keep[sum] {
+			return -2 - k // the rest of a pack to split: apart from what keeps its class
+		}
+		return k
+	}
+}
+
+// key tells the classes of packs apart.
+func (rec *protClassRecord) key(cfg *protectConfig, id string) int {
+	m, ok := rec.Packs[id]
+	if !ok {
+		m = cfg.M
+	}
+	return 2*m + b2i(slices.Contains(rec.Whole, id))
+}
+
+// maintClassSmall keeps of the small packs to merge those of the class that has most of them, so that a merge keeps classes apart.
+func (s *Store) maintClassSmall(small []packUsage) []packUsage {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil || len(cfg.Classes) == 0 || len(small) == 0 {
+		return small
+	}
+	rec := readProtClassRecord(s.root)
+	if rec == nil {
+		return small
+	}
+	by := map[int][]packUsage{}
+	for _, u := range small {
+		k := rec.key(cfg, u.ID)
+		by[k] = append(by[k], u)
+	}
+	best := -1
+	for k, l := range by {
+		if best < 0 || len(l) > len(by[best]) || len(l) == len(by[best]) && k < best {
+			best = k
+		}
+	}
+	return by[best]
 }
 
 // ---- the receipt ---------------------------------------------------------------------------------------------------

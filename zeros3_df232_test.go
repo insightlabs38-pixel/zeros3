@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"io"
 	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
@@ -63,7 +65,7 @@ func newDF232Lab(t *testing.T, domains, k, m int) *df232Lab {
 		put("scratch", fmt.Sprintf("s%d", i), df150Bytes(rng, 30_000+i*2_000))
 	}
 	s.sealSegments()
-	l := &df232Lab{df141Lab: &df141Lab{df120Lab: &df120Lab{dir: dir}}, vol: vol, tree: tree}
+	l := &df232Lab{df141Lab: &df141Lab{df120Lab: &df120Lab{dir: dir, creds: df120Creds}}, vol: vol, tree: tree}
 	l.want = map[string][32]byte{}
 	for _, r := range []string{"bucket:gold", "bucket:bulk", "bucket:scratch", "volume:" + vol, "tree:" + tree} {
 		b, err := df232Read(s, r)
@@ -590,4 +592,223 @@ func TestDF232Config(t *testing.T) {
 	if j.mode() != 3 || !j.generations() {
 		t.Fatalf("mode of %s", data)
 	}
+}
+
+// TestDF232Domains: in five domains with m=1, a volume asks for 3 and gold for 2. Their packs (and the generation, which every root's files are
+// in) get sets of that many parity columns; with every pack file and three domains gone, the volume comes back exact and the
+// packs of the base do not.
+func TestDF232Domains(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF232Lab(t, 5, 4, 1)
+	l.class(t, "volume:"+l.vol, 3, false, false)
+	l.class(t, "bucket:gold", 2, false, false)
+	rep := df232Sync(t, l)
+	if rep.Meta == nil || rep.Meta.Deferred != "" || !rep.Classes.Complete {
+		t.Fatalf("generation: %+v %+v", rep.Meta, rep.Classes)
+	}
+	need := l.checkShapes(t)
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	p, err := openProtPlaces(l.dir, cfg, false)
+	mustOK(t, err)
+	mp, err := protMetaPlaces(p, false)
+	mustOK(t, err)
+	msets, err := scanProtSets(mp)
+	mustOK(t, err)
+	p.close()
+	if len(msets) == 0 {
+		t.Fatal("no metadata sets")
+	}
+	for id, all := range msets {
+		for _, ps := range all {
+			if ps.m != 3 {
+				t.Fatalf("metadata pack %s has m=%d", id, ps.m)
+			}
+		}
+	}
+	r := l.receipt(t, true)
+	for _, rs := range r.Roots {
+		if !rs.Met || rs.Verified != rs.Packs || !strings.Contains(rs.Metadata, "3 parity columns") {
+			t.Fatalf("receipt: %+v", rs)
+		}
+	}
+	base := 0
+	for _, n := range need {
+		if n.m == 1 {
+			base++
+		}
+	}
+	if base == 0 {
+		t.Fatal("no pack at the base")
+	}
+	for _, path := range l.packs(t) {
+		os.Remove(path)
+	}
+	away := t.TempDir()
+	for _, d := range []int{0, 2, 3} {
+		mustOK(t, os.Rename(l.doms[d], filepath.Join(away, fmt.Sprint(d))))
+	}
+	if rep, ok := l.repair(t); ok || len(rep.RebuiltPacks) == 0 { // the packs of the base have no decodable set, so verify fails
+		t.Fatalf("three domains lost: %+v", rep)
+	}
+	if ex := l.exactRoots(t); !ex["volume:"+l.vol] || ex["bucket:scratch"] {
+		t.Fatalf("after three domains: %v", ex)
+	}
+}
+
+// TestDF232Receipt: content of a committed root that is still in an open segment counts as covered only once a generation holds it;
+// -deep finds a damaged set and the receipt says so; the receipt is sealed; the server gives it and sets classes.
+func TestDF232Receipt(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF232Lab(t, 0, 8, 1)
+	l.class(t, "bucket:gold", 2, false, false)
+	df232Sync(t, l)
+	s := l.open(t)
+	rng := rand.New(rand.NewPCG(232, 2))
+	for i := range 3 {
+		_, err := s.PutObject("gold", fmt.Sprintf("late%d", i), df150Bytes(rng, 9_000), "", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	gold := func(r *ProtectReceipt) ProtectRootState {
+		i := slices.IndexFunc(r.Roots, func(rs ProtectRootState) bool { return rs.Root == "bucket:gold" })
+		if i < 0 {
+			t.Fatalf("receipt without gold: %+v", r)
+		}
+		return r.Roots[i]
+	}
+	if rs := gold(l.receipt(t, false)); rs.Met || rs.Loose == 0 || rs.LooseCovered != 0 {
+		t.Fatalf("records after the generation: %+v", rs)
+	}
+	df232Sync(t, l)
+	r := l.receipt(t, false)
+	if rs := gold(r); !rs.Met || rs.Loose == 0 || rs.LooseCovered != rs.Loose {
+		t.Fatalf("records in the generation: %+v", rs)
+	}
+	sum := r.SHA256
+	if _, err := sealJSON(r, &r.SHA256); err != nil || r.SHA256 != sum {
+		t.Fatalf("seal: %v %s %s", err, sum, r.SHA256)
+	}
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	_, reach := l.expected(t, cfg)
+	var victim string
+	for id := range reach["bucket:gold"] {
+		victim = id
+		break
+	}
+	set := l.setFiles(t, filepath.Join(l.dir, "packs", victim+packFileSuffix))
+	if len(set) == 0 {
+		t.Fatal("no set of a gold pack")
+	}
+	df141Overwrite(t, set[0], allocatedSize(set[0])/2, []byte("damaged parity"))
+	if rs := gold(l.receipt(t, false)); !rs.Met {
+		t.Fatalf("a shallow receipt reads no slices: %+v", rs)
+	}
+	if rs := gold(l.receipt(t, true)); rs.Met || len(rs.Damaged) != 1 || !strings.HasPrefix(rs.Damaged[0], victim) {
+		t.Fatalf("deep receipt of a damaged set: %+v", rs)
+	}
+
+	// The server: GET gives the receipt, POST changes a class.
+	st, err := openStoreWith(l.dir, true, true, false)
+	mustOK(t, err)
+	defer st.Close()
+	srv := httptest.NewServer(NewServer(st, df120Creds, "us-east-1"))
+	defer srv.Close()
+	signer := testSigner{accessKey: df120Creds.AccessKeyID, secretKey: df120Creds.SecretAccessKey, region: "us-east-1"}
+	call := func(method, path, body string, want int) []byte {
+		t.Helper()
+		resp := doSignedRequest(t, srv.Client(), srv.URL, signer, method, path, []byte(body), nil)
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode != want {
+			t.Fatalf("%s %s %q: %d %s", method, path, body, resp.StatusCode, b)
+		}
+		return b
+	}
+	var got ProtectReceipt
+	mustOK(t, json.Unmarshal(call(http.MethodGet, zeros3ProtectPath, "", 200), &got))
+	if len(got.Roots) != 1 || got.Roots[0].Root != "bucket:gold" {
+		t.Fatalf("receipt over HTTP: %+v", got)
+	}
+	call(http.MethodPost, zeros3ProtectPath, `{"root":"bucket:bulk","m":9}`, http.StatusBadRequest)
+	call(http.MethodPost, zeros3ProtectPath, `{"root":"bucket:bulk","m":2,"extra":1}`, http.StatusBadRequest)
+	call(http.MethodPost, zeros3ProtectPath, `{"root":"bucket:bulk","m":2}`, 200)
+	call(http.MethodPost, zeros3ProtectPath, `{"root":"bucket:gold","remove":true}`, 200)
+	if cfg, err := readProtectConfig(l.dir); err != nil || len(cfg.Classes) != 1 || cfg.Classes[0].Root != "bucket:bulk" {
+		t.Fatalf("classes after the server: %+v %v", cfg, err)
+	}
+	if resp, err := srv.Client().Get(srv.URL + zeros3ProtectPath); err != nil || resp.StatusCode/100 == 2 {
+		t.Fatalf("an unsigned request was answered: %v", err)
+	}
+}
+
+// TestDF232Placement: packs where gold's records are a few among bulk's take gold's class for all of them. Maintenance puts the records
+// apart by what they ask for, after which the sets cost less, every pack's set is the one its own records ask for, nothing is left to
+// split, the passes settle and every root reads its oracle's bytes.
+func TestDF232Placement(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF232Lab(t, 0, 8, 1)
+	l.class(t, "bucket:gold", 3, false, false)
+	set := func() (n int64) {
+		return l.status(t).SetAllocated
+	}
+	s := b4OpenMaint(t, l.dir)
+	rep := df155Pass(t, s)
+	if rep.Protect == nil || rep.Protect.Classes == nil || !rep.Protect.Classes.Complete {
+		t.Fatalf("first pass: %+v", rep.Protect)
+	}
+	rec := readProtClassRecord(l.dir)
+	if rec == nil || len(rec.Split) == 0 {
+		t.Fatalf("nothing to split: %+v", rec)
+	}
+	before := set()
+	split := 0
+	for i := range 6 {
+		rep = df155Pass(t, s)
+		if r := readProtClassRecord(l.dir); r != nil && os.Getenv("DF232_DEBUG") != "" {
+			var ks []string
+			for k, v := range r.Split {
+				ks = append(ks, fmt.Sprintf("%s:%d", k[:8], len(v)))
+			}
+			var ps []string
+			for _, p := range l.packs(t) {
+				ps = append(ps, filepath.Base(p)[:8])
+			}
+			t.Logf("pass %d: split %d written %d retired %d; to split %v; packs %v; needs %v", i, rep.ClassSplit, rep.PacksWritten, rep.PacksRetired, ks, ps, r.Packs)
+		}
+		split += rep.ClassSplit
+		if i > 2 && rep.PacksWritten > 0 {
+			t.Fatalf("pass %d does not settle: %+v", i, rep)
+		}
+	}
+	mustOK(t, s.Close())
+	after := set()
+	if rec = readProtClassRecord(l.dir); split == 0 || len(rec.Split) != 0 || after >= before {
+		t.Fatalf("%d packs split, %d left to split; sets %d bytes before, %d after", split, len(rec.Split), before, after)
+	}
+	l.checkShapes(t)
+	cfg, err := readProtectConfig(l.dir)
+	mustOK(t, err)
+	need, reach := l.expected(t, cfg)
+	strong, weak := 0, 0
+	for id := range l.shapes(t) {
+		if need[id].m == 3 {
+			strong++
+		} else if reach["bucket:bulk"][id] {
+			weak++
+		}
+	}
+	if strong == 0 || weak == 0 {
+		t.Fatalf("%d packs of gold's class, %d of bulk's", strong, weak)
+	}
+	for _, rs := range l.receipt(t, true).Roots {
+		if !rs.Met {
+			t.Fatalf("receipt: %+v", rs)
+		}
+	}
+	if ex := l.exactRoots(t); slices.Contains(slicesValues(ex), false) {
+		t.Fatalf("roots: %v", ex)
+	}
+	t.Logf("sets %d -> %d bytes, %d packs split", before, after, split)
 }
