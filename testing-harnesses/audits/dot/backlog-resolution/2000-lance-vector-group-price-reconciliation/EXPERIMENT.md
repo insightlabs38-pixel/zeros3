@@ -1,0 +1,2 @@
+# Real Lance vector cohort admission reconciliation
+1989 native exact holdout priced direct distinct packed closure positively, but aggregate per-object report AddedBytes exceeded CDCBytes. Inspect exact actual AuthGroup (group-reclaimable vs summed per-object exclusive cost) separately for T5, Llama and combined, both analysis and application. Require each admitted group meets stated policy, exact actual bodies/deep. Record divergence rather than claim physical savings from aggregate counters. No new production patch, native exact candidate1986 only.

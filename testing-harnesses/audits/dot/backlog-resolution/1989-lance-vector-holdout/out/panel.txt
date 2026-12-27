@@ -1,0 +1,25 @@
+=== RUN   TestLanceNumericHoldout1989
+=== RUN   TestLanceNumericHoldout1989/t5-zstd-base-2.2-65536-rev0
+    regression_test.go:96: source=t5-zstd-base-2.2-65536-rev0 rawModel=3842363 repModel=3836569 record=167
+=== RUN   TestLanceNumericHoldout1989/t5-zstd-base-2.2-1048576-rev1
+    regression_test.go:96: source=t5-zstd-base-2.2-1048576-rev1 rawModel=3833444 repModel=3837778 record=167
+=== RUN   TestLanceNumericHoldout1989/t5-zstd-edit-2.2-65536-rev0
+    regression_test.go:96: source=t5-zstd-edit-2.2-65536-rev0 rawModel=3816244 repModel=3811230 record=167
+=== RUN   TestLanceNumericHoldout1989/t5-shard-edit-2.1-65536-rev0
+    regression_test.go:96: source=t5-shard-edit-2.1-65536-rev0 rawModel=3813554 repModel=3811265 record=167
+=== RUN   TestLanceNumericHoldout1989/llama-raw-2.2-65536-rev0
+    regression_test.go:96: source=llama-raw-2.2-65536-rev0 rawModel=950607 repModel=905482 record=165
+=== RUN   TestLanceNumericHoldout1989/llama-raw-2.2-1048576-rev1
+    regression_test.go:96: source=llama-raw-2.2-1048576-rev1 rawModel=950607 repModel=905483 record=165
+=== NAME  TestLanceNumericHoldout1989
+    regression_test.go:109: group=t5 stock=8128801 candidate=7913601
+    regression_test.go:109: group=llama stock=1000336 candidate=907744
+    regression_test.go:113: existing native policy admitted=6 kept=0 cdc=6799751 added=8822009
+--- PASS: TestLanceNumericHoldout1989 (4.95s)
+    --- PASS: TestLanceNumericHoldout1989/t5-zstd-base-2.2-65536-rev0 (0.50s)
+    --- PASS: TestLanceNumericHoldout1989/t5-zstd-base-2.2-1048576-rev1 (0.15s)
+    --- PASS: TestLanceNumericHoldout1989/t5-zstd-edit-2.2-65536-rev0 (0.13s)
+    --- PASS: TestLanceNumericHoldout1989/t5-shard-edit-2.1-65536-rev0 (1.33s)
+    --- PASS: TestLanceNumericHoldout1989/llama-raw-2.2-65536-rev0 (0.37s)
+    --- PASS: TestLanceNumericHoldout1989/llama-raw-2.2-1048576-rev1 (0.10s)
+PASS

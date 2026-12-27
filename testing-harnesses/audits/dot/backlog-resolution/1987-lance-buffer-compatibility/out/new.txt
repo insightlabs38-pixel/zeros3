@@ -1,0 +1,8 @@
+=== RUN   TestLanceConcatCompatibility1987
+    regression_test.go:97: new existing concat native read key=0 bytes=1342701
+    regression_test.go:97: new existing concat native read key=1 bytes=318190
+--- PASS: TestLanceConcatCompatibility1987 (0.19s)
+=== RUN   TestLanceBest1987
+    regression_test.go:156: mode=new actual best group admitted=11 reps=0 deltas=11 kept=2 added=578705 cdc=3375671
+--- PASS: TestLanceBest1987 (9.68s)
+PASS
