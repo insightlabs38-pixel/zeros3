@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeV2CapsuleSemantics2126
+    regression_test.go:47: actual unprojected upgraded semantic verification v3 metadata=present data=verified problem=""
+    regression_test.go:47: actual unprojected upgraded semantic verification v2 metadata=damaged data=differs problem="the files are the recorded ones, but they no longer mean the same: a reader of another build?"
+    regression_test.go:148: actual historical encoded-only v2 record verified unchanged/recovered; new native capsule10 external expected semantic claims/6 opaque, wrong claimed semantic rejected
+--- PASS: TestBacklogNativeV2CapsuleSemantics2126 (1.64s)
+PASS

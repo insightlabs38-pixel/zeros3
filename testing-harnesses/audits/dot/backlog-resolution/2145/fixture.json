@@ -1,0 +1,133 @@
+{
+  "arrays": {
+    "grow": {
+      "shape": [
+        513,
+        510
+      ],
+      "nextshape": [
+        1024,
+        1024
+      ],
+      "regions": [
+        {
+          "region": "0:7,0:7",
+          "sha256": "07ae1c6cf62bf246d5cbab2e034b6cec6c1b72af529a6e02f768a6ae29c5dbb6"
+        },
+        {
+          "region": "509:517,498:506",
+          "sha256": "15045f0911d36b946bf18c69c01671cbb979250e18290754b8b1366ff0cf5910"
+        },
+        {
+          "region": "899:907,899:907",
+          "sha256": "e4cf0c57b01d9cc4d93144b6bfef2d30013a3265ee89392dfa8c14c005764e74"
+        },
+        {
+          "region": "31:39,31:39",
+          "sha256": "e4cf0c57b01d9cc4d93144b6bfef2d30013a3265ee89392dfa8c14c005764e74"
+        }
+      ],
+      "stale": [
+        "c/112/112"
+      ],
+      "fill": -999,
+      "old_sha": "323ba98f7a64e5033d91a77c183f75e6b7c520c226396c1cc7950cef7731860a",
+      "new_sha": "0da7f25d58742bf61f364b6372898fdafaa4dafd54df3402bcd043d4dc4bbfd4"
+    },
+    "mixed": {
+      "shape": [
+        513,
+        510
+      ],
+      "nextshape": [
+        700,
+        400
+      ],
+      "regions": [
+        {
+          "region": "0:7,0:7",
+          "sha256": "07ae1c6cf62bf246d5cbab2e034b6cec6c1b72af529a6e02f768a6ae29c5dbb6"
+        },
+        {
+          "region": "31:39,31:39",
+          "sha256": "e4cf0c57b01d9cc4d93144b6bfef2d30013a3265ee89392dfa8c14c005764e74"
+        }
+      ],
+      "stale": [
+        "c/112/112"
+      ],
+      "fill": -999,
+      "old_sha": "323ba98f7a64e5033d91a77c183f75e6b7c520c226396c1cc7950cef7731860a",
+      "new_sha": "ca09a8aaf325215de50abc62470c9585f6898f5341d5e3a3e48528468775fb11"
+    },
+    "huge": {
+      "shape": [
+        16777216,
+        512
+      ],
+      "nextshape": [
+        33554432,
+        1024
+      ],
+      "regions": [
+        {
+          "region": "0:7,0:7",
+          "sha256": "07ae1c6cf62bf246d5cbab2e034b6cec6c1b72af529a6e02f768a6ae29c5dbb6"
+        },
+        {
+          "region": "16777207:16777215,499:507",
+          "sha256": "15c2021d48fee71c164abe6ca351dded6f1d0c5caa8e5f71a75d8a2425af8f05"
+        },
+        {
+          "region": "33554423:33554431,999:1007",
+          "sha256": "e4cf0c57b01d9cc4d93144b6bfef2d30013a3265ee89392dfa8c14c005764e74"
+        },
+        {
+          "region": "31:39,31:39",
+          "sha256": "e4cf0c57b01d9cc4d93144b6bfef2d30013a3265ee89392dfa8c14c005764e74"
+        }
+      ],
+      "stale": [
+        "c/1048575/31"
+      ],
+      "fill": -999
+    },
+    "zero": {
+      "shape": [
+        0,
+        4
+      ],
+      "nextshape": [
+        8,
+        4
+      ],
+      "regions": [
+        {
+          "region": "0:8,0:4",
+          "sha256": "12382372c54f57d808992e3ffa7a752e0d645f81c73a2125a85c8c87b6966b8f"
+        }
+      ],
+      "old_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "new_sha": "12382372c54f57d808992e3ffa7a752e0d645f81c73a2125a85c8c87b6966b8f",
+      "stale": []
+    }
+  },
+  "files": {
+    "zarr.json": "36615682d5be9646729635067a75185212eb0c48d708ef06ad34c1f58dd587d2",
+    "zero/zarr.json": "8a7993750626df8ac06d6e2512182fe58c5cc0ec3a03b980e7647a66c3e4baae",
+    "huge/zarr.json": "499d85fa1ff284050dd53f650775932100e3028225a1d91dc731edfb3a3b3e92",
+    "mixed/zarr.json": "500ee288e921e0e0be91d66433c92cc7bfee19da5fa559d1133bfa80136faa81",
+    "grow/zarr.json": "500ee288e921e0e0be91d66433c92cc7bfee19da5fa559d1133bfa80136faa81",
+    "huge/c/0/0": "ce471c3ee0cec1c7be961138645780e6a045076c113b7d77a8ea0d57d8934d92",
+    "huge/c/524287/15": "0a84ae469cc8850876d4f6b0ac0d86cdf4e3f0f61af8cc553eb770bdc94d9e26",
+    "huge/c/1048575/31": "25363b818672ccfe1d32ba0677790fcf3fa4bea6d61958e9417e5722e7d6159a",
+    "mixed/c/0/0": "04f52a20ceaf3e1dece95db9952cd9cb20f693a1b7e1dd866aa0a6ae99ff9724",
+    "mixed/c/63/62": "7036b276b6995f18f185bff8feb138886c97a18b3d2057da163678b37b2ad8a7",
+    "mixed/c/64/62": "e6dbcb4a4200432aa3af24ef93aaccb6936ab44cdef0bbf8808eaf69c7ef586c",
+    "mixed/c/112/112": "92baeaba1852ca578b0a0d263195c8f6e59ce9a38b7288ba932dbba58951cb52",
+    "grow/c/0/0": "04f52a20ceaf3e1dece95db9952cd9cb20f693a1b7e1dd866aa0a6ae99ff9724",
+    "grow/c/63/62": "7036b276b6995f18f185bff8feb138886c97a18b3d2057da163678b37b2ad8a7",
+    "grow/c/64/62": "e6dbcb4a4200432aa3af24ef93aaccb6936ab44cdef0bbf8808eaf69c7ef586c",
+    "grow/c/112/112": "92baeaba1852ca578b0a0d263195c8f6e59ce9a38b7288ba932dbba58951cb52"
+  }
+}

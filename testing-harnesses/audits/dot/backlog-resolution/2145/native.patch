@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -294503,7 +294503,7 @@
+ 	written := map[string]bool{}
+ 	whole := arraySel{make([]int64, len(b.shape)), slices.Repeat([]int64{1}, len(b.shape)), b.shape}
+ 	p.files.setNode(b)
+-	err = b.cellsOf(whole, func(c []int64) error {
++	edit := func(c []int64) error {
+ 		written[b.fileOf(c)] = true
+ 		return p.editCellFrom(b, c, true, func(at []int64, _ func() ([]byte, error)) (arrayUnit, error) {
+ 			inside := true // what the unit holds of the new shape lay inside the old one, so its other cells may be anything
+@@ -294532,7 +294532,70 @@
+ 			arrayCopy(full, unit, make([]int64, len(unit)), ones, elems, sel.count, make([]int64, len(unit)), ones, sel.count, a.dtype.size)
+ 			return arrayUnit{elems: full}, nil
+ 		})
+-	})
++	}
++	// A shape-only regular array growth needs to examine only actual
++	// cells visible in the new grid, including previously out-of-grid
++	// files that could otherwise reappear. Preserve the ordinary
++	// virtual-fill report by counting omitted outside-old cells.
++	sparseResize := l.Shape != nil && l.Chunks == nil && l.Inner == nil && !l.Unshard && len(l.Codecs) == 0 && l.IndexAtStart == nil && same && a.chain.ab.shard == nil && b.chain.ab.shard == nil && slices.Equal(a.chunk, b.chunk)
++	grows := false
++	grid := make([]int64, len(b.shape))
++	insideGrid := make([]int64, len(b.shape))
++	for i, v := range b.shape {
++		if v > a.shape[i] {
++			grows = true
++		}
++		if v > math.MaxInt64-b.chunk[i]+1 || a.shape[i] > math.MaxInt64-a.chunk[i]+1 {
++			sparseResize = false
++		}
++		if v > 0 {
++			grid[i] = (v-1)/b.chunk[i] + 1
++		}
++		insideGrid[i] = grid[i]
++		if v > a.shape[i] {
++			insideGrid[i] = a.shape[i] / b.chunk[i]
++		}
++	}
++	total, in := arrayProd(grid), arrayProd(insideGrid)
++	if total >= arrayProdMax || total > int64(math.MaxInt) {
++		sparseResize = false
++	}
++	if sparseResize && grows {
++		present, e := src.cells(b)
++		if e != nil {
++			return e
++		}
++		omitted := total - in
++		for _, c := range present {
++			valid, within := true, true
++			for i, v := range c {
++				if v >= grid[i] {
++					valid = false
++					break
++				}
++				if v >= insideGrid[i] {
++					within = false
++				}
++			}
++			if !valid {
++				continue
++			}
++			if !within {
++				omitted--
++			}
++			if err = edit(c); err != nil {
++				break
++			}
++		}
++		if err == nil {
++			if omitted < 0 || omitted > int64(math.MaxInt-p.res.Emptied) {
++				return arrayErr("layout: virtual fill count")
++			}
++			p.res.Emptied += int(omitted)
++		}
++	} else {
++		err = b.cellsOf(whole, edit)
++	}
+ 	if err == nil {
+ 		err = p.flushCells()
+ 	}
