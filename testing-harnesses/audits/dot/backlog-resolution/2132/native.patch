@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -250495,6 +250495,52 @@
+ 	slices.SortFunc(l, func(a, b cpKeyed) int { return cmp.Or(cmp.Compare(a.k, b.k), cmp.Compare(a.at, b.at)) })
+ }
+ 
++// cpGlobalPrefix bounds a small finite prefix of the existing global order.
++func cpGlobalPrefix(from, count, rank, world, total int64) int64 {
++	if from < 0 || count <= 0 || world <= 0 || rank < 0 || rank >= world || from > math.MaxInt64-count {
++		return 0
++	}
++	last := from + count - 1
++	if last > (math.MaxInt64-rank-1)/world {
++		return 0
++	}
++	n := last*world + rank + 1
++	if n > total/8 {
++		return 0
++	}
++	return n
++}
++
++type cpPrefixHeap []cpKeyed
++
++func (h cpPrefixHeap) Len() int { return len(h) }
++func (h cpPrefixHeap) Less(i, j int) bool {
++	return h[i].k > h[j].k || h[i].k == h[j].k && h[i].at > h[j].at
++}
++func (h cpPrefixHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
++func (h *cpPrefixHeap) Push(x any)   { *h = append(*h, x.(cpKeyed)) }
++func (h *cpPrefixHeap) Pop() any {
++	l := *h
++	x := l[len(l)-1]
++	l[len(l)-1] = cpKeyed{}
++	*h = l[:len(l)-1]
++	return x
++}
++func (h *cpPrefixHeap) offer(x cpKeyed, limit int64) {
++	if int64(len(*h)) < limit {
++		*h = append(*h, x)
++		if int64(len(*h)) == limit {
++			heap.Init(h)
++		}
++		return
++	}
++	top := (*h)[0]
++	if x.k < top.k || x.k == top.k && x.at < top.at {
++		(*h)[0] = x
++		heap.Fix(h, 0)
++	}
++}
++
+ // walk calls fn for the samples that plan gives rank, from its own position from on, at most count of them (count < 0: all).
+ func (g *cpGen) walk(ctx context.Context, plan CorpusPlan, from, count int64, fn func(pos int64, r *cpRec) error) error {
+ 	if err := plan.check(); err != nil {
+@@ -250562,7 +250608,11 @@
+ 			g.dropSpans(i)
+ 		}
+ 	case "global":
+-		var all []cpKeyed
++		// Read and prove every page, but retain only the exact prefix when
++		// a small finite rank interval cannot consume the rest of the order.
++		limit := cpGlobalPrefix(from, count, rank, world, g.head.Samples)
++		var all cpPrefixHeap
++		var ordinal int64
+ 		for i := range pages {
+ 			l, err := g.page(i)
+ 			if err != nil {
+@@ -250570,7 +250620,13 @@
+ 			}
+ 			for _, r := range l {
+ 				if inSplit(r) {
+-					all = append(all, cpKeyed{cpOrderKey(plan.Seed, plan.Epoch, hex.EncodeToString(r.id[:])), int64(len(all)), r})
++					x := cpKeyed{cpOrderKey(plan.Seed, plan.Epoch, hex.EncodeToString(r.id[:])), ordinal, r}
++					if limit == 0 {
++						all = append(all, x)
++					} else {
++						all.offer(x, limit)
++					}
++					ordinal++
+ 				}
+ 			}
+ 		}

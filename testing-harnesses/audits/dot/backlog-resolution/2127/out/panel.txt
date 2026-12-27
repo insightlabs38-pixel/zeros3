@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNativeCorpusBatchBudget2127
+=== RUN   TestBacklogNativeCorpusBatchBudget2127/large-global
+    regression_test.go:160: actual large-global pair=0 candidate=false sampled-heap-above-baseline=148675176 alloc=153087528 wall=189696014 tar=151069696
+    regression_test.go:160: actual large-global pair=0 candidate=true sampled-heap-above-baseline=119959856 alloc=153086632 wall=208942459 tar=151069696
+    regression_test.go:160: actual large-global pair=1 candidate=true sampled-heap-above-baseline=78950888 alloc=152525328 wall=200055806 tar=151069696
+    regression_test.go:160: actual large-global pair=1 candidate=false sampled-heap-above-baseline=151125376 alloc=152521424 wall=178235464 tar=151069696
+    regression_test.go:160: actual large-global pair=2 candidate=false sampled-heap-above-baseline=151120632 alloc=152522016 wall=200138140 tar=151069696
+    regression_test.go:160: actual large-global pair=2 candidate=true sampled-heap-above-baseline=135827784 alloc=152522152 wall=201644525 tar=151069696
+=== RUN   TestBacklogNativeCorpusBatchBudget2127/large-canonical
+    regression_test.go:160: actual large-canonical pair=0 candidate=false sampled-heap-above-baseline=151089536 alloc=152520680 wall=1499746350 tar=151069696
+    regression_test.go:160: actual large-canonical pair=0 candidate=true sampled-heap-above-baseline=151098768 alloc=152515312 wall=194465564 tar=151069696
+=== RUN   TestBacklogNativeCorpusBatchBudget2127/large-window
+    regression_test.go:160: actual large-window pair=0 candidate=false sampled-heap-above-baseline=151160968 alloc=152528392 wall=174058618 tar=151069696
+    regression_test.go:160: actual large-window pair=0 candidate=true sampled-heap-above-baseline=151098920 alloc=152530272 wall=211785426 tar=151069696
+=== RUN   TestBacklogNativeCorpusBatchBudget2127/single-over-budget
+    regression_test.go:160: actual single-over-budget pair=0 candidate=false sampled-heap-above-baseline=72736256 alloc=72855664 wall=106968642 tar=72354304
+    regression_test.go:160: actual single-over-budget pair=0 candidate=true sampled-heap-above-baseline=72739720 alloc=72857440 wall=131610469 tar=72354304
+=== RUN   TestBacklogNativeCorpusBatchBudget2127/real-small
+    regression_test.go:160: actual real-small pair=0 candidate=false sampled-heap-above-baseline=21111400 alloc=21437912 wall=42912568 tar=16574464
+    regression_test.go:160: actual real-small pair=0 candidate=true sampled-heap-above-baseline=16755000 alloc=16931320 wall=35025405 tar=16574464
+    regression_test.go:160: actual real-small pair=1 candidate=true sampled-heap-above-baseline=16740536 alloc=16911840 wall=26332084 tar=16574464
+    regression_test.go:160: actual real-small pair=1 candidate=false sampled-heap-above-baseline=20937392 alloc=21114760 wall=26918869 tar=16574464
+--- PASS: TestBacklogNativeCorpusBatchBudget2127 (6.72s)
+    --- PASS: TestBacklogNativeCorpusBatchBudget2127/large-global (1.19s)
+    --- PASS: TestBacklogNativeCorpusBatchBudget2127/large-canonical (1.70s)
+    --- PASS: TestBacklogNativeCorpusBatchBudget2127/large-window (0.39s)
+    --- PASS: TestBacklogNativeCorpusBatchBudget2127/single-over-budget (0.24s)
+    --- PASS: TestBacklogNativeCorpusBatchBudget2127/real-small (0.14s)
+PASS
