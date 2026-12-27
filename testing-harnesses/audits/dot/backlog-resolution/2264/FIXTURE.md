@@ -1,0 +1,1 @@
+The exact input is the previously acquired public-source corpus `2051/data/source-index-4096.sqlite`. Recover it from that independent study's pinned `acquire.py` and `manifest.json`; the current reference verifies every stored source body's SHA before deriving block identities. No source from private user project is uploaded as a fixture.
