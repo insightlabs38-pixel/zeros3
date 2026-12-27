@@ -1,0 +1,15 @@
+=== RUN   TestBacklogRootCacheCharge2290
+    ref_2290_test.go:148: budget=4194304 trace=mixed arm=0 hits=0/384 roots=49 charge=4139132 live_delta=1118720
+    ref_2290_test.go:148: budget=4194304 trace=mixed arm=1 hits=213/384 roots=90 charge=4112244 live_delta=2201824
+    ref_2290_test.go:148: budget=4194304 trace=wide-scan arm=0 hits=0/384 roots=20 charge=3998080 live_delta=1059464
+    ref_2290_test.go:148: budget=4194304 trace=wide-scan arm=1 hits=352/384 roots=32 charge=3206656 live_delta=1690408
+    ref_2290_test.go:148: budget=4194304 trace=small-hot arm=0 hits=372/384 roots=12 charge=198114 live_delta=52328
+    ref_2290_test.go:148: budget=4194304 trace=small-hot arm=1 hits=372/384 roots=12 charge=102129 live_delta=52328
+    ref_2290_test.go:148: budget=16777216 trace=mixed arm=0 hits=288/384 roots=96 charge=8701416 live_delta=2339280
+    ref_2290_test.go:148: budget=16777216 trace=mixed arm=1 hits=288/384 roots=96 charge=4375284 live_delta=2339280
+    ref_2290_test.go:148: budget=16777216 trace=wide-scan arm=0 hits=352/384 roots=32 charge=6396928 live_delta=1690408
+    ref_2290_test.go:148: budget=16777216 trace=wide-scan arm=1 hits=352/384 roots=32 charge=3206656 live_delta=1690408
+    ref_2290_test.go:148: budget=16777216 trace=small-hot arm=0 hits=372/384 roots=12 charge=198114 live_delta=52328
+    ref_2290_test.go:148: budget=16777216 trace=small-hot arm=1 hits=372/384 roots=12 charge=102129 live_delta=52328
+--- PASS: TestBacklogRootCacheCharge2290 (0.81s)
+PASS

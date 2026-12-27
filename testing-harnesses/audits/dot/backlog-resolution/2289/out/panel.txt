@@ -1,0 +1,57 @@
+=== RUN   TestBacklogCurrentExactLongPredictor2289
+=== RUN   TestBacklogCurrentExactLongPredictor2289/source
+    ref_2289_test.go:169: id=9 family=0 arm=0 rep=0 valid=16072 checksum=869622400 work=1158057 alloc=1327672 wall=17.723353ms
+    ref_2289_test.go:169: id=9 family=0 arm=1 rep=0 valid=16072 checksum=869622400 work=153109 alloc=1720888 wall=29.875448ms
+    ref_2289_test.go:169: id=9 family=0 arm=1 rep=1 valid=16072 checksum=869622400 work=153109 alloc=568 wall=12.041743ms
+    ref_2289_test.go:169: id=9 family=0 arm=0 rep=1 valid=16072 checksum=869622400 work=1158057 alloc=664120 wall=16.550892ms
+    ref_2289_test.go:169: id=41 family=1 arm=0 rep=0 valid=14828 checksum=865886668 work=597009 alloc=664120 wall=7.661129ms
+    ref_2289_test.go:169: id=41 family=1 arm=1 rep=0 valid=14828 checksum=865886668 work=144484 alloc=1720920 wall=12.104037ms
+    ref_2289_test.go:169: id=41 family=1 arm=1 rep=1 valid=14828 checksum=865886668 work=144484 alloc=568 wall=17.43061ms
+    ref_2289_test.go:169: id=41 family=1 arm=0 rep=1 valid=14828 checksum=865886668 work=597009 alloc=568 wall=10.711024ms
+    ref_2289_test.go:169: id=73 family=2 arm=0 rep=0 valid=13853 checksum=814536221 work=623916 alloc=664120 wall=18.003065ms
+    ref_2289_test.go:169: id=73 family=2 arm=1 rep=0 valid=13853 checksum=814536221 work=136066 alloc=1057336 wall=12.464317ms
+    ref_2289_test.go:169: id=73 family=2 arm=1 rep=1 valid=13853 checksum=814536221 work=136066 alloc=1720888 wall=30.877586ms
+    ref_2289_test.go:169: id=73 family=2 arm=0 rep=1 valid=13853 checksum=814536221 work=623916 alloc=664120 wall=34.898348ms
+    ref_2289_test.go:169: id=105 family=3 arm=0 rep=0 valid=16291 checksum=873492997 work=1162886 alloc=664120 wall=26.853444ms
+    ref_2289_test.go:169: id=105 family=3 arm=1 rep=0 valid=16291 checksum=873492997 work=217565 alloc=1057336 wall=13.490942ms
+    ref_2289_test.go:169: id=105 family=3 arm=1 rep=1 valid=16291 checksum=873492997 work=217565 alloc=1720888 wall=16.131418ms
+    ref_2289_test.go:169: id=105 family=3 arm=0 rep=1 valid=16291 checksum=873492997 work=1162886 alloc=664120 wall=19.762743ms
+=== RUN   TestBacklogCurrentExactLongPredictor2289/ELF
+    ref_2289_test.go:169: id=9 family=0 arm=0 rep=0 valid=12078 checksum=498446021 work=3391042 alloc=664120 wall=35.42977ms
+    ref_2289_test.go:169: id=9 family=0 arm=1 rep=0 valid=12078 checksum=498446021 work=246352 alloc=568 wall=22.354826ms
+    ref_2289_test.go:169: id=9 family=0 arm=1 rep=1 valid=12078 checksum=498446021 work=246352 alloc=1720888 wall=23.081063ms
+    ref_2289_test.go:169: id=9 family=0 arm=0 rep=1 valid=12078 checksum=498446021 work=3391042 alloc=568 wall=32.465404ms
+    ref_2289_test.go:169: id=41 family=1 arm=0 rep=0 valid=10569 checksum=494423909 work=2379436 alloc=664120 wall=22.71504ms
+    ref_2289_test.go:169: id=41 family=1 arm=1 rep=0 valid=10569 checksum=494423909 work=222177 alloc=1720888 wall=20.053611ms
+    ref_2289_test.go:169: id=41 family=1 arm=1 rep=1 valid=10569 checksum=494423909 work=222177 alloc=568 wall=15.584022ms
+    ref_2289_test.go:169: id=41 family=1 arm=0 rep=1 valid=10569 checksum=494423909 work=2379436 alloc=664120 wall=20.931828ms
+    ref_2289_test.go:169: id=73 family=2 arm=0 rep=0 valid=9819 checksum=456321667 work=2620243 alloc=664120 wall=25.811666ms
+    ref_2289_test.go:169: id=73 family=2 arm=1 rep=0 valid=9819 checksum=456321667 work=149817 alloc=1057336 wall=15.914851ms
+    ref_2289_test.go:169: id=73 family=2 arm=1 rep=1 valid=9819 checksum=456321667 work=149817 alloc=1720888 wall=23.114814ms
+    ref_2289_test.go:169: id=73 family=2 arm=0 rep=1 valid=9819 checksum=456321667 work=2620243 alloc=568 wall=35.263829ms
+    ref_2289_test.go:169: id=105 family=3 arm=0 rep=0 valid=12390 checksum=467420756 work=1862528 alloc=568 wall=21.60857ms
+    ref_2289_test.go:169: id=105 family=3 arm=1 rep=0 valid=12390 checksum=467420756 work=528701 alloc=568 wall=17.513315ms
+    ref_2289_test.go:169: id=105 family=3 arm=1 rep=1 valid=12390 checksum=467420756 work=528701 alloc=568 wall=18.095875ms
+    ref_2289_test.go:169: id=105 family=3 arm=0 rep=1 valid=12390 checksum=467420756 work=1862528 alloc=664120 wall=20.744745ms
+=== RUN   TestBacklogCurrentExactLongPredictor2289/repeated
+    ref_2289_test.go:169: id=9 family=0 arm=0 rep=0 valid=15681 checksum=1517865941 work=1314870 alloc=664120 wall=18.157934ms
+    ref_2289_test.go:169: id=9 family=0 arm=1 rep=0 valid=15681 checksum=1517865941 work=159601 alloc=1720888 wall=16.253994ms
+    ref_2289_test.go:169: id=9 family=0 arm=1 rep=1 valid=15681 checksum=1517865941 work=159601 alloc=1720888 wall=47.367852ms
+    ref_2289_test.go:169: id=9 family=0 arm=0 rep=1 valid=15681 checksum=1517865941 work=1314870 alloc=664120 wall=34.51953ms
+    ref_2289_test.go:169: id=41 family=1 arm=0 rep=0 valid=14427 checksum=1514004479 work=679313 alloc=568 wall=12.146021ms
+    ref_2289_test.go:169: id=41 family=1 arm=1 rep=0 valid=14427 checksum=1514004479 work=149134 alloc=568 wall=11.0526ms
+    ref_2289_test.go:169: id=41 family=1 arm=1 rep=1 valid=14427 checksum=1514004479 work=149134 alloc=568 wall=9.361962ms
+    ref_2289_test.go:169: id=41 family=1 arm=0 rep=1 valid=14427 checksum=1514004479 work=679313 alloc=664120 wall=21.304921ms
+    ref_2289_test.go:169: id=73 family=2 arm=0 rep=0 valid=21769 checksum=183227291455 work=1425084 alloc=568 wall=12.974773ms
+    ref_2289_test.go:169: id=73 family=2 arm=1 rep=0 valid=21769 checksum=183227291455 work=168722 alloc=568 wall=10.431582ms
+    ref_2289_test.go:169: id=73 family=2 arm=1 rep=1 valid=21769 checksum=183227291455 work=168722 alloc=1720888 wall=22.261049ms
+    ref_2289_test.go:169: id=73 family=2 arm=0 rep=1 valid=21769 checksum=183227291455 work=1425084 alloc=664120 wall=18.387415ms
+    ref_2289_test.go:169: id=105 family=3 arm=0 rep=0 valid=15962 checksum=1529580629 work=1329162 alloc=568 wall=18.843184ms
+    ref_2289_test.go:169: id=105 family=3 arm=1 rep=0 valid=15962 checksum=1529580629 work=277467 alloc=568 wall=14.677634ms
+    ref_2289_test.go:169: id=105 family=3 arm=1 rep=1 valid=15962 checksum=1529580629 work=277467 alloc=568 wall=17.65569ms
+    ref_2289_test.go:169: id=105 family=3 arm=0 rep=1 valid=15962 checksum=1529580629 work=1329162 alloc=568 wall=19.334516ms
+--- PASS: TestBacklogCurrentExactLongPredictor2289 (1.16s)
+    --- PASS: TestBacklogCurrentExactLongPredictor2289/source (0.36s)
+    --- PASS: TestBacklogCurrentExactLongPredictor2289/ELF (0.45s)
+    --- PASS: TestBacklogCurrentExactLongPredictor2289/repeated (0.33s)
+PASS
