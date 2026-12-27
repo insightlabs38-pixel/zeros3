@@ -1,0 +1,12 @@
+# Lane 3: go test -race -run '^TestDF224' on frozen candidate 43c5eaa3
+--- PASS: TestDF224Model (3.94s)
+--- PASS: TestDF224Lifecycle (0.03s)
+--- PASS: TestDF224Roots (0.03s)
+--- PASS: TestDF224Cursors (0.21s)
+--- PASS: TestDF224Wait (1.22s)
+--- PASS: TestDF224Concurrent (0.10s)
+--- PASS: TestDF224Mirror (0.95s)
+--- PASS: TestDF224Keep (2.38s)
+PASS
+ok  	zeros3	9.889s
+exit 0 wall 125 s

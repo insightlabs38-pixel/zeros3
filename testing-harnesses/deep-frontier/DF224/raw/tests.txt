@@ -1,0 +1,72 @@
+# DF224 tests (frozen candidate 43c5eaa3: zeros3.go 4deb2cbb, zeros3_df224_test.go c3e851fe; go 1.27.5, 4 vCPU)
+No scripts/validate.sh lane was run (assignment: integrator DF227 runs gates).
+
+## Selection (27 entries, -run):
+^(TestDF224.*|FuzzDF224.*|TestDF184View|TestProbe|TestDF144FoldEquivalence|TestDF203(Configuration|Receipts|Cut|Concurrent|Scopes)|TestDF204Meaning|TestDF188Meaning|TestMultipart_LifecycleAfterAbortOrComplete|TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid|TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins|TestGC_AbortedMultipartBecomesCollectible|TestDF214Surfaces|TestSync_Discovery.*)$
+
+## Lane 1 native / lane 2 ZEROS3_G1_RETIRE_ALL=1: both PASS 27/27; test 9.3 s / 9.7 s, wall 11 s / 12 s
+New-test seconds (native/retired): Model 0.60/0.56 Lifecycle 0.01/0.01 Roots 0.02/0.01 Cursors 0.04/0.05 Wait 1.21/1.21 Concurrent 0.03/0.02 Mirror 0.24/0.78 Keep 0.45/0.38 Fuzz seeds 0.00/0.00
+
+## Lane 1 output
+--- PASS: TestDF144FoldEquivalence (3.58s)
+--- PASS: TestDF184View (0.24s)
+--- PASS: TestDF188Meaning (0.01s)
+--- PASS: TestDF203Configuration (0.02s)
+--- PASS: TestDF203Receipts (0.01s)
+--- PASS: TestDF203Cut (0.28s)
+--- PASS: TestDF203Concurrent (2.11s)
+--- PASS: TestDF203Scopes (0.01s)
+--- PASS: TestDF204Meaning (0.08s)
+--- PASS: TestDF214Surfaces (0.05s)
+--- PASS: TestDF224Model (0.60s)
+--- PASS: TestDF224Lifecycle (0.01s)
+--- PASS: TestDF224Roots (0.02s)
+--- PASS: TestDF224Cursors (0.04s)
+--- PASS: TestDF224Wait (1.21s)
+--- PASS: TestDF224Concurrent (0.03s)
+--- PASS: TestDF224Mirror (0.24s)
+--- PASS: TestDF224Keep (0.45s)
+--- PASS: TestMultipart_LifecycleAfterAbortOrComplete (0.04s)
+--- PASS: TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid (0.01s)
+--- PASS: TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins (0.00s)
+--- PASS: TestGC_AbortedMultipartBecomesCollectible (0.06s)
+--- PASS: TestSync_Discovery_Supported (0.00s)
+--- PASS: TestSync_Discovery_UnknownExtensionPathNotBucketParsed (0.00s)
+--- PASS: TestSync_Discovery_AuthFailureRejected (0.00s)
+--- PASS: TestProbe (0.18s)
+--- PASS: FuzzDF224Cursor (0.00s)
+PASS
+ok  	zeros3	9.281s
+exit 0 wall 11 s
+
+## Lane 2 output
+--- PASS: TestDF144FoldEquivalence (3.03s)
+--- PASS: TestDF184View (0.73s)
+--- PASS: TestDF188Meaning (0.01s)
+--- PASS: TestDF203Configuration (0.01s)
+--- PASS: TestDF203Receipts (0.01s)
+--- PASS: TestDF203Cut (0.27s)
+--- PASS: TestDF203Concurrent (2.11s)
+--- PASS: TestDF203Scopes (0.01s)
+--- PASS: TestDF204Meaning (0.07s)
+--- PASS: TestDF214Surfaces (0.07s)
+--- PASS: TestDF224Model (0.56s)
+--- PASS: TestDF224Lifecycle (0.01s)
+--- PASS: TestDF224Roots (0.01s)
+--- PASS: TestDF224Cursors (0.05s)
+--- PASS: TestDF224Wait (1.21s)
+--- PASS: TestDF224Concurrent (0.02s)
+--- PASS: TestDF224Mirror (0.78s)
+--- PASS: TestDF224Keep (0.38s)
+--- PASS: TestMultipart_LifecycleAfterAbortOrComplete (0.05s)
+--- PASS: TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid (0.01s)
+--- PASS: TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins (0.00s)
+--- PASS: TestGC_AbortedMultipartBecomesCollectible (0.06s)
+--- PASS: TestSync_Discovery_Supported (0.00s)
+--- PASS: TestSync_Discovery_UnknownExtensionPathNotBucketParsed (0.00s)
+--- PASS: TestSync_Discovery_AuthFailureRejected (0.00s)
+--- PASS: TestProbe (0.21s)
+--- PASS: FuzzDF224Cursor (0.00s)
+PASS
+ok  	zeros3	9.695s
+exit 0 wall 12 s
