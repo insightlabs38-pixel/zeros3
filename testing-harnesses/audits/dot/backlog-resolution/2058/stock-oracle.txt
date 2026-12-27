@@ -1,0 +1,60 @@
+// stockReadIndexes2058 caches parsed read indexes by stub path and digest (LRU).
+var stockReadIndexes2058 = struct {
+	sync.Mutex
+	m     map[remoteReadIndexKey]*remoteReadIndex
+	order []remoteReadIndexKey // least recently used first
+	used  int64
+}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
+
+
+// readIndex returns the body's verified read index, nil when it has none or
+// it cannot be read intact (partial reads then fall back to whole records).
+func (b *remoteBody) readIndexStock2058(path string) *remoteReadIndex {
+	if b.side.ReadIndexBytes == 0 {
+		return nil
+	}
+	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+	c := &stockReadIndexes2058
+	c.Lock()
+	if ri := c.m[k]; ri != nil {
+		if i := slices.Index(c.order, k); i >= 0 {
+			c.order = append(slices.Delete(c.order, i, i+1), k)
+		}
+		c.Unlock()
+		return ri
+	}
+	c.Unlock()
+	f, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	buf := make([]byte, b.side.ReadIndexBytes)
+	_, err = f.ReadAt(buf, packHeaderSize)
+	f.Close()
+	if err != nil {
+		return nil
+	}
+	if sum := sha256.Sum256(buf); hex.EncodeToString(sum[:]) != b.side.ReadIndexSHA256 {
+		log.Printf("zeros3: read index of offloaded pack %s does not match its sidecar; reading records whole", b.side.ID)
+		return nil
+	}
+	ri, err := parseRemoteReadIndex(buf)
+	if err != nil {
+		log.Printf("zeros3: offloaded pack %s: %v; reading records whole", b.side.ID, err)
+		return nil
+	}
+	c.Lock()
+	defer c.Unlock()
+	if old := c.m[k]; old != nil {
+		return old
+	}
+	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+		v := c.order[0]
+		c.order = c.order[1:]
+		c.used -= c.m[v].bytes
+		delete(c.m, v)
+	}
+	return ri
+}
+

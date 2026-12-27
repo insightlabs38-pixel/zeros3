@@ -1,0 +1,61 @@
+=== RUN   TestBacklogActualRemoteIndexLRU2044
+    regression_test.go:166: actual raw pack records=1 read-index=128 pack=9c29b1ea5229b59d2f25e6e503c5277f646ac8839d364a1cf7ada5a752e39322
+    regression_test.go:166: actual raw pack records=512 read-index=57360 pack=281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4
+    regression_test.go:223: actual eviction stubs=609 retained=584 charge=33498240
+2026/12/26 21:25:16 zeros3: read index of offloaded pack 281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4 does not match its sidecar; reading records whole
+=== RUN   TestBacklogActualRemoteIndexLRU2044/16
+    regression_test.go:277: actual stubs=16 shape=tail pair=0 arm=0 cpu=3467000 wall=3430409 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=0 arm=0 cpu=1572000 wall=1569519 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=0 arm=1 cpu=2031000 wall=1462718 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=0 arm=1 cpu=3278000 wall=2054782 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=1 arm=1 cpu=1715000 wall=1380725 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=1 arm=1 cpu=1287000 wall=1263828 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=1 arm=0 cpu=8173000 wall=6640234 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=1 arm=0 cpu=2401000 wall=2400073 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=2 arm=0 cpu=4387000 wall=4229194 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=2 arm=0 cpu=1768000 wall=1722480 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=2 arm=1 cpu=1380000 wall=1232561 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=2 arm=1 cpu=1675000 wall=1439493 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=3 arm=1 cpu=2101000 wall=1866037 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=3 arm=1 cpu=1389000 wall=1355156 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=tail pair=3 arm=0 cpu=3927000 wall=3653586 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=16 shape=rotating pair=3 arm=0 cpu=2111000 wall=1834669 alloc=0 sum=4194304
+=== RUN   TestBacklogActualRemoteIndexLRU2044/512
+    regression_test.go:277: actual stubs=512 shape=tail pair=0 arm=0 cpu=98971000 wall=97358613 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=0 arm=0 cpu=9454000 wall=8388364 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=0 arm=1 cpu=1428000 wall=1389377 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=0 arm=1 cpu=3162000 wall=2944836 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=1 arm=1 cpu=1876000 wall=1076535 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=1 arm=1 cpu=1780000 wall=1738495 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=1 arm=0 cpu=104006000 wall=103034873 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=1 arm=0 cpu=10104000 wall=9110715 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=2 arm=0 cpu=101604000 wall=99769713 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=2 arm=0 cpu=8242000 wall=7977944 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=2 arm=1 cpu=1345000 wall=1345181 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=2 arm=1 cpu=2147000 wall=2146170 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=3 arm=1 cpu=1259000 wall=1254334 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=3 arm=1 cpu=2328000 wall=1835952 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=tail pair=3 arm=0 cpu=92442000 wall=90601803 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=512 shape=rotating pair=3 arm=0 cpu=8267000 wall=8139173 alloc=0 sum=4194304
+=== RUN   TestBacklogActualRemoteIndexLRU2044/4096
+    regression_test.go:277: actual stubs=4096 shape=tail pair=0 arm=0 cpu=957657000 wall=945616057 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=0 arm=0 cpu=880633000 wall=811184495 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=0 arm=1 cpu=1200000 wall=1196346 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=0 arm=1 cpu=4594000 wall=4595008 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=1 arm=1 cpu=1901000 wall=1899649 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=1 arm=1 cpu=9736000 wall=6915582 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=1 arm=0 cpu=861966000 wall=856189646 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=1 arm=0 cpu=108682000 wall=102962931 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=2 arm=0 cpu=1528847000 wall=1455572809 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=2 arm=0 cpu=91107000 wall=88311508 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=2 arm=1 cpu=1386000 wall=1382447 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=2 arm=1 cpu=4036000 wall=4036134 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=3 arm=1 cpu=1337000 wall=1334074 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=3 arm=1 cpu=5120000 wall=5058037 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=tail pair=3 arm=0 cpu=1091074000 wall=1077919161 alloc=0 sum=4194304
+    regression_test.go:277: actual stubs=4096 shape=rotating pair=3 arm=0 cpu=128814000 wall=119600171 alloc=0 sum=4194304
+--- PASS: TestBacklogActualRemoteIndexLRU2044 (9.09s)
+    --- PASS: TestBacklogActualRemoteIndexLRU2044/16 (0.06s)
+    --- PASS: TestBacklogActualRemoteIndexLRU2044/512 (0.51s)
+    --- PASS: TestBacklogActualRemoteIndexLRU2044/4096 (6.31s)
+PASS

@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77535,13 +77535,18 @@
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+ var remoteReadIndexes = struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
++	m     map[remoteReadIndexKey]*list.Element
++	order list.List // least recently used first
+ 	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++}{m: map[remoteReadIndexKey]*list.Element{}}
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
++type remoteReadIndexCacheEntry struct {
++	key   remoteReadIndexKey
++	index *remoteReadIndex
++}
++
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
+ func (b *remoteBody) readIndex(path string) *remoteReadIndex {
+@@ -77551,10 +77556,9 @@
+ 	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+-	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++	if el := c.m[k]; el != nil {
++		c.order.MoveToBack(el)
++		ri := el.Value.(remoteReadIndexCacheEntry).index
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -77581,14 +77585,16 @@
+ 	c.Lock()
+ 	defer c.Unlock()
+ 	if old := c.m[k]; old != nil {
+-		return old
++		return old.Value.(remoteReadIndexCacheEntry).index
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	c.m[k] = c.order.PushBack(remoteReadIndexCacheEntry{k, ri})
++	c.used += ri.bytes
++	for c.used > remoteReadIndexCacheBytes && c.order.Len() > 1 {
++		el := c.order.Front()
++		v := el.Value.(remoteReadIndexCacheEntry)
++		c.used -= v.index.bytes
++		delete(c.m, v.key)
++		c.order.Remove(el)
+ 	}
+ 	return ri
+ }
