@@ -1,0 +1,3 @@
+# Same-source first-only witness scan control with observed callback count
+
+Exact 2080 fully qualified standalone b1fa6d310fb8b4946c6e7ad2efcf338e560c52e0, not a new patch or cumulative. First callback guard preserves exact 512/1070 actual cold multi-manifest roots and alternate witness, but initial 8-scan panel still mixed CPU. Verify actual one callback per kept cold pack despite hundreds of live primary manifests and repeat 12 alternating pairs ×128 actual scanner calls, identical usage, root and deep proof. Price isolated scan overhead and absolute time, not a universal speedup; retain original first panel. No new native code.

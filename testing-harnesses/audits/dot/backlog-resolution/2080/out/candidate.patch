@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11232,6 +11232,11 @@
+ }
+ 
+ func packUsagesForState(st *packState, live *liveSet) []packUsage {
++	return packUsagesForStateObserved(st, live, nil)
++}
++
++// packUsagesForStateObserved reports only each pack's first live manifest primary.
++func packUsagesForStateObserved(st *packState, live *liveSet, manifest func(packInfo, [32]byte)) []packUsage {
+ 	us := make([]packUsage, len(st.packs))
+ 	for i, p := range st.packs {
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+@@ -11249,6 +11254,9 @@
+ 			if hasManifests && live.hasManifest(*sum) {
+ 				us[loc.pack].LiveManifestRecords++
+ 				us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++				if manifest != nil && us[loc.pack].LiveManifestRecords == 1 {
++					manifest(st.packs[loc.pack], *sum)
++				}
+ 			}
+ 		}
+ 	}
+@@ -32536,10 +32544,11 @@
+ 	coded      map[string]bool // packs staged here that the ledger has yet to learn of (noteCoded)
+ 	// Section 13d5, protected by maintMu: cold packs the last offload kept
+ 	// local for their live manifests, and when collection last ran.
+-	offloadKept       map[string]bool
+-	offloadKeptEpoch  uint64        // captured by the serial placement runner
+-	offloadRootsEpoch atomic.Uint64 // successful root removals invalidate its advisory hint
+-	remoteCollected   time.Time
++	offloadKept        map[string]bool
++	offloadKeptWitness map[string][32]byte // one observed live metadata primary per advisory kept pack
++	offloadKeptEpoch   uint64              // captured by the serial placement runner
++	offloadRootsEpoch  atomic.Uint64       // successful root removals invalidate its advisory hint
++	remoteCollected    time.Time
+ 	// remoteCollectDisabled is why this process's maintenance does not collect.
+ 	remoteCollectDisabled string
+ 	remoteRecheck         bool
+@@ -70515,6 +70524,18 @@
+ 	return busy
+ }
+ 
++// offloadHintStillPlaced tests one observed metadata primary. A moved
++// witness merely makes a full, independent offload scan due; it cannot
++// authorize moving a pack (the fresh scan still checks all metadata).
++func (s *Store) offloadHintStillPlaced(st *packState, id string) bool {
++	witness, ok := s.offloadKeptWitness[id]
++	if !ok {
++		return false
++	}
++	loc, ok := st.lookup(witness)
++	return ok && int(loc.pack) < len(st.packs) && st.packs[loc.pack].tier == tierCold && st.packs[loc.pack].id == id
++}
++
+ // offloadCandidates reports whether a sealed local cold pack exists that an
+ // earlier offload did not keep local for its live manifests. Small packs that
+ // an online offload would hold (holdSmallGroups) make it due only once they
+@@ -70527,7 +70548,7 @@
+ 	var held int64
+ 	now := maintNow()
+ 	for i, p := range st.packs {
+-		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || (keptCurrent && s.offloadKept[p.id]) || remoteBodyAt(p.path) != nil {
++		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || (keptCurrent && s.offloadKept[p.id] && s.offloadHintStillPlaced(st, p.id)) || remoteBodyAt(p.path) != nil {
+ 			continue
+ 		}
+ 		if remoteBundleHold <= 0 || p.size >= def.BundleBelow {
+@@ -78247,7 +78268,19 @@
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+ 	metadata := map[string]bool{}
+-	for _, u := range s.packUsagesLive(rr.liveSet()) {
++	var witnesses map[string][32]byte
++	var observeManifest func(packInfo, [32]byte)
++	if opt.online {
++		witnesses = map[string][32]byte{}
++		observeManifest = func(p packInfo, sum [32]byte) {
++			if p.tier == tierCold {
++				if _, ok := witnesses[p.id]; !ok {
++					witnesses[p.id] = sum
++				}
++			}
++		}
++	}
++	for _, u := range packUsagesForStateObserved(s.packSnap(), rr.liveSet(), observeManifest) {
+ 		if u.LiveManifestRecords > 0 {
+ 			metadata[u.ID] = true
+ 		}
+@@ -78256,11 +78289,15 @@
+ 		for _, sum := range rr.listNodes.keys {
+ 			if loc, ok := st.lookup(sum); ok {
+ 				metadata[st.packs[loc.pack].id] = true
++				if observeManifest != nil {
++					observeManifest(st.packs[loc.pack], sum)
++				}
+ 			}
+ 		}
+ 	}
+ 	if opt.online {
+ 		s.offloadKept = metadata
++		s.offloadKeptWitness = witnesses
+ 		s.offloadKeptEpoch = keptEpoch
+ 	}
+ 	var cands []offloadMember
+@@ -157445,7 +157482,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "7c35d788bd7c9361e892cb160f5e10d61a2f78ee4a039d47092cf525d3d1323d"
+ 
+ // END rgProducerSource
+ 

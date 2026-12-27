@@ -1,0 +1,35 @@
+=== RUN   TestBacklogMetadataWitnessScale2068
+=== RUN   TestBacklogMetadataWitnessScale2068/512
+    regression_test.go:153: actual roots=512 unique-cold-metadata=512 kept-packs=1
+    regression_test.go:174: actual roots=512 pair=0 arm=0 cpu=690000 wall=686087 alloc=1408
+    regression_test.go:174: actual roots=512 pair=0 arm=1 cpu=792000 wall=790283 alloc=1408
+    regression_test.go:174: actual roots=512 pair=1 arm=1 cpu=846000 wall=844146 alloc=1408
+    regression_test.go:174: actual roots=512 pair=1 arm=0 cpu=615000 wall=611744 alloc=1408
+    regression_test.go:174: actual roots=512 pair=2 arm=0 cpu=704000 wall=703072 alloc=1408
+    regression_test.go:174: actual roots=512 pair=2 arm=1 cpu=603000 wall=599917 alloc=1408
+    regression_test.go:174: actual roots=512 pair=3 arm=1 cpu=579000 wall=576611 alloc=1408
+    regression_test.go:174: actual roots=512 pair=3 arm=0 cpu=497000 wall=495819 alloc=1408
+    regression_test.go:174: actual roots=512 pair=4 arm=0 cpu=475000 wall=473455 alloc=1408
+    regression_test.go:174: actual roots=512 pair=4 arm=1 cpu=779000 wall=775141 alloc=1408
+    regression_test.go:174: actual roots=512 pair=5 arm=1 cpu=714000 wall=711375 alloc=1408
+    regression_test.go:174: actual roots=512 pair=5 arm=0 cpu=588000 wall=585264 alloc=1408
+    regression_test.go:224: actual roots=512 old-witness-moved=true remaining-metadata=511 alternate-kept=true
+=== RUN   TestBacklogMetadataWitnessScale2068/1070
+    regression_test.go:153: actual roots=1070 unique-cold-metadata=1070 kept-packs=1
+    regression_test.go:174: actual roots=1070 pair=0 arm=0 cpu=2589000 wall=2040282 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=0 arm=1 cpu=4208000 wall=3235973 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=1 arm=1 cpu=1828000 wall=1827119 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=1 arm=0 cpu=1079000 wall=1077016 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=2 arm=0 cpu=1551000 wall=1549821 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=2 arm=1 cpu=1221000 wall=1218511 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=3 arm=1 cpu=1419000 wall=1417131 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=3 arm=0 cpu=1033000 wall=1031268 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=4 arm=0 cpu=1047000 wall=1000751 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=4 arm=1 cpu=1200000 wall=1199021 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=5 arm=1 cpu=1413000 wall=1410761 alloc=1408
+    regression_test.go:174: actual roots=1070 pair=5 arm=0 cpu=1027000 wall=1024718 alloc=1408
+    regression_test.go:224: actual roots=1070 old-witness-moved=true remaining-metadata=1069 alternate-kept=true
+--- PASS: TestBacklogMetadataWitnessScale2068 (3.34s)
+    --- PASS: TestBacklogMetadataWitnessScale2068/512 (0.77s)
+    --- PASS: TestBacklogMetadataWitnessScale2068/1070 (2.57s)
+PASS
