@@ -1,0 +1,3 @@
+# Accepted independent native compressed HTTP CAS PUT
+Exact DF223 ac32978f4668135edb6a7102af576b2c78bcff34; final 77a7885cd039217f8970dabf315dac7750b464f0 SHA256 076054d9f21cba907d10f0672639fc8c9caad46334320be35d4a40712a5374cc. Build, normal, producer update, focused race, zero-fuzz replay and qualification 0.
+Three external actual frames: Go source632222 wire→2097152 decoded bytes, OCI tar1143466→2097152, HDF5813771→917417. Exact logical GET, native action closure and full native verification passed. Existing ordinary identity path and resource limits retained, no compressed GET or general RPC support. Same-machine evidence only.

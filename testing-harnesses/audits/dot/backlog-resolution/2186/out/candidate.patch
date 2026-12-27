@@ -1,0 +1,252 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129685,6 +129685,175 @@
+ 	Stats       repZSStats
+ }
+ 
++// repZSDecodePlain consumes a dictionary-free standard stream without generating
++// reconstruction IR. Existing native block decoding, history and configured
++// bounds are preserved. The caller owns the output publication/digest boundary.
++type repZSPlainStats struct {
++	frames, blocks int
++	written, read  int64
++	peakHist       int
++}
++
++func repZSDecodePlain(r io.Reader, w io.Writer, lim repZSLimits) (stats repZSPlainStats, err error) {
++	lim = lim.fill()
++	br := bufio.NewReaderSize(r, 1<<20)
++	var hist repZShistory
++	var cb, lb []byte
++	var literals, seqs int64
++	read := func(p []byte) error { n, e := io.ReadFull(br, p); stats.read += int64(n); return e }
++	for {
++		var magic [4]byte
++		e := read(magic[:])
++		if e == io.EOF && stats.frames > 0 {
++			return stats, nil
++		}
++		if e != nil {
++			return stats, e
++		}
++		stats.frames++
++		if stats.frames > lim.MaxFrames {
++			return stats, repZSlimit("frames")
++		}
++		m := binary.LittleEndian.Uint32(magic[:])
++		if m&repZSmagicSkipM == repZSmagicSkip {
++			var sz [4]byte
++			if e = read(sz[:]); e != nil {
++				return stats, e
++			}
++			n := int64(binary.LittleEndian.Uint32(sz[:]))
++			if n > lim.MaxSkippable {
++				return stats, repZSlimit("skippable size")
++			}
++			got, e := io.CopyN(io.Discard, br, n)
++			stats.read += got
++			if e != nil {
++				return stats, e
++			}
++			continue
++		}
++		if m != repZSmagicStd {
++			return stats, repZScorrupt("not a standard frame")
++		}
++		b, e := br.Peek(1)
++		if e != nil {
++			return stats, e
++		}
++		raw := make([]byte, repZSfhdLen(b[0]))
++		if e = read(raw); e != nil {
++			return stats, e
++		}
++		fh, e := repZSparseFrameHeader(raw, lim)
++		if e != nil {
++			return stats, e
++		}
++		hist.window = fh.window
++		hist.buf = hist.buf[:0]
++		hist.total = 0
++		hist.shortFrame = 0
++		var st repZScodingState
++		rep := [3]uint32{1, 4, 8}
++		sum := repZSnewXXH64()
++		bmax := fh.blockMax()
++		var total int64
++		for last := false; !last; {
++			stats.blocks++
++			if stats.blocks > lim.MaxBlocks {
++				return stats, repZSlimit("blocks")
++			}
++			var bh [3]byte
++			if e = read(bh[:]); e != nil {
++				return stats, e
++			}
++			v := uint32(bh[0]) | uint32(bh[1])<<8 | uint32(bh[2])<<16
++			last = v&1 == 1
++			typ := repZSBlockType(v >> 1 & 3)
++			size := int(v >> 3)
++			if typ == 3 || size > bmax {
++				return stats, repZScorrupt("block size")
++			}
++			clen := size
++			if typ == repZSBlockRLE {
++				clen = 1
++			}
++			cb = repZSfitBuf(cb, clen)
++			if e = read(cb); e != nil {
++				return stats, e
++			}
++			hist.reserve(bmax)
++			start := len(hist.buf)
++			switch typ {
++			case repZSBlockRaw:
++				hist.buf = append(hist.buf, cb...)
++			case repZSBlockRLE:
++				for range size {
++					hist.buf = append(hist.buf, cb[0])
++				}
++			default:
++				h, e := repZSscanBlock(&st, cb, bmax)
++				if e != nil {
++					return stats, e
++				}
++				literals += int64(h.lit.regen)
++				seqs += int64(h.seq.n)
++				if literals > lim.MaxLiterals || seqs > lim.MaxSequences {
++					return stats, repZSlimit("literal or sequence budget")
++				}
++				lits, e := repZSdecodeLiterals(&h.lit, lb)
++				if e != nil {
++					return stats, e
++				}
++				if h.lit.mode != repZSlitRaw {
++					lb = lits
++				}
++				var trip []repZSseqRec
++				if h.seq.n > 0 {
++					trip, _, e = repZSdecodeSeqs(&h.seq)
++					if e != nil {
++						return stats, e
++					}
++				}
++				if e = hist.exec(trip, lits, &rep, bmax); e != nil {
++					return stats, e
++				}
++			}
++			out := hist.buf[start:]
++			total += int64(len(out))
++			if total > lim.MaxFrameDecoded || stats.written+int64(len(out)) > lim.MaxTotalDecoded {
++				return stats, repZSlimit("decoded size")
++			}
++			if fh.hasFCS && total > int64(fh.fcs) {
++				return stats, repZScorrupt("declared size")
++			}
++			if stats.read < 1<<40 && stats.written+int64(len(out)) > lim.MaxRatio*stats.read+repZSratioSlack {
++				return stats, repZSlimit("expansion ratio")
++			}
++			sum.write(out)
++			n, e := w.Write(out)
++			if e != nil {
++				return stats, e
++			}
++			if n != len(out) {
++				return stats, io.ErrShortWrite
++			}
++			stats.written += int64(n)
++			hist.total += int64(n)
++			stats.peakHist = max(stats.peakHist, cap(hist.buf))
++		}
++		if fh.hasFCS && uint64(total) != fh.fcs {
++			return stats, repZScorrupt("declared size")
++		}
++		if fh.checksum {
++			var x [4]byte
++			if e = read(x[:]); e != nil {
++				return stats, e
++			}
++			if uint32(sum.sum()) != binary.LittleEndian.Uint32(x[:]) {
++				return stats, repZScorrupt("checksum")
++			}
++		}
++	}
++}
++
+ // Port source: zeros3-z3/zstdz3/parse.go
+ // Parse decodes the Zstandard stream r, writes the plaintext to plain (nil discards it;
+ // progressively, block by block), writes the unit stream to units (nil to discard) and returns the
+@@ -157508,7 +157677,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac420ca6279f849d9380d6e44740313e47d2bc7116ff11f42502fd829c10ed67"
++const rgProducerSource = "0fe4dcd60e47a9990899da4007c5033e209a9f6a7f176974ee93e3451661d48d"
+ 
+ // END rgProducerSource
+ 
+@@ -232500,7 +232669,35 @@
+ 
+ func (f *actFront) putBlob(w http.ResponseWriter, r *http.Request, sum [32]byte) {
+ 	atomic.AddInt64(&f.stats.BlobPuts, 1)
+-	if r.ContentLength > f.cfg.MaxBlob {
++	encoding := strings.ToLower(strings.TrimSpace(r.Header.Get("Content-Encoding")))
++	coded := encoding == "zstd"
++	if encoding != "" && encoding != "identity" && !coded {
++		http.Error(w, "unsupported content encoding", http.StatusUnsupportedMediaType)
++		return
++	}
++	// The configured budget is logical CAS bytes. Allow bounded standard-frame
++	// overhead for a compressed request while retaining a finite wire budget.
++	want, wireLimit := int64(-1), f.cfg.MaxBlob
++	if coded {
++		h := r.Header.Values("X-Digest-SizeBytes")
++		var e error
++		if len(h) != 1 {
++			http.Error(w, "compressed blob requires one X-Digest-SizeBytes", http.StatusBadRequest)
++			return
++		}
++		want, e = strconv.ParseInt(h[0], 10, 64)
++		if e != nil || want < 0 {
++			http.Error(w, "invalid uncompressed size", http.StatusBadRequest)
++			return
++		}
++		if want > f.cfg.MaxBlob {
++			http.Error(w, "blob too large", http.StatusRequestEntityTooLarge)
++			return
++		}
++		extra := max(wireLimit/128, int64(1<<20))
++		wireLimit = min(wireLimit, math.MaxInt64-extra-1) + extra
++	}
++	if r.ContentLength > wireLimit {
+ 		http.Error(w, "blob too large", http.StatusRequestEntityTooLarge)
+ 		return
+ 	}
+@@ -232517,10 +232714,23 @@
+ 		}
+ 	}()
+ 	h := sha256.New()
+-	n, err := io.Copy(io.MultiWriter(tmp, h), io.LimitReader(r.Body, f.cfg.MaxBlob+1))
+-	if err != nil || n > f.cfg.MaxBlob || r.ContentLength >= 0 && n != r.ContentLength {
+-		http.Error(w, "the blob did not arrive whole", http.StatusBadRequest)
+-		return
++	var n int64
++	out := io.MultiWriter(tmp, h)
++	if coded {
++		lim := repZSDefaultLimits()
++		lim.MaxFrameDecoded, lim.MaxTotalDecoded = max(want, 1), max(want, 1)
++		st, e := repZSDecodePlain(io.LimitReader(r.Body, wireLimit+1), out, lim)
++		n, err = st.written, e
++		if err != nil || n != want || st.read > wireLimit || r.ContentLength >= 0 && st.read != r.ContentLength {
++			http.Error(w, "the compressed blob did not arrive whole", http.StatusBadRequest)
++			return
++		}
++	} else {
++		n, err = io.Copy(out, io.LimitReader(r.Body, f.cfg.MaxBlob+1))
++		if err != nil || n > f.cfg.MaxBlob || r.ContentLength >= 0 && n != r.ContentLength {
++			http.Error(w, "the blob did not arrive whole", http.StatusBadRequest)
++			return
++		}
+ 	}
+ 	if [32]byte(h.Sum(nil)) != sum {
+ 		http.Error(w, "the bytes do not have this digest", http.StatusBadRequest)
