@@ -1,0 +1,25 @@
+=== RUN   TestBacklogCurrentRemoteRawCarry2055
+=== RUN   TestBacklogCurrentRemoteRawCarry2055/6144
+    ref_2055_test.go:140: actual width=6144 geometry=contiguous pair=0 arm=0 GETs=8 bytes=49280 wall=3.861517ms replacement=7526d4734fef4787ecc9faa4024c68731c77d73a84541ac96441c50bf6df8408
+    ref_2055_test.go:140: actual width=6144 geometry=contiguous pair=0 arm=1 GETs=1 bytes=49280 wall=1.7182ms replacement=7526d4734fef4787ecc9faa4024c68731c77d73a84541ac96441c50bf6df8408
+    ref_2055_test.go:140: actual width=6144 geometry=contiguous pair=1 arm=1 GETs=1 bytes=49280 wall=2.24481ms replacement=7526d4734fef4787ecc9faa4024c68731c77d73a84541ac96441c50bf6df8408
+    ref_2055_test.go:140: actual width=6144 geometry=contiguous pair=1 arm=0 GETs=8 bytes=49280 wall=3.556843ms replacement=7526d4734fef4787ecc9faa4024c68731c77d73a84541ac96441c50bf6df8408
+    ref_2055_test.go:140: actual width=6144 geometry=spread pair=0 arm=0 GETs=8 bytes=49280 wall=5.174486ms replacement=2de096d266b83899d07fbcf4952fc3cc8fc057013e747621725855c05fc6b648
+    ref_2055_test.go:140: actual width=6144 geometry=spread pair=0 arm=1 GETs=8 bytes=49280 wall=3.862565ms replacement=2de096d266b83899d07fbcf4952fc3cc8fc057013e747621725855c05fc6b648
+    ref_2055_test.go:140: actual width=6144 geometry=spread pair=1 arm=1 GETs=8 bytes=49280 wall=4.215692ms replacement=2de096d266b83899d07fbcf4952fc3cc8fc057013e747621725855c05fc6b648
+    ref_2055_test.go:140: actual width=6144 geometry=spread pair=1 arm=0 GETs=8 bytes=49280 wall=4.539282ms replacement=2de096d266b83899d07fbcf4952fc3cc8fc057013e747621725855c05fc6b648
+    ref_2055_test.go:172: actual stock/native reference exact canonical replacement 01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf 7526d4734fef4787ecc9faa4024c68731c77d73a84541ac96441c50bf6df8408
+=== RUN   TestBacklogCurrentRemoteRawCarry2055/49152
+    ref_2055_test.go:140: actual width=49152 geometry=contiguous pair=0 arm=0 GETs=8 bytes=393344 wall=7.456562ms replacement=42c6936ec9703f1fc97ff2f884c2fc4d25e27bdf2e5fff0977b0767ee1b2e650
+    ref_2055_test.go:140: actual width=49152 geometry=contiguous pair=0 arm=1 GETs=4 bytes=393344 wall=4.586027ms replacement=42c6936ec9703f1fc97ff2f884c2fc4d25e27bdf2e5fff0977b0767ee1b2e650
+    ref_2055_test.go:140: actual width=49152 geometry=contiguous pair=1 arm=1 GETs=4 bytes=393344 wall=5.451869ms replacement=42c6936ec9703f1fc97ff2f884c2fc4d25e27bdf2e5fff0977b0767ee1b2e650
+    ref_2055_test.go:140: actual width=49152 geometry=contiguous pair=1 arm=0 GETs=8 bytes=393344 wall=7.198653ms replacement=42c6936ec9703f1fc97ff2f884c2fc4d25e27bdf2e5fff0977b0767ee1b2e650
+    ref_2055_test.go:140: actual width=49152 geometry=spread pair=0 arm=0 GETs=8 bytes=393344 wall=8.113715ms replacement=79880f10d1179a37ebedf0542464053995192559be5990dbb582a2da66e29c93
+    ref_2055_test.go:140: actual width=49152 geometry=spread pair=0 arm=1 GETs=8 bytes=393344 wall=6.871018ms replacement=79880f10d1179a37ebedf0542464053995192559be5990dbb582a2da66e29c93
+    ref_2055_test.go:140: actual width=49152 geometry=spread pair=1 arm=1 GETs=8 bytes=393344 wall=6.745443ms replacement=79880f10d1179a37ebedf0542464053995192559be5990dbb582a2da66e29c93
+    ref_2055_test.go:140: actual width=49152 geometry=spread pair=1 arm=0 GETs=8 bytes=393344 wall=6.205102ms replacement=79880f10d1179a37ebedf0542464053995192559be5990dbb582a2da66e29c93
+    ref_2055_test.go:172: actual stock/native reference exact canonical replacement 62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5 42c6936ec9703f1fc97ff2f884c2fc4d25e27bdf2e5fff0977b0767ee1b2e650
+--- FAIL: TestBacklogCurrentRemoteRawCarry2055 (0.58s)
+    --- FAIL: TestBacklogCurrentRemoteRawCarry2055/6144 (0.24s)
+    --- FAIL: TestBacklogCurrentRemoteRawCarry2055/49152 (0.27s)
+FAIL
