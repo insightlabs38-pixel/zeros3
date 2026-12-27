@@ -337,6 +337,25 @@
   "rss_mib": 202,
   "disk_mib": 5
  },
+ "FuzzDF232Config": {
+  "s": 0,
+  "rss_mib": 28
+ },
+ "FuzzDF233InPlace": {
+  "s": 0.28,
+  "cpu": 0.19,
+  "rss_mib": 38
+ },
+ "FuzzDF233Judge": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 28
+ },
+ "FuzzDF234Medium": {
+  "s": 0.19,
+  "cpu": 0.12,
+  "rss_mib": 38
+ },
  "FuzzDF23LZRCDecode": {
   "s": 0.01,
   "cpu": 0.01,
@@ -8515,6 +8534,105 @@
   "s": 0.68,
   "cpu": 0.7,
   "rss_mib": 150
+ },
+ "TestDF232Config": {
+  "s": 0,
+  "rss_mib": 28
+ },
+ "TestDF232Domains": {
+  "s": 0.46,
+  "cpu": 0.37,
+  "rss_mib": 61
+ },
+ "TestDF232LocalClasses": {
+  "s": 0.54,
+  "cpu": 0.52,
+  "rss_mib": 70
+ },
+ "TestDF232Lowering": {
+  "s": 0.42,
+  "cpu": 0.33,
+  "rss_mib": 61
+ },
+ "TestDF232Placement": {
+  "s": 0.65,
+  "cpu": 0.59,
+  "rss_mib": 64
+ },
+ "TestDF232Receipt": {
+  "s": 0.3,
+  "cpu": 0.25,
+  "rss_mib": 61
+ },
+ "TestDF232SegmentRows": {
+  "s": 5.3,
+  "cpu": 4.42,
+  "rss_mib": 61
+ },
+ "TestDF233InPlace": {
+  "s": 0.74,
+  "cpu": 0.53,
+  "rss_mib": 41
+ },
+ "TestDF233RemoteAnswers": {
+  "s": 2.4,
+  "cpu": 1.82,
+  "rss_mib": 101
+ },
+ "TestDF233RemoteMetadata": {
+  "s": 7.85,
+  "cpu": 7.31,
+  "rss_mib": 204
+ },
+ "TestDF233RemoteRestore": {
+  "s": 1.85,
+  "cpu": 2.04,
+  "rss_mib": 141
+ },
+ "TestDF233RemoteServing": {
+  "s": 1.64,
+  "cpu": 1.56,
+  "rss_mib": 90
+ },
+ "TestDF234Media": {
+  "s": 22.49,
+  "cpu": 21.49,
+  "rss_mib": 416
+ },
+ "TestDF234OwnerSettings": {
+  "s": 0.41,
+  "cpu": 0.27,
+  "rss_mib": 47
+ },
+ "TestDF234Recall": {
+  "s": 9,
+  "cpu": 8.3,
+  "rss_mib": 260
+ },
+ "TestDF234Settings": {
+  "s": 0.17,
+  "cpu": 0.08,
+  "rss_mib": 36
+ },
+ "TestDF235GroupLifecycle": {
+  "s": 3.63,
+  "cpu": 3.21,
+  "rss_mib": 85
+ },
+ "TestDF235RecoveryArchive": {
+  "s": 5.8,
+  "cpu": 5.49,
+  "rss_mib": 111
+ },
+ "TestDF235RecoveryDomains": {
+  "s": 0.82,
+  "cpu": 0.74,
+  "rss_mib": 53
+ },
+ "TestDF235RecoveryFollower": {
+  "s": 0.12,
+  "cpu": 0.1,
+  "rss_mib": 39
  },
  "TestDF23BenchCodecs": {
   "s": 0,
