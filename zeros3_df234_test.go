@@ -323,3 +323,106 @@ func TestDF234Recall(t *testing.T) {
 	}
 	_ = hex.EncodeToString
 }
+
+// TestDF234Settings: a bucket's versioning and rules travel with its history in an archive, through a merge (-from), an
+// offline import and the history a running server takes; a bucket without them is archived as before older readers read it,
+// and a prefix carries none.
+func TestDF234Settings(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(filepath.Join(dir, "src"))
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("v"))
+	mustOK(t, s.CreateBucket("p"))
+	mustOK(t, s.KeepVersions("v"))
+	for i := range 3 {
+		for _, b := range []string{"v", "p"} {
+			_, err := s.PutObject(b, "sub/k", []byte(fmt.Sprint("version ", i)), "", nil)
+			mustOK(t, err)
+		}
+	}
+	rules, err := parseLifecycleJSON([]byte(`{"Rules":[{"ID":"old","Status":"Enabled","Prefix":"sub/","NoncurrentVersionExpiration":{"NoncurrentDays":30}}]}`))
+	mustOK(t, err)
+	mustOK(t, s.SetLifecycle("v", rules))
+	write := func(name, scope string) (string, archiveHeader) {
+		t.Helper()
+		roots, err := s.scopeRoots(scope, nil)
+		mustOK(t, err)
+		var b bytes.Buffer
+		_, err = writeArchive(s, nil, roots, &b, archiveOptions{codec: archRaw})
+		mustOK(t, err)
+		name = filepath.Join(dir, name)
+		mustOK(t, os.WriteFile(name, b.Bytes(), 0o644))
+		v, err := openBundles([]string{name}, false)
+		mustOK(t, err)
+		defer closeBundles(v)
+		return name, v.bundles.archives[0].hdr
+	}
+	history := func(h archiveHeader) archiveRoot {
+		for _, r := range h.Roots {
+			if r.Kind == "history" {
+				return r
+			}
+		}
+		t.Fatal("no history")
+		return archiveRoot{}
+	}
+	va, vh := write("v.tar", "s3://v")
+	if r := history(vh); !slices.Contains(vh.Features, archiveSettings) || r.Versioning == nil || *r.Versioning != versioningEnabled || r.Lifecycle == nil || *r.Lifecycle != rules.record() {
+		t.Fatalf("archive of v: %v %+v", vh.Features, r)
+	}
+	pa, ph := write("p.tar", "s3://p")
+	if r := history(ph); slices.Contains(ph.Features, archiveSettings) || r.Versioning == nil || *r.Versioning != "" || *r.Lifecycle != "" {
+		t.Fatalf("archive of p: %v %+v", ph.Features, r)
+	}
+	_, sh := write("sub.tar", "s3://v/sub")
+	if r := history(sh); slices.Contains(sh.Features, archiveSettings) || r.Versioning != nil || r.Lifecycle != nil {
+		t.Fatalf("archive of a prefix: %v %+v", sh.Features, r)
+	}
+	mustOK(t, s.Close())
+
+	merged := filepath.Join(dir, "merged.tar")
+	_, err = createArchive("", []string{va}, nil, true, nil, nil, merged, archRaw)
+	mustOK(t, err)
+	df158SameFile(t, "an archive of the archive", va, merged)
+
+	dst := filepath.Join(dir, "dst")
+	res, err := importArchiveFiles(dst, []string{merged, pa}, nil)
+	if err != nil || len(res.Scopes) != 2 || !res.Scopes[0].Exact || !res.Scopes[1].Exact {
+		t.Fatalf("import: %+v %v", res, err)
+	}
+	d, err := OpenStore(dst)
+	mustOK(t, err)
+	if !d.keepsVersions("v") || d.keepsVersions("p") || d.lifecycles()["v"].record() != rules.record() || d.lifecycles()["p"] != nil {
+		t.Fatal("the settings did not come with the archive")
+	}
+	mustOK(t, d.Close())
+
+	// The history as a running server takes it (DF191's import -endpoint sends it so).
+	v := df158Open(t, va)
+	x, err := v.bundles.scope(history(vh).ID)
+	mustOK(t, err)
+	body, err := encodeHistory(x)
+	mustOK(t, err)
+	y, err := decodeHistory(body)
+	if err != nil || y.versioning != versioningEnabled || y.lifecycle == nil || *y.lifecycle != rules.record() {
+		t.Fatalf("the history sent: %v", err)
+	}
+	// An archive whose history says settings of another form is refused.
+	b := df141Read(t, va)
+	at := bytes.Index(b, []byte(`"versioning": "Enabled"`))
+	if at < 0 {
+		t.Fatal("no versioning in archive.json")
+	}
+	copy(b[at:], `"versioning": "Suspend"`)
+	if _, err := os.Stat(va); err == nil {
+		bad := filepath.Join(dir, "bad.tar")
+		mustOK(t, os.WriteFile(bad, b, 0o644))
+		if bv, err := openBundles([]string{bad}, false); err == nil {
+			_, err = bv.bundles.scope(history(vh).ID)
+			closeBundles(bv)
+			if err == nil {
+				t.Fatal("a history with Suspend was read")
+			}
+		}
+	}
+}

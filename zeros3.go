@@ -105163,6 +105163,10 @@ type archiveRoot struct {
 	State    string          `json:"state_sha256,omitempty"`
 	LeftOut  *archiveLeftOut `json:"left_out,omitempty"`
 	Kept     bool            `json:"of_snapshot,omitempty"` // the snapshot is a root of its own, not only this history's
+	// Of a history of a whole bucket (DF234): its versioning ("" off) and lifecycle rules ("" none) at the same instant. Absent:
+	// not recorded (archives before DF234), and an import leaves the store's as they are. Feature "settings" where either is set.
+	Versioning *string `json:"versioning,omitempty"`
+	Lifecycle  *string `json:"lifecycle,omitempty"`
 
 	scope *scopeState // of a history, and of the snapshot taken with it, that is read from a store
 }
@@ -106224,6 +106228,9 @@ func (p *archivePlanner) snapshots(roots []archiveRoot, fixed bool, hold *archiv
 			if !slices.Contains(p.hdr.Features, archiveHistory) {
 				p.hdr.Features = append(p.hdr.Features, archiveHistory)
 			}
+			if (r.Versioning != nil && *r.Versioning != "" || r.Lifecycle != nil && *r.Lifecycle != "") && !slices.Contains(p.hdr.Features, archiveSettings) {
+				p.hdr.Features = append(p.hdr.Features, archiveSettings) // older readers would import the bucket without them
+			}
 			continue
 		}
 		if r.Kind != "snapshot" {
@@ -106967,7 +106974,7 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 	case h.Version != archiveVersion:
 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
 	case slices.ContainsFunc(h.Features, func(f string) bool {
-		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature
+		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature && f != archiveSettings
 	}):
 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
@@ -108133,6 +108140,8 @@ UTF-8 text, one JSON object per line. The lines of all "file" objects come first
             digest of these lines: one of {"bucket", "prefix"}, one per version in this order, one per current object
             by key. Versions have "key", "manifest_uuid", "manifest_sha256", "size", "etag", "content_type", "version_id",
             "archived_at", "reason", objects the first six, as JSON without spaces, each line with its line end.
+            A history of a whole bucket also has "versioning" ("Enabled" or "") and "lifecycle" (the rules as JSON, "" none)
+            in archive.json: the bucket's settings at that instant (feature "settings" where either is not "").
 A base snapshot or generation is in this archive before it, or in a base archive's catalog. File numbers count in
 their own archive.
 
@@ -108192,7 +108201,7 @@ class Archive:
                 self.head = json.loads(self.stored(r).decode())
             elif r[0] == RECORDS:
                 self.recs = self.stored(r)
-        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history", "treemeta"}:
+        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history", "treemeta", "settings"}:
             raise ValueError(name + ": made for a newer reader")
         self.blocks = sorted((r[3], r) for r in self.rows if r[0] == BLOCK)
         self.cache, self.places = collections.OrderedDict(), None
@@ -108626,7 +108635,8 @@ if __name__ == "__main__":
 // =============================================================================
 
 const (
-	archiveHistory = "history" // the archive feature
+	archiveHistory  = "history"  // the archive feature
+	archiveSettings = "settings" // a history of a bucket with versioning or rules (DF234)
 	scopeURI       = "s3://"
 	scopeMaxRows   = 1 << 30
 )
@@ -108663,7 +108673,7 @@ type scopeState struct {
 	leftOut        *archiveLeftOut
 	kept           bool // d is a snapshot of the store
 	// The bucket's settings when the state was taken: versioning, and its rules ("" none). Unset where they did not travel
-	// (archives); then an import leaves the store's as they are.
+	// (archives before DF234, prefixes); then an import leaves the store's as they are.
 	versioning string
 	lifecycle  *string
 }
@@ -108781,6 +108791,11 @@ func (x *scopeState) digest() string {
 // describe fills in what archive.json says of the history.
 func (x *scopeState) describe(r *archiveRoot) {
 	r.Bucket, r.Prefix, r.Versions, r.Snapshot, r.State, r.LeftOut, r.Kept, r.Bytes = x.bucket, x.prefix, len(x.rows), x.d.SnapshotID, x.state, x.leftOut, x.kept, 0
+	r.Versioning, r.Lifecycle = nil, nil
+	if x.prefix == "" && x.bucketCreated != nil && x.lifecycle != nil { // the settings were taken with the state
+		v, l := x.versioning, *x.lifecycle
+		r.Versioning, r.Lifecycle = &v, &l
+	}
 	for i := range x.rows {
 		r.Bytes += x.rows[i].Size
 	}
@@ -109008,6 +109023,18 @@ func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
 		return bad("its snapshot %s is missing or of something else", r.Snapshot)
 	}
 	x := &scopeState{id: r.ID, bucket: r.Bucket, prefix: r.Prefix, d: sn.d, frame: sn.frame, leftOut: r.LeftOut, kept: r.Kept, rows: make([]scopeRow, 0, min(r.Versions, 1<<16))}
+	if (r.Versioning == nil) != (r.Lifecycle == nil) || r.Versioning != nil && (*r.Versioning != "" && *r.Versioning != versioningEnabled || r.Prefix != "") {
+		return bad("bad versioning or rules")
+	}
+	if r.Lifecycle != nil {
+		if *r.Lifecycle != "" {
+			if _, err := parseLifecycleJSON([]byte(*r.Lifecycle)); err != nil {
+				return bad("rules: %v", err)
+			}
+		}
+		l := *r.Lifecycle
+		x.versioning, x.lifecycle = *r.Versioning, &l
+	}
 	raw, err := b.a.line(r.Line)
 	if err != nil {
 		return nil, err
@@ -109334,6 +109361,9 @@ func (s *Store) scopesAfterImport(v *bundleView, roots []archiveRoot, done []Sco
 		o := ScopeImport{Scope: scopeName(b.bucket, b.prefix)}
 		if i := slices.IndexFunc(done, func(x ScopeImport) bool { return x.Scope == o.Scope }); i >= 0 {
 			o = done[i]
+		}
+		if err := s.scopeSettings(b); err != nil { // DF234: a whole bucket's versioning and rules, where the archive has them
+			return nil, err
 		}
 		x, err := s.scopeNow(b.bucket, b.prefix)
 		if err != nil {
