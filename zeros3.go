@@ -276640,6 +276640,29 @@ func (w *transactionWriter) room() {
 	}
 }
 
+// addMarker appends the delete marker of ck, a key that a row before removed: the row of an object that was never current, as a
+// delete in a bucket with versions leaves it (section 16zs).
+func (w *transactionWriter) addMarker(ck string, marker *objectEntry) (part int, err error) {
+	bucket, key, _ := strings.Cut(ck, "\x00")
+	w.room()
+	part = len(w.bodies) - 1
+	from := len(w.bodies[part])
+	p := w.archived(marker, w.n, historyReasonDeleted)
+	p.VersionID = marker.manifestUUID
+	data, err := json.Marshal(journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *p})
+	if err != nil {
+		return 0, err
+	}
+	b := binary.AppendUvarint(append(w.bodies[part], transactionRowRaw, recordTypeDeleteObjectRootV2), uint64(len(data)))
+	w.bodies[part] = append(b, data...)
+	w.set = nil
+	w.n++
+	if w.bytes += len(w.bodies[part]) - from; w.bytes > transactionMaxFrames {
+		return 0, fmt.Errorf("%w: its record would pass %d bytes", errTransaction, transactionMaxFrames)
+	}
+	return part, nil
+}
+
 // addRoot appends the row of a root that the transaction publishes.
 func (w *transactionWriter) addRoot(r rootTxnRow) {
 	w.room()
@@ -276653,14 +276676,17 @@ func (w *transactionWriter) addRoot(r rootTxnRow) {
 
 // add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
 // transactionVersion of the row's index. It returns the part that holds the row.
-func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
+//
+// version, if not empty, is the ID that old is archived under, as in a bucket that keeps versions for S3 clients (section 16zs):
+// the row is an ordinary record then, which holds it.
+func (w *transactionWriter) add(ck string, set, old *objectEntry, reason, version string) (part int, err error) {
 	bucket, key, _ := strings.Cut(ck, "\x00")
 	w.room()
 	part = len(w.bodies) - 1
 	b := w.bodies[part]
 	from := len(b)
 	op, setRoot, oldRoot := byte(0), []byte(nil), []byte(nil)
-	compact := utf8.ValidString(bucket) && utf8.ValidString(key)
+	compact := utf8.ValidString(bucket) && utf8.ValidString(key) && version == ""
 	if set != nil {
 		op, setRoot = transactionRowSet, transactionRoot(set)
 		compact = compact && setRoot != nil
@@ -276694,7 +276720,9 @@ func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string)
 		var v any
 		var prev *journalArchivedVersionPayload
 		if old != nil {
-			prev = w.archived(old, w.n, reason)
+			if prev = w.archived(old, w.n, reason); version != "" {
+				prev.VersionID = version
+			}
 		}
 		if set == nil {
 			typ, v = recordTypeDeleteObjectRootV2, journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *prev}
@@ -276792,14 +276820,15 @@ type TransactionChange struct {
 
 // TransactionResult is the reply.
 type TransactionResult struct {
-	Transaction string              `json:"transaction,omitempty"` // its UUID; none if nothing had to change
-	Written     int64               `json:"written"`               // keys that got another object
-	Removed     int64               `json:"removed"`               // keys that are gone
-	Unchanged   int64               `json:"unchanged,omitempty"`   // keys that had the object already
-	Bytes       int64               `json:"bytes"`                 // of the objects written
-	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
-	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
-	Tables      []TableCommit       `json:"tables,omitempty"`      // what changes of tables did, by the tables' IDs
+	Transaction string              `json:"transaction,omitempty"`    // its UUID; none if nothing had to change
+	Written     int64               `json:"written"`                  // keys that got another object
+	Removed     int64               `json:"removed"`                  // keys that are gone
+	Unchanged   int64               `json:"unchanged,omitempty"`      // keys that had the object already
+	Markers     int64               `json:"delete_markers,omitempty"` // left by removals in buckets with versions (section 16zs)
+	Bytes       int64               `json:"bytes"`                    // of the objects written
+	Objects     []TransactionObject `json:"objects,omitempty"`        // those put, in order
+	Roots       []TransactionRooted `json:"roots,omitempty"`          // the generations made, in order
+	Tables      []TableCommit       `json:"tables,omitempty"`         // what changes of tables did, by the tables' IDs
 	DryRun      bool                `json:"dry_run,omitempty"`
 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
 }
@@ -277396,6 +277425,9 @@ type transactionItem struct {
 	set  *objectEntry // a copy of its own
 	hist *histPending
 	part int
+	// In a bucket with versions: the delete marker that a removal leaves, in a row of its own.
+	mark     *histPending
+	markPart int
 }
 
 func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPut, res *TransactionResult) (err error) {
@@ -277446,15 +277478,18 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 	}
 	w.head.txn, _ = nsParseUUID(id)
 	items := make([]transactionItem, 0, min(len(p.order)+len(p.gone), transactionMaxRows))
+	fresh := map[string]bool{} // manifests of the objects put
+	for _, x := range puts {
+		if x != nil {
+			fresh[x.e.manifestUUID] = true
+		}
+	}
 	add := func(k *transactionKey) error {
 		bucket, key, _ := strings.Cut(k.ck, "\x00")
 		if len(s.restoring) > 0 {
 			if err := s.scopeClosed(bucket, key); err != nil {
 				return err
 			}
-		}
-		if s.keepsVersions(bucket) { // its rows cannot hold version IDs, nor deletes their markers
-			return txnErr("bucket %s keeps versions for S3 clients: change its objects one by one", bucket)
 		}
 		if len(items) >= transactionMaxRows {
 			return txnErr("more than %d objects would change", transactionMaxRows)
@@ -277464,7 +277499,30 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		if k.set == nil {
 			reason = historyReasonDeleted
 		}
-		part, err := w.add(k.ck, k.set, k.cur, reason)
+		// In a bucket with versions what a row replaces is archived as the version it was, and a removal leaves a marker
+		// (section 16zs): as the single operations do, in the transaction's rows.
+		versions := s.keepsVersions(bucket)
+		version := ""
+		if versions && k.set != nil && !fresh[k.set.manifestUUID] { // copied, moved, restored: a version of its own, as after a copy
+			var err error
+			if k.set, err = s.txnOwnVersion(k.set); err != nil {
+				return err
+			}
+		}
+		var prior []*historyVersionEntry
+		if k.cur != nil {
+			s.mu.Lock()
+			var err error
+			prior, err = s.histFindCK(k.ck)
+			s.mu.Unlock()
+			if err != nil {
+				return err
+			}
+			if versions && versionIndex(prior, k.cur.manifestUUID, false) < 0 {
+				version = k.cur.manifestUUID
+			}
+		}
+		part, err := w.add(k.ck, k.set, k.cur, reason, version)
 		if err != nil {
 			return err
 		}
@@ -277478,16 +277536,26 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 			res.Removed++
 		}
 		if old := k.cur; old != nil {
-			s.mu.Lock()
-			prior, err := s.histFindCK(k.ck)
-			s.mu.Unlock()
+			v := transactionVersion(w.head.txn, i)
+			e := &historyVersionEntry{versionID: cmp.Or(version, string(nsAppendUUID(nil, v[:]))), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
+				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
+			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
+		}
+		if versions && k.set == nil {
+			marker, err := s.txnMarker(req)
 			if err != nil {
 				return err
 			}
-			v := transactionVersion(w.head.txn, i)
-			e := &historyVersionEntry{versionID: string(nsAppendUUID(nil, v[:])), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
-				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
-			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
+			if it.markPart, err = w.addMarker(k.ck, marker); err != nil {
+				return err
+			}
+			e := versionEntryOf(marker, now)
+			list := prior
+			if it.hist != nil {
+				list = it.hist.list
+			}
+			it.mark = &histPending{ck: k.ck, e: e, list: append(slices.Clip(list), e)}
+			res.Markers++
 		}
 		items = append(items, it)
 		return nil
@@ -277588,6 +277656,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		bucket, _, _ := strings.Cut(it.key.ck, "\x00")
 		s.objSetCK(bucket, it.key.ck, it.set, it.key.cur != nil)
 		it.hist.apply(s, seq)
+		it.mark.apply(s, first+uint64(it.markPart))
 	}
 	s.superseded.add(w.head.receiptEntry())
 	s.txnRows.Add(int64(len(items)))
@@ -278754,6 +278823,44 @@ var (
 	errNoMarker     = errors.New("versions: the bucket keeps versions, and the delete brought no marker")
 	errDeleteMarker = errors.New("the version is a delete marker")
 )
+
+// txnOwnVersion gives an object that a transaction copies into a bucket with versions a manifest of its own, whose UUID is its
+// version ID there, as CopyObject does; the content is shared. Unused, it is collected as any.
+func (s *Store) txnOwnVersion(e *objectEntry) (*objectEntry, error) {
+	man, err := s.readVerifiedManifest(e.manifestUUID, e.manifestSHA256)
+	if err != nil {
+		return nil, err
+	}
+	man.ManifestUUID = newUUIDv7()
+	man.VersionID, man.CreatedAt = man.ManifestUUID, time.Now().UTC()
+	id, sum, err := s.publishManifest(man)
+	if err != nil {
+		return nil, err
+	}
+	x := *e
+	x.manifestUUID, x.manifestSHA256 = id, sum
+	return &x, nil
+}
+
+// txnMarker makes the manifest of a delete marker that a transaction leaves. Unused, it is collected as any.
+func (s *Store) txnMarker(req *TransactionRequest) (*objectEntry, error) {
+	empty := md5.Sum(nil) //nolint:gosec // an S3 ETag
+	man := buildManifestV1FromRefs(nil, 0, sha256.Sum256(nil), hex.EncodeToString(empty[:]), versionMarkerType, nil)
+	if req.op != nil {
+		req.op.stamp(&man, operationRoot)
+	}
+	id, sum, err := s.publishManifest(man)
+	if err != nil {
+		return nil, err
+	}
+	return &objectEntry{manifestUUID: id, manifestSHA256: sum, etag: man.ETag, contentType: man.ContentType}, nil
+}
+
+// versionEntryOf is the history row of a marker, as replay makes it of its record.
+func versionEntryOf(e *objectEntry, at time.Time) *historyVersionEntry {
+	return &historyVersionEntry{versionID: e.manifestUUID, manifestUUID: e.manifestUUID, manifestSHA256: e.manifestSHA256, size: e.size,
+		etag: e.etag, contentType: e.contentType, archivedAt: at, reason: historyReasonDeleted}
+}
 
 // versionShown reports whether a retained row is a version for S3 clients.
 func versionShown(e *historyVersionEntry) bool { return e.versionID == e.manifestUUID }
@@ -295068,9 +295175,6 @@ func (s *Store) stageCreate(q StageRequest) (*StageReport, error) {
 		}
 		if err := s.HeadBucket(bucket); err != nil {
 			return nil, fmt.Errorf("%w: %s", err, bucket)
-		}
-		if s.keepsVersions(bucket) { // the transaction would refuse it, after all was staged
-			return nil, stageErr("bucket %s keeps versions for S3 clients, whose objects change one by one only", bucket)
 		}
 		scopes = append(scopes, c)
 	}

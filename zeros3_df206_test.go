@@ -1050,7 +1050,7 @@ func TestDF206Refused(t *testing.T) {
 		scopes []string
 		code   string
 	}{
-		{[]string{"s3://none"}, "NoSuchBucket"}, {[]string{"s3://v"}, "one by one"}, {[]string{"s3://b/x", "s3://b/x/y"}, "overlap"},
+		{[]string{"s3://none"}, "NoSuchBucket"}, {[]string{"s3://b/x", "s3://b/x/y"}, "overlap"}, // a bucket with versions is a scope since DF228
 		{[]string{"b"}, "InvalidArgument"}, {[]string{"s3://" + stagePrefix + id}, "InvalidArgument"},
 	} {
 		l.refused(StageRequest{Op: "create", Stage: id, Scopes: c.scopes}, c.code)

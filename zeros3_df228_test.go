@@ -10,6 +10,7 @@ import (
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -898,5 +899,114 @@ func TestDF228MountCrash(t *testing.T) {
 				t.Fatalf("generations %v: %v", gens, got)
 			}
 		})
+	}
+}
+
+// ---- buckets with versions in transactions (section 16zq) ----
+
+func df228Get(t *testing.T, s *Store, bucket, key string) string {
+	t.Helper()
+	_, man, err := s.HeadObject(bucket, key)
+	mustOK(t, err)
+	b, err := s.manifestBytes(man)
+	mustOK(t, err)
+	return string(b)
+}
+
+// df228VersionList is what S3 clients see of a key: version IDs and markers, newest first, and the current one's ID.
+func df228VersionList(t *testing.T, s *Store, bucket, key string) string {
+	t.Helper()
+	rows, cur, err := s.ListVersions(bucket, key)
+	mustOK(t, err)
+	var out []string
+	if cur != nil {
+		out = append(out, "cur:"+cur.manifestUUID)
+	}
+	for _, r := range slices.Backward(rows) {
+		if !versionShown(r) {
+			continue
+		}
+		if versionMarker(r) {
+			out = append(out, "marker:"+r.versionID)
+		} else {
+			out = append(out, "v:"+r.versionID)
+		}
+	}
+	return strings.Join(out, " ")
+}
+
+// A transaction over a bucket with versions leaves what the single operations would: what it replaces stays as the version
+// it was, removals leave markers, copies are versions of their own. Replay after a reopen gives the same; a marker can be
+// deleted by its ID to bring the object back.
+func TestDF228Versions(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	for _, b := range []string{"v", "plain"} {
+		mustOK(t, s.CreateBucket(b))
+	}
+	mustOK(t, s.KeepVersions("v"))
+	put := func(b, k, x string) string {
+		e, err := s.PutObject(b, k, []byte(x), "", nil)
+		mustOK(t, err)
+		return e.manifestUUID
+	}
+	a1, b1, _ := put("v", "a", "a1"), put("v", "b", "b1"), put("v", "d", "d1")
+	put("plain", "y", "y1")
+	res, err := s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{
+		{Put: "s3://v/a", Text: df188Text("a2")},
+		{Move: "s3://v/b", To: "s3://v/c"},
+		{Delete: "s3://v/d"},
+		{Copy: "s3://v/a", To: "s3://plain/x"},
+		{Copy: "s3://plain/y", To: "s3://v/e"},
+	}})
+	mustOK(t, err)
+	if res.Markers != 2 || res.Objects[0].VersionID == a1 {
+		t.Fatalf("%+v", res)
+	}
+	a2 := res.Objects[0].VersionID
+	_, c, err := s.ListVersions("v", "c")
+	mustOK(t, err)
+	_, e, err := s.ListVersions("v", "e")
+	mustOK(t, err)
+	if c.manifestUUID == b1 || df228Get(t, s, "v", "c") != "b1" || df228Get(t, s, "v", "e") != "y1" || df228Get(t, s, "plain", "x") != "a1" {
+		t.Fatal("contents")
+	}
+	got := map[string]string{}
+	for _, k := range []string{"a", "b", "c", "d", "e"} {
+		got[k] = df228VersionList(t, s, "v", k)
+	}
+	for k, w := range map[string]string{"a": "cur:" + a2 + " v:" + a1, "c": "cur:" + c.manifestUUID, "e": "cur:" + e.manifestUUID} {
+		if got[k] != w {
+			t.Fatalf("%s: %s, want %s", k, got[k], w)
+		}
+	}
+	for _, k := range []string{"b", "d"} {
+		if f := strings.Fields(got[k]); len(f) != 2 || !strings.HasPrefix(f[0], "marker:") || !strings.HasPrefix(f[1], "v:") {
+			t.Fatalf("%s: %s", k, got[k])
+		}
+	}
+	if !strings.HasSuffix(got["b"], " v:"+b1) {
+		t.Fatal(got["b"])
+	}
+	if _, err := s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{{Put: "s3://plain/z", Text: df188Text("z")}}}); err != nil {
+		t.Fatal(err)
+	}
+	if l := df228VersionList(t, s, "plain", "x"); strings.Contains(l, "v:") { // a bucket without versions is as before
+		t.Fatal(l)
+	}
+	// The same after replay.
+	mustOK(t, s.Close())
+	s = df163Open(t, dir)
+	for k, w := range got {
+		if g := df228VersionList(t, s, "v", k); g != w {
+			t.Fatalf("after a reopen %s: %s, was %s", k, g, w)
+		}
+	}
+	// A marker deleted by its ID: the object is back, as the version it was.
+	marker := strings.TrimPrefix(strings.Fields(got["b"])[0], "marker:")
+	l := newDF196Lab(t, s)
+	l.want(204, "DELETE", "/v/b?versionId="+marker, "")
+	if h, body := l.want(200, "GET", "/v/b", ""); body != "b1" || h.Get("x-amz-version-id") != b1 {
+		t.Fatal(h, body)
 	}
 }

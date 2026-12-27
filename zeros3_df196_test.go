@@ -558,13 +558,20 @@ func TestDF196Meaning(t *testing.T) {
 	if p := l.page("b", url.Values{"max-keys": {"0"}}); len(p.Items) != 0 || p.Truncated {
 		t.Fatalf("%+v", p)
 	}
-	// A transaction cannot give IDs and markers.
+	// A transaction gives IDs and markers as the single operations do since DF228 (TestDF228Versions).
 	for _, q := range []TransactionRequest{{Do: []TransactionChange{{Put: "s3://b/t", Text: df188Text("x")}}}, {Do: []TransactionChange{{Move: "s3://b/old", To: "s3://plain/t"}}}} {
-		if _, err := s.Transact(t.Context(), q); !errors.Is(err, errTransaction) {
-			t.Fatal(err)
+		if res, err := s.Transact(t.Context(), q); err != nil || q.Do[0].Move != "" && res.Markers != 1 {
+			t.Fatal(res, err)
 		}
 	}
-	mustOK2(s.Transact(t.Context(), TransactionRequest{Do: []TransactionChange{{Copy: "s3://b/old", To: "s3://plain/t"}}}))
+	if _, b := l.want(200, "GET", "/b/old?versionId="+old, ""); b != "one" { // the moved version is still there by its ID
+		t.Fatal(b)
+	}
+	code("NoSuchKey", 404, "GET", "/b/old", "")
+	if h, _ := l.want(204, "DELETE", "/b/t", ""); h.Get("x-amz-delete-marker") != "true" {
+		t.Fatal(h)
+	}
+	mustOK2(s.Transact(t.Context(), TransactionRequest{Do: []TransactionChange{{Copy: "s3://plain/t", To: "s3://plain/t2"}}}))
 	// The other bucket is as ever.
 	l.put("/plain/k", "1")
 	l.put("/plain/k", "2")
