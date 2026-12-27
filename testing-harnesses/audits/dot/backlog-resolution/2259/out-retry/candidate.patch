@@ -1,0 +1,195 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157599,7 +157599,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "80eda3247cfb344f6a578a56aec4ea2962717d031b8b1dce00cb91db7a8c03ff"
+ 
+ // END rgProducerSource
+ 
+@@ -239624,7 +239624,7 @@
+ // =============================================================================
+ 
+ const (
+-	streamStateVersion = 1
++	streamStateVersion = 2
+ 	stateChunkBytes    = 8 << 20 // of the suffix, processed at once: its ids are looked up together
+ 	stateMaxKey        = 4 << 10
+ 	stateRunMagic      = "ZSR1"
+@@ -240315,16 +240315,17 @@
+ }
+ 
+ type stateGen struct {
+-	Gen       uint64      `json:"generation"`
+-	Start     int64       `json:"start"`
+-	End       int64       `json:"end"`
+-	Source    string      `json:"source"`     // SHA-256 of the bytes read from Start to End
+-	HashState string      `json:"hash_state"` // of that SHA-256, for the next build
+-	Gap       int64       `json:"gap,omitempty"`
+-	Counts    StateCounts `json:"counts"`
+-	Watermark *int64      `json:"watermark,omitempty"`
+-	Runs      []stateRun  `json:"runs"`
+-	At        string      `json:"at"`
++	Gen       uint64       `json:"generation"`
++	Start     int64        `json:"start"`
++	End       int64        `json:"end"`
++	Source    string       `json:"source"`                   // SHA-256 of the bytes read from Start to End
++	HashState string       `json:"hash_state"`               // of that SHA-256, for the next build
++	Receipt   *StreamProof `json:"source_receipt,omitempty"` // version2 segment boundary at End
++	Gap       int64        `json:"gap,omitempty"`
++	Counts    StateCounts  `json:"counts"`
++	Watermark *int64       `json:"watermark,omitempty"`
++	Runs      []stateRun   `json:"runs"`
++	At        string       `json:"at"`
+ }
+ 
+ type stateRow struct {
+@@ -240357,8 +240358,8 @@
+ 			if err := d.Decode(&c.stateHeader); err != nil {
+ 				return nil, fmt.Errorf("stream state: damaged catalog: %w", err)
+ 			}
+-			if c.Version != streamStateVersion {
+-				return nil, fmt.Errorf("stream state: the catalog has version %d; this program reads %d", c.Version, streamStateVersion)
++			if c.Version != 1 && c.Version != streamStateVersion {
++				return nil, fmt.Errorf("stream state: the catalog has version %d; this program reads 1 and %d", c.Version, streamStateVersion)
+ 			}
+ 			if err := c.Spec.check(); err != nil {
+ 				return nil, err
+@@ -240386,6 +240387,15 @@
+ 		if g.Gen != c.last+1 && !(c.last == 0 && g.Gen > 0) || len(g.Source) != 64 { // after retention, the first kept one
+ 			return fmt.Errorf("generation %d does not follow %d", g.Gen, c.last)
+ 		}
++		if c.Version == 1 && g.Receipt != nil {
++			return errors.New("version 1 generation has a source receipt")
++		}
++		if c.Version == streamStateVersion {
++			p := g.Receipt
++			if p == nil || g.Start < 0 || g.End < g.Start || g.Gap < 0 || g.Gap > g.End-g.Start || p.Base < 0 || p.Base > g.End || p.Covered < 0 || p.Covered > g.End-p.Base || (g.End > 0 || p.Link != "" || p.Rest != "") && (!isLowerHex(p.Link, 64) || !isLowerHex(p.Rest, 64)) {
++				return errors.New("invalid state source receipt")
++			}
++		}
+ 		if p := c.newest(); p != nil && (g.Start != p.Start || g.End < p.End) {
+ 			return errors.New("a generation goes back")
+ 		}
+@@ -240763,21 +240773,22 @@
+ 
+ // StateGeneration is what a build made, or what status says of a generation.
+ type StateGeneration struct {
+-	Name       string      `json:"name"`
+-	Generation uint64      `json:"generation"`
+-	Start      int64       `json:"start"`
+-	End        int64       `json:"end"`
+-	Source     string      `json:"source"`
+-	Gap        int64       `json:"gap,omitempty"`
+-	Counts     StateCounts `json:"counts"`
+-	Runs       int         `json:"runs"`
+-	Entries    int64       `json:"entries"` // in the runs, counted again where runs share a key
+-	Bytes      int64       `json:"bytes"`
+-	Behind     int64       `json:"behind,omitempty"` // of the stream's end, when status looked
++	Name          string       `json:"name"`
++	Generation    uint64       `json:"generation"`
++	Start         int64        `json:"start"`
++	End           int64        `json:"end"`
++	Source        string       `json:"source"`
++	SourceReceipt *StreamProof `json:"source_receipt,omitempty"`
++	Gap           int64        `json:"gap,omitempty"`
++	Counts        StateCounts  `json:"counts"`
++	Runs          int          `json:"runs"`
++	Entries       int64        `json:"entries"` // in the runs, counted again where runs share a key
++	Bytes         int64        `json:"bytes"`
++	Behind        int64        `json:"behind,omitempty"` // of the stream's end, when status looked
+ }
+ 
+ func (c *streamStateClient) describe(g *stateGen) StateGeneration {
+-	d := StateGeneration{Name: c.name, Generation: g.Gen, Start: g.Start, End: g.End, Source: g.Source, Gap: g.Gap, Counts: g.Counts, Runs: len(g.Runs)}
++	d := StateGeneration{Name: c.name, Generation: g.Gen, Start: g.Start, End: g.End, Source: g.Source, SourceReceipt: g.Receipt, Gap: g.Gap, Counts: g.Counts, Runs: len(g.Runs)}
+ 	for _, r := range g.Runs {
+ 		d.Entries += r.Entries
+ 		d.Bytes += r.Size
+@@ -240831,6 +240842,18 @@
+ 	} else {
+ 		next.End = scat.start
+ 	}
++	var check *streamCheck
++	if prev != nil {
++		if hex.EncodeToString(h.Sum(nil)) != prev.Source {
++			return StateGeneration{}, errors.New("stream state: saved source hash differs")
++		}
++		if cat.Version == streamStateVersion && scat.start <= next.End {
++			cur := &StreamCursor{Version: streamCursorVersion, Stream: cat.Stream, StreamPoint: StreamPoint{Offset: prev.End, Proof: *prev.Receipt}}
++			if _, err := c.s.prove(ctx, scat, cur, &check); err != nil {
++				return StateGeneration{}, err
++			}
++		}
++	}
+ 	if scat.start > next.End {
+ 		if !opt.SkipGap {
+ 			return StateGeneration{}, fmt.Errorf("%w: [%d, %d) (build with -skip-gap to go on without them)", errStateGap, next.End, scat.start)
+@@ -240844,7 +240867,26 @@
+ 	a.seen = func(ids [][]byte) (map[string]bool, error) { return c.seenIDs(ctx, next.Runs, ids) }
+ 	before := c.s.stats.DataBytes
+ 	after := next.End
+-	if err := c.s.read(ctx, a, StreamQuery{After: &after}); err != nil {
++	q := StreamQuery{After: &after, check: check}
++	if cat.Version == streamStateVersion {
++		if err := c.s.readFrom(ctx, a, &q, scat); err != nil {
++			return StateGeneration{}, err
++		}
++		pt := q.reach
++		if pt.Offset != a.end {
++			// With no new bytes retain the already proved boundary, or the
++			// native start point. Never invent a receipt at a later offset.
++			if a.end == after && prev != nil && prev.End == after {
++				pt = StreamPoint{Offset: prev.End, Proof: *prev.Receipt}
++			} else if a.end == scat.start {
++				pt = scat.startPoint()
++			}
++		}
++		if pt.Offset != a.end {
++			return StateGeneration{}, errors.New("stream state: source receipt boundary differs")
++		}
++		next.Receipt = &pt.Proof
++	} else if err := c.s.read(ctx, a, q); err != nil {
+ 		return StateGeneration{}, err
+ 	}
+ 	c.stats.SourceBytes += c.s.stats.DataBytes - before
+@@ -241255,11 +241297,12 @@
+ 
+ // StateVerification is what verify found.
+ type StateVerification struct {
+-	Generation uint64   `json:"generation"`
+-	Runs       int      `json:"runs"`
+-	Entries    int      `json:"entries"`
+-	Rebuilt    bool     `json:"rebuilt"` // from the stream, and every entry compared
+-	Problems   []string `json:"problems,omitempty"`
++	Generation    uint64   `json:"generation"`
++	Runs          int      `json:"runs"`
++	Entries       int      `json:"entries"`
++	Rebuilt       bool     `json:"rebuilt"`                  // from the stream, and every entry compared
++	SourceReceipt string   `json:"source_receipt,omitempty"` // native segment proof method; not full rebuild
++	Problems      []string `json:"problems,omitempty"`
+ }
+ 
+ // verify reads every run of a generation whole and, while the stream holds its prefix, builds the state again from
+@@ -241291,6 +241334,19 @@
+ 	if err != nil {
+ 		return v, err
+ 	}
++	if g.Receipt != nil {
++		if scat.start > g.End {
++			v.SourceReceipt = "expired"
++		} else {
++			cur := &StreamCursor{Version: streamCursorVersion, Stream: cat.Stream, StreamPoint: StreamPoint{Offset: g.End, Proof: *g.Receipt}}
++			how, err := c.s.prove(ctx, scat, cur, nil)
++			if err != nil {
++				v.Problems = append(v.Problems, err.Error())
++				return v, nil
++			}
++			v.SourceReceipt = how
++		}
++	}
+ 	if g.Gap > 0 || scat.start > g.Start {
+ 		v.Problems = append(v.Problems, fmt.Sprintf("not rebuilt: the stream no longer holds [%d, %d)", g.Start, min(scat.start, g.End)))
+ 		return v, nil
