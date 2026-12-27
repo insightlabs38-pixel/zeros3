@@ -1,0 +1,7 @@
+# Independent actual image-vector data: passed
+
+100 exact official test queries against 10,000 fixed-stride independent training images, 500 equal 16 KiB pages per layout. Original order versus full source-only recluster mean top-10 recall at 8/16/32 pages 0.059/0.101/0.179 → 0.681/0.811/0.890. Exact conservative bounding-box search averages 499.98→245.51 pages (79–461 for recluster), even after preserving exact source-ID ties. That is much stronger than natural placement but still far from cheap exact nearest neighbors.
+
+The append-clustered layout preserves all 450 old pages and adds only 50 (819,200 B vs full recluster 8,192,000 B). Recall 0.662/0.778/0.883, close to full recluster, exact-box average262.2 pages. Unclustered append preserves the same old pages but drops recall to 0.635/0.737/0.803 and exact-box average278.37 pages. All four arms restore bit-exact source order and top10 oracle hash; no labels or test-query training. Page-independent DEFLATE6 bytes 4,414,062 ordered →4,330,698 recluster/4,338,115 clustered append, so compression benefit is modest. Each uncompressed centroid or bounds directory is 784,000 B (9.57% of raw pages); compressed centroid 507,878–622,805 B and bounds 332,758–394,483 B, not negligible. The initial immutable prefix consumes 3,898,621 compressed page bytes.
+
+Hold generic ANN/default format; now evaluate ordinary immutable FileTree atomic append and native incremental recovery rather than extrapolate logical page reuse to physical savings. Results prove only local reference geometry and exact integer ranking.

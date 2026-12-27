@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeConsumerID2340
+    regression_test.go:36: actual_cohort=small IDs=2332 bytes=173765 arm=0 rep=0 alloc=5460880 wall=4.980803ms
+    regression_test.go:36: actual_cohort=small IDs=2332 bytes=173765 arm=1 rep=0 alloc=5060880 wall=6.001996ms
+    regression_test.go:36: actual_cohort=small IDs=2332 bytes=173765 arm=1 rep=1 alloc=5060880 wall=9.533654ms
+    regression_test.go:36: actual_cohort=small IDs=2332 bytes=173765 arm=0 rep=1 alloc=5460864 wall=9.964054ms
+    regression_test.go:36: actual_cohort=small IDs=2332 bytes=173765 arm=0 rep=2 alloc=5460992 wall=5.173139ms
+    regression_test.go:36: actual_cohort=small IDs=2332 bytes=173765 arm=1 rep=2 alloc=5060880 wall=4.146592ms
+    regression_test.go:36: actual_cohort=large IDs=35757 bytes=2742973 arm=0 rep=0 alloc=70337648 wall=61.696906ms
+    regression_test.go:36: actual_cohort=large IDs=35757 bytes=2742973 arm=1 rep=0 alloc=43362352 wall=25.489388ms
+    regression_test.go:36: actual_cohort=large IDs=35757 bytes=2742973 arm=1 rep=1 alloc=43362352 wall=31.612288ms
+    regression_test.go:36: actual_cohort=large IDs=35757 bytes=2742973 arm=0 rep=1 alloc=70337648 wall=59.827102ms
+    regression_test.go:36: actual_cohort=large IDs=35757 bytes=2742973 arm=0 rep=2 alloc=70337648 wall=67.996005ms
+    regression_test.go:36: actual_cohort=large IDs=35757 bytes=2742973 arm=1 rep=2 alloc=43362400 wall=27.877ms
+--- PASS: TestBacklogNativeConsumerID2340 (1.82s)
+PASS

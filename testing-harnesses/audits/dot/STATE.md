@@ -5084,3 +5084,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 14:36 UTC: 2337 actual native vector reference0, source-only clustering recall .092/.180/.300→.656/.832/.940 at8/16/32 pages without extra ordinary allocated bytes; cut physical +50.5% and lower native heat but more reads, held default. Count502 verified; preserve full receipt. No cumulative.
 
 2026-12-27 14:40 UTC: 17c17d36 verified20 paths 2348 receipt factoring,2349 signed replication reference source,2322 corrected reference,2337 vector outcomes, driver1436. 2338 actual Atompack native reference0 and2339 actual paced native plan cache0, evidence prepared. 2340 compiling on sole native lock. Count502 verified. No cumulative.
+
+2026-12-27 14:46 UTC: a0359679 verified10 result paths2338/2339. External2350 actual official independent images0 strong locality/append geometry; 2351 actual analysis-only compiled nomination source and2352 actual native FileTree append/incremental source queued, driver1446. 2340 normal/producer0, race ongoing. Count502 verified; no cumulative.
+
+2026-12-27 14:47 UTC: 2340 all native normal/producer/race/replay0 exact final6df286a6 SHA45c49a93, actual consumer-ID large allocation−38.4/38.3%, no order/ID/load/error changes. #503 pending verified publication; count502 remote until check. 2341 native reference compiling. No cumulative.

@@ -1,0 +1,5 @@
+# Accepted independent native patch #503
+
+Exact DF231 base e68faa8b5e37c816c6b4fdae4d019df7b51361c5. Final 6df286a6418781b9f6df52bb2a509fdff4b4802e; replay SHA256 45c49a934f83482e485bb7727a0d79a8cbb34264632ae701ae8c04e94fea7294. Normal, producer identity, race, independent replay all zero. The owned string is retained by the same ordered slice and exact ID set; SplitSeq removes the split slice, and a bounded map/order hint applies only on ordinary row volume with an empty prior order. Existing lazy load/error/entry JSON controls unchanged. Source actual pinned Django 2,332 and 35,757 IDs, native signed small duplicate replay and CheckConsumer, exact blank/duplicate/empty controls and native deep proof.
+
+Normal allocation 5.461→5.061 MB small (-7.3%), 70.338→43.362 MB large (-38.4%). Large median 61.70→27.88 ms; small uneven 5.17→6.00 ms. Race allocation 5.576→5.176 MB small (-7.2%), 70.452→43.477 MB large (-38.3%), large median250.30→103.26 ms; timing noisy, no system-wide throughput claim. Exact independent patch and producer source guard retained, no cumulative.
