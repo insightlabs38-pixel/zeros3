@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeCapturedOwnerCopies2489
+    regression_test.go:215: stage=no-owner ownerCount=0 roots=1 exactOwnerChunks=0 exactOwnerBytes=0 captureNewBytes=68598 captureReadBytes=67878 nativeMetaWritten=47579 generation=1 sourceDomains=3 captureWall=12.112966ms nativePlanWall=1.657793ms fullRestoreHelper=29815 fullRestoreBytes=67878
+    regression_test.go:215: stage=one ownerCount=1 roots=4 exactOwnerChunks=1 exactOwnerBytes=441 captureNewBytes=14158 captureReadBytes=14272 nativeMetaWritten=16638 generation=2 sourceDomains=2 captureWall=11.196427ms nativePlanWall=20.418651ms fullRestoreHelper=40691 fullRestoreBytes=79808
+    regression_test.go:215: stage=32 ownerCount=32 roots=98 exactOwnerChunks=32 exactOwnerBytes=14053 captureNewBytes=1112513 captureReadBytes=1103924 nativeMetaWritten=688514 generation=3 sourceDomains=3 captureWall=52.516635ms nativePlanWall=13.394881ms fullRestoreHelper=493000 fullRestoreBytes=1169460
+    regression_test.go:215: stage=128 ownerCount=128 roots=386 exactOwnerChunks=128 exactOwnerBytes=56371 captureNewBytes=3435788 captureReadBytes=3413493 nativeMetaWritten=2070185 generation=4 sourceDomains=3 captureWall=63.68342ms nativePlanWall=36.922583ms fullRestoreHelper=1857882 fullRestoreBytes=4541658
+    regression_test.go:215: stage=churn ownerCount=128 roots=402 exactOwnerChunks=128 exactOwnerBytes=56451 captureNewBytes=121196 captureReadBytes=178833 nativeMetaWritten=98443 generation=5 sourceDomains=2 captureWall=24.827889ms nativePlanWall=26.534482ms fullRestoreHelper=1924938 fullRestoreBytes=4553519
+--- PASS: TestBacklogNativeCapturedOwnerCopies2489 (2.62s)
+PASS

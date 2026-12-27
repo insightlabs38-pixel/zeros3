@@ -1,0 +1,4438 @@
+{
+  "blosc2": "4.18.0",
+  "numpy": "2.3.5",
+  "results": [
+    {
+      "name": "map-old",
+      "frame": 4861585,
+      "meta": 398,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 10.464615013916045,
+          "sha": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+          "data_read": 4861175,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.7366079953499138,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "data_read": 109058,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 5.144439986906946,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "data_read": 4861175,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 0.12212299043312669,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "data_read": 109058,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "wall_ms": 0.5581399891525507,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "data_read": 527579,
+          "data_calls": 10,
+          "decoded": 848000,
+          "physical": 5,
+          "special": 0,
+          "touched": 5,
+          "output": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "wall_ms": 0.1891339779831469,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "data_read": 214354,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.10634001228027046,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "data_read": 110757,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "wall_ms": 0.09505299385637045,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "data_read": 103207,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "wall_ms": 0.09475200204178691,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "data_read": 103189,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "wall_ms": 0.20087198936380446,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "data_read": 215370,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "wall_ms": 0.15675599570386112,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "data_read": 109286,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "wall_ms": 0.147441984154284,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "data_read": 105193,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "wall_ms": 0.1899960043374449,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "data_read": 217069,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.10052099241875112,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "data_read": 103492,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "wall_ms": 0.09255899931304157,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "data_read": 104644,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.09196801693178713,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "data_read": 105585,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "wall_ms": 0.118818978080526,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "data_read": 103192,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.22272500791586936,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "data_read": 217831,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "wall_ms": 0.2591199881862849,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "data_read": 210914,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "wall_ms": 0.17431299784220755,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "data_read": 103189,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "wall_ms": 0.10650002514012158,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "data_read": 103003,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        }
+      ]
+    },
+    {
+      "name": "map-new",
+      "frame": 4861614,
+      "meta": 398,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 6.60119199892506,
+          "sha": "9ce2c25f1ed68258b2632b499d4f1d206b4ba6c42fc5402752f13ada0da0940b",
+          "data_read": 4861204,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.3882939927279949,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "data_read": 109058,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 5.184380017453805,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "data_read": 4861204,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 0.17720600590109825,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "data_read": 109058,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "wall_ms": 1.4083190180826932,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "data_read": 527579,
+          "data_calls": 10,
+          "decoded": 848000,
+          "physical": 5,
+          "special": 0,
+          "touched": 5,
+          "output": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "wall_ms": 0.20654097897931933,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "data_read": 214354,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.10245401063002646,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "data_read": 110757,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "wall_ms": 0.18639001064002514,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "data_read": 103207,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "wall_ms": 0.10233398643322289,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "data_read": 103189,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "wall_ms": 0.22989598801359534,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "data_read": 215370,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "wall_ms": 0.09858800331130624,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "data_read": 109286,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "wall_ms": 0.24530899827368557,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "data_read": 105193,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "wall_ms": 0.21616500453092158,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "data_read": 217069,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.10287499753758311,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "data_read": 103492,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "wall_ms": 0.09190800483338535,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "data_read": 104644,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.11952000204473734,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "data_read": 105585,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "wall_ms": 0.11324099614284933,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "data_read": 103192,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.1983279944397509,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "data_read": 217860,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "wall_ms": 0.16946499818004668,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "data_read": 210914,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "wall_ms": 0.13557402417063713,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "data_read": 103189,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "wall_ms": 0.11119700502604246,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "data_read": 103003,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        }
+      ]
+    },
+    {
+      "name": "point-old",
+      "frame": 4981927,
+      "meta": 1287,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 34.38662699772976,
+          "sha": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+          "data_read": 4980628,
+          "data_calls": 660,
+          "decoded": 8448000,
+          "physical": 330,
+          "special": 0,
+          "touched": 330,
+          "output": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.2996010007336736,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "data_read": 19010,
+          "data_calls": 2,
+          "decoded": 25600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.5789809802081436,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "data_read": 106927,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 3.455689991824329,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "data_read": 880847,
+          "data_calls": 110,
+          "decoded": 1408000,
+          "physical": 55,
+          "special": 0,
+          "touched": 55,
+          "output": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "wall_ms": 0.3723900008480996,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "data_read": 73854,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "wall_ms": 0.3377589746378362,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "data_read": 72989,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.17311100964434445,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "data_read": 35615,
+          "data_calls": 6,
+          "decoded": 76800,
+          "physical": 3,
+          "special": 0,
+          "touched": 3,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "wall_ms": 0.1196000084746629,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "data_read": 23737,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "wall_ms": 0.2648980007506907,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "data_read": 57475,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "wall_ms": 0.1241859863512218,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "data_read": 22412,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "wall_ms": 0.06536900764331222,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "data_read": 10867,
+          "data_calls": 2,
+          "decoded": 25600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "wall_ms": 0.13500300701707602,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "data_read": 38306,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "wall_ms": 0.2280629996675998,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "data_read": 74028,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.2568269846960902,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "data_read": 66028,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "wall_ms": 0.3299460222478956,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "data_read": 78771,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.29773800633847713,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "data_read": 48604,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "wall_ms": 0.07721601286903024,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "data_read": 9585,
+          "data_calls": 2,
+          "decoded": 25600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.35829900298267603,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "data_read": 85981,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "wall_ms": 0.11554398224689066,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "data_read": 26032,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "wall_ms": 0.13584500993601978,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "data_read": 21225,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "wall_ms": 0.4346939967945218,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "data_read": 97097,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 1232
+        }
+      ]
+    },
+    {
+      "name": "point-new",
+      "frame": 4981955,
+      "meta": 1287,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 26.69785899342969,
+          "sha": "9ce2c25f1ed68258b2632b499d4f1d206b4ba6c42fc5402752f13ada0da0940b",
+          "data_read": 4980656,
+          "data_calls": 660,
+          "decoded": 8448000,
+          "physical": 330,
+          "special": 0,
+          "touched": 330,
+          "output": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.29721701866947114,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "data_read": 19010,
+          "data_calls": 2,
+          "decoded": 25600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.4710080102086067,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "data_read": 106927,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 3.2219680142588913,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "data_read": 880847,
+          "data_calls": 110,
+          "decoded": 1408000,
+          "physical": 55,
+          "special": 0,
+          "touched": 55,
+          "output": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "wall_ms": 0.4134920018259436,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "data_read": 73854,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "wall_ms": 0.22149301366880536,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "data_read": 72989,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.1460899948142469,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "data_read": 35615,
+          "data_calls": 6,
+          "decoded": 76800,
+          "physical": 3,
+          "special": 0,
+          "touched": 3,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "wall_ms": 0.09662599768489599,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "data_read": 23737,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "wall_ms": 0.2851089811883867,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "data_read": 57475,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "wall_ms": 0.09676598710939288,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "data_read": 22412,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "wall_ms": 0.14124298468232155,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "data_read": 10867,
+          "data_calls": 2,
+          "decoded": 25600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "wall_ms": 0.10502798249945045,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "data_read": 38306,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "wall_ms": 0.4787009966094047,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "data_read": 74028,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.27288100682199,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "data_read": 66028,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "wall_ms": 0.2584880276117474,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "data_read": 78771,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.16683098510839045,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "data_read": 48604,
+          "data_calls": 8,
+          "decoded": 102400,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "wall_ms": 0.051777984481304884,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "data_read": 9585,
+          "data_calls": 2,
+          "decoded": 25600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.5511700001079589,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "data_read": 85981,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "wall_ms": 0.10279400157742202,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "data_read": 26032,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "wall_ms": 0.19016599981114268,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "data_read": 21225,
+          "data_calls": 4,
+          "decoded": 51200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "wall_ms": 0.3118090098723769,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "data_read": 97097,
+          "data_calls": 12,
+          "decoded": 153600,
+          "physical": 6,
+          "special": 0,
+          "touched": 6,
+          "output": 1232
+        }
+      ]
+    },
+    {
+      "name": "full-zeros",
+      "frame": 671,
+      "meta": 285,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "wall_ms": 0.6605040107388049,
+          "sha": "80422bc3d307b4a25bdafcc84ac7fb01cb55a09810e8b0f37bb12e0edb5c48ca",
+          "data_read": 374,
+          "data_calls": 22,
+          "decoded": 1408,
+          "physical": 11,
+          "special": 1,
+          "touched": 12,
+          "output": 1536
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.10182301048189402,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.29876999906264246,
+          "sha": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "data_read": 102,
+          "data_calls": 6,
+          "decoded": 384,
+          "physical": 3,
+          "special": 0,
+          "touched": 3,
+          "output": 24
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "wall_ms": 0.16110297292470932,
+          "sha": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "data_read": 136,
+          "data_calls": 8,
+          "decoded": 512,
+          "physical": 4,
+          "special": 0,
+          "touched": 4,
+          "output": 128
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "wall_ms": 0.044167012674733996,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "wall_ms": 0.04356499994173646,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.04154202179051936,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.04106201231479645,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "wall_ms": 0.06886298069730401,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "wall_ms": 0.07460298365913332,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "wall_ms": 0.04360600723885,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.04042100044898689,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "wall_ms": 0.03632501466199756,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.04129300941713154,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "wall_ms": 0.03996002487838268,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "wall_ms": 0.03923900658264756,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.013631011825054884,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "wall_ms": 0.04173300112597644,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.041082006646320224,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "wall_ms": 0.04091099253855646,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "wall_ms": 0.0414320093113929,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 34,
+          "data_calls": 2,
+          "decoded": 128,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        }
+      ]
+    },
+    {
+      "name": "asarray-zeros",
+      "frame": 280,
+      "meta": 268,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "wall_ms": 0.13057698379270732,
+          "sha": "80422bc3d307b4a25bdafcc84ac7fb01cb55a09810e8b0f37bb12e0edb5c48ca",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 12,
+          "touched": 12,
+          "output": 1536
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.013629993190988898,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.023214990505948663,
+          "sha": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 3,
+          "touched": 3,
+          "output": 24
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "wall_ms": 0.03080599708482623,
+          "sha": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 4,
+          "touched": 4,
+          "output": 128
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "wall_ms": 0.01016500755213201,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "wall_ms": 0.00956401345320046,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.009283976396545768,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.00827200710773468,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "wall_ms": 0.00878400169312954,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "wall_ms": 0.008663017069920897,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "wall_ms": 0.008292990969493985,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.00814298982731998,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "wall_ms": 0.008383009117096663,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "wall_ms": 0.008232018444687128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "wall_ms": 0.008181988960132003,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "wall_ms": 0.008583010639995337,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.008813978638499975,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "wall_ms": 0.008512986823916435,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "wall_ms": 0.008322997018694878,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "wall_ms": 0.008161994628608227,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "wall_ms": 0.008742994396016002,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "data_read": 0,
+          "data_calls": 0,
+          "decoded": 0,
+          "physical": 0,
+          "special": 1,
+          "touched": 1,
+          "output": 2
+        }
+      ]
+    },
+    {
+      "name": "lz4-old",
+      "frame": 7705500,
+      "meta": 398,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 6.042141001671553,
+          "sha": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+          "data_read": 7705090,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.3600819909479469,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "data_read": 169242,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 4.709516011644155,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "data_read": 7705090,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 0.12696097837761045,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "data_read": 169242,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "wall_ms": 0.505331001477316,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "data_read": 842696,
+          "data_calls": 10,
+          "decoded": 848000,
+          "physical": 5,
+          "special": 0,
+          "touched": 5,
+          "output": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "wall_ms": 0.20711199613288045,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "data_read": 338561,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.10620997636578977,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "data_read": 169632,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "wall_ms": 0.10085199028253555,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "data_read": 167815,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "wall_ms": 0.11713599087670445,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "data_read": 167777,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "wall_ms": 0.22057199385017157,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "data_read": 338954,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "wall_ms": 0.10942498920485377,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "data_read": 169480,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "wall_ms": 0.10671999189071357,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "data_read": 169055,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "wall_ms": 0.31493400456383824,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "data_read": 338921,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.12105199857614934,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "data_read": 168499,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "wall_ms": 0.09395199595019221,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "data_read": 168317,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.104588019894436,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "data_read": 168627,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "wall_ms": 0.1260399876628071,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "data_read": 168446,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.20686100469902158,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "data_read": 339013,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "wall_ms": 0.1802709884941578,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "data_read": 337481,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "wall_ms": 0.09706601849757135,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "data_read": 167777,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "wall_ms": 0.1078220084309578,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "data_read": 167632,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        }
+      ]
+    },
+    {
+      "name": "lz4-new",
+      "frame": 7705508,
+      "meta": 398,
+      "meta_calls": 4,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 5.568867985857651,
+          "sha": "9ce2c25f1ed68258b2632b499d4f1d206b4ba6c42fc5402752f13ada0da0940b",
+          "data_read": 7705098,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 0.3368569887243211,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "data_read": 169242,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "wall_ms": 5.0898689951281995,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "data_read": 7705098,
+          "data_calls": 92,
+          "decoded": 7801600,
+          "physical": 46,
+          "special": 0,
+          "touched": 46,
+          "output": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "wall_ms": 0.18713201279751956,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "data_read": 169242,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "wall_ms": 0.7692769868299365,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "data_read": 842696,
+          "data_calls": 10,
+          "decoded": 848000,
+          "physical": 5,
+          "special": 0,
+          "touched": 5,
+          "output": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "wall_ms": 0.1983580004889518,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "data_read": 338561,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.1088729768525809,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "data_read": 169632,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "wall_ms": 0.10542900417931378,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "data_read": 167815,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "wall_ms": 0.1133900077547878,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "data_read": 167777,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "wall_ms": 0.24231499992311,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "data_read": 338954,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "wall_ms": 0.11124700540676713,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "data_read": 169480,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "wall_ms": 0.10401601321063936,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "data_read": 169055,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "wall_ms": 0.20137301180511713,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "data_read": 338921,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.11158798588439822,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "data_read": 168499,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "wall_ms": 0.20446701091714203,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "data_read": 168317,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "wall_ms": 0.11440200614742935,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "data_read": 168627,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "wall_ms": 0.11114700464531779,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "data_read": 168446,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "wall_ms": 0.27377199148759246,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "data_read": 339021,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "wall_ms": 0.2307980030309409,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "data_read": 337481,
+          "data_calls": 4,
+          "decoded": 339200,
+          "physical": 2,
+          "special": 0,
+          "touched": 2,
+          "output": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "wall_ms": 0.16993601457215846,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "data_read": 167777,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "wall_ms": 0.12646999675780535,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "data_read": 167632,
+          "data_calls": 2,
+          "decoded": 169600,
+          "physical": 1,
+          "special": 0,
+          "touched": 1,
+          "output": 1232
+        }
+      ]
+    }
+  ]
+}
