@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeNarrowID2257
+    regression_test.go:124: point comparison 0 stock=45.241595ms narrow=36.055014ms
+    regression_test.go:124: point comparison 1 stock=36.332094ms narrow=30.775502ms
+    regression_test.go:124: point comparison 2 stock=37.736024ms narrow=32.712126ms
+    regression_test.go:129: native actual 1000000 IDs, encoded 1447799, decoded allocation 8003584->4006208, build 25.379821ms->30.190919ms
+--- PASS: TestBacklogNativeNarrowID2257 (0.86s)
+PASS

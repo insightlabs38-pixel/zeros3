@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -275646,6 +275646,7 @@
+ 	data   []byte
+ 	chunks []chunkSum
+ 	pieces []ociPiece
++	local  *os.File // decoded private fallback only; never serialized in ociSet
+ }
+ 
+ // ociSet is a commit (from generation gen, whose commitment is commit) or an answer (from it).
+@@ -277004,6 +277005,19 @@
+ 
+ // stream writes the bytes [off, end) of a file, the next window under way while one is written.
+ func (c *ociClient) stream(ctx context.Context, f *ociFile, off, end int64, w io.Writer) error {
++	if f.local != nil {
++		if off < 0 || end < off || end > f.size {
++			return errOCISet
++		}
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		n, err := io.Copy(w, io.NewSectionReader(f.local, off, end-off))
++		if err == nil && n != end-off {
++			err = io.ErrUnexpectedEOF
++		}
++		return err
++	}
+ 	if f.how == ociInline {
+ 		_, err := w.Write(f.data[off:end])
+ 		return err
+@@ -279376,7 +279390,7 @@
+ 
+ func (c *ociClient) readerAt(ctx context.Context, f *ociFile) (*ociReaderAt, error) {
+ 	r := &ociReaderAt{c: c, ctx: ctx, f: f, keep: map[int][]byte{}}
+-	if f.how == ociInline {
++	if f.how == ociInline || f.local != nil {
+ 		return r, nil
+ 	}
+ 	at, small := int64(0), map[int]int{}
+@@ -279407,6 +279421,9 @@
+ 	if off < 0 || off >= r.f.size {
+ 		return 0, io.EOF
+ 	}
++	if r.f.local != nil {
++		return r.f.local.ReadAt(b, off)
++	}
+ 	if r.f.how == ociInline {
+ 		if n = copy(b, r.f.data[off:]); n < len(b) {
+ 			err = io.EOF
+@@ -279455,8 +279472,26 @@
+ }
+ 
+ // rootfs reads the headers of all layers and returns what a runtime would unpack, by path.
+-func (c *ociClient) rootfs(ctx context.Context, gen uint64, doc *ociDoc) (map[string]*ociNode, error) {
+-	out := map[string]*ociNode{}
++func (c *ociClient) rootfs(ctx context.Context, gen uint64, doc *ociDoc) (out map[string]*ociNode, err error) {
++	out = map[string]*ociNode{}
++	var spooled []*ociFile
++	defer func() {
++		if err != nil {
++			for _, f := range spooled {
++				f.closeLocal()
++			}
++			return
++		}
++		live := map[*ociFile]bool{}
++		for _, n := range out {
++			live[n.layer] = true
++		}
++		for _, f := range spooled {
++			if !live[f] {
++				f.closeLocal()
++			}
++		}
++	}()
+ 	for _, l := range doc.Layers {
+ 		sum, _ := parseOCIDigest(l.Digest)
+ 		b, err := c.blob(ctx, gen, sum, true)
+@@ -279474,7 +279509,10 @@
+ 				if set.files[0].how != ociAbsent {
+ 					_, f, err = c.recipe(ctx, gen, &set.files[0])
+ 				} else {
+-					f, err = c.inflate(ctx, f)
++					f, err = c.inflateLayer(ctx, f, l)
++					if err == nil && f.local != nil {
++						spooled = append(spooled, f)
++					}
+ 				}
+ 				if err != nil {
+ 					return nil, fmt.Errorf("layer %s (%s): %w", l.Digest, l.MediaType, err)
+@@ -279539,6 +279577,99 @@
+ 	return out, nil
+ }
+ 
++// closeLocal removes an ephemeral decoded fallback file.
++func (f *ociFile) closeLocal() {
++	if f == nil || f.local == nil {
++		return
++	}
++	name := f.local.Name()
++	f.local.Close()
++	os.Remove(name)
++	f.local = nil
++}
++
++func closeOCILocalLayers(files map[string]*ociNode) {
++	seen := map[*ociFile]bool{}
++	for _, n := range files {
++		if !seen[n.layer] {
++			seen[n.layer] = true
++			n.layer.closeLocal()
++		}
++	}
++}
++
++const ociSpoolDecodedLimit = 256 << 20
++
++type ociSpoolLimit struct {
++	w io.Writer
++	n int64
++}
++
++func (w *ociSpoolLimit) Write(b []byte) (int, error) {
++	if int64(len(b)) > ociSpoolDecodedLimit-w.n {
++		return 0, errRepLimit
++	}
++	n, e := w.w.Write(b)
++	w.n += int64(n)
++	return n, e
++}
++
++// inflateLayer preserves the tiny gzip path, otherwise decodes to a private
++// file rather than keeping both complete representations in heap memory.
++func (c *ociClient) inflateLayer(ctx context.Context, f *ociFile, l ociDesc) (out *ociFile, err error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	want, ok := parseOCIDigest(l.Digest)
++	if !ok || f.size != l.Size {
++		return nil, errOCIManifest
++	}
++	zstd := strings.HasSuffix(l.MediaType, "+zstd") || strings.HasSuffix(l.MediaType, ".zstd")
++	if !zstd && f.size < 64<<10 {
++		return c.inflate(ctx, f)
++	}
++	if f.size > ociSpoolDecodedLimit {
++		return nil, errRepLimit
++	}
++	tmp, e := os.CreateTemp(c.cfg.Dir, "decoded-layer-*.tmp")
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if err != nil {
++			tmp.Close()
++			os.Remove(tmp.Name())
++		}
++	}()
++	pr, pw := io.Pipe()
++	done := make(chan error, 1)
++	wire := sha256.New()
++	go func() { e := c.stream(ctx, f, 0, f.size, io.MultiWriter(pw, wire)); pw.CloseWithError(e); done <- e }()
++	dst := &ociSpoolLimit{w: tmp}
++	if zstd {
++		lim := repZstdLimits()
++		lim.MaxFrameDecoded = ociSpoolDecodedLimit
++		lim.MaxTotalDecoded = ociSpoolDecodedLimit
++		_, err = repZSDecodePlain(pr, dst, lim)
++	} else {
++		z, e := gzip.NewReader(pr)
++		err = e
++		if err == nil {
++			_, err = io.Copy(dst, z)
++			err = cmp.Or(err, z.Close())
++		}
++	}
++	pr.CloseWithError(err)
++	send := <-done
++	if err = cmp.Or(err, send); err != nil {
++		return nil, err
++	}
++	if [32]byte(wire.Sum(nil)) != want {
++		return nil, errOCIManifest
++	}
++	return &ociFile{path: f.path, size: dst.n, local: tmp}, nil
++}
++
+ // inflate holds a layer in memory that has no recipe because it is small or its compressor is not known.
+ func (c *ociClient) inflate(ctx context.Context, f *ociFile) (*ociFile, error) {
+ 	const most = 256 << 20
+@@ -280403,6 +280534,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	defer closeOCILocalLayers(files)
+ 	if cmd == "cat" {
+ 		for _, a := range args[1:] {
+ 			name, n, err := ociLookup(files, a)

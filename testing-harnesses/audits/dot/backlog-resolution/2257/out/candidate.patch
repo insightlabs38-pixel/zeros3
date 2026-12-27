@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157599,7 +157599,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "556612a35b7d33622b23011d0fb3c04698510b62f89cc75345c4e75ee3be5237"
+ 
+ // END rgProducerSource
+ 
+@@ -240177,11 +240177,12 @@
+ 
+ // stateRunIndex is a run's index, read and proved by its digest.
+ type stateRunIndex struct {
+-	run    stateRun
+-	blocks []stateBlockRef
+-	idN    uint64
+-	idP    uint
+-	idVals []uint64 // the set's mapped values, sorted; nil until the set is read
++	run      stateRun
++	blocks   []stateBlockRef
++	idN      uint64
++	idP      uint
++	idVals   []uint64 // the set's mapped values, sorted; either representation is loaded
++	idVals32 []uint32
+ }
+ 
+ func parseStateRunIndex(r stateRun, x []byte) (*stateRunIndex, error) {
+@@ -240221,11 +240222,19 @@
+ 	if d.bad || n != uint64(r.IDs) || p > 10 || n > uint64(len(set.bits))*8/(uint64(p)+1) { // each member takes p+1 bits at least
+ 		return errStateRun
+ 	}
++	narrow, wide, complete := set.stateValues32()
++	if !wide {
++		if !complete {
++			return errStateRun
++		}
++		ix.idN, ix.idP, ix.idVals, ix.idVals32 = n, p, nil, narrow
++		return nil
++	}
+ 	vals := set.values()
+ 	if uint64(len(vals)) != n {
+ 		return errStateRun
+ 	}
+-	ix.idN, ix.idP, ix.idVals = n, p, vals
++	ix.idN, ix.idP, ix.idVals, ix.idVals32 = n, p, vals, nil
+ 	return nil
+ }
+ 
+@@ -240259,12 +240268,59 @@
+ 	return out
+ }
+ 
++// stateValues32 decodes directly when the native mapped range fits 32 bits.
++// An anomalous width uses the incumbent wide decoder; an incomplete code is incomplete in either representation.
++func (s streamSet) stateValues32() (out []uint32, wide, complete bool) {
++	if s.n < 0 || s.p > 31 || uint64(s.n) > (uint64(math.MaxUint32)+1)>>s.p {
++		return nil, true, false
++	}
++	out = make([]uint32, 0, s.n)
++	at, end := 0, 8*len(s.bits)
++	v := uint64(0)
++	for range s.n {
++		for {
++			if at >= end {
++				return nil, false, false
++			}
++			one := s.bits[at/8]>>(7-at%8)&1 == 1
++			if at++; !one {
++				break
++			}
++			v += 1 << s.p
++			if v > math.MaxUint32 {
++				return nil, true, false
++			}
++		}
++		if at+int(s.p) > end {
++			return nil, false, false
++		}
++		low := uint64(0)
++		for range s.p {
++			low = low<<1 | uint64(s.bits[at/8]>>(7-at%8)&1)
++			at++
++		}
++		v += low
++		if v > math.MaxUint32 {
++			return nil, true, false
++		}
++		out = append(out, uint32(v))
++	}
++	return out, false, true
++}
++
+ // mayHaveID reports whether the run may hold id.
+ func (ix *stateRunIndex) mayHaveID(id []byte) bool {
+ 	if ix.idN == 0 {
+ 		return false
+ 	}
+ 	want, _ := bits.Mul64(streamHash(id), ix.idN<<ix.idP)
++	if ix.idVals32 != nil {
++		if want > math.MaxUint32 {
++			return false
++		}
++		_, found := slices.BinarySearch(ix.idVals32, uint32(want))
++		return found
++	}
+ 	_, found := slices.BinarySearch(ix.idVals, want)
+ 	return found
+ }
+@@ -240536,7 +240592,7 @@
+ 
+ // ids reads a run's set of ids (once per client).
+ func (c *streamStateClient) ids(ctx context.Context, ix *stateRunIndex) error {
+-	if ix.idVals != nil || ix.run.IDs == 0 {
++	if ix.idVals != nil || ix.idVals32 != nil || ix.run.IDs == 0 {
+ 		return nil
+ 	}
+ 	r := ix.run

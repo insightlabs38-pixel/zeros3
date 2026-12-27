@@ -1,0 +1,4 @@
+=== RUN   TestBacklogRetainedStreamAnchor2255
+    regression_test.go:133: actual signed 1797392 source bytes, retained start 196686->458908, exact closed prefix 1639139/0afa956e42e39323f474896bc2e18b0e3c5e1e4cd5bbb78e9ed68ca08426e325 survives two actual rotations with separately held prior anchors; new partial scope differs; native deep verification={Deep:true JournalFramesChecked:136 JournalOK:true ManifestsChecked:59 ChunksChecked:108 PacksChecked:1 CurrentRootCount:43 HistoricalRootCount:16 MultipartRootCount:0 SnapshotRootCount:0 VolumeRootCount:0 FileTreeRootCount:0 VolumeNodesChecked:0 issueTracker:{Missing:0 Corrupt:0 Invalid:0 Issues:[]} RepresentationRoots:0 RepresentationsVerified:0 RepresentationOrphanRoots:0 AuthorityBodies:0 AuthoritiesVerified:0 AuthorityOrphans:0 AuthorityUnavailable:0 UnreachableManifests:0 UnreachableChunks:0 ReclaimableBytes:0}
+--- PASS: TestBacklogRetainedStreamAnchor2255 (1.14s)
+PASS
