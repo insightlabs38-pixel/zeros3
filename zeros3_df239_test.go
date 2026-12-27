@@ -1,11 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/hex"
+	"errors"
 	"maps"
 	"strings"
-	"bytes"
-	"errors"
 	"testing"
 )
 

@@ -248657,7 +248657,7 @@ type CaptureRequest struct {
 
 	Fork   *CaptureForkRequest `json:"fork,omitempty"`   // of a new series: its members are forks (section 16zj3)
 	Beside *CaptureBeside      `json:"beside,omitempty"` // of a new series: another copy's state, beside this store's copy (DF239)
-	Apply *CaptureApply       `json:"apply,omitempty"` // bring what another series has into this one
+	Apply  *CaptureApply       `json:"apply,omitempty"`  // bring what another series has into this one
 
 	Experiment *ExperimentRequest `json:"experiment,omitempty"` // make the capture a capsule (section 16zj6)
 }
