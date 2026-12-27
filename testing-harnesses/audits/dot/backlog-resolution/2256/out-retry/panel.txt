@@ -1,0 +1,41 @@
+=== RUN   TestBacklogNativeLargeMerge2256
+=== RUN   TestBacklogNativeLargeMerge2256/latest
+=== RUN   TestBacklogNativeLargeMerge2256/latest/0-0
+    regression_test.go:189: actual latest arm=0 rep=0 exact bytes=49545210 entries=1600000 requests=4 state_bytes=73392512 peak_extra=271594096 alloc=341853568 wall=958.313803ms
+=== RUN   TestBacklogNativeLargeMerge2256/latest/0-1
+    regression_test.go:189: actual latest arm=1 rep=0 exact bytes=49545210 entries=1600000 requests=28 state_bytes=73392512 peak_extra=223359424 alloc=386069456 wall=1.489987054s
+--- PASS: TestBacklogNativeLargeMerge2256 (7.73s)
+    --- PASS: TestBacklogNativeLargeMerge2256/latest (7.14s)
+        --- PASS: TestBacklogNativeLargeMerge2256/latest/0-0 (1.11s)
+        --- PASS: TestBacklogNativeLargeMerge2256/latest/0-1 (1.66s)
+=== RUN   TestBacklogNativeSmallMerge2256
+=== RUN   TestBacklogNativeSmallMerge2256/latest
+=== RUN   TestBacklogNativeSmallMerge2256/latest/0-0
+    regression_test.go:341: actual latest arm=0 rep=0 exact bytes=8023263 entries=240000 requests=4 state_bytes=12089651 peak_extra=45593840 alloc=54303976 wall=128.142224ms
+=== RUN   TestBacklogNativeSmallMerge2256/latest/0-1
+    regression_test.go:341: actual latest arm=1 rep=0 exact bytes=8023263 entries=240000 requests=4 state_bytes=12089651 peak_extra=53239016 alloc=60484552 wall=132.589695ms
+=== RUN   TestBacklogNativeSmallMerge2256/latest/1-1
+    regression_test.go:341: actual latest arm=1 rep=1 exact bytes=8023263 entries=240000 requests=4 state_bytes=12089651 peak_extra=41279152 alloc=49331040 wall=115.914039ms
+=== RUN   TestBacklogNativeSmallMerge2256/latest/1-0
+    regression_test.go:341: actual latest arm=0 rep=1 exact bytes=8023263 entries=240000 requests=4 state_bytes=12089651 peak_extra=45653328 alloc=53542016 wall=115.561822ms
+=== RUN   TestBacklogNativeSmallMerge2256/window
+=== RUN   TestBacklogNativeSmallMerge2256/window/0-0
+    regression_test.go:341: actual window arm=0 rep=0 exact bytes=5530858 entries=240000 requests=4 state_bytes=8270041 peak_extra=56509592 alloc=99185952 wall=276.554342ms
+=== RUN   TestBacklogNativeSmallMerge2256/window/0-1
+    regression_test.go:341: actual window arm=1 rep=0 exact bytes=5530858 entries=240000 requests=4 state_bytes=8270041 peak_extra=60428096 alloc=103657864 wall=229.247695ms
+=== RUN   TestBacklogNativeSmallMerge2256/window/1-1
+    regression_test.go:341: actual window arm=1 rep=1 exact bytes=5530858 entries=240000 requests=4 state_bytes=8270041 peak_extra=75147760 alloc=90241272 wall=249.014701ms
+=== RUN   TestBacklogNativeSmallMerge2256/window/1-0
+    regression_test.go:341: actual window arm=0 rep=1 exact bytes=5530858 entries=240000 requests=4 state_bytes=8270041 peak_extra=58011120 alloc=91024472 wall=223.893948ms
+--- PASS: TestBacklogNativeSmallMerge2256 (2.89s)
+    --- PASS: TestBacklogNativeSmallMerge2256/latest (0.90s)
+        --- PASS: TestBacklogNativeSmallMerge2256/latest/0-0 (0.16s)
+        --- PASS: TestBacklogNativeSmallMerge2256/latest/0-1 (0.16s)
+        --- PASS: TestBacklogNativeSmallMerge2256/latest/1-1 (0.14s)
+        --- PASS: TestBacklogNativeSmallMerge2256/latest/1-0 (0.14s)
+    --- PASS: TestBacklogNativeSmallMerge2256/window (1.87s)
+        --- PASS: TestBacklogNativeSmallMerge2256/window/0-0 (0.30s)
+        --- PASS: TestBacklogNativeSmallMerge2256/window/0-1 (0.26s)
+        --- PASS: TestBacklogNativeSmallMerge2256/window/1-1 (0.27s)
+        --- PASS: TestBacklogNativeSmallMerge2256/window/1-0 (0.25s)
+PASS
