@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """DF228 planted defects: each replaces one exact passage of zeros3.go, runs the focused tests, and must fail.
-Usage (repository root): python3 -I testing-harnesses/deep-frontier/DF228/code/defects.py > raw/defects.txt"""
+Usage (repository root): python3 -I testing-harnesses/deep-frontier/DF228/code/defects.py [first words of names] > raw/defects.txt
+A defect that a second check of the same rule still masks is no defect: those two plant both checks."""
 import subprocess, sys, time
 
 TESTS = "^(TestDF228Register|TestDF228Acceptor|TestDF228Generations|TestDF228Session|TestDF228SessionCrash|TestDF228SessionBeside|TestDF228Mount|TestDF228MountCrash|TestDF228MountKernel|TestDF228Versions|TestDF228Grouped|TestDF228Partition)$"
@@ -9,8 +10,8 @@ D = [
  ("acceptor accepts below its promise", "		if req.Ballot.cmp(st.Promised) < 0 {\n			return reply()\n		}\n		next.Promised, next.Accepted", "		if false {\n			return reply()\n		}\n		next.Promised, next.Accepted"),
  ("acceptor answers before its state is durable", "	if err := s.decisionSave(&next, req.Op == \"prepare\"); err != nil {", "	if err := error(nil); err != nil {"),
  ("proposer takes the first value, not the greatest ballot", "		if r.Accepted.cmp(top) > 0 {\n			top, raw = r.Accepted, r.Value", "		if raw == nil {\n			top, raw = r.Accepted, r.Value"),
- ("a read believes one member", "func(oks []DecisionReply) bool { _, _, n := alike(oks); return n >= need })", "func(oks []DecisionReply) bool { _, _, n := alike(oks); return n >= 1 })"),
- ("a change counts one acceptance as decided", "	if err == nil && len(oks) > len(c.cfg.Members)/2 {\n		c.learn(value, b, &next)", "	if err == nil && len(oks) > 0 {\n		c.learn(value, b, &next)"),
+ ("a read believes one member", "func(oks []DecisionReply) bool { _, _, n := alike(oks); return n >= need })\n			if errors.Is(err, errDecisionGroup) {\n				return nil, err\n			}\n			if top, raw, n := alike(oks); err == nil && n >= need {", "func(oks []DecisionReply) bool { _, _, n := alike(oks); return n >= 1 })\n			if errors.Is(err, errDecisionGroup) {\n				return nil, err\n			}\n			if top, raw, n := alike(oks); err == nil && n >= 1 && need > 0 {"),
+ ("a change counts one acceptance as decided", "Next: next}, c.majority())\n	if err == nil && len(oks) > len(c.cfg.Members)/2 {\n		c.learn(value, b, &next)", "Next: next}, func(oks []DecisionReply) bool { return len(oks) > 0 })\n	if err == nil && len(oks) > 0 {\n		c.learn(value, b, &next)"),
  ("a retried change is applied again", "	return change != \"\" && (slices.Contains(v.Recent, change) ||", "	return false && (slices.Contains(v.Recent, change) ||"),
  ("an old writer commits", "		if cur.Writer != writer || cur.Epoch != epoch {", "		if cur.Writer != writer {"),
  ("take without the committed generations", "			if err := holds(m, cur.Roots); err != nil {", "			if err := error(nil); err != nil {"),

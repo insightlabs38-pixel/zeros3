@@ -221,12 +221,20 @@ func df228Run(t *testing.T, x *df228Net, cfg DecisionConfig, clients, each int, 
 				} else {
 					o.change = fmt.Sprintf("c%d-%d", w, i)
 					v, o.err = c.Change(context.Background(), o.change, func(cur *Decision) (*Decision, error) {
+						if cur == nil {
+							t.Error("a change saw an empty register after init")
+							return nil, errDF228Lost
+						}
 						next := *cur
 						next.Body, _ = json.Marshal(append(df228Body(cur), o.change))
 						return &next, nil
 					})
 				}
 				o.end = time.Now()
+				if o.err == nil && v == nil {
+					t.Error("an operation succeeded with no value after init")
+					o.err = errDF228Lost
+				}
 				if o.err == nil {
 					o.list, o.version = df228Body(v), v.Version
 				}
@@ -1070,8 +1078,9 @@ func TestDF228Partition(t *testing.T) {
 	mustOK(t, err)
 	inner := a.ask
 	a.ask = func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error) {
-		if i != 0 {
-			return DecisionReply{}, errDF228Lost // a cannot reach m1 and m2
+		if i != 0 { // a cannot reach m1 and m2: silence, so that m0's answer comes first
+			<-ctx.Done()
+			return DecisionReply{}, errDF228Lost
 		}
 		return inner(ctx, i, req)
 	}
@@ -1093,6 +1102,7 @@ func TestDF228Partition(t *testing.T) {
 	// Promised by all, accepted by one: not decided.
 	a.ask = func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error) {
 		if i != 0 && req.Op == "accept" {
+			<-ctx.Done()
 			return DecisionReply{}, errDF228Lost
 		}
 		return inner(ctx, i, req)
