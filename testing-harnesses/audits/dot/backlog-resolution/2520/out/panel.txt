@@ -1,0 +1,81 @@
+=== RUN   TestBacklogNativeProtectionInventory2520
+=== RUN   TestBacklogNativeProtectionInventory2520/4096
+=== RUN   TestBacklogNativeProtectionInventory2520/4096/4
+    regression_test.go:119: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:119: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=complete fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:147: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:147: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=duplicate-copy-complete fileCount=5 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:151: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:151: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=copy-and-three-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:155: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:155: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=two-loss fileCount=2 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:159: ordinary selected auto shape=1+2 explicit=4+2
+    regression_test.go:188: local aggregate k=4 m=2 empty=2 legacy=false corrected=true actual=true
+=== RUN   TestBacklogNativeProtectionInventory2520/4096/16
+    regression_test.go:119: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:119: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=complete fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:147: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:147: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=duplicate-copy-complete fileCount=5 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:151: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:151: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=copy-and-three-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:155: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:155: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=two-loss fileCount=2 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:159: ordinary selected auto shape=1+2 explicit=16+2
+    regression_test.go:188: local aggregate k=16 m=2 empty=14 legacy=false corrected=true actual=true
+=== RUN   TestBacklogNativeProtectionInventory2520/32768
+=== RUN   TestBacklogNativeProtectionInventory2520/32768/4
+    regression_test.go:119: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:119: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=complete fileCount=5 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:147: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:147: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=duplicate-copy-complete fileCount=6 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:151: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:151: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=copy-and-three-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:155: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:155: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=two-loss fileCount=3 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:159: ordinary selected auto shape=3+2 explicit=4+2
+    regression_test.go:188: local aggregate k=4 m=2 empty=1 legacy=false corrected=false actual=false
+=== RUN   TestBacklogNativeProtectionInventory2520/32768/16
+    regression_test.go:119: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:119: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=complete fileCount=11 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:147: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:147: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=duplicate-copy-complete fileCount=12 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:151: native legacy=false geometry=false actual=false possible=false
+    regression_test.go:151: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=copy-and-three-loss fileCount=9 heuristic=false actualNativeFull=false indexOK=true
+    regression_test.go:155: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:155: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=two-loss fileCount=9 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:159: ordinary selected auto shape=3+2 explicit=16+2
+    regression_test.go:188: local aggregate k=16 m=2 empty=7 legacy=false corrected=false actual=false
+=== RUN   TestBacklogNativeProtectionInventory2520/524288
+=== RUN   TestBacklogNativeProtectionInventory2520/524288/4
+    regression_test.go:119: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:119: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=complete fileCount=6 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:147: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:147: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=duplicate-copy-complete fileCount=7 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:151: native legacy=true geometry=false actual=false possible=false
+    regression_test.go:151: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=copy-and-three-loss fileCount=4 heuristic=false actualNativeFull=false indexOK=false
+    regression_test.go:155: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:155: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=two-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:159: ordinary selected auto shape=4+2 explicit=4+2
+    regression_test.go:188: local aggregate k=4 m=2 empty=0 legacy=false corrected=false actual=false
+=== RUN   TestBacklogNativeProtectionInventory2520/524288/16
+    regression_test.go:119: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:119: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=complete fileCount=17 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:147: native legacy=true geometry=true actual=true possible=true
+    regression_test.go:147: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=duplicate-copy-complete fileCount=18 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:151: native legacy=false geometry=false actual=false possible=false
+    regression_test.go:151: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=copy-and-three-loss fileCount=15 heuristic=false actualNativeFull=false indexOK=true
+    regression_test.go:155: native legacy=false geometry=true actual=true possible=true
+    regression_test.go:155: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=two-loss fileCount=15 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:159: ordinary selected auto shape=13+2 explicit=16+2
+    regression_test.go:188: local aggregate k=16 m=2 empty=1 legacy=false corrected=false actual=false
+--- PASS: TestBacklogNativeProtectionInventory2520 (0.19s)
+    --- PASS: TestBacklogNativeProtectionInventory2520/4096 (0.05s)
+        --- PASS: TestBacklogNativeProtectionInventory2520/4096/4 (0.01s)
+        --- PASS: TestBacklogNativeProtectionInventory2520/4096/16 (0.01s)
+    --- PASS: TestBacklogNativeProtectionInventory2520/32768 (0.04s)
+        --- PASS: TestBacklogNativeProtectionInventory2520/32768/4 (0.01s)
+        --- PASS: TestBacklogNativeProtectionInventory2520/32768/16 (0.02s)
+    --- PASS: TestBacklogNativeProtectionInventory2520/524288 (0.08s)
+        --- PASS: TestBacklogNativeProtectionInventory2520/524288/4 (0.02s)
+        --- PASS: TestBacklogNativeProtectionInventory2520/524288/16 (0.04s)
+PASS
