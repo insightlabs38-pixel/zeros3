@@ -1,0 +1,55 @@
+# DF221 focused tests. Source: zeros3.go blob 475529e58efeb0edd0675893ed7ff450ba335810, zeros3_df221_test.go blob d1108ad8d34a9f79f3e9a68111850f7b18d37e29, go1.27.5, 4 vCPU
+# Selection: DF221's tests; DF198 tests of the image message and cuts (ociCut's ordering became a shared helper); replay-safe paths; discovery.
+
+## normal mode
+$ go test -count=1 -v -run 'TestDF221|TestDF198(Cuts|Commit|Layout|SharedLayer|Index|Files)$|TestDF124PeerReplaySafe|TestB7DiscoveryDeterministic' .
+--- PASS: TestB7DiscoveryDeterministic (0.62s)
+--- PASS: TestDF124PeerReplaySafe (0.00s)
+--- PASS: TestDF198Cuts (1.73s)
+--- PASS: TestDF198Commit (0.07s)
+--- PASS: TestDF198Index (1.06s)
+--- PASS: TestDF198Files (1.08s)
+--- PASS: TestDF198Layout (0.33s)
+--- PASS: TestDF198SharedLayer (0.43s)
+--- PASS: TestDF221Protocol (0.08s)
+--- PASS: TestDF221Closure (0.00s)
+--- PASS: TestDF221Trim (0.06s)
+--- PASS: TestDF221Writers (0.16s)
+--- PASS: TestDF221SameKey (0.02s)
+--- PASS: TestDF221Reopen (0.03s)
+--- PASS: TestDF221Cuts (0.01s)
+--- PASS: TestDF221Broken (0.02s)
+PASS
+ok  	zeros3	5.823s
+wall 80.189000615 s (compile included)
+
+## retire-all mode: DF221
+$ env ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -v -run TestDF221 .
+--- PASS: TestDF221Protocol (0.09s)
+--- PASS: TestDF221Closure (0.00s)
+--- PASS: TestDF221Trim (0.06s)
+--- PASS: TestDF221Writers (0.14s)
+--- PASS: TestDF221SameKey (0.02s)
+--- PASS: TestDF221Reopen (0.03s)
+--- PASS: TestDF221Cuts (0.01s)
+--- PASS: TestDF221Broken (0.02s)
+PASS
+ok  	zeros3	0.393s
+wall 3.562659348 s
+
+## race: the front end's shared state (staging, pending, committer), concurrent writers
+$ go test -race -count=1 -v -run 'TestDF221(Protocol|Writers|SameKey|Trim|Reopen)' .
+--- PASS: TestDF221Protocol (0.27s)
+--- PASS: TestDF221Trim (0.15s)
+--- PASS: TestDF221Writers (0.63s)
+--- PASS: TestDF221SameKey (0.04s)
+--- PASS: TestDF221Reopen (0.09s)
+PASS
+ok  	zeros3	2.261s
+wall 152.969251060 s (compile included)
+
+## fuzz: results, trees, directories and the message
+$ go test -run '^$' -fuzz FuzzDF221Messages -fuzztime 60s .
+fuzz: elapsed: 1m1s, execs: 350713 (0/sec), new interesting: 116 (total: 119)
+PASS
+ok  	zeros3	61.043s

@@ -1,0 +1,10 @@
+# DF221 planted defects: each a one-line change of zeros3.go (go test -overlay), against go test -run TestDF221. 8 of 8 caught.
+# M3 was caught only after TestDF221Broken was added (a tree written by other means); M7 first did not compile and was made to.
+M1 incomplete results published: caught by TestDF221Protocol, TestDF221Reopen
+M2 a later result replaces a whole one: caught by TestDF221Protocol, TestDF221SameKey
+M4 trim drops named blobs: caught by TestDF221Trim
+M5 one action twice in a commit: caught by TestDF221SameKey
+M6 blob under a wrong digest taken: caught by TestDF221Protocol
+M8 execution metadata makes results differ: caught by TestDF221Closure, TestDF221SameKey
+M3 lookups offer broken closures: caught by TestDF221Broken
+M7 archives cut by content only: caught by TestDF221Cuts, TestDF221Protocol

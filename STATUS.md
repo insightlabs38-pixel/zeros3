@@ -75,6 +75,8 @@ deployment shape, and persistent-format versions. For usage, start with
   version 2; plans by partitions and column bounds; a part of Iceberg's REST catalog for other writers (`zeros3 table`, DF212). No delete files.
 - **Arrays:** Zarr hierarchies (format 3) as generations of a file tree, read by zarr-python and TensorStore at the tree's S3 name; selections, box writes, re-layout into or out of shards that keep
   inner chunks' bytes, multiscale levels (OME-NGFF 0.5) that a refresh recomputes only where the source changed, comparison and checks by elements (`zeros3 array`, DF217). Other codecs and extensions are kept, not decoded.
+- **Action caches:** Bazel's HTTP remote cache (`/ac/`, `/cas/`) over generations of a file tree: a result is published and offered only while every blob it names, through its trees, is there in its size;
+  results are kept as sent and are immutable (a different later result is kept out); trim by age and size never drops a named blob; libraries share chunks with their object files (`zeros3 actions`, DF221). No gRPC, no remote execution.
 - **Versions of datasets:** captures of a directory of Parquet files give exact change feeds and verified fetches, and are published as snapshots of an Iceberg table by reference (`zeros3 dataset changes|fetch|publish`, DF214).
 - **Iceberg tables that move:** tables of other engines (format versions 1 to 3, with delete files) are verified, cloned by reference, exported whole or by what is new, and imported at any address (`zeros3 iceberg`, DF215). This carries
   tables; it is no catalog and reads no rows. Version 4 and encrypted tables are refused.

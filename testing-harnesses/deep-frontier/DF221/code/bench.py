@@ -14,6 +14,7 @@ CRED = {"AWS_ACCESS_KEY_ID": "lab", "AWS_SECRET_ACCESS_KEY": "labsecretlabsecret
 PROJECTS = {
     "brotli": ("brotli-1.1.0", "brotli-1.2.0", "c/common/platform.h", "c/tools/brotli.c"),
     "libuv": ("libuv-1.46.0", "libuv-1.48.0", "include/uv.h", "src/version.c"),
+    "cmark": ("cmark-2022.10.27", "cmark-2025.10.22", "third_party/cmark/src/cmark-gfm.h", "third_party/cmark/src/main.c"),  # held out
 }
 TARGETS = ["//:dist", "//:all"]
 
@@ -129,6 +130,10 @@ def outputs(ws):
 
 def usable(project, ws):
     d = os.path.join(ws, "bazel-bin", "dist", "bin")
+    if project == "cmark":
+        md = b"# DF221\n\n| a | b |\n|---|---|\n| 1 | ~~2~~ |\n\nhttps://example.org and <script>x</script>\n"
+        r = subprocess.run([d + "/cmark-gfm", "-e", "table", "-e", "strikethrough", "-e", "autolink", "-e", "tagfilter"], input=md, capture_output=True)
+        return r.returncode == 0 and b"<table>" in r.stdout and b"<del>2</del>" in r.stdout and b"raw HTML omitted" in r.stdout
     if project == "brotli":
         data = open(os.path.join(ws, "c/enc/encode.c"), "rb").read() * 8
         c = subprocess.run([d + "/brotli", "-c", "-q", "9"], input=data, capture_output=True).stdout

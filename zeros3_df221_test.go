@@ -13,6 +13,8 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path"
 	"slices"
 	"strings"
 	"sync"
@@ -481,6 +483,37 @@ func TestDF221Writers(t *testing.T) {
 	}
 }
 
+// TestDF221SameKey: results of one action that wait together go into commits one after the other, the first one wins.
+func TestDF221SameKey(t *testing.T) {
+	c := df221New(t)
+	f, url := c.front(nil)
+	a, b := bytes.Repeat([]byte("first "), 3000), bytes.Repeat([]byte("second "), 3000)
+	df221Put(t, url, a, b)
+	f.close() // the committer is gone: what follows waits until commitNow is called
+	key, _ := actSumOf(df221Key("one action"))
+	var ps []*actPending
+	for i, out := range [][]byte{a, a, b} {
+		ps = append(ps, &actPending{key: key, result: df221Result(map[string][]byte{"o": out}, nil, nil, 0, fmt.Sprint("w", i)), done: make(chan struct{})})
+	}
+	f.mu.Lock()
+	f.pending = ps
+	f.mu.Unlock()
+	for range ps {
+		f.commitNow(true)
+	}
+	want := []string{"added", "same", "kept"}
+	for i, p := range ps {
+		<-p.done
+		if p.err != nil || p.out.Status != want[i] {
+			t.Fatalf("result %d: %+v %v", i, p.out, p.err)
+		}
+	}
+	_, url2 := c.front(nil)
+	if code, got := df221Do(t, http.MethodGet, url2+"/ac/"+df221Key("one action"), nil); code != http.StatusOK || !bytes.Equal(got, ps[0].result) {
+		t.Fatalf("%d", code)
+	}
+}
+
 // TestDF221Reopen: a store closed and opened again serves the same results; a front end that stops before its
 // blobs are published loses only those, and a result that needs them is refused, not offered.
 func TestDF221Reopen(t *testing.T) {
@@ -546,4 +579,121 @@ func FuzzDF221Messages(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestDF221Cuts: an archive is cut at its members, as each member is cut alone; what is not one is cut by content,
+// and every cut gives the file back.
+func TestDF221Cuts(t *testing.T) {
+	rng := rand.New(rand.NewPCG(221, 9))
+	member := func(n int) []byte {
+		b := make([]byte, n)
+		for i := range b {
+			b[i] = byte(rng.IntN(7) + 'a')
+		}
+		return b
+	}
+	cut := func(b []byte) (ociFile, map[[32]byte]ociSrc) {
+		f, err := os.CreateTemp(t.TempDir(), "blob")
+		mustOK(t, err)
+		_, err = f.Write(b)
+		mustOK(t, err)
+		file, src, err := actCut(f, int64(len(b)), sha256.Sum256(b))
+		mustOK(t, err)
+		// The pieces give the file back.
+		var got []byte
+		for _, p := range file.pieces {
+			if p.chunk < 0 {
+				got = append(got, make([]byte, p.n)...)
+				continue
+			}
+			x := src[file.chunks[p.chunk].sum]
+			data, err := x.read(f)
+			mustOK(t, err)
+			got = append(got, data[p.off:p.off+p.n]...)
+		}
+		if file.how == ociInline {
+			got = file.data
+		}
+		f.Close()
+		if !bytes.Equal(got, b) {
+			t.Fatalf("a cut of %d bytes gives %d other bytes", len(b), len(got))
+		}
+		return file, src
+	}
+	a, b, c := member(400_000), member(9000), member(300)
+	gnu := df221Ar(map[string][]byte{"a.o": a, "b.o": b, "c.o": c})
+	bsd := append([]byte("!<arch>\n"), fmt.Sprintf("%-16s%-12d%-6d%-6d%-8o%-10d`\n", "#1/20", 0, 0, 0, 0o644, len(b)+20)...)
+	bsd = append(append(bsd, []byte("a_long_member_name.o")...), b...)
+	for name, x := range map[string]struct {
+		file    []byte
+		members [][]byte
+	}{"gnu": {gnu, [][]byte{a, b}}, "bsd": {bsd, [][]byte{b}}} {
+		lib, _ := cut(x.file)
+		have := map[[32]byte]bool{}
+		for _, ch := range lib.chunks {
+			have[ch.sum] = true
+		}
+		for _, m := range x.members {
+			alone, _ := cut(m)
+			for _, ch := range alone.chunks {
+				if !have[ch.sum] {
+					t.Fatalf("%s: a member of %d bytes shares no chunk with itself alone", name, len(m))
+				}
+			}
+		}
+	}
+	broken := slices.Clone(gnu)
+	copy(broken[8+58:], "xx") // the first header ends wrongly: the rest is cut by content
+	if lib, _ := cut(broken); len(lib.chunks) == 0 {
+		t.Fatal("no chunks")
+	}
+	cut(member(5000))
+	if small, _ := cut(member(100)); small.how != ociInline {
+		t.Fatal("a small blob goes inline")
+	}
+}
+
+// TestDF221Broken: a tree written by other means (an import, an edit) can hold a result whose blob is missing and a blob
+// under a wrong name: lookups do not offer the one, verify names both.
+func TestDF221Broken(t *testing.T) {
+	c := df221New(t)
+	f, url := c.front(nil)
+	out := bytes.Repeat([]byte("present "), 1000)
+	df221Put(t, url, out)
+	f.close()
+	gone := []byte("never stored")
+	whole, broken := df221Key("whole"), df221Key("broken")
+	tr, err := c.s.FileTreeOpen(c.tree, 0)
+	mustOK(t, err)
+	wk, _ := actSumOf(whole)
+	bk, _ := actSumOf(broken)
+	wrong := sha256.Sum256([]byte("a name"))
+	files := []ociFile{
+		{path: actPath(actACDir, wk), how: ociInline, data: df221Result(map[string][]byte{"o": out}, nil, nil, 0, "")},
+		{path: actPath(actACDir, bk), how: ociInline, data: df221Result(map[string][]byte{"o": out, "p": gone}, nil, nil, 0, "")},
+		{path: actPath(actCASDir, wrong), how: ociInline, data: []byte("other bytes")},
+	}
+	for i := range files {
+		files[i].size = int64(len(files[i].data))
+		mustOK(t, tr.MkdirAll(path.Dir(files[i].path), 0o755))
+	}
+	mustOK(t, tr.write(func() error { return tr.ociApply(&ociSet{files: files}, make([][]ftExt, len(files))) }))
+	_, err = tr.Commit()
+	mustOK(t, err)
+	tr.Close()
+	_, url2 := c.front(nil)
+	if code, _ := df221Do(t, http.MethodGet, url2+"/ac/"+whole, nil); code != http.StatusOK {
+		t.Fatalf("whole: %d", code)
+	}
+	if code, _ := df221Do(t, http.MethodGet, url2+"/ac/"+broken, nil); code != http.StatusNotFound {
+		t.Fatalf("a result whose blob is missing was offered: %d", code)
+	}
+	_, rd, err := c.s.fileTreeAt(c.tree, 0)
+	mustOK(t, err)
+	v, err := c.s.actVerify(rd)
+	rd.Close()
+	mustOK(t, err)
+	if v.OK || len(v.Broken) != 1 || v.Broken[0] != broken || len(v.Bad) != 1 {
+		t.Fatalf("%+v", v)
+	}
 }
