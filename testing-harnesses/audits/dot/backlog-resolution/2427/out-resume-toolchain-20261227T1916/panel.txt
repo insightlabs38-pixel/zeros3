@@ -1,0 +1,57 @@
+=== RUN   TestBacklogNativeVolumeChecksum2427
+    regression_test.go:237: logical_size=67108864 generation=0 root=bca0742eb3c4997e4edb29b9a8354148b82264f2c915bb43c1fb3873cf9754b0 extents=16 actual_data_bytes=327668 newly_read=327668 source_chunk_proof_bytes=327668 retained_keys=16 full_crc=ddf8e1b6 direct_complete=true independent_selected_bytes=8945664 wall=21.014406ms
+    regression_test.go:237: logical_size=67108864 generation=1 root=a42fb03f3e7df69bf39fa88756a728f247d1b45acba96b2c85fdea800d8959cc extents=18 actual_data_bytes=327668 newly_read=12287 source_chunk_proof_bytes=28670 retained_keys=19 full_crc=a9204fdf direct_complete=true independent_selected_bytes=8945664 wall=8.993158ms
+    regression_test.go:237: logical_size=67108864 generation=2 root=abf3fd394d7bdbfb14f0584bbf3fabf5ed6a28aadf4430fec2382725d66d7fe4 extents=20 actual_data_bytes=327668 newly_read=20480 source_chunk_proof_bytes=45056 retained_keys=22 full_crc=5545e716 direct_complete=true independent_selected_bytes=8945664 wall=14.747905ms
+    regression_test.go:237: logical_size=67108864 generation=3 root=518772eff908e026eec01b44ed4e4eeb9f7cfe68669284ad9ec911e7a86608a2 extents=21 actual_data_bytes=323572 newly_read=20480 source_chunk_proof_bytes=49152 retained_keys=24 full_crc=8ee8a2c7 direct_complete=true independent_selected_bytes=8945664 wall=9.592634ms
+    regression_test.go:237: logical_size=67108864 generation=4 root=230bfc2e0d2371d24ad951303b65ae7c5fdb3bb04436044a87f3d1d64dd649c5 extents=23 actual_data_bytes=323572 newly_read=28672 source_chunk_proof_bytes=61440 retained_keys=27 full_crc=f6978785 direct_complete=true independent_selected_bytes=8945664 wall=7.740396ms
+    regression_test.go:237: logical_size=67108864 generation=5 root=deec22c2e4955150fda6f26f5a76298d77d7771534b9f7b0a065357f017ecb14 extents=24 actual_data_bytes=319476 newly_read=32768 source_chunk_proof_bytes=73728 retained_keys=29 full_crc=4039299e direct_complete=true independent_selected_bytes=8945664 wall=7.825605ms
+    regression_test.go:237: logical_size=67108864 generation=6 root=16506c26989a7ae0727e8cdf0c2fff619c10df677a55f3ccf23969f592ae7407 extents=24 actual_data_bytes=315380 newly_read=16383 source_chunk_proof_bytes=20479 retained_keys=30 full_crc=01eac722 direct_complete=true independent_selected_bytes=8945664 wall=10.216355ms
+{
+  "volume": "01a2b91d-7a5d-74d7-af5d-5aff80e7249e",
+  "generation": 9,
+  "native_commitment": "025f79bb36327c89c680589ae78d4975e952898811d68f766c35f0e3c7663d9d",
+  "offset": 0,
+  "length": 67108864,
+  "crc32c": "8140b479",
+  "logical_data_bytes_read": 315392
+}
+{
+  "volume": "01a2b91d-7a5d-74d7-af5d-5aff80e7249e",
+  "generation": 9,
+  "native_commitment": "025f79bb36327c89c680589ae78d4975e952898811d68f766c35f0e3c7663d9d",
+  "offset": 67108864,
+  "length": 0,
+  "crc32c": "00000000",
+  "logical_data_bytes_read": 0
+}
+    regression_test.go:237: logical_size=67108864 generation=7 root=025f79bb36327c89c680589ae78d4975e952898811d68f766c35f0e3c7663d9d extents=25 actual_data_bytes=315380 newly_read=8192 source_chunk_proof_bytes=24576 retained_keys=32 full_crc=8140b479 direct_complete=true independent_selected_bytes=8945664 wall=9.633304ms
+    regression_test.go:240: summary logical_size=67108864 versions=8 actual_native_extent_incidences=171 data_no_reuse=2580384 actual_new_extent_read=466930 separate_native_chunk_proof=630769 identities=32 minimum_identity_and_crc_bytes=1920
+    regression_test.go:237: logical_size=3298534883328 generation=0 root=aed9e35f97f34f8105797799838b1ed25784fd1aa8d9ae09ff9656b592398fba extents=16 actual_data_bytes=327668 newly_read=327668 source_chunk_proof_bytes=327668 retained_keys=16 full_crc=877dd250 direct_complete=false independent_selected_bytes=8945664 wall=5.973249ms
+    regression_test.go:237: logical_size=3298534883328 generation=1 root=429a2d2ebbaa4fca387ad3c8b81b1d0731d7aca11192856d2cebd3cf32207070 extents=18 actual_data_bytes=327668 newly_read=12287 source_chunk_proof_bytes=28670 retained_keys=19 full_crc=1a8b5404 direct_complete=false independent_selected_bytes=8945664 wall=4.505273ms
+    regression_test.go:237: logical_size=3298534883328 generation=2 root=436fa7f8490a68d2d313251e0d0271b938ef784133f264bef0c69d7f8b774de8 extents=20 actual_data_bytes=327668 newly_read=20480 source_chunk_proof_bytes=45056 retained_keys=22 full_crc=e23c2b55 direct_complete=false independent_selected_bytes=8945664 wall=4.028622ms
+    regression_test.go:237: logical_size=3298534883328 generation=3 root=961eb256cf8a438c6f0f091764816cfa607f9d71d0a414395f26fd3316122cab extents=21 actual_data_bytes=323572 newly_read=20480 source_chunk_proof_bytes=49152 retained_keys=24 full_crc=b0fb6665 direct_complete=false independent_selected_bytes=8945664 wall=4.005788ms
+    regression_test.go:237: logical_size=3298534883328 generation=4 root=a8b0cebcc7f618e0b9ea75b0e7c7e0f053926c97156345d27971cc9f06eddff7 extents=23 actual_data_bytes=323572 newly_read=28672 source_chunk_proof_bytes=61440 retained_keys=27 full_crc=c8844327 direct_complete=false independent_selected_bytes=8945664 wall=4.506624ms
+    regression_test.go:237: logical_size=3298534883328 generation=5 root=c3f7d2bdf9a7a194dbbbaf2f831dd68bca8734c663378065df80b8862bc46b93 extents=24 actual_data_bytes=319476 newly_read=32768 source_chunk_proof_bytes=73728 retained_keys=29 full_crc=55d28edc direct_complete=false independent_selected_bytes=8945664 wall=5.476208ms
+    regression_test.go:237: logical_size=3298534883328 generation=6 root=e2e9484a659e120ca8a723c35861130e26f2bb93563cfd0f7015e17df8db48a3 extents=24 actual_data_bytes=315380 newly_read=16383 source_chunk_proof_bytes=20479 retained_keys=30 full_crc=7e288c6f direct_complete=false independent_selected_bytes=8945664 wall=3.981151ms
+{
+  "volume": "01a2b91d-7ade-73cb-b8f1-78284f7fee8e",
+  "generation": 9,
+  "native_commitment": "f1a486c2afb0887ba061a8369aa0f50e0e3069288828f1ec58aff538e72ed3f4",
+  "offset": 0,
+  "length": 3298534883328,
+  "crc32c": "833eb3cd",
+  "logical_data_bytes_read": 315392
+}
+{
+  "volume": "01a2b91d-7ade-73cb-b8f1-78284f7fee8e",
+  "generation": 9,
+  "native_commitment": "f1a486c2afb0887ba061a8369aa0f50e0e3069288828f1ec58aff538e72ed3f4",
+  "offset": 3298534883328,
+  "length": 0,
+  "crc32c": "00000000",
+  "logical_data_bytes_read": 0
+}
+    regression_test.go:237: logical_size=3298534883328 generation=7 root=f1a486c2afb0887ba061a8369aa0f50e0e3069288828f1ec58aff538e72ed3f4 extents=25 actual_data_bytes=315380 newly_read=8192 source_chunk_proof_bytes=24576 retained_keys=32 full_crc=833eb3cd direct_complete=false independent_selected_bytes=8945664 wall=5.083986ms
+    regression_test.go:240: summary logical_size=3298534883328 versions=8 actual_native_extent_incidences=171 data_no_reuse=2580384 actual_new_extent_read=466930 separate_native_chunk_proof=630769 identities=32 minimum_identity_and_crc_bytes=1920
+--- PASS: TestBacklogNativeVolumeChecksum2427 (0.26s)
+PASS

@@ -1,0 +1,220 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "382c3e0ef069563e708ad96bca6b156bf84d78d92ee4bfa0c5a873d9d67343de"
+ 
+ // END rgProducerSource
+ 
+@@ -204852,6 +204852,140 @@
+ 	return [32]byte(h.Sum(nil)), rd.root, nil
+ }
+ 
++// VolumeChecksum reports an advisory CRC32C, not the volume's SHA-256 or its
++// authenticated native commitment. DataBytes counts logical allocated bytes read.
++type VolumeChecksum struct {
++	Volume     string `json:"volume"`
++	Generation uint64 `json:"generation"`
++	Commitment string `json:"native_commitment"`
++	Offset     int64  `json:"offset"`
++	Length     int64  `json:"length"`
++	CRC32C     string `json:"crc32c"`
++	DataBytes  int64  `json:"logical_data_bytes_read"`
++}
++type volumeCRCMatrix [32]uint32
++
++func volumeCRCApply(m *volumeCRCMatrix, x uint32) (out uint32) {
++	for i := 0; x != 0; i++ {
++		if x&1 != 0 {
++			out ^= m[i]
++		}
++		x >>= 1
++	}
++	return
++}
++func volumeCRCSquare(m *volumeCRCMatrix) (out volumeCRCMatrix) {
++	for i := range out {
++		out[i] = volumeCRCApply(m, m[i])
++	}
++	return
++}
++
++type volumeCRCZero struct {
++	shift [63]volumeCRCMatrix
++	zeros [63]uint32
++}
++
++var volumeCRC32CZero = sync.OnceValue(func() *volumeCRCZero {
++	z := new(volumeCRCZero)
++	var bit volumeCRCMatrix
++	bit[0] = crc32.Castagnoli
++	for i := 1; i < 32; i++ {
++		bit[i] = 1 << uint(i-1)
++	}
++	two := volumeCRCSquare(&bit)
++	four := volumeCRCSquare(&two)
++	z.shift[0] = volumeCRCSquare(&four)
++	z.zeros[0] = crc32.Checksum([]byte{0}, castagnoliTable)
++	for i := 1; i < len(z.shift); i++ {
++		z.shift[i] = volumeCRCSquare(&z.shift[i-1])
++		z.zeros[i] = volumeCRCApply(&z.shift[i-1], z.zeros[i-1]) ^ z.zeros[i-1]
++	}
++	return z
++})
++
++func (z *volumeCRCZero) append(sum uint32, n int64) uint32 {
++	for i := 0; n != 0; i++ {
++		if n&1 != 0 {
++			sum = volumeCRCApply(&z.shift[i], sum) ^ z.zeros[i]
++		}
++		n >>= 1
++	}
++	return sum
++}
++
++// VolumeCRC32C reads only allocated nonzero data in the requested range. Zero
++// gaps are composed in logarithmic time; no persistent cache or trust bypass.
++func (r *VolumeReader) VolumeCRC32C(ctx context.Context, off, n int64) (out VolumeChecksum, err error) {
++	if off < 0 || off > r.Size() || n < 0 || n > r.Size()-off {
++		return out, errVolumeRange
++	}
++	out = VolumeChecksum{Volume: r.root.Volume, Generation: r.root.Gen, Commitment: hex.EncodeToString(r.root.commit[:]), Offset: off, Length: n}
++	if err := ctx.Err(); err != nil {
++		return out, err
++	}
++	var sum uint32
++	if n == 0 {
++		out.CRC32C = "00000000"
++		return out, nil
++	}
++	z := volumeCRC32CZero()
++	at, end := off, off+n
++	var buf []byte
++	done := errors.New("checksum range finished")
++	err = r.Extents(func(e VolumeExtent) error {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		lo, hi := max(off, e.Off), min(end, e.Off+e.Len)
++		if e.Off >= end {
++			return done
++		}
++		if hi <= lo {
++			return nil
++		}
++		if lo < at {
++			return errVolumeRoot
++		}
++		sum = z.append(sum, lo-at)
++		at = lo
++		if e.Zero {
++			sum = z.append(sum, hi-at)
++			at = hi
++			return nil
++		}
++		if buf == nil {
++			buf = make([]byte, min(int64(1<<20), n))
++		}
++		for at < hi {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			p := buf[:min(int64(len(buf)), hi-at)]
++			got, err := r.ReadAt(p, at)
++			if err != nil {
++				return err
++			}
++			if got != len(p) {
++				return io.ErrUnexpectedEOF
++			}
++			sum = crc32.Update(sum, castagnoliTable, p)
++			at += int64(got)
++			out.DataBytes += int64(got)
++		}
++		return nil
++	})
++	if err != nil && err != done {
++		return out, err
++	}
++	if err = ctx.Err(); err != nil {
++		return out, err
++	}
++	sum = z.append(sum, end-at)
++	out.CRC32C = fmt.Sprintf("%08x", sum)
++	return out, nil
++}
++
+ // ---- volume bundles -----------------------------------------------------------
+ //
+ // A volume bundle is one generation with everything it needs, or, incrementally, everything a store that holds the
+@@ -205312,7 +205446,7 @@
+ 
+ const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
+ Sparse volumes with immutable generations, on an offline store (-store DIR) or through its server
+-(-endpoint URL; not import, digest, bundle-import and import-diff). Volumes are not S3 objects.
++(-endpoint URL; not import, digest, checksum, bundle-import and import-diff). Volumes are not S3 objects.
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
+@@ -205326,6 +205460,7 @@
+                                                        with -endpoint also the present state of a volume in use
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
++  checksum [-gen N] [-offset N] [-length N] VOLUME    advisory CRC32C; skips sparse zero ranges (offline)
+   fork [-gen N] VOLUME                                 new volume that shares every block
+   delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
+   compact [-min-live 50] VOLUME                        new generation without extents it maps less of (percent)
+@@ -205377,6 +205512,20 @@
+ 	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key, with -endpoint (default: AWS_SECRET_ACCESS_KEY)")
+ 	region := f.String("region", defaultRegion, "SigV4 region, with -endpoint (default: AWS_REGION)")
+ 	f.Parse(args[1:])
++	if cmd == "checksum" {
++		specified := false
++		f.Visit(func(x *flag.Flag) {
++			if x.Name == "length" {
++				specified = true
++			}
++		})
++		if !specified {
++			length = -1
++		}
++		if *endpoint != "" {
++			volFail(errors.New("volume checksum: requires an offline store"))
++		}
++	}
+ 	arg := f.Arg(0)
+ 	wantArg, writes, creates := true, false, false
+ 	switch cmd {
+@@ -205392,7 +205541,7 @@
+ 		writes = true
+ 	case "import-diff":
+ 		writes, creates = true, *asVol == ""
+-	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff":
++	case "show", "generations", "read", "extents", "digest", "checksum", "export", "bundle-export", "checkout", "changes", "export-diff":
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+ 		os.Exit(2)
+@@ -205525,6 +205674,20 @@
+ 			volPrint(gens)
+ 		}
+ 		return err
++	case "checksum":
++		rd, err := s.VolumeOpenReader(arg, a.gen)
++		if err != nil {
++			return err
++		}
++		defer rd.Close()
++		if a.length == -1 && a.off <= rd.Size() {
++			a.length = rd.Size() - a.off
++		}
++		out, err := rd.VolumeCRC32C(context.Background(), a.off, a.length)
++		if err == nil {
++			volPrint(out)
++		}
++		return err
+ 	case "read", "extents", "digest":
+ 		if cmd == "digest" {
+ 			sum, r, err := s.VolumeDigest(arg, a.gen)
