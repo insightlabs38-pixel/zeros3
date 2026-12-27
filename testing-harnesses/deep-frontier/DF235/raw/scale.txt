@@ -1,0 +1,5 @@
+# go test -tags df235lab -run TestDF235Scale -v . on research/df235 c86343f80 (zeros3.go 3a53b381); 4 vCPU; one process; a stopped store opened shared
+    zeros3_df235scale_test.go:38: round 0: 100000 keys x 2 versions: plan 1.104s, 662 bytes, allocated 259 MB, peak heap 238 MB
+    zeros3_df235scale_test.go:38: round 1: 100000 keys x 2 versions: plan 1.319s, 662 bytes, allocated 259 MB, peak heap 238 MB
+    zeros3_df235scale_test.go:38: round 2: 100000 keys x 2 versions: plan 1.029s, 662 bytes, allocated 259 MB, peak heap 238 MB
+ok  	zeros3	64.893s
