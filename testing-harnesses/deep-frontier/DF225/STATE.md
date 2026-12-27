@@ -10,7 +10,8 @@
 - Candidate: commit a04b1be578a36857cefe852d844024fb93d48550; zeros3.go 79165aa0514d6d05751567c5516251ca467f9c43, zeros3_df225_test.go 2d8e53f6bb2739dba28caf5e0dee3d889a521cce,
   zeros3_df225_lab_test.go 6bed9d37dcdca80576495b1539b7b4f1d56e6783 (build tag df225lab). The commit after it holds only this file.
 - Focused tests on the candidate's source: raw/tests.txt (56 tests, both modes, race, fuzz). Lab rounds A/B/C: raw/lab.txt; C8 ran this engine's
-  code but for the default block size, which the lab set to the same 8 KiB. Planted defects: raw/defects.txt (on 4a2a38e0's engine with 32 KiB blocks).
+  code but for the default block size, which the lab set to the same 8 KiB. Planted defects: raw/defects.txt, on the
+  development engine of 63424e03 with the bound on a set's count (32 KiB blocks); not repeated after the JSON scan, the separate id set and 8 KiB blocks.
 - Supplementary (DF204 live graph discrepancy): diagnosed and fixed (graphMark counts the scan's snapshot cut), raw/graph.txt.
 - Also changed: srcmap.py (one row), docs OPERATIONS, ARCHITECTURE, ZEROS3_PROTOCOL, STATUS. The development file zeros3_state_dev.go of the
   active checkpoints is gone; its content is section 16zh2.
