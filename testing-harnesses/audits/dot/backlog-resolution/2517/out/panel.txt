@@ -1,0 +1,21 @@
+=== RUN   TestBacklogSharedProtectionPayload2517
+=== RUN   TestBacklogSharedProtectionPayload2517/1
+    regression_test.go:387: cut=1 oldPayload=2635008 retryNewPayload=528384 legacyOld=2648124 legacyNew=3179528 GC=0 exact two-loss cases=28
+=== RUN   TestBacklogSharedProtectionPayload2517/2
+    regression_test.go:387: cut=2 oldPayload=2635008 retryNewPayload=528384 legacyOld=2648124 legacyNew=3179528 GC=0 exact two-loss cases=28
+=== RUN   TestBacklogSharedProtectionPayload2517/5
+    regression_test.go:387: cut=5 oldPayload=2635008 retryNewPayload=0 legacyOld=2648124 legacyNew=3179528 GC=0 exact two-loss cases=28
+=== RUN   TestBacklogSharedProtectionPayload2517/6
+    regression_test.go:387: cut=6 oldPayload=2635008 retryNewPayload=0 legacyOld=2648124 legacyNew=3179528 GC=0 exact two-loss cases=28
+=== RUN   TestBacklogSharedProtectionPayload2517/11
+    regression_test.go:387: cut=11 oldPayload=2635008 retryNewPayload=0 legacyOld=2648124 legacyNew=3179528 GC=0 exact two-loss cases=28
+=== RUN   TestBacklogSharedProtectionPayload2517/12
+    regression_test.go:387: cut=12 oldPayload=2635008 retryNewPayload=0 legacyOld=2648124 legacyNew=3179528 GC=0 exact two-loss cases=28
+--- PASS: TestBacklogSharedProtectionPayload2517 (5.14s)
+    --- PASS: TestBacklogSharedProtectionPayload2517/1 (0.50s)
+    --- PASS: TestBacklogSharedProtectionPayload2517/2 (0.44s)
+    --- PASS: TestBacklogSharedProtectionPayload2517/5 (0.44s)
+    --- PASS: TestBacklogSharedProtectionPayload2517/6 (1.46s)
+    --- PASS: TestBacklogSharedProtectionPayload2517/11 (0.60s)
+    --- PASS: TestBacklogSharedProtectionPayload2517/12 (0.36s)
+PASS
