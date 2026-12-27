@@ -1,0 +1,36 @@
+=== RUN   TestBacklogActualMultiBaseNativeFan2081
+=== RUN   TestBacklogActualMultiBaseNativeFan2081/delta
+    regression_test.go:263: actual delta bases=4 separate-chunks=22 union-chunks=7 separate-logical=258600 union-logical=73973 separate-coded=197735 union-coded=54926
+    regression_test.go:322: actual delta pair=0 shared=false cpu=25080000 wall=14088422 alloc=13385080 output=200129
+    regression_test.go:322: actual delta pair=0 shared=true cpu=7200000 wall=4016325 alloc=3980592 output=200129
+    regression_test.go:322: actual delta pair=1 shared=true cpu=11206000 wall=6350979 alloc=3981072 output=200129
+    regression_test.go:322: actual delta pair=1 shared=false cpu=58198000 wall=32376436 alloc=12953744 output=200129
+    regression_test.go:322: actual delta pair=2 shared=false cpu=42416000 wall=21840656 alloc=13718264 output=200129
+    regression_test.go:322: actual delta pair=2 shared=true cpu=10143000 wall=5403859 alloc=3980704 output=200129
+    regression_test.go:322: actual delta pair=3 shared=true cpu=9584000 wall=4545163 alloc=3980704 output=200129
+    regression_test.go:322: actual delta pair=3 shared=false cpu=37081000 wall=19853917 alloc=13700672 output=200129
+=== RUN   TestBacklogActualMultiBaseNativeFan2081/hudi-cow
+    regression_test.go:263: actual hudi-cow bases=3 separate-chunks=95 union-chunks=49 separate-logical=1483270 union-logical=840888 separate-coded=207430 union-coded=113607
+    regression_test.go:322: actual hudi-cow pair=0 shared=false cpu=25000000 wall=13092649 alloc=8118176 output=212444
+    regression_test.go:322: actual hudi-cow pair=0 shared=true cpu=11517000 wall=5960670 alloc=3201808 output=212444
+    regression_test.go:322: actual hudi-cow pair=1 shared=true cpu=12737000 wall=6720127 alloc=3201824 output=212444
+    regression_test.go:322: actual hudi-cow pair=1 shared=false cpu=26732000 wall=13925872 alloc=8177120 output=212444
+    regression_test.go:322: actual hudi-cow pair=2 shared=false cpu=26313000 wall=13551396 alloc=8222520 output=212444
+    regression_test.go:322: actual hudi-cow pair=2 shared=true cpu=9786000 wall=5176686 alloc=3201824 output=212444
+    regression_test.go:322: actual hudi-cow pair=3 shared=true cpu=10520000 wall=5500565 alloc=3230752 output=212444
+    regression_test.go:322: actual hudi-cow pair=3 shared=false cpu=25227000 wall=13398597 alloc=8199424 output=212444
+=== RUN   TestBacklogActualMultiBaseNativeFan2081/hudi-mor
+    regression_test.go:263: actual hudi-mor bases=4 separate-chunks=104 union-chunks=47 separate-logical=1396109 union-logical=716971 separate-coded=205952 union-coded=100476
+    regression_test.go:322: actual hudi-mor pair=0 shared=false cpu=38122000 wall=19875985 alloc=10692456 output=211856
+    regression_test.go:322: actual hudi-mor pair=0 shared=true cpu=9520000 wall=5083590 alloc=3244888 output=211856
+    regression_test.go:322: actual hudi-mor pair=1 shared=true cpu=9194000 wall=4867499 alloc=3243928 output=211856
+    regression_test.go:322: actual hudi-mor pair=1 shared=false cpu=49906000 wall=67096114 alloc=10694552 output=211856
+    regression_test.go:322: actual hudi-mor pair=2 shared=false cpu=27658000 wall=14558648 alloc=10691464 output=211856
+    regression_test.go:322: actual hudi-mor pair=2 shared=true cpu=9808000 wall=5103386 alloc=3243928 output=211856
+    regression_test.go:322: actual hudi-mor pair=3 shared=true cpu=11312000 wall=6067451 alloc=3266792 output=211856
+    regression_test.go:322: actual hudi-mor pair=3 shared=false cpu=32010000 wall=16560269 alloc=10594928 output=211856
+--- PASS: TestBacklogActualMultiBaseNativeFan2081 (1.38s)
+    --- PASS: TestBacklogActualMultiBaseNativeFan2081/delta (0.38s)
+    --- PASS: TestBacklogActualMultiBaseNativeFan2081/hudi-cow (0.36s)
+    --- PASS: TestBacklogActualMultiBaseNativeFan2081/hudi-mor (0.64s)
+PASS
