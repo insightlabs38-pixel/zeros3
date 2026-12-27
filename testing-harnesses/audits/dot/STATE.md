@@ -5226,3 +5226,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 18:23 UTC: 637e8440 verified16 paths2411 #522 native scope qualification and2428 captured-generation source/driver1820. Count522. 2429 actual recently-published cold staging source/driver1825 queued (remaining #850, no literature repetition). Current native2412 building. User last18:15 count521. No cumulative.
 
 2026-12-27 18:25 UTC: 87750e47 verified5 paths2429 actual #850 cold staging source/driver1825. Count522. 2430 new actual protected helper latency study queued driver1827 after FAST27 SlowSight primary, Kratos abstract only. 2412 normal/producer/race-build0 native runtime budget declaration signed actual200/403; race running. User last18:15 count521. No cumulative.
+
+2026-12-27 18:27 UTC: a978fc80 verified5 paths2430 actual fail-slow reference source/driver1827. Count522. 2431 direct exact settings native candidate and driver1830 queued; native2412 race producer near completion. User last18:15 count521. No cumulative.
