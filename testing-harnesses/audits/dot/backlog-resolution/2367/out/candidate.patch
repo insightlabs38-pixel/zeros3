@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157693,7 +157693,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "14a1d1e122b90874f8f1de0411003735d0f371fd1069a410a4bcca26abda3b20"
++const rgProducerSource = "7fd0e7c20676c707a49fc6786d05fc28fded6443be17ac3bb43de704077d72a5"
+ 
+ // END rgProducerSource
+ 
+@@ -263879,6 +263879,15 @@
+ 	return nil
+ }
+ 
++// consumeJSONLWriter owns the same append-grown bytes the previous JSONL
++// encoder accumulated, without a separate result buffer for each row.
++type consumeJSONLWriter []byte
++
++func (w *consumeJSONLWriter) Write(p []byte) (int, error) {
++	*w = append(*w, p...)
++	return len(p), nil
++}
++
+ // files is the content of the dirty shards (all with every set), by path in the tree, and what to append to files of IDs.
+ func (s *consumeState) files(every bool) (put, add map[string][]byte, err error) {
+ 	put, add = map[string][]byte{}, map[string][]byte{}
+@@ -263891,15 +263900,16 @@
+ 		}
+ 		if every || s.dirty[i] {
+ 			keys := slices.Sorted(maps.Keys(s.shards[i]))
+-			var b []byte
++			// Encoder's newline and default escaping are exactly the existing JSONL
++			// form, without materializing each row as a separate byte slice.
++			var b consumeJSONLWriter
++			enc := json.NewEncoder(&b)
+ 			for _, k := range keys {
+-				line, err := json.Marshal(s.shards[i][k])
+-				if err != nil {
++				if err := enc.Encode(s.shards[i][k]); err != nil {
+ 					return nil, nil, err
+ 				}
+-				b = append(append(b, line...), '\n')
+ 			}
+-			put[fmt.Sprintf("state/%02x.jsonl", i)] = b
++			put[fmt.Sprintf("state/%02x.jsonl", i)] = []byte(b)
+ 		}
+ 		if s.path[1] == nil || !every && !s.newIDs[i] {
+ 			continue

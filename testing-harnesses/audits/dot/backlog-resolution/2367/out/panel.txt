@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeConsumerFiles2367
+    regression_test.go:39: cohort=small shards=16 entries=1132 bytes=509976 arm=0 rep=0 alloc=13313632 wall=15.571579ms
+    regression_test.go:39: cohort=small shards=16 entries=1132 bytes=509976 arm=1 rep=0 alloc=11551424 wall=13.036695ms
+    regression_test.go:39: cohort=small shards=16 entries=1132 bytes=509976 arm=1 rep=1 alloc=11550784 wall=13.472082ms
+    regression_test.go:39: cohort=small shards=16 entries=1132 bytes=509976 arm=0 rep=1 alloc=13313832 wall=14.673593ms
+    regression_test.go:39: cohort=small shards=16 entries=1132 bytes=509976 arm=0 rep=2 alloc=13315208 wall=13.04988ms
+    regression_test.go:39: cohort=small shards=16 entries=1132 bytes=509976 arm=1 rep=2 alloc=11549384 wall=11.468747ms
+    regression_test.go:39: cohort=small shards=256 entries=1132 bytes=509976 arm=0 rep=0 alloc=9455768 wall=15.39397ms
+    regression_test.go:39: cohort=small shards=256 entries=1132 bytes=509976 arm=1 rep=0 alloc=7707632 wall=13.795316ms
+    regression_test.go:39: cohort=small shards=256 entries=1132 bytes=509976 arm=1 rep=1 alloc=7707632 wall=14.055619ms
+    regression_test.go:39: cohort=small shards=256 entries=1132 bytes=509976 arm=0 rep=1 alloc=9459880 wall=13.601213ms
+    regression_test.go:39: cohort=small shards=256 entries=1132 bytes=509976 arm=0 rep=2 alloc=9459688 wall=14.781936ms
+    regression_test.go:39: cohort=small shards=256 entries=1132 bytes=509976 arm=1 rep=2 alloc=7706112 wall=12.14985ms
+    regression_test.go:39: cohort=large shards=16 entries=5290 bytes=4428656 arm=0 rep=0 alloc=114665048 wall=1.384282184s
+    regression_test.go:39: cohort=large shards=16 entries=5290 bytes=4428656 arm=1 rep=0 alloc=105855064 wall=120.809867ms
+    regression_test.go:39: cohort=large shards=16 entries=5290 bytes=4428656 arm=1 rep=1 alloc=105855280 wall=96.169782ms
+    regression_test.go:39: cohort=large shards=16 entries=5290 bytes=4428656 arm=0 rep=1 alloc=114667656 wall=109.186982ms
+    regression_test.go:39: cohort=large shards=16 entries=5290 bytes=4428656 arm=0 rep=2 alloc=114673032 wall=202.527571ms
+    regression_test.go:39: cohort=large shards=16 entries=5290 bytes=4428656 arm=1 rep=2 alloc=105855456 wall=88.449707ms
+    regression_test.go:39: cohort=large shards=256 entries=5290 bytes=4428656 arm=0 rep=0 alloc=103671136 wall=101.049773ms
+    regression_test.go:39: cohort=large shards=256 entries=5290 bytes=4428656 arm=1 rep=0 alloc=94564688 wall=93.17321ms
+    regression_test.go:39: cohort=large shards=256 entries=5290 bytes=4428656 arm=1 rep=1 alloc=94566512 wall=82.902258ms
+    regression_test.go:39: cohort=large shards=256 entries=5290 bytes=4428656 arm=0 rep=1 alloc=103674240 wall=91.276271ms
+    regression_test.go:39: cohort=large shards=256 entries=5290 bytes=4428656 arm=0 rep=2 alloc=103674232 wall=84.433625ms
+    regression_test.go:39: cohort=large shards=256 entries=5290 bytes=4428656 arm=1 rep=2 alloc=94565632 wall=94.039605ms
+--- PASS: TestBacklogNativeConsumerFiles2367 (3.70s)
+PASS
