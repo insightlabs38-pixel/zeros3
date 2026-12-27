@@ -1,0 +1,34 @@
+=== RUN   TestBacklogNativeRemoteBlockGeometry2046
+    regression_test.go:157: actual code=2 logical=131072 stored=57486 table=1188
+    regression_test.go:157: actual code=2 logical=131072 stored=65201 table=1188
+    regression_test.go:157: actual code=2 logical=131072 stored=52532 table=1188
+    regression_test.go:157: actual code=2 logical=147456 stored=55695 table=360
+    regression_test.go:157: actual code=2 logical=147456 stored=67146 table=360
+    regression_test.go:157: actual code=2 logical=147456 stored=50424 table=360
+    regression_test.go:157: actual code=2 logical=163840 stored=55857 table=144
+    regression_test.go:157: actual code=2 logical=163840 stored=70539 table=144
+    regression_test.go:157: actual code=2 logical=163840 stored=54899 table=144
+    regression_test.go:157: actual code=6 logical=131072 stored=57817 table=1188
+    regression_test.go:157: actual code=6 logical=131072 stored=57944 table=1188
+    regression_test.go:157: actual code=6 logical=131072 stored=45984 table=1188
+    regression_test.go:157: actual code=6 logical=147456 stored=52255 table=360
+    regression_test.go:157: actual code=6 logical=147456 stored=57447 table=360
+    regression_test.go:157: actual code=6 logical=147456 stored=43843 table=360
+    regression_test.go:157: actual code=6 logical=163840 stored=51042 table=144
+    regression_test.go:157: actual code=6 logical=163840 stored=58974 table=144
+    regression_test.go:157: actual code=6 logical=163840 stored=46759 table=144
+    regression_test.go:159: actual verified records=18 codecs=[9 9] spans=1152
+    regression_test.go:187: actual pair=0 arm=0 cpu=18273000 wall=11134694 alloc=12042256 checksum=18997718784
+    regression_test.go:187: actual pair=0 arm=1 cpu=2044000 wall=2041544 alloc=0 checksum=18997718784
+    regression_test.go:187: actual pair=1 arm=1 cpu=2120000 wall=2055265 alloc=0 checksum=18997718784
+    regression_test.go:187: actual pair=1 arm=0 cpu=9735000 wall=7452079 alloc=12042240 checksum=18997718784
+    regression_test.go:187: actual pair=2 arm=0 cpu=10942000 wall=7778733 alloc=12042240 checksum=18997718784
+    regression_test.go:187: actual pair=2 arm=1 cpu=2239000 wall=2236880 alloc=0 checksum=18997718784
+    regression_test.go:187: actual pair=3 arm=1 cpu=2190000 wall=2106542 alloc=0 checksum=18997718784
+    regression_test.go:187: actual pair=3 arm=0 cpu=10977000 wall=7958555 alloc=12042688 checksum=18997718784
+    regression_test.go:187: actual pair=4 arm=0 cpu=11453000 wall=8155892 alloc=12042464 checksum=18997718784
+    regression_test.go:187: actual pair=4 arm=1 cpu=3439000 wall=2651025 alloc=0 checksum=18997718784
+    regression_test.go:187: actual pair=5 arm=1 cpu=2060000 wall=2057519 alloc=0 checksum=18997718784
+    regression_test.go:187: actual pair=5 arm=0 cpu=10884000 wall=8420182 alloc=12042576 checksum=18997718784
+--- PASS: TestBacklogNativeRemoteBlockGeometry2046 (0.49s)
+PASS
