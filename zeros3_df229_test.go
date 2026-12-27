@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -468,4 +469,131 @@ func TestDF229Receipt(t *testing.T) {
 	if _, err := p.eligible("volume:"+newUUIDv7()+"@1", rule); err == nil {
 		t.Errorf("a root the pool does not know")
 	}
+}
+
+// A fetch cut at the holder fails as a whole and leaves no verified copy; the next put finishes it, sending at most what had not come.
+func TestDF229Interrupted(t *testing.T) {
+	rng := rand.New(rand.NewPCG(229, 5))
+	src, a, b := df180Serve(t, "src"), df180Serve(t, "a"), df180Serve(t, "b")
+	p := df180Pool(t, 2, a, b)
+	vol := df179Volume(t, src.s, 8<<20)
+	for range 2 {
+		df179WriteVolume(t, src.s, vol, rng)
+	}
+	var mu sync.Mutex
+	n := 0
+	cut := func(r *http.Request) bool { // the holder answers the member's chunk requests a few times, then fails
+		mu.Lock()
+		defer mu.Unlock()
+		if strings.HasPrefix(r.URL.Path, zeros3BulkPathPrefix) || strings.HasPrefix(r.URL.Path, zeros3SyncChunksPrefix) {
+			n++
+			return n > 2
+		}
+		return false
+	}
+	src.set(false, cut)
+	if _, err := p.put(src.cfg, "volume:"+vol, false); err == nil {
+		t.Fatal("a put whose fetches were cut")
+	}
+	for _, l := range p.cat.Lineages {
+		for _, r := range l.Roots {
+			for _, c := range r.Copies {
+				if !c.Verified.IsZero() {
+					t.Errorf("%s is verified at %s", r.Name, c.Member)
+				}
+			}
+		}
+	}
+	src.set(false, nil)
+	p = df180Open(t, a)
+	r, err := p.put(src.cfg, "volume:"+vol, false)
+	mustOK(t, err)
+	for _, m := range r.Moved {
+		if !m.Direct || m.Bytes > r.Bytes {
+			t.Errorf("%+v of %d", m, r.Bytes)
+		}
+	}
+	df180Whole(t, p, 1)
+}
+
+// Grants and requests of every shape: nothing panics, and nothing but the reads of a transfer is admitted.
+func FuzzDF229Grant(f *testing.F) {
+	s, err := openStoreWith(f.TempDir(), true, true, true)
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Cleanup(func() { s.Close() })
+	creds := Credentials{AccessKeyID: "AKIATESTACCESSKEY0001", SecretAccessKey: "TestSecretKeyForZeroS3UnitTests0123456789"}
+	srv := NewServer(s, creds, "us-east-1")
+	id := s.formatSnapshot().StoreID
+	part := PoolPart{Kind: "volume", ID: newUUIDv7(), Generation: 2, Commitment: strings.Repeat("ab", 32)}
+	cr, err := mintPoolGrant(syncClientConfig{Creds: creds}, id, id, []PoolPart{part}, nil, time.Hour)
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Add(cr.AccessKeyID, "GET", zeros3RootPath, "volume="+part.ID)
+	f.Add(cr.AccessKeyID, "POST", zeros3RootSnapPath, "manifests=x&since=y")
+	f.Add("ZG1e30", "DELETE", "/b/k", "")
+	f.Fuzz(func(t *testing.T, key, method, path, query string) {
+		g, err := srv.poolGrantOf(key)
+		if err != nil {
+			if g != nil {
+				t.Fatal("a refused grant with claims")
+			}
+			g, _ = srv.poolGrantOf(cr.AccessKeyID)
+		}
+		r, err := http.NewRequest(method, "http://h"+path, strings.NewReader("x"))
+		if err != nil {
+			return
+		}
+		if srv.poolGrantAdmits(r, path, query, g) == nil {
+			ok := path == zeros3SyncInfoPath || path == zeros3RootPath || path == zeros3RootSnapPath ||
+				strings.HasPrefix(path, zeros3SyncChunksPrefix) || path == zeros3BulkFetchPath
+			if !ok || method == http.MethodPut || method == http.MethodPost && path == zeros3RootPath {
+				t.Fatalf("admitted %s %s?%s", method, path, query)
+			}
+		}
+	})
+}
+
+// Retention at both members runs all the time while new generations are put and old ones forgotten: no generation that the
+// pool still records goes, and what it forgot goes when retention next runs.
+func TestDF229CustodyRace(t *testing.T) {
+	rng := rand.New(rand.NewPCG(229, 6))
+	src, a, b := df180Serve(t, "src"), df180Serve(t, "a"), df180Serve(t, "b")
+	p := df180Pool(t, 2, a, b)
+	vol := df179Volume(t, src.s, 2<<20)
+	var stop atomic.Bool
+	var wg sync.WaitGroup
+	for _, x := range []*df180Site{a, b} {
+		wg.Go(func() {
+			for !stop.Load() {
+				if _, err := x.s.VolumeRetain(vol, 1); err != nil && !errors.Is(err, errNoSuchVolume) {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	var names []string
+	for i := range 6 {
+		df179WriteVolume(t, src.s, vol, rng)
+		r, err := p.put(src.cfg, "volume:"+vol, false)
+		mustOK(t, err)
+		names = append(names, r.Root)
+		if i >= 2 {
+			mustOK(t, p.forget(names[i-2]))
+		}
+		df180Whole(t, p, min(i+1, 2))
+	}
+	stop.Store(true)
+	wg.Wait()
+	for _, x := range []*df180Site{a, b} {
+		_, err := x.s.VolumeRetain(vol, 1)
+		mustOK(t, err)
+		if g := df229Gens(t, x, volumeKind, vol); len(g) != 2 {
+			t.Errorf("%s keeps %v", x.name, g)
+		}
+	}
+	df180Whole(t, p, 2)
 }
