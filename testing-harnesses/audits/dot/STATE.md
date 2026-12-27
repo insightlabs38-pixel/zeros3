@@ -5020,3 +5020,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 13:28 UTC: f5a47dc1 verified12 paths2326 actual public scientific reference, native fixture generator and2327 source; 2327 close/reopen refinement before phase. 2313 actual all-owner global marginal reference0; unpinned remove804,421/add70,453 logical B vs pinned/shared remove344/add70,453, physical pinned/shared grows73,728B and unpinned shrinks1.07MB. No default or count. 2312 slot499 publication in progress. No cumulative.
 
 2026-12-27 13:29 UTC: 1078d369 verified21 paths and accepted499, user/Activity updated13:29.
+
+2026-12-27 13:30 UTC: 13487329 verified12 paths2313 exact marginal result and2327 reopen refinement. 2328 actual source/recorded HDF query holdout and wider controlled ordered-union reference1266 exact, actual captured128-row benefit modest4.2% logical upper, synthetic much stronger; hold general policy. Count499 verified and user informed13:29. No cumulative.

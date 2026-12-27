@@ -1,0 +1,174 @@
+{
+  "producer_commit": "21d1d7e3938638e87cda24a67f916169d0d8f4ae",
+  "recorded_responses": 22,
+  "synthetic_selection_cases": 400,
+  "actual_source_arrays": {
+    "Coordinates": "184aa952e9fb168c1c072418b5a06ee294f26a614458236c4247b074441f2ce2",
+    "Velocity": "d60f5f0561884a8ce3e737474590c5826767ee788f69ce81dcf093880b26dd31"
+  },
+  "exact_cases": 1266,
+  "summary": {
+    "dense/32": {
+      "before_cells": 4000,
+      "after_cells": 2560,
+      "caller_runs": 1600,
+      "union_runs": 80,
+      "returned": 696000,
+      "before_full_grid_upper": 2304000,
+      "after_full_grid_upper": 1474560
+    },
+    "dense/128": {
+      "before_cells": 2160,
+      "after_cells": 640,
+      "caller_runs": 1600,
+      "union_runs": 80,
+      "returned": 696000,
+      "before_full_grid_upper": 4976640,
+      "after_full_grid_upper": 1474560
+    },
+    "dense/512": {
+      "before_cells": 1680,
+      "after_cells": 160,
+      "caller_runs": 1600,
+      "union_runs": 80,
+      "returned": 696000,
+      "before_full_grid_upper": 15482880,
+      "after_full_grid_upper": 1474560
+    },
+    "disjoint/32": {
+      "before_cells": 1200,
+      "after_cells": 1200,
+      "caller_runs": 800,
+      "union_runs": 800,
+      "returned": 148000,
+      "before_full_grid_upper": 691200,
+      "after_full_grid_upper": 691200
+    },
+    "disjoint/128": {
+      "before_cells": 880,
+      "after_cells": 640,
+      "caller_runs": 800,
+      "union_runs": 800,
+      "returned": 148000,
+      "before_full_grid_upper": 2027520,
+      "after_full_grid_upper": 1474560
+    },
+    "disjoint/512": {
+      "before_cells": 880,
+      "after_cells": 160,
+      "caller_runs": 800,
+      "union_runs": 800,
+      "returned": 148000,
+      "before_full_grid_upper": 8110080,
+      "after_full_grid_upper": 1474560
+    },
+    "duplicate/32": {
+      "before_cells": 4517,
+      "after_cells": 1675,
+      "caller_runs": 960,
+      "union_runs": 225,
+      "returned": 938880,
+      "before_full_grid_upper": 2601984,
+      "after_full_grid_upper": 959232
+    },
+    "duplicate/128": {
+      "before_cells": 1846,
+      "after_cells": 518,
+      "caller_runs": 960,
+      "union_runs": 225,
+      "returned": 938880,
+      "before_full_grid_upper": 4260864,
+      "after_full_grid_upper": 1188864
+    },
+    "duplicate/512": {
+      "before_cells": 1072,
+      "after_cells": 160,
+      "caller_runs": 960,
+      "union_runs": 225,
+      "returned": 938880,
+      "before_full_grid_upper": 9836544,
+      "after_full_grid_upper": 1474560
+    },
+    "overlap/32": {
+      "before_cells": 2765,
+      "after_cells": 428,
+      "caller_runs": 800,
+      "union_runs": 80,
+      "returned": 627200,
+      "before_full_grid_upper": 1594752,
+      "after_full_grid_upper": 247680
+    },
+    "overlap/128": {
+      "before_cells": 1277,
+      "after_cells": 169,
+      "caller_runs": 800,
+      "union_runs": 80,
+      "returned": 627200,
+      "before_full_grid_upper": 2939904,
+      "after_full_grid_upper": 393216
+    },
+    "overlap/512": {
+      "before_cells": 855,
+      "after_cells": 94,
+      "caller_runs": 800,
+      "union_runs": 80,
+      "returned": 627200,
+      "before_full_grid_upper": 7876608,
+      "after_full_grid_upper": 878592
+    },
+    "permuted/32": {
+      "before_cells": 1040,
+      "after_cells": 1040,
+      "caller_runs": 240,
+      "union_runs": 240,
+      "returned": 269280,
+      "before_full_grid_upper": 599040,
+      "after_full_grid_upper": 599040
+    },
+    "permuted/128": {
+      "before_cells": 400,
+      "after_cells": 400,
+      "caller_runs": 240,
+      "union_runs": 240,
+      "returned": 269280,
+      "before_full_grid_upper": 921600,
+      "after_full_grid_upper": 921600
+    },
+    "permuted/512": {
+      "before_cells": 240,
+      "after_cells": 160,
+      "caller_runs": 240,
+      "union_runs": 240,
+      "returned": 269280,
+      "before_full_grid_upper": 2211840,
+      "after_full_grid_upper": 1474560
+    },
+    "recorded/32": {
+      "before_cells": 450,
+      "after_cells": 446,
+      "caller_runs": 29,
+      "union_runs": 27,
+      "returned": 232792,
+      "before_full_grid_upper": 330240,
+      "after_full_grid_upper": 327168
+    },
+    "recorded/128": {
+      "before_cells": 126,
+      "after_cells": 121,
+      "caller_runs": 29,
+      "union_runs": 27,
+      "returned": 232792,
+      "before_full_grid_upper": 368640,
+      "after_full_grid_upper": 353280
+    },
+    "recorded/512": {
+      "before_cells": 42,
+      "after_cells": 37,
+      "caller_runs": 29,
+      "union_runs": 27,
+      "returned": 232792,
+      "before_full_grid_upper": 491520,
+      "after_full_grid_upper": 430080
+    }
+  }
+}
