@@ -32,14 +32,32 @@ in single-block repair), Ceph PG states (degraded vs unfound vs inactive: the th
 
 ## Lab (code/lab.sh, code/summary.py; raw/lab.jsonl, raw/lab_summary.txt), pin vs this engine, interleaved with A/A, 3 rounds
 Go 1.27.5's src as 12,039 objects, compacted into 64 MiB packs (largest 34.5 MB stored), local sets (k 16, m 2). One pack damaged, then one repair.
-LAB_TABLE
+Medians, pin / this engine (A/A within 9%; every pack exact after every repair; the engine is the frozen candidate f0350057):
+
+| repair of | wall ms | CPU ms | read (rchar) MB | written (wchar) | staged | page-cache writeback |
+|---|---|---|---|---|---|---|
+| offline, one 4 KiB | 145 / **101** | 134 / 111 | 110.6 / 75.8 | 34.5 MB / **33 KB** | 34.5 MB / **0** | 34.6 / 2.1 MB |
+| offline, eight 4 KiB | 143 / **88** | 124 / 92 | 113.1 / 78.6 | 34.5 MB / 193 KB | 34.5 MB / 0 | 34.6 / 8.9 MB |
+| offline, a 1 MiB run | 187 / **126** | 180 / 138 | 128.1 / 94.2 | 34.5 MB / 1.06 MB | 34.5 MB / 0 | 34.6 / 2.1 MB |
+| offline, the footer | 134 / **70** | 118 / 76 | 75.2 / 40.3 | 34.5 MB / 8 KB | 34.5 MB / 0 | 34.6 / 0.05 MB |
+| online, one 4 KiB | 366 / **171** | 169 / 91 | 108.9 / **38.8** | 34.5 MB / 33 KB | 34.5 MB / 0 | 34.6 / 2.1 MB |
+| online, eight 4 KiB | 334 / **195** | 148 / 99 | 111.3 / 41.7 | 34.5 MB / 193 KB | 34.5 MB / 0 | 34.6 / 8.9 MB |
+| online, a 1 MiB run | 403 / **242** | 189 / 132 | 126.3 / 57.3 | 34.5 MB / 1.06 MB | 34.5 MB / 0 | 34.6 / 2.1 MB |
+
+- Online the worker no longer reads the pack before repairing it (2): 1.1 reads of the pack against 3.2. Offline `protect repair` still checks first.
+- A reader of other objects beside the online repair: p99 0.1 ms in both, max 3-5 ms in both (`online-reads`); the pack's descriptor stays.
+- Writeback counts the 2 MiB folios this kernel dirties for a 16 KiB slice; offline `footer` writes back 49 KB because the file's tail folio is small.
 
 ## Proof (raw/tests.txt, raw/defects.txt)
-TESTS_LINE
+73 tests (82 with subtests) in normal (54 s) and retire-all (102 s), all pass; race on the 6 that share state, clean; 60 s of each fuzz target.
+TestDF233InPlace: header, index and footer, middle, a burst over two columns, scattered bytes, a cut file, exactly the damaged slices written,
+same inode; a sound pack untouched; damage the set does not outweigh and a slice that only its digest vouches for write nothing; staged beyond the
+bound and for a grown file; domain mode. DF157's hook tests in both modes: reads beside the write, retirement between proof and write, crashes
+before and after a slice. TestDF233RemoteMetadata (damage and loss of stubs in every part, sidecars, REMOTE.json, the fence; holes kept; every body
+read after), RemoteAnswers (present, refused, no answer, another size, none, `-remote`), RemoteServing, RemoteRestore. Planted defects: 14 of 17 caught.
 
 ## Limits
 - Written slices are read back from the page cache, as the staged copy was: a device that loses an acknowledged write is found by the next check.
-- A slice is 16 KiB but the kernel's page cache here dirties large folios: `write_bytes` is 2.1 MB per region touched (34.6 MB on the pin).
 - Remote objects are counted (HEAD, size), not read: their bytes are proven by every read, as before. A body that no local file names
   (a sidecar lost after the last generation) is not found: the bucket would have to be listed, and bundles name no pack.
 - Sidecars have no checksum of their own: a change that still validates (a case flip in a JSON key) is damage only against the generation.
@@ -47,4 +65,14 @@ TESTS_LINE
   number back (seen in a test with `rm -rf`), and then collects as the owner. Pre-existing; the test moves the lost directory aside.
 
 ## For DF235
-HANDOFF
+- **Taken:** 16j `protMendInPlace`, `protFixView`, `errProtNotInPlace`, `protInPlaceMax`, hooks `mend-pack-*`; `protRepairPack` gains
+  `inPlace` and `stage`; report fields `written_in_place_bytes`, `repairs_staged`. 16k `repairPack` (set first), `fromSet` (`sound`), `healHold`.
+  16j2/16j3 `protMetaClass` (REMOTE.json, REMOTE-MANAGED.json, sidecars), `protCapture.remote` (stubs by magic), `mendJudgeAt`/`mendJudgePack`,
+  `mender.absent` cases, `mendReport.Remote`, `askRemote`, `storeSidecars`, `MendStatus.Remote`, `protRepairOptions.Remote`, `protectCheckFiles(..., remote)`,
+  flag `protect check|repair -remote`. 13g `registerRemoteBodies`. `errProtMetaRemote` is gone; `metadata.unsupported` is no longer set.
+- No new section: no srcmap.py row. Regenerate the source map and producer sums (TestDF45ProducerIdentity fails until then) and add the costs
+  in raw/tests.txt. Changed assertions: DF157's three hook tests (now both modes), TestDF156DamageAndRefusals (a remote is covered).
+- **DF232:** in-place repair needs the data columns' slice digests (`r.sums[j]`) and stages without them; a new set shape keeps it if it keeps
+  those. The generation now also holds stubs (their non-hole bytes: header, read index, index, footer) and sidecars of a remote store.
+  **DF234:** nothing shared. **DF235:** a remote store rebuilt from its domains reads its bodies and cannot collect (TestDF233RemoteRestore);
+  the fence's inode limit above. Docs: OPERATIONS (protect repair, online repair, files outside packs, rebuilding), ARCHITECTURE, STATUS.

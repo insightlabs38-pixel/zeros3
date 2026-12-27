@@ -1,0 +1,26 @@
+Planted defects (code/defects.py), each one text replaced in zeros3.go of cb5f763f, test binary built, ^(TestDF233|TestDF157) run once.
+Five were run again (code/defects.py entries 0, 4, 8, 9, 16) with the tests of 6e92e656: two had not built (an unused variable, rewritten),
+and two had gone uncaught and got a test each (the whole proof against a slice only its digest vouches for; a server's registration after a mend).
+
+in place: written without the whole proof: caught by TestDF233InPlace (rerun; the first run: NOT CAUGHT, which led to the test)
+in place: sound slices written too: caught by TestDF157DamagedPackServesAndHeals (both modes), TestDF233InPlace
+in place: written slices not read back: NOT CAUGHT
+in place: no hold and no inode check: caught by TestDF157RetiredPackStaysGone/in_place
+in place: a sound pack reported repaired: caught by TestDF157DamagedPackServesAndHeals (rerun)
+remote: stubs not captured: caught by TestDF233RemoteAnswers, TestDF233RemoteMetadata, TestDF233RemoteRestore
+remote: sidecars left out: caught by TestDF233RemoteMetadata, TestDF233RemoteRestore, TestDF233RemoteServing
+remote: a stub judged without its read index: caught by TestDF233RemoteMetadata
+remote: a stub of another pack accepted: NOT CAUGHT (rerun)
+remote: a sidecar of another pack accepted: NOT CAUGHT (rerun)
+remote: a refusal counted as missing: caught by TestDF233RemoteAnswers
+remote: another size counted as present: caught by TestDF233RemoteAnswers
+remote: holes written as zeros: caught by TestDF233RemoteMetadata
+remote: a lost sidecar not put back: caught by TestDF233RemoteMetadata
+remote: a lost stub not put back: caught by TestDF233RemoteMetadata
+remote: a lost owner's fence put back: caught by TestDF233RemoteMetadata
+remote: a mended sidecar not registered by a server: caught by TestDF233RemoteServing (rerun; the first run: NOT CAUGHT, which led to the assertion)
+
+Caught: 14 of 17. Not caught, all second guards:
+- read back: the slices were just written and are read from the page cache; only a device that drops acknowledged writes fails it (as for the staged copy).
+- a stub of another pack: its sidecar's size and read index refuse it first; the id check is what is left when the sidecar is unreadable.
+- a sidecar of another pack: a sidecar never changes, so any difference from the generation is damage first; the id check refuses it in a capture.
