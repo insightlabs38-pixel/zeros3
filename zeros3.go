@@ -32599,9 +32599,10 @@ type Store struct {
 	volHandles    volHandleTable
 	rootHolds     rootHolds
 	ckLayouts     ckLayouts
-	owners        owners    // named holders of roots (section 16zn)
-	views         views     // read sessions (section 16zx2)
-	tables        tableWork // section 16zz2
+	ckGroups      ckgRegistry // grouped reads of checkpoints (section 16zi2)
+	owners        owners      // named holders of roots (section 16zn)
+	views         views       // read sessions (section 16zx2)
+	tables        tableWork   // section 16zz2
 	facts         factsLog
 	selOnce       sync.Once
 	selSem        chan struct{}
@@ -40805,6 +40806,7 @@ func (s *Store) archiveVersionLocked(bucket, key string, seq uint64, p journalAr
 // Close releases the store's open file handles.
 func (s *Store) Close() error {
 	s.budgets.Load().stop()
+	s.ckGroups.closeAll(s)
 	defer s.fds.close()
 	defer closeRemoteStore(s.root) // the page cache and client live with the open store
 	if s.locRuns != nil {
@@ -203994,6 +203996,7 @@ var volErrorCodes = []struct {
 	{errNoSuchView, http.StatusNotFound, "NoSuchView"},
 	{errNoSuchKey, http.StatusNotFound, "NoSuchKey"},
 	{errNoSuchSnapshot, http.StatusNotFound, "NoSuchSnapshot"},
+	{errNoSuchCheckpointGroup, http.StatusNotFound, "NoSuchGroup"},
 }
 
 func writeVolumeError(w http.ResponseWriter, err error) {
@@ -218815,35 +218818,18 @@ func (c *CheckpointReader) Match(match func(t *CheckpointTensor) bool) (out []ck
 
 // WriteSafetensors writes the boxes as one Safetensors file whose size start is told first.
 func (c *CheckpointReader) WriteSafetensors(w io.Writer, boxes []ckBox, start func(size int64)) error {
-	boxes = slices.Clone(boxes)
-	slices.SortStableFunc(boxes, func(a, b ckBox) int { return cmp.Compare(b.elem, a.elem) }) // aligned
-	var h bytes.Buffer
-	at, seen := int64(0), map[string]bool{}
-	for i := range boxes {
-		b := &boxes[i]
-		if seen[b.name] || b.name == "__metadata__" {
-			return fmt.Errorf("%w: %q is there in several directories or formats: choose one, or give names", errCheckpointChoice, b.name)
-		}
-		seen[b.name] = true
-		name, err := json.Marshal(b.name)
-		if err != nil {
-			return err
-		}
-		shape, _ := json.Marshal(b.shape)
-		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, b.dtype, shape, at, at+b.bytes)
-		at += b.bytes
-	}
-	head := []byte("{")
-	if h.Len() > 0 {
-		head = append(head, h.Bytes()[1:]...)
-	}
-	for head = append(head, '}'); len(head)%8 != 0; {
-		head = append(head, ' ')
+	boxes, head, err := ckHead(boxes)
+	if err != nil {
+		return err
 	}
 	if start != nil {
-		start(8 + int64(len(head)) + at)
+		size := int64(len(head))
+		for i := range boxes {
+			size += boxes[i].bytes
+		}
+		start(size)
 	}
-	if _, err := w.Write(append(binary.LittleEndian.AppendUint64(nil, uint64(len(head))), head...)); err != nil {
+	if _, err := w.Write(head); err != nil {
 		return err
 	}
 	return c.writeBoxes(w, boxes)
@@ -218878,6 +218864,12 @@ over other ranks are stored as references.
     -update                    DIR may exist: only what differs is read and written, and it is replaced at once;
                                refused if it has files that the generation lacks, unless -delete
     -files REGEXP              only the files whose path matches, as one host's ranks
+  group -group FILE TREE       many consumers at once, each stored byte read once: FILE is a JSON list of consumers,
+                               [{"name": "rank0", "tensors": [boxes as for extract], "priority": 0}, ...] (or
+                               {"consumers": [...], "buffer_mib": 128, "wait_seconds": 30}); -out DIR writes each as
+                               DIR/NAME.safetensors, the same file that its boxes would give alone; on a server without
+                               -out the group is made and described, and its consumers read it each by itself:
+  fetch -group ID -consumer NAME -out FILE    a consumer's file out of a server's group, going on after interruptions
 -gen N reads an older generation; -format chooses among several formats of one state. List, delete and retain generations, and move them, with 'zeros3 tree'.
 On a server the files are also objects: s3://tree-TREE-GEN/PATH, or s3://tree-TREE/PATH for the head, read-only.
 Understood: Safetensors with its index, PyTorch distributed checkpoints (.metadata), torch.save zip files. Pickles are
@@ -218918,7 +218910,7 @@ func runCheckpoint(args []string) {
 			os.Exit(1)
 		}
 	}
-	most := map[string][2]int{"save": {1, 2}, "status": {1, 1}, "tensors": {1, 1}, "cat": {2, 2}, "extract": {1, 1}, "restore": {1, 1}}
+	most := map[string][2]int{"save": {1, 2}, "status": {1, 1}, "tensors": {1, 1}, "cat": {2, 2}, "extract": {1, 1}, "restore": {1, 1}, "group": {1, 1}, "fetch": {0, 0}}
 	usage := func() { fmt.Fprintln(os.Stderr, checkpointUsage); os.Exit(2) }
 	if len(args) == 0 || most[args[0]] == [2]int{} {
 		usage()
@@ -218939,6 +218931,8 @@ func runCheckpoint(args []string) {
 	f.StringVar(&a.slice, "slice", "", "cat: ranges per axis, as 0:10,:,5")
 	f.StringVar(&a.boxes, "boxes", "", "extract: a JSON file of boxes")
 	f.StringVar(&a.files, "files", "", "restore: paths, a regular expression")
+	f.StringVar(&a.group, "group", "", "group: a JSON file of consumers; fetch: the group's ID")
+	f.StringVar(&a.consumer, "consumer", "", "fetch: the consumer's name")
 	f.BoolVar(&a.update, "update", false, "restore: replace the output directory, reusing what is equal")
 	f.BoolVar(&a.remove, "delete", false, "restore -update: files that the generation lacks may go")
 	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { a.like = append(a.like, v); return nil })
@@ -218997,6 +218991,7 @@ type checkpointArgs struct {
 	gen, expect                               uint64
 	partial, checksum, owners, update, remove bool
 	out, match, slice, format, boxes, files   string
+	group, consumer                           string
 	like                                      []string
 	have                                      []TreeHave
 }
@@ -219108,6 +219103,21 @@ func remoteCheckpointCommand(cfg syncClientConfig, cmd string, args []string, a 
 			return err
 		}
 		return ckShow(w, map[string]any{"file": a.out})
+	case "group":
+		if a.group == "" {
+			return errors.New("checkpoint: group needs -group FILE")
+		}
+		return remoteCheckpointGroup(cfg, args[0], a, w)
+	case "fetch":
+		if a.group == "" || a.consumer == "" || a.out == "" {
+			return errors.New("checkpoint: fetch needs -group ID, -consumer NAME and -out FILE")
+		}
+		if _, err := writeBundleAtomic(a.out, ".zs3ck-*.tmp", func(w io.Writer) (BundleStats, error) {
+			return BundleStats{}, fetchConsumer(cfg, a.group, a.consumer, w)
+		}); err != nil {
+			return err
+		}
+		return ckShow(w, map[string]any{"file": a.out})
 	case "restore":
 		if a.out == "" {
 			return errors.New("checkpoint: restore needs -out")
@@ -219158,6 +219168,9 @@ func (s *Store) checkpointCommand(cmd string, args []string, a checkpointArgs, w
 			return err
 		}
 		return ckShow(w, res)
+	}
+	if cmd == "fetch" {
+		return errors.New("checkpoint: fetch reads a group of a running server (-endpoint)")
 	}
 	if cmd == "restore" && (a.update || len(a.have) > 0 || a.files != "") {
 		if a.out == "" {
@@ -219222,6 +219235,27 @@ func (s *Store) checkpointCommand(cmd string, args []string, a checkpointArgs, w
 			return err
 		}
 		return ckShow(w, map[string]any{"tensors": len(boxes), "file": a.out})
+	case "group":
+		if a.group == "" || a.out == "" {
+			return errors.New("checkpoint: group needs -group FILE and -out DIR")
+		}
+		req, err := ckGroupFile(a.group)
+		if err != nil {
+			return err
+		}
+		var d CheckpointGroup
+		names := make([]string, len(req.Consumers))
+		for i, x := range req.Consumers {
+			names[i] = x.Name
+		}
+		err = ckGroupOut(a.out, names, func(out map[string]io.Writer) (err error) {
+			d, err = c.WriteGroup(req.Consumers, req.BufferMiB<<20, out)
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		return ckShow(w, d)
 	case "restore":
 		if a.out == "" {
 			return errors.New("checkpoint: restore needs -out")
@@ -236336,9 +236370,17 @@ func (srv *Server) handleCheckpoint(w http.ResponseWriter, r *http.Request, rawQ
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "tree", "generation", "tensors")
+	q := parseVolQuery(rawQuery, "tree", "generation", "tensors", "group", "consumer")
 	gen, list := uint64(q.num("generation", false)), q.flag("tensors")
 	err := q.err
+	if g := q.q.Get("group"); err == nil && (q.q.Has("group") || q.q.Has("consumer")) { // section 16zi2
+		if post := r.Method == http.MethodPost; post && (g != "1" || q.q.Has("consumer")) || !post && (g == "" || q.q.Has("tensors")) {
+			writeVolumeError(w, fmt.Errorf("%w: group=1 makes a group, group=ID names one", errVolumeArgument))
+			return
+		}
+		srv.handleCheckpointGroup(w, r, q, body)
+		return
+	}
 	var req CheckpointRequest
 	switch {
 	case r.Method == http.MethodPost && err == nil:
@@ -238033,6 +238075,1128 @@ func exchangeDirs(a, b string) (string, error) {
 		return "", errors.Join(err, os.Rename(gone, b))
 	}
 	return gone, nil
+}
+
+// =============================================================================
+// 16zi2. Grouped reads: the consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//
+// A job that loads a checkpoint is many consumers at once: the ranks of a new topology, replicas that want the same shards,
+// the stages of a pipeline. Each asks for its boxes (section 16zi) by itself, so the server reads and proves every stored
+// chunk once per consumer that touches it. Ranks that cut a matrix otherwise than it was saved each touch most of it;
+// replicas touch all of it again. The work of a load then grows with the number of consumers, not with what is stored.
+//
+// A group is one request for all of them. Its plan is made once: the boxes of each consumer, their segments, and the
+// ranges of stored files that these read. The ranges of all consumers are joined per file into read units of at most a
+// window (ftReadWindow); a unit is read and proved once, through the ordinary reader, and every piece of every consumer
+// that needs bytes of it copies them out. Ranges join only where they overlap: a unit of two neighbouring tensors would
+// have to be held from the first use of one to the last of the other. Nothing else is shared: each consumer still receives exactly the Safetensors
+// file that the same boxes would give it alone, in the same order, under the generation the group was made for. A group
+// holds that generation open, as any reader does, so it cannot be deleted while the group stands.
+//
+// Memory is a budget of the group, not a cache of the store. Units are read ahead in the order in which consumers will
+// need them (priority first, then the place in their output), up to ckGroupAhead before a consumer and as far as the
+// budget allows; a unit is freed as soon as the
+// last piece that needs it has been copied. A consumer that falls behind keeps units that the others have finished
+// with. When the budget is full, the unit whose next use is furthest away is let go; whoever still needs it reads it again
+// by itself (counted as reread). So a slow consumer never holds the others back and the budget is never exceeded by more
+// than the units that consumers are copying from at that moment. A unit that a consumer needs now is read before any
+// read ahead, and among those the one of the consumer with the higher priority first.
+//
+// Consumers come by their own requests, each with the group's ID and its name: `GET ?group=ID&consumer=NAME`, with a
+// range to go on after an interruption. A consumer that goes away gives up what it still needed; one that does not come
+// within the group's wait is given up the same way. The group ends when all are finished or gone and none came back
+// within the wait, or when it is ended. Groups are in memory only: a server that restarts has none, and a consumer then
+// asks for its boxes by itself. In an offline store, CheckpointReader.WriteGroup serves the consumers of one process.
+// =============================================================================
+
+const (
+	ckGroupAhead        = int64(32 << 20)  // bytes of a consumer's output that units are read ahead for
+	ckGroupBudget       = int64(128 << 20) // default bytes of units that a group holds
+	ckGroupMaxBudget    = int64(1 << 30)   // of all groups of a store together
+	ckGroupMaxConsumers = 4096
+	ckGroupMax          = 32
+	ckGroupWait         = 30 * time.Second
+	ckGroupMaxWait      = 10 * time.Minute
+)
+
+var errNoSuchCheckpointGroup = errors.New("checkpoint: no such group")
+
+// CheckpointConsumer is one consumer of a group: what it would ask for alone, and its priority (lower comes first).
+type CheckpointConsumer struct {
+	Name string `json:"name"`
+	CheckpointRequest
+	Priority int `json:"priority,omitempty"`
+}
+
+// CheckpointGroupRequest makes a group: its consumers, the bytes it may hold (MiB, default 128), and how long a consumer
+// may take to come and the group may stand unused (seconds, default 30).
+type CheckpointGroupRequest struct {
+	Consumers []CheckpointConsumer `json:"consumers"`
+	BufferMiB int64                `json:"buffer_mib,omitempty"`
+	Wait      int64                `json:"wait_seconds,omitempty"`
+}
+
+// CheckpointGroup describes a group: its generation, its consumers and what its plan reads. Demand is what the
+// consumers would read one by one, Planned what the group reads once; the rest is what happened so far.
+type CheckpointGroup struct {
+	Group      string                    `json:"group"`
+	Tree       string                    `json:"tree"`
+	Generation uint64                    `json:"generation"`
+	Commitment string                    `json:"commitment"`
+	Consumers  []CheckpointGroupConsumer `json:"consumers"`
+	Budget     int64                     `json:"buffer_bytes"`
+	Units      int                       `json:"units"`
+	Demand     int64                     `json:"demand_bytes"`
+	Planned    int64                     `json:"planned_bytes"`
+	Read       int64                     `json:"read_bytes"`
+	Reread     int64                     `json:"reread_bytes"`
+	Dropped    int                       `json:"dropped_units"`
+	Peak       int64                     `json:"peak_held_bytes"`
+}
+
+// CheckpointGroupConsumer is a consumer as the group sees it. State: waiting (not come yet), reading, done or gone.
+type CheckpointGroupConsumer struct {
+	Name  string `json:"name"`
+	Size  int64  `json:"size"`
+	Sent  int64  `json:"sent"`
+	State string `json:"state"`
+}
+
+type ckgDemand struct{ k, p int32 } // piece p of consumer k
+
+type ckgUnit struct {
+	file   int32
+	lo, hi int64
+	rank   int64 // when it is first needed: priority, then place in the output
+	state  uint8
+	asked  bool // a consumer waits for it
+	want   int  // the highest priority (the lowest number) of those that wait
+	pins   int  // consumers copying from it
+	data   []byte
+	err    error
+	dem    []ckgDemand // the pieces that still need it
+}
+
+const (
+	ckgCold    uint8 = iota // never read
+	ckgReading              // being read
+	ckgHeld                 // in memory
+	ckgLet                  // read, and let go while somebody still needs it
+)
+
+type ckgPiece struct {
+	off   int64
+	lit   []byte // the header
+	seg   *ckSeg
+	units []int32 // that it copies from, by file and place
+}
+
+func (p *ckgPiece) size() int64 {
+	if p.seg == nil {
+		return int64(len(p.lit))
+	}
+	return p.seg.bytes()
+}
+
+type ckgConsumer struct {
+	name   string
+	prio   int
+	size   int64
+	pieces []ckgPiece
+	at     int   // the next piece it copies
+	pos    int64 // where that piece begins
+	sent   int64
+	state  uint8
+}
+
+const (
+	ckgWaiting uint8 = iota
+	ckgReadingOut
+	ckgDone
+	ckgGone
+)
+
+var ckgConsumerStates = [...]string{"waiting", "reading", "done", "gone"}
+
+// ckGroupState is a group's plan and the units it holds.
+type ckGroupState struct {
+	c      *CheckpointReader
+	files  []*FileTreeFileReader
+	fileOf map[string]int32 // by path
+	units  []ckgUnit
+	order  []int32 // units by rank
+	next   int     // in order: the first that may still be read ahead
+	cons   []*ckgConsumer
+	byName map[string]int
+
+	mu      sync.Mutex
+	cond    *sync.Cond
+	budget  int64
+	held    int64
+	peak    int64
+	read    int64
+	reread  int64
+	dropped int
+	demand  int64
+	planned int64
+	workers int
+	started bool
+	closed  bool
+	wg      sync.WaitGroup
+}
+
+// ckPlan plans the consumers' reads: their boxes, the ranges of files these read, the units.
+func (c *CheckpointReader) ckPlan(req []CheckpointConsumer, budget int64) (*ckGroupState, error) {
+	if len(req) == 0 || len(req) > ckGroupMaxConsumers {
+		return nil, fmt.Errorf("%w: a group has 1 to %d consumers", errVolumeArgument, ckGroupMaxConsumers)
+	}
+	g := &ckGroupState{c: c, byName: map[string]int{}, budget: budget, workers: min(4, maintWorkers())}
+	g.cond = sync.NewCond(&g.mu)
+	type ival struct {
+		lo, hi int64
+		d      ckgDemand
+	}
+	byFile := map[string]int{}
+	var ivals [][]ival
+	for k, x := range req {
+		if x.Name == "" || len(x.Name) > 256 || strings.ContainsAny(x.Name, "\x00/") {
+			return nil, fmt.Errorf("%w: consumer %d: a name of 1 to 256 bytes without a slash", errVolumeArgument, k)
+		}
+		if _, ok := g.byName[x.Name]; ok {
+			return nil, fmt.Errorf("%w: two consumers are named %q", errVolumeArgument, x.Name)
+		}
+		g.byName[x.Name] = k
+		var boxes []ckBox
+		var err error
+		if len(x.Tensors) > 0 {
+			boxes, err = c.Boxes(x.Tensors)
+		} else {
+			var match func(*CheckpointTensor) bool
+			if match, err = ckMatch(x.Match, x.Format); err != nil {
+				return nil, fmt.Errorf("%w: consumer %s: match: %v", errVolumeArgument, x.Name, err)
+			}
+			boxes, err = c.Match(match)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("consumer %s: %w", x.Name, err)
+		}
+		boxes, head, err := ckHead(boxes)
+		if err != nil {
+			return nil, fmt.Errorf("consumer %s: %w", x.Name, err)
+		}
+		k32 := int32(k)
+		u := &ckgConsumer{name: x.Name, prio: x.Priority, pieces: []ckgPiece{{lit: head}}, size: int64(len(head))}
+		for i := range boxes {
+			for j := range boxes[i].segs {
+				seg := &boxes[i].segs[j]
+				u.pieces = append(u.pieces, ckgPiece{off: u.size, seg: seg})
+				u.size += seg.bytes()
+			}
+		}
+		for p := range u.pieces {
+			seg := u.pieces[p].seg
+			if seg == nil {
+				continue
+			}
+			d := ckgDemand{k32, int32(p)}
+			for _, l := range seg.lanes {
+				f, ok := byFile[l.part.file]
+				if !ok {
+					f, byFile[l.part.file] = len(ivals), len(ivals)
+					ivals = append(ivals, nil)
+				}
+				add := func(lo, hi int64) { ivals[f] = append(ivals[f], ival{lo, hi, d}) }
+				switch {
+				case seg.rows == 1:
+					add(l.pos, l.pos+l.run)
+				case l.stride <= 16*max(l.run, 64<<10): // as readSeg reads it: one span over all rows
+					add(l.pos, l.pos+(seg.rows-1)*l.stride+l.run)
+				default:
+					for r := range seg.rows {
+						add(l.pos+r*l.stride, l.pos+r*l.stride+l.run)
+					}
+				}
+			}
+		}
+		g.cons = append(g.cons, u)
+	}
+	g.files, g.fileOf = make([]*FileTreeFileReader, len(ivals)), map[string]int32{}
+	for name, f := range byFile {
+		g.fileOf[name] = int32(f)
+		r, err := c.r.Open(name)
+		if err != nil {
+			return nil, err
+		}
+		g.files[f] = r
+	}
+	for f, in := range ivals {
+		slices.SortFunc(in, func(a, b ival) int { return cmp.Compare(a.lo, b.lo) })
+		first := len(g.units)
+		for i := 0; i < len(in); {
+			lo, hi := in[i].lo, in[i].hi
+			for i++; i < len(in) && in[i].lo < hi; i++ {
+				hi = max(hi, in[i].hi)
+			}
+			for lo < hi { // cut where the reader's windows end
+				end := min(hi, (lo/ftReadWindow+1)*ftReadWindow)
+				g.units = append(g.units, ckgUnit{file: int32(f), lo: lo, hi: end, rank: math.MaxInt64})
+				g.planned += end - lo
+				lo = end
+			}
+		}
+		units := g.units[first:]
+		for _, x := range in {
+			g.demand += x.hi - x.lo
+			i, _ := slices.BinarySearchFunc(units, x.lo, func(u ckgUnit, at int64) int {
+				return cmp.Compare(u.hi, at+1) // the first unit that ends after x.lo
+			})
+			for ; i < len(units) && units[i].lo < x.hi; i++ {
+				u := &units[i]
+				if n := len(u.dem); n == 0 || u.dem[n-1] != x.d {
+					u.dem = append(u.dem, x.d)
+				}
+			}
+		}
+	}
+	for i := range g.units {
+		u := &g.units[i]
+		slices.SortFunc(u.dem, func(a, b ckgDemand) int { return cmp.Or(cmp.Compare(a.k, b.k), cmp.Compare(a.p, b.p)) })
+		u.dem = slices.Compact(u.dem)
+		for _, d := range u.dem {
+			k := g.cons[d.k]
+			p := &k.pieces[d.p]
+			if n := len(p.units); n == 0 || p.units[n-1] != int32(i) {
+				p.units = append(p.units, int32(i))
+			}
+			u.rank = min(u.rank, int64(min(max(k.prio, -1<<20), 1<<20)+1<<20)<<40|min(p.off, 1<<40-1))
+		}
+		g.order = append(g.order, int32(i))
+	}
+	slices.SortStableFunc(g.order, func(a, b int32) int { return cmp.Compare(g.units[a].rank, g.units[b].rank) })
+	return g, nil
+}
+
+// ckHead sorts the boxes as WriteSafetensors writes them and returns them with the file's header.
+func ckHead(boxes []ckBox) ([]ckBox, []byte, error) {
+	boxes = slices.Clone(boxes)
+	slices.SortStableFunc(boxes, func(a, b ckBox) int { return cmp.Compare(b.elem, a.elem) }) // aligned
+	var h bytes.Buffer
+	at, seen := int64(0), map[string]bool{}
+	for i := range boxes {
+		b := &boxes[i]
+		if seen[b.name] || b.name == "__metadata__" {
+			return nil, nil, fmt.Errorf("%w: %q is there in several directories or formats: choose one, or give names", errCheckpointChoice, b.name)
+		}
+		seen[b.name] = true
+		name, err := json.Marshal(b.name)
+		if err != nil {
+			return nil, nil, err
+		}
+		shape, _ := json.Marshal(b.shape)
+		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, b.dtype, shape, at, at+b.bytes)
+		at += b.bytes
+	}
+	head := []byte("{")
+	if h.Len() > 0 {
+		head = append(head, h.Bytes()[1:]...)
+	}
+	for head = append(head, '}'); len(head)%8 != 0; {
+		head = append(head, ' ')
+	}
+	return boxes, append(binary.LittleEndian.AppendUint64(nil, uint64(len(head))), head...), nil
+}
+
+// start sets the readers going; they stop when the group is closed.
+func (g *ckGroupState) start() {
+	if g.started || g.closed {
+		return
+	}
+	g.started = true
+	for range g.workers {
+		g.wg.Go(g.work)
+	}
+}
+
+func (g *ckGroupState) work() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	for !g.closed {
+		u := g.pick()
+		if u < 0 {
+			g.cond.Wait()
+			continue
+		}
+		x := &g.units[u]
+		again := x.state == ckgLet
+		x.state = ckgReading
+		g.mu.Unlock()
+		buf := pieceBuf(x.hi - x.lo)
+		n, err := g.files[x.file].ReadAt(buf, x.lo)
+		if n == len(buf) && errors.Is(err, io.EOF) {
+			err = nil
+		} else if err == nil && n < len(buf) {
+			err = io.ErrUnexpectedEOF
+		}
+		g.mu.Lock()
+		x.data, x.err, x.state = buf, err, ckgHeld
+		g.held += x.hi - x.lo
+		g.peak = max(g.peak, g.held)
+		if g.read += x.hi - x.lo; again {
+			g.reread += x.hi - x.lo
+		}
+		g.free(u)
+		g.cond.Broadcast()
+	}
+}
+
+// pick chooses the next unit to read, under g.mu: one that a consumer waits for, else the next one ahead if it fits.
+func (g *ckGroupState) pick() int {
+	best := -1
+	for i := range g.units { // waiting consumers are few; this is a scan of what they want
+		if u := &g.units[i]; u.asked && (u.state == ckgCold || u.state == ckgLet) {
+			if best < 0 || u.want < g.units[best].want || u.want == g.units[best].want && u.rank < g.units[best].rank {
+				best = i
+			}
+		}
+	}
+	if best >= 0 {
+		g.units[best].asked = false
+		return best
+	}
+	for ; g.next < len(g.order); g.next++ {
+		u := &g.units[g.order[g.next]]
+		if u.state == ckgCold && len(u.dem) > 0 {
+			break
+		}
+	}
+	if g.next == len(g.order) {
+		return -1
+	}
+	i := int(g.order[g.next])
+	u := &g.units[i]
+	far := g.distance(u)
+	if far > ckGroupAhead {
+		return -1
+	}
+	for g.held+(u.hi-u.lo) > g.budget {
+		v := g.furthest(far)
+		if v < 0 {
+			return -1
+		}
+		g.let(v)
+	}
+	g.next++
+	return i
+}
+
+// distance is how far ahead of its consumer the nearest piece that needs u is, in bytes of that consumer's output.
+func (g *ckGroupState) distance(u *ckgUnit) int64 {
+	d := int64(math.MaxInt64)
+	for _, x := range u.dem {
+		k := g.cons[x.k]
+		d = min(d, k.pieces[x.p].off-k.pos)
+	}
+	return d
+}
+
+// furthest returns the held unit, not in use, whose next use is later than than, and latest; -1: none.
+func (g *ckGroupState) furthest(than int64) int {
+	best, far := -1, than
+	for i := range g.units {
+		if u := &g.units[i]; u.state == ckgHeld && u.pins == 0 && len(u.dem) > 0 {
+			if d := g.distance(u); d > far {
+				best, far = i, d
+			}
+		}
+	}
+	return best
+}
+
+func (g *ckGroupState) let(i int) {
+	u := &g.units[i]
+	pieceDone(u.data)
+	g.held -= u.hi - u.lo
+	u.data, u.state = nil, ckgLet
+	g.dropped++
+}
+
+// free gives up a unit that nobody needs any more.
+func (g *ckGroupState) free(i int) {
+	if u := &g.units[i]; u.state == ckgHeld && u.pins == 0 && len(u.dem) == 0 {
+		pieceDone(u.data)
+		g.held -= u.hi - u.lo
+		u.data, u.state = nil, ckgLet
+	}
+}
+
+// done removes the demand of piece p of consumer k, under g.mu.
+func (g *ckGroupState) done(k, p int) {
+	for _, i := range g.cons[k].pieces[p].units {
+		u := &g.units[i]
+		if j := slices.Index(u.dem, ckgDemand{int32(k), int32(p)}); j >= 0 {
+			u.dem = slices.Delete(u.dem, j, j+1)
+		}
+		g.free(int(i))
+	}
+}
+
+// give up consumer k: what it still needed is no more needed by it.
+func (g *ckGroupState) give(k int) {
+	c := g.cons[k]
+	for p := c.at; p < len(c.pieces); p++ {
+		g.done(k, p)
+	}
+	c.at = len(c.pieces)
+	g.cond.Broadcast()
+}
+
+// fill copies piece p's bytes out of the units it pins.
+func (g *ckGroupState) fill(p *ckgPiece, buf []byte) error {
+	if p.seg == nil {
+		copy(buf, p.lit)
+		return nil
+	}
+	s := p.seg
+	period, o := s.period(), int64(0)
+	for _, l := range s.lanes {
+		f := g.fileOf[l.part.file]
+		for r := range s.rows {
+			at, dst := l.pos+r*l.stride, buf[r*period+o:][:l.run]
+			for len(dst) > 0 {
+				i, ok := slices.BinarySearchFunc(p.units, at, func(u int32, at int64) int {
+					x := &g.units[u]
+					return cmp.Or(cmp.Compare(x.file, f), cmp.Compare(x.hi, at+1))
+				})
+				if !ok && i == len(p.units) {
+					return fmt.Errorf("checkpoint: group: no unit holds byte %d of %s", at, l.part.file)
+				}
+				x := &g.units[p.units[i]]
+				if x.file != f || x.lo > at {
+					return fmt.Errorf("checkpoint: group: no unit holds byte %d of %s", at, l.part.file)
+				}
+				if x.err != nil {
+					return fmt.Errorf("checkpoint: %s: %w", l.part.name, x.err)
+				}
+				n := copy(dst, x.data[at-x.lo:])
+				dst, at = dst[n:], at+int64(n)
+			}
+		}
+		o += l.run
+	}
+	return nil
+}
+
+// pin marks the units of piece p as in use and waits until each is held, under g.mu. A unit that is not there is
+// asked for with the consumer's priority.
+func (g *ckGroupState) pin(ctx context.Context, prio int, p *ckgPiece) error {
+	for _, i := range p.units {
+		g.units[i].pins++
+	}
+	for _, i := range p.units {
+		u := &g.units[i]
+		for u.state != ckgHeld {
+			if g.closed {
+				return fmt.Errorf("%w: it was ended", errNoSuchCheckpointGroup)
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if u.state != ckgReading && (!u.asked || prio < u.want) {
+				u.asked, u.want = true, prio
+				g.cond.Broadcast()
+			}
+			g.cond.Wait()
+		}
+	}
+	return nil
+}
+
+func (g *ckGroupState) unpin(p *ckgPiece) {
+	for _, i := range p.units {
+		u := &g.units[i]
+		if u.pins--; g.closed && u.pins == 0 && u.data != nil {
+			pieceDone(u.data)
+			u.data = nil
+		} else {
+			g.free(int(i))
+		}
+	}
+}
+
+// serve writes consumer k's file from byte from on, piece by piece in order.
+func (g *ckGroupState) serve(ctx context.Context, k int, w io.Writer, from int64) error {
+	c := g.cons[k]
+	stop := context.AfterFunc(ctx, func() { g.mu.Lock(); g.cond.Broadcast(); g.mu.Unlock() })
+	defer stop()
+	g.mu.Lock()
+	first, _ := slices.BinarySearchFunc(c.pieces, from, func(p ckgPiece, at int64) int { return cmp.Compare(p.off+p.size(), at+1) })
+	for ; c.at < first; c.at++ { // a range that begins later: those pieces are not needed by this consumer
+		g.done(k, c.at)
+	}
+	if c.at < len(c.pieces) {
+		c.pos = c.pieces[c.at].off
+	}
+	g.start()
+	g.mu.Unlock()
+	for p := first; p < len(c.pieces); p++ {
+		x := &c.pieces[p]
+		g.mu.Lock()
+		err := g.pin(ctx, c.prio, x)
+		g.mu.Unlock()
+		buf := pieceBuf(x.size())
+		if err == nil {
+			err = g.fill(x, buf)
+		}
+		g.mu.Lock()
+		g.unpin(x)
+		if p == c.at { // this consumer's own demand, not one given up before
+			g.done(k, p)
+			if c.at++; c.at < len(c.pieces) {
+				c.pos = c.pieces[c.at].off
+			}
+			g.cond.Broadcast()
+		}
+		g.mu.Unlock()
+		if err == nil {
+			b := buf[max(0, from-x.off):]
+			_, err = w.Write(b)
+			g.mu.Lock()
+			c.sent += int64(len(b))
+			g.mu.Unlock()
+		}
+		pieceDone(buf)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// close ends the group's readers and frees what it holds; pieces being copied are freed by their consumers.
+func (g *ckGroupState) close() {
+	g.mu.Lock()
+	g.closed = true
+	g.cond.Broadcast()
+	g.mu.Unlock()
+	g.wg.Wait()
+	g.mu.Lock()
+	for i := range g.units {
+		if u := &g.units[i]; u.pins == 0 && u.data != nil {
+			pieceDone(u.data)
+			u.data, u.state = nil, ckgLet
+		}
+	}
+	g.held = 0
+	g.mu.Unlock()
+}
+
+func (g *ckGroupState) describe(d *CheckpointGroup) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	d.Units, d.Budget, d.Demand, d.Planned = len(g.units), g.budget, g.demand, g.planned
+	d.Read, d.Reread, d.Dropped, d.Peak = g.read, g.reread, g.dropped, g.peak
+	d.Consumers = d.Consumers[:0]
+	for _, c := range g.cons {
+		d.Consumers = append(d.Consumers, CheckpointGroupConsumer{Name: c.name, Size: c.size, Sent: c.sent, State: ckgConsumerStates[c.state]})
+	}
+}
+
+// WriteGroup writes each consumer's file to its writer, all at once, each stored byte read once. A writer that fails
+// gives up its consumer; the first error is returned when all have finished.
+func (c *CheckpointReader) WriteGroup(req []CheckpointConsumer, budget int64, w map[string]io.Writer) (CheckpointGroup, error) {
+	g, err := c.ckPlan(req, cmp.Or(budget, ckGroupBudget))
+	if err != nil {
+		return CheckpointGroup{}, err
+	}
+	defer g.close()
+	errs := make([]error, len(g.cons))
+	var wg sync.WaitGroup
+	for k, x := range g.cons {
+		out, ok := w[x.name]
+		if !ok {
+			return CheckpointGroup{}, fmt.Errorf("%w: no writer for consumer %s", errVolumeArgument, x.name)
+		}
+		x.state = ckgReadingOut
+		wg.Go(func() {
+			errs[k] = g.serve(context.Background(), k, out, 0)
+			g.mu.Lock()
+			if x.state = ckgDone; errs[k] != nil {
+				g.give(k)
+				x.state = ckgGone
+			}
+			g.mu.Unlock()
+		})
+	}
+	wg.Wait()
+	d := CheckpointGroup{Tree: c.r.root.Tree, Generation: c.r.root.Gen, Commitment: hex.EncodeToString(c.r.root.commit[:])}
+	g.describe(&d)
+	return d, errors.Join(errs...)
+}
+
+// ---- groups on a server ---------------------------------------------------------
+
+// ckgRegistry holds the groups of a store, by ID.
+type ckgRegistry struct {
+	mu     sync.Mutex
+	m      map[string]*ckGroupEntry
+	budget int64 // of the live groups together
+}
+
+type ckGroupEntry struct {
+	id      string
+	owner   *owner
+	st      *ckGroupState
+	rd      *FileTreeReader
+	wait    time.Duration
+	created time.Time
+	idle    time.Time // when the last consumer stopped reading
+	active  int       // consumers reading now
+	timer   *time.Timer
+	ended   bool
+}
+
+// ckGroupOpen plans a group on an open generation and keeps it; the group owns rd from then on.
+func (s *Store) ckGroupOpen(rd *FileTreeReader, c *CheckpointReader, req *CheckpointGroupRequest, o *owner) (*ckGroupEntry, error) {
+	budget := ckGroupBudget
+	if req.BufferMiB != 0 {
+		budget = req.BufferMiB << 20
+	}
+	wait := ckGroupWait
+	if req.Wait != 0 {
+		wait = time.Duration(req.Wait) * time.Second
+	}
+	if budget < ftReadWindow || budget > ckGroupMaxBudget || wait <= 0 || wait > ckGroupMaxWait {
+		return nil, fmt.Errorf("%w: a group holds 4 to %d MiB and waits 1 to %d seconds", errVolumeArgument, ckGroupMaxBudget>>20, int(ckGroupMaxWait/time.Second))
+	}
+	st, err := c.ckPlan(req.Consumers, budget)
+	if err != nil {
+		return nil, err
+	}
+	e := &ckGroupEntry{id: newUUIDv7(), owner: o, st: st, rd: rd, wait: wait, created: time.Now()}
+	gs := &s.ckGroups
+	gs.mu.Lock()
+	defer gs.mu.Unlock()
+	if len(gs.m) >= ckGroupMax || gs.budget+budget > ckGroupMaxBudget {
+		return nil, fmt.Errorf("%w: %d groups hold %d MiB; a group may come when one has ended", errSlowDown, len(gs.m), gs.budget>>20)
+	}
+	if gs.m == nil {
+		gs.m = map[string]*ckGroupEntry{}
+	}
+	gs.m[e.id], gs.budget = e, gs.budget+budget
+	e.timer = time.AfterFunc(wait, func() { s.ckGroupCheck(e) })
+	return e, nil
+}
+
+// ckGroupCheck gives up consumers that did not come in time, and ends a group that nobody read for its wait.
+func (s *Store) ckGroupCheck(e *ckGroupEntry) {
+	gs := &s.ckGroups
+	gs.mu.Lock()
+	if e.ended {
+		gs.mu.Unlock()
+		return
+	}
+	now := time.Now()
+	g := e.st
+	g.mu.Lock()
+	open := false
+	for k, c := range g.cons {
+		if c.state == ckgWaiting && now.Sub(e.created) >= e.wait {
+			g.give(k)
+			c.state = ckgGone
+		}
+		open = open || c.state == ckgWaiting || c.state == ckgReadingOut
+	}
+	g.mu.Unlock()
+	since := e.idle
+	if since.IsZero() {
+		since = e.created
+	}
+	if e.active > 0 || open || now.Sub(since) < e.wait {
+		e.timer.Reset(max(time.Second, min(e.wait, e.wait-now.Sub(since))))
+		gs.mu.Unlock()
+		return
+	}
+	s.ckGroupEndLocked(e)
+	gs.mu.Unlock()
+	e.st.close()
+	e.rd.Close()
+}
+
+func (s *Store) ckGroupEndLocked(e *ckGroupEntry) {
+	e.ended = true
+	e.timer.Stop()
+	delete(s.ckGroups.m, e.id)
+	s.ckGroups.budget -= e.st.budget
+}
+
+// ckGroupEnd ends a group now; consumers that are reading get an error.
+func (s *Store) ckGroupEnd(e *ckGroupEntry) {
+	s.ckGroups.mu.Lock()
+	if e.ended {
+		s.ckGroups.mu.Unlock()
+		return
+	}
+	s.ckGroupEndLocked(e)
+	s.ckGroups.mu.Unlock()
+	e.st.close()
+	e.rd.Close()
+}
+
+func (gs *ckgRegistry) closeAll(s *Store) {
+	gs.mu.Lock()
+	all := slices.Collect(maps.Values(gs.m))
+	gs.mu.Unlock()
+	for _, e := range all {
+		s.ckGroupEnd(e)
+	}
+}
+
+// ckGroupFind returns a live group that the owner may use.
+func (s *Store) ckGroupFind(id string, o *owner) (*ckGroupEntry, error) {
+	gs := &s.ckGroups
+	gs.mu.Lock()
+	defer gs.mu.Unlock()
+	e := gs.m[id]
+	if e == nil || o != nil && e.owner != o {
+		return nil, fmt.Errorf("%w: %s", errNoSuchCheckpointGroup, id)
+	}
+	return e, nil
+}
+
+func (e *ckGroupEntry) describe() CheckpointGroup {
+	r := e.rd.root
+	d := CheckpointGroup{Group: e.id, Tree: r.Tree, Generation: r.Gen, Commitment: hex.EncodeToString(r.commit[:])}
+	e.st.describe(&d)
+	return d
+}
+
+// handleCheckpointGroup serves a group: POST ...&group=1 makes one; GET ?group=ID describes it, with &consumer=NAME
+// it is that consumer's file (a range goes on after an interruption); DELETE ?group=ID[&consumer=NAME] ends it, or gives
+// up the consumer.
+func (srv *Server) handleCheckpointGroup(w http.ResponseWriter, r *http.Request, q *volQuery, body []byte) {
+	s, o := srv.store, ownScope(r)
+	if r.Method == http.MethodPost {
+		var req CheckpointGroupRequest
+		err := volJSON(body, &req)
+		var rd *FileTreeReader
+		if err == nil {
+			rd, err = s.FileTreeOpenReader(q.q.Get("tree"), uint64(q.num("generation", false)))
+		}
+		var e *ckGroupEntry
+		if err == nil {
+			c := &CheckpointReader{r: rd}
+			if c.l, c.groups, err = s.ckLayouts.layout(rd); err == nil {
+				e, err = s.ckGroupOpen(rd, c, &req, o)
+			}
+			if err != nil {
+				rd.Close()
+			}
+		}
+		if err != nil {
+			if errors.Is(err, errCheckpointChoice) || errors.Is(err, errCheckpointIncomplete) || strings.HasPrefix(err.Error(), "consumer ") && !errors.Is(err, errVolumeArgument) {
+				writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+			} else {
+				writeVolumeError(w, err)
+			}
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, e.describe())
+		return
+	}
+	if q.q.Has("tree") || q.q.Has("generation") {
+		writeVolumeError(w, fmt.Errorf("%w: a group is named by its ID alone", errVolumeArgument))
+		return
+	}
+	e, err := s.ckGroupFind(q.q.Get("group"), o)
+	if err != nil {
+		writeVolumeError(w, err)
+		return
+	}
+	name := q.q.Get("consumer")
+	k, known := e.st.byName[name]
+	switch {
+	case name != "" && !known:
+		writeVolumeError(w, fmt.Errorf("%w: the group has no consumer %q", errNoSuchCheckpointGroup, name))
+	case r.Method == http.MethodDelete && name == "":
+		s.ckGroupEnd(e)
+		w.WriteHeader(http.StatusNoContent)
+	case r.Method == http.MethodDelete:
+		g := e.st
+		g.mu.Lock()
+		if c := g.cons[k]; c.state == ckgWaiting {
+			g.give(k)
+			c.state = ckgGone
+		}
+		g.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	case r.Method != http.MethodGet:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown checkpoint operation or method")
+	case name == "":
+		writeSyncJSON(w, http.StatusOK, e.describe())
+	default:
+		srv.ckGroupStream(w, r, e, k)
+	}
+}
+
+// ckGroupStream sends a consumer its file, or the range of it that is asked for.
+func (srv *Server) ckGroupStream(w http.ResponseWriter, r *http.Request, e *ckGroupEntry, k int) {
+	s, g := srv.store, e.st
+	c := g.cons[k]
+	rng, status := byteRange{start: 0, end: c.size - 1}, http.StatusOK
+	if x := r.Header.Get("Range"); x != "" {
+		parsed, present, satisfiable := parseRangeSpec(x, c.size)
+		if present && !satisfiable {
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", c.size))
+			writeSyncError(w, http.StatusRequestedRangeNotSatisfiable, "InvalidRange", "the requested range is not satisfiable")
+			return
+		}
+		if present {
+			rng, status = parsed, http.StatusPartialContent
+		}
+	}
+	s.ckGroups.mu.Lock()
+	g.mu.Lock()
+	busy := c.state == ckgReadingOut
+	if !busy {
+		c.state = ckgReadingOut
+		e.active++
+	}
+	g.mu.Unlock()
+	s.ckGroups.mu.Unlock()
+	if busy {
+		writeVolumeError(w, fmt.Errorf("%w: consumer %s is being read", errVolumeBusy, c.name))
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", "application/octet-stream")
+	h.Set("Content-Length", strconv.FormatInt(rng.end-rng.start+1, 10))
+	h.Set("X-Zeros3-Generation", strconv.FormatUint(e.rd.root.Gen, 10))
+	h.Set("X-Zeros3-Commitment", hex.EncodeToString(e.rd.root.commit[:]))
+	if status == http.StatusPartialContent {
+		h.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", rng.start, rng.end, c.size))
+	}
+	w.WriteHeader(status)
+	var err error
+	if rng.end >= rng.start {
+		err = g.serve(r.Context(), k, &ckLimit{w: w, n: rng.end - rng.start + 1}, rng.start)
+	}
+	if errors.Is(err, errCKLimit) {
+		err = nil
+	}
+	s.ckGroups.mu.Lock()
+	g.mu.Lock()
+	if c.state = ckgDone; err != nil || rng.end != c.size-1 {
+		c.state = ckgGone
+		g.give(k) // what is left of its demand
+	}
+	e.active--
+	e.idle = time.Now()
+	g.mu.Unlock()
+	if !e.ended {
+		e.timer.Reset(e.wait)
+	}
+	s.ckGroups.mu.Unlock()
+	if err != nil && r.Context().Err() == nil {
+		log.Printf("zeros3: consumer %s of group %s aborted mid-stream: %v", c.name, e.id, err)
+	}
+}
+
+var errCKLimit = errors.New("checkpoint: the range is written")
+
+// ckLimit passes on n bytes and then stops the writer that feeds it.
+type ckLimit struct {
+	w io.Writer
+	n int64
+}
+
+func (l *ckLimit) Write(p []byte) (int, error) {
+	if int64(len(p)) > l.n {
+		k, err := l.w.Write(p[:l.n])
+		l.n -= int64(k)
+		if err == nil {
+			err = errCKLimit
+		}
+		return k, err
+	}
+	k, err := l.w.Write(p)
+	l.n -= int64(k)
+	return k, err
+}
+
+// ---- the client ---------------------------------------------------------------
+
+// openCheckpointGroup asks a server for a group of the generation.
+func openCheckpointGroup(cfg syncClientConfig, id string, gen uint64, req *CheckpointGroupRequest) (d CheckpointGroup, err error) {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return d, err
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodPost, ckQuery(id, gen)+"&group=1", body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return d, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return d, nativeError(resp, b)
+	}
+	return d, json.NewDecoder(resp.Body).Decode(&d)
+}
+
+func ckGroupQuery(group, consumer string) string {
+	v := url.Values{"group": {group}}
+	if consumer != "" {
+		v.Set("consumer", consumer)
+	}
+	return zeros3CheckpointPath + "?" + v.Encode()
+}
+
+// fetchCheckpointConsumer writes a consumer's file to w from byte from on; it reports how many bytes it wrote.
+func fetchCheckpointConsumer(ctx context.Context, cfg syncClientConfig, group, consumer string, from int64, w io.Writer) (int64, error) {
+	var hdr map[string]string
+	if from > 0 {
+		hdr = map[string]string{"Range": fmt.Sprintf("bytes=%d-", from)}
+	}
+	resp, err := cfg.signAndDoStream(ctx, http.MethodGet, ckGroupQuery(group, consumer), nil, hdr)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return 0, nativeError(resp, b)
+	}
+	n, err := io.Copy(w, resp.Body)
+	if err == nil && n != resp.ContentLength {
+		err = io.ErrUnexpectedEOF
+	}
+	return n, err
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+// ckGroupFile reads a group request: {"consumers": [...], ...} or the list of consumers alone.
+func ckGroupFile(name string) (req CheckpointGroupRequest, err error) {
+	b, err := os.ReadFile(name)
+	if err != nil {
+		return req, err
+	}
+	if t := bytes.TrimSpace(b); len(t) > 0 && t[0] == '[' {
+		err = volJSON(b, &req.Consumers)
+	} else {
+		err = volJSON(b, &req)
+	}
+	return req, err
+}
+
+// ckGroupOut writes every consumer's file into the directory out as NAME.safetensors, all of them or none.
+func ckGroupOut(out string, names []string, write func(w map[string]io.Writer) error) (err error) {
+	if _, err := os.Lstat(out); err == nil {
+		return fmt.Errorf("checkpoint: %s exists", out)
+	}
+	stage, err := os.MkdirTemp(filepath.Dir(filepath.Clean(out)), ".zs3ck-group-*")
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err != nil {
+			os.RemoveAll(stage)
+		}
+	}()
+	w := map[string]io.Writer{}
+	var files []*os.File
+	defer func() {
+		for _, f := range files {
+			f.Close()
+		}
+	}()
+	for _, n := range names {
+		f, err := os.Create(filepath.Join(stage, n+".safetensors"))
+		if err != nil {
+			return err
+		}
+		files = append(files, f)
+		w[n] = bufio.NewWriterSize(f, 1<<20)
+	}
+	if err = write(w); err != nil {
+		return err
+	}
+	for i, f := range files {
+		if err = w[names[i]].(*bufio.Writer).Flush(); err == nil {
+			err = f.Sync()
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return os.Rename(stage, out)
+}
+
+// remoteCheckpointGroup makes a group on a server; with an output directory it also reads every consumer's file into it,
+// each over a request of its own.
+func remoteCheckpointGroup(cfg syncClientConfig, tree string, a checkpointArgs, w io.Writer) error {
+	req, err := ckGroupFile(a.group)
+	if err != nil {
+		return err
+	}
+	d, err := openCheckpointGroup(cfg, tree, a.gen, &req)
+	if err != nil || a.out == "" {
+		if err == nil {
+			err = ckShow(w, d)
+		}
+		return err
+	}
+	names := make([]string, len(d.Consumers))
+	for i, c := range d.Consumers {
+		names[i] = c.Name
+	}
+	err = ckGroupOut(a.out, names, func(out map[string]io.Writer) error {
+		errs := make([]error, len(names))
+		var wg sync.WaitGroup
+		for i, n := range names {
+			wg.Go(func() { errs[i] = fetchConsumer(cfg, d.Group, n, out[n]) })
+		}
+		wg.Wait()
+		return errors.Join(errs...)
+	})
+	if err == nil {
+		d, err = describeCheckpointGroup(cfg, d.Group)
+	}
+	if err != nil {
+		return err
+	}
+	return ckShow(w, d)
+}
+
+// fetchConsumer reads a consumer's file, going on from where an interrupted request stopped (three times at most).
+func fetchConsumer(cfg syncClientConfig, group, name string, w io.Writer) error {
+	at := int64(0)
+	var err error
+	for try := 0; try < 4; try++ {
+		var n int64
+		n, err = fetchCheckpointConsumer(context.Background(), cfg, group, name, at, w)
+		if at += n; err == nil {
+			return nil
+		}
+		var no *peerRefusal
+		if errors.As(err, &no) {
+			return err
+		}
+	}
+	return err
+}
+
+func describeCheckpointGroup(cfg syncClientConfig, group string) (d CheckpointGroup, err error) {
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, ckGroupQuery(group, ""), nil, nil)
+	if err != nil {
+		return d, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return d, nativeError(resp, b)
+	}
+	return d, json.NewDecoder(resp.Body).Decode(&d)
 }
 
 // =============================================================================
@@ -254213,7 +255377,7 @@ var ownerOps = map[string]bool{
 	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "GET " + zeros3PatchPath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
-	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
+	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true, "DELETE " + zeros3CheckpointPath: true,
 	"GET " + zeros3TablePrefix + "list": true, "GET " + zeros3TablePrefix + "show": true, "GET " + zeros3TablePrefix + "metadata": true, "GET " + zeros3TablePrefix + "files": true,
 	"GET " + zeros3TablePrefix + "check": true, "POST " + zeros3TablePrefix + "commit": true, "POST " + zeros3TablePrefix + "fork": true,
 }
