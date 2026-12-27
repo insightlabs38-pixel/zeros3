@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeLargestArrayImport2223
+=== RUN   TestBacklogNativeLargestArrayImport2223/0-0
+    regression_test.go:114: actual arm=0 rep=0 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=32980400 alloc=33002704 wall=165.02596ms
+=== RUN   TestBacklogNativeLargestArrayImport2223/0-1
+    regression_test.go:114: actual arm=1 rep=0 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=3766104 alloc=32911024 wall=116.943679ms
+=== RUN   TestBacklogNativeLargestArrayImport2223/1-1
+    regression_test.go:114: actual arm=1 rep=1 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=6059040 alloc=33699080 wall=110.486576ms
+=== RUN   TestBacklogNativeLargestArrayImport2223/1-0
+    regression_test.go:114: actual arm=0 rep=1 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=32359112 alloc=32949448 wall=88.261461ms
+=== RUN   TestBacklogNativeLargestArrayImport2223/2-0
+    regression_test.go:114: actual arm=0 rep=2 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=32374424 alloc=32685656 wall=126.675759ms
+=== RUN   TestBacklogNativeLargestArrayImport2223/2-1
+    regression_test.go:114: actual arm=1 rep=2 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=6141656 alloc=33695768 wall=109.934391ms
+--- PASS: TestBacklogNativeLargestArrayImport2223 (3.27s)
+    --- PASS: TestBacklogNativeLargestArrayImport2223/0-0 (0.39s)
+    --- PASS: TestBacklogNativeLargestArrayImport2223/0-1 (1.57s)
+    --- PASS: TestBacklogNativeLargestArrayImport2223/1-1 (0.34s)
+    --- PASS: TestBacklogNativeLargestArrayImport2223/1-0 (0.30s)
+    --- PASS: TestBacklogNativeLargestArrayImport2223/2-0 (0.34s)
+    --- PASS: TestBacklogNativeLargestArrayImport2223/2-1 (0.33s)
+=== RUN   TestBacklogNativeLargestArrayImportMixed2223
+=== RUN   TestBacklogNativeLargestArrayImportMixed2223/rep=0-arm=0
+    regression_test.go:226: actual arm=0 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=9476584 alloc=38979360 wall=190.770592ms
+=== RUN   TestBacklogNativeLargestArrayImportMixed2223/rep=0-arm=1
+    regression_test.go:226: actual arm=1 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=9898848 alloc=41525368 wall=177.001413ms
+--- PASS: TestBacklogNativeLargestArrayImportMixed2223 (5.13s)
+    --- PASS: TestBacklogNativeLargestArrayImportMixed2223/rep=0-arm=0 (2.63s)
+    --- PASS: TestBacklogNativeLargestArrayImportMixed2223/rep=0-arm=1 (2.49s)
+=== RUN   TestBacklogNativeLargestArrayImportReader2223
+--- PASS: TestBacklogNativeLargestArrayImportReader2223 (0.00s)
+PASS
