@@ -226213,6 +226213,17 @@ func (s *Store) DatasetChanges(ctx context.Context, q DatasetQuery, w io.Writer,
 	if err != nil {
 		return err
 	}
+	// Without a selection two catalogs are compared by their nodes, and only the files that differ are listed (section 16zj5).
+	if fast, err := s.dsFeedFast(ctx, q, where); err != nil || fast != nil {
+		if err != nil {
+			return err
+		}
+		defer fast.close()
+		if release != nil {
+			release()
+		}
+		return fast.write(s, ctx, w)
+	}
 	to, err := s.datasetAt(q.Series, q.Generation, q.Member)
 	if err != nil {
 		return err
@@ -226251,6 +226262,11 @@ func (s *Store) DatasetChanges(ctx context.Context, q DatasetQuery, w io.Writer,
 	if err != nil {
 		return err
 	}
+	return dsWriteFeed(w, &h, l, same)
+}
+
+// dsWriteFeed writes the head, a line a change, and the end.
+func dsWriteFeed(w io.Writer, h *DatasetHead, l []dsChange, same int) error {
 	end := DatasetEnd{End: true, Lines: len(l), Unchanged: same}
 	schemas := map[string]*dsType{}
 	for i := range l {
@@ -226280,7 +226296,7 @@ func (s *Store) DatasetChanges(ctx context.Context, q DatasetQuery, w io.Writer,
 	}
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(&h); err != nil {
+	if err := enc.Encode(h); err != nil {
 		return err
 	}
 	for i := range l {
@@ -238316,11 +238332,11 @@ func (s *Store) CaptureAt(series string, gen uint64, check bool) (*CaptureResult
 func (s *Store) captureHas(m *CaptureMember) error {
 	var have [32]byte
 	if m.Kind == "snapshot" {
-		_, frame, err := s.readSnapshotFrame(m.ID)
+		sum, err := s.snapshotCommitment(m.ID)
 		if err != nil {
 			return err
 		}
-		have = sha256.Sum256(frame)
+		have = sum
 	} else {
 		r, err := s.typedRoot(m.rootKind(), m.ID, m.Generation)
 		if err != nil {
@@ -238862,6 +238878,7 @@ func (s *Store) captureSnapshot(m *CaptureMember, c *captureCut, i int) error {
 		return err
 	}
 	sum := sha256.Sum256(frame)
+	s.snapNoteCommitment(d.SnapshotID, sum)
 	m.ID, m.Commitment, m.Made = d.SnapshotID, hex.EncodeToString(sum[:]), true
 	m.Files, m.Bytes = int64(len(entries)), summarizeSnapshot(d).LogicalBytes
 	return nil
@@ -241989,6 +242006,7 @@ func (s *Store) captureStore(m *CaptureMember, rows []snapshotEntryV1) error {
 		return err
 	}
 	sum := sha256.Sum256(frame)
+	s.snapNoteCommitment(d.SnapshotID, sum)
 	m.ID, m.Commitment, m.Made = d.SnapshotID, hex.EncodeToString(sum[:]), true
 	m.Files, m.Bytes = int64(len(rows)), summarizeSnapshot(d).LogicalBytes
 	return nil

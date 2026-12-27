@@ -2831,3 +2831,146 @@ func runCorpus(args []string) {
 		volPrint(res)
 	}
 }
+
+// ---- feeds of datasets by catalogs (section 16ze3) ------------------------------------------
+
+// dsFast is a feed between two versions whose snapshots are catalogs: only the rows that differ are read.
+type dsFast struct {
+	q        DatasetQuery
+	h        DatasetHead
+	old, now []dsFile
+	toFiles  int
+	unpin    []func()
+}
+
+func (f *dsFast) close() {
+	for _, u := range f.unpin {
+		u()
+	}
+}
+
+// dsFeedSlow makes every feed list both versions, for tests that compare the two ways.
+var dsFeedSlow = false
+
+// dsFeedFast returns nil if the feed needs both lists: a selection, no base, or a snapshot that is no catalog.
+func (s *Store) dsFeedFast(ctx context.Context, q DatasetQuery, where []dsWhere) (*dsFast, error) {
+	if dsFeedSlow || len(where) > 0 || q.Since == "none" {
+		return nil, nil
+	}
+	to, err := s.datasetAtLight(q.Series, q.Generation, q.Member)
+	if err != nil {
+		return nil, err
+	}
+	series, gen, err := q.base(to.m.Name)
+	if err != nil {
+		return nil, err
+	}
+	from, err := s.datasetAtLight(series, gen, to.m.Name)
+	if err != nil {
+		return nil, err
+	}
+	f := &dsFast{q: q, unpin: []func(){s.snapPin(from.m.ID), s.snapPin(to.m.ID)}}
+	ok := false
+	defer func() {
+		if !ok {
+			f.close()
+		}
+	}()
+	if q.Commitment != "" && q.Commitment != from.c.Commitment {
+		return nil, fmt.Errorf("%w: dataset: %s is there with commitment %s, not %s: it has another history", errVolumeConflict, from.name, from.c.Commitment, q.Commitment)
+	}
+	a, err := s.snapCatalogAt(from.m.ID)
+	if err != nil {
+		return nil, err
+	}
+	b, err := s.snapCatalogAt(to.m.ID)
+	if err != nil {
+		return nil, err
+	}
+	pre := to.m.listPrefix()
+	if a == nil || b == nil || a.bucket != b.bucket || a.prefix != to.m.Prefix || b.prefix != to.m.Prefix || from.m.Prefix != to.m.Prefix || from.m.Bucket != to.m.Bucket || a.bucket != to.m.Bucket {
+		return nil, nil
+	}
+	rows, err := s.snapCatalogDiff(a, b, pre) // a catalog of prefix x holds the keys below x/
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		if r.was != nil {
+			f.old = append(f.old, dsFile{path: r.was.Key[len(pre):], e: r.was, part: dsParts(r.was.Key[len(pre):])})
+		}
+		if r.now != nil {
+			f.now = append(f.now, dsFile{path: r.now.Key[len(pre):], e: r.now, part: dsParts(r.now.Key[len(pre):])})
+		}
+	}
+	f.h = DatasetHead{Format: datasetFormat, Version: 1, Name: to.c.Name, Member: to.m.Name, Bucket: to.m.Bucket, Prefix: pre, Where: q.Where, Schemas: []DatasetSchema{}}
+	f.h.From = &DatasetSide{Capture: from.name, Commitment: from.c.Commitment, Created: from.c.Created, Files: int(a.objects), Bytes: a.bytes}
+	f.h.To = DatasetSide{Capture: to.name, Commitment: to.c.Commitment, Created: to.c.Created, Files: int(b.objects), Bytes: b.bytes}
+	f.toFiles, ok = int(b.objects), true
+	return f, nil
+}
+
+func (f *dsFast) write(s *Store, ctx context.Context, w io.Writer) error {
+	l, _, err := s.dsCompare(ctx, f.old, f.now, true)
+	if err != nil {
+		return err
+	}
+	same := f.toFiles
+	for i := range l {
+		if l[i].now != nil {
+			same--
+		}
+	}
+	return dsWriteFeed(w, &f.h, l, same)
+}
+
+// ---- commitments of catalogs ------------------------------------------------------------------
+
+// A snapshot's commitment is the SHA-256 of its descriptor, the portable form. Of a catalog that is a function of its root, which
+// names the snapshot and commits to the rows (section 16zm), so the pair can be remembered: a capture that holds a catalog is then
+// proven by its root, not by its rows made into a descriptor again.
+var snapFrameSums = struct {
+	sync.Mutex
+	m map[[32]byte][32]byte
+}{m: map[[32]byte][32]byte{}}
+
+const snapFrameSumsMax = 1 << 14
+
+// snapNoteCommitment remembers the commitment of a snapshot that was just published.
+func (s *Store) snapNoteCommitment(id string, sum [32]byte) {
+	if c, err := s.snapCatalogAt(id); err == nil && c != nil {
+		snapFrameSums.Lock()
+		if len(snapFrameSums.m) >= snapFrameSumsMax {
+			clear(snapFrameSums.m)
+		}
+		snapFrameSums.m[c.commit] = sum
+		snapFrameSums.Unlock()
+	}
+}
+
+// snapshotCommitment is the SHA-256 of a snapshot's descriptor.
+func (s *Store) snapshotCommitment(id string) ([32]byte, error) {
+	c, err := s.snapCatalogAt(id)
+	if err == nil && c != nil {
+		snapFrameSums.Lock()
+		sum, ok := snapFrameSums.m[c.commit]
+		snapFrameSums.Unlock()
+		if ok {
+			return sum, nil
+		}
+	}
+	_, frame, err := s.readSnapshotFrame(id)
+	if err != nil {
+		return [32]byte{}, err
+	}
+	sum := sha256.Sum256(frame)
+	if c != nil {
+		snapFrameSums.Lock()
+		if len(snapFrameSums.m) >= snapFrameSumsMax {
+			clear(snapFrameSums.m)
+		}
+		snapFrameSums.m[c.commit] = sum
+		snapFrameSums.Unlock()
+	}
+	return sum, nil
+}

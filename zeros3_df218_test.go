@@ -411,3 +411,66 @@ func df218Set(t testing.TB, s *Store, bucket, prefix string, was, now map[string
 		}
 	}
 }
+
+// TestDF218Feeds: a feed of two catalogs, made from the rows that differ, is the feed of both lists, byte for byte.
+func TestDF218Feeds(t *testing.T) {
+	defer func() { dsFeedSlow = false }()
+	ctx := context.Background()
+	for seed := range uint64(4) {
+		r := rand.New(rand.NewPCG(seed, 2181))
+		s := df163Open(t, t.TempDir())
+		mustOK(t, s.CreateBucket("lake"))
+		now := map[string][]byte{}
+		for i := range 60 + r.IntN(200) {
+			now[fmt.Sprintf("dt=%d/r=%c/%04d.parquet", i%7, 'a'+r.IntN(3), i)] = df214File(r, 5, df214Long("n", 1, 2))
+		}
+		was := map[string][]byte{}
+		series := ""
+		var gens []uint64
+		fast := 0
+		for v := 1; v <= 8; v++ {
+			df218Set(t, s, "lake", "x/", was, now)
+			c := df214Take(t, s, series, "lake", "x/")
+			series = c.Series
+			gens = append(gens, c.Generation)
+			for _, since := range gens[:len(gens)-1] {
+				q := DatasetQuery{Series: series, Generation: c.Generation, Since: fmt.Sprint(since)}
+				var a, b bytes.Buffer
+				dsFeedSlow = false
+				x, err := s.dsFeedFast(ctx, q, nil)
+				mustOK(t, err)
+				if x != nil {
+					fast++
+					x.close()
+				}
+				mustOK(t, s.DatasetChanges(ctx, q, &a, nil))
+				dsFeedSlow = true
+				mustOK(t, s.DatasetChanges(ctx, q, &b, nil))
+				if !bytes.Equal(a.Bytes(), b.Bytes()) {
+					t.Fatalf("seed %d: %d since %d: the feeds differ:\n%s\n%s", seed, c.Generation, since, a.Bytes(), b.Bytes())
+				}
+			}
+			was, now = now, maps.Clone(now)
+			keys := slices.Sorted(maps.Keys(now))
+			for range 1 + r.IntN(6) {
+				k := keys[r.IntN(len(keys))]
+				switch r.IntN(5) {
+				case 0:
+					delete(now, k)
+				case 1:
+					now[k] = df214File(r, 7, df214Long("n", 1, 9))
+				case 2: // renamed
+					now[strings.Replace(k, ".parquet", "-moved.parquet", 1)] = now[k]
+					delete(now, k)
+				case 3:
+					now[k] = slices.Clone(now[k]) // stored again
+				default:
+					now[fmt.Sprintf("dt=9/r=z/%d.parquet", r.IntN(1000))] = df214File(r, 3, df214Long("n", 1, 2))
+				}
+			}
+		}
+		if fast == 0 {
+			t.Fatalf("seed %d: no feed was made from catalogs", seed)
+		}
+	}
+}
