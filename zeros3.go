@@ -238462,8 +238462,9 @@ const (
 	stateMaxExp        = 1000 // of a decimal value; beyond it a value is not a number here
 )
 
-// stateBlockBytes is the size at which a run's block ends: what a point lookup reads at least (a lab varies it).
-var stateBlockBytes = 32 << 10
+// stateBlockBytes is the size at which a run's block ends: what a point lookup reads at least. 8 KiB read half the bytes of
+// 32 KiB for 50 keys (DF225 raw/lab.txt) for 0.4-0.8% more state; a lab varies it.
+var stateBlockBytes = 8 << 10
 
 var (
 	errStateConflict = errors.New("stream state: another build was committed first")
