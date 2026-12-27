@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeConsumerShardCompose2250
+    regression_test.go:287: actual narrow stock_json=56066 adaptive_json=5755 compose_shards=4 full_state=39167 literal_state=543 stock_cas=2723703/39167 adaptive_cas=2723703/39167 exact state/progress
+    regression_test.go:287: actual broad stock_json=3766294 adaptive_json=1912209 compose_shards=256 full_state=2741170 literal_state=698535 stock_cas=2741170/2741170 adaptive_cas=2741170/2741170 exact state/progress
+--- PASS: TestBacklogNativeConsumerShardCompose2250 (3.32s)
+PASS
