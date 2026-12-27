@@ -103,132 +103,133 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      721    Content-defined chunking (CDC)
-//     1510    Content-addressed chunk storage (CAS)
-//     3706    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13296    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14621    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15831    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17665    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18963    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21117    Code records: machine code by the fields of its instructions (DF193)
-//    24525    Small-object segments (inline manifests, store level 11)
-//    26277    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27107    Manifests (immutable, JSON)
-//    28069    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29642    Visibility journal (append-only, checksummed)
-//    32238    Store: format, namespace, and object CRUD
-//    33231    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36161    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37701    Folded journal history: runs of what a range still means (DF144)
-//    42031    Version history/restore, history pruning, ListObjectsV2
-//    42876    SigV4 authentication (header and presigned-URL)
-//    44161    Request payload checksums and S3-shaped XML error/response types
-//    44895    HTTP routing and S3 operation handlers
-//    46103    Conditional operations (PUT/GET/HEAD preconditions)
-//    46327    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47505    Durable operation receipts (DF146)
-//    49807    CopyObject
-//    50132    Multipart upload
-//    52277    Stats and reachability scanning
-//    58371    Verify
-//    59255    Store locking and safe offline GC
-//    59605    Offline compaction (`zeros3 compact`)
-//    61402    Pack reclamation and repacking (`zeros3 repack`)
-//    64199    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64659    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70619    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71571    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72523    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73795    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80123    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83815    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85106    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85754    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86767    Delta sync client, credentials, and parallel transfer
-//    91710    Bulk logical-chunk transport (v2)
-//    92660    Recursive directory sync
-//    93625    Remote replication (`zeros3 replicate`)
-//    95007    Peer-assisted corruption repair (`zeros3 repair`)
-//    95993    Namespace (prefix/bucket) replication
-//    98925    Copy-on-write namespace fork (`zeros3 fork`)
-//    99133    Snapshots and restore
-//   101961    Structural diff and inspect (introspection)
-//   102529    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103300    Bundles read in place, tar streams, online export (DF151)
-//   104860    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108351    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111389    Portable snapshot bundles (`zeros3 bundle`)
-//   113407    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114292    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134537    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135411    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150301    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159426    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160634    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161749    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162972    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163305    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164876    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   166113    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167568    Verified decoded-window cache (B9)
-//   170341    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171686    Windowed and estimated similarity deltas (extracted dcore)
-//   174375    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182566    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188838    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191618    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193714    Metadata mended in place, and kept beside a store without domains (DF201)
-//   195178    Recovery files: redundancy for archives and other kept files (DF201)
-//   195665    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196812    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   202257    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   204804    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   206269    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   212382    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   214520    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   216456    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   219361    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   221173    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   222290    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   225402    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   228838    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   230872    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   232947    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   235948    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   238253    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   240367    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   241636    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   244138    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   245466    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   247644    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   250584    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   253783    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   255896    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   259004    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   260074    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   262401    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   264289    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   265526    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   267954    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   269239    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   270481    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   272133    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   272958    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   273754    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   275339    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   280262    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   281340    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   282854    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   283103    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   284238    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   286556    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   288587    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   290327    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   292460    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   299503    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   304239    CLI dispatch, HTTP server/startup, and main
-//   324991    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      722    Content-defined chunking (CDC)
+//     1511    Content-addressed chunk storage (CAS)
+//     3707    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13297    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14622    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15832    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17666    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18964    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21118    Code records: machine code by the fields of its instructions (DF193)
+//    24526    Small-object segments (inline manifests, store level 11)
+//    26278    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27108    Manifests (immutable, JSON)
+//    28070    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29643    Visibility journal (append-only, checksummed)
+//    32239    Store: format, namespace, and object CRUD
+//    33232    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36162    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37702    Folded journal history: runs of what a range still means (DF144)
+//    42032    Version history/restore, history pruning, ListObjectsV2
+//    42877    SigV4 authentication (header and presigned-URL)
+//    44162    Request payload checksums and S3-shaped XML error/response types
+//    44896    HTTP routing and S3 operation handlers
+//    46104    Conditional operations (PUT/GET/HEAD preconditions)
+//    46328    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47506    Durable operation receipts (DF146)
+//    49808    CopyObject
+//    50133    Multipart upload
+//    52278    Stats and reachability scanning
+//    58372    Verify
+//    59256    Store locking and safe offline GC
+//    59606    Offline compaction (`zeros3 compact`)
+//    61403    Pack reclamation and repacking (`zeros3 repack`)
+//    64200    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64660    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70620    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71572    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72524    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73796    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83816    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85107    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85755    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86768    Delta sync client, credentials, and parallel transfer
+//    91711    Bulk logical-chunk transport (v2)
+//    92661    Recursive directory sync
+//    93626    Remote replication (`zeros3 replicate`)
+//    95008    Peer-assisted corruption repair (`zeros3 repair`)
+//    95994    Namespace (prefix/bucket) replication
+//    98926    Copy-on-write namespace fork (`zeros3 fork`)
+//    99134    Snapshots and restore
+//   101962    Structural diff and inspect (introspection)
+//   102530    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103301    Bundles read in place, tar streams, online export (DF151)
+//   104861    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108352    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111390    Portable snapshot bundles (`zeros3 bundle`)
+//   113408    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114293    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134538    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135412    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150302    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159427    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160635    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161750    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162973    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163306    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164877    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   166114    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167569    Verified decoded-window cache (B9)
+//   170342    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171687    Windowed and estimated similarity deltas (extracted dcore)
+//   174376    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182567    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188839    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191619    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193715    Metadata mended in place, and kept beside a store without domains (DF201)
+//   195179    Recovery files: redundancy for archives and other kept files (DF201)
+//   195666    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196813    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   202258    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204805    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   206270    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   212383    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   214521    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   216457    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   219362    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   221174    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   222291    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   225403    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   228839    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   230873    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   232948    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   235949    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   238475    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   239384    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   241498    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   242767    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   245269    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   246597    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   248775    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   251715    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   254914    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   257027    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   260135    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   261205    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   263532    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   265420    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   266657    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   269085    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   270370    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   271612    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   273264    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   274089    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   274885    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   276470    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   281393    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   282471    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   283985    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   284234    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   285369    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   287687    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   289718    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   291458    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   293591    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   300634    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   305370    CLI dispatch, HTTP server/startup, and main
+//   326122    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -157508,7 +157509,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ac420ca6279f849d9380d6e44740313e47d2bc7116ff11f42502fd829c10ed67"
+const rgProducerSource = "e3f7432dfd9ae71800761d3ad821609a610e8566e5e1d2b1427a504f7fbc3fb3"
 
 // END rgProducerSource
 
@@ -236758,7 +236759,7 @@ type StreamStats struct {
 	Unindexed    int64 `json:"unindexed_bytes"` // scanned without an index
 	Records      int64 `json:"records"`
 	ProofBytes   int64 `json:"proof_bytes,omitempty"` // of segments, read to prove a place (DF226)
-	Bytes        int64 `json:"bytes"` // written out
+	Bytes        int64 `json:"bytes"`                 // written out
 	Start        int64 `json:"start"`
 	End          int64 `json:"end"`
 }
@@ -236772,7 +236773,7 @@ type streamClient struct {
 
 	ranges  bool // the server takes many ranges in one request
 	wire    string
-	rtt     time.Duration // of the last catalog read
+	rtt     time.Duration    // of the last catalog read
 	now     func() time.Time // holds expire by it (nil: the clock)
 	deflate atomic.Bool
 
@@ -237398,6 +237399,7 @@ type StreamQuery struct {
 	Until    int64
 	Every    int64
 	Progress func(StreamPoint) error
+	check    *streamCheck // the receipt that the read proves on its way to After
 	reach    StreamPoint
 	pending  StreamPoint
 	told     int64
@@ -237530,6 +237532,9 @@ func (c *streamClient) readFrom(ctx context.Context, w io.Writer, q *StreamQuery
 			}
 		}
 	}, c.fetch, func(p streamPiece) error {
+		if q.check != nil && !q.check.done && p.base > q.check.proof.Base {
+			return q.check.missing(cat)
+		}
 		if err := c.emit(out, p, q); err != nil {
 			return err
 		}
@@ -237543,7 +237548,10 @@ func (c *streamClient) readFrom(ctx context.Context, w io.Writer, q *StreamQuery
 		return nil
 	})
 	cancel()
-	return cmp.Or(err, <-planned, out.Flush())
+	if err = cmp.Or(err, <-planned); err == nil && q.check != nil && !q.check.done {
+		err = q.check.missing(cat)
+	}
+	return cmp.Or(err, out.Flush())
 }
 
 // plan sends the pieces a query needs, in order: those of the closed segments, then those of the open one.
@@ -237566,7 +237574,7 @@ func (c *streamClient) plan(ctx context.Context, cat *streamCatalog, pin *stream
 			if q.After != nil && s.Base+s.Size <= *q.After || q.Until > 0 && s.Base >= q.Until {
 				continue
 			}
-			if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) {
+			if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) && !q.check.in(s.Base) {
 				continue
 			}
 			if !yield(s) {
@@ -237596,11 +237604,19 @@ func (c *streamClient) pieces(cat *streamCatalog, base int64, blocks []streamBlo
 	for _, s := range q.Series {
 		want = append(want, streamHash([]byte(s)))
 	}
+	lo := int64(-1)
+	if q.After != nil {
+		lo = *q.After
+	}
+	if q.check.in(base) {
+		lo = base + q.check.proof.Covered
+	}
 	for i, k := range blocks {
-		if q.After != nil && base+k.off+k.size <= *q.After || q.Until > 0 && base+k.off >= q.Until {
+		if base+k.off+k.size <= lo || q.Until > 0 && base+k.off >= q.Until {
 			continue
 		}
-		if q.selects() && !(q.spans(k.spans) && (k.any || want == nil || slices.ContainsFunc(want, k.set.has))) {
+		proof := q.After != nil && base+k.off < *q.After // read for the proof alone, whatever is selected
+		if !proof && q.selects() && !(q.spans(k.spans) && (k.any || want == nil || slices.ContainsFunc(want, k.set.has))) {
 			continue
 		}
 		if n := len(out) - 1; n >= 0 {
@@ -237636,7 +237652,15 @@ func (c *streamClient) segmentPieces(ctx context.Context, cat *streamCatalog, s 
 	blocks, _, done, link, _, err := streamFrames(idx, cat.chain(s.Base), -1)
 	if err != nil || done != s.Size || hex.EncodeToString(link[:]) != s.Index {
 		c.warn(q, s.Base)
+		if q.check.in(s.Base) {
+			q.check.chain = true
+		}
 		return []streamPiece{{cat: cat, base: s.Base, size: s.Size, whole: &s}}, nil
+	}
+	if q.check.in(s.Base) {
+		if err := q.check.frames(cat, blocks, done); err != nil {
+			return nil, err
+		}
 	}
 	return c.pieces(cat, s.Base, blocks, q), nil
 }
@@ -237679,9 +237703,19 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 		err = errStreamIndex
 	}
 	lost := err != nil
+	if !lost && q.check.in(base) && done < q.check.proof.Covered {
+		lost = true // the index is shorter than what the receipt proves by it: read and index all of it
+	}
 	if lost { // all of it is read, and a pin proven by an index made again
 		c.warn(q, base)
 		blocks, done, link = nil, 0, cat.chain(base)
+		if q.check.in(base) {
+			q.check.chain = true
+		}
+	} else if q.check.in(base) {
+		if err := q.check.frames(cat, blocks, done); err != nil {
+			return nil, false, err
+		}
 	}
 	stop := int64(-1) // relative to base
 	if pin != nil {
@@ -237736,6 +237770,9 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 	if pin == nil && q.Until > 0 && q.Until > base+done+int64(len(rest.data)) {
 		return nil, false, fmt.Errorf("%w: segment %d ends before %d", errStreamAhead, base, q.Until)
 	}
+	if q.check.in(base) && *q.After > base+done+int64(len(rest.data)) {
+		return nil, false, fmt.Errorf("%w: it ends at %d, the receipt is at %d", errStreamAhead, base+done+int64(len(rest.data)), *q.After)
+	}
 	if pin == nil {
 		s := sha256.Sum256(rest.data)
 		q.reach = StreamPoint{Offset: base + done + int64(len(rest.data)), Proof: StreamProof{base, done, hex.EncodeToString(link[:]), hex.EncodeToString(s[:])}}
@@ -237772,11 +237809,19 @@ func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 	// cut is where in data a read from a place begins (DF226): the place is the start of a line, and the mark there
 	// is read from the lines before it.
 	cut := func(data []byte, off int64, m streamMark) ([]byte, streamMark, error) {
+		if q.check.in(p.base) && !q.check.done {
+			if err := q.check.bytes(cat, off, data); err != nil {
+				return nil, m, err
+			}
+		}
 		if q.After == nil || *q.After <= p.base+off {
 			return data, m, nil
 		}
 		n := *q.After - p.base - off
-		if n > int64(len(data)) || data[n-1] != '\n' {
+		if n >= int64(len(data)) { // all before the place: read for the proof
+			return nil, m, nil
+		}
+		if data[n-1] != '\n' {
 			return nil, m, fmt.Errorf("%w: %d", errStreamNoLine, *q.After)
 		}
 		return data[n:], streamMarkAt(cat.parser, data[:n], m), nil
@@ -237942,10 +237987,10 @@ func (c *streamClient) unpin(ctx context.Context, name string) error {
 
 // StreamRetention is what a retention step did, or would do.
 type StreamRetention struct {
-	Start    int64  `json:"start"`
-	Segments int    `json:"segments"`
-	Bytes    int64  `json:"bytes"`
-	HeldBy   string `json:"held_by,omitempty"` // a pin without which more would go
+	Start    int64    `json:"start"`
+	Segments int      `json:"segments"`
+	Bytes    int64    `json:"bytes"`
+	HeldBy   string   `json:"held_by,omitempty"`       // a pin without which more would go
 	Expired  []string `json:"expired_holds,omitempty"` // holds of consumers whose lease had ended, and that it ended (DF226)
 }
 
@@ -238424,6 +238469,915 @@ func runStream(args []string) {
 		fail(err)
 		fmt.Printf("released %q: %d holds\n", f.Arg(0), n)
 	}
+}
+
+// =============================================================================
+// 16zh2. Consumers of streams: places that are proven, kept and taken up again elsewhere (`zeros3 stream consume`, DF226)
+//
+// A consumer's place in a stream is an offset, the start of a line, and what proves the bytes before it: the segment
+// that holds the last of them, the link of that segment's index chain where whole frames end, and the SHA-256 of the
+// bytes after those. The chain begins from the stream's header, its id among it. So a receipt (StreamCursor) is
+// checked against any copy of the stream, on this server or on another one, restored from a capture, an archive or
+// a replica, before a byte is read after it:
+//
+//	start      the place is the start of what the copy keeps: nothing before it is there to compare
+//	row        the place ends a closed segment, and the copy's row for it has the same link
+//	index      the copy's index has the link where the frames end, and the bytes after them have the sum
+//	expired    retention has dropped bytes after the place: fail, go on from the start with the gap counted, or
+//	           read them from another copy (a fallback) and go on here
+//	ahead      the copy ends before the place: it lacks what the consumer has taken
+//	diverged   the copy has other bytes there: a different history under the same id
+//
+// Progress is acknowledged where index frames end (and at the end of what was read), after the lines before it were
+// written out: into a file, which is synced first and cut back on resumption to the length the receipt counts (each
+// line exactly once in that file), or to a writer (at least once: what came after the last acknowledgement comes
+// again). The receipt is kept in a file of the consumer's, replaced whole, and on the server as
+// PREFIX/consumers/NAME, which only moves forward (If-Match), so a second consumer of the same name is stopped.
+//
+// Holds. A consumer may keep what it has not taken from retention, for a lease it renews as it goes: a pin with no
+// bytes, named consumer/NAME/until/TIME, at the start of the segment it is in. An older program keeps it as any pin,
+// for good; this one lets retention drop what an expired hold kept, and the hold with it, in the same commit. Leases
+// are at most streamMaxHold; nothing else of a consumer can keep a byte.
+// =============================================================================
+
+const (
+	streamCursorVersion = 1
+	streamHoldPrefix    = "consumer/"
+	streamHoldUntil     = "/until/"
+	streamHoldTime      = "20060102T150405Z"
+	streamMaxHold       = 30 * 24 * time.Hour
+	streamMaxHolds      = 64
+	streamCursorEvery   = 4 << 20
+	streamCursorMax     = 64 << 10 // bytes of a receipt
+)
+
+var (
+	errStreamExpired  = errors.New("stream: retention has dropped what comes after this place")
+	errStreamAhead    = errors.New("stream: this copy ends before this place")
+	errStreamOther    = errors.New("stream: the receipt is of another stream")
+	errStreamDiverged = errors.New("stream: this copy has other bytes before this place")
+	errStreamNoLine   = errors.New("stream: no line begins at this offset")
+
+	streamEmptySum  = hex.EncodeToString(func() []byte { s := sha256.Sum256(nil); return s[:] }())
+	streamNameRule  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
+	errStreamCursor = errors.New("stream: not a receipt")
+)
+
+// StreamProof names the bytes before a place: in segment Base, the frames that cover Covered bytes and end with Link,
+// and the SHA-256 of the bytes from there to the place.
+type StreamProof struct {
+	Base    int64  `json:"base"`
+	Covered int64  `json:"covered"`
+	Link    string `json:"link"`
+	Rest    string `json:"rest"`
+}
+
+// StreamPoint is a place in a stream and its proof.
+type StreamPoint struct {
+	Offset  int64       `json:"offset"`
+	Proof   StreamProof `json:"proof"`
+	written int64       // what the read had written out when it got there
+}
+
+// StreamSelect is what a consumer reads by; its receipt holds it, and goes on only with the same.
+type StreamSelect struct {
+	From   *int64   `json:"from,omitempty"`
+	To     *int64   `json:"to,omitempty"`
+	Series []string `json:"series,omitempty"`
+}
+
+// StreamCursor is a consumer's receipt: where it is in which stream, and how what it has taken was delivered.
+type StreamCursor struct {
+	Version  int    `json:"zeros3_stream_cursor"`
+	Stream   string `json:"stream"`
+	Consumer string `json:"consumer,omitempty"`
+	StreamPoint
+	Select   *StreamSelect `json:"select,omitempty"`
+	Seq      int64         `json:"seq"`                 // acknowledgements so far
+	Output   int64         `json:"output_bytes"`        // written to the consumer's output in all
+	Gap      int64         `json:"gap_bytes,omitempty"` // of the stream passed over by resynchronization, in all
+	Delivery string        `json:"delivery"`            // "exactly-once-file" or "at-least-once"
+	Time     string        `json:"time"`
+}
+
+func parseStreamCursor(b []byte) (*StreamCursor, error) {
+	var c StreamCursor
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&c); err != nil {
+		return nil, fmt.Errorf("%w: %v", errStreamCursor, err)
+	}
+	if c.Version != streamCursorVersion {
+		return nil, fmt.Errorf("%w: version %d; this program reads %d", errStreamCursor, c.Version, streamCursorVersion)
+	}
+	p := c.Proof
+	if c.Stream == "" || c.Offset < 0 || p.Base < 0 || p.Covered < 0 || p.Base+p.Covered > c.Offset || c.Offset > 0 && (len(p.Link) != 64 || len(p.Rest) != 64) ||
+		c.Seq < 0 || c.Output < 0 || c.Gap < 0 || c.Consumer != "" && !streamNameRule.MatchString(c.Consumer) {
+		return nil, fmt.Errorf("%w: a field is out of range", errStreamCursor)
+	}
+	return &c, nil
+}
+
+// streamMarkAt is the mark after the lines of b, which begin with m.
+func streamMarkAt(p *streamParser, b []byte, m streamMark) streamMark {
+	for len(b) > 0 {
+		n := bytes.IndexByte(b, '\n') + 1
+		if n == 0 {
+			n = len(b)
+		}
+		if now, ok := p.line(bytes.TrimSuffix(b[:n], []byte("\n"))); ok {
+			now.series = bytes.Clone(now.series)
+			m = now
+		}
+		b = b[n:]
+	}
+	return m
+}
+
+// rowPoint is the place at the end of a closed segment, proven by its row.
+func (c *streamCatalog) rowPoint(at int64) (StreamPoint, bool) {
+	for _, s := range c.segs {
+		if s.Base+s.Size == at {
+			return StreamPoint{Offset: at, Proof: StreamProof{s.Base, s.Size, s.Index, streamEmptySum}}, true
+		}
+	}
+	return StreamPoint{}, false
+}
+
+// startPoint is the place at the start of what the catalog keeps.
+func (c *streamCatalog) startPoint() StreamPoint {
+	if c.start == 0 {
+		return StreamPoint{}
+	}
+	if pt, ok := c.rowPoint(c.start); ok {
+		return pt
+	}
+	link := c.chain(c.start)
+	return StreamPoint{Offset: c.start, Proof: StreamProof{c.start, 0, hex.EncodeToString(link[:]), streamEmptySum}}
+}
+
+// place checks where a read begins and ends, before anything is read, and sets the reach of a read that ends in
+// closed segments.
+func (q *StreamQuery) place(cat *streamCatalog) error {
+	if q.After == nil && q.Until == 0 {
+		return nil
+	}
+	if q.Pin != "" {
+		return errors.New("stream: a read from a place is not a read of a pin")
+	}
+	after := cat.start
+	if q.After != nil {
+		if after = *q.After; after < cat.start {
+			return fmt.Errorf("%w: it is at %d, the stream now begins at %d", errStreamExpired, after, cat.start)
+		}
+	}
+	if q.Until > 0 && q.Until <= cat.end {
+		pt, ok := cat.rowPoint(q.Until)
+		if !ok || q.Until < after || q.Until < cat.start {
+			return fmt.Errorf("stream: %d is no end of a closed segment after %d", q.Until, after)
+		}
+		q.reach = pt
+	}
+	return nil
+}
+
+// ---- proofs ----
+
+// streamCheck is a receipt that a read proves as it goes: the frames by the index it reads anyway (or by the bytes, where
+// the index does not reach), the bytes after them as they come, before any line after the place is written.
+type streamCheck struct {
+	proof StreamProof
+	at    int64
+	sum   hash.Hash
+	done  bool
+	chain bool // the frames are proven by the bytes
+}
+
+func newStreamCheck(cur *StreamCursor) *streamCheck {
+	return &streamCheck{proof: cur.Proof, at: cur.Offset, sum: sha256.New()}
+}
+
+func (k *streamCheck) in(base int64) bool { return k != nil && k.proof.Base == base }
+
+// frames checks the link where the receipt's frames end, by the segment's index.
+func (k *streamCheck) frames(cat *streamCatalog, blocks []streamBlock, done int64) error {
+	pr := k.proof
+	link := cat.chain(pr.Base)
+	if pr.Covered > 0 {
+		i := slices.IndexFunc(blocks, func(b streamBlock) bool { return b.frame && b.off+b.size == pr.Covered })
+		if i < 0 {
+			return fmt.Errorf("%w: no frame of segment %d ends at %d", errStreamDiverged, pr.Base, pr.Covered)
+		}
+		link = blocks[i].link
+	}
+	if hex.EncodeToString(link[:]) != pr.Link {
+		return fmt.Errorf("%w: segment %d, frames up to %d", errStreamDiverged, pr.Base, pr.Covered)
+	}
+	return k.end()
+}
+
+// end ends the check when nothing follows the frames.
+func (k *streamCheck) end() error {
+	if k.at != k.proof.Base+k.proof.Covered {
+		return nil
+	}
+	if k.proof.Rest != streamEmptySum {
+		return fmt.Errorf("%w: segment %d at %d", errStreamDiverged, k.proof.Base, k.at)
+	}
+	k.done = true
+	return nil
+}
+
+// bytes takes the bytes of the receipt's segment from off on, in order.
+func (k *streamCheck) bytes(cat *streamCatalog, off int64, data []byte) error {
+	pr := k.proof
+	if k.chain && off == 0 {
+		if int64(len(data)) < pr.Covered {
+			return k.missing(cat)
+		}
+		x := cat.indexer(cat.parser, pr.Base, cat.before(pr.Base))
+		x.add(data[:pr.Covered])
+		if x.done != pr.Covered || hex.EncodeToString(x.chain[:]) != pr.Link {
+			return fmt.Errorf("%w: segment %d, frames up to %d", errStreamDiverged, pr.Base, pr.Covered)
+		}
+		k.chain = false
+		if err := k.end(); err != nil || k.done {
+			return err
+		}
+	}
+	abs, lo := pr.Base+off, pr.Base+pr.Covered
+	if a, b := max(lo, abs), min(k.at, abs+int64(len(data))); a < b {
+		k.sum.Write(data[a-abs : b-abs])
+	}
+	if abs+int64(len(data)) >= k.at {
+		if hex.EncodeToString(k.sum.Sum(nil)) != pr.Rest {
+			return fmt.Errorf("%w: segment %d, bytes %d to %d", errStreamDiverged, pr.Base, pr.Covered, k.at-pr.Base)
+		}
+		k.done = true
+	}
+	return nil
+}
+
+// missing is the error of a read that did not get to the place in the receipt's segment.
+func (k *streamCheck) missing(cat *streamCatalog) error {
+	if k.proof.Base == cat.end {
+		return fmt.Errorf("%w: segment %d has fewer bytes than the receipt", errStreamAhead, k.proof.Base)
+	}
+	return fmt.Errorf("%w: segment %d does not reach %d", errStreamDiverged, k.proof.Base, k.at)
+}
+
+// prove checks a receipt against this copy of the stream, and says how (see the section's head). What the catalog cannot
+// settle is left to the read when check is not nil, which is set to the check that the read makes.
+func (c *streamClient) prove(ctx context.Context, cat *streamCatalog, cur *StreamCursor, check **streamCheck) (string, error) {
+	at, pr := cur.Offset, cur.Proof
+	switch {
+	case cur.Stream != cat.ID:
+		return "", fmt.Errorf("%w: it is of %s, this is %s", errStreamOther, cur.Stream, cat.ID)
+	case at < cat.start:
+		return "", fmt.Errorf("%w: the receipt is at %d, this copy begins at %d", errStreamExpired, at, cat.start)
+	case at == cat.start:
+		return "start", nil
+	}
+	if i := slices.IndexFunc(cat.segs, func(s streamSegment) bool { return s.Base == pr.Base }); i >= 0 {
+		s := cat.segs[i]
+		switch {
+		case at > s.Base+s.Size:
+			return "", fmt.Errorf("%w: segment %d was closed at %d bytes, the receipt counts %d", errStreamDiverged, s.Base, s.Size, at-s.Base)
+		case at == s.Base+s.Size && pr.Covered == s.Size:
+			if pr.Link != s.Index || pr.Rest != streamEmptySum {
+				return "", fmt.Errorf("%w: segment %d", errStreamDiverged, s.Base)
+			}
+			return "row", nil
+		}
+		if check != nil {
+			*check = newStreamCheck(cur)
+			return "read", nil
+		}
+		return c.proveBytes(ctx, cat, cur, false)
+	}
+	switch {
+	case pr.Base == cat.end && check != nil:
+		*check = newStreamCheck(cur)
+		return "read", nil
+	case pr.Base == cat.end:
+		return c.proveBytes(ctx, cat, cur, true)
+	case pr.Base > cat.end:
+		return "", fmt.Errorf("%w: it has closed segments up to %d, the receipt is in segment %d", errStreamAhead, cat.end, pr.Base)
+	}
+	return "", fmt.Errorf("%w: no segment begins at %d", errStreamDiverged, pr.Base)
+}
+
+// proveBytes compares the receipt with the segment's index, or with its bytes where the index does not reach, and with
+// the bytes after the frames.
+func (c *streamClient) proveBytes(ctx context.Context, cat *streamCatalog, cur *StreamCursor, open bool) (how string, err error) {
+	pr := cur.Proof
+	short := func(what string) (string, error) {
+		if open {
+			return "", fmt.Errorf("%w: segment %d has fewer bytes than the receipt (%s)", errStreamAhead, pr.Base, what)
+		}
+		return "", fmt.Errorf("%w: segment %d, %s", errStreamDiverged, pr.Base, what)
+	}
+	link, how := cat.chain(pr.Base), "index"
+	if pr.Covered > 0 {
+		idx, _, _, _, err := c.get(ctx, c.key("idx", pr.Base), 0, -1, &c.stats.IndexBytes)
+		if err != nil {
+			return "", err
+		}
+		_, _, done, l, _, ferr := streamFrames(idx, link, pr.Covered)
+		if ferr != nil || done < pr.Covered { // short, lost or damaged: the bytes are indexed again
+			b, err := c.bytes(ctx, pr.Base, 0, pr.Covered)
+			if err != nil {
+				return "", err
+			}
+			if int64(len(b)) < pr.Covered {
+				return short("indexed")
+			}
+			x := cat.indexer(cat.parser, pr.Base, cat.before(pr.Base))
+			x.add(b)
+			done, l, how = x.done, x.chain, "bytes"
+		}
+		if done != pr.Covered || hex.EncodeToString(l[:]) != pr.Link {
+			return "", fmt.Errorf("%w: segment %d, frames up to %d", errStreamDiverged, pr.Base, pr.Covered)
+		}
+	} else if pr.Link != hex.EncodeToString(link[:]) {
+		return "", fmt.Errorf("%w: segment %d belongs to another stream or rule", errStreamDiverged, pr.Base)
+	}
+	n := cur.Offset - pr.Base - pr.Covered
+	b, err := c.bytes(ctx, pr.Base, pr.Covered, n)
+	if err != nil {
+		return "", err
+	}
+	if int64(len(b)) < n {
+		return short("after the frames")
+	}
+	if s := sha256.Sum256(b); hex.EncodeToString(s[:]) != pr.Rest {
+		return "", fmt.Errorf("%w: segment %d, bytes %d to %d", errStreamDiverged, pr.Base, pr.Covered, cur.Offset-pr.Base)
+	}
+	return how, nil
+}
+
+// bytes reads n bytes of segment base from off, fewer where it ends.
+func (c *streamClient) bytes(ctx context.Context, base, off, n int64) ([]byte, error) {
+	var out []byte
+	for int64(len(out)) < n {
+		b, size, _, ok, err := c.get(ctx, c.key("log", base), off+int64(len(out)), min(n-int64(len(out)), 4<<20), &c.stats.ProofBytes)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			break
+		}
+		out = append(out, b...)
+		if off+int64(len(out)) >= size {
+			break
+		}
+	}
+	return out, nil
+}
+
+// ---- receipts kept by the server ----
+
+func (c *streamClient) cursorKey(name string) string { return c.prefix + "consumers/" + name }
+
+// cursorGet reads the server's receipt of a consumer; nil when there is none.
+func (c *streamClient) cursorGet(ctx context.Context, name string) (*StreamCursor, string, error) {
+	var n int64
+	b, _, etag, ok, err := c.get(ctx, c.cursorKey(name), 0, -1, &n)
+	if err != nil || !ok {
+		return nil, "", err
+	}
+	cur, err := parseStreamCursor(b)
+	if err != nil {
+		return nil, "", fmt.Errorf("%s: %w", c.cursorKey(name), err)
+	}
+	return cur, etag, nil
+}
+
+// cursorPut moves the server's receipt forward to cur. etag is the one it was read with ("": unknown, it is read).
+func (c *streamClient) cursorPut(ctx context.Context, cur *StreamCursor, etag string, known bool) (string, error) {
+	body := streamLine(cur)
+	for try := 0; ; try++ {
+		if !known {
+			have, tag, err := c.cursorGet(ctx, cur.Consumer)
+			if err != nil {
+				return "", err
+			}
+			if have != nil {
+				switch {
+				case have.Stream != cur.Stream:
+					return "", fmt.Errorf("%w: the server's receipt of %q is of stream %s", errStreamOther, cur.Consumer, have.Stream)
+				case have.Offset > cur.Offset || have.Offset == cur.Offset && have.Seq > cur.Seq:
+					return "", fmt.Errorf("%w: consumer %q is at %d on the server, ahead of %d: another one of that name goes on", errStreamConflict, cur.Consumer, have.Offset, cur.Offset)
+				}
+			}
+			etag, known = tag, true
+		}
+		h := map[string]string{"Content-Type": "application/json", "If-None-Match": "*"}
+		if etag != "" {
+			delete(h, "If-None-Match")
+			h["If-Match"] = etag
+		}
+		resp, data, err := c.cfg.signAndDo(ctx, http.MethodPut, syncObjectPath(c.cfg.Bucket, c.cursorKey(cur.Consumer)), body, h)
+		if err != nil {
+			return "", err
+		}
+		if resp.StatusCode == http.StatusOK {
+			return resp.Header.Get("Etag"), nil
+		}
+		if resp.StatusCode != http.StatusPreconditionFailed && resp.StatusCode != http.StatusConflict || try >= 4 {
+			return "", fmt.Errorf("stream: %s: %w", c.cursorKey(cur.Consumer), nativeError(resp, data))
+		}
+		known = false
+	}
+}
+
+// ---- holds ----
+
+func streamHoldName(name string, until time.Time) string {
+	return streamHoldPrefix + name + streamHoldUntil + until.UTC().Format(streamHoldTime)
+}
+
+// streamHold reads a hold's name: whose it is and until when. ok is false for any other pin.
+func streamHold(pin string) (name string, until time.Time, ok bool) {
+	rest, ok := strings.CutPrefix(pin, streamHoldPrefix)
+	if !ok {
+		return "", until, false
+	}
+	name, at, ok := strings.Cut(rest, streamHoldUntil)
+	if !ok || !streamNameRule.MatchString(name) {
+		return "", until, false
+	}
+	until, err := time.Parse(streamHoldTime, at)
+	return name, until, err == nil
+}
+
+func (c *streamClient) clock() time.Time {
+	if c.now != nil {
+		return c.now()
+	}
+	return time.Now()
+}
+
+// expired is whether pin is a hold whose lease has ended.
+func (c *streamClient) expired(p streamPin) bool {
+	_, until, ok := streamHold(p.Name)
+	return ok && !c.clock().Before(until)
+}
+
+// commitRows is commit with several rows, appended together.
+func (c *streamClient) commitRows(ctx context.Context, change func(*streamCatalog) ([]streamRow, error)) (*streamCatalog, error) {
+	for try := 0; ; try++ {
+		cat, err := c.catalog(ctx)
+		if err != nil {
+			return nil, err
+		}
+		rows, err := change(cat)
+		if err != nil || len(rows) == 0 {
+			return cat, err
+		}
+		var lines []byte
+		for _, r := range rows {
+			if err := cat.apply(r); err != nil {
+				return nil, fmt.Errorf("stream: this would not make a catalog: %w", err)
+			}
+			lines = append(lines, streamLine(r)...)
+		}
+		etag, err := c.extend(ctx, c.prefix+"catalog", cat.size, cat.etag, lines)
+		if err == nil {
+			cat.size, cat.etag = cat.size+int64(len(lines)), etag
+			return cat, nil
+		}
+		if !errors.Is(err, errStreamConflict) || try >= 10 {
+			return nil, err
+		}
+	}
+}
+
+// hold keeps the stream from base on for consumer name until the given time, in place of what it kept before. Nothing is
+// written when a hold of that start lasts at least until renew.
+func (c *streamClient) hold(ctx context.Context, name string, base int64, until, renew time.Time) (*streamPin, error) {
+	var kept *streamPin
+	_, err := c.commitRows(ctx, func(cat *streamCatalog) ([]streamRow, error) {
+		var rows []streamRow
+		start, holds := max(base, cat.start), 0
+		for _, p := range cat.pins {
+			n, at, ok := streamHold(p.Name)
+			if !ok {
+				continue
+			}
+			if holds++; n != name {
+				continue
+			}
+			if p.Start == start && !at.Before(renew) {
+				kept = &p
+				return nil, nil
+			}
+			rows, holds = append(rows, streamRow{Unpin: p.Name}), holds-1
+		}
+		if holds >= streamMaxHolds {
+			return nil, fmt.Errorf("stream: it has %d holds, the most it takes", holds)
+		}
+		p := streamPin{Name: streamHoldName(name, until), Start: start, End: start}
+		if cat.pin(p.Name) != nil {
+			p.Name = streamHoldName(name, until.Add(time.Second))
+		}
+		p.Digest = cat.digest(p)
+		kept = &p
+		return append(rows, streamRow{Pin: &p}), nil
+	})
+	return kept, err
+}
+
+// release ends what a consumer has on the server: its holds, and its receipt there.
+func (c *streamClient) release(ctx context.Context, name string) (holds int, err error) {
+	if err := c.writes(); err != nil {
+		return 0, err
+	}
+	if _, err = c.commitRows(ctx, func(cat *streamCatalog) (rows []streamRow, _ error) {
+		for _, p := range cat.pins {
+			if n, _, ok := streamHold(p.Name); ok && n == name {
+				rows = append(rows, streamRow{Unpin: p.Name})
+			}
+		}
+		holds = len(rows)
+		return rows, nil
+	}); err != nil {
+		return 0, err
+	}
+	resp, b, err := c.cfg.signAndDo(ctx, http.MethodDelete, syncObjectPath(c.cfg.Bucket, c.cursorKey(name)), nil, nil)
+	if err != nil {
+		return holds, err
+	}
+	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNotFound {
+		return holds, fmt.Errorf("stream: DELETE %s: %w", c.cursorKey(name), nativeError(resp, b))
+	}
+	return holds, nil
+}
+
+// StreamConsumer is what the server knows of one consumer.
+type StreamConsumer struct {
+	Name    string        `json:"name"`
+	Cursor  *StreamCursor `json:"receipt,omitempty"`
+	Lag     int64         `json:"lag_bytes"`      // from its place to the end of the stream
+	Hold    *int64        `json:"hold,omitempty"` // the offset its hold keeps the stream from
+	Until   string        `json:"until,omitempty"`
+	Expired bool          `json:"expired,omitempty"`
+	Behind  bool          `json:"behind_start,omitempty"` // retention dropped what it had not taken
+}
+
+// consumers lists the receipts and holds kept in the stream.
+func (c *streamClient) consumers(ctx context.Context) ([]StreamConsumer, error) {
+	st, err := c.status(ctx)
+	if err != nil {
+		return nil, err
+	}
+	cfg := c.cfg
+	keys, err := listSourceObjects(cfg, c.prefix+"consumers/")
+	if err != nil {
+		return nil, err
+	}
+	byName := map[string]*StreamConsumer{}
+	get := func(name string) *StreamConsumer {
+		if byName[name] == nil {
+			byName[name] = &StreamConsumer{Name: name}
+		}
+		return byName[name]
+	}
+	for _, k := range keys {
+		name := strings.TrimPrefix(k.Key, c.prefix+"consumers/")
+		if !streamNameRule.MatchString(name) {
+			continue
+		}
+		cur, _, err := c.cursorGet(ctx, name)
+		if err != nil {
+			return nil, err
+		}
+		if cur != nil {
+			e := get(name)
+			e.Cursor, e.Lag, e.Behind = cur, max(st.End-cur.Offset, 0), cur.Offset < st.Start
+		}
+	}
+	for _, p := range st.Pins {
+		if n, until, ok := streamHold(p.Name); ok {
+			e := get(n)
+			e.Hold, e.Until, e.Expired = &p.Start, until.Format(time.RFC3339), c.expired(p)
+		}
+	}
+	var out []StreamConsumer
+	for _, e := range byName {
+		out = append(out, *e)
+	}
+	slices.SortFunc(out, func(a, b StreamConsumer) int { return cmp.Compare(a.Name, b.Name) })
+	return out, nil
+}
+
+// ---- consuming ----
+
+// StreamConsume is one run of `zeros3 stream consume`.
+type StreamConsume struct {
+	Consumer string        // name; with it the receipt is also kept by the server, unless NoCommit
+	Receipt  string        // the consumer's own file of its receipt ("": none)
+	Out      io.Writer     // where lines go, at least once
+	File     *os.File      // or a file of them, exactly once: it is cut back to the receipt's length
+	Select   StreamSelect  // what it reads
+	Resync   string        // when retention dropped what comes next: "" fails, "earliest" goes on from the start
+	Fallback *streamClient // a copy that may still have it
+	Hold     time.Duration // keep the stream from the consumer's place on, so long, renewed as it goes
+	Every    int64         // acknowledge about so many bytes of the stream apart (default 4 MiB)
+	NoCommit bool          // keep nothing on the server
+}
+
+// StreamConsumed is what one run did.
+type StreamConsumed struct {
+	Cursor   StreamCursor `json:"receipt"`
+	From     int64        `json:"from"`
+	Proven   string       `json:"proven"` // how the place it began at was proven
+	Gap      int64        `json:"gap_bytes,omitempty"`
+	Fallback int64        `json:"fallback_bytes,omitempty"` // of the stream read from the fallback
+	Written  int64        `json:"written_bytes"`
+	Acks     int          `json:"acks"`
+	Hold     string       `json:"hold,omitempty"`
+	First    float64      `json:"first_line_seconds,omitempty"` // until the first line was written
+	Stats    StreamStats  `json:"stats"`
+	Back     *StreamStats `json:"fallback_stats,omitempty"`
+}
+
+type streamCounter struct {
+	w     io.Writer
+	n     int64
+	first func()
+}
+
+func (w *streamCounter) Write(b []byte) (int, error) {
+	if w.first != nil && len(b) > 0 {
+		w.first()
+		w.first = nil
+	}
+	n, err := w.w.Write(b)
+	w.n += int64(n)
+	return n, err
+}
+
+// writeStreamReceipt replaces the receipt file whole, durably.
+func writeStreamReceipt(path string, cur *StreamCursor) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(streamLine(cur)); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := cmp.Or(tmp.Sync(), tmp.Close()); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return err
+	}
+	return syncDir(filepath.Dir(path))
+}
+
+func readStreamReceipt(path string) (*StreamCursor, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > streamCursorMax {
+		return nil, fmt.Errorf("%s: %w: too long", path, errStreamCursor)
+	}
+	cur, err := parseStreamCursor(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return cur, nil
+}
+
+func (s *StreamSelect) query() StreamQuery {
+	return StreamQuery{From: s.From, To: s.To, Series: s.Series}
+}
+
+func (s *StreamSelect) same(o *StreamSelect) bool {
+	if o == nil {
+		o = &StreamSelect{}
+	}
+	eq := func(a, b *int64) bool { return a == nil && b == nil || a != nil && b != nil && *a == *b }
+	return eq(s.From, o.From) && eq(s.To, o.To) && slices.Equal(s.Series, o.Series)
+}
+
+// consume reads a stream from the consumer's place to its present end, writes the lines it selects and acknowledges as
+// it goes.
+func (c *streamClient) consume(ctx context.Context, cfg StreamConsume) (res StreamConsumed, err error) {
+	if cfg.Consumer != "" && !streamNameRule.MatchString(cfg.Consumer) {
+		return res, fmt.Errorf("stream: %q is no consumer name (letters, digits, '.', '_', '-'; 64 at most)", cfg.Consumer)
+	}
+	if cfg.Hold < 0 || cfg.Hold > streamMaxHold || cfg.Hold > 0 && (cfg.Consumer == "" || cfg.NoCommit) {
+		return res, fmt.Errorf("stream: a hold lasts up to %v and belongs to a named consumer that the server knows", streamMaxHold)
+	}
+	if (cfg.Out == nil) == (cfg.File == nil) || cfg.Resync != "" && cfg.Resync != "earliest" {
+		return res, errors.New("stream: consume writes to a writer or to a file, and resynchronizes to \"earliest\" or not at all")
+	}
+	commit := cfg.Consumer != "" && !cfg.NoCommit
+	if commit {
+		if err := c.writes(); err != nil {
+			return res, err
+		}
+	}
+	started := time.Now()
+	cat, err := c.catalog(ctx)
+	if err != nil {
+		return res, err
+	}
+	// Where it is: its own receipt, else the server's, else the start.
+	var cur *StreamCursor
+	if cfg.Receipt != "" {
+		if cur, err = readStreamReceipt(cfg.Receipt); err != nil {
+			return res, err
+		}
+	}
+	local := cur != nil
+	etag, known := "", false
+	if cur == nil && cfg.Consumer != "" {
+		if cur, etag, err = c.cursorGet(ctx, cfg.Consumer); err != nil {
+			return res, err
+		}
+		known = commit
+		if cur != nil {
+			cur.Output = 0 // it counts what this consumer's output holds
+		}
+	}
+	moved := cur == nil // an acknowledgement is due even where nothing follows
+	if cur == nil {
+		cur = &StreamCursor{Version: streamCursorVersion, Stream: cat.ID, Consumer: cfg.Consumer, StreamPoint: cat.startPoint()}
+		if len(cfg.Select.Series) > 0 || cfg.Select.From != nil || cfg.Select.To != nil {
+			sel := cfg.Select
+			cur.Select = &sel
+		}
+	}
+	switch {
+	case cfg.Consumer != "" && cur.Consumer != "" && cur.Consumer != cfg.Consumer:
+		return res, fmt.Errorf("stream: the receipt is of consumer %q", cur.Consumer)
+	case !cfg.Select.same(cur.Select):
+		return res, errors.New("stream: the receipt reads by another selection; a new consumer reads by this one")
+	}
+	cur.Consumer = cmp.Or(cur.Consumer, cfg.Consumer)
+	cur.Delivery = "at-least-once"
+	var out io.Writer = cfg.Out
+	if cfg.File != nil {
+		if cfg.Receipt != "" {
+			cur.Delivery = "exactly-once-file"
+		}
+		fi, err := cfg.File.Stat()
+		if err != nil {
+			return res, err
+		}
+		if fi.Size() < cur.Output || !local && fi.Size() > 0 {
+			return res, fmt.Errorf("stream: the output has %d bytes, the consumer's own receipt counts %d: it is not this consumer's", fi.Size(), cur.Output)
+		}
+		if err := cfg.File.Truncate(cur.Output); err != nil {
+			return res, err
+		}
+		if _, err := cfg.File.Seek(cur.Output, io.SeekStart); err != nil {
+			return res, err
+		}
+		out = cfg.File
+	}
+	w := &streamCounter{w: out, first: func() { res.First = time.Since(started).Seconds() }}
+	res.From = cur.Offset
+	base := cur.Output
+	holdStart, holdUntil := int64(-1), time.Time{}
+	synced := false // the server has cur
+	var put func() error
+	ack := func(pt StreamPoint) error {
+		if pt.Offset < cur.Offset {
+			return nil
+		}
+		if pt.Offset == cur.Offset && !moved {
+			if commit && !synced { // a run before was stopped between its receipt and the server's
+				return put()
+			}
+			return nil
+		}
+		if cfg.File != nil {
+			if err := cfg.File.Sync(); err != nil {
+				return err
+			}
+		}
+		next := *cur
+		next.StreamPoint, next.Seq, next.Output = pt, cur.Seq+1, base+pt.written
+		next.Time = time.Now().UTC().Format(time.RFC3339Nano)
+		if cfg.Receipt != "" {
+			if err := writeStreamReceipt(cfg.Receipt, &next); err != nil {
+				return err
+			}
+		}
+		*cur = next
+		res.Acks++
+		synced, moved = false, false
+		if !commit {
+			return nil
+		}
+		return put()
+	}
+	put = func() error {
+		tag, err := c.cursorPut(ctx, cur, etag, known)
+		if err != nil {
+			return err
+		}
+		etag, known, synced = tag, true, true
+		if pt := cur.StreamPoint; cfg.Hold > 0 {
+			now := c.clock()
+			if from := pt.Proof.Base; from > holdStart || holdUntil.Sub(now) < cfg.Hold/2 {
+				p, err := c.hold(ctx, cfg.Consumer, from, now.Add(cfg.Hold).Truncate(time.Second), now.Add(cfg.Hold/2))
+				if err != nil {
+					return err
+				}
+				_, holdUntil, _ = streamHold(p.Name)
+				holdStart, res.Hold = from, p.Name
+			}
+		}
+		return nil
+	}
+	var check *streamCheck
+	how, err := c.prove(ctx, cat, cur, &check)
+	if errors.Is(err, errStreamExpired) && cfg.Fallback != nil {
+		var back StreamStats
+		how, back, err = c.fallback(ctx, cat, cur, cfg, w, ack)
+		res.Back, res.Fallback = &back, cat.start-res.From
+	}
+	if errors.Is(err, errStreamExpired) && cfg.Resync == "earliest" {
+		gap := cat.start - cur.Offset
+		cur.Gap, res.Gap, how, err = cur.Gap+gap, gap, "resync", nil
+		cur.StreamPoint, moved = cat.startPoint(), true
+	}
+	if err != nil {
+		return res, err
+	}
+	res.Proven = how
+	q := cfg.Select.query()
+	after := cur.Offset
+	q.After, q.Every, q.Progress, q.check = &after, cmp.Or(cfg.Every, streamCursorEvery), ack, check
+	base, c.stats.Bytes = cur.Output, 0
+	if err := c.readFrom(ctx, w, &q, cat); err != nil {
+		return res, err
+	}
+	reach := q.reach
+	reach.written = c.stats.Bytes
+	if pt, ok := cat.rowPoint(reach.Offset); ok && reach.Offset == reach.Proof.Base && reach.Offset > 0 {
+		reach = pt
+	}
+	if reach.Offset == 0 {
+		reach = StreamPoint{}
+	}
+	if err := ack(reach); err != nil {
+		return res, err
+	}
+	res.Cursor, res.Written, res.Stats = *cur, w.n, c.stats
+	return res, nil
+}
+
+// fallback reads what retention dropped here from another copy, up to where this copy begins, and checks that they meet.
+func (c *streamClient) fallback(ctx context.Context, cat *streamCatalog, cur *StreamCursor, cfg StreamConsume, w io.Writer, ack func(StreamPoint) error) (string, StreamStats, error) {
+	fb := cfg.Fallback
+	fcat, err := fb.catalog(ctx)
+	if err != nil {
+		return "", fb.stats, err
+	}
+	var check *streamCheck
+	how, err := fb.prove(ctx, fcat, cur, &check)
+	if err != nil {
+		return "", fb.stats, fmt.Errorf("the fallback: %w", err)
+	}
+	seam := cat.start
+	// The copies meet where this one begins: the fallback's segment that ends there goes on with the mark this
+	// copy's first line goes on with, and a segment that both have from there has the same index.
+	i := slices.IndexFunc(fcat.segs, func(s streamSegment) bool { return s.Base+s.Size == seam })
+	if i < 0 {
+		return "", fb.stats, fmt.Errorf("%w: the fallback closed no segment at %d, where this copy begins", errStreamExpired, seam)
+	}
+	if m := fcat.segs[i].Last.mark(); m.set != cat.begin.set || m.time != cat.begin.time || !bytes.Equal(m.series, cat.begin.series) {
+		return "", fb.stats, fmt.Errorf("%w: the fallback and this copy do not meet at %d", errStreamDiverged, seam)
+	}
+	for _, s := range fcat.segs {
+		if j := slices.IndexFunc(cat.segs, func(t streamSegment) bool { return t.Base == s.Base && t.Base >= seam }); j >= 0 && (cat.segs[j].Index != s.Index || cat.segs[j].Size != s.Size) {
+			return "", fb.stats, fmt.Errorf("%w: segment %d differs in the fallback", errStreamDiverged, s.Base)
+		}
+	}
+	q := cfg.Select.query()
+	after := cur.Offset
+	q.After, q.Until, q.Every, q.Progress, q.check = &after, seam, cmp.Or(cfg.Every, streamCursorEvery), ack, check
+	fb.stats.Bytes = 0
+	if err := fb.readFrom(ctx, w, &q, fcat); err != nil {
+		return "", fb.stats, fmt.Errorf("the fallback: %w", err)
+	}
+	q.reach.written = fb.stats.Bytes
+	if err := ack(q.reach); err != nil {
+		return "", fb.stats, err
+	}
+	return "fallback-" + how, fb.stats, nil
 }
 
 // =============================================================================

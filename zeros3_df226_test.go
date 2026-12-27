@@ -294,7 +294,7 @@ func TestDF226Retention(t *testing.T) {
 		t.Fatalf("held: %+v, %v", res, err)
 	}
 	list, err := l.client("r").consumers(ctx)
-	if err != nil || len(list) != 2 || list[0].Name != "fast" || list[0].Lag != 0 || list[1].Lag != int64(len(data)-third) || list[1].Hold > int64(third) {
+	if err != nil || len(list) != 2 || list[0].Name != "fast" || list[0].Lag != 0 || list[1].Lag != int64(len(data)-third) || list[1].Hold == nil || *list[1].Hold > int64(third) {
 		t.Fatalf("%+v, %v", list, err)
 	}
 	l.verified("r", 0) // holds are pins without bytes, which an older program keeps for good
@@ -433,7 +433,7 @@ func TestDF226Restore(t *testing.T) {
 		c.StreamPoint = pt
 		cat, err := stream(cb, "older").catalog(ctx)
 		mustOK(t, err)
-		if _, err := stream(cb, "older").prove(ctx, cat, &c); !errors.Is(err, errStreamDiverged) && !errors.Is(err, errStreamAhead) {
+		if _, err := stream(cb, "older").prove(ctx, cat, &c, nil); !errors.Is(err, errStreamDiverged) && !errors.Is(err, errStreamAhead) {
 			t.Fatalf("a different history at %d: %v", pt.Offset, err)
 		}
 	}
@@ -533,4 +533,113 @@ func httptestServer(t *testing.T, h http.Handler) string {
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	return srv.URL
+}
+
+// Places are proven by the read that goes on from them: in a closed segment and in the open one, by the index or, where
+// it is lost, by the bytes. A receipt with other bytes or frames before its place writes nothing.
+func TestDF226Proofs(t *testing.T) {
+	l := newDF177Lab(t)
+	ctx := context.Background()
+	data := df177Lines(rand.New(rand.NewSource(21)), 5000)
+	cfg := df177Config()
+	l.add("p", data, cfg)
+	cat, err := l.client("p").catalog(ctx)
+	mustOK(t, err)
+	seg := cat.segs[2]
+	// Places: the end of a frame inside a closed segment, the end of a closed segment, a line in the open segment.
+	var mid StreamPoint
+	idx, _, _, _, err := l.client("p").get(ctx, fmt.Sprintf("p/idx/%020d", seg.Base), 0, -1, new(int64))
+	mustOK(t, err)
+	blocks, _, _, _, _, err := streamFrames(idx, cat.chain(seg.Base), -1)
+	mustOK(t, err)
+	for _, b := range blocks {
+		if b.frame && b.off+b.size < seg.Size && mid.Offset == 0 {
+			mid = StreamPoint{Offset: seg.Base + b.off + b.size, Proof: StreamProof{seg.Base, b.off + b.size, fmt.Sprintf("%x", b.link), streamEmptySum}}
+		}
+	}
+	tail := l.consumer("p", "")
+	_, err = tail.run(0)
+	mustOK(t, err)
+	half := len(data) / 2
+	more := append(slices226(data), df177Lines(rand.New(rand.NewSource(22)), 3000)...)
+	l.add("p", more[len(data):], cfg)
+	points := map[string]StreamPoint{"frame": mid, "row": df226Point(t, l.client("p"), seg.Base+seg.Size), "tail": tail.receipt().StreamPoint}
+	p := func(v int64) *int64 { return &v }
+	for name, pt := range points {
+		if pt.Offset == 0 {
+			t.Fatalf("no %s place", name)
+		}
+		cur := StreamCursor{Version: 1, Stream: cat.ID, StreamPoint: pt}
+		for _, sel := range []StreamSelect{{}, {From: p(int64(half) * 1000)}} {
+			got, how := df226From(t, l, "p", &cur, sel)
+			want := more[pt.Offset:]
+			if sel.From != nil {
+				want = df177Reference(append(slices226(df177Mark(more[:pt.Offset])), want...), sel.From, nil, nil)
+				if m := df177Reference(df177Mark(more[:pt.Offset]), sel.From, nil, nil); len(m) > 0 {
+					want = want[len(m):]
+				}
+			}
+			if !bytes.Equal(got, want) {
+				t.Fatalf("%s %+v (%s): %d bytes, want %d", name, sel, how, len(got), len(want))
+			}
+		}
+		for i, bad := range []func(*StreamCursor){
+			func(c *StreamCursor) { c.Proof.Rest = strings.Repeat("0", 64) },
+			func(c *StreamCursor) { c.Proof.Link = strings.Repeat("1", 64) },
+		} {
+			c := cur
+			bad(&c)
+			k := l.consumer("p", "")
+			mustOK(t, os.WriteFile(filepath.Join(k.dir, "receipt"), streamLine(&c), 0o644))
+			if _, err := k.run(0); !errors.Is(err, errStreamDiverged) || len(k.out()) > 0 {
+				t.Fatalf("%s, tampered %d: %v, %d bytes", name, i, err, len(k.out()))
+			}
+		}
+	}
+	// Indexes lost: places are proven by the bytes, read whole, and the reads go on exactly.
+	tail2 := l.consumer("p", "")
+	_, err = tail2.run(0)
+	mustOK(t, err)
+	extra := df177Lines(rand.New(rand.NewSource(23)), 20)
+	l.add("p", extra, cfg)
+	more = append(more, extra...)
+	now, _ := l.client("p").catalog(ctx)
+	tp := tail2.receipt().StreamPoint
+	if tp.Proof.Base != now.end {
+		t.Fatalf("the tail's place %+v is not in the open segment %d", tp, now.end)
+	}
+	for _, base := range []int64{now.end, seg.Base} {
+		if code, _, _ := l.do(http.MethodDelete, fmt.Sprintf("p/idx/%020d", base), nil, nil); code != http.StatusNoContent && code != http.StatusOK {
+			t.Fatalf("delete: %d", code)
+		}
+	}
+	for _, pt := range []StreamPoint{tp, mid} {
+		cur := StreamCursor{Version: 1, Stream: cat.ID, StreamPoint: pt}
+		if got, _ := df226From(t, l, "p", &cur, StreamSelect{}); !bytes.Equal(got, more[pt.Offset:]) {
+			t.Fatalf("lost index at %d: %d bytes", pt.Offset, len(got))
+		}
+		c := cur
+		c.Proof.Link = strings.Repeat("2", 64)
+		k := l.consumer("p", "")
+		mustOK(t, os.WriteFile(filepath.Join(k.dir, "receipt"), streamLine(&c), 0o644))
+		if _, err := k.run(0); !errors.Is(err, errStreamDiverged) || len(k.out()) > 0 {
+			t.Fatalf("lost index, other frames at %d: %v", pt.Offset, err)
+		}
+	}
+}
+
+func df226From(t *testing.T, l *df177Lab, stream string, cur *StreamCursor, sel StreamSelect) ([]byte, string) {
+	t.Helper()
+	k := l.consumer(stream, "")
+	k.sel = sel
+	c := *cur
+	if sel.From != nil {
+		c.Select = &sel
+	}
+	mustOK(t, os.WriteFile(filepath.Join(k.dir, "receipt"), streamLine(&c), 0o644))
+	res, err := k.run(0)
+	if err != nil {
+		t.Fatalf("from %d: %v", cur.Offset, err)
+	}
+	return k.out(), res.Proven
 }

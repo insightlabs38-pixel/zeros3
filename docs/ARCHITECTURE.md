@@ -1139,6 +1139,9 @@ lines is the only identity; times and series are read out of them by a declared 
   in the catalog, and a pin's digest covers the links: one digest proves any selection of bytes, though not that a writer indexed honestly
   (`stream verify` does).
 - Retention commits the new start first, deletes objects next and rewrites the catalog last; each step can be repeated.
+- Consumers (section 16zh2, DF226) keep places, not bytes: a receipt names an offset and proves the bytes before it with a frame link of the
+  index and a SHA-256 of what follows the frames, so it is checked in any copy by the read that goes on from it. Receipts on the server are
+  ordinary objects written with If-Match; a hold is an empty pin whose name carries its lease, so an older client keeps it as a pin.
 
 ## Portable bundles
 

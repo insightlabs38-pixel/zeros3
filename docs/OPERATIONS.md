@@ -2851,6 +2851,32 @@ zeros3 stream read s3://logs/app > app.log                                      
 - Reading needs only ranged GETs. A ZeroS3 server also takes many ranges in one request and compresses them for a reader that is far away or gets
   them slowly (`-wire`).
 
+### Consumers: going on where one stopped
+
+```bash
+zeros3 stream consume -consumer indexer -o events.log s3://logs/app            # to the end; again later goes on from there
+zeros3 stream consume -consumer alerts -series api -hold 24h s3://logs/app | ./alert   # at least once, keeps what it has not taken
+zeros3 stream consumers s3://logs/app                                          # places, lag, holds
+zeros3 stream release alerts s3://logs/app
+```
+
+- A consumer's place is a **receipt**: the stream's id, an offset (the start of a line), what it reads by, and a proof of the bytes before the
+  place (the link of the segment's index where whole frames end, and the SHA-256 of the bytes after them). It is kept in the consumer's file
+  (`-receipt`, default `FILE.receipt` with `-o`), replaced whole at each acknowledgement, and as `STREAM/consumers/NAME` on the server, which
+  only moves forward: a second consumer of one name is stopped. `-no-commit` keeps nothing on the server.
+- **What delivery means.** With `-o FILE` each line is in the file once: it is synced before the receipt is written, and cut back to the
+  receipt's length when the consumer goes on. To standard output it is at least once: what came after the last acknowledgement comes again.
+  Acknowledgements fall at ends of index frames, about every `-every` bytes (4 MiB), and at the end.
+- **The receipt goes on in any copy**: after the store's packs went to a remote tier, after a restart, and in a copy restored from a capture,
+  an archive or a replica, with `-endpoint` of that server. Before a line after the place is written, the read proves the receipt by what it
+  reads anyway; a copy that ends before the place (it lacks what was taken), has other bytes there, or is another stream is refused by name.
+- **Retention never waits for a consumer**, as in Kafka. Where it dropped what a consumer had not taken, `consume` fails; `-resync earliest`
+  goes on from the start and counts the gap in the receipt; `-fallback s3://BUCKET/STREAM` (`-fallback-endpoint`) reads the missing part from
+  another copy, checks that the two meet, and goes on here.
+- **Holds.** `-hold D` (up to 720h) keeps the stream from the consumer's segment on for D, renewed as it reads: an empty pin named
+  `consumer/NAME/until/TIME`. Retention keeps it while the lease lasts; after that the hold no longer counts, and the next retention step removes
+  it. An abandoned consumer keeps nothing for longer than its lease. Builds before DF226 read holds as pins, and keep them for good.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.
