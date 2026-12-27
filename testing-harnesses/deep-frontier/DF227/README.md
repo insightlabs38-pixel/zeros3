@@ -37,7 +37,8 @@ TestDF225GraphAuditSnapshotCut and TestDF204Readers on the combined tree. Maps, 
 
 ## Proof and gates (raw/tests.txt, raw/gate.txt)
 `TestDF227Consume{Exact,CrashAndFence,GapAndSource,Transfer,Owner,Feed}` against a separate model, normal, race and retire-all; the group's focused tests
-on the combined tree pass. Gates on the frozen candidate: raw/gate.txt.
+on the combined tree pass. Gates, once each on candidate 4c1aa793: **fast PASS** (2990 pass, 292 skip, 0 failing, 296 s), then **authority
+PASS** (retired 3469 pass, native 114 pass, 0 failing, 1221 s): raw/gate.txt.
 
 ## Limits
 One rule (latest line per key); IDs grow without bound; generations accumulate; a stream restored under another name is another stream;

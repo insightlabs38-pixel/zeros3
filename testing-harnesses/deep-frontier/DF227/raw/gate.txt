@@ -1,0 +1,18 @@
+Gates of the DF224-DF227 integration (DF227 the sole gate owner). Host 4 vCPU, 15 GiB, Go 1.27.5. Each stage once, in order, on one frozen candidate.
+Candidate: research/df227 4c1aa793d458823124026a3143b8133c0dbf1608 (zeros3.go blob e53ae50caa87e9a1232c86e26fa788751562dcb4), parent of the
+publication commit, which changes only DF227's records (this file, README, STATE).
+
+## scripts/validate.sh fast, once: PASS (exit 0, 296 s)
+format, go vet, toc_check (Source map 131, Test map 40), t1run normal -fast 1:
+t1run normal (subset, non-strict): 3282 selected of 3876, 3282 fresh, 0 reused: 2990 pass, 292 skip; 0 unexpected skips, 0 failing; build 31.4s
+  wall 281.6s (test wall 979s, cpu 852s = 85% of 4 jobs, peak rss 2568 MiB, scratch 541 MiB) bin=1ddc98d7efa4 run=20261227T084859Z-718d2d20fec1
+
+## scripts/validate.sh authority, once, after fast: PASS (exit 0, 1221 s)
+retired lane (ZEROS3_G1_RETIRE_ALL, strict):
+t1run authority (subset, strict): 3751 selected of 3876, 3751 fresh, 0 reused: 3469 pass, 282 skip; 0 unexpected skips, 0 failing; build 4.8s
+  wall 1144.5s (test wall 7627s, cpu 4190s = 92% of 4 jobs, peak rss 5149 MiB, scratch 1234 MiB) bin=1ddc98d7efa4 run=20261227T085402Z-b362248588ac
+native lane (authority suite, strict):
+t1run normal (subset, strict): 125 selected of 3876, 125 fresh, 0 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 3.4s
+  wall 76.5s (test wall 542s, cpu 262s = 89% of 4 jobs, peak rss 1817 MiB, scratch 266 MiB) bin=1ddc98d7efa4 run=20261227T091307Z-9e18e5535995
+
+No stage was rerun. Skips are those of the skip policy (strict: 0 unexpected). Not run: race and other stages (not required by the gate policy).
