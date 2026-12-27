@@ -1,0 +1,14 @@
+=== RUN   TestBacklogSparseV2ShapeConsolidated2162
+    regression_test.go:164: actual native v2 shape nested/gzip-f shrink generation=2 files=16 removed=44 encoded=13 kept=3
+    regression_test.go:174: actual external export shrink generation=2 output=/tmp/zs-resume/studies/2162/native-1539498857
+    regression_test.go:164: actual native v2 shape nested/gzip-f grow generation=3 files=3 removed=0 encoded=0 kept=16
+    regression_test.go:164: actual native v2 shape raw-c shrink generation=4 files=15 removed=44 encoded=13 kept=3
+    regression_test.go:164: actual native v2 shape raw-c grow generation=5 files=2 removed=0 encoded=0 kept=16
+    regression_test.go:164: actual native v2 shape sparse shrink generation=6 files=7 removed=7 encoded=5 kept=3
+    regression_test.go:164: actual native v2 shape sparse grow generation=7 files=2 removed=0 encoded=0 kept=8
+    regression_test.go:164: actual native v2 shape external-clipped grow generation=8 files=15 removed=0 encoded=13 kept=3
+    regression_test.go:164: actual native v2 shape huge shrink generation=9 files=2 removed=1 encoded=0 kept=2
+    regression_test.go:164: actual native v2 shape huge grow generation=10 files=2 removed=0 encoded=0 kept=2
+    regression_test.go:174: actual external export grow generation=10 output=/tmp/zs-resume/studies/2162/native-3703213123
+--- PASS: TestBacklogSparseV2ShapeConsolidated2162 (0.29s)
+PASS
