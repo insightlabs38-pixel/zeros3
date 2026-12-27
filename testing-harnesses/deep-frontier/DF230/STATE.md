@@ -1,7 +1,7 @@
 # DF230 state
 
-- Status: ACTIVE. Contributor slot 3 of group DF228-DF231 (DF231 integrates, qualifies and publishes).
-- Owner token: df230-2e5a972cbd35. Lease until 2026-12-27T11:18:57Z.
+- Status: DF230_READY. Contributor slot 3 of group DF228-DF231 (DF231 integrates, qualifies and publishes). Report: README.md.
+- Owner token: df230-2e5a972cbd35. Lease RELEASED at the DF230_READY commit; renewal stopped.
 - Baseline pin: research/next b6d507fdf0a1e8ef82d2e7e3de214e8a8badee58 (DF224_COMPLETE DF225_COMPLETE DF226_COMPLETE DF227_COMPLETE DF224_DF225_DF226_DF227_INTEGRATED, all leases released), source 4c1aa793d, engine blob e53ae50caa87e9a1232c86e26fa788751562dcb4.
   Pin gates (DF227 raw/gate.txt): fast PASS 296 s, then authority PASS 1221 s, on 4c1aa793.
 - Predecessor slot DF226: READY f39101a1, released, integrated at the pin. No recovery needed.
@@ -25,4 +25,14 @@
 - Invariant: a follower never serves or claims a generation whose commits are not all applied; a state it shows is one the
   source had at a commit (a transaction as a whole); identities equal the source's.
 - Seam: min generation is an input any authority can give (DF228 register's committed generation); DF231 owner scope.
-- Remaining: implementation, tests, measurements, report.
+- Candidate: 5c8f37069dc896cfd25d4feba7b3c1803f0ba975, engine blob 9997238c7f6626aebb6297a03940635747c98855, tests zeros3_df230_test.go fbb16ab3,
+  labs zeros3_df230_lab_test.go 84633ed7 (tag df230lab), zeros3_df230_ab_test.go f59204fe (tag df230ab). The READY commit adds only DF230's records.
+- **Taken:** section 16zl3, `/_zeros3/v1/follow`, discovery `follow`, command `follow`, root dir `followers/`, headers X-Zeros3-Follow-*,
+  -Min-Generation, -Max-Staleness, -Generation-Wait, codes GenerationUnavailable, FollowConflict, FollowContentGone, FollowerReadOnly, ViewMember
+  follow_store/follow_generation, rootCommitReq.replaces, ChangeObject manifest/archived_at/reason, historyHead versioning/lifecycle. No store feature,
+  record type or journal format.
+- **Changed shared code:** runRootCommits, changeEventsOf/changeArchived and changesSnapshot rows, scopeNow/scopeState/encode/decodeHistory,
+  HistoryImport (scopeSettings), scopeClosed, Transact's fence, ApplyHistoryPrune, lifecycles(), viewFill, ServeHTTP route and gate, s3ErrorStatus,
+  volErrorCodes, discovery, store open (followLoad), handoffKnown, protMetaClass; docs PROTOCOL/OPERATIONS; srcmap.py row.
+- For the integrator: regenerated here: source map (toc_check PASS). Not regenerated: producer source sums, test costs (raw/tests.txt has times).
+- Not run, by assignment: fast, authority, any blanket gate. Nothing pending.

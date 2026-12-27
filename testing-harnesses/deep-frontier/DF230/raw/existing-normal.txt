@@ -1,0 +1,19 @@
+2026/12/27 10:02:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/27 10:02:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/27 10:02:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/27 10:02:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/27 10:02:57 zeros3: restored 1 publication unit(s) into the journal
+2026/12/27 10:03:00 zeros3: the store did not open (store: restoring publication units: txn redo: acknowledged journal frames are missing between offsets 43091 and 51894): mended from metadata generation 1 of 2026-12-27T10:03:00.592188506Z: journal/visibility.log
+2026/12/27 10:03:00 zeros3: the store did not open (store: restoring publication units: txn redo: acknowledged journal frames are missing between offsets 43091 and 51894): mended from metadata generation 1 of 2026-12-27T10:03:00.592188506Z: journal/visibility.log
+2026/12/27 10:03:00 zeros3: FORMAT.json was damaged (invalid character '\n' in string): restored from the copy in protect
+2026/12/27 10:03:06 zeros3: lifecycle: {"bucket":"b","at":"2026-12-27T10:03:06.290052311Z","rules":[{"rule":"01a2b6f4-30b1-7236-af25-5205e5077a9d","objects":5,"object_bytes":25}],"scanned":5,"ms":1}
+2026/12/27 10:03:13 zeros3: view 01a2b6f4-4b6d-76bd-9273-e32f6621c4ff ends: member conf: tree: no such tree or generation
+2026/12/27 10:03:13 zeros3: views/01a2b6f4-4b6e-72b6-a2e4-5e6286133309.json is left as it is: not a view of this build
+2026/12/27 10:03:16 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-27T10:03:16.015571426Z","finished":"2026-12-27T10:03:16.017567753Z","mark_seq":35,"reconciled_seq":36,"journal_roots":1,"live_set_ok":true,"mark_us":46,"freeze_us":0,"swap_us":0,"writer_wait_ms":1,"reader_wait_ms":0,"scan_ms":0,"graph_mark":"rebuild: no graph","graph_bytes":13316,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"inventory":"full","inventory_dirs_listed":2,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":1}
+2026/12/27 10:03:16 zeros3: maintenance pass: {"pass":2,"started":"2026-12-27T10:03:16.098990984Z","finished":"2026-12-27T10:03:16.099011398Z","mark_seq":48,"reconciled_seq":0,"journal_roots":0,"live_set_ok":false,"mark_us":17,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0,"canceled":true,"error":"context canceled"}
+2026/12/27 10:03:16 zeros3: the store moved to /tmp/TestDF205Moves2276475269/002/D (handoff 3938659dd8a8); writes waited 37 ms
+PASS
+
+real	1m22.358s
+user	1m51.632s
+sys	0m21.119s

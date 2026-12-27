@@ -1,0 +1,24 @@
+DF230 focused tests. Pin research/next b6d507fd; candidate 5c8f3706 (zeros3.go 9997238c, zeros3_df230_test.go fbb16ab3). go1.27.5 linux/amd64.
+No validate.sh fast/authority or blanket suite was run (assignment: DF231 alone).
+
+New tests (normal mode, candidate 5c8f3706, final-normal.txt):
+  TestDF230Model      1.50 s   3 seeds x 160 random source steps (puts, overwrites, deletes, markers, deletes by version, transactions,
+                               multipart, lifecycle rules + a pass 72 h on, prunes, seals/folds), followers of p and v brought forward in
+                               pages of 1-5 events, follower restarts; digest+settings, ListObjectVersions, bytes of every version equal;
+                               >=2 resyncs per seed; writes, rules, transactions and prunes refused at the follower
+  TestDF230Reads      1.70 s   generation headers, min waited/refused, staleness, views at one generation, source gone, stop
+  TestDF230Interrupt  0.41 s   crash at follow-applying / follow-group / follow-applied, reopen, views refused, next run applies once
+  TestDF230ReadIndex  0.26 s   60 writes; each read with min = source head gets that write or newer, never older
+  TestDF230Moved      0.07 s   source copied to a new address (store ID and journal kept): no resync; follow check records Same
+  TestDF230Settings   0.05 s   versioning and rules travel with histories (16zr); without them nothing changes; prefixes carry none
+  FuzzDF230History    seeds only in the normal lane; fuzzed 120 s, 218,818 execs, 0 failures (fuzz.txt)
+
+Existing tests of the changed invariants, normal mode (existing-normal.txt; tree 8ace7f08..9827dac1 + the fixes below it):
+  -run 'TestDF(187|188|191|196|203|205|224)'   66 tests, PASS, 82 s
+  Why: runRootCommits (replaces, rows of no object), scope histories (15n2/16zr: settings), feed objects (16zs3: manifest, archived_at,
+  reason, also in snapshots), lifecycles() and prunes (16zs2), view instants (16zx2), transaction fence (16zq).
+Retire-all lane (ZEROS3_G1_RETIRE_ALL=1), retire.txt: -run 'TestDF230|TestDF224|TestDF191|TestDF187'  PASS, 70 s
+Race (go test -race), race.txt: -run TestDF230  PASS, 11.5 s test time (153 s with build)
+Rerun after the last code changes (lock-free presence check, prune fence, get waits), candidate 5c8f3706, final-normal.txt:
+  -run '^(TestDF230.*|TestDF196.*|TestDF224.*|TestPrune_.*|TestDF146PruneKeepsReceipts|TestDF181Prune|TestDF41PruneNotes)$'  38 PASS, 13.7 s
+Source map: testing-harnesses/z4/c1/srcmap.py zeros3.go (row added), toc_check PASS (132 entries).

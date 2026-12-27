@@ -1,0 +1,61 @@
+PUT /v 200 
+PUT /v?versioning 200 
+PUT /v?lifecycle 200 
+PUT /v/a 200 
+PUT /v/a 200 
+PUT /v/tmp/b 200 
+DELETE /v/tmp/b 204 
+$ zeros3 follow run -from :9230 -to :9231 -bucket v
+zeros3: follow: v: brought to the source's state at 8 (3 versions, 1 objects)
+{
+  "bucket": "v",
+  "generation": 8,
+  "head": 8,
+  "pages": 1,
+  "commits": 0,
+  "events": 0,
+  "manifests_sent": 4,
+  "chunks_sent": 3,
+  "bytes_sent": 11,
+  "wire_bytes": 1533,
+  "feed_bytes": 227,
+  "resyncs": 1
+}
+exit 0
+$ zeros3 follow status -to :9231
+[{"format":"zeros3-follower","version":1,"bucket":"v","store":"01a2b70c-35b1-70cf-9e11-8066945f4070","source":"http://127.0.0.1:9230","cursor":"zc1.AaK3DDWxcM-eEYBmlF9AcAV4bKtju1pK3gkJAMnfS6c","generation":8,"confirmed":"2026-12-27T10:29:22.10964501Z","commits":0,"began":"2026-12-27T10:29:22.1030572Z","synced":"2026-12-27T10:29:22.10715016Z"}]
+exit 0
+reads and writes at the follower:
+GET /v/a 200 8
+GET /v?versioning 200 8
+GET /v?lifecycle 200 8
+PUT /v/c 403 8
+DELETE /v/a 403 8
+PUT /v/a 200 
+$ zeros3 follow get -read latest (follower behind: goes to the source)
+three{"route":"source","needed":9,"bytes":5}
+
+exit 0
+$ zeros3 follow run, then check
+{
+  "generation": 9,
+  "state_sha256": "1093d3ef0cae4ac0528f5f377a9caae3bfff5023a9332e7073b4951d630af649",
+  "same": true,
+  "at": "0001-01-01T00:00:00Z"
+}
+exit 0
+$ zeros3 follow get -read latest
+three{"route":"follower","generation":9,"needed":9,"confirmed_age_ms":12,"bytes":5}
+
+exit 0
+[1]-  Done                    $Z serve -store A -addr 127.0.0.1:9230 $K > A.log 2>&1
+$ source stopped: get -read stale:1h, then latest
+three{"route":"follower","generation":9,"confirmed_age_ms":526,"bytes":5}
+
+exit 0
+{"route":"","bytes":0}
+zeros3: follow get: follow: the follower has not applied that generation: latest needs the source, which did not answer: Get "http://127.0.0.1:9230/_zeros3/v1/changes?status=1": dial tcp 127.0.0.1:9230: connect: connection refused
+exit 1
+$ zeros3 follow stop
+exit 0
+PUT /v/c 200 

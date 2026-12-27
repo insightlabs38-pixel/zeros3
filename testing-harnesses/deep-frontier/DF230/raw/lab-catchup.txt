@@ -1,0 +1,7 @@
+    zeros3_df230_lab_test.go:112: workload: ., 1402 files, 31.6 MB at the base; 40 commits
+    zeros3_df230_lab_test.go:113: first state: 152ms, 1402 manifests, 1738 chunks, 31.4 MB of chunks, 31.9 MB on the wire
+    zeros3_df230_lab_test.go:144: by the feed: 220 events, per commit p50 7.874897ms p90 18.384005ms max 27.996684ms; feed 0.11 MB, content 18.55 MB on the wire
+    zeros3_df230_lab_test.go:146: by the state: per commit p50 36.608314ms p90 46.226662ms max 49.473687ms; 34.10 MB (states and content)
+    zeros3_df230_lab_test.go:147: changed files' bytes, as written: 244.28 MB
+--- PASS: TestDF230LabCatchup (124.07s)
+done
