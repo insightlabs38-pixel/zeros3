@@ -45786,6 +45786,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleImages(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3ActionsPath {
+		srv.handleActions(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3CheckpointPath {
 		srv.handleCheckpoint(w, r, rawQuery, check)
 		return
@@ -86950,6 +86954,8 @@ type syncDiscoveryResponse struct {
 	Arrays int `json:"arrays,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
+	// Actions (DF221) is the version of messages zeros3ActionsPath speaks (section 16zf2).
+	Actions int `json:"actions,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
 	Lifecycle int `json:"lifecycle,omitempty"`
 	// Stage (DF206) is the version of requests zeros3StagePath answers (section 16zx3).
@@ -88337,6 +88343,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
+	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
@@ -90824,7 +90831,8 @@ func peerReplaySafe(method, path string) bool {
 			path == zeros3DatasetPath || // a table takes each version once
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") || // the same actions again change nothing
-			strings.HasPrefix(path, zeros3ImagesPath+"?") && !strings.Contains(path, "create=") // names the generation it changes
+			strings.HasPrefix(path, zeros3ImagesPath+"?") && !strings.Contains(path, "create=") || // names the generation it changes
+			strings.HasPrefix(path, zeros3ActionsPath+"?") && !strings.Contains(path, "create=") // the same blobs and results again change nothing
 	}
 	return false
 }
@@ -269772,6 +269780,12 @@ func ociCut(f *os.File, size int64, sum [32]byte, path string) (ociFile, map[[32
 	}
 	c.seal(&c.group, len(c.group.data))
 	c.flush(true)
+	out.pieces = c.ordered()
+	return out, c.src, nil
+}
+
+// ordered puts the pieces of a cut file in the order of its bytes, joining those that go on in one chunk.
+func (c *ociCutter) ordered() []ociPiece {
 	order := make([]int, len(c.at))
 	for i := range order {
 		order[i] = i
@@ -269779,7 +269793,7 @@ func ociCut(f *os.File, size int64, sum [32]byte, path string) (ociFile, map[[32
 	slices.SortFunc(order, func(a, b int) int { return cmp.Compare(c.at[a], c.at[b]) })
 	pieces := make([]ociPiece, 0, len(order))
 	for _, i := range order {
-		p := out.pieces[i]
+		p := c.file.pieces[i]
 		if n := len(pieces) - 1; n >= 0 && pieces[n].chunk == p.chunk && (p.chunk < 0 || pieces[n].off+pieces[n].n == p.off) {
 			pieces[n].n += p.n
 			continue
@@ -269789,8 +269803,7 @@ func ociCut(f *os.File, size int64, sum [32]byte, path string) (ociFile, map[[32
 		}
 		pieces = append(pieces, p)
 	}
-	out.pieces = pieces
-	return out, c.src, nil
+	return pieces
 }
 
 // ---- client -------------------------------------------------------------------
@@ -296876,6 +296889,8 @@ func main() {
 		runTransfer(args)
 	case "gocache":
 		runGocache(args)
+	case "actions":
+		runActions(args)
 	case "oci":
 		runOCI(args)
 	case "stream":
