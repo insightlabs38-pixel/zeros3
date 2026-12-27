@@ -291604,9 +291604,6 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	if s.sharedOpen {
 		return nil, errors.New("transaction: the store is open read-only")
 	}
-	if s.journal.group != nil {
-		return nil, txnErr("trees and volumes take no part in a store with grouped journal frames")
-	}
 	x = &rootTxn{s: s}
 	defer func() {
 		if err != nil {
@@ -291984,12 +291981,8 @@ func globQuote(p string) string {
 func (s *Store) decidedRoots(from int64, roots []*bundleRoot) (bool, error) {
 	j := s.journal
 	end := j.end.Load()
-	if from >= end || j.log == nil {
+	if from >= end || j.log == nil && j.group == nil {
 		return false, nil
-	}
-	start, seq, ok := j.log.frameFrom(from, end)
-	if !ok || start != from {
-		return false, fmt.Errorf("the journal has no frame at offset %d, where it ended before the transaction", from)
 	}
 	got := map[[16]byte]map[rootTxnRow]bool{}
 	parts := transactionParts{lenient: true, root: func(txn [16]byte, r rootTxnRow) {
@@ -291998,7 +291991,20 @@ func (s *Store) decidedRoots(from int64, roots []*bundleRoot) (bool, error) {
 		}
 		got[txn][r] = true
 	}}
-	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, parts.each(func(journalRecord) error { return nil }))
+	var sc journalScan
+	var applyErr, err error
+	if j.group == nil {
+		start, seq, ok := j.log.frameFrom(from, end)
+		if !ok || start != from {
+			return false, fmt.Errorf("the journal has no frame at offset %d, where it ended before the transaction", from)
+		}
+		sc, applyErr, err = scanJournalRange(j.log, start, end, seq-1, false, parts.each(func(journalRecord) error { return nil }))
+	} else {
+		// Grouped frames (J2) are found from a group's boundary with the sequence before it, which the intent does not hold: the
+		// whole chain is read, once an intent is left by a crash. The rows name generations with their commitments, so only this
+		// transaction has them all.
+		sc, _, applyErr, err = scanJournalGroups(j.f, 0, end, 0, false, parts.each(func(journalRecord) error { return nil }))
+	}
 	if err = cmp.Or(err, applyErr); err == nil && sc.Damage != nil {
 		err = errors.New(sc.Damage.Detail)
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -1008,5 +1009,49 @@ func TestDF228Versions(t *testing.T) {
 	l.want(204, "DELETE", "/v/b?versionId="+marker, "")
 	if h, body := l.want(200, "GET", "/v/b", ""); body != "b1" || h.Get("x-amz-version-id") != b1 {
 		t.Fatal(h, body)
+	}
+}
+
+// ---- grouped journal frames (J2) and transactions over trees and volumes ----
+
+// A store with grouped journal frames takes trees and volumes in transactions: decided, a crash image at any point is
+// completed by the next open, and before the decision forgotten.
+func TestDF228Grouped(t *testing.T) {
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+	for _, point := range []string{"", hookRootTxnStaged, hookRootTxnDecided, hookRootTxnInstalled} {
+		t.Run(cmp.Or(point, "whole"), func(t *testing.T) {
+			dir := t.TempDir() + "/s"
+			s, m := df204Open(t, dir)
+			if s.journal.group == nil {
+				t.Fatal("not a grouped journal")
+			}
+			tree, vol := df204Pair(t, s, m)
+			before := m.clone()
+			q := TransactionRequest{Do: []TransactionChange{df204Obj("now", "2")}, Roots: []TransactionRoot{{Tree: tree, Expect: 1, Do: []FileTreeOp{df204Put("n", "2")}},
+				{Volume: vol, Expect: 1, Write: []TransactionWrite{df204Write(0, "2")}}}}
+			image := ""
+			testHook = func(p string) {
+				if p == point && image == "" {
+					image = t.TempDir() + "/c"
+					mustOK(t, os.CopyFS(image, os.DirFS(dir)))
+					os.Remove(image + "/LOCK")
+				}
+			}
+			df204Do(t, s, m, q)
+			testHook = nil
+			df204Check(t, "done", s, m)
+			mustOK(t, s.Close())
+			s = df163Open(t, dir)
+			df204Check(t, "reopened", s, m)
+			if point == "" {
+				return
+			}
+			c := df163Open(t, image)
+			want := m
+			if point == hookRootTxnStaged {
+				want = before
+			}
+			df204Check(t, "crash image", c, want)
+		})
 	}
 }
