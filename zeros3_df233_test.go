@@ -513,3 +513,64 @@ func TestDF233RemoteRestore(t *testing.T) {
 		t.Fatalf("a rebuilt directory collected in the owner's bucket: %v", err)
 	}
 }
+
+// FuzzDF233InPlace: whatever runs of bytes are damaged in a pack, a repair either leaves the exact pack in the same file,
+// or reports it unrecoverable and leaves every byte as the damage left it.
+func FuzzDF233InPlace(f *testing.F) {
+	keep := f.TempDir() // the fixture, built once by the first input and copied here
+	var dir, pack string
+	var orig []byte
+	f.Add(uint32(100), uint16(10), uint32(50000), uint16(4000), byte(0))
+	f.Add(uint32(0), uint16(16), uint32(137000), uint16(60), byte(0xff))
+	f.Add(uint32(30000), uint16(60000), uint32(90000), uint16(30000), byte(7))
+	f.Fuzz(func(t *testing.T, a uint32, an uint16, b uint32, bn uint16, fill byte) {
+		if dir == "" {
+			l := newDF141Lab(t, 0, 8, 2)
+			rel, _ := filepath.Rel(l.dir, l.packs(t)[0])
+			dir = filepath.Join(keep, "S")
+			mustOK(t, os.CopyFS(dir, os.DirFS(l.dir)))
+			pack = filepath.Join(dir, rel)
+			orig = df141Read(t, pack)
+		}
+		id := strings.TrimSuffix(filepath.Base(pack), packFileSuffix)
+		d := bytes.Clone(orig)
+		for _, r := range [][2]int{{int(a), int(an)}, {int(b), int(bn)}} {
+			lo := r[0] % len(d)
+			for i := lo; i < min(len(d), lo+r[1]); i++ {
+				d[i] ^= fill | 1
+			}
+		}
+		mustOK(t, os.WriteFile(pack, d, 0o644))
+		var rep protRepairReport
+		mustOK(t, protectRepairFiles(context.Background(), dir, map[string]bool{id: true}, true, &rep))
+		got, err := os.ReadFile(pack)
+		mustOK(t, err)
+		switch {
+		case bytes.Equal(d, orig) && bytes.Equal(got, orig) && len(rep.DamagedPacks) == 0: // no damage
+		case bytes.Equal(got, orig) && rep.RepairedPacks == 1:
+		case bytes.Equal(got, d) && len(rep.Unrecoverable) == 1 && rep.InPlaceBytes == 0:
+		default:
+			t.Fatalf("damage %d+%d, %d+%d: %+v; exact %v, untouched %v", a, an, b, bn, rep, bytes.Equal(got, orig), bytes.Equal(got, d))
+		}
+	})
+}
+
+// FuzzDF233Judge: no bytes of a stub, its sidecar, REMOTE.json or REMOTE-MANAGED.json make their judgement fail other than by
+// saying so; a stub is sound only with its sidecar's read index.
+func FuzzDF233Judge(f *testing.F) {
+	id := strings.Repeat("ab", 32)
+	names := []string{remoteConfigName, remoteManagedName, "tiers/cold/packs/" + id + remoteSidecarSuffix,
+		"tiers/cold/packs/" + id + remoteRetiredSuffix, "tiers/cold/packs/" + id + packFileSuffix}
+	stub := append([]byte(remoteStubMagic), canonicalPackHeaderV2[4:]...)
+	f.Add(uint8(4), append(slices.Clone(stub), make([]byte, 200)...), []byte(`{"version":1,"id":"`+id+`","key":"packs/`+id+`.pack","size":216,"index_offset":16,"object_size":216}`))
+	f.Add(uint8(2), []byte(`{"version":1,"id":"`+id+`","key":"bundles/`+id+`.zrb","offset":0,"size":100,"index_offset":20,"object_size":100}`), []byte{})
+	f.Add(uint8(0), []byte(`{"format_version":1,"endpoint":"http://x","bucket":"bbb","region":"r","store_id":"s"}`), []byte{})
+	f.Fuzz(func(t *testing.T, which uint8, b, side []byte) {
+		rel := names[int(which)%len(names)]
+		root := t.TempDir()
+		mustOK(t, os.MkdirAll(filepath.Join(root, "tiers/cold/packs"), 0o755))
+		mustOK(t, os.WriteFile(filepath.Join(root, "tiers/cold/packs", id+remoteSidecarSuffix), side, 0o600))
+		mendJudgeAt(root, rel, bytes.NewReader(b), int64(len(b)), 0)
+		mendJudge(rel, bytes.NewReader(b), int64(len(b)), 0)
+	})
+}

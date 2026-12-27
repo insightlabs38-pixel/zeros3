@@ -92,7 +92,14 @@ type df233LabRow struct {
 	WriteBytes        int64 `json:"wchar"`
 	DiskWrite         int64 `json:"write_bytes"`
 	StagePeak         int64 `json:"staging_peak"`
+	ReadCalls         int64 `json:"syscr"`
+	WriteCalls        int64 `json:"syscw"`
 	SameInode         bool
+	// Reads of other objects while an online repair runs: count and latency quantiles, ms.
+	Reads   int     `json:"reads_beside"`
+	ReadP50 float64 `json:"read_p50_ms,omitempty"`
+	ReadP99 float64 `json:"read_p99_ms,omitempty"`
+	ReadMax float64 `json:"read_max_ms,omitempty"`
 }
 
 func TestDF233Lab(t *testing.T) {
@@ -112,6 +119,15 @@ func TestDF233Lab(t *testing.T) {
 	})
 	slices.SortFunc(packs, func(a, b string) int { return int(allocatedSize(b) - allocatedSize(a)) })
 	big := packs[0] // a full 64 MiB pack
+	var keys []string
+	src := filepath.Join(runtime.GOROOT(), "src")
+	filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			rel, _ := filepath.Rel(src, p)
+			keys = append(keys, rel)
+		}
+		return nil
+	})
 	rel, _ := filepath.Rel(pristine, big)
 	orig, err := os.ReadFile(big)
 	mustOK(t, err)
@@ -140,9 +156,9 @@ func TestDF233Lab(t *testing.T) {
 		}
 	})
 	for round := range rounds {
-		for _, mode := range []string{"offline", "online"} {
+		for _, mode := range []string{"offline", "online", "online-reads"} {
 			for _, dn := range names {
-				if mode == "online" && dn == "footer-4k" {
+				if mode != "offline" && dn == "footer-4k" {
 					continue // a pack whose index is damaged at the start is rebuilt by the start's own path (healer.absent)
 				}
 				dir := filepath.Join(work, "trial")
@@ -181,8 +197,36 @@ func TestDF233Lab(t *testing.T) {
 				})
 				var s *Store
 				var h *healer
-				if mode == "online" {
+				var lat []time.Duration
+				rstop := make(chan struct{})
+				var rwg sync.WaitGroup
+				if mode != "offline" {
 					s, h = df157Serve(t, dir)
+				}
+				if mode == "online-reads" { // its counters include the reader's: only its latencies are of interest
+					rwg.Go(func() { // a reader beside the repair: what it waits for
+						rng := rand.New(rand.NewPCG(1, 2))
+						for {
+							select {
+							case <-rstop:
+								return
+							default:
+							}
+							k := keys[rng.IntN(len(keys))]
+							t0 := time.Now()
+							entry, sm, err := s.headServed("src", k)
+							if err == nil && entry.size > 0 {
+								rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
+								for {
+									if _, err := rd.next(); err != nil {
+										break
+									}
+								}
+								rd.close()
+							}
+							lat = append(lat, time.Since(t0))
+						}
+					})
 				}
 				runtime.GC()
 				io0, cpu0, t0 := df233LabIO(t), df233LabCPU(), time.Now()
@@ -203,6 +247,8 @@ func TestDF233Lab(t *testing.T) {
 				wall, cpu, io1 := time.Since(t0), df233LabCPU()-cpu0, df233LabIO(t)
 				close(stop)
 				wg.Wait()
+				close(rstop)
+				rwg.Wait()
 				if s != nil {
 					mustOK(t, s.Close())
 				}
@@ -212,7 +258,13 @@ func TestDF233Lab(t *testing.T) {
 				row := df233LabRow{Arm: arm, Mode: mode, Damage: dn, Round: round, PackBytes: int64(len(orig)), Exact: bytes.Equal(got, orig),
 					WallMs: float64(wall.Microseconds()) / 1000, CPUMs: float64(cpu.Microseconds()) / 1000,
 					ReadBytes: io1["rchar"] - io0["rchar"], WriteBytes: io1["wchar"] - io0["wchar"], DiskWrite: io1["write_bytes"] - io0["write_bytes"],
-					StagePeak: peak.Load(), SameInode: fi.Sys().(*syscall.Stat_t).Ino == ino}
+					StagePeak: peak.Load(), SameInode: fi.Sys().(*syscall.Stat_t).Ino == ino,
+					ReadCalls: io1["syscr"] - io0["syscr"], WriteCalls: io1["syscw"] - io0["syscw"], Reads: len(lat)}
+				if len(lat) > 0 {
+					slices.Sort(lat)
+					q := func(f float64) float64 { return float64(lat[int(f*float64(len(lat)-1))].Microseconds()) / 1000 }
+					row.ReadP50, row.ReadP99, row.ReadMax = q(0.5), q(0.99), q(1)
+				}
 				j, _ := json.Marshal(row)
 				fmt.Println(string(j))
 				if out != nil {
