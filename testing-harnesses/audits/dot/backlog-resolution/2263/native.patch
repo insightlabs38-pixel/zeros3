@@ -1,0 +1,176 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -281288,11 +281288,12 @@
+ }
+ 
+ type changesMirror struct {
+-	dir    string
+-	src    changesSource
+-	get    func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error)
+-	st     ChangesMirror
+-	report ChangesMirrorReport
++	dir      string
++	src      changesSource
++	get      func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error)
++	st       ChangesMirror
++	report   ChangesMirrorReport
++	readOnly bool // checker must never create a new empty mirror
+ }
+ 
+ var errMirrorGone = errors.New("the version is not current any more")
+@@ -281302,6 +281303,9 @@
+ func (m *changesMirror) load(bucket, prefix string) error {
+ 	b, err := os.ReadFile(m.statePath())
+ 	if errors.Is(err, os.ErrNotExist) {
++		if m.readOnly {
++			return err
++		}
+ 		m.st = ChangesMirror{Format: changesMirrorFormat, Bucket: bucket, Prefix: prefix, Objects: map[string]ChangesMirrorEntry{}}
+ 		return os.MkdirAll(filepath.Join(m.dir, "blobs"), 0o755)
+ 	}
+@@ -281492,6 +281496,95 @@
+ 	return nil
+ }
+ 
++// ChangesMirrorCheck reports only the current checkpoint and its local bodies.
++type ChangesMirrorCheck struct {
++	Objects  int      `json:"objects"`
++	Unique   int      `json:"unique_bodies"`
++	Verified int      `json:"verified_bodies"`
++	Bytes    int64    `json:"verified_bytes"`
++	Pending  int      `json:"pending_keys"`
++	Complete bool     `json:"complete"`
++	Problems []string `json:"problems,omitempty"`
++}
++
++func (m *changesMirror) check(ctx context.Context) (v ChangesMirrorCheck, err error) {
++	v.Objects = len(m.st.Objects)
++	v.Pending = len(m.st.Pending)
++	want := map[string]int64{}
++	for _, k := range slices.Sorted(maps.Keys(m.st.Objects)) {
++		e := m.st.Objects[k]
++		if !isLowerHex(e.SHA256, 64) || e.Size < 0 {
++			v.Problems = append(v.Problems, fmt.Sprintf("%q: invalid body identity", k))
++			continue
++		}
++		if old, ok := want[e.SHA256]; ok && old != e.Size {
++			v.Problems = append(v.Problems, fmt.Sprintf("%q: conflicting body size", k))
++			continue
++		}
++		want[e.SHA256] = e.Size
++	}
++	v.Unique = len(want)
++	buf := make([]byte, 128<<10)
++	for _, sum := range slices.Sorted(maps.Keys(want)) {
++		if err = ctx.Err(); err != nil {
++			return v, err
++		}
++		name := filepath.Join(m.dir, "blobs", sum)
++		info, e := os.Lstat(name)
++		if e != nil || !info.Mode().IsRegular() || info.Size() != want[sum] {
++			v.Problems = append(v.Problems, fmt.Sprintf("%s: missing or wrong-sized body", sum))
++			continue
++		}
++		f, e := os.Open(name)
++		if e != nil {
++			v.Problems = append(v.Problems, fmt.Sprintf("%s: %v", sum, e))
++			continue
++		}
++		actual, e := f.Stat()
++		if e != nil || !actual.Mode().IsRegular() || actual.Size() != want[sum] {
++			f.Close()
++			v.Problems = append(v.Problems, fmt.Sprintf("%s: changed body size/type", sum))
++			continue
++		}
++		h := sha256.New()
++		left := want[sum]
++		for left > 0 {
++			if e = ctx.Err(); e != nil {
++				f.Close()
++				return v, e
++			}
++			n, re := io.ReadFull(f, buf[:min(int64(len(buf)), left)])
++			if n > 0 {
++				h.Write(buf[:n])
++				left -= int64(n)
++			}
++			if re != nil {
++				e = re
++				break
++			}
++		}
++		if e == nil {
++			var extra [1]byte
++			n, re := f.Read(extra[:])
++			if n != 0 || re != io.EOF {
++				e = errRepLimit
++			}
++		}
++		e = cmp.Or(e, f.Close())
++		if e != nil || left != 0 || hex.EncodeToString(h.Sum(nil)) != sum {
++			v.Problems = append(v.Problems, fmt.Sprintf("%s: body does not match checkpoint", sum))
++			continue
++		}
++		v.Verified++
++		v.Bytes += want[sum]
++	}
++	if v.Pending > 0 {
++		v.Problems = append(v.Problems, fmt.Sprintf("%d keys are pending", v.Pending))
++	}
++	v.Complete = len(v.Problems) == 0 && v.Verified == v.Unique
++	return v, nil
++}
++
+ // s3Get reads an object as a mirror needs it: the version wanted, or errMirrorGone.
+ func changesS3Get(cfg syncClientConfig) func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error) {
+ 	return func(ctx context.Context, bucket, key string, want *ChangeObject, versioned bool) (io.ReadCloser, error) {
+@@ -281526,7 +281619,7 @@
+ 
+ func runChanges(args []string) {
+ 	sub := "read"
+-	if len(args) > 0 && slices.Contains([]string{"read", "status", "snapshot", "mirror"}, args[0]) {
++	if len(args) > 0 && slices.Contains([]string{"read", "status", "snapshot", "mirror", "mirror-check"}, args[0]) {
+ 		sub, args = args[0], args[1:]
+ 	}
+ 	f := flag.NewFlagSet("changes "+sub, flag.ExitOnError)
+@@ -281545,7 +281638,7 @@
+ 	versions := f.Bool("versions", false, "snapshot: also every retained version")
+ 	dir := f.String("dir", "", "mirror: the backup's directory (state in mirror.json, contents in blobs/ by SHA-256)")
+ 	f.Usage = func() {
+-		fmt.Fprintln(f.Output(), "usage: zeros3 changes [read|status|snapshot|mirror] [flags]  (committed changes of buckets, objects, versions and roots, in order; docs/OPERATIONS.md)")
++		fmt.Fprintln(f.Output(), "usage: zeros3 changes [read|status|snapshot|mirror|mirror-check] [flags]  (committed changes of buckets, objects, versions and roots, in order; docs/OPERATIONS.md)")
+ 		f.PrintDefaults()
+ 	}
+ 	f.Parse(args)
+@@ -281563,7 +281656,7 @@
+ 	}
+ 	src := changesFrom(cfg)
+ 	if *root != "" {
+-		if *ownerName != "" || sub == "mirror" {
++		if *ownerName != "" || sub == "mirror" || sub == "mirror-check" {
+ 			fail(errors.New("-store reads all of a store, for an owner or a mirror use -endpoint"))
+ 		}
+ 		s, err := OpenStoreShared(*root)
+@@ -281593,6 +281686,22 @@
+ 			fail(err)
+ 		}
+ 		os.Stdout.Write(append(b, '\n'))
++	case "mirror-check":
++		if *dir == "" || *bucket == "" {
++			fail(errors.New("mirror-check needs -dir and -bucket"))
++		}
++		m := &changesMirror{dir: *dir, readOnly: true}
++		if err := m.load(*bucket, *prefix); err != nil {
++			fail(err)
++		}
++		v, err := m.check(ctx)
++		volPrint(v)
++		if err != nil {
++			fail(err)
++		}
++		if !v.Complete {
++			fail(errors.New("mirror checkpoint or bodies are incomplete"))
++		}
+ 	case "mirror":
+ 		if *dir == "" || *bucket == "" {
+ 			fail(errors.New("mirror needs -dir and -bucket"))
