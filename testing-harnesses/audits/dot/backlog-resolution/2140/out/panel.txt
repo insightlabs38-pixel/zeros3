@@ -1,0 +1,17 @@
+=== RUN   TestBacklogMRActualArchiveReceipts2140
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go single stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=17
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go same-row3 stock=false paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=33
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go three-plus-one stock=false paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=32
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go both-rows3 stock=false paired=false native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=0
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go two-rows2 stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=32
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go double-column stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=256
+    ref_2140_test.go:170: actual /tmp/zs-base219/zeros3.go data2-parity1 stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=33
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar single stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=17
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar same-row3 stock=false paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=33
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar three-plus-one stock=false paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=32
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar both-rows3 stock=false paired=false native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=0
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar two-rows2 stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=32
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar double-column stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=256
+    ref_2140_test.go:170: actual /tmp/zs-resume/oci-fixtures/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar data2-parity1 stock=true paired=true native-wire=150860 paired-payload=131072 whole-physical-read=1179648 additional-algebraic-blocks=33
+--- PASS: TestBacklogMRActualArchiveReceipts2140 (0.78s)
+PASS

@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -222181,16 +222181,20 @@
+ 	for _, r := range refs {
+ 		paths[r.key] = true
+ 	}
++	// A retained directory path cannot become a file: paths contains the
++	// complete immutable catalog before any tree is staged.
++	checkedDirs := map[string]bool{}
+ 	sources := map[string]ComposeSource{}
+ 	result := &DatasetTreeResult{Tree: id, References: len(refs)}
+ 	for _, r := range refs {
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+-		for q := path.Dir(r.key); q != "."; q = path.Dir(q) {
++		for q := path.Dir(r.key); q != "." && !checkedDirs[q]; q = path.Dir(q) {
+ 			if paths[q] {
+ 				return nil, fmt.Errorf("catalog: %q is both file and directory", q)
+ 			}
++			checkedDirs[q] = true
+ 		}
+ 		n := int64(len(r.data))
+ 		if r.url != "" {
+@@ -222233,14 +222237,17 @@
+ 	defer t.Close()
+ 	t.from = xs
+ 	transferred = true
++	// This is a new tree; nothing in the plan removes a directory.
++	createdDirs := map[string]bool{}
+ 	for _, r := range refs {
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+-		if dir := path.Dir(r.key); dir != "." {
++		if dir := path.Dir(r.key); dir != "." && !createdDirs[dir] {
+ 			if err := t.MkdirAll(dir, 0755); err != nil {
+ 				return nil, err
+ 			}
++			createdDirs[dir] = true
+ 		}
+ 		op := FileTreeOp{Op: "put", Path: r.key, Data: r.data}
+ 		if r.url != "" {
