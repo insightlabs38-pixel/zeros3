@@ -1,0 +1,9 @@
+=== RUN   TestBacklogProtectionCopyAccounting2087
+=== RUN   TestBacklogProtectionCopyAccounting2087/existing-copy-false
+    regression_test.go:140: actual native duplicate=false moved=136204 final-columns=4 group-recovery exact
+=== RUN   TestBacklogProtectionCopyAccounting2087/existing-copy-true
+    regression_test.go:140: actual native duplicate=true moved=0 final-columns=4 group-recovery exact
+--- PASS: TestBacklogProtectionCopyAccounting2087 (0.08s)
+    --- PASS: TestBacklogProtectionCopyAccounting2087/existing-copy-false (0.01s)
+    --- PASS: TestBacklogProtectionCopyAccounting2087/existing-copy-true (0.00s)
+PASS
