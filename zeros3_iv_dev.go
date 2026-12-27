@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"hash"
 	"io"
@@ -16,12 +17,12 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"flag"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 // =============================================================================
@@ -534,6 +535,9 @@ func (sc *ivScanner) scan(r io.Reader, rec func(*ivRec) error) error {
 		default:
 			sc.header = false
 			name, beg, end, perr := sc.l.parse(line)
+			if perr == nil && !utf8.Valid(name) {
+				perr = errors.New("the sequence name is not UTF-8")
+			}
 			if perr != nil {
 				return ivErr("line %d: %v", sc.lines, perr)
 			}
@@ -812,20 +816,20 @@ func ivRecords(l *IntervalsLayout, p *IntervalsPage, b []byte, contig string) ([
 
 // IntervalsChange makes the next generation: of a source, or of the head with lines added and removed.
 type IntervalsChange struct {
-	Version    int                `json:"intervals_version"`
-	Tree       string             `json:"tree"`
-	Create     bool               `json:"create,omitempty"`
-	Expect     uint64             `json:"expect,omitempty"` // the head it must follow
-	Layout     *IntervalsLayout   `json:"layout,omitempty"` // an import: how lines name intervals
-	Source     *ComposeSource     `json:"source,omitempty"` // an import: a sorted file, byte for byte; replaces all
-	Add        [][]byte           `json:"add,omitempty"`    // lines to add, each a file of lines (base64)
-	AddFrom    []ComposeSource    `json:"add_from,omitempty"`
-	Remove     []string           `json:"remove,omitempty"`  // lines to remove, exactly, one each
-	RemoveIn   []string           `json:"remove_regions,omitempty"`
-	Header     *[]byte            `json:"header,omitempty"` // a new header: comment lines
-	Parents    []IntervalsRef     `json:"parents,omitempty"`
-	Derivation map[string]string  `json:"derivation,omitempty"`
-	DryRun     bool               `json:"dry_run,omitempty"`
+	Version    int               `json:"intervals_version"`
+	Tree       string            `json:"tree"`
+	Create     bool              `json:"create,omitempty"`
+	Expect     uint64            `json:"expect,omitempty"` // the head it must follow
+	Layout     *IntervalsLayout  `json:"layout,omitempty"` // an import: how lines name intervals
+	Source     *ComposeSource    `json:"source,omitempty"` // an import: a sorted file, byte for byte; replaces all
+	Add        [][]byte          `json:"add,omitempty"`    // lines to add, each a file of lines (base64)
+	AddFrom    []ComposeSource   `json:"add_from,omitempty"`
+	Remove     []string          `json:"remove,omitempty"` // lines to remove, exactly, one each
+	RemoveIn   []string          `json:"remove_regions,omitempty"`
+	Header     *[]byte           `json:"header,omitempty"` // a new header: comment lines
+	Parents    []IntervalsRef    `json:"parents,omitempty"`
+	Derivation map[string]string `json:"derivation,omitempty"`
+	DryRun     bool              `json:"dry_run,omitempty"`
 }
 
 // IntervalsChanged is the answer.
@@ -850,12 +854,12 @@ type IntervalsChanged struct {
 }
 
 type ivBuild struct {
-	s     *Store
-	q     IntervalsChange
-	base  *ivGen
-	h     IntervalsHeadFile
-	res   IntervalsChanged
-	items []IntervalsItem
+	s       *Store
+	q       IntervalsChange
+	base    *ivGen
+	h       IntervalsHeadFile
+	res     IntervalsChanged
+	items   []IntervalsItem
 	from    map[int]*ComposeSource // new items composed of a source
 	data    map[int][]byte         // new items put
 	bytesOf map[int][]byte         // bytes of new items
@@ -872,7 +876,9 @@ func (s *Store) IntervalsChange(ctx context.Context, q IntervalsChange) (*Interv
 	b := &ivBuild{s: s, q: q, from: map[int]*ComposeSource{}, data: map[int][]byte{}, bytesOf: map[int][]byte{}}
 	b.res.Tree = q.Tree
 	var err error
-	if b.base, err = s.ivOpen(q.Tree, 0); err != nil && !errors.Is(err, errNoSuchFileTree) {
+	if b.base, err = s.ivOpen(q.Tree, 0); errors.Is(err, errNoSuchIntervals) {
+		return nil, fmt.Errorf("%w: tree %s is no interval collection", errVolumeConflict, q.Tree)
+	} else if err != nil && !errors.Is(err, errNoSuchFileTree) {
 		return nil, err
 	}
 	defer b.base.close()
@@ -1250,6 +1256,7 @@ func (b *ivBuild) change(ctx context.Context) error {
 					return ivErr("a line without a line end can only be the last one")
 				}
 				cut.pages = append(cut.pages, bh.Pages[k])
+				cut.noNL = bh.Open && k == len(bh.Pages)-1
 				continue
 			}
 			if nRead++; nRead%64 == 0 && ctx.Err() != nil {

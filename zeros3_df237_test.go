@@ -3,8 +3,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"math/rand/v2"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -398,4 +402,351 @@ func TestDF237Model(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestDF237Service: the operations on a server, and below an owner's address, where only the owner's roots and sources are found.
+func TestDF237Service(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	cfg := df145Serve(t, s)
+	r := rand.New(rand.NewPCG(7, 237))
+	m := df237Fixture(r, "gff", 300)
+	for _, b := range []string{"mine", "other"} {
+		mustOK(t, s.CreateBucket(b))
+		_, err := s.PutObject(b, "genes.gff3", m.bytes(), "", nil)
+		mustOK(t, err)
+	}
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "team"})
+	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "team", Roots: []string{"bucket:mine"}})
+	team := cfg
+	team.Endpoint += zeros3OwnerPrefix + "team"
+	call := func(cfg syncClientConfig, method, p string, q url.Values, body any, out any) (int, []byte) {
+		t.Helper()
+		var b []byte
+		if body != nil {
+			b = must2(json.Marshal(body))
+		}
+		resp, data, err := cfg.signAndDo(context.Background(), method, zeros3IntervalsPath+p+"?"+q.Encode(), b, nil)
+		mustOK(t, err)
+		if out != nil && resp.StatusCode == 200 {
+			mustOK(t, json.Unmarshal(data, out))
+		}
+		return resp.StatusCode, data
+	}
+	gff := IntervalsLayout{Preset: "gff"}
+	imp := func(cfg syncClientConfig, bucket string) (int, *IntervalsChanged) {
+		var res IntervalsChanged
+		code, _ := call(cfg, "POST", "", nil, IntervalsChange{Version: intervalsAPI, Tree: newUUIDv7(), Create: true, Layout: &gff, Source: &ComposeSource{Bucket: bucket, Key: "genes.gff3"}}, &res)
+		return code, &res
+	}
+	code, all := imp(cfg, "other")
+	if code != 200 || all.Status != "committed" || all.Records != int64(len(m.recs)) {
+		t.Fatalf("import: %d %+v", code, all)
+	}
+	q := url.Values{"tree": {all.Tree}}
+	code, exp := call(cfg, "GET", "/export", q, nil, nil)
+	if code != 200 || !bytes.Equal(exp, m.bytes()) {
+		t.Fatalf("export: %d", code)
+	}
+	x := m.recs[len(m.recs)/2]
+	region := fmt.Sprintf("%s:%d-%d", x.contig, x.beg+1, x.beg+2000)
+	qr := url.Values{"tree": {all.Tree}, "region": {region, "chrNone:1-10", x.contig}, "header": {"1"}}
+	code, lines := call(cfg, "GET", "", qr, nil, nil)
+	want := m.header + strings.Join(m.query(x.contig, x.beg, x.beg+2000), "") + strings.Join(m.query(x.contig, 0, 1<<62), "")
+	if code != 200 || string(lines) != want {
+		t.Fatalf("query: %d %s", code, df237Differ(lines, []byte(want)))
+	}
+	qr.Set("count", "1")
+	var cnt IntervalsQueried
+	if code, _ = call(cfg, "GET", "", qr, nil, &cnt); code != 200 || len(cnt.Regions) != 3 || cnt.Regions[1].Records != 0 || cnt.Records != int64(len(m.query(x.contig, x.beg, x.beg+2000))+len(m.query(x.contig, 0, 1<<62))) {
+		t.Fatalf("count: %d %+v", code, cnt)
+	}
+	var ch IntervalsChanged
+	code, data := call(cfg, "POST", "", nil, IntervalsChange{Version: intervalsAPI, Tree: all.Tree, Remove: []string{strings.TrimRight(x.line, "\r\n")}}, &ch)
+	if code != 200 || ch.Removed != 1 || ch.Generation != 2 {
+		t.Fatalf("change: %d %s", code, data)
+	}
+	var d IntervalsDiff
+	if code, _ = call(cfg, "GET", "/diff", url.Values{"tree": {all.Tree}, "generation": {"1"}, "with_generation": {"2"}}, nil, &d); code != 200 || d.Removed != 1 || d.Added != 0 ||
+		len(d.Lines) != 1 || d.Lines[0].Line != strings.TrimRight(x.line, "\r\n") {
+		t.Fatalf("diff: %d %+v", code, d)
+	}
+	var v IntervalsVerified
+	if code, _ = call(cfg, "GET", "/verify", q, nil, &v); code != 200 || !v.OK {
+		t.Fatalf("verify: %d %+v", code, v)
+	}
+	var sh IntervalsShown
+	if code, _ = call(cfg, "GET", "/show", q, nil, &sh); code != 200 || sh.Generation != 2 || sh.Records != int64(len(m.recs)-1) {
+		t.Fatalf("show: %d %+v", code, sh)
+	}
+
+	// Below the owner's address: its own bucket, its new collection; nothing of the store's.
+	code, own := imp(team, "mine")
+	if code != 200 || own.Root != all.Root {
+		t.Fatalf("an owner's import: %d %+v", code, own)
+	}
+	if o := s.ownerOf("tree", own.Tree); o == nil || o.rec.Name != "team" {
+		t.Fatal("the collection made below the prefix is not the owner's")
+	}
+	if code, _ = call(team, "GET", "", url.Values{"tree": {own.Tree}, "region": {region}}, nil, nil); code != 200 {
+		t.Fatalf("the owner's query: %d", code)
+	}
+	if code, _ = imp(team, "other"); code != 404 {
+		t.Fatalf("an owner imports another's object: %d", code)
+	}
+	for _, p := range []string{"", "/export", "/show", "/verify"} {
+		if code, _ = call(team, "GET", p, url.Values{"tree": {all.Tree}, "region": {region}}, nil, nil); code != 404 {
+			t.Fatalf("an owner reads another's collection by %q: %d", p, code)
+		}
+	}
+	if code, _ = call(team, "GET", "/diff", url.Values{"tree": {own.Tree}, "with": {all.Tree}, "with_generation": {"1"}}, nil, nil); code != 404 {
+		t.Fatalf("an owner compares with another's collection: %d", code)
+	}
+	if code, _ = call(team, "POST", "", nil, IntervalsChange{Version: intervalsAPI, Tree: all.Tree, RemoveIn: []string{x.contig}}, nil); code != 404 {
+		t.Fatalf("an owner changes another's collection: %d", code)
+	}
+	if code, _ = call(team, "POST", "", nil, IntervalsChange{Version: intervalsAPI, Tree: own.Tree, AddFrom: []ComposeSource{{Bucket: "other", Key: "genes.gff3"}}}, nil); code != 404 {
+		t.Fatalf("an owner adds lines of another's object: %d", code)
+	}
+}
+
+// TestDF237Refused: what a collection does not take, and that nothing of it is written.
+func TestDF237Refused(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("lab"))
+	ctx := context.Background()
+	bed := IntervalsLayout{Preset: "bed"}
+	try := func(l IntervalsLayout, data, want string) {
+		t.Helper()
+		key := newUUIDv7()
+		_, err := s.PutObject("lab", key, []byte(data), "", nil)
+		mustOK(t, err)
+		tree := newUUIDv7()
+		_, err = s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: tree, Create: true, Layout: &l, Source: &ComposeSource{Bucket: "lab", Key: key}})
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("%q: %v, want %q", data, err, want)
+		}
+		if s.treeExists(tree) {
+			t.Fatalf("%q: a refused import made a tree", data)
+		}
+	}
+	try(bed, "c1\t5\t9\nc1\t4\t9\n", "line 2: c1:4 begins before")
+	try(bed, "c1\t5\t9\nc2\t1\t2\nc1\t7\t9\n", "line 3: the records of c1 are not one run")
+	try(bed, "c1\t5\t4\n", "ends before it begins")
+	try(bed, "c1\tx\t4\n", "is no number")
+	try(bed, "c1\t-1\t4\n", "is no number")
+	try(bed, "c1\t5\n", "no end")
+	try(bed, "\t5\t6\n", "no sequence name")
+	try(IntervalsLayout{Preset: "gff"}, "c1\ts\tg\t0\t9\t.\t+\t.\tx\n", "at least 1")
+	try(IntervalsLayout{Preset: "vcf"}, "c1\t7\n", "no REF")
+	try(IntervalsLayout{Preset: "tsv", Seq: 1, Begin: 1}, "c1\t1\n", "distinct columns")
+	try(IntervalsLayout{Preset: "bam"}, "c1\t1\n", "none of bed")
+
+	// A collection, and changes that are refused.
+	key := newUUIDv7()
+	_, err := s.PutObject("lab", key, []byte("#h\nc1\t5\t9\tA\nc1\t7\t9\tB\nc2\t1\t2\tC"), "", nil) // no line end at the end
+	mustOK(t, err)
+	tree := newUUIDv7()
+	res, err := s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: tree, Create: true, Layout: &bed, Source: &ComposeSource{Bucket: "lab", Key: key}})
+	mustOK(t, err)
+	for _, c := range []struct {
+		q    IntervalsChange
+		want string
+	}{
+		{IntervalsChange{Remove: []string{"c1\t5\t9\tZ"}}, "no record"},
+		{IntervalsChange{Remove: []string{"#h"}}, "is a comment"},
+		{IntervalsChange{Remove: []string{"c9\t5\t9\tA"}}, "no record of c9"},
+		{IntervalsChange{Header: ptr([]byte("c1\t1\t2\n"))}, "comment lines only"},
+		{IntervalsChange{Add: [][]byte{[]byte("c3\t1\t2\n")}}, "without a line end can only be the last"},
+		{IntervalsChange{Add: [][]byte{[]byte("c1\t1\t2\n# trailing\n")}}, "belong to no record"},
+		{IntervalsChange{Layout: &bed}, "keeps the layout"},
+		{IntervalsChange{Expect: 7}, "not 7"},
+		{IntervalsChange{RemoveIn: []string{"c1:0-4"}}, "counted from 1"},
+		{IntervalsChange{Source: &ComposeSource{Bucket: "lab", Key: key}, Remove: []string{"x"}}, "nothing else"},
+	} {
+		c.q.Version, c.q.Tree = intervalsAPI, tree
+		if _, err := s.IntervalsChange(ctx, c.q); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Fatalf("%+v: %v, want %q", c.q, err, c.want)
+		}
+	}
+	if g := must2(s.FileTreeGenerations(tree)); len(g) != 1 {
+		t.Fatalf("refused changes made generations: %v", g)
+	}
+	// What is allowed at the end: lines before the last one, and removing it.
+	for _, c := range []IntervalsChange{{Add: [][]byte{[]byte("c1\t6\t7\tD\n")}}, {Remove: []string{"c2\t1\t2\tC"}}, {Add: [][]byte{[]byte("c3\t1\t2\tE")}}} {
+		c.Version, c.Tree = intervalsAPI, tree
+		_, err := s.IntervalsChange(ctx, c)
+		mustOK(t, err)
+	}
+	if got := df237Export(t, s, tree, 0); string(got) != "#h\nc1\t5\t9\tA\nc1\t6\t7\tD\nc1\t7\t9\tB\nc3\t1\t2\tE\n" {
+		t.Fatalf("%q", got)
+	}
+	if _, err := s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: newUUIDv7(), Add: [][]byte{[]byte("c1\t1\t2\n")}}); err == nil || !errors.Is(err, errNoSuchFileTree) {
+		t.Fatalf("a change of no collection: %v", err)
+	}
+	plain := must2(s.FileTreeCreate())
+	if _, err := s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: plain.Tree, Layout: &bed, Source: &ComposeSource{Bucket: "lab", Key: key}}); err == nil ||
+		!strings.Contains(err.Error(), "is no interval collection") {
+		t.Fatalf("an import into a tree of other files: %v", err)
+	}
+	if _, err := s.IntervalsQuery(ctx, IntervalsQuery{Tree: tree, Regions: []string{"c1:9-3"}}, io.Discard); err == nil {
+		t.Fatal("a region that ends before it begins")
+	}
+	_ = res
+}
+
+// TestDF237Lasting: a collection holds its bytes when its source is deleted and collected, after a restart, through retention of
+// older generations, and in a fresh store restored from bundles (a whole one, then the next as a difference) or from an archive.
+func TestDF237Lasting(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("lab"))
+	r := rand.New(rand.NewPCG(3, 237))
+	m := df237Fixture(r, "vcf", 4000)
+	tree := newUUIDv7()
+	_, err := s.PutObject("lab", "calls.vcf", m.bytes(), "", nil)
+	mustOK(t, err)
+	vcf := IntervalsLayout{Preset: "vcf"}
+	must2(s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: tree, Create: true, Layout: &vcf, Source: &ComposeSource{Bucket: "lab", Key: "calls.vcf"}}))
+	_, err = s.PutObject("lab", "more.vcf", []byte("chr1\t30001\trsX\tAC\tA\t.\t.\tEND=40000\nchrZ\t5\t.\tG\tT\t.\t.\t.\n"), "", nil)
+	mustOK(t, err)
+	exports, roots := map[uint64][]byte{}, map[uint64]string{}
+	for g, c := range []IntervalsChange{
+		{AddFrom: []ComposeSource{{Bucket: "lab", Key: "more.vcf"}}},
+		{Remove: []string{strings.TrimRight(m.recs[3].line, "\r\n")}, RemoveIn: []string{"chr1:30010-30020"}},
+	} {
+		c.Version, c.Tree = intervalsAPI, tree
+		res, err := s.IntervalsChange(ctx, c)
+		mustOK(t, err)
+		if res.Generation != uint64(g+2) {
+			t.Fatalf("change %d made generation %d", g, res.Generation)
+		}
+	}
+	for g := uint64(1); g <= 3; g++ {
+		exports[g] = df237Export(t, s, tree, g)
+		sh, err := s.IntervalsShow(tree, g, false)
+		mustOK(t, err)
+		roots[g] = sh.Root
+	}
+	check := func(s *Store, gens ...uint64) {
+		t.Helper()
+		for _, g := range gens {
+			if got := df237Export(t, s, tree, g); !bytes.Equal(got, exports[g]) {
+				t.Fatalf("generation %d: %s", g, df237Differ(got, exports[g]))
+			}
+			v, err := s.IntervalsVerify(ctx, tree, g)
+			mustOK(t, err)
+			if !v.OK || v.Root != roots[g] {
+				t.Fatalf("generation %d: %+v", g, v)
+			}
+			if lines, _ := df237Query(t, s, tree, g, "chr1:30005-30006"); (g == 2) != slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, "rsX") }) {
+				t.Fatalf("generation %d: %q", g, lines)
+			}
+		}
+	}
+	// The source objects go and are collected; the store restarts.
+	mustOK(t, s.DeleteObject("lab", "more.vcf"))
+	mustOK(t, s.DeleteObject("lab", "calls.vcf"))
+	s = df184GC(t, s)
+	check(s, 1, 2, 3)
+
+	// Bundles: the first generation whole, the third as its difference to the first.
+	var full, diff bytes.Buffer
+	f1 := must2(s.FileTreeBundleExport(tree, 1, 0, &full))
+	f3 := must2(s.FileTreeBundleExport(tree, 3, 1, &diff))
+	if f3.BundleBytes*4 > f1.BundleBytes {
+		t.Fatalf("the difference bundle has %d bytes, the whole %d", f3.BundleBytes, f1.BundleBytes)
+	}
+	o := df163Open(t, t.TempDir())
+	must2(o.FileTreeBundleImport(bytes.NewReader(full.Bytes()), false))
+	must2(o.FileTreeBundleImport(bytes.NewReader(diff.Bytes()), false))
+	check(o, 1, 3)
+
+	// Retention keeps the head; the older generations are gone, the head reads as before.
+	must2(s.FileTreeRetain(tree, 1))
+	s = df184GC(t, s)
+	check(s, 3)
+	if _, err := s.ivOpen(tree, 1); err == nil {
+		t.Fatal("a deleted generation is read")
+	}
+
+	// An archive of the head, imported into a fresh store.
+	mustOK(t, s.Close())
+	out := t.TempDir() + "/iv.zs3a"
+	_, err = createArchive(dir, nil, nil, false, []archiveRoot{{Kind: "tree", ID: tree, Generation: 3}}, nil, out, archGzip)
+	mustOK(t, err)
+	fresh := t.TempDir() + "/fresh"
+	_, err = importArchiveFiles(fresh, []string{out}, nil)
+	mustOK(t, err)
+	check(OpenStoreT(t, fresh), 3)
+}
+
+// TestDF237Race: queries of fixed generations while changes commit, and the cache of heads that they share.
+func TestDF237Race(t *testing.T) {
+	ctx := context.Background()
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("lab"))
+	r := rand.New(rand.NewPCG(5, 237))
+	m := df237Fixture(r, "bed", 500)
+	tree := newUUIDv7()
+	df237Import(t, s, tree, "bed", m.bytes(), true)
+	want := string(df237Export(t, s, tree, 1))
+	done := make(chan error, 4)
+	for w := range 4 {
+		go func() {
+			var err error
+			for i := 0; i < 40 && err == nil; i++ {
+				var b bytes.Buffer
+				if _, err = s.IntervalsExport(ctx, tree, 1, "", &b, nil); err == nil && b.String() != want {
+					err = fmt.Errorf("worker %d: generation 1 changed", w)
+				}
+				if err == nil {
+					_, err = s.IntervalsQuery(ctx, IntervalsQuery{Tree: tree, Regions: []string{"chr1:1-5000"}}, io.Discard)
+				}
+			}
+			done <- err
+		}()
+	}
+	for i := range 20 {
+		_, err := s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: tree, Add: [][]byte{fmt.Appendf(nil, "chr1\t%d\t%d\tadd%d\n", 100*i, 100*i+50, i)}})
+		mustOK(t, err)
+	}
+	for range 4 {
+		mustOK(t, <-done)
+	}
+}
+
+// FuzzDF237Import: any bytes are refused or imported as a collection that exports them exactly and verifies.
+func FuzzDF237Import(f *testing.F) {
+	f.Add([]byte("#h\nc1\t5\t9\tA\n\nc1\t7\t9\tB\n# x\nc2\t1\t2\tC"), uint8(0))
+	f.Add([]byte("##fileformat=VCFv4.2\nc1\t5\t.\tACG\tA\t.\t.\tEND=99;X\n"), uint8(2))
+	f.Add([]byte("c1\ts\tg\t3\t9\t.\t+\t.\tx\r\n###\r\nc1\ts\tg\t4\t4\t.\t+\t.\tx\r\n"), uint8(1))
+	s := OpenStoreT(&testing.T{}, f.TempDir())
+	if err := s.CreateBucket("fz"); err != nil {
+		f.Fatal(err)
+	}
+	ctx := context.Background()
+	f.Fuzz(func(t *testing.T, data []byte, which uint8) {
+		l := []IntervalsLayout{{Preset: "bed"}, {Preset: "gff"}, {Preset: "vcf"}, {Preset: "tsv", Seq: 2, Begin: 1, End: 3, Zero: true}}[which%4]
+		key := newUUIDv7()
+		if _, err := s.PutObject("fz", key, data, "", nil); err != nil {
+			t.Fatal(err)
+		}
+		tree := newUUIDv7()
+		res, err := s.IntervalsChange(ctx, IntervalsChange{Version: intervalsAPI, Tree: tree, Create: true, Layout: &l, Source: &ComposeSource{Bucket: "fz", Key: key}})
+		if err != nil {
+			if !errors.Is(err, errVolumeArgument) {
+				t.Fatalf("not refused as an argument: %v", err)
+			}
+			return
+		}
+		var b bytes.Buffer
+		if _, err := s.IntervalsExport(ctx, tree, 0, "", &b, nil); err != nil || !bytes.Equal(b.Bytes(), data) {
+			t.Fatalf("export: %v", err)
+		}
+		v, err := s.IntervalsVerify(ctx, tree, 0)
+		if err != nil || !v.OK || v.Records != res.Records {
+			t.Fatalf("verify: %+v %v", v, err)
+		}
+	})
 }
