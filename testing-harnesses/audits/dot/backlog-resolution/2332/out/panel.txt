@@ -1,0 +1,15 @@
+=== RUN   TestBacklogExactOwnIndex2332
+    regression_test.go:39: actual_members=1024 arm=0 rep=0 queries=16384 hits=11235 query_wall=630.993µs stock_build=382.237µs flat_build=210.138µs stock_live_delta=98688 flat_live_delta=40960 flat_lower_bytes=40960 overlay=128
+    regression_test.go:39: actual_members=1024 arm=1 rep=0 queries=16384 hits=11235 query_wall=3.017878ms stock_build=382.237µs flat_build=210.138µs stock_live_delta=98688 flat_live_delta=40960 flat_lower_bytes=40960 overlay=128
+    regression_test.go:39: actual_members=1024 arm=1 rep=1 queries=16384 hits=11235 query_wall=3.321336ms stock_build=382.237µs flat_build=210.138µs stock_live_delta=98688 flat_live_delta=40960 flat_lower_bytes=40960 overlay=128
+    regression_test.go:39: actual_members=1024 arm=0 rep=1 queries=16384 hits=11235 query_wall=1.091349ms stock_build=382.237µs flat_build=210.138µs stock_live_delta=98688 flat_live_delta=40960 flat_lower_bytes=40960 overlay=128
+    regression_test.go:39: actual_members=1024 arm=0 rep=2 queries=16384 hits=11235 query_wall=1.250018ms stock_build=382.237µs flat_build=210.138µs stock_live_delta=98688 flat_live_delta=40960 flat_lower_bytes=40960 overlay=128
+    regression_test.go:39: actual_members=1024 arm=1 rep=2 queries=16384 hits=11235 query_wall=4.650854ms stock_build=382.237µs flat_build=210.138µs stock_live_delta=98688 flat_live_delta=40960 flat_lower_bytes=40960 overlay=128
+    regression_test.go:39: actual_members=16384 arm=0 rep=0 queries=16384 hits=11235 query_wall=6.210971ms stock_build=4.294666ms flat_build=52.796591ms stock_live_delta=1574192 flat_live_delta=655360 flat_lower_bytes=655360 overlay=128
+    regression_test.go:39: actual_members=16384 arm=1 rep=0 queries=16384 hits=11235 query_wall=6.507448ms stock_build=4.294666ms flat_build=52.796591ms stock_live_delta=1574192 flat_live_delta=655360 flat_lower_bytes=655360 overlay=128
+    regression_test.go:39: actual_members=16384 arm=1 rep=1 queries=16384 hits=11235 query_wall=6.435455ms stock_build=4.294666ms flat_build=52.796591ms stock_live_delta=1574192 flat_live_delta=655360 flat_lower_bytes=655360 overlay=128
+    regression_test.go:39: actual_members=16384 arm=0 rep=1 queries=16384 hits=11235 query_wall=2.897707ms stock_build=4.294666ms flat_build=52.796591ms stock_live_delta=1574192 flat_live_delta=655360 flat_lower_bytes=655360 overlay=128
+    regression_test.go:39: actual_members=16384 arm=0 rep=2 queries=16384 hits=11235 query_wall=1.027482ms stock_build=4.294666ms flat_build=52.796591ms stock_live_delta=1574192 flat_live_delta=655360 flat_lower_bytes=655360 overlay=128
+    regression_test.go:39: actual_members=16384 arm=1 rep=2 queries=16384 hits=11235 query_wall=4.846319ms stock_build=4.294666ms flat_build=52.796591ms stock_live_delta=1574192 flat_live_delta=655360 flat_lower_bytes=655360 overlay=128
+--- PASS: TestBacklogExactOwnIndex2332 (1.38s)
+PASS

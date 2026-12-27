@@ -1,0 +1,4 @@
+# LR9-01 actual ordered-prefix stage progress reference
+Current exact DF231 stageRecordsParallel begins next window only after complete current preparation. Test-only alternate releases exact ordered ready prefix within the same two bounded native windows, original per-window pause path untouched (delegates stock), same verified native reads/codec state, same skip/error and deferred worker joins. Real source/ELF owned native objects, 192 mixed members uniform/skew size, actual canonical staged pack bytes/full native pack proof, actual concurrent signed 16 foreground 4KiB range reads in each arm, three balanced repetitions. No checkpoint/pause or production scheduling changes, no full maintenance p99, no result before fitness. Distinct from earlier size-aware scheduling study.
+
+Before phase, both exact stock clone and prefix alternate received the same private after-append observer so first-record time is measured in both; no global hook or engine change.

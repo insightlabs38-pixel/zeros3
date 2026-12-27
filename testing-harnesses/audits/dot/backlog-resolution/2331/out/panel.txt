@@ -1,0 +1,27 @@
+=== RUN   TestBacklogFrozenFollowManifests2331
+    regression_test.go:48: actual_keys=1 actual_versions=256 refs=272 arm=0 rep=0 lookups=816 output=42704 alloc=1910728 wall=6.279848ms
+    regression_test.go:48: actual_keys=1 actual_versions=256 refs=272 arm=1 rep=0 lookups=3 output=42704 alloc=2080152 wall=4.800205ms
+    regression_test.go:48: actual_keys=1 actual_versions=256 refs=272 arm=1 rep=1 lookups=3 output=42704 alloc=2080152 wall=4.647205ms
+    regression_test.go:48: actual_keys=1 actual_versions=256 refs=272 arm=0 rep=1 lookups=816 output=42704 alloc=1910400 wall=4.108741ms
+    regression_test.go:48: actual_keys=1 actual_versions=256 refs=272 arm=0 rep=2 lookups=816 output=42704 alloc=1910400 wall=5.279228ms
+    regression_test.go:48: actual_keys=1 actual_versions=256 refs=272 arm=1 rep=2 lookups=3 output=42704 alloc=2080152 wall=4.996091ms
+    regression_test.go:48: actual_keys=1 actual_versions=1024 refs=1040 arm=0 rep=0 lookups=3120 output=163280 alloc=6948480 wall=45.865126ms
+    regression_test.go:48: actual_keys=1 actual_versions=1024 refs=1040 arm=1 rep=0 lookups=3 output=163280 alloc=7634664 wall=41.771318ms
+    regression_test.go:48: actual_keys=1 actual_versions=1024 refs=1040 arm=1 rep=1 lookups=3 output=163280 alloc=7634664 wall=39.764376ms
+    regression_test.go:48: actual_keys=1 actual_versions=1024 refs=1040 arm=0 rep=1 lookups=3120 output=163280 alloc=6948480 wall=57.730561ms
+    regression_test.go:48: actual_keys=1 actual_versions=1024 refs=1040 arm=0 rep=2 lookups=3120 output=163280 alloc=6948480 wall=516.221964ms
+    regression_test.go:48: actual_keys=1 actual_versions=1024 refs=1040 arm=1 rep=2 lookups=3 output=163280 alloc=7634664 wall=116.957667ms
+    regression_test.go:48: actual_keys=64 actual_versions=256 refs=272 arm=0 rep=0 lookups=816 output=42704 alloc=1907184 wall=6.771707ms
+    regression_test.go:48: actual_keys=64 actual_versions=256 refs=272 arm=1 rep=0 lookups=192 output=42704 alloc=2011944 wall=4.412304ms
+    regression_test.go:48: actual_keys=64 actual_versions=256 refs=272 arm=1 rep=1 lookups=192 output=42704 alloc=2011944 wall=8.354317ms
+    regression_test.go:48: actual_keys=64 actual_versions=256 refs=272 arm=0 rep=1 lookups=816 output=42704 alloc=1907184 wall=4.166152ms
+    regression_test.go:48: actual_keys=64 actual_versions=256 refs=272 arm=0 rep=2 lookups=816 output=42704 alloc=1907184 wall=4.149377ms
+    regression_test.go:48: actual_keys=64 actual_versions=256 refs=272 arm=1 rep=2 lookups=192 output=42704 alloc=2011944 wall=6.8069ms
+    regression_test.go:48: actual_keys=64 actual_versions=1024 refs=1040 arm=0 rep=0 lookups=3120 output=163280 alloc=6945408 wall=63.996539ms
+    regression_test.go:48: actual_keys=64 actual_versions=1024 refs=1040 arm=1 rep=0 lookups=192 output=163280 alloc=7579944 wall=44.780729ms
+    regression_test.go:48: actual_keys=64 actual_versions=1024 refs=1040 arm=1 rep=1 lookups=192 output=163280 alloc=7579944 wall=24.080832ms
+    regression_test.go:48: actual_keys=64 actual_versions=1024 refs=1040 arm=0 rep=1 lookups=3120 output=163280 alloc=6945408 wall=24.866306ms
+    regression_test.go:48: actual_keys=64 actual_versions=1024 refs=1040 arm=0 rep=2 lookups=3120 output=163280 alloc=6945408 wall=32.201716ms
+    regression_test.go:48: actual_keys=64 actual_versions=1024 refs=1040 arm=1 rep=2 lookups=192 output=163280 alloc=7579944 wall=24.283958ms
+--- PASS: TestBacklogFrozenFollowManifests2331 (10.09s)
+PASS

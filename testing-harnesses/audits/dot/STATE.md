@@ -5058,3 +5058,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 14:10 UTC: 2341 source-derived longer native joint family cap study queued on current exact DF231 with eleven pinned source blob/SHA receipts, public prior owner branches read-only. Latest recovery1410. Count500 verified. No cumulative.
 
 2026-12-27 14:11 UTC: 6950556f verified16 paths (2339 native cache reference and2340 native ID candidate prereg,2327/2329 results). Hourly14:04:15 wake received14:10, saved context matched; audit/dot6950556f and exact DF231 owner reverified, existing Activity updated without new message. 2330 actual register canonical compression/delta reference0, sparse byte gain/dense loss and variable elapsed, no protocol default. 2341 prereg/recovery1410 publication pending. Count500 verified. No cumulative.
+
+2026-12-27 14:14 UTC: 241e3f53 verified9 path result2330 and joint2341 prereg/recovery. 2331 exact frozen history0 held mutable default: lookup substantially reduced but allocation+~9%, timing mixed and no live consistency proof. 2342 original LR9-01 exact stock/prefix stage source prepared and queued, observer refinement before phase. Driver1414. Count500 verified. No cumulative.
+
+2026-12-27 14:14 UTC: 2332 actual exact local membership array0, held due 2–3x median lookup and larger build cost despite measured −58% live storage. 2342 source and 2331/2332 result publication pending. Count500 verified, no cumulative.
