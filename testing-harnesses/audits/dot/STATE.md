@@ -5404,3 +5404,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 22:44 UTC: c6d7a308 verified12 paths2504 external real Fashion/SIFT holdout. User/Activity22:40 count549. 2505 actual native partition-scoped parity reference source/driver2315 queued; no configured class or qualified default. Original label crosscheck MA8-01 already unit002/073, MA25/MA70/LR43/MA75 previously addressed/candidate held, no repeat. No cumulative.
 
 2026-12-27 22:45 UTC: 57d064d0 verified5 paths2505 volume partition reference source. Native2494 actual full race450.41s and all0 final6d5af265 #550 pending verified publication; exact producer proof and concurrent alloc17.2% lower normal,16.7% lower race. Count549 until verified, user/Activity22:40 count549. No cumulative.
+
+2026-12-27 22:48 UTC: 26b48b32 verified21 paths #550 Zstd proof receipts, count550. Automation refreshed22:46 and next23:04. 2505 primary product docs and exact range/structural vs sub-volume architecture alternatives documented while native work runs; no new claim. Other serialized tests continue. No cumulative.
+
+2026-12-27 22:50 UTC: native2495 ref0 actual exact physical geometry and declared floor tradeoff. Native2496 initial normal1 actual point adverse, no default despite map/LZ4 positive; narrowed2506 cdcMinChunkSize spacing and four independent external producer updates source/driver2320 queued. Native2490 actual race-resume producer0 and race build underway after existing work; other jobs serialized. Count550. User/Activity22:40 count549. No cumulative.

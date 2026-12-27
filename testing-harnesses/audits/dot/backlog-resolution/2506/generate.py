@@ -1,0 +1,6 @@
+import pathlib,hashlib,json,shutil
+import numpy as np,blosc2
+p=pathlib.Path(__file__).parent;dest=pathlib.Path('/workspace/scratch/59970b1bf780/zs-b2nd2506');dest.mkdir(exist_ok=True);out=[];sha=lambda b:hashlib.sha256(b).hexdigest()
+for row in json.loads((p.parent/'2504/data/manifest.json').read_text()):
+ old=p.parent/'2504/data'/row['file'];assert sha(old.read_bytes())==row['sha'];x=blosc2.open(str(old),mode='r');a=x[...];assert sha(a.tobytes())==row['logical'];new=dest/(row['name']+'-updated.b2nd');shutil.copy2(old,new);b=a.copy();key=(slice(100,102),slice(5,8),slice(6,9)) if a.ndim==3 else (slice(100,102),slice(5,8));value=17 if a.dtype==np.uint8 else np.float32(17.5);b[key]=value;assert not np.array_equal(a,b);y=blosc2.open(str(new),mode='a');y[key]=value;del y;y=blosc2.open(str(new),mode='r');assert np.array_equal(y[...],b);changed=sum(x.schunk.get_chunk(i)!=y.schunk.get_chunk(i) for i in range(x.schunk.nchunks));assert changed>0;out.append(dict(name=row['name'],old=str(old),new=str(new),oldsha=row['sha'],newsha=sha(new.read_bytes()),oldlogical=row['logical'],newlogical=sha(b.tobytes()),chunks=x.schunk.nchunks,changed=changed)); print(row['name'],'actual changed',changed,'of',x.schunk.nchunks,'frame bytes',old.stat().st_size,new.stat().st_size)
+(p/'holdouts.json').write_text(json.dumps(out,indent=2)+'\n')

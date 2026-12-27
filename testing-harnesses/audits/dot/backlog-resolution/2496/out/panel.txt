@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeCFrameCuts2496
+=== RUN   TestBacklogNativeCFrameCuts2496/map
+    regression_test.go:133: actual map stock=77/77 native=106/106 unmatched=286059 -> 109402
+=== RUN   TestBacklogNativeCFrameCuts2496/point
+    regression_test.go:133: actual point stock=75/76 native=316/315 unmatched=267948 -> 396823
+    regression_test.go:135: no actual reuse gain
+=== RUN   TestBacklogNativeCFrameCuts2496/lz4
+    regression_test.go:133: actual lz4 stock=106/107 native=143/143 unmatched=372652 -> 169873
+    regression_test.go:169: actual multipart reopened canonical=143
+--- FAIL: TestBacklogNativeCFrameCuts2496 (0.54s)
+    --- PASS: TestBacklogNativeCFrameCuts2496/map (0.15s)
+    --- FAIL: TestBacklogNativeCFrameCuts2496/point (0.10s)
+    --- PASS: TestBacklogNativeCFrameCuts2496/lz4 (0.24s)
+FAIL

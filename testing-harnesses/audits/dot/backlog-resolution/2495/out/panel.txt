@@ -1,0 +1,46 @@
+=== RUN   TestBacklogNativeB2Physical2495
+    regression_test.go:140: actual producer map-old bytes=4861585 physical=46 header=184 end=4861359 scanCalls=49 scanBytes=1558
+    regression_test.go:140: actual producer map-new bytes=4861614 physical=46 header=184 end=4861388 scanCalls=49 scanBytes=1558
+    regression_test.go:140: actual producer point-old bytes=4981927 physical=330 header=184 end=4980812 scanCalls=333 scanBytes=10646
+    regression_test.go:140: actual producer point-new bytes=4981955 physical=330 header=184 end=4980840 scanCalls=333 scanBytes=10646
+    regression_test.go:140: actual producer full-repeated bytes=822 physical=12 header=184 end=718 scanCalls=15 scanBytes=470
+    regression_test.go:140: actual producer full-nan bytes=972 physical=12 header=184 end=868 scanCalls=15 scanBytes=470
+    regression_test.go:140: actual producer full-zeros bytes=671 physical=11 header=184 end=558 scanCalls=14 scanBytes=438
+    regression_test.go:140: actual producer asarray-repeated bytes=2211 physical=12 header=184 end=2104 scanCalls=15 scanBytes=470
+    regression_test.go:140: actual producer asarray-nan bytes=3747 physical=12 header=184 end=3640 scanCalls=15 scanBytes=470
+    regression_test.go:140: actual producer asarray-zeros bytes=280 physical=0 header=184 end=184 scanCalls=3 scanBytes=86
+    regression_test.go:140: actual producer repeated bytes=2211 physical=12 header=184 end=2104 scanCalls=15 scanBytes=470
+    regression_test.go:140: actual producer nan bytes=3747 physical=12 header=184 end=3640 scanCalls=15 scanBytes=470
+    regression_test.go:140: actual producer zeros bytes=280 physical=0 header=184 end=184 scanCalls=3 scanBytes=86
+=== RUN   TestBacklogNativeB2Physical2495/map--1
+    regression_test.go:207: floor=-1 old=77 new=77 unmatched=286059 elapsed=70.372904ms
+=== RUN   TestBacklogNativeB2Physical2495/map-0
+    regression_test.go:207: floor=0 old=108 new=108 unmatched=109402 elapsed=55.001956ms
+=== RUN   TestBacklogNativeB2Physical2495/map-1024
+    regression_test.go:207: floor=1024 old=107 new=107 unmatched=181447 elapsed=59.11485ms
+=== RUN   TestBacklogNativeB2Physical2495/map-4096
+    regression_test.go:207: floor=4096 old=107 new=107 unmatched=181447 elapsed=63.735036ms
+=== RUN   TestBacklogNativeB2Physical2495/map-16384
+    regression_test.go:207: floor=16384 old=107 new=107 unmatched=181447 elapsed=62.622955ms
+=== RUN   TestBacklogNativeB2Physical2495/point--1
+    regression_test.go:207: floor=-1 old=75 new=76 unmatched=267948 elapsed=49.009651ms
+=== RUN   TestBacklogNativeB2Physical2495/point-0
+    regression_test.go:207: floor=0 old=333 new=333 unmatched=19999 elapsed=62.181866ms
+=== RUN   TestBacklogNativeB2Physical2495/point-1024
+    regression_test.go:207: floor=1024 old=332 new=332 unmatched=37824 elapsed=62.173144ms
+=== RUN   TestBacklogNativeB2Physical2495/point-4096
+    regression_test.go:207: floor=4096 old=332 new=332 unmatched=37824 elapsed=60.708352ms
+=== RUN   TestBacklogNativeB2Physical2495/point-16384
+    regression_test.go:207: floor=16384 old=242 new=242 unmatched=45553 elapsed=69.249728ms
+--- PASS: TestBacklogNativeB2Physical2495 (0.83s)
+    --- PASS: TestBacklogNativeB2Physical2495/map--1 (0.09s)
+    --- PASS: TestBacklogNativeB2Physical2495/map-0 (0.07s)
+    --- PASS: TestBacklogNativeB2Physical2495/map-1024 (0.08s)
+    --- PASS: TestBacklogNativeB2Physical2495/map-4096 (0.08s)
+    --- PASS: TestBacklogNativeB2Physical2495/map-16384 (0.08s)
+    --- PASS: TestBacklogNativeB2Physical2495/point--1 (0.07s)
+    --- PASS: TestBacklogNativeB2Physical2495/point-0 (0.08s)
+    --- PASS: TestBacklogNativeB2Physical2495/point-1024 (0.08s)
+    --- PASS: TestBacklogNativeB2Physical2495/point-4096 (0.08s)
+    --- PASS: TestBacklogNativeB2Physical2495/point-16384 (0.09s)
+PASS
