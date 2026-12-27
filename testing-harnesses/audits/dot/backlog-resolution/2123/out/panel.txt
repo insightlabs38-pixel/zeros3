@@ -1,0 +1,6 @@
+=== RUN   TestBacklogHistoricalArrayPromise2123
+    regression_test.go:49: actual uncorrected upgrade member=v3 metadata=damaged data=differs problem="the files are the recorded ones, but they no longer mean the same: a reader of another build?"
+    regression_test.go:49: actual uncorrected upgrade member=v2 metadata=present data=verified problem=""
+    regression_test.go:134: actual original native mixed capsule verified unchanged and restored; new native capsule now records six semantic digests; wrong promised semantic/physical controls rejected
+--- PASS: TestBacklogHistoricalArrayPromise2123 (1.01s)
+PASS
