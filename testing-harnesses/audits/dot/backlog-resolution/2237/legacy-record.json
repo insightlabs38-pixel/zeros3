@@ -1,0 +1,74 @@
+{
+ "format": "zeros3-experiment",
+ "version": 1,
+ "series": "01a2b6de-e5f4-71b9-b91a-6232c59fa047",
+ "generation": 1,
+ "roles": [
+  {
+   "member": "material",
+   "role": "data"
+  },
+  {
+   "member": "image",
+   "role": "image",
+   "from": [
+    "material"
+   ],
+   "builder": "actual historical fixture"
+  }
+ ],
+ "parts": [
+  {
+   "member": "material",
+   "role": "data",
+   "tree": "01a2b6de-e5f2-7663-afc1-ceca505ee3ea",
+   "generation": 2,
+   "commitment": "64e1cd578774e56d2835df606a033a28687530e76e2a77d228d33ac2ba436617",
+   "files": 2,
+   "bytes": 833111,
+   "physical": "e2cc69b20419311cba336803bbe4272fedc30031a9b17719a39b7ed23195a513",
+   "logical": "263935120045e5a599fe8a15c204dc47400c68688d558c402244ada353aaea0e"
+  },
+  {
+   "member": "image",
+   "role": "image",
+   "tree": "01a2b6de-e5e0-79f3-8b0a-a7f3a1da3473",
+   "generation": 2,
+   "commitment": "9e139fa75775e9e01353243d561b6632c78eab10da7dc3382804282cd023e607",
+   "files": 5,
+   "bytes": 2865381,
+   "physical": "c00bb72a2f0d0b4aabafee63ceb21a690cc4f8af7fbc3c1e1142c80f27b39810",
+   "logical": "0535d994e8a52f46915d975c20b1a9879392342c4e09f0c6c7d7a0001ebc5b3c",
+   "image": {
+    "form": "layout",
+    "refs": [
+     {
+      "tag": "alpine",
+      "digest": "sha256:e7a15ac417a13d1df055ab76d1bde8781254de89c770c5990f205b11b83990b6",
+      "media_type": "application/vnd.oci.image.manifest.v1+json"
+     }
+    ],
+    "blobs": 3,
+    "bytes": 2865104,
+    "stored": 3,
+    "recipes": 0,
+    "graph": "03538df31697e867d5aa75ccab837bea5193e1e10adec0777d4a452a9c9a7e34"
+   },
+   "provenance": {
+    "from": [
+     "material"
+    ],
+    "builder": "actual historical fixture",
+    "materials": [
+     {
+      "member": "material",
+      "physical": "e2cc69b20419311cba336803bbe4272fedc30031a9b17719a39b7ed23195a513",
+      "logical": "263935120045e5a599fe8a15c204dc47400c68688d558c402244ada353aaea0e",
+      "files": 2,
+      "check": "unchecked"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -125271,13 +125271,16 @@
+ // repIRStoredOnlyRange reconstructs stored-only streams directly. There are
+ // no preceding coded bits, so every five-byte stored header is byte aligned.
+ func repIRStoredOnlyRange(sk *repIRSkeleton, ix *repIRRangeIndex, plainAt func(int64, int64) ([]byte, error), a, b int64, need *repIRRangeNeeds) ([]byte, bool, error) {
+-	if len(sk.Units) != 0 || len(ix.UnitBits) != 0 {
+-		return nil, false, nil
+-	}
++	mixed := len(sk.Units) != 0 || len(ix.UnitBits) != 0
+ 	var end int64
+ 	stored := len(sk.Blocks)
+ 	var suffix []byte
+ 	for i, m := range sk.Blocks {
++		if mixed && m.Kind != repDFStored {
++			stored = i
++			break
++		}
++
+ 		if i == len(sk.Blocks)-1 && m.Kind == repDFFixed && m.NTokens == 0 && m.Final && sk.TailPadLen == 6 {
+ 			// Empty fixed-Huffman final block: use existing writer to preserve exact end padding.
+ 			var tail bytes.Buffer
+@@ -125302,7 +125305,13 @@
+ 		}
+ 		end += 5 + int64(m.StoredLen)
+ 	}
+-	if stored == 0 || len(suffix) == 0 && sk.TailPadLen != 0 || end != int64(sk.StreamLen) {
++	if mixed {
++		// No earlier coded bits: first indexed token must lie after the
++		// computed stored prefix. Cross-seam and later ranges use incumbent.
++		if stored == 0 || b > end || end > int64(sk.StreamLen) || len(sk.Units) == 0 || len(ix.UnitBits) == 0 || ix.UnitBits[0] < 8*end {
++			return nil, false, nil
++		}
++	} else if stored == 0 || len(suffix) == 0 && sk.TailPadLen != 0 || end != int64(sk.StreamLen) {
+ 		return nil, false, nil
+ 	}
+ 	out := make([]byte, 0, b-a)
