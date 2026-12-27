@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -241296,15 +241296,22 @@
+ 		if err != nil {
+ 			return nil, nil, nil, err
+ 		}
+-		blocks := map[int][][]byte{} // block -> keys asked for in it (nil: all of it)
++		var blocks map[int][][]byte // point-selected blocks and their exact requested keys
++		var order []int
+ 		switch {
+ 		case len(q.Keys) > 0 && sp.Kind == "latest":
++			blocks = make(map[int][][]byte)
+ 			for _, k := range q.Keys {
+ 				kk := append([]byte{'k'}, k...)
+ 				if b := ix.blockOf(kk); b >= 0 {
+ 					blocks[b] = append(blocks[b], kk)
+ 				}
+ 			}
++			order = make([]int, 0, len(blocks))
++			for b := range blocks {
++				order = append(order, b)
++			}
++			slices.Sort(order)
+ 		default:
+ 			lo, hi := []byte{'k'}, []byte{'l'}
+ 			if sp.Kind == "window" {
+@@ -241316,22 +241323,12 @@
+ 					hi = stateWindowKey(*q.To, nil)
+ 				}
+ 			}
+-			for b := range ix.blocks {
+-				last := []byte{0xff}
+-				if b+1 < len(ix.blocks) {
+-					last = ix.blocks[b+1].first
+-				}
+-				if bytes.Compare(last, lo) > 0 && bytes.Compare(ix.blocks[b].first, hi) < 0 {
+-					blocks[b] = nil
+-				}
++			first, end := ix.queryRangeBlocks(lo, hi)
++			order = make([]int, 0, max(0, end-first))
++			for b := first; b < end; b++ {
++				order = append(order, b)
+ 			}
+-			_ = hi
+ 		}
+-		order := make([]int, 0, len(blocks))
+-		for b := range blocks {
+-			order = append(order, b)
+-		}
+-		slices.Sort(order)
+ 		for _, b := range order {
+ 			data, err := c.block(ctx, ix, b)
+ 			if err != nil {
+@@ -241371,6 +241368,15 @@
+ 	return out, g, sp, nil
+ }
+ 
++// queryRangeBlocks preserves the original strict interval overlap, including
++// inverted bounds that happen to straddle one existing block. Query bounds
++// use the native latest/window key prefix and never exceed the final sentinel.
++func (ix *stateRunIndex) queryRangeBlocks(lo, hi []byte) (int, int) {
++	first := max(0, ix.blockOf(lo))
++	end, _ := slices.BinarySearchFunc(ix.blocks, hi, func(b stateBlockRef, k []byte) int { return bytes.Compare(b.first, k) })
++	return first, end
++}
++
+ func stateSelected(sp *StreamStateSpec, q *StateQuery, k []byte) bool {
+ 	switch k[0] {
+ 	case 'k':
