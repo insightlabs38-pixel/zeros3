@@ -261934,21 +261934,33 @@ const consumeFeedSource = "changes:" // the source of a feed's consumer: changes
 func consumeFeedScope(x string) (bucket, prefix string, err error) {
 	rest, ok := strings.CutPrefix(x, "s3://")
 	bucket, prefix, _ = strings.Cut(rest, "/")
-	if !ok || bucket == "" {
-		return "", "", fmt.Errorf("consume: %q is not changes:s3://BUCKET[/PREFIX]", consumeFeedSource+x)
+	if !ok || bucket == "" && prefix != "" {
+		return "", "", fmt.Errorf("consume: %q is not changes:s3://[BUCKET[/PREFIX]]", consumeFeedSource+x)
 	}
 	return bucket, prefix, nil
 }
 
 // consumeFeedEntry is what an event of a feed (section 16zs3), or of its snapshot, makes of its key's entry: the key's current
 // object by the identities a client uses, or a tombstone. nil: the event changes no current object.
-func consumeFeedEntry(e *ChangeEvent) *consumeEntry {
+//
+// Of one bucket the key is the object's key; of the whole store (or an owner's scope) it is BUCKET/KEY, and a generation
+// that a transaction published (section 16zx) is the entry of /tree/ID or /volume/ID, which no bucket's key can be.
+func consumeFeedEntry(e *ChangeEvent, whole bool) *consumeEntry {
+	key := e.Key
+	if whole {
+		key = e.Bucket + "/" + e.Key
+	}
 	switch e.Op {
 	case "put", "have":
 		v, _ := json.Marshal(ChangeObject{Version: e.New.Version, ETag: e.New.ETag, Size: e.New.Size, Type: e.New.Type})
-		return &consumeEntry{K: e.Key, O: int64(e.Seq), V: v}
+		return &consumeEntry{K: key, O: int64(e.Seq), V: v}
 	case "delete", "marker":
-		return &consumeEntry{K: e.Key, O: int64(e.Seq), D: true}
+		return &consumeEntry{K: key, O: int64(e.Seq), D: true}
+	case "root":
+		if whole && e.Root != nil {
+			v, _ := json.Marshal(ChangeRoot{Kind: e.Root.Kind, Generation: e.Root.Generation, Commitment: e.Root.Commitment})
+			return &consumeEntry{K: "/" + e.Root.Kind + "/" + e.Root.ID, O: int64(e.Seq), V: v}
+		}
 	}
 	return nil
 }
@@ -261957,7 +261969,7 @@ func consumeFeedEntry(e *ChangeEvent) *consumeEntry {
 func consumeSnapshot(ctx context.Context, src changesSource, bucket, prefix string, st *consumeState) (ChangesHead, ChangesEnd, error) {
 	h, end, err := src(ctx, ChangesQuery{Bucket: bucket, Prefix: prefix, Snapshot: true}, func(e *ChangeEvent) error {
 		st.p.Counts.Lines++
-		if en := consumeFeedEntry(e); en != nil {
+		if en := consumeFeedEntry(e, bucket == ""); en != nil {
 			return st.put(en)
 		}
 		st.p.Counts.Skipped++
@@ -261983,7 +261995,7 @@ func consumeFeedPage(ctx context.Context, src changesSource, bucket, prefix stri
 			return nil
 		}
 		st.p.Seq, st.p.I = e.Seq, e.I
-		if en := consumeFeedEntry(e); en != nil {
+		if en := consumeFeedEntry(e, bucket == ""); en != nil {
 			return st.put(en)
 		}
 		c.Skipped++
@@ -262140,7 +262152,7 @@ func checkFeedConsumer(ctx context.Context, cc syncClientConfig, h *consumeHead,
 		}
 	}
 	for k := range got {
-		if _, ok := exp[k]; !ok {
+		if _, ok := exp[k]; !ok && !strings.HasPrefix(k, "/") { // a snapshot lists no generations of trees and volumes
 			res.Differ = append(res.Differ, k)
 		}
 	}

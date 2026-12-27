@@ -593,12 +593,31 @@ func TestDF227ConsumeFeed(t *testing.T) {
 			if res.Written == 0 {
 				t.Fatal("nothing moved")
 			}
-		case 3: // a generation of a tree and the object that names it, in one transaction
+		case 3: // a generation of a tree and the object that names it, in one transaction; a consumer of the whole store has both
 			tree := newUUIDv7()
+			whole := newUUIDv7()
+			_, err := Consume(ctx, cfg, ConsumeConfig{Source: "changes:s3://", Tree: whole, Shards: 4})
+			mustOK(t, err)
 			res, err := postTransaction(cfg, &TransactionRequest{Roots: []TransactionRoot{{Tree: tree, Create: true, Do: []FileTreeOp{{Op: "put", Path: "a", Data: []byte("x")}}}},
 				Do: []TransactionChange{{Put: "s3://p/pointer", Text: &tree}}}, "")
 			mustOK(t, err)
 			model["p"]["pointer"] = []ver{{res.Objects[0].VersionID, tag(res.Objects[0].ETag)}}
+			_, err = Consume(ctx, cfg, ConsumeConfig{Source: "changes:s3://", Tree: whole})
+			mustOK(t, err)
+			h, err := openConsumer(cfg, whole, 0)
+			mustOK(t, err)
+			st, err := newConsumeState(h.p, h.shard)
+			mustOK(t, err)
+			mustOK(t, st.get(st.shard("/tree/"+tree)))
+			mustOK(t, st.get(st.shard("p/pointer")))
+			r, ptr := st.shards[st.shard("/tree/"+tree)]["/tree/"+tree], st.shards[st.shard("p/pointer")]["p/pointer"]
+			if r == nil || ptr == nil || r.O != ptr.O || !strings.Contains(string(r.V), `"generation":1`) || !strings.Contains(string(r.V), res.Roots[0].Commitment) {
+				t.Fatalf("the whole store's consumer: root %+v, pointer %+v", r, ptr)
+			}
+			chk, err := CheckConsumer(ctx, cfg, whole, 0)
+			if mustOK(t, err); !chk.Equal {
+				t.Fatalf("the whole store's consumer: %+v", chk)
+			}
 		case 4: // a lifecycle pass: what is below old/ in p expires
 			lab.rules("p", df203Rule("<Prefix>old/</Prefix>", "<Expiration><Days>1</Days></Expiration>"))
 			lc, err := s.lifecycleOf("p")
