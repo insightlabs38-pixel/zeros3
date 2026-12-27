@@ -1,0 +1,1 @@
+Initial actual DF227 reference compile refused unused fmt import. Removed only unused import. No change to fixture, descriptor parser, selection proof, timing, or threshold; preserve prior build exit.
