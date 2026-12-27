@@ -1,0 +1,165 @@
+{
+  "arrays": {
+    "grow": {
+      "shape": [
+        513,
+        510
+      ],
+      "nextshape": [
+        1024,
+        1024
+      ],
+      "regions": [
+        {
+          "region": "0:4,0:4",
+          "sha256": "72d4cc0c05af67f38a1361f1fd3509abf89af5093d7894950dd77e3f5d7fc430"
+        },
+        {
+          "region": "509:517,506:514",
+          "sha256": "e4cf0c57b01d9cc4d93144b6bfef2d30013a3265ee89392dfa8c14c005764e74"
+        },
+        {
+          "region": "899:906,899:906",
+          "sha256": "53ff5fab7f218845917efbff89379daf8c1d8fbc93ac5909757598e9663182a6"
+        }
+      ],
+      "old_sha": "323ba98f7a64e5033d91a77c183f75e6b7c520c226396c1cc7950cef7731860a",
+      "new_sha": "0da7f25d58742bf61f364b6372898fdafaa4dafd54df3402bcd043d4dc4bbfd4"
+    },
+    "mixed": {
+      "shape": [
+        513,
+        510
+      ],
+      "nextshape": [
+        700,
+        400
+      ],
+      "regions": [
+        {
+          "region": "0:4,0:4",
+          "sha256": "72d4cc0c05af67f38a1361f1fd3509abf89af5093d7894950dd77e3f5d7fc430"
+        }
+      ],
+      "old_sha": "323ba98f7a64e5033d91a77c183f75e6b7c520c226396c1cc7950cef7731860a",
+      "new_sha": "ca09a8aaf325215de50abc62470c9585f6898f5341d5e3a3e48528468775fb11"
+    },
+    "weather": {
+      "shape": [
+        513,
+        25,
+        53
+      ],
+      "nextshape": [
+        532,
+        31,
+        62
+      ],
+      "regions": [
+        {
+          "region": "0:4,0:4,0:4",
+          "sha256": "02e070927bbf97655fdd34dce5fbd6439d21b505618b05c9489f0b4f1b71389d"
+        },
+        {
+          "region": "509:517,21:29,49:57",
+          "sha256": "b8a6352b870fda1370ca01a15b7d9d40e15364c2406507b8b21739601c498024"
+        }
+      ],
+      "old_sha": "7ff842f4b0efb80cc413f4aae2fab4a20b25351b988eb575ca9565aaa7acec08",
+      "new_sha": "f143f3a07c83713958cd591ac1787427f38453ca52314d6eef2148cfb34a9d11"
+    },
+    "huge": {
+      "shape": [
+        16777216,
+        512
+      ],
+      "nextshape": [
+        33554432,
+        1024
+      ],
+      "regions": [
+        {
+          "region": "0:5,0:5",
+          "sha256": "6c4162c67a8fa0c8e403c3adff599914b896ca8d45b9d114e1facab86b1d3ac3"
+        },
+        {
+          "region": "16777207:16777213,499:505",
+          "sha256": "4abbe45936e9885f9bc24d5edeeed1125323bb9f947db11647593b98f24684cd"
+        },
+        {
+          "region": "33554423:33554429,999:1005",
+          "sha256": "dcc13e5039a60882fcd72a768872153af894e2dc9f09607845ea005697c355a0"
+        },
+        {
+          "region": "32:36,32:36",
+          "sha256": "bf261ca731b08386aa31be7e41bdfdd9e32fb0502930d8bb0df3fc40eb253c38"
+        }
+      ]
+    },
+    "zero": {
+      "shape": [
+        0,
+        4
+      ],
+      "nextshape": [
+        8,
+        4
+      ],
+      "regions": [
+        {
+          "region": "0:8,0:4",
+          "sha256": "12382372c54f57d808992e3ffa7a752e0d645f81c73a2125a85c8c87b6966b8f"
+        }
+      ],
+      "old_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "new_sha": "12382372c54f57d808992e3ffa7a752e0d645f81c73a2125a85c8c87b6966b8f"
+    }
+  },
+  "files": {
+    "zarr.json": "36615682d5be9646729635067a75185212eb0c48d708ef06ad34c1f58dd587d2",
+    "zero/zarr.json": "63760e3a01f0da2f8d98110742f95bf26ace4834f829ef433feb93c5b573d51f",
+    "huge/zarr.json": "a56f9c05d60d280a60ba731ceea854848a8fc831f502f53da87f9d670758c734",
+    "weather/zarr.json": "864388ac6644917ecf7bb5e5ec88910a407b8697a52883300b0cace997960cc0",
+    "mixed/zarr.json": "f90f68256523272760bbc1fc977e73b966c54901562f7ecc7ca90cd900237907",
+    "grow/zarr.json": "f90f68256523272760bbc1fc977e73b966c54901562f7ecc7ca90cd900237907",
+    "huge/c/262143/7": "c439114877e2c4864c8bd04417da44fe067f3d233b495d0a9be81770005d5311",
+    "huge/c/131071/3": "2cd5c73f0128ec50685e2c70266d9a558b4331b6c7d0d2b49145f080688a0d8b",
+    "huge/c/0/0": "7d0c0700797438ad96c814560b42351f38fb8003ef5d2d77f2a391825eec0ca7",
+    "weather/c/1/0/1": "3d8b4f5e40e219a0a04f683e1119b17ea41a7bd48b60a24eeed50fbf10382c29",
+    "weather/c/1/0/0": "3bcf852018b504ae9b97ab3ee9f45ae4d88d5fa18ed4ac00b57106258f644c18",
+    "weather/c/1/1/0": "98d65b2ef68edcae8ee68c7ace1205bbafbf4e8ceb8c2a5a1cd1dc80899265d8",
+    "weather/c/1/1/1": "0fc2589475bd92a88e6e8740e1489ed5997f4199def9c8fdaa3a5f63abb6e857",
+    "weather/c/0/0/0": "c2fa850f05b2ca49ccf774fe7295460ba745f2e3a2a7e7c8937fd2b371253ef2",
+    "weather/c/0/0/1": "0825b741564e5318bda506012299e04fdd2cb21e4dbc49d80a2d8d293a0eb1d0",
+    "weather/c/0/1/1": "cfe6eec5e5196b120d974db636d2ca3efa4fcd73428b9103b18f38d73f52336d",
+    "weather/c/0/1/0": "7ea5bf027a26df32d4b83bc2f973d09244abe439e9f5941f0399193c771fbf20",
+    "weather/c/2/0/0": "38501bbfa688fd163088365d1e17fabee6a35299258a12e44babbbdf10a6385d",
+    "weather/c/2/0/1": "6aff5d7213619b541bed4010ca422ec70fe1c1eb9c12e3d5d471b98caf38f590",
+    "weather/c/2/1/0": "f31e47806014e0e047c4ea82a81aa01c56aef6415a8b2c8cfcaa003419cc1fb8",
+    "weather/c/2/1/1": "a224101936259e4322f6f99e7ed5ce19a10fc4a21e5c4bc40336ba3b69e3d542",
+    "weather/c/3/0/0": "3b8aa9a1d3b4816231271dc32982e14a621f56b6483822db0599074b6a09c15e",
+    "weather/c/3/0/1": "af7cc11f42ca78d4132d6f030c76891af8102ae2edd6de3e5287b8fc2443a751",
+    "weather/c/3/1/0": "ae67e025a1f46713b38269fd45fdc90cdfbd9b59b480cffbf497b9bcf347bb78",
+    "weather/c/3/1/1": "a869c7a823bc61ff2298ee328ea24233af08f8ee938957353524f6725873f81f",
+    "weather/c/4/0/0": "7555b0a4a3739fde5893f31cd4d58dd8c5d893e8c49af78d4413e1baae1d899d",
+    "weather/c/4/0/1": "112921daa8e467c4ee3eab465d1ee88129fe7fb0c9089f6e46acb8b23d4060ed",
+    "weather/c/4/1/0": "0b4ef8639c4bc964ba1bba381654fb49d3eed78460f6584fe37cff2e9fa64d46",
+    "weather/c/4/1/1": "4e340f31a5bff1f58acee1b9a384b58f22f1758cfde2a7641f0f6ce0a3f054ce",
+    "weather/c/5/0/0": "dc422b97419c8a1a91511192908880ae585d995d66b9ebb2427286d2bac88d69",
+    "weather/c/5/0/1": "2bf8ece5035384f3a3f50afef31dee55d42a561be36e314eabe37d468dfdc638",
+    "weather/c/5/1/1": "e20a2d730819282e16842ee0b0d6c0f263ec2b997cd88b14477b815e78cf7f33",
+    "weather/c/5/1/0": "1de51a548d40f3b3fb0e7f6b1a561cf7fd8c5df0cb7e1dc4b190b87312d67641",
+    "weather/c/6/0/1": "3e739a31802e74da131aed8802ec3678fc91e7b55c349927620c04d205e6c9df",
+    "weather/c/6/0/0": "dff40427281240a744e90a4f29673859823d6783d83a96020d72bd40b062970d",
+    "weather/c/6/1/1": "457b1fc72ce54ab0e219866dac6bfab03b67082a1edd6889a0c6f93b000d88a7",
+    "weather/c/6/1/0": "df5f0b73fa85f3546dda6bc5162860cda7e880d71e12a34ea81479bcb89bd6f3",
+    "mixed/c/0/0": "c26778837bbd62debddf56f53c9f9bb01c174ade608ac65a2d1ee6310b698e87",
+    "mixed/c/15/15": "fb280d47c13f0e2443fecf69e280b859a8f5292aba2c1f28c968655ba026c6ff",
+    "mixed/c/16/15": "a66f226072a5982988e3c93d9e1cef557a7748c30d6bc9447c0db9fd6592464c",
+    "mixed/c/28/28": "f7f36f20c34299fc4011168a47312f6895e08548ac79e442cb87efb5912ec4a0",
+    "grow/c/0/0": "c26778837bbd62debddf56f53c9f9bb01c174ade608ac65a2d1ee6310b698e87",
+    "grow/c/15/15": "fb280d47c13f0e2443fecf69e280b859a8f5292aba2c1f28c968655ba026c6ff",
+    "grow/c/16/15": "a66f226072a5982988e3c93d9e1cef557a7748c30d6bc9447c0db9fd6592464c",
+    "grow/c/28/28": "f7f36f20c34299fc4011168a47312f6895e08548ac79e442cb87efb5912ec4a0"
+  }
+}

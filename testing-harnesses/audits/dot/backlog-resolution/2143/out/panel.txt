@@ -1,0 +1,25 @@
+=== RUN   TestBacklogNativeSparseShrink2143
+=== RUN   TestBacklogNativeSparseShrink2143/small-plain
+    regression_test.go:139: actual small-plain pair=0 candidate=false wall=16270565 alloc=5012808 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-plain pair=0 candidate=true wall=3070231 alloc=156928 files=4 counters=[3 0 3 1 0]
+    regression_test.go:149: actual external export small-plain /tmp/zs-resume/studies/2143/native-small-plain-3616103858
+    regression_test.go:139: actual small-plain pair=1 candidate=true wall=4045039 alloc=156776 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-plain pair=1 candidate=false wall=15802844 alloc=5012648 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-plain pair=2 candidate=false wall=15454757 alloc=5011328 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-plain pair=2 candidate=true wall=2746422 alloc=158776 files=4 counters=[3 0 3 1 0]
+=== RUN   TestBacklogNativeSparseShrink2143/small-sharded
+    regression_test.go:139: actual small-sharded pair=0 candidate=false wall=11029979 alloc=3324048 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-sharded pair=0 candidate=true wall=3026741 alloc=231664 files=4 counters=[3 0 3 1 0]
+    regression_test.go:149: actual external export small-sharded /tmp/zs-resume/studies/2143/native-small-sharded-3528676050
+    regression_test.go:139: actual small-sharded pair=1 candidate=true wall=3590278 alloc=233000 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-sharded pair=1 candidate=false wall=12197482 alloc=3321328 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-sharded pair=2 candidate=false wall=15306038 alloc=3319944 files=4 counters=[3 0 3 1 0]
+    regression_test.go:139: actual small-sharded pair=2 candidate=true wall=9008220 alloc=231640 files=4 counters=[3 0 3 1 0]
+=== RUN   TestBacklogNativeSparseShrink2143/huge
+    regression_test.go:139: actual huge pair=0 candidate=true wall=17241426 alloc=70376 files=3 counters=[2 0 2 1 0]
+    regression_test.go:149: actual external export huge /tmp/zs-resume/studies/2143/native-huge-3628815231
+--- PASS: TestBacklogNativeSparseShrink2143 (0.74s)
+    --- PASS: TestBacklogNativeSparseShrink2143/small-plain (0.49s)
+    --- PASS: TestBacklogNativeSparseShrink2143/small-sharded (0.20s)
+    --- PASS: TestBacklogNativeSparseShrink2143/huge (0.03s)
+PASS
