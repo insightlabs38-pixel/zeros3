@@ -1039,6 +1039,14 @@ are there: references to content by transactions, a stage as the place where the
 format is where names and the lengths of named files are; Avro records are cut and joined, not decoded into something of our own, so a field of a later writer survives. The state of a table is a digest over names, sizes and SHA-256
 of the closure; an increment names the state it was made against, and the destination is compared by content.
 
+### Training corpora
+
+A training job needs samples, not files: the same ones, in the same order after a restart, a disjoint share for each worker, and a record of which data a model saw. Section 16zj5 (DF218) keeps a corpus as a file tree, so
+each generation is a tree generation that holds its shards, files and lines by reference and needs no new store feature. What it adds is identity and order: a sample's ID is a digest of its parts' names and bytes, independent of where
+they lie; pages of a few thousand records end where an ID's digest says, so a change rewrites only the pages it falls in; a root over the pages names the exact membership, which a reader checks against the head and one page.
+Lineage (sources, parents, a declared derivation) is beside the root, so two histories that reach the same samples reach the same root. Orders are functions of the root, a seed and an epoch, and a rank's share of an order, so a
+reader resumes by position and nothing about a reader is stored. Builds compare their sources by the catalogs' structure (section 16zm) or trees' generations and read only what differs.
+
 ### Views
 
 A view (section 16zx2, DF205) is a read session over one cut of many roots. Four identities are kept apart: the cut, a SHA-256 over names, IDs, generations and commitments of the members; the

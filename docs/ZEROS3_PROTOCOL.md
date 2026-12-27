@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 3, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1552,6 +1552,39 @@ All captures after the last one that the table has, up to `generation` (the newe
 `version`, `capture`, `snapshot_id`, `published` (by capture: `snapshot_id`, `operation`, `added`, `removed`, `ignored`, `schema_id`), `files` (of the current snapshot), `expired_snapshots`, `written_objects`, `removed_objects`, `metadata_bytes`. Snapshot IDs are strings here,
 as they do not fit into a double. The request may be repeated: a table takes each capture once. `keep` removes all but so many snapshots and the files that only they had. `partition` is for a new table only.
 409 `VolumeConflict`: another publication came first, the table is another series', or another program changed it. 400: what no table can say, with the file and the column. Neither request is served below an owner's address.
+
+## Training corpora
+
+`"corpus": 1` announces `/_zeros3/v1/corpus` ([operations](./OPERATIONS.md#training-corpora-samples-orders-and-lineage); section 16zj5). A corpus is a file tree; each generation of it has `corpus.json` (the head), `pages/SHA-256.jsonl` and
+`data/...`, the items by reference. Not served below an owner's address.
+
+`POST` builds the next generation:
+
+```json
+{"version": 1, "tree": "UUID", "create": true, "expect": 0, "samples": "auto", "split": {"by": "hash", "seed": "s1", "parts": [{"name": "train", "weight": 98}, {"name": "val", "weight": 2}]},
+ "sources": [{"name": "", "capture": "SERIES@7", "member": ""}, {"name": "own", "tree": "UUID", "gen": 4, "prefix": "shards"}, {"snapshot": "UUID", "prefix": "x"}, {"corpus": "UUID", "gen": 2, "splits": ["train"]}],
+ "parents": [{"tree": "UUID", "generation": 2}], "derivation": {"filter": "dedup-v3"}, "fresh": false, "dry_run": false}
+```
+
+The answer has `status` (`committed`, or `planned` for `dry_run`), `generation`, `commitment`, `root`, `samples`, `items`, `base`, `compared` (`catalog`, `snapshot`, `tree`, `versions` or `none`: how the base's sources
+were compared), `items_indexed`, `bytes_indexed`, `items_removed`, `items_moved`, `pages_read`, `pages_written`, `pages_kept`, `samples_added`, `samples_removed`, `pages`, `index_bytes`. Without `fresh`, the newest generation is the base and
+only pages that a change falls in are read; the root does not depend on it. `split` is for a new corpus; a split by `dir` takes the first directory below a source. 409 `VolumeConflict`: `expect` is not the newest
+generation, or another build came first. 410 `VersionExpired`: a capture was pruned.
+
+`GET ?tree=UUID[&generation=G][&commitment=HEX][&split=S][&shuffle=none|global|window&seed=S&epoch=E[&window=PAGES]][&rank=R&world=W][&from=N][&count=N][&format=tar|index][&meta=1]` streams the
+plan's samples: a tar in WebDataset's form (`KEY.PART` members; a key that occurs twice gets `~POSITION`; `meta` adds `KEY.zeros3.json` with ID, position and key), or with `format=index` lines of
+JSON: a head `{"corpus", "generation", "commitment", "root", "plan", "from"}`, then per sample `{"position", "id", "key", "parts": [{"name", "path", "offset", "length"}]}`, where `path` is the tree's S3 name `data/...`.
+Positions count the rank's share. Every sample's bytes are checked against its ID before they are sent; a stream that breaks off is cut, not ended. Query parameters `X-Amz-*` of a presigned URL are ignored here.
+
+- `GET /show?tree=UUID[&generation=G][&splits=1]`: `head` as stored, and with `splits` the samples of each split.
+- `GET /verify?tree=UUID[&generation=G]`: `ok`, `root`, `samples`, `items`, `bytes_read` and up to 100 `problems`, from the generation's own bytes.
+- `GET /diff?tree=UUID&generation=G&with=UUID&with_generation=H[&limit=N]`: `added`, `removed`, `same`, `pages_read` and up to `limit` (1000) `samples` with `change`, `id`, `key`. Pages that both share are not read.
+- `GET /sample?tree=UUID[&generation=G]&id=HEX` or `&position=N` with a plan: `sample` (as an index line), `page`, `line`, and with `proof=1` `head` and `page_text`, from which the root and the sample's place follow;
+  with `data=1` the sample as a tar.
+
+The root is the SHA-256 of `"zeros3-corpus 1\n"`, `"split "` and the split as JSON without HTML escapes, `"\n"`, then for each page `"page " SHA-256 " " samples "\n"`. A sample's ID is the SHA-256 of `"zeros3-sample 1\n"` and, for each part
+in byte order of names, `name "\n" length "\n" bytes`. The global order sorts by the first 8 bytes, big-endian, of SHA-256(`"zeros3-order 1\0" seed "\0" epoch "\0" ID-hex`), ties by canonical place; `window` sorts pages
+by the same key of `"page\0"` and their first ID, and samples within each run of `window` pages. A split by hash puts a sample at SHA-256(`"zeros3-split\0" seed "\0" ID-hex`) modulo the sum of weights.
 
 ## Histories: a scope with its versions
 

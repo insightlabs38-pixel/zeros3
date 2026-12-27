@@ -10,18 +10,20 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"errors"
+	"fmt"
 	"io"
 	"maps"
-	"os"
-	"path/filepath"
 	"math/rand/v2"
+	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -292,6 +294,7 @@ func TestDF218Histories(t *testing.T) {
 		was := map[string][]byte{}
 		series, tree := "", newUUIDv7()
 		split := &CorpusSplit{By: "hash", Seed: "s", Parts: []CorpusShare{{"train", 8}, {"val", 2}}}
+		var prev []df218Sample
 		for v := 1; v <= 10; v++ {
 			df218Set(t, s, "lake", "x/", was, now)
 			c := df214Take(t, s, series, "lake", "x/")
@@ -326,6 +329,26 @@ func TestDF218Histories(t *testing.T) {
 			if int64(len(want)) != inc.Samples {
 				t.Fatalf("seed %d version %d: %d samples, the model has %d", seed, v, inc.Samples, len(want))
 			}
+			// Added and removed are of membership, as the model counts them.
+			count := map[string]int{}
+			for _, x := range prev {
+				count[x.id]++
+			}
+			var added, removed int64
+			for _, x := range want {
+				if count[x.id] > 0 {
+					count[x.id]--
+				} else {
+					added++
+				}
+			}
+			for _, n := range count {
+				removed += int64(n)
+			}
+			if inc.SamplesAdded != added || inc.SamplesGone != removed {
+				t.Fatalf("seed %d version %d: %d added and %d removed, the model has %d and %d", seed, v, inc.SamplesAdded, inc.SamplesGone, added, removed)
+			}
+			prev = want
 			ver, err := s.CorpusVerify(ctx, tree, 0)
 			mustOK(t, err)
 			if !ver.OK {
@@ -839,4 +862,135 @@ func TestDF218Elsewhere(t *testing.T) {
 	if q.Sample.Key != l[5].Key {
 		t.Fatalf("by ID: %+v", q.Sample)
 	}
+}
+
+// FuzzDF218Page: any bytes decode as a page or are refused; a page that decodes encodes to bytes that decode to the same page.
+func FuzzDF218Page(f *testing.F) {
+	it := &cpItem{Path: "a/b.tar", SHA256: strings.Repeat("ab", 32), Size: 100}
+	r := &cpRec{key: `k&<\u0026"`, parts: []cpPart{{"jpg", it, 0, 10}, {"txt", it, 10, 90}}}
+	r.id = sha256.Sum256([]byte("x"))
+	f.Add(cpEncodePage([]*cpRec{r, r}))
+	f.Add([]byte("{\"items\":[]}\n"))
+	f.Add([]byte("{\"items\":[{\"path\":\"p\",\"sha256\":\"" + strings.Repeat("0", 64) + "\",\"size\":9223372036854775807}]}\n{\"id\":\"" + strings.Repeat("1", 64) + "\",\"key\":\"k\",\"parts\":[[\"a\",0,9223372036854775807,9223372036854775807]]}\n"))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		recs, err := cpDecodePage(b, map[cpItem]*cpItem{})
+		if err != nil {
+			return
+		}
+		for _, r := range recs {
+			for _, p := range r.parts {
+				if p.off < 0 || p.n < 0 || p.off+p.n > p.item.Size {
+					t.Fatalf("part outside its item: %+v", p)
+				}
+			}
+		}
+		e := cpEncodePage(recs)
+		again, err := cpDecodePage(e, map[cpItem]*cpItem{})
+		if err != nil || !bytes.Equal(cpEncodePage(again), e) || len(again) != len(recs) {
+			t.Fatalf("a page does not read back: %v\n%q", err, e)
+		}
+	})
+}
+
+// FuzzDF218Tar: any bytes index as a tar or are refused; every part names exactly the bytes of its member, and the sample's ID is of those bytes.
+func FuzzDF218Tar(f *testing.F) {
+	r := rand.New(rand.NewPCG(1, 2))
+	f.Add(df218Tar(r, 3, "jpg"))
+	f.Add(df218Tar(r, 1, "png"))
+	f.Add([]byte{})
+	f.Fuzz(func(t *testing.T, b []byte) {
+		it := &cpItem{Path: "x.tar", Size: int64(len(b))}
+		recs, err := cpIndexTar(it, bytes.NewReader(b))
+		if err != nil {
+			return
+		}
+		for _, r := range recs {
+			var names []string
+			var data [][]byte
+			for _, p := range r.parts {
+				if p.off < 0 || p.n < 0 || p.off+p.n > int64(len(b)) || p.item != it {
+					t.Fatalf("part outside the tar: %+v", p)
+				}
+				names, data = append(names, p.name), append(data, b[p.off:p.off+p.n])
+			}
+			if !slices.IsSorted(names) || cpSampleID(names, data) != r.id {
+				t.Fatalf("sample %q: parts %v do not give its ID", r.key, names)
+			}
+		}
+	})
+}
+
+// TestDF218Race: while new captures come in, two builders race for each next generation of one corpus and readers
+// verify and stream whatever generation is the head. One builder wins each round, the other is refused as a conflict,
+// and every generation a reader sees verifies.
+func TestDF218Race(t *testing.T) {
+	ctx := context.Background()
+	r := rand.New(rand.NewPCG(9, 218))
+	s, files, c := df218Store(t, r)
+	ct := newUUIDv7()
+	df218Build(t, s, CorpusBuild{Tree: ct, Create: true, Sources: []CorpusSource{{Capture: fmt.Sprintf("%s@%d", c.Series, c.Generation)}}})
+	stop := make(chan struct{})
+	var readers sync.WaitGroup
+	var seen atomic.Int64
+	for i := range 3 {
+		readers.Add(1)
+		go func() {
+			defer readers.Done()
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				v, err := s.CorpusVerify(ctx, ct, 0)
+				if err != nil || !v.OK {
+					t.Errorf("reader %d: %v %+v", i, err, v)
+					return
+				}
+				var b bytes.Buffer
+				if err := s.CorpusStream(ctx, CorpusQuery{Tree: ct, Generation: v.Generation, Plan: CorpusPlan{Shuffle: "global", Seed: "r", World: 1}, Count: -1}, &b, nil); err != nil {
+					t.Errorf("reader %d: generation %d: %v", i, v.Generation, err)
+					return
+				}
+				seen.Add(1)
+			}
+		}()
+	}
+	wins := 0
+	for round := range 6 {
+		k := fmt.Sprintf("train/%03d.tar", 2+round)
+		files[k] = df218Tar(r, 5+round, "jpg", "cls")
+		df218Set(t, s, "lake", "x/", nil, map[string][]byte{k: files[k]})
+		cr := df214Take(t, s, c.Series, "lake", "x/")
+		var builders sync.WaitGroup
+		var ok, refused atomic.Int64
+		for range 2 {
+			builders.Add(1)
+			go func() {
+				defer builders.Done()
+				_, err := s.CorpusBuild(ctx, CorpusBuild{Version: corpusAPI, Tree: ct, Sources: []CorpusSource{{Capture: fmt.Sprintf("%s@%d", cr.Series, cr.Generation)}}})
+				switch {
+				case err == nil:
+					ok.Add(1)
+				case errors.Is(err, errVolumeConflict):
+					refused.Add(1)
+				default:
+					t.Errorf("round %d: %v", round, err)
+				}
+			}()
+		}
+		builders.Wait()
+		if ok.Load() < 1 || ok.Load()+refused.Load() != 2 {
+			t.Fatalf("round %d: %d built, %d refused", round, ok.Load(), refused.Load())
+		}
+		wins += int(ok.Load())
+	}
+	close(stop)
+	readers.Wait()
+	v, err := s.CorpusVerify(ctx, ct, 0)
+	mustOK(t, err)
+	if want := df218Want(t, files, ""); !v.OK || v.Samples != int64(len(want)) || v.Generation != uint64(1+wins) || seen.Load() == 0 {
+		t.Fatalf("head after the races: %+v, want %d samples; %d reads", v, len(want), seen.Load())
+	}
+	t.Logf("%d generations built in 6 rounds, %d reads by 3 readers", wins, seen.Load())
 }

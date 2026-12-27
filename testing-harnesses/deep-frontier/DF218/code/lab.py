@@ -23,7 +23,7 @@ class Server:
         raise SystemExit("no server")
     def stop(self): self.p.terminate(); self.p.wait()
     def cmd(self, *a, ok=True):
-        a = list(a); n = 2 if a[0] in ("capture", "corpus", "tree", "dataset") else 1
+        a = list(a); n = 2 if a[0] in ("capture", "corpus", "tree", "dataset", "bundle") else 1
         a[n:n] = ["-endpoint", self.url]
         r = subprocess.run([self.z, *a], env=self.env, capture_output=True)
         if ok and r.returncode: raise RuntimeError(f"{a}: {r.stderr.decode()}")
@@ -44,23 +44,6 @@ def wds_key(name):
     d, b = os.path.split(name); i = b.find(".")
     return (os.path.join(d, b[:i]) if d else b[:i], b[i + 1:].lower()) if i > 0 else (None, None)
 
-def samples_of_tar(stream):
-    """WebDataset's grouping by key, read with tarfile alone."""
-    cur, key = None, None
-    for m in tarfile.open(fileobj=stream, mode="r|*"):
-        if not m.isreg(): continue
-        k, e = wds_key(m.name)
-        if k is None or "__" in m.name: continue
-        data = stream_read(m, cur)
-        if k != key:
-            if cur: yield key, cur
-            cur, key = {}, k
-        cur[e] = data
-    if cur: yield key, cur
-
-_tf = None
-def stream_read(m, cur): return _tf.extractfile(m).read()
-
 def sample_id(parts):
     h = hashlib.sha256(b"zeros3-sample 1\n")
     for n in sorted(parts): h.update(f"{n}\n{len(parts[n])}\n".encode()); h.update(parts[n])
@@ -68,8 +51,7 @@ def sample_id(parts):
 
 def read_tar_samples(fileobj):
     """yields (key, parts) of a tar stream as WebDataset groups it."""
-    global _tf
-    t = tarfile.open(fileobj=fileobj, mode="r|*"); _tf = t
+    t = tarfile.open(fileobj=fileobj, mode="r|*")
     cur, key = None, None
     for m in t:
         if not m.isreg(): continue

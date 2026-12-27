@@ -97,7 +97,7 @@ for rnd in range(2):
 step("bundle out", "tree", "bundle-export", "-out", W + "/c.bundle", tree)
 S.stop()
 T = Server(Z, W + "/t", 19411); S = T
-step("bundle in", "tree", "bundle-import", W + "/c.bundle")
+step("bundle in", "bundle", "import", W + "/c.bundle")
 step("verify elsewhere", "corpus", "verify", tree)
 S.cmd("tree", "export", "-out", W + "/files", tree)
 t = time.perf_counter(); r = subprocess.run([sys.executable, here + "/verify.py", W + "/files"], capture_output=True, text=True)
