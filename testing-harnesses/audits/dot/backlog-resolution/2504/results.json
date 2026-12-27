@@ -1,0 +1,3918 @@
+{
+  "blosc2": "4.18.0",
+  "numpy": "2.3.5",
+  "results": [
+    {
+      "name": "fashion-bitshuffle",
+      "metadata": 583,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              10000
+            ],
+            [
+              0,
+              28
+            ],
+            [
+              0,
+              28
+            ]
+          ],
+          "sha": "c867c93ff95360594e8ec3287995350b824dd110b11595c0e13d5423f621867a",
+          "block": {
+            "physical_bytes": 5991456,
+            "calls": 13554,
+            "decoded": 7846272,
+            "physical_chunks": 105,
+            "blocks": 13344,
+            "virtual_blocks": 0,
+            "output_bytes": 7840000
+          },
+          "whole": {
+            "data_read": 5991840,
+            "data_calls": 210,
+            "decoded": 7902720,
+            "physical": 105,
+            "special": 0,
+            "touched": 105,
+            "output": 7840000
+          },
+          "block_wall_ms": 261.3004829909187,
+          "whole_wall_ms": 40.26086401427165
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              5000,
+              5001
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              14,
+              15
+            ]
+          ],
+          "sha": "49994461d6b46390f014c8c5275a8591ef8764760afe2739cee23f6fbe285778",
+          "block": {
+            "physical_bytes": 1122,
+            "calls": 3,
+            "decoded": 588,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 1
+          },
+          "whole": {
+            "data_read": 56189,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1
+          },
+          "block_wall_ms": 0.4384310159366578,
+          "whole_wall_ms": 0.36507099866867065
+        },
+        {
+          "kind": "last",
+          "slices": [
+            [
+              9999,
+              10000
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              27,
+              28
+            ]
+          ],
+          "sha": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "block": {
+            "physical_bytes": 617,
+            "calls": 3,
+            "decoded": 588,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 1
+          },
+          "whole": {
+            "data_read": 10406,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1
+          },
+          "block_wall_ms": 0.08828297723084688,
+          "whole_wall_ms": 0.39366399869322777
+        },
+        {
+          "kind": "row",
+          "slices": [
+            [
+              5000,
+              5001
+            ],
+            [
+              0,
+              28
+            ],
+            [
+              0,
+              28
+            ]
+          ],
+          "sha": "91431f00de448ee1dd3bcb5602b79699af7b74df1603063ccc429281fa4beb6b",
+          "block": {
+            "physical_bytes": 8106,
+            "calls": 18,
+            "decoded": 9408,
+            "physical_chunks": 1,
+            "blocks": 16,
+            "virtual_blocks": 0,
+            "output_bytes": 784
+          },
+          "whole": {
+            "data_read": 56189,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 784
+          },
+          "block_wall_ms": 0.28602202655747533,
+          "whole_wall_ms": 1.7601769941393286
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              10000
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              14,
+              15
+            ]
+          ],
+          "sha": "48c13e0c23a9a407f291b5c737c7ec995912d0077c9775664dd81b4f79d7525b",
+          "block": {
+            "physical_bytes": 542748,
+            "calls": 1044,
+            "decoded": 490392,
+            "physical_chunks": 105,
+            "blocks": 834,
+            "virtual_blocks": 0,
+            "output_bytes": 10000
+          },
+          "whole": {
+            "data_read": 5991840,
+            "data_calls": 210,
+            "decoded": 7902720,
+            "physical": 105,
+            "special": 0,
+            "touched": 105,
+            "output": 10000
+          },
+          "block_wall_ms": 14.237308001611382,
+          "whole_wall_ms": 30.53240099688992
+        },
+        {
+          "kind": "edge",
+          "slices": [
+            [
+              9091,
+              10000
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              26,
+              28
+            ]
+          ],
+          "sha": "d3ed6a1d59091c7ea6cf06e688331227433ef8a10902cbb87a1521c9bba346e7",
+          "block": {
+            "physical_bytes": 33161,
+            "calls": 99,
+            "decoded": 45276,
+            "physical_chunks": 11,
+            "blocks": 77,
+            "virtual_blocks": 0,
+            "output_bytes": 3636
+          },
+          "whole": {
+            "data_read": 592417,
+            "data_calls": 22,
+            "decoded": 827904,
+            "physical": 11,
+            "special": 0,
+            "touched": 11,
+            "output": 3636
+          },
+          "block_wall_ms": 1.5984729980118573,
+          "whole_wall_ms": 2.2647579899057746
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              3333,
+              3999
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "sha": "7022d5c338e9099a78a57a2af18e286f52738c30d79758711ffc56c2c9d4e707",
+          "block": {
+            "physical_bytes": 36048,
+            "calls": 73,
+            "decoded": 33516,
+            "physical_chunks": 8,
+            "blocks": 57,
+            "virtual_blocks": 0,
+            "output_bytes": 666
+          },
+          "whole": {
+            "data_read": 457803,
+            "data_calls": 16,
+            "decoded": 602112,
+            "physical": 8,
+            "special": 0,
+            "touched": 8,
+            "output": 666
+          },
+          "block_wall_ms": 1.6038799949456006,
+          "whole_wall_ms": 1.650730991968885
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2039,
+              2064
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              27,
+              28
+            ]
+          ],
+          "sha": "ce6580c0583f36cb127877e1875c8d35107f812e68a9320a5d17d738c2014361",
+          "block": {
+            "physical_bytes": 1493,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 25
+          },
+          "whole": {
+            "data_read": 57100,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 25
+          },
+          "block_wall_ms": 0.11592498049139977,
+          "whole_wall_ms": 0.23737899027764797
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1790,
+              1815
+            ],
+            [
+              24,
+              28
+            ],
+            [
+              24,
+              28
+            ]
+          ],
+          "sha": "5b14663c03e7c52e0f684f867effc9aaa64f9717d454572277ac1abcc20264ca",
+          "block": {
+            "physical_bytes": 1350,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56198,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.1267509942408651,
+          "whole_wall_ms": 0.3308489976916462
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3023,
+              3048
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "sha": "45dd8648de132ebb913b7b6bb4772db0c7c8eff17137413272cf04e5826d1514",
+          "block": {
+            "physical_bytes": 3674,
+            "calls": 8,
+            "decoded": 3528,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 58054,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.6254329928196967,
+          "whole_wall_ms": 0.2810139849316329
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1408,
+              1433
+            ],
+            [
+              24,
+              28
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "bb17c955ce7e70574a736fa9afdc5c8ab69f3c4c87fdf150247510847d6516d0",
+          "block": {
+            "physical_bytes": 1619,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56110,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.12493800022639334,
+          "whole_wall_ms": 0.2779090136755258
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8701,
+              8726
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              19,
+              23
+            ]
+          ],
+          "sha": "b7250edfca6e33b2620abd6f8cc4bfcde7b82ad9d8002360655094b59f14ad28",
+          "block": {
+            "physical_bytes": 2807,
+            "calls": 8,
+            "decoded": 3528,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56662,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.1990509917959571,
+          "whole_wall_ms": 0.28748399927280843
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5556,
+              5581
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              14,
+              18
+            ]
+          ],
+          "sha": "8a3fd065c03cdfa96eeac850069368e2d00423ae56b90e2df97344680a9b4e88",
+          "block": {
+            "physical_bytes": 2699,
+            "calls": 7,
+            "decoded": 1764,
+            "physical_chunks": 2,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 114077,
+            "data_calls": 4,
+            "decoded": 150528,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 400
+          },
+          "block_wall_ms": 0.18807401647791266,
+          "whole_wall_ms": 0.48822700046002865
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              44,
+              69
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "3eeb17fb2addf201a398423e549fee850d2159d019f050e62183bd0e6f44d005",
+          "block": {
+            "physical_bytes": 1962,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56136,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.11820800136774778,
+          "whole_wall_ms": 0.34227699507027864
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5701,
+              5726
+            ],
+            [
+              23,
+              27
+            ],
+            [
+              25,
+              28
+            ]
+          ],
+          "sha": "c5163731579f7c38eb91bc90cfa28341c77d3eaa381323f606e42f45f698dacf",
+          "block": {
+            "physical_bytes": 1726,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 300
+          },
+          "whole": {
+            "data_read": 58456,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 300
+          },
+          "block_wall_ms": 0.12486899504438043,
+          "whole_wall_ms": 0.28514000587165356
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7136,
+              7161
+            ],
+            [
+              13,
+              17
+            ],
+            [
+              6,
+              10
+            ]
+          ],
+          "sha": "444f487a9ebc599414fb399102d865b2126d3d01cd2ba9f53f90e036bd476159",
+          "block": {
+            "physical_bytes": 6132,
+            "calls": 14,
+            "decoded": 7056,
+            "physical_chunks": 1,
+            "blocks": 12,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 57148,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.24373800260946155,
+          "whole_wall_ms": 0.271980999968946
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9161,
+              9186
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              7,
+              11
+            ]
+          ],
+          "sha": "c04047d52a176310d4961a051661cc786b6dfc05d11fabb507f3c21ddaf96dbd",
+          "block": {
+            "physical_bytes": 2106,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 58762,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.11184898903593421,
+          "whole_wall_ms": 0.25052798446267843
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7916,
+              7941
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              25,
+              28
+            ]
+          ],
+          "sha": "eec4233d0b8a3fd824af53fc11ecc0f6c558ab05e4fc56fb7e7be91499e7aef3",
+          "block": {
+            "physical_bytes": 1441,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 150
+          },
+          "whole": {
+            "data_read": 56661,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 150
+          },
+          "block_wall_ms": 0.12147301458753645,
+          "whole_wall_ms": 0.681358011206612
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1110,
+              1135
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              14,
+              18
+            ]
+          ],
+          "sha": "567eae9eec063eda65088adbd50735ac09fd03490eba711702fbc6a32dbe575e",
+          "block": {
+            "physical_bytes": 2104,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 57895,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.09940998279489577,
+          "whole_wall_ms": 0.37073998828418553
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              33
+            ],
+            [
+              23,
+              27
+            ],
+            [
+              20,
+              24
+            ]
+          ],
+          "sha": "1053c5c179c8d702e43415b07eb9b2f989c0e5283fa7676d1eb3893fa88c9e8e",
+          "block": {
+            "physical_bytes": 2931,
+            "calls": 8,
+            "decoded": 3528,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56136,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.1480639912188053,
+          "whole_wall_ms": 0.304338987916708
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7310,
+              7335
+            ],
+            [
+              22,
+              26
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "sha": "f1744ae3f336ad2e5a7f7ed805e7676c9baf8c1d178bf8764369e98f10ffaec9",
+          "block": {
+            "physical_bytes": 1673,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 60063,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.1350330130662769,
+          "whole_wall_ms": 0.2515590167604387
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5036,
+              5061
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "sha": "52548ab3ea51ac81ed55bff8a49390eceb5e951319025d77a44941b6aaec1bae",
+          "block": {
+            "physical_bytes": 1072,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56189,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.1370270038023591,
+          "whole_wall_ms": 0.6000660068821162
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3511,
+              3536
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              20,
+              24
+            ]
+          ],
+          "sha": "393314eb7bd61a55a2f6a12c5875126e5665bad8e72c865bb899398dd3968172",
+          "block": {
+            "physical_bytes": 2792,
+            "calls": 8,
+            "decoded": 3528,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 100
+          },
+          "whole": {
+            "data_read": 56651,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 100
+          },
+          "block_wall_ms": 0.15162801719270647,
+          "whole_wall_ms": 0.781082984758541
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2301,
+              2326
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              14,
+              18
+            ]
+          ],
+          "sha": "1f8402fb4c9e6e5a0fd2850e0a9fa02853977273a308266a1355da768ad69d96",
+          "block": {
+            "physical_bytes": 2624,
+            "calls": 7,
+            "decoded": 1764,
+            "physical_chunks": 2,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 115342,
+            "data_calls": 4,
+            "decoded": 150528,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 400
+          },
+          "block_wall_ms": 0.42117497650906444,
+          "whole_wall_ms": 0.6704920087940991
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3593,
+              3618
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "bd56ec1ce94ca7f0c82a026c3f11f67e1d34ac0ed46d226bc17bb9f4ede8fe68",
+          "block": {
+            "physical_bytes": 1524,
+            "calls": 5,
+            "decoded": 1764,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56766,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.1891349966172129,
+          "whole_wall_ms": 0.2049599715974182
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              6092,
+              6117
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          "sha": "09c6badb7a98b533ad0f4c277e0f9a1dd0e241a2454ea0af9ee7df1a682eebf0",
+          "block": {
+            "physical_bytes": 5958,
+            "calls": 14,
+            "decoded": 7056,
+            "physical_chunks": 1,
+            "blocks": 12,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 56645,
+            "data_calls": 2,
+            "decoded": 75264,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 400
+          },
+          "block_wall_ms": 0.27324300026521087,
+          "whole_wall_ms": 0.2664820058271289
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              189,
+              214
+            ],
+            [
+              22,
+              26
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "sha": "22ae4edcb3bc1a33889360f69c642ba22887653cb66bb12a97d775cde62ea1e5",
+          "block": {
+            "physical_bytes": 3681,
+            "calls": 10,
+            "decoded": 3528,
+            "physical_chunks": 2,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 400
+          },
+          "whole": {
+            "data_read": 116366,
+            "data_calls": 4,
+            "decoded": 150528,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 400
+          },
+          "block_wall_ms": 0.1988900185097009,
+          "whole_wall_ms": 1.3978199858684093
+        }
+      ]
+    },
+    {
+      "name": "fashion-edge",
+      "metadata": 2241,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              9973
+            ],
+            [
+              0,
+              27
+            ],
+            [
+              0,
+              25
+            ]
+          ],
+          "sha": "e00ccc5345e90191187d500a0a75a0ec7c3528f32631ecd116222e97d4de498c",
+          "block": {
+            "physical_bytes": 6973874,
+            "calls": 52572,
+            "decoded": 10773000,
+            "physical_chunks": 636,
+            "blocks": 51300,
+            "virtual_blocks": 0,
+            "output_bytes": 6731775
+          },
+          "whole": {
+            "data_read": 6974738,
+            "data_calls": 1272,
+            "decoded": 10818360,
+            "physical": 636,
+            "special": 0,
+            "touched": 636,
+            "output": 6731775
+          },
+          "block_wall_ms": 780.2780169877224,
+          "whole_wall_ms": 58.600572985596955
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              4986,
+              4987
+            ],
+            [
+              13,
+              14
+            ],
+            [
+              12,
+              13
+            ]
+          ],
+          "sha": "d0752b60adb148ca0b3b4d2591874e2dabd346373e731c27463d65b449cc234c",
+          "block": {
+            "physical_bytes": 466,
+            "calls": 3,
+            "decoded": 210,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 1
+          },
+          "whole": {
+            "data_read": 10180,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1
+          },
+          "block_wall_ms": 0.23307200171984732,
+          "whole_wall_ms": 0.14335601008497179
+        },
+        {
+          "kind": "last",
+          "slices": [
+            [
+              9972,
+              9973
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              24,
+              25
+            ]
+          ],
+          "sha": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "block": {
+            "physical_bytes": 381,
+            "calls": 3,
+            "decoded": 210,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 1
+          },
+          "whole": {
+            "data_read": 4250,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1
+          },
+          "block_wall_ms": 0.091248017270118,
+          "whole_wall_ms": 0.11440299567766488
+        },
+        {
+          "kind": "row",
+          "slices": [
+            [
+              4986,
+              4987
+            ],
+            [
+              0,
+              27
+            ],
+            [
+              0,
+              25
+            ]
+          ],
+          "sha": "7291883ef53fb240c1263004d216d39a20afb4d7e55a5e64d724fbbbc20b02b7",
+          "block": {
+            "physical_bytes": 5896,
+            "calls": 44,
+            "decoded": 7560,
+            "physical_chunks": 4,
+            "blocks": 36,
+            "virtual_blocks": 0,
+            "output_bytes": 675
+          },
+          "whole": {
+            "data_read": 44184,
+            "data_calls": 8,
+            "decoded": 68040,
+            "physical": 4,
+            "special": 0,
+            "touched": 4,
+            "output": 675
+          },
+          "block_wall_ms": 0.5482780106831342,
+          "whole_wall_ms": 0.31873100670054555
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              9973
+            ],
+            [
+              13,
+              14
+            ],
+            [
+              12,
+              13
+            ]
+          ],
+          "sha": "f2beeb7071d932066d6a6ee29effcbe9c0dbeebac37967c93386aefafe19b8e4",
+          "block": {
+            "physical_bytes": 210116,
+            "calls": 1743,
+            "decoded": 299250,
+            "physical_chunks": 159,
+            "blocks": 1425,
+            "virtual_blocks": 0,
+            "output_bytes": 9973
+          },
+          "whole": {
+            "data_read": 1581599,
+            "data_calls": 318,
+            "decoded": 2704590,
+            "physical": 159,
+            "special": 0,
+            "touched": 159,
+            "output": 9973
+          },
+          "block_wall_ms": 19.766793004237115,
+          "whole_wall_ms": 9.73143702140078
+        },
+        {
+          "kind": "edge",
+          "slices": [
+            [
+              9067,
+              9973
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              23,
+              25
+            ]
+          ],
+          "sha": "3a5c1540e26f392a12661d5ce521a4d874db42cd915a1ca949bb3c4195d298a7",
+          "block": {
+            "physical_bytes": 25851,
+            "calls": 292,
+            "decoded": 54600,
+            "physical_chunks": 16,
+            "blocks": 260,
+            "virtual_blocks": 0,
+            "output_bytes": 3624
+          },
+          "whole": {
+            "data_read": 175707,
+            "data_calls": 32,
+            "decoded": 272160,
+            "physical": 16,
+            "special": 0,
+            "touched": 16,
+            "output": 3624
+          },
+          "block_wall_ms": 3.2385480008088052,
+          "whole_wall_ms": 1.0337910207454115
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              3324,
+              3988
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              8,
+              9
+            ]
+          ],
+          "sha": "9afd8390f293db7a04629020d8a62bd23b05f23e5b90ab65d1c6b7c8a5e76750",
+          "block": {
+            "physical_bytes": 20729,
+            "calls": 120,
+            "decoded": 20160,
+            "physical_chunks": 12,
+            "blocks": 96,
+            "virtual_blocks": 0,
+            "output_bytes": 664
+          },
+          "whole": {
+            "data_read": 118693,
+            "data_calls": 24,
+            "decoded": 204120,
+            "physical": 12,
+            "special": 0,
+            "touched": 12,
+            "output": 664
+          },
+          "block_wall_ms": 1.3019350008107722,
+          "whole_wall_ms": 1.0828440135810524
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2039,
+              2063
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "073fbdee85620d6966a13bbae6e4b9199873e7be5b7f11053e14a4cf67bb7ea2",
+          "block": {
+            "physical_bytes": 1785,
+            "calls": 18,
+            "decoded": 3360,
+            "physical_chunks": 1,
+            "blocks": 16,
+            "virtual_blocks": 0,
+            "output_bytes": 192
+          },
+          "whole": {
+            "data_read": 10591,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 192
+          },
+          "block_wall_ms": 0.2048290043603629,
+          "whole_wall_ms": 0.10027200914919376
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3023,
+              3047
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "sha": "8fe53b4d87cededd39d76329e594319b5abdfe5ab8e8fc6babcf16abff98e7fc",
+          "block": {
+            "physical_bytes": 2688,
+            "calls": 14,
+            "decoded": 2100,
+            "physical_chunks": 2,
+            "blocks": 10,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 22185,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.1705269969534129,
+          "whole_wall_ms": 0.17872999887913465
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1408,
+              1432
+            ],
+            [
+              24,
+              27
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "37275474b40347e04172e4479796a5f779ca606e8ad2ab7b38edaaa11a28ae0c",
+          "block": {
+            "physical_bytes": 1707,
+            "calls": 18,
+            "decoded": 3360,
+            "physical_chunks": 1,
+            "blocks": 16,
+            "virtual_blocks": 0,
+            "output_bytes": 288
+          },
+          "whole": {
+            "data_read": 10543,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 288
+          },
+          "block_wall_ms": 0.19896100275218487,
+          "whole_wall_ms": 0.08980499114841223
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8701,
+              8725
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              19,
+              23
+            ]
+          ],
+          "sha": "413760e837f846ecc3c56a2f33fae6a0053ad48f72be2f25b6890013498bf783",
+          "block": {
+            "physical_bytes": 1876,
+            "calls": 10,
+            "decoded": 1680,
+            "physical_chunks": 1,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11762,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.11405200348235667,
+          "whole_wall_ms": 0.08522899588569999
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5556,
+              5580
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              14,
+              18
+            ]
+          ],
+          "sha": "6c15c3957763837fe0f30d443a0711ef4e915d1ae1d6d5cdefbb84012c9b84f9",
+          "block": {
+            "physical_bytes": 1285,
+            "calls": 7,
+            "decoded": 1050,
+            "physical_chunks": 1,
+            "blocks": 5,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11522,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.08082197746261954,
+          "whole_wall_ms": 0.08424700354225934
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              44,
+              68
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "077bd6be87d4c3a3fbedb612e7f279c0213d3a92dd1c3b791d65ccb56366ce6f",
+          "block": {
+            "physical_bytes": 3351,
+            "calls": 20,
+            "decoded": 3360,
+            "physical_chunks": 2,
+            "blocks": 16,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 21767,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.22707201424054801,
+          "whole_wall_ms": 0.165940000442788
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5701,
+              5725
+            ],
+            [
+              23,
+              27
+            ],
+            [
+              13,
+              17
+            ]
+          ],
+          "sha": "00aefff0d44f3d5ee8a8f34b7e996711ce158e9c7a5ea831875b7d342909bb68",
+          "block": {
+            "physical_bytes": 1359,
+            "calls": 10,
+            "decoded": 1680,
+            "physical_chunks": 1,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11636,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.11396201443858445,
+          "whole_wall_ms": 0.0852579833008349
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              6986,
+              7010
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              17,
+              21
+            ]
+          ],
+          "sha": "e680b20a7ca484db549ae3019b5e452b931765417d231222c0395e8e64b0c0ca",
+          "block": {
+            "physical_bytes": 2363,
+            "calls": 12,
+            "decoded": 1680,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 23613,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.1302270102314651,
+          "whole_wall_ms": 0.16295601380988955
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              31,
+              55
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              15,
+              19
+            ]
+          ],
+          "sha": "752ee49ee5b5d52867bc7de98fea61847776ef52ac881c4e200ae90f0cffee1b",
+          "block": {
+            "physical_bytes": 1952,
+            "calls": 10,
+            "decoded": 1680,
+            "physical_chunks": 1,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11298,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.128533982206136,
+          "whole_wall_ms": 0.09043602040037513
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1110,
+              1134
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              14,
+              18
+            ]
+          ],
+          "sha": "d893c9ddeef5da48f36d7884d28121fec6f6994069342f36e7f7a022df1714a6",
+          "block": {
+            "physical_bytes": 1929,
+            "calls": 10,
+            "decoded": 1680,
+            "physical_chunks": 1,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11638,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.11599497520364821,
+          "whole_wall_ms": 0.08454799535684288
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              32
+            ],
+            [
+              23,
+              27
+            ],
+            [
+              20,
+              24
+            ]
+          ],
+          "sha": "113400eb0a41febaee316dec8d001417ad8995591ee682e4d623a43716ecff99",
+          "block": {
+            "physical_bytes": 1820,
+            "calls": 18,
+            "decoded": 3360,
+            "physical_chunks": 1,
+            "blocks": 16,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11190,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.18572999397292733,
+          "whole_wall_ms": 0.08561901631765068
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7310,
+              7334
+            ],
+            [
+              22,
+              26
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "sha": "1ceb96ee858705510f2ecbca176cf48dd54a8af94c8be6be8fa71ac33c6532ed",
+          "block": {
+            "physical_bytes": 1566,
+            "calls": 10,
+            "decoded": 1680,
+            "physical_chunks": 1,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11176,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.11495401849970222,
+          "whole_wall_ms": 0.08453699410893023
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5036,
+              5060
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "sha": "d31a64a31ae22ea178ab57460fb150d0784c0f06b34d43ffb53aa8c830930a48",
+          "block": {
+            "physical_bytes": 787,
+            "calls": 8,
+            "decoded": 840,
+            "physical_chunks": 2,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 19061,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.11886999709531665,
+          "whole_wall_ms": 0.16009199316613376
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3511,
+              3535
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          "sha": "06b6cc33695c450819a141a2fb2f1257790df383deca0540d97b43105a901a91",
+          "block": {
+            "physical_bytes": 1874,
+            "calls": 12,
+            "decoded": 1680,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 21465,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.1346729986835271,
+          "whole_wall_ms": 0.15887999325059354
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              553,
+              577
+            ],
+            [
+              14,
+              18
+            ],
+            [
+              21,
+              25
+            ]
+          ],
+          "sha": "b07d160e7274f329305525929bab3aa65a22342d59193ee8e7b39fc3692e7303",
+          "block": {
+            "physical_bytes": 2037,
+            "calls": 12,
+            "decoded": 1680,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 22562,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.13423198834061623,
+          "whole_wall_ms": 0.1613729982636869
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3593,
+              3617
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              3,
+              7
+            ]
+          ],
+          "sha": "b4f09d15b8eb79c46f220f9b76a35b8c02e5416d791cdaf91d9f2121a2c10620",
+          "block": {
+            "physical_bytes": 1545,
+            "calls": 10,
+            "decoded": 1680,
+            "physical_chunks": 1,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 10022,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.13407200458459556,
+          "whole_wall_ms": 0.08343497756868601
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              6092,
+              6116
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          "sha": "198e8a2d9d62c9245527ec556468d0b98311ad67a4af0cfbbb5dd81bf58932d0",
+          "block": {
+            "physical_bytes": 1804,
+            "calls": 12,
+            "decoded": 1680,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 21938,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.13101802323944867,
+          "whole_wall_ms": 0.16127299750223756
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              189,
+              213
+            ],
+            [
+              22,
+              26
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "sha": "147533b8c4bb109285f018a3ff6846853e3c5d3cb6917855567d08c3efc7d20d",
+          "block": {
+            "physical_bytes": 1050,
+            "calls": 6,
+            "decoded": 840,
+            "physical_chunks": 1,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 10928,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.07156800711527467,
+          "whole_wall_ms": 0.08375599281862378
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7178,
+              7202
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "sha": "0501d649e056bb30c51f2102f403c9c72060ddfbd73c8d7f29db22fe18eb8993",
+          "block": {
+            "physical_bytes": 1778,
+            "calls": 12,
+            "decoded": 1680,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 21066,
+            "data_calls": 4,
+            "decoded": 34020,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 384
+          },
+          "block_wall_ms": 0.13211899204179645,
+          "whole_wall_ms": 0.17374299932271242
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3239,
+              3263
+            ],
+            [
+              21,
+              25
+            ],
+            [
+              21,
+              25
+            ]
+          ],
+          "sha": "ce3e7d6d3d713c53ffa9240ecd989633fa298beca7c16c7b411e58cfb924cc33",
+          "block": {
+            "physical_bytes": 1903,
+            "calls": 12,
+            "decoded": 2100,
+            "physical_chunks": 1,
+            "blocks": 10,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 11365,
+            "data_calls": 2,
+            "decoded": 17010,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.13202999252825975,
+          "whole_wall_ms": 0.08388599962927401
+        }
+      ]
+    },
+    {
+      "name": "sift-bitshuffle",
+      "metadata": 730,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              10000
+            ],
+            [
+              0,
+              128
+            ]
+          ],
+          "sha": "14a29b145a50cd62bf2b184d88dc7180604dadbb0208fb183ea0e2bf7654ad72",
+          "block": {
+            "physical_bytes": 1833751,
+            "calls": 5316,
+            "decoded": 5120000,
+            "physical_chunks": 158,
+            "blocks": 5000,
+            "virtual_blocks": 0,
+            "output_bytes": 5120000
+          },
+          "whole": {
+            "data_read": 1833975,
+            "data_calls": 316,
+            "decoded": 5177344,
+            "physical": 158,
+            "special": 0,
+            "touched": 158,
+            "output": 5120000
+          },
+          "block_wall_ms": 59.36231301166117,
+          "whole_wall_ms": 14.741027989657596
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              5000,
+              5001
+            ],
+            [
+              64,
+              65
+            ]
+          ],
+          "sha": "c82f378d9307706ec98f14f1c3201fd57c0a8196d73571c3bc4514bece0198d7",
+          "block": {
+            "physical_bytes": 505,
+            "calls": 3,
+            "decoded": 1024,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 4
+          },
+          "whole": {
+            "data_read": 11507,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 4
+          },
+          "block_wall_ms": 0.32855599420145154,
+          "whole_wall_ms": 0.14274500426836312
+        },
+        {
+          "kind": "last",
+          "slices": [
+            [
+              9999,
+              10000
+            ],
+            [
+              127,
+              128
+            ]
+          ],
+          "sha": "ee0a6628f97214b7ef5d15c54388ea478862369e517aa4ef4593aea18c3ff618",
+          "block": {
+            "physical_bytes": 515,
+            "calls": 3,
+            "decoded": 1024,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 4
+          },
+          "whole": {
+            "data_read": 1732,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 4
+          },
+          "block_wall_ms": 0.18197399913333356,
+          "whole_wall_ms": 0.07224900764413178
+        },
+        {
+          "kind": "row",
+          "slices": [
+            [
+              5000,
+              5001
+            ],
+            [
+              0,
+              128
+            ]
+          ],
+          "sha": "bbafdfabbb9d0e3778077352ecab7889ca8e19ad226ba1eb3b9d5dd9daad7808",
+          "block": {
+            "physical_bytes": 3087,
+            "calls": 12,
+            "decoded": 8192,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 512
+          },
+          "whole": {
+            "data_read": 22917,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 512
+          },
+          "block_wall_ms": 0.1652589999139309,
+          "whole_wall_ms": 0.14131399802863598
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              10000
+            ],
+            [
+              64,
+              65
+            ]
+          ],
+          "sha": "008d5f575718d9dce10972d933690fc64d31411d2484f34e49637661fa418cef",
+          "block": {
+            "physical_bytes": 242164,
+            "calls": 783,
+            "decoded": 640000,
+            "physical_chunks": 79,
+            "blocks": 625,
+            "virtual_blocks": 0,
+            "output_bytes": 40000
+          },
+          "whole": {
+            "data_read": 916593,
+            "data_calls": 158,
+            "decoded": 2588672,
+            "physical": 79,
+            "special": 0,
+            "touched": 79,
+            "output": 40000
+          },
+          "block_wall_ms": 8.463903999654576,
+          "whole_wall_ms": 4.84020501608029
+        },
+        {
+          "kind": "edge",
+          "slices": [
+            [
+              9091,
+              10000
+            ],
+            [
+              117,
+              128
+            ]
+          ],
+          "sha": "3c5c31a1e7e6522be31755c6ba226b3305d4ee04afaac1c37543aec6f3e26a05",
+          "block": {
+            "physical_bytes": 21794,
+            "calls": 73,
+            "decoded": 58368,
+            "physical_chunks": 8,
+            "blocks": 57,
+            "virtual_blocks": 0,
+            "output_bytes": 39996
+          },
+          "whole": {
+            "data_read": 84824,
+            "data_calls": 16,
+            "decoded": 262144,
+            "physical": 8,
+            "special": 0,
+            "touched": 8,
+            "output": 39996
+          },
+          "block_wall_ms": 0.8066569862421602,
+          "whole_wall_ms": 0.47168199671432376
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              3333,
+              3999
+            ],
+            [
+              42,
+              50
+            ]
+          ],
+          "sha": "8f2ec41b0fe1ae9bd73818cd4c4f380eb4aac1b330c83f83811de8986bb6d2cb",
+          "block": {
+            "physical_bytes": 32150,
+            "calls": 96,
+            "decoded": 86016,
+            "physical_chunks": 6,
+            "blocks": 84,
+            "virtual_blocks": 0,
+            "output_bytes": 21312
+          },
+          "whole": {
+            "data_read": 71770,
+            "data_calls": 12,
+            "decoded": 196608,
+            "physical": 6,
+            "special": 0,
+            "touched": 6,
+            "output": 21312
+          },
+          "block_wall_ms": 0.9343700075987726,
+          "whole_wall_ms": 0.5141760047990829
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2039,
+              2064
+            ],
+            [
+              27,
+              48
+            ]
+          ],
+          "sha": "12658a74fea173901c7361c656748333f0a4debd48ddee944d3a2f9433db529a",
+          "block": {
+            "physical_bytes": 1796,
+            "calls": 8,
+            "decoded": 4096,
+            "physical_chunks": 2,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 23980,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2100
+          },
+          "block_wall_ms": 0.11050701141357422,
+          "whole_wall_ms": 0.14395700418390334
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3023,
+              3048
+            ],
+            [
+              46,
+              67
+            ]
+          ],
+          "sha": "9943d0f26778fe3fc42e76cb075d1babe51d16f3620d0ed90167f6f6ed1302a6",
+          "block": {
+            "physical_bytes": 3669,
+            "calls": 13,
+            "decoded": 9216,
+            "physical_chunks": 2,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 23822,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2100
+          },
+          "block_wall_ms": 0.15098799485713243,
+          "whole_wall_ms": 0.13001600746065378
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1408,
+              1433
+            ],
+            [
+              25,
+              46
+            ]
+          ],
+          "sha": "3d944895d0f7a25fc906538ab685d905207dc4ff9b5b8f0e9cfc28faea1dfb9a",
+          "block": {
+            "physical_bytes": 1639,
+            "calls": 6,
+            "decoded": 4096,
+            "physical_chunks": 1,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 12007,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.06796300294809043,
+          "whole_wall_ms": 0.058388017350807786
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8701,
+              8726
+            ],
+            [
+              28,
+              49
+            ]
+          ],
+          "sha": "bd38416db56777666915cb8c333e6772cbd8f022c9cd6aea58171216c1d126f7",
+          "block": {
+            "physical_bytes": 3550,
+            "calls": 13,
+            "decoded": 9216,
+            "physical_chunks": 2,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 23207,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2100
+          },
+          "block_wall_ms": 0.14169400674290955,
+          "whole_wall_ms": 0.12551899999380112
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9781,
+              9806
+            ],
+            [
+              86,
+              107
+            ]
+          ],
+          "sha": "a4c5bceaf2ef236d57ba273f76ce8ca2cd31bf409b2b0fbf86b73198152209d1",
+          "block": {
+            "physical_bytes": 1620,
+            "calls": 6,
+            "decoded": 4096,
+            "physical_chunks": 1,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11924,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.06540899630635977,
+          "whole_wall_ms": 0.05834799958392978
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              290,
+              315
+            ],
+            [
+              115,
+              128
+            ]
+          ],
+          "sha": "9dc9971a544b3d52130b8218f9246995ef8cf73aecf6d67af7df8f557a94a60b",
+          "block": {
+            "physical_bytes": 896,
+            "calls": 4,
+            "decoded": 2048,
+            "physical_chunks": 1,
+            "blocks": 2,
+            "virtual_blocks": 0,
+            "output_bytes": 1300
+          },
+          "whole": {
+            "data_read": 12047,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1300
+          },
+          "block_wall_ms": 0.05308998515829444,
+          "whole_wall_ms": 0.05612499080598354
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              44,
+              69
+            ],
+            [
+              28,
+              49
+            ]
+          ],
+          "sha": "da5a3be29c81639f41d560fe8c8451515053bc583995f66a37445d0beb457ddd",
+          "block": {
+            "physical_bytes": 3293,
+            "calls": 11,
+            "decoded": 9216,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11644,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.4224470176268369,
+          "whole_wall_ms": 0.11575399548746645
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5701,
+              5726
+            ],
+            [
+              111,
+              128
+            ]
+          ],
+          "sha": "f94dde8fbe2ab9f1114f2a08b91fa139fe6b1329932d1ff852090f37491f1883",
+          "block": {
+            "physical_bytes": 1535,
+            "calls": 6,
+            "decoded": 4096,
+            "physical_chunks": 1,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 1700
+          },
+          "whole": {
+            "data_read": 11366,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1700
+          },
+          "block_wall_ms": 0.08575001265853643,
+          "whole_wall_ms": 0.05721597699448466
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              6986,
+              7011
+            ],
+            [
+              51,
+              72
+            ]
+          ],
+          "sha": "8e18e3b6851636ced5105e69444c06e23ed1a10659e6e8a70191e7240d7df0ca",
+          "block": {
+            "physical_bytes": 2536,
+            "calls": 10,
+            "decoded": 6144,
+            "physical_chunks": 2,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 23029,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2100
+          },
+          "block_wall_ms": 0.15771802281960845,
+          "whole_wall_ms": 0.11446300777606666
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9161,
+              9186
+            ],
+            [
+              0,
+              21
+            ]
+          ],
+          "sha": "92ce2eb991b3189835805ecf45a04ebdcbab8cebc90c1359cc4014c01b50a641",
+          "block": {
+            "physical_bytes": 2313,
+            "calls": 8,
+            "decoded": 6144,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11826,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.08834298932924867,
+          "whole_wall_ms": 0.04860397893935442
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3795,
+              3820
+            ],
+            [
+              123,
+              128
+            ]
+          ],
+          "sha": "5981676b11ec89ab40620c970e4a361df09fc8f3e47602796cf0ffcd2657506b",
+          "block": {
+            "physical_bytes": 887,
+            "calls": 4,
+            "decoded": 2048,
+            "physical_chunks": 1,
+            "blocks": 2,
+            "virtual_blocks": 0,
+            "output_bytes": 500
+          },
+          "whole": {
+            "data_read": 12009,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 500
+          },
+          "block_wall_ms": 0.044426997192204,
+          "whole_wall_ms": 0.04243399598635733
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1110,
+              1135
+            ],
+            [
+              24,
+              45
+            ]
+          ],
+          "sha": "786f77fc0531758203a8fcb4cf35bb009b58499784011370c0aa3c7d8463376c",
+          "block": {
+            "physical_bytes": 1645,
+            "calls": 6,
+            "decoded": 4096,
+            "physical_chunks": 1,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 12019,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.06286500138230622,
+          "whole_wall_ms": 0.04067100235261023
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7226,
+              7251
+            ],
+            [
+              0,
+              21
+            ]
+          ],
+          "sha": "04385e915e4b2ac65c8d209e1b719bc0b286ad0627ad1c42eb9514de7072697c",
+          "block": {
+            "physical_bytes": 2165,
+            "calls": 8,
+            "decoded": 6144,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11388,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.09117802255786955,
+          "whole_wall_ms": 0.04860301851294935
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7310,
+              7335
+            ],
+            [
+              20,
+              41
+            ]
+          ],
+          "sha": "3e3904b3de66847d5b06c0db6929ed5fb470feb7979bacc9ff905ccd71de62db",
+          "block": {
+            "physical_bytes": 2332,
+            "calls": 8,
+            "decoded": 6144,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11579,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.08571901707910001,
+          "whole_wall_ms": 0.06707201828248799
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5036,
+              5061
+            ],
+            [
+              6,
+              27
+            ]
+          ],
+          "sha": "1ecf632b8d6358caf4e16f5189ea0f0675d07f67c63fa23fcba86e6c79574492",
+          "block": {
+            "physical_bytes": 2228,
+            "calls": 8,
+            "decoded": 6144,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11410,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.1339219743385911,
+          "whole_wall_ms": 0.0474410189781338
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              316,
+              341
+            ],
+            [
+              54,
+              75
+            ]
+          ],
+          "sha": "32091377ac5164c1132bb9e58849873085c358d1eb9eaddd2a85c1b7ffef1727",
+          "block": {
+            "physical_bytes": 2584,
+            "calls": 10,
+            "decoded": 6144,
+            "physical_chunks": 2,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 23960,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2100
+          },
+          "block_wall_ms": 0.09655600297264755,
+          "whole_wall_ms": 0.09325097198598087
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2301,
+              2326
+            ],
+            [
+              8,
+              29
+            ]
+          ],
+          "sha": "1950d20085421b65274c8cf8c721b490e9f7ec359a6aee0b6b7cdeba86cba744",
+          "block": {
+            "physical_bytes": 2510,
+            "calls": 10,
+            "decoded": 6144,
+            "physical_chunks": 2,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 23956,
+            "data_calls": 4,
+            "decoded": 65536,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2100
+          },
+          "block_wall_ms": 0.09190899436362088,
+          "whole_wall_ms": 0.08299498585984111
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7412,
+              7437
+            ],
+            [
+              56,
+              77
+            ]
+          ],
+          "sha": "f0f2950c25f6f85fa046851b4fd3d1085bec44f84a8b18beffd2b4a27182716d",
+          "block": {
+            "physical_bytes": 2055,
+            "calls": 12,
+            "decoded": 4096,
+            "physical_chunks": 4,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 46059,
+            "data_calls": 8,
+            "decoded": 131072,
+            "physical": 4,
+            "special": 0,
+            "touched": 4,
+            "output": 2100
+          },
+          "block_wall_ms": 0.20885502453893423,
+          "whole_wall_ms": 0.22635198547504842
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4175,
+              4200
+            ],
+            [
+              28,
+              49
+            ]
+          ],
+          "sha": "60626dfca7e93000341417252cb01bccd2c6f454a3bf290d03e565d30958457b",
+          "block": {
+            "physical_bytes": 3486,
+            "calls": 11,
+            "decoded": 9216,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11910,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.11319099576212466,
+          "whole_wall_ms": 0.03737700171768665
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              6092,
+              6117
+            ],
+            [
+              32,
+              53
+            ]
+          ],
+          "sha": "5271adaebc1895f8684f451235bdaff52f1bba7639e823bde021dbe0a849c0a4",
+          "block": {
+            "physical_bytes": 2385,
+            "calls": 8,
+            "decoded": 6144,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2100
+          },
+          "whole": {
+            "data_read": 11605,
+            "data_calls": 2,
+            "decoded": 32768,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2100
+          },
+          "block_wall_ms": 0.08531898492947221,
+          "whole_wall_ms": 0.04033098230138421
+        }
+      ]
+    },
+    {
+      "name": "sift-edge",
+      "metadata": 1522,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              9983
+            ],
+            [
+              0,
+              127
+            ]
+          ],
+          "sha": "08e266cc627f5fb4a1c71fdcf1a348c2d448b76ca372cbc0f8fc6a44e3576d38",
+          "block": {
+            "physical_bytes": 4267296,
+            "calls": 11624,
+            "decoded": 6480000,
+            "physical_chunks": 412,
+            "blocks": 10800,
+            "virtual_blocks": 0,
+            "output_bytes": 5071364
+          },
+          "whole": {
+            "data_read": 4270240,
+            "data_calls": 824,
+            "decoded": 6921600,
+            "physical": 412,
+            "special": 0,
+            "touched": 412,
+            "output": 5071364
+          },
+          "block_wall_ms": 119.10769299720414,
+          "whole_wall_ms": 22.21566898515448
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              4991,
+              4992
+            ],
+            [
+              63,
+              64
+            ]
+          ],
+          "sha": "aad5869a75fac25feb7a1947636f1b74a3908f9b8f47100aa43638ec958d24f9",
+          "block": {
+            "physical_bytes": 350,
+            "calls": 3,
+            "decoded": 600,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 4
+          },
+          "whole": {
+            "data_read": 10951,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 4
+          },
+          "block_wall_ms": 0.22173498291522264,
+          "whole_wall_ms": 0.13420300092548132
+        },
+        {
+          "kind": "last",
+          "slices": [
+            [
+              9982,
+              9983
+            ],
+            [
+              126,
+              127
+            ]
+          ],
+          "sha": "03e3c2420f5066a5fa6e36735ed8cc4f6a251046263e1a6024f009deeee3b952",
+          "block": {
+            "physical_bytes": 485,
+            "calls": 3,
+            "decoded": 600,
+            "physical_chunks": 1,
+            "blocks": 1,
+            "virtual_blocks": 0,
+            "output_bytes": 4
+          },
+          "whole": {
+            "data_read": 7934,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 4
+          },
+          "block_wall_ms": 0.052018993301317096,
+          "whole_wall_ms": 0.07315000402741134
+        },
+        {
+          "kind": "row",
+          "slices": [
+            [
+              4991,
+              4992
+            ],
+            [
+              0,
+              127
+            ]
+          ],
+          "sha": "97f4d20c02c14d2780700df173349c0488cb612cec774b2788e24066f5f8baee",
+          "block": {
+            "physical_bytes": 6824,
+            "calls": 23,
+            "decoded": 9000,
+            "physical_chunks": 4,
+            "blocks": 15,
+            "virtual_blocks": 0,
+            "output_bytes": 508
+          },
+          "whole": {
+            "data_read": 39647,
+            "data_calls": 8,
+            "decoded": 67200,
+            "physical": 4,
+            "special": 0,
+            "touched": 4,
+            "output": 508
+          },
+          "block_wall_ms": 0.3080250171478838,
+          "whole_wall_ms": 0.2510090125724673
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              9983
+            ],
+            [
+              63,
+              64
+            ]
+          ],
+          "sha": "4b9d796c6092d07606e316fedac8e8899285d45a011b0ce90b57050f3406ba90",
+          "block": {
+            "physical_bytes": 161551,
+            "calls": 926,
+            "decoded": 432000,
+            "physical_chunks": 103,
+            "blocks": 720,
+            "virtual_blocks": 0,
+            "output_bytes": 39932
+          },
+          "whole": {
+            "data_read": 1155550,
+            "data_calls": 206,
+            "decoded": 1730400,
+            "physical": 103,
+            "special": 0,
+            "touched": 103,
+            "output": 39932
+          },
+          "block_wall_ms": 10.013152990723029,
+          "whole_wall_ms": 6.784189026802778
+        },
+        {
+          "kind": "edge",
+          "slices": [
+            [
+              9076,
+              9983
+            ],
+            [
+              116,
+              127
+            ]
+          ],
+          "sha": "0aa874518894cac3126a3be28ad3df67a629f36582523dc245d484ddde6fa2b9",
+          "block": {
+            "physical_bytes": 54989,
+            "calls": 152,
+            "decoded": 79200,
+            "physical_chunks": 10,
+            "blocks": 132,
+            "virtual_blocks": 0,
+            "output_bytes": 39908
+          },
+          "whole": {
+            "data_read": 86593,
+            "data_calls": 20,
+            "decoded": 168000,
+            "physical": 10,
+            "special": 0,
+            "touched": 10,
+            "output": 39908
+          },
+          "block_wall_ms": 1.6930249985307455,
+          "whole_wall_ms": 0.9276350028812885
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              3327,
+              3992
+            ],
+            [
+              42,
+              50
+            ]
+          ],
+          "sha": "57e68eb0dd151b2577e193a830fe498d381cf74f20c031b7f7660df1cf3957f4",
+          "block": {
+            "physical_bytes": 48984,
+            "calls": 114,
+            "decoded": 58800,
+            "physical_chunks": 8,
+            "blocks": 98,
+            "virtual_blocks": 0,
+            "output_bytes": 21280
+          },
+          "whole": {
+            "data_read": 94814,
+            "data_calls": 16,
+            "decoded": 134400,
+            "physical": 8,
+            "special": 0,
+            "touched": 8,
+            "output": 21280
+          },
+          "block_wall_ms": 1.7195749969687313,
+          "whole_wall_ms": 0.4457920149434358
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2039,
+              2063
+            ],
+            [
+              111,
+              127
+            ]
+          ],
+          "sha": "26c4d5dafdd08f29d15d9cfc5f2c7ccc95b9a5885fad98869c4b4cf88e308c14",
+          "block": {
+            "physical_bytes": 1883,
+            "calls": 6,
+            "decoded": 2400,
+            "physical_chunks": 1,
+            "blocks": 4,
+            "virtual_blocks": 0,
+            "output_bytes": 1536
+          },
+          "whole": {
+            "data_read": 9271,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1536
+          },
+          "block_wall_ms": 0.12613998842425644,
+          "whole_wall_ms": 0.09064699406735599
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1790,
+              1814
+            ],
+            [
+              98,
+              119
+            ]
+          ],
+          "sha": "0720968b228540f74c5c85aa73a87db7f49d2d8b158a163018efde6ad9628ffd",
+          "block": {
+            "physical_bytes": 3941,
+            "calls": 13,
+            "decoded": 5400,
+            "physical_chunks": 2,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 21205,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.15188902034424245,
+          "whole_wall_ms": 0.15137900481931865
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3023,
+              3047
+            ],
+            [
+              71,
+              92
+            ]
+          ],
+          "sha": "1312c0518570ea9f3a27a9de25d39ddc677a5690487d4526db629a55acd37d7f",
+          "block": {
+            "physical_bytes": 3308,
+            "calls": 8,
+            "decoded": 3600,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 11916,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.09354099165648222,
+          "whole_wall_ms": 0.06602000212296844
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2969,
+              2993
+            ],
+            [
+              122,
+              127
+            ]
+          ],
+          "sha": "cba45440ae3f395b7d9f07fc0eedf79f54c78ff2d3fde8d9482f49dd2da2998b",
+          "block": {
+            "physical_bytes": 1449,
+            "calls": 5,
+            "decoded": 1800,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 480
+          },
+          "whole": {
+            "data_read": 9526,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 480
+          },
+          "block_wall_ms": 0.06092200055718422,
+          "whole_wall_ms": 0.05544399027712643
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1408,
+              1432
+            ],
+            [
+              96,
+              117
+            ]
+          ],
+          "sha": "6e52a0422bd7b25f95233f5fd02e93b3095f4c2da0e0c0cd718f9e42f8dbf9d3",
+          "block": {
+            "physical_bytes": 2750,
+            "calls": 10,
+            "decoded": 3600,
+            "physical_chunks": 2,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 21163,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.10258398833684623,
+          "whole_wall_ms": 0.16459901235066354
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1626,
+              1650
+            ],
+            [
+              67,
+              88
+            ]
+          ],
+          "sha": "e0e81d6b0ac9835197c8d7aafa91398e9a0d8f990a48bfb0819c9269ff07facb",
+          "block": {
+            "physical_bytes": 5746,
+            "calls": 16,
+            "decoded": 7200,
+            "physical_chunks": 2,
+            "blocks": 12,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 23476,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.28849500813521445,
+          "whole_wall_ms": 1.77411301410757
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1794,
+              1818
+            ],
+            [
+              76,
+              97
+            ]
+          ],
+          "sha": "28f507cdb912399524d56b0eb8a407d46d8b2656cc56efe571424b52fbc212fd",
+          "block": {
+            "physical_bytes": 2671,
+            "calls": 8,
+            "decoded": 3600,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 11777,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.21952201495878398,
+          "whole_wall_ms": 0.09171900455839932
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              5556,
+              5580
+            ],
+            [
+              2,
+              23
+            ]
+          ],
+          "sha": "dc5b778e8ce2a368c162108e9324f1b7bbba5ab6cc6ab19ebe765c9d29a10cf9",
+          "block": {
+            "physical_bytes": 4055,
+            "calls": 11,
+            "decoded": 5400,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 9684,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.13684597797691822,
+          "whole_wall_ms": 0.07981000817380846
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7360,
+              7384
+            ],
+            [
+              92,
+              113
+            ]
+          ],
+          "sha": "752ae899f9aaed434c34d6031de3ca017deb923b4438752b550e9a2294f4e248",
+          "block": {
+            "physical_bytes": 4546,
+            "calls": 20,
+            "decoded": 7200,
+            "physical_chunks": 4,
+            "blocks": 12,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 37216,
+            "data_calls": 8,
+            "decoded": 67200,
+            "physical": 4,
+            "special": 0,
+            "touched": 4,
+            "output": 2016
+          },
+          "block_wall_ms": 0.7042330107651651,
+          "whole_wall_ms": 0.4698599805124104
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              44,
+              68
+            ],
+            [
+              70,
+              91
+            ]
+          ],
+          "sha": "451999815389041cd0d4717ad8eeefdc675d30f21559b40206f17b8c62c75d56",
+          "block": {
+            "physical_bytes": 4245,
+            "calls": 11,
+            "decoded": 5400,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 10820,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.24523999309167266,
+          "whole_wall_ms": 0.09412199142389
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1804,
+              1828
+            ],
+            [
+              44,
+              65
+            ]
+          ],
+          "sha": "9d0c30688e86632873b6db867f13b7a9103a2c573f6fed2daf79ac41b9b784fd",
+          "block": {
+            "physical_bytes": 3943,
+            "calls": 11,
+            "decoded": 5400,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 11931,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.14936499064788222,
+          "whole_wall_ms": 0.08607000927440822
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7136,
+              7160
+            ],
+            [
+              54,
+              75
+            ]
+          ],
+          "sha": "65c8844331067f4c5a71fc608cf7e867bfb0e18c2ca5d6567434981481c8fab4",
+          "block": {
+            "physical_bytes": 3582,
+            "calls": 13,
+            "decoded": 5400,
+            "physical_chunks": 2,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 21107,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.18691198783926666,
+          "whole_wall_ms": 0.22780400468036532
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3265,
+              3289
+            ],
+            [
+              71,
+              92
+            ]
+          ],
+          "sha": "44e6591d465375ea5d7d4c2eabee59f927c934b601d2dbd914263502f7b048ef",
+          "block": {
+            "physical_bytes": 3284,
+            "calls": 8,
+            "decoded": 3600,
+            "physical_chunks": 1,
+            "blocks": 6,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 11671,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.10005099466070533,
+          "whole_wall_ms": 0.08576997788622975
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              31,
+              55
+            ],
+            [
+              29,
+              50
+            ]
+          ],
+          "sha": "3f17d5681daca0741a1a772ffe9e3856e8487a36c3ba8d0e9b4e3712a4f7b579",
+          "block": {
+            "physical_bytes": 3239,
+            "calls": 12,
+            "decoded": 4800,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 21713,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.13169902376830578,
+          "whole_wall_ms": 0.1724609755910933
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7916,
+              7940
+            ],
+            [
+              107,
+              127
+            ]
+          ],
+          "sha": "2238fa9b819c5beb8accef366c1874097136989075cccfe5400700e95db31227",
+          "block": {
+            "physical_bytes": 3900,
+            "calls": 11,
+            "decoded": 5400,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 1920
+          },
+          "whole": {
+            "data_read": 8263,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 1920
+          },
+          "block_wall_ms": 0.1977680076379329,
+          "whole_wall_ms": 0.1882040232885629
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1110,
+              1134
+            ],
+            [
+              123,
+              127
+            ]
+          ],
+          "sha": "287583d80f6c05722b7179fe93c46f7decfae198a409b0d0ba6b374f417dac83",
+          "block": {
+            "physical_bytes": 1436,
+            "calls": 5,
+            "decoded": 1800,
+            "physical_chunks": 1,
+            "blocks": 3,
+            "virtual_blocks": 0,
+            "output_bytes": 384
+          },
+          "whole": {
+            "data_read": 9350,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 384
+          },
+          "block_wall_ms": 0.07867798558436334,
+          "whole_wall_ms": 0.10124201071448624
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1564,
+              1588
+            ],
+            [
+              56,
+              77
+            ]
+          ],
+          "sha": "c428b8ab1afea8a17b82a4334c2b98cf9816530190542162ce66266f1f20f7b9",
+          "block": {
+            "physical_bytes": 5763,
+            "calls": 16,
+            "decoded": 7200,
+            "physical_chunks": 2,
+            "blocks": 12,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 23892,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.16912500723265111,
+          "whole_wall_ms": 0.18605098011903465
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              32
+            ],
+            [
+              93,
+              114
+            ]
+          ],
+          "sha": "29bf312555685df435a19852e575871cbf2488c84d9e46122ce8839a170ae914",
+          "block": {
+            "physical_bytes": 5225,
+            "calls": 16,
+            "decoded": 7200,
+            "physical_chunks": 2,
+            "blocks": 12,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 19342,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.20077297813259065,
+          "whole_wall_ms": 0.1496960176154971
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7310,
+              7334
+            ],
+            [
+              89,
+              110
+            ]
+          ],
+          "sha": "0c317c28067e8c8c60e4ae9c0fe61a0c16099b68f523ed6d51bbded516a1e5b1",
+          "block": {
+            "physical_bytes": 3468,
+            "calls": 12,
+            "decoded": 4800,
+            "physical_chunks": 2,
+            "blocks": 8,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 18785,
+            "data_calls": 4,
+            "decoded": 33600,
+            "physical": 2,
+            "special": 0,
+            "touched": 2,
+            "output": 2016
+          },
+          "block_wall_ms": 0.1299860014114529,
+          "whole_wall_ms": 0.14216400450095534
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1315,
+              1339
+            ],
+            [
+              39,
+              60
+            ]
+          ],
+          "sha": "5f8ce5e1dda5c37be40a18bd72ad45b537de0f7cc4a049e5580d084e2d8d980a",
+          "block": {
+            "physical_bytes": 4852,
+            "calls": 11,
+            "decoded": 5400,
+            "physical_chunks": 1,
+            "blocks": 9,
+            "virtual_blocks": 0,
+            "output_bytes": 2016
+          },
+          "whole": {
+            "data_read": 11782,
+            "data_calls": 2,
+            "decoded": 16800,
+            "physical": 1,
+            "special": 0,
+            "touched": 1,
+            "output": 2016
+          },
+          "block_wall_ms": 0.20322698401287198,
+          "whole_wall_ms": 0.08579998393543065
+        }
+      ]
+    }
+  ]
+}

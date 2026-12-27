@@ -1,0 +1,114 @@
+[
+  {
+    "name": "fashion-bitshuffle",
+    "file": "fashion-bitshuffle.b2nd",
+    "sha": "3565d75f83e08254fbe112975d4c4a5cec5e19a685f926d2b057e023ed1cbef9",
+    "logical": "c867c93ff95360594e8ec3287995350b824dd110b11595c0e13d5423f621867a",
+    "shape": [
+      10000,
+      28,
+      28
+    ],
+    "chunks": [
+      96,
+      28,
+      28
+    ],
+    "blocks": [
+      12,
+      7,
+      7
+    ],
+    "ext_chunks": [
+      96,
+      28,
+      28
+    ],
+    "dtype": "uint8",
+    "codec": "Codec.ZSTD",
+    "filter": "Filter.BITSHUFFLE",
+    "bytes": 5992435
+  },
+  {
+    "name": "fashion-edge",
+    "file": "fashion-edge.b2nd",
+    "sha": "c71b55a52cd98998308ea3d43fa460add7726a39b0c275f945d9d7a5346e2571",
+    "logical": "e00ccc5345e90191187d500a0a75a0ec7c3528f32631ecd116222e97d4de498c",
+    "shape": [
+      9973,
+      27,
+      25
+    ],
+    "chunks": [
+      63,
+      14,
+      13
+    ],
+    "blocks": [
+      7,
+      6,
+      5
+    ],
+    "ext_chunks": [
+      63,
+      18,
+      15
+    ],
+    "dtype": "uint8",
+    "codec": "Codec.LZ4",
+    "filter": "Filter.SHUFFLE",
+    "bytes": 6976991
+  },
+  {
+    "name": "sift-bitshuffle",
+    "file": "sift-bitshuffle.b2nd",
+    "sha": "ffa88112f5bfc69a061007bffa04179a63e3ac29797846f1adfb44505c7e2872",
+    "logical": "14a29b145a50cd62bf2b184d88dc7180604dadbb0208fb183ea0e2bf7654ad72",
+    "shape": [
+      10000,
+      128
+    ],
+    "chunks": [
+      128,
+      64
+    ],
+    "blocks": [
+      16,
+      16
+    ],
+    "ext_chunks": [
+      128,
+      64
+    ],
+    "dtype": "float32",
+    "codec": "Codec.ZSTD",
+    "filter": "Filter.BITSHUFFLE",
+    "bytes": 1834717
+  },
+  {
+    "name": "sift-edge",
+    "file": "sift-edge.b2nd",
+    "sha": "41ab61bb69f9985d95afaae9430bd9fadcc6844d6d503519ec8c9d5172f49112",
+    "logical": "08e266cc627f5fb4a1c71fdcf1a348c2d448b76ca372cbc0f8fc6a44e3576d38",
+    "shape": [
+      9983,
+      127
+    ],
+    "chunks": [
+      97,
+      33
+    ],
+    "blocks": [
+      15,
+      10
+    ],
+    "ext_chunks": [
+      105,
+      40
+    ],
+    "dtype": "float32",
+    "codec": "Codec.LZ4",
+    "filter": "Filter.NOFILTER",
+    "bytes": 4271774
+  }
+]
