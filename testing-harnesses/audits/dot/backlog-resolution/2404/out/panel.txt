@@ -1,0 +1,5 @@
+=== RUN   TestBacklogExactArchiveRootCoverage2404
+    regression_test.go:168: independent=false roots=8 stock_uncovered=3 actual_uncovered=3 source=aaea24af02a1639acbc833f47c10c7816f3c5d7e5c7fd34f2eb0f8fe8dd2fef4 exact_archive_tree=01c7832e1783fa56d077865552d46156818de2e52add39ce114090699d8fd46b exact_target_tree=c4365a81c4a0ac8946f57768525e8996b170e1a4928a19a31254acde881be35f
+    regression_test.go:168: independent=true roots=8 stock_uncovered=4 actual_uncovered=6 source=2ee7a625b3824afe7909f5fd701310111ed950631b028b9d09c8a8bab44578f6 exact_archive_tree=01c7832e1783fa56d077865552d46156818de2e52add39ce114090699d8fd46b exact_target_tree=c4365a81c4a0ac8946f57768525e8996b170e1a4928a19a31254acde881be35f
+--- PASS: TestBacklogExactArchiveRootCoverage2404 (0.97s)
+PASS
