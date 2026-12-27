@@ -1,0 +1,3 @@
+# Native selected regular Blosc2 block decoder reference
+
+Exact DF235 reference0, 0.25s. Actual 464 external producer selected payloads, 447 native exact decoded original block SHA, 17 explicitly unsupported positive BloscLZ streams retained as opaque. All known Zstd/LZ4/Zlib and regular split / memcpy / special repeated / virtual selected blocks verified from actual external producer, including real byte and irregular bitshuffle inverse and actual negative repeat token controls. Native existing primitives, test-only regular v5 block decoder with exact payload/geometry. No actual native CFrame/B2ND semantic parser or API, no variable-length or dictionary support, no default or accepted implementation.

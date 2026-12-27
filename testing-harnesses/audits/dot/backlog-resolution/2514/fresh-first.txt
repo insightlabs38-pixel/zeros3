@@ -1,0 +1,18 @@
+labels-lz4 20000 6129206 6128216 chunks 78 new logical chunks 222841
+go-zstd 40000 987171 987142 chunks 79 new logical chunks 28009
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2514/fresh.py", line 18, in <module>
+    for i in range(0,len(plain),batch):a.append(records.slice(i,batch) if serde=='arrow' else records[i:i+batch])
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/batch_array.py", line 778, in append
+    batch = self._serialize_batch(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/batch_array.py", line 659, in _serialize_batch
+    batch = self._normalize_batch(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/batch_array.py", line 567, in _normalize_batch
+    return self._normalize_arrow_batch(value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/batch_array.py", line 535, in _normalize_arrow_batch
+    raise TypeError("BatchArray entries must be Arrow arrays or sequences of Python objects")
+TypeError: BatchArray entries must be Arrow arrays or sequences of Python objects

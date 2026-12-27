@@ -1,0 +1,27 @@
+=== RUN   TestBacklogProtectionClassTransition2507
+    regression_test.go:139: stage=base packs=16 baseAvailable=16 strongAvailable=0 overlappingShapes=0 allocated=1400832 desiredAtClass=0 of=0 met=false
+    regression_test.go:139: stage=desired-only packs=16 baseAvailable=16 strongAvailable=0 overlappingShapes=0 allocated=1400832 desiredAtClass=0 of=9 met=false
+    regression_test.go:139: stage=pace-interrupted packs=16 baseAvailable=16 strongAvailable=1 overlappingShapes=1 allocated=1495040 desiredAtClass=1 of=9 met=false
+    regression_test.go:139: stage=reopen-interrupted packs=16 baseAvailable=16 strongAvailable=1 overlappingShapes=1 allocated=1495040 desiredAtClass=1 of=9 met=false
+    regression_test.go:139: stage=process-cut-after-sync packs=16 baseAvailable=16 strongAvailable=2 overlappingShapes=2 allocated=1581056 desiredAtClass=2 of=9 met=false
+    regression_test.go:139: stage=bounded-up-0 packs=16 baseAvailable=16 strongAvailable=3 overlappingShapes=0 allocated=1409024 desiredAtClass=3 of=9 met=false
+    regression_test.go:139: stage=bounded-up-1 packs=16 baseAvailable=16 strongAvailable=4 overlappingShapes=0 allocated=1409024 desiredAtClass=4 of=9 met=false
+    regression_test.go:139: stage=bounded-up-2 packs=16 baseAvailable=16 strongAvailable=5 overlappingShapes=0 allocated=1409024 desiredAtClass=5 of=9 met=false
+    regression_test.go:139: stage=bounded-up-3 packs=16 baseAvailable=16 strongAvailable=6 overlappingShapes=0 allocated=1413120 desiredAtClass=6 of=9 met=false
+    regression_test.go:139: stage=bounded-up-4 packs=16 baseAvailable=16 strongAvailable=7 overlappingShapes=0 allocated=1417216 desiredAtClass=7 of=9 met=false
+    regression_test.go:139: stage=bounded-up-5 packs=16 baseAvailable=16 strongAvailable=8 overlappingShapes=0 allocated=1425408 desiredAtClass=8 of=9 met=false
+    regression_test.go:139: stage=bounded-up-6 packs=16 baseAvailable=16 strongAvailable=9 overlappingShapes=0 allocated=1429504 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=strong-final packs=16 baseAvailable=16 strongAvailable=9 overlappingShapes=0 allocated=1429504 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=lower-desired packs=16 baseAvailable=16 strongAvailable=9 overlappingShapes=0 allocated=1429504 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-0 packs=16 baseAvailable=16 strongAvailable=8 overlappingShapes=0 allocated=1421312 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-1 packs=16 baseAvailable=16 strongAvailable=7 overlappingShapes=0 allocated=1421312 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-2 packs=16 baseAvailable=16 strongAvailable=6 overlappingShapes=0 allocated=1421312 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-3 packs=16 baseAvailable=16 strongAvailable=5 overlappingShapes=0 allocated=1421312 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-4 packs=16 baseAvailable=16 strongAvailable=4 overlappingShapes=0 allocated=1421312 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-5 packs=16 baseAvailable=16 strongAvailable=3 overlappingShapes=0 allocated=1417216 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-6 packs=16 baseAvailable=16 strongAvailable=2 overlappingShapes=0 allocated=1413120 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-7 packs=16 baseAvailable=16 strongAvailable=1 overlappingShapes=0 allocated=1404928 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=bounded-down-8 packs=16 baseAvailable=16 strongAvailable=0 overlappingShapes=0 allocated=1400832 desiredAtClass=9 of=9 met=true
+    regression_test.go:139: stage=base-final packs=16 baseAvailable=16 strongAvailable=0 overlappingShapes=0 allocated=1400832 desiredAtClass=9 of=9 met=true
+--- PASS: TestBacklogProtectionClassTransition2507 (1.76s)
+PASS

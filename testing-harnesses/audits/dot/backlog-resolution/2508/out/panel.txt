@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeB2BlockDecode2508
+    regression_test.go:240: actual producer=controlled-runlen-ts1 native exact=4 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=16384
+    regression_test.go:240: actual producer=controlled-runlen-ts2 native exact=4 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=16384
+    regression_test.go:240: actual producer=point-old native exact=30 unsupported=0 zero=0 repeat=0 memcpy=0 split=30 plainBytes=38400
+    regression_test.go:240: actual producer=full-nan native exact=24 unsupported=0 zero=0 repeat=21 memcpy=3 split=0 plainBytes=768
+    regression_test.go:240: actual producer=asarray-zeros native exact=24 unsupported=0 zero=24 repeat=0 memcpy=0 split=0 plainBytes=384
+    regression_test.go:240: actual producer=fashion-edge native exact=31 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=6510
+    regression_test.go:240: actual producer=fashion-blosclz-multiedit native exact=14 unsupported=17 zero=0 repeat=0 memcpy=0 split=0 plainBytes=10976
+    regression_test.go:240: actual producer=sift-zlib-multiedit native exact=28 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=28672
+    regression_test.go:240: actual producer=map-new native exact=27 unsupported=0 zero=0 repeat=0 memcpy=0 split=27 plainBytes=572400
+    regression_test.go:240: actual producer=sift-edge native exact=34 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=20400
+    regression_test.go:240: actual producer=point-new native exact=30 unsupported=0 zero=0 repeat=0 memcpy=0 split=30 plainBytes=38400
+    regression_test.go:240: actual producer=full-zeros native exact=24 unsupported=0 zero=3 repeat=21 memcpy=0 split=0 plainBytes=384
+    regression_test.go:240: actual producer=lz4-old.b2nd native exact=28 unsupported=0 zero=0 repeat=0 memcpy=3 split=0 plainBytes=593600
+    regression_test.go:240: actual producer=fashion-bitshuffle native exact=31 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=18228
+    regression_test.go:240: actual producer=controlled-runlen-ts4 native exact=4 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=16384
+    regression_test.go:240: actual producer=map-old native exact=28 unsupported=0 zero=0 repeat=0 memcpy=0 split=28 plainBytes=593600
+    regression_test.go:240: actual producer=full-repeated native exact=24 unsupported=0 zero=0 repeat=21 memcpy=3 split=0 plainBytes=384
+    regression_test.go:240: actual producer=lz4-new.b2nd native exact=27 unsupported=0 zero=0 repeat=0 memcpy=3 split=0 plainBytes=572400
+    regression_test.go:240: actual producer=sift-bitshuffle native exact=31 unsupported=0 zero=0 repeat=0 memcpy=0 split=0 plainBytes=31744
+    regression_test.go:245: actual total native block exact=447 explicitly unsupported=17
+--- PASS: TestBacklogNativeB2BlockDecode2508 (0.25s)
+PASS
