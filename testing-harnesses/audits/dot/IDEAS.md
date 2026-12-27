@@ -6784,3 +6784,4 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - [2244 retry2] Corrected stock helper build missing encoding/binary import, added only import, unchanged candidate and assertions, initial/retry receipts retained.
 - [2249 native retry] Actual duplicate/narrow/mixed/no-ID comparison and resumed stream proof passed, final feed fixture URI lacked s3://, corrected test-only; full initial failure retained and no acceptance yet.
 - [2250 reference retry] Removed unused test path import, preserved compile failure, no result claim.
+- [2251 checked strong reference] Actual signed state initial1,478,962/suffix179,420 bytes exact Source/HashState and native receipt1,478,962→1,658,382; retention start1,639,415 current receipt still proves, whole historic rebuild explicitly unavailable. Native v2 generation boundary proof should be recorded with same catalog CAS, old v1 readable and unchanged, source hash-state digest checked before continuation.
