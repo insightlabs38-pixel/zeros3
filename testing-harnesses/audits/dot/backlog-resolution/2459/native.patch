@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146271,7 +146271,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = int64(cap(x.table)+cap(x.bloom))*8 + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
