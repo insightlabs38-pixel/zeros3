@@ -103519,8 +103519,15 @@ type bundleRec struct {
 	codec           byte
 }
 
+// bundleSrc is a file of a view: an *os.File, or an archive read from its media (section 15n3).
+type bundleSrc interface {
+	io.ReaderAt
+	io.Closer
+	Stat() (fs.FileInfo, error)
+}
+
 type bundleFile struct {
-	f    *os.File
+	f    bundleSrc
 	name string
 	sums [][32]byte // ascending
 	recs []bundleRec
@@ -103707,10 +103714,31 @@ func openBundles(names []string, verify bool) (_ *Store, err error) {
 		root  any
 	}
 	var wait []*pending
+	sets, byName, _, err := openMediaNamed(names) // section 15n3
+	if err != nil {
+		return nil, err
+	}
+	taken := map[*mediaSet]bool{}
+	defer func() {
+		for _, m := range sets {
+			if err != nil && !taken[m] {
+				m.Close()
+			}
+		}
+	}()
 	for _, name := range names {
-		f, err := os.Open(name)
-		if err != nil {
-			return nil, err
+		var f bundleSrc
+		if m := byName[name]; m != nil {
+			if taken[m] {
+				continue
+			}
+			taken[m], f, name = true, m, m.name
+		} else {
+			o, err := os.Open(name)
+			if err != nil {
+				return nil, err
+			}
+			f = o
 		}
 		b := &bundleFile{f: f, name: name}
 		v.files = append(v.files, b)
@@ -107103,7 +107131,7 @@ func verifyArchives(names []string) ([]ArchiveStats, error) {
 	}
 	defer closeBundles(s)
 	all := s.bundles.archives
-	if len(all) != len(names) {
+	if len(all) != len(s.bundles.files) {
 		return nil, errors.New("archive: not an archive among the files; use `zeros3 bundle inspect -verify` for bundles")
 	}
 	var out []ArchiveStats
@@ -107591,7 +107619,13 @@ without a store and without this program (README.txt and zs3archive.py inside).
   protect FILE -k K -m M -to DIR -to DIR ...   K+M pieces of FILE, one per directory; any K of them bring it back (-no-tool:
          without zs3recover.py, which does that with Python alone)
   repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole;
-         with recovery files or pieces (.zps) among them, any protected file, byte for byte
+         with recovery files or pieces (.zps) among them, any protected file, byte for byte; from any K media of a set
+  media ARCHIVE -k K -m M -to DIR -to DIR ... [-label NAME]   K+M media (NAME.mNN.tar), one per directory: any K are the
+         archive, and each one alone lists it, says which media hold each root, and is read by list|cat|extract|import
+  recall -job DIR [ROOT...] [-lost N] [-geometry tape|disk|MOUNT_S,SEEK_S,MBPS] MEDIUM...   stage what the roots need from
+         the media given now, proven and durable; run again as more media come; -lost N rebuilds medium N's part from the
+         others. DIR is then read as the media would be. -plan without -job: say what each medium would give, and a model of
+         the time, without staging
   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
   import {-store DIR | -endpoint URL} [-scope s3://BUCKET[/PREFIX]] FILE...   add all roots, or a scope's, to a store, with
          their IDs, manifests and commitments. A scope goes where the store has nothing in it, or what an earlier archive of
@@ -107694,6 +107728,12 @@ func runArchive(args []string) {
 		if f.NArg() == 0 || *out == "" {
 			usage()
 		}
+		if slices.ContainsFunc(f.Args(), func(n string) bool { return isMedium(n) || isRecallJob(n) }) {
+			st, err := repairFromMedia(f.Args(), *out)
+			fail(err)
+			volPrint(st)
+			return
+		}
 		if files, recovery := splitRecovery(f.Args()); len(recovery) > 0 {
 			st, err := recoverFile(files, recovery, *out)
 			fail(err)
@@ -107703,6 +107743,43 @@ func runArchive(args []string) {
 		st, n, err := repairArchive(f.Args(), *out)
 		fail(err)
 		fmt.Fprintf(os.Stderr, "zeros3: archive: %d members were not taken from the first copy\n", n)
+		volPrint(st)
+	case "media": // section 15n3
+		m := f.Int("m", 2, "")
+		k := f.Int("k", 0, "")
+		label := f.String("label", "", "")
+		var to stringsFlag
+		f.Var(&to, "to", "")
+		f.Parse(args[1:])
+		if f.NArg() != 1 || len(to) < 2 {
+			usage()
+		}
+		st, err := writeMedia(f.Arg(0), *k, *m, to, *label)
+		fail(err)
+		volPrint(st)
+	case "recall":
+		job := f.String("job", "", "")
+		plan := f.Bool("plan", false, "")
+		geometry := f.String("geometry", "tape", "")
+		var roots []archiveRoot
+		var whole []string
+		for _, k := range []string{"snapshot", "history", "volume", "tree"} {
+			f.Var(archiveRootFlag{k, &roots, &whole}, k, "")
+		}
+		f.Func("scope", "", scopeFlag(&whole))
+		var lost []int
+		f.Func("lost", "", func(x string) error {
+			n, err := strconv.Atoi(x)
+			lost = append(lost, n)
+			return err
+		})
+		f.Parse(args[1:])
+		geo, err := parseMediaGeometry(*geometry)
+		if err != nil || (*job == "") != *plan {
+			usage()
+		}
+		st, err := runRecall(*job, roots, whole, lost, f.Args(), geo, *plan)
+		fail(err)
 		volPrint(st)
 	case "protect":
 		m := f.Int("m", 2, "")
@@ -111568,6 +111645,1407 @@ func runDoctor(args []string) {
 	if !res.OK() {
 		os.Exit(1)
 	}
+}
+
+// =============================================================================
+// 15n3. Media sets: an archive on offline media, its catalog on each medium, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//
+// An archive (15n) is one file, and its pieces (16j4) are a file cut in K+M columns of which any K are the file. Kept offline
+// (cartridges, disks in a drawer, a vault), neither says by itself what is on it, and getting one root back meant getting the
+// whole file back: every data piece, or K of them decoded. A media set is the same pieces, each inside a medium that also
+// carries what it takes to find anything without the others:
+//
+//	README.txt, zs3recover.py   the format in words; a reader of pieces with Python alone
+//	medium.json                 set (SHA-256 of the archive file), archive ID, geometry, this medium's number and part of the
+//	                            archive, what a reader needs (formats, features, codecs), which data media each root's content is on
+//	bootstrap.bin               the archive's bytes outside its content blocks: header, record list, catalog, native metadata, index
+//	NAME.NN.zps                 the piece, byte for byte what `archive protect -to` writes, so older builds repair from it
+//	slices.bin                  the SHA-256 of every slice of every column, so any slice read or decoded anywhere is proven
+//
+//   - Any one medium opens the archive: list, inspect, every manifest and map node, and the plan of any root, because the
+//     metadata of an archive lies before its content blocks and its index after them (15n). Content is read from the medium
+//     whose column holds it, slice by slice. Where that medium is not given, the K others of the row decode it, or the read fails
+//     with a message that names the media that would do (errMediaMissing). Nothing of the archive's format or meaning changes:
+//     list, cat, extract, verify, import and create -from read a set as they read the file, and the archive ID is the same.
+//   - A recall is the delayed form: `archive recall -job DIR ROOT... MEDIUM...` writes the plan once (which slices of which
+//     columns the roots need), and each run stages what the media given now hold of it, in their physical order, proves every
+//     slice against slices.bin, and makes it durable before it is counted. Media come back one at a time, runs are cut off, it
+//     does not matter: a run takes what is missing. A medium declared lost (-lost N) is rebuilt for the rows the roots need, from K
+//     others of each row, preferring what is staged or given. The job directory is then a source as a medium set is, with
+//     nothing but what the roots need, and opens alone: import, extract or cat from it.
+//   - The plan of a medium is a list of extents in its own offsets, joined across gaps shorter than seek time times rate, and a
+//     model of its time (mount, positioning, transfer). The model is reported as such: it is not a measurement of any device.
+//
+// Refused: media of different sets together, a medium whose metadata disagrees with the others or with its piece, a slice that is
+// not what slices.bin says. Not here: the media's physical handling, and their retention, which is that of the archive: a set
+// written with -base needs its bases, as the archive does.
+// =============================================================================
+
+const (
+	mediumPrefix  = "zeros3-medium/"
+	mediumMagic   = "zeros3-m" // the first bytes of a medium, never an archive's or a bundle's
+	mediumFormat  = "zeros3-medium"
+	mediumVersion = 1
+	mediumExt     = ".tar"
+	recallFormat  = "zeros3-recall"
+	recallFile    = "recall.json"
+	mediaCache    = 64 // decoded or read slices kept by a set
+)
+
+var errMediaMissing = errors.New("a medium that is needed is not among the files")
+
+// mediumSpan is a range of the archive file and where bootstrap.bin holds it.
+type mediumSpan struct {
+	Off  int64 `json:"archive_offset"`
+	Len  int64 `json:"length"`
+	From int64 `json:"bootstrap_offset"`
+}
+
+// mediumRoot says which data media hold a root's content, and how much of it.
+type mediumRoot struct {
+	Kind       string `json:"kind"`
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation,omitempty"`
+	Media      []int  `json:"data_media"`
+	Bytes      int64  `json:"stored_bytes"`
+}
+
+// MediumInfo is medium.json.
+type MediumInfo struct {
+	Format       string       `json:"format"`
+	Version      int          `json:"version"`
+	Features     []string     `json:"features"` // a reader refuses one it does not know
+	Set          string       `json:"set"`      // SHA-256 of the archive file, the id of its pieces
+	Archive      string       `json:"archive_id"`
+	ArchiveBytes int64        `json:"archive_bytes"`
+	Label        string       `json:"label,omitempty"`
+	Medium       int          `json:"medium"` // its column, from 0; data media first
+	Media        int          `json:"media"`
+	DataMedia    int          `json:"data_media"`
+	Range        [2]int64     `json:"archive_range"` // of a data medium, what of the archive file its column is
+	Slice        int64        `json:"slice_bytes"`
+	Piece        string       `json:"piece"` // the member's name
+	Bootstrap    []mediumSpan `json:"bootstrap"`
+	BootstrapSHA string       `json:"bootstrap_sha256"`
+	Requires     struct {
+		Archive    string   `json:"archive_format"`
+		Version    int      `json:"archive_version"`
+		Features   []string `json:"archive_features"`
+		Codecs     []string `json:"codecs"`
+		Protection string   `json:"protection"`
+	} `json:"requires"`
+	Roots   []mediumRoot `json:"roots"`
+	Written time.Time    `json:"written"`
+}
+
+const mediumReadme = `A medium of a ZeroS3 archive set (format zeros3-medium, version 1)
+
+This file is a POSIX tar. With the other media of its set it holds one ZeroS3 archive file (format zeros3-archive),
+cut in K data and M parity columns: any K of the media give the whole archive back, and every medium alone says what
+the archive holds.
+
+Members:
+  medium.json     the set (SHA-256 of the archive file), the archive ID, which column this medium is, of how many, what a
+                  reader needs, and which data media hold the content of each root of the archive
+  bootstrap.bin   the bytes of the archive file outside its content blocks, at the offsets medium.json lists: with them
+                  the archive's README.txt, zs3archive.py, archive.json, catalog and index are readable from this medium alone
+  NAME.NN.zps     the column, as a recovery piece (zeros3 archive protect -to); it begins with its own description
+  slices.bin      SHA-256 of every slice of every column (column after column, each column's slices in order); the SHA-256
+                  of a column's digests is in the piece's description
+  zs3recover.py   rebuilds the archive from K pieces with Python's standard library
+
+Without ZeroS3: extract the .zps member of K media (tar -xf), then python3 zs3recover.py repair OUT PIECE... gives the
+archive file, which explains itself (its first member). A data medium's column is a run of bytes of the archive file
+(archive_range), stored after the piece's description.
+With ZeroS3: zeros3 archive list|cat|extract|import|verify MEDIUM... read the media directly, any subset; zeros3 archive
+recall stages what some roots need, medium by medium, into a directory that is then read instead.
+`
+
+// mediumName is the file name of medium j of an archive.
+func mediumName(archive string, j int) string {
+	return fmt.Sprintf("%s.m%02d%s", strings.TrimSuffix(filepath.Base(archive), ".tar"), j, mediumExt)
+}
+
+// archiveBootstrap is what of an archive file lies outside its content blocks.
+func archiveBootstrap(a *archiveFile) (out [][2]int64) {
+	lo, hi := a.size, int64(0)
+	for _, b := range a.blocks {
+		if int(b.first) < a.content {
+			lo, hi = min(lo, b.off), max(hi, b.off+b.stored)
+		}
+	}
+	if lo >= hi {
+		return [][2]int64{{0, a.size}}
+	}
+	return [][2]int64{{0, lo}, {hi, a.size}}
+}
+
+// mediaNeed is the content blocks the roots need, in each archive of the view, as ranges of its file.
+func mediaNeed(s *Store, roots []archiveRoot) (map[*archiveFile][][2]int64, error) {
+	v := s.bundles
+	hold := newArchivePinned()
+	defer hold.close()
+	p, err := planArchive(s, nil, v.scopesToImport(roots), false, archDiscard, 1, hold, hold, nil)
+	if err != nil {
+		return nil, err
+	}
+	p.catalog.finish()
+	out := map[*archiveFile][][2]int64{}
+	seen := map[[2]int]bool{}
+	for i := range p.data {
+		for k, a := range v.archives {
+			rec, ok := a.find(&p.data[i].sum)
+			if !ok {
+				continue
+			}
+			if b := a.blockOf(rec); !seen[[2]int{k, b}] {
+				seen[[2]int{k, b}] = true
+				out[a] = append(out[a], [2]int64{a.blocks[b].off, a.blocks[b].off + a.blocks[b].stored})
+			}
+			break
+		}
+	}
+	for a := range out {
+		slices.SortFunc(out[a], func(x, y [2]int64) int { return cmp.Compare(x[0], y[0]) })
+	}
+	return out, nil
+}
+
+// mediaSlices are the slices of each data column that ranges of the file touch.
+func mediaSlices(g protGeom, ranges [][2]int64) map[int][]int {
+	out := map[int][]int{}
+	L := g.colLen()
+	for _, r := range ranges {
+		for pos := r[0]; pos < r[1]; {
+			j, in := int(pos/L), pos%L
+			s := int(in / g.slice)
+			if l := out[j]; len(l) == 0 || l[len(l)-1] != s {
+				out[j] = append(out[j], s)
+			}
+			pos = min(r[1], int64(j)*L+int64(s+1)*g.slice)
+		}
+	}
+	for j := range out {
+		slices.Sort(out[j])
+		out[j] = slices.Compact(out[j])
+	}
+	return out
+}
+
+// MediaStats is what `archive media` wrote.
+type MediaStats struct {
+	Set          string       `json:"set"`
+	Archive      string       `json:"archive_id"`
+	ArchiveBytes int64        `json:"archive_bytes"`
+	K            int          `json:"data_media"`
+	M            int          `json:"parity_media"`
+	Media        []string     `json:"media"`
+	MediumBytes  []int64      `json:"medium_bytes"`
+	Bootstrap    int64        `json:"bootstrap_bytes"` // on every medium
+	Written      int64        `json:"written_bytes"`
+	Roots        []mediumRoot `json:"roots"`
+}
+
+// writeMedia writes the media of an archive file, one in each directory (K+M of them).
+func writeMedia(name string, k, m int, dirs []string, label string) (st MediaStats, err error) {
+	if m < 0 || len(dirs) < 2 {
+		return st, errors.New("archive: media need two directories or more")
+	}
+	if k == 0 {
+		k = len(dirs) - m
+	}
+	if k+m != len(dirs) || k < 1 {
+		return st, fmt.Errorf("archive: %d+%d media need %d directories, not %d", k, m, k+m, len(dirs))
+	}
+	info := MediumInfo{Format: mediumFormat, Version: mediumVersion, Features: []string{}, Label: label, Written: time.Now().UTC()}
+	var boot []byte
+	wrap := &protWrap{}
+	wrap.ready = func(f *os.File, g protGeom, archive string) error {
+		if archive == "" {
+			return fmt.Errorf("archive: %s is not an archive; media are of archives (protect -to cuts any file)", name)
+		}
+		h := sha256.New()
+		if _, err := io.Copy(h, io.NewSectionReader(f, 0, g.size)); err != nil {
+			return err
+		}
+		info.Set = hex.EncodeToString(h.Sum(nil))
+		s, err := openBundles([]string{name}, false)
+		if err != nil {
+			return err
+		}
+		defer closeBundles(s)
+		a := s.bundles.archives[0]
+		info.Archive, info.ArchiveBytes, info.Media, info.DataMedia, info.Slice = archive, g.size, g.k+g.m, g.k, g.slice
+		info.Requires.Archive, info.Requires.Version, info.Requires.Features = archiveFormat, a.hdr.Version, slices.Clone(a.hdr.Features)
+		info.Requires.Protection = fmt.Sprintf("zeros3 recovery pieces version %d: Reed-Solomon over GF(2^8), %d+%d columns", protVersion, g.k, g.m)
+		codecs := map[uint8]bool{}
+		for _, r := range a.rows {
+			codecs[r.codec] = true
+		}
+		for _, c := range slices.Sorted(maps.Keys(codecs)) {
+			info.Requires.Codecs = append(info.Requires.Codecs, strings.TrimPrefix(archiveExt[c], "."))
+		}
+		for _, r := range archiveBootstrap(a) {
+			info.Bootstrap = append(info.Bootstrap, mediumSpan{Off: r[0], Len: r[1] - r[0], From: int64(len(boot))})
+			b := make([]byte, r[1]-r[0])
+			if _, err := f.ReadAt(b, r[0]); err != nil {
+				return err
+			}
+			boot = append(boot, b...)
+		}
+		sum := sha256.Sum256(boot)
+		info.BootstrapSHA = hex.EncodeToString(sum[:])
+		for _, r := range a.hdr.Roots {
+			need, err := mediaNeed(s, []archiveRoot{r.key()})
+			if err != nil {
+				return fmt.Errorf("archive: what %s %s needs: %w", r.Kind, r.ID, err)
+			}
+			mr := mediumRoot{Kind: r.Kind, ID: r.ID, Generation: r.Generation, Media: []int{}}
+			for _, x := range need[a] {
+				mr.Bytes += x[1] - x[0]
+			}
+			for j := range mediaSlices(g, need[a]) {
+				mr.Media = append(mr.Media, j)
+			}
+			slices.Sort(mr.Media)
+			info.Roots = append(info.Roots, mr)
+		}
+		st = MediaStats{Set: info.Set, Archive: archive, ArchiveBytes: g.size, K: g.k, M: g.m, Bootstrap: int64(len(boot)), Roots: info.Roots}
+		return nil
+	}
+	tarPart := func(w *tar.Writer, name string, data []byte) {
+		w.WriteHeader(&tar.Header{Name: mediumPrefix + name, Mode: 0o644, Size: int64(len(data)), ModTime: info.Written, Typeflag: tar.TypeReg})
+		w.Write(data)
+	}
+	wrap.piece = func(j int) (string, []byte, func(int64, [][][32]byte) []byte) {
+		path := filepath.Join(dirs[j], mediumName(name, j))
+		mi := info
+		mi.Medium = j
+		mi.Piece = fmt.Sprintf("%s.%02d%s", strings.TrimSuffix(filepath.Base(name), ".tar"), j, protFileExt)
+		g := recoveryGeom(info.ArchiveBytes, k, m)
+		if j < k {
+			mi.Range = [2]int64{min(g.size, int64(j)*g.colLen()), min(g.size, int64(j+1)*g.colLen())}
+		}
+		js, _ := json.MarshalIndent(mi, "", " ")
+		var buf bytes.Buffer
+		w := tar.NewWriter(&buf)
+		// The first member's name begins with mediumMagic, so that no reader takes a medium for an archive or a bundle.
+		tarPart(w, "README.txt", []byte(mediumReadme))
+		tarPart(w, "medium.json", append(js, '\n'))
+		tarPart(w, "bootstrap.bin", boot)
+		tarPart(w, recoveryTool, []byte(recoveryReader))
+		w.Flush()
+		w.WriteHeader(&tar.Header{Name: mediumPrefix + mi.Piece, Mode: 0o644, Size: g.fileLen(j, 1, false), ModTime: info.Written, Typeflag: tar.TypeReg})
+		w.Flush()
+		before := slices.Clone(buf.Bytes())
+		after := func(n int64, sums [][][32]byte) []byte {
+			var b bytes.Buffer
+			b.Write(make([]byte, (512-n%512)%512))
+			var d []byte
+			for _, col := range sums {
+				for _, x := range col {
+					d = append(d, x[:]...)
+				}
+			}
+			w := tar.NewWriter(&b)
+			tarPart(w, "slices.bin", d)
+			w.Close()
+			return b.Bytes()
+		}
+		st.Media = append(st.Media, path)
+		return path, before, after
+	}
+	rst, err := protectFileWrapped(name, k, m, "", dirs, false, wrap)
+	if err != nil {
+		return st, err
+	}
+	st.Written = rst.Written
+	for _, p := range st.Media {
+		fi, err := os.Stat(p)
+		if err != nil {
+			return st, err
+		}
+		st.MediumBytes = append(st.MediumBytes, fi.Size())
+	}
+	return st, nil
+}
+
+// ---- reading -----------------------------------------------------------------------------------------------------------
+
+// mediaSource is where a set reads the slices of one column: a medium, or a recall's staging file (done then lists the
+// slices it holds).
+type mediaSource struct {
+	f    *os.File
+	off  int64 // of the column in f
+	done []bool
+	name string
+}
+
+// mediaSet reads an archive file from some of its media, or from a recall's staging. It is a bundleSrc.
+type mediaSet struct {
+	info  MediumInfo
+	name  string
+	g     protGeom
+	boot  *os.File
+	bootAt int64 // of bootstrap.bin in boot
+	src   [][]mediaSource
+	sums  [][][32]byte // per column, from slices.bin
+	files []*os.File
+	cols  [][32]byte
+
+	mu      sync.Mutex
+	cache   map[[2]int][]byte
+	order   [][2]int
+	read    int64 // slice bytes read from sources
+	decoded int   // slices rebuilt from other columns
+}
+
+func (m *mediaSet) Close() error {
+	var err error
+	for _, f := range m.files {
+		err = cmp.Or(f.Close(), err)
+	}
+	return err
+}
+
+type mediaFileInfo struct {
+	name string
+	size int64
+}
+
+func (i mediaFileInfo) Name() string       { return i.name }
+func (i mediaFileInfo) Size() int64        { return i.size }
+func (i mediaFileInfo) Mode() fs.FileMode  { return 0o444 }
+func (i mediaFileInfo) ModTime() time.Time { return time.Time{} }
+func (i mediaFileInfo) IsDir() bool        { return false }
+func (i mediaFileInfo) Sys() any           { return nil }
+
+func (m *mediaSet) Stat() (fs.FileInfo, error) { return mediaFileInfo{m.name, m.g.size}, nil }
+
+// mediumMember is a member of a medium: where its content is.
+type mediumMember struct {
+	off, size int64
+}
+
+// readMedium reads a medium's members and medium.json.
+func readMedium(f *os.File) (info MediumInfo, members map[string]mediumMember, err error) {
+	fi, err := f.Stat()
+	if err != nil {
+		return info, nil, err
+	}
+	sr := io.NewSectionReader(f, 0, fi.Size())
+	tr := tar.NewReader(sr)
+	members = map[string]mediumMember{}
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return info, nil, fmt.Errorf("archive: %s: not a medium: %v", f.Name(), err)
+		}
+		at, _ := sr.Seek(0, io.SeekCurrent)
+		if !strings.HasPrefix(h.Name, mediumPrefix) || h.Typeflag != tar.TypeReg {
+			return info, nil, fmt.Errorf("archive: %s: not a medium: member %q", f.Name(), h.Name)
+		}
+		members[strings.TrimPrefix(h.Name, mediumPrefix)] = mediumMember{at, h.Size}
+		if h.Name == mediumPrefix+"medium.json" {
+			b := make([]byte, min(h.Size, 16<<20))
+			if _, err := io.ReadFull(tr, b); err != nil {
+				return info, nil, err
+			}
+			if err := json.Unmarshal(b, &info); err != nil {
+				return info, nil, fmt.Errorf("archive: %s: medium.json: %v", f.Name(), err)
+			}
+		}
+	}
+	switch {
+	case info.Format != mediumFormat:
+		return info, nil, fmt.Errorf("archive: %s: medium.json is missing or not a medium's", f.Name())
+	case info.Version != mediumVersion:
+		return info, nil, fmt.Errorf("archive: %s: medium format version %d is not supported (this build reads %d)", f.Name(), info.Version, mediumVersion)
+	case len(info.Features) > 0:
+		return info, nil, fmt.Errorf("archive: %s: it needs features this build does not know: %s", f.Name(), strings.Join(info.Features, ", "))
+	case info.Medium < 0 || info.Medium >= info.Media || info.DataMedia < 1 || info.DataMedia > info.Media:
+		return info, nil, fmt.Errorf("archive: %s: medium.json is damaged", f.Name())
+	}
+	for _, n := range []string{"bootstrap.bin", "slices.bin", info.Piece} {
+		if _, ok := members[n]; !ok || n == "" {
+			return info, nil, fmt.Errorf("archive: %s: member %s is missing", f.Name(), n)
+		}
+	}
+	return info, members, nil
+}
+
+// isMedium reports whether a file begins as a medium does.
+func isMedium(name string) bool {
+	f, err := os.Open(name)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	b := make([]byte, len(mediumMagic))
+	_, err = f.ReadAt(b, 0)
+	return err == nil && string(b) == mediumMagic
+}
+
+func isRecallJob(name string) bool {
+	fi, err := os.Stat(filepath.Join(name, recallFile))
+	return err == nil && fi.Mode().IsRegular()
+}
+
+// openMedia opens media (and recall jobs) among names as sets; the other names are returned as they are, in order.
+func openMedia(names []string) (sets []*mediaSet, rest []string, err error) {
+	sets, _, rest, err = openMediaNamed(names)
+	return sets, rest, err
+}
+
+// openMediaNamed is openMedia, and which set each name of a medium or recall is of.
+func openMediaNamed(names []string) (sets []*mediaSet, byName map[string]*mediaSet, rest []string, err error) {
+	byName = map[string]*mediaSet{}
+	defer func() {
+		if err != nil {
+			for _, m := range sets {
+				m.Close()
+			}
+			sets = nil
+		}
+	}()
+	bySet := map[string]*mediaSet{}
+	for _, name := range names {
+		if isRecallJob(name) {
+			m, err := openRecallSet(name)
+			if err != nil {
+				return sets, nil, nil, err
+			}
+			if bySet[m.info.Set] != nil {
+				m.Close()
+				return sets, nil, nil, fmt.Errorf("archive: %s: a recall of a set that is given otherwise too", name)
+			}
+			bySet[m.info.Set], byName[name] = m, m
+			sets = append(sets, m)
+			continue
+		}
+		if !isMedium(name) {
+			rest = append(rest, name)
+			continue
+		}
+		f, err := os.Open(name)
+		if err != nil {
+			return sets, nil, nil, err
+		}
+		info, mem, err := readMedium(f)
+		if err != nil {
+			f.Close()
+			return sets, nil, nil, err
+		}
+		m := bySet[info.Set]
+		if m == nil {
+			if m, err = newMediaSet(info, name); err != nil {
+				f.Close()
+				return sets, nil, nil, err
+			}
+			bySet[info.Set] = m
+			sets = append(sets, m)
+		} else if slices.ContainsFunc(m.src[info.Medium], func(x mediaSource) bool { return x.done == nil }) {
+			f.Close()
+			return sets, nil, nil, fmt.Errorf("archive: %s: medium %d of the set is given twice", name, info.Medium)
+		}
+		byName[name] = m
+		if err := m.addMedium(f, info, mem); err != nil {
+			return sets, nil, nil, err
+		}
+	}
+	for _, m := range sets {
+		if m.boot == nil {
+			return sets, nil, nil, fmt.Errorf("archive: %s: no readable medium of the set", m.name)
+		}
+	}
+	return sets, byName, rest, nil
+}
+
+func newMediaSet(info MediumInfo, name string) (*mediaSet, error) {
+	g := recoveryGeom(info.ArchiveBytes, info.DataMedia, info.Media-info.DataMedia)
+	if !g.valid() || g.slice != info.Slice {
+		return nil, fmt.Errorf("archive: %s: the geometry of medium.json is not one this build writes", name)
+	}
+	return &mediaSet{info: info, name: name, g: g, src: make([][]mediaSource, g.k+g.m), cache: map[[2]int][]byte{}}, nil
+}
+
+// addMedium adds a medium's piece as a source of its column; the first medium that proves itself gives the bootstrap and the
+// slice digests.
+func (m *mediaSet) addMedium(f *os.File, info MediumInfo, mem map[string]mediumMember) error {
+	m.files = append(m.files, f)
+	bad := func(format string, a ...any) error {
+		return fmt.Errorf("archive: %s: %s", f.Name(), fmt.Sprintf(format, a...))
+	}
+	if info.Archive != m.info.Archive || info.ArchiveBytes != m.info.ArchiveBytes || info.Media != m.info.Media || info.DataMedia != m.info.DataMedia ||
+		info.BootstrapSHA != m.info.BootstrapSHA || info.Slice != m.info.Slice {
+		return bad("its medium.json disagrees with that of %s", m.name)
+	}
+	pm := mem[info.Piece]
+	meta, err := readProtMeta(io.NewSectionReader(f, pm.off, pm.size), pm.size)
+	if err != nil {
+		return bad("piece: %v", err)
+	}
+	if hex.EncodeToString(meta.id[:]) != info.Set || meta.g != m.g || meta.all || meta.first != info.Medium || meta.count != 1 {
+		return bad("its piece is of another set or column")
+	}
+	if m.cols == nil {
+		m.cols = meta.cols
+	} else if !slices.Equal(m.cols, meta.cols) {
+		return bad("its piece disagrees with the rest of its set")
+	}
+	if m.sums == nil {
+		sm := mem["slices.bin"]
+		n := int64(0)
+		for j := range m.g.k + m.g.m {
+			n += int64(m.g.slices(j)) * 32
+		}
+		if sm.size != n {
+			return bad("slices.bin has %d bytes, not %d", sm.size, n)
+		}
+		b := make([]byte, n)
+		if _, err := f.ReadAt(b, sm.off); err != nil {
+			return err
+		}
+		sums := make([][][32]byte, m.g.k+m.g.m)
+		for j := range sums {
+			for range m.g.slices(j) {
+				sums[j] = append(sums[j], [32]byte(b[:32]))
+				b = b[32:]
+			}
+			if protColumnDigest(sums[j]) != m.cols[j] {
+				return bad("slices.bin does not have the digests of column %d", j)
+			}
+		}
+		m.sums = sums
+	}
+	if m.boot == nil {
+		bm := mem["bootstrap.bin"]
+		h := sha256.New()
+		if _, err := io.Copy(h, io.NewSectionReader(f, bm.off, bm.size)); err != nil {
+			return err
+		}
+		if hex.EncodeToString(h.Sum(nil)) != info.BootstrapSHA {
+			return bad("bootstrap.bin is damaged")
+		}
+		m.boot, m.bootAt = f, bm.off
+	}
+	m.src[info.Medium] = append(m.src[info.Medium], mediaSource{f: f, off: pm.off + m.g.metaLen(info.Medium, 1, false), name: f.Name()})
+	return nil
+}
+
+// slice returns slice s of column j from a source that proves itself, or nil.
+func (m *mediaSet) slice(j, s int) []byte {
+	lo, hi := m.g.span(j, s)
+	if lo == hi {
+		return nil
+	}
+	b := make([]byte, hi-lo)
+	for _, src := range m.src[j] {
+		if src.done != nil && (s >= len(src.done) || !src.done[s]) {
+			continue
+		}
+		if _, err := src.f.ReadAt(b, src.off+lo); err == nil {
+			m.read += int64(len(b))
+			if sha256.Sum256(b) == m.sums[j][s] {
+				return b
+			}
+		}
+	}
+	return nil
+}
+
+// row gives slice s of column j, decoded from K other columns of the row where no source holds it.
+func (m *mediaSet) row(j, s int) ([]byte, error) {
+	if b := m.slice(j, s); b != nil {
+		return b, nil
+	}
+	var use []int
+	var got [][]byte
+	for c := 0; c < m.g.k+m.g.m && len(use) < m.g.k; c++ {
+		if c == j {
+			continue
+		}
+		var b []byte
+		ok := false
+		if lo, hi := m.g.span(c, s); lo == hi {
+			ok = true
+		} else if b = m.slice(c, s); b != nil {
+			ok = true
+		}
+		if ok {
+			use, got = append(use, c), append(got, b)
+		}
+	}
+	if len(use) < m.g.k {
+		return nil, m.missing(j, s, use)
+	}
+	inv, err := protDecoder(m.g.k, use)
+	if err != nil {
+		return nil, err
+	}
+	lo, hi := m.g.span(0, s)
+	v := make([]byte, hi-lo)
+	for t := range use {
+		if got[t] != nil {
+			protMulAdd(v, got[t], inv[j][t])
+		}
+	}
+	a, b := m.g.span(j, s)
+	v = v[:b-a]
+	if sha256.Sum256(v) != m.sums[j][s] {
+		return nil, fmt.Errorf("archive: %s: column %d decodes to other bytes in slice row %d", m.name, j, s)
+	}
+	m.decoded++
+	return v, nil
+}
+
+// mediaMissingError names what a read needs and does not have.
+type mediaMissingError struct {
+	set, label  string
+	column, row int
+	lo, hi      int64 // of the archive file
+	have        []int
+	k, n        int
+}
+
+func (e *mediaMissingError) Error() string {
+	label := ""
+	if e.label != "" {
+		label = " (" + e.label + ")"
+	}
+	var others []string
+	for c := range e.n {
+		if c != e.column && !slices.Contains(e.have, c) {
+			others = append(others, strconv.Itoa(c))
+		}
+	}
+	return fmt.Sprintf("archive: medium %d of set %s%s holds bytes %d to %d of the archive and is not among the files; or any %d more of media %s",
+		e.column, e.set[:16], label, e.lo, e.hi, e.k-len(e.have), strings.Join(others, ", "))
+}
+
+func (e *mediaMissingError) Unwrap() error { return errMediaMissing }
+
+func (m *mediaSet) missing(j, s int, have []int) error {
+	lo, hi := m.g.span(j, s)
+	L := m.g.colLen()
+	return &mediaMissingError{set: m.info.Set, label: m.info.Label, column: j, row: s, lo: int64(j)*L + lo, hi: int64(j)*L + hi, have: have, k: m.g.k, n: m.g.k + m.g.m}
+}
+
+// ReadAt reads the archive file: the bootstrap from a medium, content from the columns.
+func (m *mediaSet) ReadAt(p []byte, off int64) (int, error) {
+	n := 0
+	for n < len(p) {
+		pos := off + int64(n)
+		if pos >= m.g.size {
+			return n, io.EOF
+		}
+		if i := slices.IndexFunc(m.info.Bootstrap, func(b mediumSpan) bool { return pos >= b.Off && pos < b.Off+b.Len }); i >= 0 {
+			b := m.info.Bootstrap[i]
+			k, err := m.boot.ReadAt(p[n:min(int64(len(p)), int64(n)+b.Off+b.Len-pos)], m.bootAt+b.From+pos-b.Off)
+			n += k
+			if err != nil {
+				return n, err
+			}
+			continue
+		}
+		L := m.g.colLen()
+		j, in := int(pos/L), pos%L
+		at := [2]int{j, int(in / m.g.slice)}
+		m.mu.Lock()
+		b, ok := m.cache[at]
+		if !ok {
+			var err error
+			if b, err = m.row(at[0], at[1]); err != nil {
+				m.mu.Unlock()
+				return n, err
+			}
+			if len(m.order) >= mediaCache {
+				delete(m.cache, m.order[0])
+				m.order = m.order[1:]
+			}
+			m.cache[at], m.order = b, append(m.order, at)
+		}
+		m.mu.Unlock()
+		n += copy(p[n:], b[in%m.g.slice:])
+	}
+	return n, nil
+}
+
+// repairFromMedia writes the archive file again from media of its set, or from a complete recall of the whole of it.
+func repairFromMedia(names []string, out string) (st RecoveryStats, err error) {
+	sets, rest, err := openMedia(names)
+	if err != nil {
+		return st, err
+	}
+	defer func() {
+		for _, m := range sets {
+			m.Close()
+		}
+	}()
+	if len(sets) != 1 || len(rest) > 0 {
+		return st, errors.New("archive: repair from media takes media of one set only")
+	}
+	m := sets[0]
+	st = RecoveryStats{File: out, SHA256: m.info.Set, Bytes: m.g.size, K: m.g.k, M: m.g.m, Archive: m.info.Archive}
+	if _, err := os.Lstat(out); !os.IsNotExist(err) {
+		return st, cmp.Or(err, fmt.Errorf("archive: %s exists", out))
+	}
+	t, err := os.CreateTemp(filepath.Dir(out), ".zs3-recovery-*.tmp")
+	if err != nil {
+		return st, err
+	}
+	defer os.Remove(t.Name())
+	defer t.Close()
+	h := sha256.New()
+	if _, err := io.CopyBuffer(io.MultiWriter(t, h), io.NewSectionReader(m, 0, m.g.size), make([]byte, 1<<20)); err != nil {
+		return st, err
+	}
+	if hex.EncodeToString(h.Sum(nil)) != m.info.Set {
+		return st, errors.New("archive: what was read is not the archive of the set; nothing was written")
+	}
+	if err := errors.Join(t.Chmod(0o644), t.Sync(), os.Link(t.Name(), out), syncDir(filepath.Dir(out))); err != nil {
+		return st, err
+	}
+	st.Status, st.Rebuilt = "repaired", m.decoded
+	return st, nil
+}
+
+// ---- recall ------------------------------------------------------------------------------------------------------------
+
+// RecallJob is recall.json: what a delayed recall is for, written once and extended by -lost.
+type RecallJob struct {
+	Format  string        `json:"format"`
+	Version int           `json:"version"`
+	Set     string        `json:"set"`
+	Archive string        `json:"archive_id"`
+	Roots   []archiveRoot `json:"roots"`
+	Need    [][]int       `json:"need"` // per column, the slices the roots need
+	Lost    []int         `json:"lost"` // media that are not waited for: their needed slices are decoded
+	Created time.Time     `json:"created"`
+}
+
+// RecallMedium is the state of one medium in a recall.
+type RecallMedium struct {
+	Medium   int    `json:"medium"`
+	Given    bool   `json:"given,omitempty"`
+	Lost     bool   `json:"lost,omitempty"`
+	Want     int    `json:"slices_wanted"`
+	Staged   int    `json:"slices_staged"`
+	Bytes    int64  `json:"bytes_wanted"`
+	NewBytes int64  `json:"bytes_staged_now,omitempty"`
+	Extents  int    `json:"extents"`   // positionings, after joining gaps
+	ReadSpan int64  `json:"read_span"` // bytes passed over, gaps joined
+	Model    string `json:"model,omitempty"`
+	Seconds  float64 `json:"model_seconds,omitempty"`
+}
+
+// RecallStatus is what a run of a recall did and what is left.
+type RecallStatus struct {
+	Job      string         `json:"job"`
+	Set      string         `json:"set"`
+	Archive  string         `json:"archive_id"`
+	Status   string         `json:"status"` // planned, waiting, complete
+	Media    []RecallMedium `json:"media"`
+	Waiting  []int          `json:"waiting_for,omitempty"`
+	Rebuilt  int            `json:"slices_rebuilt,omitempty"`
+	Staged   int64          `json:"staged_bytes"`
+	Needed   int64          `json:"needed_bytes"` // of content blocks
+	ModelSec float64        `json:"model_seconds,omitempty"`
+}
+
+// mediaGeometry is the model of a device: mount, positioning and transfer.
+type mediaGeometry struct {
+	name              string
+	mount, seek, mbps float64
+}
+
+var mediaGeometries = map[string]mediaGeometry{
+	"tape": {"tape", 90, 50, 300},  // a cartridge: load and thread, an average locate, a streaming rate
+	"disk": {"disk", 0, 0.01, 180}, // an offline hard disk, already attached
+	"none": {},
+}
+
+func parseMediaGeometry(x string) (mediaGeometry, error) {
+	if g, ok := mediaGeometries[x]; ok {
+		return g, nil
+	}
+	var g mediaGeometry
+	if n, err := fmt.Sscanf(x, "%g,%g,%g", &g.mount, &g.seek, &g.mbps); n != 3 || err != nil || g.mbps <= 0 || g.mount < 0 || g.seek < 0 {
+		return g, errors.New("want tape, disk, none or MOUNT_S,SEEK_S,MBPS")
+	}
+	g.name = x
+	return g, nil
+}
+
+// extents joins the slices of a column into runs of the medium, across gaps shorter than seek time times rate.
+func (g mediaGeometry) extents(pg protGeom, j int, want []int) (n int, span int64, sec float64) {
+	if len(want) == 0 {
+		return 0, 0, 0
+	}
+	gap := int64(g.seek * g.mbps * 1e6)
+	var lo, hi int64 = -1, -1
+	flush := func() {
+		if lo >= 0 {
+			n, span = n+1, span+hi-lo
+		}
+	}
+	for _, s := range want {
+		a, b := pg.span(j, s)
+		if lo >= 0 && a-hi <= gap {
+			hi = b
+			continue
+		}
+		flush()
+		lo, hi = a, b
+	}
+	flush()
+	if g.mbps > 0 {
+		sec = g.mount + float64(n)*g.seek + float64(span)/(g.mbps*1e6)
+	}
+	return n, span, sec
+}
+
+// recallSources chooses, for each needed slice of a lost column, K other columns of its row: those staged, then those given now,
+// then those already wanted, then data before parity.
+func recallWant(job *RecallJob, g protGeom, staged, given func(j, s int) bool) [][]int {
+	want := make([][]int, g.k+g.m)
+	lost := func(j int) bool { return slices.Contains(job.Lost, j) }
+	wanted := map[[2]int]bool{}
+	for j, l := range job.Need {
+		if !lost(j) {
+			for _, s := range l {
+				wanted[[2]int{j, s}] = true
+			}
+		}
+	}
+	for j, l := range job.Need {
+		if !lost(j) {
+			continue
+		}
+		for _, s := range l {
+			var cands []int
+			for c := range g.k + g.m {
+				if c != j && !lost(c) {
+					if lo, hi := g.span(c, s); lo < hi {
+						cands = append(cands, c)
+					}
+				}
+			}
+			score := func(c int) int {
+				switch {
+				case staged(c, s):
+					return 0
+				case given(c, s):
+					return 1
+				case wanted[[2]int{c, s}]:
+					return 2
+				case c < g.k:
+					return 3
+				}
+				return 4
+			}
+			slices.SortStableFunc(cands, func(a, b int) int { return cmp.Compare(score(a), score(b)) })
+			short := 0 // columns that end before the row count as present zeros
+			for c := range g.k + g.m {
+				if lo, hi := g.span(c, s); lo == hi && c != j {
+					short++
+				}
+			}
+			for _, c := range cands[:min(len(cands), max(0, g.k-short))] {
+				wanted[[2]int{c, s}] = true
+			}
+		}
+	}
+	for x := range wanted {
+		want[x[0]] = append(want[x[0]], x[1])
+	}
+	for j := range want {
+		slices.Sort(want[j])
+	}
+	return want
+}
+
+// recallDir is the files of a job: recall.json, medium.json, bootstrap.bin, slices.bin, and per column col-NN.bin (the slices at
+// their offsets) and done-NN.bin (the slices in it that are durable and proven, as 32-bit numbers).
+func recallPath(dir, kind string, j int) string { return filepath.Join(dir, fmt.Sprintf("%s-%02d.bin", kind, j)) }
+
+func readRecallDone(dir string, j, n int) ([]bool, error) {
+	b, err := os.ReadFile(recallPath(dir, "done", j))
+	if errors.Is(err, fs.ErrNotExist) {
+		return make([]bool, n), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	done := make([]bool, n)
+	for ; len(b) >= 4; b = b[4:] { // a cut last number was not counted yet
+		if s := int(binary.LittleEndian.Uint32(b)); s < n {
+			done[s] = true
+		}
+	}
+	return done, nil
+}
+
+// openRecallSet is a job directory as a source: what it staged, nothing else.
+func openRecallSet(dir string) (*mediaSet, error) {
+	var info MediumInfo
+	b, err := os.ReadFile(filepath.Join(dir, "medium.json"))
+	if err == nil {
+		err = json.Unmarshal(b, &info)
+	}
+	if err != nil || info.Format != mediumFormat || info.Version != mediumVersion {
+		return nil, fmt.Errorf("archive: %s: not a recall: %v", dir, cmp.Or(err, errors.New("medium.json")))
+	}
+	m, err := newMediaSet(info, dir)
+	if err != nil {
+		return nil, err
+	}
+	ok := false
+	defer func() {
+		if !ok {
+			m.Close()
+		}
+	}()
+	f, err := os.Open(filepath.Join(dir, "bootstrap.bin"))
+	if err != nil {
+		return nil, err
+	}
+	m.files = append(m.files, f)
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil || hex.EncodeToString(h.Sum(nil)) != info.BootstrapSHA {
+		return nil, fmt.Errorf("archive: %s: bootstrap.bin is damaged", dir)
+	}
+	m.boot = f
+	sb, err := os.ReadFile(filepath.Join(dir, "slices.bin"))
+	if err != nil {
+		return nil, err
+	}
+	m.sums = make([][][32]byte, m.g.k+m.g.m)
+	for j := range m.sums {
+		for range m.g.slices(j) {
+			if len(sb) < 32 {
+				return nil, fmt.Errorf("archive: %s: slices.bin is cut off", dir)
+			}
+			m.sums[j], sb = append(m.sums[j], [32]byte(sb[:32])), sb[32:]
+		}
+	}
+	for j := range m.g.k + m.g.m {
+		done, err := readRecallDone(dir, j, m.g.slices(j))
+		if err != nil {
+			return nil, err
+		}
+		cf, err := os.Open(recallPath(dir, "col", j))
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		} else if err != nil {
+			return nil, err
+		}
+		m.files = append(m.files, cf)
+		m.src[j] = append(m.src[j], mediaSource{f: cf, done: done, name: cf.Name()})
+	}
+	ok = true
+	return m, nil
+}
+
+// writeFileSync writes a file of a job durably, or leaves it as it was.
+func writeFileSync(path string, data []byte) error {
+	t, err := os.CreateTemp(filepath.Dir(path), ".zs3-recall-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(t.Name())
+	_, err = t.Write(data)
+	if err = errors.Join(err, t.Sync(), t.Close()); err != nil {
+		return err
+	}
+	return errors.Join(os.Rename(t.Name(), path), syncDir(filepath.Dir(path)))
+}
+
+// runRecall plans a recall (the first run, or -plan) and stages what the media given now hold of it.
+func runRecall(dir string, roots []archiveRoot, whole []string, lost []int, media []string, geo mediaGeometry, planOnly bool) (st RecallStatus, err error) {
+	sets, rest, err := openMedia(media)
+	if err != nil {
+		return st, err
+	}
+	defer func() {
+		for _, m := range sets {
+			m.Close()
+		}
+	}()
+	if len(rest) > 0 {
+		return st, fmt.Errorf("archive: %s is not a medium", rest[0])
+	}
+	var job RecallJob
+	var given *mediaSet
+	exists := dir != "" && isRecallJob(dir)
+	if exists {
+		b, err := os.ReadFile(filepath.Join(dir, recallFile))
+		if err == nil {
+			err = json.Unmarshal(b, &job)
+		}
+		if err != nil || job.Format != recallFormat || job.Version != 1 {
+			return st, fmt.Errorf("archive: %s: %s is damaged: %v", dir, recallFile, err)
+		}
+		if len(roots)+len(whole) > 0 {
+			return st, fmt.Errorf("archive: %s is a recall already; give only media (and -lost)", dir)
+		}
+	}
+	for _, m := range sets {
+		if exists && m.info.Set != job.Set {
+			return st, fmt.Errorf("archive: %s is of another set than the recall", m.name)
+		}
+		if given != nil {
+			return st, errors.New("archive: a recall is of one set; its bases are recalled by recalls of their own")
+		}
+		given = m
+	}
+	if !exists {
+		if given == nil {
+			return st, errors.New("archive: a recall is planned from one medium of its set or more")
+		}
+		job = RecallJob{Format: recallFormat, Version: 1, Set: given.info.Set, Archive: given.info.Archive, Lost: []int{}, Created: time.Now().UTC()}
+		s, err := openBundles(media, false)
+		if err != nil {
+			return st, err
+		}
+		sel, err := s.archiveSelect(false, roots, whole)
+		if err == nil && len(sel) == 0 {
+			err = errors.New("archive: a recall needs roots: -snapshot, -volume, -tree, -history or -scope")
+		}
+		var need map[*archiveFile][][2]int64
+		if err == nil {
+			need, err = mediaNeed(s, sel)
+		}
+		closeBundles(s)
+		if err != nil {
+			return st, err
+		}
+		for _, r := range sel {
+			job.Roots = append(job.Roots, r.key())
+		}
+		job.Need = make([][]int, given.g.k+given.g.m)
+		for _, l := range need {
+			for j, sl := range mediaSlices(given.g, l) {
+				job.Need[j] = sl
+			}
+		}
+	}
+	for _, j := range lost {
+		if j < 0 || j >= len(job.Need) {
+			return st, fmt.Errorf("archive: there is no medium %d", j)
+		}
+		if !slices.Contains(job.Lost, j) {
+			job.Lost = append(job.Lost, j)
+		}
+	}
+	slices.Sort(job.Lost)
+	var info MediumInfo
+	if given != nil {
+		info = given.info
+	} else {
+		b, err := os.ReadFile(filepath.Join(dir, "medium.json"))
+		if err == nil {
+			err = json.Unmarshal(b, &info)
+		}
+		if err != nil {
+			return st, err
+		}
+	}
+	g := recoveryGeom(info.ArchiveBytes, info.DataMedia, info.Media-info.DataMedia)
+	if len(job.Lost) > g.m {
+		return st, fmt.Errorf("archive: %d media lost of a set that rebuilds %d", len(job.Lost), g.m)
+	}
+	if !planOnly && !exists {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return st, err
+		}
+		boot := make([]byte, 0)
+		for _, b := range given.info.Bootstrap {
+			p := make([]byte, b.Len)
+			if _, err := given.boot.ReadAt(p, given.bootAt+b.From); err != nil {
+				return st, err
+			}
+			boot = append(boot, p...)
+		}
+		var sums []byte
+		for _, col := range given.sums {
+			for _, x := range col {
+				sums = append(sums, x[:]...)
+			}
+		}
+		js, _ := json.MarshalIndent(given.info, "", " ")
+		for name, data := range map[string][]byte{"bootstrap.bin": boot, "slices.bin": sums, "medium.json": append(js, '\n')} {
+			if err := writeFileSync(filepath.Join(dir, name), data); err != nil {
+				return st, err
+			}
+		}
+	}
+	if !planOnly {
+		js, _ := json.MarshalIndent(job, "", " ")
+		if err := writeFileSync(filepath.Join(dir, recallFile), append(js, '\n')); err != nil { // the plan exists from here on
+			return st, err
+		}
+	}
+
+	// What is staged, and what the media given hold.
+	done := make([][]bool, g.k+g.m)
+	for j := range done {
+		if done[j] = make([]bool, g.slices(j)); !planOnly {
+			if done[j], err = readRecallDone(dir, j, g.slices(j)); err != nil {
+				return st, err
+			}
+		}
+	}
+	src := func(j int) []mediaSource {
+		if given == nil {
+			return nil
+		}
+		return given.src[j]
+	}
+	want := recallWant(&job, g, func(j, s int) bool { return done[j][s] }, func(j, s int) bool { return len(src(j)) > 0 })
+	st = RecallStatus{Job: dir, Set: job.Set, Archive: job.Archive}
+	for j, l := range job.Need {
+		for _, s := range l {
+			lo, hi := g.span(j, s)
+			st.Needed += hi - lo
+		}
+	}
+	for j := range g.k + g.m {
+		rm := RecallMedium{Medium: j, Given: len(src(j)) > 0, Lost: slices.Contains(job.Lost, j), Want: len(want[j]), Model: geo.name}
+		var todo []int
+		for _, s := range want[j] {
+			lo, hi := g.span(j, s)
+			rm.Bytes += hi - lo
+			if done[j][s] {
+				rm.Staged++
+			} else {
+				todo = append(todo, s)
+			}
+		}
+		rm.Extents, rm.ReadSpan, rm.Seconds = geo.extents(g, j, todo)
+		if !planOnly && rm.Given && len(todo) > 0 {
+			n, err := stageColumn(dir, g, j, todo, src(j), given.sums[j])
+			rm.Staged += n
+			for _, s := range todo[:n] {
+				lo, hi := g.span(j, s)
+				rm.NewBytes += hi - lo
+				done[j][s] = true
+			}
+			if err != nil {
+				return st, err
+			}
+		}
+		st.ModelSec += rm.Seconds
+		st.Media = append(st.Media, rm)
+	}
+	// Lost columns, rebuilt for the rows the roots need, where K of the row are staged.
+	if !planOnly {
+		var sums [][][32]byte
+		if given != nil {
+			sums = given.sums
+		} else {
+			m, err := openRecallSet(dir)
+			if err != nil {
+				return st, err
+			}
+			sums = m.sums
+			m.Close()
+		}
+		for _, j := range job.Lost {
+			n, err := rebuildColumn(dir, g, j, job.Need[j], done, sums)
+			st.Rebuilt += n
+			if err != nil {
+				return st, err
+			}
+		}
+	}
+	complete := true
+	for j := range g.k + g.m {
+		for _, s := range job.Need[j] {
+			complete = complete && done[j][s]
+		}
+		for _, s := range want[j] {
+			if lo, hi := g.span(j, s); done[j][s] {
+				st.Staged += hi - lo
+			} else if !slices.Contains(st.Waiting, j) {
+				st.Waiting = append(st.Waiting, j)
+			}
+		}
+	}
+	slices.Sort(st.Waiting)
+	switch {
+	case planOnly:
+		st.Status = "planned"
+	case complete:
+		st.Status = "complete"
+	default:
+		st.Status = "waiting"
+	}
+	return st, nil
+}
+
+// stageColumn copies slices of column j from its sources into the job, in the medium's order: each is proven, written, made
+// durable, and only then counted in done-NN.bin. It returns how many of todo, from the first, are staged.
+func stageColumn(dir string, g protGeom, j int, todo []int, src []mediaSource, sums [][32]byte) (n int, err error) {
+	col, err := os.OpenFile(recallPath(dir, "col", j), os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		return 0, err
+	}
+	defer col.Close()
+	dn, err := os.OpenFile(recallPath(dir, "done", j), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o644)
+	if err != nil {
+		return 0, err
+	}
+	defer dn.Close()
+	if fi, err := dn.Stat(); err == nil && fi.Size()%4 != 0 { // a cut number from a run that broke off
+		if err := dn.Truncate(fi.Size() / 4 * 4); err != nil {
+			return 0, err
+		}
+	}
+	var pending []byte
+	commit := func() error {
+		if len(pending) == 0 {
+			return nil
+		}
+		if err := col.Sync(); err != nil {
+			return err
+		}
+		if _, err := dn.Write(pending); err != nil {
+			return err
+		}
+		if err := dn.Sync(); err != nil {
+			return err
+		}
+		n += len(pending) / 4
+		pending = pending[:0]
+		return nil
+	}
+	batch := recallBatch
+	var since int64
+	for _, s := range todo {
+		lo, hi := g.span(j, s)
+		b := make([]byte, hi-lo)
+		ok := false
+		for _, x := range src {
+			if _, err := x.f.ReadAt(b, x.off+lo); err == nil && sha256.Sum256(b) == sums[s] {
+				ok = true
+				break
+			}
+		}
+		if !ok {
+			return n, errors.Join(commit(), fmt.Errorf("archive: medium %d: slice %d is damaged on every copy given", j, s))
+		}
+		if _, err := col.WriteAt(b, lo); err != nil {
+			return n, err
+		}
+		pending = binary.LittleEndian.AppendUint32(pending, uint32(s))
+		if since += hi - lo; since >= batch {
+			if err := commit(); err != nil {
+				return n, err
+			}
+			since = 0
+			fireTestHook(hookRecallBatch)
+		}
+	}
+	return n, commit()
+}
+
+const hookRecallBatch = "recall-batch-durable"
+
+var recallBatch = int64(64 << 20) // staged bytes between commits of a recall; less in tests
+
+// rebuildColumn decodes the needed slices of a lost column where K columns of the row are staged.
+func rebuildColumn(dir string, g protGeom, j int, need []int, done [][]bool, sums [][][32]byte) (n int, err error) {
+	var todo []int
+	for _, s := range need {
+		if !done[j][s] {
+			todo = append(todo, s)
+		}
+	}
+	if len(todo) == 0 {
+		return 0, nil
+	}
+	cols := make([]*os.File, g.k+g.m)
+	defer func() {
+		for _, f := range cols {
+			if f != nil {
+				f.Close()
+			}
+		}
+	}()
+	for c := range cols {
+		if c != j {
+			if f, err := os.Open(recallPath(dir, "col", c)); err == nil {
+				cols[c] = f
+			}
+		}
+	}
+	col, err := os.OpenFile(recallPath(dir, "col", j), os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		return 0, err
+	}
+	defer col.Close()
+	var pending []byte
+	for _, s := range todo {
+		var use []int
+		var got [][]byte
+		for c := 0; c < g.k+g.m && len(use) < g.k; c++ {
+			if c == j {
+				continue
+			}
+			if lo, hi := g.span(c, s); lo == hi {
+				use, got = append(use, c), append(got, nil)
+			} else if done[c][s] && cols[c] != nil {
+				b := make([]byte, hi-lo)
+				if _, err := cols[c].ReadAt(b, lo); err == nil && sha256.Sum256(b) == sums[c][s] {
+					use, got = append(use, c), append(got, b)
+				}
+			}
+		}
+		if len(use) < g.k {
+			continue // waits for more media
+		}
+		inv, err := protDecoder(g.k, use)
+		if err != nil {
+			return n, err
+		}
+		lo, hi := g.span(0, s)
+		v := make([]byte, hi-lo)
+		for t := range use {
+			if got[t] != nil {
+				protMulAdd(v, got[t], inv[j][t])
+			}
+		}
+		a, b := g.span(j, s)
+		v = v[:b-a]
+		if sha256.Sum256(v) != sums[j][s] {
+			return n, fmt.Errorf("archive: medium %d: slice %d decodes to other bytes", j, s)
+		}
+		if _, err := col.WriteAt(v, a); err != nil {
+			return n, err
+		}
+		pending = binary.LittleEndian.AppendUint32(pending, uint32(s))
+		done[j][s] = true
+		n++
+	}
+	if len(pending) == 0 {
+		return 0, nil
+	}
+	if err := col.Sync(); err != nil {
+		return 0, err
+	}
+	dn, err := os.OpenFile(recallPath(dir, "done", j), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o644)
+	if err != nil {
+		return 0, err
+	}
+	defer dn.Close()
+	if _, err := dn.Write(pending); err != nil {
+		return 0, err
+	}
+	return n, dn.Sync()
 }
 
 // =============================================================================
@@ -195426,6 +196904,17 @@ func isArchive(f io.ReaderAt) bool {
 
 // protectFile writes recovery files for name: one with all parity columns at out, or with dirs one column in each of them.
 func protectFile(name string, k, m int, out string, dirs []string, tool bool) (st RecoveryStats, err error) {
+	return protectFileWrapped(name, k, m, out, dirs, tool, nil)
+}
+
+// protWrap puts each piece inside another file (a medium, section 15n3): ready is called once the geometry is known and the
+// file verified, and gives the path of piece j and the bytes before and after it.
+type protWrap struct {
+	ready func(f *os.File, g protGeom, archive string) error
+	piece func(j int) (path string, before []byte, after func(n int64, sums [][][32]byte) []byte)
+}
+
+func protectFileWrapped(name string, k, m int, out string, dirs []string, tool bool, wrap *protWrap) (st RecoveryStats, err error) {
 	f, err := os.Open(name)
 	if err != nil {
 		return st, err
@@ -195470,10 +196959,17 @@ func protectFile(name string, k, m int, out string, dirs []string, tool bool) (s
 			st.Archive, st.Verified = a[0].ID, true
 		}
 	}
+	if wrap != nil {
+		if err := wrap.ready(f, g, st.Archive); err != nil {
+			return st, err
+		}
+	}
 	type staged struct {
 		f            *os.File
 		final        string
 		first, count int
+		base         int64 // where the piece begins in f
+		after        func(n int64, sums [][][32]byte) []byte
 	}
 	var outs []*staged
 	defer func() {
@@ -195489,7 +196985,7 @@ func protectFile(name string, k, m int, out string, dirs []string, tool bool) (s
 		}
 		t, err := os.CreateTemp(filepath.Dir(path), ".zs3-recovery-*.tmp")
 		if err == nil {
-			outs = append(outs, &staged{t, path, first, count})
+			outs = append(outs, &staged{f: t, final: path, first: first, count: count})
 		}
 		return err
 	}
@@ -195505,8 +197001,20 @@ func protectFile(name string, k, m int, out string, dirs []string, tool bool) (s
 			if g.colBytes(j) == 0 {
 				return st, fmt.Errorf("archive: %s is too small for %d pieces", name, g.k)
 			}
-			if err := stage(filepath.Join(dirs[j%len(dirs)], fmt.Sprintf("%s.%02d%s", filepath.Base(name), j, protFileExt)), j, 1); err != nil {
+			path := filepath.Join(dirs[j%len(dirs)], fmt.Sprintf("%s.%02d%s", filepath.Base(name), j, protFileExt))
+			var before []byte
+			var after func(int64, [][][32]byte) []byte
+			if wrap != nil {
+				path, before, after = wrap.piece(j)
+			}
+			if err := stage(path, j, 1); err != nil {
 				return st, err
+			}
+			if o := outs[len(outs)-1]; before != nil {
+				if _, err := o.f.WriteAt(before, 0); err != nil {
+					return st, err
+				}
+				o.base, o.after = int64(len(before)), after
 			}
 		}
 	}
@@ -195521,7 +197029,7 @@ func protectFile(name string, k, m int, out string, dirs []string, tool bool) (s
 		if o == nil {
 			return nil
 		}
-		_, err := o.f.WriteAt(b, g.metaLen(o.first, o.count, all)+g.payload(o.first, j-o.first)+off)
+		_, err := o.f.WriteAt(b, o.base+g.metaLen(o.first, o.count, all)+g.payload(o.first, j-o.first)+off)
 		return err
 	}
 	proof := recoveryProof{sha256.New()}
@@ -195540,12 +197048,21 @@ func protectFile(name string, k, m int, out string, dirs []string, tool bool) (s
 		b := meta.marshal()
 		tail := binary.LittleEndian.AppendUint32(slices.Clone(b), uint32(len(b)))
 		tail = append(tail, protTailMagic...)
-		_, err1 := o.f.WriteAt(b, 0)
-		_, err2 := o.f.WriteAt(tail, int64(len(b))+g.payload(o.first, o.count))
-		if err := errors.Join(err1, err2, o.f.Chmod(0o644), o.f.Sync()); err != nil {
+		_, err1 := o.f.WriteAt(b, o.base)
+		_, err2 := o.f.WriteAt(tail, o.base+int64(len(b))+g.payload(o.first, o.count))
+		var err3 error
+		n := g.fileLen(o.first, o.count, all)
+		if o.after != nil {
+			_, err3 = o.f.WriteAt(o.after(n, sums), o.base+n)
+		}
+		if err := errors.Join(err1, err2, err3, o.f.Chmod(0o644), o.f.Sync()); err != nil {
 			return st, err
 		}
-		st.Written += g.fileLen(o.first, o.count, all)
+		fi, err := o.f.Stat()
+		if err != nil {
+			return st, err
+		}
+		st.Written += fi.Size()
 	}
 	for _, o := range outs {
 		if err := os.Link(o.f.Name(), o.final); err != nil {
