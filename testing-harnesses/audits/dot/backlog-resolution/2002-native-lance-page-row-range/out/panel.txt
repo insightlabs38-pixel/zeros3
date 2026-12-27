@@ -1,0 +1,49 @@
+=== RUN   TestBacklogLanceRowProjection2002
+=== RUN   TestBacklogLanceRowProjection2002/1980
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev0 cols=[id size] rows=[10752,12569) target=4745 payload=4164
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev0 cols=[line] rows=[12288,12569) target=17317 payload=17052
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev0 cols=[vec line] rows=[12288,12569) target=26592 payload=26080
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev0 cols=[id line size vec] rows=[10752,12569) target=202091 payload=200308
+    regression_test.go:104: actual 1980 actual-major-old-2.2-131072-rev0 cols=[line] rows=[11264,12569) target=97831 payload=97564
+    regression_test.go:104: actual 1980 actual-major-old-2.2-131072-rev0 cols=[vec line] rows=[11264,12569) target=140301 payload=139456
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev1 cols=[id size] rows=[10752,12569) target=4747 payload=4164
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev1 cols=[line] rows=[12288,12569) target=17317 payload=17052
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev1 cols=[vec line] rows=[12288,12569) target=26590 payload=26080
+    regression_test.go:104: actual 1980 actual-major-old-2.2-16384-rev1 cols=[id line size vec] rows=[10752,12569) target=202091 payload=200308
+    regression_test.go:104: actual 1980 actual-major-old-2.0-16384-rev0 cols=[id size] rows=[10752,12569) target=22256 payload=21804
+    regression_test.go:104: actual 1980 actual-major-old-2.0-16384-rev0 cols=[line] rows=[12429,12569) target=6766 payload=6472
+    regression_test.go:104: actual 1980 actual-major-old-2.0-16384-rev0 cols=[vec line] rows=[12288,12569) target=29458 payload=27026
+    regression_test.go:104: actual 1980 actual-major-old-2.0-16384-rev0 cols=[id line size vec] rows=[10752,12569) target=236231 payload=223934
+    regression_test.go:104: actual 1980 actual-major-new-2.2-16384-rev0 cols=[id size] rows=[10752,13111) target=6741 payload=5992
+    regression_test.go:104: actual 1980 actual-major-new-2.2-16384-rev0 cols=[line] rows=[12800,13111) target=19685 payload=19376
+    regression_test.go:104: actual 1980 actual-major-new-2.2-16384-rev0 cols=[vec line] rows=[12800,13111) target=29920 payload=29364
+    regression_test.go:104: actual 1980 actual-major-new-2.2-16384-rev0 cols=[id line size vec] rows=[10752,13111) target=264351 payload=262108
+    regression_test.go:104: actual 1980 actual-major-new-2.2-131072-rev0 cols=[line] rows=[12288,13111) target=59942 payload=59632
+    regression_test.go:104: actual 1980 actual-major-new-2.2-131072-rev0 cols=[vec line] rows=[12288,13111) target=86775 payload=86052
+    regression_test.go:104: actual 1980 actual-near-old-2.2-16384-rev0 cols=[line] rows=[3072,3374) target=14436 payload=14116
+    regression_test.go:104: actual 1980 actual-near-old-2.2-16384-rev0 cols=[vec line] rows=[3072,3374) target=24415 payload=23816
+    regression_test.go:104: actual 1980 actual-near-old-2.2-131072-rev0 cols=[line] rows=[2560,3374) target=35557 payload=35308
+    regression_test.go:104: actual 1980 actual-near-old-2.2-16384-rev1 cols=[line] rows=[3072,3374) target=14436 payload=14116
+    regression_test.go:104: actual 1980 actual-near-old-2.2-16384-rev1 cols=[vec line] rows=[3072,3374) target=24413 payload=23816
+    regression_test.go:104: actual 1980 actual-near-old-2.0-16384-rev0 cols=[line] rows=[0,256) target=12462 payload=12171
+    regression_test.go:104: actual 1980 actual-near-old-2.0-16384-rev0 cols=[vec line] rows=[3072,3374) target=25838 payload=24891
+    regression_test.go:104: actual 1980 actual-near-new-2.2-16384-rev0 cols=[line] rows=[3072,3374) target=14436 payload=14116
+    regression_test.go:104: actual 1980 actual-near-new-2.2-16384-rev0 cols=[vec line] rows=[3072,3374) target=24415 payload=23816
+    regression_test.go:104: actual 1980 actual-near-new-2.2-131072-rev0 cols=[line] rows=[2560,3374) target=35557 payload=35308
+=== RUN   TestBacklogLanceRowProjection2002/1989
+    regression_test.go:104: actual 1989 t5-zstd-base-2.2-65536-rev0 cols=[id] rows=[28672,32100) target=8027 payload=7760
+    regression_test.go:104: actual 1989 t5-zstd-base-2.2-65536-rev0 cols=[value] rows=[30720,32100) target=177468 payload=177168
+    regression_test.go:104: actual 1989 t5-zstd-base-2.2-65536-rev0 cols=[value id] rows=[28672,32100) target=448436 payload=447840
+    regression_test.go:104: actual 1989 t5-zstd-base-2.2-1048576-rev1 cols=[value] rows=[30720,32100) target=177466 payload=177168
+    regression_test.go:104: actual 1989 t5-zstd-edit-2.2-65536-rev0 cols=[id] rows=[28672,32100) target=8027 payload=7760
+    regression_test.go:104: actual 1989 t5-zstd-edit-2.2-65536-rev0 cols=[value] rows=[30720,32100) target=177468 payload=177168
+    regression_test.go:104: actual 1989 t5-zstd-edit-2.2-65536-rev0 cols=[value id] rows=[28672,32100) target=448436 payload=447840
+    regression_test.go:104: actual 1989 t5-shard-edit-2.1-65536-rev0 cols=[id] rows=[28672,32100) target=8025 payload=7752
+    regression_test.go:104: actual 1989 t5-shard-edit-2.1-65536-rev0 cols=[value] rows=[30720,32100) target=177401 payload=177080
+    regression_test.go:104: actual 1989 t5-shard-edit-2.1-65536-rev0 cols=[value id] rows=[28672,32100) target=448237 payload=447616
+    regression_test.go:104: actual 1989 llama-raw-2.2-65536-rev0 cols=[value] rows=[14336,16000) target=213948 payload=213616
+    regression_test.go:104: actual 1989 llama-raw-2.2-1048576-rev1 cols=[value] rows=[14336,16000) target=213946 payload=213616
+--- PASS: TestBacklogLanceRowProjection2002 (1.84s)
+    --- PASS: TestBacklogLanceRowProjection2002/1980 (1.48s)
+    --- PASS: TestBacklogLanceRowProjection2002/1989 (0.36s)
+PASS

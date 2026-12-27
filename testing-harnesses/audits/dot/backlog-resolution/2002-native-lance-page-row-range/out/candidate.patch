@@ -1,0 +1,223 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3f44276e8125658075a018a66554ad98ac506c2fdd252d3c20ee8381aa250c7d"
++const rgProducerSource = "1e2abd2d2ed35b38e66aa99878ee7f4d1b9146b0c51a012d6fa1372ad494caef"
+ 
+ // END rgProducerSource
+ 
+@@ -222231,7 +222231,111 @@
+ 	}
+ 	return out, nil
+ }
+-func lancePlanProjection(ctx context.Context, r io.ReaderAt, size int64, src ComposeSource, names []string, ids []int32) (*lanceProjPlan, error) {
++
++type lanceProjRows struct{ lo, hi uint64 }
++
++func lanceProjPlainColumn(fs []lanceProjField) bool {
++	// Column-wide encoding must be the released default Value encoding, with no shared buffers.
++	enc, yes, e := lanceProjOne(fs, 1, 2)
++	if e != nil || !yes {
++		return false
++	}
++	for _, f := range fs {
++		if f.f != 1 && f.f != 2 {
++			return false
++		}
++	}
++	z, e := lanceProjFields(enc.b)
++	if e != nil || len(z) != 1 || z[0].f != 2 || z[0].w != 2 {
++		return false
++	}
++	w, e := lanceProjFields(z[0].b)
++	if e != nil || len(w) != 1 || w[0].f != 1 || w[0].w != 2 {
++		return false
++	}
++	a, e := lanceProjFields(w[0].b)
++	if e != nil || len(a) != 2 {
++		return false
++	}
++	typ, ok, e := lanceProjOne(a, 1, 2)
++	if e != nil || !ok || string(typ.b) != "/lance.encodings.ColumnEncoding" {
++		return false
++	}
++	b, ok, e := lanceProjOne(a, 2, 2)
++	return e == nil && ok && bytes.Equal(b.b, []byte{0x0a, 0})
++}
++func (p *lanceProjPlan) remapRows(raw []byte, limit, total uint64, cut *lanceProjRows, modern bool) ([]byte, error) {
++	fs, e := lanceProjFields(raw)
++	if e != nil {
++		return nil, e
++	}
++	if !lanceProjPlainColumn(fs) {
++		return nil, fmt.Errorf("Lance row range requires standard column-local encoding")
++	}
++	var out, pages []byte
++	var pos, start, end uint64
++	seen := false
++	for _, f := range fs {
++		if f.f != 2 {
++			out = append(out, f.raw...)
++			continue
++		}
++		if f.w != 2 {
++			return nil, fmt.Errorf("Lance page wire")
++		}
++		v, e := lanceProjFields(f.b)
++		if e != nil {
++			return nil, e
++		}
++		length, ok, e := lanceProjOne(v, 3, 0)
++		if e != nil || !ok || length.v == 0 || pos > total || length.v > total-pos {
++			return nil, fmt.Errorf("Lance page row count")
++		}
++		priority, _, e := lanceProjOne(v, 5, 0)
++		if e != nil || modern && priority.v != pos || !modern && priority.v != 0 {
++			return nil, fmt.Errorf("Lance page row priority")
++		}
++		stop := pos + length.v
++		if pos < cut.hi && stop > cut.lo {
++			if pos < cut.lo || stop > cut.hi {
++				return nil, fmt.Errorf("Lance row cut is not aligned to all selected pages")
++			}
++			if !seen {
++				start = pos
++				seen = true
++			} else if end != pos {
++				return nil, fmt.Errorf("Lance row cut page gap")
++			}
++			end = stop
++			b, e := p.remap(f.b, limit, true)
++			if e != nil {
++				return nil, e
++			}
++			fields, e := lanceProjFields(b)
++			if e != nil {
++				return nil, e
++			}
++			b = nil
++			for _, x := range fields {
++				if x.f != 5 {
++					b = append(b, x.raw...)
++				}
++			}
++			if modern && pos != cut.lo {
++				b = binary.AppendUvarint(b, 5<<3)
++				b = binary.AppendUvarint(b, pos-cut.lo)
++			}
++			pages = lanceProjBytes(pages, 2, b)
++		}
++		pos = stop
++	}
++	if pos != total || !seen || start != cut.lo || end != cut.hi {
++		return nil, fmt.Errorf("Lance row cut does not cover exact declared rows")
++	}
++	return append(out, pages...), nil
++}
++
++func lancePlanProjection(ctx context.Context, r io.ReaderAt, size int64, src ComposeSource, names []string, ids []int32, cut *lanceProjRows) (*lanceProjPlan, error) {
+ 	if size < 40 || len(names) == 0 && len(ids) == 0 || len(names) > 0 && len(ids) > 0 {
+ 		return nil, fmt.Errorf("Lance projection requires one nonempty ordered selector")
+ 	}
+@@ -222277,6 +222381,14 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
++	var total uint64
++	if cut != nil {
++		rows, ok, err := lanceProjOne(desc, 2, 0)
++		if err != nil || !ok || cut.lo >= cut.hi || cut.hi > rows.v {
++			return nil, fmt.Errorf("invalid Lance row interval")
++		}
++		total = rows.v
++	}
+ 	schema, yes, e := lanceProjOne(desc, 1, 2)
+ 	if e != nil || !yes {
+ 		return nil, fmt.Errorf("Lance projection schema")
+@@ -222378,7 +222490,11 @@
+ 		if e != nil {
+ 			return nil, e
+ 		}
+-		b, e = p.remap(b, a, false)
++		if cut != nil {
++			b, e = p.remapRows(b, a, total, cut, maj != 0 || minor != 3)
++		} else {
++			b, e = p.remap(b, a, false)
++		}
+ 		if e != nil {
+ 			return nil, e
+ 		}
+@@ -222391,6 +222507,9 @@
+ 	for _, f := range desc {
+ 		if f.f == 1 {
+ 			descriptor = lanceProjBytes(descriptor, 1, schemaOut)
++		} else if f.f == 2 && cut != nil {
++			descriptor = binary.AppendUvarint(descriptor, 2<<3)
++			descriptor = binary.AppendUvarint(descriptor, cut.hi-cut.lo)
+ 		} else {
+ 			descriptor = append(descriptor, f.raw...)
+ 		}
+@@ -222436,6 +222555,12 @@
+ }
+ 
+ func (s *Store) LanceProject(ctx context.Context, tree string, gen uint64, source string, names []string, ids []int32, dest, output string) (LanceProjectionResult, error) {
++	return s.lanceProjectCut(ctx, tree, gen, source, names, ids, dest, output, nil)
++}
++func (s *Store) LanceProjectRows(ctx context.Context, tree string, gen uint64, source string, names []string, ids []int32, lo, hi uint64, dest, output string) (LanceProjectionResult, error) {
++	return s.lanceProjectCut(ctx, tree, gen, source, names, ids, dest, output, &lanceProjRows{lo, hi})
++}
++func (s *Store) lanceProjectCut(ctx context.Context, tree string, gen uint64, source string, names []string, ids []int32, dest, output string, cut *lanceProjRows) (LanceProjectionResult, error) {
+ 	var res LanceProjectionResult
+ 	if source == "" || output == "" || source != path.Clean(source) || output != path.Clean(output) || strings.HasPrefix(source, "/") || strings.HasPrefix(output, "/") || strings.HasPrefix(source, "../") || strings.HasPrefix(output, "../") || source == ".." || output == ".." {
+ 		return res, fmt.Errorf("Lance projection invalid source/output")
+@@ -222456,7 +222581,7 @@
+ 		return res, e
+ 	}
+ 	src := ComposeSource{Tree: tree, Generation: r.root.Gen, Commitment: hex.EncodeToString(r.root.commit[:]), Path: source}
+-	p, e := lancePlanProjection(ctx, f, f.Info.Size, src, names, ids)
++	p, e := lancePlanProjection(ctx, f, f.Info.Size, src, names, ids, cut)
+ 	if e != nil {
+ 		return res, e
+ 	}
+@@ -222489,9 +222614,11 @@
+ 	columns := f.String("columns", "", "ordered comma-separated field names")
+ 	fieldIDs := f.String("field-ids", "", "ordered comma-separated stable field IDs")
+ 	out := f.String("output", "projection.lance", "destination path")
++	lo := f.Int64("row-start", -1, "inclusive page-aligned row")
++	hi := f.Int64("row-end", -1, "exclusive page-aligned row")
+ 	f.Parse(args)
+ 	if f.NArg() != 3 || (*columns == "") == (*fieldIDs == "") {
+-		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset lance-columns -store DIR [-generation N] (-columns A,B|-field-ids X,Y) [-output FILE] SOURCE FILE DEST|new")
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset lance-columns -store DIR [-generation N] (-columns A,B|-field-ids X,Y) [-output FILE] [-row-start N -row-end N] SOURCE FILE DEST|new")
+ 		os.Exit(2)
+ 	}
+ 	fail := func(e error) {
+@@ -222519,7 +222646,15 @@
+ 	s, e := OpenStore(*store)
+ 	fail(e)
+ 	defer s.Close()
+-	x, e := s.LanceProject(context.Background(), f.Arg(0), *gen, f.Arg(1), names, ids, f.Arg(2), *out)
++	var x LanceProjectionResult
++	if *lo < 0 && *hi < 0 {
++		x, e = s.LanceProject(context.Background(), f.Arg(0), *gen, f.Arg(1), names, ids, f.Arg(2), *out)
++	} else {
++		if *lo < 0 || *hi < 0 {
++			fail(fmt.Errorf("both row endpoints are required"))
++		}
++		x, e = s.LanceProjectRows(context.Background(), f.Arg(0), *gen, f.Arg(1), names, ids, uint64(*lo), uint64(*hi), f.Arg(2), *out)
++	}
+ 	fail(e)
+ 	volPrint(x)
+ }
+@@ -222533,7 +222668,7 @@
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
+-       zeros3 dataset lance-columns -store DIR [-generation N] (-columns A,B|-field-ids X,Y) [-output FILE] SOURCE FILE DEST|new
++       zeros3 dataset lance-columns -store DIR [-generation N] (-columns A,B|-field-ids X,Y) [-output FILE] [-row-start N -row-end N] SOURCE FILE DEST|new
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
