@@ -1,0 +1,24 @@
+=== RUN   TestBacklogSharedMaintenanceReads2265
+=== RUN   TestBacklogSharedMaintenanceReads2265/source
+    regression_test.go:164: actual source separate pack=10894398 entries=115 index=26784 side=2097584 reads=32681418 calls=463 wall=93.308863ms info=10894398
+    regression_test.go:184: actual source shared cap=0 retained=0 reads=21787020 calls=130 wall=86.244127ms exact 3 receipts
+    regression_test.go:184: actual source shared cap=262144 retained=212030 reads=21575022 calls=125 wall=629.115282ms exact 3 receipts
+    regression_test.go:184: actual source shared cap=1048576 retained=998462 reads=20788750 calls=127 wall=620.245771ms exact 3 receipts
+    regression_test.go:184: actual source shared cap=4194304 retained=4144190 reads=17643518 calls=141 wall=231.604963ms exact 3 receipts
+=== RUN   TestBacklogSharedMaintenanceReads2265/elf
+    regression_test.go:164: actual elf separate pack=12593328 entries=152 index=31808 side=2097648 reads=37764938 calls=553 wall=77.08931ms info=12593328
+    regression_test.go:184: actual elf shared cap=0 retained=0 reads=25171610 calls=168 wall=58.105321ms exact 3 receipts
+    regression_test.go:184: actual elf shared cap=262144 retained=207024 reads=24967018 calls=165 wall=63.418867ms exact 3 receipts
+    regression_test.go:184: actual elf shared cap=1048576 retained=993456 reads=24180714 calls=169 wall=95.060038ms exact 3 receipts
+    regression_test.go:184: actual elf shared cap=4194304 retained=4139184 reads=21035690 calls=170 wall=79.263748ms exact 3 receipts
+=== RUN   TestBacklogSharedMaintenanceReads2265/package
+    regression_test.go:164: actual package separate pack=1042757 entries=15 index=2656 side=1042869 reads=3127322 calls=50 wall=10.205849ms info=1042757
+    regression_test.go:184: actual package shared cap=0 retained=0 reads=2084565 calls=18 wall=6.429907ms exact 3 receipts
+    regression_test.go:184: actual package shared cap=262144 retained=256325 reads=1829029 calls=16 wall=8.235308ms exact 3 receipts
+    regression_test.go:184: actual package shared cap=1048576 retained=1042757 reads=1042757 calls=16 wall=6.749675ms exact 3 receipts
+    regression_test.go:184: actual package shared cap=4194304 retained=1042757 reads=1042757 calls=16 wall=6.493232ms exact 3 receipts
+--- PASS: TestBacklogSharedMaintenanceReads2265 (2.68s)
+    --- PASS: TestBacklogSharedMaintenanceReads2265/source (1.96s)
+    --- PASS: TestBacklogSharedMaintenanceReads2265/elf (0.63s)
+    --- PASS: TestBacklogSharedMaintenanceReads2265/package (0.09s)
+PASS
