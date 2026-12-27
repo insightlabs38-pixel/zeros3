@@ -1,0 +1,710 @@
+{
+ "manifest_sha": "sha256:e7a15ac417a13d1df055ab76d1bde8781254de89c770c5990f205b11b83990b6",
+ "layer_sha": "sha256:0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff",
+ "toc_sha": "sha256:a1549e6d5c98487101fdb8e34cf8157595ef586a37f7751642da58ea790a1b4f",
+ "toc_compressed_sha": "sha256:c55b3dbbd9b9f5ab64482400e7e67881a3c05218d60a57f4df89fec202ce8948",
+ "footer": {
+  "offset": 2855293,
+  "compressed": 7701,
+  "raw": 89590,
+  "type": 1
+ },
+ "metadata_read": 7757,
+ "regular": 71,
+ "all_read": 2855164,
+ "useful": 5577486,
+ "largest5": [
+  {
+   "name": "lib/libcrypto.so.1.1",
+   "useful": 2597536,
+   "read": 1241437,
+   "calls": 76,
+   "frames": 1,
+   "decoded": 2597888
+  },
+  {
+   "name": "bin/busybox",
+   "useful": 833104,
+   "read": 524610,
+   "calls": 33,
+   "frames": 1,
+   "decoded": 834560
+  },
+  {
+   "name": "lib/ld-musl-x86_64.so.1",
+   "useful": 580144,
+   "read": 390060,
+   "calls": 24,
+   "frames": 1,
+   "decoded": 580608
+  },
+  {
+   "name": "lib/libssl.so.1.1",
+   "useful": 519632,
+   "read": 220816,
+   "calls": 14,
+   "frames": 1,
+   "decoded": 519680
+  },
+  {
+   "name": "etc/ssl/cert.pem",
+   "useful": 232598,
+   "read": 130408,
+   "calls": 8,
+   "frames": 1,
+   "decoded": 233984
+  }
+ ],
+ "smallest10": [
+  {
+   "name": ".prefetch.landmark",
+   "useful": 1,
+   "read": 949,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 43520
+  },
+  {
+   "name": "etc/alpine-release",
+   "useful": 7,
+   "read": 118,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/apk/arch",
+   "useful": 7,
+   "read": 178,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/hostname",
+   "useful": 10,
+   "read": 100,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/modules",
+   "useful": 15,
+   "read": 152,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/shells",
+   "useful": 38,
+   "read": 156,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/sysctl.conf",
+   "useful": 53,
+   "read": 168,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/issue",
+   "useful": 54,
+   "read": 174,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "usr/bin/ldd",
+   "useful": 55,
+   "read": 575,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 19456
+  },
+  {
+   "name": "etc/apk/world",
+   "useful": 59,
+   "read": 182,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2048
+  }
+ ],
+ "rows": [
+  {
+   "name": "bin/busybox",
+   "useful": 833104,
+   "read": 524610,
+   "calls": 33,
+   "frames": 1,
+   "decoded": 834560
+  },
+  {
+   "name": "lib/ld-musl-x86_64.so.1",
+   "useful": 580144,
+   "read": 390060,
+   "calls": 24,
+   "frames": 1,
+   "decoded": 580608
+  },
+  {
+   "name": ".prefetch.landmark",
+   "useful": 1,
+   "read": 949,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 43520
+  },
+  {
+   "name": "etc/alpine-release",
+   "useful": 7,
+   "read": 118,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/apk/arch",
+   "useful": 7,
+   "read": 178,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+   "useful": 451,
+   "read": 491,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+   "useful": 451,
+   "read": 490,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+   "useful": 451,
+   "read": 500,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/apk/repositories",
+   "useful": 101,
+   "read": 145,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/apk/world",
+   "useful": 59,
+   "read": 182,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2048
+  },
+  {
+   "name": "etc/crontabs/root",
+   "useful": 283,
+   "read": 215,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/fstab",
+   "useful": 89,
+   "read": 147,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/group",
+   "useful": 697,
+   "read": 485,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/hostname",
+   "useful": 10,
+   "read": 100,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/hosts",
+   "useful": 79,
+   "read": 154,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/inittab",
+   "useful": 570,
+   "read": 320,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/issue",
+   "useful": 54,
+   "read": 174,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/logrotate.d/acpid",
+   "useful": 140,
+   "read": 232,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/modprobe.d/aliases.conf",
+   "useful": 1545,
+   "read": 737,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2560
+  },
+  {
+   "name": "etc/modprobe.d/blacklist.conf",
+   "useful": 1998,
+   "read": 1053,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2560
+  },
+  {
+   "name": "etc/modprobe.d/i386.conf",
+   "useful": 122,
+   "read": 171,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/modprobe.d/kms.conf",
+   "useful": 91,
+   "read": 138,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/modules",
+   "useful": 15,
+   "read": 152,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/motd",
+   "useful": 283,
+   "read": 420,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 5120
+  },
+  {
+   "name": "etc/network/if-up.d/dad",
+   "useful": 218,
+   "read": 286,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/os-release",
+   "useful": 164,
+   "read": 200,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/passwd",
+   "useful": 1230,
+   "read": 707,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 5120
+  },
+  {
+   "name": "etc/profile",
+   "useful": 279,
+   "read": 292,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/profile.d/color_prompt",
+   "useful": 295,
+   "read": 288,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/protocols",
+   "useful": 1865,
+   "read": 1127,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2560
+  },
+  {
+   "name": "etc/securetty",
+   "useful": 65,
+   "read": 137,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/services",
+   "useful": 36141,
+   "read": 13263,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 36864
+  },
+  {
+   "name": "etc/shadow",
+   "useful": 441,
+   "read": 246,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/shells",
+   "useful": 38,
+   "read": 156,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/ssl/cert.pem",
+   "useful": 232598,
+   "read": 130408,
+   "calls": 8,
+   "frames": 1,
+   "decoded": 233984
+  },
+  {
+   "name": "etc/ssl/ct_log_list.cnf",
+   "useful": 412,
+   "read": 342,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "etc/ssl/ct_log_list.cnf.dist",
+   "useful": 412,
+   "read": 368,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/ssl/misc/CA.pl",
+   "useful": 7598,
+   "read": 2902,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 8704
+  },
+  {
+   "name": "etc/ssl/misc/tsget.pl",
+   "useful": 6579,
+   "read": 2596,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 7168
+  },
+  {
+   "name": "etc/ssl/openssl.cnf",
+   "useful": 10909,
+   "read": 3963,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 11776
+  },
+  {
+   "name": "etc/ssl/openssl.cnf.dist",
+   "useful": 10909,
+   "read": 3999,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 12288
+  },
+  {
+   "name": "etc/sysctl.conf",
+   "useful": 53,
+   "read": 168,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1536
+  },
+  {
+   "name": "etc/sysctl.d/00-alpine.conf",
+   "useful": 1084,
+   "read": 642,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2048
+  },
+  {
+   "name": "etc/udhcpd.conf",
+   "useful": 4169,
+   "read": 2004,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 6656
+  },
+  {
+   "name": "lib/apk/db/installed",
+   "useful": 11226,
+   "read": 5017,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 12288
+  },
+  {
+   "name": "lib/apk/db/lock",
+   "useful": 0,
+   "read": 0,
+   "calls": 0,
+   "frames": 0,
+   "decoded": 0
+  },
+  {
+   "name": "lib/apk/db/scripts.tar",
+   "useful": 9728,
+   "read": 1449,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 10240
+  },
+  {
+   "name": "lib/apk/db/triggers",
+   "useful": 76,
+   "read": 241,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 2048
+  },
+  {
+   "name": "lib/libcrypto.so.1.1",
+   "useful": 2597536,
+   "read": 1241437,
+   "calls": 76,
+   "frames": 1,
+   "decoded": 2597888
+  },
+  {
+   "name": "lib/libssl.so.1.1",
+   "useful": 519632,
+   "read": 220816,
+   "calls": 14,
+   "frames": 1,
+   "decoded": 519680
+  },
+  {
+   "name": "lib/libz.so.1.2.11",
+   "useful": 100144,
+   "read": 54953,
+   "calls": 4,
+   "frames": 1,
+   "decoded": 107520
+  },
+  {
+   "name": "sbin/apk",
+   "useful": 211304,
+   "read": 108905,
+   "calls": 7,
+   "frames": 1,
+   "decoded": 226304
+  },
+  {
+   "name": "sbin/ldconfig",
+   "useful": 393,
+   "read": 496,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 4608
+  },
+  {
+   "name": "sbin/mkmntdirs",
+   "useful": 13968,
+   "read": 2728,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 47616
+  },
+  {
+   "name": "usr/bin/getconf",
+   "useful": 37832,
+   "read": 11271,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 38400
+  },
+  {
+   "name": "usr/bin/getent",
+   "useful": 52968,
+   "read": 18413,
+   "calls": 2,
+   "frames": 1,
+   "decoded": 56320
+  },
+  {
+   "name": "usr/bin/iconv",
+   "useful": 26336,
+   "read": 8209,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 29696
+  },
+  {
+   "name": "usr/bin/ldd",
+   "useful": 55,
+   "read": 575,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 19456
+  },
+  {
+   "name": "usr/bin/scanelf",
+   "useful": 83720,
+   "read": 36876,
+   "calls": 3,
+   "frames": 1,
+   "decoded": 91136
+  },
+  {
+   "name": "usr/bin/ssl_client",
+   "useful": 13968,
+   "read": 3638,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 36352
+  },
+  {
+   "name": "usr/lib/engines-1.1/afalg.so",
+   "useful": 22768,
+   "read": 6415,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 23552
+  },
+  {
+   "name": "usr/lib/engines-1.1/capi.so",
+   "useful": 13856,
+   "read": 1470,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 14848
+  },
+  {
+   "name": "usr/lib/engines-1.1/padlock.so",
+   "useful": 26512,
+   "read": 7744,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 28672
+  },
+  {
+   "name": "usr/lib/libtls-standalone.so.1.0.0",
+   "useful": 96096,
+   "read": 34225,
+   "calls": 3,
+   "frames": 1,
+   "decoded": 117760
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+   "useful": 451,
+   "read": 495,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+   "useful": 451,
+   "read": 495,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+   "useful": 451,
+   "read": 494,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+   "useful": 451,
+   "read": 496,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+   "useful": 451,
+   "read": 494,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+   "useful": 451,
+   "read": 494,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 1024
+  },
+  {
+   "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+   "useful": 451,
+   "read": 1003,
+   "calls": 1,
+   "frames": 1,
+   "decoded": 512
+  }
+ ]
+}
