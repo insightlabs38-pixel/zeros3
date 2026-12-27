@@ -1,0 +1,35 @@
+{
+  "refs": {
+    ".zattrs": "{\"Conventions\":\"COARDS\",\"title\":\"4x daily NMC reanalysis (1948)\",\"description\":\"Data is from NMC initialized reanalysis\\n(4x\\/day).  These are the 0.9950 sigma level values.\",\"platform\":\"Model\",\"references\":\"http:\\/\\/www.esrl.noaa.gov\\/psd\\/data\\/gridded\\/data.ncep.reanalysis.html\"}",
+    ".zgroup": "{\"zarr_format\":2}",
+    "air/.zarray": "{\"shape\":[2920,25,53],\"chunks\":[2920,25,53],\"dtype\":\">i2\",\"fill_value\":null,\"order\":\"C\",\"filters\":null,\"dimension_separator\":\".\",\"compressor\":null,\"zarr_format\":2}",
+    "air/.zattrs": "{\"long_name\":\"4xDaily Air temperature at sigma level 995\",\"units\":\"degK\",\"precision\":\"2\",\"GRIB_id\":\"11\",\"GRIB_name\":\"TMP\",\"var_desc\":\"Air temperature\",\"dataset\":\"NMC Reanalysis\",\"level_desc\":\"Surface\",\"statistic\":\"Individual Obs\",\"parent_stat\":\"Other\",\"actual_range\":\"[185.16 322.1 ]\",\"scale_factor\":0.01,\"_ARRAY_DIMENSIONS\":[\"time\",\"lat\",\"lon\"]}",
+    "air/0.0.0": [
+      "/tmp/zs-resume/studies/2093/air_temperature.nc",
+      1436,
+      7738000
+    ],
+    "lat/.zarray": "{\"shape\":[25],\"chunks\":[25],\"dtype\":\">f4\",\"fill_value\":null,\"order\":\"C\",\"filters\":null,\"dimension_separator\":\".\",\"compressor\":null,\"zarr_format\":2}",
+    "lat/.zattrs": "{\"standard_name\":\"latitude\",\"long_name\":\"Latitude\",\"units\":\"degrees_north\",\"axis\":\"Y\",\"_ARRAY_DIMENSIONS\":[\"lat\"]}",
+    "lat/0": [
+      "/tmp/zs-resume/studies/2093/air_temperature.nc",
+      1336,
+      100
+    ],
+    "lon/.zarray": "{\"shape\":[53],\"chunks\":[53],\"dtype\":\">f4\",\"fill_value\":null,\"order\":\"C\",\"filters\":null,\"dimension_separator\":\".\",\"compressor\":null,\"zarr_format\":2}",
+    "lon/.zattrs": "{\"standard_name\":\"longitude\",\"long_name\":\"Longitude\",\"units\":\"degrees_east\",\"axis\":\"X\",\"_ARRAY_DIMENSIONS\":[\"lon\"]}",
+    "lon/0": [
+      "/tmp/zs-resume/studies/2093/air_temperature.nc",
+      7739436,
+      212
+    ],
+    "time/.zarray": "{\"shape\":[2920],\"chunks\":[2920],\"dtype\":\">f4\",\"fill_value\":null,\"order\":\"C\",\"filters\":null,\"dimension_separator\":\".\",\"compressor\":null,\"zarr_format\":2}",
+    "time/.zattrs": "{\"standard_name\":\"time\",\"long_name\":\"Time\",\"units\":\"hours since 1800-01-01\",\"calendar\":\"standard\",\"_ARRAY_DIMENSIONS\":[\"time\"]}",
+    "time/0": [
+      "/tmp/zs-resume/studies/2093/air_temperature.nc",
+      7739648,
+      11680
+    ]
+  },
+  "version": 1
+}

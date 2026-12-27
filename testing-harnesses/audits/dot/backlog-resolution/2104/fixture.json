@@ -1,0 +1,44 @@
+{
+  "producer": "0.2.10",
+  "source_sha256": "c606b89c35970a2983b914b76df4adbb409003ef34aa7cfd7f582e41f307482b",
+  "refs": 14,
+  "range_refs": 4,
+  "range_bytes": 7749992,
+  "arrays": {
+    "lat": {
+      "shape": [
+        25
+      ],
+      "dtype": ">f4",
+      "bytes": 100,
+      "sha256": "615c95a56b1fb27b307739e0ccb6af7a860e287b0263d5b15a0fcaff389f5a3c"
+    },
+    "air": {
+      "shape": [
+        2920,
+        25,
+        53
+      ],
+      "dtype": ">i2",
+      "bytes": 7738000,
+      "sha256": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523"
+    },
+    "lon": {
+      "shape": [
+        53
+      ],
+      "dtype": ">f4",
+      "bytes": 212,
+      "sha256": "37c838133354d9824b6bfed4f1acdc48e49967703c1a9df6c74c4d31a3a21e60"
+    },
+    "time": {
+      "shape": [
+        2920
+      ],
+      "dtype": ">f4",
+      "bytes": 11680,
+      "sha256": "6679c171f80eba956336240293250b9cf1a44c4fcac35054bff1c8cfbc5261d8"
+    }
+  },
+  "native_catalog_sha256": "9c65afeb4cfd501a9ba1676a310064930857fbc5a93fad51a887b84fb8697e7d"
+}
