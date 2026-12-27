@@ -1,0 +1,2 @@
+# Real tensor Lance projection holdout
+Six complete model-derived F32 tensor tables used by 1989, with exact source tensor SHA-256 and official released Lance writer. Independent reference only: compare ID-only, vector-only, reordered vector+ID physical views, plus exact logical full/range comparisons with an independent Lance reader. Unlike the small integer/binary/vector development corpus, tensor dimension is 32 and source rows are 16,000/32,100. Source payload preserved byte-exact. No claim of new native acceptance until separate native holdout.

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeDerivedFlight1988
+=== RUN   TestBacklogNativeDerivedFlight1988/major-snappy
+=== NAME  TestBacklogNativeDerivedFlight1988
+    regression_test.go:120: workers didn't reach parse boundary
+=== NAME  TestBacklogNativeDerivedFlight1988/major-snappy
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestBacklogNativeDerivedFlight1988 (15.35s)
+    --- FAIL: TestBacklogNativeDerivedFlight1988/major-snappy (15.31s)
+FAIL

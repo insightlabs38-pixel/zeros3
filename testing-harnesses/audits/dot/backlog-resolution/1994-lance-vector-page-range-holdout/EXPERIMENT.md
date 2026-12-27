@@ -1,0 +1,2 @@
+# Whole-page projection holdout on actual model vectors
+Independent of native candidate. Six real tensor-derived Lance writer outputs, 18 selected-column cells. Determine common aligned range availability at two page caps and exact external reader equality on every proper slice. Preserve unsupported/no-inner-boundaries instead of extrapolating from source text table. No partial-page reencoding or approximate output.

@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114943,17 +114943,18 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu         sync.Mutex
+-	max        int64
+-	cost       int64
+-	reps       map[[32]byte]repCacheRep
+-	derived    map[[32]byte]repCacheDerived
+-	roots      map[string]repCacheRoot
+-	order      []repCacheKey // insertion order: oldest first
+-	rootTicket uint64
+-	frontDebt  int
+-	hits       atomic.Int64
+-	misses     atomic.Int64
++	mu             sync.Mutex
++	max            int64
++	cost           int64
++	reps           map[[32]byte]repCacheRep
++	derived        map[[32]byte]repCacheDerived
++	derivedFlights map[repDerivedFlightKey]*repDerivedFlight
++	roots          map[string]repCacheRoot
++	order          []repCacheKey // insertion order: oldest first
++	rootTicket     uint64
++	frontDebt      int
++	hits           atomic.Int64
++	misses         atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+@@ -115012,25 +115013,86 @@
+ 	c.evictLocked()
+ }
+ 
+-// repDerivedOf returns the immutable structure build parses from the call's representation, kept in the read cache
+-// under the representation's digest (DF112). A hit of another type, or no cache, builds afresh; a failed build is
+-// returned and never cached; cost is the retained bytes charged against the cache budget. build must only read
+-// the representation (the digest binds everything it may depend on), and the value must never be modified.
+-func repDerivedOf[T any](c *repCall, build func() (T, int64, error)) (T, error) {
++// A flight is scoped to one verified representation digest and requested
++// immutable derived type. It is never a persistent error/cache record.
++type repDerivedFlightKey struct {
++	id  [32]byte
++	typ reflect.Type
++}
++type repDerivedFlight struct {
++	done chan struct{}
++	v    any
++	err  error
++}
++
++// repDerivedOf returns the immutable structure derived by a pure parse of the
++// verified representation. Concurrent first reads share one parse; an
++// unsuccessful flight is removed and never populates the cache.
++func repDerivedOf[T any](c *repCall, build func() (T, int64, error)) (v T, err error) {
+ 	var cache *repReadCache
+ 	if c.env != nil {
+ 		cache = c.env.Cache
+ 	}
+-	if cache != nil {
+-		if v, ok := cache.getDerived(c.ID).(T); ok {
+-			return v, nil
++	if cache == nil {
++		v, _, err = build()
++		return
++	}
++	key := repDerivedFlightKey{c.ID, reflect.TypeFor[T]()}
++	cache.mu.Lock()
++	if entry, ok := cache.derived[c.ID]; ok {
++		if x, ok := entry.v.(T); ok {
++			cache.hits.Add(1)
++			cache.mu.Unlock()
++			return x, nil
+ 		}
+ 	}
+-	v, cost, err := build()
+-	if err == nil && cache != nil {
++	cache.misses.Add(1)
++	if f := cache.derivedFlights[key]; f != nil {
++		cache.mu.Unlock()
++		if c.env.replayCtx != nil {
++			select {
++			case <-f.done:
++			case <-c.env.replayCtx.Done():
++				return v, c.env.replayCtx.Err()
++			}
++		} else {
++			<-f.done
++		}
++		if x, ok := f.v.(T); ok {
++			return x, f.err
++		}
++		if f.err != nil {
++			return v, f.err
++		}
++		// A generic interface value with no dynamic type is not a usable cache hit.
++		v, _, err = build()
++		return
++	}
++	if cache.derivedFlights == nil {
++		cache.derivedFlights = map[repDerivedFlightKey]*repDerivedFlight{}
++	}
++	f := &repDerivedFlight{done: make(chan struct{})}
++	cache.derivedFlights[key] = f
++	cache.mu.Unlock()
++	finished := false
++	defer func() {
++		cache.mu.Lock()
++		delete(cache.derivedFlights, key)
++		if finished {
++			f.v, f.err = v, err
++		} else {
++			f.err = fmt.Errorf("representation metadata parse interrupted")
++		}
++		close(f.done)
++		cache.mu.Unlock()
++	}()
++	var cost int64
++	v, cost, err = build()
++	if err == nil {
+ 		cache.putDerived(c.ID, v, cost)
+ 	}
+-	return v, err
++	finished = true
++	return
+ }
+ 
+ // derived caches an immutable structure parsed from a representation (keyed by
+@@ -157445,7 +157507,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "e3204eeff72e762962c4d7aadc178407aa90b9e7dcd56f63be24b3b8edef6acc"
+ 
+ // END rgProducerSource
+ 

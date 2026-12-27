@@ -1,0 +1,2 @@
+# Native physical projection actual vector holdout
+Separate reference-only supplemental experiment after 1991 native candidate qualification against its exact final source. Uses 1939 verified model tensors, 1989 full released Lance writer outputs and 1993 independent exact physical output oracle, six files × three ordered column selections. Native pinned source, separate destination and deep verification plus independent Lance logical full/range equality. Test no new production patch; if failed, record rejection rather than claim generic format coverage.
