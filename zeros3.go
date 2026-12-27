@@ -224644,7 +224644,7 @@ type selPlanner struct {
 	seen    map[string]bool // schemas shown
 	columns map[string]bool // asked, and whether a file has it
 	memory  int64
-	largest int // values in a footer
+	largest int       // values in a footer
 	table   *selTable // the member is a table: columns are fields (DF218)
 }
 
@@ -225360,7 +225360,7 @@ const (
 // Bounds; variables so that tests can move them.
 var (
 	dsManifestFiles = 250 // entries of a manifest at most: a change rewrites those that lose a file (DF218, raw/manifests.jsonl)
-	dsManifestMerge = 32    // a list with more small manifests has them merged
+	dsManifestMerge = 32  // a list with more small manifests has them merged
 )
 
 var (
