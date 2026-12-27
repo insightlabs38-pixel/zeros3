@@ -1,0 +1,7 @@
+## Reproduction
+
+The actual small producer archive and shared reference bundle are retained separately with exact SHA256 in archives.sha256; producer-generated UUIDs and timestamps are not expected to repeat across independent generation. Python 3.12, delta-rs/deltalake 1.7.0, PyArrow 25.0.1, arro3-core 0.9.1, deprecated 3.0.1, wrapt 2.5.2. See wheels.sha256 for the exact observed Linux x86-64 pip wheel hashes. Install dependencies in an isolated environment using these versions, not in the engine; ZeroS3 remains zero-external-dependency. The native Go test-only integration uses the preserved actual table bytes.
+
+- Rebuild a new independently produced table: retrieve and run the existing 2042 fixture acquisition first; execute produce-and-check.py, then incremental.py. The new producer table is separately hash-pinned.
+- Replay the exact preserved artifact: verify archives.sha256, execute replay-preserved.py in the same directory to restore the table and reconstruct all exact selected-version export directories; then execute incremental.py to rebuild and check the same shared reference bundle. The latter uses deterministic ZIP entry timestamps and content order for this exact selected producer archive.
+- Every archive path is constrained to the local table root. This is a local relative-path, compatible-reader, no-deletion-vector reference; not a production Delta reader/writer or a general archive extraction service.
