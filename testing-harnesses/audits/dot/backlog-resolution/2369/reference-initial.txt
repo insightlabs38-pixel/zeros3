@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2369/reference.py", line 72, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/tmp/zs-resume/studies/2369/reference.py", line 49, in main
+    assert np.array_equal(np.frombuffer(zlib.decompress(zcoord),"<u8"),u if reset else fresh)
+                                        ^^^^
+NameError: name 'zlib' is not defined. Did you forget to import 'zlib'?
