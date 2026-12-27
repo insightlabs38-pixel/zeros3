@@ -1,0 +1,39 @@
+=== RUN   TestBacklogLanceGroupReconcile2000
+=== RUN   TestBacklogLanceGroupReconcile2000/t5
+    regression_test.go:49: analysis group=t5 admitted=4 kept=0 sumExclusiveCDC=6166011 sumMarginalAdded=7914113
+    regression_test.go:54: plan form=rep? ownCDC=3813554 marginal=3811560 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=291898 marginal=3809774 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=180986 marginal=289391 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=1879573 marginal=3388 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:65: actual group=t5 admitted=4 kept=0 sumExclusiveCDC=6166011 sumMarginalAdded=7914113
+    regression_test.go:54: plan form=rep ownCDC=3813554 marginal=3811560 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=291898 marginal=3809774 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=180986 marginal=289391 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=1879573 marginal=3388 groupMembers=4 groupReclaimable=8128801 groupUnion=7914113 admitted=true saving=0.026411 bound=0.010000
+=== RUN   TestBacklogLanceGroupReconcile2000/llama
+    regression_test.go:49: analysis group=llama admitted=2 kept=0 sumExclusiveCDC=633740 sumMarginalAdded=908000
+    regression_test.go:54: plan form=rep? ownCDC=49729 marginal=905776 groupMembers=2 groupReclaimable=1000336 groupUnion=908000 admitted=true saving=0.092305 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=584011 marginal=2224 groupMembers=2 groupReclaimable=1000336 groupUnion=908000 admitted=true saving=0.092305 bound=0.010000
+    regression_test.go:65: actual group=llama admitted=2 kept=0 sumExclusiveCDC=633740 sumMarginalAdded=908000
+    regression_test.go:54: plan form=rep ownCDC=49729 marginal=905776 groupMembers=2 groupReclaimable=1000336 groupUnion=908000 admitted=true saving=0.092305 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=584011 marginal=2224 groupMembers=2 groupReclaimable=1000336 groupUnion=908000 admitted=true saving=0.092305 bound=0.010000
+=== RUN   TestBacklogLanceGroupReconcile2000/all
+    regression_test.go:49: analysis group=all admitted=6 kept=0 sumExclusiveCDC=6799751 sumMarginalAdded=8822009
+    regression_test.go:54: plan form=rep? ownCDC=49729 marginal=905776 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=584011 marginal=2224 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=3813554 marginal=3811560 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=291898 marginal=3809670 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=180986 marginal=289391 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep? ownCDC=1879573 marginal=3388 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:65: actual group=all admitted=6 kept=0 sumExclusiveCDC=6799751 sumMarginalAdded=8822009
+    regression_test.go:54: plan form=rep ownCDC=49729 marginal=905776 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=584011 marginal=2224 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=3813554 marginal=3811560 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=291898 marginal=3809670 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=180986 marginal=289391 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+    regression_test.go:54: plan form=rep ownCDC=1879573 marginal=3388 groupMembers=6 groupReclaimable=9129137 groupUnion=8822009 admitted=true saving=0.033643 bound=0.010000
+--- PASS: TestBacklogLanceGroupReconcile2000 (4.72s)
+    --- PASS: TestBacklogLanceGroupReconcile2000/t5 (1.36s)
+    --- PASS: TestBacklogLanceGroupReconcile2000/llama (1.82s)
+    --- PASS: TestBacklogLanceGroupReconcile2000/all (1.53s)
+PASS
