@@ -1,0 +1,19 @@
+=== RUN   TestBacklogFullRawCarry2062
+=== RUN   TestBacklogFullRawCarry2062/6144/contiguous
+    regression_test.go:134: actual complete offline repack width=6144 geometry=contiguous GETs=8 provider-bytes=49280 wall=16.865334ms
+    regression_test.go:169: actual replacement=01f17cd9db3622429ddf91abb94139d7f791015d02fc6b1ea3665e629475a6bf recalled={DryRun:false Packs:1 Bytes:49776}
+=== RUN   TestBacklogFullRawCarry2062/6144/spread
+    regression_test.go:134: actual complete offline repack width=6144 geometry=spread GETs=8 provider-bytes=49280 wall=11.796191ms
+    regression_test.go:169: actual replacement=8d56f118dbb089c9dc3909d1a3de14051efb15ccb3a45d0900f54422abc97ccb recalled={DryRun:false Packs:1 Bytes:49776}
+=== RUN   TestBacklogFullRawCarry2062/49152/contiguous
+    regression_test.go:134: actual complete offline repack width=49152 geometry=contiguous GETs=8 provider-bytes=393344 wall=8.513158ms
+    regression_test.go:169: actual replacement=62036d2da07b4edb78a4986b1ca185f704aaba7df8c2e8e8eb7a4cf7df138db5 recalled={DryRun:false Packs:1 Bytes:393840}
+=== RUN   TestBacklogFullRawCarry2062/49152/spread
+    regression_test.go:134: actual complete offline repack width=49152 geometry=spread GETs=8 provider-bytes=393344 wall=33.836648ms
+    regression_test.go:169: actual replacement=651c42bcda2bb30799680bd79cfce1779af03c38d04f91ec9d1a465c69c076d2 recalled={DryRun:false Packs:1 Bytes:393840}
+--- PASS: TestBacklogFullRawCarry2062 (1.80s)
+    --- PASS: TestBacklogFullRawCarry2062/6144/contiguous (0.27s)
+    --- PASS: TestBacklogFullRawCarry2062/6144/spread (0.28s)
+    --- PASS: TestBacklogFullRawCarry2062/49152/contiguous (0.17s)
+    --- PASS: TestBacklogFullRawCarry2062/49152/spread (1.05s)
+PASS
