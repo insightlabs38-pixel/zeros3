@@ -1,0 +1,71 @@
+=== RUN   TestBacklogHCLinkedBounded2485
+=== RUN   TestBacklogHCLinkedBounded2485/go-b4-l0
+    regression_test.go:151: frame=go-b4-l0 profile=3 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=186.813711ms candidateCPU=218.341787ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=6 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=253.677463ms candidateCPU=265.972099ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=9 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=198.837919ms candidateCPU=204.06987ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=10 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=250.44352ms candidateCPU=260.138997ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=3 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=84.838179ms candidateCPU=85.366851ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=6 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=148.600421ms candidateCPU=146.917299ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=9 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=396.178209ms candidateCPU=407.668186ms exact=true
+    regression_test.go:151: frame=go-b4-l0 profile=10 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=318.314217ms candidateCPU=307.194428ms exact=true
+    regression_test.go:154: actualOriginal frame=go-b4-l0 linkedFast=64 linkedHC=0 stored=0
+=== RUN   TestBacklogHCLinkedBounded2485/go-b5-l9
+    regression_test.go:151: frame=go-b5-l9 profile=3 ext=false blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=85.873648ms candidateCPU=86.962534ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=6 ext=false blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=170.192401ms candidateCPU=178.843917ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=9 ext=false blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=469.773644ms candidateCPU=373.61006ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=10 ext=false blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=277.995941ms candidateCPU=299.750545ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=3 ext=true blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=95.063104ms candidateCPU=99.588145ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=6 ext=true blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=145.684909ms candidateCPU=157.901911ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=9 ext=true blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=459.452452ms candidateCPU=377.522861ms exact=true
+    regression_test.go:151: frame=go-b5-l9 profile=10 ext=true blocks=16 stockSource=4194304 boundedSource=327680 simpleWindow=327680 extraLag=0 stockCPU=339.095772ms candidateCPU=303.461445ms exact=true
+    regression_test.go:154: actualOriginal frame=go-b5-l9 linkedFast=0 linkedHC=16 stored=0
+=== RUN   TestBacklogHCLinkedBounded2485/go-b6-l0
+    regression_test.go:151: frame=go-b6-l0 profile=3 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=111.039584ms candidateCPU=105.655709ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=6 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=148.444775ms candidateCPU=156.106052ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=9 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=458.395626ms candidateCPU=413.763695ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=10 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=296.889376ms candidateCPU=300.899069ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=3 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=98.284248ms candidateCPU=107.760237ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=6 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=168.700932ms candidateCPU=161.582432ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=9 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=230.560567ms candidateCPU=222.630359ms exact=true
+    regression_test.go:151: frame=go-b6-l0 profile=10 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=697.352819ms candidateCPU=416.664227ms exact=true
+    regression_test.go:154: actualOriginal frame=go-b6-l0 linkedFast=4 linkedHC=0 stored=0
+=== RUN   TestBacklogHCLinkedBounded2485/oci-b6-l0
+    regression_test.go:151: frame=oci-b6-l0 profile=3 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=110.195453ms candidateCPU=117.545177ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=6 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=151.221863ms candidateCPU=166.354985ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=9 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=193.696588ms candidateCPU=201.716236ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=10 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=474.12101ms candidateCPU=631.424957ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=3 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=146.151134ms candidateCPU=128.740612ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=6 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=168.095734ms candidateCPU=159.023041ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=9 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=187.205479ms candidateCPU=192.720118ms exact=true
+    regression_test.go:151: frame=oci-b6-l0 profile=10 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=298.215465ms candidateCPU=307.678591ms exact=true
+    regression_test.go:154: actualOriginal frame=oci-b6-l0 linkedFast=4 linkedHC=0 stored=0
+=== RUN   TestBacklogHCLinkedBounded2485/hdf5-b4-l0
+    regression_test.go:151: frame=hdf5-b4-l0 profile=3 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=263.190708ms candidateCPU=222.228432ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=6 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=169.105088ms candidateCPU=158.454811ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=9 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=160.145909ms candidateCPU=162.397252ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=10 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=236.244374ms candidateCPU=241.307396ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=12 ext=false blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=503.556568ms candidateCPU=562.948185ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=3 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=182.881377ms candidateCPU=164.093656ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=6 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=176.437007ms candidateCPU=186.380891ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=9 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=179.278046ms candidateCPU=181.606934ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=10 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=239.044066ms candidateCPU=256.884413ms exact=true
+    regression_test.go:151: frame=hdf5-b4-l0 profile=12 ext=true blocks=64 stockSource=4194304 boundedSource=131072 simpleWindow=131072 extraLag=0 stockCPU=476.96592ms candidateCPU=514.482444ms exact=true
+    regression_test.go:154: actualOriginal frame=hdf5-b4-l0 linkedFast=7 linkedHC=0 stored=57
+=== RUN   TestBacklogHCLinkedBounded2485/hdf5-b6-l0
+    regression_test.go:151: frame=hdf5-b6-l0 profile=3 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=146.919238ms candidateCPU=148.637829ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=6 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=149.528162ms candidateCPU=159.72463ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=9 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=155.133522ms candidateCPU=157.680924ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=10 ext=false blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=212.962374ms candidateCPU=220.720782ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=3 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=255.965962ms candidateCPU=193.482271ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=6 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=169.34595ms candidateCPU=175.377177ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=9 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=170.771106ms candidateCPU=179.911385ms exact=true
+    regression_test.go:151: frame=hdf5-b6-l0 profile=10 ext=true blocks=4 stockSource=4194304 boundedSource=1114112 simpleWindow=1114112 extraLag=0 stockCPU=245.971988ms candidateCPU=251.875428ms exact=true
+    regression_test.go:154: actualOriginal frame=hdf5-b6-l0 linkedFast=1 linkedHC=0 stored=3
+--- PASS: TestBacklogHCLinkedBounded2485 (27.15s)
+    --- PASS: TestBacklogHCLinkedBounded2485/go-b4-l0 (4.20s)
+    --- PASS: TestBacklogHCLinkedBounded2485/go-b5-l9 (4.96s)
+    --- PASS: TestBacklogHCLinkedBounded2485/go-b6-l0 (4.83s)
+    --- PASS: TestBacklogHCLinkedBounded2485/oci-b6-l0 (3.99s)
+    --- PASS: TestBacklogHCLinkedBounded2485/hdf5-b4-l0 (5.80s)
+    --- PASS: TestBacklogHCLinkedBounded2485/hdf5-b6-l0 (3.38s)
+PASS

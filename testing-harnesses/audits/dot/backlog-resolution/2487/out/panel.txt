@@ -1,0 +1,9 @@
+=== RUN   TestBacklogScopeHistoryPending2487
+    regression_test.go:269: scope=bucket:data parity=0 whole=false packs=17 verified=0 loose=0
+    regression_test.go:269: scope=prefix:data/gold/ parity=2 whole=false packs=17 verified=17 loose=0
+    regression_test.go:269: scope=prefix:data/gold/hot/ parity=3 whole=true packs=12 verified=12 loose=0
+    regression_test.go:269: scope=snapshot:01a2b972-6c66-7a3d-80ef-1c530e1d1aa2 parity=4 whole=true packs=13 verified=13 loose=0
+    regression_test.go:269: scope=snapshot:01a2b972-6c70-750b-991a-36e4b5db1bf9 parity=2 whole=false packs=13 verified=13 loose=0
+    regression_test.go:279: actual records=163 packs=17 pendingChunks=3 real same-content snapshot catalogs=2 nested prefixes=2 explicit weak root preserved
+--- PASS: TestBacklogScopeHistoryPending2487 (1.50s)
+PASS

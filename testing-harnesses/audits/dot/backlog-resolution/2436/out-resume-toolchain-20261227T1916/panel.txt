@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeLazyVectorDirectory2436
+    regression_test.go:225: layout=append_clustered lazy=false rep=0 allocated=17158144 queries=13 data_pages=3186 fine_rows=0 logical_read=62391424 heat=20110838 run_readats=148 stored_read=20110838 wall=135.547726ms
+    regression_test.go:225: layout=append_clustered lazy=false rep=1 allocated=17158144 queries=13 data_pages=3186 fine_rows=0 logical_read=62391424 heat=20110838 run_readats=148 stored_read=20110838 wall=735.073807ms
+    regression_test.go:225: layout=append_clustered lazy=true rep=0 allocated=17354752 queries=13 data_pages=3092 fine_rows=3510 logical_read=58711008 heat=20499644 run_readats=163 stored_read=20499644 wall=139.537017ms
+    regression_test.go:225: layout=append_clustered lazy=true rep=1 allocated=17354752 queries=13 data_pages=3092 fine_rows=3510 logical_read=58711008 heat=20499644 run_readats=163 stored_read=20499644 wall=132.493952ms
+    regression_test.go:225: layout=recluster lazy=false rep=0 allocated=17158144 queries=13 data_pages=2972 fine_rows=0 logical_read=58885248 heat=18940568 run_readats=141 stored_read=18940568 wall=132.778702ms
+    regression_test.go:225: layout=recluster lazy=false rep=1 allocated=17158144 queries=13 data_pages=2972 fine_rows=0 logical_read=58885248 heat=18940568 run_readats=141 stored_read=18940568 wall=120.251876ms
+    regression_test.go:225: layout=recluster lazy=true rep=0 allocated=17354752 queries=13 data_pages=2875 fine_rows=3284 logical_read=54801312 heat=19644445 run_readats=157 stored_read=19644445 wall=116.137254ms
+    regression_test.go:225: layout=recluster lazy=true rep=1 allocated=17354752 queries=13 data_pages=2875 fine_rows=3284 logical_read=54801312 heat=19644445 run_readats=157 stored_read=19644445 wall=113.765752ms
+--- PASS: TestBacklogNativeLazyVectorDirectory2436 (2.44s)
+PASS
