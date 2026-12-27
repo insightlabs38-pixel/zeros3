@@ -1,0 +1,37 @@
+=== RUN   TestBacklogCombinedArrayCheck2095
+=== RUN   TestBacklogCombinedArrayCheck2095/owner
+    regression_test.go:76: actual array bools files=4 units=4 physical-proof digest=d693cc0ab890e65a401e3de8be23ed0ea8666e93388bfeccdac19189646cf6f4
+    regression_test.go:76: actual array cplx files=9 units=9 physical-proof digest=57c45510753fb07bbf4bf219adfbf7de8e56affdb8fe698e111e76fd4571e8f4
+    regression_test.go:76: actual array empty files=0 units=0 physical-proof digest=7bf39c8eb988c0571720e42ed76b81f3f786a2486fa4028e7a22accc900f5da9
+    regression_test.go:76: actual array grp/t files=36 units=36 physical-proof digest=fb3daec54984b5c492d5427e4df11c23395e567a952a40076991bfddc8f0ed82
+    regression_test.go:76: actual array gz files=15 units=15 physical-proof digest=ab7bc93f097ca3a6de2fe1bff3decbc7aa6772e614e8b37375ec4d3a7b230a70
+    regression_test.go:76: actual array half files=4 units=4 physical-proof digest=3458eca5a6045e1a7e80aa4d22b6291687921940eb28410d2cebe11fa12dd5c2
+    regression_test.go:76: actual array plain files=25 units=25 physical-proof digest=3ba6b5ea7adadd97fbf92efd8697661cf13f4dfd58edf9e7f735026db0ab71ed
+    regression_test.go:76: actual array scalar files=1 units=1 physical-proof digest=e8a4b2ee7ede79a3afb332b5b6cc3d952a65fd8cffb897f5d18016577c33d7cc
+    regression_test.go:76: actual array sharded files=4 units=80 physical-proof digest=2ae5ff0f2894a36f849c5a93721bf823aab942ac738de7f005a52b014dd867ce
+    regression_test.go:106: actual owner pair=0 candidate=false cpu=34827000 wall=22453829 alloc=41307800
+    regression_test.go:106: actual owner pair=0 candidate=true cpu=17272000 wall=11668827 alloc=20887248
+    regression_test.go:106: actual owner pair=1 candidate=true cpu=20994000 wall=14282305 alloc=20616848
+    regression_test.go:106: actual owner pair=1 candidate=false cpu=33981000 wall=21958621 alloc=41057376
+    regression_test.go:106: actual owner pair=2 candidate=false cpu=31846000 wall=19792859 alloc=41592184
+    regression_test.go:106: actual owner pair=2 candidate=true cpu=16267000 wall=10065635 alloc=20901208
+    regression_test.go:106: actual owner pair=3 candidate=true cpu=14565000 wall=9574564 alloc=20903376
+    regression_test.go:106: actual owner pair=3 candidate=false cpu=30537000 wall=18984748 alloc=42133472
+=== RUN   TestBacklogCombinedArrayCheck2095/weather
+    regression_test.go:76: actual array weather-plain files=168 units=168 physical-proof digest=2f481e4d0bcbe42a9191bffdf8df9ef1b681f005cf0fb87a1ecdda0c50132c05
+    regression_test.go:76: actual array weather-sharded files=28 units=168 physical-proof digest=7ff842f4b0efb80cc413f4aae2fab4a20b25351b988eb575ca9565aaa7acec08
+    regression_test.go:76: actual array weather-sparse files=8 units=24 physical-proof digest=c371bfbff95325e147d86ba60ce418d34ebd374af8212b953831f7cbf71011df
+    regression_test.go:106: actual weather pair=0 candidate=false cpu=207394000 wall=166060269 alloc=153593704
+    regression_test.go:106: actual weather pair=0 candidate=true cpu=1361100000 wall=1003034181 alloc=78777640
+    regression_test.go:106: actual weather pair=1 candidate=true cpu=239112000 wall=205987464 alloc=79587080
+    regression_test.go:106: actual weather pair=1 candidate=false cpu=232779000 wall=188385975 alloc=153863480
+    regression_test.go:106: actual weather pair=2 candidate=false cpu=261611000 wall=212327931 alloc=153592856
+    regression_test.go:106: actual weather pair=2 candidate=true cpu=133665000 wall=103865524 alloc=79317224
+    regression_test.go:106: actual weather pair=3 candidate=true cpu=123828000 wall=98552990 alloc=80399392
+    regression_test.go:106: actual weather pair=3 candidate=false cpu=203798000 wall=167017516 alloc=153321808
+=== NAME  TestBacklogCombinedArrayCheck2095
+    regression_test.go:138: actual malformed local chunk exact full-check report, damage=1
+--- PASS: TestBacklogCombinedArrayCheck2095 (3.48s)
+    --- PASS: TestBacklogCombinedArrayCheck2095/owner (0.29s)
+    --- PASS: TestBacklogCombinedArrayCheck2095/weather (2.93s)
+PASS
