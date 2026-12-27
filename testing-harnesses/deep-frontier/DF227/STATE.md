@@ -6,4 +6,4 @@
   DF220_DF221_DF222_DF223_INTEGRATED, all leases released), engine blob ac32978f4668135edb6a7102af576b2c78bcff34; tested source 82ee840a.
   Its gates (DF223 raw/gate.txt): authority clean 1079 s on 82ee840a; fast once on 9b506151 failed TestProbe (introduced, fixed in test 82ee840a, rerun pass; fast not rerun). Carried as such.
 - Predecessor slot DF223: COMPLETE, released, published at the pin. No recovery needed.
-- Next: cost map of streams (DF177), captures (DF179), object transactions (DF188), versioning (DF196), lifecycle (DF203), typed-root transactions (DF204); then the own slice.
+- Own slice in progress: section 16zj9 `zeros3 consume` (consumer of a stream, keyed state and offset in one tree generation), zeros3_df227_test.go.

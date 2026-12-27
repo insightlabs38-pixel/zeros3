@@ -1,0 +1,369 @@
+package main
+
+// DF227: consumers (section 16zj9). The state a consumer publishes equals that of a separate model of the rule over the
+// lines it read, whatever runs, stops, crashes and appends came between; offset and state are one generation; a stream
+// that is not the one it read, a gap left by retention and a stale run are refused; a consumer goes on after a capture is
+// sent to another server.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	mrand "math/rand"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// df227Event is a line of the test's streams: a key, an operation ID, an event time, and sometimes a deletion.
+func df227Lines(rnd *mrand.Rand, n, keys int, first int) []byte {
+	var b bytes.Buffer
+	ids := []string{}
+	for i := range n {
+		id := fmt.Sprintf("op-%d", first+i)
+		if len(ids) > 0 && rnd.Intn(12) == 0 { // a repeated operation, sent again
+			id = ids[rnd.Intn(len(ids))]
+		}
+		ids = append(ids, id)
+		t := int64(1_700_000_000_000_000 + (first+i)*1000)
+		if rnd.Intn(8) == 0 { // late
+			t -= int64(rnd.Intn(50_000_000))
+		}
+		k := fmt.Sprintf("k%03d", rnd.Intn(keys))
+		switch rnd.Intn(30) {
+		case 0:
+			b.WriteString("not json\n")
+			continue
+		case 1:
+			fmt.Fprintf(&b, `{"id":%q,"t":%d}`+"\n", id, t) // no key
+			continue
+		}
+		op := "put"
+		if rnd.Intn(9) == 0 {
+			op = "delete"
+		}
+		fmt.Fprintf(&b, `{"key":%q,"id":%q,"t":%d,"op":%q,"n":%d,"pad":%q}`+"\n", k, id, t, op, first+i, strings.Repeat("x", rnd.Intn(200)))
+	}
+	return b.Bytes()
+}
+
+// df227Model applies the documented rule to lines from scratch, without the engine's code: the latest line of each key in
+// stream order (or by time, ties by stream order), a line whose ID was applied changes nothing, op=delete removes.
+type df227Want struct {
+	off  int64
+	t    int64
+	del  bool
+	line string
+}
+
+func df227Model(data []byte, origin int64, byTime bool) (map[string]df227Want, ConsumeCounts) {
+	state, ids := map[string]df227Want{}, map[string]bool{}
+	var c ConsumeCounts
+	off := origin
+	for _, line := range strings.SplitAfter(string(data[origin:]), "\n") {
+		if !strings.HasSuffix(line, "\n") {
+			break
+		}
+		at := off
+		off += int64(len(line))
+		line = strings.TrimSuffix(line, "\n")
+		c.Lines++
+		var e struct {
+			Key *string `json:"key"`
+			ID  *string `json:"id"`
+			T   *int64  `json:"t"`
+			Op  string  `json:"op"`
+		}
+		if json.Unmarshal([]byte(line), &e) != nil || e.Key == nil {
+			c.Skipped++
+			continue
+		}
+		if e.ID != nil {
+			if ids[*e.ID] {
+				c.Duplicates++
+				continue
+			}
+			ids[*e.ID] = true
+		}
+		old, had := state[*e.Key]
+		if had && *e.T < old.t {
+			c.Late++
+			if byTime {
+				continue
+			}
+		}
+		w := df227Want{off: at, t: *e.T, del: e.Op == "delete", line: line}
+		if w.del {
+			c.Deletes++
+		} else {
+			c.Applied++
+		}
+		state[*e.Key] = w
+	}
+	for _, w := range state {
+		if !w.del {
+			c.Keys++
+		}
+	}
+	return state, c
+}
+
+var df227Rule = ConsumeRule{Key: "key", ID: "id", Time: "t", TimeFormat: "unix_us", Delete: "op=delete"}
+
+func df227StreamConfig() StreamAppendConfig {
+	return StreamAppendConfig{Rule: streamRule{Time: "t", Series: "key", TimeFormat: "unix_us"}, Segment: 24 << 10, Block: 2 << 10, Batch: 1500, At: -1}
+}
+
+// df227Compare reads every key of the model from the consumer's generation and compares.
+func df227Compare(t *testing.T, cfg syncClientConfig, tree string, want map[string]df227Want, counts ConsumeCounts) ConsumeProgress {
+	t.Helper()
+	h, err := openConsumer(cfg, tree, 0)
+	mustOK(t, err)
+	defer h.close()
+	if h.p.Counts != counts {
+		t.Fatalf("counts %+v, the model %+v", h.p.Counts, counts)
+	}
+	st, err := newConsumeState(h.p, h.shard)
+	mustOK(t, err)
+	n := 0
+	for i := range st.shards {
+		mustOK(t, st.get(i))
+		n += len(st.shards[i])
+	}
+	if n != len(want) {
+		t.Fatalf("%d entries, the model has %d", n, len(want))
+	}
+	for k, w := range want {
+		e := st.shards[st.shard(k)][k]
+		if e == nil || e.O != w.off || e.D != w.del || (!w.del && string(e.V) != w.line) || e.T == nil || *e.T != w.t {
+			t.Fatalf("key %s: %+v, the model %+v", k, e, w)
+		}
+	}
+	return h.p
+}
+
+func TestDF227ConsumeExact(t *testing.T) {
+	for _, order := range []string{"stream", "time"} {
+		t.Run(order, func(t *testing.T) {
+			l := newDF177Lab(t)
+			ctx := context.Background()
+			rnd := mrand.New(mrand.NewSource(227))
+			rule := df227Rule
+			rule.Order = order
+			tree := newUUIDv7()
+			var data []byte
+			for round := range 6 {
+				more := df227Lines(rnd, 300+rnd.Intn(500), 40, len(data))
+				data = append(data, more...)
+				l.add("s", more, df227StreamConfig())
+				// runs that stop anywhere, and publish every few lines
+				for run := range 2 {
+					cfg := ConsumeConfig{Source: "s3://b/s", Tree: tree, Rule: rule, Shards: 16, Every: int64(1 + rnd.Intn(200))}
+					if run == 0 {
+						cfg.Stop = int64(rnd.Intn(len(data)))
+					}
+					_, err := Consume(ctx, l.cfg, cfg)
+					mustOK(t, err)
+				}
+				want, counts := df227Model(data, 0, order == "time")
+				p := df227Compare(t, l.cfg, tree, want, counts)
+				if p.Offset != int64(len(data)) {
+					t.Fatalf("round %d: offset %d of %d", round, p.Offset, len(data))
+				}
+				chk, err := CheckConsumer(ctx, l.cfg, tree, 0)
+				mustOK(t, err)
+				if !chk.Equal || chk.Counts != counts {
+					t.Fatalf("round %d: check %+v", round, chk)
+				}
+			}
+			// The same bytes read by one run give the same files.
+			other := newUUIDv7()
+			_, err := Consume(ctx, l.cfg, ConsumeConfig{Source: "s3://b/s", Tree: other, Rule: rule, Shards: 16})
+			mustOK(t, err)
+			a, err := openConsumer(l.cfg, tree, 0)
+			mustOK(t, err)
+			defer a.close()
+			b, err := openConsumer(l.cfg, other, 0)
+			mustOK(t, err)
+			defer b.close()
+			for i := range 16 {
+				x, y, err := a.shard(i)
+				mustOK(t, err)
+				u, v, err := b.shard(i)
+				mustOK(t, err)
+				if !bytes.Equal(x, u) || !bytes.Equal(y, v) {
+					t.Fatalf("shard %d differs between many runs and one", i)
+				}
+			}
+		})
+	}
+}
+
+// A crash between reading and publishing loses nothing and applies nothing twice; a run that another passed is refused.
+func TestDF227ConsumeCrashAndFence(t *testing.T) {
+	l := newDF177Lab(t)
+	ctx := context.Background()
+	rnd := mrand.New(mrand.NewSource(1227))
+	data := df227Lines(rnd, 2000, 60, 0)
+	l.add("s", data, df227StreamConfig())
+	tree := newUUIDv7()
+	crash := errors.New("crash")
+	n := 0
+	cfg := ConsumeConfig{Source: "s3://b/s", Tree: tree, Rule: df227Rule, Shards: 8, Every: 300}
+	cfg.beforePublish = func() error {
+		if n++; n == 3 {
+			return crash
+		}
+		return nil
+	}
+	if _, err := Consume(ctx, l.cfg, cfg); !errors.Is(err, crash) {
+		t.Fatalf("%v", err)
+	}
+	h, err := openConsumer(l.cfg, tree, 0)
+	mustOK(t, err)
+	if h.gen != 2 || h.p.Offset == 0 || h.p.Offset >= int64(len(data)) {
+		t.Fatalf("after the crash: generation %d offset %d", h.gen, h.p.Offset)
+	}
+	h.close()
+	cfg.beforePublish = nil
+	res, err := Consume(ctx, l.cfg, cfg)
+	mustOK(t, err)
+	want, counts := df227Model(data, 0, false)
+	df227Compare(t, l.cfg, tree, want, counts)
+	if res.From == 0 {
+		t.Fatal("it began again from the start")
+	}
+
+	// Two runs: the second publishes while the first holds what it read; the first is refused, the state is the second's.
+	more := df227Lines(rnd, 500, 60, len(data))
+	data = append(data, more...)
+	l.add("s", more, df227StreamConfig())
+	cfg.beforePublish = func() error {
+		cfg2 := cfg
+		cfg2.beforePublish = nil
+		_, err := Consume(ctx, l.cfg, cfg2)
+		return err
+	}
+	if _, err := Consume(ctx, l.cfg, cfg); err == nil || !strings.Contains(err.Error(), "publishing generation") {
+		t.Fatalf("a stale run published: %v", err)
+	}
+	want, counts = df227Model(data, 0, false)
+	df227Compare(t, l.cfg, tree, want, counts)
+	chk, err := CheckConsumer(ctx, l.cfg, tree, 0)
+	mustOK(t, err)
+	if !chk.Equal {
+		t.Fatalf("%+v", chk)
+	}
+}
+
+// Retention past what it read is a gap: refused, or noted with -resync; a stream made again under the name is refused.
+func TestDF227ConsumeGapAndSource(t *testing.T) {
+	l := newDF177Lab(t)
+	ctx := context.Background()
+	rnd := mrand.New(mrand.NewSource(2227))
+	data := df227Lines(rnd, 1500, 30, 0)
+	l.add("s", data, df227StreamConfig())
+	tree := newUUIDv7()
+	cfg := ConsumeConfig{Source: "s3://b/s", Tree: tree, Rule: df227Rule, Shards: 4, Stop: 20 << 10}
+	_, err := Consume(ctx, l.cfg, cfg)
+	mustOK(t, err)
+	more := df227Lines(rnd, 3000, 30, len(data))
+	data = append(data, more...)
+	l.add("s", more, df227StreamConfig())
+	r, err := l.client("s").retain(ctx, nil, 30<<10, false)
+	mustOK(t, err)
+	if r.Start <= 20<<10 {
+		t.Fatalf("retention kept everything: %+v", r)
+	}
+	cfg.Stop = 0
+	if _, err := Consume(ctx, l.cfg, cfg); !errors.Is(err, errConsumeGap) {
+		t.Fatalf("%v", err)
+	}
+	cfg.Resync = true
+	res, err := Consume(ctx, l.cfg, cfg)
+	mustOK(t, err)
+	if res.Gap == nil || res.Gap.To != r.Start || res.Offset != int64(len(data)) {
+		t.Fatalf("%+v", res)
+	}
+	if _, err := CheckConsumer(ctx, l.cfg, tree, 0); err == nil || !strings.Contains(err.Error(), "gaps") {
+		t.Fatalf("a consumer with a gap was checked: %v", err)
+	}
+
+	// Another consumer of a stream that is deleted and made again with other lines under the same name.
+	tree2 := newUUIDv7()
+	_, err = Consume(ctx, l.cfg, ConsumeConfig{Source: "s3://b/t", Tree: tree2, Rule: df227Rule, Shards: 4})
+	if err == nil {
+		t.Fatal("a consumer of no stream")
+	}
+	first := df227Lines(rnd, 400, 10, 0)
+	l.add("t", first, df227StreamConfig())
+	_, err = Consume(ctx, l.cfg, ConsumeConfig{Source: "s3://b/t", Tree: tree2, Rule: df227Rule, Shards: 4})
+	mustOK(t, err)
+	c := l.client("t")
+	cat, err := c.catalog(ctx)
+	mustOK(t, err)
+	keys := []string{c.prefix + "catalog", c.key("log", cat.end), c.key("idx", cat.end)}
+	for _, s := range cat.segs {
+		keys = append(keys, c.key("log", s.Base), c.key("idx", s.Base))
+	}
+	for _, k := range keys {
+		mustOK(t, l.srv.store.DeleteObject("b", k))
+	}
+	l.add("t", df227Lines(rnd, 500, 10, 0), df227StreamConfig())
+	if _, err := Consume(ctx, l.cfg, ConsumeConfig{Source: "s3://b/t", Tree: tree2}); !errors.Is(err, errConsumeSource) {
+		t.Fatalf("%v", err)
+	}
+	if _, err := Consume(ctx, l.cfg, ConsumeConfig{Source: "s3://b/s", Tree: tree2}); !errors.Is(err, errConsumeSource) {
+		t.Fatalf("%v", err)
+	}
+}
+
+// A capture of the stream and the consumer, sent to a second server, goes on there and checks.
+func TestDF227ConsumeTransfer(t *testing.T) {
+	ctx := context.Background()
+	a, b := df163Open(t, t.TempDir()), df163Open(t, t.TempDir())
+	ca, cb := df145Serve(t, a), df145Serve(t, b)
+	mustOK(t, a.CreateBucket("b"))
+	mustOK(t, b.CreateBucket("b"))
+	rnd := mrand.New(mrand.NewSource(3227))
+	stream := func(cfg syncClientConfig) *streamClient {
+		c, err := newStreamClient(cfg, "s3://b/log")
+		mustOK(t, err)
+		return c
+	}
+	data := df227Lines(rnd, 2500, 50, 0)
+	_, err := stream(ca).append(ctx, bytes.NewReader(data), df227StreamConfig())
+	mustOK(t, err)
+	tree := newUUIDv7()
+	cfg := ConsumeConfig{Source: "s3://b/log", Tree: tree, Rule: df227Rule, Shards: 16}
+	_, err = Consume(ctx, ca, cfg)
+	mustOK(t, err)
+	capt := df179Take(t, a, "", CaptureMember{Name: "log", Kind: "snapshot", Bucket: "b", Prefix: "log"}, CaptureMember{Name: "consumer", Kind: "tree", ID: tree})
+	_, err = sendCapture(rootTransferConfig{Source: ca, Dest: cb, ID: capt.Series, Generation: capt.Generation, Workers: 3})
+	mustOK(t, err)
+	dest := cb
+	dest.Bucket = "b"
+	res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: cb, SnapshotID: capt.Members[0].ID, Dest: dest, DestPrefix: "log"})
+	if err != nil || len(res.Failures) > 0 {
+		t.Fatalf("%+v %v", res, err)
+	}
+	// The source goes on at its own server; the copy is a stream of its own from the captured instant.
+	more := df227Lines(rnd, 800, 50, len(data))
+	_, err = stream(cb).append(ctx, bytes.NewReader(more), df227StreamConfig())
+	mustOK(t, err)
+	got, err := Consume(ctx, cb, cfg)
+	mustOK(t, err)
+	if got.From != int64(len(data)) {
+		t.Fatalf("it went on from %d, the capture held %d", got.From, len(data))
+	}
+	all := append(slices.Clone(data), more...)
+	want, counts := df227Model(all, 0, false)
+	df227Compare(t, cb, tree, want, counts)
+	chk, err := CheckConsumer(ctx, cb, tree, 0)
+	mustOK(t, err)
+	if !chk.Equal {
+		t.Fatalf("%+v", chk)
+	}
+}
