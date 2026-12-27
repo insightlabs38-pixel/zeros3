@@ -37192,7 +37192,8 @@ func TestProbe(t *testing.T) {
 		Protocol int  `json:"protocol"`
 		Delta    bool `json:"delta_sync"`
 	}
-	if json.Unmarshal([]byte(body), &old) != nil || old.Protocol == 0 || !old.Delta || strings.Contains(body, "pack") || strings.Contains(body, "tier") {
+	// Nothing of packs or tiers is announced; "packages" (package sets, section 16zj7) is a feature's name, not a pack.
+	if json.Unmarshal([]byte(body), &old) != nil || old.Protocol == 0 || !old.Delta || strings.Contains(strings.Replace(body, `"packages":`, "", 1), "pack") || strings.Contains(body, "tier") {
 		t.Fatalf("info document: %s", body)
 	}
 }
