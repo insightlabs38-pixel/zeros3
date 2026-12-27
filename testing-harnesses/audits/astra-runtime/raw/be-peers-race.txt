@@ -1,0 +1,26 @@
+TestAstraRunFlight
+TestAstraDecodeFlight
+TestAstraLiveDecode
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (0.36s)
+=== RUN   TestAstraDecodeFlight
+    zeros3_astra_peers_test.go:116: copies=145 bytes=13660160
+--- PASS: TestAstraDecodeFlight (0.13s)
+=== RUN   TestAstraLiveDecode
+    zeros3_astra_peers_test.go:232: copies=410 bytes=38625280
+--- PASS: TestAstraLiveDecode (0.37s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/27 00:12:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/27 00:12:13 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/27 00:12:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/27 00:12:16 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/27 00:12:18 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (7.76s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (3.26s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (2.31s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (2.19s)
+PASS

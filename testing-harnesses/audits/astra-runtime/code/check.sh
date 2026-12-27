@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ tiles) sel='^(TestAstraDemandPlan|TestAstraDemandReuse|TestAstraDemandFrame|TestAstraWindowContention|TestAstraWindowCredits|TestAstraLongScratch|TestDF125OverlappedReads|TestDF127ServedLongReads|TestDF127SparseUnits)$'; n=9;;
+ tiles-retired) sel='^(TestDF125OverlappedReads|TestDF42ServedReadsExact|TestAstraLiteralPieces)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ tiles-race) sel='^(TestAstraWindowContention|TestAstraDemandFrame|TestDF127ServedLongReads|TestDF125OverlappedReads)$'; n=4;;
  service) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestAstraPipeBudget|TestDF125OverlappedReads|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_ConditionalAndVersionSemanticsWithWarmCache)$'; n=7;;
  service-retired) sel='^(TestAstraDemandBoundary|TestDF42ServedReadsExact|TestDF127ServedLongReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  service-race) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestDF125OverlappedReads)$'; n=4;;
