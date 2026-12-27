@@ -1,0 +1,136 @@
+// Independent versioned semantic commitment of canonical element bytes. This
+// is not the legacy whole-element SHA256; page size, type, shape and domain
+// separators are committed. Default-fill subtrees use their element-byte phase.
+const arrayMerklePage = int64(65536)
+type arrayMerkleHashKey struct{level,phase int}
+type arrayMerkleReducer struct{
+ n,count,next int64
+ fill []byte
+ header []byte
+ full map[arrayMerkleHashKey][32]byte
+ empty,stack [64][32]byte
+ mask uint64
+}
+func arrayMerkleHash(domain string,b ...[]byte)[32]byte{
+ h:=sha256.New();h.Write([]byte(domain));for _,x:=range b{h.Write(x)};var out [32]byte;h.Sum(out[:0]);return out
+}
+func newArrayMerkleReducer(a *arrayNode)(*arrayMerkleReducer,error){
+ prod:=arrayProd(a.shape);if prod==arrayProdMax||a.dtype.size<=0||len(a.fill)!=a.dtype.size{return nil,arrayErr("semantic Merkle shape or fill too large")}
+ n:=prod*int64(a.dtype.size);shape:=a.shape;if shape==nil{shape=[]int64{}}
+ var h bytes.Buffer;enc:=json.NewEncoder(&h);enc.SetEscapeHTML(false);if e:=enc.Encode([]any{shape,a.dtype.npyDescr(),n,arrayMerklePage});e!=nil{return nil,e}
+ b:=bytes.TrimSuffix(h.Bytes(),[]byte("\n"))
+ x:=&arrayMerkleReducer{n:n,count:(n+arrayMerklePage-1)/arrayMerklePage,fill:a.fill,header:append(binary.LittleEndian.AppendUint32(nil,uint32(len(b))),b...),full:map[arrayMerkleHashKey][32]byte{}}
+ x.empty[0]=arrayMerkleHash("Z3SM1E");for i:=1;i<len(x.empty);i++{a:=x.empty[i-1];x.empty[i]=arrayMerkleHash("Z3SM1B",a[:],a[:])}
+ return x,nil
+}
+func (x *arrayMerkleReducer) page(i int64,b []byte){
+ clear(b);valid:=max(0,min(arrayMerklePage,x.n-i*arrayMerklePage));phase:=int(i*arrayMerklePage%int64(len(x.fill)))
+ arrayMerkleFill(b[:valid],x.fill,phase)
+}
+func arrayMerkleFill(b,fill []byte,phase int){
+ n:=copy(b,fill[phase:]);if n==len(b){return};n+=copy(b[n:],fill[:phase]);for n<len(b){n+=copy(b[n:],b[:n])}
+}
+func(x *arrayMerkleReducer) fullNode(l,phase int)[32]byte{
+ k:=arrayMerkleHashKey{l,phase};if z,ok:=x.full[k];ok{return z}
+ var z [32]byte
+ if l==0{b:=make([]byte,arrayMerklePage);arrayMerkleFill(b,x.fill,phase);z=arrayMerkleHash("Z3SM1L",b)}else{
+  a:=x.fullNode(l-1,phase);p:=int((int64(phase)+(int64(1)<<(l-1))*arrayMerklePage)%int64(len(x.fill)));b:=x.fullNode(l-1,p);z=arrayMerkleHash("Z3SM1B",a[:],b[:])
+ };x.full[k]=z;return z
+}
+func(x *arrayMerkleReducer) append(l int,z [32]byte){
+ span:=int64(1)<<l
+ for x.mask&(uint64(1)<<l)!=0{a:=x.stack[l];z=arrayMerkleHash("Z3SM1B",a[:],z[:]);x.mask&^=uint64(1)<<l;l++}
+ x.stack[l]=z;x.mask|=uint64(1)<<l;x.next+=span
+}
+func arrayMerkleAlign(at,end int64)int{
+ l:=bits.Len64(uint64(end-at))-1;if at!=0{l=min(l,bits.TrailingZeros64(uint64(at)))};return l
+}
+func(x *arrayMerkleReducer) defaults(end int64){
+ for x.next<end{
+  fullEnd:=min(end,x.n/arrayMerklePage)
+  if x.next>=fullEnd{b:=make([]byte,arrayMerklePage);x.page(x.next,b);x.append(0,arrayMerkleHash("Z3SM1L",b));continue}
+  l:=arrayMerkleAlign(x.next,fullEnd);phase:=int(x.next*arrayMerklePage%int64(len(x.fill)));x.append(l,x.fullNode(l,phase))
+ }
+}
+func(x *arrayMerkleReducer) changed(i int64,z [32]byte)error{
+ if i<x.next||i>=x.count{return arrayErr("semantic Merkle page order")}
+ x.defaults(i);x.append(0,z);return nil
+}
+func(x *arrayMerkleReducer) finish()string{
+ if x.count==0{z:=x.empty[0];r:=arrayMerkleHash("Z3SM1R",x.header,z[:]);return hex.EncodeToString(r[:])}
+ x.defaults(x.count);l:=bits.Len64(uint64(x.count-1));power:=int64(1)<<l
+ for x.next<power{k:=arrayMerkleAlign(x.next,power);x.append(k,x.empty[k])}
+ z:=x.stack[l];r:=arrayMerkleHash("Z3SM1R",x.header,z[:]);return hex.EncodeToString(r[:])
+}
+
+// Raw page assembly is limited to one axis-0 physical slab. A small memory
+// cache spills into a compact temporary file only when needed; completed
+// pages immediately feed the Merkle frontier, never a full logical page map.
+type arrayMerklePageEntry struct{buf []byte;slot int64}
+type arrayMerkleAssembly struct{
+ red *arrayMerkleReducer
+ pages map[int64]*arrayMerklePageEntry
+ spool *os.File
+ slots,spilled int64
+}
+func(x *arrayMerkleAssembly) close(){if x.spool!=nil{p:=x.spool.Name();x.spool.Close();os.Remove(p);x.spool=nil}}
+func(x *arrayMerkleAssembly) store(e *arrayMerklePageEntry,b []byte)error{
+ e.slot=x.slots;x.slots++;n,err:=x.spool.WriteAt(b,e.slot*arrayMerklePage);x.spilled+=int64(n);if err==nil&&n!=len(b){err=io.ErrShortWrite};return err
+}
+func(x *arrayMerkleAssembly) get(i int64)(*arrayMerklePageEntry,error){
+ if e:=x.pages[i];e!=nil{return e,nil}
+ if x.spool==nil&&len(x.pages)>=64{
+  f,err:=os.CreateTemp("","zeros3-semantic-merkle-*");if err!=nil{return nil,err};x.spool=f
+  for _,e:=range x.pages{if err=x.store(e,e.buf);err!=nil{return nil,err};e.buf=nil}
+ }
+ e:=&arrayMerklePageEntry{};b:=make([]byte,arrayMerklePage);x.red.page(i,b)
+ if x.spool==nil{e.buf=b}else if err:=x.store(e,b);err!=nil{return nil,err}
+ x.pages[i]=e;return e,nil
+}
+func(x *arrayMerkleAssembly) write(off int64,b []byte)error{
+ if off<0||off>x.red.n||int64(len(b))>x.red.n-off{return arrayErr("semantic Merkle fragment outside shape")}
+ for len(b)>0{i,p:=off/arrayMerklePage,off%arrayMerklePage;n:=min(int64(len(b)),arrayMerklePage-p);e,err:=x.get(i);if err!=nil{return err}
+  if x.spool==nil{copy(e.buf[p:p+n],b[:n])}else{written,err:=x.spool.WriteAt(b[:n],e.slot*arrayMerklePage+p);x.spilled+=int64(written);if err!=nil{return err};if int64(written)!=n{return io.ErrShortWrite}}
+  off+=n;b=b[n:]
+ };return nil
+}
+func(x *arrayMerkleAssembly) body(e *arrayMerklePageEntry,b []byte)([]byte,error){
+ if x.spool==nil{return e.buf,nil}
+ n,err:=x.spool.ReadAt(b,e.slot*arrayMerklePage);if err==nil&&n!=len(b){err=io.ErrUnexpectedEOF};return b,err
+}
+func(x *arrayMerkleAssembly) flush(end int64,all bool)error{
+ b,def:=make([]byte,arrayMerklePage),make([]byte,arrayMerklePage)
+ for _,i:=range slices.Sorted(maps.Keys(x.pages)){
+  if !all&&(i+1)*arrayMerklePage>end{continue}
+  v,err:=x.body(x.pages[i],b);if err!=nil{return err};x.red.page(i,def)
+  if !bytes.Equal(v,def){if err=x.red.changed(i,arrayMerkleHash("Z3SM1L",v));err!=nil{return err}}
+  delete(x.pages,i)
+ }
+ if len(x.pages)>1{return arrayErr("semantic Merkle slab boundary")}
+ if x.spool!=nil{for _,e:=range x.pages{v,err:=x.body(e,b);if err!=nil{return err};e.buf=bytes.Clone(v)};x.close();x.slots=0}
+ return nil
+}
+
+func(f *arrayFiles) semanticMerkle(a *arrayNode,cells [][]int64)(string,int64,int64,error){
+ red,err:=newArrayMerkleReducer(a);if err!=nil{return "",0,0,err}
+ x:=&arrayMerkleAssembly{red:red,pages:map[int64]*arrayMerklePageEntry{}};defer x.close()
+ if red.n==0{return red.finish(),0,0,nil}
+ if len(a.shape)==0{b,_,e:=f.readSel(a,arraySel{});if e!=nil{return "",0,0,e};if e=x.write(0,b);e!=nil{return "",0,0,e};if e=x.flush(red.n,true);e!=nil{return "",0,0,e};return red.finish(),red.count,x.spilled,nil}
+ stride:=arrayStrides(a.shape);width:=int64(a.dtype.size)
+ for i:=0;i<len(cells);{
+  j:=i+1;for j<len(cells)&&cells[j][0]==cells[i][0]{j++}
+  for _,c:=range cells[i:j]{
+   lo:=arrayOrigin(c,a.chunk);hi:=make([]int64,len(lo));valid:=true
+   for k,v:=range lo{hi[k]=min(v+a.chunk[k],a.shape[k]);valid=valid&&hi[k]>v};if !valid{continue}
+   sel:=(arrayBox{lo,hi}).sel();b,_,e:=f.readSel(a,sel);if e!=nil{return "",0,0,e}
+   last:=len(lo)-1;row:=sel.count[last]*width
+   e=arrayEach(sel.count[:last],func(j int64,idx []int64)error{off:=lo[last];for k,v:=range idx{off+=(lo[k]+v)*stride[k]};return x.write(off*width,b[j*row:(j+1)*row])})
+   if e!=nil{return "",0,0,e}
+  }
+  end:=min((cells[i][0]+1)*a.chunk[0],a.shape[0])*stride[0]*width
+  if e:=x.flush(end,false);e!=nil{return "",0,0,e}
+  i=j
+ }
+ if e:=x.flush(red.n,true);e!=nil{return "",0,0,e}
+ return red.finish(),red.count,x.spilled,nil
+}

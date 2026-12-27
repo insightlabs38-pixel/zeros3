@@ -1,0 +1,83 @@
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/go-b4-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=469 alloc=0 wall=3.409173ms
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=469 alloc=0 wall=79.66µs
+    regression_test.go:174: actual prefix-explicit=32 profile={pred:6 accel:1 index:32} metadata=false recipe=765724 alloc=38207488 wall=35.268609ms
+    regression_test.go:174: actual prefix-explicit=32 profile={pred:6 accel:1 index:32} metadata=true recipe=765724 alloc=0 wall=16.256629ms
+    regression_test.go:174: actual prefix-explicit=64 profile={pred:0 accel:0 index:-1} metadata=false recipe=1520412 alloc=76152832 wall=55.732864ms
+    regression_test.go:174: actual prefix-explicit=64 profile={pred:0 accel:0 index:-1} metadata=true recipe=1520412 alloc=0 wall=35.739926ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/go-b5-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=133 alloc=0 wall=37.607µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=133 alloc=0 wall=60.101µs
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:6 accel:1 index:8} metadata=false recipe=765442 alloc=37552128 wall=30.27367ms
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:6 accel:1 index:8} metadata=true recipe=765442 alloc=0 wall=16.826681ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=false recipe=1520186 alloc=74711040 wall=56.796851ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=true recipe=1520186 alloc=0 wall=42.605612ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/go-b5-l9
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:8 accel:9 index:0} metadata=false recipe=133 alloc=0 wall=166.372µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:8 accel:9 index:0} metadata=true recipe=133 alloc=0 wall=44.327µs
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:8 accel:9 index:8} metadata=false recipe=825981 alloc=37552128 wall=31.780101ms
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:8 accel:9 index:8} metadata=true recipe=825981 alloc=0 wall=20.42463ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=false recipe=1632932 alloc=74186752 wall=60.83159ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=true recipe=1632932 alloc=0 wall=43.865538ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/go-b6-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=49 alloc=0 wall=63.856µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=49 alloc=0 wall=42.154µs
+    regression_test.go:174: actual prefix-explicit=2 profile={pred:6 accel:1 index:2} metadata=false recipe=765345 alloc=37486592 wall=23.574451ms
+    regression_test.go:174: actual prefix-explicit=2 profile={pred:6 accel:1 index:2} metadata=true recipe=765345 alloc=0 wall=23.163718ms
+    regression_test.go:174: actual prefix-explicit=4 profile={pred:0 accel:0 index:-1} metadata=false recipe=1520104 alloc=74383360 wall=49.333183ms
+    regression_test.go:174: actual prefix-explicit=4 profile={pred:0 accel:0 index:-1} metadata=true recipe=1520104 alloc=0 wall=30.948998ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/oci-b4-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=466 alloc=0 wall=471.693µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=466 alloc=0 wall=2.283561ms
+    regression_test.go:174: actual prefix-explicit=32 profile={pred:6 accel:1 index:32} metadata=false recipe=365652 alloc=19784704 wall=22.923648ms
+    regression_test.go:174: actual prefix-explicit=32 profile={pred:6 accel:1 index:32} metadata=true recipe=365652 alloc=0 wall=12.654636ms
+    regression_test.go:174: actual prefix-explicit=64 profile={pred:0 accel:0 index:-1} metadata=false recipe=776232 alloc=42219520 wall=45.474142ms
+    regression_test.go:174: actual prefix-explicit=64 profile={pred:0 accel:0 index:-1} metadata=true recipe=776232 alloc=0 wall=22.470503ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/oci-b5-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=133 alloc=0 wall=60.302µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=133 alloc=0 wall=27.571µs
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:6 accel:1 index:8} metadata=false recipe=365334 alloc=19267584 wall=15.946362ms
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:6 accel:1 index:8} metadata=true recipe=365334 alloc=0 wall=9.07655ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=false recipe=774408 alloc=40960000 wall=27.205289ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=true recipe=774408 alloc=0 wall=23.950471ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/oci-b6-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=49 alloc=0 wall=63.716µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=49 alloc=0 wall=35.754µs
+    regression_test.go:174: actual prefix-explicit=2 profile={pred:6 accel:1 index:2} metadata=false recipe=365262 alloc=19005552 wall=18.147709ms
+    regression_test.go:174: actual prefix-explicit=2 profile={pred:6 accel:1 index:2} metadata=true recipe=365262 alloc=0 wall=8.915055ms
+    regression_test.go:174: actual prefix-explicit=4 profile={pred:0 accel:0 index:-1} metadata=false recipe=774349 alloc=40566784 wall=28.786239ms
+    regression_test.go:174: actual prefix-explicit=4 profile={pred:0 accel:0 index:-1} metadata=true recipe=774349 alloc=0 wall=15.94518ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/hdf5-b4-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=298 alloc=0 wall=27.612µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=298 alloc=0 wall=35.654µs
+    regression_test.go:174: actual prefix-explicit=32 profile={pred:0 accel:0 index:-1} metadata=false recipe=141712 alloc=8060928 wall=5.086898ms
+    regression_test.go:174: actual prefix-explicit=32 profile={pred:0 accel:0 index:-1} metadata=true recipe=141712 alloc=0 wall=3.536195ms
+    regression_test.go:174: actual prefix-explicit=64 profile={pred:0 accel:0 index:-1} metadata=false recipe=141712 alloc=8060928 wall=6.978577ms
+    regression_test.go:174: actual prefix-explicit=64 profile={pred:0 accel:0 index:-1} metadata=true recipe=141712 alloc=0 wall=3.15598ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/hdf5-b5-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=91 alloc=0 wall=68.934µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=91 alloc=0 wall=88.644µs
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:0 accel:0 index:-1} metadata=false recipe=141525 alloc=7864320 wall=5.395635ms
+    regression_test.go:174: actual prefix-explicit=8 profile={pred:0 accel:0 index:-1} metadata=true recipe=141525 alloc=0 wall=3.181128ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=false recipe=141525 alloc=7864320 wall=5.780587ms
+    regression_test.go:174: actual prefix-explicit=16 profile={pred:0 accel:0 index:-1} metadata=true recipe=141525 alloc=0 wall=4.024182ms
+=== RUN   TestBacklogLZ4RecipeProfileDiscovery2167/hdf5-b6-l0
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=false recipe=40 alloc=0 wall=129.035µs
+    regression_test.go:174: actual prefix-explicit=0 profile={pred:6 accel:1 index:0} metadata=true recipe=40 alloc=0 wall=58.208µs
+    regression_test.go:174: actual prefix-explicit=2 profile={pred:0 accel:0 index:-1} metadata=false recipe=141477 alloc=7864320 wall=5.759956ms
+    regression_test.go:174: actual prefix-explicit=2 profile={pred:0 accel:0 index:-1} metadata=true recipe=141477 alloc=0 wall=2.720441ms
+    regression_test.go:174: actual prefix-explicit=4 profile={pred:0 accel:0 index:-1} metadata=false recipe=141477 alloc=7864320 wall=4.106006ms
+    regression_test.go:174: actual prefix-explicit=4 profile={pred:0 accel:0 index:-1} metadata=true recipe=141477 alloc=0 wall=3.176781ms
+--- PASS: TestBacklogLZ4RecipeProfileDiscovery2167 (6.16s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/go-b4-l0 (0.55s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/go-b5-l0 (0.44s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/go-b5-l9 (2.44s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/go-b6-l0 (0.49s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/oci-b4-l0 (1.36s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/oci-b5-l0 (0.29s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/oci-b6-l0 (0.26s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/hdf5-b4-l0 (0.12s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/hdf5-b5-l0 (0.12s)
+    --- PASS: TestBacklogLZ4RecipeProfileDiscovery2167/hdf5-b6-l0 (0.10s)
+PASS

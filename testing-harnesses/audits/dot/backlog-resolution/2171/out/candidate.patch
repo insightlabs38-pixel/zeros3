@@ -1,0 +1,207 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157508,7 +157508,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ac420ca6279f849d9380d6e44740313e47d2bc7116ff11f42502fd829c10ed67"
++const rgProducerSource = "3ce235f050d2d0abede0d9deba2dd61e5fcbe34d005a4280261305de09cbe3fa"
+ 
+ // END rgProducerSource
+ 
+@@ -256512,8 +256512,19 @@
+ }
+ 
+ type psPyMetaInfo struct {
+-	name, version, requiresPython string
+-	requires                      []string
++	name, version, requiresPython          string
++	requires                               []string
++	metadataVersion                        string
++	metadataCount, nameCount, versionCount int
++	dynamic                                bool
++}
++
++// Static sdist metadata is eligible only under the known PEP 643 core metadata
++// versions, with unambiguous identity headers and no declared dynamic field.
++func (m psPyMetaInfo) staticSDist() bool {
++	return m.metadataCount == 1 && m.nameCount == 1 && m.versionCount == 1 &&
++		!m.dynamic && (m.metadataVersion == "2.2" || m.metadataVersion == "2.3" ||
++		m.metadataVersion == "2.4" || m.metadataVersion == "2.5")
+ }
+ 
+ // psPyMetaParse reads the headers of core metadata: "Name: value" lines, continued by lines that begin with white space, up
+@@ -256525,8 +256536,15 @@
+ 		switch strings.ToLower(key) {
+ 		case "name":
+ 			mi.name = val
++			mi.nameCount++
+ 		case "version":
+ 			mi.version = val
++			mi.versionCount++
++		case "metadata-version":
++			mi.metadataVersion = val
++			mi.metadataCount++
++		case "dynamic":
++			mi.dynamic = true
+ 		case "requires-python":
+ 			mi.requiresPython = val
+ 		case "requires-dist":
+@@ -256847,13 +256865,14 @@
+ 	rpath                    string
+ 	host                     string
+ 	// what reading it found
+-	sha256, h1 string
+-	meta       []byte
+-	info       psPyMetaInfo
+-	gomod      []byte
+-	time       string
+-	same       bool // the base's file of this path has the same bytes, found without reading
+-	fsys       psFS // instead of rd or host
++	sha256, h1     string
++	meta           []byte
++	legacySDistSHA string // exact source-set distribution whose immutable head omitted an sdist sidecar
++	info           psPyMetaInfo
++	gomod          []byte
++	time           string
++	same           bool // the base's file of this path has the same bytes, found without reading
++	fsys           psFS // instead of rd or host
+ }
+ 
+ func (it *psItem) key() string { return it.eco + " " + it.name + " " + it.version }
+@@ -256902,8 +256921,34 @@
+ }
+ 
+ // psScan lists the package files of a source.
++// An exported historical set is a representation commitment. Do not add a
++// new sidecar when reproducing its exact sdist bytes. Raw sources still gain
++// static metadata automatically. An invalid or unrelated manifest changes nothing.
++func psLegacySDistPaths(raw []byte) map[string]string {
++	h, err := parsePackageHead(raw)
++	if err != nil {
++		return nil
++	}
++	legacy := map[string]string{}
++	for _, m := range h.Content {
++		metas := map[string]bool{}
++		for _, f := range m.Files {
++			if f.Kind == "metadata" {
++				metas[f.Of] = true
++			}
++		}
++		for _, f := range m.Files {
++			if f.Kind == "sdist" && !metas[f.Path] {
++				legacy[f.Path] = f.SHA256
++			}
++		}
++	}
++	return legacy
++}
++
+ func (s *Store) psScan(i int, src PackageSource, hostDirs bool) (items []*psItem, rd *FileTreeReader, ref PackageSource, ignored int, err error) {
+ 	ref = src
++	var manifest []byte
+ 	add := func(rel string, size int64) *psItem {
+ 		eco, name, version, kind, ok := psClassify(rel)
+ 		if !ok {
+@@ -256928,6 +256973,7 @@
+ 			return nil, nil, ref, 0, err2
+ 		}
+ 		ref.Dir = root
++		manifest, _ = psReadAll(psDirFS{root}, psHeadFile, psHeadMax)
+ 		err2 = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+ 			if err != nil {
+ 				return err
+@@ -256958,6 +257004,7 @@
+ 			return nil, nil, ref, 0, fmt.Errorf("%w: %s has another commitment", errVolumeConflict, src)
+ 		}
+ 		ref.Prefix = strings.Trim(src.Prefix, "/")
++		manifest, _ = treeReadAll(rd, treeJoin(ref.Prefix, psHeadFile), psHeadMax)
+ 		err = rd.Walk(ref.Prefix, func(fi FileTreeInfo) error {
+ 			if fi.Type == 0 && !fi.special() {
+ 				if it := add(fi.Path, fi.Size); it != nil {
+@@ -256973,6 +257020,13 @@
+ 	default:
+ 		return nil, nil, ref, 0, psErr("a source is a tree or a host directory")
+ 	}
++	if legacy := psLegacySDistPaths(manifest); len(legacy) != 0 {
++		for _, it := range items {
++			if it.kind == "sdist" {
++				it.legacySDistSHA = legacy[it.target()]
++			}
++		}
++	}
+ 	slices.SortFunc(items, func(a, b *psItem) int { return strings.Compare(a.rel, b.rel) })
+ 	return items, rd, ref, ignored, err
+ }
+@@ -257046,7 +257100,7 @@
+ 			return psConflict("pypi %s: its metadata names %q %q", path.Base(it.rel), mi.name, mi.version)
+ 		}
+ 		it.info = mi
+-		if it.kind == "wheel" {
++		if it.kind == "wheel" || it.kind == "sdist" && mi.staticSDist() {
+ 			it.meta = b
+ 		}
+ 	}
+@@ -257580,6 +257634,19 @@
+ 		}
+ 		items = kept
+ 	}
++	// A matching old exported set wins over an equivalent raw source's
++	// newly derived sidecar, irrespective of source order.
++	legacySDist := map[string]string{}
++	for _, it := range items {
++		if it.kind == "sdist" && it.legacySDistSHA != "" && it.sha256 == it.legacySDistSHA {
++			legacySDist[it.target()] = it.sha256
++		}
++	}
++	for _, it := range items {
++		if it.kind == "sdist" && legacySDist[it.target()] != "" && legacySDist[it.target()] == it.sha256 {
++			it.meta = nil
++		}
++	}
+ 	// Into the members.
+ 	var took []psTaken
+ 	seen := map[string]*psItem{}
+@@ -257619,10 +257686,13 @@
+ 			}
+ 		case "info":
+ 			m.Time = it.time
+-		case "wheel":
+-			sum := sha256.Sum256(it.meta)
+-			m.Files = append(m.Files, PackageFile{Path: t + ".metadata", Kind: "metadata", Size: int64(len(it.meta)), SHA256: hex.EncodeToString(sum[:]), Of: t})
+-			if m.Requires == nil {
++		case "wheel", "sdist":
++			if it.meta != nil {
++				sum := sha256.Sum256(it.meta)
++				m.Files = append(m.Files, PackageFile{Path: t + ".metadata", Kind: "metadata", Size: int64(len(it.meta)), SHA256: hex.EncodeToString(sum[:]), Of: t})
++			}
++			// A member-wide dependency summary remains a wheel summary.
++			if it.kind == "wheel" && m.Requires == nil {
+ 				m.Requires = it.info.requires
+ 			}
+ 		}
+@@ -257815,7 +257885,7 @@
+ 		} else {
+ 			files = append(files, FileTreeOp{Op: "put", Path: t.path, File: t.it.host, SHA256: t.it.sha256})
+ 		}
+-		if t.it.kind == "wheel" {
++		if t.it.meta != nil {
+ 			files = append(files, FileTreeOp{Op: "put", Path: t.path + ".metadata", Data: t.it.meta})
+ 		}
+ 	}
+@@ -257959,11 +258029,11 @@
+ 		if it.sha256 != f.SHA256 || it.h1 != f.H1 {
+ 			bad("%s: sha256 %s h1 %q, the head says %s %q", f.Path, it.sha256, it.h1, f.SHA256, f.H1)
+ 		}
+-		if mf, ok := metas[f.Path]; f.Kind == "wheel" && ok {
++		if mf, ok := metas[f.Path]; ok && (f.Kind == "wheel" || f.Kind == "sdist") {
+ 			sum := sha256.Sum256(it.meta)
+ 			b, err := psReadAll(fsys, mf.Path, psMetaMax)
+-			if err != nil || hex.EncodeToString(sum[:]) != mf.SHA256 || !bytes.Equal(b, it.meta) || int64(len(b)) != mf.Size {
+-				bad("%s is not the METADATA of %s", mf.Path, f.Path)
++			if it.meta == nil || err != nil || hex.EncodeToString(sum[:]) != mf.SHA256 || !bytes.Equal(b, it.meta) || int64(len(b)) != mf.Size {
++				bad("%s is not eligible core metadata of %s", mf.Path, f.Path)
+ 			}
+ 		} else if f.Kind == "wheel" {
+ 			bad("%s has no metadata file", f.Path)

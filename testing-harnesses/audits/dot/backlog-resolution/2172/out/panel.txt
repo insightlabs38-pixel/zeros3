@@ -1,0 +1,43 @@
+=== RUN   TestBacklogGo127FastBlockRestart2172
+=== RUN   TestBacklogGo127FastBlockRestart2172/zeros3.go
+    ref_2172_test.go:202: actual Go1.27 version=go1.27.0 body=4194304 SHA=2a83171e96a633f83b8edcc3583d0dd384ab4c1dc610b7bfb4a9e00c49816a84 raw=1282883 SHA=4bff3153ce66c42302df465f2b1d607145abc228fc66a8618cf4afc52835ce14 blocks=65 elapsed=594.010241ms
+    ref_2172_test.go:205: actual restart prime-blocks=-1 tested=22 same-window-decisions=1 same-nonstored-tokens=0 stored=1 bad-boundary=0 positional=254910/256724
+    ref_2172_test.go:205: actual restart prime-blocks=0 tested=22 same-window-decisions=1 same-nonstored-tokens=0 stored=1 bad-boundary=0 positional=228760/256724
+    ref_2172_test.go:205: actual restart prime-blocks=1 tested=22 same-window-decisions=9 same-nonstored-tokens=8 stored=1 bad-boundary=0 positional=256665/256724
+    ref_2172_test.go:205: actual restart prime-blocks=2 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=256724/256724
+    ref_2172_test.go:205: actual restart prime-blocks=4 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=256724/256724
+=== RUN   TestBacklogGo127FastBlockRestart2172/go
+    ref_2172_test.go:202: actual Go1.27 version=go1.27.0 body=4194304 SHA=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce raw=1894115 SHA=3da460113399c3b2049b18f35d59f23deedbee5736f6f7084517c166f3d35b20 blocks=65 elapsed=1.657472187s
+    ref_2172_test.go:205: actual restart prime-blocks=-1 tested=22 same-window-decisions=1 same-nonstored-tokens=0 stored=1 bad-boundary=0 positional=446736/447548
+    ref_2172_test.go:205: actual restart prime-blocks=0 tested=22 same-window-decisions=1 same-nonstored-tokens=0 stored=1 bad-boundary=0 positional=427021/447548
+    ref_2172_test.go:205: actual restart prime-blocks=1 tested=22 same-window-decisions=21 same-nonstored-tokens=20 stored=1 bad-boundary=0 positional=447547/447548
+    ref_2172_test.go:205: actual restart prime-blocks=2 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=447548/447548
+    ref_2172_test.go:205: actual restart prime-blocks=4 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=447548/447548
+=== RUN   TestBacklogGo127FastBlockRestart2172/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    ref_2172_test.go:202: actual Go1.27 version=go1.27.0 body=4194304 SHA=b025ca7f5345f880abe10ae3bd089154271ae2e42d3ed1c6d8b59dec4f306137 raw=2267989 SHA=706371e725b11c1b979a8c7c3331979932011a64104da9b47791749934cfb6cf blocks=65 elapsed=1.248376122s
+    ref_2172_test.go:205: actual restart prime-blocks=-1 tested=22 same-window-decisions=10 same-nonstored-tokens=9 stored=1 bad-boundary=0 positional=734790/735101
+    ref_2172_test.go:205: actual restart prime-blocks=0 tested=22 same-window-decisions=4 same-nonstored-tokens=3 stored=1 bad-boundary=0 positional=722839/735101
+    ref_2172_test.go:205: actual restart prime-blocks=1 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=735101/735101
+    ref_2172_test.go:205: actual restart prime-blocks=2 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=735101/735101
+    ref_2172_test.go:205: actual restart prime-blocks=4 tested=22 same-window-decisions=22 same-nonstored-tokens=21 stored=1 bad-boundary=0 positional=735101/735101
+=== RUN   TestBacklogGo127FastBlockRestart2172/actual.h5
+    ref_2172_test.go:202: actual Go1.27 version=go1.27.0 body=917417 SHA=6473f086c61050950dfcc50c3e3133c24d16f571faa285dfdbd1b70db04728e3 raw=819987 SHA=9eb38bf41d0221d59ef6073089848297bd74953b9ce6ce4b352d9f2944ea0f07 blocks=14 elapsed=1.143316248s
+    ref_2172_test.go:205: actual restart prime-blocks=-1 tested=13 same-window-decisions=8 same-nonstored-tokens=0 stored=8 bad-boundary=0 positional=215846/217218
+    ref_2172_test.go:205: actual restart prime-blocks=0 tested=13 same-window-decisions=8 same-nonstored-tokens=0 stored=8 bad-boundary=0 positional=202477/217218
+    ref_2172_test.go:205: actual restart prime-blocks=1 tested=13 same-window-decisions=9 same-nonstored-tokens=1 stored=8 bad-boundary=0 positional=217039/217218
+    ref_2172_test.go:205: actual restart prime-blocks=2 tested=13 same-window-decisions=13 same-nonstored-tokens=5 stored=8 bad-boundary=0 positional=217218/217218
+    ref_2172_test.go:205: actual restart prime-blocks=4 tested=13 same-window-decisions=13 same-nonstored-tokens=5 stored=8 bad-boundary=0 positional=217218/217218
+=== RUN   TestBacklogGo127FastBlockRestart2172/zarr-3.5.0.tar.gz
+    ref_2172_test.go:202: actual Go1.27 version=go1.27.0 body=1040884 SHA=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 raw=1040966 SHA=86e0841546ada357fe5a0ae281839aba5023978f3b787c1e4a0f283534d4ff56 blocks=16 elapsed=40.965622ms
+    ref_2172_test.go:205: actual restart prime-blocks=-1 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:205: actual restart prime-blocks=0 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:205: actual restart prime-blocks=1 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:205: actual restart prime-blocks=2 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:205: actual restart prime-blocks=4 tested=15 same-window-decisions=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+--- PASS: TestBacklogGo127FastBlockRestart2172 (6.31s)
+    --- PASS: TestBacklogGo127FastBlockRestart2172/zeros3.go (1.50s)
+    --- PASS: TestBacklogGo127FastBlockRestart2172/go (1.96s)
+    --- PASS: TestBacklogGo127FastBlockRestart2172/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (1.60s)
+    --- PASS: TestBacklogGo127FastBlockRestart2172/actual.h5 (1.19s)
+    --- PASS: TestBacklogGo127FastBlockRestart2172/zarr-3.5.0.tar.gz (0.06s)
+PASS
