@@ -1,0 +1,272 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -263543,20 +263543,22 @@
+ 
+ // consumeState is the state of a consumer in memory: shards are read when a line needs them.
+ type consumeState struct {
+-	p      ConsumeProgress
+-	path   [3][]string // key, id, time
+-	del    []string
+-	delVal string
+-	shards []map[string]*consumeEntry
+-	ids    []map[string]bool
+-	order  [][]string // of ids, as applied
+-	added  []int      // of order, ids since the last generation
+-	loaded []bool
+-	dirty  []bool // entries changed
+-	newIDs []bool
+-	size   []int64 // of a shard's files, about
+-	load   func(shard int) (entries, ids []byte, err error)
+-	keys   int64
++	p         ConsumeProgress
++	path      [3][]string // key, id, time
++	del       []string
++	delVal    string
++	shards    []map[string]*consumeEntry
++	ids       []map[string]bool
++	order     [][]string // of ids, as applied
++	added     []int      // of order, ids since the last generation
++	loaded    []bool
++	idsLoaded []bool
++	loadPart  func(int, bool) ([]byte, error)
++	dirty     []bool // entries changed
++	newIDs    []bool
++	size      []int64 // of a shard's files, about
++	load      func(shard int) (entries, ids []byte, err error)
++	keys      int64
+ }
+ 
+ func newConsumeState(p ConsumeProgress, load func(int) ([]byte, []byte, error)) (*consumeState, error) {
+@@ -263580,6 +263582,7 @@
+ 	s.shards, s.ids = make([]map[string]*consumeEntry, p.Shards), make([]map[string]bool, p.Shards)
+ 	s.order, s.added = make([][]string, p.Shards), make([]int, p.Shards)
+ 	s.loaded, s.dirty, s.newIDs, s.size = make([]bool, p.Shards), make([]bool, p.Shards), make([]bool, p.Shards), make([]int64, p.Shards)
++	s.idsLoaded = make([]bool, p.Shards)
+ 	s.keys = p.Counts.Keys
+ 	return s, nil
+ }
+@@ -263589,35 +263592,99 @@
+ 	return int(h[0]) % s.p.Shards
+ }
+ 
+-func (s *consumeState) get(i int) error {
+-	if s.loaded[i] {
+-		return nil
+-	}
+-	s.shards[i], s.ids[i], s.loaded[i] = map[string]*consumeEntry{}, map[string]bool{}, true
+-	if s.load == nil {
+-		return nil
+-	}
+-	ents, ids, err := s.load(i)
+-	if err != nil {
+-		return err
+-	}
+-	for n, line := range bytes.Split(ents, []byte("\n")) {
++func consumeEntriesPart(i int, b []byte) (map[string]*consumeEntry, error) {
++	ents := map[string]*consumeEntry{}
++	for n, line := range bytes.Split(b, []byte("\n")) {
+ 		if len(line) == 0 {
+ 			continue
+ 		}
+ 		e := &consumeEntry{}
+ 		if err := json.Unmarshal(line, e); err != nil {
+-			return fmt.Errorf("consume: shard %02x, line %d: %w", i, n+1, err)
++			return nil, fmt.Errorf("consume: shard %02x, line %d: %w", i, n+1, err)
+ 		}
+-		s.shards[i][e.K] = e
++		ents[e.K] = e
+ 	}
+-	s.size[i] = int64(len(ents))
+-	for _, id := range strings.Split(string(ids), "\n") {
++	return ents, nil
++}
++func consumeIDsPart(b []byte) (map[string]bool, []string) {
++	ids := map[string]bool{}
++	var order []string
++	for _, id := range strings.Split(string(b), "\n") {
+ 		if id != "" {
+-			s.ids[i][id], s.order[i] = true, append(s.order[i], id)
++			ids[id] = true
++			order = append(order, id)
++		}
++	}
++	return ids, order
++}
++
++// get remains the complete shard load for callers that require both halves,
++// including the existing combined loader. Never mark failed reads as loaded.
++func (s *consumeState) get(i int) error {
++	if s.loadPart != nil {
++		if err := s.getState(i); err != nil {
++			return err
++		}
++		return s.getIDs(i)
++	}
++	if s.loaded[i] && s.idsLoaded[i] {
++		return nil
++	}
++	var ents, ids []byte
++	var err error
++	if s.load != nil {
++		ents, ids, err = s.load(i)
++		if err != nil {
++			return err
+ 		}
+ 	}
+-	s.added[i] = len(s.order[i])
++	var m map[string]*consumeEntry
++	if !s.loaded[i] {
++		m, err = consumeEntriesPart(i, ents)
++		if err != nil {
++			return err
++		}
++	}
++	if !s.loaded[i] {
++		s.shards[i], s.size[i], s.loaded[i] = m, int64(len(ents)), true
++	}
++	if !s.idsLoaded[i] {
++		idsMap, order := consumeIDsPart(ids)
++		s.ids[i], s.order[i], s.added[i], s.idsLoaded[i] = idsMap, order, len(order), true
++	}
++	return nil
++}
++func (s *consumeState) getState(i int) error {
++	if s.loaded[i] {
++		return nil
++	}
++	if s.loadPart == nil {
++		return s.get(i)
++	}
++	b, err := s.loadPart(i, false)
++	if err != nil {
++		return err
++	}
++	m, err := consumeEntriesPart(i, b)
++	if err != nil {
++		return err
++	}
++	s.shards[i], s.size[i], s.loaded[i] = m, int64(len(b)), true
++	return nil
++}
++func (s *consumeState) getIDs(i int) error {
++	if s.idsLoaded[i] {
++		return nil
++	}
++	if s.loadPart == nil {
++		return s.get(i)
++	}
++	b, err := s.loadPart(i, true)
++	if err != nil {
++		return err
++	}
++	m, order := consumeIDsPart(b)
++	s.ids[i], s.order[i], s.added[i], s.idsLoaded[i] = m, order, len(order), true
+ 	return nil
+ }
+ 
+@@ -263646,7 +263713,7 @@
+ 	if s.path[1] != nil {
+ 		if id, ok := consumeValue(line, s.path[1]); ok {
+ 			i := s.shard(id)
+-			if err := s.get(i); err != nil {
++			if err := s.getIDs(i); err != nil {
+ 				return err
+ 			}
+ 			if s.ids[i][id] {
+@@ -263679,7 +263746,7 @@
+ func (s *consumeState) put(e *consumeEntry) error {
+ 	c, key := &s.p.Counts, e.K
+ 	i := s.shard(key)
+-	if err := s.get(i); err != nil {
++	if err := s.getState(i); err != nil {
+ 		return err
+ 	}
+ 	old := s.shards[i][key]
+@@ -263716,10 +263783,10 @@
+ 		if !every && !s.dirty[i] && !s.newIDs[i] {
+ 			continue
+ 		}
+-		if err := s.get(i); err != nil {
+-			return nil, nil, err
+-		}
+ 		if every || s.dirty[i] {
++			if err := s.getState(i); err != nil {
++				return nil, nil, err
++			}
+ 			keys := slices.Sorted(maps.Keys(s.shards[i]))
+ 			var b []byte
+ 			for _, k := range keys {
+@@ -263734,6 +263801,9 @@
+ 		if s.path[1] == nil || !every && !s.newIDs[i] {
+ 			continue
+ 		}
++		if err := s.getIDs(i); err != nil {
++			return nil, nil, err
++		}
+ 		from := s.added[i]
+ 		if every {
+ 			from = 0
+@@ -263902,6 +263972,13 @@
+ 
+ func (h *consumeHead) close() {}
+ 
++func (h *consumeHead) shardPart(i int, ids bool) ([]byte, error) {
++	if ids {
++		return h.file(fmt.Sprintf("ids/%02x.txt", i))
++	}
++	return h.file(fmt.Sprintf("state/%02x.jsonl", i))
++}
++
+ func (h *consumeHead) shard(i int) ([]byte, []byte, error) {
+ 	ents, err := h.file(fmt.Sprintf("state/%02x.jsonl", i))
+ 	if err != nil {
+@@ -263953,6 +264030,9 @@
+ 	if err != nil {
+ 		return res, err
+ 	}
++	if head != nil {
++		st.loadPart = head.shardPart
++	}
+ 	res.From = p.Offset
+ 	// The place is proven by the read itself (section 16zh2): the bytes before it are those it was taken from.
+ 	cur := *p.Receipt
+@@ -264206,6 +264286,9 @@
+ 	if err != nil {
+ 		return res, err
+ 	}
++	if head != nil {
++		st.loadPart = head.shardPart
++	}
+ 	res.From = p.Offset
+ 	pub := &consumePub{cc: cc, cfg: &cfg, st: st, res: &res, create: create, expect: res.Generation, at: p.Offset}
+ 	resync := func() error {
+@@ -264286,6 +264369,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	st.loadPart = h.shardPart
+ 	for uint64(st.p.Offset) < sh.Head {
+ 		end, _, err := consumeFeedPage(ctx, src, bucket, prefix, st, 1000, sh.Head)
+ 		if err != nil {
+@@ -264298,7 +264382,7 @@
+ 	live := func(s *consumeState) (map[string]string, error) {
+ 		out := map[string]string{}
+ 		for i := range s.shards {
+-			if err := s.get(i); err != nil {
++			if err := s.getState(i); err != nil {
+ 				return nil, err
+ 			}
+ 			for k, e := range s.shards[i] {
+@@ -264605,10 +264689,11 @@
+ 		}
+ 		st, err := newConsumeState(h.p, h.shard)
+ 		fail(err)
++		st.loadPart = h.shardPart
+ 		lines := json.NewEncoder(os.Stdout)
+ 		for _, k := range f.Args() {
+ 			i := st.shard(k)
+-			fail(st.get(i))
++			fail(st.getState(i))
+ 			v := ConsumeValue{Key: k, Missing: true}
+ 			if e := st.shards[i][k]; e != nil {
+ 				v = ConsumeValue{Key: k, Offset: e.O, Deleted: e.D, Value: e.V}

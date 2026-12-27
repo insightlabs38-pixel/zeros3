@@ -1,0 +1,18 @@
+=== RUN   TestBacklogSparseStateIDFilter2242
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=0 marks=0 build_alloc=8003584 build=25.524774ms point=17.454986ms batch=0s
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=0 marks=0 build_alloc=8003584 build=25.524774ms point=17.919067ms batch=0s
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=0 marks=0 build_alloc=8003584 build=25.524774ms point=16.601667ms batch=0s
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=16 marks=62500 build_alloc=10234544 build=25.802339ms point=53.850995ms batch=47.2824ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=16 marks=62500 build_alloc=10234544 build=25.802339ms point=38.520064ms batch=68.175008ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=16 marks=62500 build_alloc=10234544 build=25.802339ms point=67.483443ms batch=47.338454ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=64 marks=15625 build_alloc=2280112 build=18.653486ms point=82.43682ms batch=105.034108ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=64 marks=15625 build_alloc=2280112 build=18.653486ms point=111.279182ms batch=97.980168ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=64 marks=15625 build_alloc=2280112 build=18.653486ms point=99.232279ms batch=113.107572ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=256 marks=3907 build_alloc=510640 build=31.175386ms point=540.858174ms batch=834.863691ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=256 marks=3907 build_alloc=510640 build=31.175386ms point=320.783272ms batch=309.308276ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=256 marks=3907 build_alloc=510640 build=31.175386ms point=356.118524ms batch=343.256588ms
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=1024 marks=977 build_alloc=101040 build=19.224619ms point=1.914595288s batch=1.069642336s
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=1024 marks=977 build_alloc=101040 build=19.224619ms point=2.176050856s batch=1.154621463s
+    regression_test.go:268: actual ids=1000000 encoded=1447795 queries=100000 step=1024 marks=977 build_alloc=101040 build=19.224619ms point=2.116603132s batch=884.742867ms
+--- PASS: TestBacklogSparseStateIDFilter2242 (15.28s)
+PASS
