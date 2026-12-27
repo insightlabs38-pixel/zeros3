@@ -1,0 +1,17 @@
+=== RUN   TestBacklogLazyRepresentationTransport2305
+    regression_test.go:136: actual source=/tmp/zs-resume/studies/2229/layer.tar.gz full native physical components=72
+    regression_test.go:173: arm=0 rep=0 requests=72 peer_bytes=5854049 recovered=72 alloc=33687208 live_delta=-3806384 wall=276.531607ms
+    regression_test.go:173: arm=1 rep=0 requests=72 peer_bytes=5854049 recovered=72 alloc=33655256 live_delta=-469320 wall=1.066602315s
+    regression_test.go:173: arm=1 rep=1 requests=72 peer_bytes=5854049 recovered=72 alloc=33656384 live_delta=688456 wall=476.975086ms
+    regression_test.go:173: arm=0 rep=1 requests=72 peer_bytes=5854049 recovered=72 alloc=33653584 live_delta=2951152 wall=397.91073ms
+    regression_test.go:173: arm=0 rep=2 requests=72 peer_bytes=5854049 recovered=72 alloc=33655176 live_delta=-486200 wall=1.592356289s
+    regression_test.go:173: arm=1 rep=2 requests=72 peer_bytes=5854049 recovered=72 alloc=33659560 live_delta=-986352 wall=356.577661ms
+    regression_test.go:136: actual source=/tmp/zs-resume/studies/1682/fixtures/multiframe.zst full native physical components=59
+    regression_test.go:173: arm=0 rep=0 requests=59 peer_bytes=3485295 recovered=59 alloc=20321760 live_delta=337080 wall=268.153991ms
+    regression_test.go:173: arm=1 rep=0 requests=59 peer_bytes=3485295 recovered=59 alloc=20325800 live_delta=754824 wall=223.436123ms
+    regression_test.go:173: arm=1 rep=1 requests=59 peer_bytes=3485295 recovered=59 alloc=20325856 live_delta=2978312 wall=229.12013ms
+    regression_test.go:173: arm=0 rep=1 requests=59 peer_bytes=3485295 recovered=59 alloc=20322056 live_delta=429456 wall=526.844886ms
+    regression_test.go:173: arm=0 rep=2 requests=59 peer_bytes=3485295 recovered=59 alloc=20330128 live_delta=3110032 wall=299.801145ms
+    regression_test.go:173: arm=1 rep=2 requests=59 peer_bytes=3485295 recovered=59 alloc=20320640 live_delta=2328416 wall=329.70772ms
+--- PASS: TestBacklogLazyRepresentationTransport2305 (12.57s)
+PASS

@@ -4990,3 +4990,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 12:55 UTC: eb338f2e verified40 paths2298/2299/2301/2303 and2314. Accepted count497 verified on audit/dot. Candidate2315 independent actual sorted retirement traversal preserving materialization and exact dependent-first ordering, queued; recovery driver1258 extends1255 only. No cumulative.
 
 2026-12-27 12:57 UTC: 580f7d23 verified2315 source and driver; accepted497 Activity updated. 2304 first fixture failed only expected nested descriptor geometry (gzip genuine proof accepted), same exact source TAR correction queued out-retry and original receipts preserved. 2315 independent fixture regeneration rather than clone documented. Reclaimed286,515,934B aged reproducible compiler archives. Hourly recovery prompt updated to497, exact owner/current queue. No cumulative.
+
+2026-12-27 12:59 UTC: 77d8d29d verified13 paths corrected2304 and original failure,2315 fixture method. 2305 actual transport all0 but held due unchanged allocations/mixed latency. Native2316 real physical AMR probe queued independently and recovery driver1259. Count497. No cumulative.
