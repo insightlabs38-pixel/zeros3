@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeSlidingWindowReframe2197
+=== RUN   TestBacklogNativeSlidingWindowReframe2197/t5
+=== RUN   TestBacklogNativeSlidingWindowReframe2197/t5/false
+    regression_test.go:236: actual target=t5 direct-reframe=false logical=698bfe8248d9afb51aeec5bf6f1c6e0006f60b23b01d3b16d2034119cbd1f018 whole=3785105 changed-literal=3785105 reused-range=0 actual-storage-growth=55307 wall=12.56472ms stock-stored-new=44501
+=== RUN   TestBacklogNativeSlidingWindowReframe2197/t5/true
+    regression_test.go:236: actual target=t5 direct-reframe=true logical=698bfe8248d9afb51aeec5bf6f1c6e0006f60b23b01d3b16d2034119cbd1f018 whole=3785105 changed-literal=45653 reused-range=3739452 actual-storage-growth=55248 wall=28.229865ms stock-stored-new=0
+=== RUN   TestBacklogNativeSlidingWindowReframe2197/weather
+=== RUN   TestBacklogNativeSlidingWindowReframe2197/weather/false
+    regression_test.go:236: actual target=weather direct-reframe=false logical=6297780dd3041822de3386e611740fe064a2d267ce55ec5519a74b7538077eb9 whole=1022643 changed-literal=1022643 reused-range=0 actual-storage-growth=108458 wall=13.216096ms stock-stored-new=58635
+=== RUN   TestBacklogNativeSlidingWindowReframe2197/weather/true
+    regression_test.go:236: actual target=weather direct-reframe=true logical=6297780dd3041822de3386e611740fe064a2d267ce55ec5519a74b7538077eb9 whole=1022643 changed-literal=59943 reused-range=962700 actual-storage-growth=1036070 wall=59.259079ms stock-stored-new=0
+--- PASS: TestBacklogNativeSlidingWindowReframe2197 (0.93s)
+    --- PASS: TestBacklogNativeSlidingWindowReframe2197/t5 (0.39s)
+        --- PASS: TestBacklogNativeSlidingWindowReframe2197/t5/false (0.20s)
+        --- PASS: TestBacklogNativeSlidingWindowReframe2197/t5/true (0.19s)
+    --- PASS: TestBacklogNativeSlidingWindowReframe2197/weather (0.54s)
+        --- PASS: TestBacklogNativeSlidingWindowReframe2197/weather/false (0.26s)
+        --- PASS: TestBacklogNativeSlidingWindowReframe2197/weather/true (0.28s)
+PASS

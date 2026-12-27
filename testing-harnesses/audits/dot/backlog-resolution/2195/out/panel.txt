@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeActionChunkMapping2195
+=== RUN   TestBacklogNativeActionChunkMapping2195/cdc=false-mapped=false
+    regression_test.go:195: actual source old=10421146 new=10674338 cdc=false mapped=false baseparts=20 targetparts=21 newly-uploaded=0 payload-upload=10674338 local-range-plan=0 disk-growth=4923917 wall=75.8698ms parent=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+=== RUN   TestBacklogNativeActionChunkMapping2195/cdc=false-mapped=true
+    regression_test.go:195: actual source old=10421146 new=10674338 cdc=false mapped=true baseparts=20 targetparts=21 newly-uploaded=21 payload-upload=10674338 local-range-plan=5424 disk-growth=5535395 wall=148.057318ms parent=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+=== RUN   TestBacklogNativeActionChunkMapping2195/cdc=true-mapped=false
+    regression_test.go:195: actual source old=10421146 new=10674338 cdc=true mapped=false baseparts=110 targetparts=113 newly-uploaded=0 payload-upload=10674338 local-range-plan=0 disk-growth=2498313 wall=1.17599354s parent=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+=== RUN   TestBacklogNativeActionChunkMapping2195/cdc=true-mapped=true
+    regression_test.go:195: actual source old=10421146 new=10674338 cdc=true mapped=true baseparts=110 targetparts=113 newly-uploaded=20 payload-upload=2491381 local-range-plan=28258 disk-growth=2504689 wall=179.178331ms parent=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+--- PASS: TestBacklogNativeActionChunkMapping2195 (4.10s)
+    --- PASS: TestBacklogNativeActionChunkMapping2195/cdc=false-mapped=false (0.39s)
+    --- PASS: TestBacklogNativeActionChunkMapping2195/cdc=false-mapped=true (0.54s)
+    --- PASS: TestBacklogNativeActionChunkMapping2195/cdc=true-mapped=false (1.96s)
+    --- PASS: TestBacklogNativeActionChunkMapping2195/cdc=true-mapped=true (1.12s)
+PASS
