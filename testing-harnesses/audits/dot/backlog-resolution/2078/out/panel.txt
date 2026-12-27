@@ -1,0 +1,25 @@
+=== RUN   TestBacklogActualHudiNativeTrees2078
+=== RUN   TestBacklogActualHudiNativeTrees2078/cow
+    regression_test.go:195: actual Hudi cow phase=append1 native-gen=2 captured-files=55 bytes=589753 changed=55 removed=0 root=b3d86de80d6dc9534f9626e07c21ab096e74084d117368448a4b0209c14c481d
+    regression_test.go:195: actual Hudi cow phase=append2 native-gen=3 captured-files=76 bytes=974031 changed=21 removed=0 root=3a56cd5dd73ab26f9370d90d809936e0e31a20a9945d8c76b3632e39717e19a5
+    regression_test.go:195: actual Hudi cow phase=update native-gen=4 captured-files=92 bytes=1245016 changed=17 removed=1 root=5505daa4c21fe7d13c938df6abd157a97495ba99fef2700e81157a96fda8f2b4
+    regression_test.go:195: actual Hudi cow phase=delete native-gen=5 captured-files=108 bytes=1407926 changed=17 removed=1 root=d904f70845d21899ccb75b86c643c270741b72b0f2ec8cd3b1466599a2696744
+    regression_test.go:207: actual Hudi cow target full-bundle=168057 chunks=76 payload=1244546
+    regression_test.go:239: actual Hudi cow base=append1 target=delete seed=61754 seed-chunks=29 delta=116036 delta-chunks=49 delta-payload=840840
+    regression_test.go:239: actual Hudi cow base=append2 target=delete seed=116230 seed-chunks=49 delta=63233 delta-chunks=30 delta-payload=456562
+    regression_test.go:239: actual Hudi cow base=update target=delete seed=152933 seed-chunks=64 delta=33316 delta-chunks=16 delta-payload=185724
+=== RUN   TestBacklogActualHudiNativeTrees2078/mor
+    regression_test.go:195: actual Hudi mor phase=append1 native-gen=2 captured-files=55 bytes=589694 changed=55 removed=0 root=c7296961b878c8869cbad97749fdc5f10b583033a0930a20d47341603c257cf2
+    regression_test.go:195: actual Hudi mor phase=append2 native-gen=3 captured-files=76 bytes=973973 changed=21 removed=0 root=743829b99b765c0df90d9e68d021c288ab64028fd526966811d32d7edc3d4200
+    regression_test.go:195: actual Hudi mor phase=update native-gen=4 captured-files=87 bytes=1099382 changed=11 removed=0 root=ded74b2b5f2bc96641719a18c4234503e52c22e433aeb3f470228c8a3d531f06
+    regression_test.go:195: actual Hudi mor phase=delete native-gen=5 captured-files=101 bytes=1190960 changed=14 removed=0 root=0dda1f0d69ee4b8d3ffc593f7ef61ad8763ee655aa0c282bd70bc4cf4337f5fd
+    regression_test.go:195: actual Hudi mor phase=compact native-gen=6 captured-files=109 bytes=1291827 changed=11 removed=3 root=0429c87faa81ba0ec0adf6121bdac1a26fce3a0d2a29fd411705377cbe684738
+    regression_test.go:207: actual Hudi mor target full-bundle=164374 chunks=76 payload=1138147
+    regression_test.go:239: actual Hudi mor base=append1 target=compact seed=61950 seed-chunks=29 delta=102797 delta-chunks=47 delta-payload=716971
+    regression_test.go:239: actual Hudi mor base=append2 target=compact seed=116646 seed-chunks=49 delta=49742 delta-chunks=28 delta-payload=332692
+    regression_test.go:239: actual Hudi mor base=update target=compact seed=135470 seed-chunks=58 delta=35457 delta-chunks=20 delta-payload=215099
+    regression_test.go:239: actual Hudi mor base=delete target=compact seed=149258 seed-chunks=71 delta=23796 delta-chunks=9 delta-payload=131347
+--- PASS: TestBacklogActualHudiNativeTrees2078 (0.58s)
+    --- PASS: TestBacklogActualHudiNativeTrees2078/cow (0.28s)
+    --- PASS: TestBacklogActualHudiNativeTrees2078/mor (0.30s)
+PASS
