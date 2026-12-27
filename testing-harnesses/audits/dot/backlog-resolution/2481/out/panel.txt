@@ -1,0 +1,14 @@
+=== RUN   TestBacklogProtectedOwnerClosure2481
+    regression_test.go:158: fixture owner closure packed label=old uniqueChunks=1
+    regression_test.go:170: actual native data pack 4621c48540f027853576e736b9c26d2cdd5424d5a94a6ec1f80143f849e544e1 records=9
+    regression_test.go:158: fixture owner closure packed label=new uniqueChunks=2
+    regression_test.go:170: actual native data pack 1446926ae378124afee86b7521b47dfd2f6ace69cf3257768980e89e255cdfc7 records=10
+    regression_test.go:241: ownerClosure selected=1 exactBodyBytes=441 protectedPackHelperBytes=46189 metadataHelperBytes=57344 fullRestoreHelperBytes=1385581
+    regression_test.go:241: stage=old-degraded minimal=true exactPlan=true roots=9 files=13 omittedPack=1/525421 omittedFile=1/2245867 materializedBytes=11796 helperBytes=57344 fullBytes=2783084 fullHelper=1385581
+    regression_test.go:242: stage=old-degraded generation=1 journal=45 roots=9 buckets=2 source_domains=2 restored_bytes=2783084 helper_bytes=1385581 plan_bytes=2538
+    regression_test.go:241: ownerClosure selected=2 exactBodyBytes=577 protectedPackHelperBytes=59814 metadataHelperBytes=61121 fullRestoreHelperBytes=2029671
+    regression_test.go:241: stage=fresh minimal=true exactPlan=true roots=14 files=17 omittedPack=2/1051046 omittedFile=1/2512167 materializedBytes=16389 helperBytes=61121 fullBytes=3579602 fullHelper=2029671
+    regression_test.go:242: stage=fresh generation=2 journal=57 roots=14 buckets=3 source_domains=3 restored_bytes=3579602 helper_bytes=2029671 plan_bytes=3527
+    regression_test.go:252: old_generation=1 old_roots=9 fresh_generation=2 fresh_roots=14 live_changes=[bucket:alpha: commitment 696aa8594f6ab02b, the plan's d4b84ab73c0cc861 bucket alpha lifecycle: sha256:87706ab90ab3, the plan's sha256:22b983e90239 owner actual-owner: attached alpha,gamma, the plan's attached alpha]
+--- PASS: TestBacklogProtectedOwnerClosure2481 (1.01s)
+PASS

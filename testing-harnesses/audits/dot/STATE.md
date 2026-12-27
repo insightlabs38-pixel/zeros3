@@ -5358,3 +5358,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 21:28 UTC: f68db8c7 verified21 paths2479/2480 results and2483 native scope source/driver2132. User and Activity21:25 count542. 2484 primary literature-based capture directory alternatives documented pending actual2481/2482. Retry2435 normal0 race in progress; other serialized work unchanged. No cumulative.
 
 2026-12-27 21:31 UTC: 2435 exact all0 but ordinary timing mixed, HOLD not accepted. 2484 recovery metadata directory literature and2485 bounded HC absolute-state reference source/driver2137 queued. Count542. User/Activity21:25. No cumulative.
+
+2026-12-27 21:34 UTC: 3abaa123 verified21 paths2484/2485 and2435 held. Actual2481/2482 ref0 exact owner closure, packed strong/ordinary high helper cost; preserve both outputs. Native2483 actual scoped class normal0, deep receipts6/15 verified packs and exact22 native physical sync; race/producer/replay pending. Count542. No cumulative.
+
+2026-12-27 21:36 UTC: 2486 actual native protected closure copy economics reference source/driver2143 queued. 2481/2482 exact results pending same publication. 2483 normal0 race in progress. Count542. No cumulative.

@@ -1,0 +1,18 @@
+=== RUN   TestBacklogProtectedSegmentOwner2482
+    regression_test.go:156: actual native data pack a9e74a992def7e73f86df82074aed90240cdf8ff90707bb9f152cdb4ff1afc02 records=8
+    regression_test.go:156: actual native data pack e89f9e8186f82c156a0aac75dc9c9fd8b470b3e5320d3397ee6d81ffe606e159 records=8
+    regression_test.go:227: segmentRoutes records=134 logicalSegmentBytes=2245869 headerBytes=2144 fullNativeIndependentHelper=1286682
+    regression_test.go:227: selectedOwnerSources segment=1 loose=0 pack=0
+    regression_test.go:227: segment owner additional actual metadata helper bytes=1235213
+    regression_test.go:227: ownerClosure selected=1 exactBodyBytes=437 protectedPackHelperBytes=29296 metadataHelperBytes=51469 fullRestoreHelperBytes=1383293
+    regression_test.go:227: stage=old-degraded minimal=true exactPlan=true roots=9 files=13 omittedPack=1/524912 omittedFile=1/2245869 materializedBytes=11810 helperBytes=51469 fullBytes=2782591 fullHelper=1383293
+    regression_test.go:228: stage=old-degraded generation=1 journal=45 roots=9 buckets=2 source_domains=2 restored_bytes=2782591 helper_bytes=1383293 plan_bytes=2538
+    regression_test.go:227: segmentRoutes records=164 logicalSegmentBytes=2512165 headerBytes=2624 fullNativeIndependentHelper=978320
+    regression_test.go:227: selectedOwnerSources segment=2 loose=0 pack=0
+    regression_test.go:227: segment owner additional actual metadata helper bytes=917504
+    regression_test.go:227: ownerClosure selected=2 exactBodyBytes=572 protectedPackHelperBytes=58592 metadataHelperBytes=60816 fullRestoreHelperBytes=2028144
+    regression_test.go:227: stage=fresh minimal=true exactPlan=true roots=14 files=17 omittedPack=2/1049824 omittedFile=1/2512165 materializedBytes=16403 helperBytes=60816 fullBytes=3578392 fullHelper=2028144
+    regression_test.go:228: stage=fresh generation=2 journal=57 roots=14 buckets=3 source_domains=3 restored_bytes=3578392 helper_bytes=2028144 plan_bytes=3527
+    regression_test.go:238: old_generation=1 old_roots=9 fresh_generation=2 fresh_roots=14 live_changes=[bucket:alpha: commitment d13bd80445764575, the plan's 1318b9c0d20a52bf bucket alpha lifecycle: sha256:87706ab90ab3, the plan's sha256:22b983e90239 owner actual-owner: attached alpha,gamma, the plan's attached alpha]
+--- PASS: TestBacklogProtectedSegmentOwner2482 (1.07s)
+PASS
