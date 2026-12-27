@@ -1,0 +1,55 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2130/prepare.py", line 9, in <module>
+    a=g[k];v=np.ascontiguousarray(a[...],dtype=a.dtype.newbyteorder('<'));assert hashlib.sha256(v.tobytes()).hexdigest()==q['sha256']
+                                  ~^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/array.py", line 2749, in __getitem__
+    return self.get_basic_selection(cast("BasicSelection", pure_selection), fields=fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/array.py", line 2986, in get_basic_selection
+    return sync(
+           ^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/sync.py", line 155, in sync
+    raise return_result
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/sync.py", line 116, in _runner
+    return await coro
+           ^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/array.py", line 1481, in _get_selection
+    return await _get_selection(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/array.py", line 5784, in _get_selection
+    results = await codec_pipeline.read(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/codec_pipeline.py", line 860, in read
+    batch_results = await concurrent_map(
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/common.py", line 151, in concurrent_map
+    return await asyncio.gather(*concurrent_iter(items, func, limit))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/common.py", line 141, in run
+    return await func(*item)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/codec_pipeline.py", line 808, in read_batch
+    return await _async_read_fallback(self, list(batch_info), out, drop_axes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/codec_pipeline.py", line 366, in _async_read_fallback
+    chunk_bytes_batch = await concurrent_map(
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/common.py", line 151, in concurrent_map
+    return await asyncio.gather(*concurrent_iter(items, func, limit))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/core/common.py", line 141, in run
+    return await func(*item)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/storage/_common.py", line 167, in get
+    return await self.store.get(self.path, prototype=prototype, byte_range=byte_range)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/zarr/storage/_fsspec.py", line 323, in get
+    value = prototype.buffer.from_bytes(await self.fs._cat_file(path))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fsspec/implementations/reference.py", line 840, in _cat_file
+    protocol, _ = split_protocol(part_or_url)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fsspec/core.py", line 572, in split_protocol
+    if "://" in urlpath:
+       ^^^^^^^^^^^^^^^^
+TypeError: argument of type 'float' is not iterable

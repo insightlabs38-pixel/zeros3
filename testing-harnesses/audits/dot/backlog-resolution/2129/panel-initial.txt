@@ -1,0 +1,46 @@
+actual real weather HDF5 6551004 producer CPU 0.9533020519999997
+actual refs 20079 JSON bytes 1319258 translation CPU 66.342427798
+json external exact {'label': 'json', 'open_wall': 0.06630969099933282, 'selected_wall': [0.0630278150056256, 0.0029855790053261444, 0.046433902010903694, 0.00159966699720826], 'full_wall': 15.338199603997055, 'logical_sha256': '7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523', 'bytes': 1319258, 'files': 1}
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/compat/_optional.py", line 135, in import_optional_dependency
+    module = importlib.import_module(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'fastparquet'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2129/experiment.py", line 32, in <module>
+    start=time.process_time();kerchunk.df.refs_to_dataframe(cat,str(out),record_size=n);cpu=time.process_time()-start
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/kerchunk/df.py", line 164, in refs_to_dataframe
+    out[k] = refs[k]
+    ~~~^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fsspec/implementations/reference.py", line 405, in __setitem__
+    self.write(field, record)
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fsspec/implementations/reference.py", line 511, in write
+    df.to_parquet(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/util/_decorators.py", line 333, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/core/frame.py", line 3113, in to_parquet
+    return to_parquet(
+           ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/io/parquet.py", line 476, in to_parquet
+    impl = get_engine(engine)
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/io/parquet.py", line 80, in get_engine
+    return FastParquetImpl()
+           ^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/io/parquet.py", line 300, in __init__
+    fastparquet = import_optional_dependency(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/compat/_optional.py", line 138, in import_optional_dependency
+    raise ImportError(msg)
+ImportError: Missing optional dependency 'fastparquet'. fastparquet is required for parquet support. Use pip or conda to install fastparquet.

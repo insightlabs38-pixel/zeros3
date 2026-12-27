@@ -1,0 +1,156 @@
+{
+  "source_sha256": "c606b89c35970a2983b914b76df4adbb409003ef34aa7cfd7f582e41f307482b",
+  "hdf5_sha256": "4e566b414a5a77b257e5c0257691fd5d94d95463fe9827f98105142930b7e1e6",
+  "hdf5_bytes": 6551004,
+  "refs": 20079,
+  "range_refs": 20075,
+  "range_bytes": 6147315,
+  "json_sha256": "4ca99839bbb767de553b1f6eba5231bd1f76b7f48278f16f412acbdaf602a2dc",
+  "logical_sha256": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+  "shape": [
+    2920,
+    25,
+    53
+  ],
+  "h5py": "3.16.0",
+  "kerchunk": "0.2.10",
+  "zarr": "3.5.0",
+  "results": [
+    {
+      "label": "json",
+      "open_wall": 0.04724671599979047,
+      "selected_wall": [
+        0.04495614499319345,
+        0.0019757050031330436,
+        0.030073961999733,
+        0.0008696010045241565
+      ],
+      "full_wall": 12.845075991994236,
+      "logical_sha256": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+      "bytes": 1319258,
+      "files": 1
+    },
+    {
+      "label": "parquet-256",
+      "open_wall": 0.004864228001679294,
+      "selected_wall": [
+        0.02856667499872856,
+        0.0040660240047145635,
+        0.026095750989043154,
+        0.004288088995963335
+      ],
+      "bytes": 187396,
+      "files": 80,
+      "parquet_files": 79,
+      "parquet_rows": 20224,
+      "write_cpu": 0.44571249399999857,
+      "schema": {
+        "schema": "path: string\noffset: int64 not null\nsize: int64 not null\nraw: binary\n-- schema metadata --\npandas: '{\"column_indexes\": [{\"field_name\": null, \"metadata\": null, \"name' + 678",
+        "row_groups": 1,
+        "sample_rows": [
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 5038142,
+            "size": 341,
+            "raw": null
+          },
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 2048,
+            "size": 341,
+            "raw": null
+          },
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 2389,
+            "size": 351,
+            "raw": null
+          }
+        ]
+      },
+      "metadata_sha256": "a7153605bfdee91bc32a9065b932d0230be69095dfa580e07bfb03af05a40f8f"
+    },
+    {
+      "label": "parquet-4096",
+      "open_wall": 0.004841954985749908,
+      "selected_wall": [
+        0.02816121200157795,
+        0.0012806020095013082,
+        0.025639888990554027,
+        0.003196212011971511
+      ],
+      "full_wall": 10.01190430400311,
+      "logical_sha256": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+      "bytes": 77633,
+      "files": 6,
+      "parquet_files": 5,
+      "parquet_rows": 20480,
+      "write_cpu": 0.1105981779999965,
+      "schema": {
+        "schema": "path: string\noffset: int64 not null\nsize: int64 not null\nraw: binary\n-- schema metadata --\npandas: '{\"column_indexes\": [{\"field_name\": null, \"metadata\": null, \"name' + 678",
+        "row_groups": 1,
+        "sample_rows": [
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 5038142,
+            "size": 341,
+            "raw": null
+          },
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 2048,
+            "size": 341,
+            "raw": null
+          },
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 2389,
+            "size": 351,
+            "raw": null
+          }
+        ]
+      },
+      "metadata_sha256": "cb3bd3548220688ee14fcff1c48ccb454dcd25a3efdd7d50e9caa5d491b71681"
+    },
+    {
+      "label": "parquet-100000",
+      "open_wall": 0.005391625003539957,
+      "selected_wall": [
+        0.031093868994503282,
+        0.0011445970012573525,
+        0.019084090992691927,
+        0.0008115650125546381
+      ],
+      "bytes": 71246,
+      "files": 2,
+      "parquet_files": 1,
+      "parquet_rows": 100000,
+      "write_cpu": 0.10453575400000048,
+      "schema": {
+        "schema": "path: string\noffset: int64 not null\nsize: int64 not null\nraw: binary\n-- schema metadata --\npandas: '{\"column_indexes\": [{\"field_name\": null, \"metadata\": null, \"name' + 678",
+        "row_groups": 1,
+        "sample_rows": [
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 5038142,
+            "size": 341,
+            "raw": null
+          },
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 2048,
+            "size": 341,
+            "raw": null
+          },
+          {
+            "path": "/tmp/zs-resume/studies/2129/fine.h5",
+            "offset": 2389,
+            "size": 351,
+            "raw": null
+          }
+        ]
+      },
+      "metadata_sha256": "df0190e11e552513753b6f1f85ed7dd93a2b28858bc631ca5ad458039af193d7"
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+[
+  {
+    "store": "parquet-100000",
+    "record_size": 100000,
+    "exact_real_rows": 20075,
+    "padding_rows": 79925,
+    "column_codec_encodings": {
+      "path": [
+        [
+          "ZSTD",
+          [
+            "PLAIN",
+            "RLE_DICTIONARY"
+          ]
+        ]
+      ],
+      "offset": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ],
+      "size": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ],
+      "raw": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ]
+    },
+    "file_sha256": {
+      ".zmetadata": "df0190e11e552513753b6f1f85ed7dd93a2b28858bc631ca5ad458039af193d7",
+      "air/refs.0.parq": "a084ea47be8ddcf8a864d652379566e5e24a2bc53fb1fce802c0828dc8a44276"
+    }
+  },
+  {
+    "store": "parquet-256",
+    "record_size": 256,
+    "exact_real_rows": 20075,
+    "padding_rows": 149,
+    "column_codec_encodings": {
+      "path": [
+        [
+          "ZSTD",
+          [
+            "PLAIN",
+            "RLE_DICTIONARY"
+          ]
+        ]
+      ],
+      "offset": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ],
+      "size": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ],
+      "raw": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ]
+    },
+    "file_sha256": {
+      ".zmetadata": "a7153605bfdee91bc32a9065b932d0230be69095dfa580e07bfb03af05a40f8f",
+      "air/refs.0.parq": "77e1c3d2c1e3948b86bcec5786208e8b21c0cb1734fa2bff39e074294b0f3349",
+      "air/refs.1.parq": "95ffc45d983db296addf89d8796efad2517404406a40fce7c58678875801cde1",
+      "air/refs.10.parq": "8a8311df8bbd31126fec2b8528a0ae5dc68f883644435bf75abfb3ce23ec938a",
+      "air/refs.11.parq": "2c5d8d4b4da99d442defa71441d8a60fb6305585336ee52ddb64adf9019430f6",
+      "air/refs.12.parq": "56e37d9714ea4753cebf741423aff0fd730d139c8f68d73507613f7c2e76a7b4",
+      "air/refs.13.parq": "6388d8cea45b6709564500f76a6b72462c6c715e677aeecff45af33ee313b638",
+      "air/refs.14.parq": "c0c04124026381f5fd95df8a3d6af2ddfff57d49447d0803e833e22883812676",
+      "air/refs.15.parq": "89fac2cf0d163b225b11d106e2e12f3cbc512b0e11682bcb599cab3a89682e7c",
+      "air/refs.16.parq": "c7d5c3b81093e1821bec3eabfd7aee9d6ea6489854f8a3c0de8f7671ab878893",
+      "air/refs.17.parq": "51fdcee4447f200916fbe39a67e18d29c231e4edf4d171316b3b65049f6b67cf",
+      "air/refs.18.parq": "0fdd6b030345fd9c519c175403f61bedc07f11de2a4513f11dfd42cdc3fae1ac",
+      "air/refs.19.parq": "cbf5af113e5aff1676f8961dd989fe582f1142041e7aac5303a56919a74c4d4b",
+      "air/refs.2.parq": "7bd4050d1e29c64b3de843a7eb229d4e2cb76fcebbe1fb3e1b480810dffdc9db",
+      "air/refs.20.parq": "05c2bc3401ed879e821ac87c5779cdbfb3aeae284581bdd4e2b95dee46180bcb",
+      "air/refs.21.parq": "b4f2f6b871bb48049fd6da30a77bd0882ae9060dc1a3c30e9f26d454d6117ddd",
+      "air/refs.22.parq": "12d404667bd22923abd08ac844afa51619613a944d64bb31e0ed337115dba605",
+      "air/refs.23.parq": "1c091eeed2781e8849f5768f6909d82c165157911569d8486d701476286cac07",
+      "air/refs.24.parq": "6b4c522a86577f9907d3af9deaad8c6917f50b1769788804e5551c6fc96689ad",
+      "air/refs.25.parq": "1f7e6dc3c1399c47cd52f20be99e093921a202be717ca6ef2ca07bf98f717d1a",
+      "air/refs.26.parq": "d01a4c919ec45384b9e9b0edae70b22c0a1278218b82de09c7f5be75edf75417",
+      "air/refs.27.parq": "488a425e061d7eb18fd9c3bfe23b96840d97675144ebd22d9548f14720019846",
+      "air/refs.28.parq": "65f1f5e5238d7bdfa26ebbfa635a8a46ab877112581fef5c31fde5c69dc4c7d7",
+      "air/refs.29.parq": "8029033d6a2cd3db6571704e9ea7a641694392c8f96340fdf17c6d79a0a9a01e",
+      "air/refs.3.parq": "8f5b99b670ec438292a28a236ccc96c85398db5e000c684e1cc331514b91302b",
+      "air/refs.30.parq": "cf819b68a54f143f1bb04e39207f96a5c2f5b3505032141128429247dda95ae5",
+      "air/refs.31.parq": "97d43536a42e97e1659eac3774596dfc3d4276f21e06cb2b6823b8e145adc3c7",
+      "air/refs.32.parq": "a65e1ce93d88499774b9a401b762c55997007a4e432c464bc387311d2d1f5349",
+      "air/refs.33.parq": "bac2a5bb20bfe3ae7825f115644c29aa71cebb21a6c9bd5e9c2c31e83dcaa5af",
+      "air/refs.34.parq": "4fe399ef33aaafd3a875bb6761a8fbcbc7609d9d0c4c7ff99342214d1897f827",
+      "air/refs.35.parq": "6cfc46f642013383bd96ac0bbfbfbf4b49bf2bd3a0c41207cc8a9c66c226dfdb",
+      "air/refs.36.parq": "30fff3602649c054880aeb456208a00d0515a6517e0f6a556cc1de4e7fecb962",
+      "air/refs.37.parq": "6f79c2421fcf3966400fa61bfb5a8d48e8c883c365ced308820f6f304cb6481a",
+      "air/refs.38.parq": "1f61d9b085dcd892184a29ce1ba403c00d549af451a42e1844de5a4a2a62c5c7",
+      "air/refs.39.parq": "3128b18a265560b6b19af679dbdf3bfe51b0fe6974ba45b58285d35a3364c8c3",
+      "air/refs.4.parq": "3dec7d72d6b5e7bc0ee781fca04fbd1af2c57dd941d3552a02235a01354508ce",
+      "air/refs.40.parq": "a783af6e0f99ce3ebc0663f56913beae894e2f31a09fc9cf9f680d1b56eebba4",
+      "air/refs.41.parq": "31b556931ec6973a07f9e6c07813448198419ffdc79f7e7f6d8dabdf0c6aa737",
+      "air/refs.42.parq": "5140d593a13a4c764e1e8a287b1a4fab3cbe5282213675393596731f0a0e2ca1",
+      "air/refs.43.parq": "50fce0fd99ba32d8b406815f4dcfccf7805ca0e20ced0781afe124a12294d8c7",
+      "air/refs.44.parq": "b3260ee33df3f1d6a22a9e347365c65c75a86b66c57a56483fea8c999a602f47",
+      "air/refs.45.parq": "8c5355a667d9ba6d21ff270ea002bb818f8485459eac9d4e84b13b0933b6da1b",
+      "air/refs.46.parq": "2628694cbd019abd3295ce3bfba00b633ae5a2495873866b5b57e6b8e12b1b75",
+      "air/refs.47.parq": "3dcf74fb6449f44c71f5a45af139113ad8fa2d682c475732d63d27333c353e10",
+      "air/refs.48.parq": "948b517f3bd04fcaea73ecec8a9906eb00c22603a09e9dc8ac13450bb2748710",
+      "air/refs.49.parq": "5c20fda89d52775e36f2795072fd05e5c3c13c5c02ddfff9e5f0538a3650daca",
+      "air/refs.5.parq": "633d6657878a7866ce713880180c68eab393e6981d15c5d1f78e829b9aaaf7e7",
+      "air/refs.50.parq": "206299c0fb131b8778bca7b37a9ae0fe183b56588132c867c8ce9f54e325f3af",
+      "air/refs.51.parq": "85980a3cbff1766195de9475f3a92e8a43159042c72962258e3cb99a55381145",
+      "air/refs.52.parq": "5e991ec81923094de41463ed963b8f88faa521c459ea8db73a81113ab503d7be",
+      "air/refs.53.parq": "3f4de11a63297486f851e7ba57311d1189c5ea4da7236b96c2a605076479aac9",
+      "air/refs.54.parq": "6222e51cfa9d1c9d38fe9d5c9bcee5e97751a4854326d587e1c5e209a89ab570",
+      "air/refs.55.parq": "fc24d167cf7019dd842cf6ea3b071084196b5bb155aa583849ecfd0fa292585f",
+      "air/refs.56.parq": "181220f03f70094108098d4d2ee510c2aada2e3bb6f23cd69c60e48f280c278e",
+      "air/refs.57.parq": "253cf8ed78bdbc1f7155b115673f365f87964dc372a606d50cbacbcbcb810a3f",
+      "air/refs.58.parq": "3a9708f363c4348914887f7497b1ce36cc595ad6fa64bd8ce9d3f552be9465a4",
+      "air/refs.59.parq": "3ea299bffd6f4a44559472f94e1d2eb8a2f6c70f3951ba15fd7a2413835e7855",
+      "air/refs.6.parq": "de6aa5f6c6bed99de4e5c5b5c7799300fb994d13ad92ddc9eda150720e0304bc",
+      "air/refs.60.parq": "23185d5c33ef1788241c16944f619b5d727df54a0cd1146eede61e7f1a325412",
+      "air/refs.61.parq": "3d51638cabcfb8c4df2304e2a79053d130abd0df23d4c1ad164016b8d61dbb5a",
+      "air/refs.62.parq": "87b9e26e0016c66775ce4b2e5d6c1e55b36ab3dad9f47b9fc7054fba987c24e8",
+      "air/refs.63.parq": "d6b5a544ef39206778c3f3fce77df60171e830e6b54a51e54a1822baa63c6a7c",
+      "air/refs.64.parq": "054fa29faf4d094318bd8dd1bdd47f17c4bf4df09a27dad0ae23f7aa13ced09c",
+      "air/refs.65.parq": "976a3c8d73370a6d6be8dc209bda127e23f73c840af65c263cce6bd8345e4008",
+      "air/refs.66.parq": "3b0c9a4a225a1315e4391a65c714685951976d4db7d8893c1ca00875710a1f73",
+      "air/refs.67.parq": "34fb58830ff2cc5bce71a6701124cc59d052d7c5602880e4181893e852ee21c4",
+      "air/refs.68.parq": "b27da5b0fba5a9e9b8e07cca230130f78f2bb1aa1b34f224e00ce88c43687d60",
+      "air/refs.69.parq": "113476e63bfa06a63a88963c6b18af88e230e51e6e0edc7f959dd6f3ad0b86f8",
+      "air/refs.7.parq": "9fa5c5888daa9b0e7b7d3a2a5a38d93bfc40dd302e7ccdb90e67b42df01e3ba5",
+      "air/refs.70.parq": "d451056797cc8d380218b0ec1e57ee83f04ca476031fd50af7786b7387e7028c",
+      "air/refs.71.parq": "1cc0b14e6968ae48920b93f7c3854b854df87051d784e581aafde3464e7b797b",
+      "air/refs.72.parq": "b33350bb76b1c8413102c27e65bf1902b02335c7fc09702f0765be83e01e4bc1",
+      "air/refs.73.parq": "c8c16560714e3ef7698f9f58dcdc663916c19f5b5b164d3af725cdada97c2422",
+      "air/refs.74.parq": "3733ce9b684986ef6e812546f9294472c7302169a8c7b31de34a4bfe9e80296d",
+      "air/refs.75.parq": "710b991c76fb29e1c811d7a6c6ee777299ffc25694ceb82a13f6a3acd8d96914",
+      "air/refs.76.parq": "8c24eb6fb1be1d3cec50cd6cf3abb9db6802c1ec0e9927dc37c05ded949d203b",
+      "air/refs.77.parq": "20ecb54aaf5206c07f14d298bded9c1ebddab56140582ae0ff6b33004962a21d",
+      "air/refs.78.parq": "b5193c7623fd96e694a5c5b73d030113503835aa4f7dc59bda9d2a834a779c30",
+      "air/refs.8.parq": "20c66ea2216b920b59d56b95bd85e8b5a775c346cc5d0e82a597c11f4a48802b",
+      "air/refs.9.parq": "a3a8bdb6c45b309284143fd4b09729d0db748b50584833d8c2d93cec0a5e1653"
+    }
+  },
+  {
+    "store": "parquet-4096",
+    "record_size": 4096,
+    "exact_real_rows": 20075,
+    "padding_rows": 405,
+    "column_codec_encodings": {
+      "path": [
+        [
+          "ZSTD",
+          [
+            "PLAIN",
+            "RLE_DICTIONARY"
+          ]
+        ]
+      ],
+      "offset": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ],
+      "size": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ],
+      "raw": [
+        [
+          "ZSTD",
+          [
+            "PLAIN"
+          ]
+        ]
+      ]
+    },
+    "file_sha256": {
+      ".zmetadata": "cb3bd3548220688ee14fcff1c48ccb454dcd25a3efdd7d50e9caa5d491b71681",
+      "air/refs.0.parq": "0e40805778bdd6591a20e4aa4f30e8fb95279fb680265b117510562cbf651109",
+      "air/refs.1.parq": "e2e21159712b88a7eed0a3d95d5fbabb26cd845ea80bb2fca7cfc8988ae3a676",
+      "air/refs.2.parq": "8a79a48a7c1de00d9606be28f970473703a1c21294e1d41fbe21c915318dbfcc",
+      "air/refs.3.parq": "516764a8349808a79418693723d478ea1a156d83700c866b921424574fac3dba",
+      "air/refs.4.parq": "3499672c9f6bd208d9c87a1ca9e5d6775c57561103f0dc283e78ceed4a833808"
+    }
+  }
+]
