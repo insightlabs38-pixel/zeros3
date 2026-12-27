@@ -1,0 +1,46 @@
+=== RUN   TestBacklogScopedSelections2388
+    regression_test.go:10: scope_only nodes=128 part=4 arm=0 rep=0 alloc=270336 wall=2.786017ms
+    regression_test.go:10: scope_only nodes=128 part=4 arm=1 rep=0 alloc=8192 wall=25.419µs
+    regression_test.go:10: scope_only nodes=128 part=4 arm=1 rep=1 alloc=8192 wall=10.826µs
+    regression_test.go:10: scope_only nodes=128 part=4 arm=0 rep=1 alloc=270336 wall=4.325982ms
+    regression_test.go:10: scope_only nodes=128 part=4 arm=0 rep=2 alloc=270336 wall=132.009µs
+    regression_test.go:10: scope_only nodes=128 part=4 arm=1 rep=2 alloc=8192 wall=16.465µs
+    regression_test.go:10: scope_only nodes=8192 part=4 arm=0 rep=0 alloc=16785520 wall=49.537312ms
+    regression_test.go:10: scope_only nodes=8192 part=4 arm=1 rep=0 alloc=8192 wall=9.795µs
+    regression_test.go:10: scope_only nodes=8192 part=4 arm=1 rep=1 alloc=8192 wall=14.231µs
+    regression_test.go:10: scope_only nodes=8192 part=4 arm=0 rep=1 alloc=16785408 wall=29.587558ms
+    regression_test.go:10: scope_only nodes=8192 part=4 arm=0 rep=2 alloc=16785408 wall=11.52972ms
+    regression_test.go:10: scope_only nodes=8192 part=4 arm=1 rep=2 alloc=8192 wall=18.107µs
+    regression_test.go:16: actual revision DF191 source_sha=e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c
+    regression_test.go:16: actual revision DF199 source_sha=204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc
+    regression_test.go:16: actual revision DF207 source_sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3
+    regression_test.go:16: actual revision DF215 source_sha=6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7
+    regression_test.go:16: actual revision DF223 source_sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+    regression_test.go:16: actual revision DF231 source_sha=83eb56a44ba0ebf9c3165ef94bf6343ba788b9ed236b9f558603864714831a2d
+    regression_test.go:25: nodes=25 options=124 partitions=1 largest=25 joint=6
+    regression_test.go:31: native alg=current arm=0 rep=0 selection=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] objective=1.723908304e+06 alloc=3632 wall=25.528µs
+    regression_test.go:31: native alg=current arm=1 rep=0 selection=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] objective=1.723908304e+06 alloc=3520 wall=23.966µs
+    regression_test.go:31: native alg=current arm=1 rep=1 selection=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] objective=1.723908304e+06 alloc=3520 wall=19.539µs
+    regression_test.go:31: native alg=current arm=0 rep=1 selection=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] objective=1.723908304e+06 alloc=3632 wall=17.947µs
+    regression_test.go:31: native alg=local arm=0 rep=0 selection=[0 0 0 0 0 0 5 1 1 5 4 5 1 1 1 1 2 2 2 1 4 5 1 5 2] objective=1.35098865925e+06 alloc=4440 wall=49.044µs
+    regression_test.go:31: native alg=local arm=1 rep=0 selection=[0 0 0 0 0 0 5 1 1 5 4 5 1 1 1 1 2 2 2 1 4 5 1 5 2] objective=1.35098865925e+06 alloc=4328 wall=125.86µs
+    regression_test.go:31: native alg=local arm=1 rep=1 selection=[0 0 0 0 0 0 5 1 1 5 4 5 1 1 1 1 2 2 2 1 4 5 1 5 2] objective=1.35098865925e+06 alloc=4328 wall=47.292µs
+    regression_test.go:31: native alg=local arm=0 rep=1 selection=[0 0 0 0 0 0 5 1 1 5 4 5 1 1 1 1 2 2 2 1 4 5 1 5 2] objective=1.35098865925e+06 alloc=4440 wall=41.333µs
+    regression_test.go:31: native alg=single arm=0 rep=0 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=107568 wall=2.709532ms
+    regression_test.go:31: native alg=single arm=1 rep=0 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=5448 wall=482.509µs
+    regression_test.go:31: native alg=single arm=1 rep=1 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=5448 wall=718.746µs
+    regression_test.go:31: native alg=single arm=0 rep=1 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=5448 wall=700.758µs
+    regression_test.go:31: native alg=edmonds arm=0 rep=0 selection=[0 0 0 0 0 0 5 5 1 4 0 5 1 1 2 4 0 2 2 1 4 6 1 2 1] objective=1.35879777625e+06 alloc=42304 wall=102.655µs
+    regression_test.go:31: native alg=edmonds arm=1 rep=0 selection=[0 0 0 0 0 0 5 5 1 4 0 5 1 1 2 4 0 2 2 1 4 6 1 2 1] objective=1.35879777625e+06 alloc=34680 wall=65.199µs
+    regression_test.go:31: native alg=edmonds arm=1 rep=1 selection=[0 0 0 0 0 0 5 5 1 4 0 5 1 1 2 4 0 2 2 1 4 6 1 2 1] objective=1.35879777625e+06 alloc=34680 wall=53.081µs
+    regression_test.go:31: native alg=edmonds arm=0 rep=1 selection=[0 0 0 0 0 0 5 5 1 4 0 5 1 1 2 4 0 2 2 1 4 6 1 2 1] objective=1.35879777625e+06 alloc=34680 wall=52.68µs
+    regression_test.go:31: native alg=global arm=0 rep=0 selection=[0 0 0 0 0 0 1 4 1 7 7 7 7 7 2 3 2 1 1 1 2 3 2 2 2] objective=1.19923303999998e+06 alloc=139000 wall=3.035624ms
+    regression_test.go:31: native alg=global arm=1 rep=0 selection=[0 0 0 0 0 0 1 4 1 7 7 7 7 7 2 3 2 1 1 1 2 3 2 2 2] objective=1.19923303999998e+06 alloc=76720 wall=2.732486ms
+    regression_test.go:31: native alg=global arm=1 rep=1 selection=[0 0 0 0 0 0 1 4 1 7 7 7 7 7 2 3 2 1 1 1 2 3 2 2 2] objective=1.19923303999998e+06 alloc=76528 wall=2.395267ms
+    regression_test.go:31: native alg=global arm=0 rep=1 selection=[0 0 0 0 0 0 1 4 1 7 7 7 7 7 2 3 2 1 1 1 2 3 2 2 2] objective=1.19923303999998e+06 alloc=76752 wall=3.408346ms
+    regression_test.go:31: native alg=oracle arm=0 rep=0 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=7688 wall=506.094µs
+    regression_test.go:31: native alg=oracle arm=1 rep=0 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=7688 wall=602.3µs
+    regression_test.go:31: native alg=oracle arm=1 rep=1 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=7688 wall=769.211µs
+    regression_test.go:31: native alg=oracle arm=0 rep=1 selection=[0 0 0 0 0 0 1 4 1 1 1 1 1 1 2 3 2 1 1 1 4 5 1 0 0] objective=1.234281675999998e+06 alloc=7864 wall=1.636871ms
+--- PASS: TestBacklogScopedSelections2388 (1.07s)
+PASS
