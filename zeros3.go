@@ -237414,6 +237414,7 @@ func (c *streamClient) getRanges(ctx context.Context, p streamPiece) ([]byte, er
 type StreamQuery struct {
 	From, To *int64 // event time in microseconds, From <= t < To
 	Series   []string
+	After    int64 // DF225: the bytes from this offset on, a line's start (no selection, no pin)
 	Pin      string
 	Digest   string // the pin's, from outside
 	Warn     func(string)
@@ -237552,7 +237553,7 @@ func (c *streamClient) plan(ctx context.Context, cat *streamCatalog, pin *stream
 	}()
 	err := streamOrder(ctx, streamAhead, func(yield func(streamSegment) bool) {
 		for _, s := range cat.live() {
-			if pin != nil && (s.Base < pin.Start || s.Base+s.Size > pin.End) {
+			if pin != nil && (s.Base < pin.Start || s.Base+s.Size > pin.End) || s.Base+s.Size <= q.After {
 				continue
 			}
 			if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) {
@@ -237586,6 +237587,9 @@ func (c *streamClient) pieces(cat *streamCatalog, base int64, blocks []streamBlo
 		want = append(want, streamHash([]byte(s)))
 	}
 	for i, k := range blocks {
+		if base+k.off+k.size <= q.After {
+			continue
+		}
 		if q.selects() && !(q.spans(k.spans) && (k.any || want == nil || slices.ContainsFunc(want, k.set.has))) {
 			continue
 		}
@@ -237671,6 +237675,9 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 		begin = end
 	}
 	out = c.pieces(cat, base, blocks, q)
+	if pin == nil && q.After > base+done { // in what no frame covers: a line's start
+		done = q.After - base
+	}
 	rest := streamPiece{cat: cat, base: base, off: done, begin: begin}
 	for at := done; pin == nil || at < pin.End-base; {
 		n := int64(4 << 20)
@@ -237738,6 +237745,9 @@ func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 		if x.finish(); x.done != p.size || hex.EncodeToString(x.chain[:]) != p.whole.Index {
 			return fmt.Errorf("%w: segment %d", errStreamBytes, p.base)
 		}
+		if q.After > p.base {
+			p.data = p.data[min(q.After-p.base, int64(len(p.data))):]
+		}
 		atomic.AddInt64(&c.stats.Unindexed, p.size)
 		return c.filter(w, cat.parser, p.data, cat.before(p.base), q)
 	}
@@ -237753,6 +237763,9 @@ func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 		rest = rest[k.size:]
 		if sha256.Sum256(b) != k.sum {
 			return fmt.Errorf("%w: segment %d at %d", errStreamBytes, p.base, k.off)
+		}
+		if cut := q.After - p.base - k.off; cut > 0 { // the block that the offset falls in, proved whole
+			b = b[cut:]
 		}
 		c.stats.Blocks++
 		before := c.stats.Bytes
@@ -238125,6 +238138,8 @@ const streamUsage = `usage: zeros3 stream COMMAND [flags] s3://BUCKET/STREAM
   retain -before T | -keep-bytes N [-dry-run]
                        drop closed segments from the front
   verify [-repair]     read everything and compare it with the index
+  state COMMAND ... NAME s3://BUCKET/STREAM
+                       latest values by key, or windows of event time, kept in generations (zeros3 stream state)
 `
 
 type streamList []string
@@ -238154,6 +238169,10 @@ func runStream(args []string) {
 		usage()
 	}
 	cmd := args[0]
+	if cmd == "state" {
+		runStreamState(args[1:])
+		return
+	}
 	fail := func(err error) {
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
