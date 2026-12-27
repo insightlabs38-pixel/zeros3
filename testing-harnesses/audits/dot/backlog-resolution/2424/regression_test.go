@@ -81,7 +81,7 @@ func TestBacklogRealReplicaDeclaration2424(t *testing.T) {
 		r, e = w.Commit()
 		must(e)
 		must(w.Close())
-		req := CaptureRequest{Version: captureVersion, Series: series, New: i == 0, Operation: newUUIDv7(), Name: "local declaration proof"}
+		req := CaptureRequest{Version: captureVersion, Series: series, New: i == 0, Operation: newUUIDv7(), Name: "local-declaration-proof"}
 		if i == 0 {
 			req.Members = []CaptureMember{{Name: "artifact", Kind: "tree", ID: r.Tree}}
 		}
