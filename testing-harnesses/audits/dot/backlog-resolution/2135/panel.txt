@@ -1,0 +1,79 @@
+{"event": "exhaustive", "counts": {"1": [36, 36, 0], "2": [630, 630, 0], "3": [5508, 7140, 1632], "4": [23409, 52785, 29376]}}
+{"event": "random-mixed", "loss": 3, "stock": 3989, "paired": 4000, "trials": 4000}
+{"event": "random-mixed", "loss": 4, "stock": 3959, "paired": 3999, "trials": 4000}
+{"event": "random-mixed", "loss": 5, "stock": 3869, "paired": 3997, "trials": 4000}
+{"event": "random-mixed", "loss": 6, "stock": 3764, "paired": 3989, "trials": 4000}
+{"event": "random-mixed", "loss": 8, "stock": 3401, "paired": 3935, "trials": 4000}
+{"event": "random-mixed", "loss": 12, "stock": 2202, "paired": 3518, "trials": 4000}
+{"event": "random-mixed", "loss": 16, "stock": 933, "paired": 2624, "trials": 4000}
+{"event": "random-mixed", "loss": 24, "stock": 12, "paired": 336, "trials": 4000}
+{"event": "random-mixed", "loss": 32, "stock": 0, "paired": 0, "trials": 4000}
+{"event": "all-bursts", "loss": 16, "stock": 241, "paired": 241, "trials": 241}
+{"event": "all-bursts", "loss": 24, "stock": 233, "paired": 233, "trials": 233}
+{"event": "all-bursts", "loss": 32, "stock": 225, "paired": 225, "trials": 225}
+{"event": "all-bursts", "loss": 33, "stock": 0, "paired": 0, "trials": 224}
+{"event": "all-bursts", "loss": 48, "stock": 0, "paired": 0, "trials": 209}
+{"event": "domain", "columns": [0, 1, 2], "rows": [0], "stock": false, "paired": true}
+{"event": "domain", "columns": [0, 1, 2], "rows": [0, 1], "stock": false, "paired": false}
+{"event": "domain", "columns": [0, 1, 2], "rows": [0, 3], "stock": false, "paired": true}
+{"event": "domain", "columns": [0, 1, 2], "rows": [0, 2, 4, 6], "stock": false, "paired": true}
+{"event": "domain", "columns": [0, 7, 15], "rows": [0], "stock": false, "paired": true}
+{"event": "domain", "columns": [0, 7, 15], "rows": [0, 1], "stock": false, "paired": false}
+{"event": "domain", "columns": [0, 7, 15], "rows": [0, 3], "stock": false, "paired": true}
+{"event": "domain", "columns": [0, 7, 15], "rows": [0, 2, 4, 6], "stock": false, "paired": true}
+{"event": "encode", "code": "stock", "sha": "e67f62766089e056dc3d293d9ff55395bd45a4efccd3fe098edaea367f654525", "parity_bytes": 131072, "parity_sha": "9cfd25f5b6b6ff361a2a2e3f9a17737bd474893ab5f87353c04b087db1f3c00b", "ns": 9600420}
+{"event": "encode", "code": "paired", "sha": "e67f62766089e056dc3d293d9ff55395bd45a4efccd3fe098edaea367f654525", "parity_bytes": 131072, "parity_sha": "a9cab78941451e0145c85d779bf5af2d75b73b67e7d605ca23944b5fcd7030d8", "ns": 20477299}
+{"event": "actual", "case": "single-data", "code": "stock", "loss": 1, "exact": true, "reads": 16, "ns": 825637}
+{"event": "actual", "case": "single-data", "code": "paired", "loss": 1, "exact": true, "reads": 17, "ns": 1280774}
+{"event": "actual", "case": "single-parity", "code": "stock", "loss": 1, "exact": true, "reads": 16, "ns": 970846}
+{"event": "actual", "case": "single-parity", "code": "paired", "loss": 1, "exact": true, "reads": 17, "ns": 194604}
+{"event": "actual", "case": "same-row-2", "code": "stock", "loss": 2, "exact": true, "reads": 16, "ns": 951296}
+{"event": "actual", "case": "same-row-2", "code": "paired", "loss": 2, "exact": true, "reads": 34, "ns": 1142806}
+{"event": "actual", "case": "same-row-3", "code": "stock", "loss": 3, "exact": false, "reads": 0, "ns": 3525}
+{"event": "actual", "case": "same-row-3", "code": "paired", "loss": 3, "exact": true, "reads": 33, "ns": 2008073}
+{"event": "actual", "case": "three-plus-one", "code": "stock", "loss": 4, "exact": false, "reads": 0, "ns": 5308}
+{"event": "actual", "case": "three-plus-one", "code": "paired", "loss": 4, "exact": true, "reads": 32, "ns": 1558374}
+{"event": "actual", "case": "two-plus-two", "code": "stock", "loss": 4, "exact": true, "reads": 32, "ns": 1432684}
+{"event": "actual", "case": "two-plus-two", "code": "paired", "loss": 4, "exact": true, "reads": 32, "ns": 1692246}
+{"event": "actual", "case": "same-row-4", "code": "stock", "loss": 4, "exact": false, "reads": 0, "ns": 3665}
+{"event": "actual", "case": "same-row-4", "code": "paired", "loss": 4, "exact": false, "reads": 0, "ns": 3946}
+{"event": "actual", "case": "one-physical-column", "code": "stock", "loss": 16, "exact": true, "reads": 256, "ns": 5793370}
+{"event": "actual", "case": "one-physical-column", "code": "paired", "loss": 16, "exact": true, "reads": 272, "ns": 771245}
+{"event": "actual", "case": "two-physical-columns", "code": "stock", "loss": 32, "exact": true, "reads": 256, "ns": 9457274}
+{"event": "actual", "case": "two-physical-columns", "code": "paired", "loss": 32, "exact": true, "reads": 256, "ns": 22651011}
+{"event": "actual", "case": "whole-parity", "code": "stock", "loss": 32, "exact": true, "reads": 256, "ns": 14537827}
+{"event": "actual", "case": "whole-parity", "code": "paired", "loss": 32, "exact": true, "reads": 256, "ns": 16209833}
+{"event": "actual", "case": "contiguous-burst32", "code": "stock", "loss": 32, "exact": true, "reads": 256, "ns": 21859145}
+{"event": "actual", "case": "contiguous-burst32", "code": "paired", "loss": 32, "exact": true, "reads": 256, "ns": 48536973}
+{"event": "actual", "case": "random16", "code": "stock", "loss": 16, "exact": false, "reads": 0, "ns": 8453}
+{"event": "actual", "case": "random16", "code": "paired", "loss": 16, "exact": true, "reads": 164, "ns": 9975747}
+{"event": "actual", "case": "random32", "code": "stock", "loss": 32, "exact": false, "reads": 0, "ns": 7872}
+{"event": "actual", "case": "random32", "code": "paired", "loss": 32, "exact": false, "reads": 0, "ns": 11257}
+{"event": "encode", "code": "stock", "sha": "77d9982a782ee034112c4919af421eeb398ad220b1d37c6b60e1abd1e4789f80", "parity_bytes": 131072, "parity_sha": "62c435d4eeb715171ec48efc53bb8c3834ed35680c135e334b2b10bb5bcc0455", "ns": 19191196}
+{"event": "encode", "code": "paired", "sha": "77d9982a782ee034112c4919af421eeb398ad220b1d37c6b60e1abd1e4789f80", "parity_bytes": 131072, "parity_sha": "3884789285e42ec0665edcf6e8adddf054f2e7b288d9e84b6c1b7bfce9acdd19", "ns": 55970375}
+{"event": "actual", "case": "single-data", "code": "stock", "loss": 1, "exact": true, "reads": 16, "ns": 2305592}
+{"event": "actual", "case": "single-data", "code": "paired", "loss": 1, "exact": true, "reads": 17, "ns": 1045910}
+{"event": "actual", "case": "single-parity", "code": "stock", "loss": 1, "exact": true, "reads": 16, "ns": 1215155}
+{"event": "actual", "case": "single-parity", "code": "paired", "loss": 1, "exact": true, "reads": 17, "ns": 205360}
+{"event": "actual", "case": "same-row-2", "code": "stock", "loss": 2, "exact": true, "reads": 16, "ns": 2251991}
+{"event": "actual", "case": "same-row-2", "code": "paired", "loss": 2, "exact": true, "reads": 34, "ns": 1819529}
+{"event": "actual", "case": "same-row-3", "code": "stock", "loss": 3, "exact": false, "reads": 0, "ns": 3725}
+{"event": "actual", "case": "same-row-3", "code": "paired", "loss": 3, "exact": true, "reads": 33, "ns": 2406365}
+{"event": "actual", "case": "three-plus-one", "code": "stock", "loss": 4, "exact": false, "reads": 0, "ns": 4006}
+{"event": "actual", "case": "three-plus-one", "code": "paired", "loss": 4, "exact": true, "reads": 32, "ns": 2362077}
+{"event": "actual", "case": "two-plus-two", "code": "stock", "loss": 4, "exact": true, "reads": 32, "ns": 3691355}
+{"event": "actual", "case": "two-plus-two", "code": "paired", "loss": 4, "exact": true, "reads": 32, "ns": 3523392}
+{"event": "actual", "case": "same-row-4", "code": "stock", "loss": 4, "exact": false, "reads": 0, "ns": 6971}
+{"event": "actual", "case": "same-row-4", "code": "paired", "loss": 4, "exact": false, "reads": 0, "ns": 5108}
+{"event": "actual", "case": "one-physical-column", "code": "stock", "loss": 16, "exact": true, "reads": 256, "ns": 11058973}
+{"event": "actual", "case": "one-physical-column", "code": "paired", "loss": 16, "exact": true, "reads": 272, "ns": 187897186}
+{"event": "actual", "case": "two-physical-columns", "code": "stock", "loss": 32, "exact": true, "reads": 256, "ns": 264946937}
+{"event": "actual", "case": "two-physical-columns", "code": "paired", "loss": 32, "exact": true, "reads": 256, "ns": 354701964}
+{"event": "actual", "case": "whole-parity", "code": "stock", "loss": 32, "exact": true, "reads": 256, "ns": 24251889}
+{"event": "actual", "case": "whole-parity", "code": "paired", "loss": 32, "exact": true, "reads": 256, "ns": 16540421}
+{"event": "actual", "case": "contiguous-burst32", "code": "stock", "loss": 32, "exact": true, "reads": 256, "ns": 12620312}
+{"event": "actual", "case": "contiguous-burst32", "code": "paired", "loss": 32, "exact": true, "reads": 256, "ns": 16309032}
+{"event": "actual", "case": "random16", "code": "stock", "loss": 16, "exact": false, "reads": 0, "ns": 7271}
+{"event": "actual", "case": "random16", "code": "paired", "loss": 16, "exact": true, "reads": 164, "ns": 7322700}
+{"event": "actual", "case": "random32", "code": "stock", "loss": 32, "exact": false, "reads": 0, "ns": 9334}
+{"event": "actual", "case": "random32", "code": "paired", "loss": 32, "exact": false, "reads": 0, "ns": 13260}
