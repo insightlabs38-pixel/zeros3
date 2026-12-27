@@ -1,0 +1,4758 @@
+{
+  "blosc2": "4.18.0",
+  "numpy": "2.3.5",
+  "results": [
+    {
+      "name": "map-old",
+      "meta": 398,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 4861175,
+          "whole_chunk_decoded": 7801600,
+          "sha": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+          "wall_ms": 41.55160000664182,
+          "physical_bytes": 4861151,
+          "calls": 457,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 109058,
+          "whole_chunk_decoded": 169600,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "wall_ms": 0.38867600960657,
+          "physical_bytes": 13633,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 4861175,
+          "whole_chunk_decoded": 7801600,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "wall_ms": 15.209742006845772,
+          "physical_bytes": 4861151,
+          "calls": 457,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 109058,
+          "whole_chunk_decoded": 169600,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "wall_ms": 0.15127798542380333,
+          "physical_bytes": 13633,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "whole_chunk_bytes": 527579,
+          "whole_chunk_decoded": 848000,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "wall_ms": 1.705100992694497,
+          "physical_bytes": 501136,
+          "calls": 48,
+          "decoded": 805600,
+          "physical_chunks": 5,
+          "blocks": 38,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "whole_chunk_bytes": 214354,
+          "whole_chunk_decoded": 339200,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "wall_ms": 0.24779298109933734,
+          "physical_bytes": 40369,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 110757,
+          "whole_chunk_decoded": 169600,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "wall_ms": 0.1378479937557131,
+          "physical_bytes": 41920,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "whole_chunk_bytes": 103207,
+          "whole_chunk_decoded": 169600,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "wall_ms": 0.9086600039154291,
+          "physical_bytes": 38539,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 103189,
+          "whole_chunk_decoded": 169600,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "wall_ms": 0.23917100043036044,
+          "physical_bytes": 38839,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 215370,
+          "whole_chunk_decoded": 339200,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "wall_ms": 0.26483897818252444,
+          "physical_bytes": 54148,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 109286,
+          "whole_chunk_decoded": 169600,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "wall_ms": 0.2707779931370169,
+          "physical_bytes": 54477,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "whole_chunk_bytes": 105193,
+          "whole_chunk_decoded": 169600,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "wall_ms": 0.22880500182509422,
+          "physical_bytes": 39872,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "whole_chunk_bytes": 217069,
+          "whole_chunk_decoded": 339200,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "wall_ms": 0.2621660241857171,
+          "physical_bytes": 54504,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 103492,
+          "whole_chunk_decoded": 169600,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "wall_ms": 0.2775279863271862,
+          "physical_bytes": 51777,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "whole_chunk_bytes": 104644,
+          "whole_chunk_decoded": 169600,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "wall_ms": 0.16074298764578998,
+          "physical_bytes": 39430,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 105585,
+          "whole_chunk_decoded": 169600,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "wall_ms": 0.16294600209221244,
+          "physical_bytes": 39527,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 103192,
+          "whole_chunk_decoded": 169600,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "wall_ms": 0.26858499040827155,
+          "physical_bytes": 38622,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 217831,
+          "whole_chunk_decoded": 339200,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "wall_ms": 0.2760660136118531,
+          "physical_bytes": 54584,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "whole_chunk_bytes": 210914,
+          "whole_chunk_decoded": 339200,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "wall_ms": 0.22641097893938422,
+          "physical_bytes": 39262,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 103189,
+          "whole_chunk_decoded": 169600,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "wall_ms": 0.1872529974207282,
+          "physical_bytes": 51618,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "whole_chunk_bytes": 103003,
+          "whole_chunk_decoded": 169600,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "wall_ms": 0.15664601232856512,
+          "physical_bytes": 38571,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        }
+      ]
+    },
+    {
+      "name": "map-new",
+      "meta": 398,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 4861204,
+          "whole_chunk_decoded": 7801600,
+          "sha": "9ce2c25f1ed68258b2632b499d4f1d206b4ba6c42fc5402752f13ada0da0940b",
+          "wall_ms": 16.732738993596286,
+          "physical_bytes": 4861180,
+          "calls": 457,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 109058,
+          "whole_chunk_decoded": 169600,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "wall_ms": 0.3298369992990047,
+          "physical_bytes": 13633,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 4861204,
+          "whole_chunk_decoded": 7801600,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "wall_ms": 15.327419998357072,
+          "physical_bytes": 4861180,
+          "calls": 457,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 109058,
+          "whole_chunk_decoded": 169600,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "wall_ms": 0.12683201930485666,
+          "physical_bytes": 13633,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "whole_chunk_bytes": 527579,
+          "whole_chunk_decoded": 848000,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "wall_ms": 1.6138740174937993,
+          "physical_bytes": 501136,
+          "calls": 48,
+          "decoded": 805600,
+          "physical_chunks": 5,
+          "blocks": 38,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "whole_chunk_bytes": 214354,
+          "whole_chunk_decoded": 339200,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "wall_ms": 0.2370770089328289,
+          "physical_bytes": 40369,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 110757,
+          "whole_chunk_decoded": 169600,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "wall_ms": 0.13797899009659886,
+          "physical_bytes": 41920,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "whole_chunk_bytes": 103207,
+          "whole_chunk_decoded": 169600,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "wall_ms": 0.16367700300179422,
+          "physical_bytes": 38539,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 103189,
+          "whole_chunk_decoded": 169600,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "wall_ms": 0.16226500156335533,
+          "physical_bytes": 38839,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 215370,
+          "whole_chunk_decoded": 339200,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "wall_ms": 0.38220698479563,
+          "physical_bytes": 54148,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 109286,
+          "whole_chunk_decoded": 169600,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "wall_ms": 0.29029700090177357,
+          "physical_bytes": 54477,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "whole_chunk_bytes": 105193,
+          "whole_chunk_decoded": 169600,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "wall_ms": 0.26484898990020156,
+          "physical_bytes": 39872,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "whole_chunk_bytes": 217069,
+          "whole_chunk_decoded": 339200,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "wall_ms": 0.30974700348451734,
+          "physical_bytes": 54504,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 103492,
+          "whole_chunk_decoded": 169600,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "wall_ms": 0.2778590132948011,
+          "physical_bytes": 51777,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "whole_chunk_bytes": 104644,
+          "whole_chunk_decoded": 169600,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "wall_ms": 0.23184900055639446,
+          "physical_bytes": 39430,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 105585,
+          "whole_chunk_decoded": 169600,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "wall_ms": 0.23968101595528424,
+          "physical_bytes": 39527,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 103192,
+          "whole_chunk_decoded": 169600,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "wall_ms": 0.27933099772781134,
+          "physical_bytes": 38622,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 217860,
+          "whole_chunk_decoded": 339200,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "wall_ms": 0.3215149918105453,
+          "physical_bytes": 54584,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "whole_chunk_bytes": 210914,
+          "whole_chunk_decoded": 339200,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "wall_ms": 0.3304279816802591,
+          "physical_bytes": 39262,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 103189,
+          "whole_chunk_decoded": 169600,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "wall_ms": 0.27978100115433335,
+          "physical_bytes": 51618,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "whole_chunk_bytes": 103003,
+          "whole_chunk_decoded": 169600,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "wall_ms": 0.21208901307545602,
+          "physical_bytes": 38571,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        }
+      ]
+    },
+    {
+      "name": "point-old",
+      "meta": 1287,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 4980628,
+          "whole_chunk_decoded": 8448000,
+          "sha": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+          "wall_ms": 170.2401920047123,
+          "physical_bytes": 4978428,
+          "calls": 6985,
+          "decoded": 8096000,
+          "physical_chunks": 330,
+          "blocks": 6325,
+          "virtual_blocks": 0,
+          "output_bytes": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 19010,
+          "whole_chunk_decoded": 25600,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "wall_ms": 0.2462419797666371,
+          "physical_bytes": 1090,
+          "calls": 3,
+          "decoded": 1280,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 106927,
+          "whole_chunk_decoded": 153600,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "wall_ms": 0.5784420063719153,
+          "physical_bytes": 21946,
+          "calls": 35,
+          "decoded": 29440,
+          "physical_chunks": 6,
+          "blocks": 23,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 880847,
+          "whole_chunk_decoded": 1408000,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "wall_ms": 4.9444049946032465,
+          "physical_bytes": 228376,
+          "calls": 385,
+          "decoded": 352000,
+          "physical_chunks": 55,
+          "blocks": 275,
+          "virtual_blocks": 0,
+          "output_bytes": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "whole_chunk_bytes": 73854,
+          "whole_chunk_decoded": 102400,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "wall_ms": 0.2989910135511309,
+          "physical_bytes": 11461,
+          "calls": 20,
+          "decoded": 15360,
+          "physical_chunks": 4,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "whole_chunk_bytes": 72989,
+          "whole_chunk_decoded": 102400,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "wall_ms": 0.18546998035162687,
+          "physical_bytes": 7820,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 35615,
+          "whole_chunk_decoded": 76800,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "wall_ms": 0.21185900550335646,
+          "physical_bytes": 10587,
+          "calls": 18,
+          "decoded": 15360,
+          "physical_chunks": 3,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "whole_chunk_bytes": 23737,
+          "whole_chunk_decoded": 51200,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "wall_ms": 0.15004599117673934,
+          "physical_bytes": 5087,
+          "calls": 12,
+          "decoded": 10240,
+          "physical_chunks": 2,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 57475,
+          "whole_chunk_decoded": 102400,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "wall_ms": 0.21889997879043221,
+          "physical_bytes": 5679,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 22412,
+          "whole_chunk_decoded": 51200,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "wall_ms": 0.12907400378026068,
+          "physical_bytes": 3444,
+          "calls": 10,
+          "decoded": 7680,
+          "physical_chunks": 2,
+          "blocks": 6,
+          "virtual_blocks": 0,
+          "output_bytes": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 10867,
+          "whole_chunk_decoded": 25600,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "wall_ms": 0.07998099317774177,
+          "physical_bytes": 2386,
+          "calls": 6,
+          "decoded": 5120,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "whole_chunk_bytes": 38306,
+          "whole_chunk_decoded": 51200,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "wall_ms": 0.14522901619784534,
+          "physical_bytes": 7632,
+          "calls": 12,
+          "decoded": 10240,
+          "physical_chunks": 2,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "whole_chunk_bytes": 74028,
+          "whole_chunk_decoded": 102400,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "wall_ms": 0.3167369868606329,
+          "physical_bytes": 15254,
+          "calls": 24,
+          "decoded": 20480,
+          "physical_chunks": 4,
+          "blocks": 16,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 66028,
+          "whole_chunk_decoded": 102400,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "wall_ms": 0.19164898549206555,
+          "physical_bytes": 7446,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "whole_chunk_bytes": 78771,
+          "whole_chunk_decoded": 153600,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "wall_ms": 0.43510599061846733,
+          "physical_bytes": 7651,
+          "calls": 24,
+          "decoded": 15360,
+          "physical_chunks": 6,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 48604,
+          "whole_chunk_decoded": 102400,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "wall_ms": 0.2230560057796538,
+          "physical_bytes": 7077,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 9585,
+          "whole_chunk_decoded": 25600,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "wall_ms": 0.04188300226815045,
+          "physical_bytes": 591,
+          "calls": 3,
+          "decoded": 1280,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 85981,
+          "whole_chunk_decoded": 153600,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "wall_ms": 0.45712900464423,
+          "physical_bytes": 18943,
+          "calls": 36,
+          "decoded": 30720,
+          "physical_chunks": 6,
+          "blocks": 24,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "whole_chunk_bytes": 26032,
+          "whole_chunk_decoded": 51200,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "wall_ms": 0.2957250108011067,
+          "physical_bytes": 10903,
+          "calls": 20,
+          "decoded": 20480,
+          "physical_chunks": 2,
+          "blocks": 16,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 21225,
+          "whole_chunk_decoded": 51200,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "wall_ms": 0.09525401401333511,
+          "physical_bytes": 1301,
+          "calls": 6,
+          "decoded": 2560,
+          "physical_chunks": 2,
+          "blocks": 2,
+          "virtual_blocks": 0,
+          "output_bytes": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "whole_chunk_bytes": 97097,
+          "whole_chunk_decoded": 153600,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "wall_ms": 0.2614239929243922,
+          "physical_bytes": 10154,
+          "calls": 24,
+          "decoded": 15360,
+          "physical_chunks": 6,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        }
+      ]
+    },
+    {
+      "name": "point-new",
+      "meta": 1287,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 4980656,
+          "whole_chunk_decoded": 8448000,
+          "sha": "9ce2c25f1ed68258b2632b499d4f1d206b4ba6c42fc5402752f13ada0da0940b",
+          "wall_ms": 109.27021299721673,
+          "physical_bytes": 4978456,
+          "calls": 6985,
+          "decoded": 8096000,
+          "physical_chunks": 330,
+          "blocks": 6325,
+          "virtual_blocks": 0,
+          "output_bytes": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 19010,
+          "whole_chunk_decoded": 25600,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "wall_ms": 0.26711300597526133,
+          "physical_bytes": 1090,
+          "calls": 3,
+          "decoded": 1280,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 106927,
+          "whole_chunk_decoded": 153600,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "wall_ms": 0.8289300021715462,
+          "physical_bytes": 21946,
+          "calls": 35,
+          "decoded": 29440,
+          "physical_chunks": 6,
+          "blocks": 23,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 880847,
+          "whole_chunk_decoded": 1408000,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "wall_ms": 6.229352002264932,
+          "physical_bytes": 228376,
+          "calls": 385,
+          "decoded": 352000,
+          "physical_chunks": 55,
+          "blocks": 275,
+          "virtual_blocks": 0,
+          "output_bytes": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "whole_chunk_bytes": 73854,
+          "whole_chunk_decoded": 102400,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "wall_ms": 0.45864100684411824,
+          "physical_bytes": 11461,
+          "calls": 20,
+          "decoded": 15360,
+          "physical_chunks": 4,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "whole_chunk_bytes": 72989,
+          "whole_chunk_decoded": 102400,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "wall_ms": 0.372832000721246,
+          "physical_bytes": 7820,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 35615,
+          "whole_chunk_decoded": 76800,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "wall_ms": 0.3039079892914742,
+          "physical_bytes": 10587,
+          "calls": 18,
+          "decoded": 15360,
+          "physical_chunks": 3,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "whole_chunk_bytes": 23737,
+          "whole_chunk_decoded": 51200,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "wall_ms": 0.15553500270470977,
+          "physical_bytes": 5087,
+          "calls": 12,
+          "decoded": 10240,
+          "physical_chunks": 2,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 57475,
+          "whole_chunk_decoded": 102400,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "wall_ms": 0.17459300579503179,
+          "physical_bytes": 5679,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 22412,
+          "whole_chunk_decoded": 51200,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "wall_ms": 0.12765199062414467,
+          "physical_bytes": 3444,
+          "calls": 10,
+          "decoded": 7680,
+          "physical_chunks": 2,
+          "blocks": 6,
+          "virtual_blocks": 0,
+          "output_bytes": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 10867,
+          "whole_chunk_decoded": 25600,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "wall_ms": 0.11381099466234446,
+          "physical_bytes": 2386,
+          "calls": 6,
+          "decoded": 5120,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "whole_chunk_bytes": 38306,
+          "whole_chunk_decoded": 51200,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "wall_ms": 0.18822401762008667,
+          "physical_bytes": 7632,
+          "calls": 12,
+          "decoded": 10240,
+          "physical_chunks": 2,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "whole_chunk_bytes": 74028,
+          "whole_chunk_decoded": 102400,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "wall_ms": 0.28778400155715644,
+          "physical_bytes": 15254,
+          "calls": 24,
+          "decoded": 20480,
+          "physical_chunks": 4,
+          "blocks": 16,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 66028,
+          "whole_chunk_decoded": 102400,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "wall_ms": 0.17904999549500644,
+          "physical_bytes": 7446,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "whole_chunk_bytes": 78771,
+          "whole_chunk_decoded": 153600,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "wall_ms": 0.3010740038007498,
+          "physical_bytes": 7651,
+          "calls": 24,
+          "decoded": 15360,
+          "physical_chunks": 6,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 48604,
+          "whole_chunk_decoded": 102400,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "wall_ms": 0.1930010039359331,
+          "physical_bytes": 7077,
+          "calls": 16,
+          "decoded": 10240,
+          "physical_chunks": 4,
+          "blocks": 8,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 9585,
+          "whole_chunk_decoded": 25600,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "wall_ms": 0.03868900239467621,
+          "physical_bytes": 591,
+          "calls": 3,
+          "decoded": 1280,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 85981,
+          "whole_chunk_decoded": 153600,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "wall_ms": 0.4722729790955782,
+          "physical_bytes": 18943,
+          "calls": 36,
+          "decoded": 30720,
+          "physical_chunks": 6,
+          "blocks": 24,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "whole_chunk_bytes": 26032,
+          "whole_chunk_decoded": 51200,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "wall_ms": 0.39685802767053246,
+          "physical_bytes": 10903,
+          "calls": 20,
+          "decoded": 20480,
+          "physical_chunks": 2,
+          "blocks": 16,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 21225,
+          "whole_chunk_decoded": 51200,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "wall_ms": 0.12127301306463778,
+          "physical_bytes": 1301,
+          "calls": 6,
+          "decoded": 2560,
+          "physical_chunks": 2,
+          "blocks": 2,
+          "virtual_blocks": 0,
+          "output_bytes": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "whole_chunk_bytes": 97097,
+          "whole_chunk_decoded": 153600,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "wall_ms": 0.2678140008356422,
+          "physical_bytes": 10154,
+          "calls": 24,
+          "decoded": 15360,
+          "physical_chunks": 6,
+          "blocks": 12,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        }
+      ]
+    },
+    {
+      "name": "full-zeros",
+      "meta": 285,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 374,
+          "whole_chunk_decoded": 1408,
+          "sha": "80422bc3d307b4a25bdafcc84ac7fb01cb55a09810e8b0f37bb12e0edb5c48ca",
+          "wall_ms": 0.9086599748115987,
+          "physical_bytes": 374,
+          "calls": 22,
+          "decoded": 0,
+          "physical_chunks": 11,
+          "blocks": 88,
+          "virtual_blocks": 8,
+          "output_bytes": 1536
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.04769201041199267,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 102,
+          "whole_chunk_decoded": 384,
+          "sha": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "wall_ms": 0.10281501454301178,
+          "physical_bytes": 102,
+          "calls": 6,
+          "decoded": 0,
+          "physical_chunks": 3,
+          "blocks": 6,
+          "virtual_blocks": 0,
+          "output_bytes": 24
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 136,
+          "whole_chunk_decoded": 512,
+          "sha": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "wall_ms": 0.1818639866542071,
+          "physical_bytes": 136,
+          "calls": 8,
+          "decoded": 0,
+          "physical_chunks": 4,
+          "blocks": 16,
+          "virtual_blocks": 0,
+          "output_bytes": 128
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.034783006412908435,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.02064098953269422,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.02027102163992822,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.018517981516197324,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.018768012523651123,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.019108993001282215,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.018327991710975766,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.017976999515667558,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.018697988707572222,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.04903398803435266,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.022683991119265556,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.018468010239303112,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01563399564474821,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.018127000657841563,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01744600012898445,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01765700289979577,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "whole_chunk_bytes": 34,
+          "whole_chunk_decoded": 128,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01735601108521223,
+          "physical_bytes": 34,
+          "calls": 2,
+          "decoded": 0,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "asarray-zeros",
+      "meta": 268,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "80422bc3d307b4a25bdafcc84ac7fb01cb55a09810e8b0f37bb12e0edb5c48ca",
+          "wall_ms": 0.6945170171093196,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 96,
+          "output_bytes": 1536
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.019949977286159992,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              12
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "wall_ms": 0.05728699034079909,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 6,
+          "output_bytes": 24
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              6,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "wall_ms": 0.12006200267933309,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 16,
+          "output_bytes": 128
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.015703000826761127,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014712015399709344,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014621997252106667,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014262011973187327,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014231016393750906,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              7,
+              8
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01795700518414378,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              3,
+              4
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014290999388322234,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01387100201100111,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.08386600529775023,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.017095997463911772,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.01582398544996977,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              8,
+              9
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.015864003216847777,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.015313009498640895,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014552002539858222,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.014121003914624453,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.022855005227029324,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              9,
+              10
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "whole_chunk_bytes": 0,
+          "whole_chunk_decoded": 0,
+          "sha": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "wall_ms": 0.016254984075203538,
+          "physical_bytes": 0,
+          "calls": 0,
+          "decoded": 0,
+          "physical_chunks": 0,
+          "blocks": 0,
+          "virtual_blocks": 1,
+          "output_bytes": 2
+        }
+      ]
+    },
+    {
+      "name": "lz4-old",
+      "meta": 398,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 7705090,
+          "whole_chunk_decoded": 7801600,
+          "sha": "7910ee28b48790b346ff3bdff05fe085726f528d60234fc97272206889bbe523",
+          "wall_ms": 9.181312983855605,
+          "physical_bytes": 7705078,
+          "calls": 454,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 169242,
+          "whole_chunk_decoded": 169600,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "wall_ms": 0.2312780125066638,
+          "physical_bytes": 21220,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 7705090,
+          "whole_chunk_decoded": 7801600,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "wall_ms": 7.834813004592434,
+          "physical_bytes": 7705078,
+          "calls": 454,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 169242,
+          "whole_chunk_decoded": 169600,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "wall_ms": 0.0802910071797669,
+          "physical_bytes": 21220,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "whole_chunk_bytes": 842696,
+          "whole_chunk_decoded": 848000,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "wall_ms": 0.7215880032163113,
+          "physical_bytes": 800517,
+          "calls": 48,
+          "decoded": 805600,
+          "physical_chunks": 5,
+          "blocks": 38,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "whole_chunk_bytes": 338561,
+          "whole_chunk_decoded": 339200,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "wall_ms": 0.12436800170689821,
+          "physical_bytes": 63657,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 169632,
+          "whole_chunk_decoded": 169600,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "wall_ms": 0.06076099816709757,
+          "physical_bytes": 63632,
+          "calls": 4,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "whole_chunk_bytes": 167815,
+          "whole_chunk_decoded": 169600,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "wall_ms": 0.09250000584870577,
+          "physical_bytes": 62949,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 167777,
+          "whole_chunk_decoded": 169600,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "wall_ms": 0.0925089989323169,
+          "physical_bytes": 62975,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 338954,
+          "whole_chunk_decoded": 339200,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "wall_ms": 0.13216902152635157,
+          "physical_bytes": 84851,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 169480,
+          "whole_chunk_decoded": 169600,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "wall_ms": 0.11061699478887022,
+          "physical_bytes": 84741,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "whole_chunk_bytes": 169055,
+          "whole_chunk_decoded": 169600,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "wall_ms": 0.08775200694799423,
+          "physical_bytes": 63500,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "whole_chunk_bytes": 338921,
+          "whole_chunk_decoded": 339200,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "wall_ms": 0.11969998013228178,
+          "physical_bytes": 84770,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 168499,
+          "whole_chunk_decoded": 169600,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "wall_ms": 0.10900499182753265,
+          "physical_bytes": 84434,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "whole_chunk_bytes": 168317,
+          "whole_chunk_decoded": 169600,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "wall_ms": 0.12569900718517601,
+          "physical_bytes": 63012,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 168627,
+          "whole_chunk_decoded": 169600,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "wall_ms": 0.08765299571678042,
+          "physical_bytes": 63168,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 168446,
+          "whole_chunk_decoded": 169600,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "wall_ms": 0.08939497638493776,
+          "physical_bytes": 63154,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 339013,
+          "whole_chunk_decoded": 339200,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "wall_ms": 0.12370600597932935,
+          "physical_bytes": 84875,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "whole_chunk_bytes": 337481,
+          "whole_chunk_decoded": 339200,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "wall_ms": 0.09581400081515312,
+          "physical_bytes": 63331,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 167777,
+          "whole_chunk_decoded": 169600,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "wall_ms": 0.09795799269340932,
+          "physical_bytes": 83918,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "whole_chunk_bytes": 167632,
+          "whole_chunk_decoded": 169600,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "wall_ms": 0.09532400872558355,
+          "physical_bytes": 62834,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        }
+      ]
+    },
+    {
+      "name": "lz4-new",
+      "meta": 398,
+      "queries": [
+        {
+          "kind": "full",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 7705098,
+          "whole_chunk_decoded": 7801600,
+          "sha": "9ce2c25f1ed68258b2632b499d4f1d206b4ba6c42fc5402752f13ada0da0940b",
+          "wall_ms": 9.68544400529936,
+          "physical_bytes": 7705086,
+          "calls": 454,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 7738000
+        },
+        {
+          "kind": "point",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 169242,
+          "whole_chunk_decoded": 169600,
+          "sha": "3b94dcccb00113bbf0405f55ca926a5f3822d9b7cec80a60be451e36bb4e4255",
+          "wall_ms": 0.22342699230648577,
+          "physical_bytes": 21220,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2
+        },
+        {
+          "kind": "series",
+          "slices": [
+            [
+              0,
+              2920
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              26,
+              27
+            ]
+          ],
+          "whole_chunk_bytes": 7705098,
+          "whole_chunk_decoded": 7801600,
+          "sha": "f98528014128e6e29c0b19e2081833be5c2eaf49ef1c240c5f33089c8c8ded6b",
+          "wall_ms": 8.112391020404175,
+          "physical_bytes": 7705086,
+          "calls": 454,
+          "decoded": 7738000,
+          "physical_chunks": 46,
+          "blocks": 365,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "map",
+          "slices": [
+            [
+              1460,
+              1461
+            ],
+            [
+              0,
+              25
+            ],
+            [
+              0,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 169242,
+          "whole_chunk_decoded": 169600,
+          "sha": "67130b65e270a469ba423a5330efeefbd418fdd80964950edd85578e49f58261",
+          "wall_ms": 0.09400199633091688,
+          "physical_bytes": 21220,
+          "calls": 3,
+          "decoded": 21200,
+          "physical_chunks": 1,
+          "blocks": 1,
+          "virtual_blocks": 0,
+          "output_bytes": 2650
+        },
+        {
+          "kind": "region",
+          "slices": [
+            [
+              973,
+              1265
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              17,
+              22
+            ]
+          ],
+          "whole_chunk_bytes": 842696,
+          "whole_chunk_decoded": 848000,
+          "sha": "4003e03ba1f89a2373e627602a7a21447c41d4a4bbbf5892cf483fa7759ca638",
+          "wall_ms": 0.7663250144105405,
+          "physical_bytes": 800517,
+          "calls": 48,
+          "decoded": 805600,
+          "physical_chunks": 5,
+          "blocks": 38,
+          "virtual_blocks": 0,
+          "output_bytes": 5840
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1849,
+              1871
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              22,
+              29
+            ]
+          ],
+          "whole_chunk_bytes": 338561,
+          "whole_chunk_decoded": 339200,
+          "sha": "ee3490d98f0845e25768e7be3ae6cc975ca360a4192bbe8656b0cc5abca719f5",
+          "wall_ms": 0.11523300781846046,
+          "physical_bytes": 63657,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2689,
+              2711
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 169632,
+          "whole_chunk_decoded": 169600,
+          "sha": "3c201261eff88551af2f430e462e003a5274e0a6346909c5306ae04c6d797720",
+          "wall_ms": 0.05458199302665889,
+          "physical_bytes": 63632,
+          "calls": 4,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2440,
+              2462
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              3,
+              10
+            ]
+          ],
+          "whole_chunk_bytes": 167815,
+          "whole_chunk_decoded": 169600,
+          "sha": "c4ed1a6bfd35efdcfb91188bf283253f2d976b0dbe672a61c03e944d4131a88d",
+          "wall_ms": 0.10169300367124379,
+          "physical_bytes": 62949,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              913,
+              935
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              1,
+              8
+            ]
+          ],
+          "whole_chunk_bytes": 167777,
+          "whole_chunk_decoded": 169600,
+          "sha": "a13095d6694eadacdc5b0e6b20eebf8de2af25efdc994be74808b7cb462f78d5",
+          "wall_ms": 0.09985000360757113,
+          "physical_bytes": 62975,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              319,
+              341
+            ],
+            [
+              22,
+              25
+            ],
+            [
+              46,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 338954,
+          "whole_chunk_decoded": 339200,
+          "sha": "2be844922914f02ccde491329c24a770b1f72e1ece381967c77c85b84b94c1dc",
+          "wall_ms": 0.18633098807185888,
+          "physical_bytes": 84851,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 924
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1483,
+              1505
+            ],
+            [
+              15,
+              19
+            ],
+            [
+              51,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 169480,
+          "whole_chunk_decoded": 169600,
+          "sha": "f4cf2c877923c8cb394d09ffb1491524e25e3cc221246062c4ce4914f0c91e52",
+          "wall_ms": 0.11856897617690265,
+          "physical_bytes": 84741,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 352
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1985,
+              2007
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              21,
+              28
+            ]
+          ],
+          "whole_chunk_bytes": 169055,
+          "whole_chunk_decoded": 169600,
+          "sha": "6e3073a31085c5f3e3375b613bfd7fcb6cddd6455a22537698ede73cc639eda9",
+          "wall_ms": 0.10500798816792667,
+          "physical_bytes": 63500,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1647,
+              1669
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              30,
+              37
+            ]
+          ],
+          "whole_chunk_bytes": 338921,
+          "whole_chunk_decoded": 339200,
+          "sha": "03ab9362a17478bb3c294d92243d335f5ed94cad6a4a9b76b8fc4dc51392c7aa",
+          "wall_ms": 0.14752199058420956,
+          "physical_bytes": 84770,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              647,
+              669
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 168499,
+          "whole_chunk_decoded": 169600,
+          "sha": "ed06627b9b22621bf81c00a12f56644ece06eb26d64a47a817e6c55728b3f637",
+          "wall_ms": 0.12060097651556134,
+          "physical_bytes": 84434,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1026,
+              1048
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              39,
+              46
+            ]
+          ],
+          "whole_chunk_bytes": 168317,
+          "whole_chunk_decoded": 169600,
+          "sha": "c767dfc8faaeaf50044e385a0094f6048869d50eee10a5977b6280e2b52d4c0e",
+          "wall_ms": 0.09647500701248646,
+          "physical_bytes": 63012,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2568,
+              2590
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              7,
+              14
+            ]
+          ],
+          "whole_chunk_bytes": 168627,
+          "whole_chunk_decoded": 169600,
+          "sha": "ea877b791a3b1a665cf7139368b0e4af841b9fe04eb505d185ffe8e1a899bc92",
+          "wall_ms": 0.10508901323191822,
+          "physical_bytes": 63168,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2154,
+              2176
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              50,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 168446,
+          "whole_chunk_decoded": 169600,
+          "sha": "efaff889d54285f310b45d52c8044a93a8ed2f6f7a94398b2e909dd77007ec07",
+          "wall_ms": 0.10689202463254333,
+          "physical_bytes": 63154,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 132
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              123,
+              145
+            ],
+            [
+              17,
+              21
+            ],
+            [
+              34,
+              41
+            ]
+          ],
+          "whole_chunk_bytes": 339021,
+          "whole_chunk_decoded": 339200,
+          "sha": "38886b6e850b9726765c59db0f95e4b44beb335aa5b9fb865e768d8bfd76a3a9",
+          "wall_ms": 0.14741200720891356,
+          "physical_bytes": 84875,
+          "calls": 8,
+          "decoded": 84800,
+          "physical_chunks": 2,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              1144,
+              1166
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              13,
+              20
+            ]
+          ],
+          "whole_chunk_bytes": 337481,
+          "whole_chunk_decoded": 339200,
+          "sha": "d4aea68c033f8e150952bdbd8b0478264f67a81cc3cdc9302cc655ceab822068",
+          "wall_ms": 0.1448789844289422,
+          "physical_bytes": 63331,
+          "calls": 7,
+          "decoded": 63600,
+          "physical_chunks": 2,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              935,
+              957
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              49,
+              53
+            ]
+          ],
+          "whole_chunk_bytes": 167777,
+          "whole_chunk_decoded": 169600,
+          "sha": "93b4cfaa54e7720b38d46900bf6ffa00078a4b2db4c217a7442983158f0e0033",
+          "wall_ms": 0.09765700087882578,
+          "physical_bytes": 83918,
+          "calls": 6,
+          "decoded": 84800,
+          "physical_chunks": 1,
+          "blocks": 4,
+          "virtual_blocks": 0,
+          "output_bytes": 176
+        },
+        {
+          "kind": "random-window",
+          "slices": [
+            [
+              2248,
+              2270
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              9,
+              16
+            ]
+          ],
+          "whole_chunk_bytes": 167632,
+          "whole_chunk_decoded": 169600,
+          "sha": "e29f8c021e663ad2b7b0d638c016f8511b861994f1de2938a25fac813af89862",
+          "wall_ms": 0.12129300739616156,
+          "physical_bytes": 62834,
+          "calls": 5,
+          "decoded": 63600,
+          "physical_chunks": 1,
+          "blocks": 3,
+          "virtual_blocks": 0,
+          "output_bytes": 1232
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+map-old metadata 398 point/series/map/region block/whole 13633/109058 4861151/4861175 13633/109058 501136/527579 random median 40120 105389
+map-new metadata 398 point/series/map/region block/whole 13633/109058 4861180/4861204 13633/109058 501136/527579 random median 40120 105389
+point-old metadata 1287 point/series/map/region block/whole 1090/19010 21946/106927 228376/880847 11461/73854 random median 7539 43455
+point-new metadata 1287 point/series/map/region block/whole 1090/19010 21946/106927 228376/880847 11461/73854 random median 7539 43455
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2502/experiment.py", line 40, in <module>
+    st=time.perf_counter();arr,m=r.query(q['slices']);wall=time.perf_counter()-st;ref=x[tuple(slice(a,b) for a,b in q['slices'])];assert np.array_equal(arr,ref) and sha(arr.tobytes())==q['sha'],(a['name'],q['kind']);qout.append(dict(kind=q['kind'],slices=q['slices'],whole_chunk_bytes=q['data_read'],whole_chunk_decoded=q['decoded'],sha=q['sha'],wall_ms=wall*1000,**m))
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/2502/experiment.py", line 17, in query
+    if sp:assert sp==1 and cb==32;heads[off]=(h,sp,None,None)
+                 ^^^^^^^^^^^^^^^^
+AssertionError
