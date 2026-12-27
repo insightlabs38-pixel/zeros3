@@ -2577,7 +2577,7 @@ A release is a [capsule](#experiments-a-corpus-a-checkpoint-and-arrays-as-one-ca
 and what each part was made of.
 
 ```bash
-E=$(zeros3 release create -endpoint "$URL" -name app -role src=data -role mods=data -role cache=gocache \
+E=$(zeros3 release create -endpoint "$URL" -name app -role src=data -role mods=packages -role cache=gocache \
       -role bin=data,from=src+mods+cache,builder=go1.27 -role image=image,from=bin \
       src=tree:$SRC mods=tree:$MODS cache=tree:$GOCACHE bin=tree:$BIN image=tree:$REGISTRY | jq -r .series)
 zeros3 release take -endpoint "$URL" $E                   # the next release; diff: blobs and actions kept, added, changed
@@ -2590,6 +2590,8 @@ tar -C ./out/image -cf - . | docker load                  # or ctr import; image
   their manifests: every index, manifest, configuration and layer by digest, size and media type (`experiment/MEMBER.blobs`). Blobs kept as they came are verified by their file's digest; those kept as an
   uncompressed layer and a recipe are rebuilt and compared with their digest by `show -verify`, `check` and `export`. A blob of the closure that is not there refuses the part; non-distributable layers are listed as foreign.
 - **`gocache`**: a go command's cache. Its meaning is the map of actions to outputs and sizes (`experiment/MEMBER.actions`), not the times of use; every action's output must be there in its size and digest.
+- **`packages`**: a [package set](#package-sets-go-modules-and-python-packages-for-builds-without-the-internet) (`zeros3 packages`). Its meaning is the set's root; every file its head names must be there with its digest, and `show -verify` and `check` do what
+  `packages verify` does. Exported, it is the set's own directory: `GOPROXY=file://DIR/MEMBER/go`, `pip --index-url file://DIR/MEMBER/pypi/simple`.
 - **`from=` and `builder=`** record what a part was made of: the caller's word. What can be checked is reported beside it per material: `contained` when an image's layers hold every file of the material
   byte for byte (`partly contained`, `not contained`; `unchecked` for layers this build cannot decompress, such as zstd); `recorded` otherwise. `export -layout` writes `provenance.intoto.jsonl`, one in-toto
   statement with an SLSA provenance predicate per such part. It is not signed: it says what the capsule recorded and checked.
@@ -2727,6 +2729,31 @@ go vet ./...
 - Take a generation along as files: `zeros3 tree export -endpoint "$URL" -tar cache.tar $ID`, unpack it and point `GOCACHE` there.
   Bundles, archives and `transfer` work as for any tree. `zeros3 gocache status -tree $ID` shows what a generation offers.
 - Downloads are compressed on links below 200 Mbit/s (measured; `-wire-link-mbit` sets it), results that are sent always.
+
+## Package sets: Go modules and Python packages for builds without the internet
+
+A set holds the exact files that jobs' locks name, for go and pip on hosts that may not reach a registry (section 16zj7):
+
+```bash
+SET=$(uuidgen)                                                        # any new UUID names the set
+zeros3 packages build -store D -only-locked -lock app=go.sum -lock py=requirements.txt $SET "$(go env GOMODCACHE)/cache/download" ./wheelhouse
+zeros3 packages export -store D -lock app -out /mnt/offline $SET      # then: GOPROXY=file:///mnt/offline/go GOSUMDB=off go build ./...
+zeros3 packages serve -endpoint "$URL" -lock py $SET &                  # pip install --require-hashes -r requirements.txt --index-url http://127.0.0.1:8070/simple/
+```
+
+- **A lock is go.sum, or requirements pinned with `==` and `--hash`** (what `pip-compile --generate-hashes` or `uv pip compile --generate-hashes` write). A build
+  commits only if every file of every lock of the set is there with that hash; otherwise it lists what is missing and changes nothing. `-plan` lists without trying.
+  A requirement under a marker the set lacks (`; sys_platform == "win32"`) is reported as conditional, not missing. The set solves nothing: the lock is the closure.
+- **A version never changes.** Other bytes under a version the set has, or two sources that disagree, are refused. `-remove go:PATH@V` and `-unlock NAME` take things out;
+  `-prune` drops members no lock names. A build that changes no member and no lock commits nothing.
+- Sources: GOMODCACHE or any directory in Go's proxy layout, wheels and `.tar.gz` source distributions anywhere below a directory, a tree, an earlier set. Over `-endpoint`, sync the
+  directory into a tree first (`zeros3 tree sync -endpoint "$URL" DIR STAGE`) and build from `tree:STAGE`: then only what changed is read again. `-only-locked` takes from a large cache only what the locks name.
+- **Every file is read when it is taken**: SHA-256, the h1 of go.sum recomputed from the zip and go.mod, module paths, a wheel's METADATA against its name. Signatures, the Go checksum database and whether
+  anything builds are **not** checked; `zeros3/statement.json` (an in-toto Statement, unsigned) says so. Sign it with your own tooling if a signature is wanted.
+- An export or a generation as files needs no ZeroS3: `go/` is a GOPROXY directory, `pypi/simple/` a PEP 503 index with hashes and PEP 658 metadata. `zeros3 packages check DIR` checks such a directory
+  by itself, `verify` a generation in the store. `-lock NAME` exports or serves that lock's closure only, as a set of its own with its own root.
+- `serve` has no users: it refuses an `-addr` that is not loopback without `-public`; put a proxy with authentication in front of it. It answers `/go/` (module proxy protocol), `/simple/` (HTML, or PEP 691 JSON when asked) and `/files/`, compares every byte with the head
+  before the last of a file leaves, and breaks the download off otherwise. Generations are tree generations: retention, bundles, `transfer`, captures and archives carry them.
 
 ## Container images
 

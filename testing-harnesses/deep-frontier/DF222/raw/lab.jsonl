@@ -1,0 +1,45 @@
+{"arm": "set", "step": "build", "gen": 1, "wall": 0.566, "cpu": 1.025, "members": 28, "files": 63, "bytes": 32983986, "files_read": 53, "bytes_read": 32826543, "files_taken": 53, "bytes_taken": 32826543, "files_skipped": 8, "files_ignored": 130, "bytes_written": 229218}
+{"arm": "set", "step": "retained", "gen": 1, "apparent": 33128052, "allocated": 33234944}
+{"arm": "set-tree", "step": "build", "gen": 1, "sync_wall": 0.228, "wall": 0.299, "cpu": 0.559, "root_equal": true, "files_read": 53, "bytes_read": 32826543, "files_same_unread": 0, "files_taken": 53}
+{"arm": "mirror", "step": "retained", "gen": 1, "apparent": 33383364, "allocated": 34152448, "wall": 0.03}
+{"arm": "links", "step": "retained", "gen": 1, "apparent": 33383364, "allocated": 34156544}
+{"arm": "copies", "step": "retained", "gen": 1, "apparent": 33383364, "allocated": 34156544}
+{"arm": "set", "step": "transfer", "gen": 1, "bytes": 32323000, "export_wall": 0.117, "import_wall": 0.062}
+{"arm": "mirror", "step": "transfer", "gen": 1, "bytes": 33406771}
+{"arm": "set", "step": "build", "gen": 2, "wall": 0.791, "cpu": 1.621, "members": 44, "files": 105, "bytes": 102685711, "files_read": 59, "bytes_read": 71815360, "files_taken": 39, "bytes_taken": 69616815, "files_skipped": 8, "files_ignored": 144, "bytes_written": 181719}
+{"arm": "set", "step": "retained", "gen": 2, "apparent": 89885642, "allocated": 90001408}
+{"arm": "set-tree", "step": "build", "gen": 2, "sync_wall": 0.498, "wall": 0.424, "cpu": 0.847, "root_equal": true, "files_read": 39, "bytes_read": 69616815, "files_same_unread": 20, "files_taken": 39}
+{"arm": "mirror", "step": "retained", "gen": 2, "apparent": 103334835, "allocated": 104382464, "wall": 0.025}
+{"arm": "links", "step": "retained", "gen": 2, "apparent": 103334835, "allocated": 104808448}
+{"arm": "copies", "step": "retained", "gen": 2, "apparent": 105822958, "allocated": 107438080}
+{"arm": "set", "step": "transfer", "gen": 2, "bytes": 56035170, "export_wall": 0.104, "import_wall": 0.083}
+{"arm": "mirror", "step": "transfer", "gen": 2, "bytes": 69983959}
+{"arm": "set", "step": "build", "gen": 3, "wall": 0.072, "cpu": 0.1, "members": 45, "files": 108, "bytes": 103065875, "files_read": 49, "bytes_read": 53456273, "files_taken": 3, "bytes_taken": 380164, "files_skipped": 8, "files_ignored": 147, "bytes_written": 77268}
+{"arm": "set", "step": "retained", "gen": 3, "apparent": 90344218, "allocated": 90464256}
+{"arm": "set-tree", "step": "build", "gen": 3, "sync_wall": 0.341, "wall": 0.031, "cpu": 0.044, "root_equal": true, "files_read": 3, "bytes_read": 380164, "files_same_unread": 46, "files_taken": 3}
+{"arm": "mirror", "step": "retained", "gen": 3, "apparent": 103788107, "allocated": 104853504, "wall": 0.007}
+{"arm": "links", "step": "retained", "gen": 3, "apparent": 103788107, "allocated": 105787392}
+{"arm": "copies", "step": "retained", "gen": 3, "apparent": 159923721, "allocated": 162353152}
+{"arm": "set", "step": "transfer", "gen": 3, "bytes": 382599, "export_wall": 0.03, "import_wall": 0.013}
+{"arm": "mirror", "step": "transfer", "gen": 3, "bytes": 464893}
+{"arm": "set", "step": "verify_at_destination", "wall": 0.357, "cpu": 1.178, "ok": true}
+{"arm": "set", "step": "usable", "round": 0, "export_wall": 0.159, "export_bytes": 53490860, "build_wall": 4.608}
+{"arm": "mirror", "step": "usable", "round": 0, "export_wall": 0.031, "export_bytes": 103788107, "build_wall": 4.41}
+{"arm": "set", "step": "serve", "round": 0, "ready_wall": 0.009, "build_wall": 4.314}
+{"arm": "set", "step": "usable_py", "round": 0, "export_wall": 0.079, "install_wall": 2.922}
+{"arm": "mirror", "step": "usable_py", "round": 0, "install_wall": 3.029}
+{"arm": "set", "step": "serve_py", "round": 0, "install_wall": 2.973}
+{"arm": "set", "step": "usable", "round": 1, "export_wall": 0.168, "export_bytes": 53490860, "build_wall": 4.512}
+{"arm": "mirror", "step": "usable", "round": 1, "export_wall": 0.031, "export_bytes": 103788107, "build_wall": 4.623}
+{"arm": "set", "step": "serve", "round": 1, "ready_wall": 0.01, "build_wall": 4.754}
+{"arm": "set", "step": "usable_py", "round": 1, "export_wall": 0.084, "install_wall": 2.837}
+{"arm": "mirror", "step": "usable_py", "round": 1, "install_wall": 2.686}
+{"arm": "set", "step": "serve_py", "round": 1, "install_wall": 2.7}
+{"arm": "set", "step": "usable", "round": 2, "export_wall": 0.173, "export_bytes": 53490860, "build_wall": 4.249}
+{"arm": "mirror", "step": "usable", "round": 2, "export_wall": 0.087, "export_bytes": 103788107, "build_wall": 4.197}
+{"arm": "set", "step": "serve", "round": 2, "ready_wall": 0.01, "build_wall": 4.045}
+{"arm": "set", "step": "usable_py", "round": 2, "export_wall": 0.069, "install_wall": 2.832}
+{"arm": "mirror", "step": "usable_py", "round": 2, "install_wall": 2.8}
+{"arm": "set", "step": "serve_py", "round": 2, "install_wall": 2.948}
+{"arm": "set", "step": "rebuild_same", "wall": 0.072, "cpu": 0.081, "status": "unchanged", "files_read": 49, "files_same": 49}
+{"arm": "set", "step": "retained_after_repack", "apparent": 89833782, "allocated": 89952256, "wall": 0.377}
