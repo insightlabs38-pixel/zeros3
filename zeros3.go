@@ -189327,6 +189327,9 @@ type protectConfig struct {
 	// Format 4 (section 16j5): Base is the version the configuration has besides Classes, the protection that roots ask for.
 	Base    int         `json:"base_version,omitempty"`
 	Classes []protClass `json:"classes,omitempty"`
+	// SegmentRows "parity" (DF232): beside the store the generation keeps the parity of the open segments' pieces in rows of
+	// protRowK, not a copy (section 16j3). Builds before DF232 ignore it and copy them.
+	SegmentRows string `json:"segment_rows,omitempty"`
 }
 
 type protDomainConf struct {
@@ -189395,6 +189398,9 @@ func (c *protectConfig) metaGeom(size int64) protGeom {
 func (c *protectConfig) validate() error {
 	if c.FormatVersion < 1 || c.FormatVersion > protClassVersion || c.mode() < 1 || c.mode() > 3 {
 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
+	}
+	if c.SegmentRows != "" && (c.SegmentRows != protSegmentParity || !c.local()) {
+		return errors.New("protect: segment_rows is \"parity\", and only beside the store")
 	}
 	if (c.FormatVersion == protClassVersion) != (len(c.Classes) > 0) {
 		return errors.New("protect: version 4 is a configuration with classes, and only it has them")
@@ -189510,6 +189516,9 @@ type protInitOptions struct {
 	Domains      []string
 	Adopt        bool // take existing sets over from the directory that owns them
 	SharedDevice bool
+	// SegmentCopies keeps a copy of the open segments in the generation beside the store, as before DF232, instead of the parity of
+	// their pieces: the loss of the whole file is then covered too, for its whole size again.
+	SegmentCopies bool
 }
 
 // protectInit writes PROTECT.json, and in domain mode each domain's identity and this store's ownership. It needs the
@@ -189523,6 +189532,9 @@ func protectInit(root string, o protInitOptions) error {
 		return err
 	}
 	c := protectConfig{FormatVersion: 3, K: o.K, M: o.M, Slice: protDefaultSlice, Column: protDefaultColumn, SharedDevice: o.SharedDevice}
+	if !o.SegmentCopies && len(o.Domains) == 0 {
+		c.SegmentRows = protSegmentParity
+	}
 	n := len(o.Domains)
 	if c.M < 0 {
 		c.M = 2
@@ -191857,6 +191869,7 @@ func runProtect(args []string) {
 	m := flags.Int("m", -1, "init: parity columns per pack, the losses survived (-1: 2; 1 with two or three domains, 0 with one)")
 	adopt := flags.Bool("adopt", false, "init: take the sets over from the store directory that owned them")
 	shared := flags.Bool("allow-shared-device", false, "init: accept domains on one device (tests, or devices the kernel does not tell apart)")
+	segCopies := flags.Bool("segment-copies", false, "init: beside the store, keep a copy of the open segments (also their loss is covered) instead of the parity of their pieces (damage to any m pieces of 16)")
 	var domains, packs packIDList
 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
@@ -191938,7 +191951,7 @@ func runProtect(args []string) {
 			os.Exit(1)
 		}
 	case "init":
-		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared}))
+		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared, SegmentCopies: *segCopies}))
 		st, err := protectStatus(*root)
 		fail(err)
 		print(st)
@@ -192005,16 +192018,23 @@ func runProtect(args []string) {
 // =============================================================================
 
 const (
-	protMetaDir      = "meta"
-	protGenPrefix    = "gen-"
-	protGenExt       = ".zpg"
-	protGenVersion   = 1
-	protTableMagic   = "ZPT1"
-	protMetaPiece    = 64 << 10
-	protTableRows    = 2048 // most rows of one table entry; a longer file goes on in the next
-	protTableMax     = 192 << 10
-	protGenRootMax   = 64 << 20
-	protMetaAttempts = 5
+	protMetaDir    = "meta"
+	protGenPrefix  = "gen-"
+	protGenExt     = ".zpg"
+	protGenVersion = 1
+	// protGenVersionParity has parity rows (section 16j3): builds before DF232 refuse such a root and keep their own generation.
+	protGenVersionParity = 2
+	// protPackLive marks a row whose bytes are the live file's, where the generation keeps parity rather than a copy.
+	protPackLive = math.MaxUint64
+	protRowK     = protMaxData // pieces of one parity row
+
+	protSegmentParity = "parity"
+	protTableMagic    = "ZPT1"
+	protMetaPiece     = 64 << 10
+	protTableRows     = 2048 // most rows of one table entry; a longer file goes on in the next
+	protTableMax      = 192 << 10
+	protGenRootMax    = 64 << 20
+	protMetaAttempts  = 5
 
 	hookProtMetaOpened    = "protect-meta-opened" // a volume's or tree's newest files are open, not yet read
 	hookProtMetaCut       = "protect-meta-cut"    // the journal's and the segments' ends are taken
@@ -192290,11 +192310,27 @@ type protGeneration struct {
 	Kinds      map[string]protKindCount `json:"covered"`
 	StorePacks protKindCount            `json:"store_packs"`
 	LeftOut    map[string]string        `json:"left_out,omitempty"` // present in the store and not carried, with the reason
-	Sum        string                   `json:"sha256"`
+	// Parity (version 2, beside the store): the files whose rows are the live file's own bytes, with the parity of their pieces.
+	Parity []protGenParity `json:"parity,omitempty"`
+	Sum    string          `json:"sha256"`
+}
+
+// protGenParity is the parity of a file's pieces in rows of K: group g is pieces g*K up to (g+1)*K, and its M parity pieces are
+// over them as they were, each zero-padded to protMetaPiece (section 16j3, parity rows).
+type protGenParity struct {
+	Path   string               `json:"path"`
+	K      int                  `json:"k"`
+	M      int                  `json:"m"`
+	Groups []protGenParityGroup `json:"groups"`
+}
+
+type protGenParityGroup struct {
+	G      int            `json:"g"`
+	Pieces []protGenPiece `json:"pieces"`
 }
 
 func (g *protGeneration) validate() error {
-	if g.Version != protGenVersion {
+	if g.Version != protGenVersion && g.Version != protGenVersionParity || (g.Version == protGenVersionParity) != (len(g.Parity) > 0) {
 		return fmt.Errorf("protect: generation version %d is not supported", g.Version)
 	}
 	if g.StoreID == "" || !isLowerHex(g.Set, 32) || g.Seq == 0 || len(g.Table) == 0 || g.JournalEnd < 0 {
@@ -192310,6 +192346,16 @@ func (g *protGeneration) validate() error {
 	for _, t := range g.Table {
 		if !seen[t.Pack] || !isLowerHex(t.Sum, 64) {
 			return errors.New("protect: invalid table piece in a generation root")
+		}
+	}
+	for _, p := range g.Parity {
+		if p.K < 1 || p.K > protMaxData || p.M < 1 || p.M > protMaxParity || !filepath.IsLocal(p.Path) {
+			return errors.New("protect: invalid parity in a generation root")
+		}
+		for _, gr := range p.Groups {
+			if gr.G < 0 || len(gr.Pieces) != p.M || slices.ContainsFunc(gr.Pieces, func(t protGenPiece) bool { return !seen[t.Pack] || !isLowerHex(t.Sum, 64) || t.Bytes != protMetaPiece }) {
+				return errors.New("protect: invalid parity group in a generation root")
+			}
 		}
 	}
 	return nil
@@ -192591,6 +192637,7 @@ type protPieces struct {
 	buf   []byte
 	dirty map[int]bool
 	room  int64 // staging bytes the free-space floor has allowed
+	live  bool  // read names the live file's bytes instead of copying them (parity rows)
 }
 
 const protMetaRoom = 16 << 20
@@ -192693,6 +192740,10 @@ func (w *protPieces) read(e *protMetaEnt, src *os.File, from, size int64, h hash
 		if h != nil {
 			h.Write(b)
 		}
+		if w.live {
+			e.rows = append(e.rows, protMetaRow{n: int64(len(b)), pack: protPackLive, sum: sha256.Sum256(b)})
+			continue
+		}
 		r, err := w.put(b)
 		if err != nil {
 			return err
@@ -192710,12 +192761,14 @@ var errProtMetaMoved = errors.New("protect: the store's files changed while they
 
 type protCapture struct {
 	*protPieces
-	ctx     context.Context
-	root    string
-	old     map[string]*protMetaEnt
-	ents    []protMetaEnt
-	leftOut map[string]string
-	started time.Time
+	ctx       context.Context
+	root      string
+	old       map[string]*protMetaEnt
+	ents      []protMetaEnt
+	leftOut   map[string]string
+	started   time.Time
+	oldParity map[string]protGenParity
+	parity    map[string]protGenParity
 }
 
 func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
@@ -192733,7 +192786,7 @@ func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
 // reusable reports that the old entry's pieces are all in packs that are kept.
 func (c *protCapture) reusable(rows []protMetaRow) bool {
 	for i := range rows {
-		if rows[i].pack != 0 {
+		if rows[i].pack != 0 && rows[i].pack != protPackLive {
 			if n, ok := c.have[rows[i].sum]; !ok || n != rows[i].pack {
 				return false
 			}
@@ -192814,22 +192867,126 @@ func (c *protCapture) prefix(rel string, f *os.File, size int64, grows bool) err
 	e := protStatEnt(rel, fi)
 	e.size, e.ctime = size, 0
 	from := int64(0)
+	live := c.liveRows(rel)
 	if o := c.old[rel]; grows && o != nil && o.ino == e.ino && o.size <= size {
 		n := 0
 		for n < len(o.rows) && (from+o.rows[n].n)%protMetaPiece == 0 {
 			from += o.rows[n].n
 			n++
 		}
-		if c.reusable(o.rows[:n]) {
+		if c.reusable(o.rows[:n]) && live == !slices.ContainsFunc(o.rows[:n], func(r protMetaRow) bool { return r.pack != 0 && r.pack != protPackLive }) &&
+			(live || !slices.ContainsFunc(o.rows[:n], func(r protMetaRow) bool { return r.pack == protPackLive })) {
 			e.rows = slices.Clone(o.rows[:n])
 		} else {
 			from = 0
 		}
 	}
-	if err := c.read(&e, f, from, size, nil); err != nil {
+	c.live = live
+	err = c.read(&e, f, from, size, nil)
+	c.live = false
+	if err != nil {
 		return fmt.Errorf("protect: reading %s: %w", rel, err)
 	}
+	if live {
+		if err := c.makeParity(rel, f, &e); err != nil {
+			return err
+		}
+	}
 	c.ents = append(c.ents, e)
+	return nil
+}
+
+// liveRows: beside the store an open segment is the other copy of itself. A generation keeps the parity of its pieces, which mends
+// damage to any M pieces in each row of protRowK, not the loss of the file (section 16j3, parity rows; DF232).
+func (c *protCapture) liveRows(rel string) bool {
+	_, _, seg := parseSegName(filepath.Base(rel))
+	return seg && c.cfg.local() && c.cfg.SegmentRows == protSegmentParity && strings.HasPrefix(rel, segDirName+"/") && strings.Count(rel, "/") == 1 && c.cfg.M > 0
+}
+
+// protRowPiece is one piece of a file as its rows say: holes read as zeros.
+type protRowPiece struct {
+	start, n int64
+	sum      [32]byte
+	hole     bool
+}
+
+// protRowPieces cuts the rows of e into its pieces: every row with bytes is one, a hole may span several.
+func protRowPieces(e *protMetaEnt) (out []protRowPiece) {
+	off := int64(0)
+	for _, r := range e.rows {
+		if r.pack == 0 {
+			for at := off; at < off+r.n; at = (at/protMetaPiece + 1) * protMetaPiece {
+				out = append(out, protRowPiece{start: at, n: min(off+r.n, (at/protMetaPiece+1)*protMetaPiece) - at, hole: true})
+			}
+		} else {
+			out = append(out, protRowPiece{start: off, n: r.n, sum: r.sum})
+		}
+		off += r.n
+	}
+	return out
+}
+
+// makeParity writes the parity of e's pieces, the rows the previous generation already had kept as they are. A piece read again
+// must still be what its row says.
+func (c *protCapture) makeParity(rel string, f *os.File, e *protMetaEnt) error {
+	pieces := protRowPieces(e)
+	par := protGenParity{Path: rel, K: protRowK, M: c.cfg.M}
+	old := map[int]protGenParityGroup{}
+	var was []protRowPiece
+	if o, ok := c.oldParity[rel]; ok && o.K == par.K && o.M == par.M && c.old[rel] != nil && c.old[rel].ino == e.ino {
+		for _, g := range o.Groups {
+			old[g.G] = g
+		}
+		was = protRowPieces(c.old[rel])
+	}
+	for g := 0; g*par.K < len(pieces); g++ {
+		lo, hi := g*par.K, min(len(pieces), (g+1)*par.K)
+		members := pieces[lo:hi]
+		if !slices.ContainsFunc(members, func(p protRowPiece) bool { return !p.hole }) {
+			continue // zeros: nothing to keep
+		}
+		if og, ok := old[g]; ok && len(was) >= hi && (hi < len(pieces) || len(was) == hi) && slices.Equal(was[lo:hi], members) &&
+			!slices.ContainsFunc(og.Pieces, func(t protGenPiece) bool {
+				sum, err := decodeHexSHA256(t.Sum)
+				n, have := c.have[sum]
+				return err != nil || !have || n != t.Pack
+			}) {
+			par.Groups = append(par.Groups, og)
+			continue
+		}
+		kg := len(members)
+		acc := make([][]byte, par.M)
+		for i := range acc {
+			acc[i] = make([]byte, protMetaPiece)
+		}
+		for j, p := range members {
+			if p.hole {
+				continue
+			}
+			b := c.buf[:p.n]
+			if _, err := f.ReadAt(b, p.start); err != nil {
+				return fmt.Errorf("protect: reading %s: %w", rel, err)
+			}
+			if sha256.Sum256(b) != p.sum {
+				return fmt.Errorf("%w: %s changed under its cut", errProtMetaDamaged, rel)
+			}
+			for i := range acc {
+				protMulAdd(acc[i], b, protCoef(kg, kg+i, j))
+			}
+		}
+		gr := protGenParityGroup{G: g}
+		for i := range acc {
+			r, err := c.put(acc[i])
+			if err != nil {
+				return err
+			}
+			gr.Pieces = append(gr.Pieces, protGenPiece{hex.EncodeToString(r.sum[:]), r.n, r.pack})
+		}
+		par.Groups = append(par.Groups, gr)
+	}
+	if len(par.Groups) > 0 {
+		c.parity[rel] = par
+	}
 	return nil
 }
 
@@ -193352,7 +193509,8 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 			w.b.Abort()
 		}
 	}()
-	c := &protCapture{protPieces: w, ctx: ctx, root: s.root, old: map[string]*protMetaEnt{}, leftOut: map[string]string{}, started: start}
+	c := &protCapture{protPieces: w, ctx: ctx, root: s.root, old: map[string]*protMetaEnt{}, leftOut: map[string]string{}, started: start,
+		oldParity: map[string]protGenParity{}, parity: map[string]protGenParity{}}
 	if gens.newest != nil {
 		w.next = gens.newest.NextPack
 	}
@@ -193368,6 +193526,16 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 		for _, t := range base.Table {
 			if sum, err := decodeHexSHA256(t.Sum); err == nil && keep[t.Pack] {
 				w.have[sum] = t.Pack
+			}
+		}
+		for _, p := range base.Parity {
+			c.oldParity[p.Path] = p
+			for _, g := range p.Groups {
+				for _, t := range g.Pieces {
+					if sum, err := decodeHexSHA256(t.Sum); err == nil && keep[t.Pack] {
+						w.have[sum] = t.Pack
+					}
+				}
 			}
 		}
 	}
@@ -193389,6 +193557,9 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 	}
 	gen := &protGeneration{Version: protGenVersion, StoreID: s.formatSnapshot().StoreID, Set: cfg.Set, Seq: 1, Created: start.UTC().Format(time.RFC3339Nano),
 		K: cfg.K, M: cfg.M, JournalEnd: cut.end, JournalSeq: cut.seq, Kinds: map[string]protKindCount{}, LeftOut: c.leftOut}
+	for _, path := range slices.Sorted(maps.Keys(c.parity)) {
+		gen.Parity, gen.Version = append(gen.Parity, c.parity[path]), protGenVersionParity
+	}
 	for seq := range gens.seqs {
 		gen.Seq = max(gen.Seq, seq+1)
 	}
@@ -193475,6 +193646,16 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 	}
 	for _, t := range gen.Table {
 		live[t.Pack] += t.Bytes
+	}
+	for _, p := range gen.Parity {
+		for _, g := range p.Groups {
+			for _, t := range g.Pieces {
+				if sum, err := decodeHexSHA256(t.Sum); err == nil && !counted[sum] {
+					counted[sum] = true
+					live[t.Pack] += t.Bytes
+				}
+			}
+		}
 	}
 	gen.Packs, gen.NextPack = w.packs, w.next
 	if base != nil {
@@ -194222,6 +194403,73 @@ type mendSource struct {
 	r    *protPieceReader
 }
 
+var errMendLiveGone = errors.New("the generation holds the parity of this file's pieces, not a copy, and the file is gone")
+
+// live gives back the piece of e at start, a row of the live file f: from the other pieces of its parity row, as far as they are still what
+// the generation says, and the parity the generation keeps. Any M pieces of a row may be lost.
+func (src *mendSource) live(e *protMetaEnt, start int64, f io.ReaderAt) ([]byte, error) {
+	if f == nil {
+		return nil, errMendLiveGone
+	}
+	i := slices.IndexFunc(src.g.Parity, func(p protGenParity) bool { return p.Path == e.path })
+	if i < 0 {
+		return nil, fmt.Errorf("%w: a live row has no parity", errProtTable)
+	}
+	par := &src.g.Parity[i]
+	pieces := protRowPieces(e)
+	at := slices.IndexFunc(pieces, func(p protRowPiece) bool { return p.start == start && !p.hole })
+	if at < 0 {
+		return nil, fmt.Errorf("%w: no piece starts there", errProtTable)
+	}
+	g := at / par.K
+	lo, hi := g*par.K, min(len(pieces), (g+1)*par.K)
+	gi := slices.IndexFunc(par.Groups, func(x protGenParityGroup) bool { return x.G == g })
+	if gi < 0 {
+		return nil, fmt.Errorf("%w: a row of pieces has no parity", errProtTable)
+	}
+	kg := hi - lo
+	cols := map[int][]byte{}
+	for j, p := range pieces[lo:hi] {
+		b := make([]byte, protMetaPiece)
+		if p.hole {
+			cols[j] = b
+			continue
+		}
+		if n, err := f.ReadAt(b[:p.n], p.start); n == int(p.n) && (err == nil || err == io.EOF) && sha256.Sum256(b[:p.n]) == p.sum {
+			cols[j] = b
+		}
+	}
+	want := pieces[at]
+	if b, ok := cols[at-lo]; ok {
+		return b[:want.n], nil
+	}
+	for i, t := range par.Groups[gi].Pieces {
+		sum, err := decodeHexSHA256(t.Sum)
+		if err != nil {
+			continue
+		}
+		if b, err := src.r.piece(t.Pack, sum); err == nil && len(b) == protMetaPiece {
+			cols[kg+i] = b
+		}
+	}
+	if len(cols) < kg {
+		return nil, fmt.Errorf("%d of the %d pieces of its row and their parity are left: too few", len(cols), kg+par.M)
+	}
+	use := slices.Sorted(maps.Keys(cols))[:kg]
+	inv, err := protDecoder(kg, use)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]byte, protMetaPiece)
+	for t, c := range use {
+		protMulAdd(out, cols[c], inv[at-lo][t])
+	}
+	if sha256.Sum256(out[:want.n]) != want.sum {
+		return nil, errors.New("the piece given back from its row's parity is not the one the generation names")
+	}
+	return out[:want.n], nil
+}
+
 // openMendSource reads the newest generation's table in the places of p.
 func openMendSource(p *protPlaces) (*mendSource, error) {
 	mp, err := protMetaPlaces(p, false)
@@ -194304,6 +194552,7 @@ type mendView struct {
 	src   *mendSource
 	last  protMetaRow // the piece in buf
 	buf   []byte
+	ent   *protMetaEnt // the generation's entry, where rows are live
 }
 
 func (v *mendView) piece(p mendPatch) ([]byte, error) {
@@ -194311,7 +194560,18 @@ func (v *mendView) piece(p mendPatch) ([]byte, error) {
 		return make([]byte, p.n), nil
 	}
 	if v.buf == nil || v.last != p.row {
-		b, err := v.src.r.piece(p.row.pack, p.row.sum)
+		var b []byte
+		var err error
+		switch {
+		case p.row.pack != protPackLive:
+			b, err = v.src.r.piece(p.row.pack, p.row.sum)
+		case v.ent == nil:
+			err = fmt.Errorf("%w: a live row outside its file", errProtTable)
+		case v.f == nil:
+			err = errMendLiveGone
+		default:
+			b, err = v.src.live(v.ent, p.off-p.skip, v.f)
+		}
 		if err == nil && int64(len(b)) != p.row.n {
 			err = errProtTable
 		}
@@ -194701,7 +194961,13 @@ func (m *mender) compare(f *os.File, size int64, e *protMetaEnt, from int64) (pa
 			case at == off && n == r.n:
 				same = sha256.Sum256(b) == r.sum
 			default:
-				want, err := m.src.r.piece(r.pack, r.sum)
+				var want []byte
+				var err error
+				if r.pack == protPackLive {
+					want, err = m.src.live(e, off, f)
+				} else {
+					want, err = m.src.r.piece(r.pack, r.sum)
+				}
 				if err != nil || int64(len(want)) != r.n {
 					return nil, cmp.Or(err, errProtTable)
 				}
@@ -194776,7 +195042,7 @@ func (m *mender) file(e *protMetaEnt) error {
 		m.rep.list(&m.rep.Unrepaired, e.path+": it was replaced since the generation")
 		return nil
 	}
-	v := &mendView{f: f, size: e.size, patch: patch, src: m.src}
+	v := &mendView{f: f, size: e.size, patch: patch, src: m.src, ent: e}
 	if grows {
 		v.size = max(size, e.size)
 		if m.opt.live != nil && size < e.size {
@@ -194985,7 +195251,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 	if !put || m.opt.live != nil {
 		return nil
 	}
-	v := &mendView{size: e.size, src: m.src}
+	v := &mendView{size: e.size, src: m.src, ent: e}
 	var err error
 	if v.patch, err = m.compare(nil, 0, e, 0); err != nil {
 		return err

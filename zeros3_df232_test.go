@@ -812,3 +812,183 @@ func TestDF232Placement(t *testing.T) {
 	}
 	t.Logf("sets %d -> %d bytes, %d packs split", before, after, split)
 }
+
+// df232Segment is a store whose small objects are all in one open segment of rows+ pieces, with sets beside it (parity rows by default).
+func df232Segment(t *testing.T, objects int, copies bool) (dir, seg string, want map[string][32]byte) {
+	t.Helper()
+	dir = filepath.Join(t.TempDir(), "S")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	rng := rand.New(rand.NewPCG(232, 3))
+	want = map[string][32]byte{}
+	for i := range objects {
+		body := df150Bytes(rng, 40_000+rng.IntN(30_000))
+		key := fmt.Sprintf("o%04d", i)
+		_, err := s.PutObject("b", key, body, "", nil)
+		mustOK(t, err)
+		want[key] = sha256.Sum256(body)
+	}
+	mustOK(t, s.Close())
+	mustOK(t, protectInit(dir, protInitOptions{M: 2, SegmentCopies: copies}))
+	ents, err := os.ReadDir(filepath.Join(dir, segDirName))
+	mustOK(t, err)
+	for _, e := range ents {
+		if _, _, ok := parseSegName(e.Name()); ok {
+			seg = filepath.Join(segDirName, e.Name())
+		}
+	}
+	if seg == "" {
+		t.Fatal("no open segment")
+	}
+	return dir, seg, want
+}
+
+func df232Objects(t *testing.T, dir string, want map[string][32]byte) bool {
+	t.Helper()
+	s, err := OpenStore(dir)
+	if err != nil {
+		return false
+	}
+	defer s.Close()
+	for k, w := range want {
+		if _, b, err := s.GetObject("b", k); err != nil || sha256.Sum256(b) != w {
+			return false
+		}
+	}
+	return true
+}
+
+// TestDF232SegmentRows: beside the store, an open segment is in the generation as the parity of its pieces in rows of 16. It takes a
+// fraction of a copy, written again only where a row changed; damage to any two pieces of a row comes back byte for byte, also at the
+// start and in the last row, at the next open too; a third piece in one row, or the whole file, does not, and nothing is written then.
+func TestDF232SegmentRows(t *testing.T) {
+	dir, seg, want := df232Segment(t, 70, false)
+	rep := df156Sync(t, dir)
+	if rep.Meta == nil || !rep.Meta.Published || len(rep.Bad) > 0 {
+		t.Fatalf("generation: %+v", rep)
+	}
+	p, err := openMendPlaces(dir, nil)
+	mustOK(t, err)
+	src, err := openMendSource(p)
+	mustOK(t, err)
+	p.close()
+	e := src.at(seg)
+	segBytes := e.size
+	if src.g.Version != protGenVersionParity || len(src.g.Parity) != 1 || src.g.Parity[0].Path != seg || e == nil || e.rows[0].pack != protPackLive {
+		t.Fatalf("generation %d, parity %+v", src.g.Version, src.g.Parity)
+	}
+	rows := (len(protRowPieces(e)) + protRowK - 1) / protRowK
+	src.r.close()
+	if rows < 3 || len(src.g.Parity[0].Groups) != rows {
+		t.Fatalf("%d rows, %d groups", rows, len(src.g.Parity[0].Groups))
+	}
+	meta := allocatedBytes(filepath.Join(dir, protLocalDir, protMetaDir))
+	walk := func(d string) (n int64) {
+		filepath.WalkDir(d, func(p string, de os.DirEntry, err error) error {
+			if err == nil && !de.IsDir() {
+				n += allocatedBytes(p)
+			}
+			return nil
+		})
+		return n
+	}
+	meta = walk(filepath.Join(dir, protLocalDir, protMetaDir))
+	if meta*4 > segBytes {
+		t.Fatalf("the generation takes %d bytes for a segment of %d", meta, segBytes)
+	}
+	orig := df141Read(t, filepath.Join(dir, seg))
+	if int64(len(orig)) != segBytes {
+		t.Fatalf("segment %d bytes, generation says %d", len(orig), segBytes)
+	}
+	piece := func(i int) int64 { return int64(i) * protMetaPiece }
+	type damage struct {
+		name string
+		at   []int64 // offsets of 4 KiB blocks
+		ok   bool
+	}
+	last := segBytes - 4096
+	cases := []damage{
+		{"one block", []int64{piece(5) + 1000}, true},
+		{"the header", []int64{0}, true},
+		{"two pieces of one row", []int64{piece(17), piece(20) + 60_000}, true},
+		{"the last row", []int64{last, piece(int(last/protMetaPiece) - 1)}, true},
+		{"one piece in each row", []int64{piece(3), piece(19), piece(35)}, true},
+		{"three pieces of one row", []int64{piece(16), piece(18), piece(30)}, false},
+	}
+	for _, c := range cases {
+		d := df201Copy(t, dir)
+		path := filepath.Join(d, seg)
+		for _, at := range c.at {
+			df141Overwrite(t, path, min(at, segBytes-4096), bytes.Repeat([]byte{0x6b}, 4096))
+		}
+		damaged := df141Read(t, path)
+		mrep, err := mendStore(d, nil, mendOptions{apply: true})
+		mustOK(t, err)
+		got := df141Read(t, path)
+		switch {
+		case c.ok && (!bytes.Equal(got, orig) || len(mrep.Mended) != 1 || len(mrep.Unrepaired) != 0):
+			t.Fatalf("%s: not mended: %+v", c.name, mrep)
+		case !c.ok && (!bytes.Equal(got, damaged) || len(mrep.Unrepaired) == 0):
+			t.Fatalf("%s: beyond the rows' parity, yet: %+v", c.name, mrep)
+		}
+		if c.ok && !df232Objects(t, d, want) {
+			t.Fatalf("%s: objects", c.name)
+		}
+	}
+	// The next open mends a damaged start before it would cut the segment.
+	d := df201Copy(t, dir)
+	df141Overwrite(t, filepath.Join(d, seg), 0, make([]byte, 600))
+	if !df232Objects(t, d, want) || !bytes.Equal(df141Read(t, filepath.Join(d, seg)), orig) {
+		t.Fatal("an open did not mend the segment")
+	}
+	// Random blocks, one at a time.
+	rng := rand.New(rand.NewPCG(232, 4))
+	d = df201Copy(t, dir)
+	for range 25 {
+		at := rng.Int64N(segBytes - 4096)
+		df141Overwrite(t, filepath.Join(d, seg), at, bytes.Repeat([]byte{byte(rng.IntN(256))}, 4096))
+		if _, err := mendStore(d, nil, mendOptions{apply: true}); err != nil || !bytes.Equal(df141Read(t, filepath.Join(d, seg)), orig) {
+			t.Fatalf("a block at %d: %v", at, err)
+		}
+	}
+	// The file gone: the generation has its parity, not its bytes.
+	d = df201Copy(t, dir)
+	mustOK(t, os.Remove(filepath.Join(d, seg)))
+	if _, vr, err := protectRepair(context.Background(), d, nil); err != nil || vr.OK() || protExists(filepath.Join(d, seg)) {
+		t.Fatalf("a segment that is gone came back: %v %v", err, vr.OK())
+	}
+	// Growth: the rows that did not change keep their parity.
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	rng = rand.New(rand.NewPCG(232, 5))
+	added := int64(0)
+	for i := range 20 {
+		body := df150Bytes(rng, 50_000)
+		key := fmt.Sprintf("late%02d", i)
+		_, err := s.PutObject("b", key, body, "", nil)
+		mustOK(t, err)
+		want[key], added = sha256.Sum256(body), added+int64(len(body))
+	}
+	mustOK(t, s.Close())
+	rep = df156Sync(t, dir)
+	if !rep.Meta.Published || rep.Meta.NewBytes-rep.Meta.TableBytes > added/2 {
+		t.Fatalf("after %d bytes more: %+v", added, rep.Meta)
+	}
+	d = df201Copy(t, dir)
+	grown := df141Read(t, filepath.Join(dir, seg))
+	df141Overwrite(t, filepath.Join(d, seg), piece(2), bytes.Repeat([]byte{1}, 4096))
+	df141Overwrite(t, filepath.Join(d, seg), int64(len(grown))-5000, bytes.Repeat([]byte{1}, 4096))
+	if _, err := mendStore(d, nil, mendOptions{apply: true}); err != nil || !bytes.Equal(df141Read(t, filepath.Join(d, seg)), grown) || !df232Objects(t, d, want) {
+		t.Fatalf("after growth: %v", err)
+	}
+	// With -segment-copies the copy is kept, and with it the file whole.
+	dir2, seg2, want2 := df232Segment(t, 40, true)
+	if rep := df156Sync(t, dir2); !rep.Meta.Published {
+		t.Fatalf("copies: %+v", rep.Meta)
+	}
+	mustOK(t, os.Remove(filepath.Join(dir2, seg2)))
+	if _, vr, err := protectRepair(context.Background(), dir2, nil); err != nil || !vr.OK() || !df232Objects(t, dir2, want2) {
+		t.Fatalf("a copied segment did not come back: %v %v", err, vr.OK())
+	}
+}
