@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "05abd0dff20423d8c007f5f4604578bb58dce8d846614828b459cb168abc33cf"
+ 
+ // END rgProducerSource
+ 
+@@ -196728,18 +196728,24 @@
+ 	Objects     int      `json:"objects_asked"`
+ 	Present     int      `json:"objects_present"`
+ 	Unavailable []string `json:"unavailable,omitempty"`
++	Unnamed     []string `json:"unnamed,omitempty"` // a local sidecar could not establish an object name
+ 	Missing     []string `json:"missing,omitempty"`
+ }
+ 
+ // askRemote asks the bucket about the bodies of rep.asked, or of every live sidecar with all. A sidecar that cannot be read is
+ // already a damaged file; it names nothing to ask about.
+ func askRemote(root string, rep *mendReport, all bool) {
+-	var sides []string
++	paths := rep.asked
+ 	if all {
+-		sides = storeSidecars(root)
+-	} else {
+-		sides = slices.Sorted(maps.Keys(rep.asked))
++		paths = maps.Clone(paths)
++		if paths == nil {
++			paths = map[string]bool{}
++		}
++		for _, rel := range storeSidecars(root) {
++			paths[rel] = true
++		}
+ 	}
++	sides := slices.Sorted(maps.Keys(paths))
+ 	if len(sides) == 0 {
+ 		return
+ 	}
+@@ -196750,8 +196756,13 @@
+ 		side, err := readRemoteSidecar(filepath.Join(root, rel))
+ 		if err == nil {
+ 			keys[side.Key] = append(keys[side.Key], side)
++		} else {
++			rep.list(&rr.Unnamed, rel+": "+err.Error())
+ 		}
+ 	}
++	if len(keys) == 0 {
++		return
++	}
+ 	rs, down := remoteStoreFor(root)
+ 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+ 	defer cancel()

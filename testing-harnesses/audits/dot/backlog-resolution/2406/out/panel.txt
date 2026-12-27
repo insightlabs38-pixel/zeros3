@@ -1,0 +1,9 @@
+=== RUN   TestBacklogRemoteUnnamed2406
+    regression_test.go:111: label=healthy all=false actual_heads_stock=1 actual_heads_new=1 named=1 present=1 unnamed=0
+    regression_test.go:111: label=healthy-all all=true actual_heads_stock=1 actual_heads_new=1 named=1 present=1 unnamed=0
+    regression_test.go:111: label=unreadable all=false actual_heads_stock=0 actual_heads_new=0 named=0 present=0 unnamed=1
+    regression_test.go:111: label=unreadable-all all=true actual_heads_stock=0 actual_heads_new=0 named=0 present=0 unnamed=1
+    regression_test.go:111: label=missing all=false actual_heads_stock=0 actual_heads_new=0 named=0 present=0 unnamed=1
+    regression_test.go:134: label=missing-all named=0 unnamed=1 heads=0 unique_original=1
+--- PASS: TestBacklogRemoteUnnamed2406 (2.12s)
+PASS

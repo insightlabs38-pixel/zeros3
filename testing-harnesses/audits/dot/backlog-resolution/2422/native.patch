@@ -1,0 +1,151 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74005,15 +74005,17 @@
+ // =============================================================================
+ 
+ const (
+-	remoteConfigName     = "REMOTE.json"
+-	remoteConfigVersion  = 1
+-	remotePackFeature    = "remotepack"
+-	remoteStubMagic      = "ZSRB"
+-	remoteSidecarSuffix  = ".remote"
+-	remoteRetiredSuffix  = ".remote-retired"
+-	remoteSidecarVersion = 1
+-	remoteBundleMagic    = "ZSRBNDL1"
+-	remoteBundleSuffix   = ".zrb"
++	remoteConfigName           = "REMOTE.json"
++	remoteConfigVersion        = 1
++	remotePackFeature          = "remotepack"
++	remoteStubMagic            = "ZSRB"
++	remoteSidecarSuffix        = ".remote"
++	remoteRetiredSuffix        = ".remote-retired"
++	remoteSidecarVersion       = 1
++	remoteSidecarSealedVersion = 2
++	remoteSidecarDigestFeature = "remotesidecar2"
++	remoteBundleMagic          = "ZSRBNDL1"
++	remoteBundleSuffix         = ".zrb"
+ )
+ 
+ // Remote tunables. Variables so tests and the DF22 harness can vary them; set
+@@ -76740,6 +76742,7 @@
+ 	// The read index (DF23) sits in the stub at [16, 16+ReadIndexBytes).
+ 	ReadIndexBytes  int64  `json:"read_index_bytes,omitempty"`
+ 	ReadIndexSHA256 string `json:"read_index_sha256,omitempty"`
++	Sum             string `json:"sha256,omitempty"`
+ }
+ 
+ func remoteObjectKeyOK(key string) bool {
+@@ -76755,8 +76758,12 @@
+ 
+ func (c remoteSidecar) validate() error {
+ 	switch {
+-	case c.Version != remoteSidecarVersion:
++	case c.Version != remoteSidecarVersion && c.Version != remoteSidecarSealedVersion:
+ 		return fmt.Errorf("unsupported sidecar version %d", c.Version)
++	case c.Version == remoteSidecarVersion && c.Sum != "":
++		return errors.New("legacy sidecar carries a sealed digest")
++	case c.Version == remoteSidecarSealedVersion && !isLowerHex(c.Sum, 64):
++		return errors.New("sidecar digest is malformed")
+ 	case !isPackFileName(c.ID + packFileSuffix):
+ 		return fmt.Errorf("invalid pack id %q", c.ID)
+ 	case !remoteObjectKeyOK(c.Key):
+@@ -76770,17 +76777,44 @@
+ 	case c.ReadIndexBytes > 0 && (len(c.ReadIndexSHA256) != 64 || strings.Trim(c.ReadIndexSHA256, "0123456789abcdef") != ""):
+ 		return errors.New("read index digest is malformed")
+ 	}
++	if c.Version == remoteSidecarSealedVersion {
++		want := c.Sum
++		c.Sum = ""
++		raw, err := json.Marshal(c)
++		if err != nil {
++			return err
++		}
++		sum := sha256.Sum256(raw)
++		if hex.EncodeToString(sum[:]) != want {
++			return errors.New("sidecar digest mismatch")
++		}
++	}
+ 	return nil
+ }
+ 
++func parseRemoteSidecar(data []byte) (c remoteSidecar, err error) {
++	if err = json.Unmarshal(data, &c); err != nil {
++		return c, err
++	}
++	if err = c.validate(); err != nil {
++		return c, err
++	}
++	if c.Version == remoteSidecarSealedVersion {
++		raw, err := json.Marshal(c)
++		if err != nil {
++			return c, err
++		}
++		if !bytes.Equal(raw, data) {
++			return c, errors.New("sealed sidecar is not canonical")
++		}
++	}
++	return c, nil
++}
+ func readRemoteSidecar(path string) (remoteSidecar, error) {
+ 	var c remoteSidecar
+ 	data, err := readBoundedFile(path, 64<<10)
+ 	if err == nil {
+-		err = json.Unmarshal(data, &c)
+-	}
+-	if err == nil {
+-		err = c.validate()
++		c, err = parseRemoteSidecar(data)
+ 	}
+ 	if err != nil {
+ 		return c, fmt.Errorf("remote sidecar %s: %w", filepath.Base(path), err)
+@@ -78997,7 +79031,7 @@
+ 		if !remoteReadIndexBuild {
+ 			ri = nil
+ 		}
+-		side := remoteSidecar{Version: remoteSidecarVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
++		side := remoteSidecar{Version: remoteSidecarSealedVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
+ 			IndexOffset: int64(id.offset), ObjectSize: ob.size, ObjectSHA256: sum}
+ 		if m.held != nil {
+ 			side.ObjectSHA256 = m.held.ObjectSHA256
+@@ -79008,7 +79042,7 @@
+ 		} else {
+ 			ri = nil
+ 		}
+-		data, err := json.Marshal(side)
++		data, err := sealJSON(&side, &side.Sum)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -79076,6 +79110,9 @@
+ 	if err := s.ensureFeature(remotePackFeature); err != nil {
+ 		return err
+ 	}
++	if err := s.ensureFeature(remoteSidecarDigestFeature); err != nil {
++		return err
++	}
+ 	dir := tierPackDir(s.root, tierCold)
+ 	for _, ob := range ready {
+ 		for i, m := range ob.members {
+@@ -184123,7 +184160,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteSidecarDigestFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+ 			return x
+ 		}
+ 	}
+@@ -196556,11 +196593,8 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		var c remoteSidecar
+-		if err := json.Unmarshal(b, &c); err != nil {
+-			return err
+-		}
+-		if err := c.validate(); err != nil {
++		c, err := parseRemoteSidecar(b)
++		if err != nil {
+ 			return err
+ 		}
+ 		id, _, _ := strings.Cut(base, ".")
