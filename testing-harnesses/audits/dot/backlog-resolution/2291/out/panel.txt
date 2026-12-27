@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeSpoolSmallHoldout2291
+    regression_test.go:77: rows=4000 rep=0 arm=0 bytes=137915 spilled=false alloc=425264 wall=1.386735ms
+    regression_test.go:77: rows=4000 rep=0 arm=1 bytes=137915 spilled=false alloc=425264 wall=1.301106ms
+    regression_test.go:77: rows=4000 rep=1 arm=1 bytes=137915 spilled=false alloc=425264 wall=1.240954ms
+    regression_test.go:77: rows=4000 rep=1 arm=0 bytes=137915 spilled=false alloc=425264 wall=1.328487ms
+    regression_test.go:77: rows=4000 rep=2 arm=0 bytes=137915 spilled=false alloc=425264 wall=1.894261ms
+    regression_test.go:77: rows=4000 rep=2 arm=1 bytes=137915 spilled=false alloc=425264 wall=1.260574ms
+    regression_test.go:77: rows=80000 rep=0 arm=0 bytes=2567229 spilled=false alloc=7286048 wall=30.141889ms
+    regression_test.go:77: rows=80000 rep=0 arm=1 bytes=2567229 spilled=false alloc=7286064 wall=34.343615ms
+    regression_test.go:77: rows=80000 rep=1 arm=1 bytes=2567229 spilled=false alloc=7286048 wall=30.338856ms
+    regression_test.go:77: rows=80000 rep=1 arm=0 bytes=2567229 spilled=false alloc=7286048 wall=29.592679ms
+    regression_test.go:77: rows=80000 rep=2 arm=0 bytes=2567229 spilled=false alloc=7286048 wall=28.279716ms
+    regression_test.go:77: rows=80000 rep=2 arm=1 bytes=2567229 spilled=false alloc=7286048 wall=267.463871ms
+    regression_test.go:77: rows=320000 rep=0 arm=0 bytes=10576067 spilled=false alloc=50531680 wall=184.51701ms
+    regression_test.go:77: rows=320000 rep=0 arm=1 bytes=10576067 spilled=false alloc=50531728 wall=121.365721ms
+    regression_test.go:77: rows=320000 rep=1 arm=1 bytes=10576067 spilled=false alloc=50531696 wall=144.729007ms
+    regression_test.go:77: rows=320000 rep=1 arm=0 bytes=10576067 spilled=false alloc=50531696 wall=164.007852ms
+    regression_test.go:77: rows=320000 rep=2 arm=0 bytes=10576067 spilled=false alloc=50531696 wall=143.031483ms
+    regression_test.go:77: rows=320000 rep=2 arm=1 bytes=10576067 spilled=false alloc=50531696 wall=139.228883ms
+    regression_test.go:77: rows=600000 rep=0 arm=0 bytes=19681906 spilled=false alloc=58724512 wall=212.228589ms
+    regression_test.go:77: rows=600000 rep=0 arm=1 bytes=19681906 spilled=true alloc=58725032 wall=235.103496ms
+    regression_test.go:77: rows=600000 rep=1 arm=1 bytes=19681906 spilled=true alloc=58725032 wall=1.435902465s
+    regression_test.go:77: rows=600000 rep=1 arm=0 bytes=19681906 spilled=false alloc=58724528 wall=278.626012ms
+    regression_test.go:77: rows=600000 rep=2 arm=0 bytes=19681906 spilled=false alloc=58724512 wall=277.9435ms
+    regression_test.go:77: rows=600000 rep=2 arm=1 bytes=19681906 spilled=true alloc=58725048 wall=269.100003ms
+--- PASS: TestBacklogNativeSpoolSmallHoldout2291 (5.93s)
+PASS

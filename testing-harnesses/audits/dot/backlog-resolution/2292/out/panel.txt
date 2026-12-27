@@ -1,0 +1,75 @@
+=== RUN   TestBacklogActualRingCopy2292
+=== RUN   TestBacklogActualRingCopy2292/source/1
+    regression_test.go:132: level=1 arm=0 rep=0 compressed=761919 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198937 bytes=1702928 eligible=27859 eligible_bytes=556593 overlap=498 wrapped=83 wall=5.872469ms
+    regression_test.go:132: level=1 arm=1 rep=0 compressed=761919 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198937 bytes=1702928 eligible=27859 eligible_bytes=556593 overlap=498 wrapped=83 wall=5.34308ms
+    regression_test.go:132: level=1 arm=1 rep=1 compressed=761919 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198937 bytes=1702928 eligible=27859 eligible_bytes=556593 overlap=498 wrapped=83 wall=5.686819ms
+    regression_test.go:132: level=1 arm=0 rep=1 compressed=761919 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198937 bytes=1702928 eligible=27859 eligible_bytes=556593 overlap=498 wrapped=83 wall=6.254356ms
+    regression_test.go:132: level=1 arm=0 rep=2 compressed=761919 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198937 bytes=1702928 eligible=27859 eligible_bytes=556593 overlap=498 wrapped=83 wall=6.60144ms
+    regression_test.go:132: level=1 arm=1 rep=2 compressed=761919 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198937 bytes=1702928 eligible=27859 eligible_bytes=556593 overlap=498 wrapped=83 wall=4.904397ms
+=== RUN   TestBacklogActualRingCopy2292/source/6
+    regression_test.go:132: level=6 arm=0 rep=0 compressed=647750 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=214415 bytes=1913619 eligible=38800 eligible_bytes=791694 overlap=355 wrapped=107 wall=5.897828ms
+    regression_test.go:132: level=6 arm=1 rep=0 compressed=647750 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=214415 bytes=1913619 eligible=38800 eligible_bytes=791694 overlap=355 wrapped=107 wall=5.060172ms
+    regression_test.go:132: level=6 arm=1 rep=1 compressed=647750 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=214415 bytes=1913619 eligible=38800 eligible_bytes=791694 overlap=355 wrapped=107 wall=4.974704ms
+    regression_test.go:132: level=6 arm=0 rep=1 compressed=647750 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=214415 bytes=1913619 eligible=38800 eligible_bytes=791694 overlap=355 wrapped=107 wall=5.657305ms
+    regression_test.go:132: level=6 arm=0 rep=2 compressed=647750 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=214415 bytes=1913619 eligible=38800 eligible_bytes=791694 overlap=355 wrapped=107 wall=5.419024ms
+    regression_test.go:132: level=6 arm=1 rep=2 compressed=647750 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=214415 bytes=1913619 eligible=38800 eligible_bytes=791694 overlap=355 wrapped=107 wall=5.345383ms
+=== RUN   TestBacklogActualRingCopy2292/source/9
+    regression_test.go:132: level=9 arm=0 rep=0 compressed=622623 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198788 bytes=1906276 eligible=42358 eligible_bytes=859411 overlap=373 wrapped=108 wall=5.395049ms
+    regression_test.go:132: level=9 arm=1 rep=0 compressed=622623 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198788 bytes=1906276 eligible=42358 eligible_bytes=859411 overlap=373 wrapped=108 wall=5.519857ms
+    regression_test.go:132: level=9 arm=1 rep=1 compressed=622623 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198788 bytes=1906276 eligible=42358 eligible_bytes=859411 overlap=373 wrapped=108 wall=4.848913ms
+    regression_test.go:132: level=9 arm=0 rep=1 compressed=622623 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198788 bytes=1906276 eligible=42358 eligible_bytes=859411 overlap=373 wrapped=108 wall=5.235457ms
+    regression_test.go:132: level=9 arm=0 rep=2 compressed=622623 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198788 bytes=1906276 eligible=42358 eligible_bytes=859411 overlap=373 wrapped=108 wall=5.469071ms
+    regression_test.go:132: level=9 arm=1 rep=2 compressed=622623 exact=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc matches=198788 bytes=1906276 eligible=42358 eligible_bytes=859411 overlap=373 wrapped=108 wall=5.2244ms
+=== RUN   TestBacklogActualRingCopy2292/ELF/1
+    regression_test.go:132: level=1 arm=0 rep=0 compressed=1100915 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=145094 bytes=1262728 eligible=20048 eligible_bytes=429743 overlap=1741 wrapped=77 wall=5.538686ms
+    regression_test.go:132: level=1 arm=1 rep=0 compressed=1100915 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=145094 bytes=1262728 eligible=20048 eligible_bytes=429743 overlap=1741 wrapped=77 wall=4.79371ms
+    regression_test.go:132: level=1 arm=1 rep=1 compressed=1100915 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=145094 bytes=1262728 eligible=20048 eligible_bytes=429743 overlap=1741 wrapped=77 wall=5.225783ms
+    regression_test.go:132: level=1 arm=0 rep=1 compressed=1100915 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=145094 bytes=1262728 eligible=20048 eligible_bytes=429743 overlap=1741 wrapped=77 wall=5.273014ms
+    regression_test.go:132: level=1 arm=0 rep=2 compressed=1100915 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=145094 bytes=1262728 eligible=20048 eligible_bytes=429743 overlap=1741 wrapped=77 wall=5.290571ms
+    regression_test.go:132: level=1 arm=1 rep=2 compressed=1100915 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=145094 bytes=1262728 eligible=20048 eligible_bytes=429743 overlap=1741 wrapped=77 wall=7.569022ms
+=== RUN   TestBacklogActualRingCopy2292/ELF/6
+    regression_test.go:132: level=6 arm=0 rep=0 compressed=981285 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=195127 bytes=1554711 eligible=25261 eligible_bytes=557579 overlap=939 wrapped=93 wall=5.992771ms
+    regression_test.go:132: level=6 arm=1 rep=0 compressed=981285 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=195127 bytes=1554711 eligible=25261 eligible_bytes=557579 overlap=939 wrapped=93 wall=6.062987ms
+    regression_test.go:132: level=6 arm=1 rep=1 compressed=981285 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=195127 bytes=1554711 eligible=25261 eligible_bytes=557579 overlap=939 wrapped=93 wall=9.068132ms
+    regression_test.go:132: level=6 arm=0 rep=1 compressed=981285 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=195127 bytes=1554711 eligible=25261 eligible_bytes=557579 overlap=939 wrapped=93 wall=7.200144ms
+    regression_test.go:132: level=6 arm=0 rep=2 compressed=981285 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=195127 bytes=1554711 eligible=25261 eligible_bytes=557579 overlap=939 wrapped=93 wall=7.550834ms
+    regression_test.go:132: level=6 arm=1 rep=2 compressed=981285 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=195127 bytes=1554711 eligible=25261 eligible_bytes=557579 overlap=939 wrapped=93 wall=5.73403ms
+=== RUN   TestBacklogActualRingCopy2292/ELF/9
+    regression_test.go:132: level=9 arm=0 rep=0 compressed=947534 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=186161 bytes=1584668 eligible=27454 eligible_bytes=611044 overlap=252 wrapped=98 wall=6.979361ms
+    regression_test.go:132: level=9 arm=1 rep=0 compressed=947534 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=186161 bytes=1584668 eligible=27454 eligible_bytes=611044 overlap=252 wrapped=98 wall=7.782774ms
+    regression_test.go:132: level=9 arm=1 rep=1 compressed=947534 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=186161 bytes=1584668 eligible=27454 eligible_bytes=611044 overlap=252 wrapped=98 wall=7.498986ms
+    regression_test.go:132: level=9 arm=0 rep=1 compressed=947534 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=186161 bytes=1584668 eligible=27454 eligible_bytes=611044 overlap=252 wrapped=98 wall=6.148857ms
+    regression_test.go:132: level=9 arm=0 rep=2 compressed=947534 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=186161 bytes=1584668 eligible=27454 eligible_bytes=611044 overlap=252 wrapped=98 wall=7.1569ms
+    regression_test.go:132: level=9 arm=1 rep=2 compressed=947534 exact=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b matches=186161 bytes=1584668 eligible=27454 eligible_bytes=611044 overlap=252 wrapped=98 wall=5.021464ms
+=== RUN   TestBacklogActualRingCopy2292/repeated-source/1
+    regression_test.go:132: level=1 arm=0 rep=0 compressed=432451 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=89115 bytes=1782536 eligible=12831 eligible_bytes=1261535 overlap=520 wrapped=26 wall=3.787521ms
+    regression_test.go:132: level=1 arm=1 rep=0 compressed=432451 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=89115 bytes=1782536 eligible=12831 eligible_bytes=1261535 overlap=520 wrapped=26 wall=1.792417ms
+    regression_test.go:132: level=1 arm=1 rep=1 compressed=432451 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=89115 bytes=1782536 eligible=12831 eligible_bytes=1261535 overlap=520 wrapped=26 wall=2.334496ms
+    regression_test.go:132: level=1 arm=0 rep=1 compressed=432451 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=89115 bytes=1782536 eligible=12831 eligible_bytes=1261535 overlap=520 wrapped=26 wall=3.443341ms
+    regression_test.go:132: level=1 arm=0 rep=2 compressed=432451 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=89115 bytes=1782536 eligible=12831 eligible_bytes=1261535 overlap=520 wrapped=26 wall=3.399866ms
+    regression_test.go:132: level=1 arm=1 rep=2 compressed=432451 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=89115 bytes=1782536 eligible=12831 eligible_bytes=1261535 overlap=520 wrapped=26 wall=2.042715ms
+=== RUN   TestBacklogActualRingCopy2292/repeated-source/6
+    regression_test.go:132: level=6 arm=0 rep=0 compressed=722419 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=237786 bytes=1895949 eligible=30156 eligible_bytes=539235 overlap=771 wrapped=1 wall=3.761811ms
+    regression_test.go:132: level=6 arm=1 rep=0 compressed=722419 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=237786 bytes=1895949 eligible=30156 eligible_bytes=539235 overlap=771 wrapped=1 wall=3.252623ms
+    regression_test.go:132: level=6 arm=1 rep=1 compressed=722419 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=237786 bytes=1895949 eligible=30156 eligible_bytes=539235 overlap=771 wrapped=1 wall=3.385674ms
+    regression_test.go:132: level=6 arm=0 rep=1 compressed=722419 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=237786 bytes=1895949 eligible=30156 eligible_bytes=539235 overlap=771 wrapped=1 wall=3.89932ms
+    regression_test.go:132: level=6 arm=0 rep=2 compressed=722419 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=237786 bytes=1895949 eligible=30156 eligible_bytes=539235 overlap=771 wrapped=1 wall=3.920241ms
+    regression_test.go:132: level=6 arm=1 rep=2 compressed=722419 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=237786 bytes=1895949 eligible=30156 eligible_bytes=539235 overlap=771 wrapped=1 wall=11.465027ms
+=== RUN   TestBacklogActualRingCopy2292/repeated-source/9
+    regression_test.go:132: level=9 arm=0 rep=0 compressed=34544 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=13228 bytes=2089749 eligible=8585 eligible_bytes=2058749 overlap=7 wrapped=0 wall=4.604504ms
+    regression_test.go:132: level=9 arm=1 rep=0 compressed=34544 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=13228 bytes=2089749 eligible=8585 eligible_bytes=2058749 overlap=7 wrapped=0 wall=135.105µs
+    regression_test.go:132: level=9 arm=1 rep=1 compressed=34544 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=13228 bytes=2089749 eligible=8585 eligible_bytes=2058749 overlap=7 wrapped=0 wall=156.457µs
+    regression_test.go:132: level=9 arm=0 rep=1 compressed=34544 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=13228 bytes=2089749 eligible=8585 eligible_bytes=2058749 overlap=7 wrapped=0 wall=3.071539ms
+    regression_test.go:132: level=9 arm=0 rep=2 compressed=34544 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=13228 bytes=2089749 eligible=8585 eligible_bytes=2058749 overlap=7 wrapped=0 wall=3.004217ms
+    regression_test.go:132: level=9 arm=1 rep=2 compressed=34544 exact=c03181b7a3460e4b86771c5b5f8d5ff2c9fe5faeaff9663e52ebe311788aa94a matches=13228 bytes=2089749 eligible=8585 eligible_bytes=2058749 overlap=7 wrapped=0 wall=135.785µs
+--- PASS: TestBacklogActualRingCopy2292 (2.33s)
+    --- PASS: TestBacklogActualRingCopy2292/source/1 (0.28s)
+    --- PASS: TestBacklogActualRingCopy2292/source/6 (0.15s)
+    --- PASS: TestBacklogActualRingCopy2292/source/9 (0.22s)
+    --- PASS: TestBacklogActualRingCopy2292/ELF/1 (0.25s)
+    --- PASS: TestBacklogActualRingCopy2292/ELF/6 (0.23s)
+    --- PASS: TestBacklogActualRingCopy2292/ELF/9 (0.34s)
+    --- PASS: TestBacklogActualRingCopy2292/repeated-source/1 (0.09s)
+    --- PASS: TestBacklogActualRingCopy2292/repeated-source/6 (0.13s)
+    --- PASS: TestBacklogActualRingCopy2292/repeated-source/9 (0.04s)
+PASS

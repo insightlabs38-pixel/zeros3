@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123748,6 +123748,16 @@
+ // Copy appends length bytes taken d bytes back (overlap allowed). d must not
+ // exceed Len() or the ring size.
+ func (w *repDFWindow) Copy(d, length int) {
++	// A logically nonoverlapping, physically contiguous match is an
++	// ordinary memmove even if the ring's physical spans overlap.
++	if length >= 12 && d >= length {
++		to, from := int(w.n&w.mask), int((w.n-int64(d))&w.mask)
++		if to+length <= len(w.buf) && from+length <= len(w.buf) {
++			copy(w.buf[to:to+length], w.buf[from:from+length])
++			w.n += int64(length)
++			return
++		}
++	}
+ 	for i := 0; i < length; i++ {
+ 		w.buf[w.n&w.mask] = w.buf[(w.n-int64(d))&w.mask]
+ 		w.n++
