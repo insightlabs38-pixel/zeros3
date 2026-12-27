@@ -20,3 +20,7 @@ ok  	zeros3	11.483s
 elapsed 13.4 s
 ## go test -race -count=1 -run 'TestDF223(Release|Layout|Server)': ok 10.5 s test time, 144 s with build (run before this receipt; same source except docs and the regenerated producer constant)
 ## go test -run '^$' -fuzz FuzzDF223Graph -fuzztime 60s: PASS, 64575 execs, 6 interesting
+## Combined tree (after merging DF220, DF221, DF222), focused, normal mode
+go test -count=1 -run 'TestDF22[0-3]|TestDF198|TestDF175|TestDF219|TestDF184|TestDF45Producer' : ok, 65.7 s test time (124 s with build), after owner scoping and regenerated producer source
+go test -race -count=1 -run 'TestDF223Group|TestDF220Owner' : ok, 26.9 s (136 s with build)
+t1run -mode normal -tests <the group's 31 new tests> -add-costs : 31 pass, 31 entries added, none changed (36 s)

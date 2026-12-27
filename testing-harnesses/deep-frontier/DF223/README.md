@@ -9,18 +9,20 @@ specifications, Bazel's remote-cache page, SLSA provenance v1 and the in-toto st
 - **Restoring a registry gave no OCI layout**: converted layers are uncompressed files beside recipes (DF198), which no tool but zeros3 reads. Exact blobs came only from `oci serve`/`pull`, online.
 - Nothing recorded what was made of what, and nothing told a recorded claim from a checked one.
 
-## What was built (zeros3.go 16zj7; OPERATIONS "Releases")
+## What was built (zeros3.go 16zj8; OPERATIONS "Releases")
 `zeros3 release` is `zeros3 experiment`: the same capsule (record, holds, diff, restore). No root format, store feature, route or record version is new.
 1. **Role `image`**: a registry's tree or a plain OCI layout. Meaning: the references of index.json and the closure of their manifests by digest, size, media type (MEMBER.blobs). Blobs kept as they came
    are verified by their file's digest, recipe blobs are rebuilt and compared with their digest (`show -verify`, `check`, `export`). A missing blob refuses the part; non-distributable layers are listed.
 2. **Role `gocache`**: actions to outputs and sizes (MEMBER.actions), not the times of use; an action without its output refuses the part.
+2a. **Roles `packages` (a DF222 set, by its root) and `actions` (a DF221 cache: results without execution metadata, their closures)**, added at integration (below).
 3. **`from=`/`builder=`**: recorded, never proven. Checked beside it per material: `contained` when the image's layers hold the material's files byte for byte, otherwise `recorded`.
 4. **`export -layout DIR`** (from a store or from archives): each image as an OCI image layout with exact blobs (and `io.containerd.image.name`), a GOCACHE, files; experiment.json with the lists,
    exported.json, provenance.intoto.jsonl (SLSA v1 predicate per part with materials, **not signed**). `check DIR` verifies an exported image by its meaning; a restored registry by rebuilding.
 5. Holds are the capsule's: `oci`'s own retention (`-keep 1`) and tree deletion pass over or refuse what a release names.
 
 ## Lab (code/make_project.sh, code/lab.sh, raw/lab.txt; one run, wall s)
-gron v0.7.1 (upstream, 5 modules) built with -trimpath, then one edit (its version string); images FROM distroless static by docker build and docker save; GOCACHE after each build.
+gron v0.7.1 (upstream, 5 modules) built with -trimpath, then one edit (its version string); images FROM distroless static by docker build and docker save; GOCACHE after each build;
+the modules as a DF222 package set (`packages build -only-locked -lock app=go.sum`). Final run on the integrated engine (before owner scoping, which the lab does not use).
 | | here | ordinary mirror (copies, hard links across releases, sha256sum) |
 |---|---|---|
 | release 1: 124 MB in 5 members (cache 96 MB, 1443 files) | create 0.21 s; store settled (repack) 35.2 MB | 0.33 s; 116.8 MB, tar.gz -1 42.8 MB |
@@ -38,9 +40,32 @@ gron v0.7.1 (upstream, 5 modules) built with -trimpath, then one edit (its versi
   the gain is settled compression and sharing across releases. Rebuilding is DF198's 10-40 MB/s.
 
 ## Proof (raw/tests.txt)
-`TestDF223Release|Layout|Refused|Server`, `FuzzDF223Graph` (60 s), race on the first three: references, closure counts and bytes, recipe vs stored, provenance contained / not contained / refused materials,
+`TestDF223Release|Layout|Refused|Server`, `TestDF223Group{Packages,OwnerRegistry,Actions,Owners}`, `FuzzDF223Graph` (60 s), race on the release, layout, server and group tests: references, closure counts and bytes, recipe vs stored, provenance contained / not contained / refused materials,
 diff counts, retention and deletion of the registry, export blob bytes, damaged and missing exported blobs, a damaged recipe in a restore, records by S3 names.
 
 ## Limits
 - zstd layers are not read for `contained` (`unchecked`); containment is by file content, not by path. Provenance is not signed and proves no build.
 - `export -layout` needs a store or archives (not `-endpoint`); a capsule takes the head of each tree, as captures do.
+
+## Integration of DF220, DF221 and DF222
+All three were READY on the common pin eaaea2a8 with released leases: DF220 686f7295 (candidate 3d09b357), DF221 c2cc09a0 (ba91fd07), DF222 c00cdc14 (58790c5b);
+every commit by insightlabs38-pixel. Merged; all three heads are ancestors; each keeps its own report.
+- **Allocations.** Sections 16zf2 (DF221), 16zj7 (DF222), **16zj8 (DF223, was 16zj7: DF222 had taken it)**; DF220 extends 16zt and 16zn. Routes `/_zeros3/v1/actions`,
+  `/_zeros3/v1/packages[/show|verify|diff|export]`, `/v2/NAME/referrers/DIGEST`; discovery `actions` 1, `packages` 1, `images` 2. Commands `actions`, `packages`, `release`.
+  **No store feature, root version, journal record or archive feature is new.**
+- **Conflicts resolved.** Two sections at one place twice (taken apart), the discovery line of PROTOCOL (all four; `actions` was missing in the docs), `ociPlatformDesc` defined
+  by DF220 and DF223 alike (DF220's kept; `ociDesc.Platform` now carries platforms), OPERATIONS sections side by side.
+- **Releases over the peers' work.** `image` takes the registry's own closure (`ociClosure`, which `rm` and `prune` use) and must find exactly it; DF220's referrers are references
+  with subject and artifact type, kept by the capsule, exported as untagged entries (TestDF223GroupOwnerRegistry). `packages` is a DF222 set by its root, checked as `packages verify`
+  does, exported as its GOPROXY directory, which `packages check` accepts (TestDF223GroupPackages). `actions` is a DF221 cache: each result without its execution metadata, its closure by
+  DF221's `actClosure`; another worker's result is `layout`, a lost blob refuses the part (TestDF223GroupActions).
+- **Supplementary DF223 (one ownership, retention and recovery): one concrete discrepancy found and fixed.** Below an owner's prefix only the registry was served (DF220); action caches
+  and package sets were not, so an owner's release could name a registry but no cache or set of its own. Now both are served there as the registry is: made there they are the owner's,
+  another owner gets nothing, a set is built only from the owner's trees, and a cache commit finds only content the owner has had, by DF220's map of possession (`actCommitAs`, `ociHeld`).
+  TestDF223GroupOwners (the owner's cache, set and a release of both; a rival refused; a store chunk "missing" to the owner). Retention was already one path: every interface's `keep`
+  goes through `FileTreeRetain`, which passes over what captures and capsules name; deletions refuse held generations. Recovery: each is a tree; a registry served from a store restored
+  from a capsule's archive gave every blob byte-equal (lab), sets and caches verify from exports. Left: DF175's gocache route is still not served below an owner's prefix.
+- Source map (three rows), producer source and the costs of the group's 31 new tests were made once from the combined tree (no entry changed).
+- Owner's supplementary items: **DF220's** referrers with exact identity, traversal and retention; native authentication and owner scoping; superseded reconstruction (repeated
+  rebuilds removed, one rebuild's cost unchanged and profiled); TLS with the engine's flags and server, qualified with docker, oras, crane: done as DF220 reports, its tests pass on the
+  combined tree. **DF223's**: above.
