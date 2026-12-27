@@ -1,0 +1,14 @@
+fashion-list 4096 2178279 2177092 64
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2515/fresh.py", line 13, in <module>
+    x.extend(values);x.close();del x;shutil.copyfile(a,b)
+    ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/list_array.py", line 469, in extend
+    cells = [coerce_list_cell(self.spec, v) for v in values]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/list_array.py", line 218, in coerce_list_cell
+    return [_coerce_scalar_item(spec.item_spec, item) for item in list(value)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/blosc2/list_array.py", line 202, in _coerce_scalar_item
+    raise ValueError(f"List item {value!r} exceeds max_length={max_length}")
+ValueError: List item 'int(binary.LittleEndian.Uint16(j)),' exceeds max_length=32
