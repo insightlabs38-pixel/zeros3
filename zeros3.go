@@ -282149,7 +282149,7 @@ func (p *RecoveryPlan) recoveryArchives(files []string) error {
 	for _, a := range v.bundles.archives {
 		st := a.stats()
 		src := RecoverySource{Kind: "archive", ID: st.ID, File: filepath.Base(a.name), Bases: st.Bases, Roots: len(st.Roots)}
-		src.Settings = archiveSettings(st.Roots)
+		src.Settings = recoveryArchiveSettings(st.Roots)
 		for _, ar := range st.Roots {
 			for i := range p.Roots {
 				r := &p.Roots[i]
@@ -282176,8 +282176,8 @@ func (r *RecoveryRoot) held(ar archiveRoot) bool {
 	return false
 }
 
-// archiveSettings says which settings of a bucket an archive's histories carry. Archives of this build carry none.
-func archiveSettings(roots []archiveRoot) []string { return nil }
+// recoveryArchiveSettings says which settings of a bucket an archive's histories carry. Archives of this build carry none.
+func recoveryArchiveSettings(roots []archiveRoot) []string { return nil }
 
 // recoveryDomains adds the newest generation of the store's domains as a source: it holds the whole store as of its cut.
 func (p *RecoveryPlan) recoveryDomains(domains []string) error {
@@ -282554,7 +282554,16 @@ func (p *RecoveryPlan) applySettings(dir string, o recoveryOptions) (applied, re
 			err = cerr
 		}
 	}()
+	empty := map[string]bool{}
+	for _, r := range p.Roots {
+		if r.Kind == "bucket" {
+			empty[r.ID] = r.Objects == 0 && r.Versions == 0 && r.Uploads == 0
+		}
+	}
 	for _, b := range set.Buckets {
+		if s.HeadBucket(b.Name) != nil && !empty[b.Name] {
+			continue // its history is missing: the check says so, and an empty bucket of that name would hide it
+		}
 		if s.HeadBucket(b.Name) != nil {
 			if err := s.submitSerialMutation(func() error { return s.createBucketAt(b.Name, b.Created) }); err != nil {
 				return applied, rehomed, err

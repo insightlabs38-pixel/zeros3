@@ -274,6 +274,15 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	if _, err := runRecovery(planFile, dest2, recoveryOptions{Archives: []string{arch}}); err == nil || !strings.Contains(err.Error(), "another recovery") {
 		t.Fatalf("another plan's staging: %v", err)
 	}
+	// A copy without the bucket's history: it is missing, not made empty, and its owner stays where it was.
+	snaps := filepath.Join(t.TempDir(), "snaps.zs3a")
+	_, err = createArchive(src.root, nil, nil, true, nil, nil, snaps, archLZMA)
+	mustOK(t, err)
+	c, err = runRecovery(planFile, filepath.Join(t.TempDir(), "nobucket"), recoveryOptions{Archives: []string{snaps}})
+	if err == nil || len(c.Rehomed) > 0 {
+		t.Fatalf("without the bucket: %+v %v", c, err)
+	}
+	df235Has(t, "without the bucket", c.Missing, "bucket:own", "bucket own")
 	// discard removes it, and only what is one.
 	mustOK(t, discardRecovery(dest2))
 	if _, err := os.Stat(dest2 + recoveryStageExt); !os.IsNotExist(err) {
@@ -315,5 +324,36 @@ func TestDF235RecoveryDomains(t *testing.T) {
 	df235Has(t, "other rules", c.Different, "bucket own lifecycle")
 	if len(c.Applied) > 0 {
 		t.Fatalf("applied over a source: %q", c.Applied)
+	}
+}
+
+// DF230's settings in state transfer, qualified by a plan: a follower of a bucket with versions and rules, taken as the copy of
+// that bucket after its source is gone, has the bucket's history at the plan's commitment, its creation instant and its settings;
+// that it is a follower is the plan's to say.
+func TestDF235RecoveryFollower(t *testing.T) {
+	src, ops := df230Source(t, 235)
+	for range 40 {
+		ops.step()
+	}
+	src.l.rules("v", df203Rule("<Prefix>d/</Prefix>", "<Expiration><Days>3</Days></Expiration>"))
+	dst := df230Open(t, t.TempDir())
+	df230Run(t, src, dst, "v", 0)
+	df230Same(t, "followed", src, dst, "v")
+	p, err := src.s.recoveryState()
+	mustOK(t, err)
+	got, err := dst.s.recoveryState()
+	mustOK(t, err)
+	c := p.compare(got)
+	var of []string
+	for _, d := range append(c.Missing, c.Different...) {
+		if strings.HasPrefix(d, "bucket:v") || strings.HasPrefix(d, "bucket v ") {
+			of = append(of, d)
+		}
+	}
+	if len(of) != 0 {
+		t.Fatalf("bucket v at the follower against the source's plan: %q", of)
+	}
+	if !slices.ContainsFunc(got.Settings.Buckets, func(b RecoveryBucket) bool { return b.Name == "v" && b.Follows && b.Versioning && b.Lifecycle != "" }) {
+		t.Fatalf("follower's settings: %+v", got.Settings.Buckets)
 	}
 }
