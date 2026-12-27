@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNarrowStateIDFilter2248
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=0 retained_values=8000000 build_alloc=8003584 build=27.76915ms point=18.562836ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=0 retained_values=8000000 build_alloc=8003584 build=27.76915ms point=19.926455ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=0 retained_values=8000000 build_alloc=8003584 build=27.76915ms point=19.595275ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=0 retained_values=8000000 build_alloc=8003584 build=27.76915ms point=22.378178ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=0 retained_values=8000000 build_alloc=8003584 build=27.76915ms point=32.658624ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=1 retained_values=4000000 build_alloc=4005888 build=31.268716ms point=20.733054ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=1 retained_values=4000000 build_alloc=4005888 build=31.268716ms point=18.570207ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=1 retained_values=4000000 build_alloc=4005888 build=31.268716ms point=16.323544ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=1 retained_values=4000000 build_alloc=4005888 build=31.268716ms point=22.624981ms
+    regression_test.go:151: actual IDs=1000000 encoded=1447795 arm=1 retained_values=4000000 build_alloc=4005888 build=31.268716ms point=16.965623ms
+--- PASS: TestBacklogNarrowStateIDFilter2248 (0.78s)
+PASS

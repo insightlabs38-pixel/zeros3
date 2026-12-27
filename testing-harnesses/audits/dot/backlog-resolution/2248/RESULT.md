@@ -1,0 +1,2 @@
+# Actual native mapped ID filter narrow reference
+1,000,000 genuine installed Go file coordinate IDs, 1,447,795 encoded bytes, 100k positive/held-out queries exact. Retained mapped values8,000,000→4,000,000; build allocation8,003,584→4,005,888; build27.77→31.27ms; 5 point comparison times wide18.56/19.93/19.60/22.38/32.66ms and narrow20.73/18.57/16.32/22.62/16.97ms. All reference gates0, truncated/width controls. Narrow native candidate2257 preserves wide anomalous and exact positives with full-key proof. No format change.

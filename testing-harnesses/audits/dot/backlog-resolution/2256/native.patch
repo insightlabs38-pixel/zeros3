@@ -1,0 +1,205 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -240993,16 +240993,161 @@
+ }
+ 
+ // merge writes one run of runs (newest first), each key's values combined from the oldest on.
++type stateMergeSource struct {
++	c        *streamStateClient
++	ctx      context.Context
++	r        stateRun
++	ix       *stateRunIndex
++	rawIndex []byte
++	h        hash.Hash
++	budget   int64
++	bi       int
++	window   []byte
++	windowAt int64
++	ents     [][2][]byte
++	at       int
++	done     bool
++	last     []byte
++	seen     int64
++}
++
++func openStateMergeSource(ctx context.Context, c *streamStateClient, r stateRun, budget int64) (*stateMergeSource, error) {
++	if r.Size <= 0 || r.IndexAt < int64(len(stateRunMagic)) || r.IndexAt > r.Size {
++		return nil, errStateRun
++	}
++	h, _, ok, e := c.get(ctx, c.runKey(r), 0, int64(len(stateRunMagic)))
++	if e != nil {
++		return nil, e
++	}
++	if !ok || string(h) != stateRunMagic {
++		return nil, errStateRun
++	}
++	raw, _, ok, e := c.get(ctx, c.runKey(r), r.IndexAt, r.Size-r.IndexAt)
++	if e != nil {
++		return nil, e
++	}
++	if !ok {
++		return nil, errStateRun
++	}
++	ix, e := parseStateRunIndex(r, raw)
++	if e != nil {
++		return nil, e
++	}
++	hh := sha256.New()
++	hh.Write(h)
++	return &stateMergeSource{c: c, ctx: ctx, r: r, ix: ix, rawIndex: raw, h: hh, budget: budget}, nil
++}
++func (s *stateMergeSource) finish() error {
++	if s.done {
++		return nil
++	}
++	if s.seen != s.r.Entries {
++		return errStateRun
++	}
++	if s.r.IDs > 0 {
++		b, _, ok, e := s.c.get(s.ctx, s.c.runKey(s.r), s.r.SetAt, s.r.IndexAt-s.r.SetAt)
++		if e != nil {
++			return e
++		}
++		if !ok {
++			return errStateRun
++		}
++		if e = s.ix.parseSet(b); e != nil {
++			return e
++		}
++		s.h.Write(b)
++		// The source ID set isn't needed by the merge; avoid retaining it.
++		s.ix.idVals = nil
++	}
++	s.h.Write(s.rawIndex)
++	if hex.EncodeToString(s.h.Sum(nil)) != s.r.Sum {
++		return errStateRun
++	}
++	s.done = true
++	s.window = nil
++	return nil
++}
++func (s *stateMergeSource) next() ([]byte, []byte, error) {
++	for s.at >= len(s.ents) {
++		if s.bi >= len(s.ix.blocks) {
++			return nil, nil, s.finish()
++		}
++		r := s.ix.blocks[s.bi]
++		if s.window == nil || r.off < s.windowAt || r.off+r.size > s.windowAt+int64(len(s.window)) {
++			end := r.off + r.size
++			for j := s.bi + 1; j < len(s.ix.blocks); j++ {
++				b := s.ix.blocks[j]
++				if b.off+b.size-r.off > s.budget {
++					break
++				}
++				end = b.off + b.size
++			}
++			b, _, ok, e := s.c.get(s.ctx, s.c.runKey(s.r), r.off, end-r.off)
++			if e != nil {
++				return nil, nil, e
++			}
++			if !ok || int64(len(b)) != end-r.off {
++				return nil, nil, errStateRun
++			}
++			s.h.Write(b)
++			s.window, s.windowAt = b, r.off
++		}
++		block := s.window[r.off-s.windowAt : r.off-s.windowAt+r.size]
++		if sha256.Sum256(block) != r.sum {
++			return nil, nil, errStateRun
++		}
++		clear(s.ents)
++		s.ents, s.at = s.ents[:0], 0
++		s.bi++
++		s.c.stats.BlocksRead++
++		if e := stateBlockEntries(block, func(k, v []byte) error {
++			if len(s.ents) == 0 && !bytes.Equal(k, r.first) || s.last != nil && bytes.Compare(k, s.last) <= 0 {
++				return errStateRun
++			}
++			s.last = append(s.last[:0], k...)
++			s.ents = append(s.ents, [2][]byte{k, v})
++			s.seen++
++			return nil
++		}); e != nil {
++			return nil, nil, e
++		}
++		if len(s.ents) == 0 {
++			return nil, nil, errStateRun
++		}
++	}
++	x := s.ents[s.at]
++	return x[0], x[1], nil
++}
+ func (c *streamStateClient) merge(ctx context.Context, sp *StreamStateSpec, runs []stateRun, gen uint64) (stateRun, error) {
+ 	type src struct {
+-		data []byte
+-		ix   *stateRunIndex
+-		bi   int
+-		ents [][2][]byte
+-		at   int
++		data    []byte
++		ix      *stateRunIndex
++		bi      int
++		ents    [][2][]byte
++		at      int
++		bounded *stateMergeSource
++	}
++	const group = int64(4 << 20)
++	var total int64
++	for _, r := range runs {
++		if r.Size >= (32<<20)-total {
++			total = 32 << 20
++			break
++		}
++		if r.Size > 0 {
++			total += r.Size
++		}
+ 	}
+ 	srcs := make([]*src, len(runs))
+ 	for i, r := range runs {
++		if total >= 32<<20 && r.Size >= 8<<20 {
++			x, err := openStateMergeSource(ctx, c, r, group)
++			if err != nil {
++				return stateRun{}, err
++			}
++			srcs[i] = &src{bounded: x}
++			continue
++		}
+ 		ix, b, err := c.whole(ctx, r)
+ 		if err != nil {
+ 			return stateRun{}, err
+@@ -241010,6 +241155,9 @@
+ 		srcs[i] = &src{data: b, ix: ix, bi: -1}
+ 	}
+ 	next := func(s *src) ([]byte, []byte, error) { // the entry at s, loading blocks in turn
++		if s.bounded != nil {
++			return s.bounded.next()
++		}
+ 		for s.at >= len(s.ents) {
+ 			if s.bi++; s.bi >= len(s.ix.blocks) {
+ 				return nil, nil, nil
+@@ -241045,7 +241193,11 @@
+ 		var val []byte
+ 		for i := len(srcs) - 1; i >= 0; i-- { // the oldest first
+ 			s := srcs[i]
+-			if k, v, _ := next(s); k != nil && bytes.Equal(k, low) {
++			k, v, err := next(s)
++			if err != nil {
++				return stateRun{}, err
++			}
++			if k != nil && bytes.Equal(k, low) {
+ 				if val == nil {
+ 					val = v
+ 				} else {
+@@ -241054,7 +241206,11 @@
+ 						return stateRun{}, err
+ 					}
+ 				}
+-				s.at++
++				if s.bounded != nil {
++					s.bounded.at++
++				} else {
++					s.at++
++				}
+ 			}
+ 		}
+ 		if err := w.add(low, val); err != nil {

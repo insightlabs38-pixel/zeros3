@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSpooledStateRun2247
+=== RUN   TestBacklogSpooledStateRun2247/0-0
+    regression_test.go:318: actual arm=0 rep=0 entries=600000 output=19681906 parts=0 peak_extra=52335504 alloc=100667712 writer_wall=890.052324ms exact recipient SHA
+=== RUN   TestBacklogSpooledStateRun2247/0-1
+    regression_test.go:318: actual arm=1 rep=0 entries=600000 output=19681906 parts=3 peak_extra=34045592 alloc=58736256 writer_wall=444.424238ms exact recipient SHA
+=== RUN   TestBacklogSpooledStateRun2247/1-1
+    regression_test.go:318: actual arm=1 rep=1 entries=600000 output=19681906 parts=3 peak_extra=45270016 alloc=58736336 writer_wall=560.601707ms exact recipient SHA
+=== RUN   TestBacklogSpooledStateRun2247/1-0
+    regression_test.go:318: actual arm=0 rep=1 entries=600000 output=19681906 parts=0 peak_extra=65713128 alloc=100666720 writer_wall=1.912013956s exact recipient SHA
+--- PASS: TestBacklogSpooledStateRun2247 (5.65s)
+    --- PASS: TestBacklogSpooledStateRun2247/0-0 (1.88s)
+    --- PASS: TestBacklogSpooledStateRun2247/0-1 (0.68s)
+    --- PASS: TestBacklogSpooledStateRun2247/1-1 (0.82s)
+    --- PASS: TestBacklogSpooledStateRun2247/1-0 (2.11s)
+PASS

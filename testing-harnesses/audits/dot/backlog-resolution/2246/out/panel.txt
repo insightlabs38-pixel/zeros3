@@ -1,0 +1,14 @@
+=== RUN   TestBacklogBoundedStateMerge2246
+=== RUN   TestBacklogBoundedStateMerge2246/latest
+=== RUN   TestBacklogBoundedStateMerge2246/latest/0-0
+    regression_test.go:365: actual latest arm=0 rep=0 exact bytes=49545210 entries=1600000 requests=4 state_bytes=73392512 peak_extra=271575952 alloc=347145104 wall=2.178934665s
+=== RUN   TestBacklogBoundedStateMerge2246/latest/0-1
+    regression_test.go:365: actual latest arm=1 rep=0 exact bytes=49545210 entries=1600000 requests=149 state_bytes=73392512 peak_extra=233722112 alloc=367113880 wall=1.034439397s
+=== RUN   TestBacklogBoundedStateMerge2246/latest/0-2
+    regression_test.go:365: actual latest arm=2 rep=0 exact bytes=49545210 entries=1600000 requests=28 state_bytes=73392512 peak_extra=228205880 alloc=360302048 wall=966.072833ms
+--- PASS: TestBacklogBoundedStateMerge2246 (9.96s)
+    --- PASS: TestBacklogBoundedStateMerge2246/latest (9.56s)
+        --- PASS: TestBacklogBoundedStateMerge2246/latest/0-0 (2.37s)
+        --- PASS: TestBacklogBoundedStateMerge2246/latest/0-1 (2.18s)
+        --- PASS: TestBacklogBoundedStateMerge2246/latest/0-2 (1.15s)
+PASS
