@@ -1,7 +1,7 @@
 # DF231 state
 
 - Status: ACTIVE. Integrator/publisher of DF228-DF231 (DF228, DF229, DF230 contributors); sole gate owner.
-- Owner token: df231-39f4075945a3. Lease renewed 2026-12-27T10:06:11Z, expires 2026-12-27T13:06:11Z.
+- Owner token: df231-39f4075945a3. Lease renewed 2026-12-27T10:39:07Z, expires 2026-12-27T13:39:07Z.
 - Baseline pin: research/next b6d507fdf0a1e8ef82d2e7e3de214e8a8badee58 (DF224_COMPLETE DF225_COMPLETE DF226_COMPLETE DF227_COMPLETE
   DF224_DF225_DF226_DF227_INTEGRATED, all leases released; FF from a2580d87, 35 commits identity clean). Tested source 4c1aa793,
   engine blob e53ae50caa87e9a1232c86e26fa788751562dcb4. Gates there (DF227 raw/gate.txt): fast PASS 296 s, then authority PASS 1221 s.
@@ -18,5 +18,7 @@
   any other; DF231 reconciles after their READY.
 - Own slice done (commit 'DF231: one owner across servers'): ownHad (16zn), owner rules in /root, /root/check, /root/mend, bulk
   negotiate/fetch/upload, /stage; discoverRootPeer; TestDF231OwnerTransfer; lab raw/lab.txt; receipts raw/tests.txt, raw/defects.txt.
-- Next: poll research/df228, df229, df230 every 5 min for READY; then integrate (DF229 grants touch the same /root and bulk routes:
+- Merged: DF229_READY 58bfdf4a (candidate d4158cfc), DF230_READY c1eacd5e (candidate 5c8f3706), both on the pin, released, identity clean;
+  clean merges, combined build and vet ok. DF229 grants are refused on owner paths before ownRoute (no overlap with ownChunks).
+- Next: poll research/df228 every 5 min for READY; then integrate (DF229 grants touch the same /root and bulk routes:
   one check before routing, compose with ownChunks), reconcile supplementary items, regenerate maps/producer/costs, fast, authority.
