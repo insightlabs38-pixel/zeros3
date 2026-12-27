@@ -1,0 +1,167 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107671,7 +107671,7 @@
+          without zs3recover.py, which does that with Python alone)
+   repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole;
+          with recovery files or pieces (.zps) among them, any protected file, byte for byte; from any K media of a set
+-  media ARCHIVE -k K -m M -to DIR -to DIR ... [-label NAME]   K+M media (NAME.mNN.tar), one per directory: any K are the
++  media ARCHIVE -k K -m M -to DIR -to DIR ... [-label NAME] [-base ARCHIVE ...]   K+M media (NAME.mNN.tar), one per directory: any K are the
+          archive, and each one alone lists it, says which media hold each root, and is read by list|cat|extract|import
+   recall -job DIR [ROOT...] [-lost N] [-geometry tape|disk|MOUNT_S,SEEK_S,MBPS] MEDIUM...   stage what the roots need from
+          the media given now, proven and durable; run again as more media come; -lost N rebuilds medium N's part from the
+@@ -107799,13 +107799,14 @@
+ 		m := f.Int("m", 2, "")
+ 		k := f.Int("k", 0, "")
+ 		label := f.String("label", "", "")
+-		var to stringsFlag
++		var to, bases stringsFlag
+ 		f.Var(&to, "to", "")
++		f.Var(&bases, "base", "")
+ 		f.Parse(args[1:])
+ 		if f.NArg() != 1 || len(to) < 2 {
+ 			usage()
+ 		}
+-		st, err := writeMedia(f.Arg(0), *k, *m, to, *label)
++		st, err := writeMediaWithBases(f.Arg(0), *k, *m, to, *label, bases)
+ 		fail(err)
+ 		volPrint(st)
+ 	case "recall":
+@@ -111792,11 +111793,16 @@
+ 
+ // mediumRoot says which data media hold a root's content, and how much of it.
+ type mediumRoot struct {
+-	Kind       string `json:"kind"`
+-	ID         string `json:"id"`
+-	Generation uint64 `json:"generation,omitempty"`
+-	Media      []int  `json:"data_media"`
+-	Bytes      int64  `json:"stored_bytes"`
++	Kind       string           `json:"kind"`
++	ID         string           `json:"id"`
++	Generation uint64           `json:"generation,omitempty"`
++	Media      []int            `json:"data_media"`
++	Bytes      int64            `json:"stored_bytes"`
++	BaseNeeds  []mediumBaseNeed `json:"base_needs,omitempty"`
++}
++type mediumBaseNeed struct {
++	Archive string `json:"archive_id"`
++	Bytes   int64  `json:"stored_bytes"`
+ }
+ 
+ // MediumInfo is medium.json.
+@@ -111807,6 +111813,7 @@
+ 	Set          string       `json:"set"`      // SHA-256 of the archive file, the id of its pieces
+ 	Archive      string       `json:"archive_id"`
+ 	ArchiveBytes int64        `json:"archive_bytes"`
++	Bases        []string     `json:"base_archive_ids,omitempty"`
+ 	Label        string       `json:"label,omitempty"`
+ 	Medium       int          `json:"medium"` // its column, from 0; data media first
+ 	Media        int          `json:"media"`
+@@ -111838,6 +111845,7 @@
+                   reader needs, and which data media hold the content of each root of the archive
+   bootstrap.bin   the bytes of the archive file outside its content blocks, at the offsets medium.json lists: with them
+                   the archive's README.txt, zs3archive.py, archive.json, catalog and index are readable from this medium alone
++                  incremental archives also require the named base archives; root base_needs lists their stored content bytes
+   NAME.NN.zps     the column, as a recovery piece (zeros3 archive protect -to); it begins with its own description
+   slices.bin      SHA-256 of every slice of every column (column after column, each column's slices in order); the SHA-256
+                   of a column's digests is in the piece's description
+@@ -111926,6 +111934,7 @@
+ 	Set          string       `json:"set"`
+ 	Archive      string       `json:"archive_id"`
+ 	ArchiveBytes int64        `json:"archive_bytes"`
++	Bases        []string     `json:"base_archive_ids,omitempty"`
+ 	K            int          `json:"data_media"`
+ 	M            int          `json:"parity_media"`
+ 	Media        []string     `json:"media"`
+@@ -111936,7 +111945,10 @@
+ }
+ 
+ // writeMedia writes the media of an archive file, one in each directory (K+M of them).
+-func writeMedia(name string, k, m int, dirs []string, label string) (st MediaStats, err error) {
++func writeMedia(name string, k, m int, dirs []string, label string) (MediaStats, error) {
++	return writeMediaWithBases(name, k, m, dirs, label, nil)
++}
++func writeMediaWithBases(name string, k, m int, dirs []string, label string, bases []string) (st MediaStats, err error) {
+ 	if m < 0 || len(dirs) < 2 {
+ 		return st, errors.New("archive: media need two directories or more")
+ 	}
+@@ -111958,12 +111970,45 @@
+ 			return err
+ 		}
+ 		info.Set = hex.EncodeToString(h.Sum(nil))
+-		s, err := openBundles([]string{name}, false)
++		s, err := openBundles(append(slices.Clone(bases), name), false)
+ 		if err != nil {
+ 			return err
+ 		}
+ 		defer closeBundles(s)
+-		a := s.bundles.archives[0]
++		byID := map[string]*archiveFile{}
++		for _, a := range s.bundles.archives {
++			byID[hex.EncodeToString(a.id[:])] = a
++		}
++		a := byID[archive]
++		if a == nil || len(byID) != len(s.bundles.archives) || len(s.bundles.files) != len(s.bundles.archives) {
++			return archErr("media: expected only the archive and its base archives")
++		}
++		seen := map[string]bool{archive: true}
++		var visit func(*archiveFile) error
++		visit = func(x *archiveFile) error {
++			for _, id := range x.hdr.Bases {
++				if seen[id] {
++					continue
++				}
++				base := byID[id]
++				if base == nil {
++					return archErr("media: missing base %s", id)
++				}
++				seen[id] = true
++				info.Bases = append(info.Bases, id)
++				if e := visit(base); e != nil {
++					return e
++				}
++			}
++			return nil
++		}
++		if err := visit(a); err != nil {
++			return err
++		}
++		if len(seen) != len(byID) {
++			return archErr("media: an unrelated base archive was supplied")
++		}
++		slices.Sort(info.Bases)
+ 		info.Archive, info.ArchiveBytes, info.Media, info.DataMedia, info.Slice = archive, g.size, g.k+g.m, g.k, g.slice
+ 		info.Requires.Archive, info.Requires.Version, info.Requires.Features = archiveFormat, a.hdr.Version, slices.Clone(a.hdr.Features)
+ 		info.Requires.Protection = fmt.Sprintf("zeros3 recovery pieces version %d: Reed-Solomon over GF(2^8), %d+%d columns", protVersion, g.k, g.m)
+@@ -111993,13 +112038,22 @@
+ 			for _, x := range need[a] {
+ 				mr.Bytes += x[1] - x[0]
+ 			}
++			for _, id := range info.Bases {
++				var n int64
++				for _, span := range need[byID[id]] {
++					n += span[1] - span[0]
++				}
++				if n > 0 {
++					mr.BaseNeeds = append(mr.BaseNeeds, mediumBaseNeed{Archive: id, Bytes: n})
++				}
++			}
+ 			for j := range mediaSlices(g, need[a]) {
+ 				mr.Media = append(mr.Media, j)
+ 			}
+ 			slices.Sort(mr.Media)
+ 			info.Roots = append(info.Roots, mr)
+ 		}
+-		st = MediaStats{Set: info.Set, Archive: archive, ArchiveBytes: g.size, K: g.k, M: g.m, Bootstrap: int64(len(boot)), Roots: info.Roots}
++		st = MediaStats{Set: info.Set, Archive: archive, ArchiveBytes: g.size, Bases: slices.Clone(info.Bases), K: g.k, M: g.m, Bootstrap: int64(len(boot)), Roots: info.Roots}
+ 		return nil
+ 	}
+ 	tarPart := func(w *tar.Writer, name string, data []byte) {
+@@ -112269,7 +112323,7 @@
+ 		return fmt.Errorf("archive: %s: %s", f.Name(), fmt.Sprintf(format, a...))
+ 	}
+ 	if info.Archive != m.info.Archive || info.ArchiveBytes != m.info.ArchiveBytes || info.Media != m.info.Media || info.DataMedia != m.info.DataMedia ||
+-		info.BootstrapSHA != m.info.BootstrapSHA || info.Slice != m.info.Slice {
++		info.BootstrapSHA != m.info.BootstrapSHA || info.Slice != m.info.Slice || !slices.Equal(info.Bases, m.info.Bases) {
+ 		return bad("its medium.json disagrees with that of %s", m.name)
+ 	}
+ 	pm := mem[info.Piece]
