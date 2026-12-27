@@ -1,7 +1,7 @@
 # DF235 state
 
-- Status: ACTIVE. Integrator/publisher of DF232-DF235 (DF232, DF233, DF234 contributors); sole gate owner.
-- Owner token: df235-403748c43eeb. Lease claimed 2026-12-27T13:12:25Z, expires 2026-12-27T17:37:55Z.
+- Status: ACTIVE (integrated candidate frozen; gates next). Integrator/publisher of DF232-DF235 (DF232, DF233, DF234 contributors); sole gate owner.
+- Owner token: df235-403748c43eeb. Lease claimed 2026-12-27T13:12:25Z, expires 2026-12-27T18:30:26Z.
 - Baseline pin: research/next 7db1c913ced50870e3048604b6803d92802b3aa4 (DF228_COMPLETE DF229_COMPLETE DF230_COMPLETE DF231_COMPLETE
   DF228_DF229_DF230_DF231_INTEGRATED, all leases released; FF from b6d507fd). Tested source 9f5c2e63, engine blob
   e68faa8b5e37c816c6b4fdae4d019df7b51361c5. Gates there (DF231 raw/gate.txt): fast PASS 201 s (run 2), then authority PASS 1020 s.
@@ -20,3 +20,7 @@
   that the plan calls complete has every planned root at its commitment and every setting equal, or the differences are listed.
 - Seam: DF234's archive settings, if present, come with the import and must equal the plan (a difference is reported, not chosen); DF232
   protection classes and DF233 repair state go into the plan's protection part at integration.
+- Own slice done: 16zr2 recovery plans; tests TestDF235Recovery{Archive,Domains,Follower}, lab raw/lab.txt, defects raw/defects.txt (9/9).
+- Integrated: DF234_READY dc19df41, DF232_READY b27dfd8d, DF233_READY d8903dc9 (on the pin, released, identity clean); TestDF235GroupLifecycle.
+  Regenerated once: source map (16j5, 15n3, 16zr2), producer source, 24 test costs. README "Integration", "Supplementary outcomes".
+- Next: freeze, `scripts/validate.sh fast`, then `authority`, once each; raw/gate.txt; publish markers; report.

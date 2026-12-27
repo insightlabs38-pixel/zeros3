@@ -1,0 +1,17 @@
+DF235 focused tests. Host 4 vCPU, Go 1.27.5. Mode normal unless said.
+Own slice (research/df235 before peer merges, 073e0223..43cbbc30): go test -run '^TestDF235Recovery(Archive|Domains|Follower)$' ok 4-7 s per run;
+  planted defects raw/defects.txt (9 of 9).
+After DF234 merge (fe30cd4d): TestDF235*, TestDF234*: ok 34.7 s. After DF232 merge (05d5d052): TestDF235*, TestDF232*: ok 14.3 s.
+After DF233 merge (5160e992), combined tree: go test -run '^(TestDF232|TestDF233|TestDF201|TestDF156|TestDF157|TestDF141|TestDF235|TestDF234)'
+  (70 test functions: protection sets, generations, mending, online repair, archives' media and settings, recovery): ok 123.4 s.
+Composed: TestDF235GroupLifecycle (class m=3 on a bucket, a classed pack damaged and repaired in place: slices only, then archive, 2+1 media,
+  plan from one medium, run from two, every root and setting exact, the class met again at the recovered store): ok 3.1 s.
+retire-all: ZEROS3_G1_RETIRE_ALL=1 -run '^(TestDF235RecoveryArchive|TestDF235RecoveryDomains|TestDF235RecoveryFollower|TestDF235GroupLifecycle|
+  TestDF234Settings|TestDF234Media|TestDF232LocalClasses|TestDF233InPlace)$': ok 34.5 s.
+Owner and restore paths beside ownRehome: -run '^(TestDF184|TestDF191Owner|TestDF187Online|TestDF203GroupLifecycle|TestDF230Settings|
+  TestDF45ProducerIdentity)': ok 72.2 s.
+t1run -mode normal -tests <the group's 24 new test functions and fuzz targets> -add-costs: 24 pass, 24 entries added, none changed (31 s).
+ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity: regenerated, then plain ok. srcmap.py run twice (rows 16j5 DF232, 15n3 DF234, 16zr2 DF235):
+  toc_check PASS, 136 entries. No race: DF235 adds no shared state (ownRehome takes the owners' existing locks).
+Contributors' own suites were not rerun (their receipts: DF232 raw/tests_df232.txt, DF233 raw/tests.txt, DF234 raw/tests.txt).
+Integrated tree at 982f12987.
