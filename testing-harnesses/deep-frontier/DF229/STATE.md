@@ -8,7 +8,7 @@
 - Mission (adaptive, selected at 04af49bd): custody, direct member copies and eligibility receipts for pooled roots (section 16zk). Cost map,
   alternatives and invariants: README.md, "What was missing" and "What was built".
 - Candidate: commit d4158cfca7cf5fff14dda8fe446131ba4e81568d; zeros3.go 8f7844c8880095a2d238f249b7543bc72104c651, zeros3_df229_test.go ecf5df4bfc73257307cb2a1013dbe0e317391e9f,
-  zeros3_df180_test.go c1915e29116c93a1cd92b16dac690dd913aa00b6. (drain filter also refuses fetches). The commits after it change only this directory..
+  zeros3_df180_test.go c1915e29116c93a1cd92b16dac690dd913aa00b6 (its drain filter also refuses fetches). The commits after it change only this directory.
 - Also changed: docs OPERATIONS (Pools), ZEROS3_PROTOCOL (Pool members: fetch, kept, grants, receipts), ARCHITECTURE (Pools), STATUS (Pools).
   No srcmap.py row: everything is in 16zk.
 - Focused tests: raw/tests.txt (161 in both modes, race, fuzz). Planted defects: raw/defects.txt. Lab: raw/lab.jsonl, raw/custody.txt.
