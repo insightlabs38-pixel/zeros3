@@ -1,0 +1,177 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "7d9a3047b0de98ac88b7eba889c44dedfbee86248bcbf4585639dd0dffb2091a"
+ 
+ // END rgProducerSource
+ 
+@@ -324231,6 +324231,7 @@
+ 	DictMode    uint8
+ 	DictEntries int
+ 	dict        *repPQdict
++	zproofs     map[int][32]byte // optional proof receipts only, no page bytes retained
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+@@ -324250,8 +324251,10 @@
+ 	comps map[int]*repPQCompressor
+ 	rs    map[int]*repPQrunState // per column, so a level run may span chunks
+ 	// NoPredict forces explicit compression recipes and explicit layouts (measurement only).
+-	NoPredict bool
+-	retained  int64 // cumulative retained layout metadata across planning passes
++	NoPredict  bool
++	noZProof   bool // focused incumbent test control
++	zProofHits int
++	retained   int64 // cumulative retained layout metadata across planning passes
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+@@ -324347,6 +324350,15 @@
+ // readPage fetches a page's payload and decompresses it with exact-replay analysis. For
+ // v2 pages the level bytes are returned apart and only the value section is compressed.
+ func (a *repPQAnalyzer) readPage(c *repPQChunk, p *repPQPage, spec repPQcolSpec) (levels, values []byte, rec repPQCompRec, err error) {
++	return a.readPageProof(c, p, spec, nil, nil)
++}
++func (a *repPQAnalyzer) readPageProof(c *repPQChunk, p *repPQPage, spec repPQcolSpec, prior, receipt *[32]byte) (levels, values []byte, rec repPQCompRec, err error) {
++	hit := false
++	defer func() {
++		if hit {
++			a.zProofHits++
++		}
++	}()
+ 	payload, err := repPQReadPayload(a.R, p)
+ 	if err != nil {
+ 		return nil, nil, rec, err
+@@ -324367,10 +324379,10 @@
+ 		if !p.IsComp {
+ 			return payload[:lv], sect, repPQCompRec{ID: repPQCompNone}, nil
+ 		}
+-		body, rec, err := cp.Analyze(sect, int64(p.Uncomp)-lv)
++		body, rec, err := cp.analyzeProof(sect, int64(p.Uncomp)-lv, prior, receipt, &hit)
+ 		return payload[:lv], body, rec, err
+ 	}
+-	body, rec, err := cp.Analyze(payload, int64(p.Uncomp))
++	body, rec, err := cp.analyzeProof(payload, int64(p.Uncomp), prior, receipt, &hit)
+ 	if err != nil {
+ 		return nil, nil, rec, err
+ 	}
+@@ -324417,6 +324429,7 @@
+ 	if plan.Opaque {
+ 		return plan, nil
+ 	}
++	defer func() { plan.zproofs = nil }()
+ 	return plan, a.chunkPass(c, plan, sk)
+ }
+ 
+@@ -324446,7 +324459,21 @@
+ 		if pass1 && pi >= a.Lim.MaxPages {
+ 			return repPQlimitErr("pages")
+ 		}
+-		levels, values, rec, err := a.readPage(c, p, spec)
++		// Receipts are per chunk and bounded independently of the logical
++		// page admission budget. Cache absence is never a rejection.
++		var prior, receipt *[32]byte
++		var digest [32]byte
++		if c.Codec == repPQCodecZstd && !a.noZProof {
++			if pass1 && len(plan.zproofs) < 2048 {
++				receipt = &digest
++			}
++			if !pass1 && pi < len(plan.Pages) && plan.Pages[pi].Page == *p {
++				if h, ok := plan.zproofs[pi]; ok {
++					prior = &h
++				}
++			}
++		}
++		levels, values, rec, err := a.readPageProof(c, p, spec, prior, receipt)
+ 		if err != nil {
+ 			if errors.Is(err, repPQErrUnsupported) || errors.Is(err, repPQErrCorrupt) {
+ 				return repPQopq("page %d: %v", pi, err)
+@@ -324590,6 +324617,12 @@
+ 			}
+ 		}
+ 		if pass1 {
++			if receipt != nil && digest != ([32]byte{}) {
++				if plan.zproofs == nil {
++					plan.zproofs = map[int][32]byte{}
++				}
++				plan.zproofs[pi] = digest
++			}
+ 			info.Comp.Cmds, info.Comp.Zstd, info.Comp.ZCk = nil, nil, nil
+ 			if err := a.retainLayout(&info); err != nil {
+ 				return err
+@@ -324776,7 +324809,31 @@
+ // Port source: zeros3-z3/parquetz3/codec.go
+ // Analyze decompresses payload (which must hold exactly want bytes) and describes how to
+ // rebuild it. The returned recipe is verified: Replay(rec, body) equals payload.
++// zstdPageProof binds the exact source section, fully decoded plaintext,
++// serialized recipe and every ordered replay checkpoint. It is generated
++// only after ordinary exact replay and never avoids re-reading the source
++// or parsing the page on a later pass.
++func repPQzstdPageProof(payload, body []byte, rec repPQCompRec) [32]byte {
++	h := sha256.New()
++	h.Write([]byte("ZeroS3 Parquet zstd page proof v1"))
++	var n [8]byte
++	add := func(b []byte) { binary.LittleEndian.PutUint64(n[:], uint64(len(b))); h.Write(n[:]); h.Write(b) }
++	add(payload)
++	add(body)
++	add(rec.Zstd)
++	binary.LittleEndian.PutUint64(n[:], uint64(len(rec.ZCk)))
++	h.Write(n[:])
++	for i := range rec.ZCk {
++		add(rec.ZCk[i].Marshal())
++	}
++	var out [32]byte
++	h.Sum(out[:0])
++	return out
++}
+ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec repPQCompRec, err error) {
++	return c.analyzeProof(payload, want, nil, nil, nil)
++}
++func (c *repPQCompressor) analyzeProof(payload []byte, want int64, prior, receipt *[32]byte, hit *bool) (body []byte, rec repPQCompRec, err error) {
+ 	switch c.Codec {
+ 	case repPQCodecNone:
+ 		if int64(len(payload)) != want {
+@@ -324831,10 +324888,23 @@
+ 				rec.ZCk = append(rec.ZCk, cp)
+ 			}
+ 		}
++		var proof [32]byte
++		if prior != nil || receipt != nil {
++			proof = repPQzstdPageProof(payload, plain.Bytes(), rec)
++		}
++		if prior != nil && *prior == proof {
++			if hit != nil {
++				*hit = true
++			}
++			return plain.Bytes(), rec, nil
++		}
+ 		var out bytes.Buffer
+ 		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
+ 			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
+ 		}
++		if receipt != nil {
++			*receipt = proof
++		}
+ 		return plain.Bytes(), rec, nil
+ 	case repPQCodecLZ4Raw:
+ 		if err := hcBrotliEnsureDict(); err != nil {
+@@ -326388,6 +326458,7 @@
+ 	FixedCount int // CutFixed: records per group
+ 	// NoPredict forces explicit compression recipes, layouts and dictionaries (measurement only).
+ 	NoPredict bool
++	noZProof  bool // exact focused incumbent control, not a user option
+ 	// FrameInline is the largest framing region kept inline in the recipe (default 16 KiB).
+ 	FrameInline int
+ 	// ColumnClasses labels value and level components "val:<column>" / "lvl:<column>" instead
+@@ -326450,6 +326521,7 @@
+ 	e := &repPQencoder{f: f, r: r, opt: &opt, st: &st, user: emit, members: map[repPQID]int{}, seen: map[repPQID]bool{}}
+ 	e.an = repPQNewAnalyzer(r, f, opt.Limits)
+ 	e.an.NoPredict = opt.NoPredict
++	e.an.noZProof = opt.noZProof
+ 	e.rec = &repPQRecipe{Size: size, Cols: make([]repPQColRec, len(f.Columns))}
+ 	e.vs = make([]*repPQstreamWriter, len(f.Columns))
+ 	e.ls = make([]*repPQstreamWriter, len(f.Columns))

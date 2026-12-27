@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeParquetZstdProof2494
+    regression_test.go:122: single file=zstd-v1-4k.parquet stock=true repetition=0 bytes=453603 allocation=1578153672 wall=1.277555225s
+    regression_test.go:122: single file=zstd-v1-4k.parquet stock=false repetition=0 bytes=453603 allocation=1538675680 wall=390.138669ms
+    regression_test.go:122: single file=zstd-v1-4k.parquet stock=false repetition=1 bytes=453603 allocation=1538669976 wall=341.99598ms
+    regression_test.go:122: single file=zstd-v1-4k.parquet stock=true repetition=1 bytes=453603 allocation=1578153656 wall=390.625968ms
+    regression_test.go:158: actual page proof receipts=196 hits=196 source=zstd-v1-4k.parquet
+    regression_test.go:169: actual later payload control source=zstd-v1-4k.parquet change=false stockErr=unexpected EOF candidateErr=unexpected EOF exact
+    regression_test.go:169: actual later payload control source=zstd-v1-4k.parquet change=true stockErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream underrun candidateErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream underrun exact
+    regression_test.go:122: single file=zstd-v2-64k.parquet stock=true repetition=0 bytes=387248 allocation=217013832 wall=176.337263ms
+    regression_test.go:122: single file=zstd-v2-64k.parquet stock=false repetition=0 bytes=387248 allocation=191966768 wall=152.117254ms
+    regression_test.go:122: single file=zstd-v2-64k.parquet stock=false repetition=1 bytes=387248 allocation=191966784 wall=140.825079ms
+    regression_test.go:122: single file=zstd-v2-64k.parquet stock=true repetition=1 bytes=387248 allocation=217013752 wall=149.113635ms
+    regression_test.go:158: actual page proof receipts=16 hits=16 source=zstd-v2-64k.parquet
+    regression_test.go:169: actual later payload control source=zstd-v2-64k.parquet change=false stockErr=unexpected EOF candidateErr=unexpected EOF exact
+    regression_test.go:169: actual later payload control source=zstd-v2-64k.parquet change=true stockErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream has 444 unused bits candidateErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream has 444 unused bits exact
+    regression_test.go:122: single file=zstd-v1-1m.parquet stock=true repetition=0 bytes=2328859 allocation=567910008 wall=1.655169625s
+    regression_test.go:122: single file=zstd-v1-1m.parquet stock=false repetition=0 bytes=2328859 allocation=463334272 wall=748.110699ms
+    regression_test.go:122: single file=zstd-v1-1m.parquet stock=false repetition=1 bytes=2328859 allocation=463334304 wall=995.089967ms
+    regression_test.go:122: single file=zstd-v1-1m.parquet stock=true repetition=1 bytes=2328859 allocation=567909944 wall=830.014132ms
+    regression_test.go:158: actual page proof receipts=10 hits=10 source=zstd-v1-1m.parquet
+    regression_test.go:169: actual later payload control source=zstd-v1-1m.parquet change=false stockErr=unexpected EOF candidateErr=unexpected EOF exact
+    regression_test.go:169: actual later payload control source=zstd-v1-1m.parquet change=true stockErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream underrun candidateErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream underrun exact
+    regression_test.go:122: single file=zstd-v2-256k.parquet stock=true repetition=0 bytes=2381098 allocation=912176728 wall=1.075750422s
+    regression_test.go:122: single file=zstd-v2-256k.parquet stock=false repetition=0 bytes=2381098 allocation=762796928 wall=837.052851ms
+    regression_test.go:122: single file=zstd-v2-256k.parquet stock=false repetition=1 bytes=2381098 allocation=762796816 wall=752.350829ms
+    regression_test.go:122: single file=zstd-v2-256k.parquet stock=true repetition=1 bytes=2381098 allocation=912176648 wall=843.773528ms
+    regression_test.go:158: actual page proof receipts=26 hits=26 source=zstd-v2-256k.parquet
+    regression_test.go:169: actual later payload control source=zstd-v2-256k.parquet change=false stockErr=unexpected EOF candidateErr=unexpected EOF exact
+    regression_test.go:169: actual later payload control source=zstd-v2-256k.parquet change=true stockErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream underrun candidateErr=opaque chunk: page 0: parquetz3: corrupt: zstd page: zstdz3: corrupt stream: sequence bitstream underrun exact
+    regression_test.go:122: single file=snappy-v1.parquet stock=true repetition=0 bytes=505119 allocation=29232856 wall=31.319704ms
+    regression_test.go:122: single file=snappy-v1.parquet stock=false repetition=0 bytes=505119 allocation=28757344 wall=28.446494ms
+    regression_test.go:122: single file=snappy-v1.parquet stock=false repetition=1 bytes=505119 allocation=28757608 wall=31.76153ms
+    regression_test.go:122: single file=snappy-v1.parquet stock=true repetition=1 bytes=505119 allocation=28790144 wall=28.117628ms
+    regression_test.go:249: concurrent actual four admissions stock=true repetition=0 allocation=2961386344 baselineRSS=34811904 peakRSS=157417472 baselineHeap=5570648 peakHeap=129729080 wall=2.825071977s
+    regression_test.go:249: concurrent actual four admissions stock=false repetition=0 allocation=2453252808 baselineRSS=120696832 peakRSS=156577792 baselineHeap=5417448 peakHeap=133214064 wall=2.37828787s
+    regression_test.go:249: concurrent actual four admissions stock=false repetition=1 allocation=2453203496 baselineRSS=126767104 peakRSS=153464832 baselineHeap=5418616 peakHeap=123431816 wall=2.130737036s
+    regression_test.go:249: concurrent actual four admissions stock=true repetition=1 allocation=2961355256 baselineRSS=119697408 peakRSS=162729984 baselineHeap=5419768 peakHeap=141794768 wall=2.703665274s
+--- PASS: TestBacklogNativeParquetZstdProof2494 (30.80s)
+PASS
