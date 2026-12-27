@@ -12,6 +12,7 @@ import (
 	"maps"
 	"math/big"
 	"math/rand/v2"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -658,6 +659,17 @@ func TestDF225Decimals(t *testing.T) {
 			t.Fatalf("%s + %s = %s, want %s", c.a, c.b, x.String(), c.sum)
 		}
 	}
+	re := regexp.MustCompile(`^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`) // the grammar as first written
+	rnd := rand.New(rand.NewPCG(225, 3))
+	for range 50000 {
+		b := make([]byte, rnd.IntN(7))
+		for i := range b {
+			b[i] = "0123456789+-.eE x"[rnd.IntN(17)]
+		}
+		if stateDecSyntax(b) != re.Match(b) {
+			t.Fatalf("%q", b)
+		}
+	}
 	for _, s := range []string{"", "x", "1/2", "1e1001", "0x10", "1.2.3", "NaN", "Inf", "1e", " 1"} {
 		if _, ok := parseStateDec([]byte(s)); ok {
 			t.Fatalf("%q is a number", s)
@@ -692,6 +704,13 @@ func FuzzDF225Run(f *testing.F) {
 			}
 			ix.mayHaveID(block)
 		}
+		ys := sha256.Sum256(block)
+		for _, n := range []int64{1, int64(len(block)), 1 << 40} {
+			sx := &stateRunIndex{run: stateRun{IDs: n, Set: hex.EncodeToString(ys[:]), SetAt: 4, IndexAt: 4 + int64(len(block))}}
+			if sx.parseSet(block) == nil {
+				sx.mayHaveID(index)
+			}
+		}
 		stateBlockEntries(block, func(k, v []byte) error {
 			stateMerge(&StreamStateSpec{Kind: "window"}, k, v, v)
 			stateEntryOf(&StreamStateSpec{}, k, v)
@@ -701,5 +720,24 @@ func FuzzDF225Run(f *testing.F) {
 		decodeStateWindow(block)
 		parseStateDec(block)
 		parseStateCatalog(catalog)
+	})
+}
+
+// streamJSON's scan answers as decoding every object did (DF177's definition, kept as streamJSONSlow).
+func FuzzDF225JSON(f *testing.F) {
+	for _, s := range []string{`{"t":1,"k":"a"}`, `{"t":1,"t":"2"}`, ` { "a" : { "b" : [1,{"c":"}"}] , "c":"x\"y" } } `, `{"\u0074":3,"t":4}`,
+		`{"t":null}`, `[{"t":1}]`, `{"t":"é","k":"\ud800"}`, `{"t":1}x`, `{"t":{"t":{"t":"deep"}}}`, `{"a":"b\\"}`, `null`, `"str"`} {
+		f.Add([]byte(s), "t")
+		f.Add([]byte(s), "a.b")
+		f.Add([]byte(s), "t.t.t")
+	}
+	f.Fuzz(func(t *testing.T, b []byte, path string) {
+		p := strings.Split(path, ".")
+		if path == "" {
+			p = nil
+		}
+		if got, want := streamJSON(b, p), streamJSONSlow(b, p); !bytes.Equal(got, want) || (got == nil) != (want == nil) {
+			t.Fatalf("%q at %q: %q, decoded %q", b, path, got, want)
+		}
 	})
 }

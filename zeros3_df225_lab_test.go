@@ -131,6 +131,7 @@ func TestDF225Lab(t *testing.T) {
 		stateBlockBytes = n
 	}
 	for _, wl := range workloads {
+		mustOK(t, os.WriteFile(filepath.Join(outDir, wl.name+".source"), wl.data, 0o644))
 		l := df225Lab(t, t.TempDir())
 		cfg := StreamAppendConfig{Rule: streamRule{Time: "t", Series: "k", TimeFormat: "unix_us"}, Segment: 8 << 20, Block: 64 << 10, Batch: 256 << 10, At: -1}
 		specs := map[string]StreamStateSpec{
@@ -209,13 +210,14 @@ func TestDF225Lab(t *testing.T) {
 		reduce := func(sp StreamStateSpec, data []byte, base int64, keep func(StateEntry) bool) []StateEntry {
 			scat, err := l.client("s").catalog(ctx)
 			mustOK(t, err)
-			a := &stateApplier{sp: &sp, parser: scat.parser, fields: newStateFields(&sp), delta: map[string][]byte{}, end: base}
+			a := newStateApplier(&sp, scat.parser, base)
 			a.hash = newStateHash()
 			a.Write(data)
 			mustOK(t, a.flush())
+			delta := a.entries()
 			var out []StateEntry
-			ks := make([]string, 0, len(a.delta))
-			for k := range a.delta {
+			ks := make([]string, 0, len(delta))
+			for k := range delta {
 				ks = append(ks, k)
 			}
 			sort.Strings(ks)
@@ -224,7 +226,7 @@ func TestDF225Lab(t *testing.T) {
 				if !stateSelected(&sp, &q, []byte(k)) {
 					continue
 				}
-				e, err := stateEntryOf(&sp, []byte(k), a.delta[k])
+				e, err := stateEntryOf(&sp, []byte(k), delta[k])
 				mustOK(t, err)
 				if keep(e) && !e.Deleted {
 					out = append(out, e)

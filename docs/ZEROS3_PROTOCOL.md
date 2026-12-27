@@ -1807,16 +1807,18 @@ its entry says, never more.
 with `zeros3_state` 1, the stream's ID and the spec, then rows `{"gen":...}` and `{"drop":[...]}`), and runs `run/<generation, 20 digits>-<SHA-256>`:
 
 ```text
-"ZSR1" | blocks | index
+"ZSR1" | blocks | set of ids (when the run has ids) | index
 block:  entries, each: key length | key | value length | value
-index:  number of blocks | per block: size | SHA-256 of its bytes | first key length | first key | ids in the set | set low bits (1 byte) | set length | set
+set:    ids in it | low bits (1 byte) | the set
+index:  number of blocks | per block: size | SHA-256 of its bytes | first key length | first key
 keys:   'k' key (latest) | 'w' window start as 8 bytes big-endian with the sign bit flipped, key (window) | 'i' id
 latest: flags (1 byte, 1 = delete) | offset of the record | event time (signed) | value
 window: records | numeric values | late records | if values: sum, least, greatest, each as length | decimal text
 ```
 
 Integers are unsigned varints unless noted. A generation row names its runs with their SHA-256, size, where the index begins and its SHA-256,
-so the catalog proves the index and the index every block; the set is coded as a stream index's, over the ids' hashes.
+and where the set begins and its SHA-256: the catalog proves the index and the set, the index every block. The set is coded as a stream
+index's, over the ids' hashes; queries do not read it, a build does, to tell duplicates.
 
 ## Reading a generation of a file tree
 

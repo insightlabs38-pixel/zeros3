@@ -236106,7 +236106,119 @@ func (p *streamParser) line(b []byte) (m streamMark, ok bool) {
 }
 
 // streamJSON is the value at path: the text of a string, anything else as it is written. nil when there is none.
+//
+// DF225: one check of the line and a scan for each name, without decoding the object into a map (which was most of
+// what a state build and an append spent). What the scan does not take the same way (names with escapes or bytes
+// beyond ASCII) is decoded as before, so the answer is the same.
 func streamJSON(b []byte, path []string) []byte {
+	if len(path) > 0 && !json.Valid(b) {
+		return nil
+	}
+	return streamJSONIn(b, path)
+}
+
+// streamJSONIn is streamJSON of a valid JSON value.
+func streamJSONIn(b []byte, path []string) []byte {
+	for i, name := range path {
+		v, ok := streamMember(b, name)
+		if !ok {
+			return streamJSONSlow(b, path[i:])
+		}
+		if b = v; b == nil {
+			return nil
+		}
+	}
+	if len(b) > 1 && b[0] == '"' && b[len(b)-1] == '"' && streamPlain(b[1:len(b)-1]) {
+		return append([]byte{}, b[1:len(b)-1]...)
+	}
+	return streamJSONSlow(b, nil)
+}
+
+// streamPlain reports bytes that a JSON string holds as they are: no quotes or escapes, nothing beyond ASCII.
+func streamPlain(b []byte) bool {
+	for _, c := range b {
+		if c == '\\' || c == '"' || c >= 0x80 || c < 0x20 {
+			return false
+		}
+	}
+	return true
+}
+
+// streamMember is the value of the last member called name of the valid JSON value b (nil: none, or b is no object).
+// ok is false when a member's name would have to be decoded to be compared.
+func streamMember(b []byte, name string) (v []byte, ok bool) {
+	if !streamPlain([]byte(name)) {
+		return nil, false
+	}
+	i := streamSpace(b, 0)
+	if i >= len(b) || b[i] != '{' {
+		return nil, true
+	}
+	i = streamSpace(b, i+1)
+	for i < len(b) && b[i] == '"' {
+		end := streamValueEnd(b, i)
+		key := b[i+1 : end-1]
+		if !streamPlain(key) {
+			return nil, false
+		}
+		i = streamSpace(b, end)
+		i = streamSpace(b, i+1) // the colon
+		end = streamValueEnd(b, i)
+		if string(key) == name {
+			v = b[i:end]
+		}
+		i = streamSpace(b, end)
+		if i < len(b) && b[i] == ',' {
+			i = streamSpace(b, i+1)
+		}
+	}
+	return v, true
+}
+
+func streamSpace(b []byte, i int) int {
+	for i < len(b) && (b[i] == ' ' || b[i] == '\t' || b[i] == '\n' || b[i] == '\r') {
+		i++
+	}
+	return i
+}
+
+// streamValueEnd is where the valid JSON value that begins at i ends.
+func streamValueEnd(b []byte, i int) int {
+	switch b[i] {
+	case '"':
+		for i++; i < len(b); i++ {
+			switch b[i] {
+			case '\\':
+				i++
+			case '"':
+				return i + 1
+			}
+		}
+		return len(b)
+	case '{', '[':
+		depth := 0
+		for ; i < len(b); i++ {
+			switch b[i] {
+			case '"':
+				i = streamValueEnd(b, i) - 1
+			case '{', '[':
+				depth++
+			case '}', ']':
+				if depth--; depth == 0 {
+					return i + 1
+				}
+			}
+		}
+		return len(b)
+	}
+	for i < len(b) && !strings.ContainsRune(",}] \t\r\n", rune(b[i])) {
+		i++
+	}
+	return i
+}
+
+// streamJSONSlow is streamJSON as it was first written: every object decoded.
+func streamJSONSlow(b []byte, path []string) []byte {
 	for _, name := range path {
 		var o map[string]json.RawMessage
 		if json.Unmarshal(b, &o) != nil {
@@ -238460,24 +238572,14 @@ func (f *stateFields) read(line []byte) (key, value, id, op []byte, ok bool) {
 		}
 		return key, value, id, op, !f.hasKey || key != nil
 	}
-	clear(f.top)
-	if json.Unmarshal(line, &f.top) != nil {
+	if !json.Valid(line) {
 		return nil, nil, nil, nil, !f.hasKey
 	}
 	get := func(path []string) []byte {
 		if path == nil {
 			return nil
 		}
-		b := f.top[path[0]]
-		if b == nil {
-			return nil
-		}
-		if len(path) > 1 {
-			b = streamJSON(b, path[1:])
-		} else {
-			b = streamJSON(b, nil)
-		}
-		return b
+		return streamJSONIn(line, path)
 	}
 	key, value, id, op = get(f.pkey), get(f.pvalue), get(f.pid), get(f.pop)
 	if f.wholeValue {
@@ -238494,12 +238596,43 @@ type stateDec struct {
 	e int
 }
 
-var stateDecRE = regexp.MustCompile(`^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`)
+// stateDecSyntax is [+-]? (digits [. digits?] | . digits) ([eE] [+-]? digits)?
+func stateDecSyntax(b []byte) bool {
+	i := 0
+	if i < len(b) && (b[i] == '+' || b[i] == '-') {
+		i++
+	}
+	digits := func() int {
+		n := 0
+		for i < len(b) && b[i] >= '0' && b[i] <= '9' {
+			i++
+			n++
+		}
+		return n
+	}
+	n := digits()
+	if i < len(b) && b[i] == '.' {
+		i++
+		n += digits()
+	}
+	if n == 0 {
+		return false
+	}
+	if i < len(b) && (b[i] == 'e' || b[i] == 'E') {
+		if i++; i < len(b) && (b[i] == '+' || b[i] == '-') {
+			i++
+		}
+		if digits() == 0 {
+			return false
+		}
+	}
+	return i == len(b)
+}
 
 // parseStateDec reads a decimal number exactly; ok is false for anything else (and for exponents beyond stateMaxExp).
 func parseStateDec(b []byte) (d stateDec, ok bool) {
 	s := string(b)
-	if len(s) > 400 || !stateDecRE.MatchString(s) {
+	if len(s) > 400 || !stateDecSyntax(b) {
 		return d, false
 	}
 	mant, exp := s, 0
@@ -238728,6 +238861,9 @@ func (w *stateWindow) merge(o *stateWindow) {
 
 // stateMerge combines two stored values of key k: old from an older run, nw from a newer one.
 func stateMerge(sp *StreamStateSpec, k, old, nw []byte) ([]byte, error) {
+	if len(k) == 0 || k[0] == 'w' && len(k) < 9 {
+		return nil, errStateRun
+	}
 	switch k[0] {
 	case 'k':
 		o, err := decodeStateLatest(old)
@@ -238822,25 +238958,30 @@ func (w *stateRunWriter) endBlock() {
 // finish returns the run's bytes and its row.
 func (w *stateRunWriter) finish() ([]byte, stateRun) {
 	w.endBlock()
-	at := int64(w.buf.Len())
-	x := binary.AppendUvarint(nil, uint64(len(w.refs)))
-	for _, r := range w.refs {
-		x = binary.AppendUvarint(x, uint64(r.size))
-		x = append(x, r.sum[:]...)
-		x = binary.AppendUvarint(x, uint64(len(r.first)))
-		x = append(x, r.first...)
+	var r stateRun
+	if len(w.ids) > 0 { // apart from the index: only a build reads it
+		slices.Sort(w.ids)
+		w.ids = slices.Compact(w.ids)
+		set, _ := newStreamSet(w.ids, 1<<40)
+		y := binary.AppendUvarint(nil, uint64(set.n))
+		y = append(append(y, byte(set.p)), set.bits...)
+		ysum := sha256.Sum256(y)
+		r.SetAt, r.Set, r.IDs = int64(w.buf.Len()), hex.EncodeToString(ysum[:]), int64(len(w.ids))
+		w.buf.Write(y)
 	}
-	slices.Sort(w.ids)
-	w.ids = slices.Compact(w.ids)
-	set, _ := newStreamSet(w.ids, 1<<40)
-	x = binary.AppendUvarint(x, uint64(set.n))
-	x = append(x, byte(set.p))
-	x = binary.AppendUvarint(x, uint64(len(set.bits)))
-	x = append(x, set.bits...)
+	r.IndexAt = int64(w.buf.Len())
+	x := binary.AppendUvarint(nil, uint64(len(w.refs)))
+	for _, b := range w.refs {
+		x = binary.AppendUvarint(x, uint64(b.size))
+		x = append(x, b.sum[:]...)
+		x = binary.AppendUvarint(x, uint64(len(b.first)))
+		x = append(x, b.first...)
+	}
 	w.buf.Write(x)
 	b := w.buf.Bytes()
 	sum, isum := sha256.Sum256(b), sha256.Sum256(x)
-	return b, stateRun{Sum: hex.EncodeToString(sum[:]), Size: int64(len(b)), IndexAt: at, Index: hex.EncodeToString(isum[:]), Entries: w.entries, IDs: int64(len(w.ids))}
+	r.Sum, r.Size, r.Index, r.Entries = hex.EncodeToString(sum[:]), int64(len(b)), hex.EncodeToString(isum[:]), w.entries
+	return b, r
 }
 
 // stateRun is a run as a generation names it.
@@ -238851,7 +238992,17 @@ type stateRun struct {
 	IndexAt int64  `json:"index_at"`
 	Index   string `json:"index"`
 	Entries int64  `json:"entries"`
-	IDs     int64  `json:"ids,omitempty"`
+	IDs     int64  `json:"ids,omitempty"`    // in the set of ids, which lies from SetAt to IndexAt
+	SetAt   int64  `json:"set_at,omitempty"` //
+	Set     string `json:"set,omitempty"`    // its SHA-256
+}
+
+// blocksEnd is where the blocks end.
+func (r *stateRun) blocksEnd() int64 {
+	if r.IDs > 0 {
+		return r.SetAt
+	}
+	return r.IndexAt
 }
 
 // stateRunIndex is a run's index, read and proved by its digest.
@@ -238860,7 +239011,7 @@ type stateRunIndex struct {
 	blocks []stateBlockRef
 	idN    uint64
 	idP    uint
-	idVals []uint64 // the set's mapped values, sorted
+	idVals []uint64 // the set's mapped values, sorted; nil until the set is read
 }
 
 func parseStateRunIndex(r stateRun, x []byte) (*stateRunIndex, error) {
@@ -238882,19 +239033,30 @@ func parseStateRunIndex(r stateRun, x []byte) (*stateRunIndex, error) {
 		off += b.size
 		ix.blocks = append(ix.blocks, b)
 	}
-	ix.idN = d.uvarint()
-	ix.idP = uint(d.byte())
-	bitsN := d.uvarint()
-	set := streamSet{n: int(ix.idN), p: ix.idP, bits: d.take(bitsN)}
-	if d.bad || len(d.b) != 0 || uint64(len(ix.blocks)) != n || off != r.IndexAt || ix.idN != uint64(r.IDs) || ix.idP > 10 ||
-		ix.idN > uint64(len(set.bits))*8/(uint64(ix.idP)+1) { // each member takes p+1 bits at least
-		return nil, errStateRun
-	}
-	ix.idVals = set.values()
-	if uint64(len(ix.idVals)) != ix.idN {
+	if d.bad || len(d.b) != 0 || uint64(len(ix.blocks)) != n || off != r.blocksEnd() || r.IDs < 0 || r.IDs > 0 && r.SetAt >= r.IndexAt {
 		return nil, errStateRun
 	}
 	return ix, nil
+}
+
+// parseStateRunSet reads a run's set of ids, proved by its digest.
+func (ix *stateRunIndex) parseSet(y []byte) error {
+	r := ix.run
+	if s := sha256.Sum256(y); hex.EncodeToString(s[:]) != r.Set || int64(len(y)) != r.IndexAt-r.SetAt {
+		return errStateRun
+	}
+	d := streamDecoder{b: y}
+	n, p := d.uvarint(), uint(d.byte())
+	set := streamSet{n: int(n), p: p, bits: d.b}
+	if d.bad || n != uint64(r.IDs) || p > 10 || n > uint64(len(set.bits))*8/(uint64(p)+1) { // each member takes p+1 bits at least
+		return errStateRun
+	}
+	vals := set.values()
+	if uint64(len(vals)) != n {
+		return errStateRun
+	}
+	ix.idN, ix.idP, ix.idVals = n, p, vals
+	return nil
 }
 
 // values decodes every mapped value of the set, in order (fewer when it is damaged).
@@ -239058,7 +239220,8 @@ func (c *stateCatalog) apply(r stateRow) error {
 			return errors.New("a generation goes back")
 		}
 		for _, run := range g.Runs {
-			if len(run.Sum) != 64 || len(run.Index) != 64 || run.IndexAt < int64(len(stateRunMagic)) || run.IndexAt > run.Size {
+			if len(run.Sum) != 64 || len(run.Index) != 64 || run.IndexAt < int64(len(stateRunMagic)) || run.IndexAt > run.Size ||
+				run.IDs > 0 && (len(run.Set) != 64 || run.SetAt < int64(len(stateRunMagic)) || run.SetAt > run.IndexAt) {
 				return errors.New("not a run")
 			}
 		}
@@ -239201,6 +239364,22 @@ func (c *streamStateClient) index(ctx context.Context, r stateRun) (*stateRunInd
 	return ix, nil
 }
 
+// ids reads a run's set of ids (once per client).
+func (c *streamStateClient) ids(ctx context.Context, ix *stateRunIndex) error {
+	if ix.idVals != nil || ix.run.IDs == 0 {
+		return nil
+	}
+	r := ix.run
+	b, _, ok, err := c.get(ctx, c.runKey(r), r.SetAt, r.IndexAt-r.SetAt)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("stream state: run %.12s is gone", r.Sum)
+	}
+	return ix.parseSet(b)
+}
+
 // block reads and proves block i of a run.
 func (c *streamStateClient) block(ctx context.Context, ix *stateRunIndex, i int) ([]byte, error) {
 	r := ix.blocks[i]
@@ -239225,6 +239404,9 @@ func (c *streamStateClient) whole(ctx context.Context, r stateRun) (*stateRunInd
 		return nil, nil, fmt.Errorf("%w: %.12s", errStateRun, r.Sum)
 	}
 	ix, err := parseStateRunIndex(r, b[r.IndexAt:])
+	if err == nil && r.IDs > 0 {
+		err = ix.parseSet(b[r.SetAt:r.IndexAt])
+	}
 	if err != nil {
 		return nil, nil, err
 	}
@@ -239241,7 +239423,9 @@ type stateApplier struct {
 	fields    *stateFields
 	counts    StateCounts
 	watermark *int64
-	delta     map[string][]byte // encoded entries of the suffix
+	lat       map[string]*stateLatest // what changed in the suffix, by key
+	win       map[string]*stateWindow
+	ids       map[string]int64
 	seen      func(ids [][]byte) (map[string]bool, error)
 	pending   []stateRecord
 	hash      stateHash
@@ -239320,7 +239504,7 @@ func (a *stateApplier) flush() error {
 	for _, r := range a.pending {
 		if r.id != nil && !local[string(r.id)] {
 			local[string(r.id)] = true
-			if _, had := a.delta["i"+string(r.id)]; !had {
+			if _, had := a.ids[string(r.id)]; !had {
 				ids = append(ids, r.id)
 			}
 		}
@@ -239335,12 +239519,11 @@ func (a *stateApplier) flush() error {
 	for i := range a.pending {
 		r := &a.pending[i]
 		if r.id != nil {
-			ik := "i" + string(r.id)
-			if _, had := a.delta[ik]; had || old[string(r.id)] {
+			if _, had := a.ids[string(r.id)]; had || old[string(r.id)] {
 				a.counts.Duplicates++
 				continue
 			}
-			a.delta[ik] = binary.AppendUvarint(nil, uint64(r.off))
+			a.ids[string(r.id)] = r.off
 		}
 		a.apply(r)
 	}
@@ -239350,22 +239533,18 @@ func (a *stateApplier) flush() error {
 
 func (a *stateApplier) apply(r *stateRecord) {
 	if a.sp.Kind == "latest" {
-		n := stateLatest{off: r.off, time: r.time, del: r.del, val: r.value}
-		k := "k" + string(r.key)
-		if cur, ok := a.delta[k]; ok {
-			if o, err := decodeStateLatest(cur); err == nil && !n.wins(&o, a.sp.byTime()) {
-				a.counts.Applied++
-				return
-			}
+		n := &stateLatest{off: r.off, time: r.time, del: r.del, val: r.value}
+		if cur := a.lat[string(r.key)]; cur == nil || n.wins(cur, a.sp.byTime()) {
+			a.lat[string(r.key)] = n
 		}
-		a.delta[k] = n.encode()
 		a.counts.Applied++
 		return
 	}
 	k := string(stateWindowKey(stateWindowStart(r.time, a.sp.Width), r.key))
-	var w stateWindow
-	if cur, ok := a.delta[k]; ok {
-		w, _ = decodeStateWindow(cur)
+	w := a.win[k]
+	if w == nil {
+		w = &stateWindow{}
+		a.win[k] = w
 	}
 	if a.sp.Lateness != nil && a.watermark != nil && r.time < *a.watermark-*a.sp.Lateness {
 		w.late++
@@ -239381,7 +239560,26 @@ func (a *stateApplier) apply(r *stateRecord) {
 		t := r.time
 		a.watermark = &t
 	}
-	a.delta[k] = w.encode()
+}
+
+// entries is what the suffix changed, as a run stores it.
+func (a *stateApplier) entries() map[string][]byte {
+	out := make(map[string][]byte, len(a.lat)+len(a.win)+len(a.ids))
+	for k, l := range a.lat {
+		out["k"+k] = l.encode()
+	}
+	for k, w := range a.win {
+		out[k] = w.encode()
+	}
+	for id, off := range a.ids {
+		out["i"+id] = binary.AppendUvarint(nil, uint64(off))
+	}
+	return out
+}
+
+func newStateApplier(sp *StreamStateSpec, parser *streamParser, end int64) *stateApplier {
+	return &stateApplier{sp: sp, parser: parser, fields: newStateFields(sp), end: end,
+		lat: map[string]*stateLatest{}, win: map[string]*stateWindow{}, ids: map[string]int64{}}
 }
 
 // ---- building ----
@@ -239470,8 +239668,8 @@ func (c *streamStateClient) build(ctx context.Context, opt StreamStateBuild) (St
 		next.Gap += scat.start - next.End
 		next.End = scat.start
 	}
-	a := &stateApplier{sp: &cat.Spec, parser: scat.parser, fields: newStateFields(&cat.Spec), counts: next.Counts,
-		watermark: next.Watermark, delta: map[string][]byte{}, end: next.End}
+	a := newStateApplier(&cat.Spec, scat.parser, next.End)
+	a.counts, a.watermark = next.Counts, next.Watermark
 	a.hash = h.(stateHash)
 	a.seen = func(ids [][]byte) (map[string]bool, error) { return c.seenIDs(ctx, next.Runs, ids) }
 	before := c.s.stats.DataBytes
@@ -239495,15 +239693,15 @@ func (c *streamStateClient) build(ctx context.Context, opt StreamStateBuild) (St
 		return c.describe(prev), nil // nothing new
 	}
 	runs := slices.Clone(next.Runs)
-	if len(a.delta) > 0 {
-		keys := make([]string, 0, len(a.delta))
-		for k := range a.delta {
+	if delta := a.entries(); len(delta) > 0 {
+		keys := make([]string, 0, len(delta))
+		for k := range delta {
 			keys = append(keys, k)
 		}
 		slices.Sort(keys)
 		w := newStateRunWriter()
 		for _, k := range keys {
-			if err := w.add([]byte(k), a.delta[k]); err != nil {
+			if err := w.add([]byte(k), delta[k]); err != nil {
 				return StateGeneration{}, err
 			}
 		}
@@ -239565,6 +239763,9 @@ func (c *streamStateClient) putRun(ctx context.Context, b []byte, r stateRun) er
 	}
 	c.stats.RunsWritten++
 	ix, err := parseStateRunIndex(r, b[r.IndexAt:])
+	if err == nil && r.IDs > 0 {
+		err = ix.parseSet(b[r.SetAt:r.IndexAt])
+	}
 	if err != nil {
 		return err
 	}
@@ -239580,6 +239781,9 @@ func (c *streamStateClient) seenIDs(ctx context.Context, runs []stateRun, ids []
 			continue
 		}
 		ix, err := c.index(ctx, r)
+		if err == nil {
+			err = c.ids(ctx, ix)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -239841,6 +240045,9 @@ func stateSelected(sp *StreamStateSpec, q *StateQuery, k []byte) bool {
 }
 
 func stateEntryOf(sp *StreamStateSpec, k, v []byte) (StateEntry, error) {
+	if len(k) == 0 || k[0] != 'k' && (k[0] != 'w' || len(k) < 9) {
+		return StateEntry{}, errStateRun
+	}
 	if k[0] == 'k' {
 		l, err := decodeStateLatest(v)
 		if err != nil {
@@ -239917,7 +240124,7 @@ func (c *streamStateClient) verify(ctx context.Context, gen uint64) (v StateVeri
 		v.Problems = append(v.Problems, fmt.Sprintf("not rebuilt: the stream no longer holds [%d, %d)", g.Start, min(scat.start, g.End)))
 		return v, nil
 	}
-	a := &stateApplier{sp: sp, parser: scat.parser, fields: newStateFields(sp), delta: map[string][]byte{}, end: g.Start}
+	a := newStateApplier(sp, scat.parser, g.Start)
 	a.hash = newStateHash()
 	lim := &stateLimit{w: a, n: g.End - g.Start}
 	if err := c.s.read(ctx, lim, StreamQuery{After: g.Start}); err != nil && !errors.Is(err, errStateLimit) {
@@ -239935,8 +240142,9 @@ func (c *streamStateClient) verify(ctx context.Context, gen uint64) (v StateVeri
 	}
 	q := StateQuery{Deleted: true}
 	var want []StateEntry
-	keys := make([]string, 0, len(a.delta))
-	for k := range a.delta {
+	delta := a.entries()
+	keys := make([]string, 0, len(delta))
+	for k := range delta {
 		keys = append(keys, k)
 	}
 	slices.Sort(keys)
@@ -239944,7 +240152,7 @@ func (c *streamStateClient) verify(ctx context.Context, gen uint64) (v StateVeri
 		if !stateSelected(sp, &q, []byte(k)) {
 			continue
 		}
-		e, err := stateEntryOf(sp, []byte(k), a.delta[k])
+		e, err := stateEntryOf(sp, []byte(k), delta[k])
 		if err != nil {
 			return v, err
 		}

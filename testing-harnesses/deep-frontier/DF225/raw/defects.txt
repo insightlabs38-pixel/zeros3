@@ -1,0 +1,15 @@
+Planted defects (code/../raw: each mutation applied alone to section 16zh2, then TestDF225(State|Decimals) run; mutations in defects225.py).
+CAUGHT time order ignored | zeros3_df225_test.go:363: newest, generation 2: entry 0 of 421/421:
+CAUGHT lateness boundary | zeros3_df225_test.go:617: win (compacted false): entry 4 of 5/5:
+CAUGHT old runs' ids not looked up | zeros3_df225_test.go:363: minutes, generation 4: entry 869 of 1209/1208:
+CAUGHT id set says no | zeros3_df225_test.go:363: newest, generation 4: entry 647 of 770/769:
+CAUGHT merge drops late counts | zeros3_df225_test.go:363: minutes, generation 3: entry 488 of 862/862:
+CAUGHT decimal sum misaligned | zeros3_df225_test.go:363: all, generation 1: entry 0 of 18/18:
+CAUGHT merge: newer latest always wins | zeros3_df225_test.go:617: time (compacted false): entry 0 of 4/4:
+CAUGHT suffix: newer record always replaces | zeros3_df225_test.go:363: newest, generation 2: entry 0 of 421/421:
+CAUGHT retention deletes kept runs | zeros3_df225_test.go:551: {Kept:[13 14] Dropped:[1 2 3 4 5 6 7 8 9 10 11 12] RunsDeleted:32 Bytes:280247} <nil> (32 runs listed, 4 kept)
+CAUGHT watermark not kept across builds | zeros3_df225_test.go:617: win (compacted false): entry 2 of 5/5:
+CAUGHT window min not updated | zeros3_df225_test.go:363: minutes, generation 1: entry 0 of 346/346:
+CAUGHT unkeyed records still register ids | zeros3_df225_test.go:363: newest, generation 1: entry 0 of 299/299:
+CAUGHT hash state not carried (fresh SHA-256 each build) | verify: the stream's bytes are not those the state read
+First pass (before TestDF225StateEdges existed) MISSED: lateness boundary, merge: newer latest always wins; the edge test was written for them. 13 of 13 caught now.
