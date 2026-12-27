@@ -994,3 +994,37 @@ func TestDF218Race(t *testing.T) {
 	}
 	t.Logf("%d generations built in 6 rounds, %d reads by 3 readers", wins, seen.Load())
 }
+
+// TestDF218Files: samples of files in many directories. A later build takes the way samples came from the base, and a build
+// that makes all anew over a base (fresh) replaces its data before it adds; both count the samples of membership only.
+func TestDF218Files(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("lake"))
+	files := map[string][]byte{}
+	for i := range 300 {
+		files[fmt.Sprintf("d%02d/f%05d.bin", i%50, i)] = []byte{byte(i), 9}
+		files[fmt.Sprintf("d%02d/f%05d.txt", i%50, i)] = []byte(fmt.Sprint(i))
+	}
+	df218Set(t, s, "lake", "x/", nil, files)
+	c := df214Take(t, s, "", "lake", "x/")
+	tree := newUUIDv7()
+	df218Build(t, s, CorpusBuild{Tree: tree, Create: true, Samples: "files", Sources: []CorpusSource{{Capture: fmt.Sprintf("%s@%d", c.Series, c.Generation)}}})
+	was := maps.Clone(files)
+	files["d07/f00007.bin"] = []byte("changed")
+	df218Set(t, s, "lake", "x/", was, files)
+	c = df214Take(t, s, c.Series, "lake", "x/")
+	src := []CorpusSource{{Capture: fmt.Sprintf("%s@%d", c.Series, c.Generation)}}
+	inc := df218Build(t, s, CorpusBuild{Tree: tree, Sources: src})
+	if inc.Compared == "none" || inc.ItemsIndexed != 1 || inc.SamplesAdded != 1 || inc.SamplesGone != 1 {
+		t.Fatalf("a change of one file: %+v", inc)
+	}
+	again := df218Build(t, s, CorpusBuild{Tree: tree, Sources: src, Fresh: true})
+	if again.Root != inc.Root || again.Compared != "none" || again.SamplesAdded != 0 || again.SamplesGone != 0 {
+		t.Fatalf("made anew over its base: %+v", again)
+	}
+	v, err := s.CorpusVerify(context.Background(), tree, 0)
+	mustOK(t, err)
+	if !v.OK || v.Samples != 300 || v.Items != 600 {
+		t.Fatalf("%+v", v)
+	}
+}
