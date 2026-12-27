@@ -1,5 +1,5 @@
 package main
-import("bytes";"compress/gzip";"crypto/sha256";"fmt";"io";"math/rand";"os";"reflect";"runtime";"testing";"time")
+import("bytes";"compress/gzip";"crypto/sha256";"io";"math/rand";"os";"reflect";"runtime";"testing";"time")
 func TestBacklogNativeAnchorPageOccupancy2385(t *testing.T){
  must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
  root:="/workspace/scratch/59970b1bf780/"

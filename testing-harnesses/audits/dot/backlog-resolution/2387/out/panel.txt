@@ -1,0 +1,33 @@
+=== RUN   TestBacklogExeRestartSpacing2387
+=== RUN   TestBacklogExeRestartSpacing2387/gofmt
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=4096 serialized_directory=333 derive_bytes=1346257 derive_wall=14.051852ms lane=random calls=256 body_bytes=1562214 wall=21.255138ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=4096 serialized_directory=333 derive_bytes=1346257 derive_wall=14.051852ms lane=clustered calls=256 body_bytes=1510004 wall=29.179809ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=16384 serialized_directory=87 derive_bytes=1346257 derive_wall=14.051852ms lane=random calls=256 body_bytes=3098181 wall=28.183084ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=16384 serialized_directory=87 derive_bytes=1346257 derive_wall=14.051852ms lane=clustered calls=256 body_bytes=3098848 wall=20.725984ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=32768 serialized_directory=46 derive_bytes=1346257 derive_wall=14.051852ms lane=random calls=256 body_bytes=5375771 wall=45.862368ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=32768 serialized_directory=46 derive_bytes=1346257 derive_wall=14.051852ms lane=clustered calls=256 body_bytes=5260544 wall=44.355423ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=65536 serialized_directory=25 derive_bytes=1346257 derive_wall=14.051852ms lane=random calls=256 body_bytes=10061505 wall=62.877179ms
+    regression_test.go:32: fixture=gofmt region_bytes=1346257 span_count=39078 spacing=65536 serialized_directory=25 derive_bytes=1346257 derive_wall=14.051852ms lane=clustered calls=256 body_bytes=5391648 wall=32.849075ms
+=== RUN   TestBacklogExeRestartSpacing2387/link
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=4096 serialized_directory=819 derive_bytes=3325361 derive_wall=28.72598ms lane=random calls=256 body_bytes=1613997 wall=12.620475ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=4096 serialized_directory=819 derive_bytes=3325361 derive_wall=28.72598ms lane=clustered calls=256 body_bytes=1461248 wall=8.15324ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=16384 serialized_directory=208 derive_bytes=3325361 derive_wall=28.72598ms lane=random calls=256 body_bytes=3138159 wall=23.6901ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=16384 serialized_directory=208 derive_bytes=3325361 derive_wall=28.72598ms lane=clustered calls=256 body_bytes=3034304 wall=23.46163ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=32768 serialized_directory=106 derive_bytes=3325361 derive_wall=28.72598ms lane=random calls=256 body_bytes=5268084 wall=45.660423ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=32768 serialized_directory=106 derive_bytes=3325361 derive_wall=28.72598ms lane=clustered calls=256 body_bytes=5131488 wall=37.217555ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=65536 serialized_directory=55 derive_bytes=3325361 derive_wall=28.72598ms lane=random calls=256 body_bytes=9036475 wall=53.508568ms
+    regression_test.go:32: fixture=link region_bytes=3325361 span_count=96420 spacing=65536 serialized_directory=55 derive_bytes=3325361 derive_wall=28.72598ms lane=clustered calls=256 body_bytes=5131520 wall=33.348027ms
+=== RUN   TestBacklogExeRestartSpacing2387/go
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=4096 serialized_directory=1927 derive_bytes=7871985 derive_wall=66.127462ms lane=random calls=256 body_bytes=1562608 wall=10.750272ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=4096 serialized_directory=1927 derive_bytes=7871985 derive_wall=66.127462ms lane=clustered calls=256 body_bytes=1477408 wall=8.044327ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=16384 serialized_directory=486 derive_bytes=7871985 derive_wall=66.127462ms lane=random calls=256 body_bytes=3086492 wall=19.890242ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=16384 serialized_directory=486 derive_bytes=7871985 derive_wall=66.127462ms lane=clustered calls=256 body_bytes=3098848 wall=27.35231ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=32768 serialized_directory=246 derive_bytes=7871985 derive_wall=66.127462ms lane=random calls=256 body_bytes=5232792 wall=308.707932ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=32768 serialized_directory=246 derive_bytes=7871985 derive_wall=66.127462ms lane=clustered calls=256 body_bytes=5260544 wall=728.473461ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=65536 serialized_directory=125 derive_bytes=7871985 derive_wall=66.127462ms lane=random calls=256 body_bytes=9066630 wall=190.274356ms
+    regression_test.go:32: fixture=go region_bytes=7871985 span_count=217403 spacing=65536 serialized_directory=125 derive_bytes=7871985 derive_wall=66.127462ms lane=clustered calls=256 body_bytes=5391632 wall=58.418711ms
+--- PASS: TestBacklogExeRestartSpacing2387 (2.99s)
+    --- PASS: TestBacklogExeRestartSpacing2387/gofmt (0.50s)
+    --- PASS: TestBacklogExeRestartSpacing2387/link (0.53s)
+    --- PASS: TestBacklogExeRestartSpacing2387/go (1.97s)
+PASS

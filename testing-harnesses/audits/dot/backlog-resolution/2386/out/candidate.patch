@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157693,7 +157693,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "14a1d1e122b90874f8f1de0411003735d0f371fd1069a410a4bcca26abda3b20"
++const rgProducerSource = "d299101b819c07a7a7f8f4b8f9595785ae379e39e75b1497213e7ede25ba6a6d"
+ 
+ // END rgProducerSource
+ 
+@@ -167689,11 +167689,15 @@
+ 			q = point(k + 1)
+ 		}
+ 		base := max(0, p-exeLookBack)
+-		buf := make([]byte, q-base)
++		end := min(q, hi)
++		// The longest candidate reads a ModRM byte, four displacement
++		// bytes and four immediate bytes. Keep its complete lookahead.
++		limit := min(q, end+8)
++		buf := make([]byte, limit-base)
+ 		if err := repReadFullAt(body, buf, r.off+base); err != nil {
+ 			return err
+ 		}
+-		if err := t.exeRestore(ri, buf, base, p, q); err != nil {
++		if err := t.exeRestore(ri, buf, base, p, end); err != nil {
+ 			return err
+ 		}
+ 		a, b := max(lo, p), min(hi, q)
