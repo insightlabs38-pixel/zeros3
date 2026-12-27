@@ -1,0 +1,53 @@
+{
+  "fixtures": [
+    {
+      "name": "multiframe.zst",
+      "bytes": 661228,
+      "sha256": "fba518cf94d570e564964362446d7e264f2eca9e8199f8f86d3c19b927d7fa79",
+      "generator": "1682/generate.py"
+    },
+    {
+      "name": "base.zst",
+      "bytes": 276144,
+      "sha256": "af237138c23598dc5a35ec2314f8858288f024040ceaacc82f883223b76ff911",
+      "generator": "1664/generate.py"
+    },
+    {
+      "name": "changed.zst",
+      "bytes": 272409,
+      "sha256": "1a15aceea254963d010999ed1e95a550d345abf3605e68f3ffbfd77ad2b0e6f2",
+      "generator": "1664/generate.py"
+    },
+    {
+      "name": "0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.zst",
+      "bytes": 2863042,
+      "sha256": "0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff",
+      "generator": "2268/acquire-public-oci.py"
+    },
+    {
+      "name": "zeros3.go",
+      "bytes": 10886498,
+      "sha256": "20b29ccd86c029b8afe8df5e6f065527837c6cc27107ceddaffd0939148b4253",
+      "generator": "exact DF227 engine blob e53ae50caa87e9a1232c86e26fa788751562dcb4"
+    },
+    {
+      "name": "go",
+      "bytes": 17142188,
+      "sha256": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+      "generator": "official go1.27.0 linux/amd64 compiler binary"
+    }
+  ],
+  "zstd_cli": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***",
+  "generated": {
+    "source slices": [
+      6291456,
+      98304
+    ],
+    "elf slice": 4194304,
+    "levels": [
+      1,
+      5
+    ],
+    "command": "zstd -q -c -1 or -5; stdin exact prefix"
+  }
+}
