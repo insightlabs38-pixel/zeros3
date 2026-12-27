@@ -275743,6 +275743,9 @@ type ownRow struct {
 	Commitment string     `json:"commitment,omitempty"`
 	Objects    int64      `json:"objects,omitempty"`
 	State      bool       `json:"checkpoint,omitempty"` // a snapshot that a checkpoint made
+	// Of a bucket at the last checkpoint (DF234): its versioning and rules, which attach gives it again. Absent before DF234.
+	Versioning string  `json:"versioning,omitempty"`
+	Lifecycle  *string `json:"lifecycle,omitempty"`
 }
 
 type ownKey struct{ kind, id string }
@@ -276741,6 +276744,18 @@ func (s *Store) ownCheckpoint(o *owner, state string) error {
 				return fmt.Errorf("%s: %w", of[i], err)
 			}
 			row.Snapshot, row.Objects = m.ID, m.Files
+			row.Versioning, row.Lifecycle = "", nil
+			s.mu.Lock()
+			if b := s.buckets[m.Bucket]; b != nil {
+				if b.versions {
+					row.Versioning = versioningEnabled
+				}
+				if b.lifecycle != nil {
+					l := b.lifecycle.record()
+					row.Lifecycle = &l
+				}
+			}
+			s.mu.Unlock()
 		} else {
 			r := c.heads[m.ID]
 			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil {
@@ -276826,8 +276841,11 @@ func (s *Store) ownFence(o *owner, on bool) {
 }
 
 // ownFenced refuses a write to a bucket on its way in or out. commitMu is held.
-func (s *Store) ownFenced(bucket string) error {
-	if s.owners.fence[bucket] {
+func (s *Store) ownFenced(bucket string) error { return s.ownFencedFor(bucket, false) }
+
+// ownFencedFor is ownFenced, but for the attach that holds the fence itself.
+func (s *Store) ownFencedFor(bucket string, attaching bool) error {
+	if s.owners.fence[bucket] && !attaching {
 		return fmt.Errorf("%w: the bucket is being detached, attached or deleted (zeros3 owner)", errSlowDown)
 	}
 	if s.stages.shut[bucket] {
@@ -277094,6 +277112,20 @@ func (s *Store) ownAttach(o *owner, rename map[string]string) error {
 				}
 			}
 			fireTestHook(hookOwnerStep)
+		}
+		if row := rows[k]; row.Versioning == versioningEnabled { // DF234: its settings, still behind the fence
+			if err := s.keepVersions(k.id, true); err != nil {
+				return fmt.Errorf("%s: %w", k, err)
+			}
+		}
+		if row := rows[k]; row.Lifecycle != nil {
+			l, err := parseLifecycleJSON([]byte(*row.Lifecycle))
+			if err == nil {
+				err = s.setLifecycle(k.id, l, true)
+			}
+			if err != nil {
+				return fmt.Errorf("%s: rules: %w", k, err)
+			}
 		}
 	}
 	if err := s.ownSetState(o, ownerAttached, nil); err != nil {
@@ -283570,7 +283602,10 @@ func (s *Store) keepsVersions(bucket string) bool {
 }
 
 // KeepVersions makes the versions of a bucket visible to S3 clients from now on.
-func (s *Store) KeepVersions(bucket string) error {
+func (s *Store) KeepVersions(bucket string) error { return s.keepVersions(bucket, false) }
+
+// keepVersions is KeepVersions; attaching: an owner's attach that fences the bucket gives it its settings (DF234).
+func (s *Store) keepVersions(bucket string, attaching bool) error {
 	return s.submitSerialMutation(func() error {
 		s.commitMu.Lock()
 		defer s.commitMu.Unlock()
@@ -283580,7 +283615,7 @@ func (s *Store) KeepVersions(bucket string) error {
 		if b == nil {
 			return errNoSuchBucket
 		}
-		if err := s.ownFenced(bucket); err != nil || b.versions {
+		if err := s.ownFencedFor(bucket, attaching); err != nil || b.versions {
 			return err
 		}
 		// Prune frames need their format too: later deletes must not have to raise it.
@@ -285243,7 +285278,9 @@ func (p *lifecyclePass) prune(rules []*lifecycleRule, keys []string) (done int, 
 // ---- the store's part ----
 
 // SetLifecycle gives a bucket rules, or none (nil). They hold from the next pass on, and what an older pass had not finished is left.
-func (s *Store) SetLifecycle(bucket string, l *lifecycle) error {
+func (s *Store) SetLifecycle(bucket string, l *lifecycle) error { return s.setLifecycle(bucket, l, false) }
+
+func (s *Store) setLifecycle(bucket string, l *lifecycle, attaching bool) error {
 	err := s.submitSerialMutation(func() error {
 		s.commitMu.Lock()
 		defer s.commitMu.Unlock()
@@ -285253,7 +285290,7 @@ func (s *Store) SetLifecycle(bucket string, l *lifecycle) error {
 		if b == nil {
 			return errNoSuchBucket
 		}
-		if err := s.ownFenced(bucket); err != nil || b.lifecycle.record() == l.record() {
+		if err := s.ownFencedFor(bucket, attaching); err != nil || b.lifecycle.record() == l.record() {
 			return err
 		}
 		if l != nil {

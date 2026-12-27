@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -425,4 +426,53 @@ func TestDF234Settings(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestDF234OwnerSettings: an owner's bucket keeps its versioning and rules through checkpoint, detach and attach, and
+// through an archive of the owner restored into another store.
+func TestDF234OwnerSettings(t *testing.T) {
+	dir := t.TempDir()
+	s := OpenStoreT(t, filepath.Join(dir, "s"))
+	rng := rand.New(rand.NewPCG(234, 3))
+	df184Owner(t, s, rng, "alpha", df150Bytes(rng, 50_000))
+	mustOK(t, s.KeepVersions("alpha-docs"))
+	_, err := s.PutObject("alpha-docs", "a/00", []byte("newer"), "", nil)
+	mustOK(t, err)
+	rules, err := parseLifecycleJSON([]byte(`{"Rules":[{"ID":"a","Status":"Enabled","Prefix":"a/","NoncurrentVersionExpiration":{"NoncurrentDays":7}}]}`))
+	mustOK(t, err)
+	mustOK(t, s.SetLifecycle("alpha-docs", rules))
+	same := func(what string, x *Store, bucket string) {
+		t.Helper()
+		if !x.keepsVersions(bucket) || x.lifecycles()[bucket].record() != rules.record() || x.keepsVersions("alpha.small") || x.lifecycles()["alpha.small"] != nil {
+			t.Fatalf("%s: the settings of %s are not those of alpha-docs", what, bucket)
+		}
+	}
+	df184Do(t, s, OwnerRequest{Op: "detach", Owner: "alpha", DropHistory: true})
+	if s.HeadBucket("alpha-docs") == nil {
+		t.Fatal("still there")
+	}
+	df184Do(t, s, OwnerRequest{Op: "attach", Owner: "alpha", Rename: map[string]string{"alpha-docs": "papers"}})
+	same("attached", s, "papers")
+
+	df184Do(t, s, OwnerRequest{Op: "detach", Owner: "alpha", DropHistory: true})
+	o, err := s.ownFind("alpha")
+	mustOK(t, err)
+	l, err := s.ownArchive(o)
+	mustOK(t, err)
+	var roots []archiveRoot
+	for _, x := range l {
+		kind, id, _ := strings.Cut(x, ":")
+		mustOK(t, archiveRootFlag{kind: kind, to: &roots}.Set(id))
+	}
+	file := filepath.Join(dir, "alpha.tar")
+	mustOK(t, writeStream(file, func(w io.Writer) error {
+		_, err := writeArchive(s, nil, roots, w, archiveOptions{codec: archGzip})
+		return err
+	}))
+	d := OpenStoreT(t, filepath.Join(dir, "d"))
+	r, err := d.ownRestore(df158Open(t, file), "alpha", nil, false, false)
+	if err != nil || r.State != ownerAttached {
+		t.Fatalf("%+v %v", r, err)
+	}
+	same("restored elsewhere", d, "papers")
 }
