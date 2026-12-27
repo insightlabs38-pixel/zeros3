@@ -1,7 +1,7 @@
 # DF238 state
 
 - Status: ACTIVE. Contributor slot 3 of group DF236-DF239 (DF239 integrates, qualifies and publishes).
-- Owner token: df238-c1faf8072b17. Lease until 2026-12-27T17:59:28Z.
+- Owner token: df238-c1faf8072b17. Lease until 2026-12-27T18:38:06Z.
 - Baseline pin: research/next b811b52aa4a26b1c205571c9ff08f15621f937ce (DF232_COMPLETE DF233_COMPLETE DF234_COMPLETE DF235_COMPLETE DF232_DF233_DF234_DF235_INTEGRATED, all leases released), source 7151b02b, engine blob 1baf52aba7b0f17a40d9b176629462465becff13.
   Pin gates (DF235 raw/gate.txt): fast PASS 569 s, then authority PASS 2325 s, on 7151b02b (host ~2.5x slower, A/B shows no code cost).
 - Predecessor slot DF234: READY dc19df41, released, integrated at the pin. No recovery needed.
@@ -28,4 +28,5 @@
 - Supplementary selected: a dependency of the same kind for branches. `retain` (retainRoots) keeps, beside what captures name, the newest
   common generation of every tree with each tree its head took from or that took from it (or generation 1 of a fork in its place). A merge,
   a sync of the branch or its deletion moves or ends the hold, so one generation per live pair is kept at most.
-- Remaining: implementation, tests, lab on authentic artifacts, report.
+- Progress: engine in zeros3_df238_engine.go (moved into zeros3.go before READY), tests zeros3_df238_test.go pass, lab zeros3_df238_lab_test.go (tag df238lab) ran once.
+- Remaining: server and fuzz tests, timed lab rounds, merge into zeros3.go, docs, report.

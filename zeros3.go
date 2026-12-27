@@ -45826,6 +45826,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleFollow(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3DerivePath {
+		srv.handleDerive(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3CapturePath {
 		srv.handleCapture(w, r, rawQuery, check, func() { // lists of files can take long to check
 			srv.store.ops.exit(op)
@@ -87168,6 +87172,8 @@ type syncDiscoveryResponse struct {
 	Stage int `json:"stage,omitempty"`
 	// Capture (DF179) is the version of requests zeros3CapturePath speaks (sections 16zj, 16zj2).
 	Capture int `json:"capture,omitempty"`
+	// Derive (DF238) is the version of requests zeros3DerivePath answers (section 16zu2).
+	Derive int `json:"derive,omitempty"`
 	// Views (DF205) is the version of requests zeros3ViewPath answers (section 16zx2).
 	Views int `json:"views,omitempty"`
 	// Dataset (DF214) is the version of requests zeros3DatasetPath answers (section 16ze3).
@@ -88554,6 +88560,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
+	d.Derive = deriveAPI
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
@@ -252277,22 +252284,29 @@ func (s *Store) capturedRoots() (named map[string]bool, at uint64, err error) {
 	return named, at, nil
 }
 
-// retainRoots deletes generations for a retention rule: not those that are read, nor those that a capture names. A capture
-// under way holds readers until its record is there, and is seen by the count after that.
+// retainRoots deletes generations for a retention rule: not those that are read, nor those that a capture names, nor the common
+// generation of a tree and a branch of it (section 16zu2). A capture under way holds readers until its record is there, and is seen
+// by the count after that.
 func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err error) {
 	if len(gens) == 0 {
 		return 0, nil
 	}
 	again := errors.New("published since")
 	var named map[string]bool
+	var bases map[uint64]string
 	var at uint64
 	for i := 0; i < len(gens); {
 		if named == nil {
 			if named, at, err = s.capturedRoots(); err != nil {
 				return n, err
 			}
+			if k == fileTreeKind { // and what a branch needs to be merged (section 16zu2)
+				if bases, err = s.ftHolds(id); err != nil {
+					return n, err
+				}
+			}
 		}
-		if named[volKey(id, gens[i])] {
+		if named[volKey(id, gens[i])] || bases[gens[i]] != "" {
 			i++
 			continue
 		}
@@ -319742,6 +319756,8 @@ func main() {
 		runConsume(args)
 	case "capture":
 		runCapture(args)
+	case "derive":
+		runDerive(args)
 	case "experiment", "release":
 		runExperiment(args)
 	case "workspace":
