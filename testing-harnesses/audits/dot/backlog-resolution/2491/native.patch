@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285743,6 +285743,7 @@
+ 			c.Missing = append(c.Missing, "owner "+o.Name)
+ 			continue
+ 		}
++		diff("owner "+o.Name+" name", x.Name, o.Name)
+ 		diff("owner "+o.Name, x.State+" "+strings.Join(x.Buckets, ","), o.State+" "+strings.Join(o.Buckets, ","))
+ 	}
+ 	diff("tier policy", recoveryShort(got.Settings.TierPolicy), recoveryShort(p.Settings.TierPolicy))
