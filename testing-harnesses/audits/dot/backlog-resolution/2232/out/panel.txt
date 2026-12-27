@@ -1,0 +1,53 @@
+=== RUN   TestBacklogArrayImportPolicyGiant2232
+=== RUN   TestBacklogArrayImportPolicyGiant2232/0-0
+    regression_test.go:113: actual arm=0 rep=0 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=5803584 alloc=33721832 wall=129.235989ms
+=== RUN   TestBacklogArrayImportPolicyGiant2232/0-1
+    regression_test.go:113: actual arm=1 rep=0 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=5275832 alloc=33855584 wall=141.588482ms
+=== RUN   TestBacklogArrayImportPolicyGiant2232/0-2
+    regression_test.go:113: actual arm=2 rep=0 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=5118120 alloc=33853576 wall=129.190971ms
+=== RUN   TestBacklogArrayImportPolicyGiant2232/0-3
+    regression_test.go:113: actual arm=3 rep=0 files=3 physical=28253870 stored_new=28252916 extents=578 peak_extra=4323208 alloc=32811136 wall=102.857764ms
+--- PASS: TestBacklogArrayImportPolicyGiant2232 (2.41s)
+    --- PASS: TestBacklogArrayImportPolicyGiant2232/0-0 (0.33s)
+    --- PASS: TestBacklogArrayImportPolicyGiant2232/0-1 (0.40s)
+    --- PASS: TestBacklogArrayImportPolicyGiant2232/0-2 (0.34s)
+    --- PASS: TestBacklogArrayImportPolicyGiant2232/0-3 (1.34s)
+=== RUN   TestBacklogArrayImportPolicyMixed2232
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=0-arm=0
+    regression_test.go:225: actual arm=0 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=9473920 alloc=41735880 wall=163.971047ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=0-arm=1
+    regression_test.go:225: actual arm=1 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=7516448 alloc=40250200 wall=104.51683ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=0-arm=2
+    regression_test.go:225: actual arm=2 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=9191128 alloc=40563488 wall=368.131446ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=0-arm=3
+    regression_test.go:225: actual arm=3 rep=0 files=800 physical=21342581 stored_new=20300331 peak_extra=10274192 alloc=40125408 wall=806.575121ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=1-arm=1
+    regression_test.go:225: actual arm=1 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=7527912 alloc=40528216 wall=1.630101659s
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=1-arm=2
+    regression_test.go:225: actual arm=2 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=8783240 alloc=40302768 wall=1.541085052s
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=1-arm=3
+    regression_test.go:225: actual arm=3 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=9037552 alloc=39063176 wall=940.898378ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=1-arm=0
+    regression_test.go:225: actual arm=0 rep=1 files=800 physical=21342581 stored_new=20300331 peak_extra=8007896 alloc=41463760 wall=201.933377ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=2-arm=2
+    regression_test.go:225: actual arm=2 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=7242792 alloc=40030488 wall=238.628618ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=2-arm=3
+    regression_test.go:225: actual arm=3 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=8498848 alloc=38798864 wall=182.92792ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=2-arm=0
+    regression_test.go:225: actual arm=0 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=9668928 alloc=41464208 wall=148.895249ms
+=== RUN   TestBacklogArrayImportPolicyMixed2232/rep=2-arm=1
+    regression_test.go:225: actual arm=1 rep=2 files=800 physical=21342581 stored_new=20300331 peak_extra=6776464 alloc=40516144 wall=102.725467ms
+--- PASS: TestBacklogArrayImportPolicyMixed2232 (32.38s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=0-arm=0 (1.39s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=0-arm=1 (2.17s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=0-arm=2 (2.31s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=0-arm=3 (2.82s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=1-arm=1 (6.23s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=1-arm=2 (3.04s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=1-arm=3 (2.94s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=1-arm=0 (3.10s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=2-arm=2 (2.56s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=2-arm=3 (2.44s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=2-arm=0 (1.29s)
+    --- PASS: TestBacklogArrayImportPolicyMixed2232/rep=2-arm=1 (2.09s)
+PASS
