@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 4, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "packages": 1, "checkpoint_groups": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 2, "lifecycle": 1, "views": 2, "dataset": 1, "corpus": 1, "packages": 1, "checkpoint_groups": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1430,14 +1430,21 @@ not know the header answers with a plain frame.
 
 ## Image endpoint
 
-Discovery announces `"images": 1`. `/_zeros3/v1/images` reads and changes the file tree of a registry; it knows files and digests, not images.
-The parameter `tree` is its UUID.
+Discovery announces `"images": 2`, below an owner's prefix too. `/_zeros3/v1/images` reads and changes the file tree of a registry; it knows files and
+digests, not images. The parameter `tree` is its UUID.
 
 - `POST ?create=1` makes an empty tree.
 - `GET ?tree=&generation=&hold=TOKEN&path=P&path=...` describes up to 1024 files of a generation (0: the head). With `head=N` it gives only the first N
   bytes of each. `hold` keeps the generation as for build caches.
 - `POST ?tree=&keep=N` replaces, adds and removes files as one generation. The message names the generation it was made from. The answer is
   `missing` with the chunks to send first, `moved` if another generation is the head by now (nothing changed; read it and try again), or `committed`.
+- Version 2 (DF220): `GET ?tree=&generation=&chunk=HEX&chunk=...` answers up to 1024 chunks (32 MiB) as files named by their digest, `how` 1 or 0;
+  `POST ?tree=&lacks=1` with files of `how` 0, a digest and a length answers with those that are lacking; `POST ?tree=&upload=1` with files of `how` 1
+  stores those chunks (each compared with its digest).
+
+Below an owner's prefix (`/_zeros3/owner/NAME/_zeros3/v1/images`) the tree must be the owner's, and `create=1` makes it so. There a chunk is present
+only if the owner has had it: in the tree when the server first looked, sent with `upload`, or named by its commits since. `lacks`, `chunk` and a
+commit's `missing` answer by that, never by what the store holds for others. A hold below the prefix ends by its time.
 
 Both use one message; integers are unsigned varints in their shortest form unless noted, strings and bytes follow their length:
 

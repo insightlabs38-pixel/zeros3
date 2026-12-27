@@ -85,6 +85,9 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Many consumers of one checkpoint:** a group plans the boxes of all ranks, replicas or stages of a load at once; each stored byte is read and proved once
   for all of them within a bounded buffer, and each consumer still gets exactly its own Safetensors file, by its own request (`zeros3 checkpoint group|fetch`, DF216).
   In memory only; no network bytes are saved: every consumer receives its own.
+- **Container images and artifact graphs:** a registry for docker, containerd, oras, crane and others over one file tree (`zeros3 oci`, DF198), with the
+  referrers API, signatures and SBOMs kept as long as their subject, layouts with referrers or of one platform, `oci graph`, TLS and the store's credential, and
+  registries of one owner (DF220). Rebuilt blobs of superseded releases are kept by the host that rebuilt them. Images are never run.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see

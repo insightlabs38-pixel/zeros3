@@ -118,116 +118,116 @@ import (
 //    28068    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
 //    29641    Visibility journal (append-only, checksummed)
 //    32237    Store: format, namespace, and object CRUD
-//    33229    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36159    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37699    Folded journal history: runs of what a range still means (DF144)
-//    42029    Version history/restore, history pruning, ListObjectsV2
-//    42874    SigV4 authentication (header and presigned-URL)
-//    44159    Request payload checksums and S3-shaped XML error/response types
-//    44893    HTTP routing and S3 operation handlers
-//    46097    Conditional operations (PUT/GET/HEAD preconditions)
-//    46321    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47499    Durable operation receipts (DF146)
-//    49801    CopyObject
-//    50126    Multipart upload
-//    52271    Stats and reachability scanning
-//    58365    Verify
-//    59249    Store locking and safe offline GC
-//    59599    Offline compaction (`zeros3 compact`)
-//    61396    Pack reclamation and repacking (`zeros3 repack`)
-//    64193    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64653    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70613    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71565    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72517    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73789    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80117    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83809    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85100    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85748    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86761    Delta sync client, credentials, and parallel transfer
-//    91700    Bulk logical-chunk transport (v2)
-//    92650    Recursive directory sync
-//    93615    Remote replication (`zeros3 replicate`)
-//    94997    Peer-assisted corruption repair (`zeros3 repair`)
-//    95983    Namespace (prefix/bucket) replication
-//    98915    Copy-on-write namespace fork (`zeros3 fork`)
-//    99123    Snapshots and restore
-//   101951    Structural diff and inspect (introspection)
-//   102519    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103290    Bundles read in place, tar streams, online export (DF151)
-//   104850    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108341    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111363    Portable snapshot bundles (`zeros3 bundle`)
-//   113381    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114266    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134511    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135385    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150275    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159400    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160608    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161723    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162946    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163279    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164850    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   166087    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167542    Verified decoded-window cache (B9)
-//   170315    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171660    Windowed and estimated similarity deltas (extracted dcore)
-//   174349    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182540    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188812    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191592    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193688    Metadata mended in place, and kept beside a store without domains (DF201)
-//   195152    Recovery files: redundancy for archives and other kept files (DF201)
-//   195639    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196786    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   202231    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   204778    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   206243    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   212356    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   214494    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   216430    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   219335    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   221147    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   222264    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   225376    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   228812    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   230846    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   233847    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   236152    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   238266    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   239535    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   242037    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   243365    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   245543    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   248483    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   251682    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   253790    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   256874    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   257816    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   260143    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   262031    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   263268    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   265689    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   266974    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   268216    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   269868    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   270693    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   271489    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   273074    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   276973    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   278051    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   279565    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   279814    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   280949    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   283267    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   285298    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   287038    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   289171    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   296214    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   300950    CLI dispatch, HTTP server/startup, and main
-//   321700    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    33230    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36160    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37700    Folded journal history: runs of what a range still means (DF144)
+//    42030    Version history/restore, history pruning, ListObjectsV2
+//    42875    SigV4 authentication (header and presigned-URL)
+//    44160    Request payload checksums and S3-shaped XML error/response types
+//    44894    HTTP routing and S3 operation handlers
+//    46098    Conditional operations (PUT/GET/HEAD preconditions)
+//    46322    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47500    Durable operation receipts (DF146)
+//    49802    CopyObject
+//    50127    Multipart upload
+//    52272    Stats and reachability scanning
+//    58366    Verify
+//    59250    Store locking and safe offline GC
+//    59600    Offline compaction (`zeros3 compact`)
+//    61397    Pack reclamation and repacking (`zeros3 repack`)
+//    64194    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64654    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70614    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71566    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72518    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73790    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80118    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83810    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85101    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85749    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86762    Delta sync client, credentials, and parallel transfer
+//    91701    Bulk logical-chunk transport (v2)
+//    92651    Recursive directory sync
+//    93616    Remote replication (`zeros3 replicate`)
+//    94998    Peer-assisted corruption repair (`zeros3 repair`)
+//    95984    Namespace (prefix/bucket) replication
+//    98916    Copy-on-write namespace fork (`zeros3 fork`)
+//    99124    Snapshots and restore
+//   101952    Structural diff and inspect (introspection)
+//   102520    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103291    Bundles read in place, tar streams, online export (DF151)
+//   104851    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108342    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111380    Portable snapshot bundles (`zeros3 bundle`)
+//   113398    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114283    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134528    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135402    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150292    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159417    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160625    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161740    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162963    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163296    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164867    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   166104    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167559    Verified decoded-window cache (B9)
+//   170332    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171677    Windowed and estimated similarity deltas (extracted dcore)
+//   174366    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182557    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188829    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191609    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193705    Metadata mended in place, and kept beside a store without domains (DF201)
+//   195169    Recovery files: redundancy for archives and other kept files (DF201)
+//   195656    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196803    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   202248    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204795    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   206260    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   212373    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   214511    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   216447    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   219352    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   221164    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   222281    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   225393    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   228829    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   230863    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   233864    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   236169    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   238283    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   239552    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   242054    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   243382    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   245560    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   248500    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   251699    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   253807    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   256891    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   257846    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   260173    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   262061    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   263298    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   265720    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   267005    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   268247    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   269899    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   270724    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   271520    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   273105    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   278023    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   279101    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   280615    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   280864    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   281999    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   284317    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   286348    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   288088    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   290221    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   297264    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   302000    CLI dispatch, HTTP server/startup, and main
+//   322750    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -32609,6 +32609,7 @@ type Store struct {
 	owners        owners      // named holders of roots (section 16zn)
 	views         views       // read sessions (section 16zx2)
 	tables        tableWork   // section 16zz2
+	ociScope      ociScope    // registries of owners (section 16zt)
 	facts         factsLog
 	selOnce       sync.Once
 	selSem        chan struct{}
@@ -109209,6 +109210,22 @@ const (
 // legitimately supports. Per-connection idleness is already bounded by
 // IdleTimeout; request-level cancellation remains the client's and
 // request context's responsibility, exactly as before P1.
+// tlsPairError is the rule for -tls-cert and -tls-key wherever a command serves HTTP (P1-C1): both or neither.
+func tlsPairError(cmd, cert, key string) string {
+	if (cert == "") != (key == "") {
+		return "zeros3: " + cmd + ": -tls-cert and -tls-key must both be supplied together (or neither, for plain HTTP)"
+	}
+	return ""
+}
+
+// serveListener serves on a listener as serve does: with a certificate by the standard library's TLS server (P1-C3), else plain.
+func serveListener(srv *http.Server, l net.Listener, cert, key string) error {
+	if cert != "" {
+		return srv.ServeTLS(l, cert, key)
+	}
+	return srv.Serve(l)
+}
+
 func newHardenedHTTPServer(addr string, handler http.Handler) *http.Server {
 	return &http.Server{
 		Addr:    addr,
@@ -110553,8 +110570,8 @@ func runServe(args []string) {
 	// P1-C1: -tls-cert/-tls-key are an all-or-nothing pair, checked
 	// before anything else so a bad TLS invocation fails fast without
 	// even opening the store.
-	if (*tlsCert == "") != (*tlsKey == "") {
-		fmt.Fprintln(os.Stderr, "zeros3: serve: -tls-cert and -tls-key must both be supplied together (or neither, for plain HTTP)")
+	if msg := tlsPairError("serve", *tlsCert, *tlsKey); msg != "" {
+		fmt.Fprintln(os.Stderr, msg)
 		os.Exit(2)
 	}
 
@@ -157482,7 +157499,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2c2f5d64586201ddece0bc77e9a59028b702e259ee9d79895dd71f6dc5551311"
+const rgProducerSource = "8b0cb119291b9f90ded316ad30284c060d2790f4c2d0a97f54bebc35a4fa304e"
 
 // END rgProducerSource
 
@@ -256883,7 +256900,8 @@ func psListen(x *psServer, addr string, public bool) error {
 //     type (MEMBER.blobs). A blob is there as it came (verified by the digest of its file) or as its uncompressed layer and a
 //     recipe (verified when it is rebuilt: by show -verify, check and export). A DiffID or an uncompressed equivalent never
 //     stands for a blob. Non-distributable layers are named and listed as foreign; any other blob that is not there
-//     refuses the part.
+//     refuses the part. The closure is the registry's own (ociClosure, what oci rm and prune keep), referrers included:
+//     a signature or SBOM is an entry with its subject and artifact type, kept as long as the capsule is.
 //   - gocache: a cache of the go command. Its meaning is the map of actions to outputs and sizes (MEMBER.actions), not the
 //     times of last use. Every action's output must be there with the size it states; its digest is that of its file.
 //   - packages: a package set (section 16zj7). Its meaning is the set's root, which binds members, files and locks; every file
@@ -256928,6 +256946,9 @@ type ExpImageRef struct {
 	Digest     string   `json:"digest"`
 	MediaType  string   `json:"media_type"`
 	Platforms  []string `json:"platforms,omitempty"`
+	// Of a referrer (OCI 1.1, section 16zt): what it is about and what kind of artifact it is. Both follow from its digest.
+	Subject      string `json:"subject,omitempty"`
+	ArtifactType string `json:"artifact_type,omitempty"`
 }
 
 // ExpCache is a build cache part.
@@ -257001,15 +257022,13 @@ func expImageGraph(files *ckFiles, list []expFile) (img *ExpImage, blobs map[str
 		return nil, nil, expErr("an image needs index.json: %v", err)
 	}
 	var ix struct {
-		Manifests []struct {
-			ociDesc
-			Platform *ociPlatformDesc `json:"platform,omitempty"`
-		} `json:"manifests"`
+		Manifests []ociDesc `json:"manifests"`
 	}
 	if err := json.Unmarshal(text, &ix); err != nil {
 		return nil, nil, expErr("index.json: %v", err)
 	}
 	blobs = map[string]*expBlob{}
+	docs := map[string]*ociDoc{}
 	var missing []string
 	var walk func(d ociDesc, depth int) ([]string, error)
 	walk = func(d ociDesc, depth int) (platforms []string, err error) {
@@ -257072,6 +257091,7 @@ func expImageGraph(files *ckFiles, list []expFile) (img *ExpImage, blobs map[str
 		if err != nil {
 			return nil, expErr("image: %s: %v", d.Digest, err)
 		}
+		docs[d.Digest] = doc
 		if d.MediaType == "" {
 			b.desc.MediaType = doc.mediaType
 		}
@@ -257080,26 +257100,18 @@ func expImageGraph(files *ckFiles, list []expFile) (img *ExpImage, blobs map[str
 				return nil, err
 			}
 		}
-		if doc.isIndex() {
-			var plat struct {
-				Manifests []struct {
-					Platform *ociPlatformDesc `json:"platform,omitempty"`
-				} `json:"manifests"`
+		for _, m := range doc.Manifests {
+			if _, err := walk(m, depth+1); err != nil {
+				return nil, err
 			}
-			json.Unmarshal(body, &plat)
-			for i, m := range doc.Manifests {
-				if _, err := walk(m, depth+1); err != nil {
-					return nil, err
-				}
-				if i < len(plat.Manifests) && plat.Manifests[i].Platform != nil {
-					platforms = append(platforms, plat.Manifests[i].Platform.String())
-				}
+			if m.Platform != nil {
+				platforms = append(platforms, m.Platform.String())
 			}
 		}
 		return platforms, nil
 	}
 	for _, e := range ix.Manifests {
-		ps, err := walk(e.ociDesc, 0)
+		ps, err := walk(e, 0)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -257110,7 +257122,32 @@ func expImageGraph(files *ckFiles, list []expFile) (img *ExpImage, blobs map[str
 		if b := blobs[e.Digest]; b != nil {
 			mt = b.desc.MediaType
 		}
-		img.Refs = append(img.Refs, ExpImageRef{Repository: e.repo(), Tag: e.tag(), Digest: e.Digest, MediaType: mt, Platforms: ps})
+		ref := ExpImageRef{Repository: e.repo(), Tag: e.tag(), Digest: e.Digest, MediaType: mt, Platforms: ps}
+		if doc := docs[e.Digest]; doc != nil {
+			if doc.Subject != nil || doc.ArtifactType != "" {
+				ref.ArtifactType = doc.referrer(e.Digest).ArtifactType
+			}
+			if doc.Subject != nil {
+				ref.Subject = doc.Subject.Digest
+			}
+		}
+		img.Refs = append(img.Refs, ref)
+	}
+	// The closure is the registry's own (ociClosure: what prune and rm keep), and the walk must have found exactly it.
+	var roots []string
+	for _, e := range ix.Manifests {
+		roots = append(roots, e.Digest)
+	}
+	want := ociClosure(docs, roots)
+	for d := range want {
+		if blobs[d] == nil && !slices.Contains(img.Foreign, d) && !slices.Contains(missing, d) {
+			return nil, nil, expErr("image: %s is in the registry's closure but was not found", d)
+		}
+	}
+	for d := range blobs {
+		if !want[d] {
+			return nil, nil, expErr("image: %s was found but is not in the registry's closure", d)
+		}
 	}
 	if len(missing) > 0 {
 		slices.Sort(missing)
@@ -257133,13 +257170,6 @@ func expImageGraph(files *ckFiles, list []expFile) (img *ExpImage, blobs map[str
 		}
 	}
 	return img, blobs, nil
-}
-
-// ociPlatformDesc is the platform of a descriptor in an index.
-type ociPlatformDesc struct {
-	Architecture string `json:"architecture"`
-	OS           string `json:"os"`
-	Variant      string `json:"variant,omitempty"`
 }
 
 func (p *ociPlatformDesc) String() string {
@@ -265098,6 +265128,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3TablePrefix + "check": true, "POST " + zeros3TablePrefix + "commit": true, "POST " + zeros3TablePrefix + "fork": true,
 	"GET " + zeros3ArrayPrefix + "show": true, "GET " + zeros3ArrayPrefix + "read": true, "GET " + zeros3ArrayPrefix + "diff": true, "GET " + zeros3ArrayPrefix + "check": true,
 	"POST " + zeros3ArrayPrefix + "change": true, "POST " + zeros3ArrayPrefix + "write": true, "POST " + zeros3ArrayPrefix + "import": true,
+	"GET " + zeros3ImagesPath: true, "POST " + zeros3ImagesPath: true, // registries (section 16zt): content only as far as the owner had it
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -265235,7 +265266,7 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 		}
 	case zeros3SnapshotShowPath, zeros3SnapshotDeletePath:
 		need("snapshot", q.Get("id"), errNoSuchSnapshot)
-	case zeros3CheckpointPath:
+	case zeros3CheckpointPath, zeros3ImagesPath:
 		need("tree", q.Get("tree"), errNoSuchFileTree)
 	case zeros3CapturePath:
 		need("tree", q.Get("series"), errNoSuchFileTree)
@@ -265416,7 +265447,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -273108,6 +273139,8 @@ func runLifecycleCLI(args []string) {
 //	GET  /_zeros3/v1/images?tree=&generation=&hold=&head=&path=...   files of a generation: size, chunks, small ones' bytes
 //	POST /_zeros3/v1/images?tree=&keep=                              one generation: files that name their SHA-256, and removals
 //	POST /_zeros3/v1/images?create=1                                 a new, empty registry
+//	GET  /_zeros3/v1/images?tree=&generation=&chunk=...                chunks by digest (version 2)
+//	POST /_zeros3/v1/images?tree=&lacks=1|upload=1                     chunks that are lacking; chunks with their bytes (version 2)
 //
 // Both directions use one message (ociSet). A commit names the generation it was made from; if that is no longer the head,
 // nothing happens and the client makes it again. The server lists the chunks it lacks, or reads each file back,
@@ -273118,13 +273151,18 @@ func runLifecycleCLI(args []string) {
 // release costs the link what is new in it. A repository NAME is also there as plain/NAME, with the derived
 // manifests: nothing is compressed only to be inflated. Pushes go to NAME.
 //
-// Trust. Whoever may push decides what a tag means, as in any registry. serve has no users: it belongs on a loopback address or behind
-// a proxy that has them. Nothing of an image is ever run or unpacked here.
+// Trust. Whoever may push decides what a tag means, as in any registry. With -auth, serve asks clients for the store's credential (HTTP
+// Basic); with -tls-cert and -tls-key it serves TLS as `zeros3 serve` does. Without both it belongs on a loopback address or behind a proxy
+// that has users. Nothing of an image is ever run or unpacked here.
+//
+// Artifact graphs (DF220). A manifest with a subject is a referrer of it (OCI 1.1): the referrers API answers from the manifests themselves,
+// prune keeps referrers of what stays, and removal takes them along. Layouts carry them, and one platform of an index. Below an owner's
+// prefix a registry is the owner's, and content moves by what the owner has had (below). Rebuilt blobs are kept by the host that rebuilt them.
 // =============================================================================
 
 const (
 	zeros3ImagesPath = "/_zeros3/v1/images"
-	imagesVersion    = 1
+	imagesVersion    = 2 // 2: chunks by digest, offers and uploads, below an owner's prefix too (DF220)
 
 	ociSetMagic    = "ZSIM0001"
 	ociMaxMessage  = 64 << 20
@@ -273157,6 +273195,7 @@ type ociPiece struct {
 
 type ociFile struct {
 	path   string
+	gen    uint64 // of an answer: the generation it describes; not sent
 	how    byte
 	sum    [32]byte // in commits; answers have none
 	size   int64
@@ -273435,9 +273474,29 @@ func (s *Store) ociVerify(f *ociFile, h *packHandles) ([]ftExt, error) {
 
 // ociCommit publishes the head with the set's changes, if the head is the generation the set was made from.
 func (s *Store) ociCommit(tree string, set *ociSet, keep int) (res BuildCommit, err error) {
+	return s.ociCommitAs(tree, set, keep, false)
+}
+
+// ociCommitAs is ociCommit; for one owner a chunk is there only as far as the owner has had it (ociHeld).
+func (s *Store) ociCommitAs(tree string, set *ociSet, keep int, scoped bool) (res BuildCommit, err error) {
 	res = BuildCommit{Status: "missing", Tree: tree}
 	defer s.beginOp()()
 	defer s.maintTouch()
+	present := func(c chunkSum) bool { return s.knownPresent(c.sum, int(c.n)) } // pins it
+	if scoped {
+		held, err := s.ociHeld(tree)
+		if err != nil {
+			return res, err
+		}
+		have := map[[32]byte]bool{}
+		for i := range set.files {
+			for _, c := range set.files[i].chunks {
+				have[c.sum] = held[c.sum] == c.n
+			}
+		}
+		s.ociScope.mu.Unlock()
+		present = func(c chunkSum) bool { return have[c.sum] && s.knownPresent(c.sum, int(c.n)) }
+	}
 	seen, names := map[[32]byte]bool{}, map[string]bool{}
 	for i := range set.files {
 		f := &set.files[i]
@@ -273449,7 +273508,7 @@ func (s *Store) ociCommit(tree string, set *ociSet, keep int) (res BuildCommit, 
 		names[f.path] = true
 		for _, c := range f.chunks {
 			if !seen[c.sum] {
-				if seen[c.sum] = true; !s.knownPresent(c.sum, int(c.n)) { // pins it
+				if seen[c.sum] = true; !present(c) {
 					res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
 				}
 			}
@@ -273500,6 +273559,151 @@ func (s *Store) ociCommit(tree string, set *ociSet, keep int) (res BuildCommit, 
 		res.Dropped, err = s.FileTreeRetain(tree, keep)
 	}
 	return res, err
+}
+
+// ---- one owner's registry
+//
+// Below an owner's prefix (section 16zn) a registry's tree is the owner's, made there or given to it, and no request tells or takes
+// content by a digest that the owner has not had: which chunks the store holds for others is not the owner's to learn, nor are
+// their bytes. What the owner has had are the chunks of its tree when this process first looked, and since then those it sent
+// with their bytes and those of its commits. A chunk is then "there" for the owner's commits and offers, and can be read by its
+// digest. The store keeps one copy of each chunk as always. A chunk that the owner once had and removed is still known to it
+// here until the process ends, which says only that the store has not deleted it yet.
+
+type ociScope struct {
+	mu   sync.Mutex
+	held map[string]map[[32]byte]int64 // by tree: chunks and their lengths
+}
+
+const ociHeldMost = 1 << 20 // chunks of a tree that are remembered (some 64 MiB); past this, its head again
+
+// ociHeld returns what the owner of a tree has had, locked: the caller unlocks s.ociScope.mu.
+func (s *Store) ociHeld(tree string) (map[[32]byte]int64, error) {
+	x := &s.ociScope
+	x.mu.Lock()
+	if m := x.held[tree]; m != nil && len(m) < ociHeldMost {
+		return m, nil
+	}
+	_, rd, err := s.fileTreeAt(tree, 0)
+	if err != nil {
+		x.mu.Unlock()
+		return nil, err
+	}
+	defer rd.Close()
+	m := map[[32]byte]int64{}
+	err = rd.Walk("", func(i FileTreeInfo) error {
+		if i.Type != 0 || i.Size == 0 {
+			return nil
+		}
+		ext, err := rd.st.view.extents(i.Ino, 0, i.Size)
+		for j := range ext {
+			if e := &ext[j]; e.flags == ftChunk || e.flags == ftChunkOp {
+				m[e.sum] = e.clen
+			}
+		}
+		return err
+	})
+	if err != nil {
+		x.mu.Unlock()
+		return nil, err
+	}
+	if x.held == nil {
+		x.held = map[string]map[[32]byte]int64{}
+	}
+	x.held[tree] = m
+	return m, nil
+}
+
+// ociOffer answers which of the chunks that a set names the store lacks for whoever sends it; with upload, the set brings them,
+// and they are stored. For one owner "lacks" means "the owner has not had".
+func (s *Store) ociOffer(tree string, set *ociSet, upload, scoped bool) (*ociSet, error) {
+	if _, rd, err := s.fileTreeAt(tree, 0); err != nil {
+		return nil, err
+	} else {
+		rd.Close()
+	}
+	out := &ociSet{}
+	if len(set.files) > ociMaxPaths {
+		return nil, fmt.Errorf("%w: too many chunks", errVolumeArgument)
+	}
+	for i := range set.files {
+		f := &set.files[i]
+		if f.size <= 0 || f.size > cdcMaxChunkSize || upload && (f.how != ociInline || sha256.Sum256(f.data) != f.sum) || !upload && f.how != ociAbsent {
+			return nil, fmt.Errorf("%w: chunk %d", errVolumeArgument, i)
+		}
+	}
+	if upload {
+		b := s.newCASBatch()
+		defer b.Abort()
+		for i := range set.files {
+			if _, err := b.add(set.files[i].sum, set.files[i].data); err != nil {
+				return nil, err
+			}
+		}
+		if err := b.Flush(); err != nil {
+			return nil, err
+		}
+	}
+	var held map[[32]byte]int64
+	if scoped {
+		var err error
+		if held, err = s.ociHeld(tree); err != nil {
+			return nil, err
+		}
+		defer s.ociScope.mu.Unlock()
+	}
+	for i := range set.files {
+		f := &set.files[i]
+		switch {
+		case upload && held != nil:
+			held[f.sum] = f.size
+		case upload:
+		case !s.knownPresent(f.sum, int(f.size)) || held != nil && held[f.sum] != f.size:
+			out.files = append(out.files, ociFile{path: f.path, sum: f.sum, size: f.size})
+		}
+	}
+	return out, nil
+}
+
+// ociChunks answers with chunks by their digests; for one owner, only with those it has had. A chunk that is not given is absent.
+func (s *Store) ociChunks(tree string, gen uint64, names []string, scoped bool) (*ociSet, error) {
+	_, rd, err := s.fileTreeAt(tree, gen)
+	if err != nil {
+		return nil, err
+	}
+	m, room := &ociSet{gen: rd.root.Gen, commit: rd.root.commit}, int64(ociInlineSum)
+	rd.Close()
+	var held map[[32]byte]int64
+	if scoped {
+		if held, err = s.ociHeld(tree); err != nil {
+			return nil, err
+		}
+		defer s.ociScope.mu.Unlock()
+	}
+	h := &packHandles{fds: &s.fds}
+	defer h.close()
+	for _, x := range names {
+		sum, err := decodeHexSHA256(x)
+		if err != nil || hex.EncodeToString(sum[:]) != x {
+			return nil, fmt.Errorf("%w: chunk %q", errVolumeArgument, x)
+		}
+		if held != nil && held[sum] == 0 {
+			m.files = append(m.files, ociFile{path: x, sum: sum})
+			continue
+		}
+		data, err := s.casReadH(sum, nil, h)
+		if errors.Is(err, fs.ErrNotExist) {
+			m.files = append(m.files, ociFile{path: x, sum: sum})
+			continue
+		} else if err != nil {
+			return nil, err
+		}
+		if room -= int64(len(data)); room < 0 {
+			return nil, fmt.Errorf("%w: too much for one answer", errVolumeArgument)
+		}
+		m.files = append(m.files, ociFile{path: x, how: ociInline, sum: sum, size: int64(len(data)), data: data})
+	}
+	return m, nil
 }
 
 func (t *FileTree) ociApply(set *ociSet, exts [][]ftExt) error {
@@ -273568,20 +273772,49 @@ func (srv *Server) handleImages(w http.ResponseWriter, r *http.Request, rawQuery
 		all.Del("path")
 		rawQuery = all.Encode()
 	}
-	q := parseVolQuery(rawQuery, "tree", "generation", "hold", "head", "keep", "create")
+	var chunks []string
+	if all, err := url.ParseQuery(rawQuery); err == nil && r.Method == http.MethodGet && all.Has("chunk") { // repeats too
+		chunks = all["chunk"]
+		all.Del("chunk")
+		rawQuery = all.Encode()
+	}
+	q := parseVolQuery(rawQuery, "tree", "generation", "hold", "head", "keep", "create", "lacks", "upload")
 	gen, head, keep, create := uint64(q.num("generation", false)), q.num("head", false), q.num("keep", false), q.flag("create")
-	tree := q.q.Get("tree")
+	tree, o := q.q.Get("tree"), ownScope(r)
 	err := q.err
-	if err == nil && (len(paths) > ociMaxPaths || head > ociInlineReply || keep > 1<<31) {
-		err = fmt.Errorf("%w: path, head or keep", errVolumeArgument)
+	if err == nil && (len(paths) > ociMaxPaths || len(chunks) > ociMaxPaths || head > ociInlineReply || keep > 1<<31) {
+		err = fmt.Errorf("%w: path, chunk, head or keep", errVolumeArgument)
+	}
+	answer := func(m *ociSet) {
+		out := m.encode()
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", strconv.Itoa(len(out)))
+		w.Write(out)
 	}
 	switch {
 	case err != nil:
 	case r.Method == http.MethodPost && create:
 		var root *FileTreeRoot
-		if root, err = s.FileTreeCreate(); err == nil {
+		if root, err = s.FileTreeCreate(); err == nil && o != nil {
+			err = s.ownClaims([]ownClaim{{o, ownKey{"tree", root.Tree}}}) // a registry made below an owner's prefix is the owner's
+		}
+		if err == nil {
 			writeSyncJSON(w, http.StatusOK, BuildCommit{Status: "committed", Tree: root.Tree, Generation: root.Gen, Commitment: hex.EncodeToString(root.commit[:])})
 			return
+		}
+	case r.Method == http.MethodGet && chunks != nil:
+		var m *ociSet
+		if m, err = s.ociChunks(tree, gen, chunks, o != nil); err == nil {
+			answer(m)
+			return
+		}
+	case r.Method == http.MethodPost && (q.flag("lacks") || q.flag("upload")):
+		var set *ociSet
+		if set, err = parseOCISet(body); err == nil {
+			if set, err = s.ociOffer(tree, set, q.flag("upload"), o != nil); err == nil {
+				answer(set)
+				return
+			}
 		}
 	case r.Method == http.MethodGet:
 		root, rd, rerr := s.fileTreeAt(tree, gen)
@@ -273596,10 +273829,7 @@ func (srv *Server) handleImages(w http.ResponseWriter, r *http.Request, rawQuery
 		}
 		var m *ociSet
 		if m, err = rd.ociDescribe(paths, head); err == nil {
-			out := m.encode()
-			w.Header().Set("Content-Type", "application/octet-stream")
-			w.Header().Set("Content-Length", strconv.Itoa(len(out)))
-			w.Write(out)
+			answer(m)
 			return
 		}
 	case r.Method == http.MethodPost:
@@ -273608,7 +273838,7 @@ func (srv *Server) handleImages(w http.ResponseWriter, r *http.Request, rawQuery
 			break
 		}
 		var res BuildCommit
-		if res, err = s.ociCommit(tree, set, int(keep)); err == nil {
+		if res, err = s.ociCommitAs(tree, set, int(keep), o != nil); err == nil {
 			writeSyncJSON(w, http.StatusOK, res)
 			return
 		}
@@ -274032,6 +274262,7 @@ type ociConfig struct {
 	RawReleases int    // releases of a repository whose compressed blobs are kept beside their recipes
 	Settle      bool   // convert layers at the end of a push
 	Keep        int    // generations that a commit leaves; 0: all
+	Owner       string // the registry is this owner's: requests go below its prefix, and content moves as section 16zt's owner part says
 	Log         io.Writer
 }
 
@@ -274043,6 +274274,7 @@ type ImageStats struct {
 	FetchedBytes  int64 `json:"fetched_bytes,omitempty"`
 	FetchedWire   int64 `json:"fetched_wire_bytes,omitempty"`
 	CachedBytes   int64 `json:"cached_bytes,omitempty"`
+	KeptBytes     int64 `json:"kept_blob_bytes,omitempty"` // answered from blobs this host rebuilt before
 	Rebuilt       int64 `json:"blobs_rebuilt,omitempty"`
 	RecipeBytes   int64 `json:"recipe_bytes,omitempty"`
 	MessageBytes  int64 `json:"message_bytes,omitempty"`
@@ -274062,9 +274294,12 @@ type ociClient struct {
 	staged  map[[32]byte]*ociStaged
 	local   map[[32]byte]string // files of pushed blobs that are still to be converted
 	wake    chan struct{}
-	workers int // of an analysis; 0: all
+	workers int     // of an analysis; 0: all
+	pull    ociPull // what `oci pull` writes besides the image
 	cacheMu sync.Mutex
 	cached  int64
+	flights map[[32]byte]*ociFlight // blobs being rebuilt to be kept
+	proven  map[[32]byte]time.Time  // kept blobs this process proved, by the time of their file
 }
 
 func newOCIClient(cfg ociConfig) (*ociClient, error) {
@@ -274072,8 +274307,13 @@ func newOCIClient(cfg ociConfig) (*ociClient, error) {
 		return nil, errors.New("-tree must be the ID that `zeros3 oci create` printed")
 	}
 	c := &ociClient{cfg: cfg, caps: bulkCaps{maxRecords: 256, maxBytes: maxNativeStreamLogical},
-		docs: map[string]*ociDoc{}, derived: map[string]*ociDoc{}, staged: map[[32]byte]*ociStaged{}, local: map[[32]byte]string{}, wake: make(chan struct{}, 1)}
-	c.peer = &treePeer{cfg: cfg.Peer, workers: 4, mbit: cfg.Mbit}
+		docs: map[string]*ociDoc{}, derived: map[string]*ociDoc{}, staged: map[[32]byte]*ociStaged{}, local: map[[32]byte]string{}, wake: make(chan struct{}, 1),
+		flights: map[[32]byte]*ociFlight{}, proven: map[[32]byte]time.Time{}}
+	if cfg.Owner != "" {
+		c.cfg.Peer.Endpoint = strings.TrimSuffix(cfg.Peer.Endpoint, "/") + zeros3OwnerPrefix + url.PathEscape(cfg.Owner)
+		c.cfg.Peer.found = nil
+	}
+	c.peer = &treePeer{cfg: c.cfg.Peer, workers: 4, mbit: cfg.Mbit}
 	if cfg.Mbit < 0 {
 		c.peer.mbit = 100 // until enough has come to tell
 	}
@@ -274126,6 +274366,9 @@ func (c *ociClient) get(ctx context.Context, gen uint64, hold string, head int, 
 				return nil, errors.New("the server answered for another file")
 			}
 		}
+		for i := range m.files {
+			m.files[i].gen = m.gen
+		}
 		out.gen, out.commit, out.files = m.gen, m.commit, append(out.files, m.files...)
 		paths = paths[n:]
 	}
@@ -274143,6 +274386,15 @@ func ociSteady(ctx context.Context, f func() error) (err error) {
 	return err
 }
 
+// keep renews the hold on a generation until the function it returns is called. Below an owner's prefix the hold is renewed by
+// the images operation, and ends by its time.
+func (c *ociClient) keep(gen uint64, hold string) func() {
+	if c.cfg.Owner == "" {
+		return keepRootHold(c.cfg.Peer, url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(gen)}, "hold": {hold}})
+	}
+	return keepHeld(c.cfg.Peer, hold, func() { c.get(context.Background(), gen, hold, 1, "oci-layout") })
+}
+
 // pinned reads the index of a generation (0: the head) and keeps it until release.
 func (c *ociClient) pinned(ctx context.Context, gen uint64) (ix *ociIndex, release func(), err error) {
 	hold := newUUIDv7()
@@ -274150,7 +274402,7 @@ func (c *ociClient) pinned(ctx context.Context, gen uint64) (ix *ociIndex, relea
 	if err != nil {
 		return nil, nil, err
 	}
-	release = keepRootHold(c.cfg.Peer, url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(set.gen)}, "hold": {hold}})
+	release = c.keep(set.gen, hold)
 	if ix, err = c.index(ctx, set.gen); err != nil {
 		release()
 		return nil, nil, err
@@ -274204,9 +274456,14 @@ func (c *ociClient) cachePut(sum [32]byte, data []byte) {
 		os.Remove(f.Name())
 		return
 	}
+	c.cacheAdd(int64(len(data)))
+}
+
+// cacheAdd counts a file that was kept, and makes room if the bound is passed: the files used longest ago go first.
+func (c *ociClient) cacheAdd(n int64) {
 	c.cacheMu.Lock()
 	defer c.cacheMu.Unlock()
-	if c.cached += int64(len(data)); c.cached > c.cfg.CacheBytes {
+	if c.cached += n; c.cached > c.cfg.CacheBytes {
 		var files []ociCached
 		files, c.cached = c.cacheList()
 		slices.SortFunc(files, func(a, b ociCached) int { return cmp.Compare(a.at, b.at) })
@@ -274231,6 +274488,12 @@ func (c *ociClient) cacheList() (files []ociCached, total int64) {
 		if err != nil || d.IsDir() {
 			return nil
 		}
+		if strings.HasPrefix(d.Name(), ".tmp-") { // a blob being rebuilt; one that a process left behind goes after a day
+			if fi, err := d.Info(); err == nil && time.Since(fi.ModTime()) > ociUploadAge {
+				os.Remove(path)
+			}
+			return nil
+		}
 		if fi, err := d.Info(); err == nil {
 			files = append(files, ociCached{path, fi.Size(), fi.ModTime().UnixNano()})
 			total += fi.Size()
@@ -274248,7 +274511,7 @@ func (c *ociClient) cacheHas(x chunkSum) bool {
 // ---- reading
 
 // load brings chunks, from the cache or the server.
-func (c *ociClient) load(ctx context.Context, want []chunkSum) (map[[32]byte][]byte, error) {
+func (c *ociClient) load(ctx context.Context, gen uint64, want []chunkSum) (map[[32]byte][]byte, error) {
 	out := make(map[[32]byte][]byte, len(want))
 	got := make([][]byte, len(want))
 	parallelFor(len(want), 4, 8, func(i int) { got[i] = c.cacheGet(want[i]) })
@@ -274265,7 +274528,13 @@ func (c *ociClient) load(ctx context.Context, want []chunkSum) (map[[32]byte][]b
 	}
 	var mu sync.Mutex
 	t0, wire := time.Now(), c.peer.wire.Load()
-	err := c.peer.fetch(ctx, miss, func(i int, data []byte) error {
+	fetch := c.peer.fetch
+	if c.cfg.Owner != "" {
+		fetch = func(ctx context.Context, miss []chunkSum, put func(int, []byte) error) error {
+			return c.fetchOwned(ctx, gen, miss, put)
+		}
+	}
+	err := fetch(ctx, miss, func(i int, data []byte) error {
 		data = bytes.Clone(data)
 		c.cachePut(miss[i].sum, data)
 		mu.Lock()
@@ -274335,7 +274604,7 @@ func (c *ociClient) stream(ctx context.Context, f *ociFile, off, end int64, w io
 				}
 				return ok
 			})
-			win.data, win.err = c.load(ctx, want)
+			win.data, win.err = c.load(ctx, f.gen, want)
 			if win.err == nil {
 				maps.Copy(win.data, kept)
 				last = win.data
@@ -274448,6 +274717,7 @@ type ociBlob struct {
 	replay *ociReplay // what they follow from
 	layer  *ociFile
 	close  func()
+	fresh  bool // rebuilt even if this host kept the blob from an earlier rebuild (verify)
 }
 
 // ociRebuildRate is about how many bytes of a blob are rebuilt in a second.
@@ -274462,7 +274732,7 @@ func (c *ociClient) blob(ctx context.Context, gen uint64, sum [32]byte, diff boo
 	if err != nil {
 		return nil, err
 	}
-	b = &ociBlob{c: c, sum: sum, close: sync.OnceFunc(keepRootHold(c.cfg.Peer, url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(set.gen)}, "hold": {hold}}))}
+	b = &ociBlob{c: c, sum: sum, close: sync.OnceFunc(c.keep(set.gen, hold))}
 	defer func() {
 		if err != nil {
 			b.close()
@@ -274539,6 +274809,17 @@ func (b *ociBlob) write(ctx context.Context, off, end int64, w io.Writer) error 
 		}
 		return proof.finish(b.sum)
 	}
+	if !b.fresh && b.c.cfg.CacheBytes > 0 && b.c.cfg.Dir != "" && ociKeepRebuilt {
+		return b.writeKept(ctx, off, end, w)
+	}
+	if err := b.rebuild(ctx, proof); err != nil {
+		return err
+	}
+	return proof.finish(b.sum)
+}
+
+// rebuild writes the blob from its layer and recipe.
+func (b *ociBlob) rebuild(ctx context.Context, w io.Writer) error {
 	atomic.AddInt64(&b.c.stats.Rebuilt, 1)
 	pr, pw := io.Pipe()
 	done := make(chan struct{})
@@ -274546,14 +274827,184 @@ func (b *ociBlob) write(ctx context.Context, off, end int64, w io.Writer) error 
 		defer close(done)
 		pw.CloseWithError(b.c.stream(ctx, b.layer, 0, b.layer.size, pw))
 	}()
-	out := bufio.NewWriterSize(proof, 64<<10)
+	out := bufio.NewWriterSize(w, 64<<10)
 	err := b.replay.rebuild(out, pr, b.c.workers)
 	pr.Close()
 	<-done
-	if err = cmp.Or(err, out.Flush()); err != nil {
+	return cmp.Or(err, out.Flush())
+}
+
+// ---- rebuilt blobs kept
+//
+// A blob that is rebuilt from its layer costs about as much CPU as compressing it once more (DF198: 10-40 MB/s on four cores),
+// and before DF220 that was paid for each request: the second pull of the same release, a resumed download that asks for the rest
+// by Range, and two clients at once each rebuilt it from its first byte. Now a host that keeps content seen before (-cache-mib)
+// also keeps what it rebuilt, under the same budget and the same eviction, as chunks/blobs/HEX: one rebuild for any number of
+// requests while the file stays, one at a time for each digest. The rebuild goes on when the client that asked for it leaves, so
+// that it asks again for what is kept. A file is read only once it is proven: by the rebuild that wrote it, or by its digest once
+// in this process if an earlier one wrote it; a whole answer from it is proven again on its way out as any other.
+
+var ociKeepRebuilt = true // false: as before DF220, each answer rebuilds (for comparisons in the lab)
+
+type ociFlight struct {
+	done chan struct{}
+	err  error
+}
+
+func (c *ociClient) keptPath(sum [32]byte) string {
+	return filepath.Join(c.cfg.Dir, "chunks", "blobs", hex.EncodeToString(sum[:]))
+}
+
+// keptOpen opens a kept blob of the size, proving it unless this process has; nil if there is none that is good.
+func (c *ociClient) keptOpen(sum [32]byte, size int64) *os.File {
+	path := c.keptPath(sum)
+	f, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	fi, err := f.Stat()
+	if err != nil || fi.Size() != size {
+		f.Close()
+		return nil
+	}
+	c.cacheMu.Lock()
+	proven := c.proven[sum] == fi.ModTime()
+	c.cacheMu.Unlock()
+	if !proven {
+		h := sha256.New()
+		if _, err := io.Copy(h, f); err != nil || [32]byte(h.Sum(nil)) != sum {
+			f.Close()
+			os.Remove(path)
+			return nil
+		}
+		c.cacheMu.Lock()
+		c.proven[sum] = fi.ModTime()
+		c.cacheMu.Unlock()
+	}
+	now := time.Now() // used now: the last to go
+	if os.Chtimes(path, now, now) == nil {
+		if fi, err := f.Stat(); err == nil {
+			c.cacheMu.Lock()
+			c.proven[sum] = fi.ModTime()
+			c.cacheMu.Unlock()
+		}
+	}
+	return f
+}
+
+// ociDetached passes bytes on until its writer fails, then only counts them: the rebuild that it serves goes on.
+type ociDetached struct {
+	w   io.Writer
+	err error
+}
+
+func (d *ociDetached) Write(p []byte) (int, error) {
+	if d.err == nil {
+		_, d.err = d.w.Write(p)
+	}
+	return len(p), nil
+}
+
+// writeKept answers from the kept blob, rebuilding it first if no other request is doing so.
+func (b *ociBlob) writeKept(ctx context.Context, off, end int64, w io.Writer) error {
+	c := b.c
+	for {
+		if f := c.keptOpen(b.sum, b.size); f != nil {
+			defer f.Close()
+			atomic.AddInt64(&c.stats.KeptBytes, end-off)
+			r := io.NewSectionReader(f, 0, b.size)
+			if off > 0 || end < b.size {
+				_, err := io.Copy(w, io.NewSectionReader(f, off, end-off))
+				return err
+			}
+			proof := &ociProof{w: w, h: sha256.New()}
+			if _, err := io.CopyBuffer(proof, r, make([]byte, 256<<10)); err != nil {
+				return err
+			}
+			return proof.finish(b.sum)
+		}
+		c.cacheMu.Lock()
+		fl := c.flights[b.sum]
+		mine := fl == nil
+		if mine {
+			fl = &ociFlight{done: make(chan struct{})}
+			c.flights[b.sum] = fl
+		}
+		c.cacheMu.Unlock()
+		if mine {
+			return b.rebuildKept(ctx, fl, off, end, w)
+		}
+		select {
+		case <-fl.done: // then what it kept, or, if it could not keep it, one more rebuild
+			if fl.err != nil {
+				return fl.err
+			}
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+}
+
+// rebuildKept rebuilds the blob into a file of the kept ones and to w at once, and ends the flight.
+func (b *ociBlob) rebuildKept(ctx context.Context, fl *ociFlight, off, end int64, w io.Writer) (err error) {
+	c := b.c
+	down := &ociDetached{w: &ociSkip{w: w, off: off, last: end}}
+	var tmp *os.File
+	defer func() {
+		if tmp != nil {
+			tmp.Close()
+			os.Remove(tmp.Name())
+		}
+		c.cacheMu.Lock()
+		delete(c.flights, b.sum)
+		fl.err = err
+		if down.err != nil && err == nil {
+			fl.err = nil // the blob is kept; only this answer failed
+		}
+		c.cacheMu.Unlock()
+		close(fl.done)
+		if err == nil {
+			err = down.err
+		}
+	}()
+	dir := filepath.Dir(c.keptPath(b.sum))
+	if err = os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	return proof.finish(b.sum)
+	if tmp, err = os.CreateTemp(dir, ".tmp-*"); err != nil { // not counted, nor evicted, until it is complete
+		return err
+	}
+	file := bufio.NewWriterSize(tmp, 1<<20)
+	proof := &ociProof{w: io.MultiWriter(file, down), h: sha256.New()}
+	// The last bytes go to the file first: the answer is complete only once the blob is kept.
+	err = b.rebuild(context.WithoutCancel(ctx), proof) // one that is begun is finished
+	if err == nil && [32]byte(proof.h.Sum(nil)) != b.sum {
+		err = fmt.Errorf("%w: the bytes do not have the digest %x", errRepMismatch, b.sum)
+	}
+	if err != nil {
+		return err
+	}
+	if _, err = file.Write(proof.held); err != nil {
+		return err
+	}
+	if err = cmp.Or(file.Flush(), tmp.Sync()); err != nil {
+		return err
+	}
+	fi, err := tmp.Stat()
+	if err != nil {
+		return err
+	}
+	if err = os.Rename(tmp.Name(), c.keptPath(b.sum)); err != nil {
+		return err
+	}
+	tmp.Close()
+	tmp = nil
+	c.cacheMu.Lock()
+	c.proven[b.sum] = fi.ModTime()
+	c.cacheMu.Unlock()
+	c.cacheAdd(b.size)
+	_, err = down.Write(proof.held)
+	return err
 }
 
 // ---- writing
@@ -274801,6 +275252,9 @@ func (st *ociStaged) drop() {
 
 // send stores chunks on the server, with ask only those it lacks.
 func (c *ociClient) send(ctx context.Context, src map[[32]byte]ociSrc, sums [][32]byte, ask bool) error {
+	if c.cfg.Owner != "" {
+		return c.sendOwned(ctx, src, sums, ask)
+	}
 	if ask {
 		descs := make([]syncChunkDescriptor, len(sums))
 		for i, sum := range sums {
@@ -274884,6 +275338,125 @@ func (c *ociClient) sendPart(ctx context.Context, src map[[32]byte]ociSrc, sums 
 		atomic.AddInt64(&c.stats.SentWire, nativeStreamWireBytes(records))
 	}
 	return err
+}
+
+// ---- below an owner's prefix
+
+const ociOwnedPart = 8 << 20 // bytes of chunks in one message
+
+// imagesCall sends one message of the images operation and reads the answer.
+func (c *ociClient) imagesCall(ctx context.Context, method string, q url.Values, m *ociSet) (*ociSet, error) {
+	q.Set("tree", c.cfg.Tree)
+	var body []byte
+	var head map[string]string
+	if m != nil {
+		body, head = m.encode(), map[string]string{"Content-Type": "application/octet-stream"}
+		atomic.AddInt64(&c.stats.MessageBytes, int64(len(body)))
+	}
+	resp, data, err := c.cfg.Peer.signAndDoLimit(ctx, method, zeros3ImagesPath+"?"+q.Encode(), body, head, ociMaxMessage)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, nativeError(resp, data)
+	}
+	return parseOCISet(data)
+}
+
+// sendOwned offers chunks of a registry that is an owner's and sends those the owner has not had, with their bytes.
+func (c *ociClient) sendOwned(ctx context.Context, src map[[32]byte]ociSrc, sums [][32]byte, ask bool) error {
+	sums = slices.Clone(sums)
+	slices.SortFunc(sums, func(a, b [32]byte) int {
+		x, y := src[a], src[b]
+		return cmp.Or(strings.Compare(x.path, y.path), cmp.Compare(x.spans[0].off, y.spans[0].off))
+	})
+	if ask {
+		var lack [][32]byte
+		for part := range slices.Chunk(sums, ociMaxPaths) {
+			m := &ociSet{}
+			for _, x := range part {
+				m.files = append(m.files, ociFile{path: hex.EncodeToString(x[:]), sum: x, size: src[x].n})
+			}
+			got, err := c.imagesCall(ctx, http.MethodPost, url.Values{"lacks": {"1"}}, m)
+			if err != nil {
+				return err
+			}
+			for _, f := range got.files {
+				if _, ok := src[f.sum]; !ok {
+					return errors.New("the server lacks a chunk that was not offered")
+				}
+				lack = append(lack, f.sum)
+			}
+		}
+		sums = lack
+	}
+	files := map[string]*os.File{}
+	defer func() {
+		for _, f := range files {
+			f.Close()
+		}
+	}()
+	for len(sums) > 0 {
+		m, n := &ociSet{}, int64(0)
+		for len(sums) > 0 && len(m.files) < ociMaxPaths && (n == 0 || n+src[sums[0]].n <= ociOwnedPart) {
+			x := src[sums[0]]
+			f := files[x.path]
+			if f == nil {
+				var err error
+				if f, err = os.Open(x.path); err != nil {
+					return err
+				}
+				files[x.path] = f
+			}
+			data, err := x.read(f)
+			if err != nil {
+				return err
+			}
+			m.files = append(m.files, ociFile{path: hex.EncodeToString(sums[0][:]), how: ociInline, sum: sums[0], size: x.n, data: data})
+			n += x.n
+			sums = sums[1:]
+		}
+		if _, err := c.imagesCall(ctx, http.MethodPost, url.Values{"upload": {"1"}}, m); err != nil {
+			return err
+		}
+		atomic.AddInt64(&c.stats.SentChunks, int64(len(m.files)))
+		atomic.AddInt64(&c.stats.SentBytes, n)
+		atomic.AddInt64(&c.stats.SentWire, n)
+	}
+	return nil
+}
+
+// fetchOwned reads chunks by their digests from a registry that is an owner's.
+func (c *ociClient) fetchOwned(ctx context.Context, gen uint64, want []chunkSum, put func(int, []byte) error) error {
+	for i := 0; i < len(want); {
+		q, j, n := url.Values{"generation": {fmt.Sprint(gen)}}, i, int64(0)
+		for ; j < len(want) && j-i < ociMaxPaths && (n == 0 || n+want[j].n <= ociOwnedPart); j++ {
+			q.Add("chunk", hex.EncodeToString(want[j].sum[:]))
+			n += want[j].n
+		}
+		got, err := c.imagesCall(ctx, http.MethodGet, q, nil)
+		if err != nil {
+			return err
+		}
+		if len(got.files) != j-i {
+			return errors.New("the server answered for other chunks")
+		}
+		for k := range got.files {
+			f, x := &got.files[k], want[i+k]
+			if f.how != ociInline {
+				return fmt.Errorf("%w: chunk %x", fs.ErrNotExist, x.sum)
+			}
+			if f.sum != x.sum || sha256.Sum256(f.data) != x.sum || int64(len(f.data)) != x.n {
+				return fmt.Errorf("%w: chunk %x", errRepMismatch, x.sum)
+			}
+			if err := put(i+k, f.data); err != nil {
+				return err
+			}
+			c.peer.wire.Add(int64(len(f.data)))
+		}
+		i = j
+	}
+	return nil
 }
 
 // change publishes one generation. edit gets the head's index and fills in the commit; it runs again if another client was faster.
@@ -274972,6 +275545,7 @@ const (
 	ociRefName     = "org.opencontainers.image.ref.name"
 	ociRepoName    = "io.zeros3.repository"
 	ociPushed      = "io.zeros3.pushed"
+	ociIndexOf     = "io.zeros3.index" // in a layout of one platform: the index that names the manifest
 	ociMaxManifest = 4 << 20
 	ociDerived     = "plain/" // prefix of the repositories whose manifests name uncompressed layers
 )
@@ -274979,6 +275553,8 @@ const (
 var (
 	ociNameRE = regexp.MustCompile(`^[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*(/[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*)*$`)
 	ociTagRE  = regexp.MustCompile(`^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}$`)
+	// a media type as RFC 6838 has it, which an artifact's type is
+	ociMediaTypeRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}$`)
 
 	errOCIManifest = errors.New("not a manifest that a registry can take")
 	errOCIUnknown  = errors.New("the registry has no such manifest")
@@ -274987,11 +275563,20 @@ var (
 )
 
 type ociDesc struct {
-	MediaType   string            `json:"mediaType,omitempty"`
-	Digest      string            `json:"digest"`
-	Size        int64             `json:"size"`
-	URLs        []string          `json:"urls,omitempty"`
-	Annotations map[string]string `json:"annotations,omitempty"`
+	MediaType    string            `json:"mediaType,omitempty"`
+	Digest       string            `json:"digest"`
+	Size         int64             `json:"size"`
+	URLs         []string          `json:"urls,omitempty"`
+	ArtifactType string            `json:"artifactType,omitempty"`
+	Platform     *ociPlatformDesc  `json:"platform,omitempty"`
+	Annotations  map[string]string `json:"annotations,omitempty"`
+}
+
+// ociPlatformDesc is the platform of a manifest that an index names.
+type ociPlatformDesc struct {
+	Architecture string `json:"architecture"`
+	OS           string `json:"os"`
+	Variant      string `json:"variant,omitempty"`
 }
 
 func ociDigest(sum [32]byte) string { return "sha256:" + hex.EncodeToString(sum[:]) }
@@ -275005,13 +275590,27 @@ func parseOCIDigest(s string) (sum [32]byte, ok bool) {
 	return sum, err == nil
 }
 
-// ociDoc is a manifest or an index.
+// ociDoc is a manifest or an index. Subject makes it a referrer of the manifest that subject names (OCI 1.1): a signature, an
+// SBOM or any other artifact about an image, found by the referrers API and kept as long as its subject is.
 type ociDoc struct {
-	body      []byte
-	mediaType string
-	Config    *ociDesc  `json:"config"`
-	Layers    []ociDesc `json:"layers"`
-	Manifests []ociDesc `json:"manifests"`
+	body         []byte
+	mediaType    string
+	Config       *ociDesc          `json:"config"`
+	Layers       []ociDesc         `json:"layers"`
+	Manifests    []ociDesc         `json:"manifests"`
+	Subject      *ociDesc          `json:"subject"`
+	ArtifactType string            `json:"artifactType"`
+	Annotations  map[string]string `json:"annotations"`
+}
+
+// referrer is the descriptor by which the referrers API names the document whose bytes it has: its artifact type is the
+// configuration's media type where the manifest states none.
+func (d *ociDoc) referrer(digest string) ociDesc {
+	x := ociDesc{MediaType: d.mediaType, Digest: digest, Size: int64(len(d.body)), ArtifactType: d.ArtifactType, Annotations: d.Annotations}
+	if x.ArtifactType == "" && d.Config != nil && !d.isIndex() {
+		x.ArtifactType = d.Config.MediaType
+	}
+	return x
 }
 
 func (d *ociDoc) isIndex() bool { return d.mediaType == ociIndexType || d.mediaType == ociListType }
@@ -275053,10 +275652,17 @@ func parseOCIDoc(body []byte, mediaType string) (*ociDoc, error) {
 	default:
 		return nil, errOCIManifest
 	}
-	for _, x := range append(d.blobs(), d.Manifests...) {
+	all := append(d.blobs(), d.Manifests...)
+	if d.Subject != nil {
+		all = append(all, *d.Subject)
+	}
+	for _, x := range all {
 		if _, ok := parseOCIDigest(x.Digest); !ok || x.Size < 0 {
 			return nil, errOCIManifest
 		}
+	}
+	if t := d.ArtifactType; t != "" && (d.mediaType == ociDockerType || d.mediaType == ociListType || !ociMediaTypeRE.MatchString(t)) {
+		return nil, errOCIManifest
 	}
 	return d, nil
 }
@@ -275410,16 +276016,131 @@ func (c *ociClient) remove(ctx context.Context, repo, ref string) (BuildCommit, 
 		}
 		below := ociClosure(docs, []string{digest})
 		ix.Entries = slices.DeleteFunc(ix.Entries, func(x ociDesc) bool { return x.repo() == repo && x.tag() == "" && below[x.Digest] })
+		return c.orphans(ctx, ix, repo, below)
+	})
+}
+
+// orphans drops the referrers without a tag whose subject went, those of them in turn, and so on: a signature of an image that is
+// gone says nothing about anything that is there. A referrer of a manifest that never came stays, as the referrers API wants it.
+func (c *ociClient) orphans(ctx context.Context, ix *ociIndex, repo string, gone map[string]bool) error {
+	for {
+		var roots []string
+		for i := range ix.Entries {
+			if ix.Entries[i].repo() == repo {
+				roots = append(roots, ix.Entries[i].Digest)
+			}
+		}
+		docs, err := c.manifests(ctx, ix.gen, roots)
+		if err != nil {
+			return err
+		}
+		live := ociClosure(docs, roots)
+		var drop []string
+		for i := range ix.Entries {
+			e := &ix.Entries[i]
+			// a subject that another manifest still needs keeps its referrers
+			if doc := docs[e.Digest]; e.repo() == repo && e.tag() == "" && doc != nil && doc.Subject != nil && gone[doc.Subject.Digest] && !live[doc.Subject.Digest] {
+				drop = append(drop, e.Digest)
+			}
+		}
+		if len(drop) == 0 {
+			return nil
+		}
+		for _, d := range drop {
+			maps.Copy(gone, ociClosure(docs, []string{d}))
+		}
+		ix.Entries = slices.DeleteFunc(ix.Entries, func(x ociDesc) bool { return x.repo() == repo && x.tag() == "" && slices.Contains(drop, x.Digest) })
+	}
+}
+
+// prune drops every manifest that no tag leads to, except referrers of what stays: those stay as long as their subject does.
+func (c *ociClient) prune(ctx context.Context) (BuildCommit, error) {
+	return c.drop(ctx, func(ix *ociIndex) error {
+		var all []string
+		for i := range ix.Entries {
+			all = append(all, ix.Entries[i].Digest)
+		}
+		docs, err := c.manifests(ctx, ix.gen, all)
+		if err != nil {
+			return err
+		}
+		keep := ociKept(ix, docs, func(e *ociDesc) bool { return e.tag() != "" })
+		var out []ociDesc
+		for i := range ix.Entries {
+			if keep[i] {
+				out = append(out, ix.Entries[i])
+			}
+		}
+		ix.Entries = out
 		return nil
 	})
 }
 
-// prune drops every manifest that no tag leads to.
-func (c *ociClient) prune(ctx context.Context) (BuildCommit, error) {
-	return c.drop(ctx, func(ix *ociIndex) error {
-		ix.Entries = slices.DeleteFunc(ix.Entries, func(x ociDesc) bool { return x.tag() == "" })
+// ociKept returns which entries of an index stay: those that live says do, and, again and again, the referrers of manifests that
+// the staying entries of their repository need.
+func ociKept(ix *ociIndex, docs map[string]*ociDoc, live func(e *ociDesc) bool) map[int]bool {
+	keep := map[int]bool{}
+	for i := range ix.Entries {
+		keep[i] = live(&ix.Entries[i])
+	}
+	for changed := true; changed; {
+		changed = false
+		need := map[string]map[string]bool{} // by repository
+		for repo := range ociRepos(ix) {
+			var roots []string
+			for i := range ix.Entries {
+				if keep[i] && ix.Entries[i].repo() == repo {
+					roots = append(roots, ix.Entries[i].Digest)
+				}
+			}
+			need[repo] = ociClosure(docs, roots)
+		}
+		for i := range ix.Entries {
+			e := &ix.Entries[i]
+			if doc := docs[e.Digest]; !keep[i] && doc != nil && doc.Subject != nil && need[e.repo()][doc.Subject.Digest] {
+				keep[i], changed = true, true
+			}
+		}
+	}
+	return keep
+}
+
+func ociRepos(ix *ociIndex) map[string]bool {
+	out := map[string]bool{}
+	for i := range ix.Entries {
+		out[ix.Entries[i].repo()] = true
+	}
+	return out
+}
+
+// referrers lists the manifests of a repository whose subject is digest, of one artifact type if it is not empty.
+func (c *ociClient) referrers(ctx context.Context, repo, digest, artifactType string) (out []ociDesc, err error) {
+	err = ociSteady(ctx, func() error {
+		out = nil
+		ix, err := c.index(ctx, 0)
+		if err != nil {
+			return err
+		}
+		var roots []string
+		for i := range ix.Entries {
+			if ix.Entries[i].repo() == repo {
+				roots = append(roots, ix.Entries[i].Digest)
+			}
+		}
+		docs, err := c.manifests(ctx, ix.gen, roots)
+		if err != nil {
+			return err
+		}
+		for _, d := range slices.Sorted(maps.Keys(docs)) {
+			if doc := docs[d]; doc.Subject != nil && doc.Subject.Digest == digest {
+				if x := doc.referrer(d); artifactType == "" || x.ArtifactType == artifactType {
+					out = append(out, x)
+				}
+			}
+		}
 		return nil
 	})
+	return out, err
 }
 
 // drop takes names away, and every file that no other manifest needs.
@@ -275674,6 +276395,7 @@ func (c *ociClient) manifestNow(ctx context.Context, repo, ref string) (*ociDoc,
 type ociServer struct {
 	c        *ociClient
 	ReadOnly bool
+	Auth     bool   // ask clients for the credential that the registry signs with (HTTP Basic: access key ID, secret key)
 	dir      string // uploads
 	mu       sync.Mutex
 	uploads  map[string]*ociUpload
@@ -275755,6 +276477,11 @@ func (s *ociServer) fail(w http.ResponseWriter, err error) {
 
 func (s *ociServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Docker-Distribution-Api-Version", "registry/2.0")
+	if s.Auth && !s.admitted(r) {
+		w.Header().Set("WWW-Authenticate", `Basic realm="zeros3", charset="UTF-8"`)
+		ociFail(w, http.StatusUnauthorized, "UNAUTHORIZED", "authentication required: the ZeroS3 access key ID and secret key")
+		return
+	}
 	rest, ok := strings.CutPrefix(r.URL.Path, "/v2/")
 	get := r.Method == http.MethodGet || r.Method == http.MethodHead
 	if !ok || !get && s.ReadOnly {
@@ -275782,7 +276509,7 @@ func (s *ociServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		repo, kind, arg = rest[:i], "uploads", strings.TrimPrefix(strings.TrimPrefix(rest[i:], "/blobs/uploads"), "/")
 	} else if i := strings.LastIndexByte(rest, '/'); i > 0 {
 		arg = rest[i+1:]
-		for _, k := range []string{"manifests", "blobs"} {
+		for _, k := range []string{"manifests", "blobs", "referrers"} {
 			if name, ok := strings.CutSuffix(rest[:i], "/"+k); ok {
 				repo, kind = name, k
 			}
@@ -275807,11 +276534,26 @@ func (s *ociServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.manifest(w, r, repo, arg)
 	case kind == "blobs" && get:
 		s.blob(w, r, repo, arg)
+	case kind == "referrers" && get:
+		s.referrers(w, r, repo, arg)
 	case kind == "uploads" && !s.ReadOnly:
 		s.upload(w, r, repo, arg)
 	default:
 		ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "no such operation")
 	}
+}
+
+// admitted checks a request's HTTP Basic credential against the one the registry signs with, the server's own: docker login,
+// oras, crane, skopeo and containerd send it as they would to any registry. The digests are compared, in constant time.
+func (s *ociServer) admitted(r *http.Request) bool {
+	user, pass, ok := r.BasicAuth()
+	want := s.c.cfg.Peer.Creds
+	if !ok || want.AccessKeyID == "" {
+		return false
+	}
+	a, b := sha256.Sum256([]byte(user)), sha256.Sum256([]byte(want.AccessKeyID))
+	x, y := sha256.Sum256([]byte(pass)), sha256.Sum256([]byte(want.SecretAccessKey))
+	return subtle.ConstantTimeCompare(a[:], b[:])&subtle.ConstantTimeCompare(x[:], y[:]) == 1
 }
 
 // list answers with a page of the tags of a repository, or without one of the repositories.
@@ -275893,6 +276635,9 @@ func (s *ociServer) manifest(w http.ResponseWriter, r *http.Request, repo, ref s
 		}
 		w.Header().Set("Location", "/v2/"+repo+"/manifests/"+digest)
 		w.Header().Set("Docker-Content-Digest", digest)
+		if doc, err := parseOCIDoc(body, r.Header.Get("Content-Type")); err == nil && doc.Subject != nil {
+			w.Header().Set("OCI-Subject", doc.Subject.Digest) // the referrers API knows of it
+		}
 		w.WriteHeader(http.StatusCreated)
 	case http.MethodDelete:
 		if _, err := s.c.remove(r.Context(), repo, ref); err != nil {
@@ -275902,6 +276647,40 @@ func (s *ociServer) manifest(w http.ResponseWriter, r *http.Request, repo, ref s
 		w.WriteHeader(http.StatusAccepted)
 	default:
 		ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "no such operation")
+	}
+}
+
+// referrers answers the referrers API (OCI distribution 1.1): an index of the manifests whose subject the digest names. It is never
+// absent; a repository or a subject that is not there has none. Below plain/ the manifests are those of the repository itself: a
+// derived manifest has a digest of its own, and nothing refers to it.
+func (s *ociServer) referrers(w http.ResponseWriter, r *http.Request, repo, digest string) {
+	if _, ok := parseOCIDigest(digest); !ok {
+		ociFail(w, http.StatusBadRequest, "DIGEST_INVALID", "not a sha256 digest")
+		return
+	}
+	at := r.URL.Query().Get("artifactType")
+	if at != "" && !ociMediaTypeRE.MatchString(at) {
+		ociFail(w, http.StatusBadRequest, "UNSUPPORTED", "artifactType is no media type")
+		return
+	}
+	l, err := s.c.referrers(r.Context(), strings.TrimPrefix(repo, ociDerived), digest, at)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	body, _ := json.Marshal(struct {
+		SchemaVersion int       `json:"schemaVersion"`
+		MediaType     string    `json:"mediaType"`
+		Manifests     []ociDesc `json:"manifests"`
+	}{2, ociIndexType, append([]ociDesc{}, l...)})
+	h := w.Header()
+	if at != "" {
+		h.Set("OCI-Filters-Applied", "artifactType")
+	}
+	h.Set("Content-Type", ociIndexType)
+	h.Set("Content-Length", strconv.Itoa(len(body)))
+	if r.Method == http.MethodGet {
+		w.Write(body)
 	}
 }
 
@@ -276165,7 +276944,7 @@ func (c *ociClient) readerAt(ctx context.Context, f *ociFile) (*ociReaderAt, err
 			want, which = append(want, f.chunks[k]), append(which, k)
 		}
 	}
-	got, err := c.load(ctx, want)
+	got, err := c.load(ctx, f.gen, want)
 	if err != nil {
 		return nil, err
 	}
@@ -276198,7 +276977,7 @@ func (r *ociReaderAt) ReadAt(b []byte, off int64) (n int, err error) {
 				return 1, nil
 			}
 			if data == nil {
-				got, err := r.c.load(r.ctx, []chunkSum{r.f.chunks[p.chunk]})
+				got, err := r.c.load(r.ctx, r.f.gen, []chunkSum{r.f.chunks[p.chunk]})
 				if err != nil {
 					return n, err
 				}
@@ -276382,6 +277161,7 @@ func (c *ociClient) pushLayout(ctx context.Context, dir, repo, tag string) (out 
 	file := func(d ociDesc) string {
 		return filepath.Join(dir, filepath.FromSlash(ociPathOf(ociBlobDir, d.Digest)))
 	}
+	pushed := map[string]bool{}
 	var put func(d ociDesc, ref string) error
 	put = func(d ociDesc, ref string) error {
 		if _, ok := parseOCIDigest(d.Digest); !ok {
@@ -276435,6 +277215,7 @@ func (c *ociClient) pushLayout(ctx context.Context, dir, repo, tag string) (out 
 			}
 		}
 		_, _, err = c.putManifest(ctx, repo, ref, d.MediaType, body)
+		pushed[d.Digest] = err == nil
 		return err
 	}
 	for _, t := range slices.Sorted(maps.Keys(todo)) {
@@ -276443,11 +277224,77 @@ func (c *ociClient) pushLayout(ctx context.Context, dir, repo, tag string) (out 
 		}
 		out = append(out, repo+":"+t+"@"+todo[t].Digest)
 	}
+	// Then the entries without a tag that refer to what is pushed or was in the repository before, and those that refer to them.
+	for changed := true; changed; {
+		changed = false
+		for _, d := range ix.Manifests {
+			if d.tag() != "" || pushed[d.Digest] {
+				continue
+			}
+			body, err := os.ReadFile(file(d))
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			} else if err != nil {
+				return out, err
+			}
+			doc, err := parseOCIDoc(body, d.MediaType)
+			if err != nil || doc.Subject == nil {
+				continue // not a referrer: a layout's entry without a name says nothing more
+			}
+			if !pushed[doc.Subject.Digest] {
+				if _, _, err := c.manifest(ctx, repo, doc.Subject.Digest); errors.Is(err, errOCIUnknown) {
+					continue
+				} else if err != nil {
+					return out, err
+				}
+			}
+			if err := put(d, d.Digest); err != nil {
+				return out, err
+			}
+			changed = true
+			out = append(out, repo+"@"+d.Digest)
+		}
+	}
 	return out, nil
 }
 
+// ociPull says what of an image a pull writes. With a platform, an index brings only the manifests of that platform, and the layout
+// names that manifest; the index stays, byte for byte, beside it, and what it names otherwise is left out and said to be. With
+// referrers, the manifests whose subject is one that is written come too, theirs as well, as entries of the layout's index.json
+// without a tag, as oras does it.
+type ociPull struct {
+	platform  *ociPlatformDesc
+	referrers bool
+	left      []ociDesc // manifests of an index that another platform has
+	named     []ociDesc // entries of the layout's index.json
+}
+
+// parseOCIPlatform reads OS/ARCH[/VARIANT].
+func parseOCIPlatform(s string) (*ociPlatformDesc, error) {
+	f := strings.Split(s, "/")
+	if len(f) < 2 || len(f) > 3 || slices.Contains(f, "") {
+		return nil, fmt.Errorf("%q is no platform: OS/ARCH[/VARIANT]", s)
+	}
+	p := &ociPlatformDesc{OS: f[0], Architecture: f[1]}
+	if len(f) == 3 {
+		p.Variant = f[2]
+	}
+	return p, nil
+}
+
+// matches tells whether an index's descriptor is of the platform; an index below an index has none, and is gone into.
+func (p *ociPlatformDesc) matches(d *ociDesc) bool {
+	if d.Platform == nil {
+		return d.MediaType == ociIndexType || d.MediaType == ociListType
+	}
+	return d.Platform.OS == p.OS && d.Platform.Architecture == p.Architecture && (p.Variant == "" || d.Platform.Variant == p.Variant)
+}
+
 // pullLayout writes an image as an OCI image layout. Every blob is proven before it has its name.
-func (c *ociClient) pullLayout(ctx context.Context, repo, ref, dir string) (digest string, err error) {
+func (c *ociClient) pullLayout(ctx context.Context, repo, ref, dir string, opt *ociPull) (digest string, err error) {
+	if opt == nil {
+		opt = &ociPull{}
+	}
 	doc, digest, err := c.manifest(ctx, repo, ref)
 	if err != nil {
 		return "", err
@@ -276475,24 +277322,74 @@ func (c *ociClient) pullLayout(ctx context.Context, repo, ref, dir string) (dige
 		return func(w io.Writer) error { _, err := w.Write(b); return err }
 	}
 	var want []ociDesc
-	var walk func(doc *ociDoc, digest string) error
-	walk = func(doc *ociDoc, digest string) error {
+	written := map[string]bool{}
+	var order []string // manifests, in the order they were written
+	entry := ociDesc{MediaType: doc.mediaType, Digest: digest, Size: int64(len(doc.body))}
+	var walk func(doc *ociDoc, digest string, filter bool) error
+	walk = func(doc *ociDoc, digest string, filter bool) error {
+		if written[digest] {
+			return nil
+		}
+		written[digest] = true
 		for _, m := range doc.Manifests {
+			if filter && opt.platform != nil && !opt.platform.matches(&m) {
+				opt.left = append(opt.left, m)
+				continue
+			}
 			sub, d, err := c.manifest(ctx, repo, m.Digest)
 			if errors.Is(err, errOCIUnknown) {
 				continue
 			} else if err == nil {
-				err = walk(sub, d)
+				if filter && opt.platform != nil && m.Platform != nil {
+					if entry.Platform != nil {
+						return fmt.Errorf("%s has more than one manifest of the platform", ref)
+					}
+					entry = ociDesc{MediaType: sub.mediaType, Digest: d, Size: int64(len(sub.body)), Platform: m.Platform}
+				}
+				err = walk(sub, d, filter)
 			}
 			if err != nil {
 				return err
 			}
 		}
 		want = append(want, doc.blobs()...)
+		order = append(order, digest)
 		return place(file(digest), small(doc.body))
 	}
-	if err := walk(doc, digest); err != nil {
+	if err := walk(doc, digest, true); err != nil {
 		return "", err
+	}
+	if opt.platform != nil && doc.isIndex() {
+		if entry.Platform == nil {
+			return "", fmt.Errorf("%w: %s has no manifest of %s/%s", errOCIUnknown, ref, opt.platform.OS, opt.platform.Architecture)
+		}
+		entry.Annotations = map[string]string{ociIndexOf: digest}
+	}
+	if !strings.Contains(ref, ":") {
+		if entry.Annotations == nil {
+			entry.Annotations = map[string]string{}
+		}
+		entry.Annotations[ociRefName] = ref
+	}
+	opt.named = []ociDesc{entry}
+	for i := 0; opt.referrers && i < len(order); i++ { // order grows as referrers come
+		l, err := c.referrers(ctx, strings.TrimPrefix(repo, ociDerived), order[i], "")
+		if err != nil {
+			return "", err
+		}
+		for _, x := range l {
+			if written[x.Digest] {
+				continue
+			}
+			sub, d, err := c.manifest(ctx, strings.TrimPrefix(repo, ociDerived), x.Digest)
+			if err != nil {
+				return "", err
+			}
+			if err := walk(sub, d, false); err != nil {
+				return "", err
+			}
+			opt.named = append(opt.named, x)
+		}
 	}
 	slices.SortFunc(want, func(a, b ociDesc) int { return strings.Compare(a.Digest, b.Digest) })
 	want = slices.CompactFunc(want, func(a, b ociDesc) bool { return a.Digest == b.Digest })
@@ -276524,15 +277421,107 @@ func (c *ociClient) pullLayout(ctx context.Context, repo, ref, dir string) (dige
 	if err := errors.Join(errs...); err != nil {
 		return "", err
 	}
-	entry := ociDesc{MediaType: doc.mediaType, Digest: digest, Size: int64(len(doc.body))}
-	if !strings.Contains(ref, ":") {
-		entry.Annotations = map[string]string{ociRefName: ref}
-	}
-	ix := ociIndex{Entries: []ociDesc{entry}}
+	ix := ociIndex{Entries: opt.named}
 	if err := os.WriteFile(filepath.Join(dir, "oci-layout"), []byte(`{"imageLayoutVersion":"1.0.0"}`), 0o644); err != nil {
 		return "", err
 	}
-	return digest, os.WriteFile(filepath.Join(dir, "index.json"), ix.encode(), 0o644)
+	return entry.Digest, os.WriteFile(filepath.Join(dir, "index.json"), ix.encode(), 0o644)
+}
+
+// ociGraphNode is one line of `oci graph`: a manifest, a blob or a referrer, with how the registry holds a blob.
+type ociGraphNode struct {
+	Depth        int    `json:"depth"`
+	Role         string `json:"role"` // index, manifest, config, layer, blob; referrer before a referrer's own role
+	Digest       string `json:"digest"`
+	Size         int64  `json:"size"`
+	MediaType    string `json:"mediaType,omitempty"`
+	ArtifactType string `json:"artifactType,omitempty"`
+	Platform     string `json:"platform,omitempty"`
+	Held         string `json:"held,omitempty"` // of a blob: blob, recipe (rebuilt from its layer), blob+recipe, foreign, absent
+}
+
+// graph walks the graph of a name: an index, its manifests, their blobs, and the referrers of each manifest, theirs too, depth first.
+func (c *ociClient) graph(ctx context.Context, repo, ref string) (out []ociGraphNode, err error) {
+	doc, digest, err := c.manifest(ctx, repo, ref)
+	if err != nil {
+		return nil, err
+	}
+	ix, release, err := c.pinned(ctx, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	name := strings.TrimPrefix(repo, ociDerived)
+	seen := map[string]bool{}
+	var blobs []int
+	var walk func(doc *ociDoc, digest string, depth int, role string, plat *ociPlatformDesc) error
+	walk = func(doc *ociDoc, digest string, depth int, role string, plat *ociPlatformDesc) error {
+		n := ociGraphNode{Depth: depth, Role: role + "manifest", Digest: digest, Size: int64(len(doc.body)), MediaType: doc.mediaType, ArtifactType: doc.referrer(digest).ArtifactType}
+		if doc.isIndex() {
+			n.Role = role + "index"
+		}
+		if plat != nil {
+			n.Platform = strings.TrimSuffix(plat.OS+"/"+plat.Architecture+"/"+plat.Variant, "/")
+		}
+		out = append(out, n)
+		if seen[digest] {
+			return nil // reached twice: once is enough
+		}
+		seen[digest] = true
+		for _, m := range doc.Manifests {
+			sub, d, err := c.manifest(ctx, repo, m.Digest)
+			if errors.Is(err, errOCIUnknown) {
+				out = append(out, ociGraphNode{Depth: depth + 1, Role: "manifest", Digest: m.Digest, Size: m.Size, MediaType: m.MediaType, Held: "absent"})
+				continue
+			} else if err != nil {
+				return err
+			}
+			if err := walk(sub, d, depth+1, "", m.Platform); err != nil {
+				return err
+			}
+		}
+		for i, b := range doc.blobs() {
+			r := "layer"
+			if i == 0 && doc.Config != nil {
+				r = "config"
+			}
+			blobs = append(blobs, len(out))
+			out = append(out, ociGraphNode{Depth: depth + 1, Role: r, Digest: b.Digest, Size: b.Size, MediaType: b.MediaType})
+		}
+		l, err := c.referrers(ctx, name, digest, "")
+		if err != nil {
+			return err
+		}
+		for _, x := range l {
+			sub, d, err := c.manifest(ctx, name, x.Digest)
+			if err != nil {
+				return err
+			}
+			if err := walk(sub, d, depth+1, "referrer ", nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk(doc, digest, 0, "", nil); err != nil {
+		return nil, err
+	}
+	var paths []string
+	for _, i := range blobs {
+		paths = append(paths, ociPathOf(ociBlobDir, out[i].Digest), ociPathOf(ociReplayDir, out[i].Digest))
+	}
+	had, err := c.get(ctx, ix.gen, "", 1, paths...)
+	if err != nil {
+		return nil, err
+	}
+	for k, i := range blobs {
+		raw, recipe := had.files[2*k].how != ociAbsent, had.files[2*k+1].how != ociAbsent
+		out[i].Held = map[[2]bool]string{{true, false}: "blob", {false, true}: "recipe", {true, true}: "blob+recipe", {false, false}: "absent"}[[2]bool{raw, recipe}]
+		if !raw && !recipe && (&ociDesc{MediaType: out[i].MediaType}).foreign() {
+			out[i].Held = "foreign"
+		}
+	}
+	return out, nil
 }
 
 // ImageVerifyResult is what `oci verify` found.
@@ -276583,6 +277572,7 @@ func (c *ociClient) verify(ctx context.Context, gen uint64) (res ImageVerifyResu
 		rebuilt := false
 		if err == nil {
 			defer b.close()
+			b.fresh = true // a blob this host kept proves nothing about the recipe
 			err = b.write(ctx, 0, b.size, io.Discard)
 			rebuilt = b.replay != nil
 		}
@@ -276590,7 +277580,7 @@ func (c *ociClient) verify(ctx context.Context, gen uint64) (res ImageVerifyResu
 			if set, e := c.get(ctx, ix.gen, "", 0, ociPathOf(ociReplayDir, todo[i])); e != nil {
 				err = e
 			} else if set.files[0].how != ociAbsent {
-				r := ociBlob{c: c, sum: sum, size: b.size}
+				r := ociBlob{c: c, sum: sum, size: b.size, fresh: true}
 				if r.replay, r.layer, err = c.recipe(ctx, ix.gen, &set.files[0]); err == nil {
 					err = r.write(ctx, 0, r.size, io.Discard)
 					rebuilt = true
@@ -276627,6 +277617,7 @@ every blob exactly as it was pushed.
   settle -tree ID           convert the layers of earlier pushes that still are as they came (serve does so by itself)
   rm    -tree ID NAME:TAG|NAME@DIGEST...  drop images and what only they need
   prune -tree ID            drop every manifest that no tag leads to, as those that had a tag before it moved on
+  graph -tree ID NAME[:TAG|@DIGEST]     the graph of an image: manifests, blobs and how each is held, and referrers, as JSON lines
   verify -tree ID           rebuild every blob and compare it with its digest
 serve has no users: it belongs on a loopback address, or behind a proxy that has them.
 `
@@ -276650,7 +277641,7 @@ func ociRef(s string) (repo, ref string, err error) {
 }
 
 func runOCI(args []string) {
-	if len(args) == 0 || !slices.Contains([]string{"create", "serve", "push", "pull", "ls", "cat", "settle", "rm", "prune", "verify"}, args[0]) {
+	if len(args) == 0 || !slices.Contains([]string{"create", "serve", "push", "pull", "ls", "cat", "graph", "settle", "rm", "prune", "verify"}, args[0]) {
 		fmt.Fprint(os.Stderr, ociUsage)
 		os.Exit(2)
 	}
@@ -276662,8 +277653,8 @@ func runOCI(args []string) {
 	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
 	cfg := ociConfig{Log: os.Stderr, Mbit: -1}
 	var gen uint64
-	var listen string
-	var readOnly, public, verbose bool
+	var so ociServe
+	var verbose bool
 	cacheMiB := 0
 	if cmd != "create" {
 		f.StringVar(&cfg.Tree, "tree", "", "the registry: ID of its file tree")
@@ -276671,6 +277662,7 @@ func runOCI(args []string) {
 		f.IntVar(&cfg.Mbit, "wire-link-mbit", -1, "rate of the link to the server, which decides whether content is compressed on it (-1: measure; 0: never)")
 		f.BoolVar(&verbose, "v", false, "report what was moved on standard error")
 	}
+	f.StringVar(&cfg.Owner, "owner", "", "the owner (name or ID) whose registry it is: requests go below its prefix, and create makes the tree its own")
 	switch cmd {
 	case "serve", "pull", "ls", "cat":
 		f.IntVar(&cacheMiB, "cache-mib", 2048, "content of images kept in -dir for later pulls (0: none)")
@@ -276685,10 +277677,19 @@ func runOCI(args []string) {
 	if cmd == "push" {
 		f.BoolVar(&cfg.Settle, "settle", true, "convert the layers before the command ends; if not, serve or settle does it later")
 	}
+	var platform string
+	var referrers bool
+	if cmd == "pull" {
+		f.StringVar(&platform, "platform", "", "OS/ARCH[/VARIANT]: of an index only the manifest of this platform, which the layout names; the index stays beside it")
+		f.BoolVar(&referrers, "referrers", false, "also the manifests that refer to those pulled (signatures, SBOMs and other artifacts), and theirs")
+	}
 	if cmd == "serve" {
-		f.StringVar(&listen, "listen", "127.0.0.1:5000", "address of the registry")
-		f.BoolVar(&readOnly, "readonly", false, "refuse pushes and deletions")
-		f.BoolVar(&public, "public", false, "allow an address that is not loopback: whoever reaches it can read, and without -readonly write")
+		f.StringVar(&so.listen, "listen", "127.0.0.1:5000", "address of the registry")
+		f.BoolVar(&so.readOnly, "readonly", false, "refuse pushes and deletions")
+		f.BoolVar(&so.public, "public", false, "allow an address that is not loopback without -auth and TLS: whoever reaches it can read, and without -readonly write")
+		f.BoolVar(&so.auth, "auth", false, "ask clients for the credential the registry uses (HTTP Basic, as docker login: the access key ID as user, the secret key as password)")
+		f.StringVar(&so.cert, "tls-cert", "", "TLS certificate file (PEM), as for zeros3 serve; requires -tls-key. Neither: plain HTTP")
+		f.StringVar(&so.key, "tls-key", "", "TLS private key file (PEM); requires -tls-cert")
 	}
 	f.Parse(args[1:])
 	applyCredentialEnvFallback(f, accessKey, secretKey, region)
@@ -276705,6 +277706,8 @@ func runOCI(args []string) {
 		ok = n == 0
 	case "push", "pull":
 		ok = n == 2
+	case "graph":
+		ok = n == 1
 	case "ls":
 		ok = n <= 2
 	case "cat":
@@ -276716,7 +277719,14 @@ func runOCI(args []string) {
 		fmt.Fprint(os.Stderr, ociUsage)
 		os.Exit(2)
 	}
+	if msg := tlsPairError("oci serve", so.cert, so.key); msg != "" {
+		fmt.Fprintln(os.Stderr, msg)
+		os.Exit(2)
+	}
 	if cmd == "create" {
+		if cfg.Owner != "" {
+			cfg.Peer.Endpoint = strings.TrimSuffix(cfg.Peer.Endpoint, "/") + zeros3OwnerPrefix + url.PathEscape(cfg.Owner)
+		}
 		resp, data, err := cfg.Peer.signAndDo(ctx, http.MethodPost, zeros3ImagesPath+"?create=1", nil, nil)
 		if err == nil && resp.StatusCode != http.StatusOK {
 			err = nativeError(resp, data)
@@ -276743,8 +277753,14 @@ func runOCI(args []string) {
 	if err != nil {
 		fail(err)
 	}
+	c.pull.referrers = referrers
+	if platform != "" {
+		if c.pull.platform, err = parseOCIPlatform(platform); err != nil {
+			fail(err)
+		}
+	}
 	if cmd == "serve" {
-		err = c.serve(ctx, listen, readOnly, public)
+		err = c.serve(ctx, so)
 	} else {
 		err = c.command(ctx, cmd, f.Args(), gen, os.Stdout)
 	}
@@ -276757,43 +277773,58 @@ func runOCI(args []string) {
 	}
 }
 
-func (c *ociClient) serve(ctx context.Context, listen string, readOnly, public bool) error {
-	host, _, err := net.SplitHostPort(listen)
+// ociServe is how `oci serve` listens: the address, and as `zeros3 serve` has them, a certificate and its key for TLS.
+type ociServe struct {
+	listen           string
+	readOnly, public bool
+	auth             bool
+	cert, key        string
+}
+
+func (c *ociClient) serve(ctx context.Context, o ociServe) error {
+	host, _, err := net.SplitHostPort(o.listen)
 	if err != nil {
 		return err
 	}
-	if ip := net.ParseIP(host); !public && host != "localhost" && (ip == nil || !ip.IsLoopback()) {
-		return fmt.Errorf("%s can be reached from elsewhere and a registry has no users; -public allows it", listen)
+	if ip := net.ParseIP(host); !o.public && host != "localhost" && (ip == nil || !ip.IsLoopback()) && !(o.auth && o.cert != "") {
+		return fmt.Errorf("%s can be reached from elsewhere: a registry there needs -auth and TLS (-tls-cert, -tls-key), or -public", o.listen)
 	}
-	s, err := newOCIServer(c, readOnly)
-	if err != nil {
-		return err
-	}
-	defer s.Close()
 	if _, err := c.index(ctx, 0); err != nil {
 		return err
 	}
-	l, err := net.Listen("tcp", listen)
+	l, err := net.Listen("tcp", o.listen)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "zeros3 oci: registry on %s\n", l.Addr())
+	fmt.Fprintf(os.Stderr, "zeros3 oci: registry on %s (tls=%v, auth=%v)\n", l.Addr(), o.cert != "", o.auth)
+	return c.serveOn(ctx, l, o)
+}
+
+// serveOn serves the registry on a listener until ctx ends.
+func (c *ociClient) serveOn(ctx context.Context, l net.Listener, o ociServe) error {
+	s, err := newOCIServer(c, o.readOnly)
+	if err != nil {
+		l.Close()
+		return err
+	}
+	s.Auth = o.auth
+	defer s.Close()
 	var settling sync.WaitGroup
 	defer settling.Wait()
-	if ctx, cancel := context.WithCancel(ctx); !readOnly {
+	if ctx, cancel := context.WithCancel(ctx); !o.readOnly {
 		defer cancel()
 		settling.Go(func() { s.settle(ctx) })
 	} else {
 		cancel()
 	}
-	srv := &http.Server{Handler: s, ReadHeaderTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
+	srv := newHardenedHTTPServer(o.listen, s) // the engine's bounds on headers and idle connections
 	go func() {
 		<-ctx.Done()
 		end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		srv.Shutdown(end)
 	}()
-	if err := srv.Serve(l); !errors.Is(err, http.ErrServerClosed) {
+	if err := serveListener(srv, l, o.cert, o.key); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil
@@ -276825,9 +277856,17 @@ func (c *ociClient) command(ctx context.Context, cmd string, args []string, gen 
 		if err != nil {
 			return err
 		}
-		digest, err := c.pullLayout(ctx, repo, ref, args[1])
+		opt := c.pull // a copy
+		digest, err := c.pullLayout(ctx, repo, ref, args[1], &opt)
 		if err == nil {
 			fmt.Fprintln(out, digest)
+			for _, x := range opt.named[1:] {
+				fmt.Fprintf(out, "referrer\t%s\t%s\n", x.Digest, x.ArtifactType)
+			}
+			for _, x := range opt.left {
+				p := cmp.Or(x.Platform, &ociPlatformDesc{})
+				fmt.Fprintf(out, "left out\t%s\t%s\n", x.Digest, strings.TrimSuffix(p.OS+"/"+p.Architecture+"/"+p.Variant, "/"))
+			}
 		}
 		return err
 	case "settle":
@@ -276855,6 +277894,17 @@ func (c *ociClient) command(ctx context.Context, cmd string, args []string, gen 
 		return nil
 	case "prune":
 		_, err := c.prune(ctx)
+		return err
+	case "graph":
+		repo, ref, err := ociRef(args[0])
+		if err != nil {
+			return err
+		}
+		l, err := c.graph(ctx, repo, ref)
+		for _, n := range l {
+			b, _ := json.Marshal(n)
+			fmt.Fprintf(out, "%s\n", b)
+		}
 		return err
 	case "verify":
 		res, err := c.verify(ctx, gen)

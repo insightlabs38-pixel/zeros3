@@ -1,0 +1,83 @@
+# DF220 standard clients, engine 4c6aacc2c + working tree (zeros3.go as committed in the READY candidate). code/clients.sh; exit lines show tail's status, failures read from the output. The first oras push fails without a login; docker used the same client config, which oras had logged in.
+## TLS and -auth, owner team
+$ oras push 127.0.0.1:5145/team/app:v1 a.txt
+Error: basic credential not found
+Please check whether the registry credential stored in the authentication file at "/tmp/df220-clients/docker/config.json" is correct
+  -> exit 0
+$ oras push 127.0.0.1:5145/team/app:v1 a.txt
+Pushed [registry] 127.0.0.1:5145/team/app:v1
+ArtifactType: application/vnd.unknown.artifact.v1
+Digest: sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+  -> exit 0
+$ oras attach --artifact-type application/spdx+json 127.0.0.1:5145/team/app:v1 sbom.json
+Uploaded  033f748d28ed sbom.json
+Attached to [registry] 127.0.0.1:5145/team/app@sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+Digest: sha256:8a17b067e6326c9e2b1a3e115f0d0b2d84074f2bd9a438369a8a6431e118d078
+  -> exit 0
+$ oras discover 127.0.0.1:5145/team/app:v1
+127.0.0.1:5145/team/app@sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+└── application/spdx+json
+    └── sha256:8a17b067e6326c9e2b1a3e115f0d0b2d84074f2bd9a438369a8a6431e118d078
+  -> exit 0
+$ oras pull -o got 127.0.0.1:5145/team/app:v1
+Downloaded  5891b5b522d5 a.txt
+Pulled [registry] 127.0.0.1:5145/team/app:v1
+Digest: sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+  -> exit 0
+hello
+$ oras cp -r --to-oci-layout 127.0.0.1:5145/team/app:v1 lay:v1
+Copied  5891b5b522d5 a.txt
+Copied [registry] 127.0.0.1:5145/team/app:v1 => [oci-layout] lay:v1
+Digest: sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+  -> exit 0
+$ crane auth login -u lab -p labsecret 127.0.0.1:5145
+2026/12/27 04:13:35 logged in via /tmp/df220-clients/docker/config.json
+  -> exit 0
+$ crane manifest 127.0.0.1:5145/team/app:v1
+{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","artifactType":"application/vnd.unknown.artifact.v1","config":{"mediaType":"application/vnd.oci.empty.v1+json","digest":"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","size":2,"data":"e30="},"layers":[{"mediaType":"application/vnd.oci.image.layer.v1.tar","digest":"sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03","size":6,"annotations":{"org.opencontainers.image.title":"a.txt"}}],"annotations":{"org.opencontainers.image.created":"2026-12-27T04:13:35Z"}}  -> exit 0
+$ crane digest 127.0.0.1:5145/team/app:v1
+sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+  -> exit 0
+$ docker push 127.0.0.1:5145/team/img:v1
+f3c786873f28: Preparing
+f3c786873f28: Pushed
+v1: digest: sha256:f19ebf4e330f7c70d0d9bc240da767046115576c0579a72d47fe48edd6bd1832 size: 527
+  -> exit 0
+$ docker push 127.0.0.1:5145/team/img:v1
+f3c786873f28: Preparing
+f3c786873f28: Layer already exists
+v1: digest: sha256:f19ebf4e330f7c70d0d9bc240da767046115576c0579a72d47fe48edd6bd1832 size: 527
+  -> exit 0
+$ docker pull 127.0.0.1:5145/team/img:v1
+Digest: sha256:f19ebf4e330f7c70d0d9bc240da767046115576c0579a72d47fe48edd6bd1832
+Status: Downloaded newer image for 127.0.0.1:5145/team/img:v1
+127.0.0.1:5145/team/img:v1
+  -> exit 0
+same image ID: yes
+$ /tmp/z3 oci verify -endpoint https://127.0.0.1:9101 -owner team -tree 01a2b5b4-2f7b-72ee-a1f2-ca77a6bb7d2b -dir cli
+{"generation":5,"manifests":3,"blobs":5,"bytes":3433403,"rebuilt":1}
+  -> exit 0
+## another owner
+$ /tmp/z3 oci ls -endpoint https://127.0.0.1:9101 -owner rival -tree 01a2b5b4-2f7b-72ee-a1f2-ca77a6bb7d2b -dir cli2
+zeros3: oci ls: NoSuchTree: tree: no such tree or generation
+  -> exit 0
+## plain registry, no TLS, no credential (as before DF220)
+$ oras push --plain-http 127.0.0.1:5146/app:v1 a.txt
+Pushed [registry] 127.0.0.1:5146/app:v1
+ArtifactType: application/vnd.unknown.artifact.v1
+Digest: sha256:412f9c3b873f196d2471d5dab947cc8e942aeb64c21d9e676d29c427d4fe97e0
+  -> exit 0
+$ oras attach --plain-http --artifact-type application/spdx+json 127.0.0.1:5146/app:v1 sbom.json
+Uploaded  033f748d28ed sbom.json
+Attached to [registry] 127.0.0.1:5146/app@sha256:412f9c3b873f196d2471d5dab947cc8e942aeb64c21d9e676d29c427d4fe97e0
+Digest: sha256:b4d05ae906a8de1aaa8070d9744896c04c1807c22119644eef3530efe2f0e4ef
+  -> exit 0
+$ /tmp/z3 oci push -endpoint https://127.0.0.1:9101 -tree 01a2b5b4-2f92-7635-a874-d3e798553047 -dir cli3 lay copy
+copy:v1@sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+copy@sha256:8a17b067e6326c9e2b1a3e115f0d0b2d84074f2bd9a438369a8a6431e118d078
+  -> exit 0
+$ oras discover --plain-http 127.0.0.1:5146/copy:v1
+127.0.0.1:5146/copy@sha256:9484ba8ad05a145ceb2ff6bb3922f6e6d3725e314537a399288d6e7a8ed21233
+└── application/spdx+json
+    └── sha256:8a17b067e6326c9e2b1a3e115f0d0b2d84074f2bd9a438369a8a6431e118d078
+  -> exit 0

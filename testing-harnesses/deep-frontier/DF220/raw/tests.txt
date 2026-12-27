@@ -1,0 +1,10 @@
+Source: zeros3.go blob b995d3f1b78e6436830d8578d3b52e3d1516fbe2, zeros3_df220_test.go blob c2b26dc8633e71548bdd1848240d2e7e13e20ac7 (the READY candidate). No fast, authority or other blanket gate was run.
+Selection, 40 tests: -run '^(TestDF198.*|FuzzDF198.*|TestDF220.*|FuzzDF220.*|TestDF184.*|TestSync_Discovery.*|TestBulkDiscovery.*|TestServe_TLS.*)$'
+  Why the neighbours: DF198 (the registry changed throughout), DF184 (ownerOps, ownAdmit, owner discovery), discovery (images 2),
+  TLS (the -tls-cert/-tls-key rule is now shared with oci serve).
+Lane 1, natively: 40 pass, 0 fail, 101 s wall with the build (test run 31 s). Lane 2, ZEROS3_G1_RETIRE_ALL=1: 40 pass, 0 fail, 37 s. gofmt and go vet clean, also -tags df220lab.
+Lane 3, race (an earlier blob, before comment and doc edits only): TestDF220(Kept|Owner|Served|Referrers), TestDF198(Together|Held|Registry): pass, 109 s.
+Lane 4, fuzz: FuzzDF220Doc 40 s then 20 s on the candidate (46k runs, pass); FuzzDF198Set 30 s, pass.
+New tests, seconds natively, retired: Referrers 0.21, 0.21. Served 0.21, 0.21. Owner 1.40, 1.25. Layout 0.51, 0.52. Kept 1.38, 1.38. FuzzDF220Doc seeds under 0.01.
+Not regenerated: source map lines, producer sums (rgProducerSource: TestDF45 producer tests fail until DF223 regenerates), test costs.
+Standard clients by hand: raw/clients.txt (code/clients.sh): docker 29.10, oras 1.2.3, crane 0.20.3 over TLS with login, one owner's registry, and a plain one.

@@ -1,11 +1,17 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
+	"time"
 )
 
 // TestDF223GroupPackages: a package set of section 16zj7 (DF222) as a part of a release: named by its root, verified as
@@ -56,5 +62,70 @@ func TestDF223GroupPackages(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(out, "mods", "go", "example.com", "lib", "@v", "v1.0.0.zip")); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestDF223GroupOwnerRegistry: one owner's registry (DF220) as a part of that owner's release. The image's references include a
+// signature that refers to it, with its subject and artifact type; another owner cannot name the registry; the owner's registry
+// moves on and the capsule keeps its generation; the export carries the referrer as an untagged entry with its blobs.
+func TestDF223GroupOwnerRegistry(t *testing.T) {
+	r := df198New(t, func(c *ociConfig) { c.RawReleases = 0 })
+	s := r.s
+	for _, n := range []string{"team", "rival"} {
+		must2(s.ownCreate(OwnerRequest{Op: "create", Name: n}))
+	}
+	at := func(o string) syncClientConfig {
+		x := r.cfg.Peer
+		x.Endpoint += zeros3OwnerPrefix + o
+		x.found = nil
+		return x
+	}
+	resp, data, err := at("team").signAndDo(t.Context(), "POST", zeros3ImagesPath+"?create=1", nil, nil)
+	mustOK(t, err)
+	var made BuildCommit
+	if resp.StatusCode != 200 || json.Unmarshal(data, &made) != nil {
+		t.Fatalf("create: %d %s", resp.StatusCode, data)
+	}
+	team := &df198Reg{t: t, s: s, cfg: r.cfg}
+	team.cfg.Tree, team.cfg.Owner, team.cfg.Dir = made.Tree, "team", t.TempDir()
+	team.open()
+	names, files := df198Files(2231, 30)
+	im := df198Make(t, df198Tar(t, time.Unix(1, 0), names, files))
+	team.push("app", "v1", im)
+	team.settle()
+	sig := df220Artifact(t, team, "app", im.manifest, "application/vnd.example.sig", []byte("a signature"), "")
+
+	req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "release",
+		Members:    []CaptureMember{{Name: "image", Kind: "tree", ID: made.Tree}},
+		Experiment: &ExperimentRequest{Roles: []ExperimentRole{{Member: "image", Role: "image"}}}}
+	if err := captureCall(at("rival"), http.MethodPost, url.Values{}, req, &CaptureResult{}); err == nil {
+		t.Fatal("another owner names the registry")
+	}
+	req.Operation = newUUIDv7()
+	mustOK(t, captureCall(at("team"), http.MethodPost, url.Values{}, req, &CaptureResult{}))
+	x, err := expRemoteAt(at("team"), req.Series, 1)
+	mustOK(t, err)
+	img := df219Part(t, x, "image").Image
+	i := slices.IndexFunc(img.Refs, func(r ExpImageRef) bool { return r.Digest == df198Sum(sig) })
+	if i < 0 || img.Refs[i].Subject != df198Sum(im.manifest) || img.Refs[i].ArtifactType != "application/vnd.example.sig" || img.Refs[i].Tag != "" {
+		t.Fatalf("refs: %+v", img.Refs)
+	}
+	if o := s.ownerOf("tree", req.Series); o == nil || o.rec.Name != "team" {
+		t.Fatal("the release's series is not the owner's")
+	}
+	// The owner's registry drops the image (and with it the signature); the capsule keeps what it named.
+	team.want(202, "DELETE", "/v2/app/manifests/v1", nil)
+	must2(s.FileTreeRetain(made.Tree, 1))
+	df223Ready(t, "after the registry moved", must2(s.ExperimentShow(req.Series, 1, true)).Available)
+	out := filepath.Join(t.TempDir(), "x")
+	df223Ready(t, "export", must2(s.ExperimentExportLayout(req.Series, 1, out)).Parts)
+	ix := must2(os.ReadFile(filepath.Join(out, "image", "index.json")))
+	if !bytes.Contains(ix, []byte(df198Sum(sig))) {
+		t.Fatalf("the export's index.json lacks the referrer: %s", ix)
+	}
+	for _, b := range [][]byte{sig, []byte("a signature"), im.manifest, im.config, im.layers[0]} {
+		if got, err := os.ReadFile(filepath.Join(out, "image", ociPathOf(ociBlobDir, df198Sum(b)))); err != nil || !bytes.Equal(got, b) {
+			t.Fatalf("blob %s: %v", df198Sum(b), err)
+		}
 	}
 }

@@ -1001,6 +1001,13 @@ as the tar file it is. The client analyzes and cuts. It uses a recipe only after
 commit of files that name their SHA-256: it reads each back before it publishes a generation. Conversion is a second commit after
 the push, and what is left to convert follows from the tree. No format and no store feature is new.
 
+Artifact graphs (DF220) follow from the manifests alone: a manifest's `subject` makes it a referrer, found by the referrers API with the
+descriptor the specification gives it, and nothing else is recorded, so registries of DF198 answer too. Retention reads the same edges: `prune`
+keeps referrers of what stays, again and again, and a manifest that goes takes its untagged referrers with it. A registry of one owner keeps the
+rule of section 16zn that content is never told or given by digest: the server answers for chunks the owner has had, which it learns from the
+tree and from what the owner sends. A host that rebuilds a compressed blob keeps the result among the content it has seen, so a digest is
+rebuilt once there, not once per request.
+
 ### Captures
 
 A capture (section 16zj, DF179) names roots of several kinds that were seen at one instant. Two locks make the instant: sessions of volumes in
