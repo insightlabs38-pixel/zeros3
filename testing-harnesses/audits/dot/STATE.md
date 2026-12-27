@@ -5076,3 +5076,9 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 14:29 UTC: 2346 producer second independent regeneration exactly matches all48 fixture hashes and manifest. New recovery FIXTURES-20261227T1429.md records exact older owner/source fixtures and corrected paths. Count501 verified, currently native2336 normal/producer0, race pending. No cumulative.
 
 2026-12-27 14:31 UTC: 9656f79d verified5 prereg paths for2347, f3045d6b verified3 reproduction/fixture recovery paths. Native2336 all normal/producer/race/replay0 exact finalb11cd944 SHA588463a5, real allocation and redundant run-read savings; accepted slot502 pending verified publication. Count501 until actual remote check. 2322 corrected reference now compiling. No cumulative.
+
+2026-12-27 14:33 UTC: 2348 exact external research receipt factoring0, 70/96 actual local qualifying canonical receipts individually same Git blob on pinned audit/dot (remaining older descriptive/corrected paths excluded, sample not missing work claim). Exact382 declared rows, pooled compressed benefit modest2.5%, held no format. 2336 accepted502 publication running; count501 verified until remote receipt. No cumulative.
+
+2026-12-27 14:36 UTC: ed947227 verified19 paths #502 native verified compaction extraction, count502 and Activity updated14:35 (last user update14:27 count501). 2322 corrected actual exact closure0 full2,103,172→thin1,293B, no new native protocol; existing signed named-base replication full/correctly absent/ordinary test2349 prepared on exact DF231. 2348 external receipt factoring result and2349 prereg/driver1436 publication pending. No cumulative.
+
+2026-12-27 14:36 UTC: 2337 actual native vector reference0, source-only clustering recall .092/.180/.300→.656/.832/.940 at8/16/32 pages without extra ordinary allocated bytes; cut physical +50.5% and lower native heat but more reads, held default. Count502 verified; preserve full receipt. No cumulative.

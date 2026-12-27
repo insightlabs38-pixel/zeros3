@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeVectorPages2337
+    regression_test.go:59: layout=ordered cut=false allocated=10547200 packs=3 pack_bytes=10450180 stored_payload=10444704
+    regression_test.go:88: layout=ordered cut=false rep=0 requests=800 returned=13107200 heat_delta=10762659 single_calls=1 run_readats=60 stored_read=10761246 recall_counts=map[8:23 16:45 32:75] nqueries=25 wall=190.224243ms
+    regression_test.go:88: layout=ordered cut=false rep=1 requests=800 returned=13107200 heat_delta=10762659 single_calls=1 run_readats=60 stored_read=10761246 recall_counts=map[8:23 16:45 32:75] nqueries=25 wall=260.283014ms
+    regression_test.go:59: layout=ordered cut=true allocated=15872000 packs=4 pack_bytes=15774796 stored_payload=15747208
+    regression_test.go:88: layout=ordered cut=true rep=0 requests=800 returned=13107200 heat_delta=4226510 single_calls=1 run_readats=257 stored_read=4214800 recall_counts=map[8:23 16:45 32:75] nqueries=25 wall=254.73866ms
+    regression_test.go:88: layout=ordered cut=true rep=1 requests=800 returned=13107200 heat_delta=4292110 single_calls=1 run_readats=261 stored_read=4280400 recall_counts=map[8:23 16:45 32:75] nqueries=25 wall=196.584259ms
+    regression_test.go:59: layout=cluster cut=false allocated=10547200 packs=3 pack_bytes=10450180 stored_payload=10444704
+    regression_test.go:88: layout=cluster cut=false rep=0 requests=800 returned=13107200 heat_delta=11716803 single_calls=1 run_readats=68 stored_read=11715390 recall_counts=map[8:164 16:208 32:235] nqueries=25 wall=385.006765ms
+    regression_test.go:88: layout=cluster cut=false rep=1 requests=800 returned=13107200 heat_delta=11716803 single_calls=1 run_readats=68 stored_read=11715390 recall_counts=map[8:164 16:208 32:235] nqueries=25 wall=291.224048ms
+    regression_test.go:59: layout=cluster cut=true allocated=15872000 packs=4 pack_bytes=15774796 stored_payload=15747208
+    regression_test.go:88: layout=cluster cut=true rep=0 requests=800 returned=13107200 heat_delta=8096910 single_calls=1 run_readats=493 stored_read=8085200 recall_counts=map[8:164 16:208 32:235] nqueries=25 wall=201.385203ms
+    regression_test.go:88: layout=cluster cut=true rep=1 requests=800 returned=13107200 heat_delta=8129710 single_calls=1 run_readats=495 stored_read=8118000 recall_counts=map[8:164 16:208 32:235] nqueries=25 wall=179.954523ms
+--- PASS: TestBacklogNativeVectorPages2337 (4.40s)
+PASS
