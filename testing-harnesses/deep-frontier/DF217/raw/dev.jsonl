@@ -1,0 +1,23 @@
+{"mode": "objects", "step": "first version", "wall": 0.362, "server_cpu": 0.12, "stored_new": 16449966}
+{"mode": "objects", "step": "sparse 100x100", "wall": 0.055, "server_cpu": 0.04, "stored_new": 948480}
+{"mode": "objects", "step": "dense next frame", "wall": 0.266, "server_cpu": 0.1, "stored_new": 16476854}
+{"mode": "objects", "step": "shards 1024 to 2048", "wall": 0.394, "server_cpu": 0.11, "stored_new": 1456384}
+{"mode": "objects", "step": "3 levels (stride)", "wall": 0.311, "server_cpu": 0.08, "stored_new": 6037649}
+{"mode": "objects", "step": "sparse, then levels again", "wall": 0.322, "server_cpu": 0.09, "stored_new": 2245130}
+{"mode": "objects", "step": "first slice by zarr-python over S3", "wall": 0.088, "sum": 88433114}
+{"mode": "objects", "step": "first slice by zarr-python over S3", "wall": 0.104, "sum": 88433114}
+{"mode": "objects", "step": "first slice by zarr-python over S3", "wall": 0.186, "sum": 88433114}
+{"mode": "objects", "step": "store on disk", "bytes": 43749609}
+{"mode": "array", "step": "first version", "wall": 0.608, "server_cpu": 1.61, "stored_new": 15805673}
+{"mode": "array", "step": "sparse 100x100", "wall": 0.037, "server_cpu": 0.05, "stored_new": 319598}
+{"mode": "array", "step": "dense next frame", "wall": 0.521, "server_cpu": 1.48, "stored_new": 15831677}
+{"mode": "array", "step": "shards 1024 to 2048", "wall": 0.084, "server_cpu": 0.11, "stored_new": 26067}
+{"mode": "array", "step": "3 levels (stride)", "wall": 0.67, "server_cpu": 1.09, "stored_new": 5811588}
+{"mode": "array", "step": "sparse, then levels again", "wall": 0.209, "server_cpu": 0.3, "stored_new": 1063210}
+{"mode": "array", "step": "first slice by zarr-python over S3", "wall": 0.092, "sum": 88433114}
+{"mode": "array", "step": "first slice by zarr-python over S3", "wall": 0.095, "sum": 88433114}
+{"mode": "array", "step": "first slice by zarr-python over S3", "wall": 0.088, "sum": 88433114}
+{"mode": "array", "step": "first slice by array read", "wall": 0.009}
+{"mode": "array", "step": "first slice by array read", "wall": 0.008}
+{"mode": "array", "step": "first slice by array read", "wall": 0.008}
+{"mode": "array", "step": "store on disk", "bytes": 38935001}

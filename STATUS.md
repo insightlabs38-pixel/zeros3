@@ -73,6 +73,8 @@ deployment shape, and persistent-format versions. For usage, start with
   published until they are settled. Whole files only: contents are never merged. `sync -track` follows renames in a working copy.
 - **Tables:** snapshots of immutable Parquet files with schema and partition evolution, branches and tags, stored as a file tree in Iceberg's format
   version 2; plans by partitions and column bounds; a part of Iceberg's REST catalog for other writers (`zeros3 table`, DF212). No delete files.
+- **Arrays:** Zarr hierarchies (format 3) as generations of a file tree, read by zarr-python and TensorStore at the tree's S3 name; selections, box writes, re-layout into or out of shards that keep
+  inner chunks' bytes, multiscale levels (OME-NGFF 0.5) that a refresh recomputes only where the source changed, comparison and checks by elements (`zeros3 array`, DF217). Other codecs and extensions are kept, not decoded.
 - **Versions of datasets:** captures of a directory of Parquet files give exact change feeds and verified fetches, and are published as snapshots of an Iceberg table by reference (`zeros3 dataset changes|fetch|publish`, DF214).
 - **Iceberg tables that move:** tables of other engines (format versions 1 to 3, with delete files) are verified, cloned by reference, exported whole or by what is new, and imported at any address (`zeros3 iceberg`, DF215). This carries
   tables; it is no catalog and reads no rows. Version 4 and encrypted tables are refused.

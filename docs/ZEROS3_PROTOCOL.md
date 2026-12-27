@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 3, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "arrays": 1, "images": 1, "lifecycle": 1, "views": 2, "dataset": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1159,6 +1159,38 @@ of the store. Writers get a location below `s3://BUCKET/_tables/` and put files 
   The table keeps its own manifests and the snapshot's number and summary.
 - Refused: snapshots with delete files (merge-on-read), statistics files, format versions other than 2, views, renames, namespaces of several levels, an owner's prefix.
 - Requests are signed as all others, with the service name `s3`. Only here a body of at most 4 MiB may leave out `x-amz-content-sha256`, whose value is then computed from the body.
+
+## Array endpoints
+
+An array collection (`"arrays": 1` in discovery) is a file tree whose files are a Zarr hierarchy, format 3 ([operations](./OPERATIONS.md#arrays)). Its ID is the tree's; readers of Zarr read generation N at
+`s3://tree-ID-N/`. Paths are below `/_zeros3/v1/array/`; they are served below an owner's prefix as well. `path` is a node, `""` the root.
+
+| request | answer |
+|---|---|
+| `GET show?tree=&generation=&path=` | the nodes: shape, data type, chunks, shards, codecs, files stored, and for nodes that are not understood `not_understood` |
+| `GET read?tree=&generation=&path=&region=&npy=1` | the elements of `region` (`0:10,5:20:2,:,3`) in C order, little endian, or a .npy file; header `X-Zeros3-Array` says what was read |
+| `GET diff?tree=&generation=&with=&with_generation=&path=` | arrays added, removed and changed; chunks whose elements differ and those whose bytes alone do |
+| `GET check?tree=&generation=&path=&digest=1` | every stored chunk decoded; `elements_sha256` of all elements; problems by file |
+| `POST write?tree=&path=&region=&expect=&keep=&npy=1&fill=1` | the body is the elements of `region` (no steps); one generation |
+| `POST change` | one change; the body is an `ArrayChange` |
+| `POST import?bucket=&prefix=&path=` | the objects below a prefix, a Zarr store, as a new tree; chunks are named, not copied |
+
+```json
+{"tree": "<UUID>", "create": false, "expect": 9, "keep_generations": 0, "path": "grp",
+ "define": {"zarr_format": 3, "node_type": "group", "attributes": {}},
+ "write": {"region": "0:2,300:340,700:740", "npy": false, "fill": false, "data": "<base64>"},
+ "layout": {"shape": [24, 721, 1440], "chunks": [24, 256, 256], "inner_chunks": [24, 64, 64], "unshard": false, "codecs": [{"name": "bytes"}], "index_at_start": false},
+ "pyramid": {"source": "0", "levels": 3, "factors": [1, 2, 2], "method": "mean", "full": false},
+ "remove": false}
+```
+
+- One of `define`, `write`, `layout`, `pyramid` and `remove` per change. `create` makes a new tree (with `tree` an ID that the client made, or none). Every change is one generation or nothing;
+  the reply has `generation`, `commitment`, `files_written`, `files_removed`, `chunks_encoded`, `chunks_kept`, `chunks_emptied`, `file_bytes`, `stored_bytes_new` and, for a pyramid, `levels` with the cells computed.
+- `layout.shape` grows or shrinks an array: new elements are the fill value. `layout.codecs` are those of a chunk, or of an inner chunk when there are shards. `pyramid.factors` default to 2 on every axis
+  but those named `t` and `c`; without `full` only cells that changed chunks of the source reach are computed, unless the source generation that the group names is gone.
+- A write needs the array's data type and fill value to be understood; elements are sent as they are stored, little endian.
+
+Errors: `NoSuchArray` (404), `ArrayNotUnderstood` (400): the node's codecs, type or grid are kept but not decoded, `DamagedArray` (500): a file does not decode or a shard's index is wrong, `InvalidArgument` (400), and those of trees.
 
 ## Composing an object
 
