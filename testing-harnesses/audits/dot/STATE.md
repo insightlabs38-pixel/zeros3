@@ -5304,3 +5304,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 20:15 UTC: cc123aa8 verified17 paths corrected2456 test/initial failure and corrected2453 memo result. Count535. 2458 actual binding reference0 stock51,275,364B vs50,331,648 cap, conditional2459 native queued;2463 bitwise exact arc reference source/driver2018 queued. User20:08 count534. No cumulative.
 
 2026-12-27 20:17 UTC: c5b832aa verified12 paths2458 actual binding stock0 and2463 source/driver2018. Count535. 2460 actual exact AoS compact holdout0 negative wall +57.6/+95.4 despite tight capacity benefit; 2464 alternate two-array source/driver2020 queued. User20:08 count534. No cumulative.
+
+2026-12-27 20:20 UTC: dba15f57 verified14 paths2460 negative result and2464 split source. Count535. Driver2020 stored at backlog-resolution/queue-20261227T2020-resume.sh; additionally publishing canonical recovery-support path alongside driver2022. 2461 actual holder reference0 held no duplicates;2465 actual bounded cardinality reference/driver2022 queued. User20:08 count534. No cumulative.

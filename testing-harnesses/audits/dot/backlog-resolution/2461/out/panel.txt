@@ -1,0 +1,105 @@
+=== RUN   TestBacklogHolderSequence2461
+    regression_test.go:34: actual revision DF191 source_sha=e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c
+    regression_test.go:34: actual revision DF195 source_sha=f7466c89c389f192ff67bb62cf334346ce6c00136f4c90cd0e41dc5b2f5fb04c
+    regression_test.go:34: actual revision DF199 source_sha=204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc
+    regression_test.go:34: actual revision DF203 source_sha=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124
+    regression_test.go:34: actual revision DF207 source_sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3
+    regression_test.go:34: actual revision DF211 source_sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd
+    regression_test.go:34: actual revision DF215 source_sha=6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7
+    regression_test.go:34: actual revision DF219 source_sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890
+    regression_test.go:34: actual revision DF223 source_sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+    regression_test.go:34: actual revision DF227 source_sha=20b29ccd86c029b8afe8df5e6f065527837c6cc27107ceddaffd0939148b4253
+    regression_test.go:34: actual revision DF231 source_sha=83eb56a44ba0ebf9c3165ef94bf6343ba788b9ed236b9f558603864714831a2d
+    regression_test.go:34: actual revision DF235 source_sha=f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69
+    regression_test.go:77: actual histories=72 nodes=57 opts=408 partitions=1 largest=57 joint_groups=20 prefix_generation=1.171078524s
+    regression_test.go:221: state=initialCDC holders=87 eligible=7 distinct=7
+    regression_test.go:246: state=initialCDC round=0 mode=0 formatted=1400 wall=1.264663ms alloc=165464
+    regression_test.go:246: state=initialCDC round=0 mode=1 formatted=1400 wall=211.188µs alloc=104000
+    regression_test.go:246: state=initialCDC round=0 mode=2 formatted=1400 wall=262.945µs alloc=137600
+    regression_test.go:246: state=initialCDC round=1 mode=1 formatted=1400 wall=222.125µs alloc=104000
+    regression_test.go:246: state=initialCDC round=1 mode=2 formatted=1400 wall=278.549µs alloc=137600
+    regression_test.go:246: state=initialCDC round=1 mode=0 formatted=1400 wall=583.398µs alloc=165112
+    regression_test.go:246: state=initialCDC round=2 mode=2 formatted=1400 wall=286.091µs alloc=137600
+    regression_test.go:246: state=initialCDC round=2 mode=0 formatted=1400 wall=634.224µs alloc=165224
+    regression_test.go:246: state=initialCDC round=2 mode=1 formatted=1400 wall=209.896µs alloc=104000
+    regression_test.go:221: state=65536 holders=15 eligible=1 distinct=1
+    regression_test.go:246: state=65536 round=0 mode=0 formatted=200 wall=111.718µs alloc=88456
+    regression_test.go:246: state=65536 round=0 mode=1 formatted=200 wall=89.315µs alloc=81600
+    regression_test.go:246: state=65536 round=0 mode=2 formatted=200 wall=80.371µs alloc=86400
+    regression_test.go:246: state=65536 round=1 mode=1 formatted=200 wall=83.355µs alloc=81600
+    regression_test.go:246: state=65536 round=1 mode=2 formatted=200 wall=96.595µs alloc=86400
+    regression_test.go:246: state=65536 round=1 mode=0 formatted=200 wall=157.938µs alloc=88456
+    regression_test.go:246: state=65536 round=2 mode=2 formatted=200 wall=111.388µs alloc=86400
+    regression_test.go:246: state=65536 round=2 mode=0 formatted=200 wall=140.572µs alloc=88456
+    regression_test.go:246: state=65536 round=2 mode=1 formatted=200 wall=83.345µs alloc=81600
+    regression_test.go:117: nominal_per_partition_cap=65536 actual_total_evals=59677 objective=2835104.582000 retained=576988 selected_joint=0 wall=57.148944ms
+    regression_test.go:221: state=64 holders=20 eligible=2 distinct=2
+    regression_test.go:246: state=64 round=0 mode=0 formatted=400 wall=162.635µs alloc=96264
+    regression_test.go:246: state=64 round=0 mode=1 formatted=400 wall=121.333µs alloc=83200
+    regression_test.go:246: state=64 round=0 mode=2 formatted=400 wall=126.26µs alloc=92800
+    regression_test.go:246: state=64 round=1 mode=1 formatted=400 wall=103.776µs alloc=83200
+    regression_test.go:246: state=64 round=1 mode=2 formatted=400 wall=124.658µs alloc=92800
+    regression_test.go:246: state=64 round=1 mode=0 formatted=400 wall=251.659µs alloc=96264
+    regression_test.go:246: state=64 round=2 mode=2 formatted=400 wall=124.497µs alloc=92800
+    regression_test.go:246: state=64 round=2 mode=0 formatted=400 wall=196.556µs alloc=96456
+    regression_test.go:246: state=64 round=2 mode=1 formatted=400 wall=103.606µs alloc=83200
+    regression_test.go:117: nominal_per_partition_cap=64 actual_total_evals=1223 objective=3183333.666750 retained=756998 selected_joint=4 wall=1.007116ms
+    regression_test.go:221: state=256 holders=19 eligible=1 distinct=1
+    regression_test.go:246: state=256 round=0 mode=0 formatted=200 wall=129.926µs alloc=88456
+    regression_test.go:246: state=256 round=0 mode=1 formatted=200 wall=92.359µs alloc=81600
+    regression_test.go:246: state=256 round=0 mode=2 formatted=200 wall=105.969µs alloc=86400
+    regression_test.go:246: state=256 round=1 mode=1 formatted=200 wall=90.556µs alloc=81600
+    regression_test.go:246: state=256 round=1 mode=2 formatted=200 wall=103.736µs alloc=86400
+    regression_test.go:246: state=256 round=1 mode=0 formatted=200 wall=145.318µs alloc=88264
+    regression_test.go:246: state=256 round=2 mode=2 formatted=200 wall=123.186µs alloc=86400
+    regression_test.go:246: state=256 round=2 mode=0 formatted=200 wall=146.32µs alloc=88264
+    regression_test.go:246: state=256 round=2 mode=1 formatted=200 wall=88.834µs alloc=81600
+    regression_test.go:117: nominal_per_partition_cap=256 actual_total_evals=1693 objective=3124816.890750 retained=707973 selected_joint=4 wall=1.436883ms
+    regression_test.go:221: state=1024 holders=16 eligible=0 distinct=0
+    regression_test.go:117: nominal_per_partition_cap=1024 actual_total_evals=3860 objective=2987263.577750 retained=630272 selected_joint=4 wall=3.418284ms
+    regression_test.go:221: state=4096 holders=15 eligible=1 distinct=1
+    regression_test.go:246: state=4096 round=0 mode=0 formatted=200 wall=103.216µs alloc=88456
+    regression_test.go:246: state=4096 round=0 mode=1 formatted=200 wall=52.729µs alloc=81600
+    regression_test.go:246: state=4096 round=0 mode=2 formatted=200 wall=152.95µs alloc=86400
+    regression_test.go:246: state=4096 round=1 mode=1 formatted=200 wall=62.875µs alloc=81600
+    regression_test.go:246: state=4096 round=1 mode=2 formatted=200 wall=64.878µs alloc=86400
+    regression_test.go:246: state=4096 round=1 mode=0 formatted=200 wall=104.266µs alloc=88456
+    regression_test.go:246: state=4096 round=2 mode=2 formatted=200 wall=60.531µs alloc=86400
+    regression_test.go:246: state=4096 round=2 mode=0 formatted=200 wall=80.08µs alloc=88264
+    regression_test.go:246: state=4096 round=2 mode=1 formatted=200 wall=115.424µs alloc=81600
+    regression_test.go:117: nominal_per_partition_cap=4096 actual_total_evals=12143 objective=2835111.318000 retained=576988 selected_joint=4 wall=11.38825ms
+    regression_test.go:221: state=16384 holders=15 eligible=1 distinct=1
+    regression_test.go:246: state=16384 round=0 mode=0 formatted=200 wall=145.418µs alloc=88264
+    regression_test.go:246: state=16384 round=0 mode=1 formatted=200 wall=54.793µs alloc=81600
+    regression_test.go:246: state=16384 round=0 mode=2 formatted=200 wall=113.09µs alloc=86400
+    regression_test.go:246: state=16384 round=1 mode=1 formatted=200 wall=67.511µs alloc=81600
+    regression_test.go:246: state=16384 round=1 mode=2 formatted=200 wall=61.553µs alloc=86400
+    regression_test.go:246: state=16384 round=1 mode=0 formatted=200 wall=91.418µs alloc=88456
+    regression_test.go:246: state=16384 round=2 mode=2 formatted=200 wall=62.344µs alloc=86400
+    regression_test.go:246: state=16384 round=2 mode=0 formatted=200 wall=82.965µs alloc=88456
+    regression_test.go:246: state=16384 round=2 mode=1 formatted=200 wall=55.774µs alloc=81600
+    regression_test.go:117: nominal_per_partition_cap=16384 actual_total_evals=33375 objective=2835104.582000 retained=576988 selected_joint=0 wall=31.661944ms
+    regression_test.go:221: state=32768 holders=15 eligible=1 distinct=1
+    regression_test.go:246: state=32768 round=0 mode=0 formatted=200 wall=89.584µs alloc=88264
+    regression_test.go:246: state=32768 round=0 mode=1 formatted=200 wall=72.889µs alloc=81600
+    regression_test.go:246: state=32768 round=0 mode=2 formatted=200 wall=70.686µs alloc=86400
+    regression_test.go:246: state=32768 round=1 mode=1 formatted=200 wall=51.287µs alloc=81600
+    regression_test.go:246: state=32768 round=1 mode=2 formatted=200 wall=62.304µs alloc=86400
+    regression_test.go:246: state=32768 round=1 mode=0 formatted=200 wall=83.145µs alloc=88264
+    regression_test.go:246: state=32768 round=2 mode=2 formatted=200 wall=64.457µs alloc=86400
+    regression_test.go:246: state=32768 round=2 mode=0 formatted=200 wall=81.182µs alloc=88456
+    regression_test.go:246: state=32768 round=2 mode=1 formatted=200 wall=54.262µs alloc=81600
+    regression_test.go:117: nominal_per_partition_cap=32768 actual_total_evals=53755 objective=2835104.582000 retained=576988 selected_joint=0 wall=47.348173ms
+    regression_test.go:221: state=65536 holders=15 eligible=1 distinct=1
+    regression_test.go:246: state=65536 round=0 mode=0 formatted=200 wall=298.249µs alloc=88264
+    regression_test.go:246: state=65536 round=0 mode=1 formatted=200 wall=56.515µs alloc=81600
+    regression_test.go:246: state=65536 round=0 mode=2 formatted=200 wall=78.788µs alloc=86400
+    regression_test.go:246: state=65536 round=1 mode=1 formatted=200 wall=57.607µs alloc=81600
+    regression_test.go:246: state=65536 round=1 mode=2 formatted=200 wall=62.885µs alloc=86400
+    regression_test.go:246: state=65536 round=1 mode=0 formatted=200 wall=82.063µs alloc=88264
+    regression_test.go:246: state=65536 round=2 mode=2 formatted=200 wall=66.28µs alloc=86400
+    regression_test.go:246: state=65536 round=2 mode=0 formatted=200 wall=82.274µs alloc=88264
+    regression_test.go:246: state=65536 round=2 mode=1 formatted=200 wall=55.323µs alloc=81600
+    regression_test.go:117: nominal_per_partition_cap=65536 actual_total_evals=59677 objective=2835104.582000 retained=576988 selected_joint=0 wall=51.69155ms
+--- PASS: TestBacklogHolderSequence2461 (2.02s)
+PASS
