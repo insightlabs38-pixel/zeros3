@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeLanceBlobClosure1985
+=== RUN   TestBacklogNativeLanceBlobClosure1985/1
+    regression_test.go:159: native physical Blob v1 rows=6 physical=6 descriptors=5 bytes=56823 files=6
+=== RUN   TestBacklogNativeLanceBlobClosure1985/2
+=== RUN   TestBacklogNativeLanceBlobClosure1985/3
+=== RUN   TestBacklogNativeLanceBlobClosure1985/4
+    regression_test.go:159: native physical Blob v4 rows=8 physical=13 descriptors=12 bytes=776964 files=18
+=== RUN   TestBacklogNativeLanceBlobClosure1985/5
+=== RUN   TestBacklogNativeLanceBlobClosure1985/6
+    regression_test.go:159: native physical Blob v6 rows=8 physical=8 descriptors=7 bytes=366794 files=6
+=== NAME  TestBacklogNativeLanceBlobClosure1985
+    regression_test.go:166: actual external descriptor refused: Lance external blob descriptor requires an explicit external dependency workflow
+    regression_test.go:213: all 6 actual Blob version closures; actual external-reference refusal, 1000-descriptor and plain table controls
+--- PASS: TestBacklogNativeLanceBlobClosure1985 (0.37s)
+    --- PASS: TestBacklogNativeLanceBlobClosure1985/1 (0.01s)
+    --- PASS: TestBacklogNativeLanceBlobClosure1985/2 (0.00s)
+    --- PASS: TestBacklogNativeLanceBlobClosure1985/3 (0.00s)
+    --- PASS: TestBacklogNativeLanceBlobClosure1985/4 (0.02s)
+    --- PASS: TestBacklogNativeLanceBlobClosure1985/5 (0.00s)
+    --- PASS: TestBacklogNativeLanceBlobClosure1985/6 (0.01s)
+PASS
