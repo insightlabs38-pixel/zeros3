@@ -111983,15 +111983,15 @@ type mediaSource struct {
 
 // mediaSet reads an archive file from some of its media, or from a recall's staging. It is a bundleSrc.
 type mediaSet struct {
-	info  MediumInfo
-	name  string
-	g     protGeom
-	boot  *os.File
+	info   MediumInfo
+	name   string
+	g      protGeom
+	boot   *os.File
 	bootAt int64 // of bootstrap.bin in boot
-	src   [][]mediaSource
-	sums  [][][32]byte // per column, from slices.bin
-	files []*os.File
-	cols  [][32]byte
+	src    [][]mediaSource
+	sums   [][][32]byte // per column, from slices.bin
+	files  []*os.File
+	cols   [][32]byte
 
 	mu      sync.Mutex
 	cache   map[[2]int][]byte
@@ -112429,16 +112429,16 @@ type RecallJob struct {
 
 // RecallMedium is the state of one medium in a recall.
 type RecallMedium struct {
-	Medium   int    `json:"medium"`
-	Given    bool   `json:"given,omitempty"`
-	Lost     bool   `json:"lost,omitempty"`
-	Want     int    `json:"slices_wanted"`
-	Staged   int    `json:"slices_staged"`
-	Bytes    int64  `json:"bytes_wanted"`
-	NewBytes int64  `json:"bytes_staged_now,omitempty"`
-	Extents  int    `json:"extents"`   // positionings, after joining gaps
-	ReadSpan int64  `json:"read_span"` // bytes passed over, gaps joined
-	Model    string `json:"model,omitempty"`
+	Medium   int     `json:"medium"`
+	Given    bool    `json:"given,omitempty"`
+	Lost     bool    `json:"lost,omitempty"`
+	Want     int     `json:"slices_wanted"`
+	Staged   int     `json:"slices_staged"`
+	Bytes    int64   `json:"bytes_wanted"`
+	NewBytes int64   `json:"bytes_staged_now,omitempty"`
+	Extents  int     `json:"extents"`   // positionings, after joining gaps
+	ReadSpan int64   `json:"read_span"` // bytes passed over, gaps joined
+	Model    string  `json:"model,omitempty"`
 	Seconds  float64 `json:"model_seconds,omitempty"`
 }
 
@@ -112570,7 +112570,9 @@ func recallWant(job *RecallJob, g protGeom, staged, given func(j, s int) bool) [
 
 // recallDir is the files of a job: recall.json, medium.json, bootstrap.bin, slices.bin, and per column col-NN.bin (the slices at
 // their offsets) and done-NN.bin (the slices in it that are durable and proven, as 32-bit numbers).
-func recallPath(dir, kind string, j int) string { return filepath.Join(dir, fmt.Sprintf("%s-%02d.bin", kind, j)) }
+func recallPath(dir, kind string, j int) string {
+	return filepath.Join(dir, fmt.Sprintf("%s-%02d.bin", kind, j))
+}
 
 func readRecallDone(dir string, j, n int) ([]bool, error) {
 	b, err := os.ReadFile(recallPath(dir, "done", j))
