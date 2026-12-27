@@ -5230,3 +5230,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 18:27 UTC: a978fc80 verified5 paths2430 actual fail-slow reference source/driver1827. Count522. 2431 direct exact settings native candidate and driver1830 queued; native2412 race producer near completion. User last18:15 count521. No cumulative.
 
 2026-12-27 18:28 UTC: 34b4f5a3 verified7 paths2431 exact settings native source/driver1830. Count522. Native2412 all0 final55942b17 SHAa418ac1a #523 pending. User last18:15 count521. No cumulative.
+
+2026-12-27 18:29 UTC: b7ec30b0 verified13 paths #523 native explicit runtime budget declaration normal/race/producer/replay0. Count523. 2432 actual scoped native physical parity qualification reference queued driver1832. User last18:15 count521. No cumulative.
