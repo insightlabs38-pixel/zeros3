@@ -1,0 +1,12 @@
+ if l.Key.Configuration.Separator=="." {
+  rows,e:=r.ReadDir(prefix);if e!=nil{return res,e}
+  for _,entry:=range rows{
+   if e:=ctx.Err();e!=nil{return res,e}
+   if !strings.HasPrefix(entry.Path,"c."){continue}
+   q:=strings.Split(entry.Path[2:],".");if len(q)!=n{return res,fmt.Errorf("invalid Zarr dot chunk rank")};keep:=true
+   for i,v:=range q{x,e:=strconv.ParseInt(v,10,64);if e!=nil||x<0||strconv.FormatInt(x,10)!=v{return res,fmt.Errorf("invalid Zarr dot chunk coordinate")};if x<start[i]||x>=end[i]{keep=false}else{q[i]=strconv.FormatInt(x-start[i],10)}}
+   if !keep{continue}
+   if !entry.Type.IsRegular()||entry.Size<0||res.SourceBytes>math.MaxInt64-entry.Size{return res,fmt.Errorf("invalid Zarr dot chunk file")}
+   selected=append(selected,point{path.Join(prefix,entry.Path),"c."+strings.Join(q,"."),entry.Size});res.SourceBytes+=entry.Size
+  }
+ }else if e=visit(path.Join(prefix,"c"),"c",0);e!=nil{return res,e}

@@ -1,0 +1,305 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "95e05a56960d561911fc132fd13c0b8aaa98c26856e6b8a22be335770d66a8ea"
+ 
+ // END rgProducerSource
+ 
+@@ -222038,11 +222038,293 @@
+ 	return total, put(meta)
+ }
+ 
++type zarrViewLayout struct {
++	Shape      []int64 `json:"shape"`
++	ZarrFormat int     `json:"zarr_format"`
++	NodeType   string  `json:"node_type"`
++	ChunkGrid  struct {
++		Name          string `json:"name"`
++		Configuration struct {
++			ChunkShape []int64 `json:"chunk_shape"`
++		} `json:"configuration"`
++	} `json:"chunk_grid"`
++	Key struct {
++		Name          string `json:"name"`
++		Configuration struct {
++			Separator string `json:"separator"`
++		} `json:"configuration"`
++	} `json:"chunk_key_encoding"`
++	Codecs              []json.RawMessage `json:"codecs"`
++	StorageTransformers []json.RawMessage `json:"storage_transformers"`
++}
++
++func zarrViewCodecs(codecs []json.RawMessage, outer []int64, allowShard bool) bool {
++	if len(codecs) == 0 {
++		return false
++	}
++	for i, b := range codecs {
++		var c struct {
++			Name          string `json:"name"`
++			Configuration struct {
++				ChunkShape          []int64 `json:"chunk_shape"`
++				Codecs, IndexCodecs []json.RawMessage
++			} `json:"configuration"`
++		}
++		if json.Unmarshal(b, &c) != nil {
++			return false
++		}
++		switch c.Name {
++		case "bytes":
++			if i != 0 {
++				return false
++			}
++		case "gzip", "zstd", "crc32c":
++			if i == 0 {
++				return false
++			}
++		case "sharding_indexed":
++			if !allowShard || len(codecs) != 1 || len(c.Configuration.ChunkShape) != len(outer) {
++				return false
++			}
++			var q struct {
++				Codecs      []json.RawMessage `json:"codecs"`
++				IndexCodecs []json.RawMessage `json:"index_codecs"`
++			}
++			var tmp map[string]json.RawMessage
++			if json.Unmarshal(b, &tmp) != nil || json.Unmarshal(tmp["configuration"], &q) != nil {
++				return false
++			}
++			for j, n := range c.Configuration.ChunkShape {
++				if n <= 0 || outer[j]%n != 0 {
++					return false
++				}
++			}
++			if !zarrViewCodecs(q.Codecs, c.Configuration.ChunkShape, false) || !zarrViewCodecs(q.IndexCodecs, nil, false) {
++				return false
++			}
++		default:
++			return false
++		}
++	}
++	return true
++}
++
++type ZarrViewResult struct {
++	SourceGeneration           uint64  `json:"source_generation"`
++	SourceCommitment           string  `json:"source_commitment"`
++	TargetTree                 string  `json:"target_tree"`
++	TargetGeneration           uint64  `json:"target_generation"`
++	Shape                      []int64 `json:"shape"`
++	Present, Missing           uint64
++	SourceBytes, MetadataBytes int64
++}
++
++func (s *Store) ZarrView(ctx context.Context, tree string, gen uint64, prefix string, lo, hi []int64, dest string) (ZarrViewResult, error) {
++	var res ZarrViewResult
++	if prefix != "" && (prefix != path.Clean(prefix) || prefix == "." || prefix == ".." || strings.HasPrefix(prefix, "/") || strings.HasPrefix(prefix, "../")) {
++		return res, fmt.Errorf("invalid Zarr array path")
++	}
++	if dest == "new" {
++		dest = newUUIDv7()
++	}
++	if dest == tree {
++		return res, fmt.Errorf("Zarr view requires separate destination")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return res, e
++	}
++	defer r.Close()
++	f, e := r.Open(path.Join(prefix, "zarr.json"))
++	if e != nil {
++		return res, e
++	}
++	if f.Info.Size <= 0 || f.Info.Size > bergObjectMax {
++		return res, fmt.Errorf("Zarr view metadata size")
++	}
++	b := make([]byte, int(f.Info.Size))
++	if e = repReadFullAt(f, b, 0); e != nil {
++		return res, e
++	}
++	var l zarrViewLayout
++	var raw map[string]json.RawMessage
++	if e = json.Unmarshal(b, &l); e != nil {
++		return res, e
++	}
++	if e = json.Unmarshal(b, &raw); e != nil {
++		return res, e
++	}
++	g := l.ChunkGrid.Configuration.ChunkShape
++	n := len(l.Shape)
++	if l.ZarrFormat != 3 || l.NodeType != "array" || n == 0 || len(g) != n || len(lo) != n || len(hi) != n || l.ChunkGrid.Name != "regular" || l.Key.Name != "default" || l.Key.Configuration.Separator != "/" || len(l.StorageTransformers) != 0 || !zarrViewCodecs(l.Codecs, g, true) {
++		return res, fmt.Errorf("unsupported Zarr view layout")
++	}
++	start, end := make([]int64, n), make([]int64, n)
++	res.Shape = make([]int64, n)
++	total := uint64(1)
++	for i, z := range l.Shape {
++		a, b, k := lo[i], hi[i], g[i]
++		if k <= 0 || a < 0 || b <= a || b > z || a%k != 0 || b%k != 0 && b != z {
++			return res, fmt.Errorf("unaligned Zarr view axis %d", i)
++		}
++		start[i] = a / k
++		end[i] = 1 + (b-1)/k
++		v := uint64(end[i] - start[i])
++		if total > math.MaxUint64/v {
++			return res, fmt.Errorf("Zarr view grid count overflow")
++		}
++		total *= v
++		res.Shape[i] = b - a
++	}
++	raw["shape"], e = json.Marshal(res.Shape)
++	if e != nil {
++		return res, e
++	}
++	meta, e := json.Marshal(raw)
++	if e != nil {
++		return res, e
++	}
++	res.MetadataBytes = int64(len(meta))
++	type point struct {
++		source, target string
++		size           int64
++	}
++	var selected []point
++	// Visit only physical directories that intersect the requested slab. Missing branches imply fill.
++	var visit func(string, string, int) error
++	visit = func(src, dst string, axis int) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		rows, e := r.ReadDir(src)
++		if errors.Is(e, fs.ErrNotExist) {
++			return nil
++		}
++		if e != nil {
++			return e
++		}
++		for _, i := range rows {
++			x, e := strconv.ParseInt(i.Path, 10, 64)
++			if e != nil || x < 0 || strconv.FormatInt(x, 10) != i.Path {
++				return fmt.Errorf("invalid Zarr chunk coordinate %q", i.Path)
++			}
++			if x < start[axis] || x >= end[axis] {
++				continue
++			}
++			p, q := path.Join(src, i.Path), path.Join(dst, strconv.FormatInt(x-start[axis], 10))
++			if axis+1 < n {
++				if !i.Type.IsDir() {
++					return fmt.Errorf("Zarr chunk prefix not directory")
++				}
++				if e = visit(p, q, axis+1); e != nil {
++					return e
++				}
++			} else {
++				if !i.Type.IsRegular() || i.Size < 0 || res.SourceBytes > math.MaxInt64-i.Size {
++					return fmt.Errorf("invalid Zarr chunk file")
++				}
++				selected = append(selected, point{p, q, i.Size})
++				res.SourceBytes += i.Size
++			}
++		}
++		return nil
++	}
++	if e = visit(path.Join(prefix, "c"), "c", 0); e != nil {
++		return res, e
++	}
++	res.Present = uint64(len(selected))
++	if res.Present > total {
++		return res, fmt.Errorf("Zarr view duplicate chunk geometry")
++	}
++	res.Missing = total - res.Present
++	res.SourceGeneration = r.root.Gen
++	res.SourceCommitment = hex.EncodeToString(r.root.commit[:])
++	res.TargetTree = dest
++	a, e := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		k := 1
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		if e := fn(k, &FileTreeOp{Op: "compose", Path: "zarr.json", All: true, Ranges: []RootRange{{Data: meta}}}); e != nil {
++			return e
++		}
++		made := map[string]bool{}
++		for _, p := range selected {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			dir := path.Dir(p.target)
++			if !made[dir] {
++				k++
++				if e := fn(k, &FileTreeOp{Op: "mkdir", Path: dir, All: true}); e != nil {
++					return e
++				}
++				made[dir] = true
++			}
++			src := ComposeSource{Tree: tree, Generation: res.SourceGeneration, Commitment: res.SourceCommitment, Path: p.source}
++			k++
++			if e := fn(k, &FileTreeOp{Op: "compose", Path: p.target, All: true, From: &src}); e != nil {
++				return e
++			}
++		}
++		return nil
++	})
++	if e != nil {
++		return res, e
++	}
++	if a.Root == nil || a.Status != "committed" {
++		return res, fmt.Errorf("Zarr view was not committed")
++	}
++	res.TargetGeneration = a.Root.Gen
++	return res, nil
++}
++func runDatasetZarrView(args []string) {
++	f := flag.NewFlagSet("dataset zarr-view", flag.ExitOnError)
++	store := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("generation", 0, "pinned source generation")
++	prefix := f.String("array", "", "array path inside source tree")
++	start := f.String("start", "", "comma-separated inclusive chunk-aligned element coordinates")
++	end := f.String("end", "", "comma-separated exclusive coordinates")
++	f.Parse(args)
++	if f.NArg() != 2 || *start == "" || *end == "" {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset zarr-view -store DIR [-generation N] [-array PATH] -start A,B -end C,D SOURCE DEST|new")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset zarr-view:", e)
++			os.Exit(1)
++		}
++	}
++	parse := func(s string) []int64 {
++		var v []int64
++		for _, x := range strings.Split(s, ",") {
++			n, e := strconv.ParseInt(x, 10, 64)
++			fail(e)
++			v = append(v, n)
++		}
++		return v
++	}
++	_, e := os.Stat(*store)
++	fail(e)
++	s, e := OpenStore(*store)
++	fail(e)
++	defer s.Close()
++	v, e := s.ZarrView(context.Background(), f.Arg(0), *gen, *prefix, parse(*start), parse(*end), f.Arg(1))
++	fail(e)
++	volPrint(v)
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && args[0] == "zarr-view" {
++		runDatasetZarrView(args[1:])
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
++       zeros3 dataset zarr-view -store DIR [-generation N] [-array PATH] -start A,B -end C,D SOURCE DEST|new
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
