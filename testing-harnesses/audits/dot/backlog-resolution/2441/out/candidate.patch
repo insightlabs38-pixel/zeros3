@@ -1,0 +1,183 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101036,7 +101036,7 @@
+ 	return p[len(head) : len(p)-1]
+ }
+ 
+-func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte, storageSHA ...*[32]byte) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -101088,6 +101088,9 @@
+ 		// legacy frames had the same serialization as these typed rows.
+ 		*showRows = canonicalSnapshotShowRows(d, legacy)
+ 	}
++	if len(storageSHA) > 0 {
++		*storageSHA[0] = sha256.Sum256(data)
++	}
+ 	return d, legacy, fi, nil
+ }
+ 
+@@ -159262,7 +159265,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "48040a5f0bcde6c88614ed300aa40bae42077814b7c082c2558299eb21fea746"
+ 
+ // END rgProducerSource
+ 
+@@ -285322,16 +285325,17 @@
+ 
+ // RecoveryRoot is one retained root. Kind is snapshot, volume, tree or bucket; ID is the bucket's name for a bucket.
+ type RecoveryRoot struct {
+-	Kind       string   `json:"kind"`
+-	ID         string   `json:"id"`
+-	Generation uint64   `json:"generation,omitempty"`
+-	Commitment string   `json:"commitment"`
+-	Bucket     string   `json:"bucket,omitempty"` // of a snapshot
+-	Prefix     string   `json:"prefix,omitempty"`
+-	Objects    int      `json:"objects,omitempty"`
+-	Versions   int      `json:"versions,omitempty"` // retained, of a bucket
+-	Uploads    int      `json:"open_uploads,omitempty"`
+-	Covered    []string `json:"covered_by,omitempty"`
++	Kind            string   `json:"kind"`
++	ID              string   `json:"id"`
++	Generation      uint64   `json:"generation,omitempty"`
++	Commitment      string   `json:"commitment"`
++	Bucket          string   `json:"bucket,omitempty"` // of a snapshot
++	Prefix          string   `json:"prefix,omitempty"`
++	Objects         int      `json:"objects,omitempty"`
++	Versions        int      `json:"versions,omitempty"` // retained, of a bucket
++	Uploads         int      `json:"open_uploads,omitempty"`
++	Covered         []string `json:"covered_by,omitempty"`
++	snapshotStorage [32]byte // transient same-read witness, not plan wire data
+ }
+ 
+ func (r *RecoveryRoot) name() string {
+@@ -285358,7 +285362,7 @@
+ // ---- reading a store ----
+ 
+ // recoveryState reads a store's roots and settings, as a plan has them, without sources.
+-func (s *Store) recoveryState() (*RecoveryPlan, error) {
++func (s *Store) recoveryState(captureSnapshotStorage ...bool) (*RecoveryPlan, error) {
+ 	p := &RecoveryPlan{Format: recoveryFormat, Version: recoveryVersion, Store: s.formatSnapshot().StoreID, Taken: time.Now().UTC()}
+ 	_, p.JournalSeq = s.journalEnd()
+ 	set := &p.Settings
+@@ -285383,6 +285387,19 @@
+ 		return nil, err
+ 	}
+ 	for _, d := range snaps {
++		if len(captureSnapshotStorage) > 0 && captureSnapshotStorage[0] {
++			var stored [32]byte
++			desc, frame, _, err := s.readSnapshotFrameStatWithRows(d.SnapshotID, nil, &stored)
++			if err == nil && frame == nil {
++				frame, err = encodeSnapshotDescriptor(desc)
++			}
++			if err != nil {
++				return nil, fmt.Errorf("snapshot %s: %w", d.SnapshotID, err)
++			}
++			sum := sha256.Sum256(frame)
++			p.Roots = append(p.Roots, RecoveryRoot{Kind: "snapshot", ID: desc.SnapshotID, Commitment: hex.EncodeToString(sum[:]), Bucket: desc.SourceBucket, Prefix: desc.SourcePrefix, Objects: len(desc.Entries), snapshotStorage: stored})
++			continue
++		}
+ 		sum, err := s.snapshotCommitment(d.SnapshotID)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("snapshot %s: %w", d.SnapshotID, err)
+@@ -285586,18 +285603,79 @@
+ 	if p.JournalSeq > g.JournalSeq {
+ 		src.Behind = p.JournalSeq - g.JournalSeq
+ 	}
+-	p.Sources = append(p.Sources, src)
++	var captured *mendSource
++	if slices.ContainsFunc(p.Roots, func(r RecoveryRoot) bool { return r.Kind == "snapshot" }) {
++		sets, err := scanProtSets(mp)
++		if err != nil {
++			return err
++		}
++		captured = &mendSource{g: g, r: newProtPieceReader(g, sets, mp)}
++		defer captured.r.close()
++		captured.ents, err = captured.r.table()
++		if err != nil {
++			return fmt.Errorf("recovery: domain metadata: %w", err)
++		}
++	}
+ 	name := "domains:" + set[:min(16, len(set))]
++	src.Roots = 0
+ 	for i := range p.Roots {
+-		// What the generation holds is the store as of its cut; a root it predates is not in it, and which roots those are is
+-		// known only once it is restored. A generation that is not behind holds them all.
+-		if src.Behind == 0 {
+-			p.Roots[i].Covered = append(p.Roots[i].Covered, name)
++		r := &p.Roots[i]
++		covered := src.Behind == 0
++		if r.Kind == "snapshot" {
++			covered = false
++			if !validSnapshotID(r.ID) {
++				return recErr("invalid snapshot root %s", r.ID)
++			}
++			if en := captured.at("snapshots/" + r.ID + ".snap"); en != nil && r.snapshotStorage != ([32]byte{}) {
++				// The exact stored root digest binds the portable commitment
++				// from the same checked descriptor; not a full closure proof.
++				got, err := recoverySnapshotStoredSHA(captured, en)
++				if err != nil {
++					return fmt.Errorf("recovery: domain snapshot %s: %w", r.ID, err)
++				}
++				covered = got == r.snapshotStorage
++			}
++		}
++		if covered {
++			r.Covered = append(r.Covered, name)
++			src.Roots++
+ 		}
+ 	}
++	p.Sources = append(p.Sources, src)
+ 	return nil
+ }
+ 
++// recoverySnapshotStoredSHA hashes the exact protected descriptor through
++// the ordinary checked reader with bounded scratch, including zero rows.
++func recoverySnapshotStoredSHA(src *mendSource, en *protMetaEnt) ([32]byte, error) {
++	var sum [32]byte
++	if en.size < 1 || en.size > maxSnapshotPayload+snapshotHeaderSize+4 {
++		return sum, errProtTable
++	}
++	v := &mendView{size: en.size, src: src, ent: en}
++	var off int64
++	for _, row := range en.rows {
++		if row.n < 1 || row.n > en.size-off {
++			return sum, errProtTable
++		}
++		v.patch = append(v.patch, mendPatch{off: off, n: row.n, row: row})
++		off += row.n
++	}
++	if off != en.size {
++		return sum, errProtTable
++	}
++	h := sha256.New()
++	n, err := io.Copy(h, io.NewSectionReader(v, 0, en.size))
++	if err != nil {
++		return sum, err
++	}
++	if n != en.size {
++		return sum, io.ErrUnexpectedEOF
++	}
++	copy(sum[:], h.Sum(nil))
++	return sum, nil
++}
++
+ // finish lists what no source holds.
+ func (p *RecoveryPlan) finish() {
+ 	p.Uncovered, p.FromPlan = nil, nil
+@@ -285632,7 +285710,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	p, err := s.recoveryState()
++	cfg, _ := readProtectConfig(dir)
++	captureSnapshotStorage := len(domains) > 0 || cfg != nil && len(cfg.Domains) > 0
++	p, err := s.recoveryState(captureSnapshotStorage)
+ 	if err == nil && p.Settings.Protection != nil && len(p.Settings.Protection.Classes) > 0 {
+ 		// The store's own protection of each root with a class, from DF232's receipt: what is at risk before a copy is needed.
+ 		if rc, rerr := s.protectCommitments(context.Background(), false); rerr != nil {
