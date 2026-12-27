@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157693,7 +157693,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "14a1d1e122b90874f8f1de0411003735d0f371fd1069a410a4bcca26abda3b20"
++const rgProducerSource = "606bd44143fd4e31872de5ed950422610ca6adf0fc343dfaf050b78770db8d73"
+ 
+ // END rgProducerSource
+ 
+@@ -241277,6 +241277,19 @@
+ 		return nil, nil, nil, fmt.Errorf("stream state: %s has no generation %d (kept: %s)", c.name, q.Generation, stateKept(cat))
+ 	}
+ 	sp := &cat.Spec
++	// Latest point lookups already test the exact block-specific requested keys.
++	// Window keys span blocks; use one query-local set for larger selections.
++	selection := q
++	var windowKeys map[string]struct{}
++	if sp.Kind == "latest" {
++		selection.Keys = nil
++	} else if sp.Kind == "window" && len(q.Keys) >= 32 {
++		windowKeys = make(map[string]struct{}, len(q.Keys))
++		for _, k := range q.Keys {
++			windowKeys[k] = struct{}{}
++		}
++		selection.Keys = nil
++	}
+ 	merged := map[string][]byte{}
+ 	take := func(k, v []byte) error {
+ 		if old, ok := merged[string(k)]; ok {
+@@ -241342,9 +241355,14 @@
+ 				if want != nil && !slices.ContainsFunc(want, func(w []byte) bool { return bytes.Equal(w, k) }) {
+ 					return nil
+ 				}
+-				if !stateSelected(sp, &q, k) {
++				if !stateSelected(sp, &selection, k) {
+ 					return nil
+ 				}
++				if windowKeys != nil {
++					if _, ok := windowKeys[string(k[9:])]; !ok {
++						return nil
++					}
++				}
+ 				return take(k, v)
+ 			}); err != nil {
+ 				return nil, nil, nil, err

@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156345,7 +156345,7 @@
+ 		st.MaxDepth = max(st.MaxDepth, d)
+ 		st.MaxFanout = max(st.MaxFanout, len(e.users[v]))
+ 		switch {
+-		case o.kind == rgCDC && e.req[v] > 1:
++		case o.kind == rgCDC && (e.req[v] > 1 || !e.live[v] || nd.extDep > 0):
+ 			st.Pins++
+ 		case o.kind == rgCDC:
+ 			st.CDC++
