@@ -55,6 +55,10 @@ check, mend and stage, an import cut mid-way then a restart (nothing advertised,
 14 of 14 planted defects caught. `TestDF231GroupMemberLoss`: three servers, owner's tree, pool copies kept at two, receipt, register commit, writer
 lost, take by the holder, exact bytes at both, stale commit refused, rejoin, retention under a reader, owner archive restored into a fourth store.
 
+Gates on candidate 9f5c2e63 (raw/gate.txt): fast run 1 on 93e95885 **failed** on TestDF209ChangesOfOwners (it asserted the old refusal of
+owners' checkouts; test repaired, no source change); then **fast PASS** (3013 pass, 292 skip, 0 failing, 201 s) and **authority PASS** (retired 3498
+pass, native 114 pass, 0 failing, 1020 s), once each, in order.
+
 ## Limits
 Snapshots, pools, replicas, follow and `replicate` stay refused below an owner's prefix; possession is per process. Membership of a register is fixed;
 a copied acceptor directory breaks it (DF228). Same host only.

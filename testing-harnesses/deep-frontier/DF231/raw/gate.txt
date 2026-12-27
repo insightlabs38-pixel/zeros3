@@ -1,0 +1,24 @@
+Gates of the DF228-DF231 integration (DF231 the sole gate owner). Host 4 vCPU, 15 GiB, Go 1.27.5. Sequential, never concurrent.
+
+## scripts/validate.sh fast, run 1 on candidate 93e95885 (zeros3.go e68faa8b): FAIL (exit 1, 248 s)
+t1run normal (subset, non-strict): 3305 selected of 3905, 3305 fresh, 0 reused: 3012 pass, 292 skip, 1 fail; build 3.7s wall 235.0s
+  FAIL TestDF209ChangesOfOwners: "checkout below an owner's path: <nil>". Introduced by DF231: the test asserted that a checkout below an owner's
+  path is refused because roots and chunks were the whole store's; DF231 serves them by possession. Repaired in the test (commit 9f5c2e63):
+  the owner's own volume checks out, another's is refused. No source change. Focused reruns in raw/tests.txt.
+
+## scripts/validate.sh fast, run 2 on candidate 9f5c2e631d031e4b90b5bdc08ad8d7e4155f7ed2 (zeros3.go e68faa8b5e37c816c6b4fdae4d019df7b51361c5): PASS (exit 0, 201 s)
+format, go vet, toc_check (Source map 133, Test map 40), t1run normal -fast 1:
+t1run normal (subset, non-strict): 3305 selected of 3905, 3305 fresh, 0 reused: 3013 pass, 292 skip; 0 unexpected skips, 0 failing; build 4.1s
+  wall 197.0s (test wall 749s, cpu 628s = 81% of 4 jobs, peak rss 1691 MiB, scratch 146 MiB) bin=168d19a284cb run=20261227T124503Z-4e213da3883a
+
+## scripts/validate.sh authority, once, after fast run 2, same candidate: PASS (exit 0, 1020 s)
+retired lane (ZEROS3_G1_RETIRE_ALL, strict):
+t1run authority (subset, strict): 3780 selected of 3905, 3780 fresh, 0 reused: 3498 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.5s
+  wall 964.9s (test wall 6531s, cpu 3552s = 92% of 4 jobs, peak rss 5036 MiB, scratch 1260 MiB) bin=168d19a284cb run=20261227T124832Z-e81298a5be62
+native lane (authority suite, strict):
+t1run normal (subset, strict): 125 selected of 3905, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s
+  wall 55.1s (test wall 388s, cpu 195s) bin=168d19a284cb run=20261227T130437Z-ba8b356ec8c8 (76 results reused from fast run 2 under their full
+  identity: the same binary and source)
+
+Fast run 1 failed; the qualifying runs are fast run 2 and authority, both clean on 9f5c2e63. Skips are those of the skip policy. Not run: race
+and other stages (not required by the gate policy). The publication commit changes only DF231's records (this file, README, STATE).
