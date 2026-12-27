@@ -11,8 +11,14 @@ flags=()
 case "$1" in
  BR) src=$PWD; files=(zeros3.go);;
  *) src=$(realpath "$1")
-    files=(zeros3.go zeros3_astra_rolling_test.go)
-    diff -u "$D/raw/bv-source.txt" <(git hash-object "$src"/zeros3{,_astra_rolling_test}.go);;
+    if [[ -f "$src/zeros3_astra_fanout_test.go" ]];then
+      files=(zeros3.go zeros3_astra_fanout_test.go zeros3_astra_rolling_test.go)
+      stamp=bx
+    else
+      files=(zeros3.go zeros3_astra_rolling_test.go)
+      stamp=bv
+    fi
+    diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}");;
 esac
 case ${3:-} in '') ;; -race) flags+=(-race);; *) exit 2;; esac
 (cd "$src";git hash-object "${files[@]}")
