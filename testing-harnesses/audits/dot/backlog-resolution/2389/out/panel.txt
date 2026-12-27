@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativePinDiagnostic2389
+    regression_test.go:25: outside_depth=1 live=true req=1 charged=662 stock_pins=0 corrected_pins=1 extra=1
+    regression_test.go:28: outside_depth=0 live=true req=1 charged=0 stock_pins=0 corrected_pins=0 extra=0
+    regression_test.go:45: internal shadow req=1 charged=662 extra=1
+--- PASS: TestBacklogNativePinDiagnostic2389 (2.52s)
+PASS

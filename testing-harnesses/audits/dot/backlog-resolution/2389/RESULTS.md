@@ -1,0 +1,3 @@
+# Accepted independent patch #513: count charged CDC pins in the optimizer diagnostic
+Exact DF231 normal, race, producer identity and independent patch replay all passed. Final engine dcd1c83e46b54721b0a59a4c67f75e4f2918cec4; SHA256 c9971938b2f5f46271e425cc763479371092018dd0fdbd2373d30e9aa71310b1.
+Actual source-derived native depth-one dependency, alias, and scoped optimizer preserve the same 662 charged bytes, required records, objective, state and exact readback. The diagnostic now reports one pin rather than zero. Ordinary no-external-dependency control remains zero; actual internal nonlive survivor shadow also reports one, with the same 662-byte charge. No storage, plan choice, retention, format, or eligibility semantics changed. Both cases passed normal and race.

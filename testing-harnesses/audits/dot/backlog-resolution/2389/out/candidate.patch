@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156345,7 +156345,7 @@
+ 		st.MaxDepth = max(st.MaxDepth, d)
+ 		st.MaxFanout = max(st.MaxFanout, len(e.users[v]))
+ 		switch {
+-		case o.kind == rgCDC && e.req[v] > 1:
++		case o.kind == rgCDC && (e.req[v] > 1 || !e.live[v] || nd.extDep > 0):
+ 			st.Pins++
+ 		case o.kind == rgCDC:
+ 			st.CDC++
+@@ -157693,7 +157693,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "14a1d1e122b90874f8f1de0411003735d0f371fd1069a410a4bcca26abda3b20"
++const rgProducerSource = "6d54e8b886e554fecb8c6c141e337aa3422924073d0b9db3cad29f0e82c4b18d"
+ 
+ // END rgProducerSource
+ 
