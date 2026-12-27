@@ -5016,3 +5016,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 13:27 UTC: 8f0a05ff verified5 paths2325 source/driver. 2326 primary FLAMINGO scientific streaming/HDFstream docs reviewed and exact official public EAGLE cassette/source fixture acquired (21d1d7e3), offline reference0. All22 arrays/9 multislice/88 fragment controls exact against independent data, msgpack233,866B vs232,792 raw/312,075 JSON, actual Python memory downside retained. Generated native Zarr3 manual exact fixture with manifest and 2327 native same captured selection reference queued. No original third-party files published; recovery driver1327. Count498 verified. No cumulative.
 
 2026-12-27 13:28 UTC: 2312 native normal/race/producer/replay0 exact final7a15ba5f2400fa2b0e96809829b38062edb78e6f SHA85a255bfd93dad5948c193a638bea540bd94f6046fdd5b220253c6d91f5f2e8c. Strong actual all4 Avro producer lanes, exact decoded and explicit-error fallback; accept slot499 pending verified remote. No cumulative.
+
+2026-12-27 13:28 UTC: f5a47dc1 verified12 paths2326 actual public scientific reference, native fixture generator and2327 source; 2327 close/reopen refinement before phase. 2313 actual all-owner global marginal reference0; unpinned remove804,421/add70,453 logical B vs pinned/shared remove344/add70,453, physical pinned/shared grows73,728B and unpinned shrinks1.07MB. No default or count. 2312 slot499 publication in progress. No cumulative.
+
+2026-12-27 13:29 UTC: 1078d369 verified21 paths and accepted499, user/Activity updated13:29.

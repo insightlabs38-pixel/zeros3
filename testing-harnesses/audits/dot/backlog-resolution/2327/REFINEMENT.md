@@ -1,0 +1,1 @@
+Preregistered test described reopening the imported native tree before exact selection. Original source performed import and selection in one open session. Before any native test phase, refine source to close and reopen actual store before timed queries. Preserve original source; use regression-reopen_test.go as regression_test.go locally on recovery. No acceptance change.
