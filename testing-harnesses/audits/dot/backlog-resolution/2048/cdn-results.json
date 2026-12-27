@@ -1,0 +1,2221 @@
+[
+  {
+    "file": "reag0c01_20230315_20230322_0.2000-0.csv",
+    "sha256": "49a89c714f08482ea141a5e182228834923bd8dfe28fe0a8e108cd394f589970",
+    "counters": {
+      "valid_rows": 109492,
+      "unknown_size": 12546,
+      "whole": 81241,
+      "other": 12317,
+      "invalid_range": 1357,
+      "short": 1983,
+      "nonrange_body_mismatch": 48
+    },
+    "start_ms": 1678863569821,
+    "end_ms": 1678865356366,
+    "min_64KiB": {
+      "events": 36627,
+      "unique_keys_size": 16340,
+      "timeline_ms": [
+        1678863578196,
+        1678865356366
+      ],
+      "cut_ms": 1678864645098,
+      "transitions": {
+        "train-1000": {
+          "other->none": 2139,
+          "other->other": 5632,
+          "whole->none": 10265,
+          "short->short": 150,
+          "short->none": 869,
+          "whole->whole": 2658,
+          "short->other": 108,
+          "other->short": 46,
+          "whole->short": 1,
+          "whole->other": 10,
+          "other->whole": 3
+        },
+        "train-10000": {
+          "other->none": 1177,
+          "other->other": 6441,
+          "whole->none": 9472,
+          "whole->whole": 3332,
+          "other->short": 114,
+          "short->short": 399,
+          "short->none": 559,
+          "short->other": 157,
+          "whole->other": 14,
+          "whole->short": 1,
+          "other->whole": 5
+        },
+        "train-60000": {
+          "other->other": 6511,
+          "other->none": 953,
+          "whole->none": 8571,
+          "whole->whole": 3618,
+          "other->short": 122,
+          "short->short": 427,
+          "short->none": 468,
+          "short->other": 167,
+          "whole->other": 18,
+          "whole->short": 1,
+          "other->whole": 5
+        },
+        "train-base": {
+          "other": 7820,
+          "whole": 12943,
+          "short": 1128
+        },
+        "holdout-1000": {
+          "other->other": 3078,
+          "other->none": 1380,
+          "whole->none": 7422,
+          "whole->whole": 1931,
+          "short->short": 105,
+          "short->none": 666,
+          "short->other": 81,
+          "other->short": 31,
+          "whole->other": 12,
+          "whole->short": 3,
+          "other->whole": 6,
+          "short->whole": 1
+        },
+        "holdout-10000": {
+          "other->other": 3454,
+          "other->none": 861,
+          "whole->none": 6844,
+          "whole->whole": 2397,
+          "short->short": 295,
+          "short->none": 431,
+          "short->other": 118,
+          "other->short": 85,
+          "whole->other": 15,
+          "whole->short": 3,
+          "short->whole": 2,
+          "other->whole": 12
+        },
+        "holdout-60000": {
+          "other->other": 3314,
+          "other->none": 650,
+          "whole->none": 6012,
+          "whole->whole": 2508,
+          "short->short": 325,
+          "short->none": 334,
+          "short->other": 120,
+          "other->short": 87,
+          "whole->other": 15,
+          "other->whole": 13,
+          "whole->short": 2,
+          "short->whole": 2
+        },
+        "holdout-base": {
+          "whole": 9383,
+          "other": 4497,
+          "short": 855
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 977,
+            "next_seen": 187,
+            "prefetch_bytes": 153668161,
+            "observed_next_overlap": 20598071
+          },
+          "2": {
+            "triggers": 95,
+            "next_seen": 33,
+            "prefetch_bytes": 17958222,
+            "observed_next_overlap": 2107069
+          },
+          "3": {
+            "triggers": 23,
+            "prefetch_bytes": 4444903,
+            "observed_next_overlap": 1048576,
+            "next_seen": 12
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 718,
+            "next_seen": 300,
+            "prefetch_bytes": 104854062,
+            "observed_next_overlap": 28342242
+          },
+          "2": {
+            "triggers": 176,
+            "next_seen": 64,
+            "prefetch_bytes": 25829608,
+            "observed_next_overlap": 3790562
+          },
+          "3": {
+            "triggers": 48,
+            "next_seen": 38,
+            "prefetch_bytes": 10409345,
+            "observed_next_overlap": 2459218
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 636,
+            "next_seen": 312,
+            "prefetch_bytes": 95274613,
+            "observed_next_overlap": 28788700
+          },
+          "2": {
+            "triggers": 181,
+            "next_seen": 68,
+            "prefetch_bytes": 25042619,
+            "observed_next_overlap": 3864247
+          },
+          "3": {
+            "triggers": 50,
+            "next_seen": 34,
+            "prefetch_bytes": 9505351,
+            "observed_next_overlap": 2262610
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 748,
+            "next_seen": 133,
+            "prefetch_bytes": 113361039,
+            "observed_next_overlap": 12751146,
+            "next_whole": 1,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 59,
+            "prefetch_bytes": 8490730,
+            "observed_next_overlap": 1694838,
+            "next_seen": 21
+          },
+          "3": {
+            "triggers": 17,
+            "prefetch_bytes": 3653663,
+            "observed_next_overlap": 755213,
+            "next_seen": 12
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 553,
+            "next_seen": 237,
+            "prefetch_bytes": 78384316,
+            "observed_next_overlap": 19016121,
+            "next_whole": 2,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 152,
+            "prefetch_bytes": 22666831,
+            "observed_next_overlap": 5011974,
+            "next_seen": 75
+          },
+          "3": {
+            "triggers": 64,
+            "next_seen": 41,
+            "prefetch_bytes": 11862937,
+            "observed_next_overlap": 1911451
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 457,
+            "next_seen": 225,
+            "prefetch_bytes": 62409726,
+            "observed_next_overlap": 17835715,
+            "next_whole": 2,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 139,
+            "prefetch_bytes": 17664856,
+            "observed_next_overlap": 4462648,
+            "next_seen": 66
+          },
+          "3": {
+            "triggers": 53,
+            "next_seen": 36,
+            "prefetch_bytes": 8517606,
+            "observed_next_overlap": 1580776
+          }
+        }
+      }
+    },
+    "min_1MiB": {
+      "events": 14554,
+      "unique_keys_size": 2742,
+      "timeline_ms": [
+        1678863578196,
+        1678865356132
+      ],
+      "cut_ms": 1678864644957,
+      "transitions": {
+        "train-1000": {
+          "other->none": 1774,
+          "other->other": 5553,
+          "whole->none": 1115,
+          "short->short": 91,
+          "short->none": 301,
+          "whole->whole": 133,
+          "short->other": 75,
+          "other->short": 35,
+          "whole->other": 6,
+          "other->whole": 3
+        },
+        "train-10000": {
+          "other->none": 893,
+          "other->other": 6309,
+          "whole->none": 1028,
+          "other->short": 79,
+          "short->short": 253,
+          "short->none": 97,
+          "short->other": 113,
+          "whole->whole": 205,
+          "whole->other": 7,
+          "other->whole": 4
+        },
+        "train-60000": {
+          "other->other": 6349,
+          "other->none": 720,
+          "whole->none": 928,
+          "other->short": 77,
+          "short->short": 263,
+          "short->none": 72,
+          "short->other": 118,
+          "whole->whole": 232,
+          "whole->other": 11,
+          "other->whole": 4
+        },
+        "train-base": {
+          "other": 7365,
+          "whole": 1255,
+          "short": 467
+        },
+        "holdout-1000": {
+          "other->other": 3032,
+          "other->none": 1130,
+          "whole->none": 794,
+          "short->other": 58,
+          "short->none": 247,
+          "whole->whole": 103,
+          "short->short": 69,
+          "other->short": 18,
+          "whole->other": 6,
+          "other->whole": 5
+        },
+        "holdout-10000": {
+          "other->other": 3378,
+          "other->none": 660,
+          "whole->whole": 135,
+          "whole->none": 746,
+          "short->other": 87,
+          "other->short": 55,
+          "short->none": 94,
+          "short->short": 190,
+          "whole->other": 6,
+          "other->whole": 11
+        },
+        "holdout-60000": {
+          "other->other": 3225,
+          "other->none": 480,
+          "whole->whole": 150,
+          "whole->none": 657,
+          "short->other": 87,
+          "other->short": 58,
+          "short->none": 45,
+          "short->short": 205,
+          "whole->other": 7,
+          "other->whole": 11
+        },
+        "holdout-base": {
+          "whole": 904,
+          "other": 4187,
+          "short": 375
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 376,
+            "next_seen": 110,
+            "prefetch_bytes": 94642349,
+            "observed_next_overlap": 12779520
+          },
+          "2": {
+            "triggers": 48,
+            "next_seen": 23,
+            "prefetch_bytes": 12362006,
+            "observed_next_overlap": 1245184
+          },
+          "3": {
+            "triggers": 16,
+            "prefetch_bytes": 3799963,
+            "observed_next_overlap": 851968,
+            "next_seen": 9
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 211,
+            "next_seen": 146,
+            "prefetch_bytes": 52345054,
+            "observed_next_overlap": 15881549
+          },
+          "2": {
+            "triggers": 62,
+            "next_seen": 47,
+            "prefetch_bytes": 15734596,
+            "observed_next_overlap": 2555904
+          },
+          "3": {
+            "triggers": 35,
+            "next_seen": 30,
+            "prefetch_bytes": 9132677,
+            "observed_next_overlap": 2031616
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 190,
+            "next_seen": 144,
+            "prefetch_bytes": 47762545,
+            "observed_next_overlap": 15387761
+          },
+          "2": {
+            "triggers": 57,
+            "next_seen": 44,
+            "prefetch_bytes": 14633833,
+            "observed_next_overlap": 2424832
+          },
+          "3": {
+            "triggers": 31,
+            "next_seen": 27,
+            "prefetch_bytes": 8084101,
+            "observed_next_overlap": 1835008
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 305,
+            "next_seen": 77,
+            "prefetch_bytes": 76894930,
+            "observed_next_overlap": 8060928
+          },
+          "2": {
+            "triggers": 26,
+            "prefetch_bytes": 6634002,
+            "observed_next_overlap": 1310720,
+            "next_seen": 18
+          },
+          "3": {
+            "triggers": 15,
+            "prefetch_bytes": 3619346,
+            "observed_next_overlap": 720896,
+            "next_seen": 11
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 183,
+            "next_seen": 127,
+            "prefetch_bytes": 45582219,
+            "observed_next_overlap": 11029881
+          },
+          "2": {
+            "triggers": 72,
+            "next_seen": 53,
+            "prefetch_bytes": 18168338,
+            "observed_next_overlap": 3735552
+          },
+          "3": {
+            "triggers": 45,
+            "next_seen": 37,
+            "prefetch_bytes": 11483666,
+            "observed_next_overlap": 1703936
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 132,
+            "next_seen": 104,
+            "prefetch_bytes": 32475019,
+            "observed_next_overlap": 9194873
+          },
+          "2": {
+            "triggers": 51,
+            "next_seen": 42,
+            "prefetch_bytes": 12663314,
+            "observed_next_overlap": 3080192
+          },
+          "3": {
+            "triggers": 32,
+            "next_seen": 29,
+            "prefetch_bytes": 8075794,
+            "observed_next_overlap": 1310720
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "rnha0c01_20230315_20230322_0.8000-0.csv",
+    "sha256": "93c494d7248ba730d6dafcfff490e7746bf192e1ebf3bcda5e7bceaedd3f0a98",
+    "counters": {
+      "valid_rows": 101307,
+      "whole": 63673,
+      "other": 19719,
+      "short": 5194,
+      "unknown_size": 9011,
+      "invalid_range": 3674,
+      "nonrange_body_mismatch": 36
+    },
+    "start_ms": 1678863573318,
+    "end_ms": 1678864504768,
+    "min_64KiB": {
+      "events": 43069,
+      "unique_keys_size": 22295,
+      "timeline_ms": [
+        1678863573318,
+        1678864504767
+      ],
+      "cut_ms": 1678864132187,
+      "transitions": {
+        "train-1000": {
+          "whole->none": 9875,
+          "other->none": 6208,
+          "other->other": 5341,
+          "short->none": 2508,
+          "short->short": 296,
+          "whole->whole": 495,
+          "short->other": 268,
+          "other->short": 101,
+          "whole->other": 31,
+          "whole->short": 7,
+          "other->whole": 7,
+          "short->whole": 5
+        },
+        "train-10000": {
+          "whole->none": 9242,
+          "other->other": 7549,
+          "other->none": 3697,
+          "other->short": 258,
+          "short->none": 1772,
+          "short->short": 843,
+          "whole->whole": 949,
+          "short->other": 405,
+          "whole->other": 35,
+          "whole->short": 10,
+          "other->whole": 12,
+          "short->whole": 5
+        },
+        "train-60000": {
+          "whole->none": 8050,
+          "other->other": 7358,
+          "other->none": 2779,
+          "other->short": 299,
+          "short->none": 1427,
+          "short->short": 889,
+          "whole->whole": 1190,
+          "short->other": 401,
+          "whole->other": 37,
+          "whole->short": 9,
+          "other->whole": 13,
+          "short->whole": 7
+        },
+        "train-base": {
+          "whole": 10428,
+          "other": 11672,
+          "short": 3086
+        },
+        "holdout-1000": {
+          "whole->none": 7115,
+          "whole->whole": 570,
+          "other->other": 3684,
+          "other->none": 4262,
+          "short->other": 157,
+          "short->none": 1757,
+          "other->short": 69,
+          "short->short": 185,
+          "whole->short": 8,
+          "whole->other": 13,
+          "other->whole": 4,
+          "short->whole": 2
+        },
+        "holdout-10000": {
+          "whole->whole": 806,
+          "whole->none": 6686,
+          "other->other": 5136,
+          "other->none": 2390,
+          "other->short": 204,
+          "short->other": 264,
+          "short->short": 567,
+          "short->none": 1211,
+          "whole->short": 8,
+          "whole->other": 16,
+          "other->whole": 6,
+          "short->whole": 2
+        },
+        "holdout-60000": {
+          "whole->whole": 928,
+          "other->other": 4686,
+          "other->none": 1675,
+          "other->short": 219,
+          "short->other": 261,
+          "whole->none": 5640,
+          "short->short": 557,
+          "short->none": 920,
+          "whole->short": 6,
+          "whole->other": 21,
+          "other->whole": 6,
+          "short->whole": 2
+        },
+        "holdout-base": {
+          "other": 8046,
+          "whole": 7730,
+          "short": 2106
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 2782,
+            "prefetch_bytes": 377308193,
+            "observed_next_overlap": 47278793,
+            "next_seen": 446,
+            "next_whole": 5,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 189,
+            "prefetch_bytes": 25052623,
+            "observed_next_overlap": 3340200,
+            "next_seen": 48
+          },
+          "3": {
+            "triggers": 37,
+            "prefetch_bytes": 7253658,
+            "observed_next_overlap": 851968,
+            "next_seen": 17
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 2187,
+            "prefetch_bytes": 287097616,
+            "observed_next_overlap": 73157572,
+            "next_seen": 803,
+            "next_whole": 5,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 440,
+            "prefetch_bytes": 52496322,
+            "observed_next_overlap": 10342539,
+            "next_seen": 146
+          },
+          "3": {
+            "triggers": 113,
+            "next_seen": 68,
+            "prefetch_bytes": 17842145,
+            "observed_next_overlap": 3933669
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 1845,
+            "prefetch_bytes": 244952000,
+            "observed_next_overlap": 72177666,
+            "next_seen": 810,
+            "next_whole": 7,
+            "whole_overlap": 262144
+          },
+          "2": {
+            "triggers": 453,
+            "prefetch_bytes": 50251776,
+            "observed_next_overlap": 11027909,
+            "next_seen": 165
+          },
+          "3": {
+            "triggers": 129,
+            "next_seen": 72,
+            "prefetch_bytes": 17784426,
+            "observed_next_overlap": 4230403
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 1917,
+            "next_seen": 289,
+            "prefetch_bytes": 269267548,
+            "observed_next_overlap": 28666325,
+            "next_whole": 2,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 137,
+            "next_seen": 22,
+            "prefetch_bytes": 16430545,
+            "observed_next_overlap": 1754715
+          },
+          "3": {
+            "triggers": 17,
+            "prefetch_bytes": 3019767,
+            "observed_next_overlap": 684968,
+            "next_seen": 8
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 1477,
+            "next_seen": 541,
+            "prefetch_bytes": 198851163,
+            "observed_next_overlap": 49785774,
+            "next_whole": 2,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 310,
+            "prefetch_bytes": 37191864,
+            "observed_next_overlap": 7480620,
+            "next_seen": 106
+          },
+          "3": {
+            "triggers": 85,
+            "next_seen": 47,
+            "prefetch_bytes": 12795720,
+            "observed_next_overlap": 2946692
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 1181,
+            "next_seen": 522,
+            "prefetch_bytes": 164742211,
+            "observed_next_overlap": 46574242,
+            "next_whole": 2,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 301,
+            "prefetch_bytes": 35131989,
+            "observed_next_overlap": 7646913,
+            "next_seen": 104
+          },
+          "3": {
+            "triggers": 80,
+            "next_seen": 54,
+            "prefetch_bytes": 10301314,
+            "observed_next_overlap": 2774926
+          }
+        }
+      }
+    },
+    "min_1MiB": {
+      "events": 20100,
+      "unique_keys_size": 4447,
+      "timeline_ms": [
+        1678863577546,
+        1678864504767
+      ],
+      "cut_ms": 1678864133878,
+      "transitions": {
+        "train-1000": {
+          "other->none": 4971,
+          "other->other": 5261,
+          "whole->none": 668,
+          "short->none": 550,
+          "short->other": 180,
+          "other->short": 57,
+          "short->short": 145,
+          "whole->whole": 59,
+          "whole->other": 16,
+          "other->whole": 4
+        },
+        "train-10000": {
+          "other->other": 7288,
+          "other->none": 2744,
+          "whole->none": 513,
+          "other->short": 145,
+          "short->none": 241,
+          "short->other": 264,
+          "short->short": 350,
+          "whole->whole": 196,
+          "whole->other": 20,
+          "other->whole": 6
+        },
+        "train-60000": {
+          "other->other": 7048,
+          "other->none": 2018,
+          "whole->none": 423,
+          "other->short": 159,
+          "short->none": 183,
+          "short->other": 263,
+          "short->short": 330,
+          "whole->whole": 216,
+          "whole->other": 20,
+          "other->whole": 7
+        },
+        "train-base": {
+          "other": 10302,
+          "whole": 744,
+          "short": 876
+        },
+        "holdout-1000": {
+          "other->other": 3594,
+          "other->none": 3417,
+          "short->other": 101,
+          "short->none": 452,
+          "other->short": 44,
+          "whole->none": 430,
+          "whole->whole": 29,
+          "short->short": 72,
+          "whole->other": 7,
+          "other->whole": 3
+        },
+        "holdout-10000": {
+          "other->other": 4904,
+          "other->none": 1766,
+          "other->short": 123,
+          "short->other": 177,
+          "short->none": 191,
+          "short->short": 243,
+          "whole->none": 371,
+          "whole->whole": 81,
+          "whole->other": 10,
+          "other->whole": 4
+        },
+        "holdout-60000": {
+          "other->other": 4446,
+          "other->none": 1197,
+          "other->short": 127,
+          "short->other": 167,
+          "short->none": 139,
+          "short->short": 217,
+          "whole->whole": 101,
+          "whole->none": 281,
+          "whole->other": 15,
+          "other->whole": 4
+        },
+        "holdout-base": {
+          "other": 7084,
+          "short": 626,
+          "whole": 467
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 730,
+            "prefetch_bytes": 174765454,
+            "observed_next_overlap": 28180480,
+            "next_seen": 228
+          },
+          "2": {
+            "triggers": 61,
+            "prefetch_bytes": 15728640,
+            "observed_next_overlap": 1966080,
+            "next_seen": 28
+          },
+          "3": {
+            "triggers": 21,
+            "next_seen": 15,
+            "prefetch_bytes": 5505024,
+            "observed_next_overlap": 786432
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 507,
+            "prefetch_bytes": 117901765,
+            "observed_next_overlap": 38895300,
+            "next_seen": 331
+          },
+          "2": {
+            "triggers": 104,
+            "prefetch_bytes": 26368924,
+            "observed_next_overlap": 5505024,
+            "next_seen": 65
+          },
+          "3": {
+            "triggers": 44,
+            "next_seen": 36,
+            "prefetch_bytes": 11012603,
+            "observed_next_overlap": 2452647
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 449,
+            "prefetch_bytes": 104161379,
+            "observed_next_overlap": 37519044,
+            "next_seen": 315
+          },
+          "2": {
+            "triggers": 88,
+            "prefetch_bytes": 22327963,
+            "observed_next_overlap": 5177344,
+            "next_seen": 61
+          },
+          "3": {
+            "triggers": 39,
+            "next_seen": 31,
+            "prefetch_bytes": 9810587,
+            "observed_next_overlap": 2518183
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 553,
+            "next_seen": 135,
+            "prefetch_bytes": 133482201,
+            "observed_next_overlap": 15439174
+          },
+          "2": {
+            "triggers": 37,
+            "prefetch_bytes": 9699328,
+            "observed_next_overlap": 720896,
+            "next_seen": 10
+          },
+          "3": {
+            "triggers": 9,
+            "next_seen": 6,
+            "prefetch_bytes": 2359296,
+            "observed_next_overlap": 524288
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 368,
+            "next_seen": 230,
+            "prefetch_bytes": 85914500,
+            "observed_next_overlap": 26318150
+          },
+          "2": {
+            "triggers": 78,
+            "next_seen": 48,
+            "prefetch_bytes": 20301865,
+            "observed_next_overlap": 4128768
+          },
+          "3": {
+            "triggers": 34,
+            "next_seen": 26,
+            "prefetch_bytes": 8701993,
+            "observed_next_overlap": 1886249
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 305,
+            "next_seen": 203,
+            "prefetch_bytes": 70972292,
+            "observed_next_overlap": 22517062
+          },
+          "2": {
+            "triggers": 66,
+            "next_seen": 43,
+            "prefetch_bytes": 17156137,
+            "observed_next_overlap": 4128768
+          },
+          "3": {
+            "triggers": 26,
+            "next_seen": 22,
+            "prefetch_bytes": 6604841,
+            "observed_next_overlap": 1558569
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "rprn0c01_20230315_20230322_0.2000-0.csv",
+    "sha256": "469f8076e88f933119c00353df62ac24d3bcc9f510f75c8fd0d0fad2cb764f8f",
+    "counters": {
+      "valid_rows": 104585,
+      "other": 12362,
+      "nonrange_body_mismatch": 7,
+      "whole": 72096,
+      "short": 3926,
+      "invalid_range": 2446,
+      "unknown_size": 13748
+    },
+    "start_ms": 1678863469090,
+    "end_ms": 1678864555944,
+    "min_64KiB": {
+      "events": 40846,
+      "unique_keys_size": 19565,
+      "timeline_ms": [
+        1678863469090,
+        1678864555924
+      ],
+      "cut_ms": 1678864121190,
+      "transitions": {
+        "train-1000": {
+          "other->none": 3569,
+          "short->none": 1752,
+          "whole->none": 11218,
+          "other->other": 3739,
+          "whole->whole": 2782,
+          "short->other": 181,
+          "short->short": 162,
+          "whole->other": 23,
+          "other->short": 60,
+          "other->whole": 6,
+          "whole->short": 7,
+          "short->whole": 3
+        },
+        "train-10000": {
+          "other->none": 2159,
+          "short->none": 1194,
+          "whole->none": 9446,
+          "other->other": 4877,
+          "whole->whole": 4313,
+          "short->short": 600,
+          "short->other": 264,
+          "other->short": 162,
+          "whole->other": 35,
+          "other->whole": 15,
+          "whole->short": 6,
+          "short->whole": 4
+        },
+        "train-60000": {
+          "other->none": 1652,
+          "short->none": 954,
+          "whole->none": 8096,
+          "other->other": 4777,
+          "other->short": 184,
+          "whole->whole": 4430,
+          "short->short": 658,
+          "short->other": 274,
+          "whole->other": 38,
+          "other->whole": 17,
+          "whole->short": 6,
+          "short->whole": 3
+        },
+        "train-base": {
+          "other": 7380,
+          "short": 2107,
+          "whole": 14050
+        },
+        "holdout-1000": {
+          "other->other": 2093,
+          "other->none": 2823,
+          "whole->whole": 1993,
+          "whole->none": 8484,
+          "short->none": 1520,
+          "other->short": 51,
+          "short->other": 151,
+          "short->short": 142,
+          "other->whole": 4,
+          "whole->short": 4,
+          "whole->other": 8,
+          "short->whole": 4
+        },
+        "holdout-10000": {
+          "other->other": 3033,
+          "other->none": 1695,
+          "whole->whole": 3030,
+          "whole->none": 7227,
+          "short->none": 987,
+          "other->short": 132,
+          "short->other": 200,
+          "short->short": 576,
+          "whole->other": 19,
+          "other->whole": 11,
+          "whole->short": 4,
+          "short->whole": 5
+        },
+        "holdout-60000": {
+          "other->other": 2916,
+          "other->none": 1296,
+          "whole->whole": 3082,
+          "whole->none": 5968,
+          "whole->other": 19,
+          "short->none": 791,
+          "other->short": 144,
+          "short->other": 188,
+          "short->short": 577,
+          "other->whole": 14,
+          "whole->short": 2,
+          "short->whole": 4
+        },
+        "holdout-base": {
+          "whole": 10508,
+          "short": 1818,
+          "other": 4982
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 1936,
+            "prefetch_bytes": 274404220,
+            "observed_next_overlap": 31292476,
+            "next_seen": 299,
+            "next_whole": 3,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 127,
+            "prefetch_bytes": 17557263,
+            "observed_next_overlap": 2604293,
+            "next_seen": 29
+          },
+          "3": {
+            "triggers": 19,
+            "next_seen": 9,
+            "prefetch_bytes": 3546136,
+            "observed_next_overlap": 583683
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 1467,
+            "prefetch_bytes": 190959598,
+            "observed_next_overlap": 48476842,
+            "next_seen": 518,
+            "next_whole": 4,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 284,
+            "prefetch_bytes": 36087934,
+            "observed_next_overlap": 8259230,
+            "next_seen": 108
+          },
+          "3": {
+            "triggers": 81,
+            "next_seen": 44,
+            "prefetch_bytes": 14321120,
+            "observed_next_overlap": 2773473
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 1238,
+            "prefetch_bytes": 165844240,
+            "observed_next_overlap": 49192247,
+            "next_seen": 540,
+            "next_whole": 3,
+            "whole_overlap": 0
+          },
+          "2": {
+            "triggers": 300,
+            "prefetch_bytes": 33682807,
+            "observed_next_overlap": 8324236,
+            "next_seen": 116
+          },
+          "3": {
+            "triggers": 87,
+            "next_seen": 50,
+            "prefetch_bytes": 12889337,
+            "observed_next_overlap": 2850073
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 1675,
+            "prefetch_bytes": 250858677,
+            "observed_next_overlap": 30326863,
+            "next_seen": 260,
+            "next_whole": 4,
+            "whole_overlap": 276106
+          },
+          "2": {
+            "triggers": 110,
+            "prefetch_bytes": 14375633,
+            "observed_next_overlap": 1839640,
+            "next_seen": 25
+          },
+          "3": {
+            "triggers": 22,
+            "prefetch_bytes": 3837810,
+            "observed_next_overlap": 635353,
+            "next_seen": 8
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 1188,
+            "prefetch_bytes": 161312923,
+            "observed_next_overlap": 42332253,
+            "next_seen": 431,
+            "next_whole": 5,
+            "whole_overlap": 276106
+          },
+          "2": {
+            "triggers": 248,
+            "prefetch_bytes": 31357329,
+            "observed_next_overlap": 5367707,
+            "next_seen": 88
+          },
+          "3": {
+            "triggers": 83,
+            "prefetch_bytes": 13049941,
+            "observed_next_overlap": 3626020,
+            "next_seen": 50
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 982,
+            "prefetch_bytes": 135039819,
+            "observed_next_overlap": 38683741,
+            "next_seen": 408,
+            "next_whole": 4,
+            "whole_overlap": 546452
+          },
+          "2": {
+            "triggers": 236,
+            "prefetch_bytes": 28199215,
+            "observed_next_overlap": 5431350,
+            "next_seen": 83
+          },
+          "3": {
+            "triggers": 75,
+            "next_seen": 46,
+            "prefetch_bytes": 11122777,
+            "observed_next_overlap": 3165389
+          }
+        }
+      }
+    },
+    "min_1MiB": {
+      "events": 15434,
+      "unique_keys_size": 4199,
+      "timeline_ms": [
+        1678863469090,
+        1678864555798
+      ],
+      "cut_ms": 1678864121114,
+      "transitions": {
+        "train-1000": {
+          "other->none": 2717,
+          "other->other": 3679,
+          "short->none": 502,
+          "short->other": 116,
+          "whole->none": 1537,
+          "whole->whole": 499,
+          "short->short": 59,
+          "other->short": 30,
+          "whole->other": 5,
+          "other->whole": 1
+        },
+        "train-10000": {
+          "other->none": 1485,
+          "other->other": 4699,
+          "short->none": 189,
+          "short->short": 317,
+          "short->other": 165,
+          "other->short": 89,
+          "whole->none": 1363,
+          "whole->whole": 631,
+          "whole->other": 16,
+          "other->whole": 6
+        },
+        "train-60000": {
+          "other->none": 1116,
+          "other->other": 4565,
+          "other->short": 96,
+          "short->none": 134,
+          "short->short": 306,
+          "short->other": 164,
+          "whole->none": 1170,
+          "whole->whole": 658,
+          "whole->other": 20,
+          "other->whole": 8
+        },
+        "train-base": {
+          "other": 6431,
+          "short": 679,
+          "whole": 2045
+        },
+        "holdout-1000": {
+          "other->other": 1974,
+          "other->none": 2170,
+          "whole->none": 1138,
+          "other->short": 24,
+          "short->other": 90,
+          "short->none": 454,
+          "whole->whole": 359,
+          "short->short": 46,
+          "other->whole": 1,
+          "whole->other": 2
+        },
+        "holdout-10000": {
+          "other->other": 2864,
+          "other->none": 1172,
+          "whole->none": 1029,
+          "other->short": 56,
+          "short->other": 107,
+          "whole->whole": 440,
+          "whole->other": 6,
+          "short->short": 305,
+          "short->none": 165,
+          "other->whole": 7
+        },
+        "holdout-60000": {
+          "other->other": 2733,
+          "other->none": 882,
+          "whole->other": 6,
+          "whole->none": 827,
+          "other->short": 56,
+          "short->other": 100,
+          "whole->whole": 483,
+          "short->short": 311,
+          "short->none": 114,
+          "other->whole": 8
+        },
+        "holdout-base": {
+          "other": 4186,
+          "whole": 1502,
+          "short": 590
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 618,
+            "prefetch_bytes": 149894394,
+            "observed_next_overlap": 16680202,
+            "next_seen": 144
+          },
+          "2": {
+            "triggers": 36,
+            "prefetch_bytes": 9336192,
+            "observed_next_overlap": 1638400,
+            "next_seen": 16
+          },
+          "3": {
+            "triggers": 10,
+            "next_seen": 7,
+            "prefetch_bytes": 2621440,
+            "observed_next_overlap": 458752
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 356,
+            "prefetch_bytes": 84356985,
+            "observed_next_overlap": 24413450,
+            "next_seen": 218
+          },
+          "2": {
+            "triggers": 77,
+            "next_seen": 57,
+            "prefetch_bytes": 19713129,
+            "observed_next_overlap": 4849664
+          },
+          "3": {
+            "triggers": 42,
+            "next_seen": 28,
+            "prefetch_bytes": 10508009,
+            "observed_next_overlap": 1848203
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 300,
+            "prefetch_bytes": 71310824,
+            "observed_next_overlap": 23233802,
+            "next_seen": 205
+          },
+          "2": {
+            "triggers": 67,
+            "next_seen": 48,
+            "prefetch_bytes": 17340638,
+            "observed_next_overlap": 4456448
+          },
+          "3": {
+            "triggers": 32,
+            "next_seen": 24,
+            "prefetch_bytes": 8201054,
+            "observed_next_overlap": 1572864
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 544,
+            "next_seen": 116,
+            "prefetch_bytes": 133500201,
+            "observed_next_overlap": 14940298
+          },
+          "2": {
+            "triggers": 30,
+            "prefetch_bytes": 7503196,
+            "observed_next_overlap": 1112816,
+            "next_seen": 13
+          },
+          "3": {
+            "triggers": 10,
+            "prefetch_bytes": 2359296,
+            "observed_next_overlap": 327680,
+            "next_seen": 4
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 271,
+            "next_seen": 160,
+            "prefetch_bytes": 63637817,
+            "observed_next_overlap": 18937994
+          },
+          "2": {
+            "triggers": 62,
+            "prefetch_bytes": 15796396,
+            "observed_next_overlap": 2489072,
+            "next_seen": 35
+          },
+          "3": {
+            "triggers": 31,
+            "next_seen": 26,
+            "prefetch_bytes": 7701100,
+            "observed_next_overlap": 1737324
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 215,
+            "next_seen": 143,
+            "prefetch_bytes": 50490457,
+            "observed_next_overlap": 16382090
+          },
+          "2": {
+            "triggers": 52,
+            "prefetch_bytes": 13533804,
+            "observed_next_overlap": 2490368,
+            "next_seen": 33
+          },
+          "3": {
+            "triggers": 27,
+            "next_seen": 21,
+            "prefetch_bytes": 6782300,
+            "observed_next_overlap": 1409644
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "sea1c01_20250414_20250421_1.0000-0.csv",
+    "sha256": "a655911c503f1f7fd9fff8c20484ca1c7b4fb0d603b4e8f8c8ea6cab42a0f62d",
+    "counters": {
+      "valid_rows": 86513,
+      "other": 26069,
+      "whole": 38237,
+      "nonrange_body_mismatch": 2330,
+      "short": 18803,
+      "invalid_range": 934,
+      "unknown_size": 140
+    },
+    "start_ms": 1744550587140,
+    "end_ms": 1744614366613,
+    "min_64KiB": {
+      "events": 50089,
+      "unique_keys_size": 16114,
+      "timeline_ms": [
+        1744550587140,
+        1744614366609
+      ],
+      "cut_ms": 1744588854821,
+      "transitions": {
+        "train-1000": {
+          "other->none": 1,
+          "whole->none": 1
+        },
+        "train-10000": {
+          "other->none": 1,
+          "whole->none": 1
+        },
+        "train-60000": {
+          "other->none": 1,
+          "whole->none": 1
+        },
+        "train-base": {
+          "other": 1,
+          "whole": 1
+        },
+        "holdout-1000": {
+          "other->none": 22856,
+          "whole->none": 6979,
+          "other->other": 2813,
+          "short->none": 12598,
+          "short->other": 1022,
+          "short->short": 3142,
+          "other->short": 333,
+          "whole->whole": 178,
+          "short->whole": 29,
+          "whole->other": 10,
+          "whole->short": 8,
+          "other->whole": 1
+        },
+        "holdout-10000": {
+          "other->none": 10199,
+          "whole->none": 6586,
+          "other->other": 13960,
+          "other->short": 1245,
+          "short->short": 9084,
+          "short->other": 1643,
+          "short->none": 5651,
+          "whole->whole": 414,
+          "short->whole": 26,
+          "whole->other": 10,
+          "whole->short": 8,
+          "other->whole": 2
+        },
+        "holdout-60000": {
+          "other->none": 6440,
+          "whole->none": 5212,
+          "other->other": 14044,
+          "other->short": 1373,
+          "short->short": 9024,
+          "short->other": 1594,
+          "short->none": 3612,
+          "whole->whole": 775,
+          "short->whole": 21,
+          "whole->other": 10,
+          "whole->short": 8,
+          "other->whole": 3
+        },
+        "holdout-base": {
+          "whole": 7197,
+          "other": 26067,
+          "short": 16822
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {},
+          "2": {},
+          "3": {}
+        },
+        "train-10000": {
+          "1": {},
+          "2": {},
+          "3": {}
+        },
+        "train-60000": {
+          "1": {},
+          "2": {},
+          "3": {}
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 13651,
+            "prefetch_bytes": 2108693244,
+            "observed_next_overlap": 94534520,
+            "next_seen": 2733,
+            "next_whole": 29,
+            "whole_overlap": 7408474
+          },
+          "2": {
+            "triggers": 1805,
+            "prefetch_bytes": 284128717,
+            "observed_next_overlap": 22698724,
+            "next_seen": 734
+          },
+          "3": {
+            "triggers": 625,
+            "prefetch_bytes": 106823616,
+            "observed_next_overlap": 4604061,
+            "next_seen": 242
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 7378,
+            "next_seen": 3599,
+            "prefetch_bytes": 1172878905,
+            "observed_next_overlap": 155819150,
+            "next_whole": 26,
+            "whole_overlap": 6622042
+          },
+          "2": {
+            "triggers": 2270,
+            "next_seen": 1361,
+            "prefetch_bytes": 334878496,
+            "observed_next_overlap": 48583605
+          },
+          "3": {
+            "triggers": 1146,
+            "next_seen": 771,
+            "prefetch_bytes": 166630720,
+            "observed_next_overlap": 21101916
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 5390,
+            "next_seen": 3157,
+            "prefetch_bytes": 872044524,
+            "observed_next_overlap": 136035585,
+            "next_whole": 21,
+            "whole_overlap": 5118964
+          },
+          "2": {
+            "triggers": 1861,
+            "next_seen": 1213,
+            "prefetch_bytes": 282255531,
+            "observed_next_overlap": 43860044
+          },
+          "3": {
+            "triggers": 983,
+            "next_seen": 709,
+            "prefetch_bytes": 149039438,
+            "observed_next_overlap": 20246212
+          }
+        }
+      }
+    },
+    "min_1MiB": {
+      "events": 22544,
+      "unique_keys_size": 4572,
+      "timeline_ms": [
+        1744550587140,
+        1744614366609
+      ],
+      "cut_ms": 1744588854821,
+      "transitions": {
+        "train-1000": {
+          "other->none": 1
+        },
+        "train-10000": {
+          "other->none": 1
+        },
+        "train-60000": {
+          "other->none": 1
+        },
+        "train-base": {
+          "other": 1
+        },
+        "holdout-1000": {
+          "other->none": 16522,
+          "other->other": 2299,
+          "whole->none": 125,
+          "short->none": 2305,
+          "short->other": 588,
+          "other->short": 132,
+          "short->short": 478,
+          "short->whole": 25,
+          "whole->other": 8,
+          "whole->short": 5,
+          "other->whole": 1,
+          "whole->whole": 5
+        },
+        "holdout-10000": {
+          "other->none": 6255,
+          "other->other": 11739,
+          "whole->none": 103,
+          "other->short": 548,
+          "short->short": 1685,
+          "short->other": 923,
+          "short->none": 687,
+          "short->whole": 24,
+          "whole->other": 9,
+          "whole->short": 6,
+          "other->whole": 1,
+          "whole->whole": 19
+        },
+        "holdout-60000": {
+          "other->none": 3956,
+          "other->other": 11376,
+          "whole->none": 78,
+          "other->short": 612,
+          "short->short": 1601,
+          "short->other": 858,
+          "short->none": 425,
+          "short->whole": 17,
+          "whole->other": 8,
+          "whole->short": 5,
+          "other->whole": 1,
+          "whole->whole": 23
+        },
+        "holdout-base": {
+          "other": 18996,
+          "whole": 143,
+          "short": 3403
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {},
+          "2": {},
+          "3": {}
+        },
+        "train-10000": {
+          "1": {},
+          "2": {},
+          "3": {}
+        },
+        "train-60000": {
+          "1": {},
+          "2": {},
+          "3": {}
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 2918,
+            "prefetch_bytes": 703018432,
+            "observed_next_overlap": 45115194,
+            "next_seen": 828,
+            "next_whole": 25,
+            "whole_overlap": 6553600
+          },
+          "2": {
+            "triggers": 295,
+            "next_seen": 166,
+            "prefetch_bytes": 74421810,
+            "observed_next_overlap": 14901381
+          },
+          "3": {
+            "triggers": 93,
+            "next_seen": 39,
+            "prefetch_bytes": 24240054,
+            "observed_next_overlap": 1751008
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 1644,
+            "next_seen": 1198,
+            "prefetch_bytes": 394330157,
+            "observed_next_overlap": 77607577,
+            "next_whole": 24,
+            "whole_overlap": 6291456
+          },
+          "2": {
+            "triggers": 441,
+            "next_seen": 330,
+            "prefetch_bytes": 108870284,
+            "observed_next_overlap": 26418736
+          },
+          "3": {
+            "triggers": 203,
+            "next_seen": 158,
+            "prefetch_bytes": 50076298,
+            "observed_next_overlap": 8610626
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 1324,
+            "next_seen": 1055,
+            "prefetch_bytes": 315732669,
+            "observed_next_overlap": 67036840,
+            "next_whole": 17,
+            "whole_overlap": 4456448
+          },
+          "2": {
+            "triggers": 361,
+            "next_seen": 302,
+            "prefetch_bytes": 88652675,
+            "observed_next_overlap": 23221343
+          },
+          "3": {
+            "triggers": 176,
+            "next_seen": 143,
+            "prefetch_bytes": 43718590,
+            "observed_next_overlap": 7727648
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "sea1c01_20250414_20250421_1.0000-19055629544.csv",
+    "sha256": "a2b4bb9a70d6b24c6b69caed405de76ad87f18381f594b3d5389ef13b14b60f5",
+    "counters": {
+      "valid_rows": 85390,
+      "short": 22865,
+      "other": 24668,
+      "whole": 33557,
+      "nonrange_body_mismatch": 3441,
+      "invalid_range": 735,
+      "unknown_size": 124
+    },
+    "start_ms": 1744974252482,
+    "end_ms": 1744974921346,
+    "min_64KiB": {
+      "events": 51275,
+      "unique_keys_size": 13665,
+      "timeline_ms": [
+        1744974252482,
+        1744974921335
+      ],
+      "cut_ms": 1744974653793,
+      "transitions": {
+        "train-1000": {
+          "short->none": 8998,
+          "other->none": 12782,
+          "short->other": 780,
+          "other->other": 1578,
+          "short->short": 2584,
+          "other->short": 199,
+          "whole->none": 3332,
+          "whole->whole": 76,
+          "short->whole": 10,
+          "whole->short": 4,
+          "whole->other": 2
+        },
+        "train-10000": {
+          "short->none": 3794,
+          "other->other": 7631,
+          "other->none": 5800,
+          "other->short": 763,
+          "short->other": 1159,
+          "short->short": 7133,
+          "whole->none": 3097,
+          "whole->whole": 223,
+          "short->whole": 9,
+          "whole->short": 5,
+          "whole->other": 2
+        },
+        "train-60000": {
+          "short->none": 2450,
+          "other->other": 7850,
+          "other->none": 3706,
+          "other->short": 850,
+          "short->other": 1111,
+          "short->short": 7055,
+          "whole->none": 2503,
+          "whole->whole": 378,
+          "other->whole": 2,
+          "short->whole": 8,
+          "whole->short": 5,
+          "whole->other": 2
+        },
+        "train-base": {
+          "short": 12416,
+          "other": 14590,
+          "whole": 3424
+        },
+        "holdout-1000": {
+          "short->none": 6198,
+          "short->short": 1760,
+          "other->none": 8848,
+          "other->other": 1024,
+          "short->other": 542,
+          "other->short": 164,
+          "whole->none": 2167,
+          "whole->whole": 38,
+          "short->whole": 18,
+          "whole->other": 4
+        },
+        "holdout-10000": {
+          "short->short": 4932,
+          "short->none": 2467,
+          "other->other": 5166,
+          "other->short": 581,
+          "short->other": 824,
+          "other->none": 3934,
+          "whole->none": 1964,
+          "whole->whole": 162,
+          "short->whole": 18,
+          "whole->short": 4,
+          "whole->other": 5
+        },
+        "holdout-60000": {
+          "short->short": 4556,
+          "short->none": 1468,
+          "other->other": 4762,
+          "other->short": 556,
+          "short->other": 708,
+          "other->none": 2310,
+          "whole->whole": 201,
+          "whole->none": 1490,
+          "short->whole": 13,
+          "whole->short": 4,
+          "whole->other": 4,
+          "other->whole": 1
+        },
+        "holdout-base": {
+          "short": 8549,
+          "other": 10077,
+          "whole": 2218
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 9790,
+            "prefetch_bytes": 1615791157,
+            "observed_next_overlap": 65903744,
+            "next_seen": 2015,
+            "next_whole": 9,
+            "whole_overlap": 1952948
+          },
+          "2": {
+            "triggers": 1287,
+            "prefetch_bytes": 216171447,
+            "observed_next_overlap": 12537170,
+            "next_seen": 457
+          },
+          "3": {
+            "triggers": 400,
+            "prefetch_bytes": 76231126,
+            "observed_next_overlap": 2403941,
+            "next_seen": 197
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 5008,
+            "prefetch_bytes": 841796311,
+            "observed_next_overlap": 97127380,
+            "next_seen": 2495,
+            "next_whole": 8,
+            "whole_overlap": 1932410
+          },
+          "2": {
+            "triggers": 1518,
+            "prefetch_bytes": 227318767,
+            "observed_next_overlap": 27991747,
+            "next_seen": 894
+          },
+          "3": {
+            "triggers": 767,
+            "next_seen": 535,
+            "prefetch_bytes": 114385050,
+            "observed_next_overlap": 12996846
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 3677,
+            "prefetch_bytes": 631131342,
+            "observed_next_overlap": 86828346,
+            "next_seen": 2248,
+            "next_whole": 7,
+            "whole_overlap": 1670266
+          },
+          "2": {
+            "triggers": 1315,
+            "next_seen": 833,
+            "prefetch_bytes": 199572857,
+            "observed_next_overlap": 27438933
+          },
+          "3": {
+            "triggers": 691,
+            "next_seen": 502,
+            "prefetch_bytes": 101253801,
+            "observed_next_overlap": 12251564
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 6755,
+            "prefetch_bytes": 1172458166,
+            "observed_next_overlap": 49057640,
+            "next_seen": 1428,
+            "next_whole": 16,
+            "whole_overlap": 3937370
+          },
+          "2": {
+            "triggers": 910,
+            "prefetch_bytes": 155459699,
+            "observed_next_overlap": 8628481,
+            "next_seen": 347,
+            "next_whole": 1,
+            "whole_overlap": 262144
+          },
+          "3": {
+            "triggers": 312,
+            "prefetch_bytes": 57922039,
+            "observed_next_overlap": 1475145,
+            "next_seen": 115,
+            "next_whole": 1,
+            "whole_overlap": 0
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 3304,
+            "next_seen": 1626,
+            "prefetch_bytes": 566090576,
+            "observed_next_overlap": 69016376,
+            "next_whole": 16,
+            "whole_overlap": 3760644
+          },
+          "2": {
+            "triggers": 908,
+            "next_seen": 561,
+            "prefetch_bytes": 138280871,
+            "observed_next_overlap": 16542028,
+            "next_whole": 1,
+            "whole_overlap": 262144
+          },
+          "3": {
+            "triggers": 487,
+            "next_seen": 331,
+            "prefetch_bytes": 79791594,
+            "observed_next_overlap": 7299500,
+            "next_whole": 1,
+            "whole_overlap": 0
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 2188,
+            "next_seen": 1290,
+            "prefetch_bytes": 385864556,
+            "observed_next_overlap": 55178422,
+            "next_whole": 12,
+            "whole_overlap": 3145728
+          },
+          "2": {
+            "triggers": 696,
+            "next_seen": 446,
+            "prefetch_bytes": 106824260,
+            "observed_next_overlap": 13259432,
+            "next_whole": 1,
+            "whole_overlap": 262144
+          },
+          "3": {
+            "triggers": 378,
+            "next_seen": 276,
+            "prefetch_bytes": 61928872,
+            "observed_next_overlap": 6966664
+          }
+        }
+      }
+    },
+    "min_1MiB": {
+      "events": 22597,
+      "unique_keys_size": 3826,
+      "timeline_ms": [
+        1744974252503,
+        1744974921335
+      ],
+      "cut_ms": 1744974653802,
+      "transitions": {
+        "train-1000": {
+          "other->none": 9027,
+          "other->other": 1240,
+          "short->other": 506,
+          "short->none": 1789,
+          "short->short": 433,
+          "other->short": 114,
+          "whole->none": 52,
+          "short->whole": 8,
+          "whole->short": 1,
+          "whole->other": 1
+        },
+        "train-10000": {
+          "other->other": 6255,
+          "other->none": 3445,
+          "other->short": 407,
+          "short->other": 715,
+          "short->none": 432,
+          "short->short": 1529,
+          "whole->none": 50,
+          "short->whole": 8,
+          "whole->short": 1,
+          "whole->other": 1
+        },
+        "train-60000": {
+          "other->other": 6186,
+          "other->none": 2205,
+          "other->short": 434,
+          "short->other": 657,
+          "short->short": 1450,
+          "short->none": 261,
+          "whole->none": 42,
+          "short->whole": 7,
+          "whole->short": 2,
+          "other->whole": 1,
+          "whole->other": 1,
+          "whole->whole": 3
+        },
+        "train-base": {
+          "other": 10405,
+          "short": 2743,
+          "whole": 55
+        },
+        "holdout-1000": {
+          "other->none": 6334,
+          "short->none": 1435,
+          "other->other": 784,
+          "short->other": 354,
+          "other->short": 85,
+          "short->short": 300,
+          "short->whole": 15,
+          "whole->none": 50,
+          "whole->other": 4,
+          "whole->whole": 1
+        },
+        "holdout-10000": {
+          "other->other": 4242,
+          "other->short": 317,
+          "short->other": 523,
+          "short->none": 302,
+          "other->none": 2373,
+          "short->short": 1201,
+          "short->whole": 14,
+          "whole->short": 4,
+          "whole->none": 44,
+          "whole->other": 4,
+          "whole->whole": 1
+        },
+        "holdout-60000": {
+          "other->other": 3746,
+          "other->short": 307,
+          "short->other": 447,
+          "short->none": 167,
+          "other->none": 1383,
+          "short->short": 1068,
+          "short->whole": 12,
+          "whole->short": 4,
+          "whole->none": 36,
+          "whole->other": 3,
+          "whole->whole": 1
+        },
+        "holdout-base": {
+          "other": 7230,
+          "short": 2108,
+          "whole": 55
+        }
+      },
+      "policies": {
+        "train-1000": {
+          "1": {
+            "triggers": 2303,
+            "next_seen": 685,
+            "prefetch_bytes": 578421289,
+            "observed_next_overlap": 32186003,
+            "next_whole": 7,
+            "whole_overlap": 1835008
+          },
+          "2": {
+            "triggers": 217,
+            "next_seen": 96,
+            "prefetch_bytes": 54387360,
+            "observed_next_overlap": 8320538
+          },
+          "3": {
+            "triggers": 53,
+            "next_seen": 26,
+            "prefetch_bytes": 13688826,
+            "observed_next_overlap": 672082
+          }
+        },
+        "train-10000": {
+          "1": {
+            "triggers": 1166,
+            "next_seen": 874,
+            "prefetch_bytes": 289970709,
+            "observed_next_overlap": 46236325,
+            "next_whole": 7,
+            "whole_overlap": 1835008
+          },
+          "2": {
+            "triggers": 284,
+            "next_seen": 209,
+            "prefetch_bytes": 71519681,
+            "observed_next_overlap": 14476519
+          },
+          "3": {
+            "triggers": 130,
+            "next_seen": 116,
+            "prefetch_bytes": 33492779,
+            "observed_next_overlap": 5509688
+          }
+        },
+        "train-60000": {
+          "1": {
+            "triggers": 938,
+            "next_seen": 789,
+            "prefetch_bytes": 231776371,
+            "observed_next_overlap": 42316839,
+            "next_whole": 6,
+            "whole_overlap": 1572864
+          },
+          "2": {
+            "triggers": 247,
+            "next_seen": 183,
+            "prefetch_bytes": 62082497,
+            "observed_next_overlap": 13198875
+          },
+          "3": {
+            "triggers": 108,
+            "next_seen": 96,
+            "prefetch_bytes": 27987755,
+            "observed_next_overlap": 4642553
+          }
+        },
+        "holdout-1000": {
+          "1": {
+            "triggers": 1803,
+            "prefetch_bytes": 454170324,
+            "observed_next_overlap": 24397325,
+            "next_seen": 494,
+            "next_whole": 14,
+            "whole_overlap": 3670016
+          },
+          "2": {
+            "triggers": 152,
+            "next_seen": 79,
+            "prefetch_bytes": 39321600,
+            "observed_next_overlap": 5503293,
+            "next_whole": 1,
+            "whole_overlap": 262144
+          },
+          "3": {
+            "triggers": 53,
+            "prefetch_bytes": 13807782,
+            "observed_next_overlap": 441637,
+            "next_seen": 15
+          }
+        },
+        "holdout-10000": {
+          "1": {
+            "triggers": 836,
+            "next_seen": 648,
+            "prefetch_bytes": 207040382,
+            "observed_next_overlap": 34959003,
+            "next_whole": 13,
+            "whole_overlap": 3407872
+          },
+          "2": {
+            "triggers": 180,
+            "next_seen": 143,
+            "prefetch_bytes": 45195733,
+            "observed_next_overlap": 9173145,
+            "next_whole": 1,
+            "whole_overlap": 262144
+          },
+          "3": {
+            "triggers": 97,
+            "next_seen": 77,
+            "prefetch_bytes": 25230004,
+            "observed_next_overlap": 2581274
+          }
+        },
+        "holdout-60000": {
+          "1": {
+            "triggers": 628,
+            "next_seen": 529,
+            "prefetch_bytes": 155762075,
+            "observed_next_overlap": 28775295,
+            "next_whole": 11,
+            "whole_overlap": 2883584
+          },
+          "2": {
+            "triggers": 136,
+            "next_seen": 112,
+            "prefetch_bytes": 34275615,
+            "observed_next_overlap": 7215406,
+            "next_whole": 1,
+            "whole_overlap": 262144
+          },
+          "3": {
+            "triggers": 72,
+            "next_seen": 60,
+            "prefetch_bytes": 18676404,
+            "observed_next_overlap": 2327416
+          }
+        }
+      }
+    }
+  }
+]
