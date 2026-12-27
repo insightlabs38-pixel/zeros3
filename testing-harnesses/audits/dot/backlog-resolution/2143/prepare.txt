@@ -1,0 +1,82 @@
+{
+  "small-plain": {
+    "shape": [
+      1024,
+      1024
+    ],
+    "nextshape": [
+      513,
+      510
+    ],
+    "regions": [
+      {
+        "region": "0:5,0:5",
+        "sha256": "6c4162c67a8fa0c8e403c3adff599914b896ca8d45b9d114e1facab86b1d3ac3"
+      },
+      {
+        "region": "509:513,498:504",
+        "sha256": "ac98e75c81ddd9b03085de0e1583c3b7bc2608a9f32d8606296a464284a4aecf"
+      },
+      {
+        "region": "32:36,32:36",
+        "sha256": "bf261ca731b08386aa31be7e41bdfdd9e32fb0502930d8bb0df3fc40eb253c38"
+      }
+    ],
+    "physical": 5,
+    "old_sha": "68c64df83c7d633455c591bc56402e348bfb91f74c13402625bceba86bd0ebc9",
+    "new_sha": "323ba98f7a64e5033d91a77c183f75e6b7c520c226396c1cc7950cef7731860a"
+  },
+  "small-sharded": {
+    "shape": [
+      1024,
+      1024
+    ],
+    "nextshape": [
+      513,
+      510
+    ],
+    "regions": [
+      {
+        "region": "0:5,0:5",
+        "sha256": "6c4162c67a8fa0c8e403c3adff599914b896ca8d45b9d114e1facab86b1d3ac3"
+      },
+      {
+        "region": "509:513,498:504",
+        "sha256": "ac98e75c81ddd9b03085de0e1583c3b7bc2608a9f32d8606296a464284a4aecf"
+      },
+      {
+        "region": "32:36,32:36",
+        "sha256": "bf261ca731b08386aa31be7e41bdfdd9e32fb0502930d8bb0df3fc40eb253c38"
+      }
+    ],
+    "physical": 5,
+    "old_sha": "68c64df83c7d633455c591bc56402e348bfb91f74c13402625bceba86bd0ebc9",
+    "new_sha": "323ba98f7a64e5033d91a77c183f75e6b7c520c226396c1cc7950cef7731860a"
+  },
+  "huge": {
+    "shape": [
+      33554432,
+      1024
+    ],
+    "nextshape": [
+      16777216,
+      512
+    ],
+    "regions": [
+      {
+        "region": "0:5,0:5",
+        "sha256": "6c4162c67a8fa0c8e403c3adff599914b896ca8d45b9d114e1facab86b1d3ac3"
+      },
+      {
+        "region": "16777207:16777213,499:505",
+        "sha256": "4abbe45936e9885f9bc24d5edeeed1125323bb9f947db11647593b98f24684cd"
+      },
+      {
+        "region": "32:36,32:36",
+        "sha256": "bf261ca731b08386aa31be7e41bdfdd9e32fb0502930d8bb0df3fc40eb253c38"
+      }
+    ],
+    "physical": 4
+  }
+}
+actual physical files 15

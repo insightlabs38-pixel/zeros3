@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -294503,7 +294503,7 @@
+ 	written := map[string]bool{}
+ 	whole := arraySel{make([]int64, len(b.shape)), slices.Repeat([]int64{1}, len(b.shape)), b.shape}
+ 	p.files.setNode(b)
+-	err = b.cellsOf(whole, func(c []int64) error {
++	edit := func(c []int64) error {
+ 		written[b.fileOf(c)] = true
+ 		return p.editCellFrom(b, c, true, func(at []int64, _ func() ([]byte, error)) (arrayUnit, error) {
+ 			inside := true // what the unit holds of the new shape lay inside the old one, so its other cells may be anything
+@@ -294532,7 +294532,35 @@
+ 			arrayCopy(full, unit, make([]int64, len(unit)), ones, elems, sel.count, make([]int64, len(unit)), ones, sel.count, a.dtype.size)
+ 			return arrayUnit{elems: full}, nil
+ 		})
+-	})
++	}
++	// A pure shrink with the same file/unit geometry never creates a
++	// previously missing cell. The ordinary edit returns nil raw for
++	// each absent cell, with no storage or counters changed. Enumerate
++	// only actual old cells without walking the full logical grid.
++	sparseShrink := l.Shape != nil && l.Chunks == nil && l.Inner == nil && !l.Unshard && len(l.Codecs) == 0 && l.IndexAtStart == nil && same && slices.Equal(a.chunk, b.chunk)
++	for i, v := range b.shape {
++		if v > a.shape[i] {
++			sparseShrink = false
++		}
++	}
++	if sparseShrink {
++		for _, c := range old {
++			present := true
++			for i, v := range c {
++				if b.shape[i] == 0 || v > (b.shape[i]-1)/b.chunk[i] {
++					present = false
++					break
++				}
++			}
++			if present {
++				if err = edit(c); err != nil {
++					break
++				}
++			}
++		}
++	} else {
++		err = b.cellsOf(whole, edit)
++	}
+ 	if err == nil {
+ 		err = p.flushCells()
+ 	}
