@@ -1,0 +1,83 @@
+=== RUN   TestBacklogGenericPrefetch2275
+=== RUN   TestBacklogGenericPrefetch2275/65536-sequential
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=768 verified_chunks=768 stored=50343936 logical=50331648 retained=6291456 alloc=54842928 wall=110.559651ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6479952 wall=13.148592ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=10674288 wall=11.984305ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6479952 wall=14.183802ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6479952 wall=12.047961ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=768 verified_chunks=768 stored=50343936 logical=50331648 retained=6291456 alloc=54842152 wall=66.68475ms
+=== RUN   TestBacklogGenericPrefetch2275/65536-overlap
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=768 verified_chunks=768 stored=50343936 logical=50331648 retained=6291456 alloc=50652136 wall=51.052012ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6478688 wall=12.188143ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6478688 wall=9.738882ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=10672992 wall=11.529077ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6478688 wall=10.125527ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=768 verified_chunks=768 stored=50343936 logical=50331648 retained=6291456 alloc=50652136 wall=54.919135ms
+=== RUN   TestBacklogGenericPrefetch2275/65536-duplicate
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=768 verified_chunks=768 stored=50343936 logical=50331648 retained=6291456 alloc=51971624 wall=51.157513ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=7786088 wall=9.771081ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=7786088 wall=11.170405ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=7786088 wall=9.845853ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=768 verified_chunks=96 stored=6292992 logical=6291456 retained=6291456 alloc=6475368 wall=8.994749ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=768 verified_chunks=768 stored=50343936 logical=50331648 retained=6291456 alloc=51971624 wall=57.529328ms
+=== RUN   TestBacklogGenericPrefetch2275/65536-interleaved
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50520848 wall=62.423012ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50620112 wall=58.050356ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50620112 wall=63.743917ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50890448 wall=55.647985ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50890448 wall=56.680817ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50520848 wall=55.731518ms
+=== RUN   TestBacklogGenericPrefetch2275/65536-random
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50520848 wall=54.005946ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50557904 wall=76.360763ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50557904 wall=61.35275ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50828240 wall=64.660431ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50557904 wall=52.842779ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=0 verified_chunks=768 stored=50343936 logical=50331648 retained=0 alloc=50791184 wall=57.787348ms
+=== RUN   TestBacklogGenericPrefetch2275/262144-sequential
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=16777216 alloc=206208824 wall=233.940565ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=16777216 alloc=202113008 wall=1.058583662s
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=16777216 alloc=202113008 wall=240.452704ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=16777216 alloc=206307312 wall=368.156677ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=16777216 alloc=206307312 wall=350.312961ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=16777216 alloc=206208048 wall=248.269155ms
+=== RUN   TestBacklogGenericPrefetch2275/262144-overlap
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=766 verified_chunks=768 stored=201338880 logical=201326592 retained=11010048 alloc=206111840 wall=351.371841ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=765 verified_chunks=503 stored=131866480 logical=131858432 retained=11010048 alloc=132457456 wall=196.574602ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=768 verified_chunks=262 stored=68685920 logical=68681728 retained=11010048 alloc=73391712 wall=1.53770214s
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=765 verified_chunks=503 stored=131866480 logical=131858432 retained=11010048 alloc=132457568 wall=180.852997ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=768 verified_chunks=262 stored=68685920 logical=68681728 retained=11010048 alloc=69197408 wall=113.16865ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=766 verified_chunks=768 stored=201338880 logical=201326592 retained=11010048 alloc=201917648 wall=265.725633ms
+=== RUN   TestBacklogGenericPrefetch2275/262144-duplicate
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=9437184 alloc=201898832 wall=296.08715ms
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=768 verified_chunks=288 stored=75502080 logical=75497472 retained=9437184 alloc=80174352 wall=149.081565ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=768 verified_chunks=288 stored=75502080 logical=75497472 retained=9437184 alloc=75980048 wall=116.48606ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=768 verified_chunks=288 stored=75502080 logical=75497472 retained=9437184 alloc=75980048 wall=113.595128ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=768 verified_chunks=288 stored=75502080 logical=75497472 retained=9437184 alloc=75980048 wall=104.178617ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=768 verified_chunks=768 stored=201338880 logical=201326592 retained=9437184 alloc=201898832 wall=268.552408ms
+=== RUN   TestBacklogGenericPrefetch2275/262144-interleaved
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201712400 wall=1.275976972s
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=202082000 wall=281.163556ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201811664 wall=284.654624ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201811664 wall=281.965321ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201811664 wall=286.56138ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201712400 wall=272.652513ms
+=== RUN   TestBacklogGenericPrefetch2275/262144-random
+    regression_test.go:144: mode=0 rep=0 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201982736 wall=1.121863365s
+    regression_test.go:144: mode=1 rep=0 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=202019792 wall=396.984186ms
+    regression_test.go:144: mode=2 rep=0 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201749456 wall=255.341279ms
+    regression_test.go:144: mode=1 rep=1 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=202019792 wall=224.570733ms
+    regression_test.go:144: mode=2 rep=1 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201749456 wall=241.51817ms
+    regression_test.go:144: mode=0 rep=1 consumed=768 hits=0 verified_chunks=768 stored=201338880 logical=201326592 retained=0 alloc=201712400 wall=202.675451ms
+--- PASS: TestBacklogGenericPrefetch2275 (13.00s)
+    --- PASS: TestBacklogGenericPrefetch2275/65536-sequential (0.24s)
+    --- PASS: TestBacklogGenericPrefetch2275/65536-overlap (0.15s)
+    --- PASS: TestBacklogGenericPrefetch2275/65536-duplicate (0.15s)
+    --- PASS: TestBacklogGenericPrefetch2275/65536-interleaved (0.36s)
+    --- PASS: TestBacklogGenericPrefetch2275/65536-random (0.37s)
+    --- PASS: TestBacklogGenericPrefetch2275/262144-sequential (2.51s)
+    --- PASS: TestBacklogGenericPrefetch2275/262144-overlap (2.65s)
+    --- PASS: TestBacklogGenericPrefetch2275/262144-duplicate (1.06s)
+    --- PASS: TestBacklogGenericPrefetch2275/262144-interleaved (2.69s)
+    --- PASS: TestBacklogGenericPrefetch2275/262144-random (2.56s)
+PASS

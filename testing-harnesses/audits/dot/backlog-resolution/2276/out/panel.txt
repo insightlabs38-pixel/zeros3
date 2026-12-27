@@ -1,0 +1,15 @@
+=== RUN   TestBacklogBorrowedRemoteFill2276
+=== RUN   TestBacklogBorrowedRemoteFill2276/16-false
+    regression_test.go:197: remote get packs/b2478010ebb10f7bcf9ed35dbc478883de977b4a16848aa200af7f53a79762ef.pack: remote object is missing
+=== RUN   TestBacklogBorrowedRemoteFill2276/16-true
+    regression_test.go:197: remote get packs/b2478010ebb10f7bcf9ed35dbc478883de977b4a16848aa200af7f53a79762ef.pack: remote object is missing
+=== RUN   TestBacklogBorrowedRemoteFill2276/128-false
+    regression_test.go:197: remote get packs/b2478010ebb10f7bcf9ed35dbc478883de977b4a16848aa200af7f53a79762ef.pack: remote object is missing
+=== RUN   TestBacklogBorrowedRemoteFill2276/128-true
+    regression_test.go:197: remote get packs/b2478010ebb10f7bcf9ed35dbc478883de977b4a16848aa200af7f53a79762ef.pack: remote object is missing
+--- FAIL: TestBacklogBorrowedRemoteFill2276 (0.21s)
+    --- FAIL: TestBacklogBorrowedRemoteFill2276/16-false (0.00s)
+    --- FAIL: TestBacklogBorrowedRemoteFill2276/16-true (0.00s)
+    --- FAIL: TestBacklogBorrowedRemoteFill2276/128-false (0.00s)
+    --- FAIL: TestBacklogBorrowedRemoteFill2276/128-true (0.00s)
+FAIL

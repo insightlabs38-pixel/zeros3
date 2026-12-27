@@ -1,0 +1,8 @@
+=== RUN   TestBacklogPACEOrderedReservation2280
+    regression_test.go:219: mode=0 rep=0 average=48.561869ms exact 12 successful reservations; same two PUT and two GET
+    regression_test.go:219: mode=1 rep=0 average=15.339538ms exact 12 successful reservations; same two PUT and two GET
+    regression_test.go:219: mode=1 rep=1 average=14.262504ms exact 12 successful reservations; same two PUT and two GET
+    regression_test.go:219: mode=0 rep=1 average=21.994622ms exact 12 successful reservations; same two PUT and two GET
+    regression_test.go:227: 36 stable outcomes, explicit abort or exact durable data; unreserved orphan not visible
+--- PASS: TestBacklogPACEOrderedReservation2280 (1.99s)
+PASS

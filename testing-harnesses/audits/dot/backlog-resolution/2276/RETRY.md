@@ -1,0 +1,1 @@
+Initial native offload succeeded, but separately constructed reference reader used pre-RemoteInit config without native-assigned StoreID, so remote signed object lookup returned missing. Load actual persisted remoteConfig after RemoteInit; all original cache/geometry/byte/cancellation checks and reference implementation unchanged. Preserve initial failure and separate retry.
