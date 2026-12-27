@@ -25,6 +25,13 @@ case ${1:-cache} in
    map=-146,21
    region='/^type xdDirectory struct {/,/^type authDeltaBody struct {/p; /^func (c \*authCtx) newDelta(/,/^}/p; /^type xdProgCache struct {/,/^}/p; /^func (c \*xdProgCache) purge(/,/^}/p; /^func (c \*xdProgCache) dropTagged(/,/^}/p; /^\s*"weak"/p'
    ;;
+ splice)
+   patches=(0005-reuse-reconstruction 0006-fit-output 0007-charge-loans 0010-scratch-lifetime 0022-destinations 0028-splice)
+   testfile=zeros3_astra_splice_test.go
+   rev=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be
+   map=-145,21
+   region='/^func (x \*authLong) readAt(/,/^}/p; /^func (x \*authLong) scatter(/,/^func (x \*authLong) checkFrames(/p'
+   ;;
  routed)
    patches=(0005-reuse-reconstruction 0006-fit-output 0007-charge-loans 0010-scratch-lifetime 0022-destinations)
    testfile=zeros3_astra_project_test.go
@@ -144,6 +151,7 @@ for patch in "${patches[@]}"; do
     0001-*|0002-*) omit=-131,35 ;;
     0015-*) omit=-153,14 ;;
     0012-*) omit=-145,22 ;;
+    *-splice) omit=-146,21 ;;
     0022-*) omit=-146,21 ;;
     0020-*) omit=-146,21 ;;
     0014-*) omit=-132,35 ;;
@@ -169,6 +177,7 @@ if [[ ${1:-cache} == directory ]];then
  git add -- zeros3.go
 fi
 tests=("$testfile")
+if [[ ${1:-cache} == splice ]]; then tests+=(zeros3_astra_buffers_test.go zeros3_astra_project_test.go); fi
 if [[ ${1:-cache} == extents ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go zeros3_astra_edge_test.go); fi
 if [[ ${1:-cache} == routed ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == flights ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go); fi
