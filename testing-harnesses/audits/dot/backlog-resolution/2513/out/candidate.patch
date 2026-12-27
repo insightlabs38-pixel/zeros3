@@ -1,0 +1,298 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56675,7 +56675,11 @@
+ 	// The volumes' roots are captured here, as the catalogs among them name manifests (DF182): the graph under construction must
+ 	// count the same ones by their nodes. Of a leaf that several catalogs share the rows are taken once, unless
+ 	// the caller is told each root or counts them by snapshot.
+-	vols := s.captureVolumes(nil)
++	var protRanges map[string][]protVolumeRange
++	if o.owners != nil {
++		protRanges = o.owners.protRanges
++	}
++	vols := s.captureVolumesFor(nil, protRanges)
+ 	each := obs != nil || o.content != nil || o.graph != nil && o.graph.g.tiers != nil
+ 	if o.graph != nil {
+ 		o.graph.g.leaves = !each
+@@ -159262,7 +159266,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "fd34f468f95feae763f3371f36e96d7395a62b35425c804ef06089a3d95ce304"
+ 
+ // END rgProducerSource
+ 
+@@ -193597,7 +193601,7 @@
+ 	var domains, packs packIDList
+ 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
+ 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
+-	classRoot := flags.String("root", "", "class: the root, as bucket:NAME, volume:ID or tree:ID; -m gives its parity columns")
++	classRoot := flags.String("root", "", "class: bucket:NAME, volume:ID, tree:ID or volume-range:ID:OFFSET:LENGTH; -m gives its parity columns")
+ 	whole := flags.Bool("whole", false, "class: beside the store, k <= m: the parity alone gives each of its packs back")
+ 	remove := flags.Bool("remove", false, "class: take the root's class away")
+ 	deep := flags.Bool("deep", false, "commitments: read and prove every set and pack the classes rely on")
+@@ -198366,7 +198370,7 @@
+ 
+ // protClass is what one root asks for.
+ type protClass struct {
+-	Root  string `json:"root"` // bucket:NAME, volume:ID or tree:ID
++	Root  string `json:"root"` // bucket:NAME, volume:ID, tree:ID or volume-range:ID:OFFSET:LENGTH
+ 	M     int    `json:"m"`
+ 	Whole bool   `json:"whole,omitempty"`
+ }
+@@ -198403,6 +198407,27 @@
+ 	return c.Classes[i], true
+ }
+ 
++// A volume range is an additional promise about the intersecting committed bytes of every
++// captured generation. It never lowers the ordinary volume or another owner's promise.
++// All map structure of each intersecting generation is included conservatively.
++type protVolumeRange struct {
++	name, id string
++	off, end int64
++}
++
++func parseProtVolumeRange(name string) (protVolumeRange, bool) {
++	p := strings.Split(name, ":")
++	if len(p) != 4 || p[0] != "volume-range" || !validSnapshotUUID(p[1]) {
++		return protVolumeRange{}, false
++	}
++	off, e := strconv.ParseInt(p[2], 10, 64)
++	n, f := strconv.ParseInt(p[3], 10, 64)
++	if e != nil || f != nil || off < 0 || n <= 0 || off > math.MaxInt64-n || strconv.FormatInt(off, 10) != p[2] || strconv.FormatInt(n, 10) != p[3] {
++		return protVolumeRange{}, false
++	}
++	return protVolumeRange{name, p[1], off, off + n}, true
++}
++
+ // protClassRoot checks a root's name as a class names it.
+ func protClassRoot(root string) error {
+ 	kind, id, _ := strings.Cut(root, ":")
+@@ -198415,8 +198440,12 @@
+ 		if validSnapshotUUID(id) {
+ 			return nil
+ 		}
++	case "volume-range":
++		if _, ok := parseProtVolumeRange(root); ok {
++			return nil
++		}
+ 	}
+-	return fmt.Errorf("protect: a class names a root as bucket:NAME, volume:ID or tree:ID, not %q", root)
++	return fmt.Errorf("protect: a class names a root as bucket:NAME, volume:ID, tree:ID or volume-range:ID:OFFSET:LENGTH, not %q", root)
+ }
+ 
+ func (c *protectConfig) validateClasses() error {
+@@ -198521,25 +198550,85 @@
+ 	return cfg.base()
+ }
+ 
++// protRangeData adds only visible data rows within the selected committed ranges. The
++// reachability walk already marks all structure, including patch bases, separately.
++func (s *Store) protRangeData(u *ownerMarks, tbl *digestTable) error {
++	for _, r := range u.protRoots {
++		if !slices.ContainsFunc(u.protRanges[r.Volume], func(q protVolumeRange) bool { return q.off < r.Size }) {
++			continue
++		}
++		v, e := s.volOpenView(r)
++		if e != nil {
++			return fmt.Errorf("protect: captured volume %s range: %w", r.key(), e)
++		}
++		for _, q := range u.protRanges[r.Volume] {
++			end := min(r.Size, q.end)
++			if q.off >= end {
++				continue
++			}
++			set := u.sets.push(0, u.owner(UsageRoot{Kind: "volume-range", ID: strings.TrimPrefix(q.name, "volume-range:")}), usageCurrent)
++			const window = 1 << 14
++			for b, b1 := uint64(q.off)>>r.geo.blockLog, r.geo.blocks(end); b < b1; {
++				at, ok, e := v.next(b)
++				if e != nil {
++					return fmt.Errorf("protect: captured volume %s range: %w", r.key(), e)
++				}
++				if !ok || at >= b1 {
++					break
++				}
++				b = min(b1, at/window*window+window)
++				rows, e := v.rows(at, b)
++				if e != nil {
++					return fmt.Errorf("protect: captured volume %s range: %w", r.key(), e)
++				}
++				for _, x := range rows {
++					if x.kind != volData {
++						continue
++					}
++					p := tbl.find(x.sum)
++					if p < 0 || tbl.lens[p] != int64(x.clen) {
++						return fmt.Errorf("protect: captured volume %s range is outside the live closure", r.key())
++					}
++					u.mark(p, set)
++				}
++			}
++		}
++	}
++	return nil
++}
++
+ // protClassify attributes every live record to its owners and gives each pack the strongest class among them. The roots of
+ // classes get their packs and loose records listed.
+ func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
+ 	start := time.Now()
+ 	defer s.beginRead()()
+ 	u := &ownerMarks{inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
++	for _, c := range cfg.Classes {
++		if r, ok := parseProtVolumeRange(c.Root); ok {
++			if u.protRanges == nil {
++				u.protRanges = map[string][]protVolumeRange{}
++			}
++			u.protRanges[r.id] = append(u.protRanges[r.id], r)
++		}
++	}
+ 	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Project data against the exact immutable roots captured by this same scan.
++	// No second generation lookup and no retention of all volume data extents.
++	rangeErr := s.protRangeData(u, rr.tbl)
+ 	u.recs.settle(u.sets)
+ 	u.manSets.settle(u.sets)
+ 	cl := &protClasses{packs: map[string]protNeed{}, shared: map[string]bool{}, byNeed: map[string]map[protNeed]int64{}, keep: map[string][][32]byte{},
+-		roots: map[string]*protRootCover{}, complete: rr.OK() && !u.sets.over}
++		roots: map[string]*protRootCover{}, complete: rr.OK() && !u.sets.over && rangeErr == nil}
+ 	switch {
+ 	case !rr.OK():
+ 		cl.why = "the live closure is not whole"
+ 	case u.sets.over:
+ 		cl.why = "too many sets of owners"
++	case rangeErr != nil:
++		cl.why = rangeErr.Error()
+ 	}
+ 	byOwner := make([]*protRootCover, len(u.owners)) // the owners with a class
+ 	needOf := make([]protNeed, len(u.owners))
+@@ -198990,6 +199079,9 @@
+ 		need := protNeed{c.M, c.Whole}
+ 		rs := ProtectRootState{Root: c.Root, M: c.M, Whole: c.Whole, Metadata: meta}
+ 		rs.Survives = protClassPromise(cfg, need)
++		if _, ok := parseProtVolumeRange(c.Root); ok {
++			rs.Survives += "; selected committed volume bytes and their map structure, not the entire volume"
++		}
+ 		cov := cl.roots[c.Root]
+ 		rs.Present = cov != nil && cov.any
+ 		shapes := map[string]bool{}
+@@ -203634,10 +203726,11 @@
+ // uncommitted tree (as one more root) and the uncommitted blocks. It is taken under vols.mu, so a commit, fork or
+ // deletion is in it entirely or not at all.
+ type volCapture struct {
+-	roots  []volRootRefs // sorted by key
+-	blocks []chunkSum    // uncommitted blocks of open writers
+-	spans  []volSpan     // whose they are, in order
+-	issues []VerifyIssue
++	protRoots []*VolumeRoot // retained only for requested protection ranges
++	roots     []volRootRefs // sorted by key
++	blocks    []chunkSum    // uncommitted blocks of open writers
++	spans     []volSpan     // whose they are, in order
++	issues    []VerifyIssue
+ }
+ 
+ // volSpan is the end in volCapture.blocks of what one writer has.
+@@ -203691,6 +203784,9 @@
+ // captureVolumes takes the capture. A root known already holds is not read again (its file is immutable; the live
+ // graph's rotation re-reads them); every other root is read and validated.
+ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
++	return s.captureVolumesFor(known, nil)
++}
++func (s *Store) captureVolumesFor(known map[string]volRootRefs, ranges map[string][]protVolumeRange) *volCapture {
+ 	c := &volCapture{}
+ 	s.vols.mu.Lock()
+ 	defer s.vols.mu.Unlock()
+@@ -203728,6 +203824,9 @@
+ 				continue
+ 			}
+ 			c.roots = append(c.roots, volRootRefs{size: r.Size, key: key, refs: r.refs(), geo: r.geo})
++			if len(ranges[vol]) != 0 {
++				c.protRoots = append(c.protRoots, r)
++			}
+ 			commits[g] = r.commit
+ 			parents = append(parents, r)
+ 		}
+@@ -280356,12 +280455,15 @@
+ 
+ // ownerMarks is what a reachability scan learns for a report (reachOpts.owners). Its methods do nothing on nil.
+ type ownerMarks struct {
+-	name   func(UsageRoot) string
+-	owners []string
+-	byName map[string]uint32
+-	byRoot map[[2]string]uint32 // without name: kind and ID
+-	sets   *ownerSets
+-	inline func(sha [32]byte) bool // whether a manifest is a record
++	protRanges map[string][]protVolumeRange
++	protRoots  []*VolumeRoot
++	protNodes  ownerPile // range ownership of map structure only
++	name       func(UsageRoot) string
++	owners     []string
++	byName     map[string]uint32
++	byRoot     map[[2]string]uint32 // without name: kind and ID
++	sets       *ownerSets
++	inline     func(sha [32]byte) bool // whether a manifest is a record
+ 
+ 	at        uint32      // the set of what is being merged
+ 	recs      ownerColumn // by position in the scan's table
+@@ -280446,6 +280548,10 @@
+ 	u.files, u.logs = map[string]uint32{}, map[string]uint32{}
+ 	u.reaching, u.bodies, u.bodyRecs = ownerPile{}, map[[32]byte]uint32{}, map[[32]byte]usageBody{}
+ 	u.listOwn, u.listRows, u.nodes = ownerPile{}, ownerPile{}, ownerPile{}
++	if len(u.protRanges) > 0 {
++		u.protNodes = ownerPile{}
++		u.protRoots = nil
++	}
+ 	for c := (rootLogCursor{l: roots}); c.next(); {
+ 		if st := &c.st; st.kind == stepManifest {
+ 			bucket, key := st.names()
+@@ -280593,6 +280699,9 @@
+ 	if u == nil {
+ 		return
+ 	}
++	if len(u.protRanges) > 0 {
++		u.protRoots = c.protRoots
++	}
+ 	for i := range c.roots {
+ 		r := &c.roots[i]
+ 		var set uint32
+@@ -280621,6 +280730,17 @@
+ 				a[usageLogical] += r.size
+ 			}
+ 			u.logs[k.dir+"/"+id] = u.sets.push(0, owner, usageCurrent)
++			if kind == "volume" && gen != "uncommitted" {
++				for _, pr := range u.protRanges[id] {
++					if pr.off >= r.size {
++						continue
++					}
++					rangeSet := u.sets.push(0, u.owner(UsageRoot{Kind: "volume-range", ID: strings.TrimPrefix(pr.name, "volume-range:")}), class)
++					for _, ref := range r.refs {
++						u.protNodes.add(ref.sum, rangeSet)
++					}
++				}
++			}
+ 		}
+ 		for _, ref := range r.refs {
+ 			u.nodes.add(ref.sum, set)
+@@ -280635,6 +280755,19 @@
+ 	}
+ 	set := u.nodes.take(u.sets, sum)
+ 	u.mark(tbl.find(sum), set)
++	if len(u.protNodes) > 0 {
++		scope := u.protNodes.take(u.sets, sum)
++		if scope != 0 {
++			u.mark(tbl.find(sum), scope)
++			base, _ := p.split()
++			for _, r := range base {
++				u.mark(tbl.find(r.sum), scope)
++			}
++			for _, r := range p.nodes {
++				u.protNodes.add(r.sum, scope)
++			}
++		}
++	}
+ 	for _, c := range p.nodes {
+ 		u.nodes.add(c.sum, set)
+ 	}

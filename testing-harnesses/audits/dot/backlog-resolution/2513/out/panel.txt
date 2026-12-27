@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeVolumeRangeClass2513
+    regression_test.go:221: actual full records=514 bytes=11728388 scoped all generations=89 bytes=2135213 head-only=89 bytes=2135213 structural map records=32 bytes=20935
+    regression_test.go:257: actual volume physical packs=22 scoped stronger packs=5 remaining loose bytes=0 scoped loose=0
+    regression_test.go:345: range=volume-range:01a2b9da-cf55-75df-989d-d5a645a5ae58:0:65536 packs=2 at=2 verified=2 shared=2 met=true
+    regression_test.go:345: range=volume-range:01a2b9da-cf55-75df-989d-d5a645a5ae58:1048576:4194304 packs=5 at=5 verified=5 shared=5 met=true
+    regression_test.go:345: range=volume-range:01a2b9da-cf55-75df-989d-d5a645a5ae58:1048577:1 packs=2 at=2 verified=0 shared=2 met=true
+    regression_test.go:345: range=volume-range:01a2b9da-cf55-75df-989d-d5a645a5ae58:67043328:65536 packs=1 at=1 verified=1 shared=1 met=true
+    regression_test.go:417: independent selected=5 of volume packs=22 exact captured roots2 then generation3
+--- PASS: TestBacklogNativeVolumeRangeClass2513 (2.85s)
+PASS
