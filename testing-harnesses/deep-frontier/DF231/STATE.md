@@ -6,4 +6,14 @@
   DF224_DF225_DF226_DF227_INTEGRATED, all leases released; FF from a2580d87, 35 commits identity clean). Tested source 4c1aa793,
   engine blob e53ae50caa87e9a1232c86e26fa788751562dcb4. Gates there (DF227 raw/gate.txt): fast PASS 296 s, then authority PASS 1221 s.
 - Predecessor slot DF227: COMPLETE, released, published at the pin. No recovery needed.
-- Next: read distributed/replica/handoff source and peers' claims; select own slice; owner-scoped txn/staging/typed-root (supplementary).
+- Selected own slice (adaptive, before peer merge): **one owner across servers**. The distributed workflow (transfer of typed
+  roots between servers, capture send, pools/replicas, stages, DF204 transactions) works only with the store's own address; below
+  an owner's prefix (DF184) /root, /root/check, /root/mend, the bulk chunk paths and /stage are refused. Baseline: owner-scoped
+  tenant cannot move or recover its volumes/trees between stores at all. Invariant: below an owner's prefix every typed root read,
+  offered, checked, mended or staged is the owner's; no answer tells or gives content by a digest the owner has not had (DF220's
+  rule, extended to map nodes and chunks of volumes and trees); a generation is advertised only once its destination published
+  it; an interrupted import publishes nothing. Oracle: owner on A -> owner on B by transfer, B killed mid-import, resumed,
+  rival owner and store-held content as adverse controls, exact generations/commitments against a model.
+  Handoff seams: DF228 decision record / DF229 availability receipt / DF230 reader routing take an owner-scoped endpoint as
+  any other; DF231 reconciles after their READY.
+- Next: implement ownPossess (map of possession by owner) in sections 16zd/16zn, owner checks in /root*, bulk, /stage; test.
