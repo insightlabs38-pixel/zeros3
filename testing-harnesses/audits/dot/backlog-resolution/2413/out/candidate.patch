@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "2c5be856408123454cea240bea86f8324f04198d6dc0cb2c2e4459f8ab252cee"
+ 
+ // END rgProducerSource
+ 
+@@ -285493,6 +285493,10 @@
+ 	if err := dec.Decode(p); err != nil {
+ 		return nil, recErr("%s: %v", name, err)
+ 	}
++	var trailing json.RawMessage
++	if err := dec.Decode(&trailing); err != io.EOF {
++		return nil, recErr("%s: trailing data after the plan", name)
++	}
+ 	if p.Format != recoveryFormat || p.Version != recoveryVersion {
+ 		return nil, recErr("%s is not a recovery plan of version %d", name, recoveryVersion)
+ 	}

@@ -1,0 +1,40 @@
+fixed_baseline_all_zero_median 33 of 33 floor_scale_count 33 current_temporal_peer_rank_identical True
+input_rows 28076 hosts 11 metrics ['InSegs', 'OutSegs', 'PassiveOpens', 'RetransSegs', 'TCPSynRetrans', 'TCPTimeouts', 'orphan'] pre_injection_rows 1554 events 339 gaps_gt_1m 4
+events_with_observations {'corrupt': 171, 'loss': 159, 'delay': 9} labeled_node_samples 2709
+corrupt peer_current_rank n 171 median_event_avg_rank 4.889 mean_event_avg_rank 4.86 event_avg_top3 12 first_observed_top3 136
+corrupt preperiod_temporal_rank n 171 median_event_avg_rank 4.889 mean_event_avg_rank 4.86 event_avg_top3 12 first_observed_top3 136
+corrupt combined_current_rank n 171 median_event_avg_rank 4.889 mean_event_avg_rank 4.86 event_avg_top3 12 first_observed_top3 136
+corrupt prior_only_ewma_rank n 171 median_event_avg_rank 1.5 mean_event_avg_rank 2.176 event_avg_top3 153 first_observed_top3 77
+corrupt prior_ewma_alpha_0.1 n 171 median_event_avg_rank 1.5 mean_event_avg_rank 2.191 event_avg_top3 153 first_observed_top3 76
+corrupt prior_ewma_alpha_0.65 n 171 median_event_avg_rank 1.556 mean_event_avg_rank 2.194 event_avg_top3 153 first_observed_top3 77
+delay peer_current_rank n 9 median_event_avg_rank 5.375 mean_event_avg_rank 5.676 event_avg_top3 0 first_observed_top3 6
+delay preperiod_temporal_rank n 9 median_event_avg_rank 5.375 mean_event_avg_rank 5.676 event_avg_top3 0 first_observed_top3 6
+delay combined_current_rank n 9 median_event_avg_rank 5.375 mean_event_avg_rank 5.676 event_avg_top3 0 first_observed_top3 6
+delay prior_only_ewma_rank n 9 median_event_avg_rank 1.556 mean_event_avg_rank 4.633 event_avg_top3 6 first_observed_top3 2
+delay prior_ewma_alpha_0.1 n 9 median_event_avg_rank 1.667 mean_event_avg_rank 4.646 event_avg_top3 6 first_observed_top3 2
+delay prior_ewma_alpha_0.65 n 9 median_event_avg_rank 1.778 mean_event_avg_rank 4.68 event_avg_top3 6 first_observed_top3 2
+loss peer_current_rank n 159 median_event_avg_rank 5.05 mean_event_avg_rank 5.3 event_avg_top3 0 first_observed_top3 122
+loss preperiod_temporal_rank n 159 median_event_avg_rank 5.05 mean_event_avg_rank 5.3 event_avg_top3 0 first_observed_top3 122
+loss combined_current_rank n 159 median_event_avg_rank 5.05 mean_event_avg_rank 5.3 event_avg_top3 0 first_observed_top3 122
+loss prior_only_ewma_rank n 159 median_event_avg_rank 1.556 mean_event_avg_rank 2.155 event_avg_top3 139 first_observed_top3 65
+loss prior_ewma_alpha_0.1 n 159 median_event_avg_rank 1.556 mean_event_avg_rank 2.132 event_avg_top3 141 first_observed_top3 60
+loss prior_ewma_alpha_0.65 n 159 median_event_avg_rank 1.556 mean_event_avg_rank 2.18 event_avg_top3 140 first_observed_top3 64
+chronological peer_current_rank early n 169 event_avg_top3 11 median_rank 5.0
+chronological peer_current_rank late n 170 event_avg_top3 1 median_rank 4.972
+chronological preperiod_temporal_rank early n 169 event_avg_top3 11 median_rank 5.0
+chronological preperiod_temporal_rank late n 170 event_avg_top3 1 median_rank 4.972
+chronological combined_current_rank early n 169 event_avg_top3 11 median_rank 5.0
+chronological combined_current_rank late n 170 event_avg_top3 1 median_rank 4.972
+chronological prior_only_ewma_rank early n 169 event_avg_top3 133 median_rank 1.6
+chronological prior_only_ewma_rank late n 170 event_avg_top3 165 median_rank 1.5
+chronological prior_ewma_alpha_0.1 early n 169 event_avg_top3 135 median_rank 1.6
+chronological prior_ewma_alpha_0.1 late n 170 event_avg_top3 165 median_rank 1.5
+chronological prior_ewma_alpha_0.65 early n 169 event_avg_top3 134 median_rank 1.6
+chronological prior_ewma_alpha_0.65 late n 170 event_avg_top3 165 median_rank 1.5
+baseline peer_current_rank mean_rank 6.0 top3_fraction 0.00474
+baseline preperiod_temporal_rank mean_rank 6.0 top3_fraction 0.00474
+baseline combined_current_rank mean_rank 6.0 top3_fraction 0.00474
+baseline prior_only_ewma_rank mean_rank 6.0 top3_fraction 0.25284
+baseline prior_ewma_alpha_0.1 mean_rank 6.0 top3_fraction 0.25483
+baseline prior_ewma_alpha_0.65 mean_rank 6.0 top3_fraction 0.25284
+Note: this trace is network injection with counters, not disk I/O latency; no causal or production diagnosis claim.
