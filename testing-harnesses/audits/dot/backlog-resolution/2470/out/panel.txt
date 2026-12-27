@@ -1,0 +1,51 @@
+=== RUN   TestBacklogSteppedCompact2470
+=== RUN   TestBacklogSteppedCompact2470/6291456
+    regression_test.go:88: DF191 source=adf8fdab2053595f6b14f6de3fafe8a62274afffff5276f74f6ed9e6d5029011 bytes=6291456
+    regression_test.go:88: DF195 source=fc02312fefafffe1d098b495e6cf2c9882905885a25bb342a74745197260f751 bytes=6291456
+    regression_test.go:88: DF199 source=4d1f994d8e414e98312bb3092b7ff3d46633c13933d39442d670718b228fef8c bytes=6291456
+    regression_test.go:88: DF203 source=1614c29c45f7a2035793ed675ea7d1092bf2ef4e4c045373b30955d5b31c6b21 bytes=6291456
+    regression_test.go:88: DF207 source=1cb053fb40930c17e036ef19395f798e1980ea33b946492ef047f2e172e5cd84 bytes=6291456
+    regression_test.go:88: DF211 source=404a673e040dd0930064ee1c731590ce05a56a74f27aebf482e78d954ef5d0f9 bytes=6291456
+    regression_test.go:180: width=6291456 round=0 compact=false resident=3 charge=45613056 heapAllocDelta=26739008 heapInuseDelta=26738688 rssDelta=-385024
+    regression_test.go:183: width=6291456 round=0 compact=false hits=9 misses=9 peakCharge=45613056 build=135.446809ms match=367.826µs total=136.885798ms
+    regression_test.go:180: width=6291456 round=0 compact=true resident=3 charge=42467328 heapAllocDelta=23593152 heapInuseDelta=23592960 rssDelta=-131072
+    regression_test.go:183: width=6291456 round=0 compact=true hits=9 misses=9 peakCharge=42467328 build=113.069168ms match=325.758µs total=114.479141ms
+    regression_test.go:180: width=6291456 round=1 compact=true resident=3 charge=42467328 heapAllocDelta=23593152 heapInuseDelta=23592960 rssDelta=-5406720
+    regression_test.go:183: width=6291456 round=1 compact=true hits=9 misses=9 peakCharge=42467328 build=114.459537ms match=323.386µs total=116.089341ms
+    regression_test.go:180: width=6291456 round=1 compact=false resident=3 charge=45613056 heapAllocDelta=26738784 heapInuseDelta=26738688 rssDelta=-1867776
+    regression_test.go:183: width=6291456 round=1 compact=false hits=9 misses=9 peakCharge=45613056 build=136.463221ms match=492.851µs total=137.947057ms
+=== RUN   TestBacklogSteppedCompact2470/8178892
+    regression_test.go:88: DF191 source=3709190bf45fe79e13a7ed192b7eb349af97b8f54da7f1a65ddf28311f1e68c2 bytes=8178892
+    regression_test.go:88: DF195 source=0f4991e203c5443dfe4bb0b06103bc6a9f3c66e86a41e0c037c68ea6ad88edca bytes=8178892
+    regression_test.go:88: DF199 source=92675a15b250e6c1a0262a97cecef38bbc6b7173759dcc8bd4135b0c4324fc61 bytes=8178892
+    regression_test.go:88: DF203 source=4dbcdac23b8fa34d59956ec559c7cad58900c6a799e1be443b31527f2a37a28c bytes=8178892
+    regression_test.go:88: DF207 source=468b4f9a58b424a85be0e7df5036d46e51958d2f0ddda4bb32635304ed69d758 bytes=8178892
+    regression_test.go:88: DF211 source=5c194a0982abf6647292825b7ad983c47aa1838187eaa849bc03ab1a65103c05 bytes=8178892
+    regression_test.go:180: width=8178892 round=0 compact=false resident=2 charge=34183576 heapAllocDelta=17826432 heapInuseDelta=17842176 rssDelta=-5877760
+    regression_test.go:183: width=8178892 round=0 compact=false hits=0 misses=18 peakCharge=34183576 build=1.194933551s match=3.827118ms total=1.207700224s
+    regression_test.go:180: width=8178892 round=0 compact=true resident=3 charge=48129636 heapAllocDelta=23593152 heapInuseDelta=23592960 rssDelta=-45936640
+    regression_test.go:183: width=8178892 round=0 compact=true hits=9 misses=9 peakCharge=48129636 build=184.042353ms match=408.253µs total=185.833115ms
+    regression_test.go:180: width=8178892 round=1 compact=true resident=3 charge=48129636 heapAllocDelta=23593152 heapInuseDelta=23592960 rssDelta=-14221312
+    regression_test.go:183: width=8178892 round=1 compact=true hits=9 misses=9 peakCharge=48129636 build=160.283131ms match=394.855µs total=161.95183ms
+    regression_test.go:180: width=8178892 round=1 compact=false resident=2 charge=34183576 heapAllocDelta=17825160 heapInuseDelta=17817600 rssDelta=-65536
+    regression_test.go:183: width=8178892 round=1 compact=false hits=0 misses=18 peakCharge=34183576 build=328.851273ms match=323.166µs total=330.316643ms
+=== RUN   TestBacklogSteppedCompact2470/0
+    regression_test.go:88: DF191 source=e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c bytes=8500661
+    regression_test.go:88: DF195 source=f7466c89c389f192ff67bb62cf334346ce6c00136f4c90cd0e41dc5b2f5fb04c bytes=8577849
+    regression_test.go:88: DF199 source=204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc bytes=8851451
+    regression_test.go:88: DF203 source=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124 bytes=9019250
+    regression_test.go:88: DF207 source=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3 bytes=9255030
+    regression_test.go:88: DF211 source=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    regression_test.go:180: width=0 round=0 compact=false resident=2 charge=35255092 heapAllocDelta=17825864 heapInuseDelta=17825792 rssDelta=-4988928
+    regression_test.go:183: width=0 round=0 compact=false hits=0 misses=18 peakCharge=36622649 build=485.070309ms match=675.87µs total=487.387015ms
+    regression_test.go:180: width=0 round=0 compact=true resident=3 charge=49522921 heapAllocDelta=23593152 heapInuseDelta=23592960 rssDelta=-7536640
+    regression_test.go:183: width=0 round=0 compact=true hits=6 misses=12 peakCharge=50213297 build=288.374248ms match=418.853µs total=290.429165ms
+    regression_test.go:180: width=0 round=1 compact=true resident=3 charge=49522921 heapAllocDelta=23593152 heapInuseDelta=23592960 rssDelta=-131072
+    regression_test.go:183: width=0 round=1 compact=true hits=6 misses=12 peakCharge=50213297 build=952.670948ms match=1.802551ms total=961.744051ms
+    regression_test.go:180: width=0 round=1 compact=false resident=2 charge=35255092 heapAllocDelta=17825608 heapInuseDelta=17825792 rssDelta=-6815744
+    regression_test.go:183: width=0 round=1 compact=false hits=0 misses=18 peakCharge=36622649 build=369.803371ms match=346.071µs total=372.053841ms
+--- PASS: TestBacklogSteppedCompact2470 (4.84s)
+    --- PASS: TestBacklogSteppedCompact2470/6291456 (0.60s)
+    --- PASS: TestBacklogSteppedCompact2470/8178892 (2.00s)
+    --- PASS: TestBacklogSteppedCompact2470/0 (2.24s)
+PASS

@@ -1,0 +1,179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146233,6 +146233,7 @@
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+ // is a candidate for several later targets and is indexed once, not once per target.
+ type authIdxCache struct {
++	forceWide bool // reference/control: preserve full-width cached stepped table
+ 	gets   atomic.Int64 // DF43: lookups (tests count the planning indexes base-major trials avoid)
+ 	mu     sync.Mutex
+ 	budget int64
+@@ -146263,7 +146264,7 @@
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+-		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		x, err := dwDcoreBuildIndexNMode([][]byte{b}, p, nil, 1, !c.forceWide)
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -146271,7 +146272,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = int64(cap(x.table)+cap(x.bloom))*8 + int64(cap(x.narrowLow))*4 + int64(cap(x.narrowHigh))*3 + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+@@ -173779,6 +173780,8 @@
+ 	total  int64
+ 	nbits  uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
+ 	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
++	narrowLow []uint32 // cached single stepped base: position24 and tag low8
++	narrowHigh [][3]byte // tag high8 and both original side checks
+ 	tmask  uint64
+ 	tshift uint
+ 	step   int      // Params.Step in effect (0: every sampled position)
+@@ -173830,6 +173833,10 @@
+ // dwDcoreBuildIndexN is BuildIndexInto with workers goroutines hashing a stepped index's anchors; the inserts keep
+ // their order, so the index does not depend on workers.
+ func dwDcoreBuildIndexN(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int) (*dwDcoreIndex, error) {
++	return dwDcoreBuildIndexNMode(bases, p, recycle, workers, false)
++}
++
++func dwDcoreBuildIndexNMode(bases [][]byte, p dwDcoreParams, recycle *[]uint64, workers int, narrow bool) (*dwDcoreIndex, error) {
+ 	if !p.valid() || len(bases) > dwDcore_maxBases {
+ 		return nil, dwDcoreErrParams
+ 	}
+@@ -173847,7 +173854,10 @@
+ 	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
+ 	x.density()
+ 	tbits := x.tableBits()
+-	if recycle != nil && len(*recycle) >= 1<<tbits {
++	if narrow && x.step > 0 && len(bases) == 1 && total < 1<<24 && recycle == nil {
++		x.narrowLow = make([]uint32, 1<<tbits)
++		x.narrowHigh = make([][3]byte, 1<<tbits)
++	} else if recycle != nil && len(*recycle) >= 1<<tbits {
+ 		x.table = (*recycle)[:1<<tbits]
+ 		clear(x.table)
+ 	} else {
+@@ -174176,6 +174186,10 @@
+ }
+ 
+ func (x *dwDcoreIndex) insertStep(m uint64, voff int64, sides uint64) {
++	if x.narrowLow != nil {
++		x.insertStepNarrow(m, voff, sides)
++		return
++	}
+ 	slot, tag, n := m>>x.tshift, m>>8&0xffff, 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+ 		e := x.table[slot]
+@@ -174196,6 +174210,9 @@
+ 
+ // bestStep is bestNear over a stepped table.
+ func (x *dwDcoreIndex) bestStep(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	if x.narrowLow != nil {
++		return x.bestStepNarrow(t, i, lo, m, hint, loc, dc)
++	}
+ 	slot, tag, score := m>>x.tshift, m>>8&0xffff, 0
+ 	var sides uint64
+ 	checked := i >= 8 && i+24 <= len(t)
+@@ -174240,6 +174257,77 @@
+ 	return
+ }
+ 
++func (x *dwDcoreIndex) insertStepNarrow(m uint64, voff int64, sides uint64) {
++	slot, tag, n := m>>x.tshift, m>>8&0xffff, 0
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.narrowLow[slot]
++		if e == 0 {
++			x.putNarrow(slot, tag, uint64(voff+1), sides)
++			x.Anchors++
++			return
++		}
++		if uint64(e>>24) == tag&0xff && uint64(x.narrowHigh[slot][0]) == tag>>8 {
++			if n++; n >= x.p.Slots {
++				break
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	x.Dropped++
++}
++
++func (x *dwDcoreIndex) bestStepNarrow(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++	slot, tag, score := m>>x.tshift, m>>8&0xffff, 0
++	var sides uint64
++	checked := i >= 8 && i+24 <= len(t)
++	if checked {
++		sides = dwDcore_stepSides(t[i-8:])
++	}
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		at := slot
++		e := x.narrowLow[at]
++		if e == 0 {
++			break
++		}
++		slot = (slot + 1) & x.tmask
++		if uint64(e>>24) != tag&0xff || uint64(x.narrowHigh[at][0]) != tag>>8 {
++			continue
++		}
++		v := int64(e&0xffffff) - 1
++		b, o := x.locate(v)
++		src := x.bases[b]
++		if d := (uint64(x.narrowHigh[at][1]) | uint64(x.narrowHigh[at][2])<<8) ^ sides; checked && d&0xff != 0 && d>>8 != 0 && o >= 8 && o+24 <= int64(len(src)) {
++			continue
++		}
++		f, bk, ok := dc.get(v-int64(i), i)
++		if !ok {
++			f = dwDcore_commonPrefix(src[o:], t[i:])
++			if f >= dwDcoreStepWindow {
++				bk = min(i-lo, int(o))
++				bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
++				dc.put(v-int64(i), i-bk, i+f)
++			}
++		}
++		if f < dwDcoreStepWindow {
++			continue
++		}
++		sc := f + bk
++		if hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius {
++			sc -= loc
++		}
++		if sc > score {
++			score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
++		}
++	}
++	return
++}
++
++func (x *dwDcoreIndex) putNarrow(i, tag, pos, sides uint64) {
++	x.narrowLow[i] = uint32(pos | tag<<24)
++	x.narrowHigh[i] = [3]byte{byte(tag >> 8), byte(sides), byte(sides >> 8)}
++}
++
++
+ func (x *dwDcoreIndex) indexStep(bi int, b []byte, workers int) {
+ 	n, vs := (len(b)-dwDcoreStepWindow)/x.step+1, x.starts[bi]
+ 	if len(b) < dwDcoreStepWindow {
+@@ -174250,9 +174338,16 @@
+ 		for len(hs) > 0 {
+ 			m := min(len(hs), batch)
+ 			var touch uint64
+-			for _, h := range hs[:m] { // as insertMixed: the batch's cache misses overlap
+-				x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
+-				touch += x.table[h>>x.tshift]
++			if x.narrowLow != nil {
++				for _, h := range hs[:m] {
++					x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
++					touch += uint64(x.narrowLow[h>>x.tshift])
++				}
++			} else {
++				for _, h := range hs[:m] { // as insertMixed: the batch's cache misses overlap
++					x.bloom[h>>x.bshift] |= dwDcore_stepBits(h)
++					touch += x.table[h>>x.tshift]
++				}
+ 			}
+ 			x.touch += touch
+ 			for j, h := range hs[:m] {

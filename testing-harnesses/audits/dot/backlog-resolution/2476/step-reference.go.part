@@ -1,0 +1,69 @@
+func (x *dwDcoreIndex) insertStepNarrow(m uint64, voff int64, sides uint64) {
+	slot, tag, n := m>>x.tshift, m>>8&0xffff, 0
+	for probe := 0; probe < x.p.MaxProbe; probe++ {
+		e := x.narrowLow[slot]
+		if e == 0 {
+			x.putNarrow(slot, tag, uint64(voff+1), sides)
+			x.Anchors++
+			return
+		}
+		if uint64(e>>24) == tag&0xff && uint64(x.narrowHigh[slot][0]) == tag>>8 {
+			if n++; n >= x.p.Slots {
+				break
+			}
+		}
+		slot = (slot + 1) & x.tmask
+	}
+	x.Dropped++
+}
+
+func (x *dwDcoreIndex) bestStepNarrow(t []byte, i, lo int, m uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
+	slot, tag, score := m>>x.tshift, m>>8&0xffff, 0
+	var sides uint64
+	checked := i >= 8 && i+24 <= len(t)
+	if checked {
+		sides = dwDcore_stepSides(t[i-8:])
+	}
+	for probe := 0; probe < x.p.MaxProbe; probe++ {
+		at := slot
+		e := x.narrowLow[at]
+		if e == 0 {
+			break
+		}
+		slot = (slot + 1) & x.tmask
+		if uint64(e>>24) != tag&0xff || uint64(x.narrowHigh[at][0]) != tag>>8 {
+			continue
+		}
+		v := int64(e&0xffffff) - 1
+		b, o := x.locate(v)
+		src := x.bases[b]
+		if d := (uint64(x.narrowHigh[at][1]) | uint64(x.narrowHigh[at][2])<<8) ^ sides; checked && d&0xff != 0 && d>>8 != 0 && o >= 8 && o+24 <= int64(len(src)) {
+			continue
+		}
+		f, bk, ok := dc.get(v-int64(i), i)
+		if !ok {
+			f = dwDcore_commonPrefix(src[o:], t[i:])
+			if f >= dwDcoreStepWindow {
+				bk = min(i-lo, int(o))
+				bk = dwDcore_commonSuffix(src[int(o)-bk:o], t[i-bk:i])
+				dc.put(v-int64(i), i-bk, i+f)
+			}
+		}
+		if f < dwDcoreStepWindow {
+			continue
+		}
+		sc := f + bk
+		if hint < 0 || v-hint > dwDcoreNearRadius || hint-v > dwDcoreNearRadius {
+			sc -= loc
+		}
+		if sc > score {
+			score, n, back, bi, off = sc, f+bk, bk, b, o-int64(bk)
+		}
+	}
+	return
+}
+
+func (x *dwDcoreIndex) putNarrow(i, tag, pos, sides uint64) {
+	x.narrowLow[i] = uint32(pos | tag<<24)
+	x.narrowHigh[i] = [3]byte{byte(tag >> 8), byte(sides), byte(sides >> 8)}
+}
