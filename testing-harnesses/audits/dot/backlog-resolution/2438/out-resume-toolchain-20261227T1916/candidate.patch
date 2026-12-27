@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159240,17 +159240,17 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+-	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
++	'D': "3ad55f1d7ed53ddc06b9198406c56c1d60504259d3df796b983be71529932a28",
++	'E': "3ad55f1d7ed53ddc06b9198406c56c1d60504259d3df796b983be71529932a28",
+ 	'F': "",
+ 	'G': "",
+ 	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "dec1f65a010f104e8460a6095a19955ad78da11a3c2e4cda8685c8719a0da9f8",
++	'J': "9f905d30c88dcb9c40530a28d70b1166a049b988a5267ab7e9354fcefb51409f",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
++	'O': "77bb7f841cef196c1d058cffe14270286aaacaee62d8d2cecd1d4db768374a96",
++	'P': "77bb7f841cef196c1d058cffe14270286aaacaee62d8d2cecd1d4db768374a96",
+ 	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+ 	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
+ 	'Z': "",
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "b4b9d47e59441f1e1267d10d9d4309a56099a07a25533c82ce09347912f8ce86"
+ 
+ // END rgProducerSource
+ 
+@@ -174069,6 +174069,15 @@
+ 	start := 0
+ 	stride := dwDcoreLocStride(loc)
+ 	var dc dwDcore_diags
++	// For a large dense index, pay a private occupancy scan only after this
++	// invocation has observed a substantial mostly-empty probe workload and
++	// still has enough possible probes ahead. Small/near/stepped paths avoid it.
++	var occupied []uint64
++	threshold, probes, samples, empty := 0, 0, 0, 0
++	if len(x.table) >= 1<<20 && len(t) >= 1<<20 {
++		threshold = max(32768, len(x.table)>>6)
++	}
++
+ 	emitLit := func(end int) {
+ 		if end > start {
+ 			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
+@@ -174088,7 +174097,28 @@
+ 				if hb >= 0 {
+ 					hint = x.starts[hb] + hoff + int64(i-hend)
+ 				}
+-				if fn, fback, fbi, foff := x.bestNear(t, i, start, h, hint, loc, &dc); fn > n+loc && (loc == 0 || fn >= loc) {
++				if threshold > 0 {
++					probes++
++					if probes&63 == 0 {
++						samples++
++						slot := dwDcore_mix64(h) >> x.tshift
++						if x.table[slot] == 0 {
++							empty++
++						}
++					}
++					if probes == threshold {
++						if empty*2 >= samples && ((len(t)-i)>>x.nbits)/stride >= 2*threshold {
++							occupied = make([]uint64, (len(x.table)+63)/64)
++							for j, v := range x.table {
++								if v != 0 {
++									occupied[j>>6] |= 1 << uint(j&63)
++								}
++							}
++						}
++						threshold = 0
++					}
++				}
++				if fn, fback, fbi, foff := x.bestNear(t, i, start, h, hint, loc, &dc, occupied); fn > n+loc && (loc == 0 || fn >= loc) {
+ 					n, back, bi, off = fn, fback, fbi, foff
+ 				}
+ 			}
+@@ -174424,7 +174454,7 @@
+ // best probes the anchor bucket for the window at t[i:] and returns the
+ // longest verified match (forward + backward, backward not crossing lo).
+ func (x *dwDcoreIndex) best(t []byte, i, lo int, h uint64) (n, back, bi int, off int64) {
+-	return x.bestNear(t, i, lo, h, -1, 0, nil)
++	return x.bestNear(t, i, lo, h, -1, 0, nil, nil)
+ }
+ 
+ // dwDcoreLocStride is the anchor probe stride of a locality-loc match (DF94): 1 at loc 0 (every position), loc/8 up to
+@@ -174467,9 +174497,13 @@
+ 
+ // bestNear scores a candidate farther than dwDcoreNearRadius from the virtual offset hint (or any candidate
+ // without a hint) loc bytes below its length; loc = 0 is best.
+-func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags) (n, back, bi int, off int64) {
++func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int, dc *dwDcore_diags, occupied []uint64) (n, back, bi int, off int64) {
+ 	m := dwDcore_mix64(h)
+ 	slot := m >> x.tshift
++	if occupied != nil && occupied[slot>>6]&(1<<uint(slot&63)) == 0 {
++		return
++	}
++
+ 	tag := (m >> 8) & 0xffffff
+ 	score := 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
