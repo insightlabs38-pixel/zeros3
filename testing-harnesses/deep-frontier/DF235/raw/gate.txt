@@ -1,0 +1,26 @@
+Gates of the DF232-DF235 integration (DF235 the sole gate owner). Host 4 vCPU, 15 GiB, Go 1.27.5. Sequential, never concurrent, once each.
+
+## scripts/validate.sh fast on candidate 7151b02b205bc14b475c1939d3396ba15f878628 (zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13): PASS (exit 0, 569 s)
+format, go vet, toc_check (Source map 136, Test map 40), t1run normal -fast 1:
+  t1run: 309 of 3320 selected tests have no recorded cost in /home/user/work/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+  t1run normal (subset, non-strict): 3320 selected of 3929, 3320 fresh, 0 reused: 3028 pass, 292 skip; 0 unexpected skips, 0 failing; build 55.5s wall 543.6s (test wall 1896s, cpu 1687s = 86% of 4 jobs, idle slots 0s, peak rss 1902 MiB, scratch 537 MiB) bin=3abec500bb01 id=375e7656 run=20261227T153106Z-46a2e558c07d
+
+## scripts/validate.sh authority, once, after fast, same candidate: PASS (exit 0, 2325 s)
+  t1run authority (subset, strict): 3804 selected of 3929, 3804 fresh, 0 reused: 3522 pass, 282 skip; 0 unexpected skips, 0 failing; build 6.4s wall 2209.3s (test wall 15196s, cpu 8223s = 93% of 4 jobs, idle slots 0s, peak rss 5147 MiB, scratch 1811 MiB) bin=3abec500bb01 id=798827b5 run=20261227T154026Z-2fc9a824fdf2
+  t1run normal (subset, strict): 125 selected of 3929, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.6s wall 114.8s (test wall 864s, cpu 405s = 89% of 4 jobs, idle slots 0s, peak rss 2022 MiB, scratch 262 MiB) bin=3abec500bb01 id=375e7656 run=20261227T161716Z-b5db2fb854a1
+  retired lane first (ZEROS3_G1_RETIRE_ALL, strict), then the native lane; 76 native results reused from fast under their full identity.
+
+## Runtime against DF231's gates (fast 201 s, authority 1020 s on 9f5c2e63)
+Test CPU was 2.7x (fast) and 2.3x (authority) DF231's for the same suites (the group adds 24 tests, 65 s). Interleaved A/B on this host after
+the gates, the same six existing tests (C2NoChangeMemoInvalidates, DF72CompressWhileServing, BulkFetch_ServerSideFailures,
+AuthorityRecoverPeerClosure, DF158Archive, DF187Scope), test binaries of the pin 7db1c913 and of the candidate:
+  pin round 1: wall user sys = 33.388 38.856 7.267 (PASS)
+  cand round 1: wall user sys = 32.388 36.963 6.961 (PASS)
+  pin round 2: wall user sys = 32.606 38.799 7.588 (PASS)
+  cand round 2: wall user sys = 32.746 40.406 6.795 (PASS)
+  pin round 3: wall user sys = 30.456 36.842 5.793 (PASS)
+  cand round 3: wall user sys = 29.831 34.550 6.906 (PASS)
+No difference between pin and candidate: the slower gates are this host's, not the group's code. Not a deadline; recorded, not hidden.
+
+Both qualifying runs are clean on 7151b02b205bc14b475c1939d3396ba15f878628. Skips are those of the skip policy. Not run: race and other stages (not required by the gate
+policy). The publication commit changes only DF235's records (this file, README, STATE).

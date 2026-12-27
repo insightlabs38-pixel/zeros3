@@ -67,7 +67,9 @@ Regenerated once: producer source, 24 test costs (-add-costs; none changed). STA
 ## Proof and gates (raw/tests.txt, raw/defects.txt, raw/gate.txt)
 DF235 tests: Archive (a plain import differs; edited plan; a run cut after the sources, rerun; a root no copy holds; another plan's
 staging; a copy without the bucket; discard), Domains (unprotected accepted; a source's other rules reported, not overwritten), Follower,
-GroupLifecycle. 9 of 9 planted defects caught. GATES
+GroupLifecycle. 9 of 9 planted defects caught. Gates on candidate 7151b02b (raw/gate.txt), once each, in order: **fast PASS**
+(3028 pass, 292 skip, 0 failing, 569 s; 309 of 3320 without a recorded cost) and **authority PASS** (retired 3522 pass, native 114 pass,
+0 failing, 2325 s). Both took about 2.5 times DF231's CPU for the same suites; pin and candidate time alike on this host (A/B there).
 
 ## Limits
 A plan of a serving store is exact per root, not one instant (IDEAS). Budgets (a `serve` file), followers, pools and replicas are of a
