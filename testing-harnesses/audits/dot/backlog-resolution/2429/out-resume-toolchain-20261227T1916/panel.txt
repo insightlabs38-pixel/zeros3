@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeRecentColdStaging2429
+    regression_test.go:167: batch=0 budget=0 retained_payload=0 admitted_age_us=659846 disk_calls=53 disk_logical_bytes=3473408 cache_calls=0 cache_logical_bytes=0 cold_bytes=384202 native=15 dictionary_records=2 dict_bytes=31840 stage_us=610376
+    regression_test.go:167: batch=0 budget=524288 retained_payload=524288 admitted_age_us=1265484 disk_calls=53 disk_logical_bytes=3473408 cache_calls=0 cache_logical_bytes=0 cold_bytes=384202 native=15 dictionary_records=2 dict_bytes=31840 stage_us=585729
+    regression_test.go:167: batch=0 budget=1048576 retained_payload=1048576 admitted_age_us=2448827 disk_calls=53 disk_logical_bytes=3473408 cache_calls=0 cache_logical_bytes=0 cold_bytes=384202 native=15 dictionary_records=2 dict_bytes=31840 stage_us=1152329
+    regression_test.go:167: batch=0 budget=2097152 retained_payload=2097152 admitted_age_us=3157880 disk_calls=0 disk_logical_bytes=0 cache_calls=53 cache_logical_bytes=3473408 cold_bytes=384202 native=15 dictionary_records=2 dict_bytes=31840 stage_us=679658
+    regression_test.go:167: batch=1 budget=0 retained_payload=0 admitted_age_us=3707894 disk_calls=53 disk_logical_bytes=3473408 cache_calls=0 cache_logical_bytes=0 cold_bytes=360018 native=14 dictionary_records=2 dict_bytes=30968 stage_us=553436
+    regression_test.go:167: batch=1 budget=524288 retained_payload=524288 admitted_age_us=4570035 disk_calls=29 disk_logical_bytes=1900544 cache_calls=24 cache_logical_bytes=1572864 cold_bytes=360018 native=14 dictionary_records=2 dict_bytes=30968 stage_us=757887
+    regression_test.go:167: batch=1 budget=1048576 retained_payload=1048576 admitted_age_us=5410179 disk_calls=0 disk_logical_bytes=0 cache_calls=53 cache_logical_bytes=3473408 cold_bytes=360018 native=14 dictionary_records=2 dict_bytes=30968 stage_us=705567
+    regression_test.go:167: batch=1 budget=2097152 retained_payload=2097152 admitted_age_us=6009988 disk_calls=0 disk_logical_bytes=0 cache_calls=53 cache_logical_bytes=3473408 cold_bytes=360018 native=14 dictionary_records=2 dict_bytes=30968 stage_us=580704
+    regression_test.go:204: ordinary_remote_verified=360018 exact_remote_bytes=360018 pack=a03fbb029573199a5bf7daa2f7cbcb442244cd09baf1015fb60acf70daffd666
+--- PASS: TestBacklogNativeRecentColdStaging2429 (6.20s)
+PASS

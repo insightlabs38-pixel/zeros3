@@ -1,9 +1,5 @@
 package main
 
-import (
-	"encoding/binary"
-)
-
 type compact2464Index struct {
 	p      dwDcoreParams
 	bases  [][]byte

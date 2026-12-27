@@ -1,6 +1,6 @@
 from pathlib import Path
 import sys
-s=Path(sys.argv[1]).read_text().replace('2460','2464').replace('import "encoding/binary"\n','')
+s=Path(sys.argv[1]).read_text().replace('2460','2464').replace('import "encoding/binary"\n','').replace('import (\n\t"encoding/binary"\n)\n','')
 s=s.replace('slots6 [][6]byte','lo32 []uint32\n\thi16 []uint16')
 assert 'lo32 []uint32' in s
 s=s.replace('len(x.slots6)','len(x.lo32)').replace('x.slots6 = make([][6]byte, 1<<n)','x.lo32 = make([]uint32, 1<<n)\n x.hi16 = make([]uint16, 1<<n)')
