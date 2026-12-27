@@ -1,0 +1,146 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "43036624859c5409871429f37c11841633d605339b7b56830dd8cf5455ec5d03"
++const rgProducerSource = "f54f4c5a555f980529811cbc592e847d802745d35b8d1aab7023413829ce53e0"
+ 
+ // END rgProducerSource
+ 
+@@ -222119,6 +222119,53 @@
+ 	SourceBytes, MetadataBytes int64
+ }
+ 
++func (s *Store) zarrScalarView(ctx context.Context, r *FileTreeReader, tree, prefix, dest string, l zarrViewLayout, raw []byte) (ZarrViewResult, error) {
++	var res ZarrViewResult
++	res.Shape = make([]int64, 0)
++	res.SourceGeneration = r.root.Gen
++	res.SourceCommitment = hex.EncodeToString(r.root.commit[:])
++	res.TargetTree = dest
++	res.MetadataBytes = int64(len(raw))
++	key := "c"
++	if l.Key.Name == "v2" {
++		key = "0"
++	}
++	srcPath := path.Join(prefix, key)
++	st, e := r.Stat(srcPath)
++	if errors.Is(e, fs.ErrNotExist) {
++		res.Missing = 1
++	} else if e != nil {
++		return res, e
++	} else {
++		if !st.Type.IsRegular() || st.Size < 0 {
++			return res, fmt.Errorf("Zarr scalar chunk is not a file")
++		}
++		res.Present = 1
++		res.SourceBytes = st.Size
++	}
++	a, e := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		if e := fn(1, &FileTreeOp{Op: "compose", Path: "zarr.json", All: true, Ranges: []RootRange{{Data: raw}}}); e != nil {
++			return e
++		}
++		if res.Present == 0 {
++			return nil
++		}
++		src := ComposeSource{Tree: tree, Generation: res.SourceGeneration, Commitment: res.SourceCommitment, Path: srcPath}
++		return fn(2, &FileTreeOp{Op: "compose", Path: key, All: true, From: &src})
++	})
++	if e != nil {
++		return res, e
++	}
++	if a.Root == nil || a.Status != "committed" {
++		return res, fmt.Errorf("Zarr scalar view not committed")
++	}
++	res.TargetGeneration = a.Root.Gen
++	return res, nil
++}
++
+ func (s *Store) ZarrView(ctx context.Context, tree string, gen uint64, prefix string, lo, hi []int64, dest string) (ZarrViewResult, error) {
+ 	var res ZarrViewResult
+ 	if prefix != "" && (prefix != path.Clean(prefix) || prefix == "." || prefix == ".." || strings.HasPrefix(prefix, "/") || strings.HasPrefix(prefix, "../")) {
+@@ -222156,9 +222203,15 @@
+ 	}
+ 	g := l.ChunkGrid.Configuration.ChunkShape
+ 	n := len(l.Shape)
+-	if l.ZarrFormat != 3 || l.NodeType != "array" || n == 0 || len(g) != n || len(lo) != n || len(hi) != n || l.ChunkGrid.Name != "regular" || l.Key.Name != "default" || (l.Key.Configuration.Separator != "/" && l.Key.Configuration.Separator != ".") || len(l.StorageTransformers) != 0 || !zarrViewCodecs(l.Codecs, g, true) {
++	if l.ZarrFormat != 3 || l.NodeType != "array" || len(g) != n || len(lo) != n || len(hi) != n || l.ChunkGrid.Name != "regular" || (l.Key.Name != "default" && l.Key.Name != "v2") || (l.Key.Configuration.Separator != "/" && l.Key.Configuration.Separator != ".") || len(l.StorageTransformers) != 0 || !zarrViewCodecs(l.Codecs, g, true) {
+ 		return res, fmt.Errorf("unsupported Zarr view layout")
+ 	}
++	if n == 0 {
++		if l.Shape == nil || g == nil {
++			return res, fmt.Errorf("Zarr scalar shape and grid must be explicit empty arrays")
++		}
++		return s.zarrScalarView(ctx, r, tree, prefix, dest, l, b)
++	}
+ 	start, end := make([]int64, n), make([]int64, n)
+ 	res.Shape = make([]int64, n)
+ 	total := uint64(1)
+@@ -222204,6 +222257,9 @@
+ 			return e
+ 		}
+ 		for _, i := range rows {
++			if axis == 0 && l.Key.Name == "v2" && i.Path == "zarr.json" {
++				continue
++			}
+ 			x, e := strconv.ParseInt(i.Path, 10, 64)
+ 			if e != nil || x < 0 || strconv.FormatInt(x, 10) != i.Path {
+ 				return fmt.Errorf("invalid Zarr chunk coordinate %q", i.Path)
+@@ -222238,10 +222294,16 @@
+ 			if e := ctx.Err(); e != nil {
+ 				return res, e
+ 			}
+-			if !strings.HasPrefix(entry.Path, "c.") {
++			name := entry.Path
++			if l.Key.Name == "default" {
++				if !strings.HasPrefix(name, "c.") {
++					continue
++				}
++				name = name[2:]
++			} else if name == "zarr.json" {
+ 				continue
+ 			}
+-			q := strings.Split(entry.Path[2:], ".")
++			q := strings.Split(name, ".")
+ 			if len(q) != n {
+ 				return res, fmt.Errorf("invalid Zarr dot chunk rank")
+ 			}
+@@ -222263,11 +222325,21 @@
+ 			if !entry.Type.IsRegular() || entry.Size < 0 || res.SourceBytes > math.MaxInt64-entry.Size {
+ 				return res, fmt.Errorf("invalid Zarr dot chunk file")
+ 			}
+-			selected = append(selected, point{path.Join(prefix, entry.Path), "c." + strings.Join(q, "."), entry.Size})
++			key := strings.Join(q, ".")
++			if l.Key.Name == "default" {
++				key = "c." + key
++			}
++			selected = append(selected, point{path.Join(prefix, entry.Path), key, entry.Size})
+ 			res.SourceBytes += entry.Size
+ 		}
+-	} else if e = visit(path.Join(prefix, "c"), "c", 0); e != nil {
+-		return res, e
++	} else {
++		a, b := path.Join(prefix, "c"), "c"
++		if l.Key.Name == "v2" {
++			a, b = prefix, ""
++		}
++		if e = visit(a, b, 0); e != nil {
++			return res, e
++		}
+ 	}
+ 
+ 	res.Present = uint64(len(selected))
+@@ -222335,6 +222407,9 @@
+ 		}
+ 	}
+ 	parse := func(s string) []int64 {
++		if s == "[]" {
++			return nil
++		}
+ 		var v []int64
+ 		for _, x := range strings.Split(s, ",") {
+ 			n, e := strconv.ParseInt(x, 10, 64)
