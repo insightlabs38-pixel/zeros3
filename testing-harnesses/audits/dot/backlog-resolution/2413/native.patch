@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285493,6 +285493,10 @@
+ 	if err := dec.Decode(p); err != nil {
+ 		return nil, recErr("%s: %v", name, err)
+ 	}
++	var trailing json.RawMessage
++	if err := dec.Decode(&trailing); err != io.EOF {
++		return nil, recErr("%s: trailing data after the plan", name)
++	}
+ 	if p.Format != recoveryFormat || p.Version != recoveryVersion {
+ 		return nil, recErr("%s is not a recovery plan of version %d", name, recoveryVersion)
+ 	}
