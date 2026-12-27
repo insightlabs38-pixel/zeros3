@@ -1,0 +1,23 @@
+=== RUN   TestBacklogBoundedSampleStream2102
+=== RUN   TestBacklogBoundedSampleStream2102/large-multipart
+    regression_test.go:174: actual large-multipart pair=0 bounded=false payload=100663296 output=100665344 logical-range-input=100663296 cpu=292334000 wall=286669232 alloc=115145040
+    regression_test.go:174: actual large-multipart pair=0 bounded=true payload=100663296 output=100665344 logical-range-input=201326592 cpu=364348000 wall=359604297 alloc=30557072
+    regression_test.go:174: actual large-multipart pair=1 bounded=true payload=100663296 output=100665344 logical-range-input=201326592 cpu=1220093000 wall=1183785498 alloc=22999976
+    regression_test.go:174: actual large-multipart pair=1 bounded=false payload=100663296 output=100665344 logical-range-input=100663296 cpu=383376000 wall=374099140 alloc=110594808
+    regression_test.go:174: actual large-multipart pair=2 bounded=false payload=100663296 output=100665344 logical-range-input=100663296 cpu=261348000 wall=257218294 alloc=110536520
+    regression_test.go:174: actual large-multipart pair=2 bounded=true payload=100663296 output=100665344 logical-range-input=201326592 cpu=374291000 wall=356335275 alloc=14920048
+    regression_test.go:174: actual large-multipart pair=3 bounded=true payload=100663296 output=100665344 logical-range-input=201326592 cpu=321299000 wall=315556669 alloc=12470728
+    regression_test.go:174: actual large-multipart pair=3 bounded=false payload=100663296 output=100665344 logical-range-input=100663296 cpu=237545000 wall=233789063 alloc=108501560
+=== RUN   TestBacklogBoundedSampleStream2102/real-small
+    regression_test.go:174: actual real-small pair=0 bounded=false payload=16433035 output=16518144 logical-range-input=16433035 cpu=58996000 wall=46999375 alloc=21842072
+    regression_test.go:174: actual real-small pair=0 bounded=true payload=16433035 output=16518144 logical-range-input=32866070 cpu=80486000 wall=79102232 alloc=6208208
+    regression_test.go:174: actual real-small pair=1 bounded=true payload=16433035 output=16518144 logical-range-input=32866070 cpu=884494000 wall=797009953 alloc=6556120
+    regression_test.go:174: actual real-small pair=1 bounded=false payload=16433035 output=16518144 logical-range-input=16433035 cpu=152044000 wall=135640594 alloc=22043336
+    regression_test.go:174: actual real-small pair=2 bounded=false payload=16433035 output=16518144 logical-range-input=16433035 cpu=46007000 wall=39153927 alloc=21874760
+    regression_test.go:174: actual real-small pair=2 bounded=true payload=16433035 output=16518144 logical-range-input=32866070 cpu=60673000 wall=59409348 alloc=4503136
+    regression_test.go:174: actual real-small pair=3 bounded=true payload=16433035 output=16518144 logical-range-input=32866070 cpu=61657000 wall=60302979 alloc=2780096
+    regression_test.go:174: actual real-small pair=3 bounded=false payload=16433035 output=16518144 logical-range-input=16433035 cpu=41242000 wall=34533953 alloc=17383080
+--- PASS: TestBacklogBoundedSampleStream2102 (7.26s)
+    --- PASS: TestBacklogBoundedSampleStream2102/large-multipart (3.40s)
+    --- PASS: TestBacklogBoundedSampleStream2102/real-small (1.31s)
+PASS

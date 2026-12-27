@@ -1,0 +1,75 @@
+=== RUN   TestBacklogStratifiedArrayMatcher2101
+=== RUN   TestBacklogStratifiedArrayMatcher2101/air
+    regression_test.go:85: actual air pair=0 candidate=false frames=9 cpu=1462571000 wall=1415374855 alloc=141177392 encoded=2985928
+    regression_test.go:85: actual air pair=0 candidate=true frames=9 cpu=389697000 wall=386622524 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=1 candidate=true frames=9 cpu=411536000 wall=409616601 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=1 candidate=false frames=9 cpu=385589000 wall=384663510 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=2 candidate=false frames=9 cpu=1581078000 wall=1455493544 alloc=141177392 encoded=2985928
+    regression_test.go:85: actual air pair=2 candidate=true frames=9 cpu=344195000 wall=342740839 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=3 candidate=true frames=9 cpu=473121000 wall=473553769 alloc=141177392 encoded=2985928
+    regression_test.go:85: actual air pair=3 candidate=false frames=9 cpu=554113000 wall=550952856 alloc=141177392 encoded=2985928
+    regression_test.go:85: actual air pair=4 candidate=false frames=9 cpu=1010006000 wall=990868921 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=4 candidate=true frames=9 cpu=407737000 wall=406202980 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=5 candidate=true frames=9 cpu=375368000 wall=375193357 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=5 candidate=false frames=9 cpu=360963000 wall=360432486 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=6 candidate=false frames=9 cpu=483231000 wall=479924887 alloc=141177392 encoded=2985928
+    regression_test.go:85: actual air pair=6 candidate=true frames=9 cpu=1240862000 wall=1192078236 alloc=141177392 encoded=2985928
+    regression_test.go:85: actual air pair=7 candidate=true frames=9 cpu=346924000 wall=345774152 alloc=141177408 encoded=2985928
+    regression_test.go:85: actual air pair=7 candidate=false frames=9 cpu=346601000 wall=343580598 alloc=141177408 encoded=2985928
+=== RUN   TestBacklogStratifiedArrayMatcher2101/zarr
+    regression_test.go:85: actual zarr pair=0 candidate=false frames=144 cpu=55229000 wall=54475962 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=0 candidate=true frames=144 cpu=55807000 wall=55607442 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=1 candidate=true frames=144 cpu=52722000 wall=52520980 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=1 candidate=false frames=144 cpu=64512000 wall=64229796 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=2 candidate=false frames=144 cpu=57217000 wall=56966224 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=2 candidate=true frames=144 cpu=63132000 wall=62901278 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=3 candidate=true frames=144 cpu=63175000 wall=62991104 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=3 candidate=false frames=144 cpu=54427000 wall=54323081 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=4 candidate=false frames=144 cpu=55746000 wall=55528098 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=4 candidate=true frames=144 cpu=58010000 wall=57694764 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=5 candidate=true frames=144 cpu=63714000 wall=63506437 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=5 candidate=false frames=144 cpu=72319000 wall=72054014 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=6 candidate=false frames=144 cpu=56557000 wall=56359628 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=6 candidate=true frames=144 cpu=60217000 wall=59958714 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=7 candidate=true frames=144 cpu=61616000 wall=61321693 alloc=54945920 encoded=561312
+    regression_test.go:85: actual zarr pair=7 candidate=false frames=144 cpu=860431000 wall=809267164 alloc=54945920 encoded=561312
+=== RUN   TestBacklogStratifiedArrayMatcher2101/actual-vector
+    regression_test.go:85: actual actual-vector pair=0 candidate=false frames=4 cpu=31781000 wall=31682941 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=0 candidate=true frames=4 cpu=26507000 wall=26434207 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=1 candidate=true frames=4 cpu=25322000 wall=25304441 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=1 candidate=false frames=4 cpu=24350000 wall=24242882 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=2 candidate=false frames=4 cpu=19587000 wall=19506043 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=2 candidate=true frames=4 cpu=22740000 wall=22655520 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=3 candidate=true frames=4 cpu=18037000 wall=17952025 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=3 candidate=false frames=4 cpu=19761000 wall=19620124 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=4 candidate=false frames=4 cpu=20462000 wall=20388045 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=4 candidate=true frames=4 cpu=17804000 wall=17738974 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=5 candidate=true frames=4 cpu=21843000 wall=21760759 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=5 candidate=false frames=4 cpu=24195000 wall=24133312 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=6 candidate=false frames=4 cpu=18822000 wall=18761719 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=6 candidate=true frames=4 cpu=22197000 wall=22117668 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=7 candidate=true frames=4 cpu=16709000 wall=16662057 alloc=37823256 encoded=1944883
+    regression_test.go:85: actual actual-vector pair=7 candidate=false frames=4 cpu=16866000 wall=16796750 alloc=37823256 encoded=1944883
+=== RUN   TestBacklogStratifiedArrayMatcher2101/actual-weight
+    regression_test.go:85: actual actual-weight pair=0 candidate=false frames=5 cpu=136000000 wall=135446354 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=0 candidate=true frames=5 cpu=129552000 wall=129180485 alloc=52926104 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=1 candidate=true frames=5 cpu=123574000 wall=122138487 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=1 candidate=false frames=5 cpu=127622000 wall=126951919 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=2 candidate=false frames=5 cpu=139638000 wall=139139366 alloc=52926104 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=2 candidate=true frames=5 cpu=123847000 wall=123427871 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=3 candidate=true frames=5 cpu=127087000 wall=126342163 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=3 candidate=false frames=5 cpu=122696000 wall=122211128 alloc=52926104 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=4 candidate=false frames=5 cpu=1073972000 wall=997581898 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=4 candidate=true frames=5 cpu=175622000 wall=175025991 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=5 candidate=true frames=5 cpu=143423000 wall=142867103 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=5 candidate=false frames=5 cpu=135434000 wall=134804604 alloc=52926104 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=6 candidate=false frames=5 cpu=123076000 wall=122515388 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=6 candidate=true frames=5 cpu=129469000 wall=128749889 alloc=52926088 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=7 candidate=true frames=5 cpu=142839000 wall=142144666 alloc=52926104 encoded=1899615
+    regression_test.go:85: actual actual-weight pair=7 candidate=false frames=5 cpu=119973000 wall=119566773 alloc=52926088 encoded=1899615
+--- PASS: TestBacklogStratifiedArrayMatcher2101 (16.31s)
+    --- PASS: TestBacklogStratifiedArrayMatcher2101/air (10.77s)
+    --- PASS: TestBacklogStratifiedArrayMatcher2101/zarr (1.73s)
+    --- PASS: TestBacklogStratifiedArrayMatcher2101/actual-vector (0.50s)
+    --- PASS: TestBacklogStratifiedArrayMatcher2101/actual-weight (3.29s)
+PASS

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogDirectKerchunkTree2104
+=== RUN   TestBacklogDirectKerchunkTree2104/aligned-false
+    regression_test.go:115: actual direct tree aligned=false refs=14 source-ranges=7749992 inline=1610 named=7738000 copied=11992 wall=38.579508ms commitment=cb966df0ada6f6e35393c6bc79ac225c7863a81674f589f5c769e568bcbc26f2
+=== RUN   TestBacklogDirectKerchunkTree2104/aligned-true
+    regression_test.go:115: actual direct tree aligned=true refs=14 source-ranges=7749992 inline=1610 named=7749680 copied=312 wall=19.879264ms commitment=fb21176a31401fb1d9c5a67faf7acd0876a033e6b6bdb14197c79fdb9f81f79f
+--- PASS: TestBacklogDirectKerchunkTree2104 (0.23s)
+    --- PASS: TestBacklogDirectKerchunkTree2104/aligned-false (0.04s)
+    --- PASS: TestBacklogDirectKerchunkTree2104/aligned-true (0.02s)
+PASS
