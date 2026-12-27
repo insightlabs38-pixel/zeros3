@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeProtectionInventory2512
+=== RUN   TestBacklogNativeProtectionInventory2512/4096
+=== RUN   TestBacklogNativeProtectionInventory2512/4096/4
+    regression_test.go:102: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=complete fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+=== NAME  TestBacklogNativeProtectionInventory2512
+    regression_test.go:123: open /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.TLHwVm/run/TestBacklogNativeProtectionInventory251240961444345194/001/p-4-7/tmp/copy/set-2422069425.tmp: no such file or directory
+=== NAME  TestBacklogNativeProtectionInventory2512/4096/4
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+=== NAME  TestBacklogNativeProtectionInventory2512/4096
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestBacklogNativeProtectionInventory2512 (0.04s)
+    --- FAIL: TestBacklogNativeProtectionInventory2512/4096 (0.03s)
+        --- FAIL: TestBacklogNativeProtectionInventory2512/4096/4 (0.00s)
+FAIL

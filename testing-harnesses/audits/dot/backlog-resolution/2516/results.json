@@ -1,0 +1,195 @@
+{
+  "geometry": [
+    {
+      "size": 526888,
+      "k": 4,
+      "local": false,
+      "offsets": [
+        {
+          "col": 0,
+          "len": 135168,
+          "old": 544,
+          "new": 576,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 1,
+          "len": 135168,
+          "old": 544,
+          "new": 576,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 2,
+          "len": 135168,
+          "old": 544,
+          "new": 576,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 3,
+          "len": 121384,
+          "old": 512,
+          "new": 544,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 4,
+          "len": 135168,
+          "old": 544,
+          "new": 576,
+          "sameModulo4KiB": false
+        }
+      ]
+    },
+    {
+      "size": 526888,
+      "k": 1,
+      "local": true,
+      "offsets": [
+        {
+          "col": 1,
+          "len": 528384,
+          "old": 2272,
+          "new": 3360,
+          "sameModulo4KiB": false
+        }
+      ]
+    },
+    {
+      "size": 2106624,
+      "k": 4,
+      "local": false,
+      "offsets": [
+        {
+          "col": 0,
+          "len": 528384,
+          "old": 1312,
+          "new": 1344,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 1,
+          "len": 528384,
+          "old": 1312,
+          "new": 1344,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 2,
+          "len": 528384,
+          "old": 1312,
+          "new": 1344,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 3,
+          "len": 521472,
+          "old": 1280,
+          "new": 1312,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 4,
+          "len": 528384,
+          "old": 1312,
+          "new": 1344,
+          "sameModulo4KiB": false
+        }
+      ]
+    },
+    {
+      "size": 2106624,
+      "k": 4,
+      "local": true,
+      "offsets": [
+        {
+          "col": 4,
+          "len": 528384,
+          "old": 5504,
+          "new": 6592,
+          "sameModulo4KiB": false
+        }
+      ]
+    },
+    {
+      "size": 8422872,
+      "k": 4,
+      "local": false,
+      "offsets": [
+        {
+          "col": 0,
+          "len": 2109440,
+          "old": 4384,
+          "new": 4416,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 1,
+          "len": 2109440,
+          "old": 4384,
+          "new": 4416,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 2,
+          "len": 2109440,
+          "old": 4384,
+          "new": 4416,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 3,
+          "len": 2094552,
+          "old": 4352,
+          "new": 4384,
+          "sameModulo4KiB": false
+        },
+        {
+          "col": 4,
+          "len": 2109440,
+          "old": 4384,
+          "new": 4416,
+          "sameModulo4KiB": false
+        }
+      ]
+    },
+    {
+      "size": 8422872,
+      "k": 4,
+      "local": true,
+      "offsets": [
+        {
+          "col": 4,
+          "len": 2109440,
+          "old": 20864,
+          "new": 25024,
+          "sameModulo4KiB": false
+        }
+      ]
+    }
+  ],
+  "actualCloneTrials": [
+    {
+      "label": "aligned",
+      "sourceOffset": 0,
+      "destOffset": 0,
+      "length": 1048576,
+      "result": "ENOTSUP"
+    },
+    {
+      "label": "same-modulo-unaligned",
+      "sourceOffset": 320,
+      "destOffset": 320,
+      "length": 1048576,
+      "result": "ENOTSUP"
+    },
+    {
+      "label": "shifted-native-like",
+      "sourceOffset": 320,
+      "destOffset": 352,
+      "length": 1048576,
+      "result": "ENOTSUP"
+    }
+  ]
+}

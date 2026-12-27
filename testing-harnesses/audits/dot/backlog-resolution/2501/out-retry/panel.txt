@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeRecallGroup2501
+    regression_test.go:272: arrival=0 status=waiting need=6676480 staged=3476992 rebuilt=22
+    regression_test.go:272: arrival=1 status=waiting need=6676480 staged=6610432 rebuilt=765
+    regression_test.go:272: arrival=2 status=complete need=6676480 staged=6680064 rebuilt=17
+    regression_test.go:297: native parent revalidated and rebuilt missing staged column slices=765
+    regression_test.go:360: native group=1a7942dd93cf30758391023a4d7698000cef7a8307719c98bf80eed445a4a7a6 three sets exact roots=[4] staged=6680064; process cut/retry, wrong source/loss, offline damaged marker recovery, static proof, CLI import and ordinary compatibility passed
+--- PASS: TestBacklogNativeRecallGroup2501 (1.68s)
+PASS
