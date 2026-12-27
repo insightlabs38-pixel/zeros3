@@ -1,0 +1,249 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285274,18 +285274,19 @@
+ 
+ // RecoveryPlan is the plan's file.
+ type RecoveryPlan struct {
+-	Format     string           `json:"format"`
+-	Version    int              `json:"version"`
+-	Store      string           `json:"store_id"`
+-	Taken      time.Time        `json:"taken"`
+-	JournalSeq uint64           `json:"journal_seq"`
+-	Settings   RecoverySettings `json:"settings"`
+-	Roots      []RecoveryRoot   `json:"roots"`
+-	Sources    []RecoverySource `json:"sources,omitempty"`
+-	Uncovered  []string         `json:"uncovered,omitempty"`     // roots that no source holds
+-	Classes    []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
+-	FromPlan   []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
+-	Sum        string           `json:"sha256"`                  // of the plan with this field empty
++	Format          string           `json:"format"`
++	Version         int              `json:"version"`
++	Store           string           `json:"store_id"`
++	Taken           time.Time        `json:"taken"`
++	JournalSeq      uint64           `json:"journal_seq"`
++	Settings        RecoverySettings `json:"settings"`
++	ReplicaEvidence []replicaRecord  `json:"historical_replica_evidence,omitempty"`
++	Roots           []RecoveryRoot   `json:"roots"`
++	Sources         []RecoverySource `json:"sources,omitempty"`
++	Uncovered       []string         `json:"uncovered,omitempty"`     // roots that no source holds
++	Classes         []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
++	FromPlan        []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
++	Sum             string           `json:"sha256"`                  // of the plan with this field empty
+ }
+ 
+ type RecoverySettings struct {
+@@ -285503,6 +285504,9 @@
+ 	if want != p.Sum {
+ 		return nil, recErr("%s is damaged or was changed: its SHA-256 does not match", name)
+ 	}
++	if err := recoveryValidateReplicas(p.Store, p.ReplicaEvidence); err != nil {
++		return nil, err
++	}
+ 	return p, nil
+ }
+ 
+@@ -285677,25 +285681,29 @@
+ 
+ // RecoveryCheck is what check and run report.
+ type RecoveryCheck struct {
+-	Plan        string   `json:"plan_sha256"`
+-	Store       string   `json:"store_id"`
+-	Roots       int      `json:"roots"`
+-	Same        bool     `json:"same"`
+-	Missing     []string `json:"missing,omitempty"`
+-	Different   []string `json:"different,omitempty"` // roots at another commitment, and settings
+-	Extra       []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
+-	Accepted    []string `json:"accepted,omitempty"`  // differences the caller accepted
+-	Applied     []string `json:"applied,omitempty"`   // settings run set from the plan
+-	Rehomed     []string `json:"rehomed_owners,omitempty"`
+-	Sources     []string `json:"sources,omitempty"`
+-	ChunksIn    int64    `json:"chunks_imported,omitempty"`
+-	ChunksAgain int64    `json:"chunks_reused,omitempty"`
+-	Ms          float64  `json:"ms,omitempty"`
++	Plan            string   `json:"plan_sha256"`
++	Store           string   `json:"store_id"`
++	Roots           int      `json:"roots"`
++	Same            bool     `json:"same"`
++	Missing         []string `json:"missing,omitempty"`
++	Different       []string `json:"different,omitempty"` // roots at another commitment, and settings
++	Extra           []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
++	Accepted        []string `json:"accepted,omitempty"`  // differences the caller accepted
++	Applied         []string `json:"applied,omitempty"`   // settings run set from the plan
++	Rehomed         []string `json:"rehomed_owners,omitempty"`
++	Sources         []string `json:"sources,omitempty"`
++	ChunksIn        int64    `json:"chunks_imported,omitempty"`
++	ChunksAgain     int64    `json:"chunks_reused,omitempty"`
++	Ms              float64  `json:"ms,omitempty"`
++	ReplicaEvidence string   `json:"historical_replica_evidence,omitempty"`
+ }
+ 
+ // compare says how the state of a store differs from the plan. accept names differences ("protection") that are not counted.
+ func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryCheck {
+ 	c := RecoveryCheck{Plan: p.Sum, Store: got.Store, Roots: len(p.Roots)}
++	if len(p.ReplicaEvidence) > 0 {
++		c.ReplicaEvidence = "recorded historical evidence, not checked or applied"
++	}
+ 	have := map[string]*RecoveryRoot{}
+ 	for i := range got.Roots {
+ 		have[got.Roots[i].name()] = &got.Roots[i]
+@@ -285782,11 +285790,85 @@
+ 	return "sha256:" + hex.EncodeToString(sum[:6])
+ }
+ 
++// recoveryReplicaFiles imports only explicit historical evidence records.
++// It never consumes replicaConfig, credentials, paths or endpoints as data,
++// never contacts a replica and does not assert current custody.
++func recoveryReplicaFiles(store string, files []string) ([]replicaRecord, error) {
++	var out []replicaRecord
++	var total int64
++	for _, path := range files {
++		b, err := readBoundedFile(path, recoveryMaxBytes-total)
++		if err != nil {
++			return nil, err
++		}
++		total += int64(len(b))
++		if total > recoveryMaxBytes {
++			return nil, recErr("replica evidence exceeds plan size")
++		}
++		var r replicaRecord
++		dec := json.NewDecoder(bytes.NewReader(b))
++		dec.DisallowUnknownFields()
++		if err = dec.Decode(&r); err != nil {
++			return nil, err
++		}
++		var trailing json.RawMessage
++		if err = dec.Decode(&trailing); err != io.EOF {
++			return nil, recErr("replica evidence has trailing JSON")
++		}
++		for i := range r.Proofs {
++			r.Proofs[i].At = r.Proofs[i].At.UTC()
++			if !r.Proofs[i].OldestRead.IsZero() {
++				r.Proofs[i].OldestRead = r.Proofs[i].OldestRead.UTC()
++			}
++		}
++		out = append(out, r)
++	}
++	slices.SortFunc(out, recoveryReplicaOrder)
++	if err := recoveryValidateReplicas(store, out); err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
++func recoveryReplicaOrder(a, b replicaRecord) int {
++	return cmp.Or(strings.Compare(a.Series, b.Series), strings.Compare(a.Source, b.Source), strings.Compare(a.Replica, b.Replica))
++}
++
++func recoveryValidateReplicas(store string, rs []replicaRecord) error {
++	for i, r := range rs {
++		if r.Format != replicaRecordFormat || r.Version != 1 || !validSnapshotUUID(r.Series) || !validSnapshotUUID(r.Source) || !validSnapshotUUID(r.Replica) || r.Source == r.Replica || r.Source != store && r.Replica != store {
++			return recErr("replica evidence has invalid or unrelated store identities")
++		}
++		if i > 0 && recoveryReplicaOrder(rs[i-1], r) >= 0 {
++			return recErr("duplicate or unordered replica evidence")
++		}
++		for j, p := range r.Proofs {
++			if p.Generation == 0 || !isHexDigestSHA256(p.Commitment) || p.Commitment != strings.ToLower(p.Commitment) || p.At.IsZero() || p.Chunks < 0 || p.Bytes < 0 || p.Since >= p.Generation || !p.OldestRead.IsZero() && p.OldestRead.After(p.At) || j > 0 && r.Proofs[j-1].Generation >= p.Generation {
++				return recErr("replica evidence has invalid historical proof")
++			}
++		}
++	}
++	return nil
++}
++
+ func checkRecovery(planFile, dir string, accept ...string) (RecoveryCheck, error) {
++	return checkRecoveryWithReplicas(planFile, dir, nil, accept...)
++}
++func checkRecoveryWithReplicas(planFile, dir string, files []string, accept ...string) (RecoveryCheck, error) {
+ 	p, err := readRecoveryPlan(planFile)
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+ 	}
++	var actual []replicaRecord
++	if len(files) > 0 {
++		if len(p.ReplicaEvidence) == 0 {
++			return RecoveryCheck{}, recErr("plan has no replica evidence declaration")
++		}
++		actual, err = recoveryReplicaFiles(p.Store, files)
++		if err != nil {
++			return RecoveryCheck{}, err
++		}
++	}
+ 	s, err := OpenStoreShared(dir)
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+@@ -285798,7 +285880,24 @@
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+ 	}
+-	return p.compare(got, accept...), nil
++	c := p.compare(got, accept...)
++	if len(files) > 0 {
++		want, err := json.Marshal(p.ReplicaEvidence)
++		if err != nil {
++			return c, err
++		}
++		have, err := json.Marshal(actual)
++		if err != nil {
++			return c, err
++		}
++		c.ReplicaEvidence = "supplied historical record declarations match; no replica contacted or activated"
++		if !bytes.Equal(want, have) {
++			c.ReplicaEvidence = "supplied historical record declarations differ; no replica contacted or activated"
++			c.Different = append(c.Different, "historical replica evidence differs from the plan")
++			c.Same = false
++		}
++	}
++	return c, nil
+ }
+ 
+ // ---- restoring ----
+@@ -286062,12 +286161,12 @@
+ 
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+-  plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
++  plan -store DIR [-domain DIR ...] [-replica-record FILE ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+-  check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings
++  check -plan PLAN -store DIR [-unprotected] [-replica-record FILE ...] compare roots, settings and optional supplied historical replica records; never activates replicas
+   discard -store NEW     remove what a run that did not finish left in NEW.recovering`
+ 
+ func runRecoveryCmd(args []string) {
+@@ -286087,10 +286186,14 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
+-	var domains, protect stringsFlag
++	var domains, protect, replicaFiles stringsFlag
++	f.Var(&replicaFiles, "replica-record", "explicit historical replica record, repeatable")
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++	if len(replicaFiles) > 0 && args[0] != "plan" && args[0] != "check" {
++		usage()
++	}
+ 	switch args[0] {
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+@@ -286098,6 +286201,8 @@
+ 		}
+ 		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
+ 		fail(err)
++		p.ReplicaEvidence, err = recoveryReplicaFiles(p.Store, replicaFiles)
++		fail(err)
+ 		b, err := p.seal()
+ 		fail(err)
+ 		fail(writeFileDurable(filepath.Dir(*out), *out, append(b, '\n')))
+@@ -286128,7 +286233,7 @@
+ 		if *unprotected {
+ 			accept = append(accept, "protection")
+ 		}
+-		c, err := checkRecovery(*plan, *dir, accept...)
++		c, err := checkRecoveryWithReplicas(*plan, *dir, replicaFiles, accept...)
+ 		fail(err)
+ 		volPrint(c)
+ 		if !c.Same {

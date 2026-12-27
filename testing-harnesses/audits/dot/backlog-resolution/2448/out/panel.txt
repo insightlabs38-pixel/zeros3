@@ -1,0 +1,7 @@
+=== RUN   TestBacklogSnapshotLineageSlot2448
+    regression_test.go:216: shuffle=false arm=0 predecessors=17 already=15 slot_changed=0 candidates=50 planned=320450 applied=17 preprune_alloc=3006464 postprune_alloc=618496 postprune_pack_bytes=313149 surviving_authority_incidences=16 max_depth=2 optimizer_wall=537.402164ms
+    regression_test.go:216: shuffle=false arm=1 predecessors=17 already=15 slot_changed=2 candidates=50 planned=320370 applied=17 preprune_alloc=3002368 postprune_alloc=614400 postprune_pack_bytes=313149 surviving_authority_incidences=16 max_depth=2 optimizer_wall=1.184268411s
+    regression_test.go:216: shuffle=true arm=0 predecessors=14 already=0 slot_changed=0 candidates=50 planned=320450 applied=17 preprune_alloc=3006464 postprune_alloc=618496 postprune_pack_bytes=313149 surviving_authority_incidences=16 max_depth=2 optimizer_wall=328.178166ms
+    regression_test.go:216: shuffle=true arm=1 predecessors=14 already=0 slot_changed=14 candidates=50 planned=319389 applied=19 preprune_alloc=3137536 postprune_alloc=671744 postprune_pack_bytes=236935 surviving_authority_incidences=16 max_depth=2 optimizer_wall=566.899579ms
+--- PASS: TestBacklogSnapshotLineageSlot2448 (3.88s)
+PASS
