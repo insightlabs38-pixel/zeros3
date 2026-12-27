@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeSingleSidecarRepair2440
+    regression_test.go:183: mode=indexed native rooted=false object_bytes=131288 sidecar=430 read_index=368
+    regression_test.go:183: mode=indexed native rooted=true object_bytes=131288 sidecar=430 read_index=368
+    regression_test.go:199: bundle=false actual_packs=2 repaired_single_sidecars=2 signed_full_object_bytes=262576 native_reopened_records=4
+    regression_test.go:183: mode=legacy native rooted=false object_bytes=131288 sidecar=320 read_index=0
+    regression_test.go:183: mode=legacy native rooted=true object_bytes=131288 sidecar=320 read_index=0
+    regression_test.go:199: bundle=false actual_packs=2 repaired_single_sidecars=2 signed_full_object_bytes=262576 native_reopened_records=4
+    regression_test.go:199: bundle=true actual_packs=8 repaired_single_sidecars=0 signed_full_object_bytes=0 native_reopened_records=16
+--- PASS: TestBacklogNativeSingleSidecarRepair2440 (4.72s)
+PASS
