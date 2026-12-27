@@ -1,0 +1,2 @@
+# Compact page-window fragment framing
+Use five bytes instead of sixteen per scratch record: page slot in <=256-page bucket, uint16 offset, uint16 length with zero sentinel for full page. Strict bounds and same actual content roots exact all15 arms. Two-page window spool bytes weather plain2,385,754→1,680,170 (~29.6% lower), sharded1,770,154→1,487,795 (~15.9%), huge7680→6624, wide full slab1,585,152→1,576,704. Same bounded raw pages, no change to digest semantics or public native format. Scratch I/O remains real, simple one-slab method preferred when it fits. 
