@@ -1,0 +1,2 @@
+# Native pool declaration reference0
+Pinned toolchain retry actual0 on exact DF235. Three real signed local member stores, one lineage/two native capture generations, two exact independently checked copies, all native catalog copies exact. Projected canonical declared configuration 1,074 bytes before/after, epoch2 sequence9 final. Actual capacity/rehome changes semantic declaration; endpoint-only control does not; operational observations separated. No credentials, endpoints, activation or fresh independent-failure-domain/remote-custody claim.

@@ -1,0 +1,5 @@
+=== RUN   TestBacklogLargeRegenerableWorkspace2451
+    regression_test.go:175: selective=false full_real_revisions=8 source_logical=83114309 artifacts_logical=30101706 producer_wall=1.85717967s publication_wall=480.830084ms alloc_before_gc=60243968 after_gc=60248064 after_repack=55492608 pack_bytes=55342990 live_records=738 exact_regenerations=0
+    regression_test.go:175: selective=true full_real_revisions=8 source_logical=83114309 artifacts_logical=30101706 producer_wall=1.85717967s publication_wall=653.98947ms alloc_before_gc=60256256 after_gc=60260352 after_repack=32370688 pack_bytes=32216624 live_records=343 exact_regenerations=3
+--- PASS: TestBacklogLargeRegenerableWorkspace2451 (7.40s)
+PASS
