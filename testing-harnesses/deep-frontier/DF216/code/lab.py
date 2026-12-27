@@ -65,14 +65,18 @@ def proc(pid):
     rss = next(int(l.split()[1]) for l in open(f"/proc/{pid}/status") if l.startswith("VmRSS")) / 1024
     return cpu, int(io["rchar"]), hwm, rss
 
-def drain(resp, res, t0, slow=None, cancel=None):
+def drain(resp, res, t0, slow=None, cancel=None, again=None):
     h, n, first = hashlib.sha256(), 0, None
-    for b in resp.stream(1 << 20):
-        if first is None: first = time.time() - t0
-        h.update(b); n += len(b)
-        if res.get("keep") is not None: res["keep"].append(b)
-        if slow: time.sleep(len(b) / (slow * 1e6))
-        if cancel and n >= cancel * 1e6: resp.release_conn(); resp.close(); res.update(cancelled=True); break
+    while True:
+        for b in resp.stream(1 << 20):
+            if first is None: first = time.time() - t0
+            if cancel and n + len(b) >= cancel * 1e6: b = b[:int(cancel * 1e6) - n]
+            h.update(b); n += len(b)
+            if res.get("keep") is not None: res["keep"].append(b)
+            if slow: time.sleep(len(b) / (slow * 1e6))
+            if cancel and n >= cancel * 1e6: resp.close(); res.update(cancelled=n); break
+        if not (cancel and again): break
+        resp, cancel = again(n), None  # go on with a range
     res.update(first=round(first or 0, 4), last=round(time.time() - t0, 4), bytes=n, sha256=h.hexdigest()[:16])
 
 def main():
@@ -93,8 +97,9 @@ def main():
     elif mode == "group":
         body = {"buffer_mib": int(opts.get("buffer", 128)), "consumers": [{"name": f"c{i}", "tensors": w, "priority": (0 if i in prio else 1) if prio else 0} for i, w in enumerate(want)]}
         g = json.loads(call(ep, "POST", f"/_zeros3/v1/checkpoint?{q}&group=1", json.dumps(body).encode()).data)
+        get = lambda i, at=0: call(ep, "GET", f"/_zeros3/v1/checkpoint?group={g['group']}&consumer=c{i}", stream=True, headers={"Range": f"bytes={at}-"} if at else {})
         def one(i):
-            drain(call(ep, "GET", f"/_zeros3/v1/checkpoint?group={g['group']}&consumer=c{i}", stream=True), res[i], t0, slow.get(i), cancel.get(i))
+            drain(get(i), res[i], t0, slow.get(i), cancel.get(i), (lambda at: get(i, at)) if "resume" in opts else None)
         th = [threading.Thread(target=one, args=(i,)) for i in range(len(cs))]
     else: sys.exit("mode " + mode)
     for t in th: t.start()
@@ -117,7 +122,7 @@ def check(state, want, res):
     from safetensors.torch import load
     d = torch.load(state, weights_only=True); full = {**d["model"], **d["optim"]}; bad = 0
     for w, r in zip(want, res):
-        if r.get("cancelled"): continue
+        if r.get("cancelled") and r["bytes"] == r["cancelled"]: continue
         got = load(b"".join(r["keep"]))
         for b in w:
             t = full[b["name"]]

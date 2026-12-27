@@ -251,6 +251,12 @@ func TestDF216Session(t *testing.T) {
 	mustOK(t, err)
 	cons := df216Consumers(rng, state, 5)
 	cons = append(cons, CheckpointConsumer{Name: "late", CheckpointRequest: CheckpointRequest{Match: "."}})
+	cons[0].Tensors, cons[0].Match = nil, "" // the one that is cut: larger than what sockets hold, so that the server sees the cut
+	for i := range 12 {
+		for _, x := range state {
+			cons[0].Tensors = append(cons[0].Tensors, CheckpointBox{Name: x.name, As: fmt.Sprint(x.name, i)})
+		}
+	}
 	want := df216Alone(t, c, cons)
 	mustOK(t, c.Close())
 	d, err := openCheckpointGroup(cfg, id, 1, &CheckpointGroupRequest{Consumers: cons, BufferMiB: 4, Wait: 2})
@@ -278,6 +284,17 @@ func TestDF216Session(t *testing.T) {
 			if cut {
 				if err == nil {
 					t.Errorf("an interrupted request ended well")
+				}
+				for i := 0; ; i++ { // it has fallen behind, and keeps what it needs
+					st, err := describeCheckpointGroup(cfg, d.Group)
+					mustOKTB(t, err)
+					if j := slices.IndexFunc(st.Consumers, func(c CheckpointGroupConsumer) bool { return c.Name == x.Name }); st.Consumers[j].State == "waiting" {
+						break
+					} else if i == 200 {
+						t.Errorf("an interrupted consumer is %s", st.Consumers[j].State)
+						break
+					}
+					time.Sleep(5 * time.Millisecond)
 				}
 				_, err = fetchCheckpointConsumer(context.Background(), cfg, d.Group, x.Name, n, &b)
 			}
@@ -399,6 +416,11 @@ func TestDF216Owners(t *testing.T) {
 	}
 	d, err := openCheckpointGroup(a, id, 0, &CheckpointGroupRequest{Consumers: cons})
 	mustOK(t, err)
+	for _, x := range []syncClientConfig{cfg, a} {
+		if d, err := discoverZeroS3(x); err != nil || d.CheckpointGroups != 1 {
+			t.Errorf("discovery: %v %+v", err, d)
+		}
+	}
 	for _, x := range []syncClientConfig{b} {
 		if _, err := describeCheckpointGroup(x, d.Group); err == nil || !strings.Contains(err.Error(), "NoSuchGroup") {
 			t.Errorf("another owner sees the group: %v", err)

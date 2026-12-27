@@ -1,0 +1,17 @@
+CPU profile of the pin's server (lab build, -tags df216lab) during 3 runs of dp:4x2 independent on the dev state, 6 s:
+Duration: 6s, Total samples = 6.42s (107.00%)
+Showing nodes accounting for 6.14s, 95.64% of 6.42s total
+Dropped 113 nodes (cum <= 0.03s)
+Showing top 12 nodes out of 78
+      flat  flat%   sum%        cum   cum%
+     4.88s 76.01% 76.01%      4.88s 76.01%  crypto/internal/fips140/sha256.blockAVX2
+     0.68s 10.59% 86.60%      0.68s 10.59%  internal/runtime/syscall/linux.Syscall6
+     0.50s  7.79% 94.39%      0.50s  7.79%  runtime.memmove
+     0.02s  0.31% 94.70%      0.11s  1.71%  runtime.growslice
+     0.01s  0.16% 94.86%      5.78s 90.03%  io.ReadAtLeast
+     0.01s  0.16% 95.02%      5.92s 92.21%  main.(*Store).ftReadExtents
+     0.01s  0.16% 95.17%      0.06s  0.93%  main.(*ftView).extents
+     0.01s  0.16% 95.33%      5.48s 85.36%  main.(*manifestReader).next
+     0.01s  0.16% 95.48%      5.30s 82.55%  main.(*packRunReader).read
+     0.01s  0.16% 95.64%      4.89s 76.17%  main.decodePackPayloadD
+         0     0% 95.64%      0.41s  6.39%  archive/zip.(*Reader).init

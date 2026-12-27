@@ -110,6 +110,7 @@ ents = [
  ("Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)", "// 16zg. Disk image histories"),
  ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zh. Ordered streams"),
  ("Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)", "// 16zi. Generations read from afar"),
+ ("Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)", "// 16zi2. Grouped reads"),
  ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
  ("Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)", "// 16zj2. Captures compared"),
  ("Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)", "// 16zj3. Workspaces"),

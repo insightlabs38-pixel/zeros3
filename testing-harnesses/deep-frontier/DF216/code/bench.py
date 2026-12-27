@@ -2,7 +2,7 @@
 usage: bench.py STORE TREE GEN OUT.jsonl ROUNDS SPEC[,SPEC...] ARM[,ARM...] [lab.py options...]   ARM: pin-indep | cand-indep | cand-group"""
 import json, random, subprocess, sys, os
 store, tree, gen, out, rounds, specs, arms = sys.argv[1:8]; extra = sys.argv[8:]
-bins = {"pin": "/home/user/bin/zeros3-pin", "cand": "/home/user/bin/zeros3-cand"}
+bins = {"pin": "/home/user/bin/zeros3-pin", "cand": "/home/user/bin/zeros3-cand", "cand2": "/home/user/bin/zeros3-cand2"}
 code = os.path.dirname(os.path.abspath(__file__)); py = "/home/user/venv/bin/python"
 random.seed(216)
 with open(out, "a") as f:

@@ -196,6 +196,7 @@ import (
 //   230627    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
 //   233628    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
 //   235933    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   238081    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
 //   238039    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
 //   240502    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
 //   241819    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
@@ -86950,6 +86951,8 @@ type syncDiscoveryResponse struct {
 	Replica int `json:"replica,omitempty"`
 	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
 	TreeObjects bool `json:"tree_objects,omitempty"`
+	// CheckpointGroups (DF216): zeros3CheckpointPath makes groups of consumers that read each stored byte once (version 1).
+	CheckpointGroups int `json:"checkpoint_groups,omitempty"`
 	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
 	Pool int `json:"pool,omitempty"`
 	// Owners (DF184) is the version of requests zeros3OwnerPath answers (section 16zn). Below an owner's prefix Owner is its ID,
@@ -88316,6 +88319,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion
+	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
 	d.Ranges = 1
@@ -238088,25 +238092,28 @@ func exchangeDirs(a, b string) (string, error) {
 // A group is one request for all of them. Its plan is made once: the boxes of each consumer, their segments, and the
 // ranges of stored files that these read. The ranges of all consumers are joined per file into read units of at most a
 // window (ftReadWindow); a unit is read and proved once, through the ordinary reader, and every piece of every consumer
-// that needs bytes of it copies them out. Ranges join only where they overlap: a unit of two neighbouring tensors would
-// have to be held from the first use of one to the last of the other. Nothing else is shared: each consumer still receives exactly the Safetensors
-// file that the same boxes would give it alone, in the same order, under the generation the group was made for. A group
-// holds that generation open, as any reader does, so it cannot be deleted while the group stands.
+// that needs bytes of it copies them out, or is written from it when its bytes lie there as they are sent. Ranges join only
+// where they overlap: a unit of two neighbouring tensors would have to be held from the first use of one to the last of
+// the other. Units of files that weave the same chunks (the ranks of a layout saved after another) are read together, in
+// one pass over those chunks. Nothing else is shared: each consumer still receives exactly the Safetensors file that the
+// same boxes would give it alone, in the same order, under the generation the group was made for. A group holds that
+// generation open, as any reader does, so it cannot be deleted while the group stands.
 //
 // Memory is a budget of the group, not a cache of the store. Units are read ahead in the order in which consumers will
 // need them (priority first, then the place in their output), up to ckGroupAhead before a consumer and as far as the
-// budget allows; a unit is freed as soon as the
-// last piece that needs it has been copied. A consumer that falls behind keeps units that the others have finished
-// with. When the budget is full, the unit whose next use is furthest away is let go; whoever still needs it reads it again
-// by itself (counted as reread). So a slow consumer never holds the others back and the budget is never exceeded by more
-// than the units that consumers are copying from at that moment. A unit that a consumer needs now is read before any
-// read ahead, and among those the one of the consumer with the higher priority first.
+// budget allows; a unit is freed as soon as the last piece that needs it has been copied. A consumer that falls behind
+// keeps units that the others have finished with. When the budget is full, the unit whose next use is furthest away is
+// let go; whoever still needs it reads it again by itself (counted as reread). So a slow consumer never holds the others
+// back, and the budget is exceeded only by the units that consumers are copying from at that moment and by the rest of a
+// woven batch (16 units at most). A unit that a consumer needs now is read before any read ahead, and among those the one
+// of the consumer with the higher priority first.
 //
 // Consumers come by their own requests, each with the group's ID and its name: `GET ?group=ID&consumer=NAME`, with a
-// range to go on after an interruption. A consumer that goes away gives up what it still needed; one that does not come
-// within the group's wait is given up the same way. The group ends when all are finished or gone and none came back
-// within the wait, or when it is ended. Groups are in memory only: a server that restarts has none, and a consumer then
-// asks for its boxes by itself. In an offline store, CheckpointReader.WriteGroup serves the consumers of one process.
+// range to go on after an interruption. A consumer whose request ends short is one that has fallen behind: what it
+// still needs is kept for it as long as the budget allows. One that does not come, or come back, within the group's wait
+// gives up what it still needed. The group ends when all are finished or gone and nobody read from it for the wait, or
+// when it is ended. Groups are in memory only: a server that restarts has none, and a consumer then asks for its boxes by
+// itself. In an offline store, CheckpointReader.WriteGroup serves the consumers of one process.
 // =============================================================================
 
 const (
@@ -238208,6 +238215,7 @@ type ckgConsumer struct {
 	pos    int64 // where that piece begins
 	sent   int64
 	state  uint8
+	since  time.Time // waiting since: the group was made, or its last request ended short
 }
 
 const (
@@ -238615,13 +238623,13 @@ func (g *ckGroupState) distance(u *ckgUnit) int64 {
 	return d
 }
 
-// furthest returns the held unit, not in use, whose next use is later than than, and latest; -1: none.
-func (g *ckGroupState) furthest(than int64) int {
-	best, far := -1, than
+// furthest returns the held unit, not in use, whose next use is latest and later than d; -1: none.
+func (g *ckGroupState) furthest(d int64) int {
+	best, far := -1, d
 	for i := range g.units {
 		if u := &g.units[i]; u.state == ckgHeld && u.pins == 0 && len(u.dem) > 0 {
-			if d := g.distance(u); d > far {
-				best, far = i, d
+			if x := g.distance(u); x > far {
+				best, far = i, x
 			}
 		}
 	}
@@ -238759,33 +238767,61 @@ func (g *ckGroupState) serve(ctx context.Context, k int, w io.Writer, from int64
 		g.mu.Lock()
 		err := g.pin(ctx, c.prio, x)
 		g.mu.Unlock()
-		buf := pieceBuf(x.size())
-		if err == nil {
-			err = g.fill(x, buf)
+		out, direct := g.direct(x) // bytes that lie in one unit as they are sent: written from it, while it is pinned
+		var buf []byte
+		if err == nil && !direct {
+			buf = pieceBuf(x.size())
+			err, out = g.fill(x, buf), buf
 		}
-		g.mu.Lock()
-		g.unpin(x)
-		if p == c.at { // this consumer's own demand, not one given up before
-			g.done(k, p)
-			if c.at++; c.at < len(c.pieces) {
-				c.pos = c.pieces[c.at].off
+		release := func() {
+			g.mu.Lock()
+			g.unpin(x)
+			if p == c.at { // this consumer's own demand, not one given up before
+				g.done(k, p)
+				if c.at++; c.at < len(c.pieces) {
+					c.pos = c.pieces[c.at].off
+				}
+				g.cond.Broadcast()
 			}
-			g.cond.Broadcast()
+			g.mu.Unlock()
 		}
-		g.mu.Unlock()
+		if !direct {
+			release()
+		}
 		if err == nil {
-			b := buf[max(0, from-x.off):]
+			b := out[max(0, from-x.off):]
 			_, err = w.Write(b)
 			g.mu.Lock()
 			c.sent += int64(len(b))
 			g.mu.Unlock()
 		}
-		pieceDone(buf)
+		if direct {
+			release()
+		} else {
+			pieceDone(buf)
+		}
 		if err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// direct returns a piece's bytes when they are one range of one held unit (or the header); the piece must be pinned.
+func (g *ckGroupState) direct(p *ckgPiece) ([]byte, bool) {
+	if p.seg == nil {
+		return p.lit, true
+	}
+	s := p.seg
+	if len(s.lanes) != 1 || len(p.units) != 1 || s.rows > 1 && s.lanes[0].run != s.lanes[0].stride {
+		return nil, false
+	}
+	l, u := s.lanes[0], &g.units[p.units[0]]
+	lo, hi := l.pos, l.pos+s.bytes()
+	if u.state != ckgHeld || u.err != nil || u.file != g.fileOf[l.part.file] || lo < u.lo || hi > u.hi {
+		return nil, false
+	}
+	return u.data[lo-u.lo : hi-u.lo], true
 }
 
 // close ends the group's readers and frees what it holds; pieces being copied are freed by their consumers.
@@ -238916,7 +238952,7 @@ func (s *Store) ckGroupCheck(e *ckGroupEntry) {
 	g.mu.Lock()
 	open := false
 	for k, c := range g.cons {
-		if c.state == ckgWaiting && now.Sub(e.created) >= e.wait {
+		if c.state == ckgWaiting && now.Sub(cmp.Or(c.since, e.created)) >= e.wait {
 			g.give(k)
 			c.state = ckgGone
 		}
@@ -239101,9 +239137,8 @@ func (srv *Server) ckGroupStream(w http.ResponseWriter, r *http.Request, e *ckGr
 	}
 	s.ckGroups.mu.Lock()
 	g.mu.Lock()
-	if c.state = ckgDone; err != nil || rng.end != c.size-1 {
-		c.state = ckgGone
-		g.give(k) // what is left of its demand
+	if c.state = ckgDone; (err != nil || rng.end != c.size-1) && !e.ended {
+		c.state, c.since = ckgWaiting, time.Now() // as one that falls behind, until the wait has passed without it
 	}
 	e.active--
 	e.idle = time.Now()
@@ -255809,7 +255844,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Tables: d.Tables, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.

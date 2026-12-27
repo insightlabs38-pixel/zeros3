@@ -1,0 +1,14 @@
+Engine blob e38123fbc36aea7dab45fd8483e1f3e4aab02909, zeros3_df216_test.go 1ec0e64790b3cfc2fdbb972821bcfcc2d183e79a. Test binary of go test -c, all in one process. No blanket selection, no gate.
+
+1. TestDF216{Groups,Slow,Session,Owners,Commands,Race} and 8 neighbours, chosen for the code that changed: handleCheckpoint and WriteSafetensors over ckHead
+   (TestDF178Boxes, TestDF178Commands, TestDF178Restore), the checkpoint CLI and layouts (TestDF162Topologies, TestDF162Incomplete), checkpoints in group
+   lifecycles over the wire (TestDF163GroupLifecycle, TestDF179GroupLifecycle), ownerOps and owner discovery (TestDF184View): 14 tests.
+   Normal: 14 pass, 10 s. ZEROS3_G1_RETIRE_ALL=1: 14 pass, 12 s.
+2. Race detector: TestDF216{Groups,Slow,Session,Owners,Race}: pass, no report (28 s, 169 s with the build). It had found a race in a helper of TestDF216Slow (fixed).
+3. Fuzz: FuzzDF216Plan 45 s, 2 workers, 4153 executions: no finding.
+4. Expected to fail until the integrator regenerates the source stamp: TestDF45ProducerIdentity, TestDF45UpgradeKeepsProducerKinds,
+   TestDF45ProducerChangeInvalidates. They were run and fail on rgProducerSource only; the digests of all producers equal the pin's (compared).
+5. Lab: every consumer of raw/*.jsonl runs with check= equal to PyTorch's slices (12 checks of held-out sets, 4 of cut runs); DCP jobs wrong 0.
+
+Seconds of the new tests, normal, one process: Session 2.34, Groups 0.66, Race 0.17, Owners 0.13, Slow 0.10, Commands 0.09.
+Not run, by assignment: scripts/validate.sh fast and authority.
