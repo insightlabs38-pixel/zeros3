@@ -1,0 +1,11 @@
+=== RUN   TestBacklogAMRPackPhysical2316
+    regression_test.go:108: arm=0 allocated=10825728 pack_file_bytes=10728784 stored_payload=10718956 logical_pack=11847152 packs=3
+    regression_test.go:132: arm=0 repeat=0 fields=139 returned=12061184 measured_pack_heat_delta=17042341 single_calls=8 single_payload=5476 single_logical=5476 run_readats=87 run_fetched=17036865 wall=80.854174ms
+    regression_test.go:132: arm=0 repeat=1 fields=139 returned=12061184 measured_pack_heat_delta=17042341 single_calls=8 single_payload=5476 single_logical=5476 run_readats=87 run_fetched=17036865 wall=382.160866ms
+    regression_test.go:132: arm=0 repeat=2 fields=139 returned=12061184 measured_pack_heat_delta=17042341 single_calls=8 single_payload=5476 single_logical=5476 run_readats=87 run_fetched=17036865 wall=112.857303ms
+    regression_test.go:108: arm=1 allocated=17145856 pack_file_bytes=17043128 stored_payload=17019392 logical_pack=19923328 packs=6
+    regression_test.go:132: arm=1 repeat=0 fields=139 returned=12061184 measured_pack_heat_delta=10131554 single_calls=8 single_payload=9075 single_logical=9576 run_readats=187 run_fetched=10121978 wall=61.756274ms
+    regression_test.go:132: arm=1 repeat=1 fields=139 returned=12061184 measured_pack_heat_delta=10131554 single_calls=8 single_payload=9075 single_logical=9576 run_readats=187 run_fetched=10121978 wall=61.383777ms
+    regression_test.go:132: arm=1 repeat=2 fields=139 returned=12061184 measured_pack_heat_delta=10131554 single_calls=8 single_payload=9075 single_logical=9576 run_readats=187 run_fetched=10121978 wall=55.11139ms
+--- PASS: TestBacklogAMRPackPhysical2316 (3.46s)
+PASS

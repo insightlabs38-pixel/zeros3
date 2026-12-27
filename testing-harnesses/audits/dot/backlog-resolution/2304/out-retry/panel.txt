@@ -1,0 +1,15 @@
+=== RUN   TestBacklogRecordScratch2304
+    regression_test.go:146: actual gzip descriptors=0, source TAR descriptors=1
+    regression_test.go:188: reuse=false rep=0 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10817088 wall=4.017868ms
+    regression_test.go:188: reuse=true rep=0 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10696704 wall=2.824957ms
+    regression_test.go:188: reuse=true rep=1 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10696704 wall=2.058208ms
+    regression_test.go:188: reuse=false rep=1 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10817088 wall=2.426766ms
+    regression_test.go:188: reuse=false rep=2 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10817088 wall=3.36022ms
+    regression_test.go:188: reuse=true rep=2 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10696704 wall=2.121314ms
+    regression_test.go:188: reuse=true rep=3 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10696704 wall=2.223919ms
+    regression_test.go:188: reuse=false rep=3 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10817088 wall=2.54932ms
+    regression_test.go:188: reuse=false rep=4 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10817088 wall=2.409289ms
+    regression_test.go:188: reuse=true rep=4 actual_records=50 metadata=202733 frame=13485169 nested_desc=1 alloc=10696704 wall=1.74805ms
+    regression_test.go:213: exact native offline import verified all 50 recovered bodies
+--- PASS: TestBacklogRecordScratch2304 (5.23s)
+PASS
