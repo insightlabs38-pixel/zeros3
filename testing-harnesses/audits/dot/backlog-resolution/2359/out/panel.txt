@@ -1,0 +1,39 @@
+=== RUN   TestBacklogActualImmutableArrayCache2359
+    regression_test.go:40: lane=tiny arm=0 rep=0 rows=8 actual_source_calls=8 actual_source_bytes=938800 reported_decode_input=938800 chunks_decoded=8 alloc=7274128 wall=22.291434ms
+    regression_test.go:40: lane=tiny arm=1 rep=0 rows=8 actual_source_calls=8 actual_source_bytes=938800 reported_decode_input=117350 chunks_decoded=1 alloc=1752952 wall=3.401996ms
+    regression_test.go:40: lane=tiny arm=2 rep=0 rows=8 actual_source_calls=1 actual_source_bytes=117350 reported_decode_input=117350 chunks_decoded=1 alloc=877912 wall=5.346422ms
+    regression_test.go:40: lane=tiny arm=1 rep=1 rows=8 actual_source_calls=8 actual_source_bytes=938800 reported_decode_input=117350 chunks_decoded=1 alloc=1747480 wall=4.085918ms
+    regression_test.go:40: lane=tiny arm=2 rep=1 rows=8 actual_source_calls=1 actual_source_bytes=117350 reported_decode_input=117350 chunks_decoded=1 alloc=877912 wall=2.126701ms
+    regression_test.go:40: lane=tiny arm=0 rep=1 rows=8 actual_source_calls=8 actual_source_bytes=938800 reported_decode_input=938800 chunks_decoded=8 alloc=6869392 wall=19.331596ms
+    regression_test.go:40: lane=tiny arm=2 rep=2 rows=8 actual_source_calls=1 actual_source_bytes=117350 reported_decode_input=117350 chunks_decoded=1 alloc=883368 wall=3.498532ms
+    regression_test.go:40: lane=tiny arm=0 rep=2 rows=8 actual_source_calls=8 actual_source_bytes=938800 reported_decode_input=938800 chunks_decoded=8 alloc=6875792 wall=25.069237ms
+    regression_test.go:40: lane=tiny arm=1 rep=2 rows=8 actual_source_calls=8 actual_source_bytes=938800 reported_decode_input=117350 chunks_decoded=1 alloc=1753288 wall=2.162255ms
+    regression_test.go:40: lane=localized arm=0 rep=0 rows=96 actual_source_calls=96 actual_source_bytes=11041080 reported_decode_input=11041080 chunks_decoded=96 alloc=85078032 wall=214.534281ms
+    regression_test.go:40: lane=localized arm=1 rep=0 rows=96 actual_source_calls=96 actual_source_bytes=11041080 reported_decode_input=920090 chunks_decoded=8 alloc=17805944 wall=24.601631ms
+    regression_test.go:40: lane=localized arm=2 rep=0 rows=96 actual_source_calls=8 actual_source_bytes=920090 reported_decode_input=920090 chunks_decoded=8 alloc=7106488 wall=25.74692ms
+    regression_test.go:40: lane=localized arm=1 rep=1 rows=96 actual_source_calls=96 actual_source_bytes=11041080 reported_decode_input=920090 chunks_decoded=8 alloc=17805576 wall=23.714071ms
+    regression_test.go:40: lane=localized arm=2 rep=1 rows=96 actual_source_calls=8 actual_source_bytes=920090 reported_decode_input=920090 chunks_decoded=8 alloc=7107080 wall=20.18927ms
+    regression_test.go:40: lane=localized arm=0 rep=1 rows=96 actual_source_calls=96 actual_source_bytes=11041080 reported_decode_input=11041080 chunks_decoded=96 alloc=83120312 wall=229.267844ms
+    regression_test.go:40: lane=localized arm=2 rep=2 rows=96 actual_source_calls=8 actual_source_bytes=920090 reported_decode_input=920090 chunks_decoded=8 alloc=7107112 wall=30.578293ms
+    regression_test.go:40: lane=localized arm=0 rep=2 rows=96 actual_source_calls=96 actual_source_bytes=11041080 reported_decode_input=11041080 chunks_decoded=96 alloc=83116768 wall=1.440986488s
+    regression_test.go:40: lane=localized arm=1 rep=2 rows=96 actual_source_calls=96 actual_source_bytes=11041080 reported_decode_input=920090 chunks_decoded=8 alloc=17805480 wall=720.657088ms
+    regression_test.go:40: lane=random arm=0 rep=0 rows=96 actual_source_calls=110 actual_source_bytes=12253724 reported_decode_input=12253724 chunks_decoded=110 alloc=103479584 wall=327.252188ms
+    regression_test.go:40: lane=random arm=1 rep=0 rows=96 actual_source_calls=110 actual_source_bytes=12253724 reported_decode_input=4257425 chunks_decoded=38 alloc=41763928 wall=193.619865ms
+    regression_test.go:40: lane=random arm=2 rep=0 rows=96 actual_source_calls=38 actual_source_bytes=4257425 reported_decode_input=4257425 chunks_decoded=38 alloc=33321248 wall=95.976521ms
+    regression_test.go:40: lane=random arm=1 rep=1 rows=96 actual_source_calls=110 actual_source_bytes=12253724 reported_decode_input=4257425 chunks_decoded=38 alloc=41763656 wall=77.457265ms
+    regression_test.go:40: lane=random arm=2 rep=1 rows=96 actual_source_calls=38 actual_source_bytes=4257425 reported_decode_input=4257425 chunks_decoded=38 alloc=33322072 wall=94.469902ms
+    regression_test.go:40: lane=random arm=0 rep=1 rows=96 actual_source_calls=110 actual_source_bytes=12253724 reported_decode_input=12253724 chunks_decoded=110 alloc=96254240 wall=303.530874ms
+    regression_test.go:40: lane=random arm=2 rep=2 rows=96 actual_source_calls=38 actual_source_bytes=4257425 reported_decode_input=4257425 chunks_decoded=38 alloc=33321152 wall=82.618458ms
+    regression_test.go:40: lane=random arm=0 rep=2 rows=96 actual_source_calls=110 actual_source_bytes=12253724 reported_decode_input=12253724 chunks_decoded=110 alloc=96253704 wall=274.56121ms
+    regression_test.go:40: lane=random arm=1 rep=2 rows=96 actual_source_calls=110 actual_source_bytes=12253724 reported_decode_input=4257425 chunks_decoded=38 alloc=41764088 wall=109.48332ms
+    regression_test.go:40: lane=sequential arm=0 rep=0 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=49551040 wall=98.958032ms
+    regression_test.go:40: lane=sequential arm=1 rep=0 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=48592752 wall=111.117612ms
+    regression_test.go:40: lane=sequential arm=2 rep=0 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47886864 wall=1.501285766s
+    regression_test.go:40: lane=sequential arm=1 rep=1 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47887560 wall=294.417209ms
+    regression_test.go:40: lane=sequential arm=2 rep=1 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47887472 wall=160.296782ms
+    regression_test.go:40: lane=sequential arm=0 rep=1 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47877912 wall=168.843993ms
+    regression_test.go:40: lane=sequential arm=2 rep=2 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47886848 wall=140.219535ms
+    regression_test.go:40: lane=sequential arm=0 rep=2 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47878000 wall=127.13544ms
+    regression_test.go:40: lane=sequential arm=1 rep=2 rows=46 actual_source_calls=46 actual_source_bytes=5086979 reported_decode_input=5086979 chunks_decoded=46 alloc=47887136 wall=144.234157ms
+--- PASS: TestBacklogActualImmutableArrayCache2359 (9.74s)
+PASS

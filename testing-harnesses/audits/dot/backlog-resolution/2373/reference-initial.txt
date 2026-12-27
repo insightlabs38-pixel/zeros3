@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2373/reference.py", line 125, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/tmp/zs-resume/studies/2373/reference.py", line 66, in main
+    for name,rows in [("official-benchmark",source(args.data,"20kseries.json")),("node-fixture",source(args.data,"e2e-output.txt")+source(args.data,"e2e-64k-page-output.txt"))]:
+                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/2373/reference.py", line 13, in source
+    if not m:raise ValueError("unsupported actual sample grammar")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: unsupported actual sample grammar

@@ -1,0 +1,4 @@
+Official sources:
+- Prometheus v3.17.0 benchmark file https://raw.githubusercontent.com/prometheus/prometheus/v3.17.0/tsdb/testdata/20kseries.json SHA256 87d2636962fe2b4de398ef920f737151876502cca8110be788d642560cbbd7c4. Official promtool docs identify this benchmark.
+- node_exporter pinned c6e43ff0230c20abfd84f2b5d92adb8eea4b5c88 official collector/fixtures/e2e-output.txt and e2e-64k-page-output.txt from https://github.com/prometheus/node_exporter/tree/c6e43ff0230c20abfd84f2b5d92adb8eea4b5c88/collector/fixtures. SHA d7786ce1fdbdbcab6bcd6d2cd48e4fca9572eb5d9b0c6c35f4675fa60313d253 and f0a593a1bdf7aca81a7e11e53f43019029231580653ec6e9f2c08ad8546869f1. These are official test output fixtures, not two real production scrape servers. Explicit derived job/instance context follows official Prometheus jobs/instances docs https://prometheus.io/docs/concepts/jobs_instances/.
+Run python reference.py DATA results.json; source fixtures downloaded once, not published.
