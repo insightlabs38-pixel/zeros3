@@ -29,6 +29,7 @@ gron v0.7.1 (upstream, 5 modules) built with -trimpath, then one edit (its versi
 | verify | `show -verify` cold 0.50 s; `check` of the export 0.26 s | sha256sum -c 0.17 s (no meaning, no closure) |
 | usable for docker/go | export -layout 1.3-1.8 s (recipe blobs rebuilt); docker load 0.27 s | copy back 0.17 s |
 | a second store from capsule 1 | archive 0.55 s, 40.8 MB; import 0.57 s; `oci pull` 0.28 s | - |
+- `code/relcheck.py` (Python, no zeros3) derives every part's identities from the export alone, closure and actions included, and agrees with experiment.json.
 - `docker load` of the export: image IDs equal the published index digests (v1 a63f89a9, v2 9c316495). `go build` offline from the exported modules (GOPROXY=file://) and cache: 0.39-0.48 s against 9.3 s
   with an empty cache, and **the program equals the capsule's byte for byte** (so does the cold build). The image's layer holds the program (`contained`); the program's materials are `recorded`.
 - The registry moved on (v1 removed, `-keep 1`): generations 9 and 13 stayed because capsules 1 and 2 name them; `tree delete` answered in use with the capsule. Capsule 1 verified afterwards.

@@ -61,6 +61,7 @@ t0; "$Z" release show -store $S1 -verify $E@1 | get '[(a["member"], a["data"], a
 echo "== export for consumers without zeros3, and check"
 t0; "$Z" release export -store $S1 -layout $L/x2 $E@2 | get 'x["recovered"]'; step "release export -layout capsule 2 (images rebuilt and checked)" $(t1) "\"mb\": $(mb $L/x2)"
 t0; "$Z" release check $L/x2 | get 'x["recovered"]'; step "release check of the directory, no store" $(t1)
+t0; python3 -I "$(dirname "$0")/relcheck.py" $L/x2; step "independent reader (code/relcheck.py), no zeros3" $(t1)
 echo "-- docker load of the exported image, and its digests"
 docker rmi -f lab/gron:v1 lab/gron:v2 >/dev/null 2>&1 || true
 t0; tar -C $L/x2/image -cf - . | docker load -q; step "docker load of the export (both tags)" $(t1)
