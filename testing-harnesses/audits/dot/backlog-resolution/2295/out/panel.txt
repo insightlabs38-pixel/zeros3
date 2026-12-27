@@ -1,0 +1,63 @@
+=== RUN   TestBacklogDecodedOnlyZstd2295
+=== RUN   TestBacklogDecodedOnlyZstd2295/OCI
+    regression_test.go:71: arm=0 rep=0 wire=2863042 plain=5843968 exact=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 frames=75 IR=881452 alloc=959759184 live_delta=112584344 wall=538.70213ms
+    regression_test.go:71: arm=1 rep=0 wire=2863042 plain=5843968 exact=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 frames=75 IR=1343902 alloc=44273840 live_delta=16301632 wall=136.619544ms
+    regression_test.go:71: arm=1 rep=1 wire=2863042 plain=5843968 exact=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 frames=75 IR=1343902 alloc=44273952 live_delta=23684056 wall=109.918836ms
+    regression_test.go:71: arm=0 rep=1 wire=2863042 plain=5843968 exact=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 frames=75 IR=881452 alloc=959759056 live_delta=112583504 wall=450.154749ms
+    regression_test.go:71: arm=0 rep=2 wire=2863042 plain=5843968 exact=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 frames=75 IR=881452 alloc=959759040 live_delta=112583504 wall=1.187478461s
+    regression_test.go:71: arm=1 rep=2 wire=2863042 plain=5843968 exact=9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4 frames=75 IR=1343902 alloc=44273840 live_delta=16067328 wall=92.12508ms
+    regression_test.go:84: IR limit=881452 arm=0 accepted=true
+    regression_test.go:84: IR limit=881452 arm=1 accepted=false
+    regression_test.go:84: IR limit=1343902 arm=0 accepted=true
+    regression_test.go:84: IR limit=1343902 arm=1 accepted=true
+=== RUN   TestBacklogDecodedOnlyZstd2295/multiframe
+    regression_test.go:71: arm=0 rep=0 wire=661228 plain=4194304 exact=bc9bc8fd2460e02b1afc39c7325207c6c0b2b1778b0d833ec1543bc4dd8381fb frames=8 IR=431678 alloc=701567328 live_delta=96193048 wall=194.293772ms
+    regression_test.go:71: arm=1 rep=0 wire=661228 plain=4194304 exact=bc9bc8fd2460e02b1afc39c7325207c6c0b2b1778b0d833ec1543bc4dd8381fb frames=8 IR=839825 alloc=20976816 live_delta=20976104 wall=41.117053ms
+    regression_test.go:71: arm=1 rep=1 wire=661228 plain=4194304 exact=bc9bc8fd2460e02b1afc39c7325207c6c0b2b1778b0d833ec1543bc4dd8381fb frames=8 IR=839825 alloc=20976816 live_delta=20976104 wall=36.558247ms
+    regression_test.go:71: arm=0 rep=1 wire=661228 plain=4194304 exact=bc9bc8fd2460e02b1afc39c7325207c6c0b2b1778b0d833ec1543bc4dd8381fb frames=8 IR=431678 alloc=701567328 live_delta=96192336 wall=953.955988ms
+    regression_test.go:71: arm=0 rep=2 wire=661228 plain=4194304 exact=bc9bc8fd2460e02b1afc39c7325207c6c0b2b1778b0d833ec1543bc4dd8381fb frames=8 IR=431678 alloc=701567328 live_delta=96192336 wall=288.259998ms
+    regression_test.go:71: arm=1 rep=2 wire=661228 plain=4194304 exact=bc9bc8fd2460e02b1afc39c7325207c6c0b2b1778b0d833ec1543bc4dd8381fb frames=8 IR=839825 alloc=20976816 live_delta=20976104 wall=96.214466ms
+    regression_test.go:84: IR limit=431678 arm=0 accepted=true
+    regression_test.go:84: IR limit=431678 arm=1 accepted=false
+    regression_test.go:84: IR limit=839825 arm=0 accepted=true
+    regression_test.go:84: IR limit=839825 arm=1 accepted=true
+=== RUN   TestBacklogDecodedOnlyZstd2295/source
+    regression_test.go:71: arm=0 rep=0 wire=1160109 plain=4194304 exact=26046112c05b665904ab2655554275c7ec2e29ccc18e32503842012521efb4c2 frames=1 IR=882557 alloc=68571984 live_delta=51887720 wall=426.490555ms
+    regression_test.go:71: arm=1 rep=0 wire=1160109 plain=4194304 exact=26046112c05b665904ab2655554275c7ec2e29ccc18e32503842012521efb4c2 frames=1 IR=1761224 alloc=23889184 live_delta=9891384 wall=83.157055ms
+    regression_test.go:71: arm=1 rep=1 wire=1160109 plain=4194304 exact=26046112c05b665904ab2655554275c7ec2e29ccc18e32503842012521efb4c2 frames=1 IR=1761224 alloc=23889168 live_delta=9929152 wall=68.68373ms
+    regression_test.go:71: arm=0 rep=1 wire=1160109 plain=4194304 exact=26046112c05b665904ab2655554275c7ec2e29ccc18e32503842012521efb4c2 frames=1 IR=882557 alloc=68571984 live_delta=51904032 wall=328.634249ms
+    regression_test.go:71: arm=0 rep=2 wire=1160109 plain=4194304 exact=26046112c05b665904ab2655554275c7ec2e29ccc18e32503842012521efb4c2 frames=1 IR=882557 alloc=68571984 live_delta=52347752 wall=1.310847946s
+    regression_test.go:71: arm=1 rep=2 wire=1160109 plain=4194304 exact=26046112c05b665904ab2655554275c7ec2e29ccc18e32503842012521efb4c2 frames=1 IR=1761224 alloc=23889184 live_delta=10208384 wall=94.130044ms
+    regression_test.go:84: IR limit=882557 arm=0 accepted=true
+    regression_test.go:84: IR limit=882557 arm=1 accepted=false
+    regression_test.go:84: IR limit=1761224 arm=0 accepted=true
+    regression_test.go:84: IR limit=1761224 arm=1 accepted=true
+=== RUN   TestBacklogDecodedOnlyZstd2295/ELF
+    regression_test.go:71: arm=0 rep=0 wire=1708685 plain=4194304 exact=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce frames=1 IR=904739 alloc=74182176 live_delta=57366584 wall=1.198961102s
+    regression_test.go:71: arm=1 rep=0 wire=1708685 plain=4194304 exact=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce frames=1 IR=1596500 alloc=30122752 live_delta=6515552 wall=104.454663ms
+    regression_test.go:71: arm=1 rep=1 wire=1708685 plain=4194304 exact=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce frames=1 IR=1596500 alloc=30122720 live_delta=6570800 wall=107.583504ms
+    regression_test.go:71: arm=0 rep=1 wire=1708685 plain=4194304 exact=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce frames=1 IR=904739 alloc=74182176 live_delta=57365104 wall=348.947806ms
+    regression_test.go:71: arm=0 rep=2 wire=1708685 plain=4194304 exact=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce frames=1 IR=904739 alloc=74182176 live_delta=57365872 wall=348.361077ms
+    regression_test.go:71: arm=1 rep=2 wire=1708685 plain=4194304 exact=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce frames=1 IR=1596500 alloc=30122752 live_delta=6218576 wall=91.927557ms
+    regression_test.go:84: IR limit=904739 arm=0 accepted=true
+    regression_test.go:84: IR limit=904739 arm=1 accepted=false
+    regression_test.go:84: IR limit=1596500 arm=0 accepted=true
+    regression_test.go:84: IR limit=1596500 arm=1 accepted=true
+=== RUN   TestBacklogDecodedOnlyZstd2295/short
+    regression_test.go:71: arm=0 rep=0 wire=24061 plain=65536 exact=3b93540221fb341e542d90547e6995c4b68fad160c20953b2b20b9d2527498b9 frames=1 IR=13545 alloc=29744752 live_delta=29478624 wall=384.958484ms
+    regression_test.go:71: arm=1 rep=0 wire=24061 plain=65536 exact=3b93540221fb341e542d90547e6995c4b68fad160c20953b2b20b9d2527498b9 frames=1 IR=25731 alloc=4231280 live_delta=4231280 wall=120.002878ms
+    regression_test.go:71: arm=1 rep=1 wire=24061 plain=65536 exact=3b93540221fb341e542d90547e6995c4b68fad160c20953b2b20b9d2527498b9 frames=1 IR=25731 alloc=4231280 live_delta=4231280 wall=42.652775ms
+    regression_test.go:71: arm=0 rep=1 wire=24061 plain=65536 exact=3b93540221fb341e542d90547e6995c4b68fad160c20953b2b20b9d2527498b9 frames=1 IR=13545 alloc=29744752 live_delta=29478792 wall=84.906481ms
+    regression_test.go:71: arm=0 rep=2 wire=24061 plain=65536 exact=3b93540221fb341e542d90547e6995c4b68fad160c20953b2b20b9d2527498b9 frames=1 IR=13545 alloc=29744752 live_delta=29478792 wall=5.286029ms
+    regression_test.go:71: arm=1 rep=2 wire=24061 plain=65536 exact=3b93540221fb341e542d90547e6995c4b68fad160c20953b2b20b9d2527498b9 frames=1 IR=25731 alloc=4231280 live_delta=4231280 wall=1.326253ms
+    regression_test.go:84: IR limit=13545 arm=0 accepted=true
+    regression_test.go:84: IR limit=13545 arm=1 accepted=false
+    regression_test.go:84: IR limit=25731 arm=0 accepted=true
+    regression_test.go:84: IR limit=25731 arm=1 accepted=true
+--- PASS: TestBacklogDecodedOnlyZstd2295 (13.14s)
+    --- PASS: TestBacklogDecodedOnlyZstd2295/OCI (3.51s)
+    --- PASS: TestBacklogDecodedOnlyZstd2295/multiframe (2.20s)
+    --- PASS: TestBacklogDecodedOnlyZstd2295/source (3.36s)
+    --- PASS: TestBacklogDecodedOnlyZstd2295/ELF (2.98s)
+    --- PASS: TestBacklogDecodedOnlyZstd2295/short (0.84s)
+PASS
