@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeSpliceWarmup2007
+=== RUN   TestBacklogNativeSpliceWarmup2007/tar-a
+    regression_test.go:109: actual splice refused tar-a: representation: unsupported version or kind: no decodable unit
+=== RUN   TestBacklogNativeSpliceWarmup2007/tar-b
+    regression_test.go:109: actual splice refused tar-b: representation: unsupported version or kind: no decodable unit
+=== RUN   TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/long-text-v1.parquet
+    regression_test.go:109: actual splice refused /tmp/zs-resume/studies/1933/data/long-text-v1.parquet: splice proof: representation: object not in source: 1ce0c2417a82: stat /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.oA8lHl/run/TestBacklogNativeSpliceWarmup2007897162230/001/chunks/1c/e0/1ce0c2417a82f82bfcd05fc4f40d12da3f2af73b89a3ad28feedc8dee676f93b: no such file or directory
+=== RUN   TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/null-v1.parquet
+    regression_test.go:109: actual splice refused /tmp/zs-resume/studies/1933/data/null-v1.parquet: representation: unsupported version or kind: no decodable unit
+=== RUN   TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1988/data/major-snappy.sst
+    regression_test.go:109: actual splice refused /tmp/zs-resume/studies/1988/data/major-snappy.sst: splice proof: representation: object not in source: 65b218ab1645: stat /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.oA8lHl/run/TestBacklogNativeSpliceWarmup2007897162230/001/chunks/65/b2/65b218ab1645aed4a797295dff9289023e76fd2067b5babfe48564d1ec4640d3: no such file or directory
+=== NAME  TestBacklogNativeSpliceWarmup2007
+    regression_test.go:216: missing actual nested and page coverage 0 0 0
+--- FAIL: TestBacklogNativeSpliceWarmup2007 (3.06s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007/tar-a (0.73s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007/tar-b (0.54s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/long-text-v1.parquet (0.03s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1933/data/null-v1.parquet (0.00s)
+    --- PASS: TestBacklogNativeSpliceWarmup2007//tmp/zs-resume/studies/1988/data/major-snappy.sst (1.50s)
+FAIL
