@@ -11,8 +11,11 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"errors"
 	"io"
 	"maps"
+	"os"
+	"path/filepath"
 	"math/rand/v2"
 	"path"
 	"regexp"
@@ -571,4 +574,269 @@ func df218ViewFile(t *testing.T, s *Store, view, p string, n int64) []byte {
 		return nil
 	}))
 	return out
+}
+
+// df218Store has a bucket of WebDataset shards, text and files, and a capture of it.
+func df218Store(t *testing.T, r *rand.Rand) (*Store, map[string][]byte, *CaptureResult) {
+	t.Helper()
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("lake"))
+	files := map[string][]byte{"train/000.tar": df218Tar(r, 40, "jpg", "cls"), "train/001.tar": df218Tar(r, 30, "jpg", "cls"), "val/000.tar": df218Tar(r, 20, "jpg", "cls"),
+		"text/a.jsonl": df218Lines(r, 50)}
+	for i := range 10 {
+		files[fmt.Sprintf("img/%02d.png", i)] = []byte{byte(i), 1}
+		files[fmt.Sprintf("img/%02d.json", i)] = []byte(fmt.Sprint(i))
+	}
+	df218Set(t, s, "lake", "x/", nil, files)
+	return s, files, df214Take(t, s, "", "lake", "x/")
+}
+
+// TestDF218Sources: a tree as source, several named sources, a corpus derived from another by its splits, and lineage.
+func TestDF218Sources(t *testing.T) {
+	ctx := context.Background()
+	r := rand.New(rand.NewPCG(5, 218))
+	s, files, c := df218Store(t, r)
+	capture := fmt.Sprintf("%s@%d", c.Series, c.Generation)
+	// The same files as a tree: generation by generation, compared by versions; equal to the capture's corpus.
+	tr, err := s.FileTreeCreate()
+	mustOK(t, err)
+	var ops []FileTreeOp
+	for _, p := range slices.Sorted(maps.Keys(files)) {
+		ops = append(ops, FileTreeOp{Op: "mkdir", Path: path.Dir("in/" + p), All: true}, FileTreeOp{Op: "put", Path: "in/" + p, Data: files[p]})
+	}
+	apply := func(ops []FileTreeOp) uint64 {
+		res, err := s.FileTreeApply(tr.Tree, FileTreeApplyOptions{}, func(fn func(int, *FileTreeOp) error) error {
+			for i := range ops {
+				op := ops[i]
+				if err := fn(i+1, &op); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		mustOK(t, err)
+		return res.Root.Gen
+	}
+	g1 := apply(ops)
+	split := &CorpusSplit{By: "dir"}
+	a := df218Build(t, s, CorpusBuild{Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Capture: capture}}, Split: split})
+	ct := newUUIDv7()
+	b := df218Build(t, s, CorpusBuild{Tree: ct, Create: true, Sources: []CorpusSource{{Tree: tr.Tree, Gen: g1, Prefix: "in"}}, Split: split})
+	if a.Root != b.Root || a.Samples != int64(len(df218Want(t, files, ""))) {
+		t.Fatalf("a capture and a tree of the same files: %+v %+v", a, b)
+	}
+	g2 := apply([]FileTreeOp{{Op: "remove", Path: "in/img/03.png"}, {Op: "put", Path: "in/train/002.tar", Data: df218Tar(r, 9, "jpg")}})
+	inc := df218Build(t, s, CorpusBuild{Tree: ct, Sources: []CorpusSource{{Tree: tr.Tree, Gen: g2, Prefix: "in"}}})
+	delete(files, "img/03.png")
+	fresh := df218Build(t, s, CorpusBuild{Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Tree: tr.Tree, Gen: g2, Prefix: "in"}}, Split: split})
+	if inc.Root != fresh.Root || inc.Compared != "versions" || inc.ItemsIndexed != 1 || inc.ItemsGone != 1 {
+		t.Fatalf("tree generations: %+v %+v", inc, fresh)
+	}
+	// Two sources under names.
+	two := df218Build(t, s, CorpusBuild{Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Name: "web", Capture: capture}, {Name: "own", Tree: tr.Tree, Gen: g2, Prefix: "in/train"}}, Split: split})
+	sh, err := s.CorpusShow(two.Tree, 0, true)
+	mustOK(t, err)
+	if sh.Splits["train"] == 0 || sh.Splits["val"] == 0 || two.Items != a.Items+3 {
+		t.Fatalf("two sources: %+v %+v", sh.Splits, two)
+	}
+	// Derived: the train split of a, by reference; its samples are the same IDs, its data costs no bytes.
+	before := df218Disk(t, s)
+	d := df218Build(t, s, CorpusBuild{Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Corpus: a.Tree, Splits: []string{"train"}}}, Derivation: map[string]string{"why": "train only"}})
+	grown := df218Disk(t, s) - before
+	g, err := s.cpOpen(d.Tree, 0)
+	mustOK(t, err)
+	if len(g.head.Parents) != 1 || g.head.Parents[0].Root != a.Root || g.head.Parents[0].Relation != "derived" || g.head.Derivation["why"] != "train only" {
+		t.Fatalf("lineage: %+v", g.head)
+	}
+	g.close()
+	_, ids := df218Index(t, s, d.Tree, 0, CorpusPlan{}, 0, -1)
+	_, want := df218Index(t, s, a.Tree, 0, CorpusPlan{Split: "train"}, 0, -1)
+	if len(ids) != len(want) || len(ids) == 0 {
+		t.Fatalf("derived %d samples, the split has %d", len(ids), len(want))
+	}
+	for i := range ids {
+		if ids[i].ID != want[i].ID {
+			t.Fatalf("derived sample %d is %s, not %s", i, ids[i].ID, want[i].ID)
+		}
+	}
+	if grown > 1<<20 {
+		t.Fatalf("a derived corpus took %d bytes", grown)
+	}
+	// A declared parent is checked against its root.
+	if _, err := s.CorpusBuild(ctx, CorpusBuild{Version: 1, Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Capture: capture}}, Parents: []CorpusRef{{Tree: a.Tree, Generation: 1, Root: b.Root[:10]}}}); !errors.Is(err, errVolumeConflict) {
+		t.Fatalf("a parent with another root: %v", err)
+	}
+	ok := df218Build(t, s, CorpusBuild{Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Capture: capture}}, Parents: []CorpusRef{{Tree: a.Tree, Generation: 1}}})
+	g, err = s.cpOpen(ok.Tree, 0)
+	mustOK(t, err)
+	if len(g.head.Parents) != 1 || g.head.Parents[0].Relation != "declared" || g.head.Parents[0].Root != a.Root {
+		t.Fatalf("declared: %+v", g.head.Parents)
+	}
+	g.close()
+	diff, err := s.CorpusDiff(CorpusRef{Tree: a.Tree}, CorpusRef{Tree: d.Tree}, 1000)
+	mustOK(t, err)
+	if diff.Added != 0 || diff.Removed != a.Samples-d.Samples {
+		t.Fatalf("diff: %+v", diff)
+	}
+}
+
+func df218Disk(t *testing.T, s *Store) (n int64) {
+	t.Helper()
+	mustOK(t, filepath.Walk(s.root, func(_ string, i os.FileInfo, err error) error {
+		if err == nil && !i.IsDir() {
+			n += i.Size()
+		}
+		return err
+	}))
+	return n
+}
+
+// TestDF218Refused: what a build, a plan or a damaged generation cannot be.
+func TestDF218Refused(t *testing.T) {
+	ctx := context.Background()
+	r := rand.New(rand.NewPCG(6, 218))
+	s, _, c := df218Store(t, r)
+	capture := fmt.Sprintf("%s@%d", c.Series, c.Generation)
+	tree := newUUIDv7()
+	for _, q := range []CorpusBuild{
+		{Tree: tree, Create: true},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture, Tree: tree}}},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture}, {Capture: capture}}},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Name: "a", Capture: capture}, {Name: "a", Capture: capture}}},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture}}, Split: &CorpusSplit{By: "hash"}},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture}}, Split: &CorpusSplit{By: "hash", Parts: []CorpusShare{{"a", 0}}}},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture}}, Samples: "rows"},
+		{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: c.Series + "@9"}}},
+		{Tree: "x", Create: true, Sources: []CorpusSource{{Capture: capture}}},
+	} {
+		q.Version = 1
+		if _, err := s.CorpusBuild(ctx, q); err == nil {
+			t.Fatalf("%+v was built", q)
+		}
+	}
+	if gens, _ := s.FileTreeGenerations(tree); len(gens) > 0 {
+		t.Fatalf("a refused build made %v", gens)
+	}
+	plan := df218Build(t, s, CorpusBuild{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture}}, DryRun: true})
+	if plan.Status != "planned" || s.treeExists(tree) {
+		t.Fatalf("a plan made something: %+v", plan)
+	}
+	x := df218Build(t, s, CorpusBuild{Tree: tree, Create: true, Sources: []CorpusSource{{Capture: capture}}})
+	if _, err := s.CorpusBuild(ctx, CorpusBuild{Version: 1, Tree: tree, Expect: x.Generation + 1, Sources: []CorpusSource{{Capture: capture}}}); !errors.Is(err, errVolumeConflict) {
+		t.Fatalf("expect: %v", err)
+	}
+	if again := df218Build(t, s, CorpusBuild{Tree: tree, Sources: []CorpusSource{{Capture: capture}}}); again.Root != x.Root || again.PagesWritten != 0 || again.ItemsIndexed != 0 {
+		t.Fatalf("the same build again: %+v", again)
+	}
+	for _, p := range []CorpusPlan{{Shuffle: "random"}, {Rank: 2, World: 2}, {Window: corpusWindowMax + 1, Shuffle: "window"}} {
+		if err := s.CorpusStream(ctx, CorpusQuery{Tree: tree, Plan: p, Count: -1}, io.Discard, nil); err == nil {
+			t.Fatalf("plan %+v", p)
+		}
+	}
+	// A tar that has a part twice.
+	var b bytes.Buffer
+	tw := tar.NewWriter(&b)
+	for range 2 {
+		tw.WriteHeader(&tar.Header{Name: "k.jpg", Mode: 0o644, Size: 1})
+		tw.Write([]byte{1})
+	}
+	tw.Close()
+	if _, err := cpIndexTar(&cpItem{Path: "t.tar"}, &b); err == nil || !strings.Contains(err.Error(), "twice") {
+		t.Fatalf("a part twice: %v", err)
+	}
+	// Damage: a page, an item, the head; each is found, and a stream of a sample with other bytes stops.
+	g, err := s.cpOpen(tree, 0)
+	mustOK(t, err)
+	page, item := g.head.Pages[0].path(), corpusData+"x/"
+	l, err := g.page(0)
+	mustOK(t, err)
+	item = corpusData + l[0].parts[0].item.Path
+	g.close()
+	edit := func(ops ...FileTreeOp) {
+		_, err := s.FileTreeApply(tree, FileTreeApplyOptions{}, func(fn func(int, *FileTreeOp) error) error {
+			for i := range ops {
+				if err := fn(i+1, &ops[i]); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		mustOK(t, err)
+	}
+	flip := func(p string) {
+		rd, err := s.FileTreeOpenReader(tree, 0)
+		mustOK(t, err)
+		bb, err := treeReadAll(rd, p, 1<<30)
+		rd.Close()
+		mustOK(t, err)
+		bb[len(bb)/2] ^= 1
+		edit(FileTreeOp{Op: "put", Path: p, Data: bb})
+	}
+	flip(item)
+	v, err := s.CorpusVerify(ctx, tree, 0)
+	mustOK(t, err)
+	if v.OK || len(v.Problems) == 0 {
+		t.Fatalf("a flipped item: %+v", v)
+	}
+	if err := s.CorpusStream(ctx, CorpusQuery{Tree: tree, Count: -1}, io.Discard, nil); err == nil || !strings.Contains(err.Error(), "other bytes") {
+		t.Fatalf("a stream of a damaged sample: %v", err)
+	}
+	flip(page)
+	if err := s.CorpusStream(ctx, CorpusQuery{Tree: tree, Count: -1}, io.Discard, nil); err == nil || !strings.Contains(err.Error(), "other bytes") {
+		t.Fatalf("a stream of a damaged page: %v", err)
+	}
+	flip(corpusHead)
+	if _, err := s.CorpusShow(tree, 0, false); err == nil {
+		t.Fatal("a damaged head was shown")
+	}
+}
+
+// TestDF218Elsewhere: a generation that went to another store as a bundle is proven and read there alike, and resumes where it was.
+func TestDF218Elsewhere(t *testing.T) {
+	ctx := context.Background()
+	r := rand.New(rand.NewPCG(7, 218))
+	s, _, c := df218Store(t, r)
+	x := df218Build(t, s, CorpusBuild{Tree: newUUIDv7(), Create: true, Sources: []CorpusSource{{Capture: fmt.Sprintf("%s@%d", c.Series, c.Generation)}}, Split: &CorpusSplit{By: "hash", Seed: "q", Parts: []CorpusShare{{"a", 1}, {"b", 1}}}})
+	var bundle bytes.Buffer
+	_, err := s.FileTreeBundleExport(x.Tree, 0, 0, &bundle)
+	mustOK(t, err)
+	o := df163Open(t, t.TempDir())
+	_, err = o.FileTreeBundleImport(bytes.NewReader(bundle.Bytes()), false)
+	mustOK(t, err)
+	v, err := o.CorpusVerify(ctx, x.Tree, 0)
+	mustOK(t, err)
+	if !v.OK || v.Root != x.Root {
+		t.Fatalf("elsewhere: %+v", v)
+	}
+	plan := CorpusPlan{Split: "a", Shuffle: "window", Seed: "e", Epoch: 4, Window: 2, Rank: 1, World: 2}
+	var here, there bytes.Buffer
+	mustOK(t, s.CorpusStream(ctx, CorpusQuery{Tree: x.Tree, Plan: plan, Count: -1, Meta: true}, &here, nil))
+	mustOK(t, o.CorpusStream(ctx, CorpusQuery{Tree: x.Tree, Plan: plan, Count: -1, Meta: true}, &there, nil))
+	if here.Len() == 0 || !bytes.Equal(here.Bytes(), there.Bytes()) {
+		t.Fatalf("the same plan read %d and %d bytes", here.Len(), there.Len())
+	}
+	// The source can go: the corpus holds its data.
+	_, err = s.CaptureDelete(c.Series)
+	mustOK(t, err)
+	for _, k := range []string{"train/000.tar", "train/001.tar", "val/000.tar"} {
+		mustOK(t, s.DeleteObject("lake", "x/"+k))
+	}
+	mustOK(t, df205Maintain(s))
+	v, err = s.CorpusVerify(ctx, x.Tree, 0)
+	mustOK(t, err)
+	if !v.OK {
+		t.Fatalf("without its source: %+v", v)
+	}
+	// Proof of one sample, by place in a plan, read back as the plan reads it.
+	_, l := df218Index(t, s, x.Tree, 0, plan, 0, -1)
+	p, err := s.CorpusSample(ctx, x.Tree, 0, "", &plan, 3, true, nil)
+	mustOK(t, err)
+	if p.Sample.ID != l[3].ID || !strings.Contains(p.PageText, p.Sample.ID) || !strings.Contains(p.HeadText, x.Root) {
+		t.Fatalf("proof: %+v", p.Sample)
+	}
+	q, err := s.CorpusSample(ctx, x.Tree, 0, l[5].ID, nil, 0, false, nil)
+	mustOK(t, err)
+	if q.Sample.Key != l[5].Key {
+		t.Fatalf("by ID: %+v", q.Sample)
+	}
 }

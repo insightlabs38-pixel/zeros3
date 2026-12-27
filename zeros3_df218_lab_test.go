@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"maps"
 	"math/rand/v2"
+	"net/url"
 	"os"
 	"runtime"
 	"slices"
@@ -83,3 +84,22 @@ func TestDF218LabFeeds(t *testing.T) {
 		out.Encode(map[string]any{"what": kind + ": publication", "manifest_files": dsManifestFiles, "ms": float64(time.Since(t0).Microseconds()) / 1000, "metadata_bytes": p.MetaBytes, "written": p.Written})
 	}
 }
+
+// TestDF218LabStream: one stream of a plan of a corpus in a stopped store (DF218_STORE, DF218_TREE, DF218_PLAN as a query).
+func TestDF218LabStream(t *testing.T) {
+	s, err := openStoreWith(os.Getenv("DF218_STORE"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	q, _ := url.ParseQuery(os.Getenv("DF218_PLAN"))
+	plan := CorpusPlan{Split: q.Get("split"), Shuffle: q.Get("shuffle"), Seed: q.Get("seed")}
+	for range 2 {
+		t0 := time.Now()
+		var n countWriter
+		mustOK(t, s.CorpusStream(context.Background(), CorpusQuery{Tree: os.Getenv("DF218_TREE"), Plan: plan, Count: -1}, &n, nil))
+		t.Logf("%s: %d bytes in %v", plan.Shuffle, n.n, time.Since(t0))
+	}
+}
+
+type countWriter struct{ n int64 }
+
+func (c *countWriter) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }

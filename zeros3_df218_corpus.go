@@ -215,6 +215,7 @@ type CorpusBuilt struct {
 	ItemsIndexed int    `json:"items_indexed"`
 	BytesIndexed int64  `json:"bytes_indexed"`
 	ItemsGone    int    `json:"items_removed"`
+	ItemsMoved   int    `json:"items_moved,omitempty"` // their samples taken from the base: the same bytes elsewhere
 	PagesRead    int    `json:"pages_read"`
 	PagesWritten int    `json:"pages_written"`
 	PagesKept    int    `json:"pages_kept"`
@@ -232,7 +233,6 @@ type cpItem struct {
 	Path    string `json:"path"` // below data/
 	SHA256  string `json:"sha256"`
 	Size    int64  `json:"size"`
-	Version string `json:"version,omitempty"` // a snapshot entry's manifest
 }
 
 // cpRec is a sample. Its parts name items by pointer while it is in memory, by place in a page's list in the file.
@@ -241,6 +241,7 @@ type cpRec struct {
 	key   string
 	parts []cpPart
 	at    string // canonical: the least path of its items
+	page  int    // of a generation that was read: its page
 }
 
 type cpPart struct {
@@ -389,8 +390,11 @@ func cpDecodePage(b []byte, known map[cpItem]*cpItem) ([]*cpRec, error) {
 func cpRoot(split CorpusSplit, pages []CorpusPage) string {
 	h := sha256.New()
 	h.Write([]byte(corpusRootV))
-	sp, _ := json.Marshal(split)
-	fmt.Fprintf(h, "split %s\n", sp)
+	var sp bytes.Buffer
+	enc := json.NewEncoder(&sp) // with < > & as they are
+	enc.SetEscapeHTML(false)
+	enc.Encode(split)
+	fmt.Fprintf(h, "split %s", sp.Bytes()) // the encoder ends the line
 	for _, p := range pages {
 		fmt.Fprintf(h, "page %s %d\n", p.SHA256, p.Samples)
 	}
@@ -823,6 +827,9 @@ type cpGen struct {
 	known map[cpItem]*cpItem
 	mu    sync.Mutex
 	files map[string]*FileTreeFileReader
+	spans map[cpSpanKey]*cpSpan
+	held  int64        // bytes of spans
+	flush func() error // see flushed
 }
 
 func (g *cpGen) close() { g.rd.Close() }
@@ -886,7 +893,115 @@ func (g *cpGen) page(i int) ([]*cpRec, error) {
 	if err == nil && len(l) != p.Samples {
 		err = fmt.Errorf("%w: page %s has %d samples, the head says %d", errCorpus, p.SHA256, len(l), p.Samples)
 	}
+	for _, r := range l {
+		r.page = i
+	}
 	return l, err
+}
+
+// ---- reading bytes ----------------------------------------------------------------------------
+
+// A read of a few bytes of an item costs a whole chunk, whose digest is proven. So the parts of a sample that lie together are read
+// as one range, and a reader that goes through a page reads the page's range of each item once (cpSpan): the samples of a page lie
+// together in canonical order.
+
+const (
+	cpSpanMax   = 64 << 20  // of one range of a page that is read at once
+	cpSpansHeld = 256 << 20 // of the ranges that are held
+)
+
+type cpSpanKey struct {
+	page int
+	item *cpItem
+}
+
+type cpSpan struct {
+	lo, hi int64
+	data    []byte // nil: not read yet
+	once    sync.Once
+	err     error
+	counted bool // in held
+}
+
+// spansOf notes where the samples of a page lie, item by item, for reads in that page's order.
+func (g *cpGen) spansOf(page int, l []*cpRec) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.spans == nil {
+		g.spans = map[cpSpanKey]*cpSpan{}
+	}
+	for _, r := range l {
+		for _, p := range r.parts {
+			k := cpSpanKey{page, p.item}
+			x := g.spans[k]
+			if x == nil {
+				x = &cpSpan{lo: p.off, hi: p.off + p.n}
+				g.spans[k] = x
+			}
+			x.lo, x.hi = min(x.lo, p.off), max(x.hi, p.off+p.n)
+		}
+	}
+}
+
+// dropSpans forgets the ranges of a page that was read.
+func (g *cpGen) dropSpans(page int) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	for k, x := range g.spans {
+		if k.page == page {
+			if x.counted {
+				g.held -= x.hi - x.lo
+			}
+			delete(g.spans, k)
+		}
+	}
+}
+
+// sample reads the parts of a record: out of the range of its page if that was noted and fits, else each run of parts that lie close as one read.
+func (g *cpGen) sample(r *cpRec) ([][]byte, error) {
+	out := make([][]byte, len(r.parts))
+	for i := 0; i < len(r.parts); {
+		p := r.parts[i]
+		g.mu.Lock()
+		x := g.spans[cpSpanKey{r.page, p.item}]
+		if x != nil && (x.hi-x.lo > cpSpanMax || x.data == nil && g.held+(x.hi-x.lo) > cpSpansHeld) {
+			x = nil
+		}
+		if x != nil && !x.counted {
+			g.held, x.counted = g.held+x.hi-x.lo, true // counted before it is read, so that readers together stay below the bound
+		}
+		g.mu.Unlock()
+		if x != nil {
+			x.once.Do(func() { x.data, x.err = g.read(cpPart{"", p.item, x.lo, x.hi - x.lo}) })
+			if x.err != nil {
+				return nil, x.err
+			}
+			if p.off >= x.lo && p.off+p.n <= x.hi {
+				out[i] = x.data[p.off-x.lo:][:p.n]
+				i++
+				continue
+			}
+		}
+		// The parts after it in the same item that lie close come with it.
+		j, lo, hi, n := i+1, p.off, p.off+p.n, p.n
+		for ; j < len(r.parts); j++ {
+			q := r.parts[j]
+			nlo, nhi := min(lo, q.off), max(hi, q.off+q.n)
+			if q.item != p.item || nhi-nlo > 2*(n+q.n)+64<<10 {
+				break
+			}
+			lo, hi, n = nlo, nhi, n+q.n
+		}
+		b, err := g.read(cpPart{"", p.item, lo, hi - lo})
+		if err != nil {
+			return nil, err
+		}
+		for k := i; k < j; k++ {
+			out[k] = b[r.parts[k].off-lo:][:r.parts[k].n]
+		}
+		i = j
+	}
+	return out, nil
 }
 
 // read returns the bytes of a part.
@@ -1310,16 +1425,11 @@ func (b *cpBuild) compare() error {
 		for k := range l {
 			it := &l[k]
 			here[it.path] = true
-			if it.rd != nil {
-				info, err := it.rd.Stat(it.rpath)
-				if err == nil {
-					it.version, err = cpTreeVersion(it.rd, info)
-				}
-				if err != nil {
-					return err
-				}
-			}
-			if o := baseItems[it.path]; o == nil || o.Version != it.version || o.Size != it.size {
+			if o := baseItems[it.path]; o == nil || o.Size != it.size {
+				b.changes = append(b.changes, cpChange{path: it.path, it: it})
+			} else if same, err := b.same(it, o); err != nil {
+				return err
+			} else if !same {
 				b.changes = append(b.changes, cpChange{path: it.path, it: it})
 			}
 		}
@@ -1364,7 +1474,7 @@ func cpFilesKey(p string) (key, name string) {
 
 // index reads a changed item of tar or lines and makes its samples; the item's SHA-256 is computed on the way and compared with the store's.
 func (b *cpBuild) index(c *cpChange, mode string) (*cpItem, []*cpRec, error) {
-	it := &cpItem{Path: c.path, Size: c.it.size, Version: c.it.version}
+	it := &cpItem{Path: c.path, Size: c.it.size}
 	v := b.snapView(c.it)
 	rd, known, err := b.s.cpItemOpen(v, c.it)
 	if err != nil {
@@ -1485,6 +1595,23 @@ func (b *cpBuild) make(ctx context.Context) error {
 			}
 		}
 	}
+	// Items of tar and lines that went, by content: one of them that comes back under another name (or the same) is not read again.
+	load := b.page
+	was := map[string][]*cpRec{}
+	for i := range pages {
+		if !hit[i] {
+			continue
+		}
+		l, err := load(i)
+		if err != nil {
+			return err
+		}
+		for _, r := range l {
+			if it := r.parts[0].item; dropItems[r.at] && cpModeOf(b.mode, r.at) != "files" {
+				was[it.SHA256+" "+fmt.Sprint(it.Size)] = append(was[it.SHA256+" "+fmt.Sprint(it.Size)], r)
+			}
+		}
+	}
 	// What the changed items hold.
 	fresh := make([][]*cpRec, len(tarLines))
 	errs := make([]error, len(tarLines))
@@ -1495,6 +1622,14 @@ func (b *cpBuild) make(ctx context.Context) error {
 		}
 		c := &b.changes[tarLines[k]]
 		var it *cpItem
+		if l := was[b.knownSHA(c)]; len(l) > 0 && (cpModeOf(b.mode, c.path) == "tar" || strings.EqualFold(path.Ext(c.path), path.Ext(l[0].at))) {
+			it, fresh[k] = cpMoved(c, l)
+			b.mu.Lock()
+			b.newItems[it.Path] = it
+			b.res.ItemsMoved++
+			b.mu.Unlock()
+			return
+		}
 		it, fresh[k], errs[k] = b.index(c, cpModeOf(b.mode, c.path))
 		if errs[k] == nil {
 			b.mu.Lock()
@@ -1511,8 +1646,7 @@ func (b *cpBuild) make(ctx context.Context) error {
 	for _, l := range fresh {
 		add = append(add, l...)
 	}
-	// Pages that the changes fall in, read now: samples of files keep their other parts.
-	load := b.page
+	// Samples of files keep their other parts.
 	keyParts := map[string][]cpPartIn{}
 	for i := range pages {
 		if !hit[i] {
@@ -1539,7 +1673,7 @@ func (b *cpBuild) make(ctx context.Context) error {
 			continue
 		}
 		k, name := cpFilesKey(c.path)
-		it := &cpItem{Path: c.path, Size: c.it.size, Version: c.it.version}
+		it := &cpItem{Path: c.path, Size: c.it.size}
 		keyParts[k] = append(keyParts[k], cpPartIn{name, it, c})
 	}
 	keys := slices.Sorted(func(yield func(string) bool) {
@@ -1654,7 +1788,7 @@ func (b *cpBuild) derive(x *cpSource, from map[string]ComposeSource) ([]*cpRec, 
 			for _, p := range r.parts {
 				it := items[p.item]
 				if it == nil {
-					it = &cpItem{Path: x.at + p.item.Path, SHA256: p.item.SHA256, Size: p.item.Size, Version: p.item.Version}
+					it = &cpItem{Path: x.at + p.item.Path, SHA256: p.item.SHA256, Size: p.item.Size}
 					items[p.item] = it
 					from[it.Path] = ComposeSource{Tree: g.root.Tree, Generation: g.root.Gen, Path: corpusData + p.item.Path}
 				}
@@ -1939,6 +2073,7 @@ func (g *cpGen) walk(ctx context.Context, plan CorpusPlan, from, count int64, fn
 			if err != nil {
 				return err
 			}
+			g.spansOf(i, l)
 			for _, r := range l {
 				if inSplit(r) {
 					if err := emit(r); err != nil {
@@ -1946,9 +2081,10 @@ func (g *cpGen) walk(ctx context.Context, plan CorpusPlan, from, count int64, fn
 					}
 				}
 			}
-			if err := ctx.Err(); err != nil {
+			if err := cmp.Or(ctx.Err(), g.flushed()); err != nil {
 				return err
 			}
+			g.dropSpans(i)
 		}
 	case "global":
 		var all []cpKeyed
@@ -1990,6 +2126,9 @@ func (g *cpGen) walk(ctx context.Context, plan CorpusPlan, from, count int64, fn
 			if err := errors.Join(errs...); err != nil {
 				return err
 			}
+			for k, l := range ls {
+				g.spansOf(int(win[k].at), l)
+			}
 			var all []cpKeyed
 			for _, l := range ls {
 				for _, r := range l {
@@ -2004,10 +2143,21 @@ func (g *cpGen) walk(ctx context.Context, plan CorpusPlan, from, count int64, fn
 					return err
 				}
 			}
-			if err := ctx.Err(); err != nil {
+			if err := cmp.Or(ctx.Err(), g.flushed()); err != nil {
 				return err
 			}
+			for _, x := range win {
+				g.dropSpans(int(x.at))
+			}
 		}
+	}
+	return nil
+}
+
+// flushed lets a reader that batches samples read those it holds before the spans they need are dropped.
+func (g *cpGen) flushed() error {
+	if g.flush != nil {
+		return g.flush()
 	}
 	return nil
 }
@@ -2094,13 +2244,8 @@ func (s *Store) CorpusStream(ctx context.Context, q CorpusQuery, w io.Writer, st
 		data := make([][][]byte, len(batch))
 		errs := make([]error, len(batch))
 		parallelFor(len(batch), min(8, maintWorkers()), 4, func(i int) {
-			for _, p := range batch[i].parts {
-				b, err := g.read(p)
-				if err != nil {
-					errs[i] = err
-					return
-				}
-				data[i] = append(data[i], b)
+			if data[i], errs[i] = g.sample(batch[i]); errs[i] != nil {
+				return
 			}
 			if cpSampleID(cpNames(batch[i]), data[i]) != batch[i].id {
 				errs[i] = fmt.Errorf("%w: sample %x has other bytes than its ID", errCorpus, batch[i].id[:8])
@@ -2130,6 +2275,7 @@ func (s *Store) CorpusStream(ctx context.Context, q CorpusQuery, w io.Writer, st
 		batch, at = batch[:0], at[:0]
 		return nil
 	}
+	g.flush = flush
 	err = g.walk(ctx, q.Plan, q.From, q.Count, func(pos int64, r *cpRec) error {
 		if batch, at = append(batch, r), append(at, pos); len(batch) == cpAhead {
 			return flush()
@@ -2225,13 +2371,14 @@ func (s *Store) CorpusVerify(ctx context.Context, tree string, gen uint64) (*Cor
 		mu.Unlock()
 	}
 	var all []*cpRec
+	var pages [][]*cpRec
 	for i := range g.head.Pages {
 		l, err := g.page(i)
 		if err != nil {
 			bad("page %d: %v", i, err)
 			continue
 		}
-		all = append(all, l...)
+		all, pages = append(all, l...), append(pages, l)
 	}
 	items := map[*cpItem]bool{}
 	var bytesN int64
@@ -2285,24 +2432,27 @@ func (s *Store) CorpusVerify(ctx context.Context, tree string, gen uint64) (*Cor
 			bad("%s: its bytes are not those that its pages name (%d bytes, %v)", it.Path, n, err)
 		}
 	})
-	parallelFor(len(all), min(8, maintWorkers()), 64, func(i int) {
-		if ctx.Err() != nil {
-			return
+	for _, l := range pages {
+		if len(l) == 0 {
+			continue
 		}
-		r := all[i]
-		var data [][]byte
-		for _, p := range r.parts {
-			b, err := g.read(p)
+		g.spansOf(l[0].page, l)
+		parallelFor(len(l), min(8, maintWorkers()), 64, func(i int) {
+			if ctx.Err() != nil {
+				return
+			}
+			r := l[i]
+			data, err := g.sample(r)
 			if err != nil {
 				bad("sample %x: %v", r.id[:8], err)
 				return
 			}
-			data = append(data, b)
-		}
-		if cpSampleID(cpNames(r), data) != r.id {
-			bad("sample %x (%s) has other bytes than its ID", r.id[:8], r.key)
-		}
-	})
+			if cpSampleID(cpNames(r), data) != r.id {
+				bad("sample %x (%s) has other bytes than its ID", r.id[:8], r.key)
+			}
+		})
+		g.dropSpans(l[0].page)
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -2452,7 +2602,7 @@ func (s *Store) CorpusSample(ctx context.Context, tree string, gen uint64, id st
 		if err != nil {
 			return nil, err
 		}
-		if k := slices.Index(l, hit); k >= 0 {
+		if k := slices.IndexFunc(l, func(r *cpRec) bool { return r.id == hit.id && r.key == hit.key && r.at == hit.at }); k >= 0 {
 			x.Page, x.Line = i, k+1
 			if proof {
 				b, err := treeReadAll(g.rd, g.head.Pages[i].path(), 1<<30)
@@ -2506,6 +2656,14 @@ func (srv *Server) handleCorpus(w http.ResponseWriter, r *http.Request, rawPath,
 	if r.Method != http.MethodGet {
 		writeVolumeError(w, cpErr("%s %s is not served", r.Method, rawPath))
 		return
+	}
+	if q, err := url.ParseQuery(rawQuery); err == nil { // a presigned URL, as readers of streams take them (webdataset's curl)
+		for k := range q {
+			if strings.HasPrefix(k, "X-Amz-") {
+				q.Del(k)
+			}
+		}
+		rawQuery = q.Encode()
 	}
 	p := parseVolQuery(rawQuery, "tree", "generation", "commitment", "split", "shuffle", "seed", "epoch", "window", "rank", "world", "from", "count",
 		"format", "meta", "splits", "with", "with_generation", "limit", "id", "position", "proof", "data")
@@ -2973,4 +3131,61 @@ func (s *Store) snapshotCommitment(id string) ([32]byte, error) {
 		snapFrameSums.Unlock()
 	}
 	return sum, nil
+}
+
+// knownSHA is "SHA-256 size" of a changed item if the store knows it without reading it: a snapshot's object.
+func (b *cpBuild) knownSHA(c *cpChange) string {
+	if c.it.e == nil {
+		return ""
+	}
+	f, err := b.snapView(c.it).open(c.it.e)
+	if err != nil || f.sm.man.ObjectSHA256 == "" {
+		return ""
+	}
+	return f.sm.man.ObjectSHA256 + " " + fmt.Sprint(f.Size)
+}
+
+// cpMoved makes the samples of an item that came out of those of one with the same bytes that went.
+func cpMoved(c *cpChange, l []*cpRec) (*cpItem, []*cpRec) {
+	old := l[0].parts[0].item
+	it := &cpItem{Path: c.path, SHA256: old.SHA256, Size: old.Size}
+	out := make([]*cpRec, 0, len(l))
+	for _, r := range l {
+		if r.parts[0].item != old {
+			continue // another item of the same bytes
+		}
+		n := &cpRec{id: r.id, key: r.key, at: c.path, parts: make([]cpPart, len(r.parts))}
+		if base := strings.TrimSuffix(old.Path, path.Ext(old.Path)); strings.HasPrefix(r.key, base+"/") && cpModeOf("auto", c.path) == "lines" {
+			n.key = strings.TrimSuffix(c.path, path.Ext(c.path)) + r.key[len(base):] // a line's key is its file's name and its number
+		}
+		for k, p := range r.parts {
+			n.parts[k] = cpPart{p.name, it, p.off, p.n}
+		}
+		out = append(out, n)
+	}
+	return it, out
+}
+
+// same reports whether an item of a source is the base's item of its path, without reading either: a snapshot's object by the SHA-256 that
+// its manifest has, a tree's file by its extents, which the base's file names again when it took it (an extent of other chunks, or bytes
+// that were copied, count as a change, and are read).
+func (b *cpBuild) same(it *cpSrcItem, o *cpItem) (bool, error) {
+	if it.e != nil {
+		k := b.knownSHA(&cpChange{it: it})
+		return k == o.SHA256+" "+fmt.Sprint(o.Size), nil
+	}
+	info, err := it.rd.Stat(it.rpath)
+	if err != nil {
+		return false, err
+	}
+	a, err := cpTreeVersion(it.rd, info)
+	if err != nil {
+		return false, err
+	}
+	mine, err := b.base.rd.Stat(corpusData + o.Path)
+	if err != nil {
+		return false, err
+	}
+	m, err := cpTreeVersion(b.base.rd, mine)
+	return a == m, err
 }
