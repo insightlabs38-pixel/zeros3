@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeLanceProjectedClosure2018
+=== RUN   TestBacklogNativeLanceProjectedClosure2018/classic-v1-v6-size_plus
+    regression_test.go:117: actual case=classic-v1-v6-size_plus rows=5397 files=18 bytes=37871 indices=0
+=== RUN   TestBacklogNativeLanceProjectedClosure2018/stable-v2-v6-id-size
+    regression_test.go:117: actual case=stable-v2-v6-id-size rows=5397 files=20 bytes=598213 indices=1
+=== RUN   TestBacklogNativeLanceProjectedClosure2018/stable-v2-v6-size_plus
+    regression_test.go:117: actual case=stable-v2-v6-size_plus rows=5397 files=18 bytes=23400 indices=0
+=== RUN   TestBacklogNativeLanceProjectedClosure2018/classic-v1-v9-id
+    regression_test.go:117: actual case=classic-v1-v9-id rows=5397 files=4 bytes=524562 indices=0
+=== RUN   TestBacklogNativeLanceProjectedClosure2018/stable-v2-v10-id-vec
+    regression_test.go:117: actual case=stable-v2-v10-id-vec rows=5397 files=6 bytes=465427 indices=1
+=== RUN   TestBacklogNativeLanceProjectedClosure2018/stable-v2-v10-id-size
+    regression_test.go:117: actual case=stable-v2-v10-id-size rows=5397 files=6 bytes=310607 indices=1
+--- PASS: TestBacklogNativeLanceProjectedClosure2018 (0.60s)
+    --- PASS: TestBacklogNativeLanceProjectedClosure2018/classic-v1-v6-size_plus (0.10s)
+    --- PASS: TestBacklogNativeLanceProjectedClosure2018/stable-v2-v6-id-size (0.09s)
+    --- PASS: TestBacklogNativeLanceProjectedClosure2018/stable-v2-v6-size_plus (0.10s)
+    --- PASS: TestBacklogNativeLanceProjectedClosure2018/classic-v1-v9-id (0.09s)
+    --- PASS: TestBacklogNativeLanceProjectedClosure2018/stable-v2-v10-id-vec (0.10s)
+    --- PASS: TestBacklogNativeLanceProjectedClosure2018/stable-v2-v10-id-size (0.13s)
+PASS

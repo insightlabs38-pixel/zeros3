@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -222110,6 +222110,7 @@
+ }
+ 
+ type ZarrViewResult struct {
++	MissingExact               string  `json:"missing_exact,omitempty"` // authoritative decimal count when Missing is saturated
+ 	SourceGeneration           uint64  `json:"source_generation"`
+ 	SourceCommitment           string  `json:"source_commitment"`
+ 	TargetTree                 string  `json:"target_tree"`
+@@ -222162,6 +222163,7 @@
+ 	start, end := make([]int64, n), make([]int64, n)
+ 	res.Shape = make([]int64, n)
+ 	total := uint64(1)
++	var huge *big.Int
+ 	for i, z := range l.Shape {
+ 		a, b, k := lo[i], hi[i], g[i]
+ 		if k <= 0 || a < 0 || b <= a || b > z || a%k != 0 || b%k != 0 && b != z {
+@@ -222170,10 +222172,14 @@
+ 		start[i] = a / k
+ 		end[i] = 1 + (b-1)/k
+ 		v := uint64(end[i] - start[i])
+-		if total > math.MaxUint64/v {
+-			return res, fmt.Errorf("Zarr view grid count overflow")
+-		}
+-		total *= v
++		if huge != nil {
++			huge.Mul(huge, new(big.Int).SetUint64(v))
++		} else if total > math.MaxUint64/v {
++			huge = new(big.Int).SetUint64(total)
++			huge.Mul(huge, new(big.Int).SetUint64(v))
++		} else {
++			total *= v
++		}
+ 		res.Shape[i] = b - a
+ 	}
+ 	raw["shape"], e = json.Marshal(res.Shape)
+@@ -222271,10 +222277,23 @@
+ 	}
+ 
+ 	res.Present = uint64(len(selected))
+-	if res.Present > total {
+-		return res, fmt.Errorf("Zarr view duplicate chunk geometry")
+-	}
+-	res.Missing = total - res.Present
++	if huge == nil {
++		if res.Present > total {
++			return res, fmt.Errorf("Zarr view duplicate chunk geometry")
++		}
++		res.Missing = total - res.Present
++	} else {
++		huge.Sub(huge, new(big.Int).SetUint64(res.Present))
++		if huge.Sign() < 0 {
++			return res, fmt.Errorf("Zarr view duplicate chunk geometry")
++		}
++		if huge.IsUint64() {
++			res.Missing = huge.Uint64()
++		} else {
++			res.Missing = math.MaxUint64
++			res.MissingExact = huge.String()
++		}
++	}
+ 	res.SourceGeneration = r.root.Gen
+ 	res.SourceCommitment = hex.EncodeToString(r.root.commit[:])
+ 	res.TargetTree = dest
