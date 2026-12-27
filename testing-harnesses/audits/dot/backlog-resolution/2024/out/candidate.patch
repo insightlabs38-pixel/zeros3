@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "10687dcf02beb5e8eef2ce5f47fe0bd0b0dab7228d266926b9b15da0b64f947e"
+ 
+ // END rgProducerSource
+ 
+@@ -298891,6 +298891,56 @@
+ 	return oc, nil
+ }
+ 
++func repDXnewOffCoderBytes(f *repDXFile, w *repDXWalked, masked []byte, k0 int) (*repDXstreamOffCoder, error) {
++	h := sha256.New()
++	oc := &repDXstreamOffCoder{}
++	type tab struct {
++		list []int64
++		cls  *repIXClassIndex
++	}
++	byType := map[uint16]*tab{}
++	for k := repDXOffKind(1); k < repDXnumOffKinds; k++ {
++		t := repDXOffTarget[k]
++		tb := byType[t]
++		if tb == nil {
++			tb = &tab{}
++			var end []int64
++			for _, it := range w.Items {
++				if it.Type == t {
++					tb.list = append(tb.list, it.Off)
++					end = append(end, it.Off+it.Len)
++				}
++			}
++			if t == repDXTypeStringData {
++				for i, o := range w.StrOff {
++					tb.list = append(tb.list, int64(o))
++					end = append(end, int64(w.StrEnd[i]))
++				}
++			}
++			if !sort.SliceIsSorted(tb.list, func(i, j int) bool { return tb.list[i] < tb.list[j] }) {
++				return nil, repDXbad("offset items not sorted")
++			}
++			hs := make([]int, len(tb.list))
++			ids := make([]repDXIdentity, len(tb.list))
++			for i, o := range tb.list {
++
++				hs[i] = i
++				if o < 0 || end[i] < o || end[i] > int64(len(masked)) {
++					return nil, repDXbad("private masked offset identity bounds")
++				}
++				h.Reset()
++				h.Write([]byte{'O', byte(t), byte(t >> 8)})
++				h.Write(masked[o:end[i]])
++				h.Sum(ids[i][:0])
++			}
++			tb.cls = repIXNewClassIndex(hs, ids, k0)
++			byType[t] = tb
++		}
++		oc.kinds[k] = &repDXstreamOffKind{list: tb.list, seen: make([]uint64, (len(tb.list)+63)/64), prevNew: -1, cls: tb.cls}
++	}
++	return oc, nil
++}
++
+ // Port source: zeros3-z3/dexz3/offset_at.go
+ func (oc *repDXstreamOffCoder) put(kind repDXOffKind, pos int64) ([]byte, error) {
+ 	ko := oc.kinds[kind]
+@@ -299125,7 +299175,7 @@
+ 	}
+ 	w.Slots = slots
+ 	// Offset identities are computed before restoration, over the immutable masked view.
+-	oc, err := repDXnewOffCoderAt(f, w, bytes.NewReader(buf), k0)
++	oc, err := repDXnewOffCoderBytes(f, w, buf, k0)
+ 	if err != nil {
+ 		return nil, err
+ 	}

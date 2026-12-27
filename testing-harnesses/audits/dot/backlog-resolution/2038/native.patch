@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -297288,6 +297288,7 @@
+ 
+ // Port source: zeros3-z3/idxref/idxref.go
+ type repIXClassIndex struct {
++	dense       bool // ordered exact ordinal handles 0..N-1
+ 	unique      bool
+ 	handleOrder []uint32
+ 	pi          *repIXPrefixIndex
+@@ -297300,7 +297301,12 @@
+ // NewClassIndex groups by identity with sorted compact arrays. Class numbers retain
+ // first-identity-occurrence order; members retain their original handle order.
+ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassIndex {
+-	c := &repIXClassIndex{}
++	return repIXNewClassIndexMode(handles, ids, k0, false)
++}
++
++// Call with dense=true only for the DEX-owned exact ordinal sequence.
++func repIXNewClassIndexMode(handles []int, ids []repIXIdentity, k0 int, dense bool) *repIXClassIndex {
++	c := &repIXClassIndex{dense: dense}
+ 	order := make([]uint32, len(ids))
+ 	for i := range order {
+ 		order[i] = uint32(i)
+@@ -297321,6 +297327,11 @@
+ 	// The common one-identity/one-handle case needs no CSR boundaries or
+ 	// 16-byte lookup records. Keep only handles plus a sorted permutation.
+ 	if unique == len(ids) {
++		if dense {
++			c.unique = true
++			c.pi = repIXNewPrefixIndex(append([]repIXIdentity(nil), ids...), k0)
++			return c
++		}
+ 		slices.SortFunc(order, func(a, b uint32) int { return cmp.Compare(handles[a], handles[b]) })
+ 		distinct := true
+ 		for i := 1; i < len(order); i++ {
+@@ -297367,6 +297378,11 @@
+ 		}
+ 	}
+ 	c.starts[len(groups)] = uint32(len(c.members))
++	if dense {
++		// c.handles[i] was assigned at its original dense ordinal above.
++		c.pi = repIXNewPrefixIndex(cls, k0)
++		return c
++	}
+ 	// Stable ordering retains original occurrence order for repeated handles.
+ 	sort.SliceStable(c.handles, func(i, j int) bool { return c.handles[i].h < c.handles[j].h })
+ 	out := c.handles[:0]
+@@ -297404,6 +297420,12 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // Put resolves a handle in O(log N); duplicate-heavy classes require no scan.
+ func (c *repIXClassIndex) Put(dst []byte, h int) ([]byte, error) {
++	if c.dense && c.unique {
++		if h < 0 || h >= len(c.pi.ids) {
++			return dst, repIXbad("handle %d is not in the table", h)
++		}
++		return c.pi.Put(dst, uint32(h))
++	}
+ 	if c.unique {
+ 		j := sort.Search(len(c.handleOrder), func(i int) bool { return c.members[c.handleOrder[i]] >= h })
+ 		if j == len(c.handleOrder) || c.members[c.handleOrder[j]] != h {
+@@ -297411,8 +297433,11 @@
+ 		}
+ 		return c.pi.Put(dst, c.handleOrder[j])
+ 	}
+-	j := sort.Search(len(c.handles), func(i int) bool { return c.handles[i].h >= h })
+-	if j == len(c.handles) || c.handles[j].h != h {
++	j := h
++	if !c.dense {
++		j = sort.Search(len(c.handles), func(i int) bool { return c.handles[i].h >= h })
++	}
++	if j < 0 || j >= len(c.handles) || c.handles[j].h != h {
+ 		return dst, repIXbad("handle %d is not in the table", h)
+ 	}
+ 	v := c.handles[j]
+@@ -297433,6 +297458,9 @@
+ 		return 0, nil, err
+ 	}
+ 	if c.unique {
++		if c.dense {
++			return int(n), rest, nil
++		}
+ 		return c.members[n], rest, nil
+ 	}
+ 	lo, hi := c.starts[n], c.starts[n+1]
+@@ -298883,7 +298911,7 @@
+ 				}
+ 				h.Sum(ids[i][:0])
+ 			}
+-			tb.cls = repIXNewClassIndex(hs, ids, k0)
++			tb.cls = repIXNewClassIndexMode(hs, ids, k0, true)
+ 			byType[t] = tb
+ 		}
+ 		oc.kinds[k] = &repDXstreamOffKind{list: tb.list, seen: make([]uint64, (len(tb.list)+63)/64), prevNew: -1, cls: tb.cls}
