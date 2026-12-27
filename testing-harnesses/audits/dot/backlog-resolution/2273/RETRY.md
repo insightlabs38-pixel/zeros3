@@ -1,0 +1,1 @@
+Initial build failed only in new test's pointer receiver stateLatest.encode called on nonaddressable composite literal. Use addressable local latest variable, same exact fields and production source unchanged. Original regression and failure retained; retry explicit separate output.
