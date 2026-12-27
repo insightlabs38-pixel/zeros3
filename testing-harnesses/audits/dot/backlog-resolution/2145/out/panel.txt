@@ -1,0 +1,34 @@
+=== RUN   TestBacklogNativeSparseGrowth2145
+=== RUN   TestBacklogNativeSparseGrowth2145/grow
+    regression_test.go:139: actual grow pair=0 candidate=false wall=1026757323 alloc=19630480 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=0 candidate=true wall=3699377 alloc=567464 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:149: actual external export grow /tmp/zs-resume/studies/2145/native-grow-3339152311
+    regression_test.go:139: actual grow pair=1 candidate=true wall=3405400 alloc=567320 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=1 candidate=false wall=62749979 alloc=19630856 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=2 candidate=false wall=79163091 alloc=19630064 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=2 candidate=true wall=3217917 alloc=566896 files=4 counters=[3 1 2 1 12351]
+=== RUN   TestBacklogNativeSparseGrowth2145/mixed
+    regression_test.go:139: actual mixed pair=0 candidate=false wall=18090873 alloc=5088824 files=3 counters=[1 0 1 2 1200]
+    regression_test.go:139: actual mixed pair=0 candidate=true wall=1978834 alloc=149208 files=3 counters=[1 0 1 2 1200]
+    regression_test.go:149: actual external export mixed /tmp/zs-resume/studies/2145/native-mixed-1384614005
+    regression_test.go:139: actual mixed pair=1 candidate=true wall=5025232 alloc=151296 files=3 counters=[1 0 1 2 1200]
+    regression_test.go:139: actual mixed pair=1 candidate=false wall=18757772 alloc=5089448 files=3 counters=[1 0 1 2 1200]
+    regression_test.go:139: actual mixed pair=2 candidate=false wall=17354667 alloc=5089128 files=3 counters=[1 0 1 2 1200]
+    regression_test.go:139: actual mixed pair=2 candidate=true wall=2805886 alloc=151032 files=3 counters=[1 0 1 2 1200]
+=== RUN   TestBacklogNativeSparseGrowth2145/zero
+    regression_test.go:139: actual zero pair=0 candidate=false wall=2648784 alloc=57224 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=0 candidate=true wall=2439453 alloc=48936 files=1 counters=[0 0 0 0 8]
+    regression_test.go:149: actual external export zero /tmp/zs-resume/studies/2145/native-zero-564231516
+    regression_test.go:139: actual zero pair=1 candidate=true wall=2697577 alloc=122408 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=1 candidate=false wall=3435315 alloc=54312 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=2 candidate=false wall=5264649 alloc=57992 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=2 candidate=true wall=2160122 alloc=56320 files=1 counters=[0 0 0 0 8]
+=== RUN   TestBacklogNativeSparseGrowth2145/huge
+    regression_test.go:139: actual huge pair=0 candidate=true wall=2449528 alloc=71896 files=3 counters=[2 0 2 1 25165824]
+    regression_test.go:149: actual external export huge /tmp/zs-resume/studies/2145/native-huge-810361789
+--- PASS: TestBacklogNativeSparseGrowth2145 (1.83s)
+    --- PASS: TestBacklogNativeSparseGrowth2145/grow (1.53s)
+    --- PASS: TestBacklogNativeSparseGrowth2145/mixed (0.22s)
+    --- PASS: TestBacklogNativeSparseGrowth2145/zero (0.05s)
+    --- PASS: TestBacklogNativeSparseGrowth2145/huge (0.01s)
+PASS
