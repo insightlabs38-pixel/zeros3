@@ -1,0 +1,21 @@
+Focused tests of the candidate source at d4158cfca7cf5fff14dda8fe446131ba4e81568d (zeros3.go 8f7844c8880095a2d238f249b7543bc72104c651, zeros3_df229_test.go ecf5df4bfc73257307cb2a1013dbe0e317391e9f; go test -c once; Go 1.27.5, 4 vCPU).
+Not run, by assignment: scripts/validate.sh fast or authority, or any blanket suite.
+
+Selection (90 tests, 161 with subtests), as /tmp/zf229.test -test.run '<below>':
+^(TestDF229.*|TestDF180.*|TestDF181.*|TestDF183.*|TestDF163Transfer.*|TestDF163GroupLifecycle|TestSigV4.*|TestPresignAuth.*|TestPayloadMode.*|TestDF219Kept|TestDF219Capsule|TestDF207Keep|TestDF207GroupLifecycle)$
+Why: DF180/181/183 and DF163's transfers are the pool, replica and transfer paths (bring now fetches; drop names its pool; noCatalog);
+SigV4/presign/payload tests cover the changed verifier (grant keys); DF219Kept/Capsule and DF207Keep/GroupLifecycle the deletion and
+retention paths that now ask for custody (removeRootsIf, expRemove, deleteSnapshot).
+- normal: 161 PASS, 0 FAIL, 0 SKIP, 18 s.   retire-all (ZEROS3_G1_RETIRE_ALL=1): 161 PASS, 0 FAIL, 0 SKIP, 38 s.
+- Earlier, on 309e953f with go test (same selection without TestDF229CustodyRace/Interrupted): 159 PASS, 17 s; TestDF180Lifecycle failed first at its drain
+  step, whose filter of the other members' imports did not see a member fetching in its own process: the filter now refuses fetches too (?op=fetch).
+- race: go test -race -run '^(TestDF229Custody|TestDF229CustodyRace|TestDF229Direct|TestDF229Interrupted|TestDF229Receipt|TestDF180Lifecycle)$' on
+  9a009512+: no data race; TestDF229CustodyRace failed once (a sweep's drop raced the member's retention after the forget: NoSuchVolume). Fixed in poolDrop
+  (absent); then -race -count=3 of TestDF229CustodyRace and TestDF229Custody: PASS, 121 s with the build, no race.
+- fuzz: FuzzDF229Grant 60 s twice (on 309e953f+ and on this source): no failure.
+- planted defects: raw/defects.txt (13 of 15 caught; the 2 others are redundant guards, said there).
+- real servers: raw/lab.jsonl (code/lab.sh), raw/custody.txt (code/custody.sh).
+
+Seconds of the new tests (normal / retire-all), for the test-cost file:
+TestDF229Custody 0.18/0.49, TestDF229Direct 1.11/2.19, TestDF229Grants 0.03/0.07, TestDF229Receipt 0.05/0.14, TestDF229Interrupted 0.05/0.13,
+TestDF229CustodyRace 0.16/0.49, FuzzDF229Grant 0.01/0.01 (seeds).

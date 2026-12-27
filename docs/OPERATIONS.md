@@ -2643,6 +2643,16 @@ zeros3 pool get -at ... -to "$NEW" capture:$SERIES@3          # or nothing named
 - **Domains are your word**: what you name apart should fail apart. The pool refuses two domains on one device, and cannot see a shared
   host, rack or account.
 - **Credentials** are never in the catalog. Members share the `AWS_` ones, or have their own in `-credentials FILE` (mode 600).
+- **Copies go from store to store.** The member that is to have a copy fetches it from a holder itself, with a grant that the command
+  derives from the holder's credentials: it reads only those roots, at that store, for an hour, and nothing else. Only requests and answers
+  about the roots pass the command (0.2 MB for 280 MB of copies). `-via-client` sends the bytes through the command, as servers older
+  than DF229 need anyway.
+- **Members keep what the pool records.** A member's own `retain`, `delete -gen`, `delete` and snapshot deletion pass over or refuse a root
+  that a pool has a copy of there ("kept by pool NAME (ID)"), until the pool forgets it. To release a pool's holds at a member without the
+  pool, delete its catalog there: the object `zeros3-pool/<pool ID>.json`. A root that two pools record stays until both forget it.
+- **Before you count on a root**, `pool eligible ROOT` writes a receipt: for each copy whether it is there, kept by its member, and
+  proven within `-max-age` (`-deep`: proven now), and whether enough of them lie in different domains and on different devices.
+  It exits 1 if not.
 
 A member that is away stays a member: nothing is copied elsewhere until you decide.
 

@@ -1715,8 +1715,23 @@ one generation with its commitment (of a snapshot the SHA-256 of its descriptor)
 | `describe` | `chunks` and `bytes` of the parts together, and `sample`: up to 256 chunks with the lowest digests |
 | `sample` | `chunks`, `bytes`: how much of the given `sample` the store has |
 | `verify` | reads the content, except what `bases` (by place, already verified) have. `bytes` read, `damage` if something is wrong; with `next`, repeat with `from=next` |
-| `drop` | deletes parts if they are what the request says: `dropped`, `absent`, `other`, `busy`, or `head` for the newest of several generations |
+| `drop` | deletes parts if they are what the request says: `dropped`, `absent`, `other`, `busy`, `kept` (another pool records it here), or `head` for the newest of several generations |
 | `trim` | retires old versions of pool catalogs |
+| `fetch` | (`?op=fetch`) the member brings the parts itself from `source` (`endpoint`, `access_key`, `secret_key`, `region`: a grant), with `bases` by place and `workers`, as job `job`. The same request starts the job if the member does not have it, and answers `running` or, once, `moved` (`chunks_sent`, `bytes_sent`, `wire_bytes`) |
+
+Since DF229 `report` also says `fetch: true`, and a request may name its `pool` (ID): `look` then answers `kept` by part, whether the store keeps
+it for that pool, and `drop` does not count that pool's own hold. A store keeps the parts of every root that a catalog copy in its `zeros3-pool`
+bucket records at its store ID and does not mark `drop`: retention passes over them and deletions refuse them (`409`).
+
+**Grants.** An access key `ZG1` + base64url(JSON `{"src": holder's store ID, "dst": member's store ID, "parts": [...], "bases": [...], "exp": UNIX
+seconds, "n": nonce}`) with the secret hex(HMAC-SHA256(holder's secret key, `zeros3 pool grant 1` NUL access key)) signs header-authenticated requests
+with fixed payloads at the store `src`, until `exp` (at most 24 hours ahead). Admitted are `GET /_zeros3/v1/info`; `GET root` of a named volume or
+tree, any generation, with `hold`; `DELETE root?hold=`; `GET`/`POST root/snapshot` for a named snapshot (`since` among parts and bases); chunks of
+the parts' closure by `GET chunks/` and `POST /_zeros3/v2/chunks/fetch`. Everything else answers `403 AccessDenied`.
+
+**Receipts.** `zeros3 pool eligible` writes `{"format": "zeros3-pool-receipt", "pool", "epoch", "seq", "root", "parts", "bytes", "rule": {"copies",
+"max_age", "deep", "same_device"}, "copies": [{"member", "store_id", "domain", "device", "planned", "present", "kept", "verified", "counts", "why"}],
+"counted", "eligible", "issued", "sha256"}`, the last the SHA-256 of the JSON with it empty.
 
 Unknown fields and versions are refused. All may be repeated. The catalog is an ordinary object, `zeros3-pool/<pool ID>.json`, JSON with `"format": "zeros3-pool", "version": 1`, with
 `epoch seq home` in the metadata `zeros3-pool`. It is changed at the home under `If-Match` with `seq` one higher, and then copied to the other members. A client

@@ -1112,6 +1112,10 @@ A pool (section 16zk, DF180) records which of several stores keep which immutabl
 of a prefix: each member has complete closures and its own collector, and no garbage collection crosses stores. A sample of the closure's chunk digests finds the store that has most of the content; the choice is
 recorded, not computed again. Intent has one writer, a catalog object at the home member under conditional writes, with an epoch that a takeover raises; presence is what
 the members answer for a commitment. It is no store format or feature: older builds read every member, and cannot be members.
+Since DF229 the members are the custodians of what the record says: a member keeps every root that a catalog copy at it records, against its own
+retention and deletions, until that pool drops it. Copies move from holder to member directly, by a grant derived from the holder's credentials that
+admits only the reads of those roots' transfer; and a receipt separates what was planned (the catalog), what is present and kept (each member, now)
+and what was proven when, for a decision that a generation is safe to rely on.
 A replica (section 16zl, DF181) is a series of captures on a second server. Commitments make its state comparable without trusting it, a check
 reads its storage without trusting its index, and `since` limits both to what two generations do not share. The receiver never merges.
 

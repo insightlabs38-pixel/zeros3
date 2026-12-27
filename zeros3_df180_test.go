@@ -309,7 +309,8 @@ func TestDF180Lifecycle(t *testing.T) {
 	}
 	had := df180Roots(t, out.s)
 	others(func(r *http.Request) bool {
-		return r.Method == http.MethodPost && (strings.HasPrefix(r.RequestURI, zeros3RootPath+"?") || strings.Contains(r.RequestURI, "import="))
+		return r.Method == http.MethodPost && (strings.HasPrefix(r.RequestURI, zeros3RootPath+"?") || strings.Contains(r.RequestURI, "import=") ||
+			strings.Contains(r.RequestURI, poolFetchQuery)) // a member that fetches by itself imports in its own process (DF229)
 	})
 	if _, err := p.repair(nil); err == nil || !slices.Equal(df180Roots(t, out.s), had) {
 		t.Fatalf("a drained member gave up what the others could not take: %v", err)
