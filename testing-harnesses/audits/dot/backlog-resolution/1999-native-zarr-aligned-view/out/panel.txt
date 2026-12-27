@@ -1,0 +1,87 @@
+=== RUN   TestBacklogNativeZarrView1999
+=== RUN   TestBacklogNativeZarrView1999/bert-shard-control/0
+    regression_test.go:146: actual name=bert-shard-control shape=[1124 32] present=2 missing=0 src=102855 metadata=600
+=== RUN   TestBacklogNativeZarrView1999/bert-shard-control/1
+    regression_test.go:146: actual name=bert-shard-control shape=[100 32] present=1 missing=0 src=11985 metadata=599
+=== RUN   TestBacklogNativeZarrView1999/bert-shard-control/2
+    regression_test.go:146: actual name=bert-shard-control shape=[1124 32] present=2 missing=0 src=102855 metadata=600
+=== RUN   TestBacklogNativeZarrView1999/llama-raw/3
+    regression_test.go:146: actual name=llama-raw shape=[512 16] present=2 missing=0 src=32768 metadata=346
+=== RUN   TestBacklogNativeZarrView1999/llama-raw/4
+    regression_test.go:146: actual name=llama-raw shape=[31744 16] present=124 missing=0 src=2031616 metadata=348
+=== RUN   TestBacklogNativeZarrView1999/llama-raw/5
+    regression_test.go:146: actual name=llama-raw shape=[32000 16] present=125 missing=0 src=2048000 metadata=348
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big/6
+    regression_test.go:146: actual name=bert-gzip-big shape=[512 32] present=2 missing=0 src=60609 metadata=387
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big/7
+    regression_test.go:146: actual name=bert-gzip-big shape=[868 32] present=4 missing=0 src=103038 metadata=387
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big/8
+    regression_test.go:146: actual name=bert-gzip-big shape=[1124 32] present=5 missing=0 src=133286 metadata=388
+=== RUN   TestBacklogNativeZarrView1999/t5-shard-edit/9
+    regression_test.go:146: actual name=t5-shard-edit shape=[2048 32] present=2 missing=0 src=243360 metadata=600
+=== RUN   TestBacklogNativeZarrView1999/t5-shard-edit/10
+    regression_test.go:146: actual name=t5-shard-edit shape=[31076 32] present=31 missing=0 src=3662330 metadata=601
+=== RUN   TestBacklogNativeZarrView1999/t5-shard-edit/11
+    regression_test.go:146: actual name=t5-shard-edit shape=[32100 32] present=32 missing=0 src=3784030 metadata=601
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit/12
+    regression_test.go:146: actual name=t5-zstd-edit shape=[512 32] present=2 missing=0 src=60824 metadata=407
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit/13
+    regression_test.go:146: actual name=t5-zstd-edit shape=[31844 32] present=124 missing=1 src=3751436 metadata=409
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit/14
+    regression_test.go:146: actual name=t5-zstd-edit shape=[32100 32] present=125 missing=1 src=3781854 metadata=409
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-base/15
+    regression_test.go:146: actual name=t5-zstd-base shape=[512 32] present=2 missing=0 src=60822 metadata=407
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-base/16
+    regression_test.go:146: actual name=t5-zstd-base shape=[31844 32] present=125 missing=0 src=3781841 metadata=409
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-base/17
+    regression_test.go:146: actual name=t5-zstd-base shape=[32100 32] present=126 missing=0 src=3812257 metadata=409
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/18
+    regression_test.go:146: actual name=t5-zstd-edit-multiaxis shape=[2048 32] present=4 missing=0 src=244696 metadata=599
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/19
+    regression_test.go:146: actual name=t5-zstd-edit-multiaxis shape=[31076 32] present=62 missing=0 src=3682358 metadata=600
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/20
+    regression_test.go:146: actual name=t5-zstd-edit-multiaxis shape=[32100 32] present=64 missing=0 src=3804747 metadata=600
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/21
+    regression_test.go:146: actual name=t5-zstd-edit-multiaxis shape=[32100 16] present=32 missing=0 src=1902395 metadata=600
+=== RUN   TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/22
+    regression_test.go:146: actual name=t5-zstd-edit-multiaxis shape=[2048 16] present=2 missing=0 src=122325 metadata=599
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/23
+    regression_test.go:146: actual name=bert-gzip-big-multiaxis shape=[512 32] present=8 missing=0 src=60747 metadata=406
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/24
+    regression_test.go:146: actual name=bert-gzip-big-multiaxis shape=[868 32] present=16 missing=0 src=103303 metadata=406
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/25
+    regression_test.go:146: actual name=bert-gzip-big-multiaxis shape=[1124 32] present=20 missing=0 src=133630 metadata=407
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/26
+    regression_test.go:146: actual name=bert-gzip-big-multiaxis shape=[1124 24] present=15 missing=0 src=100181 metadata=407
+=== RUN   TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/27
+    regression_test.go:146: actual name=bert-gzip-big-multiaxis shape=[512 8] present=2 missing=0 src=15207 metadata=405
+--- PASS: TestBacklogNativeZarrView1999 (1.56s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-shard-control/0 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-shard-control/1 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-shard-control/2 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/llama-raw/3 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/llama-raw/4 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/llama-raw/5 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big/6 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big/7 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big/8 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-shard-edit/9 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-shard-edit/10 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-shard-edit/11 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit/12 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit/13 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit/14 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-base/15 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-base/16 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-base/17 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/18 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/19 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/20 (0.02s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/21 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/t5-zstd-edit-multiaxis/22 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/23 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/24 (0.01s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/25 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/26 (0.00s)
+    --- PASS: TestBacklogNativeZarrView1999/bert-gzip-big-multiaxis/27 (0.00s)
+PASS

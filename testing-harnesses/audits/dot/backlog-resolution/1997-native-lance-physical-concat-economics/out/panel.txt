@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNativeLanceConcat1997
+=== RUN   TestBacklogNativeLanceConcat1997/actual-major-old-2.2-16384-rev0-actual-major-old-2.2-131072-rev0
+    regression_test.go:137: actual family=1980 source=2681118 target=2680777 named-recipe=2666472 literal=14305 native-store-growth=322196 elapsed=14.548959ms spans=343
+=== RUN   TestBacklogNativeLanceConcat1997/actual-major-old-2.2-131072-rev0-actual-major-new-2.2-16384-rev0
+    regression_test.go:137: actual family=1980 source=2741908 target=2741607 named-recipe=2726772 literal=14835 native-store-growth=480183 elapsed=15.978655ms spans=356
+=== RUN   TestBacklogNativeLanceConcat1997/actual-major-new-2.2-16384-rev0-actual-major-new-2.2-131072-rev0
+    regression_test.go:137: actual family=1980 source=2800828 target=2800504 named-recipe=2785224 literal=15280 native-store-growth=450451 elapsed=23.525452ms spans=366
+=== RUN   TestBacklogNativeLanceConcat1997/actual-major-new-2.2-131072-rev0-actual-near-old-2.2-16384-rev0
+    regression_test.go:137: actual family=1980 source=1669441 target=1669018 named-recipe=1660160 literal=8858 native-store-growth=259240 elapsed=36.399747ms spans=207
+=== RUN   TestBacklogNativeLanceConcat1997/actual-near-old-2.2-16384-rev0-actual-near-old-2.2-131072-rev0
+    regression_test.go:137: actual family=1980 source=542566 target=542136 named-recipe=537984 literal=4152 native-store-growth=114117 elapsed=47.150144ms spans=94
+=== RUN   TestBacklogNativeLanceConcat1997/actual-near-old-2.2-131072-rev0-actual-near-new-2.2-16384-rev0
+    regression_test.go:137: actual family=1980 source=542566 target=542136 named-recipe=538024 literal=4112 native-store-growth=114076 elapsed=8.851829ms spans=94
+=== RUN   TestBacklogNativeLanceConcat1997/actual-near-new-2.2-16384-rev0-actual-near-new-2.2-131072-rev0
+    regression_test.go:137: actual family=1980 source=542566 target=542136 named-recipe=538056 literal=4080 native-store-growth=114045 elapsed=9.080936ms spans=94
+=== RUN   TestBacklogNativeLanceConcat1997/actual-near-new-2.2-131072-rev0-actual-major-old-2.2-16384-rev0
+    regression_test.go:137: actual family=1980 source=1613163 target=1612731 named-recipe=1602780 literal=9951 native-store-growth=296533 elapsed=10.922572ms spans=240
+=== RUN   TestBacklogNativeLanceConcat1997/actual-major-old-2.2-16384-rev1-actual-near-old-2.2-16384-rev1
+    regression_test.go:137: actual family=1980 source=1614805 target=1614381 named-recipe=1602732 literal=11649 native-store-growth=336568 elapsed=11.734018ms spans=280
+=== RUN   TestBacklogNativeLanceConcat1997/actual-major-old-2.0-16384-rev0-actual-near-old-2.0-16384-rev0
+    regression_test.go:137: actual family=1980 source=1889169 target=1888736 named-recipe=1804356 literal=84380 native-store-growth=1890604 elapsed=475.92613ms spans=1587
+=== RUN   TestBacklogNativeLanceConcat1997/t5-zstd-base-2.2-65536-rev0-t5-zstd-edit-2.2-65536-rev0
+    regression_test.go:137: actual family=1989 source=8362056 target=8361822 named-recipe=8357920 literal=3902 native-store-growth=65222 elapsed=16.179281ms spans=90
+=== RUN   TestBacklogNativeLanceConcat1997/t5-zstd-edit-2.2-65536-rev0-llama-raw-2.2-65536-rev0
+    regression_test.go:137: actual family=1989 source=6263197 target=6262967 named-recipe=6260032 literal=2935 native-store-growth=68442 elapsed=18.793782ms spans=65
+=== RUN   TestBacklogNativeLanceConcat1997/llama-raw-2.2-65536-rev0-t5-zstd-base-2.2-65536-rev0
+    regression_test.go:137: actual family=1989 source=6263197 target=6262966 named-recipe=6260032 literal=2934 native-store-growth=68759 elapsed=31.37993ms spans=65
+=== RUN   TestBacklogNativeLanceConcat1997/t5-zstd-base-2.2-1048576-rev1-llama-raw-2.2-1048576-rev1
+    regression_test.go:137: actual family=1989 source=6262912 target=6262689 named-recipe=6260032 literal=2657 native-store-growth=65004 elapsed=20.03166ms spans=57
+--- PASS: TestBacklogNativeLanceConcat1997 (2.88s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-major-old-2.2-16384-rev0-actual-major-old-2.2-131072-rev0 (0.12s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-major-old-2.2-131072-rev0-actual-major-new-2.2-16384-rev0 (0.11s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-major-new-2.2-16384-rev0-actual-major-new-2.2-131072-rev0 (0.10s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-major-new-2.2-131072-rev0-actual-near-old-2.2-16384-rev0 (0.23s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-near-old-2.2-16384-rev0-actual-near-old-2.2-131072-rev0 (0.89s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-near-old-2.2-131072-rev0-actual-near-new-2.2-16384-rev0 (0.10s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-near-new-2.2-16384-rev0-actual-near-new-2.2-131072-rev0 (0.07s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-near-new-2.2-131072-rev0-actual-major-old-2.2-16384-rev0 (0.08s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-major-old-2.2-16384-rev1-actual-near-old-2.2-16384-rev1 (0.08s)
+    --- PASS: TestBacklogNativeLanceConcat1997/actual-major-old-2.0-16384-rev0-actual-near-old-2.0-16384-rev0 (0.54s)
+    --- PASS: TestBacklogNativeLanceConcat1997/t5-zstd-base-2.2-65536-rev0-t5-zstd-edit-2.2-65536-rev0 (0.14s)
+    --- PASS: TestBacklogNativeLanceConcat1997/t5-zstd-edit-2.2-65536-rev0-llama-raw-2.2-65536-rev0 (0.13s)
+    --- PASS: TestBacklogNativeLanceConcat1997/llama-raw-2.2-65536-rev0-t5-zstd-base-2.2-65536-rev0 (0.14s)
+    --- PASS: TestBacklogNativeLanceConcat1997/t5-zstd-base-2.2-1048576-rev1-llama-raw-2.2-1048576-rev1 (0.13s)
+PASS
