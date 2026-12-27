@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCompactNativeParquetRows2150
+    ref_2150_test.go:378: actual complete Parquet products pair=0 compact=false files=92 rows=141152 inline=62 null/pad=80647 total-alloc=158155256 wall=142541390
+    ref_2150_test.go:378: actual complete Parquet products pair=0 compact=true files=92 rows=141152 inline=62 null/pad=80647 total-alloc=71703560 wall=196322297
+    ref_2150_test.go:378: actual complete Parquet products pair=1 compact=true files=92 rows=141152 inline=62 null/pad=80647 total-alloc=71704240 wall=188193607
+    ref_2150_test.go:378: actual complete Parquet products pair=1 compact=false files=92 rows=141152 inline=62 null/pad=80647 total-alloc=158148112 wall=128781138
+    ref_2150_test.go:378: actual complete Parquet products pair=2 compact=false files=92 rows=141152 inline=62 null/pad=80647 total-alloc=158150720 wall=150728157
+    ref_2150_test.go:378: actual complete Parquet products pair=2 compact=true files=92 rows=141152 inline=62 null/pad=80647 total-alloc=71703296 wall=1275556662
+--- PASS: TestBacklogCompactNativeParquetRows2150 (2.09s)
+PASS

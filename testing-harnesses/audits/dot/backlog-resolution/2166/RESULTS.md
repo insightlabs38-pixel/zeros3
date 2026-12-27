@@ -1,0 +1,3 @@
+# Independent exact-owner test-only result
+Actual liblz4 1.10 ten externally generated linked frames, authentic Go/OCI/HDF5, fast/HC controls. Six hypothetical fast profiles each frame proved exact native fast predictor sequence/state/absolute indices and generated wire vs stock, input capped to 65535 previous bytes plus current block (131071,327679,1114111 respectively). Actual HC-origin recipes do not establish bounded HC predictor. Kernel timing mixed; scope is provider working set, not whole decoder memory or speed. No native default yet. Initial profile discovery and checksum remain separate.
+Grouped exact DF219 owner, individual process exit0, same binary/source identity receipts. No cumulative.

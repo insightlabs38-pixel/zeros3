@@ -1,0 +1,9 @@
+=== RUN   TestBacklogActualPoolCapsuleParentClosure2155
+    ref_2155_test.go:70: actual stock pool child root parts=2 parent-in-closure=false bytes=1007741
+    ref_2155_test.go:75: actual child-only pool put root=capture:01a2b63d-566b-7d12-87c4-bb13b749a6f0@1 members=[b a] moved=2 error=<nil>
+    ref_2155_test.go:88: actual child-only member=0 capsule-ready=true child-error=<nil> parent-present=false parent-error=tree: no such tree or generation deep=true deep-error=<nil>
+    ref_2155_test.go:88: actual child-only member=1 capsule-ready=true child-error=<nil> parent-present=false parent-error=tree: no such tree or generation deep=true deep-error=<nil>
+    ref_2155_test.go:124: actual child-only get after both in pool error=<nil> parent-present=false child-ready=true child-error=<nil>
+    ref_2155_test.go:144: actual parent-first explicit closure receiver full deep exact; no native distributed failure claim
+--- PASS: TestBacklogActualPoolCapsuleParentClosure2155 (0.85s)
+PASS

@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeProofSinkAccounting2158
+    ref_2158_test.go:147: actual repeated-pin sink=0 body=983040 fetched=393216 cold-probe=32768.000000
+    ref_2158_test.go:147: actual repeated-pin sink=1 body=983040 fetched=393216 cold-probe=32768.000000
+    ref_2158_test.go:147: actual repeated-pin sink=2 body=983040 fetched=393216 cold-probe=32768.000000
+    ref_2158_test.go:147: actual repeated-pin sink=3 body=983040 fetched=393216 cold-probe=32768.000000
+    ref_2158_test.go:147: actual mixed-delta sink=0 body=327680 fetched=170491 cold-probe=27747.800000
+    ref_2158_test.go:147: actual mixed-delta sink=1 body=327680 fetched=170491 cold-probe=27747.800000
+    ref_2158_test.go:147: actual mixed-delta sink=2 body=327680 fetched=170491 cold-probe=27747.800000
+    ref_2158_test.go:147: actual mixed-delta sink=3 body=327680 fetched=170491 cold-probe=27747.800000
+    ref_2158_test.go:222: actual private repeated-pin split=false fetched=1048576 reads=32 exact trace/LRU
+    ref_2158_test.go:222: actual private repeated-pin split=true fetched=1048576 reads=32 exact trace/LRU
+--- PASS: TestBacklogNativeProofSinkAccounting2158 (0.20s)
+PASS

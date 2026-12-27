@@ -1,0 +1,21 @@
+=== RUN   TestBacklogFineHDF5AliasEconomics2151
+=== RUN   TestBacklogFineHDF5AliasEconomics2151/ordinary
+    ref_2151_test.go:142: actual ordinary publication-and-close-wall=366.949435ms
+    ref_2151_test.go:193: actual ordinary named=0 copied=6147315 persisted-store-logical-delta=7134602 allocated-delta=7143424 files-delta=1 ranged-inline=6147315 per-file-piece-geometry=0 distinct-piece-geometry=0
+    ref_2151_test.go:214: actual ordinary read pair=0 wall=18947149 alloc=2972936
+    ref_2151_test.go:214: actual ordinary read pair=1 wall=19123475 alloc=2975448
+=== RUN   TestBacklogFineHDF5AliasEconomics2151/aligned
+    ref_2151_test.go:142: actual aligned publication-and-close-wall=411.391937ms
+    ref_2151_test.go:193: actual aligned named=0 copied=6147315 persisted-store-logical-delta=7434227 allocated-delta=7446528 files-delta=2 ranged-inline=6147315 per-file-piece-geometry=0 distinct-piece-geometry=0
+    ref_2151_test.go:214: actual aligned read pair=0 wall=17020309 alloc=2972936
+    ref_2151_test.go:214: actual aligned read pair=1 wall=13771183 alloc=2975448
+=== RUN   TestBacklogFineHDF5AliasEconomics2151/partial-alias
+    ref_2151_test.go:142: actual partial-alias publication-and-close-wall=534.075596ms
+    ref_2151_test.go:193: actual partial-alias named=6147315 copied=0 persisted-store-logical-delta=1746027 allocated-delta=1753088 files-delta=1 ranged-inline=0 per-file-piece-geometry=2262940066 distinct-piece-geometry=6343436
+    ref_2151_test.go:214: actual partial-alias read pair=0 wall=38185888 alloc=10737936
+    ref_2151_test.go:214: actual partial-alias read pair=1 wall=70692341 alloc=10936720
+--- PASS: TestBacklogFineHDF5AliasEconomics2151 (3.54s)
+    --- PASS: TestBacklogFineHDF5AliasEconomics2151/ordinary (0.68s)
+    --- PASS: TestBacklogFineHDF5AliasEconomics2151/aligned (0.72s)
+    --- PASS: TestBacklogFineHDF5AliasEconomics2151/partial-alias (1.94s)
+PASS
