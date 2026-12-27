@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeStateSpool2354
+    regression_test.go:69: rows_per_run=512 arm=0 rep=0 source_bytes=6448254 requests=7 state_read=6448254 output=2864986 live_input_delta=3599544 total_alloc=25419288 wall=40.677001ms
+    regression_test.go:69: rows_per_run=512 arm=1 rep=0 source_bytes=6448254 requests=31 state_read=6448254 output=2864986 live_input_delta=6444696 total_alloc=35383728 wall=1.188996144s
+    regression_test.go:69: rows_per_run=512 arm=2 rep=0 source_bytes=6448254 requests=13 state_read=6448254 output=2864986 live_input_delta=-1146480 total_alloc=27565856 wall=103.086199ms
+    regression_test.go:69: rows_per_run=512 arm=1 rep=1 source_bytes=6448254 requests=31 state_read=6448254 output=2864986 live_input_delta=133168 total_alloc=27879008 wall=55.145163ms
+    regression_test.go:69: rows_per_run=512 arm=2 rep=1 source_bytes=6448254 requests=13 state_read=6448254 output=2864986 live_input_delta=134240 total_alloc=27507376 wall=57.297664ms
+    regression_test.go:69: rows_per_run=512 arm=0 rep=1 source_bytes=6448254 requests=7 state_read=6448254 output=2864986 live_input_delta=6581584 total_alloc=19886952 wall=42.309464ms
+    regression_test.go:69: rows_per_run=2048 arm=0 rep=0 source_bytes=25794745 requests=7 state_read=25794745 output=11463636 live_input_delta=23899184 total_alloc=79880584 wall=169.145251ms
+    regression_test.go:69: rows_per_run=2048 arm=1 rep=0 source_bytes=25794745 requests=103 state_read=25794745 output=11463636 live_input_delta=10334840 total_alloc=120219400 wall=234.90099ms
+    regression_test.go:69: rows_per_run=2048 arm=2 rep=0 source_bytes=25794745 requests=31 state_read=25794745 output=11463636 live_input_delta=5594552 total_alloc=121174072 wall=230.621337ms
+    regression_test.go:69: rows_per_run=2048 arm=1 rep=1 source_bytes=25794745 requests=103 state_read=25794745 output=11463636 live_input_delta=-3049096 total_alloc=112231008 wall=177.562706ms
+    regression_test.go:69: rows_per_run=2048 arm=2 rep=1 source_bytes=25794745 requests=31 state_read=25794745 output=11463636 live_input_delta=-1179128 total_alloc=107457424 wall=167.531805ms
+    regression_test.go:69: rows_per_run=2048 arm=0 rep=1 source_bytes=25794745 requests=7 state_read=25794745 output=11463636 live_input_delta=27926752 total_alloc=80117584 wall=1.116634315s
+--- PASS: TestBacklogNativeStateSpool2354 (4.43s)
+PASS
