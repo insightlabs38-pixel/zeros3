@@ -1,0 +1,7 @@
+=== RUN   TestBacklogBrotliCPU2026
+    bench_test.go:105: shape=wide streams=72 cpu_ns=1191112000 wall_ns=1183757383 alloc=1365768416
+    bench_test.go:105: shape=warm-q9 streams=300 cpu_ns=1176436000 wall_ns=1169976874 alloc=110279576
+    bench_test.go:105: shape=mixed streams=360 cpu_ns=934889000 wall_ns=930594714 alloc=135544896
+    bench_test.go:105: shape=low streams=360 cpu_ns=1162440000 wall_ns=1158546921 alloc=237543424
+--- PASS: TestBacklogBrotliCPU2026 (4.69s)
+PASS
