@@ -6,4 +6,23 @@
   Pin gates (DF227 raw/gate.txt): fast PASS 296 s, then authority PASS 1221 s, on 4c1aa793.
 - Predecessor slot DF226: READY f39101a1, released, integrated at the pin. No recovery needed.
 - Supplementary (owner, DF230 only): preserve bucket versioning configuration and lifecycle rules during replication, follower initialization and state transfer.
-- Remaining: cost map, selection, implementation, tests, measurements, report.
+- Cost map on the pin (read, not run): DF181 replicas move capture series of snapshots (whole descriptor per generation,
+  only current objects, no versions or bucket settings); DF183 handoff moves a whole store once; DF205 views are leased cuts of one
+  server; 15f `replicate -recursive` copies current objects with new manifests (version IDs change), no deletes; DF224 feeds give
+  every committed change with identities, but `changes mirror` writes a directory; DF191 histories carry versions with IDs but
+  not versioning or lifecycle (DF196/DF203 limits). No second server can serve a bucket's reads at a declared source generation.
+- Compared: (a) generation routing over DF181 replicas (exists in part: a view by commitment on a replica; catch-up per capture,
+  no versions); (b) durable rejoin after DF183 handoff (one-shot, little reader value); (c) selected below. DF228 owns the
+  decision register (its 16zl2); DF229 custody; DF231 owner scope.
+- Selected: **read-only bucket followers** (new section 16zl3, `/_zeros3/v1/follow`, `zeros3 follow`). A second server applies a
+  source bucket's change feed commit by commit with the source's own identities (manifest bytes, version IDs, archived rows,
+  markers, prunes, bucket versioning and lifecycle), keeps a durable follower record (source store, cursor, generation =
+  source seq through which every commit of the bucket is applied, confirmed time, verified checkpoints), initializes or
+  resyncs from the source's scope history at one commit (now with versioning and lifecycle), refuses client writes and does
+  not run lifecycle itself. Reads: plain reads carry the generation (state includes every commit up to it); min generation
+  (read index: latest-confirmed via the source head), max staleness (stale-but-exact), unavailable as 503, never older.
+  Exact cuts: a view of a followed bucket records the generation it shows. Check: digests of scope state at one generation.
+- Invariant: a follower never serves or claims a generation whose commits are not all applied; a state it shows is one the
+  source had at a commit (a transaction as a whole); identities equal the source's.
+- Seam: min generation is an input any authority can give (DF228 register's committed generation); DF231 owner scope.
+- Remaining: implementation, tests, measurements, report.
