@@ -1,0 +1,3 @@
+# Independent native consumer state JSONL output
+
+Current native files() marshals each retained record to a fresh byte slice, then appends to the shard buffer. Use stdlib JSON Encoder directly into a private shard buffer (same default HTML escaping, exact field order, canonical RawMessage processing and trailing newline, no shared buffers or format change). Native actual pinned Django 2,332/35,757 events, 16 and 256 shards, full and dirty-only native files, identical IDs and raw bytes, invalid RawMessage error and zero-row nil output; actual signed native stream/Consume/CheckConsumer and deep proof. Paired alloc/wall small/large and race; no cumulative. Retain only if meaningful and no error or exact wire difference.

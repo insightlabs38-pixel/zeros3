@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -263891,15 +263891,16 @@
+ 		}
+ 		if every || s.dirty[i] {
+ 			keys := slices.Sorted(maps.Keys(s.shards[i]))
+-			var b []byte
++			// Encoder's newline and default escaping are exactly the existing JSONL
++			// form, without materializing each row as a separate byte slice.
++			var b bytes.Buffer
++			enc := json.NewEncoder(&b)
+ 			for _, k := range keys {
+-				line, err := json.Marshal(s.shards[i][k])
+-				if err != nil {
++				if err := enc.Encode(s.shards[i][k]); err != nil {
+ 					return nil, nil, err
+ 				}
+-				b = append(append(b, line...), '\n')
+ 			}
+-			put[fmt.Sprintf("state/%02x.jsonl", i)] = b
++			put[fmt.Sprintf("state/%02x.jsonl", i)] = b.Bytes()
+ 		}
+ 		if s.path[1] == nil || !every && !s.newIDs[i] {
+ 			continue
