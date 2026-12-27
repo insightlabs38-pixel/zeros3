@@ -1,0 +1,14 @@
+# code/defects.py . on zeros3.go of 9c558262 (first 8) and its successor (the last), TestDF235Recovery*, normal mode
+caught: check ignores rules: zeros3_df235_test.go:206: plain import: no "bucket own lifecycle" in ["bucket own versioning: false, the plan's true" "owner team: detached own, the plan's atta
+caught: plan's SHA-256 not checked: zeros3_df235_test.go:214: edited plan: <nil>
+caught: owner rehomed without its buckets: zeros3_df235_test.go:283: without the bucket: {Plan:a0475057de32d32a81976234176713469f837f4bf81c217f51d44e2591fe173f Store:01a2b7d3-7eaf-7e71-90d4-8b38a4b7cfd2 
+caught: renamed though it differs: zeros3_df235_test.go:268: short archive: {Plan:13be3138d753eef4f0dfbf434c353742532d36b4fa7255b82fd5412f01137e3b Store:01a2b7d5-a401-7119-8959-c8b0bdea0f36 Roots
+caught: a source's other rules overwritten: zeros3_df235_test.go:322: other rules: {Plan:0a28da2036000b913d15bf8d85213fd1e4f251bac79595aa8c991d03cb1a1b30 Store:01a2b7d8-5005-7694-9bde-eb001523f192 Roots:1
+caught: another plan's staging taken: zeros3_df235_test.go:275: another plan's staging: <nil>
+caught: uncovered roots not listed: zeros3_df235_test.go:263: uncovered: []
+caught: a bucket with content made empty: zeros3_df235_test.go:283: without the bucket: {Plan:a9fea8de988167739896f4af315962720536598e316194022252416cb7cbc8f9 Store:01a2b7de-8ac2-7f4a-ab63-f216e38f7c87 
+MISSED: archive roots matched by ID alone: 
+8 of 9 caught
+after the test got a write after the archive (bucket history then differs from the archive's), rerun of the missed one:
+caught: archive roots matched by ID alone: uncovered: no "bucket:own" (zeros3_df235_test.go:265)
+9 of 9 caught

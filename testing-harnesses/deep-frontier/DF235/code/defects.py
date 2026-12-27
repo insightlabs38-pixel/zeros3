@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""defects.py REPO: each planted defect of section 16zr2 in a copy of REPO's zeros3.go, then TestDF235Recovery*; caught = a test fails."""
+"""defects.py REPO [NAME]: each (or the one whose name contains NAME) planted defect of section 16zr2 in a copy of REPO's zeros3.go, then TestDF235Recovery*; caught = a test fails."""
 import os, shutil, subprocess, sys, tempfile
 repo = sys.argv[1]
 D = [
@@ -21,6 +21,8 @@ try:
             shutil.copy(os.path.join(repo, f), w)
     src = open(os.path.join(repo, "zeros3.go")).read()
     caught = 0
+    only = sys.argv[2] if len(sys.argv) > 2 else ""
+    D[:] = [d for d in D if only in d[0]]
     for name, a, b in D:
         assert src.count(a) == 1, name
         open(os.path.join(w, "zeros3.go"), "w").write(src.replace(a, b))

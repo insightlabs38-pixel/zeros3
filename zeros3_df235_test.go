@@ -257,9 +257,13 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	s := b4OpenMaint(t, src.root)
 	_, err = df187Snap(s, "own", "")
 	mustOK(t, err)
+	_, err = s.PutObject("own", "team/later", []byte("after the archive"), "", nil)
+	mustOK(t, err)
 	mustOK(t, s.Close())
 	later, p2 := df235Plan(t, src.root, []string{arch}, nil)
-	if len(p2.Uncovered) != 2 { // the snapshot, and the bucket's history, which a snapshot changes
+	// The snapshot, the bucket's history (another state than the archive's), the owner's record (it got the snapshot).
+	df235Has(t, "uncovered", p2.Uncovered, "snapshot:", "bucket:own", "tree:7a336f77")
+	if len(p2.Uncovered) != 3 {
 		t.Fatalf("uncovered: %q", p2.Uncovered)
 	}
 	dest2 := filepath.Join(t.TempDir(), "short")
@@ -267,6 +271,7 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	if err == nil || c.Same || len(c.Missing) != 1 {
 		t.Fatalf("short archive: %+v %v", c, err)
 	}
+	df235Has(t, "short archive", c.Different, "bucket:own: commitment")
 	if _, err := os.Stat(filepath.Join(dest2+recoveryStageExt, "store", "FORMAT.json")); err != nil {
 		t.Fatal("the staged store is gone")
 	}
