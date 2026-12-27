@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeDomainTypedCoverage2420
+    regression_test.go:203: stage=old domains=3 source_sequence=2 plan_sequence=2 typed=6 stock_typed_covered=6 recorded_covered=4 verified_typed_records=4 independently_restored=4 unsupported_coverage=0
+    regression_test.go:203: stage=old-one-lost domains=2 source_sequence=2 plan_sequence=2 typed=6 stock_typed_covered=6 recorded_covered=4 verified_typed_records=4 independently_restored=4 unsupported_coverage=0
+    regression_test.go:203: stage=behind domains=3 source_sequence=2 plan_sequence=3 typed=6 stock_typed_covered=0 recorded_covered=4 verified_typed_records=4 independently_restored=4 unsupported_coverage=0
+    regression_test.go:203: stage=fresh domains=3 source_sequence=3 plan_sequence=3 typed=6 stock_typed_covered=6 recorded_covered=6 verified_typed_records=6 independently_restored=6 unsupported_coverage=0
+--- PASS: TestBacklogNativeDomainTypedCoverage2420 (0.38s)
+PASS

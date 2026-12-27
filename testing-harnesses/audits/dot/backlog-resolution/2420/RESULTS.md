@@ -1,0 +1,3 @@
+# Exact typed-root domain coverage
+Exact DF235, normal, producer update, race (including producer guard), exact patch replay all passed. Old real K2M1 generation: native namespace sequence2 equals source2 but six current typed roots, only four exact checked records actually present and separately restored. Same four with one domain absent. Namespace behind (generation2, live3): former rule zero, four exact restored immutable roots; fresh generation six/six. No unsupported coverage in any lane. Typed-root metadata presence only, not a claim of full independent payload coverage.
+Final engine db1dce3ff5f607063c89cd17c4fc21dff7819133; SHA256 9e40cb9ca7629119379e8700e5af414df2b3704604846e8b624e704625ad12ec.
