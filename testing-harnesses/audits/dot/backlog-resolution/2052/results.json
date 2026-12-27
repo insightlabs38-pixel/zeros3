@@ -1,0 +1,65 @@
+{
+  "engine_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7",
+  "engine_blob": "57fb5ab3bb14a7bbd6c84ac480afda30296e8156",
+  "freeze_sort_outside": true,
+  "byte_floor": 16777216,
+  "multipart_metadata_debt_callers": [
+    {
+      "line": 40915,
+      "function": "func (s *Store) createBucketAt(name string, createdAt time.Time) error {"
+    },
+    {
+      "line": 40990,
+      "function": "func (s *Store) deleteBucket(name string) error {"
+    },
+    {
+      "line": 50193,
+      "function": "func (s *Store) createMultipartUpload(bucket, key, contentType string, metadata map[string]string, createdAt time.Time) (string, error) {"
+    },
+    {
+      "line": 50726,
+      "function": "func (s *Store) commitPartRecord(bucket, key, uploadID string, part *multipartPart, payload []byte, hold *budgetHold) error {"
+    },
+    {
+      "line": 50833,
+      "function": "func (s *Store) abortMultipartUpload(bucket, key, uploadID string) error {"
+    },
+    {
+      "line": 259958,
+      "function": "func (s *Store) KeepVersions(bucket string) error {"
+    },
+    {
+      "line": 261583,
+      "function": "func (p *lifecyclePass) prune(rules []*lifecycleRule, keys []string) (done int, err error) {"
+    },
+    {
+      "line": 261635,
+      "function": "func (s *Store) SetLifecycle(bucket string, l *lifecycle) error {"
+    }
+  ],
+  "post_build_debt_recheck": true,
+  "offload_epoch_root_removals": [
+    {
+      "line": 42583,
+      "function": "func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) error {"
+    },
+    {
+      "line": 100881,
+      "function": "func (s *Store) dropSnapshot(id string) error {"
+    },
+    {
+      "line": 198067,
+      "function": "func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, ok func() error) error {"
+    },
+    {
+      "line": 260170,
+      "function": "func (c *versionChange) apply(s *Store, r *rootCommitReq, existed bool, seq uint64) {"
+    },
+    {
+      "line": 261592,
+      "function": "func (p *lifecyclePass) prune(rules []*lifecycleRule, keys []string) (done int, err error) {"
+    }
+  ],
+  "offload_fresh_authoritative_scan": true,
+  "ext4_mount": "ext4 rw,nosuid,nodev,relatime"
+}
