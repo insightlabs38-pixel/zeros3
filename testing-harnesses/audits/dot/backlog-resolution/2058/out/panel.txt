@@ -1,0 +1,86 @@
+=== RUN   TestBacklogNativeRemoteIndexLRU2058
+    regression_test.go:181: actual raw pack records=1 read-index=128 pack=9c29b1ea5229b59d2f25e6e503c5277f646ac8839d364a1cf7ada5a752e39322
+    regression_test.go:181: actual raw pack records=512 read-index=57360 pack=281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4
+    regression_test.go:239: actual eviction stubs=609 retained=584 charge=33498240
+2026/12/26 21:35:56 zeros3: read index of offloaded pack 281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4 does not match its sidecar; reading records whole
+2026/12/26 21:35:56 zeros3: read index of offloaded pack 281b82390aedb7af0c6dd8d6041efeacb83a5d60e76c8e1302ea154f824f6ac4 does not match its sidecar; reading records whole
+=== RUN   TestBacklogNativeRemoteIndexLRU2058/16
+    regression_test.go:321: cold fill stubs=16 pair=0 arm=0 cpu=126000 wall=122805 alloc=13384 mallocs=139
+    regression_test.go:349: actual stubs=16 shape=tail pair=0 arm=0 cpu=5344000 wall=5039461 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=0 arm=0 cpu=2703000 wall=2303905 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=0 arm=1 cpu=169000 wall=168004 alloc=13928 mallocs=166
+    regression_test.go:349: actual stubs=16 shape=tail pair=0 arm=1 cpu=1816000 wall=1601359 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=0 arm=1 cpu=1799000 wall=1756453 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=1 arm=1 cpu=159000 wall=154734 alloc=13928 mallocs=166
+    regression_test.go:349: actual stubs=16 shape=tail pair=1 arm=1 cpu=1735000 wall=1473455 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=1 arm=1 cpu=2177000 wall=1896524 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=1 arm=0 cpu=127000 wall=125049 alloc=13384 mallocs=139
+    regression_test.go:349: actual stubs=16 shape=tail pair=1 arm=0 cpu=7286000 wall=5981535 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=1 arm=0 cpu=2171000 wall=1881662 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=2 arm=0 cpu=491000 wall=251089 alloc=13384 mallocs=139
+    regression_test.go:349: actual stubs=16 shape=tail pair=2 arm=0 cpu=6063000 wall=5014083 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=2 arm=0 cpu=1928000 wall=1853420 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=2 arm=1 cpu=254000 wall=163968 alloc=13928 mallocs=166
+    regression_test.go:349: actual stubs=16 shape=tail pair=2 arm=1 cpu=1892000 wall=1517893 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=2 arm=1 cpu=1721000 wall=1452654 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=3 arm=1 cpu=499000 wall=261034 alloc=13928 mallocs=166
+    regression_test.go:349: actual stubs=16 shape=tail pair=3 arm=1 cpu=1099000 wall=1095815 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=3 arm=1 cpu=1757000 wall=1501988 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=16 pair=3 arm=0 cpu=248000 wall=181434 alloc=13384 mallocs=139
+    regression_test.go:349: actual stubs=16 shape=tail pair=3 arm=0 cpu=4186000 wall=4045841 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=16 shape=rotating pair=3 arm=0 cpu=2091000 wall=1869864 alloc=0 sum=4194304
+=== RUN   TestBacklogNativeRemoteIndexLRU2058/512
+    regression_test.go:321: cold fill stubs=512 pair=0 arm=0 cpu=6772000 wall=5354187 alloc=445416 mallocs=4122
+    regression_test.go:349: actual stubs=512 shape=tail pair=0 arm=0 cpu=102175000 wall=100465208 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=0 arm=0 cpu=11825000 wall=10582243 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=0 arm=1 cpu=4006000 wall=3221125 alloc=457096 mallocs=5136
+    regression_test.go:349: actual stubs=512 shape=tail pair=0 arm=1 cpu=1406000 wall=1402538 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=0 arm=1 cpu=1714000 wall=1711265 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=1 arm=1 cpu=2530000 wall=2399964 alloc=457096 mallocs=5136
+    regression_test.go:349: actual stubs=512 shape=tail pair=1 arm=1 cpu=1124000 wall=1121434 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=1 arm=1 cpu=1998000 wall=1996535 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=1 arm=0 cpu=2312000 wall=2310169 alloc=445416 mallocs=4122
+    regression_test.go:349: actual stubs=512 shape=tail pair=1 arm=0 cpu=95689000 wall=94675369 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=1 arm=0 cpu=13405000 wall=13068634 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=2 arm=0 cpu=2558000 wall=2553767 alloc=445416 mallocs=4122
+    regression_test.go:349: actual stubs=512 shape=tail pair=2 arm=0 cpu=101056000 wall=100395423 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=2 arm=0 cpu=8271000 wall=7985230 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=2 arm=1 cpu=2571000 wall=2517903 alloc=457096 mallocs=5136
+    regression_test.go:349: actual stubs=512 shape=tail pair=2 arm=1 cpu=1574000 wall=1572405 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=2 arm=1 cpu=1834000 wall=1833068 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=3 arm=1 cpu=2166000 wall=2163838 alloc=457096 mallocs=5136
+    regression_test.go:349: actual stubs=512 shape=tail pair=3 arm=1 cpu=1061000 wall=1059180 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=3 arm=1 cpu=2133000 wall=2087594 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=512 pair=3 arm=0 cpu=2116000 wall=2114804 alloc=445416 mallocs=4122
+    regression_test.go:349: actual stubs=512 shape=tail pair=3 arm=0 cpu=112225000 wall=112965848 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=512 shape=rotating pair=3 arm=0 cpu=10333000 wall=10166145 alloc=0 sum=4194304
+=== RUN   TestBacklogNativeRemoteIndexLRU2058/4096
+    regression_test.go:321: cold fill stubs=4096 pair=0 arm=0 cpu=29315000 wall=25382907 alloc=3726872 mallocs=32830
+    regression_test.go:349: actual stubs=4096 shape=tail pair=0 arm=0 cpu=1556707000 wall=1488302500 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=0 arm=0 cpu=83938000 wall=82686666 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=0 arm=1 cpu=160415000 wall=148064090 alloc=3697592 mallocs=41007
+    regression_test.go:349: actual stubs=4096 shape=tail pair=0 arm=1 cpu=1313000 wall=1310499 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=0 arm=1 cpu=5066000 wall=4434859 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=1 arm=1 cpu=32506000 wall=27955818 alloc=3697592 mallocs=41007
+    regression_test.go:349: actual stubs=4096 shape=tail pair=1 arm=1 cpu=1199000 wall=1196357 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=1 arm=1 cpu=5439000 wall=4948814 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=1 arm=0 cpu=33195000 wall=28700328 alloc=3726872 mallocs=32830
+    regression_test.go:349: actual stubs=4096 shape=tail pair=1 arm=0 cpu=1104627000 wall=1102212255 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=1 arm=0 cpu=94239000 wall=93451255 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=2 arm=0 cpu=35323000 wall=32407777 alloc=3726872 mallocs=32830
+    regression_test.go:349: actual stubs=4096 shape=tail pair=2 arm=0 cpu=1856759000 wall=1761112787 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=2 arm=0 cpu=109625000 wall=109708388 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=2 arm=1 cpu=99512000 wall=86514708 alloc=3697592 mallocs=41007
+    regression_test.go:349: actual stubs=4096 shape=tail pair=2 arm=1 cpu=1650000 wall=1648640 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=2 arm=1 cpu=3663000 wall=3618084 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=3 arm=1 cpu=28833000 wall=27392978 alloc=3697592 mallocs=41007
+    regression_test.go:349: actual stubs=4096 shape=tail pair=3 arm=1 cpu=1912000 wall=1878397 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=3 arm=1 cpu=3164000 wall=3162857 alloc=0 sum=4194304
+    regression_test.go:321: cold fill stubs=4096 pair=3 arm=0 cpu=44096000 wall=39577696 alloc=3726872 mallocs=32830
+    regression_test.go:349: actual stubs=4096 shape=tail pair=3 arm=0 cpu=1671219000 wall=1591910928 alloc=0 sum=4194304
+    regression_test.go:349: actual stubs=4096 shape=rotating pair=3 arm=0 cpu=110868000 wall=109380803 alloc=0 sum=4194304
+--- PASS: TestBacklogNativeRemoteIndexLRU2058 (9.43s)
+    --- PASS: TestBacklogNativeRemoteIndexLRU2058/16 (0.07s)
+    --- PASS: TestBacklogNativeRemoteIndexLRU2058/512 (0.52s)
+    --- PASS: TestBacklogNativeRemoteIndexLRU2058/4096 (7.05s)
+PASS
