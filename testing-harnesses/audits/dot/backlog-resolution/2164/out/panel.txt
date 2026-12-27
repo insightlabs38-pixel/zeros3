@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNativeSparseShardedGrowth2164
+=== RUN   TestBacklogNativeSparseShardedGrowth2164/grow
+    regression_test.go:139: actual grow pair=0 candidate=false wall=27218538 alloc=12867624 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=0 candidate=true wall=4608570 alloc=615192 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:149: actual external export grow /tmp/zs-resume/studies/2164/native-grow-3392031119
+    regression_test.go:139: actual grow pair=1 candidate=true wall=3486361 alloc=616208 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=1 candidate=false wall=24985451 alloc=12587176 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=2 candidate=false wall=31102729 alloc=12586136 files=4 counters=[3 1 2 1 12351]
+    regression_test.go:139: actual grow pair=2 candidate=true wall=2794670 alloc=698096 files=4 counters=[3 1 2 1 12351]
+=== RUN   TestBacklogNativeSparseShardedGrowth2164/mixed
+    regression_test.go:139: actual mixed pair=0 candidate=false wall=9712965 alloc=3376208 files=3 counters=[1 0 1 2 1248]
+    regression_test.go:139: actual mixed pair=0 candidate=true wall=2253830 alloc=190192 files=3 counters=[1 0 1 2 1248]
+    regression_test.go:149: actual external export mixed /tmp/zs-resume/studies/2164/native-mixed-855835066
+    regression_test.go:139: actual mixed pair=1 candidate=true wall=2387269 alloc=191792 files=3 counters=[1 0 1 2 1248]
+    regression_test.go:139: actual mixed pair=1 candidate=false wall=9807672 alloc=3383328 files=3 counters=[1 0 1 2 1248]
+    regression_test.go:139: actual mixed pair=2 candidate=false wall=9069783 alloc=3382072 files=3 counters=[1 0 1 2 1248]
+    regression_test.go:139: actual mixed pair=2 candidate=true wall=4485919 alloc=118776 files=3 counters=[1 0 1 2 1248]
+=== RUN   TestBacklogNativeSparseShardedGrowth2164/weather
+    regression_test.go:139: actual weather pair=0 candidate=false wall=113340277 alloc=71642168 files=29 counters=[28 90 78 0 88]
+    regression_test.go:139: actual weather pair=0 candidate=true wall=72449646 alloc=70248640 files=29 counters=[28 90 78 0 88]
+    regression_test.go:149: actual external export weather /tmp/zs-resume/studies/2164/native-weather-395635791
+    regression_test.go:139: actual weather pair=1 candidate=true wall=78314148 alloc=70249224 files=29 counters=[28 90 78 0 88]
+    regression_test.go:139: actual weather pair=1 candidate=false wall=65964426 alloc=70467944 files=29 counters=[28 90 78 0 88]
+    regression_test.go:139: actual weather pair=2 candidate=false wall=77563178 alloc=70197416 files=29 counters=[28 90 78 0 88]
+    regression_test.go:139: actual weather pair=2 candidate=true wall=77921825 alloc=70248264 files=29 counters=[28 90 78 0 88]
+=== RUN   TestBacklogNativeSparseShardedGrowth2164/zero
+    regression_test.go:139: actual zero pair=0 candidate=false wall=2626202 alloc=153000 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=0 candidate=true wall=6002566 alloc=84944 files=1 counters=[0 0 0 0 8]
+    regression_test.go:149: actual external export zero /tmp/zs-resume/studies/2164/native-zero-1090956209
+    regression_test.go:139: actual zero pair=1 candidate=true wall=3380536 alloc=84496 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=1 candidate=false wall=4687253 alloc=153632 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=2 candidate=false wall=2473927 alloc=152344 files=1 counters=[0 0 0 0 8]
+    regression_test.go:139: actual zero pair=2 candidate=true wall=3542470 alloc=150016 files=1 counters=[0 0 0 0 8]
+=== RUN   TestBacklogNativeSparseShardedGrowth2164/huge
+    regression_test.go:139: actual huge pair=0 candidate=true wall=4923896 alloc=505632 files=3 counters=[2 0 2 1 25165824]
+    regression_test.go:149: actual external export huge /tmp/zs-resume/studies/2164/native-huge-149569730
+--- PASS: TestBacklogNativeSparseShardedGrowth2164 (2.81s)
+    --- PASS: TestBacklogNativeSparseShardedGrowth2164/grow (0.21s)
+    --- PASS: TestBacklogNativeSparseShardedGrowth2164/mixed (0.11s)
+    --- PASS: TestBacklogNativeSparseShardedGrowth2164/weather (2.35s)
+    --- PASS: TestBacklogNativeSparseShardedGrowth2164/zero (0.08s)
+    --- PASS: TestBacklogNativeSparseShardedGrowth2164/huge (0.03s)
+PASS
