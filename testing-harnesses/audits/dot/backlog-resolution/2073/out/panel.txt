@@ -1,0 +1,10 @@
+/tmp/zs-resume/studies/2073/produce-and-check.py:102: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  a=independent.to_pyarrow_table().sort_by('row_id');b=restored.to_pyarrow_table().sort_by('row_id')
+version 0 files 2 rows 400 adds 2 removes 0 data-bytes 36941 log-bytes 2978
+version 1 files 4 rows 800 adds 2 removes 0 data-bytes 79953 log-bytes 5137
+version 2 files 5 rows 1070 adds 1 removes 0 data-bytes 106449 log-bytes 7349
+version 3 files 5 rows 1020 adds 1 removes 1 data-bytes 105945 log-bytes 8889
+version 4 files 3 rows 1020 adds 2 removes 4 data-bytes 63375 log-bytes 12488
+checkpoints [{'version': 2, 'bytes': 17196, 'sha256': '06d1a7c30fd454bc5fa1eac19b2f91ad9e6637d95c74c7b6b2b43425df41b617', 'live_files': 5}, {'version': 4, 'bytes': 17170, 'sha256': '9487c5aac2da03c589d7af2a04606bb997c2bb235e291fd3e931e452fdd9540b', 'live_files': 3}] false_dataChange_actions 6
+multi_base [{'base': 0, 'target': 4, 'new_paths': 3, 'removed_paths': 2, 'new_unique_blobs': 3, 'new_unique_bytes': 63375, 'log_tail_bytes': 9510}, {'base': 1, 'target': 4, 'new_paths': 3, 'removed_paths': 4, 'new_unique_blobs': 3, 'new_unique_bytes': 63375, 'log_tail_bytes': 7351}, {'base': 2, 'target': 4, 'new_paths': 3, 'removed_paths': 5, 'new_unique_blobs': 3, 'new_unique_bytes': 63375, 'log_tail_bytes': 5139}, {'base': 3, 'target': 4, 'new_paths': 2, 'removed_paths': 4, 'new_unique_blobs': 2, 'new_unique_bytes': 36984, 'log_tail_bytes': 3599}]
+actual archive bytes 138292 sha256 37f2d76de68d988cbc492844019d7dac5eca4972fcafa512b3c5ef5c53c3cda0

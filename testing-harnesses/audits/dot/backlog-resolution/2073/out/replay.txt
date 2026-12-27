@@ -1,0 +1,11 @@
+/tmp/zs-resume/studies/2073/replay-preserved.py:27: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  a=DeltaTable(str(root),version=version).to_pyarrow_table().sort_by('row_id')
+/tmp/zs-resume/studies/2073/replay-preserved.py:28: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  b=DeltaTable(str(dst),version=version).to_pyarrow_table().sort_by('row_id')
+/tmp/zs-resume/studies/2073/replay-preserved.py:27: DeprecationWarning: The pyarrow engine of to_pyarrow_table is deprecated and will be removed in a future release; pass engine="datafusion". The engines differ in edge cases: see the "Choosing an engine" section of the Querying Delta Tables docs before migrating.
+  a=DeltaTable(str(root),version=version).to_pyarrow_table().sort_by('row_id')
+preserved actual selected snapshot 0 400 2
+preserved actual selected snapshot 1 800 4
+preserved actual selected snapshot 2 1070 5
+preserved actual selected snapshot 3 1020 5
+preserved actual selected snapshot 4 1020 3
