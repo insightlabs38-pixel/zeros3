@@ -1695,6 +1695,21 @@ The answer is a Safetensors file with a `Content-Length`; a connection that ends
 says which generation it was made from. It is derived from what the files declare, and is no file of the generation. A tensor that does not
 exist or is not one, a box outside its shape and a name used twice are refused with 400.
 
+**Groups.** `POST /_zeros3/v1/checkpoint?tree=UUID[&generation=N]&group=1` with
+
+```json
+{"consumers": [{"name": "rank0", "tensors": [...], "priority": 0}, {"name": "rank1", "match": "^h\\."}], "buffer_mib": 128, "wait_seconds": 30}
+```
+
+makes a group: each consumer is what one POST of the paragraph above would select. The answer names the `group`, the generation and
+its `commitment`, each consumer's `size`, and the plan: `demand_bytes` that the consumers would read one by one, `planned_bytes` that
+the group reads once. `GET ?group=ID&consumer=NAME` is that consumer's file, byte for byte what its own POST returns, with a `Range` to
+go on after an interruption; `X-Zeros3-Generation` and `X-Zeros3-Commitment` name the generation. A consumer is read by one request at
+a time (409). `GET ?group=ID` describes the group and what happened so far (`read_bytes`, `reread_bytes`, `peak_held_bytes`, each
+consumer's `state`: waiting, reading, done, gone). `DELETE ?group=ID` ends it; with `&consumer=NAME` a consumer that has not come is
+given up. Unknown groups and consumers are 404 `NoSuchGroup`; more than 32 groups, or more than 1 GiB of buffers, 503 `SlowDown`. At an
+owner's address a group is the owner's; a group of a tree the owner does not hold cannot be made.
+
 **Restores** use `/_zeros3/v1/root` with `hold`, the bulk transport for map nodes and chunks, and ranges of the files above.
 
 ## Reachability endpoint

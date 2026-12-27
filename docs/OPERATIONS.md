@@ -2002,6 +2002,33 @@ zeros3 checkpoint restore -endpoint "$URL" -files '^rank_0[0-3]' -out ./mine TRE
 - Chunks are fetched whole, so some 100 KB per tensor come along at the ends of tensors, even if nothing changed.
 - `-have`, `-update` and `-files` work with `-store` too.
 
+### Many consumers of one checkpoint
+
+A job that loads a checkpoint is many readers: the ranks of a new topology, replicas that want the same shards, the stages of a
+pipeline. Asked for by each, every stored byte that several of them need is read and proved once per reader. A **group** asks for
+all of them at once; each stored byte is read once for all, and each consumer still gets exactly the file its boxes give alone.
+
+```sh
+zeros3 checkpoint group -endpoint "$URL" -group ranks.json TREE                  # makes the group, prints its ID and plan
+zeros3 checkpoint fetch -endpoint "$URL" -group ID -consumer rank3 -out rank3.safetensors   # on each host, by each rank
+zeros3 checkpoint group -endpoint "$URL" -group ranks.json -out ./mine TREE      # or all on one host: ./mine/NAME.safetensors
+zeros3 checkpoint group -store ./data -group ranks.json -out ./mine TREE         # offline, in one pass
+```
+
+`ranks.json` lists the consumers, `[{"name": "rank0", "tensors": [boxes as for extract]}, ...]`, or
+`{"consumers": [...], "buffer_mib": 128, "wait_seconds": 30}`. A consumer may have `"priority"`: lower numbers are served first.
+
+- **What is shared** is reading and proving: ranks that cut a matrix otherwise than it was stored, replicas, and ranks whose files
+  weave the same stored chunks (a layout saved after another). Each consumer is still sent its own bytes.
+- **Memory** is the group's buffer (default 128 MiB, at most 1 GiB for all groups of a server), not a cache: what the last consumer
+  that needs it has copied is gone. A consumer that falls behind keeps what it still needs until the buffer is full; then it reads
+  that again by itself, and nobody else waits for it.
+- A consumer that is interrupted goes on with a range (`fetch` does that by itself). One that goes away, or does not come within the
+  wait, gives up its share. The group ends when nobody has read from it for the wait, or with `DELETE`. It holds its generation
+  meanwhile: that generation cannot be deleted, and `tree retain` keeps it. A server that restarts has no groups.
+- PyTorch's DCP plans all ranks on one coordinator: a StorageReader can make the group in `prepare_global_plan`, and each rank reads
+  its own file (testing-harnesses/deep-frontier/DF216/code/dcp_job.py).
+
 ## Composing objects and moving generations online
 
 `zeros3 compose` makes one object out of parts of what a running server holds, without downloading them:

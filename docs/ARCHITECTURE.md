@@ -960,6 +960,14 @@ backwards. The extents of files the host has say which bytes of which chunk lie 
 one layout together give back whole chunks, whose digests prove them. What is found so is not fetched, and a file whose extents are
 all proved is linked. None of this has a format, a store feature or stored state.
 
+A **group** (section 16zi2, DF216) is one plan for many consumers of a generation. Their boxes are turned into the ranges of stored
+files they read; the ranges of all consumers are joined where they overlap and cut where the reader's 4 MiB windows end, into read
+units. A unit is read and proved once through the ordinary reader and copied out by every piece that needs it; units of files that
+weave the same chunks are read in one pass over those chunks. Units are read ahead in the order of first need (priority, then place in
+the output), at most 32 MiB before a consumer and within the group's buffer. When the buffer is full the unit whose next use is
+furthest away is let go, and whoever still needs it reads it again: a slow consumer costs reads, never the others' progress. Groups live in
+memory, hold a reader on their generation, and have no format.
+
 ### Build caches
 
 A build cache (section 16zf, DF175) is a tree laid out as the go command lays out
