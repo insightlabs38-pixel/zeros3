@@ -53,10 +53,11 @@ func (x *df228Net) config(name string) DecisionConfig {
 	return cfg
 }
 
-func (x *df228Net) roll(per int) bool {
+// roll says whether a message meets a chance per thousand, read with x.mu held.
+func (x *df228Net) roll(per func() int) bool {
 	x.mu.Lock()
 	defer x.mu.Unlock()
-	return x.rng.IntN(1000) < per
+	return x.rng.IntN(1000) < per()
 }
 
 func (x *df228Net) wait() {
@@ -84,7 +85,7 @@ func (x *df228Net) client(cfg DecisionConfig) *DecisionClient {
 		x.mu.Lock()
 		down, s := x.down[i], x.stores[i]
 		x.mu.Unlock()
-		if down || x.roll(x.lose) {
+		if down || x.roll(func() int { return x.lose }) {
 			return DecisionReply{}, errDF228Lost
 		}
 		var in DecisionRequest
@@ -92,14 +93,14 @@ func (x *df228Net) client(cfg DecisionConfig) *DecisionClient {
 			return DecisionReply{}, err
 		}
 		res, err := s.DecisionAnswer(in)
-		if x.roll(x.twice) { // a retry that got through as well
+		if x.roll(func() int { return x.twice }) { // a retry that got through as well
 			res, err = s.DecisionAnswer(in)
 		}
 		x.wait()
 		if err != nil {
 			return DecisionReply{}, err
 		}
-		if x.roll(x.loseReply) {
+		if x.roll(func() int { return x.loseReply }) {
 			return DecisionReply{}, errDF228Lost // done, and nobody knows
 		}
 		out, _ := json.Marshal(res)
@@ -1076,13 +1077,15 @@ func TestDF228Partition(t *testing.T) {
 	}
 	short, stop := context.WithTimeout(ctx, time.Second)
 	defer stop()
-	if _, err := a.Commit(short, "m0", 1, nil, "minority"); err == nil {
-		t.Fatal("a change decided by one member of three")
+	if _, err := a.Commit(short, "m0", 1, nil, "minority"); !errors.Is(err, errDecisionUnknown) {
+		t.Fatalf("a change decided by one member of three: %v", err)
 	}
+	// Accepted by m0 alone, the change is not decided; whether it takes effect is up to the next majority (it does when
+	// m0 answers b's prepare first), and either way all who read after b agree.
 	v, err := b.Take(ctx, "m1", "t2", nil)
 	mustOK(t, err)
-	if v.has("minority") {
-		t.Fatal("the minority's change is in the majority's value")
+	if w, err := x.client(cfg).Read(ctx); err != nil || w.Version != v.Version || w.has("minority") != v.has("minority") {
+		t.Fatalf("read after the take: %v %v", w, err)
 	}
 	if _, err := a.Read(short); err == nil {
 		t.Fatal("a read from one member of three")
@@ -1096,8 +1099,8 @@ func TestDF228Partition(t *testing.T) {
 	}
 	short2, stop2 := context.WithTimeout(ctx, time.Second)
 	defer stop2()
-	if _, err := a.Commit(short2, "m1", 2, nil, "accepted-once"); err == nil {
-		t.Fatal("a change accepted by one member of three")
+	if _, err := a.Commit(short2, "m1", 2, nil, "accepted-once"); !errors.Is(err, errDecisionUnknown) {
+		t.Fatalf("a change accepted by one member of three: %v", err)
 	}
 	if _, err := b.Take(ctx, "m0", "t3", nil); err != nil { // m0 again, at epoch 3
 		t.Fatal(err)
@@ -1108,4 +1111,44 @@ func TestDF228Partition(t *testing.T) {
 	if v, err := b.Commit(ctx, "m0", 3, nil, "now"); err != nil || v.Epoch != 3 {
 		t.Fatal(v, err)
 	}
+}
+
+// FuzzDF228State: an acceptor's state file either parses to what encodes back to the same bytes or is refused, and a
+// register value taken from any JSON is checked without a panic.
+func FuzzDF228State(f *testing.F) {
+	group := strings.Repeat("a", 64)
+	good := &decisionState{Format: decisionFormat, Name: "g", Group: group, Store: "s",
+		Promised: DecisionBallot{N: 3, By: "p"}, Accepted: DecisionBallot{N: 2, By: "p"},
+		Value: json.RawMessage(`{"format":"` + decisionFormat + `","name":"g","group":"` + group + `","version":1,"members":[{"name":"m0"}],"writer":"m0","roots":[{"kind":"tree","id":"t","generation":1}]}`)}
+	b, err := encodeDecisionState(good)
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Add(b)
+	f.Add(b[:len(b)-1])
+	f.Add([]byte(decisionMagic))
+	f.Add([]byte(nil))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		if st, err := parseDecisionState(b); err == nil {
+			again, err := encodeDecisionState(st)
+			if err != nil {
+				t.Fatal(err)
+			}
+			st2, err := parseDecisionState(again)
+			if err != nil || st2.Name != st.Name || st2.Promised != st.Promised || st2.Accepted != st.Accepted {
+				t.Fatalf("not stable: %v", err)
+			}
+			if third, err := encodeDecisionState(st2); err != nil || string(third) != string(again) {
+				t.Fatalf("encoding not stable: %v", err)
+			}
+			var v Decision
+			if json.Unmarshal(st.Value, &v) == nil {
+				_ = v.check(st.Name, st.Group)
+			}
+		}
+		var v Decision // the bytes as a value, without the frame
+		if json.Unmarshal(b, &v) == nil {
+			_ = v.check("g", group)
+		}
+	})
 }

@@ -269443,9 +269443,10 @@ func (c *DecisionClient) round(ctx context.Context, req DecisionRequest, enough 
 	known, sum := c.known, c.knownSum
 	c.mu.Unlock()
 	req.Known = sum
+	ask := c.ask // read once: answers that come after the round are dropped, not looked at
 	for i := range c.cfg.Members {
 		go func() {
-			res, err := c.ask(ctx, i, req)
+			res, err := ask(ctx, i, req)
 			if err == nil && res.StoreID != c.cfg.Members[i].StoreID {
 				err = decisionErr("%s answers as store %s, not %s", c.cfg.Members[i].Name, res.StoreID, c.cfg.Members[i].StoreID)
 			}
