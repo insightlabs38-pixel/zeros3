@@ -1,0 +1,92 @@
+arm=AP HOLD=0 NOTRACE=0 AUTH=1 set=idle
+probe=before zlib=1.3.2 MiB=96 cpuMS=128.075 wallMS=128.113
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+history=871 size=4719017
+admitted=4 pinned=0 plans=[{SHA:1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 Size:17142188 Form:cdc Bases:[] Depth:0 CDCBytes:6732945 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6cfa22975c9088ad0bef87bef8dd82c66a5f47dad533a2cf48057668b9207300 Size:4096 Form:cdc Bases:[] Depth:0 CDCBytes:4192 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6db2ec1fe4e9e00ffe1706d933284d6dc7eb8cd7f50c5b02f209161b3705dcfe Size:1048576 Form:cdc Bases:[] Depth:0 CDCBytes:1050112 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:f00db2f82bf4930f23d7d8c3188bbe2908eae67ea00f7ae4568a4d4ac59e8b8e Size:8388608 Form:cdc Bases:[] Depth:0 CDCBytes:8400320 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:de098e040a33b8754865e35aa8785d1c0c0d299db4ef67bc38fe9d6564ed665b Size:4719017 Form:cdc Bases:[] Depth:0 CDCBytes:2608801 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:44a147c30805bb7d314c6327f0cfdf194eb967f90e616af42fd765431bb0375e Size:4720302 Form:delta Bases:[de098e040a33] Depth:1 CDCBytes:1494604 AddedBytes:9938 Saving:0.9933507470875228 ReadAmp:143806 CDCAmp:90887.2900797449 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:7571ae4a488697fd217bd39160e0bdb655b4ea66c46a88f61bc18c22f13c1274 Size:4720903 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2138351 AddedBytes:6791 Saving:0.9968241883582256 ReadAmp:46074 CDCAmp:90820.53579813015 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:794518f51eb294ba19dac2aa10b8dd5fcb7038be04dd812b38feeb4159451844 Size:4719914 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2016780 AddedBytes:11614 Saving:0.9942413153640952 ReadAmp:114308.5 CDCAmp:90906.10375612776 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d Size:4721174 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:4317513 AddedBytes:18682 Saving:0.9956729719169346 ReadAmp:82605 CDCAmp:90931.1157428216 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}]
+chunkHits=15615 misses=1233 admits=68 evictions=0 keptB=4298005 budgetB=33554432
+records=1234 storedB=118587106 logicalB=118587106 recordReadNS=135628826 recordDecodeNS=113832914 winReads=0 winB=0
+gcRuns=2 gcPauseUS=460
+periods=13 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=hist4/0/1/234 MBs=856.2 wallMS=1290.30 cpuUSop=9018.5 first50=2167 first95=3199 p50=5342 p95=7395 p99=8455 heapBop=645272 allocOp=1042 rssKiB=306492 packBop=0 preads=0.00 syscr=21324 syscw=1187 diskR=0 diskW=0 scrub=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=4298005 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=6563 recordDecodeNS=4213 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=14 throttled=10 throttledUS=72002
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=bulk/0/1/184 MBs=1132.2 wallMS=1363.31 cpuUSop=14170.8 first50=425 first95=2933 p50=6702 p95=11992 p99=20216 heapBop=81023 allocOp=328 rssKiB=306492 packBop=8390560 preads=10.00 syscr=29029 syscw=22870 diskR=0 diskW=0 scrub=0
+PASS
+process utime=5.176096 stime=1.906142 maxrss=306492 minflt=80530 majflt=8 inblock=8984 oublock=81336 nvcsw=12005 nivcsw=3129
+guestCPUs=3 endCPUs=3 ticks=1358 stealTicks=53
+probe=after zlib=1.3.2 MiB=96 cpuMS=132.177 wallMS=132.313
+arm=AXH HOLD=0 NOTRACE=0 AUTH=1 set=idle
+probe=before zlib=1.3.2 MiB=96 cpuMS=138.772 wallMS=138.862
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+history=871 size=4719017
+admitted=4 pinned=0 plans=[{SHA:1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 Size:17142188 Form:cdc Bases:[] Depth:0 CDCBytes:6732945 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6cfa22975c9088ad0bef87bef8dd82c66a5f47dad533a2cf48057668b9207300 Size:4096 Form:cdc Bases:[] Depth:0 CDCBytes:4192 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6db2ec1fe4e9e00ffe1706d933284d6dc7eb8cd7f50c5b02f209161b3705dcfe Size:1048576 Form:cdc Bases:[] Depth:0 CDCBytes:1050112 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:f00db2f82bf4930f23d7d8c3188bbe2908eae67ea00f7ae4568a4d4ac59e8b8e Size:8388608 Form:cdc Bases:[] Depth:0 CDCBytes:8400320 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:de098e040a33b8754865e35aa8785d1c0c0d299db4ef67bc38fe9d6564ed665b Size:4719017 Form:cdc Bases:[] Depth:0 CDCBytes:2608801 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:44a147c30805bb7d314c6327f0cfdf194eb967f90e616af42fd765431bb0375e Size:4720302 Form:delta Bases:[de098e040a33] Depth:1 CDCBytes:1494604 AddedBytes:9938 Saving:0.9933507470875228 ReadAmp:143806 CDCAmp:90887.2900797449 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:7571ae4a488697fd217bd39160e0bdb655b4ea66c46a88f61bc18c22f13c1274 Size:4720903 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2138351 AddedBytes:6791 Saving:0.9968241883582256 ReadAmp:46074 CDCAmp:90820.53579813015 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:794518f51eb294ba19dac2aa10b8dd5fcb7038be04dd812b38feeb4159451844 Size:4719914 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2016780 AddedBytes:11614 Saving:0.9942413153640952 ReadAmp:114308.5 CDCAmp:90906.10375612776 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d Size:4721174 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:4317513 AddedBytes:18682 Saving:0.9956729719169346 ReadAmp:82605 CDCAmp:90931.1157428216 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}]
+chunkHits=16212 misses=636 admits=70 evictions=0 keptB=4455711 budgetB=33554432
+records=637 storedB=79777976 logicalB=79777976 recordReadNS=102914776 recordDecodeNS=79300582 winReads=0 winB=0
+gcRuns=1 gcPauseUS=244
+periods=13 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=hist4/0/1/234 MBs=833.4 wallMS=1325.63 cpuUSop=9091.1 first50=2136 first95=3509 p50=5430 p95=7915 p99=10671 heapBop=506572 allocOp=1036 rssKiB=318032 packBop=0 preads=0.00 syscr=20695 syscw=1199 diskR=0 diskW=0 scrub=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=4455711 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=6623 recordDecodeNS=4435 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=13 throttled=11 throttledUS=107839
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=bulk/0/1/184 MBs=1226.8 wallMS=1258.18 cpuUSop=13690.4 first50=413 first95=2988 p50=6380 p95=10132 p99=15070 heapBop=51077 allocOp=328 rssKiB=318416 packBop=8390560 preads=10.00 syscr=29048 syscw=22852 diskR=0 diskW=0 scrub=0
+PASS
+process utime=5.346911 stime=1.632679 maxrss=318604 minflt=79191 majflt=0 inblock=0 oublock=81352 nvcsw=11601 nivcsw=2757
+guestCPUs=3 endCPUs=3 ticks=1299 stealTicks=46
+probe=after zlib=1.3.2 MiB=96 cpuMS=131.564 wallMS=131.642
+arm=AXH HOLD=0 NOTRACE=0 AUTH=1 set=idle
+probe=before zlib=1.3.2 MiB=96 cpuMS=128.480 wallMS=128.487
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+history=871 size=4719017
+admitted=4 pinned=0 plans=[{SHA:1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 Size:17142188 Form:cdc Bases:[] Depth:0 CDCBytes:6732945 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6cfa22975c9088ad0bef87bef8dd82c66a5f47dad533a2cf48057668b9207300 Size:4096 Form:cdc Bases:[] Depth:0 CDCBytes:4192 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6db2ec1fe4e9e00ffe1706d933284d6dc7eb8cd7f50c5b02f209161b3705dcfe Size:1048576 Form:cdc Bases:[] Depth:0 CDCBytes:1050112 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:f00db2f82bf4930f23d7d8c3188bbe2908eae67ea00f7ae4568a4d4ac59e8b8e Size:8388608 Form:cdc Bases:[] Depth:0 CDCBytes:8400320 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:de098e040a33b8754865e35aa8785d1c0c0d299db4ef67bc38fe9d6564ed665b Size:4719017 Form:cdc Bases:[] Depth:0 CDCBytes:2608801 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:44a147c30805bb7d314c6327f0cfdf194eb967f90e616af42fd765431bb0375e Size:4720302 Form:delta Bases:[de098e040a33] Depth:1 CDCBytes:1494604 AddedBytes:9938 Saving:0.9933507470875228 ReadAmp:143806 CDCAmp:90887.2900797449 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:7571ae4a488697fd217bd39160e0bdb655b4ea66c46a88f61bc18c22f13c1274 Size:4720903 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2138351 AddedBytes:6791 Saving:0.9968241883582256 ReadAmp:46074 CDCAmp:90820.53579813015 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:794518f51eb294ba19dac2aa10b8dd5fcb7038be04dd812b38feeb4159451844 Size:4719914 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2016780 AddedBytes:11614 Saving:0.9942413153640952 ReadAmp:114308.5 CDCAmp:90906.10375612776 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d Size:4721174 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:4317513 AddedBytes:18682 Saving:0.9956729719169346 ReadAmp:82605 CDCAmp:90931.1157428216 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}]
+chunkHits=15637 misses=1211 admits=68 evictions=0 keptB=4298005 budgetB=33554432
+records=1212 storedB=118103029 logicalB=118103029 recordReadNS=63218396 recordDecodeNS=117994576 winReads=0 winB=0
+gcRuns=2 gcPauseUS=486
+periods=13 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=hist4/0/1/234 MBs=855.5 wallMS=1291.41 cpuUSop=8958.7 first50=2086 first95=3460 p50=5288 p95=7755 p99=12088 heapBop=639791 allocOp=1041 rssKiB=308112 packBop=0 preads=0.00 syscr=21201 syscw=1197 diskR=0 diskW=0 scrub=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=4298005 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=7189 recordDecodeNS=4448 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=13 throttled=9 throttledUS=69701
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=bulk/0/1/184 MBs=1123.1 wallMS=1374.30 cpuUSop=14777.7 first50=440 first95=3776 p50=6902 p95=12406 p99=17884 heapBop=81022 allocOp=328 rssKiB=308112 packBop=8390560 preads=10.00 syscr=28992 syscw=22880 diskR=0 diskW=0 scrub=0
+PASS
+process utime=5.229548 stime=1.691112 maxrss=308112 minflt=80887 majflt=0 inblock=0 oublock=81336 nvcsw=11337 nivcsw=2607
+guestCPUs=3 endCPUs=3 ticks=1293 stealTicks=62
+probe=after zlib=1.3.2 MiB=96 cpuMS=127.278 wallMS=127.379
+arm=AP HOLD=0 NOTRACE=0 AUTH=1 set=idle
+probe=before zlib=1.3.2 MiB=96 cpuMS=156.307 wallMS=156.317
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+history=871 size=4719017
+admitted=4 pinned=0 plans=[{SHA:1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 Size:17142188 Form:cdc Bases:[] Depth:0 CDCBytes:6732945 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6cfa22975c9088ad0bef87bef8dd82c66a5f47dad533a2cf48057668b9207300 Size:4096 Form:cdc Bases:[] Depth:0 CDCBytes:4192 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6db2ec1fe4e9e00ffe1706d933284d6dc7eb8cd7f50c5b02f209161b3705dcfe Size:1048576 Form:cdc Bases:[] Depth:0 CDCBytes:1050112 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:f00db2f82bf4930f23d7d8c3188bbe2908eae67ea00f7ae4568a4d4ac59e8b8e Size:8388608 Form:cdc Bases:[] Depth:0 CDCBytes:8400320 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:de098e040a33b8754865e35aa8785d1c0c0d299db4ef67bc38fe9d6564ed665b Size:4719017 Form:cdc Bases:[] Depth:0 CDCBytes:2608801 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:44a147c30805bb7d314c6327f0cfdf194eb967f90e616af42fd765431bb0375e Size:4720302 Form:delta Bases:[de098e040a33] Depth:1 CDCBytes:1494604 AddedBytes:9938 Saving:0.9933507470875228 ReadAmp:143806 CDCAmp:90887.2900797449 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:7571ae4a488697fd217bd39160e0bdb655b4ea66c46a88f61bc18c22f13c1274 Size:4720903 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2138351 AddedBytes:6791 Saving:0.9968241883582256 ReadAmp:46074 CDCAmp:90820.53579813015 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:794518f51eb294ba19dac2aa10b8dd5fcb7038be04dd812b38feeb4159451844 Size:4719914 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2016780 AddedBytes:11614 Saving:0.9942413153640952 ReadAmp:114308.5 CDCAmp:90906.10375612776 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d Size:4721174 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:4317513 AddedBytes:18682 Saving:0.9956729719169346 ReadAmp:82605 CDCAmp:90931.1157428216 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}]
+chunkHits=16088 misses=760 admits=70 evictions=0 keptB=4455711 budgetB=33554432
+records=761 storedB=89312990 logicalB=89312990 recordReadNS=137614294 recordDecodeNS=83659497 winReads=0 winB=0
+gcRuns=1 gcPauseUS=218
+periods=13 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=hist4/0/1/234 MBs=836.1 wallMS=1321.24 cpuUSop=9104.2 first50=2163 first95=3547 p50=5586 p95=7546 p99=10138 heapBop=540667 allocOp=1038 rssKiB=323536 packBop=0 preads=0.00 syscr=20861 syscw=1193 diskR=0 diskW=0 scrub=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=4455711 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=7257 recordDecodeNS=5273 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=14 throttled=8 throttledUS=48174
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:53 Bytes:36591 Budget:16777216 Hits:12296 First:53 Misses:53 Admits:53 Evictions:0 Waits:0}
+case=bulk/0/1/184 MBs=1121.8 wallMS=1375.93 cpuUSop=14760.9 first50=453 first95=2566 p50=6958 p95=11235 p99=14644 heapBop=51040 allocOp=328 rssKiB=323536 packBop=8390560 preads=10.00 syscr=28968 syscw=22854 diskR=0 diskW=0 scrub=0
+PASS
+process utime=6.167808 stime=2.046549 maxrss=323664 minflt=85072 majflt=0 inblock=0 oublock=81336 nvcsw=12257 nivcsw=2623
+guestCPUs=3 endCPUs=3 ticks=1620 stealTicks=179
+probe=after zlib=1.3.2 MiB=96 cpuMS=130.426 wallMS=130.489

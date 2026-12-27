@@ -24,5 +24,5 @@ root=pathlib.Path.cwd()
 d=pathlib.Path(sys.argv[1])
 print(json.dumps(dict(Replace={str(root/n):str(d/n) for n in ['zeros3.go','zeros3_astra_'+sys.argv[2]+'_test.go']})))
 PY
-go test -vet=off "${flags[@]}" -overlay "$2.json" -c -o "$2" .
+go test -vet=off -overlay "$2.json" -c -o "$2" .
 "$2" -test.list '^TestAstraLab$'
