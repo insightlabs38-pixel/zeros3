@@ -1,0 +1,123 @@
+// A recall group holds independently valid ordinary jobs for an exact
+// selected archive dependency closure. The group has no alternative data
+// path: its children keep the existing staged slice and digest contracts.
+const recallGroupFile = "recall-group.json"
+const recallGroupFormat = "zeros3-recall-group"
+
+type RecallGroupEntry struct {
+	Set string `json:"set"`
+	Archive string `json:"archive_id"`
+	JobSHA string `json:"job_sha256"`
+	InfoSHA string `json:"medium_sha256"`
+	SumsSHA string `json:"slices_sha256"`
+}
+
+type RecallGroup struct {
+	Format string `json:"format"`
+	Version int `json:"version"`
+	Roots []archiveRoot `json:"roots"`
+	Sets []RecallGroupEntry `json:"sets"`
+	Sum string `json:"sha256"`
+}
+
+type recallGroupChild struct { entry RecallGroupEntry; job RecallJob; info MediumInfo; dir string }
+
+func isRecallGroup(dir string) bool {
+	fi, err := os.Stat(filepath.Join(dir, recallGroupFile)); return err == nil && fi.Mode().IsRegular()
+}
+
+func recallGroupDigest(b []byte) string { h:=sha256.Sum256(b);return hex.EncodeToString(h[:]) }
+func recallGroupID(s string) bool { h, err:=decodeHexSHA256(s);return err==nil && hex.EncodeToString(h[:])==s }
+func recallGroupPath(dir,set string) string {return filepath.Join(dir,"set-"+set)}
+func recallGroupJobSHA(job RecallJob) string {job.Lost=nil;b,_:=json.Marshal(job);return recallGroupDigest(b)}
+func recallGroupInfoBytes(info MediumInfo) []byte { b,_:=json.MarshalIndent(info,""," ");return append(b,'\n') }
+func recallGroupSumsSHA(m *mediaSet) string { h:=sha256.New();for _,col:=range m.sums{for _,sum:=range col{h.Write(sum[:])}};return hex.EncodeToString(h.Sum(nil)) }
+func recallGroupSeal(p *RecallGroup) []byte {p.Sum="";b,_:=json.Marshal(p);p.Sum=recallGroupDigest(b);b,_=json.MarshalIndent(p,""," ");return append(b,'\n')}
+
+// The mutable lost list is not part of the static child declaration. It is
+// revalidated against the original exact geometry on each operation.
+func recallGroupLost(job RecallJob,g protGeom,lost []int) ([]int,error) {
+	r:=slices.Clone(job.Lost)
+	for _,j:=range lost {if !slices.Contains(r,j){r=append(r,j)}}
+	for _,j:=range r{if j<0||j>=g.k+g.m{return nil,fmt.Errorf("archive: set %s has no medium %d",job.Set,j)}}
+	slices.Sort(r);r=slices.Compact(r)
+	if len(r)>g.m{return nil,fmt.Errorf("archive: %d media lost of set %s that rebuilds %d",len(r),job.Set,g.m)}
+	return r,nil
+}
+
+func readRecallGroup(dir string) (*RecallGroup, []recallGroupChild,error) {
+	bad:=func()(*RecallGroup,[]recallGroupChild,error){return nil,nil,fmt.Errorf("archive: %s: damaged recall group declaration",dir)}
+	b,err:=os.ReadFile(filepath.Join(dir,recallGroupFile));if err!=nil{return nil,nil,err}
+	p:=&RecallGroup{};d:=json.NewDecoder(bytes.NewReader(b));d.DisallowUnknownFields();if err=d.Decode(p);err!=nil{return bad()};var extra any;if d.Decode(&extra)!=io.EOF{return bad()}
+	want:=p.Sum;recallGroupSeal(p);if p.Format!=recallGroupFormat||p.Version!=1||want!=p.Sum||len(p.Sets)<2||len(p.Roots)==0{return bad()}
+	sets,archives:=map[string]bool{},map[string]bool{};var out []recallGroupChild
+	for _,ent:=range p.Sets {
+		if !recallGroupID(ent.Set)||!recallGroupID(ent.Archive)||sets[ent.Set]||archives[ent.Archive]{return bad()};sets[ent.Set],archives[ent.Archive]=true,true
+		c:=recallGroupChild{entry:ent,dir:recallGroupPath(dir,ent.Set)}
+		b,err=os.ReadFile(filepath.Join(c.dir,recallFile));if err!=nil{return nil,nil,err};if json.Unmarshal(b,&c.job)!=nil||c.job.Format!=recallFormat||c.job.Version!=1||c.job.Set!=ent.Set||c.job.Archive!=ent.Archive||recallGroupJobSHA(c.job)!=ent.JobSHA{return bad()}
+		b,err=os.ReadFile(filepath.Join(c.dir,"medium.json"));if err!=nil{return nil,nil,err};if recallGroupDigest(b)!=ent.InfoSHA||json.Unmarshal(b,&c.info)!=nil||c.info.Set!=ent.Set||c.info.Archive!=ent.Archive{return bad()}
+		f,e:=os.Open(filepath.Join(c.dir,"slices.bin"));if e!=nil{return nil,nil,e};h:=sha256.New();_,e=io.Copy(h,f);e=errors.Join(e,f.Close());if e!=nil{return nil,nil,e};if hex.EncodeToString(h.Sum(nil))!=ent.SumsSHA{return bad()}
+		m,e:=openRecallSet(c.dir);if e!=nil{return nil,nil,e};g:=m.g;e=m.Close();if e!=nil{return nil,nil,e}
+		if len(c.job.Need)!=g.k+g.m{return bad()};for j,sl:=range c.job.Need{last:=-1;for _,n:=range sl{if n<=last||n>=g.slices(j){return bad()};last=n}}
+		if _,e=recallGroupLost(c.job,g,nil);e!=nil{return nil,nil,e};out=append(out,c)
+	}
+	return p,out,nil
+}
+
+func recallGroupSources(names []string) ([]string,error) {
+	var out []string
+	for _,name:=range names{if !isRecallGroup(name){out=append(out,name);continue};_,children,err:=readRecallGroup(name);if err!=nil{return nil,err};for _,c:=range children{out=append(out,c.dir)}}
+	return out,nil
+}
+func recallGroupRoots(names []string)([]archiveRoot,error){var roots []archiveRoot;for _,name:=range names{if isRecallGroup(name){p,_,err:=readRecallGroup(name);if err!=nil{return nil,err};roots=append(roots,p.Roots...)}};return roots,nil}
+
+// Plan from exact immutable archive roots with an explicit closure. A head
+// request is fixed to the generation present in the supplied archives.
+func planRecallGroup(roots []archiveRoot,whole,media []string,sets []*mediaSet)(*RecallGroup,[]recallGroupChild,error){
+	v,err:=openBundles(media,false);if err!=nil{return nil,nil,err};defer closeBundles(v)
+	sel,err:=v.archiveSelect(false,roots,whole);if err!=nil{return nil,nil,err};if len(sel)==0{return nil,nil,errors.New("archive: a recall needs roots")}
+	byID:=map[string]*archiveFile{};given:=map[string]*mediaSet{};for _,m:=range sets{given[m.info.Archive]=m};for _,a:=range v.bundles.archives{byID[hex.EncodeToString(a.id[:])]=a}
+	if len(byID)!=len(sets)||len(byID)!=len(v.bundles.archives){return nil,nil,errors.New("archive: expected one medium set for each archive")}
+	selected:=map[string][]archiveRoot{};seen:=map[string]bool{};var visit func(string)error
+	visit=func(id string)error{if seen[id]{return nil};a:=byID[id];if a==nil{return fmt.Errorf("archive: missing base %s",id)};seen[id]=true;for _,base:=range a.hdr.Bases{if err:=visit(base);err!=nil{return err}};return nil}
+	matches:=func(h,r archiveRoot)bool{return h.Kind==r.Kind&&h.ID==r.ID&&(r.Generation==0||h.Generation==r.Generation)||r.Kind=="snapshot"&&h.Kind=="history"&&h.Kept&&h.Snapshot==r.ID}
+	p:=&RecallGroup{Format:recallGroupFormat,Version:1}
+	for _,r:=range sel{
+		var source string;var gen uint64
+		for _,a:=range v.bundles.archives{for _,h:=range a.hdr.Roots{if matches(h,r)&&(source==""||h.Generation>gen){source=hex.EncodeToString(a.id[:]);gen=h.Generation}}}
+		if source==""{return nil,nil,fmt.Errorf("archive: no supplied archive holds %s %s",r.Kind,r.ID)}
+		if r.Kind=="tree"||r.Kind=="volume"{r.Generation=gen};r=r.key();p.Roots=append(p.Roots,r);selected[source]=append(selected[source],r);if err=visit(source);err!=nil{return nil,nil,err}
+	}
+	if len(seen)!=len(byID){return nil,nil,errors.New("archive: an unrelated medium set was supplied for the recall")}
+	need,err:=mediaNeed(v,p.Roots);if err!=nil{return nil,nil,err};var children []recallGroupChild
+	for _,a:=range v.bundles.archives{aid:=hex.EncodeToString(a.id[:]);m:=given[aid];if m==nil{return nil,nil,errors.New("archive: missing exact medium set")};j:=RecallJob{Format:recallFormat,Version:1,Set:m.info.Set,Archive:aid,Roots:selected[aid],Need:make([][]int,m.g.k+m.g.m),Created:time.Now().UTC()};for col,sl:=range mediaSlices(m.g,need[a]){j.Need[col]=sl};ent:=RecallGroupEntry{Set:j.Set,Archive:aid,JobSHA:recallGroupJobSHA(j),InfoSHA:recallGroupDigest(recallGroupInfoBytes(m.info)),SumsSHA:recallGroupSumsSHA(m)};p.Sets=append(p.Sets,ent);children=append(children,recallGroupChild{entry:ent,job:j,info:m.info})}
+	recallGroupSeal(p);return p,children,nil
+}
+
+// A completed group proves its actually staged needed slices, not merely
+// the durable progress markers. On detected damage discard only invalid
+// markers, then the ordinary staging/reconstruction path may repair them.
+func verifyRecallGroupStaged(dir string,job RecallJob)(bool,error){
+	m,err:=openRecallSet(dir);if err!=nil{return false,err};defer m.Close();bad:=false
+	for j,sl:=range job.Need{for _,n:=range sl{if lo,hi:=m.g.span(j,n);lo!=hi&&m.slice(j,n)==nil{bad=true}}};if !bad{return true,nil}
+	for j:=range m.g.k+m.g.m {done,err:=readRecallDone(dir,j,m.g.slices(j));if err!=nil{return false,err};var good []byte;changed:=false;for n,ok:=range done{if !ok{continue};if lo,hi:=m.g.span(j,n);lo==hi||m.slice(j,n)!=nil{good=binary.LittleEndian.AppendUint32(good,uint32(n))}else{changed=true}};if changed{if err:=writeFileSync(recallPath(dir,"done",j),good);err!=nil{return false,err}}}
+	return false,nil
+}
+
+func runRecallGroup(dir string,roots []archiveRoot,whole []string,lost []int,scoped map[string][]int,media []string,sets []*mediaSet,geo mediaGeometry,planOnly bool)(st RecallStatus,err error){
+	exists:=dir!=""&&isRecallGroup(dir);var p *RecallGroup;var children []recallGroupChild
+	if exists {if len(roots)+len(whole)>0{return st,errors.New("archive: a recall group already has its roots; give only media and loss declarations")};p,children,err=readRecallGroup(dir)}else{p,children,err=planRecallGroup(roots,whole,media,sets)};if err!=nil{return st,err}
+	known:=map[string]recallGroupChild{};given:=map[string]*mediaSet{};for _,c:=range children{known[c.entry.Set]=c};for id:=range scoped{if _,ok:=known[id];!ok{return st,fmt.Errorf("archive: loss declared for unrelated set %s",id)}}
+	// Check every supplied source and every loss before mutating a child.
+	for _,m:=range sets{c,ok:=known[m.info.Set];if !ok||c.info.Archive!=m.info.Archive||c.info.ArchiveBytes!=m.info.ArchiveBytes||c.info.Media!=m.info.Media||c.info.DataMedia!=m.info.DataMedia||c.info.Slice!=m.info.Slice||c.info.BootstrapSHA!=m.info.BootstrapSHA||!slices.Equal(c.info.Bases,m.info.Bases)||recallGroupSumsSHA(m)!=c.entry.SumsSHA{return st,fmt.Errorf("archive: %s is not an exact member of the recall group",m.name)};given[m.info.Set]=m}
+	for i:=range children{c:=&children[i];g:=recoveryGeom(c.info.ArchiveBytes,c.info.DataMedia,c.info.Media-c.info.DataMedia);c.job.Lost,err=recallGroupLost(c.job,g,append(slices.Clone(lost),scoped[c.entry.Set]...));if err!=nil{return st,err}}
+	if !planOnly&&!exists{
+		if dir==""{return st,errors.New("archive: a recall group needs a job directory")};if _,e:=os.Lstat(dir);!errors.Is(e,fs.ErrNotExist){return st,fmt.Errorf("archive: new recall group directory %s must not exist",dir)};parent:=filepath.Dir(dir);if err=os.MkdirAll(parent,0755);err!=nil{return st,err};stage,e:=os.MkdirTemp(parent,".zs3-recall-group-");if e!=nil{return st,e};defer os.RemoveAll(stage)
+		for _,c:=range children{d:=recallGroupPath(stage,c.entry.Set);if err=writeRecallBootstrap(d,given[c.entry.Set]);err!=nil{return st,err};b,_:=json.MarshalIndent(c.job,""," ");if err=writeFileSync(filepath.Join(d,recallFile),append(b,'\n'));err!=nil{return st,err}}
+		if err=writeFileSync(filepath.Join(stage,recallGroupFile),recallGroupSeal(p));err!=nil{return st,err};fireTestHook("recall-group-before-publish");if err=os.Rename(stage,dir);err!=nil{return st,err};if err=syncDir(parent);err!=nil{return st,err}
+	}
+	st=RecallStatus{Job:dir,Group:p.Sum,Status:"complete"};if planOnly{st.Status="planned"}
+	for _,c:=range children{d:="";if !planOnly{d=recallGroupPath(dir,c.entry.Set)};r,e:=runRecallJob(d,c.job,nil,given[c.entry.Set],geo,planOnly,!planOnly);if e!=nil{return st,e};if !planOnly&&r.Status=="complete"{ok,e:=verifyRecallGroupStaged(d,c.job);if e!=nil{return st,e};if !ok{r,e=runRecallJob(d,c.job,nil,given[c.entry.Set],geo,false,true);if e!=nil{return st,e};if r.Status=="complete"{ok,e=verifyRecallGroupStaged(d,c.job);if e!=nil{return st,e};if !ok{return st,fmt.Errorf("archive: set %s staged proof still differs",c.entry.Set)}}}};st.Sets=append(st.Sets,r);st.Needed+=r.Needed;st.Staged+=r.Staged;st.Rebuilt+=r.Rebuilt;st.ModelSec+=r.ModelSec;if !planOnly&&r.Status!="complete"{st.Status="waiting"}}
+	return st,nil
+}
+

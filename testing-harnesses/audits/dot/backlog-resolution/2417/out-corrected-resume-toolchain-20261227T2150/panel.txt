@@ -1,0 +1,9 @@
+=== RUN   TestBacklogSealedJournalParityPolicy2417
+    regression_test.go:110: actual_generation=1 metadata_read=5258712 metadata_written=1592989 journal_parity=true
+    regression_test.go:143: actual_generation=1 parity=true live_row_bytes=1048576 copied_bytes=482171 physical=1530747
+    regression_test.go:110: actual_generation=2 metadata_read=1593270 metadata_written=65600 journal_parity=true
+    regression_test.go:143: actual_generation=2 parity=true live_row_bytes=1048576 copied_bytes=482171 physical=1530747
+    regression_test.go:110: actual_generation=3 metadata_read=1593890 metadata_written=1114868 journal_parity=false
+    regression_test.go:143: actual_generation=3 parity=false live_row_bytes=0 copied_bytes=1530747 physical=1530747
+--- PASS: TestBacklogSealedJournalParityPolicy2417 (0.60s)
+PASS
