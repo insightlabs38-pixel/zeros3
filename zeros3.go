@@ -260154,8 +260154,9 @@ const (
 	consumeVersion  = 1
 	consumeShards   = 256
 	consumeProgress = "progress.json"
-	consumeEvery    = 1 << 16  // lines between generations of a long run
-	consumeBatch    = 16 << 20 // or about this much to send, in a transaction of at most 64 MiB
+	consumeFeedRule = "<changes>" // the rule of a feed's consumer: the current object of each key
+	consumeEvery    = 1 << 16     // lines between generations of a long run
+	consumeBatch    = 16 << 20    // or about this much to send, in a transaction of at most 64 MiB
 )
 
 var (
@@ -260174,6 +260175,9 @@ type ConsumeRule struct {
 }
 
 func (r *ConsumeRule) check() error {
+	if r.Key == consumeFeedRule {
+		return nil
+	}
 	switch {
 	case r.Key == "":
 		return errors.New("consume: a rule needs the field of the key")
@@ -260224,6 +260228,14 @@ type ConsumeProgress struct {
 	Last       *consumeAt    `json:"last,omitempty"`
 	Gaps       []consumeGap  `json:"gaps,omitempty"`
 	Counts     ConsumeCounts `json:"counts"`
+
+	// A consumer of a change feed (section 16zs3) has a cursor instead of offsets: Offset is the commit it has read through,
+	// Seq and I the identity of the last event it applied, Origin the commit of its first snapshot. A gap there is a resync
+	// from a snapshot: the commits between From and To are not known.
+	Cursor       string `json:"cursor,omitempty"`
+	OriginCursor string `json:"origin_cursor,omitempty"`
+	Seq          uint64 `json:"seq,omitempty"`
+	I            int    `json:"i,omitempty"`
 }
 
 // consumeEntry is a key's line in a shard.
@@ -260366,6 +260378,12 @@ func (s *consumeState) apply(off int64, line []byte) error {
 	if !e.D {
 		e.V = json.RawMessage(slices.Clone(line))
 	}
+	return s.put(e)
+}
+
+// put makes e the entry of its key, unless the rule's order keeps the one there.
+func (s *consumeState) put(e *consumeEntry) error {
+	c, key := &s.p.Counts, e.K
 	i := s.shard(key)
 	if err := s.get(i); err != nil {
 		return err
@@ -260617,18 +260635,26 @@ type ConsumeConfig struct {
 	beforePublish func() error            // a crash between reading and publishing, in tests
 }
 
+// ConsumeFeedStats is what a consumer of a change feed asked of the server.
+type ConsumeFeedStats struct {
+	Requests  int64 `json:"requests"`
+	Bytes     int64 `json:"bytes"` // of pages, as they came
+	Snapshots int64 `json:"snapshots"`
+}
+
 // ConsumeResult is what a run did.
 type ConsumeResult struct {
-	Tree        string        `json:"tree"`
-	Generation  uint64        `json:"generation"`
-	Generations int           `json:"generations_made"`
-	From        int64         `json:"from"`
-	Offset      int64         `json:"offset"`
-	Counts      ConsumeCounts `json:"counts"`
-	Gap         *consumeGap   `json:"gap,omitempty"`
-	Shards      int           `json:"shards_written"`
-	Stats       StreamStats   `json:"read"`
-	Sent        int64         `json:"batch_bytes"`
+	Tree        string            `json:"tree"`
+	Generation  uint64            `json:"generation"`
+	Generations int               `json:"generations_made"`
+	From        int64             `json:"from"`
+	Offset      int64             `json:"offset"`
+	Counts      ConsumeCounts     `json:"counts"`
+	Gap         *consumeGap       `json:"gap,omitempty"`
+	Shards      int               `json:"shards_written"`
+	Stats       StreamStats       `json:"read"`
+	Feed        *ConsumeFeedStats `json:"feed,omitempty"`
+	Sent        int64             `json:"batch_bytes"`
 }
 
 // consumeHead reads progress.json and the shards of a consumer's head, or of generation gen, as S3 objects of the tree's
@@ -260732,6 +260758,9 @@ func (h *consumeHead) shard(i int) ([]byte, []byte, error) {
 // Consume runs a consumer once: from its offset to the stream's end (or cfg.Stop), publishing a generation every
 // cfg.Every lines and at the end, if anything changed.
 func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res ConsumeResult, err error) {
+	if scope, ok := strings.CutPrefix(cfg.Source, consumeFeedSource); ok {
+		return consumeFeed(ctx, cc, cfg, scope)
+	}
 	c, err := newStreamClient(cc, cfg.Source)
 	if err != nil {
 		return res, err
@@ -260794,36 +260823,8 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 			return res, fmt.Errorf("%w: the bytes at %d are not those it read", errConsumeSource, l.Base+l.Off)
 		}
 	}
-	expect := res.Generation
-	publish := func() error {
-		if cfg.beforePublish != nil {
-			if err := cfg.beforePublish(); err != nil {
-				return err
-			}
-		}
-		files, adds, err := st.files(create)
-		if err != nil {
-			return err
-		}
-		st.p.Generation = expect + 1
-		pj, err := json.MarshalIndent(st.p, "", " ")
-		if err != nil {
-			return err
-		}
-		files[consumeProgress] = append(pj, '\n')
-		gen, sent, err := consumePublish(cc, cfg.Tree, create, expect, files, adds)
-		if err != nil {
-			return err
-		}
-		res.Generation, res.Generations, res.Sent = gen, res.Generations+1, res.Sent+sent
-		res.Shards += len(files) + len(adds) - 1
-		expect, create = gen, false
-		st.published()
-		if cfg.published != nil {
-			cfg.published(st.p)
-		}
-		return nil
-	}
+	pub := &consumePub{cc: cc, cfg: &cfg, st: st, res: &res, create: create, expect: res.Generation}
+	publish := pub.publish
 	every := cmp.Or(cfg.Every, consumeEvery)
 	stop := errors.New("stop")
 	lines := int64(0)
@@ -260856,6 +260857,271 @@ func Consume(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig) (res C
 	}
 	res.Offset, res.Counts, res.Stats = st.p.Offset, st.p.Counts, c.stats
 	return res, nil
+}
+
+// ---- consumers of change feeds ----
+
+const consumeFeedSource = "changes:" // the source of a feed's consumer: changes:s3://BUCKET[/PREFIX]
+
+func consumeFeedScope(x string) (bucket, prefix string, err error) {
+	rest, ok := strings.CutPrefix(x, "s3://")
+	bucket, prefix, _ = strings.Cut(rest, "/")
+	if !ok || bucket == "" {
+		return "", "", fmt.Errorf("consume: %q is not changes:s3://BUCKET[/PREFIX]", consumeFeedSource+x)
+	}
+	return bucket, prefix, nil
+}
+
+// consumeFeedEntry is what an event of a feed (section 16zs3), or of its snapshot, makes of its key's entry: the key's current
+// object by the identities a client uses, or a tombstone. nil: the event changes no current object.
+func consumeFeedEntry(e *ChangeEvent) *consumeEntry {
+	switch e.Op {
+	case "put", "have":
+		v, _ := json.Marshal(ChangeObject{Version: e.New.Version, ETag: e.New.ETag, Size: e.New.Size, Type: e.New.Type})
+		return &consumeEntry{K: e.Key, O: int64(e.Seq), V: v}
+	case "delete", "marker":
+		return &consumeEntry{K: e.Key, O: int64(e.Seq), D: true}
+	}
+	return nil
+}
+
+// consumeSnapshot makes st the scope's state at one commit, from a snapshot of the feed, and returns the cursor after it.
+func consumeSnapshot(ctx context.Context, src changesSource, bucket, prefix string, st *consumeState) (ChangesHead, ChangesEnd, error) {
+	h, end, err := src(ctx, ChangesQuery{Bucket: bucket, Prefix: prefix, Snapshot: true}, func(e *ChangeEvent) error {
+		st.p.Counts.Lines++
+		if en := consumeFeedEntry(e); en != nil {
+			return st.put(en)
+		}
+		st.p.Counts.Skipped++
+		return nil
+	})
+	if err == nil {
+		st.p.Cursor, st.p.Offset, st.p.Seq, st.p.I = end.Cursor, int64(h.Head), h.Head, math.MaxInt
+	}
+	return h, end, err
+}
+
+// consumeFeedPage applies one page after the cursor, and moves it. An event that is not after the last applied one is
+// counted as a duplicate and changes nothing: an event's identity is its commit and its place in it.
+func consumeFeedPage(ctx context.Context, src changesSource, bucket, prefix string, st *consumeState, limit int, upto uint64) (ChangesEnd, int, error) {
+	n := 0
+	_, end, err := src(ctx, ChangesQuery{Bucket: bucket, Prefix: prefix, After: st.p.Cursor, Limit: limit}, func(e *ChangeEvent) error {
+		if upto > 0 && e.Seq > upto {
+			return nil // a check stops at its snapshot's commit
+		}
+		c := &st.p.Counts
+		if c.Lines, n = c.Lines+1, n+1; e.Seq < st.p.Seq || e.Seq == st.p.Seq && e.I <= st.p.I {
+			c.Duplicates++
+			return nil
+		}
+		st.p.Seq, st.p.I = e.Seq, e.I
+		if en := consumeFeedEntry(e); en != nil {
+			return st.put(en)
+		}
+		c.Skipped++
+		return nil
+	})
+	if err == nil {
+		st.p.Cursor, st.p.Offset = end.Cursor, int64(end.Through)
+	}
+	return end, n, err
+}
+
+// consumeFeed runs a consumer of a change feed: a new one begins with a snapshot of the scope (its origin), then it follows
+// the feed from the snapshot's cursor, publishing as a stream's consumer does. When history the cursor needs was folded
+// away (ChangesExpired), it stops, or with Resync begins again from a new snapshot and notes the commits it never saw.
+func consumeFeed(ctx context.Context, cc syncClientConfig, cfg ConsumeConfig, scope string) (res ConsumeResult, err error) {
+	bucket, prefix, err := consumeFeedScope(scope)
+	if err != nil {
+		return res, err
+	}
+	res.Tree, res.Feed = cfg.Tree, &ConsumeFeedStats{}
+	src := changesFrom(cc, res.Feed)
+	head, err := openConsumer(cc, cfg.Tree, 0)
+	create := errors.Is(err, errConsumeNone)
+	var p ConsumeProgress
+	var load func(int) ([]byte, []byte, error)
+	switch {
+	case create:
+		p = ConsumeProgress{Version: consumeVersion, Source: consumeFeedSource + scope, Rule: ConsumeRule{Key: consumeFeedRule, Order: "stream"}, Shards: cmp.Or(cfg.Shards, consumeShards)}
+	case err != nil:
+		return res, err
+	case head.p.Source != consumeFeedSource+scope:
+		return res, fmt.Errorf("%w: it read %s, this is %s", errConsumeSource, head.p.Source, consumeFeedSource+scope)
+	default:
+		p, res.Generation, load = head.p, head.gen, head.shard
+	}
+	st, err := newConsumeState(p, load)
+	if err != nil {
+		return res, err
+	}
+	res.From = p.Offset
+	pub := &consumePub{cc: cc, cfg: &cfg, st: st, res: &res, create: create, expect: res.Generation, at: p.Offset}
+	resync := func() error {
+		was := st.p
+		fresh := was
+		fresh.Counts, fresh.Cursor, fresh.Seq, fresh.I = ConsumeCounts{}, "", 0, 0
+		if st, err = newConsumeState(fresh, nil); err != nil {
+			return err
+		}
+		pub.st, pub.full = st, true
+		h, _, err := consumeSnapshot(ctx, src, bucket, prefix, st)
+		if err != nil {
+			return err
+		}
+		if was.Cursor == "" {
+			st.p.Origin, st.p.OriginCursor = int64(h.Head), st.p.Cursor
+		} else {
+			res.Gap = &consumeGap{was.Offset, int64(h.Head)}
+			st.p.Gaps = append(st.p.Gaps, *res.Gap)
+		}
+		return pub.publish()
+	}
+	if p.Cursor == "" {
+		if err := resync(); err != nil {
+			return res, err
+		}
+	}
+	every, since := cmp.Or(cfg.Every, consumeEvery), int64(0)
+	for {
+		end, n, err := consumeFeedPage(ctx, src, bucket, prefix, st, 1000, 0)
+		if changesRefused(err) {
+			if !cfg.Resync {
+				return res, fmt.Errorf("%w: the feed no longer holds what follows commit %d (-resync begins again from a snapshot and notes the gap): %v", errConsumeGap, st.p.Offset, err)
+			}
+			err = resync()
+			since = 0
+			continue
+		}
+		if err != nil {
+			return res, err
+		}
+		if since += int64(n); since >= every || st.pending() > consumeBatch {
+			if err := pub.publish(); err != nil {
+				return res, err
+			}
+			since = 0
+		}
+		if !end.More {
+			break
+		}
+	}
+	if since > 0 || st.p.Offset != pub.at {
+		if err := pub.publish(); err != nil {
+			return res, err
+		}
+	}
+	res.Offset, res.Counts = st.p.Offset, st.p.Counts
+	return res, nil
+}
+
+// checkFeedConsumer brings a copy of the consumer's state, in memory, from its cursor to a new snapshot's commit and
+// compares every live entry with the snapshot: the state and its position together, against the store's own listing.
+func checkFeedConsumer(ctx context.Context, cc syncClientConfig, h *consumeHead, res *ConsumeCheck) error {
+	bucket, prefix, err := consumeFeedScope(strings.TrimPrefix(h.p.Source, consumeFeedSource))
+	if err != nil {
+		return err
+	}
+	src := changesFrom(cc)
+	want, err := newConsumeState(ConsumeProgress{Version: consumeVersion, Rule: h.p.Rule, Shards: h.p.Shards}, nil)
+	if err != nil {
+		return err
+	}
+	sh, _, err := consumeSnapshot(ctx, src, bucket, prefix, want)
+	if err != nil {
+		return err
+	}
+	st, err := newConsumeState(h.p, h.shard)
+	if err != nil {
+		return err
+	}
+	for uint64(st.p.Offset) < sh.Head {
+		end, _, err := consumeFeedPage(ctx, src, bucket, prefix, st, 1000, sh.Head)
+		if err != nil {
+			return fmt.Errorf("consume: bringing the state to the snapshot's commit %d: %w", sh.Head, err)
+		}
+		if !end.More {
+			break
+		}
+	}
+	live := func(s *consumeState) (map[string]string, error) {
+		out := map[string]string{}
+		for i := range s.shards {
+			if err := s.get(i); err != nil {
+				return nil, err
+			}
+			for k, e := range s.shards[i] {
+				if !e.D {
+					out[k] = string(e.V)
+				}
+			}
+		}
+		return out, nil
+	}
+	got, err := live(st)
+	if err != nil {
+		return err
+	}
+	exp, err := live(want)
+	if err != nil {
+		return err
+	}
+	for k, v := range exp {
+		if got[k] != v {
+			res.Differ = append(res.Differ, k)
+		}
+	}
+	for k := range got {
+		if _, ok := exp[k]; !ok {
+			res.Differ = append(res.Differ, k)
+		}
+	}
+	slices.Sort(res.Differ)
+	res.Files, res.Equal, res.Offset, res.Counts = len(exp), len(res.Differ) == 0, int64(sh.Head), st.p.Counts
+	return nil
+}
+
+// consumePub publishes a consumer's generations: the next one expects the last.
+type consumePub struct {
+	cc     syncClientConfig
+	cfg    *ConsumeConfig
+	st     *consumeState
+	res    *ConsumeResult
+	create bool   // the tree is made by the first
+	full   bool   // the next one writes every shard (after a resync)
+	expect uint64 // the head
+	at     int64  // the offset it published
+}
+
+func (x *consumePub) publish() error {
+	st, res := x.st, x.res
+	if x.cfg.beforePublish != nil {
+		if err := x.cfg.beforePublish(); err != nil {
+			return err
+		}
+	}
+	files, adds, err := st.files(x.create || x.full)
+	if err != nil {
+		return err
+	}
+	st.p.Generation = x.expect + 1
+	pj, err := json.MarshalIndent(st.p, "", " ")
+	if err != nil {
+		return err
+	}
+	files[consumeProgress] = append(pj, '\n')
+	gen, sent, err := consumePublish(x.cc, x.cfg.Tree, x.create, x.expect, files, adds)
+	if err != nil {
+		return err
+	}
+	res.Generation, res.Generations, res.Sent = gen, res.Generations+1, res.Sent+sent
+	res.Shards += len(files) + len(adds) - 1
+	x.expect, x.create, x.full, x.at = gen, false, false, st.p.Offset
+	st.published()
+	if x.cfg.published != nil {
+		x.cfg.published(st.p)
+	}
+	return nil
 }
 
 // consumePublish makes the next generation of the consumer's tree by a transaction (section 16zx) with expect, or create:
@@ -260914,6 +261180,9 @@ func CheckConsumer(ctx context.Context, cc syncClientConfig, tree string, gen ui
 	defer h.close()
 	p := h.p
 	res = ConsumeCheck{Tree: tree, Generation: h.gen, Origin: p.Origin, Offset: p.Offset}
+	if strings.HasPrefix(p.Source, consumeFeedSource) {
+		return res, checkFeedConsumer(ctx, cc, h, &res)
+	}
 	if len(p.Gaps) > 0 {
 		return res, fmt.Errorf("consume: %d gaps: what it did not read cannot be read again", len(p.Gaps))
 	}
@@ -260999,11 +261268,14 @@ type ConsumeValue struct {
 
 const consumeUsage = `usage:
   zeros3 consume run   -endpoint URL -tree UUID [-key F [-id F] [-time F [-time-format X] [-order stream|time]] [-delete F=V] [-shards N]] [-every N] [-resync] s3://BUCKET/STREAM
+  zeros3 consume run   -endpoint URL -tree UUID [-shards N] [-every N] [-resync] changes:s3://BUCKET[/PREFIX]
   zeros3 consume show  -endpoint URL -tree UUID [-generation N] [KEY...]
   zeros3 consume check -endpoint URL -tree UUID [-generation N]
 
 A consumer keeps the latest line of each key of a stream, and how far it read, in one generation of a file tree.
 run reads from there to the stream's end and publishes; the rule is given once, when the tree is made.
+Of a change feed (zeros3 changes) it keeps each key's current object (version, ETag, size, type): a new one begins
+with a snapshot of the scope, then follows the feed; -resync begins again from a snapshot when a fold took its history.
 show prints progress.json, or the entries of keys. check replays the stream and compares the state byte for byte.
 `
 
@@ -277626,7 +277898,7 @@ func writeChangesError(w http.ResponseWriter, err error) {
 // changesSource reads one page: from a server, or from a store opened here.
 type changesSource func(ctx context.Context, q ChangesQuery, each func(*ChangeEvent) error) (ChangesHead, ChangesEnd, error)
 
-func changesFrom(cfg syncClientConfig) changesSource {
+func changesFrom(cfg syncClientConfig, read ...*ConsumeFeedStats) changesSource {
 	return func(ctx context.Context, q ChangesQuery, each func(*ChangeEvent) error) (h ChangesHead, end ChangesEnd, err error) {
 		v := url.Values{}
 		for k, x := range map[string]string{"bucket": q.Bucket, "prefix": q.Prefix, "after": q.After, "from": q.From} {
@@ -277655,7 +277927,17 @@ func changesFrom(cfg syncClientConfig) changesSource {
 			b, _ := readAllLimited(resp.Body, 64<<10)
 			return h, end, nativeError(resp, b)
 		}
-		return changesDecode(resp.Body, each)
+		if len(read) == 0 {
+			return changesDecode(resp.Body, each)
+		}
+		cr := &countReader{r: resp.Body}
+		h, end, err = changesDecode(cr, each)
+		read[0].Requests++
+		read[0].Bytes += cr.n
+		if q.Snapshot {
+			read[0].Snapshots++
+		}
+		return h, end, err
 	}
 }
 

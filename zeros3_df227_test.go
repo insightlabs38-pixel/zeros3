@@ -11,11 +11,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	mrand "math/rand"
+	"net/http/httptest"
 	"net/url"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // df227Event is a line of the test's streams: a key, an operation ID, an event time, and sometimes a deletion.
@@ -434,4 +437,187 @@ func TestDF227ConsumeOwner(t *testing.T) {
 		t.Fatalf("another owner published into the team's consumer: %v", err)
 	}
 	df227Compare(t, at("team"), tree, want, counts)
+}
+
+// A consumer of the change feed (DF224) keeps the current object of every key, by version and ETag, through plain and
+// versioned writes, deletes and markers, a delete by version that makes an older one current again, a transaction that
+// moves a prefix, one that publishes a tree generation beside an object, and a lifecycle pass; a crash before publication;
+// a fold that takes the history its cursor needs (refused, then a resync from a snapshot, noted). Against a model kept from
+// the requests' own answers and against the store's snapshot.
+func TestDF227ConsumeFeed(t *testing.T) {
+	df144Small(t, 2<<20)
+	s := df188Open(t, t.TempDir())
+	lab := newDF203Lab(t, s)
+	ts := httptest.NewServer(lab.h)
+	defer ts.Close()
+	cfg := syncClientConfig{Endpoint: ts.URL, Region: lab.signer.region, Creds: Credentials{AccessKeyID: lab.signer.accessKey, SecretAccessKey: lab.signer.secretKey}}
+	ctx := context.Background()
+	for _, b := range []string{"p", "v"} {
+		lab.want(200, "PUT", "/"+b, "")
+	}
+	lab.want(200, "PUT", "/v?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
+	rnd := mrand.New(mrand.NewSource(5227))
+	type ver struct{ id, etag string }
+	model := map[string]map[string][]ver{"p": {}, "v": {}} // the versions of a key, oldest first; "" etag: a marker
+	tag := func(x string) string { return strings.Trim(x, `"`) }
+	put := func(b, k string) {
+		w := lab.want(200, "PUT", "/"+b+"/"+k, strings.Repeat(fmt.Sprint(rnd.Int63()), 1+rnd.Intn(30)))
+		v := ver{w.Header().Get("x-amz-version-id"), tag(w.Header().Get("ETag"))}
+		if b == "p" {
+			model[b][k] = nil
+		}
+		model[b][k] = append(model[b][k], v)
+	}
+	del := func(b, k string) {
+		w := lab.do("DELETE", "/"+b+"/"+k, "")
+		if w.Code != 204 {
+			t.Fatalf("DELETE %s/%s: %d", b, k, w.Code)
+		}
+		if b == "p" {
+			delete(model[b], k)
+		} else if vs := model[b][k]; len(vs) > 0 && vs[len(vs)-1].etag != "" {
+			model[b][k] = append(vs, ver{w.Header().Get("x-amz-version-id"), ""})
+		}
+	}
+	current := func(b string) map[string]string {
+		out := map[string]string{}
+		for k, vs := range model[b] {
+			if len(vs) > 0 && vs[len(vs)-1].etag != "" {
+				out[k] = vs[len(vs)-1].etag
+			}
+		}
+		return out
+	}
+	trees := map[string]string{"p": newUUIDv7(), "v": newUUIDv7()}
+	compare := func(what, b string) {
+		t.Helper()
+		h, err := openConsumer(cfg, trees[b], 0)
+		mustOK(t, err)
+		st, err := newConsumeState(h.p, h.shard)
+		mustOK(t, err)
+		got := map[string]string{}
+		for i := range st.shards {
+			mustOK(t, st.get(i))
+			for k, e := range st.shards[i] {
+				if !e.D {
+					var o ChangeObject
+					mustOK(t, json.Unmarshal(e.V, &o))
+					got[k] = tag(o.ETag)
+				}
+			}
+		}
+		if want := current(b); !maps.Equal(got, want) {
+			t.Fatalf("%s: bucket %s: the consumer has %d keys, the requests made %d: %v / %v", what, b, len(got), len(want), got, want)
+		}
+		chk, err := CheckConsumer(ctx, cfg, trees[b], 0)
+		mustOK(t, err)
+		if !chk.Equal {
+			t.Fatalf("%s: bucket %s: against the snapshot %+v", what, b, chk)
+		}
+	}
+	run := func(what string, c ConsumeConfig) ConsumeResult {
+		t.Helper()
+		var res ConsumeResult
+		for _, b := range []string{"p", "v"} {
+			c.Source, c.Tree, c.Shards, c.Every = "changes:s3://"+b, trees[b], 8, int64(1+rnd.Intn(40))
+			r, err := Consume(ctx, cfg, c)
+			mustOK(t, err)
+			compare(what, b)
+			res = r
+		}
+		return res
+	}
+	for _, b := range []string{"p", "v"} {
+		for i := range 40 {
+			put(b, fmt.Sprintf("old/k%02d", i%25))
+		}
+	}
+	run("first", ConsumeConfig{})
+	for round := range 6 {
+		for range 30 {
+			b, k := []string{"p", "v"}[rnd.Intn(2)], fmt.Sprintf("%s/k%02d", []string{"old", "new"}[rnd.Intn(2)], rnd.Intn(25))
+			if rnd.Intn(4) == 0 {
+				del(b, k)
+			} else {
+				put(b, k)
+			}
+		}
+		switch round {
+		case 1: // a delete by version of a marker: the version below it is current again
+			for k, vs := range model["v"] {
+				if n := len(vs); n > 1 && vs[n-1].etag == "" {
+					lab.want(204, "DELETE", "/v/"+k+"?versionId="+vs[n-1].id, "")
+					model["v"][k] = vs[:n-1]
+					break
+				}
+			}
+		case 2: // a transaction that moves a prefix
+			res, err := postTransaction(cfg, &TransactionRequest{Do: []TransactionChange{{MovePrefix: "s3://p/new/", To: "s3://p/moved/", Replace: true}}}, "")
+			mustOK(t, err)
+			for k, vs := range model["p"] {
+				if rest, ok := strings.CutPrefix(k, "new/"); ok {
+					model["p"]["moved/"+rest] = vs
+					delete(model["p"], k)
+				}
+			}
+			if res.Written == 0 {
+				t.Fatal("nothing moved")
+			}
+		case 3: // a generation of a tree and the object that names it, in one transaction
+			tree := newUUIDv7()
+			res, err := postTransaction(cfg, &TransactionRequest{Roots: []TransactionRoot{{Tree: tree, Create: true, Do: []FileTreeOp{{Op: "put", Path: "a", Data: []byte("x")}}}},
+				Do: []TransactionChange{{Put: "s3://p/pointer", Text: &tree}}}, "")
+			mustOK(t, err)
+			model["p"]["pointer"] = []ver{{res.Objects[0].VersionID, tag(res.Objects[0].ETag)}}
+		case 4: // a lifecycle pass: what is below old/ in p expires
+			lab.rules("p", df203Rule("<Prefix>old/</Prefix>", "<Expiration><Days>1</Days></Expiration>"))
+			lc, err := s.lifecycleOf("p")
+			mustOK(t, err)
+			_, err = s.runLifecycle(ctx, "p", lc, time.Now().Add(72*time.Hour), false, nil)
+			mustOK(t, err)
+			for k := range model["p"] {
+				if strings.HasPrefix(k, "old/") {
+					delete(model["p"], k)
+				}
+			}
+		case 5: // a crash before publication: the next run reads the same events again and applies each once
+			n := 0
+			c := ConsumeConfig{Source: "changes:s3://v", Tree: trees["v"]}
+			c.beforePublish = func() error { n++; return errors.New("crash") }
+			before, err := openConsumer(cfg, trees["v"], 0)
+			mustOK(t, err)
+			if _, err := Consume(ctx, cfg, c); err == nil || n != 1 {
+				t.Fatalf("no crash: %v", err)
+			}
+			again, err := Consume(ctx, cfg, ConsumeConfig{Source: "changes:s3://v", Tree: trees["v"]})
+			if mustOK(t, err); again.From != before.p.Offset || again.Generation != before.gen+1 {
+				t.Fatalf("after the crash: %+v, before it %d at %d", again, before.gen, before.p.Offset)
+			}
+		}
+		run(fmt.Sprint("round ", round), ConsumeConfig{})
+	}
+	// A fold takes what the cursor needs: refused; with -resync, a snapshot, and the gap is noted.
+	h, err := openConsumer(cfg, trees["v"], 0)
+	mustOK(t, err)
+	for i := 0; ; i++ {
+		put("v", fmt.Sprintf("new/k%02d", i%3))
+		if _, err := s.maintainJournalSeal(1); err != nil {
+			t.Fatal(err)
+		}
+		if st, _ := s.ChangesStatus(); st.Oldest > uint64(h.p.Offset)+1 {
+			break
+		}
+		if i > 300 {
+			t.Fatal("nothing folded")
+		}
+	}
+	if _, err := Consume(ctx, cfg, ConsumeConfig{Source: "changes:s3://v", Tree: trees["v"]}); !errors.Is(err, errConsumeGap) {
+		t.Fatalf("a consumer whose history was folded: %v", err)
+	}
+	res, err := Consume(ctx, cfg, ConsumeConfig{Source: "changes:s3://v", Tree: trees["v"], Resync: true})
+	mustOK(t, err)
+	if res.Gap == nil || res.Gap.From != h.p.Offset {
+		t.Fatalf("%+v", res)
+	}
+	compare("after the resync", "v")
 }

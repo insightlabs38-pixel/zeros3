@@ -1,0 +1,27 @@
+generation 1 (put file by file): {"commits": 0, "transactions": 0, "puts": 6778, "keys": 6778, "bytes": 43338067, "s": 6.99, "requests": 6778, "sent_mb": 43.34}
+consumer of generation 1 (snapshot, then the feed): {"s": 0.103, "from": 0, "through": 6780, "generation": 2, "events": 6779, "keys": 6778, "requests": 2, "snapshots": 1, "read_kb": 1670.4, "files_written": 256, "sent_kb": 1394.1}
+generation 2 (a transaction per commit): {"commits": 885, "transactions": 885, "puts": 0, "keys": 3044, "bytes": 93015455, "s": 3.59, "requests": 885, "sent_mb": 124.47}
+incremental 1 (fork of the generation-1 consumer, the feed): {"s": 0.286, "from": 6779, "through": 7666, "generation": 2, "events": 9823, "keys": 6870, "requests": 4, "snapshots": 0, "read_kb": 1313.4, "files_written": 255, "sent_kb": 1409.0}
+incremental A/A: {"s": 0.242, "from": 6779, "through": 7667, "generation": 2, "events": 9823, "keys": 6870, "requests": 4, "snapshots": 0, "read_kb": 1313.4, "files_written": 255, "sent_kb": 1409.0}
+rebuild 1 (a new consumer: a snapshot): {"s": 0.109, "from": 0, "through": 7669, "generation": 2, "events": 6871, "keys": 6870, "requests": 2, "snapshots": 1, "read_kb": 1692.7, "files_written": 256, "sent_kb": 1412.6}
+listing 1 (keys, requests, KB): 6870 7 1640.9 in 0.101 s
+incremental 2 (fork of the generation-1 consumer, the feed): {"s": 0.25, "from": 6779, "through": 7670, "generation": 2, "events": 9823, "keys": 6870, "requests": 4, "snapshots": 0, "read_kb": 1313.4, "files_written": 255, "sent_kb": 1409.0}
+rebuild 2 (a new consumer: a snapshot): {"s": 0.097, "from": 0, "through": 7672, "generation": 2, "events": 6871, "keys": 6870, "requests": 2, "snapshots": 1, "read_kb": 1692.7, "files_written": 256, "sent_kb": 1412.6}
+listing 2 (keys, requests, KB): 6870 7 1640.9 in 0.098 s
+incremental 3 (fork of the generation-1 consumer, the feed): {"s": 0.24, "from": 6779, "through": 7673, "generation": 2, "events": 9823, "keys": 6870, "requests": 4, "snapshots": 0, "read_kb": 1313.4, "files_written": 255, "sent_kb": 1409.0}
+rebuild 3 (a new consumer: a snapshot): {"s": 0.103, "from": 0, "through": 7675, "generation": 2, "events": 6871, "keys": 6870, "requests": 2, "snapshots": 1, "read_kb": 1692.7, "files_written": 256, "sent_kb": 1412.6}
+listing 3 (keys, requests, KB): 6870 7 1640.9 in 0.098 s
+the consumer itself, to generation 2: {"s": 0.25, "from": 6780, "through": 7676, "generation": 3, "events": 9823, "keys": 6870, "requests": 4, "snapshots": 0, "read_kb": 1313.4, "files_written": 255, "sent_kb": 1409.0}
+generation 3, one week (a transaction per commit): {"commits": 26, "transactions": 26, "puts": 0, "keys": 69, "bytes": 2252145, "s": 0.12, "requests": 26, "sent_mb": 3.01}
+one week, incremental 1: {"s": 0.057, "from": 7676, "through": 7703, "generation": 2, "events": 9892, "keys": 6873, "requests": 1, "snapshots": 0, "read_kb": 29.8, "files_written": 54, "sent_kb": 298.1}
+one week, rebuild 1: {"s": 0.104, "from": 0, "through": 7705, "generation": 2, "events": 6874, "keys": 6873, "requests": 2, "snapshots": 1, "read_kb": 1693.4, "files_written": 256, "sent_kb": 1413.2}
+one week, incremental 2: {"s": 0.058, "from": 7676, "through": 7706, "generation": 2, "events": 9892, "keys": 6873, "requests": 1, "snapshots": 0, "read_kb": 29.8, "files_written": 54, "sent_kb": 298.1}
+one week, rebuild 2: {"s": 0.106, "from": 0, "through": 7708, "generation": 2, "events": 6874, "keys": 6873, "requests": 2, "snapshots": 1, "read_kb": 1693.4, "files_written": 256, "sent_kb": 1413.2}
+one week, incremental 3: {"s": 0.055, "from": 7676, "through": 7709, "generation": 2, "events": 9892, "keys": 6873, "requests": 1, "snapshots": 0, "read_kb": 29.8, "files_written": 54, "sent_kb": 298.1}
+one week, rebuild 3: {"s": 0.1, "from": 0, "through": 7711, "generation": 2, "events": 6874, "keys": 6873, "requests": 2, "snapshots": 1, "read_kb": 1693.4, "files_written": 256, "sent_kb": 1413.2}
+{'equal': True, 'files': 6873, 'offset': 7713}
+consume check against a snapshot: 0.184 s
+{"git_files": 6873, "live": 6873, "wrong": 0, "extra": 0, "first": [], "same_as_other": true}
+== the feed's retained history and the store
+{'store': '01a2b684-18a5-76fe-be1e-f9adc2383972', 'oldest': 1, 'head': 7713, 'retained_bytes': 2033700}
+store 146.0 MB
