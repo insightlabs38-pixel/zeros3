@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeProtectionInventory2512
+=== RUN   TestBacklogNativeProtectionInventory2512/4096
+=== RUN   TestBacklogNativeProtectionInventory2512/4096/4
+    regression_test.go:102: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=complete fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:130: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=duplicate-copy-complete fileCount=5 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:134: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=copy-and-three-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:138: pack=4689 selectedShape=1+2 explicit=4+2 emptyData=2 variant=two-loss fileCount=2 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:142: ordinary selected auto shape=1+2 explicit=4+2
+=== RUN   TestBacklogNativeProtectionInventory2512/4096/16
+    regression_test.go:102: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=complete fileCount=4 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:130: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=duplicate-copy-complete fileCount=5 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:134: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=copy-and-three-loss fileCount=4 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:138: pack=4689 selectedShape=1+2 explicit=16+2 emptyData=14 variant=two-loss fileCount=2 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:142: ordinary selected auto shape=1+2 explicit=16+2
+=== RUN   TestBacklogNativeProtectionInventory2512/32768
+=== RUN   TestBacklogNativeProtectionInventory2512/32768/4
+    regression_test.go:102: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=complete fileCount=5 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:130: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=duplicate-copy-complete fileCount=6 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:134: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=copy-and-three-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:138: pack=33498 selectedShape=3+2 explicit=4+2 emptyData=1 variant=two-loss fileCount=3 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:142: ordinary selected auto shape=3+2 explicit=4+2
+=== RUN   TestBacklogNativeProtectionInventory2512/32768/16
+    regression_test.go:102: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=complete fileCount=11 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:130: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=duplicate-copy-complete fileCount=12 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:134: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=copy-and-three-loss fileCount=9 heuristic=false actualNativeFull=false indexOK=true
+    regression_test.go:138: pack=33498 selectedShape=3+2 explicit=16+2 emptyData=7 variant=two-loss fileCount=9 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:142: ordinary selected auto shape=3+2 explicit=16+2
+=== RUN   TestBacklogNativeProtectionInventory2512/524288
+=== RUN   TestBacklogNativeProtectionInventory2512/524288/4
+    regression_test.go:102: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=complete fileCount=6 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:130: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=duplicate-copy-complete fileCount=7 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:134: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=copy-and-three-loss fileCount=4 heuristic=true actualNativeFull=false indexOK=false
+    regression_test.go:138: pack=525850 selectedShape=4+2 explicit=4+2 emptyData=0 variant=two-loss fileCount=4 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:142: ordinary selected auto shape=4+2 explicit=4+2
+=== RUN   TestBacklogNativeProtectionInventory2512/524288/16
+    regression_test.go:102: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=complete fileCount=17 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:130: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=duplicate-copy-complete fileCount=18 heuristic=true actualNativeFull=true indexOK=true
+    regression_test.go:134: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=copy-and-three-loss fileCount=15 heuristic=false actualNativeFull=false indexOK=true
+    regression_test.go:138: pack=525850 selectedShape=13+2 explicit=16+2 emptyData=1 variant=two-loss fileCount=15 heuristic=false actualNativeFull=true indexOK=true
+    regression_test.go:142: ordinary selected auto shape=13+2 explicit=16+2
+--- PASS: TestBacklogNativeProtectionInventory2512 (0.21s)
+    --- PASS: TestBacklogNativeProtectionInventory2512/4096 (0.05s)
+        --- PASS: TestBacklogNativeProtectionInventory2512/4096/4 (0.01s)
+        --- PASS: TestBacklogNativeProtectionInventory2512/4096/16 (0.01s)
+    --- PASS: TestBacklogNativeProtectionInventory2512/32768 (0.06s)
+        --- PASS: TestBacklogNativeProtectionInventory2512/32768/4 (0.01s)
+        --- PASS: TestBacklogNativeProtectionInventory2512/32768/16 (0.02s)
+    --- PASS: TestBacklogNativeProtectionInventory2512/524288 (0.08s)
+        --- PASS: TestBacklogNativeProtectionInventory2512/524288/4 (0.02s)
+        --- PASS: TestBacklogNativeProtectionInventory2512/524288/16 (0.03s)
+PASS
