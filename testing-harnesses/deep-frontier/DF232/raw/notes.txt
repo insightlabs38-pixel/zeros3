@@ -1,0 +1,12 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5; one disk, loopback. Data: grpc-go v1.60.0..v1.76.0 every second minor (9) and client-go v0.33.0
+from proxy.golang.org. Nothing here measures devices or independent failures.
+
+classes_lab.jsonl    code/classes_lab.py ... 2 (an earlier build; CLI `protect sync` only, no maintenance): a class alone, before placement
+classes_plain.jsonl  code/classes_lab.py WORK rel BIN 2                     (served with -maintenance all until two passes write nothing)
+classes_shared.jsonl code/classes_lab.py WORK rel BIN 2 interleaved          (gzipped files, gold = newest release, shares with bulk)
+classes_disjoint.jsonl code/classes_lab.py WORK rel BIN 2 interleaved GOLD   (gold = client-go, shares nothing with bulk)
+  The disjoint class arm's split rewrite also dropped 3.6 MB of dead records the base arm still holds (`zeros3 usage`): compare the
+  overhead (set bytes per pack byte), 0.382 store-wide m=3 against 0.231 with the class, base m=1 0.131.
+life_grpc.jsonl      DF201/code/life.py WORK rel 2 pin=<pin 7db1c913> new=<candidate>   (DF201's lab, its grpc history)
+trials_grpc.txt      DF201/code/trials.py <candidate> work/new trialwork 120 1   (one bad 4 KiB block outside packs, then protect repair)
+compat.txt           the pin's build on a candidate store: generation version 2, PROTECT.json version 4

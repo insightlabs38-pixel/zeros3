@@ -66,6 +66,12 @@ func df235Make(t *testing.T, domains []string) (*df235Source, []string) {
 	var doms []string
 	if domains == nil {
 		mustOK(t, protectInit(root, protInitOptions{K: 4, M: 1}))
+		_, err = protectSetClass(root, protClass{Root: "bucket:own", M: 3}, false) // DF232: the bucket asks for more
+		mustOK(t, err)
+		s := b4OpenMaint(t, root)
+		s.sealSegments()
+		mustOK(t, s.Close())
+		df156Sync(t, root)
 	} else {
 		doms = df156Init(t, root, 4, 2, 1)
 		df156Sync(t, root)
@@ -187,6 +193,10 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	if len(p.Uncovered) > 0 {
 		t.Fatalf("uncovered: %q", p.Uncovered)
 	}
+	// The store's own protection of the bucket's class (DF232's receipt) is in the plan.
+	if len(p.Classes) != 1 || !strings.HasPrefix(p.Classes[0], "bucket:own m=3 met=true") {
+		t.Fatalf("classes: %q", p.Classes)
+	}
 	// The archive carries the bucket's versioning and rules (DF234); the rest only the plan has.
 	if !slices.Equal(p.FromPlan, []string{"owners", "protection", "tier_policy"}) {
 		t.Fatalf("from the plan: %q", p.FromPlan)
@@ -263,7 +273,7 @@ func TestDF235RecoveryArchive(t *testing.T) {
 		t.Fatal("the staging directory stayed")
 	}
 	df235Same(t, src, dest)
-	if cfg, err := readProtectConfig(dest); err != nil || cfg.K != 4 || cfg.M != 1 {
+	if cfg, err := readProtectConfig(dest); err != nil || cfg.K != 4 || cfg.M != 1 || len(cfg.Classes) != 1 || cfg.Classes[0] != (protClass{Root: "bucket:own", M: 3}) {
 		t.Fatalf("protection: %+v %v", cfg, err)
 	}
 	// What the plan is checked against now: the recovered store, also later.

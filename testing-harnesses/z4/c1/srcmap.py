@@ -95,6 +95,7 @@ ents = [
  ("Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)", "// 16j2. "),
  ("Metadata mended in place, and kept beside a store without domains (DF201)", "// 16j3. "),
  ("Recovery files: redundancy for archives and other kept files (DF201)", "// 16j4. "),
+ ("Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)", "// 16j5. Protection classes"),
  ("Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)", "// 16k. Online repair"),
  ("Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)", "// 16z. Sparse volumes"),
  ("Online volumes: writer sessions, flush log, checkpoints, native API (DF149)", "// 16z2. Online volumes"),

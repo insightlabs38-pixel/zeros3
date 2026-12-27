@@ -1,0 +1,10 @@
+## pin build on a store whose generation has parity rows (version 2)
+pin protect check exit 1: tect: gen-0000000000000009.zpg: json: unknown field "parity"
+pin protect sync exit 0, generation 10 published True
+after pin sync: newest gen-000000000000000a.zpg version 1
+after candidate sync: newest gen-000000000000000b.zpg version 2 parity files 1
+candidate verify -deep exit 0
+## pin build on a store with classes (PROTECT.json version 4)
+2026/12/27 14:34:23 zeros3: protect sync: protect: unsupported configuration version 4
+2026/12/27 14:34:23 zeros3: protect status: protect: unsupported configuration version 4
+after the class is removed: format_version 3, pin status exit 0

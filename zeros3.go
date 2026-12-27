@@ -103,140 +103,141 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      729    Content-defined chunking (CDC)
-//     1518    Content-addressed chunk storage (CAS)
-//     3714    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13304    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14629    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15839    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17673    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18971    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21125    Code records: machine code by the fields of its instructions (DF193)
-//    24533    Small-object segments (inline manifests, store level 11)
-//    26285    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27115    Manifests (immutable, JSON)
-//    28077    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29650    Visibility journal (append-only, checksummed)
-//    32272    Store: format, namespace, and object CRUD
-//    33279    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36209    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37749    Folded journal history: runs of what a range still means (DF144)
-//    42093    Version history/restore, history pruning, ListObjectsV2
-//    42945    SigV4 authentication (header and presigned-URL)
-//    44243    Request payload checksums and S3-shaped XML error/response types
-//    44977    HTTP routing and S3 operation handlers
-//    46210    Conditional operations (PUT/GET/HEAD preconditions)
-//    46434    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47612    Durable operation receipts (DF146)
-//    49914    CopyObject
-//    50239    Multipart upload
-//    52384    Stats and reachability scanning
-//    58516    Verify
-//    59400    Store locking and safe offline GC
-//    59750    Offline compaction (`zeros3 compact`)
-//    61547    Pack reclamation and repacking (`zeros3 repack`)
-//    64344    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64804    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70765    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71717    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72669    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73941    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80269    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83961    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85254    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85905    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86918    Delta sync client, credentials, and parallel transfer
-//    91870    Bulk logical-chunk transport (v2)
-//    92833    Recursive directory sync
-//    93798    Remote replication (`zeros3 replicate`)
-//    95180    Peer-assisted corruption repair (`zeros3 repair`)
-//    96166    Namespace (prefix/bucket) replication
-//    99098    Copy-on-write namespace fork (`zeros3 fork`)
-//    99306    Snapshots and restore
-//   102137    Structural diff and inspect (introspection)
-//   102705    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103476    Bundles read in place, tar streams, online export (DF151)
-//   105064    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108628    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111698    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113101    Portable snapshot bundles (`zeros3 bundle`)
-//   115119    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116004    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136249    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137123    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152013    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161138    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162346    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163461    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   164684    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165017    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   166588    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   167825    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169280    Verified decoded-window cache (B9)
-//   172053    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173398    Windowed and estimated similarity deltas (extracted dcore)
-//   176087    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184278    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   190550    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   193330    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   195426    Metadata mended in place, and kept beside a store without domains (DF201)
-//   196890    Recovery files: redundancy for archives and other kept files (DF201)
-//   197416    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   198563    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   204012    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   206598    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   208063    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   214177    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   216315    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   218254    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   221159    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   223000    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   224117    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   227229    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   230665    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   232699    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   234774    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   237775    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   240419    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   241328    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   243336    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   245450    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   246719    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   249221    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   250549    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   252727    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   255667    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   258866    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   260979    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   264087    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   265157    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   266361    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   269518    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   271418    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   272569    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   274426    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   275663    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   278334    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   279619    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   280861    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   282588    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   283459    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   284335    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   285172    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   286761    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   288539    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   293462    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   294540    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   296054    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   296303    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   297748    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   300073    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   302114    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   303854    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   305987    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   313030    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   317766    CLI dispatch, HTTP server/startup, and main
-//   338528    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      730    Content-defined chunking (CDC)
+//     1519    Content-addressed chunk storage (CAS)
+//     3715    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13305    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14630    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15840    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17674    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18972    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21126    Code records: machine code by the fields of its instructions (DF193)
+//    24534    Small-object segments (inline manifests, store level 11)
+//    26286    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27116    Manifests (immutable, JSON)
+//    28078    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29651    Visibility journal (append-only, checksummed)
+//    32273    Store: format, namespace, and object CRUD
+//    33280    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36210    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37750    Folded journal history: runs of what a range still means (DF144)
+//    42094    Version history/restore, history pruning, ListObjectsV2
+//    42946    SigV4 authentication (header and presigned-URL)
+//    44244    Request payload checksums and S3-shaped XML error/response types
+//    44978    HTTP routing and S3 operation handlers
+//    46211    Conditional operations (PUT/GET/HEAD preconditions)
+//    46435    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47613    Durable operation receipts (DF146)
+//    49915    CopyObject
+//    50240    Multipart upload
+//    52385    Stats and reachability scanning
+//    58517    Verify
+//    59401    Store locking and safe offline GC
+//    59751    Offline compaction (`zeros3 compact`)
+//    61548    Pack reclamation and repacking (`zeros3 repack`)
+//    64365    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64825    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70794    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71746    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72698    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73970    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80298    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83990    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85283    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85934    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86947    Delta sync client, credentials, and parallel transfer
+//    91903    Bulk logical-chunk transport (v2)
+//    92866    Recursive directory sync
+//    93831    Remote replication (`zeros3 replicate`)
+//    95213    Peer-assisted corruption repair (`zeros3 repair`)
+//    96199    Namespace (prefix/bucket) replication
+//    99131    Copy-on-write namespace fork (`zeros3 fork`)
+//    99339    Snapshots and restore
+//   102170    Structural diff and inspect (introspection)
+//   102738    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103509    Bundles read in place, tar streams, online export (DF151)
+//   105097    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108661    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111731    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113134    Portable snapshot bundles (`zeros3 bundle`)
+//   115152    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116037    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136282    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137156    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152046    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161171    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162379    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163494    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   164717    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165050    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   166621    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   167858    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169313    Verified decoded-window cache (B9)
+//   172086    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173431    Windowed and estimated similarity deltas (extracted dcore)
+//   176120    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184311    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   190583    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   193509    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   195795    Metadata mended in place, and kept beside a store without domains (DF201)
+//   197344    Recovery files: redundancy for archives and other kept files (DF201)
+//   197870    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   198674    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   199821    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   205270    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   207856    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   209321    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   215435    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   217573    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   219512    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   222417    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   224258    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   225375    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   228487    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   231923    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   233957    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   236032    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   239033    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   241677    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   242586    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   244594    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   246708    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   247977    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   250479    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   251807    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   253985    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   256925    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   260124    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   262237    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   265345    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   266415    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   267619    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   270776    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   272676    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   273827    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   275684    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   276921    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   279592    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   280877    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   282119    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   283846    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   284717    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   285602    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   286439    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   288028    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   289806    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   294729    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   295807    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   297321    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   297570    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   299015    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   301340    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   303381    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   305121    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   307254    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   314297    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   319033    CLI dispatch, HTTP server/startup, and main
+//   339795    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -61604,6 +61605,8 @@ type packEncoding struct {
 	recode bool
 	// fanout narrows the encoding workers per staging window (packCompressor.fanout).
 	fanout func(workers int) int
+	// class: records of different keys go to different packs (section 16j5: what their roots ask of protection).
+	class func(sum [32]byte) int
 	// note sees the verified bytes of the records a carry reads, and their windows if it scanned them, from several workers (DF155).
 	note func(sum [32]byte, data []byte, scan []rsFeat)
 	// sealProof (DF122, exclusive offline repack only): each staged
@@ -63644,6 +63647,22 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				return nil, err
 			}
 		}
+		if enc.class != nil {
+			var parts [][]compactCandidate
+			for _, g := range groups {
+				at := map[int]int{}
+				for _, c := range g {
+					k := enc.class(c.sum)
+					i, ok := at[k]
+					if !ok {
+						i, at[k] = len(parts), len(parts)
+						parts = append(parts, nil)
+					}
+					parts[i] = append(parts[i], c)
+				}
+			}
+			groups = parts
+		}
 		var batches [][]compactCandidate
 		for _, g := range groups {
 			b, tail := planPackBatches(g, target, target/packMinFraction)
@@ -63858,7 +63877,9 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				recs = append(recs, slices.Concat(pl.batches...)...)
 			}
 		}
-		if len(recs) == u.LiveRecords && coded >= u.Size-deadRecords(u) && joinable(paths[u.idx], map[[32]byte]bool{}) {
+		// Records that the classes put apart (section 16j5) stay apart: one pack of them all would be the pack again.
+		apart := enc.class != nil && slices.ContainsFunc(recs, func(c compactCandidate) bool { return enc.class(c.sum) != enc.class(recs[0].sum) })
+		if len(recs) == u.LiveRecords && coded >= u.Size-deadRecords(u) && !apart && joinable(paths[u.idx], map[[32]byte]bool{}) {
 			var hash [32]byte
 			path, entries, err := s.stageJoined(u.tier, []packUsage{u}, byIdx, paths, recs, abort, 0, enc, &hash)
 			if err != nil {
@@ -65974,6 +65995,9 @@ type MaintReport struct {
 	Trimmed int `json:"trimmed_packs,omitempty"`
 	// Joined counts the packs this pass put into one as they were, because their protection sets cost more apart (DF159).
 	Joined int `json:"joined_packs,omitempty"`
+	// ClassSplit: packs rewritten so that the records a stronger class needs are in packs apart from the others (section 16j5).
+	ClassSplit int               `json:"class_split_packs,omitempty"`
+	classKeep  map[[32]byte]bool // their records that keep the pack's class
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
 	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
 	RotateDue *time.Time `json:"rotate_due,omitempty"`
@@ -66645,6 +66669,8 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	enc.checkpoint = checkpoint
 	enc.isolate = true
 	enc.keepSmaller = enc.Compress && maintTrimOn
+	enc.class = s.maintClassKey(rep.classKeep)
+	rep.classKeep = nil
 	if opt.Layout == layoutRecon {
 		if doomed, err = s.maintRelayout(ep, live, held, opt, doomed, &enc, &rep); err != nil {
 			return rep, err
@@ -67438,9 +67464,12 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 			}
 		}
 		sel = s.maintRealize(st, live, usages, held, sel, ep, opt, rep)
-		sel = maintMergeSmall(st, small, sel, rep)
+		sel = maintMergeSmall(st, s.maintClassSmall(small), sel, rep)
 		if len(sel) == 0 && !opt.Placement && opt.Layout != layoutRecon && opt.BlockLog == 0 {
 			sel = s.maintJoin(st, usages, held, ep, opt, rep)
+		}
+		if len(sel) == 0 && !opt.Placement && opt.Layout != layoutRecon && opt.BlockLog == 0 {
+			sel = s.maintClassSplit(st, usages, held, ep, rep)
 		}
 	}
 	rep.CandidatePacks = len(sel)
@@ -87039,6 +87068,8 @@ const (
 	zeros3MaintenancePath = "/_zeros3/v1/maintenance"
 	// zeros3RepairPath reports (GET) or requests (POST) online repair of sealed packs (section 16k).
 	zeros3RepairPath = "/_zeros3/v1/repair"
+	// zeros3ProtectPath gives the receipt of the protection classes (GET, ?deep=1) or sets one root's class (POST, section 16j5).
+	zeros3ProtectPath = "/_zeros3/v1/protect"
 )
 
 // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
@@ -87881,6 +87912,8 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 		writeSyncJSON(w, http.StatusAccepted, srv.store.maintenanceStatus())
 	case rawPath == zeros3RepairPath && (r.Method == http.MethodGet || r.Method == http.MethodPost):
 		srv.handleRepair(w, r.Method, body)
+	case rawPath == zeros3ProtectPath && (r.Method == http.MethodGet || r.Method == http.MethodPost):
+		srv.handleProtectClasses(w, r, body)
 	case rawPath == zeros3ReachabilityPath && r.Method == http.MethodGet:
 		srv.handleReachabilityQuery(w, r)
 	default:
@@ -190819,6 +190852,12 @@ type protectConfig struct {
 	Set          string `json:"set,omitempty"`   // directory of this store's files in every domain
 	Owner        string `json:"owner,omitempty"` // what OWNER must say in every domain
 	Inode        uint64 `json:"inode,omitempty"` // of this file: a copied store directory has another one
+	// Format 4 (section 16j5): Base is the version the configuration has besides Classes, the protection that roots ask for.
+	Base    int         `json:"base_version,omitempty"`
+	Classes []protClass `json:"classes,omitempty"`
+	// SegmentRows "parity" (DF232): beside the store the generation keeps the parity of the open segments' pieces in rows of
+	// protRowK, not a copy (section 16j3). Builds before DF232 ignore it and copy them.
+	SegmentRows string `json:"segment_rows,omitempty"`
 }
 
 type protDomainConf struct {
@@ -190866,33 +190905,47 @@ func (c *protectConfig) tolerates(g protGeom) int {
 func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
 
 // generations reports that metadata is kept as well as packs.
-func (c *protectConfig) generations() bool { return c.FormatVersion >= 2 }
+func (c *protectConfig) generations() bool { return c.mode() >= 2 }
+
+// mode is the version without classes: 1 packs only, 2 generations in domains, 3 a generation beside the store.
+func (c *protectConfig) mode() int {
+	if c.FormatVersion == protClassVersion {
+		return c.Base
+	}
+	return c.FormatVersion
+}
 
 // metaGeom is the shape of a metadata pack's set. Beside the store it is one copy: the live files are the other.
 func (c *protectConfig) metaGeom(size int64) protGeom {
 	if c.local() {
 		return protGeom{k: 1, slice: c.Slice, size: size}
 	}
-	return c.geom(size)
+	return c.geomFor(size, c.strongest()) // a root's metadata survives what its packs survive
 }
 
 func (c *protectConfig) validate() error {
-	if c.FormatVersion < 1 || c.FormatVersion > 3 {
+	if c.FormatVersion < 1 || c.FormatVersion > protClassVersion || c.mode() < 1 || c.mode() > 3 {
 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
+	}
+	if c.SegmentRows != "" && (c.SegmentRows != protSegmentParity || !c.local()) {
+		return errors.New("protect: segment_rows is \"parity\", and only beside the store")
+	}
+	if (c.FormatVersion == protClassVersion) != (len(c.Classes) > 0) {
+		return errors.New("protect: version 4 is a configuration with classes, and only it has them")
 	}
 	if !(protGeom{k: c.K, m: c.M, slice: c.Slice, size: 1 << 20}).valid() || c.Column < protPage {
 		return fmt.Errorf("protect: geometry k=%d m=%d slice=%d column=%d is out of range (k 1..%d, m 0..%d)", c.K, c.M, c.Slice, c.Column, protMaxData, protMaxParity)
 	}
 	if c.local() {
-		if c.FormatVersion == 2 || c.FormatVersion == 3 && len(c.Set) != 32 {
+		if c.mode() == 2 || c.mode() == 3 && len(c.Set) != 32 {
 			return errors.New("protect: the configuration is neither for packs alone nor for a generation beside the store")
 		}
 		if c.M < 1 {
 			return errors.New("protect: local sets need at least one parity column")
 		}
-		return nil
+		return c.validateClasses()
 	}
-	if c.FormatVersion == 3 {
+	if c.mode() == 3 {
 		return errors.New("protect: a generation beside the store and domains exclude each other")
 	}
 	if len(c.Domains) < c.K+c.M {
@@ -190914,17 +190967,25 @@ func (c *protectConfig) validate() error {
 	if len(c.Set) != 32 || len(c.Owner) != 32 {
 		return errors.New("protect: the configuration lacks its owner")
 	}
-	return nil
+	return c.validateClasses()
 }
 
-// geom is the shape of a new set for a pack of size bytes: the k with the least allocated bytes, the smaller of
-// equals. In local mode either every column is at least Column long, or k <= m and the parity alone gives the pack.
-func (c *protectConfig) geom(size int64) protGeom {
+// geom is the shape of a new set for a pack of size bytes that no class asks more or less of.
+func (c *protectConfig) geom(size int64) protGeom { return c.geomFor(size, c.base()) }
+
+// geomFor is the shape of a new set for a pack of size bytes with n.m parity columns: the k with the least allocated bytes,
+// the smaller of equals. In local mode either every column is at least Column long, or k <= m and the parity alone gives the
+// pack, which n.whole asks for. In domains k+m columns need as many domains.
+func (c *protectConfig) geomFor(size int64, n protNeed) protGeom {
 	limit := c.K
 	if c.local() {
-		limit = min(c.K, max(c.M, int(min(size/c.Column, protMaxData))))
+		if limit = min(c.K, max(n.m, int(min(size/c.Column, protMaxData)))); n.whole {
+			limit = min(limit, n.m)
+		}
+	} else {
+		limit = min(limit, len(c.Domains)-n.m)
 	}
-	best := protGeom{k: 1, m: c.M, slice: c.Slice, size: size}
+	best := protGeom{k: 1, m: n.m, slice: c.Slice, size: size}
 	for k := 2; k <= limit; k++ {
 		g := best
 		if g.k = k; g.allocated(c.local()) < best.allocated(c.local()) {
@@ -190983,6 +191044,9 @@ type protInitOptions struct {
 	Domains      []string
 	Adopt        bool // take existing sets over from the directory that owns them
 	SharedDevice bool
+	// SegmentCopies keeps a copy of the open segments in the generation beside the store, as before DF232, instead of the parity of
+	// their pieces: the loss of the whole file is then covered too, for its whole size again.
+	SegmentCopies bool
 }
 
 // protectInit writes PROTECT.json, and in domain mode each domain's identity and this store's ownership. It needs the
@@ -190996,6 +191060,9 @@ func protectInit(root string, o protInitOptions) error {
 		return err
 	}
 	c := protectConfig{FormatVersion: 3, K: o.K, M: o.M, Slice: protDefaultSlice, Column: protDefaultColumn, SharedDevice: o.SharedDevice}
+	if !o.SegmentCopies && len(o.Domains) == 0 {
+		c.SegmentRows = protSegmentParity
+	}
 	n := len(o.Domains)
 	if c.M < 0 {
 		c.M = 2
@@ -191064,6 +191131,9 @@ func protectInit(root string, o protInitOptions) error {
 			return fmt.Errorf("protect: %s on a device already used by the store or another domain: its failure would take both (-allow-shared-device accepts that)", strings.Join(shared, ", "))
 		}
 	}
+	if old != nil && len(old.Classes) > 0 { // the roots ask for the same, in the new places too
+		c.Base, c.FormatVersion, c.Classes = c.FormatVersion, protClassVersion, old.Classes
+	}
 	if err := c.validate(); err != nil {
 		return err
 	}
@@ -191088,6 +191158,23 @@ func protectInit(root string, o protInitOptions) error {
 			return err
 		}
 	}
+	if err := writeProtConfig(root, &c); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Join(root, protLocalDir, "tmp"), 0o755); err != nil {
+		return err
+	}
+	if err := refreshFormatTwin(root); err != nil {
+		return err
+	}
+	if n > 0 { // the generation beside the store would never be renewed
+		return os.RemoveAll(filepath.Join(root, protLocalDir, protMetaDir))
+	}
+	return nil
+}
+
+// writeProtConfig replaces PROTECT.json by c, which records the new file's inode.
+func writeProtConfig(root string, c *protectConfig) error {
 	tmp, err := os.CreateTemp(filepath.Join(root, "tmp"), "zs3-*.tmp")
 	if err != nil {
 		return err
@@ -191110,16 +191197,7 @@ func protectInit(root string, o protInitOptions) error {
 	if err := os.Rename(tmp.Name(), filepath.Join(root, protConfigName)); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(root, protLocalDir, "tmp"), 0o755); err != nil {
-		return err
-	}
-	if err := errors.Join(syncDir(root), refreshFormatTwin(root)); err != nil {
-		return err
-	}
-	if n > 0 { // the generation beside the store would never be renewed
-		return os.RemoveAll(filepath.Join(root, protLocalDir, protMetaDir))
-	}
-	return nil
+	return syncDir(root)
 }
 
 // protDomainID reads the identity of a domain, creating it (create != "") where there is none.
@@ -192022,24 +192100,36 @@ func protRecords(ps *protSet, p *protPlaces) ([][32]byte, int64, error) {
 // ---- sync ------------------------------------------------------------------------------------------------------------
 
 type protSyncReport struct {
-	Encoded        protEncodeStats `json:"encoded"`
-	Covered        int             `json:"covered_packs"`
-	Degraded       int             `json:"degraded_packs"` // a set exists but lacks columns
-	Uncovered      int             `json:"uncovered_packs"`
-	UncoveredBytes int64           `json:"uncovered_bytes"`
-	SpaceDeferred  int             `json:"space_deferred,omitempty"` // of those, at the store's free-space floor or after a full domain
-	RemotePacks    int             `json:"remote_packs"`
-	Retired        int             `json:"retired_sets"`
-	RetiredBytes   int64           `json:"retired_bytes"`
-	Kept           int             `json:"sets_of_absent_packs_kept"`
-	MovedBytes     int64           `json:"moved_bytes,omitempty"`                   // columns copied to another group of domains
-	Pinned         int             `json:"sets_pinned_by_the_generation,omitempty"` // kept for the newest metadata generation
-	Meta           *protMetaReport `json:"metadata,omitempty"`                      // section 16j2
-	Mended         *mendReport     `json:"metadata_mended,omitempty"`               // section 16j3: damage met while reading for it
-	Missing        []string        `json:"missing_domains,omitempty"`
-	Bad            []string        `json:"bad,omitempty"`
-	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
-	Micros         int64           `json:"us"`
+	Encoded        protEncodeStats  `json:"encoded"`
+	Covered        int              `json:"covered_packs"`
+	Degraded       int              `json:"degraded_packs"` // a set exists but lacks columns
+	Uncovered      int              `json:"uncovered_packs"`
+	UncoveredBytes int64            `json:"uncovered_bytes"`
+	SpaceDeferred  int              `json:"space_deferred,omitempty"` // of those, at the store's free-space floor or after a full domain
+	RemotePacks    int              `json:"remote_packs"`
+	Retired        int              `json:"retired_sets"`
+	RetiredBytes   int64            `json:"retired_bytes"`
+	Kept           int              `json:"sets_of_absent_packs_kept"`
+	MovedBytes     int64            `json:"moved_bytes,omitempty"`                   // columns copied to another group of domains
+	Pinned         int              `json:"sets_pinned_by_the_generation,omitempty"` // kept for the newest metadata generation
+	Meta           *protMetaReport  `json:"metadata,omitempty"`                      // section 16j2
+	Mended         *mendReport      `json:"metadata_mended,omitempty"`               // section 16j3: damage met while reading for it
+	Missing        []string         `json:"missing_domains,omitempty"`
+	Bad            []string         `json:"bad,omitempty"`
+	More           bool             `json:"more,omitempty"`    // the pass budget ran out: the next pass goes on
+	Classes        *protClassReport `json:"classes,omitempty"` // section 16j5
+	Micros         int64            `json:"us"`
+}
+
+// protClassReport is what the classes did to a pass (section 16j5).
+type protClassReport struct {
+	Complete bool   `json:"complete"`
+	Issue    string `json:"issue,omitempty"`
+	Above    int    `json:"packs_above_base"`
+	Below    int    `json:"packs_below_base"`
+	Unneeded int    `json:"packs_without_need,omitempty"` // locally m = 0: no set
+	Shared   int    `json:"shared_packs"`
+	Micros   int64  `json:"us"`
 }
 
 // protectSync gives every local pack its set, at most maxBytes of packs (0: no limit), and drops the sets of packs
@@ -192072,6 +192162,29 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 	if err != nil {
 		return rep, err
 	}
+	// Section 16j5: the classes of the roots shape each pack's set. Without a complete assignment nothing is lowered: a pack keeps
+	// a set that gives at least the base.
+	var cls *protClasses
+	if len(cfg.Classes) > 0 {
+		rep.Classes = &protClassReport{}
+		if cls, err = s.protClassify(cfg); err != nil {
+			rep.Classes.Issue = err.Error()
+		} else {
+			rep.Classes.Complete, rep.Classes.Issue, rep.Classes.Micros = cls.complete, cls.why, cls.micros
+		}
+	}
+	lowers := cls != nil && cls.complete
+	shapeOf := func(id string, size int64) protGeom {
+		g := cfg.geomFor(size, cls.need(cfg, id))
+		if len(cfg.Classes) > 0 && !lowers {
+			for _, ps := range sets[id] {
+				if h := (protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}); h.valid() && ps.m >= g.m && ps.complete(h, p, cfg.local()) && (g.m == 0 || ps.m > 0) {
+					return h
+				}
+			}
+		}
+		return g
+	}
 	type todo struct {
 		path, id string
 		g        protGeom
@@ -192092,8 +192205,24 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			continue
 		}
 		present[id] = true
-		q := todo{path: f.path, id: id, g: cfg.geom(fi.Size())}
+		q := todo{path: f.path, id: id, g: shapeOf(id, fi.Size())}
 		shape[id] = q.g
+		if rep.Classes != nil {
+			switch n := cls.need(cfg, id); {
+			case n.m > cfg.M || n.whole:
+				rep.Classes.Above++
+			case n.m < cfg.M:
+				rep.Classes.Below++
+			}
+			if cls != nil && cls.shared[id] {
+				rep.Classes.Shared++
+			}
+		}
+		if cfg.local() && q.g.m == 0 { // no root that reaches it asks for a set
+			rep.Classes.Unneeded++
+			covered[id] = true
+			continue
+		}
 		for _, ps := range sets[id] {
 			if ps.is(q.g) {
 				q.set = ps
@@ -192221,7 +192350,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 				if present[id] || full != nil || rep.More {
 					continue
 				}
-				g := cfg.geom(allocatedSize(f.path))
+				g := shapeOf(id, allocatedSize(f.path))
 				if maxBytes > 0 && rep.Encoded.PackBytes+g.size > maxBytes && rep.Encoded.PackBytes > 0 {
 					rep.More = true
 					continue
@@ -192252,6 +192381,11 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 	rep.Covered = len(covered)
 	if err := syncTouched(); err != nil {
 		return rep, err
+	}
+	if cls != nil {
+		if err := writeProtClassRecord(s.root, cls); err != nil {
+			rep.Bad = append(rep.Bad, "classes: "+err.Error())
+		}
 	}
 	fireTestHook("protect-synced")
 	if len(p.missing) > 0 {
@@ -193070,6 +193204,11 @@ type protStatus struct {
 	MissingDomains []string `json:"missing_domains,omitempty"`
 	SharedDevice   []string `json:"domains_on_a_shared_device,omitempty"`
 	Owner          bool     `json:"owner"`
+
+	// Classes (section 16j5); a pack counts as covered by a set of the need the last pass assigned it (assigned_at).
+	Classes    []protClass `json:"classes,omitempty"`
+	AssignedAt string      `json:"assigned_at,omitempty"`
+	Unneeded   int         `json:"packs_without_need,omitempty"`
 }
 
 func protectStatus(root string) (st protStatus, err error) {
@@ -193116,7 +193255,7 @@ func protectStatus(root string) (st protStatus, err error) {
 		if st.SharedDevice, err = protSharedDevices(paths); err != nil {
 			return st, err
 		}
-		if cfg.FormatVersion >= 2 {
+		if cfg.generations() {
 			if st.Metadata, err = protectMetaStatus(root, p); err != nil {
 				return st, err
 			}
@@ -193157,6 +193296,18 @@ func protectStatus(root string) (st protStatus, err error) {
 	}
 	st.Geometries, st.Outside = map[string]int{}, map[string]int64{}
 	present := map[string]bool{}
+	needOf := func(string) protNeed { return cfg.base() }
+	if st.Classes = cfg.Classes; len(cfg.Classes) > 0 {
+		if rec := readProtClassRecord(root); rec != nil && rec.Complete {
+			st.AssignedAt = rec.At
+			needOf = func(id string) protNeed {
+				if m, ok := rec.Packs[id]; ok {
+					return protNeed{m, slices.Contains(rec.Whole, id)}
+				}
+				return cfg.base()
+			}
+		}
+	}
 	for _, f := range files {
 		id := strings.TrimSuffix(f.name, packFileSuffix)
 		if b := remoteBodyAt(f.path); b != nil {
@@ -193171,10 +193322,16 @@ func protectStatus(root string) (st protStatus, err error) {
 		present[id] = true
 		st.Packs++
 		st.PackBytes += size
-		covered := false
+		covered, need := false, needOf(id)
+		if need.m == 0 && cfg.local() {
+			st.Unneeded++
+			st.Covered++
+			st.CoveredBytes += size
+			continue
+		}
 		for _, ps := range sets[id] {
 			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
-			if g.valid() && ps.m >= cfg.M && ps.complete(g, p, cfg.local()) {
+			if g.valid() && need.meets(g, cfg.local()) && ps.complete(g, p, cfg.local()) {
 				covered = true
 				if declared && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
 					st.Crowded++
@@ -193227,8 +193384,8 @@ func protectStatus(root string) (st protStatus, err error) {
 // ---- CLI -------------------------------------------------------------------------------------------------------------
 
 func runProtect(args []string) {
-	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair", "restore"}, args[0]) {
-		log.Fatal("zeros3: protect requires init, sync, status, check, repair or restore")
+	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair", "restore", "class", "commitments"}, args[0]) {
+		log.Fatal("zeros3: protect requires init, sync, status, check, repair, restore, class or commitments")
 	}
 	if args[0] == "restore" {
 		runProtectRestore(args[1:])
@@ -193240,9 +193397,14 @@ func runProtect(args []string) {
 	m := flags.Int("m", -1, "init: parity columns per pack, the losses survived (-1: 2; 1 with two or three domains, 0 with one)")
 	adopt := flags.Bool("adopt", false, "init: take the sets over from the store directory that owned them")
 	shared := flags.Bool("allow-shared-device", false, "init: accept domains on one device (tests, or devices the kernel does not tell apart)")
+	segCopies := flags.Bool("segment-copies", false, "init: beside the store, keep a copy of the open segments (also their loss is covered) instead of the parity of their pieces (damage to any m pieces of 16)")
 	var domains, packs packIDList
 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: beside the store). repair: the store's domains, if PROTECT.json is lost")
 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
+	classRoot := flags.String("root", "", "class: the root, as bucket:NAME, volume:ID or tree:ID; -m gives its parity columns")
+	whole := flags.Bool("whole", false, "class: beside the store, k <= m: the parity alone gives each of its packs back")
+	remove := flags.Bool("remove", false, "class: take the root's class away")
+	deep := flags.Bool("deep", false, "commitments: read and prove every set and pack the classes rely on")
 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
 	flags.Parse(args[1:])
 	if *root == "" || flags.NArg() != 0 {
@@ -193299,8 +193461,25 @@ func runProtect(args []string) {
 	fail(err)
 	defer lock.release()
 	switch args[0] {
+	case "class":
+		if *m < 0 && !*remove {
+			log.Fatal("zeros3: protect class requires -root and -m (or -remove)")
+		}
+		cfg, err := protectSetClass(*root, protClass{Root: *classRoot, M: max(0, *m), Whole: *whole}, *remove)
+		fail(err)
+		print(map[string]any{"format_version": cfg.FormatVersion, "base_m": cfg.M, "classes": cfg.Classes})
+	case "commitments":
+		s, err := OpenStore(*root)
+		fail(err)
+		r, err := s.protectCommitments(ctx, *deep)
+		fail(errors.Join(err, s.Close()))
+		print(r)
+		if !r.Complete || slices.ContainsFunc(r.Roots, func(rs ProtectRootState) bool { return !rs.Met }) {
+			lock.release()
+			os.Exit(1)
+		}
 	case "init":
-		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared}))
+		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared, SegmentCopies: *segCopies}))
 		st, err := protectStatus(*root)
 		fail(err)
 		print(st)
@@ -193367,16 +193546,23 @@ func runProtect(args []string) {
 // =============================================================================
 
 const (
-	protMetaDir      = "meta"
-	protGenPrefix    = "gen-"
-	protGenExt       = ".zpg"
-	protGenVersion   = 1
-	protTableMagic   = "ZPT1"
-	protMetaPiece    = 64 << 10
-	protTableRows    = 2048 // most rows of one table entry; a longer file goes on in the next
-	protTableMax     = 192 << 10
-	protGenRootMax   = 64 << 20
-	protMetaAttempts = 5
+	protMetaDir    = "meta"
+	protGenPrefix  = "gen-"
+	protGenExt     = ".zpg"
+	protGenVersion = 1
+	// protGenVersionParity has parity rows (section 16j3): builds before DF232 refuse such a root and keep their own generation.
+	protGenVersionParity = 2
+	// protPackLive marks a row whose bytes are the live file's, where the generation keeps parity rather than a copy.
+	protPackLive = math.MaxUint64
+	protRowK     = protMaxData // pieces of one parity row
+
+	protSegmentParity = "parity"
+	protTableMagic    = "ZPT1"
+	protMetaPiece     = 64 << 10
+	protTableRows     = 2048 // most rows of one table entry; a longer file goes on in the next
+	protTableMax      = 192 << 10
+	protGenRootMax    = 64 << 20
+	protMetaAttempts  = 5
 
 	hookProtMetaOpened    = "protect-meta-opened" // a volume's or tree's newest files are open, not yet read
 	hookProtMetaCut       = "protect-meta-cut"    // the journal's and the segments' ends are taken
@@ -193466,7 +193652,9 @@ func (e *protMetaEnt) same(o *protMetaEnt) bool {
 
 // sameRows compares content alone.
 func (e *protMetaEnt) sameRows(o *protMetaEnt) bool {
-	return e.size == o.size && slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool { return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) })
+	return e.size == o.size && slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool {
+		return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) && (a.pack == protPackLive) == (b.pack == protPackLive)
+	})
 }
 
 // encodeProtTable writes entries (sorted by path) as pieces. A piece ends after an entry its path's hash picks, so
@@ -193652,11 +193840,27 @@ type protGeneration struct {
 	Kinds      map[string]protKindCount `json:"covered"`
 	StorePacks protKindCount            `json:"store_packs"`
 	LeftOut    map[string]string        `json:"left_out,omitempty"` // present in the store and not carried, with the reason
-	Sum        string                   `json:"sha256"`
+	// Parity (version 2, beside the store): the files whose rows are the live file's own bytes, with the parity of their pieces.
+	Parity []protGenParity `json:"parity,omitempty"`
+	Sum    string          `json:"sha256"`
+}
+
+// protGenParity is the parity of a file's pieces in rows of K: group g is pieces g*K up to (g+1)*K, and its M parity pieces are
+// over them as they were, each zero-padded to protMetaPiece (section 16j3, parity rows).
+type protGenParity struct {
+	Path   string               `json:"path"`
+	K      int                  `json:"k"`
+	M      int                  `json:"m"`
+	Groups []protGenParityGroup `json:"groups"`
+}
+
+type protGenParityGroup struct {
+	G      int            `json:"g"`
+	Pieces []protGenPiece `json:"pieces"`
 }
 
 func (g *protGeneration) validate() error {
-	if g.Version != protGenVersion {
+	if g.Version != protGenVersion && g.Version != protGenVersionParity || (g.Version == protGenVersionParity) != (len(g.Parity) > 0) {
 		return fmt.Errorf("protect: generation version %d is not supported", g.Version)
 	}
 	if g.StoreID == "" || !isLowerHex(g.Set, 32) || g.Seq == 0 || len(g.Table) == 0 || g.JournalEnd < 0 {
@@ -193672,6 +193876,16 @@ func (g *protGeneration) validate() error {
 	for _, t := range g.Table {
 		if !seen[t.Pack] || !isLowerHex(t.Sum, 64) {
 			return errors.New("protect: invalid table piece in a generation root")
+		}
+	}
+	for _, p := range g.Parity {
+		if p.K < 1 || p.K > protMaxData || p.M < 1 || p.M > protMaxParity || !filepath.IsLocal(p.Path) {
+			return errors.New("protect: invalid parity in a generation root")
+		}
+		for _, gr := range p.Groups {
+			if gr.G < 0 || len(gr.Pieces) != p.M || slices.ContainsFunc(gr.Pieces, func(t protGenPiece) bool { return !seen[t.Pack] || !isLowerHex(t.Sum, 64) || t.Bytes != protMetaPiece }) {
+				return errors.New("protect: invalid parity group in a generation root")
+			}
 		}
 	}
 	return nil
@@ -193953,6 +194167,7 @@ type protPieces struct {
 	buf   []byte
 	dirty map[int]bool
 	room  int64 // staging bytes the free-space floor has allowed
+	live  int64 // read names the live file's bytes below this offset instead of copying them (parity rows)
 }
 
 const protMetaRoom = 16 << 20
@@ -194055,6 +194270,10 @@ func (w *protPieces) read(e *protMetaEnt, src *os.File, from, size int64, h hash
 		if h != nil {
 			h.Write(b)
 		}
+		if off <= w.live {
+			e.rows = append(e.rows, protMetaRow{n: int64(len(b)), pack: protPackLive, sum: sha256.Sum256(b)})
+			continue
+		}
 		r, err := w.put(b)
 		if err != nil {
 			return err
@@ -194072,12 +194291,14 @@ var errProtMetaMoved = errors.New("protect: the store's files changed while they
 
 type protCapture struct {
 	*protPieces
-	ctx     context.Context
-	root    string
-	old     map[string]*protMetaEnt
-	ents    []protMetaEnt
-	leftOut map[string]string
-	started time.Time
+	ctx       context.Context
+	root      string
+	old       map[string]*protMetaEnt
+	ents      []protMetaEnt
+	leftOut   map[string]string
+	started   time.Time
+	oldParity map[string]protGenParity
+	parity    map[string]protGenParity
 }
 
 func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
@@ -194095,7 +194316,7 @@ func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
 // reusable reports that the old entry's pieces are all in packs that are kept.
 func (c *protCapture) reusable(rows []protMetaRow) bool {
 	for i := range rows {
-		if rows[i].pack != 0 {
+		if rows[i].pack != 0 && rows[i].pack != protPackLive {
 			if n, ok := c.have[rows[i].sum]; !ok || n != rows[i].pack {
 				return false
 			}
@@ -194176,22 +194397,146 @@ func (c *protCapture) prefix(rel string, f *os.File, size int64, grows bool) err
 	e := protStatEnt(rel, fi)
 	e.size, e.ctime = size, 0
 	from := int64(0)
+	// Parity rows: the rows of protRowK whole pieces are named by their parity, the last row that is not whole yet by a copy, which the
+	// next capture names again where it did not change.
+	live, until := c.liveRows(rel), int64(0)
+	if live {
+		until = size / (protRowK * protMetaPiece) * (protRowK * protMetaPiece)
+	}
 	if o := c.old[rel]; grows && o != nil && o.ino == e.ino && o.size <= size {
 		n := 0
 		for n < len(o.rows) && (from+o.rows[n].n)%protMetaPiece == 0 {
 			from += o.rows[n].n
 			n++
 		}
-		if c.reusable(o.rows[:n]) {
-			e.rows = slices.Clone(o.rows[:n])
+		rows, at, ok := slices.Clone(o.rows[:n]), int64(0), true
+		for i := range rows {
+			r := &rows[i]
+			switch {
+			case r.pack == 0:
+			case at+r.n <= until:
+				r.pack = protPackLive // named by its row's parity now
+			case r.pack == protPackLive:
+				ok = false // a row that was whole is not now: another file
+			default:
+				p, have := c.have[r.sum]
+				ok = ok && have && p == r.pack
+			}
+			at += r.n
+		}
+		if ok {
+			e.rows = rows
 		} else {
 			from = 0
 		}
 	}
-	if err := c.read(&e, f, from, size, nil); err != nil {
+	c.live = until
+	err = c.read(&e, f, from, size, nil)
+	c.live = 0
+	if err != nil {
 		return fmt.Errorf("protect: reading %s: %w", rel, err)
 	}
+	if until > 0 {
+		if err := c.makeParity(rel, f, &e, until); err != nil {
+			return err
+		}
+	}
 	c.ents = append(c.ents, e)
+	return nil
+}
+
+// liveRows: beside the store an open segment is the other copy of itself. A generation keeps the parity of its whole rows of protRowK
+// pieces, which mends damage to any M pieces of each, and a copy of the row after them; not the loss of the file (section 16j3,
+// parity rows; DF232).
+func (c *protCapture) liveRows(rel string) bool {
+	_, _, seg := parseSegName(filepath.Base(rel))
+	return seg && c.cfg.local() && c.cfg.SegmentRows == protSegmentParity && strings.HasPrefix(rel, segDirName+"/") && strings.Count(rel, "/") == 1 && c.cfg.M > 0
+}
+
+// protRowPiece is one piece of a file as its rows say: holes read as zeros.
+type protRowPiece struct {
+	start, n int64
+	sum      [32]byte
+	hole     bool
+}
+
+// protRowPieces cuts the rows of e into its pieces: every row with bytes is one, a hole may span several.
+func protRowPieces(e *protMetaEnt) (out []protRowPiece) {
+	off := int64(0)
+	for _, r := range e.rows {
+		if r.pack == 0 {
+			for at := off; at < off+r.n; at = (at/protMetaPiece + 1) * protMetaPiece {
+				out = append(out, protRowPiece{start: at, n: min(off+r.n, (at/protMetaPiece+1)*protMetaPiece) - at, hole: true})
+			}
+		} else {
+			out = append(out, protRowPiece{start: off, n: r.n, sum: r.sum})
+		}
+		off += r.n
+	}
+	return out
+}
+
+// makeParity writes the parity of e's pieces, the rows the previous generation already had kept as they are. A piece read again
+// must still be what its row says.
+func (c *protCapture) makeParity(rel string, f *os.File, e *protMetaEnt, until int64) error {
+	pieces := protRowPieces(e)[:until/protMetaPiece]
+	par := protGenParity{Path: rel, K: protRowK, M: c.cfg.M}
+	old := map[int]protGenParityGroup{}
+	var was []protRowPiece
+	if o, ok := c.oldParity[rel]; ok && o.K == par.K && o.M == par.M && c.old[rel] != nil && c.old[rel].ino == e.ino {
+		for _, g := range o.Groups {
+			old[g.G] = g
+		}
+		was = protRowPieces(c.old[rel])
+	}
+	for g := 0; g*par.K < len(pieces); g++ {
+		lo, hi := g*par.K, min(len(pieces), (g+1)*par.K)
+		members := pieces[lo:hi]
+		if !slices.ContainsFunc(members, func(p protRowPiece) bool { return !p.hole }) {
+			continue // zeros: nothing to keep
+		}
+		if og, ok := old[g]; ok && len(was) >= hi && slices.Equal(was[lo:hi], members) &&
+			!slices.ContainsFunc(og.Pieces, func(t protGenPiece) bool {
+				sum, err := decodeHexSHA256(t.Sum)
+				n, have := c.have[sum]
+				return err != nil || !have || n != t.Pack
+			}) {
+			par.Groups = append(par.Groups, og)
+			continue
+		}
+		kg := len(members)
+		acc := make([][]byte, par.M)
+		for i := range acc {
+			acc[i] = make([]byte, protMetaPiece)
+		}
+		for j, p := range members {
+			if p.hole {
+				continue
+			}
+			b := c.buf[:p.n]
+			if _, err := f.ReadAt(b, p.start); err != nil {
+				return fmt.Errorf("protect: reading %s: %w", rel, err)
+			}
+			if sha256.Sum256(b) != p.sum {
+				return fmt.Errorf("%w: %s changed under its cut", errProtMetaDamaged, rel)
+			}
+			for i := range acc {
+				protMulAdd(acc[i], b, protCoef(kg, kg+i, j))
+			}
+		}
+		gr := protGenParityGroup{G: g}
+		for i := range acc {
+			r, err := c.put(acc[i])
+			if err != nil {
+				return err
+			}
+			gr.Pieces = append(gr.Pieces, protGenPiece{hex.EncodeToString(r.sum[:]), r.n, r.pack})
+		}
+		par.Groups = append(par.Groups, gr)
+	}
+	if len(par.Groups) > 0 {
+		c.parity[rel] = par
+	}
 	return nil
 }
 
@@ -194714,7 +195059,8 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 			w.b.Abort()
 		}
 	}()
-	c := &protCapture{protPieces: w, ctx: ctx, root: s.root, old: map[string]*protMetaEnt{}, leftOut: map[string]string{}, started: start}
+	c := &protCapture{protPieces: w, ctx: ctx, root: s.root, old: map[string]*protMetaEnt{}, leftOut: map[string]string{}, started: start,
+		oldParity: map[string]protGenParity{}, parity: map[string]protGenParity{}}
 	if gens.newest != nil {
 		w.next = gens.newest.NextPack
 	}
@@ -194730,6 +195076,16 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 		for _, t := range base.Table {
 			if sum, err := decodeHexSHA256(t.Sum); err == nil && keep[t.Pack] {
 				w.have[sum] = t.Pack
+			}
+		}
+		for _, p := range base.Parity {
+			c.oldParity[p.Path] = p
+			for _, g := range p.Groups {
+				for _, t := range g.Pieces {
+					if sum, err := decodeHexSHA256(t.Sum); err == nil && keep[t.Pack] {
+						w.have[sum] = t.Pack
+					}
+				}
 			}
 		}
 	}
@@ -194751,6 +195107,9 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 	}
 	gen := &protGeneration{Version: protGenVersion, StoreID: s.formatSnapshot().StoreID, Set: cfg.Set, Seq: 1, Created: start.UTC().Format(time.RFC3339Nano),
 		K: cfg.K, M: cfg.M, JournalEnd: cut.end, JournalSeq: cut.seq, Kinds: map[string]protKindCount{}, LeftOut: c.leftOut}
+	for _, path := range slices.Sorted(maps.Keys(c.parity)) {
+		gen.Parity, gen.Version = append(gen.Parity, c.parity[path]), protGenVersionParity
+	}
 	for seq := range gens.seqs {
 		gen.Seq = max(gen.Seq, seq+1)
 	}
@@ -194837,6 +195196,16 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 	}
 	for _, t := range gen.Table {
 		live[t.Pack] += t.Bytes
+	}
+	for _, p := range gen.Parity {
+		for _, g := range p.Groups {
+			for _, t := range g.Pieces {
+				if sum, err := decodeHexSHA256(t.Sum); err == nil && !counted[sum] {
+					counted[sum] = true
+					live[t.Pack] += t.Bytes
+				}
+			}
+		}
 	}
 	gen.Packs, gen.NextPack = w.packs, w.next
 	if base != nil {
@@ -195584,6 +195953,73 @@ type mendSource struct {
 	r    *protPieceReader
 }
 
+var errMendLiveGone = errors.New("the generation holds the parity of this file's pieces, not a copy, and the file is gone")
+
+// live gives back the piece of e at start, a row of the live file f: from the other pieces of its parity row, as far as they are still what
+// the generation says, and the parity the generation keeps. Any M pieces of a row may be lost.
+func (src *mendSource) live(e *protMetaEnt, start int64, f io.ReaderAt) ([]byte, error) {
+	if f == nil {
+		return nil, errMendLiveGone
+	}
+	i := slices.IndexFunc(src.g.Parity, func(p protGenParity) bool { return p.Path == e.path })
+	if i < 0 {
+		return nil, fmt.Errorf("%w: a live row has no parity", errProtTable)
+	}
+	par := &src.g.Parity[i]
+	pieces := protRowPieces(e)
+	at := slices.IndexFunc(pieces, func(p protRowPiece) bool { return p.start == start && !p.hole })
+	if at < 0 {
+		return nil, fmt.Errorf("%w: no piece starts there", errProtTable)
+	}
+	g := at / par.K
+	lo, hi := g*par.K, min(len(pieces), (g+1)*par.K)
+	gi := slices.IndexFunc(par.Groups, func(x protGenParityGroup) bool { return x.G == g })
+	if gi < 0 {
+		return nil, fmt.Errorf("%w: a row of pieces has no parity", errProtTable)
+	}
+	kg := hi - lo
+	cols := map[int][]byte{}
+	for j, p := range pieces[lo:hi] {
+		b := make([]byte, protMetaPiece)
+		if p.hole {
+			cols[j] = b
+			continue
+		}
+		if n, err := f.ReadAt(b[:p.n], p.start); n == int(p.n) && (err == nil || err == io.EOF) && sha256.Sum256(b[:p.n]) == p.sum {
+			cols[j] = b
+		}
+	}
+	want := pieces[at]
+	if b, ok := cols[at-lo]; ok {
+		return b[:want.n], nil
+	}
+	for i, t := range par.Groups[gi].Pieces {
+		sum, err := decodeHexSHA256(t.Sum)
+		if err != nil {
+			continue
+		}
+		if b, err := src.r.piece(t.Pack, sum); err == nil && len(b) == protMetaPiece {
+			cols[kg+i] = b
+		}
+	}
+	if len(cols) < kg {
+		return nil, fmt.Errorf("%d of the %d pieces of its row and their parity are left: too few", len(cols), kg+par.M)
+	}
+	use := slices.Sorted(maps.Keys(cols))[:kg]
+	inv, err := protDecoder(kg, use)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]byte, protMetaPiece)
+	for t, c := range use {
+		protMulAdd(out, cols[c], inv[at-lo][t])
+	}
+	if sha256.Sum256(out[:want.n]) != want.sum {
+		return nil, errors.New("the piece given back from its row's parity is not the one the generation names")
+	}
+	return out[:want.n], nil
+}
+
 // openMendSource reads the newest generation's table in the places of p.
 func openMendSource(p *protPlaces) (*mendSource, error) {
 	mp, err := protMetaPlaces(p, false)
@@ -195666,6 +196102,7 @@ type mendView struct {
 	src   *mendSource
 	last  protMetaRow // the piece in buf
 	buf   []byte
+	ent   *protMetaEnt // the generation's entry, where rows are live
 }
 
 func (v *mendView) piece(p mendPatch) ([]byte, error) {
@@ -195673,7 +196110,18 @@ func (v *mendView) piece(p mendPatch) ([]byte, error) {
 		return make([]byte, p.n), nil
 	}
 	if v.buf == nil || v.last != p.row {
-		b, err := v.src.r.piece(p.row.pack, p.row.sum)
+		var b []byte
+		var err error
+		switch {
+		case p.row.pack != protPackLive:
+			b, err = v.src.r.piece(p.row.pack, p.row.sum)
+		case v.ent == nil:
+			err = fmt.Errorf("%w: a live row outside its file", errProtTable)
+		case v.f == nil:
+			err = errMendLiveGone
+		default:
+			b, err = v.src.live(v.ent, p.off-p.skip, v.f)
+		}
 		if err == nil && int64(len(b)) != p.row.n {
 			err = errProtTable
 		}
@@ -196063,7 +196511,13 @@ func (m *mender) compare(f *os.File, size int64, e *protMetaEnt, from int64) (pa
 			case at == off && n == r.n:
 				same = sha256.Sum256(b) == r.sum
 			default:
-				want, err := m.src.r.piece(r.pack, r.sum)
+				var want []byte
+				var err error
+				if r.pack == protPackLive {
+					want, err = m.src.live(e, off, f)
+				} else {
+					want, err = m.src.r.piece(r.pack, r.sum)
+				}
 				if err != nil || int64(len(want)) != r.n {
 					return nil, cmp.Or(err, errProtTable)
 				}
@@ -196138,7 +196592,7 @@ func (m *mender) file(e *protMetaEnt) error {
 		m.rep.list(&m.rep.Unrepaired, e.path+": it was replaced since the generation")
 		return nil
 	}
-	v := &mendView{f: f, size: e.size, patch: patch, src: m.src}
+	v := &mendView{f: f, size: e.size, patch: patch, src: m.src, ent: e}
 	if grows {
 		v.size = max(size, e.size)
 		if m.opt.live != nil && size < e.size {
@@ -196347,7 +196801,7 @@ func (m *mender) absent(e *protMetaEnt) error {
 	if !put || m.opt.live != nil {
 		return nil
 	}
-	v := &mendView{size: e.size, src: m.src}
+	v := &mendView{size: e.size, src: m.src, ent: e}
 	var err error
 	if v.patch, err = m.compare(nil, 0, e, 0); err != nil {
 		return err
@@ -197411,6 +197865,810 @@ if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
     main(sys.argv[1], sys.argv[2:])
 `
+
+// =============================================================================
+// 16j5. Protection classes: what a root asks of the sets of the packs it reaches (`zeros3 protect class`, DF232)
+//
+// Sets (16j) used one shape for every pack: m parity columns, k by the pack's length. A store holds roots that need
+// different things, and they share packs: a chunk written once serves every root that has it. A class is a root's own
+// promise, kept in PROTECT.json:
+//
+//	{"root": "volume:<id>", "m": 3}            every pack it reaches has a set of at least 3 parity columns
+//	{"root": "bucket:scratch", "m": 0}         what only it reaches needs no set
+//	{"root": "tree:<id>", "m": 2, "whole": true} locally: k <= m, so the parity alone gives the pack back
+//
+// A root is a usage owner (section 16zo): a bucket with its versions, uploads and snapshots, a volume or a file tree with all
+// of their generations. A pack's need is the strongest class among the owners of its live records, by the copy that reads
+// use (as repack counts); an owner without a class, or a record without an owner, asks for the store's m. So a class raises
+// the sets of shared packs for everyone and lowers only what its own root alone holds.
+//
+// When. Every protect pass with classes runs the usage scan (one reachability scan that tells owners apart) and shapes the
+// queue by it: k follows the need as it follows the length (protectConfig.geomFor). A pack whose need changed gets a new set
+// and loses the old one only after the new one is complete, as for any change of shape (16j). A scan that is not complete
+// (damage, too many sets of owners) lowers nothing: a set stronger than the default is then kept beside a new one. A pack
+// published after the scan has the default until the next pass.
+//
+// In domains a set of k+m columns needs as many domains, and the metadata generation (16j2) takes the strongest class of all,
+// since every root's own files are in it. Beside the store the generation is one copy, whatever the classes.
+//
+// What a class promises is the shape of its packs' sets and nothing about devices: the receipt (`protect commitments`) says,
+// per root, how many of its packs have a complete set of its class now (with -deep: every slice of it and the pack read and
+// proven), what of its content is outside packs and whether the newest generation holds it, and what protects its own files.
+// PROTECT.json with classes is version 4 (base_version keeps what it was): older builds refuse it rather than retiring the
+// stronger sets. Removing the last class writes the base version again. protect/CLASSES.json is the last pass's assignment, a
+// record for `protect status`; nothing is decided from it.
+// =============================================================================
+
+const (
+	protClassVersion = 4
+	protClassFile    = "CLASSES.json" // in the protect directory
+	protClassListMax = 64             // packs a receipt names below their class
+)
+
+// protClass is what one root asks for.
+type protClass struct {
+	Root  string `json:"root"` // bucket:NAME, volume:ID or tree:ID
+	M     int    `json:"m"`
+	Whole bool   `json:"whole,omitempty"`
+}
+
+// protNeed is what a pack's set must be: m parity columns, and locally, whole: k <= m.
+type protNeed struct {
+	m     int
+	whole bool
+}
+
+func (n protNeed) join(o protNeed) protNeed { return protNeed{max(n.m, o.m), n.whole || o.whole} }
+
+// meets reports that a set of shape g keeps the promise of n.
+func (n protNeed) meets(g protGeom, local bool) bool {
+	return g.m >= n.m && (!local || !n.whole || g.k <= g.m)
+}
+
+func (c *protectConfig) base() protNeed { return protNeed{m: c.M} }
+
+// strongest is what the strongest class asks, or the base if it asks more.
+func (c *protectConfig) strongest() protNeed {
+	n := c.base()
+	for _, cl := range c.Classes {
+		n = n.join(protNeed{cl.M, cl.Whole})
+	}
+	return n
+}
+
+func (c *protectConfig) classOf(root string) (protClass, bool) {
+	i := slices.IndexFunc(c.Classes, func(cl protClass) bool { return cl.Root == root })
+	if i < 0 {
+		return protClass{Root: root, M: c.M}, false
+	}
+	return c.Classes[i], true
+}
+
+// protClassRoot checks a root's name as a class names it.
+func protClassRoot(root string) error {
+	kind, id, _ := strings.Cut(root, ":")
+	switch kind {
+	case "bucket":
+		if id != "" && len(id) <= 255 && !strings.ContainsAny(id, "/\\\x00") && strings.TrimSpace(id) == id && utf8.ValidString(id) {
+			return nil
+		}
+	case "volume", "tree":
+		if validSnapshotUUID(id) {
+			return nil
+		}
+	}
+	return fmt.Errorf("protect: a class names a root as bucket:NAME, volume:ID or tree:ID, not %q", root)
+}
+
+func (c *protectConfig) validateClasses() error {
+	seen := map[string]bool{}
+	for _, cl := range c.Classes {
+		if err := protClassRoot(cl.Root); err != nil {
+			return err
+		}
+		if seen[cl.Root] {
+			return fmt.Errorf("protect: %s has two classes", cl.Root)
+		}
+		seen[cl.Root] = true
+		switch {
+		case cl.M < 0 || cl.M > protMaxParity:
+			return fmt.Errorf("protect: %s: m must be 0..%d", cl.Root, protMaxParity)
+		case cl.Whole && (cl.M < 1 || !c.local()):
+			return fmt.Errorf("protect: %s: whole is for sets beside the store, with m of at least 1 (in domains every set survives the loss of its pack)", cl.Root)
+		case !c.local() && len(c.Domains) < cl.M+1:
+			return fmt.Errorf("protect: %s: %d parity columns and one of data need %d domains; %d configured", cl.Root, cl.M, cl.M+1, len(c.Domains))
+		case !c.local() && cl.M > 0 && c.tolerates(protGeom{k: min(c.K, len(c.Domains)-cl.M), m: cl.M}) == 0:
+			return fmt.Errorf("protect: %s: the loss of one declared group would take more than %d columns of a set", cl.Root, cl.M)
+		}
+	}
+	return nil
+}
+
+// protectSetClass gives root its class (remove: takes it away) and writes PROTECT.json. The caller holds the store lock.
+// The next protect pass reshapes the sets.
+func protectSetClass(root string, cl protClass, remove bool) (*protectConfig, error) {
+	cfg, err := readProtectConfig(root)
+	if err != nil {
+		return nil, err
+	}
+	if cfg == nil {
+		return nil, errors.New("protect: the store has no " + protConfigName + "; `zeros3 protect init` first")
+	}
+	if err := protClassRoot(cl.Root); err != nil {
+		return nil, err
+	}
+	if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
+		return nil, err
+	} else if !cfg.local() && ino != cfg.Inode {
+		return nil, errProtNotOwner
+	}
+	c := *cfg
+	c.Classes = slices.DeleteFunc(slices.Clone(cfg.Classes), func(o protClass) bool { return o.Root == cl.Root })
+	if !remove {
+		c.Classes = append(c.Classes, cl)
+		slices.SortFunc(c.Classes, func(a, b protClass) int { return cmp.Compare(a.Root, b.Root) })
+	}
+	switch {
+	case len(c.Classes) > 0 && c.FormatVersion != protClassVersion:
+		c.Base, c.FormatVersion = c.FormatVersion, protClassVersion
+	case len(c.Classes) == 0 && c.FormatVersion == protClassVersion:
+		c.FormatVersion, c.Base = c.Base, 0
+	}
+	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if err := writeProtConfig(root, &c); err != nil {
+		return nil, err
+	}
+	return &c, nil
+}
+
+// ---- the assignment ------------------------------------------------------------------------------------------------
+
+// protRootCover is what one owner reaches, as the scan saw it.
+type protRootCover struct {
+	packs map[string]int64 // pack id: live bytes of its records there
+	loose []protLoose      // records outside packs
+	any   bool             // the scan met the owner
+}
+
+// protLoose is a record that is not in a pack: in an open segment (at off, stored bytes) or a file of its own.
+type protLoose struct {
+	sum     [32]byte
+	segment string // the segment's path below the store; "" for a file of its own
+	end     int64  // in the segment: the end of the record's bytes
+	stored  int64
+}
+
+// protClasses is the need of each pack, from one usage scan.
+type protClasses struct {
+	packs    map[string]protNeed           // packs whose live records ask for other than the base
+	shared   map[string]bool               // packs that serve more than one owner
+	byNeed   map[string]map[protNeed]int64 // live stored bytes of each pack by what its records ask for
+	keep     map[string][][32]byte         // of packs to split: the records that ask for the pack's need
+	roots    map[string]*protRootCover
+	complete bool   // every live record was attributed: a pack not in packs asks for the base
+	why      string // what made it incomplete
+	micros   int64
+}
+
+// need is what the pack id asks for. An incomplete scan answers the base.
+func (cl *protClasses) need(cfg *protectConfig, id string) protNeed {
+	if cl != nil && cl.complete {
+		if n, ok := cl.packs[id]; ok {
+			return n
+		}
+	}
+	return cfg.base()
+}
+
+// protClassify attributes every live record to its owners and gives each pack the strongest class among them. The roots of
+// classes get their packs and loose records listed.
+func (s *Store) protClassify(cfg *protectConfig) (*protClasses, error) {
+	start := time.Now()
+	defer s.beginRead()()
+	u := &ownerMarks{inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
+	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+	if err != nil {
+		return nil, err
+	}
+	u.recs.settle(u.sets)
+	u.manSets.settle(u.sets)
+	cl := &protClasses{packs: map[string]protNeed{}, shared: map[string]bool{}, byNeed: map[string]map[protNeed]int64{}, keep: map[string][][32]byte{},
+		roots: map[string]*protRootCover{}, complete: rr.OK() && !u.sets.over}
+	switch {
+	case !rr.OK():
+		cl.why = "the live closure is not whole"
+	case u.sets.over:
+		cl.why = "too many sets of owners"
+	}
+	byOwner := make([]*protRootCover, len(u.owners)) // the owners with a class
+	needOf := make([]protNeed, len(u.owners))
+	for i, name := range u.owners {
+		c, ok := cfg.classOf(name)
+		needOf[i] = protNeed{c.M, c.Whole}
+		if ok {
+			byOwner[i] = &protRootCover{packs: map[string]int64{}, any: true}
+			cl.roots[name] = byOwner[i]
+		}
+	}
+	type setInfo struct {
+		need   protNeed
+		owners []uint32 // with a class
+		many   bool
+		done   bool
+	}
+	sets := make([]setInfo, len(u.sets.nodes))
+	of := func(set uint32) *setInfo {
+		x := &sets[set]
+		if x.done {
+			return x
+		}
+		x.done = true
+		if set == 0 {
+			x.need = cfg.base()
+			return x
+		}
+		first := true
+		for n := set; n != 0; n = u.sets.nodes[n].parent {
+			o := u.sets.nodes[n].owner
+			if first {
+				x.need, first = needOf[o], false
+			} else {
+				x.need, x.many = x.need.join(needOf[o]), true
+			}
+			if byOwner[o] != nil {
+				x.owners = append(x.owners, o)
+			}
+		}
+		return x
+	}
+	st := s.packSnap()
+	visit := func(sum [32]byte, set uint32) {
+		x := of(set)
+		loc, ok := st.lookup(sum)
+		if !ok || int(loc.pack) >= len(st.packs) || st.packs[loc.pack].open {
+			if len(x.owners) == 0 {
+				return
+			}
+			l := protLoose{sum: sum, stored: int64(loc.stored)}
+			if ok {
+				if rel, err := filepath.Rel(s.root, st.packs[loc.pack].path); err == nil {
+					l.segment, l.end = filepath.ToSlash(rel), int64(loc.off)+int64(loc.stored)
+				}
+			} else if n, err := s.casStat(sum); err == nil {
+				l.stored = n
+			}
+			for _, o := range x.owners {
+				byOwner[o].loose = append(byOwner[o].loose, l)
+			}
+			return
+		}
+		id := st.packs[loc.pack].id
+		if cl.byNeed[id] == nil {
+			cl.byNeed[id] = map[protNeed]int64{}
+		}
+		cl.byNeed[id][x.need] += int64(loc.stored)
+		if prev, seen := cl.packs[id]; seen {
+			if prev != x.need {
+				cl.shared[id] = true
+			}
+			cl.packs[id] = prev.join(x.need)
+		} else {
+			cl.packs[id] = x.need
+		}
+		if x.many {
+			cl.shared[id] = true
+		}
+		for _, o := range x.owners {
+			byOwner[o].packs[id] += int64(loc.stored)
+		}
+	}
+	for p := range rr.tbl.len() {
+		set := uint32(0)
+		if p < len(u.recs.at) {
+			set = u.recs.at[p]
+		}
+		visit(rr.tbl.keys[p], set)
+	}
+	for p := range u.mans.len() {
+		set := uint32(0)
+		if p < len(u.manSets.at) {
+			set = u.manSets.at[p]
+		}
+		visit(u.mans.keys[p], set)
+	}
+	// Packs whose records ask for different things are listed, record by record, if apart they would cost less (protSplitGain).
+	sizes := map[string]int64{}
+	for i := range st.packs {
+		if !st.isGone(uint32(i)) {
+			sizes[st.packs[i].id] = st.packs[i].size
+		}
+	}
+	if cl.complete {
+		for id, by := range cl.byNeed {
+			if len(by) > 1 && len(cl.keep) < protSplitMax && protSplitGain(cfg, cl.packs[id], by, sizes[id]) > 0 {
+				cl.keep[id] = [][32]byte{}
+			}
+		}
+	}
+	if len(cl.keep) > 0 {
+		gather := func(sum [32]byte, set uint32) {
+			if loc, ok := st.lookup(sum); ok && int(loc.pack) < len(st.packs) && !st.packs[loc.pack].open {
+				id := st.packs[loc.pack].id
+				if l, ok := cl.keep[id]; ok && of(set).need == cl.packs[id] {
+					cl.keep[id] = append(l, sum)
+				}
+			}
+		}
+		for p := range rr.tbl.len() {
+			set := uint32(0)
+			if p < len(u.recs.at) {
+				set = u.recs.at[p]
+			}
+			gather(rr.tbl.keys[p], set)
+		}
+		for p := range u.mans.len() {
+			set := uint32(0)
+			if p < len(u.manSets.at) {
+				set = u.manSets.at[p]
+			}
+			gather(u.mans.keys[p], set)
+		}
+	}
+	// What asks for the base is told by its absence.
+	maps.DeleteFunc(cl.packs, func(_ string, n protNeed) bool { return n == cfg.base() })
+	for _, c := range cfg.Classes {
+		if cl.roots[c.Root] == nil {
+			cl.roots[c.Root] = &protRootCover{packs: map[string]int64{}}
+		}
+	}
+	cl.micros = time.Since(start).Microseconds()
+	return cl, nil
+}
+
+// protClassRecord is protect/CLASSES.json: the last pass's assignment, for `protect status`.
+type protClassRecord struct {
+	At       string         `json:"at"`
+	Complete bool           `json:"complete"`
+	Packs    map[string]int `json:"packs"`           // pack id: m, where it is not the base
+	Whole    []string       `json:"whole,omitempty"` // packs whose parity must give them back alone
+	// Split: packs whose records ask for different things, with the records that ask for the pack's need, for maintenance to put
+	// apart (maintClassSplit). A placement and nothing more: the next pass classifies the packs it writes again.
+	Split map[string][]string `json:"split,omitempty"`
+}
+
+func writeProtClassRecord(root string, cl *protClasses) error {
+	r := protClassRecord{At: time.Now().UTC().Format(time.RFC3339), Complete: cl.complete, Packs: map[string]int{}}
+	for id, n := range cl.packs {
+		r.Packs[id] = n.m
+		if n.whole {
+			r.Whole = append(r.Whole, id)
+		}
+	}
+	for id, keep := range cl.keep {
+		if r.Split == nil {
+			r.Split = map[string][]string{}
+		}
+		for _, d := range keep {
+			r.Split[id] = append(r.Split[id], hex.EncodeToString(d[:]))
+		}
+	}
+	slices.Sort(r.Whole)
+	data, err := json.Marshal(&r)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Join(root, protLocalDir, "tmp"), "classes-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(data)
+	if err = errors.Join(err, tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), filepath.Join(root, protLocalDir, protClassFile))
+}
+
+// readProtClassRecord is nil where there is none.
+func readProtClassRecord(root string) *protClassRecord {
+	data, err := os.ReadFile(filepath.Join(root, protLocalDir, protClassFile))
+	if err != nil {
+		return nil
+	}
+	var r protClassRecord
+	if json.Unmarshal(data, &r) != nil {
+		return nil
+	}
+	return &r
+}
+
+// ---- placement -----------------------------------------------------------------------------------------------------
+//
+// A class raises a shared pack for all its records. Where most of a pack's records ask for less than its need, maintenance rewrites it
+// (an optional rewrite, when nothing else is selected, like maintJoin): the records that ask for the need go to packs of their own, the
+// others to others, each pack then gets the set its own records ask for. Records that more than one class reaches go with the strongest.
+
+const protSplitMax = 64 // packs a record lists to split
+
+// protSplitGain is what the sets of a pack of size bytes would cost less if its records went apart by what they ask for (by: live
+// stored bytes by need), less realizeMin of the bytes rewritten. need is the pack's.
+func protSplitGain(cfg *protectConfig, need protNeed, by map[protNeed]int64, size int64) int64 {
+	cost := func(n protNeed, size int64) int64 {
+		if size <= 0 || n.m == 0 && cfg.local() {
+			return 0
+		}
+		return cfg.geomFor(max(size, packFixedBytes), n).allocated(cfg.local())
+	}
+	var live, keep, rest int64
+	other := protNeed{m: -1}
+	for n, b := range by {
+		if live += b; n == need {
+			keep += b
+		} else {
+			rest += b
+			if other.m < 0 {
+				other = n
+			} else {
+				other = other.join(n)
+			}
+		}
+	}
+	if live == 0 || rest < protMetaPiece || other.m < 0 {
+		return 0
+	}
+	apart := cost(need, size*keep/live) + cost(other, size*rest/live)
+	return cost(need, size) - apart - int64(realizeMin*float64(live))
+}
+
+// maintClassSplit selects the packs the last protect pass found worth splitting, and leaves the records that keep their class in rep.
+func (s *Store) maintClassSplit(st *packState, usages []packUsage, held map[[2]string]bool, ep *maintEpoch, rep *MaintReport) []packUsage {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil || len(cfg.Classes) == 0 {
+		return nil
+	}
+	rec := readProtClassRecord(s.root)
+	if rec == nil || !rec.Complete || len(rec.Split) == 0 {
+		return nil
+	}
+	var sel []packUsage
+	keep := map[[32]byte]bool{}
+	for _, u := range usages {
+		list, ok := rec.Split[u.ID]
+		if !ok || !ep.packs0[[2]string{u.Tier, u.ID}] || held[[2]string{u.Tier, u.ID}] || st.packs[u.idx].open || u.LiveRecords == 0 ||
+			u.v2 != s.packFormatV2() || remoteBodyAt(st.packs[u.idx].path) != nil {
+			continue
+		}
+		// Records coded against others of their pack (a reference, dictionaries, related records) would lose what they gain apart.
+		if u.ref || u.overhead > 0 || protCodedTogether(st.packs[u.idx].path) {
+			continue
+		}
+		for _, h := range list {
+			if d, err := decodeHexSHA256(h); err == nil {
+				keep[d] = true
+			}
+		}
+		u.optional = true
+		sel = append(sel, u)
+	}
+	if len(sel) == 0 {
+		return nil
+	}
+	rep.ClassSplit, rep.classKeep = len(sel), keep
+	return sel
+}
+
+// protCodedTogether reports that a record of the pack needs others of it, or the pack cannot be read: it is not split.
+func protCodedTogether(path string) bool {
+	_, es, err := loadPackFile(path)
+	return err != nil || slices.ContainsFunc(es, func(e packEntry) bool { return usesContext(e.codec) })
+}
+
+// maintClassKey keys the records a pass carries by what their roots ask for, as the last protect pass found it: the class of the pack
+// they come from, and for a pack to split, its class only for the records that ask for it. nil without classes.
+func (s *Store) maintClassKey(keep map[[32]byte]bool) func(sum [32]byte) int {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil || len(cfg.Classes) == 0 {
+		return nil
+	}
+	rec := readProtClassRecord(s.root)
+	if rec == nil || !rec.Complete {
+		return nil
+	}
+	st := s.packSnap()
+	return func(sum [32]byte) int {
+		loc, ok := st.lookup(sum)
+		if !ok || int(loc.pack) >= len(st.packs) {
+			return -1
+		}
+		id := st.packs[loc.pack].id
+		k := rec.key(cfg, id)
+		if _, split := rec.Split[id]; split && keep != nil && !keep[sum] {
+			return -2 - k // the rest of a pack to split: apart from what keeps its class
+		}
+		return k
+	}
+}
+
+// key tells the classes of packs apart.
+func (rec *protClassRecord) key(cfg *protectConfig, id string) int {
+	m, ok := rec.Packs[id]
+	if !ok {
+		m = cfg.M
+	}
+	return 2*m + b2i(slices.Contains(rec.Whole, id))
+}
+
+// maintClassSmall keeps of the small packs to merge those of the class that has most of them, so that a merge keeps classes apart.
+func (s *Store) maintClassSmall(small []packUsage) []packUsage {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil || len(cfg.Classes) == 0 || len(small) == 0 {
+		return small
+	}
+	rec := readProtClassRecord(s.root)
+	if rec == nil {
+		return small
+	}
+	by := map[int][]packUsage{}
+	for _, u := range small {
+		k := rec.key(cfg, u.ID)
+		by[k] = append(by[k], u)
+	}
+	best := -1
+	for k, l := range by {
+		if best < 0 || len(l) > len(by[best]) || len(l) == len(by[best]) && k < best {
+			best = k
+		}
+	}
+	return by[best]
+}
+
+// ---- the receipt ---------------------------------------------------------------------------------------------------
+
+// ProtectReceipt says, root by root, whether the sets of a store keep what the classes promise, as of At.
+type ProtectReceipt struct {
+	StoreID  string             `json:"store_id"`
+	At       string             `json:"at"`
+	Mode     string             `json:"mode"` // local | domains
+	Base     int                `json:"base_m"`
+	Complete bool               `json:"scan_complete"` // every live record was attributed to its owners
+	Issue    string             `json:"issue,omitempty"`
+	Deep     bool               `json:"deep"`
+	Roots    []ProtectRootState `json:"roots"`
+	SHA256   string             `json:"sha256"`
+}
+
+// ProtectRootState is one root with a class.
+type ProtectRootState struct {
+	Root     string `json:"root"`
+	M        int    `json:"m"`
+	Whole    bool   `json:"whole,omitempty"`
+	Survives string `json:"survives"`
+	Present  bool   `json:"present"` // the scan met it
+	Met      bool   `json:"met"`
+
+	Packs     int      `json:"packs"`
+	PackBytes int64    `json:"pack_bytes"` // of its live records
+	Shared    int      `json:"shared_packs"`
+	AtClass   int      `json:"packs_at_class"` // a complete set of the class (and, in domains, spread for its groups)
+	Below     []string `json:"packs_below_class,omitempty"`
+	Remote    int      `json:"remote_packs,omitempty"` // bodies in a bucket: outside these sets
+	Geometry  []string `json:"geometries"`             // k+m of the sets that keep the class
+	Verified  int      `json:"packs_verified,omitempty"`
+	Damaged   []string `json:"damaged,omitempty"` // -deep: a set or pack that did not prove itself
+
+	Loose        int64  `json:"loose_bytes"`         // records outside packs: open segments and files
+	LooseCovered int64  `json:"loose_covered_bytes"` // of those, what the newest metadata generation holds
+	Metadata     string `json:"metadata"`            // what protects its roots, manifests and journal
+}
+
+// protectCommitments is the receipt. deep reads every slice of the sets that keep a class and every pack they cover.
+func (s *Store) protectCommitments(ctx context.Context, deep bool) (*ProtectReceipt, error) {
+	cfg, err := readProtectConfig(s.root)
+	if err != nil {
+		return nil, err
+	}
+	if cfg == nil {
+		return nil, errors.New("protect: the store has no " + protConfigName)
+	}
+	r := &ProtectReceipt{StoreID: s.formatSnapshot().StoreID, At: time.Now().UTC().Format(time.RFC3339Nano), Mode: "local", Base: cfg.M, Deep: deep}
+	if !cfg.local() {
+		r.Mode = "domains"
+	}
+	if len(cfg.Classes) == 0 {
+		r.Complete = true
+		_, err := sealJSON(r, &r.SHA256)
+		return r, err
+	}
+	p, err := openProtPlaces(s.root, cfg, false)
+	if err != nil {
+		return nil, err
+	}
+	defer p.close()
+	cl, err := s.protClassify(cfg)
+	if err != nil {
+		return nil, err
+	}
+	r.Complete, r.Issue = cl.complete, cl.why
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return nil, err
+	}
+	st := s.packSnap()
+	where := map[string]string{} // pack id: its file
+	for i := range st.packs {
+		if pk := &st.packs[i]; !st.isGone(uint32(i)) && !pk.open {
+			where[pk.id] = pk.path
+		}
+	}
+	// What the newest generation holds of loose content, and how it is kept.
+	meta, metaFiles := "no metadata generation: roots, manifests and the journal are outside every set", map[string]int64{}
+	if cfg.generations() {
+		if mp, err := protMetaPlaces(p, false); err == nil {
+			if gens, err := scanProtGens(mp); err == nil && gens.newest != nil {
+				g := gens.newest
+				meta = fmt.Sprintf("metadata generation %d of %s", g.Seq, g.Created)
+				if cfg.local() {
+					meta += ", one copy beside the store (damage, not the loss of the device)"
+				} else {
+					sh := cfg.metaGeom(protMetaPackBytes)
+					meta += fmt.Sprintf(", in the domains with %d parity columns", sh.m)
+				}
+				msets, _ := scanProtSets(mp)
+				if ents, err := protGenTable(g, msets, mp); err == nil {
+					for i := range ents {
+						metaFiles[ents[i].path] = ents[i].covered()
+					}
+				} else {
+					meta += "; its table could not be read: " + err.Error()
+				}
+			}
+		}
+	}
+	proven := map[string]error{}
+	for _, c := range cfg.Classes {
+		need := protNeed{c.M, c.Whole}
+		rs := ProtectRootState{Root: c.Root, M: c.M, Whole: c.Whole, Metadata: meta}
+		rs.Survives = protClassPromise(cfg, need)
+		cov := cl.roots[c.Root]
+		rs.Present = cov != nil && cov.any
+		shapes := map[string]bool{}
+		for _, id := range slices.Sorted(maps.Keys(cov.packs)) {
+			rs.Packs++
+			rs.PackBytes += cov.packs[id]
+			if cl.shared[id] {
+				rs.Shared++
+			}
+			path := where[id]
+			if path == "" {
+				rs.Below = append(rs.Below, id+": not found")
+				continue
+			}
+			if remoteBodyAt(path) != nil {
+				rs.Remote++
+				continue
+			}
+			size := allocatedSize(path)
+			if need.m == 0 && cfg.local() { // nothing to keep: the pack is all it asked for
+				rs.AtClass++
+				continue
+			}
+			var keep *protSet
+			for _, ps := range sets[id] {
+				g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
+				if !g.valid() || !need.meets(g, cfg.local()) || !ps.complete(g, p, cfg.local()) {
+					continue
+				}
+				if !cfg.local() && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
+					continue
+				}
+				if keep == nil || ps.m > keep.m {
+					keep = ps
+				}
+			}
+			if keep == nil {
+				if len(rs.Below) < protClassListMax {
+					rs.Below = append(rs.Below, id)
+				}
+				continue
+			}
+			if deep {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+				key := id + fmt.Sprintf(".k%dm%d", keep.k, keep.m)
+				perr, done := proven[key]
+				if !done {
+					perr = protPackSound(path, id, size, nil)
+					for _, f := range keep.files {
+						perr = cmp.Or(perr, protFileSound(filepath.Join(p.all[f.place].dir, f.name), f))
+					}
+					proven[key] = perr
+				}
+				if perr != nil {
+					rs.Damaged = append(rs.Damaged, id+": "+perr.Error())
+					continue
+				}
+				rs.Verified++
+			}
+			rs.AtClass++
+			shapes[fmt.Sprintf("%d+%d", keep.k, keep.m)] = true
+		}
+		rs.Geometry = slices.Sorted(maps.Keys(shapes))
+		seen := map[[32]byte]bool{}
+		for _, l := range cov.loose {
+			if seen[l.sum] {
+				continue
+			}
+			seen[l.sum] = true
+			rs.Loose += l.stored
+			if l.segment != "" {
+				if metaFiles[l.segment] >= l.end {
+					rs.LooseCovered += l.stored
+				}
+			} else if _, ok := metaFiles[protChunkRel(l.sum)]; ok {
+				rs.LooseCovered += l.stored
+			}
+		}
+		rs.Met = rs.Present && r.Complete && rs.AtClass == rs.Packs-rs.Remote && len(rs.Damaged) == 0 && (rs.Loose == rs.LooseCovered || need.m == 0)
+		r.Roots = append(r.Roots, rs)
+	}
+	_, err = sealJSON(r, &r.SHA256)
+	return r, err
+}
+
+func protChunkRel(sum [32]byte) string {
+	h := hex.EncodeToString(sum[:])
+	return "chunks/" + h[0:2] + "/" + h[2:4] + "/" + h
+}
+
+var protClassMu sync.Mutex // one change of PROTECT.json at a time in a server
+
+// handleProtectClasses answers zeros3ProtectPath. A POST body is {"root": ..., "m": ..., "whole": ..., "remove": ...}.
+func (srv *Server) handleProtectClasses(w http.ResponseWriter, r *http.Request, body []byte) {
+	if r.Method == http.MethodGet {
+		rc, err := srv.store.protectCommitments(r.Context(), r.URL.Query().Get("deep") == "1")
+		if err != nil {
+			writeSyncError(w, http.StatusConflict, "ProtectClasses", err.Error())
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, rc)
+		return
+	}
+	var req struct {
+		protClass
+		Remove bool `json:"remove"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidRequest", err.Error())
+		return
+	}
+	protClassMu.Lock()
+	cfg, err := protectSetClass(srv.store.root, req.protClass, req.Remove)
+	protClassMu.Unlock()
+	if err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidClass", err.Error())
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, map[string]any{"format_version": cfg.FormatVersion, "base_m": cfg.M, "classes": cfg.Classes})
+}
+
+// protClassPromise says what a set of the need survives, in this store's mode.
+func protClassPromise(cfg *protectConfig, n protNeed) string {
+	switch {
+	case n.m == 0 && cfg.local():
+		return "nothing: its packs need no set"
+	case cfg.local() && n.whole:
+		return fmt.Sprintf("the loss of each of its pack files, or damage to any %d columns of each set; not the loss of the device", n.m)
+	case cfg.local():
+		return fmt.Sprintf("damage to any %d columns per row of each of its packs' sets; not the loss of the device", n.m)
+	}
+	g := protGeom{k: min(cfg.K, len(cfg.Domains)-n.m), m: n.m}
+	return fmt.Sprintf("the loss of its pack files and of any %d of the %d domains (%d declared groups)", n.m, len(cfg.Domains), cfg.tolerates(g))
+}
 
 // =============================================================================
 // 16k. Online repair: exact replacement of damaged packs in a serving store (DF157)
@@ -283469,7 +284727,7 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 //     retained versions as section 15n2 takes them), each with its commitment: of a snapshot the SHA-256 of its descriptor, of a
 //     generation its root's, of a bucket the digest of its history. Open uploads are counted; no copy holds them.
 //   - Settings: of every bucket its creation instant, versioning and rules; owners, attached or not, with the buckets they hold;
-//     its tier policy; its protection (k, m, how many domains, beside the store or not).
+//     its tier policy; its protection (k, m, how many domains, beside the store or not, and the classes roots ask for, DF232).
 //   - Sources: the archives and the domain generation that were given, each named by its ID, and which roots each holds, and which
 //     buckets' settings (archives since DF234 carry a whole bucket's versioning and rules). A root no source holds is listed as
 //     uncovered; settings that no source holds are the plan's own and come back from it.
@@ -283513,6 +284771,7 @@ type RecoveryPlan struct {
 	Roots      []RecoveryRoot   `json:"roots"`
 	Sources    []RecoverySource `json:"sources,omitempty"`
 	Uncovered  []string         `json:"uncovered,omitempty"`     // roots that no source holds
+	Classes    []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
 	FromPlan   []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
 	Sum        string           `json:"sha256"`                  // of the plan with this field empty
 }
@@ -283540,11 +284799,13 @@ type RecoveryOwner struct {
 }
 
 type RecoveryProtection struct {
-	K       int  `json:"k"`
-	M       int  `json:"m"`
-	Domains int  `json:"domains"` // 0: beside the store (16j3)
-	Version int  `json:"format_version"`
-	Shared  bool `json:"shared_device,omitempty"`
+	K       int         `json:"k"`
+	M       int         `json:"m"`
+	Domains int         `json:"domains"` // 0: beside the store (16j3)
+	Version int         `json:"format_version"`
+	Shared  bool        `json:"shared_device,omitempty"`
+	Classes []protClass `json:"classes,omitempty"`        // what roots ask for (DF232, 16j5)
+	Copies  bool        `json:"segment_copies,omitempty"` // open segments copied whole beside the store, not by parity rows (DF232)
 }
 
 // RecoveryRoot is one retained root. Kind is snapshot, volume, tree or bucket; ID is the bucket's name for a bucket.
@@ -283662,7 +284923,8 @@ func (s *Store) recoveryState() (*RecoveryPlan, error) {
 		return nil, err
 	}
 	if c, err := readProtectConfig(s.root); err == nil && c != nil {
-		set.Protection = &RecoveryProtection{K: c.K, M: c.M, Domains: len(c.Domains), Version: c.FormatVersion, Shared: c.SharedDevice}
+		set.Protection = &RecoveryProtection{K: c.K, M: c.M, Domains: len(c.Domains), Version: c.FormatVersion, Shared: c.SharedDevice,
+			Classes: c.Classes, Copies: len(c.Domains) == 0 && c.SegmentRows != protSegmentParity}
 	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
@@ -283859,6 +285121,19 @@ func makeRecoveryPlan(dir string, archives, domains []string) (*RecoveryPlan, er
 		return nil, err
 	}
 	p, err := s.recoveryState()
+	if err == nil && p.Settings.Protection != nil && len(p.Settings.Protection.Classes) > 0 {
+		// The store's own protection of each root with a class, from DF232's receipt: what is at risk before a copy is needed.
+		if rc, rerr := s.protectCommitments(context.Background(), false); rerr != nil {
+			p.Classes = append(p.Classes, "receipt: "+rerr.Error())
+		} else {
+			for _, r := range rc.Roots {
+				p.Classes = append(p.Classes, fmt.Sprintf("%s m=%d met=%v packs %d at class %d", r.Root, r.M, r.Met, r.Packs, r.AtClass))
+			}
+			if !rc.Complete {
+				p.Classes = append(p.Classes, "scan incomplete: "+rc.Issue)
+			}
+		}
+	}
 	var doms []string
 	if c, cerr := readProtectConfig(dir); err == nil && cerr == nil && c != nil && len(domains) == 0 {
 		for _, d := range c.Domains {
@@ -283963,7 +285238,14 @@ func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryChec
 		if x == nil {
 			return ""
 		}
-		return fmt.Sprintf("k=%d m=%d domains=%d", x.K, x.M, x.Domains)
+		cl := ""
+		for _, c := range x.Classes {
+			cl += fmt.Sprintf(" %s:m=%d%s", c.Root, c.M, map[bool]string{true: ",whole"}[c.Whole])
+		}
+		if x.Copies {
+			cl += " segment-copies"
+		}
+		return fmt.Sprintf("k=%d m=%d domains=%d%s", x.K, x.M, x.Domains, cl)
 	}
 	diff("protection", prot(got.Settings.Protection), prot(p.Settings.Protection))
 	c.Different = slices.DeleteFunc(c.Different, func(d string) bool {
@@ -284219,7 +285501,12 @@ func (p *RecoveryPlan) applySettings(dir string, o recoveryOptions) (applied, re
 		if err := s.Close(); err != nil {
 			return applied, rehomed, err
 		}
-		perr := protectInit(dir, protInitOptions{K: pr.K, M: pr.M, Domains: o.Protect, SharedDevice: pr.Shared})
+		perr := protectInit(dir, protInitOptions{K: pr.K, M: pr.M, Domains: o.Protect, SharedDevice: pr.Shared, SegmentCopies: pr.Copies})
+		for _, cl := range pr.Classes {
+			if perr == nil {
+				_, perr = protectSetClass(dir, cl, false)
+			}
+		}
 		if s, err = openStoreWith(dir, true, true, false); err != nil {
 			return applied, rehomed, err
 		}

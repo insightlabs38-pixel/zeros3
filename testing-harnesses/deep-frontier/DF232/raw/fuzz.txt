@@ -1,0 +1,3 @@
+go test -count=1 -run '^$' -fuzz FuzzDF232Config -fuzztime 60s .   (candidate engine of 022b4035 + tests; normal mode)
+fuzz: elapsed: 1m0s, execs: 107216, new interesting: 2 (total: 5)
+PASS  ok zeros3 61.035s

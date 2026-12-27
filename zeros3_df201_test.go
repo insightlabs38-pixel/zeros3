@@ -91,7 +91,7 @@ func TestDF201EveryFile(t *testing.T) {
 	s := b4OpenMaint(t, root)
 	df140Snap(t, s, "b")
 	mustOK(t, s.Close())
-	mustOK(t, protectInit(root, protInitOptions{M: 2}))
+	mustOK(t, protectInit(root, protInitOptions{M: 2, SegmentCopies: true}))
 	if rep := df156Sync(t, root); rep.Meta == nil || !rep.Meta.Published || len(rep.Bad) > 0 {
 		t.Fatalf("no generation beside the store: %+v", rep)
 	}
@@ -188,7 +188,7 @@ func TestDF201EveryFile(t *testing.T) {
 func TestDF201RandomDamage(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "S")
 	vol, _, _, _ := df156Rich(t, root)
-	mustOK(t, protectInit(root, protInitOptions{M: 2}))
+	mustOK(t, protectInit(root, protInitOptions{M: 2, SegmentCopies: true}))
 	df156Sync(t, root)
 	deleted := df201Later(t, root, vol)
 	want := df201Files(t, root)
@@ -317,7 +317,7 @@ func df201Small(t *testing.T) (root string, state map[string]string) {
 		mustOK(t, err)
 	}
 	mustOK(t, s.Close())
-	mustOK(t, protectInit(root, protInitOptions{M: 2}))
+	mustOK(t, protectInit(root, protInitOptions{M: 2, SegmentCopies: true}))
 	df156Sync(t, root)
 	s = b4OpenMaint(t, root)
 	for i := range 20 {
@@ -443,7 +443,7 @@ func TestDF201OpenMends(t *testing.T) {
 func TestDF201NothingUndone(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "S")
 	vol, _, _, _ := df156Rich(t, root)
-	mustOK(t, protectInit(root, protInitOptions{M: 2}))
+	mustOK(t, protectInit(root, protInitOptions{M: 2, SegmentCopies: true}))
 	df156Sync(t, root)
 	df201Later(t, root, vol)
 	_, err := sealJournalStore(root, true, 1)
@@ -475,7 +475,7 @@ func TestDF201NothingUndone(t *testing.T) {
 	// A generation of before the seal: the maintenance above published another one, so make it with an old copy.
 	old := filepath.Join(t.TempDir(), "S")
 	vol, _, _, _ = df156Rich(t, old)
-	mustOK(t, protectInit(old, protInitOptions{M: 2}))
+	mustOK(t, protectInit(old, protInitOptions{M: 2, SegmentCopies: true}))
 	df156Sync(t, old)
 	gen := filepath.Join(t.TempDir(), "gen")
 	mustOK(t, os.CopyFS(gen, os.DirFS(filepath.Join(old, protLocalDir))))
@@ -521,7 +521,7 @@ func TestDF201NothingUndone(t *testing.T) {
 	// With a generation that has every sealed frame.
 	third := filepath.Join(t.TempDir(), "S")
 	vol, _, _, _ = df156Rich(t, third)
-	mustOK(t, protectInit(third, protInitOptions{M: 2}))
+	mustOK(t, protectInit(third, protInitOptions{M: 2, SegmentCopies: true}))
 	df201Later(t, third, vol)
 	df156Sync(t, third)
 	mustOK(t, os.RemoveAll(gen))
@@ -560,7 +560,7 @@ func TestDF201NothingUndone(t *testing.T) {
 func TestDF201RootsThatAreGone(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "S")
 	df156Rich(t, root)
-	mustOK(t, protectInit(root, protInitOptions{M: 2}))
+	mustOK(t, protectInit(root, protInitOptions{M: 2, SegmentCopies: true}))
 	df156Sync(t, root)
 	state, want := df201State(t, root), df201Files(t, root)
 	mustOK(t, os.RemoveAll(filepath.Join(root, "snapshots")))
@@ -758,7 +758,7 @@ func TestDF201Refusals(t *testing.T) {
 	s := b4OpenMaint(t, d)
 	df140Snap(t, s, "b")
 	mustOK(t, s.Close())
-	mustOK(t, protectInit(d, protInitOptions{M: 2}))
+	mustOK(t, protectInit(d, protInitOptions{M: 2, SegmentCopies: true}))
 	df156Sync(t, d)
 	places, err := openMendPlaces(d, nil)
 	mustOK(t, err)
