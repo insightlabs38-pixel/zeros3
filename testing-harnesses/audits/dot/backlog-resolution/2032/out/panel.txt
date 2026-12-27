@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNativeDexCompactMask2032
+=== RUN   TestBacklogNativeDexCompactMask2032/v2.3.0
+    regression_test.go:89: actual v2.3.0 pair=0 arm=0 components=1732 cpu=823636000 wall=798791603 alloc=194749112 mallocs=1314028 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    regression_test.go:89: actual v2.3.0 pair=0 arm=1 components=1732 cpu=1228902000 wall=1130137004 alloc=187088432 mallocs=1314013 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    regression_test.go:89: actual v2.3.0 pair=1 arm=1 components=1732 cpu=633782000 wall=611844672 alloc=187088432 mallocs=1314012 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    regression_test.go:89: actual v2.3.0 pair=1 arm=0 components=1732 cpu=677869000 wall=626846990 alloc=194748320 mallocs=1314016 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    regression_test.go:89: actual v2.3.0 pair=2 arm=0 components=1732 cpu=1848656000 wall=1762879399 alloc=194748016 mallocs=1314014 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+    regression_test.go:89: actual v2.3.0 pair=2 arm=1 components=1732 cpu=713470000 wall=683497333 alloc=187088432 mallocs=1314012 metaSHA=a74d70ff7a16d0a002e105681d0cb4eb7c32db22d5e4b705940a2165ab0c6fad
+=== RUN   TestBacklogNativeDexCompactMask2032/v2.3.1
+    regression_test.go:89: actual v2.3.1 pair=0 arm=0 components=1738 cpu=674556000 wall=635448965 alloc=194801464 mallocs=1314583 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    regression_test.go:89: actual v2.3.1 pair=0 arm=1 components=1738 cpu=681779000 wall=635127615 alloc=187133312 mallocs=1314575 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    regression_test.go:89: actual v2.3.1 pair=1 arm=1 components=1738 cpu=693014000 wall=646995188 alloc=187133296 mallocs=1314575 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    regression_test.go:89: actual v2.3.1 pair=1 arm=0 components=1738 cpu=1470931000 wall=1354794764 alloc=194800944 mallocs=1314576 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    regression_test.go:89: actual v2.3.1 pair=2 arm=0 components=1738 cpu=583713000 wall=561299777 alloc=194800960 mallocs=1314576 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+    regression_test.go:89: actual v2.3.1 pair=2 arm=1 components=1738 cpu=672984000 wall=641969364 alloc=187132960 mallocs=1314573 metaSHA=8cb56e15603d949ee80852aa1364244af968851628906032518d2ae5d8036373
+=== RUN   TestBacklogNativeDexCompactMask2032/v2.3.2
+    regression_test.go:89: actual v2.3.2 pair=0 arm=0 components=1742 cpu=1934147000 wall=1814975604 alloc=194808656 mallocs=1314807 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+    regression_test.go:89: actual v2.3.2 pair=0 arm=1 components=1742 cpu=694929000 wall=657235714 alloc=187140232 mallocs=1314797 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+    regression_test.go:89: actual v2.3.2 pair=1 arm=1 components=1742 cpu=1560298000 wall=1463338368 alloc=187139928 mallocs=1314795 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+    regression_test.go:89: actual v2.3.2 pair=1 arm=0 components=1742 cpu=583708000 wall=556777918 alloc=194807704 mallocs=1314797 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+    regression_test.go:89: actual v2.3.2 pair=2 arm=0 components=1742 cpu=1656767000 wall=1395562177 alloc=194807992 mallocs=1314799 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+    regression_test.go:89: actual v2.3.2 pair=2 arm=1 components=1742 cpu=1413572000 wall=1355092785 alloc=187140232 mallocs=1314797 metaSHA=d6e73e292b2b407b6ed3efbea9f5c440ee8657410e9b4ab6131b056c0663f3bd
+--- PASS: TestBacklogNativeDexCompactMask2032 (29.87s)
+    --- PASS: TestBacklogNativeDexCompactMask2032/v2.3.0 (10.91s)
+    --- PASS: TestBacklogNativeDexCompactMask2032/v2.3.1 (9.00s)
+    --- PASS: TestBacklogNativeDexCompactMask2032/v2.3.2 (9.95s)
+=== RUN   TestBacklogDexCompactMaskTrace2032
+--- PASS: TestBacklogDexCompactMaskTrace2032 (0.00s)
+PASS
