@@ -1,0 +1,21 @@
+=== RUN   TestBacklogGlobalPrefixLargeRetention2153
+=== RUN   TestBacklogGlobalPrefixLargeRetention2153/first
+    regression_test.go:115: actual first candidate=false pair=0 samples=304183 retained-records=304183 cap=10 heap-delta=56612728 scan=2.492719266s total-alloc=552988344
+    regression_test.go:115: actual first candidate=true pair=0 samples=304183 retained-records=10 cap=10 heap-delta=22595936 scan=2.654933251s total-alloc=546279680
+    regression_test.go:115: actual first candidate=true pair=1 samples=304183 retained-records=10 cap=10 heap-delta=1629264 scan=1.244499173s total-alloc=520858384
+    regression_test.go:115: actual first candidate=false pair=1 samples=304183 retained-records=304183 cap=10 heap-delta=61763928 scan=2.625942875s total-alloc=551227600
+=== RUN   TestBacklogGlobalPrefixLargeRetention2153/rank-middle
+    regression_test.go:115: actual rank-middle candidate=false pair=0 samples=304183 retained-records=304183 cap=879 heap-delta=59441000 scan=2.45190353s total-alloc=553409608
+    regression_test.go:115: actual rank-middle candidate=true pair=0 samples=304183 retained-records=879 cap=879 heap-delta=345656 scan=1.136718038s total-alloc=509853144
+    regression_test.go:115: actual rank-middle candidate=true pair=1 samples=304183 retained-records=879 cap=879 heap-delta=1657792 scan=2.2036721s total-alloc=513807440
+    regression_test.go:115: actual rank-middle candidate=false pair=1 samples=304183 retained-records=304183 cap=879 heap-delta=62303352 scan=2.274992312s total-alloc=550021672
+=== RUN   TestBacklogGlobalPrefixLargeRetention2153/split
+    regression_test.go:115: actual split candidate=false pair=0 samples=47692 retained-records=47692 cap=30 heap-delta=9585968 scan=2.322878921s total-alloc=528892600
+    regression_test.go:115: actual split candidate=true pair=0 samples=47692 retained-records=30 cap=30 heap-delta=1205424 scan=2.065657504s total-alloc=527559168
+    regression_test.go:115: actual split candidate=true pair=1 samples=47692 retained-records=30 cap=30 heap-delta=1409112 scan=2.096137849s total-alloc=525783392
+    regression_test.go:115: actual split candidate=false pair=1 samples=47692 retained-records=47692 cap=30 heap-delta=10738584 scan=2.548446509s total-alloc=526869664
+--- PASS: TestBacklogGlobalPrefixLargeRetention2153 (41.67s)
+    --- PASS: TestBacklogGlobalPrefixLargeRetention2153/first (13.64s)
+    --- PASS: TestBacklogGlobalPrefixLargeRetention2153/rank-middle (12.19s)
+    --- PASS: TestBacklogGlobalPrefixLargeRetention2153/split (14.74s)
+PASS
