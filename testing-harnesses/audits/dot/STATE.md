@@ -5172,3 +5172,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 
 2026-12-27 17:10 UTC: e1743d52 verified5 paths2405 source/driver1709. Count514. Native2394 normal/producer0, race build active; actual scoped cache first repeat has settled hits2, large control retains no scratch. 2406 independent explicit unnamed remote-body diagnostic queued driver1712, exact DF235. No cumulative.
 Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c verified against automation ID, live audit/dot e1743d52 current canonical STATE/IDEAS tails and read-only DF235 b811b52a verified. Existing active native queue reused, not relaunched. No new user request.
+
+2026-12-27 17:13 UTC: 5c17500b verified8 paths2406 native candidate and queue1712. Count514. Native2394 race panel active after producer identity, exact cache bounded scratch evidence. Original DF22 source consulted read-only with exact commit/blob; 2407 native digest syntax and bundle-name identity candidate queued driver1714. Aged cache reclaimed321,319,576B. No cumulative.
