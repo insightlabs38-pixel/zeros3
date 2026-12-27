@@ -276240,6 +276240,12 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 // single operations. A copied or moved object is the same version under another name: it keeps its manifest, and with it ETag,
 // metadata and Last-Modified. So nothing is read or written for it but a row of the namespace, whatever its size.
 //
+// Buckets that keep versions for S3 clients (section 16zs, DF228) get what the single operations leave: what a row replaces
+// is archived as the version it was (its manifest's UUID), a removal (delete, the source of a move) leaves a delete marker in a
+// row of its own, and a copied, moved or restored object gets a manifest of its own, as CopyObject does, so that a version ID
+// names one version of one key. Such rows are ordinary records within the parts: no format changes, and replay makes the same
+// history. Version conditions and IDs in the reply are those S3 clients use.
+//
 // Record. A transaction is one or more consecutive journal frames of type 14, its parts:
 //
 //	"ZJT1", UUID, time (seconds, nanoseconds), index of the part, number of parts, index of its first row,
@@ -290737,6 +290743,21 @@ func hostBootID() []byte {
 //
 // It always gets the number expect+1, so that an object of the same transaction can name it. A condition on a tree or volume
 // names a head that must not move, without changing it.
+//
+// Roots in use (DF228). A volume open in a session, and a tree mounted for writing, take part through their writer, which the
+// transaction holds for its whole course: the session's edits, flushes and checkpoints wait (reads go on), the mount's kernel
+// requests wait. The next generation is the state that its clients were told of, every edit that returned, flushed or not,
+// and the transaction's operations over it; so expect is the head, and the number is expect+1 as always. Before the decision
+// a volume's flush log for the new generation is made, with the session's sequence: after a crash a client that reopens finds
+// its edits counted in the generation and sends none again. Afterwards the session and the mount go on from the new generation,
+// which is not one of their own (nothing removes it when it is superseded), and the kernel is told to forget the names and
+// inodes that operations touched. A transaction that does not take effect leaves both as they were, edits not yet committed
+// included (the mount's working state is saved before and put back). If nobody knows what became of it, the session fails and
+// the mount answers EIO, until the next open. Refused: from over a session with edits after its head (they would be lost), and
+// from or merge into a mounted tree (its processes hold files that would be replaced under them).
+//
+// Grouped journal frames (J2) take part since DF228: recovery reads the grouped chain for the transaction's rows from its genesis,
+// since an intent knows where the journal ended, and a boundary there needs the sequence that a group's footer holds.
 //
 // Steps, and what a crash leaves after each:
 //  1. Every participant is opened as its only writer, in the order of kinds and IDs, and a stale expectation ends the

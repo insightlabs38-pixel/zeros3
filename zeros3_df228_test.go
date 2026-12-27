@@ -1055,3 +1055,57 @@ func TestDF228Grouped(t *testing.T) {
 		})
 	}
 }
+
+// A client that reaches a minority decides nothing and reads nothing, while the majority goes on; and a writer of an earlier
+// epoch is fenced even when the same member became the writer again.
+func TestDF228Partition(t *testing.T) {
+	x := df228Cluster(t, 3, 5)
+	cfg := x.config("part")
+	ctx := context.Background()
+	a, b := x.client(cfg), x.client(cfg)
+	_, err := a.Init(ctx)
+	mustOK(t, err)
+	_, err = a.Take(ctx, "m0", "t1", nil)
+	mustOK(t, err)
+	inner := a.ask
+	a.ask = func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error) {
+		if i != 0 {
+			return DecisionReply{}, errDF228Lost // a cannot reach m1 and m2
+		}
+		return inner(ctx, i, req)
+	}
+	short, stop := context.WithTimeout(ctx, time.Second)
+	defer stop()
+	if _, err := a.Commit(short, "m0", 1, nil, "minority"); err == nil {
+		t.Fatal("a change decided by one member of three")
+	}
+	v, err := b.Take(ctx, "m1", "t2", nil)
+	mustOK(t, err)
+	if v.has("minority") {
+		t.Fatal("the minority's change is in the majority's value")
+	}
+	if _, err := a.Read(short); err == nil {
+		t.Fatal("a read from one member of three")
+	}
+	// Promised by all, accepted by one: not decided.
+	a.ask = func(ctx context.Context, i int, req DecisionRequest) (DecisionReply, error) {
+		if i != 0 && req.Op == "accept" {
+			return DecisionReply{}, errDF228Lost
+		}
+		return inner(ctx, i, req)
+	}
+	short2, stop2 := context.WithTimeout(ctx, time.Second)
+	defer stop2()
+	if _, err := a.Commit(short2, "m1", 2, nil, "accepted-once"); err == nil {
+		t.Fatal("a change accepted by one member of three")
+	}
+	if _, err := b.Take(ctx, "m0", "t3", nil); err != nil { // m0 again, at epoch 3
+		t.Fatal(err)
+	}
+	if _, err := b.Commit(ctx, "m0", 1, nil, "stale"); !errors.Is(err, errDecisionFenced) {
+		t.Fatalf("the writer of epoch 1: %v", err)
+	}
+	if v, err := b.Commit(ctx, "m0", 3, nil, "now"); err != nil || v.Epoch != 3 {
+		t.Fatal(v, err)
+	}
+}

@@ -2700,6 +2700,34 @@ zeros3 owner attach -endpoint "$URL" shop                        # or bring it b
 - **`delete -plan`** says what would go and what is in the way, such as a capture series of somebody else that names one of its volumes. Space returns with `gc`, and in a store with shared packs only with `repack`.
 - A `checkpoint` keeps one snapshot per bucket until the next one. Those of a detached owner cannot be deleted: they are the buckets.
 
+## Decisions: which generations count, agreed by a majority
+
+A pool's catalog has one home; a replica follows one source. When several servers should agree which store writes an
+application's roots, and which generations of them are committed, keep a register that a majority of fixed members decides:
+
+```bash
+zeros3 decide init -config app.json -name app a=https://a.example:9000 b=https://b.example:9000 c=https://c.example:9000
+zeros3 decide take -config app.json -writer a            # a writes from now on: epoch 1
+zeros3 decide commit -config app.json -writer a -epoch 1 -copies 2 volume:$VOL tree:$TREE@12
+zeros3 decide read -config app.json                      # linearizable; one round, nothing written
+zeros3 decide take -config app.json -writer b            # only if b holds every committed generation: epoch 2
+zeros3 decide status -config app.json                    # what each member accepted
+```
+
+- **What it guarantees.** A change returns once a majority has it on disk; every later read and change sees it. Two clients
+  can never decide two different values. Any member may be away while a majority answers; without a majority nothing is decided
+  and the command says the outcome is unknown (try again: the same `-change` ID is applied once).
+- **Writers.** A commit by any writer but the current one at its epoch is refused, wherever it runs. A writer that was replaced
+  may go on publishing in its own store; none of that is ever selected. `take` needs the new writer to hold every committed
+  generation under its commitment, so bring them there first (pool, replica, `transfer`).
+- **Costs** (3 members on one host, raw/lab.jsonl): a commit 1.3 ms with a small value (one round once the client has decided
+  before), 11 ms with 1,100 roots in the value (173 KB, sent to every member); a read 0.35 to 1.9 ms. Values are meant to be
+  small: name what you commit, not every file.
+- **Never copy a member's `decisions/` directory**, or restore it from a backup, while the member could come back: a member
+  that forgot what it promised can break the majority's guarantee. `handoff move` carries it, which keeps one member.
+- Membership is fixed: a new set is a new register. All members on one disk share its failures; the guarantee is about
+  members, not about devices.
+
 ## Replicas: a series kept on a second server
 
 A replica is the same series of captures on another running server that you name. One server writes the series, the replica
