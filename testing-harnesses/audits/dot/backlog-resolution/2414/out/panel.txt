@@ -1,0 +1,55 @@
+=== RUN   TestBacklogExeProfileConditional2414
+    regression_test.go:68: profile=mixed arm=0 canonical=&{Containers:0 Rejected:0 Streams:0 Shared:0 PlainBytes:0 RecipeBytes:0 Seconds:0.013629658 TempPeak:0 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0} current=7788994 planned=6479807 meta=8987 objective=8549365.380000 applied=4 written=1069539 options=25 changes=[{SHA:558e9d6b746e65360c7e721c9255926fcd85577a702db5125d99230da4deddcb Key:gofmt-linked From:cdc To:delta-local32 Bases:[549d45bd3288] Depth:1 Status:done scope:{Bucket:exe Prefix:}} {SHA:3e2219dd6a31b5fa6b0a92db5689bfabf66d9a508a5d3d2dccbe8b842ab323ec Key:gofmt-postlink-stripped From:cdc To:delta-local32 Bases:[558e9d6b746e] Depth:2 Status:done scope:{Bucket:exe Prefix:}} {SHA:fe5c6dadec9921086c88f00a9b27dfd130b45c4bd331d7aed45ac20f41b77b8b Key:gofmt-linked From:cdc To:delta-local32 Bases:[8a4b726d6e4a] Depth:1 Status:done scope:{Bucket:exe Prefix:}} {SHA:0677bf94163df501777a3660b43f5fb87e36aea3042633024d233aeab7c57801 Key:gofmt-postlink-stripped From:cdc To:delta-local32 Bases:[fe5c6dadec99] Depth:2 Status:done scope:{Bucket:exe Prefix:}}]
+    regression_test.go:76: profile=mixed arm=0 family=gofmt-linked version=0 form=3 depth=1 root=false
+    regression_test.go:76: profile=mixed arm=0 family=gofmt-linked version=1 form=3 depth=1 root=false
+    regression_test.go:76: profile=mixed arm=0 family=link-linked version=0 form=1 depth=0 root=false
+    regression_test.go:76: profile=mixed arm=0 family=link-linked version=1 form=1 depth=0 root=false
+    regression_test.go:76: profile=mixed arm=0 family=gofmt-postlink-stripped version=0 form=3 depth=2 root=false
+    regression_test.go:76: profile=mixed arm=0 family=gofmt-postlink-stripped version=1 form=3 depth=2 root=false
+    regression_test.go:153: profile=mixed arm=0 lane=sparse repeat=0 requests=42 returned=172032 measured_pack_heat=10998 allocated=15745024 wall=46.578908ms
+    regression_test.go:153: profile=mixed arm=0 lane=whole repeat=0 requests=6 returned=26429211 measured_pack_heat=27245385 allocated=15745024 wall=141.516031ms
+    regression_test.go:153: profile=mixed arm=0 lane=whole repeat=1 requests=6 returned=26429211 measured_pack_heat=27245385 allocated=15745024 wall=142.493466ms
+    regression_test.go:153: profile=mixed arm=0 lane=sparse repeat=1 requests=42 returned=172032 measured_pack_heat=10998 allocated=15745024 wall=88.958756ms
+    regression_test.go:153: profile=mixed arm=0 lane=sparse repeat=2 requests=42 returned=172032 measured_pack_heat=10998 allocated=15745024 wall=61.097871ms
+    regression_test.go:153: profile=mixed arm=0 lane=whole repeat=2 requests=6 returned=26429211 measured_pack_heat=27245385 allocated=15745024 wall=145.417952ms
+    regression_test.go:68: profile=mixed arm=1 canonical=&{Containers:6 Rejected:0 Streams:6 Shared:0 PlainBytes:26599591 RecipeBytes:5327 Seconds:1.808441792 TempPeak:26599591 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0} current=7788994 planned=6479807 meta=8987 objective=8549365.380000 applied=4 written=1069539 options=36 changes=[{SHA:558e9d6b746e65360c7e721c9255926fcd85577a702db5125d99230da4deddcb Key:gofmt-linked From:cdc To:delta-local32 Bases:[549d45bd3288] Depth:1 Status:done scope:{Bucket:exe Prefix:}} {SHA:3e2219dd6a31b5fa6b0a92db5689bfabf66d9a508a5d3d2dccbe8b842ab323ec Key:gofmt-postlink-stripped From:cdc To:delta-local32 Bases:[558e9d6b746e] Depth:2 Status:done scope:{Bucket:exe Prefix:}} {SHA:fe5c6dadec9921086c88f00a9b27dfd130b45c4bd331d7aed45ac20f41b77b8b Key:gofmt-linked From:cdc To:delta-local32 Bases:[8a4b726d6e4a] Depth:1 Status:done scope:{Bucket:exe Prefix:}} {SHA:0677bf94163df501777a3660b43f5fb87e36aea3042633024d233aeab7c57801 Key:gofmt-postlink-stripped From:cdc To:delta-local32 Bases:[fe5c6dadec99] Depth:2 Status:done scope:{Bucket:exe Prefix:}}]
+    regression_test.go:76: profile=mixed arm=1 family=gofmt-linked version=0 form=3 depth=1 root=false
+    regression_test.go:76: profile=mixed arm=1 family=gofmt-linked version=1 form=3 depth=1 root=false
+    regression_test.go:76: profile=mixed arm=1 family=link-linked version=0 form=1 depth=0 root=false
+    regression_test.go:76: profile=mixed arm=1 family=link-linked version=1 form=1 depth=0 root=false
+    regression_test.go:76: profile=mixed arm=1 family=gofmt-postlink-stripped version=0 form=3 depth=2 root=false
+    regression_test.go:76: profile=mixed arm=1 family=gofmt-postlink-stripped version=1 form=3 depth=2 root=false
+    regression_test.go:153: profile=mixed arm=1 lane=sparse repeat=0 requests=42 returned=172032 measured_pack_heat=10998 allocated=15745024 wall=19.250376ms
+    regression_test.go:153: profile=mixed arm=1 lane=whole repeat=0 requests=6 returned=26429211 measured_pack_heat=27245385 allocated=15745024 wall=83.924815ms
+    regression_test.go:153: profile=mixed arm=1 lane=whole repeat=1 requests=6 returned=26429211 measured_pack_heat=27245385 allocated=15745024 wall=144.748701ms
+    regression_test.go:153: profile=mixed arm=1 lane=sparse repeat=1 requests=42 returned=172032 measured_pack_heat=10998 allocated=15745024 wall=20.255493ms
+    regression_test.go:153: profile=mixed arm=1 lane=sparse repeat=2 requests=42 returned=172032 measured_pack_heat=10998 allocated=15745024 wall=36.928763ms
+    regression_test.go:153: profile=mixed arm=1 lane=whole repeat=2 requests=6 returned=26429211 measured_pack_heat=27245385 allocated=15745024 wall=91.249013ms
+    regression_test.go:68: profile=hot arm=0 canonical=&{Containers:0 Rejected:0 Streams:0 Shared:0 PlainBytes:0 RecipeBytes:0 Seconds:0.001684033 TempPeak:0 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0} current=7788994 planned=7788994 meta=0 objective=13311637.580000 applied=0 written=0 options=25 changes=[]
+    regression_test.go:74: profile=hot arm=0 family=gofmt-linked version=0 form=ordinary
+    regression_test.go:74: profile=hot arm=0 family=gofmt-linked version=1 form=ordinary
+    regression_test.go:74: profile=hot arm=0 family=link-linked version=0 form=ordinary
+    regression_test.go:74: profile=hot arm=0 family=link-linked version=1 form=ordinary
+    regression_test.go:74: profile=hot arm=0 family=gofmt-postlink-stripped version=0 form=ordinary
+    regression_test.go:74: profile=hot arm=0 family=gofmt-postlink-stripped version=1 form=ordinary
+    regression_test.go:153: profile=hot arm=0 lane=sparse repeat=0 requests=42 returned=172032 measured_pack_heat=3714181 allocated=21196800 wall=12.851857ms
+    regression_test.go:153: profile=hot arm=0 lane=whole repeat=0 requests=6 returned=26429211 measured_pack_heat=26392585 allocated=21196800 wall=76.293551ms
+    regression_test.go:153: profile=hot arm=0 lane=whole repeat=1 requests=6 returned=26429211 measured_pack_heat=26392585 allocated=21196800 wall=61.023367ms
+    regression_test.go:153: profile=hot arm=0 lane=sparse repeat=1 requests=42 returned=172032 measured_pack_heat=3714181 allocated=21196800 wall=28.449741ms
+    regression_test.go:153: profile=hot arm=0 lane=sparse repeat=2 requests=42 returned=172032 measured_pack_heat=3714181 allocated=21196800 wall=27.837681ms
+    regression_test.go:153: profile=hot arm=0 lane=whole repeat=2 requests=6 returned=26429211 measured_pack_heat=26392585 allocated=21196800 wall=68.355674ms
+    regression_test.go:68: profile=hot arm=1 canonical=&{Containers:6 Rejected:0 Streams:6 Shared:0 PlainBytes:26599591 RecipeBytes:5327 Seconds:0.898165728 TempPeak:26599591 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0} current=7788994 planned=7788994 meta=0 objective=13311637.580000 applied=0 written=0 options=36 changes=[]
+    regression_test.go:74: profile=hot arm=1 family=gofmt-linked version=0 form=ordinary
+    regression_test.go:74: profile=hot arm=1 family=gofmt-linked version=1 form=ordinary
+    regression_test.go:74: profile=hot arm=1 family=link-linked version=0 form=ordinary
+    regression_test.go:74: profile=hot arm=1 family=link-linked version=1 form=ordinary
+    regression_test.go:74: profile=hot arm=1 family=gofmt-postlink-stripped version=0 form=ordinary
+    regression_test.go:74: profile=hot arm=1 family=gofmt-postlink-stripped version=1 form=ordinary
+    regression_test.go:153: profile=hot arm=1 lane=sparse repeat=0 requests=42 returned=172032 measured_pack_heat=3714181 allocated=21196800 wall=22.589061ms
+    regression_test.go:153: profile=hot arm=1 lane=whole repeat=0 requests=6 returned=26429211 measured_pack_heat=26392585 allocated=21196800 wall=355.27115ms
+    regression_test.go:153: profile=hot arm=1 lane=whole repeat=1 requests=6 returned=26429211 measured_pack_heat=26392585 allocated=21196800 wall=55.960054ms
+    regression_test.go:153: profile=hot arm=1 lane=sparse repeat=1 requests=42 returned=172032 measured_pack_heat=3714181 allocated=21196800 wall=14.578094ms
+    regression_test.go:153: profile=hot arm=1 lane=sparse repeat=2 requests=42 returned=172032 measured_pack_heat=3714181 allocated=21196800 wall=14.771812ms
+    regression_test.go:153: profile=hot arm=1 lane=whole repeat=2 requests=6 returned=26429211 measured_pack_heat=26392585 allocated=21196800 wall=53.163281ms
+--- PASS: TestBacklogExeProfileConditional2414 (39.68s)
+PASS
