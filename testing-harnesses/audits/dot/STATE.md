@@ -5022,3 +5022,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 13:29 UTC: 1078d369 verified21 paths and accepted499, user/Activity updated13:29.
 
 2026-12-27 13:30 UTC: 13487329 verified12 paths2313 exact marginal result and2327 reopen refinement. 2328 actual source/recorded HDF query holdout and wider controlled ordered-union reference1266 exact, actual captured128-row benefit modest4.2% logical upper, synthetic much stronger; hold general policy. Count499 verified and user informed13:29. No cumulative.
+
+2026-12-27 13:34 UTC: 4e79a686 verified5 paths2328 reference/result. 2314 all native0 final04ea70e3b08a7e8968656959919853e36617db26 SHA8d0a48b6a2ca054669f13367a0e4638767ab60ca89daabb750fa1f761a6ccbba exact but HELD whole-plan <1% alloc and race+6–7%. 2329 actual public Django metadata-only pinned8192 history independently acquired; real2332/35,757 IDs and events, parser allocation reference/native control queued. Recovery1334 extends1327. Aged reproducible Go archives reclaimed459,720,044B. Count499 verified. No cumulative.

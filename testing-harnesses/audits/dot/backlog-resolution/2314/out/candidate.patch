@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146586,37 +146586,80 @@
+ 	}
+ 	records := make(map[[32]byte]*authRecord, len(rr.AuthLive))
+ 	children := map[[32]byte][][32]byte{}
+-	componentRefs := make(map[[32]byte]int)
++	// First discover the exact record graph. If a source record fails to
++	// load, validate all earlier records' own components in original order
++	// before returning that failure (the original error precedence).
++	var loadErr error
+ 	for _, id := range rr.AuthLive {
+ 		sha, _ := decodeHexSHA256(id)
+-		rec, err := s.authLoad(sha)
+-		if err != nil {
+-			return report, err
++		rec, e := s.authLoad(sha)
++		if e != nil {
++			loadErr = e
++			break
+ 		}
+ 		if rec == nil {
+-			return report, errAuthMissing
++			loadErr = errAuthMissing
++			break
+ 		}
+ 		records[sha] = rec
+ 		for _, base := range rec.Bases {
+ 			children[base.SHA] = append(children[base.SHA], sha)
+ 		}
+-		refs, err := s.authRecordChunks(rec)
+-		if err != nil {
+-			return report, err
++	}
++	const maxObject, maxTargets, maxAnchors, maxStaging = 32 << 20, 8, 4, 16 << 20
++	eligible := func(base [32]byte) bool {
++		dependents := children[base]
++		if rr.authRoots[base] || records[base].Form != authFormPin || len(dependents) == 0 || len(dependents) > maxTargets {
++			return false
++		}
++		for _, sha := range dependents {
++			m, inScope := manifests[sha]
++			r := records[sha]
++			if !inScope || m.TotalLength > maxObject || !rr.authRoots[sha] || len(children[sha]) != 0 || r.Form != authFormDelta || len(r.Bases) != 1 {
++				return false
++			}
++		}
++		return true
++	}
++	projection := map[[32]byte]bool{}
++	if loadErr == nil {
++		for base := range records {
++			if eligible(base) {
++				for _, p := range records[base].Pieces {
++					if !rr.directChunks.has(p.SHA) {
++						projection[p.SHA] = true
++					}
++				}
++			}
++		}
++	}
++	componentRefs := make(map[[32]byte]int)
++	for _, id := range rr.AuthLive {
++		sha, _ := decodeHexSHA256(id)
++		rec, ok := records[sha]
++		if !ok {
++			return report, loadErr
++		}
++		// Even with no projection, verify every complete own closure and
++		// decode every referenced digest in the original record order.
++		refs, e := s.authRecordChunks(rec)
++		if e != nil {
++			return report, e
+ 		}
+-		seen := make(map[[32]byte]bool, len(refs))
++		seen := map[[32]byte]bool{}
+ 		for _, c := range refs {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				return report, err
++			sum, e := decodeHexSHA256(c.SHA256)
++			if e != nil {
++				return report, e
+ 			}
+-			if !seen[sum] {
++			if projection[sum] && !seen[sum] {
+ 				seen[sum] = true
+-				componentRefs[sum]++
++				if componentRefs[sum] < 2 {
++					componentRefs[sum]++
++				}
+ 			}
+ 		}
+ 	}
+-	const maxObject, maxTargets, maxAnchors, maxStaging = 32 << 20, 8, 4, 16 << 20
+ 	anchors := make([][32]byte, 0, len(manifests))
+ 	for sha, m := range manifests {
+ 		if r := records[sha]; m.TotalLength > 0 && m.TotalLength <= maxObject && (r == nil || len(r.Bases) == 0) {
+@@ -146649,22 +146692,10 @@
+ 			return report, err
+ 		}
+ 		base, _ := decodeHexSHA256(id)
+-		dependents := children[base]
+-		if rr.authRoots[base] || records[base].Form != authFormPin || len(dependents) == 0 || len(dependents) > maxTargets {
+-			continue
+-		}
+-		ok := true
+-		for _, sha := range dependents {
+-			m, inScope := manifests[sha]
+-			r := records[sha]
+-			if !inScope || m.TotalLength > maxObject || !rr.authRoots[sha] || len(children[sha]) != 0 || r.Form != authFormDelta || len(r.Bases) != 1 {
+-				ok = false
+-				break
+-			}
+-		}
+-		if !ok {
++		if !eligible(base) {
+ 			continue
+ 		}
++		dependents := children[base]
+ 
+ 		// Only charge exclusive dependency components. Every other verified
+ 		// live body, even outside the requested key, can share the old pin.
+@@ -146795,7 +146826,6 @@
+ 	}
+ 	return report, err
+ }
+-
+ func (s *Store) applyAuthorityRebase(ctx context.Context, report *AuthRebaseReport, targets []authRebaseTarget, pin *authRecord, manifests map[[32]byte]manifestV1, reserve uint64, maxAmp float64) error {
+ 	if err := s.checkAuthDiskReserve(max(reserve, 1), uint64(report.StagingBytes), 1); err != nil {
+ 		return err
+@@ -157599,7 +157629,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "4a5887363dc2c84e917caa6afe04f595a0e62ce26bc2416f3fa9e1ceebb829bd"
+ 
+ // END rgProducerSource
+ 

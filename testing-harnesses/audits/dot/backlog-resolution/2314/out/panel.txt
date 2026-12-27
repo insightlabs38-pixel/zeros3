@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeProjectedRebase2314
+    regression_test.go:89: actual body_records=130 unrelated=128 arm=0 rep=0 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=55342552 wall=160.798313ms
+    regression_test.go:89: actual body_records=130 unrelated=128 arm=1 rep=0 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=55393536 wall=1.121435445s
+    regression_test.go:89: actual body_records=130 unrelated=128 arm=1 rep=1 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=55222624 wall=144.22578ms
+    regression_test.go:89: actual body_records=130 unrelated=128 arm=0 rep=1 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=55340336 wall=142.78598ms
+    regression_test.go:89: actual body_records=130 unrelated=128 arm=0 rep=2 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=55299432 wall=138.689836ms
+    regression_test.go:89: actual body_records=130 unrelated=128 arm=1 rep=2 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=55215368 wall=135.889948ms
+    regression_test.go:89: actual body_records=2050 unrelated=2048 arm=0 rep=0 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=64802312 wall=179.459059ms
+    regression_test.go:89: actual body_records=2050 unrelated=2048 arm=1 rep=0 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=64442792 wall=159.257479ms
+    regression_test.go:89: actual body_records=2050 unrelated=2048 arm=1 rep=1 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=64131352 wall=181.058406ms
+    regression_test.go:89: actual body_records=2050 unrelated=2048 arm=0 rep=1 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=64727104 wall=158.756682ms
+    regression_test.go:89: actual body_records=2050 unrelated=2048 arm=0 rep=2 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=65852136 wall=152.618739ms
+    regression_test.go:89: actual body_records=2050 unrelated=2048 arm=1 rep=2 target=1 rebase=0 freed=1027635 added=409340 staging=409600 alloc=64393536 wall=153.019194ms
+--- PASS: TestBacklogNativeProjectedRebase2314 (12.57s)
+PASS
