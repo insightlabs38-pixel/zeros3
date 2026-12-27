@@ -274,6 +274,19 @@ func TestDF235RecoveryArchive(t *testing.T) {
 	if _, err := runRecovery(planFile, dest2, recoveryOptions{Archives: []string{arch}}); err == nil || !strings.Contains(err.Error(), "another recovery") {
 		t.Fatalf("another plan's staging: %v", err)
 	}
+	// discard removes it, and only what is one.
+	mustOK(t, discardRecovery(dest2))
+	if _, err := os.Stat(dest2 + recoveryStageExt); !os.IsNotExist(err) {
+		t.Fatal("discard left the staging directory")
+	}
+	other := filepath.Join(t.TempDir(), "x")
+	mustOK(t, os.MkdirAll(filepath.Join(other+recoveryStageExt, "store"), 0o755))
+	if err := discardRecovery(other); err == nil {
+		t.Fatal("discard of no staging directory")
+	}
+	if _, err := os.Stat(filepath.Join(other+recoveryStageExt, "store")); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestDF235RecoveryDomains(t *testing.T) {

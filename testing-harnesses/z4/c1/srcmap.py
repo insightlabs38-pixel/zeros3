@@ -133,6 +133,7 @@ ents = [
  ("Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)", "// 16zp. Budgets"),
  ("Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)", "// 16zq. Transactions"),
  ("Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)", "// 16zr. Restore"),
+ ("Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)", "// 16zr2. Recovery plans"),
  ("Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)", "// 16zs. Object versions"),
  ("Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)", "// 16zs2. Lifecycle rules"),
  ("Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)", "// 16zs3. Change feeds"),

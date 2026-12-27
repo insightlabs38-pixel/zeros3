@@ -1,0 +1,19 @@
+# lab.sh /tmp/zs3new . a2580d87 b6d507fd 7db1c913 on candidate 073e0223+lab (zeros3.go d5a22edf), 2026-12-27T13:52:59Z, 4 vCPU, Go 1.27.5, loopback, one disk
+data: 3 revisions, 14690849 .. 15106214 bytes, 187 files
+source: store 24.22 MB, versions 559, delete markers 0, tree 01a2b7c6-ae70-77c9-ad47-c6bd5ed3f1bd
+copies: archive 5.74 MB in 21.774 s, recovery file 0.82 MB in 0.439 s, copy 0.077 s; plan 3395 bytes in 0.051 s (served store): {"plan_sha256":"477f6ca7b85464cd215935c823847c1ce2f8d6ea11579da31b8f6da0a7d2ba47","roots":9,"sources":1,"from_the_plan":["buckets","lifecycle","owners","protection","tier_policy","versioning"]}
+read source round 1: 0.266 s, 187 GETs, p50 0.83 ms, p99 4.67 ms
+read source round 2: 0.334 s, 187 GETs, p50 0.98 ms, p99 16.43 ms
+read source round 3: 0.211 s, 187 GETs, p50 0.68 ms, p99 2.91 ms
+damaged copy refused by verify
+repair from the recovery file: 0.106 s, exact
+incumbent import: 0.669 s, store 9.91 MB; against the plan: differs: (None, ["bucket code versioning: false, the plan's true", "bucket code lifecycle: none, the plan's sha256:25c2da1be6a9", "owner team: detached code, the plan's attached code", "tier policy: none, the plan's sha256:346ca803dad1", "protection: none, the plan's k=16 m=2 domains=0"])
+recovery run: 0.659 s, store 9.91 MB, {'same': True, 'applied': ['tier policy', 'versioning of code', 'lifecycle of code', 'protection'], 'rehomed_owners': ['team'], 'extra': ['tree:7a336f77-587d-89b6-9e6c-953cccd428a6@3']}
+no staging left
+independent: versions 559/559, markers 0/0, tree head export vs git archive 7db1c913: equal
+{"Rules":[{"ID":"old","Status":"Enabled","Filter":{"Prefix":"docs/"},"NoncurrentVersionExpiration":{"NoncurrentDays":90,"NewerNoncurrentVersions":2}}]}
+[('team', 'attached')]
+read recovered round 1: 0.317 s, 187 GETs, p50 0.86 ms, p99 8.33 ms
+read recovered round 2: 0.414 s, 187 GETs, p50 1.12 ms, p99 28.81 ms
+read recovered round 3: 0.236 s, 187 GETs, p50 0.70 ms, p99 3.62 ms
+objects read back equal git archive 7db1c913

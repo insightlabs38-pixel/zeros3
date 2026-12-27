@@ -421,6 +421,32 @@ member explains the format, the second is a reader that needs only Python.
 - `repair` takes damaged copies, recovery files and pieces together, in any order.
 - `zs3recover.py`, written beside the first file, does the same with Python's standard library and says what the format is.
 
+### Recovery plans: what a restore must bring back (DF235)
+
+An archive brings content back, but not everything that makes a store behave as it did: whether S3 clients see a bucket's
+versions, its lifecycle rules, an owner's attachment (a new store has another ID), the tier policy and protection. A plan is one
+small file of the store's roots (every snapshot, every generation of volumes and trees, every bucket's history, each with its
+commitment), its settings, and which of the copies given hold which root. Keep it with the copies.
+
+```bash
+./zeros3 archive create -endpoint "$URL" -scope s3://code -tree "$TREE@all" -out code.tar   # the copies first
+./zeros3 recovery plan -store /srv/zeros3 -out code.plan code.tar   # also while the store is served; domains from PROTECT.json
+./zeros3 archive protect code.plan                                  # a plan is a file like any other
+./zeros3 recovery run -plan code.plan -store /srv/new code.tar       # or -domain DIR ... of the lost store's domains
+./zeros3 recovery check -plan code.plan -store /srv/new             # exit 1 if anything differs
+./zeros3 recovery discard -store /srv/new                           # what a run that stopped left in /srv/new.recovering
+```
+
+- **Before:** `uncovered` lists roots that no copy holds, `from_the_plan` the settings that only the plan holds.
+- **run** imports into `NEW.recovering/store`, sets what the copies did not bring, attaches owners whose buckets are all back with
+  their creation instants, checks, and only then renames the store to NEW. A value a copy brought that differs from the plan's
+  is reported, never chosen. Protection comes back beside the store; for domains give `-protect-domain`, or accept an unprotected
+  store with `-unprotected`. A rerun of the same plan goes on; another plan's staging directory is refused.
+- **check** names missing roots, roots at another commitment, settings that differ, and roots the plan does not know (`extra`:
+  newer, or a generation that the restore itself wrote, such as an owner's record).
+- **Limits:** a plan of a serving store is exact per root, not one instant. It does not carry budgets (a file of `serve`),
+  followers, pools or replicas, which are of a server, not of a store. Open uploads are counted and lost, as in any archive.
+
 ### One owner's bucket or prefix, with its versions
 
 A scope is a bucket or a prefix of it. Its archive holds the objects, every retained
