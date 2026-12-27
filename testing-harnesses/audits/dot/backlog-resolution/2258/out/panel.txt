@@ -1,0 +1,21 @@
+=== RUN   TestBacklogSignedSpool2258
+=== RUN   TestBacklogSignedSpool2258/0-0
+    regression_test.go:337: head 400
+=== RUN   TestBacklogSignedSpool2258/0-1
+    regression_test.go:337: head 400
+=== RUN   TestBacklogSignedSpool2258/0-2
+    regression_test.go:337: head 400
+=== RUN   TestBacklogSignedSpool2258/1-1
+    regression_test.go:337: head 400
+=== RUN   TestBacklogSignedSpool2258/1-2
+    regression_test.go:337: head 400
+=== RUN   TestBacklogSignedSpool2258/1-0
+    regression_test.go:337: head 400
+--- FAIL: TestBacklogSignedSpool2258 (3.96s)
+    --- FAIL: TestBacklogSignedSpool2258/0-0 (0.48s)
+    --- FAIL: TestBacklogSignedSpool2258/0-1 (0.49s)
+    --- FAIL: TestBacklogSignedSpool2258/0-2 (0.47s)
+    --- FAIL: TestBacklogSignedSpool2258/1-1 (1.53s)
+    --- FAIL: TestBacklogSignedSpool2258/1-2 (0.38s)
+    --- FAIL: TestBacklogSignedSpool2258/1-0 (0.47s)
+FAIL
