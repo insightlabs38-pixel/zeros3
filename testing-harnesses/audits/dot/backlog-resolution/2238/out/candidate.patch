@@ -1,0 +1,144 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157677,7 +157677,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0fe4dcd60e47a9990899da4007c5033e209a9f6a7f176974ee93e3451661d48d"
++const rgProducerSource = "155ee177383f95b78e34abc97925f6a066207a33578c9b051d74a19e5c061689"
+ 
+ // END rgProducerSource
+ 
+@@ -255547,7 +255547,13 @@
+ 		y.Parts[i].Provenance = nil
+ 	}
+ 	problems := map[string]string{}
+-	if err := expProvenance(&y, lists, open); err != nil {
++	historical := map[string]uint8{}
++	for _, p := range x.Parts {
++		if p.Provenance != nil {
++			historical[p.Member] = p.Provenance.LayerScan
++		}
++	}
++	if err := expProvenanceMode(&y, lists, open, historical); err != nil {
+ 		for _, p := range x.Parts {
+ 			if p.Provenance != nil {
+ 				problems[p.Member] = "what it was made of: " + err.Error()
+@@ -259288,6 +259294,7 @@
+ 
+ // ExpProvenance is what a part was made of: recorded, and what of it was checked.
+ type ExpProvenance struct {
++	LayerScan uint8         `json:"layer_scan_version,omitempty"` // absent: original raw tar/gzip scan; 2: native standard zstd added
+ 	From      []string      `json:"from"`
+ 	Builder   string        `json:"builder,omitempty"` // the caller's word
+ 	Materials []ExpMaterial `json:"materials"`
+@@ -259579,7 +259586,57 @@
+ 
+ // expLayers calls fn with each regular file of an image's layers, by the SHA-256 of its content, in closure order. A layer
+ // that cannot be read without a decoder this build lacks is counted and passed over.
++// expScanZstdLayer verifies the complete frame stream before emitting any
++// per-file content hashes. Limits or unsupported dictionary/format features
++// are unread, not partial evidence; malformed data is an error.
++func expScanZstdLayer(r io.Reader, fn func([32]byte)) (bool, error) {
++	pr, pw := io.Pipe()
++	done := make(chan error, 1)
++	go func() { _, e := repZSDecodePlain(r, pw, repZstdLimits()); pw.CloseWithError(e); done <- e }()
++	tr := tar.NewReader(pr)
++	found := map[[32]byte]bool{}
++	var scanErr error
++	for {
++		h, e := tr.Next()
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			scanErr = e
++			break
++		}
++		if h.Typeflag != tar.TypeReg || h.Size == 0 {
++			continue
++		}
++		hash := sha256.New()
++		n, e := io.Copy(hash, tr)
++		if e != nil || n != h.Size {
++			scanErr = cmp.Or(e, io.ErrUnexpectedEOF)
++			break
++		}
++		found[[32]byte(hash.Sum(nil))] = true
++	}
++	if scanErr == nil {
++		_, scanErr = io.Copy(io.Discard, pr)
++	}
++	pr.CloseWithError(scanErr)
++	decodeErr := <-done
++	if errors.Is(decodeErr, repZSErrUnsupported) || errors.Is(decodeErr, repZSErrLimit) {
++		return false, nil
++	}
++	if e := cmp.Or(scanErr, decodeErr); e != nil {
++		return false, e
++	}
++	for h := range found {
++		fn(h)
++	}
++	return true, nil
++}
++
+ func expLayers(files *ckFiles, blobs map[string]*expBlob, fn func(sum [32]byte)) (unread int, err error) {
++	return expLayersMode(files, blobs, fn, false)
++}
++func expLayersMode(files *ckFiles, blobs map[string]*expBlob, fn func(sum [32]byte), zstd bool) (unread int, err error) {
+ 	budget := int64(expLayerScan)
+ 	for _, d := range slices.Sorted(maps.Keys(blobs)) {
+ 		b := blobs[d]
+@@ -259608,6 +259665,16 @@
+ 				return unread, fmt.Errorf("layer %s: %w", d, err)
+ 			}
+ 			r = z
++		case zstd && strings.HasSuffix(mt, "+zstd"):
++			ok, e := expScanZstdLayer(r, fn)
++			f.Close()
++			if e != nil {
++				return unread, fmt.Errorf("layer %s: %w", d, e)
++			}
++			if !ok {
++				unread++
++			}
++			continue
+ 		default:
+ 			f.Close()
+ 			unread++
+@@ -259885,9 +259952,16 @@
+ // expProvenance records the materials of each part that names some and checks what can be checked: an image made of
+ // files holds them in its layers. lists gives a part's MEMBER.files, open its files.
+ func expProvenance(x *ExperimentRecord, lists func(member string) ([]byte, error), open func(member string) (*ckFiles, []expFile, error)) error {
++	return expProvenanceMode(x, lists, open, nil)
++}
++func expProvenanceMode(x *ExperimentRecord, lists func(member string) ([]byte, error), open func(member string) (*ckFiles, []expFile, error), historical map[string]uint8) error {
+ 	for i := range x.Parts {
+ 		p := &x.Parts[i]
+ 		role := x.role(p.Member)
++		mode := historical[p.Member]
++		if mode != 0 && mode != 2 {
++			return expErr("member %s: unknown provenance layer scan %d", p.Member, mode)
++		}
+ 		if len(role.From) == 0 {
+ 			continue
+ 		}
+@@ -259912,7 +259986,16 @@
+ 						return err
+ 					}
+ 					found = map[[32]byte]bool{}
+-					if unread, err = expLayers(files, blobs, func(sum [32]byte) { found[sum] = true }); err != nil {
++					if historical == nil {
++						for _, b := range blobs {
++							if b.path != "" && b.recipe == "" && strings.HasSuffix(b.desc.MediaType, "+zstd") {
++								mode = 2
++								break
++							}
++						}
++					}
++					pv.LayerScan = mode
++					if unread, err = expLayersMode(files, blobs, func(sum [32]byte) { found[sum] = true }, mode == 2); err != nil {
+ 						return fmt.Errorf("member %s: %w", p.Member, err)
+ 					}
+ 				}

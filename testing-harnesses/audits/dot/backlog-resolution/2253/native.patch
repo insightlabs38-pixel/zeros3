@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -281408,18 +281408,23 @@
+ 	for _, k := range m.st.Pending {
+ 		want[k] = nil
+ 	}
+-	_, end, err := m.src(ctx, ChangesQuery{Bucket: m.st.Bucket, Prefix: m.st.Prefix, Snapshot: true}, func(e *ChangeEvent) error {
++	versioned := false
++	h, end, err := m.src(ctx, ChangesQuery{Bucket: m.st.Bucket, Prefix: m.st.Prefix, Snapshot: true}, func(e *ChangeEvent) error {
+ 		switch e.Op {
+ 		case "have":
+ 			want[e.Key] = e.New
+ 		case "bucket":
+-			m.st.Versioned = e.Versioning == versioningEnabled
++			versioned = e.Versioning == versioningEnabled
+ 		}
+ 		return nil
+ 	})
+ 	if err != nil {
+ 		return err
+ 	}
++	if h.Store == "" || m.st.Store != "" && m.st.Store != h.Store {
++		return fmt.Errorf("changes mirror: the snapshot is of store %s, the backup of %s", h.Store, m.st.Store)
++	}
++	m.st.Store, m.st.Versioned = h.Store, versioned
+ 	m.st.Pending = nil
+ 	if err := m.settle(ctx, want); err != nil {
+ 		return err
+@@ -281439,6 +281444,7 @@
+ 	}
+ 	for n := 0; pages == 0 || n < pages; n++ {
+ 		want := map[string]*ChangeObject{}
++		versioned := m.st.Versioned
+ 		q := ChangesQuery{Bucket: m.st.Bucket, Prefix: m.st.Prefix, After: m.st.Cursor, Wait: wait}
+ 		h, end, err := m.src(ctx, q, func(e *ChangeEvent) error {
+ 			m.report.Events++
+@@ -281448,6 +281454,10 @@
+ 			case "delete":
+ 				want[e.Key] = nil
+ 			case "bucket-delete":
++				versioned = false
++				for _, k := range m.st.Pending {
++					want[k] = nil
++				}
+ 				for k := range m.st.Objects {
+ 					want[k] = nil
+ 				}
+@@ -281456,7 +281466,7 @@
+ 				}
+ 			case "bucket-config":
+ 				if e.Versioning == versioningEnabled {
+-					m.st.Versioned = true
++					versioned = true
+ 				}
+ 			}
+ 			return nil
+@@ -281470,11 +281480,15 @@
+ 		if err != nil {
+ 			return err
+ 		}
++		if h.Store == "" {
++			return errors.New("changes mirror: the feed has no store identity")
++		}
+ 		if m.st.Store == "" {
+ 			m.st.Store = h.Store
+ 		} else if m.st.Store != h.Store {
+ 			return fmt.Errorf("changes mirror: the feed is of store %s, the backup of %s", h.Store, m.st.Store)
+ 		}
++		m.st.Versioned = versioned
+ 		if err := m.settle(ctx, want); err != nil {
+ 			return err
+ 		}
