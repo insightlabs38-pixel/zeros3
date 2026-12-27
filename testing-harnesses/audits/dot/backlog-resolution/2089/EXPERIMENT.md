@@ -1,0 +1,3 @@
+# Fixed experiment selection supplemental exact-source boundary
+
+Exact2085 final2d7537afb2ff0dd62741d0943783b96c5090e039, not a new candidate or cumulative. Actual signed local client capability5, cached older capability4 refusal before POST, mixed fixed tree plus live snapshot/tree/snapshot with correct member index translation and independent restore, and all-fixed selection. Ordinary generation captures unaffected; no auth scheme changes. Confirm exact fully pinned immutable generation, ordinary live snapshot bodies, and durable record. Test-only same-source reference before final admission.
