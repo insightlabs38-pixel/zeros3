@@ -1,0 +1,369 @@
+=== RUN   TestBacklogNativeB2BlockRanges2503
+=== RUN   TestBacklogNativeB2BlockRanges2503/map-old
+=== RUN   TestBacklogNativeB2BlockRanges2503/map-old/floor--2
+    regression_test.go:138: frame=map-old floor=-2 nativeRows=77 paged=false files=9 allocated=4902912 fileBytes=4875544
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4891325 overlapOrdinal=4861585 overlapDigest=4861585 wall=7.944962ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=337295 overlapOrdinal=322425 overlapDigest=322425 wall=268.545µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4891325 overlapOrdinal=4861585 overlapDigest=4861585 wall=6.521803ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=337295 overlapOrdinal=322425 overlapDigest=322425 wall=452.984µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=501136 rawRequest=501534 overlapAll=752734 overlapOrdinal=674981 overlapDigest=674981 wall=729.562µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=40369 rawRequest=40767 overlapAll=251320 overlapOrdinal=236450 overlapDigest=236450 wall=172.27µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=41920 rawRequest=42318 overlapAll=199666 overlapOrdinal=184796 overlapDigest=184796 wall=93.841µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=38539 rawRequest=38937 overlapAll=259040 overlapOrdinal=223737 overlapDigest=223737 wall=142.235µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=38839 rawRequest=39237 overlapAll=282503 overlapOrdinal=177366 overlapDigest=177366 wall=138.389µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=54148 rawRequest=54546 overlapAll=282835 overlapOrdinal=267965 overlapDigest=267965 wall=161.504µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=54477 rawRequest=54875 overlapAll=467094 overlapOrdinal=303529 overlapDigest=303529 wall=68.874µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=39872 rawRequest=40270 overlapAll=218198 overlapOrdinal=203328 overlapDigest=203328 wall=95.715µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=54504 rawRequest=54902 overlapAll=290126 overlapOrdinal=275256 overlapDigest=275256 wall=146.721µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=51777 rawRequest=52175 overlapAll=326679 overlapOrdinal=311809 overlapDigest=311809 wall=205.75µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=39430 rawRequest=39828 overlapAll=269645 overlapOrdinal=254775 overlapDigest=254775 wall=175.315µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=39527 rawRequest=39925 overlapAll=387528 overlapOrdinal=270321 overlapDigest=270321 wall=227.503µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=38622 rawRequest=39020 overlapAll=290746 overlapOrdinal=275876 overlapDigest=275876 wall=157.608µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=54584 rawRequest=54982 overlapAll=267598 overlapOrdinal=252728 overlapDigest=252728 wall=151.98µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=39262 rawRequest=39660 overlapAll=290816 overlapOrdinal=275946 overlapDigest=275946 wall=271.33µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=51618 rawRequest=52016 overlapAll=345386 overlapOrdinal=240249 overlapDigest=240249 wall=70.456µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=38571 rawRequest=38969 overlapAll=243122 overlapOrdinal=228252 overlapDigest=228252 wall=135.885µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/map-old/floor--1
+    regression_test.go:138: frame=map-old floor=-1 nativeRows=108 paged=false files=9 allocated=4907008 fileBytes=4878768
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4861811 overlapOrdinal=4861585 overlapDigest=4861585 wall=6.717064ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=218752 overlapOrdinal=109468 overlapDigest=109468 wall=181.304µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4861811 overlapOrdinal=4861585 overlapDigest=4861585 wall=4.150194ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=218752 overlapOrdinal=109468 overlapDigest=109468 wall=194.173µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=501136 rawRequest=501534 overlapAll=561054 overlapOrdinal=527989 overlapDigest=527989 wall=460.876µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=40369 rawRequest=40767 overlapAll=95722 overlapOrdinal=95496 overlapDigest=95496 wall=81.273µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=41920 rawRequest=42318 overlapAll=70440 overlapOrdinal=70214 overlapDigest=70214 wall=57.587µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=38539 rawRequest=38937 overlapAll=124223 overlapOrdinal=103617 overlapDigest=103617 wall=111.648µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=38839 rawRequest=39237 overlapAll=146926 overlapOrdinal=73555 overlapDigest=73555 wall=113.16µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=54148 rawRequest=54546 overlapAll=167675 overlapOrdinal=167449 overlapDigest=167449 wall=124.988µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=54477 rawRequest=54875 overlapAll=219208 overlapOrdinal=109696 overlapDigest=109696 wall=159.711µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=39872 rawRequest=40270 overlapAll=62930 overlapOrdinal=62704 overlapDigest=62704 wall=52.229µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=54504 rawRequest=54902 overlapAll=269405 overlapOrdinal=190191 overlapDigest=190191 wall=214.604µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=51777 rawRequest=52175 overlapAll=104128 overlapOrdinal=103902 overlapDigest=103902 wall=80.081µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=39430 rawRequest=39828 overlapAll=97337 overlapOrdinal=97111 overlapDigest=97111 wall=81.623µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=39527 rawRequest=39925 overlapAll=138985 overlapOrdinal=105995 overlapDigest=105995 wall=104.017µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=38622 rawRequest=39020 overlapAll=103828 overlapOrdinal=103602 overlapDigest=103602 wall=81.553µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=54584 rawRequest=54982 overlapAll=157136 overlapOrdinal=156910 overlapDigest=156910 wall=158.089µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=39262 rawRequest=39660 overlapAll=181540 overlapOrdinal=181314 overlapDigest=181314 wall=338.06µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=51618 rawRequest=52016 overlapAll=176970 overlapOrdinal=103599 overlapDigest=103599 wall=170.127µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=38571 rawRequest=38969 overlapAll=190220 overlapOrdinal=95202 overlapDigest=95202 wall=139.971µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/map-old/floor-0
+    regression_test.go:138: frame=map-old floor=0 nativeRows=412 paged=false files=9 allocated=4935680 fileBytes=4910385
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4861835 overlapOrdinal=4861585 overlapDigest=4861585 wall=6.430266ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=14381 overlapOrdinal=14131 overlapDigest=14131 wall=40.942µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4861835 overlapOrdinal=4861585 overlapDigest=4861585 wall=6.785883ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=14381 overlapOrdinal=14131 overlapDigest=14131 wall=180.182µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=501136 rawRequest=501534 overlapAll=501884 overlapOrdinal=501634 overlapDigest=501634 wall=637.653µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=40369 rawRequest=40767 overlapAll=41117 overlapOrdinal=40867 overlapDigest=40867 wall=52.56µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=41920 rawRequest=42318 overlapAll=42668 overlapOrdinal=42418 overlapDigest=42418 wall=73.832µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=38539 rawRequest=38937 overlapAll=39287 overlapOrdinal=39037 overlapDigest=39037 wall=80.08µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=38839 rawRequest=39237 overlapAll=39587 overlapOrdinal=39337 overlapDigest=39337 wall=44.307µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=54148 rawRequest=54546 overlapAll=54896 overlapOrdinal=54646 overlapDigest=54646 wall=61.483µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=54477 rawRequest=54875 overlapAll=55225 overlapOrdinal=54975 overlapDigest=54975 wall=57.196µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=39872 rawRequest=40270 overlapAll=40620 overlapOrdinal=40370 overlapDigest=40370 wall=43.405µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=54504 rawRequest=54902 overlapAll=55252 overlapOrdinal=55002 overlapDigest=55002 wall=152.6µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=51777 rawRequest=52175 overlapAll=52525 overlapOrdinal=52275 overlapDigest=52275 wall=106.16µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=39430 rawRequest=39828 overlapAll=40178 overlapOrdinal=39928 overlapDigest=39928 wall=56.635µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=39527 rawRequest=39925 overlapAll=40275 overlapOrdinal=40025 overlapDigest=40025 wall=45.158µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=38622 rawRequest=39020 overlapAll=39370 overlapOrdinal=39120 overlapDigest=39120 wall=52.459µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=54584 rawRequest=54982 overlapAll=55332 overlapOrdinal=55082 overlapDigest=55082 wall=60.792µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=39262 rawRequest=39660 overlapAll=40010 overlapOrdinal=39760 overlapDigest=39760 wall=50.947µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=51618 rawRequest=52016 overlapAll=52366 overlapOrdinal=52116 overlapDigest=52116 wall=134.543µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=38571 rawRequest=38969 overlapAll=39319 overlapOrdinal=39069 overlapDigest=39069 wall=51.457µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/map-old/floor-4096
+    regression_test.go:138: frame=map-old floor=4096 nativeRows=366 paged=false files=9 allocated=4935680 fileBytes=4905601
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4861835 overlapOrdinal=4861585 overlapDigest=4861585 wall=6.948034ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=41613 overlapOrdinal=41363 overlapDigest=41363 wall=66.069µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4861835 overlapOrdinal=4861585 overlapDigest=4861585 wall=5.548886ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=41613 overlapOrdinal=41363 overlapDigest=41363 wall=112.74µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=501136 rawRequest=501534 overlapAll=528484 overlapOrdinal=528234 overlapDigest=528234 wall=576.81µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=40369 rawRequest=40767 overlapAll=68339 overlapOrdinal=68089 overlapDigest=68089 wall=73.691µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=41920 rawRequest=42318 overlapAll=56316 overlapOrdinal=56066 overlapDigest=56066 wall=45.319µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=38539 rawRequest=38937 overlapAll=65652 overlapOrdinal=65402 overlapDigest=65402 wall=74.413µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=38839 rawRequest=39237 overlapAll=66067 overlapOrdinal=65817 overlapDigest=65817 wall=310.689µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=54148 rawRequest=54546 overlapAll=82138 overlapOrdinal=81888 overlapDigest=81888 wall=88.494µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=54477 rawRequest=54875 overlapAll=82519 overlapOrdinal=82269 overlapDigest=82269 wall=66.37µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=39872 rawRequest=40270 overlapAll=54268 overlapOrdinal=54018 overlapDigest=54018 wall=45.509µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=54504 rawRequest=54902 overlapAll=82479 overlapOrdinal=82229 overlapDigest=82229 wall=66.35µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=51777 rawRequest=52175 overlapAll=66173 overlapOrdinal=65923 overlapDigest=65923 wall=54.212µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=39430 rawRequest=39828 overlapAll=53826 overlapOrdinal=53576 overlapDigest=53576 wall=45.96µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=39527 rawRequest=39925 overlapAll=67191 overlapOrdinal=66941 overlapDigest=66941 wall=51.558µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=38622 rawRequest=39020 overlapAll=66009 overlapOrdinal=65759 overlapDigest=65759 wall=54.432µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=54584 rawRequest=54982 overlapAll=82732 overlapOrdinal=82482 overlapDigest=82482 wall=64.738µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=39262 rawRequest=39660 overlapAll=66655 overlapOrdinal=66405 overlapDigest=66405 wall=57.136µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=51618 rawRequest=52016 overlapAll=78846 overlapOrdinal=78596 overlapDigest=78596 wall=1.101573ms
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=38571 rawRequest=38969 overlapAll=65899 overlapOrdinal=65649 overlapDigest=65649 wall=55.934µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/map-old/floor-16384
+    regression_test.go:138: frame=map-old floor=16384 nativeRows=217 paged=false files=9 allocated=4915200 fileBytes=4890105
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4889443 overlapOrdinal=4861585 overlapDigest=4861585 wall=5.958505ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=109995 overlapOrdinal=96066 overlapDigest=96066 wall=72.87µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=4861151 rawRequest=4861549 overlapAll=4889443 overlapOrdinal=4861585 overlapDigest=4861585 wall=8.538643ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=13633 rawRequest=14031 overlapAll=109995 overlapOrdinal=96066 overlapDigest=96066 wall=211.91µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=501136 rawRequest=501534 overlapAll=608985 overlapOrdinal=569059 overlapDigest=569059 wall=568.018µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=40369 rawRequest=40767 overlapAll=134174 overlapOrdinal=120245 overlapDigest=120245 wall=113.852µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=41920 rawRequest=42318 overlapAll=110577 overlapOrdinal=96648 overlapDigest=96648 wall=61.663µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=38539 rawRequest=38937 overlapAll=127045 overlapOrdinal=92736 overlapDigest=92736 wall=77.858µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=38839 rawRequest=39237 overlapAll=132863 overlapOrdinal=118934 overlapDigest=118934 wall=81.232µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=54148 rawRequest=54546 overlapAll=163352 overlapOrdinal=149423 overlapDigest=149423 wall=106.1µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=54477 rawRequest=54875 overlapAll=164634 overlapOrdinal=123289 overlapDigest=123289 wall=109.525µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=39872 rawRequest=40270 overlapAll=108380 overlapOrdinal=94451 overlapDigest=94451 wall=59.089µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=54504 rawRequest=54902 overlapAll=164186 overlapOrdinal=150257 overlapDigest=150257 wall=106.892µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=51777 rawRequest=52175 overlapAll=107186 overlapOrdinal=93257 overlapDigest=93257 wall=62.995µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=39430 rawRequest=39828 overlapAll=107897 overlapOrdinal=93968 overlapDigest=93968 wall=69.404µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=39527 rawRequest=39925 overlapAll=134874 overlapOrdinal=94275 overlapDigest=94275 wall=81.723µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=38622 rawRequest=39020 overlapAll=132727 overlapOrdinal=118798 overlapDigest=118798 wall=103.396µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=54584 rawRequest=54982 overlapAll=164233 overlapOrdinal=150304 overlapDigest=150304 wall=114.743µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=39262 rawRequest=39660 overlapAll=125018 overlapOrdinal=111089 overlapDigest=111089 wall=89.325µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=51618 rawRequest=52016 overlapAll=132793 overlapOrdinal=118864 overlapDigest=118864 wall=199.732µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=38571 rawRequest=38969 overlapAll=132745 overlapOrdinal=92983 overlapDigest=92983 wall=82.334µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/point-old
+=== RUN   TestBacklogNativeB2BlockRanges2503/point-old/floor--2
+    regression_test.go:138: frame=point-old floor=-2 nativeRows=75 paged=false files=9 allocated=5021696 fileBytes=4995678
+    regression_test.go:170: query=0 kind=full ranges=57 externalBlock=4978428 rawRequest=4979715 overlapAll=9497483 overlapOrdinal=4981927 overlapDigest=4981927 wall=10.40712ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=1090 rawRequest=2377 overlapAll=266322 overlapOrdinal=158776 overlapDigest=158776 wall=580.717µs
+    regression_test.go:170: query=2 kind=series ranges=32 externalBlock=21946 rawRequest=23233 overlapAll=2980787 overlapOrdinal=729854 overlapDigest=729854 wall=1.091117ms
+    regression_test.go:170: query=3 kind=map ranges=59 externalBlock=228376 rawRequest=229663 overlapAll=4882762 overlapOrdinal=1077705 overlapDigest=1077705 wall=2.266602ms
+    regression_test.go:170: query=4 kind=region ranges=12 externalBlock=11461 rawRequest=12748 overlapAll=909397 overlapOrdinal=299296 overlapDigest=299296 wall=261.425µs
+    regression_test.go:170: query=5 kind=random-window ranges=11 externalBlock=7820 rawRequest=9107 overlapAll=1175116 overlapOrdinal=339878 overlapDigest=339878 wall=240.473µs
+    regression_test.go:170: query=6 kind=random-window ranges=9 externalBlock=10587 rawRequest=11874 overlapAll=540954 overlapOrdinal=143086 overlapDigest=143086 wall=109.541µs
+    regression_test.go:170: query=7 kind=random-window ranges=7 externalBlock=5087 rawRequest=6374 overlapAll=364625 overlapOrdinal=212468 overlapDigest=212468 wall=269.847µs
+    regression_test.go:170: query=8 kind=random-window ranges=10 externalBlock=5679 rawRequest=6966 overlapAll=734617 overlapOrdinal=257953 overlapDigest=257953 wall=147.392µs
+    regression_test.go:170: query=9 kind=random-window ranges=7 externalBlock=3444 rawRequest=4731 overlapAll=361390 overlapOrdinal=176205 overlapDigest=176205 wall=187.833µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=2386 rawRequest=3673 overlapAll=232886 overlapOrdinal=142058 overlapDigest=142058 wall=13.971µs
+    regression_test.go:170: query=11 kind=random-window ranges=6 externalBlock=7632 rawRequest=8919 overlapAll=306228 overlapOrdinal=141347 overlapDigest=141347 wall=223.547µs
+    regression_test.go:170: query=12 kind=random-window ranges=13 externalBlock=15254 rawRequest=16541 overlapAll=1306576 overlapOrdinal=318287 overlapDigest=318287 wall=44.267µs
+    regression_test.go:170: query=13 kind=random-window ranges=11 externalBlock=7446 rawRequest=8733 overlapAll=777670 overlapOrdinal=259046 overlapDigest=259046 wall=139.801µs
+    regression_test.go:170: query=14 kind=random-window ranges=12 externalBlock=7651 rawRequest=8938 overlapAll=925701 overlapOrdinal=368590 overlapDigest=368590 wall=37.897µs
+    regression_test.go:170: query=15 kind=random-window ranges=9 externalBlock=7077 rawRequest=8364 overlapAll=650118 overlapOrdinal=263625 overlapDigest=263625 wall=37.547µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=591 rawRequest=1878 overlapAll=217284 overlapOrdinal=134257 overlapDigest=134257 wall=12.94µs
+    regression_test.go:170: query=17 kind=random-window ranges=18 externalBlock=18943 rawRequest=20230 overlapAll=1213032 overlapOrdinal=264140 overlapDigest=264140 wall=222.406µs
+    regression_test.go:170: query=18 kind=random-window ranges=7 externalBlock=10903 rawRequest=12190 overlapAll=308168 overlapOrdinal=162710 overlapDigest=162710 wall=20.611µs
+    regression_test.go:170: query=19 kind=random-window ranges=6 externalBlock=1301 rawRequest=2588 overlapAll=250056 overlapOrdinal=206118 overlapDigest=206118 wall=62.895µs
+    regression_test.go:170: query=20 kind=random-window ranges=15 externalBlock=10154 rawRequest=11441 overlapAll=917982 overlapOrdinal=279978 overlapDigest=279978 wall=474.586µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/point-old/floor--1
+    regression_test.go:138: frame=point-old floor=-1 nativeRows=333 paged=false files=9 allocated=5050368 fileBytes=5022511
+    regression_test.go:170: query=0 kind=full ranges=57 externalBlock=4978428 rawRequest=4979715 overlapAll=4983042 overlapOrdinal=4981927 overlapDigest=4981927 wall=85.406378ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=1090 rawRequest=2377 overlapAll=40434 overlapOrdinal=20309 overlapDigest=20309 wall=149.405µs
+    regression_test.go:170: query=2 kind=series ranges=32 externalBlock=21946 rawRequest=23233 overlapAll=523536 overlapOrdinal=108226 overlapDigest=108226 wall=661.999µs
+    regression_test.go:170: query=3 kind=map ranges=59 externalBlock=228376 rawRequest=229663 overlapAll=1763619 overlapOrdinal=882146 overlapDigest=882146 wall=6.677539ms
+    regression_test.go:170: query=4 kind=region ranges=12 externalBlock=11461 rawRequest=12748 overlapAll=187880 overlapOrdinal=75153 overlapDigest=75153 wall=480.595µs
+    regression_test.go:170: query=5 kind=random-window ranges=11 externalBlock=7820 rawRequest=9107 overlapAll=148392 overlapOrdinal=74288 overlapDigest=74288 wall=293.483µs
+    regression_test.go:170: query=6 kind=random-window ranges=9 externalBlock=10587 rawRequest=11874 overlapAll=73644 overlapOrdinal=36914 overlapDigest=36914 wall=250.809µs
+    regression_test.go:170: query=7 kind=random-window ranges=7 externalBlock=5087 rawRequest=6374 overlapAll=49888 overlapOrdinal=25036 overlapDigest=25036 wall=300.073µs
+    regression_test.go:170: query=8 kind=random-window ranges=10 externalBlock=5679 rawRequest=6966 overlapAll=117364 overlapOrdinal=58774 overlapDigest=58774 wall=226.081µs
+    regression_test.go:170: query=9 kind=random-window ranges=7 externalBlock=3444 rawRequest=4731 overlapAll=47238 overlapOrdinal=23711 overlapDigest=23711 wall=256.537µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=2386 rawRequest=3673 overlapAll=24148 overlapOrdinal=12166 overlapDigest=12166 wall=73.611µs
+    regression_test.go:170: query=11 kind=random-window ranges=6 externalBlock=7632 rawRequest=8919 overlapAll=79026 overlapOrdinal=39605 overlapDigest=39605 wall=337.509µs
+    regression_test.go:170: query=12 kind=random-window ranges=13 externalBlock=15254 rawRequest=16541 overlapAll=187334 overlapOrdinal=75327 overlapDigest=75327 wall=790.323µs
+    regression_test.go:170: query=13 kind=random-window ranges=11 externalBlock=7446 rawRequest=8733 overlapAll=134470 overlapOrdinal=67327 overlapDigest=67327 wall=215.806µs
+    regression_test.go:170: query=14 kind=random-window ranges=12 externalBlock=7651 rawRequest=8938 overlapAll=124277 overlapOrdinal=80070 overlapDigest=80070 wall=37.406µs
+    regression_test.go:170: query=15 kind=random-window ranges=9 externalBlock=7077 rawRequest=8364 overlapAll=75931 overlapOrdinal=49903 overlapDigest=49903 wall=153.422µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=591 rawRequest=1878 overlapAll=21584 overlapOrdinal=10884 overlapDigest=10884 wall=97.227µs
+    regression_test.go:170: query=17 kind=random-window ranges=18 externalBlock=18943 rawRequest=20230 overlapAll=222396 overlapOrdinal=87280 overlapDigest=87280 wall=921.451µs
+    regression_test.go:170: query=18 kind=random-window ranges=7 externalBlock=10903 rawRequest=12190 overlapAll=54478 overlapOrdinal=27331 overlapDigest=27331 wall=21.362µs
+    regression_test.go:170: query=19 kind=random-window ranges=6 externalBlock=1301 rawRequest=2588 overlapAll=44864 overlapOrdinal=22524 overlapDigest=22524 wall=244.85µs
+    regression_test.go:170: query=20 kind=random-window ranges=15 externalBlock=10154 rawRequest=11441 overlapAll=196608 overlapOrdinal=98396 overlapDigest=98396 wall=973.64µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/point-old/floor-0
+    regression_test.go:138: frame=point-old floor=0 nativeRows=75 paged=false files=9 allocated=5021696 fileBytes=4995678
+    regression_test.go:170: query=0 kind=full ranges=57 externalBlock=4978428 rawRequest=4979715 overlapAll=9497483 overlapOrdinal=4981927 overlapDigest=4981927 wall=48.766763ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=1090 rawRequest=2377 overlapAll=266322 overlapOrdinal=158776 overlapDigest=158776 wall=521.557µs
+    regression_test.go:170: query=2 kind=series ranges=32 externalBlock=21946 rawRequest=23233 overlapAll=2980787 overlapOrdinal=729854 overlapDigest=729854 wall=2.726225ms
+    regression_test.go:170: query=3 kind=map ranges=59 externalBlock=228376 rawRequest=229663 overlapAll=4882762 overlapOrdinal=1077705 overlapDigest=1077705 wall=4.665882ms
+    regression_test.go:170: query=4 kind=region ranges=12 externalBlock=11461 rawRequest=12748 overlapAll=909397 overlapOrdinal=299296 overlapDigest=299296 wall=823.192µs
+    regression_test.go:170: query=5 kind=random-window ranges=11 externalBlock=7820 rawRequest=9107 overlapAll=1175116 overlapOrdinal=339878 overlapDigest=339878 wall=462.057µs
+    regression_test.go:170: query=6 kind=random-window ranges=9 externalBlock=10587 rawRequest=11874 overlapAll=540954 overlapOrdinal=143086 overlapDigest=143086 wall=290.248µs
+    regression_test.go:170: query=7 kind=random-window ranges=7 externalBlock=5087 rawRequest=6374 overlapAll=364625 overlapOrdinal=212468 overlapDigest=212468 wall=286.993µs
+    regression_test.go:170: query=8 kind=random-window ranges=10 externalBlock=5679 rawRequest=6966 overlapAll=734617 overlapOrdinal=257953 overlapDigest=257953 wall=204.048µs
+    regression_test.go:170: query=9 kind=random-window ranges=7 externalBlock=3444 rawRequest=4731 overlapAll=361390 overlapOrdinal=176205 overlapDigest=176205 wall=489.219µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=2386 rawRequest=3673 overlapAll=232886 overlapOrdinal=142058 overlapDigest=142058 wall=12.148µs
+    regression_test.go:170: query=11 kind=random-window ranges=6 externalBlock=7632 rawRequest=8919 overlapAll=306228 overlapOrdinal=141347 overlapDigest=141347 wall=427.925µs
+    regression_test.go:170: query=12 kind=random-window ranges=13 externalBlock=15254 rawRequest=16541 overlapAll=1306576 overlapOrdinal=318287 overlapDigest=318287 wall=145.019µs
+    regression_test.go:170: query=13 kind=random-window ranges=11 externalBlock=7446 rawRequest=8733 overlapAll=777670 overlapOrdinal=259046 overlapDigest=259046 wall=306.603µs
+    regression_test.go:170: query=14 kind=random-window ranges=12 externalBlock=7651 rawRequest=8938 overlapAll=925701 overlapOrdinal=368590 overlapDigest=368590 wall=2.151628ms
+    regression_test.go:170: query=15 kind=random-window ranges=9 externalBlock=7077 rawRequest=8364 overlapAll=650118 overlapOrdinal=263625 overlapDigest=263625 wall=25.709µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=591 rawRequest=1878 overlapAll=217284 overlapOrdinal=134257 overlapDigest=134257 wall=8.252µs
+    regression_test.go:170: query=17 kind=random-window ranges=18 externalBlock=18943 rawRequest=20230 overlapAll=1213032 overlapOrdinal=264140 overlapDigest=264140 wall=388.146µs
+    regression_test.go:170: query=18 kind=random-window ranges=7 externalBlock=10903 rawRequest=12190 overlapAll=308168 overlapOrdinal=162710 overlapDigest=162710 wall=117.728µs
+    regression_test.go:170: query=19 kind=random-window ranges=6 externalBlock=1301 rawRequest=2588 overlapAll=250056 overlapOrdinal=206118 overlapDigest=206118 wall=52.569µs
+    regression_test.go:170: query=20 kind=random-window ranges=15 externalBlock=10154 rawRequest=11441 overlapAll=917982 overlapOrdinal=279978 overlapDigest=279978 wall=839.427µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/point-old/floor-4096
+    regression_test.go:138: frame=point-old floor=4096 nativeRows=1112 paged=true files=9 allocated=5132288 fileBytes=5105016
+    regression_test.go:170: query=0 kind=full ranges=57 externalBlock=4978428 rawRequest=4979715 overlapAll=5197508 overlapOrdinal=4981927 overlapDigest=4981927 wall=15.588721ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=1090 rawRequest=2377 overlapAll=16604 overlapOrdinal=15449 overlapDigest=15449 wall=37.837µs
+    regression_test.go:170: query=2 kind=series ranges=32 externalBlock=21946 rawRequest=23233 overlapAll=142438 overlapOrdinal=117774 overlapDigest=117774 wall=402.668µs
+    regression_test.go:170: query=3 kind=map ranges=59 externalBlock=228376 rawRequest=229663 overlapAll=483284 overlapOrdinal=482129 overlapDigest=482129 wall=854.399µs
+    regression_test.go:170: query=4 kind=region ranges=12 externalBlock=11461 rawRequest=12748 overlapAll=53273 overlapOrdinal=52118 overlapDigest=52118 wall=120.762µs
+    regression_test.go:170: query=5 kind=random-window ranges=11 externalBlock=7820 rawRequest=9107 overlapAll=43749 overlapOrdinal=42594 overlapDigest=42594 wall=86.981µs
+    regression_test.go:170: query=6 kind=random-window ranges=9 externalBlock=10587 rawRequest=11874 overlapAll=39353 overlapOrdinal=38198 overlapDigest=38198 wall=81.523µs
+    regression_test.go:170: query=7 kind=random-window ranges=7 externalBlock=5087 rawRequest=6374 overlapAll=28874 overlapOrdinal=23411 overlapDigest=23411 wall=165.379µs
+    regression_test.go:170: query=8 kind=random-window ranges=10 externalBlock=5679 rawRequest=6966 overlapAll=38133 overlapOrdinal=32768 overlapDigest=32768 wall=80.812µs
+    regression_test.go:170: query=9 kind=random-window ranges=7 externalBlock=3444 rawRequest=4731 overlapAll=24308 overlapOrdinal=23153 overlapDigest=23153 wall=46.34µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=2386 rawRequest=3673 overlapAll=16229 overlapOrdinal=15074 overlapDigest=15074 wall=51.328µs
+    regression_test.go:170: query=11 kind=random-window ranges=6 externalBlock=7632 rawRequest=8919 overlapAll=26310 overlapOrdinal=25155 overlapDigest=25155 wall=43.726µs
+    regression_test.go:170: query=12 kind=random-window ranges=13 externalBlock=15254 rawRequest=16541 overlapAll=72300 overlapOrdinal=52606 overlapDigest=52606 wall=195.215µs
+    regression_test.go:170: query=13 kind=random-window ranges=11 externalBlock=7446 rawRequest=8733 overlapAll=46199 overlapOrdinal=45044 overlapDigest=45044 wall=104.077µs
+    regression_test.go:170: query=14 kind=random-window ranges=12 externalBlock=7651 rawRequest=8938 overlapAll=50272 overlapOrdinal=44959 overlapDigest=44959 wall=134.322µs
+    regression_test.go:170: query=15 kind=random-window ranges=9 externalBlock=7077 rawRequest=8364 overlapAll=41710 overlapOrdinal=40555 overlapDigest=40555 wall=74.582µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=591 rawRequest=1878 overlapAll=15843 overlapOrdinal=14688 overlapDigest=14688 wall=31.768µs
+    regression_test.go:170: query=17 kind=random-window ranges=18 externalBlock=18943 rawRequest=20230 overlapAll=91548 overlapOrdinal=72308 overlapDigest=72308 wall=259.081µs
+    regression_test.go:170: query=18 kind=random-window ranges=7 externalBlock=10903 rawRequest=12190 overlapAll=29414 overlapOrdinal=23478 overlapDigest=23478 wall=65.218µs
+    regression_test.go:170: query=19 kind=random-window ranges=6 externalBlock=1301 rawRequest=2588 overlapAll=20480 overlapOrdinal=19325 overlapDigest=19325 wall=42.994µs
+    regression_test.go:170: query=20 kind=random-window ranges=15 externalBlock=10154 rawRequest=11441 overlapAll=65766 overlapOrdinal=64611 overlapDigest=64611 wall=126.3µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/point-old/floor-16384
+    regression_test.go:138: frame=point-old floor=16384 nativeRows=298 paged=false files=9 allocated=5046272 fileBytes=5018871
+    regression_test.go:170: query=0 kind=full ranges=57 externalBlock=4978428 rawRequest=4979715 overlapAll=5873631 overlapOrdinal=4981927 overlapDigest=4981927 wall=8.299188ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=1090 rawRequest=2377 overlapAll=74703 overlapOrdinal=63055 overlapDigest=63055 wall=52.569µs
+    regression_test.go:170: query=2 kind=series ranges=32 externalBlock=21946 rawRequest=23233 overlapAll=530868 overlapOrdinal=214881 overlapDigest=214881 wall=1.472092ms
+    regression_test.go:170: query=3 kind=map ranges=59 externalBlock=228376 rawRequest=229663 overlapAll=1150850 overlapOrdinal=936865 overlapDigest=936865 wall=1.23864ms
+    regression_test.go:170: query=4 kind=region ranges=12 externalBlock=11461 rawRequest=12748 overlapAll=192586 overlapOrdinal=113458 overlapDigest=113458 wall=101.523µs
+    regression_test.go:170: query=5 kind=random-window ranges=11 externalBlock=7820 rawRequest=9107 overlapAll=175195 overlapOrdinal=130005 overlapDigest=130005 wall=124.598µs
+    regression_test.go:170: query=6 kind=random-window ranges=9 externalBlock=10587 rawRequest=11874 overlapAll=141254 overlapOrdinal=79330 overlapDigest=79330 wall=31.848µs
+    regression_test.go:170: query=7 kind=random-window ranges=7 externalBlock=5087 rawRequest=6374 overlapAll=107126 overlapOrdinal=62218 overlapDigest=62218 wall=57.877µs
+    regression_test.go:170: query=8 kind=random-window ranges=10 externalBlock=5679 rawRequest=6966 overlapAll=158369 overlapOrdinal=129802 overlapDigest=129802 wall=120.862µs
+    regression_test.go:170: query=9 kind=random-window ranges=7 externalBlock=3444 rawRequest=4731 overlapAll=125352 overlapOrdinal=62714 overlapDigest=62714 wall=65.97µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=2386 rawRequest=3673 overlapAll=74387 overlapOrdinal=45748 overlapDigest=45748 wall=14.572µs
+    regression_test.go:170: query=11 kind=random-window ranges=6 externalBlock=7632 rawRequest=8919 overlapAll=124759 overlapOrdinal=96106 overlapDigest=96106 wall=75.544µs
+    regression_test.go:170: query=12 kind=random-window ranges=13 externalBlock=15254 rawRequest=16541 overlapAll=208042 overlapOrdinal=95908 overlapDigest=95908 wall=235.045µs
+    regression_test.go:170: query=13 kind=random-window ranges=11 externalBlock=7446 rawRequest=8733 overlapAll=174001 overlapOrdinal=112402 overlapDigest=112402 wall=112.339µs
+    regression_test.go:170: query=14 kind=random-window ranges=12 externalBlock=7651 rawRequest=8938 overlapAll=190115 overlapOrdinal=111937 overlapDigest=111937 wall=94.252µs
+    regression_test.go:170: query=15 kind=random-window ranges=9 externalBlock=7077 rawRequest=8364 overlapAll=157576 overlapOrdinal=95898 overlapDigest=95898 wall=26.591µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=591 rawRequest=1878 overlapAll=74705 overlapOrdinal=45907 overlapDigest=45907 wall=34.943µs
+    regression_test.go:170: query=17 kind=random-window ranges=18 externalBlock=18943 rawRequest=20230 overlapAll=325038 overlapOrdinal=145933 overlapDigest=145933 wall=252.781µs
+    regression_test.go:170: query=18 kind=random-window ranges=7 externalBlock=10903 rawRequest=12190 overlapAll=124083 overlapOrdinal=62130 overlapDigest=62130 wall=41.472µs
+    regression_test.go:170: query=19 kind=random-window ranges=6 externalBlock=1301 rawRequest=2588 overlapAll=90986 overlapOrdinal=62243 overlapDigest=62243 wall=41.122µs
+    regression_test.go:170: query=20 kind=random-window ranges=15 externalBlock=10154 rawRequest=11441 overlapAll=240184 overlapOrdinal=145174 overlapDigest=145174 wall=252.421µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/lz4-old
+=== RUN   TestBacklogNativeB2BlockRanges2503/lz4-old/floor--2
+    regression_test.go:138: frame=lz4-old floor=-2 nativeRows=106 paged=false files=9 allocated=7753728 fileBytes=7722475
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7776918 overlapOrdinal=7705500 overlapDigest=7705500 wall=11.952852ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=307181 overlapOrdinal=271472 overlapDigest=271472 wall=189.195µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7776918 overlapOrdinal=7705500 overlapDigest=7705500 wall=12.146514ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=307181 overlapOrdinal=271472 overlapDigest=271472 wall=450.309µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=800517 rawRequest=800915 overlapAll=1293442 overlapOrdinal=995589 overlapDigest=995589 wall=1.433905ms
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=63657 rawRequest=64055 overlapAll=293878 overlapOrdinal=258169 overlapDigest=258169 wall=167.653µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=63632 rawRequest=64030 overlapAll=270885 overlapOrdinal=235176 overlapDigest=235176 wall=162.665µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=62949 rawRequest=63347 overlapAll=277764 overlapOrdinal=188502 overlapDigest=188502 wall=167.543µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=62975 rawRequest=63373 overlapAll=532201 overlapOrdinal=496492 overlapDigest=496492 wall=300.784µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=84851 rawRequest=85249 overlapAll=393535 overlapOrdinal=357826 overlapDigest=357826 wall=221.795µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=84741 rawRequest=85139 overlapAll=422206 overlapOrdinal=386497 overlapDigest=386497 wall=162.856µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=63500 rawRequest=63898 overlapAll=318101 overlapOrdinal=282392 overlapDigest=282392 wall=213.232µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=84770 rawRequest=85168 overlapAll=538886 overlapOrdinal=367032 overlapDigest=367032 wall=347.614µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=84434 rawRequest=84832 overlapAll=462477 overlapOrdinal=426768 overlapDigest=426768 wall=264.689µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=63012 rawRequest=63410 overlapAll=439567 overlapOrdinal=403858 overlapDigest=403858 wall=288.526µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=63168 rawRequest=63566 overlapAll=316693 overlapOrdinal=223759 overlapDigest=223759 wall=1.301585ms
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=63154 rawRequest=63552 overlapAll=323647 overlapOrdinal=287938 overlapDigest=287938 wall=403.76µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=84875 rawRequest=85273 overlapAll=342740 overlapOrdinal=307031 overlapDigest=307031 wall=220.203µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=63331 rawRequest=63729 overlapAll=425768 overlapOrdinal=390059 overlapDigest=390059 wall=725.155µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=83918 rawRequest=84316 overlapAll=471604 overlapOrdinal=435895 overlapDigest=435895 wall=305.501µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=62834 rawRequest=63232 overlapAll=561259 overlapOrdinal=296246 overlapDigest=296246 wall=861.481µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/lz4-old/floor--1
+    regression_test.go:138: frame=lz4-old floor=-1 nativeRows=143 paged=false files=9 allocated=7753728 fileBytes=7726324
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705726 overlapOrdinal=7705500 overlapDigest=7705500 wall=13.890658ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=339120 overlapOrdinal=169652 overlapDigest=169652 wall=491.292µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705726 overlapOrdinal=7705500 overlapDigest=7705500 wall=11.91857ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=339120 overlapOrdinal=169652 overlapDigest=169652 wall=193.602µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=800517 rawRequest=800915 overlapAll=1006415 overlapOrdinal=838514 overlapDigest=838514 wall=864.575µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=63657 rawRequest=64055 overlapAll=149216 overlapOrdinal=148990 overlapDigest=148990 wall=224.208µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=63632 rawRequest=64030 overlapAll=101678 overlapOrdinal=101452 overlapDigest=101452 wall=83.346µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=62949 rawRequest=63347 overlapAll=114865 overlapOrdinal=91528 overlapDigest=91528 wall=146.742µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=62975 rawRequest=63373 overlapAll=245647 overlapOrdinal=168187 overlapDigest=168187 wall=203.016µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=84851 rawRequest=85249 overlapAll=195828 overlapOrdinal=195602 overlapDigest=195602 wall=230.558µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=84741 rawRequest=85139 overlapAll=153763 overlapOrdinal=153537 overlapDigest=153537 wall=120.712µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=63500 rawRequest=63898 overlapAll=120278 overlapOrdinal=120052 overlapDigest=120052 wall=92.68µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=84770 rawRequest=85168 overlapAll=407939 overlapOrdinal=286034 overlapDigest=286034 wall=282.035µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=84434 rawRequest=84832 overlapAll=127660 overlapOrdinal=127434 overlapDigest=127434 wall=104.127µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=63012 rawRequest=63410 overlapAll=79334 overlapOrdinal=79108 overlapDigest=79108 wall=104.297µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=63168 rawRequest=63566 overlapAll=150836 overlapOrdinal=125306 overlapDigest=125306 wall=173.942µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=63154 rawRequest=63552 overlapAll=276858 overlapOrdinal=168856 overlapDigest=168856 wall=205.13µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=84875 rawRequest=85273 overlapAll=202306 overlapOrdinal=202080 overlapDigest=202080 wall=153.132µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=63331 rawRequest=63729 overlapAll=288480 overlapOrdinal=288254 overlapDigest=288254 wall=245.721µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=83918 rawRequest=84316 overlapAll=168413 overlapOrdinal=168187 overlapDigest=168187 wall=228.916µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=62834 rawRequest=63232 overlapAll=335900 overlapOrdinal=168042 overlapDigest=168042 wall=305.792µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/lz4-old/floor-0
+    regression_test.go:138: frame=lz4-old floor=0 nativeRows=438 paged=false files=9 allocated=7782400 fileBytes=7756804
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705738 overlapOrdinal=7705500 overlapDigest=7705436 wall=9.251585ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=21944 overlapOrdinal=21706 overlapDigest=21706 wall=46.219µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705738 overlapOrdinal=7705500 overlapDigest=7705436 wall=6.878552ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=21944 overlapOrdinal=21706 overlapDigest=21706 wall=143.326µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=800517 rawRequest=800915 overlapAll=801241 overlapOrdinal=801003 overlapDigest=801003 wall=687.377µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=63657 rawRequest=64055 overlapAll=64381 overlapOrdinal=64143 overlapDigest=64143 wall=70.116µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=63632 rawRequest=64030 overlapAll=64356 overlapOrdinal=64118 overlapDigest=64118 wall=62.645µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=62949 rawRequest=63347 overlapAll=63673 overlapOrdinal=63435 overlapDigest=63435 wall=64.197µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=62975 rawRequest=63373 overlapAll=63699 overlapOrdinal=63461 overlapDigest=63461 wall=64.697µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=84851 rawRequest=85249 overlapAll=85575 overlapOrdinal=85337 overlapDigest=85337 wall=86.641µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=84741 rawRequest=85139 overlapAll=85465 overlapOrdinal=85227 overlapDigest=85227 wall=81.633µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=63500 rawRequest=63898 overlapAll=64224 overlapOrdinal=63986 overlapDigest=63986 wall=62.935µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=84770 rawRequest=85168 overlapAll=85494 overlapOrdinal=85256 overlapDigest=85256 wall=79.77µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=84434 rawRequest=84832 overlapAll=85158 overlapOrdinal=84920 overlapDigest=84920 wall=76.235µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=63012 rawRequest=63410 overlapAll=63736 overlapOrdinal=63498 overlapDigest=63498 wall=71.518µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=63168 rawRequest=63566 overlapAll=63892 overlapOrdinal=63654 overlapDigest=63654 wall=66.3µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=63154 rawRequest=63552 overlapAll=63878 overlapOrdinal=63640 overlapDigest=63640 wall=63.356µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=84875 rawRequest=85273 overlapAll=85599 overlapOrdinal=85361 overlapDigest=85361 wall=81.143µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=63331 rawRequest=63729 overlapAll=64055 overlapOrdinal=63817 overlapDigest=63817 wall=93.411µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=83918 rawRequest=84316 overlapAll=84642 overlapOrdinal=84404 overlapDigest=84404 wall=111.188µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=62834 rawRequest=63232 overlapAll=63558 overlapOrdinal=63320 overlapDigest=63320 wall=63.866µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/lz4-old/floor-4096
+    regression_test.go:138: frame=lz4-old floor=4096 nativeRows=392 paged=false files=9 allocated=7778304 fileBytes=7752220
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705738 overlapOrdinal=7705500 overlapDigest=7705500 wall=9.393029ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=64213 overlapOrdinal=63975 overlapDigest=63975 wall=64.678µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705738 overlapOrdinal=7705500 overlapDigest=7705500 wall=7.781646ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=64213 overlapOrdinal=63975 overlapDigest=63975 wall=138.078µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=800517 rawRequest=800915 overlapAll=843402 overlapOrdinal=843164 overlapDigest=843164 wall=895.472µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=63657 rawRequest=64055 overlapAll=106529 overlapOrdinal=106291 overlapDigest=106291 wall=192.701µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=63632 rawRequest=64030 overlapAll=85536 overlapOrdinal=85298 overlapDigest=85298 wall=169.075µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=62949 rawRequest=63347 overlapAll=105724 overlapOrdinal=105486 overlapDigest=105486 wall=78.979µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=62975 rawRequest=63373 overlapAll=105874 overlapOrdinal=105636 overlapDigest=105636 wall=123.657µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=84851 rawRequest=85249 overlapAll=127909 overlapOrdinal=127671 overlapDigest=127671 wall=126.43µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=84741 rawRequest=85139 overlapAll=123411 overlapOrdinal=123173 overlapDigest=123173 wall=93.351µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=63500 rawRequest=63898 overlapAll=85404 overlapOrdinal=85166 overlapDigest=85166 wall=62.174µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=84770 rawRequest=85168 overlapAll=127844 overlapOrdinal=127606 overlapDigest=127606 wall=93.791µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=84434 rawRequest=84832 overlapAll=106338 overlapOrdinal=106100 overlapDigest=106100 wall=77.367µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=63012 rawRequest=63410 overlapAll=84916 overlapOrdinal=84678 overlapDigest=84678 wall=132.4µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=63168 rawRequest=63566 overlapAll=106166 overlapOrdinal=105928 overlapDigest=105928 wall=108.213µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=63154 rawRequest=63552 overlapAll=106141 overlapOrdinal=105903 overlapDigest=105903 wall=87.923µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=84875 rawRequest=85273 overlapAll=127948 overlapOrdinal=127710 overlapDigest=127710 wall=118.559µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=63331 rawRequest=63729 overlapAll=106321 overlapOrdinal=106083 overlapDigest=106083 wall=91.018µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=83918 rawRequest=84316 overlapAll=126817 overlapOrdinal=126579 overlapDigest=126579 wall=115.244µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=62834 rawRequest=63232 overlapAll=105672 overlapOrdinal=105434 overlapDigest=105434 wall=75.695µs
+=== RUN   TestBacklogNativeB2BlockRanges2503/lz4-old/floor-16384
+    regression_test.go:138: frame=lz4-old floor=16384 nativeRows=392 paged=false files=9 allocated=7778304 fileBytes=7752220
+    regression_test.go:170: query=0 kind=full ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705738 overlapOrdinal=7705500 overlapDigest=7705500 wall=13.885009ms
+    regression_test.go:170: query=1 kind=point ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=64213 overlapOrdinal=63975 overlapDigest=63975 wall=138.619µs
+    regression_test.go:170: query=2 kind=series ranges=3 externalBlock=7705078 rawRequest=7705476 overlapAll=7705738 overlapOrdinal=7705500 overlapDigest=7705500 wall=9.595834ms
+    regression_test.go:170: query=3 kind=map ranges=5 externalBlock=21220 rawRequest=21618 overlapAll=64213 overlapOrdinal=63975 overlapDigest=63975 wall=147.322µs
+    regression_test.go:170: query=4 kind=region ranges=5 externalBlock=800517 rawRequest=800915 overlapAll=843402 overlapOrdinal=843164 overlapDigest=843164 wall=709.01µs
+    regression_test.go:170: query=5 kind=random-window ranges=5 externalBlock=63657 rawRequest=64055 overlapAll=106529 overlapOrdinal=106291 overlapDigest=106291 wall=85.169µs
+    regression_test.go:170: query=6 kind=random-window ranges=4 externalBlock=63632 rawRequest=64030 overlapAll=85536 overlapOrdinal=85298 overlapDigest=85298 wall=61.243µs
+    regression_test.go:170: query=7 kind=random-window ranges=5 externalBlock=62949 rawRequest=63347 overlapAll=105724 overlapOrdinal=105486 overlapDigest=105486 wall=77.056µs
+    regression_test.go:170: query=8 kind=random-window ranges=5 externalBlock=62975 rawRequest=63373 overlapAll=105874 overlapOrdinal=105636 overlapDigest=105636 wall=110.377µs
+    regression_test.go:170: query=9 kind=random-window ranges=5 externalBlock=84851 rawRequest=85249 overlapAll=127909 overlapOrdinal=127671 overlapDigest=127671 wall=94.092µs
+    regression_test.go:170: query=10 kind=random-window ranges=5 externalBlock=84741 rawRequest=85139 overlapAll=123411 overlapOrdinal=123173 overlapDigest=123173 wall=104.869µs
+    regression_test.go:170: query=11 kind=random-window ranges=4 externalBlock=63500 rawRequest=63898 overlapAll=85404 overlapOrdinal=85166 overlapDigest=85166 wall=61.553µs
+    regression_test.go:170: query=12 kind=random-window ranges=5 externalBlock=84770 rawRequest=85168 overlapAll=127844 overlapOrdinal=127606 overlapDigest=127606 wall=100.742µs
+    regression_test.go:170: query=13 kind=random-window ranges=4 externalBlock=84434 rawRequest=84832 overlapAll=106338 overlapOrdinal=106100 overlapDigest=106100 wall=98.619µs
+    regression_test.go:170: query=14 kind=random-window ranges=4 externalBlock=63012 rawRequest=63410 overlapAll=84916 overlapOrdinal=84678 overlapDigest=84678 wall=69.595µs
+    regression_test.go:170: query=15 kind=random-window ranges=5 externalBlock=63168 rawRequest=63566 overlapAll=106166 overlapOrdinal=105928 overlapDigest=105928 wall=82.184µs
+    regression_test.go:170: query=16 kind=random-window ranges=5 externalBlock=63154 rawRequest=63552 overlapAll=106141 overlapOrdinal=105903 overlapDigest=105903 wall=77.116µs
+    regression_test.go:170: query=17 kind=random-window ranges=5 externalBlock=84875 rawRequest=85273 overlapAll=127948 overlapOrdinal=127710 overlapDigest=127710 wall=91.659µs
+    regression_test.go:170: query=18 kind=random-window ranges=5 externalBlock=63331 rawRequest=63729 overlapAll=106321 overlapOrdinal=106083 overlapDigest=106083 wall=216.477µs
+    regression_test.go:170: query=19 kind=random-window ranges=5 externalBlock=83918 rawRequest=84316 overlapAll=126817 overlapOrdinal=126579 overlapDigest=126579 wall=271.82µs
+    regression_test.go:170: query=20 kind=random-window ranges=5 externalBlock=62834 rawRequest=63232 overlapAll=105672 overlapOrdinal=105434 overlapDigest=105434 wall=81.032µs
+--- PASS: TestBacklogNativeB2BlockRanges2503 (1.85s)
+    --- PASS: TestBacklogNativeB2BlockRanges2503/map-old (0.37s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/map-old/floor--2 (0.08s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/map-old/floor--1 (0.07s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/map-old/floor-0 (0.08s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/map-old/floor-4096 (0.07s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/map-old/floor-16384 (0.07s)
+    --- PASS: TestBacklogNativeB2BlockRanges2503/point-old (0.98s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/point-old/floor--2 (0.08s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/point-old/floor--1 (0.30s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/point-old/floor-0 (0.41s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/point-old/floor-4096 (0.08s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/point-old/floor-16384 (0.06s)
+    --- PASS: TestBacklogNativeB2BlockRanges2503/lz4-old (0.49s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/lz4-old/floor--2 (0.10s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/lz4-old/floor--1 (0.10s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/lz4-old/floor-0 (0.10s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/lz4-old/floor-4096 (0.09s)
+        --- PASS: TestBacklogNativeB2BlockRanges2503/lz4-old/floor-16384 (0.08s)
+PASS
