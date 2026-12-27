@@ -1,0 +1,6 @@
+exact scientific reference geometries 307
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2338/generate.py", line 47, in <module>
+    assert mol.atomic_numbers.tobytes()==x['z'].tobytes() and mol.name==x['name']
+                                                              ^^^^^^^^
+AttributeError: 'builtins.PyMolecule' object has no attribute 'name'

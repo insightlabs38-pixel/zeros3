@@ -1,0 +1,21 @@
+=== RUN   TestBacklogCompiledRestartReference2324
+    regression_test.go:44: actual job=0 mode=bitpatch fresh_compile=131.863744ms full_record_bytes=131805 source_bytes_omitted=131072 restart_frame_bytes=2209 owned_records=5
+    regression_test.go:44: actual job=1 mode=distance-corrected fresh_compile=52.275855ms full_record_bytes=98341 source_bytes_omitted=51725 restart_frame_bytes=63393 owned_records=5
+    regression_test.go:44: actual job=2 mode=relative fresh_compile=28.227878ms full_record_bytes=98341 source_bytes_omitted=51725 restart_frame_bytes=63386 owned_records=5
+    regression_test.go:44: actual job=3 mode=bitpatch fresh_compile=25.195413ms full_record_bytes=131695 source_bytes_omitted=131072 restart_frame_bytes=2067 owned_records=5
+    regression_test.go:44: actual job=4 mode=distance-corrected fresh_compile=20.134659ms full_record_bytes=91972 source_bytes_omitted=48767 restart_frame_bytes=58851 owned_records=5
+    regression_test.go:44: actual job=5 mode=relative fresh_compile=38.788967ms full_record_bytes=91972 source_bytes_omitted=48767 restart_frame_bytes=58847 owned_records=5
+    regression_test.go:44: actual job=6 mode=bitpatch fresh_compile=31.695977ms full_record_bytes=131802 source_bytes_omitted=131072 restart_frame_bytes=2198 owned_records=5
+    regression_test.go:44: actual job=7 mode=distance-corrected fresh_compile=14.564011ms full_record_bytes=87325 source_bytes_omitted=46676 restart_frame_bytes=55439 owned_records=5
+    regression_test.go:44: actual job=8 mode=relative fresh_compile=35.495682ms full_record_bytes=87325 source_bytes_omitted=46676 restart_frame_bytes=55433 owned_records=5
+    regression_test.go:63: actual cache_restart=0 mode=bitpatch record_bytes=131805 frame=2209 replay_and_full_proof=2.678916ms frames=4
+    regression_test.go:63: actual cache_restart=1 mode=distance-corrected record_bytes=98341 frame=63393 replay_and_full_proof=699.517µs frames=4
+    regression_test.go:63: actual cache_restart=2 mode=relative record_bytes=98341 frame=63386 replay_and_full_proof=660.058µs frames=4
+    regression_test.go:63: actual cache_restart=3 mode=bitpatch record_bytes=131695 frame=2067 replay_and_full_proof=1.187376ms frames=4
+    regression_test.go:63: actual cache_restart=4 mode=distance-corrected record_bytes=91972 frame=58851 replay_and_full_proof=1.080264ms frames=4
+    regression_test.go:63: actual cache_restart=5 mode=relative record_bytes=91972 frame=58847 replay_and_full_proof=566.537µs frames=4
+    regression_test.go:63: actual cache_restart=6 mode=bitpatch record_bytes=131802 frame=2198 replay_and_full_proof=729.232µs frames=4
+    regression_test.go:63: actual cache_restart=7 mode=distance-corrected record_bytes=87325 frame=55439 replay_and_full_proof=1.634371ms frames=4
+    regression_test.go:63: actual cache_restart=8 mode=relative record_bytes=87325 frame=55433 replay_and_full_proof=748.833µs frames=4
+--- PASS: TestBacklogCompiledRestartReference2324 (1.76s)
+PASS
