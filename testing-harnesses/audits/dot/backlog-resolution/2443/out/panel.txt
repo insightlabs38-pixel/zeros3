@@ -1,0 +1,10 @@
+=== RUN   TestBacklogActualIncrementalActionStages2443
+    regression_test.go:244: initial files=64 misses=[64 64 1] hits=[0 0 0] clean_cpu_wall=136.467254ms native_wall=160.667075ms proof_bytes=0 staged_bytes=618412 native_actions=128 native_distinct_blobs=127 native_blob_bytes=618412
+    regression_test.go:244: unchanged files=64 misses=[0 0 0] hits=[64 64 1] clean_cpu_wall=126.91589ms native_wall=7.673316ms proof_bytes=618463 staged_bytes=0 native_actions=128 native_distinct_blobs=127 native_blob_bytes=618412
+    regression_test.go:244: comment-only files=64 misses=[1 0 0] hits=[63 64 1] clean_cpu_wall=134.417041ms native_wall=12.1356ms proof_bytes=605039 staged_bytes=13424 native_actions=129 native_distinct_blobs=127 native_blob_bytes=618412
+    regression_test.go:244: meaningful-edit files=64 misses=[1 1 1] hits=[63 63 0] clean_cpu_wall=136.980199ms native_wall=21.074359ms proof_bytes=593536 staged_bytes=24992 native_actions=132 native_distinct_blobs=130 native_blob_bytes=643404
+    regression_test.go:244: rename files=64 misses=[0 0 1] hits=[64 64 0] clean_cpu_wall=122.437442ms native_wall=15.599965ms proof_bytes=611651 staged_bytes=6885 native_actions=133 native_distinct_blobs=131 native_blob_bytes=650289
+    regression_test.go:244: changed-compressor files=64 misses=[0 64 1] hits=[64 0 0] clean_cpu_wall=147.251742ms native_wall=44.682596ms proof_bytes=476480 staged_bytes=118602 native_actions=197 native_distinct_blobs=195 native_blob_bytes=768891
+    regression_test.go:244: reopened files=64 misses=[0 0 0] hits=[64 64 1] clean_cpu_wall=142.214059ms native_wall=6.236465ms proof_bytes=595116 staged_bytes=0 native_actions=197 native_distinct_blobs=195 native_blob_bytes=768891
+--- PASS: TestBacklogActualIncrementalActionStages2443 (1.83s)
+PASS
