@@ -1,0 +1,7 @@
+=== RUN   TestBacklogSealedRemoteSidecar2422
+2026/12/27 14:07:37 zeros3: offloaded pack 088e3025db8ae0d2b4685f3168fe99bc6e12bf2f5d0125d3eede1af09e18cb48 is unreadable: remote sidecar 088e3025db8ae0d2b4685f3168fe99bc6e12bf2f5d0125d3eede1af09e18cb48.remote: sidecar digest mismatch
+    regression_test.go:168: bundle=false actual_sealed_packs=8 objects=8 valid_shape_damage_refused=true registration_refused=true legacy_mixed_exact=16 native_records=16
+2026/12/27 14:07:37 zeros3: offloaded pack 088e3025db8ae0d2b4685f3168fe99bc6e12bf2f5d0125d3eede1af09e18cb48 is unreadable: remote sidecar 088e3025db8ae0d2b4685f3168fe99bc6e12bf2f5d0125d3eede1af09e18cb48.remote: sidecar digest mismatch
+    regression_test.go:168: bundle=true actual_sealed_packs=8 objects=3 valid_shape_damage_refused=true registration_refused=true legacy_mixed_exact=16 native_records=16
+--- PASS: TestBacklogSealedRemoteSidecar2422 (0.52s)
+PASS

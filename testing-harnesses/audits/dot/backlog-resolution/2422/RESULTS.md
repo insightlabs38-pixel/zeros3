@@ -1,0 +1,3 @@
+# Sealed remote sidecar producer
+Exact DF235 normal/race/producer/replay all 0. Actual signed private local native producers: eight single-object packs, eight bundled packs across three remote objects. Canonical sealed current sidecar detects changed otherwise syntactically valid fields; native local registration refuses mismatched sidecar rather than accepting it. Mixed legacy/current sixteen records exact in each layout. Explicit format feature fence before new visibility; legacy v1 read path retained. Digest is accidental integrity protection, not authenticity. Independent of 2407 and 2440; reconcile shared writer at integration.
+Final engine c35d22519daf4a333730fd983500a54eba05ec46, SHA256 ee42e1c729f0f20cc1af890e29ccb1ed7928581c41a3aa6e63e7d869142208d1.
