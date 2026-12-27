@@ -6,6 +6,9 @@ case "$2" in
  service) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestAstraPipeBudget|TestDF125OverlappedReads|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_ConditionalAndVersionSemanticsWithWarmCache)$'; n=7;;
  service-retired) sel='^(TestAstraDemandBoundary|TestDF42ServedReadsExact|TestDF127ServedLongReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  service-race) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestDF125OverlappedReads)$'; n=4;;
+ elastic) sel='^(TestAstraGateReturn|TestAstraGateChurn|TestAstraTerminalRead|TestAstraWaitRelease|TestAstraDemandBoundary|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_ConditionalAndVersionSemanticsWithWarmCache)$'; n=8;;
+ elastic-retired) sel='^(TestAstraDemandBoundary|TestDF42ServedReadsExact|TestDF127ServedLongReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ elastic-race) sel='^(TestAstraGateReturn|TestAstraGateChurn|TestAstraTerminalRead|TestAstraWaitRelease|TestAstraDemandBoundary|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=6;;
  vacant) sel='^(TestAstraOccupiedSpans|TestAstraLongTrial|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Long|TestDF134Spans|TestDF134PurgePoints)$'; n=7;;
  vacant-retired) sel='^(TestAstraOccupiedSpans|TestAstraRepeatedEdges|TestDF42ServedReadsExact)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  vacant-race) sel='^(TestAstraOccupiedSpans|TestAstraInteriorSpans|TestDF134PurgePoints)$'; n=3;;
