@@ -2530,7 +2530,7 @@ zeros3 experiment check ./run                                     # again, later
 - **Roles.** `checkpoint`: a complete group (see [checkpoints](#model-checkpoints)); each tensor is named by the SHA-256 of its bytes in row-major order, whatever files, ranks or mesh hold it,
   and the files with their parts are recorded beside it. A group that is incomplete, or whose parts do not say how they fit, is refused. `corpus`: shards in the order of a list in the member (`order=PATH`,
   one path a line) or of their names. A WebDataset tar gives a sample per key (`KEY.txt`, `KEY.json` ...), a file of JSON lines (`.jsonl`) a sample per line that is not empty, any other file one sample.
-  A sample is an exact byte range of its shard, so a range of a tar is itself a tar. `array`: Zarr v3 (`zarr.json`) and v2 (`.zarray`) arrays, by their metadata and encoded chunks. `data`: files only.
+  A sample is an exact byte range of its shard, so a range of a tar is itself a tar. `array`: Zarr v3 (`zarr.json`) and v2 (`.zarray`) arrays, by their metadata and encoded chunks, and where [arrays](#arrays) decode them (v3, understood codecs) by the SHA-256 of their elements in C order, as `array check -digest` gives it. `data`: files only.
   Roles are for trees; put objects into one with `compose` first.
 - **Two identities.** `physical` is the SHA-256 of the member's files with their sizes and digests (`experiment/MEMBER.files` in the series), `logical` that of what the role means. A checkpoint saved again in
   another layout has the same logical identity, and `diff` says `layout`.
@@ -2542,7 +2542,7 @@ zeros3 experiment check ./run                                     # again, later
 - **What is there.** `show` says per part whether its record, root, metadata and data are there (`ready`); `-verify` reads everything and derives both identities again (not with `-endpoint`). A restore counts a part only
   if its files and their meaning are the recorded ones: other files with the same meaning are `differs`, never recovered.
 - An unchanged member costs nothing in the next capsule. A new one is read once: about 1.7 s for 166 MB of checkpoint, 57 MB of corpus in 22 shards and 60 MB of arrays on four cores.
-- Not decoded: elements of arrays (their chunks are compared as stored), Parquet rows, tensors whose parts give no shape. Below an owner's address capsules are served as captures are: of the owner's trees, with a parent of the owner's.
+- Not decoded: elements of v2 arrays and of codecs that arrays do not understand (their chunks are compared as stored), Parquet rows, tensors whose parts give no shape. Below an owner's address capsules are served as captures are: of the owner's trees, with a parent of the owner's.
 
 ## Pools: several stores, one record of where things are
 

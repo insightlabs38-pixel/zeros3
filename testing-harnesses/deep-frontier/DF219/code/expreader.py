@@ -112,7 +112,9 @@ for p in rec["parts"]:
             z = zarr.open_array(f"{d}/{a['path']}", mode="r")
             v = z[:]
             same &= list(z.shape) == a["shape"] and str(v.dtype) in (a["dtype"], np.dtype(a["dtype"]).name if a["dtype"].startswith(("<", ">", "|")) else a["dtype"])
-        print(p["member"], "arrays:", len(p["arrays"]), "read by zarr-python, shapes and types", "equal" if same else "DIFFER")
+            if a.get("elements_sha256"):
+                same &= hashlib.sha256(np.ascontiguousarray(v).astype(v.dtype.newbyteorder("<")).tobytes()).hexdigest() == a["elements_sha256"]
+        print(p["member"], "arrays:", len(p["arrays"]), "read by zarr-python, shapes, types and elements (where recorded)", "equal" if same else "DIFFER")
     else:
         same = True
     ok &= same

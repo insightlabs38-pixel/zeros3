@@ -248468,6 +248468,8 @@ type ExpArray struct {
 	ChunkFiles int      `json:"chunk_files"`
 	ChunkBytes int64    `json:"chunk_bytes"`
 	Encoded    string   `json:"encoded"` // SHA-256 of the chunks' lines of MEMBER.files
+	// Elements is the SHA-256 of all elements in C order, little endian, where the arrays of section 16zz3 (DF217) decode them.
+	Elements string `json:"elements_sha256,omitempty"`
 }
 
 func expErr(format string, a ...any) error {
@@ -248615,7 +248617,7 @@ func expLogical(p *ExperimentPart) string {
 		fmt.Fprintf(h, "%s\t%s\n", p.Corpus.Membership, p.Corpus.Sequence)
 	case p.Role == "array":
 		for _, a := range p.Arrays {
-			fmt.Fprintf(h, "%q\t%s\t%s\t%v\t%v\t%q\t%s\t%s\n", a.Path, a.Format, a.DType, a.Shape, a.Chunks, a.Codecs, a.Metadata, a.Encoded)
+			fmt.Fprintf(h, "%q\t%s\t%s\t%v\t%v\t%q\t%s\t%s\t%s\n", a.Path, a.Format, a.DType, a.Shape, a.Chunks, a.Codecs, a.Metadata, a.Encoded, a.Elements)
 		}
 	default:
 		fmt.Fprintf(h, "%s\n", p.Physical)
@@ -249056,6 +249058,9 @@ func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest
 			}
 			rd.Close()
 		}
+		if err == nil && d.part.Role == "array" && d.part.Arrays[0].Elements == "" {
+			err = s.expElements(&d.part, m.ID, m.Generation)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -249278,10 +249283,35 @@ func (s *Store) expCheckPart(x *ExperimentRecord, p *ExperimentPart, verify bool
 		return "present", "unverified", ""
 	}
 	d, err := expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+	if err == nil && p.Role == "array" {
+		err = s.expElements(&d.part, p.Tree, p.Generation)
+	}
 	if err != nil {
 		return "damaged", "damaged", err.Error()
 	}
 	return expCompare(p, &d.part)
+}
+
+// expElements adds the digests of elements that the arrays of section 16zz3 decode: Zarr v3 in its understood subset. An array
+// with chunks that do not decode refuses the part; one whose codecs are not understood keeps its encoded identity alone.
+func (s *Store) expElements(p *ExperimentPart, tree string, gen uint64) error {
+	c, err := s.ArrayCheck(tree, gen, "", true)
+	if err != nil {
+		return err
+	}
+	for _, it := range c.Arrays {
+		if len(it.Problems) > 0 {
+			return fmt.Errorf("array %s: %s", it.Path, it.Problems[0])
+		}
+		at := cmp.Or(strings.Trim(it.Path, "/"), ".")
+		for i := range p.Arrays {
+			if a := &p.Arrays[i]; a.Path == at && a.Format == "zarr3" {
+				a.Elements = it.Digest
+			}
+		}
+	}
+	p.Logical = expLogical(p)
+	return nil
 }
 
 func (x *ExperimentRecord) role(member string) ExperimentRole {
@@ -249598,6 +249628,12 @@ func ExperimentCheckDir(x *ExperimentRecord, dir string) (out []ExpAvailable, al
 		var d *expDerived
 		if err == nil {
 			d, err = expDerive(files, x.role(p.Member), func() (*CheckpointReader, error) { return ckFilesReader(files) })
+		}
+		if err == nil && p.Role == "array" && d.part.Physical == p.Physical { // the same files: the same elements
+			for i := range d.part.Arrays {
+				d.part.Arrays[i].Elements = p.Arrays[i].Elements
+			}
+			d.part.Logical = expLogical(&d.part)
 		}
 		if err != nil {
 			a.Metadata, a.Data, a.Problem = "damaged", "missing", err.Error()

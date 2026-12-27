@@ -221,6 +221,21 @@ func TestDF219Capsule(t *testing.T) {
 	if len(grid.Arrays) != 2 || grid.Arrays[0].ChunkFiles != 6 || grid.Arrays[1].ChunkFiles != 2 || grid.Arrays[0].Format != "zarr3" || !slices.Equal(grid.Arrays[0].Chunks, []int64{2, 2}) {
 		t.Fatalf("arrays: %+v", grid.Arrays)
 	}
+	// elements in C order, as DF217's arrays decode them, from the chunks the fixture wrote
+	rd := must2(s.FileTreeOpenReader(grid.Tree, grid.Generation))
+	var elems []byte
+	for r := range 4 {
+		for c := range 6 {
+			h := must2(rd.Open(fmt.Sprintf("grid/temp/c/%d/%d", r/2, c/2)))
+			b := make([]byte, 4)
+			must2(h.ReadAt(b, int64((r%2*2+c%2)*4)))
+			elems = append(elems, b...)
+		}
+	}
+	rd.Close()
+	if grid.Arrays[0].Elements != fmt.Sprintf("%x", sha256.Sum256(elems)) || grid.Arrays[1].Elements != "" {
+		t.Fatalf("elements: %+v", grid.Arrays)
+	}
 	e0, e1 := df219Sequence(t, x, a, 0), df219Sequence(t, x, a, 1)
 	if len(e0) != want || slices.Equal(e0, e1) {
 		t.Fatal("epochs 0 and 1 have the same order")
