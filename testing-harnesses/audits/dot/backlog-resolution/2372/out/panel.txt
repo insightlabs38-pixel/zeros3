@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeProtectedPartialAggregation2372
+    regression_test.go:66: pack=39b8ede98d9c k=4 m=2 lost_group=0 all_targets=false lost_data=2 rows=43 targets=43 source_helper_bytes=692224 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=false
+    regression_test.go:66: pack=39b8ede98d9c k=4 m=2 lost_group=0 all_targets=true lost_data=2 rows=43 targets=83 source_helper_bytes=692224 modeled_receiver_aggregates=679936 partial_groups=166 full_pack=true
+    regression_test.go:66: pack=39b8ede98d9c k=4 m=2 lost_group=1 all_targets=false lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=false
+    regression_test.go:66: pack=39b8ede98d9c k=4 m=2 lost_group=1 all_targets=true lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=true
+    regression_test.go:66: pack=39b8ede98d9c k=4 m=2 lost_group=2 all_targets=false lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=false
+    regression_test.go:66: pack=39b8ede98d9c k=4 m=2 lost_group=2 all_targets=true lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=true
+    regression_test.go:66: pack=39b8ede98d9c k=6 m=3 lost_group=0 all_targets=false lost_data=2 rows=29 targets=29 source_helper_bytes=692224 modeled_receiver_aggregates=237568 partial_groups=58 full_pack=false
+    regression_test.go:66: pack=39b8ede98d9c k=6 m=3 lost_group=0 all_targets=true lost_data=2 rows=29 targets=53 source_helper_bytes=692224 modeled_receiver_aggregates=434176 partial_groups=106 full_pack=true
+    regression_test.go:66: pack=39b8ede98d9c k=6 m=3 lost_group=1 all_targets=false lost_data=2 rows=29 targets=29 source_helper_bytes=689015 modeled_receiver_aggregates=237568 partial_groups=58 full_pack=false
+    regression_test.go:66: pack=39b8ede98d9c k=6 m=3 lost_group=1 all_targets=true lost_data=2 rows=29 targets=58 source_helper_bytes=689015 modeled_receiver_aggregates=475136 partial_groups=116 full_pack=true
+    regression_test.go:66: pack=39b8ede98d9c k=6 m=3 lost_group=2 all_targets=false lost_data=2 rows=29 targets=29 source_helper_bytes=689015 modeled_receiver_aggregates=237568 partial_groups=58 full_pack=false
+    regression_test.go:66: pack=39b8ede98d9c k=6 m=3 lost_group=2 all_targets=true lost_data=2 rows=29 targets=58 source_helper_bytes=689015 modeled_receiver_aggregates=475136 partial_groups=116 full_pack=true
+    regression_test.go:66: pack=1178dbb24047 k=4 m=2 lost_group=0 all_targets=false lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=false
+    regression_test.go:66: pack=1178dbb24047 k=4 m=2 lost_group=0 all_targets=true lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=true
+    regression_test.go:66: pack=1178dbb24047 k=4 m=2 lost_group=1 all_targets=false lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=false
+    regression_test.go:66: pack=1178dbb24047 k=4 m=2 lost_group=1 all_targets=true lost_data=1 rows=43 targets=43 source_helper_bytes=689015 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=true
+    regression_test.go:66: pack=1178dbb24047 k=4 m=2 lost_group=2 all_targets=false lost_data=2 rows=43 targets=43 source_helper_bytes=692224 modeled_receiver_aggregates=352256 partial_groups=86 full_pack=false
+    regression_test.go:66: pack=1178dbb24047 k=4 m=2 lost_group=2 all_targets=true lost_data=2 rows=43 targets=83 source_helper_bytes=692224 modeled_receiver_aggregates=679936 partial_groups=166 full_pack=true
+    regression_test.go:66: pack=1178dbb24047 k=6 m=3 lost_group=0 all_targets=false lost_data=2 rows=29 targets=29 source_helper_bytes=692224 modeled_receiver_aggregates=237568 partial_groups=58 full_pack=false
+    regression_test.go:66: pack=1178dbb24047 k=6 m=3 lost_group=0 all_targets=true lost_data=2 rows=29 targets=53 source_helper_bytes=692224 modeled_receiver_aggregates=434176 partial_groups=106 full_pack=true
+    regression_test.go:66: pack=1178dbb24047 k=6 m=3 lost_group=1 all_targets=false lost_data=2 rows=29 targets=29 source_helper_bytes=689015 modeled_receiver_aggregates=237568 partial_groups=58 full_pack=false
+    regression_test.go:66: pack=1178dbb24047 k=6 m=3 lost_group=1 all_targets=true lost_data=2 rows=29 targets=58 source_helper_bytes=689015 modeled_receiver_aggregates=475136 partial_groups=116 full_pack=true
+    regression_test.go:66: pack=1178dbb24047 k=6 m=3 lost_group=2 all_targets=false lost_data=2 rows=29 targets=29 source_helper_bytes=689015 modeled_receiver_aggregates=237568 partial_groups=58 full_pack=false
+    regression_test.go:66: pack=1178dbb24047 k=6 m=3 lost_group=2 all_targets=true lost_data=2 rows=29 targets=58 source_helper_bytes=689015 modeled_receiver_aggregates=475136 partial_groups=116 full_pack=true
+--- PASS: TestBacklogNativeProtectedPartialAggregation2372 (0.39s)
+PASS

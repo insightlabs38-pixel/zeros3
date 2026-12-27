@@ -1,0 +1,9 @@
+=== RUN   TestBacklogActualSignedThinReplica2349
+    regression_test.go:69: lane=full-explicit depth=3 logical=2097152 native_uploaded=2106385 authority=2106385 probe=0 src_requests=2 dst_requests=2 dst_imports=1 actual_import_body=2106385 wall=154.086232ms
+    regression_test.go:69: lane=cold depth=3 logical=2097152 native_uploaded=2097152 authority=0 probe=0 src_requests=4 dst_requests=5 dst_imports=0 actual_import_body=0 wall=992.792919ms
+    regression_test.go:57: seed_full_signed_wire=2105103
+    regression_test.go:69: lane=thin depth=3 logical=2097152 native_uploaded=4504 authority=4504 probe=0 src_requests=3 dst_requests=5 dst_imports=1 actual_import_body=4504 wall=50.361722ms
+    regression_test.go:69: lane=missing-named-base depth=3 logical=2097152 native_uploaded=2097152 authority=0 probe=0 src_requests=4 dst_requests=6 dst_imports=0 actual_import_body=0 wall=53.11149ms
+    regression_test.go:69: lane=ordinary depth=3 logical=2097152 native_uploaded=2097152 authority=0 probe=0 src_requests=3 dst_requests=5 dst_imports=0 actual_import_body=0 wall=75.55864ms
+--- PASS: TestBacklogActualSignedThinReplica2349 (3.16s)
+PASS

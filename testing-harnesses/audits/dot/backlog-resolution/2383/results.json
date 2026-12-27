@@ -1,0 +1,2355 @@
+[
+  {
+    "bytes": 8388608,
+    "kind": "raw-object-window",
+    "name": "go-source-first",
+    "panels": {
+      "1024": {
+        "complete_bytes": 2048,
+        "first_period": {
+          "4": 2
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 2,
+          "2": 0,
+          "3": 0,
+          "32": 2,
+          "4": 2,
+          "8": 2
+        },
+        "periodic": 2,
+        "periodic_fraction": 0.0002441,
+        "tail": 0,
+        "windows": 8192
+      },
+      "256": {
+        "complete_bytes": 2304,
+        "first_period": {
+          "4": 9
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 9,
+          "2": 0,
+          "3": 0,
+          "32": 9,
+          "4": 9,
+          "8": 9
+        },
+        "periodic": 9,
+        "periodic_fraction": 0.0002747,
+        "tail": 0,
+        "windows": 32768
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 2048
+      },
+      "64": {
+        "complete_bytes": 9984,
+        "first_period": {
+          "1": 85,
+          "3": 1,
+          "4": 63,
+          "8": 6,
+          "32": 1
+        },
+        "period_counts": {
+          "1": 85,
+          "16": 154,
+          "2": 85,
+          "3": 86,
+          "32": 155,
+          "4": 148,
+          "8": 154
+        },
+        "periodic": 156,
+        "periodic_fraction": 0.0011902,
+        "tail": 0,
+        "windows": 131072
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 2,
+          "2": 0,
+          "3": 0,
+          "32": 2,
+          "4": 2,
+          "8": 2
+        },
+        "candidate_crossings": 8,
+        "union_bytes": 2106,
+        "union_fraction": 0.0002511
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 9,
+          "2": 0,
+          "3": 0,
+          "32": 9,
+          "4": 7,
+          "8": 9
+        },
+        "candidate_crossings": 34,
+        "union_bytes": 4042,
+        "union_fraction": 0.0004818
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 401,
+          "16": 420,
+          "2": 401,
+          "3": 403,
+          "32": 425,
+          "4": 418,
+          "8": 420
+        },
+        "candidate_crossings": 2888,
+        "union_bytes": 36694,
+        "union_fraction": 0.0043743
+      }
+    },
+    "sha256": "d46961e30340f9702e2b8365561e6bce9dcc0c409e061a48c08cd5ccea8806c4",
+    "source_bytes": 11059218,
+    "source_offset": 0,
+    "source_sha256": "83eb56a44ba0ebf9c3165ef94bf6343ba788b9ed236b9f558603864714831a2d"
+  },
+  {
+    "bytes": 8388608,
+    "kind": "raw-object-window",
+    "name": "go-source-middle",
+    "panels": {
+      "1024": {
+        "complete_bytes": 1024,
+        "first_period": {
+          "4": 1
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 1,
+          "2": 0,
+          "3": 0,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "periodic": 1,
+        "periodic_fraction": 0.0001221,
+        "tail": 0,
+        "windows": 8192
+      },
+      "256": {
+        "complete_bytes": 2048,
+        "first_period": {
+          "4": 8
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 8,
+          "2": 0,
+          "3": 0,
+          "32": 8,
+          "4": 8,
+          "8": 8
+        },
+        "periodic": 8,
+        "periodic_fraction": 0.0002441,
+        "tail": 0,
+        "windows": 32768
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 2048
+      },
+      "64": {
+        "complete_bytes": 8512,
+        "first_period": {
+          "1": 62,
+          "3": 1,
+          "4": 62,
+          "8": 6,
+          "32": 2
+        },
+        "period_counts": {
+          "1": 62,
+          "16": 130,
+          "2": 62,
+          "3": 63,
+          "32": 132,
+          "4": 124,
+          "8": 130
+        },
+        "periodic": 133,
+        "periodic_fraction": 0.0010147,
+        "tail": 0,
+        "windows": 131072
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 2,
+          "2": 0,
+          "3": 0,
+          "32": 2,
+          "4": 2,
+          "8": 2
+        },
+        "candidate_crossings": 8,
+        "union_bytes": 2106,
+        "union_fraction": 0.0002511
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 9,
+          "2": 0,
+          "3": 0,
+          "32": 9,
+          "4": 7,
+          "8": 9
+        },
+        "candidate_crossings": 34,
+        "union_bytes": 4042,
+        "union_fraction": 0.0004818
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 464,
+          "16": 483,
+          "2": 464,
+          "3": 466,
+          "32": 488,
+          "4": 481,
+          "8": 483
+        },
+        "candidate_crossings": 3328,
+        "union_bytes": 41229,
+        "union_fraction": 0.0049149
+      }
+    },
+    "sha256": "698923d39b7c43115eba39330d3555b81de55783567d9ebdf92cb5b5a73b8602",
+    "source_bytes": 11059218,
+    "source_offset": 1335305,
+    "source_sha256": "83eb56a44ba0ebf9c3165ef94bf6343ba788b9ed236b9f558603864714831a2d"
+  },
+  {
+    "bytes": 8388608,
+    "kind": "raw-object-window",
+    "name": "go-compiler-ELF-first",
+    "panels": {
+      "1024": {
+        "complete_bytes": 1024,
+        "first_period": {
+          "1": 1
+        },
+        "period_counts": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "periodic": 1,
+        "periodic_fraction": 0.0001221,
+        "tail": 0,
+        "windows": 8192
+      },
+      "256": {
+        "complete_bytes": 2048,
+        "first_period": {
+          "1": 8
+        },
+        "period_counts": {
+          "1": 8,
+          "16": 8,
+          "2": 8,
+          "3": 8,
+          "32": 8,
+          "4": 8,
+          "8": 8
+        },
+        "periodic": 8,
+        "periodic_fraction": 0.0002441,
+        "tail": 0,
+        "windows": 32768
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 2048
+      },
+      "64": {
+        "complete_bytes": 5376,
+        "first_period": {
+          "1": 36,
+          "32": 48
+        },
+        "period_counts": {
+          "1": 36,
+          "16": 36,
+          "2": 36,
+          "3": 36,
+          "32": 84,
+          "4": 36,
+          "8": 36
+        },
+        "periodic": 84,
+        "periodic_fraction": 0.0006409,
+        "tail": 0,
+        "windows": 131072
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 7,
+        "union_bytes": 2423,
+        "union_fraction": 0.0002888
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 7,
+        "union_bytes": 2423,
+        "union_fraction": 0.0002888
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 2,
+          "16": 3,
+          "2": 2,
+          "3": 2,
+          "32": 91,
+          "4": 2,
+          "8": 2
+        },
+        "candidate_crossings": 103,
+        "union_bytes": 9341,
+        "union_fraction": 0.0011135
+      }
+    },
+    "sha256": "a9692bfabf800774c4c4b3dfe3655a1593cb41d4161da698b67fd5420f5f7812",
+    "source_bytes": 28238898,
+    "source_offset": 0,
+    "source_sha256": "28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b"
+  },
+  {
+    "bytes": 8388608,
+    "kind": "raw-object-window",
+    "name": "go-compiler-ELF-middle",
+    "panels": {
+      "1024": {
+        "complete_bytes": 44032,
+        "first_period": {
+          "1": 2,
+          "4": 1,
+          "8": 40
+        },
+        "period_counts": {
+          "1": 2,
+          "16": 43,
+          "2": 2,
+          "3": 2,
+          "32": 43,
+          "4": 3,
+          "8": 43
+        },
+        "periodic": 43,
+        "periodic_fraction": 0.005249,
+        "tail": 0,
+        "windows": 8192
+      },
+      "256": {
+        "complete_bytes": 55808,
+        "first_period": {
+          "1": 11,
+          "4": 17,
+          "8": 187,
+          "16": 3
+        },
+        "period_counts": {
+          "1": 11,
+          "16": 218,
+          "2": 11,
+          "3": 11,
+          "32": 218,
+          "4": 28,
+          "8": 215
+        },
+        "periodic": 218,
+        "periodic_fraction": 0.0066528,
+        "tail": 0,
+        "windows": 32768
+      },
+      "4096": {
+        "complete_bytes": 32768,
+        "first_period": {
+          "8": 8
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 8,
+          "2": 0,
+          "3": 0,
+          "32": 8,
+          "4": 0,
+          "8": 8
+        },
+        "periodic": 8,
+        "periodic_fraction": 0.0039062,
+        "tail": 0,
+        "windows": 2048
+      },
+      "64": {
+        "complete_bytes": 77440,
+        "first_period": {
+          "1": 72,
+          "3": 1,
+          "4": 110,
+          "8": 923,
+          "16": 72,
+          "32": 32
+        },
+        "period_counts": {
+          "1": 72,
+          "16": 1177,
+          "2": 72,
+          "3": 73,
+          "32": 1209,
+          "4": 182,
+          "8": 1105
+        },
+        "periodic": 1210,
+        "periodic_fraction": 0.0092316,
+        "tail": 0,
+        "windows": 131072
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 1,
+          "16": 6,
+          "2": 1,
+          "3": 1,
+          "32": 6,
+          "4": 2,
+          "8": 6
+        },
+        "candidate_crossings": 23,
+        "union_bytes": 49946,
+        "union_fraction": 0.005954
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 3,
+          "16": 34,
+          "2": 3,
+          "3": 3,
+          "32": 35,
+          "4": 10,
+          "8": 32
+        },
+        "candidate_crossings": 120,
+        "union_bytes": 63797,
+        "union_fraction": 0.0076052
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 3,
+          "2": 0,
+          "3": 0,
+          "32": 3,
+          "4": 0,
+          "8": 3
+        },
+        "candidate_crossings": 9,
+        "union_bytes": 42512,
+        "union_fraction": 0.0050678
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 34,
+          "16": 341,
+          "2": 34,
+          "3": 36,
+          "32": 448,
+          "4": 62,
+          "8": 262
+        },
+        "candidate_crossings": 1217,
+        "union_bytes": 106801,
+        "union_fraction": 0.0127317
+      }
+    },
+    "sha256": "7d3e8dd6d9ba158529ce357b2a4abd4407239f6916745dbd7ee0711dab8e0466",
+    "source_bytes": 28238898,
+    "source_offset": 9925145,
+    "source_sha256": "28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b"
+  },
+  {
+    "bytes": 8388608,
+    "kind": "raw-object-window",
+    "name": "loop-APK-first",
+    "panels": {
+      "1024": {
+        "complete_bytes": 8192,
+        "first_period": {
+          "2": 8
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 8,
+          "2": 8,
+          "3": 0,
+          "32": 8,
+          "4": 8,
+          "8": 8
+        },
+        "periodic": 8,
+        "periodic_fraction": 0.0009766,
+        "tail": 0,
+        "windows": 8192
+      },
+      "256": {
+        "complete_bytes": 16128,
+        "first_period": {
+          "2": 63
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 63,
+          "2": 63,
+          "3": 0,
+          "32": 63,
+          "4": 63,
+          "8": 63
+        },
+        "periodic": 63,
+        "periodic_fraction": 0.0019226,
+        "tail": 0,
+        "windows": 32768
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 2048
+      },
+      "64": {
+        "complete_bytes": 22208,
+        "first_period": {
+          "1": 3,
+          "2": 294,
+          "3": 1,
+          "4": 21,
+          "8": 16,
+          "32": 12
+        },
+        "period_counts": {
+          "1": 3,
+          "16": 334,
+          "2": 297,
+          "3": 4,
+          "32": 346,
+          "4": 318,
+          "8": 334
+        },
+        "periodic": 347,
+        "periodic_fraction": 0.0026474,
+        "tail": 0,
+        "windows": 131072
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 6,
+          "2": 6,
+          "3": 0,
+          "32": 6,
+          "4": 6,
+          "8": 6
+        },
+        "candidate_crossings": 30,
+        "union_bytes": 14855,
+        "union_fraction": 0.0017709
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 15,
+          "2": 13,
+          "3": 0,
+          "32": 15,
+          "4": 15,
+          "8": 15
+        },
+        "candidate_crossings": 73,
+        "union_bytes": 19680,
+        "union_fraction": 0.002346
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 1,
+          "2": 1,
+          "3": 0,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 5,
+        "union_bytes": 4450,
+        "union_fraction": 0.0005305
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 5,
+          "16": 82,
+          "2": 37,
+          "3": 8,
+          "32": 131,
+          "4": 62,
+          "8": 82
+        },
+        "candidate_crossings": 406,
+        "union_bytes": 30578,
+        "union_fraction": 0.0036452
+      }
+    },
+    "sha256": "f9fe169ed0fcc91484f6349232c43afab8db43d39ca52758df31ceb04b42b39a",
+    "source_bytes": 10665578,
+    "source_offset": 0,
+    "source_sha256": "7090577c85180109b218add5faceaf29344666045df51728abbdff219acbc112"
+  },
+  {
+    "bytes": 8388608,
+    "kind": "raw-object-window",
+    "name": "loop-APK-middle",
+    "panels": {
+      "1024": {
+        "complete_bytes": 6144,
+        "first_period": {
+          "2": 6
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 6,
+          "2": 6,
+          "3": 0,
+          "32": 6,
+          "4": 6,
+          "8": 6
+        },
+        "periodic": 6,
+        "periodic_fraction": 0.0007324,
+        "tail": 0,
+        "windows": 8192
+      },
+      "256": {
+        "complete_bytes": 16384,
+        "first_period": {
+          "1": 3,
+          "2": 61
+        },
+        "period_counts": {
+          "1": 3,
+          "16": 64,
+          "2": 64,
+          "3": 3,
+          "32": 64,
+          "4": 64,
+          "8": 64
+        },
+        "periodic": 64,
+        "periodic_fraction": 0.0019531,
+        "tail": 0,
+        "windows": 32768
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 2048
+      },
+      "64": {
+        "complete_bytes": 23232,
+        "first_period": {
+          "1": 23,
+          "2": 291,
+          "3": 1,
+          "4": 19,
+          "8": 17,
+          "32": 12
+        },
+        "period_counts": {
+          "1": 23,
+          "16": 350,
+          "2": 314,
+          "3": 24,
+          "32": 362,
+          "4": 333,
+          "8": 350
+        },
+        "periodic": 363,
+        "periodic_fraction": 0.0027695,
+        "tail": 0,
+        "windows": 131072
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 6,
+          "2": 6,
+          "3": 0,
+          "32": 6,
+          "4": 6,
+          "8": 6
+        },
+        "candidate_crossings": 30,
+        "union_bytes": 14855,
+        "union_fraction": 0.0017709
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 2,
+          "16": 17,
+          "2": 15,
+          "3": 2,
+          "32": 17,
+          "4": 17,
+          "8": 17
+        },
+        "candidate_crossings": 87,
+        "union_bytes": 20728,
+        "union_fraction": 0.002471
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 1,
+          "2": 1,
+          "3": 0,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 5,
+        "union_bytes": 4450,
+        "union_fraction": 0.0005305
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 12,
+          "16": 89,
+          "2": 44,
+          "3": 15,
+          "32": 138,
+          "4": 69,
+          "8": 89
+        },
+        "candidate_crossings": 456,
+        "union_bytes": 32341,
+        "union_fraction": 0.0038553
+      }
+    },
+    "sha256": "cb1cd32a701ea6537108cdb2cc628b63a1af2fd64a36d5c0ccfdcdeca2b3bc3f",
+    "source_bytes": 10665578,
+    "source_offset": 1138485,
+    "source_sha256": "7090577c85180109b218add5faceaf29344666045df51728abbdff219acbc112"
+  },
+  {
+    "bytes": 7857300,
+    "kind": "raw-object",
+    "name": "loop-DEX",
+    "panels": {
+      "1024": {
+        "complete_bytes": 10240,
+        "first_period": {
+          "2": 10
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 10,
+          "2": 10,
+          "3": 0,
+          "32": 10,
+          "4": 10,
+          "8": 10
+        },
+        "periodic": 10,
+        "periodic_fraction": 0.0013033,
+        "tail": 148,
+        "windows": 7673
+      },
+      "256": {
+        "complete_bytes": 15872,
+        "first_period": {
+          "2": 62
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 62,
+          "2": 62,
+          "3": 0,
+          "32": 62,
+          "4": 62,
+          "8": 62
+        },
+        "periodic": 62,
+        "periodic_fraction": 0.0020201,
+        "tail": 148,
+        "windows": 30692
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 1172,
+        "windows": 1918
+      },
+      "64": {
+        "complete_bytes": 22144,
+        "first_period": {
+          "2": 294,
+          "4": 23,
+          "8": 18,
+          "32": 11
+        },
+        "period_counts": {
+          "1": 0,
+          "16": 335,
+          "2": 294,
+          "3": 0,
+          "32": 346,
+          "4": 317,
+          "8": 335
+        },
+        "periodic": 346,
+        "periodic_fraction": 0.0028183,
+        "tail": 20,
+        "windows": 122770
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 6,
+          "2": 6,
+          "3": 0,
+          "32": 6,
+          "4": 6,
+          "8": 6
+        },
+        "candidate_crossings": 30,
+        "union_bytes": 14855,
+        "union_fraction": 0.0018906
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 15,
+          "2": 13,
+          "3": 0,
+          "32": 15,
+          "4": 15,
+          "8": 15
+        },
+        "candidate_crossings": 73,
+        "union_bytes": 19680,
+        "union_fraction": 0.0025047
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 1,
+          "2": 1,
+          "3": 0,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 5,
+        "union_bytes": 4450,
+        "union_fraction": 0.0005664
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 1,
+          "16": 78,
+          "2": 33,
+          "3": 4,
+          "32": 127,
+          "4": 58,
+          "8": 78
+        },
+        "candidate_crossings": 377,
+        "union_bytes": 30090,
+        "union_fraction": 0.0038296
+      }
+    },
+    "sha256": "4c16d6eb32887dfd84e0a4af5b67ba9e222b8379e5b38015e24d42d61a9a3168"
+  },
+  {
+    "bytes": 7882277,
+    "kind": "raw-object",
+    "name": "django-events",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 549,
+        "windows": 7697
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 37,
+        "windows": 30790
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 1573,
+        "windows": 1924
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 37,
+        "windows": 123160
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      }
+    },
+    "sha256": "c2ec3f499453da0c0ac1f5b44b7d25080c7db0378b9e15ab747674abc8e7dddb"
+  },
+  {
+    "bytes": 4422102,
+    "kind": "raw-object",
+    "name": "fashion-gzip",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 470,
+        "windows": 4318
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 214,
+        "windows": 17273
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 2518,
+        "windows": 1079
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 22,
+        "windows": 69095
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      }
+    },
+    "sha256": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073"
+  },
+  {
+    "bytes": 7840016,
+    "kind": "decoded-container",
+    "name": "fashion-IDX",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 272,
+        "windows": 7656
+      },
+      "256": {
+        "complete_bytes": 105472,
+        "first_period": {
+          "1": 412
+        },
+        "period_counts": {
+          "1": 412,
+          "16": 412,
+          "2": 412,
+          "3": 412,
+          "32": 412,
+          "4": 412,
+          "8": 412
+        },
+        "periodic": 412,
+        "periodic_fraction": 0.0134531,
+        "tail": 16,
+        "windows": 30625
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 272,
+        "windows": 1914
+      },
+      "64": {
+        "complete_bytes": 779904,
+        "first_period": {
+          "1": 12186
+        },
+        "period_counts": {
+          "1": 12186,
+          "16": 12186,
+          "2": 12186,
+          "3": 12186,
+          "32": 12186,
+          "4": 12186,
+          "8": 12186
+        },
+        "periodic": 12186,
+        "periodic_fraction": 0.0994776,
+        "tail": 16,
+        "windows": 122500
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 1347,
+          "16": 1347,
+          "2": 1347,
+          "3": 1347,
+          "32": 1347,
+          "4": 1347,
+          "8": 1347
+        },
+        "candidate_crossings": 9429,
+        "union_bytes": 451879,
+        "union_fraction": 0.0576375
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 5305,
+          "16": 5305,
+          "2": 5305,
+          "3": 5305,
+          "32": 5305,
+          "4": 5305,
+          "8": 5305
+        },
+        "candidate_crossings": 37135,
+        "union_bytes": 1111915,
+        "union_fraction": 0.1418256
+      }
+    },
+    "sha256": "5b4141f0afbad91edebe8549f8fcffe087ea10ca49f1dbef5c9a5cd8815ce37b"
+  },
+  {
+    "bytes": 3568743,
+    "kind": "raw-object",
+    "name": "sparse-tar-gzip",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 103,
+        "windows": 3485
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 103,
+        "windows": 13940
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 1127,
+        "windows": 871
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 39,
+        "windows": 55761
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      }
+    },
+    "sha256": "f8e645f41ada53076a6db80f760d4f40237c310d2cedff19177760141a2cbd19"
+  },
+  {
+    "bytes": 235533,
+    "kind": "archive-member",
+    "name": "extr1b/extr1b.mtx",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 13,
+        "windows": 230
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 13,
+        "windows": 920
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 2061,
+        "windows": 57
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 13,
+        "windows": 3680
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 3,
+          "16": 3,
+          "2": 3,
+          "3": 3,
+          "32": 3,
+          "4": 3,
+          "8": 3
+        },
+        "candidate_crossings": 21,
+        "union_bytes": 237,
+        "union_fraction": 0.0010062
+      }
+    },
+    "sha256": "0326f5fd33275ca25a41f4e47e48024b06c2b79d21a1932032625956474078b8"
+  },
+  {
+    "bytes": 328309,
+    "kind": "archive-member",
+    "name": "extr1b/extr1b_A_26.mtx",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 629,
+        "windows": 320
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 117,
+        "windows": 1282
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 629,
+        "windows": 80
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 53,
+        "windows": 5129
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 2,
+          "16": 2,
+          "2": 2,
+          "3": 2,
+          "32": 2,
+          "4": 2,
+          "8": 2
+        },
+        "candidate_crossings": 14,
+        "union_bytes": 158,
+        "union_fraction": 0.0004813
+      }
+    },
+    "sha256": "e513c2c487157703a1dc0c5950eff1c6753ae1f07c3651dff73fc857ed04db54"
+  },
+  {
+    "bytes": 4187,
+    "kind": "archive-member",
+    "name": "extr1b/extr1b_Zeros_06.mtx",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 91,
+        "windows": 4
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 91,
+        "windows": 16
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 91,
+        "windows": 1
+      },
+      "64": {
+        "complete_bytes": 64,
+        "first_period": {
+          "1": 1
+        },
+        "period_counts": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "periodic": 1,
+        "periodic_fraction": 0.0153846,
+        "tail": 27,
+        "windows": 65
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 2,
+          "16": 2,
+          "2": 2,
+          "3": 2,
+          "32": 2,
+          "4": 2,
+          "8": 2
+        },
+        "candidate_crossings": 14,
+        "union_bytes": 158,
+        "union_fraction": 0.0377358
+      }
+    },
+    "sha256": "1f4f9d9d6684ad053107e6d65c4389258ec339db923ded7f219492b2b50bcfe2"
+  },
+  {
+    "bytes": 379031,
+    "kind": "raw-object",
+    "name": "exporter-fixture",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 151,
+        "windows": 370
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 151,
+        "windows": 1480
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 2199,
+        "windows": 92
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 23,
+        "windows": 5922
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      }
+    },
+    "sha256": "d7786ce1fdbdbcab6bcd6d2cd48e4fca9572eb5d9b0c6c35f4675fa60313d253"
+  },
+  {
+    "bytes": 65536,
+    "kind": "synthetic",
+    "name": "uniform-control",
+    "panels": {
+      "1024": {
+        "complete_bytes": 65536,
+        "first_period": {
+          "1": 64
+        },
+        "period_counts": {
+          "1": 64,
+          "16": 64,
+          "2": 64,
+          "3": 64,
+          "32": 64,
+          "4": 64,
+          "8": 64
+        },
+        "periodic": 64,
+        "periodic_fraction": 1.0,
+        "tail": 0,
+        "windows": 64
+      },
+      "256": {
+        "complete_bytes": 65536,
+        "first_period": {
+          "1": 256
+        },
+        "period_counts": {
+          "1": 256,
+          "16": 256,
+          "2": 256,
+          "3": 256,
+          "32": 256,
+          "4": 256,
+          "8": 256
+        },
+        "periodic": 256,
+        "periodic_fraction": 1.0,
+        "tail": 0,
+        "windows": 256
+      },
+      "4096": {
+        "complete_bytes": 65536,
+        "first_period": {
+          "1": 16
+        },
+        "period_counts": {
+          "1": 16,
+          "16": 16,
+          "2": 16,
+          "3": 16,
+          "32": 16,
+          "4": 16,
+          "8": 16
+        },
+        "periodic": 16,
+        "periodic_fraction": 1.0,
+        "tail": 0,
+        "windows": 16
+      },
+      "64": {
+        "complete_bytes": 65536,
+        "first_period": {
+          "1": 1024
+        },
+        "period_counts": {
+          "1": 1024,
+          "16": 1024,
+          "2": 1024,
+          "3": 1024,
+          "32": 1024,
+          "4": 1024,
+          "8": 1024
+        },
+        "periodic": 1024,
+        "periodic_fraction": 1.0,
+        "tail": 0,
+        "windows": 1024
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 7,
+        "union_bytes": 65536,
+        "union_fraction": 1.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 7,
+        "union_bytes": 65536,
+        "union_fraction": 1.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 7,
+        "union_bytes": 65536,
+        "union_fraction": 1.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 1,
+          "16": 1,
+          "2": 1,
+          "3": 1,
+          "32": 1,
+          "4": 1,
+          "8": 1
+        },
+        "candidate_crossings": 7,
+        "union_bytes": 65536,
+        "union_fraction": 1.0
+      }
+    },
+    "sha256": "de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31"
+  },
+  {
+    "bytes": 65536,
+    "kind": "synthetic",
+    "name": "period7-mixed-control",
+    "panels": {
+      "1024": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 64
+      },
+      "256": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 256
+      },
+      "4096": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 16
+      },
+      "64": {
+        "complete_bytes": 0,
+        "first_period": {},
+        "period_counts": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "periodic": 0,
+        "periodic_fraction": 0.0,
+        "tail": 0,
+        "windows": 1024
+      },
+      "maximal_1024": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_256": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_4096": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      },
+      "maximal_64": {
+        "by_period": {
+          "1": 0,
+          "16": 0,
+          "2": 0,
+          "3": 0,
+          "32": 0,
+          "4": 0,
+          "8": 0
+        },
+        "candidate_crossings": 0,
+        "union_bytes": 0,
+        "union_fraction": 0.0
+      }
+    },
+    "sha256": "321d06222c958572f42953370c8516e2c11bbba880120cd44451894466dedb77"
+  }
+]

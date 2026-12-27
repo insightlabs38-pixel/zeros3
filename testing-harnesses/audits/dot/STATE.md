@@ -5133,3 +5133,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-27 16:04 UTC: 2368 Go1.28rc1 exact unmodified DF231 focused build + producer identity/native Zarr pass0, publication pending. 2381 deterministic replay0. Count509 verified.
 
 2026-12-27 16:06 UTC: 6a1f6501 verified13 paths2368 official RC focused forward0,2381 replay0 and2382 native reference source/driver1603. 2371 actual native protected placement0, modeled equal/heterogeneous peaks lower; hold policy, publication pending. 2383 original LR35-IDEA-01 genuine periodic prevalence reference underway. Aged current/RC reproducible archives reclaimed175,316,088+150,098,890 bytes, RC toolchain remains. Count509, no cumulative.
+
+2026-12-27 16:10 UTC: 35cc857b verified8 paths2371 actual protected placement0,2383 LR35 source. 2372 actual protected partial reconstruction0,2349 second corrected actual signed thin0 (4504B marginal vs2MiB ordinary), 2383 exact/replay0,2384 full periods0,2385 current native sparse page occupancy reference queued. Driver1610. Count509 independent verified. No cumulative.
