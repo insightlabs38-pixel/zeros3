@@ -184,3 +184,124 @@ func TestDF223GroupActions(t *testing.T) {
 		t.Fatalf("an exported cache without a blob: %+v", parts)
 	}
 }
+
+// TestDF223GroupOwners: below an owner's prefix, an action cache and a package set are the owner's as a registry is (DF220):
+// made there, they are its own; another owner cannot read them; a commit does not learn what the store holds for others; a
+// set is built only from the owner's trees; and the owner's release names both.
+func TestDF223GroupOwners(t *testing.T) {
+	c := df221New(t)
+	s := c.s
+	for _, n := range []string{"team", "rival"} {
+		must2(s.ownCreate(OwnerRequest{Op: "create", Name: n}))
+	}
+	at := func(o string) syncClientConfig {
+		x := c.peer
+		x.Endpoint += zeros3OwnerPrefix + o
+		x.found = nil
+		return x
+	}
+	call := func(cfg syncClientConfig, method, q string, body []byte) (int, []byte) {
+		resp, data, err := cfg.signAndDo(t.Context(), method, q, body, nil)
+		mustOK(t, err)
+		return resp.StatusCode, data
+	}
+	code, data := call(at("team"), http.MethodPost, zeros3ActionsPath+"?create=1", nil)
+	var made ActionsCommit
+	if code != 200 || json.Unmarshal(data, &made) != nil {
+		t.Fatalf("create: %d %s", code, data)
+	}
+	if o := s.ownerOf("tree", made.Tree); o == nil || o.rec.Name != "team" {
+		t.Fatal("the cache made below the prefix is not the owner's")
+	}
+	f, url := (&df221Cache{t: t, s: s, peer: c.peer, tree: made.Tree}).front(func(cfg *actionsConfig) { cfg.Owner = "team" })
+	obj, out := bytes.Repeat([]byte("object of the team "), 4000), []byte("stdout")
+	df221Put(t, url, obj, out)
+	key := df221Key("compile")
+	if code, msg := df221Do(t, http.MethodPut, url+"/ac/"+key, df221Result(map[string][]byte{"a.o": obj}, nil, out, 0, "w")); code != 200 {
+		t.Fatalf("put of a result: %d %s", code, msg)
+	}
+	f.close()
+	f2, url2 := (&df221Cache{t: t, s: s, peer: c.peer, tree: made.Tree}).front(func(cfg *actionsConfig) { cfg.Owner = "team" })
+	defer f2.close()
+	if code, got := df221Do(t, http.MethodGet, url2+"/cas/"+df221Hex(obj), nil); code != 200 || !bytes.Equal(got, obj) {
+		t.Fatalf("the owner reads its blob: %d", code)
+	}
+	if code, _ := call(at("rival"), http.MethodGet, zeros3ActionsPath+"?tree="+made.Tree+"&verify=1", nil); code == 200 {
+		t.Fatal("another owner reads the cache")
+	}
+	// The store holds a chunk of the store's own cache; a commit of the owner that names it is answered "missing".
+	other := df221New(t)
+	secret := bytes.Repeat([]byte("the store's own content "), 4000)
+	_, ourl := other.front(nil)
+	df221Put(t, ourl, secret)
+	f3, _ := (&df221Cache{t: t, s: other.s, peer: other.peer, tree: other.tree}).front(nil)
+	f3.close()
+	file, _, err := actCut(df223Temp(t, secret), int64(len(secret)), sha256.Sum256(secret))
+	mustOK(t, err)
+	set := &actSet{blobs: ociSet{files: []ociFile{file}}}
+	if res, err := other.s.actCommitAs(other.tree, set, 0, 0, 0, false); err != nil || res.Status == "missing" {
+		t.Fatalf("for the store the chunks are there: %+v %v", res, err)
+	}
+	must2(other.s.ownCreate(OwnerRequest{Op: "create", Name: "team"}))
+	tree2, err := other.s.FileTreeCreate()
+	mustOK(t, err)
+	o, err := other.s.ownFind("team")
+	mustOK(t, err)
+	mustOK(t, other.s.ownClaims([]ownClaim{{o, ownKey{"tree", tree2.Tree}}}))
+	if res, err := other.s.actCommitAs(tree2.Tree, set, 0, 0, 0, true); err != nil || res.Status != "missing" || len(res.Missing) == 0 {
+		t.Fatalf("an owner's commit learns what the store holds: %+v %v", res, err)
+	}
+
+	// A package set below the prefix: built from the owner's tree only, then the owner's.
+	m1 := df222Mod(t, "example.com/lib", "v1.0.0", nil, map[string]string{"lib.go": "package lib\n"})
+	src := t.TempDir()
+	df222Write(t, filepath.Join(src, "cache", "download"), m1)
+	srcTree := df222SyncNew(t, s, src)
+	set1 := newUUIDv7()
+	build := func(cfg syncClientConfig, srcTree string) (int, []byte) {
+		b, _ := json.Marshal(PackagesBuild{Version: packagesAPI, Tree: set1, Sources: []PackageSource{{Tree: srcTree}}, Locks: []PackageLockIn{{Name: "app.sum", Data: []byte(m1.sum())}}})
+		return call(cfg, http.MethodPost, zeros3PackagesPath, b)
+	}
+	if code, msg := build(at("team"), srcTree); code == 200 {
+		t.Fatalf("a set built below the prefix from a tree that is not the owner's: %s", msg)
+	}
+	ot, err := s.ownFind("team")
+	mustOK(t, err)
+	mustOK(t, s.ownClaims([]ownClaim{{ot, ownKey{"tree", srcTree}}}))
+	if code, msg := build(at("team"), srcTree); code != 200 {
+		t.Fatalf("build: %d %s", code, msg)
+	}
+	if x := s.ownerOf("tree", set1); x == nil || x.rec.Name != "team" {
+		t.Fatal("the set built below the prefix is not the owner's")
+	}
+	if code, _ := call(at("team"), http.MethodGet, zeros3PackagesPath+"/verify?tree="+set1, nil); code != 200 {
+		t.Fatal("the owner verifies its set")
+	}
+	if code, _ := call(at("rival"), http.MethodGet, zeros3PackagesPath+"/show?tree="+set1, nil); code == 200 {
+		t.Fatal("another owner reads the set")
+	}
+	// The owner's release of both.
+	req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "release",
+		Members:    []CaptureMember{{Name: "cache", Kind: "tree", ID: made.Tree}, {Name: "mods", Kind: "tree", ID: set1}},
+		Experiment: &ExperimentRequest{Roles: []ExperimentRole{{Member: "cache", Role: "actions"}, {Member: "mods", Role: "packages"}}}}
+	mustOK(t, captureCall(at("team"), http.MethodPost, nil, req, &CaptureResult{}))
+	df223Ready(t, "the owner's release", must2(s.ExperimentShow(req.Series, 1, true)).Available)
+}
+
+func df223Temp(t *testing.T, b []byte) *os.File {
+	t.Helper()
+	f, err := os.CreateTemp(t.TempDir(), "blob")
+	mustOK(t, err)
+	must2(f.Write(b))
+	t.Cleanup(func() { f.Close() })
+	return f
+}
+
+// df222SyncNew imports a host directory as a new tree of the store.
+func df222SyncNew(t *testing.T, s *Store, dir string) string {
+	t.Helper()
+	root, err := s.FileTreeCreate()
+	mustOK(t, err)
+	df222Sync(t, s, root.Tree, dir)
+	return root.Tree
+}

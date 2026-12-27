@@ -194,41 +194,41 @@ import (
 //   225402    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
 //   228838    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
 //   230872    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   232912    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   235913    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   238218    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   240332    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   241601    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   244103    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   245431    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   247609    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   250549    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   253748    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   255861    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   258945    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   260015    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   262342    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   264230    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   265467    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   267889    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   269174    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   270416    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   272068    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   272893    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   273689    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   275274    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   280197    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   281275    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   282789    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   283038    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   284173    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   286491    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   288522    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   290262    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   292395    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   299438    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   304174    CLI dispatch, HTTP server/startup, and main
-//   324926    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   232947    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   235948    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   238253    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   240367    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   241636    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   244138    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   245466    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   247644    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   250584    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   253783    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   255896    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   259004    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   260074    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   262401    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   264289    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   265526    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   267954    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   269239    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   270481    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   272133    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   272958    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   273754    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   275339    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   280262    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   281340    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   282854    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   283103    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   284238    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   286556    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   288587    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   290327    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   292460    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   299503    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   304239    CLI dispatch, HTTP server/startup, and main
+//   324991    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -157508,7 +157508,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "a381a6c7dbb15e55a3458ebe4d14c8f1684549ab869ffc590959f0ace23ec32a"
+const rgProducerSource = "ac420ca6279f849d9380d6e44740313e47d2bc7116ff11f42502fd829c10ed67"
 
 // END rgProducerSource
 
@@ -230916,6 +230916,10 @@ func runGocache(args []string) {
 // its blobs is published. Puts that arrive together share a commit. A blob that is read leaves only once all of it has
 // its digest; the last 32 KiB are held back until then.
 //
+// Owners. Below an owner's prefix (section 16zn) a cache is the owner's, made there or given to it, and a commit there finds
+// only chunks that the owner has had, by the registry's map of possession (ociHeld, section 16zt); content moves as the
+// registry's does (DF223).
+//
 // Trust. Any client that may put can publish a wrong result under an action, as in every shared build cache: digests
 // prove bytes and closures, not how the bytes were made. serve has no users: it belongs on a loopback address or
 // behind a proxy that has them. Nothing in a blob is ever run.
@@ -231532,10 +231536,31 @@ func (s *Store) actLookup(rd *FileTreeReader, keys [][32]byte, blobs [][32]byte)
 
 // actCommit merges blobs, results and uses into the head of a cache.
 func (s *Store) actCommit(tree string, set *actSet, trim time.Duration, most int64, keep int) (res ActionsCommit, err error) {
+	return s.actCommitAs(tree, set, trim, most, keep, false)
+}
+
+// actCommitAs is actCommit; for one owner a chunk is there only as far as the owner has had it (ociHeld, section 16zt).
+func (s *Store) actCommitAs(tree string, set *actSet, trim time.Duration, most int64, keep int, scoped bool) (res ActionsCommit, err error) {
 	res = ActionsCommit{Status: "missing", Tree: tree}
 	defer s.beginOp()()
 	defer s.maintTouch()
 	blobs := &set.blobs
+	// Below an owner's prefix a chunk is there only as far as the owner has had it, as for registries (section 16zt, DF223).
+	present := func(c chunkSum) bool { return s.knownPresent(c.sum, int(c.n)) } // pins it
+	if scoped {
+		held, err := s.ociHeld(tree)
+		if err != nil {
+			return res, err
+		}
+		have := map[[32]byte]bool{}
+		for i := range blobs.files {
+			for _, c := range blobs.files[i].chunks {
+				have[c.sum] = held[c.sum] == c.n
+			}
+		}
+		s.ociScope.mu.Unlock()
+		present = func(c chunkSum) bool { return have[c.sum] && s.knownPresent(c.sum, int(c.n)) }
+	}
 	names, seen := map[string]bool{}, map[[32]byte]bool{}
 	for i := range blobs.files {
 		f := &blobs.files[i]
@@ -231545,7 +231570,7 @@ func (s *Store) actCommit(tree string, set *actSet, trim time.Duration, most int
 		names[f.path] = true
 		for _, c := range f.chunks {
 			if !seen[c.sum] {
-				if seen[c.sum] = true; !s.knownPresent(c.sum, int(c.n)) { // pins it
+				if seen[c.sum] = true; !present(c) {
 					res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
 				}
 			}
@@ -231985,7 +232010,10 @@ func (srv *Server) handleActions(w http.ResponseWriter, r *http.Request, rawQuer
 	case err != nil:
 	case r.Method == http.MethodPost && create:
 		var root *FileTreeRoot
-		if root, err = s.FileTreeCreate(); err == nil {
+		if root, err = s.FileTreeCreate(); err == nil && ownScope(r) != nil {
+			err = s.ownClaims([]ownClaim{{ownScope(r), ownKey{"tree", root.Tree}}}) // a cache made below an owner's prefix is the owner's (DF223)
+		}
+		if err == nil {
 			writeSyncJSON(w, http.StatusOK, ActionsCommit{Status: "committed", Tree: root.Tree, Generation: root.Gen, Commitment: hex.EncodeToString(root.commit[:])})
 			return
 		}
@@ -232022,7 +232050,7 @@ func (srv *Server) handleActions(w http.ResponseWriter, r *http.Request, rawQuer
 			break
 		}
 		var res ActionsCommit
-		if res, err = s.actCommit(tree, set, time.Duration(trim)*time.Second, most, int(keep)); err == nil {
+		if res, err = s.actCommitAs(tree, set, time.Duration(trim)*time.Second, most, int(keep), ownScope(r) != nil); err == nil {
 			writeSyncJSON(w, http.StatusOK, res)
 			return
 		}
@@ -232141,6 +232169,7 @@ type actionsConfig struct {
 	MaxBlob    int64
 	Log        io.Writer
 	Verbose    bool
+	Owner      string // name or ID: requests go below its prefix, and create makes the tree its own (DF223)
 }
 
 // ActionsStats counts what one front end did.
@@ -232208,10 +232237,11 @@ func newActFront(ctx context.Context, cfg actionsConfig) (*actFront, error) {
 	if cfg.Dir == "" {
 		return nil, errors.New("a directory for puts is needed")
 	}
-	c, err := newOCIClient(ociConfig{Peer: cfg.Peer, Tree: cfg.Tree, Dir: cfg.Dir, CacheBytes: cfg.CacheBytes, Mbit: cfg.Mbit, Keep: cfg.Keep, Log: cfg.Log})
+	c, err := newOCIClient(ociConfig{Peer: cfg.Peer, Tree: cfg.Tree, Dir: cfg.Dir, CacheBytes: cfg.CacheBytes, Mbit: cfg.Mbit, Keep: cfg.Keep, Log: cfg.Log, Owner: cfg.Owner})
 	if err != nil {
 		return nil, errors.New("-tree must be the ID that `zeros3 actions create` printed")
 	}
+	cfg.Peer = c.cfg.Peer // below the owner's prefix, if there is one
 	if err := os.MkdirAll(c.cfg.Dir+"/staging", 0o755); err != nil {
 		return nil, err
 	}
@@ -232785,7 +232815,8 @@ on a running server. A result is offered only while every blob it names is there
   verify -tree ID         read every blob, walk every result's closure; exit 1 if anything is wrong
   trim -tree ID           drop results unused for -trim-days, and what then fits under -max-mib
 Every generation holds ac/xx/HASH (results as they were put) and cas/xx/HASH (blobs): 'zeros3 tree export' gives
-them as files, bundles and 'transfer' take them elsewhere.
+them as files, bundles and 'transfer' take them elsewhere. -owner NAME: below that owner's prefix, a cache of its own;
+a commit there finds only content the owner has had, as a registry's does.
 `
 
 func runActions(args []string) {
@@ -232801,6 +232832,7 @@ func runActions(args []string) {
 	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
 	cfg := actionsConfig{Log: os.Stderr, MaxBlob: 4 << 30}
 	listen, public, cacheMiB, days, maxMiB := "127.0.0.1:9092", false, int64(1024), 0.0, int64(0)
+	f.StringVar(&cfg.Owner, "owner", "", "the owner (name or ID) whose cache it is: requests go below its prefix, and create makes the tree its own")
 	if cmd != "create" {
 		f.StringVar(&cfg.Tree, "tree", "", "the cache: ID of its file tree")
 		f.Uint64Var(&cfg.Gen, "gen", 0, "read exactly this generation and accept no puts (0: the head)")
@@ -232822,6 +232854,9 @@ func runActions(args []string) {
 	f.Parse(args[1:])
 	applyCredentialEnvFallback(f, accessKey, secretKey, region)
 	cfg.Peer = syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
+	if cfg.Owner != "" && cmd != "serve" { // serve's front end goes below the prefix itself
+		cfg.Peer.Endpoint = strings.TrimSuffix(cfg.Peer.Endpoint, "/") + zeros3OwnerPrefix + url.PathEscape(cfg.Owner)
+	}
 	fail := func(err error) {
 		fmt.Fprintf(os.Stderr, "zeros3: actions %s: %v\n", cmd, err)
 		os.Exit(1)
@@ -255906,6 +255941,9 @@ func expCompareRemote(cfg syncClientConfig, a, b *ExperimentRecord) (*Experiment
 // local address, from a running server, a stopped store or an exported directory, a lock's closure only if asked: go and pip need
 // nothing else. Every byte it sends is compared with the head's SHA-256 before the last of it leaves.
 //
+// Owners. Below an owner's prefix (section 16zn) build, show, verify, diff and export are served for the owner's sets; a build
+// there reads only the owner's trees, and a set it makes becomes the owner's (DF223).
+//
 // Prior art: Athens and goproxy mirrors (directories of what was fetched), devpi and bandersnatch (a project's whole history),
 // pip download and go mod download (one job's files, no record), Nix closures (exact inputs by hash, a store of their own).
 // =============================================================================
@@ -258395,8 +258433,29 @@ func (srv *Server) handlePackages(w http.ResponseWriter, r *http.Request, rawPat
 		var q PackagesBuild
 		err := volJSON(body, &q)
 		var res *PackagesBuilt
+		o, claim := ownScope(r), false
+		if err == nil && o != nil { // below an owner's prefix: the set and every tree it reads or names are the owner's; a new set becomes its (DF223)
+			if _, gerr := s.FileTreeGenerations(q.Tree); errors.Is(gerr, errNoSuchFileTree) {
+				claim = true
+			} else {
+				err = s.ownHas(o, "tree", q.Tree, errNoSuchFileTree)
+			}
+			for _, x := range q.Sources {
+				if err == nil && x.Tree != "" {
+					err = s.ownHas(o, "tree", x.Tree, errNoSuchFileTree)
+				}
+			}
+			for _, x := range q.Parents {
+				if err == nil {
+					err = s.ownHas(o, "tree", x.Tree, errNoSuchFileTree)
+				}
+			}
+		}
 		if err == nil {
 			res, err = s.PackagesBuild(r.Context(), q)
+		}
+		if err == nil && claim && res.Status == "committed" {
+			err = s.ownClaims([]ownClaim{{o, ownKey{"tree", res.Tree}}})
 		}
 		if err != nil {
 			writeDatasetError(w, err)
@@ -267298,6 +267357,9 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3ArrayPrefix + "show": true, "GET " + zeros3ArrayPrefix + "read": true, "GET " + zeros3ArrayPrefix + "diff": true, "GET " + zeros3ArrayPrefix + "check": true,
 	"POST " + zeros3ArrayPrefix + "change": true, "POST " + zeros3ArrayPrefix + "write": true, "POST " + zeros3ArrayPrefix + "import": true,
 	"GET " + zeros3ImagesPath: true, "POST " + zeros3ImagesPath: true, // registries (section 16zt): content only as far as the owner had it
+	// action caches (16zf2) as registries are, and package sets (16zj7) of the owner's trees (DF223)
+	"GET " + zeros3ActionsPath: true, "POST " + zeros3ActionsPath: true, "POST " + zeros3PackagesPath: true,
+	"GET " + zeros3PackagesPath + "/show": true, "GET " + zeros3PackagesPath + "/verify": true, "GET " + zeros3PackagesPath + "/diff": true, "GET " + zeros3PackagesPath + "/export": true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -267435,8 +267497,11 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 		}
 	case zeros3SnapshotShowPath, zeros3SnapshotDeletePath:
 		need("snapshot", q.Get("id"), errNoSuchSnapshot)
-	case zeros3CheckpointPath, zeros3ImagesPath:
+	case zeros3CheckpointPath, zeros3ImagesPath, zeros3ActionsPath, zeros3PackagesPath + "/show", zeros3PackagesPath + "/verify", zeros3PackagesPath + "/export":
 		need("tree", q.Get("tree"), errNoSuchFileTree)
+	case zeros3PackagesPath + "/diff":
+		need("tree", q.Get("tree"), errNoSuchFileTree)
+		need("tree", q.Get("with"), errNoSuchFileTree)
 	case zeros3CapturePath:
 		need("tree", q.Get("series"), errNoSuchFileTree)
 		if with, _, other := strings.Cut(q.Get("with"), "@"); other { // compared with another series (section 16zj2)
@@ -267616,7 +267681,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, CheckpointGroups: d.CheckpointGroups, Views: d.Views, Tables: d.Tables, Images: d.Images, Actions: d.Actions, Packages: d.Packages, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.

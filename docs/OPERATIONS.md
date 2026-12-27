@@ -2755,6 +2755,8 @@ zeros3 packages serve -endpoint "$URL" -lock py $SET &                  # pip in
   by itself, `verify` a generation in the store. `-lock NAME` exports or serves that lock's closure only, as a set of its own with its own root.
 - `serve` has no users: it refuses an `-addr` that is not loopback without `-public`; put a proxy with authentication in front of it. It answers `/go/` (module proxy protocol), `/simple/` (HTML, or PEP 691 JSON when asked) and `/files/`, compares every byte with the head
   before the last of a file leaves, and breaks the download off otherwise. Generations are tree generations: retention, bundles, `transfer`, captures and archives carry them.
+- **Owners.** Below an owner's prefix (`-endpoint URL/_zeros3/owner/NAME`), `build`, `show`, `verify`, `diff` and `export` work on the owner's sets, a build reads only the owner's trees,
+  and a set built there becomes the owner's.
 
 ## Action caches for Bazel
 
@@ -2776,6 +2778,8 @@ bazel build --remote_cache=http://127.0.0.1:9092 //...
 - `-dir` holds puts on their way and chunks seen before (`-cache-mib`, 1024). A front end killed before its next commit loses only blobs it had not published;
   results that need them are refused, not offered.
 - **Who may put is trusted:** digests prove bytes and closures, not that a result is right. `serve` has no users; keep it on loopback or behind a proxy.
+- **Owners.** `-owner NAME` on every `actions` command works below that owner's prefix: `create` makes the cache the owner's, another owner cannot read it, and a commit
+  there finds only content that the owner has had, as a registry's does.
 
 ## Container images
 
