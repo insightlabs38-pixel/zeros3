@@ -1,0 +1,3 @@
+# Actual array encoder class-stratified exact-source holdout
+
+After 2093 standalone normal actual27 real+5 synthetic frame identity and independent libzstd verification, paired CPU mixed due large host outliers. 2100 exact extracted-source sampled operation count shows actual weather prefix comparisons fall >55%, vectors unchanged. Compare same exact qualified 2093 candidate source against preserved incumbent encoder on real weather, owner Zarr fixtures, authentic vectors and authentic model weight slices separately; single GOMAXPROCS, 8 alternating pairs each, identical output bytes, no combined group masking adverse arm. This is reference only, no additional production patch or assumption of universal speedup.

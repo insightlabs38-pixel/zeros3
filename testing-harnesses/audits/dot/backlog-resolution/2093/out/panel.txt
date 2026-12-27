@@ -1,0 +1,28 @@
+=== RUN   TestBacklogExactArrayMatcher2093
+    regression_test.go:145: actual actual pair=0 candidate=false frames=27 logical=10759237 encoded=6865508 cpu=727641000 wall=700171759 alloc=235360872
+    regression_test.go:145: actual actual pair=0 candidate=true frames=27 logical=10759237 encoded=6865508 cpu=2114486000 wall=1902386081 alloc=235360968
+    regression_test.go:145: actual actual pair=1 candidate=true frames=27 logical=10759237 encoded=6865508 cpu=582400000 wall=552093470 alloc=235361032
+    regression_test.go:145: actual actual pair=1 candidate=false frames=27 logical=10759237 encoded=6865508 cpu=507353000 wall=489537298 alloc=235361000
+    regression_test.go:145: actual actual pair=2 candidate=false frames=27 logical=10759237 encoded=6865508 cpu=1636046000 wall=1512490462 alloc=235361112
+    regression_test.go:145: actual actual pair=2 candidate=true frames=27 logical=10759237 encoded=6865508 cpu=582799000 wall=556977997 alloc=235360968
+    regression_test.go:145: actual actual pair=3 candidate=true frames=27 logical=10759237 encoded=6865508 cpu=531081000 wall=514734193 alloc=235361000
+    regression_test.go:145: actual actual pair=3 candidate=false frames=27 logical=10759237 encoded=6865508 cpu=1705175000 wall=1534114474 alloc=235360856
+    regression_test.go:145: actual actual pair=4 candidate=false frames=27 logical=10759237 encoded=6865508 cpu=576980000 wall=558311261 alloc=235360888
+    regression_test.go:145: actual actual pair=4 candidate=true frames=27 logical=10759237 encoded=6865508 cpu=537188000 wall=520356816 alloc=235360872
+    regression_test.go:145: actual actual pair=5 candidate=true frames=27 logical=10759237 encoded=6865508 cpu=1970743000 wall=1768621713 alloc=235360872
+    regression_test.go:145: actual actual pair=5 candidate=false frames=27 logical=10759237 encoded=6865508 cpu=684274000 wall=659469671 alloc=235361000
+    regression_test.go:145: actual structured pair=0 candidate=false frames=5 logical=2097864 encoded=528206 cpu=12380000 wall=10353554 alloc=22097312
+    regression_test.go:145: actual structured pair=0 candidate=true frames=5 logical=2097864 encoded=528206 cpu=9359000 wall=7843147 alloc=22097312
+    regression_test.go:145: actual structured pair=1 candidate=true frames=5 logical=2097864 encoded=528206 cpu=11836000 wall=9038142 alloc=22097312
+    regression_test.go:145: actual structured pair=1 candidate=false frames=5 logical=2097864 encoded=528206 cpu=10693000 wall=8511446 alloc=22097312
+    regression_test.go:145: actual structured pair=2 candidate=false frames=5 logical=2097864 encoded=528206 cpu=10277000 wall=8706907 alloc=22097312
+    regression_test.go:145: actual structured pair=2 candidate=true frames=5 logical=2097864 encoded=528206 cpu=14569000 wall=12308893 alloc=22097328
+    regression_test.go:145: actual structured pair=3 candidate=true frames=5 logical=2097864 encoded=528206 cpu=10722000 wall=8629686 alloc=22097328
+    regression_test.go:145: actual structured pair=3 candidate=false frames=5 logical=2097864 encoded=528206 cpu=13361000 wall=10327750 alloc=22097312
+    regression_test.go:145: actual structured pair=4 candidate=false frames=5 logical=2097864 encoded=528206 cpu=11150000 wall=9222486 alloc=22097328
+    regression_test.go:145: actual structured pair=4 candidate=true frames=5 logical=2097864 encoded=528206 cpu=10681000 wall=8685875 alloc=22097328
+    regression_test.go:145: actual structured pair=5 candidate=true frames=5 logical=2097864 encoded=528206 cpu=15581000 wall=13118461 alloc=22097312
+    regression_test.go:145: actual structured pair=5 candidate=false frames=5 logical=2097864 encoded=528206 cpu=12978000 wall=11663899 alloc=22097328
+    regression_test.go:149: actual exact frame controls 27 real + 5 synthetic; external true
+--- PASS: TestBacklogExactArrayMatcher2093 (19.80s)
+PASS

@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157470,7 +157470,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2065494788e4c62785e79b55a0b1730daa50e7a9e204a5906a712c3322a19f52"
++const rgProducerSource = "70dee592aa100937daee2adec8ffab42bf6da8a5df16ae468e523d75c5506f7b"
+ 
+ // END rgProducerSource
+ 
+@@ -293096,7 +293096,13 @@
+ 	want := binary.LittleEndian.Uint32(p[i:])
+ 	c := int(m.head[m.hash(i)])
+ 	for d := 0; d < arrayZstdDepth && c >= 0 && i-c <= m.mask && c < i; d++ {
+-		if binary.LittleEndian.Uint32(p[c:]) == want {
++		// Later matches must improve a positive best by more than two.
++		// Neither a longer chain nor a full prefix scan can change it
++		// when the remaining limit is already within that margin.
++		if n > 0 && limit <= n+2 {
++			break
++		}
++		if binary.LittleEndian.Uint32(p[c:]) == want && (n == 0 || p[c+n+2] == p[i+n+2]) {
+ 			if k := length(c); k > n+2 || n == 0 && k >= 4 {
+ 				src, n = c, k
+ 			}
