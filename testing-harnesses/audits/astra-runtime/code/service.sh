@@ -1,6 +1,8 @@
 #!/bin/bash
 # AP vs AXG. Multi-reader work, incidental maintenance and quiet reference.
 set -euo pipefail
+trial=${4:-AXG}
+[[ $trial == AXG || $trial == AXH ]]
 unset HISTORY2 AUTH PRIME_LONG HOLD NOTRACE ZEROS3_G1_RETIRE_ALL VERSIONS SIDE SAMPLE_RSS FOOTPRINT ZEROS3_WINDOW_CACHE_MIB ZEROS3_PIPE_WORKERS GOMAXPROCS
 export PERIOD_US=4000 OBSERVE_WIN=1 OBSERVE_XD=1
 case "$3" in
@@ -18,8 +20,8 @@ case "$3" in
   order='AXG AP AP AXG';;
  *) exit 2;;
 esac
-for arm in $order;do
- case "$arm" in AP) bin=$1;; AXG) bin=$2;; esac
+for arm in ${order//AXG/$trial};do
+ case "$arm" in AP) bin=$1;; AXG|AXH) bin=$2;; esac
  echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=${AUTH:-0} set=$3"
  [[ $("$bin" -test.list '^TestAstraLab$') == TestAstraLab ]]
  python3 "$(dirname "$0")/noise.py" "$bin" -test.run '^TestAstraLab$'

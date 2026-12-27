@@ -10,6 +10,7 @@ case "$1" in
  AW) patch=AW-burst; name=burst; stamp=aw; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AZ) patch=AZ-gather; name=vacant; stamp=az; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AXG) patch=AXG-demand; name=service; stamp=axg; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
+ AXH) patch=AXH-terminal; name=service; stamp=axh; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AU) patch=AU-decode; name=fan; stamp=au; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  BA) patch=BA-live; name=live; stamp=ba; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  BB) patch=BB-ramp; name=ramp; stamp=bb; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
