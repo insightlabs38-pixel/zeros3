@@ -1,0 +1,317 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "77029a00b02bbf206d816bc1e718239e66ecfdf59453c19c57f6df001db9215d"
+ 
+ // END rgProducerSource
+ 
+@@ -285274,18 +285274,19 @@
+ 
+ // RecoveryPlan is the plan's file.
+ type RecoveryPlan struct {
+-	Format     string           `json:"format"`
+-	Version    int              `json:"version"`
+-	Store      string           `json:"store_id"`
+-	Taken      time.Time        `json:"taken"`
+-	JournalSeq uint64           `json:"journal_seq"`
+-	Settings   RecoverySettings `json:"settings"`
+-	Roots      []RecoveryRoot   `json:"roots"`
+-	Sources    []RecoverySource `json:"sources,omitempty"`
+-	Uncovered  []string         `json:"uncovered,omitempty"`     // roots that no source holds
+-	Classes    []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
+-	FromPlan   []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
+-	Sum        string           `json:"sha256"`                  // of the plan with this field empty
++	Format           string                    `json:"format"`
++	Version          int                       `json:"version"`
++	Store            string                    `json:"store_id"`
++	Taken            time.Time                 `json:"taken"`
++	JournalSeq       uint64                    `json:"journal_seq"`
++	Settings         RecoverySettings          `json:"settings"`
++	PoolDeclarations []RecoveryPoolDeclaration `json:"pool_declarations,omitempty"`
++	Roots            []RecoveryRoot            `json:"roots"`
++	Sources          []RecoverySource          `json:"sources,omitempty"`
++	Uncovered        []string                  `json:"uncovered,omitempty"`     // roots that no source holds
++	Classes          []string                  `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
++	FromPlan         []string                  `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
++	Sum              string                    `json:"sha256"`                  // of the plan with this field empty
+ }
+ 
+ type RecoverySettings struct {
+@@ -285503,6 +285504,9 @@
+ 	if want != p.Sum {
+ 		return nil, recErr("%s is damaged or was changed: its SHA-256 does not match", name)
+ 	}
++	if err := recoveryValidatePools(p.Store, p.PoolDeclarations); err != nil {
++		return nil, err
++	}
+ 	return p, nil
+ }
+ 
+@@ -285677,25 +285681,29 @@
+ 
+ // RecoveryCheck is what check and run report.
+ type RecoveryCheck struct {
+-	Plan        string   `json:"plan_sha256"`
+-	Store       string   `json:"store_id"`
+-	Roots       int      `json:"roots"`
+-	Same        bool     `json:"same"`
+-	Missing     []string `json:"missing,omitempty"`
+-	Different   []string `json:"different,omitempty"` // roots at another commitment, and settings
+-	Extra       []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
+-	Accepted    []string `json:"accepted,omitempty"`  // differences the caller accepted
+-	Applied     []string `json:"applied,omitempty"`   // settings run set from the plan
+-	Rehomed     []string `json:"rehomed_owners,omitempty"`
+-	Sources     []string `json:"sources,omitempty"`
+-	ChunksIn    int64    `json:"chunks_imported,omitempty"`
+-	ChunksAgain int64    `json:"chunks_reused,omitempty"`
+-	Ms          float64  `json:"ms,omitempty"`
++	Plan             string   `json:"plan_sha256"`
++	Store            string   `json:"store_id"`
++	Roots            int      `json:"roots"`
++	Same             bool     `json:"same"`
++	Missing          []string `json:"missing,omitempty"`
++	Different        []string `json:"different,omitempty"` // roots at another commitment, and settings
++	Extra            []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
++	Accepted         []string `json:"accepted,omitempty"`  // differences the caller accepted
++	Applied          []string `json:"applied,omitempty"`   // settings run set from the plan
++	Rehomed          []string `json:"rehomed_owners,omitempty"`
++	Sources          []string `json:"sources,omitempty"`
++	ChunksIn         int64    `json:"chunks_imported,omitempty"`
++	ChunksAgain      int64    `json:"chunks_reused,omitempty"`
++	Ms               float64  `json:"ms,omitempty"`
++	PoolDeclarations string   `json:"pool_declarations,omitempty"`
+ }
+ 
+ // compare says how the state of a store differs from the plan. accept names differences ("protection") that are not counted.
+ func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryCheck {
+ 	c := RecoveryCheck{Plan: p.Sum, Store: got.Store, Roots: len(p.Roots)}
++	if len(p.PoolDeclarations) > 0 {
++		c.PoolDeclarations = "recorded placement intent, not checked or applied"
++	}
+ 	have := map[string]*RecoveryRoot{}
+ 	for i := range got.Roots {
+ 		have[got.Roots[i].name()] = &got.Roots[i]
+@@ -285782,11 +285790,144 @@
+ 	return "sha256:" + hex.EncodeToString(sum[:6])
+ }
+ 
++// RecoveryPoolDeclaration records semantic pool placement intent, not
++// runtime endpoints, credentials, catalog sequence or observed copies.
++type RecoveryPoolDeclaration struct {
++	ID       string                `json:"id"`
++	Name     string                `json:"name"`
++	Home     string                `json:"home"`
++	Copies   int                   `json:"copies"`
++	Slack    int                   `json:"slack_percent"`
++	Members  []RecoveryPoolMember  `json:"members"`
++	Lineages []RecoveryPoolLineage `json:"lineages"`
++}
++type RecoveryPoolMember struct {
++	Name     string `json:"name"`
++	StoreID  string `json:"store_id"`
++	Domain   string `json:"domain"`
++	Capacity int64  `json:"capacity,omitempty"`
++	State    string `json:"state,omitempty"`
++}
++type RecoveryPoolRoot struct {
++	Name  string     `json:"name"`
++	Parts []PoolPart `json:"parts"`
++	Drop  bool       `json:"drop,omitempty"`
++}
++type RecoveryPoolLineage struct {
++	Name    string             `json:"name"`
++	Members []string           `json:"members"`
++	Roots   []RecoveryPoolRoot `json:"roots"`
++}
++
++func recoveryPoolProjection(c *PoolCatalog) RecoveryPoolDeclaration {
++	p := RecoveryPoolDeclaration{ID: c.ID, Name: c.Name, Home: c.Home, Copies: c.Copies, Slack: c.Slack}
++	for _, m := range c.Members {
++		p.Members = append(p.Members, RecoveryPoolMember{Name: m.Name, StoreID: m.StoreID, Domain: m.Domain, Capacity: m.Capacity, State: m.State})
++	}
++	slices.SortFunc(p.Members, func(a, b RecoveryPoolMember) int { return strings.Compare(a.Name, b.Name) })
++	for _, l := range c.Lineages {
++		x := RecoveryPoolLineage{Name: l.Name, Members: slices.Clone(l.Members)}
++		slices.Sort(x.Members)
++		for _, r := range l.Roots {
++			x.Roots = append(x.Roots, RecoveryPoolRoot{Name: r.Name, Parts: slices.Clone(r.Parts), Drop: r.Drop})
++		}
++		p.Lineages = append(p.Lineages, x)
++	}
++	slices.SortFunc(p.Lineages, func(a, b RecoveryPoolLineage) int { return strings.Compare(a.Name, b.Name) })
++	return p
++}
++func recoveryValidatePools(store string, ps []RecoveryPoolDeclaration) error {
++	for i, p := range ps {
++		if !validSnapshotUUID(p.ID) || p.Name == "" || p.Copies < 1 || p.Slack < 0 || len(p.Members) > poolMembersMax || i > 0 && ps[i-1].ID >= p.ID {
++			return recErr("invalid or duplicate pool declaration")
++		}
++		members, stores := map[string]bool{}, map[string]bool{}
++		for j, m := range p.Members {
++			if !validBuildJob(m.Name) || !validSnapshotUUID(m.StoreID) || m.Domain == "" || m.Capacity < 0 || m.State != "" && m.State != "draining" && m.State != "lost" || stores[m.StoreID] || j > 0 && p.Members[j-1].Name >= m.Name {
++				return recErr("invalid pool declaration member")
++			}
++			members[m.Name], stores[m.StoreID] = true, true
++		}
++		if !members[p.Home] || !stores[store] {
++			return recErr("pool declaration is unrelated to the planned store or lacks its home")
++		}
++		seen := map[string]bool{}
++		for j, l := range p.Lineages {
++			if l.Name == "" || seen[l.Name] || j > 0 && p.Lineages[j-1].Name >= l.Name {
++				return recErr("invalid pool declaration lineage")
++			}
++			seen[l.Name] = true
++			for k, m := range l.Members {
++				if !members[m] || k > 0 && l.Members[k-1] >= m {
++					return recErr("invalid pool declaration placement")
++				}
++			}
++			for _, r := range l.Roots {
++				if r.Name == "" || seen[r.Name] || len(r.Parts) == 0 {
++					return recErr("invalid pool declaration root")
++				}
++				seen[r.Name] = true
++				for _, part := range r.Parts {
++					if !part.valid() || part.Commitment != strings.ToLower(part.Commitment) {
++						return recErr("invalid pool declaration part")
++					}
++				}
++			}
++		}
++	}
++	return nil
++}
++func recoveryPoolFiles(store string, files []string) (ps []RecoveryPoolDeclaration, err error) {
++	var total int64
++	for _, file := range files {
++		b, err := readBoundedFile(file, recoveryMaxBytes-total)
++		if err != nil {
++			return nil, err
++		}
++		total += int64(len(b))
++		var c PoolCatalog
++		d := json.NewDecoder(bytes.NewReader(b))
++		d.DisallowUnknownFields()
++		if err = d.Decode(&c); err != nil {
++			return nil, err
++		}
++		var extra json.RawMessage
++		if err = d.Decode(&extra); err != io.EOF {
++			return nil, recErr("pool catalog has trailing data")
++		}
++		if c.Format != poolFormat || c.Version != poolVersion {
++			return nil, recErr("unsupported pool catalog")
++		}
++		if err = c.check(); err != nil {
++			return nil, err
++		}
++		ps = append(ps, recoveryPoolProjection(&c))
++	}
++	slices.SortFunc(ps, func(a, b RecoveryPoolDeclaration) int { return strings.Compare(a.ID, b.ID) })
++	if err = recoveryValidatePools(store, ps); err != nil {
++		return nil, err
++	}
++	return ps, nil
++}
++
+ func checkRecovery(planFile, dir string, accept ...string) (RecoveryCheck, error) {
++	return checkRecoveryWithPools(planFile, dir, nil, accept...)
++}
++func checkRecoveryWithPools(planFile, dir string, files []string, accept ...string) (RecoveryCheck, error) {
+ 	p, err := readRecoveryPlan(planFile)
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+ 	}
++	var actual []RecoveryPoolDeclaration
++	if len(files) > 0 {
++		if len(p.PoolDeclarations) == 0 {
++			return RecoveryCheck{}, recErr("plan has no pool declaration")
++		}
++		actual, err = recoveryPoolFiles(p.Store, files)
++		if err != nil {
++			return RecoveryCheck{}, err
++		}
++	}
+ 	s, err := OpenStoreShared(dir)
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+@@ -285798,7 +285939,24 @@
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+ 	}
+-	return p.compare(got, accept...), nil
++	c := p.compare(got, accept...)
++	if len(files) > 0 {
++		want, err := json.Marshal(p.PoolDeclarations)
++		if err != nil {
++			return c, err
++		}
++		have, err := json.Marshal(actual)
++		if err != nil {
++			return c, err
++		}
++		c.PoolDeclarations = "supplied placement declarations match; no pool contacted or activated"
++		if !bytes.Equal(want, have) {
++			c.PoolDeclarations = "supplied placement declarations differ; no pool contacted or activated"
++			c.Different = append(c.Different, "pool placement declaration differs from the plan")
++			c.Same = false
++		}
++	}
++	return c, nil
+ }
+ 
+ // ---- restoring ----
+@@ -286062,12 +286220,12 @@
+ 
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+-  plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
++  plan -store DIR [-domain DIR ...] [-pool-catalog FILE ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+-  check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings
++  check -plan PLAN -store DIR [-unprotected] [-pool-catalog FILE ...] compare roots/settings and optional declared pool placement; never activates a pool
+   discard -store NEW     remove what a run that did not finish left in NEW.recovering`
+ 
+ func runRecoveryCmd(args []string) {
+@@ -286087,10 +286245,14 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
+-	var domains, protect stringsFlag
++	var domains, protect, poolFiles stringsFlag
++	f.Var(&poolFiles, "pool-catalog", "explicit pool catalog for semantic declaration, repeatable")
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++	if len(poolFiles) > 0 && args[0] != "plan" && args[0] != "check" {
++		usage()
++	}
+ 	switch args[0] {
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+@@ -286098,6 +286260,8 @@
+ 		}
+ 		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
+ 		fail(err)
++		p.PoolDeclarations, err = recoveryPoolFiles(p.Store, poolFiles)
++		fail(err)
+ 		b, err := p.seal()
+ 		fail(err)
+ 		fail(writeFileDurable(filepath.Dir(*out), *out, append(b, '\n')))
+@@ -286128,7 +286292,7 @@
+ 		if *unprotected {
+ 			accept = append(accept, "protection")
+ 		}
+-		c, err := checkRecovery(*plan, *dir, accept...)
++		c, err := checkRecoveryWithPools(*plan, *dir, poolFiles, accept...)
+ 		fail(err)
+ 		volPrint(c)
+ 		if !c.Same {
