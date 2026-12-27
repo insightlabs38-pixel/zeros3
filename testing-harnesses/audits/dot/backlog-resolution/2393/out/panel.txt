@@ -1,0 +1,21 @@
+=== RUN   TestBacklogScopedOracle2393
+    regression_test.go:21: scope nodes=128 part=4 arm=0 rep=0 evals=2428 alloc=32768 wall=394.696µs
+    regression_test.go:21: scope nodes=128 part=4 arm=1 rep=0 evals=2428 alloc=0 wall=231.28µs
+    regression_test.go:21: scope nodes=128 part=4 arm=1 rep=1 evals=2428 alloc=0 wall=211.91µs
+    regression_test.go:21: scope nodes=128 part=4 arm=0 rep=1 evals=2428 alloc=32768 wall=383.96µs
+    regression_test.go:21: scope nodes=128 part=4 arm=0 rep=2 evals=2428 alloc=32768 wall=247.234µs
+    regression_test.go:21: scope nodes=128 part=4 arm=1 rep=2 evals=2428 alloc=0 wall=1.444325ms
+    regression_test.go:21: scope nodes=8192 part=4 arm=0 rep=0 evals=2428 alloc=2097152 wall=873.96µs
+    regression_test.go:21: scope nodes=8192 part=4 arm=1 rep=0 evals=2428 alloc=0 wall=480.486µs
+    regression_test.go:21: scope nodes=8192 part=4 arm=1 rep=1 evals=2428 alloc=0 wall=615.89µs
+    regression_test.go:21: scope nodes=8192 part=4 arm=0 rep=1 evals=2428 alloc=2097152 wall=958.648µs
+    regression_test.go:21: scope nodes=8192 part=4 arm=0 rep=2 evals=2428 alloc=2097152 wall=1.209247ms
+    regression_test.go:21: scope nodes=8192 part=4 arm=1 rep=2 evals=2428 alloc=0 wall=268.195µs
+    regression_test.go:27: actual DF203 sha=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124
+    regression_test.go:27: actual DF211 sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd
+    regression_test.go:27: actual DF219 sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890
+    regression_test.go:27: actual DF227 sha=20b29ccd86c029b8afe8df5e6f065527837c6cc27107ceddaffd0939148b4253
+    regression_test.go:27: actual DF231 sha=83eb56a44ba0ebf9c3165ef94bf6343ba788b9ed236b9f558603864714831a2d
+    regression_test.go:33: actual native nodes=16 parts=5 multi_node_oracles=4
+--- PASS: TestBacklogScopedOracle2393 (2.76s)
+PASS

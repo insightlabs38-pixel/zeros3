@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285523,9 +285523,21 @@
+ 		src := RecoverySource{Kind: "archive", ID: st.ID, File: filepath.Base(a.name), Bases: st.Bases, Roots: len(st.Roots)}
+ 		src.Settings = recoveryArchiveSettings(st.Roots)
+ 		for _, ar := range st.Roots {
++			var commitment string
++			if ar.Kind == "volume" || ar.Kind == "tree" {
++				k := volumeKind
++				if ar.Kind == "tree" {
++					k = fileTreeKind
++				}
++				root := v.bundles.root(k, ar.ID, ar.Generation)
++				if root == nil {
++					return recErr("archive %s: verified root %s@%d is absent", st.ID, ar.ID, ar.Generation)
++				}
++				commitment = hex.EncodeToString(root.commit[:])
++			}
+ 			for i := range p.Roots {
+ 				r := &p.Roots[i]
+-				if r.held(ar) {
++				if r.held(ar) && (commitment == "" || r.Commitment == commitment) {
+ 					r.Covered = append(r.Covered, "archive:"+st.ID[:16])
+ 				}
+ 			}
