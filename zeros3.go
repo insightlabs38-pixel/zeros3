@@ -268898,6 +268898,8 @@ func runLifecycleCLI(args []string) {
 //	GET  /_zeros3/v1/images?tree=&generation=&hold=&head=&path=...   files of a generation: size, chunks, small ones' bytes
 //	POST /_zeros3/v1/images?tree=&keep=                              one generation: files that name their SHA-256, and removals
 //	POST /_zeros3/v1/images?create=1                                 a new, empty registry
+//	GET  /_zeros3/v1/images?tree=&generation=&chunk=...                chunks by digest (version 2)
+//	POST /_zeros3/v1/images?tree=&lacks=1|upload=1                     chunks that are lacking; chunks with their bytes (version 2)
 //
 // Both directions use one message (ociSet). A commit names the generation it was made from; if that is no longer the head,
 // nothing happens and the client makes it again. The server lists the chunks it lacks, or reads each file back,
@@ -268908,8 +268910,13 @@ func runLifecycleCLI(args []string) {
 // release costs the link what is new in it. A repository NAME is also there as plain/NAME, with the derived
 // manifests: nothing is compressed only to be inflated. Pushes go to NAME.
 //
-// Trust. Whoever may push decides what a tag means, as in any registry. serve has no users: it belongs on a loopback address or behind
-// a proxy that has them. Nothing of an image is ever run or unpacked here.
+// Trust. Whoever may push decides what a tag means, as in any registry. With -auth, serve asks clients for the store's credential (HTTP
+// Basic); with -tls-cert and -tls-key it serves TLS as `zeros3 serve` does. Without both it belongs on a loopback address or behind a proxy
+// that has users. Nothing of an image is ever run or unpacked here.
+//
+// Artifact graphs (DF220). A manifest with a subject is a referrer of it (OCI 1.1): the referrers API answers from the manifests themselves,
+// prune keeps referrers of what stays, and removal takes them along. Layouts carry them, and one platform of an index. Below an owner's
+// prefix a registry is the owner's, and content moves by what the owner has had (below). Rebuilt blobs are kept by the host that rebuilt them.
 // =============================================================================
 
 const (

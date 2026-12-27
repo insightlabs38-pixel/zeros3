@@ -2732,8 +2732,16 @@ docker pull 127.0.0.1:5000/plain/team/app:v2       # uncompressed layers, the sa
   fetches headers and the file, not the image. `oci verify` rebuilds and compares every blob.
 - `oci rm` or a DELETE of the manifest drops an image and what only it needs, `oci prune` whatever no tag leads to. Each change is one generation of the tree and
   `-keep` (1) says how many stay. Space returns with `gc` and `repack`, as for any tree. Bundles, archives and `transfer` work as for any tree.
-- **`serve` has no users.** It refuses addresses that are not loopback without `-public`; put a proxy with authentication and TLS in front of
-  it. Any repository can read the blobs of the others by digest. Uploads that were not finished are dropped after a day.
+- **Signatures, SBOMs and other artifacts** (`oras attach`, cosign) are found by the referrers API. They stay as long as their subject, also through
+  `oci prune`, and go with it. `oci pull -referrers` writes them into the layout as oras does, `oci push` takes them from one, `oci pull -platform
+  linux/arm64` writes one platform with its index beside it, and `oci graph NAME:TAG` lists manifests, blobs, how each is held, and referrers.
+- **Users and TLS.** `-auth` asks clients for the store's credential (`docker login -u ACCESS_KEY_ID`, the secret key as password);
+  `-tls-cert` and `-tls-key` are those of `zeros3 serve`. With both, any address may be used; without them, an address that is not loopback needs
+  `-public`, and then whoever reaches it can read, and without `-readonly` write. Any repository can read the blobs of the others by digest.
+  Uploads that were not finished are dropped after a day. Failed logins are not throttled: keep `-auth` registries off untrusted networks.
+- **One owner's registry.** `oci create -owner team` makes a tree of the owner, and every `oci` command with `-owner team` works below its prefix: other
+  owners do not see it, and nothing tells it which content the store holds for others, so a release sends what the owner has not had before.
+- A host that rebuilds an older release keeps the compressed blob within `-cache-mib`; pulling it again, resuming it or two clients at once cost one rebuild.
 
 ## Ordered streams
 
