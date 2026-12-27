@@ -486,9 +486,10 @@ func TestDF204Meaning(t *testing.T) {
 	delete(m.roots["volume/"+vol], 1)
 	df204Do(t, s, m, TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Create: true, Size: 1}}})
 	df204Check(t, "not new", s, m)
-	// A volume in use by a session, and flushed edits that nobody published, which from would lose.
+	// A volume in use by a session takes part since DF228 (TestDF228Session); refused there as anywhere, it changes nothing.
+	// Then flushed edits that nobody published, which from would lose.
 	h := df179Session(t, s, vol)
-	if _, err := s.Transact(context.Background(), q); !errors.Is(err, errVolumeBusy) {
+	if _, err := s.Transact(context.Background(), change(func(q *TransactionRequest) { q.Roots[1].Expect = 4 })); !errors.Is(err, errVolumeConflict) {
 		t.Fatal("a volume in use:", err)
 	}
 	_, _, err = s.volHandles.close(h)

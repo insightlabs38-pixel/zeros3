@@ -708,7 +708,7 @@ func TestDF161Helper(t *testing.T) {
 	}
 	mustOK(t, m.Shutdown())
 	mustOK(t, m.Wait())
-	map[string]func(*testing.T){"script": df161Script, "crash": df161Crash, "together": df161Together, "pinned": df161Pinned, "xattrs": df197Kernel}[what](t)
+	map[string]func(*testing.T){"script": df161Script, "crash": df161Crash, "together": df161Together, "pinned": df161Pinned, "xattrs": df197Kernel, "transaction": df228Kernel}[what](t)
 	if !t.Failed() {
 		fmt.Println("DF161 DONE")
 	}

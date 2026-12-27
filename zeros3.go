@@ -199389,8 +199389,9 @@ type VolumeWriter struct {
 	closed   bool
 
 	// What the open found in the flush log (section 16z2).
-	online     bool // a session's writer: the session removes what a commit supersedes
-	logged     int  // records replayed into the working state
+	online     bool           // a session's writer: the session removes what a commit supersedes
+	sess       *VolumeSession // that session, which a transaction may hold (section 16zx)
+	logged     int            // records replayed into the working state
 	logSession [16]byte
 	logSeq     uint64
 	own        []uint64 // checkpoints' generations
@@ -202987,6 +202988,8 @@ type VolumeSession struct {
 
 	lastSession [16]byte // found at open
 	lastSeq     uint64
+
+	held bool // under mu: a transaction makes the next generation of the present state; edits wait (section 16zx)
 }
 
 // VolumeSessionStats counts a session's work.
@@ -203011,6 +203014,9 @@ func (s *Store) VolumeOpenSession(vol string, expect uint64, id [16]byte) (*Volu
 		own: w.own, lastSession: w.logSession, lastSeq: w.logSeq}
 	d.cond = sync.NewCond(&d.mu)
 	d.a = newVolLayer(w.Size())
+	s.vols.mu.Lock()
+	w.sess = d
+	s.vols.mu.Unlock()
 	if w.logged > 0 { // the recovered edits lie in w: commit them, so that the base has everything
 		d.a.edited = true
 		d.mu.Lock()
@@ -203128,14 +203134,7 @@ func (d *VolumeSession) checkpoint(f *volLayer, old *volLog) {
 
 // commit applies the layer to w and publishes it, also when nothing changed: the next log names the generation.
 func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
-	if err := volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
-		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
-			if err := put(b, l.blocks[b].d); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
+	if err := l.apply(w); err != nil {
 		return nil, err
 	}
 	if l.src != nil {
@@ -203144,6 +203143,43 @@ func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
 		}
 	}
 	return w.CommitNote(l.note)
+}
+
+// apply makes the layer's edits the working state of w.
+func (l *volLayer) apply(w *VolumeWriter) error {
+	return volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
+		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
+			if err := put(b, l.blocks[b].d); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// hold stops the session for a transaction: the checkpoint under way ends, no edit, flush, checkpoint or publication begins
+// until unhold, and reads go on. The edits that returned before are all in the layer.
+func (d *VolumeSession) hold() error {
+	d.flushMu.Lock()
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for d.f != nil && d.err == nil {
+		d.cond.Wait()
+	}
+	if err := d.usable(); err != nil {
+		d.flushMu.Unlock()
+		return err
+	}
+	d.held = true
+	return nil
+}
+
+func (d *VolumeSession) unhold() {
+	d.mu.Lock()
+	d.held = false
+	d.cond.Broadcast()
+	d.mu.Unlock()
+	d.flushMu.Unlock()
 }
 
 // clean removes what the head supersedes: older logs, and own generations nobody reads. What fails is tried again
@@ -203692,7 +203728,7 @@ func (d *VolumeSession) Clone(src *VolumeReader, parts []VolumeClone) (uint64, e
 
 // cloned waits until no clone is being committed: an edit of a part of a block must not see it as it was. mu is held.
 func (d *VolumeSession) cloned() {
-	for d.f != nil && d.f.src != nil && d.err == nil && !d.closed {
+	for (d.held || d.f != nil && d.f.src != nil) && d.err == nil && !d.closed {
 		d.cond.Wait()
 	}
 }
@@ -208572,7 +208608,8 @@ type FileTree struct {
 	// own are the generations a mount made on its way, under s.vols.mu; nil: the writer's commits all stay. One gets in when
 	// it gets its name, so nothing else can be taken for one, and a capture takes out what it names.
 	own   map[uint64]bool
-	clean bool // the next commit folds whatever it costs
+	clean bool   // the next commit folds whatever it costs
+	mount *Mount // the writable mount that holds this writer (section 16zx: a transaction may take part through it)
 }
 
 // FileTreeCreate publishes generation 1 of a new tree: an empty root directory.
@@ -216070,7 +216107,10 @@ func (m *Mount) tend() {
 		case <-m.stop:
 			return
 		case <-tick:
-			m.failed("commit", m.commit())
+			m.gate.RLock() // not while a transaction holds the mount
+			err := m.commit()
+			m.gate.RUnlock()
+			m.failed("commit", err)
 		case <-m.kick:
 		}
 		m.failed("removing replaced generations", m.prune())
@@ -216145,7 +216185,7 @@ func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
 			if err != nil {
 				return nil, err
 			}
-			t.own = map[uint64]bool{}
+			t.own, t.mount = map[uint64]bool{}, m
 			m.w, m.fs = t, &mountTree{st: &t.st, view: t.read, w: t}
 			m.xattr = opt.Xattrs || t.meta
 			return m, nil
@@ -290916,9 +290956,22 @@ type rootPart struct {
 
 	vol  *VolumeWriter
 	tree *FileTree
-	src  *bundleRoot     // of from
-	rd   *FileTreeReader // its reader, of a tree
-	free func() error
+	src  *bundleRoot // of from
+
+	// sess is the volume's session, held while the transaction runs; its writer is vol. log is the flush log of the new
+	// generation, made before the decision, so that what the session's edits were numbered survives a crash after it.
+	sess    *VolumeSession
+	sessLog *volLog
+	// mount holds the tree's writer, tree; the transaction holds mount's gate, so no request of the kernel is at work.
+	// saved is the working state before, for a transaction that does not take effect; touched what the kernel must forget.
+	mount   *Mount
+	saved   *ftSaved
+	touched [][2]uint64 // (directory, inode) of every name an operation concerns, with names in names
+	names   []string
+	resumed bool            // the session goes on from the new generation
+	doubt   error           // of the transaction, when it ends
+	rd      *FileTreeReader // its reader, of a tree
+	free    func() error
 
 	next  *bundleRoot
 	tmp   string // the staged file of next
@@ -290933,6 +290986,13 @@ func (p *rootPart) path() string { return p.s.rootPath(p.kind, p.id, p.next.gen)
 func (p *rootPart) stage(tmp string, err error, next *bundleRoot, named func()) error {
 	if err != nil {
 		return err
+	}
+	if p.mount != nil { // a published generation, not one the mount made on its way
+		t, gen, own := p.tree, next.gen, named
+		named = func() {
+			own()
+			delete(t.own, gen)
+		}
 	}
 	p.tmp, p.next, p.named = tmp, next, named
 	p.made = p.head == nil
@@ -290952,7 +291012,24 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			return err
 		}
 	}
-	if p.kind == fileTreeKind {
+	if p.kind == fileTreeKind && !q.Create {
+		if m := s.treeTxnMount(p.id); m != nil {
+			m.gate.Lock()
+			if m.ended || m.w == nil {
+				m.gate.Unlock()
+			} else {
+				p.mount, p.tree, p.saved = m, m.w, m.w.save()
+				r := p.tree.Head()
+				p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+				if q.From != nil {
+					return fmt.Errorf("%w: tree %s is mounted for writing; it takes operations, not the content of another generation", errVolumeBusy, p.id)
+				}
+			}
+		}
+	}
+	if p.kind == fileTreeKind && p.mount != nil {
+		// the mount's writer
+	} else if p.kind == fileTreeKind {
 		p.tree, err = composeWriter(ctx, func() bool { return s.treeMounted(p.id) }, func() (*FileTree, error) {
 			if q.Create {
 				return s.fileTreeNewOnly(p.id)
@@ -290964,34 +291041,48 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
 		}
 	} else {
-		p.vol, err = composeWriter(ctx, func() bool { return s.volHandles.writerOf(p.id) != "" }, func() (*VolumeWriter, error) {
-			if !q.Create {
-				return s.VolumeOpenWriter(p.id, q.Expect)
+		if !q.Create {
+			if d := s.volTxnSession(p.id); d != nil {
+				if err := d.hold(); err == nil {
+					d.mu.RLock()
+					h := d.head
+					d.mu.RUnlock()
+					p.sess, p.vol, p.head = d, d.w, &bundleRoot{volumeKind, h.Volume, h.Gen, h.commit, h, nil}
+				} else if !errors.Is(err, errVolumeClosed) {
+					return err
+				}
 			}
-			geo, err := VolumeGeometry{}.geo()
-			size := q.Size
-			if p.src != nil {
-				geo, size = p.src.vol.geo, p.src.vol.Size
+		}
+		if p.sess == nil {
+			p.vol, err = composeWriter(ctx, func() bool { return s.volHandles.writerOf(p.id) != "" }, func() (*VolumeWriter, error) {
+				if !q.Create {
+					return s.VolumeOpenWriter(p.id, q.Expect)
+				}
+				geo, err := VolumeGeometry{}.geo()
+				size := q.Size
+				if p.src != nil {
+					geo, size = p.src.vol.geo, p.src.vol.Size
+				}
+				if err == nil && size > volMaxSize {
+					err = fmt.Errorf("%w: a volume of %d bytes", errVolumeArgument, size)
+				}
+				if err != nil {
+					return nil, err
+				}
+				w, err := s.volWriter(&VolumeRoot{Volume: p.id, Size: size, geo: geo}, 0)
+				if err != nil {
+					return nil, err
+				}
+				if _, err = s.VolumeRootAt(p.id, 0); !errors.Is(err, errNoSuchVolume) { // looked at as its only writer
+					w.Close()
+					return nil, cmp.Or(err, fmt.Errorf("%w: volume %s exists", errVolumeConflict, p.id))
+				}
+				return w, nil
+			})
+			if err == nil && !q.Create {
+				r := p.vol.Head()
+				p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
 			}
-			if err == nil && size > volMaxSize {
-				err = fmt.Errorf("%w: a volume of %d bytes", errVolumeArgument, size)
-			}
-			if err != nil {
-				return nil, err
-			}
-			w, err := s.volWriter(&VolumeRoot{Volume: p.id, Size: size, geo: geo}, 0)
-			if err != nil {
-				return nil, err
-			}
-			if _, err = s.VolumeRootAt(p.id, 0); !errors.Is(err, errNoSuchVolume) { // looked at as its only writer
-				w.Close()
-				return nil, cmp.Or(err, fmt.Errorf("%w: volume %s exists", errVolumeConflict, p.id))
-			}
-			return w, nil
-		})
-		if err == nil && !q.Create {
-			r := p.vol.Head()
-			p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
 		}
 	}
 	if err != nil || p.head == nil {
@@ -291007,11 +291098,185 @@ func (p *rootPart) open(ctx context.Context) (err error) {
 		if p.src.vol.geo != p.head.vol.geo {
 			return fmt.Errorf("%w: volume %s has other blocks than %s", errVolumeArgument, p.src.id, p.id)
 		}
-		if p.vol.logged > 0 {
+		if p.sess == nil && p.vol.logged > 0 {
 			return fmt.Errorf("%w: volume %s has flushed edits after generation %d, which would be lost: publish them first", errVolumeConflict, p.id, p.head.gen)
+		}
+		if p.sess != nil && p.sess.a.edited { // held: the layer stays as it is
+			return fmt.Errorf("%w: volume %s has edits of its session after generation %d, which from would replace: publish them first", errVolumeConflict, p.id, p.head.gen)
 		}
 	}
 	return nil
+}
+
+// treeTxnMount returns the writable mount of a tree, if any.
+func (s *Store) treeTxnMount(id string) *Mount {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if t := s.vols.trees[id]; t != nil && t.own != nil {
+		return t.mount
+	}
+	return nil
+}
+
+// look notes, for a mounted tree, the directory and inode of every name the operations concern, before and after them: the
+// kernel has been told that nothing else changes the tree, and must forget those.
+func (p *rootPart) look() {
+	t := p.tree
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	for i := range p.q.Do {
+		op := &p.q.Do[i]
+		for _, path := range []string{op.Path, string(op.PathRaw), op.To, string(op.ToRaw)} {
+			if path == "" {
+				continue
+			}
+			dir, name := path, ""
+			if j := strings.LastIndexByte(strings.TrimRight(path, "/"), '/'); j >= 0 {
+				dir, name = path[:j], strings.TrimRight(path, "/")[j+1:]
+			} else {
+				dir, name = "", strings.TrimRight(path, "/")
+			}
+			d, _, err := t.st.lookup("look", cmp.Or(dir, "/"))
+			if err != nil {
+				continue
+			}
+			ino, _, _ := t.st.lookup("look", path)
+			p.touched, p.names = append(p.touched, [2]uint64{d, ino}), append(p.names, name)
+		}
+	}
+}
+
+// forget tells the kernel of a mount that the names and inodes a transaction changed are no longer what it keeps. It runs
+// after the mount's requests go on: the kernel may wait for one of them while it forgets.
+func (p *rootPart) forget() {
+	m := p.mount
+	if m.fd <= 0 {
+		return // not attached to a kernel
+	}
+	const invalInode, invalEntry = 2, 3
+	done := map[uint64]bool{}
+	for i, x := range p.touched {
+		if name := p.names[i]; name != "" && len(name) < 256 {
+			out := make(fuseOut, 0, fuseOutHeader+16+len(name)+1)
+			out.u32(uint32(fuseOutHeader+16+len(name)+1), invalEntry)
+			out.u64(0, x[0])
+			out.u32(uint32(len(name)), 0)
+			out = append(append(out, name...), 0)
+			syscall.Write(m.fd, out) // refused for what the kernel does not know: nothing to forget
+		}
+		for _, ino := range []uint64{x[0], x[1]} {
+			if ino != 0 && !done[ino] {
+				done[ino] = true
+				out := make(fuseOut, 0, fuseOutHeader+24)
+				out.u32(uint32(fuseOutHeader+24), invalInode)
+				out.u64(0, ino, 0, 0)
+				syscall.Write(m.fd, out)
+			}
+		}
+	}
+}
+
+// ftSaved is a writer's working state, to go back to.
+type ftSaved struct {
+	t     FileTree // the fields below mu, shallow
+	delta *ftRows
+	open  map[uint64]*ftOpenFile // by inode: the same files, which handles point to
+	was   map[*ftOpenFile]ftOpenFile
+	segs  map[*ftOpenFile][]ftSeg
+	own   map[uint64]bool
+}
+
+// save copies the working state of t; what an operation changes in place is copied deeply. The caller keeps t from changing.
+func (t *FileTree) save() *ftSaved {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	x := &ftSaved{open: maps.Clone(t.st.open), was: map[*ftOpenFile]ftOpenFile{}, segs: map[*ftOpenFile][]ftSeg{}}
+	x.t.st, x.t.head, x.t.refs, x.t.folded, x.t.counts, x.t.nextIno = t.st, t.head, slices.Clone(t.refs), t.folded, t.counts, t.nextIno
+	x.t.woven, x.t.meta, x.t.dead, x.t.staged, x.t.listed, x.t.stats = t.woven, t.meta, t.dead, t.staged, t.listed, t.stats
+	x.t.broken, x.t.from, x.t.took, x.t.clean = t.broken, t.from, t.took, t.clean
+	x.t.capRefs, x.t.capSums = slices.Clone(t.capRefs), slices.Clone(t.capSums)
+	x.t.st.view.runs = slices.Clone(t.st.view.runs)
+	if d := t.st.view.delta; d != nil {
+		x.delta = &ftRows{blocks: make([][]ftRow, len(d.blocks)), n: d.n, bytes: d.bytes}
+		for i, b := range d.blocks {
+			x.delta.blocks[i] = slices.Clone(b)
+		}
+	}
+	for _, f := range t.st.open {
+		x.was[f] = *f
+		for _, g := range f.segs {
+			x.segs[f] = append(x.segs[f], ftSeg{g.off, bytes.Clone(g.b)})
+		}
+	}
+	return x
+}
+
+// restore makes the saved state the working state again. Held: t.mu.
+func (t *FileTree) restore(x *ftSaved) {
+	if t.from != nil && t.from != x.t.from {
+		t.from.held.close()
+	}
+	open := x.open
+	for f, was := range x.was {
+		*f = was
+		f.segs = x.segs[f]
+	}
+	t.st.view, t.st.open = x.t.st.view, open
+	t.st.view.delta = x.delta
+	t.head, t.refs, t.folded, t.counts, t.nextIno = x.t.head, x.t.refs, x.t.folded, x.t.counts, x.t.nextIno
+	t.woven, t.meta, t.dead, t.staged, t.listed, t.stats = x.t.woven, x.t.meta, x.t.dead, x.t.staged, x.t.listed, x.t.stats
+	t.broken, t.from, t.took, t.clean, t.part = x.t.broken, x.t.from, x.t.took, x.t.clean, nil
+	t.capRefs, t.capSums = x.t.capRefs, x.t.capSums
+}
+
+// volTxnSession returns the session that writes a volume, if any.
+func (s *Store) volTxnSession(vol string) *VolumeSession {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if w := s.vols.writers[vol]; w != nil {
+		return w.sess
+	}
+	return nil
+}
+
+// sessionLog makes the flush log of the generation that a held session will stand on.
+func (p *rootPart) sessionLog() (err error) {
+	d := p.sess
+	d.mu.RLock()
+	h := volLogHead{base: p.next.gen, prev: p.head.commit, session: d.owner, seq: d.seq, own: slices.Clone(d.own)}
+	d.mu.RUnlock()
+	p.sessLog, err = p.s.volLogCreate(p.id, d.geo, h)
+	return err
+}
+
+// resume moves the session onto the new generation, which holds every edit it had. Its sequence numbers stay: what a
+// client was told is in the generation, and nothing of it is sent again after a reopen.
+func (p *rootPart) resume() {
+	d, next := p.sess, p.next.vol
+	rd, err := p.s.VolumeOpenReader(p.id, next.Gen)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if err == nil && d.w.Head().commit != next.commit { // from: the writer did not make it
+		err = d.w.reset(next)
+	}
+	if err != nil {
+		d.fail(err)
+		return
+	}
+	d.w.part, d.w.note = nil, nil
+	if d.base != nil {
+		d.base.release()
+	}
+	for _, x := range d.a.blocks {
+		d.recycle(x.d)
+	}
+	d.base, d.head, d.a = newVolBase(rd), next, newVolLayer(next.Size)
+	d.logged, d.durable = d.seq, d.seq
+	old := d.log
+	d.log, p.sessLog = p.sessLog, nil
+	old.close()
+	p.resumed = true
+	d.cond.Broadcast()
 }
 
 // source holds the generation that the new one is made from.
@@ -291061,6 +291326,9 @@ func (p *rootPart) fill(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		if p.mount != nil {
+			p.look()
+		}
 		if err := each(func(n int, op *FileTreeOp) error {
 			if err := t.Apply(op); err != nil {
 				return fmt.Errorf("operation %d: %w", n, err)
@@ -291074,6 +291342,11 @@ func (p *rootPart) fill(ctx context.Context) error {
 		return err
 	}
 	w := p.vol
+	if p.sess != nil && p.sess.a.edited {
+		if err := p.sess.a.apply(w); err != nil { // what the session's clients were told is written comes first
+			return err
+		}
+	}
 	if q.Size != 0 && q.Size != w.Size() {
 		if err := w.Resize(q.Size); err != nil {
 			return err
@@ -291131,6 +291404,44 @@ func (p *rootPart) adopt() error {
 }
 
 func (p *rootPart) close() {
+	if d := p.sess; d != nil {
+		if !p.resumed { // the session goes on as before, unless nobody knows what became of the transaction
+			d.mu.Lock()
+			if err := cmp.Or(p.doubt, d.w.reset(d.head)); err != nil {
+				d.fail(err)
+			}
+			d.w.part, d.w.note = nil, nil
+			d.mu.Unlock()
+			if p.sessLog != nil {
+				p.sessLog.close()
+				if p.doubt == nil {
+					os.Remove(p.s.volLogPath(p.id, p.next.gen))
+				}
+			}
+		}
+		d.unhold()
+		if p.resumed {
+			d.clean()
+		}
+		p.vol = nil // the session's
+	}
+	if m := p.mount; m != nil {
+		t := p.tree
+		if !p.resumed {
+			t.mu.Lock()
+			if p.doubt != nil {
+				t.broken = p.doubt // the mount answers EIO: nothing says what its files hold until the store is opened again
+			} else {
+				t.restore(p.saved)
+			}
+			t.mu.Unlock()
+		}
+		m.gate.Unlock()
+		if p.resumed {
+			p.forget()
+		}
+		p.tree = nil // the mount's
+	}
 	if p.vol != nil {
 		p.vol.Close()
 	}
@@ -291263,6 +291574,23 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 	}
 	if q.DryRun {
 		return x, nil
+	}
+	for _, p := range x.parts {
+		if p.sess != nil {
+			if err := p.sessionLog(); err != nil {
+				return x, err
+			}
+			p.after = p.resume
+		}
+		if p.mount != nil {
+			p.after = func() {
+				p.tree.mu.Lock()
+				p.tree.part = nil
+				p.tree.mu.Unlock()
+				p.look()
+				p.resumed = true
+			}
+		}
 	}
 	if err := cmp.Or(s.ensureFeature(transactionFeature), s.ensureFeature(rootTxnFeature)); err != nil {
 		return x, err
@@ -291467,6 +291795,7 @@ func (x *rootTxn) end() {
 	}
 	s.vols.mu.Unlock()
 	for _, p := range x.parts {
+		p.doubt = x.doubt
 		p.close()
 	}
 }

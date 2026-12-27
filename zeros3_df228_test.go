@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math/rand/v2"
 	"os"
 	"slices"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -460,4 +462,441 @@ func TestDF228Generations(t *testing.T) {
 	}
 	a.set(false, nil)
 	t.Logf("stats: %+v", cl.Stats())
+}
+
+// ---- volumes with a live session in a transaction (section 16zx) ----
+
+const df228Blk = 64 << 10
+
+func df228At(t *testing.T, s *Store, vol string, gen uint64, off int64, n int) string {
+	t.Helper()
+	rd, err := s.VolumeOpenReader(vol, gen)
+	mustOK(t, err)
+	defer rd.Close()
+	b := make([]byte, n)
+	_, err = rd.ReadAt(b, off)
+	mustOK(t, err)
+	return string(b)
+}
+
+func df228SessAt(t *testing.T, d *VolumeSession, off int64, n int) string {
+	t.Helper()
+	b := make([]byte, n)
+	_, err := d.ReadAt(b, off)
+	mustOK(t, err)
+	return string(b)
+}
+
+func df228SessWrite(t *testing.T, d *VolumeSession, off int64, x string) {
+	t.Helper()
+	_, err := d.WriteAt([]byte(x), off)
+	mustOK(t, err)
+}
+
+// A volume open in a session takes part: the generation has every edit that returned before, flushed or not, with the
+// transaction's own ranges over them; the session goes on from it. A stale expectation, a from that would drop edits and a
+// failed condition leave the session as it was.
+func TestDF228Session(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	r, err := s.VolumeCreate(64*df228Blk, VolumeGeometry{})
+	mustOK(t, err)
+	vol := r.Volume
+	d, err := s.VolumeOpenSession(vol, 0, [16]byte{7})
+	mustOK(t, err)
+	defer d.Close()
+	df228SessWrite(t, d, 0, "flushed")
+	mustOK(t, d.Flush())
+	df228SessWrite(t, d, df228Blk, "only in memory")
+	ctx := context.Background()
+	txn := func(q TransactionRequest) (TransactionResult, error) {
+		q.Version = 2
+		return s.Transact(ctx, q)
+	}
+	ptr := func(x string) TransactionChange { return df204Obj("ptr", x) }
+	res, err := txn(TransactionRequest{Do: []TransactionChange{ptr("2")}, Roots: []TransactionRoot{{Volume: vol, Expect: 1, Write: []TransactionWrite{df204Write(2*df228Blk, "txn")}}}})
+	mustOK(t, err)
+	if len(res.Roots) != 1 || res.Roots[0].Generation != 2 {
+		t.Fatalf("%+v", res)
+	}
+	for _, c := range []struct {
+		off  int64
+		want string
+	}{{0, "flushed"}, {df228Blk, "only in memory"}, {2 * df228Blk, "txn"}} {
+		if got := df228At(t, s, vol, 2, c.off, len(c.want)); got != c.want {
+			t.Fatalf("generation 2 at %d: %q", c.off, got)
+		}
+		if got := df228SessAt(t, d, c.off, len(c.want)); got != c.want {
+			t.Fatalf("the session at %d: %q", c.off, got)
+		}
+	}
+	seq := d.Info().Sequence
+	if i := d.Info(); i.Generation != 2 || i.Durable != seq {
+		t.Fatalf("%+v", i)
+	}
+	df228SessWrite(t, d, 0, "after   ")
+	g3, _, err := d.Publish()
+	mustOK(t, err)
+	if g3.Gen != 3 || df228At(t, s, vol, 3, 0, 8) != "after   " || df228At(t, s, vol, 3, 2*df228Blk, 3) != "txn" {
+		t.Fatalf("generation %d", g3.Gen)
+	}
+	// Refusals: the session is as it was.
+	df228SessWrite(t, d, 0, "pending ")
+	if _, err := txn(TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Expect: 2, Write: []TransactionWrite{df204Write(0, "x")}}}}); !errors.Is(err, errVolumeConflict) {
+		t.Fatalf("stale: %v", err)
+	}
+	if _, err := txn(TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Expect: 3, From: &TransactionFrom{ID: vol, Generation: 1}}}}); !errors.Is(err, errVolumeConflict) {
+		t.Fatalf("from over edits: %v", err)
+	}
+	no := false
+	if _, err := txn(TransactionRequest{If: []TransactionCondition{{Object: "s3://b/ptr", Exists: &no}},
+		Roots: []TransactionRoot{{Volume: vol, Expect: 3, Write: []TransactionWrite{df204Write(3*df228Blk, "never")}}}}); !errors.Is(err, errTransactionCond) {
+		t.Fatalf("condition: %v", err)
+	}
+	if got := df228SessAt(t, d, 0, 8); got != "pending " || df228SessAt(t, d, 3*df228Blk, 5) != "\x00\x00\x00\x00\x00" || d.Info().Generation != 3 {
+		t.Fatalf("after refusals: %q %+v", got, d.Info())
+	}
+	if gens, _ := s.VolumeGenerations(vol); !slices.Equal(gens, []uint64{1, 2, 3}) {
+		t.Fatal(gens)
+	}
+	g4, _, err := d.Publish()
+	mustOK(t, err)
+	if g4.Gen != 4 || df228At(t, s, vol, 4, 0, 8) != "pending " {
+		t.Fatal(g4.Gen)
+	}
+	// from, with nothing pending: the session shows the older state at once.
+	res, err = txn(TransactionRequest{Do: []TransactionChange{ptr("5")}, Roots: []TransactionRoot{{Volume: vol, Expect: 4, From: &TransactionFrom{ID: vol, Generation: 2}}}})
+	mustOK(t, err)
+	if got := df228SessAt(t, d, 0, 7); got != "flushed" || d.Info().Generation != 5 {
+		t.Fatalf("after from: %q %+v", got, d.Info())
+	}
+	df228SessWrite(t, d, 4*df228Blk, "goes on")
+	mustOK(t, d.Flush())
+	mustOK(t, d.Close())
+	if df228At(t, s, vol, 6, 4*df228Blk, 7) != "goes on" || df228At(t, s, vol, 6, 0, 7) != "flushed" {
+		t.Fatal("the close after")
+	}
+}
+
+// Crash images at the moments of a transaction over a session: before its decision the volume is at its head with what was
+// flushed; after it, at the new generation, and a reopened session knows the edits that the generation holds.
+func TestDF228SessionCrash(t *testing.T) {
+	for _, point := range []string{hookRootTxnStaged, hookRootTxnDecided, hookRootTxnInstalled} {
+		t.Run(point, func(t *testing.T) {
+			dir := t.TempDir() + "/s"
+			s := df163Open(t, dir)
+			mustOK(t, s.CreateBucket("b"))
+			r, err := s.VolumeCreate(16*df228Blk, VolumeGeometry{})
+			mustOK(t, err)
+			vol := r.Volume
+			d, err := s.VolumeOpenSession(vol, 0, [16]byte{9})
+			mustOK(t, err)
+			df228SessWrite(t, d, 0, "flushed")
+			mustOK(t, d.Flush())
+			df228SessWrite(t, d, df228Blk, "unflushed")
+			seq := d.Info().Sequence
+			image := ""
+			testHook = func(p string) {
+				if p == point && image == "" {
+					image = t.TempDir() + "/c"
+					mustOK(t, os.CopyFS(image, os.DirFS(dir)))
+					os.Remove(image + "/LOCK")
+				}
+			}
+			_, err = s.Transact(context.Background(), TransactionRequest{Version: 2, Do: []TransactionChange{df204Obj("ptr", "2")},
+				Roots: []TransactionRoot{{Volume: vol, Expect: 1, Write: []TransactionWrite{df204Write(2*df228Blk, "txn")}}}})
+			testHook = nil
+			mustOK(t, err)
+			mustOK(t, d.Close())
+			c := df163Open(t, image)
+			h, err := c.VolumeRootAt(vol, 0)
+			mustOK(t, err)
+			x, err := c.VolumeOpenSession(vol, 0, [16]byte{10})
+			mustOK(t, err)
+			who, last := x.Recovered()
+			got := df228SessAt(t, x, 0, 7) + "|" + df228SessAt(t, x, 2*df228Blk, 3)
+			mustOK(t, x.Close())
+			if point == hookRootTxnStaged {
+				if h.Gen != 1 || got != "flushed|\x00\x00\x00" || who != [16]byte{9} || last != 1 {
+					t.Fatalf("not decided: generation %d, %q, %x %d", h.Gen, got, who[:1], last)
+				}
+				return
+			}
+			if h.Gen != 2 || got != "flushed|txn" || df228At(t, c, vol, 2, df228Blk, 9) != "unflushed" || who != [16]byte{9} || last != seq {
+				t.Fatalf("decided: generation %d, %q, %x %d (want %d)", h.Gen, got, who[:1], last, seq)
+			}
+		})
+	}
+}
+
+// Edits that run beside transactions: each generation has every edit that returned before the transaction began, and the
+// session's last state has them all.
+func TestDF228SessionBeside(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("b"))
+	const blocks = 8
+	r, err := s.VolumeCreate(2*blocks*df228Blk, VolumeGeometry{})
+	mustOK(t, err)
+	vol := r.Volume
+	d, err := s.VolumeOpenSession(vol, 0, [16]byte{1})
+	mustOK(t, err)
+	var mu sync.Mutex
+	acked := make([]int, blocks)
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for i := 1; ; i++ {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			b := i % blocks
+			if _, err := d.WriteAt([]byte(fmt.Sprintf("%08d", i)), int64(b)*df228Blk); err != nil {
+				t.Error(err)
+				return
+			}
+			if i%5 == 0 {
+				d.Flush()
+			}
+			mu.Lock()
+			acked[b] = i
+			mu.Unlock()
+		}
+	})
+	gen := uint64(1)
+	for k := range 30 {
+		mu.Lock()
+		before := slices.Clone(acked)
+		mu.Unlock()
+		res, err := s.Transact(context.Background(), TransactionRequest{Version: 2, Do: []TransactionChange{df204Obj("ptr", fmt.Sprint(k))},
+			Roots: []TransactionRoot{{Volume: vol, Expect: d.Info().Generation, Write: []TransactionWrite{df204Write(int64(blocks+k%blocks)*df228Blk, fmt.Sprintf("t%07d", k))}}}})
+		if errors.Is(err, errVolumeConflict) { // a checkpoint came between
+			continue
+		}
+		mustOK(t, err)
+		gen = res.Roots[0].Generation
+		for b := range blocks {
+			var n int
+			n, _ = strconv.Atoi(df228At(t, s, vol, gen, int64(b)*df228Blk, 8))
+			if n < before[b] {
+				var all []string
+				for x := range 2 * blocks {
+					all = append(all, df228At(t, s, vol, gen, int64(x)*df228Blk, 8))
+				}
+				t.Fatalf("generation %d (k %d), block %d: %d, and %d had returned before; %q; before %v", gen, k, b, n, before[b], all, before)
+			}
+		}
+	}
+	close(stop)
+	wg.Wait()
+	last, _, err := d.Publish()
+	mustOK(t, err)
+	for b := range blocks {
+		var n int
+		n, _ = strconv.Atoi(df228At(t, s, vol, last.Gen, int64(b)*df228Blk, 8))
+		if n != acked[b] {
+			t.Fatalf("block %d: %d, acknowledged %d", b, n, acked[b])
+		}
+	}
+	mustOK(t, d.Close())
+	t.Logf("%d generations, last transaction made %d", last.Gen, gen)
+}
+
+// ---- trees with a writable mount in a transaction ----
+
+func df228Files(t *testing.T, s *Store, tree string, gen uint64) map[string]string {
+	t.Helper()
+	st, err := df204Tree(s, tree, gen)
+	mustOK(t, err)
+	return st.files
+}
+
+// A tree mounted for writing takes part through the mount's writer: what the kernel handed over and was not committed
+// yet is in the generation, under the operations; the mount goes on from it and does not remove it as one of its own.
+// A refused transaction leaves the working state as it was, uncommitted writes included.
+func TestDF228Mount(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("b"))
+	w := df150New(t, s)
+	df150Put(t, w, "f", []byte("one"))
+	tree := df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	m := df161Mount(t, s, "tree:"+tree, MountOptions{Writable: true}).m
+	df150Put(t, m.w, "unsaved", []byte("by the kernel"))
+	ctx := context.Background()
+	q := TransactionRequest{Version: 2, Do: []TransactionChange{df204Obj("ptr", "2")},
+		Roots: []TransactionRoot{{Tree: tree, Expect: 1, Do: []FileTreeOp{df204Put("f", "two"), df204Put("new", "txn")}}}}
+	res, err := s.Transact(ctx, q)
+	mustOK(t, err)
+	if g := res.Roots[0].Generation; g != 2 || !maps.Equal(df228Files(t, s, tree, 2), map[string]string{"f": "two", "new": "txn", "unsaved": "by the kernel"}) {
+		t.Fatalf("generation %d: %v", g, df228Files(t, s, tree, 2))
+	}
+	df150Put(t, m.w, "later", []byte("x"))
+	mustOK(t, m.commit())
+	df150Put(t, m.w, "later", []byte("y"))
+	mustOK(t, m.commit())
+	mustOK(t, m.prune())
+	if gens, _ := s.FileTreeGenerations(tree); !slices.Equal(gens, []uint64{1, 2, 4}) { // 3 was the mount's own
+		t.Fatalf("generations %v", gens)
+	}
+	// Refused, after its operations were applied: everything is as before.
+	df150Put(t, m.w, "pending", []byte("p"))
+	no := false
+	for _, bad := range []TransactionRequest{
+		{If: []TransactionCondition{{Object: "s3://b/ptr", Exists: &no}}, Roots: []TransactionRoot{{Tree: tree, Expect: 4, Do: []FileTreeOp{df204Put("f", "never"), {Op: "remove", Path: "later"}}}}},
+		{Roots: []TransactionRoot{{Tree: tree, Expect: 4, Do: []FileTreeOp{df204Put("f", "never"), {Op: "remove", Path: "none"}}}}},
+		{Roots: []TransactionRoot{{Tree: tree, Expect: 3, Do: []FileTreeOp{df204Put("f", "never")}}}},
+		{Roots: []TransactionRoot{{Tree: tree, Expect: 4, From: &TransactionFrom{ID: tree, Generation: 1}}}},
+	} {
+		bad.Version = 2
+		if _, err := s.Transact(ctx, bad); err == nil {
+			t.Fatal("it took effect")
+		}
+	}
+	r, err := m.w.Commit()
+	mustOK(t, err)
+	if !maps.Equal(df228Files(t, s, tree, r.Gen), map[string]string{"f": "two", "new": "txn", "unsaved": "by the kernel", "later": "y", "pending": "p"}) {
+		t.Fatalf("after refusals, generation %d: %v", r.Gen, df228Files(t, s, tree, r.Gen))
+	}
+	// The mount's own commits and the transaction's beside each other.
+	var wg sync.WaitGroup
+	stop := make(chan struct{})
+	wg.Go(func() {
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			m.gate.RLock() // as a request at work
+			f, err := m.w.OpenFile(fmt.Sprint("k", i%7), os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+			if err == nil {
+				_, err = f.WriteAt([]byte(fmt.Sprint(i)), 0)
+				err = errors.Join(err, f.Close())
+			}
+			m.gate.RUnlock()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			if i%3 == 0 {
+				m.gate.RLock()
+				m.commit()
+				m.gate.RUnlock()
+			}
+		}
+	})
+	for k := range 20 {
+		res, err := s.Transact(ctx, TransactionRequest{Version: 2, Roots: []TransactionRoot{{Tree: tree, Expect: m.w.Head().Gen, Do: []FileTreeOp{df204Put("t", fmt.Sprint(k))}}}})
+		if errors.Is(err, errVolumeConflict) {
+			continue
+		}
+		mustOK(t, err)
+		if got := df228Files(t, s, tree, res.Roots[0].Generation)["t"]; got != fmt.Sprint(k) {
+			t.Fatalf("%d: %q", k, got)
+		}
+	}
+	close(stop)
+	wg.Wait()
+	r, err = m.w.Commit()
+	mustOK(t, err)
+	rd, err := s.FileTreeOpenReader(tree, r.Gen)
+	mustOK(t, err)
+	mustOK(t, rd.Check())
+	mustOK(t, rd.Close())
+}
+
+func TestDF228MountKernel(t *testing.T) { df161InNamespace(t, "transaction") }
+
+// df228Kernel: a transaction changes files of a mounted tree that processes read and write through the kernel, which
+// kept them in its caches; the kernel forgets what changed, and the processes see it and go on writing.
+func df228Kernel(t *testing.T) {
+	s := OpenStoreT(t, t.TempDir())
+	mustOK(t, s.CreateBucket("b"))
+	w := df150New(t, s)
+	df150Put(t, w, "f", []byte("first content"))
+	df150Put(t, w, "gone", []byte("x"))
+	tree := df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	dir := t.TempDir()
+	m := df161Mounted(t, s, "tree:"+tree, dir, MountOptions{Writable: true, Commit: time.Hour})
+	read := func(name string) string {
+		b, err := os.ReadFile(dir + "/" + name)
+		if err != nil {
+			return "error: " + err.Error()
+		}
+		return string(b)
+	}
+	if read("f") != "first content" || read("gone") != "x" { // now in the kernel's caches
+		t.Fatal("before")
+	}
+	mustOK(t, os.WriteFile(dir+"/written", []byte("by a process"), 0o644))
+	res, err := s.Transact(context.Background(), TransactionRequest{Version: 2, Do: []TransactionChange{df204Obj("ptr", "2")},
+		Roots: []TransactionRoot{{Tree: tree, Expect: m.w.Head().Gen, Do: []FileTreeOp{df204Put("f", "the transaction's"), {Op: "remove", Path: "gone"}, df204Put("new", "n")}}}})
+	mustOK(t, err)
+	if got := df228Files(t, s, tree, res.Roots[0].Generation); got["written"] != "by a process" || got["f"] != "the transaction's" {
+		t.Fatalf("%v", got)
+	}
+	for name, want := range map[string]string{"f": "the transaction's", "new": "n", "written": "by a process"} {
+		if got := read(name); got != want {
+			t.Fatalf("%s through the kernel: %q", name, got)
+		}
+	}
+	if _, err := os.Stat(dir + "/gone"); !os.IsNotExist(err) {
+		t.Fatal("a removed file is still there for the kernel:", err)
+	}
+	f, err := os.OpenFile(dir+"/f", os.O_WRONLY|os.O_APPEND, 0)
+	mustOK(t, err)
+	_, err = f.WriteString(", then more")
+	mustOK(t, err)
+	mustOK(t, f.Sync())
+	mustOK(t, f.Close())
+	if got := df228Files(t, s, tree, m.w.Head().Gen)["f"]; got != "the transaction's, then more" {
+		t.Fatalf("after: %q", got)
+	}
+	mustOK(t, m.Shutdown())
+	mustOK(t, m.Wait())
+}
+
+// Crash images of a transaction over a mounted tree: before the decision the tree is at its head; after it, at the
+// generation with the kernel's uncommitted writes and the operations.
+func TestDF228MountCrash(t *testing.T) {
+	for _, point := range []string{hookRootTxnStaged, hookRootTxnDecided} {
+		t.Run(point, func(t *testing.T) {
+			dir := t.TempDir() + "/s"
+			s := df163Open(t, dir)
+			mustOK(t, s.CreateBucket("b"))
+			w := df150New(t, s)
+			df150Put(t, w, "f", []byte("one"))
+			tree := df150Commit(t, w).Tree
+			mustOK(t, w.Close())
+			m := df161Mount(t, s, "tree:"+tree, MountOptions{Writable: true}).m
+			df150Put(t, m.w, "unsaved", []byte("k"))
+			image := ""
+			testHook = func(p string) {
+				if p == point && image == "" {
+					image = t.TempDir() + "/c"
+					mustOK(t, os.CopyFS(image, os.DirFS(dir)))
+					os.Remove(image + "/LOCK")
+				}
+			}
+			_, err := s.Transact(context.Background(), TransactionRequest{Version: 2, Do: []TransactionChange{df204Obj("ptr", "2")},
+				Roots: []TransactionRoot{{Tree: tree, Expect: 1, Do: []FileTreeOp{df204Put("f", "two")}}}})
+			testHook = nil
+			mustOK(t, err)
+			c := df163Open(t, image)
+			gens, err := c.FileTreeGenerations(tree)
+			mustOK(t, err)
+			got := df228Files(t, c, tree, gens[len(gens)-1])
+			want := map[string]string{"f": "two", "unsaved": "k"}
+			if point == hookRootTxnStaged {
+				want = map[string]string{"f": "one"}
+			}
+			if !maps.Equal(got, want) {
+				t.Fatalf("generations %v: %v", gens, got)
+			}
+		})
+	}
 }
