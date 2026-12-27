@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeZarrInnerBounds2030
+=== RUN   TestBacklogNativeZarrInnerBounds2030/t5-shard-edit
+    regression_test.go:119: actual t5-shard-edit unchanged outer path with 32 shards and invalid controls
+=== RUN   TestBacklogNativeZarrInnerBounds2030/t5-zstd-edit-multiaxis
+    regression_test.go:119: actual t5-zstd-edit-multiaxis unchanged outer path with 64 shards and invalid controls
+=== RUN   TestBacklogNativeZarrInnerBounds2030/dot-shard
+    regression_test.go:119: actual dot-shard unchanged outer path with 16 shards and invalid controls
+=== RUN   TestBacklogNativeZarrInnerBounds2030/start-dot-zstd
+    regression_test.go:119: actual start-dot-zstd unchanged outer path with 8 shards and invalid controls
+=== RUN   TestBacklogNativeZarrInnerBounds2030/start-slash-raw
+    regression_test.go:119: actual start-slash-raw unchanged outer path with 8 shards and invalid controls
+--- PASS: TestBacklogNativeZarrInnerBounds2030 (1.71s)
+    --- PASS: TestBacklogNativeZarrInnerBounds2030/t5-shard-edit (0.25s)
+    --- PASS: TestBacklogNativeZarrInnerBounds2030/t5-zstd-edit-multiaxis (0.20s)
+    --- PASS: TestBacklogNativeZarrInnerBounds2030/dot-shard (1.12s)
+    --- PASS: TestBacklogNativeZarrInnerBounds2030/start-dot-zstd (0.06s)
+    --- PASS: TestBacklogNativeZarrInnerBounds2030/start-slash-raw (0.08s)
+PASS
