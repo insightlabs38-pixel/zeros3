@@ -285278,7 +285278,9 @@ func (p *lifecyclePass) prune(rules []*lifecycleRule, keys []string) (done int, 
 // ---- the store's part ----
 
 // SetLifecycle gives a bucket rules, or none (nil). They hold from the next pass on, and what an older pass had not finished is left.
-func (s *Store) SetLifecycle(bucket string, l *lifecycle) error { return s.setLifecycle(bucket, l, false) }
+func (s *Store) SetLifecycle(bucket string, l *lifecycle) error {
+	return s.setLifecycle(bucket, l, false)
+}
 
 func (s *Store) setLifecycle(bucket string, l *lifecycle, attaching bool) error {
 	err := s.submitSerialMutation(func() error {
