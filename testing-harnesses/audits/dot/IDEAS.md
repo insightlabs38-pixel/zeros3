@@ -6720,3 +6720,4 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 - [2220, active] Durable explicit action mapping record with exact parent/ordered composition and generation-atomic publication; test real compiler/OCI, missing name regeneration, absent parent, duplicate ordinal semantics. No standard REAPI interoperability claim.
 
 - [2221, active native candidate] Pure stored-block compressed range replay can use byte-aligned native header geometry and fetch exactly overlapping plaintext spans; stock all-stored precompressed case amplifies random reads. No new format/index; exact prior output oracle and coded control.
+- [2222, active reference] A mixed DEFLATE stream's leading stored blocks have exact byte-aligned header geometry independent of later token units. Evaluate exact prefix-only range bypass and seam fallback; no arbitrary interior stored offset claim.
