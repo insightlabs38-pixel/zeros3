@@ -189032,6 +189032,12 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
 // to be the bytes its id names (packBodyProof), and a repaired pack is published only after the same proof of the
 // staged file; the repair command ends with the store's deep verify.
 //
+// Repair in place (DF233). Damage is usually a few slices of a large pack. A present pack is therefore repaired over its own
+// file: every slice is checked once against its digest, those that fail are rebuilt, the pack with them in place is proven
+// whole, and then only they are written, fsynced and read back (protMendInPlace). One damaged slice of a 64 MiB pack costs
+// one read of the pack and a slice written, not a staged copy. A lost pack, a damage beyond protInPlaceMax, unknown digests
+// or a file that cannot be written are staged and renamed as before.
+//
 // Placement (PROTECT.json, written by `protect init`; a store without it pays one stat per maintenance pass):
 //   - local: the data columns are the pack itself, the parity columns one file under <store>/protect. It repairs
 //     damaged regions: any m columns in every row of slices, so any contiguous damage up to m columns less a slice.
@@ -190980,7 +190986,9 @@ type protRepairReport struct {
 	RebuiltPacks  []string `json:"rebuilt_lost_packs,omitempty"` // in the order they came back
 	FirstMs       float64  `json:"first_rebuilt_ms,omitempty"`
 	HelperBytes   int64    `json:"helper_bytes_read"`
-	Refused       int      `json:"slices_refused"` // read, but not what the set commits to
+	InPlaceBytes  int64    `json:"written_in_place_bytes"` // of repaired packs, written over their own files
+	Staged        int      `json:"repairs_staged"`         // damaged packs repaired as a staged copy instead
+	Refused       int      `json:"slices_refused"`         // read, but not what the set commits to
 	Unrecoverable []string `json:"unrecoverable,omitempty"`
 	Missing       []string `json:"missing_domains,omitempty"`
 	// Meta is the state of the newest metadata generation (section 16j2) as found. MetaRewritten: a repair published it anew.
@@ -191095,7 +191103,7 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 		if damage != nil && apply {
 			for _, ps := range sets[id] {
 				var n int
-				if n, damage = protRepairPack(root, f, ps, p, rep, nil, protReplace(f.path)); damage == nil {
+				if n, damage = protRepairPack(root, f, ps, p, rep, nil, func() (func(), error) { return func() {}, nil }, nil, protReplace(f.path)); damage == nil {
 					rep.RepairedPacks++
 					rep.SlicesRebuilt += n
 					break
@@ -191189,9 +191197,10 @@ func protFileSound(path string, pf protFile) error {
 	return nil
 }
 
-// protRepairPack rebuilds the damaged slices of a present pack in a staged copy and publishes the copy once it
-// verifies as the pack. It returns the slices rebuilt.
-func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPlaces, rep *protRepairReport, pace func() error, publish func(string, packInfo, []packEntry) error) (int, error) {
+// protRepairPack repairs a present pack: in place where inPlace is given and the damage allows it (protMendInPlace),
+// otherwise it rebuilds the damaged slices in a staged copy and publishes the copy once it verifies as the pack. It
+// returns the slices rebuilt.
+func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPlaces, rep *protRepairReport, pace func() error, inPlace func() (func(), error), stage func() error, publish func(string, packInfo, []packEntry) error) (int, error) {
 	r, err := openProtSet(ps, p, file.path)
 	if err != nil {
 		return 0, err
@@ -191199,12 +191208,190 @@ func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPla
 	r.pace = pace
 	defer r.close()
 	defer rep.used(r)
+	if inPlace != nil {
+		n, written, err := protMendInPlace(r, file.path, inPlace)
+		rep.InPlaceBytes += written
+		if !errors.Is(err, errProtNotInPlace) {
+			return n, err
+		}
+		rep.Staged++
+	}
+	if stage != nil {
+		if err := stage(); err != nil {
+			return 0, err
+		}
+	}
 	pack := r.files[len(r.files)-1]
 	return protWritePack(r, tierTmpDir(root, file.t), func(j, s int, b []byte) bool {
 		lo, _ := r.g.span(j, s)
 		_, err := pack.ReadAt(b, int64(j)*r.g.colLen()+lo)
 		return err == nil && r.sums[j] != nil && sha256.Sum256(b) == r.sums[j][s]
 	}, publish)
+}
+
+// errProtNotInPlace: the damage is not one that slices written into the file repair (protMendInPlace); stage the pack.
+var errProtNotInPlace = errors.New("protect: the pack is repaired in a staged copy")
+
+// protInPlaceMax bounds the bytes one repair in place holds and writes; more damage than that is staged, as is damage
+// to a pack whose slice digests are not all known. A variable so tests shrink it.
+var protInPlaceMax int64 = 64 << 20
+
+const (
+	hookMendPackProven      = "mend-pack-proven" // verified, not yet held or written
+	hookMendPackBeforeWrite = "mend-pack-before-write"
+	hookMendPackWritten     = "mend-pack-written" // after each slice
+)
+
+// protMendInPlace repairs the pack file at path from r without a staged copy. Every data slice of the file is read once
+// and checked against its sealed digest; a slice that fails is taken from another source of r or decoded from its row,
+// and is itself checked. The pack with those slices in place must then prove to be its id as a whole (the same proof as
+// protPackSound) before anything is written: reconstructable is not yet verified. Only then, holding what lock returns
+// (which keeps retirement and offload away and ends when the returned function is called), are the failed slices
+// written over the same inode, the file is cut to the pack's size, fsynced, and every written slice read back to its
+// digest: durable. A slice that proves itself is never written, so a crash or a failed write leaves at most the damage
+// that was there, and readers that hold the file see the repaired bytes. It returns the slices and bytes written;
+// errProtNotInPlace when the caller must stage (digests unknown, too much damage, the file cannot be written).
+func protMendInPlace(r *protReader, path string, lock func() (func(), error)) (int, int64, error) {
+	for j := range r.g.k {
+		if r.sums[j] == nil && r.g.colBytes(j) > 0 {
+			return 0, 0, errProtNotInPlace
+		}
+	}
+	f, err := os.OpenFile(path, os.O_RDWR, 0)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return 0, 0, err
+		}
+		return 0, 0, fmt.Errorf("%w: %v", errProtNotInPlace, err)
+	}
+	defer f.Close()
+	v := &protFixView{f: f, r: r, good: map[[2]int]bool{}, fix: map[[2]int][]byte{}}
+	entries, sum, err := readPackLayout(v, r.g.size)
+	if err == nil && hex.EncodeToString(sum[:]) != r.id {
+		err = errProtDamaged
+	}
+	if err == nil {
+		proof, buf := newPackBodyProof(r.id, entries), make([]byte, 1<<20)
+		for off := int64(0); off < r.g.size-packFooterSize && err == nil; off += int64(len(buf)) {
+			b := buf[:min(int64(len(buf)), r.g.size-packFooterSize-off)]
+			if _, err = v.ReadAt(b, off); err == nil {
+				proof.Write(b)
+				if r.pace != nil {
+					err = r.pace()
+				}
+			}
+		}
+		if err == nil && !proof.ok() {
+			err = errProtDamaged
+		}
+	}
+	if err != nil {
+		if errors.Is(err, errProtNotInPlace) {
+			return 0, 0, err
+		}
+		return 0, 0, fmt.Errorf("protect: the pack with its rebuilt slices does not verify: %w", err)
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		return 0, 0, err
+	}
+	if len(v.fix) == 0 && fi.Size() == r.g.size {
+		return 0, 0, nil // sound now: what failed was a read
+	}
+	fireTestHook(hookMendPackProven)
+	unlock, err := lock()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer unlock()
+	if now, err := os.Stat(path); err != nil || !os.SameFile(now, fi) {
+		return 0, 0, cmp.Or(err, errHealGone) // replaced or retired since it was read
+	}
+	slots := slices.SortedFunc(maps.Keys(v.fix), func(a, b [2]int) int { return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[1], b[1])) })
+	fireTestHook(hookMendPackBeforeWrite)
+	var written int64
+	for _, at := range slots {
+		lo, _ := r.g.span(at[0], at[1])
+		if _, err := f.WriteAt(v.fix[at], int64(at[0])*r.g.colLen()+lo); err != nil {
+			return 0, written, fmt.Errorf("protect: writing a repaired slice: %w", err)
+		}
+		written += int64(len(v.fix[at]))
+		fireTestHook(hookMendPackWritten)
+	}
+	if fi.Size() > r.g.size {
+		if err := f.Truncate(r.g.size); err != nil {
+			return 0, written, err
+		}
+	}
+	if err := f.Sync(); err != nil {
+		return 0, written, fmt.Errorf("protect: syncing the repaired pack: %w", err)
+	}
+	b := make([]byte, r.g.slice)
+	for _, at := range slots {
+		lo, hi := r.g.span(at[0], at[1])
+		if _, err := f.ReadAt(b[:hi-lo], int64(at[0])*r.g.colLen()+lo); err != nil || sha256.Sum256(b[:hi-lo]) != r.sums[at[0]][at[1]] {
+			return 0, written, cmp.Or(err, errors.New("protect: a repaired slice does not read back"))
+		}
+	}
+	r.rebuilt += written
+	return len(slots), written, nil
+}
+
+// protFixView reads a pack file as it is with the slices that fail their digests replaced by r's: what
+// protMendInPlace proves before it writes. Each slice of the file is checked once.
+type protFixView struct {
+	f     *os.File
+	r     *protReader
+	good  map[[2]int]bool
+	fix   map[[2]int][]byte
+	bytes int64 // in fix
+	buf   []byte
+}
+
+func (v *protFixView) ReadAt(p []byte, off int64) (int, error) {
+	g := v.r.g
+	n := 0
+	for n < len(p) {
+		pos := off + int64(n)
+		if pos >= g.size {
+			return n, io.EOF
+		}
+		j, in := int(pos/g.colLen()), pos%g.colLen()
+		at := [2]int{j, int(in / g.slice)}
+		lo, hi := g.span(j, at[1])
+		base := int64(j)*g.colLen() + lo
+		k := min(int64(len(p)-n), base+hi-lo-pos)
+		if b, ok := v.fix[at]; ok {
+			n += copy(p[n:n+int(k)], b[pos-base:])
+			continue
+		}
+		if !v.good[at] {
+			if v.buf == nil {
+				v.buf = make([]byte, g.slice)
+			}
+			b := v.buf[:hi-lo]
+			_, err := v.f.ReadAt(b, base)
+			if err == nil && sha256.Sum256(b) == v.r.sums[j][at[1]] {
+				v.good[at] = true
+				n += copy(p[n:n+int(k)], b[pos-base:])
+				continue
+			}
+			got, rerr := v.r.row(at[1], []int{j})
+			if rerr != nil {
+				return n, rerr
+			}
+			if v.bytes += int64(len(got[j])); v.bytes > protInPlaceMax {
+				return n, errProtNotInPlace
+			}
+			v.fix[at] = got[j]
+			continue
+		}
+		if _, err := v.f.ReadAt(p[n:n+int(k)], pos); err != nil {
+			return n, err
+		}
+		n += int(k)
+	}
+	return n, nil
 }
 
 // protReplace publishes a repaired pack of a store nobody has open.
@@ -195860,7 +196047,9 @@ if __name__ == '__main__':
 // record is. Verification, scrubbing, carries and proofs never do this: to them the copy stays damaged.
 //
 // Repair. A damaged pack is reported by a failed read, a maintenance mark, the quarantine, the check below or an
-// operator, and is judged again before anything is written. Sources, in order: the pack's set; other copies of the
+// operator, and is judged again before anything is written. From its set it is repaired in place where it can be (16j,
+// DF233): the failed slices are written over the same inode while retirement and offload are held off (healHold), so the
+// descriptors that readers hold stay and read the repaired bytes; staging space is asked only for a staged copy. Sources, in order: the pack's set; other copies of the
 // damaged records in this store (raw and independently coded records, as `repair -scrub-report` does). `zeros3 repair
 // -from PEER` beside the server adds loose copies, and a client that writes the content again does so too
 // (casStatPut), so both end in the exact pack. The staged file is proven to be the bytes the id names before the rename; a
@@ -196335,14 +196524,11 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 	if err := s.prepareTier(k.t); err != nil {
 		return out, loss, err
 	}
-	if err := s.space.spare(filepath.Dir(info.path), info.size, 1); err != nil {
-		return out, loss, err
-	}
-	out.Written = info.size
+	spare := func() error { return s.space.spare(filepath.Dir(info.path), info.size, 1) }
 	publish := func(staged string) error { return s.healPublish(k, staged) }
 	why := errors.New("the store has no protection sets")
 	if h.cfg != nil {
-		if out.Recovered, out.Helper, err = h.fromSet(info, pace, publish); err == nil {
+		if out.Recovered, out.Helper, out.Written, err = h.fromSet(info, pace, spare, publish); err == nil {
 			out.Source = "set"
 			return out, loss, nil
 		}
@@ -196351,6 +196537,10 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 		}
 		why = err
 	}
+	if err := spare(); err != nil {
+		return out, loss, err
+	}
+	out.Written = info.size
 	n, bad, sums, err := h.fromCopies(info, publish)
 	h.mu.Lock()
 	it.Damaged, it.Unavailable = bad, len(sums)
@@ -196366,25 +196556,32 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 	return out, loss, fmt.Errorf("%w (%v); from other copies: %w", damage, why, err)
 }
 
-// fromSet restores a pack from its protection set.
-func (h *healer) fromSet(info packInfo, pace func() error, publish func(string) error) (recovered, helper int64, err error) {
+// fromSet restores a pack from its protection set: in place when it can (protMendInPlace), else as a staged copy, for
+// which spare is asked first. written is what the repair wrote of the pack.
+func (h *healer) fromSet(info packInfo, pace func() error, spare func() error, publish func(string) error) (recovered, helper, written int64, err error) {
 	s := h.s
 	p, err := openProtPlaces(s.root, h.cfg, false)
 	if err != nil {
-		return 0, 0, err
+		return 0, 0, 0, err
 	}
 	defer p.close()
 	sets, err := scanProtSets(p)
 	if err != nil {
-		return 0, 0, err
+		return 0, 0, 0, err
 	}
 	err = errors.New("protect: the pack has no set")
+	k := healKey{info.tier, info.id}
 	pub := func(staged string, _ packInfo, _ []packEntry) error { return publish(staged) }
 	for _, ps := range sets[info.id] {
 		var rep protRepairReport
 		if protExists(info.path) {
-			_, err = protRepairPack(s.root, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, ps, p, &rep, pace, pub)
-		} else {
+			_, err = protRepairPack(s.root, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, ps, p, &rep, pace,
+				func() (func(), error) { return s.healHold(k) }, spare, pub)
+			written = rep.InPlaceBytes
+			if rep.Staged > 0 {
+				written = info.size
+			}
+		} else if err = spare(); err == nil {
 			var r *protReader
 			if r, err = openProtSet(ps, p, ""); err == nil {
 				r.pace = pace
@@ -196392,13 +196589,14 @@ func (h *healer) fromSet(info packInfo, pace func() error, publish func(string) 
 				rep.used(r)
 				r.close()
 			}
+			written = info.size
 		}
 		recovered, helper = rep.RebuiltBytes, helper+rep.HelperBytes
 		if err == nil || errors.Is(err, errHealGone) || h.ctx.Err() != nil {
-			return recovered, helper, err
+			return recovered, helper, written, err
 		}
 	}
-	return 0, helper, err
+	return 0, helper, 0, err
 }
 
 // fromCopies restores the damaged records of a pack whose index is sound from other copies in the store.
@@ -196448,6 +196646,29 @@ func (h *healer) fromCopies(info packInfo, publish func(string) error) (n int64,
 	var rep packScrubRepairReport
 	_, err = s.repairScrubPack(h.ctx, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, bad, nil, map[[32]byte][]byte{}, &rep, publish)
 	return n, len(bad), nil, err
+}
+
+// healHold keeps the retirement of pack k away, and for a cold pack its offload, until the returned function is called:
+// what healPublish holds for its rename, held instead while protMendInPlace writes slices into the pack's file.
+func (s *Store) healHold(k healKey) (func(), error) {
+	var done func()
+	if h := s.heal.Load(); h != nil && k.t == tierCold {
+		done = h.exclude()
+	}
+	s.retire.mu.Lock()
+	if _, ok := s.healPack(k); !ok {
+		s.retire.mu.Unlock()
+		if done != nil {
+			done()
+		}
+		return nil, errHealGone
+	}
+	return func() {
+		s.retire.mu.Unlock()
+		if done != nil {
+			done()
+		}
+	}, nil
 }
 
 // healPublish renames a staged file, verified to be pack k, over the pack. Holding retire.mu it cannot meet the
@@ -196530,7 +196751,7 @@ func (h *healer) absent() {
 		for _, ps := range sets[id] {
 			var rep protRepairReport
 			var size int64
-			_, err = protRepairPack(s.root, file, ps, p, &rep, pace, func(staged string, info packInfo, entries []packEntry) error {
+			_, err = protRepairPack(s.root, file, ps, p, &rep, pace, nil, nil, func(staged string, info packInfo, entries []packEntry) error {
 				size = info.size
 				_, err := s.publishCheckedPack(t, staged, entries, info, nil)
 				return err
