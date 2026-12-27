@@ -2022,6 +2022,7 @@ type ArrayWrite struct {
 
 // ArrayLayout says how the same elements are to be stored.
 type ArrayLayout struct {
+	Shape        []int64         `json:"shape,omitempty"`        // a new shape; what is new is the fill value, what is no longer there goes
 	Chunks       []int64         `json:"chunks,omitempty"`       // cells of the grid (files); none: as they are
 	Inner        []int64         `json:"inner_chunks,omitempty"` // shards of inner chunks of this shape; none with Unshard: none
 	Unshard      bool            `json:"unshard,omitempty"`
@@ -2479,6 +2480,12 @@ func (p *arrayPlan) layout(a *arrayNode, l *ArrayLayout) error {
 	}
 	doc["chunk_grid"] = map[string]any{"name": "regular", "configuration": map[string]any{"chunk_shape": chunk}}
 	doc["codecs"] = codecs
+	if l.Shape != nil {
+		if len(l.Shape) != len(a.shape) {
+			return arrayErr("the new shape has %d axes, the array %d", len(l.Shape), len(a.shape))
+		}
+		doc["shape"] = l.Shape
+	}
 	meta, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
 		return err
@@ -2495,12 +2502,16 @@ func (p *arrayPlan) layout(a *arrayNode, l *ArrayLayout) error {
 	srcUnit, srcChain := a.unitShape(), a.unitChain()
 	same := slices.Equal(srcUnit, b.unitShape()) && srcChain.sameBytes(b.unitChain())
 	written := map[string]bool{}
-	whole := arraySel{make([]int64, len(a.shape)), slices.Repeat([]int64{1}, len(a.shape)), a.shape}
+	whole := arraySel{make([]int64, len(b.shape)), slices.Repeat([]int64{1}, len(b.shape)), b.shape}
 	p.files.setNode(b)
 	err = b.cellsOf(whole, func(c []int64) error {
 		written[b.fileOf(c)] = true
 		return p.editCellFrom(b, c, true, func(at []int64, _ func() ([]byte, error)) (arrayUnit, error) {
-			if same && arrayAligned(at, srcUnit, a) {
+			inside := true // what the unit holds of the new shape lay inside the old one, so its other cells may be anything
+			for i := range at {
+				inside = inside && min(at[i]+srcUnit[i], b.shape[i]) <= a.shape[i]
+			}
+			if same && inside && arrayAligned(at, srcUnit, a) {
 				raw, err := src.unitRaw(a, at)
 				if raw != nil {
 					p.res.Kept++
@@ -2510,7 +2521,7 @@ func (p *arrayPlan) layout(a *arrayNode, l *ArrayLayout) error {
 			box := arrayBox{at, make([]int64, len(at))}
 			unit := b.unitShape()
 			for i := range at {
-				box.hi[i] = min(at[i]+unit[i], a.shape[i])
+				box.hi[i] = max(at[i], min(at[i]+unit[i], a.shape[i], b.shape[i]))
 			}
 			sel := box.sel()
 			elems, _, err := src.readSel(a, sel)
@@ -2668,14 +2679,14 @@ func maps2Keys[V any](m map[string]V) func(func(string) bool) {
 	}
 }
 
-// arrayPieces cuts b into chunks that end at every cut that leaves at least cdcFormatMinSegment bytes, and by content between
-// them; blocks of zeros become holes.
+// arrayPieces cuts b into chunks that end at every cut, and by content between them; blocks of zeros become holes. A short
+// inner chunk is a short chunk: joined to the next one, it would change the chunks of that one too.
 func arrayPieces(b []byte, cuts []int64, put func([32]byte, []byte) error) ([]FileTreePiece, error) {
 	var out []FileTreePiece
 	at := int64(0)
 	ends := append(slices.Clone(cuts), int64(len(b)))
-	for k, end := range ends {
-		if end <= at || end > int64(len(b)) || end-at < cdcFormatMinSegment && k < len(ends)-1 { // a short piece joins the next (as section 3a has it)
+	for _, end := range ends {
+		if end <= at || end > int64(len(b)) {
 			continue
 		}
 		seg := b[at:end]
@@ -2748,7 +2759,10 @@ func arraySameFile(fa, fb *arrayFiles, p string) bool {
 	}
 	for i := range xa {
 		a, b := xa[i], xb[i]
-		if a.end != b.end || a.n != b.n || a.flags != b.flags || a.sum != b.sum || a.off != b.off || !bytes.Equal(a.data, b.data) || a.weave != nil || b.weave != nil {
+		if a.flags == ftInline || b.flags == ftInline { // the bytes of a short file are in its row, which this does not show
+			return false
+		}
+		if a.end != b.end || a.n != b.n || a.flags != b.flags || a.sum != b.sum || a.off != b.off || a.weave != nil || b.weave != nil {
 			return false
 		}
 	}
@@ -2929,6 +2943,7 @@ func arrayDownsample(src []byte, sshape []int64, n []int64, f []int64, d arrayDT
 			block[i] = min(f[i], sshape[i]-idx[i])
 		}
 		var fs float64
+		var nan []byte
 		var is, us big.Int
 		var i64 int64
 		count := int64(0)
@@ -2941,14 +2956,19 @@ func arrayDownsample(src []byte, sshape []int64, n []int64, f []int64, d arrayDT
 			count++
 			switch d.kind {
 			case 'f':
+				var v float64
 				switch d.size {
 				case 2:
-					fs += arrayFloat16Value(binary.LittleEndian.Uint16(e))
+					v = arrayFloat16Value(binary.LittleEndian.Uint16(e))
 				case 4:
-					fs += float64(math.Float32frombits(binary.LittleEndian.Uint32(e)))
+					v = float64(math.Float32frombits(binary.LittleEndian.Uint32(e)))
 				default:
-					fs += math.Float64frombits(binary.LittleEndian.Uint64(e))
+					v = math.Float64frombits(binary.LittleEndian.Uint64(e))
 				}
+				if math.IsNaN(v) && nan == nil {
+					nan = e
+				}
+				fs += v
 			case 'i':
 				var b [8]byte
 				copy(b[:], e)
@@ -2968,8 +2988,17 @@ func arrayDownsample(src []byte, sshape []int64, n []int64, f []int64, d arrayDT
 		at := out[k*d.size : (k+1)*d.size]
 		k++
 		switch d.kind {
-		case 'f':
-			arrayPutFloat(at, fs/float64(count))
+		case 'f': // a NaN of the block is taken as it is; the sum of infinities of both signs is the quiet NaN of the type
+			switch m := fs / float64(count); {
+			case nan != nil:
+				copy(at, nan)
+			case math.IsNaN(m):
+				canon := map[int]json.RawMessage{2: json.RawMessage(`"NaN"`), 4: json.RawMessage(`"NaN"`), 8: json.RawMessage(`"NaN"`)}[d.size]
+				b, _ := arrayFloatBits(canon, d.size)
+				copy(at, b)
+			default:
+				arrayPutFloat(at, m)
+			}
 		case 'i', 'u':
 			sum := &us
 			if d.kind == 'i' {
@@ -3298,7 +3327,8 @@ func (p *arrayPlan) pyramid(ctx context.Context, g string, x *ArrayPyramid, tree
 	ms := map[string]any{"axes": axes, "datasets": datasets, "type": method,
 		"metadata": map[string]any{"zeros3": rec, "description": map[string]string{
 			"stride": "level n+1 is every factor-th element of level n",
-			"mean":   "level n+1 is the mean of each block of level n: floats summed in float64 in C order and rounded to the type, integers rounded to the nearest, ties to even"}[method]}}
+			"mean": "level n+1 is the mean of each block of level n: floats summed in float64 in C order and rounded to the type, the first NaN of a block as it is, " +
+				"infinities of both signs the quiet NaN; integers rounded to the nearest, ties to even"}[method]}}
 	attrs["ome"] = map[string]any{"version": "0.5", "multiscales": []any{ms}}
 	doc := map[string]any{"zarr_format": 3, "node_type": "group", "attributes": attrs}
 	meta, err := json.MarshalIndent(doc, "", "  ")
@@ -4123,8 +4153,9 @@ TREE is the tree's ID, PATH a node below its root ("" or / is the root). Readers
   write [-box B] [-npy] [-fill] TREE PATH [FILE]
                                          elements (stdin, or FILE) into a box, as the next generation; -fill: the fill value
   define [-new] TREE PATH META.json      a new array or group with this zarr.json; -new: in a new tree (TREE is "-")
-  layout [-chunks 64,64] [-inner 16,16 | -unshard] [-codecs JSON] [-index-start] TREE PATH
-                                         the same elements in other files, shards or codecs; inner chunks that stay keep their bytes
+  layout [-shape 10,512] [-chunks 64,64] [-inner 16,16 | -unshard] [-codecs JSON] [-index-start] TREE PATH
+                                         the same elements in other files, shards or codecs, or in another shape (what is new is
+                                         the fill value); inner chunks that stay keep their bytes
   pyramid [-source 0] [-levels N] [-factors 1,2,2] [-method stride|mean] [-full] TREE GROUP
                                          levels 1..N of a multiscale group; again later, only what changed in the source
   diff TREE[@GEN] TREE[@GEN] [PATH]      chunks whose elements differ, and those whose bytes alone do
@@ -4191,6 +4222,7 @@ func runArray(args []string) {
 	fill := f.Bool("fill", false, "write: the box becomes the fill value")
 	newTree := f.Bool("new", false, "define: in a new tree")
 	chunks := f.String("chunks", "", "layout: cells of the grid")
+	newShape := f.String("shape", "", "layout: another shape; what is new is the fill value")
 	inner := f.String("inner", "", "layout: shards with inner chunks of this shape")
 	unshard := f.Bool("unshard", false, "layout: no shards")
 	codecs := f.String("codecs", "", "layout: codecs of a chunk (of an inner one with shards), JSON")
@@ -4367,6 +4399,9 @@ func runArray(args []string) {
 		var err error
 		if l.Chunks, err = arrayInts(*chunks); err == nil {
 			l.Inner, err = arrayInts(*inner)
+		}
+		if err == nil {
+			l.Shape, err = arrayInts(*newShape)
 		}
 		arrayFail(err)
 		if *codecs != "" {
