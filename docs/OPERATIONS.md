@@ -2571,6 +2571,30 @@ zeros3 experiment check ./run                                     # again, later
 - An unchanged member costs nothing in the next capsule. A new one is read once: about 1.7 s for 166 MB of checkpoint, 57 MB of corpus in 22 shards and 60 MB of arrays on four cores.
 - Not decoded: elements of v2 arrays and of codecs that arrays do not understand (their chunks are compared as stored), Parquet rows, tensors whose parts give no shape. Below an owner's address capsules are served as captures are: of the owner's trees, with a parent of the owner's.
 
+## Releases: sources, caches, programs and images as one capsule
+
+A release is a [capsule](#experiments-a-corpus-a-checkpoint-and-arrays-as-one-capsule) whose parts are software: `zeros3 release` is the same command as `zeros3 experiment`, with two more roles
+and what each part was made of.
+
+```bash
+E=$(zeros3 release create -endpoint "$URL" -name app -role src=data -role mods=data -role cache=gocache \
+      -role bin=data,from=src+mods+cache,builder=go1.27 -role image=image,from=bin \
+      src=tree:$SRC mods=tree:$MODS cache=tree:$GOCACHE bin=tree:$BIN image=tree:$REGISTRY | jq -r .series)
+zeros3 release take -endpoint "$URL" $E                   # the next release; diff: blobs and actions kept, added, changed
+zeros3 release export -store $STORE -layout ./out $E@2    # or -from ARCHIVE: images as OCI layouts with exact blobs, a GOCACHE, files
+zeros3 release check ./out                                # both identities again from the directory alone
+tar -C ./out/image -cf - . | docker load                  # or ctr import; image IDs are the published digests
+```
+
+- **`image`**: the tree of a registry ([container images](#container-images)) or a plain OCI image layout. Its meaning is the references of `index.json` (repository, tag, digest, platforms) and the closure of
+  their manifests: every index, manifest, configuration and layer by digest, size and media type (`experiment/MEMBER.blobs`). Blobs kept as they came are verified by their file's digest; those kept as an
+  uncompressed layer and a recipe are rebuilt and compared with their digest by `show -verify`, `check` and `export`. A blob of the closure that is not there refuses the part; non-distributable layers are listed as foreign.
+- **`gocache`**: a go command's cache. Its meaning is the map of actions to outputs and sizes (`experiment/MEMBER.actions`), not the times of use; every action's output must be there in its size and digest.
+- **`from=` and `builder=`** record what a part was made of: the caller's word. What can be checked is reported beside it per material: `contained` when an image's layers hold every file of the material
+  byte for byte (`partly contained`, `not contained`; `unchecked` for layers this build cannot decompress, such as zstd); `recorded` otherwise. `export -layout` writes `provenance.intoto.jsonl`, one in-toto
+  statement with an SLSA provenance predicate per such part. It is not signed: it says what the capsule recorded and checked.
+- Retention and deletion of a registry, a cache or any member keep what a capsule names, as for every capsule; `oci` passes over those generations when it keeps one.
+
 ## Pools: several stores, one record of where things are
 
 If you run more than one server, a pool keeps verified copies of chosen roots on several of them, and knows which:

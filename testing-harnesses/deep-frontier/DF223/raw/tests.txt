@@ -1,0 +1,22 @@
+# DF223 own slice, focused tests. Source: zeros3.go blob e79d230792b6cf406281533389be7dfca15699f0 (uncommitted at run, committed next), go1.27.5, 4 vCPU
+## go test -count=1 -run 'TestDF223|TestDF219|TestDF45ProducerIdentity$|TestDF198(Registry|Kept|Held)' -v (normal mode)
+--- PASS: TestDF198Registry (1.67s)
+--- PASS: TestDF198Kept (0.89s)
+--- PASS: TestDF198Held (0.56s)
+--- PASS: TestDF219GroupCheckpoint (0.07s)
+--- PASS: TestDF219GroupCorpus (0.06s)
+--- PASS: TestDF219Capsule (0.09s)
+--- PASS: TestDF219Kept (0.09s)
+--- PASS: TestDF219Restore (0.11s)
+--- PASS: TestDF219Record (0.04s)
+--- PASS: TestDF219Race (0.14s)
+--- PASS: TestDF219Server (0.09s)
+--- PASS: TestDF223Release (0.28s)
+--- PASS: TestDF223Layout (0.22s)
+--- PASS: TestDF223Refused (0.15s)
+--- PASS: TestDF223Server (0.21s)
+--- PASS: TestDF45ProducerIdentity (6.72s)
+ok  	zeros3	11.483s
+elapsed 13.4 s
+## go test -race -count=1 -run 'TestDF223(Release|Layout|Server)': ok 10.5 s test time, 144 s with build (run before this receipt; same source except docs and the regenerated producer constant)
+## go test -run '^$' -fuzz FuzzDF223Graph -fuzztime 60s: PASS, 64575 execs, 6 interesting

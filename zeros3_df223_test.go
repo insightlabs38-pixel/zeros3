@@ -6,8 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -280,4 +283,71 @@ func TestDF223Refused(t *testing.T) {
 	if _, err := take([]ExperimentRole{{Member: "cache", Role: "gocache"}}, all); !errors.Is(err, errVolumeArgument) {
 		t.Fatalf("a cache without an output: %v", err)
 	}
+}
+
+// TestDF223Server: a release capsule made through a running server: roles and materials travel in the request, the
+// record read by S3 names is the store's, and the closure and actions are compared by their lists there too.
+func TestDF223Server(t *testing.T) {
+	a := df223New(t)
+	a.release(t, 1)
+	cfg := a.r.cfg.Peer
+	req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "release", Experiment: &ExperimentRequest{Roles: df223Roles}}
+	for _, m := range []struct{ name, id string }{{"src", a.src.id}, {"cache", a.cache.id}, {"bin", a.bin.id}, {"image", a.r.cfg.Tree}} {
+		req.Members = append(req.Members, CaptureMember{Name: m.name, Kind: "tree", ID: m.id})
+	}
+	mustOK(t, captureCall(cfg, http.MethodPost, url.Values{}, req, &CaptureResult{}))
+	a.release(t, 2)
+	mustOK(t, captureCall(cfg, http.MethodPost, url.Values{}, CaptureRequest{Version: 1, Series: req.Series, Operation: newUUIDv7(), Experiment: &ExperimentRequest{}}, &CaptureResult{}))
+	one, err := expRemoteAt(cfg, req.Series, 1)
+	mustOK(t, err)
+	two, err := expRemoteAt(cfg, req.Series, 2)
+	mustOK(t, err)
+	if local := must2(a.r.s.ExperimentAt(req.Series, 1)); !reflect.DeepEqual(one.ExperimentRecord, local.ExperimentRecord) {
+		t.Fatal("the record by S3 names is not the store's")
+	}
+	if p := df219Part(t, two, "bin").Provenance; p == nil || p.Builder != "go build ./..." || len(two.Roles[2].From) != 2 {
+		t.Fatalf("%+v %+v", p, two.Roles)
+	}
+	d, err := expCompareRemote(cfg, &one.ExperimentRecord, &two.ExperimentRecord)
+	mustOK(t, err)
+	for _, m := range d.Members {
+		if m.Member == "image" && (m.Kept != 4 || m.Added != 3) || m.Member == "cache" && (m.Kept != 3 || m.Added != 2) {
+			t.Fatalf("%+v", m)
+		}
+	}
+}
+
+// FuzzDF223Graph: a directory's index.json, manifests and cache entries, whatever they hold, are read without a panic, and a
+// closure that is accepted names only blobs that are there with their digest.
+func FuzzDF223Graph(f *testing.F) {
+	im := df198Make(&testing.T{}, []byte("layer"))
+	ix := fmt.Appendf(nil, `{"schemaVersion":2,"manifests":[{"mediaType":%q,"digest":%q,"size":%d,"annotations":{"org.opencontainers.image.ref.name":"v1"}}]}`,
+		ociImageType, df198Sum(im.manifest), len(im.manifest))
+	f.Add(ix, im.manifest, []byte("v1 x"))
+	f.Add([]byte(`{"manifests":[{"digest":"sha256:00","size":-1}]}`), []byte("{}"), buildEntry([32]byte{1}, [32]byte{2}, 3, 4))
+	f.Fuzz(func(t *testing.T, index, manifest, entry []byte) {
+		dir := t.TempDir()
+		put := func(name string, b []byte) {
+			mustOK(t, os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755))
+			mustOK(t, os.WriteFile(filepath.Join(dir, name), b, 0o644))
+		}
+		put("index.json", index)
+		put(ociPathOf(ociBlobDir, df198Sum(manifest)), manifest)
+		for _, b := range append([][]byte{im.config}, im.layers...) {
+			put(ociPathOf(ociBlobDir, df198Sum(b)), b)
+		}
+		put("ab/"+strings.Repeat("ab", 32)+"-a", entry)
+		files := must2(ckHostFiles(dir))
+		d, err := expDerive(files, ExperimentRole{Member: "m", Role: "image"}, nil, true)
+		if err == nil {
+			for l := range strings.Lines(string(d.blobs)) {
+				digest, _, _ := strings.Cut(l, "\t")
+				b, rerr := os.ReadFile(filepath.Join(dir, ociPathOf(ociBlobDir, digest)))
+				if rerr != nil || df198Sum(b) != digest {
+					t.Fatalf("closure names %s: %v", digest, rerr)
+				}
+			}
+		}
+		expDerive(files, ExperimentRole{Member: "m", Role: "gocache"}, nil, true)
+	})
 }
