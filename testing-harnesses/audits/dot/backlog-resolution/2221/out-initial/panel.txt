@@ -1,0 +1,15 @@
+=== RUN   TestBacklogStoredOnlyRange2221
+=== RUN   TestBacklogStoredOnlyRange2221/zeros3.go-0-false
+    regression_test.go:114: stored range fetched excess [0 1] {0 0 0 65535 80 0 0 65540}
+=== RUN   TestBacklogStoredOnlyRange2221/go-0-true
+    regression_test.go:114: stored range fetched excess [0 1] {0 0 0 65535 97 0 0 65540}
+=== RUN   TestBacklogStoredOnlyRange2221/zarr-3.5.0.tar.gz--1-false
+    regression_test.go:114: stored range fetched excess [0 1] {0 0 0 65535 78 0 0 65540}
+=== RUN   TestBacklogStoredOnlyRange2221/zeros3.go--1-false
+    regression_test.go:132: actual level=-1 stored-only=false raw=331119 ranges=18 plain=3300713->3300713 emitted=104992->104992 wall=119.880926ms->116.006293ms
+--- FAIL: TestBacklogStoredOnlyRange2221 (0.45s)
+    --- FAIL: TestBacklogStoredOnlyRange2221/zeros3.go-0-false (0.02s)
+    --- FAIL: TestBacklogStoredOnlyRange2221/go-0-true (0.03s)
+    --- FAIL: TestBacklogStoredOnlyRange2221/zarr-3.5.0.tar.gz--1-false (0.01s)
+    --- PASS: TestBacklogStoredOnlyRange2221/zeros3.go--1-false (0.39s)
+FAIL
