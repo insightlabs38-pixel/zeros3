@@ -1,0 +1,12 @@
+=== RUN   TestBacklogReadIndexHonestCharge2045
+    ref_2045_test.go:132: actual raw index=57360 parsed indexes=512 descriptors=20528 honest=77888 raw capacity=584 honest capacity=430
+    ref_2045_test.go:166: actual trace=below-honest honest=false requests=1376 hits=1032 misses=344 stub-bytes=19731840 retained=344 charged=19731840 raw-plus-vector=26793472
+    ref_2045_test.go:166: actual trace=below-honest honest=true requests=1376 hits=1032 misses=344 stub-bytes=19731840 retained=344 charged=26793472 raw-plus-vector=26793472
+    ref_2045_test.go:166: actual trace=between-caps honest=false requests=2028 hits=1521 misses=507 stub-bytes=29081520 retained=507 charged=29081520 raw-plus-vector=39489216
+    ref_2045_test.go:166: actual trace=between-caps honest=true requests=2028 hits=0 misses=2028 stub-bytes=116326080 retained=430 charged=33491840 raw-plus-vector=33491840
+    ref_2045_test.go:166: actual trace=above-raw honest=false requests=2416 hits=0 misses=2416 stub-bytes=138581760 retained=584 charged=33498240 raw-plus-vector=45486592
+    ref_2045_test.go:166: actual trace=above-raw honest=true requests=2416 hits=0 misses=2416 stub-bytes=138581760 retained=430 charged=33491840 raw-plus-vector=33491840
+    ref_2045_test.go:166: actual trace=mixed-hot honest=false requests=2416 hits=2110 misses=306 stub-bytes=17552160 retained=306 charged=17552160 raw-plus-vector=23833728
+    ref_2045_test.go:166: actual trace=mixed-hot honest=true requests=2416 hits=2110 misses=306 stub-bytes=17552160 retained=306 charged=23833728 raw-plus-vector=23833728
+--- PASS: TestBacklogReadIndexHonestCharge2045 (2.58s)
+PASS

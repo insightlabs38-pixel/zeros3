@@ -1,0 +1,3 @@
+# Owned signed local cancellation reference: positive conditional
+
+All four actual verification/transport controls passed. The unused 786,432 B large speculative request was canceled after 37,471 provider-written bytes (95.24% less in this deliberately gated test); baseline 786,432 B. The real waiter retained full 786,432 B and verified exact data, one measured GET. Unused 131,072 B small request was allowed to complete (no cancellation). Counts for abandoned prefetch reflect completed client accounting, not zero provider traffic. An actual local server gate, not observed network savings in production. Advance only a narrow lifecycle-aware cancellation experiment with exact dedup/waiter handoff and separate no-waiter proof; no default from reference.

@@ -1,0 +1,16 @@
+=== RUN   TestBacklogActualBundlePlanning2047
+    ref_2047_test.go:128: actual offload packs=8 bundles=3 distinct objects=3
+    ref_2047_test.go:195: actual cache=8388608 pair=0 arm=0 objects=3 wanted-pages=19 gets=11 bytes=264776 misses=19 wall=2.927502ms
+    ref_2047_test.go:195: actual cache=8388608 pair=0 arm=1 objects=3 wanted-pages=19 gets=11 bytes=264776 misses=19 wall=3.984179ms
+    ref_2047_test.go:195: actual cache=8388608 pair=1 arm=1 objects=3 wanted-pages=19 gets=11 bytes=264776 misses=19 wall=16.746797ms
+    ref_2047_test.go:195: actual cache=8388608 pair=1 arm=0 objects=3 wanted-pages=19 gets=12 bytes=264776 misses=19 wall=3.487107ms
+    ref_2047_test.go:195: actual cache=8388608 pair=2 arm=0 objects=3 wanted-pages=19 gets=11 bytes=264776 misses=19 wall=1.472594ms
+    ref_2047_test.go:195: actual cache=8388608 pair=2 arm=1 objects=3 wanted-pages=19 gets=11 bytes=264776 misses=19 wall=1.634664ms
+    ref_2047_test.go:195: actual cache=65536 pair=0 arm=0 objects=3 wanted-pages=19 gets=13 bytes=281160 misses=20 wall=3.343151ms
+    ref_2047_test.go:195: actual cache=65536 pair=0 arm=1 objects=3 wanted-pages=19 gets=13 bytes=297544 misses=21 wall=4.241071ms
+    ref_2047_test.go:195: actual cache=65536 pair=1 arm=1 objects=3 wanted-pages=19 gets=12 bytes=281160 misses=20 wall=2.657544ms
+    ref_2047_test.go:195: actual cache=65536 pair=1 arm=0 objects=3 wanted-pages=19 gets=13 bytes=297544 misses=21 wall=2.978845ms
+    ref_2047_test.go:195: actual cache=65536 pair=2 arm=0 objects=3 wanted-pages=19 gets=13 bytes=297544 misses=21 wall=3.196914ms
+    ref_2047_test.go:195: actual cache=65536 pair=2 arm=1 objects=3 wanted-pages=19 gets=13 bytes=297544 misses=21 wall=5.066032ms
+--- PASS: TestBacklogActualBundlePlanning2047 (0.19s)
+PASS

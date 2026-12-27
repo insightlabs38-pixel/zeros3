@@ -1,0 +1,16 @@
+=== RUN   TestBacklogActualRemoteCancellation2049
+=== RUN   TestBacklogActualRemoteCancellation2049/baseline
+    ref_2049_test.go:240: actual case=baseline planned=786432 server-written=786432 cancelled=false GETs=0 get-bytes=0
+=== RUN   TestBacklogActualRemoteCancellation2049/unused-large
+    ref_2049_test.go:240: actual case=unused-large planned=786432 server-written=37471 cancelled=true GETs=0 get-bytes=0
+=== RUN   TestBacklogActualRemoteCancellation2049/waiting-large
+    ref_2049_test.go:240: actual case=waiting-large planned=786432 server-written=786432 cancelled=false GETs=1 get-bytes=786432
+=== RUN   TestBacklogActualRemoteCancellation2049/unused-small
+    ref_2049_test.go:240: actual case=unused-small planned=131072 server-written=131072 cancelled=false GETs=0 get-bytes=0
+actual owned local signed cancellation control complete
+--- PASS: TestBacklogActualRemoteCancellation2049 (0.11s)
+    --- PASS: TestBacklogActualRemoteCancellation2049/baseline (0.00s)
+    --- PASS: TestBacklogActualRemoteCancellation2049/unused-large (0.00s)
+    --- PASS: TestBacklogActualRemoteCancellation2049/waiting-large (0.00s)
+    --- PASS: TestBacklogActualRemoteCancellation2049/unused-small (0.00s)
+PASS
