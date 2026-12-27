@@ -45761,6 +45761,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleTable(w, r, rawPath, rawQuery, check)
 		return
 	}
+	if strings.HasPrefix(rawPath, zeros3ArrayPrefix) {
+		srv.handleArray(w, r, rawPath, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3GocachePath {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
@@ -86929,6 +86933,8 @@ type syncDiscoveryResponse struct {
 	TreeAPI int `json:"tree_api,omitempty"`
 	// Tables (DF212) is the version of the operations on tables below zeros3TablePrefix (section 16zz2).
 	Tables int `json:"tables,omitempty"`
+	// Arrays (DF217) is the version of the operations on Zarr arrays below zeros3ArrayPrefix (section 16zz3).
+	Arrays int `json:"arrays,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
@@ -88313,7 +88319,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
-	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion
+	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
 	d.Ranges = 1
@@ -223847,6 +223853,11 @@ func pqUnsnappy(b []byte, want int, out []byte) ([]byte, error) {
 
 // pqUnzstd decodes with the block decoder of section 16d, without the description that a replay needs.
 func pqUnzstd(b []byte, want int, out []byte) ([]byte, error) {
+	return pqUnzstdCheck(b, want, out, false)
+}
+
+// pqUnzstdCheck is pqUnzstd that, with verify, checks the content checksum of every frame that has one (section 16zz3).
+func pqUnzstdCheck(b []byte, want int, out []byte, verify bool) ([]byte, error) {
 	lim := repZSDefaultLimits()
 	if out = out[:0]; cap(out) < want+repZSmaxBlock {
 		out = make([]byte, 0, want+want/4+repZSmaxBlock)
@@ -223928,6 +223939,13 @@ func pqUnzstd(b []byte, want int, out []byte) ([]byte, error) {
 		if fh.checksum {
 			if len(b) < 4 {
 				return nil, repZScorrupt("truncated checksum")
+			}
+			if verify {
+				x := repZSnewXXH64()
+				x.write(h.buf)
+				if uint32(x.sum()) != binary.LittleEndian.Uint32(b) {
+					return nil, repZScorrupt("content checksum")
+				}
 			}
 			b = b[4:]
 		}
@@ -254216,6 +254234,8 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
 	"GET " + zeros3TablePrefix + "list": true, "GET " + zeros3TablePrefix + "show": true, "GET " + zeros3TablePrefix + "metadata": true, "GET " + zeros3TablePrefix + "files": true,
 	"GET " + zeros3TablePrefix + "check": true, "POST " + zeros3TablePrefix + "commit": true, "POST " + zeros3TablePrefix + "fork": true,
+	"GET " + zeros3ArrayPrefix + "show": true, "GET " + zeros3ArrayPrefix + "read": true, "GET " + zeros3ArrayPrefix + "diff": true, "GET " + zeros3ArrayPrefix + "check": true,
+	"POST " + zeros3ArrayPrefix + "change": true, "POST " + zeros3ArrayPrefix + "write": true, "POST " + zeros3ArrayPrefix + "import": true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -285467,6 +285487,8 @@ func main() {
 		runDataset(args)
 	case "table":
 		runTable(args)
+	case "array":
+		runArray(args)
 	case "iceberg":
 		runIceberg(args)
 	case "compose":
