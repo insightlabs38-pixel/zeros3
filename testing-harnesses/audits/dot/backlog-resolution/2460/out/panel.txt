@@ -1,0 +1,27 @@
+=== RUN   TestBacklogCompactDense2460
+=== RUN   TestBacklogCompactDense2460/3984588
+    regression_test.go:80: DF191 source=ed951ca3497d858e004d0d7aac0af540ffbeeb771c14072af402a75c21215601 bytes=3984588
+    regression_test.go:80: DF195 source=8b92b137aaecc2a2e9c35bbbdc6c32e5147df4ff1932f591d03d2704ebf5642a bytes=3984588
+    regression_test.go:80: DF199 source=5717f244701b39d6f9b7092ab0221fa07464e73102151b2507340bfcc2513916 bytes=3984588
+    regression_test.go:80: DF203 source=195b92d0f4ccbcdb6dc5d2542884cf1014a0338f9f19e67ce08a966cec53a302 bytes=3984588
+    regression_test.go:80: DF207 source=4c9479e14b67c6cfd61cb63761b41a3e92a8158a5372d72d85735cb11b1e5bbd bytes=3984588
+    regression_test.go:80: DF211 source=21fd023dca7bedfcf14c4d67c4f8475aae92e1b08ae642faece186a1d232a20d bytes=3984588
+    regression_test.go:186: packed=false initialTriple residentCharge=41523608 heapAllocDelta=33555616 heapInuseDelta=33570816 rssDelta=-2572288
+    regression_test.go:189: prefix=3984588 packed=false hits=0 misses=18 peakCharge=41523608 build=997.290205ms match=470.947µs total=999.127759ms
+    regression_test.go:186: packed=true initialTriple residentCharge=49702500 heapAllocDelta=37748896 heapInuseDelta=37748736 rssDelta=-11833344
+    regression_test.go:189: prefix=3984588 packed=true hits=9 misses=9 peakCharge=49702500 build=1.567534564s match=2.994027ms total=1.574682205s
+=== RUN   TestBacklogCompactDense2460/8178892
+    regression_test.go:80: DF191 source=3709190bf45fe79e13a7ed192b7eb349af97b8f54da7f1a65ddf28311f1e68c2 bytes=8178892
+    regression_test.go:80: DF195 source=0f4991e203c5443dfe4bb0b06103bc6a9f3c66e86a41e0c037c68ea6ad88edca bytes=8178892
+    regression_test.go:80: DF199 source=92675a15b250e6c1a0262a97cecef38bbc6b7173759dcc8bd4135b0c4324fc61 bytes=8178892
+    regression_test.go:80: DF203 source=4dbcdac23b8fa34d59956ec559c7cad58900c6a799e1be443b31527f2a37a28c bytes=8178892
+    regression_test.go:80: DF207 source=468b4f9a58b424a85be0e7df5036d46e51958d2f0ddda4bb32635304ed69d758 bytes=8178892
+    regression_test.go:80: DF211 source=5c194a0982abf6647292825b7ad983c47aa1838187eaa849bc03ab1a65103c05 bytes=8178892
+    regression_test.go:186: packed=false initialTriple residentCharge=49912216 heapAllocDelta=33554952 heapInuseDelta=33554432 rssDelta=8978432
+    regression_test.go:189: prefix=8178892 packed=false hits=0 misses=18 peakCharge=49912216 build=1.079529789s match=341.29µs total=1.081098623s
+    regression_test.go:186: packed=true initialTriple residentCharge=41523608 heapAllocDelta=25165688 heapInuseDelta=25174016 rssDelta=-5963776
+    regression_test.go:189: prefix=8178892 packed=true hits=0 misses=18 peakCharge=41523608 build=2.106875279s match=1.662376ms total=2.112163842s
+--- PASS: TestBacklogCompactDense2460 (6.18s)
+    --- PASS: TestBacklogCompactDense2460/3984588 (2.78s)
+    --- PASS: TestBacklogCompactDense2460/8178892 (3.39s)
+PASS
