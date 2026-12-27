@@ -1,0 +1,3 @@
+# Full native stock offline repack provider accounting for raw carry
+
+Same genuine physical old cold packs and exact original native root fixture as corrected 2055, now isolate actual complete offline repack for both contiguous and spread survivor geometries, 6 and 48KiB records. Count actual owned local signed provider GET and response bytes only during repack, verify exact known rooted replacement IDs, reoffload/recall original survivor bytes and native full deep proof. This is the stock baseline for 2063, not a repeated staged reference or default. Keep actual normal bounds and no network throughput claim.
