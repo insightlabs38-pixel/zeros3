@@ -1,0 +1,1 @@
+Initial native all gates0 but stock oracle helper accidentally shared candidate implementation; preserved initial tests/receipts. Corrected oracle duplicate of the exact earlier accepted helper failed compile because encoding/binary import missing. Added only that import; native patch and regression assertions unchanged. Retry2 against exact dependency2221.

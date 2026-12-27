@@ -1,0 +1,1 @@
+Initial test-only compile failed for unused path import. Removed only import; original source and failure preserved, no assertions changed. Re-run exact DF227 reference before drawing performance or correctness conclusions.

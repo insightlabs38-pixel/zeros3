@@ -1,0 +1,37 @@
+=== RUN   TestBacklogNativeSplitConsumerShardLoad2249
+=== RUN   TestBacklogNativeSplitConsumerShardLoad2249/duplicate
+    regression_test.go:165: actual duplicate arm=0 rep=0 calls=510 state_calls=255 id_calls=255 shard_bytes=3488362 dirty=0 add=0 peak_extra=16050992 alloc=25956232 wall=203.13669ms
+    regression_test.go:165: actual duplicate arm=1 rep=0 calls=255 state_calls=0 id_calls=255 shard_bytes=378613 dirty=0 add=0 peak_extra=8458296 alloc=8458296 wall=72.525178ms
+    regression_test.go:165: actual duplicate arm=1 rep=1 calls=255 state_calls=0 id_calls=255 shard_bytes=378613 dirty=0 add=0 peak_extra=8449920 alloc=8449920 wall=61.247795ms
+    regression_test.go:165: actual duplicate arm=0 rep=1 calls=510 state_calls=255 id_calls=255 shard_bytes=3488362 dirty=0 add=0 peak_extra=21165152 alloc=28941576 wall=1.428048522s
+    regression_test.go:165: actual duplicate arm=0 rep=2 calls=510 state_calls=255 id_calls=255 shard_bytes=3488362 dirty=0 add=0 peak_extra=16096184 alloc=25315824 wall=173.074495ms
+    regression_test.go:165: actual duplicate arm=1 rep=2 calls=255 state_calls=0 id_calls=255 shard_bytes=378613 dirty=0 add=0 peak_extra=8448416 alloc=8448416 wall=78.328063ms
+=== RUN   TestBacklogNativeSplitConsumerShardLoad2249/narrow
+    regression_test.go:165: actual narrow arm=0 rep=0 calls=512 state_calls=256 id_calls=256 shard_bytes=3504342 dirty=4 add=256 peak_extra=16530760 alloc=26906392 wall=246.934872ms
+    regression_test.go:165: actual narrow arm=1 rep=0 calls=260 state_calls=4 id_calls=256 shard_bytes=424955 dirty=4 add=256 peak_extra=9606712 alloc=9606712 wall=107.714166ms
+    regression_test.go:165: actual narrow arm=1 rep=1 calls=260 state_calls=4 id_calls=256 shard_bytes=424955 dirty=4 add=256 peak_extra=9602760 alloc=9602760 wall=78.004681ms
+    regression_test.go:165: actual narrow arm=0 rep=1 calls=512 state_calls=256 id_calls=256 shard_bytes=3504342 dirty=4 add=256 peak_extra=16583296 alloc=26923168 wall=271.093848ms
+    regression_test.go:165: actual narrow arm=0 rep=2 calls=512 state_calls=256 id_calls=256 shard_bytes=3504342 dirty=4 add=256 peak_extra=19187400 alloc=26298272 wall=353.311869ms
+    regression_test.go:165: actual narrow arm=1 rep=2 calls=260 state_calls=4 id_calls=256 shard_bytes=424955 dirty=4 add=256 peak_extra=9605304 alloc=9605304 wall=105.771668ms
+=== RUN   TestBacklogNativeSplitConsumerShardLoad2249/mixed
+    regression_test.go:165: actual mixed arm=0 rep=0 calls=512 state_calls=256 id_calls=256 shard_bytes=3504342 dirty=0 add=254 peak_extra=19729192 alloc=26430832 wall=1.867788635s
+    regression_test.go:165: actual mixed arm=1 rep=0 calls=272 state_calls=16 id_calls=256 shard_bytes=574041 dirty=0 add=254 peak_extra=9964712 alloc=9964712 wall=115.250584ms
+    regression_test.go:165: actual mixed arm=1 rep=1 calls=272 state_calls=16 id_calls=256 shard_bytes=574041 dirty=0 add=254 peak_extra=9962648 alloc=9962648 wall=111.528741ms
+    regression_test.go:165: actual mixed arm=0 rep=1 calls=512 state_calls=256 id_calls=256 shard_bytes=3504342 dirty=0 add=254 peak_extra=19223040 alloc=26694440 wall=317.852664ms
+    regression_test.go:165: actual mixed arm=0 rep=2 calls=512 state_calls=256 id_calls=256 shard_bytes=3504342 dirty=0 add=254 peak_extra=19880192 alloc=25847680 wall=256.426231ms
+    regression_test.go:165: actual mixed arm=1 rep=2 calls=272 state_calls=16 id_calls=256 shard_bytes=574041 dirty=0 add=254 peak_extra=9963928 alloc=9963928 wall=155.61876ms
+=== RUN   TestBacklogNativeSplitConsumerShardLoad2249/noid-narrow
+    regression_test.go:165: actual noid-narrow arm=0 rep=0 calls=8 state_calls=4 id_calls=4 shard_bytes=44955 dirty=4 add=0 peak_extra=1006176 alloc=1006176 wall=13.328279ms
+    regression_test.go:165: actual noid-narrow arm=1 rep=0 calls=4 state_calls=4 id_calls=0 shard_bytes=44955 dirty=4 add=0 peak_extra=943264 alloc=943264 wall=9.412526ms
+    regression_test.go:165: actual noid-narrow arm=1 rep=1 calls=4 state_calls=4 id_calls=0 shard_bytes=44955 dirty=4 add=0 peak_extra=946176 alloc=946176 wall=8.457424ms
+    regression_test.go:165: actual noid-narrow arm=0 rep=1 calls=8 state_calls=4 id_calls=4 shard_bytes=44955 dirty=4 add=0 peak_extra=1002208 alloc=1002208 wall=8.14453ms
+    regression_test.go:165: actual noid-narrow arm=0 rep=2 calls=8 state_calls=4 id_calls=4 shard_bytes=44955 dirty=4 add=0 peak_extra=1004176 alloc=1004176 wall=11.398996ms
+    regression_test.go:165: actual noid-narrow arm=1 rep=2 calls=4 state_calls=4 id_calls=0 shard_bytes=44955 dirty=4 add=0 peak_extra=942000 alloc=942000 wall=8.964579ms
+=== NAME  TestBacklogNativeSplitConsumerShardLoad2249
+    regression_test.go:216: consume: "changes:feed2249/" is not changes:s3://[BUCKET[/PREFIX]]
+--- FAIL: TestBacklogNativeSplitConsumerShardLoad2249 (8.48s)
+    --- PASS: TestBacklogNativeSplitConsumerShardLoad2249/duplicate (2.05s)
+    --- PASS: TestBacklogNativeSplitConsumerShardLoad2249/narrow (1.23s)
+    --- PASS: TestBacklogNativeSplitConsumerShardLoad2249/mixed (2.88s)
+    --- PASS: TestBacklogNativeSplitConsumerShardLoad2249/noid-narrow (0.12s)
+FAIL
