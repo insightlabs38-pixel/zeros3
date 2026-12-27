@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeAtompack2338
+    regression_test.go:70: file=ase-exact-none.atp format=3 codec=0 group=0 records=307 allocated=131072 pack_bytes=37732 stored_payload=37380
+    regression_test.go:90: file=ase-exact-none.atp group=0 merge_gap=0 rows=160 requests=160 selected_bytes=73988 returned_bytes=73988 heat_delta_including_metadata=74667 run_readats=6 wall=22.660278ms
+    regression_test.go:90: file=ase-exact-none.atp group=0 merge_gap=1024 rows=160 requests=122 selected_bytes=73988 returned_bytes=88152 heat_delta_including_metadata=74667 run_readats=6 wall=17.03116ms
+    regression_test.go:70: file=ase-exact-none.atp format=3 codec=0 group=16 records=307 allocated=135168 pack_bytes=41736 stored_payload=39820
+    regression_test.go:90: file=ase-exact-none.atp group=16 merge_gap=0 rows=160 requests=160 selected_bytes=73988 returned_bytes=73988 heat_delta_including_metadata=2397 run_readats=30 wall=431.463086ms
+    regression_test.go:90: file=ase-exact-none.atp group=16 merge_gap=1024 rows=160 requests=122 selected_bytes=73988 returned_bytes=88152 heat_delta_including_metadata=2289 run_readats=30 wall=701.535846ms
+    regression_test.go:70: file=ase-exact-zstd.atp format=3 codec=2 group=0 records=307 allocated=131072 pack_bytes=40762 stored_payload=40478
+    regression_test.go:90: file=ase-exact-zstd.atp group=0 merge_gap=0 rows=160 requests=160 selected_bytes=51785 returned_bytes=51785 heat_delta_including_metadata=80867 run_readats=4 wall=140.384678ms
+    regression_test.go:90: file=ase-exact-zstd.atp group=0 merge_gap=1024 rows=160 requests=110 selected_bytes=51785 returned_bytes=72464 heat_delta_including_metadata=80867 run_readats=4 wall=158.231786ms
+    regression_test.go:70: file=ase-exact-zstd.atp format=3 codec=2 group=16 records=307 allocated=135168 pack_bytes=42870 stored_payload=41498
+    regression_test.go:90: file=ase-exact-zstd.atp group=16 merge_gap=0 rows=160 requests=160 selected_bytes=51785 returned_bytes=51785 heat_delta_including_metadata=2097 run_readats=22 wall=156.747498ms
+    regression_test.go:90: file=ase-exact-zstd.atp group=16 merge_gap=1024 rows=160 requests=110 selected_bytes=51785 returned_bytes=72464 heat_delta_including_metadata=2097 run_readats=22 wall=134.106315ms
+    regression_test.go:70: file=catalysis-demo.atp format=2 codec=2 group=0 records=845 allocated=454656 pack_bytes=362193 stored_payload=361365
+    regression_test.go:90: file=catalysis-demo.atp group=0 merge_gap=0 rows=160 requests=160 selected_bytes=115864 returned_bytes=115864 heat_delta_including_metadata=749667 run_readats=19 wall=1.332398408s
+    regression_test.go:90: file=catalysis-demo.atp group=0 merge_gap=1024 rows=160 requests=143 selected_bytes=115864 returned_bytes=122377 heat_delta_including_metadata=749667 run_readats=19 wall=230.449342ms
+    regression_test.go:70: file=catalysis-demo.atp format=2 codec=2 group=16 records=845 allocated=458752 pack_bytes=365475 stored_payload=360023
+    regression_test.go:90: file=catalysis-demo.atp group=16 merge_gap=0 rows=160 requests=160 selected_bytes=115864 returned_bytes=115864 heat_delta_including_metadata=33629 run_readats=101 wall=263.688504ms
+    regression_test.go:90: file=catalysis-demo.atp group=16 merge_gap=1024 rows=160 requests=143 selected_bytes=115864 returned_bytes=122377 heat_delta_including_metadata=25913 run_readats=99 wall=229.267752ms
+    regression_test.go:70: file=groups.atp format=2 codec=2 group=0 records=6 allocated=94208 pack_bytes=1308 stored_payload=1092
+    regression_test.go:90: file=groups.atp group=0 merge_gap=0 rows=48 requests=48 selected_bytes=5224 returned_bytes=5224 heat_delta_including_metadata=2131 run_readats=2 wall=70.138031ms
+    regression_test.go:90: file=groups.atp group=0 merge_gap=1024 rows=48 requests=8 selected_bytes=5224 returned_bytes=5224 heat_delta_including_metadata=2131 run_readats=2 wall=48.533048ms
+    regression_test.go:70: file=groups.atp format=2 codec=2 group=16 records=6 allocated=94208 pack_bytes=2681 stored_payload=2261
+    regression_test.go:90: file=groups.atp group=16 merge_gap=0 rows=48 requests=48 selected_bytes=5224 returned_bytes=5224 heat_delta_including_metadata=2148 run_readats=3 wall=78.519082ms
+    regression_test.go:90: file=groups.atp group=16 merge_gap=1024 rows=48 requests=8 selected_bytes=5224 returned_bytes=5224 heat_delta_including_metadata=2148 run_readats=3 wall=44.972921ms
+--- PASS: TestBacklogNativeAtompack2338 (8.76s)
+PASS

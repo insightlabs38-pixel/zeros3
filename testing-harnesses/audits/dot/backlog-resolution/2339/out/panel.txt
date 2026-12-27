@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeCompiledPacedCache2339
+    regression_test.go:49: pass=0 hits=0 fresh=1 deferred=8 work=262144 raw_written=1940 cache_alloc=4096 cache_files=1 wall=32.26435ms
+    regression_test.go:49: pass=1 hits=1 fresh=1 deferred=7 work=97213 raw_written=63277 cache_alloc=53248 cache_files=2 wall=18.515725ms
+    regression_test.go:49: pass=2 hits=2 fresh=1 deferred=6 work=97213 raw_written=63280 cache_alloc=102400 cache_files=3 wall=29.979996ms
+    regression_test.go:49: pass=3 hits=3 fresh=1 deferred=5 work=262144 raw_written=1843 cache_alloc=106496 cache_files=4 wall=136.304561ms
+    regression_test.go:49: pass=4 hits=4 fresh=1 deferred=4 work=90685 raw_written=58586 cache_alloc=167936 cache_files=5 wall=246.398193ms
+    regression_test.go:49: pass=5 hits=5 fresh=1 deferred=3 work=90685 raw_written=58590 cache_alloc=229376 cache_files=6 wall=496.261877ms
+    regression_test.go:49: pass=6 hits=6 fresh=1 deferred=2 work=262144 raw_written=1922 cache_alloc=233472 cache_files=7 wall=61.729314ms
+    regression_test.go:49: pass=7 hits=7 fresh=1 deferred=1 work=86235 raw_written=55273 cache_alloc=278528 cache_files=8 wall=32.916665ms
+    regression_test.go:49: pass=8 hits=8 fresh=1 deferred=0 work=86235 raw_written=55274 cache_alloc=323584 cache_files=9 wall=33.230635ms
+    regression_test.go:49: pass=9 hits=9 fresh=0 deferred=0 work=0 raw_written=0 cache_alloc=323584 cache_files=9 wall=13.39813ms
+--- PASS: TestBacklogNativeCompiledPacedCache2339 (2.13s)
+PASS
