@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -152213,6 +152213,13 @@
+ 		return (pol.Bucket == "" || bucket == pol.Bucket) && strings.HasPrefix(key, pol.Prefix)
+ 	}
+ 	var outside []liveMan
++    // A simple bucket/prefix scope cannot nominate or pick sibling scopes.
++    // Still read and verify each complete manifest, retaining only the fields
++    // used later by external ownership accounting in this one graph build.
++    compactOutside := scoped && len(pol.scopes)==0
++    type outsideOwner struct { sha [32]byte; chunks []chunkRef }
++    var outsideOwners []outsideOwner
++
+ 	newestT := map[string]time.Time{}
+ 	latest := map[string]int32{}
+ 	versions := map[string]map[int32]bool{}
+@@ -152240,6 +152247,10 @@
+ 			return nil
+ 		}
+ 		if scoped && !inScope(lm.bucket, lm.key) && !named[lm.man.ManifestUUID] {
++            if compactOutside {
++                outsideOwners=append(outsideOwners,outsideOwner{sha,lm.man.Chunks})
++                return nil
++            }
+ 			if !siblings.add(lm) {
+ 				outside = append(outside, lm)
+ 			}
+@@ -152383,25 +152394,34 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for _, lm := range outside {
+-		man := lm.man
+-		sha, _ := decodeHexSHA256(man.ObjectSHA256)
+-		if i, ok := g.idx[sha]; ok {
+-			// DF192: a base another family's key names is stored whatever this slice selects. Taken for a pure intermediate, its bytes were
+-			// charged to the slice's delta on it, and a slice of the delta's own family put that content back into chunks.
+-			g.nodes[i].live = true
+-			continue
+-		}
+-		if r := recs[sha]; r != nil {
+-			chunks, err := s.authRecordChunks(r)
+-			if err != nil {
+-				return nil, err
+-			}
+-			g.extRefs(chunks)
+-		} else {
+-			g.extRefs(man.Chunks)
+-		}
+-	}
++    accountOutside := func(sha [32]byte, direct []chunkRef) error {
++        if i, ok := g.idx[sha]; ok {
++            // A base another family's key names is stored regardless of this slice.
++            g.nodes[i].live = true
++            return nil
++        }
++        if r := recs[sha]; r != nil {
++            chunks, err := s.authRecordChunks(r)
++            if err != nil { return err }
++            g.extRefs(chunks)
++        } else {
++            g.extRefs(direct)
++        }
++        return nil
++    }
++    // Explicit scopes keep the incumbent full outside witness; compact
++    // bucket/prefix scopes use identical verified SHA/chunk vectors in order.
++    if compactOutside {
++        for _, o := range outsideOwners {
++            if err := accountOutside(o.sha, o.chunks); err != nil { return nil, err }
++        }
++    } else {
++        for _, lm := range outside {
++            sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
++            if err := accountOutside(sha, lm.man.Chunks); err != nil { return nil, err }
++        }
++    }
++
+ 	return g, nil
+ }
+ 
+@@ -157599,7 +157619,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d02d007462060d7b42474a35af1bd3ac5eb39f2c5d214cfe9bc0aff28890ca2c"
++const rgProducerSource = "6eed7e3951156065de92097620522bd68a3c6c8e0eb078469c7bec1f3fcef911"
+ 
+ // END rgProducerSource
+ 

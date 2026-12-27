@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeScopedMetadata2323
+    regression_test.go:44: actual_outside=128 explicit_scope=false arm=0 rep=0 nodes=12 options=13 components=24 alloc=9161656 sampled_peak_delta=9147040 wall=77.781561ms
+    regression_test.go:44: actual_outside=128 explicit_scope=false arm=1 rep=0 nodes=12 options=13 components=24 alloc=2865952 sampled_peak_delta=1327832 wall=10.060645ms
+    regression_test.go:44: actual_outside=128 explicit_scope=false arm=1 rep=1 nodes=12 options=13 components=24 alloc=2864928 sampled_peak_delta=1421792 wall=14.820606ms
+    regression_test.go:44: actual_outside=128 explicit_scope=false arm=0 rep=1 nodes=12 options=13 components=24 alloc=2919592 sampled_peak_delta=1312032 wall=9.921954ms
+    regression_test.go:44: actual_outside=128 explicit_scope=true arm=0 rep=0 nodes=12 options=13 components=24 alloc=2919432 sampled_peak_delta=1943008 wall=11.719164ms
+    regression_test.go:44: actual_outside=128 explicit_scope=true arm=1 rep=0 nodes=12 options=13 components=24 alloc=2927648 sampled_peak_delta=1303816 wall=9.225993ms
+    regression_test.go:44: actual_outside=128 explicit_scope=true arm=1 rep=1 nodes=12 options=13 components=24 alloc=2920856 sampled_peak_delta=1383120 wall=10.363171ms
+    regression_test.go:44: actual_outside=128 explicit_scope=true arm=0 rep=1 nodes=12 options=13 components=24 alloc=2927872 sampled_peak_delta=1407088 wall=8.964243ms
+    regression_test.go:44: actual_outside=1024 explicit_scope=false arm=0 rep=0 nodes=12 options=13 components=24 alloc=10483648 sampled_peak_delta=9355352 wall=107.548672ms
+    regression_test.go:44: actual_outside=1024 explicit_scope=false arm=1 rep=0 nodes=12 options=13 components=24 alloc=5958328 sampled_peak_delta=4641664 wall=18.667712ms
+    regression_test.go:44: actual_outside=1024 explicit_scope=false arm=1 rep=1 nodes=12 options=13 components=24 alloc=5958344 sampled_peak_delta=4325736 wall=14.221868ms
+    regression_test.go:44: actual_outside=1024 explicit_scope=false arm=0 rep=1 nodes=12 options=13 components=24 alloc=7086032 sampled_peak_delta=5359648 wall=14.480429ms
+--- PASS: TestBacklogNativeScopedMetadata2323 (2.82s)
+PASS
