@@ -1,0 +1,23 @@
+=== RUN   TestBacklogActualJointFamilyCap2341
+    regression_test.go:17: actual revision DF191 source_sha=e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c
+    regression_test.go:17: actual revision DF195 source_sha=f7466c89c389f192ff67bb62cf334346ce6c00136f4c90cd0e41dc5b2f5fb04c
+    regression_test.go:17: actual revision DF199 source_sha=204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc
+    regression_test.go:17: actual revision DF203 source_sha=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124
+    regression_test.go:17: actual revision DF207 source_sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3
+    regression_test.go:17: actual revision DF211 source_sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd
+    regression_test.go:17: actual revision DF215 source_sha=6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7
+    regression_test.go:17: actual revision DF219 source_sha=f8b8e0af53b5e770a3e36fe67455d721fe5b37a4791f91b03f738bf3cfb62890
+    regression_test.go:17: actual revision DF223 source_sha=c4969c134c4d26c73f6dc06187daee2d0f1e64e7d3f632db636aa2dba31c9a84
+    regression_test.go:17: actual revision DF227 source_sha=20b29ccd86c029b8afe8df5e6f065527837c6cc27107ceddaffd0939148b4253
+    regression_test.go:17: actual revision DF231 source_sha=83eb56a44ba0ebf9c3165ef94bf6343ba788b9ed236b9f558603864714831a2d
+    regression_test.go:28: actual histories=66 nodes=53 opts=377 partitions=1 largest=53 joint_groups=20 prefix_generation=1.948631391s
+    regression_test.go:36: nominal_per_partition_cap=65536 actual_total_evals=49311 objective=2662165.818000 retained=555613 selected_joint=0 wall=71.009155ms
+    regression_test.go:36: nominal_per_partition_cap=64 actual_total_evals=1148 objective=2961486.878000 retained=723271 selected_joint=4 wall=1.620517ms
+    regression_test.go:36: nominal_per_partition_cap=256 actual_total_evals=1618 objective=2939716.106000 retained=723271 selected_joint=4 wall=2.595659ms
+    regression_test.go:36: nominal_per_partition_cap=1024 actual_total_evals=3719 objective=2755255.804250 retained=555649 selected_joint=4 wall=4.359423ms
+    regression_test.go:36: nominal_per_partition_cap=4096 actual_total_evals=12064 objective=2662165.818000 retained=555613 selected_joint=0 wall=19.332049ms
+    regression_test.go:36: nominal_per_partition_cap=16384 actual_total_evals=31587 objective=2662165.818000 retained=555613 selected_joint=0 wall=48.631807ms
+    regression_test.go:36: nominal_per_partition_cap=32768 actual_total_evals=49311 objective=2662165.818000 retained=555613 selected_joint=0 wall=66.684513ms
+    regression_test.go:36: nominal_per_partition_cap=65536 actual_total_evals=49311 objective=2662165.818000 retained=555613 selected_joint=0 wall=59.749837ms
+--- PASS: TestBacklogActualJointFamilyCap2341 (9.36s)
+PASS

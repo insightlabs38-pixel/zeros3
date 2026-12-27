@@ -1,0 +1,15 @@
+=== RUN   TestBacklogActualStagePrefix2342
+    regression_test.go:48: skew=false arm=0 rep=0 records=275 output=4675868 wall=159.383755ms first_append=34.446747ms foreground_p95=34.419044ms
+    regression_test.go:48: skew=false arm=1 rep=0 records=275 output=4675868 wall=180.757297ms first_append=7.532316ms foreground_p95=30.676142ms
+    regression_test.go:48: skew=false arm=1 rep=1 records=275 output=4675868 wall=167.328364ms first_append=6.189819ms foreground_p95=25.044491ms
+    regression_test.go:48: skew=false arm=0 rep=1 records=275 output=4675868 wall=701.688576ms first_append=33.592101ms foreground_p95=194.502269ms
+    regression_test.go:48: skew=false arm=0 rep=2 records=275 output=4675868 wall=213.913729ms first_append=58.895349ms foreground_p95=58.315754ms
+    regression_test.go:48: skew=false arm=1 rep=2 records=275 output=4675868 wall=253.152132ms first_append=19.686604ms foreground_p95=51.069233ms
+    regression_test.go:48: skew=true arm=0 rep=0 records=252 output=3293916 wall=217.361786ms first_append=59.013978ms foreground_p95=62.299485ms
+    regression_test.go:48: skew=true arm=1 rep=0 records=252 output=3293916 wall=140.393567ms first_append=19.10455ms foreground_p95=30.270265ms
+    regression_test.go:48: skew=true arm=1 rep=1 records=252 output=3293916 wall=110.346393ms first_append=4.644489ms foreground_p95=22.386231ms
+    regression_test.go:48: skew=true arm=0 rep=1 records=252 output=3293916 wall=101.675638ms first_append=22.500234ms foreground_p95=25.599133ms
+    regression_test.go:48: skew=true arm=0 rep=2 records=252 output=3293916 wall=150.654643ms first_append=33.731406ms foreground_p95=40.128098ms
+    regression_test.go:48: skew=true arm=1 rep=2 records=252 output=3293916 wall=125.890061ms first_append=4.312854ms foreground_p95=35.421901ms
+--- PASS: TestBacklogActualStagePrefix2342 (7.11s)
+PASS

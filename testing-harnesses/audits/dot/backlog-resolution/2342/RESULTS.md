@@ -1,0 +1,5 @@
+# Actual ordered prefix stage reference: passed, held default
+
+All three paired uniform/skew native runs use 192 owned source/ELF members; 275/252 exact staged records, 4,675,868/3,293,916 byte-identical complete output files and ordinary full pack verification. 16 signed concurrent foreground 4 KiB responses exact per arm. Two bounded work windows, released in exact original record order, no production code change.
+
+Uniform stock→prefix median first record34.45→7.53ms; median complete213.91→180.76ms and foreground p95 58.32→30.68ms, but single-pair total varied (one stock outlier701.69ms). Skew stock→prefix first33.73→4.64ms, complete150.65→125.89ms, foreground p95 40.13→30.27ms. Stronger first-output signal than general throughput. The original pause callback lane delegates stock; no qualification of paused/resumed native maintenance or scheduling under process cuts. Before any default, test bounded error/skip/cancellation and actual pause/resume checkpoint semantics, against longer concurrent workload; do not conflate earlier first append of a private file with durable pack publication.
