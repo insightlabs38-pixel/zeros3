@@ -1,0 +1,21 @@
+=== RUN   TestBacklogActualReadCostMap2321
+    regression_test.go:68: actual_objects=64 rows=418 scale=-1 rep=0 raw=14632 compressed=9928 allocated_frame=12288 probe=791ns compression=289.677µs
+    regression_test.go:68: actual_objects=64 rows=418 scale=-1 rep=1 raw=14632 compressed=9928 allocated_frame=12288 probe=791ns compression=196.396µs
+    regression_test.go:68: actual_objects=64 rows=418 scale=-1 rep=2 raw=14632 compressed=9928 allocated_frame=12288 probe=791ns compression=156.777µs
+    regression_test.go:68: actual_objects=64 rows=418 scale=0 rep=0 raw=14268 compressed=10948 allocated_frame=12288 probe=89.355µs compression=192.27µs
+    regression_test.go:68: actual_objects=64 rows=418 scale=0 rep=1 raw=14268 compressed=10948 allocated_frame=12288 probe=89.355µs compression=174.814µs
+    regression_test.go:68: actual_objects=64 rows=418 scale=0 rep=2 raw=14268 compressed=10948 allocated_frame=12288 probe=89.355µs compression=191.68µs
+    regression_test.go:63: actual_objects=64 rows=418 scale=1 eligible=false probe=13.971µs
+    regression_test.go:63: actual_objects=64 rows=418 scale=1000 eligible=false probe=9.654µs
+    regression_test.go:63: actual_objects=64 rows=418 scale=1000000 eligible=false probe=9.825µs
+    regression_test.go:68: actual_objects=192 rows=1214 scale=-1 rep=0 raw=42492 compressed=26969 allocated_frame=28672 probe=290ns compression=499.264µs
+    regression_test.go:68: actual_objects=192 rows=1214 scale=-1 rep=1 raw=42492 compressed=26969 allocated_frame=28672 probe=290ns compression=274.215µs
+    regression_test.go:68: actual_objects=192 rows=1214 scale=-1 rep=2 raw=42492 compressed=26969 allocated_frame=28672 probe=290ns compression=314.035µs
+    regression_test.go:68: actual_objects=192 rows=1214 scale=0 rep=0 raw=41431 compressed=32140 allocated_frame=32768 probe=404.901µs compression=554.868µs
+    regression_test.go:68: actual_objects=192 rows=1214 scale=0 rep=1 raw=41431 compressed=32140 allocated_frame=32768 probe=404.901µs compression=296.087µs
+    regression_test.go:68: actual_objects=192 rows=1214 scale=0 rep=2 raw=41431 compressed=32140 allocated_frame=32768 probe=404.901µs compression=239.892µs
+    regression_test.go:63: actual_objects=192 rows=1214 scale=1 eligible=false probe=27.852µs
+    regression_test.go:63: actual_objects=192 rows=1214 scale=1000 eligible=false probe=25.008µs
+    regression_test.go:63: actual_objects=192 rows=1214 scale=1000000 eligible=false probe=22.403µs
+--- PASS: TestBacklogActualReadCostMap2321 (4.55s)
+PASS
