@@ -1,0 +1,190 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134451,8 +134451,15 @@
+ 	literal []byte
+ }
+ 
++type gitLayoutBudget struct{ limit, end, cost int64 }
++
++var gitSpanCapacityBytes = int64(reflect.TypeOf(gitPhysicalReadSpan{}).Size())
++
+ func gitPhysicalRangePlan(c *repCall, off, n int64) ([]gitPhysicalReadSpan, bool, error) {
+-	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
++	return gitPhysicalRangePlanBound(c, off, n, nil)
++}
++func gitPhysicalRangePlanBound(c *repCall, off, n int64, all *gitLayoutBudget) ([]gitPhysicalReadSpan, bool, error) {
++	if all == nil && (off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off) {
+ 		return nil, false, nil
+ 	}
+ 	meta, pieces, err := gitTable(c)
+@@ -134480,6 +134487,10 @@
+ 	}
+ 	// The original whole decoder computes the trailer over every byte.
+ 	// Do not generate it from a partial read.
++	if all != nil {
++		off, n = 0, end
++		all.end = end
++	}
+ 	if off > end || n > end-off {
+ 		return nil, false, nil
+ 	}
+@@ -134491,12 +134502,30 @@
+ 		sizes[pc.sha] = pc.size
+ 	}
+ 	var spans []gitPhysicalReadSpan
++	if all != nil {
++		// One fixed header, at most one entry header per object, and
++		// one physical descriptor per declared stream piece. The table
++		// is already bounded by gitTable; avoid growing retained geometry
++		// when its request cache cannot afford even this upper bound.
++		maxSpans := 1 + int(count) + len(pieces)
++		spanCost := int64(maxSpans) * gitSpanCapacityBytes
++		// Each generated entry header fits within the local 48-byte
++		// scratch below; conservatively allow 64 bytes of literal capacity.
++		if spanCost+16+int64(count)*64 > all.limit {
++			return nil, false, nil
++		}
++		spans = make([]gitPhysicalReadSpan, 0, maxSpans)
++		all.cost = spanCost
++	}
+ 	add := func(pos, sz int64, id [32]byte, literal []byte) {
+ 		if sz <= 0 || pos >= off+n || pos+sz <= off {
+ 			return
+ 		}
+ 		if literal != nil {
+ 			literal = append([]byte(nil), literal...)
++			if all != nil {
++				all.cost += int64(cap(literal))
++			}
+ 		}
+ 		spans = append(spans, gitPhysicalReadSpan{pos, sz, id, literal})
+ 	}
+@@ -134573,6 +134602,9 @@
+ 	if pi != len(pieces) || m.pos != len(m.b) || pos != end {
+ 		return nil, false, repGTcorrupt("complete pre-checksum geometry")
+ 	}
++	if all != nil && all.cost > all.limit {
++		return nil, false, nil
++	}
+ 	return spans, true, nil
+ }
+ 
+@@ -138310,12 +138342,13 @@
+ 	fetched int64
+ 	// pieces is a request-local FIFO of verified chunks shared by every body of
+ 	// the closure (a base chunk is often read through several dependents).
+-	pmu        sync.Mutex // guards pieces, pieceLRU, pieceBytes and fetched
+-	pieces     map[[32]byte][]byte
+-	pieceLRU   list.List // of [32]byte, least recently used first (P8: a FIFO re-inflated roaming bases)
+-	pieceAt    map[[32]byte]*list.Element
+-	pieceBytes int64
+-	pieceCap   int64
++	pmu            sync.Mutex // guards pieces, pieceLRU, pieceBytes and fetched
++	pieces         map[[32]byte][]byte
++	pieceLRU       list.List // of [32]byte, least recently used first (P8: a FIFO re-inflated roaming bases)
++	pieceAt        map[[32]byte]*list.Element
++	pieceBytes     int64
++	pieceCap       int64
++	gitLayoutBytes int64 // optional request-owned Git geometry class, guarded by pmu
+ 	// sparse lets a ranged read of at most authSpanReadMax bytes read only the blocks of restartable
+ 	// pieces it needs; spans holds them (same budget as pieces). Longer reads decode pieces whole.
+ 	sparse          bool
+@@ -139229,6 +139262,11 @@
+ 	noSeek bool
+ 	depth  int
+ 
++	gitMu             sync.Mutex // protects lazy request-owned physical geometry
++	gitSeen, gitTried bool
++	gitLayout         []gitPhysicalReadSpan
++	gitLayoutEnd      int64
++
+ 	isSource atomic.Int32 // source(): 0 not asked, 1 yes, 2 no; windows of a delta read a base concurrently
+ }
+ 
+@@ -139374,6 +139412,67 @@
+ }
+ 
+ // readSeek reads p at off through the representation's seek index; ok is false when it has none.
++// buildGitLayout reserves only the existing per-request geometry class
++// capacity. A refused optional cache never refuses a read. Reservation
++// prevents simultaneous body initializations oversubscribing this class.
++func (b *authRepBody) buildGitLayout(call *repCall) ([]gitPhysicalReadSpan, int64, error) {
++	c := b.c
++	c.pmu.Lock()
++	available := c.pieceCap - c.gitLayoutBytes
++	if available > 0 {
++		c.gitLayoutBytes += available
++	}
++	c.pmu.Unlock()
++	if available <= 0 {
++		return nil, 0, nil
++	}
++	req := &gitLayoutBudget{limit: available}
++	kept := int64(0)
++	defer func() { c.pmu.Lock(); c.gitLayoutBytes -= available; c.gitLayoutBytes += kept; c.pmu.Unlock() }()
++	spans, ok, err := gitPhysicalRangePlanBound(call, 0, 0, req)
++	if err != nil || !ok {
++		return nil, 0, err
++	}
++	kept = req.cost
++	return spans, req.end, nil
++}
++
++// gitSparseRange reuses verified geometry only after a second read of this
++// same immutable body. All selected physical chunks still use getExact.
++func (b *authRepBody) gitSparseRange(call *repCall, off, want int64, w io.Writer) (bool, error) {
++	b.gitMu.Lock()
++	// A trailer intersection falls back to whole proof. The conservative
++	// maximum trailer width here only avoids an unnecessary layout build.
++	if b.gitSeen && !b.gitTried && want > 0 && off+want <= b.rec.Size-32 {
++		b.gitTried = true
++		layout, end, err := b.buildGitLayout(call)
++		if err != nil {
++			b.gitMu.Unlock()
++			return true, err
++		}
++		b.gitLayout, b.gitLayoutEnd = layout, end
++	}
++	b.gitSeen = true
++	layout, end := b.gitLayout, b.gitLayoutEnd
++	b.gitMu.Unlock()
++	if layout != nil && off <= end && want <= end-off {
++		first := sort.Search(len(layout), func(i int) bool { return layout[i].off+layout[i].n > off })
++		last := sort.Search(len(layout), func(i int) bool { return layout[i].off >= off+want })
++		if first > last {
++			return true, repGTcorrupt("cached physical range order")
++		}
++		return true, gitPhysicalReadRange(call, layout[first:last], off, want, w)
++	}
++	read, err := repRangeCached(call, off, want)
++	if err != nil {
++		return true, err
++	}
++	if read == nil {
++		return false, nil
++	}
++	return true, read(w)
++}
++
+ func (b *authRepBody) readSeek(p []byte, off int64) (n int, ok bool, err error) {
+ 	if off >= b.rec.Size {
+ 		return 0, true, io.EOF
+@@ -139410,6 +139509,18 @@
+ 		if err != nil {
+ 			return 0, true, err
+ 		}
++	case repKindGit:
++		if !b.c.sparse {
++			b.noSeek = true
++			return 0, false, nil
++		}
++		ok, err := b.gitSparseRange(call, off, want, repAppendWriter{&buf})
++		if err != nil {
++			return 0, true, err
++		}
++		if !ok {
++			return 0, false, nil
++		}
+ 	case repKindModel:
+ 		// DF110 (F32 M2c): a model base serves the sparse requests of a served range read; a whole or long read
+ 		// reaches the base window by window and reconstructs it once instead.
