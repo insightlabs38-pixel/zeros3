@@ -1,0 +1,37 @@
+=== RUN   TestBacklogNativeMigrationGroupPrice2466
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/0
+    regression_test.go:108: saving=0 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/0.1
+    regression_test.go:108: saving=0.1 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/0.9
+    regression_test.go:108: saving=0.9 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/1
+    regression_test.go:108: saving=1 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/1.1
+    regression_test.go:108: saving=1.1 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/-0.5
+    regression_test.go:108: saving=-0.5 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/-10
+    regression_test.go:108: saving=-10 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/-1e+100
+    regression_test.go:108: saving=-1e+100 actual group=codec members=4 cdc=2734461 added=954742 admitted=true abandoned=false arithmeticOracle=true jsonError=<nil>
+    regression_test.go:124: actual finite permissive migration published=4
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/1e+100
+    regression_test.go:108: saving=1e+100 actual group=codec members=4 cdc=2734461 added=954742 admitted=false abandoned=false arithmeticOracle=false jsonError=<nil>
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/NaN
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/+Inf
+=== RUN   TestBacklogNativeMigrationGroupPrice2466/-Inf
+--- PASS: TestBacklogNativeMigrationGroupPrice2466 (15.15s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/0 (2.25s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/0.1 (1.00s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/0.9 (1.78s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/1 (1.10s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/1.1 (1.67s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/-0.5 (1.02s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/-10 (1.41s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/-1e+100 (3.28s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/1e+100 (1.33s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/NaN (0.04s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/+Inf (0.03s)
+    --- PASS: TestBacklogNativeMigrationGroupPrice2466/-Inf (0.03s)
+PASS

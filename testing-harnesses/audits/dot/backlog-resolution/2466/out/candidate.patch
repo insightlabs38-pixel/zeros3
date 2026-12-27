@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146300,6 +146300,9 @@
+ 	if err := ctx.Err(); err != nil {
+ 		return AuthReport{}, err
+ 	}
++	if math.IsNaN(pol.MinSaving) || math.IsInf(pol.MinSaving, 0) {
++		return AuthReport{}, fmt.Errorf("authority: minimum saving must be finite")
++	}
+ 	if pol.SegmentKiB > 0 && (pol.SegmentKiB < 16 || pol.SegmentKiB > authMaxWindowKiB) {
+ 		return AuthReport{}, fmt.Errorf("authority: segment size must be between 16 and %d KiB", authMaxWindowKiB)
+ 	}
+@@ -146634,6 +146637,19 @@
+ 	return n
+ }
+ 
++// authRepSavingBound preserves the historical truncation in range and saturates
++// only when the comparison boundary cannot fit the integer-priced group bytes.
++func authRepSavingBound(n int64, saving float64) int64 {
++	v := float64(n) * (1 - saving)
++	if v >= float64(math.MaxInt64) {
++		return math.MaxInt64
++	}
++	if v <= float64(math.MinInt64) {
++		return math.MinInt64
++	}
++	return int64(v)
++}
++
+ // planRepGroupsUnion admits a kind's group by union accounting, constructing
+ // members progressively and abandoning the group as soon as its projected
+ // cost cannot beat the delta plan (or CDC) for the same members.
+@@ -146679,7 +146695,7 @@
+ 			}
+ 			continue
+ 		}
+-		bound = int64(float64(bound) * (1 - m.pol.MinSaving))
++		bound = authRepSavingBound(bound, m.pol.MinSaving)
+ 		seen := map[[32]byte]bool{}
+ 		var union int64
+ 		var built []int
+@@ -146777,7 +146793,7 @@
+ 		}
+ 		if !abandoned {
+ 			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++			builtBound := authRepSavingBound(m.groupReclaimable(built, builtCDCRefs), m.pol.MinSaving)
+ 			bound = min(bound, builtBound)
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+@@ -159262,7 +159278,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "87ad23a0937cd915cae8e4ebf58004efd5477adcbba8a39246b406a525eec348"
+ 
+ // END rgProducerSource
+ 
