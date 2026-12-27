@@ -53,3 +53,41 @@ $ go test -run '^$' -fuzz FuzzDF221Messages -fuzztime 60s .
 fuzz: elapsed: 1m1s, execs: 350713 (0/sec), new interesting: 116 (total: 119)
 PASS
 ok  	zeros3	61.043s
+
+# Final engine: zeros3.go blob 7a7b7b56b2fd710f43d9e4ed6c87ce5ce02bfb1d, zeros3_df221_test.go blob 0cc8fb9a11a63cd1d13b1eb1bb8543e478f30034 (a put is no longer skipped for a blob described before; TestDF221AfterTrim, which fails on the engine above).
+# Changed lines are in the front end only: DF221's tests again, both modes, and race.
+$ go test -count=1 -v -run TestDF221 .
+--- PASS: TestDF221Protocol (0.06s)
+--- PASS: TestDF221Closure (0.00s)
+--- PASS: TestDF221Trim (0.04s)
+--- PASS: TestDF221AfterTrim (0.02s)
+--- PASS: TestDF221Writers (0.12s)
+--- PASS: TestDF221SameKey (0.01s)
+--- PASS: TestDF221Reopen (0.02s)
+--- PASS: TestDF221Cuts (0.01s)
+--- PASS: TestDF221Broken (0.01s)
+PASS
+ok  	zeros3	0.308s
+wall 2.320782852 s (compile included)
+$ env ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -v -run TestDF221 .
+--- PASS: TestDF221Protocol (0.07s)
+--- PASS: TestDF221Closure (0.00s)
+--- PASS: TestDF221Trim (0.05s)
+--- PASS: TestDF221AfterTrim (0.01s)
+--- PASS: TestDF221Writers (0.11s)
+--- PASS: TestDF221SameKey (0.02s)
+--- PASS: TestDF221Reopen (0.02s)
+--- PASS: TestDF221Cuts (0.01s)
+--- PASS: TestDF221Broken (0.01s)
+PASS
+ok  	zeros3	0.300s
+wall 2.151996707 s
+$ go test -race -count=1 -v -run 'TestDF221(Protocol|Writers|SameKey|AfterTrim|Reopen)' .
+--- PASS: TestDF221Protocol (0.25s)
+--- PASS: TestDF221AfterTrim (0.06s)
+--- PASS: TestDF221Writers (0.71s)
+--- PASS: TestDF221SameKey (0.03s)
+--- PASS: TestDF221Reopen (0.07s)
+PASS
+ok  	zeros3	2.186s
+wall 117.313485187 s (compile included)

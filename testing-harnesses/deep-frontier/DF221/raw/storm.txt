@@ -1,0 +1,8 @@
+# oracle.py storm (8 threads each, 300 actions, 10% conflicting results, every hit's blobs read and compared) on the final engine.
+# Two front ends on one cache at once (a, b), then bazel-remote 2.6.4 alone (br); zeros3 actions verify after both.
+{"storm": "http://127.0.0.1:9411", "seed": 11, "actions": 300, "put": 1159, "hit": 1059, "miss": 182, "errors": [], "error_count": 0}
+{"storm": "http://127.0.0.1:9412", "seed": 12, "actions": 300, "put": 1227, "hit": 1013, "miss": 160, "errors": [], "error_count": 0}
+{"storm": "http://127.0.0.1:9413", "seed": 11, "actions": 300, "put": 1159, "hit": 907, "miss": 334, "errors": [], "error_count": 0}
+{"tree":"01a2b5e8-416b-7656-b9dd-df1c84bd0d15","generation":306,"actions":302,"blobs":606,"blob_bytes":95603985,"blobs_named":439,"ok":true}
+# Before the fix of one action twice in a commit (engine of 61a3dd09 and after): the same storm on two front ends gave 30 and 10 puts answered 503,
+# 'action ... twice' in one commit (TestDF221SameKey holds it). After it: 0.

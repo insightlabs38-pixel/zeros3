@@ -1,0 +1,49 @@
+## brotli: wall s (host CPU s) per step, medians of 3
+| step | none | disk | remote | zeros3 | processes (zeros3) |
+|---|---|---|---|---|---|
+| cold | 8.26 (29.9) | 8.04 (30.4) | 9.58 (31.3) | 9.99 (30.5) | 74 linux-sandbox |
+| warm | 9.59 (28.3) | 0.32 (0.9) | 0.50 (1.5) | 0.58 (1.8) | 74 remote cache hit |
+| next | 11.10 (32.4) | 9.84 (32.9) | 10.09 (34.0) | 10.13 (33.4) | 3 remote cache hit, 79 linux-sandbox |
+| warm2 | 9.83 (30.0) | 0.32 (0.9) | 0.51 (1.6) | 0.60 (1.8) | 82 remote cache hit |
+| comment | 10.35 (30.5) | 10.12 (30.6) | 11.38 (31.6) | 9.64 (32.6) | 11 remote cache hit, 71 linux-sandbox |
+| code | 9.64 (31.8) | 0.66 (1.9) | 0.79 (1.9) | 0.80 (1.9) | 79 remote cache hit, 3 linux-sandbox |
+store MB after release 1 / after all steps: disk 6.38 / 13.19, remote 3.73 / 7.78, zeros3 4.19 / 8.00
+cache server CPU s over all steps (median of rounds): remote 1.20, zeros3 2.48
+zeros3 cold: Bazel put 5.30 MB, the store was sent 3.10 MB (58.4%); lookup 0.58 ms, commit 3.32 ms each, 73 commits
+zeros3 next: Bazel put 5.42 MB, the store was sent 2.41 MB (44.4%); lookup 0.78 ms, commit 2.76 ms each, 79 commits
+zeros3 comment: Bazel put 1.59 MB, the store was sent 0.00 MB (0.0%); lookup 1.34 ms, commit 2.37 ms each, 71 commits
+zeros3 code: Bazel put 3.88 MB, the store was sent 0.30 MB (7.8%); lookup 1.22 ms, commit 3.12 ms each, 3 commits
+
+## cmark: wall s (host CPU s) per step, medians of 3
+| step | none | disk | remote | zeros3 | processes (zeros3) |
+|---|---|---|---|---|---|
+| cold | 3.92 (13.8) | 4.80 (14.5) | 4.66 (16.1) | 5.75 (17.3) | 77 linux-sandbox |
+| warm | 4.13 (13.0) | 0.32 (0.9) | 0.42 (1.3) | 0.53 (1.7) | 77 remote cache hit |
+| next | 4.10 (14.6) | 4.76 (15.5) | 5.25 (16.2) | 5.23 (17.6) | 77 linux-sandbox |
+| warm2 | 4.41 (14.2) | 0.26 (0.8) | 0.54 (1.7) | 0.50 (1.5) | 77 remote cache hit |
+| comment | 4.49 (13.9) | 4.91 (15.5) | 4.82 (15.7) | 5.29 (15.1) | 7 remote cache hit, 70 linux-sandbox |
+| code | 3.93 (13.9) | 0.45 (1.3) | 0.49 (1.4) | 0.48 (1.6) | 74 remote cache hit, 3 linux-sandbox |
+store MB after release 1 / after all steps: disk 5.07 / 9.84, remote 2.34 / 4.78, zeros3 3.30 / 5.89
+cache server CPU s over all steps (median of rounds): remote 1.22, zeros3 2.46
+zeros3 cold: Bazel put 3.89 MB, the store was sent 2.34 MB (60.1%); lookup 0.65 ms, commit 3.38 ms each, 76 commits
+zeros3 next: Bazel put 3.94 MB, the store was sent 1.50 MB (38.0%); lookup 0.57 ms, commit 2.93 ms each, 77 commits
+zeros3 comment: Bazel put 3.93 MB, the store was sent 0.03 MB (0.7%); lookup 0.80 ms, commit 2.72 ms each, 70 commits
+zeros3 code: Bazel put 2.32 MB, the store was sent 0.17 MB (7.5%); lookup 1.10 ms, commit 2.96 ms each, 3 commits
+
+## libuv: wall s (host CPU s) per step, medians of 3
+| step | none | disk | remote | zeros3 | processes (zeros3) |
+|---|---|---|---|---|---|
+| cold | 8.36 (29.5) | 8.59 (30.5) | 9.46 (33.4) | 10.59 (36.9) | 250 linux-sandbox |
+| warm | 8.00 (29.1) | 0.44 (1.4) | 0.84 (2.8) | 0.98 (3.2) | 250 remote cache hit |
+| next | 8.71 (31.5) | 9.24 (33.5) | 10.18 (36.5) | 10.23 (36.6) | 251 linux-sandbox |
+| warm2 | 8.70 (31.4) | 0.46 (1.5) | 0.78 (2.6) | 0.97 (3.1) | 251 remote cache hit |
+| comment | 8.56 (30.4) | 9.16 (33.6) | 10.06 (36.1) | 9.78 (36.0) | 4 remote cache hit, 247 linux-sandbox |
+| code | 8.23 (29.2) | 6.09 (21.6) | 6.52 (23.4) | 6.46 (23.4) | 73 remote cache hit, 178 linux-sandbox |
+store MB after release 1 / after all steps: disk 12.12 / 24.28, remote 6.30 / 14.00, zeros3 11.16 / 22.68
+cache server CPU s over all steps (median of rounds): remote 4.09, zeros3 7.10
+zeros3 cold: Bazel put 8.29 MB, the store was sent 7.01 MB (84.6%); lookup 0.71 ms, commit 3.23 ms each, 249 commits
+zeros3 next: Bazel put 9.13 MB, the store was sent 5.20 MB (56.9%); lookup 0.52 ms, commit 2.55 ms each, 251 commits
+zeros3 comment: Bazel put 9.13 MB, the store was sent 0.07 MB (0.8%); lookup 0.62 ms, commit 2.59 ms each, 247 commits
+zeros3 code: Bazel put 4.98 MB, the store was sent 0.00 MB (0.0%); lookup 0.72 ms, commit 2.39 ms each, 178 commits
+
+checks: ok 216/216, same_outputs 216/216, usable 216/216, verify ok 9/9

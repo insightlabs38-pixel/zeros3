@@ -232409,6 +232409,10 @@ func (f *actFront) getBlob(w http.ResponseWriter, r *http.Request, sum [32]byte)
 		if b, _, err = f.blob(r.Context(), sum, true); err == nil { // same digest, same size
 			p = &ociProof{w: out, h: sha256.New()}
 			err = f.c.stream(r.Context(), b, 0, b.size, p)
+		} else if errors.Is(err, fs.ErrNotExist) { // trimmed since it was described
+			w.Header().Del("Content-Length")
+			http.Error(w, "no such blob", http.StatusNotFound)
+			return
 		}
 	}
 	if err == nil {
@@ -232466,9 +232470,9 @@ func (f *actFront) putBlob(w http.ResponseWriter, r *http.Request, sum [32]byte)
 		return
 	}
 	f.mu.Lock()
-	st, known := f.staged[sum], f.known[sum]
+	st := f.staged[sum]
 	f.mu.Unlock()
-	if st != nil || known != nil && known.size == n { // a repeated put
+	if st != nil { // a repeated put. One described before may have been trimmed since: it is sent again, as far as its chunks are missing
 		return
 	}
 	file, src, err := actCut(tmp, n, sum)

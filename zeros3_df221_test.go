@@ -437,6 +437,37 @@ func TestDF221Trim(t *testing.T) {
 	}
 }
 
+// TestDF221AfterTrim: a front end that knew blobs before another client trimmed them takes them again when they are put.
+func TestDF221AfterTrim(t *testing.T) {
+	clock := time.Now()
+	ftNow = func() time.Time { return clock }
+	t.Cleanup(func() { ftNow = time.Now })
+	c := df221New(t)
+	_, url := c.front(nil)
+	out := bytes.Repeat([]byte("trimmed output "), 4000)
+	res := df221Result(map[string][]byte{"o": out}, nil, nil, 0, "")
+	df221Put(t, url, out)
+	if code, _ := df221Do(t, http.MethodPut, url+"/ac/"+df221Key("t"), res); code != http.StatusOK {
+		t.Fatal(code)
+	}
+	if code, _ := df221Do(t, http.MethodGet, url+"/cas/"+df221Hex(out), nil); code != http.StatusOK {
+		t.Fatal(code)
+	}
+	clock = clock.Add(48 * time.Hour)
+	if r, err := c.s.actCommit(c.tree, &actSet{}, 24*time.Hour, 0, 0); err != nil || r.TrimmedActions != 1 || r.TrimmedBlobs != 1 {
+		t.Fatalf("%+v %v", r, err)
+	}
+	// It may still give the blob from chunks it keeps, proven by its digest; it must not take it for stored.
+	if code, got := df221Do(t, http.MethodGet, url+"/cas/"+df221Hex(out), nil); code != http.StatusNotFound && !bytes.Equal(got, out) {
+		t.Fatalf("a trimmed blob: %d", code)
+	}
+	df221Put(t, url, out)
+	if code, msg := df221Do(t, http.MethodPut, url+"/ac/"+df221Key("t"), res); code != http.StatusOK {
+		t.Fatalf("the result again: %d %s", code, msg)
+	}
+	df221Verify(t, c)
+}
+
 // TestDF221Writers: two front ends put overlapping results at once; every one is published whole, none twice.
 func TestDF221Writers(t *testing.T) {
 	c := df221New(t)
