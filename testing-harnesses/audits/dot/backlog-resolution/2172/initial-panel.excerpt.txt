@@ -1,0 +1,23 @@
+=== RUN   TestBacklogGo127FastBlockRestart2172
+=== RUN   TestBacklogGo127FastBlockRestart2172/zeros3.go
+    ref_2172_test.go:88: Go1.27 block geometry {false dynamic 1441770 196605 3570374 4047949 0 0 false 25 29 13 [6 0 0 7 4 4 3 4 2 3 4 4 5 4 6 0 5 7 6] [{17 6} {8 0} {8 0} {18 10} {5 0} {10 0} {7 0} {13 0} {0 0} {10 0} {
+=== RUN   TestBacklogGo127FastBlockRestart2172/go
+    ref_2172_test.go:88: Go1.27 block geometry {false dynamic 393210 196605 1580097 2388111 0 0 false 25 29 15 [6 0 0 7 5 4 4 4 3 2 2 4 6 0 7 6 5 0 0] [{6 0} {7 0} {7 0} {8 0} {8 0} {7 0} {9 0} {9 0} {7 0} {9 0} {8 0} {9
+=== RUN   TestBacklogGo127FastBlockRestart2172/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    ref_2172_test.go:88: Go1.27 block geometry {false dynamic 262140 131070 1179926 1891294 0 0 false 23 29 15 [7 0 0 7 6 6 6 3 3 2 2 3 7 0 7 7 5 7 0] [{5 0} {7 0} {8 0} {8 0} {7 0} {7 0} {8 0} {7 0} {6 0} {9 0} {9 0} {9
+=== RUN   TestBacklogGo127FastBlockRestart2172/actual.h5
+    ref_2172_test.go:88: Go1.27 block geometry {false dynamic 65535 196605 385615 1506137 0 0 false 9 29 15 [3 0 0 7 7 0 5 5 2 2 3 3 7 7 7 7 6 0 0] [{9 0} {10 0} {9 0} {0 0} {8 0} {11 0} {9 0} {10 0} {9 0} {0 0} {8 0} {1
+=== RUN   TestBacklogGo127FastBlockRestart2172/zarr-3.5.0.tar.gz
+    ref_2172_test.go:160: actual Go1.27 version=go1.27.0 body=1040884 SHA=253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477 raw=1040966 SHA=86e0841546ada357fe5a0ae281839aba5023978f3b787c1e4a0f283534d4ff56 
+    ref_2172_test.go:163: actual restart prime-blocks=-1 tested=15 same-basic-block=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:163: actual restart prime-blocks=0 tested=15 same-basic-block=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:163: actual restart prime-blocks=1 tested=15 same-basic-block=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:163: actual restart prime-blocks=2 tested=15 same-basic-block=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+    ref_2172_test.go:163: actual restart prime-blocks=4 tested=15 same-basic-block=15 same-nonstored-tokens=0 stored=15 bad-boundary=0 positional=0/0
+--- FAIL: TestBacklogGo127FastBlockRestart2172 (1.09s)
+    --- FAIL: TestBacklogGo127FastBlockRestart2172/zeros3.go (0.38s)
+    --- FAIL: TestBacklogGo127FastBlockRestart2172/go (0.32s)
+    --- FAIL: TestBacklogGo127FastBlockRestart2172/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (0.27s)
+    --- FAIL: TestBacklogGo127FastBlockRestart2172/actual.h5 (0.06s)
+    --- PASS: TestBacklogGo127FastBlockRestart2172/zarr-3.5.0.tar.gz (0.06s)
+FAIL

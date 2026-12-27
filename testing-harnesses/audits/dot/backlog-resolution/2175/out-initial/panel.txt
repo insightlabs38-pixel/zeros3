@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeOfflineSumDB2175
+    ref_2175_test.go:185: actual official Go client golang.org/x/exp@v0.0.0-20250408133849-7e4ce0ab07d0 exit status 1: {
+        	"Path": "golang.org/x/exp",
+        	"Version": "v0.0.0-20250408133849-7e4ce0ab07d0",
+        	"Error": "golang.org/x/exp@v0.0.0-20250408133849-7e4ce0ab07d0: reading http://127.0.0.1:38195/golang.org/x/exp/@v/v0.0.0-20250408133849-7e4ce0ab07d0.info: 404 Not Found\n\tserver response: not in this package set"
+        }
+         
+--- FAIL: TestBacklogNativeOfflineSumDB2175 (2.08s)
+FAIL

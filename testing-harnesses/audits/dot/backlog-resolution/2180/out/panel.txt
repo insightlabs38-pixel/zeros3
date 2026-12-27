@@ -1,0 +1,107 @@
+=== RUN   TestBacklogStreamingDecodeOnlyZstd2180
+=== RUN   TestBacklogStreamingDecodeOnlyZstd2180/zeros3.go
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=false wire=1417956 raw=4194304 wall=110.190321ms alloc=23773408 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=true wire=1417956 raw=4194304 wall=29.691858ms alloc=6576800 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=true wire=1417956 raw=4194304 wall=29.502492ms alloc=6576800 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=false wire=1417956 raw=4194304 wall=80.182321ms alloc=23773408 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=false wire=1417956 raw=4194304 wall=72.717125ms alloc=23773424 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=true wire=1417956 raw=4194304 wall=45.666086ms alloc=6576800 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=false wire=1419516 raw=4194304 wall=73.926191ms alloc=23787840 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=true wire=1419516 raw=4194304 wall=30.185764ms alloc=6576952 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=true wire=1419516 raw=4194304 wall=43.323752ms alloc=6577000 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=false wire=1419516 raw=4194304 wall=91.925508ms alloc=23787792 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=false wire=1419516 raw=4194304 wall=83.378715ms alloc=23787808 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=true wire=1419516 raw=4194304 wall=33.368751ms alloc=6576952 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=false wire=1078845 raw=4194304 wall=77.800078ms alloc=23794048 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=true wire=1078845 raw=4194304 wall=45.812032ms alloc=10770024 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=true wire=1078845 raw=4194304 wall=38.119127ms alloc=10770024 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=false wire=1078845 raw=4194304 wall=99.748303ms alloc=23794032 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=false wire=1078845 raw=4194304 wall=81.203801ms alloc=23794032 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=true wire=1078845 raw=4194304 wall=28.495008ms alloc=10770024 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=false wire=1098846 raw=4194304 wall=141.583797ms alloc=24324896 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=true wire=1098846 raw=4194304 wall=36.498716ms alloc=10855160 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=true wire=1098846 raw=4194304 wall=27.950535ms alloc=10855160 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=false wire=1098846 raw=4194304 wall=104.630364ms alloc=24324896 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=false wire=1098846 raw=4194304 wall=62.719354ms alloc=24325024 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=true wire=1098846 raw=4194304 wall=27.655579ms alloc=10855160 peak-history-cap=4849664
+=== RUN   TestBacklogStreamingDecodeOnlyZstd2180/go
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=false wire=2048108 raw=4194304 wall=85.11932ms alloc=28315456 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=true wire=2048108 raw=4194304 wall=31.855022ms alloc=6212408 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=true wire=2048108 raw=4194304 wall=35.404123ms alloc=6212408 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=false wire=2048108 raw=4194304 wall=98.828487ms alloc=28315456 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=false wire=2048108 raw=4194304 wall=94.973513ms alloc=28315568 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=true wire=2048108 raw=4194304 wall=46.879775ms alloc=6212408 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=false wire=2049439 raw=4194304 wall=145.929401ms alloc=28305552 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=true wire=2049439 raw=4194304 wall=53.001425ms alloc=6212504 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=true wire=2049439 raw=4194304 wall=63.831223ms alloc=6212520 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=false wire=2049439 raw=4194304 wall=71.006646ms alloc=28305552 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=false wire=2049439 raw=4194304 wall=72.535364ms alloc=28305568 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=true wire=2049439 raw=4194304 wall=36.003037ms alloc=6212504 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=false wire=1621968 raw=4194304 wall=1.237052109s alloc=30860920 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=true wire=1621968 raw=4194304 wall=104.28464ms alloc=11277416 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=true wire=1621968 raw=4194304 wall=57.507ms alloc=11277416 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=false wire=1621968 raw=4194304 wall=113.938217ms alloc=30860888 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=false wire=1621968 raw=4194304 wall=91.900219ms alloc=30860888 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=true wire=1621968 raw=4194304 wall=41.351694ms alloc=11277416 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=false wire=1650076 raw=4194304 wall=112.537451ms alloc=30983160 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=true wire=1650076 raw=4194304 wall=36.136082ms alloc=11249512 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=true wire=1650076 raw=4194304 wall=43.28233ms alloc=11249512 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=false wire=1650076 raw=4194304 wall=109.725925ms alloc=30983160 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=false wire=1650076 raw=4194304 wall=103.83123ms alloc=30983160 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=true wire=1650076 raw=4194304 wall=46.615259ms alloc=11249528 peak-history-cap=4849664
+=== RUN   TestBacklogStreamingDecodeOnlyZstd2180/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=false wire=2396480 raw=4194304 wall=77.697857ms alloc=29107936 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=true wire=2396480 raw=4194304 wall=37.094224ms alloc=5488720 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=true wire=2396480 raw=4194304 wall=32.899332ms alloc=5488736 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=false wire=2396480 raw=4194304 wall=73.93203ms alloc=29107936 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=false wire=2396480 raw=4194304 wall=84.660013ms alloc=29107952 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=true wire=2396480 raw=4194304 wall=35.59578ms alloc=5488720 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=false wire=2396497 raw=4194304 wall=102.514818ms alloc=29107504 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=true wire=2396497 raw=4194304 wall=33.358996ms alloc=5488824 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=true wire=2396497 raw=4194304 wall=47.130628ms alloc=5488824 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=false wire=2396497 raw=4194304 wall=1.056607108s alloc=29107632 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=false wire=2396497 raw=4194304 wall=141.324706ms alloc=29107520 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=true wire=2396497 raw=4194304 wall=35.459048ms alloc=5488824 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=false wire=2110116 raw=4194304 wall=112.358931ms alloc=34414120 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=true wire=2110116 raw=4194304 wall=46.046539ms alloc=11661376 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=true wire=2110116 raw=4194304 wall=46.672012ms alloc=11661376 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=false wire=2110116 raw=4194304 wall=126.779974ms alloc=34414120 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=false wire=2110116 raw=4194304 wall=104.824654ms alloc=34414120 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=true wire=2110116 raw=4194304 wall=47.585065ms alloc=11661376 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=false wire=2125262 raw=4194304 wall=116.418294ms alloc=34090448 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=true wire=2125262 raw=4194304 wall=43.935729ms alloc=11575552 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=true wire=2125262 raw=4194304 wall=33.834043ms alloc=11575552 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=false wire=2125262 raw=4194304 wall=114.003858ms alloc=34090448 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=false wire=2125262 raw=4194304 wall=112.554239ms alloc=34090464 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=true wire=2125262 raw=4194304 wall=52.654137ms alloc=11575568 peak-history-cap=4849664
+=== RUN   TestBacklogStreamingDecodeOnlyZstd2180/actual.h5
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=false wire=863975 raw=917417 wall=11.177226ms alloc=5257136 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=0 candidate=true wire=863975 raw=917417 wall=4.308307ms alloc=2773160 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=true wire=863975 raw=917417 wall=8.300206ms alloc=2773160 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=false pair=1 candidate=false wire=863975 raw=917417 wall=9.63949ms alloc=5257136 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=false wire=863975 raw=917417 wall=7.929265ms alloc=5257152 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=false pair=2 candidate=true wire=863975 raw=917417 wall=5.251091ms alloc=2773160 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=false wire=867028 raw=917417 wall=8.481515ms alloc=5058256 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=0 candidate=true wire=867028 raw=917417 wall=4.54862ms alloc=2766800 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=true wire=867028 raw=917417 wall=4.862579ms alloc=2766816 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-1 multi=true pair=1 candidate=false wire=867028 raw=917417 wall=7.501114ms alloc=5058272 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=false wire=867028 raw=917417 wall=15.071794ms alloc=5058272 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-1 multi=true pair=2 candidate=true wire=867028 raw=917417 wall=10.676937ms alloc=2766912 peak-history-cap=1179648
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=false wire=797627 raw=917417 wall=10.716576ms alloc=9307824 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=0 candidate=true wire=797627 raw=917417 wall=4.964338ms alloc=6756416 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=true wire=797627 raw=917417 wall=6.998571ms alloc=6756432 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=false pair=1 candidate=false wire=797627 raw=917417 wall=11.482413ms alloc=9307824 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=false wire=797627 raw=917417 wall=13.229196ms alloc=9307824 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=false pair=2 candidate=true wire=797627 raw=917417 wall=8.116809ms alloc=6756416 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=false wire=795397 raw=917417 wall=47.376972ms alloc=9439680 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=0 candidate=true wire=795397 raw=917417 wall=39.290969ms alloc=6771632 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=true wire=795397 raw=917417 wall=167.677199ms alloc=6771632 peak-history-cap=4849664
+    ref_2180_test.go:241: actual level=-9 multi=true pair=1 candidate=false wire=795397 raw=917417 wall=479.047839ms alloc=9439696 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=false wire=795397 raw=917417 wall=224.343847ms alloc=9439680 peak-history-cap=0
+    ref_2180_test.go:241: actual level=-9 multi=true pair=2 candidate=true wire=795397 raw=917417 wall=22.611982ms alloc=6771632 peak-history-cap=4849664
+--- PASS: TestBacklogStreamingDecodeOnlyZstd2180 (11.63s)
+    --- PASS: TestBacklogStreamingDecodeOnlyZstd2180/zeros3.go (3.23s)
+    --- PASS: TestBacklogStreamingDecodeOnlyZstd2180/go (3.61s)
+    --- PASS: TestBacklogStreamingDecodeOnlyZstd2180/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (3.27s)
+    --- PASS: TestBacklogStreamingDecodeOnlyZstd2180/actual.h5 (1.52s)
+PASS

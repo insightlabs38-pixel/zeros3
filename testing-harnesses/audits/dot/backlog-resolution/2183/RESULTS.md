@@ -1,0 +1,2 @@
+# Actual npm registry subpath compatibility
+Both original exact v3 lockfiles from2182 passed fresh native npm11.21.3 ci --ignore-scripts through loopback registry with /npm/ prefix. The npm client maps original default registry host tarball URLs to configured registry prefix without altering lockfile; all 8/9 requests had /npm/ prefix, scoped path works, no metadata calls or external route. Two successful actual controls; native tarball-only candidate can serve explicit registry prefix without conflict with Go/PyPI. 

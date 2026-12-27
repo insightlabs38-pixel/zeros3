@@ -1,0 +1,73 @@
+=== RUN   TestBacklogNativeZstdFrameTransport2181
+=== RUN   TestBacklogNativeZstdFrameTransport2181/zeros3.go
+    ref_2181_test.go:68: actual pair=0 frame=65536 body=4194304 wire=1349210 external-zstd3=1235099 native-encode-wall=199.570886ms alloc=96573472 encode-only-crossover-Mbit=114.05
+    ref_2181_test.go:68: actual pair=1 frame=65536 body=4194304 wire=1349210 external-zstd3=1235099 native-encode-wall=146.304053ms alloc=96573520 encode-only-crossover-Mbit=155.57
+    ref_2181_test.go:68: actual pair=2 frame=65536 body=4194304 wire=1349210 external-zstd3=1235099 native-encode-wall=187.047907ms alloc=96573472 encode-only-crossover-Mbit=121.68
+    ref_2181_test.go:68: actual pair=0 frame=262144 body=4194304 wire=1266697 external-zstd3=1235099 native-encode-wall=175.247658ms alloc=80923616 encode-only-crossover-Mbit=133.64
+    ref_2181_test.go:68: actual pair=1 frame=262144 body=4194304 wire=1266697 external-zstd3=1235099 native-encode-wall=209.691723ms alloc=80923632 encode-only-crossover-Mbit=111.69
+    ref_2181_test.go:68: actual pair=2 frame=262144 body=4194304 wire=1266697 external-zstd3=1235099 native-encode-wall=1.310940415s alloc=80923632 encode-only-crossover-Mbit=17.87
+    ref_2181_test.go:68: actual pair=0 frame=1048576 body=4194304 wire=1226160 external-zstd3=1235099 native-encode-wall=312.479373ms alloc=77142688 encode-only-crossover-Mbit=75.99
+    ref_2181_test.go:68: actual pair=1 frame=1048576 body=4194304 wire=1226160 external-zstd3=1235099 native-encode-wall=276.034517ms alloc=77142832 encode-only-crossover-Mbit=86.02
+    ref_2181_test.go:68: actual pair=2 frame=1048576 body=4194304 wire=1226160 external-zstd3=1235099 native-encode-wall=326.075929ms alloc=77142688 encode-only-crossover-Mbit=72.82
+    ref_2181_test.go:68: actual pair=0 frame=4194304 body=4194304 wire=1207347 external-zstd3=1235099 native-encode-wall=436.387672ms alloc=58234408 encode-only-crossover-Mbit=54.76
+    ref_2181_test.go:68: actual pair=1 frame=4194304 body=4194304 wire=1207347 external-zstd3=1235099 native-encode-wall=376.134602ms alloc=58234408 encode-only-crossover-Mbit=63.53
+    ref_2181_test.go:68: actual pair=2 frame=4194304 body=4194304 wire=1207347 external-zstd3=1235099 native-encode-wall=455.856792ms alloc=58234392 encode-only-crossover-Mbit=52.42
+=== RUN   TestBacklogNativeZstdFrameTransport2181/go
+    ref_2181_test.go:68: actual pair=0 frame=65536 body=4194304 wire=1907812 external-zstd3=1789405 native-encode-wall=1.09759088s alloc=104655520 encode-only-crossover-Mbit=16.67
+    ref_2181_test.go:68: actual pair=1 frame=65536 body=4194304 wire=1907812 external-zstd3=1789405 native-encode-wall=187.547518ms alloc=104655488 encode-only-crossover-Mbit=97.53
+    ref_2181_test.go:68: actual pair=2 frame=65536 body=4194304 wire=1907812 external-zstd3=1789405 native-encode-wall=195.813673ms alloc=104655504 encode-only-crossover-Mbit=93.42
+    ref_2181_test.go:68: actual pair=0 frame=262144 body=4194304 wire=1848104 external-zstd3=1789405 native-encode-wall=204.342181ms alloc=90035592 encode-only-crossover-Mbit=91.85
+    ref_2181_test.go:68: actual pair=1 frame=262144 body=4194304 wire=1848104 external-zstd3=1789405 native-encode-wall=217.320621ms alloc=90035592 encode-only-crossover-Mbit=86.37
+    ref_2181_test.go:68: actual pair=2 frame=262144 body=4194304 wire=1848104 external-zstd3=1789405 native-encode-wall=926.689535ms alloc=90035592 encode-only-crossover-Mbit=20.25
+    ref_2181_test.go:68: actual pair=0 frame=1048576 body=4194304 wire=1812009 external-zstd3=1789405 native-encode-wall=425.852594ms alloc=87263784 encode-only-crossover-Mbit=44.75
+    ref_2181_test.go:68: actual pair=1 frame=1048576 body=4194304 wire=1812009 external-zstd3=1789405 native-encode-wall=369.6159ms alloc=87263784 encode-only-crossover-Mbit=51.56
+    ref_2181_test.go:68: actual pair=2 frame=1048576 body=4194304 wire=1812009 external-zstd3=1789405 native-encode-wall=382.824856ms alloc=87263800 encode-only-crossover-Mbit=49.78
+    ref_2181_test.go:68: actual pair=0 frame=4194304 body=4194304 wire=1793094 external-zstd3=1789405 native-encode-wall=1.601509235s alloc=68083544 encode-only-crossover-Mbit=11.99
+    ref_2181_test.go:68: actual pair=1 frame=4194304 body=4194304 wire=1793094 external-zstd3=1789405 native-encode-wall=1.545847735s alloc=68083544 encode-only-crossover-Mbit=12.43
+    ref_2181_test.go:68: actual pair=2 frame=4194304 body=4194304 wire=1793094 external-zstd3=1789405 native-encode-wall=728.22836ms alloc=68083544 encode-only-crossover-Mbit=26.38
+=== RUN   TestBacklogNativeZstdFrameTransport2181/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    ref_2181_test.go:68: actual pair=0 frame=65536 body=4194304 wire=2246933 external-zstd3=2212313 native-encode-wall=189.467088ms alloc=110380112 encode-only-crossover-Mbit=82.23
+    ref_2181_test.go:68: actual pair=1 frame=65536 body=4194304 wire=2246933 external-zstd3=2212313 native-encode-wall=170.642111ms alloc=110380112 encode-only-crossover-Mbit=91.30
+    ref_2181_test.go:68: actual pair=2 frame=65536 body=4194304 wire=2246933 external-zstd3=2212313 native-encode-wall=446.990852ms alloc=110380144 encode-only-crossover-Mbit=34.85
+    ref_2181_test.go:68: actual pair=0 frame=262144 body=4194304 wire=2230241 external-zstd3=2212313 native-encode-wall=215.885702ms alloc=92437912 encode-only-crossover-Mbit=72.78
+    ref_2181_test.go:68: actual pair=1 frame=262144 body=4194304 wire=2230241 external-zstd3=2212313 native-encode-wall=178.196406ms alloc=92437944 encode-only-crossover-Mbit=88.18
+    ref_2181_test.go:68: actual pair=2 frame=262144 body=4194304 wire=2230241 external-zstd3=2212313 native-encode-wall=173.329235ms alloc=92437944 encode-only-crossover-Mbit=90.65
+    ref_2181_test.go:68: actual pair=0 frame=1048576 body=4194304 wire=2210686 external-zstd3=2212313 native-encode-wall=404.942493ms alloc=89377888 encode-only-crossover-Mbit=39.19
+    ref_2181_test.go:68: actual pair=1 frame=1048576 body=4194304 wire=2210686 external-zstd3=2212313 native-encode-wall=1.247760378s alloc=89377856 encode-only-crossover-Mbit=12.72
+    ref_2181_test.go:68: actual pair=2 frame=1048576 body=4194304 wire=2210686 external-zstd3=2212313 native-encode-wall=346.676712ms alloc=89377872 encode-only-crossover-Mbit=45.77
+    ref_2181_test.go:68: actual pair=0 frame=4194304 body=4194304 wire=2204371 external-zstd3=2212313 native-encode-wall=712.428752ms alloc=69965152 encode-only-crossover-Mbit=22.35
+    ref_2181_test.go:68: actual pair=1 frame=4194304 body=4194304 wire=2204371 external-zstd3=2212313 native-encode-wall=1.361697833s alloc=69965152 encode-only-crossover-Mbit=11.69
+    ref_2181_test.go:68: actual pair=2 frame=4194304 body=4194304 wire=2204371 external-zstd3=2212313 native-encode-wall=828.776603ms alloc=69965168 encode-only-crossover-Mbit=19.21
+=== RUN   TestBacklogNativeZstdFrameTransport2181/actual.h5
+    ref_2181_test.go:68: actual pair=0 frame=65536 body=917417 wire=813714 external-zstd3=813771 native-encode-wall=37.679315ms alloc=25410792 encode-only-crossover-Mbit=22.02
+    ref_2181_test.go:68: actual pair=1 frame=65536 body=917417 wire=813714 external-zstd3=813771 native-encode-wall=32.814247ms alloc=25410792 encode-only-crossover-Mbit=25.28
+    ref_2181_test.go:68: actual pair=2 frame=65536 body=917417 wire=813714 external-zstd3=813771 native-encode-wall=35.643956ms alloc=25410792 encode-only-crossover-Mbit=23.28
+    ref_2181_test.go:68: actual pair=0 frame=262144 body=917417 wire=795340 external-zstd3=813771 native-encode-wall=27.629591ms alloc=20739136 encode-only-crossover-Mbit=35.35
+    ref_2181_test.go:68: actual pair=1 frame=262144 body=917417 wire=795340 external-zstd3=813771 native-encode-wall=30.864217ms alloc=20739136 encode-only-crossover-Mbit=31.64
+    ref_2181_test.go:68: actual pair=2 frame=262144 body=917417 wire=795340 external-zstd3=813771 native-encode-wall=32.127185ms alloc=20739136 encode-only-crossover-Mbit=30.40
+    ref_2181_test.go:68: actual pair=0 frame=1048576 body=917417 wire=785701 external-zstd3=813771 native-encode-wall=42.069687ms alloc=18155456 encode-only-crossover-Mbit=25.05
+    ref_2181_test.go:68: actual pair=1 frame=1048576 body=917417 wire=785701 external-zstd3=813771 native-encode-wall=32.152893ms alloc=18155472 encode-only-crossover-Mbit=32.77
+    ref_2181_test.go:68: actual pair=2 frame=1048576 body=917417 wire=785701 external-zstd3=813771 native-encode-wall=29.504923ms alloc=18155472 encode-only-crossover-Mbit=35.71
+    ref_2181_test.go:68: actual pair=0 frame=917417 body=917417 wire=785701 external-zstd3=813771 native-encode-wall=31.122328ms alloc=18155456 encode-only-crossover-Mbit=33.86
+    ref_2181_test.go:68: actual pair=1 frame=917417 body=917417 wire=785701 external-zstd3=813771 native-encode-wall=31.580349ms alloc=18155456 encode-only-crossover-Mbit=33.37
+    ref_2181_test.go:68: actual pair=2 frame=917417 body=917417 wire=785701 external-zstd3=813771 native-encode-wall=28.576922ms alloc=18155440 encode-only-crossover-Mbit=36.87
+=== RUN   TestBacklogNativeZstdFrameTransport2181/zarr-3.5.0.tar.gz
+    ref_2181_test.go:68: actual pair=0 frame=65536 body=1040884 wire=1041098 external-zstd3=1040918 native-encode-wall=13.045524ms alloc=19574040 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=1 frame=65536 body=1040884 wire=1041098 external-zstd3=1040918 native-encode-wall=12.929889ms alloc=19574040 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=2 frame=65536 body=1040884 wire=1041098 external-zstd3=1040918 native-encode-wall=15.919144ms alloc=19574040 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=0 frame=262144 body=1040884 wire=1040960 external-zstd3=1040918 native-encode-wall=8.989788ms alloc=14793856 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=1 frame=262144 body=1040884 wire=1040960 external-zstd3=1040918 native-encode-wall=8.13695ms alloc=14793856 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=2 frame=262144 body=1040884 wire=1040960 external-zstd3=1040918 native-encode-wall=7.245685ms alloc=14793856 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=0 frame=1048576 body=1040884 wire=1040921 external-zstd3=1040918 native-encode-wall=6.930914ms alloc=12409984 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=1 frame=1048576 body=1040884 wire=1040921 external-zstd3=1040918 native-encode-wall=7.79936ms alloc=12409984 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=2 frame=1048576 body=1040884 wire=1040921 external-zstd3=1040918 native-encode-wall=7.528601ms alloc=12409984 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=0 frame=1040884 body=1040884 wire=1040921 external-zstd3=1040918 native-encode-wall=8.376987ms alloc=12409984 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=1 frame=1040884 body=1040884 wire=1040921 external-zstd3=1040918 native-encode-wall=8.331093ms alloc=12409984 encode-only-crossover-Mbit=0.00
+    ref_2181_test.go:68: actual pair=2 frame=1040884 body=1040884 wire=1040921 external-zstd3=1040918 native-encode-wall=9.718319ms alloc=12409984 encode-only-crossover-Mbit=0.00
+--- PASS: TestBacklogNativeZstdFrameTransport2181 (27.42s)
+    --- PASS: TestBacklogNativeZstdFrameTransport2181/zeros3.go (7.36s)
+    --- PASS: TestBacklogNativeZstdFrameTransport2181/go (10.10s)
+    --- PASS: TestBacklogNativeZstdFrameTransport2181/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (9.02s)
+    --- PASS: TestBacklogNativeZstdFrameTransport2181/actual.h5 (0.71s)
+    --- PASS: TestBacklogNativeZstdFrameTransport2181/zarr-3.5.0.tar.gz (0.23s)
+PASS
