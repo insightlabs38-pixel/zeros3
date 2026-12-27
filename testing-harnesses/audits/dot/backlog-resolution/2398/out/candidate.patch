@@ -1,0 +1,260 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112202,14 +112202,21 @@
+ 	}()
+ 	bySet := map[string]*mediaSet{}
+ 	for _, name := range names {
++		if byName[name] != nil {
++			return sets, nil, nil, fmt.Errorf("archive: %s is given twice", name)
++		}
+ 		if isRecallJob(name) {
+ 			m, err := openRecallSet(name)
+ 			if err != nil {
+ 				return sets, nil, nil, err
+ 			}
+-			if bySet[m.info.Set] != nil {
+-				m.Close()
+-				return sets, nil, nil, fmt.Errorf("archive: %s: a recall of a set that is given otherwise too", name)
++			if prior := bySet[m.info.Set]; prior != nil {
++				if err := prior.addRecall(m); err != nil {
++					m.Close()
++					return sets, nil, nil, err
++				}
++				byName[name] = prior
++				continue
+ 			}
+ 			bySet[m.info.Set], byName[name] = m, m
+ 			sets = append(sets, m)
+@@ -112261,6 +112268,29 @@
+ 	return &mediaSet{info: info, name: name, g: g, src: make([][]mediaSource, g.k+g.m), cache: map[[2]int][]byte{}}, nil
+ }
+ 
++// addRecall combines already recorded sources of one immutable set. Their
++// recorded digests must agree; if actual media were given, their column
++// commitments have already authenticated the target directory.
++func (m *mediaSet) addRecall(other *mediaSet) error {
++	if m.info.Set != other.info.Set || m.info.Archive != other.info.Archive ||
++		m.g != other.g || m.info.BootstrapSHA != other.info.BootstrapSHA ||
++		!slices.Equal(m.info.Bootstrap, other.info.Bootstrap) || len(m.sums) != len(other.sums) {
++		return errors.New("archive: recall sources disagree on set metadata")
++	}
++	for j := range m.sums {
++		if !slices.Equal(m.sums[j], other.sums[j]) || m.cols != nil && protColumnDigest(other.sums[j]) != m.cols[j] {
++			return errors.New("archive: recall sources disagree on slice digests")
++		}
++	}
++	for j := range m.src {
++		m.src[j] = append(m.src[j], other.src[j]...)
++	}
++	m.files = append(m.files, other.files...)
++	other.files = nil // ownership transferred; the other sources remain readable
++	other.Close()
++	return nil
++}
++
+ // addMedium adds a medium's piece as a source of its column; the first medium that proves itself gives the bootstrap and the
+ // slice digests.
+ func (m *mediaSet) addMedium(f *os.File, info MediumInfo, mem map[string]mediumMember) error {
+@@ -112269,7 +112299,8 @@
+ 		return fmt.Errorf("archive: %s: %s", f.Name(), fmt.Sprintf(format, a...))
+ 	}
+ 	if info.Archive != m.info.Archive || info.ArchiveBytes != m.info.ArchiveBytes || info.Media != m.info.Media || info.DataMedia != m.info.DataMedia ||
+-		info.BootstrapSHA != m.info.BootstrapSHA || info.Slice != m.info.Slice {
++		info.BootstrapSHA != m.info.BootstrapSHA || info.Slice != m.info.Slice ||
++		!slices.Equal(info.Bootstrap, m.info.Bootstrap) {
+ 		return bad("its medium.json disagrees with that of %s", m.name)
+ 	}
+ 	pm := mem[info.Piece]
+@@ -112309,6 +112340,14 @@
+ 			}
+ 		}
+ 		m.sums = sums
++	} else {
++		// A recall given before this medium has only a recorded digest
++		// directory. Bind it to the original column commitments now.
++		for j := range m.sums {
++			if protColumnDigest(m.sums[j]) != m.cols[j] {
++				return bad("recall slice digests disagree with column %d", j)
++			}
++		}
+ 	}
+ 	if m.boot == nil {
+ 		bm := mem["bootstrap.bin"]
+@@ -112533,16 +112572,17 @@
+ 
+ // RecallStatus is what a run of a recall did and what is left.
+ type RecallStatus struct {
+-	Job      string         `json:"job"`
+-	Set      string         `json:"set"`
+-	Archive  string         `json:"archive_id"`
+-	Status   string         `json:"status"` // planned, waiting, complete
+-	Media    []RecallMedium `json:"media"`
+-	Waiting  []int          `json:"waiting_for,omitempty"`
+-	Rebuilt  int            `json:"slices_rebuilt,omitempty"`
+-	Staged   int64          `json:"staged_bytes"`
+-	Needed   int64          `json:"needed_bytes"` // of content blocks
+-	ModelSec float64        `json:"model_seconds,omitempty"`
++	Job         string         `json:"job"`
++	Set         string         `json:"set"`
++	Archive     string         `json:"archive_id"`
++	Status      string         `json:"status"` // planned, waiting, complete
++	Media       []RecallMedium `json:"media"`
++	Waiting     []int          `json:"waiting_for,omitempty"`
++	Rebuilt     int            `json:"slices_rebuilt,omitempty"`
++	ReusedBytes int64          `json:"bytes_reused_from_recall,omitempty"`
++	Staged      int64          `json:"staged_bytes"`
++	Needed      int64          `json:"needed_bytes"` // of content blocks
++	ModelSec    float64        `json:"model_seconds,omitempty"`
+ }
+ 
+ // mediaGeometry is the model of a device: mount, positioning and transfer.
+@@ -112723,6 +112763,9 @@
+ 			m.sums[j], sb = append(m.sums[j], [32]byte(sb[:32])), sb[32:]
+ 		}
+ 	}
++	if len(sb) != 0 {
++		return nil, fmt.Errorf("archive: %s: slices.bin has trailing bytes", dir)
++	}
+ 	for j := range m.g.k + m.g.m {
+ 		done, err := readRecallDone(dir, j, m.g.slices(j))
+ 		if err != nil {
+@@ -112757,6 +112800,16 @@
+ 
+ // runRecall plans a recall (the first run, or -plan) and stages what the media given now hold of it.
+ func runRecall(dir string, roots []archiveRoot, whole []string, lost []int, media []string, geo mediaGeometry, planOnly bool) (st RecallStatus, err error) {
++	// A recall cannot stage from itself, including an alias of its directory.
++	if dir != "" {
++		if fi, e := os.Stat(dir); e == nil {
++			for _, name := range media {
++				if mi, e := os.Stat(name); e == nil && os.SameFile(fi, mi) {
++					return st, errors.New("archive: a recall cannot be its own source")
++				}
++			}
++		}
++	}
+ 	sets, rest, err := openMedia(media)
+ 	if err != nil {
+ 		return st, err
+@@ -112896,7 +112949,23 @@
+ 		}
+ 		return given.src[j]
+ 	}
+-	want := recallWant(&job, g, func(j, s int) bool { return done[j][s] }, func(j, s int) bool { return len(src(j)) > 0 })
++	available := func(j, s int) bool {
++		for _, x := range src(j) {
++			if x.done == nil || s < len(x.done) && x.done[s] {
++				return true
++			}
++		}
++		return false
++	}
++	recalled := func(j, s int) bool {
++		for _, x := range src(j) {
++			if x.done != nil && s < len(x.done) && x.done[s] {
++				return true
++			}
++		}
++		return false
++	}
++	want := recallWant(&job, g, func(j, s int) bool { return done[j][s] || recalled(j, s) }, available)
+ 	st = RecallStatus{Job: dir, Set: job.Set, Archive: job.Archive}
+ 	for j, l := range job.Need {
+ 		for _, s := range l {
+@@ -112916,11 +112985,24 @@
+ 				todo = append(todo, s)
+ 			}
+ 		}
+-		rm.Extents, rm.ReadSpan, rm.Seconds = geo.extents(g, j, todo)
++		physical := make([]int, 0, len(todo))
++		for _, s := range todo {
++			if !recalled(j, s) {
++				physical = append(physical, s)
++			}
++		}
++		rm.Extents, rm.ReadSpan, rm.Seconds = geo.extents(g, j, physical)
+ 		if !planOnly && rm.Given && len(todo) > 0 {
+-			n, err := stageColumn(dir, g, j, todo, src(j), given.sums[j])
++			// A prior recall may have only some slices of this column.
++			have := make([]int, 0, len(todo))
++			for _, s := range todo {
++				if available(j, s) {
++					have = append(have, s)
++				}
++			}
++			n, err := stageColumnTracked(dir, g, j, have, src(j), given.sums[j], &st.ReusedBytes)
+ 			rm.Staged += n
+-			for _, s := range todo[:n] {
++			for _, s := range have[:n] {
+ 				lo, hi := g.span(j, s)
+ 				rm.NewBytes += hi - lo
+ 				done[j][s] = true
+@@ -112981,6 +113063,15 @@
+ // stageColumn copies slices of column j from its sources into the job, in the medium's order: each is proven, written, made
+ // durable, and only then counted in done-NN.bin. It returns how many of todo, from the first, are staged.
+ func stageColumn(dir string, g protGeom, j int, todo []int, src []mediaSource, sums [][32]byte) (n int, err error) {
++	return stageColumnTracked(dir, g, j, todo, src, sums, nil)
++}
++
++func stageColumnTracked(dir string, g protGeom, j int, todo []int, src []mediaSource, sums [][32]byte, reused *int64) (n int, err error) {
++	if len(todo) == 0 {
++		return 0, nil
++	}
++	src = slices.Clone(src)
++	slices.SortStableFunc(src, func(a, b mediaSource) int { return cmp.Compare(b2i(a.done == nil), b2i(b.done == nil)) })
+ 	col, err := os.OpenFile(recallPath(dir, "col", j), os.O_RDWR|os.O_CREATE, 0o644)
+ 	if err != nil {
+ 		return 0, err
+@@ -112997,6 +113088,7 @@
+ 		}
+ 	}
+ 	var pending []byte
++	var pendingReuse int64
+ 	commit := func() error {
+ 		if len(pending) == 0 {
+ 			return nil
+@@ -113011,6 +113103,10 @@
+ 			return err
+ 		}
+ 		n += len(pending) / 4
++		if reused != nil {
++			*reused += pendingReuse
++		}
++		pendingReuse = 0
+ 		pending = pending[:0]
+ 		return nil
+ 	}
+@@ -113019,10 +113115,13 @@
+ 	for _, s := range todo {
+ 		lo, hi := g.span(j, s)
+ 		b := make([]byte, hi-lo)
+-		ok := false
++		ok, fromRecall := false, false
+ 		for _, x := range src {
++			if x.done != nil && (s >= len(x.done) || !x.done[s]) {
++				continue
++			}
+ 			if _, err := x.f.ReadAt(b, x.off+lo); err == nil && sha256.Sum256(b) == sums[s] {
+-				ok = true
++				ok, fromRecall = true, x.done != nil
+ 				break
+ 			}
+ 		}
+@@ -113033,6 +113132,9 @@
+ 			return n, err
+ 		}
+ 		pending = binary.LittleEndian.AppendUint32(pending, uint32(s))
++		if fromRecall {
++			pendingReuse += hi - lo
++		}
+ 		if since += hi - lo; since >= batch {
+ 			if err := commit(); err != nil {
+ 				return n, err
+@@ -159262,7 +159364,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "60c085ac5f31413969dead60892a0775525bf548ccfc724b37e1eb3d9634b1ef"
+ 
+ // END rgProducerSource
+ 

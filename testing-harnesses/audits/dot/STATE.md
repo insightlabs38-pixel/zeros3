@@ -5184,3 +5184,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-27 17:24 UTC: 33150ef7 verified23 paths #516 native recall checker and2409 actual standalone checksum result. Count516. 2385 corrected exact native0 all genuine dense/stepped pages occupied, generic backing held. 2410 sparse native extent advisory CRC reference queued driver1724. Native2398 exact DF235 build ongoing. Reclaimed aged cache323,511,542B only. Last user17:16 count515; no cumulative.
 
 2026-12-27 17:28 UTC: 0296cebb verified12 paths2385 corrected held/2410 source/driver1724. Count516. Native2398 normal/producer0 actual prior-only reused4,198,400B of9,441,280B, second run complete and prior unchanged; race underway, not accepted. 2411 native original DF235 partial bucket-check candidate queued driver1728. No cumulative.
+
+2026-12-27 17:31 UTC: badfcc0c verified7 paths2411 candidate/driver1728. Count516 until new result published. Native2398 all0 final50133b16 SHA d7f36621 #517 pending;2396 reference executing. 2412 native runtime budget declaration candidate queued driver1731. No cumulative.

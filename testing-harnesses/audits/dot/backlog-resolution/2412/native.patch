@@ -1,0 +1,224 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285274,18 +285274,19 @@
+ 
+ // RecoveryPlan is the plan's file.
+ type RecoveryPlan struct {
+-	Format     string           `json:"format"`
+-	Version    int              `json:"version"`
+-	Store      string           `json:"store_id"`
+-	Taken      time.Time        `json:"taken"`
+-	JournalSeq uint64           `json:"journal_seq"`
+-	Settings   RecoverySettings `json:"settings"`
+-	Roots      []RecoveryRoot   `json:"roots"`
+-	Sources    []RecoverySource `json:"sources,omitempty"`
+-	Uncovered  []string         `json:"uncovered,omitempty"`     // roots that no source holds
+-	Classes    []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
+-	FromPlan   []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
+-	Sum        string           `json:"sha256"`                  // of the plan with this field empty
++	Format         string           `json:"format"`
++	Version        int              `json:"version"`
++	Store          string           `json:"store_id"`
++	Taken          time.Time        `json:"taken"`
++	JournalSeq     uint64           `json:"journal_seq"`
++	Settings       RecoverySettings `json:"settings"`
++	RuntimeBudgets *BudgetPolicy    `json:"runtime_budgets,omitempty"`
++	Roots          []RecoveryRoot   `json:"roots"`
++	Sources        []RecoverySource `json:"sources,omitempty"`
++	Uncovered      []string         `json:"uncovered,omitempty"`     // roots that no source holds
++	Classes        []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
++	FromPlan       []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
++	Sum            string           `json:"sha256"`                  // of the plan with this field empty
+ }
+ 
+ type RecoverySettings struct {
+@@ -285503,6 +285504,15 @@
+ 	if want != p.Sum {
+ 		return nil, recErr("%s is damaged or was changed: its SHA-256 does not match", name)
+ 	}
++	if p.RuntimeBudgets != nil {
++		b, err := json.Marshal(p.RuntimeBudgets)
++		if err != nil {
++			return nil, err
++		}
++		if _, err = parseBudgetPolicy(b); err != nil {
++			return nil, recErr("runtime budgets: %v", err)
++		}
++	}
+ 	return p, nil
+ }
+ 
+@@ -285677,25 +285687,30 @@
+ 
+ // RecoveryCheck is what check and run report.
+ type RecoveryCheck struct {
+-	Plan        string   `json:"plan_sha256"`
+-	Store       string   `json:"store_id"`
+-	Roots       int      `json:"roots"`
+-	Same        bool     `json:"same"`
+-	Missing     []string `json:"missing,omitempty"`
+-	Different   []string `json:"different,omitempty"` // roots at another commitment, and settings
+-	Extra       []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
+-	Accepted    []string `json:"accepted,omitempty"`  // differences the caller accepted
+-	Applied     []string `json:"applied,omitempty"`   // settings run set from the plan
+-	Rehomed     []string `json:"rehomed_owners,omitempty"`
+-	Sources     []string `json:"sources,omitempty"`
+-	ChunksIn    int64    `json:"chunks_imported,omitempty"`
+-	ChunksAgain int64    `json:"chunks_reused,omitempty"`
+-	Ms          float64  `json:"ms,omitempty"`
++	Plan             string   `json:"plan_sha256"`
++	Store            string   `json:"store_id"`
++	Roots            int      `json:"roots"`
++	Same             bool     `json:"same"`
++	Missing          []string `json:"missing,omitempty"`
++	Different        []string `json:"different,omitempty"` // roots at another commitment, and settings
++	Extra            []string `json:"extra,omitempty"`     // roots the plan does not name: newer, or another store's
++	Accepted         []string `json:"accepted,omitempty"`  // differences the caller accepted
++	RuntimeUnchecked []string `json:"runtime_unchecked,omitempty"`
++	RuntimeChecked   []string `json:"runtime_checked,omitempty"`
++	Applied          []string `json:"applied,omitempty"` // settings run set from the plan
++	Rehomed          []string `json:"rehomed_owners,omitempty"`
++	Sources          []string `json:"sources,omitempty"`
++	ChunksIn         int64    `json:"chunks_imported,omitempty"`
++	ChunksAgain      int64    `json:"chunks_reused,omitempty"`
++	Ms               float64  `json:"ms,omitempty"`
+ }
+ 
+ // compare says how the state of a store differs from the plan. accept names differences ("protection") that are not counted.
+ func (p *RecoveryPlan) compare(got *RecoveryPlan, accept ...string) RecoveryCheck {
+ 	c := RecoveryCheck{Plan: p.Sum, Store: got.Store, Roots: len(p.Roots)}
++	if p.RuntimeBudgets != nil {
++		c.RuntimeUnchecked = []string{"budgets (server configuration, not applied)"}
++	}
+ 	have := map[string]*RecoveryRoot{}
+ 	for i := range got.Roots {
+ 		have[got.Roots[i].name()] = &got.Roots[i]
+@@ -285782,11 +285797,48 @@
+ 	return "sha256:" + hex.EncodeToString(sum[:6])
+ }
+ 
++// recoveryBudgetFile reads the explicit declaration, bounded by the same
++// maximum as a recovery plan, and rejects trailing JSON before native parsing.
++func recoveryBudgetFile(path string) (*BudgetPolicy, error) {
++	b, err := readBoundedFile(path, recoveryMaxBytes)
++	if err != nil {
++		return nil, err
++	}
++	dec := json.NewDecoder(bytes.NewReader(b))
++	var raw json.RawMessage
++	if err := dec.Decode(&raw); err != nil {
++		return nil, err
++	}
++	var extra json.RawMessage
++	if err := dec.Decode(&extra); err != io.EOF {
++		return nil, recErr("runtime budgets have trailing data")
++	}
++	p, err := parseBudgetPolicy(raw)
++	if err != nil {
++		return nil, err
++	}
++	return &p, nil
++}
++
+ func checkRecovery(planFile, dir string, accept ...string) (RecoveryCheck, error) {
++	return checkRecoveryWithBudget(planFile, dir, "", accept...)
++}
++
++func checkRecoveryWithBudget(planFile, dir, budgetFile string, accept ...string) (RecoveryCheck, error) {
+ 	p, err := readRecoveryPlan(planFile)
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+ 	}
++	var actual *BudgetPolicy
++	if budgetFile != "" {
++		if p.RuntimeBudgets == nil {
++			return RecoveryCheck{}, recErr("the plan has no runtime budget declaration")
++		}
++		actual, err = recoveryBudgetFile(budgetFile)
++		if err != nil {
++			return RecoveryCheck{}, err
++		}
++	}
+ 	s, err := OpenStoreShared(dir)
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+@@ -285798,7 +285850,24 @@
+ 	if err != nil {
+ 		return RecoveryCheck{}, err
+ 	}
+-	return p.compare(got, accept...), nil
++	c := p.compare(got, accept...)
++	if actual != nil {
++		want, err := json.Marshal(p.RuntimeBudgets)
++		if err != nil {
++			return c, err
++		}
++		have, err := json.Marshal(actual)
++		if err != nil {
++			return c, err
++		}
++		c.RuntimeUnchecked = nil
++		c.RuntimeChecked = []string{"budgets (declaration only)"}
++		if !bytes.Equal(want, have) {
++			c.Different = append(c.Different, "runtime budgets: supplied declaration differs from the plan")
++			c.Same = false
++		}
++	}
++	return c, nil
+ }
+ 
+ // ---- restoring ----
+@@ -286062,12 +286131,13 @@
+ 
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+-  plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
++  plan -store DIR [-domain DIR ...] [-budgets FILE] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+-  check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings
++  check -plan PLAN -store DIR [-unprotected] [-budgets FILE]
++         compare a store with the plan; an explicit runtime budget declaration is never applied
+   discard -store NEW     remove what a run that did not finish left in NEW.recovering`
+ 
+ func runRecoveryCmd(args []string) {
+@@ -286087,17 +286157,28 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
++	budgetFile := f.String("budgets", "", "")
+ 	var domains, protect stringsFlag
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++	if *budgetFile != "" && args[0] != "plan" && args[0] != "check" {
++		usage()
++	}
+ 	switch args[0] {
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+ 			usage()
+ 		}
++		var declaration *BudgetPolicy
++		if *budgetFile != "" {
++			var err error
++			declaration, err = recoveryBudgetFile(*budgetFile)
++			fail(err)
++		}
+ 		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
+ 		fail(err)
++		p.RuntimeBudgets = declaration
+ 		b, err := p.seal()
+ 		fail(err)
+ 		fail(writeFileDurable(filepath.Dir(*out), *out, append(b, '\n')))
+@@ -286128,7 +286209,7 @@
+ 		if *unprotected {
+ 			accept = append(accept, "protection")
+ 		}
+-		c, err := checkRecovery(*plan, *dir, accept...)
++		c, err := checkRecoveryWithBudget(*plan, *dir, *budgetFile, accept...)
+ 		fail(err)
+ 		volPrint(c)
+ 		if !c.Same {
