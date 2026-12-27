@@ -192,8 +192,13 @@ func TestDF239Owners(t *testing.T) {
 			t.Fatalf("another owner: %s %v %+v", x[1], err, list)
 		}
 	}
-	if err := rc.do(http.MethodPost, "merge", url.Values{"tree": {fork.Tree}}, body, nil); err == nil {
-		t.Fatal("another owner merged")
+	var own FileTreeRoot
+	mustOK(t, rc.do(http.MethodPost, "create", nil, nil, &own))
+	if err := rc.do(http.MethodPost, "merge", url.Values{"tree": {own.Tree}}, body, nil); err == nil {
+		t.Fatal("another owner merged the owner's branch into its own tree")
+	}
+	if err := rc.do(http.MethodGet, "diff", url.Values{"tree": {own.Tree}, "with": {fork.Tree}}, nil, nil); err == nil {
+		t.Fatal("another owner compared its tree with the owner's")
 	}
 
 	// An application of the owner's: a bucket and the tree.
