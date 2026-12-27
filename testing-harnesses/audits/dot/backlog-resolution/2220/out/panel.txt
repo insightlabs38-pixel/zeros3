@@ -1,0 +1,9 @@
+=== RUN   TestBacklogActionDurableMapping2220
+=== RUN   TestBacklogActionDurableMapping2220/compile
+    regression_test.go:273: actual parent bytes=4250241 ordered parts=47 record bytes=1687 duplicate ordinal retained, re-created missing name, reopen and absent-parent refusal
+=== RUN   TestBacklogActionDurableMapping2220/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar
+    regression_test.go:273: actual parent bytes=4456448 ordered parts=17 record bytes=637 duplicate ordinal retained, re-created missing name, reopen and absent-parent refusal
+--- PASS: TestBacklogActionDurableMapping2220 (0.43s)
+    --- PASS: TestBacklogActionDurableMapping2220/compile (0.19s)
+    --- PASS: TestBacklogActionDurableMapping2220/0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar (0.24s)
+PASS
