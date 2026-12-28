@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116903,8 +116903,28 @@
+ 	return nil
+ }
+ 
++// repRootCharge conservatively estimates the retained root shape
++// rather than treating every wire byte as six heap bytes. Descriptor-heavy
++// roots retain the map, refs and derived offsets independently of the
++// temporary input frame. Keep the old price for small roots and never
++// exceed it; the cache charge remains an estimate, not global memory use
++// (external readers and other allocation classes can outlive eviction).
++func repRootCharge(r *repRoot, fileSize int64) int64 {
++	old := 6*fileSize + 512
++	if len(r.Descs) < 4 {
++		return old
++	}
++	shape := int64(768 + len(r.ManifestUUID))
++	for _, d := range r.Descs {
++		if d == nil {
++			return old
++		}
++		shape += 320 + 48*int64(cap(d.Refs)) + 16*int64(cap(d.offs))
++	}
++	return min(old, max(3*fileSize+512, shape))
++}
+ func (c *repReadCache) putRoot(r *repRoot, fileSize int64, sig repFileSignature) {
+-	cost := 6*fileSize + 512
++	cost := repRootCharge(r, fileSize)
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if cost > c.max/4 {
+@@ -159262,7 +159282,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "610d019b2e3cdf11420493c073724b2dfd3e79d68863965caedb7fd95dfb0829"
+ 
+ // END rgProducerSource
+ 

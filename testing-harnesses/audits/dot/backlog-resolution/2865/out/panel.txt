@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeRootShapeCharge2865
+    regression_test.go:125: actual native shape root desc=8 wire=2013 new=7300 old=12590
+    regression_test.go:125: actual native shape root desc=32 wire=6583 new=23780 old=40010
+    regression_test.go:125: actual native shape root desc=64 wire=12878 new=46484 old=77780
+    regression_test.go:125: actual native shape root desc=8 wire=1906 new=7060 old=11948
+    regression_test.go:125: actual native shape root desc=32 wire=6479 new=23924 old=39386
+    regression_test.go:125: actual native shape root desc=64 wire=12667 new=46100 old=76514
+    regression_test.go:125: actual native shape root desc=8 wire=2012 new=7300 old=12584
+    regression_test.go:125: actual native shape root desc=32 wire=6337 new=23476 old=38534
+    regression_test.go:125: actual native shape root desc=64 wire=12665 new=45908 old=76502
+    regression_test.go:125: actual native shape root desc=8 wire=2082 new=7332 old=13004
+    regression_test.go:125: actual native shape root desc=32 wire=6372 new=23300 old=38744
+    regression_test.go:125: actual native shape root desc=64 wire=12627 new=45412 old=76274
+    regression_test.go:125: actual native shape root desc=8 wire=2081 new=7332 old=12998
+    regression_test.go:125: actual native shape root desc=32 wire=6266 new=22964 old=38108
+    regression_test.go:125: actual native shape root desc=64 wire=12522 new=44980 old=75644
+    regression_test.go:162: actual native gzip root members=2 desc=0 wire=114 new=1196 old=1196
+    regression_test.go:162: actual native gzip root members=8 desc=0 wire=114 new=1196 old=1196
+    regression_test.go:162: actual native gzip root members=16 desc=0 wire=114 new=1196 old=1196
+    regression_test.go:244: actual mixed native range budget=131072 mult=6 rep=0 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=1589640 final delta=218864 wall=200.251972ms
+    regression_test.go:244: actual mixed native range budget=131072 mult=0 rep=0 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=1553720 final delta=225736 wall=157.730571ms
+    regression_test.go:244: actual mixed native range budget=131072 mult=0 rep=1 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=1553720 final delta=225736 wall=151.368886ms
+    regression_test.go:244: actual mixed native range budget=131072 mult=6 rep=1 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=1589848 final delta=219072 wall=152.870877ms
+    regression_test.go:244: actual mixed native range budget=524288 mult=6 rep=0 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=1718872 final delta=358240 wall=163.576392ms
+    regression_test.go:244: actual mixed native range budget=524288 mult=0 rep=0 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=1867552 final delta=483528 wall=192.323084ms
+    regression_test.go:244: actual mixed native range budget=524288 mult=0 rep=1 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=1867552 final delta=483640 wall=174.049925ms
+    regression_test.go:244: actual mixed native range budget=524288 mult=6 rep=1 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=1720024 final delta=359392 wall=168.835135ms
+    regression_test.go:244: actual mixed native range budget=2097152 mult=6 rep=0 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=1913304 final delta=576760 wall=150.93475ms
+    regression_test.go:244: actual mixed native range budget=2097152 mult=0 rep=0 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=1913416 final delta=576984 wall=212.985368ms
+    regression_test.go:244: actual mixed native range budget=2097152 mult=0 rep=1 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=1913304 final delta=576760 wall=906.008009ms
+    regression_test.go:244: actual mixed native range budget=2097152 mult=6 rep=1 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=1913304 final delta=576760 wall=207.064794ms
+--- PASS: TestBacklogNativeRootShapeCharge2865 (8.40s)
+PASS
