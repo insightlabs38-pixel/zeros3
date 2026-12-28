@@ -18,7 +18,7 @@ for path in sys.argv[1:]:
             row=v
         if line.startswith('case='):
             assert arm and row and v['case']==row['cohort']
-            n=int(v['case'].split('/')[-1])
+            n=int(v['case'].removesuffix('+scrub').split('/')[-1])
             peers,shared,cost,refused=a=[int(row[k]) for k in ('groups','logical','charged','refused')]
             assert min(a)>=0 and (not shared or cost) and (peers or not any(a))
             if arm['arm'] in ('BV','BR') or v['case'].split('/')[2]=='1':

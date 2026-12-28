@@ -1,0 +1,49 @@
+"""One image per fixture, initial three warmups retained separately.
+Six blocks, all policy permutations. Never normalize by guest speed.
+Expansion counts record calls weighted by logical size. A compare-only
+decline can alter subsequent scheduling and the set of matching peers."""
+from itertools import permutations
+from pathlib import Path
+from statistics import median
+import sys
+print('row spec turn mode MBs CPUus first95 p99 allocB packB expandedB records checkedB reusedB matched miss busy rejected gc pauseUS throttleUS')
+for path in sys.argv[1:]:
+    lines=Path(path).read_text().splitlines()
+    assert lines.count('PASS')==1 and lines[-1].startswith('probe=after')
+    sets={}
+    current=None
+    for line in lines:
+        v=dict(t.split('=',1) for t in line.split() if '=' in t)
+        if line.startswith('turn='):
+            assert current is None
+            current=v
+        if line.startswith('cohort='):
+            assert v['cohort']==current['spec']
+            current['reused']=v['logical']
+        if line.startswith(('work calls=','gcRuns=','periods=')):
+            current.update(v)
+        if not line.startswith('case='):continue
+        spec=v['case']
+        n=int(spec.split('/')[-1])
+        rows=sets.setdefault(spec,[])
+        assert current['spec']==spec and int(current['turn'])==len(rows)
+        mode=current['mode']
+        if mode=='0':assert int(current['calls'])==0
+        if 'disjoint' in path or spec.startswith('bulk/'):
+            assert current['reused']=='0'
+        x={k:float(v[k]) for k in ('MBs','cpuUSop','first95','p99','heapBop','packBop')}
+        x.update({k:int(current[k])/n for k in ('expanded','records','checked','reused')})
+        print('warm' if len(rows)<3 else 'data',spec,len(rows),mode,*(f'{val:.3f}' for val in x.values()),*(current[k] for k in ('matched','miss','busy','rejected','gcRuns','gcPauseUS','throttledUS')))
+        rows.append((mode,x))
+        current=None
+    assert sets and current is None
+    for spec,rows in sets.items():
+        assert len(rows)==21 and [m for m,x in rows[:3]]==list('012')
+        blocks=[dict(rows[i:i+3]) for i in range(3,21,3)]
+        assert set(tuple(b) for b in blocks)==set(permutations('012'))
+        for arm,ref in [('1','0'),('2','0'),('2','1')]:
+            for k in ('MBs','cpuUSop','first95','p99','heapBop','packBop','expanded','records'):
+                ratios=[b[arm][k]/b[ref][k] for b in blocks if b[ref][k]]
+                if not ratios:continue
+                assert len(ratios)==6
+                print('ratio',spec,arm,ref,k,f'{median(ratios):.4f}',sum(x<1 for x in ratios),sum(x>1 for x in ratios),','.join(f'{x:.4f}' for x in ratios))
