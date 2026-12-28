@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141355,14 +141355,16 @@
+ 	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
+ 	gq         []xdProgKey
+ 	gi         int
++	gWrapped   bool // all ghost slots have been replaced since reset
+ 	// next holds where recent served ranges of a content ended (bounded FIFO; DF134: one per span, so that several
+ 	// readers of one content do not hide each other): a request that continues one is part of a sequential scan and
+ 	// admits the units it decodes on their first sighting.
+-	next map[xdScanKey]int64
+-	nq   []xdScanKey
+-	ni   int
+-	gen  uint64 // DF50: advanced by every purge; an admission prepared under an older one is refused
+-	st   struct{ hits, first, misses, admits, evictions, waits, stale atomic.Int64 }
++	next     map[xdScanKey]int64
++	nq       []xdScanKey
++	ni       int
++	nWrapped bool   // all scan slots have been replaced since reset
++	gen      uint64 // DF50: advanced by every purge; an admission prepared under an older one is refused
++	st       struct{ hits, first, misses, admits, evictions, waits, stale atomic.Int64 }
+ }
+ 
+ // xdProgCacheDefaultBytes is the default budget. ZEROS3_XD_PROG_CACHE_MIB (0 disables) overrides it: a
+@@ -141412,10 +141414,13 @@
+ 	}
+ 	k := xdScanKey{sha, end / spanSize}
+ 	if _, held := c.next[k]; !held {
+-		if old := c.nq[c.ni]; old != (xdScanKey{}) {
++		if old := c.nq[c.ni]; c.nWrapped && old != (xdScanKey{}) {
+ 			delete(c.next, old)
+ 		}
+ 		c.nq[c.ni], c.ni = k, (c.ni+1)%len(c.nq)
++		if c.ni == 0 {
++			c.nWrapped = true
++		}
+ 	}
+ 	c.next[k] = end
+ 	return ok
+@@ -141461,10 +141466,10 @@
+ 	c.mu.Lock()
+ 	c.gen++
+ 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
+-	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+-	clear(c.gq)
+-	c.next, c.ni = map[xdScanKey]int64{}, 0
+-	clear(c.nq)
++	// Keys contain only values. Slots from the old epoch are ignored until
++	// each has been overwritten; neither FIFO needs a full memory clear.
++	c.ghost, c.gi, c.gWrapped = map[xdProgKey]struct{}{}, 0, false
++	c.next, c.ni, c.nWrapped = map[xdScanKey]int64{}, 0, false
+ 	c.mu.Unlock()
+ }
+ 
+@@ -141498,10 +141503,10 @@
+ 		e = next
+ 	}
+ 	c.gen++
+-	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+-	clear(c.gq)
+-	c.next, c.ni = map[xdScanKey]int64{}, 0
+-	clear(c.nq)
++	// Keys contain only values. Slots from the old epoch are ignored until
++	// each has been overwritten; neither FIFO needs a full memory clear.
++	c.ghost, c.gi, c.gWrapped = map[xdProgKey]struct{}{}, 0, false
++	c.next, c.ni, c.nWrapped = map[xdScanKey]int64{}, 0, false
+ }
+ 
+ // load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
+@@ -141570,10 +141575,13 @@
+ 
+ // remember notes a first sighting of k (bounded FIFO). Called with mu held.
+ func (c *xdProgCache) remember(k xdProgKey) {
+-	if old := c.gq[c.gi]; old != (xdProgKey{}) {
++	if old := c.gq[c.gi]; c.gWrapped && old != (xdProgKey{}) {
+ 		delete(c.ghost, old)
+ 	}
+ 	c.gq[c.gi], c.gi = k, (c.gi+1)%len(c.gq)
++	if c.gi == 0 {
++		c.gWrapped = true
++	}
+ 	c.ghost[k] = struct{}{}
+ }
+ 
+@@ -159262,7 +159270,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "63f8b15fbb78b2cb908b165b797d7f670a7131a7616c710671461e203e07eacc"
+ 
+ // END rgProducerSource
+ 

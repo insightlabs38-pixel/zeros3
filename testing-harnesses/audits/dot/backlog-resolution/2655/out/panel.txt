@@ -1,0 +1,10 @@
+=== RUN   TestBacklogProgramRingReset2655
+    regression_test.go:121: paired actual cache reset kernel rep=0 3000 purges stock/new=[6.078134ms 253.473µs] allocation=[432000 432000]
+    regression_test.go:121: paired actual cache reset kernel rep=1 3000 purges stock/new=[7.338441ms 186.882µs] allocation=[432000 432000]
+    regression_test.go:121: paired actual cache reset kernel rep=2 3000 purges stock/new=[8.068478ms 251.359µs] allocation=[432000 432000]
+    regression_test.go:121: paired actual cache reset kernel rep=3 3000 purges stock/new=[6.805432ms 183.066µs] allocation=[432000 432000]
+    regression_test.go:121: paired actual cache reset kernel rep=4 3000 purges stock/new=[6.462895ms 197.959µs] allocation=[432000 432000]
+    regression_test.go:179: arm=0 actual signed current/history ranges=96 bytes=393216 elapsed=14.49352ms program stats before={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0} after={Entries:1 Bytes:637 Budget:16777216 Hits:20 First:28 Misses:14 Admits:14 Evictions:0 Waits:0}
+    regression_test.go:179: arm=1 actual signed current/history ranges=96 bytes=393216 elapsed=10.507358ms program stats before={Entries:1 Bytes:637 Budget:16777216 Hits:20 First:28 Misses:14 Admits:14 Evictions:0 Waits:0} after={Entries:0 Bytes:0 Budget:16777216 Hits:20 First:28 Misses:14 Admits:14 Evictions:0 Waits:0}
+--- PASS: TestBacklogProgramRingReset2655 (0.81s)
+PASS
