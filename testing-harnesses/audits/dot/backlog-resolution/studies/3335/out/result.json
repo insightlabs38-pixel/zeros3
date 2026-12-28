@@ -1,0 +1,180 @@
+{
+  "source_sha": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",
+  "rows": 4096,
+  "dimension": 784,
+  "model": "segmented high+low actual serialized container, query path no source array",
+  "results": [
+    {
+      "block": 16,
+      "stored": 1883403,
+      "baseline": 1837090,
+      "header_directory": 24664,
+      "random_reads": [
+        31233,
+        32249,
+        31611,
+        32369
+      ],
+      "queries": [
+        {
+          "index_read": 850805,
+          "read": 941601,
+          "groups": 22,
+          "evals": 21952,
+          "bound_cpu": 0.052647407999999896,
+          "query_cpu": 0.06986947399999999,
+          "nq": 1
+        },
+        {
+          "index_read": 850805,
+          "read": 1427893,
+          "groups": 143,
+          "evals": 215600,
+          "bound_cpu": 0.21199151799999993,
+          "query_cpu": 0.3349371349999999,
+          "nq": 8
+        },
+        {
+          "index_read": 850805,
+          "read": 1839860,
+          "groups": 245,
+          "evals": 1160320,
+          "bound_cpu": 1.404722374,
+          "query_cpu": 1.692990115,
+          "nq": 32
+        }
+      ],
+      "full_sha": "f694c40b2a8774729199e692e27c533a498478b780f77bb253da01d2287163c5",
+      "wire_sha": "51658990a40fa946db8f39372a7e2e73f8d79f3d472829a22c124b1ccfa23143"
+    },
+    {
+      "block": 32,
+      "stored": 1854979,
+      "baseline": 1826641,
+      "header_directory": 12376,
+      "random_reads": [
+        26384,
+        26068,
+        26870,
+        27091
+      ],
+      "queries": [
+        {
+          "index_read": 831500,
+          "read": 1009976,
+          "groups": 22,
+          "evals": 22736,
+          "bound_cpu": 0.05479727599999995,
+          "query_cpu": 0.06611221600000006,
+          "nq": 1
+        },
+        {
+          "index_read": 831500,
+          "read": 1703070,
+          "groups": 109,
+          "evals": 246960,
+          "bound_cpu": 0.23829189900000003,
+          "query_cpu": 0.30113955800000003,
+          "nq": 8
+        },
+        {
+          "index_read": 831500,
+          "read": 1854979,
+          "groups": 128,
+          "evals": 1219904,
+          "bound_cpu": 0.8329371879999998,
+          "query_cpu": 0.9302818350000002,
+          "nq": 32
+        }
+      ],
+      "full_sha": "f694c40b2a8774729199e692e27c533a498478b780f77bb253da01d2287163c5",
+      "wire_sha": "78764141b979b3bcaf57d11d96493c277fa0ca9b39a7c4fac45c5c855fd0e522"
+    },
+    {
+      "block": 64,
+      "stored": 1840971,
+      "baseline": 1822257,
+      "header_directory": 6232,
+      "random_reads": [
+        34006,
+        33631,
+        35240,
+        35097
+      ],
+      "queries": [
+        {
+          "index_read": 825118,
+          "read": 1159907,
+          "groups": 21,
+          "evals": 24304,
+          "bound_cpu": 0.03697716100000026,
+          "query_cpu": 0.043939386999999996,
+          "nq": 1
+        },
+        {
+          "index_read": 825118,
+          "read": 1808936,
+          "groups": 62,
+          "evals": 264208,
+          "bound_cpu": 0.7783642639999995,
+          "query_cpu": 0.8317096159999995,
+          "nq": 8
+        },
+        {
+          "index_read": 825118,
+          "read": 1840971,
+          "groups": 64,
+          "evals": 1272432,
+          "bound_cpu": 0.7283274949999994,
+          "query_cpu": 0.7688534689999997,
+          "nq": 32
+        }
+      ],
+      "full_sha": "f694c40b2a8774729199e692e27c533a498478b780f77bb253da01d2287163c5",
+      "wire_sha": "ee34c369a8c15e3b15888b171175b08971d8e65855dcf465fe27c7f23bad6036"
+    },
+    {
+      "block": 128,
+      "stored": 1836872,
+      "baseline": 1820638,
+      "header_directory": 3160,
+      "random_reads": [
+        59479,
+        56364,
+        59917,
+        59737
+      ],
+      "queries": [
+        {
+          "index_read": 821622,
+          "read": 1393897,
+          "groups": 18,
+          "evals": 29008,
+          "bound_cpu": 0.040188163999999915,
+          "query_cpu": 0.04768360000000005,
+          "nq": 1
+        },
+        {
+          "index_read": 821622,
+          "read": 1836872,
+          "groups": 32,
+          "evals": 286944,
+          "bound_cpu": 0.29598826700000025,
+          "query_cpu": 0.3158787720000005,
+          "nq": 8
+        },
+        {
+          "index_read": 821622,
+          "read": 1836872,
+          "groups": 32,
+          "evals": 1342208,
+          "bound_cpu": 1.3357445809999993,
+          "query_cpu": 1.3987068999999996,
+          "nq": 32
+        }
+      ],
+      "full_sha": "f694c40b2a8774729199e692e27c533a498478b780f77bb253da01d2287163c5",
+      "wire_sha": "816bc499a105ca9711695abaee5ee5e7451f0c87ca884da778782f41b9194501"
+    }
+  ]
+}

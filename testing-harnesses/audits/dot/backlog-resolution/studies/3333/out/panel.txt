@@ -1,0 +1,5 @@
+=== RUN   TestBacklogExactVectorHAR3333
+    regression_test.go:125: actual HAR f32 subject-heldout 16 queries rows=2048 dimension=561 logical=4154654 selected=525675 eval=5996193/18382848 exact top score aligned bits=94 oracle all-distance bits=98 batchwall=317.503785ms
+    regression_test.go:125: actual HAR f64 subject-heldout 16 queries rows=2048 dimension=561 logical=8509568 selected=1071627 eval=5996193/18382848 exact top score aligned bits=150 oracle all-distance bits=154 batchwall=896.379042ms
+--- PASS: TestBacklogExactVectorHAR3333 (2.75s)
+PASS
