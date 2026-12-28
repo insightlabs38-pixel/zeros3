@@ -1,0 +1,9 @@
+=== RUN   TestBacklogStatsSharedCapture2787
+    regression_test.go:108: actual native current capture fused=false rows=8192 buckets=36 wall=10.036569ms alloc=3616672 mallocs=32858
+    regression_test.go:108: actual native current capture fused=true rows=8192 buckets=36 wall=7.589826ms alloc=2304064 mallocs=24622
+    regression_test.go:108: actual native current capture fused=false rows=8192 buckets=36 wall=7.555423ms alloc=3616344 mallocs=32855
+    regression_test.go:108: actual native current capture fused=true rows=8192 buckets=36 wall=6.100432ms alloc=2304064 mallocs=24622
+    regression_test.go:108: actual native current capture fused=false rows=8192 buckets=36 wall=9.983359ms alloc=3616344 mallocs=32855
+    regression_test.go:108: actual native current capture fused=true rows=8192 buckets=36 wall=7.47694ms alloc=2304064 mallocs=24622
+--- PASS: TestBacklogStatsSharedCapture2787 (1.08s)
+PASS

@@ -5760,3 +5760,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:43 UTC: b1cadc49 verified15 paths. Count608 unchanged; genuine user/activity update08:42. 2786 normal exact decimal panel0 5168 rational conversions and actual policy, producer0, race active. 2787 MA15 shared current capture reference queued independently. No cumulative. 
 
 2026-12-28 08:45 UTC: b844f9b5 verified5 paths. 2786 actual native normal/race/producer/exact replay0, accepted #609 pending GitHub separate verification. 5168 independent rational conversions and real policy exact. Added targeted original MA semantic references to existing evidence, no duplicate or new acceptance. 2787 running; no cumulative.
+
+2026-12-28 08:47 UTC: 192ecc61 verified20 paths, accepted count609. 2787 reference0 exact rootLog/bucket sets, allocation -36.3% scoped enumeration. 2788 independent native candidate complete stats normal/race/producer/replay queued, with actual history+typed roots. Reclaimed474.24MB old compiler cache. No cumulative.
