@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeSSTRestart2947
+    regression_test.go:119: major-snappy form=blocks blocks=4682 group=0 directory=74936→9400 retained=983189→917653 selected wall stock=4.467ms sparse=1.786ms
+    regression_test.go:119: major-snappy form=ukv blocks=4682 group=4682 directory=112392→14088 retained=1337324→1239020 selected wall stock=3.075ms sparse=2.849ms
+    regression_test.go:119: near-raw form=blocks blocks=9363 group=0 directory=149832→18760 retained=1957991→1826919 selected wall stock=1.160ms sparse=1.138ms
+    regression_test.go:119: near-raw form=ukv blocks=9363 group=9363 directory=224736→28128 retained=2663686→2467078 selected wall stock=2.077ms sparse=3.124ms
+--- PASS: TestBacklogNativeSSTRestart2947 (0.91s)
+PASS
