@@ -1,0 +1,1 @@
+Original D56-V read-only decided-root reference first compile-only failure: generated compact import line accidentally removed while cleaning unused import, no native result or rejected idea. Separate corrected2603 retains source proof design and actual owned process-cut test, pending.

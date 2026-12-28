@@ -1,0 +1,559 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6df26dd53846a7be9f1147b750134c35ab8156234a49066e89f16e3b513af48f"
++const rgProducerSource = "682552f1a2fc9ea2468bf00a01e1ec2272403e6be59402ee40bd55b513c5b026"
+ 
+ // END rgProducerSource
+ 
+@@ -319145,6 +319145,7 @@
+ 	offsets              []uint64
+ 	limits               map[uint64]int64
+ 	sparse               bool
++	fixedPlain           int64
+ }
+ 
+ func openBloscVLFrame(r *b2Source, lookup func(uint64) (*b2Source, error)) (*bloscVLFrame, error) {
+@@ -319152,7 +319153,7 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
+-	if !bytes.Equal(h[:11], []byte{0x9e, 0xa8, 'b', '2', 'f', 'r', 'a', 'm', 'e', 0, 0xd2}) || h[15] != 0xcf || binary.BigEndian.Uint64(h[16:]) != uint64(r.size) || h[24] != 0xa4 || h[25] != 0xd3 && h[25] != 0x12 || h[29] != 0xd3 || h[38] != 0xd3 {
++	if !bytes.Equal(h[:11], []byte{0x9e, 0xa8, 'b', '2', 'f', 'r', 'a', 'm', 'e', 0, 0xd2}) || h[15] != 0xcf || binary.BigEndian.Uint64(h[16:]) != uint64(r.size) || h[24] != 0xa4 || h[25] != 0xd3 && h[25] != 0x93 && h[25] != 0x12 || h[29] != 0xd3 || h[38] != 0xd3 || h[47] != 0xd2 || h[52] != 0xd2 || h[57] != 0xd2 {
+ 		return nil, fmt.Errorf("VL frame header")
+ 	}
+ 	hl, data := int64(binary.BigEndian.Uint32(h[11:])), binary.BigEndian.Uint64(h[39:])
+@@ -319167,6 +319168,12 @@
+ 	if !sparse {
+ 		v.end += int64(data)
+ 	}
++	if h[25] == 0x93 {
++		v.fixedPlain = int64(binary.BigEndian.Uint32(h[58:]))
++		if v.fixedPlain < 1 || v.fixedPlain > arrayMaxChunk || v.logical <= 0 {
++			return nil, fmt.Errorf("fixed VL frame chunk geometry")
++		}
++	}
+ 	tr, e := r.at(r.size-23, 23)
+ 	if e != nil {
+ 		return nil, e
+@@ -319184,7 +319191,7 @@
+ 		}
+ 		return v, nil
+ 	}
+-	if h[25] != 0xd3 {
++	if h[25] != 0xd3 && h[25] != 0x93 {
+ 		return nil, fmt.Errorf("nonempty frame is not VL")
+ 	}
+ 	idx, e := b2OpenChunk(r, v.end, r.size-t)
+@@ -319214,6 +319221,9 @@
+ 			v.limits[off] = 0
+ 		}
+ 	}
++	if v.fixedPlain > 0 && int64(len(v.offsets)) != 1+(v.logical-1)/v.fixedPlain {
++		return nil, fmt.Errorf("fixed VL frame chunk count")
++	}
+ 	slices.Sort(physical)
+ 	for i, off := range physical {
+ 		if sparse {
+@@ -319258,6 +319268,9 @@
+ 	if h[0] != 6 || h[1] != 1 || h[2]&5 != 5 || h[2]&0x10 == 0 || h[2]&0x0a != 0 || h[3] != 1 || h[30] != 1 || h[31] != 0 || h[23] != 0 || !volIsZero(h[16:22]) || !volIsZero(h[24:30]) || n < 1 || n > arrayMaxChunk || nb < 1 || nb > n || cb < 32 || nb > (cb-32)/8 || int64(cb) > limit-at || v.sparse && int64(cb) != r.size {
+ 		return nil, fmt.Errorf("VL known chunk geometry")
+ 	}
++	if v.fixedPlain > 0 && int64(n) != min(v.fixedPlain, v.logical-int64(j)*v.fixedPlain) {
++		return nil, fmt.Errorf("fixed VL logical chunk size")
++	}
+ 	table, e := r.at(at+32, 4*nb)
+ 	if e != nil {
+ 		return nil, e
+@@ -319744,6 +319757,14 @@
+ 	return s.batchFrameRead(ctx, tree, gen, at, chunk, block, &item)
+ }
+ func batchFileOutput(path string, b []byte) error {
++	return batchAtomicOutput(path, func(dst io.Writer) error {
++		n, e := dst.Write(b)
++		if e == nil && n != len(b) { e = io.ErrShortWrite }
++		return e
++	})
++}
++
++func batchAtomicOutput(path string, write func(io.Writer) error) error {
+ 	mode := os.FileMode(0644)
+ 	if fi, e := os.Lstat(path); e == nil {
+ 		if !fi.Mode().IsRegular() {
+@@ -319763,13 +319784,9 @@
+ 	if e = f.Chmod(mode); e != nil {
+ 		return e
+ 	}
+-	n, e := f.Write(b)
+-	if e != nil {
++	if e = write(f); e != nil {
+ 		return e
+ 	}
+-	if n != len(b) {
+-		return io.ErrShortWrite
+-	}
+ 	if e = f.Sync(); e != nil {
+ 		return e
+ 	}
+@@ -319783,6 +319800,409 @@
+ }
+ 
+ 
++// Checked FlatBuffers envelope traversal for known Arrow IPC messages only.
++// Record bodies remain opaque; no Arrow object is instantiated by ZeroS3.
++type batchArrowFB struct{ b []byte }
++
++func (p batchArrowFB) table(at int) (v, n, size int, e error) {
++	if at < 0 || at > len(p.b)-4 {
++		return 0, 0, 0, fmt.Errorf("IPC table extent")
++	}
++	v64 := int64(at) - int64(int32(binary.LittleEndian.Uint32(p.b[at:])))
++	if v64 < 0 || v64 > int64(len(p.b)-4) {
++		return 0, 0, 0, fmt.Errorf("IPC vtable extent")
++	}
++	v = int(v64)
++	n, size = int(binary.LittleEndian.Uint16(p.b[v:])), int(binary.LittleEndian.Uint16(p.b[v+2:]))
++	if n < 4 || n%2 != 0 || n > len(p.b)-v || size < 4 || size > len(p.b)-at {
++		return 0, 0, 0, fmt.Errorf("IPC table bounds")
++	}
++	return
++}
++func (p batchArrowFB) field(at, id, width int) (int, bool, error) {
++	v, n, size, e := p.table(at)
++	if e != nil {
++		return 0, false, e
++	}
++	if 4+2*id+2 > n {
++		return 0, false, nil
++	}
++	off := int(binary.LittleEndian.Uint16(p.b[v+4+2*id:]))
++	if off == 0 {
++		return 0, false, nil
++	}
++	if off < 4 || width > size-off {
++		return 0, false, fmt.Errorf("IPC field extent")
++	}
++	return at + off, true, nil
++}
++func (p batchArrowFB) ptr(at int) (int, error) {
++	if at < 0 || at > len(p.b)-4 {
++		return 0, fmt.Errorf("IPC pointer extent")
++	}
++	off := uint64(binary.LittleEndian.Uint32(p.b[at:]))
++	if off == 0 || off > uint64(len(p.b)-at-4) {
++		return 0, fmt.Errorf("IPC pointer bounds")
++	}
++	return at + int(off), nil
++}
++func (p batchArrowFB) scalar64(at, id int) (int64, error) {
++	f, ok, e := p.field(at, id, 8)
++	if e != nil || !ok {
++		return 0, e
++	}
++	return int64(binary.LittleEndian.Uint64(p.b[f:])), nil
++}
++func (p batchArrowFB) scalar8(at, id int) (byte, error) {
++	f, ok, e := p.field(at, id, 1)
++	if e != nil || !ok {
++		return 0, e
++	}
++	return p.b[f], nil
++}
++func (p batchArrowFB) sub(at, id int) (int, bool, error) {
++	f, ok, e := p.field(at, id, 4)
++	if e != nil || !ok {
++		return 0, ok, e
++	}
++	x, e := p.ptr(f)
++	return x, true, e
++}
++func (p batchArrowFB) vector(at, id int) (int, int, error) {
++	v, ok, e := p.sub(at, id)
++	if e != nil || !ok {
++		return 0, 0, e
++	}
++	n := uint64(binary.LittleEndian.Uint32(p.b[v:]))
++	if n > uint64((len(p.b)-v-4)/4) {
++		return 0, 0, fmt.Errorf("IPC field vector extent")
++	}
++	return v + 4, int(n), nil
++}
++
++type batchArrowMessage struct {
++	fb          batchArrowFB
++	kind        byte
++	header, end int
++	body        int64
++}
++
++func readBatchArrowMessage(raw []byte, at int) (batchArrowMessage, error) {
++	var m batchArrowMessage
++	if at < 0 || at > len(raw)-8 || binary.LittleEndian.Uint32(raw[at:]) != 0xffffffff {
++		return m, fmt.Errorf("IPC continuation")
++	}
++	size := uint64(binary.LittleEndian.Uint32(raw[at+4:]))
++	if size == 0 {
++		m.end = at + 8
++		return m, nil
++	}
++	if size > uint64(len(raw)-at-8) || size < 4 {
++		return m, fmt.Errorf("IPC metadata extent")
++	}
++	stop := at + 8 + int(size)
++	p := batchArrowFB{raw[at+8 : stop]}
++	root, e := p.ptr(0)
++	if e != nil {
++		return m, e
++	}
++	kind, e := p.scalar8(root, 1)
++	if e != nil || kind == 0 {
++		return m, fmt.Errorf("IPC header type")
++	}
++	header, ok, e := p.sub(root, 2)
++	if e != nil || !ok {
++		return m, fmt.Errorf("IPC header table")
++	}
++	if _, _, _, e = p.table(header); e != nil {
++		return m, e
++	}
++	body, e := p.scalar64(root, 3)
++	if e != nil || body < 0 || body > int64(len(raw)-stop) {
++		return m, fmt.Errorf("IPC message body extent")
++	}
++	return batchArrowMessage{p, kind, header, stop + int(body), body}, nil
++}
++func batchArrowSchemaIDs(schema []byte) (map[int64]bool, error) {
++	m, e := readBatchArrowMessage(schema, 0)
++	if e != nil || m.kind != 1 || m.end != len(schema) || m.body != 0 {
++		return nil, fmt.Errorf("IPC schema envelope")
++	}
++	ids := map[int64]bool{}
++	seen := map[int]bool{}
++	var fields func(int, int, int) error
++	fields = func(t, id, depth int) error {
++		if depth >= 64 {
++			return fmt.Errorf("IPC schema nesting")
++		}
++		v, n, e := m.fb.vector(t, id)
++		if e != nil {
++			return e
++		}
++		for i := 0; i < n; i++ {
++			f, e := m.fb.ptr(v + 4*i)
++			if e != nil {
++				return e
++			}
++			if seen[f] {
++				continue
++			}
++			seen[f] = true
++			dict, ok, e := m.fb.sub(f, 4)
++			if e != nil {
++				return e
++			}
++			if ok {
++				id, e := m.fb.scalar64(dict, 0)
++				if e != nil {
++					return e
++				}
++				ids[id] = true
++			}
++			if e = fields(f, 5, depth+1); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	return ids, fields(m.header, 1, 0)
++}
++func batchArrowBlock(raw, schema []byte, ids map[int64]bool, limit uint64) ([]byte, int64, int, error) {
++	if !bytes.HasPrefix(raw, schema) {
++		return nil, 0, 0, fmt.Errorf("IPC block schema differs")
++	}
++	seen := map[int64]bool{}
++	at := len(schema)
++	var rows int64
++	records, dicts := 0, 0
++	for at < len(raw) {
++		m, e := readBatchArrowMessage(raw, at)
++		if e != nil {
++			return nil, 0, 0, e
++		}
++		if m.kind == 0 {
++			if m.end != len(raw) || records == 0 || len(seen) != len(ids) || uint64(rows) > limit {
++				return nil, 0, 0, fmt.Errorf("IPC block closure")
++			}
++			return raw[len(schema):at], rows, dicts, nil
++		}
++		switch m.kind {
++		case 2:
++			id, e := m.fb.scalar64(m.header, 0)
++			if e != nil || !ids[id] || seen[id] || records != 0 {
++				return nil, 0, 0, fmt.Errorf("IPC dictionary replacement state")
++			}
++			delta, e := m.fb.scalar8(m.header, 2)
++			if e != nil || delta != 0 {
++				return nil, 0, 0, fmt.Errorf("IPC dictionary delta outside qualified variant")
++			}
++			batch, ok, e := m.fb.sub(m.header, 1)
++			if e != nil || !ok {
++				return nil, 0, 0, fmt.Errorf("IPC dictionary record batch")
++			}
++			n, e := m.fb.scalar64(batch, 0)
++			if e != nil || n < 0 {
++				return nil, 0, 0, fmt.Errorf("IPC dictionary row extent")
++			}
++			seen[id] = true
++			dicts++
++		case 3:
++			if len(seen) != len(ids) {
++				return nil, 0, 0, fmt.Errorf("IPC missing block dictionary state")
++			}
++			n, e := m.fb.scalar64(m.header, 0)
++			if e != nil || n < 0 || n > math.MaxInt64-rows {
++				return nil, 0, 0, fmt.Errorf("IPC record rows")
++			}
++			rows += n
++			records++
++		default:
++			return nil, 0, 0, fmt.Errorf("IPC unsupported block message")
++		}
++		at = m.end
++	}
++	return nil, 0, 0, fmt.Errorf("IPC missing terminal")
++}
++func batchArrowSchemaMeta(raw []byte) ([]byte, error) {
++	p := batchMPScan{b: raw}
++	t, e := p.tag()
++	if e != nil {
++		return nil, e
++	}
++	n, e := p.list(t, 0xf0, 0x80, 0xde, 0xdf)
++	if e != nil {
++		return nil, e
++	}
++	var schema []byte
++	for i := uint64(0); i < n; i++ {
++		k, e := p.text()
++		if e != nil {
++			return nil, e
++		}
++		if k != "arrow_schema" {
++			if e = p.skip(0); e != nil {
++				return nil, e
++			}
++			continue
++		}
++		t, e := p.tag()
++		if e != nil {
++			return nil, e
++		}
++		var size uint64
++		switch t {
++		case 0xc4:
++			size, e = p.uint(1)
++		case 0xc5:
++			size, e = p.uint(2)
++		case 0xc6:
++			size, e = p.uint(4)
++		default:
++			return nil, fmt.Errorf("Arrow schema binary metadata")
++		}
++		if e != nil {
++			return nil, e
++		}
++		schema, e = p.take(size)
++		if e != nil {
++			return nil, e
++		}
++	}
++	if p.at != len(raw) || len(schema) == 0 {
++		return nil, fmt.Errorf("complete Arrow schema metadata")
++	}
++	return schema, nil
++}
++
++// BatchArrowStats describes a bounded Arrow IPC stream over independently
++// encoded blocks of one pinned BatchArray generation. Rows are the declared
++// Arrow record-batch row counts; bodies are copied without object decoding.
++type BatchArrowStats struct {
++	Frame              BatchFrameInfo `json:"frame"`
++	FirstChunk         int            `json:"first_chunk"`
++	EndChunk           int            `json:"end_chunk"`
++	Blocks             int64          `json:"blocks"`
++	DeclaredRows       int64          `json:"declared_rows"`
++	DictionaryMessages int64          `json:"dictionary_messages"`
++	Bytes              int64          `json:"bytes"`
++	SourceBytes        int64          `json:"source_bytes"`
++	SourceCalls        int64          `json:"source_calls"`
++}
++
++// BatchArrowReadTo emits one standard modern Arrow IPC stream. Individually
++// encoded blocks must have exactly the captured schema and a complete known
++// dictionary state of their own. Each block is fully framed before its record
++// messages are emitted. An error can leave prior output in an arbitrary writer;
++// the CLI's atomic file staging leaves any previous destination intact.
++func (s *Store) BatchArrowReadTo(ctx context.Context, tree string, gen uint64, at string, first, end int, dst io.Writer) (st BatchArrowStats, err error) {
++	if ctx == nil || dst == nil {
++		return st, arrayErr("BatchArray Arrow output requires context and writer")
++	}
++	if err = ctx.Err(); err != nil {
++		return
++	}
++	rd, v, info, stats, e := s.batchFrameOpen(tree, gen, at)
++	if e != nil {
++		return st, e
++	}
++	defer rd.Close()
++	st.Frame, st.FirstChunk = info, first
++	defer func() { st.SourceBytes, st.SourceCalls = stats.bytes, stats.calls }()
++	if info.Serializer != "arrow" {
++		return st, arrayErr("BatchArray serializer is not Arrow IPC")
++	}
++	if end == -1 {
++		end = info.Chunks
++	}
++	st.EndChunk = end
++	if first < 0 || end < first || end > info.Chunks {
++		return st, arrayErr("BatchArray Arrow chunk range")
++	}
++	h, e := v.r.at(0, 94)
++	if e != nil {
++		return st, e
++	}
++	meta, e := b2Metalayer(v.r, h, v.header, "batcharray")
++	if e != nil {
++		return st, e
++	}
++	schema, e := batchArrowSchemaMeta(meta)
++	if e != nil {
++		return st, e
++	}
++	ids, e := batchArrowSchemaIDs(schema)
++	if e != nil {
++		return st, e
++	}
++	write := func(b []byte) error {
++		for len(b) > 0 {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			size := min(len(b), 4<<20)
++			n, e := dst.Write(b[:size])
++			if n < 0 || n > size {
++				return io.ErrShortWrite
++			}
++			st.Bytes += int64(n)
++			if e != nil {
++				return e
++			}
++			if n != size {
++				return io.ErrShortWrite
++			}
++			b = b[n:]
++		}
++		return nil
++	}
++	if e = write(schema); e != nil {
++		return st, e
++	}
++	for j := first; j < end; j++ {
++		if e = ctx.Err(); e != nil {
++			return st, e
++		}
++		c, e := v.chunk(j)
++		if e != nil {
++			return st, e
++		}
++		for k := range c.starts {
++			if e = ctx.Err(); e != nil {
++				return st, e
++			}
++			raw, e := c.block(k)
++			if e != nil {
++				return st, e
++			}
++			body, rows, dicts, e := batchArrowBlock(raw, schema, ids, info.ItemsPerBlock)
++			if e != nil {
++				return st, e
++			}
++			if rows > math.MaxInt64-st.DeclaredRows || int64(dicts) > math.MaxInt64-st.DictionaryMessages {
++				return st, arrayErr("BatchArray Arrow stream rows overflow")
++			}
++			if e = write(body); e != nil {
++				return st, e
++			}
++			st.Blocks++
++			st.DeclaredRows += rows
++			st.DictionaryMessages += int64(dicts)
++		}
++	}
++	if e = write([]byte{255, 255, 255, 255, 0, 0, 0, 0}); e != nil {
++		return st, e
++	}
++	return st, nil
++}
++func (s *Store) batchArrowFile(ctx context.Context, tree string, gen uint64, at string, first, end int, out string) (st BatchArrowStats, err error) {
++	err = batchAtomicOutput(out, func(dst io.Writer) error {
++		st, err = s.BatchArrowReadTo(ctx, tree, gen, at, first, end, dst)
++		return err
++	})
++	return
++}
++
++
+ type B2NDInfo struct {
+ 	Tree          string  `json:"tree"`
+ 	Generation    uint64  `json:"generation"`
+@@ -320745,6 +321165,7 @@
+                                          elements of a box, C order and little endian, or as .npy; B as in 0:10,5:20:2,:,3
+   batch-show TREE PATH [CHUNK]           inspect a regular variable-block BatchArray (offline)
+   batch-block TREE PATH CHUNK BLOCK       extract exact raw serialized block bytes (offline)
++  batch-arrow TREE PATH [FIRST END]     stream standard Arrow IPC for a chunk interval (offline)
+   batch-item TREE PATH CHUNK BLOCK ITEM   extract exact raw MessagePack item bytes (offline)
+   b2nd-show TREE PATH                    inspect a regular Blosc2 B2ND file or sparse frame directory (offline)
+   b2nd-read [-box B] [-npy] [-out FILE] TREE PATH
+@@ -320790,7 +321211,7 @@
+ 	writes   bool
+ }{
+ 	"import": {1, 1, true}, "show": {1, 2, false}, "read": {2, 2, false}, "write": {2, 3, true}, "define": {3, 3, true},
+-	"batch-show": {2, 3, false}, "batch-block": {4, 4, false}, "batch-item": {5, 5, false},
++	"batch-arrow": {2, 4, false}, "batch-show": {2, 3, false}, "batch-block": {4, 4, false}, "batch-item": {5, 5, false},
+ 	"b2nd-show": {2, 2, false}, "b2nd-read": {2, 2, false},
+ 	"layout": {2, 2, true}, "pyramid": {2, 2, true}, "diff": {2, 3, false}, "check": {1, 2, false}, "rm": {2, 2, true},
+ }
+@@ -320852,7 +321273,7 @@
+ 	var do call
+ 	var s *Store
+ 	cfg, isOnline := online()
+-	if isOnline && (cmd == "b2nd-show" || cmd == "b2nd-read" || cmd == "batch-show" || cmd == "batch-block" || cmd == "batch-item") {
++	if isOnline && (cmd == "b2nd-show" || cmd == "b2nd-read" || cmd == "batch-show" || cmd == "batch-block" || cmd == "batch-item" || cmd == "batch-arrow") {
+ 		arrayFail(arrayErr("B2ND and BatchArray commands use a local store"))
+ 	}
+ 	if isOnline {
+@@ -320941,6 +321362,22 @@
+ 		print(do("POST change", nil, b))
+ 	}
+ 	switch cmd {
++	case "batch-arrow":
++		id, g := tg(arg[0])
++		first, end := 0, -1
++		if len(arg) == 4 {
++			var e error
++			first, e = strconv.Atoi(arg[2]); arrayFail(e)
++			end, e = strconv.Atoi(arg[3]); arrayFail(e)
++		} else if len(arg) != 2 { usage() }
++		if *out != "" {
++			st, e := s.batchArrowFile(context.Background(), id, g, arg[1], first, end, *out)
++			arrayFail(e)
++			b, e := json.Marshal(st); arrayFail(e); fmt.Println(string(b))
++		} else {
++			_, e := s.BatchArrowReadTo(context.Background(), id, g, arg[1], first, end, os.Stdout)
++			arrayFail(e)
++		}
+ 	case "batch-show":
+ 		id, g := tg(arg[0])
+ 		var st any

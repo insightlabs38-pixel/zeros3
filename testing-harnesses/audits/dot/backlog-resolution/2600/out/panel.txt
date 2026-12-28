@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeBatchArrow2600
+=== RUN   TestBacklogNativeBatchArrow2600/parquet-old
+    regression_test.go:250: actual native parquet-old Arrow blocks=1000 rows=16000 raw stream bytes=1342472 dictionary messages=0
+=== RUN   TestBacklogNativeBatchArrow2600/parquet-new
+    regression_test.go:250: actual native parquet-new Arrow blocks=1000 rows=16000 raw stream bytes=1342624 dictionary messages=0
+=== RUN   TestBacklogNativeBatchArrow2600/go-struct
+    regression_test.go:250: actual native go-struct Arrow blocks=31 rows=577 raw stream bytes=42496 dictionary messages=0
+=== RUN   TestBacklogNativeBatchArrow2600/go-dictionary
+    regression_test.go:250: actual native go-dictionary Arrow blocks=31 rows=577 raw stream bytes=206448 dictionary messages=31
+=== NAME  TestBacklogNativeBatchArrow2600
+    regression_test.go:256: actual native Arrow export /workspace/scratch/59970b1bf780/zs-batch-arrow-native2600/lane-3356112946
+--- PASS: TestBacklogNativeBatchArrow2600 (0.73s)
+    --- PASS: TestBacklogNativeBatchArrow2600/parquet-old (0.45s)
+    --- PASS: TestBacklogNativeBatchArrow2600/parquet-new (0.13s)
+    --- PASS: TestBacklogNativeBatchArrow2600/go-struct (0.04s)
+    --- PASS: TestBacklogNativeBatchArrow2600/go-dictionary (0.08s)
+=== RUN   TestBacklogBatchArrowSerializer2600
+--- PASS: TestBacklogBatchArrowSerializer2600 (0.03s)
+PASS
