@@ -1,0 +1,135 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "d40e10fa8249c3b87b911c1d98e7710adade302a587f94fb84ed7519cc64d09c"
+ 
+ // END rgProducerSource
+ 
+@@ -195575,20 +195575,21 @@
+ // ---- restore --------------------------------------------------------------------------------------------------------
+ 
+ type protRestoreReport struct {
+-	StoreID     string                   `json:"store_id"`
+-	Set         string                   `json:"set"`
+-	Seq         uint64                   `json:"generation"`
+-	Created     string                   `json:"created"`
+-	JournalSeq  uint64                   `json:"journal_seq"`
+-	Domains     int                      `json:"domains_read"`
+-	OfDomains   int                      `json:"of_domains"`
+-	Covered     map[string]protKindCount `json:"covered"`
+-	Files       int                      `json:"files"`
+-	Packs       int                      `json:"packs"`
+-	Bytes       int64                    `json:"bytes_written"`
+-	HelperBytes int64                    `json:"helper_bytes_read"`
+-	Refused     int                      `json:"slices_refused"`
+-	LeftOut     map[string]string        `json:"left_out,omitempty"`
++	GenerationSHA256 string                   `json:"generation_sha256,omitempty"`
++	StoreID          string                   `json:"store_id"`
++	Set              string                   `json:"set"`
++	Seq              uint64                   `json:"generation"`
++	Created          string                   `json:"created"`
++	JournalSeq       uint64                   `json:"journal_seq"`
++	Domains          int                      `json:"domains_read"`
++	OfDomains        int                      `json:"of_domains"`
++	Covered          map[string]protKindCount `json:"covered"`
++	Files            int                      `json:"files"`
++	Packs            int                      `json:"packs"`
++	Bytes            int64                    `json:"bytes_written"`
++	HelperBytes      int64                    `json:"helper_bytes_read"`
++	Refused          int                      `json:"slices_refused"`
++	LeftOut          map[string]string        `json:"left_out,omitempty"`
+ 	// Unrecoverable names each part that too few domains hold; nothing is installed then.
+ 	Unrecoverable []string `json:"unrecoverable,omitempty"`
+ 	MetaMs        float64  `json:"metadata_ms"`
+@@ -195646,7 +195647,21 @@
+ 
+ // protectRestore builds the store of the newest generation in the domains at dest, which must not exist. It works in
+ // a directory beside dest and renames it only after the rebuilt store passed the deep verification.
+-func protectRestore(ctx context.Context, domains []string, set, dest string) (rep protRestoreReport, vr VerifyResult, err error) {
++func protectRestore(ctx context.Context, domains []string, set, dest string) (protRestoreReport, VerifyResult, error) {
++	return protectRestoreExpected(ctx, domains, set, dest, "")
++}
++
++// protectRestoreExpected requires the newest intact root of the selected set
++// to have the specified exact generation digest, if given. The shared domain
++// locks remain held through actual reconstruction. An expired cut is not
++// silently replaced by a later one, even if the journal sequence is equal.
++func protectRestoreExpected(ctx context.Context, domains []string, set, dest, expected string) (rep protRestoreReport, vr VerifyResult, err error) {
++	if expected != "" {
++		if _, e := decodeHexSHA256(expected); e != nil {
++			return rep, vr, fmt.Errorf("protect restore: generation commitment: %w", e)
++		}
++	}
++
+ 	start := time.Now()
+ 	defer func() { rep.Ms = msSince(start) }()
+ 	if dest, err = filepath.Abs(dest); err != nil {
+@@ -195672,11 +195687,15 @@
+ 	if g == nil {
+ 		return rep, vr, fmt.Errorf("protect restore: set %s has no intact metadata generation: its pack sets can repair a store that still has its own metadata, not replace one (%d damaged roots)", set, len(gens.bad))
+ 	}
+-	rep = protRestoreReport{StoreID: g.StoreID, Set: set, Seq: g.Seq, Created: g.Created, JournalSeq: g.JournalSeq, Domains: len(p.all) - 1,
++	rep = protRestoreReport{GenerationSHA256: g.Sum, StoreID: g.StoreID, Set: set, Seq: g.Seq, Created: g.Created, JournalSeq: g.JournalSeq, Domains: len(p.all) - 1,
+ 		OfDomains: len(g.Domains), Covered: g.Kinds, LeftOut: g.LeftOut}
+ 	if g.Set != set {
+ 		return rep, vr, errors.New("protect restore: the generation belongs to another set")
+ 	}
++	if expected != "" && !strings.EqualFold(expected, g.Sum) {
++		return rep, vr, fmt.Errorf("protect restore: newest generation %d has commitment %s, not %s; requested cut is not current", g.Seq, g.Sum, expected)
++	}
++
+ 	metaSets, err := scanProtSets(mp)
+ 	if err != nil {
+ 		return rep, vr, err
+@@ -195918,14 +195937,15 @@
+ // ---- status and CLI --------------------------------------------------------------------------------------------------
+ 
+ type protMetaStatus struct {
+-	Seq          uint64                   `json:"generation"` // 0: none
+-	Created      string                   `json:"created,omitempty"`
+-	RootCopies   int                      `json:"intact_roots"`
+-	Covered      map[string]protKindCount `json:"covered,omitempty"`
+-	StorePacks   protKindCount            `json:"store_packs"`
+-	Allocated    int64                    `json:"allocated_bytes"` // in all domains
+-	JournalSince int64                    `json:"journal_bytes_since"`
+-	LeftOut      map[string]string        `json:"left_out,omitempty"`
++	GenerationSHA256 string                   `json:"generation_sha256,omitempty"`
++	Seq              uint64                   `json:"generation"` // 0: none
++	Created          string                   `json:"created,omitempty"`
++	RootCopies       int                      `json:"intact_roots"`
++	Covered          map[string]protKindCount `json:"covered,omitempty"`
++	StorePacks       protKindCount            `json:"store_packs"`
++	Allocated        int64                    `json:"allocated_bytes"` // in all domains
++	JournalSince     int64                    `json:"journal_bytes_since"`
++	LeftOut          map[string]string        `json:"left_out,omitempty"`
+ }
+ 
+ // protMetaCrowded counts the metadata sets that stand too close for the declared groups.
+@@ -195967,6 +195987,7 @@
+ 	}
+ 	if g := gens.newest; g != nil {
+ 		st.Seq, st.Created, st.RootCopies, st.Covered, st.StorePacks, st.LeftOut = g.Seq, g.Created, gens.copies, g.Kinds, g.StorePacks, g.LeftOut
++		st.GenerationSHA256 = g.Sum
+ 		st.JournalSince = max(0, allocatedSize(filepath.Join(root, "journal", "visibility.log"))-g.JournalEnd)
+ 	}
+ 	return st, nil
+@@ -195975,13 +195996,14 @@
+ func runProtectRestore(args []string) {
+ 	flags := flag.NewFlagSet("protect restore", flag.ExitOnError)
+ 	set := flags.String("set", "", "the store's set, when the domains serve several stores (the names are listed)")
++	expected := flags.String("commitment", "", "require the newest intact protected generation to have this exact SHA-256")
+ 	var domains packIDList
+ 	flags.Var(&domains, "domain", "a domain of the lost store (repeatable; all but as many as it had parity columns)")
+ 	flags.Parse(args)
+ 	if len(domains) == 0 || flags.NArg() != 1 {
+ 		log.Fatal("zeros3: protect restore requires -domain DIR (repeated) and a destination directory")
+ 	}
+-	rep, vr, err := protectRestore(context.Background(), domains, *set, flags.Arg(0))
++	rep, vr, err := protectRestoreExpected(context.Background(), domains, *set, flags.Arg(0), *expected)
+ 	enc := json.NewEncoder(os.Stdout)
+ 	enc.SetIndent("", "  ")
+ 	if rep.Seq != 0 {
