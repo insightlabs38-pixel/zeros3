@@ -1,0 +1,23 @@
+=== RUN   TestBacklogTailMultiPack2713
+    regression_test.go:189: actual old retired=0x0 hit=5120 miss=3048 preference mismatches=512
+    regression_test.go:191: exact historical selection mismatch
+    regression_test.go:189: actual old retired=0x1 hit=4096 miss=4072 preference mismatches=0
+    regression_test.go:189: actual old retired=0x2 hit=5120 miss=3048 preference mismatches=0
+    regression_test.go:189: actual old retired=0x3 hit=3072 miss=5096 preference mismatches=0
+    regression_test.go:189: actual old retired=0x4 hit=5120 miss=3048 preference mismatches=512
+    regression_test.go:191: exact historical selection mismatch
+    regression_test.go:189: actual old retired=0x8 hit=4096 miss=4072 preference mismatches=512
+    regression_test.go:191: exact historical selection mismatch
+    regression_test.go:189: actual old retired=0xc hit=3072 miss=5096 preference mismatches=512
+    regression_test.go:191: exact historical selection mismatch
+    regression_test.go:189: actual old retired=0xf hit=0 miss=8168 preference mismatches=0
+    regression_test.go:189: actual current retired=0x0 hit=7168 miss=1000 preference mismatches=0
+    regression_test.go:189: actual current retired=0x1 hit=6144 miss=2024 preference mismatches=0
+    regression_test.go:189: actual current retired=0x2 hit=7168 miss=1000 preference mismatches=0
+    regression_test.go:189: actual current retired=0x3 hit=5120 miss=3048 preference mismatches=0
+    regression_test.go:189: actual current retired=0x4 hit=7168 miss=1000 preference mismatches=0
+    regression_test.go:189: actual current retired=0x8 hit=6144 miss=2024 preference mismatches=0
+    regression_test.go:189: actual current retired=0xc hit=5120 miss=3048 preference mismatches=0
+    regression_test.go:189: actual current retired=0xf hit=0 miss=8168 preference mismatches=0
+--- FAIL: TestBacklogTailMultiPack2713 (0.72s)
+FAIL
