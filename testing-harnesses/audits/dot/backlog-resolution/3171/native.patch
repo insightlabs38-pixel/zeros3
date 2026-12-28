@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342559,7 +342559,7 @@
+ 	c.p = c.p[n:]
+ 	return v, nil
+ }
+-func (c *parquetGeoWKBCursor) geometry() (uint32, error) {
++func (c *parquetGeoWKBCursor) geometryNode(expected, dimension uint32, children *uint32) (uint32, error) {
+ 	if c.nodes == 0 {
+ 		return 0, fmt.Errorf("WKB geometry budget")
+ 	}
+@@ -342579,7 +342579,7 @@
+ 	}
+ 	code := o.Uint32(h[1:])
+ 	kind, dim := code%1000, code/1000
+-	if dim > 3 || kind < 1 || kind > 3 {
++	if dim > 3 || kind < 1 || kind > 7 || expected != 0 && (kind != expected || dim != dimension) {
+ 		return 0, fmt.Errorf("unsupported WKB type/dimension")
+ 	}
+ 	axes := [4]int{0, 1, 2, 3}
+@@ -342651,8 +342651,63 @@
+ 			}
+ 		}
+ 
++	default:
++		n, e := count()
++		if e != nil {
++			return 0, e
++		}
++		if uint64(n) > uint64(c.nodes) || uint64(n) > uint64(len(c.p)/5) {
++			return 0, fmt.Errorf("WKB child budget/extent")
++		}
++		*children = n
++
+ 	}
+ 	return code, nil
++}
++
++// Iterative ISO WKB traversal: only one small frame per currently open
++// compound geometry, bounded by the actual input and the global node budget.
++// Multipart children must match their parent dimensionality and type;
++// a collection may contain different child dimensions and geometry kinds.
++func (c *parquetGeoWKBCursor) geometry() (uint32, error) {
++	var n uint32
++	root, e := c.geometryNode(0, 0, &n)
++	if e != nil {
++		return 0, e
++	}
++	if n == 0 {
++		return root, nil
++	}
++	type frame struct{ left, expected, dim uint32 }
++	makeFrame := func(code, n uint32) frame {
++		kind := code % 1000
++		want := uint32(0)
++		if kind >= 4 && kind <= 6 {
++			want = kind - 3
++		}
++		return frame{n, want, code / 1000}
++	}
++	var small [16]frame
++	stack := append(small[:0], makeFrame(root, n))
++	for len(stack) > 0 {
++		j := len(stack) - 1
++		f := &stack[j]
++		if f.left == 0 {
++			stack = stack[:j]
++			continue
++		}
++		f.left--
++		want, dim := f.expected, f.dim
++		n = 0
++		code, e := c.geometryNode(want, dim, &n)
++		if e != nil {
++			return 0, e
++		}
++		if n != 0 {
++			stack = append(stack, makeFrame(code, n))
++		}
++	}
++	return root, nil
+ }
+ 
+ // ParquetGeometryVerificationLimits bounds explicit local proof work. WireRead
+@@ -342701,7 +342756,7 @@
+ // FileTreeVerifyParquetGeometry explicitly verifies actual planar GEOMETRY
+ // contents on one exact pinned source. It does not trust declared summaries,
+ // execute a spatial query, reproject coordinates, or interpret GEOGRAPHY.
+-// The initial verified profile is flat required/optional WKB point/line/polygon.
++// The verified profile is flat required/optional ISO WKB planar geometry types 1–7.
+ func (s *Store) FileTreeVerifyParquetGeometry(ctx context.Context, tree string, generation uint64, path string, column int, l ParquetGeometryVerificationLimits) (ParquetGeometryVerificationInfo, error) {
+ 	var out ParquetGeometryVerificationInfo
+ 	fail := func(e error) (ParquetGeometryVerificationInfo, error) { return ParquetGeometryVerificationInfo{}, e }
+@@ -342804,7 +342859,7 @@
+ 				return fmt.Errorf("geometry WKB endian")
+ 			}
+ 			code := order.Uint32(b[1:])
+-			if code%1000 < 1 || code%1000 > 3 || code/1000 > 3 {
++			if code%1000 < 1 || code%1000 > 7 || code/1000 > 3 {
+ 				return fmt.Errorf("unsupported verified WKB profile")
+ 			}
+ 			w := parquetGeoWKBCursor{p: b, nodes: nodes, coords: coords, rings: rings}
