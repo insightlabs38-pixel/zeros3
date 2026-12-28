@@ -1,0 +1,4 @@
+=== RUN   TestBacklogTypedOrdinaryClosure2793
+    regression_test.go:212: 15 native scope combinations exact, four data-only referenced sets each8192B; all union20480B vs summed32768B, shared4096B; exclusive of proper subsets excludes shared; actual volume head data closure drops4096B but tree head overlay still names deleted visible file data; both retained closures unchanged; independently checked actual current and old visible data, inline64B not separate CAS body, deep
+--- PASS: TestBacklogTypedOrdinaryClosure2793 (0.08s)
+PASS
