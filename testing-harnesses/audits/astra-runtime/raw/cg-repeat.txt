@@ -1,0 +1,88 @@
+TestAstraSpareAdmission
+TestAstraPackPrefix
+TestAstraPrefixBudget
+TestDF134Long
+TestDF134PurgePoints
+TestP2_ChunkCacheBoundedAndScanResistant
+TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes
+=== RUN   TestAstraSpareAdmission
+--- PASS: TestAstraSpareAdmission (0.06s)
+=== RUN   TestAstraPackPrefix
+2026/12/28 06:42:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraPackPrefix (6.83s)
+=== RUN   TestAstraPrefixBudget
+--- PASS: TestAstraPrefixBudget (0.00s)
+=== RUN   TestDF134Long
+--- PASS: TestDF134Long (0.58s)
+=== RUN   TestDF134PurgePoints
+--- PASS: TestDF134PurgePoints (0.10s)
+=== RUN   TestP2_ChunkCacheBoundedAndScanResistant
+--- PASS: TestP2_ChunkCacheBoundedAndScanResistant (0.01s)
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/packed-copy
+2026/12/28 06:42:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/loose-copy
+2026/12/28 06:42:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/none
+2026/12/28 06:42:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/packed-copy
+2026/12/28 06:42:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/loose-copy
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/none
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/packed-copy
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/loose-copy
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/none
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/packed-copy
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/loose-copy
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/none
+2026/12/28 06:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 06:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes (5.43s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/packed-copy (0.48s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/loose-copy (0.39s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/header/none (0.61s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/packed-copy (0.45s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/loose-copy (0.42s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/payload/none (0.23s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/packed-copy (0.27s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/loose-copy (0.31s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/deflate/none (0.83s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/packed-copy (0.30s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/loose-copy (0.67s)
+    --- PASS: TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes/truncate/none (0.47s)
+PASS
