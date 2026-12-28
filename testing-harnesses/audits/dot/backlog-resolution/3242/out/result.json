@@ -1,0 +1,138 @@
+{
+  "valid_control_source": true,
+  "error": null,
+  "source_sha": "3b2158187226576f44df8d4231c2664a91dc8996d05bdd71ff569305102d9738",
+  "conservative": {
+    "bytes": 2848,
+    "exact": true,
+    "error": null,
+    "sha": "027590256502d85418223242840cb50921d7b06efb94af6397ec1bb76b4a408a"
+  },
+  "naive_minimal": {
+    "bytes": 2016,
+    "exact": true,
+    "error": null,
+    "sha": "03ad81d8f5a9bed89cb6c64847bee03fb040d956cfec56b1a4da8129a57b6f51"
+  },
+  "included_conservative": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    9,
+    10
+  ],
+  "included_naive": [
+    3,
+    6,
+    7,
+    9,
+    10
+  ],
+  "frames": [
+    {
+      "start": 0,
+      "end": 344,
+      "type": "schema"
+    },
+    {
+      "start": 344,
+      "end": 608,
+      "type": "dictionary",
+      "id": 1,
+      "delta": false
+    },
+    {
+      "start": 608,
+      "end": 904,
+      "type": "dictionary",
+      "id": 0,
+      "delta": false
+    },
+    {
+      "start": 904,
+      "end": 1176,
+      "type": "dictionary",
+      "id": 2,
+      "delta": false
+    },
+    {
+      "start": 1176,
+      "end": 1456,
+      "type": "record batch"
+    },
+    {
+      "start": 1456,
+      "end": 1728,
+      "type": "dictionary",
+      "id": 1,
+      "delta": true
+    },
+    {
+      "start": 1728,
+      "end": 2024,
+      "type": "dictionary",
+      "id": 0,
+      "delta": false
+    },
+    {
+      "start": 2024,
+      "end": 2296,
+      "type": "dictionary",
+      "id": 2,
+      "delta": true
+    },
+    {
+      "start": 2296,
+      "end": 2576,
+      "type": "record batch"
+    },
+    {
+      "start": 2576,
+      "end": 2848,
+      "type": "dictionary",
+      "id": 1,
+      "delta": false
+    },
+    {
+      "start": 2848,
+      "end": 3120,
+      "type": "dictionary",
+      "id": 2,
+      "delta": true
+    },
+    {
+      "start": 3120,
+      "end": 3400,
+      "type": "record batch"
+    },
+    {
+      "start": 3400,
+      "end": 3672,
+      "type": "dictionary",
+      "id": 1,
+      "delta": true
+    },
+    {
+      "start": 3672,
+      "end": 3968,
+      "type": "dictionary",
+      "id": 0,
+      "delta": false
+    },
+    {
+      "start": 3968,
+      "end": 4240,
+      "type": "dictionary",
+      "id": 2,
+      "delta": true
+    },
+    {
+      "start": 4240,
+      "end": 4520,
+      "type": "record batch"
+    }
+  ]
+}

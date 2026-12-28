@@ -1,0 +1,266 @@
+{
+  "sources": [
+    {
+      "name": "modern-zstd.arrows",
+      "codec": "zstd",
+      "legacy": false,
+      "metadata_version": 4,
+      "features": [],
+      "schema_end": 368,
+      "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+      "bytes": 19672,
+      "sha": "ba2158b9cc2ef20d943358b7715170ac1d7c35edba82031ea9fcedc30e37f49d",
+      "eos": 8
+    },
+    {
+      "name": "legacy-zstd.arrows",
+      "codec": "zstd",
+      "legacy": true,
+      "metadata_version": 4,
+      "features": [],
+      "schema_end": 368,
+      "schema_sha": "0b74711f95928a13bde95ae9a984d6083b2db71df79eaf86247dd953729c7ebe",
+      "bytes": 19668,
+      "sha": "a2f5ece0126ca499ea4fc95c5228ea2b7681f7f5f69c527cadf6c4b7acfd23c2",
+      "eos": 4
+    },
+    {
+      "name": "modern-plain.arrows",
+      "codec": null,
+      "legacy": false,
+      "metadata_version": 4,
+      "features": [],
+      "schema_end": 368,
+      "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+      "bytes": 23064,
+      "sha": "2d4280a06774758917fa4a72c2ad791b33e82e86525837559a682fb9344f3aaf",
+      "eos": 8
+    },
+    {
+      "name": "legacy-plain.arrows",
+      "codec": null,
+      "legacy": true,
+      "metadata_version": 4,
+      "features": [],
+      "schema_end": 368,
+      "schema_sha": "0b74711f95928a13bde95ae9a984d6083b2db71df79eaf86247dd953729c7ebe",
+      "bytes": 23060,
+      "sha": "cfb099aa2c9a08517d98f39e312cf6374b13874f45ca308fd5ee187d8cc9db02",
+      "eos": 4
+    },
+    {
+      "name": "modern-v4.arrows",
+      "codec": null,
+      "legacy": false,
+      "metadata_version": 3,
+      "features": [],
+      "schema_end": 368,
+      "schema_sha": "0cef06bd2c4a6bc19a3ab6db734dd2e4913c984684bdf250049031025c50b047",
+      "bytes": 23064,
+      "sha": "62d20d4f33b140f19f60a1259f33d2b106ffac596bd0b177b80424c198fde65d",
+      "eos": 8
+    }
+  ],
+  "pairs": [
+    {
+      "first": "modern-zstd.arrows",
+      "second": "modern-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 38968,
+      "sha": "65b30658ea54aa7e6bb4d1c930f34406a8bc486849edd2d7e011497dc2d255d4"
+    },
+    {
+      "first": "modern-zstd.arrows",
+      "second": "legacy-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 38968,
+      "sha": "e4d4defc6f15da85127bcbf3fc40fd38c6cf1a75ff141fbd58a3934fcdfc7f6b"
+    },
+    {
+      "first": "modern-zstd.arrows",
+      "second": "modern-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "408e96e231359b7c26fa65e06f95a67a593ee89321de54fc6d77bc115948a38e"
+    },
+    {
+      "first": "modern-zstd.arrows",
+      "second": "legacy-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "78205a9724a97bcc0eb37d94d80e0865093b07b576e852cdf7a2f0a10c533108"
+    },
+    {
+      "first": "modern-zstd.arrows",
+      "second": "modern-v4.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "8008ffcf79b69f455193328224cd8e408b2f6c2a76263e5fdc268915b70f0f4a"
+    },
+    {
+      "first": "legacy-zstd.arrows",
+      "second": "modern-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 38968,
+      "sha": "1e77100968b7202a72dd1730760c9df91cdaddfc1c51921acb454a64d49929c7"
+    },
+    {
+      "first": "legacy-zstd.arrows",
+      "second": "legacy-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 38968,
+      "sha": "b035e72431d06e2a5bbe0f8f6e68ba084fd4d82f32f14d95780defd9f9546f6b"
+    },
+    {
+      "first": "legacy-zstd.arrows",
+      "second": "modern-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "e975fddc18d6b0e3da18c8174d72594cdb86589c31f3012c8ca11b86602da452"
+    },
+    {
+      "first": "legacy-zstd.arrows",
+      "second": "legacy-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "5727d957d31432cd766084cdec4c13ccf19fa8e9d32660b6e46482c7305e5057"
+    },
+    {
+      "first": "legacy-zstd.arrows",
+      "second": "modern-v4.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "bb2264f9b7966cab95ff2f8efbfae663141c48b2ad07c65d27c9e0e5d091894f"
+    },
+    {
+      "first": "modern-plain.arrows",
+      "second": "modern-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "0372f0d461a3e4d68ad784ab55f3568b88792928d73c04458570d29b222f0ba6"
+    },
+    {
+      "first": "modern-plain.arrows",
+      "second": "legacy-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "d16c25a3c22c16bff9d7b6aed94406d69a061d5a006cfa30a5e467f1686fda7e"
+    },
+    {
+      "first": "modern-plain.arrows",
+      "second": "modern-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "d9e59036ec1d1e03caef42d55b0e0be464a1b229c1f6902feea5203ca8ebcffe"
+    },
+    {
+      "first": "modern-plain.arrows",
+      "second": "legacy-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "4419250ab5e5ebcd547300ecd9f64450fcd08f72ca9b6a308293f6acd3c2fcc4"
+    },
+    {
+      "first": "modern-plain.arrows",
+      "second": "modern-v4.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "5a6ea94661c5a6ced10b43cbaf30353af6778bee89aa611705a8bf0d24a8e3cd"
+    },
+    {
+      "first": "legacy-plain.arrows",
+      "second": "modern-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "1aa4861847163d838db60398cc6e23e4b698b34fd768f224472f82e7fa5e742c"
+    },
+    {
+      "first": "legacy-plain.arrows",
+      "second": "legacy-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "cb3e3da82bd42587e78d589a57070bb61a37c4f14fbfb47ac227db1db2da9108"
+    },
+    {
+      "first": "legacy-plain.arrows",
+      "second": "modern-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "75ecba224b4ea49f5bb2c130e357a34cf69d539bdeca7569d3166f865666278d"
+    },
+    {
+      "first": "legacy-plain.arrows",
+      "second": "legacy-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "eafa9f42a78e2f89932b808f75dbd618883a1612c4b32c394b75836c8eaf0827"
+    },
+    {
+      "first": "legacy-plain.arrows",
+      "second": "modern-v4.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "0ea616de40ac20142196570cbff77f818b18a6b20fe626e1470289dfd31c6113"
+    },
+    {
+      "first": "modern-v4.arrows",
+      "second": "modern-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "e56ff6f55e1cb10055bc90f7b8fa6da43d01d009172ceb3d5967eaf84d700887"
+    },
+    {
+      "first": "modern-v4.arrows",
+      "second": "legacy-zstd.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 42360,
+      "sha": "3f11b5d954251ff5362c4c3af765f67e07afe606bd7e066cdbe3d683af06a981"
+    },
+    {
+      "first": "modern-v4.arrows",
+      "second": "modern-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "233261cfa587c557ad9db4f0db504ffc1f88f766738b07603abaa4ad345a24a4"
+    },
+    {
+      "first": "modern-v4.arrows",
+      "second": "legacy-plain.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "38aa90caf991deb4c3af74bb66dea832dd36063b79a94b39f805a63249d6e6a9"
+    },
+    {
+      "first": "modern-v4.arrows",
+      "second": "modern-v4.arrows",
+      "exact": true,
+      "error": null,
+      "bytes": 45752,
+      "sha": "0ecc1b3788035f0054a8ff4f63d071f6b68d06fb662352608d56c1b86565eb71"
+    }
+  ]
+}

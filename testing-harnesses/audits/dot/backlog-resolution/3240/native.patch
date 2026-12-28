@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -344419,6 +344419,7 @@
+ 
+ 
+ type ipcFrameNative struct {
++ version uint16
+ 	start, stop, end int64
+ 	kind             byte
+ 	header           int
+@@ -344431,6 +344432,8 @@
+ 	messages, fields        int
+ }
+ type ipcPlanNative struct {
++ schemaVersion,maxVersion uint16
++ schemaModern bool
+ 	schemaEnd, bodyEnd, rows, meta int64
+ 	messages, dicts, deltas        int
+ 	schema                         []byte
+@@ -344480,7 +344483,9 @@
+ 	if e != nil {
+ 		return fail(e)
+ 	}
+-	kind, e := fb.scalar8(root, 1)
++	var version uint16
++ vf,ok,e:=fb.field(root,0,2);if e!=nil{return fail(e)};if ok{version=binary.LittleEndian.Uint16(fb.b[vf:])}
++ kind, e := fb.scalar8(root, 1)
+ 	if e != nil || kind < 1 || kind > 3 {
+ 		return fail(fmt.Errorf("IPC message type"))
+ 	}
+@@ -344495,7 +344500,7 @@
+ 	if e != nil || body < 0 || body > size-p || (p+body-at)%8 != 0 {
+ 		return fail(fmt.Errorf("IPC body/alignment"))
+ 	}
+-	return ipcFrameNative{start: at, stop: p, end: p + body, kind: kind, header: h, fb: fb, wire: append(prefix, b...)}, nil
++	return ipcFrameNative{start: at, stop: p, end: p + body, kind: kind, version:version, header: h, fb: fb, wire: append(prefix, b...)}, nil
+ }
+ func ipcSchemaIDsNative(f ipcFrameNative, maxFields int) (map[int64]bool, error) {
+ 	if f.kind != 1 || f.end != f.stop {
+@@ -344606,6 +344611,7 @@
+ 		return fail(e)
+ 	}
+ 	out.schemaEnd = f.end
++ out.schemaVersion=f.version;out.maxVersion=f.version;out.schemaModern=binary.LittleEndian.Uint32(f.wire)==0xffffffff
+ 	out.schema = f.wire
+ 	out.messages = 1
+ 	at := f.end
+@@ -344627,6 +344633,7 @@
+ 			return fail(fmt.Errorf("IPC message budget"))
+ 		}
+ 		out.messages++
++ out.maxVersion=max(out.maxVersion,g.version)
+ 		switch g.kind {
+ 		case 2:
+ 			id, e := g.fb.scalar64(g.header, 0)
+@@ -344703,6 +344710,9 @@
+ 	ExplicitEOS                                 bool
+ }
+ type ArrowIPCStreamComposeReceipt struct {
++ SchemaSource int // zero-based input providing output schema wire
++ RequiredMetadataVersion uint16 // Arrow MetadataVersion enum, max declared source message
++ EquivalentSchemaWire bool // semantic equivalence used for differing source schema wire
+ 	Destination                                 ComposeResult
+ 	Sources                                     []ArrowIPCStreamSourceReceipt
+ 	SchemaSHA                                   [32]byte
+@@ -344722,7 +344732,9 @@
+ }
+ 
+ // FileTreeComposeArrowIPCStreams atomically concatenates structurally
+-// checked independent IPC streams with exactly identical schema wire.
++// checked independent IPC streams with identical schema wire or exact known
++// semantic schema equivalence. Differing V4/V5 wire uses the newest original
++// schema (modern envelope on a tie), preserving all original data messages.
+ // Record and dictionary bodies remain opaque unchanged source ranges;
+ // dictionary initialization must be complete within each source, so a
+ // delta never inherits prior stream state. Declared row counts are not
+@@ -344742,7 +344754,8 @@
+ 	}()
+ 	sources := make([]ComposeSource, 0, len(inputs))
+ 	ranges := make([]ComposeRange, 0, len(inputs)+2)
+-	var schema []byte
++	var schema,semantic []byte
++ var schemaVersion uint16;var schemaModern bool
+ 	var sourceBytes int64
+ 	for i, src := range inputs {
+ 		if e := ctx.Err(); e != nil {
+@@ -344772,19 +344785,15 @@
+ 		if e != nil {
+ 			return fail(e)
+ 		}
+-		if i == 0 {
+-			schema = bytes.Clone(p.schema)
+-			n := p.schemaEnd
+-			if n > l.MaxResultBytes-out.Bytes {
+-				return fail(fmt.Errorf("IPC result budget"))
+-			}
+-			j := i
+-			ranges = append(ranges, ComposeRange{Source: &j, Length: &n})
+-			out.Bytes += n
+-			out.SchemaSHA = sha256.Sum256(schema)
+-		} else if !bytes.Equal(schema, p.schema) {
+-			return fail(fmt.Errorf("IPC schema wire mismatch"))
+-		}
++        out.RequiredMetadataVersion=max(out.RequiredMetadataVersion,p.maxVersion)
++        if i==0{schema=bytes.Clone(p.schema);schemaVersion=p.schemaVersion;schemaModern=p.schemaModern;out.SchemaSource=i
++        }else if !bytes.Equal(schema,p.schema){
++          if schemaVersion<3||schemaVersion>4||p.schemaVersion<3||p.schemaVersion>4{return fail(fmt.Errorf("IPC differing schema metadata version not qualified"))}
++          if semantic==nil{semantic,e=ipcSemanticSchemaWire(schema,l.MaxSchemaFields,l.MaxMetadataBytes);if e!=nil{return fail(e)}}
++          q,e:=ipcSemanticSchemaWire(p.schema,l.MaxSchemaFields,l.MaxMetadataBytes);if e!=nil{return fail(e)};if !bytes.Equal(semantic,q){return fail(fmt.Errorf("IPC semantic schema mismatch"))}
++          out.EquivalentSchemaWire=true
++          if p.schemaVersion>schemaVersion||p.schemaVersion==schemaVersion&&p.schemaModern&&!schemaModern{schema=bytes.Clone(p.schema);schemaVersion=p.schemaVersion;schemaModern=p.schemaModern;out.SchemaSource=i}
++        }
+ 		sources = append(sources, ComposeSource{Tree: r.root.Tree, Generation: r.root.Gen, Commitment: encoded, Path: src.Path})
+ 		n := p.bodyEnd - p.schemaEnd
+ 		if n < 0 || n > l.MaxResultBytes-out.Bytes {
+@@ -344803,6 +344812,9 @@
+ 		out.DeltaMessages += p.deltas
+ 		out.Sources = append(out.Sources, ArrowIPCStreamSourceReceipt{Tree: r.root.Tree, Path: src.Path, Generation: r.root.Gen, Commitment: root, Bytes: f.Info.Size, MetadataBytes: p.meta, DeclaredRows: p.rows, Messages: p.messages, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, ExplicitEOS: p.bodyEnd < f.Info.Size})
+ 	}
++ if out.EquivalentSchemaWire&&(out.RequiredMetadataVersion>schemaVersion||out.RequiredMetadataVersion>4){return fail(fmt.Errorf("IPC no schema advertises required message version"))}
++ n:=int64(len(schema));if n>l.MaxResultBytes-out.Bytes{return fail(fmt.Errorf("IPC schema/result budget"))};out.Bytes+=n;out.SchemaSHA=sha256.Sum256(schema);i:=out.SchemaSource;ranges=append([]ComposeRange{{Source:&i,Length:&n}},ranges...)
++
+ 	if l.MaxResultBytes-out.Bytes < 8 {
+ 		return fail(fmt.Errorf("IPC EOS/result budget"))
+ 	}
+@@ -345438,3 +345450,8 @@
+ 	out = ArrowIPCFileConversionReceipt{Destination: result, Source: ArrowIPCFileSourceReceipt{Tree: r.root.Tree, Path: src.Path, Generation: r.root.Gen, Commitment: root, Bytes: f.Info.Size, MetadataBytes: p.meta, DeclaredRows: p.rows, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, RecordBatches: p.batches}, SchemaSHA: sha256.Sum256(p.schema), SemanticSchemaSHA: p.schemaCanonical, Bytes: p.bytes, MetadataBytes: p.meta, DeclaredRows: p.rows, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, RecordBatches: p.batches}
+ 	return out, nil
+ }
++
++func ipcSemanticSchemaWire(raw []byte,maxFields int,maxBytes int64)([]byte,error){
++ left:=int64(len(raw));f,e:=ipcFrameAtNative(bytes.NewReader(raw),int64(len(raw)),0,&left);if e!=nil{return nil,e};if f.kind!=1||f.end!=int64(len(raw)){return nil,fmt.Errorf("IPC schema wire envelope")}
++ return canonicalSchema(f.fb,f.header,maxFields,int(min(maxBytes,int64(math.MaxInt))))
++}
