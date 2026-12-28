@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeModelScope2736
+    regression_test.go:81: actual model scope explicit=coral/ internal=[] noZN7=false noKin=false live=1 nominated=0
+    regression_test.go:81: actual model scope explicit= internal=[{same coral/}] noZN7=false noKin=false live=4 nominated=3
+    regression_test.go:81: actual model scope explicit= internal=[{same coral/}] noZN7=false noKin=false live=1 nominated=0
+    regression_test.go:100: actual model metadata analysis charged work=13608 budget=16384
+    regression_test.go:81: actual model scope explicit= internal=[{same coral/}] noZN7=true noKin=false live=1 nominated=0
+    regression_test.go:81: actual model scope explicit= internal=[{same coral/}] noZN7=false noKin=true live=1 nominated=0
+    regression_test.go:120: actual scheduled native baseline live=1 options=1 current=19439286 planned=19439286 expanded live=4 options=8 current=19438545 planned=18452082 wall=3.81061063s
+    regression_test.go:129: actual scheduled native apply transitions=1 written=2689480 wall=4.749504259s
+--- PASS: TestBacklogNativeModelScope2736 (12.39s)
+PASS
