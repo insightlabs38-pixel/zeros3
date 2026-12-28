@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeCRAMBlockView2902
+    regression_test.go:197: actual native immutable CRAM=largeaux-java.cram containers=3 blocks=12 decoded independently verified=12 opaque=0 terminal=true
+    regression_test.go:197: actual native immutable CRAM=mpileup1.cram containers=4 blocks=174 decoded independently verified=76 opaque=98 terminal=true
+    regression_test.go:197: actual native immutable CRAM=quickcheck30-truncated.cram containers=2 blocks=25 decoded independently verified=25 opaque=0 terminal=false
+    regression_test.go:197: actual native immutable CRAM=quickcheck30.cram containers=3 blocks=26 decoded independently verified=26 opaque=0 terminal=true
+    regression_test.go:197: actual native immutable CRAM=range.cram containers=6 blocks=55 decoded independently verified=55 opaque=0 terminal=true
+--- PASS: TestBacklogNativeCRAMBlockView2902 (0.10s)
+=== RUN   TestBacklogNativeCRAMRANSGraph2904
+    regression_test.go:424: actual native CRAM=largeaux-java.cram children=1 structured=9814/22668 unique logical closure=913916 authority transfer bytes=914431 build/proof=201.591494ms
+    regression_test.go:424: actual native CRAM=quickcheck30.cram children=1 structured=31789/49122 unique logical closure=75331 authority transfer bytes=75811 build/proof=57.930044ms
+    regression_test.go:424: actual native CRAM=range.cram children=2 structured=4287/11182 unique logical closure=17522 authority transfer bytes=18064 build/proof=194.079993ms
+--- PASS: TestBacklogNativeCRAMRANSGraph2904 (1.45s)
+PASS

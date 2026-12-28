@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeCRAMRANSFamily2906
+    regression_test.go:88: actual graph family=largeaux-java-original.cram native representation
+    regression_test.go:88: actual graph family=largeaux-java-order0.cram native representation
+    regression_test.go:88: actual graph family=largeaux-java-order1.cram native representation
+    regression_test.go:88: actual graph family=quickcheck30-original.cram native representation
+    regression_test.go:88: actual graph family=quickcheck30-order0.cram native representation
+    regression_test.go:88: actual graph family=quickcheck30-order1.cram native representation
+    regression_test.go:88: actual graph family=range-original.cram native representation
+    regression_test.go:88: actual graph family=range-order0.cram native representation
+    regression_test.go:88: actual graph family=range-order1.cram native representation
+    regression_test.go:124: actual full CRAM family occurrences=9 unique represented=7 unique fallback=0 packed raw=507904 representation=77824 total store raw=536576 representation=167936
+    regression_test.go:160: actual source=largeaux-java-original.cram selected=0/4096 ordinary intersecting chunks logical=22668 cold authority logical=22668
+    regression_test.go:160: actual source=largeaux-java-original.cram selected=11334/4096 ordinary intersecting chunks logical=22668 cold authority logical=22668
+    regression_test.go:160: actual source=largeaux-java-original.cram selected=22667/1 ordinary intersecting chunks logical=22668 cold authority logical=22668
+    regression_test.go:166: actual source=largeaux-java-original.cram cold native closure transfer=914431 materialized bytes=22668
+    regression_test.go:160: actual source=largeaux-java-order0.cram selected=0/4096 ordinary intersecting chunks logical=31833 cold authority logical=743976
+    regression_test.go:160: actual source=largeaux-java-order0.cram selected=371988/4096 ordinary intersecting chunks logical=119594 cold authority logical=743976
+    regression_test.go:160: actual source=largeaux-java-order0.cram selected=743975/1 ordinary intersecting chunks logical=15667 cold authority logical=743976
+    regression_test.go:166: actual source=largeaux-java-order0.cram cold native closure transfer=913864 materialized bytes=743976
+    regression_test.go:160: actual source=largeaux-java-order1.cram selected=0/4096 ordinary intersecting chunks logical=22668 cold authority logical=22668
+    regression_test.go:160: actual source=largeaux-java-order1.cram selected=11334/4096 ordinary intersecting chunks logical=22668 cold authority logical=22668
+    regression_test.go:160: actual source=largeaux-java-order1.cram selected=22667/1 ordinary intersecting chunks logical=22668 cold authority logical=22668
+    regression_test.go:166: actual source=largeaux-java-order1.cram cold native closure transfer=914431 materialized bytes=22668
+    regression_test.go:160: actual source=quickcheck30-original.cram selected=0/4096 ordinary intersecting chunks logical=30687 cold authority logical=49122
+    regression_test.go:160: actual source=quickcheck30-original.cram selected=24561/4096 ordinary intersecting chunks logical=30687 cold authority logical=49122
+    regression_test.go:160: actual source=quickcheck30-original.cram selected=49121/1 ordinary intersecting chunks logical=18435 cold authority logical=49122
+    regression_test.go:166: actual source=quickcheck30-original.cram cold native closure transfer=75811 materialized bytes=49122
+    regression_test.go:160: actual source=quickcheck30-order0.cram selected=0/4096 ordinary intersecting chunks logical=30687 cold authority logical=49122
+    regression_test.go:160: actual source=quickcheck30-order0.cram selected=24561/4096 ordinary intersecting chunks logical=30687 cold authority logical=49122
+    regression_test.go:160: actual source=quickcheck30-order0.cram selected=49121/1 ordinary intersecting chunks logical=18435 cold authority logical=49122
+    regression_test.go:166: actual source=quickcheck30-order0.cram cold native closure transfer=75811 materialized bytes=49122
+    regression_test.go:160: actual source=quickcheck30-order1.cram selected=0/4096 ordinary intersecting chunks logical=47664 cold authority logical=50213
+    regression_test.go:160: actual source=quickcheck30-order1.cram selected=25106/4096 ordinary intersecting chunks logical=47664 cold authority logical=50213
+    regression_test.go:160: actual source=quickcheck30-order1.cram selected=50212/1 ordinary intersecting chunks logical=2549 cold authority logical=50213
+    regression_test.go:166: actual source=quickcheck30-order1.cram cold native closure transfer=78759 materialized bytes=50213
+    regression_test.go:160: actual source=range-original.cram selected=0/4096 ordinary intersecting chunks logical=11182 cold authority logical=11182
+    regression_test.go:160: actual source=range-original.cram selected=5591/4096 ordinary intersecting chunks logical=11182 cold authority logical=11182
+    regression_test.go:160: actual source=range-original.cram selected=11181/1 ordinary intersecting chunks logical=11182 cold authority logical=11182
+    regression_test.go:166: actual source=range-original.cram cold native closure transfer=18064 materialized bytes=11182
+    regression_test.go:160: actual source=range-order0.cram selected=0/4096 ordinary intersecting chunks logical=11182 cold authority logical=11182
+    regression_test.go:160: actual source=range-order0.cram selected=5591/4096 ordinary intersecting chunks logical=11182 cold authority logical=11182
+    regression_test.go:160: actual source=range-order0.cram selected=11181/1 ordinary intersecting chunks logical=11182 cold authority logical=11182
+    regression_test.go:166: actual source=range-order0.cram cold native closure transfer=18064 materialized bytes=11182
+    regression_test.go:160: actual source=range-order1.cram selected=0/4096 ordinary intersecting chunks logical=13439 cold authority logical=13439
+    regression_test.go:160: actual source=range-order1.cram selected=6719/4096 ordinary intersecting chunks logical=13439 cold authority logical=13439
+    regression_test.go:160: actual source=range-order1.cram selected=13438/1 ordinary intersecting chunks logical=13439 cold authority logical=13439
+    regression_test.go:166: actual source=range-order1.cram cold native closure transfer=21657 materialized bytes=13439
+    regression_test.go:186: actual dry optimizer profile=archive nodes=7 options=14 planned reps=5 CDC=2 component bytes=115642 logical=1048588 sparse=2342.0862732142855 whole=1928.856571428571 wall=1.2310638s
+    regression_test.go:186: actual dry optimizer profile=hot nodes=7 options=14 planned reps=0 CDC=7 component bytes=528289 logical=913268 sparse=523.8843732142857 whole=842.5857142857143 wall=155.271271ms
+--- PASS: TestBacklogNativeCRAMRANSFamily2906 (2.71s)
+PASS
