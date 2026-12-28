@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeBundlePlanLifetime2858
+    regression_test.go:148: native alias catalogue refs=769 occ=89204 unique=116 stock backing bytes=3219444 candidate backing bytes=4860
+    regression_test.go:160: actual exact old/new wire compress=false bytes=14747154 sha=ba380570f0f5936f9e025371704c1a014fcfc478ba8bf62321c9b0ff73f31cbd
+    regression_test.go:160: actual exact old/new wire compress=true bytes=7067535 sha=077c6c8c9572ed1e3095da245b3038c54466583a6f500934ece4d97210394aba
+    regression_test.go:192: paired native plan arm=0 repeat=0 bytes=44237480 wall=43.435926ms retained cap=3219444
+    regression_test.go:192: paired native plan arm=1 repeat=0 bytes=41022408 wall=38.92198ms retained cap=4860
+    regression_test.go:192: paired native plan arm=1 repeat=1 bytes=41022408 wall=33.902656ms retained cap=4860
+    regression_test.go:192: paired native plan arm=0 repeat=1 bytes=44237000 wall=41.340358ms retained cap=3219444
+    regression_test.go:192: paired native plan arm=0 repeat=2 bytes=44237000 wall=41.583514ms retained cap=3219444
+    regression_test.go:192: paired native plan arm=1 repeat=2 bytes=41022408 wall=32.614637ms retained cap=4860
+--- PASS: TestBacklogNativeBundlePlanLifetime2858 (5.73s)
+PASS

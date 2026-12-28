@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113447,13 +113447,36 @@
+ 		}); err != nil {
+ 			return sp, err
+ 		}
+-		sp.plan = append(sp.plan, slices.Concat(parts...)...)
++		// The batch is already verified. Grow once and append each part
++		// directly rather than allocate a second concatenated copy.
++		var batchCount int
++		for _, part := range parts {
++			if len(part) > math.MaxInt-batchCount {
++				return sp, bundleErr("chunk plan overflow")
++			}
++			batchCount += len(part)
++		}
++		if batchCount > math.MaxInt-len(sp.plan) {
++			return sp, bundleErr("chunk plan overflow")
++		}
++		sp.plan = slices.Grow(sp.plan, batchCount)
++		for _, part := range parts {
++			sp.plan = append(sp.plan, part...)
++		}
+ 		refs = refs[n:]
+ 	}
+ 	sp.occurrences = int64(len(sp.plan))
+ 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
++	// Full and delta writers retain this plan across the body transfer.
++	// A very duplicate-heavy inventory must not retain its original large
++	// occurrence backing array just to stream a small unique set. No
++	// benefit on small or mostly unique plans, so keep their old storage.
++	const compactPlanMinUnused = (1 << 20) / 36
++	if len(sp.plan) > 0 && cap(sp.plan)-len(sp.plan) >= compactPlanMinUnused && len(sp.plan) <= cap(sp.plan)/4 {
++		sp.plan = slices.Clone(sp.plan)
++	}
+ 	for _, c := range sp.plan {
+ 		sp.uniqueBytes += int64(c.length)
+ 	}
+@@ -159262,7 +159285,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "25ab894a65e8968d13a041dceda4fe7477827b4fac3cc0ca036c30b06a9ac0a0"
+ 
+ // END rgProducerSource
+ 
