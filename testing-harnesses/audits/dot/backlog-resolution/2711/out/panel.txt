@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeManifestUpgrade2711
+=== RUN   TestBacklogNativeManifestUpgrade2711/off
+    regression_test.go:303: actual DF70 off old 32 manifests raw=17117 newly compact 32 raw=2720 old exact bytes unchanged, marker-only nonformat files=7, predecessor refused before new writes, mixed owner/deep exact
+=== RUN   TestBacklogNativeManifestUpgrade2711/legacy-on
+    regression_test.go:303: actual DF70 legacy-on old 32 manifests raw=8987 newly compact 32 raw=2720 old exact bytes unchanged, marker-only nonformat files=7, predecessor refused before new writes, mixed owner/deep exact
+--- PASS: TestBacklogNativeManifestUpgrade2711 (0.48s)
+    --- PASS: TestBacklogNativeManifestUpgrade2711/off (0.27s)
+    --- PASS: TestBacklogNativeManifestUpgrade2711/legacy-on (0.20s)
+PASS
