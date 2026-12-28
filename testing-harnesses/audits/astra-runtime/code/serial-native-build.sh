@@ -10,7 +10,9 @@ gofmt -w "$d/lab.go"
 flags=()
 src=$(realpath "$1")
 files=(zeros3.go zeros3_astra_pages_test.go)
-diff -u "$D/raw/cd-source.txt" <(cd "$src";git hash-object "${files[@]}")
+stamp=cd
+case ${4:-CD} in CD) ;; CE) stamp=ce;; *) exit 2;; esac
+diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
 sed -i -e 's/"OutputGroups"/"SerialPeers"/g' -e 's/"OutputCharged"/"SerialCapacity"/g' -e 's/"OutputRefused"/"SerialRefused"/g' -e 's/"OutputBytes"/"SerialShared"/g' "$d/lab.go"

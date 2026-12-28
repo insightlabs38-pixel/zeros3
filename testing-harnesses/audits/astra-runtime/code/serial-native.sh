@@ -20,12 +20,18 @@ case "$3" in
    order='CD BR BR CD';;
  *) exit 2;;
 esac
+# CE changes only the page release policy. Keep the same cell order.
+case ${4:-CD} in
+ CD) control=BR;trial=CD;;
+ CE) control=CD;trial=CE;;
+ *) exit 2;;
+esac
 i=0
 for arm in $order;do
  i=$((i+1))
  if ((i<=${SKIP_DONE:-0}));then continue;fi
  bin=$1
- if [[ $arm == CD ]];then bin=$2;fi
+ if [[ $arm == CD ]];then bin=$2;arm=$trial;else arm=$control;fi
  echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=${AUTH:-0} set=$3"
  [[ $("$bin" -test.list '^TestAstraLab$') == TestAstraLab ]]
  python3 "$(dirname "$0")/noise.py" "$bin" -test.run '^TestAstraLab$'

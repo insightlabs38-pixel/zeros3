@@ -25,6 +25,7 @@ case "$1" in
  BL) patch=BL-borrow; name=borrow; stamp=bl; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BN) patch=BN-cooperate; name=cooperate; stamp=bn; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BP) patch=BP-rolling; name=rolling; stamp=bp; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ CE) patch=CE-cursors; name=pages; stamp=ce; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CD) patch=CD-pages; name=pages; stamp=cd; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CC) patch=CC-tandem; name=tandem; stamp=cc; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
@@ -60,6 +61,14 @@ case "$1" in
  *) exit 2 ;;
 esac
 git read-tree "$base"
+if [[ $1 == CE ]];then
+gzip -dc "$D/patches/alternatives/CD-pages.patch.gz" > "$tmp/pages"
+grep -Fx "From: insightlabs38-pixel <insightlabs38@gmail.com>" "$tmp/pages"
+git apply --cached --check "$tmp/pages"
+git apply --cached "$tmp/pages"
+[[ $(git rev-parse :zeros3.go) == f8138a5577bbcb985e9f02d3e21f7dec7901a80a ]]
+[[ $(git rev-parse :zeros3_astra_pages_test.go) == 1db95ff859588fd03782fe038ce6b76a326d8202 ]]
+fi
 if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY || $1 == CC || $1 == CB ]];then
  gzip -dc "$D/patches/alternatives/BV-bounded.patch.gz" > "$tmp/bv"
  grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/bv"
