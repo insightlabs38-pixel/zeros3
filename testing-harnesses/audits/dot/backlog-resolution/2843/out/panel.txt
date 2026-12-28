@@ -1,0 +1,21 @@
+=== RUN   TestBacklogArrayUnitFactsTraversal2843
+    regression_test.go:236: t5-shard-edit region="" repeat=0 actual=1019008 innerFill=8192 outerFill=0 encoded=3784030 unit=73.65329ms/33087864B native=68.278512ms/40376288B
+    regression_test.go:236: t5-shard-edit region="" repeat=1 actual=1019008 innerFill=8192 outerFill=0 encoded=3784030 unit=64.959077ms/31134976B native=46.315861ms/35800152B
+    regression_test.go:236: t5-shard-edit region="" repeat=2 actual=1019008 innerFill=8192 outerFill=0 encoded=3784030 unit=51.186707ms/31675656B native=43.701205ms/36340368B
+    regression_test.go:236: t5-shard-edit region="7:32100:113,1:32:7" repeat=0 actual=1415 innerFill=10 outerFill=0 encoded=3784030 unit=43.517785ms/32547208B native=43.54759ms/36269496B
+    regression_test.go:236: t5-shard-edit region="7:32100:113,1:32:7" repeat=1 actual=1415 innerFill=10 outerFill=0 encoded=3784030 unit=32.213935ms/31405736B native=36.564093ms/30882208B
+    regression_test.go:236: t5-shard-edit region="7:32100:113,1:32:7" repeat=2 actual=1415 innerFill=10 outerFill=0 encoded=3784030 unit=33.265309ms/31675456B native=39.446261ms/31964784B
+    regression_test.go:236: bert-shard-control region="" repeat=0 actual=27776 innerFill=8192 outerFill=0 encoded=102855 unit=2.166867ms/1237744B native=1.597471ms/1220248B
+    regression_test.go:236: bert-shard-control region="" repeat=1 actual=27776 innerFill=8192 outerFill=0 encoded=102855 unit=1.422288ms/957984B native=1.22472ms/1103632B
+    regression_test.go:236: bert-shard-control region="" repeat=2 actual=27776 innerFill=8192 outerFill=0 encoded=102855 unit=1.839445ms/963824B native=1.208236ms/1103632B
+    regression_test.go:236: f64-shard region="1:511:3,2:19:4" repeat=0 actual=850 innerFill=0 outerFill=0 encoded=44925 unit=2.813509ms/2462240B native=3.733252ms/2259720B
+    regression_test.go:236: f64-shard region="1:511:3,2:19:4" repeat=1 actual=850 innerFill=0 outerFill=0 encoded=44925 unit=2.313442ms/2190488B native=2.269532ms/2199280B
+    regression_test.go:236: f64-shard region="1:511:3,2:19:4" repeat=2 actual=850 innerFill=0 outerFill=0 encoded=44925 unit=2.165801ms/2190504B native=2.683143ms/2199264B
+    regression_test.go:236: c128-shard region="" repeat=0 actual=10800 innerFill=0 outerFill=0 encoded=167837 unit=6.192138ms/8327216B native=4.857386ms/8445072B
+    regression_test.go:236: c128-shard region="" repeat=1 actual=10800 innerFill=0 outerFill=0 encoded=167837 unit=3.909225ms/7492816B native=4.886945ms/7684696B
+    regression_test.go:236: c128-shard region="" repeat=2 actual=10800 innerFill=0 outerFill=0 encoded=167837 unit=3.718404ms/7493264B native=4.502842ms/7684888B
+    regression_test.go:236: c128-shard region="1:15:2,1:25:3,2:27:4" repeat=0 actual=392 innerFill=0 outerFill=0 encoded=160616 unit=6.881372ms/6321928B native=6.147212ms/6521840B
+    regression_test.go:236: c128-shard region="1:15:2,1:25:3,2:27:4" repeat=1 actual=392 innerFill=0 outerFill=0 encoded=160616 unit=3.371301ms/5762304B native=4.92546ms/5775688B
+    regression_test.go:236: c128-shard region="1:15:2,1:25:3,2:27:4" repeat=2 actual=392 innerFill=0 outerFill=0 encoded=160616 unit=3.43001ms/5762304B native=3.98642ms/5775496B
+--- PASS: TestBacklogArrayUnitFactsTraversal2843 (0.97s)
+PASS

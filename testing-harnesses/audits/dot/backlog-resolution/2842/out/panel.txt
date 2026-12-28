@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeNarrowArrayFacts2842
+    regression_test.go:217: one direct=false repeat=0 actual selected cells=0 stored=1 values=1 encoded=400 wall=34.642747ms alloc=11597296
+    regression_test.go:217: one direct=true repeat=0 actual selected cells=1 stored=1 values=1 encoded=400 wall=265.791µs alloc=18688
+    regression_test.go:217: one direct=true repeat=1 actual selected cells=1 stored=1 values=1 encoded=400 wall=142.635µs alloc=12568
+    regression_test.go:217: one direct=false repeat=1 actual selected cells=0 stored=1 values=1 encoded=400 wall=33.803961ms alloc=11597312
+    regression_test.go:217: one direct=false repeat=2 actual selected cells=0 stored=1 values=1 encoded=400 wall=33.744522ms alloc=11597312
+    regression_test.go:217: one direct=true repeat=2 actual selected cells=1 stored=1 values=1 encoded=400 wall=212.481µs alloc=18360
+    regression_test.go:217: tiny direct=false repeat=0 actual selected cells=0 stored=1 values=200 encoded=400 wall=32.505461ms alloc=11597792
+    regression_test.go:217: tiny direct=true repeat=0 actual selected cells=1 stored=1 values=200 encoded=400 wall=205.751µs alloc=18840
+    regression_test.go:217: tiny direct=true repeat=1 actual selected cells=1 stored=1 values=200 encoded=400 wall=155.074µs alloc=13048
+    regression_test.go:217: tiny direct=false repeat=1 actual selected cells=0 stored=1 values=200 encoded=400 wall=31.700706ms alloc=11597792
+    regression_test.go:217: tiny direct=false repeat=2 actual selected cells=0 stored=1 values=200 encoded=400 wall=34.151927ms alloc=11597792
+    regression_test.go:217: tiny direct=true repeat=2 actual selected cells=1 stored=1 values=200 encoded=400 wall=220.533µs alloc=13048
+    regression_test.go:217: dispersed direct=false repeat=0 actual selected cells=0 stored=27 values=27 encoded=10800 wall=42.842415ms alloc=11664432
+    regression_test.go:217: dispersed direct=true repeat=0 actual selected cells=27 stored=27 values=27 encoded=10800 wall=486.004µs alloc=102440
+    regression_test.go:217: dispersed direct=true repeat=1 actual selected cells=27 stored=27 values=27 encoded=10800 wall=402.748µs alloc=96648
+    regression_test.go:217: dispersed direct=false repeat=1 actual selected cells=0 stored=27 values=27 encoded=10800 wall=34.520053ms alloc=11664432
+    regression_test.go:217: dispersed direct=false repeat=2 actual selected cells=0 stored=27 values=27 encoded=10800 wall=32.426732ms alloc=11664432
+    regression_test.go:217: dispersed direct=true repeat=2 actual selected cells=27 stored=27 values=27 encoded=10800 wall=453.795µs alloc=102104
+    regression_test.go:217: medium direct=false repeat=0 actual selected cells=0 stored=440 values=84800 encoded=176000 wall=49.659993ms alloc=12883224
+    regression_test.go:217: medium direct=true repeat=0 actual selected cells=440 stored=440 values=84800 encoded=176000 wall=4.863843ms alloc=1608616
+    regression_test.go:217: medium direct=true repeat=1 actual selected cells=440 stored=440 values=84800 encoded=176000 wall=5.88749ms alloc=1608952
+    regression_test.go:217: medium direct=false repeat=1 actual selected cells=0 stored=440 values=84800 encoded=176000 wall=50.474237ms alloc=12889016
+    regression_test.go:217: medium direct=false repeat=2 actual selected cells=0 stored=440 values=84800 encoded=176000 wall=50.041478ms alloc=12888680
+    regression_test.go:217: medium direct=true repeat=2 actual selected cells=440 stored=440 values=84800 encoded=176000 wall=4.81463ms alloc=1608616
+--- PASS: TestBacklogNativeNarrowArrayFacts2842 (2.65s)
+PASS

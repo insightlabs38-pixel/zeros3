@@ -1,0 +1,10 @@
+=== RUN   TestBacklogVerifiedWarmArrayFacts2840
+    regression_test.go:291: actual cold units=126 recipe candidates=0 verified warm hits=0 raw logical read=3812257 avoided=0 index=0 wall=60.545176ms bounded proof via current native cache
+    regression_test.go:291: actual repeat units=126 recipe candidates=126 verified warm hits=0 raw logical read=3812257 avoided=0 index=0 wall=61.285875ms bounded proof via current native cache
+    regression_test.go:291: actual warm units=126 recipe candidates=126 verified warm hits=120 raw logical read=182472 avoided=3629785 index=0 wall=4.04593ms bounded proof via current native cache
+    regression_test.go:291: actual edit units=125 recipe candidates=123 verified warm hits=118 raw logical read=212871 avoided=3568983 index=0 wall=7.670012ms bounded proof via current native cache
+    regression_test.go:291: actual edit-repeat units=125 recipe candidates=125 verified warm hits=119 raw logical read=182471 avoided=3599383 index=0 wall=10.975473ms bounded proof via current native cache
+    regression_test.go:291: actual shard units=125 recipe candidates=125 verified warm hits=120 raw logical read=152053 avoided=3629801 index=2176 wall=3.027742ms bounded proof via current native cache
+    regression_test.go:291: actual purge-shard units=125 recipe candidates=125 verified warm hits=0 raw logical read=3781854 avoided=0 index=2176 wall=66.932956ms bounded proof via current native cache
+--- PASS: TestBacklogVerifiedWarmArrayFacts2840 (1.18s)
+PASS
