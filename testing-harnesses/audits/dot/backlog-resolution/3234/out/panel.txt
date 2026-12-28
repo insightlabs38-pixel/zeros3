@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeArrowIPCFileStream3234
+    regression_test.go:104: actual airport-zstd.arrow file blocks=18 coalesced source ranges=12
+    regression_test.go:122: actual file airport-zstd.arrow rows=900 stream=28536 metadata=5362 dicts=11 deltas=9 record batches=6 reused=0 copied=28528
+    regression_test.go:104: actual airport-lz4.arrow file blocks=19 coalesced source ranges=12
+    regression_test.go:122: actual file airport-lz4.arrow rows=900 stream=33640 metadata=5450 dicts=12 deltas=10 record batches=6 reused=0 copied=33632
+    regression_test.go:104: actual large-zstd.arrow file blocks=145 coalesced source ranges=14
+    regression_test.go:122: actual file large-zstd.arrow rows=67520 stream=1257032 metadata=47938 dicts=12 deltas=10 record batches=132 reused=1175769 copied=81255
+    regression_test.go:104: actual large-lz4.arrow file blocks=146 coalesced source ranges=14
+    regression_test.go:122: actual file large-lz4.arrow rows=67520 stream=1416296 metadata=47010 dicts=13 deltas=11 record batches=132 reused=1317792 copied=98496
+    regression_test.go:104: actual rich.arrow file blocks=1 coalesced source ranges=1
+    regression_test.go:122: actual file rich.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 record batches=0 reused=0 copied=3032
+    regression_test.go:104: actual scale.arrow file blocks=1 coalesced source ranges=1
+    regression_test.go:122: actual file scale.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 record batches=0 reused=0 copied=3032
+    regression_test.go:104: actual timezone.arrow file blocks=1 coalesced source ranges=1
+    regression_test.go:122: actual file timezone.arrow rows=0 stream=3024 metadata=6058 dicts=0 deltas=0 record batches=0 reused=0 copied=3016
+    regression_test.go:104: actual dictionary-order.arrow file blocks=1 coalesced source ranges=1
+    regression_test.go:122: actual file dictionary-order.arrow rows=0 stream=3032 metadata=6074 dicts=0 deltas=0 record batches=0 reused=0 copied=3024
+    regression_test.go:104: actual child-null.arrow file blocks=1 coalesced source ranges=1
+    regression_test.go:122: actual file child-null.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 record batches=0 reused=0 copied=3032
+    regression_test.go:104: actual metadata.arrow file blocks=1 coalesced source ranges=1
+    regression_test.go:122: actual file metadata.arrow rows=0 stream=3032 metadata=6074 dicts=0 deltas=0 record batches=0 reused=0 copied=3024
+--- PASS: TestBacklogNativeArrowIPCFileStream3234 (0.13s)
+PASS
