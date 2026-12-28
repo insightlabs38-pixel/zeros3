@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113252,6 +113252,14 @@
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
+ func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
++	return parseBundleManifestInto(uuid, data, want, nil)
++}
++
++// parseBundleManifestInto optionally appends the verified digest/length plan.
++// No caller-visible plan length changes until the entire manifest validates.
++// An over-budget plan still gets the original manifest validation/error order
++// but does not allocate the excess occurrence backing.
++func parseBundleManifestInto(uuid string, data []byte, want [32]byte, plan *[]bundleChunkDesc) (manifestV1, error) {
+ 	var m manifestV1
+ 	data, nodes, err := openListImage(data) // a paged manifest comes with its nodes (section 5a)
+ 	if err != nil {
+@@ -113275,18 +113283,34 @@
+ 		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
+ 	}
+ 	var sum int64
++	var result []bundleChunkDesc
++	var fits bool
++	if plan != nil && len(*plan) <= maxBundleChunkOccurrences && len(m.Chunks) <= maxBundleChunkOccurrences-len(*plan) {
++		result = slices.Grow(*plan, len(m.Chunks))
++		fits = true
++	}
+ 	for _, c := range m.Chunks {
+-		if _, err := decodeHexSHA256(c.SHA256); err != nil {
++		digest, err := decodeHexSHA256(c.SHA256)
++		if err != nil {
+ 			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+ 			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
++		if fits {
++			result = append(result, bundleChunkDesc{sha: digest, length: uint32(c.Length)})
++		}
+ 	}
+ 	if sum != m.TotalLength {
+ 		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
++	if plan != nil {
++		if !fits {
++			return m, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		*plan = result
++	}
+ 	return m, nil
+ }
+ 
+@@ -114055,13 +114079,10 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		m, err := parseBundleManifest(uuid, data, ref.sha)
++		_, err = parseBundleManifestInto(uuid, data, ref.sha, &plan)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
+-			return nil, err
+-		}
+ 		if emit != nil {
+ 			if err := emit(uuid, data); err != nil {
+ 				return nil, err

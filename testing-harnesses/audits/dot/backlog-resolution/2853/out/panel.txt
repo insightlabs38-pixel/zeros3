@@ -1,0 +1,54 @@
+=== RUN   TestBacklogPublishedRootCharge2853
+    regression_test.go:104: actual published root members=8 desc=8 wire=2013 size=3150848
+    regression_test.go:104: actual published root members=32 desc=32 wire=6583 size=12600320
+    regression_test.go:104: actual published root members=64 desc=64 wire=12878 size=25199616
+    regression_test.go:104: actual published root members=8 desc=8 wire=1906 size=3150848
+    regression_test.go:104: actual published root members=32 desc=32 wire=6479 size=12600320
+    regression_test.go:104: actual published root members=64 desc=64 wire=12667 size=25199616
+    regression_test.go:104: actual published root members=8 desc=8 wire=2012 size=3150848
+    regression_test.go:104: actual published root members=32 desc=32 wire=6337 size=12600320
+    regression_test.go:104: actual published root members=64 desc=64 wire=12665 size=25199616
+    regression_test.go:104: actual published root members=8 desc=8 wire=2082 size=3150848
+    regression_test.go:104: actual published root members=32 desc=32 wire=6372 size=12600320
+    regression_test.go:104: actual published root members=64 desc=64 wire=12627 size=25199616
+    regression_test.go:104: actual published root members=8 desc=8 wire=2081 size=3150848
+    regression_test.go:104: actual published root members=32 desc=32 wire=6266 size=12600320
+    regression_test.go:104: actual published root members=64 desc=64 wire=12522 size=25199616
+    regression_test.go:157: actual published budget=131072 external holds=0 mult=6 repeat=0 hits=55/180 cache charge=63124 roots=5 heap delta=17856 wall=5.764509ms
+    regression_test.go:157: actual published budget=131072 external holds=0 mult=3 repeat=0 hits=104/180 cache charge=125283 roots=9 heap delta=75672 wall=3.841987ms
+    regression_test.go:157: actual published budget=131072 external holds=0 mult=0 repeat=0 hits=104/180 cache charge=130820 roots=9 heap delta=75672 wall=4.291615ms
+    regression_test.go:157: actual published budget=131072 external holds=0 mult=3 repeat=1 hits=104/180 cache charge=125283 roots=9 heap delta=75672 wall=3.21455ms
+    regression_test.go:157: actual published budget=131072 external holds=0 mult=0 repeat=1 hits=104/180 cache charge=130820 roots=9 heap delta=75672 wall=3.651233ms
+    regression_test.go:157: actual published budget=131072 external holds=0 mult=6 repeat=1 hits=55/180 cache charge=63124 roots=5 heap delta=17568 wall=5.763994ms
+    regression_test.go:157: actual published budget=131072 external holds=6 mult=6 repeat=0 hits=55/180 cache charge=63124 roots=5 heap delta=89368 wall=6.236077ms
+    regression_test.go:157: actual published budget=131072 external holds=6 mult=3 repeat=0 hits=104/180 cache charge=125283 roots=9 heap delta=123168 wall=3.684093ms
+    regression_test.go:157: actual published budget=131072 external holds=6 mult=0 repeat=0 hits=104/180 cache charge=130820 roots=9 heap delta=123168 wall=4.560546ms
+    regression_test.go:157: actual published budget=131072 external holds=6 mult=3 repeat=1 hits=104/180 cache charge=125283 roots=9 heap delta=123168 wall=4.054097ms
+    regression_test.go:157: actual published budget=131072 external holds=6 mult=0 repeat=1 hits=104/180 cache charge=130820 roots=9 heap delta=123168 wall=3.457631ms
+    regression_test.go:157: actual published budget=131072 external holds=6 mult=6 repeat=1 hits=55/180 cache charge=63124 roots=5 heap delta=89368 wall=4.47694ms
+    regression_test.go:157: actual published budget=524288 external holds=0 mult=6 repeat=0 hits=92/180 cache charge=514062 roots=12 heap delta=159232 wall=3.095785ms
+    regression_test.go:157: actual published budget=524288 external holds=0 mult=3 repeat=0 hits=165/180 cache charge=324150 roots=15 heap delta=198688 wall=360.444µs
+    regression_test.go:157: actual published budget=524288 external holds=0 mult=0 repeat=0 hits=165/180 cache charge=342428 roots=15 heap delta=198688 wall=504.132µs
+    regression_test.go:157: actual published budget=524288 external holds=0 mult=3 repeat=1 hits=165/180 cache charge=324150 roots=15 heap delta=198688 wall=745.956µs
+    regression_test.go:157: actual published budget=524288 external holds=0 mult=0 repeat=1 hits=165/180 cache charge=342428 roots=15 heap delta=198688 wall=655.61µs
+    regression_test.go:157: actual published budget=524288 external holds=0 mult=6 repeat=1 hits=92/180 cache charge=514062 roots=12 heap delta=159232 wall=3.001202ms
+    regression_test.go:157: actual published budget=524288 external holds=6 mult=6 repeat=0 hits=92/180 cache charge=514062 roots=12 heap delta=159296 wall=3.870865ms
+    regression_test.go:157: actual published budget=524288 external holds=6 mult=3 repeat=0 hits=165/180 cache charge=324150 roots=15 heap delta=198752 wall=481.377µs
+    regression_test.go:157: actual published budget=524288 external holds=6 mult=0 repeat=0 hits=165/180 cache charge=342428 roots=15 heap delta=198752 wall=395.877µs
+    regression_test.go:157: actual published budget=524288 external holds=6 mult=3 repeat=1 hits=165/180 cache charge=324150 roots=15 heap delta=198752 wall=346.684µs
+    regression_test.go:157: actual published budget=524288 external holds=6 mult=0 repeat=1 hits=165/180 cache charge=342428 roots=15 heap delta=198752 wall=352.392µs
+    regression_test.go:157: actual published budget=524288 external holds=6 mult=6 repeat=1 hits=92/180 cache charge=514062 roots=12 heap delta=159296 wall=4.446384ms
+    regression_test.go:157: actual published budget=2097152 external holds=0 mult=6 repeat=0 hits=165/180 cache charge=640620 roots=15 heap delta=198688 wall=457.921µs
+    regression_test.go:157: actual published budget=2097152 external holds=0 mult=3 repeat=0 hits=165/180 cache charge=324150 roots=15 heap delta=198688 wall=453.205µs
+    regression_test.go:157: actual published budget=2097152 external holds=0 mult=0 repeat=0 hits=165/180 cache charge=342428 roots=15 heap delta=198688 wall=385.312µs
+    regression_test.go:157: actual published budget=2097152 external holds=0 mult=3 repeat=1 hits=165/180 cache charge=324150 roots=15 heap delta=198688 wall=687.418µs
+    regression_test.go:157: actual published budget=2097152 external holds=0 mult=0 repeat=1 hits=165/180 cache charge=342428 roots=15 heap delta=198688 wall=647.377µs
+    regression_test.go:157: actual published budget=2097152 external holds=0 mult=6 repeat=1 hits=165/180 cache charge=640620 roots=15 heap delta=198688 wall=509.85µs
+    regression_test.go:157: actual published budget=2097152 external holds=6 mult=6 repeat=0 hits=165/180 cache charge=640620 roots=15 heap delta=198752 wall=496.329µs
+    regression_test.go:157: actual published budget=2097152 external holds=6 mult=3 repeat=0 hits=165/180 cache charge=324150 roots=15 heap delta=198752 wall=593.075µs
+    regression_test.go:157: actual published budget=2097152 external holds=6 mult=0 repeat=0 hits=165/180 cache charge=342428 roots=15 heap delta=198752 wall=347.114µs
+    regression_test.go:157: actual published budget=2097152 external holds=6 mult=3 repeat=1 hits=165/180 cache charge=324150 roots=15 heap delta=198752 wall=328.056µs
+    regression_test.go:157: actual published budget=2097152 external holds=6 mult=0 repeat=1 hits=165/180 cache charge=342428 roots=15 heap delta=198752 wall=391.241µs
+    regression_test.go:157: actual published budget=2097152 external holds=6 mult=6 repeat=1 hits=165/180 cache charge=640620 roots=15 heap delta=198752 wall=516.22µs
+--- PASS: TestBacklogPublishedRootCharge2853 (5.01s)
+PASS

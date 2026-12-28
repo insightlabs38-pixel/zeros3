@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeGroupedCursorReuse2856
+    regression_test.go:183: actual J2 prior group=1025 seq=1025 rep=0 full+prefix bytes=2304532 calls=5 wall=4.125849ms observed full bytes=1843466 calls=3 wall=1.811025ms
+    regression_test.go:183: actual J2 prior group=1025 seq=1025 rep=1 full+prefix bytes=2304532 calls=5 wall=3.246713ms observed full bytes=1843466 calls=3 wall=1.820108ms
+    regression_test.go:183: actual J2 prior group=1025 seq=1025 rep=2 full+prefix bytes=2304532 calls=5 wall=2.809672ms observed full bytes=1843466 calls=3 wall=2.76177ms
+    regression_test.go:183: actual J2 prior group=2049 seq=2049 rep=0 full+prefix bytes=2765332 calls=5 wall=2.753468ms observed full bytes=1843466 calls=3 wall=1.797474ms
+    regression_test.go:183: actual J2 prior group=2049 seq=2049 rep=1 full+prefix bytes=2765332 calls=5 wall=3.652676ms observed full bytes=1843466 calls=3 wall=1.851777ms
+    regression_test.go:183: actual J2 prior group=2049 seq=2049 rep=2 full+prefix bytes=2765332 calls=5 wall=4.071908ms observed full bytes=1843466 calls=3 wall=2.027361ms
+    regression_test.go:183: actual J2 prior group=3073 seq=3073 rep=0 full+prefix bytes=3226132 calls=6 wall=3.49654ms observed full bytes=1843466 calls=3 wall=1.792026ms
+    regression_test.go:183: actual J2 prior group=3073 seq=3073 rep=1 full+prefix bytes=3226132 calls=6 wall=3.498282ms observed full bytes=1843466 calls=3 wall=2.256998ms
+    regression_test.go:183: actual J2 prior group=3073 seq=3073 rep=2 full+prefix bytes=3226132 calls=6 wall=3.19948ms observed full bytes=1843466 calls=3 wall=1.838336ms
+    regression_test.go:201: actual native grouped total groups=4097 seq=4097 elapsed=52.397978ms
+--- PASS: TestBacklogNativeGroupedCursorReuse2856 (7.79s)
+PASS

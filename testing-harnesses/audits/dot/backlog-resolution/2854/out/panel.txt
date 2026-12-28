@@ -1,0 +1,36 @@
+=== RUN   TestBacklogNativeBundleRuns2854
+=== RUN   TestBacklogNativeBundleRuns2854/dense
+    regression_test.go:208: actual dense mode=0 rep=0 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=19.064887ms allocated=35796608 plan cap=15473
+    regression_test.go:208: actual dense mode=1 rep=0 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=26.031416ms allocated=35329520 plan cap=15473
+    regression_test.go:208: actual dense mode=2 rep=0 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=18.510595ms allocated=34621504 plan cap=150
+    regression_test.go:208: actual dense mode=1 rep=1 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=32.399518ms allocated=35328448 plan cap=15473
+    regression_test.go:208: actual dense mode=2 rep=1 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=342.340755ms allocated=34622832 plan cap=150
+    regression_test.go:208: actual dense mode=0 rep=1 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=547.882021ms allocated=35795504 plan cap=15473
+    regression_test.go:208: actual dense mode=2 rep=2 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=50.52426ms allocated=34621392 plan cap=150
+    regression_test.go:208: actual dense mode=0 rep=2 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=28.194068ms allocated=35795392 plan cap=15473
+    regression_test.go:208: actual dense mode=1 rep=2 refs=2304 occurrences=12600 unique=75 bytes=3355945 wall=26.068974ms allocated=35328448 plan cap=15473
+=== RUN   TestBacklogNativeBundleRuns2854/mixed
+    regression_test.go:208: actual mixed mode=0 rep=0 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=23.235375ms allocated=33244528 plan cap=7964
+    regression_test.go:208: actual mixed mode=1 rep=0 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=17.126782ms allocated=32949616 plan cap=7964
+    regression_test.go:208: actual mixed mode=2 rep=0 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=18.88821ms allocated=32975136 plan cap=1313
+    regression_test.go:208: actual mixed mode=1 rep=1 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=19.593751ms allocated=32949616 plan cap=7964
+    regression_test.go:208: actual mixed mode=2 rep=1 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=18.465363ms allocated=32975616 plan cap=1313
+    regression_test.go:208: actual mixed mode=0 rep=1 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=19.050186ms allocated=33245968 plan cap=7964
+    regression_test.go:208: actual mixed mode=2 rep=2 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=19.337949ms allocated=32975136 plan cap=1313
+    regression_test.go:208: actual mixed mode=0 rep=2 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=14.069775ms allocated=33244640 plan cap=7964
+    regression_test.go:208: actual mixed mode=1 rep=2 refs=2304 occurrences=7709 unique=1271 bytes=27834304 wall=15.379573ms allocated=32950576 plan cap=7964
+=== RUN   TestBacklogNativeBundleRuns2854/diverse
+    regression_test.go:208: actual diverse mode=0 rep=0 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=20.630723ms allocated=31151584 plan cap=2730
+    regression_test.go:208: actual diverse mode=1 rep=0 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=16.853198ms allocated=31051744 plan cap=2730
+    regression_test.go:208: actual diverse mode=2 rep=0 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=24.695029ms allocated=31176208 plan cap=2481
+    regression_test.go:208: actual diverse mode=1 rep=1 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=10.89374ms allocated=31051744 plan cap=2730
+    regression_test.go:208: actual diverse mode=2 rep=1 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=13.456479ms allocated=31176208 plan cap=2481
+    regression_test.go:208: actual diverse mode=0 rep=1 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=13.969759ms allocated=31151584 plan cap=2730
+    regression_test.go:208: actual diverse mode=2 rep=2 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=14.98307ms allocated=31176208 plan cap=2481
+    regression_test.go:208: actual diverse mode=0 rep=2 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=17.433355ms allocated=31151584 plan cap=2730
+    regression_test.go:208: actual diverse mode=1 rep=2 refs=2304 occurrences=2485 unique=2481 bytes=52643514 wall=11.116987ms allocated=31051744 plan cap=2730
+--- PASS: TestBacklogNativeBundleRuns2854 (25.91s)
+    --- PASS: TestBacklogNativeBundleRuns2854/dense (7.08s)
+    --- PASS: TestBacklogNativeBundleRuns2854/mixed (9.34s)
+    --- PASS: TestBacklogNativeBundleRuns2854/diverse (9.28s)
+PASS

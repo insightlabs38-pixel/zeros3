@@ -1,0 +1,114 @@
+=== RUN   TestBacklogNativeManifestPlan2855
+=== RUN   TestBacklogNativeManifestPlan2855/json
+    regression_test.go:107: actual json fixture=0 manifest=614 chunk refs=1 body=4096
+    regression_test.go:107: actual json fixture=1 manifest=1174 chunk refs=7 body=262144
+    regression_test.go:107: actual json fixture=2 manifest=5463 chunk refs=53 body=3428369
+    regression_test.go:107: actual json fixture=3 manifest=11354 chunk refs=116 body=11212395
+    regression_test.go:107: actual json fixture=4 manifest=22088 chunk refs=231 body=22424790
+    regression_test.go:141: paired native json fixture=0 fused=false rep=0 calls=128 wall=544.042µs alloc=101736
+    regression_test.go:141: paired native json fixture=1 fused=false rep=0 calls=128 wall=1.293613ms alloc=163336
+    regression_test.go:141: paired native json fixture=2 fused=false rep=0 calls=128 wall=4.983666ms alloc=667912
+    regression_test.go:141: paired native json fixture=3 fused=false rep=0 calls=128 wall=8.683782ms alloc=1390888
+    regression_test.go:141: paired native json fixture=4 fused=false rep=0 calls=128 wall=17.522457ms alloc=2793536
+    regression_test.go:141: paired native json fixture=0 fused=true rep=0 calls=128 wall=619.726µs alloc=107176
+    regression_test.go:141: paired native json fixture=1 fused=true rep=0 calls=128 wall=1.029274ms alloc=157688
+    regression_test.go:141: paired native json fixture=2 fused=true rep=0 calls=128 wall=3.594388ms alloc=670712
+    regression_test.go:141: paired native json fixture=3 fused=true rep=0 calls=128 wall=7.380945ms alloc=1386552
+    regression_test.go:141: paired native json fixture=4 fused=true rep=0 calls=128 wall=14.336247ms alloc=2783792
+    regression_test.go:141: paired native json fixture=0 fused=true rep=1 calls=128 wall=789.182µs alloc=101832
+    regression_test.go:141: paired native json fixture=1 fused=true rep=1 calls=128 wall=856.513µs alloc=163032
+    regression_test.go:141: paired native json fixture=2 fused=true rep=1 calls=128 wall=3.295246ms alloc=665368
+    regression_test.go:141: paired native json fixture=3 fused=true rep=1 calls=128 wall=7.652805ms alloc=1391832
+    regression_test.go:141: paired native json fixture=4 fused=true rep=1 calls=128 wall=15.365611ms alloc=2783792
+    regression_test.go:141: paired native json fixture=0 fused=false rep=1 calls=128 wall=802.331µs alloc=107176
+    regression_test.go:141: paired native json fixture=1 fused=false rep=1 calls=128 wall=898.637µs alloc=157992
+    regression_test.go:141: paired native json fixture=2 fused=false rep=1 calls=128 wall=3.67528ms alloc=667912
+    regression_test.go:141: paired native json fixture=3 fused=false rep=1 calls=128 wall=7.199711ms alloc=1390888
+    regression_test.go:141: paired native json fixture=4 fused=false rep=1 calls=128 wall=16.731393ms alloc=2793504
+    regression_test.go:141: paired native json fixture=0 fused=false rep=2 calls=128 wall=608.729µs alloc=101832
+    regression_test.go:141: paired native json fixture=1 fused=false rep=2 calls=128 wall=896.033µs alloc=163336
+    regression_test.go:141: paired native json fixture=2 fused=false rep=2 calls=128 wall=3.661949ms alloc=673256
+    regression_test.go:141: paired native json fixture=3 fused=false rep=2 calls=128 wall=7.420525ms alloc=1396424
+    regression_test.go:141: paired native json fixture=4 fused=false rep=2 calls=128 wall=17.021161ms alloc=2793504
+    regression_test.go:141: paired native json fixture=0 fused=true rep=2 calls=128 wall=560.096µs alloc=107176
+    regression_test.go:141: paired native json fixture=1 fused=true rep=2 calls=128 wall=823.323µs alloc=157688
+    regression_test.go:141: paired native json fixture=2 fused=true rep=2 calls=128 wall=3.617152ms alloc=665368
+    regression_test.go:141: paired native json fixture=3 fused=true rep=2 calls=128 wall=6.664823ms alloc=1386296
+    regression_test.go:141: paired native json fixture=4 fused=true rep=2 calls=128 wall=12.919117ms alloc=2773496
+=== RUN   TestBacklogNativeManifestPlan2855/binary
+    regression_test.go:107: actual binary fixture=0 manifest=321 chunk refs=1 body=4096
+    regression_test.go:107: actual binary fixture=1 manifest=537 chunk refs=7 body=262144
+    regression_test.go:107: actual binary fixture=2 manifest=2193 chunk refs=53 body=3428369
+    regression_test.go:107: actual binary fixture=3 manifest=4461 chunk refs=116 body=11212395
+    regression_test.go:107: actual binary fixture=4 manifest=8602 chunk refs=231 body=22424790
+    regression_test.go:141: paired native binary fixture=0 fused=false rep=0 calls=128 wall=307.444µs alloc=164912
+    regression_test.go:141: paired native binary fixture=1 fused=false rep=0 calls=128 wall=628.018µs alloc=234032
+    regression_test.go:141: paired native binary fixture=2 fused=false rep=0 calls=128 wall=1.993089ms alloc=783856
+    regression_test.go:141: paired native binary fixture=3 fused=false rep=0 calls=128 wall=3.589359ms alloc=1624304
+    regression_test.go:141: paired native binary fixture=4 fused=false rep=0 calls=128 wall=6.854339ms alloc=3075824
+    regression_test.go:141: paired native binary fixture=0 fused=true rep=0 calls=128 wall=320.604µs alloc=164912
+    regression_test.go:141: paired native binary fixture=1 fused=true rep=0 calls=128 wall=628.709µs alloc=233728
+    regression_test.go:141: paired native binary fixture=2 fused=true rep=0 calls=128 wall=1.60947ms alloc=781312
+    regression_test.go:141: paired native binary fixture=3 fused=true rep=0 calls=128 wall=3.095063ms alloc=1619712
+    regression_test.go:141: paired native binary fixture=4 fused=true rep=0 calls=128 wall=6.278329ms alloc=3066112
+    regression_test.go:141: paired native binary fixture=0 fused=true rep=1 calls=128 wall=288.996µs alloc=164912
+    regression_test.go:141: paired native binary fixture=1 fused=true rep=1 calls=128 wall=632.244µs alloc=233728
+    regression_test.go:141: paired native binary fixture=2 fused=true rep=1 calls=128 wall=1.606505ms alloc=781312
+    regression_test.go:141: paired native binary fixture=3 fused=true rep=1 calls=128 wall=2.968071ms alloc=1619712
+    regression_test.go:141: paired native binary fixture=4 fused=true rep=1 calls=128 wall=6.009343ms alloc=3066112
+    regression_test.go:141: paired native binary fixture=0 fused=false rep=1 calls=128 wall=305.021µs alloc=164912
+    regression_test.go:141: paired native binary fixture=1 fused=false rep=1 calls=128 wall=537.271µs alloc=234032
+    regression_test.go:141: paired native binary fixture=2 fused=false rep=1 calls=128 wall=2.049965ms alloc=783904
+    regression_test.go:141: paired native binary fixture=3 fused=false rep=1 calls=128 wall=3.574867ms alloc=1624304
+    regression_test.go:141: paired native binary fixture=4 fused=false rep=1 calls=128 wall=6.96795ms alloc=3075824
+    regression_test.go:141: paired native binary fixture=0 fused=false rep=2 calls=128 wall=316.307µs alloc=164912
+    regression_test.go:141: paired native binary fixture=1 fused=false rep=2 calls=128 wall=465.773µs alloc=234032
+    regression_test.go:141: paired native binary fixture=2 fused=false rep=2 calls=128 wall=1.691644ms alloc=783856
+    regression_test.go:141: paired native binary fixture=3 fused=false rep=2 calls=128 wall=3.375546ms alloc=1624304
+    regression_test.go:141: paired native binary fixture=4 fused=false rep=2 calls=128 wall=8.863702ms alloc=3075824
+    regression_test.go:141: paired native binary fixture=0 fused=true rep=2 calls=128 wall=335.806µs alloc=164912
+    regression_test.go:141: paired native binary fixture=1 fused=true rep=2 calls=128 wall=417.831µs alloc=233728
+    regression_test.go:141: paired native binary fixture=2 fused=true rep=2 calls=128 wall=1.542288ms alloc=781312
+    regression_test.go:141: paired native binary fixture=3 fused=true rep=2 calls=128 wall=2.990255ms alloc=1619760
+    regression_test.go:141: paired native binary fixture=4 fused=true rep=2 calls=128 wall=5.80912ms alloc=3066112
+=== RUN   TestBacklogNativeManifestPlan2855/compact
+    regression_test.go:107: actual compact fixture=0 manifest=125 chunk refs=1 body=4096
+    regression_test.go:107: actual compact fixture=1 manifest=373 chunk refs=7 body=262144
+    regression_test.go:107: actual compact fixture=2 manifest=2029 chunk refs=53 body=3428369
+    regression_test.go:107: actual compact fixture=3 manifest=4297 chunk refs=116 body=11212395
+    regression_test.go:107: actual compact fixture=4 manifest=8438 chunk refs=231 body=22424790
+    regression_test.go:141: paired native compact fixture=0 fused=false rep=0 calls=128 wall=245.431µs alloc=146480
+    regression_test.go:141: paired native compact fixture=1 fused=false rep=0 calls=128 wall=665.585µs alloc=215600
+    regression_test.go:141: paired native compact fixture=2 fused=false rep=0 calls=128 wall=1.775851ms alloc=745968
+    regression_test.go:141: paired native compact fixture=3 fused=false rep=0 calls=128 wall=3.246742ms alloc=1586416
+    regression_test.go:141: paired native compact fixture=4 fused=false rep=0 calls=128 wall=6.183075ms alloc=3037936
+    regression_test.go:141: paired native compact fixture=0 fused=true rep=0 calls=128 wall=241.304µs alloc=146480
+    regression_test.go:141: paired native compact fixture=1 fused=true rep=0 calls=128 wall=590.321µs alloc=215296
+    regression_test.go:141: paired native compact fixture=2 fused=true rep=0 calls=128 wall=2.029684ms alloc=743424
+    regression_test.go:141: paired native compact fixture=3 fused=true rep=0 calls=128 wall=2.646666ms alloc=1581824
+    regression_test.go:141: paired native compact fixture=4 fused=true rep=0 calls=128 wall=5.149284ms alloc=3028224
+    regression_test.go:141: paired native compact fixture=0 fused=true rep=1 calls=128 wall=309.948µs alloc=146480
+    regression_test.go:141: paired native compact fixture=1 fused=true rep=1 calls=128 wall=382.778µs alloc=215296
+    regression_test.go:141: paired native compact fixture=2 fused=true rep=1 calls=128 wall=1.203167ms alloc=743424
+    regression_test.go:141: paired native compact fixture=3 fused=true rep=1 calls=128 wall=2.60344ms alloc=1581824
+    regression_test.go:141: paired native compact fixture=4 fused=true rep=1 calls=128 wall=4.950404ms alloc=3028224
+    regression_test.go:141: paired native compact fixture=0 fused=false rep=1 calls=128 wall=276.738µs alloc=146480
+    regression_test.go:141: paired native compact fixture=1 fused=false rep=1 calls=128 wall=452.743µs alloc=215600
+    regression_test.go:141: paired native compact fixture=2 fused=false rep=1 calls=128 wall=1.486505ms alloc=745968
+    regression_test.go:141: paired native compact fixture=3 fused=false rep=1 calls=128 wall=2.790884ms alloc=1586416
+    regression_test.go:141: paired native compact fixture=4 fused=false rep=1 calls=128 wall=5.632213ms alloc=3037936
+    regression_test.go:141: paired native compact fixture=0 fused=false rep=2 calls=128 wall=261.655µs alloc=146480
+    regression_test.go:141: paired native compact fixture=1 fused=false rep=2 calls=128 wall=408.586µs alloc=215600
+    regression_test.go:141: paired native compact fixture=2 fused=false rep=2 calls=128 wall=1.372262ms alloc=745968
+    regression_test.go:141: paired native compact fixture=3 fused=false rep=2 calls=128 wall=2.746316ms alloc=1586416
+    regression_test.go:141: paired native compact fixture=4 fused=false rep=2 calls=128 wall=5.515197ms alloc=3037936
+    regression_test.go:141: paired native compact fixture=0 fused=true rep=2 calls=128 wall=255.415µs alloc=146480
+    regression_test.go:141: paired native compact fixture=1 fused=true rep=2 calls=128 wall=428.217µs alloc=215296
+    regression_test.go:141: paired native compact fixture=2 fused=true rep=2 calls=128 wall=1.253713ms alloc=743424
+    regression_test.go:141: paired native compact fixture=3 fused=true rep=2 calls=128 wall=2.397119ms alloc=1581824
+    regression_test.go:141: paired native compact fixture=4 fused=true rep=2 calls=128 wall=5.145709ms alloc=3028224
+--- PASS: TestBacklogNativeManifestPlan2855 (1.88s)
+    --- PASS: TestBacklogNativeManifestPlan2855/json (0.41s)
+    --- PASS: TestBacklogNativeManifestPlan2855/binary (1.04s)
+    --- PASS: TestBacklogNativeManifestPlan2855/compact (0.27s)
+PASS
