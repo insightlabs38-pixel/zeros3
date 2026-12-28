@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNativeArrayFacts2836
+    regression_test.go:80: f16-big whole exact elements=9747 finite=9744 analytical fill=0 stored cells=15 encoded read=19693 exponent=-48 wall=1.446524ms
+    regression_test.go:80: f16-big strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=19532 exponent=-48 wall=696.321µs
+    regression_test.go:80: f16-big empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=-48 wall=51.578µs
+    regression_test.go:80: f32-shard whole exact elements=9747 finite=9744 analytical fill=0 stored cells=6 encoded read=37383 exponent=-298 wall=2.169075ms
+    regression_test.go:80: f32-shard strided exact elements=850 finite=850 analytical fill=0 stored cells=4 encoded read=37115 exponent=-298 wall=1.417601ms
+    regression_test.go:80: f32-shard empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=-298 wall=97.757µs
+    regression_test.go:80: f64-shard whole exact elements=9747 finite=9744 analytical fill=0 stored cells=6 encoded read=45246 exponent=-2148 wall=2.181719ms
+    regression_test.go:80: f64-shard strided exact elements=850 finite=850 analytical fill=0 stored cells=4 encoded read=44925 exponent=-2148 wall=2.764966ms
+    regression_test.go:80: f64-shard empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=-2148 wall=83.486µs
+    regression_test.go:80: i16-weather whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=17718 exponent=0 wall=1.69871ms
+    regression_test.go:80: i16-weather strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=17557 exponent=0 wall=568.328µs
+    regression_test.go:80: i16-weather empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=47.311µs
+    regression_test.go:80: i64-bits whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=75496 exponent=0 wall=2.114072ms
+    regression_test.go:80: i64-bits strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=75286 exponent=0 wall=1.768571ms
+    regression_test.go:80: i64-bits empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=195.725µs
+    regression_test.go:80: u64-bits whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=122880 exponent=0 wall=586.365µs
+    regression_test.go:80: u64-bits strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=98304 exponent=0 wall=363.458µs
+    regression_test.go:80: u64-bits empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=46.54µs
+    regression_test.go:80: bool-weather whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=309 exponent=0 wall=1.554407ms
+    regression_test.go:80: bool-weather strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=244 exponent=0 wall=3.149381ms
+    regression_test.go:80: bool-weather empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=98.488µs
+    regression_test.go:80: u8-weather whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=10214 exponent=0 wall=2.74148ms
+    regression_test.go:80: u8-weather strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=10141 exponent=0 wall=838.216µs
+    regression_test.go:80: u8-weather empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=148.529µs
+    regression_test.go:171: actual huge whole elements=1073741824 examined=16384 analytical fill=1073725440 encoded bytes=60832 wall=1.26465ms
+    regression_test.go:171: actual huge strided elements=268435456 examined=4096 analytical fill=268431360 encoded bytes=60832 wall=777.925µs
+--- PASS: TestBacklogNativeArrayFacts2836 (0.28s)
+PASS
