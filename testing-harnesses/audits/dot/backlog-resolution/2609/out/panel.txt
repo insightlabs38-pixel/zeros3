@@ -1,0 +1,18 @@
+=== RUN   TestBacklogArchiveForwardAssembly2609
+    regression_test.go:156: actual Go source files=5070 corpus sha=22151a9994ca61763fcb4ea9969aa6ce7c9978606f33ce3c550849ab2f4f47d8 source inventory=d2777f28c4b78e15eaf44974826f4653b48d7661771d3d82029de69a71c60f65 bytes=62914560
+    regression_test.go:181: actual archive base.tar records=849 external=0 bytes=13148160
+    regression_test.go:181: actual archive thin.tar records=46 external=689 bytes=113664
+    regression_test.go:285: case=concentrated window=0 bytes=125829120 sha=e846df3e6cb0f40bc7b1b07d91b2329d0979d504cc839a03c247c9be06d1cfd0 member calls=32 requested=26038014 max decoded block=0 wall=984.097269ms
+    regression_test.go:285: case=concentrated window=4194304 bytes=125829120 sha=e846df3e6cb0f40bc7b1b07d91b2329d0979d504cc839a03c247c9be06d1cfd0 member calls=60 requested=50244802 max decoded block=4194304 wall=1.63744317s
+    regression_test.go:285: case=concentrated window=16777216 bytes=125829120 sha=e846df3e6cb0f40bc7b1b07d91b2329d0979d504cc839a03c247c9be06d1cfd0 member calls=39 requested=32376834 max decoded block=4194304 wall=830.355301ms
+    regression_test.go:285: case=concentrated window=33554432 bytes=125829120 sha=e846df3e6cb0f40bc7b1b07d91b2329d0979d504cc839a03c247c9be06d1cfd0 member calls=35 requested=29122082 max decoded block=4194304 wall=713.257575ms
+    regression_test.go:285: case=fragmented window=0 bytes=125829120 sha=a43cc75f2bbc88c0b00d22c9bc574d2c0dae91cfaccc042b64159c2d3c30cc52 member calls=332 requested=280903072 max decoded block=0 wall=6.261663226s
+    regression_test.go:285: case=fragmented window=4194304 bytes=125829120 sha=a43cc75f2bbc88c0b00d22c9bc574d2c0dae91cfaccc042b64159c2d3c30cc52 member calls=346 requested=292026418 max decoded block=4194304 wall=5.78520953s
+    regression_test.go:285: case=fragmented window=16777216 bytes=125829120 sha=a43cc75f2bbc88c0b00d22c9bc574d2c0dae91cfaccc042b64159c2d3c30cc52 member calls=124 requested=103442448 max decoded block=4194304 wall=2.147129125s
+    regression_test.go:285: case=fragmented window=33554432 bytes=125829120 sha=a43cc75f2bbc88c0b00d22c9bc574d2c0dae91cfaccc042b64159c2d3c30cc52 member calls=64 requested=52076028 max decoded block=4194304 wall=1.149276331s
+    regression_test.go:285: case=random window=0 bytes=125829120 sha=037a7216a0f970a9126329d3286d2fb52be55f3601b4b8970d31ea4e2386a1c5 member calls=89 requested=70968654 max decoded block=0 wall=1.507700139s
+    regression_test.go:285: case=random window=4194304 bytes=125829120 sha=037a7216a0f970a9126329d3286d2fb52be55f3601b4b8970d31ea4e2386a1c5 member calls=258 requested=218150840 max decoded block=4194304 wall=4.358272912s
+    regression_test.go:285: case=random window=16777216 bytes=125829120 sha=037a7216a0f970a9126329d3286d2fb52be55f3601b4b8970d31ea4e2386a1c5 member calls=116 requested=96520665 max decoded block=4194304 wall=2.080828611s
+    regression_test.go:285: case=random window=33554432 bytes=125829120 sha=037a7216a0f970a9126329d3286d2fb52be55f3601b4b8970d31ea4e2386a1c5 member calls=63 requested=51898626 max decoded block=4194304 wall=1.065040231s
+--- PASS: TestBacklogArchiveForwardAssembly2609 (32.11s)
+PASS
