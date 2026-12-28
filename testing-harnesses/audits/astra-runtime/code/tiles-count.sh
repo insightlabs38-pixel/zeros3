@@ -9,6 +9,12 @@ python3 "$D/code/tiles-count.py" "$d"
 gofmt -w "$d"/{zeros3,zeros3_astra_lab_test}.go
 git hash-object "$d"/{zeros3,zeros3_astra_lab_test}.go "$D"/code/{shapeq,tiles-count}.py > "$d/source"
 diff -u "$D/raw/bwi-source.txt" "$d/source"
+if [[ ${3:-} == joined ]];then
+ python3 "$D/code/tiles-drain.py" "$d"
+ gofmt -w "$d/zeros3_astra_lab_test.go"
+ git hash-object "$d"/{zeros3,zeros3_astra_lab_test}.go "$D"/code/{shapeq,tiles-count,tiles-drain}.py > "$d/source"
+ diff -u "$D/raw/bwj-source.txt" "$d/source"
+fi
 cat "$d/source"
 python3 - "$d" > "$d/overlay" <<'PY'
 import json,sys,pathlib
