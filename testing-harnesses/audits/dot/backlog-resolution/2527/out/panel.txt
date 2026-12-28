@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeGroupSafeClassGeometry2522
+=== RUN   TestBacklogNativeGroupSafeClassGeometry2522/6
+    regression_test.go:155: actual declared groups=3 class maximum k=2 base packs=7 lower-parity safe packs=5 exact group-loss recoveries=36 helper=5045844
+=== RUN   TestBacklogNativeGroupSafeClassGeometry2522/8
+    regression_test.go:155: actual declared groups=4 class maximum k=3 base packs=7 lower-parity safe packs=5 exact group-loss recoveries=48 helper=6428258
+--- PASS: TestBacklogNativeGroupSafeClassGeometry2522 (2.52s)
+    --- PASS: TestBacklogNativeGroupSafeClassGeometry2522/6 (1.40s)
+    --- PASS: TestBacklogNativeGroupSafeClassGeometry2522/8 (0.77s)
+=== RUN   TestBacklogClassGroupCapacity2527
+    regression_test.go:196: actual native independent placement equality cases=20480
+--- PASS: TestBacklogClassGroupCapacity2527 (0.73s)
+PASS

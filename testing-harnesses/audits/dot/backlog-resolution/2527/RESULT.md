@@ -1,0 +1,2 @@
+# Result
+Native independent single #558 base e20c61027d0e73158e310f476082dd457a342e24, final 6f513d37575fa4aca86eb7cfc664542cded97a59. Normal, race, producer and replay pass. Prior real physical packs: 36 and 48 group-loss repairs, exact. Independent seeded native placement equivalence 20,480 cases. Extracted reference 2526 separately checks 532,448 exact comparisons and repeated representative timings/allocation. Closed form preserves declared group physical placement and receipt; no whole-store throughput extrapolation.

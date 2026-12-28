@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "4153831819cd32a637ab11e403db38cb334a49b099a69d18e45f10a2a6cc1cc4"
++const rgProducerSource = "945c0027b5f65f661c95651c116a839125b47cb3b21a94e1c2e80b959826c2b3"
+ 
+ // END rgProducerSource
+ 
+@@ -190994,10 +190994,20 @@
+ // rather than reject every shape because the maximum k would be unsafe.
+ func (c *protectConfig) classDataLimit(m int) int {
+ 	k := min(c.K, len(c.Domains)-m)
+-	if m > 0 && m != c.M {
+-		for k > 0 && c.tolerates(protGeom{k: k, m: m}) == 0 {
+-			k--
++	if m > 0 && m != c.M && k > 0 {
++		// A balanced native placement can keep at most m columns in any one
++		// group exactly when the total fits the sum of each group's capped room.
++		// The greedy least-loaded eligible group fills that room before using
++		// any group above m. This is the same maximum safe k as the search.
++		groups := map[string]int{}
++		for _, d := range c.Domains {
++			groups[d.group()]++
++		}
++		room := 0
++		for _, n := range groups {
++			room += min(n, m)
+ 		}
++		k = min(k, max(0, room-m))
+ 	}
+ 	return k
+ }
