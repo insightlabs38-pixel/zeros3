@@ -1,0 +1,1648 @@
+{
+  "source_sha": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",
+  "rows": 4096,
+  "dimension": 784,
+  "queries": 32,
+  "raw_bytes": 3211264,
+  "codec": "zstd3 with checksum",
+  "layouts": [
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 64,
+      "payload": 2064525,
+      "metadata": 212992,
+      "total": 2277517,
+      "build_cpu": 0.147190388,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1965637,
+          "tiles_read": 2656,
+          "tiles_skipped": 672,
+          "component_evals": 1315664,
+          "cpu": 0.096249276,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2217423,
+          "tiles_read": 3126,
+          "tiles_skipped": 202,
+          "component_evals": 10518496,
+          "cpu": 0.4085986129999999,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2274060,
+          "tiles_read": 3307,
+          "tiles_skipped": 21,
+          "component_evals": 41889504,
+          "cpu": 1.7480337460000002,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 128,
+      "payload": 1986833,
+      "metadata": 114688,
+      "total": 2101521,
+      "build_cpu": 0.08102671000000017,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1854206,
+          "tiles_read": 1392,
+          "tiles_skipped": 400,
+          "component_evals": 1483920,
+          "cpu": 0.05953471399999977,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2061317,
+          "tiles_read": 1657,
+          "tiles_skipped": 135,
+          "component_evals": 11562272,
+          "cpu": 0.23306983199999998,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2098963,
+          "tiles_read": 1773,
+          "tiles_skipped": 19,
+          "component_evals": 46084128,
+          "cpu": 0.9817871020000006,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 196,
+      "payload": 1912541,
+      "metadata": 65536,
+      "total": 1978077,
+      "build_cpu": 0.08412924299999958,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1803229,
+          "tiles_read": 919,
+          "tiles_skipped": 105,
+          "component_evals": 1506064,
+          "cpu": 0.044416062999999895,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1975282,
+          "tiles_read": 1022,
+          "tiles_skipped": 2,
+          "component_evals": 12377988,
+          "cpu": 0.2117035429999996,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1978077,
+          "tiles_read": 1024,
+          "tiles_skipped": 0,
+          "component_evals": 49430220,
+          "cpu": 0.777387643,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 784,
+      "payload": 1824714,
+      "metadata": 16384,
+      "total": 1841098,
+      "build_cpu": 0.05002610799999996,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1841098,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 3211264,
+          "cpu": 0.016985154000000335,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1841098,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 25690112,
+          "cpu": 0.07290764099999958,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1841098,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 102760448,
+          "cpu": 0.241744905,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 64,
+      "payload": 2016748,
+      "metadata": 106496,
+      "total": 2123244,
+      "build_cpu": 0.07943962099999968,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1967257,
+          "tiles_read": 1452,
+          "tiles_skipped": 212,
+          "component_evals": 1318848,
+          "cpu": 0.05415668400000051,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2106599,
+          "tiles_read": 1626,
+          "tiles_skipped": 38,
+          "component_evals": 10551328,
+          "cpu": 0.28626449099999984,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2122941,
+          "tiles_read": 1663,
+          "tiles_skipped": 1,
+          "component_evals": 42021472,
+          "cpu": 0.9154704989999995,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 128,
+      "payload": 1926445,
+      "metadata": 57344,
+      "total": 1983789,
+      "build_cpu": 0.06709549700000039,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1877742,
+          "tiles_read": 763,
+          "tiles_skipped": 133,
+          "component_evals": 1487232,
+          "cpu": 0.028470487000000766,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1977286,
+          "tiles_read": 869,
+          "tiles_skipped": 27,
+          "component_evals": 11592544,
+          "cpu": 0.11527861699999953,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1983486,
+          "tiles_read": 895,
+          "tiles_skipped": 1,
+          "component_evals": 46204064,
+          "cpu": 0.6265981759999999,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 196,
+      "payload": 1872959,
+      "metadata": 32768,
+      "total": 1905727,
+      "build_cpu": 0.07527255099999941,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1839281,
+          "tiles_read": 490,
+          "tiles_skipped": 22,
+          "component_evals": 1509200,
+          "cpu": 0.032380865999999564,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1905727,
+          "tiles_read": 512,
+          "tiles_skipped": 0,
+          "component_evals": 12407192,
+          "cpu": 0.12774575300000013,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1905727,
+          "tiles_read": 512,
+          "tiles_skipped": 0,
+          "component_evals": 49547624,
+          "cpu": 0.4244453410000002,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 784,
+      "payload": 1820409,
+      "metadata": 8192,
+      "total": 1828601,
+      "build_cpu": 0.06337605099999877,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1828601,
+          "tiles_read": 128,
+          "tiles_skipped": 0,
+          "component_evals": 3211264,
+          "cpu": 0.019822664999999517,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1828601,
+          "tiles_read": 128,
+          "tiles_skipped": 0,
+          "component_evals": 25690112,
+          "cpu": 0.06146710500000019,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1828601,
+          "tiles_read": 128,
+          "tiles_skipped": 0,
+          "component_evals": 102760448,
+          "cpu": 0.16270429500000105,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 64,
+      "payload": 1951452,
+      "metadata": 53248,
+      "total": 2004700,
+      "build_cpu": 0.07627195199999903,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1939738,
+          "tiles_read": 770,
+          "tiles_skipped": 62,
+          "component_evals": 1327584,
+          "cpu": 0.03862942599999997,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2003309,
+          "tiles_read": 829,
+          "tiles_skipped": 3,
+          "component_evals": 10629488,
+          "cpu": 0.16850915800000088,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2004700,
+          "tiles_read": 832,
+          "tiles_skipped": 0,
+          "component_evals": 42339024,
+          "cpu": 0.5603771560000013,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 128,
+      "payload": 1890647,
+      "metadata": 28672,
+      "total": 1919319,
+      "build_cpu": 0.06246320999999888,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1882089,
+          "tiles_read": 404,
+          "tiles_skipped": 44,
+          "component_evals": 1494944,
+          "cpu": 0.02231684699999903,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1917928,
+          "tiles_read": 445,
+          "tiles_skipped": 3,
+          "component_evals": 11667312,
+          "cpu": 0.08995842800000098,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1919319,
+          "tiles_read": 448,
+          "tiles_skipped": 0,
+          "component_evals": 46497872,
+          "cpu": 0.3338757310000009,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 196,
+      "payload": 1851746,
+      "metadata": 16384,
+      "total": 1868130,
+      "build_cpu": 0.06663959200000136,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1851157,
+          "tiles_read": 253,
+          "tiles_skipped": 3,
+          "component_evals": 1515472,
+          "cpu": 0.021714816000001136,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1868130,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 12472068,
+          "cpu": 0.058642523999999696,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1868130,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 49824376,
+          "cpu": 0.24947382200000057,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 784,
+      "payload": 1819097,
+      "metadata": 4096,
+      "total": 1823193,
+      "build_cpu": 0.06281136900000028,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1823193,
+          "tiles_read": 64,
+          "tiles_skipped": 0,
+          "component_evals": 3211264,
+          "cpu": 0.014974368000000737,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1823193,
+          "tiles_read": 64,
+          "tiles_skipped": 0,
+          "component_evals": 25690112,
+          "cpu": 0.05337698900000021,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1823193,
+          "tiles_read": 64,
+          "tiles_skipped": 0,
+          "component_evals": 102760448,
+          "cpu": 0.18473772299999958,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 16,
+      "stripe": 64,
+      "payload": 2200545,
+      "metadata": 214560,
+      "total": 2415105,
+      "build_cpu": 0.145570489999999,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1615315,
+          "tiles_read": 1752,
+          "tiles_skipped": 1576,
+          "component_evals": 738672,
+          "cpu": 0.0760912850000004,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2278333,
+          "tiles_read": 2873,
+          "tiles_skipped": 455,
+          "component_evals": 6653376,
+          "cpu": 0.3897931880000005,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2409742,
+          "tiles_read": 3275,
+          "tiles_skipped": 53,
+          "component_evals": 27784368,
+          "cpu": 1.6077656460000007,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 16,
+      "stripe": 128,
+      "payload": 2097163,
+      "metadata": 116256,
+      "total": 2213419,
+      "build_cpu": 0.11926154300000036,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1547849,
+          "tiles_read": 956,
+          "tiles_skipped": 836,
+          "component_evals": 815472,
+          "cpu": 0.04499310799999989,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2114544,
+          "tiles_read": 1538,
+          "tiles_skipped": 254,
+          "component_evals": 7625024,
+          "cpu": 0.2674028550000003,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2210433,
+          "tiles_read": 1758,
+          "tiles_skipped": 34,
+          "component_evals": 31666544,
+          "cpu": 0.8942267850000007,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 16,
+      "stripe": 196,
+      "payload": 2062086,
+      "metadata": 67104,
+      "total": 2129190,
+      "build_cpu": 0.0904963960000007,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1553736,
+          "tiles_read": 634,
+          "tiles_skipped": 390,
+          "component_evals": 1004304,
+          "cpu": 0.03214941499999924,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2070256,
+          "tiles_read": 945,
+          "tiles_skipped": 79,
+          "component_evals": 8985816,
+          "cpu": 0.165526422000001,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2128374,
+          "tiles_read": 1023,
+          "tiles_skipped": 1,
+          "component_evals": 37041256,
+          "cpu": 0.7265667439999994,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 32,
+      "stripe": 64,
+      "payload": 2101054,
+      "metadata": 108064,
+      "total": 2209118,
+      "build_cpu": 0.5186751279999999,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1665572,
+          "tiles_read": 1048,
+          "tiles_skipped": 616,
+          "component_evals": 742432,
+          "cpu": 0.04886531899999902,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2172746,
+          "tiles_read": 1569,
+          "tiles_skipped": 95,
+          "component_evals": 6695776,
+          "cpu": 0.2595123929999996,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2208483,
+          "tiles_read": 1659,
+          "tiles_skipped": 5,
+          "component_evals": 27954688,
+          "cpu": 0.9167079959999995,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 32,
+      "stripe": 128,
+      "payload": 2053999,
+      "metadata": 58912,
+      "total": 2112911,
+      "build_cpu": 0.07604509600000142,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1667702,
+          "tiles_read": 569,
+          "tiles_skipped": 327,
+          "component_evals": 819552,
+          "cpu": 0.03416334499999962,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2083698,
+          "tiles_read": 839,
+          "tiles_skipped": 57,
+          "component_evals": 7664288,
+          "cpu": 0.1533332019999989,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2112796,
+          "tiles_read": 893,
+          "tiles_skipped": 3,
+          "component_evals": 31824512,
+          "cpu": 0.5775381900000021,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 32,
+      "stripe": 196,
+      "payload": 2033152,
+      "metadata": 34336,
+      "total": 2067488,
+      "build_cpu": 0.09172158300000177,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1700946,
+          "tiles_read": 368,
+          "tiles_skipped": 144,
+          "component_evals": 1007440,
+          "cpu": 0.030323890999998326,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2048592,
+          "tiles_read": 498,
+          "tiles_skipped": 14,
+          "component_evals": 9025016,
+          "cpu": 0.18872803000000005,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2067488,
+          "tiles_read": 512,
+          "tiles_skipped": 0,
+          "component_evals": 37191392,
+          "cpu": 0.9377818570000009,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 64,
+      "stripe": 64,
+      "payload": 2055068,
+      "metadata": 54816,
+      "total": 2109884,
+      "build_cpu": 0.10676911999999916,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1777995,
+          "tiles_read": 610,
+          "tiles_skipped": 222,
+          "component_evals": 754864,
+          "cpu": 0.032439032999999284,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2103720,
+          "tiles_read": 822,
+          "tiles_skipped": 10,
+          "component_evals": 6798128,
+          "cpu": 0.16053621500000048,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2109884,
+          "tiles_read": 832,
+          "tiles_skipped": 0,
+          "component_evals": 28371184,
+          "cpu": 0.5663017049999972,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 64,
+      "stripe": 128,
+      "payload": 2030974,
+      "metadata": 30240,
+      "total": 2061214,
+      "build_cpu": 0.07260248000000047,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1807893,
+          "tiles_read": 331,
+          "tiles_skipped": 117,
+          "component_evals": 830192,
+          "cpu": 0.023678883999998845,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2056836,
+          "tiles_read": 442,
+          "tiles_skipped": 6,
+          "component_evals": 7759856,
+          "cpu": 0.09798762499999825,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2061214,
+          "tiles_read": 448,
+          "tiles_skipped": 0,
+          "component_evals": 32216816,
+          "cpu": 0.34799332800000116,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "natural",
+      "dimension_order": "source-variance",
+      "block": 64,
+      "stripe": 196,
+      "payload": 2022364,
+      "metadata": 17952,
+      "total": 2040316,
+      "build_cpu": 0.07062926900000122,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1852720,
+          "tiles_read": 208,
+          "tiles_skipped": 48,
+          "component_evals": 1017044,
+          "cpu": 0.0267420439999988,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2035118,
+          "tiles_read": 254,
+          "tiles_skipped": 2,
+          "component_evals": 9110864,
+          "cpu": 0.07353688299999916,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2040316,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 37542624,
+          "cpu": 0.22120688100000052,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 64,
+      "payload": 2038248,
+      "metadata": 229376,
+      "total": 2267624,
+      "build_cpu": 0.41764784800000143,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 2173892,
+          "tiles_read": 3104,
+          "tiles_skipped": 224,
+          "component_evals": 2127456,
+          "cpu": 0.10153529199999767,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2244937,
+          "tiles_read": 3276,
+          "tiles_skipped": 52,
+          "component_evals": 14804048,
+          "cpu": 0.5257938280000012,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2266384,
+          "tiles_read": 3320,
+          "tiles_skipped": 8,
+          "component_evals": 55128928,
+          "cpu": 2.0103709810000012,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 128,
+      "payload": 1940403,
+      "metadata": 131072,
+      "total": 2071475,
+      "build_cpu": 0.10388412900000077,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1999552,
+          "tiles_read": 1637,
+          "tiles_skipped": 155,
+          "component_evals": 2242976,
+          "cpu": 0.0761577229999979,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2054337,
+          "tiles_read": 1754,
+          "tiles_skipped": 38,
+          "component_evals": 15705296,
+          "cpu": 0.3030951079999973,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2070235,
+          "tiles_read": 1784,
+          "tiles_skipped": 8,
+          "component_evals": 58913888,
+          "cpu": 1.0050628190000026,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 196,
+      "payload": 1868816,
+      "metadata": 81920,
+      "total": 1950736,
+      "build_cpu": 0.21376615600000193,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1909156,
+          "tiles_read": 1005,
+          "tiles_skipped": 19,
+          "component_evals": 2376108,
+          "cpu": 0.0643253659999985,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1945928,
+          "tiles_read": 1022,
+          "tiles_skipped": 2,
+          "component_evals": 16769368,
+          "cpu": 0.21177817299999901,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1950736,
+          "tiles_read": 1024,
+          "tiles_skipped": 0,
+          "component_evals": 62857984,
+          "cpu": 0.7404327459999998,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 16,
+      "stripe": 784,
+      "payload": 1786852,
+      "metadata": 32768,
+      "total": 1819620,
+      "build_cpu": 0.055875016000001665,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1819620,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 3211264,
+          "cpu": 0.01698849899999999,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1819620,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 25690112,
+          "cpu": 0.06434878099999963,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1819620,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 102760448,
+          "cpu": 0.29202084299999953,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 64,
+      "payload": 1962958,
+      "metadata": 122880,
+      "total": 2085838,
+      "build_cpu": 0.0977059330000003,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 2036399,
+          "tiles_read": 1604,
+          "tiles_skipped": 60,
+          "component_evals": 2134064,
+          "cpu": 0.060711195999999745,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2069012,
+          "tiles_read": 1646,
+          "tiles_skipped": 18,
+          "component_evals": 14849280,
+          "cpu": 0.2988787650000013,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2085283,
+          "tiles_read": 1662,
+          "tiles_skipped": 2,
+          "component_evals": 55299296,
+          "cpu": 1.0257994279999991,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 128,
+      "payload": 1878276,
+      "metadata": 73728,
+      "total": 1952004,
+      "build_cpu": 0.0851205610000001,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1911717,
+          "tiles_read": 852,
+          "tiles_skipped": 44,
+          "component_evals": 2249264,
+          "cpu": 0.04344982799999997,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1940158,
+          "tiles_read": 884,
+          "tiles_skipped": 12,
+          "component_evals": 15744832,
+          "cpu": 0.18632890800000013,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1951449,
+          "tiles_read": 894,
+          "tiles_skipped": 2,
+          "component_evals": 59068256,
+          "cpu": 0.6206804750000003,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 196,
+      "payload": 1826953,
+      "metadata": 49152,
+      "total": 1876105,
+      "build_cpu": 0.07352733899999819,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1853080,
+          "tiles_read": 507,
+          "tiles_skipped": 5,
+          "component_evals": 2380224,
+          "cpu": 0.02918979200000038,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1871399,
+          "tiles_read": 511,
+          "tiles_skipped": 1,
+          "component_evals": 16803276,
+          "cpu": 0.12433939900000013,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1876105,
+          "tiles_read": 512,
+          "tiles_skipped": 0,
+          "component_evals": 62993616,
+          "cpu": 0.5395233819999987,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 32,
+      "stripe": 784,
+      "payload": 1777876,
+      "metadata": 24576,
+      "total": 1802452,
+      "build_cpu": 0.062092380999999364,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1802452,
+          "tiles_read": 128,
+          "tiles_skipped": 0,
+          "component_evals": 3211264,
+          "cpu": 0.01619183000000035,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1802452,
+          "tiles_read": 128,
+          "tiles_skipped": 0,
+          "component_evals": 25690112,
+          "cpu": 0.06326400400000054,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1802452,
+          "tiles_read": 128,
+          "tiles_skipped": 0,
+          "component_evals": 102760448,
+          "cpu": 0.22207375500000026,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 64,
+      "payload": 1897356,
+      "metadata": 69632,
+      "total": 1966988,
+      "build_cpu": 0.08641331499999794,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1931082,
+          "tiles_read": 813,
+          "tiles_skipped": 19,
+          "component_evals": 2148896,
+          "cpu": 0.038920317000002314,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1955856,
+          "tiles_read": 825,
+          "tiles_skipped": 7,
+          "component_evals": 14944352,
+          "cpu": 0.17475215099999986,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1966465,
+          "tiles_read": 831,
+          "tiles_skipped": 1,
+          "component_evals": 55651616,
+          "cpu": 0.6138057739999994,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 128,
+      "payload": 1841846,
+      "metadata": 45056,
+      "total": 1886902,
+      "build_cpu": 0.07437774700000332,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1857287,
+          "tiles_read": 435,
+          "tiles_skipped": 13,
+          "component_evals": 2263392,
+          "cpu": 0.028918551000000292,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1878712,
+          "tiles_read": 443,
+          "tiles_skipped": 5,
+          "component_evals": 15829536,
+          "cpu": 0.11347858199999905,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1886379,
+          "tiles_read": 447,
+          "tiles_skipped": 1,
+          "component_evals": 59393504,
+          "cpu": 0.5413167269999981,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 196,
+      "payload": 1804114,
+      "metadata": 32768,
+      "total": 1836882,
+      "build_cpu": 0.06773136800000401,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1818411,
+          "tiles_read": 254,
+          "tiles_skipped": 2,
+          "component_evals": 2393748,
+          "cpu": 0.02410151000000127,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1836882,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 16882460,
+          "cpu": 0.0851390190000032,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1836882,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 63273896,
+          "cpu": 0.26737416699999983,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "natural",
+      "block": 64,
+      "stripe": 784,
+      "payload": 1773594,
+      "metadata": 20480,
+      "total": 1794074,
+      "build_cpu": 0.052161398999999165,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1794074,
+          "tiles_read": 64,
+          "tiles_skipped": 0,
+          "component_evals": 3211264,
+          "cpu": 0.013393717999996113,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1794074,
+          "tiles_read": 64,
+          "tiles_skipped": 0,
+          "component_evals": 25690112,
+          "cpu": 0.05321943500000259,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 1794074,
+          "tiles_read": 64,
+          "tiles_skipped": 0,
+          "component_evals": 102760448,
+          "cpu": 0.17200136800000365,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 16,
+      "stripe": 64,
+      "payload": 2151401,
+      "metadata": 230944,
+      "total": 2382345,
+      "build_cpu": 0.16154930999999806,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 2095522,
+          "tiles_read": 2654,
+          "tiles_skipped": 674,
+          "component_evals": 1338208,
+          "cpu": 0.09600475400000619,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2335247,
+          "tiles_read": 3200,
+          "tiles_skipped": 128,
+          "component_evals": 10230544,
+          "cpu": 0.5558081460000039,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2378007,
+          "tiles_read": 3308,
+          "tiles_skipped": 20,
+          "component_evals": 39132112,
+          "cpu": 1.919160759999997,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 16,
+      "stripe": 128,
+      "payload": 2055155,
+      "metadata": 132640,
+      "total": 2187795,
+      "build_cpu": 0.11682196200000305,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1954887,
+          "tiles_read": 1425,
+          "tiles_skipped": 367,
+          "component_evals": 1453024,
+          "cpu": 0.06543821399999672,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2149873,
+          "tiles_read": 1720,
+          "tiles_skipped": 72,
+          "component_evals": 11263952,
+          "cpu": 0.3099155840000023,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2184173,
+          "tiles_read": 1779,
+          "tiles_skipped": 13,
+          "component_evals": 43170512,
+          "cpu": 1.0785199299999988,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 16,
+      "stripe": 196,
+      "payload": 2016504,
+      "metadata": 83488,
+      "total": 2099992,
+      "build_cpu": 0.10298114200000441,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1919657,
+          "tiles_read": 874,
+          "tiles_skipped": 150,
+          "component_evals": 1587796,
+          "cpu": 0.04875535700000455,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2072709,
+          "tiles_read": 1002,
+          "tiles_skipped": 22,
+          "component_evals": 12485200,
+          "cpu": 0.3501204350000009,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2099992,
+          "tiles_read": 1024,
+          "tiles_skipped": 0,
+          "component_evals": 47960220,
+          "cpu": 1.5230623409999993,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 32,
+      "stripe": 64,
+      "payload": 2054334,
+      "metadata": 124448,
+      "total": 2178782,
+      "build_cpu": 0.11083078200000074,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 2026322,
+          "tiles_read": 1473,
+          "tiles_skipped": 191,
+          "component_evals": 1348672,
+          "cpu": 0.06680309400000084,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2147770,
+          "tiles_read": 1624,
+          "tiles_skipped": 40,
+          "component_evals": 10291200,
+          "cpu": 0.298513554000003,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2177199,
+          "tiles_read": 1660,
+          "tiles_skipped": 4,
+          "component_evals": 39358960,
+          "cpu": 0.9659045610000021,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 32,
+      "stripe": 128,
+      "payload": 2003947,
+      "metadata": 75296,
+      "total": 2079243,
+      "build_cpu": 0.7177328759999995,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1952759,
+          "tiles_read": 790,
+          "tiles_skipped": 106,
+          "component_evals": 1463232,
+          "cpu": 0.04342720399999678,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2051950,
+          "tiles_read": 873,
+          "tiles_skipped": 23,
+          "component_evals": 11323072,
+          "cpu": 0.15702433700000284,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2077748,
+          "tiles_read": 893,
+          "tiles_skipped": 3,
+          "component_evals": 43383600,
+          "cpu": 0.5167342350000013,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 32,
+      "stripe": 196,
+      "payload": 1984862,
+      "metadata": 50720,
+      "total": 2035582,
+      "build_cpu": 0.08067805400000339,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1950720,
+          "tiles_read": 475,
+          "tiles_skipped": 37,
+          "component_evals": 1595244,
+          "cpu": 0.027330709999993985,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2017317,
+          "tiles_read": 505,
+          "tiles_skipped": 7,
+          "component_evals": 12532632,
+          "cpu": 0.10731598899999995,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2035582,
+          "tiles_read": 512,
+          "tiles_skipped": 0,
+          "component_evals": 48145048,
+          "cpu": 0.35351333500000237,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 64,
+      "stripe": 64,
+      "payload": 2000526,
+      "metadata": 71200,
+      "total": 2071726,
+      "build_cpu": 0.0900104199999987,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1996874,
+          "tiles_read": 785,
+          "tiles_skipped": 47,
+          "component_evals": 1374240,
+          "cpu": 0.03973794800000263,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2048766,
+          "tiles_read": 815,
+          "tiles_skipped": 17,
+          "component_evals": 10428336,
+          "cpu": 0.17120841399999875,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2071598,
+          "tiles_read": 831,
+          "tiles_skipped": 1,
+          "component_evals": 39874688,
+          "cpu": 1.1349289710000008,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 64,
+      "stripe": 128,
+      "payload": 1977539,
+      "metadata": 46624,
+      "total": 2024163,
+      "build_cpu": 0.09986311600000164,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1961563,
+          "tiles_read": 422,
+          "tiles_skipped": 26,
+          "component_evals": 1487008,
+          "cpu": 0.0248796719999973,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 2003390,
+          "tiles_read": 438,
+          "tiles_skipped": 10,
+          "component_evals": 11452144,
+          "cpu": 0.10357867999999826,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2024035,
+          "tiles_read": 447,
+          "tiles_skipped": 1,
+          "component_evals": 43861952,
+          "cpu": 0.33048930600000404,
+          "exact": true
+        }
+      ]
+    },
+    {
+      "order": "source-mean",
+      "dimension_order": "source-variance",
+      "block": 64,
+      "stripe": 196,
+      "payload": 1970108,
+      "metadata": 34336,
+      "total": 2004444,
+      "build_cpu": 0.0783488870000042,
+      "queries": [
+        {
+          "nq": 1,
+          "read": 1958913,
+          "tiles_read": 247,
+          "tiles_skipped": 9,
+          "component_evals": 1617588,
+          "cpu": 0.022613766999995732,
+          "exact": true
+        },
+        {
+          "nq": 8,
+          "read": 1991633,
+          "tiles_read": 253,
+          "tiles_skipped": 3,
+          "component_evals": 12645136,
+          "cpu": 0.07728570299999404,
+          "exact": true
+        },
+        {
+          "nq": 32,
+          "read": 2004444,
+          "tiles_read": 256,
+          "tiles_skipped": 0,
+          "component_evals": 48587028,
+          "cpu": 0.25213698900000026,
+          "exact": true
+        }
+      ]
+    }
+  ]
+}

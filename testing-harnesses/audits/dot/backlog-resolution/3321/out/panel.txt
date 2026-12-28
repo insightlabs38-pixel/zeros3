@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeParquetAnnotationDescription3321
+    regression_test.go:98: actual finite_vector_v1.parquet all14 dimensions described; explicit physical format2 fallback={"type":"struct","fields":[{"id":1,"name":"vector_i32","required":false,"type":{"type":"list","element-id":2,"element-required":false,"element":"int"}}]}
+    regression_test.go:98: actual finite_vector_v2.parquet all14 dimensions described; explicit physical format2 fallback={"type":"struct","fields":[{"id":1,"name":"vector_i32","required":false,"type":{"type":"list","element-id":2,"element-required":false,"element":"int"}}]}
+--- PASS: TestBacklogNativeParquetAnnotationDescription3321 (0.00s)
+PASS
