@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -319896,6 +319896,174 @@
+ }
+ 
+ 
++// N5ReadTo writes canonical C-order numerical elements in bounded sequential
++// stripes. The caller controls the writer; the CLI stages output atomically.
++func (s *Store) N5ReadTo(ctx context.Context, tree string, gen uint64, at, region string, npy bool, dst io.Writer) (N5ReadStats, error) {
++	if ctx == nil || dst == nil {
++		return N5ReadStats{}, arrayErr("N5 output requires a context and writer")
++	}
++	if err := ctx.Err(); err != nil {
++		return N5ReadStats{}, err
++	}
++	v, err := s.n5Open(tree, gen, at)
++	if err != nil {
++		return N5ReadStats{}, err
++	}
++	defer v.rd.Close()
++	info := v.info
++	sel, err := n5Selection(region, info.Shape, true)
++	if err != nil {
++		return N5ReadStats{}, err
++	}
++	st := N5ReadStats{Info: info, Shape: sel.count, Region: region}
++	total := int64(v.dt.size)
++	empty := false
++	for i, n := range sel.count {
++		if n < 0 || sel.start[i] < 0 || sel.start[i] > info.Shape[i] || sel.step[i] < 1 || n > 0 && (sel.start[i] >= info.Shape[i] || n-1 > (info.Shape[i]-1-sel.start[i])/sel.step[i]) {
++			return st, arrayErr("N5 selection geometry")
++		}
++		if n == 0 {
++			empty = true
++		}
++	}
++	if !empty {
++		for _, n := range sel.count {
++			if n > math.MaxInt64/total {
++				return st, arrayErr("N5 output length overflows")
++			}
++			total *= n
++		}
++	} else {
++		total = 0
++	}
++	write := func(b []byte) error {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		n, err := dst.Write(b)
++		if err == nil && n != len(b) {
++			err = io.ErrShortWrite
++		}
++		return err
++	}
++	dt := v.dt
++	if npy {
++		if err = write(arrayNpyHeader(dt, sel.count)); err != nil {
++			return st, err
++		}
++	}
++	const budget = 4 << 20 // output working bytes, not a logical selection limit
++	if total != 0 {
++		box := arraySel{start: slices.Clone(sel.start), step: slices.Clone(sel.step), count: slices.Clone(sel.count)}
++		var partition func(int) error
++		partition = func(axis int) error {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			n := int64(v.dt.size)
++			for _, c := range box.count {
++				if c > budget/n {
++					n = budget + 1
++					break
++				}
++				n *= c
++			}
++			if n <= budget {
++				b, err := v.readSelection(ctx, box)
++				if err != nil {
++					return err
++				}
++				if err = write(b); err != nil {
++					return err
++				}
++				st.Bytes += int64(len(b))
++				return nil
++			}
++			if axis >= len(box.count) {
++				return arrayErr("N5 stripe geometry")
++			}
++			lo, count := box.start[axis], box.count[axis]
++			trailing := int64(v.dt.size)
++			for j := axis + 1; j < len(box.count); j++ {
++				if box.count[j] > budget/trailing {
++					trailing = budget + 1
++					break
++				}
++				trailing *= box.count[j]
++			}
++			step := int64(1)
++			if trailing <= budget {
++				step = max(1, int64(budget)/trailing)
++			}
++			for pos := int64(0); pos < count; {
++				end := pos + min(step, count-pos)
++				// A contiguous stripe starts/ends on a source chunk boundary
++				// where the byte budget allows it. Stepped selections remain C ordered.
++				if box.step[axis] == 1 && end < count && step > 1 {
++					endAbs := lo + end
++					chunk := v.info.Chunks[axis]
++					boundary := endAbs / chunk * chunk
++					if boundary > lo+pos {
++						end = boundary - lo
++					}
++				}
++				box.start[axis] = lo + pos*box.step[axis]
++				box.count[axis] = end - pos
++				if err := partition(axis + 1); err != nil {
++					return err
++				}
++				pos = end
++			}
++			box.start[axis], box.count[axis] = lo, count
++			return nil
++		}
++		err = partition(0)
++	}
++	st.SourceBytes, st.SourceFiles, st.MissingBlocks = v.bytes, v.files, v.missing
++	if err == nil && st.Bytes != total {
++		err = arrayErr("N5 streamed output size disagrees")
++	}
++	return st, err
++}
++
++func (s *Store) arrayN5WriteFile(ctx context.Context, tree string, gen uint64, at, region string, npy bool, path string) (N5ReadStats, error) {
++	var st N5ReadStats
++	mode := os.FileMode(0644)
++	if info, err := os.Lstat(path); err == nil {
++		if !info.Mode().IsRegular() {
++			return st, arrayErr("N5 output is not an ordinary file")
++		}
++		mode = info.Mode().Perm()
++	} else if !os.IsNotExist(err) {
++		return st, err
++	}
++	dir := filepath.Dir(path)
++	f, err := os.CreateTemp(dir, ".n5-output-")
++	if err != nil {
++		return st, err
++	}
++	defer os.Remove(f.Name())
++	defer f.Close()
++	if err = f.Chmod(mode); err != nil {
++		return st, err
++	}
++	st, err = s.N5ReadTo(ctx, tree, gen, at, region, npy, f)
++	if err != nil {
++		return st, err
++	}
++	if err = f.Sync(); err != nil {
++		return st, err
++	}
++	if err = f.Close(); err != nil {
++		return st, err
++	}
++	if err = os.Rename(f.Name(), path); err != nil {
++		return st, err
++	}
++	return st, syncDir(dir)
++}
++
++
+ type B2NDInfo struct {
+ 	Tree          string  `json:"tree"`
+ 	Generation    uint64  `json:"generation"`
+@@ -321062,12 +321230,16 @@
+ 		fmt.Println(string(b))
+ 	case "n5-read":
+ 		id, g := tg(arg[0])
++		if *out != "" {
++			st, e := s.arrayN5WriteFile(context.Background(), id, g, arg[1], *box, *npy, *out)
++			arrayFail(e)
++			b, e := json.Marshal(st)
++			arrayFail(e)
++			fmt.Println(string(b))
++			return
++		}
+ 		b, _, e := s.N5Read(context.Background(), id, g, arg[1], *box, *npy)
+ 		arrayFail(e)
+-		if *out != "" {
+-			arrayFail(os.WriteFile(*out, b, 0644))
+-			return
+-		}
+ 		_, e = os.Stdout.Write(b)
+ 		arrayFail(e)
+ 	case "b2nd-show":
