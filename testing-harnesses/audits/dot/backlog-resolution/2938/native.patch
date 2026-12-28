@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -211609,6 +211609,160 @@
+ 	return nil
+ }
+ 
++type TileDBPhysicalMetadataRow struct {
++	Key           string
++	Deleted       bool
++	Dtype         byte
++	Count         uint32
++	Bytes, Offset int64
++}
++type tileDBMetadataHeaderReader struct {
++	Index               *TileDBGenericView
++	maxWire, maxDecoded int64
++	last                int
++	body                []byte
++	Decoded, Wire       int64
++	Chunks              int
++}
++
++func (r *tileDBMetadataHeaderReader) exact(p []byte, off int64) error {
++	if off < 0 || int64(len(p)) > r.Index.size-off {
++		return io.ErrUnexpectedEOF
++	}
++	for len(p) > 0 {
++		i := sort.Search(len(r.Index.chunks), func(i int) bool { c := r.Index.chunks[i]; return c.Logical+c.Size > off })
++		if i == len(r.Index.chunks) {
++			return io.ErrUnexpectedEOF
++		}
++		c := r.Index.chunks[i]
++		if r.body == nil || r.last != i {
++			if c.Size > r.maxDecoded || c.Meta+c.Wire > r.maxWire {
++				return fmt.Errorf("metadata directory work budget")
++			}
++			r.maxDecoded -= c.Size
++			r.maxWire -= c.Meta + c.Wire
++			b, e := r.Index.decode(c)
++			if e != nil {
++				return e
++			}
++			r.body = b
++			r.last = i
++			r.Decoded += c.Size
++			r.Wire += c.Wire + c.Meta
++			r.Chunks++
++		}
++		n := copy(p, r.body[off-c.Logical:])
++		p = p[n:]
++		off += int64(n)
++	}
++	return nil
++}
++func tileDBMetadataTypeWidth(t byte) (int64, bool) {
++	switch t {
++	case 0, 2, 9, 14, 16:
++		return 4, true
++	case 1, 3, 10:
++		return 8, true
++	case 4, 5, 6, 11, 12, 40, 41:
++		return 1, true
++	case 7, 8, 13, 15:
++		return 2, true
++	default:
++		if t >= 18 && t <= 39 {
++			return 8, true
++		}
++		return 0, false
++	}
++}
++func tileDBMetadataIndex(r *tileDBMetadataHeaderReader, maxKeys, maxKeyBytes int64) ([]TileDBPhysicalMetadataRow, error) {
++	var out []TileDBPhysicalMetadataRow
++	var buf [5]byte
++	pos := int64(0)
++	for pos < r.Index.size {
++		if int64(len(out)) >= maxKeys {
++			return nil, fmt.Errorf("key count budget")
++		}
++		if e := r.exact(buf[:4], pos); e != nil {
++			return nil, e
++		}
++		pos += 4
++		n := int64(binary.LittleEndian.Uint32(buf[:4]))
++		if n > maxKeyBytes || n > r.Index.size-pos {
++			return nil, fmt.Errorf("key byte budget")
++		}
++		maxKeyBytes -= n
++		if n > int64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("metadata key exceeds address space")
++		}
++		k := make([]byte, int(n))
++		if e := r.exact(k, pos); e != nil {
++			return nil, e
++		}
++		pos += n
++		if e := r.exact(buf[:1], pos); e != nil {
++			return nil, e
++		}
++		pos++
++		d := buf[0]
++		row := TileDBPhysicalMetadataRow{Key: string(k)}
++		if d == 1 {
++			row.Deleted = true
++			out = append(out, row)
++			continue
++		}
++		if d != 0 {
++			return nil, fmt.Errorf("unknown metadata record")
++		}
++		if e := r.exact(buf[:5], pos); e != nil {
++			return nil, e
++		}
++		pos += 5
++		row.Dtype = buf[0]
++		row.Count = binary.LittleEndian.Uint32(buf[1:])
++		width, ok := tileDBMetadataTypeWidth(row.Dtype)
++		if !ok {
++			return nil, fmt.Errorf("unsupported metadata value kind")
++		}
++		row.Bytes = width * int64(row.Count)
++		row.Offset = pos
++		if row.Bytes > r.Index.size-pos {
++			return nil, io.ErrUnexpectedEOF
++		}
++		pos += row.Bytes
++		out = append(out, row)
++	}
++	return out, nil
++}
++
++// TileDBPhysicalMetadataIndex reports producer-level keys in one generic
++// metadata tile. This is not the time-travel merged array metadata view.
++// Value offsets are in decoded tile coordinates; skipped values have not
++// been decompressed or semantically verified by directory construction.
++type TileDBPhysicalMetadataIndex struct {
++	Source                  TileDBGenericInfo
++	Rows                    []TileDBPhysicalMetadataRow
++	DecodedBytes, WireBytes int64
++	DecodedChunks           int
++}
++
++func (v *TileDBGenericView) InspectPhysicalMetadata(maxRows, maxKeyBytes, maxWire, maxDecoded int64) (TileDBPhysicalMetadataIndex, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	var out TileDBPhysicalMetadataIndex
++	if v.closed {
++		return out, fmt.Errorf("closed generic tile view")
++	}
++	if maxRows < 0 || maxKeyBytes < 0 || maxWire < 0 || maxDecoded < 0 {
++		return out, fmt.Errorf("invalid metadata directory budget")
++	}
++	reader := tileDBMetadataHeaderReader{Index: v, last: -1, maxWire: maxWire, maxDecoded: maxDecoded}
++	rows, e := tileDBMetadataIndex(&reader, maxRows, maxKeyBytes)
++	if e != nil {
++		return out, e
++	}
++	return TileDBPhysicalMetadataIndex{Source: v.info, Rows: rows, DecodedBytes: reader.Decoded, WireBytes: reader.Wire, DecodedChunks: reader.Chunks}, nil
++}
++
+ // FileTreeInfo describes one file, directory or link.
+ type FileTreeInfo struct {
+ 	Path   string      `json:"path"` // as asked for, or below the walked directory

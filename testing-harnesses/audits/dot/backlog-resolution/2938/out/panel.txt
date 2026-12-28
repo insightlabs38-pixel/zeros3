@@ -1,0 +1,10 @@
+=== RUN   TestBacklogTileDBPhysicalMetadata2938
+    regression_test.go:75: __4000_4000_6ca0508c01318a1250b473288f28e9f1 physical keys=9 index decoded=79286/800182 chunks=2/13 actual wire=27608
+    regression_test.go:75: __5000_5000_4026674f28252251d99eb2072986b6b5 physical keys=9 index decoded=185/185 chunks=1/1 actual wire=124
+--- PASS: TestBacklogTileDBPhysicalMetadata2938 (0.07s)
+=== RUN   TestBacklogTileDBGeneric2935
+    stock_oracle_test.go:118: __meta/__4000_4000_6ca0508c01318a1250b473288f28e9f1 persisted=277531 decoded=800182 chunks=13
+    stock_oracle_test.go:118: __meta/__5000_5000_4026674f28252251d99eb2072986b6b5 persisted=196 decoded=185 chunks=1
+    stock_oracle_test.go:118: __schema/__1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 persisted=179 decoded=214 chunks=1
+--- PASS: TestBacklogTileDBGeneric2935 (0.05s)
+PASS
