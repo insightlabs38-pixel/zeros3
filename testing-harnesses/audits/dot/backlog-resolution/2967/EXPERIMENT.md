@@ -1,0 +1,1 @@
+Exact native source schema/fragment metadata footer fixtures7 paths from2966, each raw bytes and SHA, no array data needed for referential prefix tests. Restore missing metadata files only; no overwrite or claim whole original array recreation.

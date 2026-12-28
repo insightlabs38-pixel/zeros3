@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeTileDBAsOf2952
+    regression_test.go:76: zs-tiledb-metalife2937-pre-vacuum as-of=3999 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937-pre-vacuum as-of=4000 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937-pre-vacuum as-of=4500 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937-pre-vacuum as-of=5000 files=1 suppressed=2
+    regression_test.go:76: zs-tiledb-metalife2937-pre-vacuum as-of=6000 files=1 suppressed=2
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=5999 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=6000 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=6500 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=7000 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=7500 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=8000 files=2 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950 as-of=8500 files=2 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=5999 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=6000 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=6500 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=7000 files=1 suppressed=2
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=7500 files=1 suppressed=2
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=8000 files=2 suppressed=3
+    regression_test.go:76: zs-tiledb-metaoverlap2950-pre-vacuum as-of=8500 files=2 suppressed=3
+    regression_test.go:76: zs-tiledb-metalife2937 as-of=3999 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937 as-of=4000 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937 as-of=4500 files=0 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937 as-of=5000 files=1 suppressed=0
+    regression_test.go:76: zs-tiledb-metalife2937 as-of=6000 files=1 suppressed=0
+--- PASS: TestBacklogNativeTileDBAsOf2952 (0.08s)
+PASS

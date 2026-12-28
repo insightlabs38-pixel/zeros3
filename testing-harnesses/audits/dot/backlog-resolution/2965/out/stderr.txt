@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2965/schema-history.py", line 30, in <module>
+    assert b[len(b)-8-size:len(b)-8].decode()==name and struct.unpack_from('<Q',b,len(b)-8-size-8)[0]==size
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc9 in position 6: invalid continuation byte

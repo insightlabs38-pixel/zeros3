@@ -1,0 +1,121 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -211357,6 +211357,118 @@
+ 
+ // ---- reading ------------------------------------------------------------------
+ 
++// TileDBFragmentSchemaInfo identifies a recorded schema reference from the
++// prefix of a modern fragment metadata footer. It does not validate/decode
++// the complete footer, fragment data, or array schema.
++type TileDBFragmentSchemaInfo struct {
++	Tree                                                  string
++	Generation                                            uint64
++	Root                                                  [32]byte
++	Directory, Fragment, SchemaName, SchemaPath           string
++	FragmentVersion                                       uint32
++	MetadataSize, FooterSize, SchemaSize, PrefixReadBytes int64
++}
++
++var tileDBSchemaFragmentName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_([0-9]+)$`)
++var tileDBSchemaFileName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})$`)
++
++func tileDBSchemaTimestamp(m []string) bool {
++	if len(m) < 3 {
++		return false
++	}
++	a, e := strconv.ParseUint(m[1], 10, 64)
++	if e != nil {
++		return false
++	}
++	b, e := strconv.ParseUint(m[2], 10, 64)
++	return e == nil && a <= b
++}
++
++// InspectTileDBFragmentSchema reads only the footer extent and first recorded
++// schema name from a pinned FileTree generation. The referenced local schema
++// must be present as a regular file; no inferred timestamp substitution.
++func (r *FileTreeReader) InspectTileDBFragmentSchema(ctx context.Context, arrayDirectory, fragment string, maxNameBytes int64) (TileDBFragmentSchemaInfo, error) {
++	var out TileDBFragmentSchemaInfo
++	if maxNameBytes < 0 {
++		return out, fmt.Errorf("invalid schema name budget")
++	}
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	m := tileDBSchemaFragmentName.FindStringSubmatch(fragment)
++	if !tileDBSchemaTimestamp(m) {
++		return out, fmt.Errorf("unsupported fragment identity")
++	}
++	version, e := strconv.ParseUint(m[4], 10, 32)
++	if e != nil || version < 10 || version > 22 {
++		return out, fmt.Errorf("unsupported footer version")
++	}
++	base := path.Join("/", arrayDirectory)
++	meta := path.Join(base, "__fragments", fragment, "__fragment_metadata.tdb")
++	f, e := r.Open(meta)
++	if e != nil {
++		return out, e
++	}
++	size := f.Info.Size
++	if size < 20 {
++		return out, io.ErrUnexpectedEOF
++	}
++	exact := func(p []byte, off int64) error {
++		n, e := f.ReadAt(p, off)
++		if n != len(p) {
++			if e == nil {
++				return io.ErrUnexpectedEOF
++			}
++			return e
++		}
++		if e == io.EOF {
++			return nil
++		}
++		return e
++	}
++	var tail [8]byte
++	if e = exact(tail[:], size-8); e != nil {
++		return out, e
++	}
++	footer := binary.LittleEndian.Uint64(tail[:])
++	if footer < 14 || footer > uint64(size-8) {
++		return out, fmt.Errorf("invalid metadata footer extent")
++	}
++	off := size - 8 - int64(footer)
++	var prefix [12]byte
++	if e = exact(prefix[:], off); e != nil {
++		return out, e
++	}
++	fv := binary.LittleEndian.Uint32(prefix[:4])
++	if uint64(fv) != version {
++		return out, fmt.Errorf("fragment/footer version mismatch")
++	}
++	n := binary.LittleEndian.Uint64(prefix[4:])
++	if n == 0 || n > footer-14 || n > uint64(maxNameBytes) || n > uint64(int(^uint(0)>>1)) {
++		return out, fmt.Errorf("schema name exceeds bounds")
++	}
++	name := make([]byte, int(n))
++	if e = exact(name, off+12); e != nil {
++		return out, e
++	}
++	schema := string(name)
++	if !tileDBSchemaTimestamp(tileDBSchemaFileName.FindStringSubmatch(schema)) {
++		return out, fmt.Errorf("unsupported schema identity")
++	}
++	schemaPath := path.Join(base, "__schema", schema)
++	info, e := r.Stat(schemaPath)
++	if e != nil {
++		return out, e
++	}
++	if !info.Type.IsRegular() {
++		return out, fmt.Errorf("referenced schema is not a regular file")
++	}
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	return TileDBFragmentSchemaInfo{Tree: r.root.Tree, Generation: r.root.Gen, Root: r.root.Commitment(), Directory: base, Fragment: fragment, SchemaName: schema, SchemaPath: schemaPath, FragmentVersion: fv, MetadataSize: size, FooterSize: int64(footer), SchemaSize: info.Size, PrefixReadBytes: 20 + int64(n)}, nil
++}
++
+ // FileTreeInfo describes one file, directory or link.
+ type FileTreeInfo struct {
+ 	Path   string      `json:"path"` // as asked for, or below the walked directory
