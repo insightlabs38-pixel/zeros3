@@ -1,0 +1,21 @@
+=== RUN   TestBacklogTreeFoldCharge2794
+=== RUN   TestBacklogTreeFoldCharge2794/remove1-forcefalse
+    regression_test.go:166: actual tree remove=1 force=false initial={components:257 total:4215250 containsRemoved:1 data:4194304} head={components:258 total:4215323 containsRemoved:1 data:4194304} all-retained={components:259 total:4215366 containsRemoved:1 data:4194304} after local owned history retire={components:258 total:4215323 containsRemoved:1 data:4194304} elapsed=2.837249ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeFoldCharge2794/remove1-forcetrue
+    regression_test.go:166: actual tree remove=1 force=true initial={components:257 total:4215250 containsRemoved:1 data:4194304} head={components:256 total:4198785 containsRemoved:0 data:4177920} all-retained={components:259 total:4236159 containsRemoved:1 data:4194304} after local owned history retire={components:256 total:4198785 containsRemoved:0 data:4177920} elapsed=2.753342ms initial-runs=0 head-runs=0
+=== RUN   TestBacklogTreeFoldCharge2794/remove8-forcefalse
+    regression_test.go:166: actual tree remove=8 force=false initial={components:257 total:4215250 containsRemoved:8 data:4194304} head={components:258 total:4215470 containsRemoved:8 data:4194304} all-retained={components:259 total:4215514 containsRemoved:8 data:4194304} after local owned history retire={components:258 total:4215470 containsRemoved:8 data:4194304} elapsed=2.937205ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeFoldCharge2794/remove8-forcetrue
+    regression_test.go:166: actual tree remove=8 force=true initial={components:257 total:4215250 containsRemoved:8 data:4194304} head={components:249 total:4083530 containsRemoved:0 data:4063232} all-retained={components:259 total:4235592 containsRemoved:8 data:4194304} after local owned history retire={components:249 total:4083530 containsRemoved:0 data:4063232} elapsed=3.392118ms initial-runs=0 head-runs=0
+=== RUN   TestBacklogTreeFoldCharge2794/remove64-forcefalse
+    regression_test.go:166: actual tree remove=64 force=false initial={components:257 total:4215250 containsRemoved:64 data:4194304} head={components:258 total:4216652 containsRemoved:64 data:4194304} all-retained={components:259 total:4216696 containsRemoved:64 data:4194304} after local owned history retire={components:258 total:4216652 containsRemoved:64 data:4194304} elapsed=2.702349ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeFoldCharge2794/remove64-forcetrue
+    regression_test.go:166: actual tree remove=64 force=true initial={components:257 total:4215250 containsRemoved:64 data:4194304} head={components:193 total:3161484 containsRemoved:0 data:3145728} all-retained={components:259 total:4231050 containsRemoved:64 data:4194304} after local owned history retire={components:193 total:3161484 containsRemoved:0 data:3145728} elapsed=3.126666ms initial-runs=0 head-runs=0
+--- PASS: TestBacklogTreeFoldCharge2794 (0.67s)
+    --- PASS: TestBacklogTreeFoldCharge2794/remove1-forcefalse (0.17s)
+    --- PASS: TestBacklogTreeFoldCharge2794/remove1-forcetrue (0.11s)
+    --- PASS: TestBacklogTreeFoldCharge2794/remove8-forcefalse (0.09s)
+    --- PASS: TestBacklogTreeFoldCharge2794/remove8-forcetrue (0.10s)
+    --- PASS: TestBacklogTreeFoldCharge2794/remove64-forcefalse (0.10s)
+    --- PASS: TestBacklogTreeFoldCharge2794/remove64-forcetrue (0.09s)
+PASS

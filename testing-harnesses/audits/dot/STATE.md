@@ -5780,3 +5780,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:06 UTC: 9b2a10d8 verified9 paths, count611. 2794 mtime fixture failure preserved, corrected ref queued. 2795 active (same fixture formatting check pending); 2796 actual Go1.28rc1 telemetry reference queued. Reclaimed473.49MB compiler archive cache. No cumulative.
 
 2026-12-28 09:07 UTC: 97f22296 verified15 paths, count611. 2796 actual RC telemetry reference0, strong rare-read multiwriter signal but 1-worker/frequent read regressions, held actual native use. 2795 initial timestamp error preserved, corrected queued behind2794. No cumulative.
+
+2026-12-28 09:09 UTC: faa6130e verified15 paths, count611. 2794 corrected fold economics exact reference0 all six actual cases; head physical data drops on fold, all retained remains until actual private history retire (new metadata burden if retained). 2795 corrected test active, 2796 reproducible median script now preserved. No cumulative.
