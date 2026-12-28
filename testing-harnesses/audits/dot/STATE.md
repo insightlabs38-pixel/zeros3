@@ -5860,3 +5860,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 11:48 UTC: 83bdc3d6 verified38 paths accepted617; 2844 narrow region successor all0 final939b6713 pending separate publication verification. 2845 verified-cache facts memo draft, not qualified. No cumulative.
 
 2026-12-28 11:55 UTC: 3e6f679b verified22 paths count617; narrow direct2844 same-slot verified, owner DF235 unchanged11:50. 2845 memo normal/producer0 actual warm/race data consistent; paired 2848 pending before acceptance. 2846/2847 queued independent D75-F references under same native lock. Reclaimed622.66MB old compiler archives11:53. Automation refreshed11:50. No cumulative.
+
+2026-12-28 11:58 UTC: 556b948e verified34 files count617, 2845 exact all0 candidate recorded but paired2848 before promotion. 2846 native reference0 actual logical105,355/reclaim792,120. 2847 no-mutation actual geometry0, 2849 private filesystem probe showed no reflink but copy punch exact. Native independent2850 queued, original owner DF235. User/activity updated11:58. No cumulative.

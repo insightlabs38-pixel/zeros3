@@ -1,0 +1,34 @@
+[
+  {
+    "base_kind": "tmpfs",
+    "clone_exit": 1,
+    "clone_stderr": "cp: failed to clone '<fixture>/clone' from '<fixture>/source': Operation not supported\n",
+    "destination_after": 524288,
+    "destination_before": 1048576,
+    "destination_sha256": "130b241ce5e11177808eaf5c719fb009c0c8cd4f5cbf7e880fcec426e9840897",
+    "discard_exit": 0,
+    "discard_stderr": "",
+    "exact_after": true,
+    "logical_length": 1048576,
+    "source_after": 1048576,
+    "source_allocated": 1048576,
+    "source_sha256": "80129cfe97d697d3cdd03f9d9b8e8ad98b945e5ab25818129acf07f1d8cc79f9",
+    "source_unchanged": true
+  },
+  {
+    "base_kind": "workspace",
+    "clone_exit": 1,
+    "clone_stderr": "cp: failed to clone '<fixture>/clone' from '<fixture>/source': Operation not supported\n",
+    "destination_after": 524288,
+    "destination_before": 1048576,
+    "destination_sha256": "130b241ce5e11177808eaf5c719fb009c0c8cd4f5cbf7e880fcec426e9840897",
+    "discard_exit": 0,
+    "discard_stderr": "",
+    "exact_after": true,
+    "logical_length": 1048576,
+    "source_after": 1048576,
+    "source_allocated": 1048576,
+    "source_sha256": "80129cfe97d697d3cdd03f9d9b8e8ad98b945e5ab25818129acf07f1d8cc79f9",
+    "source_unchanged": true
+  }
+]

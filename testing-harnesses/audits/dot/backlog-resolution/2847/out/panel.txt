@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeDeadFrameGeometry2847
+=== RUN   TestBacklogNativeDeadFrameGeometry2847/txn/sequential
+    regression_test.go:164: verified native txn sequential n=1024 size=1024 packs=2 physical=1898980 dead frame=1101636 payload=1052484 hypothetical aligned whole-frame bytes at4/16/64KiB=[966656 933888 786432] ranges=[2 2 2] payload-only=[0 0 0] (no mutation)
+=== RUN   TestBacklogNativeDeadFrameGeometry2847/txn/interleaved
+    regression_test.go:164: verified native txn interleaved n=1024 size=1024 packs=2 physical=1898764 dead frame=1101420 payload=1052268 hypothetical aligned whole-frame bytes at4/16/64KiB=[266240 245760 196608] ranges=[1 1 1] payload-only=[0 0 0] (no mutation)
+=== RUN   TestBacklogNativeDeadFrameGeometry2847/split/sequential
+    regression_test.go:164: verified native split sequential n=40 size=32768 packs=2 physical=1324896 dead frame=660844 payload=659788 hypothetical aligned whole-frame bytes at4/16/64KiB=[651264 638976 589824] ranges=[1 1 1] payload-only=[552960 245760 0] (no mutation)
+=== RUN   TestBacklogNativeDeadFrameGeometry2847/split/interleaved
+    regression_test.go:164: verified native split interleaved n=40 size=32768 packs=2 physical=1324896 dead frame=661012 payload=659924 hypothetical aligned whole-frame bytes at4/16/64KiB=[573440 327680 0] ranges=[20 20 0] payload-only=[548864 245760 0] (no mutation)
+--- PASS: TestBacklogNativeDeadFrameGeometry2847 (3.89s)
+    --- PASS: TestBacklogNativeDeadFrameGeometry2847/txn/sequential (2.01s)
+    --- PASS: TestBacklogNativeDeadFrameGeometry2847/txn/interleaved (1.39s)
+    --- PASS: TestBacklogNativeDeadFrameGeometry2847/split/sequential (0.16s)
+    --- PASS: TestBacklogNativeDeadFrameGeometry2847/split/interleaved (0.16s)
+PASS
