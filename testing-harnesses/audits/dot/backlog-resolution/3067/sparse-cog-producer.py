@@ -1,0 +1,6 @@
+import pathlib,sys,json,hashlib,subprocess,numpy as np
+root=pathlib.Path(sys.argv[1]);source=root/'input.dat';dest=root/'sparse-deflate.tif'
+def run(a):return subprocess.run(a,check=True,capture_output=True,text=True).stdout
+args=['gdal_translate','--config','GDAL_TIFF_INTERNAL_MASK','YES','-q','-of','GTiff','-b','1','-b','2','-mask','3','-a_nodata','-9999','-a_srs','EPSG:4326','-a_ullr','-120','45','-110','35']
+for o in ('TILED=YES','BLOCKXSIZE=128','BLOCKYSIZE=128','COMPRESS=DEFLATE','PREDICTOR=2','BIGTIFF=NO','INTERLEAVE=PIXEL','SPARSE_OK=YES'):args+=['-co',o]
+run(args+[str(source),str(dest)]);n=769*1025;raw=np.fromfile(source,dtype='<i2').reshape(3,n);out=root/'sparse-deflate.dat';run(['gdal_translate','-q','-of','ENVI','-co','INTERLEAVE=BSQ',str(dest),str(out)]);assert np.array_equal(np.fromfile(out,dtype='<i2'),raw[:2].reshape(-1));mask=root/'sparse-deflate-mask.dat';run(['gdal_translate','-q','-of','ENVI','-b','mask',str(dest),str(mask)]);assert np.array_equal(np.fromfile(mask,dtype='u1'),raw[2].astype('u1'));print(json.dumps(dict(file=dest.name,wire=dest.stat().st_size,sha=hashlib.sha256(dest.read_bytes()).hexdigest(),data_sha=hashlib.sha256(out.read_bytes()).hexdigest(),mask_sha=hashlib.sha256(mask.read_bytes()).hexdigest()),indent=2))

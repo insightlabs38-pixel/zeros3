@@ -1,0 +1,360 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e670bbbb0e27caa78a7806fc3e8d547e01df89c03b8d3448bcc083ad8f8c41d7"
++const rgProducerSource = "46a7bd684f07640007439f3d2e087afb17fece476f98c058ac44280da3362a15"
+ 
+ // END rgProducerSource
+ 
+@@ -342781,3 +342781,348 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// TileDBPhysicalAttributeTileStats preserves producer aggregate bytes. A
++// non-null tile may still have NaN bounds; BoundsPresent does not imply an
++// ordered value domain. SumRaw is the producer's exact eight-byte accumulator,
++// not an independently recomputed mathematical sum.
++type TileDBPhysicalAttributeTileStats struct {
++	Cells, Nulls           uint64
++	MinRaw, MaxRaw, SumRaw []byte
++	BoundsPresent          bool
++}
++type TileDBPhysicalAttributeStatsInfo struct {
++	Tree, Directory, Fragment, Schema, Attribute string
++	Generation                                   uint64
++	Root                                         [32]byte
++	Type                                         uint8
++	Variable, Nullable, Timestamped, Deleted     bool
++	Tiles                                        []TileDBPhysicalAttributeTileStats
++}
++
++var tileDBStatsFragmentName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_22$`)
++var tileDBStatsSchemaName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})$`)
++
++func tileDBStatsU64(b []byte) uint64 { return binary.LittleEndian.Uint64(b) }
++
++// InspectTileDBPhysicalSparseAttributeStats reads only selected real v22
++// producer attribute stats tables using the exact recorded schema. The
++// supported initial types are fixed signed int16/int32, float64 and variable
++// ASCII. It must not be used as proof of data-coordinate membership, logical
++// merged statistics, or a license to omit arbitrary producer data reads.
++func (s *Store) InspectTileDBPhysicalSparseAttributeStats(ctx context.Context, tree string, generation uint64, directory, fragment, attribute string, maxWire, maxDecoded, maxRows, maxIndex int64) (TileDBPhysicalAttributeStatsInfo, error) {
++	var out TileDBPhysicalAttributeStatsInfo
++	if maxWire < 0 || maxDecoded < 0 || maxRows < 0 || maxIndex < 0 {
++		return out, fmt.Errorf("invalid sparse stats budget")
++	}
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	if !tileDBStatsFragmentName.MatchString(fragment) {
++		return out, fmt.Errorf("unsupported sparse fragment identity")
++	}
++	r, e := s.FileTreeOpenReader(tree, generation)
++	if e != nil {
++		return out, e
++	}
++	defer r.Close()
++	base := path.Join("/", directory)
++	frag := path.Join(base, "__fragments", fragment)
++	meta, e := r.Open(path.Join(frag, "__fragment_metadata.tdb"))
++	if e != nil {
++		return out, e
++	}
++	size := meta.Info.Size
++	if size < 20 || maxWire < 8 {
++		return out, fmt.Errorf("metadata extent")
++	}
++	var tail [8]byte
++	if e = tileDBReadExact(meta, tail[:], size-8); e != nil {
++		return out, e
++	}
++	maxWire -= 8
++	foot := tileDBStatsU64(tail[:])
++	if foot < 14 || foot > uint64(size-8) || foot > uint64(maxWire) || foot > uint64(int(^uint(0)>>1)) {
++		return out, fmt.Errorf("footer extent")
++	}
++	footOff := size - 8 - int64(foot)
++	footer := make([]byte, int(foot))
++	if e = tileDBReadExact(meta, footer, footOff); e != nil {
++		return out, e
++	}
++	maxWire -= int64(foot)
++	if binary.LittleEndian.Uint32(footer) != 22 {
++		return out, fmt.Errorf("unsupported schema footer version")
++	}
++	n := tileDBStatsU64(footer[4:12])
++	if n == 0 || n > foot-14 {
++		return out, fmt.Errorf("schema name extent")
++	}
++	schemaName := string(footer[12 : 12+int(n)])
++	if !tileDBStatsSchemaName.MatchString(schemaName) {
++		return out, fmt.Errorf("unsupported schema identity")
++	}
++	sf, e := r.Open(path.Join(base, "__schema", schemaName))
++	if e != nil {
++		return out, e
++	}
++	if sf.Info.Size < 0 || sf.Info.Size > maxWire {
++		return out, fmt.Errorf("schema wire budget")
++	}
++	maxWire -= sf.Info.Size
++	gv, e := tileDBIndexGeneric(sf, sf.Info.Size, maxIndex)
++	if e != nil {
++		return out, e
++	}
++	if gv.size > maxDecoded || gv.size > int64(int(^uint(0)>>1)) {
++		return out, fmt.Errorf("schema decoded budget")
++	}
++	maxDecoded -= gv.size
++	b := make([]byte, int(gv.size))
++	num, e := gv.ReadDecodedAt(b, 0, sf.Info.Size, gv.size)
++	if e != nil || num != len(b) {
++		return out, fmt.Errorf("schema decoded extent: %v", e)
++	}
++	schema, e := tileDBParseSchemaV22(b, gv.size, gv.size)
++	if e != nil {
++		return out, e
++	}
++	if schema.ArrayType != 1 || len(schema.Dimensions) == 0 || schema.Capacity == 0 {
++		return out, fmt.Errorf("unsupported sparse schema")
++	}
++	idx := -1
++	var attr TileDBSchemaAttribute
++	names := make(map[string]bool, len(schema.Attributes)+len(schema.Dimensions))
++	for i, a := range schema.Attributes {
++		if names[a.Name] {
++			return out, fmt.Errorf("ambiguous schema field")
++		}
++		names[a.Name] = true
++		if a.Name == attribute {
++			idx, attr = i, a
++		}
++	}
++	for _, d := range schema.Dimensions {
++		if names[d.Name] {
++			return out, fmt.Errorf("ambiguous schema field")
++		}
++		names[d.Name] = true
++	}
++	if idx < 0 {
++		return out, fmt.Errorf("unknown attribute")
++	}
++	variable := attr.CellValNum == ^uint32(0)
++	width, known := tileDBSchemaTypeWidth(attr.Type)
++	if !(variable && attr.Type == 11 || !variable && attr.CellValNum == 1 && known && (attr.Type == 0 || attr.Type == 7 || attr.Type == 3)) {
++		return out, fmt.Errorf("unsupported stats attribute type")
++	}
++	pos := 12 + int(n)
++	take := func(n int) ([]byte, error) {
++		if n < 0 || pos > len(footer)-n {
++			return nil, io.ErrUnexpectedEOF
++		}
++		p := footer[pos : pos+n]
++		pos += n
++		return p, nil
++	}
++	flags, e := take(2)
++	if e != nil || flags[0] != 0 || flags[1] != 0 {
++		return out, fmt.Errorf("unsupported sparse nonempty domain")
++	}
++	for _, d := range schema.Dimensions {
++		if d.Type == 0 && d.CellValNum == 1 {
++			p, e := take(8)
++			if e != nil {
++				return out, e
++			}
++			if int32(binary.LittleEndian.Uint32(p)) > int32(binary.LittleEndian.Uint32(p[4:])) {
++				return out, fmt.Errorf("invalid fixed domain")
++			}
++		} else if d.Type == 11 && d.CellValNum == ^uint32(0) {
++			p, e := take(16)
++			if e != nil {
++				return out, e
++			}
++			size, split := tileDBStatsU64(p), tileDBStatsU64(p[8:])
++			if split > size || size > uint64(len(footer)-pos) {
++				return out, fmt.Errorf("variable domain extent")
++			}
++			q, e := take(int(size))
++			if e != nil || bytes.Compare(q[:split], q[split:]) > 0 {
++				return out, fmt.Errorf("variable domain bounds")
++			}
++		} else {
++			return out, fmt.Errorf("unsupported sparse dimension")
++		}
++	}
++	fixed, e := take(18)
++	if e != nil {
++		return out, e
++	}
++	tiles, last := tileDBStatsU64(fixed), tileDBStatsU64(fixed[8:])
++	ts, del := fixed[16], fixed[17]
++	if tiles == 0 || tiles > uint64(maxRows) || tiles > uint64(int(^uint(0)>>1)) || last == 0 || last > schema.Capacity || ts > 1 || del > 1 {
++		return out, fmt.Errorf("stats tile budget/geometry")
++	}
++	fields := len(schema.Attributes) + len(schema.Dimensions) + 1 + int(ts) + 2*int(del)
++	if fields > len(footer)/8 {
++		return out, io.ErrUnexpectedEOF
++	}
++	if _, e = take(fields*24 + 8); e != nil {
++		return out, e
++	}
++	var tables [8][]byte
++	for i := range tables {
++		tables[i], e = take(fields * 8)
++		if e != nil {
++			return out, e
++		}
++	}
++	if _, e = take(16); e != nil || pos != len(footer) {
++		return out, fmt.Errorf("sparse footer shape")
++	}
++	readTable := func(k int) ([]byte, error) {
++		target := tileDBStatsU64(tables[k][idx*8:])
++		if target > uint64(footOff) || footOff-int64(target) < 34 || maxWire < 34 {
++			return nil, fmt.Errorf("stats table location/budget")
++		}
++		var h [34]byte
++		if e := tileDBReadExact(meta, h[:], int64(target)); e != nil {
++			return nil, e
++		}
++		maxWire -= 34
++		ps := uint64(binary.LittleEndian.Uint32(h[30:]))
++		w := tileDBStatsU64(h[4:12])
++		remain := uint64(footOff - int64(target) - 34)
++		if ps > remain || w > remain-ps {
++			return nil, fmt.Errorf("stats table extent")
++		}
++		extent := 34 + int64(ps+w)
++		if extent > maxWire {
++			return nil, fmt.Errorf("stats table wire budget")
++		}
++		maxWire -= extent
++		v, e := tileDBIndexGeneric(io.NewSectionReader(meta, int64(target), extent), extent, maxIndex)
++		if e != nil {
++			return nil, e
++		}
++		if v.size > maxDecoded || v.size > int64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("stats table decoded budget")
++		}
++		maxDecoded -= v.size
++		data := make([]byte, int(v.size))
++		n, e := v.ReadDecodedAt(data, 0, extent, v.size)
++		if e != nil || n != len(data) {
++			return nil, fmt.Errorf("stats table read: %v", e)
++		}
++		return data, nil
++	}
++	parseBounds := func(data []byte) ([][]byte, error) {
++		if len(data) < 16 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		a, z := tileDBStatsU64(data), tileDBStatsU64(data[8:])
++		data = data[16:]
++		if a > uint64(len(data)) || z != uint64(len(data))-a {
++			return nil, fmt.Errorf("stats bounds extent")
++		}
++		result := make([][]byte, int(tiles))
++		if variable {
++			if a%8 != 0 || a/8 != tiles {
++				return nil, fmt.Errorf("stats variable offsets")
++			}
++			offs, body := data[:a], data[a:]
++			var last uint64
++			for i := range result {
++				start := tileDBStatsU64(offs[8*i:])
++				end := z
++				if i+1 < len(result) {
++					end = tileDBStatsU64(offs[8*(i+1):])
++				}
++				if start != last || end < start || end > z {
++					return nil, fmt.Errorf("stats variable extent")
++				}
++				result[i] = body[start:end]
++				last = end
++			}
++		} else {
++			if z != 0 || width == 0 || a%width != 0 || a/width != tiles {
++				return nil, fmt.Errorf("stats fixed extent")
++			}
++			for i := range result {
++				at := uint64(i) * width
++				result[i] = data[at : at+width]
++			}
++		}
++		return result, nil
++	}
++	parseVector := func(data []byte) ([]byte, error) {
++		if len(data) < 8 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		n := tileDBStatsU64(data)
++		data = data[8:]
++		if len(data)%8 != 0 || n != uint64(len(data)/8) || n != 0 && n != tiles {
++			return nil, fmt.Errorf("stats vector extent")
++		}
++		return data, nil
++	}
++	minb, e := readTable(4)
++	if e != nil {
++		return out, e
++	}
++	maxb, e := readTable(5)
++	if e != nil {
++		return out, e
++	}
++	mins, e := parseBounds(minb)
++	if e != nil {
++		return out, e
++	}
++	maxs, e := parseBounds(maxb)
++	if e != nil {
++		return out, e
++	}
++	sumRaw, e := readTable(6)
++	if e != nil {
++		return out, e
++	}
++	sum, e := parseVector(sumRaw)
++	if e != nil {
++		return out, e
++	}
++	nullRaw, e := readTable(7)
++	if e != nil {
++		return out, e
++	}
++	nulls, e := parseVector(nullRaw)
++	if e != nil {
++		return out, e
++	}
++	if attr.Nullable != (len(nulls) > 0) || variable == (len(sum) > 0) {
++		return out, fmt.Errorf("stats presence mismatch")
++	}
++	out = TileDBPhysicalAttributeStatsInfo{Tree: r.root.Tree, Generation: r.root.Gen, Root: r.root.Commitment(), Directory: base, Fragment: fragment, Schema: schemaName, Attribute: attribute, Type: attr.Type, Variable: variable, Nullable: attr.Nullable, Timestamped: ts != 0, Deleted: del != 0, Tiles: make([]TileDBPhysicalAttributeTileStats, int(tiles))}
++	for i := range out.Tiles {
++		cells := schema.Capacity
++		if i+1 == len(out.Tiles) {
++			cells = last
++		}
++		var null uint64
++		if len(nulls) > 0 {
++			null = tileDBStatsU64(nulls[8*i:])
++			if null > cells {
++				return TileDBPhysicalAttributeStatsInfo{}, fmt.Errorf("stats null count")
++			}
++		}
++		row := TileDBPhysicalAttributeTileStats{Cells: cells, Nulls: null, MinRaw: mins[i], MaxRaw: maxs[i], BoundsPresent: null < cells}
++		if len(sum) > 0 {
++			row.SumRaw = sum[8*i : 8*i+8]
++		}
++		out.Tiles[i] = row
++	}
++	if e := ctx.Err(); e != nil {
++		return TileDBPhysicalAttributeStatsInfo{}, e
++	}
++	return out, nil
++}
