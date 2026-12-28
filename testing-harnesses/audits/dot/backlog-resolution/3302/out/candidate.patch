@@ -1,0 +1,207 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112518,14 +112518,15 @@
+ 
+ // RecallJob is recall.json: what a delayed recall is for, written once and extended by -lost.
+ type RecallJob struct {
+-	Format  string        `json:"format"`
+-	Version int           `json:"version"`
+-	Set     string        `json:"set"`
+-	Archive string        `json:"archive_id"`
+-	Roots   []archiveRoot `json:"roots"`
+-	Need    [][]int       `json:"need"` // per column, the slices the roots need
+-	Lost    []int         `json:"lost"` // media that are not waited for: their needed slices are decoded
+-	Created time.Time     `json:"created"`
++	Format        string        `json:"format"`
++	Version       int           `json:"version"`
++	Set           string        `json:"set"`
++	Archive       string        `json:"archive_id"`
++	Roots         []archiveRoot `json:"roots"`
++	Need          [][]int       `json:"need"` // per column, the slices the roots need
++	Lost          []int         `json:"lost"` // media that are not waited for: their needed slices are decoded
++	Created       time.Time     `json:"created"`
++	SliceTableSHA string        `json:"slices_sha256,omitempty"`
+ }
+ 
+ // RecallMedium is the state of one medium in a recall.
+@@ -112706,6 +112707,14 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	var job RecallJob
++	raw, e := os.ReadFile(filepath.Join(dir, recallFile))
++	if e != nil {
++		return nil, e
++	}
++	if json.Unmarshal(raw, &job) != nil || job.Format != recallFormat || job.Version != 1 || job.Set != info.Set || job.Archive != info.Archive || len(job.Need) != m.g.k+m.g.m {
++		return nil, fmt.Errorf("archive: invalid recall job geometry")
++	}
+ 	ok := false
+ 	defer func() {
+ 		if !ok {
+@@ -112726,6 +112735,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if err = recallTableCheck(sb, m.g, job.SliceTableSHA); err != nil {
++		return nil, err
++	}
+ 	m.sums = make([][][32]byte, m.g.k+m.g.m)
+ 	for j := range m.sums {
+ 		for range m.g.slices(j) {
+@@ -112786,6 +112798,7 @@
+ 	Set           string `json:"set"`
+ 	Status        string `json:"status"`
+ 	ComparedMedia bool   `json:"compared_media"`
++	DigestTable   string `json:"digest_table"`
+ 	Checked       int    `json:"slices_checked"`
+ 	Bytes         int64  `json:"bytes_read"`
+ 	Unmarked      int    `json:"slices_unmarked"`
+@@ -112818,6 +112831,10 @@
+ 	}
+ 	defer m.Close()
+ 	st.Set = job.Set
++	st.DigestTable = "local slice table (legacy, no independent job checksum)"
++	if job.SliceTableSHA != "" {
++		st.DigestTable = "local slice table bound by job SHA-256 (not an external signature)"
++	}
+ 	g := m.g
+ 	if job.Set != m.info.Set || job.Archive != m.info.Archive || len(job.Need) != g.k+g.m {
+ 		return st, errors.New("archive: recall plan and staged set disagree")
+@@ -113013,6 +113030,11 @@
+ 	if len(job.Lost) > g.m {
+ 		return st, fmt.Errorf("archive: %d media lost of a set that rebuilds %d", len(job.Lost), g.m)
+ 	}
++	if !planOnly && exists {
++		if e := recallPrepareExistingTable(dir, &job, info, g, given); e != nil {
++			return st, e
++		}
++	}
+ 	if !planOnly && !exists {
+ 		if err := os.MkdirAll(dir, 0o755); err != nil {
+ 			return st, err
+@@ -113033,12 +113055,11 @@
+ 			}
+ 			boot = append(boot, p...)
+ 		}
+-		var sums []byte
+-		for _, col := range given.sums {
+-			for _, x := range col {
+-				sums = append(sums, x[:]...)
+-			}
++		sums := recallTableBytes(given.sums)
++		if e := recallTableCheck(sums, g, ""); e != nil {
++			return st, e
+ 		}
++		job.SliceTableSHA = recallTableSHA(sums)
+ 		js, _ := json.MarshalIndent(given.info, "", " ")
+ 		for name, data := range map[string][]byte{"bootstrap.bin": boot, "slices.bin": sums, "medium.json": append(js, '\n')} {
+ 			if err := writeFileSync(filepath.Join(dir, name), data); err != nil {
+@@ -159434,7 +159455,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6f6abb1f0ab68a144cc765c7262be38fc74150a0730481866b31ff745b5352cf"
++const rgProducerSource = "98916037b52ccc2f6788b36e6d8ea060d737799d3cb6fb02b3634227cd75b76e"
+ 
+ // END rgProducerSource
+ 
+@@ -342344,3 +342365,98 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// Recall slice-table binding detects accidental local table damage before a
++// check invalidates any staged marks. It is not a signature or a substitute
++// for the original media's independently verified column digests.
++func recallTableSHA(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
++func recallTableBytes(sums [][][32]byte) []byte {
++	var b []byte
++	for _, col := range sums {
++		for _, x := range col {
++			b = append(b, x[:]...)
++		}
++	}
++	return b
++}
++func recallTableLen(g protGeom) int64 {
++	var n int64
++	for j := range g.k + g.m {
++		n += int64(g.slices(j)) * 32
++	}
++	return n
++}
++func recallTableCheck(b []byte, g protGeom, want string) error {
++	if int64(len(b)) != recallTableLen(g) {
++		return fmt.Errorf("archive: recall slices.bin has wrong length")
++	}
++	if want != "" && recallTableSHA(b) != want {
++		return fmt.Errorf("archive: recall slices.bin differs from the job checksum")
++	}
++	return nil
++}
++
++// recallPrepareExistingTable validates the local table before a new stage
++// can change anything. A real medium whose digest directory has been proven
++// can upgrade a legacy job; a bound job can have its table restored only
++// from an identical verified source. No unknown digest table is silently used.
++func recallPrepareExistingTable(dir string, job *RecallJob, info MediumInfo, g protGeom, given *mediaSet) error {
++	if !g.valid() || g.slice != info.Slice || job.Set != info.Set || job.Archive != info.Archive || len(job.Need) != g.k+g.m {
++		return fmt.Errorf("archive: recall job geometry differs from medium")
++	}
++	for j, l := range job.Need {
++		for _, x := range l {
++			if x < 0 || x >= g.slices(j) {
++				return fmt.Errorf("archive: invalid recall slice")
++			}
++		}
++	}
++	for _, j := range job.Lost {
++		if j < 0 || j >= g.k+g.m {
++			return fmt.Errorf("archive: invalid lost medium")
++		}
++	}
++	var local MediumInfo
++	raw, e := os.ReadFile(filepath.Join(dir, "medium.json"))
++	if e != nil {
++		return e
++	}
++	if json.Unmarshal(raw, &local) != nil || local.Format != mediumFormat || local.Version != mediumVersion || local.Set != info.Set || local.Archive != info.Archive || local.ArchiveBytes != info.ArchiveBytes || local.DataMedia != info.DataMedia || local.Media != info.Media || local.Slice != info.Slice || local.BootstrapSHA != info.BootstrapSHA {
++		return fmt.Errorf("archive: recall medium.json differs from source")
++	}
++	path := filepath.Join(dir, "slices.bin")
++	b, e := os.ReadFile(path)
++	if e != nil && !errors.Is(e, fs.ErrNotExist) {
++		return e
++	}
++	if e == nil {
++		e = recallTableCheck(b, g, job.SliceTableSHA)
++	}
++	if given == nil {
++		return e
++	}
++	want := recallTableBytes(given.sums)
++	if check := recallTableCheck(want, g, job.SliceTableSHA); check != nil {
++		return check
++	}
++	// A legacy recall source by itself lacks provable table origin; require
++	// agreement instead of rewriting a differing local table from it.
++	if job.SliceTableSHA == "" && given.cols == nil {
++		if e != nil {
++			return e
++		}
++		if !bytes.Equal(b, want) {
++			return fmt.Errorf("archive: unbound recall slice tables disagree")
++		}
++		return nil
++	}
++	if e != nil || !bytes.Equal(b, want) {
++		if e := writeFileSync(path, want); e != nil {
++			return e
++		}
++	}
++	if job.SliceTableSHA == "" {
++		job.SliceTableSHA = recallTableSHA(want)
++	}
++	return nil
++}

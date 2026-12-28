@@ -1,0 +1,51 @@
+{
+  "producer": "ClickHouse 26.12.1.1 via chdb-core 26.12.0",
+  "wheel_sha": "018fd6d957fa9c3d70f1aa93cad9c0aa944a38187eb57a7273b6c6d0a8539e4d",
+  "receipts": [
+    {
+      "mode": "inline",
+      "source_sha": "c6d8bca560735efcd4fdca1b7cf3d86ff0a6b0c5861290dba27707251d5b9292",
+      "file": "inline-file.parquet",
+      "wire_bytes": 9907042,
+      "wire_sha": "67e27439f1597629ba23967ddcfcd93141c23400207ace6e0c55c0a116a3d2a3",
+      "row_groups": 4,
+      "rows": 474,
+      "inline_bytes": 9818548,
+      "locator_bytes": 0,
+      "file_annotation": 19,
+      "body_prefix_bytes": 9886568,
+      "independent_physical_exact": true,
+      "producer_read_exact": true
+    },
+    {
+      "mode": "locator",
+      "source_sha": "fc705fd7ea7097332c149bf768ffa5092f39c7760cdb8e59642f1d92764da501",
+      "file": "locator-file.parquet",
+      "wire_bytes": 31149,
+      "wire_sha": "d7265af94e0fa6578c9cf7c0cf4e4b63ef96507bad67662641ef41760bd2cb00",
+      "row_groups": 4,
+      "rows": 474,
+      "inline_bytes": 0,
+      "locator_bytes": 9818548,
+      "file_annotation": 19,
+      "body_prefix_bytes": 26922,
+      "independent_physical_exact": true,
+      "producer_read_exact": true
+    },
+    {
+      "mode": "hybrid",
+      "source_sha": "ecd9c498538965de554bfb38ead4f535a5f58f9006b47dfc9fed0b98eda050a7",
+      "file": "hybrid-file.parquet",
+      "wire_bytes": 66483,
+      "wire_sha": "0ce446f14c7b0e6e475394fce27a4fa6db1da07d4fb36763eede49d84d6257f5",
+      "row_groups": 3,
+      "rows": 474,
+      "inline_bytes": 45663,
+      "locator_bytes": 9818548,
+      "file_annotation": 19,
+      "body_prefix_bytes": 63002,
+      "independent_physical_exact": true,
+      "producer_read_exact": true
+    }
+  ]
+}
