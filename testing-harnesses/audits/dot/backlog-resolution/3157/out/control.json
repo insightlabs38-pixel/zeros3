@@ -1,0 +1,106 @@
+{
+  "pyarrow": "25.0.1",
+  "rows": 9032,
+  "groups": 5,
+  "columns": [
+    "float_plain",
+    "double_plain",
+    "float_alp_1024",
+    "double_alp_1024",
+    "float_alp_4096",
+    "double_alp_4096",
+    "float_alp_32",
+    "double_alp_32"
+  ],
+  "plain": [
+    {
+      "float_plain": {
+        "rows": 6144,
+        "nonnull": 6144,
+        "sha": "dcd4034a98a9fee473a4ae5f17b7f03369e8edc21458e28f3d321a4d074d1a1b",
+        "nulls": []
+      },
+      "double_plain": {
+        "rows": 6144,
+        "nonnull": 6144,
+        "sha": "eb28600e8c738e565aa272316ff0fc15e90a92471fb5ca5f13cd15ffbb0f83b3",
+        "nulls": []
+      }
+    },
+    {
+      "float_plain": {
+        "rows": 1024,
+        "nonnull": 1024,
+        "sha": "76f8111c03a30ab986271b848a87b4cf4328b961caa72410c38a26bc4c6a282e",
+        "nulls": []
+      },
+      "double_plain": {
+        "rows": 1024,
+        "nonnull": 1024,
+        "sha": "2679448671396277fa27e1bc5cea551af21ceb06dc6e6865f21cf441d993327a",
+        "nulls": []
+      }
+    },
+    {
+      "float_plain": {
+        "rows": 1024,
+        "nonnull": 1024,
+        "sha": "5a5575f785f200bed928cd0a80c5a41e2f10f444eff48649be8c51aae335f7a5",
+        "nulls": []
+      },
+      "double_plain": {
+        "rows": 1024,
+        "nonnull": 1024,
+        "sha": "3f762990c541465d8dbbd8054faf6818f80a7fe802622e29e5a1f77aa0d8017d",
+        "nulls": []
+      }
+    },
+    {
+      "float_plain": {
+        "rows": 808,
+        "nonnull": 800,
+        "sha": "78cb356784298a241ce5ef4d0a9f4e8066ad60ff147297e2972dc26464dbe19a",
+        "nulls": [
+          8,
+          108,
+          208,
+          308,
+          408,
+          508,
+          608,
+          708
+        ]
+      },
+      "double_plain": {
+        "rows": 808,
+        "nonnull": 800,
+        "sha": "1318201db4b2886a49d232a28cc43353027284ba2419f412739a96307a19430b",
+        "nulls": [
+          8,
+          108,
+          208,
+          308,
+          408,
+          508,
+          608,
+          708
+        ]
+      }
+    },
+    {
+      "float_plain": {
+        "rows": 32,
+        "nonnull": 32,
+        "sha": "d0120b1f0689342060d7b8a7129d4fdf37db4267c6eb57d93c06dd3f6b9aba48",
+        "nulls": []
+      },
+      "double_plain": {
+        "rows": 32,
+        "nonnull": 32,
+        "sha": "58f5298ec4d159d46eac382bd59c92134ec4fd570b021ca8d9dd993a424b5457",
+        "nulls": []
+      }
+    }
+  ],
+  "alp_read": "OSError: Unknown encoding type."
+}

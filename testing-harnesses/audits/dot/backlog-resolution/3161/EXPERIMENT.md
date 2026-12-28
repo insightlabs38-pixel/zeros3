@@ -1,0 +1,1 @@
+Corrected standalone Go normative ALP reference3160 initial syntax failure (else newline only), exact decoder/fixture/test otherwise unchanged. Preserve first compile receipt. All actual official thirty pages and596 vector SHA anticipated; do not claim until actual result, no native code yet.

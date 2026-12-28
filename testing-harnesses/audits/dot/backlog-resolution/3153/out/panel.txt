@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeGeoParquetFooter3121
+    large_holdout_test.go:70: actual geography CRS="" algorithm=0 present=false no stats
+    large_holdout_test.go:96: actual native Parquet GEOMETRY rowgroup stats=64, legacy/geography fallback exact
+    large_holdout_test.go:97: actual 8 geospatial dimensions and empty/null groups, exact optional masks and types
+--- PASS: TestBacklogNativeGeoParquetFooter3121 (0.00s)
+=== RUN   TestBacklogNativeFileTreeGeoParquet3124
+    regression_test.go:126: actual native pinned Parquet geospatial rowgroups=72, exact footer/source
+--- PASS: TestBacklogNativeFileTreeGeoParquet3124 (0.19s)
+PASS
