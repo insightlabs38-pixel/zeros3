@@ -1,0 +1,11 @@
+=== RUN   TestBacklogFailedSharedTarget2667
+=== RUN   TestBacklogFailedSharedTarget2667/false
+    regression_test.go:112: actual failed native target: missed candidates=3 gap=1 empty persisted verdicts=0 writes=4
+    regression_test.go:135: actual healthy cache-disabled options=3 warm options=3 hits=0 equal=true
+=== RUN   TestBacklogFailedSharedTarget2667/true
+    regression_test.go:112: actual failed native target: missed candidates=3 gap=1 empty persisted verdicts=0 writes=0
+    regression_test.go:135: actual healthy cache-disabled options=3 warm options=3 hits=1 equal=true
+--- PASS: TestBacklogFailedSharedTarget2667 (0.34s)
+    --- PASS: TestBacklogFailedSharedTarget2667/false (0.27s)
+    --- PASS: TestBacklogFailedSharedTarget2667/true (0.06s)
+PASS
