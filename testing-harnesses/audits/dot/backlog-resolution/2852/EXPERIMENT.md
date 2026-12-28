@@ -1,0 +1,2 @@
+# Exact paired qualification of query-admission refinement
+Same 2848 paired predecessor reference, now on exact 2851 source after independent qualification. Baseline method remains 2844, identical fixtures and alternating arms, four passes, three repeats. Check whether first-sighting gate and small-selection ordinary path remove the cold regression while preserving verified warm advantage. No production changes or additional acceptance slot.
