@@ -1,0 +1,60 @@
+[
+  {
+    "file": "split-v1.1.0.parquet",
+    "mapping": {
+      "name": "country",
+      "geometry": "geom",
+      "bbox": "extent"
+    },
+    "geo_primary": "geom",
+    "schema_sha": "94eab4440ff76b96acc2769a697a2d7c2101992b416c87f91410e0723a557ff0",
+    "original_types_and_field_metadata_exact": true
+  },
+  {
+    "file": "split-v2.0.0.parquet",
+    "mapping": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "geo_primary": "geom",
+    "schema_sha": "99c55498d974fe28cd1c8aaf602ccdeaa41009eb3b1cbdc2dc620bdd112d953d",
+    "original_types_and_field_metadata_exact": true
+  },
+  {
+    "file": "positive.parquet",
+    "mapping": {
+      "iata": "airport_code",
+      "state": "region_code"
+    },
+    "pandas_index_names": [
+      "station-id"
+    ],
+    "schema_sha": "065f8b5389a9cc2838e688fdd6e6f46d6916f4f0ae07820139abfad56044e234",
+    "original_types_and_field_metadata_exact": true
+  },
+  {
+    "file": "physical-range.parquet",
+    "mapping": {
+      "iata": "airport_code",
+      "station-id": "ordinal"
+    },
+    "pandas_index_names": [
+      "station-id"
+    ],
+    "schema_sha": "d105db0c09ca2fd84c7ff29bb31213aacccc2d844cc3847aee4b2dadd7b15ef3",
+    "original_types_and_field_metadata_exact": true
+  },
+  {
+    "file": "collision.parquet",
+    "mapping": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "pandas_index_names": [
+      "station-id"
+    ],
+    "schema_sha": "ad9ff7b07bf72025540a38fe23bad75a369d6365ae04fda5bc6839e348ec5bf9",
+    "original_types_and_field_metadata_exact": true
+  }
+]

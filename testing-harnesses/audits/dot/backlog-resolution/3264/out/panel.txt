@@ -1,0 +1,7 @@
+=== RUN   TestBacklogIncumbentParquetLegacyBloom3264
+    regression_test.go:94: actual incumbent data_index_bloom_encoding_stats.parquet projected=1 bytes=1646 source groups=[0]
+    regression_test.go:94: actual incumbent data_index_bloom_encoding_with_length.parquet projected=1 bytes=2834 source groups=[0]
+    regression_test.go:94: actual incumbent airport-zstd.parquet projected=2 bytes=118822 source groups=[0 2]
+    regression_test.go:94: actual incumbent airport-gzip.parquet projected=2 bytes=78450 source groups=[1 3]
+--- PASS: TestBacklogIncumbentParquetLegacyBloom3264 (0.00s)
+PASS
