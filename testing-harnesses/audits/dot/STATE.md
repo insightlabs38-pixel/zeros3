@@ -5562,3 +5562,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 03:26 UTC: 682b44c9 verified28 paths refs2614/15 and native drafts2616/18/ref2617. Native2616 all0 finala93815bd #582 pending verification. 2617 actual cross-process reference active compile, 2618 native cold-list candidate and2619 no-new-format literal isolation reference queued. No cumulative.
 
 2026-12-28 03:28 UTC: 5ce718b5 verified24 paths #582, count582; user/Activity update03:28. 2617 actual cross-process reference0 (owner generation changed, shared did not). Native2618 normal0/producer0, actual mixed eight snapshots plus four error controls exact; race build active. 2619 physical native literal frame reference and2620 exclusive-owner-only absence reference queued. No cumulative.
+
+2026-12-28 03:32 UTC: 99dca8a2 verified12 paths ref2617 and2620 draft after transient connector error; count582. Native2618 all0 final1cf2e988 #583 pending publication. 2619 reference active; 2620/2621 queued. Cross-process generation result preserved, no broad negative cache. No cumulative.

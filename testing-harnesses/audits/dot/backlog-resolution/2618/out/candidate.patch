@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100437,6 +100437,7 @@
+ 	keep func(id string) bool
+ 	kept *int
+ 	cats bool // DF182: a catalog is answered from its root, for full too; its nodes are checked where the volumes' roots are
++	summaryOnly bool // complete native catalog validation without descriptor materialization, only for the summary list
+ }
+ 
+ func (s *Store) scanSnapshotCatalogOpts(o snapScanOpts) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
+@@ -100477,7 +100478,7 @@
+ 				continue
+ 			}
+ 		}
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntryAs(id, filepath.Join(dir, name), full == nil || full(id), o.cats, notePage, checked, slot, &scratch)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntryAs(id, filepath.Join(dir, name), full == nil || full(id), o.cats, notePage, checked, slot, &scratch, o.summaryOnly)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -100503,7 +100504,7 @@
+ }
+ 
+ // readSnapshotCatalogEntryAs answers a catalog from its root alone when cats is set.
+-func (s *Store) readSnapshotCatalogEntryAs(id, path string, full, cats bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++func (s *Store) readSnapshotCatalogEntryAs(id, path string, full, cats bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte, summaryOnly ...bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	stamp := fileStampOf(path)
+ 	if m := s.snapMemoGet(id); m != nil && (!full || cats && m.cat != nil) {
+@@ -100526,6 +100527,28 @@
+ 	if err != nil {
+ 		return e, "", err, nil
+ 	}
++	if !full && !cats && len(summaryOnly) != 0 && summaryOnly[0] && isSnapCatalog(data) {
++		// The ordinary list is not a root-only show. Walk and validate the
++		// exact native descriptor tree as snapDescriptor does, but the caller
++		// only needs the verified catalog's summary, not portable row strings.
++		fireTestHook(hookSnapshotCatalogDecode)
++		c, err := s.snapCatalogOf("", data)
++		if err == nil {
++			err = s.snapRows(c, func(string, *snapRow) error { return nil })
++			if err != nil && !errors.Is(err, errSnapshotCorrupt) {
++				err = fmt.Errorf("%w: %w", errSnapshotCorrupt, err)
++			}
++		}
++		if err != nil {
++			return e, err.Error(), nil, err
++		}
++		if c.id != id {
++			return e, "descriptor's snapshot_id does not match its own file name", nil, errSnapshotCorrupt
++		}
++		m := &snapshotMemo{frame: c.commit, fp: c.commit, summary: c.summary(), cat: c}
++		s.snapMemoPut(id, m)
++		return snapshotCatalogEntry{id: id, memo: s.snapMemoStamp(id, m, stamp)}, "", nil, nil
++	}
+ 	if cats && isSnapCatalog(data) {
+ 		c, err := s.snapCatalogOf(id, data)
+ 		if err != nil {
+@@ -100907,7 +100930,7 @@
+ func (s *Store) listSnapshotSummaries() ([]snapshotSummary, error) {
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+-	valid, issues := s.scanSnapshotCatalogWithPageReuse(func(string) bool { return false }, nil, true)
++	valid, issues := s.scanSnapshotCatalogOpts(snapScanOpts{full: func(string) bool { return false }, reuse: true, summaryOnly: true})
+ 	if len(issues) > 0 {
+ 		iss := issues[0]
+ 		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
+@@ -159262,7 +159285,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "6fb343d58003338917d16aede957ca562dca99e780c516d3ffca93484b91b435"
+ 
+ // END rgProducerSource
+ 
