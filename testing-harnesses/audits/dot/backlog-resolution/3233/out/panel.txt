@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeArrowIPCCompose3225
+    large_holdout_test.go:142: actual native IPC set=0 eof=0 rows=1800 bytes=61328 metadata=9768 dictionaries=24 deltas=12 reused=60952 copied=368
+    large_holdout_test.go:142: actual native IPC set=1 eof=0 rows=135040 bytes=2856568 metadata=107696 dictionaries=100 deltas=84 reused=2849072 copied=7488
+    large_holdout_test.go:142: actual native IPC set=1 eof=1 rows=135040 bytes=2856568 metadata=107688 dictionaries=100 deltas=84 reused=2856192 copied=368
+--- PASS: TestBacklogNativeArrowIPCCompose3225 (0.13s)
+=== RUN   TestBacklogNativeArrowIPCSelection3233
+    regression_test.go:117: actual sparse IPC cases=34 rows=66450 bytes=2453616 reused=1182568 copied=1270776, coalesced adjacent spans
+--- PASS: TestBacklogNativeArrowIPCSelection3233 (1.78s)
+PASS

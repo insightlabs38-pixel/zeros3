@@ -1,0 +1,1 @@
+Actual Arrow Parquet primitive/nested source from pinned public airport numerical/category input, controlled nulls and list values, Zstd/Gzip V2 dictionaries, CRC and actual column+offset indexes. Independent external full exact table read with checksum verification and index presence counts. No native projection claim. Source facts not redistributed raw.

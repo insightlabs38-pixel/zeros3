@@ -1,0 +1,1 @@
+Corrected same independent rowgroup projection3245 Compact-Thrift signed zigzag inverse parentheses for negative CRC32 fields (Python negative floor division was off by one). Preserve original actual page checksum failure. No source or projection algorithm change, same exact actual checksum/read/index requirements.

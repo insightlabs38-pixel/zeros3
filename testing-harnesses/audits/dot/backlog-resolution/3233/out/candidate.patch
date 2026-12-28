@@ -1,0 +1,191 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0cc388d01e7e0385242b5a7ef2aaa277b1ff5cafc6e7ac838ecab02cfa820a92"
++const rgProducerSource = "3326ce5a325032ceca36cfd1ed6f8668674c2243f8286c5e391b0c617b499331"
+ 
+ // END rgProducerSource
+ 
+@@ -344591,6 +344591,10 @@
+ 	return rows, nil
+ }
+ func ipcPlanSourceNative(r io.ReaderAt, size int64, l ipcLimitsNative) (ipcPlanNative, error) {
++ return ipcWalkSourceNative(r,size,l,nil)
++}
++
++func ipcWalkSourceNative(r io.ReaderAt,size int64,l ipcLimitsNative,visit func(ipcFrameNative,int,int64,bool)error)(ipcPlanNative,error){
+ 	var out ipcPlanNative
+ 	fail := func(e error) (ipcPlanNative, error) { return ipcPlanNative{}, e }
+ 	if size <= 0 || size > l.bytes || l.meta <= 0 || l.messages <= 0 || l.fields <= 0 || l.rows < 0 || l.dict < 0 {
+@@ -344610,6 +344614,7 @@
+ 	out.messages = 1
+ 	at := f.end
+ 	state := map[int64]int64{}
++ recordIndex:=0
+ 	for at < size {
+ 		g, e := ipcFrameAtNative(r, size, at, &left)
+ 		if e != nil {
+@@ -344627,6 +344632,7 @@
+ 			return fail(fmt.Errorf("IPC message budget"))
+ 		}
+ 		out.messages++
++ var rowThis int64;var delta bool
+ 		switch g.kind {
+ 		case 2:
+ 			id, e := g.fb.scalar64(g.header, 0)
+@@ -344646,6 +344652,7 @@
+ 				return fail(e)
+ 			}
+ 			if d == 1 {
++ delta=true
+ 				old, ok := state[id]
+ 				if !ok || n > l.dict-old {
+ 					return fail(fmt.Errorf("IPC delta without source base/budget"))
+@@ -344667,10 +344674,12 @@
+ 				return fail(fmt.Errorf("IPC record rows/budget"))
+ 			}
+ 			out.rows += n
++ rowThis=n
+ 		default:
+ 			return fail(fmt.Errorf("IPC schema change/unsupported message"))
+ 		}
+-		at = g.end
++		if visit!=nil{if e:=visit(g,recordIndex,rowThis,delta);e!=nil{return fail(e)}};if g.kind==3{recordIndex++}
++ at = g.end
+ 		out.bodyEnd = at
+ 	}
+ 	if out.bodyEnd == 0 {
+@@ -344818,3 +344827,130 @@
+ 	out.Destination = res
+ 	return out, nil
+ }
++
++
++// ArrowIPCRecordSelectionReceipt describes a source-order sparse record
++// selection. All dictionary messages before and between selected records
++// are retained (including replacements/deltas), avoiding unsafe assumptions
++// about nested dictionary dependencies. Record bodies remain unchanged.
++type ArrowIPCRecordSelectionReceipt struct {
++	Destination                                       ComposeResult
++	Source                                            ArrowIPCStreamSourceReceipt
++	SchemaSHA                                         [32]byte
++	SelectedBatches                                   []int
++	SelectedRows, Bytes, MetadataBytes                int64
++	SelectedDictionaryMessages, SelectedDeltaMessages int
++}
++
++// FileTreeSelectArrowIPCRecordBatches selects distinct increasing record
++// batch ordinals from one pinned IPC stream. The complete source metadata
++// is validated, the original schema and necessary conservative dictionary
++// history are retained, and only requested record bodies are composed.
++// MaxRows bounds selected declared rows; source record count is bounded
++// by metadata/message budgets. Empty selection emits schema and EOS.
++func (s *Store) FileTreeSelectArrowIPCRecordBatches(ctx context.Context, to ComposeInto, src ArrowIPCStreamSource, selected []int, l ArrowIPCStreamComposeLimits) (ArrowIPCRecordSelectionReceipt, error) {
++	var out ArrowIPCRecordSelectionReceipt
++	fail := func(e error) (ArrowIPCRecordSelectionReceipt, error) { return ArrowIPCRecordSelectionReceipt{}, e }
++	if to.Tree == "" || to.Path == "" || to.Volume != "" || to.Offset != 0 || src.Tree == "" || src.Path == "" || l.MaxSources < 1 || l.MaxSourceBytes <= 0 || l.MaxResultBytes <= 0 || l.MaxMetadataBytes <= 0 || l.MaxRows < 0 || l.MaxDictionaryValues < 0 || l.MaxMessages <= 0 || l.MaxSchemaFields <= 0 || len(selected) > l.MaxMessages {
++		return fail(fmt.Errorf("invalid IPC selection/budget"))
++	}
++	last := -1
++	for _, j := range selected {
++		if j < 0 || j <= last {
++			return fail(fmt.Errorf("IPC selected batch ordinals must increase"))
++		}
++		last = j
++	}
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	r, e := s.FileTreeOpenReader(src.Tree, src.Generation)
++	if e != nil {
++		return fail(e)
++	}
++	defer r.Close()
++	root := r.root.Commitment()
++	encoded := fmt.Sprintf("%x", root)
++	if src.Commitment != "" && src.Commitment != encoded {
++		return fail(fmt.Errorf("IPC source commitment mismatch"))
++	}
++	f, e := r.Open(src.Path)
++	if e != nil {
++		return fail(e)
++	}
++	var ranges []ComposeRange
++	k := 0
++	next := 0
++	appendFrame := func(g ipcFrameNative, rn int, rows int64, delta bool) error {
++		if g.kind == 2 {
++			if rn > last {
++				return nil
++			}
++		} else if g.kind == 3 {
++			if next >= len(selected) || selected[next] != rn {
++				return nil
++			}
++			if rows > l.MaxRows-out.SelectedRows {
++				return fmt.Errorf("IPC selected row budget")
++			}
++			out.SelectedRows += rows
++			next++
++		} else {
++			return fmt.Errorf("IPC selection message")
++		}
++		n := g.end - g.start
++		if n < 0 || n > l.MaxResultBytes-out.Bytes {
++			return fmt.Errorf("IPC selection result budget")
++		}
++		out.Bytes += n
++		if len(ranges) > 0 && ranges[len(ranges)-1].Offset+*ranges[len(ranges)-1].Length == g.start {
++			*ranges[len(ranges)-1].Length += n
++		} else {
++			ranges = append(ranges, ComposeRange{Source: &k, Offset: g.start, Length: &n})
++		}
++		if g.kind == 2 {
++			out.SelectedDictionaryMessages++
++			if delta {
++				out.SelectedDeltaMessages++
++			}
++		}
++		return nil
++	}
++	lim := ipcLimitsNative{meta: l.MaxMetadataBytes, bytes: l.MaxSourceBytes, rows: math.MaxInt64, dict: l.MaxDictionaryValues, messages: l.MaxMessages, fields: l.MaxSchemaFields}
++	p, e := ipcWalkSourceNative(ipcStreamContextReader{ctx, f}, f.Info.Size, lim, appendFrame)
++	if e != nil {
++		return fail(e)
++	}
++	if next != len(selected) {
++		return fail(fmt.Errorf("IPC selected batch ordinal absent"))
++	}
++	n := p.schemaEnd
++	if n > l.MaxResultBytes-out.Bytes {
++		return fail(fmt.Errorf("IPC schema/result budget"))
++	}
++	out.Bytes += n
++	if len(ranges) > 0 && ranges[0].Offset == n {
++		ranges[0].Offset = 0
++		*ranges[0].Length += n
++	} else {
++		ranges = append([]ComposeRange{{Source: &k, Length: &n}}, ranges...)
++	}
++	if 8 > l.MaxResultBytes-out.Bytes {
++		return fail(fmt.Errorf("IPC EOS/result budget"))
++	}
++	out.Bytes += 8
++	ranges = append(ranges, ComposeRange{Data: []byte{255, 255, 255, 255, 0, 0, 0, 0}})
++	if e = ctx.Err(); e != nil {
++		return fail(e)
++	}
++	result, e := s.Compose(ctx, ComposeRequest{Version: 3, Sources: []ComposeSource{{Tree: r.root.Tree, Generation: r.root.Gen, Commitment: encoded, Path: src.Path}}, Ranges: ranges, Size: &out.Bytes, Into: &to})
++	if e != nil {
++		return fail(e)
++	}
++	out.Destination = result
++	out.Source = ArrowIPCStreamSourceReceipt{Tree: r.root.Tree, Path: src.Path, Generation: r.root.Gen, Commitment: root, Bytes: f.Info.Size, MetadataBytes: p.meta, DeclaredRows: p.rows, Messages: p.messages, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, ExplicitEOS: p.bodyEnd < f.Info.Size}
++	out.SchemaSHA = sha256.Sum256(p.schema)
++	out.SelectedBatches = slices.Clone(selected)
++	out.MetadataBytes = p.meta
++	return out, nil
++}
