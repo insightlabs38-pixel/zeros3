@@ -5700,3 +5700,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 07:40 UTC: 6a5384fe verified8 paths count603. Original DF146–150 reconciliation2753 incl DF146/147 README actual source. Native2742 race full plan exact4 roots/8 options and expected planned bytes; actual apply still running. Active queue remains 2743/2745/2748/2750/2751. No cumulative.
 
 2026-12-28 07:41 UTC: 2742 all focused native normal/race/producer/replay0 accepted #604 pending verified publication. Actual original scope and disabled controls unchanged, bounded13,608/16,384B metadata work, 4 roots/8 options, one exact native publication. No cumulative. Queue2743/2745/2748/2750/2751 pending.
+
+2026-12-28 07:42 UTC: 4d49c52f verified22 paths, count604. Genuine user/activity update07:42. Exact DF235 source unchanged at last check. 2754 original DF151–155 reconciliation prepared. Native serial queue now on2743 test-only tree build; 2745/2748/2750/2751 pending. No cumulative.
+
+2026-12-28 07:45 UTC: 2743 actual integrated tree reference0 but no acceptance (real end-to-end native Store slower and mixed allocations), coarser256-prefix test-only2755 queued with exact generated reference SHA. 2745 actual graph/full native proof0 but caught invalid plan comparator due incumbent Apply=true; no measured economics claim, corrected identical-baseline dry arms2756 queued. 2751 integration boundaries and original DF151–155 reconciliation2754 preserved. Latest recovery queue0745, prior verified4d49c52f count604. No cumulative.

@@ -1,0 +1,2 @@
+# Corrected actual reordered planner versus identical baseline
+2745 exact graph and native proof reference passed, but the default policy Apply=true accidentally made the first arm mutate native state. No comparative economics inferred. Corrected explicit p.Apply=false for both nominal arms, assert no Applied/Written and identical Current.Bytes; only then run one true candidate apply and exact current/active proof. Same exact generated test-only source 2745, same pinned real reordered checkpoint and unrelated controls, all existing planner logic and no production changes.

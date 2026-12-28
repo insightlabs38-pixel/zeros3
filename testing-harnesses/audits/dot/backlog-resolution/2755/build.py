@@ -1,0 +1,17 @@
+from pathlib import Path
+import sys,subprocess
+s=Path(sys.argv[1]).read_text()
+a=s.index('type locProtoLeaf2743 struct');b=s.index('func (ix *locIndex) protoRows2743',a)
+new=r'''
+type locProtoLeaf2743 struct {rows []locRec; p int}
+type locProtoHigh2743 struct {child [16]*locProtoLeaf2743; n,p int}
+type locProto2743 struct {child [16]*locProtoHigh2743; n,p int}
+func (t *locProto2743) rows(yield func(*locRec)bool){for _,a:=range t.child{if a==nil{continue};for _,p:=range a.child{if p==nil{continue};for i:=range p.rows{if !yield(&p.rows[i]){return}}}}}
+func (t *locProto2743) matches(sum *[32]byte)[]locRec{a:=t.child[sum[0]>>4];if a==nil{return nil};p:=a.child[sum[0]&15];if p==nil{return nil};i:=sort.Search(len(p.rows),func(i int)bool{return bytes.Compare(p.rows[i].sum[:],sum[:])>=0});if i==len(p.rows)||p.rows[i].sum!=*sum{return nil};j:=i+1;for j<len(p.rows)&&p.rows[j].sum==*sum{j++};return p.rows[i:j]}
+func (ix *locIndex) protoFlat2743()*locIndex{if ix.proto==nil{return ix};out:=&locIndex{recs:make([]locRec,0,ix.proto.p),dups:make([]locRec,0,ix.proto.n-ix.proto.p)};ix.proto.rows(func(r *locRec)bool{if n:=len(out.recs);n>0&&out.recs[n-1].sum==r.sum{out.dups=append(out.dups,*r)}else{out.recs=append(out.recs,*r)};return true});return finishLocIndex(out,false)}
+func locProtoFrom2743(ix *locIndex)(*locProto2743,int){if ix.proto!=nil{return ix.proto,0};t:=new(locProto2743);i,j:=0,0;add:=func(r locRec){a,b:=r.sum[0]>>4,r.sum[0]&15;if t.child[a]==nil{t.child[a]=new(locProtoHigh2743)};x:=t.child[a];if x.child[b]==nil{x.child[b]=new(locProtoLeaf2743)};p:=x.child[b];if n:=len(p.rows);n==0||p.rows[n-1].sum!=r.sum{p.p++;x.p++;t.p++};p.rows=append(p.rows,r);x.n++;t.n++};for i<len(ix.recs)&&j<len(ix.dups){if cmpLocRec(&ix.recs[i],&ix.dups[j])<=0{add(ix.recs[i]);i++}else{add(ix.dups[j]);j++}};for;i<len(ix.recs);i++{add(ix.recs[i])};for;j<len(ix.dups);j++{add(ix.dups[j])};return t,t.n}
+func mergeProtoLeaf2743(a,b *locProtoLeaf2743,clash func(*locRec,*locRec))(*locProtoLeaf2743,int){if a==nil{return b,0};if b==nil{return a,0};p:=&locProtoLeaf2743{rows:make([]locRec,0,len(a.rows)+len(b.rows))};var primary locRec;live:=false;emit:=func(r locRec){if live&&primary.sum==r.sum{if primary.logical()!=r.logical(){clash(&primary,&r);return}}else{primary=r;live=true;p.p++};p.rows=append(p.rows,r)};i,j:=0,0;for i<len(a.rows)&&j<len(b.rows){if cmpLocRec(&a.rows[i],&b.rows[j])<=0{emit(a.rows[i]);i++}else{emit(b.rows[j]);j++}};for;i<len(a.rows);i++{emit(a.rows[i])};for;j<len(b.rows);j++{emit(b.rows[j])};return p,len(p.rows)}
+func mergeProtoHigh2743(a,b *locProtoHigh2743,clash func(*locRec,*locRec))(*locProtoHigh2743,int){if a==nil{return b,0};if b==nil{return a,0};t:=new(locProtoHigh2743);copied:=0;for i:=range t.child{p,n:=mergeProtoLeaf2743(a.child[i],b.child[i],clash);t.child[i]=p;copied+=n;if p!=nil{t.n+=len(p.rows);t.p+=p.p}};return t,copied}
+func mergeProto2743(a,b *locIndex,clash func(*locRec,*locRec))(*locIndex,int){x,ac:=locProtoFrom2743(a);y,bc:=locProtoFrom2743(b);t:=new(locProto2743);copied:=ac+bc;for i:=range t.child{p,n:=mergeProtoHigh2743(x.child[i],y.child[i],clash);t.child[i]=p;copied+=n;if p!=nil{t.n+=p.n;t.p+=p.p}};return &locIndex{proto:t},copied}
+'''
+s=s[:a]+new+s[b:];out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True);p=out/'zeros3.go';p.write_text(s);subprocess.run(['/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/gofmt','-w',str(p)],check=True)

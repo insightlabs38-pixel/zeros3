@@ -1,0 +1,8 @@
+=== RUN   TestBacklogReorderedPlanner2745
+    regression_test.go:73: actual reordered graph enabled=false near=0
+    regression_test.go:83: actual full planner enabled=false live=5 options=8 current=19107272 planned=18120878 wall=2.9453596s
+    regression_test.go:73: actual reordered graph enabled=true near=3
+    regression_test.go:83: actual full planner enabled=true live=5 options=12 current=18127315 planned=18127315 wall=2.365226786s
+    regression_test.go:92: actual enabled apply transitions=0 written=0
+--- PASS: TestBacklogReorderedPlanner2745 (12.08s)
+PASS

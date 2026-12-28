@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNativeTailPrototype2743
+    regression_test.go:96: actual physical rows batch=1 rep=0 arm=0 publication=211.257108ms alloc=58192280 copied=703229 tree merges=0
+    regression_test.go:96: actual physical rows batch=1 rep=0 arm=1 publication=86.946216ms alloc=58825144 copied=663391 tree merges=48
+    regression_test.go:159: actual batch=1 rep=0 arm=0 mixed batched lookup=6.371885ms hits=7168
+    regression_test.go:159: actual batch=1 rep=0 arm=1 mixed batched lookup=13.712997ms hits=7168
+    regression_test.go:96: actual physical rows batch=1 rep=1 arm=1 publication=113.737077ms alloc=58825192 copied=663391 tree merges=48
+    regression_test.go:96: actual physical rows batch=1 rep=1 arm=0 publication=111.787026ms alloc=58192264 copied=703229 tree merges=0
+    regression_test.go:159: actual batch=1 rep=1 arm=1 mixed batched lookup=6.087867ms hits=7168
+    regression_test.go:159: actual batch=1 rep=1 arm=0 mixed batched lookup=4.632689ms hits=7168
+    regression_test.go:96: actual physical rows batch=1 rep=2 arm=0 publication=62.009535ms alloc=58192280 copied=703229 tree merges=0
+    regression_test.go:96: actual physical rows batch=1 rep=2 arm=1 publication=67.76526ms alloc=58825208 copied=663391 tree merges=48
+    regression_test.go:159: actual batch=1 rep=2 arm=0 mixed batched lookup=4.833342ms hits=7168
+    regression_test.go:159: actual batch=1 rep=2 arm=1 mixed batched lookup=7.396774ms hits=7168
+    regression_test.go:96: actual physical rows batch=16 rep=0 arm=0 publication=31.0841ms alloc=17874416 copied=187168 tree merges=0
+    regression_test.go:96: actual physical rows batch=16 rep=0 arm=1 publication=28.156948ms alloc=17340344 copied=145205 tree merges=53
+    regression_test.go:159: actual batch=16 rep=0 arm=0 mixed batched lookup=5.431466ms hits=7168
+    regression_test.go:159: actual batch=16 rep=0 arm=1 mixed batched lookup=5.945782ms hits=7168
+    regression_test.go:96: actual physical rows batch=16 rep=1 arm=1 publication=29.429902ms alloc=17340344 copied=145205 tree merges=53
+    regression_test.go:96: actual physical rows batch=16 rep=1 arm=0 publication=28.58289ms alloc=17874416 copied=187168 tree merges=0
+    regression_test.go:159: actual batch=16 rep=1 arm=1 mixed batched lookup=9.30692ms hits=7168
+    regression_test.go:159: actual batch=16 rep=1 arm=0 mixed batched lookup=3.300226ms hits=7168
+    regression_test.go:96: actual physical rows batch=16 rep=2 arm=0 publication=17.434148ms alloc=17874416 copied=187168 tree merges=0
+    regression_test.go:96: actual physical rows batch=16 rep=2 arm=1 publication=24.13351ms alloc=17340344 copied=145205 tree merges=53
+    regression_test.go:159: actual batch=16 rep=2 arm=0 mixed batched lookup=2.388918ms hits=7168
+    regression_test.go:159: actual batch=16 rep=2 arm=1 mixed batched lookup=4.03863ms hits=7168
+    regression_test.go:96: actual physical rows batch=64 rep=0 arm=0 publication=9.161192ms alloc=11233784 copied=124992 tree merges=0
+    regression_test.go:96: actual physical rows batch=64 rep=0 arm=1 publication=17.789134ms alloc=12316968 copied=82850 tree merges=60
+    regression_test.go:159: actual batch=64 rep=0 arm=0 mixed batched lookup=3.708992ms hits=7168
+    regression_test.go:159: actual batch=64 rep=0 arm=1 mixed batched lookup=8.125162ms hits=7168
+    regression_test.go:96: actual physical rows batch=64 rep=1 arm=1 publication=17.050414ms alloc=12316968 copied=82850 tree merges=60
+    regression_test.go:96: actual physical rows batch=64 rep=1 arm=0 publication=11.564373ms alloc=11233784 copied=124992 tree merges=0
+    regression_test.go:159: actual batch=64 rep=1 arm=1 mixed batched lookup=6.303402ms hits=7168
+    regression_test.go:159: actual batch=64 rep=1 arm=0 mixed batched lookup=3.769313ms hits=7168
+    regression_test.go:96: actual physical rows batch=64 rep=2 arm=0 publication=10.181429ms alloc=11233784 copied=124992 tree merges=0
+    regression_test.go:96: actual physical rows batch=64 rep=2 arm=1 publication=10.920594ms alloc=12316968 copied=82850 tree merges=60
+    regression_test.go:159: actual batch=64 rep=2 arm=0 mixed batched lookup=9.281429ms hits=7168
+    regression_test.go:159: actual batch=64 rep=2 arm=1 mixed batched lookup=6.312284ms hits=7168
+--- PASS: TestBacklogNativeTailPrototype2743 (5.94s)
+=== RUN   TestBacklogNativeTailStore2743
+    regression_test.go:191: actual native Store prototype=false puts=4096 elapsed=4.049041514s tree merges=0
+    regression_test.go:191: actual native Store prototype=true puts=4096 elapsed=5.107086064s tree merges=37
+--- PASS: TestBacklogNativeTailStore2743 (9.53s)
+PASS
