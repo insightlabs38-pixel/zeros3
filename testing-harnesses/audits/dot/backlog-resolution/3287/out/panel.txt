@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeParquetBloomAdjacent3287
+    regression_test.go:193: actual data_index_bloom_encoding_stats.parquet filters=1 sparse logical read=511 full logical read=1471
+    regression_test.go:193: actual data_index_bloom_encoding_with_length.parquet filters=1 sparse logical read=632 full logical read=2616
+    regression_test.go:193: actual airport-zstd.parquet filters=28 sparse logical read=6841 full logical read=48601
+    regression_test.go:193: actual airport-gzip.parquet filters=28 sparse logical read=6841 full logical read=48601
+    regression_test.go:247: actual producer filters=58 exact probes=63468 sparse/full logical wire=14825/101289, logical block read calls before=114/2816 after=114/58
+--- PASS: TestBacklogNativeParquetBloomAdjacent3287 (0.15s)
+PASS

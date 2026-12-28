@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6607b09d1dc0e2d4498c4c5771548733c25c3cb7b430112eb629313805f98cc9"
++const rgProducerSource = "f8a34f9b5fb1b16c837f62ceb81fe2bc0e6cb37aae27d55cb7352416f4a0d0b5"
+ 
+ // END rgProducerSource
+ 
+@@ -342173,7 +342173,6 @@
+ 	return out, json.Unmarshal(b, &out)
+ }
+ 
+-
+ func parquetBloomHeader(b []byte) (int64, int, error) {
+ 	r := repTCNewReader(b, repTCLimits{})
+ 	seen := map[int16]bool{}
+@@ -342248,18 +342247,20 @@
+ 	Path                                             []string
+ 	Offset, HeaderBytes, BitsetBytes, DeclaredLength int64
+ 	HeaderSHA                                        [32]byte
+-	BlocksRead                                       int
++	BlocksRead, BlockReads                           int
+ 	Probes                                           []ParquetBloomProbe
+ }
+ type ParquetBloomReceipt struct {
+-	Source   ComposeResolved
+-	WireRead int64
+-	Columns  []ParquetBloomColumnReceipt
++	Source    ComposeResolved
++	WireRead  int64
++	ReadCalls int
++	Columns   []ParquetBloomColumnReceipt
+ }
+ type parquetBloomRead struct {
+-	ctx  context.Context
+-	in   *composeInput
+-	left int64
++	ctx   context.Context
++	in    *composeInput
++	left  int64
++	calls int
+ }
+ 
+ func (r *parquetBloomRead) ReadAt(p []byte, off int64) (int, error) {
+@@ -342273,6 +342274,7 @@
+ 		return 0, fmt.Errorf("Parquet Bloom read budget")
+ 	}
+ 	r.left -= int64(len(p))
++	r.calls++
+ 	if len(p) == 0 {
+ 		return 0, nil
+ 	}
+@@ -342372,7 +342374,7 @@
+ 	if in == nil || in.open == nil || in.size > l.MaxSourceBytes {
+ 		return fail(fmt.Errorf("Parquet Bloom source extent"))
+ 	}
+-	rd := &parquetBloomRead{ctx, in, l.MaxWireBytes}
++	rd := &parquetBloomRead{ctx: ctx, in: in, left: l.MaxWireBytes}
+ 	f, e := repPQOpen(rd, in.size, repPQLimits{MaxFooter: min(l.MaxFooterBytes, l.MaxWireBytes-12), MaxRowGroups: l.MaxRowGroups, MaxColumns: l.MaxColumns, MaxChunks: l.MaxChunks})
+ 	if e != nil {
+ 		return fail(e)
+@@ -342457,7 +342459,12 @@
+ 			return fail(fmt.Errorf("Parquet Bloom overlaps another filter"))
+ 		}
+ 		receipt := ParquetBloomColumnReceipt{RowGroup: gi, Column: ci, PhysicalType: col.Phys, TypeLength: col.TypeLen, Path: slices.Clone(col.Path), Offset: off, HeaderBytes: int64(h), BitsetBytes: n, DeclaredLength: decl, HeaderSHA: hash}
++		// Hash in caller order, then read each truly adjacent run of
++		// requested blocks once. No gap bytes or additional membership
++		// assumptions; per-read scratch is bounded to 1 MiB.
+ 		blocks := map[uint32][32]byte{}
++		var ids []uint32
++		receipt.Probes = make([]ParquetBloomProbe, 0, len(request.Values))
+ 		for _, v := range request.Values {
+ 			if e = ctx.Err(); e != nil {
+ 				return fail(e)
+@@ -342465,26 +342472,57 @@
+ 			h64 := repZSnewXXH64()
+ 			h64.write(v)
+ 			hv := h64.sum()
+-			block := uint32(((hv >> 32) * uint64(n/32)) >> 32)
+-			b, ok := blocks[block]
+-			if !ok {
+-				if e = repPQreadFull(rd, b[:], off+int64(h)+32*int64(block)); e != nil {
+-					return fail(e)
+-				}
+-				blocks[block] = b
++			id := uint32(((hv >> 32) * uint64(n/32)) >> 32)
++			if _, ok := blocks[id]; !ok {
++				blocks[id] = [32]byte{}
++				ids = append(ids, id)
++			}
++			receipt.Probes = append(receipt.Probes, ParquetBloomProbe{Hash: hv, Block: id})
++		}
++		slices.Sort(ids)
++		var scratch []byte
++		for i := 0; i < len(ids); {
++			j := i + 1
++			for j < len(ids) && j-i < (1<<20)/32 && ids[j] == ids[j-1]+1 {
++				j++
+ 			}
++			size := 32 * (j - i)
++			if int64(size) > rd.left {
++				return fail(fmt.Errorf("Parquet Bloom read budget"))
++			}
++			if cap(scratch) < size {
++				scratch = make([]byte, size)
++			} else {
++				scratch = scratch[:size]
++			}
++			if e = repPQreadFull(rd, scratch, off+int64(h)+32*int64(ids[i])); e != nil {
++				return fail(e)
++			}
++			receipt.BlockReads++
++			for k := i; k < j; k++ {
++				var b [32]byte
++				copy(b[:], scratch[32*(k-i):])
++				blocks[ids[k]] = b
++			}
++			i = j
++		}
++		for i := range receipt.Probes {
++			r := &receipt.Probes[i]
++			b := blocks[r.Block]
+ 			may := true
+-			for i, salt := range salts {
+-				if binary.LittleEndian.Uint32(b[i*4:])&(uint32(1)<<((uint32(hv)*salt)>>27)) == 0 {
++			for k, salt := range salts {
++				if binary.LittleEndian.Uint32(b[k*4:])&(uint32(1)<<((uint32(r.Hash)*salt)>>27)) == 0 {
+ 					may = false
+ 					break
+ 				}
+ 			}
+-			receipt.Probes = append(receipt.Probes, ParquetBloomProbe{hv, block, may})
++			r.ProducerMayContain = may
+ 		}
++
+ 		receipt.BlocksRead = len(blocks)
+ 		out.Columns = append(out.Columns, receipt)
+ 	}
+ 	out.WireRead = l.MaxWireBytes - rd.left
++	out.ReadCalls = rd.calls
+ 	return out, nil
+ }
