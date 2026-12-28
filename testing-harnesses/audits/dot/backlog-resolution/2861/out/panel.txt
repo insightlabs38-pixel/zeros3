@@ -1,0 +1,21 @@
+=== RUN   TestBacklogMixedPublishedRootCharge2861
+    regression_test.go:205: actual mixed native range budget=131072 mult=6 rep=0 root hits=7/120 all cache hits=28 misses=99 roots=2 reps=9 derived=0 charge=118234 held heap delta=1090144 final delta=95256 wall=36.201039ms
+    regression_test.go:205: actual mixed native range budget=131072 mult=3 rep=0 root hits=13/120 all cache hits=33 misses=100 roots=3 reps=7 derived=0 charge=113648 held heap delta=1087952 final delta=96912 wall=30.788279ms
+    regression_test.go:205: actual mixed native range budget=131072 mult=0 rep=0 root hits=13/120 all cache hits=33 misses=100 roots=3 reps=7 derived=0 charge=114488 held heap delta=1087952 final delta=96656 wall=26.56632ms
+    regression_test.go:205: actual mixed native range budget=131072 mult=3 rep=1 root hits=13/120 all cache hits=33 misses=100 roots=3 reps=7 derived=0 charge=113648 held heap delta=1087952 final delta=96912 wall=29.412192ms
+    regression_test.go:205: actual mixed native range budget=131072 mult=0 rep=1 root hits=13/120 all cache hits=33 misses=100 roots=3 reps=7 derived=0 charge=114488 held heap delta=1087952 final delta=96656 wall=35.255044ms
+    regression_test.go:205: actual mixed native range budget=131072 mult=6 rep=1 root hits=7/120 all cache hits=28 misses=99 roots=2 reps=9 derived=0 charge=118234 held heap delta=1090160 final delta=95256 wall=29.965727ms
+    regression_test.go:205: actual mixed native range budget=524288 mult=6 rep=0 root hits=21/120 all cache hits=42 misses=99 roots=9 reps=10 derived=0 charge=496228 held heap delta=1208896 final delta=223816 wall=28.480043ms
+    regression_test.go:205: actual mixed native range budget=524288 mult=3 rep=0 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=478570 held heap delta=1340360 final delta=341336 wall=19.231362ms
+    regression_test.go:205: actual mixed native range budget=524288 mult=0 rep=0 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=496848 held heap delta=1339880 final delta=340856 wall=20.492462ms
+    regression_test.go:205: actual mixed native range budget=524288 mult=3 rep=1 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=478570 held heap delta=1339880 final delta=340856 wall=18.295999ms
+    regression_test.go:205: actual mixed native range budget=524288 mult=0 rep=1 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=496848 held heap delta=1339880 final delta=340856 wall=19.236371ms
+    regression_test.go:205: actual mixed native range budget=524288 mult=6 rep=1 root hits=21/120 all cache hits=42 misses=99 roots=9 reps=10 derived=0 charge=496228 held heap delta=1209376 final delta=224296 wall=29.569274ms
+    regression_test.go:205: actual mixed native range budget=2097152 mult=6 rep=0 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=795040 held heap delta=1339880 final delta=340856 wall=23.65697ms
+    regression_test.go:205: actual mixed native range budget=2097152 mult=3 rep=0 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=478570 held heap delta=1339880 final delta=340856 wall=21.893508ms
+    regression_test.go:205: actual mixed native range budget=2097152 mult=0 rep=0 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=496848 held heap delta=1339880 final delta=340856 wall=19.859175ms
+    regression_test.go:205: actual mixed native range budget=2097152 mult=3 rep=1 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=478570 held heap delta=1339880 final delta=340856 wall=20.793797ms
+    regression_test.go:205: actual mixed native range budget=2097152 mult=0 rep=1 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=496848 held heap delta=1339880 final delta=340856 wall=19.63064ms
+    regression_test.go:205: actual mixed native range budget=2097152 mult=6 rep=1 root hits=105/120 all cache hits=210 misses=15 roots=15 reps=15 derived=0 charge=795040 held heap delta=1339880 final delta=340856 wall=21.129613ms
+--- PASS: TestBacklogMixedPublishedRootCharge2861 (4.03s)
+PASS
