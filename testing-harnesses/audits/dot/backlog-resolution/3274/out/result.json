@@ -1,0 +1,130 @@
+[
+  {
+    "mode": "collision",
+    "file": "collision.parquet",
+    "sha": "aa7becd69c310b5dc6600841bbebf7917504fa4203286653dc5094ad2c6ef9e7",
+    "rows": 3376,
+    "groups": 14,
+    "bytes": 229224,
+    "fields": [
+      {
+        "name": "station-id",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "iata",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "region",
+        "type": "dictionary<values=string, indices=int8, ordered=0>",
+        "nullable": true
+      },
+      {
+        "name": "latitude",
+        "type": "double",
+        "nullable": true
+      },
+      {
+        "name": "timestamp",
+        "type": "timestamp[ns, tz=America/New_York]",
+        "nullable": true
+      },
+      {
+        "name": "nullable-bool",
+        "type": "bool",
+        "nullable": true
+      },
+      {
+        "name": "value-decimal",
+        "type": "decimal128(8, 6)",
+        "nullable": true
+      },
+      {
+        "name": "coords",
+        "type": "list<element: double>",
+        "nullable": true
+      },
+      {
+        "name": "detail",
+        "type": "struct<city: string, longitude: double>",
+        "nullable": true
+      }
+    ],
+    "index_columns": [
+      {
+        "kind": "range",
+        "name": "station-id",
+        "start": -123,
+        "stop": 23509,
+        "step": 7
+      }
+    ]
+  },
+  {
+    "mode": "numeric",
+    "file": "numeric.parquet",
+    "sha": "fa4578919e1da066df3a0906d407301c71f75c5392e1f1016e7650eb47ede0e6",
+    "rows": 3376,
+    "groups": 14,
+    "bytes": 229209,
+    "fields": [
+      {
+        "name": "station-id",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "iata",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "region",
+        "type": "dictionary<values=string, indices=int8, ordered=0>",
+        "nullable": true
+      },
+      {
+        "name": "latitude",
+        "type": "double",
+        "nullable": true
+      },
+      {
+        "name": "timestamp",
+        "type": "timestamp[ns, tz=America/New_York]",
+        "nullable": true
+      },
+      {
+        "name": "nullable-bool",
+        "type": "bool",
+        "nullable": true
+      },
+      {
+        "name": "value-decimal",
+        "type": "decimal128(8, 6)",
+        "nullable": true
+      },
+      {
+        "name": "coords",
+        "type": "list<element: double>",
+        "nullable": true
+      },
+      {
+        "name": "detail",
+        "type": "struct<city: string, longitude: double>",
+        "nullable": true
+      }
+    ],
+    "index_columns": [
+      {
+        "kind": "range",
+        "name": 2026,
+        "start": 10000,
+        "stop": -128,
+        "step": -3
+      }
+    ]
+  }
+]

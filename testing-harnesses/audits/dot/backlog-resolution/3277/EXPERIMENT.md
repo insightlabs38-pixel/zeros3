@@ -1,0 +1,1 @@
+Exact accepted3256 final-source supplemental, no new patch: snapshot and volume sources actual official legacy Bloom fixture, current object/volume head changed after original committed roots; retained root identities and 32 independent hash/block/membership probes exact. Store deep verification. Producer membership advisory only, no independent semantic absence claim.
