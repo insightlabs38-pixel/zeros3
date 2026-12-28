@@ -1,0 +1,63 @@
+=== RUN   TestBacklogB2NDNativeSelected2537
+=== RUN   TestBacklogB2NDNativeSelected2537/map-old
+    regression_test.go:628: full bytes=4861151 output=7738000
+    regression_test.go:628: point bytes=13633 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=398 data=10966763 output=7768700
+=== RUN   TestBacklogB2NDNativeSelected2537/map-new
+    regression_test.go:628: full bytes=4861180 output=7738000
+    regression_test.go:628: point bytes=13633 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=398 data=10966821 output=7768700
+=== RUN   TestBacklogB2NDNativeSelected2537/point-old
+    regression_test.go:628: full bytes=4978428 output=7738000
+    regression_test.go:628: point bytes=1090 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=1287 data=5363256 output=7768700
+=== RUN   TestBacklogB2NDNativeSelected2537/point-new
+    regression_test.go:628: full bytes=4978456 output=7738000
+    regression_test.go:628: point bytes=1090 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=1287 data=5363284 output=7768700
+=== RUN   TestBacklogB2NDNativeSelected2537/full-zeros
+    regression_test.go:628: full bytes=528 output=1536
+    regression_test.go:628: point bytes=34 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=285 data=1374 output=1724
+=== RUN   TestBacklogB2NDNativeSelected2537/asarray-zeros
+    regression_test.go:628: full bytes=0 output=1536
+    regression_test.go:628: point bytes=0 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=268 data=0 output=1724
+=== RUN   TestBacklogB2NDNativeSelected2537/lz4-old
+    regression_test.go:628: full bytes=7705078 output=7738000
+    regression_test.go:628: point bytes=21220 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=398 data=17392914 output=7768700
+=== RUN   TestBacklogB2NDNativeSelected2537/lz4-new
+    regression_test.go:628: full bytes=7705086 output=7738000
+    regression_test.go:628: point bytes=21220 output=2
+    regression_test.go:631: actual native selected 21 queries metadata=398 data=17392930 output=7768700
+=== RUN   TestBacklogB2NDNativeSelected2537/fashion-bitshuffle
+    regression_test.go:628: full bytes=5991456 output=7840000
+    regression_test.go:628: point bytes=1122 output=1
+    regression_test.go:631: actual native selected 27 queries metadata=583 data=6664626 output=7862063
+=== RUN   TestBacklogB2NDNativeSelected2537/fashion-edge
+    regression_test.go:628: full bytes=6973874 output=6731775
+    regression_test.go:628: point bytes=466 output=1
+    regression_test.go:631: actual native selected 27 queries metadata=2241 data=7273772 output=6754105
+=== RUN   TestBacklogB2NDNativeSelected2537/sift-bitshuffle
+    regression_test.go:628: full bytes=1833751 output=5120000
+    regression_test.go:628: point bytes=505 output=4
+    regression_test.go:631: actual native selected 27 queries metadata=730 data=2179090 output=5261028
+=== RUN   TestBacklogB2NDNativeSelected2537/sift-edge
+    regression_test.go:628: full bytes=4267296 output=5071364
+    regression_test.go:628: point bytes=350 output=4
+    regression_test.go:631: actual native selected 27 queries metadata=1522 data=4613765 output=5209576
+--- PASS: TestBacklogB2NDNativeSelected2537 (2.97s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/map-old (0.25s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/map-new (0.21s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/point-old (1.07s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/point-new (0.39s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/full-zeros (0.00s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/asarray-zeros (0.00s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/lz4-old (0.04s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/lz4-new (0.05s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/fashion-bitshuffle (0.49s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/fashion-edge (0.19s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/sift-bitshuffle (0.22s)
+    --- PASS: TestBacklogB2NDNativeSelected2537/sift-edge (0.05s)
+PASS

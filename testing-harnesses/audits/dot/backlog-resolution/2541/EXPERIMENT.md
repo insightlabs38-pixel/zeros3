@@ -1,0 +1,2 @@
+# Additional distinct physical repair-width holdout
+Exact accepted #565 native final336acb01b91780f2117257321f368070871d3c5c. Prior native2536 qualified actual scoped width3 shared with width4, but no separate width4-only physical pack. Fresh independent real source slice 4–8MiB adds a distinct width4-only root/pack with actual stock K>4 on that pack; keep previous width3 shared and normal controls, actual CLI, status, deep and all group omissions, version transitions. No new source patch or count. Test-only reference.

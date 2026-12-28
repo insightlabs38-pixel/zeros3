@@ -5494,3 +5494,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 00:41 UTC: d30cd54d verified12 paths2531 physical reference and2538 native path candidate, count563. Native2533 all0 final43aed02d, external100 new+280 prior verified, #564 pending publication. 2534 actual plan derivation ref0 helpers81–88% lower but mid latency adverse, no descriptor feature; 2539/driver72471 actual external SFrame lifecycle + native exact FileTree reference queued. Other native jobs serialized. No cumulative.
 
 2026-12-28 00:46 UTC: c868d69a verified36 paths #564,2534 and2539 native sparse-frame source, count564. Native2536 all0 final336acb01 #565 pending publication with2540 MA14/LR8 non-Go actual holdout held broad default; remaining serialized native queue continues. No cumulative.
+
+2026-12-28 00:49 UTC: 196e4c99 verified31 paths #565 plus2540, count565; user/Activity update00:45. DF235 checked unchanged. Native2537 ref0 all276 actual selected hashes,2542/driver51490 exact native FileTree ReaderAt proof and bounded cache reference queued,2541/driver23514 separate width4 holdout queued; other serialized native jobs pending. No cumulative.
