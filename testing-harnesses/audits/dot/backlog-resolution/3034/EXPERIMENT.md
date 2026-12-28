@@ -1,0 +1,1 @@
+Exact actual typed DoubleDelta width threshold source3032; fixture restored and complete physical file SHA checked. Preserve external logical source and raw fallback threshold findings independently. No native production claim.
