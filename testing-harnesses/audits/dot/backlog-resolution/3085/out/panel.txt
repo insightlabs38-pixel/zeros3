@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeTileDBGenericCuts3080
+    regression_test.go:142: actual metadata history arm=0 pack=675840 whole=704512 unique=1163612 chunks=23
+    regression_test.go:142: actual metadata history arm=1 pack=602112 whole=634880 unique=789970 chunks=53
+    regression_test.go:218: actual independent generic bytes=10669 native chunks=1
+    regression_test.go:218: actual independent generic bytes=932475 native chunks=26
+    regression_test.go:218: actual independent generic bytes=945478 native chunks=30
+    regression_test.go:293: actual large producer stock/native chunks=118/201, multipart reopened exact
+--- PASS: TestBacklogNativeTileDBGenericCuts3080 (0.85s)
+PASS
