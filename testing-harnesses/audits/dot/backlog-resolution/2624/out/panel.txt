@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeSnapshotSummary2624
+    regression_test.go:110: native catalog 01a2babb-a0c9-71fa-a8f6-81a6fed5d3d4 rows=4096 bytes=34185960 root=4a15d120d11cc6df32a7ea7a3b5de711c96a898043afa444b03aeae7f310139d descriptor=100 SHA=41562a514a9e77d536c331e1aea13c9e57592919f321ff8c3b0dbc109fe6df54
+    regression_test.go:110: native catalog 01a2babb-a0e4-7c7c-916f-4fecd9c61560 rows=4096 bytes=34186280 root=18f3e766212b898de262a0c4b7813e607ce3cca98a84aaf95110c3009a3b1dfa descriptor=100 SHA=e0ae87ca1d3c450cde1098bcf26fb6722e6d55303183f7a73b3bdbbed439ec71
+    regression_test.go:110: native catalog 01a2babb-a0f1-7389-a059-65d27606e450 rows=4096 bytes=34186600 root=d76d082d661b89bf6ac30e1dd0dfe0feb8f00c54ff64d32e4e552b44c35ce934 descriptor=100 SHA=d02b7ecdc818eb2cf1fdbcbddbd1270103353c6fc23c4a6a9ec0f0c08f1587b4
+    regression_test.go:110: native catalog 01a2babb-a0fb-7383-8c5b-1452cdc64494 rows=4096 bytes=34186920 root=4302aa5206b0d4e38171a47508263a7dbf767cc99975bd26a6f122f11abf23c4 descriptor=100 SHA=a17d58cd2d20696bfc4f29177ea18f087ac41a4304a02aa2ad799f60bcf94680
+    regression_test.go:110: native catalog 01a2babb-a105-795e-b2cf-4d86b2a60da6 rows=4096 bytes=34187240 root=ed9246872914dc638b52d8c694d966979f48498fba7e43ed95a5d2e9c85af679 descriptor=100 SHA=0abf38ada0ffe4619f73b9ce4f835e1ce6762a36587a947697bdf7940eb71072
+    regression_test.go:110: native catalog 01a2babb-a112-7fb5-b376-abad81e398b6 rows=4096 bytes=34187560 root=9621355fe10ea65a4f1ab7c77e29a78500c73a99ab37d3747031b93ce7b6c537 descriptor=100 SHA=41ad0dd0330c69e1be9e9a6eb886388ed007b7edae86efd71c809d6d7a557ccf
+    regression_test.go:173: rep=0 mode=stock actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=18671496 mallocs=220603 wall=28.126243ms
+    regression_test.go:173: rep=0 mode=previous-visitor actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=10988192 mallocs=122212 wall=17.934175ms
+    regression_test.go:173: rep=0 mode=native actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=7645264 mallocs=58391 wall=12.246168ms
+    regression_test.go:173: rep=1 mode=stock actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=18679712 mallocs=220605 wall=36.815329ms
+    regression_test.go:173: rep=1 mode=previous-visitor actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=10988192 mallocs=122212 wall=19.368733ms
+    regression_test.go:173: rep=1 mode=native actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=7645264 mallocs=58391 wall=13.620005ms
+    regression_test.go:173: rep=2 mode=stock actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=18679824 mallocs=220606 wall=26.396623ms
+    regression_test.go:173: rep=2 mode=previous-visitor actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=10988192 mallocs=122212 wall=19.420672ms
+    regression_test.go:173: rep=2 mode=native actual mixed snapshots=8 catalog rows=24576 + legacy/paged actual allocated=7645264 mallocs=58391 wall=12.153901ms
+    regression_test.go:209: mixed layouts and four isolated structural validation controls exact
+--- PASS: TestBacklogNativeSnapshotSummary2624 (0.88s)
+PASS
