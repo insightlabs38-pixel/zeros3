@@ -1,0 +1,23 @@
+=== RUN   TestBacklogTreeKeepFold2801
+=== RUN   TestBacklogTreeKeepFold2801/remove1-candidatefalse
+    regression_test.go:164: actual native keep=1 remove=1 candidate=false held-reader=false folded=false head-components=258 head-closure=4215323 data=4194304 elapsed=6.085913ms
+=== RUN   TestBacklogTreeKeepFold2801/remove1-candidatetrue
+    regression_test.go:164: actual native keep=1 remove=1 candidate=true held-reader=false folded=false head-components=258 head-closure=4215323 data=4194304 elapsed=10.491119ms
+=== RUN   TestBacklogTreeKeepFold2801/remove8-candidatefalse
+    regression_test.go:164: actual native keep=1 remove=8 candidate=false held-reader=false folded=false head-components=258 head-closure=4215470 data=4194304 elapsed=3.067436ms
+=== RUN   TestBacklogTreeKeepFold2801/remove8-candidatetrue
+    regression_test.go:164: actual native keep=1 remove=8 candidate=true held-reader=false folded=true head-components=249 head-closure=4083530 data=4063232 elapsed=5.744037ms
+=== RUN   TestBacklogTreeKeepFold2801/remove64-candidatefalse
+    regression_test.go:164: actual native keep=1 remove=64 candidate=false held-reader=true folded=false head-components=258 head-closure=4216652 data=4194304 elapsed=4.534666ms
+=== RUN   TestBacklogTreeKeepFold2801/remove64-candidatetrue
+    regression_test.go:164: actual native keep=1 remove=64 candidate=true held-reader=true folded=true head-components=193 head-closure=3161483 data=3145728 elapsed=3.221675ms
+--- PASS: TestBacklogTreeKeepFold2801 (0.50s)
+    --- PASS: TestBacklogTreeKeepFold2801/remove1-candidatefalse (0.11s)
+    --- PASS: TestBacklogTreeKeepFold2801/remove1-candidatetrue (0.09s)
+    --- PASS: TestBacklogTreeKeepFold2801/remove8-candidatefalse (0.06s)
+    --- PASS: TestBacklogTreeKeepFold2801/remove8-candidatetrue (0.07s)
+    --- PASS: TestBacklogTreeKeepFold2801/remove64-candidatefalse (0.08s)
+    --- PASS: TestBacklogTreeKeepFold2801/remove64-candidatetrue (0.06s)
+=== RUN   TestBacklogTreeKeepSameData2801
+--- PASS: TestBacklogTreeKeepSameData2801 (0.38s)
+PASS

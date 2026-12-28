@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "bf7f4359b0029b64869fd0b6db67fe51075af6d68e6b51d962f924615d2660c6"
+ 
+ // END rgProducerSource
+ 
+@@ -203485,6 +203485,69 @@
+ 	w.usedExts = nil
+ }
+ 
++// ftShadowDebt bounds logical bytes in older extent rows shadowed by
++// the current representation. It is a fold heuristic, not a live-set or
++// physical-byte calculation. Equal final extent rows do not add debt.
++// Call only for bounded overlay geometry; stop at the fold threshold.
++func (v *ftView) ftShadowDebt(limit int64) (int64, error) {
++	keys := map[string]bool{}
++	for _, r := range v.runs {
++		for _, k := range r.keys {
++			if len(k) > 8 && k[8] == ftKindExtent {
++				keys[k] = true
++			}
++		}
++	}
++	if v.delta != nil {
++		for _, b := range v.delta.blocks {
++			for _, r := range b {
++				if len(r.key) > 8 && r.key[8] == ftKindExtent {
++					keys[r.key] = true
++				}
++			}
++		}
++	}
++	base := ftView{s: v.s, kind: v.kind, tree: v.tree}
++	var sum int64
++	for k := range keys {
++		last, _, err := v.get(k)
++		if err != nil {
++			return 0, err
++		}
++		add := func(old []byte) error {
++			if old == nil || bytes.Equal(old, last) {
++				return nil
++			}
++			x, err := ftDecodeExtent(k, old)
++			if err != nil {
++				return err
++			}
++			sum += min(x.n, limit-sum)
++			return nil
++		}
++		old, ok, err := base.get(k)
++		if err != nil {
++			return 0, err
++		}
++		if ok {
++			if err := add(old); err != nil {
++				return 0, err
++			}
++		}
++		for _, r := range v.runs {
++			if j, ok := slices.BinarySearch(r.keys, k); ok {
++				if err := add(r.vals[j]); err != nil {
++					return 0, err
++				}
++			}
++		}
++		if sum >= limit {
++			return limit, nil
++		}
++	}
++	return sum, nil
++}
++
+ // foldNow decides whether a commit with these overlay rows (all runs and pend) rewrites the tree.
+ func (w *VolumeWriter) foldNow(rows int) bool {
+ 	if w.size < w.viewSize || rows > volOverlayRows || len(w.pend) > 0 && w.view.tree.ref.n == 0 && len(w.refs) == 0 && rows > 16 {
+@@ -212037,6 +212100,7 @@
+ 	// it gets its name, so nothing else can be taken for one, and a capture takes out what it names.
+ 	own   map[uint64]bool
+ 	clean bool   // the next commit folds whatever it costs
++	retainOne bool // explicit ordinary batch keep-one retention; price fold debt for this writer
+ 	mount *Mount // the writable mount that holds this writer (section 16zx: a transaction may take part through it)
+ }
+ 
+@@ -213661,6 +213725,14 @@
+ 	}
+ 	// The nodes to rewrite: the leaves under every row, counted for each run by itself (an upper bound), and a path.
+ 	limit := ftFoldFactor * n
++	if t.retainOne && t.dead/4 > limit {
++		// A batch that explicitly retires older generations can benefit
++		// from a smaller head closure. Count actual shadowed extent rows,
++		// not cumulative edit debt; keep the normal cost gate on error.
++		if debt, err := v.ftShadowDebt(ftDeadBytes + 1); err == nil {
++			limit = max(limit, debt/4)
++		}
++	}
+ 	cost := int64(v.tree.level) * int64(ftNodeTarget)
+ 	keys := make([]string, 0, v.delta.n)
+ 	for _, b := range v.delta.blocks {
+@@ -296448,6 +296520,8 @@
+ 	if opt.Expect != 0 && (head.Gen != opt.Expect || opt.Commitment != ([32]byte{}) && head.commit != opt.Commitment) {
+ 		return res, fmt.Errorf("%w: head is %d (%x), expected %d", errVolumeConflict, head.Gen, head.commit[:4], opt.Expect)
+ 	}
++	// Respect table or other explicit fold plans instead of overriding them.
++	t.retainOne = opt.Keep == 1 && opt.plan == nil
+ 	if opt.plan != nil {
+ 		if t.clean, err = opt.plan(head); err != nil {
+ 			return res, err
