@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativePlaneCodec3336
+    regression_test.go:247: actual fashion-u8 block=32 highbits=2 native baseline=1857433 segmented=1878253 high=366441 residual=1499524 global high=357985 baselinewall=152.745272ms totalwall=317.740473ms
+    regression_test.go:247: actual fashion-u8 block=32 highbits=4 native baseline=1857433 segmented=1899790 high=840876 residual=1046626 global high=832090 baselinewall=152.745272ms totalwall=391.923256ms
+    regression_test.go:247: actual fashion-u8 block=64 highbits=2 native baseline=1853739 segmented=1863136 high=359524 residual=1497468 global high=357985 baselinewall=126.994732ms totalwall=267.679329ms
+    regression_test.go:247: actual fashion-u8 block=64 highbits=4 native baseline=1853739 segmented=1888678 high=837066 residual=1045468 global high=832090 baselinewall=126.994732ms totalwall=304.001539ms
+    regression_test.go:247: actual fashion-u8 block=128 highbits=2 native baseline=1851533 segmented=1858487 high=357078 residual=1498337 global high=357985 baselinewall=103.987906ms totalwall=1.096532422s
+    regression_test.go:247: actual fashion-u8 block=128 highbits=4 native baseline=1851533 segmented=1885445 high=835522 residual=1046851 global high=832090 baselinewall=103.987906ms totalwall=353.966703ms
+    regression_test.go:247: actual HAR-f32 block=32 highbits=8 native baseline=3942964 segmented=3591224 high=276953 residual=3308127 global high=273284 baselinewall=204.672197ms totalwall=282.341076ms
+    regression_test.go:247: actual HAR-f32 block=32 highbits=12 native baseline=3942964 segmented=3714374 high=859722 residual=2848508 global high=803009 baselinewall=204.672197ms totalwall=294.531236ms
+    regression_test.go:247: actual HAR-f32 block=32 highbits=16 native baseline=3942964 segmented=3615574 high=1360859 residual=2248571 global high=1341081 baselinewall=204.672197ms totalwall=421.167972ms
+    regression_test.go:247: actual HAR-f32 block=64 highbits=8 native baseline=3925636 segmented=3579527 high=275405 residual=3301050 global high=273284 baselinewall=890.803832ms totalwall=255.243407ms
+    regression_test.go:247: actual HAR-f32 block=64 highbits=12 native baseline=3925636 segmented=3698348 high=847614 residual=2847662 global high=803009 baselinewall=890.803832ms totalwall=279.691574ms
+    regression_test.go:247: actual HAR-f32 block=64 highbits=16 native baseline=3925636 segmented=3602492 high=1354256 residual=2245164 global high=1341081 baselinewall=890.803832ms totalwall=375.767718ms
+    regression_test.go:247: actual HAR-f32 block=128 highbits=8 native baseline=3903284 segmented=3565157 high=274455 residual=3289166 global high=273284 baselinewall=248.806156ms totalwall=267.433937ms
+    regression_test.go:247: actual HAR-f32 block=128 highbits=12 native baseline=3903284 segmented=3683412 high=836424 residual=2845452 global high=803009 baselinewall=248.806156ms totalwall=272.334148ms
+    regression_test.go:247: actual HAR-f32 block=128 highbits=16 native baseline=3903284 segmented=3592329 high=1348680 residual=2242113 global high=1341081 baselinewall=248.806156ms totalwall=1.361696751s
+    regression_test.go:247: actual HAR-f64 block=32 highbits=8 native baseline=8049053 segmented=7599611 high=133291 residual=7460176 global high=129449 baselinewall=418.960663ms totalwall=420.289113ms
+    regression_test.go:247: actual HAR-f64 block=32 highbits=12 native baseline=8049053 segmented=7731704 high=462125 residual=7263435 global high=425915 baselinewall=418.960663ms totalwall=488.564943ms
+    regression_test.go:247: actual HAR-f64 block=32 highbits=16 native baseline=8049053 segmented=7465007 high=964748 residual=6494115 global high=923168 baselinewall=418.960663ms totalwall=1.361808836s
+    regression_test.go:247: actual HAR-f64 block=64 highbits=8 native baseline=7955092 segmented=7513910 high=131137 residual=7379701 global high=129449 baselinewall=534.29284ms totalwall=523.875764ms
+    regression_test.go:247: actual HAR-f64 block=64 highbits=12 native baseline=7955092 segmented=7637030 high=450710 residual=7183248 global high=425915 baselinewall=534.29284ms totalwall=1.513939581s
+    regression_test.go:247: actual HAR-f64 block=64 highbits=16 native baseline=7955092 segmented=7377806 high=955450 residual=6419284 global high=923168 baselinewall=534.29284ms totalwall=662.266956ms
+    regression_test.go:247: actual HAR-f64 block=128 highbits=8 native baseline=7816416 segmented=7383898 high=130103 residual=7252259 global high=129449 baselinewall=741.561216ms totalwall=1.454569174s
+    regression_test.go:247: actual HAR-f64 block=128 highbits=12 native baseline=7816416 segmented=7494752 high=442248 residual=7050968 global high=425915 baselinewall=741.561216ms totalwall=809.868242ms
+    regression_test.go:247: actual HAR-f64 block=128 highbits=16 native baseline=7816416 segmented=7243493 high=946454 residual=6295503 global high=923168 baselinewall=741.561216ms totalwall=1.451684673s
+--- PASS: TestBacklogNativePlaneCodec3336 (19.95s)
+PASS
