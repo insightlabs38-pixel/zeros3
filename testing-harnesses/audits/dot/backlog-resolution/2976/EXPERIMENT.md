@@ -1,0 +1,1 @@
+Actual label schema producer initial data write rejected mismatched 8192 vs2048 cells. Preserve first failure. Underlying weather source shape835×8×16, not pre-flattened. 2977 contiguous-only correction still wrong geometry; 2978 reshape to835×128 and selected64×32 contiguous source, new producer directory.

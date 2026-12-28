@@ -1,0 +1,78 @@
+// An exact zlib wrapper child reuses the existing proved gzip DEFLATE replay
+// graph. Its synthetic gzip header/trailer are internal only: the source
+// zlib header and Adler trailer are retained verbatim in this recipe.
+const(
+ repKindTileZlib repKind=24
+ repAnalyzeTileZlib repKind=25
+ tileZlibFeature="tiledb-zlib-wrap-v1"
+)
+var tileZlibGzipHeader=[]byte{0x1f,0x8b,8,0,0,0,0,0,0,255}
+func tileZlibHeaderOK(p []byte)bool{return len(p)>=2&&p[0]&15==8&&p[0]>>4<=7&&(uint16(p[0])<<8|uint16(p[1]))%31==0&&p[1]&0x20==0}
+type tileZlibRepDecoder struct{}
+func tileZlibRecipe(c *repCall)(*repMember,error){
+ r:=c.Rep
+ if len(r.Recipe)!=6||!tileZlibHeaderOK(r.Recipe)||len(r.Members)!=1{return nil,repCorrupt("zlib wrapper recipe")}
+ m:=&r.Members[0];if m.Role!=repDerived||len(m.Frame.Prefix)!=0||m.Frame.Zeros!=0||m.Size<18||r.Size<6||m.Size-12!=r.Size{return nil,repCorrupt("zlib wrapper member")}
+ return m,nil
+}
+func tileZlibBody(c *repCall)([]byte,error){
+ m,e:=tileZlibRecipe(c);if e!=nil{return nil,e}
+ child,e:=c.env.load(m.Child,c.depth+1,c.path);if e!=nil{return nil,e}
+ if child.Kind!=repKindGzip||child.Size!=m.Size{return nil,repCorrupt("zlib wrapper gzip child")}
+ body,e:=c.member(0);if e!=nil{return nil,e}
+ if int64(len(body))!=m.Size||!bytes.Equal(body[:10],tileZlibGzipHeader){return nil,repCorrupt("zlib wrapper canonical header")}
+ return body[10:len(body)-8],nil
+}
+func tileZlibRepRange(c *repCall,off,n int64,w io.Writer)error{
+ if off<0||n<0||n>c.Rep.Size-off{return errRepLimit}
+ // Whole selected frame replay retains exact gzip child member digest proof.
+ body,e:=tileZlibBody(c);if e!=nil{return e}
+ end:=off+n;pos:=int64(0)
+ for _,part:=range [][]byte{c.Rep.Recipe[:2],body,c.Rep.Recipe[2:]}{
+  next:=pos+int64(len(part));lo,hi:=max(off,pos),min(end,next)
+  if hi>lo{if _,e=w.Write(part[lo-pos:hi-pos]);e!=nil{return e}}
+  pos=next
+ }
+ if pos!=c.Rep.Size{return errRepMismatch};return nil
+}
+func(tileZlibRepDecoder) Decode(c *repCall)error{return tileZlibRepRange(c,0,c.Rep.Size,c.W)}
+func(tileZlibRepDecoder) Expand(c *repCall,emit func([32]byte))error{_,e:=tileZlibRecipe(c);return e}
+// Strict cheap generic tile sniff. Only the explicit one-filter, modern
+// unencrypted producer format is considered; full structure is checked later.
+func tileZlibSniff(h []byte,size int64)bool{
+ if len(h)<52||size<60||binary.LittleEndian.Uint32(h)!=22||h[29]!=0||binary.LittleEndian.Uint32(h[30:34])!=18{return false}
+ if binary.LittleEndian.Uint64(h[4:12])!=uint64(size-52){return false}
+ return binary.LittleEndian.Uint32(h[38:42])==1&&h[42]==1&&binary.LittleEndian.Uint32(h[43:47])==5&&h[47]==1
+}
+func(b *repBuilder) encodeTileZlib(src io.ReaderAt,size int64)(*repObject,error){
+ if e:=b.budget.inspect(size);e!=nil{return nil,e}
+ view,e:=tileDBIndexGeneric(src,size,repMaxInspect);if e!=nil||view.filter!=1{return nil,errRepUnsupported}
+ out:=&repObject{Kind:repKindConcat,Size:size}
+ pos:=int64(0);derived:=0
+ rawSpan:=func(end int64)error{
+  if end<pos{return errRepMismatch}
+  if end==pos{return nil}
+  e:=b.putCDC(io.NewSectionReader(src,pos,end-pos),func(id [32]byte,n int64){out.Members=append(out.Members,repMember{Role:repStored,SHA:id,Size:n})});if e==nil{pos=end};return e
+ }
+ for _,chunk:=range view.chunks{
+  if chunk.Meta!=16||chunk.Size>1<<20||chunk.Wire>1<<20{continue}
+  var meta [16]byte;if e:=tileDBReadExact(src,meta[:],chunk.Offset);e!=nil{return nil,e}
+  if binary.LittleEndian.Uint32(meta[:4])!=0||binary.LittleEndian.Uint32(meta[4:8])!=1||int64(binary.LittleEndian.Uint32(meta[8:12]))!=chunk.Size||int64(binary.LittleEndian.Uint32(meta[12:16]))!=chunk.Wire{continue}
+  if chunk.Wire<repMinChildBytes{continue}
+  z:=make([]byte,int(chunk.Wire));off:=chunk.Offset+chunk.Meta;if e:=tileDBReadExact(src,z,off);e!=nil{return nil,e}
+  if len(z)<6||!tileZlibHeaderOK(z){continue}
+  plain,e:=view.decode(chunk);if e!=nil{return nil,errRepUnsupported}
+  g:=append(append([]byte(nil),tileZlibGzipHeader...),z[2:len(z)-4]...)
+  g=binary.LittleEndian.AppendUint32(g,crc32.ChecksumIEEE(plain));g=binary.LittleEndian.AppendUint32(g,uint32(len(plain)))
+  m,ok,e:=b.tryChild(bytes.NewReader(g),0,int64(len(g)),int64(len(g)));if e!=nil{return nil,e};if !ok{continue}
+  recipe:=append(append([]byte(nil),z[:2]...),z[len(z)-4:]...)
+  wrap:=&repObject{Kind:repKindTileZlib,Size:int64(len(z)),Members:[]repMember{m},Recipe:recipe}
+  id,e:=b.finishRep(wrap);if e!=nil{return nil,e};if e=b.flush();e!=nil{return nil,e}
+  hash:=sha256.Sum256(z);if e=b.proof(id,int64(len(z)),hash);e!=nil{return nil,e}
+  if e=rawSpan(off);e!=nil{return nil,e}
+  out.Members=append(out.Members,repMember{Role:repDerived,SHA:hash,Size:int64(len(z)),Child:id});pos=off+int64(len(z));derived++
+ }
+ if derived==0{return nil,errRepUnsupported}
+ if e=rawSpan(size);e!=nil{return nil,e}
+ return out,nil
+}

@@ -1,0 +1,56 @@
+type repSSIndexed struct {
+ rec *repSSRecipe
+ stride int
+ starts []int64 // physical block restart offsets, final data end
+ before []int64 // corresponding record ordinal
+ groups []int64 // group restart record ordinals, final total
+}
+
+func repSSIndex(rec *repSSRecipe) *repSSIndexed {
+ // A bounded local scan replaces most of three resident position arrays for
+ // large recipes. Preserve ordinary direct indexing for small recipes.
+ k:=1
+ if rec.Form==repSSFormUKV&&len(rec.Blocks)>=1024{k=8}
+ return repSSIndexStride(rec,k)
+}
+func repSSIndexStride(rec *repSSRecipe,k int)*repSSIndexed{
+ x:=&repSSIndexed{rec:rec,stride:k,
+ starts:make([]int64,0,(len(rec.Blocks)+k-1)/k+1),
+ before:make([]int64,0,(len(rec.Blocks)+k-1)/k+1),
+ groups:make([]int64,0,(len(rec.Groups)+k-1)/k+1)}
+ var pos,records int64
+ for i,b:=range rec.Blocks{
+  if i%k==0{x.starts=append(x.starts,pos);x.before=append(x.before,records)}
+  pos+=int64(b.CSize)+repSStrailerLen;records+=int64(b.Entries)
+ }
+ x.starts=append(x.starts,pos);x.before=append(x.before,records)
+ var groupRecords int64
+ for i,n:=range rec.Groups{
+  if i%k==0{x.groups=append(x.groups,groupRecords)}
+  groupRecords+=int64(n)
+ }
+ x.groups=append(x.groups,groupRecords)
+ return x
+}
+func(x *repSSIndexed) blockAt(off int64)(int,int64,int64){
+ j:=sort.Search(len(x.starts)-1,func(i int)bool{return x.starts[i+1]>off})
+ if j==len(x.starts)-1{return len(x.rec.Blocks),x.starts[j],x.before[j]}
+ if x.stride==1{return j,x.starts[j],x.before[j]}
+ i:=j*x.stride;pos,records:=x.starts[j],x.before[j]
+ for i<len(x.rec.Blocks){
+  b:=x.rec.Blocks[i];n:=int64(b.CSize)+repSStrailerLen
+  if pos+n>off{break};pos+=n;records+=int64(b.Entries);i++
+ }
+ return i,pos,records
+}
+func(x *repSSIndexed) groupAt(ordinal int64)(int,int64){
+ j:=sort.Search(len(x.groups)-1,func(i int)bool{return x.groups[i+1]>ordinal})
+ if j==len(x.groups)-1{return len(x.rec.Groups),x.groups[j]}
+ if x.stride==1{return j,x.groups[j]}
+ g:=j*x.stride;acc:=x.groups[j]
+ for g<len(x.rec.Groups){
+  n:=int64(x.rec.Groups[g]);if acc+n>ordinal{break};acc+=n;g++
+ }
+ return g,acc
+}
+

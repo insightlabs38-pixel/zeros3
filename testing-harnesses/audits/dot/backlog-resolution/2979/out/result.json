@@ -1,0 +1,114 @@
+[
+  {
+    "array": "zs-tiledb-label2978",
+    "name": "__1798473928634_1798473928634_114a7bb643057cf73fc59a3a1e326c04",
+    "decoded_sha": "02fbba580071d9b3b9d609983dc97d0f89d118b34c19c69f92089829fe545d60",
+    "wire_sha": "5207218e13e41fb3bce42668ae722e92e27314c76ccbbeb37843e841b828656a",
+    "schema": {
+      "version": 22,
+      "dups": 0,
+      "array_type": 0,
+      "tile_order": 0,
+      "cell_order": 0,
+      "capacity": 10000,
+      "coords": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "offsets": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "validity": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ]
+      },
+      "dimensions": [
+        {
+          "name": "x",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "000000003f000000",
+          "tile_extent": "10000000"
+        },
+        {
+          "name": "y",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "000000001f000000",
+          "tile_extent": "10000000"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "v",
+          "type": 7,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "fill": "0080",
+          "nullable": 0,
+          "validity": 0,
+          "order": 0,
+          "enumeration": ""
+        }
+      ],
+      "labels": [
+        {
+          "dim": 0,
+          "name": "latitude",
+          "relative": 1,
+          "uri": "__labels/l0",
+          "attribute": "label",
+          "order": 1,
+          "type": 0,
+          "cell_val_num": 1,
+          "external": 0
+        },
+        {
+          "dim": 1,
+          "name": "longitude",
+          "relative": 1,
+          "uri": "__labels/l1",
+          "attribute": "label",
+          "order": 2,
+          "type": 0,
+          "cell_val_num": 1,
+          "external": 0
+        }
+      ],
+      "enumerations": {},
+      "current_domain": {
+        "version": 0,
+        "empty": 1,
+        "ranges": []
+      }
+    },
+    "enumerations": []
+  }
+]

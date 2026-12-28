@@ -1,0 +1,19 @@
+// TileDBSchemaLabelInfo is the core v22 physical label-array descriptor.
+// RawURI is retained without following the separate array.
+type TileDBSchemaLabelInfo struct{
+ Dimension uint32
+ Name string
+ Relative bool
+ RawURI string
+ Attribute string
+ Order,Type uint8
+ CellValNum uint32
+ External bool
+}
+func(c *tileDBSchemaCursor) label(dimensions int)TileDBSchemaLabelInfo{
+ x:=TileDBSchemaLabelInfo{Dimension:c.u32(),Name:c.name(),Relative:c.flag()}
+ n:=c.u64();if c.err!=nil{return x};if n>uint64(c.names){c.fail(fmt.Errorf("label URI budget"));return x};c.names-=int64(n)
+ x.RawURI=string(c.take(n));x.Attribute=c.name();x.Order=c.u8();x.Type=c.u8();x.CellValNum=c.u32();x.External=c.flag()
+ if uint64(x.Dimension)>=uint64(dimensions){c.fail(fmt.Errorf("label dimension out of range"))}
+ return x
+}

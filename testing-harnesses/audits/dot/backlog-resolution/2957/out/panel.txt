@@ -1,0 +1,7 @@
+=== RUN   TestBacklogSSTRestartControlled2957
+    regression_test.go:103: major-snappy form=blocks 512 actual selected wide-ms=[17.071 17.082 17.887 18.003] sparse-ms=[15.744 19.957 20.711 21.236] median=17.485→20.334 alloc=3929208→3931536 retained=983189→917653
+    regression_test.go:103: major-snappy form=ukv 512 actual selected wide-ms=[32.602 34.935 39.143 42.018] sparse-ms=[20.062 23.492 27.06 47.134] median=37.039→25.276 alloc=5063280→5061720 retained=1337324→1239020
+    regression_test.go:103: near-raw form=blocks 512 actual selected wide-ms=[1.728 1.805 3.005 3.283] sparse-ms=[1.556 2.494 2.842 4.821] median=2.405→2.668 alloc=564272→564272 retained=1957991→1826919
+    regression_test.go:103: near-raw form=ukv 512 actual selected wide-ms=[8.07 10.6 11.649 20.503] sparse-ms=[3.459 3.882 10.426 11.049] median=11.124→7.154 alloc=1701296→1701296 retained=2663686→2467078
+--- PASS: TestBacklogSSTRestartControlled2957 (2.08s)
+PASS

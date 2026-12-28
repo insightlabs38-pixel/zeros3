@@ -1,0 +1,1 @@
+Exact actual label array fixture including two native producer label arrays and actual data, deterministic gzip/tar split base64, byte-complete relative file SHA comparison. Public weather-derived source, no credentials or private content. Restore only missing dirs.

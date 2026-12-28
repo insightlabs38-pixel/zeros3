@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2976/label-schema.py", line 9, in <module>
+    sub=tiledb.Subarray(a);sub.add_dim_range(0,(0,63));sub.add_dim_range(1,(0,31));a.write_subarray(sub,{'v':weather,'latitude':lat,'longitude':lon})
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-tiledb2918/tiledb/dense_array.py", line 896, in write_subarray
+    self._setitem_impl(subarray, values, dict())
+  File "/workspace/scratch/59970b1bf780/zs-tiledb2918/tiledb/dense_array.py", line 612, in _setitem_impl
+    self._write_array(subarray, [], attributes, values, labels, nullmaps, False)
+  File "/workspace/scratch/59970b1bf780/zs-tiledb2918/tiledb/array.py", line 963, in _write_array
+    q._submit()
+tiledb.libtiledb.TileDBError: WriterBase: Buffer sizes check failed; Invalid number of cells given for attribute 'v' (8192 != 2048)

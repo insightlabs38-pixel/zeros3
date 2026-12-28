@@ -1,0 +1,1 @@
+Actual TileDB dimension labels on real weather-derived64×32 int16 dense array; latitude increasing and longitude decreasing labels stored in two internal relative label arrays. Exact external label-coordinate query produces expected10×11 source slice SHA. Original two test shape failures retained. No native decoder/query claim.
