@@ -1,0 +1,9 @@
+=== RUN   TestBacklogProtectedTierInventory2822
+    regression_test.go:212: domains=3 mode=metadata-tier owner metadata refusal=<nil> damaged=map[7a336f77-9096-8d0a-a2cf-f52ccbc826af:volume map node b94e6eb91b06bb3adcf884a8eb74911272ea9a82e10fc1a8d78a6dd6b9f8ddad: open /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.bKJw9Z/run/TestBacklogProtectedTierInventory28222801384101/002/chunks/b9/4e/b94e6eb91b06bb3adcf884a8eb74911272ea9a82e10fc1a8d78a6dd6b9f8ddad: no such file or directory]
+    regression_test.go:228: domains=3 mode=metadata-tier-segments files=14 omitted=3 bytes=207533 excluded=8350510 full-restored=8558043 exact-inventory=true roots=8 wall=2.984342ms
+    regression_test.go:228: domains=3 mode=all-nonpack files=14 omitted=3 bytes=207533 excluded=8350510 full-restored=8558043 exact-inventory=true roots=8 wall=3.032761ms
+    regression_test.go:212: domains=2 mode=metadata-tier owner metadata refusal=<nil> damaged=map[7a336f77-9096-8d0a-a2cf-f52ccbc826af:volume map node b94e6eb91b06bb3adcf884a8eb74911272ea9a82e10fc1a8d78a6dd6b9f8ddad: open /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.bKJw9Z/run/TestBacklogProtectedTierInventory28222801384101/005/chunks/b9/4e/b94e6eb91b06bb3adcf884a8eb74911272ea9a82e10fc1a8d78a6dd6b9f8ddad: no such file or directory]
+    regression_test.go:228: domains=2 mode=metadata-tier-segments files=14 omitted=3 bytes=207533 excluded=8350510 full-restored=8558043 exact-inventory=true roots=8 wall=3.607794ms
+    regression_test.go:228: domains=2 mode=all-nonpack files=14 omitted=3 bytes=207533 excluded=8350510 full-restored=8558043 exact-inventory=true roots=8 wall=4.882104ms
+--- PASS: TestBacklogProtectedTierInventory2822 (0.52s)
+PASS
