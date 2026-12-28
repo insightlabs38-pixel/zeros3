@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeTIFFDecodedBlocks3089
+    large_holdout_test.go:133: actual native decoded TIFF visible blocks=772 absent=2 across seven deterministic producer sources
+--- PASS: TestBacklogNativeTIFFDecodedBlocks3089 (1.37s)
+=== RUN   TestBacklogNativeTIFFFloat3101
+    regression_test.go:14: actual float32/64 Predictor1/3 visible blocks=64, exact recorded bits
+--- PASS: TestBacklogNativeTIFFFloat3101 (0.63s)
+=== RUN   TestBacklogNativeTIFFPhysical3069
+    stock_oracle_test.go:137: actual cog-big-zstd.tif IFDs=6 metadata bytes=2786 file bytes=985679
+    stock_oracle_test.go:137: actual cog-deflate.tif IFDs=6 metadata bytes=2496 file bytes=3279843
+    stock_oracle_test.go:137: actual cog-lzw.tif IFDs=6 metadata bytes=1774 file bytes=3571064
+    stock_oracle_test.go:137: actual tiled-deflate.tif IFDs=2 metadata bytes=1310 file bytes=2510964
+    stock_oracle_test.go:137: actual sparse-deflate.tif IFDs=2 metadata bytes=1310 file bytes=2510643
+    stock_oracle_test.go:166: actual physical TIFF input slots=510 present=508 absent=2 COG envelopes=258
+--- PASS: TestBacklogNativeTIFFPhysical3069 (0.86s)
+=== RUN   TestBacklogNativeTIFFLayout3078
+    stock_oracle_test.go:255: actual additional native endian/planar/strip physical blocks=264
+--- PASS: TestBacklogNativeTIFFLayout3078 (0.10s)
+PASS
