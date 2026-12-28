@@ -1,0 +1,7 @@
+=== RUN   TestBacklogLaterRecallGroupSeed3311
+    regression_test.go:120: child=1 externalRecordCount=67 declaredBase=42a4d55ac9bc247680088f945512226bbd3a1e9c7f981720af1ee1050c537fe5
+    regression_test.go:120: child=2 externalRecordCount=68 declaredBase=42a4d55ac9bc247680088f945512226bbd3a1e9c7f981720af1ee1050c537fe5
+    regression_test.go:120: child=3 externalRecordCount=0 declaredBase=42a4d55ac9bc247680088f945512226bbd3a1e9c7f981720af1ee1050c537fe5
+    regression_test.go:292: later distinct root requests: physical stage 10768384 -> 2469888, local proven transferred 8298496, shared sets 1; both exact native imported roots and old request unchanged
+--- PASS: TestBacklogLaterRecallGroupSeed3311 (1.23s)
+PASS
