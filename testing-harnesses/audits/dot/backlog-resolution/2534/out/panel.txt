@@ -1,0 +1,9 @@
+=== RUN   TestBacklogProtectedPlanCost2534
+    regression_test.go:214: owner-derived helper=19237 bytes allocation=2011544 time=4.92048ms precomputed helper=3563 allocation=349504 time=1.738144ms
+    regression_test.go:215: native owners=16 generation=1 canonicalBody=14366 pieces=1 draftPacks=1 physicalNativeWritten=7918 allocated=8192 degradedHelper=3563 priorUnanchoredSetsRemain=0
+    regression_test.go:214: owner-derived helper=202957 bytes allocation=9836040 time=43.519315ms precomputed helper=25319 allocation=2427168 time=131.976786ms
+    regression_test.go:215: native owners=128 generation=2 canonicalBody=111346 pieces=2 draftPacks=1 physicalNativeWritten=43083 allocated=53248 degradedHelper=25319 priorUnanchoredSetsRemain=0
+    regression_test.go:214: owner-derived helper=362365 bytes allocation=18902912 time=72.367046ms precomputed helper=50437 allocation=5116112 time=10.188613ms
+    regression_test.go:215: native owners=256 generation=3 canonicalBody=222180 pieces=4 draftPacks=1 physicalNativeWritten=80681 allocated=90112 degradedHelper=50437 priorUnanchoredSetsRemain=0
+--- PASS: TestBacklogProtectedPlanCost2534 (4.39s)
+PASS

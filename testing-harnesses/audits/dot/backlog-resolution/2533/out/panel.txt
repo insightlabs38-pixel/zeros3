@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeBloscLZ2533
+=== RUN   TestBacklogNativeBloscLZ2533/new
+    regression_test.go:78: actual v3 Blosc path=blosclz-bit updated=false stored-files=80 units=80 digest=60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f
+    regression_test.go:78: actual v3 Blosc path=blosclz-byte updated=false stored-files=60 units=60 digest=9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75
+    regression_test.go:78: actual v3 Blosc path=blosclz-multi updated=false stored-files=2 units=2 digest=60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f
+    regression_test.go:78: actual v3 Blosc path=blosclz-none-big updated=false stored-files=60 units=60 digest=9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75
+    regression_test.go:78: actual v3 Blosc path=sharded updated=false stored-files=12 units=60 digest=9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75
+    regression_test.go:95: actual v3 Blosc path=blosclz-bit updated=true stored-files=80 units=80 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:95: actual v3 Blosc path=blosclz-byte updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:95: actual v3 Blosc path=blosclz-multi updated=true stored-files=2 units=2 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:95: actual v3 Blosc path=blosclz-none-big updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:95: actual v3 Blosc path=sharded updated=true stored-files=12 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:132: actual v3 Blosc path=blosclz-bit updated=true stored-files=80 units=80 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:132: actual v3 Blosc path=blosclz-byte updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:132: actual v3 Blosc path=blosclz-multi updated=true stored-files=2 units=2 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:132: actual v3 Blosc path=blosclz-none-big updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:132: actual v3 Blosc path=sharded updated=true stored-files=12 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:185: actual native Blosc five arrays written and exact ordinary bundle recovered, external fixture /tmp/zs-resume/studies/2533/native-406959562 and 45 frames
+=== RUN   TestBacklogNativeBloscLZ2533/prior
+    regression_test.go:248: actual v3 Blosc path=lz4-byte updated=false stored-files=60 units=60 digest=9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75
+    regression_test.go:248: actual v3 Blosc path=lz4-none-big updated=false stored-files=60 units=60 digest=9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75
+    regression_test.go:248: actual v3 Blosc path=sharded updated=false stored-files=12 units=60 digest=9762a5b97d02a506a92745c4270334bc58eef480c4c3199a0b27fd8a2583bc75
+    regression_test.go:248: actual v3 Blosc path=zstd-bit updated=false stored-files=80 units=80 digest=60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f
+    regression_test.go:248: actual v3 Blosc path=zstd-multi updated=false stored-files=2 units=2 digest=60a8ace2440ea59e57ee2349b4e9704090b328b8da5ac3050649bb15206c0d7f
+    regression_test.go:265: actual v3 Blosc path=lz4-byte updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:265: actual v3 Blosc path=lz4-none-big updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:265: actual v3 Blosc path=sharded updated=true stored-files=12 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:265: actual v3 Blosc path=zstd-bit updated=true stored-files=80 units=80 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:265: actual v3 Blosc path=zstd-multi updated=true stored-files=2 units=2 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:302: actual v3 Blosc path=lz4-byte updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:302: actual v3 Blosc path=lz4-none-big updated=true stored-files=60 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:302: actual v3 Blosc path=sharded updated=true stored-files=12 units=60 digest=9ef18304fc727eb0aa2e7e0e9507a18eb0e707e26c5095537ebd1608e4ea458b
+    regression_test.go:302: actual v3 Blosc path=zstd-bit updated=true stored-files=80 units=80 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:302: actual v3 Blosc path=zstd-multi updated=true stored-files=2 units=2 digest=6680cefdb89a32ff53535546e06fe1a7a2b182065fcd4ace9ff094e1fea0660e
+    regression_test.go:355: actual native Blosc five arrays written and exact ordinary bundle recovered, external fixture /tmp/zs-resume/studies/2105/native-2399628104 and 135 frames
+--- PASS: TestBacklogNativeBloscLZ2533 (0.76s)
+    --- PASS: TestBacklogNativeBloscLZ2533/new (0.31s)
+    --- PASS: TestBacklogNativeBloscLZ2533/prior (0.45s)
+PASS
