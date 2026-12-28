@@ -1,0 +1,222 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52927,9 +52927,35 @@
+ 	// sums and ends, before the record's own, and its nodes, one entry per place in the tree. They are live with
+ 	// the manifest itself, also when a body serves its object. When ok is false they are the unreadable ones. A
+ 	// verdict that is not expanded holds the record's own rows only, and says nothing about the tree (DF170).
+-	tree     listRef
+-	nodes    []graphRef
+-	expanded bool
++	tree      listRef
++	nodes     []graphRef
++	expanded  bool
++	objBinary bool // internal graph verdict: objSHA is 32 immutable digest bytes, not text
++}
++
++// objectDigest preserves the legacy string path and direct test/diagnostic
++// verdict contract. Internal binary graph verdicts avoid a hex round trip.
++func (m *reachManifest) objectDigest() ([32]byte, error) {
++	if m.objBinary && len(m.objSHA) == 32 {
++		var d [32]byte
++		copy(d[:], m.objSHA)
++		return d, nil
++	}
++	return decodeHexSHA256(m.objSHA)
++}
++func (m *reachManifest) objectHex() string {
++	if m.objBinary && len(m.objSHA) == 32 {
++		return hex.EncodeToString([]byte(m.objSHA))
++	}
++	return m.objSHA
++}
++func (m *reachManifest) objectMatches(sum [32]byte) bool {
++	if m.objBinary && len(m.objSHA) == 32 {
++		d, _ := m.objectDigest()
++		return d == sum
++	}
++	// Keep the legacy exact text comparison (including case).
++	return hex.EncodeToString(sum[:]) == m.objSHA
+ }
+ 
+ // eachOwn calls f for the rows the record itself holds, not those of its tree, until f returns false.
+@@ -53522,7 +53548,7 @@
+ 
+ // matches reports that the root represents the manifest's object.
+ func (r *graphRep) matches(v *reachManifest) bool {
+-	return hex.EncodeToString(r.obj[:]) == v.objSHA && r.size == v.total
++	return v.objectMatches(r.obj) && r.size == v.total
+ }
+ 
+ // graphBody is a live authority record (DF82): its in-edges from live manifests served by it (nMan) and from
+@@ -54064,7 +54090,7 @@
+ 	if !first {
+ 		return
+ 	}
+-	obj, err := decodeHexSHA256(v.objSHA)
++	obj, err := v.objectDigest()
+ 	if err != nil {
+ 		if handled {
+ 			b.bad = "object digest"
+@@ -54596,7 +54622,9 @@
+ 	nc := len(changes)
+ 	changes = append(changes, flips...)
+ 	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h, false) })
++		func(h *packHandles, k int) {
++			changes[k].v = s.analyzeManifestRaw(changes[k].id, changes[k].sha, h, false)
++		})
+ 	rep.GraphReads += len(changes)
+ 	changes, flips = changes[:nc], changes[nc:]
+ 	// A manifest's list: the rows of its record, and the tree of a paged one by an edge to its root (DF170). A
+@@ -54621,7 +54649,7 @@
+ 		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
+ 			return res, "manifest read"
+ 		}
+-		obj, objErr := decodeHexSHA256(v.objSHA)
++		obj, objErr := v.objectDigest()
+ 		if ch.retier { // on the side it is counted on; a flip below moves it at its new tier
+ 			if k := g.mans.aux[g.mans.find(ch.sha)]; k&1 == 1 {
+ 				if objErr != nil || graphObjKey(obj, true) != k {
+@@ -54664,7 +54692,7 @@
+ 		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
+ 			return res, "manifest read"
+ 		}
+-		obj, err := decodeHexSHA256(v.objSHA)
++		obj, err := v.objectDigest()
+ 		if _, logged := dirty[obj]; err != nil || !logged {
+ 			continue // another object with the same prefix
+ 		}
+@@ -54866,7 +54894,7 @@
+ 		ga.trNodes = map[[32]byte]*graphBody{}
+ 	}
+ 	parallelForState(len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h, false) })
++		func(h *packHandles, k int) { jr[k].v = s.analyzeManifestRaw(jr[k].id, jr[k].sha, h, false) })
+ 	rep.GraphReads += len(jr)
+ 	trBodies := map[[32]byte]bool{}
+ 	var trLists listEdges
+@@ -54883,7 +54911,7 @@
+ 		}
+ 		tr.manifests.put(r.sha, 0)
+ 		trIDs[r.id] = true
+-		if obj, err := decodeHexSHA256(v.objSHA); err == nil && ga.present(obj) {
++		if obj, err := v.objectDigest(); err == nil && ga.present(obj) {
+ 			if !ga.transient(obj, v.total, authHardDepth+1, tr, trBodies) {
+ 				return res, "journal root record"
+ 			}
+@@ -55092,7 +55120,7 @@
+ 	}
+ 	g.mu.RUnlock()
+ 	parallelForState(len(aud), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-		func(h *packHandles, k int) { aud[k].v = s.analyzeManifest(aud[k].id, aud[k].sha, h, false) })
++		func(h *packHandles, k int) { aud[k].v = s.analyzeManifestRaw(aud[k].id, aud[k].sha, h, false) })
+ 	rep.GraphReads += len(aud)
+ 	res.ManifestsChecked = len(changes) + len(jr) + len(aud)
+ 	g.mu.RLock()
+@@ -55113,7 +55141,7 @@
+ 		}
+ 		if k&1 == 1 {
+ 			// Served by its object's record (DF82): that record must be counted; its CDC list is not live.
+-			obj, err := decodeHexSHA256(v.objSHA)
++			obj, err := v.objectDigest()
+ 			if gb := g.bodies[obj]; err != nil || graphObjKey(obj, true) != k || gb == nil || gb.size != v.total {
+ 				g.mu.RUnlock()
+ 				log.Printf("zeros3: live graph: manifest %x is not counted on its record; rebuilding", a.sha[:6])
+@@ -55665,7 +55693,7 @@
+ 		}
+ 	}
+ 	parallelForState(len(ws), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-		func(h *packHandles, k int) { ws[k].v = s.analyzeManifest(ws[k].id, ws[k].sha, h, false) })
++		func(h *packHandles, k int) { ws[k].v = s.analyzeManifestRaw(ws[k].id, ws[k].sha, h, false) })
+ 	gr.reads += len(ws)
+ 	for _, w := range ws {
+ 		read[w.sha] = w.v
+@@ -56320,6 +56348,12 @@
+ // Without expand a paged list's tree is not read: the caller settles it with every other tree it meets, so a node
+ // that several of them share is read once (DF170).
+ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles, expand bool) *reachManifest {
++	return s.analyzeManifestMode(uuid, sha, h, expand, false)
++}
++func (s *Store) analyzeManifestRaw(uuid string, sha [32]byte, h *packHandles, expand bool) *reachManifest {
++	return s.analyzeManifestMode(uuid, sha, h, expand, true)
++}
++func (s *Store) analyzeManifestMode(uuid string, sha [32]byte, h *packHandles, expand, rawObject bool) *reachManifest {
+ 	m := &reachManifest{expanded: expand}
+ 	data, verified, rerr := s.loadManifestBytesV(uuid, sha, h)
+ 	if rerr != nil {
+@@ -56377,8 +56411,12 @@
+ 			return m
+ 		}
+ 		if obj != nil {
+-			var h [2 * sha256.Size]byte
+-			bm.ObjectSHA256 = string(hex.AppendEncode(h[:0], obj))
++			if rawObject && len(obj) == sha256.Size {
++				m.objSHA, m.objBinary = string(obj), true
++			} else {
++				var h [2 * sha256.Size]byte
++				bm.ObjectSHA256 = string(hex.AppendEncode(h[:0], obj))
++			}
+ 		}
+ 		n := len(rows) / manifestBinChunk
+ 		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
+@@ -56411,7 +56449,10 @@
+ 			return m
+ 		}
+ 	}
+-	m.total, m.objSHA = man.TotalLength, man.ObjectSHA256
++	m.total = man.TotalLength
++	if !m.objBinary {
++		m.objSHA = man.ObjectSHA256
++	}
+ 	if man.ManifestFormatVersion != manifestFormatVersion || man.CDCFormatVersion != cdcFormatVersion || man.HashAlgorithm != "sha256" {
+ 		bad("manifest declares an unsupported format/CDC/hash version")
+ 		m.sums, m.ends = nil, nil
+@@ -56878,7 +56919,11 @@
+ 		parallelForState(len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 			func(h *packHandles, k int) {
+ 				i := int(visit[k])
+-				verdicts[i-ub] = s.analyzeManifest(mans.id(i), mans.shas[i], h, expand)
++				if o.graph != nil && !o.deep && !o.keepManifests && o.cur == nil {
++					verdicts[i-ub] = s.analyzeManifestRaw(mans.id(i), mans.shas[i], h, expand)
++				} else {
++					verdicts[i-ub] = s.analyzeManifest(mans.id(i), mans.shas[i], h, expand)
++				}
+ 			})
+ 	}
+ 
+@@ -57049,7 +57094,7 @@
+ 				}
+ 				// A manifest whose content has a valid authoritative body is rooted through
+ 				// that body; its CDC chunk list is then only a virtual index. Any doubt keeps the list.
+-				handled := actx.observe(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
++				handled := actx.observe(manifestV1{ObjectSHA256: v.objectHex(), TotalLength: v.total}, func(chunks []chunkRef) {
+ 					want(st.scope, bucket, key, nil, chunks, false)
+ 				})
+ 				if !handled {
+@@ -57087,7 +57132,7 @@
+ 				}
+ 				// The optional representation of a live manifest is part of the same root:
+ 				// its chunks are wanted (and observed) beside the manifest's own.
+-				rctx.observe(uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
++				rctx.observe(uuid, manifestV1{ObjectSHA256: v.objectHex(), TotalLength: v.total}, func(chunks []chunkRef) {
+ 					own.represented(uuid)
+ 					want(st.scope, bucket, key, nil, chunks, true)
+ 				})
+@@ -58781,7 +58826,7 @@
+ // pass must hash it, or records in *found what metadata alone settles.
+ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+ 	m := rr.manifests[id]
+-	wantSum, herr := decodeHexSHA256(m.objSHA)
++	wantSum, herr := m.objectDigest()
+ 	if herr != nil {
+ 		*found = append(*found, VerifyIssue{Kind: "invalid", Subject: "manifest " + id, Detail: "object_sha256 is malformed: " + herr.Error()})
+ 		return ms
+@@ -280519,7 +280564,7 @@
+ // served notes that a body stands for the manifest's chunks.
+ func (u *ownerMarks) served(v *reachManifest) {
+ 	if u != nil && u.at != 0 {
+-		if sha, err := decodeHexSHA256(v.objSHA); err == nil {
++		if sha, err := v.objectDigest(); err == nil {
+ 			u.reaching.add(sha, u.at)
+ 		}
+ 	}

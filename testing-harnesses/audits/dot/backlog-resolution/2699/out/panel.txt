@@ -1,0 +1,8 @@
+=== RUN   TestBacklogSignedWindowFD2698
+    regression_test.go:112: rep=0 actual signed ranges=128 raw-window reads=720 bytes=127447064 fd-cache opens=4 wall=178.61478ms alloc=270092768
+    regression_test.go:112: rep=1 actual signed ranges=128 raw-window reads=716 bytes=126922776 fd-cache opens=4 wall=1.037931295s alloc=269347096
+    regression_test.go:112: rep=2 actual signed ranges=128 raw-window reads=727 bytes=128364568 fd-cache opens=4 wall=199.657885ms alloc=270899136
+    regression_test.go:112: rep=3 actual signed ranges=128 raw-window reads=720 bytes=127447064 fd-cache opens=3 wall=184.253708ms alloc=270070048
+    regression_test.go:112: rep=4 actual signed ranges=128 raw-window reads=721 bytes=127578136 fd-cache opens=4 wall=182.866404ms alloc=270209520
+--- PASS: TestBacklogSignedWindowFD2698 (3.06s)
+PASS

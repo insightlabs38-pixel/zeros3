@@ -1,0 +1,2 @@
+# D75-F low-churn authentic compressed-source unit retention holdout
+2701 actual128/1024 overwrite+prune led to normal txn repack freeing all1152 dead units even on gzip, while split retained dead old data; forced partly-dead both identical. To test original random low-churn overhead, same genuine gzip source content native split/txn, zero/10/51 updates (0/1/5%), exact authenticated unit/other dead/whole physical charge after real seal/default GC/repack/forced repack, all native current/deep. No new seal/retirement policy or hidden claim.

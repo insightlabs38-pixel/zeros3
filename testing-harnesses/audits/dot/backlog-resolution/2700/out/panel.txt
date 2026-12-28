@@ -1,0 +1,14 @@
+=== RUN   TestBacklogRawReachManifest2700
+    regression_test.go:165: actual struct size stock=232 reference=248
+    regression_test.go:193: actual native binary roots=4096 arm=0 rep=0 total=43333747 scan wall=5.664984ms alloc=3081792
+    regression_test.go:193: actual native binary roots=4096 arm=1 rep=0 total=43333747 scan wall=6.539645ms alloc=1967680
+    regression_test.go:193: actual native binary roots=4096 arm=1 rep=1 total=43333747 scan wall=6.418273ms alloc=1967736
+    regression_test.go:193: actual native binary roots=4096 arm=0 rep=1 total=43333747 scan wall=5.822983ms alloc=3081848
+    regression_test.go:193: actual native binary roots=4096 arm=0 rep=2 total=43333747 scan wall=5.103196ms alloc=3081848
+    regression_test.go:193: actual native binary roots=4096 arm=1 rep=2 total=43333747 scan wall=5.587098ms alloc=1967736
+    regression_test.go:193: actual native binary roots=4096 arm=1 rep=3 total=43333747 scan wall=5.478723ms alloc=1967736
+    regression_test.go:193: actual native binary roots=4096 arm=0 rep=3 total=43333747 scan wall=4.825747ms alloc=3081848
+    regression_test.go:193: actual native binary roots=4096 arm=0 rep=4 total=43333747 scan wall=4.876894ms alloc=3081848
+    regression_test.go:193: actual native binary roots=4096 arm=1 rep=4 total=43333747 scan wall=5.151359ms alloc=1967736
+--- PASS: TestBacklogRawReachManifest2700 (1.27s)
+PASS
