@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "4153831819cd32a637ab11e403db38cb334a49b099a69d18e45f10a2a6cc1cc4"
+ 
+ // END rgProducerSource
+ 
+@@ -190988,6 +190988,20 @@
+ // geom is the shape of a new set for a pack of size bytes that no class asks more or less of.
+ func (c *protectConfig) geom(size int64) protGeom { return c.geomFor(size, c.base()) }
+ 
++// classDataLimit bounds a class by actual declared group placement. The base
++// configuration still promises its maximum k (validate checks it unchanged).
++// A class with different positive parity can use fewer, longer data columns
++// rather than reject every shape because the maximum k would be unsafe.
++func (c *protectConfig) classDataLimit(m int) int {
++	k := min(c.K, len(c.Domains)-m)
++	if m > 0 && m != c.M {
++		for k > 0 && c.tolerates(protGeom{k: k, m: m}) == 0 {
++			k--
++		}
++	}
++	return k
++}
++
+ // geomFor is the shape of a new set for a pack of size bytes with n.m parity columns: the k with the least allocated bytes,
+ // the smaller of equals. In local mode either every column is at least Column long, or k <= m and the parity alone gives the
+ // pack, which n.whole asks for. In domains k+m columns need as many domains.
+@@ -190998,7 +191012,7 @@
+ 			limit = min(limit, n.m)
+ 		}
+ 	} else {
+-		limit = min(limit, len(c.Domains)-n.m)
++		limit = c.classDataLimit(n.m)
+ 	}
+ 	best := protGeom{k: 1, m: n.m, slice: c.Slice, size: size}
+ 	for k := 2; k <= limit; k++ {
+@@ -198436,8 +198450,8 @@
+ 			return fmt.Errorf("protect: %s: whole is for sets beside the store, with m of at least 1 (in domains every set survives the loss of its pack)", cl.Root)
+ 		case !c.local() && len(c.Domains) < cl.M+1:
+ 			return fmt.Errorf("protect: %s: %d parity columns and one of data need %d domains; %d configured", cl.Root, cl.M, cl.M+1, len(c.Domains))
+-		case !c.local() && cl.M > 0 && c.tolerates(protGeom{k: min(c.K, len(c.Domains)-cl.M), m: cl.M}) == 0:
+-			return fmt.Errorf("protect: %s: the loss of one declared group would take more than %d columns of a set", cl.Root, cl.M)
++		case !c.local() && cl.M > 0 && c.classDataLimit(cl.M) < 1:
++			return fmt.Errorf("protect: %s: no geometry can survive the loss of one declared group with %d parity columns", cl.Root, cl.M)
+ 		}
+ 	}
+ 	return nil
+@@ -199125,7 +199139,7 @@
+ 	case cfg.local():
+ 		return fmt.Sprintf("damage to any %d columns per row of each of its packs' sets; not the loss of the device", n.m)
+ 	}
+-	g := protGeom{k: min(cfg.K, len(cfg.Domains)-n.m), m: n.m}
++	g := protGeom{k: cfg.classDataLimit(n.m), m: n.m}
+ 	return fmt.Sprintf("the loss of its pack files and of any %d of the %d domains (%d declared groups)", n.m, len(cfg.Domains), cfg.tolerates(g))
+ }
+ 
