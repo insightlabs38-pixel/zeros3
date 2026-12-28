@@ -5598,3 +5598,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:38 UTC: 4bc119d4 verified25 paths #589 count589. Ref2650/51/53 all0,2652 actual native panel1 legitimate free-space floor; corrected2658 queued. Native2655 normal0 race ongoing; 2656/57/58/59 queued with exact sources. Reclaimed old archive caches326.24+148.35MB receipts. Actual predecessor compile included before2659. No cumulative.
 
 2026-12-28 04:41 UTC: 3532ebae verified49 paths, count589. Native2655 all0 final1fe225bb #590 pending publication. Ref2656 first compile1 retained/corrected2661 queued. Native2657 building,2658,2659,2660,2661 queued. Reclaimed295.56MB old reproducible cache, lossless generated exact source copy packing23.70MB receipts. No cumulative.
+
+2026-12-28 04:45 UTC: 22961198 verified35 paths #590 count590; user/Activity last04:43. Native2657 normal0 with exact record/body and actual charge14.68→4.19MB, race active. 2658–61 and2663 queued; 2662 source reconciliation. Reclaimed177.98MB old reproducible cache with receipt. No cumulative.
