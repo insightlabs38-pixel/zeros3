@@ -1,0 +1,9 @@
+118133:	storeFormatVersionSupported       = storeFormatVersionSegAuth
+118206:func (s *Store) publishRepRootAt(r *repRoot, floor int) error {
+122953:	floor, err := repFloorOf(b.env, reach)
+148581:func AuthTransferMode(src, dst AuthCaps) string {
+148788:			if need.pqExt {
+184124:func (f storeFormat) unknownFeature() string {
+184189:		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
+321829:		need.pqExt = need.pqExt || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0] != repPQrecipeBase(obj.Recipe[0])
+321873:func repFloorOf(env *repEnv, reach *repReach) (int, error) {
