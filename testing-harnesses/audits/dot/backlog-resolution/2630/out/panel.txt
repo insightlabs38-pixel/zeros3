@@ -1,0 +1,31 @@
+=== RUN   TestBacklogSelectiveCodedLiteral2630
+=== RUN   TestBacklogSelectiveCodedLiteral2630/larger-same-revisions-Git
+    regression_test.go:79: actual base=47a61ab639ed97de05cbb0e6df8f74c2e540ed192970113ba4129387953e294e target=f10186bbc270095188bcaaf6ff6c6b4ec4f66d38ec12c3ca067b90f8c8a22498 lengths=1614168/4728334
+    regression_test.go:102: case=larger-same-revisions-Git arm=stock selected coded frames=0
+    regression_test.go:198: case=larger-same-revisions-Git arm=stock native envelope=3056118 pieces=106 raw/coded frames=12/13 source allocation delta=3117056 exact cold ranges=12 logical piece bytes=1497870 program bytes=962639 encode=161.884054ms
+    regression_test.go:102: case=larger-same-revisions-Git arm=selective-isolation selected coded frames=11
+    regression_test.go:198: case=larger-same-revisions-Git arm=selective-isolation native envelope=3049769 pieces=122 raw/coded frames=38/20 source allocation delta=3170304 exact cold ranges=12 logical piece bytes=1294894 program bytes=757107 encode=198.586098ms
+=== RUN   TestBacklogSelectiveCodedLiteral2630/compressed-pack-edit
+    regression_test.go:79: actual base=59d2b6f31091b236e42da565f213a0988a38b035bb395d4d09df2761700f8f91 target=35cca57a042bd1e70f5b51511c9f69a9ca0085596921eab123ef42a28cc981b3 lengths=4194304/4194304
+    regression_test.go:102: case=compressed-pack-edit arm=stock selected coded frames=0
+    regression_test.go:198: case=compressed-pack-edit arm=stock native envelope=786667 pieces=31 raw/coded frames=8/5 source allocation delta=815104 exact cold ranges=18 logical piece bytes=2099724 program bytes=1048681 encode=41.59047ms
+    regression_test.go:102: case=compressed-pack-edit arm=selective-isolation selected coded frames=0
+    regression_test.go:198: case=compressed-pack-edit arm=selective-isolation native envelope=786667 pieces=31 raw/coded frames=8/5 source allocation delta=815104 exact cold ranges=18 logical piece bytes=2099724 program bytes=1048681 encode=41.315178ms
+=== RUN   TestBacklogSelectiveCodedLiteral2630/actual-pack-edit
+    regression_test.go:79: actual base=47a61ab639ed97de05cbb0e6df8f74c2e540ed192970113ba4129387953e294e target=15555236ec160f6fd3c9f0bce4b58edf9e6e59aa2fd87a371c0268b75a597fc2 lengths=1614168/1614168
+    regression_test.go:102: case=actual-pack-edit arm=stock selected coded frames=0
+    regression_test.go:198: case=actual-pack-edit arm=stock native envelope=65704 pieces=4 raw/coded frames=4/1 source allocation delta=73728 exact cold ranges=16 logical piece bytes=1641560 program bytes=393416 encode=3.62955ms
+    regression_test.go:102: case=actual-pack-edit arm=selective-isolation selected coded frames=1
+    regression_test.go:198: case=actual-pack-edit arm=selective-isolation native envelope=65709 pieces=4 raw/coded frames=5/1 source allocation delta=73728 exact cold ranges=16 logical piece bytes=1379496 program bytes=131244 encode=3.454951ms
+=== RUN   TestBacklogSelectiveCodedLiteral2630/small-actual-Git
+    regression_test.go:79: actual base=3ef6c72315473c1bed6ba9a0ada74d9890549def894d94fe7f137f83dd1bc5d8 target=e95940d66c2cf9a0a84bd2d1991fbeca7bae2f576e3ed0ffd1d405212966ed8c lengths=121532/328686
+    regression_test.go:102: case=small-actual-Git arm=stock selected coded frames=0
+    regression_test.go:198: case=small-actual-Git arm=stock native envelope=202879 pieces=9 raw/coded frames=1/2 source allocation delta=217088 exact cold ranges=12 logical piece bytes=1386722 program bytes=1013762 encode=12.191957ms
+    regression_test.go:102: case=small-actual-Git arm=selective-isolation selected coded frames=2
+    regression_test.go:198: case=small-actual-Git arm=selective-isolation native envelope=203118 pieces=9 raw/coded frames=4/5 source allocation delta=221184 exact cold ranges=12 logical piece bytes=883475 program bytes=312715 encode=105.32485ms
+--- PASS: TestBacklogSelectiveCodedLiteral2630 (2.27s)
+    --- PASS: TestBacklogSelectiveCodedLiteral2630/larger-same-revisions-Git (0.94s)
+    --- PASS: TestBacklogSelectiveCodedLiteral2630/compressed-pack-edit (0.43s)
+    --- PASS: TestBacklogSelectiveCodedLiteral2630/actual-pack-edit (0.18s)
+    --- PASS: TestBacklogSelectiveCodedLiteral2630/small-actual-Git (0.68s)
+PASS

@@ -1,0 +1,11 @@
+=== RUN   TestBacklogJournalManifestLiveness2633
+    regression_test.go:71: initial original native snapshot live manifests=64 journal introduced exact=64 missing=0
+    regression_test.go:112: recipient snapshot-only actual live manifests=64 journal introduced exact=0 missing=64; all original bytes and deep exact
+    regression_test.go:133: epoch=0 pruned=64 live=128 exact retained journal=128 missing=0 actual fold cut=0 segments=2
+    regression_test.go:133: epoch=1 pruned=64 live=128 exact retained journal=64 missing=64 actual fold cut=130 segments=2
+    regression_test.go:133: epoch=2 pruned=64 live=128 exact retained journal=64 missing=64 actual fold cut=195 segments=2
+    regression_test.go:133: epoch=3 pruned=64 live=128 exact retained journal=64 missing=64 actual fold cut=260 segments=2
+    regression_test.go:133: epoch=4 pruned=64 live=128 exact retained journal=64 missing=64 actual fold cut=325 segments=2
+    regression_test.go:156: actual reopened source live=128 journal exact=64 missing=64 old snapshot all64 original and deep exact
+--- PASS: TestBacklogJournalManifestLiveness2633 (0.99s)
+PASS

@@ -1,0 +1,19 @@
+=== RUN   TestBacklogGroupedManifestPhysical2632
+    regression_test.go:148: native exact manifests=4224 record charge=676238 source journal=324292
+    regression_test.go:225: group=32 actual page records=132 directory raw=190092 native group+directory pack length=476273 allocated=479232 incumbent manifest record charge=676238 build+reopen=35.118651ms
+    regression_test.go:301: group=32 order=sequential arm=native exact manifests=4224 selected record requests=4224 logical bytes=389006 stored bytes=389006 wall=17.511008ms
+    regression_test.go:301: group=32 order=sequential arm=group exact manifests=4224 selected record requests=132 logical bytes=389666 stored bytes=304336 wall=8.451489ms
+    regression_test.go:301: group=32 order=random arm=native exact manifests=4224 selected record requests=4224 logical bytes=389006 stored bytes=389006 wall=16.809268ms
+    regression_test.go:301: group=32 order=random arm=group exact manifests=4224 selected record requests=4104 logical bytes=12115028 stored bytes=9462128 wall=76.711742ms
+    regression_test.go:225: group=128 actual page records=33 directory raw=186924 native group+directory pack length=456853 allocated=458752 incumbent manifest record charge=676238 build+reopen=29.76312ms
+    regression_test.go:301: group=128 order=sequential arm=native exact manifests=4224 selected record requests=4224 logical bytes=389006 stored bytes=389006 wall=16.036307ms
+    regression_test.go:301: group=128 order=sequential arm=group exact manifests=4224 selected record requests=33 logical bytes=389171 stored bytes=292714 wall=8.083169ms
+    regression_test.go:301: group=128 order=random arm=native exact manifests=4224 selected record requests=4224 logical bytes=389006 stored bytes=389006 wall=23.19518ms
+    regression_test.go:301: group=128 order=random arm=group exact manifests=4224 selected record requests=3732 logical bytes=44011711 stored bytes=33102651 wall=220.316036ms
+    regression_test.go:225: group=512 actual page records=9 directory raw=186156 native group+directory pack length=453102 allocated=454656 incumbent manifest record charge=676238 build+reopen=34.243425ms
+    regression_test.go:301: group=512 order=sequential arm=native exact manifests=4224 selected record requests=4224 logical bytes=389006 stored bytes=389006 wall=19.293223ms
+    regression_test.go:301: group=512 order=sequential arm=group exact manifests=4224 selected record requests=9 logical bytes=389051 stored bytes=291026 wall=7.235775ms
+    regression_test.go:301: group=512 order=random arm=native exact manifests=4224 selected record requests=4224 logical bytes=389006 stored bytes=389006 wall=16.510176ms
+    regression_test.go:301: group=512 order=random arm=group exact manifests=4224 selected record requests=2254 logical bytes=102623761 stored bytes=76663728 wall=400.519552ms
+--- PASS: TestBacklogGroupedManifestPhysical2632 (2.39s)
+PASS
