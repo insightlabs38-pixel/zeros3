@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2580/generate.py", line 7, in <module>
+    a.resize(exclusive_max=target,expand_only=False,metadata_only=True).result()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: resize(): incompatible function arguments. The following argument types are supported:
+    1. (self: tensorstore.TensorStore, inclusive_min: Optional[Sequence[Optional[int]]] = None, exclusive_max: Optional[Sequence[Optional[int]]] = None, resize_metadata_only: bool = False, resize_tied_bounds: bool = False, expand_only: bool = False, shrink_only: bool = False) -> tensorstore.Future[tensorstore.TensorStore]
+
+Invoked with: TensorStore({
+  'context': {
+    'cache_pool': {},
+    'data_copy_concurrency': {},
+    'file_io_concurrency': {},
+    'file_io_locking': {},
+    'file_io_memmap': False,
+    'file_io_sync': True,
+  },
+  'driver': 'n5',
+  'dtype': 'int16',
+  'kvstore': {
+    'driver': 'file',
+    'path': '/workspace/scratch/59970b1bf780/zs-n5-2580/',
+  },
+  'metadata': {
+    'blockSize': [64, 25, 53],
+    'compression': {'type': 'raw'},
+    'dataType': 'int16',
+    'dimensions': [128, 25, 53],
+  },
+  'transform': {
+    'input_exclusive_max': [[128], [25], [53]],
+    'input_inclusive_min': [0, 0, 0],
+  },
+}); kwargs: exclusive_max=(127, 25, 53), expand_only=False, metadata_only=True

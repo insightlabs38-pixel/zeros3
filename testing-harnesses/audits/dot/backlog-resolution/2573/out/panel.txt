@@ -1,0 +1,68 @@
+=== RUN   TestBacklogN5ZarrRange2573
+=== RUN   TestBacklogN5ZarrRange2573/raw-0
+    regression_test.go:136: actual raw stage=0 body=265200 native named=0 copied=265200 target commit new block bytes=265200 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/raw-1
+    regression_test.go:136: actual raw stage=1 body=265200 native named=0 copied=265200 target commit new block bytes=265200 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/gzip-0
+    regression_test.go:136: actual gzip stage=0 body=135564 native named=0 copied=135564 target commit new block bytes=109509 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/gzip-1
+    regression_test.go:136: actual gzip stage=1 body=135547 native named=0 copied=135547 target commit new block bytes=109492 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/zstd-0
+    regression_test.go:136: actual zstd stage=0 body=136420 native named=0 copied=136420 target commit new block bytes=110384 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/zstd-1
+    regression_test.go:136: actual zstd stage=1 body=136411 native named=0 copied=136411 target commit new block bytes=110375 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/sparse-zstd-0
+    regression_test.go:136: actual sparse-zstd stage=0 body=608 native named=0 copied=608 target commit new block bytes=0 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/sparse-zstd-1
+    regression_test.go:136: actual sparse-zstd stage=1 body=623 native named=0 copied=623 target commit new block bytes=0 selected hashes=10
+=== RUN   TestBacklogN5ZarrRange2573/int8-0
+    regression_test.go:136: actual int8 stage=0 body=6120 native named=0 copied=6120 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/uint8-0
+    regression_test.go:136: actual uint8 stage=0 body=6120 native named=0 copied=6120 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/int16-0
+    regression_test.go:136: actual int16 stage=0 body=12240 native named=0 copied=12240 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/uint16-0
+    regression_test.go:136: actual uint16 stage=0 body=12240 native named=0 copied=12240 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/int32-0
+    regression_test.go:136: actual int32 stage=0 body=24480 native named=0 copied=24480 target commit new block bytes=24480 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/uint32-0
+    regression_test.go:136: actual uint32 stage=0 body=24480 native named=0 copied=24480 target commit new block bytes=24480 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/int64-0
+    regression_test.go:136: actual int64 stage=0 body=48960 native named=0 copied=48960 target commit new block bytes=48960 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/uint64-0
+    regression_test.go:136: actual uint64 stage=0 body=48960 native named=0 copied=48960 target commit new block bytes=48960 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/float32-0
+    regression_test.go:136: actual float32 stage=0 body=7285 native named=0 copied=7285 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/float64-0
+    regression_test.go:136: actual float64 stage=0 body=8774 native named=0 copied=8774 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/rank1-0
+    regression_test.go:136: actual rank1 stage=0 body=7268 native named=0 copied=7268 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/rank8-0
+    regression_test.go:136: actual rank8 stage=0 body=18432 native named=0 copied=18432 target commit new block bytes=0 selected hashes=4
+=== RUN   TestBacklogN5ZarrRange2573/large-raw-0
+    regression_test.go:136: actual large-raw stage=0 body=339200 native named=339200 copied=0 target commit new block bytes=0 selected hashes=4
+=== NAME  TestBacklogN5ZarrRange2573
+    regression_test.go:139: actual native v3 N5 range composition stages=21 queries=132
+--- PASS: TestBacklogN5ZarrRange2573 (1.62s)
+    --- PASS: TestBacklogN5ZarrRange2573/raw-0 (0.10s)
+    --- PASS: TestBacklogN5ZarrRange2573/raw-1 (0.08s)
+    --- PASS: TestBacklogN5ZarrRange2573/gzip-0 (0.09s)
+    --- PASS: TestBacklogN5ZarrRange2573/gzip-1 (0.07s)
+    --- PASS: TestBacklogN5ZarrRange2573/zstd-0 (0.08s)
+    --- PASS: TestBacklogN5ZarrRange2573/zstd-1 (0.08s)
+    --- PASS: TestBacklogN5ZarrRange2573/sparse-zstd-0 (0.04s)
+    --- PASS: TestBacklogN5ZarrRange2573/sparse-zstd-1 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/int8-0 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/uint8-0 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/int16-0 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/uint16-0 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/int32-0 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/uint32-0 (0.03s)
+    --- PASS: TestBacklogN5ZarrRange2573/int64-0 (0.04s)
+    --- PASS: TestBacklogN5ZarrRange2573/uint64-0 (0.04s)
+    --- PASS: TestBacklogN5ZarrRange2573/float32-0 (0.15s)
+    --- PASS: TestBacklogN5ZarrRange2573/float64-0 (0.15s)
+    --- PASS: TestBacklogN5ZarrRange2573/rank1-0 (0.23s)
+    --- PASS: TestBacklogN5ZarrRange2573/rank8-0 (0.19s)
+    --- PASS: TestBacklogN5ZarrRange2573/large-raw-0 (0.05s)
+PASS

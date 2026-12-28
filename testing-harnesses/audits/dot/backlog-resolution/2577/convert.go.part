@@ -1,0 +1,98 @@
+// N5ZarrConversion identifies the immutable source and target generation of a
+// numerical conversion. Direct body references and copied body bytes are
+// distinct: the existing file-tree mapping policy can copy small ranges.
+type N5ZarrConversion struct {
+ Source N5Info `json:"source"`
+ Tree string `json:"tree"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ Path string `json:"path"`
+ Codec string `json:"codec"`
+ DirectBlocks int64 `json:"direct_blocks"`
+ ReencodedBlocks int64 `json:"reencoded_blocks"`
+ NamedBytes int64 `json:"named_bytes"`
+ CopiedBytes int64 `json:"copied_bytes"`
+ ReencodedBytes int64 `json:"reencoded_bytes"`
+ OutsideGrid int64 `json:"outside_grid"`
+ OtherFiles int64 `json:"other_files"`
+ SourceBytes int64 `json:"source_bytes"`
+}
+type n5BodyProof struct{offset,length int64;sum [32]byte}
+func n5ZarrMeta(info N5Info,kind string,checksum bool,attrs map[string]json.RawMessage)([]byte,error){
+ order:=make([]int,len(info.Shape));for i:=range order{order[i]=len(order)-1-i}
+ codecs:=[]any{map[string]any{"name":"transpose","configuration":map[string]any{"order":order}},map[string]any{"name":"bytes","configuration":map[string]any{"endian":"big"}}}
+ switch kind{case "gzip":codecs=append(codecs,map[string]any{"name":"gzip","configuration":map[string]any{"level":3}});case "zstd":codecs=append(codecs,map[string]any{"name":"zstd","configuration":map[string]any{"level":3,"checksum":checksum}})}
+ return json.Marshal(map[string]any{"zarr_format":3,"node_type":"array","shape":info.Shape,"data_type":info.DataType,"chunk_grid":map[string]any{"name":"regular","configuration":map[string]any{"chunk_shape":info.Chunks}},"chunk_key_encoding":map[string]any{"name":"default","configuration":map[string]any{"separator":"/"}},"fill_value":0,"codecs":codecs,"attributes":attrs})
+}
+func n5ZarrPad(b []byte,sh,full []int64,dt arrayDType)[]byte{
+ if slices.Equal(sh,full){return b}
+ out:=make([]byte,arrayProd(full)*int64(dt.size));dst,src:=slices.Clone(full),slices.Clone(sh);slices.Reverse(dst);slices.Reverse(src)
+ zero:=make([]int64,len(sh));ones:=slices.Repeat([]int64{1},len(sh))
+ arrayCopy(out,dst,zero,ones,b,src,zero,ones,src,dt.size);return out
+}
+// N5ToZarr converts regular numeric N5 to a native-readable standard Zarr v3
+// dataset in one destination FileTree generation. A compatible full block
+// reuses its verified compressed/raw body, clipped blocks are padded in
+// first-axis order, and other supported codecs become standard Zstd.
+func (s *Store) N5ToZarr(ctx context.Context,tree string,gen uint64,at,dest string,expect uint64,destPath string)(N5ZarrConversion,error){
+ var res N5ZarrConversion
+ if ctx==nil{return res,arrayErr("N5 conversion requires context")};if e:=ctx.Err();e!=nil{return res,e}
+ v,e:=s.n5Open(tree,gen,at);if e!=nil{return res,e};defer v.rd.Close()
+ srcMeta,e:=v.readFile(v.info.Path+"attributes.json",arrayMaxMeta);if e!=nil{return res,e}
+ var attrs map[string]json.RawMessage;if e=json.Unmarshal(srcMeta,&attrs);e!=nil{return res,e}
+ for _,k:=range []string{"dimensions","blockSize","dataType","compression","n5"}{delete(attrs,k)}
+ kind:=v.codec;checksum:=false
+ if kind!="raw"&&kind!="zstd"&&(kind!="gzip"||v.zlib){kind="zstd";checksum=true}
+ meta,e:=n5ZarrMeta(v.info,kind,checksum,attrs);if e!=nil{return res,e}
+ if len(meta)>arrayMaxMeta{return res,arrayErr("converted Zarr metadata resource bound")}
+ names,e:=ftSplit("n5-to-zarr",destPath);if e!=nil{return res,e};destPath="/"+strings.Join(names,"/")
+ var w *FileTree
+ if dest==composeNew{if expect!=0{return res,arrayErr("new N5 conversion target has no generation")};w,e=s.fileTreeNewAs(newUUIDv7())}else{w,e=s.FileTreeOpen(dest,expect)}
+ if e!=nil{return res,e};defer w.Close()
+ if fi,er:=w.Stat(destPath);er==nil{if !fi.IsDir(){return res,fs.ErrExist};entries,er:=w.ReadDir(destPath);if er!=nil{return res,er};if len(entries)!=0{return res,fs.ErrExist}}else if !errors.Is(er,fs.ErrNotExist){return res,er}
+ if e=w.MkdirAll(destPath,0700);e!=nil{return res,e}
+ put:=func(name string,b []byte)error{
+ if e:=w.MkdirAll(path.Dir(name),0700);e!=nil{return e}
+ f,e:=w.OpenFile(name,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600);if e!=nil{return e}
+ n,e:=f.WriteAt(b,0);ce:=f.Close();if e!=nil{return e};if n!=len(b){return io.ErrShortWrite};return ce
+ }
+ if e=put(treeJoin(destPath,"zarr.json"),meta);e!=nil{return res,e}
+ res=N5ZarrConversion{Source:v.info,Path:destPath,Codec:kind}
+ // Walk first to avoid nested operation guard lifetimes while staging. Its
+ // memory is proportional to stored block paths, never the logical grid.
+ type cell struct{key string;coord []int64}
+ var stored []cell
+ e=v.rd.Walk(v.info.Path,func(f FileTreeInfo)error{
+ if er:=ctx.Err();er!=nil{return er}
+ if f.Path==""||f.Path=="attributes.json"{return nil}
+ names:=strings.Split(f.Path,"/")
+ if len(names)!=len(v.info.Shape){if !f.IsDir(){res.OtherFiles++};return nil}
+ c:=make([]int64,len(names));outside:=false
+ for i,n:=range names{x,er:=strconv.ParseInt(n,10,64);if er!=nil||x<0||strconv.FormatInt(x,10)!=n{if !f.IsDir(){res.OtherFiles++};return nil};c[i]=x;if v.info.Shape[i]==0||x>(v.info.Shape[i]-1)/v.info.Chunks[i]{outside=true}}
+ if outside{if !f.IsDir(){res.OutsideGrid++};return nil};if f.Type!=0{return arrayErr("N5 selected cell %q is not regular",f.Path)}
+ stored=append(stored,cell{f.Path,c});return nil
+ });if e!=nil{return N5ZarrConversion{},e}
+ for _,c:=range stored{
+ if e=ctx.Err();e!=nil{return N5ZarrConversion{},e}
+ var proof n5BodyProof
+ b,sh,e:=v.blockWithProof(c.coord,&proof);if e!=nil{return N5ZarrConversion{},e};if b==nil{return N5ZarrConversion{},arrayErr("N5 source cell disappeared")}
+ name:=treeJoin(destPath,"c/"+c.key)
+ if kind==v.codec&&!v.zlib&&slices.Equal(sh,v.info.Chunks){
+ if e=w.MkdirAll(path.Dir(name),0700);e!=nil{return N5ZarrConversion{},e}
+ src:=ComposeSource{Tree:tree,Generation:v.info.Generation,Commitment:v.info.Commitment,Path:v.info.Path+c.key}
+ if e=w.Apply(&FileTreeOp{Op:"compose",Path:name,Ranges:[]RootRange{{From:&src,Offset:proof.offset,Length:&proof.length}},SHA256:hex.EncodeToString(proof.sum[:])});e!=nil{return N5ZarrConversion{},e}
+ res.DirectBlocks++;continue
+ }
+ b=n5ZarrPad(b,sh,v.info.Chunks,v.dt);arraySwap(b,v.dt.unit())
+ var encoded []byte
+ switch kind{case "raw":encoded=b;case "gzip":
+ var buf bytes.Buffer;z,e:=gzip.NewWriterLevel(&buf,3);if e!=nil{return N5ZarrConversion{},e};_,e=z.Write(b);ce:=z.Close();if e!=nil{return N5ZarrConversion{},e};if ce!=nil{return N5ZarrConversion{},ce};encoded=buf.Bytes()
+ case "zstd":encoded=arrayZstd(b,checksum)}
+ if e=put(name,encoded);e!=nil{return N5ZarrConversion{},e};res.ReencodedBlocks++;res.ReencodedBytes+=int64(len(encoded))
+ }
+ if e=ctx.Err();e!=nil{return N5ZarrConversion{},e}
+ if w.from!=nil{res.NamedBytes,res.CopiedBytes=w.from.named,w.from.copied}
+ r,e:=w.Commit();if e!=nil{return N5ZarrConversion{},e}
+ res.Tree,res.Generation,res.Commitment,res.SourceBytes=r.Tree,r.Gen,hex.EncodeToString(r.commit[:]),v.bytes
+ return res,nil
+}

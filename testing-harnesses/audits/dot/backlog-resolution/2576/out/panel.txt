@@ -1,0 +1,53 @@
+=== RUN   TestBacklogN5ZarrFallback2576
+=== RUN   TestBacklogN5ZarrFallback2576/raw-trimmed-0
+    regression_test.go:251: actual raw-trimmed stage=0 direct=59 bytes=260780 named=0 copied=260780 rewritten=1 bytes=4420 selected=3
+=== RUN   TestBacklogN5ZarrFallback2576/gzip-trimmed-0
+    regression_test.go:251: actual gzip-trimmed stage=0 direct=59 bytes=135385 named=0 copied=135385 rewritten=1 bytes=160 selected=3
+=== RUN   TestBacklogN5ZarrFallback2576/zlib-0
+    regression_test.go:251: actual zlib stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136720 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/zlib-1
+    regression_test.go:251: actual zlib stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136704 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/bzip2-0
+    regression_test.go:251: actual bzip2 stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136720 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/bzip2-1
+    regression_test.go:251: actual bzip2 stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136704 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/xz-0
+    regression_test.go:251: actual xz stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136720 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/xz-1
+    regression_test.go:251: actual xz stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136704 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/blosc-0
+    regression_test.go:251: actual blosc stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136720 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/blosc-1
+    regression_test.go:251: actual blosc stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136704 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/sift-edge-0
+    regression_test.go:251: actual sift-edge stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=25 bytes=86733 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/sift-edge-1
+    regression_test.go:251: actual sift-edge stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=25 bytes=86732 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/java-lz4-1024-0
+    regression_test.go:251: actual java-lz4-1024 stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136720 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/java-lz4-65536-0
+    regression_test.go:251: actual java-lz4-65536 stage=0 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136720 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/java-lz4-1024-1
+    regression_test.go:251: actual java-lz4-1024 stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136704 selected=10
+=== RUN   TestBacklogN5ZarrFallback2576/java-lz4-65536-1
+    regression_test.go:251: actual java-lz4-65536 stage=1 direct=0 bytes=0 named=0 copied=0 rewritten=60 bytes=136704 selected=10
+=== NAME  TestBacklogN5ZarrFallback2576
+    regression_test.go:257: actual native converted Zarr export /workspace/scratch/59970b1bf780/zs-n5-zarr-native2576/lane-1062536947 count=16
+--- PASS: TestBacklogN5ZarrFallback2576 (2.38s)
+    --- PASS: TestBacklogN5ZarrFallback2576/raw-trimmed-0 (0.07s)
+    --- PASS: TestBacklogN5ZarrFallback2576/gzip-trimmed-0 (0.07s)
+    --- PASS: TestBacklogN5ZarrFallback2576/zlib-0 (0.10s)
+    --- PASS: TestBacklogN5ZarrFallback2576/zlib-1 (0.10s)
+    --- PASS: TestBacklogN5ZarrFallback2576/bzip2-0 (0.21s)
+    --- PASS: TestBacklogN5ZarrFallback2576/bzip2-1 (0.37s)
+    --- PASS: TestBacklogN5ZarrFallback2576/xz-0 (0.49s)
+    --- PASS: TestBacklogN5ZarrFallback2576/xz-1 (0.15s)
+    --- PASS: TestBacklogN5ZarrFallback2576/blosc-0 (0.12s)
+    --- PASS: TestBacklogN5ZarrFallback2576/blosc-1 (0.11s)
+    --- PASS: TestBacklogN5ZarrFallback2576/sift-edge-0 (0.09s)
+    --- PASS: TestBacklogN5ZarrFallback2576/sift-edge-1 (0.10s)
+    --- PASS: TestBacklogN5ZarrFallback2576/java-lz4-1024-0 (0.11s)
+    --- PASS: TestBacklogN5ZarrFallback2576/java-lz4-65536-0 (0.10s)
+    --- PASS: TestBacklogN5ZarrFallback2576/java-lz4-1024-1 (0.10s)
+    --- PASS: TestBacklogN5ZarrFallback2576/java-lz4-65536-1 (0.08s)
+PASS

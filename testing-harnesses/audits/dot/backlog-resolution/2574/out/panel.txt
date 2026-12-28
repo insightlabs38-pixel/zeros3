@@ -1,0 +1,81 @@
+=== RUN   TestBacklogN5RawSpanCost2574
+=== RUN   TestBacklogN5RawSpanCost2574/raw
+    regression_test.go:128: actual warm raw raw full trial=0 full ns/query=1473866 allocated/query=567124 selected=172250
+    regression_test.go:128: actual warm raw raw full trial=0 span ns/query=1566042 allocated/query=591321 selected=172250
+    regression_test.go:128: actual warm raw raw full trial=1 span ns/query=2053427 allocated/query=590642 selected=172250
+    regression_test.go:128: actual warm raw raw full trial=1 full ns/query=11120565 allocated/query=567081 selected=172250
+    regression_test.go:128: actual warm raw raw full trial=2 full ns/query=5651036 allocated/query=566742 selected=172250
+    regression_test.go:128: actual warm raw raw full trial=2 span ns/query=4826705 allocated/query=590605 selected=172250
+    regression_test.go:128: actual warm raw raw point trial=0 full ns/query=79749 allocated/query=11020 selected=2
+    regression_test.go:128: actual warm raw raw point trial=0 span ns/query=57950 allocated/query=7476 selected=2
+    regression_test.go:128: actual warm raw raw point trial=1 span ns/query=60232 allocated/query=7848 selected=2
+    regression_test.go:128: actual warm raw raw point trial=1 full ns/query=43374 allocated/query=11392 selected=2
+    regression_test.go:128: actual warm raw raw point trial=2 full ns/query=78029 allocated/query=11020 selected=2
+    regression_test.go:128: actual warm raw raw point trial=2 span ns/query=92241 allocated/query=7848 selected=2
+    regression_test.go:128: actual warm raw raw edge trial=0 full ns/query=60116 allocated/query=17427 selected=54
+    regression_test.go:128: actual warm raw raw edge trial=0 span ns/query=155702 allocated/query=10819 selected=54
+    regression_test.go:128: actual warm raw raw edge trial=1 span ns/query=80689 allocated/query=11189 selected=54
+    regression_test.go:128: actual warm raw raw edge trial=1 full ns/query=54106 allocated/query=17797 selected=54
+    regression_test.go:128: actual warm raw raw edge trial=2 full ns/query=80379 allocated/query=17427 selected=54
+    regression_test.go:128: actual warm raw raw edge trial=2 span ns/query=72028 allocated/query=10819 selected=54
+    regression_test.go:128: actual warm raw raw stepped trial=0 full ns/query=7937709 allocated/query=392232 selected=6336
+    regression_test.go:128: actual warm raw raw stepped trial=0 span ns/query=1017037 allocated/query=360948 selected=6336
+    regression_test.go:128: actual warm raw raw stepped trial=1 span ns/query=478863 allocated/query=362061 selected=6336
+    regression_test.go:128: actual warm raw raw stepped trial=1 full ns/query=545806 allocated/query=391508 selected=6336
+    regression_test.go:128: actual warm raw raw stepped trial=2 full ns/query=491442 allocated/query=392248 selected=6336
+    regression_test.go:128: actual warm raw raw stepped trial=2 span ns/query=688427 allocated/query=362030 selected=6336
+=== RUN   TestBacklogN5RawSpanCost2574/rank8
+    regression_test.go:128: actual warm raw rank8 full trial=0 full ns/query=237689 allocated/query=98871 selected=8192
+    regression_test.go:128: actual warm raw rank8 full trial=0 span ns/query=249718 allocated/query=112589 selected=8192
+    regression_test.go:128: actual warm raw rank8 full trial=1 span ns/query=275826 allocated/query=112219 selected=8192
+    regression_test.go:128: actual warm raw rank8 full trial=1 full ns/query=201293 allocated/query=98523 selected=8192
+    regression_test.go:128: actual warm raw rank8 full trial=2 full ns/query=227721 allocated/query=98523 selected=8192
+    regression_test.go:128: actual warm raw rank8 full trial=2 span ns/query=206036 allocated/query=112219 selected=8192
+    regression_test.go:128: actual warm raw rank8 point trial=0 full ns/query=17348 allocated/query=8243 selected=2
+    regression_test.go:128: actual warm raw rank8 point trial=0 span ns/query=15226 allocated/query=8291 selected=2
+    regression_test.go:128: actual warm raw rank8 point trial=1 span ns/query=21563 allocated/query=8662 selected=2
+    regression_test.go:128: actual warm raw rank8 point trial=1 full ns/query=24310 allocated/query=8613 selected=2
+    regression_test.go:128: actual warm raw rank8 point trial=2 full ns/query=14681 allocated/query=8243 selected=2
+    regression_test.go:128: actual warm raw rank8 point trial=2 span ns/query=15354 allocated/query=8291 selected=2
+    regression_test.go:128: actual warm raw rank8 edge trial=0 full ns/query=169604 allocated/query=93019 selected=2592
+    regression_test.go:128: actual warm raw rank8 edge trial=0 span ns/query=175698 allocated/query=101211 selected=2592
+    regression_test.go:128: actual warm raw rank8 edge trial=1 span ns/query=151484 allocated/query=101581 selected=2592
+    regression_test.go:128: actual warm raw rank8 edge trial=1 full ns/query=146033 allocated/query=93389 selected=2592
+    regression_test.go:128: actual warm raw rank8 edge trial=2 full ns/query=143634 allocated/query=93389 selected=2592
+    regression_test.go:128: actual warm raw rank8 edge trial=2 span ns/query=152573 allocated/query=101581 selected=2592
+    regression_test.go:128: actual warm raw rank8 step trial=0 full ns/query=41065 allocated/query=26811 selected=32
+    regression_test.go:128: actual warm raw rank8 step trial=0 span ns/query=49118 allocated/query=28205 selected=32
+    regression_test.go:128: actual warm raw rank8 step trial=1 span ns/query=40394 allocated/query=27835 selected=32
+    regression_test.go:128: actual warm raw rank8 step trial=1 full ns/query=47276 allocated/query=26811 selected=32
+    regression_test.go:128: actual warm raw rank8 step trial=2 full ns/query=37604 allocated/query=26811 selected=32
+    regression_test.go:128: actual warm raw rank8 step trial=2 span ns/query=35925 allocated/query=27835 selected=32
+=== RUN   TestBacklogN5RawSpanCost2574/large-raw
+    regression_test.go:128: actual warm raw large-raw full trial=0 full ns/query=2750477 allocated/query=699035 selected=339200
+    regression_test.go:128: actual warm raw large-raw full trial=0 span ns/query=2482091 allocated/query=700866 selected=339200
+    regression_test.go:128: actual warm raw large-raw full trial=1 span ns/query=2195273 allocated/query=700866 selected=339200
+    regression_test.go:128: actual warm raw large-raw full trial=1 full ns/query=2330067 allocated/query=698628 selected=339200
+    regression_test.go:128: actual warm raw large-raw full trial=2 full ns/query=2232886 allocated/query=698258 selected=339200
+    regression_test.go:128: actual warm raw large-raw full trial=2 span ns/query=2441496 allocated/query=701978 selected=339200
+    regression_test.go:128: actual warm raw large-raw point trial=0 full ns/query=192604 allocated/query=179833 selected=2
+    regression_test.go:128: actual warm raw large-raw point trial=0 span ns/query=16149 allocated/query=8008 selected=2
+    regression_test.go:128: actual warm raw large-raw point trial=1 span ns/query=14522 allocated/query=7659 selected=2
+    regression_test.go:128: actual warm raw large-raw point trial=1 full ns/query=800221 allocated/query=179463 selected=2
+    regression_test.go:128: actual warm raw large-raw point trial=2 full ns/query=173598 allocated/query=179833 selected=2
+    regression_test.go:128: actual warm raw large-raw point trial=2 span ns/query=15218 allocated/query=8030 selected=2
+    regression_test.go:128: actual warm raw large-raw edge trial=0 full ns/query=215117 allocated/query=180268 selected=54
+    regression_test.go:128: actual warm raw large-raw edge trial=0 span ns/query=22145 allocated/query=14862 selected=54
+    regression_test.go:128: actual warm raw large-raw edge trial=1 span ns/query=23333 allocated/query=14862 selected=54
+    regression_test.go:128: actual warm raw large-raw edge trial=1 full ns/query=331909 allocated/query=179534 selected=54
+    regression_test.go:128: actual warm raw large-raw edge trial=2 full ns/query=280347 allocated/query=179534 selected=54
+    regression_test.go:128: actual warm raw large-raw edge trial=2 span ns/query=49096 allocated/query=14491 selected=54
+    regression_test.go:128: actual warm raw large-raw step trial=0 full ns/query=451079 allocated/query=368089 selected=13932
+    regression_test.go:128: actual warm raw large-raw step trial=0 span ns/query=426676 allocated/query=371809 selected=13932
+    regression_test.go:128: actual warm raw large-raw step trial=1 span ns/query=399786 allocated/query=370326 selected=13932
+    regression_test.go:128: actual warm raw large-raw step trial=1 full ns/query=477482 allocated/query=368460 selected=13932
+    regression_test.go:128: actual warm raw large-raw step trial=2 full ns/query=510018 allocated/query=368461 selected=13932
+    regression_test.go:128: actual warm raw large-raw step trial=2 span ns/query=467841 allocated/query=370334 selected=13932
+--- PASS: TestBacklogN5RawSpanCost2574 (1.08s)
+    --- PASS: TestBacklogN5RawSpanCost2574/raw (0.65s)
+    --- PASS: TestBacklogN5RawSpanCost2574/rank8 (0.09s)
+    --- PASS: TestBacklogN5RawSpanCost2574/large-raw (0.34s)
+PASS

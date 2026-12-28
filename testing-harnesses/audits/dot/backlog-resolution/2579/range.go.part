@@ -1,0 +1,37 @@
+// n5RawRange is a bounded physical interval of a large ordinary raw block.
+// The complete regular header and exact raw body extent are checked before
+// selected source bytes are read. The native immutable reader proves the CAS
+// ranges used, not a claim about unread bytes.
+func (v *n5View) n5RawRange(coord,at,count,step []int64)(b []byte,sh []int64,base int64,err error){
+ path:=v.info.Path
+ for i,c:=range coord{if i>0{path+="/"};path+=strconv.FormatInt(c,10)}
+ f,e:=v.rd.Open(path)
+ if errors.Is(e,fs.ErrNotExist){v.missing++;return nil,nil,0,nil};if e!=nil{return nil,nil,0,e}
+ nd:=len(coord);h:=4+4*nd
+ if f.Info.Size<int64(h)||f.Info.Size>arrayMaxChunk+int64(h){return nil,nil,0,arrayErr("N5 raw body resource bound")}
+ read:=func(b []byte,off int64)error{n,e:=f.ReadAt(b,off);v.bytes+=int64(n);if n!=len(b)||e!=nil{return arrayErr("N5 raw range read: %v",e)};return nil}
+ head:=make([]byte,h);if e=read(head,0);e!=nil{return nil,nil,0,e}
+ if binary.BigEndian.Uint16(head)!=0||int(binary.BigEndian.Uint16(head[2:]))!=nd{return nil,nil,0,arrayErr("N5 regular block header")}
+ sh=make([]int64,nd);total:=int64(1);var lo,hi int64
+ for i,c:=range coord{
+  sh[i]=int64(binary.BigEndian.Uint32(head[4+4*i:]))
+  visible:=min(v.info.Chunks[i],v.info.Shape[i]-c*v.info.Chunks[i])
+  if sh[i]<visible||sh[i]>v.info.Chunks[i]{return nil,nil,0,arrayErr("N5 block edge geometry")}
+  lo+=at[i]*total;hi+=(at[i]+(count[i]-1)*step[i])*total;total*=sh[i]
+ }
+ unit:=int64(v.dt.size)
+ if lo<0||hi<lo||hi>=total||int64(h)+total*unit!=f.Info.Size{return nil,nil,0,arrayErr("N5 raw body extent")}
+ b=make([]byte,(hi-lo+1)*unit);if e=read(b,int64(h)+lo*unit);e!=nil{return nil,nil,0,e}
+ arraySwap(b,v.dt.unit());v.files++
+ return b,sh,lo,nil
+}
+// Prefer the unchanged whole-block path for small files or broad selections.
+// A full raw block spanning at least four minimum CDC units and an interval
+// below one quarter of it is the narrow geometry justified by the actual
+// source/reference measurements; this is a cost policy, not a read limit.
+func (v *n5View) useRawRange(count,step []int64)bool{
+ if v.codec!="raw"||arrayProd(v.info.Chunks)*int64(v.dt.size)<4*cdcMinChunkSize{return false}
+ total,span:=int64(1),int64(1)
+ for i,n:=range v.info.Chunks{span+=(count[i]-1)*step[i]*total;total*=n}
+ return span<=total/4
+}

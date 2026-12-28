@@ -1,0 +1,1 @@
+First native writer draft compile refused mode argument os.FileMode versus native uint32 FileTree API. No runtime/timing/acceptance claim. Exact evidence retained; corrected single-dependency candidate2578 changes only mode type and separate output/test names, with same actual source and semantics.

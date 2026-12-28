@@ -1,0 +1,69 @@
+[
+ {
+  "name": "large-raw-trimmed",
+  "stage": 0,
+  "path": "/workspace/scratch/59970b1bf780/zs-n5-2580",
+  "shape": [
+   127,
+   25,
+   53
+  ],
+  "dtype": "int16",
+  "files": {
+   "attributes.json": {
+    "bytes": 97,
+    "sha": "e81bb6f6bf3ce18c79def6c6ab60bff4b6fd3d7548bd1beea3f40ae50c23ab5c"
+   },
+   "1/0/0": {
+    "bytes": 166966,
+    "sha": "05458525830dbf2ade2d9af7b2216fbe9425395be24a0074ec6530cd2ba7dc04"
+   },
+   "0/0/0": {
+    "bytes": 169616,
+    "sha": "16356cba8669023ebef6c50d637e9473bcbd255bb5483d58a20b2bf8df8e06c1"
+   }
+  },
+  "queries": [
+   {
+    "kind": "full",
+    "region": "0:127:1,0:25:1,0:53:1",
+    "sha": "d882fcb46eae5479bfc1ea550f9a0923477d0bbdde329c31229423865fba41c7",
+    "shape": [
+     127,
+     25,
+     53
+    ]
+   },
+   {
+    "kind": "point",
+    "region": "100:101:1,12:13:1,27:28:1",
+    "sha": "d73ce4bc8ecc6403e5bf115690c12004dcb8d0e01a53901aa8091a57c6fe3977",
+    "shape": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "kind": "edge",
+    "region": "124:127:1,22:25:1,50:53:1",
+    "sha": "77189802aa48600834ea6fa77401d17dd44755d33e7d125dd0efb22d3f9394d3",
+    "shape": [
+     3,
+     3,
+     3
+    ]
+   },
+   {
+    "kind": "step",
+    "region": "1:127:3,0:25:3,0:53:3",
+    "sha": "9c5a44c39b5529d9383afd500d4c9512287d85c6d393e1b29a01e36f84be7b52",
+    "shape": [
+     42,
+     9,
+     18
+    ]
+   }
+  ]
+ }
+]

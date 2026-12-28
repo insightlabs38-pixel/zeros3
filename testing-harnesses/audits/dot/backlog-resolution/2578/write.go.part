@@ -1,0 +1,126 @@
+// N5Commit identifies the exact immutable generation produced by a numerical
+// N5 edit. Unaffected metadata, source files and historic roots remain intact.
+type N5Commit struct {
+ Tree string `json:"tree"`
+ Previous uint64 `json:"previous"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ Written int64 `json:"written"`
+ Removed int64 `json:"removed"`
+ Unchanged int64 `json:"unchanged"`
+}
+func (v *n5View) blockName(coord []int64) string{
+ path:=v.info.Path
+ for i,c:=range coord{if i>0{path+="/"};path+=strconv.FormatInt(c,10)}
+ return path
+}
+func (v *n5View) encodeBlock(b []byte,shape []int64,level int)([]byte,error){
+ // b is owned by the caller and in native canonical little-endian first-axis-fastest order.
+ arraySwap(b,v.dt.unit())
+ h:=make([]byte,4+4*len(shape))
+ binary.BigEndian.PutUint16(h[2:],uint16(len(shape)))
+ for i,n:=range shape{binary.BigEndian.PutUint32(h[4+i*4:],uint32(n))}
+ switch v.codec{
+ case "raw":return append(h,b...),nil
+ case "zstd":return append(h,arrayZstd(b,true)...),nil
+ case "gzip":
+ var dst bytes.Buffer
+ var enc io.WriteCloser
+ var e error
+ if v.zlib{enc,e=zlib.NewWriterLevel(&dst,level)}else{enc,e=gzip.NewWriterLevel(&dst,level)}
+ if e!=nil{return nil,e}
+ if _,e=enc.Write(b);e!=nil{enc.Close();return nil,e};if e=enc.Close();e!=nil{return nil,e}
+ return append(h,dst.Bytes()...),nil
+ default:return nil,arrayErr("N5 compression %q is read-only",v.codec)
+ }
+}
+// N5Write makes one atomic native FileTree generation. The regular block
+// representation, compressor family, unaffected edge padding and attributes
+// remain compatible with the original dataset. Input is C-order little endian
+// (or a verified NPY body); missing numerical cells are zero.
+func (s *Store) N5Write(ctx context.Context,tree string,expect uint64,at,region string,data []byte,npy,fill bool)(N5Commit,error){
+ if ctx==nil{return N5Commit{},arrayErr("N5 write requires context")}
+ if e:=ctx.Err();e!=nil{return N5Commit{},e}
+ v,e:=s.n5Open(tree,0,at);if e!=nil{return N5Commit{},e};defer v.rd.Close()
+ if expect!=0&&expect!=v.info.Generation{return N5Commit{},fmt.Errorf("%w: head is %d, expected %d",errVolumeConflict,v.info.Generation,expect)}
+ if v.codec!="raw"&&v.codec!="gzip"&&v.codec!="zstd"{return N5Commit{},arrayErr("N5 compression %q is read-only",v.codec)}
+ var compressor struct{Level *int};if e=json.Unmarshal(v.info.Compression,&compressor);e!=nil{return N5Commit{},e}
+ level:=gzip.DefaultCompression;if compressor.Level!=nil&&v.codec=="gzip"{level=*compressor.Level}
+ if v.codec=="gzip"&&(level<gzip.HuffmanOnly||level>gzip.BestCompression){return N5Commit{},arrayErr("unsupported N5 gzip level")}
+ sel,e:=n5Selection(region,v.info.Shape,true);if e!=nil{return N5Commit{},e}
+ n:=arrayProd(sel.count);unit:=int64(v.dt.size)
+ if fill{if npy||len(data)!=0{return N5Commit{},arrayErr("N5 fill takes no input")}}else{
+ if n>arrayMaxRead/unit{return N5Commit{},arrayErr("N5 buffered write resource bound")}
+ if npy{data,e=arrayNpyBody(data,v.dt,sel.count);if e!=nil{return N5Commit{},e}}
+ if int64(len(data))!=n*unit{return N5Commit{},arrayErr("N5 input length")}
+ }
+ w,e:=s.FileTreeOpen(tree,v.info.Generation);if e!=nil{return N5Commit{},e};defer w.Close()
+ result:=N5Commit{Tree:tree,Previous:v.info.Generation}
+ nd:=len(sel.count)
+ coord,k0,cnt,atCell:=make([]int64,nd),make([]int64,nd),make([]int64,nd),make([]int64,nd)
+ var srcStride []int64;if !fill{srcStride=arrayStrides(sel.count)}
+ var visit func(int)error
+ visit=func(axis int)error{
+ if e:=ctx.Err();e!=nil{return e}
+ if axis==nd{
+  b,sh,e:=v.block(coord);if e!=nil{return e};present:=b!=nil
+  if !present{sh=make([]int64,nd);for j,c:=range coord{sh[j]=min(v.info.Chunks[j],v.info.Shape[j]-c*v.info.Chunks[j])};if fill{result.Unchanged++;return nil};b=make([]byte,arrayProd(sh)*unit)}
+  strides:=make([]int64,nd);stride:=int64(1)
+  for j,d:=range sh{strides[j]=stride;stride*=d}
+  changed:=false
+  e=arrayEach(cnt,func(_ int64,p []int64)error{
+   var src,dst int64
+   for j,x:=range p{dst+=(atCell[j]+x*sel.step[j])*strides[j];if !fill{src+=(k0[j]+x)*srcStride[j]}}
+   dst*=unit
+   if fill{if !volIsZero(b[dst:dst+unit]){clear(b[dst:dst+unit]);changed=true}}else{
+    src*=unit;if !bytes.Equal(b[dst:dst+unit],data[src:src+unit]){copy(b[dst:dst+unit],data[src:src+unit]);changed=true}
+   };return nil
+  });if e!=nil{return e}
+  if !changed{result.Unchanged++;return nil}
+  name:=v.blockName(coord)
+  if volIsZero(b){if present{if e=w.Remove(name);e!=nil{return e};result.Removed++};return nil}
+  enc,e:=v.encodeBlock(b,sh,level);if e!=nil{return e}
+  if e=w.MkdirAll(path.Dir(name),0700);e!=nil{return e}
+  mode:=uint32(0600)
+  if present{info,e:=v.rd.Stat(name);if e!=nil{return e};mode=info.Mode;if info.Nlink>1{if e=w.Remove(name);e!=nil{return e}}}
+  f,e:=w.OpenFile(name,os.O_CREATE|os.O_TRUNC|os.O_WRONLY,mode);if e!=nil{return e}
+  nn,e:=f.WriteAt(enc,0);ce:=f.Close();if e!=nil{return e};if nn!=len(enc){return io.ErrShortWrite};if ce!=nil{return ce};result.Written++
+  return nil
+ }
+ c:=v.info.Chunks[axis]
+ for k:=int64(0);k<sel.count[axis];{x:=sel.start[axis]+k*sel.step[axis];coord[axis]=x/c;atCell[axis]=x%c;k0[axis]=k;cnt[axis]=min(sel.count[axis]-k,1+(c-1-atCell[axis])/sel.step[axis]);if e:=visit(axis+1);e!=nil{return e};k+=cnt[axis]}
+ return nil
+ }
+ if n!=0{
+ // When a zero-fill box visits more grid cells than the entire tree has
+ // entries, enumerate actual numeric block paths instead. This is a cost
+ // decision only; both paths intersect exactly the same selection.
+ cells:=make([]int64,nd)
+ for i,c:=range v.info.Chunks{last:=sel.start[i]+(sel.count[i]-1)*sel.step[i];cells[i]=min(sel.count[i],last/c-sel.start[i]/c+1)}
+ sparse:=fill&&arrayProd(cells)>v.rd.root.Counts.Files+v.rd.root.Counts.Dirs
+ if sparse{
+  var live [][]int64
+  e=v.rd.Walk(v.info.Path,func(f FileTreeInfo)error{
+   if er:=ctx.Err();er!=nil{return er}
+   parts:=strings.Split(f.Path,"/");if len(parts)!=nd{return nil}
+   c:=make([]int64,nd)
+   for i,x:=range parts{v1,er:=strconv.ParseInt(x,10,64);if er!=nil||v1<0||strconv.FormatInt(v1,10)!=x||v1>(v.info.Shape[i]-1)/v.info.Chunks[i]{return nil};c[i]=v1}
+   live=append(live,c);return nil
+  });if e!=nil{return N5Commit{},e}
+  for _,c:=range live{
+   matched:=true
+   for i,x:=range c{
+    origin:=x*v.info.Chunks[i];end:=origin+min(v.info.Chunks[i],v.info.Shape[i]-origin)
+    k:=int64(0);if origin>sel.start[i]{k=1+(origin-sel.start[i]-1)/sel.step[i]}
+    if k>=sel.count[i]{matched=false;break};first:=sel.start[i]+k*sel.step[i]
+    if first>=end{matched=false;break}
+    coord[i],k0[i],atCell[i]=x,k,first-origin
+    cnt[i]=min(sel.count[i]-k,1+(end-1-first)/sel.step[i])
+   }
+   if matched{if e=visit(nd);e!=nil{return N5Commit{},e}}
+  }
+ }else if e=visit(0);e!=nil{return N5Commit{},e}
+ }
+ if e=ctx.Err();e!=nil{return N5Commit{},e}
+ r,e:=w.Commit();if e!=nil{return N5Commit{},e};result.Generation=r.Gen;result.Commitment=hex.EncodeToString(r.commit[:]);return result,nil
+}
