@@ -1,0 +1,1 @@
+Exact read-only actual producer schema options and coherent future filter reader plan, after3048 qualification and remaining source-unchanged native controls. No native patch, no default optimizer/format admission. Primary source product release/doc references already in3021/3024; actual schema bytes disambiguate current producer ids and default reinterpret option.

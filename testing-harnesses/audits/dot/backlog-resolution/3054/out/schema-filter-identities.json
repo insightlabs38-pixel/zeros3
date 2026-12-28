@@ -1,0 +1,412 @@
+[
+  {
+    "root": "zs-tiledb-filter3020",
+    "schema": "__1798476660915_1798476660915_0516f1e1f7addb09bd8b2fdc8093c3f3",
+    "attrs": [
+      {
+        "name": "raw",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": []
+        }
+      },
+      {
+        "name": "gzip",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 1,
+              "options": "0103000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "zstd",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "lz4",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 3,
+              "options": "0303000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "rle",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 4,
+              "options": "04ffffffff"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bzip2",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 5,
+              "options": "0503000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "byte_zstd",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 9,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bit_zstd",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 8,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "delta_zstd",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 6,
+              "options": "06ffffffff11"
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "root": "zs-tiledb-filter3037",
+    "schema": "__1798477579453_1798477579453_36fb0653922c7c0614912bdc88f02a3b",
+    "attrs": [
+      {
+        "name": "raw32",
+        "type": 0,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": []
+        }
+      },
+      {
+        "name": "byte32",
+        "type": 0,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 9,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bit32",
+        "type": 0,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 8,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "raw64",
+        "type": 3,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": []
+        }
+      },
+      {
+        "name": "byte64",
+        "type": 3,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 9,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bit64",
+        "type": 3,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 8,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "sha_zstd",
+        "type": 3,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 13,
+              "options": ""
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "zstd_sha",
+        "type": 3,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 2,
+              "options": "0203000000"
+            },
+            {
+              "type": 13,
+              "options": ""
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "root": "zs-tiledb-delta3025",
+    "schema": "__1798476882541_1798476882541_0a1c28cf925d0223635a9f6749d50a03",
+    "attrs": [
+      {
+        "name": "linear16",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 6,
+              "options": "06ffffffff11"
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "constant16",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 6,
+              "options": "06ffffffff11"
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "wide16",
+        "type": 7,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 6,
+              "options": "06ffffffff11"
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "wide32",
+        "type": 0,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 6,
+              "options": "06ffffffff11"
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "quadratic64",
+        "type": 1,
+        "cells": 1,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 6,
+              "options": "06ffffffff11"
+            },
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "root": "zs-tiledb-emptyvar3047",
+    "schema": "__1798478123282_1798478123282_0d45558dd08fa5282fa1b4be29a46e7c",
+    "attrs": [
+      {
+        "name": "raw",
+        "type": 11,
+        "cells": 4294967295,
+        "filters": {
+          "cap": 65536,
+          "filters": []
+        }
+      },
+      {
+        "name": "zstd",
+        "type": 11,
+        "cells": 4294967295,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 2,
+              "options": "0203000000"
+            }
+          ]
+        }
+      },
+      {
+        "name": "gzip",
+        "type": 11,
+        "cells": 4294967295,
+        "filters": {
+          "cap": 65536,
+          "filters": [
+            {
+              "type": 1,
+              "options": "0103000000"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

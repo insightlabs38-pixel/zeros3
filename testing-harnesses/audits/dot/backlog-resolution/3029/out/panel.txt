@@ -1,0 +1,36 @@
+=== RUN   TestBacklogNativeTileDBSparseBounds2999
+    large_holdout_test.go:87: __1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22 query=[0 63 0 31] candidate=1/13 actual=1
+    large_holdout_test.go:87: __1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22 query=[100 130 40 50] candidate=2/13 actual=2
+    large_holdout_test.go:87: __1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22 query=[300 395 0 127] candidate=3/13 actual=3
+    large_holdout_test.go:87: __1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22 query=[800 834 100 127] candidate=2/13 actual=1
+    large_holdout_test.go:87: __1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22 query=[0 834 0 127] candidate=13/13 actual=13
+    large_holdout_test.go:87: __2000_2000_0e400e78044a787fcb974451f3d466e6_22 query=[0 63 0 31] candidate=1/11 actual=1
+    large_holdout_test.go:87: __2000_2000_0e400e78044a787fcb974451f3d466e6_22 query=[100 130 40 50] candidate=3/11 actual=1
+    large_holdout_test.go:87: __2000_2000_0e400e78044a787fcb974451f3d466e6_22 query=[300 395 0 127] candidate=3/11 actual=3
+    large_holdout_test.go:87: __2000_2000_0e400e78044a787fcb974451f3d466e6_22 query=[800 834 100 127] candidate=2/11 actual=1
+    large_holdout_test.go:87: __2000_2000_0e400e78044a787fcb974451f3d466e6_22 query=[0 834 0 127] candidate=11/11 actual=11
+    large_holdout_test.go:87: __3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22 query=[0 63 0 31] candidate=1/9 actual=1
+    large_holdout_test.go:87: __3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22 query=[100 130 40 50] candidate=2/9 actual=1
+    large_holdout_test.go:87: __3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22 query=[300 395 0 127] candidate=3/9 actual=3
+    large_holdout_test.go:87: __3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22 query=[800 834 100 127] candidate=1/9 actual=1
+    large_holdout_test.go:87: __3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22 query=[0 834 0 127] candidate=9/9 actual=9
+--- PASS: TestBacklogNativeTileDBSparseBounds2999 (0.04s)
+=== RUN   TestBacklogNativeTileDBSparseTypedBounds3029
+    regression_test.go:128: actual mixed bounds case=0 levels=1 leaves=1
+    regression_test.go:128: actual mixed bounds case=1 levels=2 leaves=3
+    regression_test.go:128: actual mixed bounds case=2 levels=3 leaves=24
+--- PASS: TestBacklogNativeTileDBSparseTypedBounds3029 (0.03s)
+=== RUN   TestBacklogTileDBGeneric2935
+    stock_oracle_test.go:119: __meta/__4000_4000_6ca0508c01318a1250b473288f28e9f1 persisted=277531 decoded=800182 chunks=13
+    stock_oracle_test.go:119: __meta/__5000_5000_4026674f28252251d99eb2072986b6b5 persisted=196 decoded=185 chunks=1
+    stock_oracle_test.go:119: __schema/__1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 persisted=179 decoded=214 chunks=1
+--- PASS: TestBacklogTileDBGeneric2935 (0.05s)
+=== RUN   TestBacklogTileDBNativeSchema2975
+    stock_oracle_test.go:262: actual  __1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 dims=2 attrs=1 enums=0 current-domain-empty=true
+    stock_oracle_test.go:262: actual  __1798470221224_1798470221224_519bcf729eb4cb6106eb964a89f5552b dims=2 attrs=2 enums=0 current-domain-empty=true
+    stock_oracle_test.go:262: actual  __1798470223224_1798470223224_298e32e8fafee8854dbe49c6a99cda1b dims=2 attrs=1 enums=0 current-domain-empty=true
+    stock_oracle_test.go:262: actual current-domain __1798473601749_1798473601749_5111b3ef5801d9045d50d15e8e640c51 dims=2 attrs=1 enums=0 current-domain-empty=false
+    stock_oracle_test.go:262: actual enumeration __1798473601735_1798473601735_26c5fee72026e831e8b15831512c284e dims=1 attrs=1 enums=1 current-domain-empty=true
+    stock_oracle_test.go:262: actual sparse-var __1798473593672_1798473593672_6b16104ee88625a55b13235eb2690654 dims=2 attrs=2 enums=0 current-domain-empty=true
+--- PASS: TestBacklogTileDBNativeSchema2975 (0.03s)
+PASS
