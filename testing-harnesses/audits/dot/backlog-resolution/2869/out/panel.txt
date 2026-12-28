@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativePagedManifestProjection2869
+    regression_test.go:222: actual native paged bytes=214 image=8972 nodes=4 rows=921 body=89699160
+    regression_test.go:271: native paged projection mode=0 rep=0 refs=129 occurrences=118809 elapsed=96.168314ms cpu_ns=120761000 alloc=155865424
+    regression_test.go:271: native paged projection mode=1 rep=0 refs=129 occurrences=118809 elapsed=46.861969ms cpu_ns=70274000 alloc=114636800
+    regression_test.go:271: native paged projection mode=1 rep=1 refs=129 occurrences=118809 elapsed=35.286529ms cpu_ns=47332000 alloc=114636800
+    regression_test.go:271: native paged projection mode=0 rep=1 refs=129 occurrences=118809 elapsed=134.824762ms cpu_ns=183408000 alloc=155865408
+    regression_test.go:271: native paged projection mode=0 rep=2 refs=129 occurrences=118809 elapsed=814.460915ms cpu_ns=1073079000 alloc=155865520
+    regression_test.go:271: native paged projection mode=1 rep=2 refs=129 occurrences=118809 elapsed=46.890492ms cpu_ns=68269000 alloc=114636800
+    regression_test.go:271: native paged projection mode=1 rep=3 refs=129 occurrences=118809 elapsed=53.006793ms cpu_ns=79318000 alloc=114636800
+    regression_test.go:271: native paged projection mode=0 rep=3 refs=129 occurrences=118809 elapsed=113.75097ms cpu_ns=142686000 alloc=155865408
+    regression_test.go:271: native paged projection mode=0 rep=4 refs=129 occurrences=118809 elapsed=116.40644ms cpu_ns=152841000 alloc=155865408
+    regression_test.go:271: native paged projection mode=1 rep=4 refs=129 occurrences=118809 elapsed=49.624921ms cpu_ns=72570000 alloc=114636800
+    regression_test.go:271: native paged projection mode=1 rep=5 refs=129 occurrences=118809 elapsed=50.559808ms cpu_ns=78230000 alloc=114636800
+    regression_test.go:271: native paged projection mode=0 rep=5 refs=129 occurrences=118809 elapsed=111.06867ms cpu_ns=135360000 alloc=155865520
+--- PASS: TestBacklogNativePagedManifestProjection2869 (7.24s)
+PASS

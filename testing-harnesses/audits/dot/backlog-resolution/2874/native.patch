@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117896,7 +117896,7 @@
+ 		return fmt.Errorf("%w: virtual component of %d bytes", errRepDescriptor, d.Size)
+ 	}
+ 	defer func() {
+-		if d.offs == nil { // computed once, before the descriptor is shared
++		if d.offs == nil && len(d.Refs) > 8 { // long indexes are computed once before sharing
+ 			d.offs = d.computeOffsets()
+ 		}
+ 	}()
+@@ -117983,8 +117983,8 @@
+ 	return o
+ }
+ 
+-// offsets returns the cumulative start offset of every ref. Validated descriptors
+-// carry them; the fallback never mutates, so shared descriptors stay race-free.
++// offsets returns the cumulative start offset of every ref. Long validated
++// descriptors carry them; the fallback never mutates the shared descriptor.
+ func (d *repDesc) offsets() []int64 {
+ 	if d.offs != nil {
+ 		return d.offs
+@@ -118850,7 +118850,21 @@
+ 	if off >= d.Size {
+ 		return 0, io.EOF
+ 	}
+-	offs := d.offsets()
++	// Short virtual components do not retain a separate offset allocation.
++	// Build their tiny prefix on the caller's stack; longer descriptors
++	// keep the existing immutable binary-search index.
++	var local [9]int64
++	offs := d.offs
++	if offs == nil {
++		if len(d.Refs) <= 8 {
++			offs = local[:len(d.Refs)+1]
++			for i, r := range d.Refs {
++				offs[i+1] = offs[i] + int64(r.Len)
++			}
++		} else {
++			offs = d.offsets()
++		}
++	}
+ 	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
