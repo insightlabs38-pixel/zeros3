@@ -5726,3 +5726,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:01 UTC: 5ff528e8 verified20 paths count605. Owner DF235 exact engine unchanged checked07:59. Automation saved checkpoint08:00, next08:04 unchanged. 2767 normal0 producer0 actual explicit keep twice writes0 vs ordinary781349, proof logical read charge4,751,364B per exact keep; changed layout stages858322 and kept0, exact current/deep, race build pending. Original reconciliations2769/2770 through DF200. No cumulative.
 
 2026-12-28 08:03 UTC: df805526 verified4 paths count605. Original DF201–205 reconciliation2771. 2767 normal/producer/race-build0, native race producer running;2768 pending serial. Reclaimed295.70MB obsolete reproducible compiler archives. Actual next scheduled wake08:04, current root remains active and exact checkpoint published. No cumulative.
+
+2026-12-28 08:04 UTC: b35979b0 verified4 paths count605. Original DF206–210 reconciliation2772. 2767 focused race producer still running, positive exact normal keep/fallback held until complete. 2768 pending serial exact reference. Scheduled08:04 wake expected, no duplicate work. No cumulative.
+
+2026-12-28 08:05 UTC: native2767 full normal/producer/race/exact replay0 accepted #606 pending publication; real repeated contextual pack exact keep0B vs ordinary781349B, changed layout normal stage858322B exact. 2768 reference pending. No cumulative.
