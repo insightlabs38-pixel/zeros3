@@ -1,0 +1,30 @@
+// arrayFactsDirectCells enumerates the exact unique cell IDs of a positive
+// step selection when their Cartesian product is small. If step < chunk no
+// intermediate cell is skipped; otherwise every selected point lies in a
+// distinct cell. The budget chooses the scan algorithm, not valid selections.
+func arrayFactsDirectCells(a *arrayNode,s arraySel,limit int64)([][]int64,bool){
+	lengths:=make([]int64,len(a.shape))
+	first:=make([]int64,len(a.shape))
+	sparse:=make([]bool,len(a.shape))
+	product:=int64(1)
+	for i,n:=range s.count{
+		if n==0{return nil,true}
+		first[i]=s.start[i]/a.chunk[i]
+		if s.step[i]>=a.chunk[i]{lengths[i]=n;sparse[i]=true}else{
+			lengths[i]=(s.start[i]+(n-1)*s.step[i])/a.chunk[i]-first[i]+1
+		}
+		if lengths[i]>limit/product{return nil,false}
+		product*=lengths[i]
+	}
+	out:=make([][]int64,0,product)
+	arrayEach(lengths,func(_ int64,ord []int64)error{
+		c:=make([]int64,len(ord))
+		for i,k:=range ord{
+			if sparse[i]{c[i]=(s.start[i]+k*s.step[i])/a.chunk[i]}else{c[i]=first[i]+k}
+		}
+		out=append(out,c)
+		return nil
+	})
+	return out,true
+}
+

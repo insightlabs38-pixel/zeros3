@@ -1,0 +1,589 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "d5b4f39e8b819f91bd7d8ae04a11a0e4fb37c63b0fc8dbc1f20faed69b926ff0"
+ 
+ // END rgProducerSource
+ 
+@@ -318359,6 +318359,538 @@
+ 	return b, st, err
+ }
+ 
++// ArrayNumericFacts are exact, commutative facts of real scalar elements.
++// Min/max are finite values (with raw bits for unambiguous signed zero).
++// The finite squared norm is NormCoefficientHex * 2^NormExponent; NaN and
++// infinities are counted separately, not silently included as finite values.
++type ArrayNumericFacts struct {
++	Elements           uint64 `json:"elements"`
++	Finite             uint64 `json:"finite"`
++	NaN                uint64 `json:"nan"`
++	PositiveInf        uint64 `json:"positive_inf"`
++	NegativeInf        uint64 `json:"negative_inf"`
++	PositiveZero       uint64 `json:"positive_zero"`
++	NegativeZero       uint64 `json:"negative_zero"`
++	MinBits            string `json:"min_bits,omitempty"`
++	MaxBits            string `json:"max_bits,omitempty"`
++	Min                string `json:"minimum,omitempty"`
++	Max                string `json:"maximum,omitempty"`
++	NormCoefficientHex string `json:"norm_coefficient_hex"`
++	NormExponent       int    `json:"norm_exponent"`
++}
++
++// ArrayFactsResult identifies the immutable selection and the data actually
++// scanned. AnalyticalFill counts selected elements in wholly absent outer
++// cells; absent inner chunks can also contribute fill to ExaminedElements.
++// ArrayComplexFacts has no artificial scalar ordering for complex elements.
++// Real and Imag describe component values independently; the finite-pair
++// squared magnitude sums both component squares only when both are finite.
++// A pair with any NaN is counted as NaN before considering infinity.
++type ArrayComplexFacts struct {
++	Elements                     uint64            `json:"elements"`
++	FinitePairs                  uint64            `json:"finite_pairs"`
++	NaNPairs                     uint64            `json:"nan_pairs"`
++	InfinitePairs                uint64            `json:"infinite_pairs"`
++	Real                         ArrayNumericFacts `json:"real"`
++	Imag                         ArrayNumericFacts `json:"imag"`
++	FinitePairNormCoefficientHex string            `json:"finite_pair_norm_coefficient_hex"`
++	NormExponent                 int               `json:"norm_exponent"`
++}
++
++type arrayComplexAccum struct {
++	real, imag, pair *arrayFactsAccum
++	out              ArrayComplexFacts
++}
++
++func newArrayComplexAccum(d arrayDType) (*arrayComplexAccum, error) {
++	var component arrayDType
++	switch d.size {
++	case 8:
++		component = arrayDType{"float32", 4, 'f'}
++	case 16:
++		component = arrayDType{"float64", 8, 'f'}
++	default:
++		return nil, arrayErr("unsupported complex element width")
++	}
++	r, e := newArrayFactsAccum(component)
++	if e != nil {
++		return nil, e
++	}
++	i, e := newArrayFactsAccum(component)
++	if e != nil {
++		return nil, e
++	}
++	p, e := newArrayFactsAccum(component)
++	if e != nil {
++		return nil, e
++	}
++	return &arrayComplexAccum{real: r, imag: i, pair: p}, nil
++}
++
++// arrayFactsParts gives an exact finite significand and raw exponent and the
++// nonfinite class (0 finite, 1 infinity, 2 NaN) of a binary floating point bit
++// pattern. Sign does not affect a square.
++func (a *arrayFactsAccum) parts(v uint64) (exp int, m uint64, class int) {
++	exp = int(v >> a.fb & uint64((1<<a.eb)-1))
++	m = v & ((uint64(1) << a.fb) - 1)
++	if exp == (1<<a.eb)-1 {
++		if m == 0 {
++			return exp, 0, 1
++		}
++		return exp, 0, 2
++	}
++	if exp != 0 {
++		m |= uint64(1) << a.fb
++	}
++	return exp, m, 0
++}
++
++func (a *arrayComplexAccum) add(b []byte, count uint64) error {
++	if count == 0 {
++		return nil
++	}
++	o := &a.out
++	if count > math.MaxUint64-o.Elements {
++		return arrayErr("complex facts count exceeds uint64")
++	}
++	n := len(b) / 2
++	r, i := arrayFactsBits(b[:n]), arrayFactsBits(b[n:])
++	if err := a.real.add(r, count); err != nil {
++		return err
++	}
++	if err := a.imag.add(i, count); err != nil {
++		return err
++	}
++	o.Elements += count
++	re, rm, rc := a.real.parts(r)
++	ie, im, ic := a.imag.parts(i)
++	switch {
++	case rc == 2 || ic == 2:
++		o.NaNPairs += count
++	case rc == 1 || ic == 1:
++		o.InfinitePairs += count
++	default:
++		o.FinitePairs += count
++		// Do not count two components in a uint64 element counter. The
++		// exact three-word bucket has room for both 53-bit squares times
++		// uint64 pairs.
++		if err := arrayFactsSquare(&a.pair.buckets[re], rm, count); err != nil {
++			return err
++		}
++		if err := arrayFactsSquare(&a.pair.buckets[ie], im, count); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++func (a *arrayComplexAccum) finish() ArrayComplexFacts {
++	o := a.out
++	o.Real, o.Imag = a.real.finish(), a.imag.finish()
++	p := a.pair.finish()
++	o.FinitePairNormCoefficientHex, o.NormExponent = p.NormCoefficientHex, p.NormExponent
++	return o
++}
++
++type ArrayFactsResult struct {
++	Tree       string  `json:"tree"`
++	Generation uint64  `json:"generation"`
++	Commitment string  `json:"commitment"`
++	Path       string  `json:"path"`
++	DataType   string  `json:"data_type"`
++	Shape      []int64 `json:"shape"`
++	Region     string  `json:"region"`
++	*ArrayNumericFacts
++	Complex           *ArrayComplexFacts `json:"complex,omitempty"`
++	StoredCells       uint64             `json:"stored_cells_examined"`
++	DirectCellLookups uint64             `json:"direct_cell_lookups,omitempty"`
++	ExaminedElements  uint64             `json:"examined_elements"`
++	AnalyticalFill    uint64             `json:"analytical_fill_elements"`
++	EncodedBytes      int64              `json:"encoded_bytes_read"`
++	Chunks            int                `json:"chunks_decoded"`
++	Indexes           int                `json:"shard_indexes"`
++}
++
++type arrayFactsAccum struct {
++	d                                  arrayDType
++	width, eb, fb, bias                int
++	mask, sign                         uint64
++	buckets                            [][3]uint64
++	minRaw, maxRaw, minOrder, maxOrder uint64
++	out                                ArrayNumericFacts
++}
++
++func newArrayFactsAccum(d arrayDType) (*arrayFactsAccum, error) {
++	if d.kind != 'f' && d.kind != 'i' && d.kind != 'u' && d.kind != 'b' {
++		return nil, arrayErr("numeric facts require real scalar numeric or bool elements")
++	}
++	a := &arrayFactsAccum{d: d, width: 8 * d.size}
++	switch d.size {
++	case 1, 2, 4, 8:
++	default:
++		return nil, arrayErr("unsupported numeric element width")
++	}
++	a.sign = uint64(1) << (a.width - 1)
++	a.mask = a.sign | (a.sign - 1)
++	n := 1
++	if d.kind == 'f' {
++		switch d.size {
++		case 2:
++			a.eb, a.fb, a.bias = 5, 10, 15
++		case 4:
++			a.eb, a.fb, a.bias = 8, 23, 127
++		case 8:
++			a.eb, a.fb, a.bias = 11, 52, 1023
++		default:
++			return nil, arrayErr("unsupported floating point width")
++		}
++		n = (1 << a.eb) - 1
++		a.out.NormExponent = 2 * (1 - a.bias - a.fb)
++	}
++	a.buckets = make([][3]uint64, n)
++	return a, nil
++}
++
++// The square of any 64-bit magnitude times at most uint64 elements fits
++// three 64-bit words. Add into the appropriate exact exponent bucket.
++func arrayFactsSquare(dst *[3]uint64, m, count uint64) error {
++	hi, lo := bits.Mul64(m, m)
++	ah, al := bits.Mul64(lo, count)
++	bh, bl := bits.Mul64(hi, count)
++	mid, c := bits.Add64(ah, bl, 0)
++	top, c := bits.Add64(bh, 0, c)
++	if c != 0 {
++		return arrayErr("numeric facts coefficient overflow")
++	}
++	dst[0], c = bits.Add64(dst[0], al, 0)
++	dst[1], c = bits.Add64(dst[1], mid, c)
++	dst[2], c = bits.Add64(dst[2], top, c)
++	if c != 0 {
++		return arrayErr("numeric facts coefficient overflow")
++	}
++	return nil
++}
++
++func (a *arrayFactsAccum) add(v, count uint64) error {
++	if count == 0 {
++		return nil
++	}
++	o := &a.out
++	if count > math.MaxUint64-o.Elements {
++		return arrayErr("numeric facts element count exceeds uint64")
++	}
++	o.Elements += count
++	m, order := v, v
++	exp := 0
++	if a.d.kind == 'f' {
++		exp = int(v >> a.fb & uint64((1<<a.eb)-1))
++		frac := v & ((uint64(1) << a.fb) - 1)
++		if exp == (1<<a.eb)-1 {
++			if frac != 0 {
++				o.NaN += count
++			} else if v&a.sign != 0 {
++				o.NegativeInf += count
++			} else {
++				o.PositiveInf += count
++			}
++			return nil
++		}
++		if v&(a.sign-1) == 0 {
++			if v&a.sign != 0 {
++				o.NegativeZero += count
++			} else {
++				o.PositiveZero += count
++			}
++		}
++		if v&a.sign != 0 {
++			order = ^v & a.mask
++		} else {
++			order = v | a.sign
++		}
++		m = frac
++		if exp != 0 {
++			m |= uint64(1) << a.fb
++		}
++	} else {
++		if a.d.kind == 'b' && v > 1 {
++			return arrayErr("invalid bool element 0x%02x", v)
++		}
++		if v == 0 {
++			o.PositiveZero += count
++		}
++		if a.d.kind == 'i' {
++			order = v ^ a.sign
++			if v&a.sign != 0 {
++				m = (^v & a.mask) + 1
++			}
++		}
++	}
++	if o.Finite == 0 || order < a.minOrder {
++		a.minOrder, a.minRaw = order, v
++	}
++	if o.Finite == 0 || order > a.maxOrder {
++		a.maxOrder, a.maxRaw = order, v
++	}
++	o.Finite += count
++	return arrayFactsSquare(&a.buckets[exp], m, count)
++}
++
++func arrayFactsBits(b []byte) uint64 {
++	switch len(b) {
++	case 1:
++		return uint64(b[0])
++	case 2:
++		return uint64(binary.LittleEndian.Uint16(b))
++	case 4:
++		return uint64(binary.LittleEndian.Uint32(b))
++	default:
++		return binary.LittleEndian.Uint64(b)
++	}
++}
++
++func (a *arrayFactsAccum) value(v uint64) string {
++	switch a.d.kind {
++	case 'i':
++		shift := 64 - a.width
++		return strconv.FormatInt(int64(v<<shift)>>shift, 10)
++	case 'b':
++		return strconv.FormatBool(v != 0)
++	case 'f':
++		switch a.d.size {
++		case 2:
++			return strconv.FormatFloat(arrayFloat16Value(uint16(v)), 'g', -1, 64)
++		case 4:
++			return strconv.FormatFloat(float64(math.Float32frombits(uint32(v))), 'g', -1, 32)
++		default:
++			return strconv.FormatFloat(math.Float64frombits(v), 'g', -1, 64)
++		}
++	default:
++		return strconv.FormatUint(v, 10)
++	}
++}
++
++func (a *arrayFactsAccum) finish() ArrayNumericFacts {
++	var total, v, low big.Int
++	for i, w := range a.buckets {
++		if w == ([3]uint64{}) {
++			continue
++		}
++		v.SetUint64(w[2])
++		v.Lsh(&v, 64)
++		low.SetUint64(w[1])
++		v.Add(&v, &low)
++		v.Lsh(&v, 64)
++		low.SetUint64(w[0])
++		v.Add(&v, &low)
++		v.Lsh(&v, uint(2*max(i-1, 0)))
++		total.Add(&total, &v)
++	}
++	o := a.out
++	o.NormCoefficientHex = total.Text(16)
++	if o.Finite > 0 {
++		o.MinBits = fmt.Sprintf("%0*x", 2*a.d.size, a.minRaw)
++		o.MaxBits = fmt.Sprintf("%0*x", 2*a.d.size, a.maxRaw)
++		o.Min, o.Max = a.value(a.minRaw), a.value(a.maxRaw)
++	}
++	return o
++}
++
++func arrayFactsCount(shape []int64) (uint64, error) {
++	n := uint64(1)
++	for _, v := range shape {
++		if v == 0 {
++			return 0, nil
++		}
++	}
++	for _, v := range shape {
++		if v < 0 {
++			return 0, arrayErr("negative selection shape")
++		}
++		hi, lo := bits.Mul64(n, uint64(v))
++		if hi != 0 {
++			return 0, arrayErr("selection element count exceeds uint64")
++		}
++		n = lo
++	}
++	return n, nil
++}
++
++// arrayFactsDirectCells enumerates the exact unique cell IDs of a positive
++// step selection when their Cartesian product is small. If step < chunk no
++// intermediate cell is skipped; otherwise every selected point lies in a
++// distinct cell. The budget chooses the scan algorithm, not valid selections.
++func arrayFactsDirectCells(a *arrayNode, s arraySel, limit int64) ([][]int64, bool) {
++	lengths := make([]int64, len(a.shape))
++	first := make([]int64, len(a.shape))
++	sparse := make([]bool, len(a.shape))
++	product := int64(1)
++	for i, n := range s.count {
++		if n == 0 {
++			return nil, true
++		}
++		first[i] = s.start[i] / a.chunk[i]
++		if s.step[i] >= a.chunk[i] {
++			lengths[i] = n
++			sparse[i] = true
++		} else {
++			lengths[i] = (s.start[i]+(n-1)*s.step[i])/a.chunk[i] - first[i] + 1
++		}
++		if lengths[i] > limit/product {
++			return nil, false
++		}
++		product *= lengths[i]
++	}
++	out := make([][]int64, 0, product)
++	arrayEach(lengths, func(_ int64, ord []int64) error {
++		c := make([]int64, len(ord))
++		for i, k := range ord {
++			if sparse[i] {
++				c[i] = (s.start[i] + k*s.step[i]) / a.chunk[i]
++			} else {
++				c[i] = first[i] + k
++			}
++		}
++		out = append(out, c)
++		return nil
++	})
++	return out, true
++}
++
++// ArrayFacts computes exact finite numerical facts from the actual stored
++// cells meeting a selection, and counts wholly absent cells as repeated fill
++// without materializing them. It does not claim a whole-array content digest.
++func (s *Store) ArrayFacts(ctx context.Context, tree string, gen uint64, at, region string) (*ArrayFactsResult, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	f, err := s.arrayOpen(tree, gen)
++	if err != nil {
++		return nil, err
++	}
++	defer f.close()
++	a, err := f.array(at)
++	if err != nil {
++		return nil, err
++	}
++	sel, err := parseArraySel(region, a.shape, true)
++	if err != nil {
++		return nil, err
++	}
++	total, err := arrayFactsCount(sel.count)
++	if err != nil {
++		return nil, err
++	}
++	var acc *arrayFactsAccum
++	var complex *arrayComplexAccum
++	if a.dtype.kind == 'c' {
++		complex, err = newArrayComplexAccum(a.dtype)
++	} else {
++		acc, err = newArrayFactsAccum(a.dtype)
++	}
++	if err != nil {
++		return nil, err
++	}
++	add := func(b []byte, n uint64) error {
++		if complex != nil {
++			return complex.add(b, n)
++		}
++		return acc.add(arrayFactsBits(b), n)
++	}
++	out := &ArrayFactsResult{Tree: tree, Generation: f.rd.root.Gen, Commitment: fmt.Sprintf("%x", f.rd.root.Commitment()), Path: a.path, DataType: a.dtype.name, Shape: sel.count, Region: sel.String()}
++	finish := func() {
++		if complex != nil {
++			v := complex.finish()
++			out.Complex = &v
++		} else {
++			v := acc.finish()
++			out.ArrayNumericFacts = &v
++		}
++	}
++	if total == 0 {
++		finish()
++		return out, nil
++	}
++	// Root file count is a cheap upper bound on any array's real cells.
++	// Prefer small exact direct selections, but for sparse or large requests
++	// retain the existing actual stored-cell walk.
++	limit := max(int64(8), 2*min(int64(256), f.rd.Root().Counts.Files))
++	cells, direct := arrayFactsDirectCells(a, sel, limit)
++	if direct {
++		out.DirectCellLookups = uint64(len(cells))
++	} else {
++		cells, err = f.cells(a)
++		if err != nil {
++			return nil, err
++		}
++	}
++	for _, c := range cells {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		if direct {
++			src, err := f.open(a.fileOf(c))
++			if err != nil {
++				return nil, err
++			}
++			if src == nil {
++				continue
++			}
++		}
++		origin := arrayOrigin(c, a.chunk)
++		_, n, offset, step, ok := arrayPart(sel, origin, a.chunk, a.shape)
++		if !ok {
++			continue
++		}
++		start := make([]int64, len(origin))
++		for i := range start {
++			start[i] = origin[i] + offset[i]
++		}
++		sub := arraySel{start: start, step: step, count: n}
++		b, st, err := f.readSel(a, sub)
++		if err != nil {
++			return nil, err
++		}
++		if len(b)%a.dtype.size != 0 {
++			return nil, errArrayDamaged
++		}
++		elements := uint64(len(b) / a.dtype.size)
++		want, err := arrayFactsCount(n)
++		if err != nil {
++			return nil, err
++		}
++		if elements != want || elements > total-out.ExaminedElements {
++			return nil, errArrayDamaged
++		}
++		for i := 0; i < len(b); i += a.dtype.size {
++			if i%(64<<10) == 0 {
++				if err := ctx.Err(); err != nil {
++					return nil, err
++				}
++			}
++			if err := add(b[i:i+a.dtype.size], 1); err != nil {
++				return nil, err
++			}
++		}
++		out.StoredCells++
++		out.ExaminedElements += elements
++		if st.Bytes < 0 || out.EncodedBytes > math.MaxInt64-st.Bytes {
++			return nil, arrayErr("encoded read count overflow")
++		}
++		out.EncodedBytes += st.Bytes
++		out.Chunks += st.Chunks
++		out.Indexes += st.Indexes
++	}
++	out.AnalyticalFill = total - out.ExaminedElements
++	if err := add(a.fill, out.AnalyticalFill); err != nil {
++		return nil, err
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	finish()
++	return out, nil
++}
++
+ // ArrayChange carries out a change as the tree's next generation, or nothing; it is planned while nobody else writes the tree.
+ func (s *Store) ArrayChange(ctx context.Context, x ArrayChange) (res ArrayCommit, err error) {
+ 	switch {
+@@ -318929,6 +319461,11 @@
+ 			return nil, err
+ 		}
+ 		return &arrayElements{b, st}, nil
++	case "GET facts":
++		if err := query("region"); err != nil {
++			return nil, err
++		}
++		return volReply(s.ArrayFacts(ctx, id, gen, at, q.q.Get("region")))
+ 	case "GET diff":
+ 		if err := query("with", "with_generation"); err != nil {
+ 			return nil, err
+@@ -319009,6 +319546,7 @@
+   show TREE [PATH]                       the nodes: shapes, types, chunks, shards, codecs, what is stored and what is not understood
+   read [-box B] [-npy] [-out FILE] TREE PATH
+                                          elements of a box, C order and little endian, or as .npy; B as in 0:10,5:20:2,:,3
++  facts [-box B] TREE PATH             exact real or complex component facts and finite squared norm, sparse fill counted analytically
+   write [-box B] [-npy] [-fill] TREE PATH [FILE]
+                                          elements (stdin, or FILE) into a box, as the next generation; -fill: the fill value
+   define [-new] TREE PATH META.json      a new array or group with this zarr.json; -new: in a new tree (TREE is "-")
+@@ -319049,7 +319587,7 @@
+ 	min, max int
+ 	writes   bool
+ }{
+-	"import": {1, 1, true}, "show": {1, 2, false}, "read": {2, 2, false}, "write": {2, 3, true}, "define": {3, 3, true},
++	"import": {1, 1, true}, "show": {1, 2, false}, "read": {2, 2, false}, "facts": {2, 2, false}, "write": {2, 3, true}, "define": {3, 3, true},
+ 	"layout": {2, 2, true}, "pyramid": {2, 2, true}, "diff": {2, 3, false}, "check": {1, 2, false}, "rm": {2, 2, true},
+ }
+ 
+@@ -319223,6 +319761,9 @@
+ 		a, ga := tg(arg[0])
+ 		b, gb := tg(arg[1])
+ 		print(do("GET diff", q("tree", a, "generation", ga, "with", b, "with_generation", gb, "path", argAt(2)), nil))
++	case "facts":
++		id, g := tg(arg[0])
++		print(do("GET facts", q("tree", id, "generation", g, "path", arg[1], "region", *box), nil))
+ 	case "read":
+ 		id, g := tg(arg[0])
+ 		b, h, err := do("GET read", q("tree", id, "generation", g, "path", arg[1], "region", *box, "npy", *npy), nil)
