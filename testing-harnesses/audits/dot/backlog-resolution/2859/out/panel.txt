@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeManifestPlanFusion2859
+=== RUN   TestBacklogNativeManifestPlanFusion2859/json
+    regression_test.go:211: actual manifest stream mode=json fused=false rep=0 refs=52 occurrences=4615 wall=35.768052ms allocation=15712448
+    regression_test.go:211: actual manifest stream mode=json fused=true rep=0 refs=52 occurrences=4615 wall=29.700079ms allocation=15712448
+    regression_test.go:211: actual manifest stream mode=json fused=true rep=1 refs=52 occurrences=4615 wall=31.553552ms allocation=15723432
+    regression_test.go:211: actual manifest stream mode=json fused=false rep=1 refs=52 occurrences=4615 wall=30.142122ms allocation=15712448
+    regression_test.go:211: actual manifest stream mode=json fused=false rep=2 refs=52 occurrences=4615 wall=31.166298ms allocation=15723432
+    regression_test.go:211: actual manifest stream mode=json fused=true rep=2 refs=52 occurrences=4615 wall=27.357737ms allocation=15734352
+=== RUN   TestBacklogNativeManifestPlanFusion2859/binary
+    regression_test.go:211: actual manifest stream mode=binary fused=false rep=0 refs=52 occurrences=4615 wall=14.233593ms allocation=13279856
+    regression_test.go:211: actual manifest stream mode=binary fused=true rep=0 refs=52 occurrences=4615 wall=10.772998ms allocation=13279760
+    regression_test.go:211: actual manifest stream mode=binary fused=true rep=1 refs=52 occurrences=4615 wall=10.412904ms allocation=13279760
+    regression_test.go:211: actual manifest stream mode=binary fused=false rep=1 refs=52 occurrences=4615 wall=11.334296ms allocation=13279760
+    regression_test.go:211: actual manifest stream mode=binary fused=false rep=2 refs=52 occurrences=4615 wall=11.175316ms allocation=13279760
+    regression_test.go:211: actual manifest stream mode=binary fused=true rep=2 refs=52 occurrences=4615 wall=21.401707ms allocation=13279760
+=== RUN   TestBacklogNativeManifestPlanFusion2859/compact
+    regression_test.go:211: actual manifest stream mode=compact fused=false rep=0 refs=52 occurrences=4615 wall=9.395318ms allocation=13119600
+    regression_test.go:211: actual manifest stream mode=compact fused=true rep=0 refs=52 occurrences=4615 wall=11.488978ms allocation=13119600
+    regression_test.go:211: actual manifest stream mode=compact fused=true rep=1 refs=52 occurrences=4615 wall=10.192361ms allocation=13119712
+    regression_test.go:211: actual manifest stream mode=compact fused=false rep=1 refs=52 occurrences=4615 wall=11.108203ms allocation=13119600
+    regression_test.go:211: actual manifest stream mode=compact fused=false rep=2 refs=52 occurrences=4615 wall=10.216718ms allocation=13119600
+    regression_test.go:211: actual manifest stream mode=compact fused=true rep=2 refs=52 occurrences=4615 wall=11.312923ms allocation=13119712
+--- PASS: TestBacklogNativeManifestPlanFusion2859 (2.76s)
+    --- PASS: TestBacklogNativeManifestPlanFusion2859/json (0.93s)
+    --- PASS: TestBacklogNativeManifestPlanFusion2859/binary (0.65s)
+    --- PASS: TestBacklogNativeManifestPlanFusion2859/compact (1.04s)
+PASS

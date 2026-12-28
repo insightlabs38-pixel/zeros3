@@ -5888,3 +5888,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 12:38 UTC: ea2d4c60 verified16 files count620. 2862 all0 final9ae1407a, paired2863 compiling before promotion. 2864 precompile exact fallback concurrency refinement preserved initial draft, queued; 2859 corrected fusion and2865 shape pricing waiting. Reclaimed296.50MB aged compiler cache12:36. Actual recovery wake12:04 verified12:10; last user/activity12:28. No cumulative.
 
 2026-12-28 12:41 UTC: 27b8d168 verified26 files count620. 2862 +2863 exact all0 and controlled CPU qualifies latest same-slot #617 (count unchanged), pending readback. 2859 corrected test active/queued;2864 revised fallback controls and2865 mixed gzip extension queued;2866 eager descriptor slab reference queued. User/activity12:28. No cumulative.
+
+2026-12-28 12:46 UTC: a4581dad verified16 files accepted620, same-slot #617 2862 latest verified. 2859 all0 final268772f8 pending controlled2867 (broad mixed compact timing), 2864 native normal active,2865/2866/2867/2868 queued. Reclaimed325.70MB old compiler cache12:45. User/activity updated12:43. No cumulative.
