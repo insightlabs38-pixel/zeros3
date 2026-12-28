@@ -1,0 +1,6 @@
+=== RUN   TestBacklogCheckpointDemandCancellation2776
+    regression_test.go:71: actual real checkpoint failed consumer budget=1048576 planned=8388608 read=8388608 reread=0
+    regression_test.go:71: actual real checkpoint failed consumer budget=67108864 planned=8388608 read=8388608 reread=0
+    regression_test.go:142: actual canceled registered request and exact later consumer bytes=8388960
+--- PASS: TestBacklogCheckpointDemandCancellation2776 (0.26s)
+PASS

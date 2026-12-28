@@ -1,0 +1,26 @@
+=== RUN   TestBacklogCheckpointAsked2774
+    regression_test.go:90: actual source-derived checkpoint consumers=4 units=4100 demand=41746432 planned=16777216
+    regression_test.go:167: actual plan units=4100 pending=1 candidate=false picks=1024 wall=3.984432ms
+    regression_test.go:167: actual plan units=4100 pending=1 candidate=true picks=1024 wall=9.194µs
+    regression_test.go:167: actual plan units=4100 pending=1 candidate=true picks=1024 wall=10.586µs
+    regression_test.go:167: actual plan units=4100 pending=1 candidate=false picks=1024 wall=5.372229ms
+    regression_test.go:169: exact property selections=128
+    regression_test.go:167: actual plan units=4100 pending=4 candidate=false picks=4096 wall=20.727948ms
+    regression_test.go:167: actual plan units=4100 pending=4 candidate=true picks=4096 wall=49.375µs
+    regression_test.go:167: actual plan units=4100 pending=4 candidate=true picks=4096 wall=46.931µs
+    regression_test.go:167: actual plan units=4100 pending=4 candidate=false picks=4096 wall=29.750785ms
+    regression_test.go:169: exact property selections=384
+    regression_test.go:167: actual plan units=4100 pending=16 candidate=false picks=16384 wall=68.683107ms
+    regression_test.go:167: actual plan units=4100 pending=16 candidate=true picks=16384 wall=363.45µs
+    regression_test.go:167: actual plan units=4100 pending=16 candidate=true picks=16384 wall=992.641µs
+    regression_test.go:167: actual plan units=4100 pending=16 candidate=false picks=16384 wall=79.233163ms
+    regression_test.go:169: exact property selections=1920
+    regression_test.go:167: actual plan units=4100 pending=64 candidate=false picks=65536 wall=287.93936ms
+    regression_test.go:167: actual plan units=4100 pending=64 candidate=true picks=65536 wall=12.387875ms
+    regression_test.go:167: actual plan units=4100 pending=64 candidate=true picks=65536 wall=9.403691ms
+    regression_test.go:167: actual plan units=4100 pending=64 candidate=false picks=65536 wall=358.232245ms
+    regression_test.go:169: exact property selections=8064
+    regression_test.go:201: actual native group budget=1048576 units=4100 planned=16777216 read=32751616 reread=15974400 peak=4870144
+    regression_test.go:201: actual native group budget=134217728 units=4100 planned=16777216 read=16777216 reread=0 peak=8859648
+--- PASS: TestBacklogCheckpointAsked2774 (1.96s)
+PASS
