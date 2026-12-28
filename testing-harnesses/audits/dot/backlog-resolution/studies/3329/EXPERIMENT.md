@@ -1,0 +1,3 @@
+# Independent official typed vector exact-query reference
+
+The actual parquet-java V1/V2 golden files (3316) contain 14 distinct annotations, including IEEE subnormals and signed zeros, unsigned 64-bit extrema, signed integers, scaled decimals, booleans, optional ancestors and list-of-vectors. The separate Python 3328 official_scores.py uses the independently specified level/value table and Fraction arithmetic, not the native search receipt. For each column query actual first vector and zero vector, verify exact rational scores and rank / nested ordinal for all finite vectors as well as k=1 ties. No new patch; this is supplemental proof on exact candidate 3328. Official fixture source and license preserved by 3316. Pending qualification.
