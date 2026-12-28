@@ -1,0 +1,2 @@
+# Actual broader TileDB metadata index and ordered selected values
+Three actual modern producer tiles: 1024 small keys, six weather-derived numeric arrays, mixed. Exact independent per-key TileDB API SHA canonical digest from2941. Compare individually selected native FileTree decode to one monotonic selected-value chunk memo, report decoded bytes/chunks and wall (not controlled benchmark). Actual header comparisons against independent Python reference. No engine changes. 

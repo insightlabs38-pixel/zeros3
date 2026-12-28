@@ -1,0 +1,1 @@
+Same exact producer files as2939, independently reopen expected keys explicitly (rather than enumerating all historical metadata into a Python dict). All1024/6/1030 selected SHA digests match, no source modification; initial producer enumeration failure retained without cause claim.

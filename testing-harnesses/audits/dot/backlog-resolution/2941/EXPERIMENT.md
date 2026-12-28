@@ -1,0 +1,1 @@
+Canonical JSON byte digest of independently reopened same-source actual selected key/value SHA map, usable by Go encoding/json native reference2942. All actual per-key producer values verified; no native claims yet.
