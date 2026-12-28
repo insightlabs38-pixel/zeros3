@@ -1,0 +1,1 @@
+Actual conflicting key/tombstone history with same two overlapping metadata consolidation windows. Shared station updated at6000/7000/8000, retire initially present, removed7000, reinserted8000. Before vacuum all five query snapshots exact; after historical earliest missing, later exact. 2951 independent physical selection verifies14 explicit as-of views.

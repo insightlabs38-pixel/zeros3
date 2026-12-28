@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSSTRestart2944
+    regression_test.go:176: major-snappy form=blocks blocks=4682 groups=0 stride=8 full-directory=74936 restart-directory=13576 stock-query-ns=82.9 sparse-query-ns=76.3
+    regression_test.go:176: major-snappy form=blocks blocks=4682 groups=0 stride=16 full-directory=74936 restart-directory=8200 stock-query-ns=74.5 sparse-query-ns=77.0
+    regression_test.go:176: major-snappy form=blocks blocks=4682 groups=0 stride=32 full-directory=74936 restart-directory=4104 stock-query-ns=76.3 sparse-query-ns=87.1
+    regression_test.go:176: major-snappy form=ukv blocks=4682 groups=4682 stride=8 full-directory=112392 restart-directory=20352 stock-query-ns=76.9 sparse-query-ns=72.5
+    regression_test.go:176: major-snappy form=ukv blocks=4682 groups=4682 stride=16 full-directory=112392 restart-directory=12288 stock-query-ns=62.1 sparse-query-ns=67.9
+    regression_test.go:176: major-snappy form=ukv blocks=4682 groups=4682 stride=32 full-directory=112392 restart-directory=6144 stock-query-ns=72.2 sparse-query-ns=75.2
+    regression_test.go:176: near-raw form=blocks blocks=9363 groups=0 stride=8 full-directory=149832 restart-directory=20488 stock-query-ns=80.8 sparse-query-ns=84.9
+    regression_test.go:176: near-raw form=blocks blocks=9363 groups=0 stride=16 full-directory=149832 restart-directory=13576 stock-query-ns=81.0 sparse-query-ns=92.6
+    regression_test.go:176: near-raw form=blocks blocks=9363 groups=0 stride=32 full-directory=149832 restart-directory=8200 stock-query-ns=80.2 sparse-query-ns=86.0
+    regression_test.go:176: near-raw form=ukv blocks=9363 groups=9363 stride=8 full-directory=224736 restart-directory=30720 stock-query-ns=79.2 sparse-query-ns=80.9
+    regression_test.go:176: near-raw form=ukv blocks=9363 groups=9363 stride=16 full-directory=224736 restart-directory=20352 stock-query-ns=77.6 sparse-query-ns=80.0
+    regression_test.go:176: near-raw form=ukv blocks=9363 groups=9363 stride=32 full-directory=224736 restart-directory=12288 stock-query-ns=75.6 sparse-query-ns=88.9
+--- PASS: TestBacklogSSTRestart2944 (0.87s)
+PASS

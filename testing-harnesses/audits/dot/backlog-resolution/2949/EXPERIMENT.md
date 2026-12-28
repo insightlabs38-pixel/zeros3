@@ -1,0 +1,1 @@
+Actual modern producer partial metadata consolidation windows6000–7000 then7000–8000; both .vac markers overlap original7000 file. All tested history exact before vacuum; after two consolidated files remain, 6000/6500 historical values no longer exact;7000/7500/8000 exact. Actual broader source keys checked through direct external read. No native patch claim.

@@ -1,0 +1,136 @@
+[
+  {
+    "step": "original",
+    "files": {
+      "__6000_6000_288eb40eff3b68d8a1bff51256febd8e": [
+        10669,
+        "ba03d2d7b3692555ac0c8169aa2d10a0ace0b837ba3c6fe48e46d9090b874e3b"
+      ],
+      "__7000_7000_21e733ae700373fcc90909470375ed3e": [
+        932475,
+        "f762b05e0f833a40eac21af084871330d6ff3b5cd82ef553de4269dd2bac8906"
+      ],
+      "__8000_8000_7d6bc2d61e02593690dbad6233549ced": [
+        945478,
+        "5e4a9370fc72159ad74ca9373d672941f7c0136d9035321e8db0510f874768b3"
+      ]
+    },
+    "exact": {
+      "6000": true,
+      "6500": true,
+      "7000": true,
+      "7500": true,
+      "8000": true
+    },
+    "markers": {}
+  },
+  {
+    "step": "consolidate-6000-7000",
+    "files": {
+      "__6000_6000_288eb40eff3b68d8a1bff51256febd8e": [
+        10669,
+        "ba03d2d7b3692555ac0c8169aa2d10a0ace0b837ba3c6fe48e46d9090b874e3b"
+      ],
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e": [
+        938070,
+        "b3000dd43b890a970db54b0eb634b777cbc2dbbec4160e6263ee9626520e217e"
+      ],
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e.vac": [
+        106,
+        "f9bd1c6e93c9879e55efa7e7b13da95430437ce4d751c2a0909b577085bcd4ca"
+      ],
+      "__7000_7000_21e733ae700373fcc90909470375ed3e": [
+        932475,
+        "f762b05e0f833a40eac21af084871330d6ff3b5cd82ef553de4269dd2bac8906"
+      ],
+      "__8000_8000_7d6bc2d61e02593690dbad6233549ced": [
+        945478,
+        "5e4a9370fc72159ad74ca9373d672941f7c0136d9035321e8db0510f874768b3"
+      ]
+    },
+    "exact": {
+      "6000": true,
+      "6500": true,
+      "7000": true,
+      "7500": true,
+      "8000": true
+    },
+    "markers": {
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e.vac": [
+        "/__meta/__6000_6000_288eb40eff3b68d8a1bff51256febd8e",
+        "/__meta/__7000_7000_21e733ae700373fcc90909470375ed3e"
+      ]
+    }
+  },
+  {
+    "step": "consolidate-7000-8000",
+    "files": {
+      "__6000_6000_288eb40eff3b68d8a1bff51256febd8e": [
+        10669,
+        "ba03d2d7b3692555ac0c8169aa2d10a0ace0b837ba3c6fe48e46d9090b874e3b"
+      ],
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e": [
+        938070,
+        "b3000dd43b890a970db54b0eb634b777cbc2dbbec4160e6263ee9626520e217e"
+      ],
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e.vac": [
+        106,
+        "f9bd1c6e93c9879e55efa7e7b13da95430437ce4d751c2a0909b577085bcd4ca"
+      ],
+      "__7000_7000_21e733ae700373fcc90909470375ed3e": [
+        932475,
+        "f762b05e0f833a40eac21af084871330d6ff3b5cd82ef553de4269dd2bac8906"
+      ],
+      "__7000_8000_737c1db365dcacace5b6585e4420e4e9": [
+        1870831,
+        "727014084f8ce47df74fd9b66d6fabc964dd49ae76604e74f1974751e57f4949"
+      ],
+      "__7000_8000_737c1db365dcacace5b6585e4420e4e9.vac": [
+        106,
+        "6de50e1c6c2db50cbdeedbfd46b1be5d27608c9f3b07ff62d0bd04ef8105c471"
+      ],
+      "__8000_8000_7d6bc2d61e02593690dbad6233549ced": [
+        945478,
+        "5e4a9370fc72159ad74ca9373d672941f7c0136d9035321e8db0510f874768b3"
+      ]
+    },
+    "exact": {
+      "6000": true,
+      "6500": true,
+      "7000": true,
+      "7500": true,
+      "8000": true
+    },
+    "markers": {
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e.vac": [
+        "/__meta/__6000_6000_288eb40eff3b68d8a1bff51256febd8e",
+        "/__meta/__7000_7000_21e733ae700373fcc90909470375ed3e"
+      ],
+      "__7000_8000_737c1db365dcacace5b6585e4420e4e9.vac": [
+        "/__meta/__7000_7000_21e733ae700373fcc90909470375ed3e",
+        "/__meta/__8000_8000_7d6bc2d61e02593690dbad6233549ced"
+      ]
+    }
+  },
+  {
+    "step": "vacuum",
+    "files": {
+      "__6000_7000_22797f0ada53bfaa92c884e44d8cd87e": [
+        938070,
+        "b3000dd43b890a970db54b0eb634b777cbc2dbbec4160e6263ee9626520e217e"
+      ],
+      "__7000_8000_737c1db365dcacace5b6585e4420e4e9": [
+        1870831,
+        "727014084f8ce47df74fd9b66d6fabc964dd49ae76604e74f1974751e57f4949"
+      ]
+    },
+    "exact": {
+      "6000": false,
+      "6500": false,
+      "7000": true,
+      "7500": true,
+      "8000": true
+    },
+    "markers": {}
+  }
+]

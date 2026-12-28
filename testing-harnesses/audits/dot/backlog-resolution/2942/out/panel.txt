@@ -1,0 +1,6 @@
+=== RUN   TestBacklogTileDBMetadataScale2942
+    regression_test.go:393: __6000_6000_288eb40eff3b68d8a1bff51256febd8e keys=3072 header-decoded=101376/101376 header-chunks=2/2 selected=1024 batched-decoded=101376 chunks=2 selected-stock-ms=433.768 batch-ms=3.767
+    regression_test.go:393: __7000_7000_21e733ae700373fcc90909470375ed3e keys=30 header-decoded=431690/1283658 header-chunks=7/20 selected=6 batched-decoded=1283658 chunks=20 selected-stock-ms=56.677 batch-ms=44.029
+    regression_test.go:393: __8000_8000_7d6bc2d61e02593690dbad6233549ced keys=3102 header-decoded=467530/1385034 header-chunks=8/22 selected=1030 batched-decoded=1385034 chunks=22 selected-stock-ms=575.152 batch-ms=25.324
+--- PASS: TestBacklogTileDBMetadataScale2942 (1.79s)
+PASS

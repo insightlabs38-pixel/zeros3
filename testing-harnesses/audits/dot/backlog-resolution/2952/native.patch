@@ -1,0 +1,180 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -211357,6 +211357,177 @@
+ 
+ // ---- reading ------------------------------------------------------------------
+ 
++// TileDBMetadataFile is a physical array metadata file with a producer time
++// interval; the interval is not evidence of all intermediate logical values.
++type TileDBMetadataFile struct {
++	Name       string
++	Start, End uint64
++	Size       int64
++}
++type TileDBMetadataAsOf struct {
++	Tree              string
++	Generation        uint64
++	Root              [32]byte
++	Directory         string
++	Timestamp         uint64
++	Files             []TileDBMetadataFile
++	Suppressed        []string
++	Opaque            []string
++	CompleteSelection bool
++}
++
++var tileDBMetadataName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})$`)
++
++func tileDBMetadataInterval(name string) (uint64, uint64, bool) {
++	m := tileDBMetadataName.FindStringSubmatch(name)
++	if m == nil {
++		return 0, 0, false
++	}
++	a, e := strconv.ParseUint(m[1], 10, 64)
++	if e != nil {
++		return 0, 0, false
++	}
++	b, e := strconv.ParseUint(m[2], 10, 64)
++	return a, b, e == nil && a <= b
++}
++
++// InspectTileDBMetadataAsOf chooses physical array metadata files for one
++// as-of timestamp from a pinned modern producer directory. It does not
++// decode or merge the values or claim historical value completeness.
++func (r *FileTreeReader) InspectTileDBMetadataAsOf(ctx context.Context, directory string, timestamp uint64, maxMarkerBytes int64) (TileDBMetadataAsOf, error) {
++	var out TileDBMetadataAsOf
++	if maxMarkerBytes < 0 {
++		return out, fmt.Errorf("invalid metadata marker budget")
++	}
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	base := path.Join("/", directory)
++	md := path.Join(base, "__meta")
++	out.Tree = r.root.Tree
++	out.Generation = r.root.Gen
++	out.Root = r.root.Commitment()
++	out.Directory = base
++	out.Timestamp = timestamp
++	entries, e := r.ReadDir(md)
++	if e != nil {
++		return out, e
++	}
++	files := map[string]TileDBMetadataFile{}
++	markers := map[string]FileTreeInfo{}
++	for _, f := range entries {
++		if e := ctx.Err(); e != nil {
++			return out, e
++		}
++		n := path.Base(f.Path)
++		id := strings.TrimSuffix(n, ".vac")
++		a, b, ok := tileDBMetadataInterval(id)
++		if !ok || !f.Type.IsRegular() {
++			out.Opaque = append(out.Opaque, n)
++			continue
++		}
++		if strings.HasSuffix(n, ".vac") {
++			markers[id] = f
++			continue
++		}
++		files[id] = TileDBMetadataFile{id, a, b, f.Size}
++	}
++	suppressed := map[string]bool{}
++	// Read only markers whose associated consolidated file participates in
++	// this as-of view. An older as-of may still need the original files.
++	names := make([]string, 0, len(markers))
++	for n := range markers {
++		names = append(names, n)
++	}
++	sort.Strings(names)
++	for _, id := range names {
++		if e := ctx.Err(); e != nil {
++			return out, e
++		}
++		f := markers[id]
++		parent, ok := files[id]
++		if !ok {
++			out.Opaque = append(out.Opaque, id+".vac")
++			continue
++		}
++		if parent.End > timestamp {
++			continue
++		}
++		if f.Size < 0 || f.Size > maxMarkerBytes || f.Size > int64(int(^uint(0)>>1)) {
++			return out, fmt.Errorf("metadata marker byte budget")
++		}
++		maxMarkerBytes -= f.Size
++		rd, e := r.Open(path.Join(md, id+".vac"))
++		if e != nil {
++			return out, e
++		}
++		b := make([]byte, int(f.Size))
++		n, e := rd.ReadAt(b, 0)
++		if n != len(b) || e != nil && e != io.EOF {
++			return out, fmt.Errorf("metadata marker read: %v", e)
++		}
++		var list []string
++		valid := len(b) > 0 && b[len(b)-1] == '\n'
++		if valid {
++			for _, line := range strings.Split(string(b[:len(b)-1]), "\n") {
++				if !strings.HasPrefix(line, "/__meta/") {
++					valid = false
++					break
++				}
++				target := strings.TrimPrefix(line, "/__meta/")
++				a, z, ok := tileDBMetadataInterval(target)
++				if !ok || target == id || a < parent.Start || z > parent.End {
++					valid = false
++					break
++				}
++				list = append(list, target)
++			}
++		}
++		if !valid {
++			out.Opaque = append(out.Opaque, id+".vac")
++			continue
++		}
++		for _, target := range list {
++			if _, exists := files[target]; exists {
++				suppressed[target] = true
++			}
++		}
++	}
++	for n, f := range files {
++		if f.End <= timestamp {
++			if suppressed[n] {
++				out.Suppressed = append(out.Suppressed, n)
++			} else {
++				out.Files = append(out.Files, f)
++			}
++		}
++	}
++	sort.Slice(out.Files, func(i, j int) bool {
++		a, b := out.Files[i], out.Files[j]
++		if a.Start != b.Start {
++			return a.Start < b.Start
++		}
++		if a.End != b.End {
++			return a.End < b.End
++		}
++		return a.Name < b.Name
++	})
++	// Same-interval independent producer files have not been qualified for
++	// tie precedence. Preserve both but do not claim a complete selection.
++	for i := 1; i < len(out.Files); i++ {
++		if out.Files[i-1].Start == out.Files[i].Start && out.Files[i-1].End == out.Files[i].End {
++			out.Opaque = append(out.Opaque, out.Files[i-1].Name, out.Files[i].Name)
++		}
++	}
++	sort.Strings(out.Suppressed)
++	sort.Strings(out.Opaque)
++	out.CompleteSelection = len(out.Opaque) == 0
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	return out, nil
++}
++
+ // FileTreeInfo describes one file, directory or link.
+ type FileTreeInfo struct {
+ 	Path   string      `json:"path"` // as asked for, or below the walked directory

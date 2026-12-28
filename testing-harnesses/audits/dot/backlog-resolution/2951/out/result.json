@@ -1,0 +1,240 @@
+[
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 5999,
+    "files": [],
+    "physical": {},
+    "logical": {}
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 6000,
+    "files": [],
+    "physical": {},
+    "logical": {}
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 6500,
+    "files": [],
+    "physical": {},
+    "logical": {}
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 7000,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "136ca1142ddf7e2564f1e298462885c8b3f8c572d69ab9234601a98ce75a1678"
+      }
+    },
+    "logical": {
+      "shared-station": "version-7000"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 7500,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "136ca1142ddf7e2564f1e298462885c8b3f8c572d69ab9234601a98ce75a1678"
+      }
+    },
+    "logical": {
+      "shared-station": "version-7000"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 8000,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f",
+      "__7000_8000_4ea64abe46f8cdfe78bdea4cb9c5efd6"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "919324a4850ffc5139488b1a72e0dbb0c851eb3fcc1769816f8b94d412fd4ba2"
+      },
+      "retire": {
+        "dtype": 12,
+        "count": 3,
+        "sha": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+      }
+    },
+    "logical": {
+      "shared-station": "version-8000",
+      "retire": "new"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950",
+    "ts": 8500,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f",
+      "__7000_8000_4ea64abe46f8cdfe78bdea4cb9c5efd6"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "919324a4850ffc5139488b1a72e0dbb0c851eb3fcc1769816f8b94d412fd4ba2"
+      },
+      "retire": {
+        "dtype": 12,
+        "count": 3,
+        "sha": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+      }
+    },
+    "logical": {
+      "shared-station": "version-8000",
+      "retire": "new"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 5999,
+    "files": [],
+    "physical": {},
+    "logical": {}
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 6000,
+    "files": [
+      "__6000_6000_00000002aa4959654c85da80ff8df40a"
+    ],
+    "physical": {
+      "retire": {
+        "dtype": 12,
+        "count": 7,
+        "sha": "ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "f015af71ba2cffd6e3e0a54579810e254c583ca994db2e615ab42f47fa97af88"
+      }
+    },
+    "logical": {
+      "shared-station": "version-6000",
+      "retire": "initial"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 6500,
+    "files": [
+      "__6000_6000_00000002aa4959654c85da80ff8df40a"
+    ],
+    "physical": {
+      "retire": {
+        "dtype": 12,
+        "count": 7,
+        "sha": "ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "f015af71ba2cffd6e3e0a54579810e254c583ca994db2e615ab42f47fa97af88"
+      }
+    },
+    "logical": {
+      "shared-station": "version-6000",
+      "retire": "initial"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 7000,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "136ca1142ddf7e2564f1e298462885c8b3f8c572d69ab9234601a98ce75a1678"
+      }
+    },
+    "logical": {
+      "shared-station": "version-7000"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 7500,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "136ca1142ddf7e2564f1e298462885c8b3f8c572d69ab9234601a98ce75a1678"
+      }
+    },
+    "logical": {
+      "shared-station": "version-7000"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 8000,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f",
+      "__7000_8000_4ea64abe46f8cdfe78bdea4cb9c5efd6"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "919324a4850ffc5139488b1a72e0dbb0c851eb3fcc1769816f8b94d412fd4ba2"
+      },
+      "retire": {
+        "dtype": 12,
+        "count": 3,
+        "sha": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+      }
+    },
+    "logical": {
+      "shared-station": "version-8000",
+      "retire": "new"
+    }
+  },
+  {
+    "array": "zs-tiledb-metaoverlap2950-pre-vacuum",
+    "ts": 8500,
+    "files": [
+      "__6000_7000_0d80e8134d0b36953cf3b7121d95342f",
+      "__7000_8000_4ea64abe46f8cdfe78bdea4cb9c5efd6"
+    ],
+    "physical": {
+      "shared-station": {
+        "dtype": 12,
+        "count": 12,
+        "sha": "919324a4850ffc5139488b1a72e0dbb0c851eb3fcc1769816f8b94d412fd4ba2"
+      },
+      "retire": {
+        "dtype": 12,
+        "count": 3,
+        "sha": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+      }
+    },
+    "logical": {
+      "shared-station": "version-8000",
+      "retire": "new"
+    }
+  }
+]
