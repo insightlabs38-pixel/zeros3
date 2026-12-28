@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62588,6 +62588,22 @@
+ 		if !cold || u.tier != tierCold {
+ 			continue
+ 		}
++		// Ordinary native packs store one context and its recovery copy. A
++		// combined pack with additional context records must not assign all
++		// native payloads to the first dictionary. Raw payloads carry no
++		// context identity and use the ordinary fallback in such a pack.
++		dictN := 0
++		for _, e := range es {
++			if e.codec == packCodecNativeDict {
++				dictN++
++			}
++		}
++		if dictN > 2 {
++			if open() {
++				cc.listNativeContexts(f, es, live, dest)
++			}
++			continue
++		}
+ 		var key [32]byte
+ 		listed := false
+ 		di := slices.IndexFunc(es, func(e packEntry) bool { return e.codec == packCodecNativeDict })
+@@ -62629,6 +62645,57 @@
+ 	return cc
+ }
+ 
++// listNativeContexts classifies existing-format native records by the digest
++// their payload actually cites. A header is only a nomination: load and
++// liveCovered still verify the context and the live records, and transport
++// verifies the encoded record or the staged pack's full decoded proof.
++func (cc *coldCarry) listNativeContexts(f *os.File, es []packEntry, live *liveSet, dest func([32]byte) tier) {
++	dicts := map[[32]byte]packEntry{}
++	for _, e := range es {
++		if e.codec == packCodecNativeDict {
++			dicts[e.sha] = e
++		}
++	}
++	for _, e := range es {
++		if e.codec != packCodecNative || e.stored < packBlockHeader {
++			continue
++		}
++		var h [packBlockHeader]byte
++		if _, err := f.ReadAt(h[:], int64(e.off)); err != nil || h[1] != packCoderLZRC {
++			continue
++		}
++		key := [32]byte(h[4:36])
++		d, ok := dicts[key]
++		if key != ([32]byte{}) && !ok {
++			continue
++		}
++		r := coldCarryRec{f: f, e: e, dict: key}
++		cc.srcLogical[key] += int64(e.logical)
++		if !live.has(e.sha) {
++			// Native dead records have an exact context. Raw records have
++			// none; their ordinary fallback is not a context admission.
++			// The full live-coverage check is required regardless.
++			cc.dead[key] = append(cc.dead[key], r)
++			continue
++		}
++		if dest != nil && dest(e.sha) != tierCold {
++			continue
++		}
++		if _, dup := cc.recs[e.sha]; dup {
++			continue
++		}
++		if _, ok := cc.dicts[key]; !ok {
++			if key == ([32]byte{}) {
++				cc.dicts[key] = &coldCarryDict{}
++			} else {
++				cc.dicts[key] = &coldCarryDict{f: f, e: d}
++			}
++		}
++		cc.recs[e.sha] = r
++		cc.liveLogical[key] += int64(e.logical)
++	}
++}
++
+ // families splits g, in order, by the source dictionary of its records: each
+ // source family of at least min logical bytes (and minStored stored bytes:
+ // consolidation would merge a smaller pack again) becomes a group of its own, so
+@@ -159262,7 +159329,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "4bc8b9239b242347e662400eca4a4880dec4a8accd8a05a4a716379712d8527f"
+ 
+ // END rgProducerSource
+ 

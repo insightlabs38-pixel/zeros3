@@ -1,0 +1,93 @@
+=== RUN   TestBacklogProgramAgeCost2682
+=== RUN   TestBacklogProgramAgeCost2682/actual-engine-source
+    regression_test.go:57: original input SHA=bd851ec7526c28cc19defd60cbab2570427bae834093a2614b78b59dc2167ecf/59d2b6f31091b236e42da565f213a0988a38b035bb395d4d09df2761700f8f91 bytes=4194304/4194304 controlled=false
+    regression_test.go:160: rep=0 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=98.919µs alloc=0
+    regression_test.go:160: rep=0 arm=1 frames=16 pieces=3 actual reread=262850 reads=30 wall=351.571µs alloc=566800
+    regression_test.go:160: rep=0 arm=2 frames=16 pieces=3 actual reread=262850 reads=30 wall=3.403849ms alloc=2753128
+    regression_test.go:160: rep=1 arm=1 frames=16 pieces=3 actual reread=262850 reads=30 wall=457.25µs alloc=566800
+    regression_test.go:160: rep=1 arm=2 frames=16 pieces=3 actual reread=262850 reads=30 wall=2.72243ms alloc=2753112
+    regression_test.go:160: rep=1 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=176.687µs alloc=0
+    regression_test.go:160: rep=2 arm=2 frames=16 pieces=3 actual reread=262850 reads=30 wall=3.062684ms alloc=2753112
+    regression_test.go:160: rep=2 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=61.412µs alloc=0
+    regression_test.go:160: rep=2 arm=1 frames=16 pieces=3 actual reread=262850 reads=30 wall=313.693µs alloc=566800
+    regression_test.go:160: rep=3 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=55.654µs alloc=0
+    regression_test.go:160: rep=3 arm=1 frames=16 pieces=3 actual reread=262850 reads=30 wall=327.104µs alloc=566800
+    regression_test.go:160: rep=3 arm=2 frames=16 pieces=3 actual reread=262850 reads=30 wall=3.354574ms alloc=2753112
+    regression_test.go:160: rep=4 arm=1 frames=16 pieces=3 actual reread=262850 reads=30 wall=695.439µs alloc=566800
+    regression_test.go:160: rep=4 arm=2 frames=16 pieces=3 actual reread=262850 reads=30 wall=2.597621ms alloc=2753112
+    regression_test.go:160: rep=4 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=35.363µs alloc=0
+=== RUN   TestBacklogProgramAgeCost2682/actual-gofmt
+    regression_test.go:57: original input SHA=fe5c6dadec9921086c88f00a9b27dfd130b45c4bd331d7aed45ac20f41b77b8b/558e9d6b746e65360c7e721c9255926fcd85577a702db5125d99230da4deddcb bytes=3144728/3052998 controlled=false
+    regression_test.go:160: rep=0 arm=0 frames=23 pieces=42 actual reread=0 reads=0 wall=41.793µs alloc=0
+    regression_test.go:160: rep=0 arm=1 frames=23 pieces=42 actual reread=9265600 reads=420 wall=12.247699ms alloc=20723040
+    regression_test.go:160: rep=0 arm=2 frames=23 pieces=42 actual reread=9265600 reads=420 wall=120.989651ms alloc=88086384
+    regression_test.go:160: rep=1 arm=1 frames=23 pieces=42 actual reread=9265600 reads=420 wall=12.397245ms alloc=20723040
+    regression_test.go:160: rep=1 arm=2 frames=23 pieces=42 actual reread=9265600 reads=420 wall=109.71773ms alloc=88053616
+    regression_test.go:160: rep=1 arm=0 frames=23 pieces=42 actual reread=0 reads=0 wall=43.696µs alloc=0
+    regression_test.go:160: rep=2 arm=2 frames=23 pieces=42 actual reread=9265600 reads=420 wall=105.313186ms alloc=88086384
+    regression_test.go:160: rep=2 arm=0 frames=23 pieces=42 actual reread=0 reads=0 wall=43.315µs alloc=0
+    regression_test.go:160: rep=2 arm=1 frames=23 pieces=42 actual reread=9265600 reads=420 wall=13.895841ms alloc=20723040
+    regression_test.go:160: rep=3 arm=0 frames=23 pieces=42 actual reread=0 reads=0 wall=64.277µs alloc=0
+    regression_test.go:160: rep=3 arm=1 frames=23 pieces=42 actual reread=9265600 reads=420 wall=10.108711ms alloc=20723040
+    regression_test.go:160: rep=3 arm=2 frames=23 pieces=42 actual reread=9265600 reads=420 wall=120.208037ms alloc=88053616
+    regression_test.go:160: rep=4 arm=1 frames=23 pieces=42 actual reread=9265600 reads=420 wall=11.432808ms alloc=20723040
+    regression_test.go:160: rep=4 arm=2 frames=23 pieces=42 actual reread=9265600 reads=420 wall=107.362068ms alloc=88086384
+    regression_test.go:160: rep=4 arm=0 frames=23 pieces=42 actual reread=0 reads=0 wall=96.786µs alloc=0
+=== RUN   TestBacklogProgramAgeCost2682/actual-link
+    regression_test.go:57: original input SHA=dc9d2cdbec9ffb3be8078699cd88524fb1db52e4cebeb89149c6c40de15540a8/8d8c6e2ee190c6edc1fa919d5a4d4f96e664586707d7b2c8d284a97347146cbb bytes=4194304/4194304 controlled=false
+    regression_test.go:160: rep=0 arm=0 frames=32 pieces=61 actual reread=0 reads=0 wall=96.425µs alloc=0
+    regression_test.go:160: rep=0 arm=1 frames=32 pieces=61 actual reread=13266660 reads=610 wall=33.771151ms alloc=29551280
+    regression_test.go:160: rep=0 arm=2 frames=32 pieces=61 actual reread=13266660 reads=610 wall=157.269403ms alloc=129688680
+    regression_test.go:160: rep=1 arm=1 frames=32 pieces=61 actual reread=13266660 reads=610 wall=15.807754ms alloc=29551280
+    regression_test.go:160: rep=1 arm=2 frames=32 pieces=61 actual reread=13266660 reads=610 wall=173.687418ms alloc=129688680
+    regression_test.go:160: rep=1 arm=0 frames=32 pieces=61 actual reread=0 reads=0 wall=59.299µs alloc=0
+    regression_test.go:160: rep=2 arm=2 frames=32 pieces=61 actual reread=13266660 reads=610 wall=148.756863ms alloc=129721448
+    regression_test.go:160: rep=2 arm=0 frames=32 pieces=61 actual reread=0 reads=0 wall=57.958µs alloc=0
+    regression_test.go:160: rep=2 arm=1 frames=32 pieces=61 actual reread=13266660 reads=610 wall=15.687132ms alloc=29551280
+    regression_test.go:160: rep=3 arm=0 frames=32 pieces=61 actual reread=0 reads=0 wall=81.443µs alloc=0
+    regression_test.go:160: rep=3 arm=1 frames=32 pieces=61 actual reread=13266660 reads=610 wall=15.42778ms alloc=29551280
+    regression_test.go:160: rep=3 arm=2 frames=32 pieces=61 actual reread=13266660 reads=610 wall=154.65342ms alloc=129721448
+    regression_test.go:160: rep=4 arm=1 frames=32 pieces=61 actual reread=13266660 reads=610 wall=16.489452ms alloc=29551280
+    regression_test.go:160: rep=4 arm=2 frames=32 pieces=61 actual reread=13266660 reads=610 wall=142.384219ms alloc=129721448
+    regression_test.go:160: rep=4 arm=0 frames=32 pieces=61 actual reread=0 reads=0 wall=89.175µs alloc=0
+=== RUN   TestBacklogProgramAgeCost2682/actual-Git-pack
+    regression_test.go:57: original input SHA=3ef6c72315473c1bed6ba9a0ada74d9890549def894d94fe7f137f83dd1bc5d8/e95940d66c2cf9a0a84bd2d1991fbeca7bae2f576e3ed0ffd1d405212966ed8c bytes=121532/328686 controlled=false
+    regression_test.go:160: rep=0 arm=0 frames=3 pieces=9 actual reread=0 reads=0 wall=8.894µs alloc=0
+    regression_test.go:160: rep=0 arm=1 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.135634ms alloc=4597040
+    regression_test.go:160: rep=0 arm=2 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.280552ms alloc=5600080
+    regression_test.go:160: rep=1 arm=1 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.738013ms alloc=4597040
+    regression_test.go:160: rep=1 arm=2 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.340223ms alloc=5600080
+    regression_test.go:160: rep=1 arm=0 frames=3 pieces=9 actual reread=0 reads=0 wall=10.366µs alloc=0
+    regression_test.go:160: rep=2 arm=2 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.104687ms alloc=5600080
+    regression_test.go:160: rep=2 arm=0 frames=3 pieces=9 actual reread=0 reads=0 wall=15.583µs alloc=0
+    regression_test.go:160: rep=2 arm=1 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.499142ms alloc=4597040
+    regression_test.go:160: rep=3 arm=0 frames=3 pieces=9 actual reread=0 reads=0 wall=14.942µs alloc=0
+    regression_test.go:160: rep=3 arm=1 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.038467ms alloc=4597040
+    regression_test.go:160: rep=3 arm=2 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.148364ms alloc=5600080
+    regression_test.go:160: rep=4 arm=1 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.553294ms alloc=4597040
+    regression_test.go:160: rep=4 arm=2 frames=3 pieces=9 actual reread=2031440 reads=90 wall=2.125319ms alloc=5600080
+    regression_test.go:160: rep=4 arm=0 frames=3 pieces=9 actual reread=0 reads=0 wall=16.034µs alloc=0
+=== RUN   TestBacklogProgramAgeCost2682/controlled-diagonal
+    regression_test.go:57: original input SHA=8b4eb6ca530e84d53cb374db0de7a1c13c1bb71e2c007599978aebc1aee069f7/b68b6fcad45ea27205b94926a9c9217e0796b1e652786e58e7d802ac7586241f bytes=2097152/2097152 controlled=true
+    regression_test.go:160: rep=0 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=29.175µs alloc=0
+    regression_test.go:160: rep=0 arm=1 frames=16 pieces=3 actual reread=197120 reads=30 wall=449.699µs alloc=443920
+    regression_test.go:160: rep=0 arm=2 frames=16 pieces=3 actual reread=197120 reads=30 wall=7.688557ms alloc=6374072
+    regression_test.go:160: rep=1 arm=1 frames=16 pieces=3 actual reread=197120 reads=30 wall=405.682µs alloc=443920
+    regression_test.go:160: rep=1 arm=2 frames=16 pieces=3 actual reread=197120 reads=30 wall=8.581574ms alloc=6374072
+    regression_test.go:160: rep=1 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=47.752µs alloc=0
+    regression_test.go:160: rep=2 arm=2 frames=16 pieces=3 actual reread=197120 reads=30 wall=7.327993ms alloc=6374072
+    regression_test.go:160: rep=2 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=50.576µs alloc=0
+    regression_test.go:160: rep=2 arm=1 frames=16 pieces=3 actual reread=197120 reads=30 wall=309.046µs alloc=443920
+    regression_test.go:160: rep=3 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=54.973µs alloc=0
+    regression_test.go:160: rep=3 arm=1 frames=16 pieces=3 actual reread=197120 reads=30 wall=298.561µs alloc=443920
+    regression_test.go:160: rep=3 arm=2 frames=16 pieces=3 actual reread=197120 reads=30 wall=8.289734ms alloc=6374072
+    regression_test.go:160: rep=4 arm=1 frames=16 pieces=3 actual reread=197120 reads=30 wall=403.66µs alloc=443920
+    regression_test.go:160: rep=4 arm=2 frames=16 pieces=3 actual reread=197120 reads=30 wall=7.835688ms alloc=6374072
+    regression_test.go:160: rep=4 arm=0 frames=16 pieces=3 actual reread=0 reads=0 wall=42.024µs alloc=0
+--- PASS: TestBacklogProgramAgeCost2682 (3.81s)
+    --- PASS: TestBacklogProgramAgeCost2682/actual-engine-source (0.23s)
+    --- PASS: TestBacklogProgramAgeCost2682/actual-gofmt (1.11s)
+    --- PASS: TestBacklogProgramAgeCost2682/actual-link (2.04s)
+    --- PASS: TestBacklogProgramAgeCost2682/actual-Git-pack (0.09s)
+    --- PASS: TestBacklogProgramAgeCost2682/controlled-diagonal (0.21s)
+PASS
