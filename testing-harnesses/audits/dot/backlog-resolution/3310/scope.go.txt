@@ -1,0 +1,73 @@
+// RecoveryCheckScope names the part of a full immutable plan to compare.
+// Bucket histories and their settings are compared; owner selection includes
+// its record generations and all listed buckets. Optional snapshots are the
+// plan's named snapshots of those buckets, not unrelated/new snapshots.
+type RecoveryCheckScope struct{
+ Buckets []string `json:"buckets,omitempty"`
+ Owners []string `json:"owners,omitempty"`
+ IncludeSnapshots bool `json:"include_plan_snapshots,omitempty"`
+ SnapshotIDs []string `json:"snapshot_ids,omitempty"`
+ StoreWideSettings bool `json:"store_wide_settings"`
+}
+func(p *RecoveryPlan) selectRecoveryScope(request RecoveryCheckScope)(*RecoveryPlan,RecoveryCheckScope,error){
+ var scope RecoveryCheckScope
+ scope.IncludeSnapshots=request.IncludeSnapshots
+ if len(request.Buckets)+len(request.Owners)==0{return nil,scope,recErr("partial check needs a bucket or owner")}
+ buckets:=map[string]RecoveryBucket{};owners:=map[string]RecoveryOwner{};for _,b:=range p.Settings.Buckets{buckets[b.Name]=b};for _,o:=range p.Settings.Owners{owners[o.ID]=o}
+ selectedBuckets:=map[string]bool{};selectedOwners:=map[string]bool{}
+ for _,b:=range request.Buckets{if _,ok:=buckets[b];!ok{return nil,scope,recErr("bucket %q is not in the plan",b)};selectedBuckets[b]=true}
+ for _,name:=range request.Owners{
+  o,ok:=owners[name]
+  if !ok{
+   for _,x:=range p.Settings.Owners{if x.Name==name{if ok{return nil,scope,recErr("ambiguous owner %q in plan; use its ID",name)};o,ok=x,true}}
+  }
+  if !ok{return nil,scope,recErr("owner %q is not in the plan",name)}
+  selectedOwners[o.ID]=true
+  for _,b:=range o.Buckets{if _,ok:=buckets[b];!ok{return nil,scope,recErr("owner %q names a bucket absent from the plan: %q",o.Name,b)};selectedBuckets[b]=true}
+ }
+ scope.Buckets=slices.Sorted(maps.Keys(selectedBuckets));scope.Owners=slices.Sorted(maps.Keys(selectedOwners))
+ q:=&RecoveryPlan{Format:p.Format,Version:p.Version,Store:p.Store,Taken:p.Taken,JournalSeq:p.JournalSeq,Sum:p.Sum}
+ roots:=map[string]bool{}
+ for _,r:=range p.Roots{
+  keep:=r.Kind=="bucket"&&selectedBuckets[r.ID]||r.Kind=="tree"&&selectedOwners[r.ID]||scope.IncludeSnapshots&&r.Kind=="snapshot"&&selectedBuckets[r.Bucket]
+  if !keep{continue};if roots[r.name()]{return nil,scope,recErr("duplicate selected root %s in plan",r.name())};roots[r.name()]=true;q.Roots=append(q.Roots,r)
+  if r.Kind=="snapshot"{scope.SnapshotIDs=append(scope.SnapshotIDs,r.ID)}
+ }
+ for _,b:=range scope.Buckets{if !roots["bucket:"+b]{return nil,scope,recErr("plan has no history root for bucket %q",b)};q.Settings.Buckets=append(q.Settings.Buckets,buckets[b])}
+ for _,id:=range scope.Owners{q.Settings.Owners=append(q.Settings.Owners,owners[id])}
+ slices.Sort(scope.SnapshotIDs);q.sort();return q,scope,nil
+}
+// readRecoveryScope does not walk unrelated typed roots, verify unrelated
+// snapshots, or read global tier/protection settings. Named snapshot roots
+// are taken from the source plan; a missing named root stays a missing root.
+func(s *Store) readRecoveryScope(scope RecoveryCheckScope)(*RecoveryPlan,error){
+ p:=&RecoveryPlan{Format:recoveryFormat,Version:recoveryVersion,Store:s.formatSnapshot().StoreID,Taken:time.Now().UTC()};_,p.JournalSeq=s.journalEnd()
+ for _,b:=range s.ListBuckets(){
+  if !slices.Contains(scope.Buckets,b.name){continue}
+  rb:=RecoveryBucket{Name:b.name,Created:b.createdAt.UTC(),Versioning:s.keepsVersions(b.name),Follows:s.followOf(b.name)!=nil}
+  if l,e:=s.lifecycleOf(b.name);e==nil{rb.Lifecycle=l.record()}else if !errors.Is(e,errNoSuchBucket){return nil,e}
+  p.Settings.Buckets=append(p.Settings.Buckets,rb)
+  x,e:=s.scopeNow(b.name,"");if e!=nil{return nil,fmt.Errorf("bucket %s: %w",b.name,e)}
+  r:=RecoveryRoot{Kind:"bucket",ID:b.name,Commitment:x.state,Objects:len(x.d.Entries),Versions:len(x.rows)};if x.leftOut!=nil{r.Uploads=x.leftOut.Uploads};p.Roots=append(p.Roots,r)
+ }
+ for _,id:=range scope.SnapshotIDs{
+  d,e:=s.readSnapshotSummary(id);if errors.Is(e,errNoSuchSnapshot){continue};if e!=nil{return nil,e}
+  sum,e:=s.snapshotCommitment(id);if errors.Is(e,errNoSuchSnapshot){continue};if e!=nil{return nil,e}
+  p.Roots=append(p.Roots,RecoveryRoot{Kind:"snapshot",ID:id,Commitment:hex.EncodeToString(sum[:]),Bucket:d.SourceBucket,Prefix:d.SourcePrefix,Objects:d.ObjectCount})
+ }
+ for _,id:=range scope.Owners{
+  gens,e:=s.rootGenerations(fileTreeKind,id);if e!=nil&&!errors.Is(e,fileTreeKind.none){return nil,e}
+  for _,g:=range gens{r,e:=s.typedRoot(fileTreeKind,id,g);if e!=nil{return nil,e};p.Roots=append(p.Roots,RecoveryRoot{Kind:fileTreeKind.name(),ID:id,Generation:g,Commitment:hex.EncodeToString(r.commit[:])})}
+  o,e:=s.ownFind(id);if errors.Is(e,errNoSuchOwner){continue};if e!=nil{return nil,e};if o.id!=id{continue}
+  report:=s.ownReport(o);keys,_:=s.ownRows(o,"bucket")
+  ro:=RecoveryOwner{ID:report.ID,Name:report.Name,State:report.State};for _,k:=range keys{ro.Buckets=append(ro.Buckets,k.id)};slices.Sort(ro.Buckets);p.Settings.Owners=append(p.Settings.Owners,ro)
+ }
+ p.sort();return p,nil
+}
+func checkRecoveryScoped(planFile,dir string,request RecoveryCheckScope)(RecoveryCheck,error){
+ p,e:=readRecoveryPlan(planFile);if e!=nil{return RecoveryCheck{},e}
+ q,scope,e:=p.selectRecoveryScope(request);if e!=nil{return RecoveryCheck{},e}
+ s,e:=OpenStoreShared(dir);if e!=nil{return RecoveryCheck{},e}
+ got,e:=s.readRecoveryScope(scope);if ce:=s.Close();e==nil{e=ce};if e!=nil{return RecoveryCheck{},e}
+ c:=q.compare(got);c.Scope=&scope;return c,nil
+}

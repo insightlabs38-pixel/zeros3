@@ -1,0 +1,4 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:203:16: cannot use 1st function result (value of type int64) as int value in multiple assignment
+./regression_test.go:205:20: invalid operation: n >= normal (mismatched types int and int64)
+./regression_test.go:219:5: invalid operation: n + remain (mismatched types int and int64)

@@ -1,0 +1,7 @@
+=== RUN   TestBacklogActualAnnotatedParquetFile3305
+    regression_test.go:171: existing dataset schema description is physical: struct<"id": int required, "file": struct<"uri": string, "offset": long, "size": long, "content_type": string, "checksum": string, "inline": binary>>
+    regression_test.go:198: actual annotated golden full rows=15 bytes=2258 original ranges=1168
+    regression_test.go:198: actual annotated golden file rows=15 bytes=2062 original ranges=1063
+    regression_test.go:198: actual annotated golden id rows=15 bytes=295 original ranges=105
+--- PASS: TestBacklogActualAnnotatedParquetFile3305 (0.00s)
+PASS

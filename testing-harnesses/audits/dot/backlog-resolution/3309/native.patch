@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -285390,9 +285390,16 @@
+ func (s *Store) captureRecoveryNamespace() (*recoveryNamespaceCut, error) {
+ 	s.commitMu.Lock()
+ 	defer s.commitMu.Unlock()
++	s.journal.mu.Lock()
++	seq := s.journal.nextSeq - 1
++	poison := s.journal.poisoned
++	s.journal.mu.Unlock()
++	if poison != nil {
++		return nil, poison
++	}
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	c := &recoveryNamespaceCut{seq: s.journal.nextSeq - 1, taken: time.Now().UTC()}
++	c := &recoveryNamespaceCut{seq: seq, taken: time.Now().UTC()}
+ 	for _, b := range s.buckets {
+ 		c.buckets = append(c.buckets, RecoveryBucket{Name: b.name, Created: b.createdAt.UTC(), Versioning: b.versions, Lifecycle: b.lifecycle.record()})
+ 	}
+@@ -285419,29 +285426,67 @@
+ 	return c, nil
+ }
+ 
+-// Materialize and hash one bucket at a time outside the publication locks.
+-// Reposition the two captured views, not current mutable namespace tables.
++// recoveryNamespaceRoots hashes the exact scope encoding one bucket at a time,
++// without retaining history rows/current entries or allocating a hash per bucket.
++// The two namespace views are the immutable views of the already captured cut.
+ func (s *Store) recoveryNamespaceRoots(c *recoveryNamespaceCut) (out []RecoveryRoot, err error) {
+ 	slices.SortFunc(c.buckets, func(a, b RecoveryBucket) int { return strings.Compare(a.Name, b.Name) })
++	h := sha256.New()
++	enc := json.NewEncoder(h)
++	out = make([]RecoveryRoot, 0, len(c.buckets))
++	if len(c.buckets) == 0 {
++		return nil, nil
++	}
+ 	for i := range c.buckets {
+ 		b := &c.buckets[i]
+-		b.Follows = s.followOf(b.Name) != nil // server declaration, not a namespace field
++		b.Follows = s.followOf(b.Name) != nil // declaration sampled separately, as before
++		r := RecoveryRoot{Kind: "bucket", ID: b.Name, Uploads: c.uploads[b.Name]}
+ 		lo := nsKey(b.Name, "")
++		h.Reset()
++		if err := enc.Encode(struct {
++			Bucket string `json:"bucket"`
++			Prefix string `json:"prefix"`
++		}{b.Name, ""}); err != nil {
++			return nil, err
++		}
++		c.hist.seek(lo)
++		for c.hist.next() && bytes.HasPrefix(c.hist.key, []byte(lo)) {
++			l, e := c.hist.value()
++			if e != nil {
++				return nil, s.nsFailed(e)
++			}
++			bySeq := func(a, b *historyVersionEntry) int { return cmp.Compare(a.seq, b.seq) }
++			if !slices.IsSortedFunc(l, bySeq) {
++				l = slices.SortedFunc(slices.Values(l), bySeq)
++			}
++			key := string(c.hist.key[len(b.Name)+1:])
++			for _, e := range l {
++				row := scopeRow{snapshotEntryV1{key, e.manifestUUID, hex.EncodeToString(e.manifestSHA256[:]), e.size, e.etag, e.contentType}, e.versionID, e.archivedAt.UTC(), e.reason}
++				if err := enc.Encode(&row); err != nil {
++					return nil, err
++				}
++				r.Versions++
++			}
++		}
++		if c.hist.err != nil {
++			return nil, s.nsFailed(c.hist.err)
++		}
+ 		c.objs.seek(lo)
+-		c.hist.seek(lo)
+-		at, rule := b.Created, b.Lifecycle
+-		x := &scopeState{bucket: b.Name, bucketCreated: &at, lifecycle: &rule, d: snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: c.taken, SourceBucket: b.Name}}
+-		if b.Versioning {
+-			x.versioning = versioningEnabled
+-		}
+-		x, err = s.scopeReadViews(x, c.objs, c.hist, "", c.uploads[b.Name])
+-		if err != nil {
+-			return nil, fmt.Errorf("bucket %s: %w", b.Name, err)
+-		}
+-		r := RecoveryRoot{Kind: "bucket", ID: b.Name, Commitment: x.state, Objects: len(x.d.Entries), Versions: len(x.rows)}
+-		if x.leftOut != nil {
+-			r.Uploads = x.leftOut.Uploads
+-		}
++		for c.objs.next() && bytes.HasPrefix(c.objs.key, []byte(lo)) {
++			e, err := c.objs.value()
++			if err != nil {
++				return nil, s.nsFailed(err)
++			}
++			row := snapshotEntryOf(string(c.objs.key[len(b.Name)+1:]), e)
++			if err = enc.Encode(&row); err != nil {
++				return nil, err
++			}
++			r.Objects++
++		}
++		if c.objs.err != nil {
++			return nil, s.nsFailed(c.objs.err)
++		}
++		r.Commitment = hex.EncodeToString(h.Sum(nil))
+ 		out = append(out, r)
+ 	}
+ 	return out, nil
