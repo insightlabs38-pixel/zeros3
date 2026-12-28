@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCombinedRootCut2521
+=== RUN   TestBacklogCombinedRootCut2521/2
+    regression_test.go:288: actual buckets=2 old roots=7 captured lock=25.739µs concurrent verified=12 distinct transaction cuts=9
+=== RUN   TestBacklogCombinedRootCut2521/32
+    regression_test.go:288: actual buckets=32 old roots=37 captured lock=23.836µs concurrent verified=12 distinct transaction cuts=9
+--- PASS: TestBacklogCombinedRootCut2521 (0.26s)
+    --- PASS: TestBacklogCombinedRootCut2521/2 (0.11s)
+    --- PASS: TestBacklogCombinedRootCut2521/32 (0.14s)
+PASS
