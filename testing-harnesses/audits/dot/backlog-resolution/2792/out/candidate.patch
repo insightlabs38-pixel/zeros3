@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "85a199a8d081b42241149ca1cab9ec1dc89df54c1fed0eac615f9944d0f2fbc0"
+ 
+ // END rgProducerSource
+ 
+@@ -166873,6 +166873,12 @@
+ 		return nil, 0, false
+ 	}
+ 	p = p[k:]
++	// The verified seal gives the exact row count. Bound only the initial
++	// allocation hint by the normal group geometry; larger historic groups
++	// continue to grow normally and have exactly the same validation.
++	if cnt > 0 {
++		ents = make([]agEnt, 0, int(min(cnt, uint64((1<<20)/34))))
++	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+ 		if len(p) < 33 {

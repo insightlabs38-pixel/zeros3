@@ -5772,3 +5772,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:56 UTC: 76e9e83d verified4 paths, count610. 2790 actual native sealed capacity reference0, all sizes meaningful lower parser allocation. 2792 native candidate active. 2789 final assertion failed due actual tree overlay retaining removed visible file's physical data; 2793 corrects reference with exact current/retained visible distinction. No cumulative.
 
 2026-12-28 08:59 UTC: a336704c verified24 paths, count610. Genuine user/activity08:57. 2792 native normal0 including empty/active controls and producer0, race pending. 2793 corrected mixed scope physical vs visible reference queued; 2794 independent fold charge reference also queued. No cumulative.
+
+2026-12-28 09:02 UTC: f4161e1b verified5 paths. Owner DF235 unchanged09:00. 2792 native all0 accepted #611 pending separate publication verification, actual sealed allocation -63.5% large and exact active/empty guards. 2793 corrected reference running, 2794/2795 references queued. Reclaimed296.0MB old compiler archive cache. No cumulative.
