@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -203485,6 +203485,69 @@
+ 	w.usedExts = nil
+ }
+ 
++// ftShadowDebt bounds logical bytes in older extent rows shadowed by
++// the current representation. It is a fold heuristic, not a live-set or
++// physical-byte calculation. Equal final extent rows do not add debt.
++// Call only for bounded overlay geometry; stop at the fold threshold.
++func (v *ftView) ftShadowDebt(limit int64) (int64, error) {
++	keys := map[string]bool{}
++	for _, r := range v.runs {
++		for _, k := range r.keys {
++			if len(k) > 8 && k[8] == ftKindExtent {
++				keys[k] = true
++			}
++		}
++	}
++	if v.delta != nil {
++		for _, b := range v.delta.blocks {
++			for _, r := range b {
++				if len(r.key) > 8 && r.key[8] == ftKindExtent {
++					keys[r.key] = true
++				}
++			}
++		}
++	}
++	base := ftView{s: v.s, kind: v.kind, tree: v.tree}
++	var sum int64
++	for k := range keys {
++		last, _, err := v.get(k)
++		if err != nil {
++			return 0, err
++		}
++		add := func(old []byte) error {
++			if old == nil || bytes.Equal(old, last) {
++				return nil
++			}
++			x, err := ftDecodeExtent(k, old)
++			if err != nil {
++				return err
++			}
++			sum += min(x.n, limit-sum)
++			return nil
++		}
++		old, ok, err := base.get(k)
++		if err != nil {
++			return 0, err
++		}
++		if ok {
++			if err := add(old); err != nil {
++				return 0, err
++			}
++		}
++		for _, r := range v.runs {
++			if j, ok := slices.BinarySearch(r.keys, k); ok {
++				if err := add(r.vals[j]); err != nil {
++					return 0, err
++				}
++			}
++		}
++		if sum >= limit {
++			return limit, nil
++		}
++	}
++	return sum, nil
++}
++
+ // foldNow decides whether a commit with these overlay rows (all runs and pend) rewrites the tree.
+ func (w *VolumeWriter) foldNow(rows int) bool {
+ 	if w.size < w.viewSize || rows > volOverlayRows || len(w.pend) > 0 && w.view.tree.ref.n == 0 && len(w.refs) == 0 && rows > 16 {
+@@ -213653,8 +213716,18 @@
+ 	for _, r := range v.runs {
+ 		n += r.size
+ 	}
+-	if t.clean || n > ftOverlayBytes || t.dead > ftDeadBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
++	if t.clean || n > ftOverlayBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
+ 		return true, nil
++	}
++	if t.dead > ftDeadBytes {
++		// Repeated edits of the same rows can inflate the accumulated debt.
++		// Recount only at the existing threshold and only for the already
++		// bounded overlay. Any inconclusive lookup retains the old fold path.
++		debt, err := v.ftShadowDebt(ftDeadBytes + 1)
++		if err != nil || debt > ftDeadBytes {
++			return true, nil
++		}
++		t.dead = debt
+ 	}
+ 	if v.tree.n == 0 {
+ 		return false, nil
