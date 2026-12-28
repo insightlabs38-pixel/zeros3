@@ -5806,3 +5806,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:53 UTC: f519264f verified21 paths, accepted count614. 2807 native aligned local catalog reference0 actual7.131MB extra allocated materialization, 2808 compact descriptor actual20,075/1024 exact reference0, stride25686,012B vs767,183 JSON. 2809 actual native read-through comparison queued. No cumulative.
 
 2026-12-28 09:55 UTC: cb805ad5 verified22 paths count614. 2809 actual native read-through reference0 full exact 20,075→186 calls/-80% wall vs tree one panel, random worse, compact descriptor86KB vs materialized7.14MB allocated. 2810 actual external replacement/append stable ordinal page reuse0. 2811 native root-backed durable immutable view reference running. No cumulative. Last genuine user update09:42.
+
+2026-12-28 09:57 UTC: 6275e7b0 verified21 paths count614; owner unchanged DF235 verified09:57. 2811 pre-GC actual root overhead94,208B; maintenance owner setup refusal preserved, corrected private exclusive owner reference active. User/activity genuine update09:57. Reclaimed613.35MB compiler cache09:56. No cumulative.
