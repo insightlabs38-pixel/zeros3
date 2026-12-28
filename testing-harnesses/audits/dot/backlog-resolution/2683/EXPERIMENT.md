@@ -1,0 +1,4 @@
+# D49-I6 exact live loose presence cost, no proof rotation
+The original idea asks to rotate loose-file stats, but that weakens a required every-mark presence check. Keep coverage unchanged. Current checkChunksPresent uses shared lock once per loose row even for a successful stat. Reference accumulates each existing 256-row task's indices and failures locally, merges once; stock bad row ordering and exact loose index membership preserved. Actual 4096 genuine Go source 2KiB native current objects; private native loose CAS first, publish verified cold packs over half/all (no deletion needed). Exact all native check results and current bodies/deep, 1/2/8 workers, five rotated eight-call repeats per cohort. No production change or whole-maintenance speed claim.
+
+2679 unused sha256 import compile refusal preserved; corrected import only, same actual test.
