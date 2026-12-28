@@ -1,0 +1,98 @@
+[
+  {
+    "file": "float32-le-pixel.tif",
+    "wire": 25929,
+    "wire_sha": "c76e456602484aaa990fe82b818542c7b321a0078d3beaf49aac4c3971c7f7cb",
+    "logical_sha": "5b8edb83809bcc4c648e93a329d67a4b333893f8ed54186ed96effaba069276a",
+    "intended_sha": "5b8edb83809bcc4c648e93a329d67a4b333893f8ed54186ed96effaba069276a",
+    "source_matches": true,
+    "byteswap_matches": false,
+    "bits": 32,
+    "special_bits": [
+      0,
+      2147483648,
+      2139095040,
+      4286578688,
+      2143289635,
+      1,
+      2155872255
+    ],
+    "shape": [
+      2,
+      65,
+      97
+    ]
+  },
+  {
+    "file": "float32-be-band.tif",
+    "wire": 21205,
+    "wire_sha": "e08cc7a759e0070cc7afc015d3f9cfaa3ce220103e89d70834d1aab0286828d2",
+    "logical_sha": "a44b5a8407937cdde9da3284a6e423eab5e92bb103226ddfd214fc9f757bcec4",
+    "intended_sha": "5b8edb83809bcc4c648e93a329d67a4b333893f8ed54186ed96effaba069276a",
+    "source_matches": false,
+    "byteswap_matches": true,
+    "bits": 32,
+    "special_bits": [
+      0,
+      2147483648,
+      2139095040,
+      4286578688,
+      2143289635,
+      1,
+      2155872255
+    ],
+    "shape": [
+      2,
+      65,
+      97
+    ]
+  },
+  {
+    "file": "float64-be-pixel.tif",
+    "wire": 58319,
+    "wire_sha": "607e507384ba4cc98181b00951ddd8df375ccd5c68c84a86a74052f7fb3395f9",
+    "logical_sha": "4e53f951b7260986fd4ee4f72ced6d73040c3369d1a07e1a7f41a21076a84f44",
+    "intended_sha": "5368130883acb271157723362fa097f6708474a67f09306239bd47fa33f5cbfa",
+    "source_matches": false,
+    "byteswap_matches": true,
+    "bits": 64,
+    "special_bits": [
+      0,
+      9223372036854775808,
+      9218868437227405312,
+      18442240474082181120,
+      9221120237041090851,
+      1,
+      9227875636482146303
+    ],
+    "shape": [
+      2,
+      65,
+      97
+    ]
+  },
+  {
+    "file": "float64-le-strip.tif",
+    "wire": 75119,
+    "wire_sha": "38658fa42e24e36f5514b7a0564c5ad62006bf327b05106cba9572b4a5d0945b",
+    "logical_sha": "5368130883acb271157723362fa097f6708474a67f09306239bd47fa33f5cbfa",
+    "intended_sha": "5368130883acb271157723362fa097f6708474a67f09306239bd47fa33f5cbfa",
+    "source_matches": true,
+    "byteswap_matches": false,
+    "bits": 64,
+    "special_bits": [
+      0,
+      9223372036854775808,
+      9218868437227405312,
+      18442240474082181120,
+      9221120237041090851,
+      1,
+      9227875636482146303
+    ],
+    "shape": [
+      2,
+      65,
+      97
+    ]
+  }
+]

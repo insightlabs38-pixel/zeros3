@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3096/float-producer.py", line 17, in <module>
+    ds=None;r=gdal.Open(str(p));a=r.ReadAsArray().astype(dt);assert np.array_equal(a.view(ut),u),(name,a.view(ut)[0,:7,1],u[0,:7,1]);ref=a.tobytes();(root/(name+'.raw')).write_bytes(ref);rows.append(dict(file=p.name,wire=p.stat().st_size,wire_sha=hashlib.sha256(p.read_bytes()).hexdigest(),logical_sha=hashlib.sha256(ref).hexdigest(),bits=bits,special_bits=special,shape=[2,h,w]));r=None
+                                                                    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: ('float32-be-band', array([         0,        128,      32895,      33023,  587317375,
+         16777216, 4294934400], dtype=uint32), array([         0, 2147483648, 2139095040, 4286578688, 2143289635,
+                1, 2155872255], dtype=uint32))
