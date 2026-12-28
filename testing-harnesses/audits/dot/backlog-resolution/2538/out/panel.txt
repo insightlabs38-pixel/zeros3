@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeTreePath2538
+=== RUN   TestBacklogNativeTreePath2538/prior-volume
+    regression_test.go:609: actual full records=514 bytes=11728388 scoped all generations=89 bytes=2135213 head-only=89 bytes=2135213 structural map records=32 bytes=20935
+    regression_test.go:645: actual volume physical packs=22 scoped stronger packs=5 remaining loose bytes=0 scoped loose=0
+    regression_test.go:733: range=volume-range:01a2ba1c-7c4b-7d1d-ace3-978271566387:0:65536 packs=2 at=2 verified=2 shared=2 met=true
+    regression_test.go:733: range=volume-range:01a2ba1c-7c4b-7d1d-ace3-978271566387:1048576:4194304 packs=5 at=5 verified=5 shared=5 met=true
+    regression_test.go:733: range=volume-range:01a2ba1c-7c4b-7d1d-ace3-978271566387:1048577:1 packs=2 at=2 verified=0 shared=2 met=true
+    regression_test.go:733: range=volume-range:01a2ba1c-7c4b-7d1d-ace3-978271566387:67043328:65536 packs=1 at=1 verified=1 shared=1 met=true
+    regression_test.go:805: independent selected=5 of volume packs=22 exact captured roots2 then generation3
+=== NAME  TestBacklogNativeTreePath2538
+    regression_test.go:202: actual tree records=44/155 bytes=3218981/13809659 head=31 oldOnly=13 sharedOutside=29 omitted=111 symlinks=3 hardlinks=5
+    regression_test.go:324: scope=tree-path:01a2ba1c-8769-7ddf-bd3c-2948ca9cd83a:/critical physical packs=7 deep=7 met=true
+    regression_test.go:324: scope=tree-path:01a2ba1c-8769-7ddf-bd3c-2948ca9cd83a:/critical/link physical packs=2 deep=2 met=true
+    regression_test.go:324: scope=tree-path:01a2ba1c-8769-7ddf-bd3c-2948ca9cd83a:/critical/nested physical packs=5 deep=0 met=true
+    regression_test.go:403: actual native path packs=7 of 24 exact parity-only physical restores=7 old captures=3 then generation=4
+--- PASS: TestBacklogNativeTreePath2538 (5.27s)
+    --- PASS: TestBacklogNativeTreePath2538/prior-volume (3.01s)
+PASS
