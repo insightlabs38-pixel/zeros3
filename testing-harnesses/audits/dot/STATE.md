@@ -5706,3 +5706,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 07:45 UTC: 2743 actual integrated tree reference0 but no acceptance (real end-to-end native Store slower and mixed allocations), coarser256-prefix test-only2755 queued with exact generated reference SHA. 2745 actual graph/full native proof0 but caught invalid plan comparator due incumbent Apply=true; no measured economics claim, corrected identical-baseline dry arms2756 queued. 2751 integration boundaries and original DF151–155 reconciliation2754 preserved. Latest recovery queue0745, prior verified4d49c52f count604. No cumulative.
 
 2026-12-28 07:46 UTC: 9f998b83 verified28 paths count604. Recovery automation checkpoint refreshed, next08:04 unchanged. 2748 normal0 actual active1440 dirty blocks, narrow1920 query stock25.4–25.9ms vs candidate2.96–3.71ms exact extents/current/deep; wide same fallback and timing noise, producer/race pending. 2757 DF156–160 reconciliation. Reclaimed444.0MB obsolete reproducible compiler archive receipt. No cumulative.
+
+2026-12-28 07:47 UTC: 939c5c9f verified4 paths count604. Original DF161–165 source reconciliation2758. 2748 producer update0 pending race, native queue unchanged. No cumulative.
+
+2026-12-28 07:48 UTC: original DF166–170 reconciliation2759; previous source-only edits staged only after prior verification. Native pending queue continues, no cumulative.
