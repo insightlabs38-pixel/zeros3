@@ -5756,3 +5756,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:37 UTC: cc2d3f68 verified28 paths, count608. 2784 corrected native reference0, verifies staged vs committed retained CAS exact union 25,839→30,181B and denied hypothetical stage unchanged. Research design grounded in official ZFS/Btrfs/Ceph docs. 2785 exact native incremental reference queued, 80 actual compound generations. Reclaimed621.8MB reproducible old compiler archives. No cumulative.
 
 2026-12-28 08:39 UTC: a5b24137 verified14 paths, count608. Owner unchanged research/next exact DF235 verified compare08:38. 2785 reference0 all82 membership exact, native full1981→163 incremental parses; no native budget claim. 2786 standalone decimal conversion qualification queued after correcting failed patch header. No cumulative.
+
+2026-12-28 08:43 UTC: b1cadc49 verified15 paths. Count608 unchanged; genuine user/activity update08:42. 2786 normal exact decimal panel0 5168 rational conversions and actual policy, producer0, race active. 2787 MA15 shared current capture reference queued independently. No cumulative. 
