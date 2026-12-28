@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeTIFFPhysical3069
+    large_holdout_test.go:137: actual cog-big-zstd.tif IFDs=6 metadata bytes=2786 file bytes=985679
+    large_holdout_test.go:137: actual cog-deflate.tif IFDs=6 metadata bytes=2496 file bytes=3279843
+    large_holdout_test.go:137: actual cog-lzw.tif IFDs=6 metadata bytes=1774 file bytes=3571064
+    large_holdout_test.go:137: actual tiled-deflate.tif IFDs=2 metadata bytes=1310 file bytes=2510964
+    large_holdout_test.go:137: actual sparse-deflate.tif IFDs=2 metadata bytes=1310 file bytes=2510643
+    large_holdout_test.go:166: actual physical TIFF input slots=510 present=508 absent=2 COG envelopes=258
+--- PASS: TestBacklogNativeTIFFPhysical3069 (0.17s)
+=== RUN   TestBacklogNativeTIFFGeoReference3095
+    regression_test.go:30: actual projected-area.tif CRS code=32618 point=false keys=7 metadata wire=166
+    regression_test.go:30: actual projected-point.tif CRS code=32618 point=true keys=7 metadata wire=166
+    regression_test.go:30: actual rotated-area.tif CRS code=32618 point=false keys=7 metadata wire=222
+    regression_test.go:30: actual rotated-point.tif CRS code=4326 point=true keys=7 metadata wire=216
+    regression_test.go:30: actual cog-big-zstd.tif CRS code=4326 point=false keys=7 metadata wire=160
+    regression_test.go:30: actual cog-deflate.tif CRS code=4326 point=false keys=7 metadata wire=160
+    regression_test.go:30: actual cog-lzw.tif CRS code=4326 point=false keys=7 metadata wire=160
+    regression_test.go:30: actual sparse-deflate.tif CRS code=4326 point=false keys=7 metadata wire=160
+    regression_test.go:30: actual tiled-deflate.tif CRS code=4326 point=false keys=7 metadata wire=160
+    regression_test.go:32: incomplete actual georeference panel 9 63
+--- FAIL: TestBacklogNativeTIFFGeoReference3095 (1.72s)
+FAIL

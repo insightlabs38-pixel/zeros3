@@ -1,0 +1,19 @@
+
+// ModelWindow returns a conservative half-open raster rectangle for a rectangle
+// in this result's declared model coordinates. It does not reproject coordinates
+// or claim exact intersection of a rotated pixel footprint. Exact rational
+// arithmetic on the finite stored IEEE affine and request values keeps a
+// rounded inverse from dropping a grid-edge cell.
+func(g TIFFGeoReferenceInfo) ModelWindow(bounds [4]float64)([4]uint64,error){
+ var out [4]uint64
+ if !g.HasAffine||g.Width==0||g.Height==0||bounds[0]>=bounds[2]||bounds[1]>=bounds[3]{return out,fmt.Errorf("invalid TIFF model window")}
+ var m [6]*big.Rat;for i,x:=range g.CornerAffine{m[i]=new(big.Rat).SetFloat64(x);if m[i]==nil{return out,fmt.Errorf("nonfinite TIFF affine")}}
+ var r [4]*big.Rat;for i,x:=range bounds{r[i]=new(big.Rat).SetFloat64(x);if r[i]==nil{return out,fmt.Errorf("nonfinite TIFF model bounds")}}
+ mul:=func(a,b *big.Rat)*big.Rat{return new(big.Rat).Mul(a,b)};sub:=func(a,b *big.Rat)*big.Rat{return new(big.Rat).Sub(a,b)}
+ det:=sub(mul(m[1],m[5]),mul(m[2],m[4]));if det.Sign()==0{return out,fmt.Errorf("singular TIFF affine")}
+ var lo,hi [2]*big.Rat
+ for _,x:=range []*big.Rat{r[0],r[2]}{for _,y:=range []*big.Rat{r[1],r[3]}{dx,dy:=sub(x,m[0]),sub(y,m[3]);p:=[2]*big.Rat{new(big.Rat).Quo(sub(mul(m[5],dx),mul(m[2],dy)),det),new(big.Rat).Quo(sub(mul(m[1],dy),mul(m[4],dx)),det)};for i,q:=range p{if lo[i]==nil||q.Cmp(lo[i])<0{lo[i]=q};if hi[i]==nil||q.Cmp(hi[i])>0{hi[i]=q}}}}
+ clamp:=func(q *big.Rat,max uint64,ceil bool)uint64{if q.Sign()<=0{return 0};m:=new(big.Rat).SetInt(new(big.Int).SetUint64(max));if q.Cmp(m)>=0{return max};var a,b big.Int;a.QuoRem(q.Num(),q.Denom(),&b);if ceil&&b.Sign()!=0{a.Add(&a,big.NewInt(1))};return a.Uint64()}
+ for i,n:=range [2]uint64{g.Width,g.Height}{out[i]=clamp(lo[i],n,false);out[i+2]=clamp(hi[i],n,true)}
+ return out,nil
+}

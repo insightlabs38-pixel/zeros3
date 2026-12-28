@@ -1,0 +1,36 @@
+=== RUN   TestBacklogNativeTileDBLargeHistory3091
+    regression_test.go:162: actual large history ordinary stock/auto packed=8437760/8179712 whole=8466432/8208384 unique logical=8392775/8179960 chunks=122/205
+    regression_test.go:203: paired source=0 frame=0 declared=false bytes=4096 samples=4 cpu_ns=9882000 wall_ns=7449881
+    regression_test.go:203: paired source=0 frame=0 declared=true bytes=4096 samples=4 cpu_ns=14638000 wall_ns=11335237
+    regression_test.go:203: paired source=0 frame=0 declared=true bytes=4096 samples=4 cpu_ns=480000 wall_ns=478563
+    regression_test.go:203: paired source=0 frame=0 declared=false bytes=4096 samples=4 cpu_ns=13988000 wall_ns=12036246
+    regression_test.go:203: paired source=0 frame=61 declared=false bytes=4096 samples=4 cpu_ns=33986000 wall_ns=31519949
+    regression_test.go:203: paired source=0 frame=61 declared=true bytes=4096 samples=4 cpu_ns=16800000 wall_ns=15218252
+    regression_test.go:203: paired source=0 frame=61 declared=true bytes=4096 samples=4 cpu_ns=633000 wall_ns=632094
+    regression_test.go:203: paired source=0 frame=61 declared=false bytes=4096 samples=4 cpu_ns=812000 wall_ns=813328
+    regression_test.go:203: paired source=0 frame=122 declared=false bytes=4096 samples=4 cpu_ns=22745000 wall_ns=21040193
+    regression_test.go:203: paired source=0 frame=122 declared=true bytes=4096 samples=4 cpu_ns=11010000 wall_ns=9754400
+    regression_test.go:203: paired source=0 frame=122 declared=true bytes=4096 samples=4 cpu_ns=345000 wall_ns=344210
+    regression_test.go:203: paired source=0 frame=122 declared=false bytes=4096 samples=4 cpu_ns=107000 wall_ns=105760
+    regression_test.go:203: paired source=0 frame=-1 declared=false bytes=8006794 samples=4 cpu_ns=111307000 wall_ns=95693075
+    regression_test.go:203: paired source=0 frame=-1 declared=true bytes=8006794 samples=4 cpu_ns=68605000 wall_ns=60006979
+    regression_test.go:203: paired source=0 frame=-1 declared=true bytes=8006794 samples=4 cpu_ns=119030000 wall_ns=82086763
+    regression_test.go:203: paired source=0 frame=-1 declared=false bytes=8006794 samples=4 cpu_ns=119173000 wall_ns=82550489
+    regression_test.go:203: paired source=1 frame=0 declared=false bytes=4096 samples=4 cpu_ns=428000 wall_ns=84607
+    regression_test.go:203: paired source=1 frame=0 declared=true bytes=4096 samples=4 cpu_ns=60000 wall_ns=59560
+    regression_test.go:203: paired source=1 frame=0 declared=true bytes=4096 samples=4 cpu_ns=464000 wall_ns=431542
+    regression_test.go:203: paired source=1 frame=0 declared=false bytes=4096 samples=4 cpu_ns=49000 wall_ns=48093
+    regression_test.go:203: paired source=1 frame=61 declared=false bytes=4096 samples=4 cpu_ns=46000 wall_ns=46210
+    regression_test.go:203: paired source=1 frame=61 declared=true bytes=4096 samples=4 cpu_ns=68000 wall_ns=66420
+    regression_test.go:203: paired source=1 frame=61 declared=true bytes=4096 samples=4 cpu_ns=346000 wall_ns=113852
+    regression_test.go:203: paired source=1 frame=61 declared=false bytes=4096 samples=4 cpu_ns=95000 wall_ns=93862
+    regression_test.go:203: paired source=1 frame=122 declared=false bytes=4096 samples=4 cpu_ns=46000 wall_ns=45269
+    regression_test.go:203: paired source=1 frame=122 declared=true bytes=4096 samples=4 cpu_ns=268000 wall_ns=101934
+    regression_test.go:203: paired source=1 frame=122 declared=true bytes=4096 samples=4 cpu_ns=162000 wall_ns=127803
+    regression_test.go:203: paired source=1 frame=122 declared=false bytes=4096 samples=4 cpu_ns=49000 wall_ns=48944
+    regression_test.go:203: paired source=1 frame=-1 declared=false bytes=8006794 samples=4 cpu_ns=88325000 wall_ns=72277530
+    regression_test.go:203: paired source=1 frame=-1 declared=true bytes=8006794 samples=4 cpu_ns=63244000 wall_ns=53588466
+    regression_test.go:203: paired source=1 frame=-1 declared=true bytes=8006794 samples=4 cpu_ns=67913000 wall_ns=50871854
+    regression_test.go:203: paired source=1 frame=-1 declared=false bytes=8006794 samples=4 cpu_ns=68362000 wall_ns=56915832
+--- PASS: TestBacklogNativeTileDBLargeHistory3091 (2.99s)
+PASS
