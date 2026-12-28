@@ -5548,3 +5548,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 02:58 UTC: deaf9c82 verified34 paths #579, count579. Reference2605 actual ordinary cut0, native read-only prefix unchanged while later owner redo restored one unit; plan reference2606 drafted and in qualification. No cumulative.
 
 2026-12-28 03:02 UTC: 579 accepted verified; 2606 and2607 references both0. Actual projected inventory6+2 roots settings owner1 and journal5 exact versus owner redo; ordinary unit detection finds1 beyond prefix despite pending0. Native explicit offline decided-plan2608 exact #579 queued, no cumulative.
+
+2026-12-28 03:05 UTC: a5810cd2 verified38 paths refs2605–07 and native2608 source. Native2608 all0 final3470521a #580 pending publication. DF90 forward-assembly reference2609 current exact DF235 queued from genuine native Go corpus; local inactive executable packing verified bytes as resource maintenance. No cumulative.

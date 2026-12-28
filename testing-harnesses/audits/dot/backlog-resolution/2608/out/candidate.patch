@@ -1,0 +1,224 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159266,7 +159266,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b02bcbd9443692fedba875ea1daeb170c588914d179fa4fc6d5668ec6e190234"
++const rgProducerSource = "788fe81d60826c550b003d7ad3264c2bc9405b3a17bf0e7c5ff5396e616eb74e"
+ 
+ // END rgProducerSource
+ 
+@@ -285283,6 +285283,8 @@
+ 	Store      string           `json:"store_id"`
+ 	Taken      time.Time        `json:"taken"`
+ 	JournalSeq uint64           `json:"journal_seq"`
++	SourceCut string `json:"source_cut,omitempty"`
++	DecidedRoots *DecidedRootReport `json:"decided_roots,omitempty"`
+ 	Settings   RecoverySettings `json:"settings"`
+ 	Roots      []RecoveryRoot   `json:"roots"`
+ 	Sources    []RecoverySource `json:"sources,omitempty"`
+@@ -285448,6 +285450,152 @@
+ 	return p, nil
+ }
+ 
++// Plan inventories the exact observed offline cut plus fully bound decided
++// typed roots. It does not repair either root or ordinary publication state.
++func (v *DecidedRootView) Plan() (*RecoveryPlan, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil, recErr("decided root view is closed")
++	}
++	s := v.store
++	if s.journal == nil || s.journal.tail != nil {
++		return nil, recErr("cannot establish a recovery plan with a journal tail")
++	}
++	f := s.formatSnapshot()
++	if slices.Contains(f.Features, txnPubFeature) {
++		units, err := txnUnitsOf(s.root, f, false, nil)
++		if err != nil {
++			return nil, err
++		}
++		for _, u := range units {
++			if u.end() > s.journal.writeOffset {
++				return nil, recErr("ordinary publication unit is beyond the validated journal prefix; an owner open is required")
++			}
++		}
++	}
++	for _, r := range v.report.Roots {
++		if !r.Installed && r.Kind == "tree" && isOwnerID(r.ID) {
++			return nil, recErr("an owner record requires installation before planning")
++		}
++	}
++	p, err := s.recoveryState()
++	if err != nil {
++		return nil, err
++	}
++	s.owners.idx.RLock()
++	bad := len(s.owners.bad)
++	s.owners.idx.RUnlock()
++	if bad != 0 {
++		return nil, recErr("damaged owner inventory")
++	}
++	if p.Store != v.report.Store || p.JournalSeq != v.report.JournalSeq {
++		return nil, recErr("source cut changed")
++	}
++	seen := make(map[string]int, len(p.Roots))
++	for i, r := range p.Roots {
++		key := r.name()
++		if _, ok := seen[key]; ok {
++			return nil, recErr("duplicate physical root")
++		}
++		seen[key] = i
++	}
++	for _, r := range v.report.Roots {
++		next := RecoveryRoot{Kind: r.Kind, ID: r.ID, Generation: r.Generation, Commitment: r.Commitment}
++		if i, ok := seen[next.name()]; ok {
++			if p.Roots[i].Commitment != next.Commitment {
++				return nil, recErr("decided root differs from physical inventory")
++			}
++		} else {
++			if r.Installed {
++				return nil, recErr("installed decided root is absent from inventory")
++			}
++			seen[next.name()] = len(p.Roots)
++			p.Roots = append(p.Roots, next)
++		}
++	}
++	report := v.report
++	report.Roots = slices.Clone(report.Roots)
++	p.SourceCut = "exclusive-writer-lease/decided-roots"
++	p.DecidedRoots = &report
++	p.sort()
++	p.finish()
++	return p, nil
++}
++func (p *RecoveryPlan) checkDecidedReceipt() error {
++	if p.SourceCut == "" || p.SourceCut == "exclusive-writer-lease" {
++		if p.DecidedRoots != nil {
++			return recErr("unexpected decided-root receipt")
++		}
++		return nil
++	}
++	if p.SourceCut != "exclusive-writer-lease/decided-roots" || p.DecidedRoots == nil {
++		return recErr("unknown source cut or missing decided-root receipt")
++	}
++	r := p.DecidedRoots
++	if r.Store != p.Store || r.JournalSeq != p.JournalSeq || r.SourceCut != "exclusive-writer-lease" || r.PendingTransactions < 0 || r.DecidedIntents < r.PendingTransactions || r.UndecidedIntents < 0 || r.GoneRoots < 0 || len(p.Sources) != 0 {
++		return recErr("inconsistent decided-root receipt")
++	}
++	actual := make(map[string]string, len(p.Roots))
++	for _, v := range p.Roots {
++		key := v.name()
++		if _, ok := actual[key]; ok {
++			return recErr("duplicate recovery root")
++		}
++		if len(v.Covered) != 0 {
++			return recErr("decided-root plan does not establish external coverage")
++		}
++		actual[key] = v.Commitment
++	}
++	seen := map[string]bool{}
++	uninstalled := 0
++	for _, v := range r.Roots {
++		root := RecoveryRoot{Kind: v.Kind, ID: v.ID, Generation: v.Generation, Commitment: v.Commitment}
++		key := root.name()
++		if (v.Kind != "tree" && v.Kind != "volume") || !validSnapshotUUID(v.ID) || v.Generation == 0 || !rootCommitment(v.Commitment) || v.Commitment == "" || seen[key] || actual[key] != v.Commitment {
++			return recErr("decided-root receipt does not match plan")
++		}
++		seen[key] = true
++		if !v.Installed {
++			uninstalled++
++		}
++	}
++	if (uninstalled == 0) != (r.PendingTransactions == 0) {
++		return recErr("inconsistent pending decided-root receipt")
++	}
++	return nil
++}
++
++// A plan output must not add files inside the source or reach it through
++// a symbolic parent directory. The source writer lease remains held.
++func decidedPlanDestination(dir, out string) (string, error) {
++	root, e := filepath.Abs(dir)
++	if e != nil {
++		return "", e
++	}
++	root, e = filepath.EvalSymlinks(root)
++	if e != nil {
++		return "", e
++	}
++	target, e := filepath.Abs(out)
++	if e != nil {
++		return "", e
++	}
++	parent, e := filepath.EvalSymlinks(filepath.Dir(target))
++	if e != nil {
++		return "", e
++	}
++	target = filepath.Join(parent, filepath.Base(target))
++	rel, e := filepath.Rel(root, target)
++	if e != nil {
++		return "", e
++	}
++	if rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
++		return "", recErr("decided plan output must be outside the source")
++	}
++	return target, nil
++}
++
+ func recoveryTierPolicy(p tierPolicy) (string, error) {
+ 	if len(p.rules) == 0 {
+ 		return "", nil
+@@ -285500,6 +285648,7 @@
+ 	if p.Format != recoveryFormat || p.Version != recoveryVersion {
+ 		return nil, recErr("%s is not a recovery plan of version %d", name, recoveryVersion)
+ 	}
++	if err:=p.checkDecidedReceipt();err!=nil{return nil,err}
+ 	want := p.Sum
+ 	if _, err := p.seal(); err != nil {
+ 		return nil, err
+@@ -286068,12 +286217,28 @@
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+   plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
++  decided-plan -store DIR -out PLAN  inventory an offline validated cut plus durable decided roots; no source coverage
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+   check -plan PLAN -store DIR [-unprotected]   compare a store with the plan: missing, different and extra roots, settings
+   discard -store NEW     remove what a run that did not finish left in NEW.recovering`
+ 
++func writeDecidedRecoveryPlan(dir,out string) error {
++ v,err:=OpenDecidedRootView(dir)
++ if err!=nil{return err}
++ defer v.Close()
++ target,err:=decidedPlanDestination(dir,out)
++ if err!=nil{return err}
++ p,err:=v.Plan()
++ if err!=nil{return err}
++ b,err:=p.seal()
++ if err!=nil{return err}
++ if err=writeFileDurable(filepath.Dir(target),target,append(b,'\n'));err!=nil{return err}
++ volPrint(struct{Plan string `json:"plan_sha256"`; Roots int `json:"roots"`; Uncovered []string `json:"uncovered,omitempty"`}{p.Sum,len(p.Roots),p.Uncovered})
++ return nil
++}
++
+ func runRecoveryCmd(args []string) {
+ 	usage := func() { fmt.Fprintln(os.Stderr, recoveryUsage); os.Exit(2) }
+ 	fail := func(err error) {
+@@ -286096,8 +286261,11 @@
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
+ 	switch args[0] {
+-	case "plan":
+-		if *dir == "" || *out == "" || *plan != "" {
++ case "decided-plan":
++  if *dir=="" || *out=="" || *plan!="" || f.NArg()!=0 || len(domains)!=0 || len(protect)!=0 || *unprotected {usage()}
++  fail(writeDecidedRecoveryPlan(*dir,*out))
++ case "plan":
++  if *dir == "" || *out == "" || *plan != "" {
+ 			usage()
+ 		}
+ 		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
