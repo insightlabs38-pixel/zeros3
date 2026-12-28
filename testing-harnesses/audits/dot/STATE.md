@@ -5652,3 +5652,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 06:18 UTC: 9ebc3682 verified31 paths count597. 2705 all0 exact ordinary hypothetical redo-plan accepted#598 pending readback;2706 ref0 hierarchical active-tail gains broad across tested batch sizes, no default without multi-pack holdout. 2712 explicit J1 feature candidate and successor recovery queue preserved. No cumulative.
 
 2026-12-28 06:20 UTC: 34051c49 verified33 paths author insightlabs38-pixel, count598. 2707 exact preset bias0 mixed decode held. 2708 compile1 unused fixture import, corrected2714 independent attempt queued, original receipt retained. 2713 native-row multi-pack tail reference queued; next recovery script covers both. No cumulative.
+
+2026-12-28 06:25 UTC: 25b69dba verified22 paths count598, DF235 owner still unchanged. 2709 low-churn reference0 units remain through ordinary repack, forced exact reclaimed; actual receipts. 2710 normal0 race still pending; 2715/2717 queued reference and2716 source reconciliation. Losslessly packed35 inactive generated engine copies, 228758271B recovered, exact SHA verified. No cumulative.

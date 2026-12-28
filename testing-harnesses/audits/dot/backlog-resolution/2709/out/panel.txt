@@ -1,0 +1,33 @@
+=== RUN   TestBacklogSealedUnitEconomics2709
+=== RUN   TestBacklogSealedUnitEconomics2709/actual-gzip-zero/split
+    regression_test.go:130: actual corpus=actual-gzip-zero mode=split stage=sealed current=1024 packs=1 stored=1274960 alloc=1282048 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+    regression_test.go:130: actual corpus=actual-gzip-zero mode=split stage=normal-repack current=1024 packs=1 stored=1274960 alloc=1282048 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+    regression_test.go:130: actual corpus=actual-gzip-zero mode=split stage=forced-partly-dead-repack current=1024 packs=1 stored=1274960 alloc=1282048 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+=== RUN   TestBacklogSealedUnitEconomics2709/actual-gzip-zero/txn
+    regression_test.go:130: actual corpus=actual-gzip-zero mode=txn stage=sealed current=1024 packs=1 stored=1577040 alloc=1581056 units=1024 unit logical=232448 unit record+index charge=302080 dead record charge=302080
+    regression_test.go:130: actual corpus=actual-gzip-zero mode=txn stage=normal-repack current=1024 packs=1 stored=1577040 alloc=1581056 units=1024 unit logical=232448 unit record+index charge=302080 dead record charge=302080
+    regression_test.go:130: actual corpus=actual-gzip-zero mode=txn stage=forced-partly-dead-repack current=1024 packs=1 stored=1274960 alloc=1277952 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+=== RUN   TestBacklogSealedUnitEconomics2709/actual-gzip-onepct/split
+    regression_test.go:130: actual corpus=actual-gzip-onepct mode=split stage=sealed current=1024 packs=1 stored=1287410 alloc=1294336 units=0 unit logical=0 unit record+index charge=0 dead record charge=12450
+    regression_test.go:130: actual corpus=actual-gzip-onepct mode=split stage=normal-repack current=1024 packs=1 stored=1287410 alloc=1294336 units=0 unit logical=0 unit record+index charge=0 dead record charge=12450
+    regression_test.go:130: actual corpus=actual-gzip-onepct mode=split stage=forced-partly-dead-repack current=1024 packs=1 stored=1274960 alloc=1277952 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+=== RUN   TestBacklogSealedUnitEconomics2709/actual-gzip-onepct/txn
+    regression_test.go:130: actual corpus=actual-gzip-onepct mode=txn stage=sealed current=1024 packs=1 stored=1593210 alloc=1597440 units=1034 unit logical=235488 unit record+index charge=305800 dead record charge=318250
+    regression_test.go:130: actual corpus=actual-gzip-onepct mode=txn stage=normal-repack current=1024 packs=1 stored=1593210 alloc=1597440 units=1034 unit logical=235488 unit record+index charge=305800 dead record charge=318250
+    regression_test.go:130: actual corpus=actual-gzip-onepct mode=txn stage=forced-partly-dead-repack current=1024 packs=1 stored=1274960 alloc=1277952 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+=== RUN   TestBacklogSealedUnitEconomics2709/actual-gzip-fivepct/split
+    regression_test.go:130: actual corpus=actual-gzip-fivepct mode=split stage=sealed current=1024 packs=1 stored=1338455 alloc=1343488 units=0 unit logical=0 unit record+index charge=0 dead record charge=63495
+    regression_test.go:130: actual corpus=actual-gzip-fivepct mode=split stage=normal-repack current=1024 packs=1 stored=1338455 alloc=1343488 units=0 unit logical=0 unit record+index charge=0 dead record charge=63495
+    regression_test.go:130: actual corpus=actual-gzip-fivepct mode=split stage=forced-partly-dead-repack current=1024 packs=1 stored=1274960 alloc=1277952 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+=== RUN   TestBacklogSealedUnitEconomics2709/actual-gzip-fivepct/txn
+    regression_test.go:130: actual corpus=actual-gzip-fivepct mode=txn stage=sealed current=1024 packs=1 stored=1659558 alloc=1667072 units=1075 unit logical=248003 unit record+index charge=321103 dead record charge=384598
+    regression_test.go:130: actual corpus=actual-gzip-fivepct mode=txn stage=normal-repack current=1024 packs=1 stored=1659558 alloc=1667072 units=1075 unit logical=248003 unit record+index charge=321103 dead record charge=384598
+    regression_test.go:130: actual corpus=actual-gzip-fivepct mode=txn stage=forced-partly-dead-repack current=1024 packs=1 stored=1274960 alloc=1277952 units=0 unit logical=0 unit record+index charge=0 dead record charge=0
+--- PASS: TestBacklogSealedUnitEconomics2709 (14.84s)
+    --- PASS: TestBacklogSealedUnitEconomics2709/actual-gzip-zero/split (2.81s)
+    --- PASS: TestBacklogSealedUnitEconomics2709/actual-gzip-zero/txn (2.04s)
+    --- PASS: TestBacklogSealedUnitEconomics2709/actual-gzip-onepct/split (2.61s)
+    --- PASS: TestBacklogSealedUnitEconomics2709/actual-gzip-onepct/txn (1.06s)
+    --- PASS: TestBacklogSealedUnitEconomics2709/actual-gzip-fivepct/split (4.42s)
+    --- PASS: TestBacklogSealedUnitEconomics2709/actual-gzip-fivepct/txn (1.28s)
+PASS
