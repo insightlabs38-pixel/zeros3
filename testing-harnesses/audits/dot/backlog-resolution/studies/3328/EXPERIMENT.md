@@ -1,0 +1,5 @@
+# Native exact vector batch selection
+
+Depends only on qualified vector semantic reader 3326, which itself uses the previously qualified one-pass semantic page reader. One immutable traversal verifies all selected source values; each query maintains bounded top-k heap, with strict monotone partial distance pruning and exact tie order by absolute row then vector ordinal. No floating rounding and no retained per-vector receipt list. All source dimensions/finite values still checked even after pruning; exact distance is mantissa × 2^binary exponent × 10^decimal exponent. Per-query components are physical little-endian primitive encoding except big-endian decimal FLBA. Resource limits cover source reads, elements, vectors, query count/bytes and k. Explicit rowgroup selection; no approximate indexing claim.
+
+Actual three producer Fashion files with independently computed exact Python integer distances; each 8 queries ×10 results, compare exact distance, replay independent single-query and reversed group order. Prior official V1/V2 semantic inspection remains in the panel. Initial qualification pending; no accepted count.

@@ -1,0 +1,571 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342938,11 +342938,12 @@
+ 	Elements  int64                       `json:"elements"`
+ }
+ type pqFiniteElement struct {
+-	phys, width int
+-	name        string
+-	signed      bool
+-	intBits     int
+-	decimalMax  *big.Int
++	phys, width  int
++	name         string
++	signed       bool
++	intBits      int
++	decimalMax   *big.Int
++	decimalScale int
+ }
+ type pqFiniteColumn struct {
+ 	path                             []string
+@@ -343036,6 +343037,7 @@
+ 				return x, fmt.Errorf("FINITE_VECTOR decimal precision exceeds physical width")
+ 			}
+ 		}
++		x.decimalScale = int(scale)
+ 		x.decimalMax = new(big.Int).Exp(big.NewInt(10), big.NewInt(precision), nil)
+ 		x.name = fmt.Sprintf("decimal(%d,%d)/%d", precision, scale, p)
+ 		return x, nil
+@@ -343224,6 +343226,9 @@
+ // null versus absent ancestor, and physical element identity in selected row
+ // groups. It does not reinterpret a plain LIST as FINITE_VECTOR.
+ func (s *Store) InspectParquetFiniteVectors(ctx context.Context, src ComposeSource, paths [][]string, groups []int, l ParquetFiniteVectorLimits) (ParquetFiniteVectorReceipt, error) {
++	return s.inspectParquetFiniteVectors(ctx, src, paths, groups, l, nil)
++}
++func (s *Store) inspectParquetFiniteVectors(ctx context.Context, src ComposeSource, paths [][]string, groups []int, l ParquetFiniteVectorLimits, hooks *pqFiniteVectorHooks) (ParquetFiniteVectorReceipt, error) {
+ 	var out ParquetFiniteVectorReceipt
+ 	fail := func(e error) (ParquetFiniteVectorReceipt, error) { return ParquetFiniteVectorReceipt{}, e }
+ 	if src.Tar || src.Prefix != "" || l.MaxSourceBytes <= 0 || l.MaxReadBytes <= 0 || l.MaxFooter <= 0 || l.MaxPageBytes <= 0 || l.MaxElements < 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxChunks <= 0 || l.MaxPages <= 0 || l.MaxPageHeaderBytes <= 0 || l.MaxValue <= 0 || l.MaxVectors <= 0 {
+@@ -343317,12 +343322,19 @@
+ 			return fail(fmt.Errorf("FINITE_VECTOR physical geometry differs"))
+ 		}
+ 		res := ParquetFiniteVectorColumn{Path: c.path, Dimension: c.dim, ElementType: c.elem.name}
++		if hooks != nil {
++			if e := hooks.column(c); e != nil {
++				return fail(e)
++			}
++		}
+ 		add := func(v ParquetFiniteVectorValue) error {
+ 			if vectors >= l.MaxVectors {
+ 				return fmt.Errorf("FINITE_VECTOR result budget")
+ 			}
+ 			vectors++
+-			res.Values = append(res.Values, v)
++			if hooks == nil {
++				res.Values = append(res.Values, v)
++			}
+ 			return nil
+ 		}
+ 		for _, g := range groups {
+@@ -343341,7 +343353,11 @@
+ 					return fmt.Errorf("FINITE_VECTOR wrong element count at %v row %d", c.path, v.Row)
+ 				}
+ 				v.Elements = count
+-				v.SHA256 = hex.EncodeToString(h.Sum(nil))
++				if hooks == nil {
++					v.SHA256 = hex.EncodeToString(h.Sum(nil))
++				} else {
++					hooks.finish(v)
++				}
+ 				active = false
+ 				return add(v)
+ 			}
+@@ -343379,6 +343395,9 @@
+ 					}
+ 					active = true
+ 					count = 0
++					if hooks != nil {
++						hooks.start(v)
++					}
+ 					h.Reset()
+ 				} else if rep != c.innerRep || !active || def != c.vectorDef+1 {
+ 					return fmt.Errorf("FINITE_VECTOR invalid continuation")
+@@ -343390,8 +343409,14 @@
+ 					return fmt.Errorf("FINITE_VECTOR element budget")
+ 				}
+ 				out.Elements++
++				if hooks != nil {
++					if e := hooks.element(count, b); e != nil {
++						return e
++					}
++				} else {
++					h.Write(b)
++				}
+ 				count++
+-				h.Write(b)
+ 				return nil
+ 			})
+ 			if e != nil {
+@@ -343406,3 +343431,472 @@
+ 	out.ReadBytes = rd.read
+ 	return out, nil
+ }
++
++// Exact nonnegative integer times a power of two. Keep the common rapid
++// 128-bit accumulator and promote only when alignment/addition requires it.
++type exactDyadPQVector struct {
++	hi, lo uint64
++	exp    int
++	init   bool
++	large  *big.Int
++}
++
++func u128BigPQVector(h, l uint64) *big.Int {
++	z := new(big.Int).SetUint64(h)
++	z.Lsh(z, 64)
++	return z.Or(z, new(big.Int).SetUint64(l))
++}
++func shift128PQVector(h, l uint64, n int) (uint64, uint64, bool) {
++	if n == 0 {
++		return h, l, false
++	}
++	if n >= 128 {
++		return 0, 0, h|l != 0
++	}
++	if n >= 64 {
++		if h != 0 || n > 64 && l>>(128-n) != 0 {
++			return 0, 0, true
++		}
++		return l << (n - 64), 0, false
++	}
++	if h>>(64-n) != 0 {
++		return 0, 0, true
++	}
++	return h<<n | l>>(64-n), l << n, false
++}
++func (a *exactDyadPQVector) add128(h, l uint64, e int) {
++	if h|l == 0 {
++		return
++	}
++	if !a.init {
++		a.hi, a.lo, a.exp, a.init = h, l, e, true
++		return
++	}
++	target := min(a.exp, e)
++	if a.large != nil {
++		if a.exp > target {
++			a.large.Lsh(a.large, uint(a.exp-target))
++		}
++		b := u128BigPQVector(h, l)
++		b.Lsh(b, uint(e-target))
++		a.large.Add(a.large, b)
++		a.exp = target
++		return
++	}
++	ah, al, ov1 := shift128PQVector(a.hi, a.lo, a.exp-target)
++	bh, bl, ov2 := shift128PQVector(h, l, e-target)
++	if !ov1 && !ov2 {
++		lo, c := bits.Add64(al, bl, 0)
++		hi, carry := bits.Add64(ah, bh, c)
++		if carry == 0 {
++			a.hi, a.lo, a.exp = hi, lo, target
++			return
++		}
++	}
++	A := u128BigPQVector(a.hi, a.lo)
++	A.Lsh(A, uint(a.exp-target))
++	B := u128BigPQVector(h, l)
++	B.Lsh(B, uint(e-target))
++	a.large = A.Add(A, B)
++	a.exp = target
++}
++func (a *exactDyadPQVector) addBig(z *big.Int, e int) {
++	if z.Sign() == 0 {
++		return
++	}
++	if z.BitLen() <= 128 {
++		lo := z.Uint64()
++		hi := new(big.Int).Rsh(new(big.Int).Set(z), 64).Uint64()
++		a.add128(hi, lo, e)
++		return
++	}
++	if !a.init {
++		a.large = new(big.Int).Set(z)
++		a.exp = e
++		a.init = true
++		return
++	}
++	target := min(a.exp, e)
++	if a.large == nil {
++		a.large = u128BigPQVector(a.hi, a.lo)
++	}
++	a.large.Lsh(a.large, uint(a.exp-target))
++	v := new(big.Int).Lsh(new(big.Int).Set(z), uint(e-target))
++	a.large.Add(a.large, v)
++	a.exp = target
++}
++func (a *exactDyadPQVector) mantissa() *big.Int {
++	if a.large != nil {
++		return new(big.Int).Set(a.large)
++	}
++	return u128BigPQVector(a.hi, a.lo)
++}
++func (a *exactDyadPQVector) bitlen() int {
++	if !a.init {
++		return 0
++	}
++	if a.large != nil {
++		return a.large.BitLen()
++	}
++	if a.hi != 0 {
++		return 64 + bits.Len64(a.hi)
++	}
++	return bits.Len64(a.lo)
++}
++func cmpU128PQVector(ah, al, bh, bl uint64) int {
++	if ah < bh || ah == bh && al < bl {
++		return -1
++	}
++	if ah > bh || ah == bh && al > bl {
++		return 1
++	}
++	return 0
++}
++func (a *exactDyadPQVector) cmp(b *exactDyadPQVector) int {
++	al, bl := a.bitlen(), b.bitlen()
++	if al == 0 || bl == 0 {
++		return cmpU128PQVector(0, uint64(al), 0, uint64(bl))
++	}
++	at, bt := al+a.exp, bl+b.exp
++	if at < bt {
++		return -1
++	}
++	if at > bt {
++		return 1
++	}
++	e := min(a.exp, b.exp)
++	if a.large == nil && b.large == nil {
++		ah, al, ao := shift128PQVector(a.hi, a.lo, a.exp-e)
++		bh, bl, bo := shift128PQVector(b.hi, b.lo, b.exp-e)
++		if !ao && !bo {
++			return cmpU128PQVector(ah, al, bh, bl)
++		}
++	}
++	x, y := a.mantissa(), b.mantissa()
++	x.Lsh(x, uint(a.exp-e))
++	y.Lsh(y, uint(b.exp-e))
++	return x.Cmp(y)
++}
++
++// Exact signed-magnitude dyadic value decoded from source physical bits.
++type sourceDyadPQVector struct {
++	neg bool
++	sig uint64
++	exp int
++}
++
++func decodeDyadPQVector(v uint64, frac, exponent, bias uint) (sourceDyadPQVector, bool) {
++	em := uint64(1)<<exponent - 1
++	f := v & ((uint64(1) << frac) - 1)
++	e := (v >> frac) & em
++	x := sourceDyadPQVector{neg: v>>(frac+exponent) != 0}
++	if e == em {
++		return x, false
++	}
++	if e == 0 {
++		x.sig = f
++		x.exp = 1 - int(bias) - int(frac)
++	} else {
++		x.sig = (uint64(1) << frac) | f
++		x.exp = int(e) - int(bias) - int(frac)
++	}
++	if x.sig == 0 {
++		x.neg = false
++		x.exp = 0
++		return x, true
++	}
++	t := bits.TrailingZeros64(x.sig)
++	x.sig >>= t
++	x.exp += t
++	return x, true
++}
++func (a *exactDyadPQVector) addDiff(x, y sourceDyadPQVector) {
++	if x.sig == 0 && y.sig == 0 {
++		return
++	}
++	if x.sig == 0 {
++		x.exp = y.exp
++	}
++	if y.sig == 0 {
++		y.exp = x.exp
++	}
++	e := min(x.exp, y.exp)
++	sx, sy := x.exp-e, y.exp-e
++	if sx < 64 && sy < 64 && x.sig <= ^uint64(0)>>sx && y.sig <= ^uint64(0)>>sy {
++		u, v := x.sig<<sx, y.sig<<sy
++		var d uint64
++		var carry uint64
++		if x.neg == y.neg {
++			if u < v {
++				d = v - u
++			} else {
++				d = u - v
++			}
++		} else {
++			d, carry = bits.Add64(u, v, 0)
++		}
++		if carry == 0 {
++			if d == 0 {
++				return
++			}
++			t := bits.TrailingZeros64(d)
++			d >>= t
++			h, l := bits.Mul64(d, d)
++			a.add128(h, l, 2*(e+t))
++			return
++		}
++	}
++	A := new(big.Int).SetUint64(x.sig)
++	A.Lsh(A, uint(sx))
++	if x.neg {
++		A.Neg(A)
++	}
++	B := new(big.Int).SetUint64(y.sig)
++	B.Lsh(B, uint(sy))
++	if y.neg {
++		B.Neg(B)
++	}
++	A.Sub(A, B)
++	A.Mul(A, A)
++	a.addBig(A, 2*e)
++}
++func (a *exactDyadPQVector) addUnsigned(u, v uint64) {
++	if u < v {
++		u, v = v, u
++	}
++	d := u - v
++	h, l := bits.Mul64(d, d)
++	a.add128(h, l, 0)
++}
++func (a *exactDyadPQVector) addSigned(u, v int64) {
++	a.addUnsigned(uint64(u)^uint64(1)<<63, uint64(v)^uint64(1)<<63)
++}
++
++// Exact squared distances are represented as Mantissa * 2^BinaryExponent *
++// 10^DecimalExponent. No rounded floating point score decides ranking.
++type ParquetVectorDistance struct {
++	Mantissa        string `json:"mantissa"`
++	BinaryExponent  int    `json:"binary_exponent"`
++	DecimalExponent int    `json:"decimal_exponent"`
++}
++type ParquetVectorHit struct {
++	Group    int                   `json:"row_group"`
++	Row      int64                 `json:"row"`
++	Ordinal  int                   `json:"vector_ordinal"`
++	Distance ParquetVectorDistance `json:"squared_distance"`
++}
++type ParquetVectorQuery struct {
++	ID       string
++	Elements []byte
++}
++type ParquetVectorSearchLimits struct {
++	Scan             ParquetFiniteVectorLimits
++	MaxQueries, MaxK int
++	MaxQueryBytes    int64
++}
++type ParquetVectorSearchResult struct {
++	Source                             ComposeResolved `json:"source"`
++	Path                               []string        `json:"path"`
++	ElementType                        string          `json:"element_type"`
++	Dimension                          int64           `json:"dimension"`
++	ReadBytes, Components, Evaluations int64
++	Results                            [][]ParquetVectorHit `json:"results"`
++}
++type pqVectorRank struct {
++	group   int
++	row     int64
++	ordinal int
++	d       exactDyadPQVector
++}
++type pqVectorHeap []pqVectorRank
++
++func pqVectorRankCmp(a, b *pqVectorRank) int {
++	if c := a.d.cmp(&b.d); c != 0 {
++		return c
++	}
++	if a.row < b.row {
++		return -1
++	}
++	if a.row > b.row {
++		return 1
++	}
++	if a.ordinal < b.ordinal {
++		return -1
++	}
++	if a.ordinal > b.ordinal {
++		return 1
++	}
++	return 0
++}
++func (h pqVectorHeap) Len() int           { return len(h) }
++func (h pqVectorHeap) Less(i, j int) bool { return pqVectorRankCmp(&h[i], &h[j]) > 0 }
++func (h pqVectorHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
++func (h *pqVectorHeap) Push(v any)        { *h = append(*h, v.(pqVectorRank)) }
++func (h *pqVectorHeap) Pop() any {
++	a := *h
++	n := len(a) - 1
++	v := a[n]
++	a[n] = pqVectorRank{}
++	*h = a[:n]
++	return v
++}
++func pqVectorRawDecimal(el pqFiniteElement, b []byte) *big.Int {
++	z := new(big.Int)
++	if el.phys == repPQTInt32 {
++		return z.SetInt64(int64(int32(binary.LittleEndian.Uint32(b))))
++	}
++	if el.phys == repPQTInt64 {
++		return z.SetInt64(int64(binary.LittleEndian.Uint64(b)))
++	}
++	z.SetBytes(b)
++	if b[0]&128 != 0 {
++		z.Sub(z, new(big.Int).Lsh(big.NewInt(1), uint(8*len(b))))
++	}
++	return z
++}
++func pqVectorAddDistance(d *exactDyadPQVector, el pqFiniteElement, a, b []byte) {
++	if el.decimalMax != nil {
++		z := pqVectorRawDecimal(el, a)
++		z.Sub(z, pqVectorRawDecimal(el, b))
++		z.Mul(z, z)
++		d.addBig(z, 0)
++		return
++	}
++	switch el.phys {
++	case repPQTBoolean:
++		d.addUnsigned(uint64(a[0]), uint64(b[0]))
++	case repPQTInt32:
++		u, v := binary.LittleEndian.Uint32(a), binary.LittleEndian.Uint32(b)
++		if el.signed {
++			d.addSigned(int64(int32(u)), int64(int32(v)))
++		} else {
++			d.addUnsigned(uint64(u), uint64(v))
++		}
++	case repPQTInt64:
++		u, v := binary.LittleEndian.Uint64(a), binary.LittleEndian.Uint64(b)
++		if el.signed {
++			d.addSigned(int64(u), int64(v))
++		} else {
++			d.addUnsigned(u, v)
++		}
++	case repPQTFloat:
++		u, _ := decodeDyadPQVector(uint64(binary.LittleEndian.Uint32(a)), 23, 8, 127)
++		v, _ := decodeDyadPQVector(uint64(binary.LittleEndian.Uint32(b)), 23, 8, 127)
++		d.addDiff(u, v)
++	case repPQTDouble:
++		u, _ := decodeDyadPQVector(binary.LittleEndian.Uint64(a), 52, 11, 1023)
++		v, _ := decodeDyadPQVector(binary.LittleEndian.Uint64(b), 52, 11, 1023)
++		d.addDiff(u, v)
++	case repPQTFixedLen:
++		u, _ := decodeDyadPQVector(uint64(binary.LittleEndian.Uint16(a)), 10, 5, 15)
++		v, _ := decodeDyadPQVector(uint64(binary.LittleEndian.Uint16(b)), 10, 5, 15)
++		d.addDiff(u, v)
++	}
++}
++
++type pqFiniteVectorHooks struct {
++	column  func(pqFiniteColumn) error
++	start   func(ParquetFiniteVectorValue)
++	element func(int64, []byte) error
++	finish  func(ParquetFiniteVectorValue)
++}
++
++func (s *Store) SearchParquetFiniteVectors(ctx context.Context, src ComposeSource, path []string, groups []int, queries []ParquetVectorQuery, k int, l ParquetVectorSearchLimits) (ParquetVectorSearchResult, error) {
++	var out ParquetVectorSearchResult
++	fail := func(e error) (ParquetVectorSearchResult, error) { return ParquetVectorSearchResult{}, e }
++	if len(path) == 0 || len(queries) == 0 || len(queries) > l.MaxQueries || k <= 0 || k > l.MaxK || l.MaxQueryBytes <= 0 {
++		return fail(fmt.Errorf("invalid FINITE_VECTOR search budget"))
++	}
++	var bytes int64
++	for _, q := range queries {
++		if int64(len(q.Elements)) > l.MaxQueryBytes-bytes {
++			return fail(fmt.Errorf("FINITE_VECTOR query byte budget"))
++		}
++		bytes += int64(len(q.Elements))
++	}
++	qs := make([][]byte, len(queries))
++	for i, q := range queries {
++		qs[i] = slices.Clone(q.Elements)
++	}
++	ranks := make([]pqVectorHeap, len(qs))
++	scores := make([]exactDyadPQVector, len(qs))
++	pruned := make([]bool, len(qs))
++	var col pqFiniteColumn
++	h := &pqFiniteVectorHooks{}
++	h.column = func(c pqFiniteColumn) error {
++		if c.dim > int64(^uint(0)>>1)/int64(c.elem.width) {
++			return fmt.Errorf("FINITE_VECTOR query dimension overflow")
++		}
++		n := int(c.dim) * c.elem.width
++		for _, q := range qs {
++			if len(q) != n {
++				return fmt.Errorf("FINITE_VECTOR query dimension differs")
++			}
++			for i := 0; i < n; i += c.elem.width {
++				if !c.elem.valid(q[i : i+c.elem.width]) {
++					return fmt.Errorf("FINITE_VECTOR query invalid element")
++				}
++			}
++		}
++		col = c
++		return nil
++	}
++	h.start = func(v ParquetFiniteVectorValue) { clear(scores); clear(pruned) }
++	h.element = func(i int64, b []byte) error {
++		if out.Components == math.MaxInt64 {
++			return fmt.Errorf("FINITE_VECTOR component counter overflow")
++		}
++		out.Components++
++		pos := int(i) * col.elem.width
++		for q := range qs {
++			if pruned[q] {
++				continue
++			}
++			if out.Evaluations == math.MaxInt64 {
++				return fmt.Errorf("FINITE_VECTOR evaluation counter overflow")
++			}
++			out.Evaluations++
++			pqVectorAddDistance(&scores[q], col.elem, b, qs[q][pos:pos+col.elem.width])
++			// Strict comparison preserves exact ties even when group order is arbitrary.
++			if len(ranks[q]) == k && scores[q].cmp(&ranks[q][0].d) > 0 {
++				pruned[q] = true
++			}
++		}
++		return nil
++	}
++	h.finish = func(v ParquetFiniteVectorValue) {
++		for q := range qs {
++			if pruned[q] {
++				continue
++			}
++			hit := pqVectorRank{group: v.Group, row: v.Row, ordinal: v.Ordinal, d: scores[q]}
++			if len(ranks[q]) < k {
++				heap.Push(&ranks[q], hit)
++			} else if pqVectorRankCmp(&hit, &ranks[q][0]) < 0 {
++				ranks[q][0] = hit
++				heap.Fix(&ranks[q], 0)
++			}
++		}
++	}
++	// The common semantic scan verifies all selected vectors, including pruned
++	// elements. It neither retains per-vector receipts nor hashes unneeded payload.
++	r, e := s.inspectParquetFiniteVectors(ctx, src, [][]string{path}, groups, l.Scan, h)
++	if e != nil {
++		return fail(e)
++	}
++	out.Source = r.Source
++	out.Path = slices.Clone(path)
++	out.ReadBytes = r.ReadBytes
++	out.ElementType = col.elem.name
++	out.Dimension = col.dim
++	out.Results = make([][]ParquetVectorHit, len(qs))
++	for i, rank := range ranks {
++		slices.SortFunc(rank, func(a, b pqVectorRank) int { return pqVectorRankCmp(&a, &b) })
++		out.Results[i] = make([]ParquetVectorHit, 0, len(rank))
++		for _, v := range rank {
++			d := ParquetVectorDistance{Mantissa: v.d.mantissa().String(), BinaryExponent: v.d.exp, DecimalExponent: -2 * col.elem.decimalScale}
++			out.Results[i] = append(out.Results[i], ParquetVectorHit{Group: v.group, Row: v.row, Ordinal: v.ordinal, Distance: d})
++		}
++	}
++	return out, nil
++}
