@@ -1,0 +1,53 @@
+=== RUN   TestBacklogEquivalentPinOutcome2648
+=== RUN   TestBacklogEquivalentPinOutcome2648/false
+    regression_test.go:127: actual force-selected existing CDC alternative dependent=false before gen=1 after=false plan changes=1 applied=0 retired=1 status=done
+=== RUN   TestBacklogEquivalentPinOutcome2648/true
+    regression_test.go:127: actual force-selected existing CDC alternative dependent=true before gen=1 after=true plan changes=1 applied=0 retired=0 status=done
+--- PASS: TestBacklogEquivalentPinOutcome2648 (0.66s)
+    --- PASS: TestBacklogEquivalentPinOutcome2648/false (0.39s)
+    --- PASS: TestBacklogEquivalentPinOutcome2648/true (0.26s)
+=== RUN   TestBacklogOptimizerOutcome2648
+=== RUN   TestBacklogOptimizerOutcome2648/mixed
+    regression_test.go:224: profile=mixed slice=0 change=26f7e6235bb2 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=93b3e619eab0 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=25a3ef76b16b cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=898fe1911b2f cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=eae967c9fa17 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=24908d8c8d23 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=8b8e72bb1e1d cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=c3caf0f761fe cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=450f21f26cb5 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=1375955a77a0 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=382e973b6b65 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=300b310dbed8 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=a62396a059bc cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=5996c55f7078 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=mixed slice=0 change=5219db988568 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:229: actual profile=mixed slice=0 plan changes=15 applied=15 retired=0 failed=0 waiting=0 done=15 same record=0 changed record=15 done unchanged=0 statuses=map[done:15]
+    regression_test.go:229: actual profile=mixed slice=1 plan changes=0 applied=0 retired=0 failed=0 waiting=0 done=0 same record=0 changed record=0 done unchanged=0 statuses=map[]
+    regression_test.go:229: actual profile=mixed slice=2 plan changes=0 applied=0 retired=0 failed=0 waiting=0 done=0 same record=0 changed record=0 done unchanged=0 statuses=map[]
+    regression_test.go:229: actual profile=mixed slice=3 plan changes=0 applied=0 retired=0 failed=0 waiting=0 done=0 same record=0 changed record=0 done unchanged=0 statuses=map[]
+=== RUN   TestBacklogOptimizerOutcome2648/archive
+    regression_test.go:224: profile=archive slice=0 change=26f7e6235bb2 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=93b3e619eab0 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=25a3ef76b16b cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=898fe1911b2f cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=eae967c9fa17 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=24908d8c8d23 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=8b8e72bb1e1d cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=c3caf0f761fe cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=450f21f26cb5 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=1375955a77a0 cdc→delta-local32 status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=382e973b6b65 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=300b310dbed8 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=a62396a059bc cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=5996c55f7078 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:224: profile=archive slice=0 change=5219db988568 cdc→joint status="done" before={Form:0 Gen:0 Exists:false} after={Form:3 Gen:1 Exists:true} known_body=true
+    regression_test.go:229: actual profile=archive slice=0 plan changes=15 applied=15 retired=0 failed=0 waiting=0 done=15 same record=0 changed record=15 done unchanged=0 statuses=map[done:15]
+    regression_test.go:229: actual profile=archive slice=1 plan changes=0 applied=0 retired=0 failed=0 waiting=0 done=0 same record=0 changed record=0 done unchanged=0 statuses=map[]
+    regression_test.go:229: actual profile=archive slice=2 plan changes=0 applied=0 retired=0 failed=0 waiting=0 done=0 same record=0 changed record=0 done unchanged=0 statuses=map[]
+    regression_test.go:229: actual profile=archive slice=3 plan changes=0 applied=0 retired=0 failed=0 waiting=0 done=0 same record=0 changed record=0 done unchanged=0 statuses=map[]
+--- PASS: TestBacklogOptimizerOutcome2648 (2.42s)
+    --- PASS: TestBacklogOptimizerOutcome2648/mixed (1.62s)
+    --- PASS: TestBacklogOptimizerOutcome2648/archive (0.80s)
+PASS

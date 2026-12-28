@@ -5590,3 +5590,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:19 UTC: 2452c9db verified31 paths, count587. Ref2644 existing native segment merge strong on tiny-seal physical,2645 genuine Go1.27/1.28 ref0 smaller 6.5–10.2% history but extra CPU/alloc,2646 actual native equivalent pin ambiguity ref0. Native2647 merge building,2648 report queued. Reclaimed178.20MB reproducible cache old archive with receipt. No cumulative.
 
 2026-12-28 04:23 UTC: 465729db verified36 paths, count587. Native2647 all0 finalf46bdd6b held for index-bounded folded-run successor2649 queued; 2648 report candidate building,2650 CRC efficient generic ref/2651 index lifetime queued. Research docs and receipts lossless packed5 exact generated candidate copies39.52MB, old reproducible archive cache443.42MB. No cumulative.
+
+2026-12-28 04:27 UTC: b5fd2175 verified35 paths, count587. Native2648 all0 final5d3b1419 #588 pending publication. 2649 building,2650/51/52/53 queued; source reconciliation2654 and exact checkpoint queue script. No cumulative.

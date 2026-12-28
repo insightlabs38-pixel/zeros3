@@ -1,0 +1,3 @@
+- [SQLite WAL-mode format](https://www.sqlite.org/walformat.html): reader end marks and lock-protected reset illustrate why an immutable logical cut must also hold old physical bytes.
+- [Restic repository working/copy operations](https://restic.readthedocs.io/en/stable/045_working_with_repos.html): copying independently retained recovery points versus moving a working store are different lifecycle decisions.
+- [RocksDB checkpoint](https://github.com/facebook/rocksdb/wiki/Checkpoints): creating a consistent checkpoint with stable SST files and necessary WAL/MANIFEST state is distinct from copying a mutable directory. The corresponding native ZeroS3 boundary includes pack data, staged segment prefixes and typed roots; do not infer identical guarantees from the analogy.
