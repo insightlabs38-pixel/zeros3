@@ -1,0 +1,10 @@
+=== RUN   TestBacklogMultiDictionaryCold2687
+    regression_test.go:133: separate actual family=0 dictionary=8b8960ce010d2b323cdf07c401c7aa2547616456fcf494a33f720020df286f4c native data records=12
+    regression_test.go:133: separate actual family=1 dictionary=94e57a1922de909ad4382110c4090a5bf35b3239d915776fa2d9fd5681947bab native data records=12
+    regression_test.go:233: actual family=0 classified=12/12 keep exact own dictionary=true transported=12
+    regression_test.go:233: actual family=1 classified=12/12 keep exact own dictionary=true transported=12
+    regression_test.go:235: actual native combined carrier classified=24/24 contexts=3
+    regression_test.go:263: actual mixed raw ordinary fallback, dictionaryless native exact transport, both context-specific dead/live counts exact
+    regression_test.go:287: actual two-dictionary existing native pack separate bytes=810392 alloc=815104 combined bytes=979834 alloc=983040 exact all24 records and4 dictionary copies
+--- PASS: TestBacklogMultiDictionaryCold2687 (2.26s)
+PASS

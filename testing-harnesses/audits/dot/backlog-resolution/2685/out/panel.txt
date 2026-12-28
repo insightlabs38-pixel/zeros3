@@ -1,0 +1,39 @@
+=== RUN   TestBacklogGraphRewrite2685
+=== RUN   TestBacklogGraphRewrite2685/{50_false_false_0}
+    regression_test.go:167: prior native roots=2048 live unique manifests=2048 chunks=2042 actual prospective changed=1024 pinned=false keep=false older=0
+    regression_test.go:170: native captured dirty object/history log=1024/2048
+    regression_test.go:193: ratio=50 pinned=false arm=0 actual changed=1024 pruned=1024 graph=delta chunks=2042 manifests=2048 mark wall=12.403679ms allocation=8052792
+    regression_test.go:193: ratio=50 pinned=false arm=1 actual changed=1024 pruned=1024 graph=rebuild: no graph chunks=2042 manifests=2048 mark wall=6.47698ms allocation=3595928
+=== RUN   TestBacklogGraphRewrite2685/{75_false_false_0}
+    regression_test.go:167: prior native roots=2048 live unique manifests=2048 chunks=2042 actual prospective changed=1536 pinned=false keep=false older=0
+    regression_test.go:170: native captured dirty object/history log=1536/3072
+    regression_test.go:193: ratio=75 pinned=false arm=0 actual changed=1536 pruned=1536 graph=delta chunks=2042 manifests=2048 mark wall=16.860454ms allocation=10354344
+    regression_test.go:193: ratio=75 pinned=false arm=1 actual changed=1536 pruned=1536 graph=rebuild: no graph chunks=2042 manifests=2048 mark wall=7.234969ms allocation=3972312
+=== RUN   TestBacklogGraphRewrite2685/{100_true_false_0}
+    regression_test.go:167: prior native roots=4096 live unique manifests=2048 chunks=2191 actual prospective changed=2048 pinned=true keep=false older=0
+    regression_test.go:170: native captured dirty object/history log=2048/4096
+    regression_test.go:193: ratio=100 pinned=true arm=0 actual changed=2048 pruned=2048 graph=delta chunks=4233 manifests=4096 mark wall=16.579654ms allocation=11798968
+    regression_test.go:193: ratio=100 pinned=true arm=1 actual changed=2048 pruned=2048 graph=rebuild: no graph chunks=4233 manifests=4096 mark wall=17.45796ms allocation=8961136
+=== RUN   TestBacklogGraphRewrite2685/{100_false_true_0}
+    regression_test.go:167: prior native roots=2048 live unique manifests=2048 chunks=2042 actual prospective changed=2048 pinned=false keep=true older=0
+    regression_test.go:170: native captured dirty object/history log=2048/2048
+    regression_test.go:193: ratio=100 pinned=false arm=0 actual changed=2048 pruned=0 graph=delta chunks=4084 manifests=4096 mark wall=17.745274ms allocation=11670008
+    regression_test.go:193: ratio=100 pinned=false arm=1 actual changed=2048 pruned=0 graph=rebuild: no graph chunks=4084 manifests=4096 mark wall=11.831785ms allocation=6159368
+=== RUN   TestBacklogGraphRewrite2685/{100_false_true_3}
+    regression_test.go:167: prior native roots=8192 live unique manifests=8192 chunks=8168 actual prospective changed=2048 pinned=false keep=true older=3
+    regression_test.go:170: native captured dirty object/history log=2048/2048
+    regression_test.go:193: ratio=100 pinned=false arm=0 actual changed=2048 pruned=0 graph=delta chunks=10210 manifests=10240 mark wall=42.711992ms allocation=19955896
+    regression_test.go:193: ratio=100 pinned=false arm=1 actual changed=2048 pruned=0 graph=rebuild: no graph chunks=10210 manifests=10240 mark wall=45.91414ms allocation=13685000
+=== RUN   TestBacklogGraphRewrite2685/{100_true_false_3}
+    regression_test.go:167: prior native roots=10240 live unique manifests=8192 chunks=8317 actual prospective changed=2048 pinned=true keep=false older=3
+    regression_test.go:170: native captured dirty object/history log=2048/4097
+    regression_test.go:193: ratio=100 pinned=true arm=0 actual changed=2048 pruned=8192 graph=delta chunks=4233 manifests=4096 mark wall=61.643337ms allocation=29162208
+    regression_test.go:193: ratio=100 pinned=true arm=1 actual changed=2048 pruned=8192 graph=rebuild: no graph chunks=4233 manifests=4096 mark wall=19.213029ms allocation=8961136
+--- PASS: TestBacklogGraphRewrite2685 (3.74s)
+    --- PASS: TestBacklogGraphRewrite2685/{50_false_false_0} (0.14s)
+    --- PASS: TestBacklogGraphRewrite2685/{75_false_false_0} (0.18s)
+    --- PASS: TestBacklogGraphRewrite2685/{100_true_false_0} (0.27s)
+    --- PASS: TestBacklogGraphRewrite2685/{100_false_true_0} (0.22s)
+    --- PASS: TestBacklogGraphRewrite2685/{100_false_true_3} (1.45s)
+    --- PASS: TestBacklogGraphRewrite2685/{100_true_false_3} (0.66s)
+PASS
