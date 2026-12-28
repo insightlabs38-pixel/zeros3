@@ -1,0 +1,180 @@
+{
+  "compat_footer_only": true,
+  "direct_read": "OSError: Logical type Undefined cannot be applied to group node",
+  "external_reads": 0,
+  "local_checksum_algorithms": [
+    "SHA-256",
+    "MD5",
+    "CRC32",
+    "CRC32C"
+  ],
+  "producer": "Hardwood official parquet-testing",
+  "pyarrow": "25.0.1",
+  "rows": [
+    {
+      "file": {
+        "checksum": null,
+        "content_type": "image/png",
+        "inline": "89504e470d0a1a0a",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 0
+    },
+    {
+      "file": {
+        "checksum": null,
+        "content_type": "text/plain",
+        "inline": "",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 1
+    },
+    {
+      "file": {
+        "checksum": null,
+        "content_type": "image/jpeg",
+        "inline": null,
+        "offset": null,
+        "size": null,
+        "uri": "s3://bucket/images/cat.jpg"
+      },
+      "id": 2
+    },
+    {
+      "file": {
+        "checksum": null,
+        "content_type": null,
+        "inline": null,
+        "offset": null,
+        "size": 1024,
+        "uri": "https://example.com/archive.tar"
+      },
+      "id": 3
+    },
+    {
+      "file": {
+        "checksum": null,
+        "content_type": "image/png",
+        "inline": null,
+        "offset": 4096,
+        "size": 51200,
+        "uri": "s3://bucket/archive.tar"
+      },
+      "id": 4
+    },
+    {
+      "file": {
+        "checksum": null,
+        "content_type": null,
+        "inline": null,
+        "offset": 0,
+        "size": 0,
+        "uri": "s3://bucket/archive.tar"
+      },
+      "id": 5
+    },
+    {
+      "file": {
+        "checksum": "SHA-256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+        "content_type": "text/plain",
+        "inline": "68656c6c6f",
+        "offset": 0,
+        "size": 5,
+        "uri": "s3://bucket/greeting.txt"
+      },
+      "id": 6
+    },
+    {
+      "file": {
+        "checksum": null,
+        "content_type": "image/jpeg",
+        "inline": null,
+        "offset": null,
+        "size": null,
+        "uri": "images/cat.jpg"
+      },
+      "id": 7
+    },
+    {
+      "file": {
+        "checksum": "MD5:5d41402abc4b2a76b9719d911017c592",
+        "content_type": null,
+        "inline": "68656c6c6f",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 8
+    },
+    {
+      "file": {
+        "checksum": "CRC32:3610a686",
+        "content_type": null,
+        "inline": "68656c6c6f",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 9
+    },
+    {
+      "file": {
+        "checksum": "CRC32C:9a71bb4c",
+        "content_type": null,
+        "inline": "68656c6c6f",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 10
+    },
+    {
+      "file": {
+        "checksum": "SHA-256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+        "content_type": null,
+        "inline": "68656c6c6f",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 11
+    },
+    {
+      "file": {
+        "checksum": "ETAG:\"9b2cf535f27731c974343645a3985328\"",
+        "content_type": null,
+        "inline": null,
+        "offset": null,
+        "size": null,
+        "uri": "s3://bucket/images/cat.jpg"
+      },
+      "id": 12
+    },
+    {
+      "file": null,
+      "id": 13
+    },
+    {
+      "file": {
+        "checksum": "UNKNOWN:0123456789abcdef",
+        "content_type": null,
+        "inline": "68656c6c6f",
+        "offset": null,
+        "size": null,
+        "uri": null
+      },
+      "id": 14
+    }
+  ],
+  "source_bytes": 2258,
+  "source_sha": "135eb2c90319a4c01798c7b8f8e381a696f6ba5333e78a1ed0d379351a0de243",
+  "unchanged_prefix_bytes": 1264,
+  "unverified": [
+    "ETAG",
+    "UNKNOWN"
+  ]
+}
