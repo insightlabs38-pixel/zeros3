@@ -1,4 +1,4 @@
-"""Signed BV and BY or BR, CD and CE traffic. Count repeated bytes delivered from the exact
+"""Signed BV and BY or BR, CD, CE and CF traffic. Count repeated bytes delivered from the exact
 verified record rather than inferring work from object overlap. Capacity
 is cumulative allocation class charged on first page use, not an RSS peak.
 A matching peer can join with zero effective reuse."""
@@ -11,7 +11,7 @@ for path in sys.argv[1:]:
     for line in Path(path).read_text().splitlines():
         v=dict(t.split('=',1) for t in line.split() if '=' in t)
         if line.startswith('arm='):
-            assert arm is None and v['NOTRACE']=='0' and v['arm'] in ('BV','BY','BR','CD','CE')
+            assert arm is None and v['NOTRACE']=='0' and v['arm'] in ('BV','BY','BR','CD','CE','CF')
             arm=v
         if line.startswith('cohort='):
             assert row is None and v['shares']==v['capacities']=='0'

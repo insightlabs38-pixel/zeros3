@@ -1,8 +1,10 @@
 #!/bin/bash
-# On BR. Unmodified engine sources and matching tests with common HTTP probe.
+# On BR for CD and CE, on CD for CF. Engine sources and matching tests with common HTTP probe.
 set -euo pipefail
 D=testing-harnesses/audits/astra-runtime
-[[ $(git hash-object zeros3.go) == 619b95bfc2d4d4eaf3f2f71701354ce3077ae390 ]]
+base=619b95bfc2d4d4eaf3f2f71701354ce3077ae390
+if [[ ${4:-CD} == CF ]];then base=f8138a5577bbcb985e9f02d3e21f7dec7901a80a;fi
+[[ $(git hash-object zeros3.go) == "$base" ]]
 [[ $(git hash-object "$D/code/packed.go.txt") == a78ce3c3cda410054af7d2a87019924c9fa5814a ]]
 d=$(mktemp -d "${TMPDIR:?}/bounded.XXXXXX")
 python3 "$D/code/bounded.py" "$d/lab.go" "$D/code/packed.go.txt"
@@ -11,7 +13,7 @@ flags=()
 src=$(realpath "$1")
 files=(zeros3.go zeros3_astra_pages_test.go)
 stamp=cd
-case ${4:-CD} in CD) ;; CE) stamp=ce;; *) exit 2;; esac
+case ${4:-CD} in CD) ;; CE) stamp=ce;; CF) stamp=cf;; *) exit 2;; esac
 diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")

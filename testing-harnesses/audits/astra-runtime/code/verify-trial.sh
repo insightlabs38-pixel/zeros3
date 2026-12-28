@@ -25,6 +25,7 @@ case "$1" in
  BL) patch=BL-borrow; name=borrow; stamp=bl; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BN) patch=BN-cooperate; name=cooperate; stamp=bn; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BP) patch=BP-rolling; name=rolling; stamp=bp; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ CF) patch=CF-subruns; name=pages; stamp=cf; base=139ec4132df81c21af61b1f83f5a6de0b28acf6f ;;
  CE) patch=CE-cursors; name=pages; stamp=ce; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CD) patch=CD-pages; name=pages; stamp=cd; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
