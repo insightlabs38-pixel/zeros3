@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeCRCSealMixed2665
+    regression_test.go:114: actual mixed native compact blocks=1 logical=515939 seq=984 exact typed roots=17/17 and current objects/deep
+--- PASS: TestBacklogNativeCRCSealMixed2665 (1.49s)
+=== RUN   TestBacklogNativeCRCFolded2665
+    regression_test.go:205: actual folded runs=1 compact blocks observed=5 exact current objects/deep before and after native unfold
+--- PASS: TestBacklogNativeCRCFolded2665 (1.32s)
+PASS

@@ -5610,3 +5610,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:54 UTC: 2cf8bf71 verified28 paths count591. 2660 actual shared-target cache bug ref0 demonstrated exact3 healthy options vs1 warm/2 false negatives; 2667 native correction queued. 2661 ref building,2663/64/66/65 queued ahead; 2659 qualified pending2665 mixed/folded test. Reclaimed291.58MB reproducible old cache. No cumulative.
 
 2026-12-28 04:57 UTC: 49b3d933 verified17 paths count591; user/Activity04:57 actual shared-target defect announced, native2667 queued. 2661 actual fixture path1 preserved/corrected2668. Actual2663/64 reference0, sparse budget no pressure, legitimate negative cache owner implemented. Ref2666 building,2665/67/68/69 queued; exact recovery queue updated. Reclaimed177.94MB reproducible old cache receipt. No cumulative.
+
+2026-12-28 05:00 UTC: bd71817c verified32 paths count591. Exact single2659 additional2665 all0 both mixed typed gen17/17 and folded1 run with5 compact observations/unfold. #592 pending publication. 2666 ref0 persistent envelope economics held. 2667 native building;2668/69/2670 queued. No cumulative.
