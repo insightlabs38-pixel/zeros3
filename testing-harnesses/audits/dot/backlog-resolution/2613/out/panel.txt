@@ -1,0 +1,25 @@
+=== RUN   TestBacklogNativeArchiveForward2613
+=== RUN   TestBacklogNativeArchiveForward2613/gzip-source
+    regression_test.go:94: actual Go corpus files=5070 corpus sha=22151a9994ca61763fcb4ea9969aa6ce7c9978606f33ce3c550849ab2f4f47d8 source inventory=d2777f28c4b78e15eaf44974826f4653b48d7661771d3d82029de69a71c60f65 bytes=62914560
+    regression_test.go:123: actual archive base.tar records=849 external=0 bytes=13148160
+    regression_test.go:123: actual archive thin.tar records=51 external=689 bytes=115200
+    regression_test.go:240: actual native case=concentrated binary=false used=false window=0 bytes=125829120 sha=e846df3e6cb0f40bc7b1b07d91b2329d0979d504cc839a03c247c9be06d1cfd0 member calls=32 requested=26038014 modeled=26038014/27396947 wall=639.676774ms
+    regression_test.go:240: actual native case=fragmented binary=false used=true window=33554432 bytes=125829120 sha=a43cc75f2bbc88c0b00d22c9bc574d2c0dae91cfaccc042b64159c2d3c30cc52 member calls=64 requested=52076028 modeled=280903072/52076028 wall=1.526404122s
+    regression_test.go:240: actual native case=random binary=false used=true window=33554432 bytes=125829120 sha=9102b0524583ee3eb8db78080b89eb234149b72143d4a353997cd05cba2ece26 member calls=63 requested=51898626 modeled=76437674/51898626 wall=1.059273001s
+    regression_test.go:240: actual native case=repeat-local binary=false used=false window=0 bytes=37748736 sha=311cc6e5181982db8f1753527a6f84f06103f765b629199047ea49b82f8beb16 member calls=3 requested=2627205 modeled=0/0 wall=81.170891ms
+    regression_test.go:240: actual native case=short binary=false used=false window=0 bytes=1572864 sha=ed14de439591d20690be621c6021a218073222904d18adc859c2c17346d6635e member calls=1 requested=738211 modeled=0/0 wall=14.946025ms
+    regression_test.go:317: ordinary native archive extraction and streaming tar exact, original source removed, binary=false
+=== RUN   TestBacklogNativeArchiveForward2613/raw-ELF
+    regression_test.go:94: actual Go corpus files=8 corpus sha=f88c169bea7fdbc4dd9f5eed83bbe464394514b624a1c396208a3667e943080e source inventory=064499965173118a6f4092d82e869183ba08679fedad1ce1e49b68cb40b259b5 bytes=75497472
+    regression_test.go:123: actual archive base.tar records=1102 external=0 bytes=75669504
+    regression_test.go:123: actual archive thin.tar records=74 external=910 bytes=232960
+    regression_test.go:240: actual native case=concentrated binary=true used=false window=0 bytes=150994944 sha=14d34e18216a73d1d28ab338a18196d6ba3fe4a835cdce8832bc540f69015911 member calls=38 requested=150954622 modeled=155128189/163484169 wall=368.830525ms
+    regression_test.go:240: actual native case=fragmented binary=true used=true window=33554432 bytes=150994944 sha=ef61b45c25fcaa9ddf587aa4ce075391e7659f5235e7708b0cf8aff0753727d6 member calls=93 requested=374743359 modeled=1625532132/374743359 wall=509.197726ms
+    regression_test.go:240: actual native case=random binary=true used=true window=33554432 bytes=150994944 sha=fea2f9570a17b2ad026f51c4e1ca121c6553f2dc21788f4aa8698d81de147bb7 member calls=92 requested=370629269 modeled=621322220/370629269 wall=1.03723963s
+    regression_test.go:240: actual native case=repeat-local binary=true used=false window=0 bytes=37748736 sha=ce21a28fd42495309bc0b2d4de52a36c1f1c45d2fcc2597324e755e2a7da6e41 member calls=3 requested=12534266 modeled=0/0 wall=67.083273ms
+    regression_test.go:240: actual native case=short binary=true used=false window=0 bytes=1572864 sha=7191d5455ce3cb9c514d12eaa45989a24d7fcbbd909a9375e5173cc99ef253c8 member calls=1 requested=4170914 modeled=0/0 wall=5.349336ms
+    regression_test.go:317: ordinary native archive extraction and streaming tar exact, original source removed, binary=true
+--- PASS: TestBacklogNativeArchiveForward2613 (16.88s)
+    --- PASS: TestBacklogNativeArchiveForward2613/gzip-source (9.63s)
+    --- PASS: TestBacklogNativeArchiveForward2613/raw-ELF (7.24s)
+PASS
