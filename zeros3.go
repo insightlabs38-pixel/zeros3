@@ -104,63 +104,63 @@ import (
 //    13226    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
 //    14278    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
 //    15419    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18934    Small-object segments (inline manifests, store level 11)
-//    20662    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21436    Manifests (immutable, JSON)
-//    23180    Visibility journal (append-only, checksummed)
-//    25754    Store: format, namespace, and object CRUD
-//    26647    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33282    Version history/restore, history pruning, ListObjectsV2
-//    34104    SigV4 authentication (header and presigned-URL)
-//    35379    Request payload checksums and S3-shaped XML error/response types
-//    36104    HTTP routing and S3 operation handlers
-//    36975    Conditional operations (PUT/GET/HEAD preconditions)
-//    37169    Append to an object: write offset, retry identity, native path (DF143)
-//    39178    CopyObject
-//    39464    Multipart upload
-//    41454    Stats and reachability scanning
-//    46191    Verify
-//    47073    Store locking and safe offline GC
-//    47421    Offline compaction (`zeros3 compact`)
-//    49196    Pack reclamation and repacking (`zeros3 repack`)
-//    51560    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    52020    Online maintenance: epochs, pins, live GC and repack (B4)
-//    56676    Optimization scheduling: dirty families, bounded slices (DF27)
-//    57335    Physical tiers: status and pack movement (`zeros3 tier`)
-//    57960    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    59224    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    63687    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    67006    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    68211    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69269    Delta sync client, credentials, and parallel transfer
-//    73924    Bulk logical-chunk transport (v2)
-//    74865    Recursive directory sync
-//    75824    Remote replication (`zeros3 replicate`)
-//    77205    Peer-assisted corruption repair (`zeros3 repair`)
-//    78186    Namespace (prefix/bucket) replication
-//    81117    Copy-on-write namespace fork (`zeros3 fork`)
-//    81325    Snapshots and restore
-//    83885    Structural diff and inspect (introspection)
-//    84453    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    87012    Portable snapshot bundles (`zeros3 bundle`)
-//    88856    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109821    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124823    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   133409    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   134506    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   135645    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   137082    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   138319    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139774    Verified decoded-window cache (B9)
-//   142836    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   144181    Windowed and estimated similarity deltas (extracted dcore)
-//   146861    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   155047    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   161319    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   163540    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   167206    CLI dispatch, HTTP server/startup, and main
-//   187890    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    18935    Small-object segments (inline manifests, store level 11)
+//    20663    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21437    Manifests (immutable, JSON)
+//    23181    Visibility journal (append-only, checksummed)
+//    25755    Store: format, namespace, and object CRUD
+//    26649    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33284    Version history/restore, history pruning, ListObjectsV2
+//    34106    SigV4 authentication (header and presigned-URL)
+//    35381    Request payload checksums and S3-shaped XML error/response types
+//    36106    HTTP routing and S3 operation handlers
+//    36977    Conditional operations (PUT/GET/HEAD preconditions)
+//    37171    Append to an object: write offset, retry identity, native path (DF143)
+//    39180    CopyObject
+//    39466    Multipart upload
+//    41456    Stats and reachability scanning
+//    46193    Verify
+//    47075    Store locking and safe offline GC
+//    47423    Offline compaction (`zeros3 compact`)
+//    49198    Pack reclamation and repacking (`zeros3 repack`)
+//    51562    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    52022    Online maintenance: epochs, pins, live GC and repack (B4)
+//    56678    Optimization scheduling: dirty families, bounded slices (DF27)
+//    57337    Physical tiers: status and pack movement (`zeros3 tier`)
+//    57962    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    59226    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    63689    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    67008    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    68213    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    69448    Delta sync client, credentials, and parallel transfer
+//    74103    Bulk logical-chunk transport (v2)
+//    75044    Recursive directory sync
+//    76003    Remote replication (`zeros3 replicate`)
+//    77384    Peer-assisted corruption repair (`zeros3 repair`)
+//    78365    Namespace (prefix/bucket) replication
+//    81296    Copy-on-write namespace fork (`zeros3 fork`)
+//    81504    Snapshots and restore
+//    84064    Structural diff and inspect (introspection)
+//    84632    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    87191    Portable snapshot bundles (`zeros3 bundle`)
+//    89035    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    89915    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   110000    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   125002    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133588    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134685    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135824    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   137261    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   138498    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139953    Verified decoded-window cache (B9)
+//   143015    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   144360    Windowed and estimated similarity deltas (extracted dcore)
+//   147040    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   155226    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   161498    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163719    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   167385    CLI dispatch, HTTP server/startup, and main
+//   188069    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -16742,7 +16742,8 @@ var (
 
 // packTrace is the optional test/benchmark counter set (Store.packTrace).
 type packTrace struct {
-	Opens, ReadAts, Runs, Chunks, StoredBytes, Failures atomic.Int64
+	SerialPeers, SerialCapacity, SerialRefused, SerialShared atomic.Int64
+	Opens, ReadAts, Runs, Chunks, StoredBytes, Failures      atomic.Int64
 	// OnRun, if set, sees every run's size as planned.
 	OnRun func(records, storedBytes, logicalBytes int)
 	// WinReads and WinBytes count the pack windows sparse authority reads fetched.
@@ -26007,6 +26008,7 @@ type Store struct {
 	pipeStreams atomic.Int64
 	runFlights  [16]packRunFlight
 	runInterest [64]atomic.Int32
+	serialRuns  [16]serialSlot
 
 	// auth is the representation-authoritative body state (section 16e).
 	auth authState
@@ -68949,6 +68951,7 @@ func (p *pipeReader) close() { p.finish() }
 // records into bounded runs (section 4c); generic casRead stays ignorant of
 // what comes next. Call close when done with a reader that stopped early.
 type manifestReader struct {
+	group    *serialGroup
 	interest *atomic.Int32
 	s        *Store
 	m        *servedManifest
@@ -69020,7 +69023,185 @@ func (m *manifestReader) hasPeer() bool {
 	return m.interest != nil && m.interest.Load() > 1
 }
 
+// Serial readers may be the only callers on a small machine. Advertise an
+// input while it is in use. Only a second matching reader creates a plan,
+// and only a request for a record allocates its page and runs its decoder.
+// No reader has to advance or close for another to make progress.
+type serialSlot struct {
+	mu      sync.Mutex
+	current *serialGroup
+}
+
+type serialGroup struct {
+	slot    *serialSlot
+	owner   *manifestReader // borrows only the original plan and input under slot.mu
+	readers int
+	plan    atomic.Pointer[serialPages]
+}
+
+type serialPages struct {
+	records []serialRecord
+	pages   []serialPage
+}
+type serialRecord struct {
+	once         sync.Once
+	page, offset int
+	data         []byte
+}
+
+// Every live shared page has exactly one byte reservation until the
+// final reader leaves. Do not borrow variable-sized private arenas.
+type serialBuffer [maxPackedChunkBytes]byte
+
+var serialBuffers sync.Pool
+
+type serialPage struct {
+	once sync.Once
+	buf  *serialBuffer
+}
+
+func (m *manifestReader) joinSerial() {
+	if m.pr.stream == nil || m.window.err != nil || m.window.buf == nil || len(m.locs) < 2 || remoteBodyCount.Load() != 0 {
+		return
+	}
+	s := &m.s.serialRuns[int(m.sums[0][1])%len(m.s.serialRuns)]
+	if !s.mu.TryLock() {
+		return
+	}
+	defer s.mu.Unlock()
+	if g := s.current; g != nil {
+		a := g.owner
+		if a.pr.st != m.pr.st || a.window.start != m.window.start || a.window.rh != m.window.rh || !slices.Equal(a.locs, m.locs) || !slices.Equal(a.sums, m.sums) || !bytes.Equal(a.window.buf, m.window.buf) {
+			return
+		}
+		if g.plan.Load() == nil {
+			plan := &serialPages{records: make([]serialRecord, len(m.locs))}
+			page, off := 0, 0
+			for i, l := range m.locs {
+				if off+int(l.logical) > maxPackedChunkBytes {
+					page++
+					off = 0
+				}
+				plan.records[i].page, plan.records[i].offset = page, off
+				off += int(l.logical)
+			}
+			plan.pages = make([]serialPage, page+1)
+			g.plan.Store(plan)
+		}
+		g.readers++
+		m.group = g
+		if tr := m.pr.trace; tr != nil {
+			tr.SerialPeers.Add(1)
+		}
+		return
+	}
+	for _, l := range m.locs {
+		if l.logical == 0 || l.logical > maxPackedChunkBytes {
+			return
+		}
+		switch l.codec {
+		case packCodecStatic, packCodecNum, packCodecDeflate:
+		default:
+			return
+		}
+	}
+	m.group = &serialGroup{slot: s, owner: m, readers: 1}
+	s.current = m.group
+}
+
+func (m *manifestReader) leaveSerial() {
+	g := m.group
+	if g == nil {
+		return
+	}
+	m.group = nil
+	s := g.slot
+	s.mu.Lock()
+	if g.owner == m {
+		g.owner = nil
+		s.current = nil
+	}
+	g.readers--
+	last := g.readers == 0
+	s.mu.Unlock()
+	if !last {
+		return
+	}
+	if plan := g.plan.Load(); plan != nil {
+		for i := range plan.pages {
+			b := plan.pages[i].buf
+			if b != nil {
+				serialBuffers.Put(b)
+				authLongHeld.Add(-int64(cap(b)))
+			}
+		}
+	}
+}
+
+// Once covers only local work on one private input. The shared result is
+// immutable and valid through the caller's next step. If a peer failed,
+// this reader still tests its own record and all its ordinary alternatives.
+func (m *manifestReader) serialRecord(k int, sum [32]byte, l packLoc) ([]byte, error) {
+	if g := m.group; g != nil {
+		if plan := g.plan.Load(); plan != nil {
+			r := &plan.records[k]
+			p := &plan.pages[r.page]
+			p.once.Do(func() {
+				const size = maxPackedChunkBytes
+				const pair = 2 * (authLongWindow - authLongFree)
+				if reserveBudget(&authLongHeld, int64(size), authLongBudget-pair) {
+					p.buf, _ = serialBuffers.Get().(*serialBuffer)
+					if p.buf == nil {
+						p.buf = new(serialBuffer)
+					}
+					if tr := m.pr.trace; tr != nil {
+						tr.SerialCapacity.Add(int64(cap(p.buf)))
+					}
+				} else if tr := m.pr.trace; tr != nil {
+					tr.SerialRefused.Add(1)
+				}
+			})
+			if p.buf != nil {
+				var own bool
+				var err error
+				r.once.Do(func() {
+					own = true
+					end := r.offset + int(l.logical)
+					dst := p.buf[r.offset:end:end]
+					var data []byte
+					data, err = m.pr.record(&m.window, sum, l, dst)
+					if err == nil {
+						if len(data) != len(dst) {
+							err = errors.New("pack: shared record length")
+							return
+						}
+						if &data[0] != &dst[0] {
+							copy(dst, data)
+						}
+						r.data = dst
+					}
+				})
+				if own {
+					return r.data, err
+				}
+				if r.data != nil {
+					if tr := m.pr.trace; tr != nil {
+						tr.SerialShared.Add(int64(len(r.data)))
+					}
+					return r.data, nil
+				}
+			}
+		}
+	}
+	var dst []byte
+	if l.codec != packCodecRaw && m.window.buf != nil {
+		dst = m.pr.scratch(int(l.logical))
+	}
+	return m.pr.verified(&m.window, k, sum, l, dst)
+}
+
 func (m *manifestReader) close() {
+	m.leaveSerial()
 	if m.interest != nil {
 		m.interest.Add(-1)
 		m.interest = nil
@@ -69093,11 +69274,7 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 	}
 	if m.runStart <= i && i < m.runEnd {
 		loc := m.locs[i-m.runStart]
-		var dst []byte
-		if loc.codec != packCodecRaw && m.window.buf != nil {
-			dst = m.pr.scratch(int(loc.logical))
-		}
-		data, err := m.pr.verified(&m.window, i-m.runStart, sum, loc, dst)
+		data, err := m.serialRecord(i-m.runStart, sum, loc)
 		if err == nil {
 			if m.admit {
 				m.cc.offerAs(&sum, data, m.epoch, m.m.sha, m.agen)
@@ -69211,6 +69388,7 @@ func (m *manifestReader) primary(sum [32]byte, length int64) (packLoc, bool) {
 // pack, within the run bounds. It reports false when chunk i is not served
 // from a pack.
 func (m *manifestReader) planRun(i int, sum [32]byte, chunkStart int64) bool {
+	m.leaveSerial()
 	if m.pr == nil {
 		st := m.s.packSnap()
 		if len(st.packs) == 0 {
@@ -69250,6 +69428,7 @@ func (m *manifestReader) fetchRun(i int) {
 		m.pr.stream = m.s
 	}
 	m.window = m.pr.fetchShared(m.sums, m.locs)
+	m.joinSerial()
 	m.runStart, m.runEnd = i, i+len(m.locs)
 	if t := m.s.packTrace; t != nil {
 		t.Runs.Add(1)
