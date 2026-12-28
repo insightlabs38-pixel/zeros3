@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56516,6 +56516,10 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
++	// currentBuckets is an optional stats projection of the same captured current
++	// view. Include empty buckets under Store.mu, then every decoded row's bucket.
++	// It is used only for non-marked current scans.
++	currentBuckets map[string]bool
+ 	deep bool
+ 	obs  rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+@@ -56618,6 +56622,11 @@
+ 		} else {
+ 			s.mu.Lock()
+ 			view, release, err = s.nsObjectView("")
++			if o.currentBuckets != nil {
++				for name := range s.buckets {
++					o.currentBuckets[name] = true
++				}
++			}
+ 			s.mu.Unlock()
+ 			if err != nil {
+ 				return reachabilityResult{}, err
+@@ -56629,6 +56638,12 @@
+ 			if err = verr; err != nil {
+ 				break
+ 			}
++			if o.currentBuckets != nil {
++				bucket, _, _ := bytes.Cut(view.key, []byte{0})
++				if !o.currentBuckets[string(bucket)] {
++					o.currentBuckets[string(bucket)] = true
++				}
++			}
+ 			roots.root(scopeCurrent, false, view.key, "", e.manifestUUID, e.manifestSHA256, e.size)
+ 		}
+ 		release()
+@@ -58328,22 +58343,7 @@
+ // in-progress multipart upload is no longer misreported as reclaimable.
+ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
+ 	bucketSet := map[string]bool{}
+-	if err := s.statsCurrentBuckets(bucketSet); err != nil {
+-		return StatsResult{}, err
+-	}
+-	// A bucket can be visible with zero objects; make sure it still
+-	// counts toward bucket_count even though it contributes no
+-	// namespaceObject rows above.
+-	for _, name := range s.bucketNames() {
+-		bucketSet[name] = true
+-	}
+-
+ 	res := StatsResult{ScopeBucket: sel.bucket, ScopePrefix: sel.prefix, ScopeKey: sel.key}
+-	if sel.bucket == "" {
+-		res.BucketCount = len(bucketSet)
+-	} else if bucketSet[sel.bucket] {
+-		res.BucketCount = 1
+-	}
+ 
+ 	// One scan serves both halves of stats: the live sets and, through the current
+ 	// root callback, the per-object chunk accounting. Every current manifest is
+@@ -58353,7 +58353,7 @@
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
+ 	var scanErr error
+-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
++	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, currentBuckets: bucketSet, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+ 			if scanErr == nil {
+ 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
+@@ -58388,6 +58388,11 @@
+ 	if scanErr != nil {
+ 		return StatsResult{}, scanErr
+ 	}
++	if sel.bucket == "" {
++		res.BucketCount = len(bucketSet)
++	} else if bucketSet[sel.bucket] {
++		res.BucketCount = 1
++	}
+ 
+ 	count, bytes, err := s.statsHistoryTotals(sel)
+ 	if err != nil {
+@@ -159262,7 +159267,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "b333713d68981e6778ff8d8585261765e96d6c775eeff4b8a87850fbad8cc4e8"
+ 
+ // END rgProducerSource
+ 
