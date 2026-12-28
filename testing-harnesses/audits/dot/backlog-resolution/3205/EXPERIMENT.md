@@ -1,0 +1,1 @@
+Actual Arrow semantic geometry four gzip/zstd V1/V2+CRC producer3201 deterministic fresh replay, complete file source manifest SHA and actual row/canonical level/value digest exact. Reconstruct from prior exact existing native GeoParquet producer3118, not raw external download. No native code/count.

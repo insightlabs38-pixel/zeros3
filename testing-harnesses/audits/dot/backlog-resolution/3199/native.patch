@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342185,20 +342185,27 @@
+ 		return 0
+ 	}
+ 	bit := i * bw
+-	left := bw
+-	var out uint64
+-	shift := 0
+-	for left > 0 {
+-		off := bit % 8
+-		take := min(left, 8-off)
+-		x := uint64(p[bit/8]>>uint(off)) & ((uint64(1) << uint(take)) - 1)
+-		out |= x << uint(shift)
+-		shift += take
+-		bit += take
+-		left -= take
+-	}
+-	return out
+-}
++	at, off := bit>>3, uint(bit&7)
++	var x uint64
++	if len(p)-at >= 8 {
++		x = binary.LittleEndian.Uint64(p[at:])
++		if bw+int(off) > 64 {
++			x = (x >> off) | uint64(p[at+8])<<(64-off)
++		} else {
++			x >>= off
++		}
++	} else {
++		var tmp [8]byte
++		copy(tmp[:], p[at:])
++		x = binary.LittleEndian.Uint64(tmp[:]) >> off
++	}
++	if bw < 64 {
++		x &= (uint64(1) << uint(bw)) - 1
++	}
++	return x
++}
++
++
+ func pqALPDecodeVector(q []byte, width, n, maxDecoded int) ([]byte, error) {
+ 	if (width != 4 && width != 8) || n <= 0 || n > 32768 || maxDecoded < 0 || n > maxDecoded/width {
+ 		return nil, fmt.Errorf("ALP decoded vector budget")
