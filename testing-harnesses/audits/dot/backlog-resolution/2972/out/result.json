@@ -1,0 +1,133 @@
+[
+  {
+    "name": "sparse-var",
+    "sparse": true,
+    "capacity": 10000,
+    "dims": [
+      {
+        "name": "station",
+        "dtype": "|S0",
+        "domain": [
+          "",
+          ""
+        ],
+        "tile": "None",
+        "var": true
+      },
+      {
+        "name": "row",
+        "dtype": "int32",
+        "domain": [
+          "0",
+          "834"
+        ],
+        "tile": "64",
+        "var": false
+      }
+    ],
+    "attrs": [
+      {
+        "name": "v",
+        "dtype": "int16",
+        "nullable": true,
+        "var": false,
+        "fill": null,
+        "enum": null
+      },
+      {
+        "name": "label",
+        "dtype": "|S0",
+        "nullable": false,
+        "var": true,
+        "fill": "00",
+        "enum": null
+      }
+    ],
+    "files": {
+      "__schema/__1798473593672_1798473593672_6b16104ee88625a55b13235eb2690654": [
+        201,
+        "27ef3f7f748134acbce447e850811d1c0118e173d31ae85cd8813ceca7324cc9"
+      ]
+    }
+  },
+  {
+    "name": "enumeration",
+    "sparse": true,
+    "capacity": 10000,
+    "dims": [
+      {
+        "name": "row",
+        "dtype": "int32",
+        "domain": [
+          "0",
+          "834"
+        ],
+        "tile": "64",
+        "var": false
+      }
+    ],
+    "attrs": [
+      {
+        "name": "class",
+        "dtype": "uint8",
+        "nullable": false,
+        "var": false,
+        "fill": "ff",
+        "enum": "classes"
+      }
+    ],
+    "files": {
+      "__schema/__1798473601735_1798473601735_26c5fee72026e831e8b15831512c284e": [
+        220,
+        "ef63075dc21ce8ff3e0b58298941b0f93637c143f975ba98b77097507da6da53"
+      ],
+      "__schema/__enumerations/__1551331f6025a07445c9740897bb38fb_0": [
+        177,
+        "9d77a66452473e935b8114897829364c1196d4679ef3681e6d7cd2a3fdf065e0"
+      ]
+    }
+  },
+  {
+    "name": "current-domain",
+    "sparse": true,
+    "capacity": 10000,
+    "dims": [
+      {
+        "name": "row",
+        "dtype": "int32",
+        "domain": [
+          "0",
+          "834"
+        ],
+        "tile": "64",
+        "var": false
+      },
+      {
+        "name": "col",
+        "dtype": "int32",
+        "domain": [
+          "0",
+          "127"
+        ],
+        "tile": "32",
+        "var": false
+      }
+    ],
+    "attrs": [
+      {
+        "name": "v",
+        "dtype": "int16",
+        "nullable": false,
+        "var": false,
+        "fill": "0080",
+        "enum": null
+      }
+    ],
+    "files": {
+      "__schema/__1798473601749_1798473601749_5111b3ef5801d9045d50d15e8e640c51": [
+        190,
+        "6a329a333734e4e8b4ba99ab0e0d6d0e44c61ff56fdb5522871843d9516c7703"
+      ]
+    }
+  }
+]

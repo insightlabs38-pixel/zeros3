@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2969/schema-v22.py", line 41, in <module>
+    raw=decode(f.read_bytes());s=parse(raw);ts=int(f.name.split('_')[2])
+                                 ^^^^^^^^^^
+  File "/tmp/zs-resume/studies/2969/schema-v22.py", line 34, in parse
+    domver=u32();empty=u8();assert domver==1 and empty==1
+                                   ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

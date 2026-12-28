@@ -1,0 +1,298 @@
+[
+  {
+    "array": "current-domain",
+    "name": "__1798473601749_1798473601749_5111b3ef5801d9045d50d15e8e640c51",
+    "decoded_sha": "4781fc3f01e0b26e83f2994efacac82d0acc4d800cb82360361f7abe95900918",
+    "wire_sha": "6a329a333734e4e8b4ba99ab0e0d6d0e44c61ff56fdb5522871843d9516c7703",
+    "schema": {
+      "version": 22,
+      "dups": 0,
+      "array_type": 1,
+      "tile_order": 0,
+      "cell_order": 0,
+      "capacity": 10000,
+      "coords": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "offsets": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "validity": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ]
+      },
+      "dimensions": [
+        {
+          "name": "row",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "0000000042030000",
+          "tile_extent": "40000000"
+        },
+        {
+          "name": "col",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "000000007f000000",
+          "tile_extent": "20000000"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "v",
+          "type": 7,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "fill": "0080",
+          "nullable": 0,
+          "validity": 0,
+          "order": 0,
+          "enumeration": ""
+        }
+      ],
+      "labels": 0,
+      "enumerations": {},
+      "current_domain": {
+        "version": 0,
+        "empty": 0,
+        "ranges": [
+          {
+            "raw": "0a00000096000000",
+            "start": 0
+          },
+          {
+            "raw": "050000003c000000",
+            "start": 0
+          }
+        ]
+      }
+    },
+    "enumerations": []
+  },
+  {
+    "array": "enumeration",
+    "name": "__1798473601735_1798473601735_26c5fee72026e831e8b15831512c284e",
+    "decoded_sha": "da25f1167c3d13ee448168e2f7839c10d608108de754023cddbeee3e7ae41c27",
+    "wire_sha": "ef63075dc21ce8ff3e0b58298941b0f93637c143f975ba98b77097507da6da53",
+    "schema": {
+      "version": 22,
+      "dups": 0,
+      "array_type": 1,
+      "tile_order": 0,
+      "cell_order": 0,
+      "capacity": 10000,
+      "coords": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "offsets": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "validity": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ]
+      },
+      "dimensions": [
+        {
+          "name": "row",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "0000000042030000",
+          "tile_extent": "40000000"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "class",
+          "type": 6,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "fill": "ff",
+          "nullable": 0,
+          "validity": 0,
+          "order": 0,
+          "enumeration": "classes"
+        }
+      ],
+      "labels": 0,
+      "enumerations": {
+        "classes": "__1551331f6025a07445c9740897bb38fb_0"
+      },
+      "current_domain": {
+        "version": 0,
+        "empty": 1,
+        "ranges": []
+      }
+    },
+    "enumerations": [
+      {
+        "version": 0,
+        "name": "classes",
+        "path": "__1551331f6025a07445c9740897bb38fb_0",
+        "type": 12,
+        "cell_val_num": 4294967295,
+        "ordered": 0,
+        "values": "6c6f776d696468696768",
+        "offsets": [
+          0,
+          3,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "array": "sparse-var",
+    "name": "__1798473593672_1798473593672_6b16104ee88625a55b13235eb2690654",
+    "decoded_sha": "b0814dde467a351951d936756c29730957170ec33a9f4ecec89e4a226e9cc29b",
+    "wire_sha": "27ef3f7f748134acbce447e850811d1c0118e173d31ae85cd8813ceca7324cc9",
+    "schema": {
+      "version": 22,
+      "dups": 0,
+      "array_type": 1,
+      "tile_order": 0,
+      "cell_order": 0,
+      "capacity": 10000,
+      "coords": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "offsets": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "validity": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ]
+      },
+      "dimensions": [
+        {
+          "name": "station",
+          "type": 11,
+          "cell_val_num": 4294967295,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "",
+          "tile_extent": null
+        },
+        {
+          "name": "row",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "0000000042030000",
+          "tile_extent": "40000000"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "v",
+          "type": 7,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "fill": "0080",
+          "nullable": 1,
+          "validity": 0,
+          "order": 0,
+          "enumeration": ""
+        },
+        {
+          "name": "label",
+          "type": 11,
+          "cell_val_num": 4294967295,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "fill": "00",
+          "nullable": 0,
+          "validity": 0,
+          "order": 0,
+          "enumeration": ""
+        }
+      ],
+      "labels": 0,
+      "enumerations": {},
+      "current_domain": {
+        "version": 0,
+        "empty": 1,
+        "ranges": []
+      }
+    },
+    "enumerations": []
+  }
+]

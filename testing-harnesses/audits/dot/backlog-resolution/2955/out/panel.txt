@@ -1,0 +1,9 @@
+=== RUN   TestBacklogTileDBExactZlib2955
+    regression_test.go:131: __4000_4000_6ca0508c01318a1250b473288f28e9f1 exact tile=a8adfc905413a07d4efe897363663a00382c51362223cfa54f5a699ab0dbc83a chunks=13 zlib=277107 decoded=800182 deflate-blocks=36 tokens=400149
+    regression_test.go:131: __5000_5000_4026674f28252251d99eb2072986b6b5 exact tile=99c158427d962b95e2354fe89655c04808ddf83571e887b3020e43e46c28d6e6 chunks=1 zlib=108 decoded=185 deflate-blocks=1 tokens=86
+    regression_test.go:131: __1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 exact tile=b46b30f8b05be0fd13774313da7b589bb00302ba5e3b27d93371965f1be3c7a8 chunks=1 zlib=91 decoded=214 deflate-blocks=1 tokens=58
+    regression_test.go:131: __6000_6000_288eb40eff3b68d8a1bff51256febd8e exact tile=ba03d2d7b3692555ac0c8169aa2d10a0ace0b837ba3c6fe48e46d9090b874e3b chunks=2 zlib=10553 decoded=101376 deflate-blocks=2 tokens=7129
+    regression_test.go:131: __7000_7000_21e733ae700373fcc90909470375ed3e exact tile=f762b05e0f833a40eac21af084871330d6ff3b5cd82ef553de4269dd2bac8906 chunks=20 zlib=931855 decoded=1283658 deflate-blocks=47 tokens=632866
+    regression_test.go:131: __8000_8000_7d6bc2d61e02593690dbad6233549ced exact tile=5e4a9370fc72159ad74ca9373d672941f7c0136d9035321e8db0510f874768b3 chunks=22 zlib=944802 decoded=1385034 deflate-blocks=50 tokens=641262
+--- PASS: TestBacklogTileDBExactZlib2955 (1.46s)
+PASS

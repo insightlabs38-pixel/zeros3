@@ -1,0 +1,1 @@
+Initial actual v22 schema parser followed older prose current domain version1 and failed. Pinned core2.30.0 current_domain.cc and constants.cc confirm actual current_domain_version0. Preserve failed receipt; 2970 read-only correction same exact schemas, not source mutation.

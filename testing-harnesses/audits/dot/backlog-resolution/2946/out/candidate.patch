@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bfc7536adcf475204d1286c065828770dace1425f015403bfc6be942630a3de5"
++const rgProducerSource = "e33922375af3514720ece627ee59716864df3f15578e6d283a8342fd766dcbc2"
+ 
+ // END rgProducerSource
+ 
+@@ -211763,6 +211763,75 @@
+ 	return TileDBPhysicalMetadataIndex{Source: v.info, Rows: rows, DecodedBytes: reader.Decoded, WireBytes: reader.Wire, DecodedChunks: reader.Chunks}, nil
+ }
+ 
++// TileDBPhysicalMetadataValue is one selected physical key record and its
++// decoded bytes (nil for a producer tombstone). It is not a merged user value.
++type TileDBPhysicalMetadataValue struct {
++	Row   TileDBPhysicalMetadataRow
++	Value []byte
++}
++type TileDBPhysicalMetadataSelection struct {
++	Source                               TileDBGenericInfo
++	Values                               []TileDBPhysicalMetadataValue
++	DecodedBytes, WireBytes, OutputBytes int64
++	DecodedChunks                        int
++}
++
++// ReadPhysicalMetadataValues selects exact producer keys from this one pinned
++// generic metadata tile. The directory pass validates all record extents and
++// skips unrelated values. The ordered retrieval pass reuses its most recent
++// decoded chunk and has one shared work budget with directory construction.
++// Return order is physical record order, with tombstones explicit; absent
++// keys are not synthesized. No cross-tile timestamp merge is performed.
++func (v *TileDBGenericView) ReadPhysicalMetadataValues(keys []string, maxRows, maxKeyBytes, maxWire, maxDecoded, maxOutputBytes int64) (TileDBPhysicalMetadataSelection, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	var out TileDBPhysicalMetadataSelection
++	if v.closed {
++		return out, fmt.Errorf("closed generic tile view")
++	}
++	if maxRows < 0 || maxKeyBytes < 0 || maxWire < 0 || maxDecoded < 0 || maxOutputBytes < 0 || int64(len(keys)) > maxRows {
++		return out, fmt.Errorf("invalid metadata selection budget")
++	}
++	wanted := make(map[string]struct{}, len(keys))
++	var requestBytes int64
++	for _, key := range keys {
++		if int64(len(key)) > maxKeyBytes-requestBytes {
++			return out, fmt.Errorf("selection key budget")
++		}
++		requestBytes += int64(len(key))
++		wanted[key] = struct{}{}
++	}
++	reader := tileDBMetadataHeaderReader{Index: v, last: -1, maxWire: maxWire, maxDecoded: maxDecoded}
++	rows, e := tileDBMetadataIndex(&reader, maxRows, maxKeyBytes)
++	if e != nil {
++		return out, e
++	}
++	var selected []TileDBPhysicalMetadataValue
++	for _, row := range rows {
++		if _, ok := wanted[row.Key]; !ok {
++			continue
++		}
++		if row.Bytes > maxOutputBytes-out.OutputBytes || row.Bytes > int64(int(^uint(0)>>1)) {
++			return TileDBPhysicalMetadataSelection{}, fmt.Errorf("metadata output budget")
++		}
++		value := TileDBPhysicalMetadataValue{Row: row}
++		if !row.Deleted {
++			value.Value = make([]byte, int(row.Bytes))
++			if e = reader.exact(value.Value, row.Offset); e != nil {
++				return TileDBPhysicalMetadataSelection{}, e
++			}
++		}
++		out.OutputBytes += row.Bytes
++		selected = append(selected, value)
++	}
++	out.Source = v.info
++	out.Values = selected
++	out.DecodedBytes = reader.Decoded
++	out.WireBytes = reader.Wire
++	out.DecodedChunks = reader.Chunks
++	return out, nil
++}
++
+ // FileTreeInfo describes one file, directory or link.
+ type FileTreeInfo struct {
+ 	Path   string      `json:"path"` // as asked for, or below the walked directory

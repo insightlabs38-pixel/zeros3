@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2971/schema-holdout.py", line 13, in <module>
+    add('sparse-var',sc)
+  File "/tmp/zs-resume/studies/2971/schema-holdout.py", line 9, in add
+    attrs=[dict(name=d.name,dtype=str(d.dtype),nullable=d.isnullable,var=d.isvar,fill=np.asarray(d.fill).tobytes().hex(),enum=d.enum_label) for d in (sc.attr(i) for i in range(sc.nattr))]
+                                                                                                 ^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-tiledb2918/tiledb/attribute.py", line 218, in fill
+    return self._fill
+           ^^^^^^^^^^
+tiledb.libtiledb.TileDBError: Attribute: Cannot get fill value; Attribute is nullable

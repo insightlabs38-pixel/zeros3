@@ -1,0 +1,1 @@
+Actual diverse TileDB schema producer initial Python receipt failed because nullable attribute fill getter is not exposed through ordinary API; source sparse-var schema created successfully. Preserve failure without changing original schema. Corrected2972 reuses first actual schema, only creates not-yet-existing enumeration/current-domain fixtures.
