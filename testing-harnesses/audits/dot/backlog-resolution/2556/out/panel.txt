@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeCFrameCompose2556
+=== RUN   TestBacklogNativeCFrameCompose2556/map-oldtrue
+    regression_test.go:96: public native Compose reused=4861585 copied=0 generation=2
+    regression_test.go:145: native whole hinted compose preserved all 106 refs
+    regression_test.go:149: stage=0 mapped=true sourceBytes=4861585 mappedPieces=106 nativeAdded=4866497 data=4861585 map=4912 allocatedDelta=4890624
+    regression_test.go:96: public native Compose reused=4861614 copied=0 generation=3
+    regression_test.go:145: native whole hinted compose preserved all 106 refs
+    regression_test.go:149: stage=1 mapped=true sourceBytes=4861614 mappedPieces=106 nativeAdded=114316 data=109402 map=4914 allocatedDelta=126976
+=== RUN   TestBacklogNativeCFrameCompose2556/point-oldtrue
+    regression_test.go:96: public native Compose reused=4981927 copied=0 generation=2
+    regression_test.go:145: native whole hinted compose preserved all 189 refs
+    regression_test.go:149: stage=0 mapped=true sourceBytes=4981927 mappedPieces=189 nativeAdded=4990630 data=4981927 map=8703 allocatedDelta=5025792
+    regression_test.go:96: public native Compose reused=4981955 copied=0 generation=3
+    regression_test.go:145: native whole hinted compose preserved all 189 refs
+    regression_test.go:149: stage=1 mapped=true sourceBytes=4981955 mappedPieces=189 nativeAdded=79771 data=71193 map=8578 allocatedDelta=98304
+=== RUN   TestBacklogNativeCFrameCompose2556/air-small-0true
+    regression_test.go:96: public native Compose reused=276303 copied=0 generation=2
+    regression_test.go:145: native whole hinted compose preserved all 10 refs
+    regression_test.go:149: stage=0 mapped=true sourceBytes=276303 mappedPieces=10 nativeAdded=276838 data=276303 map=535 allocatedDelta=286720
+    regression_test.go:96: public native Compose reused=276319 copied=0 generation=3
+    regression_test.go:145: native whole hinted compose preserved all 10 refs
+    regression_test.go:149: stage=1 mapped=true sourceBytes=276319 mappedPieces=10 nativeAdded=145576 data=144998 map=578 allocatedDelta=151552
+=== RUN   TestBacklogNativeCFrameCompose2556/sift-small-0true
+    regression_test.go:96: public native Compose reused=582921 copied=0 generation=2
+    regression_test.go:145: native whole hinted compose preserved all 26 refs
+    regression_test.go:149: stage=0 mapped=true sourceBytes=582921 mappedPieces=26 nativeAdded=584177 data=582921 map=1256 allocatedDelta=593920
+    regression_test.go:96: public native Compose reused=582918 copied=0 generation=3
+    regression_test.go:145: native whole hinted compose preserved all 26 refs
+    regression_test.go:149: stage=1 mapped=true sourceBytes=582918 mappedPieces=26 nativeAdded=55546 data=54190 map=1356 allocatedDelta=65536
+--- PASS: TestBacklogNativeCFrameCompose2556 (0.40s)
+    --- PASS: TestBacklogNativeCFrameCompose2556/map-oldtrue (0.16s)
+    --- PASS: TestBacklogNativeCFrameCompose2556/point-oldtrue (0.13s)
+    --- PASS: TestBacklogNativeCFrameCompose2556/air-small-0true (0.04s)
+    --- PASS: TestBacklogNativeCFrameCompose2556/sift-small-0true (0.06s)
+=== RUN   TestBacklogNativeCFrameComposeControls2556
+    regression_test.go:253: actual control partial=false reused=4194304 copied=0
+    regression_test.go:253: actual control partial=true reused=4780496 copied=81072
+--- PASS: TestBacklogNativeCFrameComposeControls2556 (0.99s)
+PASS
