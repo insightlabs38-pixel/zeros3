@@ -1,0 +1,64 @@
+"""Compare adjacent warmed turns without dropping misses or rescaling times.
+All hash and queue intervals are wall time, summed across clients. Process
+CPU and pack reads include the side workload. Each order gets its own row."""
+import sys,itertools,statistics
+from pathlib import Path
+def parse(path):
+    rows=[]
+    for line in path.read_text().splitlines():
+        v=dict(x.split('=',1) for x in line.split() if '=' in x)
+        if line.startswith('diagnostic='):
+            group=v['diagnostic']
+        elif line.startswith('order='):
+            row=dict(v)
+        elif line.startswith('digest '):
+            row.update(v)
+        elif line.startswith('paced='):
+            key=v['paced']
+            for field in ('scheduled','completed','p99'):
+                row[key+field]=v[field]
+        elif line.startswith('periods='):
+            row.update(v)
+        elif line.startswith('case='):
+            assert row['spec']==v['case']
+            row.update(v)
+            rows.append(row)
+        elif line=='PASS':
+            assert len(rows)==24
+        elif line.startswith('guestCPUs='):
+            print(group,'stealPct',round(100*int(v['stealTicks'])/int(v['ticks']),2))
+    assert len(rows)==24
+    perms=set()
+    values={1:[],2:[]}
+    print('set block turn mode case rate cpuUSop p99 heapBop packBop reads diskR hitsBop concurrency busyPct waitMSop hashMSop throttlePct historyDone/Planned history99 tinyDone/Planned tiny99')
+    for i in range(6):
+        block=rows[4*i:4*i+4]
+        assert [int(r['turn']) for r in block]==list(range(4))
+        assert all(int(r['order'])==i for r in block)
+        assert block[0]['mode']=='1' and block[0]['case']=='exe/0/1/4'
+        perms.add(tuple(r['mode'] for r in block[1:]))
+        modes={int(r['mode']):r for r in block[1:]}
+        assert sorted(modes)==[0,1,2]
+        assert int(modes[0]['bytes'])==0 and int(modes[2]['concurrent'])<=1
+        assert len(set(r['spec'] for r in block[1:]))==1
+        for r in block:
+            n=int(r['case'].split('/')[-1])
+            def side(key):
+                if key+'completed' not in r:
+                    assert group=='foreground'
+                    return ['-','-']
+                return [r[key+'completed']+'/'+r[key+'scheduled'],r[key+'p99']]
+            print(group,i,r['turn'],r['mode'],r['spec'],*[r[k] for k in ('MBs','cpuUSop','p99','heapBop','packBop','preads','diskR')],
+                  int(r['bytes'])//n,r['concurrent'],round(100*int(r['contention'])/max(1,int(r['hits'])),2),
+                  *[round(int(r[k])/1e6/n,3) for k in ('queuedNS','elapsedNS')],
+                  round(100*int(r['throttled'])/max(1,int(r['periods'])),2),*side('long-hist4'),*side('tiny'))
+        for k in (1,2):
+            names=['MBs','cpuUSop','p99','heapBop','packBop']
+            if group!='foreground':names+=['long-hist4p99','tinyp99']
+            values[k].append([float(modes[k][name])/max(1,float(modes[k-1][name])) for name in names])
+    assert perms==set(itertools.permutations('012'))
+    for k in (1,2):
+        for field,ratios in zip(names,zip(*values[k]),strict=True):
+            print(group,f'{k}/{k-1}',field,'median',round(statistics.median(ratios),3),'all',*(round(v,3) for v in ratios))
+for fn in sys.argv[1:]:
+    parse(Path(fn))

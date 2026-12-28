@@ -1,0 +1,184 @@
+arm=CH HOLD=0 NOTRACE=0 AUTH=1 set=held
+probe=before zlib=1.3.2 MiB=96 cpuMS=182.218 wallMS=182.228
+2026/12/28 11:12:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+migrated=4 pinned=0
+origin=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 bytes=9227597 procs=2 workers=2
+pack raw=139 compressed=98 ranked=237 payload=12723424 logical=18668877 physical=12739620
+2026/12/28 11:12:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+history4=3 depth=2 bases=1
+cohort=exe/4673/3/118 shares=4 logical=3034403 capacities=9247055 groups=1 charged=4194304 refused=0
+control=exe/4673/3/118 previewB=0 striped=false
+decode=exe/4673/3/118 records=5979 copies=0 avoidedB=0
+chunkHits=3663 misses=414 admits=69 evictions=0 keptB=4415672 budgetB=33554432
+records=412 storedB=32369816 logicalB=32369816 recordReadNS=113348629 recordDecodeNS=53035080 winReads=0 winB=0
+gcRuns=2 gcPauseUS=323
+periods=27 throttled=14 throttledUS=144111
+paced=long-hist4 periodUS=40000 scheduled=69 completed=69 outstanding=0 p50=92574 p95=274562 p99=300347 max=300347
+side=long-hist4 n=69 rps=25.0 p50=32734 p95=78591 p99=144153 max=144153
+paced=tiny periodUS=40000 scheduled=69 completed=69 outstanding=0 p50=52314 p95=141351 p99=153460 max=153460
+side=tiny n=69 rps=25.0 p50=25974 p95=75499 p99=105961 max=105961
+case=exe/4673/3/118 MBs=204.9 wallMS=2755.53 cpuUSop=45602.4 first50=23940 first95=73061 p50=62216 p95=135707 p99=146099 heapBop=1559058 allocOp=926 rssKiB=263024 packBop=1732469 preads=3.02 syscr=11349 syscw=6840 diskR=0 diskW=0 scrub=0
+cohort=exe/0/7/71 shares=280 logical=289015910 capacities=632902020 groups=145 charged=192413696 refused=0
+control=exe/0/7/71 previewB=0 striped=false
+decode=exe/0/7/71 records=6958 copies=0 avoidedB=0
+chunkHits=2149 misses=156 admits=0 evictions=0 keptB=4415672 budgetB=33554432
+records=156 storedB=13318968 logicalB=13318968 recordReadNS=7901979 recordDecodeNS=23752977 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=16 throttled=6 throttledUS=15532
+paced=long-hist4 periodUS=40000 scheduled=42 completed=39 outstanding=3 p50=279147 p95=398269 p99=399455 max=399455
+side=long-hist4 n=39 rps=23.5 p50=32425 p95=89088 p99=112629 max=112629
+paced=tiny periodUS=40000 scheduled=41 completed=41 outstanding=0 p50=111436 p95=300841 p99=328689 max=328689
+side=tiny n=41 rps=24.7 p50=38041 p95=85541 p99=102423 max=102423
+case=exe/0/7/71 MBs=394.9 wallMS=1659.09 cpuUSop=45459.7 first50=45335 first95=76349 p50=150186 p95=228099 p99=255037 heapBop=936658 allocOp=871 rssKiB=263280 packBop=3200383 preads=4.92 syscr=11885 syscw=7455 diskR=0 diskW=0 scrub=0
+PASS
+process utime=13.8244 stime=2.728005 maxrss=263444 minflt=84236 majflt=0 inblock=8 oublock=110776 nvcsw=14503 nivcsw=3991
+guestCPUs=3 endCPUs=3 ticks=2949 stealTicks=559
+probe=after zlib=1.3.2 MiB=96 cpuMS=166.013 wallMS=166.953
+arm=CD HOLD=0 NOTRACE=0 AUTH=1 set=held
+probe=before zlib=1.3.2 MiB=96 cpuMS=166.276 wallMS=166.382
+2026/12/28 11:12:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+migrated=4 pinned=0
+origin=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 bytes=9227597 procs=2 workers=2
+pack raw=139 compressed=98 ranked=237 payload=12723424 logical=18668877 physical=12739620
+2026/12/28 11:12:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+history4=3 depth=2 bases=1
+cohort=exe/4673/3/118 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/4673/3/118 previewB=0 striped=false
+decode=exe/4673/3/118 records=5979 copies=0 avoidedB=0
+chunkHits=2946 misses=362 admits=69 evictions=0 keptB=4415672 budgetB=33554432
+records=360 storedB=27930160 logicalB=27930160 recordReadNS=14797740 recordDecodeNS=32170968 winReads=0 winB=0
+gcRuns=1 gcPauseUS=290
+periods=23 throttled=5 throttledUS=8611
+paced=long-hist4 periodUS=40000 scheduled=56 completed=56 outstanding=0 p50=36935 p95=71769 p99=100193 max=100193
+side=long-hist4 n=56 rps=25.1 p50=24018 p95=69354 p99=89767 max=89767
+paced=tiny periodUS=40000 scheduled=56 completed=56 outstanding=0 p50=40170 p95=84105 p99=116211 max=116211
+side=tiny n=56 rps=25.1 p50=25639 p95=54724 p99=114287 max=114287
+case=exe/4673/3/118 MBs=253.0 wallMS=2231.93 cpuUSop=37511.3 first50=22062 first95=53020 p50=51895 p95=93031 p99=127609 heapBop=1033721 allocOp=805 rssKiB=207928 packBop=1732469 preads=3.02 syscr=11104 syscw=6713 diskR=933888 diskW=0 scrub=0
+cohort=exe/0/7/71 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/7/71 previewB=0 striped=false
+decode=exe/0/7/71 records=6958 copies=0 avoidedB=0
+chunkHits=2000 misses=144 admits=0 evictions=0 keptB=4415672 budgetB=33554432
+records=144 storedB=12294432 logicalB=12294432 recordReadNS=6330403 recordDecodeNS=15269799 winReads=0 winB=0
+gcRuns=2 gcPauseUS=444
+periods=22 throttled=8 throttledUS=16007
+paced=long-hist4 periodUS=40000 scheduled=54 completed=36 outstanding=18 p50=522129 p95=924193 p99=931180 max=931180
+side=long-hist4 n=36 rps=16.7 p50=53233 p95=119084 p99=163721 max=163721
+paced=tiny periodUS=40000 scheduled=54 completed=54 outstanding=0 p50=494760 p95=914314 p99=949486 max=949486
+side=tiny n=54 rps=25.0 p50=29373 p95=114591 p99=144730 max=144730
+case=exe/0/7/71 MBs=303.5 wallMS=2158.77 cpuUSop=60440.1 first50=78370 first95=136431 p50=200764 p95=291088 p99=319826 heapBop=2325804 allocOp=897 rssKiB=246328 packBop=3169777 preads=4.87 syscr=11838 syscw=7588 diskR=0 diskW=0 scrub=0
+PASS
+process utime=13.612805999999999 stime=2.46121 maxrss=246328 minflt=82225 majflt=1 inblock=1824 oublock=110776 nvcsw=12711 nivcsw=3206
+guestCPUs=3 endCPUs=3 ticks=2860 stealTicks=445
+probe=after zlib=1.3.2 MiB=96 cpuMS=164.961 wallMS=165.049
+arm=CD HOLD=0 NOTRACE=0 AUTH=1 set=held
+probe=before zlib=1.3.2 MiB=96 cpuMS=154.072 wallMS=154.227
+2026/12/28 11:12:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+migrated=4 pinned=0
+origin=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 bytes=9227597 procs=2 workers=2
+pack raw=139 compressed=98 ranked=237 payload=12723424 logical=18668877 physical=12739620
+2026/12/28 11:12:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+history4=3 depth=2 bases=1
+cohort=exe/4673/3/118 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/4673/3/118 previewB=0 striped=false
+decode=exe/4673/3/118 records=5979 copies=0 avoidedB=0
+chunkHits=2671 misses=342 admits=69 evictions=0 keptB=4415672 budgetB=33554432
+records=340 storedB=26222600 logicalB=26222600 recordReadNS=15924959 recordDecodeNS=28801472 winReads=0 winB=0
+gcRuns=1 gcPauseUS=495
+periods=21 throttled=4 throttledUS=9848
+paced=long-hist4 periodUS=40000 scheduled=51 completed=51 outstanding=0 p50=31398 p95=59878 p99=74361 max=74361
+side=long-hist4 n=51 rps=25.3 p50=24789 p95=51906 p99=66618 max=66618
+paced=tiny periodUS=40000 scheduled=50 completed=50 outstanding=0 p50=29057 p95=64569 p99=80565 max=80565
+side=tiny n=50 rps=24.8 p50=19675 p95=44016 p99=69113 max=69113
+case=exe/4673/3/118 MBs=279.7 wallMS=2018.76 cpuUSop=33863.3 first50=21936 first95=47625 p50=48073 p95=88920 p99=102996 heapBop=1013967 allocOp=759 rssKiB=205340 packBop=1732469 preads=3.02 syscr=11016 syscw=6690 diskR=0 diskW=0 scrub=0
+cohort=exe/0/7/71 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/7/71 previewB=0 striped=false
+decode=exe/0/7/71 records=6958 copies=0 avoidedB=0
+chunkHits=1869 misses=136 admits=0 evictions=0 keptB=4415672 budgetB=33554432
+records=136 storedB=11611408 logicalB=11611408 recordReadNS=6630382 recordDecodeNS=16967977 winReads=0 winB=0
+gcRuns=1 gcPauseUS=176
+periods=23 throttled=6 throttledUS=13401
+paced=long-hist4 periodUS=40000 scheduled=59 completed=34 outstanding=25 p50=576287 p95=1077984 p99=1080939 max=1080939
+side=long-hist4 n=34 rps=14.5 p50=67389 p95=135441 p99=137748 max=137748
+paced=tiny periodUS=40000 scheduled=59 completed=35 outstanding=24 p50=514628 p95=1012987 p99=1034482 max=1034482
+side=tiny n=35 rps=14.9 p50=65660 p95=141609 p99=157778 max=157778
+case=exe/0/7/71 MBs=279.4 wallMS=2344.47 cpuUSop=65645.5 first50=69545 first95=139615 p50=217081 p95=340614 p99=403804 heapBop=2030569 allocOp=827 rssKiB=242972 packBop=3241684 preads=4.96 syscr=11674 syscw=7528 diskR=0 diskW=0 scrub=0
+PASS
+process utime=13.834669 stime=2.157709 maxrss=243100 minflt=80386 majflt=0 inblock=0 oublock=110776 nvcsw=13087 nivcsw=3920
+guestCPUs=3 endCPUs=3 ticks=2819 stealTicks=418
+probe=after zlib=1.3.2 MiB=96 cpuMS=163.696 wallMS=164.060
+arm=CH HOLD=0 NOTRACE=0 AUTH=1 set=held
+probe=before zlib=1.3.2 MiB=96 cpuMS=157.009 wallMS=157.018
+2026/12/28 11:12:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 11:12:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+migrated=4 pinned=0
+origin=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 bytes=9227597 procs=2 workers=2
+pack raw=139 compressed=98 ranked=237 payload=12723424 logical=18668877 physical=12739620
+2026/12/28 11:12:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+history4=3 depth=2 bases=1
+cohort=exe/4673/3/118 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/4673/3/118 previewB=0 striped=false
+decode=exe/4673/3/118 records=5979 copies=0 avoidedB=0
+chunkHits=2617 misses=338 admits=69 evictions=0 keptB=4415672 budgetB=33554432
+records=336 storedB=25881088 logicalB=25881088 recordReadNS=17069071 recordDecodeNS=57602853 winReads=0 winB=0
+gcRuns=1 gcPauseUS=125
+periods=19 throttled=5 throttledUS=72948
+paced=long-hist4 periodUS=40000 scheduled=50 completed=50 outstanding=0 p50=31163 p95=73959 p99=99344 max=99344
+side=long-hist4 n=50 rps=25.4 p50=22162 p95=60818 p99=95603 max=95603
+paced=tiny periodUS=40000 scheduled=49 completed=49 outstanding=0 p50=33287 p95=77701 p99=90469 max=90469
+side=tiny n=49 rps=24.9 p50=20931 p95=60640 p99=72041 max=72041
+case=exe/4673/3/118 MBs=287.3 wallMS=1965.33 cpuUSop=32425.1 first50=20146 first95=42651 p50=43787 p95=87751 p99=120885 heapBop=1003566 allocOp=750 rssKiB=207212 packBop=1732469 preads=3.02 syscr=11107 syscw=6677 diskR=0 diskW=0 scrub=0
+cohort=exe/0/7/71 shares=277 logical=311913590 capacities=626439724 groups=150 charged=176685056 refused=0
+control=exe/0/7/71 previewB=0 striped=false
+decode=exe/0/7/71 records=6958 copies=0 avoidedB=0
+chunkHits=2079 misses=107 admits=2 evictions=0 keptB=4459935 budgetB=33554432
+records=107 storedB=11737742 logicalB=11737742 recordReadNS=22357054 recordDecodeNS=13899685 winReads=0 winB=0
+gcRuns=1 gcPauseUS=248
+periods=15 throttled=3 throttledUS=4483
+paced=long-hist4 periodUS=40000 scheduled=39 completed=37 outstanding=2 p50=121611 p95=183278 p99=192093 max=192093
+side=long-hist4 n=37 rps=24.2 p50=32168 p95=100496 p99=129131 max=129131
+paced=tiny periodUS=40000 scheduled=38 completed=38 outstanding=0 p50=59684 p95=129581 p99=130666 max=130666
+side=tiny n=38 rps=24.9 p50=34927 p95=66733 p99=93021 max=93021
+case=exe/0/7/71 MBs=428.8 wallMS=1527.87 cpuUSop=42799.9 first50=35078 first95=77312 p50=136989 p95=188935 p99=212961 heapBop=775256 allocOp=841 rssKiB=215452 packBop=2999277 preads=4.70 syscr=11767 syscw=7455 diskR=0 diskW=0 scrub=0
+PASS
+process utime=11.397568 stime=2.329898 maxrss=215708 minflt=82664 majflt=1 inblock=1432 oublock=110784 nvcsw=13731 nivcsw=3991
+guestCPUs=3 endCPUs=3 ticks=2509 stealTicks=439
+probe=after zlib=1.3.2 MiB=96 cpuMS=190.406 wallMS=190.902
