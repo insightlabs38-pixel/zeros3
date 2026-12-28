@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159271,7 +159271,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "99eb2c5a67975fc2513d660a957f0d65091071a48d7187201f2c81a6ed3d07e1"
++const rgProducerSource = "03c5d6c73ced26d5c488022c3f5050cd406b0e215f4b1e30ff67786f8f1d04a6"
+ 
+ // END rgProducerSource
+ 
+@@ -285283,6 +285283,7 @@
+ 
+ // RecoveryPlan is the plan's file.
+ type RecoveryPlan struct {
++	SourceCut  string           `json:"source_cut,omitempty"` // offline writer exclusion; external source coverage is read later
+ 	Format     string           `json:"format"`
+ 	Version    int              `json:"version"`
+ 	Store      string           `json:"store_id"`
+@@ -285580,6 +285581,9 @@
+ 	if p.Format != recoveryFormat || p.Version != recoveryVersion {
+ 		return nil, recErr("%s is not a recovery plan of version %d", name, recoveryVersion)
+ 	}
++	if p.SourceCut != "" && p.SourceCut != "exclusive-writer-lease" {
++		return nil, recErr("%s has an unknown source cut declaration", name)
++	}
+ 	want := p.Sum
+ 	if _, err := p.seal(); err != nil {
+ 		return nil, err
+@@ -285712,11 +285716,55 @@
+ 
+ // makeRecoveryPlan reads the store at dir (also while it is served) and the sources given.
+ func makeRecoveryPlan(dir string, archives, domains []string) (*RecoveryPlan, error) {
++	return makeRecoveryPlanCut(dir, archives, domains, false)
++}
++
++// The exact offline mode excludes cooperative native writers but opens the
++// source read-only, not as an owner that can repair or seal its segments.
++// A serving store keeps its usual advisory plan mode; exact offline capture
++// is explicit because holding the writer lease delays a concurrent startup.
++func makeRecoveryPlanCut(dir string, archives, domains []string, exact bool) (*RecoveryPlan, error) {
++	var w *storeLock
++	if exact {
++		// An existing store's writer lock directory must already exist. Do not
++		// create it merely to take an exclusive read-only plan.
++		f, e := os.Open(filepath.Join(dir, writerLockDir))
++		if e != nil {
++			return nil, e
++		}
++		for {
++			e = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
++			if e != syscall.EINTR {
++				break
++			}
++		}
++		if e != nil {
++			f.Close()
++			return nil, recErr("exact recovery plan requires the source's offline writer lease: %v", e)
++		}
++		w = &storeLock{f: f}
++		defer func() {
++			if w != nil {
++				w.release()
++			}
++		}()
++		fireTestHook("recovery-plan-exclusive")
++	}
+ 	s, err := OpenStoreShared(dir)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	p, err := s.recoveryState()
++	if err == nil && exact {
++		s.owners.idx.RLock()
++		bad := len(s.owners.bad)
++		s.owners.idx.RUnlock()
++		if bad != 0 {
++			err = recErr("exact plan cannot read %d owner records", bad)
++		} else {
++			p.SourceCut = "exclusive-writer-lease"
++		}
++	}
+ 	if err == nil && p.Settings.Protection != nil && len(p.Settings.Protection.Classes) > 0 {
+ 		// The store's own protection of each root with a class, from DF232's receipt: what is at risk before a copy is needed.
+ 		if rc, rerr := s.protectCommitments(context.Background(), false); rerr != nil {
+@@ -285739,6 +285787,10 @@
+ 	if cerr := s.Close(); err == nil {
+ 		err = cerr
+ 	}
++	if w != nil {
++		w.release()
++		w = nil
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -286146,7 +286198,7 @@
+ 
+ const recoveryUsage = `usage: zeros3 recovery COMMAND [flags]
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+-  plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
++  plan -store DIR [-atomic] [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+@@ -286171,16 +286223,20 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
++	exact := f.Bool("atomic", false, "require a read-only exclusive offline source writer lease for the plan")
+ 	var domains, protect stringsFlag
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++	if *exact && args[0] != "plan" {
++		usage()
++	}
+ 	switch args[0] {
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+ 			usage()
+ 		}
+-		p, err := makeRecoveryPlan(*dir, f.Args(), domains)
++		p, err := makeRecoveryPlanCut(*dir, f.Args(), domains, *exact)
+ 		fail(err)
+ 		b, err := p.seal()
+ 		fail(err)
