@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342313,9 +342313,30 @@
+ // This is not a Parquet encoder or default structured storage admission.
+ // It never treats a selected vector as proof of all unselected vector bodies.
+ func (s *Store) FileTreeReadParquetALPVector(ctx context.Context, tree string, generation uint64, path string, group, column, page, vector int, l ParquetALPVectorLimits) (ParquetALPVectorInfo, error) {
+-	var out ParquetALPVectorInfo
+-	fail := func(e error) (ParquetALPVectorInfo, error) { return ParquetALPVectorInfo{}, e }
+-	if group < 0 || column < 0 || page < 0 || vector < 0 || l.MaxFooter <= 0 || l.MaxWireRead <= 0 || l.MaxPageBytes <= 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxChunks <= 0 || l.MaxPages <= 0 || l.MaxHeader <= 0 || l.MaxPageValues <= 0 || l.MaxPageValues > repPQMaxPageValues || l.MaxDecodedBytes < 0 {
++	batch, e := s.FileTreeReadParquetALPVectors(ctx, tree, generation, path, group, column, page, []int{vector}, l)
++	if e != nil {
++		return ParquetALPVectorInfo{}, e
++	}
++	v := batch.Vectors[0]
++	v.WireRead = batch.WireRead
++	return v, nil
++}
++
++// ParquetALPVectorBatchInfo holds selected vectors in caller order. WireRead
++// counts shared metadata and definitions once, plus exact selected vector
++// body requests. Individual vector WireRead is zero in a batch.
++type ParquetALPVectorBatchInfo struct {
++	Vectors  []ParquetALPVectorInfo
++	WireRead int64
++}
++
++// FileTreeReadParquetALPVectors reads distinct nonnull vector ordinals from
++// one pinned flat ALP page, preserving caller order. Shared metadata,
++// level mapping, offset validation and optional CRC are performed once.
++func (s *Store) FileTreeReadParquetALPVectors(ctx context.Context, tree string, generation uint64, path string, group, column, page int, vectors []int, l ParquetALPVectorLimits) (ParquetALPVectorBatchInfo, error) {
++	var out ParquetALPVectorBatchInfo
++	fail := func(e error) (ParquetALPVectorBatchInfo, error) { return ParquetALPVectorBatchInfo{}, e }
++	if group < 0 || column < 0 || page < 0 || len(vectors) == 0 || l.MaxFooter <= 0 || l.MaxWireRead <= 0 || l.MaxPageBytes <= 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxChunks <= 0 || l.MaxPages <= 0 || l.MaxHeader <= 0 || l.MaxPageValues <= 0 || l.MaxPageValues > repPQMaxPageValues || l.MaxDecodedBytes < 0 {
+ 		return fail(fmt.Errorf("invalid ALP selection/budget"))
+ 	}
+ 	r, e := s.FileTreeOpenReader(tree, generation)
+@@ -342441,50 +342462,70 @@
+ 	if nonnull > 0 {
+ 		count = (nonnull-1)/vs + 1
+ 	}
+-	if vector >= count || count > int((end-at-7)/4) {
++	if len(vectors) > count || count > int((end-at-7)/4) {
+ 		return fail(fmt.Errorf("ALP vector/table extent"))
+ 	}
+ 	tab, e := read(at+7, count*4)
+ 	if e != nil {
+ 		return fail(e)
+ 	}
+-	var begin, stop int64
++
++	slots := make(map[int]int, len(vectors))
++	total := 0
++	for j, vector := range vectors {
++		if vector < 0 || vector >= count {
++			return fail(fmt.Errorf("ALP vector ordinal"))
++		}
++		if _, ok := slots[vector]; ok {
++			return fail(fmt.Errorf("duplicate ALP vector"))
++		}
++		slots[vector] = j
++		n := min(vs, nonnull-vector*vs)
++		if n > (l.MaxDecodedBytes-total)/width {
++			return fail(fmt.Errorf("ALP batch decoded budget"))
++		}
++		total += n * width
++	}
++	stops := make([]int64, count+1)
+ 	prev := int64(-1)
+ 	for i := 0; i < count; i++ {
+ 		v := int64(binary.LittleEndian.Uint32(tab[4*i:]))
+ 		if i == 0 && v != int64(count)*4 || v <= prev || v >= end-at-7 {
+ 			return fail(fmt.Errorf("ALP vector offsets"))
+ 		}
+-		if i == vector {
+-			begin = at + 7 + v
+-		}
+-		if i == vector+1 {
+-			stop = at + 7 + v
+-		}
++		stops[i] = at + 7 + v
+ 		prev = v
+ 	}
+-	if vector+1 == count {
+-		stop = end
+-	}
+-	n := min(vs, nonnull-vector*vs)
+-	// A vector cannot exceed its exact maximal bytes for n fixed-width
+-	// integer deltas plus n exception indices and original values.
+-	if stop <= begin || stop-begin > int64(5+width+n*(2*width+2)) {
+-		return fail(fmt.Errorf("ALP vector physical extent"))
+-	}
+-	raw, e := read(begin, int(stop-begin))
+-	if e != nil {
+-		return fail(e)
+-	}
+-	v, e := pqALPDecodeVector(raw, width, n, l.MaxDecodedBytes)
+-	if e != nil {
+-		return fail(e)
+-	}
+-	ix := make([]int64, 0, n)
+-	first := vector * vs
++	stops[count] = end
++	out.Vectors = make([]ParquetALPVectorInfo, len(vectors))
++	root, footer := r.root.Commitment(), sha256.Sum256(p.Raw)
++	// Walk physical order even if caller requested a reverse or scattered list.
++	for ordinal := 0; ordinal < count; ordinal++ {
++		j, yes := slots[ordinal]
++		if !yes {
++			continue
++		}
++		n := min(vs, nonnull-ordinal*vs)
++		begin, stop := stops[ordinal], stops[ordinal+1]
++		if stop <= begin || stop-begin > int64(5+width+n*(2*width+2)) {
++			return fail(fmt.Errorf("ALP vector physical extent"))
++		}
++		raw, e := read(begin, int(stop-begin))
++		if e != nil {
++			return fail(e)
++		}
++		v, e := pqALPDecodeVector(raw, width, n, n*width)
++		if e != nil {
++			return fail(e)
++		}
++		out.Vectors[j] = ParquetALPVectorInfo{Tree: r.root.Tree, Path: path, Generation: r.root.Gen, Root: root, FooterSHA: footer, Group: group, Column: column, Page: page, Vector: ordinal, Width: width, RowIndices: make([]int64, 0, n), Values: v, VectorOffset: begin, VectorBytes: stop - begin, PageValues: nr, PageNonNull: nonnull, PageCRCVerified: pg.HasCRC}
++	}
+ 	if spec.MaxDef == 0 {
+-		for j := 0; j < n; j++ {
+-			ix = append(ix, rowBase+int64(first+j))
++		for j, vector := range vectors {
++			first := vector * vs
++			for k := 0; k < len(out.Vectors[j].Values)/width; k++ {
++				out.Vectors[j].RowIndices = append(out.Vectors[j].RowIndices, rowBase+int64(first+k))
++			}
+ 		}
+ 	} else {
+ 		rank := 0
+@@ -342492,18 +342533,20 @@
+ 			if d == 0 {
+ 				continue
+ 			}
+-			if rank >= first && rank-first < n {
+-				ix = append(ix, rowBase+int64(j))
++			if slot, ok := slots[rank/vs]; ok {
++				out.Vectors[slot].RowIndices = append(out.Vectors[slot].RowIndices, rowBase+int64(j))
+ 			}
+ 			rank++
+ 		}
+ 	}
+-	if len(ix) != n {
+-		return fail(fmt.Errorf("ALP row mapping"))
++	for _, v := range out.Vectors {
++		if len(v.RowIndices) != len(v.Values)/width {
++			return fail(fmt.Errorf("ALP batch row mapping"))
++		}
+ 	}
+ 	if e = ctx.Err(); e != nil {
+ 		return fail(e)
+ 	}
+-	out = ParquetALPVectorInfo{Tree: r.root.Tree, Path: path, Generation: r.root.Gen, Root: r.root.Commitment(), FooterSHA: sha256.Sum256(p.Raw), Group: group, Column: column, Page: page, Vector: vector, Width: width, RowIndices: ix, Values: v, VectorOffset: begin, VectorBytes: stop - begin, WireRead: l.MaxWireRead - rd.left, PageValues: nr, PageNonNull: nonnull, PageCRCVerified: pg.HasCRC}
++	out.WireRead = l.MaxWireRead - rd.left
+ 	return out, nil
+ }

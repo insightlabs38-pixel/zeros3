@@ -1,0 +1,1 @@
+Actual Arrow native GEOMETRY multipart/collection source3141; independent OGR3142 per-value complete XYZM bounds/root types and actual Arrow row/null/WKB sequence. Four native Parquet rowgroups, exact canonical value/level sequence and independently aggregated OGR envelopes compared against actual declared metadata. No native engine change.
