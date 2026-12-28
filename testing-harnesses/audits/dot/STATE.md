@@ -5476,3 +5476,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 00:18 UTC: b92a6e63 verified9 paths2524 repair geometry reference, count559. Native2525 all0 finale8847397 #560 pending verified publication. 2530 vanished-column native source/driver74136 and2531 file-tree path scope reference/driver99926 queued exact DF235. Native2527 building, later serialized. No cumulative.
 
 2026-12-28 00:22 UTC: 7df167f0 verified26 paths #560 offline exact plan and2530/2531 source, count560. Native2527 all0 final6f513d37 #561 pending publication. Standalone2532 actual BloscLZ producer457 streams first pass exact; more evidence pending. Serialized native queue continues. No cumulative.
+
+2026-12-28 00:26 UTC: 9c03c66a verified17 paths #561 class capacity closed form. Standalone2532 actual BloscLZ producer457 exact, 100 external writer frames exact; native2533/driver95438 queued single #455 base9552e99c five actual Zarr weather and previous controls. No default claim until exact qualification. No cumulative.

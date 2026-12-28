@@ -1,0 +1,9 @@
+=== RUN   TestActualProducer2532
+    decoder_test.go:48: actual external streams=457 compressed=7071232 plain=22272512 families=map[far-copy:80 go-source:121 repeated-go:87 sparse-motion:126 weather-wave:43]
+--- PASS: TestActualProducer2532 (0.05s)
+=== RUN   TestIndependentEncoder2532
+    encode_test.go:80: plain/producer/new by family=map[far-copy:[4168192 2333662 2130030] go-source:[5439488 3059949 2632187] repeated-go:[4792320 510853 416627] sparse-motion:[5898240 435381 434973] weather-wave:[1974272 731387 846968]]
+--- PASS: TestIndependentEncoder2532 (0.17s)
+PASS
+ok  	command-line-arguments	0.220s
+independent legacy NumCodecs consumer 0.18.0 verified 100 actual encoded frames
