@@ -1,0 +1,13 @@
+=== RUN   TestBacklogIncumbentParquetGeoMetadata3265
+    regression_test.go:124: incumbent actual split-v1.1.0.parquet selection=[] bytes=7209 SHA=c27496a562f5b985deffa0b30240f118325d820d23a0e8df261a26a158115820
+    regression_test.go:124: incumbent actual split-v1.1.0.parquet selection=[0] bytes=11455 SHA=e14537d5aa7230ee1856e0869efab755cb76fb15cbea391cce27a197562a130a
+    regression_test.go:124: incumbent actual split-v1.1.0.parquet selection=[1] bytes=13772 SHA=a6e1990c2ef9a8bb261ba0d2f7b0ff7b12518526803f0c66585e6e9bac403ec4
+    regression_test.go:124: incumbent actual split-v1.1.0.parquet selection=[1 2] bytes=18413 SHA=62f26440e2477ed1b6e157e35541ee37a74c802d6afd9235858b38eddd3ce992
+    regression_test.go:124: incumbent actual split-v1.1.0.parquet selection=[0 1 2 3 4] bytes=43736 SHA=c4c76d2ee89437c4974a10ac966c7ae9e935c66a87ca5379a6a168715872a77a
+    regression_test.go:124: incumbent actual split-v2.0.0.parquet selection=[] bytes=8833 SHA=fd8803ca8a3caf3dabefc37322f5792fe4ab78f688e2f37bb1d0d773a541952d
+    regression_test.go:124: incumbent actual split-v2.0.0.parquet selection=[0] bytes=10537 SHA=97650db452c82f53885a6f8a30998f543942f9eb4d5d0861f7053a557fc3fb14
+    regression_test.go:124: incumbent actual split-v2.0.0.parquet selection=[1] bytes=11057 SHA=08a9746443a1714c64269cacf59dcb0ff769a8cde9b14d44204f9bfe7a803f26
+    regression_test.go:124: incumbent actual split-v2.0.0.parquet selection=[1 2] bytes=12874 SHA=589a567b09ebd26bc25ca74292361d657cea56b4f6740e841eeb81c25412ac32
+    regression_test.go:124: incumbent actual split-v2.0.0.parquet selection=[0 1 2 3 4] bytes=33682 SHA=69af2877d52847feace993a58e783368323958f6e3d0981600ba84335cb17c7f
+--- PASS: TestBacklogIncumbentParquetGeoMetadata3265 (0.01s)
+PASS

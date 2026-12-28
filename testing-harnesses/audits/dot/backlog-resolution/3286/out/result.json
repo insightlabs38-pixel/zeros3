@@ -1,0 +1,68 @@
+[
+  {
+    "mode": "two",
+    "filters": 58,
+    "block_reads_before": 114,
+    "adjacent_reads_after": 114,
+    "bitset_wire_bytes_unchanged": 3648,
+    "files": {
+      "data_index_bloom_encoding_stats.parquet": {
+        "filters": 1,
+        "unique_blocks": 2,
+        "adjacent_runs": 2,
+        "wire_bytes": 64
+      },
+      "data_index_bloom_encoding_with_length.parquet": {
+        "filters": 1,
+        "unique_blocks": 2,
+        "adjacent_runs": 2,
+        "wire_bytes": 64
+      },
+      "airport-zstd.parquet": {
+        "filters": 28,
+        "unique_blocks": 55,
+        "adjacent_runs": 55,
+        "wire_bytes": 1760
+      },
+      "airport-gzip.parquet": {
+        "filters": 28,
+        "unique_blocks": 55,
+        "adjacent_runs": 55,
+        "wire_bytes": 1760
+      }
+    }
+  },
+  {
+    "mode": "full",
+    "filters": 58,
+    "block_reads_before": 2816,
+    "adjacent_reads_after": 58,
+    "bitset_wire_bytes_unchanged": 90112,
+    "files": {
+      "data_index_bloom_encoding_stats.parquet": {
+        "filters": 1,
+        "unique_blocks": 32,
+        "adjacent_runs": 1,
+        "wire_bytes": 1024
+      },
+      "data_index_bloom_encoding_with_length.parquet": {
+        "filters": 1,
+        "unique_blocks": 64,
+        "adjacent_runs": 1,
+        "wire_bytes": 2048
+      },
+      "airport-zstd.parquet": {
+        "filters": 28,
+        "unique_blocks": 1360,
+        "adjacent_runs": 28,
+        "wire_bytes": 43520
+      },
+      "airport-gzip.parquet": {
+        "filters": 28,
+        "unique_blocks": 1360,
+        "adjacent_runs": 28,
+        "wire_bytes": 43520
+      }
+    }
+  }
+]
