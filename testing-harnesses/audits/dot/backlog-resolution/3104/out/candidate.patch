@@ -1,0 +1,216 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7ae2b1b6ff973590d105b7e1de47a7a57defc93af31fe47a45bbb1d2eed36b48"
++const rgProducerSource = "2b03379fa7a1a9dd5ad272fa1704c0efad866c40191bff83428b0902ca3e7e85"
+ 
+ // END rgProducerSource
+ 
+@@ -342625,3 +342625,204 @@
+ 	v.closed = true
+ 	return v.reader.Close()
+ }
++
++// TIFFGeoKeyInfo retains the declared typed value and its source index.
++// The numeric code is not a resolved coordinate reference system.
++type TIFFGeoKeyInfo struct {
++	ID, Location, Count, Offset uint16
++	Shorts                      []uint16
++	Doubles                     []float64
++	ASCII                       string
++}
++type TIFFGeoReferenceInfo struct {
++	Present, HasAffine                  bool
++	Version                             [3]uint16
++	ModelType, RasterType, DeclaredEPSG uint16
++	Keys                                []TIFFGeoKeyInfo
++	Scale, Tiepoints, Matrix            []float64
++	// RawAffine maps the producer's raster coordinates to model X/Y.
++	// CornerAffine additionally shifts an explicit PixelIsPoint origin by half
++	// each basis vector, matching the usual GDAL pixel-corner convention.
++	RawAffine, CornerAffine [6]float64
++	WireBytes               int64
++}
++
++// ReadGeoReference reads declared GeoTIFF metadata from one exact pinned IFD.
++// It does not infer metadata in another IFD or perform CRS reprojection.
++func (v *TIFFPhysicalView) ReadGeoReference(ifd int, maxWire, maxKeys, maxValues int64) (TIFFGeoReferenceInfo, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	var out TIFFGeoReferenceInfo
++	if v.closed || ifd < 0 || ifd >= len(v.info.Directories) || maxWire < 0 || maxKeys < 0 || maxValues < 0 {
++		return out, fmt.Errorf("TIFF GeoReference index/budget")
++	}
++	tags := v.info.Directories[ifd].Tags
++	var order binary.ByteOrder = binary.LittleEndian
++	if v.info.Endian == "MM" {
++		order = binary.BigEndian
++	}
++	raw := func(id, typ uint16) ([]byte, error) {
++		for _, t := range tags {
++			if t.ID != id {
++				continue
++			}
++			if t.Type != typ || t.Bytes < 0 || t.Count > uint64(maxValues) || t.Bytes > maxWire || t.Bytes > int64(int(^uint(0)>>1)) {
++				return nil, fmt.Errorf("TIFF GeoReference type/extent/budget")
++			}
++			out.Present = true
++			maxWire -= t.Bytes
++			out.WireBytes += t.Bytes
++			maxValues -= int64(t.Count)
++			b := make([]byte, int(t.Bytes))
++			if e := tiffPhysicalReadExact(v.file, b, t.Offset); e != nil {
++				return nil, e
++			}
++			return b, nil
++		}
++		return nil, nil
++	}
++	doubles := func(id uint16) ([]float64, error) {
++		b, e := raw(id, 12)
++		if e != nil || b == nil {
++			return nil, e
++		}
++		if len(b)%8 != 0 {
++			return nil, fmt.Errorf("TIFF GeoReference double extent")
++		}
++		x := make([]float64, len(b)/8)
++		for i := range x {
++			x[i] = math.Float64frombits(order.Uint64(b[i*8:]))
++			if math.IsNaN(x[i]) || math.IsInf(x[i], 0) {
++				return nil, fmt.Errorf("TIFF GeoReference nonfinite value")
++			}
++		}
++		return x, nil
++	}
++	fail := func(e error) (TIFFGeoReferenceInfo, error) { return TIFFGeoReferenceInfo{}, e }
++	b, e := raw(34735, 3)
++	if e != nil {
++		return fail(e)
++	}
++	p, e := doubles(34736)
++	if e != nil {
++		return fail(e)
++	}
++	ascii, e := raw(34737, 2)
++	if e != nil {
++		return fail(e)
++	}
++	out.Scale, e = doubles(33550)
++	if e != nil {
++		return fail(e)
++	}
++	out.Tiepoints, e = doubles(33922)
++	if e != nil {
++		return fail(e)
++	}
++	out.Matrix, e = doubles(34264)
++	if e != nil {
++		return fail(e)
++	}
++	if out.Scale != nil && len(out.Scale) != 3 || out.Tiepoints != nil && (len(out.Tiepoints) == 0 || len(out.Tiepoints)%6 != 0) || out.Matrix != nil && (len(out.Matrix) != 16 || out.Scale != nil) {
++		return fail(fmt.Errorf("TIFF GeoReference transform shape"))
++	}
++	if b == nil {
++		return out, nil
++	}
++	if len(b) < 8 || len(b)%2 != 0 {
++		return fail(fmt.Errorf("TIFF GeoKey directory extent"))
++	}
++	k := make([]uint16, len(b)/2)
++	for i := range k {
++		k[i] = order.Uint16(b[2*i:])
++	}
++	copy(out.Version[:], k[:3])
++	if k[0] != 1 || k[1] != 1 || k[2] > 1 || int(k[3]) > (len(k)-4)/4 || int64(k[3]) > maxKeys {
++		return fail(fmt.Errorf("TIFF GeoKey version/count"))
++	}
++	seen := map[uint16]bool{}
++	for i := 0; i < int(k[3]); i++ {
++		q := k[4+4*i:]
++		x := TIFFGeoKeyInfo{ID: q[0], Location: q[1], Count: q[2], Offset: q[3]}
++		n, at := int(x.Count), int(x.Offset)
++		if seen[x.ID] || n == 0 || int64(n) > maxValues {
++			return fail(fmt.Errorf("TIFF GeoKey identity/value budget"))
++		}
++		seen[x.ID] = true
++		maxValues -= int64(n)
++		switch x.Location {
++		case 0:
++			if n != 1 {
++				return fail(fmt.Errorf("TIFF inline GeoKey count"))
++			}
++			x.Shorts = []uint16{x.Offset}
++		case 34735:
++			if at < 4+4*int(k[3]) || at > len(k) || n > len(k)-at {
++				return fail(fmt.Errorf("TIFF short GeoKey extent"))
++			}
++			x.Shorts = slices.Clone(k[at : at+n])
++		case 34736:
++			if at > len(p) || n > len(p)-at {
++				return fail(fmt.Errorf("TIFF double GeoKey extent"))
++			}
++			x.Doubles = slices.Clone(p[at : at+n])
++		case 34737:
++			if at > len(ascii) || n > len(ascii)-at {
++				return fail(fmt.Errorf("TIFF ASCII GeoKey extent"))
++			}
++			x.ASCII = string(ascii[at : at+n])
++		default:
++			return fail(fmt.Errorf("unsupported TIFF GeoKey value location"))
++		}
++		out.Keys = append(out.Keys, x)
++	}
++	scalar := func(id uint16) uint16 {
++		for _, x := range out.Keys {
++			if x.ID == id && len(x.Shorts) == 1 {
++				return x.Shorts[0]
++			}
++		}
++		return 0
++	}
++	out.ModelType = scalar(1024)
++	out.RasterType = scalar(1025)
++	if out.ModelType == 1 {
++		out.DeclaredEPSG = scalar(3072)
++	} else if out.ModelType == 2 {
++		out.DeclaredEPSG = scalar(2048)
++	}
++	if out.DeclaredEPSG >= 32767 {
++		out.DeclaredEPSG = 0
++	}
++	if (out.ModelType != 1 && out.ModelType != 2) || (out.RasterType != 1 && out.RasterType != 2) {
++		return out, nil
++	}
++	if len(out.Matrix) == 16 && len(out.Tiepoints) == 0 {
++		m := out.Matrix
++		if m[2] == 0 && m[6] == 0 && m[12] == 0 && m[13] == 0 && m[14] == 0 && m[15] == 1 {
++			out.RawAffine = [6]float64{m[3], m[0], m[1], m[7], m[4], m[5]}
++			out.HasAffine = true
++		}
++	} else if len(out.Scale) == 3 && len(out.Tiepoints) == 6 && len(out.Matrix) == 0 {
++		q, s := out.Tiepoints, out.Scale
++		if s[0] != 0 && s[1] != 0 {
++			out.RawAffine = [6]float64{q[3] - q[0]*s[0], s[0], 0, q[4] + q[1]*s[1], 0, -s[1]}
++			out.HasAffine = true
++		}
++	}
++	if out.HasAffine {
++		out.CornerAffine = out.RawAffine
++		if out.RasterType == 2 {
++			out.CornerAffine[0] -= (out.RawAffine[1] + out.RawAffine[2]) / 2
++			out.CornerAffine[3] -= (out.RawAffine[4] + out.RawAffine[5]) / 2
++		}
++		for _, a := range [][6]float64{out.RawAffine, out.CornerAffine} {
++			for _, x := range a {
++				if math.IsNaN(x) || math.IsInf(x, 0) {
++					return fail(fmt.Errorf("TIFF GeoReference affine overflow"))
++				}
++			}
++		}
++	}
++	return out, nil
++}
