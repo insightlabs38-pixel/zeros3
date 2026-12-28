@@ -1,0 +1,1 @@
+Controlled actual-data ALP/PLAIN Parquet producer sibling3188 with explicit standard signed i32 PageHeader CRC32 of exact serialized compressed page payload. Real fastparquet Thrift framing, same source rows/nulls and variable rowgroup/page/vector geometry. Intended native selective and batch vector CRC/multiple-page qualification, not external ALP encoder or default claim.

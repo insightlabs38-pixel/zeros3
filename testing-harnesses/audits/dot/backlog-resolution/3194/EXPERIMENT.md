@@ -1,0 +1,1 @@
+Independent actual CRC-bearing controlled Parquet3193 verification, exact payload CRC32 and page geometry, independently decoded levels and ALP values, selected per-vector float bits and rowgroup row-index SHA across multiple pages, actual Arrow PLAIN controls. No native claim until separate qualification.

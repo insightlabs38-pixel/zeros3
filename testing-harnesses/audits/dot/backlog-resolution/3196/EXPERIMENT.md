@@ -1,0 +1,1 @@
+Controlled CRC-bearing ALP producer deterministic fresh output path replay, exact complete manifest/three file SHA and physical page geometry, same public source pins3175. Native qualification3195 independent; no new acceptance.
