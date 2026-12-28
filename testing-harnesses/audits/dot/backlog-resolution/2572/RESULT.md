@@ -1,0 +1,1 @@
+Expanded actual external source dtype/rank/large raw NetCDF holdout: 26 v2/v3 format/source stages,104 exact selected queries, every ordinary numerical dtype and rank1/rank8, raw/gzip/Zstd physical body unchanged. No native physical reference or storage savings claim. Combined with2571 actual 56 mappings,364 exact queries and four trimmed controls.

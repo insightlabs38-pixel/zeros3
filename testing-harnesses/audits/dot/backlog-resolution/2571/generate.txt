@@ -1,0 +1,31 @@
+raw 0 v 2 full padded True files 60 body bytes 265200 queries 10 error 
+raw 0 v 3 full padded True files 60 body bytes 265200 queries 10 error 
+raw 1 v 2 full padded True files 60 body bytes 265200 queries 10 error 
+raw 1 v 3 full padded True files 60 body bytes 265200 queries 10 error 
+gzip 0 v 2 full padded True files 60 body bytes 135564 queries 10 error 
+gzip 0 v 3 full padded True files 60 body bytes 135564 queries 10 error 
+gzip 1 v 2 full padded True files 60 body bytes 135547 queries 10 error 
+gzip 1 v 3 full padded True files 60 body bytes 135547 queries 10 error 
+zlib 0 v 2 full padded True files 60 body bytes 134844 queries 10 error 
+zlib 1 v 2 full padded True files 60 body bytes 134827 queries 10 error 
+bzip2 0 v 2 full padded True files 60 body bytes 106294 queries 10 error 
+bzip2 1 v 2 full padded True files 60 body bytes 106292 queries 10 error 
+xz 0 v 2 full padded True files 60 body bytes 125176 queries 10 error 
+xz 1 v 2 full padded True files 60 body bytes 125164 queries 10 error 
+zstd 0 v 2 full padded True files 60 body bytes 136420 queries 10 error 
+zstd 0 v 3 full padded True files 60 body bytes 136420 queries 10 error 
+zstd 1 v 2 full padded True files 60 body bytes 136411 queries 10 error 
+zstd 1 v 3 full padded True files 60 body bytes 136411 queries 10 error 
+blosc 0 v 2 full padded True files 60 body bytes 156886 queries 10 error 
+blosc 1 v 2 full padded True files 60 body bytes 156886 queries 10 error 
+sparse-zstd 0 v 2 full padded True files 2 body bytes 608 queries 10 error 
+sparse-zstd 0 v 3 full padded True files 2 body bytes 608 queries 10 error 
+sparse-zstd 1 v 2 full padded True files 3 body bytes 623 queries 10 error 
+sparse-zstd 1 v 3 full padded True files 3 body bytes 623 queries 10 error 
+sift-edge 0 v 2 full padded True files 25 body bytes 176346 queries 10 error 
+sift-edge 1 v 2 full padded True files 25 body bytes 176336 queries 10 error 
+raw-trimmed 0 v 2 full padded False files 60 body bytes 260920 queries 0 error ValueError: cannot reshape array of size 70 into shape (17,10,13)
+raw-trimmed 0 v 3 full padded False files 60 body bytes 260920 queries 0 error ValueError: cannot reshape array of size 70 into shape (13,10,17)
+gzip-trimmed 0 v 2 full padded False files 60 body bytes 135519 queries 0 error ValueError: cannot reshape array of size 70 into shape (17,10,13)
+gzip-trimmed 0 v 3 full padded False files 60 body bytes 135519 queries 0 error ValueError: cannot reshape array of size 70 into shape (13,10,17)
+stages 30 exact queries 260

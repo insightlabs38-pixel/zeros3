@@ -1,0 +1,129 @@
+=== RUN   TestBacklogNativeN5RawSpan2567
+=== RUN   TestBacklogNativeN5RawSpan2567/int16
+    regression_test.go:140: actual int16 stage=0 full selected=8192 source=12461 files=9 holes=0
+    regression_test.go:151: actual raw int16 full selected=8192 full=12368 span=11488 reads=16
+    regression_test.go:140: actual int16 stage=0 point selected=2 source=1639 files=2 holes=0
+    regression_test.go:151: actual raw int16 point selected=2 full=1546 span=18 reads=2
+    regression_test.go:151: actual raw int16 edge selected=54 full=1546 span=238 reads=2
+    regression_test.go:151: actual raw int16 step selected=396 full=12368 span=10176 reads=16
+    regression_test.go:162: actual int16 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/int32
+    regression_test.go:140: actual int32 stage=0 full selected=16384 source=24701 files=9 holes=0
+    regression_test.go:151: actual raw int32 full selected=16384 full=24608 span=22848 reads=16
+    regression_test.go:140: actual int32 stage=0 point selected=4 source=3169 files=2 holes=0
+    regression_test.go:151: actual raw int32 point selected=4 full=3076 span=20 reads=2
+    regression_test.go:151: actual raw int32 edge selected=108 full=3076 span=460 reads=2
+    regression_test.go:151: actual raw int32 step selected=792 full=24608 span=20224 reads=16
+    regression_test.go:162: actual int32 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/int64
+    regression_test.go:140: actual int64 stage=0 full selected=32768 source=49181 files=9 holes=0
+    regression_test.go:151: actual raw int64 full selected=32768 full=49088 span=45568 reads=16
+    regression_test.go:140: actual int64 stage=0 point selected=8 source=6229 files=2 holes=0
+    regression_test.go:151: actual raw int64 point selected=8 full=6136 span=24 reads=2
+    regression_test.go:151: actual raw int64 edge selected=216 full=6136 span=904 reads=2
+    regression_test.go:151: actual raw int64 step selected=1584 full=49088 span=40320 reads=16
+    regression_test.go:162: actual int64 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/int8
+    regression_test.go:140: actual int8 stage=0 full selected=4096 source=6340 files=9 holes=0
+    regression_test.go:151: actual raw int8 full selected=4096 full=6248 span=5808 reads=16
+    regression_test.go:140: actual int8 stage=0 point selected=1 source=873 files=2 holes=0
+    regression_test.go:151: actual raw int8 point selected=1 full=781 span=17 reads=2
+    regression_test.go:151: actual raw int8 edge selected=27 full=781 span=127 reads=2
+    regression_test.go:151: actual raw int8 step selected=198 full=6248 span=5152 reads=16
+    regression_test.go:162: actual int8 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/large-raw
+    regression_test.go:140: actual large-raw stage=0 full selected=339200 source=339329 files=3 holes=0
+    regression_test.go:151: actual raw large-raw full selected=339200 full=339232 span=339232 reads=4
+    regression_test.go:140: actual large-raw stage=0 point selected=2 source=169713 files=2 holes=0
+    regression_test.go:151: actual raw large-raw point selected=2 full=169616 span=18 reads=2
+    regression_test.go:151: actual raw large-raw edge selected=54 full=169616 span=6678 reads=2
+    regression_test.go:151: actual raw large-raw step selected=13932 full=339232 span=332826 reads=4
+    regression_test.go:162: actual large-raw stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/rank8
+    regression_test.go:140: actual rank8 stage=0 full selected=8192 source=19694 files=33 holes=0
+    regression_test.go:151: actual raw rank8 full selected=8192 full=19584 span=13184 reads=64
+    regression_test.go:140: actual rank8 stage=0 point selected=2 source=722 files=2 holes=0
+    regression_test.go:151: actual raw rank8 point selected=2 full=612 span=38 reads=2
+    regression_test.go:151: actual raw rank8 edge selected=2592 full=19584 span=7680 reads=64
+    regression_test.go:151: actual raw rank8 step selected=32 full=4896 span=880 reads=16
+    regression_test.go:162: actual rank8 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/raw
+    regression_test.go:140: actual raw stage=0 full selected=172250 source=266256 files=61 holes=0
+    regression_test.go:151: actual raw raw full selected=172250 full=266160 span=213710 reads=120
+    regression_test.go:140: actual raw stage=0 point selected=2 source=4532 files=2 holes=0
+    regression_test.go:151: actual raw raw point selected=2 full=4436 span=18 reads=2
+    regression_test.go:151: actual raw raw edge selected=54 full=8872 span=520 reads=4
+    regression_test.go:151: actual raw raw stepped selected=6336 full=266160 span=172020 reads=120
+    regression_test.go:151: actual raw raw window selected=1300 full=17744 span=5812 reads=8
+    regression_test.go:151: actual raw raw window selected=1040 full=17744 span=5964 reads=8
+    regression_test.go:151: actual raw raw window selected=1300 full=17744 span=6100 reads=8
+    regression_test.go:151: actual raw raw window selected=130 full=4436 span=178 reads=2
+    regression_test.go:151: actual raw raw window selected=1300 full=8872 span=6450 reads=4
+    regression_test.go:151: actual raw raw window selected=1300 full=8872 span=6450 reads=4
+    regression_test.go:162: actual raw stage=0 queries=10
+    regression_test.go:140: actual raw stage=1 full selected=172250 source=266256 files=61 holes=0
+    regression_test.go:151: actual raw raw full selected=172250 full=266160 span=213710 reads=120
+    regression_test.go:140: actual raw stage=1 point selected=2 source=4532 files=2 holes=0
+    regression_test.go:151: actual raw raw point selected=2 full=4436 span=18 reads=2
+    regression_test.go:151: actual raw raw edge selected=54 full=8872 span=520 reads=4
+    regression_test.go:151: actual raw raw stepped selected=6336 full=266160 span=172020 reads=120
+    regression_test.go:151: actual raw raw window selected=1300 full=17744 span=5812 reads=8
+    regression_test.go:151: actual raw raw window selected=1040 full=17744 span=5964 reads=8
+    regression_test.go:151: actual raw raw window selected=1300 full=17744 span=6100 reads=8
+    regression_test.go:151: actual raw raw window selected=130 full=4436 span=178 reads=2
+    regression_test.go:151: actual raw raw window selected=1300 full=8872 span=6450 reads=4
+    regression_test.go:151: actual raw raw window selected=1300 full=8872 span=6450 reads=4
+    regression_test.go:162: actual raw stage=1 queries=10
+=== RUN   TestBacklogNativeN5RawSpan2567/raw-trimmed
+    regression_test.go:140: actual raw-trimmed stage=0 full selected=172250 source=261976 files=61 holes=0
+    regression_test.go:151: actual raw raw-trimmed full selected=172250 full=261880 span=213686 reads=120
+    regression_test.go:151: actual raw raw-trimmed edge selected=140 full=156 span=156 reads=2
+    regression_test.go:140: actual raw-trimmed stage=0 point selected=2 source=252 files=2 holes=0
+    regression_test.go:151: actual raw raw-trimmed point selected=2 full=156 span=18 reads=2
+    regression_test.go:162: actual raw-trimmed stage=0 queries=3
+=== RUN   TestBacklogNativeN5RawSpan2567/uint16
+    regression_test.go:140: actual uint16 stage=0 full selected=8192 source=12462 files=9 holes=0
+    regression_test.go:151: actual raw uint16 full selected=8192 full=12368 span=11488 reads=16
+    regression_test.go:140: actual uint16 stage=0 point selected=2 source=1640 files=2 holes=0
+    regression_test.go:151: actual raw uint16 point selected=2 full=1546 span=18 reads=2
+    regression_test.go:151: actual raw uint16 edge selected=54 full=1546 span=238 reads=2
+    regression_test.go:151: actual raw uint16 step selected=396 full=12368 span=10176 reads=16
+    regression_test.go:162: actual uint16 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/uint32
+    regression_test.go:140: actual uint32 stage=0 full selected=16384 source=24702 files=9 holes=0
+    regression_test.go:151: actual raw uint32 full selected=16384 full=24608 span=22848 reads=16
+    regression_test.go:140: actual uint32 stage=0 point selected=4 source=3170 files=2 holes=0
+    regression_test.go:151: actual raw uint32 point selected=4 full=3076 span=20 reads=2
+    regression_test.go:151: actual raw uint32 edge selected=108 full=3076 span=460 reads=2
+    regression_test.go:151: actual raw uint32 step selected=792 full=24608 span=20224 reads=16
+    regression_test.go:162: actual uint32 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/uint64
+    regression_test.go:140: actual uint64 stage=0 full selected=32768 source=49182 files=9 holes=0
+    regression_test.go:151: actual raw uint64 full selected=32768 full=49088 span=45568 reads=16
+    regression_test.go:140: actual uint64 stage=0 point selected=8 source=6230 files=2 holes=0
+    regression_test.go:151: actual raw uint64 point selected=8 full=6136 span=24 reads=2
+    regression_test.go:151: actual raw uint64 edge selected=216 full=6136 span=904 reads=2
+    regression_test.go:151: actual raw uint64 step selected=1584 full=49088 span=40320 reads=16
+    regression_test.go:162: actual uint64 stage=0 queries=4
+=== RUN   TestBacklogNativeN5RawSpan2567/uint8
+    regression_test.go:140: actual uint8 stage=0 full selected=4096 source=6341 files=9 holes=0
+    regression_test.go:151: actual raw uint8 full selected=4096 full=6248 span=5808 reads=16
+    regression_test.go:140: actual uint8 stage=0 point selected=1 source=874 files=2 holes=0
+    regression_test.go:151: actual raw uint8 point selected=1 full=781 span=17 reads=2
+    regression_test.go:151: actual raw uint8 edge selected=27 full=781 span=127 reads=2
+    regression_test.go:151: actual raw uint8 step selected=198 full=6248 span=5152 reads=16
+    regression_test.go:162: actual uint8 stage=0 queries=4
+--- PASS: TestBacklogNativeN5RawSpan2567 (0.88s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/int16 (0.04s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/int32 (0.02s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/int64 (0.03s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/int8 (0.03s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/large-raw (0.03s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/rank8 (0.02s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/raw (0.04s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/raw-trimmed (0.03s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/uint16 (0.09s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/uint32 (0.17s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/uint64 (0.24s)
+    --- PASS: TestBacklogNativeN5RawSpan2567/uint8 (0.14s)
+PASS
