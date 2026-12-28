@@ -1,0 +1,584 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "1f29301cd7c65e6d56267829d0150e700342ac5de2212bfb4bb19438abf0f87c"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,572 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// VectorPlaneSpec describes a dense, canonical finite-vector value stream.
++// This is a lossless logical-value archive, not byte-exact Parquet wire replay.
++// HighBits==0 selects the smaller physical representation per block, with a
++// normal compressed row block always available as an exact fallback.
++type VectorPlaneSpec struct {
++	Rows, Dimension, BlockRows int64
++	ElementType                string
++	HighBits                   int
++}
++type VectorPlaneLimits struct {
++	MaxRows, MaxElements, MaxRawBytes, MaxBlockBytes, MaxFrameBytes, MaxDirectoryBytes, MaxEncodedBytes int64
++}
++type VectorPlaneReceipt struct {
++	Spec                   VectorPlaneSpec
++	SourceSHA256           string
++	RawBytes, EncodedBytes int64
++	SplitBlocks, RawBlocks int64
++}
++
++const vectorPlaneHeader = 144
++const vectorPlaneEntry = 176
++
++var vectorPlaneMagic = [8]byte{'Z', 'V', 'P', 'L', 'N', '0', '1', 0}
++
++type vectorPlaneType struct {
++	name  string
++	width int
++	kind  byte
++}
++
++var vectorPlaneTypes = []vectorPlaneType{{"uint8", 1, 'u'}, {"uint16", 2, 'u'}, {"uint32", 4, 'u'}, {"uint64", 8, 'u'}, {"int8", 1, 'i'}, {"int16", 2, 'i'}, {"int32", 4, 'i'}, {"int64", 8, 'i'}, {"float16", 2, 'f'}, {"float32", 4, 'f'}, {"float64", 8, 'f'}, {"boolean", 1, 'b'}}
++
++type vectorPlaneBits struct {
++	out     []byte
++	pending byte
++	used    uint
++}
++
++func (p *vectorPlaneBits) put(v uint64, n uint) {
++	for n > 0 {
++		k := min(n, 8-p.used)
++		p.pending |= byte(v&((uint64(1)<<k)-1)) << p.used
++		p.used += k
++		v >>= k
++		n -= k
++		if p.used == 8 {
++			p.out = append(p.out, p.pending)
++			p.pending, p.used = 0, 0
++		}
++	}
++}
++func (p *vectorPlaneBits) finish() []byte {
++	if p.used != 0 {
++		p.out = append(p.out, p.pending)
++		p.pending, p.used = 0, 0
++	}
++	return p.out
++}
++
++type vectorPlaneBitRead struct {
++	buf  []byte
++	at   int
++	used uint
++}
++
++func (p *vectorPlaneBitRead) get(n uint) uint64 {
++	var v uint64
++	var pos uint
++	for n > 0 {
++		k := min(n, 8-p.used)
++		v |= (uint64(p.buf[p.at]>>p.used) & ((uint64(1) << k) - 1)) << pos
++		p.used += k
++		pos += k
++		n -= k
++		if p.used == 8 {
++			p.at++
++			p.used = 0
++		}
++	}
++	return v
++}
++func (p *vectorPlaneBitRead) canonical() bool {
++	if p.used == 0 {
++		return p.at == len(p.buf)
++	}
++	return p.at+1 == len(p.buf) && p.buf[p.at]>>p.used == 0
++}
++func vectorPlaneRaw(b []byte) uint64 {
++	switch len(b) {
++	case 1:
++		return uint64(b[0])
++	case 2:
++		return uint64(binary.LittleEndian.Uint16(b))
++	case 4:
++		return uint64(binary.LittleEndian.Uint32(b))
++	case 8:
++		return binary.LittleEndian.Uint64(b)
++	}
++	panic("invalid vector plane width")
++}
++func vectorPlanePut(b []byte, x uint64) {
++	switch len(b) {
++	case 1:
++		b[0] = byte(x)
++	case 2:
++		binary.LittleEndian.PutUint16(b, uint16(x))
++	case 4:
++		binary.LittleEndian.PutUint32(b, uint32(x))
++	case 8:
++		binary.LittleEndian.PutUint64(b, x)
++	default:
++		panic("invalid vector plane width")
++	}
++}
++func (t vectorPlaneType) finite(v uint64) bool {
++	if t.kind == 'b' {
++		return v <= 1
++	}
++	if t.kind != 'f' {
++		return true
++	}
++	switch t.width {
++	case 2:
++		return v&0x7c00 != 0x7c00
++	case 4:
++		return v&0x7f800000 != 0x7f800000
++	case 8:
++		return v&0x7ff0000000000000 != 0x7ff0000000000000
++	}
++	return false
++}
++func (t vectorPlaneType) order(x uint64) uint64 {
++	if t.kind != 'f' && t.kind != 'i' {
++		return x
++	}
++	sign := uint64(1) << uint(t.width*8-1)
++	if t.kind == 'f' && x&sign != 0 {
++		return (^x) & (sign<<1 - 1)
++	}
++	return x ^ sign
++}
++func (t vectorPlaneType) invert(x uint64) uint64 {
++	if t.kind != 'f' && t.kind != 'i' {
++		return x
++	}
++	sign := uint64(1) << uint(t.width*8-1)
++	if t.kind == 'f' && x&sign == 0 {
++		return (^x) & (sign<<1 - 1)
++	}
++	return x ^ sign
++}
++func vectorPlaneSplit(raw []byte, t vectorPlaneType, high int) ([]byte, []byte) {
++	lo := uint(t.width*8 - high)
++	var h, l vectorPlaneBits
++	mask := uint64(1)<<lo - 1
++	for i := 0; i < len(raw); i += t.width {
++		u := t.order(vectorPlaneRaw(raw[i : i+t.width]))
++		h.put(u>>lo, uint(high))
++		l.put(u&mask, lo)
++	}
++	return h.finish(), l.finish()
++}
++func vectorPlaneMerge(h, l []byte, n int, t vectorPlaneType, high int) ([]byte, error) {
++	a, b := vectorPlaneBitRead{buf: h}, vectorPlaneBitRead{buf: l}
++	lo := uint(t.width*8 - high)
++	out := make([]byte, n*t.width)
++	for i := 0; i < n; i++ {
++		v := t.invert(a.get(uint(high))<<lo | b.get(lo))
++		if !t.finite(v) {
++			return nil, fmt.Errorf("vector plane invalid finite value")
++		}
++		vectorPlanePut(out[i*t.width:(i+1)*t.width], v)
++	}
++	if !a.canonical() || !b.canonical() {
++		return nil, fmt.Errorf("vector plane noncanonical padding")
++	}
++	return out, nil
++}
++
++type vectorPlaneBlock struct {
++	rows                                  int64
++	high                                  int
++	a, an, b, bn                          int64
++	highSHA, rawSHA, frameASHA, frameBSHA [32]byte
++}
++type VectorPlaneArchive struct {
++	r       io.ReaderAt
++	size    int64
++	spec    VectorPlaneSpec
++	t       vectorPlaneType
++	blocks  []vectorPlaneBlock
++	source  [32]byte
++	limits  VectorPlaneLimits
++	receipt VectorPlaneReceipt
++}
++
++func vectorPlaneGeometry(s VectorPlaneSpec, l VectorPlaneLimits) (t vectorPlaneType, code int, nblocks, raw, dir int64, err error) {
++	bad := func() (vectorPlaneType, int, int64, int64, int64, error) {
++		return vectorPlaneType{}, 0, 0, 0, 0, fmt.Errorf("vector plane geometry or budget")
++	}
++	code = slices.IndexFunc(vectorPlaneTypes, func(t vectorPlaneType) bool { return t.name == s.ElementType })
++	if code < 0 {
++		return bad()
++	}
++	t = vectorPlaneTypes[code]
++	if s.Rows < 0 || s.Dimension <= 0 || s.BlockRows <= 0 || s.HighBits < 0 || s.HighBits >= t.width*8 || l.MaxRows < 0 || l.MaxElements < 0 || l.MaxRawBytes < 0 || l.MaxBlockBytes <= 0 || l.MaxFrameBytes <= 0 || l.MaxDirectoryBytes < 0 || l.MaxEncodedBytes < vectorPlaneHeader || s.Rows > l.MaxRows {
++		return bad()
++	}
++	if s.Rows > l.MaxElements/s.Dimension || s.Dimension > math.MaxInt64/int64(t.width) || s.Rows > l.MaxRawBytes/(s.Dimension*int64(t.width)) {
++		return bad()
++	}
++	rowBytes := s.Dimension * int64(t.width)
++	raw = s.Rows * rowBytes
++	if min(s.Rows, s.BlockRows) > l.MaxBlockBytes/rowBytes || min(s.Rows, s.BlockRows) > int64(^uint(0)>>1)/rowBytes {
++		return bad()
++	}
++	nblocks = s.Rows / s.BlockRows
++	if s.Rows%s.BlockRows != 0 {
++		nblocks++
++	}
++	if nblocks > l.MaxDirectoryBytes/vectorPlaneEntry || nblocks > (int64(^uint(0)>>1)-vectorPlaneHeader)/vectorPlaneEntry {
++		return bad()
++	}
++	dir = nblocks * vectorPlaneEntry
++	if dir > l.MaxEncodedBytes-vectorPlaneHeader {
++		return bad()
++	}
++	return t, code, nblocks, raw, dir, nil
++}
++func vectorPlaneWrite(w io.Writer, b []byte) error {
++	n, e := w.Write(b)
++	if e == nil && n != len(b) {
++		e = io.ErrShortWrite
++	}
++	return e
++}
++func vectorPlaneEntryBytes(b vectorPlaneBlock) []byte {
++	v := make([]byte, vectorPlaneEntry)
++	binary.LittleEndian.PutUint64(v, uint64(b.rows))
++	v[8] = byte(b.high)
++	for i, x := range []int64{b.a, b.an, b.b, b.bn} {
++		binary.LittleEndian.PutUint64(v[16+8*i:], uint64(x))
++	}
++	copy(v[48:80], b.highSHA[:])
++	copy(v[80:112], b.rawSHA[:])
++	copy(v[112:144], b.frameASHA[:])
++	copy(v[144:176], b.frameBSHA[:])
++	return v
++}
++
++// The directory entry uses full physical SHA-256 digests. Keep its size in
++// sync with the fixed wire layout (rows/mode, four offsets, two digests).
++// BuildVectorPlaneArchive writes a complete staged file at offset zero.
++// The caller owns publication: on any error the incomplete staging writer
++// must not be made visible. No source data beyond the declared geometry is
++// accepted; the caller can compare SourceSHA256 to its immutable source.
++func BuildVectorPlaneArchive(ctx context.Context, w io.WriteSeeker, r io.Reader, s VectorPlaneSpec, l VectorPlaneLimits) (VectorPlaneReceipt, error) {
++	var out VectorPlaneReceipt
++	fail := func(e error) (VectorPlaneReceipt, error) { return VectorPlaneReceipt{}, e }
++	t, code, nb, rawBytes, dirBytes, e := vectorPlaneGeometry(s, l)
++	if e != nil {
++		return fail(e)
++	}
++	if off, e := w.Seek(0, io.SeekCurrent); e != nil || off != 0 {
++		return fail(fmt.Errorf("vector plane writer must start at zero"))
++	}
++	if end, e := w.Seek(0, io.SeekEnd); e != nil || end != 0 {
++		return fail(fmt.Errorf("vector plane staging writer must be empty"))
++	}
++	if _, e := w.Seek(0, io.SeekStart); e != nil {
++		return fail(e)
++	}
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	if e := vectorPlaneWrite(w, make([]byte, vectorPlaneHeader+int(dirBytes))); e != nil {
++		return fail(e)
++	}
++	dir := make([]byte, 0, int(dirBytes))
++	pos := int64(vectorPlaneHeader) + dirBytes
++	source := sha256.New()
++	rowBytes := s.Dimension * int64(t.width)
++	for i := int64(0); i < nb; i++ {
++		if e := ctx.Err(); e != nil {
++			return fail(e)
++		}
++		nr := min(s.BlockRows, s.Rows-i*s.BlockRows)
++		raw := make([]byte, int(nr*rowBytes))
++		if _, e := io.ReadFull(r, raw); e != nil {
++			return fail(e)
++		}
++		for p := 0; p < len(raw); p += t.width {
++			if !t.finite(vectorPlaneRaw(raw[p : p+t.width])) {
++				return fail(fmt.Errorf("vector plane nonfinite source"))
++			}
++		}
++		source.Write(raw)
++		base := arrayZstd(raw, true)
++		a := base
++		var b []byte
++		high := 0
++		highSHA := sha256.Sum256(raw)
++		rawSHA := highSHA
++		choices := []int{4, 8, 12, 16}
++		if s.HighBits != 0 {
++			choices = []int{s.HighBits}
++		}
++		for _, k := range choices {
++			if k <= 0 || k >= t.width*8 {
++				continue
++			}
++			h, lo := vectorPlaneSplit(raw, t, k)
++			hf, lf := arrayZstd(h, true), arrayZstd(lo, true)
++			if int64(len(hf)) > l.MaxFrameBytes || int64(len(lf)) > l.MaxFrameBytes {
++				continue
++			}
++			// Explicit widths represent a query-layout tradeoff; automatic mode
++			// chooses only a nonexpanding value representation.
++			if s.HighBits != 0 || len(hf)+len(lf) < len(a)+len(b) {
++				a, b, high, highSHA = hf, lf, k, sha256.Sum256(h)
++			}
++		}
++		if int64(len(a)) > l.MaxFrameBytes || int64(len(b)) > l.MaxFrameBytes || int64(len(a)) > l.MaxEncodedBytes-pos || int64(len(b)) > l.MaxEncodedBytes-pos-int64(len(a)) {
++			return fail(fmt.Errorf("vector plane encoded budget"))
++		}
++		d := vectorPlaneBlock{rows: nr, high: high, a: pos, an: int64(len(a)), b: pos + int64(len(a)), bn: int64(len(b)), highSHA: highSHA, rawSHA: rawSHA, frameASHA: sha256.Sum256(a), frameBSHA: sha256.Sum256(b)}
++		if e := vectorPlaneWrite(w, a); e != nil {
++			return fail(e)
++		}
++		if e := vectorPlaneWrite(w, b); e != nil {
++			return fail(e)
++		}
++		dir = append(dir, vectorPlaneEntryBytes(d)...)
++		pos = d.b + d.bn
++		if high == 0 {
++			out.RawBlocks++
++		} else {
++			out.SplitBlocks++
++		}
++	}
++	var extra [1]byte
++	if n, e := io.ReadFull(r, extra[:]); n != 0 || e != io.EOF {
++		return fail(fmt.Errorf("vector plane declared stream length differs"))
++	}
++	header := make([]byte, vectorPlaneHeader)
++	copy(header, vectorPlaneMagic[:])
++	binary.LittleEndian.PutUint64(header[8:], uint64(s.Rows))
++	binary.LittleEndian.PutUint64(header[16:], uint64(s.Dimension))
++	binary.LittleEndian.PutUint64(header[24:], uint64(s.BlockRows))
++	binary.LittleEndian.PutUint32(header[32:], uint32(code))
++	header[36] = byte(s.HighBits)
++	binary.LittleEndian.PutUint64(header[40:], uint64(nb))
++	copy(header[48:80], source.Sum(nil))
++	ds := sha256.Sum256(dir)
++	copy(header[80:112], ds[:])
++	hs := sha256.Sum256(header[:112])
++	copy(header[112:144], hs[:])
++	if _, e := w.Seek(0, io.SeekStart); e != nil {
++		return fail(e)
++	}
++	if e := vectorPlaneWrite(w, header); e != nil {
++		return fail(e)
++	}
++	if e := vectorPlaneWrite(w, dir); e != nil {
++		return fail(e)
++	}
++	if _, e := w.Seek(pos, io.SeekStart); e != nil {
++		return fail(e)
++	}
++	out.Spec = s
++	out.SourceSHA256 = hex.EncodeToString(source.Sum(nil))
++	out.RawBytes = rawBytes
++	out.EncodedBytes = pos
++	return out, nil
++}
++func vectorPlaneReadAt(r io.ReaderAt, off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 || n > int64(^uint(0)>>1) {
++		return nil, fmt.Errorf("vector plane range")
++	}
++	b := make([]byte, int(n))
++	if len(b) == 0 {
++		return b, nil
++	}
++	k, e := r.ReadAt(b, off)
++	if k != len(b) {
++		if e == nil {
++			e = io.ErrUnexpectedEOF
++		}
++		return nil, e
++	}
++	if e != nil && e != io.EOF {
++		return nil, e
++	}
++	return b, nil
++}
++func OpenVectorPlaneArchive(r io.ReaderAt, size int64, l VectorPlaneLimits) (*VectorPlaneArchive, error) {
++	if size < vectorPlaneHeader || size > l.MaxEncodedBytes {
++		return nil, fmt.Errorf("vector plane size budget")
++	}
++	h, e := vectorPlaneReadAt(r, 0, vectorPlaneHeader)
++	if e != nil {
++		return nil, e
++	}
++	hs := sha256.Sum256(h[:112])
++	if !bytes.Equal(hs[:], h[112:144]) || !bytes.Equal(h[:8], vectorPlaneMagic[:]) || h[37]|h[38]|h[39] != 0 {
++		return nil, fmt.Errorf("vector plane header")
++	}
++	code := binary.LittleEndian.Uint32(h[32:])
++	if uint64(code) >= uint64(len(vectorPlaneTypes)) {
++		return nil, fmt.Errorf("vector plane element code")
++	}
++	s := VectorPlaneSpec{Rows: int64(binary.LittleEndian.Uint64(h[8:])), Dimension: int64(binary.LittleEndian.Uint64(h[16:])), BlockRows: int64(binary.LittleEndian.Uint64(h[24:])), ElementType: vectorPlaneTypes[code].name, HighBits: int(h[36])}
++	t, _, nb, raw, dir, e := vectorPlaneGeometry(s, l)
++	if e != nil {
++		return nil, e
++	}
++	if uint64(nb) != binary.LittleEndian.Uint64(h[40:]) || dir > size-vectorPlaneHeader {
++		return nil, fmt.Errorf("vector plane directory geometry")
++	}
++	d, e := vectorPlaneReadAt(r, vectorPlaneHeader, dir)
++	if e != nil {
++		return nil, e
++	}
++	sum := sha256.Sum256(d)
++	if !bytes.Equal(sum[:], h[80:112]) {
++		return nil, fmt.Errorf("vector plane directory digest")
++	}
++	a := &VectorPlaneArchive{r: r, size: size, spec: s, t: t, limits: l, blocks: make([]vectorPlaneBlock, 0, int(nb))}
++	copy(a.source[:], h[48:80])
++	pos := int64(vectorPlaneHeader) + dir
++	for i := int64(0); i < nb; i++ {
++		v := d[i*vectorPlaneEntry : (i+1)*vectorPlaneEntry]
++		if !bytes.Equal(v[9:16], make([]byte, 7)) {
++			return nil, fmt.Errorf("vector plane reserved bytes")
++		}
++		b := vectorPlaneBlock{rows: int64(binary.LittleEndian.Uint64(v)), high: int(v[8]), a: int64(binary.LittleEndian.Uint64(v[16:])), an: int64(binary.LittleEndian.Uint64(v[24:])), b: int64(binary.LittleEndian.Uint64(v[32:])), bn: int64(binary.LittleEndian.Uint64(v[40:]))}
++		copy(b.highSHA[:], v[48:80])
++		copy(b.rawSHA[:], v[80:112])
++		copy(b.frameASHA[:], v[112:144])
++		copy(b.frameBSHA[:], v[144:176])
++		if b.rows != min(s.BlockRows, s.Rows-i*s.BlockRows) || b.high >= t.width*8 || b.a != pos || b.an <= 0 || b.an > l.MaxFrameBytes || b.an > size-pos || b.b != pos+b.an || b.bn < 0 || b.bn > l.MaxFrameBytes || b.bn > size-b.b || b.high == 0 && b.bn != 0 || b.high != 0 && b.bn == 0 || s.HighBits != 0 && b.high != 0 && b.high != s.HighBits {
++			return nil, fmt.Errorf("vector plane block geometry")
++		}
++		if b.high == 0 {
++			if b.highSHA != b.rawSHA || b.frameBSHA != sha256.Sum256(nil) {
++				return nil, fmt.Errorf("vector plane raw digest disagreement")
++			}
++			a.receipt.RawBlocks++
++		} else {
++			a.receipt.SplitBlocks++
++		}
++		pos = b.b + b.bn
++		a.blocks = append(a.blocks, b)
++	}
++	if pos != size {
++		return nil, fmt.Errorf("vector plane trailing bytes")
++	}
++	a.receipt.Spec = s
++	a.receipt.SourceSHA256 = hex.EncodeToString(a.source[:])
++	a.receipt.RawBytes = raw
++	a.receipt.EncodedBytes = size
++	return a, nil
++}
++func (a *VectorPlaneArchive) Receipt() VectorPlaneReceipt { return a.receipt }
++func (a *VectorPlaneArchive) readBlock(i int) ([]byte, error) {
++	b := a.blocks[i]
++	n := int(b.rows * a.spec.Dimension)
++	rawN := int64(n) * int64(a.t.width)
++	c, e := vectorPlaneReadAt(a.r, b.a, b.an)
++	if e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(c) != b.frameASHA {
++		return nil, fmt.Errorf("vector plane compressed high frame digest")
++	}
++	if b.high == 0 {
++		raw, e := arrayUnzstd(c, rawN)
++		if e != nil {
++			return nil, e
++		}
++		if int64(len(raw)) != rawN || sha256.Sum256(raw) != b.rawSHA {
++			return nil, fmt.Errorf("vector plane raw block digest")
++		}
++		for p := 0; p < len(raw); p += a.t.width {
++			if !a.t.finite(vectorPlaneRaw(raw[p : p+a.t.width])) {
++				return nil, fmt.Errorf("vector plane nonfinite raw block")
++			}
++		}
++		return raw, nil
++	}
++	// n*width is already bounded by geometry; bit lengths are at most 8*rawN.
++	planeBytes := func(k int) int64 { return int64(n/8)*int64(k) + int64((n%8*k+7)/8) }
++	h, e := arrayUnzstd(c, planeBytes(b.high))
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(h)) != planeBytes(b.high) || sha256.Sum256(h) != b.highSHA {
++		return nil, fmt.Errorf("vector plane high digest")
++	}
++	c, e = vectorPlaneReadAt(a.r, b.b, b.bn)
++	if e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(c) != b.frameBSHA {
++		return nil, fmt.Errorf("vector plane compressed residual frame digest")
++	}
++	l, e := arrayUnzstd(c, planeBytes(a.t.width*8-b.high))
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(l)) != planeBytes(a.t.width*8-b.high) {
++		return nil, fmt.Errorf("vector plane residual size")
++	}
++	raw, e := vectorPlaneMerge(h, l, n, a.t, b.high)
++	if e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(raw) != b.rawSHA {
++		return nil, fmt.Errorf("vector plane reconstructed digest")
++	}
++	return raw, nil
++}
++
++// ReadRows verifies each selected physical block and writes only the requested
++// canonical rows, without reading unrelated payload blocks.
++func (a *VectorPlaneArchive) ReadRows(ctx context.Context, w io.Writer, start, n int64) error {
++	if start < 0 || n < 0 || start > a.spec.Rows || n > a.spec.Rows-start {
++		return fmt.Errorf("vector plane row range")
++	}
++	rb := a.spec.Dimension * int64(a.t.width)
++	for n > 0 {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		g := start / a.spec.BlockRows
++		at := start % a.spec.BlockRows
++		b, e := a.readBlock(int(g))
++		if e != nil {
++			return e
++		}
++		k := min(n, a.blocks[g].rows-at)
++		if e := vectorPlaneWrite(w, b[at*rb:(at+k)*rb]); e != nil {
++			return e
++		}
++		start += k
++		n -= k
++	}
++	return nil
++}
++
++// Verify checks every reconstructed value and the full source digest. An
++// optional trusted source commitment distinguishes integrity from provenance.
++func (a *VectorPlaneArchive) Verify(ctx context.Context, expected *[32]byte) error {
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	if expected != nil && *expected != a.source {
++		return fmt.Errorf("vector plane source commitment mismatch")
++	}
++	h := sha256.New()
++	if e := a.ReadRows(ctx, h, 0, a.spec.Rows); e != nil {
++		return e
++	}
++	if !bytes.Equal(h.Sum(nil), a.source[:]) {
++		return fmt.Errorf("vector plane full source digest")
++	}
++	return nil
++}

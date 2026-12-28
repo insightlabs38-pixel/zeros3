@@ -1,0 +1,275 @@
+{
+  "source": "actual 3335 block64 physical extent distribution, repeated metadata-only scale fixtures",
+  "models": [
+    {
+      "blocks": 64,
+      "logical_rows": 4096,
+      "per_page": 32,
+      "flat": 11408,
+      "paged": 11568,
+      "open_read": 304,
+      "one_random": 5936,
+      "eight_random": 11568,
+      "full": 11568,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 64,
+      "logical_rows": 4096,
+      "per_page": 128,
+      "flat": 11408,
+      "paged": 11488,
+      "open_read": 224,
+      "one_random": 11488,
+      "eight_random": 11488,
+      "full": 11488,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 64,
+      "logical_rows": 4096,
+      "per_page": 512,
+      "flat": 11408,
+      "paged": 11488,
+      "open_read": 224,
+      "one_random": 11488,
+      "eight_random": 11488,
+      "full": 11488,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 15625,
+      "logical_rows": 1000000,
+      "per_page": 32,
+      "flat": 2750144,
+      "paged": 2789264,
+      "open_read": 39264,
+      "one_random": 44896,
+      "eight_random": 84320,
+      "full": 2789264,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 15625,
+      "logical_rows": 1000000,
+      "per_page": 128,
+      "flat": 2750144,
+      "paged": 2759984,
+      "open_read": 9984,
+      "one_random": 32512,
+      "eight_random": 167680,
+      "full": 2759984,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 15625,
+      "logical_rows": 1000000,
+      "per_page": 512,
+      "flat": 2750144,
+      "paged": 2752624,
+      "open_read": 2624,
+      "one_random": 92736,
+      "eight_random": 633408,
+      "full": 2752624,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 156250,
+      "logical_rows": 10000000,
+      "per_page": 32,
+      "flat": 27500144,
+      "paged": 27890784,
+      "open_read": 390784,
+      "one_random": 396416,
+      "eight_random": 435840,
+      "full": 27890784,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 156250,
+      "logical_rows": 10000000,
+      "per_page": 128,
+      "flat": 27500144,
+      "paged": 27597824,
+      "open_read": 97824,
+      "one_random": 120352,
+      "eight_random": 278048,
+      "full": 27597824,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    },
+    {
+      "blocks": 156250,
+      "logical_rows": 10000000,
+      "per_page": 512,
+      "flat": 27500144,
+      "paged": 27524624,
+      "open_read": 24624,
+      "one_random": 114736,
+      "eight_random": 745520,
+      "full": 27524624,
+      "actual_extent_distribution": [
+        [
+          12433,
+          15341
+        ],
+        [
+          12523,
+          16094
+        ],
+        [
+          12575,
+          15779
+        ],
+        [
+          12881,
+          15935
+        ]
+      ],
+      "exact": true
+    }
+  ]
+}

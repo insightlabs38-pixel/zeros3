@@ -1,0 +1,214 @@
+{
+  "raw_source_manifest": [
+    {
+      "name": "fashion-u8",
+      "file": "fashion-u8.raw",
+      "rows": 4096,
+      "dimension": 784,
+      "bytes": 3211264,
+      "sha": "f694c40b2a8774729199e692e27c533a498478b780f77bb253da01d2287163c5"
+    },
+    {
+      "name": "HAR-f32",
+      "file": "HAR-f32.raw",
+      "rows": 2048,
+      "dimension": 561,
+      "bytes": 4595712,
+      "sha": "b41c9876dae6e0a1e6a10d6d32dd7ea97f21c7871a3cb670f885dc12f5b4fca5"
+    },
+    {
+      "name": "HAR-f64",
+      "file": "HAR-f64.raw",
+      "rows": 2048,
+      "dimension": 561,
+      "bytes": 9191424,
+      "sha": "62dcf020af1536e77bff7d281aabeca16276e0f1109b6e80f0d78a177aaa68f6"
+    }
+  ],
+  "models": [
+    {
+      "source": "fashion-u8",
+      "block": 32,
+      "bytes": {
+        "raw": 1842937,
+        "byte-shuffle": 1842937,
+        "bit-shuffle": 2117137,
+        "split-bitshuffle-2": 2118076,
+        "split-bitshuffle-2-high": 403890,
+        "split-bitshuffle-4": 2129705,
+        "split-bitshuffle-4-high": 940898
+      },
+      "cpu": 0.494884259
+    },
+    {
+      "source": "fashion-u8",
+      "block": 64,
+      "bytes": {
+        "raw": 1830361,
+        "byte-shuffle": 1830361,
+        "bit-shuffle": 2097713,
+        "split-bitshuffle-2": 2094900,
+        "split-bitshuffle-2-high": 395393,
+        "split-bitshuffle-4": 2091524,
+        "split-bitshuffle-4-high": 924765
+      },
+      "cpu": 0.523847015
+    },
+    {
+      "source": "fashion-u8",
+      "block": 128,
+      "bytes": {
+        "raw": 1824646,
+        "byte-shuffle": 1824646,
+        "bit-shuffle": 2086193,
+        "split-bitshuffle-2": 2077532,
+        "split-bitshuffle-2-high": 384826,
+        "split-bitshuffle-4": 2077226,
+        "split-bitshuffle-4-high": 917598
+      },
+      "cpu": 0.6367308009999999
+    },
+    {
+      "source": "HAR-f32",
+      "block": 32,
+      "bytes": {
+        "raw": 3977020,
+        "byte-shuffle": 3612983,
+        "bit-shuffle": 3663798,
+        "split-bitshuffle-8": 3757741,
+        "split-bitshuffle-8-high": 411371,
+        "split-bitshuffle-12": 3750295,
+        "split-bitshuffle-12-high": 891590,
+        "split-bitshuffle-16": 3736068,
+        "split-bitshuffle-16-high": 1426052
+      },
+      "cpu": 0.8609349599999998
+    },
+    {
+      "source": "HAR-f32",
+      "block": 64,
+      "bytes": {
+        "raw": 3939361,
+        "byte-shuffle": 3544399,
+        "bit-shuffle": 3657240,
+        "split-bitshuffle-8": 3756410,
+        "split-bitshuffle-8-high": 403475,
+        "split-bitshuffle-12": 3759061,
+        "split-bitshuffle-12-high": 884478,
+        "split-bitshuffle-16": 3723029,
+        "split-bitshuffle-16-high": 1419029
+      },
+      "cpu": 0.9485995200000001
+    },
+    {
+      "source": "HAR-f32",
+      "block": 128,
+      "bytes": {
+        "raw": 3943247,
+        "byte-shuffle": 3530570,
+        "bit-shuffle": 3591457,
+        "split-bitshuffle-8": 3703945,
+        "split-bitshuffle-8-high": 396988,
+        "split-bitshuffle-12": 3700101,
+        "split-bitshuffle-12-high": 877490,
+        "split-bitshuffle-16": 3701764,
+        "split-bitshuffle-16-high": 1409997
+      },
+      "cpu": 1.116627828
+    },
+    {
+      "source": "HAR-f64",
+      "block": 32,
+      "bytes": {
+        "raw": 8090166,
+        "byte-shuffle": 7738759,
+        "bit-shuffle": 7869516,
+        "split-bitshuffle-8": 8090712,
+        "split-bitshuffle-8-high": 192752,
+        "split-bitshuffle-12": 7996429,
+        "split-bitshuffle-12-high": 528069,
+        "split-bitshuffle-16": 7924589,
+        "split-bitshuffle-16-high": 1018733
+      },
+      "cpu": 3.081519522
+    },
+    {
+      "source": "HAR-f64",
+      "block": 64,
+      "bytes": {
+        "raw": 8086936,
+        "byte-shuffle": 7737864,
+        "bit-shuffle": 7825762,
+        "split-bitshuffle-8": 7992248,
+        "split-bitshuffle-8-high": 185897,
+        "split-bitshuffle-12": 7893557,
+        "split-bitshuffle-12-high": 520215,
+        "split-bitshuffle-16": 7892628,
+        "split-bitshuffle-16-high": 1011571
+      },
+      "cpu": 3.068280541
+    },
+    {
+      "source": "HAR-f64",
+      "block": 128,
+      "bytes": {
+        "raw": 8055217,
+        "byte-shuffle": 7606764,
+        "bit-shuffle": 7758231,
+        "split-bitshuffle-8": 7936257,
+        "split-bitshuffle-8-high": 179897,
+        "split-bitshuffle-12": 7857220,
+        "split-bitshuffle-12-high": 513495,
+        "split-bitshuffle-16": 7862358,
+        "split-bitshuffle-16-high": 1003770
+      },
+      "cpu": 3.3587763780000017
+    }
+  ],
+  "parquet_producer": [
+    {
+      "source": "HAR-f32",
+      "bss": false,
+      "bytes": 4037514,
+      "sha": "a1d9440a3c3b1dfbdb0b09efecd2773a53532ca1d857b6aa5aa2669384e34bbc",
+      "encodings": [
+        "RLE",
+        "PLAIN"
+      ],
+      "exact": true
+    },
+    {
+      "source": "HAR-f32",
+      "bss": true,
+      "bytes": 3667268,
+      "sha": "3cde5f46311a350b46e042b238badbfcfcd7f840ad77807c440fbe44f0e43032",
+      "encodings": [
+        "RLE",
+        "BYTE_STREAM_SPLIT"
+      ],
+      "exact": true
+    },
+    {
+      "source": "HAR-f64",
+      "bss": false,
+      "bytes": 8285400,
+      "sha": "60e10d3f8cf9ead9aaec1ee0269416dbcf2ddc565d94784c4e84ad24de82b714",
+      "encodings": [
+        "RLE",
+        "PLAIN"
+      ],
+      "exact": true
+    },
+    {
+      "source": "HAR-f64",
+      "bss": true,
+      "bytes": 7847962,
+      "sha": "64036f16cb4280a2fc43f997d129db1d69117a55b5ae35c78bbe60e6e589ebea",
+      "encodings": [
+        "RLE",
+        "BYTE_STREAM_SPLIT"
+      ],
+      "exact": true
+    }
+  ]
+}
