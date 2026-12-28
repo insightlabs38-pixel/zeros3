@@ -1,0 +1,1 @@
+Exact actual eight-version metadata history source3055 with original schema, data and metadata file paths. Deterministic gzip archive split into SHA-checked parts and full independently restored file inventory. No protected or private user data, weather-derived source. Native natural-frame experiment can replay exact original bytes after disconnect.
