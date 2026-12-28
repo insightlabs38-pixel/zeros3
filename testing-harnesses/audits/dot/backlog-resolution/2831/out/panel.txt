@@ -1,0 +1,11 @@
+=== RUN   TestBacklogPackedOwnerWave2831
+    regression_test.go:133: actual owners=32 domains=3 wave=false body=139489 helper=3277238 indexes=153 metadata=10836 full=8553806 wall=19.960136ms
+    regression_test.go:133: actual owners=32 domains=3 wave=true body=139489 helper=183034 indexes=9 metadata=10836 full=8553806 wall=7.237949ms
+    regression_test.go:133: actual owners=32 domains=2 wave=false body=139489 helper=3994294 indexes=153 metadata=10836 full=8553806 wall=11.869133ms
+    regression_test.go:133: actual owners=32 domains=2 wave=true body=139489 helper=215346 indexes=9 metadata=10836 full=8553806 wall=6.184368ms
+    regression_test.go:133: actual owners=128 domains=3 wave=false body=557543 helper=40551588 indexes=2110 metadata=37140 full=9013138 wall=125.57461ms
+    regression_test.go:133: actual owners=128 domains=3 wave=true body=557543 helper=616062 indexes=33 metadata=37140 full=9013138 wall=25.595322ms
+    regression_test.go:133: actual owners=128 domains=2 wave=false body=557543 helper=45028467 indexes=2110 metadata=37140 full=9013138 wall=740.314353ms
+    regression_test.go:133: actual owners=128 domains=2 wave=true body=557543 helper=653553 indexes=33 metadata=37140 full=9013138 wall=27.128437ms
+--- PASS: TestBacklogPackedOwnerWave2831 (3.34s)
+PASS
