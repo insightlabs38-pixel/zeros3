@@ -1,0 +1,1061 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "eed3bce78127177f7a55017efe22756ad013868aea590de7a1d51d41bf2d2bd2"
+ 
+ // END rgProducerSource
+ 
+@@ -225616,6 +225616,837 @@
+ 	return refs, nil
+ }
+ 
++// DatasetViewSource records an explicit local binding and the exact version
++// captured at creation. The source names are labels, never locations to fetch.
++type DatasetViewSource struct {
++	Label      string              `json:"label"`
++	Source     ComposeSource       `json:"source"`
++	Resolved   ComposeResolved     `json:"resolved"`
++	SHA256     string              `json:"sha256,omitempty"` // original source content, if known; whole views always prove it
++	Projected  bool                `json:"projected,omitempty"`
++	Projection []DatasetViewExtent `json:"projection,omitempty"`
++}
++
++// DatasetViewExtent proves the captured bytes of one exact contiguous union
++// of referenced source ranges, at its original source offset.
++type DatasetViewExtent struct {
++	Offset int64  `json:"offset"`
++	Length int64  `json:"length"`
++	SHA256 string `json:"sha256"`
++}
++
++// datasetViewSpans checks a catalog's exact union of nonempty ranges for one
++// logical source. Whole references expand to the end of that source.
++func datasetViewSpans(rows [][2]int64) [][2]int64 {
++	slices.SortFunc(rows, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
++	var out [][2]int64
++	for _, r := range rows {
++		if len(out) > 0 && r[0] <= out[len(out)-1][1] {
++			out[len(out)-1][1] = max(out[len(out)-1][1], r[1])
++		} else {
++			out = append(out, r)
++		}
++	}
++	return out
++}
++
++// putDatasetViewProjection retains only the exact selected spans at their
++// original offsets. The unselected logical address space is holes. It proves
++// source and staged destination bytes span by span, never hashes all holes.
++func (t *FileTree) putDatasetViewProjection(ctx context.Context, path string, src *DatasetViewSource, in *composeInput, spans [][2]int64) error {
++	ranges := make([]RootRange, 0, 2*len(spans)+1)
++	var pos int64
++	for _, r := range spans {
++		if r[0] > pos {
++			ranges = append(ranges, RootRange{Zeros: r[0] - pos})
++		}
++		n := r[1] - r[0]
++		body := in.open(r[0], n)
++		hash, err := datasetViewHash(ctx, body, n)
++		err = errors.Join(err, body.Close())
++		if err != nil {
++			return err
++		}
++		src.Projection = append(src.Projection, DatasetViewExtent{r[0], n, hash})
++		ranges = append(ranges, RootRange{From: &src.Source, Offset: r[0], Length: &n})
++		pos = r[1]
++	}
++	if pos < in.size {
++		ranges = append(ranges, RootRange{Zeros: in.size - pos})
++	}
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	if err := t.Apply(&FileTreeOp{Op: "compose", Path: path, Ranges: ranges}); err != nil {
++		return err
++	}
++	f, err := t.OpenFile(path, os.O_RDONLY, 0)
++	if err != nil {
++		return err
++	}
++	defer f.Close()
++	info, err := f.Stat()
++	if err != nil {
++		return err
++	}
++	if info.Size != in.size {
++		return errors.New("dataset view: projected source size mismatch")
++	}
++	for _, p := range src.Projection {
++		hash, err := datasetViewHash(ctx, io.NewSectionReader(f, p.Offset, p.Length), p.Length)
++		if err != nil {
++			return err
++		}
++		if hash != p.SHA256 {
++			return fmt.Errorf("dataset view: projected source %q bytes differ", src.Label)
++		}
++	}
++	return nil
++}
++
++// DatasetViewCaptureBinding selects a file or a volume through a named member
++// of an exact capture. Snapshot keys and FileTree paths are distinct.
++type DatasetViewCaptureBinding struct {
++	Member string `json:"member"`
++	Key    string `json:"key,omitempty"`
++	Path   string `json:"path,omitempty"`
++}
++
++// DatasetViewCapture records historical capture provenance. The original
++// capture record is also stored in the view; its historical root commitment
++// was checked at creation, not independently re-proven after that root is gone.
++type DatasetViewCapture struct {
++	Series       string                               `json:"series"`
++	Generation   uint64                               `json:"generation"`
++	Commitment   string                               `json:"commitment"`
++	RecordSHA256 string                               `json:"record_sha256"`
++	Bindings     map[string]DatasetViewCaptureBinding `json:"bindings"`
++}
++
++type datasetViewCaptureInput struct {
++	receipt *DatasetViewCapture
++	record  []byte
++}
++
++const datasetViewCaptureFile = "/view-capture-record.json"
++
++func datasetViewMemberSource(m CaptureMember, b DatasetViewCaptureBinding) (ComposeSource, error) {
++	switch m.Kind {
++	case "snapshot":
++		if b.Key != "" && b.Path == "" {
++			return ComposeSource{Snapshot: m.ID, Key: b.Key}, nil
++		}
++	case "tree":
++		if b.Key == "" && b.Path != "" {
++			return ComposeSource{Tree: m.ID, Generation: m.Generation, Commitment: m.Commitment, Path: b.Path}, nil
++		}
++	case "volume":
++		if b.Key == "" && b.Path == "" {
++			return ComposeSource{Volume: m.ID, Generation: m.Generation, Commitment: m.Commitment}, nil
++		}
++	}
++	return ComposeSource{}, fmt.Errorf("dataset view: invalid file/volume binding for capture member %q", b.Member)
++}
++
++// DatasetViewCreateFromCapture pins the exact capture record and only the
++// members selected by its local source bindings. Source commitments are
++// checked while held, then the ordinary whole/projected view owns the bytes.
++func (s *Store) DatasetViewCreateFromCapture(ctx context.Context, id, series string, gen uint64, expected [32]byte, catalog []byte, bindings map[string]DatasetViewCaptureBinding, projected bool) (*FileTreeRoot, error) {
++	rd, err := s.FileTreeOpenReader(series, gen)
++	if err != nil {
++		return nil, err
++	}
++	defer rd.Close()
++	if expected != ([32]byte{}) && rd.Root().Commitment() != expected {
++		return nil, errComposeStale
++	}
++	rec, err := captureRecordOf(rd)
++	if err != nil {
++		return nil, err
++	}
++	file, err := rd.Open(captureFile)
++	if err != nil {
++		return nil, err
++	}
++	raw, err := readAllLimited(io.NewSectionReader(file, 0, file.Info.Size), captureMax)
++	if err != nil {
++		return nil, err
++	}
++	members := make(map[string]CaptureMember, len(rec.Members))
++	for _, m := range rec.Members {
++		members[m.Name] = m
++	}
++	sources := make(map[string]ComposeSource, len(bindings))
++	used := map[string]bool{}
++	for label, b := range bindings {
++		m, ok := members[b.Member]
++		if !ok {
++			return nil, fmt.Errorf("dataset view: unknown capture member %q", b.Member)
++		}
++		source, err := datasetViewMemberSource(m, b)
++		if err != nil {
++			return nil, err
++		}
++		sources[label] = source
++		used[b.Member] = true
++	}
++	var selected []CaptureMember
++	for _, m := range rec.Members {
++		if used[m.Name] {
++			selected = append(selected, m)
++		}
++	}
++	side, err := s.captureSideOf(fmt.Sprintf("%s@%d", rec.Series, rec.Generation), selected)
++	if err != nil {
++		return nil, err
++	}
++	defer side.hold.close()
++	for i := range selected {
++		if err := s.captureHas(&selected[i]); err != nil {
++			return nil, err
++		}
++	}
++	proof := &datasetViewCaptureInput{receipt: &DatasetViewCapture{Series: rec.Series, Generation: rec.Generation, Commitment: fmt.Sprintf("%x", rd.Root().Commitment()),
++		RecordSHA256: fmt.Sprintf("%x", sha256.Sum256(raw)), Bindings: maps.Clone(bindings)}, record: raw}
++	return s.datasetViewCreate(ctx, id, catalog, sources, projected, proof)
++}
++
++func datasetViewCheckCapture(c *DatasetViewCapture, raw []byte, sources []DatasetViewSource) error {
++	if !validSnapshotUUID(c.Series) || c.Generation == 0 || !datasetViewDigest(c.Commitment) || fmt.Sprintf("%x", sha256.Sum256(raw)) != c.RecordSHA256 {
++		return errors.New("dataset view: invalid capture provenance")
++	}
++	rec, err := parseCaptureRecord(raw)
++	if err != nil {
++		return err
++	}
++	if rec.Series != c.Series || rec.Generation != c.Generation || len(c.Bindings) != len(sources) {
++		return errors.New("dataset view: invalid capture binding inventory")
++	}
++	members := map[string]CaptureMember{}
++	for _, m := range rec.Members {
++		members[m.Name] = m
++	}
++	for _, s := range sources {
++		b, ok := c.Bindings[s.Label]
++		if !ok {
++			return errors.New("dataset view: missing capture binding")
++		}
++		m, ok := members[b.Member]
++		if !ok {
++			return errors.New("dataset view: missing capture member")
++		}
++		want, err := datasetViewMemberSource(m, b)
++		if err != nil {
++			return err
++		}
++		if want != s.Source || (m.Kind == "tree" || m.Kind == "volume") && (s.Resolved.Generation != m.Generation || s.Resolved.Commitment != m.Commitment) {
++			return errors.New("dataset view: capture provenance differs from source receipt")
++		}
++	}
++	return nil
++}
++
++type datasetViewDescriptor struct {
++	Version         int                 `json:"version"`
++	CatalogSHA256   string              `json:"catalog_sha256"`
++	CatalogEncoding string              `json:"catalog_encoding,omitempty"`
++	Capture         *DatasetViewCapture `json:"capture,omitempty"`
++	Sources         []DatasetViewSource `json:"sources"`
++}
++
++func datasetViewSourcePath(i int) string { return fmt.Sprintf("/source-%d", i) }
++
++// DatasetViewCreate publishes a virtual catalog as a new immutable FileTree.
++// Whole source bodies are named by the root, not each catalog range. All
++// sources must be explicitly bound to local objects or typed roots.
++func (s *Store) DatasetViewCreate(ctx context.Context, id string, catalog []byte, bindings map[string]ComposeSource) (*FileTreeRoot, error) {
++	return s.datasetViewCreate(ctx, id, catalog, bindings, false, nil)
++}
++
++// DatasetViewCreateProjected preserves only referenced source ranges. It retains
++// exact local source provenance and each captured span digest, not unselected
++// original bytes or an entire original source hash for a sparse typed root.
++func (s *Store) DatasetViewCreateProjected(ctx context.Context, id string, catalog []byte, bindings map[string]ComposeSource) (*FileTreeRoot, error) {
++	return s.datasetViewCreate(ctx, id, catalog, bindings, true, nil)
++}
++
++func (s *Store) datasetViewCreate(ctx context.Context, id string, catalog []byte, bindings map[string]ComposeSource, projected bool, capture *datasetViewCaptureInput) (*FileTreeRoot, error) {
++
++	if len(catalog) > 1<<30 {
++		return nil, &http.MaxBytesError{Limit: 1 << 30}
++	}
++	refs, err := datasetCatalog(catalog)
++	if err != nil {
++		return nil, err
++	}
++	if len(refs) == 0 {
++		return nil, errors.New("dataset view: empty catalog")
++	}
++	if id == "" {
++		id = newUUIDv7()
++	}
++	defer s.beginOp()()
++	defer s.maintTouch()
++	t, err := s.fileTreeNewOnly(id)
++	if err != nil {
++		return nil, err
++	}
++	defer t.Close()
++	x := t.composer().rootSources
++	d := datasetViewDescriptor{Version: 1, CatalogSHA256: fmt.Sprintf("%x", sha256.Sum256(catalog))}
++	names := map[string]int{}
++	selected := map[string][][2]int64{}
++	for _, r := range refs {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		if r.url == "" {
++			continue
++		}
++		i, ok := names[r.url]
++		if !ok {
++			src, ok := bindings[r.url]
++			if !ok {
++				return nil, fmt.Errorf("dataset view: missing local binding for %q", r.url)
++			}
++			in, err := x.open(src)
++			if err != nil {
++				return nil, err
++			}
++			res := x.res[src]
++			hash := res.SHA256
++			if in.man != nil {
++				m, err := in.man()
++				if err != nil {
++					return nil, err
++				}
++				hash = m.ObjectSHA256
++			}
++			if hash == "" && !projected {
++				body := in.open(0, in.size)
++				hash, err = datasetViewHash(ctx, body, in.size)
++				err = errors.Join(err, body.Close())
++				if err != nil {
++					return nil, err
++				}
++			}
++			if (!projected || hash != "") && !datasetViewDigest(hash) {
++				return nil, errors.New("dataset view: invalid source digest")
++			}
++			res.Size = in.size
++			i = len(d.Sources)
++			names[r.url] = i
++			d.Sources = append(d.Sources, DatasetViewSource{Label: r.url, Source: src, Resolved: res, SHA256: hash, Projected: projected})
++		}
++		size := d.Sources[i].Resolved.Size
++		if r.off > size || r.n >= 0 && r.n > size-r.off {
++			return nil, fmt.Errorf("dataset view: range %q is outside its source", r.key)
++		}
++		if projected {
++			n := r.n
++			if n < 0 {
++				n = size - r.off
++			}
++			if n > 0 {
++				selected[r.url] = append(selected[r.url], [2]int64{r.off, r.off + n})
++			}
++		}
++
++	}
++	if len(names) != len(bindings) {
++		return nil, errors.New("dataset view: unused source binding")
++	}
++	// Assign deterministic slots by label, independent of catalog entry order.
++	slices.SortFunc(d.Sources, func(a, b DatasetViewSource) int { return strings.Compare(a.Label, b.Label) })
++	for i := range d.Sources {
++		v := &d.Sources[i]
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		src := v.Source
++		if v.Projected {
++			if err := t.putDatasetViewProjection(ctx, datasetViewSourcePath(i), v, x.in[src], datasetViewSpans(selected[v.Label])); err != nil {
++				return nil, err
++			}
++		} else if err := t.Apply(&FileTreeOp{Op: "compose", Path: datasetViewSourcePath(i), Ranges: []RootRange{{From: &src}}, SHA256: v.SHA256}); err != nil {
++			return nil, err
++		}
++	}
++	if capture != nil {
++		d.Capture = capture.receipt
++		if err := datasetViewCheckCapture(d.Capture, capture.record, d.Sources); err != nil {
++			return nil, err
++		}
++		if err := t.Apply(&FileTreeOp{Op: "put", Path: datasetViewCaptureFile, Data: capture.record}); err != nil {
++			return nil, err
++		}
++	}
++	d.CatalogEncoding, err = t.putDatasetViewCatalog(ctx, catalog)
++	if err != nil {
++		return nil, err
++	}
++	b, err := json.Marshal(d)
++	if err != nil {
++		return nil, err
++	}
++	if len(b) > 1<<30 {
++		return nil, &http.MaxBytesError{Limit: 1 << 30}
++	}
++	if err := t.Apply(&FileTreeOp{Op: "put", Path: "/view.json", Data: b}); err != nil {
++		return nil, err
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	return t.Commit()
++}
++
++// putDatasetViewCatalog keeps the original catalog bytes recoverable exactly.
++// Small catalogs stay plain. For larger catalogs try a bounded-memory gzip
++// representation and choose it only when the saved bytes are material.
++func (t *FileTree) putDatasetViewCatalog(ctx context.Context, raw []byte) (string, error) {
++	plain := func() (string, error) { return "", t.Apply(&FileTreeOp{Op: "put", Path: "/catalog.json", Data: raw}) }
++	if len(raw) < 16<<10 {
++		return plain()
++	}
++	var mem bytes.Buffer
++	var dst io.Writer = &mem
++	var f *os.File
++	if len(raw) > 8<<20 {
++		var err error
++		f, err = os.CreateTemp(filepath.Join(t.st.s.root, "tmp"), "dataset-catalog-*")
++		if err != nil {
++			return plain()
++		} // optional compression must not prevent plain storage
++		defer os.Remove(f.Name())
++		defer f.Close()
++		dst = f
++	}
++	z, err := gzip.NewWriterLevel(dst, gzip.BestSpeed)
++	if err != nil {
++		return "", err
++	}
++	for start := 0; start < len(raw); start += 1 << 20 {
++		if err = ctx.Err(); err != nil {
++			z.Close()
++			return "", err
++		}
++		if _, err = z.Write(raw[start:min(start+1<<20, len(raw))]); err != nil {
++			z.Close()
++			return plain()
++		}
++	}
++	if err = z.Close(); err != nil {
++		return plain()
++	}
++	var n int64
++	var in io.Reader
++	if f != nil {
++		info, e := f.Stat()
++		if e != nil {
++			return plain()
++		}
++		n = info.Size()
++		if _, e = f.Seek(0, io.SeekStart); e != nil {
++			return plain()
++		}
++		in = f
++	} else {
++		n = int64(mem.Len())
++		in = bytes.NewReader(mem.Bytes())
++	}
++	if n > int64(len(raw))-max(int64(4096), int64(len(raw))/8) {
++		return plain()
++	}
++	if err := ctx.Err(); err != nil {
++		return "", err
++	}
++	return "gzip", t.Apply(&FileTreeOp{Op: "put", Path: "/catalog.json.gz", src: in})
++}
++
++func datasetViewUngzip(b []byte) ([]byte, error) {
++	r := bytes.NewReader(b)
++	z, err := gzip.NewReader(r)
++	if err != nil {
++		return nil, err
++	}
++	z.Multistream(false)
++	out, err := readAllLimited(z, 1<<30)
++	err = errors.Join(err, z.Close())
++	if err == nil && r.Len() != 0 {
++		err = errors.New("dataset view: trailing compressed catalog data")
++	}
++	return out, err
++}
++
++func datasetViewDigest(s string) bool {
++	b, e := hex.DecodeString(s)
++	return e == nil && len(b) == sha256.Size && s == strings.ToLower(s)
++}
++
++func datasetViewHash(ctx context.Context, r io.Reader, size int64) (string, error) {
++	h := sha256.New()
++	b := make([]byte, min(size, 64<<10))
++	for size > 0 {
++		if err := ctx.Err(); err != nil {
++			return "", err
++		}
++		n, err := io.ReadFull(r, b[:min(int64(len(b)), size)])
++		if err != nil {
++			return "", err
++		}
++		h.Write(b[:n])
++		size -= int64(n)
++	}
++	return hex.EncodeToString(h.Sum(nil)), nil
++}
++
++// DatasetView holds one exact FileTree generation, including all source bodies.
++// It is safe for concurrent read calls; callers must not close during a read.
++type DatasetView struct {
++	tree  *FileTreeReader
++	desc  datasetViewDescriptor
++	refs  []datasetRef
++	files map[string]*FileTreeFileReader
++}
++
++// DatasetViewOpen opens a generation (zero means head); a nonzero expected
++// commitment pins the exact tree. Descriptor validation is separate from
++// VerifyAll, which checks whole source bytes or all recorded projected spans.
++func (s *Store) DatasetViewOpen(id string, gen uint64, expected [32]byte) (v *DatasetView, err error) {
++	r, err := s.FileTreeOpenReader(id, gen)
++	if err != nil {
++		return nil, err
++	}
++	defer func() {
++		if err != nil {
++			r.Close()
++		}
++	}()
++	if expected != ([32]byte{}) && r.Root().Commitment() != expected {
++		return nil, errComposeStale
++	}
++	read := func(path string) ([]byte, error) {
++		f, e := r.Open(path)
++		if e != nil {
++			return nil, e
++		}
++		return readAllLimited(io.NewSectionReader(f, 0, f.Info.Size), 1<<30)
++	}
++	b, err := read("/view.json")
++	if err != nil {
++		return nil, err
++	}
++	var d datasetViewDescriptor
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if err = dec.Decode(&d); err != nil {
++		return nil, err
++	}
++	if err = dec.Decode(new(any)); err != io.EOF {
++		return nil, errors.New("dataset view: trailing descriptor data")
++	}
++	err = nil
++	if d.Version != 1 || !datasetViewDigest(d.CatalogSHA256) {
++		return nil, errors.New("dataset view: unknown or invalid descriptor")
++	}
++	var catalog []byte
++	switch d.CatalogEncoding {
++	case "":
++		catalog, err = read("/catalog.json")
++	case "gzip":
++		var encoded []byte
++		encoded, err = read("/catalog.json.gz")
++		if err == nil {
++			catalog, err = datasetViewUngzip(encoded)
++		}
++	default:
++		return nil, errors.New("dataset view: unknown catalog encoding")
++	}
++	if err != nil {
++		return nil, err
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(catalog)) != d.CatalogSHA256 {
++		return nil, errors.New("dataset view: catalog digest mismatch")
++	}
++	refs, err := datasetCatalog(catalog)
++	if err != nil {
++		return nil, err
++	}
++	if len(refs) == 0 {
++		return nil, errors.New("dataset view: empty catalog")
++	}
++	v = &DatasetView{tree: r, desc: d, refs: refs, files: make(map[string]*FileTreeFileReader, len(d.Sources))}
++	projectedSources := map[string]bool{}
++	for i, src := range d.Sources {
++		if src.Label == "" || i > 0 && src.Label <= d.Sources[i-1].Label || (!src.Projected || src.SHA256 != "") && !datasetViewDigest(src.SHA256) || !src.Projected && len(src.Projection) > 0 {
++			return nil, errors.New("dataset view: invalid source table")
++		}
++		f, e := r.Open(datasetViewSourcePath(i))
++		if e != nil {
++			return nil, e
++		}
++		if f.Info.Size != src.Resolved.Size {
++			return nil, errors.New("dataset view: source size mismatch")
++		}
++		v.files[src.Label] = f
++		if src.Projected {
++			projectedSources[src.Label] = true
++		}
++	}
++	used := map[string]bool{}
++	selected := map[string][][2]int64{}
++	for _, ref := range refs {
++		if ref.url == "" {
++			continue
++		}
++		f := v.files[ref.url]
++		if f == nil || ref.off > f.Info.Size || ref.n >= 0 && ref.n > f.Info.Size-ref.off {
++			return nil, fmt.Errorf("dataset view: invalid reference %q", ref.key)
++		}
++		used[ref.url] = true
++		n := ref.n
++		if n < 0 {
++			n = f.Info.Size - ref.off
++		}
++		if n > 0 && projectedSources[ref.url] {
++			selected[ref.url] = append(selected[ref.url], [2]int64{ref.off, ref.off + n})
++		}
++
++	}
++	if len(used) != len(v.files) {
++		return nil, errors.New("dataset view: unused source")
++	}
++	for _, src := range d.Sources {
++		if !src.Projected {
++			continue
++		}
++		spans := datasetViewSpans(selected[src.Label])
++		if len(spans) != len(src.Projection) {
++			return nil, errors.New("dataset view: projected coverage mismatch")
++		}
++		for i, p := range src.Projection {
++			if p.Offset != spans[i][0] || p.Length != spans[i][1]-spans[i][0] || !datasetViewDigest(p.SHA256) {
++				return nil, errors.New("dataset view: invalid projected extent")
++			}
++		}
++	}
++
++	if d.Capture != nil {
++		file, e := r.Open(datasetViewCaptureFile)
++		if e != nil {
++			return nil, e
++		}
++		raw, e := readAllLimited(io.NewSectionReader(file, 0, file.Info.Size), captureMax)
++		if e != nil {
++			return nil, e
++		}
++		if e = datasetViewCheckCapture(d.Capture, raw, d.Sources); e != nil {
++			return nil, e
++		}
++	}
++	return v, nil
++}
++
++func (v *DatasetView) Close() error        { return v.tree.Close() }
++func (v *DatasetView) Root() *FileTreeRoot { return v.tree.Root() }
++func (v *DatasetView) Keys() []string {
++	keys := make([]string, len(v.refs))
++	for i, r := range v.refs {
++		keys[i] = r.key
++	}
++	return keys
++}
++func (v *DatasetView) Capture() *DatasetViewCapture {
++	if v.desc.Capture == nil {
++		return nil
++	}
++	c := *v.desc.Capture
++	c.Bindings = maps.Clone(c.Bindings)
++	return &c
++}
++
++func (v *DatasetView) Sources() []DatasetViewSource {
++	out := slices.Clone(v.desc.Sources)
++	for i := range out {
++		out[i].Projection = slices.Clone(out[i].Projection)
++	}
++	return out
++}
++func (v *DatasetView) VerifyAll(ctx context.Context) error {
++	for _, s := range v.desc.Sources {
++		f := v.files[s.Label]
++		if s.Projected {
++			for _, p := range s.Projection {
++				hash, err := datasetViewHash(ctx, io.NewSectionReader(f, p.Offset, p.Length), p.Length)
++				if err != nil {
++					return err
++				}
++				if hash != p.SHA256 {
++					return fmt.Errorf("dataset view: projected source %q extent digest mismatch", s.Label)
++				}
++			}
++			continue
++		}
++		hash, err := datasetViewHash(ctx, io.NewSectionReader(f, 0, f.Info.Size), f.Info.Size)
++		if err != nil {
++			return err
++		}
++		if hash != s.SHA256 {
++			return fmt.Errorf("dataset view: source %q digest mismatch", s.Label)
++		}
++	}
++	return ctx.Err()
++}
++
++// ReadMany emits requested keys in caller order, including duplicates. Unknown
++// keys fail before emission. A callback reads its body synchronously; the reader
++// is only valid until that callback returns. Adjacent/overlapping small ranges
++// share one source read; arbitrary gaps and large ranges remain direct streams.
++func (v *DatasetView) ReadMany(ctx context.Context, keys []string, emit func(string, io.Reader, int64) error) error {
++	lookup := func(key string) int {
++		i, ok := slices.BinarySearchFunc(v.refs, key, func(r datasetRef, k string) int { return strings.Compare(r.key, k) })
++		if !ok {
++			return -1
++		}
++		return i
++	}
++	for _, key := range keys {
++		if lookup(key) < 0 {
++			return fmt.Errorf("dataset view: %q: %w", key, fs.ErrNotExist)
++		}
++	}
++	type request struct {
++		i      int
++		url    string
++		off, n int64
++	}
++	const window = 64 << 10
++	for start := 0; start < len(keys); start += 256 {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		part := keys[start:min(start+256, len(keys))]
++		readers := make([]io.Reader, len(part))
++		sizes := make([]int64, len(part))
++		var small []request
++		for i, k := range part {
++			ref := v.refs[lookup(k)]
++			if ref.url == "" {
++				readers[i] = bytes.NewReader(ref.data)
++				sizes[i] = int64(len(ref.data))
++				continue
++			}
++			f := v.files[ref.url]
++			n := ref.n
++			if n < 0 {
++				n = f.Info.Size - ref.off
++			}
++			sizes[i] = n
++			readers[i] = io.NewSectionReader(f, ref.off, n)
++			if n > 0 && n <= window {
++				small = append(small, request{i, ref.url, ref.off, n})
++			}
++		}
++		slices.SortFunc(small, func(a, b request) int {
++			if c := strings.Compare(a.url, b.url); c != 0 {
++				return c
++			}
++			return cmp.Compare(a.off, b.off)
++		})
++		for i := 0; i < len(small); {
++			first := small[i]
++			end := first.off + first.n
++			j := i + 1
++			for ; j < len(small); j++ {
++				q := small[j]
++				if q.url != first.url || q.off > end || q.off+q.n-first.off > window {
++					break
++				}
++				end = max(end, q.off+q.n)
++			}
++			if j > i+1 {
++				b := make([]byte, end-first.off)
++				if _, err := io.ReadFull(io.NewSectionReader(v.files[first.url], first.off, int64(len(b))), b); err != nil {
++					return err
++				}
++				for _, q := range small[i:j] {
++					readers[q.i] = bytes.NewReader(b[q.off-first.off : q.off-first.off+q.n])
++				}
++			}
++			i = j
++		}
++		for i, k := range part {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			if err := emit(k, readers[i], sizes[i]); err != nil {
++				return err
++			}
++		}
++	}
++	return ctx.Err()
++}
++
++// WriteBatch emits an ordered local interchange stream. The ZDV1 header is
++// magic, 32-byte FileTree commitment, and an unsigned varint record count.
++// Each record is key byte length (uvarint), key, body length (uvarint), body,
++// and 32-byte SHA-256 of that body. All integers use the standard Go uvarint
++// encoding. The receiver requires the declared count and exact EOF; on I/O
++// failure a prefix may have been written. Unknown keys fail before any output.
++// Duplicate keys and zero-length bodies are retained.
++func (v *DatasetView) WriteBatch(ctx context.Context, keys []string, w io.Writer) error {
++	for _, key := range keys {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		if _, ok := slices.BinarySearchFunc(v.refs, key, func(r datasetRef, k string) int { return strings.Compare(r.key, k) }); !ok {
++			return fmt.Errorf("dataset view: %q: %w", key, fs.ErrNotExist)
++		}
++	}
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	write := func(b []byte) error {
++		n, err := w.Write(b)
++		if err == nil && n != len(b) {
++			err = io.ErrShortWrite
++		}
++		return err
++	}
++	put := func(n uint64) error { var b [10]byte; return write(binary.AppendUvarint(b[:0], n)) }
++	commit := v.Root().Commitment()
++	if err := write([]byte("ZDV1")); err != nil {
++		return err
++	}
++	if err := write(commit[:]); err != nil {
++		return err
++	}
++	if err := put(uint64(len(keys))); err != nil {
++		return err
++	}
++	return v.ReadMany(ctx, keys, func(key string, r io.Reader, n int64) error {
++		if err := put(uint64(len(key))); err != nil {
++			return err
++		}
++		if err := write([]byte(key)); err != nil {
++			return err
++		}
++		if err := put(uint64(n)); err != nil {
++			return err
++		}
++		h := sha256.New()
++		got, err := io.Copy(io.MultiWriter(w, h), r)
++		if err != nil {
++			return err
++		}
++		if got != n {
++			return io.ErrUnexpectedEOF
++		}
++		return write(h.Sum(nil))
++	})
++}
++
+ // datasetCuts lists the ranges of an object of size bytes that end wherever a reference to it starts or ends.
+ func datasetCuts(refs []datasetRef, url string, size int64) (ranges []ComposeRange, err error) {
+ 	ends := []int64{0, size}
+@@ -225771,13 +226602,210 @@
+ 	return total, put(meta)
+ }
+ 
++const datasetViewUsage = `       zeros3 dataset view-create -store DIR -bindings FILE [-tree ID] [-projected] [-capture SERIES@N] [-capture-commitment HEX] CATALOG.json
++       zeros3 dataset view-list -store DIR -tree ID [-gen N] [-commitment HEX]
++       zeros3 dataset view-cat -store DIR -tree ID [-gen N] [-commitment HEX] KEY
++       zeros3 dataset view-batch -store DIR -tree ID [-gen N] [-commitment HEX] KEYS.json
++         ordered SHA-256 framed ZDV1 stream; KEYS.json is a JSON string array (or - for stdin).
++       zeros3 dataset view-verify -store DIR -tree ID [-gen N] [-commitment HEX]
++Local immutable dataset views (with the store stopped). Bindings is a JSON map
++from catalog source labels to local compose sources. No external URLs are opened.
++With -capture, bindings map each label to {member,key} for a snapshot,
++{member,path} for a tree, or {member} for a volume in the exact capture.
++-projected makes unreferenced ranges holes in this view; shared physical chunks may remain.`
++
++func runDatasetView(args []string) {
++	mode := args[0]
++	f := flag.NewFlagSet("dataset "+mode, flag.ExitOnError)
++	f.Usage = func() { fmt.Fprintln(f.Output(), datasetViewUsage) }
++	dir := f.String("store", "", "local stopped store")
++	id := f.String("tree", "", "tree ID (generated for create if omitted)")
++	var binding, commit *string
++	var gen *uint64
++	var capture, capCommit *string
++	projected := new(bool)
++	if mode == "view-create" {
++		binding = f.String("bindings", "", "JSON file mapping exact labels to local compose sources")
++		projected = f.Bool("projected", false, "retain referenced ranges only in the logical view")
++		capture = f.String("capture", "", "capture SERIES@N; binds sources by member name")
++		capCommit = f.String("capture-commitment", "", "require this exact capture root commitment")
++	} else {
++		gen = f.Uint64("gen", 0, "generation (0: head)")
++		commit = f.String("commitment", "", "require this exact root commitment")
++	}
++	f.Parse(args[1:])
++	if *dir == "" || mode != "view-create" && *id == "" || mode == "view-create" && *binding == "" ||
++		f.NArg() != map[string]int{"view-create": 1, "view-list": 0, "view-cat": 1, "view-batch": 1, "view-verify": 0}[mode] {
++		f.Usage()
++		os.Exit(2)
++	}
++	err := func() (err error) {
++		ctx := context.Background()
++		// Use the same stopped-store owner as local typed-root mutations.
++		// In-process generation holds are not cross-process reader leases.
++		s, err := OpenStore(*dir)
++		if err != nil {
++			return err
++		}
++		defer func() { err = errors.Join(err, s.Close()) }()
++		read := func(path string) ([]byte, error) {
++			in, e := os.Open(path)
++			if e != nil {
++				return nil, e
++			}
++			defer in.Close()
++			return readAllLimited(in, 1<<30)
++		}
++		print := func(v any) error { enc := json.NewEncoder(os.Stdout); enc.SetIndent("", "  "); return enc.Encode(v) }
++		type receipt struct {
++			Tree       string              `json:"tree"`
++			Generation uint64              `json:"generation"`
++			Commitment string              `json:"commitment"`
++			Keys       []string            `json:"keys,omitempty"`
++			Sources    []DatasetViewSource `json:"sources,omitempty"`
++			Capture    *DatasetViewCapture `json:"capture,omitempty"`
++			Verified   bool                `json:"verified,omitempty"`
++		}
++		describe := func(root *FileTreeRoot) receipt {
++			return receipt{Tree: root.Tree, Generation: root.Gen, Commitment: fmt.Sprintf("%x", root.Commitment())}
++		}
++		if mode == "view-create" {
++			b, e := read(*binding)
++			if e != nil {
++				return e
++			}
++			decode := func(v any) error {
++				dec := json.NewDecoder(bytes.NewReader(b))
++				dec.DisallowUnknownFields()
++				if e := dec.Decode(v); e != nil {
++					return e
++				}
++				if e := dec.Decode(new(any)); e != io.EOF {
++					return errors.New("dataset view: trailing binding data")
++				}
++				return nil
++			}
++			catalog, e := read(f.Arg(0))
++			if e != nil {
++				return e
++			}
++			var root *FileTreeRoot
++			if *capture != "" {
++				series, gen, e := captureArg(*capture)
++				if e != nil {
++					return e
++				}
++				var expected [32]byte
++				if *capCommit != "" {
++					expected, e = decodeHexSHA256(*capCommit)
++					if e != nil {
++						return e
++					}
++					if expected == ([32]byte{}) {
++						return errors.New("dataset view: empty capture commitment")
++					}
++				}
++				var bindings map[string]DatasetViewCaptureBinding
++				if e = decode(&bindings); e != nil {
++					return e
++				}
++				root, e = s.DatasetViewCreateFromCapture(ctx, *id, series, gen, expected, catalog, bindings, *projected)
++				if e != nil {
++					return e
++				}
++			} else {
++				if *capCommit != "" {
++					return errors.New("dataset view: -capture-commitment requires -capture")
++				}
++				var bindings map[string]ComposeSource
++				if e = decode(&bindings); e != nil {
++					return e
++				}
++				root, e = s.datasetViewCreate(ctx, *id, catalog, bindings, *projected, nil)
++			}
++			if e != nil {
++				return e
++			}
++			return print(describe(root))
++		}
++		var expected [32]byte
++		if *commit != "" {
++			expected, err = decodeHexSHA256(*commit)
++			if err != nil {
++				return err
++			}
++			if expected == ([32]byte{}) {
++				return errors.New("dataset view: empty commitment")
++			}
++		}
++		v, err := s.DatasetViewOpen(*id, *gen, expected)
++		if err != nil {
++			return err
++		}
++		defer v.Close()
++		if mode == "view-batch" {
++			var b []byte
++			if f.Arg(0) == "-" {
++				b, err = readAllLimited(os.Stdin, 1<<30)
++			} else {
++				b, err = read(f.Arg(0))
++			}
++			if err != nil {
++				return err
++			}
++			var keys []string
++			if err = json.Unmarshal(b, &keys); err != nil {
++				return err
++			}
++			if keys == nil {
++				return errors.New("dataset view: keys must be a JSON string array")
++			}
++			w := bufio.NewWriterSize(os.Stdout, 256<<10)
++			err = v.WriteBatch(ctx, keys, w)
++			if err != nil {
++				return err
++			}
++			return w.Flush()
++		}
++		if mode == "view-cat" {
++			return v.ReadMany(ctx, []string{f.Arg(0)}, func(_ string, r io.Reader, n int64) error {
++				copied, e := io.Copy(os.Stdout, r)
++				if e == nil && copied != n {
++					e = io.ErrUnexpectedEOF
++				}
++				return e
++			})
++		}
++		out := describe(v.Root())
++		out.Sources = v.Sources()
++		out.Capture = v.Capture()
++		if mode == "view-list" {
++			out.Keys = v.Keys()
++		} else {
++			if err := v.VerifyAll(ctx); err != nil {
++				return err
++			}
++			out.Verified = true
++		}
++		return print(out)
++	}()
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: dataset %s: %v\n", mode, err)
++		os.Exit(1)
++	}
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && slices.Contains([]string{"view-create", "view-list", "view-cat", "view-batch", "view-verify"}, args[0]) {
++		runDatasetView(args)
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+-`+datasetVersionsUsage+"\n")
++`+datasetViewUsage+"\n"+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
+ 	}
+ 	if len(args) > 0 && slices.Contains([]string{"changes", "fetch", "publish"}, args[0]) {

@@ -1,0 +1,12 @@
+=== RUN   TestBacklogDatasetViewCLI2814
+    regression_test.go:395: actual separate stopped-store CLI creates, reopens, lists, streams70000 exact bytes and empty range, verifies and refuses unknown key
+--- PASS: TestBacklogDatasetViewCLI2814 (0.12s)
+=== RUN   TestBacklogDatasetBatchCLI2827
+    regression_test.go:890: actual separate-process local ZDV1 CLI, duplicate/empty/binary ordering and SHA exact, malformed/unknown zero-output refusal
+--- PASS: TestBacklogDatasetBatchCLI2827 (0.07s)
+=== RUN   TestBacklogCaptureDatasetBinding2833
+    regression_test.go:1117: native actual cross-root capture=01a2bc56-bfd7-7409-8cda-29dd8360a8d3@1 118eba73f5d7baf86ba1cce6f7f19cfd00c870fb6301feeacc6b8b69e15b75ee, old tree/volume generations and snapshot retired; exact projected virtual dataset 20077 keys/6147521 bytes after GC/reopen, create=85.297469ms read=31.575486ms
+--- PASS: TestBacklogCaptureDatasetBinding2833 (0.42s)
+=== RUN   TestBacklogCaptureDatasetCLI2833
+--- PASS: TestBacklogCaptureDatasetCLI2833 (0.05s)
+PASS
