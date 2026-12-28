@@ -1,0 +1,1 @@
+First reference compile-only unused fmt import, no runtime claim. Corrected independent reference2622 retains actual source design and skips genuine no-base non-delta control only, first receipt preserved.

@@ -1,0 +1,25 @@
+=== RUN   TestBacklogLocalAuthorityAbsence2620
+=== RUN   TestBacklogLocalAuthorityAbsence2620/grouped=false
+    regression_test.go:113: grouped=false rep=0 arm=stock exact misses=10220 wall=45.823264ms allocations=18007664
+    regression_test.go:113: grouped=false rep=0 arm=local-hint exact misses=10220 wall=3.341065ms allocations=978712
+    regression_test.go:113: grouped=false rep=1 arm=stock exact misses=10220 wall=39.213464ms allocations=18007664
+    regression_test.go:113: grouped=false rep=1 arm=local-hint exact misses=10220 wall=2.332912ms allocations=0
+    regression_test.go:113: grouped=false rep=2 arm=stock exact misses=10220 wall=40.876465ms allocations=18007664
+    regression_test.go:113: grouped=false rep=2 arm=local-hint exact misses=10220 wall=2.014211ms allocations=0
+    regression_test.go:113: grouped=false rep=3 arm=stock exact misses=10220 wall=40.779373ms allocations=18007696
+    regression_test.go:113: grouped=false rep=3 arm=local-hint exact misses=10220 wall=2.034102ms allocations=0
+    regression_test.go:204: actual local owner publication/revert exact generation=1/2/3 shared bypass and deep exact
+=== RUN   TestBacklogLocalAuthorityAbsence2620/grouped=true
+    regression_test.go:113: grouped=true rep=0 arm=stock exact misses=10220 wall=35.36623ms allocations=14900784
+    regression_test.go:113: grouped=true rep=0 arm=local-hint exact misses=10220 wall=4.595379ms allocations=823368
+    regression_test.go:113: grouped=true rep=1 arm=stock exact misses=10220 wall=40.602957ms allocations=14900800
+    regression_test.go:113: grouped=true rep=1 arm=local-hint exact misses=10220 wall=1.905467ms allocations=0
+    regression_test.go:113: grouped=true rep=2 arm=stock exact misses=10220 wall=31.006287ms allocations=14900784
+    regression_test.go:113: grouped=true rep=2 arm=local-hint exact misses=10220 wall=1.654849ms allocations=0
+    regression_test.go:113: grouped=true rep=3 arm=stock exact misses=10220 wall=31.051835ms allocations=14900896
+    regression_test.go:113: grouped=true rep=3 arm=local-hint exact misses=10220 wall=1.782051ms allocations=0
+    regression_test.go:204: actual local owner publication/revert exact generation=1/2/3 shared bypass and deep exact
+--- PASS: TestBacklogLocalAuthorityAbsence2620 (0.51s)
+    --- PASS: TestBacklogLocalAuthorityAbsence2620/grouped=false (0.26s)
+    --- PASS: TestBacklogLocalAuthorityAbsence2620/grouped=true (0.22s)
+PASS

@@ -1,0 +1,67 @@
+// snapSummaryMemo retains successful immutable catalog subtree validation for
+// just one ordinary summary scan. A ref binds digest, encoded length and
+// level; child boundaries and each catalog's root counts remain separate.
+type snapSummaryAggregate struct {
+	first, last    string
+	objects, bytes int64
+}
+type snapSummaryMemo struct {
+	nodes map[volRef]snapSummaryAggregate
+}
+
+const snapSummaryMemoMax = 16384
+
+func (m *snapSummaryMemo) node(s *Store, ref volRef) (snapSummaryAggregate, error) {
+	if v, ok := m.nodes[ref]; ok {
+		return v, nil
+	}
+	n, err := s.mapNode(snapMap, ref)
+	if err != nil {
+		return snapSummaryAggregate{}, err
+	}
+	v := snapSummaryAggregate{first: n.keys[0], last: n.keys[len(n.keys)-1]}
+	if ref.level == 0 {
+		for i := range n.keys {
+			r, err := snapDecodeRow(n.vals[i])
+			if err != nil {
+				return snapSummaryAggregate{}, err
+			}
+			v.objects++
+			v.bytes += r.size
+		}
+	} else {
+		for i, k := range n.kids {
+			r, err := m.node(s, k)
+			if err != nil {
+				return snapSummaryAggregate{}, err
+			}
+			if r.first != n.keys[i] || i+1 < len(n.keys) && r.last >= n.keys[i+1] {
+				return snapSummaryAggregate{}, fmt.Errorf("%w: catalog node %x holds keys of another", errSnapshotCorrupt, k.sum)
+			}
+			v.last = r.last
+			v.objects += r.objects
+			v.bytes += r.bytes
+		}
+	}
+	if len(m.nodes) < snapSummaryMemoMax {
+		if m.nodes == nil {
+			m.nodes = make(map[volRef]snapSummaryAggregate)
+		}
+		m.nodes[ref] = v
+	}
+	return v, nil
+}
+func (m *snapSummaryMemo) check(s *Store, c *snapCatalog) error {
+	var v snapSummaryAggregate
+	var err error
+	if c.tree.n != 0 {
+		v, err = m.node(s, c.tree)
+		if err != nil {
+			return err
+		}
+	}
+	if v.objects != c.objects || v.bytes != c.bytes {
+		return fmt.Errorf("%w: the catalog has %d objects of %d bytes, its root says %d of %d", errSnapshotCorrupt, v.objects, v.bytes, c.objects, c.bytes)
+	}
+	return nil
+}

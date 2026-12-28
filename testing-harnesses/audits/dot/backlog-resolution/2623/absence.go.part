@@ -1,0 +1,50 @@
+// authServeRecord is an advisory absence cache only for a foreground reader in
+// the store that holds the existing exclusive maintenance writer lease. Other
+// processes and ordinary (nonexclusive) writers still need the original
+// freshness checks: auth.gen is local, not a cross-process publication token.
+// Verification, planning, import, GC and background readers do not use it.
+const authNegativeMax = 2048
+
+func (s *Store) authServeRecord(sha [32]byte, bg bool) (*authRecord, error) {
+	a := &s.auth
+	if bg || !s.maintOwner || s.sharedOpen || !a.mayHave.Load() || a.changing.Load() != 0 {
+		return s.authLoad(sha)
+	}
+	g := a.gen.Load()
+	a.negativeMu.RLock()
+	_, hit := a.negative[sha]
+	hit = hit && a.negativeGen == g
+	a.negativeMu.RUnlock()
+	if hit && a.gen.Load() == g && a.changing.Load() == 0 {
+		return nil, nil
+	}
+	r, e := s.authLoad(sha)
+	if r != nil || e != nil || a.gen.Load() != g || a.changing.Load() != 0 {
+		return r, e
+	}
+	a.negativeMu.Lock()
+	defer a.negativeMu.Unlock()
+	if a.gen.Load() != g || a.changing.Load() != 0 {
+		return r, e
+	}
+	if a.negativeGen != g || a.negative == nil {
+		a.negativeGen = g
+		clear(a.negative)
+		if a.negative == nil {
+			a.negative = make(map[[32]byte]struct{}, authNegativeMax)
+		}
+		a.negativeOrder = a.negativeOrder[:0]
+		a.negativeNext = 0
+	}
+	if _, ok := a.negative[sha]; !ok {
+		if len(a.negativeOrder) < authNegativeMax {
+			a.negativeOrder = append(a.negativeOrder, sha)
+		} else {
+			delete(a.negative, a.negativeOrder[a.negativeNext])
+			a.negativeOrder[a.negativeNext] = sha
+			a.negativeNext = (a.negativeNext + 1) % authNegativeMax
+		}
+		a.negative[sha] = struct{}{}
+	}
+	return r, e
+}

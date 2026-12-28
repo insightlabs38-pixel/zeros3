@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100456,6 +100456,8 @@
+ 	// Neither the buffer nor the decoded pages move between scans.
+ 	var scratch []byte
+ 	var slot **decodedCatalogPages
++	var summary *snapSummaryMemo
++	if o.summaryOnly {summary=&snapSummaryMemo{}}
+ 	if reuse {
+ 		slot = &pages
+ 	}
+@@ -100478,7 +100480,7 @@
+ 				continue
+ 			}
+ 		}
+-		entry, detail, rerr, derr := s.readSnapshotCatalogEntryAs(id, filepath.Join(dir, name), full == nil || full(id), o.cats, notePage, checked, slot, &scratch, o.summaryOnly)
++		entry, detail, rerr, derr := s.readSnapshotCatalogEntryAsMemo(id, filepath.Join(dir, name), full == nil || full(id), o.cats, notePage, checked, slot, &scratch, summary, o.summaryOnly)
+ 		if rerr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+@@ -100505,6 +100507,10 @@
+ 
+ // readSnapshotCatalogEntryAs answers a catalog from its root alone when cats is set.
+ func (s *Store) readSnapshotCatalogEntryAs(id, path string, full, cats bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte, summaryOnly ...bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
++return s.readSnapshotCatalogEntryAsMemo(id,path,full,cats,notePage,checked,slot,scratch,nil,summaryOnly...)
++}
++
++func (s *Store) readSnapshotCatalogEntryAsMemo(id, path string, full, cats bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte, summary *snapSummaryMemo, summaryOnly ...bool) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+ 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+ 	stamp := fileStampOf(path)
+ 	if m := s.snapMemoGet(id); m != nil && (!full || cats && m.cat != nil) {
+@@ -100534,7 +100540,7 @@
+ 		fireTestHook(hookSnapshotCatalogDecode)
+ 		c, err := s.snapCatalogOf("", data)
+ 		if err == nil {
+-			err = s.snapRows(c, func(string, *snapRow) error { return nil })
++			if summary != nil {err=summary.check(s,c)}else{err = s.snapRows(c, func(string, *snapRow) error { return nil })}
+ 			if err != nil && !errors.Is(err, errSnapshotCorrupt) {
+ 				err = fmt.Errorf("%w: %w", errSnapshotCorrupt, err)
+ 			}
+@@ -276590,6 +276596,74 @@
+ 	return nil
+ }
+ 
++// snapSummaryMemo retains successful immutable catalog subtree validation for
++// just one ordinary summary scan. A ref binds digest, encoded length and
++// level; child boundaries and each catalog's root counts remain separate.
++type snapSummaryAggregate struct {
++	first, last    string
++	objects, bytes int64
++}
++type snapSummaryMemo struct {
++	nodes map[volRef]snapSummaryAggregate
++}
++
++const snapSummaryMemoMax = 16384
++
++func (m *snapSummaryMemo) node(s *Store, ref volRef) (snapSummaryAggregate, error) {
++	if v, ok := m.nodes[ref]; ok {
++		return v, nil
++	}
++	n, err := s.mapNode(snapMap, ref)
++	if err != nil {
++		return snapSummaryAggregate{}, err
++	}
++	v := snapSummaryAggregate{first: n.keys[0], last: n.keys[len(n.keys)-1]}
++	if ref.level == 0 {
++		for i := range n.keys {
++			r, err := snapDecodeRow(n.vals[i])
++			if err != nil {
++				return snapSummaryAggregate{}, err
++			}
++			v.objects++
++			v.bytes += r.size
++		}
++	} else {
++		for i, k := range n.kids {
++			r, err := m.node(s, k)
++			if err != nil {
++				return snapSummaryAggregate{}, err
++			}
++			if r.first != n.keys[i] || i+1 < len(n.keys) && r.last >= n.keys[i+1] {
++				return snapSummaryAggregate{}, fmt.Errorf("%w: catalog node %x holds keys of another", errSnapshotCorrupt, k.sum)
++			}
++			v.last = r.last
++			v.objects += r.objects
++			v.bytes += r.bytes
++		}
++	}
++	if len(m.nodes) < snapSummaryMemoMax {
++		if m.nodes == nil {
++			m.nodes = make(map[volRef]snapSummaryAggregate)
++		}
++		m.nodes[ref] = v
++	}
++	return v, nil
++}
++func (m *snapSummaryMemo) check(s *Store, c *snapCatalog) error {
++	var v snapSummaryAggregate
++	var err error
++	if c.tree.n != 0 {
++		v, err = m.node(s, c.tree)
++		if err != nil {
++			return err
++		}
++	}
++	if v.objects != c.objects || v.bytes != c.bytes {
++		return fmt.Errorf("%w: the catalog has %d objects of %d bytes, its root says %d of %d", errSnapshotCorrupt, v.objects, v.bytes, c.objects, c.bytes)
++	}
++	return nil
++}
++
+ // snapDescriptor is the catalog as a descriptor.
+ func (s *Store) snapDescriptor(c *snapCatalog) (snapshotDescriptorV1, error) {
+ 	d := c.head()

@@ -1,0 +1,23 @@
+=== RUN   TestBacklogLiteralIsolation2622
+=== RUN   TestBacklogLiteralIsolation2622/real-source-revision
+    regression_test.go:78: actual base=2b0ce2cd3c5b3b3bc4c439f56f4f75d7860edd354efecfb8685ed833f257aecc target=8b4eb6ca530e84d53cb374db0de7a1c13c1bb71e2c007599978aebc1aee069f7 lengths=2097152/2097152
+    regression_test.go:186: case=real-source-revision arm=stock native envelope=2393 pieces=1 raw/coded frames=0/5 source allocation delta=4096 exact cold ranges=12 logical piece bytes=1197435 program bytes=7061 encode=2.330027ms
+    regression_test.go:186: case=real-source-revision arm=isolation native envelope=2393 pieces=1 raw/coded frames=0/5 source allocation delta=4096 exact cold ranges=12 logical piece bytes=1197435 program bytes=7061 encode=1.494887ms
+=== RUN   TestBacklogLiteralIsolation2622/compressed-edit
+    regression_test.go:78: actual base=8b4eb6ca530e84d53cb374db0de7a1c13c1bb71e2c007599978aebc1aee069f7 target=75947878ed9a4c8b0211d7044eda0858d1a789167bd913d6e08d5674feee40d4 lengths=2097152/2097152
+    regression_test.go:186: case=compressed-edit arm=stock native envelope=58705 pieces=4 raw/coded frames=1/4 source allocation delta=65536 exact cold ranges=16 logical piece bytes=1556467 program bytes=191433 encode=23.767124ms
+    regression_test.go:186: case=compressed-edit arm=isolation native envelope=58705 pieces=4 raw/coded frames=1/4 source allocation delta=65536 exact cold ranges=16 logical piece bytes=1556467 program bytes=191433 encode=32.979974ms
+=== RUN   TestBacklogLiteralIsolation2622/ELF-edit
+    regression_test.go:78: actual base=f5d40edaeec1746ea9a8f7a38b8be110b8d9d8c59680ee0afa62348d9424549b target=424c7cdf32573f484e75848d7776cf2f117ad5a04d1d2356bcaae31858c8ca63 lengths=2097152/2097152
+    regression_test.go:186: case=ELF-edit arm=stock native envelope=21623 pieces=2 raw/coded frames=1/4 source allocation delta=24576 exact cold ranges=16 logical piece bytes=2141150 program bytes=69964 encode=16.628667ms
+    regression_test.go:186: case=ELF-edit arm=isolation native envelope=21623 pieces=2 raw/coded frames=1/4 source allocation delta=24576 exact cold ranges=16 logical piece bytes=2141150 program bytes=69964 encode=19.606949ms
+=== RUN   TestBacklogLiteralIsolation2622/real-Git-pack
+    regression_test.go:78: actual base=3ef6c72315473c1bed6ba9a0ada74d9890549def894d94fe7f137f83dd1bc5d8 target=e95940d66c2cf9a0a84bd2d1991fbeca7bae2f576e3ed0ffd1d405212966ed8c lengths=121532/328686
+    regression_test.go:186: case=real-Git-pack arm=stock native envelope=202879 pieces=9 raw/coded frames=1/2 source allocation delta=217088 exact cold ranges=12 logical piece bytes=1386722 program bytes=1013762 encode=12.388805ms
+    regression_test.go:186: case=real-Git-pack arm=isolation native envelope=203112 pieces=8 raw/coded frames=3/4 source allocation delta=217088 exact cold ranges=12 logical piece bytes=976856 program bytes=406228 encode=8.991285ms
+--- PASS: TestBacklogLiteralIsolation2622 (0.88s)
+    --- PASS: TestBacklogLiteralIsolation2622/real-source-revision (0.18s)
+    --- PASS: TestBacklogLiteralIsolation2622/compressed-edit (0.28s)
+    --- PASS: TestBacklogLiteralIsolation2622/ELF-edit (0.22s)
+    --- PASS: TestBacklogLiteralIsolation2622/real-Git-pack (0.13s)
+PASS
