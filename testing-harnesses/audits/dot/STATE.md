@@ -5818,3 +5818,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 10:17 UTC: 49906692 verified22 paths count615; 2814 CLI successor verified. 2816 stock actual catalog physics reference0 raw782,336→gzip196,608 full allocated, sparse110,592→40,960. 2817 protected exact cut metadata projection active; 2818 coherent automatic lossless gzip successor queued. No cumulative.
 
 2026-12-28 10:20 UTC: 228e48ac verified13 paths count615. 2817 failed prepopulated private snapshot fixture preserved and corrected reference queued after2818; 2819 owner-control reference queued. 2818 native automatic gzip normal/producer0 exact full188,416 allocated, old raw/large spill/CLI, race active. Reclaimed148.66MB and178.43MB old compiler archives10:18/10:20. No cumulative.
+
+2026-12-28 10:23 UTC: a5cbfc2e verified14 paths count615. 2818 normal/producer0, race producer passed then actual tests running. 2817 corrected, 2819 owner, 2820 sparse whole source semantics distinct reference queued serially. Reclaimed148.75MB old compiler archive10:22. No cumulative.
+
+2026-12-28 10:23 UTC: 2818 same-slot #615 native automatic gzip all0 exact finalcb492c83 pending separate verification, prior2812/2814 not additive. Actual 188,416 allocated from full real virtual view, raw778,240 and materialized7,131,136. 2817 corrected protected inventory compiling, 2819/2820 queued. No cumulative.

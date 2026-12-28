@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeDatasetView2812
+    regression_test.go:114: actual aligned multi-file native view references=20077 source bodies=4 additional reachable=186973 allocated=188416 create=95.192467ms
+    regression_test.go:201: actual native durable virtual view panel=random1024 exact=1024 logical=313933 wall=3.639705ms allocation=2347400
+    regression_test.go:201: actual native durable virtual view panel=full exact=20077 logical=6147521 wall=23.38994ms allocation=21459536
+--- PASS: TestBacklogNativeDatasetView2812 (0.49s)
+=== RUN   TestBacklogDatasetViewBoundaries2812
+--- PASS: TestBacklogDatasetViewBoundaries2812 (0.03s)
+=== RUN   TestBacklogDatasetViewCLI2814
+    regression_test.go:392: actual separate stopped-store CLI creates, reopens, lists, streams70000 exact bytes and empty range, verifies and refuses unknown key
+--- PASS: TestBacklogDatasetViewCLI2814 (0.08s)
+=== RUN   TestBacklogDatasetViewCatalogEncoding2818
+    regression_test.go:479: automatic catalog representation original=11 encoding="" stored=11 exact original digest
+    regression_test.go:479: automatic catalog representation original=131080 encoding="gzip" stored=204 exact original digest
+    regression_test.go:479: automatic catalog representation original=9437192 encoding="gzip" stored=9388 exact original digest
+--- PASS: TestBacklogDatasetViewCatalogEncoding2818 (0.68s)
+PASS
