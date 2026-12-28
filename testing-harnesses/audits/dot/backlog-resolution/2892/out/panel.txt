@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeFileTreeBGZF2890
+    regression_test.go:149: actual native immutable source=0 bytes=181 decoded=15 blocks=6 exact concurrent ranges=98
+    regression_test.go:149: actual native immutable source=1 bytes=345315 decoded=1744687 blocks=29 exact concurrent ranges=167
+    regression_test.go:149: actual native immutable source=2 bytes=181 decoded=15 blocks=6 exact concurrent ranges=98
+--- PASS: TestBacklogNativeFileTreeBGZF2890 (0.19s)
+=== RUN   TestBacklogNativeBGZFVirtual2892
+    regression_test.go:280: paired upstream native 11target.bam distinct valid offsets=2 invalid=1 decoded=4463 marker=true
+    regression_test.go:280: paired upstream native bedcov.bam distinct valid offsets=2 invalid=0 decoded=23394 marker=true
+    regression_test.go:280: paired upstream native ce5b.bam distinct valid offsets=6 invalid=0 decoded=1912 marker=true
+    regression_test.go:280: paired upstream native colons.bam distinct valid offsets=6 invalid=0 decoded=646 marker=true
+    regression_test.go:280: paired upstream native mpileup1.bam distinct valid offsets=2 invalid=0 decoded=328122 marker=true
+    regression_test.go:280: paired upstream native range.bam distinct valid offsets=5 invalid=0 decoded=33224 marker=true
+--- PASS: TestBacklogNativeBGZFVirtual2892 (0.05s)
+PASS

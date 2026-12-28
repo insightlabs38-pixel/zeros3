@@ -1,0 +1,27 @@
+=== RUN   TestBacklogBGZFFreshVerifiedPlainMemo2893
+    regression_test.go:157: actual case=repeat mode=0 rep=0 wall=190.527813ms alloc=64230240 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=repeat mode=1 rep=0 wall=14.359248ms alloc=18390696 reuse=255 decode=1 held=65536
+    regression_test.go:157: actual case=repeat mode=1 rep=1 wall=16.497903ms alloc=18390584 reuse=255 decode=1 held=65536
+    regression_test.go:157: actual case=repeat mode=0 rep=1 wall=173.569104ms alloc=64229680 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=repeat mode=0 rep=2 wall=177.332267ms alloc=64229744 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=repeat mode=1 rep=2 wall=9.86716ms alloc=18390600 reuse=255 decode=1 held=65536
+    regression_test.go:157: actual case=repeat mode=1 rep=3 wall=10.010115ms alloc=18390600 reuse=255 decode=1 held=65536
+    regression_test.go:157: actual case=repeat mode=0 rep=3 wall=192.498849ms alloc=64229632 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=grouped mode=0 rep=0 wall=92.523203ms alloc=64452896 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=grouped mode=1 rep=0 wall=18.66209ms alloc=26679488 reuse=212 decode=60 held=65536
+    regression_test.go:157: actual case=grouped mode=1 rep=1 wall=18.666117ms alloc=26679312 reuse=212 decode=60 held=65536
+    regression_test.go:157: actual case=grouped mode=0 rep=1 wall=72.406806ms alloc=64452960 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=grouped mode=0 rep=2 wall=86.3098ms alloc=64453040 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=grouped mode=1 rep=2 wall=35.438914ms alloc=26679360 reuse=212 decode=60 held=65536
+    regression_test.go:157: actual case=grouped mode=1 rep=3 wall=24.140308ms alloc=26679376 reuse=212 decode=60 held=65536
+    regression_test.go:157: actual case=grouped mode=0 rep=3 wall=77.442115ms alloc=64452912 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=uniform mode=0 rep=0 wall=90.589648ms alloc=65958024 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=uniform mode=1 rep=0 wall=80.347613ms alloc=64881160 reuse=6 decode=261 held=65536
+    regression_test.go:157: actual case=uniform mode=1 rep=1 wall=78.294587ms alloc=64881144 reuse=6 decode=261 held=65536
+    regression_test.go:157: actual case=uniform mode=0 rep=1 wall=76.460778ms alloc=65958136 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=uniform mode=0 rep=2 wall=78.345885ms alloc=65958024 reuse=0 decode=0 held=0
+    regression_test.go:157: actual case=uniform mode=1 rep=2 wall=97.137726ms alloc=64881160 reuse=6 decode=261 held=65536
+    regression_test.go:157: actual case=uniform mode=1 rep=3 wall=492.226031ms alloc=64881096 reuse=6 decode=261 held=65536
+    regression_test.go:157: actual case=uniform mode=0 rep=3 wall=102.801233ms alloc=65958056 reuse=0 decode=0 held=0
+--- PASS: TestBacklogBGZFFreshVerifiedPlainMemo2893 (2.43s)
+PASS

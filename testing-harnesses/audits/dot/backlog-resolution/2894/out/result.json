@@ -1,0 +1,367 @@
+[
+  {
+    "source": "largeaux-java.cram",
+    "bytes": 22668,
+    "sha256": "ab178652b846ee71fb986c484523ba09c997cbd6e29b9e0eeb6bc8bc1c92150e",
+    "version": [
+      3,
+      0
+    ],
+    "status": "complete framing",
+    "containers": 3,
+    "blocks": 12,
+    "records": 3,
+    "padding": 0,
+    "methods": {
+      "0": [
+        5,
+        12527,
+        12527
+      ],
+      "4": [
+        6,
+        9911,
+        901543
+      ],
+      "1": [
+        1,
+        26,
+        6
+      ]
+    },
+    "decoded_standard_bytes": 12533,
+    "opaque_payload_bytes": 9911,
+    "terminal": true,
+    "geometry": [
+      {
+        "at": 26,
+        "header": 16,
+        "length": 1035,
+        "records": 0,
+        "blocks": 1,
+        "landmarks": 0,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 1077,
+        "header": 18,
+        "length": 21535,
+        "records": 3,
+        "blocks": 10,
+        "landmarks": 1,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 22630,
+        "header": 23,
+        "length": 15,
+        "records": 0,
+        "blocks": 1,
+        "landmarks": 0,
+        "padding": 0,
+        "marker": true
+      }
+    ]
+  },
+  {
+    "source": "mpileup1.cram",
+    "bytes": 60965,
+    "sha256": "6b85512a56443335338f260a2fbbf6e4d3e3b74da09562c962b20e5e4f6f1e27",
+    "version": [
+      3,
+      1
+    ],
+    "status": "complete framing",
+    "containers": 4,
+    "blocks": 174,
+    "records": 569,
+    "padding": 0,
+    "methods": {
+      "1": [
+        26,
+        14639,
+        144839
+      ],
+      "0": [
+        42,
+        7124,
+        7124
+      ],
+      "5": [
+        98,
+        34876,
+        66397
+      ],
+      "2": [
+        8,
+        2398,
+        59897
+      ]
+    },
+    "decoded_standard_bytes": 211860,
+    "opaque_payload_bytes": 34876,
+    "terminal": true,
+    "geometry": [
+      {
+        "at": 26,
+        "header": 19,
+        "length": 11870,
+        "records": 0,
+        "blocks": 2,
+        "landmarks": 2,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 11915,
+        "header": 27,
+        "length": 25781,
+        "records": 300,
+        "blocks": 85,
+        "landmarks": 3,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 37723,
+        "header": 29,
+        "length": 23175,
+        "records": 269,
+        "blocks": 86,
+        "landmarks": 3,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 60927,
+        "header": 23,
+        "length": 15,
+        "records": 0,
+        "blocks": 1,
+        "landmarks": 0,
+        "padding": 0,
+        "marker": true
+      }
+    ]
+  },
+  {
+    "source": "quickcheck30-truncated.cram",
+    "bytes": 49084,
+    "sha256": "8f44fdd4f23e121756c95c7d43bde9b443a94568f9ffc9185278e475a889e496",
+    "version": [
+      3,
+      0
+    ],
+    "status": "framing complete but terminal marker absent",
+    "containers": 2,
+    "blocks": 25,
+    "records": 569,
+    "padding": 0,
+    "methods": {
+      "1": [
+        12,
+        12833,
+        179958
+      ],
+      "0": [
+        3,
+        2822,
+        2822
+      ],
+      "4": [
+        10,
+        33096,
+        62947
+      ]
+    },
+    "decoded_standard_bytes": 182780,
+    "opaque_payload_bytes": 33096,
+    "terminal": false,
+    "geometry": [
+      {
+        "at": 26,
+        "header": 19,
+        "length": 7011,
+        "records": 0,
+        "blocks": 2,
+        "landmarks": 2,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 7056,
+        "header": 22,
+        "length": 42006,
+        "records": 569,
+        "blocks": 23,
+        "landmarks": 1,
+        "padding": 0,
+        "marker": false
+      }
+    ]
+  },
+  {
+    "source": "quickcheck30.cram",
+    "bytes": 49122,
+    "sha256": "332e161bc834fad98116981f14e7cf841619674d8be3f6a5e608d4ca88318c95",
+    "version": [
+      3,
+      0
+    ],
+    "status": "complete framing",
+    "containers": 3,
+    "blocks": 26,
+    "records": 569,
+    "padding": 0,
+    "methods": {
+      "1": [
+        12,
+        12833,
+        179958
+      ],
+      "0": [
+        4,
+        2828,
+        2828
+      ],
+      "4": [
+        10,
+        33096,
+        62947
+      ]
+    },
+    "decoded_standard_bytes": 182786,
+    "opaque_payload_bytes": 33096,
+    "terminal": true,
+    "geometry": [
+      {
+        "at": 26,
+        "header": 19,
+        "length": 7011,
+        "records": 0,
+        "blocks": 2,
+        "landmarks": 2,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 7056,
+        "header": 22,
+        "length": 42006,
+        "records": 569,
+        "blocks": 23,
+        "landmarks": 1,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 49084,
+        "header": 23,
+        "length": 15,
+        "records": 0,
+        "blocks": 1,
+        "landmarks": 0,
+        "padding": 0,
+        "marker": true
+      }
+    ]
+  },
+  {
+    "source": "range.cram",
+    "bytes": 11182,
+    "sha256": "ea9217f5a0dd7e57c0f2a94d55d6285d1e8d35cc741de53f12c19eecd0e84326",
+    "version": [
+      3,
+      0
+    ],
+    "status": "complete framing",
+    "containers": 6,
+    "blocks": 55,
+    "records": 112,
+    "padding": 0,
+    "methods": {
+      "1": [
+        30,
+        2805,
+        6713
+      ],
+      "0": [
+        19,
+        2582,
+        2582
+      ],
+      "4": [
+        6,
+        5004,
+        11373
+      ]
+    },
+    "decoded_standard_bytes": 9295,
+    "opaque_payload_bytes": 5004,
+    "terminal": true,
+    "geometry": [
+      {
+        "at": 26,
+        "header": 19,
+        "length": 684,
+        "records": 0,
+        "blocks": 2,
+        "landmarks": 2,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 729,
+        "header": 23,
+        "length": 4141,
+        "records": 50,
+        "blocks": 17,
+        "landmarks": 1,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 4893,
+        "header": 23,
+        "length": 4331,
+        "records": 50,
+        "blocks": 18,
+        "landmarks": 1,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 9247,
+        "header": 23,
+        "length": 1836,
+        "records": 12,
+        "blocks": 16,
+        "landmarks": 1,
+        "padding": 0,
+        "marker": false
+      },
+      {
+        "at": 11106,
+        "header": 23,
+        "length": 15,
+        "records": 0,
+        "blocks": 1,
+        "landmarks": 0,
+        "padding": 0,
+        "marker": true
+      },
+      {
+        "at": 11144,
+        "header": 23,
+        "length": 15,
+        "records": 0,
+        "blocks": 1,
+        "landmarks": 0,
+        "padding": 0,
+        "marker": true
+      }
+    ]
+  }
+]
