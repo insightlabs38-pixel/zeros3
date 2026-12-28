@@ -5582,3 +5582,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:02 UTC: 32acdf83 verified26 paths #586, count586; user/Activity last04:00. Ref2635 all0 actual repeat offline after synthetic release. Native2636 normal0 with current+snapshot and old/damaged controls, race build; 2637 next original DF40 reference queued. No cumulative.
 
 2026-12-28 04:07 UTC: 3fb8737f verified17 paths, count586. 2636 all0 held for external-domain self-contained boundary, replacement2638 building; 2637 ref0 mixed strong interleaved, 2639 and2641 reference queued; first2640 draft error retained. Losslessly packed four inactive exact source copies (31.61MB saved) and reclaimed443.98MB old reproducible archive cache with receipts. No cumulative.
+
+2026-12-28 04:10 UTC: a3c6dcd4 verified44 paths, count586; exact DF235 owner unchanged04:08. Native2638 all0 final10933d1a #587 pending publication. 2639 first compile1 preserved/corrected2644 queued. 2641 building; 2642/43/44 queued. No cumulative.
