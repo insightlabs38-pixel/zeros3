@@ -1,0 +1,1 @@
+Research plan bound to actual native declared-cut result3072 and actual deterministic TIFF layout references. No candidate, execution or acceptance in this unit. Primary format references in3062/3074. A dedicated prospective physical recognizer and larger actual multipart holdout are next; no assumption of universal COG/TIFF ordering.
