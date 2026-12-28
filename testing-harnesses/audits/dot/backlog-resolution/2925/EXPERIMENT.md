@@ -1,0 +1,1 @@
+Correct 2923 test-only reference for actual FileTree ReadDir names relative to the supplied directory, unlike root Walk. Open the selected commit file relative to /__commits explicitly. Preserve first failed receipt, otherwise unchanged test.

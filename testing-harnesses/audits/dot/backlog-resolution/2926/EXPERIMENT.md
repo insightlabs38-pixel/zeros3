@@ -1,0 +1,2 @@
+# Exact mixed TileDB commit record framing reference
+Native FileTree-backed catalog must keep valid write records when the same consolidated file contains delete/update tiles. Recognize opaque predicate kind, full marker identity, payload length and SHA only; no predicate evaluation or historical query proof. Actual 2924 producer source with mixed .con then commit vacuum, independently verify all three committed fragment directories and exact condition payload. Retain direct source and old pre/post-vacuum controls. Qualification pending.

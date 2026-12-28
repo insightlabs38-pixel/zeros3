@@ -1,0 +1,2 @@
+# Native FileTree TileDB write-only fragment inventory, producer reference
+Test-only implementation against exact DF235; distinguishes physical fragment inventory, direct/consolidated commit identity, ignored consolidated markers, and vacuum eligibility. Checks against independent TileDB FragmentInfoList on dense/sparse pre/post-vacuum snapshots. Not a data decoder or historical-value coverage claim. Mixed binary delete/update consolidated files explicitly opaque. Caller marker byte budget. Actual producer fixture from 2920/2922.
