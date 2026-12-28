@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+# Resume only interrupted work after confirming the old root is not running.
+# All studies independent; no cumulative application.
+set -euo pipefail
+cd /tmp/zs-resume
+export PATH="/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin:$PATH"
+export GOCACHE=/tmp/zs-resume/cache TMPDIR=/workspace/scratch/59970b1bf780/zs-native-stage-tmp
+source=/tmp/zs-base235/zeros3.go
+blob=1baf52aba7b0f17a40d9b176629462465becff13
+test "$(git hash-object "$source")" = "$blob"
+# Use a single active native worker. Do not launch if its lease is held.
+exec 9>/tmp/native-stage-0329.lock
+flock -n 9 || { echo "Existing native worker owns lock, do not duplicate"; exit 0; }
+run(){
+ local n=$1 kind=$2 re=$3
+ local dir=studies/$n
+ if test -f "$dir/out/qualification.exit"; then
+  echo "Study $n already has terminal receipt $(cat "$dir/out/qualification.exit"); preserve, no repeat"; return
+ fi
+ # Explicit nonzero stage exit is a retained terminal attempt even when
+ # qualify-independent exited before writing its overall qualification receipt.
+ # Retry only as an explicitly corrected new study, never overwrite evidence.
+ for phase in build panel producer-update race-build race; do
+  if test -f "$dir/out/$phase.exit" && test "$(cat "$dir/out/$phase.exit")" != 0; then
+   echo "Study $n terminal phase $phase=$(cat "$dir/out/$phase.exit"); preserve, no repeat"; return
+  fi
+ done
+ # Preserve incomplete output rather than overwrite it.
+ if test -d "$dir/out"; then mv "$dir/out" "$dir/out-interrupted-$(date -u +%Y%m%dT%H%M%S)"; fi
+ if test "$kind" = native; then
+  bash recovery-support/qualify-independent.sh "$source" "$blob" "$dir" "$re" producer_guard235_test.go owner_helpers1467_test.go "$dir/out" || true
+ else
+  bash recovery-support/qualify-reference.single-20261226T1617.sh "$source" "$blob" "$dir" "$re" owner_helpers1467_test.go "$dir/out" || true
+ fi
+}
+run 2657 native '^TestBacklogSelectedIndexLifetime2657$'
+run 2658 ref '^TestBacklogNativeNegativePair2658$'
+if ! test -f studies/2659/out/qualification.exit && { ! test -s /workspace/scratch/59970b1bf780/zs-old-df235-2659 || ! sha256sum -c studies/2659/predecessor.sha256 >/dev/null; }; then
+ go build -o /workspace/scratch/59970b1bf780/zs-old-df235-2659 "$source" >studies/2659/predecessor-build.txt 2>&1
+ sha256sum /workspace/scratch/59970b1bf780/zs-old-df235-2659 >studies/2659/predecessor.sha256
+fi
+run 2659 native '^TestBacklogNativeCRCSeal2659$'
+run 2660 ref '^TestBacklogFailedSharedTarget2660$'
+run 2661 ref '^TestBacklogSparseResidualPrograms2661$'
+run 2663 ref '^TestBacklogProgramBudget2663$'
+run 2664 ref '^TestBacklogNativeNegativePair2664$'
+run 2666 ref '^TestBacklogPairPriceFactoring2666$'
+if ! test -f studies/2665/out/qualification.exit; then
+ (
+  srcdir=/workspace/scratch/59970b1bf780/zs-2659-src
+  mkdir -p "$srcdir"
+  if ! test -s "$srcdir/zeros3.go"; then
+   cp "$source" "$srcdir/zeros3.go"
+   (cd "$srcdir" && patch -p1 < /tmp/zs-resume/studies/2659/out/candidate.patch)
+  fi
+  test "$(git hash-object "$srcdir/zeros3.go")" = bad317ee6563df8bdf1fcd8676fee1bda48708b5
+  test "$(sha256sum "$srcdir/zeros3.go" | cut -d' ' -f1)" = 60b375c78234740e315304d99b5e253f81a565de9a18a26725dda55677469476
+  source="$srcdir/zeros3.go"
+  blob=bad317ee6563df8bdf1fcd8676fee1bda48708b5
+  run 2665 ref '^TestBacklogNativeCRCSealMixed2665$|^TestBacklogNativeCRCFolded2665$'
+ )
+fi
+run 2667 native '^TestBacklogFailedSharedTarget2667$'
+run 2668 ref '^TestBacklogSparseResidualPrograms2668$'
+run 2669 ref '^TestBacklogProgramBudget2669$'
+run 2670 ref '^TestBacklogMultiDictionaryCold2670$'
+run 2671 ref '^TestBacklogGraphCheckpointEconomics2671$'
+run 2672 ref '^TestBacklogGraphRewrite2672$'
+run 2673 native '^TestBacklogSparseResidualPrograms2673$'
+run 2674 ref '^TestBacklogGraphCheckpointEconomics2674$'
+run 2675 ref '^TestBacklogGraphRewrite2675$'
+run 2676 ref '^TestBacklogMultiDictionaryCold2676$'
+run 2677 ref '^TestBacklogMemoPruneHandoff2677$'
+run 2678 ref '^TestBacklogProgramAgeCost2678$'
+run 2679 ref '^TestBacklogLoosePresenceBatch2679$'
+run 2680 ref '^TestBacklogGraphRewrite2680$'
+run 2681 native '^TestBacklogMultiDictionaryCold2681$'
+run 2682 ref '^TestBacklogProgramAgeCost2682$'
+run 2683 ref '^TestBacklogLoosePresenceBatch2683$'
+run 2684 native '^TestBacklogMemoPruneHandoff2684$|^TestBacklogMemoCaptureFence2684$'
+run 2685 ref '^TestBacklogGraphRewrite2685$'
+run 2686 ref '^TestBacklogUnrelatedAuthorityCache2686$'
+if test "$(cat studies/2681/out/qualification.exit)" = 0 && ! test -f studies/2687/out/qualification.exit; then
+ (
+  src=/workspace/scratch/59970b1bf780/zs-2681-src
+  mkdir -p "$src"
+  if ! test -s "$src/zeros3.go"; then
+   cp "$source" "$src/zeros3.go"
+   (cd "$src" && patch -p1 </tmp/zs-resume/studies/2681/out/candidate.patch)
+  fi
+  source="$src/zeros3.go"; blob=$(cat studies/2681/out/final-engine.txt)
+  test "$(git hash-object "$source")" = "$blob"
+  run 2687 ref '^TestBacklogMultiDictionaryCold2687$'
+ )
+fi
+run 2689 ref '^TestBacklogNativeListTimestampParallel2689$'
+run 2690 ref '^TestBacklogOrdinaryRecoveryProjection2690$'
+run 2692 native '^TestBacklogNativePackWindowFD2692$'
+run 2693 native '^TestBacklogGraphRewrite2693$|^TestBacklogGraphRewrite2694$'
+run 2694 ref '^TestBacklogUnrelatedAuthorityCache2694$'
+run 2695 native '^TestBacklogNativeListTimestampAdmission2695$'
+run 2696 ref '^TestBacklogOrdinaryRecoveryProjection2696$'
+run 2697 ref '^TestBacklogActiveTailPersistent2697$'
+run 2698 ref '^TestBacklogSignedWindowFD2698$'
+if test "$(cat studies/2692/out/qualification.exit)" = 0 && ! test -f studies/2699/out/qualification.exit; then
+ (
+  src=/workspace/scratch/59970b1bf780/zs-2692-src
+  mkdir -p "$src"
+  if ! test -s "$src/zeros3.go"; then
+   cp "$source" "$src/zeros3.go"
+   (cd "$src" && patch -p1 </tmp/zs-resume/studies/2692/out/candidate.patch)
+  fi
+  source="$src/zeros3.go"; blob=$(cat studies/2692/out/final-engine.txt)
+  test "$(git hash-object "$source")" = "$blob"
+  run 2699 ref '^TestBacklogSignedWindowFD2698$'
+ )
+fi
+run 2700 ref '^TestBacklogRawReachManifest2700$'
+run 2701 ref '^TestBacklogSealedUnitEconomics2701$'
+run 2702 ref '^TestBacklogGraphRewrite2702$'
+if ! test -f studies/2703/out/qualification.exit; then
+ oldsrc=/workspace/scratch/59970b1bf780/zs-df70-source/zeros3.go
+ test "$(git hash-object "$oldsrc")" = a2b111ec6ad8a5fc1159ccddfa8a67953e6ed8c3
+ if ! test -s /workspace/scratch/59970b1bf780/zs-old-df70-2703 || ! sha256sum -c studies/2703/old-binary.sha256 >/dev/null; then
+  go version >studies/2703/old-go-version.txt
+  GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS=2 GOGC=35 go build -o /workspace/scratch/59970b1bf780/zs-old-df70-2703 "$oldsrc" >studies/2703/old-build.txt 2>&1
+  sha256sum /workspace/scratch/59970b1bf780/zs-old-df70-2703 >studies/2703/old-binary.sha256
+  echo 0 >studies/2703/old-build.exit
+ fi
+ run 2703 ref '^TestBacklogManifestUpgradeReference2703$'
+fi
+run 2705 native '^TestBacklogOrdinaryRecoveryProjection2705$'
+run 2706 ref '^TestBacklogActiveTailPersistent2706$'
+run 2707 ref '^TestBacklogPresetFixedBias2707$'
+# 2708 terminal build.exit=1, preserved; corrected 2714 below.
+run 2709 ref '^TestBacklogSealedUnitEconomics2709$'
+run 2710 native '^TestBacklogGraphRewrite2710$|^TestBacklogGraphRewrite2711$|^TestBacklogEarlyGraphHotRepeat2710$'
+run 2711 native '^TestBacklogNativeManifestUpgrade2711$'
+# 2712 terminal build.exit=1, preserved; 2723 corrected below.
+run 2713 ref '^TestBacklogTailMultiPack2713$'
+run 2714 native '^TestBacklogNativeRawReachManifest2708$|^TestBacklogNativeRawReachLegacy2708$'
+run 2715 ref '^TestBacklogManifestLocality2715$'
+run 2717 ref '^TestBacklogPresetRepeat2717$'
+run 2718 ref '^TestBacklogRemoteContinuousRate2718$'
+run 2719 ref '^TestBacklogAnchorMemo2719$'
+if ! test -f studies/2720/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2720-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2720/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2720/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2720/reference.blob)"
+ run 2720 ref '^TestBacklogGraphPaired2720$'
+ )
+fi
+
+run 2721 native '^TestBacklogDisabledDemote2721$'
+if ! test -f studies/2723/out/qualification.exit; then
+ bin=/workspace/scratch/59970b1bf780/zs-old-df235-2659
+ if ! test -x "$bin"; then gzip -dc "$bin.gz" >"$bin"; chmod 755 "$bin"; fi
+ sha256sum -c studies/2659/predecessor.sha256 >/dev/null
+ run 2723 native '^TestBacklogJ1MultipartFeatures2712$'
+fi
+run 2724 ref '^TestBacklogTailLevel2724$'
+run 2725 native '^TestBacklogNativeManifestUpgrade2711$'
+if ! test -f studies/2726/out/qualification.exit; then
+ bin=/workspace/scratch/59970b1bf780/zs-old-df235-2659
+ if ! test -x "$bin"; then gzip -dc "$bin.gz" >"$bin"; chmod 755 "$bin"; fi
+ sha256sum -c studies/2659/predecessor.sha256 >/dev/null
+ run 2726 native '^TestBacklogJ1MultipartFeatures2712$'
+fi
+# Only on actual recovery after acquiring the serial lease: compile these
+# independent same-owner test-only references once, execute fresh processes.
+# Existing terminal outputs are preserved; fallback individual on build error.
+for id in 2727 2728 2729 2731 2733; do
+ d="studies/$id/out"
+ if test -d "$d" && ! compgen -G "$d/*.exit" >/dev/null;then
+  mv "$d" "$d-interrupted-$(date -u +%Y%m%dT%H%M%S)"
+ fi
+done
+bash recovery-support/qualify-reference-batch.sh "$source" "$blob" owner_helpers1467_test.go recovery-support/reference-group-df235-20261228T0656.tsv reference-group-df235-0656 || true
+run 2727 ref '^TestBacklogManifestStage2727$'
+run 2728 ref '^TestBacklogPresetNativeRepack2728$'
+run 2729 ref '^TestBacklogRemoteWindowRate2729$'
+run 2731 ref '^TestBacklogDemoteCost2731$'
+run 2733 ref '^TestBacklogCheckpointRoute2733$'
+run 2735 ref '^TestBacklogTailRetireFrozen2735$'
+if ! test -f studies/2736/out/qualification.exit; then
+ modelDir=/workspace/scratch/59970b1bf780/zs-pythia2736
+ if ! test -s "$modelDir/early-a.safetensors" || ! test -s "$modelDir/late-b.safetensors";then
+  python3 studies/2736/acquire.py studies/2736/pinned-tensors.json "$modelDir"
+ fi
+ python3 - "$modelDir" <<'PY'
+import pathlib,json,hashlib,sys
+root=pathlib.Path(sys.argv[1])
+for x in json.load(open('studies/2736/receipts.json')):
+ p=root/x['file'];assert p.stat().st_size==x['bytes'] and hashlib.sha256(p.read_bytes()).hexdigest()==x['sha256']
+PY
+ run 2736 native '^TestBacklogNativeModelScope2736$'
+fi
+run 2737 ref '^TestBacklogReorderedModelFamily2737$'
+run 2738 native '^TestBacklogManifestDiagnostic2738$'
+if ! test -f studies/2739/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2739-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2739/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2739/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2739/reference.blob)"
+ run 2739 ref '^TestBacklogStageNoWrite2739$'
+ )
+fi
+run 2741 ref '^TestBacklogCheckpointRoute2741$'
+run 2742 native '^TestBacklogNativeModelScope2736$'
+if ! test -f studies/2743/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2743-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2743/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2743/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2743/reference.blob)"
+ run 2743 ref '^TestBacklogNativeTailPrototype2743$|^TestBacklogNativeTailStore2743$'
+ )
+fi
+if ! test -f studies/2745/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2745-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2745/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2745/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2745/reference.blob)"
+ run 2745 ref '^TestBacklogReorderedPlanner2745$'
+ )
+fi
+run 2748 native '^TestBacklogVolumeLayerRange2748$'
+if ! test -f studies/2750/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2739-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2739/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2739/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2739/reference.blob)"
+ run 2750 ref '^TestBacklogCarryStageNoWrite2750$'
+ )
+fi
+run 2751 ref '^TestBacklogCompactHashRoute2751$'
+if ! test -f studies/2755/out/qualification.exit; then
+ (
+ parent=/workspace/scratch/59970b1bf780/zs-2743-reference
+ srcdir=/workspace/scratch/59970b1bf780/zs-2755-reference
+ if ! test -s "$parent/zeros3.go";then python3 studies/2743/build.py "$source" "$parent";fi
+ sha256sum -c studies/2743/reference.sha256 >/dev/null
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2755/build.py "$parent/zeros3.go" "$srcdir";fi
+ sha256sum -c studies/2755/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2755/reference.blob)"
+ run 2755 ref '^TestBacklogNativeTailPrototype2743$|^TestBacklogNativeTailStore2743$'
+ )
+fi
+if ! test -f studies/2756/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2745-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2745/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2745/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2745/reference.blob)"
+ run 2756 ref '^TestBacklogReorderedPlanner2756$'
+ )
+fi
+run 2763 native '^TestBacklogPresetKeep2763$'
+run 2764 ref '^TestBacklogCompactHashRoute2764$'
+if ! test -f studies/2766/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2745-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2745/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2745/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2745/reference.blob)"
+ run 2766 ref '^TestBacklogReorderedPlanner2766$'
+ )
+fi
+run 2767 native '^TestBacklogPresetKeep2767$'
+if ! test -f studies/2768/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2745-reference
+ if ! test -s "$srcdir/zeros3.go";then python3 studies/2745/build.py "$source" "$srcdir";fi
+ sha256sum -c studies/2745/reference.sha256 >/dev/null
+ source="$srcdir/zeros3.go"
+ blob="$(cat studies/2745/reference.blob)"
+ run 2768 ref '^TestBacklogReorderedPlanner2768$'
+ )
+fi
+run 2774 native '^TestBacklogCheckpointAsked2774$'
+if test "$(cat studies/2774/out/qualification.exit 2>/dev/null || true)" = 0 && ! test -f studies/2776/out/qualification.exit; then
+ (
+ srcdir=/workspace/scratch/59970b1bf780/zs-2774-exact-final
+ if ! test -s "$srcdir/zeros3.go";then
+  mkdir -p "$srcdir";cp "$source" "$srcdir/zeros3.go"
+  patch --fuzz=0 -p1 -d "$srcdir" -i /tmp/zs-resume/studies/2774/out/candidate.patch
+ fi
+ source="$srcdir/zeros3.go";blob="$(cat studies/2774/out/final-engine.txt)"
+ test "$(git hash-object "$source")" = "$blob"
+ run 2776 ref '^TestBacklogCheckpointDemandCancellation2776$'
+ )
+fi
+run 2778 native '^TestBacklogConsumerValidated2778$'
+run 2781 ref '^TestBacklogConsumerMultiField2781$'
+run 2783 native '^TestBacklogConsumer(MultiField|Validated)2783$'
+
+# 2783 terminal qualified; successor #608, do not repeat.
+# 2784 test-only, first build failure retained, corrected queue:
+if [[ ! -f studies/2784/out/qualification.exit && ! -f studies/2784/out/build.exit ]]; then
+ flock /tmp/native-stage-0329.lock bash recovery-support/qualify-reference.single-20261226T1617.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/2784 '^TestBacklogProspectiveTypedClosure2784$' owner_helpers1467_test.go studies/2784/out >studies/2784/out-launch.txt 2>&1
+fi
+
+# 2784 terminal reference PASS; 2785 active test-only.
+if [[ ! -f studies/2785/out/qualification.exit && ! -f studies/2785/out/build.exit ]]; then
+ flock /tmp/native-stage-0329.lock bash recovery-support/qualify-reference.single-20261226T1617.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/2785 '^TestBacklogIncrementalTypedClosure2785$' owner_helpers1467_test.go studies/2785/out >studies/2785/out-launch.txt 2>&1
+fi
