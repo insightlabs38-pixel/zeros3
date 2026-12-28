@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeArrayRecipeFacts2837
+    regression_test.go:189: actual t5-zstd-base units=126 overlapping prior=0 raw identity hits=0 native extent recipe hits=0 proven raw logical bytes=3812257 shard index bytes=0 recipe=352.842µs raw-read+SHA=13.959413ms
+    regression_test.go:189: actual t5-zstd-edit units=125 overlapping prior=125 raw identity hits=123 native extent recipe hits=123 proven raw logical bytes=3781854 shard index bytes=0 recipe=160.203µs raw-read+SHA=5.223412ms
+    regression_test.go:189: actual t5-shard-edit units=125 overlapping prior=125 raw identity hits=125 native extent recipe hits=125 proven raw logical bytes=3781854 shard index bytes=2176 recipe=174.45µs raw-read+SHA=3.473729ms
+    regression_test.go:194: actual shard raw identity expectation 125
+--- FAIL: TestBacklogNativeArrayRecipeFacts2837 (0.35s)
+FAIL
