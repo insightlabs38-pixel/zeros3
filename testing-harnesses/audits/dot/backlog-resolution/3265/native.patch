@@ -1,0 +1,341 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -225393,6 +225393,19 @@
+ 		}
+ 		meta.set(7, tcListType, orders)
+ 	}
++	// For a row-only subset, the original file-wide geographic promises
++	// are no longer exact. Keep both metadata representations coherent.
++	if len(kept) == len(names) && len(groups) != len(all) {
++		renamedGeo := false
++		for name, to := range m.rename {
++			renamedGeo = renamedGeo || to != "" && to != name
++		}
++		if !renamedGeo {
++			if e := pqUpdateRowSubsetGeo(meta, newGroups, have, schema); e != nil {
++				return nil, 0, e
++			}
++		}
++	}
+ 	if meta.index(5) >= 0 {
+ 		var kvs []*tcFields
+ 		for _, kv := range list(meta, 5) {
+@@ -342172,3 +342185,318 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// pqProjectedGeomType names a known WKB simple-feature type and dimension
++// code used by Parquet's GeospatialStatistics. Unsupported codes remain unknown.
++func pqProjectedGeomType(v int64) (string, bool) {
++	names := [8]string{"", "Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon", "GeometryCollection"}
++	dims := [4]string{"", " Z", " M", " ZM"}
++	if v < 1 || v/1000 >= int64(len(dims)) || v%1000 < 1 || v%1000 >= int64(len(names)) {
++		return "", false
++	}
++	return names[v%1000] + dims[v/1000], true
++}
++
++// pqProjectedGeoTypes reuses only producer-declared native type statistics.
++// Missing or unsupported type information leaves the optional knowledge
++// unknown, rather than asserting a type based on a partial set of groups.
++func pqProjectedGeoTypes(groups []*tcFields, leaf int) []string {
++	out := []string{}
++	seen := map[int64]bool{}
++	for _, g := range groups {
++		cols, ok := g.list(1)
++		if !ok || leaf < 0 || leaf >= len(cols) {
++			return []string{}
++		}
++		md, ok := tcGet[*tcFields](cols[leaf], 3)
++		if !ok {
++			return []string{}
++		}
++		stat, ok := tcGet[*tcFields](md, 17)
++		if !ok {
++			return []string{}
++		}
++		types, ok := tcGet[*tcList](stat, 2)
++		if !ok || types.t != tcI32 || len(types.items) == 0 {
++			return []string{}
++		}
++		for _, q := range types.items {
++			v, ok := q.(int64)
++			if !ok {
++				return []string{}
++			}
++			if _, ok = pqProjectedGeomType(v); !ok {
++				return []string{}
++			}
++			seen[v] = true
++		}
++	}
++	for _, v := range slices.Sorted(maps.Keys(seen)) {
++		n, _ := pqProjectedGeomType(v)
++		out = append(out, n)
++	}
++	return out
++}
++func pqGeoRowSubset(old []byte, groups []*tcFields, have map[string]pqTop, schema []*tcFields) ([]byte, error) {
++	var geo, cols map[string]json.RawMessage
++	var version, primary string
++	if json.Unmarshal(old, &geo) != nil || json.Unmarshal(geo["version"], &version) != nil || json.Unmarshal(geo["primary_column"], &primary) != nil || json.Unmarshal(geo["columns"], &cols) != nil || cols[primary] == nil || version != "1.0.0" && version != "1.1.0" && version != "2.0.0" {
++		return nil, pqRefuse("unknown GeoParquet projection metadata")
++	}
++	for name, raw := range cols {
++		top, ok := have[name]
++		if !ok {
++			return nil, pqRefuse("GeoParquet column %q not in schema", name)
++		}
++		var c map[string]json.RawMessage
++		var types []string
++		if json.Unmarshal(raw, &c) != nil || json.Unmarshal(c["geometry_types"], &types) != nil || types == nil {
++			return nil, pqRefuse("invalid GeoParquet types")
++		}
++		// A file-level bbox is a range over the whole geometry column. It is
++		// optional; drop rather than reuse stale bounds or invent a wrapped bbox.
++		delete(c, "bbox")
++		next := []string{}
++		if version == "2.0.0" {
++			var encoding string
++			if json.Unmarshal(c["encoding"], &encoding) != nil || encoding != "WKB" || top.leaves != 1 || top.from < 0 || top.from >= len(schema) {
++				return nil, pqRefuse("unsupported native GeoParquet column %q", name)
++			}
++			logical, ok := tcGet[*tcFields](schema[top.from], 10)
++			if !ok || len(*logical) != 1 || (*logical)[0].id != 17 && (*logical)[0].id != 18 {
++				return nil, pqRefuse("GeoParquet2 column lacks native geospatial type")
++			}
++			next = pqProjectedGeoTypes(groups, top.leaf)
++			if len(types) > 0 {
++				for _, n := range next {
++					if !slices.Contains(types, n) {
++						next = []string{}
++						break
++					}
++				}
++			}
++		}
++		b, e := json.Marshal(next)
++		if e != nil {
++			return nil, e
++		}
++		c["geometry_types"] = b
++		b, e = json.Marshal(c)
++		if e != nil {
++			return nil, e
++		}
++		cols[name] = b
++	}
++	b, e := json.Marshal(cols)
++	if e != nil {
++		return nil, e
++	}
++	geo["columns"] = b
++	return json.Marshal(geo)
++}
++
++// pqArrowSubsetGeo updates an embedded schema's copy of a GeoParquet value
++// without rebuilding or discarding any Arrow fields or unrelated metadata.
++// A new aligned string is appended and only the intended KeyValue uoffset
++// and encapsulated Message length are changed.
++func pqArrowSubsetGeo(v, old, next []byte) ([]byte, error) {
++	b, e := base64.StdEncoding.DecodeString(string(v))
++	bad := func() ([]byte, error) { return nil, pqRefuse("unrecognized embedded Arrow GeoParquet schema") }
++	if e != nil || len(b) < 8 {
++		return bad()
++	}
++	base := 4
++	if binary.LittleEndian.Uint32(b) == 0xffffffff {
++		base = 8
++	}
++	if len(b) < base+4 || uint64(binary.LittleEndian.Uint32(b[base-4:])) != uint64(len(b)-base) {
++		return bad()
++	}
++	bound := func(at, n int) bool { return at >= base && n >= 0 && at <= len(b) && n <= len(b)-at }
++	deref := func(at int) (int, bool) {
++		if !bound(at, 4) {
++			return 0, false
++		}
++		d := uint64(binary.LittleEndian.Uint32(b[at:]))
++		if d == 0 || d >= uint64(len(b)-at) {
++			return 0, false
++		}
++		return at + int(d), true
++	}
++	field := func(t, id int) (int, bool, error) {
++		if !bound(t, 4) {
++			return 0, false, errPQDamaged
++		}
++		vt := int64(t) - int64(int32(binary.LittleEndian.Uint32(b[t:])))
++		if vt < int64(base) || vt > int64(len(b)-4) {
++			return 0, false, errPQDamaged
++		}
++		a := int(vt)
++		length, size := int(binary.LittleEndian.Uint16(b[a:])), int(binary.LittleEndian.Uint16(b[a+2:]))
++		if length < 4 || !bound(a, length) || size < 4 || !bound(t, size) {
++			return 0, false, errPQDamaged
++		}
++		at := 4 + 2*id
++		if at+2 > length {
++			return 0, false, nil
++		}
++		off := int(binary.LittleEndian.Uint16(b[a+at:]))
++		if off == 0 {
++			return 0, false, nil
++		}
++		if off < 4 || off >= size {
++			return 0, false, errPQDamaged
++		}
++		return t + off, true, nil
++	}
++	str := func(slot int) ([]byte, bool) {
++		p, ok := deref(slot)
++		if !ok || !bound(p, 4) {
++			return nil, false
++		}
++		n := uint64(binary.LittleEndian.Uint32(b[p:]))
++		if n >= uint64(len(b)-p-4) || b[p+4+int(n)] != 0 {
++			return nil, false
++		}
++		return b[p+4 : p+4+int(n)], true
++	}
++	msg, ok := deref(base)
++	if !ok {
++		return bad()
++	}
++	p, ok, e := field(msg, 1)
++	if e != nil || !ok || !bound(p, 1) || b[p] != 1 {
++		return bad()
++	}
++	if body, ok, e := field(msg, 3); e != nil || ok && (!bound(body, 8) || binary.LittleEndian.Uint64(b[body:]) != 0) {
++		return bad()
++	}
++	p, ok, e = field(msg, 2)
++	if e != nil || !ok {
++		return bad()
++	}
++	s, ok := deref(p)
++	if !ok {
++		return bad()
++	}
++	p, ok, e = field(s, 2)
++	if e != nil {
++		return bad()
++	}
++	if !ok {
++		return v, nil
++	}
++	vec, ok := deref(p)
++	if !ok || !bound(vec, 4) {
++		return bad()
++	}
++	n := uint64(binary.LittleEndian.Uint32(b[vec:]))
++	if n > uint64((len(b)-vec-4)/4) {
++		return bad()
++	}
++	slot := -1
++	for i := 0; i < int(n); i++ {
++		t, ok := deref(vec + 4 + 4*i)
++		if !ok {
++			return bad()
++		}
++		k, ok, e := field(t, 0)
++		if e != nil || !ok {
++			return bad()
++		}
++		key, ok := str(k)
++		if !ok {
++			return bad()
++		}
++		if !bytes.Equal(key, []byte("geo")) {
++			continue
++		}
++		val, ok, e := field(t, 1)
++		if e != nil || !ok || slot != -1 {
++			return bad()
++		}
++		raw, ok := str(val)
++		if !ok {
++			return bad()
++		}
++		if !bytes.Equal(raw, old) {
++			var a, z any
++			da, dz := json.NewDecoder(bytes.NewReader(raw)), json.NewDecoder(bytes.NewReader(old))
++			da.UseNumber()
++			dz.UseNumber()
++			if !json.Valid(raw) || !json.Valid(old) || da.Decode(&a) != nil || dz.Decode(&z) != nil || !reflect.DeepEqual(a, z) {
++				return nil, pqRefuse("inconsistent embedded Arrow GeoParquet metadata")
++			}
++		}
++		if bytes.Equal(raw, next) {
++			slot = -2
++		} else {
++			slot = val
++		}
++	}
++	if slot < 0 {
++		return v, nil
++	}
++	if uint64(len(b))+uint64(len(next))+16 > math.MaxInt32 {
++		return bad()
++	}
++	for len(b)%4 != 0 {
++		b = append(b, 0)
++	}
++	at := len(b)
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(next)))
++	b = append(b, next...)
++	b = append(b, 0)
++	for len(b)%8 != 0 {
++		b = append(b, 0)
++	}
++	binary.LittleEndian.PutUint32(b[slot:], uint32(at-slot))
++	binary.LittleEndian.PutUint32(b[base-4:], uint32(len(b)-base))
++	return base64.StdEncoding.AppendEncode(nil, b), nil
++}
++func pqUpdateRowSubsetGeo(meta *tcFields, groups []*tcFields, have map[string]pqTop, schema []*tcFields) error {
++	kvs, ok := meta.list(5)
++	if !ok {
++		return nil
++	}
++	var geo, arrow *tcFields
++	var old, rawArrow []byte
++	for _, kv := range kvs {
++		k, _ := tcGet[[]byte](kv, 1)
++		if string(k) != "geo" {
++			continue
++		}
++		v, has := tcGet[[]byte](kv, 2)
++		if geo != nil || !has {
++			return pqRefuse("invalid duplicate or missing GeoParquet metadata")
++		}
++		geo, old = kv, v
++	}
++	if geo == nil {
++		return nil
++	}
++	for _, kv := range kvs {
++		k, _ := tcGet[[]byte](kv, 1)
++		if string(k) != "ARROW:schema" {
++			continue
++		}
++		v, has := tcGet[[]byte](kv, 2)
++		if arrow != nil || !has {
++			return pqRefuse("invalid duplicate or missing Arrow schema")
++		}
++		arrow, rawArrow = kv, v
++	}
++	next, e := pqGeoRowSubset(old, groups, have, schema)
++	if e != nil {
++		return e
++	}
++	if arrow != nil {
++		v, e := pqArrowSubsetGeo(rawArrow, old, next)
++		if e != nil {
++			return e
++		}
++		arrow.set(2, tcBinary, v)
++	}
++	geo.set(2, tcBinary, next)
++	return nil
++}

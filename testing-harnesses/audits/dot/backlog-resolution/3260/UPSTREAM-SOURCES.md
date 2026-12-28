@@ -1,0 +1,1 @@
+Official GeoParquet examples from opengeospatial/geoparquet examples/example.parquet, original v1.1.0 and v2.0.0 files, unmodified. Exact revisions/blob hashes in out/pins.json; full upstream Apache-2.0 license retained. https://github.com/opengeospatial/geoparquet/tree/v1.1.0/examples and https://github.com/opengeospatial/geoparquet/tree/v2.0.0/examples.

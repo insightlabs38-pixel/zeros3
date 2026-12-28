@@ -1,0 +1,144 @@
+[
+  {
+    "file": "split-v1.1.0.parquet",
+    "source": "example-v1.1.0.parquet",
+    "source_sha": "f3e4bf0b0376904f851057d2047bb69e81dce913f2ff1aabe8a4dc1ec0789bc2",
+    "wire_sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "bytes": 43673,
+    "rows": 5,
+    "groups": [
+      {
+        "group": 0,
+        "type": 6,
+        "geo_stats": null
+      },
+      {
+        "group": 1,
+        "type": 3,
+        "geo_stats": null
+      },
+      {
+        "group": 2,
+        "type": 3,
+        "geo_stats": null
+      },
+      {
+        "group": 3,
+        "type": 6,
+        "geo_stats": null
+      },
+      {
+        "group": 4,
+        "type": 6,
+        "geo_stats": null
+      }
+    ],
+    "metadata_sha": "56c7c6a7d96c72d73884436d5cb99fb4c5a9f2913305f78b01a612fc418c0a4a",
+    "geometry_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "version": "v1.1.0"
+  },
+  {
+    "file": "split-v2.0.0.parquet",
+    "source": "example-v2.0.0.parquet",
+    "source_sha": "ff90b4800d71b94c6f0e2bb813835f6d85828a82d991a1fe71c80cc756f38767",
+    "wire_sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "bytes": 33647,
+    "rows": 5,
+    "groups": [
+      {
+        "group": 0,
+        "type": 6,
+        "geo_stats": {
+          "geospatial_types": [
+            6
+          ],
+          "xmin": -180.0,
+          "xmax": 180.0,
+          "ymin": -18.28799,
+          "ymax": -16.020882256741224,
+          "zmin": null,
+          "zmax": null,
+          "mmin": null,
+          "mmax": null
+        }
+      },
+      {
+        "group": 1,
+        "type": 3,
+        "geo_stats": {
+          "geospatial_types": [
+            3
+          ],
+          "xmin": 29.339997592900346,
+          "xmax": 40.31659000000002,
+          "ymin": -11.720938002166735,
+          "ymax": -0.9500000000000001,
+          "zmin": null,
+          "zmax": null,
+          "mmin": null,
+          "mmax": null
+        }
+      },
+      {
+        "group": 2,
+        "type": 3,
+        "geo_stats": {
+          "geospatial_types": [
+            3
+          ],
+          "xmin": -17.06342322434257,
+          "xmax": -8.665124477564191,
+          "ymin": 20.999752102130827,
+          "ymax": 27.656425889592356,
+          "zmin": null,
+          "zmax": null,
+          "mmin": null,
+          "mmax": null
+        }
+      },
+      {
+        "group": 3,
+        "type": 6,
+        "geo_stats": {
+          "geospatial_types": [
+            6
+          ],
+          "xmin": -140.99778,
+          "xmax": -52.64809872090421,
+          "ymin": 41.675105088867326,
+          "ymax": 83.23324000000001,
+          "zmin": null,
+          "zmax": null,
+          "mmin": null,
+          "mmax": null
+        }
+      },
+      {
+        "group": 4,
+        "type": 6,
+        "geo_stats": {
+          "geospatial_types": [
+            6
+          ],
+          "xmin": -171.79111060289122,
+          "xmax": -66.96465999999998,
+          "ymin": 18.91619,
+          "ymax": 71.35776357694175,
+          "zmin": null,
+          "zmax": null,
+          "mmin": null,
+          "mmax": null
+        }
+      }
+    ],
+    "metadata_sha": "3c6d24c7c7714e52c11ec7bb72bdde41d6e0f91437f4f874d64dc0fb74c83f28",
+    "geometry_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "version": "v2.0.0"
+  }
+]

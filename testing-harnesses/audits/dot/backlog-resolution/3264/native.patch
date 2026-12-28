@@ -1,0 +1,138 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -225021,14 +225021,15 @@
+ 
+ // pqMeta is the footer of a Parquet file.
+ type pqMeta struct {
+-	size   int64
+-	meta   *tcFields
+-	schema []*tcFields
+-	names  []string // the top-level columns, in the file's order
+-	have   map[string]pqTop
+-	leaf   int // how many leaves there are
+-	all    []*tcFields
+-	values int // read from the footer
++	footerOff int64
++	size      int64
++	meta      *tcFields
++	schema    []*tcFields
++	names     []string // the top-level columns, in the file's order
++	have      map[string]pqTop
++	leaf      int // how many leaves there are
++	all       []*tcFields
++	values    int // read from the footer
+ 
+ 	groups  []pqGroup // from check on
+ 	ordered []bool
+@@ -225070,7 +225071,7 @@
+ 		return nil, err
+ 	}
+ 	r := &tcReader{b: raw, most: most}
+-	m := &pqMeta{size: size, meta: r.fields(0), have: map[string]pqTop{}}
++	m := &pqMeta{size: size, footerOff: size - 8 - int64(len(raw)), meta: r.fields(0), have: map[string]pqTop{}}
+ 	if m.values = r.n; most > 0 && r.n > most {
+ 		return nil, pqRefuse("a footer of more than %d values", most)
+ 	}
+@@ -225332,12 +225333,23 @@
+ 			}
+ 			off, ok := tcGet[int64](x.f, x.off)
+ 			n, sized := tcGet[int64](x.f, x.len)
+-			if !ok || !sized || n <= 0 { // an old Bloom filter without its length is left out
++			if ok && !sized && x.off == 14 {
++				var e error
++				n, e = pqProjectLegacyBloomLength(read, off, m.footerOff)
++				if e != nil {
++					return nil, 0, e
++				}
++				if n > 0 {
++					x.f.set(x.len, tcI32, n)
++					sized = true
++				}
++			}
++			if !ok || !sized || n <= 0 { // unsupported legacy Bloom filters retain the prior optional-index omission
+ 				x.f.drop(x.off)
+ 				x.f.drop(x.len)
+ 				continue
+ 			}
+-			if off < 4 || n > size-8 || off > size-8-n {
++			if off < 4 || off > m.footerOff || n > m.footerOff-off {
+ 				return damaged()
+ 			}
+ 			run, lo, hi = append(run, x), min(lo, off), max(hi, off+n)
+@@ -342172,3 +342184,76 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++func pqProjectLegacyBloomHeader(b []byte) (int64, int, error) {
++	r := repTCNewReader(b, repTCLimits{})
++	seen := map[int16]bool{}
++	var n int64
++	empty := func(r *repTCReader) error {
++		return r.Struct(func(_ int16, _ repTCType) error { return fmt.Errorf("unsupported Bloom union empty type") })
++	}
++	e := r.Struct(func(id int16, t repTCType) error {
++		if seen[id] || id < 1 || id > 4 {
++			return fmt.Errorf("unsupported Bloom header fields")
++		}
++		seen[id] = true
++		if id == 1 {
++			if t != repTCI32 {
++				return fmt.Errorf("Bloom length type")
++			}
++			v, e := r.I32()
++			n = int64(v)
++			return e
++		}
++		if t != repTCStruct {
++			return fmt.Errorf("Bloom union type")
++		}
++		count := 0
++		err := r.Struct(func(k int16, t repTCType) error {
++			count++
++			if count != 1 || k != 1 || t != repTCStruct {
++				return fmt.Errorf("Bloom algorithm/hash/compression profile")
++			}
++			return empty(r)
++		})
++		if err != nil {
++			return err
++		}
++		if count != 1 {
++			return fmt.Errorf("Bloom union absent")
++		}
++		return nil
++	})
++	if e != nil {
++		return 0, 0, e
++	}
++	if len(seen) != 4 || n < 32 || n%32 != 0 || n/32 >= 1<<31 {
++		return 0, 0, fmt.Errorf("Bloom bitset geometry")
++	}
++	return n, r.Pos(), nil
++}
++
++// pqProjectLegacyBloomLength recovers the optional omitted length of a known
++// unencrypted split-block filter. It reads only a bounded header, not the bitset.
++func pqProjectLegacyBloomLength(read func(off, n int64) ([]byte, error), off, footer int64) (int64, error) {
++	if off < 4 || off >= footer {
++		return 0, errPQDamaged
++	}
++	want := min(int64(128), footer-off)
++	b, e := read(off, want)
++	if e != nil {
++		return 0, e
++	}
++	if int64(len(b)) != want {
++		return 0, io.ErrUnexpectedEOF
++	}
++	n, h, e := pqProjectLegacyBloomHeader(b)
++	if e != nil {
++		return 0, nil
++	}
++	total := n + int64(h)
++	if total > footer-off || total > math.MaxInt32 {
++		return 0, errPQDamaged
++	}
++	return total, nil
++}

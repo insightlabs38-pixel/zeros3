@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeParquetBloom3259
+    regression_test.go:64: actual data_index_bloom_encoding_stats.parquet probes=2 distinct blocks=2 bitset=1024 header=16 logical wire=511
+    regression_test.go:64: actual data_index_bloom_encoding_stats.parquet probes=1028 distinct blocks=32 bitset=1024 header=16 logical wire=1471
+    regression_test.go:64: actual data_index_bloom_encoding_with_length.parquet probes=2 distinct blocks=2 bitset=2048 header=16 logical wire=632
+    regression_test.go:64: actual data_index_bloom_encoding_with_length.parquet probes=1028 distinct blocks=64 bitset=2048 header=16 logical wire=2616
+--- PASS: TestBacklogNativeParquetBloom3259 (0.00s)
+PASS
