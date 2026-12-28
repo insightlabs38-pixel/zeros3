@@ -1,0 +1,620 @@
+package main
+
+// Canonical semantics of known Apache Arrow Schema.fbs tables, independent
+// of FlatBuffers physical offsets/vtable interning. Refuse nonzero unknown
+// fields rather than silently erase future semantics.
+func (p batchArrowFB) known(t, fields int) error {
+	v, n, _, e := p.table(t)
+	if e != nil {
+		return e
+	}
+	for i := fields; 4+2*i+2 <= n; i++ {
+		if binary.LittleEndian.Uint16(p.b[v+4+2*i:]) != 0 {
+			return fmt.Errorf("unknown schema field")
+		}
+	}
+	return nil
+}
+
+type schemaCanon struct {
+	p             batchArrowFB
+	b             []byte
+	limit, fields int
+}
+
+func (c *schemaCanon) put(p []byte) error {
+	if len(p) > c.limit-len(c.b) {
+		return fmt.Errorf("schema canonical budget")
+	}
+	c.b = append(c.b, p...)
+	return nil
+}
+func (c *schemaCanon) uv(v uint64) error { return c.put(binary.AppendUvarint(nil, v)) }
+func (c *schemaCanon) num(t, id, w int, def uint64) (uint64, error) {
+	a, ok, e := c.p.field(t, id, w)
+	if e != nil {
+		return 0, e
+	}
+	if !ok {
+		return def, nil
+	}
+	switch w {
+	case 1:
+		return uint64(c.p.b[a]), nil
+	case 2:
+		return uint64(binary.LittleEndian.Uint16(c.p.b[a:])), nil
+	case 4:
+		return uint64(binary.LittleEndian.Uint32(c.p.b[a:])), nil
+	case 8:
+		return binary.LittleEndian.Uint64(c.p.b[a:]), nil
+	}
+	return 0, fmt.Errorf("schema scalar width")
+}
+func (c *schemaCanon) scalar(t, id, w int, def uint64) error {
+	v, e := c.num(t, id, w, def)
+	if e != nil {
+		return e
+	}
+	return c.uv(v)
+}
+func (c *schemaCanon) boolean(t, id int, def uint64) error {
+	v, e := c.num(t, id, 1, def)
+	if e != nil || v > 1 {
+		return fmt.Errorf("schema boolean")
+	}
+	return c.uv(v)
+}
+func (c *schemaCanon) str(t, id int) error {
+	a, ok, e := c.p.sub(t, id)
+	if e != nil {
+		return e
+	}
+	if !ok {
+		return c.uv(0)
+	}
+	if a > len(c.p.b)-4 {
+		return fmt.Errorf("schema string extent")
+	}
+	n := uint64(binary.LittleEndian.Uint32(c.p.b[a:]))
+	a += 4
+	if n >= uint64(len(c.p.b)-a) || c.p.b[a+int(n)] != 0 {
+		return fmt.Errorf("schema string length")
+	}
+	if e = c.uv(n + 1); e != nil {
+		return e
+	}
+	return c.put(c.p.b[a : a+int(n)])
+}
+func (c *schemaCanon) vec(t, id, w int) (int, int, error) {
+	a, ok, e := c.p.sub(t, id)
+	if e != nil || !ok {
+		return 0, 0, e
+	}
+	if a > len(c.p.b)-4 {
+		return 0, 0, fmt.Errorf("schema vector extent")
+	}
+	n := uint64(binary.LittleEndian.Uint32(c.p.b[a:]))
+	a += 4
+	if n > uint64((len(c.p.b)-a)/w) {
+		return 0, 0, fmt.Errorf("schema vector length")
+	}
+	return a, int(n), nil
+}
+func (c *schemaCanon) meta(t, id int) error {
+	a, n, e := c.vec(t, id, 4)
+	if e != nil {
+		return e
+	}
+	if e = c.uv(uint64(n)); e != nil {
+		return e
+	}
+	for i := 0; i < n; i++ {
+		v, e := c.p.ptr(a + i*4)
+		if e != nil {
+			return e
+		}
+		if e = c.p.known(v, 2); e != nil {
+			return e
+		}
+		if e = c.str(v, 0); e != nil {
+			return e
+		}
+		if e = c.str(v, 1); e != nil {
+			return e
+		}
+	}
+	return nil
+}
+func (c *schemaCanon) typ(tag uint64, t int) error {
+	switch tag {
+	case 1, 4, 5, 6, 12, 13, 19, 20, 21, 22, 23, 24, 25, 26:
+		return c.p.known(t, 0)
+	case 2:
+		if e := c.p.known(t, 2); e != nil {
+			return e
+		}
+		if e := c.scalar(t, 0, 4, 0); e != nil {
+			return e
+		}
+		return c.boolean(t, 1, 0)
+	case 3, 11:
+		if e := c.p.known(t, 1); e != nil {
+			return e
+		}
+		return c.scalar(t, 0, 2, 0)
+	case 7:
+		if e := c.p.known(t, 3); e != nil {
+			return e
+		}
+		for i, d := range []uint64{0, 0, 128} {
+			if e := c.scalar(t, i, 4, d); e != nil {
+				return e
+			}
+		}
+		return nil
+	case 8, 18:
+		if e := c.p.known(t, 1); e != nil {
+			return e
+		}
+		return c.scalar(t, 0, 2, 1)
+	case 9:
+		if e := c.p.known(t, 2); e != nil {
+			return e
+		}
+		if e := c.scalar(t, 0, 2, 1); e != nil {
+			return e
+		}
+		return c.scalar(t, 1, 4, 32)
+	case 10:
+		if e := c.p.known(t, 2); e != nil {
+			return e
+		}
+		if e := c.scalar(t, 0, 2, 0); e != nil {
+			return e
+		}
+		return c.str(t, 1)
+	case 14:
+		if e := c.p.known(t, 2); e != nil {
+			return e
+		}
+		if e := c.scalar(t, 0, 2, 0); e != nil {
+			return e
+		}
+		a, n, e := c.vec(t, 1, 4)
+		if e != nil {
+			return e
+		}
+		if e = c.uv(uint64(n)); e != nil {
+			return e
+		}
+		for i := 0; i < n; i++ {
+			if e = c.uv(uint64(binary.LittleEndian.Uint32(c.p.b[a+4*i:]))); e != nil {
+				return e
+			}
+		}
+		return nil
+	case 15, 16:
+		if e := c.p.known(t, 1); e != nil {
+			return e
+		}
+		return c.scalar(t, 0, 4, 0)
+	case 17:
+		if e := c.p.known(t, 1); e != nil {
+			return e
+		}
+		return c.boolean(t, 0, 0)
+	default:
+		return fmt.Errorf("unknown schema type %d", tag)
+	}
+}
+func (c *schemaCanon) dict(t int) error {
+	if e := c.p.known(t, 4); e != nil {
+		return e
+	}
+	if e := c.scalar(t, 0, 8, 0); e != nil {
+		return e
+	}
+	v, ok, e := c.p.sub(t, 1)
+	if e != nil {
+		return e
+	}
+	if ok {
+		if e = c.typ(2, v); e != nil {
+			return e
+		}
+	} else {
+		if e = c.uv(32); e != nil {
+			return e
+		}
+		if e = c.uv(1); e != nil {
+			return e
+		}
+	}
+	if e = c.boolean(t, 2, 0); e != nil {
+		return e
+	}
+	return c.scalar(t, 3, 2, 0)
+}
+func canonicalSchema(p batchArrowFB, t, maxFields, maxBytes int) ([]byte, error) {
+	c := schemaCanon{p: p, limit: maxBytes, fields: maxFields}
+	if maxFields <= 0 || maxBytes <= 0 {
+		return nil, fmt.Errorf("schema budget")
+	}
+	if e := p.known(t, 4); e != nil {
+		return nil, e
+	}
+	if e := c.scalar(t, 0, 2, 0); e != nil {
+		return nil, e
+	}
+	if e := c.meta(t, 2); e != nil {
+		return nil, e
+	}
+	a, n, e := c.vec(t, 3, 8)
+	if e != nil {
+		return nil, e
+	}
+	if n > maxBytes/8 {
+		return nil, fmt.Errorf("schema feature budget")
+	}
+	features := make([]uint64, n)
+	for i := range features {
+		features[i] = binary.LittleEndian.Uint64(p.b[a+8*i:])
+	}
+	sort.Slice(features, func(i, j int) bool { return features[i] < features[j] })
+	if e = c.uv(uint64(n)); e != nil {
+		return nil, e
+	}
+	for _, x := range features {
+		if e = c.uv(x); e != nil {
+			return nil, e
+		}
+	}
+	a, n, e = c.vec(t, 1, 4)
+	if e != nil {
+		return nil, e
+	}
+	if n > maxFields {
+		return nil, fmt.Errorf("schema field budget")
+	}
+	if e = c.uv(uint64(n)); e != nil {
+		return nil, e
+	}
+	var stack []int
+	for i := n - 1; i >= 0; i-- {
+		v, e := p.ptr(a + 4*i)
+		if e != nil {
+			return nil, e
+		}
+		stack = append(stack, v)
+	}
+	seen := 0
+	for len(stack) > 0 {
+		z := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		seen++
+		if seen > maxFields {
+			return nil, fmt.Errorf("schema field budget")
+		}
+		if e = p.known(z, 7); e != nil {
+			return nil, e
+		}
+		if e = c.str(z, 0); e != nil {
+			return nil, e
+		}
+		if e = c.boolean(z, 1, 0); e != nil {
+			return nil, e
+		}
+		tag, e := c.num(z, 2, 1, 0)
+		if e != nil {
+			return nil, e
+		}
+		if e = c.uv(tag); e != nil {
+			return nil, e
+		}
+		q, ok, e := p.sub(z, 3)
+		if e != nil || !ok {
+			return nil, fmt.Errorf("schema type table")
+		}
+		if e = c.typ(tag, q); e != nil {
+			return nil, e
+		}
+		q, ok, e = p.sub(z, 4)
+		if e != nil {
+			return nil, e
+		}
+		if ok {
+			if e = c.uv(1); e != nil {
+				return nil, e
+			}
+			if e = c.dict(q); e != nil {
+				return nil, e
+			}
+		} else if e = c.uv(0); e != nil {
+			return nil, e
+		}
+		if e = c.meta(z, 6); e != nil {
+			return nil, e
+		}
+		a, n, e = c.vec(z, 5, 4)
+		if e != nil || n > maxFields-seen-len(stack) {
+			return nil, fmt.Errorf("schema child field budget")
+		}
+		if e = c.uv(uint64(n)); e != nil {
+			return nil, e
+		}
+		for i := n - 1; i >= 0; i-- {
+			q, e := p.ptr(a + 4*i)
+			if e != nil {
+				return nil, e
+			}
+			stack = append(stack, q)
+		}
+	}
+	return c.b, nil
+}
+
+type ipcFileSpanNative struct{ off, n int64 }
+type ipcFilePlanNative struct {
+	schemaCanonical        [32]byte
+	spans                  []ipcFileSpanNative
+	rows, bytes, meta      int64
+	dicts, deltas, batches int
+	schema                 []byte
+}
+
+func ipcFilePlanSourceNative(r io.ReaderAt, size int64, l ipcLimitsNative) (ipcFilePlanNative, error) {
+	var out ipcFilePlanNative
+	fail := func(e error) (ipcFilePlanNative, error) { return ipcFilePlanNative{}, e }
+	if size < 18 || size > l.bytes || l.meta <= 0 || l.messages <= 0 || l.fields <= 0 || l.rows < 0 || l.dict < 0 {
+		return fail(fmt.Errorf("IPC file budget"))
+	}
+	left := l.meta
+	read := func(off int64, n int) ([]byte, error) {
+		if n < 0 || off < 0 || off > size || int64(n) > size-off || int64(n) > left {
+			return nil, fmt.Errorf("IPC file metadata extent/budget")
+		}
+		left -= int64(n)
+		b := make([]byte, n)
+		if e := repPQreadFull(r, b, off); e != nil {
+			return nil, e
+		}
+		return b, nil
+	}
+	h, e := read(0, 8)
+	if e != nil {
+		return fail(e)
+	}
+	tail, e := read(size-10, 10)
+	if e != nil {
+		return fail(e)
+	}
+	if string(h[:6]) != "ARROW1" || string(tail[4:]) != "ARROW1" {
+		return fail(fmt.Errorf("IPC file magic"))
+	}
+	n := uint64(binary.LittleEndian.Uint32(tail))
+	if n < 4 || n > uint64(size-18) || n > uint64(math.MaxInt) {
+		return fail(fmt.Errorf("IPC file footer extent"))
+	}
+	footerAt := size - 10 - int64(n)
+	b, e := read(footerAt, int(n))
+	if e != nil {
+		return fail(e)
+	}
+	fb := batchArrowFB{b}
+	ft, e := fb.ptr(0)
+	if e != nil {
+		return fail(e)
+	}
+	if e = fb.known(ft, 5); e != nil {
+		return fail(e)
+	}
+	fSchema, ok, e := fb.sub(ft, 1)
+	if e != nil || !ok {
+		return fail(fmt.Errorf("IPC footer schema"))
+	}
+	c := schemaCanon{p: fb}
+	_, metadata, e := c.vec(ft, 4, 4)
+	if e != nil || metadata != 0 {
+		return fail(fmt.Errorf("IPC file-level metadata cannot be preserved in a stream"))
+	}
+	m, e := ipcFrameAtNative(r, footerAt, 8, &left)
+	if e != nil {
+		return fail(e)
+	}
+	ids, e := ipcSchemaIDsNative(m, l.fields)
+	if e != nil {
+		return fail(e)
+	}
+	mr, e := m.fb.ptr(0)
+	if e != nil {
+		return fail(e)
+	}
+	a, e := c.num(ft, 0, 2, 0)
+	if e != nil {
+		return fail(e)
+	}
+	mc := schemaCanon{p: m.fb}
+	z, e := mc.num(mr, 0, 2, 0)
+	if e != nil || a != z || a > 4 {
+		return fail(fmt.Errorf("IPC file metadata version"))
+	}
+	budget := int(min(l.meta, int64(math.MaxInt)))
+	sc, e := canonicalSchema(fb, fSchema, l.fields, budget)
+	if e != nil {
+		return fail(e)
+	}
+	sm, e := canonicalSchema(m.fb, m.header, l.fields, budget)
+	if e != nil || !bytes.Equal(sc, sm) {
+		return fail(fmt.Errorf("IPC file initial/footer schema mismatch"))
+	}
+	out.schemaCanonical = sha256.Sum256(sc)
+	out.schema = m.wire
+	out.spans = append(out.spans, ipcFileSpanNative{8, m.end - 8})
+	out.bytes = m.end - 8
+	state := map[int64]int64{}
+	physical := make([]ipcFileSpanNative, 0)
+	for kind := 2; kind <= 3; kind++ {
+		at, count, e := ipcStructsNative(fb, ft, kind, 24)
+		if e != nil {
+			return fail(e)
+		}
+		if count > l.messages-1-len(physical) {
+			return fail(fmt.Errorf("IPC file message budget"))
+		}
+		for j := 0; j < count; j++ {
+			q := b[at+j*24:]
+			off := int64(binary.LittleEndian.Uint64(q))
+			meta := int64(int32(binary.LittleEndian.Uint32(q[8:])))
+			body := int64(binary.LittleEndian.Uint64(q[16:]))
+			if off < m.end || off > footerAt || meta <= 0 || body < 0 || meta > footerAt-off || body > footerAt-off-meta {
+				return fail(fmt.Errorf("IPC footer block geometry"))
+			}
+			f, e := ipcFrameAtNative(r, footerAt, off, &left)
+			if e != nil {
+				return fail(e)
+			}
+			if f.eos || int(f.kind) != kind || f.stop-off != meta || f.end-f.stop != body {
+				return fail(fmt.Errorf("IPC footer/message extent mismatch"))
+			}
+			if kind == 2 {
+				id, e := f.fb.scalar64(f.header, 0)
+				if e != nil || !ids[id] {
+					return fail(fmt.Errorf("IPC file dictionary ID"))
+				}
+				delta, e := f.fb.scalar8(f.header, 2)
+				if e != nil || delta > 1 {
+					return fail(fmt.Errorf("IPC file dictionary delta"))
+				}
+				dh, ok, e := f.fb.sub(f.header, 1)
+				if e != nil || !ok {
+					return fail(fmt.Errorf("IPC dictionary record"))
+				}
+				nn, e := ipcRecordNative(f, dh)
+				if e != nil {
+					return fail(e)
+				}
+				old, seen := state[id]
+				if delta == 1 {
+					if !seen || nn > l.dict-old {
+						return fail(fmt.Errorf("IPC file delta without base/budget"))
+					}
+					nn += old
+					out.deltas++
+				} else if seen {
+					return fail(fmt.Errorf("IPC file dictionary replacement"))
+				}
+				if nn > l.dict {
+					return fail(fmt.Errorf("IPC file dictionary budget"))
+				}
+				state[id] = nn
+				out.dicts++
+			} else {
+				if len(state) != len(ids) {
+					return fail(fmt.Errorf("IPC file incomplete dictionary state"))
+				}
+				nn, e := ipcRecordNative(f, f.header)
+				if e != nil || nn > l.rows-out.rows {
+					return fail(fmt.Errorf("IPC file rows/budget"))
+				}
+				out.rows += nn
+				out.batches++
+			}
+			span := ipcFileSpanNative{off, meta + body}
+			if span.n > l.bytes-out.bytes {
+				return fail(fmt.Errorf("IPC converted size budget"))
+			}
+			out.bytes += span.n
+			out.spans = append(out.spans, span)
+			physical = append(physical, span)
+		}
+	}
+	sort.Slice(physical, func(i, j int) bool { return physical[i].off < physical[j].off })
+	last := m.end
+	for _, z := range physical {
+		if z.off < last {
+			return fail(fmt.Errorf("IPC file blocks overlap"))
+		}
+		last = z.off + z.n
+	}
+	if 8 > l.bytes-out.bytes {
+		return fail(fmt.Errorf("IPC EOS budget"))
+	}
+	out.bytes += 8
+	out.meta = l.meta - left
+	return out, nil
+}
+
+// ArrowIPCFileConversionReceipt describes a structurally verified file to
+// stream relocation. Row/dictionary counts are declared metadata, not an
+// independent semantic decode. Record and dictionary bodies are opaque
+// unchanged source extent ranges.
+type ArrowIPCFileSourceReceipt struct {
+	Tree, Path                                       string
+	Generation                                       uint64
+	Commitment                                       [32]byte
+	Bytes, MetadataBytes, DeclaredRows               int64
+	DictionaryMessages, DeltaMessages, RecordBatches int
+}
+type ArrowIPCFileConversionReceipt struct {
+	Destination                                      ComposeResult
+	Source                                           ArrowIPCFileSourceReceipt
+	SchemaSHA, SemanticSchemaSHA                     [32]byte
+	Bytes, MetadataBytes, DeclaredRows               int64
+	DictionaryMessages, DeltaMessages, RecordBatches int
+}
+
+// FileTreeConvertArrowIPCFileToStream converts one pinned IPC file to a
+// canonical stream, requiring semantic equality of the initial/header and
+// footer schema, complete known dictionary state, exact footer block geometry
+// and disjoint source extents. All dictionary blocks precede records in
+// footer order. File-only metadata is refused explicitly because the stream
+// format cannot transparently retain it; retain the original file when this
+// metadata matters. No arbitrary body semantic validation is claimed.
+func (s *Store) FileTreeConvertArrowIPCFileToStream(ctx context.Context, to ComposeInto, src ArrowIPCStreamSource, l ArrowIPCStreamComposeLimits) (ArrowIPCFileConversionReceipt, error) {
+	var out ArrowIPCFileConversionReceipt
+	fail := func(e error) (ArrowIPCFileConversionReceipt, error) { return ArrowIPCFileConversionReceipt{}, e }
+	if to.Tree == "" || to.Path == "" || to.Volume != "" || to.Offset != 0 || src.Tree == "" || src.Path == "" || l.MaxSources < 1 || l.MaxSourceBytes <= 0 || l.MaxResultBytes <= 0 || l.MaxMetadataBytes <= 0 || l.MaxRows < 0 || l.MaxDictionaryValues < 0 || l.MaxMessages <= 0 || l.MaxSchemaFields <= 0 {
+		return fail(fmt.Errorf("invalid IPC file conversion/budget"))
+	}
+	if e := ctx.Err(); e != nil {
+		return fail(e)
+	}
+	r, e := s.FileTreeOpenReader(src.Tree, src.Generation)
+	if e != nil {
+		return fail(e)
+	}
+	defer r.Close()
+	root := r.root.Commitment()
+	encoded := fmt.Sprintf("%x", root)
+	if src.Commitment != "" && src.Commitment != encoded {
+		return fail(fmt.Errorf("IPC source commitment mismatch"))
+	}
+	f, e := r.Open(src.Path)
+	if e != nil {
+		return fail(e)
+	}
+	p, e := ipcFilePlanSourceNative(ipcStreamContextReader{ctx, f}, f.Info.Size, ipcLimitsNative{meta: l.MaxMetadataBytes, bytes: l.MaxSourceBytes, rows: l.MaxRows, dict: l.MaxDictionaryValues, messages: l.MaxMessages, fields: l.MaxSchemaFields})
+	if e != nil {
+		return fail(e)
+	}
+	if p.bytes > l.MaxResultBytes {
+		return fail(fmt.Errorf("IPC stream result budget"))
+	}
+	source := ComposeSource{Tree: r.root.Tree, Generation: r.root.Gen, Commitment: encoded, Path: src.Path}
+	ranges := make([]ComposeRange, 0, len(p.spans)+1)
+	k := 0
+	for _, span := range p.spans {
+		n := span.n
+		ranges = append(ranges, ComposeRange{Source: &k, Offset: span.off, Length: &n})
+	}
+	ranges = append(ranges, ComposeRange{Data: []byte{255, 255, 255, 255, 0, 0, 0, 0}})
+	if e := ctx.Err(); e != nil {
+		return fail(e)
+	}
+	result, e := s.Compose(ctx, ComposeRequest{Version: 3, Sources: []ComposeSource{source}, Ranges: ranges, Size: &p.bytes, Into: &to})
+	if e != nil {
+		return fail(e)
+	}
+	out = ArrowIPCFileConversionReceipt{Destination: result, Source: ArrowIPCFileSourceReceipt{Tree: r.root.Tree, Path: src.Path, Generation: r.root.Gen, Commitment: root, Bytes: f.Info.Size, MetadataBytes: p.meta, DeclaredRows: p.rows, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, RecordBatches: p.batches}, SchemaSHA: sha256.Sum256(p.schema), SemanticSchemaSHA: p.schemaCanonical, Bytes: p.bytes, MetadataBytes: p.meta, DeclaredRows: p.rows, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, RecordBatches: p.batches}
+	return out, nil
+}

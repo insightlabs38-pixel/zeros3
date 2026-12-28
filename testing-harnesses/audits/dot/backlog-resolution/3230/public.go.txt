@@ -1,0 +1,35 @@
+
+// ArrowIPCFileConversionReceipt describes a structurally verified file to
+// stream relocation. Row/dictionary counts are declared metadata, not an
+// independent semantic decode. Record and dictionary bodies are opaque
+// unchanged source extent ranges.
+type ArrowIPCFileSourceReceipt struct{Tree,Path string;Generation uint64;Commitment [32]byte;Bytes,MetadataBytes,DeclaredRows int64;DictionaryMessages,DeltaMessages,RecordBatches int}
+ type ArrowIPCFileConversionReceipt struct{
+ Destination ComposeResult
+ Source ArrowIPCFileSourceReceipt
+ SchemaSHA,SemanticSchemaSHA [32]byte
+ Bytes,MetadataBytes,DeclaredRows int64
+ DictionaryMessages,DeltaMessages,RecordBatches int
+}
+// FileTreeConvertArrowIPCFileToStream converts one pinned IPC file to a
+// canonical stream, requiring semantic equality of the initial/header and
+// footer schema, complete known dictionary state, exact footer block geometry
+// and disjoint source extents. All dictionary blocks precede records in
+// footer order. File-only metadata is refused explicitly because the stream
+// format cannot transparently retain it; retain the original file when this
+// metadata matters. No arbitrary body semantic validation is claimed.
+func(s *Store)FileTreeConvertArrowIPCFileToStream(ctx context.Context,to ComposeInto,src ArrowIPCStreamSource,l ArrowIPCStreamComposeLimits)(ArrowIPCFileConversionReceipt,error){
+ var out ArrowIPCFileConversionReceipt;fail:=func(e error)(ArrowIPCFileConversionReceipt,error){return ArrowIPCFileConversionReceipt{},e}
+ if to.Tree==""||to.Path==""||to.Volume!=""||to.Offset!=0||src.Tree==""||src.Path==""||l.MaxSources<1||l.MaxSourceBytes<=0||l.MaxResultBytes<=0||l.MaxMetadataBytes<=0||l.MaxRows<0||l.MaxDictionaryValues<0||l.MaxMessages<=0||l.MaxSchemaFields<=0{return fail(fmt.Errorf("invalid IPC file conversion/budget"))}
+ if e:=ctx.Err();e!=nil{return fail(e)}
+ r,e:=s.FileTreeOpenReader(src.Tree,src.Generation);if e!=nil{return fail(e)};defer r.Close()
+ root:=r.root.Commitment();encoded:=fmt.Sprintf("%x",root);if src.Commitment!=""&&src.Commitment!=encoded{return fail(fmt.Errorf("IPC source commitment mismatch"))}
+ f,e:=r.Open(src.Path);if e!=nil{return fail(e)}
+ p,e:=ipcFilePlanSourceNative(ipcStreamContextReader{ctx,f},f.Info.Size,ipcLimitsNative{meta:l.MaxMetadataBytes,bytes:l.MaxSourceBytes,rows:l.MaxRows,dict:l.MaxDictionaryValues,messages:l.MaxMessages,fields:l.MaxSchemaFields});if e!=nil{return fail(e)}
+ if p.bytes>l.MaxResultBytes{return fail(fmt.Errorf("IPC stream result budget"))}
+ source:=ComposeSource{Tree:r.root.Tree,Generation:r.root.Gen,Commitment:encoded,Path:src.Path};ranges:=make([]ComposeRange,0,len(p.spans)+1)
+ k:=0;for _,span:=range p.spans{n:=span.n;ranges=append(ranges,ComposeRange{Source:&k,Offset:span.off,Length:&n})}
+ ranges=append(ranges,ComposeRange{Data:[]byte{255,255,255,255,0,0,0,0}});if e:=ctx.Err();e!=nil{return fail(e)}
+ result,e:=s.Compose(ctx,ComposeRequest{Version:3,Sources:[]ComposeSource{source},Ranges:ranges,Size:&p.bytes,Into:&to});if e!=nil{return fail(e)}
+ out=ArrowIPCFileConversionReceipt{Destination:result,Source:ArrowIPCFileSourceReceipt{Tree:r.root.Tree,Path:src.Path,Generation:r.root.Gen,Commitment:root,Bytes:f.Info.Size,MetadataBytes:p.meta,DeclaredRows:p.rows,DictionaryMessages:p.dicts,DeltaMessages:p.deltas,RecordBatches:p.batches},SchemaSHA:sha256.Sum256(p.schema),SemanticSchemaSHA:p.schemaCanonical,Bytes:p.bytes,MetadataBytes:p.meta,DeclaredRows:p.rows,DictionaryMessages:p.dicts,DeltaMessages:p.deltas,RecordBatches:p.batches};return out,nil
+}
