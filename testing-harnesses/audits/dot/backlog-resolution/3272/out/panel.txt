@@ -1,0 +1,28 @@
+=== RUN   TestBacklogNativeParquetPandasRangeProjection3272
+    regression_test.go:141: actual pandas default groups=[] rows=0 output=3379 materialized=false added=0
+    regression_test.go:141: actual pandas default groups=[2 3] rows=512 output=16035 materialized=false added=0
+    regression_test.go:141: actual pandas default groups=[0 2 5] rows=768 output=23014 materialized=true added=107
+    regression_test.go:141: actual pandas default groups=[3 1] rows=512 output=16617 materialized=true added=72
+    regression_test.go:141: actual pandas default groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=86789 materialized=false added=0
+    regression_test.go:141: actual pandas positive groups=[] rows=0 output=3425 materialized=false added=0
+    regression_test.go:141: actual pandas positive groups=[2 3] rows=512 output=16064 materialized=false added=0
+    regression_test.go:141: actual pandas positive groups=[0 2 5] rows=768 output=22969 materialized=true added=108
+    regression_test.go:141: actual pandas positive groups=[3 1] rows=512 output=16578 materialized=true added=72
+    regression_test.go:141: actual pandas positive groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=86812 materialized=false added=0
+    regression_test.go:141: actual pandas negative groups=[] rows=0 output=3448 materialized=false added=0
+    regression_test.go:141: actual pandas negative groups=[2 3] rows=512 output=16077 materialized=false added=0
+    regression_test.go:141: actual pandas negative groups=[0 2 5] rows=768 output=22982 materialized=true added=109
+    regression_test.go:141: actual pandas negative groups=[3 1] rows=512 output=16591 materialized=true added=73
+    regression_test.go:141: actual pandas negative groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=86827 materialized=false added=0
+    regression_test.go:141: actual pandas physical-range groups=[] rows=0 output=2723 materialized=false added=0
+    regression_test.go:141: actual pandas physical-range groups=[2 3] rows=512 output=16980 materialized=false added=0
+    regression_test.go:141: actual pandas physical-range groups=[0 2 5] rows=768 output=24254 materialized=false added=0
+    regression_test.go:141: actual pandas physical-range groups=[3 1] rows=512 output=16991 materialized=false added=0
+    regression_test.go:141: actual pandas physical-range groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=98107 materialized=false added=0
+    regression_test.go:141: actual pandas multi groups=[] rows=0 output=3071 materialized=false added=0
+    regression_test.go:141: actual pandas multi groups=[2 3] rows=512 output=18408 materialized=false added=0
+    regression_test.go:141: actual pandas multi groups=[0 2 5] rows=768 output=26144 materialized=false added=0
+    regression_test.go:141: actual pandas multi groups=[3 1] rows=512 output=18415 materialized=false added=0
+    regression_test.go:141: actual pandas multi groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=105666 materialized=false added=0
+--- PASS: TestBacklogNativeParquetPandasRangeProjection3272 (0.02s)
+PASS

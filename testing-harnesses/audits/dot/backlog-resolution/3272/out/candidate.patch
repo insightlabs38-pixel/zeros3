@@ -1,0 +1,610 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9dc28a4641314c2b12980f4f69fb15944b98a67dff2e378a04014e796de1481c"
++const rgProducerSource = "7c360be213a429b519e3ffbadda02c8b57fb6bfdcf0c3590f5d1e66337faaad7"
+ 
+ // END rgProducerSource
+ 
+@@ -225218,6 +225218,27 @@
+ 			groups = append(groups, i)
+ 		}
+ 	}
++	var pandasPlan *pqPandasProjection
++	unchangedRows := len(groups) == len(all)
++	seenGroups := map[int]bool{}
++	for i, g := range groups {
++		if g < 0 || g >= len(all) || seenGroups[g] {
++			return refuse("invalid or duplicate row group %d", g)
++		}
++		seenGroups[g] = true
++		unchangedRows = unchangedRows && i == g
++	}
++	renamedIndex := false
++	for name, to := range m.rename {
++		renamedIndex = renamedIndex || to != "" && to != name
++	}
++	if len(kept) == len(names) && !unchangedRows && !renamedIndex {
++		var e error
++		pandasPlan, e = pqPlanPandasRows(meta, all, groups, names)
++		if e != nil {
++			return nil, 0, e
++		}
++	}
+ 
+ 	zero := 0
+ 	add := func(off, n int64) bool {
+@@ -225406,6 +225427,14 @@
+ 			}
+ 		}
+ 	}
++	if pandasPlan != nil {
++		if e := pandasPlan.materialize(meta, newGroups, newSchema, len(kept), &total, literal); e != nil {
++			return nil, 0, e
++		}
++		if e := pandasPlan.update(); e != nil {
++			return nil, 0, e
++		}
++	}
+ 	if meta.index(5) >= 0 {
+ 		var kvs []*tcFields
+ 		for _, kv := range list(meta, 5) {
+@@ -342300,8 +342329,11 @@
+ // A new aligned string is appended and only the intended KeyValue uoffset
+ // and encapsulated Message length are changed.
+ func pqArrowSubsetGeo(v, old, next []byte) ([]byte, error) {
++	return pqArrowReplaceSchemaMetadata(v, old, next, "geo")
++}
++func pqArrowReplaceSchemaMetadata(v, old, next []byte, keyName string) ([]byte, error) {
+ 	b, e := base64.StdEncoding.DecodeString(string(v))
+-	bad := func() ([]byte, error) { return nil, pqRefuse("unrecognized embedded Arrow GeoParquet schema") }
++	bad := func() ([]byte, error) { return nil, pqRefuse("unrecognized embedded Arrow schema metadata") }
+ 	if e != nil || len(b) < 8 {
+ 		return bad()
+ 	}
+@@ -342408,7 +342440,7 @@
+ 		if !ok {
+ 			return bad()
+ 		}
+-		if !bytes.Equal(key, []byte("geo")) {
++		if !bytes.Equal(key, []byte(keyName)) {
+ 			continue
+ 		}
+ 		val, ok, e := field(t, 1)
+@@ -342425,7 +342457,7 @@
+ 			da.UseNumber()
+ 			dz.UseNumber()
+ 			if !json.Valid(raw) || !json.Valid(old) || da.Decode(&a) != nil || dz.Decode(&z) != nil || !reflect.DeepEqual(a, z) {
+-				return nil, pqRefuse("inconsistent embedded Arrow GeoParquet metadata")
++				return nil, pqRefuse("inconsistent embedded Arrow schema metadata")
+ 			}
+ 		}
+ 		if bytes.Equal(raw, next) {
+@@ -342500,3 +342532,524 @@
+ 	geo.set(2, tcBinary, next)
+ 	return nil
+ }
++
++// A pandas RangeIndex exists only as a file-level descriptor. A row-group
++// projection must preserve its original logical labels, not silently reset.
++type pqPandasProjection struct {
++	meta, arrow *tcFields
++	old, next   []byte
++	name        string // nonempty when an explicit index column is needed
++	firsts      []int64
++	step        int64
++}
++
++func pqRangeLength(start, stop, step int64) (uint64, bool) {
++	if step == 0 {
++		return 0, false
++	}
++	if step > 0 {
++		if start >= stop {
++			return 0, true
++		}
++		d := uint64(stop) - uint64(start)
++		return 1 + (d-1)/uint64(step), true
++	}
++	if start <= stop {
++		return 0, true
++	}
++	d := uint64(start) - uint64(stop)
++	return 1 + (d-1)/(uint64(0)-uint64(step)), true
++}
++func pqRangeValue(first, step int64, k uint64) (int64, bool) {
++	if step == 0 {
++		return 0, false
++	}
++	mag := uint64(step)
++	if step < 0 {
++		mag = uint64(0) - mag
++	}
++	hi, lo := bits.Mul64(mag, k)
++	if hi != 0 {
++		return 0, false
++	}
++	if step > 0 {
++		if lo > uint64(math.MaxInt64)-uint64(first) {
++			return 0, false
++		}
++		return int64(uint64(first) + lo), true
++	}
++	if lo > uint64(first)-uint64(1<<63) {
++		return 0, false
++	}
++	return int64(uint64(first) - lo), true
++}
++func pqPlanPandasRows(meta *tcFields, all []*tcFields, groups []int, names []string) (*pqPandasProjection, error) {
++	kvs, ok := meta.list(5)
++	if !ok {
++		return nil, nil
++	}
++	p := &pqPandasProjection{}
++	for _, kv := range kvs {
++		k, _ := tcGet[[]byte](kv, 1)
++		if string(k) != "pandas" {
++			continue
++		}
++		v, has := tcGet[[]byte](kv, 2)
++		if p.meta != nil || !has {
++			return nil, pqRefuse("invalid pandas metadata")
++		}
++		p.meta, p.old = kv, v
++	}
++	if p.meta == nil {
++		return nil, nil
++	}
++	var obj map[string]json.RawMessage
++	var indexes []json.RawMessage
++	if json.Unmarshal(p.old, &obj) != nil || json.Unmarshal(obj["index_columns"], &indexes) != nil || indexes == nil {
++		return nil, pqRefuse("invalid pandas index metadata")
++	}
++	var rng map[string]json.RawMessage
++	for _, x := range indexes {
++		var physical string
++		if json.Unmarshal(x, &physical) == nil {
++			if !slices.Contains(names, physical) {
++				return nil, pqRefuse("pandas physical index column absent")
++			}
++			continue
++		}
++		if len(indexes) != 1 || json.Unmarshal(x, &rng) != nil {
++			return nil, pqRefuse("unrecognized pandas index descriptor")
++		}
++	}
++	if rng == nil {
++		return nil, nil
++	} // physical indexes travel with their original columns
++	var kind string
++	var start, stop, step int64
++	if json.Unmarshal(rng["kind"], &kind) != nil || kind != "range" || json.Unmarshal(rng["start"], &start) != nil || json.Unmarshal(rng["stop"], &stop) != nil || json.Unmarshal(rng["step"], &step) != nil || step == 0 || !json.Valid(rng["name"]) {
++		return nil, pqRefuse("invalid pandas RangeIndex")
++	}
++	offsets := make([]int64, len(all)+1)
++	for i, g := range all {
++		n, ok := tcGet[int64](g, 3)
++		if !ok || n < 0 || n > math.MaxInt64-offsets[i] {
++			return nil, errPQDamaged
++		}
++		offsets[i+1] = offsets[i] + n
++	}
++	total := offsets[len(all)]
++	count, ok := pqRangeLength(start, stop, step)
++	if !ok || count != uint64(total) {
++		return nil, pqRefuse("pandas RangeIndex row count differs")
++	}
++	contiguous := true
++	first, end := int64(-1), int64(-1)
++	selected := int64(0)
++	p.firsts = make([]int64, len(groups))
++	p.step = step
++	for i, g := range groups {
++		if g < 0 || g >= len(all) {
++			return nil, errPQDamaged
++		}
++		a, z := offsets[g], offsets[g+1]
++		n := z - a
++		if n == 0 {
++			continue
++		}
++		if n > math.MaxInt64-selected {
++			return nil, errPQDamaged
++		}
++		selected += n
++		v, ok := pqRangeValue(start, step, uint64(a))
++		if !ok {
++			return nil, pqRefuse("pandas RangeIndex overflows int64")
++		}
++		p.firsts[i] = v
++		if first < 0 {
++			first = a
++		} else if a != end {
++			contiguous = false
++		}
++		end = z
++	}
++	if contiguous {
++		lo, hi := start, start
++		if first >= 0 {
++			var ok bool
++			lo, ok = pqRangeValue(start, step, uint64(first))
++			if !ok {
++				return nil, errPQDamaged
++			}
++			if end == total {
++				hi = stop
++			} else {
++				hi, ok = pqRangeValue(start, step, uint64(end))
++				if !ok {
++					return nil, errPQDamaged
++				}
++			}
++		}
++		rng["start"], _ = json.Marshal(lo)
++		rng["stop"], _ = json.Marshal(hi)
++		x, e := json.Marshal(rng)
++		if e != nil {
++			return nil, e
++		}
++		obj["index_columns"], _ = json.Marshal([]json.RawMessage{x})
++	} else {
++		var name string
++		_ = json.Unmarshal(rng["name"], &name)
++		if name == "" || slices.Contains(names, name) {
++			name = "__index_level_0__"
++			for i := 1; slices.Contains(names, name); i++ {
++				name = fmt.Sprintf("__index_level_%d__", i)
++			}
++		}
++		p.name = name
++		var columns []json.RawMessage
++		if json.Unmarshal(obj["columns"], &columns) != nil || columns == nil {
++			return nil, pqRefuse("invalid pandas column descriptors")
++		}
++		col := map[string]json.RawMessage{"name": rng["name"], "metadata": json.RawMessage("null"), "pandas_type": json.RawMessage(`"int64"`), "numpy_type": json.RawMessage(`"int64"`)}
++		col["field_name"], _ = json.Marshal(name)
++		x, e := json.Marshal(col)
++		if e != nil {
++			return nil, e
++		}
++		columns = append(columns, x)
++		obj["columns"], _ = json.Marshal(columns)
++		obj["index_columns"], _ = json.Marshal([]string{name})
++	}
++	var e error
++	p.next, e = json.Marshal(obj)
++	if e != nil {
++		return nil, e
++	}
++	for _, kv := range kvs {
++		k, _ := tcGet[[]byte](kv, 1)
++		if string(k) == "ARROW:schema" {
++			if p.arrow != nil {
++				return nil, pqRefuse("duplicate Arrow schema")
++			}
++			if _, ok := tcGet[[]byte](kv, 2); !ok {
++				return nil, pqRefuse("invalid Arrow schema")
++			}
++			p.arrow = kv
++		}
++	}
++	return p, nil
++}
++
++// Serialize a constant arithmetic progression as exact standard Parquet
++// DELTA_BINARY_PACKED pages without allocating its logical row values.
++func pqPandasIndexPages(first, step, n int64, emit func([]byte) error) (int64, error) {
++	if n < 0 {
++		return 0, errPQDamaged
++	}
++	if n > 0 {
++		if _, ok := pqRangeValue(first, step, uint64(n-1)); !ok {
++			return 0, pqRefuse("pandas index range overflows int64")
++		}
++	}
++	var size int64
++	for at := int64(0); at < n; {
++		k := min(int64(1<<20), n-at)
++		v, _ := pqRangeValue(first, step, uint64(at))
++		body := binary.AppendUvarint(nil, 4096)
++		body = binary.AppendUvarint(body, 4)
++		body = binary.AppendUvarint(body, uint64(k))
++		body = tcAppendInt(body, v)
++		for blocks := (k - 1 + 4095) / 4096; blocks > 0; blocks-- {
++			body = tcAppendInt(body, step)
++			body = append(body, 0, 0, 0, 0)
++		}
++		dh := tcFields{{1, tcI32, k}, {2, tcI32, int64(5)}, {3, tcI32, int64(3)}, {4, tcI32, int64(3)}}
++		ph := tcFields{{1, tcI32, int64(0)}, {2, tcI32, int64(len(body))}, {3, tcI32, int64(len(body))}, {4, tcI32, int64(int32(crc32.ChecksumIEEE(body)))}, {5, tcStruct, &dh}}
++		page := tcAppendFields(nil, &ph)
++		page = append(page, body...)
++		if int64(len(page)) > math.MaxInt64-size {
++			return 0, errPQDamaged
++		}
++		if e := emit(page); e != nil {
++			return 0, e
++		}
++		size += int64(len(page))
++		at += k
++	}
++	return size, nil
++}
++func (p *pqPandasProjection) materialize(meta *tcFields, groups []*tcFields, schema []*tcFields, kept int, total *int64, literal func([]byte)) error {
++	if p.name == "" {
++		return nil
++	}
++	name := []byte(p.name)
++	leaf := tcFields{{1, tcI32, int64(2)}, {3, tcI32, int64(0)}, {4, tcBinary, name}}
++	schema[0].set(5, tcI32, int64(kept)+1)
++	meta.set(2, tcListType, tcListOf(append(schema, &leaf)))
++	if orders, ok := tcGet[*tcList](meta, 7); ok {
++		empty := tcFields{}
++		order := tcFields{{1, tcStruct, &empty}}
++		orders.items = append(orders.items, &order)
++	}
++	for i, g := range groups {
++		cols, ok := g.list(1)
++		if !ok {
++			return errPQDamaged
++		}
++		n, ok := tcGet[int64](g, 3)
++		if !ok || n < 0 {
++			return errPQDamaged
++		}
++		off := *total
++		size, e := pqPandasIndexPages(p.firsts[i], p.step, n, func(page []byte) error {
++			if int64(len(page)) > math.MaxInt64-*total {
++				return errPQDamaged
++			}
++			literal(page)
++			return nil
++		})
++		if e != nil {
++			return e
++		}
++		md := tcFields{{1, tcI32, int64(2)}, {2, tcListType, &tcList{t: tcI32, items: []any{int64(5), int64(3)}}}, {3, tcListType, &tcList{t: tcBinary, items: []any{name}}}, {4, tcI32, int64(0)}, {5, tcI64, n}, {6, tcI64, size}, {7, tcI64, size}, {9, tcI64, off}}
++		c := tcFields{{2, tcI64, int64(0)}, {3, tcStruct, &md}}
++		g.set(1, tcListType, tcListOf(append(cols, &c)))
++		plain, ok := tcGet[int64](g, 2)
++		if !ok || plain < 0 || size > math.MaxInt64-plain {
++			return errPQDamaged
++		}
++		g.set(2, tcI64, plain+size)
++		if compressed, ok := tcGet[int64](g, 6); ok {
++			if compressed < 0 || size > math.MaxInt64-compressed {
++				return errPQDamaged
++			}
++			g.set(6, tcI64, compressed+size)
++		}
++	}
++	return nil
++}
++func (p *pqPandasProjection) update() error {
++	if p.arrow != nil {
++		v, ok := tcGet[[]byte](p.arrow, 2)
++		if !ok {
++			return errPQDamaged
++		}
++		var e error
++		if p.name != "" {
++			v, e = pqArrowAppendRequiredI64(v, p.name)
++			if e != nil {
++				return e
++			}
++		}
++		v, e = pqArrowReplaceSchemaMetadata(v, p.old, p.next, "pandas")
++		if e != nil {
++			return e
++		}
++		p.arrow.set(2, tcBinary, v)
++	}
++	p.meta.set(2, tcBinary, p.next)
++	return nil
++}
++
++// pqArrowAppendRequiredI64 extends a known Arrow schema without reconstructing
++// original fields. A new Message/Schema/field-vector prefix points forward
++// into the byte-exact original FlatBuffer graph, moved as one aligned region,
++// and to one new required int64 field. Original relative offsets all survive.
++func pqArrowAppendRequiredI64(v []byte, name string) ([]byte, error) {
++	old, e := base64.StdEncoding.DecodeString(string(v))
++	bad := func() ([]byte, error) {
++		return nil, pqRefuse("unrecognized Arrow schema for pandas index materialization")
++	}
++	if e != nil || len(old) < 8 || name == "" || uint64(len(old))+uint64(len(name))+512 > math.MaxInt32 {
++		return bad()
++	}
++	base := 4
++	if binary.LittleEndian.Uint32(old) == 0xffffffff {
++		base = 8
++	}
++	if len(old) < base+4 || uint64(binary.LittleEndian.Uint32(old[base-4:])) != uint64(len(old)-base) {
++		return bad()
++	}
++	bound := func(at, n int) bool { return at >= base && n >= 0 && at <= len(old) && n <= len(old)-at }
++	deref := func(at int) (int, bool) {
++		if !bound(at, 4) {
++			return 0, false
++		}
++		d := uint64(binary.LittleEndian.Uint32(old[at:]))
++		if d == 0 || d >= uint64(len(old)-at) {
++			return 0, false
++		}
++		return at + int(d), true
++	}
++	table := func(t, maxFields int) ([]int, bool) {
++		if !bound(t, 4) {
++			return nil, false
++		}
++		vt := int64(t) - int64(int32(binary.LittleEndian.Uint32(old[t:])))
++		if vt < int64(base) || vt > int64(len(old)-4) {
++			return nil, false
++		}
++		a := int(vt)
++		n, size := int(binary.LittleEndian.Uint16(old[a:])), int(binary.LittleEndian.Uint16(old[a+2:]))
++		if n < 4 || n > 4+2*maxFields || n%2 != 0 || !bound(a, n) || size < 4 || !bound(t, size) {
++			return nil, false
++		}
++		fields := make([]int, maxFields)
++		for i := range fields {
++			at := 4 + 2*i
++			if at+2 > n {
++				break
++			}
++			d := int(binary.LittleEndian.Uint16(old[a+at:]))
++			if d == 0 {
++				continue
++			}
++			if d < 4 || d >= size {
++				return nil, false
++			}
++			fields[i] = t + d
++		}
++		return fields, true
++	}
++	msg, ok := deref(base)
++	if !ok {
++		return bad()
++	}
++	m, ok := table(msg, 5)
++	if !ok || m[1] == 0 || !bound(m[1], 1) || old[m[1]] != 1 || m[3] != 0 && (!bound(m[3], 8) || binary.LittleEndian.Uint64(old[m[3]:]) != 0) {
++		return bad()
++	}
++	sc, ok := deref(m[2])
++	if !ok {
++		return bad()
++	}
++	s, ok := table(sc, 4)
++	if !ok {
++		return bad()
++	}
++	vec, ok := deref(s[1])
++	if !ok || !bound(vec, 4) {
++		return bad()
++	}
++	n := uint64(binary.LittleEndian.Uint32(old[vec:]))
++	if n > uint64((len(old)-vec-4)/4) || uint64(len(old))+4*n+uint64(len(name))+512 > math.MaxInt32 {
++		return bad()
++	}
++	fields := make([]int, int(n))
++	for i := range fields {
++		a, ok := deref(vec + 4 + 4*i)
++		if !ok {
++			return bad()
++		}
++		fields[i] = a
++	}
++	b := append(slices.Clone(old[:base]), make([]byte, 4)...)
++	align := func(n int) {
++		for (len(b)-base)%n != 0 {
++			b = append(b, 0)
++		}
++	}
++	newTable := func(offsets []uint16, size, alignment int) int {
++		align(2)
++		vt := len(b)
++		b = binary.LittleEndian.AppendUint16(b, uint16(4+2*len(offsets)))
++		b = binary.LittleEndian.AppendUint16(b, uint16(size))
++		for _, x := range offsets {
++			b = binary.LittleEndian.AppendUint16(b, x)
++		}
++		align(alignment)
++		t := len(b)
++		b = append(b, make([]byte, size)...)
++		binary.LittleEndian.PutUint32(b[t:], uint32(t-vt))
++		return t
++	}
++	off := func(slot, target int) bool {
++		if slot < base || slot+4 > len(b) || target <= slot || uint64(target-slot) > math.MaxUint32 {
++			return false
++		}
++		binary.LittleEndian.PutUint32(b[slot:], uint32(target-slot))
++		return true
++	}
++	mo := []uint16{0, 6, 8, 0, 0}
++	if m[0] != 0 {
++		mo[0] = 4
++	}
++	if m[4] != 0 {
++		mo[4] = 12
++	}
++	mt := newTable(mo, 16, 4)
++	if m[0] != 0 {
++		if !bound(m[0], 2) {
++			return bad()
++		}
++		copy(b[mt+4:mt+6], old[m[0]:m[0]+2])
++	}
++	b[mt+6] = 1
++	so := []uint16{0, 8, 0, 0}
++	if s[0] != 0 {
++		so[0] = 4
++	}
++	if s[2] != 0 {
++		so[2] = 12
++	}
++	if s[3] != 0 {
++		so[3] = 16
++	}
++	st := newTable(so, 20, 4)
++	if s[0] != 0 {
++		if !bound(s[0], 2) {
++			return bad()
++		}
++		copy(b[st+4:st+6], old[s[0]:s[0]+2])
++	}
++	if !off(base, mt) || !off(mt+8, st) {
++		return bad()
++	}
++	align(4)
++	fv := len(b)
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(fields)+1))
++	b = append(b, make([]byte, 4*(len(fields)+1))...)
++	if !off(st+8, fv) {
++		return bad()
++	}
++	align(8)
++	shift := len(b) - base
++	b = append(b, old[base:]...)
++	for i, a := range fields {
++		if !off(fv+4+4*i, a+shift) {
++			return bad()
++		}
++	}
++	for _, x := range [][2]int{{m[4], mt + 12}, {s[2], st + 12}, {s[3], st + 16}} {
++		if x[0] != 0 {
++			a, ok := deref(x[0])
++			if !ok || !off(x[1], a+shift) {
++				return bad()
++			}
++		}
++	}
++	ft := newTable([]uint16{4, 0, 8, 12, 0, 0, 0}, 16, 4)
++	b[ft+8] = 2 // Int union
++	if !off(fv+4+4*len(fields), ft) {
++		return bad()
++	}
++	align(4)
++	ns := len(b)
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(name)))
++	b = append(b, name...)
++	b = append(b, 0)
++	if !off(ft+4, ns) {
++		return bad()
++	}
++	it := newTable([]uint16{4, 8}, 12, 4)
++	binary.LittleEndian.PutUint32(b[it+4:], 64)
++	b[it+8] = 1 // signed
++	if !off(ft+12, it) {
++		return bad()
++	}
++	for len(b)%8 != 0 {
++		b = append(b, 0)
++	}
++	binary.LittleEndian.PutUint32(b[base-4:], uint32(len(b)-base))
++	return base64.StdEncoding.AppendEncode(nil, b), nil
++}

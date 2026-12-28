@@ -1,0 +1,270 @@
+[
+  {
+    "mode": "collision",
+    "groups": [
+      2,
+      3
+    ],
+    "kept": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "shown": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "materialized": false,
+    "index_name": "station-id",
+    "field_name": null,
+    "rows": 512,
+    "schema_sha": "7c842173a954d080e9992907700dad030795dbb1da5d0afaf66f6f29f4c4facc",
+    "exact": true
+  },
+  {
+    "mode": "collision",
+    "groups": [
+      0,
+      2,
+      5
+    ],
+    "kept": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "shown": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "materialized": true,
+    "index_name": "station-id",
+    "field_name": "station-id",
+    "rows": 768,
+    "schema_sha": "1146206d1d995dfc18c93ee48350ed7dbdcc4c00a950f9bb582fc0a0e8aaa0f8",
+    "exact": true
+  },
+  {
+    "mode": "collision",
+    "groups": [
+      3,
+      1
+    ],
+    "kept": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "shown": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "materialized": true,
+    "index_name": "station-id",
+    "field_name": "station-id",
+    "rows": 512,
+    "schema_sha": "1146206d1d995dfc18c93ee48350ed7dbdcc4c00a950f9bb582fc0a0e8aaa0f8",
+    "exact": true
+  },
+  {
+    "mode": "numeric",
+    "groups": [
+      2,
+      3
+    ],
+    "kept": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "shown": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "materialized": false,
+    "index_name": 2026,
+    "field_name": null,
+    "rows": 512,
+    "schema_sha": "61da30ae4eb89dd92ce0f4042719e469230801b9e9259ad4e617facb8295d985",
+    "exact": true
+  },
+  {
+    "mode": "numeric",
+    "groups": [
+      0,
+      2,
+      5
+    ],
+    "kept": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "shown": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "materialized": true,
+    "index_name": 2026,
+    "field_name": "__index_level_0__",
+    "rows": 768,
+    "schema_sha": "9a40bf69d5afa2bf0e5a8eaa315d8a794de29688c3c00701ca4ffb6e1b179b61",
+    "exact": true
+  },
+  {
+    "mode": "numeric",
+    "groups": [
+      3,
+      1
+    ],
+    "kept": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "shown": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "materialized": true,
+    "index_name": 2026,
+    "field_name": "__index_level_0__",
+    "rows": 512,
+    "schema_sha": "9a40bf69d5afa2bf0e5a8eaa315d8a794de29688c3c00701ca4ffb6e1b179b61",
+    "exact": true
+  },
+  {
+    "mode": "v1.1.0",
+    "groups": [
+      0
+    ],
+    "kept": [
+      "name",
+      "geometry"
+    ],
+    "shown": [
+      "country",
+      "geom"
+    ],
+    "types": [],
+    "schema_sha": "51e8b177e3086fa92bffd6832f11dce89775bb48521d1e62b90f2436000c946e",
+    "exact": true
+  },
+  {
+    "mode": "v1.1.0",
+    "groups": [
+      1,
+      2
+    ],
+    "kept": [
+      "name",
+      "geometry"
+    ],
+    "shown": [
+      "country",
+      "geom"
+    ],
+    "types": [],
+    "schema_sha": "51e8b177e3086fa92bffd6832f11dce89775bb48521d1e62b90f2436000c946e",
+    "exact": true
+  },
+  {
+    "mode": "v1.1.0",
+    "groups": [],
+    "kept": [
+      "name",
+      "geometry"
+    ],
+    "shown": [
+      "country",
+      "geom"
+    ],
+    "types": [],
+    "schema_sha": "51e8b177e3086fa92bffd6832f11dce89775bb48521d1e62b90f2436000c946e",
+    "exact": true
+  },
+  {
+    "mode": "v2.0.0",
+    "groups": [
+      0
+    ],
+    "kept": [
+      "name",
+      "geometry"
+    ],
+    "shown": [
+      "country",
+      "geom"
+    ],
+    "types": [
+      "MultiPolygon"
+    ],
+    "schema_sha": "c80fb67fe541b12fbbc1a9df2aa91fb6ddecd88231050c65f144a9c6f6ef29a5",
+    "exact": true
+  },
+  {
+    "mode": "v2.0.0",
+    "groups": [
+      1,
+      2
+    ],
+    "kept": [
+      "name",
+      "geometry"
+    ],
+    "shown": [
+      "country",
+      "geom"
+    ],
+    "types": [
+      "Polygon"
+    ],
+    "schema_sha": "2ddda7c7821e0673ee7bf885823cfb381d523614cc9b6edd6c8f976aff55af00",
+    "exact": true
+  },
+  {
+    "mode": "v2.0.0",
+    "groups": [],
+    "kept": [
+      "name",
+      "geometry"
+    ],
+    "shown": [
+      "country",
+      "geom"
+    ],
+    "types": [],
+    "schema_sha": "b6d2d2b8243425c85254d39b7cdb41e952f23ff1ee85caa8985b52246dee428a",
+    "exact": true
+  }
+]
