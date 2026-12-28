@@ -5868,3 +5868,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 12:04 UTC: cf36d12e verified19 files count617; 2850 native normal/producer and named race pass, exact replay receipt pending. 2851/2852 queued, 2853 actual published TAR root/cache study queued. Reclaimed148.69MB and178.53MB reproducible aged compiler cache12:02/12:03. Automation refreshed12:03. No cumulative.
 
 2026-12-28 12:04 UTC: 2850 exact all0 finalb52285b9 independent #618 qualifies; publication readback pending. Previous verified count617 until publication. 2851 native queued behind this completed gate, paired2852 and real TAR root2853 queued independently. No cumulative.
+
+2026-12-28 12:07 UTC: e9c3993c verified24 paths accepted618 (#618 explicit offline carry bound independently published). 2851 same-slot memo normal/producer0, race active; 2852 paired queued, 2853 actual published root charge and2854 native bundle-run references queued. Reclaimed147.77MB aged compiler cache12:07. No cumulative.
