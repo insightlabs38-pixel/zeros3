@@ -1,0 +1,1 @@
+Exact actual 12001-cell typed filter producer3037 (eight attrs, checksum orders and multi-chunk typed shuffle). All physical source files restored and SHA checked; base64 deterministic compressed archives preserve raw producer metadata and all source bytes for independent replay.
