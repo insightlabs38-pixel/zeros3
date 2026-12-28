@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeParquetFileReferences3312
+    regression_test.go:150: actual FILE inline rows=474 inline refs=474 locator refs=0 full read=19736688 selected=13161100
+    regression_test.go:150: actual FILE locator rows=474 inline refs=0 locator refs=474 full read=50974 selected=36192
+    regression_test.go:150: actual FILE hybrid rows=474 inline refs=285 locator refs=474 full read=131314 selected=89972
+--- PASS: TestBacklogNativeParquetFileReferences3312 (2.83s)
+PASS

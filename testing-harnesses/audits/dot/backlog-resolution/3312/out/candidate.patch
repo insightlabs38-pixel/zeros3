@@ -1,0 +1,485 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "1fe4c37928dec2287d7b0cd3a11573c2455616e7a9a6239cfd3f103f1782a722"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,473 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// ParquetFileReferenceLimits are caller-supplied bounds for a semantic FILE
++// inspection. Reads are logical source bytes (not underlying device traffic).
++type ParquetFileReferenceLimits struct {
++	MaxSourceBytes, MaxReadBytes, MaxFooter, MaxPageBytes, MaxInlineBytes, MaxTextBytes  int64
++	MaxRowGroups, MaxColumns, MaxChunks, MaxPages, MaxPageHeaderBytes, MaxValue, MaxRows int
++}
++type ParquetFileReference struct {
++	Group          int     `json:"row_group"`
++	Row            int64   `json:"row"`
++	Null           bool    `json:"null,omitempty"`
++	URI            *string `json:"uri,omitempty"`
++	ContentType    *string `json:"content_type,omitempty"`
++	Checksum       *string `json:"checksum,omitempty"`
++	Offset         *int64  `json:"offset,omitempty"`
++	Size           *int64  `json:"size,omitempty"`
++	InlineBytes    *int64  `json:"inline_bytes,omitempty"`
++	InlineSHA256   string  `json:"inline_sha256,omitempty"`
++	ChecksumStatus string  `json:"checksum_status,omitempty"`
++	Status         string  `json:"status"` // null, inline, locator, inline_and_locator, invalid
++	Problem        string  `json:"problem,omitempty"`
++}
++type ParquetFileReferenceReceipt struct {
++	Source      ComposeResolved        `json:"source"`
++	Column      string                 `json:"column"`
++	Groups      []int                  `json:"groups"`
++	References  []ParquetFileReference `json:"references"`
++	ReadBytes   int64                  `json:"logical_read_bytes"`
++	InlineBytes int64                  `json:"inline_bytes"`
++	TextBytes   int64                  `json:"text_bytes"`
++}
++type pqFileRefRead struct {
++	ctx             context.Context
++	in              *composeInput
++	remaining, read int64
++}
++
++func (r *pqFileRefRead) ReadAt(b []byte, o int64) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if o < 0 || o > r.in.size || int64(len(b)) > r.in.size-o {
++		return 0, io.ErrUnexpectedEOF
++	}
++	if int64(len(b)) > r.remaining {
++		return 0, fmt.Errorf("parquet FILE inspection read budget")
++	}
++	if len(b) == 0 {
++		return 0, nil
++	}
++	r.remaining -= int64(len(b))
++	f := r.in.open(o, int64(len(b)))
++	defer f.Close()
++	n, e := io.ReadFull(f, b)
++	r.read += int64(n)
++	return n, e
++}
++
++type pqFileRefCell struct {
++	text                string
++	number              int64
++	sha, md5, crc, crcC string
++	width               int64
++}
++
++func pqFileRefNonempty(x *string) bool { return x != nil && *x != "" }
++func pqFileRefStringAnnotation(e *tcFields) bool {
++	conv, has := tcGet[int64](e, 6)
++	if has && conv != 0 {
++		return false
++	}
++	l, ok := tcGet[*tcFields](e, 10)
++	if !ok {
++		return has && conv == 0
++	}
++	return len(*l) == 1 && (*l)[0].id == 1
++}
++func pqFileRefIntegerAnnotation(e *tcFields) bool {
++	conv, has := tcGet[int64](e, 6)
++	if has && conv != 18 {
++		return false
++	}
++	l, ok := tcGet[*tcFields](e, 10)
++	if !ok {
++		return true
++	}
++	if len(*l) != 1 || (*l)[0].id != 10 {
++		return false
++	}
++	q, ok := (*l)[0].v.(*tcFields)
++	if !ok {
++		return false
++	}
++	width, ok := tcGet[int64](q, 1)
++	sign, ok2 := tcGet[bool](q, 2)
++	return ok && ok2 && width == 64 && sign
++}
++func pqFileRefFinish(r *ParquetFileReference, c pqFileRefCell) {
++	if r.Null {
++		r.Status = "null"
++		return
++	}
++	invalid := func(s string) { r.Status = "invalid"; r.Problem = s }
++	inline := r.InlineBytes != nil
++	uri := pqFileRefNonempty(r.URI)
++	if inline {
++		r.Status = "inline"
++		if uri {
++			r.Status = "inline_and_locator"
++		}
++	} else if uri {
++		r.Status = "locator"
++	} else {
++		invalid("no inline or URI value")
++		return
++	}
++	if uri {
++		if _, e := url.Parse(*r.URI); e != nil || strings.IndexFunc(*r.URI, func(c rune) bool { return c <= 32 || c == 127 }) >= 0 {
++			invalid("invalid URI reference")
++			return
++		}
++	}
++	if r.Offset != nil && (*r.Offset < 0 || !uri || r.Size == nil) || r.Size != nil && (*r.Size < 0 || !uri) {
++		invalid("invalid locator range")
++		return
++	}
++	if inline && r.Size != nil && *r.Size != *r.InlineBytes {
++		invalid("inline and stated locator lengths differ")
++		return
++	}
++	if !pqFileRefNonempty(r.Checksum) {
++		r.ChecksumStatus = "absent"
++		return
++	}
++	alg, want, ok := strings.Cut(*r.Checksum, ":")
++	if !ok || alg == "" || want == "" {
++		invalid("invalid checksum token")
++		return
++	}
++	var got string
++	var n int
++	switch alg {
++	case "SHA-256":
++		got, n = c.sha, 64
++	case "MD5":
++		got, n = c.md5, 32
++	case "CRC32":
++		got, n = c.crc, 8
++	case "CRC32C":
++		got, n = c.crcC, 8
++	case "ETAG":
++		if !uri {
++			invalid("ETAG without external URI")
++			return
++		}
++		r.ChecksumStatus = "opaque_etag"
++		return
++	default:
++		r.ChecksumStatus = "unrecognized_algorithm"
++		return
++	}
++	if len(want) != n || want != strings.ToLower(want) {
++		invalid("invalid checksum hex")
++		return
++	}
++	if _, e := hex.DecodeString(want); e != nil {
++		invalid("invalid checksum hex")
++		return
++	}
++	if !inline {
++		r.ChecksumStatus = "not_read_external"
++		return
++	}
++	if got != want {
++		r.ChecksumStatus = "mismatch"
++		invalid("inline checksum mismatch")
++		return
++	}
++	r.ChecksumStatus = "verified_inline"
++}
++
++// InspectParquetFileReferences recognizes the actual FILE annotation, not a
++// similarly named plain struct. No URI is dereferenced. It returns exact
++// nullable metadata, byte counts and inline SHA-256; locator checksums remain
++// unverified absent a separately provided source-binding operation.
++func (s *Store) InspectParquetFileReferences(ctx context.Context, src ComposeSource, column string, selected []int, l ParquetFileReferenceLimits) (ParquetFileReferenceReceipt, error) {
++	var out ParquetFileReferenceReceipt
++	fail := func(e error) (ParquetFileReferenceReceipt, error) { return ParquetFileReferenceReceipt{}, e }
++	if column == "" || src.Tar || src.Prefix != "" || l.MaxSourceBytes <= 0 || l.MaxReadBytes <= 0 || l.MaxFooter <= 0 || l.MaxPageBytes <= 0 || l.MaxInlineBytes < 0 || l.MaxTextBytes < 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxChunks <= 0 || l.MaxPages <= 0 || l.MaxPageHeaderBytes <= 0 || l.MaxValue <= 0 || l.MaxRows <= 0 {
++		return fail(fmt.Errorf("invalid FILE inspection budget"))
++	}
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	held := s.rootSources()
++	defer held.held.close()
++	in, e := held.open(src)
++	if e != nil {
++		return fail(e)
++	}
++	if in == nil || in.open == nil || in.size > l.MaxSourceBytes {
++		return fail(fmt.Errorf("FILE inspection source size"))
++	}
++	rd := &pqFileRefRead{ctx: ctx, in: in, remaining: l.MaxReadBytes}
++	read := func(o, n int64) ([]byte, error) {
++		if n < 0 || n > l.MaxFooter || n > l.MaxReadBytes || n > rd.remaining || uint64(n) > uint64(^uint(0)>>1) {
++			return nil, fmt.Errorf("FILE read budget")
++		}
++		b := make([]byte, int(n))
++		_, e := rd.ReadAt(b, o)
++		return b, e
++	}
++	m, e := pqReadMeta(in.size, read, 0)
++	if e != nil {
++		return fail(e)
++	}
++	if len(m.schema) > l.MaxColumns || len(m.all) > l.MaxRowGroups {
++		return fail(fmt.Errorf("FILE metadata structure budget"))
++	}
++	top, ok := m.have[column]
++	if !ok || top.leaves <= 0 || top.leaves > 6 || top.to != top.from+top.leaves+1 {
++		return fail(fmt.Errorf("not an ordinary top-level FILE group"))
++	}
++	group := m.schema[top.from]
++	if group.index(6) >= 0 {
++		return fail(fmt.Errorf("FILE group has converted type"))
++	}
++	log, ok := tcGet[*tcFields](group, 10)
++	if !ok || len(*log) != 1 || (*log)[0].id != 19 {
++		return fail(fmt.Errorf("FILE annotation required"))
++	}
++	if empty, ok := (*log)[0].v.(*tcFields); !ok || len(*empty) != 0 {
++		return fail(fmt.Errorf("invalid FILE annotation"))
++	}
++	rep, ok := tcGet[int64](group, 3)
++	if !ok || rep < 0 || rep > 1 {
++		return fail(fmt.Errorf("unsupported FILE group repetition"))
++	}
++	maxDef := int(rep) + 1
++	type child struct {
++		name string
++		ord  int
++		phys int
++	}
++	var children []child
++	names := map[string]bool{}
++	for i := 0; i < top.leaves; i++ {
++		q := m.schema[top.from+1+i]
++		n, nok := tcGet[[]byte](q, 4)
++		p, pok := tcGet[int64](q, 1)
++		r, rok := tcGet[int64](q, 3)
++		name := string(n)
++		if !nok || !pok || !rok || r != 1 || names[name] {
++			return fail(fmt.Errorf("invalid FILE child"))
++		}
++		names[name] = true
++		switch name {
++		case "offset", "size":
++			if p != repPQTInt64 || !pqFileRefIntegerAnnotation(q) {
++				return fail(fmt.Errorf("FILE integer child type"))
++			}
++		case "uri", "content_type", "checksum":
++			if p != repPQTByteArr || !pqFileRefStringAnnotation(q) {
++				return fail(fmt.Errorf("FILE string child type"))
++			}
++		case "inline":
++			if p != repPQTByteArr || q.index(6) >= 0 || q.index(10) >= 0 {
++				return fail(fmt.Errorf("FILE inline type"))
++			}
++		default:
++			return fail(fmt.Errorf("unknown FILE child %q", name))
++		}
++		children = append(children, child{name, top.leaf + i, int(p)})
++	}
++	if !names["uri"] && !names["inline"] {
++		return fail(fmt.Errorf("FILE schema has no content field"))
++	}
++	// Read checksum before inline so only algorithms present in this group are computed.
++	slices.SortStableFunc(children, func(a, b child) int {
++		rank := func(x child) int {
++			if x.name == "checksum" {
++				return 0
++			}
++			if x.name == "inline" {
++				return 2
++			}
++			return 1
++		}
++		return cmp.Compare(rank(a), rank(b))
++	})
++	lim := repPQLimits{MaxFooter: l.MaxFooter, MaxRowGroups: l.MaxRowGroups, MaxColumns: l.MaxColumns, MaxChunks: l.MaxChunks, MaxPages: l.MaxPages, MaxHeader: l.MaxPageHeaderBytes, MaxPage: l.MaxPageBytes, MaxValue: l.MaxValue}
++	f, e := repPQOpen(rd, in.size, lim)
++	if e != nil {
++		return fail(e)
++	}
++	if len(f.Columns) != m.leaf || len(f.RowGroups) != len(m.all) {
++		return fail(fmt.Errorf("FILE physical/schema counts differ"))
++	}
++	if selected == nil {
++		selected = make([]int, len(f.RowGroups))
++		for i := range selected {
++			selected[i] = i
++		}
++	}
++	present := map[int]bool{}
++	var rows int64
++	offsets := make([]int64, len(f.RowGroups)+1)
++	for i, g := range f.RowGroups {
++		if g.NumRows < 0 || g.NumRows > math.MaxInt64-offsets[i] {
++			return fail(fmt.Errorf("FILE row count"))
++		}
++		offsets[i+1] = offsets[i] + g.NumRows
++	}
++	for _, g := range selected {
++		if g < 0 || g >= len(f.RowGroups) || present[g] {
++			return fail(fmt.Errorf("invalid FILE row group selection"))
++		}
++		present[g] = true
++		if f.RowGroups[g].NumRows > int64(l.MaxRows)-rows {
++			return fail(fmt.Errorf("FILE row budget"))
++		}
++		rows += f.RowGroups[g].NumRows
++	}
++	out.Source = held.res[src]
++	out.Column = column
++	out.Groups = slices.Clone(selected)
++	out.References = make([]ParquetFileReference, 0, int(rows))
++	for _, gi := range selected {
++		rg := f.RowGroups[gi]
++		n := int(rg.NumRows)
++		refs := make([]ParquetFileReference, n)
++		nullKnown := make([]bool, n)
++		inlineCells := make([]pqFileRefCell, n)
++		for i := range refs {
++			refs[i].Group = gi
++			refs[i].Row = offsets[gi] + int64(i)
++		}
++		for _, ch := range children {
++			if e := ctx.Err(); e != nil {
++				return fail(e)
++			}
++			col := f.Columns[ch.ord]
++			if col.Phys != ch.phys || col.MaxDef != maxDef || col.MaxRep != 0 || len(col.Path) != 2 || col.Path[0] != column || col.Path[1] != ch.name {
++				return fail(fmt.Errorf("FILE physical child mismatch"))
++			}
++			var cells []pqFileRefCell
++			levels := make([]int, 0, n)
++			a := repPQNewAnalyzer(rd, f, lim)
++			md, crc, crcc := false, false, false
++			if ch.name == "inline" {
++				for _, r := range refs {
++					if r.Checksum != nil {
++						alg, _, _ := strings.Cut(*r.Checksum, ":")
++						md = md || alg == "MD5"
++						crc = crc || alg == "CRC32"
++						crcc = crcc || alg == "CRC32C"
++					}
++				}
++			}
++			lv := func(b []byte, k int) error {
++				u, z := binary.Uvarint(b)
++				if z != len(b) || int(u>>4) != k || int(u&15) > maxDef || k > n-len(levels) {
++					return fmt.Errorf("invalid FILE definition levels")
++				}
++				for range k {
++					levels = append(levels, int(u&15))
++				}
++				return nil
++			}
++			value := func(b []byte) error {
++				if len(cells) >= n {
++					return fmt.Errorf("FILE value count")
++				}
++				var v pqFileRefCell
++				if ch.phys == repPQTInt64 {
++					if len(b) != 8 {
++						return fmt.Errorf("FILE int64 record")
++					}
++					v.number = int64(binary.LittleEndian.Uint64(b))
++				} else {
++					if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) != uint64(len(b)-4) {
++						return fmt.Errorf("FILE byte-array record")
++					}
++					p := b[4:]
++					if ch.name == "inline" {
++						v.width = int64(len(p))
++						if v.width > l.MaxInlineBytes-out.InlineBytes {
++							return fmt.Errorf("FILE inline byte budget")
++						}
++						out.InlineBytes += v.width
++						v.sha = fmt.Sprintf("%x", sha256.Sum256(p))
++						if md {
++							v.md5 = fmt.Sprintf("%x", md5.Sum(p))
++						}
++						if crc {
++							v.crc = fmt.Sprintf("%08x", crc32.ChecksumIEEE(p))
++						}
++						if crcc {
++							v.crcC = fmt.Sprintf("%08x", crc32.Checksum(p, castagnoliTable))
++						}
++					} else {
++						if !utf8.Valid(p) || int64(len(p)) > l.MaxTextBytes-out.TextBytes {
++							return fmt.Errorf("FILE text budget/UTF-8")
++						}
++						out.TextBytes += int64(len(p))
++						v.text = string(p)
++					}
++				}
++				cells = append(cells, v)
++				return nil
++			}
++			opaque, e := a.Content(&rg.Chunks[ch.ord], value, lv)
++			if e != nil {
++				return fail(e)
++			}
++			if opaque {
++				return fail(fmt.Errorf("FILE child uses unsupported physical encoding"))
++			}
++			if e = a.FinishColumn(ch.ord, lv); e != nil {
++				return fail(e)
++			}
++			if len(levels) != n {
++				return fail(fmt.Errorf("FILE row level count"))
++			}
++			at := 0
++			for i, d := range levels {
++				null := rep == 1 && d == 0
++				if nullKnown[i] && refs[i].Null != null {
++					return fail(fmt.Errorf("FILE group-null levels disagree"))
++				}
++				nullKnown[i] = true
++				refs[i].Null = null
++				if d != maxDef {
++					continue
++				}
++				if at >= len(cells) {
++					return fail(fmt.Errorf("FILE missing value"))
++				}
++				c := cells[at]
++				at++
++				r := &refs[i]
++				switch ch.name {
++				case "uri":
++					r.URI = &c.text
++				case "content_type":
++					r.ContentType = &c.text
++				case "checksum":
++					r.Checksum = &c.text
++				case "offset":
++					r.Offset = &c.number
++				case "size":
++					r.Size = &c.number
++				case "inline":
++					r.InlineBytes = &c.width
++					r.InlineSHA256 = c.sha
++					inlineCells[i] = c
++				}
++			}
++			if at != len(cells) {
++				return fail(fmt.Errorf("FILE extra values"))
++			}
++		}
++		for i := range refs {
++			pqFileRefFinish(&refs[i], inlineCells[i])
++			out.References = append(out.References, refs[i])
++		}
++	}
++	out.ReadBytes = rd.read
++	return out, nil
++}
