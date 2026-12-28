@@ -1,0 +1,51 @@
+// BatchArrowStats describes a bounded Arrow IPC stream over independently
+// encoded blocks of one pinned BatchArray generation. Rows are the declared
+// Arrow record-batch row counts; bodies are copied without object decoding.
+type BatchArrowStats struct {
+ Frame BatchFrameInfo `json:"frame"`
+ FirstChunk int `json:"first_chunk"`
+ EndChunk int `json:"end_chunk"`
+ Blocks int64 `json:"blocks"`
+ DeclaredRows int64 `json:"declared_rows"`
+ DictionaryMessages int64 `json:"dictionary_messages"`
+ Bytes int64 `json:"bytes"`
+ SourceBytes int64 `json:"source_bytes"`
+ SourceCalls int64 `json:"source_calls"`
+}
+// BatchArrowReadTo emits one standard modern Arrow IPC stream. Individually
+// encoded blocks must have exactly the captured schema and a complete known
+// dictionary state of their own. Each block is fully framed before its record
+// messages are emitted. An error can leave prior output in an arbitrary writer;
+// the CLI's atomic file staging leaves any previous destination intact.
+func(s *Store) BatchArrowReadTo(ctx context.Context,tree string,gen uint64,at string,first,end int,dst io.Writer)(st BatchArrowStats,err error){
+ if ctx==nil||dst==nil{return st,arrayErr("BatchArray Arrow output requires context and writer")};if err=ctx.Err();err!=nil{return}
+ rd,v,info,stats,e:=s.batchFrameOpen(tree,gen,at);if e!=nil{return st,e};defer rd.Close()
+ st.Frame,st.FirstChunk=info,first
+ defer func(){st.SourceBytes,st.SourceCalls=stats.bytes,stats.calls}()
+ if info.Serializer!="arrow"{return st,arrayErr("BatchArray serializer is not Arrow IPC")}
+ if end==-1{end=info.Chunks}
+ st.EndChunk=end
+ if first<0||end<first||end>info.Chunks{return st,arrayErr("BatchArray Arrow chunk range")}
+ h,e:=v.r.at(0,94);if e!=nil{return st,e};meta,e:=b2Metalayer(v.r,h,v.header,"batcharray");if e!=nil{return st,e}
+ schema,e:=batchArrowSchemaMeta(meta);if e!=nil{return st,e};ids,e:=batchArrowSchemaIDs(schema);if e!=nil{return st,e}
+ write:=func(b []byte)error{
+ for len(b)>0{if e:=ctx.Err();e!=nil{return e};size:=min(len(b),4<<20);n,e:=dst.Write(b[:size]);if n<0||n>size{return io.ErrShortWrite};st.Bytes+=int64(n);if e!=nil{return e};if n!=size{return io.ErrShortWrite};b=b[n:]}
+ return nil
+ }
+ if e=write(schema);e!=nil{return st,e}
+ for j:=first;j<end;j++{
+ if e=ctx.Err();e!=nil{return st,e}
+ c,e:=v.chunk(j);if e!=nil{return st,e}
+ for k:=range c.starts{
+ if e=ctx.Err();e!=nil{return st,e}
+ raw,e:=c.block(k);if e!=nil{return st,e}
+ body,rows,dicts,e:=batchArrowBlock(raw,schema,ids,info.ItemsPerBlock);if e!=nil{return st,e}
+ if rows>math.MaxInt64-st.DeclaredRows||int64(dicts)>math.MaxInt64-st.DictionaryMessages{return st,arrayErr("BatchArray Arrow stream rows overflow")}
+ if e=write(body);e!=nil{return st,e}
+ st.Blocks++;st.DeclaredRows+=rows;st.DictionaryMessages+=int64(dicts)
+ }}
+ if e=write([]byte{255,255,255,255,0,0,0,0});e!=nil{return st,e};return st,nil
+}
+func(s *Store) batchArrowFile(ctx context.Context,tree string,gen uint64,at string,first,end int,out string)(st BatchArrowStats,err error){
+ err=batchAtomicOutput(out,func(dst io.Writer)error{st,err=s.BatchArrowReadTo(ctx,tree,gen,at,first,end,dst);return err});return
+}

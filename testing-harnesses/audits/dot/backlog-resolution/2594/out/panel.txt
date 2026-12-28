@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNativeBatchFrame2594
+=== RUN   TestBacklogNativeBatchFrame2594/labels-lz4-old
+    regression_test.go:231: actual labels-lz4-old serializer=msgpack metadata=587 native blocks=152 raw items=455
+=== RUN   TestBacklogNativeBatchFrame2594/labels-lz4-new
+    regression_test.go:231: actual labels-lz4-new serializer=msgpack metadata=587 native blocks=152 raw items=455
+=== RUN   TestBacklogNativeBatchFrame2594/go-zstd-old
+    regression_test.go:231: actual go-zstd-old serializer=msgpack metadata=590 native blocks=162 raw items=486
+=== RUN   TestBacklogNativeBatchFrame2594/go-zstd-new
+    regression_test.go:231: actual go-zstd-new serializer=msgpack metadata=590 native blocks=162 raw items=486
+=== RUN   TestBacklogNativeBatchFrame2594/parquet-arrow-old
+    regression_test.go:231: actual parquet-arrow-old serializer=arrow metadata=755 native blocks=152 raw items=0
+=== RUN   TestBacklogNativeBatchFrame2594/parquet-arrow-new
+    regression_test.go:231: actual parquet-arrow-new serializer=arrow metadata=755 native blocks=152 raw items=0
+=== RUN   TestBacklogNativeBatchFrame2594/blosclz-contiguous
+    regression_test.go:231: actual blosclz-contiguous serializer=msgpack metadata=383 native blocks=48 raw items=144
+=== RUN   TestBacklogNativeBatchFrame2594/zlib-contiguous
+    regression_test.go:231: actual zlib-contiguous serializer=msgpack metadata=383 native blocks=48 raw items=144
+=== RUN   TestBacklogNativeBatchFrame2594/lz4-sparse
+    regression_test.go:231: actual lz4-sparse serializer=msgpack metadata=383 native blocks=48 raw items=144
+=== RUN   TestBacklogNativeBatchFrame2594/zstd-sparse
+    regression_test.go:231: actual zstd-sparse serializer=msgpack metadata=383 native blocks=48 raw items=144
+=== NAME  TestBacklogNativeBatchFrame2594
+    regression_test.go:234: actual native raw block hashes=1124 raw item hashes=2458
+--- PASS: TestBacklogNativeBatchFrame2594 (0.46s)
+    --- PASS: TestBacklogNativeBatchFrame2594/labels-lz4-old (0.09s)
+    --- PASS: TestBacklogNativeBatchFrame2594/labels-lz4-new (0.06s)
+    --- PASS: TestBacklogNativeBatchFrame2594/go-zstd-old (0.04s)
+    --- PASS: TestBacklogNativeBatchFrame2594/go-zstd-new (0.04s)
+    --- PASS: TestBacklogNativeBatchFrame2594/parquet-arrow-old (0.05s)
+    --- PASS: TestBacklogNativeBatchFrame2594/parquet-arrow-new (0.04s)
+    --- PASS: TestBacklogNativeBatchFrame2594/blosclz-contiguous (0.03s)
+    --- PASS: TestBacklogNativeBatchFrame2594/zlib-contiguous (0.04s)
+    --- PASS: TestBacklogNativeBatchFrame2594/lz4-sparse (0.03s)
+    --- PASS: TestBacklogNativeBatchFrame2594/zstd-sparse (0.03s)
+=== RUN   TestBacklogBatchEmpty2594
+=== RUN   TestBacklogBatchEmpty2594/empty-contiguous
+=== RUN   TestBacklogBatchEmpty2594/empty-sparse
+--- PASS: TestBacklogBatchEmpty2594 (0.04s)
+    --- PASS: TestBacklogBatchEmpty2594/empty-contiguous (0.02s)
+    --- PASS: TestBacklogBatchEmpty2594/empty-sparse (0.02s)
+=== RUN   TestBacklogBatchB2NDControl2594
+--- PASS: TestBacklogBatchB2NDControl2594 (0.02s)
+PASS

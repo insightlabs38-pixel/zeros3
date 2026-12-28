@@ -1,0 +1,767 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c720133edca9cafbb73c31edb71db576d751406e0c2dfab50a27d140c247e995"
++const rgProducerSource = "6df26dd53846a7be9f1147b750134c35ab8156234a49066e89f16e3b513af48f"
+ 
+ // END rgProducerSource
+ 
+@@ -318882,7 +318882,16 @@
+ 	return c, nil
+ }
+ func b2Meta(r *b2Source, h []byte, hlen int64) ([]byte, error) {
+-	bad := func() ([]byte, error) { return nil, fmt.Errorf("B2ND metalayer geometry") }
++	return b2Metalayer(r, h, hlen, "b2nd")
++}
++
++func b2Metalayer(r *b2Source, h []byte, hlen int64, target string) ([]byte, error) {
++	bad := func() ([]byte, error) { 
++		if target == "b2nd" {
++			return nil, fmt.Errorf("B2ND metalayer geometry")
++		}
++		return nil, fmt.Errorf("BatchArray metalayer geometry")
++	 }
+ 	if !bytes.Equal(h[:11], []byte{0x9e, 0xa8, 'b', '2', 'f', 'r', 'a', 'm', 'e', 0, 0xd2}) || h[15] != 0xcf || binary.BigEndian.Uint64(h[16:]) != uint64(r.size) || h[87] != 0x93 || h[88] != 0xcd || h[91] != 0xde {
+ 		return bad()
+ 	}
+@@ -318966,7 +318975,7 @@
+ 		if n > hlen-pos {
+ 			return bad()
+ 		}
+-		if name == "b2nd" {
++		if name == target {
+ 			if n == 0 || n > arrayMaxMeta {
+ 				return bad()
+ 			}
+@@ -319129,6 +319138,651 @@
+ 	c.bytes += cost
+ }
+ 
++type bloscVLFrame struct {
++	r                    *b2Source
++	lookup               func(uint64) (*b2Source, error)
++	header, end, logical int64
++	offsets              []uint64
++	limits               map[uint64]int64
++	sparse               bool
++}
++
++func openBloscVLFrame(r *b2Source, lookup func(uint64) (*b2Source, error)) (*bloscVLFrame, error) {
++	h, e := r.at(0, 94)
++	if e != nil {
++		return nil, e
++	}
++	if !bytes.Equal(h[:11], []byte{0x9e, 0xa8, 'b', '2', 'f', 'r', 'a', 'm', 'e', 0, 0xd2}) || h[15] != 0xcf || binary.BigEndian.Uint64(h[16:]) != uint64(r.size) || h[24] != 0xa4 || h[25] != 0xd3 && h[25] != 0x12 || h[29] != 0xd3 || h[38] != 0xd3 {
++		return nil, fmt.Errorf("VL frame header")
++	}
++	hl, data := int64(binary.BigEndian.Uint32(h[11:])), binary.BigEndian.Uint64(h[39:])
++	sparse := h[26] == 1
++	if h[26] != 0 && !sparse || sparse != (lookup != nil) || hl < 94 || hl > r.size || !sparse && data > uint64(r.size-hl) {
++		return nil, fmt.Errorf("VL frame extent")
++	}
++	v := &bloscVLFrame{r: r, lookup: lookup, header: hl, end: hl, logical: int64(binary.BigEndian.Uint64(h[30:])), limits: map[uint64]int64{}, sparse: sparse}
++	if v.logical < 0 {
++		return nil, fmt.Errorf("VL logical extent")
++	}
++	if !sparse {
++		v.end += int64(data)
++	}
++	tr, e := r.at(r.size-23, 23)
++	if e != nil {
++		return nil, e
++	}
++	if tr[0] != 0xce || tr[5] != 0xd8 {
++		return nil, fmt.Errorf("VL trailer")
++	}
++	t := int64(binary.BigEndian.Uint32(tr[1:]))
++	if t < 23 || t > r.size-v.end {
++		return nil, fmt.Errorf("VL trailer extent")
++	}
++	if v.end == r.size-t {
++		if data != 0 || v.logical != 0 {
++			return nil, fmt.Errorf("VL empty frame extent")
++		}
++		return v, nil
++	}
++	if h[25] != 0xd3 {
++		return nil, fmt.Errorf("nonempty frame is not VL")
++	}
++	idx, e := b2OpenChunk(r, v.end, r.size-t)
++	if e != nil {
++		return nil, e
++	}
++	if idx.n%8 != 0 || v.end+int64(idx.cb) != r.size-t {
++		return nil, fmt.Errorf("VL directory extent")
++	}
++	raw := make([]byte, 0, idx.n)
++	for k := 0; k < idx.nb; k++ {
++		b, e := idx.block(k)
++		if e != nil {
++			return nil, e
++		}
++		raw = append(raw, b...)
++	}
++	var physical []uint64
++	for i := 0; i < len(raw); i += 8 {
++		off := binary.LittleEndian.Uint64(raw[i:])
++		if !sparse && off >= data || sparse && off > 0xffffffff {
++			return nil, fmt.Errorf("VL physical offset")
++		}
++		v.offsets = append(v.offsets, off)
++		if _, ok := v.limits[off]; !ok {
++			physical = append(physical, off)
++			v.limits[off] = 0
++		}
++	}
++	slices.Sort(physical)
++	for i, off := range physical {
++		if sparse {
++			continue
++		}
++		end := v.end
++		if i+1 < len(physical) {
++			end = hl + int64(physical[i+1])
++		}
++		v.limits[off] = end
++	}
++	return v, nil
++}
++
++type bloscVLChunk struct {
++	r            *b2Source
++	off          int64
++	h            []byte
++	n, cb        int
++	starts, ends []int
++}
++
++func (v *bloscVLFrame) chunk(j int) (*bloscVLChunk, error) {
++	if j < 0 || j >= len(v.offsets) {
++		return nil, fmt.Errorf("VL chunk ordinal")
++	}
++	id := v.offsets[j]
++	r, at, limit := v.r, v.header+int64(id), v.limits[id]
++	if v.sparse {
++		var e error
++		r, e = v.lookup(id)
++		if e != nil {
++			return nil, e
++		}
++		at, limit = 0, r.size
++	}
++	h, e := r.at(at, 32)
++	if e != nil {
++		return nil, e
++	}
++	n, nb, cb := int(binary.LittleEndian.Uint32(h[4:])), int(binary.LittleEndian.Uint32(h[8:])), int(binary.LittleEndian.Uint32(h[12:]))
++	if h[0] != 6 || h[1] != 1 || h[2]&5 != 5 || h[2]&0x10 == 0 || h[2]&0x0a != 0 || h[3] != 1 || h[30] != 1 || h[31] != 0 || h[23] != 0 || !volIsZero(h[16:22]) || !volIsZero(h[24:30]) || n < 1 || n > arrayMaxChunk || nb < 1 || nb > n || cb < 32 || nb > (cb-32)/8 || int64(cb) > limit-at || v.sparse && int64(cb) != r.size {
++		return nil, fmt.Errorf("VL known chunk geometry")
++	}
++	table, e := r.at(at+32, 4*nb)
++	if e != nil {
++		return nil, e
++	}
++	c := &bloscVLChunk{r: r, off: at, h: h, n: n, cb: cb, starts: make([]int, nb), ends: make([]int, nb)}
++	order := make([]int, nb)
++	for i := range order {
++		c.starts[i] = int(binary.LittleEndian.Uint32(table[i*4:]))
++		order[i] = i
++	}
++	slices.SortFunc(order, func(a, b int) int { return c.starts[a] - c.starts[b] })
++	if c.starts[order[0]] != 32+4*nb {
++		return nil, fmt.Errorf("VL first block extent")
++	}
++	for i, k := range order {
++		a, z := c.starts[k], cb
++		if i+1 < nb {
++			z = c.starts[order[i+1]]
++		}
++		if a < 32+4*nb || z <= a+4 || z > cb {
++			return nil, fmt.Errorf("VL block bounds")
++		}
++		c.ends[k] = z
++	}
++	return c, nil
++}
++func (c *bloscVLChunk) block(k int) ([]byte, error) {
++	if k < 0 || k >= len(c.starts) {
++		return nil, fmt.Errorf("VL selected block ordinal")
++	}
++	p, e := c.r.at(c.off+int64(c.starts[k]), c.ends[k]-c.starts[k])
++	if e != nil {
++		return nil, e
++	}
++	want := int(binary.LittleEndian.Uint32(p))
++	p = p[4:]
++	if want < 1 || want > c.n || len(p) > want {
++		return nil, fmt.Errorf("VL decoded block extent")
++	}
++	if len(p) == want {
++		return p, nil
++	}
++	var b []byte
++	switch c.h[2] >> 5 {
++	case 0:
++		b = make([]byte, want)
++		e = arrayDecodeBloscLZ(b, p)
++	case 1:
++		b, _, e = hcLz4z3Decode(p, want, hcLz4z3Limits{MaxDecoded: want})
++	case 3:
++		r := bytes.NewReader(p)
++		var z io.ReadCloser
++		z, e = zlib.NewReader(r)
++		if e == nil {
++			b, e = io.ReadAll(io.LimitReader(z, int64(want)+1))
++			e = errors.Join(e, z.Close())
++			if e == nil && r.Len() != 0 {
++				e = fmt.Errorf("VL zlib tail")
++			}
++		}
++	case 4:
++		b, e = arrayUnzstd(p, int64(want))
++	default:
++		return nil, fmt.Errorf("VL codec outside qualified set")
++	}
++	if e != nil || len(b) != want {
++		return nil, fmt.Errorf("VL exact block bytes %d/%d: %v", len(b), want, e)
++	}
++	return b, nil
++}
++
++// Structural MsgPack scanning only: never interpret extension payloads or
++// instantiate serialized application objects. Selected item bytes are opaque.
++type batchMPScan struct {
++	b  []byte
++	at int
++}
++
++func (p *batchMPScan) take(n uint64) ([]byte, error) {
++	if n > uint64(len(p.b)-p.at) {
++		return nil, fmt.Errorf("MsgPack extent")
++	}
++	at := p.at
++	p.at += int(n)
++	return p.b[at:p.at], nil
++}
++func (p *batchMPScan) tag() (byte, error) {
++	b, e := p.take(1)
++	if e != nil {
++		return 0, e
++	}
++	return b[0], nil
++}
++func (p *batchMPScan) uint(width int) (uint64, error) {
++	b, e := p.take(uint64(width))
++	if e != nil {
++		return 0, e
++	}
++	var n uint64
++	for _, x := range b {
++		n = n<<8 | uint64(x)
++	}
++	return n, nil
++}
++func (p *batchMPScan) list(tag byte, mask, fix byte, w16, w32 byte) (uint64, error) {
++	switch {
++	case tag&mask == fix:
++		return uint64(tag &^ mask), nil
++	case tag == w16:
++		return p.uint(2)
++	case tag == w32:
++		return p.uint(4)
++	default:
++		return 0, fmt.Errorf("MsgPack list tag")
++	}
++}
++func (p *batchMPScan) text() (string, error) {
++	t, e := p.tag()
++	if e != nil {
++		return "", e
++	}
++	var n uint64
++	switch {
++	case t&0xe0 == 0xa0:
++		n = uint64(t & 31)
++	case t == 0xd9:
++		n, e = p.uint(1)
++	case t == 0xda:
++		n, e = p.uint(2)
++	case t == 0xdb:
++		n, e = p.uint(4)
++	default:
++		return "", fmt.Errorf("MsgPack string")
++	}
++	if e != nil {
++		return "", e
++	}
++	b, e := p.take(n)
++	return string(b), e
++}
++func (p *batchMPScan) number() (uint64, error) {
++	t, e := p.tag()
++	if e != nil {
++		return 0, e
++	}
++	if t < 128 {
++		return uint64(t), nil
++	}
++	switch t {
++	case 0xcc:
++		return p.uint(1)
++	case 0xcd:
++		return p.uint(2)
++	case 0xce:
++		return p.uint(4)
++	case 0xcf:
++		return p.uint(8)
++	case 0xd0, 0xd1, 0xd2, 0xd3:
++		w := 1 << (t - 0xd0)
++		n, e := p.uint(w)
++		if e != nil || n>>(8*w-1) != 0 {
++			return 0, fmt.Errorf("MsgPack positive integer")
++		}
++		return n, nil
++	default:
++		return 0, fmt.Errorf("MsgPack positive integer")
++	}
++}
++func (p *batchMPScan) skip(depth int) error {
++	if depth >= 64 {
++		return fmt.Errorf("MsgPack structural depth")
++	}
++	t, e := p.tag()
++	if e != nil {
++		return e
++	}
++	if t <= 0x7f || t >= 0xe0 || t == 0xc0 || t == 0xc2 || t == 0xc3 {
++		return nil
++	}
++	var n, children uint64
++	switch {
++	case t&0xe0 == 0xa0:
++		n = uint64(t & 31)
++	case t&0xf0 == 0x90:
++		children = uint64(t & 15)
++	case t&0xf0 == 0x80:
++		children = 2 * uint64(t&15)
++	default:
++		switch t {
++		case 0xc4, 0xd9:
++			n, e = p.uint(1)
++		case 0xc5, 0xda:
++			n, e = p.uint(2)
++		case 0xc6, 0xdb:
++			n, e = p.uint(4)
++		case 0xc7:
++			n, e = p.uint(1)
++			n++
++		case 0xc8:
++			n, e = p.uint(2)
++			n++
++		case 0xc9:
++			n, e = p.uint(4)
++			n++
++		case 0xca:
++			n = 4
++		case 0xcb:
++			n = 8
++		case 0xcc, 0xd0:
++			n = 1
++		case 0xcd, 0xd1:
++			n = 2
++		case 0xce, 0xd2:
++			n = 4
++		case 0xcf, 0xd3:
++			n = 8
++		case 0xd4:
++			n = 2
++		case 0xd5:
++			n = 3
++		case 0xd6:
++			n = 5
++		case 0xd7:
++			n = 9
++		case 0xd8:
++			n = 17
++		case 0xdc:
++			children, e = p.uint(2)
++		case 0xdd:
++			children, e = p.uint(4)
++		case 0xde:
++			children, e = p.uint(2)
++			children *= 2
++		case 0xdf:
++			children, e = p.uint(4)
++			children *= 2
++		default:
++			return fmt.Errorf("MsgPack reserved tag")
++		}
++	}
++	if e != nil {
++		return e
++	}
++	if children > uint64(len(p.b)-p.at) {
++		return fmt.Errorf("MsgPack children extent")
++	}
++	for j := uint64(0); j < children; j++ {
++		if e = p.skip(depth + 1); e != nil {
++			return e
++		}
++	}
++	_, e = p.take(n)
++	return e
++}
++
++type batchFrameMeta struct {
++	Version, ItemsPerBlock uint64
++	Serializer             string
++}
++
++func parseBatchFrameMeta(raw []byte) (batchFrameMeta, error) {
++	var info batchFrameMeta
++	p := batchMPScan{b: raw}
++	t, e := p.tag()
++	if e != nil {
++		return info, e
++	}
++	n, e := p.list(t, 0xf0, 0x80, 0xde, 0xdf)
++	if e != nil || n > uint64((len(raw)-p.at)/2) {
++		return info, fmt.Errorf("BatchArray metadata map")
++	}
++	seen := map[string]bool{}
++	for i := uint64(0); i < n; i++ {
++		key, e := p.text()
++		if e != nil || seen[key] {
++			return info, fmt.Errorf("BatchArray metadata key")
++		}
++		seen[key] = true
++		switch key {
++		case "version":
++			info.Version, e = p.number()
++		case "serializer":
++			info.Serializer, e = p.text()
++		case "items_per_block":
++			info.ItemsPerBlock, e = p.number()
++		default:
++			e = p.skip(0)
++		}
++		if e != nil {
++			return info, e
++		}
++	}
++	if p.at != len(raw) || info.Version != 1 || info.Serializer == "" || info.ItemsPerBlock == 0 {
++		return info, fmt.Errorf("BatchArray metadata identity")
++	}
++	return info, nil
++}
++func batchRawItem(raw []byte, which int, limit uint64) ([]byte, uint64, error) {
++	p := batchMPScan{b: raw}
++	t, e := p.tag()
++	if e != nil {
++		return nil, 0, e
++	}
++	count, e := p.list(t, 0xf0, 0x90, 0xdc, 0xdd)
++	if e != nil || count > limit || count > uint64(len(raw)-p.at) || which < 0 || uint64(which) >= count {
++		return nil, 0, fmt.Errorf("BatchArray item range")
++	}
++	var result []byte
++	for i := uint64(0); i < count; i++ {
++		start := p.at
++		if e = p.skip(0); e != nil {
++			return nil, 0, e
++		}
++		if i == uint64(which) {
++			result = raw[start:p.at]
++		}
++	}
++	if p.at != len(raw) {
++		return nil, 0, fmt.Errorf("BatchArray item block tail")
++	}
++	return bytes.Clone(result), count, nil
++}
++
++// BatchFrameInfo identifies a known variable-block Blosc2 BatchArray's
++// immutable source and raw serialization. No serialized object is executed.
++type BatchFrameInfo struct {
++	Tree                 string `json:"tree"`
++	Generation           uint64 `json:"generation"`
++	Commitment           string `json:"commitment"`
++	Path                 string `json:"path"`
++	Layout               string `json:"layout"`
++	Serializer           string `json:"serializer"`
++	ItemsPerBlock        uint64 `json:"items_per_block"`
++	Chunks               int    `json:"chunks"`
++	DeclaredLogicalBytes int64  `json:"declared_logical_bytes"`
++	MetadataSHA          string `json:"metadata_sha256"`
++	MetadataBytes        int64  `json:"metadata_bytes"`
++}
++type BatchFrameChunkInfo struct {
++	Frame                BatchFrameInfo `json:"frame"`
++	Chunk                int            `json:"chunk"`
++	Blocks               int            `json:"blocks"`
++	DeclaredDecodedBytes int            `json:"declared_decoded_bytes"`
++	EncodedBytes         int            `json:"encoded_bytes"`
++}
++type BatchFrameReadStats struct {
++	Frame       BatchFrameInfo `json:"frame"`
++	Chunk       int            `json:"chunk"`
++	Block       int            `json:"block"`
++	Item        *int           `json:"item,omitempty"`
++	Items       uint64         `json:"items,omitempty"`
++	BlockBytes  int64          `json:"block_bytes"`
++	Bytes       int64          `json:"bytes"`
++	SourceBytes int64          `json:"source_bytes"`
++	SourceCalls int64          `json:"source_calls"`
++}
++
++func (s *Store) batchFrameOpen(tree string, gen uint64, at string) (rd *FileTreeReader, v *bloscVLFrame, info BatchFrameInfo, stats *b2IOStats, err error) {
++	rd, err = s.FileTreeOpenReader(tree, gen)
++	if err != nil {
++		return
++	}
++	defer func() {
++		if err != nil {
++			rd.Close()
++		}
++	}()
++	fi, e := rd.Stat(at)
++	if e != nil {
++		err = e
++		return
++	}
++	stats = &b2IOStats{}
++	open := func(p string) (*b2Source, error) {
++		f, e := rd.Open(p)
++		if e != nil {
++			return nil, e
++		}
++		return &b2Source{r: f, size: f.Info.Size, stats: stats}, nil
++	}
++	name := at
++	layout := "contiguous"
++	var lookup func(uint64) (*b2Source, error)
++	if fi.Type == fs.ModeDir {
++		layout = "sparse"
++		prefix := strings.TrimRight(at, "/") + "/"
++		name = prefix + "chunks.b2frame"
++		lookup = func(id uint64) (*b2Source, error) {
++			if id > 0xffffffff {
++				return nil, arrayErr("BatchArray sparse chunk ID")
++			}
++			return open(prefix + fmt.Sprintf("%08X.chunk", id))
++		}
++	}
++	src, e := open(name)
++	if e != nil {
++		err = e
++		return
++	}
++	v, err = openBloscVLFrame(src, lookup)
++	if err != nil {
++		return
++	}
++	h, e := src.at(0, 94)
++	if e != nil {
++		err = e
++		return
++	}
++	metadata, e := b2Metalayer(src, h, v.header, "batcharray")
++	if e != nil {
++		err = e
++		return
++	}
++	m, e := parseBatchFrameMeta(metadata)
++	if e != nil {
++		err = e
++		return
++	}
++	info = BatchFrameInfo{Tree: tree, Generation: rd.root.Gen, Commitment: hex.EncodeToString(rd.root.commit[:]), Path: at, Layout: layout, Serializer: m.Serializer, ItemsPerBlock: m.ItemsPerBlock, Chunks: len(v.offsets), DeclaredLogicalBytes: v.logical, MetadataSHA: fmt.Sprintf("%x", sha256.Sum256(metadata)), MetadataBytes: stats.bytes}
++	return
++}
++func (s *Store) BatchFrameInspect(tree string, gen uint64, at string) (BatchFrameInfo, error) {
++	rd, _, info, _, e := s.batchFrameOpen(tree, gen, at)
++	if e == nil {
++		defer rd.Close()
++	}
++	return info, e
++}
++func (s *Store) BatchFrameChunk(tree string, gen uint64, at string, chunk int) (BatchFrameChunkInfo, error) {
++	rd, v, info, _, e := s.batchFrameOpen(tree, gen, at)
++	if e != nil {
++		return BatchFrameChunkInfo{}, e
++	}
++	defer rd.Close()
++	c, e := v.chunk(chunk)
++	if e != nil {
++		return BatchFrameChunkInfo{}, e
++	}
++	return BatchFrameChunkInfo{info, chunk, len(c.starts), c.n, c.cb}, nil
++}
++func (s *Store) batchFrameRead(ctx context.Context, tree string, gen uint64, at string, chunk, block int, item *int) ([]byte, BatchFrameReadStats, error) {
++	if ctx == nil {
++		return nil, BatchFrameReadStats{}, arrayErr("BatchArray read requires context")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, BatchFrameReadStats{}, e
++	}
++	rd, v, info, stats, e := s.batchFrameOpen(tree, gen, at)
++	if e != nil {
++		return nil, BatchFrameReadStats{}, e
++	}
++	defer rd.Close()
++	st := BatchFrameReadStats{Frame: info, Chunk: chunk, Block: block, Item: item}
++	if item != nil && info.Serializer != "msgpack" {
++		return nil, st, arrayErr("raw item extraction supports MessagePack only; use batch-block for other serializers")
++	}
++	c, e := v.chunk(chunk)
++	if e != nil {
++		return nil, st, e
++	}
++	b, e := c.block(block)
++	if e != nil {
++		return nil, st, e
++	}
++	st.BlockBytes = int64(len(b))
++	if item != nil {
++		b, st.Items, e = batchRawItem(b, *item, info.ItemsPerBlock)
++		if e != nil {
++			return nil, st, e
++		}
++	}
++	st.Bytes, st.SourceBytes, st.SourceCalls = int64(len(b)), stats.bytes, stats.calls
++	return b, st, nil
++}
++
++// BatchBlockRead returns exact raw serialized bytes, not deserialized objects.
++func (s *Store) BatchBlockRead(ctx context.Context, tree string, gen uint64, at string, chunk, block int) ([]byte, BatchFrameReadStats, error) {
++	return s.batchFrameRead(ctx, tree, gen, at, chunk, block, nil)
++}
++
++// BatchItemRead structurally extracts one exact raw MessagePack item. The
++// enclosing block must be a complete, bounded MessagePack root array.
++func (s *Store) BatchItemRead(ctx context.Context, tree string, gen uint64, at string, chunk, block, item int) ([]byte, BatchFrameReadStats, error) {
++	return s.batchFrameRead(ctx, tree, gen, at, chunk, block, &item)
++}
++func batchFileOutput(path string, b []byte) error {
++	mode := os.FileMode(0644)
++	if fi, e := os.Lstat(path); e == nil {
++		if !fi.Mode().IsRegular() {
++			return arrayErr("BatchArray output is not an ordinary file")
++		}
++		mode = fi.Mode().Perm()
++	} else if !os.IsNotExist(e) {
++		return e
++	}
++	dir := filepath.Dir(path)
++	f, e := os.CreateTemp(dir, ".batch-output-")
++	if e != nil {
++		return e
++	}
++	defer os.Remove(f.Name())
++	defer f.Close()
++	if e = f.Chmod(mode); e != nil {
++		return e
++	}
++	n, e := f.Write(b)
++	if e != nil {
++		return e
++	}
++	if n != len(b) {
++		return io.ErrShortWrite
++	}
++	if e = f.Sync(); e != nil {
++		return e
++	}
++	if e = f.Close(); e != nil {
++		return e
++	}
++	if e = os.Rename(f.Name(), path); e != nil {
++		return e
++	}
++	return syncDir(dir)
++}
++
++
+ type B2NDInfo struct {
+ 	Tree          string  `json:"tree"`
+ 	Generation    uint64  `json:"generation"`
+@@ -320089,6 +320743,9 @@
+   show TREE [PATH]                       the nodes: shapes, types, chunks, shards, codecs, what is stored and what is not understood
+   read [-box B] [-npy] [-out FILE] TREE PATH
+                                          elements of a box, C order and little endian, or as .npy; B as in 0:10,5:20:2,:,3
++  batch-show TREE PATH [CHUNK]           inspect a regular variable-block BatchArray (offline)
++  batch-block TREE PATH CHUNK BLOCK       extract exact raw serialized block bytes (offline)
++  batch-item TREE PATH CHUNK BLOCK ITEM   extract exact raw MessagePack item bytes (offline)
+   b2nd-show TREE PATH                    inspect a regular Blosc2 B2ND file or sparse frame directory (offline)
+   b2nd-read [-box B] [-npy] [-out FILE] TREE PATH
+                                          selected numerical elements, C order, little endian (offline)
+@@ -320133,6 +320790,7 @@
+ 	writes   bool
+ }{
+ 	"import": {1, 1, true}, "show": {1, 2, false}, "read": {2, 2, false}, "write": {2, 3, true}, "define": {3, 3, true},
++	"batch-show": {2, 3, false}, "batch-block": {4, 4, false}, "batch-item": {5, 5, false},
+ 	"b2nd-show": {2, 2, false}, "b2nd-read": {2, 2, false},
+ 	"layout": {2, 2, true}, "pyramid": {2, 2, true}, "diff": {2, 3, false}, "check": {1, 2, false}, "rm": {2, 2, true},
+ }
+@@ -320194,8 +320852,8 @@
+ 	var do call
+ 	var s *Store
+ 	cfg, isOnline := online()
+-	if isOnline && (cmd == "b2nd-show" || cmd == "b2nd-read") {
+-		arrayFail(arrayErr("B2ND commands use a local store"))
++	if isOnline && (cmd == "b2nd-show" || cmd == "b2nd-read" || cmd == "batch-show" || cmd == "batch-block" || cmd == "batch-item") {
++		arrayFail(arrayErr("B2ND and BatchArray commands use a local store"))
+ 	}
+ 	if isOnline {
+ 		do = func(op string, q url.Values, body []byte) ([]byte, http.Header, error) {
+@@ -320283,6 +320941,47 @@
+ 		print(do("POST change", nil, b))
+ 	}
+ 	switch cmd {
++	case "batch-show":
++		id, g := tg(arg[0])
++		var st any
++		var e error
++		if len(arg) == 3 {
++			k, err := strconv.Atoi(arg[2])
++			arrayFail(err)
++			st, e = s.BatchFrameChunk(id, g, arg[1], k)
++		} else {
++			st, e = s.BatchFrameInspect(id, g, arg[1])
++		}
++		arrayFail(e)
++		b, e := json.MarshalIndent(st, "", "  ")
++		arrayFail(e)
++		fmt.Println(string(b))
++	case "batch-block", "batch-item":
++		id, g := tg(arg[0])
++		k, e := strconv.Atoi(arg[2])
++		arrayFail(e)
++		j, e := strconv.Atoi(arg[3])
++		arrayFail(e)
++		var b []byte
++		var st BatchFrameReadStats
++		if cmd == "batch-item" {
++			i, err := strconv.Atoi(arg[4])
++			arrayFail(err)
++			b, st, e = s.BatchItemRead(context.Background(), id, g, arg[1], k, j, i)
++		} else {
++			b, st, e = s.BatchBlockRead(context.Background(), id, g, arg[1], k, j)
++		}
++		arrayFail(e)
++		if *out != "" {
++			arrayFail(batchFileOutput(*out, b))
++			report, e := json.Marshal(st)
++			arrayFail(e)
++			fmt.Println(string(report))
++			return
++		}
++		_, e = os.Stdout.Write(b)
++		arrayFail(e)
++
+ 	case "b2nd-show":
+ 		id, g := tg(arg[0])
+ 		info, err := s.B2NDInspect(id, g, arg[1])

@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeArrowStitch2598
+=== RUN   TestBacklogNativeArrowStitch2598/parquet-old
+    regression_test.go:197: actual native Arrow stitch parquet-old blocks=1000 rows=16000 source raw stream bytes=1566248 merged=1342472 dictionary messages=0
+=== RUN   TestBacklogNativeArrowStitch2598/parquet-new
+    regression_test.go:197: actual native Arrow stitch parquet-new blocks=1000 rows=16000 source raw stream bytes=1566400 merged=1342624 dictionary messages=0
+=== RUN   TestBacklogNativeArrowStitch2598/go-struct
+    regression_test.go:197: actual native Arrow stitch go-struct blocks=31 rows=577 source raw stream bytes=52336 merged=42496 dictionary messages=0
+=== RUN   TestBacklogNativeArrowStitch2598/go-dictionary
+=== NAME  TestBacklogNativeArrowStitch2598
+    regression_test.go:120: VL frame header
+=== NAME  TestBacklogNativeArrowStitch2598/go-dictionary
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestBacklogNativeArrowStitch2598 (0.28s)
+    --- PASS: TestBacklogNativeArrowStitch2598/parquet-old (0.12s)
+    --- PASS: TestBacklogNativeArrowStitch2598/parquet-new (0.10s)
+    --- PASS: TestBacklogNativeArrowStitch2598/go-struct (0.03s)
+    --- FAIL: TestBacklogNativeArrowStitch2598/go-dictionary (0.02s)
+FAIL

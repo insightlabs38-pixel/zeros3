@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativeArrowStitch2599
+=== RUN   TestBacklogNativeArrowStitch2599/parquet-old
+    regression_test.go:197: actual native Arrow stitch parquet-old blocks=1000 rows=16000 source raw stream bytes=1566248 merged=1342472 dictionary messages=0
+=== RUN   TestBacklogNativeArrowStitch2599/parquet-new
+    regression_test.go:197: actual native Arrow stitch parquet-new blocks=1000 rows=16000 source raw stream bytes=1566400 merged=1342624 dictionary messages=0
+=== RUN   TestBacklogNativeArrowStitch2599/go-struct
+    regression_test.go:197: actual native Arrow stitch go-struct blocks=31 rows=577 source raw stream bytes=52336 merged=42496 dictionary messages=0
+=== RUN   TestBacklogNativeArrowStitch2599/go-dictionary
+    regression_test.go:197: actual native Arrow stitch go-dictionary blocks=31 rows=577 source raw stream bytes=214608 merged=206448 dictionary messages=31
+=== NAME  TestBacklogNativeArrowStitch2599
+    regression_test.go:203: actual Arrow native stream export /workspace/scratch/59970b1bf780/zs-batch-arrow-native2599/lane-1574806682
+--- PASS: TestBacklogNativeArrowStitch2599 (1.13s)
+    --- PASS: TestBacklogNativeArrowStitch2599/parquet-old (0.13s)
+    --- PASS: TestBacklogNativeArrowStitch2599/parquet-new (0.46s)
+    --- PASS: TestBacklogNativeArrowStitch2599/go-struct (0.37s)
+    --- PASS: TestBacklogNativeArrowStitch2599/go-dictionary (0.16s)
+PASS
