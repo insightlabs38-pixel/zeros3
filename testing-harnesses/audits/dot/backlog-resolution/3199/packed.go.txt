@@ -1,0 +1,25 @@
+func alpPackedAt(p []byte, i, bw int) uint64 {
+	if bw == 0 {
+		return 0
+	}
+	bit := i * bw
+	at, off := bit>>3, uint(bit&7)
+	var x uint64
+	if len(p)-at >= 8 {
+		x = binary.LittleEndian.Uint64(p[at:])
+		if bw+int(off) > 64 {
+			x = (x >> off) | uint64(p[at+8])<<(64-off)
+		} else {
+			x >>= off
+		}
+	} else {
+		var tmp [8]byte
+		copy(tmp[:], p[at:])
+		x = binary.LittleEndian.Uint64(tmp[:]) >> off
+	}
+	if bw < 64 {
+		x &= (uint64(1) << uint(bw)) - 1
+	}
+	return x
+}
+
