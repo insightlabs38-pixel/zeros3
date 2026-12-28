@@ -1,0 +1,136 @@
+
+// BGZFFileReader presents the decoded bytes of an immutable native file-tree
+// generation. Opening verifies every original member and derives an index;
+// later reads touch only intersecting blocks. It owns its reader pin. GZI is
+// an interchange receipt, not an authority for a different source.
+type BGZFFileReader struct {
+	mu sync.Mutex
+	tree *FileTreeReader
+	src *FileTreeFileReader
+	blocks []bgzfFileBlock
+	size int64
+	sum [32]byte
+	closed bool
+}
+type bgzfFileBlock struct {
+	off, plain int64
+	compressed, decoded uint32
+	sum [32]byte
+}
+const bgzfBlockMax = 65536
+
+// FileTreeOpenBGZF verifies the BGZF file from the exact pinned generation;
+// gen=0 resolves its current head once. maxIndexBytes=0 leaves the index
+// budget to the caller; a positive value bounds charged directory entries
+// (64 bytes each). Context cancellation stops the initial scan.
+func (s *Store) FileTreeOpenBGZF(ctx context.Context, id string, gen uint64, path string, maxIndexBytes int64) (*BGZFFileReader,error) {
+	if maxIndexBytes < 0 { return nil, fmt.Errorf("BGZF: negative index budget") }
+	r,err:=s.FileTreeOpenReader(id,gen)
+	if err!=nil{return nil,err}
+	f,err:=r.Open(path)
+	if err!=nil{r.Close();return nil,err}
+	b:=&BGZFFileReader{tree:r,src:f}
+	if err=b.build(ctx,maxIndexBytes);err!=nil{r.Close();return nil,err}
+	return b,nil
+}
+func bgzfReadExact(r io.ReaderAt,p []byte,off int64)error{
+	n,err:=r.ReadAt(p,off)
+	if n!=len(p){if err!=nil{return err};return io.ErrUnexpectedEOF}
+	if err!=nil&&err!=io.EOF{return err};return nil
+}
+func bgzfMemberSize(head,extra []byte)(int,error){
+	if len(head)!=12||!bytes.Equal(head[:3],[]byte{31,139,8})||head[3]&4==0||int(binary.LittleEndian.Uint16(head[10:12]))!=len(extra){return 0,fmt.Errorf("BGZF: invalid header")}
+	n:=0
+	for k:=0;k<len(extra);{
+		if len(extra)-k<4{return 0,fmt.Errorf("BGZF: incomplete extra field")}
+		l:=int(binary.LittleEndian.Uint16(extra[k+2:k+4]))
+		if l>len(extra)-k-4{return 0,fmt.Errorf("BGZF: invalid extra length")}
+		if string(extra[k:k+2])=="BC"{
+			if l!=2||n!=0{return 0,fmt.Errorf("BGZF: invalid BC field")}
+			n=int(binary.LittleEndian.Uint16(extra[k+4:k+6]))+1
+		}
+		k+=4+l
+	}
+	if n<12+len(extra)+8||n>bgzfBlockMax{return 0,fmt.Errorf("BGZF: invalid block extent")}
+	return n,nil
+}
+func bgzfDecodeBlock(raw []byte)([]byte,error){
+	in:=bytes.NewReader(raw)
+	z,err:=gzip.NewReader(in);if err!=nil{return nil,err}
+	z.Multistream(false)
+	p,err:=io.ReadAll(io.LimitReader(z,bgzfBlockMax+1))
+	ce:=z.Close()
+	if err!=nil{return nil,err};if ce!=nil{return nil,ce}
+	if len(p)>bgzfBlockMax||in.Len()!=0{return nil,fmt.Errorf("BGZF: invalid decoded or compressed extent")}
+	return p,nil
+}
+func (b *BGZFFileReader) build(ctx context.Context,maxIndex int64)error{
+	if b.src.Info.Size<1{return fmt.Errorf("BGZF: empty compressed file")}
+	h:=sha256.New()
+	raw:=make([]byte,bgzfBlockMax)
+	for at:=int64(0);at<b.src.Info.Size;{
+		if err:=ctx.Err();err!=nil{return err}
+		if maxIndex>0&&int64(len(b.blocks))>=maxIndex/64{return fmt.Errorf("BGZF: index byte budget exceeded")}
+		if b.src.Info.Size-at<12{return io.ErrUnexpectedEOF}
+		if err:=bgzfReadExact(b.src,raw[:12],at);err!=nil{return err}
+		x:=int(binary.LittleEndian.Uint16(raw[10:12]))
+		if x<6||x>bgzfBlockMax-20||int64(x)>b.src.Info.Size-at-12{return fmt.Errorf("BGZF: invalid extra extent")}
+		if err:=bgzfReadExact(b.src,raw[12:12+x],at+12);err!=nil{return err}
+		n,err:=bgzfMemberSize(raw[:12],raw[12:12+x]);if err!=nil{return err}
+		if int64(n)>b.src.Info.Size-at{return io.ErrUnexpectedEOF}
+		if err=bgzfReadExact(b.src,raw[12+x:n],at+int64(12+x));err!=nil{return err}
+		p,err:=bgzfDecodeBlock(raw[:n]);if err!=nil{return err}
+		if int64(len(p))>int64(1<<63-1)-b.size{return fmt.Errorf("BGZF: decoded extent overflow")}
+		h.Write(raw[:n])
+		b.blocks=append(b.blocks,bgzfFileBlock{at,b.size,uint32(n),uint32(len(p)),sha256.Sum256(raw[:n])})
+		at+=int64(n);b.size+=int64(len(p))
+	}
+	copy(b.sum[:],h.Sum(nil));return nil
+}
+func (b *BGZFFileReader) Size() int64{return b.size}
+func (b *BGZFFileReader) CompressedSHA256()[32]byte{return b.sum}
+func (b *BGZFFileReader) Close()error{
+	b.mu.Lock();defer b.mu.Unlock()
+	if b.closed{return nil};b.closed=true
+	b.blocks=nil
+	return b.tree.Close()
+}
+// WriteGZI exports the exact little-endian block boundary pairs, including
+// any existing terminal empty member. The first (0,0) pair is implicit.
+func (b *BGZFFileReader) WriteGZI(w io.Writer)error{
+	b.mu.Lock();defer b.mu.Unlock()
+	if b.closed{return fs.ErrClosed}
+	var p [16]byte
+	put:=func(q []byte)error{n,e:=w.Write(q);if e==nil&&n!=len(q){e=io.ErrShortWrite};return e}
+	binary.LittleEndian.PutUint64(p[:8],uint64(len(b.blocks)-1))
+	if err:=put(p[:8]);err!=nil{return err}
+	for _,x:=range b.blocks[1:]{
+		binary.LittleEndian.PutUint64(p[:8],uint64(x.off))
+		binary.LittleEndian.PutUint64(p[8:],uint64(x.plain))
+		if err:=put(p[:]);err!=nil{return err}
+	}
+	return nil
+}
+// ReadAt uses the immutable generation and verifies every intersecting member;
+// it does not seek by BAM records or reinterpret the raw stored file.
+func (b *BGZFFileReader) ReadAt(p []byte,off int64)(int,error){
+	b.mu.Lock();defer b.mu.Unlock()
+	if b.closed{return 0,fs.ErrClosed}
+	if off<0{return 0,fmt.Errorf("BGZF: negative offset")}
+	if len(p)==0{return 0,nil}
+	if off>=b.size{return 0,io.EOF}
+	i:=sort.Search(len(b.blocks),func(i int)bool{x:=b.blocks[i];return x.plain+int64(x.decoded)>off})
+	raw:=make([]byte,bgzfBlockMax)
+	n:=0
+	for ;i<len(b.blocks)&&n<len(p);i++{
+		x:=b.blocks[i];if x.decoded==0{continue}
+		if err:=bgzfReadExact(b.src,raw[:x.compressed],x.off);err!=nil{return n,err}
+		if sha256.Sum256(raw[:x.compressed])!=x.sum{return n,errRepMismatch}
+		plain,err:=bgzfDecodeBlock(raw[:x.compressed]);if err!=nil{return n,err}
+		if len(plain)!=int(x.decoded){return n,errRepMismatch}
+		skip:=max(off+int64(n)-x.plain,0)
+		n+=copy(p[n:],plain[skip:])
+	}
+	if n<len(p){return n,io.EOF}
+	return n,nil
+}

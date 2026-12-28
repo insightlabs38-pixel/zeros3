@@ -1,0 +1,15 @@
+=== RUN   TestBacklogOrdinaryGzipFamilyEconomics2887
+    regression_test.go:102: actual source=actual-go-source family=1 gzip level=1 raw unique logical=389976 representation unique logical=1108640 marginal raw=389976 representation=1108640 build wall=476.942203ms
+    regression_test.go:102: actual source=actual-go-source family=2 gzip level=3 raw unique logical=758970 representation unique logical=1153521 marginal raw=368994 representation=44881 build wall=465.826543ms
+    regression_test.go:102: actual source=actual-go-source family=3 gzip level=6 raw unique logical=1093136 representation unique logical=1188754 marginal raw=334166 representation=35233 build wall=1.108491234s
+    regression_test.go:102: actual source=actual-go-source family=4 gzip level=9 raw unique logical=1414885 representation unique logical=1204931 marginal raw=321749 representation=16177 build wall=521.459463ms
+    regression_test.go:102: actual source=actual-go-source family=5 gzip level=2 raw unique logical=1789814 representation unique logical=1400997 marginal raw=374929 representation=196066 build wall=478.957968ms
+    regression_test.go:102: actual source=actual-go-source family=6 gzip level=8 raw unique logical=2113135 representation unique logical=1562902 marginal raw=323321 representation=161905 build wall=1.467075801s
+    regression_test.go:102: actual source=actual-BAM-decoded family=1 gzip level=1 raw unique logical=379115 representation unique logical=798906 marginal raw=379115 representation=798906 build wall=733.109106ms
+    regression_test.go:102: actual source=actual-BAM-decoded family=2 gzip level=3 raw unique logical=693982 representation unique logical=818651 marginal raw=314867 representation=19745 build wall=624.793782ms
+    regression_test.go:102: actual source=actual-BAM-decoded family=3 gzip level=6 raw unique logical=1023922 representation unique logical=847599 marginal raw=329940 representation=28948 build wall=1.2110282s
+    regression_test.go:102: actual source=actual-BAM-decoded family=4 gzip level=9 raw unique logical=1334986 representation unique logical=883399 marginal raw=311064 representation=35800 build wall=736.996533ms
+    regression_test.go:102: actual source=actual-BAM-decoded family=5 gzip level=2 raw unique logical=1533834 representation unique logical=918122 marginal raw=198848 representation=34723 build wall=1.471562825s
+    regression_test.go:102: actual source=actual-BAM-decoded family=6 gzip level=8 raw unique logical=1859223 representation unique logical=940194 marginal raw=325389 representation=22072 build wall=933.949424ms
+--- PASS: TestBacklogOrdinaryGzipFamilyEconomics2887 (11.54s)
+PASS

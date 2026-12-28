@@ -1,0 +1,179 @@
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"io"
+	"io/fs"
+	"math/rand"
+	"os"
+	"sync"
+	"testing"
+)
+
+type bgzfShortWriter2890 struct{}
+
+func (bgzfShortWriter2890) Write(p []byte) (int, error) { return len(p) / 2, nil }
+func TestBacklogNativeFileTreeBGZF2890(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	load := func(path string) ([]byte, []byte) {
+		raw, e := os.ReadFile(path)
+		must(e)
+		z, e := gzip.NewReader(bytes.NewReader(raw))
+		must(e)
+		p, e := io.ReadAll(z)
+		must(e)
+		must(z.Close())
+		return raw, p
+	}
+	small, sp := load("/workspace/scratch/59970b1bf780/zs-gzi2885/bgziptest.txt.gz")
+	big, bp := load("/workspace/scratch/59970b1bf780/zs-bgzf2879/ce-large-seq.bam")
+	s, e := OpenStore(t.TempDir())
+	must(e)
+	defer s.Close()
+	root, e := s.FileTreeCreate()
+	must(e)
+	write := func(gen uint64, files map[string][]byte) *FileTreeRoot {
+		w, e := s.FileTreeOpen(root.Tree, gen)
+		must(e)
+		defer w.Close()
+		for name, data := range files {
+			f, e := w.OpenFile(name, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
+			must(e)
+			n, e := f.WriteAt(data, 0)
+			must(e)
+			if n != len(data) {
+				t.Fatal(n)
+			}
+			must(f.Close())
+		}
+		r, e := w.Commit()
+		must(e)
+		return r
+	}
+	first := write(root.Gen, map[string][]byte{"/small.bgz": small, "/big.bam": big})
+	ctx := context.Background()
+	a, e := s.FileTreeOpenBGZF(ctx, first.Tree, first.Gen, "/small.bgz", 0)
+	must(e)
+	defer a.Close()
+	b, e := s.FileTreeOpenBGZF(ctx, first.Tree, first.Gen, "/big.bam", 0)
+	must(e)
+	defer b.Close()
+	if a.Size() != int64(len(sp)) || b.Size() != int64(len(bp)) || a.CompressedSHA256() != sha256.Sum256(small) || b.CompressedSHA256() != sha256.Sum256(big) {
+		t.Fatal("immutable source identity")
+	}
+	var idx bytes.Buffer
+	must(a.WriteGZI(&idx))
+	oracle, e := os.ReadFile("/workspace/scratch/59970b1bf780/zs-gzi2885/bgziptest.txt.gz.gzi")
+	must(e)
+	if !bytes.Equal(idx.Bytes(), oracle) {
+		t.Fatal("actual external GZI")
+	}
+	if e = a.WriteGZI(bgzfShortWriter2890{}); !errors.Is(e, io.ErrShortWrite) {
+		t.Fatal("GZI short writer", e)
+	}
+	idx.Reset()
+	must(b.WriteGZI(&idx))
+	if len(idx.Bytes()) != 456 || sha256.Sum256(idx.Bytes()) != [32]byte{0xdd, 0x97, 0xa9, 0xae, 0xdb, 0xd7, 0x90, 0xd3, 0x99, 0x72, 0x22, 0xb9, 0xfe, 0xfb, 0x21, 0x89, 0x39, 0x45, 0xca, 0x22, 0xde, 0x1c, 0xd2, 0xf8, 0x4a, 0xda, 0x9b, 0xea, 0x70, 0xb5, 0xb7, 0xab} {
+		t.Fatal("independent larger GZI")
+	}
+	// The exact reader owns the old generation independently of the writer.
+	second := write(first.Gen, map[string][]byte{"/big.bam": small})
+	if e = s.FileTreeDeleteGeneration(first.Tree, first.Gen); e == nil {
+		t.Fatal("old generation not pinned")
+	}
+	newb, e := s.FileTreeOpenBGZF(ctx, first.Tree, 0, "/big.bam", 0)
+	must(e)
+	defer newb.Close()
+	if newb.Size() != int64(len(sp)) || newb.CompressedSHA256() != sha256.Sum256(small) {
+		t.Fatal("new head identity", second.Gen)
+	}
+	for k, v := range []struct {
+		r *BGZFFileReader
+		p []byte
+	}{{a, sp}, {b, bp}, {newb, sp}} {
+		var q [][2]int64
+		for _, x := range v.r.blocks {
+			for _, o := range []int64{max(x.plain-1, 0), x.plain, min(x.plain+1, v.r.Size())} {
+				q = append(q, [2]int64{o, min(v.r.Size()-o, 4096)})
+			}
+		}
+		rng := rand.New(rand.NewSource(int64(2890 + k)))
+		for i := 0; i < 80; i++ {
+			o := rng.Int63n(v.r.Size() + 1)
+			q = append(q, [2]int64{o, min(v.r.Size()-o, rng.Int63n(8193))})
+		}
+		var wg sync.WaitGroup
+		for i := 0; i < 4; i++ {
+			wg.Add(1)
+			go func(worker int) {
+				defer wg.Done()
+				for j := worker; j < len(q); j += 4 {
+					x := q[j]
+					p := make([]byte, x[1])
+					n, e := v.r.ReadAt(p, x[0])
+					if e != nil || n != len(p) || !bytes.Equal(p, v.p[x[0]:x[0]+x[1]]) {
+						t.Errorf("exact range %d %v %v", k, x, e)
+					}
+				}
+			}(i)
+		}
+		wg.Wait()
+		out := make([]byte, len(v.p))
+		n, e := v.r.ReadAt(out, 0)
+		must(e)
+		if n != len(out) || !bytes.Equal(out, v.p) {
+			t.Fatal("exact whole")
+		}
+		tail := make([]byte, 7)
+		n, e = v.r.ReadAt(tail, v.r.Size()-1)
+		if n != 1 || !errors.Is(e, io.EOF) || tail[0] != v.p[len(v.p)-1] {
+			t.Fatal("short final read")
+		}
+		if _, e = v.r.ReadAt(tail, -1); e == nil {
+			t.Fatal("negative read")
+		}
+		t.Logf("actual native immutable source=%d bytes=%d decoded=%d blocks=%d exact concurrent ranges=%d", k, v.r.src.Info.Size, v.r.Size(), len(v.r.blocks), len(q))
+	}
+	if r, e := s.FileTreeOpenBGZF(ctx, first.Tree, first.Gen, "/big.bam", 64); e == nil {
+		r.Close()
+		t.Fatal("explicit directory budget")
+	}
+	cc, cancel := context.WithCancel(ctx)
+	cancel()
+	if r, e := s.FileTreeOpenBGZF(cc, first.Tree, first.Gen, "/big.bam", 0); !errors.Is(e, context.Canceled) {
+		if r != nil {
+			r.Close()
+		}
+		t.Fatal("cancel", e)
+	}
+	must(a.Close())
+	must(b.Close())
+	if _, e = b.ReadAt(make([]byte, 1), 0); !errors.Is(e, fs.ErrClosed) {
+		t.Fatal("closed read")
+	}
+	must(s.FileTreeDeleteGeneration(first.Tree, first.Gen))
+	// Local malformed data is refused during construction; no output or index.
+	broken := bytes.Clone(small)
+	broken[len(broken)-8] ^= 1
+	third := write(second.Gen, map[string][]byte{"/invalid.bgz": broken, "/trailing.bgz": append(bytes.Clone(small), 1)})
+	for _, name := range []string{"/invalid.bgz", "/trailing.bgz"} {
+		if r, e := s.FileTreeOpenBGZF(ctx, third.Tree, third.Gen, name, 0); e == nil {
+			r.Close()
+			t.Fatal("incomplete input accepted")
+		}
+	}
+	v, e := s.Verify(true)
+	must(e)
+	if !v.OK() {
+		t.Fatal(v.Issues)
+	}
+}
