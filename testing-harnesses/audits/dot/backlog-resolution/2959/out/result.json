@@ -1,0 +1,146 @@
+{
+  "rows": [
+    {
+      "ts": 999,
+      "members": []
+    },
+    {
+      "ts": 1000,
+      "members": [
+        {
+          "name": "nested",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/nested",
+          "type": "Group"
+        },
+        {
+          "name": "weather-dense",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/dense",
+          "type": "Array"
+        }
+      ]
+    },
+    {
+      "ts": 2000,
+      "members": [
+        {
+          "name": "nested",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/nested",
+          "type": "Group"
+        },
+        {
+          "name": "weather-dense",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/dense",
+          "type": "Array"
+        },
+        {
+          "name": "weather-sparse",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/sparse",
+          "type": "Array"
+        }
+      ]
+    },
+    {
+      "ts": 3000,
+      "members": [
+        {
+          "name": "nested",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/nested",
+          "type": "Group"
+        },
+        {
+          "name": "weather-sparse",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/sparse",
+          "type": "Array"
+        }
+      ]
+    },
+    {
+      "ts": 4000,
+      "members": [
+        {
+          "name": "nested",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/nested",
+          "type": "Group"
+        },
+        {
+          "name": "weather-dense",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/dense",
+          "type": "Array"
+        },
+        {
+          "name": "weather-sparse",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/sparse",
+          "type": "Array"
+        }
+      ]
+    },
+    {
+      "ts": 5000,
+      "members": [
+        {
+          "name": "nested",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/nested",
+          "type": "Group"
+        },
+        {
+          "name": "weather-dense",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/dense",
+          "type": "Array"
+        },
+        {
+          "name": "weather-sparse",
+          "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/sparse",
+          "type": "Array"
+        }
+      ]
+    }
+  ],
+  "physical": {
+    "__group/__1000_1000_34d3bd769d8c4424466f539990a71ddc_2": [
+      147,
+      "9430a53e844217055e946573cc0bd2e4a932f1adff67f82902b42c81d81c1e6d"
+    ],
+    "__group/__2000_2000_06e29173b0140f82a11602fe65dc8e51_2": [
+      160,
+      "67c24cc2b886fffb269e3c97ccd1573203f287c90dff2c6e913e8037a5089b9d"
+    ],
+    "__group/__3000_3000_4f4c4ca3e2f270a08ec2594d249c5dd6_2": [
+      161,
+      "0a25c9e857b393551d717850177d59dc42dfca1d0b4b6b5064f1388ef56b0a84"
+    ],
+    "__group/__4000_4000_148e734ef9a1063aee3bcfc01bd3edfc_2": [
+      161,
+      "b79c0d4c5118ab61ad609e8642d7957c9d7302c87c970cf55928fad1af46d953"
+    ]
+  },
+  "nested": {
+    "__group/__1000_1000_71ef33e1a143d1d0c641b2062bac9c38_2": [
+      190,
+      "cc8b3037b9b2e355dfb611c48f551e38bff4cab9b07b47b0f57ccc5e0588313f"
+    ]
+  },
+  "relocated": [
+    {
+      "name": "nested",
+      "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959-relocated/nested",
+      "type": "Group"
+    },
+    {
+      "name": "weather-dense",
+      "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959-relocated/dense",
+      "type": "Array"
+    },
+    {
+      "name": "weather-sparse",
+      "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959-relocated/sparse",
+      "type": "Array"
+    }
+  ],
+  "absolute_nested": [
+    {
+      "name": "absolute-sparse",
+      "uri": "file:///workspace/scratch/59970b1bf780/zs-tiledb-group2959/sparse",
+      "type": "Array"
+    }
+  ]
+}

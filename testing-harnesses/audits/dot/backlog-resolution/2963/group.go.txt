@@ -1,0 +1,93 @@
+// TileDBGroupMemberInfo is an exact producer v2 group-member record. RawURI
+// remains uninterpreted; no referenced target is opened or followed.
+type TileDBGroupMemberInfo struct {
+ Name string
+ HasName bool
+ RawURI string
+ Relative bool
+ Kind uint8 // TileDB producer enum: 1 group, 2 array
+}
+type TileDBGroupInfo struct {
+ Tree string
+ Generation uint64
+ Root [32]byte
+ Directory string
+ Timestamp uint64
+ Members []TileDBGroupMemberInfo
+ Files []string
+ Opaque []string
+ Complete bool
+}
+type tileDBGroupRecord struct{ member TileDBGroupMemberInfo; deleted bool }
+func tileDBParseGroupV2(b []byte, maxRows int64)([]tileDBGroupRecord,error){
+ if len(b)<12||binary.LittleEndian.Uint32(b)!=2{return nil,fmt.Errorf("unsupported group detail version")}
+ // Actual core v2 writes uint64 count (older format prose lists uint32).
+ count:=binary.LittleEndian.Uint64(b[4:12]);b=b[12:]
+ if maxRows<0||count>uint64(maxRows)||count>uint64(len(b)/16)||count>uint64(int(^uint(0)>>1)){return nil,fmt.Errorf("group member count exceeds bounds")}
+ takeString:=func()(string,error){
+  if len(b)<8{return "",io.ErrUnexpectedEOF};n:=binary.LittleEndian.Uint64(b);b=b[8:]
+  if n>uint64(len(b)){return "",io.ErrUnexpectedEOF};s:=string(b[:int(n)]);b=b[int(n):];return s,nil
+ }
+ rows:=make([]tileDBGroupRecord,0,int(count))
+ for i:=uint64(0);i<count;i++{
+  if len(b)<6||binary.LittleEndian.Uint32(b)!=2{return nil,fmt.Errorf("unsupported group member version")}
+  kind,rel:=b[4],b[5];b=b[6:]
+  if (kind!=1&&kind!=2)||rel>1{return nil,fmt.Errorf("unsupported group member type")}
+  uri,e:=takeString();if e!=nil{return nil,e}
+  if len(b)<1||b[0]>1{return nil,fmt.Errorf("invalid group member name flag")}
+  has:=b[0]==1;b=b[1:];name:=""
+  if has{name,e=takeString();if e!=nil{return nil,e}}
+  if len(b)<1||b[0]>1{return nil,fmt.Errorf("invalid group member deletion flag")}
+  deleted:=b[0]==1;b=b[1:]
+  rows=append(rows,tileDBGroupRecord{TileDBGroupMemberInfo{name,has,uri,rel==1,kind},deleted})
+ }
+ if len(b)!=0{return nil,fmt.Errorf("trailing group detail bytes")}
+ return rows,nil
+}
+var tileDBGroupFileName=regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_2$`)
+// InspectTileDBGroup reads the physical membership history of one modern
+// TileDB group from the chosen immutable FileTree generation. Explicit
+// aggregate limits cover selected detail-file bytes, decoded bytes, rows,
+// and per-file index scratch. Unknown files or same timestamp intervals are reported
+// as incomplete, never silently resolved. This is inventory, not a claim
+// that referenced arrays exist or are authorized for access.
+func(s *Store) InspectTileDBGroup(ctx context.Context,tree string,generation uint64,directory string,timestamp uint64,maxWire,maxDecoded,maxRows,maxIndexBytes int64)(TileDBGroupInfo,error){
+ var out TileDBGroupInfo
+ if maxWire<0||maxDecoded<0||maxRows<0||maxIndexBytes<0{return out,fmt.Errorf("invalid group limits")}
+ if e:=ctx.Err();e!=nil{return out,e}
+ r,e:=s.FileTreeOpenReader(tree,generation);if e!=nil{return out,e};defer r.Close()
+ base:=path.Join("/",directory);marker,e:=r.Stat(path.Join(base,"__tiledb_group.tdb"));if e!=nil{return out,e}
+ if !marker.Type.IsRegular()||marker.Size!=0{return out,fmt.Errorf("unsupported group marker")}
+ entries,e:=r.ReadDir(path.Join(base,"__group"));if e!=nil{return out,e}
+ type details struct{ name string;start,end uint64;size int64 }
+ var selected []details
+ for _,f:=range entries{
+  if e:=ctx.Err();e!=nil{return out,e}
+  n:=path.Base(f.Path);m:=tileDBGroupFileName.FindStringSubmatch(n)
+  if m==nil||!f.Type.IsRegular(){out.Opaque=append(out.Opaque,n);continue}
+  a,ea:=strconv.ParseUint(m[1],10,64);b,eb:=strconv.ParseUint(m[2],10,64)
+  if ea!=nil||eb!=nil||a>b{out.Opaque=append(out.Opaque,n);continue}
+  if b<=timestamp{selected=append(selected,details{n,a,b,f.Size})}
+ }
+ sort.Slice(selected,func(i,j int)bool{a,b:=selected[i],selected[j];if a.start!=b.start{return a.start<b.start};if a.end!=b.end{return a.end<b.end};return a.name<b.name})
+ state:=map[string]TileDBGroupMemberInfo{}
+ for i,detail:=range selected{
+  if e:=ctx.Err();e!=nil{return out,e}
+  if i>0&&selected[i-1].start==detail.start&&selected[i-1].end==detail.end{out.Opaque=append(out.Opaque,selected[i-1].name,detail.name)}
+  if detail.size<0||detail.size>maxWire{return out,fmt.Errorf("group wire budget")}
+  maxWire-=detail.size
+  f,e:=r.Open(path.Join(base,"__group",detail.name));if e!=nil{return out,e}
+  v,e:=tileDBIndexGeneric(f,detail.size,maxIndexBytes);if e!=nil{return out,e}
+  if v.size>maxDecoded||v.size>int64(int(^uint(0)>>1)){return out,fmt.Errorf("group decoded budget")}
+  maxDecoded-=v.size
+  data:=make([]byte,int(v.size));n,e:=v.ReadDecodedAt(data,0,detail.size,v.size)
+  if e!=nil||n!=len(data){return out,fmt.Errorf("group detail read: %v",e)}
+  rows,e:=tileDBParseGroupV2(data,maxRows);if e!=nil{return out,e};maxRows-=int64(len(rows))
+  for _,row:=range rows{member:=row.member;key:=member.RawURI;if member.HasName{key=member.Name};if row.deleted{delete(state,key)}else{state[key]=member}}
+  out.Files=append(out.Files,detail.name)
+ }
+ keys:=make([]string,0,len(state));for k:=range state{keys=append(keys,k)};sort.Strings(keys);for _,k:=range keys{out.Members=append(out.Members,state[k])}
+ out.Tree=r.root.Tree;out.Generation=r.root.Gen;out.Root=r.root.Commitment();out.Directory=base;out.Timestamp=timestamp
+ sort.Strings(out.Opaque);out.Complete=len(out.Opaque)==0
+ return out,nil
+}
