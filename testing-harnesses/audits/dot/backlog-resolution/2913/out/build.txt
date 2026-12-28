@@ -1,0 +1,11 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:329:6: nxDecode redeclared in this block
+	./zeros3.go:18573:6: other declaration of nxDecode
+./regression_test.go:379:12: assignment mismatch: 2 variables but nxDecode returns 1 value
+./regression_test.go:379:28: too many arguments in call to nxDecode
+	have ([]byte, int, int64, int)
+	want ([]byte, []byte)
+./regression_test.go:629:16: assignment mismatch: 2 variables but nxDecode returns 1 value
+./regression_test.go:629:39: too many arguments in call to nxDecode
+	have ([]byte, int, number, number)
+	want ([]byte, []byte)

@@ -1,0 +1,2 @@
+# Corrected test-only scoped Nx16 decoder names
+Same external actual and generated fixture scopes as2913; initial test compile collided with preexisting unrelated owner's nxDecode function. Rename only the new reference symbol prefix to cramNx; no algorithm/test requirement change. Preserve exact original compiler failure. Native ordinary CAS and exact independent official decoded oracle qualification.
