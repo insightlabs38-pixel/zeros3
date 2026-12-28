@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeCRCSeal2659
+    regression_test.go:132: actual mixed ordinary sealed blocks original=1 CRC-only=1 exact logical bytes=236579
+    regression_test.go:133: actual process cut seal-segment-staged native retry exact and old reader fenced
+    regression_test.go:132: actual mixed ordinary sealed blocks original=1 CRC-only=1 exact logical bytes=236579
+    regression_test.go:133: actual process cut seal-before-descriptor native retry exact and old reader fenced
+    regression_test.go:129: actual mixed ordinary sealed blocks original=1 CRC-only=1 exact logical bytes=236579
+    regression_test.go:132: actual mixed ordinary sealed blocks original=1 CRC-only=1 exact logical bytes=236579
+    regression_test.go:133: actual process cut seal-descriptor-published native retry exact and old reader fenced
+    regression_test.go:142: actual mixed ordinary sealed blocks original=1 CRC-only=1 exact logical bytes=236579
+--- PASS: TestBacklogNativeCRCSeal2659 (2.73s)
+PASS

@@ -1,0 +1,296 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36247,20 +36247,22 @@
+ // =============================================================================
+ 
+ const (
+-	journalSealFeature = "journalseal"
+-	journalHistoryDir  = "history"
+-	journalSealDesc    = "history.zjm"
+-	sealSegMagic       = "ZJH1"
+-	sealRunMagic       = "ZJR1" // a folded run (section 7e2)
+-	sealDescMagic      = "ZJM1"
+-	sealVersion        = 1
+-	sealDescRuns       = 2 // descriptor version once a run is named
+-	sealSegHeaderSize  = 64
+-	sealIndexEntrySize = 32
+-	sealDescHeaderSize = 4 + 2 + 2 + 16 + 8 + 8 + 8 + 4 + 8 + 4 + 2 + 4 // 70
+-	sealDescSegSize    = 5*8 + sha256.Size
+-	sealCodecFlate     = 1
+-	sealFlateLevel     = 6
++	journalSealFeature    = "journalseal"
++	journalSealCRCFeature = "journalsealcrc"
++	journalHistoryDir     = "history"
++	journalSealDesc       = "history.zjm"
++	sealSegMagic          = "ZJH1"
++	sealRunMagic          = "ZJR1" // a folded run (section 7e2)
++	sealDescMagic         = "ZJM1"
++	sealVersion           = 1
++	sealDescRuns          = 2 // descriptor version once a run is named
++	sealSegHeaderSize     = 64
++	sealIndexEntrySize    = 32
++	sealDescHeaderSize    = 4 + 2 + 2 + 16 + 8 + 8 + 8 + 4 + 8 + 4 + 2 + 4 // 70
++	sealDescSegSize       = 5*8 + sha256.Size
++	sealCodecFlate        = 1
++	sealCodecCRCFlate     = 2
++	sealFlateLevel        = 6
+ 	// A block holds whole frames up to sealBlockTarget logical bytes (a larger
+ 	// single frame gets a block of its own). A damaged block loses at most its
+ 	// own frames from a readable copy, so the target also bounds damage.
+@@ -36563,7 +36565,7 @@
+ 			codec: b[24], crc: binary.BigEndian.Uint32(b[25:29]),
+ 		}
+ 		if e.logOff != logAt || e.logLen < minLen || e.logLen > sealMaxBlock || e.compOff != compAt ||
+-			e.compLen < 1 || e.compLen > indexAt-compAt || e.codec != sealCodecFlate || b[29] != 0 || b[30] != 0 || b[31] != 0 {
++			e.compLen < 1 || e.compLen > indexAt-compAt || (e.codec != sealCodecFlate && (e.codec != sealCodecCRCFlate || m.Run)) || b[29] != 0 || b[30] != 0 || b[31] != 0 {
+ 			return nil, fmt.Errorf("segment block %d out of range", i)
+ 		}
+ 		logAt += e.logLen
+@@ -36850,6 +36852,78 @@
+ 	return inflateSealBlockInto(nil, comp, e, name)
+ }
+ 
++// CRC-only codec for immutable, already-verified ordinary journal frames.
++// It restores every original per-frame CRC before the outer logical CRC and
++// checkpoint proof are checked. Live WAL bytes and folded rows never use it.
++func sealStripFrameCRC(raw, dst []byte) ([]byte, error) {
++	dst = dst[:0]
++	for len(raw) > 0 {
++		if len(raw) < journalHeaderSize+4 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		n := journalHeaderSize + int(binary.BigEndian.Uint32(raw[16:20]))
++		if n < journalHeaderSize || n > len(raw)-4 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		if crc32.Checksum(raw[:n], castagnoliTable) != binary.BigEndian.Uint32(raw[n:n+4]) {
++			return nil, errors.New("original journal frame CRC mismatch")
++		}
++		dst = append(dst, raw[:n]...)
++		raw = raw[n+4:]
++	}
++	return dst, nil
++}
++
++var sealCRCStarts = sync.Pool{New: func() any { return new([]uint32) }}
++
++func sealExpandFrameCRC(out []byte, n int) ([]byte, error) {
++	if n <= 0 || n > len(out) {
++		return nil, errors.New("compact journal length")
++	}
++	p := sealCRCStarts.Get().(*[]uint32)
++	starts := (*p)[:0]
++	defer func() {
++		if cap(starts) <= 64<<10 {
++			*p = starts[:0]
++			sealCRCStarts.Put(p)
++		}
++	}()
++	var seq uint64
++	for at := 0; at < n; {
++		if n-at < journalHeaderSize {
++			return nil, io.ErrUnexpectedEOF
++		}
++		h := out[at : at+journalHeaderSize]
++		if string(h[:4]) != journalMagic || binary.BigEndian.Uint16(h[4:6]) != journalFrameVersion || !journalKnownType(h[6]) {
++			return nil, errors.New("compact journal frame header")
++		}
++		next := binary.BigEndian.Uint64(h[8:16])
++		if next == 0 || len(starts) > 0 && (seq == math.MaxUint64 || next != seq+1) {
++			return nil, errors.New("compact journal sequence")
++		}
++		seq = next
++		plen := int(binary.BigEndian.Uint32(h[16:20]))
++		if plen < 0 || plen > maxJournalPayload || plen > n-at-journalHeaderSize {
++			return nil, io.ErrUnexpectedEOF
++		}
++		starts = append(starts, uint32(at))
++		at += journalHeaderSize + plen
++	}
++	if len(out)-n != 4*len(starts) {
++		return nil, errors.New("compact journal logical length")
++	}
++	from, to := n, len(out)
++	for i := len(starts) - 1; i >= 0; i-- {
++		start := int(starts[i])
++		size := from - start
++		to -= size + 4
++		copy(out[to:to+size], out[start:from])
++		binary.BigEndian.PutUint32(out[to+size:to+size+4], crc32.Checksum(out[to:to+size], castagnoliTable))
++		from = start
++	}
++	return out, nil
++}
++
+ // inflateSealBlockInto is inflateSealBlock reusing out's storage: the same
+ // checks. DF73-74 integration: the DF74 inflater (section 4b) decodes the
+ // block with exactly logLen bytes as its limit, so a stream with more output
+@@ -36860,10 +36934,26 @@
+ 	if int64(cap(out)) < e.logLen {
+ 		out = make([]byte, e.logLen)
+ 	}
+-	got, err := inflateInto(out[:e.logLen], comp, nil, int(e.logLen))
++	limit := int(e.logLen)
++	if e.codec == sealCodecCRCFlate {
++		if limit < journalHeaderSize+4 {
++			return nil, sealDamage("segment %s invalid compact length", name)
++		}
++		limit -= 4
++	}
++	got, err := inflateInto(out[:e.logLen], comp, nil, limit)
+ 	if err != nil {
+ 		return nil, sealDamage("segment %s block at %d: %v", name, e.logOff, err)
+ 	}
++	if e.codec == sealCodecCRCFlate {
++		// The inflater may return its own allocation for small margins; copy
++		// back into the full logical buffer if necessary (overlap-safe).
++		n := copy(out[:e.logLen], got)
++		got, err = sealExpandFrameCRC(out[:e.logLen], n)
++		if err != nil {
++			return nil, sealDamage("segment %s block at %d: %v", name, e.logOff, err)
++		}
++	}
+ 	if int64(len(got)) != e.logLen {
+ 		return nil, sealDamage("segment %s block at %d: %v", name, e.logOff, io.ErrUnexpectedEOF)
+ 	}
+@@ -37106,6 +37196,7 @@
+ 	limit, limitSeq int64
+ 	min             int64
+ 	fold            bool // fold whatever saves a third, however little that is
++	compactCRC      bool // explicit compatibility choice for immutable ordinary seals
+ }
+ 
+ // sealJournal seals the unsealed, checkpoint-covered journal prefix (see the
+@@ -37188,7 +37279,7 @@
+ 				segEnd = c
+ 			}
+ 		}
+-		m, stat, err := s.writeSealSegment(dir, d.Store, at, seq, segEnd, limit, hs)
++		m, stat, err := s.writeSealSegment(dir, d.Store, at, seq, segEnd, limit, hs, opt.compactCRC)
+ 		if err != nil {
+ 			for _, a := range added {
+ 				os.Remove(filepath.Join(dir, a.name()))
+@@ -37336,7 +37427,7 @@
+ // first frame boundary past segEnd within limit), verifies the staged file
+ // against the source and publishes it under its final name. Nothing is
+ // authoritative until the descriptor names it.
+-func (s *Store) writeSealSegment(dir string, store [16]byte, start int64, prevSeq uint64, segEnd, limit int64, hs *sealHasher) (m sealSegMeta, stat *foldStat, err error) {
++func (s *Store) writeSealSegment(dir string, store [16]byte, start int64, prevSeq uint64, segEnd, limit int64, hs *sealHasher, compactCRC ...bool) (m sealSegMeta, stat *foldStat, err error) {
+ 	src := s.journal.log
+ 	stat = &foldStat{}
+ 	tmp, err := os.CreateTemp(dir, "seal-*.tmp")
+@@ -37357,6 +37448,9 @@
+ 	var idx []sealIndexEntry
+ 	var block bytes.Buffer
+ 	comp := &bytes.Buffer{}
++	var alt bytes.Buffer
++	var crcScratch []byte
++	useCRC := len(compactCRC) > 0 && compactCRC[0]
+ 	zw, _ := flate.NewWriter(comp, sealFlateLevel)
+ 	at, seq, compAt := start, prevSeq, int64(sealSegHeaderSize)
+ 	flush := func() error {
+@@ -37369,11 +37463,36 @@
+ 		if err := zw.Close(); err != nil {
+ 			return err
+ 		}
+-		if _, err := tmp.Write(comp.Bytes()); err != nil {
++		payload := comp.Bytes()
++		codec := byte(sealCodecFlate)
++		if useCRC {
++			var err error
++			crcScratch, err = sealStripFrameCRC(block.Bytes(), crcScratch)
++			if err != nil {
++				return err
++			}
++			if block.Len()-len(crcScratch) >= 256 {
++				alt.Reset()
++				zw.Reset(&alt)
++				if _, err = zw.Write(crcScratch); err != nil {
++					return err
++				}
++				if err = zw.Close(); err != nil {
++					return err
++				}
++				if comp.Len()-alt.Len() > max(32, comp.Len()/100) {
++					if err = s.ensureFeature(journalSealCRCFeature); err != nil {
++						return err
++					}
++					payload, codec = alt.Bytes(), sealCodecCRCFlate
++				}
++			}
++		}
++		if _, err := tmp.Write(payload); err != nil {
+ 			return err
+ 		}
+ 		e := sealIndexEntry{logOff: at - int64(block.Len()), logLen: int64(block.Len()), compOff: compAt,
+-			compLen: int64(comp.Len()), codec: sealCodecFlate, crc: crc32.Checksum(block.Bytes(), castagnoliTable)}
++			compLen: int64(len(payload)), codec: codec, crc: crc32.Checksum(block.Bytes(), castagnoliTable)}
+ 		idx = append(idx, e)
+ 		hs.write(block.Bytes())
+ 		compAt += e.compLen
+@@ -37581,6 +37700,9 @@
+ // sealJournalStoreFold is sealJournalStore that, with fold, also adopts folding
+ // (section 7e2) and folds even where little is to be saved.
+ func sealJournalStoreFold(root string, upgrade, fold bool, min int64) (SealCommandReport, error) {
++	return sealJournalStoreProfile(root, upgrade, fold, false, min)
++}
++func sealJournalStoreProfile(root string, upgrade, fold, compactCRC bool, min int64) (SealCommandReport, error) {
+ 	var out SealCommandReport
+ 	lock, err := acquireStoreLock(root, true)
+ 	if err != nil {
+@@ -37615,7 +37737,7 @@
+ 		}
+ 	}
+ 	end, seq := s.journalEnd()
+-	out.Seal, err = s.sealJournal(sealOptions{limit: end, limitSeq: int64(seq), min: min, fold: fold})
++	out.Seal, err = s.sealJournal(sealOptions{limit: end, limitSeq: int64(seq), min: min, fold: fold, compactCRC: compactCRC})
+ 	return out, err
+ }
+ 
+@@ -37727,7 +37849,7 @@
+ 		// Rolled back: no fence, and no automatic seal on the next maintenance.
+ 		format.JournalSeal, format.JournalFold = "", ""
+ 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
+-			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature)
++			return f == journalSealFeature || f == journalSealCRCFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature)
+ 		})
+ 		if len(format.Features) == 0 {
+ 			format.Features = nil
+@@ -110091,8 +110213,9 @@
+ 		upgrade := fs.Bool("upgrade", false, "adopt the DF40 journal profile (journalseal and journalcompact) on a store that predates it; builds before DF40 then refuse the store")
+ 		minBytes := fs.Int64("min", 1, "smallest unsealed range, in bytes, worth a new segment")
+ 		fold := fs.Bool("fold", false, "adopt folding (DF144) on a store that predates it, and fold now whatever saves a third: superseded roots go, retained versions stay; builds before DF144 then refuse the store")
++		compactCRC := fs.Bool("compact-crc", false, "use size-selected derived frame CRC coding for sealed history; older builds then refuse the store until unseal")
+ 		fs.Parse(args[1:])
+-		rep, err := sealJournalStoreFold(*root, *upgrade, *fold, *minBytes)
++		rep, err := sealJournalStoreProfile(*root, *upgrade, *fold, *compactCRC, *minBytes)
+ 		if err != nil {
+ 			log.Fatalf("zeros3: journal seal: %v", err)
+ 		}
+@@ -148005,7 +148128,7 @@
+ 	// revert never rewrites: they stay too.
+ 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+ 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+-			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
++			x != journalCompactFeature && x != journalSealFeature && x != journalSealCRCFeature && x != journalGroupFeature && x != journalBinFeature &&
+ 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+ 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
+ 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature // so do volume and file tree roots and logs, which no body record concerns
+@@ -159262,7 +159385,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "ac065e408eebd3d3610ce1dc8d73049b51a954b0b37f5a9f0b50cd70f26cd271"
+ 
+ // END rgProducerSource
+ 
+@@ -184123,7 +184246,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalSealCRCFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+ 			return x
+ 		}
+ 	}
