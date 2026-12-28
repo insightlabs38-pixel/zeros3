@@ -1,0 +1,44 @@
+{
+  "source_sha": {
+    "v0.tif": "aaf82c3bd994e7fc2d8613c63b22c0fbabc62bb8c1529fe0a61b21329cfbaf84",
+    "v1.tif": "b5d943db4b11fda0965dacac5041590a33f5618135eabdc29b81f0d073ab52e4",
+    "v2.tif": "82c151c508b9cf21f5cd51e43fc84e47dbc9e73accb62644882ca27060c53667"
+  },
+  "source_bytes": 9830362,
+  "rows": 474,
+  "logical_bytes": 9818548,
+  "distinct_payload_bytes": 4240902,
+  "stale_same_offset_mismatches": 158,
+  "modes": [
+    {
+      "mode": "inline",
+      "file": "inline.parquet",
+      "wire": 9833583,
+      "wire_sha": "c6d8bca560735efcd4fdca1b7cf3d86ff0a6b0c5861290dba27707251d5b9292",
+      "rows": 474,
+      "logical_sha": "7366cd073594c56f530cfa83a45675bd1b19cd746f2df05717b92d0bd6d551ad",
+      "inline_bytes": 9818548,
+      "ordinary_struct": true
+    },
+    {
+      "mode": "locator",
+      "file": "locator.parquet",
+      "wire": 22413,
+      "wire_sha": "fc705fd7ea7097332c149bf768ffa5092f39c7760cdb8e59642f1d92764da501",
+      "rows": 474,
+      "logical_sha": "7366cd073594c56f530cfa83a45675bd1b19cd746f2df05717b92d0bd6d551ad",
+      "inline_bytes": 0,
+      "ordinary_struct": true
+    },
+    {
+      "mode": "hybrid",
+      "file": "hybrid.parquet",
+      "wire": 61422,
+      "wire_sha": "ecd9c498538965de554bfb38ead4f535a5f58f9006b47dfc9fed0b98eda050a7",
+      "rows": 474,
+      "logical_sha": "7366cd073594c56f530cfa83a45675bd1b19cd746f2df05717b92d0bd6d551ad",
+      "inline_bytes": 45663,
+      "ordinary_struct": true
+    }
+  ]
+}
