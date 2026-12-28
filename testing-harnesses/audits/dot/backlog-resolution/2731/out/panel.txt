@@ -1,0 +1,43 @@
+=== RUN   TestBacklogDemoteCost2731
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=0 arm=0 100 disabled trials wall=9.754547ms alloc=17982400
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=0 arm=1 100 disabled trials wall=1.752µs alloc=0
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=1 arm=1 100 disabled trials wall=1.693µs alloc=0
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=1 arm=0 100 disabled trials wall=11.894076ms alloc=17982432
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=2 arm=0 100 disabled trials wall=9.535084ms alloc=17982400
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=2 arm=1 100 disabled trials wall=1.592µs alloc=0
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=3 arm=1 100 disabled trials wall=982ns alloc=0
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=3 arm=0 100 disabled trials wall=12.396305ms alloc=17982416
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=4 arm=0 100 disabled trials wall=9.819044ms alloc=17982400
+    regression_test.go:74: actual family=older loc=0 ops=4175 rep=4 arm=1 100 disabled trials wall=881ns alloc=0
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=0 arm=0 100 disabled trials wall=2.209145ms alloc=17982400
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=0 arm=1 100 disabled trials wall=901ns alloc=0
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=1 arm=1 100 disabled trials wall=711ns alloc=0
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=1 arm=0 100 disabled trials wall=4.42442ms alloc=17982400
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=2 arm=0 100 disabled trials wall=2.917684ms alloc=17982400
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=2 arm=1 100 disabled trials wall=651ns alloc=0
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=3 arm=1 100 disabled trials wall=551ns alloc=0
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=3 arm=0 100 disabled trials wall=5.319341ms alloc=17982400
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=4 arm=0 100 disabled trials wall=2.662139ms alloc=17982400
+    regression_test.go:74: actual family=older loc=64 ops=865 rep=4 arm=1 100 disabled trials wall=1.662µs alloc=0
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=0 arm=0 100 disabled trials wall=870.163µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=0 arm=1 100 disabled trials wall=1.623µs alloc=0
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=1 arm=1 100 disabled trials wall=1.522µs alloc=0
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=1 arm=0 100 disabled trials wall=880.549µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=2 arm=0 100 disabled trials wall=826.978µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=2 arm=1 100 disabled trials wall=1.623µs alloc=0
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=3 arm=1 100 disabled trials wall=280ns alloc=0
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=3 arm=0 100 disabled trials wall=838.906µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=4 arm=0 100 disabled trials wall=706.947µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=0 ops=271 rep=4 arm=1 100 disabled trials wall=1.572µs alloc=0
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=0 arm=0 100 disabled trials wall=721.439µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=0 arm=1 100 disabled trials wall=1.612µs alloc=0
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=1 arm=1 100 disabled trials wall=1.652µs alloc=0
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=1 arm=0 100 disabled trials wall=3.673726ms alloc=4875200
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=2 arm=0 100 disabled trials wall=796.673µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=2 arm=1 100 disabled trials wall=1.553µs alloc=0
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=3 arm=1 100 disabled trials wall=1.502µs alloc=0
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=3 arm=0 100 disabled trials wall=1.386383ms alloc=4875200
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=4 arm=0 100 disabled trials wall=791.455µs alloc=4875200
+    regression_test.go:74: actual family=recent loc=64 ops=263 rep=4 arm=1 100 disabled trials wall=611ns alloc=0
+--- PASS: TestBacklogDemoteCost2731 (0.92s)
+PASS

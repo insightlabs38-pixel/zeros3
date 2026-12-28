@@ -1,0 +1,7 @@
+=== RUN   TestBacklogTailRetireFrozen2735
+    regression_test.go:505: actual snapshot=0 retired mask=0x0 levels=4 exact queries=8168
+    regression_test.go:505: actual snapshot=1 retired mask=0x1 levels=5 exact queries=8168
+    regression_test.go:505: actual snapshot=2 retired mask=0x1 levels=4 exact queries=8168
+    regression_test.go:505: actual snapshot=3 retired mask=0x1 levels=4 exact queries=8168
+--- PASS: TestBacklogTailRetireFrozen2735 (0.24s)
+PASS

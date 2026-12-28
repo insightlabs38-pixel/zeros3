@@ -1,0 +1,16 @@
+=== RUN   TestBacklogRemoteWindowRate2729
+    regression_test.go:148: actual native initialized bw=6388554 B/s
+    regression_test.go:180: actual elapsed=250ms native busy=3 expected token gap=6ms observed useful B/s=2228211 native busy bw=6388554 per-flow=6392735 reference aggregate=0 samples=0
+    regression_test.go:180: actual elapsed=500ms native busy=3 expected token gap=6ms observed useful B/s=2293765 native busy bw=6388554 per-flow=6392735 reference aggregate=2171138 samples=1
+    regression_test.go:180: actual elapsed=750ms native busy=3 expected token gap=6ms observed useful B/s=2424830 native busy bw=6388554 per-flow=6392735 reference aggregate=2271074 samples=2
+    regression_test.go:180: actual elapsed=1s native busy=3 expected token gap=6ms observed useful B/s=1835005 native busy bw=6388554 per-flow=6392735 reference aggregate=2308781 samples=3
+    regression_test.go:180: actual elapsed=1.25s native busy=3 expected token gap=6ms observed useful B/s=2031609 native busy bw=6388554 per-flow=6392735 reference aggregate=2111495 samples=4
+    regression_test.go:180: actual elapsed=1.5s native busy=3 expected token gap=6ms observed useful B/s=1900541 native busy bw=6388554 per-flow=6392735 reference aggregate=2032977 samples=5
+    regression_test.go:180: actual elapsed=1.75s native busy=3 expected token gap=6ms observed useful B/s=2293771 native busy bw=6388554 per-flow=6392735 reference aggregate=2021968 samples=6
+    regression_test.go:180: actual elapsed=2s native busy=3 expected token gap=6ms observed useful B/s=2359302 native busy bw=6388554 per-flow=6392735 reference aggregate=2153714 samples=7
+    regression_test.go:180: actual elapsed=2.25s native busy=3 expected token gap=1ms observed useful B/s=9764866 native busy bw=6388554 per-flow=3255670 reference aggregate=2673740 samples=8
+    regression_test.go:180: actual elapsed=2.5s native busy=3 expected token gap=1ms observed useful B/s=13303820 native busy bw=6388554 per-flow=3255670 reference aggregate=6442710 samples=9
+    regression_test.go:197: actual signed ranges complete bytes=13107200 final native aggregate bw=5968713
+    regression_test.go:210: actual idle separated signed short bursts retain rate=9879283 samples=10
+--- PASS: TestBacklogRemoteWindowRate2729 (4.24s)
+PASS
