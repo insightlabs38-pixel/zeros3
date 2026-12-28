@@ -1,0 +1,1371 @@
+[
+  {
+    "root": "/workspace/scratch/59970b1bf780/zs-tiledb-filter3020",
+    "fragment": "__1000_1000_50389c30c098397db0ed806dd628bee7_22",
+    "schema": "__1798476660915_1798476660915_0516f1e1f7addb09bd8b2fdc8093c3f3",
+    "fields": [
+      {
+        "name": "raw",
+        "file": "a0.tdb",
+        "filters": [],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              2068
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              2068,
+              4136
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              4136,
+              6204
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              6204,
+              8272
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              8272,
+              8294
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "gzip",
+        "file": "a1.tdb",
+        "filters": [
+          {
+            "type": 1,
+            "options": "0103000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              1659
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              1659,
+              3306
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              3306,
+              4973
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              4973,
+              6701
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              6701,
+              6747
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "zstd",
+        "file": "a2.tdb",
+        "filters": [
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              1732
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              1732,
+              3437
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              3437,
+              5164
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              5164,
+              6945
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              6945,
+              6992
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "lz4",
+        "file": "a3.tdb",
+        "filters": [
+          {
+            "type": 3,
+            "options": "0303000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              2054
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              2054,
+              4083
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              4083,
+              6104
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              6104,
+              8136
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              8136,
+              8175
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "rle",
+        "file": "a4.tdb",
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              4020
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              4020,
+              8012
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              8012,
+              12012
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              12012,
+              16016
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              16016,
+              16056
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "bzip2",
+        "file": "a5.tdb",
+        "filters": [
+          {
+            "type": 5,
+            "options": "0503000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              1636
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              1636,
+              3284
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              3284,
+              4952
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              4952,
+              6686
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              6686,
+              6761
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "byte_zstd",
+        "file": "a6.tdb",
+        "filters": [
+          {
+            "type": 9,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              1774
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              1774,
+              3533
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              3533,
+              5302
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              5302,
+              7128
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              7128,
+              7200
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "bit_zstd",
+        "file": "a7.tdb",
+        "filters": [
+          {
+            "type": 8,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              1697
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              1697,
+              3422
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              3422,
+              5150
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              5150,
+              6893
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              6893,
+              6969
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      },
+      {
+        "name": "delta_zstd",
+        "file": "a8.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              1884
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              1884,
+              3768
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              3768,
+              5780
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0"
+          },
+          {
+            "tile": 3,
+            "byte_range": [
+              5780,
+              7792
+            ],
+            "decoded_bytes": 2048,
+            "cells": 1024,
+            "sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6"
+          },
+          {
+            "tile": 4,
+            "byte_range": [
+              7792,
+              7881
+            ],
+            "decoded_bytes": 2,
+            "cells": 1,
+            "sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "root": "/workspace/scratch/59970b1bf780/zs-tiledb-filter3037",
+    "fragment": "__1000_1000_7a15d4b593c79806fd05738b54a204b4_22",
+    "schema": "__1798477579453_1798477579453_36fb0653922c7c0614912bdc88f02a3b",
+    "fields": [
+      {
+        "name": "raw32",
+        "file": "a0.tdb",
+        "filters": [],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              36020
+            ],
+            "decoded_bytes": 36000,
+            "cells": 9000,
+            "sha": "2e5343bf4574bdd5ac6065efbbed4640dc97153faf7e4120a8258060af02602b"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              36020,
+              48044
+            ],
+            "decoded_bytes": 12004,
+            "cells": 3001,
+            "sha": "8a915cca28c58617ef9494b15022ea616ac24073680cbf3f29670e53cd4f813e"
+          }
+        ]
+      },
+      {
+        "name": "byte32",
+        "file": "a1.tdb",
+        "filters": [
+          {
+            "type": 9,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              17954
+            ],
+            "decoded_bytes": 36000,
+            "cells": 9000,
+            "sha": "2e5343bf4574bdd5ac6065efbbed4640dc97153faf7e4120a8258060af02602b"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              17954,
+              23833
+            ],
+            "decoded_bytes": 12004,
+            "cells": 3001,
+            "sha": "8a915cca28c58617ef9494b15022ea616ac24073680cbf3f29670e53cd4f813e"
+          }
+        ]
+      },
+      {
+        "name": "bit32",
+        "file": "a2.tdb",
+        "filters": [
+          {
+            "type": 8,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              14947
+            ],
+            "decoded_bytes": 36000,
+            "cells": 9000,
+            "sha": "2e5343bf4574bdd5ac6065efbbed4640dc97153faf7e4120a8258060af02602b"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              14947,
+              19968
+            ],
+            "decoded_bytes": 12004,
+            "cells": 3001,
+            "sha": "8a915cca28c58617ef9494b15022ea616ac24073680cbf3f29670e53cd4f813e"
+          }
+        ]
+      },
+      {
+        "name": "raw64",
+        "file": "a3.tdb",
+        "filters": [],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              72032
+            ],
+            "decoded_bytes": 72000,
+            "cells": 9000,
+            "sha": "0fb5f40386a11e1745b8361b78c2505fb9c0612dbfb0bf0dc8e979e677f27bb7"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              72032,
+              96060
+            ],
+            "decoded_bytes": 24008,
+            "cells": 3001,
+            "sha": "2e90e7c8ef85e65d21a4ad2fc36c2af43301c215658e574c320b98e1a4d062f3"
+          }
+        ]
+      },
+      {
+        "name": "byte64",
+        "file": "a4.tdb",
+        "filters": [
+          {
+            "type": 9,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              35922
+            ],
+            "decoded_bytes": 72000,
+            "cells": 9000,
+            "sha": "0fb5f40386a11e1745b8361b78c2505fb9c0612dbfb0bf0dc8e979e677f27bb7"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              35922,
+              48751
+            ],
+            "decoded_bytes": 24008,
+            "cells": 3001,
+            "sha": "2e90e7c8ef85e65d21a4ad2fc36c2af43301c215658e574c320b98e1a4d062f3"
+          }
+        ]
+      },
+      {
+        "name": "bit64",
+        "file": "a5.tdb",
+        "filters": [
+          {
+            "type": 8,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              31995
+            ],
+            "decoded_bytes": 72000,
+            "cells": 9000,
+            "sha": "0fb5f40386a11e1745b8361b78c2505fb9c0612dbfb0bf0dc8e979e677f27bb7"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              31995,
+              43965
+            ],
+            "decoded_bytes": 24008,
+            "cells": 3001,
+            "sha": "2e90e7c8ef85e65d21a4ad2fc36c2af43301c215658e574c320b98e1a4d062f3"
+          }
+        ]
+      },
+      {
+        "name": "sha_zstd",
+        "file": "a6.tdb",
+        "filters": [
+          {
+            "type": 13,
+            "options": ""
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              30524
+            ],
+            "decoded_bytes": 72000,
+            "cells": 9000,
+            "sha": "0fb5f40386a11e1745b8361b78c2505fb9c0612dbfb0bf0dc8e979e677f27bb7"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              30524,
+              40724
+            ],
+            "decoded_bytes": 24008,
+            "cells": 3001,
+            "sha": "2e90e7c8ef85e65d21a4ad2fc36c2af43301c215658e574c320b98e1a4d062f3"
+          }
+        ]
+      },
+      {
+        "name": "zstd_sha",
+        "file": "a7.tdb",
+        "filters": [
+          {
+            "type": 2,
+            "options": "0203000000"
+          },
+          {
+            "type": 13,
+            "options": ""
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              30570
+            ],
+            "decoded_bytes": 72000,
+            "cells": 9000,
+            "sha": "0fb5f40386a11e1745b8361b78c2505fb9c0612dbfb0bf0dc8e979e677f27bb7"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              30570,
+              40793
+            ],
+            "decoded_bytes": 24008,
+            "cells": 3001,
+            "sha": "2e90e7c8ef85e65d21a4ad2fc36c2af43301c215658e574c320b98e1a4d062f3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "root": "/workspace/scratch/59970b1bf780/zs-tiledb-delta3025",
+    "fragment": "__1000_1000_1cc6de81ab40ec65dfecc338250e28dc_22",
+    "schema": "__1798476882541_1798476882541_0a1c28cf925d0223635a9f6749d50a03",
+    "fields": [
+      {
+        "name": "linear16",
+        "file": "a0.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              96
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "0090e0977c32f2c83acd83e09e34397dd405341dc509e325d42316242066310f"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              96,
+              193
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "3334de546a58f6d5ff98ff6b8a131d5a8544424b31e7b3483a5f3ab3099efb43"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              193,
+              284
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "109d2273e5e5c63b97b13c03848c22d09b9ae77642893fa3f5454ae9eabbece7"
+          }
+        ]
+      },
+      {
+        "name": "constant16",
+        "file": "a1.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              95
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "ddf4d1bd0103ed2e48f5bbb388524fcedd86b00220a869b4c831678cdaf01e46"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              95,
+              190
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "ddf4d1bd0103ed2e48f5bbb388524fcedd86b00220a869b4c831678cdaf01e46"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              190,
+              281
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "c935aea09d06563c72165918ab3abb19181f3fbff546d3d881e7a46976996a88"
+          }
+        ]
+      },
+      {
+        "name": "wide16",
+        "file": "a2.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              96
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "cb885d1be4f921c6714117339d8901b8a0d28eeec8f892493decba101e2892e9"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              96,
+              192
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "cb885d1be4f921c6714117339d8901b8a0d28eeec8f892493decba101e2892e9"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              192,
+              283
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "ef189d7fd2857147b5857e43f0fc80632a42bbc84904c7d0303c2347a0216d63"
+          }
+        ]
+      },
+      {
+        "name": "wide32",
+        "file": "a3.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              233
+            ],
+            "decoded_bytes": 2048,
+            "cells": 512,
+            "sha": "ec91a67a303129a4de291d685e81442d81761c939ddce356ccc9405f8a6ebf15"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              233,
+              466
+            ],
+            "decoded_bytes": 2048,
+            "cells": 512,
+            "sha": "ec91a67a303129a4de291d685e81442d81761c939ddce356ccc9405f8a6ebf15"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              466,
+              561
+            ],
+            "decoded_bytes": 8,
+            "cells": 2,
+            "sha": "e96a5e5b5872d2acd9d73b609b946a63c08b901522371dcfc0956b0e73249683"
+          }
+        ]
+      },
+      {
+        "name": "quadratic64",
+        "file": "a4.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              199
+            ],
+            "decoded_bytes": 4096,
+            "cells": 512,
+            "sha": "3ec55f634f7b320fa07191842bb96d0f1fd64b593fdaa11f868425d92ce19dd8"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              199,
+              398
+            ],
+            "decoded_bytes": 4096,
+            "cells": 512,
+            "sha": "22a162268930334feb767f6e9b0be0d688bd4f1e64ce863d961af1d561954a34"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              398,
+              501
+            ],
+            "decoded_bytes": 16,
+            "cells": 2,
+            "sha": "77e5d78318dbeab5c8a000d1ca8014f3d90713fb29c8c5431145c8c4e6304913"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "root": "/workspace/scratch/59970b1bf780/zs-tiledb-delta3032",
+    "fragment": "__1000_1000_0b7ed3e9125628173515f02e02244fe6_22",
+    "schema": "__1798477338645_1798477338645_2838b4639dceb3dcf2a921dc434129b7",
+    "fields": [
+      {
+        "name": "zero16",
+        "file": "a0.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              89
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              89,
+              178
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              178,
+              265
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          }
+        ]
+      },
+      {
+        "name": "width14",
+        "file": "a1.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              199
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "fc4ae61bce568326d6a6fcf8bd89f71d2afc7994135ebf169457ab1f8b3ab655"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              199,
+              398
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "fc4ae61bce568326d6a6fcf8bd89f71d2afc7994135ebf169457ab1f8b3ab655"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              398,
+              489
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "07b32e77bfd972c75a5820327b0ff4db78e7d33687d663490bf4e55ae68b22b7"
+          }
+        ]
+      },
+      {
+        "name": "width15",
+        "file": "a2.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              96
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "5d32ca226cc933063b3ab8145ceac9ec077e17170e646de6e230e9ec3683d285"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              96,
+              192
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "5d32ca226cc933063b3ab8145ceac9ec077e17170e646de6e230e9ec3683d285"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              192,
+              283
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "960d09fd2629a22c2df42a84082e350e52571fccb5889fa3c423f784428572ee"
+          }
+        ]
+      },
+      {
+        "name": "width16",
+        "file": "a3.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              96
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "7da9c6c41e7a77cde896fa7ff53d039b4f3f133b2520c2141be2cdd048c1ba1a"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              96,
+              192
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "7da9c6c41e7a77cde896fa7ff53d039b4f3f133b2520c2141be2cdd048c1ba1a"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              192,
+              283
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "311ac4b7c408dfff2b79646b1892efe5bbaefac70bd0dac0361ea28ba4d5fb79"
+          }
+        ]
+      },
+      {
+        "name": "signed16",
+        "file": "a4.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              96
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "10d155f9b34649fcc425119929feed97b5fac9faf693230059e2639d187dce12"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              96,
+              192
+            ],
+            "decoded_bytes": 1024,
+            "cells": 512,
+            "sha": "10d155f9b34649fcc425119929feed97b5fac9faf693230059e2639d187dce12"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              192,
+              283
+            ],
+            "decoded_bytes": 4,
+            "cells": 2,
+            "sha": "e79e3b4cb854a40ddd44470c7db2215a76ddb675b96e6aabe5e8a357731fbcf2"
+          }
+        ]
+      },
+      {
+        "name": "ramp32",
+        "file": "a5.tdb",
+        "filters": [
+          {
+            "type": 6,
+            "options": "06ffffffff11"
+          },
+          {
+            "type": 2,
+            "options": "0203000000"
+          }
+        ],
+        "tiles": [
+          {
+            "tile": 0,
+            "byte_range": [
+              0,
+              101
+            ],
+            "decoded_bytes": 2048,
+            "cells": 512,
+            "sha": "da8e2b2a35f28863a7eb61350c4bc87e553aa1ed5b2539f462dd8f2f212d41a4"
+          },
+          {
+            "tile": 1,
+            "byte_range": [
+              101,
+              202
+            ],
+            "decoded_bytes": 2048,
+            "cells": 512,
+            "sha": "524fe1887b669a53f3ed3effc70661971de764747d6f3e64eff08ccff40c8d96"
+          },
+          {
+            "tile": 2,
+            "byte_range": [
+              202,
+              297
+            ],
+            "decoded_bytes": 8,
+            "cells": 2,
+            "sha": "095ff21858a7621b9835543e01876361d4ff6e476f0898dcbd554ad480c27770"
+          }
+        ]
+      }
+    ]
+  }
+]

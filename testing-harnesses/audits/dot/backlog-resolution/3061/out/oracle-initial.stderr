@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3061/oracle.initial.py", line 5, in <module>
+    root=base/name;f=next((root/'__fragments').glob('*/__fragment_metadata.tdb'));b=f.read_bytes();foot=struct.unpack_from('<Q',b,len(b)-8)[0];pos=len(b)-8-foot;ver,n=struct.unpack_from('<IQ',b,pos);assert ver==22;schema=b[pos+12:pos+12+n].decode();s=parse(decode((root/'__schema'/schema).read_bytes()));rows=json.load(open(f'studies/{receipt}/out/result.json'));fields=[]
+                                                                                                                                                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 26, in parse
+TypeError: 'int' object is not subscriptable
