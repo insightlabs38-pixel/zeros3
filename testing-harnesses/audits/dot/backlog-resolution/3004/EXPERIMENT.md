@@ -1,0 +1,1 @@
+Initial independent timestamp/delete selection wrongly skipped deleted versions before choosing latest write, exposed actual 64 resurrected older coordinates at4000 (7701 instead of7637). Retain negative receipt as important lifecycle counterexample; corrected3005 chooses latest creation first then suppresses deletion on that version.

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3001/timestamped-sparse.py", line 33, in <module>
+    tiles,last,ts,deleted=struct.unpack_from('<QQBB',b,pos);pos+=18;assert not ts and not deleted and 0<last<=schema['capacity']
+                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

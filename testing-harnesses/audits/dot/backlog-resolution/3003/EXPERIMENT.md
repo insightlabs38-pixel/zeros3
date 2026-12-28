@@ -1,0 +1,1 @@
+Actual copied sparse delete producer: reinsert100 deleted coordinates at5000 with new value31000; real producer confirms latest survives earlier condition. Data consolidation with purge_deleted_cells=false yields t/dt/dci columns; after fragment vacuum all10 historical time views remain exact. Source actual small weather data, no external targets.

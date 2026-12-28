@@ -1,0 +1,1 @@
+Actual post-vacuum sparse consolidated source32 tiles,16325 physical versions. Exact per-cell creation t column hist6335@1000,5454@2000,4536@3000, same per-column tile geometry and real RTree. Selecting latest creation≤timestamp independently recreates six actual producer as-of maps, including preserved old data after vacuum. No logical merge beyond ordinary timestamps.

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3004/deleted-cell-map.py", line 85, in <module>
+    assert {k:v[1] for k,v in state.items()}==oracle,(ts,len(state),len(oracle))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (4000, 7701, 7637)
