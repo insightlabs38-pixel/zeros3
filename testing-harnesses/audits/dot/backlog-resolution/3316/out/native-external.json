@@ -1,0 +1,180 @@
+[
+  {
+    "file": "finite_vector_v1.parquet",
+    "sha": "32b921b33aa197e3a7e40e0850389964725fd0f706ce3aa6ef21cb4e2ee79f36",
+    "bytes": 5833,
+    "unchanged_body": 3297,
+    "annotations": [
+      [
+        "vector_float",
+        5
+      ],
+      [
+        "vector_double",
+        3
+      ],
+      [
+        "vector_flba",
+        2
+      ],
+      [
+        "vector_i64",
+        2
+      ],
+      [
+        "vector_i32",
+        1
+      ],
+      [
+        "vector_short",
+        1
+      ],
+      [
+        "vector_unsigned_long",
+        1
+      ],
+      [
+        "vector_int_decimal",
+        1
+      ],
+      [
+        "vector_flba_decimal",
+        1
+      ],
+      [
+        "vector_decimal64",
+        1
+      ],
+      [
+        "vector_boolean",
+        2
+      ],
+      [
+        "vec",
+        2
+      ],
+      [
+        "vector_nullable",
+        2
+      ],
+      [
+        "element",
+        2
+      ]
+    ],
+    "rows": 6,
+    "columns": 14,
+    "direct_read": "OSError: Logical type Undefined cannot be applied to group node"
+  },
+  {
+    "file": "finite_vector_v2.parquet",
+    "sha": "d681ff24121e1f2dec67fecfcfab9bf91938b1c0ec69fe10c00ec385be340e1e",
+    "bytes": 6038,
+    "unchanged_body": 3380,
+    "annotations": [
+      [
+        "vector_float",
+        5
+      ],
+      [
+        "vector_double",
+        3
+      ],
+      [
+        "vector_flba",
+        2
+      ],
+      [
+        "vector_i64",
+        2
+      ],
+      [
+        "vector_i32",
+        1
+      ],
+      [
+        "vector_short",
+        1
+      ],
+      [
+        "vector_unsigned_long",
+        1
+      ],
+      [
+        "vector_int_decimal",
+        1
+      ],
+      [
+        "vector_flba_decimal",
+        1
+      ],
+      [
+        "vector_decimal64",
+        1
+      ],
+      [
+        "vector_boolean",
+        2
+      ],
+      [
+        "vec",
+        2
+      ],
+      [
+        "vector_nullable",
+        2
+      ],
+      [
+        "element",
+        2
+      ]
+    ],
+    "rows": 6,
+    "columns": 14,
+    "direct_read": "OSError: Logical type Undefined cannot be applied to group node"
+  },
+  {
+    "file": "v1-selected.parquet",
+    "sha": "a8564a916bfb3fbc40aa567ab899577e0aee190009c55b09eeb6bc7780b676fa",
+    "bytes": 1347,
+    "unchanged_body": 708,
+    "annotations": [
+      [
+        "vector_float",
+        5
+      ],
+      [
+        "vector_nullable",
+        2
+      ],
+      [
+        "element",
+        2
+      ]
+    ],
+    "rows": 6,
+    "columns": 3
+  },
+  {
+    "file": "v2-selected.parquet",
+    "sha": "35bd067954294dc78c6b736f2ce0223543cf7764c8ca89080703794298b35e57",
+    "bytes": 1391,
+    "unchanged_body": 678,
+    "annotations": [
+      [
+        "vector_i32",
+        1
+      ],
+      [
+        "vector_flba_decimal",
+        1
+      ],
+      [
+        "element",
+        2
+      ]
+    ],
+    "rows": 6,
+    "columns": 3
+  }
+]
