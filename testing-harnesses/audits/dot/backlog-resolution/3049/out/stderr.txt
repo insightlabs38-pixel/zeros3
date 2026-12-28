@@ -1,0 +1,4 @@
+  File "/tmp/zs-resume/studies/3049/empty-var-map.py", line 3
+    r=json.load(open('studies/3047/out/result.json'));root=pathlib.Path(r['root']);p=root/'__fragments'/r['fragment'];b=(p/'__fragment_metadata.tdb').read_bytes();foot=u64(b,len(b)-8);pos=len(b)-8-foot;ver,sz=struct.unpack_from('<IQ',b,pos);pos+=12;schema=b[pos:pos+sz].decode();pos+=sz+2+8;nt,last,ts,del=struct.unpack_from('<QQBB',b,pos);pos+=18+5*24+8;tabs=[struct.unpack_from('<5Q',b,pos+i*40) for i in range(8)];assert nt==3 and last==1
+                                                                                                                                                                                                                                                                                                              ^^^
+SyntaxError: invalid syntax
