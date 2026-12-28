@@ -1,0 +1,89 @@
+=== RUN   TestBacklogNativeN52557
+=== RUN   TestBacklogNativeN52557/raw-0
+    regression_test.go:241: actual full output=172250 read=266160 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=4436 files=1 missing blocks=0
+    regression_test.go:244: actual codec=raw queries=10 selected read=621040 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/raw-1
+    regression_test.go:241: actual full output=172250 read=266160 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=4436 files=1 missing blocks=0
+    regression_test.go:244: actual codec=raw queries=10 selected read=621040 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/gzip-0
+    regression_test.go:241: actual full output=172250 read=136524 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3697 files=1 missing blocks=0
+    regression_test.go:244: actual codec=gzip queries=10 selected read=327282 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/gzip-1
+    regression_test.go:241: actual full output=172250 read=136507 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3698 files=1 missing blocks=0
+    regression_test.go:244: actual codec=gzip queries=10 selected read=327249 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/zlib-0
+    regression_test.go:241: actual full output=172250 read=135804 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3685 files=1 missing blocks=0
+    regression_test.go:244: actual codec=gzip queries=10 selected read=325602 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/zlib-1
+    regression_test.go:241: actual full output=172250 read=135787 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3686 files=1 missing blocks=0
+    regression_test.go:244: actual codec=gzip queries=10 selected read=325569 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/bzip2-0
+    regression_test.go:241: actual full output=172250 read=107254 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=2903 files=1 missing blocks=0
+    regression_test.go:244: actual codec=bzip2 queries=10 selected read=257059 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/bzip2-1
+    regression_test.go:241: actual full output=172250 read=107252 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=2915 files=1 missing blocks=0
+    regression_test.go:244: actual codec=bzip2 queries=10 selected read=257067 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/xz-0
+    regression_test.go:228: external XZ fixture retained, native full XZ container decoder not qualified
+=== RUN   TestBacklogNativeN52557/xz-1
+    regression_test.go:228: external XZ fixture retained, native full XZ container decoder not qualified
+=== RUN   TestBacklogNativeN52557/zstd-0
+    regression_test.go:241: actual full output=172250 read=137380 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3716 files=1 missing blocks=0
+    regression_test.go:244: actual codec=zstd queries=10 selected read=329451 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/zstd-1
+    regression_test.go:241: actual full output=172250 read=137371 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3717 files=1 missing blocks=0
+    regression_test.go:244: actual codec=zstd queries=10 selected read=329434 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/blosc-0
+    regression_test.go:241: actual full output=172250 read=157846 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3841 files=1 missing blocks=0
+    regression_test.go:244: actual codec=blosc queries=10 selected read=377077 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/blosc-1
+    regression_test.go:241: actual full output=172250 read=157846 files=60 missing blocks=0
+    regression_test.go:241: actual point output=2 read=3841 files=1 missing blocks=0
+    regression_test.go:244: actual codec=blosc queries=10 selected read=377077 files=140 virtual missing=0
+=== RUN   TestBacklogNativeN52557/sparse-zstd-0
+    regression_test.go:241: actual full output=172250 read=640 files=2 missing blocks=58
+    regression_test.go:241: actual point output=2 read=0 files=0 missing blocks=1
+    regression_test.go:244: actual codec=zstd queries=10 selected read=1321 files=5 virtual missing=135
+=== RUN   TestBacklogNativeN52557/sparse-zstd-1
+    regression_test.go:241: actual full output=172250 read=671 files=3 missing blocks=57
+    regression_test.go:241: actual point output=2 read=40 files=1 missing blocks=0
+    regression_test.go:244: actual codec=zstd queries=10 selected read=1423 files=8 virtual missing=132
+=== RUN   TestBacklogNativeN52557/sift-edge-0
+    regression_test.go:241: actual full output=262656 read=176646 files=25 missing blocks=0
+    regression_test.go:241: actual point output=4 read=10668 files=1 missing blocks=0
+    regression_test.go:244: actual codec=blosc queries=10 selected read=533982 files=70 virtual missing=0
+=== RUN   TestBacklogNativeN52557/sift-edge-1
+    regression_test.go:241: actual full output=262656 read=176636 files=25 missing blocks=0
+    regression_test.go:241: actual point output=4 read=10664 files=1 missing blocks=0
+    regression_test.go:244: actual codec=blosc queries=10 selected read=533950 files=70 virtual missing=0
+--- PASS: TestBacklogNativeN52557 (1.34s)
+    --- PASS: TestBacklogNativeN52557/raw-0 (0.02s)
+    --- PASS: TestBacklogNativeN52557/raw-1 (0.02s)
+    --- PASS: TestBacklogNativeN52557/gzip-0 (0.02s)
+    --- PASS: TestBacklogNativeN52557/gzip-1 (0.03s)
+    --- PASS: TestBacklogNativeN52557/zlib-0 (0.03s)
+    --- PASS: TestBacklogNativeN52557/zlib-1 (0.03s)
+    --- PASS: TestBacklogNativeN52557/bzip2-0 (0.21s)
+    --- PASS: TestBacklogNativeN52557/bzip2-1 (0.76s)
+    --- PASS: TestBacklogNativeN52557/xz-0 (0.01s)
+    --- PASS: TestBacklogNativeN52557/xz-1 (0.01s)
+    --- PASS: TestBacklogNativeN52557/zstd-0 (0.03s)
+    --- PASS: TestBacklogNativeN52557/zstd-1 (0.06s)
+    --- PASS: TestBacklogNativeN52557/blosc-0 (0.02s)
+    --- PASS: TestBacklogNativeN52557/blosc-1 (0.02s)
+    --- PASS: TestBacklogNativeN52557/sparse-zstd-0 (0.01s)
+    --- PASS: TestBacklogNativeN52557/sparse-zstd-1 (0.01s)
+    --- PASS: TestBacklogNativeN52557/sift-edge-0 (0.03s)
+    --- PASS: TestBacklogNativeN52557/sift-edge-1 (0.02s)
+PASS

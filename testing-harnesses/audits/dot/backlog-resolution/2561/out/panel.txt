@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeXZDelta2561
+    regression_test.go:326: actual go-crc32 blocks=16 bytes=1048576
+    regression_test.go:326: actual go-sha256 blocks=8 bytes=1048576
+    regression_test.go:326: actual sift-crc64 blocks=11 bytes=1048576
+    regression_test.go:326: actual go-none blocks=1 bytes=131072
+    regression_test.go:326: actual weather-delta2 blocks=11 bytes=339200
+    regression_test.go:326: actual sift-delta4 blocks=8 bytes=524288
+    regression_test.go:326: actual source-delta256 blocks=1 bytes=524288
+    regression_test.go:326: actual source-default blocks=1 bytes=65536
+    regression_test.go:326: actual concat blocks=21 bytes=1453312
+    regression_test.go:326: actual concat-reorder blocks=21 bytes=1453312
+    regression_test.go:329: actual checked XZ streams=130 blocks=219 decoded=8167136 unsupported filter controls=1
+--- PASS: TestBacklogNativeXZDelta2561 (0.20s)
+PASS

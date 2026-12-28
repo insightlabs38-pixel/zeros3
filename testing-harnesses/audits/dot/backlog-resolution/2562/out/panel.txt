@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeJavaLZ42562
+    regression_test.go:269: actual Java writer streams=245 decoded=2635712
+=== RUN   TestBacklogNativeJavaLZ42562/java-lz4-1024-0
+    regression_test.go:306: actual Java N5 queries=10 requested bytes=440892 block files=140
+=== RUN   TestBacklogNativeJavaLZ42562/java-lz4-65536-0
+    regression_test.go:306: actual Java N5 queries=10 requested bytes=414085 block files=140
+=== RUN   TestBacklogNativeJavaLZ42562/java-lz4-1024-1
+    regression_test.go:306: actual Java N5 queries=10 requested bytes=440872 block files=140
+=== RUN   TestBacklogNativeJavaLZ42562/java-lz4-65536-1
+    regression_test.go:306: actual Java N5 queries=10 requested bytes=414037 block files=140
+--- PASS: TestBacklogNativeJavaLZ42562 (0.09s)
+    --- PASS: TestBacklogNativeJavaLZ42562/java-lz4-1024-0 (0.01s)
+    --- PASS: TestBacklogNativeJavaLZ42562/java-lz4-65536-0 (0.01s)
+    --- PASS: TestBacklogNativeJavaLZ42562/java-lz4-1024-1 (0.02s)
+    --- PASS: TestBacklogNativeJavaLZ42562/java-lz4-65536-1 (0.02s)
+PASS

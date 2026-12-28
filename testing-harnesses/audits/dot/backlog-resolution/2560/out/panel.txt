@@ -1,0 +1,81 @@
+=== RUN   TestBacklogNativeN5Tree2560
+=== RUN   TestBacklogNativeN5Tree2560/blosc
+    regression_test.go:308: stage=0 full selected=172250 native logical source=157846
+    regression_test.go:308: stage=0 point selected=2 native logical source=3841
+    regression_test.go:323: actual stage=0 gen=2 codec=blosc queries=10 blocks=140 holes=0 selected bytes=377077
+    regression_test.go:308: stage=1 full selected=172250 native logical source=157846
+    regression_test.go:308: stage=1 point selected=2 native logical source=3841
+    regression_test.go:323: actual stage=1 gen=3 codec=blosc queries=10 blocks=140 holes=0 selected bytes=377077
+=== RUN   TestBacklogNativeN5Tree2560/bzip2
+    regression_test.go:308: stage=0 full selected=172250 native logical source=107254
+    regression_test.go:308: stage=0 point selected=2 native logical source=2903
+    regression_test.go:323: actual stage=0 gen=2 codec=bzip2 queries=10 blocks=140 holes=0 selected bytes=257059
+    regression_test.go:308: stage=1 full selected=172250 native logical source=107252
+    regression_test.go:308: stage=1 point selected=2 native logical source=2915
+    regression_test.go:323: actual stage=1 gen=3 codec=bzip2 queries=10 blocks=140 holes=0 selected bytes=257067
+=== RUN   TestBacklogNativeN5Tree2560/gzip
+    regression_test.go:308: stage=0 full selected=172250 native logical source=136524
+    regression_test.go:308: stage=0 point selected=2 native logical source=3697
+    regression_test.go:323: actual stage=0 gen=2 codec=gzip queries=10 blocks=140 holes=0 selected bytes=327282
+    regression_test.go:308: stage=1 full selected=172250 native logical source=136507
+    regression_test.go:308: stage=1 point selected=2 native logical source=3698
+    regression_test.go:323: actual stage=1 gen=3 codec=gzip queries=10 blocks=140 holes=0 selected bytes=327249
+=== RUN   TestBacklogNativeN5Tree2560/gzip-trimmed
+    regression_test.go:308: stage=0 full selected=172250 native logical source=136479
+    regression_test.go:308: stage=0 point selected=2 native logical source=150
+    regression_test.go:323: actual stage=0 gen=2 codec=gzip queries=3 blocks=62 holes=0 selected bytes=136779
+=== RUN   TestBacklogNativeN5Tree2560/raw
+    regression_test.go:308: stage=0 full selected=172250 native logical source=266160
+    regression_test.go:308: stage=0 point selected=2 native logical source=4436
+    regression_test.go:323: actual stage=0 gen=2 codec=raw queries=10 blocks=140 holes=0 selected bytes=621040
+    regression_test.go:308: stage=1 full selected=172250 native logical source=266160
+    regression_test.go:308: stage=1 point selected=2 native logical source=4436
+    regression_test.go:323: actual stage=1 gen=3 codec=raw queries=10 blocks=140 holes=0 selected bytes=621040
+=== RUN   TestBacklogNativeN5Tree2560/raw-trimmed
+    regression_test.go:308: stage=0 full selected=172250 native logical source=261880
+    regression_test.go:308: stage=0 point selected=2 native logical source=156
+    regression_test.go:323: actual stage=0 gen=2 codec=raw queries=3 blocks=62 holes=0 selected bytes=262192
+=== RUN   TestBacklogNativeN5Tree2560/sift-edge
+    regression_test.go:308: stage=0 full selected=262656 native logical source=176646
+    regression_test.go:308: stage=0 point selected=4 native logical source=10668
+    regression_test.go:323: actual stage=0 gen=2 codec=blosc queries=10 blocks=70 holes=0 selected bytes=533982
+    regression_test.go:308: stage=1 full selected=262656 native logical source=176636
+    regression_test.go:308: stage=1 point selected=4 native logical source=10664
+    regression_test.go:323: actual stage=1 gen=3 codec=blosc queries=10 blocks=70 holes=0 selected bytes=533950
+=== RUN   TestBacklogNativeN5Tree2560/sparse-zstd
+    regression_test.go:308: stage=0 full selected=172250 native logical source=640
+    regression_test.go:308: stage=0 point selected=2 native logical source=0
+    regression_test.go:323: actual stage=0 gen=2 codec=zstd queries=10 blocks=5 holes=135 selected bytes=1321
+    regression_test.go:308: stage=1 full selected=172250 native logical source=671
+    regression_test.go:308: stage=1 point selected=2 native logical source=40
+    regression_test.go:323: actual stage=1 gen=3 codec=zstd queries=10 blocks=8 holes=132 selected bytes=1423
+=== RUN   TestBacklogNativeN5Tree2560/xz
+    regression_test.go:325: exact native XZ files recovered, semantic XZ read held
+    regression_test.go:325: exact native XZ files recovered, semantic XZ read held
+=== RUN   TestBacklogNativeN5Tree2560/zlib
+    regression_test.go:308: stage=0 full selected=172250 native logical source=135804
+    regression_test.go:308: stage=0 point selected=2 native logical source=3685
+    regression_test.go:323: actual stage=0 gen=2 codec=gzip queries=10 blocks=140 holes=0 selected bytes=325602
+    regression_test.go:308: stage=1 full selected=172250 native logical source=135787
+    regression_test.go:308: stage=1 point selected=2 native logical source=3686
+    regression_test.go:323: actual stage=1 gen=3 codec=gzip queries=10 blocks=140 holes=0 selected bytes=325569
+=== RUN   TestBacklogNativeN5Tree2560/zstd
+    regression_test.go:308: stage=0 full selected=172250 native logical source=137380
+    regression_test.go:308: stage=0 point selected=2 native logical source=3716
+    regression_test.go:323: actual stage=0 gen=2 codec=zstd queries=10 blocks=140 holes=0 selected bytes=329451
+    regression_test.go:308: stage=1 full selected=172250 native logical source=137371
+    regression_test.go:308: stage=1 point selected=2 native logical source=3717
+    regression_test.go:323: actual stage=1 gen=3 codec=zstd queries=10 blocks=140 holes=0 selected bytes=329434
+--- PASS: TestBacklogNativeN5Tree2560 (1.38s)
+    --- PASS: TestBacklogNativeN5Tree2560/blosc (0.51s)
+    --- PASS: TestBacklogNativeN5Tree2560/bzip2 (0.27s)
+    --- PASS: TestBacklogNativeN5Tree2560/gzip (0.08s)
+    --- PASS: TestBacklogNativeN5Tree2560/gzip-trimmed (0.04s)
+    --- PASS: TestBacklogNativeN5Tree2560/raw (0.08s)
+    --- PASS: TestBacklogNativeN5Tree2560/raw-trimmed (0.04s)
+    --- PASS: TestBacklogNativeN5Tree2560/sift-edge (0.08s)
+    --- PASS: TestBacklogNativeN5Tree2560/sparse-zstd (0.05s)
+    --- PASS: TestBacklogNativeN5Tree2560/xz (0.04s)
+    --- PASS: TestBacklogNativeN5Tree2560/zlib (0.10s)
+    --- PASS: TestBacklogNativeN5Tree2560/zstd (0.09s)
+PASS

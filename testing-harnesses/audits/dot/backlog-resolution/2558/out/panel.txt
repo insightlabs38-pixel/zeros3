@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeXZ2558
+    regression_test.go:212: actual go-crc32 blocks=16 bytes=1048576
+    regression_test.go:212: actual go-sha256 blocks=8 bytes=1048576
+    regression_test.go:212: actual sift-crc64 blocks=11 bytes=1048576
+    regression_test.go:212: actual go-none blocks=1 bytes=131072
+    regression_test.go:215: actual checked XZ streams=124 blocks=156 decoded=3807200 unsupported filter controls=1
+--- PASS: TestBacklogNativeXZ2558 (0.25s)
+PASS
