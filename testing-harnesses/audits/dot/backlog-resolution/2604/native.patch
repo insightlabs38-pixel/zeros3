@@ -1,0 +1,334 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110061,10 +110061,14 @@
+ 
+ func runJournal(args []string) {
+ 	if len(args) == 0 {
+-		fmt.Fprintln(os.Stderr, "zeros3: journal: want inspect, cursor, seal, unseal or salvage")
++		fmt.Fprintln(os.Stderr, "zeros3: journal: want inspect, cursor, decided-roots, read-decided, seal, unseal or salvage")
+ 		os.Exit(2)
+ 	}
+ 	switch args[0] {
++	case "decided-roots":
++		runJournalDecided(args[1:], false)
++	case "read-decided":
++		runJournalDecided(args[1:], true)
+ 	case "cursor":
+ 		runJournalCursor(args[1:])
+ 	case "inspect":
+@@ -299552,6 +299556,315 @@
+ 	}
+ }
+ 
++// DecidedRootInfo describes the root of an actual transaction decision still
++// represented by an intent. An uninstalled root is read from the verified
++// intent bytes, never a speculative prepared transaction.
++type DecidedRootInfo struct {
++	Kind       string `json:"kind"`
++	ID         string `json:"id"`
++	Generation uint64 `json:"generation"`
++	Commitment string `json:"commitment"`
++	Installed  bool   `json:"installed"`
++}
++type DecidedRootReport struct {
++	Store               string            `json:"store_id"`
++	JournalSeq          uint64            `json:"journal_sequence"`
++	SourceCut           string            `json:"source_cut"`
++	PendingTransactions int               `json:"pending_transactions"`
++	UndecidedIntents    int               `json:"undecided_intents"`
++	DecidedIntents      int               `json:"decided_intents"`
++	GoneRoots           int               `json:"gone_roots"`
++	Roots               []DecidedRootInfo `json:"roots"`
++}
++type decidedRootKey struct {
++	kind *rootKind
++	id   string
++	gen  uint64
++}
++
++// DecidedRootView is an explicit offline read-only diagnostic. It owns the
++// existing source writer lease until Close, never installs roots or repairs
++// the journal, and does not change the normal shared-open degradation policy.
++type DecidedRootView struct {
++	mu     sync.Mutex
++	store  *Store
++	lease  *storeLock
++	roots  map[decidedRootKey]*bundleRoot
++	report DecidedRootReport
++	closed bool
++}
++
++func OpenDecidedRootView(dir string) (*DecidedRootView, error) {
++	f, e := os.Open(filepath.Join(dir, writerLockDir))
++	if e != nil {
++		return nil, e
++	}
++	for {
++		e = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
++		if e != syscall.EINTR {
++			break
++		}
++	}
++	if e != nil {
++		f.Close()
++		return nil, fmt.Errorf("decided root view requires an offline writer lease: %w", e)
++	}
++	lease := &storeLock{f: f}
++	good := false
++	defer func() {
++		if !good {
++			lease.release()
++		}
++	}()
++	s, e := OpenStoreSharedPrefix(dir)
++	if e != nil {
++		return nil, e
++	}
++	defer func() {
++		if !good {
++			s.Close()
++		}
++	}()
++	if s.txnPending != 0 || s.vols.txns.pending < 0 || s.journal == nil || s.journal.tail != nil && !s.journal.tailProven {
++		return nil, fmt.Errorf("%w: decided-root projection cannot prove other pending or damaged publication state", errStoreDegraded)
++	}
++	_, seq := s.journalEnd()
++	v := &DecidedRootView{store: s, lease: lease, roots: map[decidedRootKey]*bundleRoot{}, report: DecidedRootReport{Store: s.formatSnapshot().StoreID, JournalSeq: seq, SourceCut: "exclusive-writer-lease", PendingTransactions: s.vols.txns.pending, Roots: []DecidedRootInfo{}}}
++	names, e := s.rootIntents()
++	if e != nil {
++		return nil, e
++	}
++	observedPending := 0
++	const maxIntent = rootTxnMax*(volRootMaxSize+10) + 64
++	for _, name := range names {
++		fi, e := os.Lstat(name)
++		if e != nil {
++			return nil, e
++		}
++		if !fi.Mode().IsRegular() || fi.Size() < 1 || fi.Size() > maxIntent {
++			return nil, fmt.Errorf("decided root intent extent")
++		}
++		f, e := os.Open(name)
++		if e != nil {
++			return nil, e
++		}
++		b, e := io.ReadAll(io.LimitReader(f, maxIntent+1))
++		ce := f.Close()
++		if e != nil || ce != nil {
++			return nil, errors.Join(e, ce)
++		}
++		if int64(len(b)) != fi.Size() {
++			return nil, fmt.Errorf("decided root intent length changed")
++		}
++		from, roots, e := parseRootIntent(b)
++		if e != nil {
++			return nil, e
++		}
++		decided, e := s.decidedRoots(from, roots)
++		if e != nil {
++			return nil, e
++		}
++		if !decided {
++			v.report.UndecidedIntents++
++			continue
++		}
++		v.report.DecidedIntents++
++		pending := false
++		for _, r := range roots {
++			installed, gone, e := s.rootInPlace(r)
++			if e != nil {
++				return nil, e
++			}
++			if gone {
++				v.report.GoneRoots++
++				continue
++			}
++			if !installed {
++				pending = true
++			}
++			k := decidedRootKey{r.kind, r.id, r.gen}
++			if old := v.roots[k]; old != nil {
++				if old.commit != r.commit {
++					return nil, fmt.Errorf("conflicting decided root commitment")
++				}
++				continue
++			}
++			v.roots[k] = r
++			v.report.Roots = append(v.report.Roots, DecidedRootInfo{r.kind.name(), r.id, r.gen, hex.EncodeToString(r.commit[:]), installed})
++		}
++		if pending {
++			observedPending++
++		}
++	}
++	if observedPending != s.vols.txns.pending {
++		return nil, fmt.Errorf("decided-root inventory disagrees with read-only transaction state")
++	}
++	slices.SortFunc(v.report.Roots, func(a, b DecidedRootInfo) int {
++		return cmp.Or(strings.Compare(a.Kind, b.Kind), strings.Compare(a.ID, b.ID), cmp.Compare(a.Generation, b.Generation))
++	})
++	good = true
++	return v, nil
++}
++func (v *DecidedRootView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	e := v.store.Close()
++	v.lease.release()
++	return e
++}
++func (v *DecidedRootView) Report() DecidedRootReport {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	r := v.report
++	r.Roots = slices.Clone(r.Roots)
++	return r
++}
++func (v *DecidedRootView) root(k *rootKind, id string, gen uint64) (*bundleRoot, error) {
++	if v.closed {
++		return nil, errors.New("decided root view is closed")
++	}
++	if gen != 0 {
++		if r := v.roots[decidedRootKey{k, id, gen}]; r != nil {
++			return r, nil
++		}
++	} else {
++		var best *bundleRoot
++		for key, r := range v.roots {
++			if key.kind == k && key.id == id && (best == nil || r.gen > best.gen) {
++				best = r
++			}
++		}
++		if best != nil {
++			return best, nil
++		}
++	}
++	return nil, fmt.Errorf("no matching root in a durable outstanding decision")
++}
++func copyDecidedRange(ctx context.Context, reader io.ReaderAt, size, off, length int64, dst io.Writer) (int64, error) {
++	if ctx == nil || dst == nil || off < 0 || off > size || length < -1 || length > size-off {
++		return 0, fmt.Errorf("decided root read range")
++	}
++	if length == -1 {
++		length = size - off
++	}
++	if e := ctx.Err(); e != nil {
++		return 0, e
++	}
++	b := make([]byte, min(length, 1<<20))
++	var done int64
++	for done < length {
++		if e := ctx.Err(); e != nil {
++			return done, e
++		}
++		p := b[:min(int64(len(b)), length-done)]
++		n, e := reader.ReadAt(p, off+done)
++		if e != nil || n != len(p) {
++			return done, fmt.Errorf("decided root source read %d/%d: %v", n, len(p), e)
++		}
++		n, e = dst.Write(p)
++		if n < 0 || n > len(p) {
++			return done, io.ErrShortWrite
++		}
++		done += int64(n)
++		if e != nil {
++			return done, e
++		}
++		if n != len(p) {
++			return done, io.ErrShortWrite
++		}
++	}
++	return done, nil
++}
++func (v *DecidedRootView) ReadTree(ctx context.Context, id string, gen uint64, path string, off, length int64, dst io.Writer) (int64, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	r, e := v.root(fileTreeKind, id, gen)
++	if e != nil {
++		return 0, e
++	}
++	s := v.store
++	s.vols.mu.Lock()
++	if s.vols.readers == nil {
++		s.vols.readers = map[string]int{}
++	}
++	s.vols.readers[volKey(r.id, r.gen)]++
++	s.vols.mu.Unlock()
++	rd := &FileTreeReader{root: r.tree}
++	rd.st = ftState{s: s}
++	defer rd.Close()
++	if rd.st.view, e = s.ftOpenView(r.tree); e != nil {
++		return 0, e
++	}
++	f, e := rd.Open(path)
++	if e != nil {
++		return 0, e
++	}
++	return copyDecidedRange(ctx, f, f.Info.Size, off, length, dst)
++}
++func (v *DecidedRootView) ReadVolume(ctx context.Context, id string, gen uint64, off, length int64, dst io.Writer) (int64, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	r, e := v.root(volumeKind, id, gen)
++	if e != nil {
++		return 0, e
++	}
++	s := v.store
++	s.vols.mu.Lock()
++	if s.vols.readers == nil {
++		s.vols.readers = map[string]int{}
++	}
++	s.vols.readers[r.vol.key()]++
++	s.vols.mu.Unlock()
++	rd := &VolumeReader{s: s, root: r.vol}
++	defer rd.Close()
++	if rd.view, e = s.volOpenView(r.vol); e != nil {
++		return 0, e
++	}
++	return copyDecidedRange(ctx, rd, r.vol.Size, off, length, dst)
++}
++func runJournalDecided(args []string, read bool) {
++	f := flag.NewFlagSet("journal decided-roots", flag.ExitOnError)
++	dir := f.String("store", "./zeros3-data", "path to the existing offline store")
++	tree := f.String("tree", "", "tree in a durable outstanding decision")
++	vol := f.String("volume", "", "volume in a durable outstanding decision")
++	gen := f.Uint64("gen", 0, "generation (0: newest in an outstanding decision)")
++	path := f.String("path", "", "ordinary tree file path")
++	off := f.Int64("offset", 0, "read offset")
++	length := f.Int64("length", -1, "read length (-1: to the end)")
++	f.Parse(args)
++	if len(f.Args()) != 0 || !read && (*tree != "" || *vol != "" || *path != "" || *gen != 0 || *off != 0 || *length != -1) || read && ((*tree == "") == (*vol == "") || *tree != "" && *path == "" || *vol != "" && *path != "") {
++		f.Usage()
++		os.Exit(2)
++	}
++	v, e := OpenDecidedRootView(*dir)
++	if e != nil {
++		log.Fatalf("zeros3: journal decided roots: %v", e)
++	}
++	defer v.Close()
++	if !read {
++		b, e := json.MarshalIndent(v.Report(), "", "  ")
++		if e != nil {
++			log.Fatal(e)
++		}
++		fmt.Println(string(b))
++		return
++	}
++	if *tree != "" {
++		_, e = v.ReadTree(context.Background(), *tree, *gen, *path, *off, *length, os.Stdout)
++	} else {
++		_, e = v.ReadVolume(context.Background(), *vol, *gen, *off, *length, os.Stdout)
++	}
++	if e != nil {
++		v.Close()
++		log.Fatalf("zeros3: journal decided read: %v", e)
++	}
++}
++
++
+ // =============================================================================
+ // 16zx2. Views: read sessions over one cut of many roots (`zeros3 view`, DF205)
+ //

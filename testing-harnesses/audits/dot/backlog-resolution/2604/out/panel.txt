@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeDecidedRootView2604
+=== RUN   TestBacklogNativeDecidedRootView2604/root-txn-staged
+    regression_test.go:318: actual owned cut=root-txn-staged read-only pending=0 exact decided roots=0 actual object/tree/volume agreement and source files unchanged=15
+=== RUN   TestBacklogNativeDecidedRootView2604/root-txn-decided
+2026/12/27 21:51:15 zeros3: completed a transaction: 2 of its 2 generations were not in place
+    regression_test.go:318: actual owned cut=root-txn-decided read-only pending=1 exact decided roots=2 actual object/tree/volume agreement and source files unchanged=15
+=== RUN   TestBacklogNativeDecidedRootView2604/root-txn-installed
+    regression_test.go:318: actual owned cut=root-txn-installed read-only pending=0 exact decided roots=2 actual object/tree/volume agreement and source files unchanged=15
+=== RUN   TestBacklogNativeDecidedRootView2604/root-txn-synced
+    regression_test.go:318: actual owned cut=root-txn-synced read-only pending=0 exact decided roots=2 actual object/tree/volume agreement and source files unchanged=15
+--- PASS: TestBacklogNativeDecidedRootView2604 (0.52s)
+    --- PASS: TestBacklogNativeDecidedRootView2604/root-txn-staged (0.04s)
+    --- PASS: TestBacklogNativeDecidedRootView2604/root-txn-decided (0.35s)
+    --- PASS: TestBacklogNativeDecidedRootView2604/root-txn-installed (0.04s)
+    --- PASS: TestBacklogNativeDecidedRootView2604/root-txn-synced (0.04s)
+PASS
