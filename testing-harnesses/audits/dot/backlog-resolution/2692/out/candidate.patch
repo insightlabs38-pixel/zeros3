@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12473,6 +12473,7 @@
+ type packWindows struct {
+ 	mu   sync.Mutex
+ 	tr   *packTrace
++	fds  *packFDCache // foreground only; each miss borrows for exactly its read
+ 	wins []packWin
+ 	// Reads and Bytes count window reads and the bytes they fetched; Hits counts records served without one.
+ 	Reads, Bytes, Hits int64
+@@ -12502,11 +12503,22 @@
+ 	w.mu.Unlock()
+ 	start := off &^ (packWindowBytes - 1)
+ 	end := max(start+packWindowBytes, off+n)
+-	f, err := openPack(path)
+-	if err != nil {
+-		return nil, err
++	var f *packFile
++	if w.fds != nil {
++		d, err := w.fds.get(path)
++		if err != nil {
++			return nil, err
++		}
++		defer w.fds.put(d)
++		f = d.f
++	} else {
++		var err error
++		f, err = openPack(path)
++		if err != nil {
++			return nil, err
++		}
++		defer f.Close()
+ 	}
+-	defer f.Close()
+ 	buf := make([]byte, end-start)
+ 	k, err := f.ReadAt(buf, start)
+ 	if int64(k) < off+n-start {
+@@ -144265,6 +144277,9 @@
+ 	ctx.pcScan = s.xdprogs.continues(sha, rng.start, rng.end+1)
+ 	if ctx.sparse = rng.end-rng.start+1 <= authSpanReadMax; ctx.sparse && authPackWindows {
+ 		ctx.win = &packWindows{tr: s.packTrace}
++		if !bg {
++			ctx.win.fds = &s.fds
++		}
+ 	}
+ 	ctx.serve(sha)
+ 	ctx.planOpen(rec, whole)
+@@ -159262,7 +159277,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "ced5af24ced35f2fecbba3a56b8355c189a45a79fe1720a17f4cb5d4263fc4e6"
+ 
+ // END rgProducerSource
+ 

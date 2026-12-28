@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativePackWindowFD2692
+    regression_test.go:115: actual native windows arm=0 rep=0 reads=280 bytes=36320108 hits=488 fd-cache opens=0 wall=765.402624ms alloc=96275696
+    regression_test.go:115: actual native windows arm=1 rep=0 reads=280 bytes=36320108 hits=488 fd-cache opens=2 wall=454.506319ms alloc=96158256
+    regression_test.go:115: actual native windows arm=1 rep=1 reads=280 bytes=36320108 hits=488 fd-cache opens=2 wall=368.421587ms alloc=96157984
+    regression_test.go:115: actual native windows arm=0 rep=1 reads=280 bytes=36320108 hits=488 fd-cache opens=0 wall=360.789149ms alloc=96275696
+    regression_test.go:115: actual native windows arm=0 rep=2 reads=280 bytes=36320108 hits=488 fd-cache opens=0 wall=365.630885ms alloc=96275712
+    regression_test.go:115: actual native windows arm=1 rep=2 reads=280 bytes=36320108 hits=488 fd-cache opens=2 wall=366.415144ms alloc=96157952
+    regression_test.go:115: actual native windows arm=1 rep=3 reads=280 bytes=36320108 hits=488 fd-cache opens=2 wall=765.32376ms alloc=96157936
+    regression_test.go:115: actual native windows arm=0 rep=3 reads=280 bytes=36320108 hits=488 fd-cache opens=0 wall=394.232144ms alloc=96275696
+    regression_test.go:115: actual native windows arm=0 rep=4 reads=280 bytes=36320108 hits=488 fd-cache opens=0 wall=382.95542ms alloc=96275680
+    regression_test.go:115: actual native windows arm=1 rep=4 reads=280 bytes=36320108 hits=488 fd-cache opens=2 wall=413.806651ms alloc=96157936
+--- PASS: TestBacklogNativePackWindowFD2692 (7.03s)
+PASS

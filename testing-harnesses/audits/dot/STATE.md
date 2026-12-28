@@ -5636,3 +5636,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 05:41 UTC: b03ba7f1 verified26 paths count595; Activity05:40. 2687 exact single5785e4a0 mixed0, #596 accepted pending readback. 2685 large graph holdout0 (strong actual prune cases, mixed retained), native adaptive candidate2693 queued. 2686 unrelated gen ref0 evicts55/7.294MB,2694 direct top stable provenance ref queued. 2689 compiling,2690/92 pending. No cumulative.
 
 2026-12-28 05:44 UTC: d761c79b verified30 paths count596, user05:42 and Activity updated. 2689 exact LIST ref0 positive larger page, candidate2695 queued. 2690 actual ordinary put projection exact, versioned delete test fixed one-frame assumption invalid1 corrected2696 queued. 2692 native build,2693/94 waiting. No cumulative.
+
+2026-12-28 05:49 UTC: 5a6539fa verified23 paths count596. 2692 all0 finala7841d46 held pending exact signed holdout2698/99 (direct syscall280→2 but wall mixed),2693 adaptive graph native compiling,2694–2700 queued. 2697 actual locator COW reference + primary research and2700 raw digest ref prepared. Reclaimed147.90MB old reproducible cache receipt. No cumulative.
