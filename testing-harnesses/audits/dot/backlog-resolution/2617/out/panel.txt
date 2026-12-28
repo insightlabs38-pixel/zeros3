@@ -1,0 +1,9 @@
+=== RUN   TestBacklogAuthorityGeneration2617
+=== RUN   TestBacklogAuthorityGeneration2617/grouped=false
+    regression_test.go:142: actual cross-process grouped=false owner generation=1/2/3 shared generation=0/0/0 visibility absent/present/absent exact
+=== RUN   TestBacklogAuthorityGeneration2617/grouped=true
+    regression_test.go:142: actual cross-process grouped=true owner generation=1/2/3 shared generation=0/0/0 visibility absent/present/absent exact
+--- PASS: TestBacklogAuthorityGeneration2617 (0.10s)
+    --- PASS: TestBacklogAuthorityGeneration2617/grouped=false (0.04s)
+    --- PASS: TestBacklogAuthorityGeneration2617/grouped=true (0.04s)
+PASS
