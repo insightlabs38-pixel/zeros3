@@ -5592,3 +5592,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:23 UTC: 465729db verified36 paths, count587. Native2647 all0 finalf46bdd6b held for index-bounded folded-run successor2649 queued; 2648 report candidate building,2650 CRC efficient generic ref/2651 index lifetime queued. Research docs and receipts lossless packed5 exact generated candidate copies39.52MB, old reproducible archive cache443.42MB. No cumulative.
 
 2026-12-28 04:27 UTC: b5fd2175 verified35 paths, count587. Native2648 all0 final5d3b1419 #588 pending publication. 2649 building,2650/51/52/53 queued; source reconciliation2654 and exact checkpoint queue script. No cumulative.
+
+2026-12-28 04:32 UTC: 9445a99e verified28 paths #588; user/Activity04:30. Native2649 all0 final4b2bcc47 #589 pending publication. 2650 generic CRC reference building, 2651–53 and2655 queued. No cumulative.

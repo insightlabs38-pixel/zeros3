@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeSealedMerge2649
+=== RUN   TestBacklogNativeSealedMerge2649/32
+    regression_test.go:185: actual native merged segments 32→1 copied=71864 old=75960 new=72984 exact older reader and cleanup
+    regression_test.go:213: actual cut seal-segment-staged descriptor segments initially=32; retry exact
+    regression_test.go:213: actual cut seal-before-descriptor descriptor segments initially=32; retry exact
+    regression_test.go:213: actual cut seal-descriptor-published descriptor segments initially=1; retry exact
+=== RUN   TestBacklogNativeSealedMerge2649/128
+    regression_test.go:185: actual native merged segments 128→1 copied=317207 old=333591 new=321399 exact older reader and cleanup
+=== RUN   TestBacklogNativeSealedMerge2649/folded
+    regression_test.go:299: actual folded run identity preserved count=1 ordinary merged groups=1 segments=10→2
+--- PASS: TestBacklogNativeSealedMerge2649 (6.93s)
+    --- PASS: TestBacklogNativeSealedMerge2649/32 (1.78s)
+    --- PASS: TestBacklogNativeSealedMerge2649/128 (4.07s)
+    --- PASS: TestBacklogNativeSealedMerge2649/folded (1.04s)
+PASS
