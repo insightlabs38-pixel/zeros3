@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeGeoParquetFooter3121
+    regression_test.go:70: actual geography CRS="" algorithm=0 present=false no stats
+    regression_test.go:96: actual native Parquet GEOMETRY rowgroup stats=64, legacy/geography fallback exact
+    regression_test.go:97: actual 8 geospatial dimensions and empty/null groups, exact optional masks and types
+--- PASS: TestBacklogNativeGeoParquetFooter3121 (0.00s)
+PASS

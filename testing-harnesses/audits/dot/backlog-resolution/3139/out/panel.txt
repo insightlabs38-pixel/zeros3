@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeFileReferenceEconomics3139
+    regression_test.go:110: actual FILE-model mode=inline retained-source=false basepack=0 basewhole=20480 finalpack=8568832 finalwhole=8597504 marginalpack=8568832 marginalwhole=8577024
+    regression_test.go:110: actual FILE-model mode=inline retained-source=true basepack=5083136 basewhole=5111808 finalpack=12935168 finalwhole=12963840 marginalpack=7852032 marginalwhole=7852032
+    regression_test.go:110: actual FILE-model mode=locator retained-source=false basepack=0 basewhole=20480 finalpack=20480 finalwhole=49152 marginalpack=20480 marginalwhole=28672
+    regression_test.go:110: actual FILE-model mode=locator retained-source=true basepack=5083136 basewhole=5111808 finalpack=5103616 finalwhole=5132288 marginalpack=20480 marginalwhole=20480
+    regression_test.go:110: actual FILE-model mode=hybrid retained-source=false basepack=0 basewhole=20480 finalpack=61440 finalwhole=90112 marginalpack=61440 marginalwhole=69632
+    regression_test.go:110: actual FILE-model mode=hybrid retained-source=true basepack=5083136 basewhole=5111808 finalpack=5144576 finalwhole=5173248 marginalpack=61440 marginalwhole=61440
+--- PASS: TestBacklogNativeFileReferenceEconomics3139 (3.88s)
+PASS
