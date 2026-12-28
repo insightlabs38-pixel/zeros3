@@ -1,0 +1,74 @@
+// B2NDReadTo writes C-order numerical elements without buffering the whole
+// selection. Only an existing bounded array chunk and a small output stripe
+// are needed at once. An io.Writer error or cancellation stops immediately;
+// callers wanting atomic files may use the CLI's sibling staging file.
+func (s *Store) B2NDReadTo(ctx context.Context, tree string, gen uint64, at, region string, npy bool, dst io.Writer) (B2NDReadStats,error) {
+ if ctx==nil||dst==nil{return B2NDReadStats{},arrayErr("B2ND output requires a context and writer")}
+ if err:=ctx.Err();err!=nil{return B2NDReadStats{},err}
+ rd,v,info,stats,err:=s.b2NDOpen(tree,gen,at);if err!=nil{return B2NDReadStats{},err};defer rd.Close()
+ sel,err:=parseArraySel(region,info.Shape,true);if err!=nil{return B2NDReadStats{},err}
+ st:=B2NDReadStats{Info:info,Shape:sel.count,Region:region}
+ total:=int64(v.ts);empty:=false
+ for i,n:=range sel.count {
+  if n<0||sel.start[i]<0||sel.start[i]>info.Shape[i]||sel.step[i]<1||n>0&&(sel.start[i]>=info.Shape[i]||n-1>(info.Shape[i]-1-sel.start[i])/sel.step[i]){return st,arrayErr("B2ND selection geometry")}
+  if n==0{empty=true}
+ }
+ if !empty{for _,n:=range sel.count{if n>math.MaxInt64/total{return st,arrayErr("B2ND output length overflows")};total*=n}}else{total=0}
+ write:=func(b []byte)error{
+  if err:=ctx.Err();err!=nil{return err}
+  n,err:=dst.Write(b);if err==nil&&n!=len(b){err=io.ErrShortWrite};return err
+ }
+ dt:=arrayDType{size:v.ts,kind:v.dtype[1]}
+ if npy{if err=write(arrayNpyHeader(dt,sel.count));err!=nil{return st,err}}
+ const budget=4<<20 // output working bytes, not a logical selection limit
+ if total!=0{
+  box:=arraySel{start:slices.Clone(sel.start),step:slices.Clone(sel.step),count:slices.Clone(sel.count)}
+  var partition func(int)error
+  partition=func(axis int)error{
+   if err:=ctx.Err();err!=nil{return err}
+   n:=int64(v.ts)
+   for _,c:=range box.count{if c>budget/n{n=budget+1;break};n*=c}
+   if n<=budget{
+    b,err:=v.readSelection(ctx,box);if err!=nil{return err}
+    if v.dtype[0]=='>'{arraySwap(b,dt.unit())}
+    if err=write(b);err!=nil{return err};st.Bytes+=int64(len(b));return nil
+   }
+   if axis>=len(box.count){return arrayErr("B2ND stripe geometry")}
+   lo,count:=box.start[axis],box.count[axis];trailing:=int64(v.ts)
+   for j:=axis+1;j<len(box.count);j++{if box.count[j]>budget/trailing{trailing=budget+1;break};trailing*=box.count[j]}
+   step:=int64(1);if trailing<=budget{step=max(1,int64(budget)/trailing)}
+   for pos:=int64(0);pos<count;{
+    end:=pos+min(step,count-pos)
+    // A contiguous stripe starts/ends on a source chunk, or block, boundary
+    // where the byte budget allows it. Stepped selections remain C ordered.
+    if box.step[axis]==1&&end<count&&step>1{
+     endAbs:=lo+end;chunk,block:=int64(v.chunk[axis]),int64(v.block[axis])
+     boundary:=endAbs/chunk*chunk
+     if boundary<=lo+pos{boundary+=((endAbs-boundary)/block)*block}
+     if boundary>lo+pos{end=boundary-lo}
+    }
+    box.start[axis]=lo+pos*box.step[axis];box.count[axis]=end-pos
+    if err:=partition(axis+1);err!=nil{return err};pos=end
+   }
+   box.start[axis],box.count[axis]=lo,count;return nil
+  }
+  err=partition(0)
+ }
+ st.SourceBytes,st.SourceCalls=stats.bytes,stats.calls
+ if err==nil&&st.Bytes!=total{err=arrayErr("B2ND streamed output size disagrees")}
+ return st,err
+}
+
+// arrayB2NDWriteFile stages a complete selection beside the requested
+// destination. A failed selection leaves any existing ordinary file intact.
+func(s *Store)arrayB2NDWriteFile(ctx context.Context,tree string,gen uint64,at,region string,npy bool,path string)(B2NDReadStats,error){
+ var st B2NDReadStats
+ mode:=os.FileMode(0644)
+ if info,err:=os.Lstat(path);err==nil{if !info.Mode().IsRegular(){return st,arrayErr("B2ND output is not an ordinary file")};mode=info.Mode().Perm()}else if !os.IsNotExist(err){return st,err}
+ dir:=filepath.Dir(path);f,err:=os.CreateTemp(dir,".b2nd-output-");if err!=nil{return st,err}
+ defer os.Remove(f.Name());defer f.Close()
+ if err=f.Chmod(mode);err!=nil{return st,err}
+ st,err=s.B2NDReadTo(ctx,tree,gen,at,region,npy,f);if err!=nil{return st,err}
+ if err=f.Sync();err!=nil{return st,err};if err=f.Close();err!=nil{return st,err}
+ if err=os.Rename(f.Name(),path);err!=nil{return st,err};return st,syncDir(dir)
+}

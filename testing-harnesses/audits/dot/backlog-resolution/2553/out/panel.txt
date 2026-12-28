@@ -1,0 +1,85 @@
+=== RUN   TestBacklogNativeB2ND2553
+=== RUN   TestBacklogNativeB2ND2553/asarray-nan-contig
+    regression_test.go:146: actual asarray-nan-contig stage=0 selected=144 native bytes=1815 calls=56 metadata=279 dtype=<f4
+=== RUN   TestBacklogNativeB2ND2553/asarray-repeated-contig
+    regression_test.go:146: actual asarray-repeated-contig stage=0 selected=72 native bytes=1239 calls=56 metadata=279 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/big-endian-contig
+    regression_test.go:146: actual big-endian-contig stage=0 selected=60 native bytes=960 calls=41 metadata=292 dtype=>i2
+=== RUN   TestBacklogNativeB2ND2553/bool-contig
+    regression_test.go:146: actual bool-contig stage=0 selected=128 native bytes=1982 calls=124 metadata=286 dtype=|b1
+=== RUN   TestBacklogNativeB2ND2553/complex-be-contig
+    regression_test.go:146: actual complex-be-contig stage=0 selected=1024 native bytes=12794 calls=124 metadata=292 dtype=>c8
+=== RUN   TestBacklogNativeB2ND2553/empty-contig
+    regression_test.go:146: actual empty-contig stage=0 selected=0 native bytes=188 calls=5 metadata=188 dtype=<f4
+=== RUN   TestBacklogNativeB2ND2553/float16-contig
+    regression_test.go:146: actual float16-contig stage=0 selected=256 native bytes=3341 calls=132 metadata=277 dtype=<f2
+=== RUN   TestBacklogNativeB2ND2553/full-nan-contig
+    regression_test.go:146: actual full-nan-contig stage=0 selected=144 native bytes=832 calls=56 metadata=276 dtype=<f4
+=== RUN   TestBacklogNativeB2ND2553/full-repeated-contig
+    regression_test.go:146: actual full-repeated-contig stage=0 selected=72 native bytes=746 calls=56 metadata=276 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/large-header-contig
+    regression_test.go:146: actual large-header-contig stage=0 selected=2 native bytes=815 calls=13 metadata=473 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/large-opaque-contig
+    regression_test.go:146: actual large-opaque-contig stage=0 selected=1 native bytes=604 calls=13 metadata=307 dtype=|u1
+=== RUN   TestBacklogNativeB2ND2553/lifecycle-air-contig
+    regression_test.go:146: actual lifecycle-air-contig stage=0 selected=280 native bytes=2163 calls=16 metadata=531 dtype=<i2
+    regression_test.go:146: actual lifecycle-air-contig stage=1 selected=280 native bytes=2174 calls=16 metadata=542 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/lifecycle-air-sparse
+    regression_test.go:146: actual lifecycle-air-sparse stage=0 selected=280 native bytes=2014 calls=16 metadata=382 dtype=<i2
+    regression_test.go:146: actual lifecycle-air-sparse stage=1 selected=280 native bytes=2014 calls=16 metadata=382 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/lifecycle-sift-contig
+    regression_test.go:146: actual lifecycle-sift-contig stage=0 selected=25480 native bytes=18060 calls=31 metadata=336 dtype=<f4
+    regression_test.go:146: actual lifecycle-sift-contig stage=1 selected=25480 native bytes=18060 calls=31 metadata=336 dtype=<f4
+=== RUN   TestBacklogNativeB2ND2553/lifecycle-sift-sparse
+    regression_test.go:146: actual lifecycle-sift-sparse stage=0 selected=25480 native bytes=17993 calls=31 metadata=269 dtype=<f4
+    regression_test.go:146: actual lifecycle-sift-sparse stage=1 selected=25480 native bytes=17993 calls=31 metadata=269 dtype=<f4
+=== RUN   TestBacklogNativeB2ND2553/lifecycle-virtual-zero-contig
+    regression_test.go:146: actual lifecycle-virtual-zero-contig stage=0 selected=126 native bytes=264 calls=8 metadata=264 dtype=<i2
+    regression_test.go:146: actual lifecycle-virtual-zero-contig stage=1 selected=126 native bytes=275 calls=8 metadata=275 dtype=<i2
+    regression_test.go:146: actual lifecycle-virtual-zero-contig stage=2 selected=126 native bytes=264 calls=8 metadata=264 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/lifecycle-virtual-zero-sparse
+    regression_test.go:146: actual lifecycle-virtual-zero-sparse stage=0 selected=126 native bytes=264 calls=8 metadata=264 dtype=<i2
+    regression_test.go:146: actual lifecycle-virtual-zero-sparse stage=1 selected=126 native bytes=275 calls=8 metadata=275 dtype=<i2
+    regression_test.go:146: actual lifecycle-virtual-zero-sparse stage=2 selected=126 native bytes=264 calls=8 metadata=264 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/map-old-contig
+    regression_test.go:146: actual map-old-contig stage=0 selected=213760 native bytes=4156543 calls=401 metadata=398 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/multi-contig
+    regression_test.go:146: actual multi-contig stage=0 selected=2 native bytes=690 calls=13 metadata=434 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/point-old-contig
+    regression_test.go:146: actual point-old-contig stage=0 selected=213760 native bytes=1267547 calls=2208 metadata=1287 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/rank1-contig
+    regression_test.go:146: actual rank1-contig stage=0 selected=588 native bytes=1907 calls=46 metadata=241 dtype=<f4
+=== RUN   TestBacklogNativeB2ND2553/rank4-contig
+    regression_test.go:146: actual rank4-contig stage=0 selected=96 native bytes=4979 calls=80 metadata=307 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/rank8-contig
+    regression_test.go:146: actual rank8-contig stage=0 selected=2 native bytes=406 calls=9 metadata=342 dtype=<i2
+=== RUN   TestBacklogNativeB2ND2553/scalar-contig
+    regression_test.go:146: actual scalar-contig stage=0 selected=2 native bytes=224 calls=9 metadata=190 dtype=<i2
+=== NAME  TestBacklogNativeB2ND2553
+    regression_test.go:205: actual public native B2ND external output run /workspace/scratch/59970b1bf780/zs-b2nd-native2553/native-2629803238 (33 representative arrays)
+--- PASS: TestBacklogNativeB2ND2553 (4.91s)
+    --- PASS: TestBacklogNativeB2ND2553/asarray-nan-contig (0.06s)
+    --- PASS: TestBacklogNativeB2ND2553/asarray-repeated-contig (0.03s)
+    --- PASS: TestBacklogNativeB2ND2553/big-endian-contig (0.05s)
+    --- PASS: TestBacklogNativeB2ND2553/bool-contig (0.02s)
+    --- PASS: TestBacklogNativeB2ND2553/complex-be-contig (0.02s)
+    --- PASS: TestBacklogNativeB2ND2553/empty-contig (0.03s)
+    --- PASS: TestBacklogNativeB2ND2553/float16-contig (0.03s)
+    --- PASS: TestBacklogNativeB2ND2553/full-nan-contig (0.04s)
+    --- PASS: TestBacklogNativeB2ND2553/full-repeated-contig (0.04s)
+    --- PASS: TestBacklogNativeB2ND2553/large-header-contig (0.07s)
+    --- PASS: TestBacklogNativeB2ND2553/large-opaque-contig (0.08s)
+    --- PASS: TestBacklogNativeB2ND2553/lifecycle-air-contig (1.02s)
+    --- PASS: TestBacklogNativeB2ND2553/lifecycle-air-sparse (0.21s)
+    --- PASS: TestBacklogNativeB2ND2553/lifecycle-sift-contig (0.22s)
+    --- PASS: TestBacklogNativeB2ND2553/lifecycle-sift-sparse (0.22s)
+    --- PASS: TestBacklogNativeB2ND2553/lifecycle-virtual-zero-contig (0.04s)
+    --- PASS: TestBacklogNativeB2ND2553/lifecycle-virtual-zero-sparse (0.04s)
+    --- PASS: TestBacklogNativeB2ND2553/map-old-contig (0.49s)
+    --- PASS: TestBacklogNativeB2ND2553/multi-contig (0.07s)
+    --- PASS: TestBacklogNativeB2ND2553/point-old-contig (1.99s)
+    --- PASS: TestBacklogNativeB2ND2553/rank1-contig (0.03s)
+    --- PASS: TestBacklogNativeB2ND2553/rank4-contig (0.05s)
+    --- PASS: TestBacklogNativeB2ND2553/rank8-contig (0.03s)
+    --- PASS: TestBacklogNativeB2ND2553/scalar-contig (0.02s)
+PASS
