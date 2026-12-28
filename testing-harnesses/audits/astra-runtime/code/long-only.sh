@@ -39,6 +39,13 @@ case ${1:-cache} in
    map=-145,21
    region='/^func (x \*authLong) readAt(/,/^}/p; /^func (x \*authLong) scatter(/,/^func (x \*authLong) checkFrames(/p'
    ;;
+ pages)
+   patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window 0021-flights 0030-pages)
+   testfile=zeros3_astra_pages_test.go
+   rev=139ec4132df81c21af61b1f83f5a6de0b28acf6f
+   map=-104,63
+   region='/^type packTrace struct {/,/^}/p; /serialRuns .*serialSlot/p; /^type packRunReader struct {/,/^\/\/ nativeColdRecords makes/p; /runFlights .*packRunFlight/p; /runInterest .*atomic.Int32/p; /^type pipeTask struct {/,/^func (p \*pipeReader) close()/p; /^type manifestReader struct {/,/^func (m \*manifestReader) fetchRun(/p; /^func (m \*manifestReader) fetchRun(/,/^}/p'
+   ;;
  flights)
    patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window 0021-flights)
    testfile=zeros3_astra_interest_test.go
@@ -177,6 +184,7 @@ if [[ ${1:-cache} == directory ]];then
  git add -- zeros3.go
 fi
 tests=("$testfile")
+if [[ ${1:-cache} == pages ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go zeros3_astra_interest_test.go); fi
 if [[ ${1:-cache} == splice ]]; then tests+=(zeros3_astra_buffers_test.go zeros3_astra_project_test.go); fi
 if [[ ${1:-cache} == extents ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go zeros3_astra_edge_test.go); fi
 if [[ ${1:-cache} == routed ]]; then tests+=(zeros3_astra_buffers_test.go); fi
