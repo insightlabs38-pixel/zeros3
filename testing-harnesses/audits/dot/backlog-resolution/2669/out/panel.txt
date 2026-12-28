@@ -1,0 +1,28 @@
+=== RUN   TestBacklogProgramBudget2669
+    regression_test.go:90: actual native compiled frames=288 aggregate charged full program bytes=18925342
+=== RUN   TestBacklogProgramBudget2669/8
+    regression_test.go:151: budget=8 whole rep=0 reads=12 bytes=50331648 elapsed=107.777664ms hits=0 first=288 misses=0 evictions=0 retained=0/8388608 entries=0
+    regression_test.go:151: budget=8 whole rep=1 reads=12 bytes=50331648 elapsed=78.712806ms hits=0 first=0 misses=288 evictions=162 retained=8279825/8388608 entries=126
+    regression_test.go:151: budget=8 whole rep=2 reads=12 bytes=50331648 elapsed=57.527784ms hits=126 first=162 misses=0 evictions=0 retained=8279825/8388608 entries=126
+    regression_test.go:164: budget=8 hot rep=0 reads=128 elapsed=20.560654ms hits=40 misses=42 evictions=0 retained=8287389/8388608
+    regression_test.go:164: budget=8 hot rep=1 reads=128 elapsed=21.392018ms hits=82 misses=0 evictions=0 retained=8287389/8388608
+    regression_test.go:169: budget=8 controlled live heap before/after=61873768/78056488
+=== RUN   TestBacklogProgramBudget2669/16
+    regression_test.go:151: budget=16 whole rep=0 reads=12 bytes=50331648 elapsed=79.466278ms hits=0 first=288 misses=0 evictions=0 retained=0/16777216 entries=0
+    regression_test.go:151: budget=16 whole rep=1 reads=12 bytes=50331648 elapsed=78.305951ms hits=0 first=0 misses=288 evictions=33 retained=16691268/16777216 entries=255
+    regression_test.go:151: budget=16 whole rep=2 reads=12 bytes=50331648 elapsed=58.351362ms hits=255 first=33 misses=0 evictions=0 retained=16691268/16777216 entries=255
+    regression_test.go:164: budget=16 hot rep=0 reads=128 elapsed=28.404477ms hits=76 misses=6 evictions=0 retained=16692362/16777216
+    regression_test.go:164: budget=16 hot rep=1 reads=128 elapsed=21.345318ms hits=82 misses=0 evictions=0 retained=16692362/16777216
+    regression_test.go:169: budget=16 controlled live heap before/after=52039784/90776728
+=== RUN   TestBacklogProgramBudget2669/64
+    regression_test.go:151: budget=64 whole rep=0 reads=12 bytes=50331648 elapsed=86.200627ms hits=0 first=288 misses=0 evictions=0 retained=0/67108864 entries=0
+    regression_test.go:151: budget=64 whole rep=1 reads=12 bytes=50331648 elapsed=76.788871ms hits=0 first=0 misses=288 evictions=0 retained=18925342/67108864 entries=288
+    regression_test.go:151: budget=64 whole rep=2 reads=12 bytes=50331648 elapsed=59.024839ms hits=288 first=0 misses=0 evictions=0 retained=18925342/67108864 entries=288
+    regression_test.go:164: budget=64 hot rep=0 reads=128 elapsed=23.63254ms hits=82 misses=0 evictions=0 retained=18925342/67108864
+    regression_test.go:164: budget=64 hot rep=1 reads=128 elapsed=20.083598ms hits=82 misses=0 evictions=0 retained=18925342/67108864
+    regression_test.go:169: budget=64 controlled live heap before/after=52054040/94758832
+--- PASS: TestBacklogProgramBudget2669 (3.84s)
+    --- PASS: TestBacklogProgramBudget2669/8 (0.37s)
+    --- PASS: TestBacklogProgramBudget2669/16 (0.34s)
+    --- PASS: TestBacklogProgramBudget2669/64 (0.35s)
+PASS

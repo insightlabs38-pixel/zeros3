@@ -1,0 +1,38 @@
+=== RUN   TestBacklogSparseResidualPrograms2668
+=== RUN   TestBacklogSparseResidualPrograms2668/actual-engine-source
+    regression_test.go:107: original input SHA=bd851ec7526c28cc19defd60cbab2570427bae834093a2614b78b59dc2167ecf/59d2b6f31091b236e42da565f213a0988a38b035bb395d4d09df2761700f8f91 bytes=4194304/4194304 controlled=false
+    regression_test.go:184: actual frames=16 residual frames=1 compact frames=0 operations=1477 residual ops=4 stock charge=73398 candidate=73398 rep=0 projection wall=[1.011012ms 994.216µs]
+    regression_test.go:184: actual frames=16 residual frames=1 compact frames=0 operations=1477 residual ops=4 stock charge=73398 candidate=73398 rep=1 projection wall=[1.001036ms 1.071772ms]
+    regression_test.go:184: actual frames=16 residual frames=1 compact frames=0 operations=1477 residual ops=4 stock charge=73398 candidate=73398 rep=2 projection wall=[979.354µs 990.751µs]
+    regression_test.go:184: actual frames=16 residual frames=1 compact frames=0 operations=1477 residual ops=4 stock charge=73398 candidate=73398 rep=3 projection wall=[993.915µs 1.028357ms]
+=== RUN   TestBacklogSparseResidualPrograms2668/actual-gofmt
+    regression_test.go:107: original input SHA=fe5c6dadec9921086c88f00a9b27dfd130b45c4bd331d7aed45ac20f41b77b8b/558e9d6b746e65360c7e721c9255926fcd85577a702db5125d99230da4deddcb bytes=3144728/3052998 controlled=false
+    regression_test.go:184: actual frames=23 residual frames=19 compact frames=19 operations=63099 residual ops=16528 stock charge=2941027 candidate=2781915 rep=0 projection wall=[2.574655ms 1.859428ms]
+    regression_test.go:184: actual frames=23 residual frames=19 compact frames=19 operations=63099 residual ops=16528 stock charge=2941027 candidate=2781915 rep=1 projection wall=[1.679358ms 1.940179ms]
+    regression_test.go:184: actual frames=23 residual frames=19 compact frames=19 operations=63099 residual ops=16528 stock charge=2941027 candidate=2781915 rep=2 projection wall=[1.595561ms 1.789764ms]
+    regression_test.go:184: actual frames=23 residual frames=19 compact frames=19 operations=63099 residual ops=16528 stock charge=2941027 candidate=2781915 rep=3 projection wall=[2.404438ms 1.695632ms]
+=== RUN   TestBacklogSparseResidualPrograms2668/actual-link
+    regression_test.go:107: original input SHA=dc9d2cdbec9ffb3be8078699cd88524fb1db52e4cebeb89149c6c40de15540a8/8d8c6e2ee190c6edc1fa919d5a4d4f96e664586707d7b2c8d284a97347146cbb bytes=4194304/4194304 controlled=false
+    regression_test.go:184: actual frames=32 residual frames=30 compact frames=30 operations=113278 residual ops=29513 stock charge=4352828 candidate=4047924 rep=0 projection wall=[3.943151ms 2.534706ms]
+    regression_test.go:184: actual frames=32 residual frames=30 compact frames=30 operations=113278 residual ops=29513 stock charge=4352828 candidate=4047924 rep=1 projection wall=[2.072448ms 2.069784ms]
+    regression_test.go:184: actual frames=32 residual frames=30 compact frames=30 operations=113278 residual ops=29513 stock charge=4352828 candidate=4047924 rep=2 projection wall=[1.856963ms 2.130385ms]
+    regression_test.go:184: actual frames=32 residual frames=30 compact frames=30 operations=113278 residual ops=29513 stock charge=4352828 candidate=4047924 rep=3 projection wall=[2.159849ms 2.400652ms]
+=== RUN   TestBacklogSparseResidualPrograms2668/actual-Git-pack
+    regression_test.go:107: original input SHA=3ef6c72315473c1bed6ba9a0ada74d9890549def894d94fe7f137f83dd1bc5d8/e95940d66c2cf9a0a84bd2d1991fbeca7bae2f576e3ed0ffd1d405212966ed8c bytes=121532/328686 controlled=false
+    regression_test.go:184: actual frames=3 residual frames=0 compact frames=0 operations=118 residual ops=0 stock charge=206415 candidate=206415 rep=0 projection wall=[971.206µs 911.155µs]
+    regression_test.go:184: actual frames=3 residual frames=0 compact frames=0 operations=118 residual ops=0 stock charge=206415 candidate=206415 rep=1 projection wall=[886.197µs 944.195µs]
+    regression_test.go:184: actual frames=3 residual frames=0 compact frames=0 operations=118 residual ops=0 stock charge=206415 candidate=206415 rep=2 projection wall=[1.338149ms 885.907µs]
+    regression_test.go:184: actual frames=3 residual frames=0 compact frames=0 operations=118 residual ops=0 stock charge=206415 candidate=206415 rep=3 projection wall=[871.635µs 880.359µs]
+=== RUN   TestBacklogSparseResidualPrograms2668/controlled-diagonal
+    regression_test.go:107: original input SHA=8b4eb6ca530e84d53cb374db0de7a1c13c1bb71e2c007599978aebc1aee069f7/b68b6fcad45ea27205b94926a9c9217e0796b1e652786e58e7d802ac7586241f bytes=2097152/2097152 controlled=true
+    regression_test.go:184: actual frames=16 residual frames=16 compact frames=16 operations=16358 residual ops=685 stock charge=327011 candidate=268579 rep=0 projection wall=[1.366522ms 1.400133ms]
+    regression_test.go:184: actual frames=16 residual frames=16 compact frames=16 operations=16358 residual ops=685 stock charge=327011 candidate=268579 rep=1 projection wall=[1.157256ms 1.332981ms]
+    regression_test.go:184: actual frames=16 residual frames=16 compact frames=16 operations=16358 residual ops=685 stock charge=327011 candidate=268579 rep=2 projection wall=[1.687768ms 1.535738ms]
+    regression_test.go:184: actual frames=16 residual frames=16 compact frames=16 operations=16358 residual ops=685 stock charge=327011 candidate=268579 rep=3 projection wall=[2.346601ms 1.843162ms]
+--- PASS: TestBacklogSparseResidualPrograms2668 (1.08s)
+    --- PASS: TestBacklogSparseResidualPrograms2668/actual-engine-source (0.09s)
+    --- PASS: TestBacklogSparseResidualPrograms2668/actual-gofmt (0.32s)
+    --- PASS: TestBacklogSparseResidualPrograms2668/actual-link (0.50s)
+    --- PASS: TestBacklogSparseResidualPrograms2668/actual-Git-pack (0.02s)
+    --- PASS: TestBacklogSparseResidualPrograms2668/controlled-diagonal (0.08s)
+PASS
