@@ -1,0 +1,654 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7c360be213a429b519e3ffbadda02c8b57fb6bfdcf0c3590f5d1e66337faaad7"
++const rgProducerSource = "5063210e857fa3acbb81c3ea5d5502d9b292c350fb9b8c295e715eb1d56ede2d"
+ 
+ // END rgProducerSource
+ 
+@@ -225232,9 +225232,23 @@
+ 	for name, to := range m.rename {
+ 		renamedIndex = renamedIndex || to != "" && to != name
+ 	}
+-	if len(kept) == len(names) && !unchangedRows && !renamedIndex {
++	shownNames := make([]string, 0, len(kept))
++	shownSeen := map[string]bool{}
++	for _, i := range kept {
++		name := names[i]
++		to := m.rename[name]
++		if to == "" {
++			to = name
++		}
++		if shownSeen[to] {
++			return refuse("duplicate projected column %q", to)
++		}
++		shownSeen[to] = true
++		shownNames = append(shownNames, to)
++	}
++	if len(kept) > 0 && !unchangedRows {
+ 		var e error
+-		pandasPlan, e = pqPlanPandasRows(meta, all, groups, names)
++		pandasPlan, e = pqPlanPandasRows(meta, all, groups, names, shownNames)
+ 		if e != nil {
+ 			return nil, 0, e
+ 		}
+@@ -225435,33 +225449,16 @@
+ 			return nil, 0, e
+ 		}
+ 	}
+-	if meta.index(5) >= 0 {
+-		var kvs []*tcFields
+-		for _, kv := range list(meta, 5) {
+-			key, _ := tcGet[[]byte](kv, 1)
+-			v, ok := tcGet[[]byte](kv, 2)
+-			switch {
+-			case !ok || len(kept) == len(names):
+-			case string(key) == "ARROW:schema":
+-				v, ok = pqArrowSchema(v, kept, len(names))
+-				kv.set(2, tcBinary, v)
+-			case string(key) == "geo":
+-				v, ok = pqGeo(v, columns)
+-				kv.set(2, tcBinary, v)
+-			case string(key) == "pandas": // it names columns that are gone
+-				ok = false
+-			}
+-			if ok || kv.index(2) < 0 {
+-				kvs = append(kvs, kv)
+-			}
+-		}
+-		if r.err != nil {
+-			return damaged()
++	if len(kept) != len(names) || renamedIndex {
++		materialized := ""
++		if pandasPlan != nil {
++			materialized = pandasPlan.name
+ 		}
+-		if meta.drop(5); len(kvs) > 0 {
+-			meta.set(5, tcListType, tcListOf(kvs))
++		if e := pqProjectColumnMetadata(meta, newGroups, have, schema, names, kept, m.rename, materialized, len(groups) != len(all)); e != nil {
++			return nil, 0, e
+ 		}
+ 	}
++
+ 	foot := tcAppendFields(nil, meta)
+ 	foot = append(binary.LittleEndian.AppendUint32(foot, uint32(len(foot))), "PAR1"...)
+ 	literal(foot)
+@@ -342583,7 +342580,7 @@
+ 	}
+ 	return int64(uint64(first) - lo), true
+ }
+-func pqPlanPandasRows(meta *tcFields, all []*tcFields, groups []int, names []string) (*pqPandasProjection, error) {
++func pqPlanPandasRows(meta *tcFields, all []*tcFields, groups []int, names, reserved []string) (*pqPandasProjection, error) {
+ 	kvs, ok := meta.list(5)
+ 	if !ok {
+ 		return nil, nil
+@@ -342699,9 +342696,9 @@
+ 	} else {
+ 		var name string
+ 		_ = json.Unmarshal(rng["name"], &name)
+-		if name == "" || slices.Contains(names, name) {
++		if name == "" || slices.Contains(names, name) || slices.Contains(reserved, name) {
+ 			name = "__index_level_0__"
+-			for i := 1; slices.Contains(names, name); i++ {
++			for i := 1; slices.Contains(names, name) || slices.Contains(reserved, name); i++ {
+ 				name = fmt.Sprintf("__index_level_%d__", i)
+ 			}
+ 		}
+@@ -343053,3 +343050,554 @@
+ 	binary.LittleEndian.PutUint32(b[base-4:], uint32(len(b)-base))
+ 	return base64.StdEncoding.AppendEncode(nil, b), nil
+ }
++
++// pqArrowEdit handles the forward offsets of an encapsulated Arrow Schema
++// message. Project/rename field and KeyValue vectors without rebuilding the
++// original graph; unsupported framing is an explicit refusal.
++type pqArrowEdit struct {
++	b    []byte
++	base int
++}
++
++func pqOpenArrowEdit(v []byte) (*pqArrowEdit, error) {
++	b, e := base64.StdEncoding.DecodeString(string(v))
++	if e != nil || len(b) < 8 {
++		return nil, pqRefuse("invalid Arrow schema framing")
++	}
++	base := 4
++	if binary.LittleEndian.Uint32(b) == 0xffffffff {
++		base = 8
++	}
++	if len(b) < base+4 || uint64(binary.LittleEndian.Uint32(b[base-4:])) != uint64(len(b)-base) {
++		return nil, pqRefuse("invalid Arrow schema extent")
++	}
++	return &pqArrowEdit{b, base}, nil
++}
++func (a *pqArrowEdit) bound(at, n int) bool {
++	return at >= a.base && n >= 0 && at <= len(a.b) && n <= len(a.b)-at
++}
++func (a *pqArrowEdit) deref(slot int) (int, error) {
++	if !a.bound(slot, 4) {
++		return 0, errPQDamaged
++	}
++	d := uint64(binary.LittleEndian.Uint32(a.b[slot:]))
++	if d == 0 || d >= uint64(len(a.b)-slot) {
++		return 0, errPQDamaged
++	}
++	return slot + int(d), nil
++}
++func (a *pqArrowEdit) field(t, id int) (int, error) {
++	if !a.bound(t, 4) {
++		return 0, errPQDamaged
++	}
++	vt := int64(t) - int64(int32(binary.LittleEndian.Uint32(a.b[t:])))
++	if vt < int64(a.base) || vt > int64(len(a.b)-4) {
++		return 0, errPQDamaged
++	}
++	v := int(vt)
++	n, m := int(binary.LittleEndian.Uint16(a.b[v:])), int(binary.LittleEndian.Uint16(a.b[v+2:]))
++	if n < 4 || n%2 != 0 || m < 4 || !a.bound(v, n) || !a.bound(t, m) {
++		return 0, errPQDamaged
++	}
++	at := 4 + 2*id
++	if at+2 > n {
++		return 0, nil
++	}
++	d := int(binary.LittleEndian.Uint16(a.b[v+at:]))
++	if d == 0 {
++		return 0, nil
++	}
++	if d < 4 || d >= m {
++		return 0, errPQDamaged
++	}
++	return t + d, nil
++}
++func (a *pqArrowEdit) schema() (int, error) {
++	msg, e := a.deref(a.base)
++	if e != nil {
++		return 0, e
++	}
++	typ, e := a.field(msg, 1)
++	if e != nil || typ == 0 || !a.bound(typ, 1) || a.b[typ] != 1 {
++		return 0, pqRefuse("not an Arrow schema message")
++	}
++	body, e := a.field(msg, 3)
++	if e != nil || body != 0 && (!a.bound(body, 8) || binary.LittleEndian.Uint64(a.b[body:]) != 0) {
++		return 0, errPQDamaged
++	}
++	header, e := a.field(msg, 2)
++	if e != nil || header == 0 {
++		return 0, errPQDamaged
++	}
++	return a.deref(header)
++}
++func (a *pqArrowEdit) vector(slot int) (int, []int, error) {
++	v, e := a.deref(slot)
++	if e != nil || !a.bound(v, 4) {
++		return 0, nil, errPQDamaged
++	}
++	n := uint64(binary.LittleEndian.Uint32(a.b[v:]))
++	if n > uint64((len(a.b)-v-4)/4) {
++		return 0, nil, errPQDamaged
++	}
++	out := make([]int, int(n))
++	for i := range out {
++		out[i], e = a.deref(v + 4 + 4*i)
++		if e != nil {
++			return 0, nil, e
++		}
++	}
++	return v, out, nil
++}
++func (a *pqArrowEdit) stringValue(slot int) ([]byte, error) {
++	v, e := a.deref(slot)
++	if e != nil || !a.bound(v, 4) {
++		return nil, errPQDamaged
++	}
++	n := uint64(binary.LittleEndian.Uint32(a.b[v:]))
++	if n >= uint64(len(a.b)-v-4) || a.b[v+4+int(n)] != 0 {
++		return nil, errPQDamaged
++	}
++	return a.b[v+4 : v+4+int(n)], nil
++}
++func (a *pqArrowEdit) compact(vec int, items []int) error {
++	if !a.bound(vec, 4) || uint64(len(items)) > uint64(binary.LittleEndian.Uint32(a.b[vec:])) || !a.bound(vec+4, 4*len(items)) {
++		return errPQDamaged
++	}
++	binary.LittleEndian.PutUint32(a.b[vec:], uint32(len(items)))
++	for i, t := range items {
++		slot := vec + 4 + 4*i
++		if t <= slot || !a.bound(t, 4) {
++			return errPQDamaged
++		}
++		binary.LittleEndian.PutUint32(a.b[slot:], uint32(t-slot))
++	}
++	return nil
++}
++func (a *pqArrowEdit) appendString(slot int, v []byte) error {
++	if !a.bound(slot, 4) || uint64(len(a.b))+uint64(len(v))+16 > math.MaxInt32 {
++		return errPQDamaged
++	}
++	for (len(a.b)-a.base)%4 != 0 {
++		a.b = append(a.b, 0)
++	}
++	at := len(a.b)
++	a.b = binary.LittleEndian.AppendUint32(a.b, uint32(len(v)))
++	a.b = append(a.b, v...)
++	a.b = append(a.b, 0)
++	binary.LittleEndian.PutUint32(a.b[slot:], uint32(at-slot))
++	return nil
++}
++func (a *pqArrowEdit) finish() []byte {
++	for len(a.b)%8 != 0 {
++		a.b = append(a.b, 0)
++	}
++	binary.LittleEndian.PutUint32(a.b[a.base-4:], uint32(len(a.b)-a.base))
++	return base64.StdEncoding.AppendEncode(nil, a.b)
++}
++func pqArrowProjectRename(v []byte, keep []int, fields, originalFields int, rename map[string]string, expected []string) ([]byte, error) {
++	a, e := pqOpenArrowEdit(v)
++	if e != nil {
++		return nil, e
++	}
++	s, e := a.schema()
++	if e != nil {
++		return nil, e
++	}
++	slot, e := a.field(s, 1)
++	if e != nil || slot == 0 {
++		return nil, errPQDamaged
++	}
++	vec, old, e := a.vector(slot)
++	if e != nil || len(old) != fields {
++		return nil, pqRefuse("Arrow schema field count differs")
++	}
++	selected := make([]int, 0, len(keep))
++	seen := map[int]bool{}
++	for _, i := range keep {
++		if i < 0 || i >= len(old) || seen[i] {
++			return nil, errPQDamaged
++		}
++		seen[i] = true
++		selected = append(selected, old[i])
++	}
++	if e = a.compact(vec, selected); e != nil {
++		return nil, e
++	}
++	names := map[string]bool{}
++	for j, f := range selected {
++		slot, e := a.field(f, 0)
++		if e != nil || slot == 0 {
++			return nil, errPQDamaged
++		}
++		raw, e := a.stringValue(slot)
++		if e != nil {
++			return nil, e
++		}
++		name := string(raw)
++		if to := rename[name]; keep[j] < originalFields && to != "" && to != name {
++			if e = a.appendString(slot, []byte(to)); e != nil {
++				return nil, e
++			}
++			name = to
++		}
++		if j >= len(expected) || name != expected[j] {
++			return nil, pqRefuse("Arrow field name differs from projected Parquet schema")
++		}
++		if names[name] {
++			return nil, pqRefuse("duplicate projected Arrow column %q", name)
++		}
++		names[name] = true
++	}
++	return a.finish(), nil
++}
++func pqArrowDropSchemaMetadata(v, old []byte, keyName string) ([]byte, error) {
++	a, e := pqOpenArrowEdit(v)
++	if e != nil {
++		return nil, e
++	}
++	s, e := a.schema()
++	if e != nil {
++		return nil, e
++	}
++	slot, e := a.field(s, 2)
++	if e != nil {
++		return nil, e
++	}
++	if slot == 0 {
++		return v, nil
++	}
++	vec, items, e := a.vector(slot)
++	if e != nil {
++		return nil, e
++	}
++	keep := make([]int, 0, len(items))
++	removed := false
++	for _, t := range items {
++		k, e := a.field(t, 0)
++		if e != nil || k == 0 {
++			return nil, errPQDamaged
++		}
++		key, e := a.stringValue(k)
++		if e != nil {
++			return nil, e
++		}
++		if string(key) != keyName {
++			keep = append(keep, t)
++			continue
++		}
++		if removed {
++			return nil, pqRefuse("duplicate Arrow schema metadata %q", keyName)
++		}
++		removed = true
++		z, e := a.field(t, 1)
++		if e != nil || z == 0 {
++			return nil, errPQDamaged
++		}
++		raw, e := a.stringValue(z)
++		if e != nil {
++			return nil, e
++		}
++		if !bytes.Equal(raw, old) {
++			var x, y any
++			dx, dy := json.NewDecoder(bytes.NewReader(raw)), json.NewDecoder(bytes.NewReader(old))
++			dx.UseNumber()
++			dy.UseNumber()
++			if !json.Valid(raw) || !json.Valid(old) || dx.Decode(&x) != nil || dy.Decode(&y) != nil || !reflect.DeepEqual(x, y) {
++				return nil, pqRefuse("inconsistent Arrow schema metadata %q", keyName)
++			}
++		}
++	}
++	if !removed {
++		return v, nil
++	}
++	if e = a.compact(vec, keep); e != nil {
++		return nil, e
++	}
++	return a.finish(), nil
++}
++
++// pqProjectedGeoColumns keeps only retained geometry declarations, updates
++// primary/covering references, and removes an optional covering when any
++// required column no longer exists. A sole remaining geometry is unambiguous.
++func pqProjectedGeoColumns(v []byte, keep map[string]string) ([]byte, bool, error) {
++	var geo, cols map[string]json.RawMessage
++	var primary, version string
++	if json.Unmarshal(v, &geo) != nil || json.Unmarshal(geo["columns"], &cols) != nil || json.Unmarshal(geo["primary_column"], &primary) != nil || json.Unmarshal(geo["version"], &version) != nil || cols[primary] == nil {
++		return nil, false, pqRefuse("invalid GeoParquet projection metadata")
++	}
++	out := map[string]json.RawMessage{}
++	for name, raw := range cols {
++		to, ok := keep[name]
++		if !ok {
++			continue
++		}
++		var c map[string]json.RawMessage
++		if json.Unmarshal(raw, &c) != nil {
++			return nil, false, pqRefuse("invalid GeoParquet column metadata")
++		}
++		if cov, ok := c["covering"]; ok {
++			var cover map[string]json.RawMessage
++			var bbox map[string][]string
++			good := json.Unmarshal(cov, &cover) == nil && json.Unmarshal(cover["bbox"], &bbox) == nil && len(bbox) > 0
++			if good {
++				for key, path := range bbox {
++					if len(path) == 0 {
++						good = false
++						break
++					}
++					root, ok := keep[path[0]]
++					if !ok {
++						good = false
++						break
++					}
++					path[0] = root
++					bbox[key] = path
++				}
++			}
++			if !good {
++				delete(c, "covering")
++			} else {
++				b, e := json.Marshal(bbox)
++				if e != nil {
++					return nil, false, e
++				}
++				b, e = json.Marshal(map[string]json.RawMessage{"bbox": b})
++				if e != nil {
++					return nil, false, e
++				}
++				c["covering"] = b
++			}
++		}
++		b, e := json.Marshal(c)
++		if e != nil {
++			return nil, false, e
++		}
++		out[to] = b
++	}
++	if to, ok := keep[primary]; ok {
++		primary = to
++	} else if len(out) == 1 {
++		for k := range out {
++			primary = k
++		}
++	} else {
++		return nil, false, nil
++	}
++	if out[primary] == nil {
++		return nil, false, nil
++	}
++	if version != "1.0.0" && version != "1.1.0" && version != "2.0.0" {
++		return nil, false, pqRefuse("unsupported projected GeoParquet metadata version %q", version)
++	}
++	b, e := json.Marshal(out)
++	if e != nil {
++		return nil, false, e
++	}
++	geo["columns"] = b
++	geo["primary_column"], _ = json.Marshal(primary)
++	b, e = json.Marshal(geo)
++	return b, e == nil, e
++}
++func pqProjectedPandasColumns(v []byte, keep map[string]string) ([]byte, bool, error) {
++	var obj map[string]json.RawMessage
++	var indexes, columns []json.RawMessage
++	if json.Unmarshal(v, &obj) != nil || json.Unmarshal(obj["index_columns"], &indexes) != nil || indexes == nil || json.Unmarshal(obj["columns"], &columns) != nil || columns == nil {
++		return nil, false, pqRefuse("invalid pandas projection metadata")
++	}
++	if len(keep) == 0 {
++		return nil, false, nil
++	}
++	physical := map[string]bool{}
++	all := true
++	for i, x := range indexes {
++		var name string
++		if json.Unmarshal(x, &name) == nil {
++			physical[name] = true
++			to, ok := keep[name]
++			if !ok {
++				all = false
++			} else {
++				indexes[i], _ = json.Marshal(to)
++			}
++		} else {
++			var d map[string]json.RawMessage
++			var kind string
++			if len(indexes) != 1 || json.Unmarshal(x, &d) != nil || json.Unmarshal(d["kind"], &kind) != nil || kind != "range" {
++				return nil, false, pqRefuse("unrecognized pandas projection index")
++			}
++		}
++	}
++	if !all {
++		indexes = []json.RawMessage{}
++	}
++	out := make([]json.RawMessage, 0, len(columns))
++	seen := map[string]bool{}
++	for _, raw := range columns {
++		var c map[string]json.RawMessage
++		var name string
++		if json.Unmarshal(raw, &c) != nil || json.Unmarshal(c["field_name"], &name) != nil {
++			return nil, false, pqRefuse("invalid pandas column descriptor")
++		}
++		to, ok := keep[name]
++		if !ok {
++			continue
++		}
++		if seen[to] {
++			return nil, false, pqRefuse("duplicate pandas column descriptor")
++		}
++		seen[to] = true
++		c["field_name"], _ = json.Marshal(to)
++		var display string
++		if !(all && physical[name]) && json.Unmarshal(c["name"], &display) == nil && display == name {
++			c["name"], _ = json.Marshal(to)
++		}
++		b, e := json.Marshal(c)
++		if e != nil {
++			return nil, false, e
++		}
++		out = append(out, b)
++	}
++	// A retained physical field not described by pandas may be ordinary
++	// external data; do not invent a dtype descriptor for it.
++	obj["columns"], _ = json.Marshal(out)
++	obj["index_columns"], _ = json.Marshal(indexes)
++	b, e := json.Marshal(obj)
++	return b, e == nil, e
++}
++
++// pqProjectColumnMetadata reconciles both file metadata and the embedded
++// Arrow copy after original fields were selected or renamed. Only known
++// GeoParquet/pandas metadata is interpreted; unrelated KVs stay opaque.
++func pqProjectColumnMetadata(meta *tcFields, groups []*tcFields, have map[string]pqTop, schema []*tcFields, names []string, kept []int, rename map[string]string, materialized string, rowSubset bool) error {
++	kvs, ok := meta.list(5)
++	if !ok {
++		if meta.index(5) >= 0 {
++			return errPQDamaged
++		}
++		return nil
++	}
++	shown := map[string]string{}
++	geoHave := map[string]pqTop{}
++	seen := map[string]bool{}
++	leaf := 0
++	fieldKeep := slices.Clone(kept)
++	var expectedFields []string
++	for _, i := range kept {
++		if i < 0 || i >= len(names) {
++			return errPQDamaged
++		}
++		name := names[i]
++		to := rename[name]
++		if to == "" {
++			to = name
++		}
++		if seen[to] {
++			return pqRefuse("duplicate projected column %q", to)
++		}
++		seen[to] = true
++		shown[name] = to
++		expectedFields = append(expectedFields, to)
++		top, ok := have[name]
++		if !ok {
++			return errPQDamaged
++		}
++		top.leaf = leaf
++		leaf += top.leaves
++		geoHave[to] = top
++	}
++	fields := len(names)
++	if materialized != "" {
++		if seen[materialized] {
++			return pqRefuse("projected pandas index name collision")
++		}
++		shown[materialized] = materialized
++		expectedFields = append(expectedFields, materialized)
++		fieldKeep = append(fieldKeep, fields)
++		fields++
++	}
++	type change struct {
++		kv        *tcFields
++		key       string
++		old, next []byte
++		keep      bool
++	}
++	var changes []change
++	var arrow *tcFields
++	var arrowRaw []byte
++	known := map[string]bool{}
++	for _, kv := range kvs {
++		k, _ := tcGet[[]byte](kv, 1)
++		key := string(k)
++		v, has := tcGet[[]byte](kv, 2)
++		switch key {
++		case "ARROW:schema":
++			if arrow != nil || !has {
++				return pqRefuse("invalid duplicate Arrow schema metadata")
++			}
++			arrow, arrowRaw = kv, v
++		case "geo", "pandas":
++			if known[key] || !has {
++				return pqRefuse("invalid duplicate %s metadata", key)
++			}
++			known[key] = true
++			var next []byte
++			var keep bool
++			var e error
++			if key == "geo" {
++				next, keep, e = pqProjectedGeoColumns(v, shown)
++				if e == nil && keep && rowSubset {
++					next, e = pqGeoRowSubset(next, groups, geoHave, schema)
++				}
++			} else {
++				next, keep, e = pqProjectedPandasColumns(v, shown)
++			}
++			if e != nil {
++				return e
++			}
++			changes = append(changes, change{kv, key, v, next, keep})
++		}
++	}
++	drop := map[*tcFields]bool{}
++	if arrow != nil {
++		v, e := pqArrowProjectRename(arrowRaw, fieldKeep, fields, len(names), rename, expectedFields)
++		if e != nil {
++			if len(changes) > 0 {
++				return e
++			}
++			// Retain the prior compatibility fallback for an opaque Arrow schema
++			// without known file-level metadata.
++			drop[arrow] = true
++		} else {
++			for _, c := range changes {
++				if c.keep {
++					v, e = pqArrowReplaceSchemaMetadata(v, c.old, c.next, c.key)
++				} else {
++					v, e = pqArrowDropSchemaMetadata(v, c.old, c.key)
++				}
++				if e != nil {
++					return e
++				}
++			}
++			arrow.set(2, tcBinary, v)
++		}
++	}
++	for _, c := range changes {
++		if c.keep {
++			c.kv.set(2, tcBinary, c.next)
++		} else {
++			drop[c.kv] = true
++		}
++	}
++	keptKVs := make([]*tcFields, 0, len(kvs))
++	for _, k := range kvs {
++		if !drop[k] {
++			keptKVs = append(keptKVs, k)
++		}
++	}
++	meta.drop(5)
++	if len(keptKVs) > 0 {
++		meta.set(5, tcListType, tcListOf(keptKVs))
++	}
++	return nil
++}

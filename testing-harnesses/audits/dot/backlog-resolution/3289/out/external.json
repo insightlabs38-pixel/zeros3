@@ -1,0 +1,438 @@
+[
+  {
+    "id": "column-0",
+    "source": "split-v1.1.0.parquet",
+    "rows": 5,
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "sha": "0b1d854a484da8919dd0743fcc663daf80c0ae7dd0e09c3092edef726c08ae28",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-1",
+    "source": "split-v1.1.0.parquet",
+    "rows": 5,
+    "columns": [
+      "name"
+    ],
+    "sha": "0d341b34bfa82491385c02adf3aee75e7dd0f8b9b5329dc13dcae3d6d0da96c2",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-2",
+    "source": "split-v1.1.0.parquet",
+    "rows": 5,
+    "columns": [
+      "geometry",
+      "bbox"
+    ],
+    "sha": "2294392f1dd86e9ede503d31bedd18e8a64168cbfddeafc95b6b6a55d8d655df",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-3",
+    "source": "split-v1.1.0.parquet",
+    "rows": 5,
+    "columns": [
+      "bbox"
+    ],
+    "sha": "372e58f712802d45148aa86ff2f5c8d6832f76922ce50b820e2d7fc10f9caf5c",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-4",
+    "source": "split-v2.0.0.parquet",
+    "rows": 5,
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "sha": "ebfb6bbdc07ae36e42ef4bcf4a50ac0a835efb62aa730f21f6f161bcb7c2d7b7",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-5",
+    "source": "split-v2.0.0.parquet",
+    "rows": 5,
+    "columns": [
+      "name"
+    ],
+    "sha": "f1aae5ab13bd05aa379dcdf10a52653f7019ee60785be70a8014cc1fdc8c5635",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-6",
+    "source": "split-v2.0.0.parquet",
+    "rows": 5,
+    "columns": [
+      "geometry"
+    ],
+    "sha": "50adc42e39f5a75f98c2d70d649eb4d0b35cb6cdbf427cdd4cb044fa905d393f",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-7",
+    "source": "positive.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "sha": "c865bcaea4e8070dd3760b8733f67a8f91a8ea55bde03164c1dbf626554ff395",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-8",
+    "source": "positive.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "sha": "8b6122c8af3bcb808de6e15484aed014365537baaac55c73e482875c211f5774",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-9",
+    "source": "physical-range.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "sha": "03179bc4356fa60c382758aaf434ffaf985528e9450b4a287b9e8a4fa936b85b",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-10",
+    "source": "physical-range.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "sha": "469d4a820dc36e493baa9b54f88d318f4e978cfb20de02c9a861a75a1bb4430f",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-11",
+    "source": "physical-range.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "station-id"
+    ],
+    "sha": "af4cc3220c9927e1bce6270334fa112bdf0d6e44fa81c495d1b49e7c6d81da24",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-12",
+    "source": "multi.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "sha": "4f95b3b3039b824e325f921fe0f036830a6ec4091135e2b3539aa89c87f962c3",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-13",
+    "source": "multi.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "sha": "01d034c9c0e221086f307a74562e8eaa23de1f2da5c62a348b8354258617766e",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-14",
+    "source": "multi.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "region"
+    ],
+    "sha": "abfce8cbb7a685982f75854cad7c10e32aefffc9754478f535c96054e74eacf4",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "column-15",
+    "source": "multi.parquet",
+    "rows": 3376,
+    "columns": [
+      "iata",
+      "region",
+      "station"
+    ],
+    "sha": "a0958d146c7cd0325e0cdb68126bcf02132d3f26b6690a29c31bfadbd447a027",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-16",
+    "source": "split-v1.1.0.parquet",
+    "rows": 5,
+    "columns": [
+      "pop_est",
+      "continent",
+      "country",
+      "iso_a3",
+      "gdp_md_est",
+      "geom",
+      "extent"
+    ],
+    "sha": "1693e24587a8e2406e931fe0070bc706918144258d9cbb210affe9150426f352",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-17",
+    "source": "split-v2.0.0.parquet",
+    "rows": 5,
+    "columns": [
+      "pop_est",
+      "continent",
+      "country",
+      "iso_a3",
+      "gdp_md_est",
+      "geom"
+    ],
+    "sha": "d2dfb86d1fdc10fe8f2e5f202964f3de5d1940ef80136f491541aba08a96f367",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-18",
+    "source": "positive.parquet",
+    "rows": 3376,
+    "columns": [
+      "airport_code",
+      "region_code",
+      "latitude",
+      "longitude"
+    ],
+    "sha": "6e4f263d2850d0678cf34484558d90ed106afb4a2024eeea1f246fa71e1e695a",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-19",
+    "source": "physical-range.parquet",
+    "rows": 3376,
+    "columns": [
+      "airport_code",
+      "state",
+      "latitude",
+      "longitude",
+      "ordinal"
+    ],
+    "sha": "484b2519430d211eb7553719da3ce4d8458951b264aa3e0cb92906331920def5",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-20",
+    "source": "collision.parquet",
+    "rows": 3376,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "latitude",
+      "timestamp",
+      "nullable-bool",
+      "value-decimal",
+      "coords",
+      "details"
+    ],
+    "sha": "c650af3eff4bd28e95fed85339f0e7a8a73b0431466966678c004539ed4959bd",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-21",
+    "source": "collision.parquet",
+    "rows": 512,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "sha": "b351ec842181f5f1cf9629d053c29cb58aadcefebe5b7ef7868651f2c30101b7",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-22",
+    "source": "collision.parquet",
+    "rows": 768,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details",
+      "__index_level_0__"
+    ],
+    "sha": "0be1f0aa42375aba1765e9fc1a52327014fed57723f7e403cb698f302cf1f793",
+    "all_fields_and_metadata_exact": true,
+    "materialized": true
+  },
+  {
+    "id": "combined-23",
+    "source": "collision.parquet",
+    "rows": 512,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details",
+      "__index_level_0__"
+    ],
+    "sha": "4afabeea87fca98ea660cd492d4b9052275e8602b0f9fb1d428fc86f56327b95",
+    "all_fields_and_metadata_exact": true,
+    "materialized": true
+  },
+  {
+    "id": "combined-24",
+    "source": "numeric.parquet",
+    "rows": 512,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details"
+    ],
+    "sha": "6ce6e799dad8ef5e52f23d203a9d87ab1caac0c1a2667fd9b7b5e710e3724e3e",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-25",
+    "source": "numeric.parquet",
+    "rows": 768,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details",
+      "__index_level_0__"
+    ],
+    "sha": "eb705cbf9c73f793ddd5dded8c56ad29894e614db2bd4a8bd70e8e383a27b13a",
+    "all_fields_and_metadata_exact": true,
+    "materialized": true
+  },
+  {
+    "id": "combined-26",
+    "source": "numeric.parquet",
+    "rows": 512,
+    "columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "coords",
+      "details",
+      "__index_level_0__"
+    ],
+    "sha": "9e796db1e85b2b24a3b5c024257a5c26f0f8a70f15a7f6d14a298b185dfce1f0",
+    "all_fields_and_metadata_exact": true,
+    "materialized": true
+  },
+  {
+    "id": "combined-27",
+    "source": "split-v1.1.0.parquet",
+    "rows": 1,
+    "columns": [
+      "country",
+      "geom"
+    ],
+    "sha": "4f94cea4ee9a7198490511ea92f972b98abb722a33345dac79f8a5e08c97edee",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-28",
+    "source": "split-v1.1.0.parquet",
+    "rows": 2,
+    "columns": [
+      "country",
+      "geom"
+    ],
+    "sha": "3e31616859cf11f053e75a1521c7778161b5e6e674bce042c4282f20eea104b2",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-29",
+    "source": "split-v1.1.0.parquet",
+    "rows": 0,
+    "columns": [
+      "country",
+      "geom"
+    ],
+    "sha": "4aa12deda173056a216a5695afb419ae064338756b6b841d5ead25e6e82a1f06",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-30",
+    "source": "split-v2.0.0.parquet",
+    "rows": 1,
+    "columns": [
+      "country",
+      "geom"
+    ],
+    "sha": "e747a2bd2078e00fcba3eac4042e6cfc277b0aa5b2efa5c9e988d1b2ebd41d69",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-31",
+    "source": "split-v2.0.0.parquet",
+    "rows": 2,
+    "columns": [
+      "country",
+      "geom"
+    ],
+    "sha": "25b61b64907e039e92947de1b464b80849447c402a553799a3d3eee1ad1b8d04",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-32",
+    "source": "split-v2.0.0.parquet",
+    "rows": 0,
+    "columns": [
+      "country",
+      "geom"
+    ],
+    "sha": "e9d621d78ebfb89aa124f1d281bccdf08626990d689b9037a0e93e26219b2dd6",
+    "all_fields_and_metadata_exact": true,
+    "materialized": false
+  }
+]

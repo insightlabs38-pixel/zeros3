@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeParquetColumnRenameMetadata3289
+    regression_test.go:116: actual column-0 rows=5 cols=2 bytes=35652 materialized=false
+    regression_test.go:116: actual column-1 rows=5 cols=1 bytes=4625 materialized=false
+    regression_test.go:116: actual column-2 rows=5 cols=5 bytes=39748 materialized=false
+    regression_test.go:116: actual column-3 rows=5 cols=4 bytes=8398 materialized=false
+    regression_test.go:116: actual column-4 rows=5 cols=2 bytes=30906 materialized=false
+    regression_test.go:116: actual column-5 rows=5 cols=1 bytes=6385 materialized=false
+    regression_test.go:116: actual column-6 rows=5 cols=1 bytes=29677 materialized=false
+    regression_test.go:116: actual column-7 rows=3376 cols=2 bytes=22334 materialized=false
+    regression_test.go:116: actual column-8 rows=3376 cols=2 bytes=47214 materialized=false
+    regression_test.go:116: actual column-9 rows=3376 cols=2 bytes=22316 materialized=false
+    regression_test.go:116: actual column-10 rows=3376 cols=2 bytes=47196 materialized=false
+    regression_test.go:116: actual column-11 rows=3376 cols=2 bytes=25981 materialized=false
+    regression_test.go:116: actual column-12 rows=3376 cols=2 bytes=22532 materialized=false
+    regression_test.go:116: actual column-13 rows=3376 cols=2 bytes=47408 materialized=false
+    regression_test.go:116: actual column-14 rows=3376 cols=2 bytes=22526 materialized=false
+    regression_test.go:116: actual column-15 rows=3376 cols=3 bytes=33662 materialized=false
+    regression_test.go:116: actual rename-16 rows=5 cols=10 bytes=45857 materialized=false
+    regression_test.go:116: actual rename-17 rows=5 cols=6 bytes=35708 materialized=false
+    regression_test.go:116: actual rename-18 rows=3376 cols=4 bytes=88066 materialized=false
+    regression_test.go:116: actual rename-19 rows=3376 cols=5 bytes=99239 materialized=false
+    regression_test.go:116: actual rename-20 rows=3376 cols=10 bytes=231494 materialized=false
+    regression_test.go:116: actual combined-21 rows=512 cols=6 bytes=30304 materialized=false
+    regression_test.go:116: actual combined-22 rows=768 cols=7 bytes=42652 materialized=true
+    regression_test.go:116: actual combined-23 rows=512 cols=7 bytes=31013 materialized=true
+    regression_test.go:116: actual combined-24 rows=512 cols=6 bytes=30265 materialized=false
+    regression_test.go:116: actual combined-25 rows=768 cols=7 bytes=42613 materialized=true
+    regression_test.go:116: actual combined-26 rows=512 cols=7 bytes=30974 materialized=true
+    regression_test.go:116: actual combined-27 rows=1 cols=2 bytes=9136 materialized=false
+    regression_test.go:116: actual combined-28 rows=2 cols=2 bytes=14199 materialized=false
+    regression_test.go:116: actual combined-29 rows=0 cols=2 bytes=6795 materialized=false
+    regression_test.go:116: actual combined-30 rows=1 cols=2 bytes=9543 materialized=false
+    regression_test.go:116: actual combined-31 rows=2 cols=2 bytes=10969 materialized=false
+    regression_test.go:116: actual combined-32 rows=0 cols=2 bytes=8764 materialized=false
+--- PASS: TestBacklogNativeParquetColumnRenameMetadata3289 (0.46s)
+=== RUN   TestBacklogNativeParquetPandasRangeProjection3272
+    stock_oracle_test.go:141: actual pandas default groups=[] rows=0 output=3379 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas default groups=[2 3] rows=512 output=16035 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas default groups=[0 2 5] rows=768 output=23014 materialized=true added=107
+    stock_oracle_test.go:141: actual pandas default groups=[3 1] rows=512 output=16617 materialized=true added=72
+    stock_oracle_test.go:141: actual pandas default groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=86789 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas positive groups=[] rows=0 output=3425 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas positive groups=[2 3] rows=512 output=16064 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas positive groups=[0 2 5] rows=768 output=22969 materialized=true added=108
+    stock_oracle_test.go:141: actual pandas positive groups=[3 1] rows=512 output=16578 materialized=true added=72
+    stock_oracle_test.go:141: actual pandas positive groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=86812 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas negative groups=[] rows=0 output=3448 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas negative groups=[2 3] rows=512 output=16077 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas negative groups=[0 2 5] rows=768 output=22982 materialized=true added=109
+    stock_oracle_test.go:141: actual pandas negative groups=[3 1] rows=512 output=16591 materialized=true added=73
+    stock_oracle_test.go:141: actual pandas negative groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=86827 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas physical-range groups=[] rows=0 output=2723 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas physical-range groups=[2 3] rows=512 output=16980 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas physical-range groups=[0 2 5] rows=768 output=24254 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas physical-range groups=[3 1] rows=512 output=16991 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas physical-range groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=98107 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas multi groups=[] rows=0 output=3071 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas multi groups=[2 3] rows=512 output=18408 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas multi groups=[0 2 5] rows=768 output=26144 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas multi groups=[3 1] rows=512 output=18415 materialized=false added=0
+    stock_oracle_test.go:141: actual pandas multi groups=[0 1 2 3 4 5 6 7 8 9 10 11 12 13] rows=3376 output=105666 materialized=false added=0
+--- PASS: TestBacklogNativeParquetPandasRangeProjection3272 (0.03s)
+PASS
