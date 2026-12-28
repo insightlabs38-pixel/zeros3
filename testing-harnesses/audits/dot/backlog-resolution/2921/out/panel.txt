@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeTileDBGeneration2919
+    regression_test.go:166: actual producer=dense ts=1000 native_gen=2 files=4 new=4 source_add=171154 native_reachable=172059 root=9ec8c45392825a6f9683fa9ca956202553c17d8bf3de122939bca04794e31117
+    regression_test.go:166: actual producer=dense ts=2000 native_gen=3 files=7 new=3 source_add=17173 native_reachable=189653 root=1cdef8967ea41dca0325dab2e5b77a08b3470d5df5dd4bc9d278c3308537e8b6
+    regression_test.go:166: actual producer=dense ts=3000 native_gen=4 files=10 new=3 source_add=23154 native_reachable=214542 root=57bbb8442624b5698e29b8184cc815d253635fdc47392caabbb78d767ecfaa5e
+    regression_test.go:166: actual producer=sparse ts=1000 native_gen=2 files=6 new=6 source_add=30344 native_reachable=245869 root=27e338562d3d6acb7c263b0a1f3885ee388d0461f6e52e5fa9eadf0b5b314aed
+    regression_test.go:166: actual producer=sparse ts=2000 native_gen=3 files=11 new=5 source_add=30333 native_reachable=277839 root=3db53d146074482a0cd86fe6e53cbb5103ff62661d48e390d73340cd03319ba2
+    regression_test.go:166: actual producer=sparse ts=3000 native_gen=4 files=16 new=5 source_add=26589 native_reachable=305022 root=a42e43c3098ccb1c7f22ca1121eb3684acea4e4853fb8d7840d22c356aeab31c
+    regression_test.go:193: actual expected six native exports receipt=7eae56b225210f617167bcec1eed9fa9bdb8ab83275af0c6c0f38d9b2cfbbf7f
+--- PASS: TestBacklogNativeTileDBGeneration2919 (0.08s)
+PASS

@@ -1,0 +1,2 @@
+# Test-only corrected native TileDB producer generation reference
+Same exact DF235 direct reference as2919, initial actual native Walk("/") returns relative file paths such as __commits/name.wrt, while test expected a leading slash. Normalize test path keys only, preserve original failure and separate export directory; native code unchanged. All exact data/visibility/FileTree generation/deep and independent external TileDB full history controls retained.

@@ -1,0 +1,472 @@
+{
+  "dense": {
+    "baseline": {
+      "1000": "920e28466b256b5d2f52c28cc5854f68e1fd619546b54671905cfefe09948dd0",
+      "2000": "394c0714a7d5d3d2148dd567b22e49c08bc08940cfe538b7d609d1539760f634",
+      "3000": "b045a0924075eb4a70f115b6a2667bfa0a4a95d3f8251840b47695ac53c49735"
+    },
+    "rows": [
+      {
+        "step": "original",
+        "delta": {
+          "added": {},
+          "removed": {},
+          "changed": {}
+        },
+        "files": 10,
+        "bytes": 211481,
+        "views": {
+          "1000": "920e28466b256b5d2f52c28cc5854f68e1fd619546b54671905cfefe09948dd0",
+          "2000": "394c0714a7d5d3d2148dd567b22e49c08bc08940cfe538b7d609d1539760f634",
+          "3000": "b045a0924075eb4a70f115b6a2667bfa0a4a95d3f8251840b47695ac53c49735"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {}
+      },
+      {
+        "step": "commit-consolidation",
+        "delta": {
+          "added": {
+            "__commits/__1000_3000_4e88bc7be8bdd2bc7f875d351eca4b01_22.con": [
+              186,
+              "5918c7b9bf9e4cfa693abbd0bd642c74d75a76074c9d68201dcdec23e30241d6"
+            ]
+          },
+          "removed": {},
+          "changed": {}
+        },
+        "files": 11,
+        "bytes": 211667,
+        "views": {
+          "1000": "920e28466b256b5d2f52c28cc5854f68e1fd619546b54671905cfefe09948dd0",
+          "2000": "394c0714a7d5d3d2148dd567b22e49c08bc08940cfe538b7d609d1539760f634",
+          "3000": "b045a0924075eb4a70f115b6a2667bfa0a4a95d3f8251840b47695ac53c49735"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_4e88bc7be8bdd2bc7f875d351eca4b01_22.con": [
+            "__commits/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22.wrt",
+            "__commits/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22.wrt",
+            "__commits/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22.wrt"
+          ]
+        }
+      },
+      {
+        "step": "commit-vacuum",
+        "delta": {
+          "added": {},
+          "removed": {
+            "__commits/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "__commits/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "__commits/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ]
+          },
+          "changed": {}
+        },
+        "files": 8,
+        "bytes": 211667,
+        "views": {
+          "1000": "920e28466b256b5d2f52c28cc5854f68e1fd619546b54671905cfefe09948dd0",
+          "2000": "394c0714a7d5d3d2148dd567b22e49c08bc08940cfe538b7d609d1539760f634",
+          "3000": "b045a0924075eb4a70f115b6a2667bfa0a4a95d3f8251840b47695ac53c49735"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_4e88bc7be8bdd2bc7f875d351eca4b01_22.con": [
+            "__commits/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22.wrt",
+            "__commits/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22.wrt",
+            "__commits/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22.wrt"
+          ]
+        }
+      },
+      {
+        "step": "data-consolidation",
+        "delta": {
+          "added": {
+            "__commits/__1000_3000_4be43f38306252f73247721f3be1b3d6_22.vac": [
+              183,
+              "08f1f7649c4a7656329a10ddf1ded51ef48ca76ddb0a71ace45cd985fe3e1617"
+            ],
+            "__commits/__1000_3000_4be43f38306252f73247721f3be1b3d6_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "__fragments/__1000_3000_4be43f38306252f73247721f3be1b3d6_22/__fragment_metadata.tdb": [
+              4723,
+              "c62f9c43856af606992ae8752e35044e51a3a129b49dfbc14e813f5612221954"
+            ],
+            "__fragments/__1000_3000_4be43f38306252f73247721f3be1b3d6_22/a0.tdb": [
+              166123,
+              "becc07bc207ab3ed0dc1e0a1a41f8619ed889c502db0e8484337eec265506e90"
+            ]
+          },
+          "removed": {},
+          "changed": {}
+        },
+        "files": 12,
+        "bytes": 382696,
+        "views": {
+          "1000": "920e28466b256b5d2f52c28cc5854f68e1fd619546b54671905cfefe09948dd0",
+          "2000": "394c0714a7d5d3d2148dd567b22e49c08bc08940cfe538b7d609d1539760f634",
+          "3000": "b045a0924075eb4a70f115b6a2667bfa0a4a95d3f8251840b47695ac53c49735"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_4be43f38306252f73247721f3be1b3d6_22.vac": [
+            "/__fragments/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22",
+            "/__fragments/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22",
+            "/__fragments/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22"
+          ],
+          "__1000_3000_4e88bc7be8bdd2bc7f875d351eca4b01_22.con": [
+            "__commits/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22.wrt",
+            "__commits/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22.wrt",
+            "__commits/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22.wrt"
+          ]
+        }
+      },
+      {
+        "step": "data-vacuum",
+        "delta": {
+          "added": {
+            "__commits/__1000_3000_5f74bedae1314f99adf3f29d7c2fad70_22.ign": [
+              186,
+              "5918c7b9bf9e4cfa693abbd0bd642c74d75a76074c9d68201dcdec23e30241d6"
+            ]
+          },
+          "removed": {
+            "__commits/__1000_3000_4be43f38306252f73247721f3be1b3d6_22.vac": [
+              183,
+              "08f1f7649c4a7656329a10ddf1ded51ef48ca76ddb0a71ace45cd985fe3e1617"
+            ],
+            "__fragments/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22/__fragment_metadata.tdb": [
+              4740,
+              "7a3b142915d599ca27cf8281985fe90ad86779cd2e5576c1c02571e0674a2ead"
+            ],
+            "__fragments/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22/a0.tdb": [
+              166235,
+              "06b86c7a5b327cc49353cc665c36715cff85cacaf412a3771055c872bf4631cd"
+            ],
+            "__fragments/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22/__fragment_metadata.tdb": [
+              4051,
+              "b16c28e5049f5b47dea8579fe07676e01da791f58eff26322f28cb076def10cf"
+            ],
+            "__fragments/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22/a0.tdb": [
+              13122,
+              "b01e5a02fcde3e1036026ffd688105058cdcb4a31604f09964b4ad7ad0e6928b"
+            ],
+            "__fragments/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22/__fragment_metadata.tdb": [
+              4153,
+              "fbff59e60904a19143e2ff709a070d541e0808350483cb4fdd55fd1342208462"
+            ],
+            "__fragments/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22/a0.tdb": [
+              19001,
+              "5effd49b40dbc59b2b1bef748450ed5d68e80a3bd236b4518eb3f11afd2d68e4"
+            ]
+          },
+          "changed": {}
+        },
+        "files": 6,
+        "bytes": 171397,
+        "views": {
+          "1000": "d0d039b602ba7fe1375893188a54dfd19aa121ba5bf2640e94812634a6797d42",
+          "2000": "d0d039b602ba7fe1375893188a54dfd19aa121ba5bf2640e94812634a6797d42",
+          "3000": "b045a0924075eb4a70f115b6a2667bfa0a4a95d3f8251840b47695ac53c49735"
+        },
+        "exact": {
+          "1000": false,
+          "2000": false,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_4e88bc7be8bdd2bc7f875d351eca4b01_22.con": [
+            "__commits/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22.wrt",
+            "__commits/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22.wrt",
+            "__commits/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22.wrt"
+          ],
+          "__1000_3000_5f74bedae1314f99adf3f29d7c2fad70_22.ign": [
+            "__commits/__1000_1000_600913709b2bf03f5e0ce85d345dc94e_22.wrt",
+            "__commits/__2000_2000_1ae214ff42a96458076ba920403e8aa7_22.wrt",
+            "__commits/__3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22.wrt"
+          ]
+        }
+      }
+    ]
+  },
+  "sparse": {
+    "baseline": {
+      "1000": "9f86f7f5756dadea4417e95e99097fda180466636b9ddd35ba11ef6c8ed31763",
+      "2000": "72bba916a4339baf18282bbd7130afbd5032c1946d05c8c68a2fe978ec1eae4d",
+      "3000": "ce8a658cb8fcd986feff5dc014fee1b8294f34c8dff9e6284a2ea4e7dd0bf1c5"
+    },
+    "rows": [
+      {
+        "step": "original",
+        "delta": {
+          "added": {},
+          "removed": {},
+          "changed": {}
+        },
+        "files": 16,
+        "bytes": 87266,
+        "views": {
+          "1000": "9f86f7f5756dadea4417e95e99097fda180466636b9ddd35ba11ef6c8ed31763",
+          "2000": "72bba916a4339baf18282bbd7130afbd5032c1946d05c8c68a2fe978ec1eae4d",
+          "3000": "ce8a658cb8fcd986feff5dc014fee1b8294f34c8dff9e6284a2ea4e7dd0bf1c5"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {}
+      },
+      {
+        "step": "commit-consolidation",
+        "delta": {
+          "added": {
+            "__commits/__1000_3000_6d0ede35d6b11593c737c67ff16822fd_22.con": [
+              186,
+              "67eb0d724b621aaaad65c0826a40b1a231b12958fa4b067a04c11028f4fdba80"
+            ]
+          },
+          "removed": {},
+          "changed": {}
+        },
+        "files": 17,
+        "bytes": 87452,
+        "views": {
+          "1000": "9f86f7f5756dadea4417e95e99097fda180466636b9ddd35ba11ef6c8ed31763",
+          "2000": "72bba916a4339baf18282bbd7130afbd5032c1946d05c8c68a2fe978ec1eae4d",
+          "3000": "ce8a658cb8fcd986feff5dc014fee1b8294f34c8dff9e6284a2ea4e7dd0bf1c5"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_6d0ede35d6b11593c737c67ff16822fd_22.con": [
+            "__commits/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22.wrt",
+            "__commits/__2000_2000_0e400e78044a787fcb974451f3d466e6_22.wrt",
+            "__commits/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22.wrt"
+          ]
+        }
+      },
+      {
+        "step": "commit-vacuum",
+        "delta": {
+          "added": {},
+          "removed": {
+            "__commits/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "__commits/__2000_2000_0e400e78044a787fcb974451f3d466e6_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "__commits/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ]
+          },
+          "changed": {}
+        },
+        "files": 14,
+        "bytes": 87452,
+        "views": {
+          "1000": "9f86f7f5756dadea4417e95e99097fda180466636b9ddd35ba11ef6c8ed31763",
+          "2000": "72bba916a4339baf18282bbd7130afbd5032c1946d05c8c68a2fe978ec1eae4d",
+          "3000": "ce8a658cb8fcd986feff5dc014fee1b8294f34c8dff9e6284a2ea4e7dd0bf1c5"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_6d0ede35d6b11593c737c67ff16822fd_22.con": [
+            "__commits/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22.wrt",
+            "__commits/__2000_2000_0e400e78044a787fcb974451f3d466e6_22.wrt",
+            "__commits/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22.wrt"
+          ]
+        }
+      },
+      {
+        "step": "data-consolidation",
+        "delta": {
+          "added": {
+            "__commits/__1000_3000_271ded268864c94e2835d67fba9c1d62_22.vac": [
+              183,
+              "7f15e7ae30226398b6a93f297e58e1cfb0497bd2a84f6e4e6e48446d1bfc0b10"
+            ],
+            "__commits/__1000_3000_271ded268864c94e2835d67fba9c1d62_22.wrt": [
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "__fragments/__1000_3000_271ded268864c94e2835d67fba9c1d62_22/__fragment_metadata.tdb": [
+              6283,
+              "7a3cff77d0adbe3137eabe300040a5a77bdc7669f74cce4dc082c06086dc8049"
+            ],
+            "__fragments/__1000_3000_271ded268864c94e2835d67fba9c1d62_22/a0.tdb": [
+              29131,
+              "8e59f706a2a746e31ab29a415968ccfb194352c12b152d3ea7879506609c440a"
+            ],
+            "__fragments/__1000_3000_271ded268864c94e2835d67fba9c1d62_22/d0.tdb": [
+              8005,
+              "3a8225b6299e8f73d210582caaaac4eddf121c1883b3c78e00a4892c4eadf4e5"
+            ],
+            "__fragments/__1000_3000_271ded268864c94e2835d67fba9c1d62_22/d1.tdb": [
+              25282,
+              "2e3b4c77c98045e5dded28eadff268eaa695499e336f3510640d0e31784d905a"
+            ],
+            "__fragments/__1000_3000_271ded268864c94e2835d67fba9c1d62_22/t.tdb": [
+              26712,
+              "f979783a51714f060e9f75660b544ba6dd1344b86ca5a8a979b40d7ab17e31eb"
+            ]
+          },
+          "removed": {},
+          "changed": {}
+        },
+        "files": 21,
+        "bytes": 183048,
+        "views": {
+          "1000": "9f86f7f5756dadea4417e95e99097fda180466636b9ddd35ba11ef6c8ed31763",
+          "2000": "72bba916a4339baf18282bbd7130afbd5032c1946d05c8c68a2fe978ec1eae4d",
+          "3000": "ce8a658cb8fcd986feff5dc014fee1b8294f34c8dff9e6284a2ea4e7dd0bf1c5"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_271ded268864c94e2835d67fba9c1d62_22.vac": [
+            "/__fragments/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22",
+            "/__fragments/__2000_2000_0e400e78044a787fcb974451f3d466e6_22",
+            "/__fragments/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22"
+          ],
+          "__1000_3000_6d0ede35d6b11593c737c67ff16822fd_22.con": [
+            "__commits/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22.wrt",
+            "__commits/__2000_2000_0e400e78044a787fcb974451f3d466e6_22.wrt",
+            "__commits/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22.wrt"
+          ]
+        }
+      },
+      {
+        "step": "data-vacuum",
+        "delta": {
+          "added": {
+            "__commits/__1000_3000_4f1653d44da63ec374323330cc612f0f_22.ign": [
+              186,
+              "67eb0d724b621aaaad65c0826a40b1a231b12958fa4b067a04c11028f4fdba80"
+            ]
+          },
+          "removed": {
+            "__commits/__1000_3000_271ded268864c94e2835d67fba9c1d62_22.vac": [
+              183,
+              "7f15e7ae30226398b6a93f297e58e1cfb0497bd2a84f6e4e6e48446d1bfc0b10"
+            ],
+            "__fragments/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22/__fragment_metadata.tdb": [
+              4467,
+              "126c6dc7eee99bf50c7873bbe21c5bc1d81573402dbef4fbc5f143cd6843d38e"
+            ],
+            "__fragments/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22/a0.tdb": [
+              7954,
+              "555cd22a5291391b4d204eb7d0cf47afe89032f90d2f45c86f13ce783ac09ea6"
+            ],
+            "__fragments/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22/d0.tdb": [
+              6396,
+              "2c23cc918d37535ce53b4aad0c32c9d3403cde99bd79ed6e7a32ba7e736156dd"
+            ],
+            "__fragments/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22/d1.tdb": [
+              11348,
+              "4b0d48bb3ecfe74cee38bb63dd79d49fbec232efd64debf1764ad01218d44249"
+            ],
+            "__fragments/__2000_2000_0e400e78044a787fcb974451f3d466e6_22/__fragment_metadata.tdb": [
+              4404,
+              "797447348e2b9f3a9392ce4bb382be2f06b0fac3b99845d640d5e5b981ebf9ab"
+            ],
+            "__fragments/__2000_2000_0e400e78044a787fcb974451f3d466e6_22/a0.tdb": [
+              10320,
+              "309a28adce828fb9713da963d9a92562e8789258ceca537b87f9ec05b09a727d"
+            ],
+            "__fragments/__2000_2000_0e400e78044a787fcb974451f3d466e6_22/d0.tdb": [
+              6064,
+              "bf23ad8f50d307d46d2b7c8187ab69339a4a429e5d328b9ecfb6fc040f649519"
+            ],
+            "__fragments/__2000_2000_0e400e78044a787fcb974451f3d466e6_22/d1.tdb": [
+              9545,
+              "5a7e80d7a8839bc99401ed4bb206e2442c2d10fdab42db03f7cd14cd164f7586"
+            ],
+            "__fragments/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22/__fragment_metadata.tdb": [
+              4322,
+              "e3435163f44cbaf5b6903288ed1785660452fe3c8557426c0b82175e018f64e6"
+            ],
+            "__fragments/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22/a0.tdb": [
+              8539,
+              "2c8b7aa60e88dbe52ae9e724d363c42acd63c184b22fa2213d7a7742ceda17e5"
+            ],
+            "__fragments/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22/d0.tdb": [
+              5633,
+              "fc25a1982ee90c79e5edff589f47e9b48d48fbb5348d199e1863dd085af88acb"
+            ],
+            "__fragments/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22/d1.tdb": [
+              8095,
+              "86b366bf1fe1b3405a483f143dd9e761fff85bf8025e86bc363ec057e85caf3d"
+            ]
+          },
+          "changed": {}
+        },
+        "files": 9,
+        "bytes": 95964,
+        "views": {
+          "1000": "9f86f7f5756dadea4417e95e99097fda180466636b9ddd35ba11ef6c8ed31763",
+          "2000": "72bba916a4339baf18282bbd7130afbd5032c1946d05c8c68a2fe978ec1eae4d",
+          "3000": "ce8a658cb8fcd986feff5dc014fee1b8294f34c8dff9e6284a2ea4e7dd0bf1c5"
+        },
+        "exact": {
+          "1000": true,
+          "2000": true,
+          "3000": true
+        },
+        "markers": {
+          "__1000_3000_4f1653d44da63ec374323330cc612f0f_22.ign": [
+            "__commits/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22.wrt",
+            "__commits/__2000_2000_0e400e78044a787fcb974451f3d466e6_22.wrt",
+            "__commits/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22.wrt"
+          ],
+          "__1000_3000_6d0ede35d6b11593c737c67ff16822fd_22.con": [
+            "__commits/__1000_1000_5b17d36e62d40ff2a22edaa03fc7ec23_22.wrt",
+            "__commits/__2000_2000_0e400e78044a787fcb974451f3d466e6_22.wrt",
+            "__commits/__3000_3000_55f5cd4d8b64c702c94e8dd3e6465235_22.wrt"
+          ]
+        }
+      }
+    ]
+  }
+}
