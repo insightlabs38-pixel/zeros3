@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeRangeStagingPressure2871
+    regression_test.go:182: actual mixed native virtual ranges mode=0 rep=0 clients=24 blocked heap delta=13233680 final heap delta=12656 alloc=16650584 wall=7.655864ms
+    regression_test.go:182: actual mixed native virtual ranges mode=1 rep=0 clients=24 blocked heap delta=12450848 final heap delta=8064 alloc=15867688 wall=6.083587ms
+    regression_test.go:182: actual mixed native virtual ranges mode=1 rep=1 clients=24 blocked heap delta=12446720 final heap delta=3856 alloc=15863224 wall=6.876917ms
+    regression_test.go:182: actual mixed native virtual ranges mode=0 rep=1 clients=24 blocked heap delta=13221664 final heap delta=528 alloc=16638400 wall=8.675301ms
+    regression_test.go:182: actual mixed native virtual ranges mode=0 rep=2 clients=24 blocked heap delta=13223792 final heap delta=2672 alloc=16639488 wall=7.604652ms
+    regression_test.go:182: actual mixed native virtual ranges mode=1 rep=2 clients=24 blocked heap delta=12444288 final heap delta=1424 alloc=15860304 wall=8.321722ms
+--- PASS: TestBacklogNativeRangeStagingPressure2871 (0.37s)
+PASS

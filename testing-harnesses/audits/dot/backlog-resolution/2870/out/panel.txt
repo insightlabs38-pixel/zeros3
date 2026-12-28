@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeStatsBucketCapture2870
+    regression_test.go:266: actual native stable stats new=false rep=0 buckets=24 objects=4096 allocation=5823224 wall=10.103918ms
+    regression_test.go:266: actual native stable stats new=true rep=0 buckets=24 objects=4096 allocation=5814648 wall=9.167394ms
+    regression_test.go:266: actual native stable stats new=true rep=1 buckets=24 objects=4096 allocation=5814168 wall=8.863094ms
+    regression_test.go:266: actual native stable stats new=false rep=1 buckets=24 objects=4096 allocation=5814864 wall=9.060863ms
+    regression_test.go:266: actual native stable stats new=false rep=2 buckets=24 objects=4096 allocation=5823080 wall=10.157033ms
+    regression_test.go:266: actual native stable stats new=true rep=2 buckets=24 objects=4096 allocation=5814168 wall=10.337611ms
+--- PASS: TestBacklogNativeStatsBucketCapture2870 (4.95s)
+PASS
