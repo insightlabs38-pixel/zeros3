@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeSnapshotSummaryBudget2634
+    regression_test.go:140: native catalog 01a2bac9-10dd-7c56-a048-298b453e9010 rows=4096 bytes=8388608 root=6db9a58d85c5f0f19b577e879e56dbb001c16700175ceddda490ce27bb14007c descriptor=100 SHA=ece141dbe85939a44cd96514d879a0603747577015ed115f1a8590d4912a09c7
+    regression_test.go:140: native catalog 01a2bac9-113f-7679-b6cc-c5f7d2fb6304 rows=4096 bytes=8388712 root=bf12191e632cbabdd3cc6e088e24f1e10a35660951d04392544eaf1f8bf98ba8 descriptor=100 SHA=1ba9779a6b9a5301a08a5a9c36dc94abec115310e647fc4da36c37fce168c678
+    regression_test.go:140: native catalog 01a2bac9-114b-7bfc-8153-0c9f09691a85 rows=4096 bytes=8388816 root=6c39a18f8f2305bdca1bbf7494330c862f523d8f2d6445fb45b2e39553d52524 descriptor=100 SHA=2c15f53a3329650430fad93c681fb38125957d610be5c87fead63c8ae57d5169
+    regression_test.go:140: native catalog 01a2bac9-1154-7b63-83a9-03e17d5f7218 rows=4096 bytes=8388920 root=c734ce20b86b427c288eeade3e79d7bd091187715cb52cd4059341911018be20 descriptor=100 SHA=e04513d015330cb29a8ba79f3bfab085303ed20bd78c8dd78170bf9121c39777
+    regression_test.go:140: native catalog 01a2bac9-1167-7b5f-be5a-68cb8025f54c rows=4096 bytes=8389024 root=5427e3415d9b80c746e1cfa7b56767ff5bd0d988fbbd5f246c9f7f13dd806b5d descriptor=100 SHA=b60bdad15f4b4368152887604ec174a6d5d447a46f55e8510056bd2a8b698686
+    regression_test.go:140: native catalog 01a2bac9-1172-79f6-9523-966427b1cd04 rows=4096 bytes=8389128 root=931b30e804b58372f4082cdbdc408bd1b23e0af6913af75ed0f8f072d1888a80 descriptor=100 SHA=ba98dd3a26a239cf31e94145a70844a5bd0130cbb0e790e2394a42276973232d
+    regression_test.go:181: rep=0 mode=visitor actual snapshots=6 rows=24576 allocated=33800096 mallocs=140931 wall=56.73858ms hits=0 misses=0 decoded rows=0 retained charge=0 entries=0
+    regression_test.go:181: rep=0 mode=subtree-count actual snapshots=6 rows=24576 allocated=31872688 mallocs=75661 wall=40.883522ms hits=466 misses=4930 decoded rows=4171 retained charge=10145940 entries=4930
+    regression_test.go:181: rep=0 mode=native actual snapshots=6 rows=24576 allocated=32012888 mallocs=80637 wall=46.391813ms hits=0 misses=0 decoded rows=0 retained charge=8388408 entries=4076
+    regression_test.go:181: rep=1 mode=visitor actual snapshots=6 rows=24576 allocated=33800096 mallocs=140931 wall=56.435728ms hits=0 misses=0 decoded rows=0 retained charge=0 entries=0
+    regression_test.go:181: rep=1 mode=subtree-count actual snapshots=6 rows=24576 allocated=31872688 mallocs=75661 wall=45.746421ms hits=466 misses=4930 decoded rows=4171 retained charge=10145940 entries=4930
+    regression_test.go:181: rep=1 mode=native actual snapshots=6 rows=24576 allocated=32012280 mallocs=80635 wall=41.543278ms hits=0 misses=0 decoded rows=0 retained charge=8388408 entries=4076
+    regression_test.go:181: rep=2 mode=visitor actual snapshots=6 rows=24576 allocated=33800096 mallocs=140931 wall=58.906195ms hits=0 misses=0 decoded rows=0 retained charge=0 entries=0
+    regression_test.go:181: rep=2 mode=subtree-count actual snapshots=6 rows=24576 allocated=31872688 mallocs=75661 wall=44.059544ms hits=466 misses=4930 decoded rows=4171 retained charge=10145940 entries=4930
+    regression_test.go:181: rep=2 mode=native actual snapshots=6 rows=24576 allocated=32012280 mallocs=80635 wall=37.961567ms hits=0 misses=0 decoded rows=0 retained charge=8388408 entries=4076
+    regression_test.go:181: rep=3 mode=visitor actual snapshots=6 rows=24576 allocated=33800096 mallocs=140931 wall=48.60374ms hits=0 misses=0 decoded rows=0 retained charge=0 entries=0
+    regression_test.go:181: rep=3 mode=subtree-count actual snapshots=6 rows=24576 allocated=31872688 mallocs=75661 wall=36.391066ms hits=466 misses=4930 decoded rows=4171 retained charge=10145940 entries=4930
+    regression_test.go:181: rep=3 mode=native actual snapshots=6 rows=24576 allocated=32012280 mallocs=80635 wall=37.634714ms hits=0 misses=0 decoded rows=0 retained charge=8388408 entries=4076
+--- PASS: TestBacklogNativeSnapshotSummaryBudget2634 (1.30s)
+PASS

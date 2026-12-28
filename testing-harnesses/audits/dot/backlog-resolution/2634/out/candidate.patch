@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159291,7 +159291,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6f99878847cae870f6f75dccc01bc0e96569cffa46016c4e15909fde28919c9c"
++const rgProducerSource = "e5cf6818d156886717953052bf653efa6f6969349e3828ddaf9d6bb1cb2c17f1"
+ 
+ // END rgProducerSource
+ 
+@@ -276605,9 +276605,11 @@
+ }
+ type snapSummaryMemo struct {
+ 	nodes map[volRef]snapSummaryAggregate
++	charged int // retained first/last keys plus conservative map entry charge
+ }
+ 
+ const snapSummaryMemoMax = 16384
++const snapSummaryMemoMaxBytes = 8 << 20
+ 
+ func (m *snapSummaryMemo) node(s *Store, ref volRef) (snapSummaryAggregate, error) {
+ 	if v, ok := m.nodes[ref]; ok {
+@@ -276641,11 +276643,15 @@
+ 			v.bytes += r.bytes
+ 		}
+ 	}
+-	if len(m.nodes) < snapSummaryMemoMax {
++	// Native catalog keys may be long even though the number of nodes is
++	// bounded. Account for both retained boundary strings and map overhead.
++	charge := len(v.first) + len(v.last) + 128
++	if len(m.nodes) < snapSummaryMemoMax && charge <= snapSummaryMemoMaxBytes-m.charged {
+ 		if m.nodes == nil {
+ 			m.nodes = make(map[volRef]snapSummaryAggregate)
+ 		}
+ 		m.nodes[ref] = v
++		m.charged += charge
+ 	}
+ 	return v, nil
+ }
