@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNaturalBundleEncoderProvenance2614
+    regression_test.go:33: genuine source zeros3.go 4194304 sha=59d2b6f31091b236e42da565f213a0988a38b035bb395d4d09df2761700f8f91
+    regression_test.go:33: genuine source go 4194304 sha=ccd493344840aa70128a6967883009b6db30b01c05fe478bb77dee25cd0bacce
+    regression_test.go:33: genuine source zoneinfo.zip 408467 sha=b2d18a7c8fa8142097a48c99609fb3c92db5ee98bc740294e57eab8ae9f94779
+=== RUN   TestBacklogNaturalBundleEncoderProvenance2614/raw-hot
+    regression_test.go:108: arm=raw-hot actual sealed pack=c1648d787ebe6e17c22617ecb95bb55feb9fe516ec052e92b94fb1ee5f3e38ab native plan records=109 physical pack entries=109 exact=0 matched stored bytes=0 potential bitmap bytes=14
+    regression_test.go:111: arm=raw-hot codec=0 records=109 exact=0 source stored=8797075 canonical bytes=3367545 logical=8797075
+=== RUN   TestBacklogNaturalBundleEncoderProvenance2614/ordinary-hot
+    regression_test.go:108: arm=ordinary-hot actual sealed pack=3f36edc4f25e0555727d0ccea6611970f04a4a7f370690da08f4b718ffb1d41f native plan records=109 physical pack entries=109 exact=0 matched stored bytes=0 potential bitmap bytes=14
+    regression_test.go:111: arm=ordinary-hot codec=10 records=52 exact=0 source stored=1310413 canonical bytes=1433069 logical=4602771
+    regression_test.go:111: arm=ordinary-hot codec=17 records=57 exact=0 source stored=1353047 canonical bytes=1934476 logical=4194304
+=== RUN   TestBacklogNaturalBundleEncoderProvenance2614/ordinary-warm
+    regression_test.go:108: arm=ordinary-warm actual sealed pack=3f36edc4f25e0555727d0ccea6611970f04a4a7f370690da08f4b718ffb1d41f native plan records=109 physical pack entries=109 exact=0 matched stored bytes=0 potential bitmap bytes=14
+    regression_test.go:111: arm=ordinary-warm codec=10 records=52 exact=0 source stored=1310413 canonical bytes=1433069 logical=4602771
+    regression_test.go:111: arm=ordinary-warm codec=17 records=57 exact=0 source stored=1353047 canonical bytes=1934476 logical=4194304
+=== RUN   TestBacklogNaturalBundleEncoderProvenance2614/ordinary-cold-local
+    regression_test.go:108: arm=ordinary-cold-local actual sealed pack=3f36edc4f25e0555727d0ccea6611970f04a4a7f370690da08f4b718ffb1d41f native plan records=109 physical pack entries=109 exact=0 matched stored bytes=0 potential bitmap bytes=14
+    regression_test.go:111: arm=ordinary-cold-local codec=10 records=52 exact=0 source stored=1310413 canonical bytes=1433069 logical=4602771
+    regression_test.go:111: arm=ordinary-cold-local codec=17 records=57 exact=0 source stored=1353047 canonical bytes=1934476 logical=4194304
+=== RUN   TestBacklogNaturalBundleEncoderProvenance2614/explicit-dense-cold
+    regression_test.go:108: arm=explicit-dense-cold actual sealed pack=f74dbbf4cbcda7f27173dc5885bdff5b3db05019ddb827f5e564f94c44d78668 native plan records=109 physical pack entries=111 exact=0 matched stored bytes=0 potential bitmap bytes=14
+    regression_test.go:111: arm=explicit-dense-cold codec=6 records=91 exact=0 source stored=1842409 canonical bytes=2258177 logical=6377163
+    regression_test.go:111: arm=explicit-dense-cold codec=17 records=18 exact=0 source stored=750621 canonical bytes=1109368 logical=2419912
+--- PASS: TestBacklogNaturalBundleEncoderProvenance2614 (12.39s)
+    --- PASS: TestBacklogNaturalBundleEncoderProvenance2614/raw-hot (0.05s)
+    --- PASS: TestBacklogNaturalBundleEncoderProvenance2614/ordinary-hot (2.15s)
+    --- PASS: TestBacklogNaturalBundleEncoderProvenance2614/ordinary-warm (2.30s)
+    --- PASS: TestBacklogNaturalBundleEncoderProvenance2614/ordinary-cold-local (2.05s)
+    --- PASS: TestBacklogNaturalBundleEncoderProvenance2614/explicit-dense-cold (5.60s)
+PASS

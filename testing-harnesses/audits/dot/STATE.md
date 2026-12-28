@@ -5556,3 +5556,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 03:12 UTC: actual hourly03:04 notification delivered03:10 matching aa48d88c definition retrieved, live owner and audit refs exact plus canonical remote/local IDEAS/STATE matched; reused active root silently, updated existing automation checkpoint, next04:04. Count580 verified. Refs2610/2611/2612 all0, native2613 queued/active. User/Activity update03:12 count580. No cumulative.
 
 2026-12-28 03:18 UTC: 149711ad verified35 paths refs2610/11/12 plus native2613 source. Native2613 all0 final22c07126 #581 pending publication. 2614 current natural-pack provenance reference active,2615 actual snapshot summary reference queued, single lock. No cumulative.
+
+2026-12-28 03:22 UTC: 86186f09 verified25 paths #581, count581. Native2616 exact #581 whole CLI bundle cat normal0/producer0, race active. Natural provenance2614 all0/HOLD (all actual ordinary raw/hot/warm/local/dense zero canonical exact out of109); snapshot summary2615 ref0, native2618 queued; cross-process generation2617 queued. No cumulative.

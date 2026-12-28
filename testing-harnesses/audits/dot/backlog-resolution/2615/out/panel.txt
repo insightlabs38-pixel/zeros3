@@ -1,0 +1,17 @@
+=== RUN   TestBacklogSnapshotSummaryTraversal2615
+    regression_test.go:110: native catalog 01a2baaa-2c06-71e2-b891-03a79d3a52b2 rows=4096 bytes=34185960 root=df481e2853d6741b7cd285dabe97d1c654d73e19bdbff9bd2da1438f628aa1f9 descriptor=100 SHA=660be6985a2ad9df9a24556c65bbe3b35912d2dc25d68ad21e781c4853481bd4
+    regression_test.go:110: native catalog 01a2baaa-2c20-7846-a622-2cee6ddda81e rows=4096 bytes=34186280 root=eabb45fa3ff5f31041ec141d9633085007beb69fa28733630ad6ea42105ba786 descriptor=100 SHA=9f93cb8a471812def392be55ff65306ef0b34a50da127614e342332af46541bb
+    regression_test.go:110: native catalog 01a2baaa-2c2b-755b-9bd8-02b198e84b67 rows=4096 bytes=34186600 root=e161474518531493b83baa398c97a3d494ac438537733a9f1e82912d2e407af5 descriptor=100 SHA=0c482ceb7acbde1f5f86dd50c7b6a3a887267d7e75e6550b55e5301362ac64cf
+    regression_test.go:110: native catalog 01a2baaa-2c3a-7107-9e89-53b90d516f2f rows=4096 bytes=34186920 root=4010b409acd003728fe683aa9b55f5b826ecc646dc80c451aa8f3f9440de3159 descriptor=100 SHA=55b770edd631a77a5bf320889a434f9ce582b1ecc034f0aa84d3b1e78def08cb
+    regression_test.go:110: native catalog 01a2baaa-2c44-7b1b-8ef1-507bd591314d rows=4096 bytes=34187240 root=b6ce9af5f481cfae53e2ce2435747cefe5121c23ba07ac250452ad7cec664960 descriptor=100 SHA=4df10ddf065f6a1818338a1316de4c44ae09506471c039322f89237404eb3ff3
+    regression_test.go:110: native catalog 01a2baaa-2c54-73fb-9f2e-22f8be1f728f rows=4096 bytes=34187560 root=132378e0cbffdbb8b440a090b8a349462dd04aae3240c143298846cae723d370 descriptor=100 SHA=84fcf2cc5df646904b53dad16e9f83d917c76aadf6ff6be4092543af7623c083
+    regression_test.go:141: rep=0 mode=stock actual snapshots=6 rows=24576 allocated=13298912 mallocs=191932 wall=22.71681ms
+    regression_test.go:141: rep=0 mode=visitor actual snapshots=6 rows=24576 allocated=5629824 mallocs=93608 wall=375.084016ms
+    regression_test.go:141: rep=1 mode=stock actual snapshots=6 rows=24576 allocated=13298304 mallocs=191930 wall=34.362603ms
+    regression_test.go:141: rep=1 mode=visitor actual snapshots=6 rows=24576 allocated=5629824 mallocs=93608 wall=9.962272ms
+    regression_test.go:141: rep=2 mode=stock actual snapshots=6 rows=24576 allocated=13298320 mallocs=191930 wall=13.950893ms
+    regression_test.go:141: rep=2 mode=visitor actual snapshots=6 rows=24576 allocated=5629824 mallocs=93608 wall=10.335324ms
+    regression_test.go:141: rep=3 mode=stock actual snapshots=6 rows=24576 allocated=13298416 mallocs=191931 wall=17.053188ms
+    regression_test.go:141: rep=3 mode=visitor actual snapshots=6 rows=24576 allocated=5629824 mallocs=93608 wall=8.822921ms
+--- PASS: TestBacklogSnapshotSummaryTraversal2615 (1.76s)
+PASS
