@@ -1,0 +1,30 @@
+=== RUN   TestBacklogManifestStage2727
+    regression_test.go:168: actual arm=interleaved physical packs=1 stored bytes=2549123 stage+verify=880.185616ms original distinct=2405
+    regression_test.go:176: actual arm=interleaved LIST start=0 page=16384 union=43 runs=1
+    regression_test.go:176: actual arm=interleaved LIST start=500 page=16384 union=71 runs=1
+    regression_test.go:192: actual arm=interleaved whole stride=1 page=16384 union=19 runs=1 nonshared sum=118
+    regression_test.go:192: actual arm=interleaved whole stride=11 page=16384 union=81 runs=36 nonshared sum=108
+    regression_test.go:176: actual arm=interleaved LIST start=0 page=65536 union=11 runs=1
+    regression_test.go:176: actual arm=interleaved LIST start=500 page=65536 union=19 runs=1
+    regression_test.go:192: actual arm=interleaved whole stride=1 page=65536 union=5 runs=1 nonshared sum=104
+    regression_test.go:192: actual arm=interleaved whole stride=11 page=65536 union=33 runs=1 nonshared sum=102
+    regression_test.go:168: actual arm=meta-run physical packs=1 stored bytes=2550752 stage+verify=1.589540545s original distinct=2405
+    regression_test.go:176: actual arm=meta-run LIST start=0 page=16384 union=3 runs=1
+    regression_test.go:176: actual arm=meta-run LIST start=500 page=16384 union=4 runs=1
+    regression_test.go:192: actual arm=meta-run whole stride=1 page=16384 union=21 runs=2 nonshared sum=219
+    regression_test.go:192: actual arm=meta-run whole stride=11 page=16384 union=87 runs=34 nonshared sum=215
+    regression_test.go:176: actual arm=meta-run LIST start=0 page=65536 union=1 runs=1
+    regression_test.go:176: actual arm=meta-run LIST start=500 page=65536 union=2 runs=1
+    regression_test.go:192: actual arm=meta-run whole stride=1 page=65536 union=7 runs=1 nonshared sum=205
+    regression_test.go:192: actual arm=meta-run whole stride=11 page=65536 union=33 runs=1 nonshared sum=203
+    regression_test.go:168: actual arm=meta-pack physical packs=2 stored bytes=2553164 stage+verify=806.787887ms original distinct=2405
+    regression_test.go:176: actual arm=meta-pack LIST start=0 page=16384 union=4 runs=1
+    regression_test.go:176: actual arm=meta-pack LIST start=500 page=16384 union=4 runs=1
+    regression_test.go:192: actual arm=meta-pack whole stride=1 page=16384 union=20 runs=2 nonshared sum=218
+    regression_test.go:192: actual arm=meta-pack whole stride=11 page=16384 union=82 runs=38 nonshared sum=209
+    regression_test.go:176: actual arm=meta-pack LIST start=0 page=65536 union=1 runs=1
+    regression_test.go:176: actual arm=meta-pack LIST start=500 page=65536 union=2 runs=1
+    regression_test.go:192: actual arm=meta-pack whole stride=1 page=65536 union=6 runs=2 nonshared sum=204
+    regression_test.go:192: actual arm=meta-pack whole stride=11 page=65536 union=33 runs=2 nonshared sum=206
+--- PASS: TestBacklogManifestStage2727 (3.66s)
+PASS

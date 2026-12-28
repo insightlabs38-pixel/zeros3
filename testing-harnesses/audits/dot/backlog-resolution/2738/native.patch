@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95650,12 +95650,21 @@
+ 		return nil, fmt.Errorf("repair: peer manifest fetch failed: %w", err)
+ 	}
+ 	defer resp.Body.Close()
++	if resp.StatusCode != http.StatusOK {
++		// Only this prefix can reach the error report. Do not allocate a
++		// manifest-sized buffer for an unsuccessful response.
++		body, err := io.ReadAll(io.LimitReader(resp.Body, 512))
++		if err != nil {
++			return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
++		}
++		return nil, fmt.Errorf("repair: peer manifest fetch failed: status %d: %s", resp.StatusCode, body)
++	}
++	if resp.ContentLength > maxManifestBin {
++		return nil, fmt.Errorf("repair: peer response for manifest %s exceeds the maximum manifest size -- rejected before publication", uuid)
++	}
+ 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
+ 	if err != nil {
+ 		return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
+-	}
+-	if resp.StatusCode != http.StatusOK {
+-		return nil, fmt.Errorf("repair: peer manifest fetch failed: status %d: %s", resp.StatusCode, body[:min(len(body), 512)])
+ 	}
+ 	if len(body) > maxManifestBin {
+ 		return nil, fmt.Errorf("repair: peer response for manifest %s exceeds the maximum manifest size -- rejected before publication", uuid)
