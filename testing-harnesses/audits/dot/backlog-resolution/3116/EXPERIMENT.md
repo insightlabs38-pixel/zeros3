@@ -1,0 +1,1 @@
+Independent exact per-tag physical byte SHA and type/count/offset/length from all five actual sparse TIFF sources3114, including inline versus referenced numeric/ASCII, exact all original tag identities. Native generic bounded raw selected tag API can retain unknown semantic bytes without assuming nodata or georeference.

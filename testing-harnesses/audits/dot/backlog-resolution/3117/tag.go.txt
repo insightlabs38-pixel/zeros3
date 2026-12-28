@@ -1,0 +1,30 @@
+
+// TIFFPhysicalTagValue is a selected exact source tag's stored bytes. Offset and
+// type/count refer to the pinned IFD; Data is independently owned.
+type TIFFPhysicalTagValue struct{ Present bool; Tag TIFFPhysicalTagInfo; Data []byte }
+func(v *TIFFPhysicalView) readTagLocked(ifd int,id uint16,maxWire int64)(TIFFPhysicalTagValue,error){
+ var out TIFFPhysicalTagValue
+ if v.closed||ifd<0||ifd>=len(v.info.Directories)||maxWire<0{return out,fmt.Errorf("invalid TIFF tag index/budget")}
+ for _,t:=range v.info.Directories[ifd].Tags{if t.ID!=id{continue};if t.Bytes<0||t.Bytes>maxWire||t.Bytes>int64(int(^uint(0)>>1)){return out,fmt.Errorf("TIFF tag wire budget")};p:=make([]byte,int(t.Bytes));if e:=tiffPhysicalReadExact(v.file,p,t.Offset);e!=nil{return out,e};return TIFFPhysicalTagValue{true,t,p},nil};return out,nil
+}
+func(v *TIFFPhysicalView) ReadRawTag(ifd int,id uint16,maxWire int64)(TIFFPhysicalTagValue,error){v.mu.RLock();defer v.mu.RUnlock();return v.readTagLocked(ifd,id,maxWire)}
+type TIFFGDALNoDataInfo struct{
+ Present,NaN,HasValueBits bool
+ Text string
+ BitsPerSample,SampleFormat,ValueBits uint64
+}
+// ReadGDALNoData reports the explicit GDAL_NODATA declaration, not a claim that
+// an absent block has these contents. A textual NaN has no specified payload
+// bits; HasValueBits therefore stays false for it.
+func(v *TIFFPhysicalView) ReadGDALNoData(ifd int,maxWire int64)(TIFFGDALNoDataInfo,error){
+ v.mu.RLock();defer v.mu.RUnlock();var out TIFFGDALNoDataInfo
+ tag,e:=v.readTagLocked(ifd,42113,maxWire);if e!=nil||!tag.Present{return out,e}
+ b:=tag.Data;if tag.Tag.Type!=2||len(b)<2||b[len(b)-1]!=0||bytes.IndexByte(b[:len(b)-1],0)>=0{return out,fmt.Errorf("invalid GDAL_NODATA declaration")}
+ d:=v.info.Directories[ifd];if len(d.Bits)==0||len(d.SampleFormats)==0{return out,fmt.Errorf("missing TIFF sample type")};out=TIFFGDALNoDataInfo{Present:true,Text:string(b[:len(b)-1]),BitsPerSample:d.Bits[0],SampleFormat:d.SampleFormats[0]}
+ for _,x:=range d.Bits{if x!=out.BitsPerSample{return out,nil}};for _,x:=range d.SampleFormats{if x!=out.SampleFormat{return out,nil}}
+ switch{case out.SampleFormat==2&&out.BitsPerSample==16:x,e:=strconv.ParseInt(out.Text,10,16);if e!=nil{return TIFFGDALNoDataInfo{},e};out.ValueBits=uint64(uint16(int16(x)));out.HasValueBits=true
+ case out.SampleFormat==1&&out.BitsPerSample==16:x,e:=strconv.ParseUint(out.Text,10,16);if e!=nil{return TIFFGDALNoDataInfo{},e};out.ValueBits=x;out.HasValueBits=true
+ case out.SampleFormat==3&&(out.BitsPerSample==32||out.BitsPerSample==64):
+  if strings.EqualFold(out.Text,"nan"){out.NaN=true;return out,nil};x,e:=strconv.ParseFloat(out.Text,int(out.BitsPerSample));if e!=nil||math.IsNaN(x)||math.IsInf(x,0){return TIFFGDALNoDataInfo{},fmt.Errorf("unsupported GDAL_NODATA floating declaration")};if out.BitsPerSample==32{out.ValueBits=uint64(math.Float32bits(float32(x)))}else{out.ValueBits=math.Float64bits(x)};out.HasValueBits=true
+ };return out,nil
+}

@@ -1,0 +1,257 @@
+[
+  {
+    "file": "i16-negative.tif",
+    "wire_sha": "0413de61997b135a4c5b47a6d8208fe9b4387bd4fbb3af01ca5a84521c86c067",
+    "tag_present": true,
+    "tag_raw_hex": "2d3939393900",
+    "sample_format": [
+      2
+    ],
+    "bits": [
+      16
+    ],
+    "blocks": [
+      {
+        "index": 0,
+        "offset": 224,
+        "bytes": 130,
+        "present": true
+      },
+      {
+        "index": 1,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 2,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 3,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 4,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 5,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      }
+    ],
+    "actual_gdal_missing_bits": "f1d8"
+  },
+  {
+    "file": "u16-max.tif",
+    "wire_sha": "ce00e8359a5346f3e78ac4d5beaf69b4d7e5aaffa14569f88e89133b5eb7bcc3",
+    "tag_present": true,
+    "tag_raw_hex": "363535333500",
+    "sample_format": [
+      1
+    ],
+    "bits": [
+      16
+    ],
+    "blocks": [
+      {
+        "index": 0,
+        "offset": 224,
+        "bytes": 130,
+        "present": true
+      },
+      {
+        "index": 1,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 2,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 3,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 4,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 5,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      }
+    ],
+    "actual_gdal_missing_bits": "ffff"
+  },
+  {
+    "file": "f32-nan.tif",
+    "wire_sha": "8c6bc43bf6e02e90dd134a41ded3f440ab1ef8ef21b7889c8844fc28fe69851a",
+    "tag_present": true,
+    "tag_raw_hex": "6e616e00",
+    "sample_format": [
+      3
+    ],
+    "bits": [
+      32
+    ],
+    "blocks": [
+      {
+        "index": 0,
+        "offset": 218,
+        "bytes": 209,
+        "present": true
+      },
+      {
+        "index": 1,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 2,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 3,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 4,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 5,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      }
+    ],
+    "actual_gdal_missing_bits": "0000c07f"
+  },
+  {
+    "file": "f64-fraction.tif",
+    "wire_sha": "f9e4236374c160296638f2a2f8f713a078ecb90db206e0d49313cf696c6d5ba5",
+    "tag_present": true,
+    "tag_raw_hex": "2d312e323500",
+    "sample_format": [
+      3
+    ],
+    "bits": [
+      64
+    ],
+    "blocks": [
+      {
+        "index": 0,
+        "offset": 236,
+        "bytes": 185,
+        "present": true
+      },
+      {
+        "index": 1,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 2,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 3,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 4,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 5,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      }
+    ],
+    "actual_gdal_missing_bits": "000000000000f4bf"
+  },
+  {
+    "file": "i16-absent.tif",
+    "wire_sha": "73556305db2f6e4fbb585011ce750880876177b9660fb76da17d400fa381d5cf",
+    "tag_present": false,
+    "tag_raw_hex": null,
+    "sample_format": [
+      2
+    ],
+    "bits": [
+      16
+    ],
+    "blocks": [
+      {
+        "index": 0,
+        "offset": 206,
+        "bytes": 130,
+        "present": true
+      },
+      {
+        "index": 1,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 2,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 3,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 4,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      },
+      {
+        "index": 5,
+        "offset": 0,
+        "bytes": 0,
+        "present": false
+      }
+    ],
+    "actual_gdal_missing_bits": "0000"
+  }
+]
