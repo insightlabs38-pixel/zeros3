@@ -1,0 +1,9 @@
+=== RUN   TestBacklogGraphRewrite2672
+=== RUN   TestBacklogGraphRewrite2672/{1_false}
+=== NAME  TestBacklogGraphRewrite2672
+    regression_test.go:116: maintenance: the store was not opened for online maintenance
+=== NAME  TestBacklogGraphRewrite2672/{1_false}
+    testing.go:2062: test executed panic(nil) or runtime.Goexit: subtest may have called FailNow on a parent test
+--- FAIL: TestBacklogGraphRewrite2672 (0.28s)
+    --- FAIL: TestBacklogGraphRewrite2672/{1_false} (0.02s)
+FAIL

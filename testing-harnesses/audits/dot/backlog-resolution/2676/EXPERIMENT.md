@@ -1,0 +1,2 @@
+# D46-I4 actual per-record carrier context classification
+2670 proved native combined existing layout verify, remote roundtrip and maintenance. Combined saves only 80 bytes plus one 4KiB allocation over separate fixture. Current carrier indexes first dictionary for all records. Measure actual classification, exact keep decision and transport using the verified two-family combined pack. No production patch/default. A correction requires preservation of live-cover checks and exact per-record identity; do not infer context for raw payloads.

@@ -1,0 +1,4 @@
+# D49-I7 native large-rewrite graph delta versus exact rebuild
+Actual original DF49 bulk subtraction may reread many removed manifests; current graph includes many newer paths. Same native 2048 genuine small Go-file bodies cloned from one exact store. Build actual graph in each arm, then identical deterministic updates plus explicit history prune at 1/10/35/100% and separate 35% retained-snapshot control. Compare current incremental mark vs deliberate exact full rebuild by dropping only derived graph (not deletion/rotation proof); exact native live chunk/manifest multiplicities and lengths, all current bodies/native deep. Measure mark CPU wall/alloc and current native actual graph status; no threshold/default unless real evidence. Private fixture and no physical-deletion proof weakening.
+
+Corrected reference 2672: acquire actual exclusive maintenance ownership rather than ordinary owner; prior fixture refusal preserved. No engine changes.
