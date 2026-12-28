@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3262/inspect.py", line 1, in <module>
+    import pathlib,sys,json,hashlib,base64,struct,pyarrow as pa,pyarrow.parquet as pq
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/parquet/__init__.py", line 20, in <module>
+    from .core import *
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 23, in <module>
+    import inspect
+  File "/tmp/zs-resume/studies/3262/inspect.py", line 5, in <module>
+    src=base/'zs-geo-metadata3261'/f'split-{tag}.parquet';f=pq.ParquetFile(src,page_checksum_verification=True,arrow_extensions_enabled=False)
+                                                            ^^^^^^^^^^^^^^
+AttributeError: partially initialized module 'pyarrow.parquet' has no attribute 'ParquetFile' (most likely due to a circular import)

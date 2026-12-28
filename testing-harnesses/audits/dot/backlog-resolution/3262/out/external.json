@@ -1,0 +1,210 @@
+[
+  {
+    "file": "split-v1.1.0.parquet-0.parquet",
+    "selected": [],
+    "rows": 0,
+    "sha": "5dd21225f305d73286c736d4173af8de219d0443b324a0018c40ef3226236d44",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v1.1.0.parquet-1.parquet",
+    "selected": [
+      0
+    ],
+    "rows": 1,
+    "sha": "a05c37231a48dceb9cd55d9c9b5f1896ce2e95df9317dc7ee739f71bb39f0372",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "MultiPolygon"
+    ],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v1.1.0.parquet-2.parquet",
+    "selected": [
+      1
+    ],
+    "rows": 1,
+    "sha": "7851ef7c887890de19d058821e663ac8482ef36bf69ae057eb8b84e6460675af",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "Polygon"
+    ],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v1.1.0.parquet-3.parquet",
+    "selected": [
+      1,
+      2
+    ],
+    "rows": 2,
+    "sha": "caa98a8fbdf0577d735ff48fd025dbc564edc1ea2ce8d45e36b433a30a204c9f",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "Polygon"
+    ],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v1.1.0.parquet-4.parquet",
+    "selected": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "rows": 5,
+    "sha": "c4c76d2ee89437c4974a10ac966c7ae9e935c66a87ca5379a6a168715872a77a",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "MultiPolygon",
+      "Polygon"
+    ],
+    "known_types_correct": true,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v2.0.0.parquet-0.parquet",
+    "selected": [],
+    "rows": 0,
+    "sha": "1d0047a630313b7e36d98be6a75b0019d52a0f3cee59aa1a1d07c39e6f1e2c7a",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v2.0.0.parquet-1.parquet",
+    "selected": [
+      0
+    ],
+    "rows": 1,
+    "sha": "90581d50af6f16037ce63420a80039c74685d23cbeabd1f382ef6210884c6239",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "MultiPolygon"
+    ],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v2.0.0.parquet-2.parquet",
+    "selected": [
+      1
+    ],
+    "rows": 1,
+    "sha": "c8bc12d7f34fd59c14ec11dfebff3c6e90de114aef8776a3a0df2807d3ed9dbb",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "Polygon"
+    ],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v2.0.0.parquet-3.parquet",
+    "selected": [
+      1,
+      2
+    ],
+    "rows": 2,
+    "sha": "55fba11f67e40ae3f800513c00964766761b5538f5702f5e32e09174ba5e0207",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "Polygon"
+    ],
+    "known_types_correct": false,
+    "bbox_retained": true
+  },
+  {
+    "file": "split-v2.0.0.parquet-4.parquet",
+    "selected": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "rows": 5,
+    "sha": "69af2877d52847feace993a58e783368323958f6e3d0981600ba84335cb17c7f",
+    "geo_unchanged": true,
+    "embedded_equal": true,
+    "declared_types": [
+      "Polygon",
+      "MultiPolygon"
+    ],
+    "actual_types": [
+      "MultiPolygon",
+      "Polygon"
+    ],
+    "known_types_correct": true,
+    "bbox_retained": true
+  },
+  {
+    "file": "data_index_bloom_encoding_stats.parquet-0.parquet",
+    "rows": 14,
+    "sha": "4b95877aad2791859f3c8bfa294d8ec02d45ac82bd698169ebb33ec470a302e2",
+    "bloom_preserved": false,
+    "declared_length": null
+  },
+  {
+    "file": "data_index_bloom_encoding_with_length.parquet-0.parquet",
+    "rows": 14,
+    "sha": "89070d981b5afb8adfcc1f6ab87427419cca98e9c1c388ccd31c198514f5d0e5",
+    "bloom_preserved": true,
+    "declared_length": 2064
+  }
+]

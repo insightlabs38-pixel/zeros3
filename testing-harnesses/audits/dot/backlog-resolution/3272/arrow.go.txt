@@ -1,0 +1,47 @@
+// pqArrowAppendRequiredI64 extends a known Arrow schema without reconstructing
+// original fields. A new Message/Schema/field-vector prefix points forward
+// into the byte-exact original FlatBuffer graph, moved as one aligned region,
+// and to one new required int64 field. Original relative offsets all survive.
+func pqArrowAppendRequiredI64(v []byte,name string)([]byte,error){
+ old,e:=base64.StdEncoding.DecodeString(string(v));bad:=func()([]byte,error){return nil,pqRefuse("unrecognized Arrow schema for pandas index materialization")}
+ if e!=nil||len(old)<8||name==""||uint64(len(old))+uint64(len(name))+512>math.MaxInt32{return bad()}
+ base:=4;if binary.LittleEndian.Uint32(old)==0xffffffff{base=8}
+ if len(old)<base+4||uint64(binary.LittleEndian.Uint32(old[base-4:]))!=uint64(len(old)-base){return bad()}
+ bound:=func(at,n int)bool{return at>=base&&n>=0&&at<=len(old)&&n<=len(old)-at}
+ deref:=func(at int)(int,bool){if !bound(at,4){return 0,false};d:=uint64(binary.LittleEndian.Uint32(old[at:]));if d==0||d>=uint64(len(old)-at){return 0,false};return at+int(d),true}
+ table:=func(t,maxFields int)([]int,bool){
+  if !bound(t,4){return nil,false};vt:=int64(t)-int64(int32(binary.LittleEndian.Uint32(old[t:])))
+  if vt<int64(base)||vt>int64(len(old)-4){return nil,false};a:=int(vt);n,size:=int(binary.LittleEndian.Uint16(old[a:])),int(binary.LittleEndian.Uint16(old[a+2:]))
+  if n<4||n>4+2*maxFields||n%2!=0||!bound(a,n)||size<4||!bound(t,size){return nil,false}
+  fields:=make([]int,maxFields);for i:=range fields{at:=4+2*i;if at+2>n{break};d:=int(binary.LittleEndian.Uint16(old[a+at:]));if d==0{continue};if d<4||d>=size{return nil,false};fields[i]=t+d}
+  return fields,true
+ }
+ msg,ok:=deref(base);if !ok{return bad()};m,ok:=table(msg,5);if !ok||m[1]==0||!bound(m[1],1)||old[m[1]]!=1||m[3]!=0&&(!bound(m[3],8)||binary.LittleEndian.Uint64(old[m[3]:])!=0){return bad()}
+ sc,ok:=deref(m[2]);if !ok{return bad()};s,ok:=table(sc,4);if !ok{return bad()}
+ vec,ok:=deref(s[1]);if !ok||!bound(vec,4){return bad()}
+ n:=uint64(binary.LittleEndian.Uint32(old[vec:]));if n>uint64((len(old)-vec-4)/4)||uint64(len(old))+4*n+uint64(len(name))+512>math.MaxInt32{return bad()}
+ fields:=make([]int,int(n));for i:=range fields{a,ok:=deref(vec+4+4*i);if !ok{return bad()};fields[i]=a}
+ b:=append(slices.Clone(old[:base]),make([]byte,4)...)
+ align:=func(n int){for (len(b)-base)%n!=0{b=append(b,0)}}
+ newTable:=func(offsets []uint16,size,alignment int)int{
+  align(2);vt:=len(b);b=binary.LittleEndian.AppendUint16(b,uint16(4+2*len(offsets)));b=binary.LittleEndian.AppendUint16(b,uint16(size));for _,x:=range offsets{b=binary.LittleEndian.AppendUint16(b,x)}
+  align(alignment);t:=len(b);b=append(b,make([]byte,size)...);binary.LittleEndian.PutUint32(b[t:],uint32(t-vt));return t
+ }
+ off:=func(slot,target int)bool{if slot<base||slot+4>len(b)||target<=slot||uint64(target-slot)>math.MaxUint32{return false};binary.LittleEndian.PutUint32(b[slot:],uint32(target-slot));return true}
+ mo:=[]uint16{0,6,8,0,0};if m[0]!=0{mo[0]=4};if m[4]!=0{mo[4]=12};mt:=newTable(mo,16,4)
+ if m[0]!=0{if !bound(m[0],2){return bad()};copy(b[mt+4:mt+6],old[m[0]:m[0]+2])};b[mt+6]=1
+ so:=[]uint16{0,8,0,0};if s[0]!=0{so[0]=4};if s[2]!=0{so[2]=12};if s[3]!=0{so[3]=16};st:=newTable(so,20,4)
+ if s[0]!=0{if !bound(s[0],2){return bad()};copy(b[st+4:st+6],old[s[0]:s[0]+2])}
+ if !off(base,mt)||!off(mt+8,st){return bad()}
+ align(4);fv:=len(b);b=binary.LittleEndian.AppendUint32(b,uint32(len(fields)+1));b=append(b,make([]byte,4*(len(fields)+1))...);if !off(st+8,fv){return bad()}
+ align(8);shift:=len(b)-base;b=append(b,old[base:]...)
+ for i,a:=range fields{if !off(fv+4+4*i,a+shift){return bad()}}
+ for _,x:=range [][2]int{{m[4],mt+12},{s[2],st+12},{s[3],st+16}}{if x[0]!=0{a,ok:=deref(x[0]);if !ok||!off(x[1],a+shift){return bad()}}}
+ ft:=newTable([]uint16{4,0,8,12,0,0,0},16,4);b[ft+8]=2 // Int union
+ if !off(fv+4+4*len(fields),ft){return bad()}
+ align(4);ns:=len(b);b=binary.LittleEndian.AppendUint32(b,uint32(len(name)));b=append(b,name...);b=append(b,0);if !off(ft+4,ns){return bad()}
+ it:=newTable([]uint16{4,8},12,4);binary.LittleEndian.PutUint32(b[it+4:],64);b[it+8]=1 // signed
+ if !off(ft+12,it){return bad()}
+ for len(b)%8!=0{b=append(b,0)};binary.LittleEndian.PutUint32(b[base-4:],uint32(len(b)-base))
+ return base64.StdEncoding.AppendEncode(nil,b),nil
+}

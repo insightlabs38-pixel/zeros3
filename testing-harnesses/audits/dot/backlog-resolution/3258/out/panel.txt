@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeParquetPublicProjectionLarge3258
+    regression_test.go:98: actual zs-pq-bloom3254-airport-zstd-0.parquet rows=0 wire=782 page bytes=0 blooms=0 reused=0 copied=0
+    regression_test.go:98: actual zs-pq-bloom3254-airport-zstd-1.parquet rows=1024 wire=59557 page bytes=44147 blooms=7 reused=0 copied=57822
+    regression_test.go:98: actual zs-pq-bloom3254-airport-zstd-2.parquet rows=1328 wire=78517 page bytes=58245 blooms=14 reused=44425 copied=31428
+    regression_test.go:98: actual zs-pq-bloom3254-airport-zstd-3.parquet rows=3376 wire=196551 page bytes=147026 blooms=28 reused=101785 copied=90184
+    regression_test.go:98: actual zs-pq-bloom3254-airport-gzip-0.parquet rows=0 wire=782 page bytes=0 blooms=0 reused=0 copied=0
+    regression_test.go:98: actual zs-pq-bloom3254-airport-gzip-1.parquet rows=1024 wire=59503 page bytes=44093 blooms=7 reused=0 copied=57768
+    regression_test.go:98: actual zs-pq-bloom3254-airport-gzip-2.parquet rows=1328 wire=78417 page bytes=58145 blooms=14 reused=44324 copied=31429
+    regression_test.go:98: actual zs-pq-bloom3254-airport-gzip-3.parquet rows=3376 wire=196261 page bytes=146736 blooms=28 reused=101498 copied=90181
+    regression_test.go:98: actual zs-file-reference3138-inline-0.parquet rows=128 wire=2613339 page bytes=2611682 blooms=0 reused=2611682 copied=0
+    regression_test.go:98: actual zs-file-reference3138-inline-1.parquet rows=256 wire=5886216 page bytes=5883717 blooms=0 reused=5875790 copied=7927
+    regression_test.go:98: actual zs-file-reference3138-inline-2.parquet rows=474 wire=9833583 page bytes=9829400 blooms=0 reused=9829400 copied=0
+    regression_test.go:98: actual zs-parquet-cdc3136-rg262144-cdc64k-v1-0.parquet rows=131084 wire=1100100 page bytes=1098164 blooms=0 reused=1094567 copied=3939
+    regression_test.go:114: actual public projections=12 rows=143398 bytes=20103608 metadata=205557 blooms=98 named=19703471 copied=370678; alternating pinned tree and current object source
+--- PASS: TestBacklogNativeParquetPublicProjectionLarge3258 (1.59s)
+PASS

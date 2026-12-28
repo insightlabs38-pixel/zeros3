@@ -1,0 +1,86 @@
+[
+  {
+    "n": 0,
+    "column": {
+      "file_offset": 0,
+      "file_path": "",
+      "physical_type": "INT64",
+      "num_values": 0,
+      "path_in_schema": "x",
+      "is_stats_set": false,
+      "statistics": null,
+      "geo_statistics": null,
+      "compression": "SNAPPY",
+      "encodings": [
+        "PLAIN",
+        "RLE"
+      ],
+      "has_dictionary_page": true,
+      "dictionary_page_offset": 4,
+      "data_page_offset": 0,
+      "total_compressed_size": 15,
+      "total_uncompressed_size": 14,
+      "bloom_filter_offset": null,
+      "bloom_filter_length": null
+    }
+  },
+  {
+    "n": 3,
+    "column": {
+      "file_offset": 0,
+      "file_path": "",
+      "physical_type": "INT64",
+      "num_values": 3,
+      "path_in_schema": "x",
+      "is_stats_set": true,
+      "statistics": {
+        "has_min_max": true,
+        "min": 1,
+        "max": 3,
+        "null_count": 0,
+        "distinct_count": null,
+        "num_values": 3,
+        "physical_type": "INT64"
+      },
+      "geo_statistics": null,
+      "compression": "SNAPPY",
+      "encodings": [
+        "PLAIN",
+        "RLE",
+        "RLE_DICTIONARY"
+      ],
+      "has_dictionary_page": true,
+      "dictionary_page_offset": 19,
+      "data_page_offset": 56,
+      "total_compressed_size": 112,
+      "total_uncompressed_size": 111,
+      "bloom_filter_offset": null,
+      "bloom_filter_length": null
+    }
+  },
+  {
+    "n": 0,
+    "column": {
+      "file_offset": 0,
+      "file_path": "",
+      "physical_type": "INT64",
+      "num_values": 0,
+      "path_in_schema": "x",
+      "is_stats_set": false,
+      "statistics": null,
+      "geo_statistics": null,
+      "compression": "SNAPPY",
+      "encodings": [
+        "PLAIN",
+        "RLE"
+      ],
+      "has_dictionary_page": true,
+      "dictionary_page_offset": 131,
+      "data_page_offset": 0,
+      "total_compressed_size": 15,
+      "total_uncompressed_size": 14,
+      "bloom_filter_offset": null,
+      "bloom_filter_length": null
+    }
+  }
+]

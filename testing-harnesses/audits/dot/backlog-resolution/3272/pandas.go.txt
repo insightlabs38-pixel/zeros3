@@ -1,0 +1,106 @@
+// A pandas RangeIndex exists only as a file-level descriptor. A row-group
+// projection must preserve its original logical labels, not silently reset.
+type pqPandasProjection struct {
+ meta,arrow *tcFields
+ old,next []byte
+ name string // nonempty when an explicit index column is needed
+ firsts []int64
+ step int64
+}
+func pqRangeLength(start,stop,step int64)(uint64,bool){
+ if step==0{return 0,false}
+ if step>0{if start>=stop{return 0,true};d:=uint64(stop)-uint64(start);return 1+(d-1)/uint64(step),true}
+ if start<=stop{return 0,true};d:=uint64(start)-uint64(stop);return 1+(d-1)/(uint64(0)-uint64(step)),true
+}
+func pqRangeValue(first,step int64,k uint64)(int64,bool){
+ if step==0{return 0,false}
+ mag:=uint64(step);if step<0{mag=uint64(0)-mag}
+ hi,lo:=bits.Mul64(mag,k);if hi!=0{return 0,false}
+ if step>0{if lo>uint64(math.MaxInt64)-uint64(first){return 0,false};return int64(uint64(first)+lo),true}
+ if lo>uint64(first)-uint64(1<<63){return 0,false};return int64(uint64(first)-lo),true
+}
+func pqPlanPandasRows(meta *tcFields,all []*tcFields,groups []int,names []string)(*pqPandasProjection,error){
+ kvs,ok:=meta.list(5);if !ok{return nil,nil}
+ p:=&pqPandasProjection{}
+ for _,kv:=range kvs{k,_:=tcGet[[]byte](kv,1);if string(k)!="pandas"{continue};v,has:=tcGet[[]byte](kv,2);if p.meta!=nil||!has{return nil,pqRefuse("invalid pandas metadata")};p.meta,p.old=kv,v}
+ if p.meta==nil{return nil,nil}
+ var obj map[string]json.RawMessage;var indexes []json.RawMessage
+ if json.Unmarshal(p.old,&obj)!=nil||json.Unmarshal(obj["index_columns"],&indexes)!=nil||indexes==nil{return nil,pqRefuse("invalid pandas index metadata")}
+ var rng map[string]json.RawMessage
+ for _,x:=range indexes{
+  var physical string;if json.Unmarshal(x,&physical)==nil{if !slices.Contains(names,physical){return nil,pqRefuse("pandas physical index column absent")};continue}
+  if len(indexes)!=1||json.Unmarshal(x,&rng)!=nil{return nil,pqRefuse("unrecognized pandas index descriptor")}
+ }
+ if rng==nil{return nil,nil} // physical indexes travel with their original columns
+ var kind string;var start,stop,step int64
+ if json.Unmarshal(rng["kind"],&kind)!=nil||kind!="range"||json.Unmarshal(rng["start"],&start)!=nil||json.Unmarshal(rng["stop"],&stop)!=nil||json.Unmarshal(rng["step"],&step)!=nil||step==0||!json.Valid(rng["name"]){return nil,pqRefuse("invalid pandas RangeIndex")}
+ offsets:=make([]int64,len(all)+1)
+ for i,g:=range all{n,ok:=tcGet[int64](g,3);if !ok||n<0||n>math.MaxInt64-offsets[i]{return nil,errPQDamaged};offsets[i+1]=offsets[i]+n}
+ total:=offsets[len(all)];count,ok:=pqRangeLength(start,stop,step);if !ok||count!=uint64(total){return nil,pqRefuse("pandas RangeIndex row count differs")}
+ contiguous:=true;first,end:=int64(-1),int64(-1);selected:=int64(0)
+ p.firsts=make([]int64,len(groups));p.step=step
+ for i,g:=range groups{
+  if g<0||g>=len(all){return nil,errPQDamaged}
+  a,z:=offsets[g],offsets[g+1];n:=z-a;if n==0{continue}
+  if n>math.MaxInt64-selected{return nil,errPQDamaged};selected+=n
+  v,ok:=pqRangeValue(start,step,uint64(a));if !ok{return nil,pqRefuse("pandas RangeIndex overflows int64")};p.firsts[i]=v
+  if first<0{first=a}else if a!=end{contiguous=false};end=z
+ }
+ if contiguous{
+  lo,hi:=start,start
+  if first>=0{var ok bool;lo,ok=pqRangeValue(start,step,uint64(first));if !ok{return nil,errPQDamaged};if end==total{hi=stop}else{hi,ok=pqRangeValue(start,step,uint64(end));if !ok{return nil,errPQDamaged}}}
+  rng["start"],_=json.Marshal(lo);rng["stop"],_=json.Marshal(hi);x,e:=json.Marshal(rng);if e!=nil{return nil,e};obj["index_columns"],_=json.Marshal([]json.RawMessage{x})
+ }else{
+  var name string;_ = json.Unmarshal(rng["name"],&name)
+  if name==""||slices.Contains(names,name){name="__index_level_0__";for i:=1;slices.Contains(names,name);i++{name=fmt.Sprintf("__index_level_%d__",i)}}
+  p.name=name
+  var columns []json.RawMessage;if json.Unmarshal(obj["columns"],&columns)!=nil||columns==nil{return nil,pqRefuse("invalid pandas column descriptors")}
+  col:=map[string]json.RawMessage{"name":rng["name"],"metadata":json.RawMessage("null"),"pandas_type":json.RawMessage(`"int64"`),"numpy_type":json.RawMessage(`"int64"`)}
+  col["field_name"],_=json.Marshal(name);x,e:=json.Marshal(col);if e!=nil{return nil,e};columns=append(columns,x);obj["columns"],_=json.Marshal(columns);obj["index_columns"],_=json.Marshal([]string{name})
+ }
+ var e error;p.next,e=json.Marshal(obj);if e!=nil{return nil,e}
+ for _,kv:=range kvs{k,_:=tcGet[[]byte](kv,1);if string(k)=="ARROW:schema"{if p.arrow!=nil{return nil,pqRefuse("duplicate Arrow schema")};if _,ok:=tcGet[[]byte](kv,2);!ok{return nil,pqRefuse("invalid Arrow schema")};p.arrow=kv}}
+ return p,nil
+}
+// Serialize a constant arithmetic progression as exact standard Parquet
+// DELTA_BINARY_PACKED pages without allocating its logical row values.
+func pqPandasIndexPages(first,step,n int64,emit func([]byte)error)(int64,error){
+ if n<0{return 0,errPQDamaged}
+ if n>0{if _,ok:=pqRangeValue(first,step,uint64(n-1));!ok{return 0,pqRefuse("pandas index range overflows int64")}}
+ var size int64
+ for at:=int64(0);at<n;{
+  k:=min(int64(1<<20),n-at);v,_:=pqRangeValue(first,step,uint64(at))
+  body:=binary.AppendUvarint(nil,4096);body=binary.AppendUvarint(body,4);body=binary.AppendUvarint(body,uint64(k));body=tcAppendInt(body,v)
+  for blocks:=(k-1+4095)/4096;blocks>0;blocks--{body=tcAppendInt(body,step);body=append(body,0,0,0,0)}
+  dh:=tcFields{{1,tcI32,k},{2,tcI32,int64(5)},{3,tcI32,int64(3)},{4,tcI32,int64(3)}}
+  ph:=tcFields{{1,tcI32,int64(0)},{2,tcI32,int64(len(body))},{3,tcI32,int64(len(body))},{4,tcI32,int64(int32(crc32.ChecksumIEEE(body)))},{5,tcStruct,&dh}}
+  page:=tcAppendFields(nil,&ph);page=append(page,body...)
+  if int64(len(page))>math.MaxInt64-size{return 0,errPQDamaged};if e:=emit(page);e!=nil{return 0,e};size+=int64(len(page));at+=k
+ }
+ return size,nil
+}
+func (p *pqPandasProjection) materialize(meta *tcFields,groups []*tcFields,schema []*tcFields,kept int,total *int64,literal func([]byte))error{
+ if p.name==""{return nil}
+ name:=[]byte(p.name);leaf:=tcFields{{1,tcI32,int64(2)},{3,tcI32,int64(0)},{4,tcBinary,name}}
+ schema[0].set(5,tcI32,int64(kept)+1);meta.set(2,tcListType,tcListOf(append(schema,&leaf)))
+ if orders,ok:=tcGet[*tcList](meta,7);ok{empty:=tcFields{};order:=tcFields{{1,tcStruct,&empty}};orders.items=append(orders.items,&order)}
+ for i,g:=range groups{
+  cols,ok:=g.list(1);if !ok{return errPQDamaged}
+  n,ok:=tcGet[int64](g,3);if !ok||n<0{return errPQDamaged}
+  off:=*total
+  size,e:=pqPandasIndexPages(p.firsts[i],p.step,n,func(page []byte)error{if int64(len(page))>math.MaxInt64-*total{return errPQDamaged};literal(page);return nil});if e!=nil{return e}
+  md:=tcFields{{1,tcI32,int64(2)},{2,tcListType,&tcList{t:tcI32,items:[]any{int64(5),int64(3)}}},{3,tcListType,&tcList{t:tcBinary,items:[]any{name}}},{4,tcI32,int64(0)},{5,tcI64,n},{6,tcI64,size},{7,tcI64,size},{9,tcI64,off}}
+  c:=tcFields{{2,tcI64,int64(0)},{3,tcStruct,&md}};g.set(1,tcListType,tcListOf(append(cols,&c)))
+  plain,ok:=tcGet[int64](g,2);if !ok||plain<0||size>math.MaxInt64-plain{return errPQDamaged};g.set(2,tcI64,plain+size)
+  if compressed,ok:=tcGet[int64](g,6);ok{if compressed<0||size>math.MaxInt64-compressed{return errPQDamaged};g.set(6,tcI64,compressed+size)}
+ }
+ return nil
+}
+func(p *pqPandasProjection) update()error{
+ if p.arrow!=nil{
+  v,ok:=tcGet[[]byte](p.arrow,2);if !ok{return errPQDamaged}
+  var e error;if p.name!=""{v,e=pqArrowAppendRequiredI64(v,p.name);if e!=nil{return e}}
+  v,e=pqArrowReplaceSchemaMetadata(v,p.old,p.next,"pandas");if e!=nil{return e};p.arrow.set(2,tcBinary,v)
+ }
+ p.meta.set(2,tcBinary,p.next);return nil
+}
