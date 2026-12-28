@@ -1,0 +1,88 @@
+{
+  "repo": "vega/vega-datasets",
+  "revision": "d6242eb1a61366ad9a1ff8ad6b7a50680bf3d171",
+  "sources": [
+    {
+      "file": "seattle-weather.csv",
+      "blob": "0f38b53bdc1c42c5e5d484f33b9d4d7b229e0e59",
+      "output": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be  /workspace/scratch/59970b1bf780/zs-alp-actual3175/seattle-weather.csv\n48219 /workspace/scratch/59970b1bf780/zs-alp-actual3175/seattle-weather.csv\n",
+      "exit": 0
+    },
+    {
+      "file": "stocks.csv",
+      "blob": "58e2ce1bed01eeebe29f5b4be32344aaec5532c0",
+      "output": "f9953ac6693e587476b4ebf2f0b00d9bb95371ca8c39da4cc6155077b3e417cd  /workspace/scratch/59970b1bf780/zs-alp-actual3175/stocks.csv\n12245 /workspace/scratch/59970b1bf780/zs-alp-actual3175/stocks.csv\n",
+      "exit": 0
+    },
+    {
+      "file": "cars.json",
+      "blob": "1d56d3fa6da01af9ece2d6397892fe5bb6f47c3d",
+      "output": "f686a53678b21f4231e2f6a5ba7ce5761d9d39204fccdea1caa29fb8c460e319  /workspace/scratch/59970b1bf780/zs-alp-actual3175/cars.json\n100492 /workspace/scratch/59970b1bf780/zs-alp-actual3175/cars.json\n",
+      "exit": 0
+    },
+    {
+      "file": "airports.csv",
+      "blob": "114c202bcc6784c8358b54f9ef152c54ec6c5fba",
+      "output": "caeb10d97cf2946792f7f2b4e28b692c655bb6c5f0a8e048ea3625b538266dd3  /workspace/scratch/59970b1bf780/zs-alp-actual3175/airports.csv\n210363 /workspace/scratch/59970b1bf780/zs-alp-actual3175/airports.csv\n",
+      "exit": 0
+    }
+  ],
+  "provenance": [
+    {
+      "name": "airports",
+      "path": "airports.csv",
+      "licenses": [
+        {
+          "name": "other-open",
+          "title": "https://www.usa.gov/government-works"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Federal Aviation Administration",
+          "path": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/"
+        }
+      ]
+    },
+    {
+      "name": "cars",
+      "path": "cars.json",
+      "licenses": [
+        {
+          "name": "notspecified",
+          "title": "The original was distributed in 1982 for educational and scientific purposes.",
+          "path": "http://lib.stat.cmu.edu/datasets/cars.desc"
+        }
+      ],
+      "sources": [
+        {
+          "title": "StatLib Datasets Archive",
+          "path": "http://lib.stat.cmu.edu/datasets/"
+        }
+      ]
+    },
+    {
+      "name": "seattle_weather",
+      "path": "seattle-weather.csv",
+      "licenses": [
+        {
+          "name": "other-pd",
+          "title": "U.S. Government Dataset",
+          "path": "https://www.usa.gov/government-works"
+        }
+      ],
+      "sources": [
+        {
+          "title": "NOAA National Climatic Data Center",
+          "path": "https://www.ncdc.noaa.gov/cdo-web/datatools/records"
+        }
+      ]
+    },
+    {
+      "name": "stocks",
+      "path": "stocks.csv"
+    }
+  ],
+  "reference": "https://github.com/alamb/alp_benchmark/blob/main/download_data.sh (CWI corpus 6.7GiB, beyond current workspace capacity; no claim of running it).",
+  "policy": "Raw source datasets not redistributed; exact public Git blob and SHA256 can be fetched independently. Dataset-specific licensing differs; only measurement/code published."
+}
