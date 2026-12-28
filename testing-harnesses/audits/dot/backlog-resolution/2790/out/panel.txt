@@ -1,0 +1,21 @@
+=== RUN   TestBacklogGroupedSealSizing2790
+    regression_test.go:94: actual native seal 3 rows=6144 bytes=817022 candidate=false repeat32 wall=60.398107ms alloc=54523968 mallocs=578
+    regression_test.go:94: actual native seal 3 rows=6144 bytes=817022 candidate=true repeat32 wall=8.332353ms alloc=19922944 mallocs=64
+    regression_test.go:94: actual native seal 3 rows=6144 bytes=817022 candidate=false repeat32 wall=13.287077ms alloc=54523904 mallocs=576
+    regression_test.go:94: actual native seal 3 rows=6144 bytes=817022 candidate=true repeat32 wall=5.66134ms alloc=19922944 mallocs=64
+    regression_test.go:94: actual native seal 3 rows=6144 bytes=817022 candidate=false repeat32 wall=13.433168ms alloc=54523904 mallocs=576
+    regression_test.go:94: actual native seal 3 rows=6144 bytes=817022 candidate=true repeat32 wall=6.296439ms alloc=19922944 mallocs=64
+    regression_test.go:94: actual native seal 1 rows=128 bytes=16937 candidate=false repeat32 wall=228.686µs alloc=677888 mallocs=288
+    regression_test.go:94: actual native seal 1 rows=128 bytes=16937 candidate=true repeat32 wall=135.024µs alloc=417792 mallocs=64
+    regression_test.go:94: actual native seal 1 rows=128 bytes=16937 candidate=false repeat32 wall=1.001808ms alloc=677888 mallocs=288
+    regression_test.go:94: actual native seal 1 rows=128 bytes=16937 candidate=true repeat32 wall=340.534µs alloc=417792 mallocs=64
+    regression_test.go:94: actual native seal 1 rows=128 bytes=16937 candidate=false repeat32 wall=327.084µs alloc=677888 mallocs=288
+    regression_test.go:94: actual native seal 1 rows=128 bytes=16937 candidate=true repeat32 wall=144.278µs alloc=417792 mallocs=64
+    regression_test.go:94: actual native seal 2 rows=1920 bytes=255230 candidate=false repeat32 wall=3.735401ms alloc=13367296 mallocs=448
+    regression_test.go:94: actual native seal 2 rows=1920 bytes=255230 candidate=true repeat32 wall=2.36387ms alloc=6291456 mallocs=64
+    regression_test.go:94: actual native seal 2 rows=1920 bytes=255230 candidate=false repeat32 wall=3.414297ms alloc=13367296 mallocs=448
+    regression_test.go:94: actual native seal 2 rows=1920 bytes=255230 candidate=true repeat32 wall=1.612335ms alloc=6291456 mallocs=64
+    regression_test.go:94: actual native seal 2 rows=1920 bytes=255230 candidate=false repeat32 wall=3.809513ms alloc=13367296 mallocs=448
+    regression_test.go:94: actual native seal 2 rows=1920 bytes=255230 candidate=true repeat32 wall=3.236909ms alloc=6291456 mallocs=64
+--- PASS: TestBacklogGroupedSealSizing2790 (21.67s)
+PASS

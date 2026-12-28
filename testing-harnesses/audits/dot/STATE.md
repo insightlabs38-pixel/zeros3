@@ -5768,3 +5768,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:53 UTC: 018bc8d7 verified9 paths; 2788 actual native all0, accepted #610 pending separate publication verification. 2789 unused-import build failure retained, corrected queued; 2790 reference running. No cumulative.
 
 2026-12-28 08:54 UTC: c82936b3 verified27 paths, accepted count610. 2790 actual native sealed reference compiling/running (build0), 2789 corrected waiting serial. 2791 targeted primary research durable accounting design after actual studies, no native policy. Reclaimed473.9MB old compiler archive cache. No cumulative.
+
+2026-12-28 08:56 UTC: 76e9e83d verified4 paths, count610. 2790 actual native sealed capacity reference0, all sizes meaningful lower parser allocation. 2792 native candidate active. 2789 final assertion failed due actual tree overlay retaining removed visible file's physical data; 2793 corrects reference with exact current/retained visible distinction. No cumulative.
