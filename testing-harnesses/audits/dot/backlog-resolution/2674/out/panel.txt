@@ -1,0 +1,8 @@
+=== RUN   TestBacklogGraphCheckpointEconomics2674
+    regression_test.go:204: actual graph mark=rebuild: no graph seq=1 roots=8455 graph bytes=767808 chunks=4497 manifests=4224
+    regression_test.go:224: counts-only chunks live=4497 raw=157446 flate1=157463 flate6=157463 native reconstruct memory=263404 encode=178.409µs decode=317.259µs
+    regression_test.go:224: counts-only manifests live=4224 raw=247192 flate1=240798 flate6=228021 native reconstruct memory=318976 encode=642.36µs decode=353.494µs
+    regression_test.go:230: actual graph mark=rebuild: no graph seq=1 roots=8455 graph bytes=767808 chunks=4497 manifests=4224
+    regression_test.go:234: actual source keys=4096 full graph rebuild first=19.59116ms reopen=27.221322ms; counts-only lower bound
+--- PASS: TestBacklogGraphCheckpointEconomics2674 (0.78s)
+PASS

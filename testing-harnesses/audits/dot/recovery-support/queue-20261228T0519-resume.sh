@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Resume only interrupted work after confirming the old root is not running.
+# All studies independent; no cumulative application.
+set -euo pipefail
+cd /tmp/zs-resume
+export PATH="/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin:$PATH"
+export GOCACHE=/tmp/zs-resume/cache TMPDIR=/workspace/scratch/59970b1bf780/zs-native-stage-tmp
+source=/tmp/zs-base235/zeros3.go
+blob=1baf52aba7b0f17a40d9b176629462465becff13
+test "$(git hash-object "$source")" = "$blob"
+# Use a single active native worker. Do not launch if its lease is held.
+exec 9>/tmp/native-stage-0329.lock
+flock -n 9 || { echo "Existing native worker owns lock, do not duplicate"; exit 0; }
+run(){
+ local n=$1 kind=$2 re=$3
+ local dir=studies/$n
+ if test -f "$dir/out/qualification.exit"; then
+  echo "Study $n already has terminal receipt $(cat "$dir/out/qualification.exit"); preserve, no repeat"; return
+ fi
+ # Preserve incomplete output rather than overwrite it.
+ if test -d "$dir/out"; then mv "$dir/out" "$dir/out-interrupted-$(date -u +%Y%m%dT%H%M%S)"; fi
+ if test "$kind" = native; then
+  bash recovery-support/qualify-independent.sh "$source" "$blob" "$dir" "$re" producer_guard235_test.go owner_helpers1467_test.go "$dir/out" || true
+ else
+  bash recovery-support/qualify-reference.single-20261226T1617.sh "$source" "$blob" "$dir" "$re" owner_helpers1467_test.go "$dir/out" || true
+ fi
+}
+run 2657 native '^TestBacklogSelectedIndexLifetime2657$'
+run 2658 ref '^TestBacklogNativeNegativePair2658$'
+if ! test -s /workspace/scratch/59970b1bf780/zs-old-df235-2659 || ! sha256sum -c studies/2659/predecessor.sha256 >/dev/null; then
+ go build -o /workspace/scratch/59970b1bf780/zs-old-df235-2659 "$source" >studies/2659/predecessor-build.txt 2>&1
+ sha256sum /workspace/scratch/59970b1bf780/zs-old-df235-2659 >studies/2659/predecessor.sha256
+fi
+run 2659 native '^TestBacklogNativeCRCSeal2659$'
+run 2660 ref '^TestBacklogFailedSharedTarget2660$'
+run 2661 ref '^TestBacklogSparseResidualPrograms2661$'
+run 2663 ref '^TestBacklogProgramBudget2663$'
+run 2664 ref '^TestBacklogNativeNegativePair2664$'
+run 2666 ref '^TestBacklogPairPriceFactoring2666$'
+if ! test -f studies/2665/out/qualification.exit; then
+ (
+  srcdir=/workspace/scratch/59970b1bf780/zs-2659-src
+  mkdir -p "$srcdir"
+  if ! test -s "$srcdir/zeros3.go"; then
+   cp "$source" "$srcdir/zeros3.go"
+   (cd "$srcdir" && patch -p1 < /tmp/zs-resume/studies/2659/out/candidate.patch)
+  fi
+  test "$(git hash-object "$srcdir/zeros3.go")" = bad317ee6563df8bdf1fcd8676fee1bda48708b5
+  test "$(sha256sum "$srcdir/zeros3.go" | cut -d' ' -f1)" = 60b375c78234740e315304d99b5e253f81a565de9a18a26725dda55677469476
+  source="$srcdir/zeros3.go"
+  blob=bad317ee6563df8bdf1fcd8676fee1bda48708b5
+  run 2665 ref '^TestBacklogNativeCRCSealMixed2665$|^TestBacklogNativeCRCFolded2665$'
+ )
+fi
+run 2667 native '^TestBacklogFailedSharedTarget2667$'
+run 2668 ref '^TestBacklogSparseResidualPrograms2668$'
+run 2669 ref '^TestBacklogProgramBudget2669$'
+run 2670 ref '^TestBacklogMultiDictionaryCold2670$'
+run 2671 ref '^TestBacklogGraphCheckpointEconomics2671$'
+run 2672 ref '^TestBacklogGraphRewrite2672$'
+run 2673 native '^TestBacklogSparseResidualPrograms2673$'
+run 2674 ref '^TestBacklogGraphCheckpointEconomics2674$'
+run 2675 ref '^TestBacklogGraphRewrite2675$'
+run 2676 ref '^TestBacklogMultiDictionaryCold2676$'
+run 2677 ref '^TestBacklogMemoPruneHandoff2677$'
+run 2678 ref '^TestBacklogProgramAgeCost2678$'
+run 2679 ref '^TestBacklogLoosePresenceBatch2679$'
+run 2680 ref '^TestBacklogGraphRewrite2680$'

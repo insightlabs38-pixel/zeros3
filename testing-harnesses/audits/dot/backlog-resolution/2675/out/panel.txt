@@ -1,0 +1,23 @@
+=== RUN   TestBacklogGraphRewrite2675
+=== RUN   TestBacklogGraphRewrite2675/{1_false}
+    regression_test.go:181: ratio=1 pinned=false arm=0 actual changed=20 pruned=20 graph=delta chunks=2042 manifests=2048 mark wall=1.206286ms allocation=1001128
+    regression_test.go:163: exact native delta and rebuild counts differ
+=== RUN   TestBacklogGraphRewrite2675/{10_false}
+    regression_test.go:181: ratio=10 pinned=false arm=0 actual changed=204 pruned=204 graph=delta chunks=2042 manifests=2048 mark wall=3.249232ms allocation=2046824
+    regression_test.go:163: exact native delta and rebuild counts differ
+=== RUN   TestBacklogGraphRewrite2675/{35_false}
+    regression_test.go:181: ratio=35 pinned=false arm=0 actual changed=716 pruned=716 graph=delta chunks=2042 manifests=2048 mark wall=9.359127ms allocation=5153160
+    regression_test.go:163: exact native delta and rebuild counts differ
+=== RUN   TestBacklogGraphRewrite2675/{100_false}
+    regression_test.go:181: ratio=100 pinned=false arm=0 actual changed=2048 pruned=2048 graph=delta chunks=2042 manifests=2048 mark wall=23.175614ms allocation=14821672
+    regression_test.go:163: exact native delta and rebuild counts differ
+=== RUN   TestBacklogGraphRewrite2675/{35_true}
+    regression_test.go:181: ratio=35 pinned=true arm=0 actual changed=716 pruned=716 graph=delta chunks=2904 manifests=2764 mark wall=8.241103ms allocation=4206120
+    regression_test.go:163: exact native delta and rebuild counts differ
+--- FAIL: TestBacklogGraphRewrite2675 (1.07s)
+    --- FAIL: TestBacklogGraphRewrite2675/{1_false} (0.11s)
+    --- FAIL: TestBacklogGraphRewrite2675/{10_false} (0.12s)
+    --- FAIL: TestBacklogGraphRewrite2675/{35_false} (0.16s)
+    --- FAIL: TestBacklogGraphRewrite2675/{100_false} (0.31s)
+    --- FAIL: TestBacklogGraphRewrite2675/{35_true} (0.21s)
+FAIL
