@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7ae2b1b6ff973590d105b7e1de47a7a57defc93af31fe47a45bbb1d2eed36b48"
++const rgProducerSource = "8a862f8aa4dffb9b0ada0e3e137801b7a66cf355998b8f446d7d1843458e25d0"
+ 
+ // END rgProducerSource
+ 
+@@ -342182,12 +342182,15 @@
+ 	Inline        bool
+ }
+ type TIFFPhysicalBlockInfo struct {
+-	Offset, Bytes int64
+-	Present       bool
++	Offset, Bytes                                                          int64
++	Present                                                                bool
++	Band, X, Y, PhysicalWidth, PhysicalHeight, VisibleWidth, VisibleHeight uint64
+ }
+ type TIFFPhysicalDirectoryInfo struct {
+ 	Offset, Next                                                                                                       int64
+ 	SubfileType, Width, Height, TileWidth, TileHeight, Samples, Compression, Photometric, Predictor, Planar, FillOrder uint64
++	Tiled                                                                                                              bool
++	BlockWidth, BlockHeight, RowsPerStrip                                                                              uint64
+ 	Bits, SampleFormats                                                                                                []uint64
+ 	Tags                                                                                                               []TIFFPhysicalTagInfo
+ 	Blocks                                                                                                             []TIFFPhysicalBlockInfo
+@@ -342237,7 +342240,7 @@
+ 	return nil
+ }
+ 
+-// FileTreeOpenTIFFPhysical opens a pinned tiled classic TIFF/BigTIFF physical
++// FileTreeOpenTIFFPhysical opens a pinned tiled/stripped classic TIFF/BigTIFF physical
+ // view. The caller supplies metadata, directory, aggregate tag/block and prefix
+ // budgets. It inventories tagged bytes and physical blocks only; no CRS,
+ // predictor, compression, nodata or missing logical pixel interpretation.
+@@ -342475,14 +342478,34 @@
+ 			id  uint16
+ 			dst *uint64
+ 			req bool
+-		}{{254, &d.SubfileType, false}, {256, &d.Width, true}, {257, &d.Height, true}, {322, &d.TileWidth, true}, {323, &d.TileHeight, true}, {277, &d.Samples, false}, {259, &d.Compression, false}, {262, &d.Photometric, true}, {317, &d.Predictor, false}, {284, &d.Planar, false}, {266, &d.FillOrder, false}} {
++		}{{254, &d.SubfileType, false}, {256, &d.Width, true}, {257, &d.Height, true}, {322, &d.TileWidth, false}, {323, &d.TileHeight, false}, {278, &d.RowsPerStrip, false}, {277, &d.Samples, false}, {259, &d.Compression, false}, {262, &d.Photometric, true}, {317, &d.Predictor, false}, {284, &d.Planar, false}, {266, &d.FillOrder, false}} {
+ 			if e := scalar(x.id, x.dst, x.req); e != nil {
+ 				return nil, e
+ 			}
+ 		}
+-		if d.Width == 0 || d.Height == 0 || d.TileWidth == 0 || d.TileHeight == 0 || d.Samples == 0 || d.Planar != 1 && d.Planar != 2 {
+-			return nil, fmt.Errorf("TIFF tile geometry")
++		if d.Width == 0 || d.Height == 0 || d.Samples == 0 || d.Planar != 1 && d.Planar != 2 {
++			return nil, fmt.Errorf("TIFF block geometry")
++		}
++		_, hasTileOffsets := tags[324]
++		_, hasStripOffsets := tags[273]
++		if hasTileOffsets == hasStripOffsets {
++			return nil, fmt.Errorf("ambiguous or unsupported TIFF block layout")
++		}
++		d.Tiled = hasTileOffsets
++		offsetTag, countTag := uint16(324), uint16(325)
++		if d.Tiled {
++			if d.TileWidth == 0 || d.TileHeight == 0 {
++				return nil, fmt.Errorf("TIFF tile geometry")
++			}
++			d.BlockWidth, d.BlockHeight = d.TileWidth, d.TileHeight
++		} else {
++			if d.RowsPerStrip == 0 {
++				d.RowsPerStrip = d.Height
++			}
++			d.BlockWidth, d.BlockHeight = d.Width, min(d.RowsPerStrip, d.Height)
++			offsetTag, countTag = 273, 279
+ 		}
++
+ 		d.Bits, e = vals(258, d.Samples)
+ 		if e != nil {
+ 			return nil, e
+@@ -342500,11 +342523,12 @@
+ 		if len(d.Bits) != 1 && uint64(len(d.Bits)) != d.Samples || len(d.SampleFormats) != 1 && uint64(len(d.SampleFormats)) != d.Samples {
+ 			return nil, fmt.Errorf("TIFF sample geometry")
+ 		}
+-		cols, rows := (d.Width-1)/d.TileWidth+1, (d.Height-1)/d.TileHeight+1
++		cols, rows := (d.Width-1)/d.BlockWidth+1, (d.Height-1)/d.BlockHeight+1
+ 		if cols > ^uint64(0)/rows {
+ 			return nil, errRepLimit
+ 		}
+-		expected := cols * rows
++		perPlane := cols * rows
++		expected := perPlane
+ 		if d.Planar == 2 {
+ 			if expected > ^uint64(0)/d.Samples {
+ 				return nil, errRepLimit
+@@ -342515,11 +342539,11 @@
+ 			return nil, fmt.Errorf("TIFF block budget")
+ 		}
+ 		maxBlocks -= int64(expected)
+-		offsets, e := vals(324, expected)
++		offsets, e := vals(offsetTag, expected)
+ 		if e != nil {
+ 			return nil, e
+ 		}
+-		counts, e := vals(325, expected)
++		counts, e := vals(countTag, expected)
+ 		if e != nil {
+ 			return nil, e
+ 		}
+@@ -342529,14 +342553,30 @@
+ 		d.Blocks = make([]TIFFPhysicalBlockInfo, len(offsets))
+ 		for i, at := range offsets {
+ 			length := counts[i]
++			local := uint64(i)
++			band := uint64(0)
++			if d.Planar == 2 {
++				band = local / perPlane
++				local %= perPlane
++			}
++			x, y := local%cols, local/cols
++			vw, vh := min(d.BlockWidth, d.Width-x*d.BlockWidth), min(d.BlockHeight, d.Height-y*d.BlockHeight)
++			ph := d.BlockHeight
++			if !d.Tiled {
++				ph = vh
++			}
++			block := TIFFPhysicalBlockInfo{Band: band, X: x, Y: y, PhysicalWidth: d.BlockWidth, PhysicalHeight: ph, VisibleWidth: vw, VisibleHeight: vh}
+ 			if at == 0 && length == 0 {
++				d.Blocks[i] = block
+ 				continue
+ 			}
+ 			if at == 0 || length == 0 || at > uint64(size) || length > uint64(size)-at {
+ 				return nil, fmt.Errorf("TIFF block extent")
+ 			}
+-			d.Blocks[i] = TIFFPhysicalBlockInfo{Offset: int64(at), Bytes: int64(length), Present: true}
++			block.Offset, block.Bytes, block.Present = int64(at), int64(length), true
++			d.Blocks[i] = block
+ 		}
++
+ 		info.Directories = append(info.Directories, d)
+ 		if next != 0 {
+ 			pending = append(pending, next)
