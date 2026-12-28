@@ -1,0 +1,366 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -211609,6 +211609,363 @@
+ 	return nil
+ }
+ 
++// Native producer schema metadata is intentionally a typed physical view:
++// raw datatype/order/filter identifiers and exact byte values, not a query
++// implementation. Labels are not yet qualified.
++type TileDBSchemaFilter struct {
++	Kind    uint8
++	Options []byte
++}
++type TileDBSchemaPipeline struct {
++	MaxChunkSize uint32
++	Filters      []TileDBSchemaFilter
++}
++type TileDBSchemaDimension struct {
++	Name               string
++	Type               uint8
++	CellValNum         uint32
++	Filters            TileDBSchemaPipeline
++	Domain, TileExtent []byte
++	NullTileExtent     bool
++}
++type TileDBSchemaAttribute struct {
++	Name            string
++	Type            uint8
++	CellValNum      uint32
++	Filters         TileDBSchemaPipeline
++	Fill            []byte
++	Nullable        bool
++	Validity, Order uint8
++	Enumeration     string
++}
++type TileDBSchemaRange struct {
++	Raw       []byte
++	StartSize uint64
++}
++type TileDBSchemaCurrentDomain struct {
++	Version uint32
++	Empty   bool
++	Kind    uint8
++	Ranges  []TileDBSchemaRange
++}
++type TileDBArraySchemaInfo struct {
++	Source                          TileDBGenericInfo
++	Version                         uint32
++	AllowsDuplicates                bool
++	ArrayType, TileOrder, CellOrder uint8
++	Capacity                        uint64
++	Coords, Offsets, Validity       TileDBSchemaPipeline
++	Dimensions                      []TileDBSchemaDimension
++	Attributes                      []TileDBSchemaAttribute
++	Enumerations                    map[string]string
++	CurrentDomain                   TileDBSchemaCurrentDomain
++}
++type TileDBEnumerationInfo struct {
++	Source     TileDBGenericInfo
++	Version    uint32
++	Name, Path string
++	Type       uint8
++	CellValNum uint32
++	Ordered    bool
++	Values     []byte
++	Offsets    []uint64
++}
++type tileDBSchemaCursor struct {
++	b           []byte
++	rows, names int64
++	err         error
++}
++
++func (c *tileDBSchemaCursor) fail(e error) {
++	if c.err == nil {
++		c.err = e
++	}
++}
++func (c *tileDBSchemaCursor) take(n uint64) []byte {
++	if c.err != nil {
++		return nil
++	}
++	if n > uint64(len(c.b)) {
++		c.fail(io.ErrUnexpectedEOF)
++		return nil
++	}
++	p := c.b[:int(n)]
++	c.b = c.b[int(n):]
++	return p
++}
++func (c *tileDBSchemaCursor) u8() uint8 {
++	b := c.take(1)
++	if len(b) != 1 {
++		return 0
++	}
++	return b[0]
++}
++func (c *tileDBSchemaCursor) u32() uint32 {
++	b := c.take(4)
++	if len(b) != 4 {
++		return 0
++	}
++	return binary.LittleEndian.Uint32(b)
++}
++func (c *tileDBSchemaCursor) u64() uint64 {
++	b := c.take(8)
++	if len(b) != 8 {
++		return 0
++	}
++	return binary.LittleEndian.Uint64(b)
++}
++func (c *tileDBSchemaCursor) flag() bool {
++	v := c.u8()
++	if v > 1 {
++		c.fail(fmt.Errorf("invalid schema boolean"))
++	}
++	return v == 1
++}
++func (c *tileDBSchemaCursor) count() int {
++	n := uint64(c.u32())
++	if c.err != nil {
++		return 0
++	}
++	if n > uint64(c.rows) || n > uint64(len(c.b)) || n > uint64(int(^uint(0)>>1)) {
++		c.fail(fmt.Errorf("schema row budget"))
++		return 0
++	}
++	c.rows -= int64(n)
++	return int(n)
++}
++func (c *tileDBSchemaCursor) name() string {
++	n := uint64(c.u32())
++	if c.err != nil {
++		return ""
++	}
++	if n > uint64(c.names) {
++		c.fail(fmt.Errorf("schema name budget"))
++		return ""
++	}
++	c.names -= int64(n)
++	return string(c.take(n))
++}
++func (c *tileDBSchemaCursor) filters() TileDBSchemaPipeline {
++	p := TileDBSchemaPipeline{MaxChunkSize: c.u32()}
++	n := c.count()
++	p.Filters = make([]TileDBSchemaFilter, 0, n)
++	for i := 0; i < n && c.err == nil; i++ {
++		kind := c.u8()
++		size := c.u32()
++		p.Filters = append(p.Filters, TileDBSchemaFilter{kind, c.take(uint64(size))})
++	}
++	return p
++}
++func tileDBSchemaTypeWidth(t uint8) (uint64, bool) {
++	switch t {
++	case 0, 2, 9, 14, 16:
++		return 4, true
++	case 1, 3, 10:
++		return 8, true
++	case 4, 5, 6, 11, 12, 40, 41:
++		return 1, true
++	case 7, 8, 13, 15:
++		return 2, true
++	default:
++		if t >= 18 && t <= 39 {
++			return 8, true
++		}
++		return 0, false
++	}
++}
++func (c *tileDBSchemaCursor) dimension() TileDBSchemaDimension {
++	d := TileDBSchemaDimension{Name: c.name(), Type: c.u8(), CellValNum: c.u32(), Filters: c.filters()}
++	d.Domain = c.take(c.u64())
++	d.NullTileExtent = c.flag()
++	if !d.NullTileExtent {
++		width, ok := tileDBSchemaTypeWidth(d.Type)
++		if !ok {
++			c.fail(fmt.Errorf("unsupported dimension datatype"))
++		} else {
++			d.TileExtent = c.take(width)
++		}
++	}
++	return d
++}
++func (c *tileDBSchemaCursor) attribute() TileDBSchemaAttribute {
++	a := TileDBSchemaAttribute{Name: c.name(), Type: c.u8(), CellValNum: c.u32(), Filters: c.filters()}
++	a.Fill = c.take(c.u64())
++	a.Nullable = c.flag()
++	a.Validity = c.u8()
++	a.Order = c.u8()
++	a.Enumeration = c.name()
++	return a
++}
++func tileDBParseSchemaV22(data []byte, maxRows, maxNames int64) (TileDBArraySchemaInfo, error) {
++	var s TileDBArraySchemaInfo
++	c := tileDBSchemaCursor{b: data, rows: maxRows, names: maxNames}
++	s.Version = c.u32()
++	if s.Version != 22 {
++		return s, fmt.Errorf("unsupported array schema version")
++	}
++	s.AllowsDuplicates = c.flag()
++	s.ArrayType = c.u8()
++	s.TileOrder = c.u8()
++	s.CellOrder = c.u8()
++	s.Capacity = c.u64()
++	if s.ArrayType > 1 {
++		return s, fmt.Errorf("unsupported array type")
++	}
++	s.Coords = c.filters()
++	s.Offsets = c.filters()
++	s.Validity = c.filters()
++	n := c.count()
++	s.Dimensions = make([]TileDBSchemaDimension, 0, n)
++	for i := 0; i < n && c.err == nil; i++ {
++		s.Dimensions = append(s.Dimensions, c.dimension())
++	}
++	n = c.count()
++	s.Attributes = make([]TileDBSchemaAttribute, 0, n)
++	for i := 0; i < n && c.err == nil; i++ {
++		s.Attributes = append(s.Attributes, c.attribute())
++	}
++	if c.u32() != 0 {
++		return s, fmt.Errorf("dimension labels not qualified")
++	}
++	n = c.count()
++	s.Enumerations = make(map[string]string, n)
++	for i := 0; i < n && c.err == nil; i++ {
++		name, p := c.name(), c.name()
++		if _, ok := s.Enumerations[name]; ok {
++			c.fail(fmt.Errorf("duplicate enumeration identity"))
++		}
++		s.Enumerations[name] = p
++	}
++	s.CurrentDomain.Version = c.u32()
++	s.CurrentDomain.Empty = c.flag()
++	if s.CurrentDomain.Version != 0 {
++		return s, fmt.Errorf("unsupported current-domain version")
++	}
++	if !s.CurrentDomain.Empty {
++		s.CurrentDomain.Kind = c.u8()
++		if s.CurrentDomain.Kind != 0 {
++			return s, fmt.Errorf("unsupported current-domain kind")
++		}
++		for _, d := range s.Dimensions {
++			if c.err != nil {
++				break
++			}
++			var r TileDBSchemaRange
++			if d.CellValNum == ^uint32(0) {
++				n, start := c.u64(), c.u64()
++				if start > n {
++					c.fail(fmt.Errorf("invalid variable domain range"))
++				}
++				r.StartSize = start
++				r.Raw = c.take(n)
++			} else {
++				width, ok := tileDBSchemaTypeWidth(d.Type)
++				if !ok {
++					c.fail(fmt.Errorf("unsupported current-domain dtype"))
++				} else {
++					r.Raw = c.take(2 * width)
++				}
++			}
++			s.CurrentDomain.Ranges = append(s.CurrentDomain.Ranges, r)
++		}
++	}
++	if c.err != nil {
++		return TileDBArraySchemaInfo{}, c.err
++	}
++	if len(c.b) != 0 {
++		return TileDBArraySchemaInfo{}, fmt.Errorf("trailing schema bytes")
++	}
++	return s, nil
++}
++func tileDBParseEnumerationV0(data []byte, maxRows, maxNames int64) (TileDBEnumerationInfo, error) {
++	var e TileDBEnumerationInfo
++	c := tileDBSchemaCursor{b: data, rows: maxRows, names: maxNames}
++	e.Version = c.u32()
++	if e.Version != 0 {
++		return e, fmt.Errorf("unsupported enumeration version")
++	}
++	e.Name = c.name()
++	e.Path = c.name()
++	e.Type = c.u8()
++	e.CellValNum = c.u32()
++	e.Ordered = c.flag()
++	e.Values = c.take(c.u64())
++	if e.CellValNum == ^uint32(0) {
++		size := c.u64()
++		if size%8 != 0 || size/8 > uint64(maxRows) || size > uint64(len(c.b)) {
++			return e, fmt.Errorf("enumeration offsets exceed bounds")
++		}
++		n := int(size / 8)
++		e.Offsets = make([]uint64, n)
++		for i := 0; i < n; i++ {
++			p := c.u64()
++			if p > uint64(len(e.Values)) || (i == 0 && p != 0) || (i > 0 && p < e.Offsets[i-1]) {
++				return e, fmt.Errorf("invalid enumeration offsets")
++			}
++			e.Offsets[i] = p
++		}
++	} else {
++		width, ok := tileDBSchemaTypeWidth(e.Type)
++		if !ok || e.CellValNum == 0 {
++			return e, fmt.Errorf("unsupported enumeration datatype")
++		}
++		n := width * uint64(e.CellValNum)
++		if uint64(len(e.Values))%n != 0 || uint64(len(e.Values))/n > uint64(maxRows) {
++			return e, fmt.Errorf("enumeration values exceed bounds")
++		}
++	}
++	if c.err != nil {
++		return TileDBEnumerationInfo{}, c.err
++	}
++	if len(c.b) != 0 {
++		return TileDBEnumerationInfo{}, fmt.Errorf("trailing enumeration bytes")
++	}
++	return e, nil
++}
++func (v *TileDBGenericView) schemaDecoded(maxWire, maxDecoded, maxRows, maxNames int64) ([]byte, error) {
++	if maxWire < 0 || maxDecoded < 0 || maxRows < 0 || maxNames < 0 || v.size > maxDecoded || v.size > int64(int(^uint(0)>>1)) {
++		return nil, fmt.Errorf("schema decode budget")
++	}
++	p := make([]byte, int(v.size))
++	n, e := v.ReadDecodedAt(p, 0, maxWire, maxDecoded)
++	if e != nil {
++		return nil, e
++	}
++	if n != len(p) {
++		return nil, io.ErrUnexpectedEOF
++	}
++	return p, nil
++}
++
++// InspectArraySchemaV22 exposes supported physical v22 schema descriptors.
++func (v *TileDBGenericView) InspectArraySchemaV22(maxWire, maxDecoded, maxRows, maxNameBytes int64) (TileDBArraySchemaInfo, error) {
++	b, e := v.schemaDecoded(maxWire, maxDecoded, maxRows, maxNameBytes)
++	if e != nil {
++		return TileDBArraySchemaInfo{}, e
++	}
++	s, e := tileDBParseSchemaV22(b, maxRows, maxNameBytes)
++	if e != nil {
++		return TileDBArraySchemaInfo{}, e
++	}
++	s.Source = v.info
++	return s, nil
++}
++
++// InspectEnumerationV0 exposes the exact physical enumeration record. An
++// enumeration path is an identifier, not a path opened by this method.
++func (v *TileDBGenericView) InspectEnumerationV0(maxWire, maxDecoded, maxRows, maxNameBytes int64) (TileDBEnumerationInfo, error) {
++	b, e := v.schemaDecoded(maxWire, maxDecoded, maxRows, maxNameBytes)
++	if e != nil {
++		return TileDBEnumerationInfo{}, e
++	}
++	s, e := tileDBParseEnumerationV0(b, maxRows, maxNameBytes)
++	if e != nil {
++		return TileDBEnumerationInfo{}, e
++	}
++	s.Source = v.info
++	return s, nil
++}
++
+ // FileTreeInfo describes one file, directory or link.
+ type FileTreeInfo struct {
+ 	Path   string      `json:"path"` // as asked for, or below the walked directory

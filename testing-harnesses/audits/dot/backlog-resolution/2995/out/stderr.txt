@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2995/sparse-tile-map.py", line 65, in <module>
+    out.append(dict(fragment=f.parent.name,schema=name,tiles=rows,coords=len(seen),metadata_bytes=len(b),footer=n))
+                                                                                                  ^^^^^^
+TypeError: object of type 'numpy.int32' has no len()

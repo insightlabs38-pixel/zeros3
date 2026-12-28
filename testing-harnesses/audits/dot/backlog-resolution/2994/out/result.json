@@ -1,0 +1,96 @@
+[
+  {
+    "array": "sparse",
+    "name": "__1798470220228_1798470220228_27e189e228fdb775ad9d3c6a79c27cd4",
+    "decoded_sha": "c202dc983e5a842469eeee4336de2991fc9665422a26bdaf785bdde65a9ffbe7",
+    "wire_sha": "ac0ef4cc3f073bf818b3a711806b075d124b32ba9cf1a5b2f09aa182e529c278",
+    "schema": {
+      "version": 22,
+      "dups": 0,
+      "array_type": 1,
+      "tile_order": 0,
+      "cell_order": 0,
+      "capacity": 512,
+      "coords": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "offsets": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "validity": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ]
+      },
+      "dimensions": [
+        {
+          "name": "x",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "0000000042030000",
+          "tile_extent": "40000000"
+        },
+        {
+          "name": "y",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "000000007f000000",
+          "tile_extent": "20000000"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "v",
+          "type": 7,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": [
+              {
+                "type": 2,
+                "options": "0203000000"
+              }
+            ]
+          },
+          "fill": "0080",
+          "nullable": 0,
+          "validity": 0,
+          "order": 0,
+          "enumeration": ""
+        }
+      ],
+      "labels": 0,
+      "enumerations": {},
+      "current_domain": {
+        "version": 0,
+        "empty": 1,
+        "ranges": []
+      }
+    },
+    "enumerations": []
+  }
+]

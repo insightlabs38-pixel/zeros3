@@ -1,0 +1,1 @@
+Actual original sparse producer schema physical parser0; dimensions have empty declared local filter lists, inherit array coords Zstd pipeline in core source. Attribute v uses its distinct Zstd level3. Exact schema/domain/producer API. This distinction is necessary to interpret sparse coordinate files, not infer raw from empty dimension filter alone.

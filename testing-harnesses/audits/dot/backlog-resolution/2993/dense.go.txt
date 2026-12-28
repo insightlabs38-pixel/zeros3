@@ -1,0 +1,153 @@
+// TileDBDenseTileInfo describes one physical dense-fragment data tile. The
+// visible bounds are the intersection with this fragment's nonempty domain,
+// not a merged array query across fragments.
+type TileDBDenseTileInfo struct {
+ Coordinates []int64
+ VisibleMin,VisibleMax []int64
+ Offset,WireBytes,DecodedBytes int64
+}
+type TileDBDenseDimensionInfo struct {
+ Name string
+ Origin,DomainEnd,TileExtent,First,Last,VisibleMin,VisibleMax int64
+}
+type TileDBDenseFragmentInfo struct {
+ Tree string
+ Generation uint64
+ Root [32]byte
+ Directory,Fragment,Schema,Attribute string
+ AttributeType uint8
+ CellValNum uint32
+ Dimensions []TileDBDenseDimensionInfo
+ TileCount,DataSize,DecodedTileBytes int64
+}
+type TileDBDenseFragmentView struct{
+ mu sync.RWMutex
+ closed bool
+ reader *FileTreeReader
+ file *FileTreeFileReader
+ info TileDBDenseFragmentInfo
+ offsets []uint64
+ filter uint8
+}
+var tileDBDenseName=regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_22$`)
+var tileDBDenseSchemaName=regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})$`)
+func tileDBDenseU64(b []byte) uint64{return binary.LittleEndian.Uint64(b)}
+func tileDBDenseI32(b []byte)int64{return int64(int32(binary.LittleEndian.Uint32(b)))}
+func tileDBDenseGenericExtent(f *FileTreeFileReader,off,end int64)(int64,error){
+ if off<0||end-off<34{return 0,io.ErrUnexpectedEOF}
+ var h [34]byte;if e:=tileDBReadExact(f,h[:],off);e!=nil{return 0,e}
+ p:=uint64(binary.LittleEndian.Uint32(h[30:]));b:=tileDBDenseU64(h[4:12])
+ if p>uint64(end-off-34)||b>uint64(end-off-34)-p{return 0,fmt.Errorf("generic tile extent")}
+ return 34+int64(p+b),nil
+}
+// FileTreeOpenTileDBDenseFragment opens a physical v22 dense fragment
+// attribute from an immutable tree. Initial scope: fixed int32 coordinate
+// dimensions, row-major tile/cell order, fixed non-null attributes, no
+// consolidated timestamp/delete tiles, no filters or single Zstd filter.
+// Aggregate wire/decoded metadata and per-file index scratch limits are
+// explicit caller budgets; compressed decode uses native Zstd limits.
+func(s *Store) FileTreeOpenTileDBDenseFragment(ctx context.Context,tree string,generation uint64,directory,fragment,attribute string,maxMetadata,maxDecodedMetadata,maxIndexBytes int64)(*TileDBDenseFragmentView,error){
+ if maxMetadata<0||maxDecodedMetadata<0||maxIndexBytes<0{return nil,fmt.Errorf("invalid dense fragment metadata budget")}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ if !tileDBDenseName.MatchString(fragment){return nil,fmt.Errorf("unsupported dense fragment identity")}
+ r,e:=s.FileTreeOpenReader(tree,generation);if e!=nil{return nil,e}
+ ok:=false;defer func(){if !ok{r.Close()}}()
+ base:=path.Join("/",directory);frag:=path.Join(base,"__fragments",fragment)
+ meta,e:=r.Open(path.Join(frag,"__fragment_metadata.tdb"));if e!=nil{return nil,e}
+ size:=meta.Info.Size;if size<20||maxMetadata<8{return nil,fmt.Errorf("fragment metadata extent")}
+ var tail [8]byte;if e=tileDBReadExact(meta,tail[:],size-8);e!=nil{return nil,e};maxMetadata-=8
+ foot:=tileDBDenseU64(tail[:]);if foot<14||foot>uint64(size-8)||foot>uint64(maxMetadata)||foot>uint64(int(^uint(0)>>1)){return nil,fmt.Errorf("fragment footer extent")}
+ footOff:=size-8-int64(foot);footer:=make([]byte,int(foot));if e=tileDBReadExact(meta,footer,footOff);e!=nil{return nil,e};maxMetadata-=int64(foot)
+ if binary.LittleEndian.Uint32(footer)!=22{return nil,fmt.Errorf("unsupported metadata footer version")}
+ n:=tileDBDenseU64(footer[4:12]);if n==0||n>foot-14{return nil,fmt.Errorf("schema reference extent")}
+ schemaName:=string(footer[12:12+int(n)]);if !tileDBDenseSchemaName.MatchString(schemaName){return nil,fmt.Errorf("invalid schema reference")}
+ sf,e:=r.Open(path.Join(base,"__schema",schemaName));if e!=nil{return nil,e}
+ if sf.Info.Size<0||sf.Info.Size>maxMetadata{return nil,fmt.Errorf("schema wire budget")};maxMetadata-=sf.Info.Size
+ gv,e:=tileDBIndexGeneric(sf,sf.Info.Size,maxIndexBytes);if e!=nil{return nil,e}
+ if gv.size>maxDecodedMetadata||gv.size>int64(int(^uint(0)>>1)){return nil,fmt.Errorf("schema decoded budget")};maxDecodedMetadata-=gv.size
+ body:=make([]byte,int(gv.size));num,e:=gv.ReadDecodedAt(body,0,sf.Info.Size,gv.size);if e!=nil||num!=len(body){return nil,fmt.Errorf("schema read: %v",e)}
+ schema,e:=tileDBParseSchemaV22(body,gv.size,gv.size);if e!=nil{return nil,e}
+ if schema.ArrayType!=0||schema.TileOrder!=0||schema.CellOrder!=0||len(schema.Dimensions)==0{return nil,fmt.Errorf("unsupported dense schema layout")}
+ attrIndex:=-1;var attr TileDBSchemaAttribute
+ for i,a:=range schema.Attributes{if a.Name==attribute{attrIndex=i;attr=a;break}}
+ if attrIndex<0||attr.Nullable||attr.CellValNum==0||attr.CellValNum==^uint32(0){return nil,fmt.Errorf("unsupported fixed dense attribute")}
+ width,widthOK:=tileDBSchemaTypeWidth(attr.Type);if !widthOK{return nil,fmt.Errorf("unsupported attribute datatype")}
+ filter:=uint8(0);if len(attr.Filters.Filters)>0{
+  if len(attr.Filters.Filters)!=1||attr.Filters.Filters[0].Kind!=2||len(attr.Filters.Filters[0].Options)!=5||attr.Filters.Filters[0].Options[0]!=2{return nil,fmt.Errorf("unsupported data filter")}
+  filter=2
+ }
+ pos:=12+int(n);if footer[pos]!=1||footer[pos+1]!=0{return nil,fmt.Errorf("unsupported dense nonempty domain")};pos+=2
+ take:=func(n int)([]byte,error){if n<0||pos>len(footer)-n{return nil,io.ErrUnexpectedEOF};p:=footer[pos:pos+n];pos+=n;return p,nil}
+ info:=TileDBDenseFragmentInfo{Tree:r.root.Tree,Generation:r.root.Gen,Root:r.root.Commitment(),Directory:base,Fragment:fragment,Schema:schemaName,Attribute:attribute,AttributeType:attr.Type,CellValNum:attr.CellValNum}
+ tiles:=int64(1);decoded:=int64(width)*int64(attr.CellValNum)
+ for _,d:=range schema.Dimensions{
+  if d.Type!=0||d.CellValNum!=1||d.NullTileExtent||len(d.Domain)!=8||len(d.TileExtent)!=4{return nil,fmt.Errorf("unsupported dense dimension")}
+  p,e:=take(8);if e!=nil{return nil,e}
+  origin,domainEnd:=tileDBDenseI32(d.Domain),tileDBDenseI32(d.Domain[4:]);extent:=tileDBDenseI32(d.TileExtent);lo,hi:=tileDBDenseI32(p),tileDBDenseI32(p[4:])
+  if extent<=0||origin>domainEnd||lo<origin||hi>domainEnd||lo>hi{return nil,fmt.Errorf("invalid dense geometry")}
+  first,last:=(lo-origin)/extent,(hi-origin)/extent;count:=last-first+1
+  if tiles>math.MaxInt64/count||decoded>math.MaxInt64/extent{return nil,errRepLimit}
+  tiles*=count;decoded*=extent
+  info.Dimensions=append(info.Dimensions,TileDBDenseDimensionInfo{d.Name,origin,domainEnd,extent,first,last,lo,hi})
+ }
+ fixed,e:=take(18);if e!=nil{return nil,e};if fixed[16]!=0||fixed[17]!=0{return nil,fmt.Errorf("timestamp/delete dense tiles unsupported")}
+ fields:=len(schema.Dimensions)+len(schema.Attributes)+1
+ if fields>len(footer)/8{return nil,io.ErrUnexpectedEOF}
+ fileSizes,e:=take(fields*8);if e!=nil{return nil,e};varSizes,e:=take(fields*8);if e!=nil{return nil,e};validSizes,e:=take(fields*8);if e!=nil{return nil,e}
+ if tileDBDenseU64(varSizes[8*attrIndex:])!=0||tileDBDenseU64(validSizes[8*attrIndex:])!=0{return nil,fmt.Errorf("non-fixed attribute files")}
+ if _,e=take(8);e!=nil{return nil,e}
+ offsets,e:=take(fields*8);if e!=nil{return nil,e}
+ if len(footer)-pos<16||fields>(len(footer)-pos-16)/56{return nil,io.ErrUnexpectedEOF};if _,e=take((7*fields+2)*8);e!=nil{return nil,e};if pos!=len(footer){return nil,fmt.Errorf("footer extent mismatch")}
+ target:=tileDBDenseU64(offsets[attrIndex*8:]);if target>uint64(footOff){return nil,fmt.Errorf("data offset table location")}
+ tableSize,e:=tileDBDenseGenericExtent(meta,int64(target),footOff);if e!=nil{return nil,e}
+ if maxMetadata<34||tableSize>maxMetadata-34{return nil,fmt.Errorf("offset table wire budget")}
+ sec:=io.NewSectionReader(meta,int64(target),tableSize);tv,e:=tileDBIndexGeneric(sec,tableSize,maxIndexBytes);if e!=nil{return nil,e}
+ if tv.size>maxDecodedMetadata||tv.size<8||tv.size>int64(int(^uint(0)>>1)){return nil,fmt.Errorf("offset table decode budget")}
+ t:=make([]byte,int(tv.size));num,e=tv.ReadDecodedAt(t,0,tableSize,tv.size);if e!=nil||num!=len(t){return nil,fmt.Errorf("offset table read: %v",e)}
+ count:=tileDBDenseU64(t);if count!=uint64(tiles)||count!=uint64((len(t)-8)/8)||(len(t)-8)%8!=0{return nil,fmt.Errorf("tile offset count mismatch")}
+ df,e:=r.Open(path.Join(frag,fmt.Sprintf("a%d.tdb",attrIndex)));if e!=nil{return nil,e}
+ if uint64(df.Info.Size)!=tileDBDenseU64(fileSizes[attrIndex*8:]){return nil,fmt.Errorf("data file extent mismatch")}
+ starts:=make([]uint64,int(count)+1)
+ for i:=0;i<int(count);i++{
+  start:=tileDBDenseU64(t[8+i*8:]);if start>=uint64(df.Info.Size)||i==0&&start!=0||i>0&&start<=starts[i-1]{return nil,fmt.Errorf("data offsets not strictly ordered")};starts[i]=start
+ }
+ starts[len(starts)-1]=uint64(df.Info.Size)
+ info.TileCount=tiles;info.DataSize=df.Info.Size;info.DecodedTileBytes=decoded
+ if e:=ctx.Err();e!=nil{return nil,e};ok=true;return &TileDBDenseFragmentView{reader:r,file:df,info:info,offsets:starts,filter:filter},nil
+}
+func(v *TileDBDenseFragmentView) Info()TileDBDenseFragmentInfo{r:=v.info;r.Dimensions=slices.Clone(r.Dimensions);return r}
+func(v *TileDBDenseFragmentView) Tile(i int64)(TileDBDenseTileInfo,error){
+ if i<0||i>=v.info.TileCount{return TileDBDenseTileInfo{},fmt.Errorf("tile index out of range")}
+ r:=TileDBDenseTileInfo{Coordinates:make([]int64,len(v.info.Dimensions)),VisibleMin:make([]int64,len(v.info.Dimensions)),VisibleMax:make([]int64,len(v.info.Dimensions)),Offset:int64(v.offsets[i]),WireBytes:int64(v.offsets[i+1]-v.offsets[i]),DecodedBytes:v.info.DecodedTileBytes}
+ n:=i;for j:=len(v.info.Dimensions)-1;j>=0;j--{d:=v.info.Dimensions[j];count:=d.Last-d.First+1;x:=d.First+n%count;n/=count;r.Coordinates[j]=x;start:=d.Origin+x*d.TileExtent;r.VisibleMin[j]=max(start,d.VisibleMin);r.VisibleMax[j]=min(start+d.TileExtent-1,d.VisibleMax)}
+ return r,nil
+}
+func(v *TileDBDenseFragmentView) ReadTile(i,maxWire,maxDecoded int64)([]byte,error){
+ v.mu.RLock();defer v.mu.RUnlock();if v.closed{return nil,fmt.Errorf("closed dense fragment")}
+ info,e:=v.Tile(i);if e!=nil{return nil,e}
+ if maxWire<0||maxDecoded<0||info.WireBytes>maxWire||info.DecodedBytes>maxDecoded||info.WireBytes>int64(int(^uint(0)>>1))||info.DecodedBytes>int64(int(^uint(0)>>1)){return nil,fmt.Errorf("tile read budget")}
+ b:=make([]byte,int(info.WireBytes));if e=tileDBReadExact(v.file,b,info.Offset);e!=nil{return nil,e}
+ if len(b)<8{return nil,io.ErrUnexpectedEOF};count:=tileDBDenseU64(b);b=b[8:];if count>uint64(len(b)/12){return nil,fmt.Errorf("tile chunks")}
+ out:=bytes.NewBuffer(make([]byte,0,int(info.DecodedBytes)))
+ for j:=uint64(0);j<count;j++{
+  if len(b)<12{return nil,io.ErrUnexpectedEOF}
+  n:=uint64(binary.LittleEndian.Uint32(b[:4]));w:=uint64(binary.LittleEndian.Uint32(b[4:8]));m:=uint64(binary.LittleEndian.Uint32(b[8:12]));b=b[12:]
+  if m>uint64(len(b))||w>uint64(len(b))-m||n>uint64(info.DecodedBytes-int64(out.Len())){return nil,fmt.Errorf("tile chunk extent")}
+  meta,data:=b[:m],b[m:m+w];b=b[m+w:]
+  if v.filter==0{if m!=0||w!=n{return nil,fmt.Errorf("raw tile extent")};out.Write(data);continue}
+  if m<8||binary.LittleEndian.Uint32(meta)!=0{return nil,fmt.Errorf("unsupported tile compression parts")}
+  parts:=uint64(binary.LittleEndian.Uint32(meta[4:]));if 8+8*parts!=m{return nil,fmt.Errorf("compression part metadata")}
+  var decoded uint64
+  for k:=uint64(0);k<parts;k++{
+   a:=uint64(binary.LittleEndian.Uint32(meta[8+8*k:]));z:=uint64(binary.LittleEndian.Uint32(meta[12+8*k:]));if a==0||z>uint64(len(data))||a>n-decoded{return nil,fmt.Errorf("compressed part extent")}
+   lim:=repZstdLimits();lim.MaxFrameDecoded=int64(a);lim.MaxTotalDecoded=int64(a)
+   var p bytes.Buffer;res,e:=repZSParse(bytes.NewReader(data[:z]),&p,nil,repZSOptions{repZSLimits:lim})
+   if e!=nil||uint64(p.Len())!=a||res.Stats.TotalBytes!=int64(z){return nil,fmt.Errorf("tile compressed read: %v",e)}
+   out.Write(p.Bytes());decoded+=a;data=data[z:]
+  }
+  if len(data)!=0||decoded!=n{return nil,fmt.Errorf("tile compressed chunk mismatch")}
+ }
+ if len(b)!=0||int64(out.Len())!=info.DecodedBytes{return nil,fmt.Errorf("tile length mismatch")}
+ return out.Bytes(),nil
+}
+func(v *TileDBDenseFragmentView) Close()error{v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;return v.reader.Close()}

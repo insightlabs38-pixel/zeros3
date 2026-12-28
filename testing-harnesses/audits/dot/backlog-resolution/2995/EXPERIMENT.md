@@ -1,0 +1,1 @@
+Actual sparse fragment map initial test-only receipt failure: Python loop coordinate variable shadowed original metadata bytes in final receipt. Source data not changed; first physical verification reached receipt. 2996 read-only correction independent complete panel.
