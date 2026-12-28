@@ -1,0 +1,1 @@
+Exact actual variable current-domain schema fixture SHA checked, minimal source for supplemental native schema parser check. Native reference uses qualified future2975 code only and does not create a new acceptance count.

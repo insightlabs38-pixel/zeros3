@@ -1,0 +1,100 @@
+[
+  {
+    "array": "zs-tiledb-schema-varcurrent2985",
+    "name": "__1798474505835_1798474505835_57eea7f8609df280a8f83545e964002a",
+    "decoded_sha": "c229f78881cd2257fdd910a9c547b59f9d6b05e59303cb69a7a85e68f46fcede",
+    "wire_sha": "43ef8cb0aaaa6d3abfadec2443262967a9fb6f898ac685c36a6d4051a49e9011",
+    "schema": {
+      "version": 22,
+      "dups": 0,
+      "array_type": 1,
+      "tile_order": 0,
+      "cell_order": 0,
+      "capacity": 10000,
+      "coords": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "offsets": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 2,
+            "options": "02ffffffff"
+          }
+        ]
+      },
+      "validity": {
+        "cap": 65536,
+        "filters": [
+          {
+            "type": 4,
+            "options": "04ffffffff"
+          }
+        ]
+      },
+      "dimensions": [
+        {
+          "name": "station",
+          "type": 11,
+          "cell_val_num": 4294967295,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "",
+          "tile_extent": null
+        },
+        {
+          "name": "row",
+          "type": 0,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "domain": "0000000042030000",
+          "tile_extent": "40000000"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "v",
+          "type": 7,
+          "cell_val_num": 1,
+          "filters": {
+            "cap": 65536,
+            "filters": []
+          },
+          "fill": "0080",
+          "nullable": 0,
+          "validity": 0,
+          "order": 0,
+          "enumeration": ""
+        }
+      ],
+      "labels": 0,
+      "enumerations": {},
+      "current_domain": {
+        "version": 0,
+        "empty": 0,
+        "ranges": [
+          {
+            "raw": "616c66617a756c75",
+            "start": 4
+          },
+          {
+            "raw": "14000000fa000000",
+            "start": 0
+          }
+        ]
+      }
+    },
+    "enumerations": []
+  }
+]

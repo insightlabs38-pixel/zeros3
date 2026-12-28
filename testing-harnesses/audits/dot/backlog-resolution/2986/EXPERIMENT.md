@@ -1,0 +1,1 @@
+Actual v22 schema variable current-domain rectangle independent parse0. Raw bytes alfa+zulu (8 bytes), start-size4; fixed row pair little-endian20,250. Exact external producer values; validates variable NDRectangle framing from pinned core source. 
