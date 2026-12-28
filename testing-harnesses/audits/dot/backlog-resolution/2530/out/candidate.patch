@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "76e3fc26f3a2dc5f7d48a3e3a0ac272f7c9afdaf1502eba48b2030600c857a4f"
+ 
+ // END rgProducerSource
+ 
+@@ -192808,11 +192808,15 @@
+ func (ps *protSet) sound(p *protPlaces) (ok []protFile, bad []string) {
+ 	for _, pf := range ps.files {
+ 		path := filepath.Join(p.all[pf.place].dir, pf.name)
+-		if err := protFileSound(path, pf); err != nil && protExists(path) {
+-			bad = append(bad, path+": "+err.Error())
+-		} else {
+-			ok = append(ok, pf)
++		if err := protFileSound(path, pf); err != nil {
++			// A disappearing file is not a damaged file still present (a live sync may
++			// have moved it), but it is never a verified source for a repair.
++			if protExists(path) {
++				bad = append(bad, path+": "+err.Error())
++			}
++			continue
+ 		}
++		ok = append(ok, pf)
+ 	}
+ 	return ok, bad
+ }

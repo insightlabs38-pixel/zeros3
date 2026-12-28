@@ -1,0 +1,9 @@
+=== RUN   TestBacklogVanishedProtectedColumn2530
+=== RUN   TestBacklogVanishedProtectedColumn2530/true
+    regression_test.go:155: local=true native set files=1 old good=1 missing verified=0 exact repaired bytes=539532
+=== RUN   TestBacklogVanishedProtectedColumn2530/false
+    regression_test.go:155: local=false native set files=6 old good=6 missing verified=5 exact repaired bytes=267916
+--- PASS: TestBacklogVanishedProtectedColumn2530 (0.16s)
+    --- PASS: TestBacklogVanishedProtectedColumn2530/true (0.07s)
+    --- PASS: TestBacklogVanishedProtectedColumn2530/false (0.08s)
+PASS
