@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56515,9 +56515,17 @@
+ }
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
++// statsBucketCapture is specific to the current-object stats view. Empty
++// bucket names and object-derived bucket names are captured under the same
++// namespace lease; an unreadable current row retains the old stats error.
++type statsBucketCapture struct {
++	set map[string]bool
++	err error
++}
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	statsBuckets *statsBucketCapture
++	deep         bool
++	obs          rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -56618,10 +56626,21 @@
+ 		} else {
+ 			s.mu.Lock()
+ 			view, release, err = s.nsObjectView("")
++			if o.statsBuckets != nil && err == nil {
++				for b := range s.buckets {
++					o.statsBuckets.set[b] = true
++				}
++			}
+ 			s.mu.Unlock()
+ 			if err != nil {
++				if o.statsBuckets != nil {
++					o.statsBuckets.err = err
++				}
+ 				return reachabilityResult{}, err
+ 			}
++			if o.statsBuckets != nil {
++				fireTestHook("stats-current-buckets-captured")
++			}
+ 		}
+ 		roots.mans.reserve(view.rows())
+ 		for view.next() {
+@@ -56629,10 +56648,19 @@
+ 			if err = verr; err != nil {
+ 				break
+ 			}
++			if o.statsBuckets != nil {
++				b, _, _ := bytes.Cut(view.key, []byte{0})
++				if !o.statsBuckets.set[string(b)] {
++					o.statsBuckets.set[string(b)] = true
++				}
++			}
+ 			roots.root(scopeCurrent, false, view.key, "", e.manifestUUID, e.manifestSHA256, e.size)
+ 		}
+ 		release()
+ 		if err = s.nsFailed(cmp.Or(err, view.err)); err != nil {
++			if o.statsBuckets != nil {
++				o.statsBuckets.err = err
++			}
+ 			return reachabilityResult{}, err
+ 		}
+ 	}
+@@ -58327,23 +58355,8 @@
+ // milestone's Phase F/O requires: a chunk kept alive only by history or an
+ // in-progress multipart upload is no longer misreported as reclaimable.
+ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
+-	bucketSet := map[string]bool{}
+-	if err := s.statsCurrentBuckets(bucketSet); err != nil {
+-		return StatsResult{}, err
+-	}
+-	// A bucket can be visible with zero objects; make sure it still
+-	// counts toward bucket_count even though it contributes no
+-	// namespaceObject rows above.
+-	for _, name := range s.bucketNames() {
+-		bucketSet[name] = true
+-	}
+-
++	buckets := &statsBucketCapture{set: map[string]bool{}}
+ 	res := StatsResult{ScopeBucket: sel.bucket, ScopePrefix: sel.prefix, ScopeKey: sel.key}
+-	if sel.bucket == "" {
+-		res.BucketCount = len(bucketSet)
+-	} else if bucketSet[sel.bucket] {
+-		res.BucketCount = 1
+-	}
+ 
+ 	// One scan serves both halves of stats: the live sets and, through the current
+ 	// root callback, the per-object chunk accounting. Every current manifest is
+@@ -58353,7 +58366,7 @@
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
+ 	var scanErr error
+-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
++	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, statsBuckets: buckets, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+ 			if scanErr == nil {
+ 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
+@@ -58383,12 +58396,20 @@
+ 		}
+ 	}})
+ 	if err != nil {
++		if buckets.err != nil {
++			return StatsResult{}, buckets.err
++		}
+ 		return StatsResult{}, fmt.Errorf("stats: %w", err)
+ 	}
+ 	if scanErr != nil {
+ 		return StatsResult{}, scanErr
+ 	}
+ 
++	if sel.bucket == "" {
++		res.BucketCount = len(buckets.set)
++	} else if buckets.set[sel.bucket] {
++		res.BucketCount = 1
++	}
+ 	count, bytes, err := s.statsHistoryTotals(sel)
+ 	if err != nil {
+ 		return StatsResult{}, err
