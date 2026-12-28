@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNativeManifestPlanFusion2859
+=== RUN   TestBacklogNativeManifestPlanFusion2859/json
+    regression_test.go:220: actual manifest stream mode=json fused=false rep=0 refs=516 occurrences=45795 wall=111.150572ms allocation=68443936 cpu_ns=121935000
+    regression_test.go:220: actual manifest stream mode=json fused=true rep=0 refs=516 occurrences=45795 wall=97.972544ms allocation=68466168 cpu_ns=103654000
+    regression_test.go:220: actual manifest stream mode=json fused=true rep=1 refs=516 occurrences=45795 wall=90.22157ms allocation=68467544 cpu_ns=95577000
+    regression_test.go:220: actual manifest stream mode=json fused=false rep=1 refs=516 occurrences=45795 wall=97.948957ms allocation=68464264 cpu_ns=103669000
+    regression_test.go:220: actual manifest stream mode=json fused=false rep=2 refs=516 occurrences=45795 wall=93.256022ms allocation=68466184 cpu_ns=99443000
+    regression_test.go:220: actual manifest stream mode=json fused=true rep=2 refs=516 occurrences=45795 wall=94.382973ms allocation=68463408 cpu_ns=99841000
+    regression_test.go:220: actual manifest stream mode=json fused=true rep=3 refs=516 occurrences=45795 wall=1.009081749s allocation=68454472 cpu_ns=1128726000
+    regression_test.go:220: actual manifest stream mode=json fused=false rep=3 refs=516 occurrences=45795 wall=109.393294ms allocation=68464584 cpu_ns=117029000
+    regression_test.go:220: actual manifest stream mode=json fused=false rep=4 refs=516 occurrences=45795 wall=113.038717ms allocation=68454512 cpu_ns=118040000
+    regression_test.go:220: actual manifest stream mode=json fused=true rep=4 refs=516 occurrences=45795 wall=98.858866ms allocation=68463592 cpu_ns=107518000
+    regression_test.go:220: actual manifest stream mode=json fused=true rep=5 refs=516 occurrences=45795 wall=99.341101ms allocation=68464888 cpu_ns=105600000
+    regression_test.go:220: actual manifest stream mode=json fused=false rep=5 refs=516 occurrences=45795 wall=99.048278ms allocation=68444080 cpu_ns=106715000
+=== RUN   TestBacklogNativeManifestPlanFusion2859/binary
+    regression_test.go:220: actual manifest stream mode=binary fused=false rep=0 refs=516 occurrences=45795 wall=48.096157ms allocation=58768672 cpu_ns=60688000
+    regression_test.go:220: actual manifest stream mode=binary fused=true rep=0 refs=516 occurrences=45795 wall=41.060371ms allocation=58768672 cpu_ns=46378000
+    regression_test.go:220: actual manifest stream mode=binary fused=true rep=1 refs=516 occurrences=45795 wall=39.279112ms allocation=58768672 cpu_ns=44850000
+    regression_test.go:220: actual manifest stream mode=binary fused=false rep=1 refs=516 occurrences=45795 wall=47.789744ms allocation=58768672 cpu_ns=53169000
+    regression_test.go:220: actual manifest stream mode=binary fused=false rep=2 refs=516 occurrences=45795 wall=40.659787ms allocation=58768784 cpu_ns=45421000
+    regression_test.go:220: actual manifest stream mode=binary fused=true rep=2 refs=516 occurrences=45795 wall=36.015674ms allocation=58768672 cpu_ns=40597000
+    regression_test.go:220: actual manifest stream mode=binary fused=true rep=3 refs=516 occurrences=45795 wall=40.491298ms allocation=58768672 cpu_ns=46023000
+    regression_test.go:220: actual manifest stream mode=binary fused=false rep=3 refs=516 occurrences=45795 wall=46.783113ms allocation=58768672 cpu_ns=52184000
+    regression_test.go:220: actual manifest stream mode=binary fused=false rep=4 refs=516 occurrences=45795 wall=51.923615ms allocation=58768672 cpu_ns=59652000
+    regression_test.go:220: actual manifest stream mode=binary fused=true rep=4 refs=516 occurrences=45795 wall=38.381582ms allocation=58768672 cpu_ns=43583000
+    regression_test.go:220: actual manifest stream mode=binary fused=true rep=5 refs=516 occurrences=45795 wall=37.928117ms allocation=58768672 cpu_ns=42014000
+    regression_test.go:220: actual manifest stream mode=binary fused=false rep=5 refs=516 occurrences=45795 wall=43.356028ms allocation=58768672 cpu_ns=48412000
+=== RUN   TestBacklogNativeManifestPlanFusion2859/compact
+    regression_test.go:220: actual manifest stream mode=compact fused=false rep=0 refs=516 occurrences=45795 wall=40.186753ms allocation=58132960 cpu_ns=47920000
+    regression_test.go:220: actual manifest stream mode=compact fused=true rep=0 refs=516 occurrences=45795 wall=38.559275ms allocation=58132960 cpu_ns=45350000
+    regression_test.go:220: actual manifest stream mode=compact fused=true rep=1 refs=516 occurrences=45795 wall=36.550201ms allocation=58132960 cpu_ns=41161000
+    regression_test.go:220: actual manifest stream mode=compact fused=false rep=1 refs=516 occurrences=45795 wall=40.470992ms allocation=58132960 cpu_ns=44726000
+    regression_test.go:220: actual manifest stream mode=compact fused=false rep=2 refs=516 occurrences=45795 wall=36.61551ms allocation=58132960 cpu_ns=41738000
+    regression_test.go:220: actual manifest stream mode=compact fused=true rep=2 refs=516 occurrences=45795 wall=145.829886ms allocation=58132960 cpu_ns=162412000
+    regression_test.go:220: actual manifest stream mode=compact fused=true rep=3 refs=516 occurrences=45795 wall=893.259183ms allocation=58132960 cpu_ns=980317000
+    regression_test.go:220: actual manifest stream mode=compact fused=false rep=3 refs=516 occurrences=45795 wall=41.925579ms allocation=58132960 cpu_ns=49486000
+    regression_test.go:220: actual manifest stream mode=compact fused=false rep=4 refs=516 occurrences=45795 wall=47.993636ms allocation=58132960 cpu_ns=52747000
+    regression_test.go:220: actual manifest stream mode=compact fused=true rep=4 refs=516 occurrences=45795 wall=38.054648ms allocation=58132960 cpu_ns=42168000
+    regression_test.go:220: actual manifest stream mode=compact fused=true rep=5 refs=516 occurrences=45795 wall=30.478929ms allocation=58132960 cpu_ns=34610000
+    regression_test.go:220: actual manifest stream mode=compact fused=false rep=5 refs=516 occurrences=45795 wall=49.480567ms allocation=58132960 cpu_ns=54406000
+--- PASS: TestBacklogNativeManifestPlanFusion2859 (12.66s)
+    --- PASS: TestBacklogNativeManifestPlanFusion2859/json (5.23s)
+    --- PASS: TestBacklogNativeManifestPlanFusion2859/binary (3.28s)
+    --- PASS: TestBacklogNativeManifestPlanFusion2859/compact (4.12s)
+PASS

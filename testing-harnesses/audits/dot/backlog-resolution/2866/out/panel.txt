@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeRootDescSlabs2866
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=0 repeat=0 parse alloc=425984 malloc=4864 wall=329.938µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=16 repeat=0 parse alloc=505856 malloc=3840 wall=678.795µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=64 repeat=0 parse alloc=505856 malloc=3072 wall=370.56µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=256 repeat=0 parse alloc=1620000 malloc=3073 wall=525.924µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=16 repeat=1 parse alloc=505856 malloc=3840 wall=279.752µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=64 repeat=1 parse alloc=505856 malloc=3072 wall=278.02µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=256 repeat=1 parse alloc=1619968 malloc=3072 wall=361.516µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=0 repeat=1 parse alloc=425984 malloc=4864 wall=298.321µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=64 repeat=2 parse alloc=505856 malloc=3072 wall=274.314µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=256 repeat=2 parse alloc=1619968 malloc=3072 wall=351.481µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=0 repeat=2 parse alloc=425984 malloc=4864 wall=266.462µs
+    regression_test.go:263: actual root members=8 desc=8 wire=2013 block=16 repeat=2 parse alloc=505856 malloc=3840 wall=265.28µs
+    regression_test.go:283: actual retention members=8 block=0 single=false copies=128 heap delta=416640
+    regression_test.go:283: actual retention members=8 block=0 single=true copies=128 heap delta=44416
+    regression_test.go:283: actual retention members=8 block=16 single=false copies=128 heap delta=496768
+    regression_test.go:283: actual retention members=8 block=16 single=true copies=128 heap delta=99456
+    regression_test.go:283: actual retention members=8 block=64 single=false copies=128 heap delta=496768
+    regression_test.go:283: actual retention members=8 block=64 single=true copies=128 heap delta=369792
+    regression_test.go:283: actual retention members=8 block=256 single=false copies=128 heap delta=1610880
+    regression_test.go:283: actual retention members=8 block=256 single=true copies=128 heap delta=1483904
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=0 repeat=0 parse alloc=3853312 malloc=34688 wall=2.563951ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=16 repeat=0 parse alloc=4119552 malloc=24704 wall=3.19264ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=64 repeat=0 parse alloc=3849216 malloc=19712 wall=2.931235ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=256 repeat=0 parse alloc=4930560 malloc=18816 wall=2.721048ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=16 repeat=1 parse alloc=4119552 malloc=24704 wall=2.527046ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=64 repeat=1 parse alloc=3849216 malloc=19712 wall=2.849873ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=256 repeat=1 parse alloc=4930560 malloc=18816 wall=2.468767ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=0 repeat=1 parse alloc=3853312 malloc=34688 wall=3.68248ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=64 repeat=2 parse alloc=3849216 malloc=19712 wall=2.157287ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=256 repeat=2 parse alloc=4930560 malloc=18816 wall=2.015212ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=0 repeat=2 parse alloc=3853312 malloc=34688 wall=2.795241ms
+    regression_test.go:263: actual root members=64 desc=64 wire=13121 block=16 repeat=2 parse alloc=4119552 malloc=24704 wall=2.016925ms
+    regression_test.go:283: actual retention members=64 block=0 single=false copies=128 heap delta=3115136
+    regression_test.go:283: actual retention members=64 block=0 single=true copies=128 heap delta=38592
+    regression_test.go:283: actual retention members=64 block=16 single=false copies=128 heap delta=3381376
+    regression_test.go:283: actual retention members=64 block=16 single=true copies=128 heap delta=99456
+    regression_test.go:283: actual retention members=64 block=64 single=false copies=128 heap delta=3111040
+    regression_test.go:283: actual retention members=64 block=64 single=true copies=128 heap delta=369792
+    regression_test.go:283: actual retention members=64 block=256 single=false copies=128 heap delta=4192384
+    regression_test.go:283: actual retention members=64 block=256 single=true copies=128 heap delta=1483904
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=0 repeat=0 parse alloc=10007552 malloc=100480 wall=8.710732ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=16 repeat=0 parse alloc=10554368 malloc=69504 wall=6.146881ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=64 repeat=0 parse alloc=10161152 malloc=55552 wall=7.707448ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=256 repeat=0 parse alloc=10718208 malloc=52480 wall=7.227652ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=16 repeat=1 parse alloc=10554368 malloc=69504 wall=8.065118ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=64 repeat=1 parse alloc=10161152 malloc=55552 wall=8.4518ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=256 repeat=1 parse alloc=10718208 malloc=52480 wall=8.976093ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=0 repeat=1 parse alloc=10007552 malloc=100480 wall=9.694638ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=64 repeat=2 parse alloc=10161152 malloc=55552 wall=8.857614ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=256 repeat=2 parse alloc=10718208 malloc=52480 wall=10.229465ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=0 repeat=2 parse alloc=10007552 malloc=100480 wall=10.544521ms
+    regression_test.go:263: actual root members=192 desc=192 wire=38148 block=16 repeat=2 parse alloc=10554368 malloc=69504 wall=10.572293ms
+    regression_test.go:283: actual retention members=192 block=0 single=false copies=128 heap delta=8446080
+    regression_test.go:283: actual retention members=192 block=0 single=true copies=128 heap delta=37608
+    regression_test.go:283: actual retention members=192 block=16 single=false copies=128 heap delta=8992896
+    regression_test.go:283: actual retention members=192 block=16 single=true copies=128 heap delta=99456
+    regression_test.go:283: actual retention members=192 block=64 single=false copies=128 heap delta=8599680
+    regression_test.go:283: actual retention members=192 block=64 single=true copies=128 heap delta=369792
+    regression_test.go:283: actual retention members=192 block=256 single=false copies=128 heap delta=9156736
+    regression_test.go:283: actual retention members=192 block=256 single=true copies=128 heap delta=1483904
+--- PASS: TestBacklogNativeRootDescSlabs2866 (4.14s)
+PASS
