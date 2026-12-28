@@ -1,0 +1,9 @@
+=== RUN   TestBacklogSparseVirtualSource2820
+    regression_test.go:236: random1pct sparse=false refs=197 selected=59791 unions=0 unionBytes=0 emitted=5 root additional reachable=11859 allocated=12288 post-retire reachable=6569205 store allocated=6623232 build=26.575582ms verify-read=40.219447ms
+    regression_test.go:236: random1pct sparse=true refs=197 selected=59791 unions=197 unionBytes=59791 emitted=5 root additional reachable=76449 allocated=81920 post-retire reachable=76449 store allocated=122880 build=33.192929ms verify-read=7.296076ms
+    regression_test.go:236: band10pct sparse=false refs=1980 selected=594123 unions=0 unionBytes=0 emitted=2 root additional reachable=77281 allocated=81920 post-retire reachable=1693369 store allocated=1732608 build=6.317583ms verify-read=18.112449ms
+    regression_test.go:236: band10pct sparse=true refs=1980 selected=594123 unions=1 unionBytes=594123 emitted=2 root additional reachable=76779 allocated=81920 post-retire reachable=798752 store allocated=839680 build=8.398256ms verify-read=5.626857ms
+    regression_test.go:236: full sparse=false refs=20075 selected=6147315 unions=0 unionBytes=0 emitted=5 root additional reachable=771632 allocated=774144 post-retire reachable=7328978 store allocated=7385088 build=17.559634ms verify-read=55.810591ms
+    regression_test.go:236: full sparse=true refs=20075 selected=6147315 unions=8 unionBytes=6147315 emitted=5 root additional reachable=779691 allocated=782336 post-retire reachable=7139175 store allocated=7393280 build=19.333122ms verify-read=57.385053ms
+--- PASS: TestBacklogSparseVirtualSource2820 (1.03s)
+PASS
