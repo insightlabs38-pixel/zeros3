@@ -1,0 +1,148 @@
+// A small derived-fact memo is not a storage verification cache. A zero-read
+// hit requires the same exact encoded extent recipe and interpretation, plus
+// every ordinary referenced chunk in the current verified serving cache.
+const arrayFactsMemoBudget int64=4<<20
+
+type arrayFactPacket struct{
+	scalar *ArrayNumericFacts
+	complex *ArrayComplexFacts
+	elements uint64
+	encoded int64
+}
+
+type arrayMemoEntry struct{key [32]byte;packet *arrayFactPacket;cost int64}
+
+type arrayFactsMemo struct{
+	mu sync.Mutex
+	entries map[[32]byte]*list.Element
+	order list.List
+	door []uint64
+	used int64
+}
+
+// lookup returns an immutable packet; the door avoids computing an extra
+// summary for a first-seen cell. A collision can only admit work sooner.
+func(m *arrayFactsMemo) lookup(key [32]byte)(*arrayFactPacket,bool){
+	m.mu.Lock();defer m.mu.Unlock()
+	if el:=m.entries[key];el!=nil{
+		m.order.MoveToFront(el);return el.Value.(arrayMemoEntry).packet,false
+	}
+	if m.door==nil{m.door=make([]uint64,2048)}
+	fp:=binary.LittleEndian.Uint64(key[:8])|1
+	at:=binary.LittleEndian.Uint64(key[8:16])&uint64(len(m.door)-1)
+	seen:=m.door[at]==fp;m.door[at]=fp
+	return nil,seen
+}
+
+func(p *arrayFactPacket) cost()int64{
+	size:=func(f ArrayNumericFacts)int64{return int64(256+len(f.NormCoefficientHex)+len(f.MinBits)+len(f.MaxBits)+len(f.Min)+len(f.Max))}
+	if p.scalar!=nil{return 256+size(*p.scalar)}
+	return 512+size(p.complex.Real)+size(p.complex.Imag)+int64(len(p.complex.FinitePairNormCoefficientHex))
+}
+
+func(m *arrayFactsMemo) put(key [32]byte,p *arrayFactPacket){
+	n:=p.cost();if n>arrayFactsMemoBudget{return}
+	m.mu.Lock();defer m.mu.Unlock()
+	if m.entries==nil{m.entries=map[[32]byte]*list.Element{}}
+	if el:=m.entries[key];el!=nil{m.order.MoveToFront(el);return}
+	for m.used+n>arrayFactsMemoBudget{
+		el:=m.order.Back();if el==nil{break}
+		e:=el.Value.(arrayMemoEntry);delete(m.entries,e.key);m.used-=e.cost;m.order.Remove(el)
+	}
+	m.entries[key]=m.order.PushFront(arrayMemoEntry{key,p,n});m.used+=n
+}
+
+type arrayFactsMemoDep struct{sum [32]byte;n int64}
+func(s *Store) factsMemoEligible(deps []arrayFactsMemoDep)bool{
+	// The non-counting first pass avoids repeated cache hit accounting when
+	// a single missing chunk already requires the ordinary read path.
+	for _,d:=range deps{if s.chunkRetired(d.sum)||!s.ccache.has(&d.sum){return false}}
+	for _,d:=range deps{
+		if s.chunkRetired(d.sum){return false}
+		b,ok:=s.ccache.get(&d.sum);if !ok||int64(len(b))!=d.n{return false}
+	}
+	return true
+}
+
+// factsMemoRecipe describes immutable encoded cell bytes at their original
+// logical offsets; include local selected coordinates, valid shape and codec
+// interpretation. A different physical recipe is a harmless miss. Woven
+// extents remain on the ordinary path until their full gate is qualified.
+func arrayFactsMemoRecipe(f *FileTreeFileReader,a *arrayNode,origin []int64,sel arraySel)(result [32]byte,deps []arrayFactsMemoDep,ok bool){
+	s:=f.r.st.s;defer s.beginRead()()
+	valid,local:=make([]int64,len(origin)),make([]int64,len(origin))
+	for i:=range origin{valid[i]=min(a.chunk[i],a.shape[i]-origin[i]);local[i]=sel.start[i]-origin[i]}
+	meta,err:=json.Marshal(struct{Type string;Chunk,Valid,Start,Count,Step []int64;Codecs []any;Fill []byte}{a.dtype.name,a.chunk,valid,local,sel.count,sel.step,a.chain.jsonOf(),a.fill})
+	if err!=nil{return result,nil,false}
+	rows,err:=f.r.st.view.extents(f.Info.Ino,0,f.Info.Size);if err!=nil{return result,nil,false}
+	h:=sha256.New();h.Write([]byte("ZSARRAYFACT1"));h.Write(binary.AppendUvarint(nil,uint64(len(meta))));h.Write(meta)
+	h.Write(binary.AppendUvarint(nil,uint64(f.Info.Size)))
+	seen:=map[[32]byte]int64{};var prev int64
+	for _,e:=range rows{
+		if e.start()<prev||e.end>f.Info.Size||e.n<1||e.flags==ftWoven{return result,nil,false}
+		if e.flags==ftInline{if int64(len(e.data))!=e.n{return result,nil,false}}else{
+			if n,ok:=seen[e.sum];ok{if n!=e.clen{return result,nil,false}}else{
+				seen[e.sum]=e.clen;deps=append(deps,arrayFactsMemoDep{e.sum,e.clen})
+			}
+			if e.flags==ftChunkOp{e.flags=ftChunk}
+		}
+		h.Write(binary.AppendUvarint(nil,uint64(e.start())));h.Write(binary.AppendUvarint(nil,uint64(e.end)))
+		b:=e.encode();h.Write(binary.AppendUvarint(nil,uint64(len(b))));h.Write(b);prev=e.end
+	}
+	copy(result[:],h.Sum(nil));return result,deps,true
+}
+
+func(a *arrayFactsAccum) merge(p ArrayNumericFacts)error{
+	o:=&a.out
+	if p.NormExponent!=o.NormExponent||p.Elements>math.MaxUint64-o.Elements{return arrayErr("invalid memo facts count or exponent")}
+	var coeff big.Int
+	if _,ok:=coeff.SetString(p.NormCoefficientHex,16);!ok||coeff.Sign()<0{return arrayErr("invalid memo coefficient")}
+	a.memoNorm.Add(&a.memoNorm,&coeff)
+	if p.Finite>0{
+		lo,err:=strconv.ParseUint(p.MinBits,16,a.width);if err!=nil{return err}
+		hi,err:=strconv.ParseUint(p.MaxBits,16,a.width);if err!=nil{return err}
+		order:=func(v uint64)uint64{
+			switch a.d.kind{
+			case 'f':if v&a.sign!=0{return ^v&a.mask};return v|a.sign
+			case 'i':return v^a.sign
+			default:return v
+			}
+		}
+		if v:=order(lo);o.Finite==0||v<a.minOrder{a.minOrder,a.minRaw=v,lo}
+		if v:=order(hi);o.Finite==0||v>a.maxOrder{a.maxOrder,a.maxRaw=v,hi}
+	}
+	o.Elements+=p.Elements;o.Finite+=p.Finite;o.NaN+=p.NaN;o.PositiveInf+=p.PositiveInf;o.NegativeInf+=p.NegativeInf;o.PositiveZero+=p.PositiveZero;o.NegativeZero+=p.NegativeZero
+	return nil
+}
+
+func(a *arrayComplexAccum) merge(p ArrayComplexFacts)error{
+	if p.Elements>math.MaxUint64-a.out.Elements||p.NormExponent!=a.pair.out.NormExponent{return arrayErr("invalid memo complex facts count or exponent")}
+	if err:=a.real.merge(p.Real);err!=nil{return err}
+	if err:=a.imag.merge(p.Imag);err!=nil{return err}
+	var coeff big.Int
+	if _,ok:=coeff.SetString(p.FinitePairNormCoefficientHex,16);!ok||coeff.Sign()<0{return arrayErr("invalid memo pair coefficient")}
+	a.pair.memoNorm.Add(&a.pair.memoNorm,&coeff)
+	o:=&a.out;o.Elements+=p.Elements;o.FinitePairs+=p.FinitePairs;o.NaNPairs+=p.NaNPairs;o.InfinitePairs+=p.InfinitePairs
+	return nil
+}
+
+func makeArrayFactPacket(ctx context.Context,d arrayDType,b []byte,encoded int64)(*arrayFactPacket,error){
+	p:=&arrayFactPacket{elements:uint64(len(b)/d.size),encoded:encoded}
+	if d.kind=='c'{
+		a,err:=newArrayComplexAccum(d);if err!=nil{return nil,err}
+		for i:=0;i<len(b);i+=d.size{
+			if i%(64<<10)==0{if err:=ctx.Err();err!=nil{return nil,err}}
+			if err:=a.add(b[i:i+d.size],1);err!=nil{return nil,err}
+		}
+		x:=a.finish();p.complex=&x
+	}else{
+		a,err:=newArrayFactsAccum(d);if err!=nil{return nil,err}
+		for i:=0;i<len(b);i+=d.size{
+			if i%(64<<10)==0{if err:=ctx.Err();err!=nil{return nil,err}}
+			if err:=a.add(arrayFactsBits(b[i:i+d.size]),1);err!=nil{return nil,err}
+		}
+		x:=a.finish();p.scalar=&x
+	}
+	return p,nil
+}
+

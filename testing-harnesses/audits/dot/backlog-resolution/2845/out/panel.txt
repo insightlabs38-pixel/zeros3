@@ -1,0 +1,69 @@
+=== RUN   TestBacklogNativeArrayFacts2836
+    regression_test.go:86: f16-big whole exact elements=9747 finite=9744 analytical fill=0 stored cells=15 encoded read=19693 exponent=-48 wall=5.048719ms
+    regression_test.go:86: f16-big strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=19532 exponent=-48 wall=1.379794ms
+    regression_test.go:86: f16-big empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=-48 wall=96.766µs
+    regression_test.go:86: f32-shard whole exact elements=9747 finite=9744 analytical fill=0 stored cells=6 encoded read=37383 exponent=-298 wall=2.90067ms
+    regression_test.go:86: f32-shard strided exact elements=850 finite=850 analytical fill=0 stored cells=4 encoded read=37115 exponent=-298 wall=2.301806ms
+    regression_test.go:86: f32-shard empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=-298 wall=128.724µs
+    regression_test.go:86: f64-shard whole exact elements=9747 finite=9744 analytical fill=0 stored cells=6 encoded read=45246 exponent=-2148 wall=3.405357ms
+    regression_test.go:86: f64-shard strided exact elements=850 finite=850 analytical fill=0 stored cells=4 encoded read=44925 exponent=-2148 wall=2.351671ms
+    regression_test.go:86: f64-shard empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=-2148 wall=292.015µs
+    regression_test.go:86: i16-weather whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=17718 exponent=0 wall=2.697894ms
+    regression_test.go:86: i16-weather strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=17557 exponent=0 wall=1.203217ms
+    regression_test.go:86: i16-weather empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=67.522µs
+    regression_test.go:86: i64-bits whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=75496 exponent=0 wall=2.211939ms
+    regression_test.go:86: i64-bits strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=75286 exponent=0 wall=1.464291ms
+    regression_test.go:86: i64-bits empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=54.633µs
+    regression_test.go:86: u64-bits whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=122880 exponent=0 wall=547.857µs
+    regression_test.go:86: u64-bits strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=98304 exponent=0 wall=712.056µs
+    regression_test.go:86: u64-bits empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=381.686µs
+    regression_test.go:86: bool-weather whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=309 exponent=0 wall=1.433615ms
+    regression_test.go:86: bool-weather strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=244 exponent=0 wall=844.976µs
+    regression_test.go:86: bool-weather empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=53.29µs
+    regression_test.go:86: u8-weather whole exact elements=9747 finite=9747 analytical fill=0 stored cells=15 encoded read=10214 exponent=0 wall=2.079169ms
+    regression_test.go:86: u8-weather strided exact elements=850 finite=850 analytical fill=0 stored cells=12 encoded read=10141 exponent=0 wall=626.787µs
+    regression_test.go:86: u8-weather empty exact elements=0 finite=0 analytical fill=0 stored cells=0 encoded read=0 exponent=0 wall=56.405µs
+    regression_test.go:177: actual huge whole elements=1073741824 examined=16384 analytical fill=1073725440 encoded bytes=60832 wall=2.490831ms
+    regression_test.go:177: actual huge strided elements=268435456 examined=4096 analytical fill=268431360 encoded bytes=60832 wall=2.999809ms
+--- PASS: TestBacklogNativeArrayFacts2836 (0.28s)
+=== RUN   TestBacklogArrayFactsCLIHelper2836
+--- PASS: TestBacklogArrayFactsCLIHelper2836 (0.00s)
+=== RUN   TestBacklogComplexArrayFacts2839
+    regression_test.go:264: c64-gzip-big whole exact pairs=10800 finite=10798 NaN=1 infinity=1 encoded read=83830 wall=3.277579ms
+    regression_test.go:264: c64-gzip-big strided exact pairs=392 finite=392 NaN=0 infinity=0 encoded read=79661 wall=2.518963ms
+    regression_test.go:264: c64-gzip-big empty exact pairs=0 finite=0 NaN=0 infinity=0 encoded read=0 wall=139.19µs
+    regression_test.go:264: c128-shard whole exact pairs=10800 finite=10798 NaN=1 infinity=1 encoded read=167837 wall=6.135835ms
+    regression_test.go:264: c128-shard strided exact pairs=392 finite=392 NaN=0 infinity=0 encoded read=160616 wall=3.164067ms
+    regression_test.go:264: c128-shard empty exact pairs=0 finite=0 NaN=0 infinity=0 encoded read=0 wall=287.95µs
+    regression_test.go:315: actual huge complex pairs=1207959552 examined=576 analytical fill=1207958976 encoded bytes=4444 wall=272.571µs
+--- PASS: TestBacklogComplexArrayFacts2839 (0.08s)
+=== RUN   TestBacklogArrayDirectCellGeometry2844
+--- PASS: TestBacklogArrayDirectCellGeometry2844 (0.00s)
+=== RUN   TestBacklogNativeDirectArrayFacts2844
+    regression_test.go:434: native real weather one repeat=0 direct lookups=1 stored=1 exact elements=1 encoded=400 wall=135.835µs
+    regression_test.go:434: native real weather one repeat=1 direct lookups=1 stored=1 exact elements=1 encoded=400 wall=43.285µs
+    regression_test.go:434: native real weather tiny repeat=0 direct lookups=1 stored=1 exact elements=200 encoded=400 wall=45.679µs
+    regression_test.go:434: native real weather tiny repeat=1 direct lookups=1 stored=1 exact elements=200 encoded=400 wall=60.161µs
+    regression_test.go:434: native real weather dispersed repeat=0 direct lookups=27 stored=27 exact elements=27 encoded=10800 wall=295.796µs
+    regression_test.go:434: native real weather dispersed repeat=1 direct lookups=27 stored=27 exact elements=27 encoded=10800 wall=241.995µs
+    regression_test.go:434: native real weather medium repeat=0 direct lookups=440 stored=440 exact elements=84800 encoded=176000 wall=4.901361ms
+    regression_test.go:434: native real weather medium repeat=1 direct lookups=440 stored=440 exact elements=84800 encoded=176000 wall=4.2581ms
+    regression_test.go:434: native real weather whole repeat=0 direct lookups=0 stored=20075 exact elements=3869000 encoded=8030000 wall=188.328716ms
+    regression_test.go:434: native real weather whole repeat=1 direct lookups=0 stored=20075 exact elements=3869000 encoded=8030000 wall=366.076353ms
+--- PASS: TestBacklogNativeDirectArrayFacts2844 (3.40s)
+=== RUN   TestBacklogNativeArrayFactsMemo2845
+    regression_test.go:513: actual native cold selected=1027200 stored=126 warm hits=0 after decode=0 encoded=3812257 avoided=0 wall=65.911485ms
+    regression_test.go:513: actual native second selected=1027200 stored=126 warm hits=0 after decode=0 encoded=3812257 avoided=0 wall=59.671023ms
+    regression_test.go:513: actual native warm selected=1027200 stored=126 warm hits=118 after decode=6 encoded=243309 avoided=3568948 wall=4.127672ms
+    regression_test.go:513: actual native edit selected=1019008 stored=125 warm hits=116 after decode=5 encoded=273708 avoided=3508146 wall=3.587707ms
+    regression_test.go:513: actual native edit-repeat selected=1019008 stored=125 warm hits=117 after decode=4 encoded=243308 avoided=3538546 wall=4.151609ms
+    regression_test.go:513: actual native shard-first selected=1027200 stored=32 warm hits=0 after decode=0 encoded=3784030 avoided=0 wall=43.560822ms
+    regression_test.go:513: actual native shard-second selected=1027200 stored=32 warm hits=0 after decode=0 encoded=3784030 avoided=0 wall=44.508447ms
+    regression_test.go:513: actual native shard-warm selected=1027200 stored=32 warm hits=27 after decode=3 encoded=578023 avoided=3206007 wall=6.898682ms
+    regression_test.go:513: actual native shard-purged selected=1027200 stored=32 warm hits=0 after decode=30 encoded=3784030 avoided=0 wall=38.663117ms
+    regression_test.go:513: actual native complex-first selected=10800 stored=8 warm hits=0 after decode=0 encoded=167837 avoided=0 wall=4.586365ms
+    regression_test.go:513: actual native complex-second selected=10800 stored=8 warm hits=0 after decode=0 encoded=167837 avoided=0 wall=4.691654ms
+    regression_test.go:513: actual native complex-warm selected=10800 stored=8 warm hits=6 after decode=0 encoded=20441 avoided=147396 wall=1.186551ms
+    regression_test.go:513: actual native complex-purged selected=10800 stored=8 warm hits=0 after decode=6 encoded=167837 avoided=0 wall=4.939879ms
+--- PASS: TestBacklogNativeArrayFactsMemo2845 (0.71s)
+PASS
