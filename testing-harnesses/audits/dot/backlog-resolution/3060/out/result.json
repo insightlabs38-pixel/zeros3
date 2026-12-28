@@ -1,0 +1,514 @@
+{
+  "unique_frame_bytes": 788370,
+  "modeled_delta_bytes": 562232,
+  "rows": [
+    {
+      "timestamp": 10000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23282,
+          "choice": "literal",
+          "delta_bytes": 23282
+        },
+        {
+          "frame": 1,
+          "bytes": 23458,
+          "choice": "literal",
+          "delta_bytes": 23458
+        },
+        {
+          "frame": 2,
+          "bytes": 23254,
+          "choice": "literal",
+          "delta_bytes": 23254
+        },
+        {
+          "frame": 3,
+          "bytes": 23305,
+          "choice": "literal",
+          "delta_bytes": 23305
+        },
+        {
+          "frame": 4,
+          "bytes": 23736,
+          "choice": "literal",
+          "delta_bytes": 23736
+        },
+        {
+          "frame": 5,
+          "bytes": 23282,
+          "choice": "literal",
+          "delta_bytes": 23282
+        },
+        {
+          "frame": 6,
+          "bytes": 5317,
+          "choice": "literal",
+          "delta_bytes": 5317
+        }
+      ]
+    },
+    {
+      "timestamp": 11000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23269,
+          "choice": "delta",
+          "delta_bytes": 8485,
+          "best_cost": 8485,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 14824
+        },
+        {
+          "frame": 1,
+          "bytes": 23276,
+          "choice": "delta",
+          "delta_bytes": 23164,
+          "best_cost": 23164,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 153
+        },
+        {
+          "frame": 2,
+          "bytes": 23254,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 3,
+          "bytes": 23305,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 4,
+          "bytes": 23314,
+          "choice": "delta",
+          "delta_bytes": 21326,
+          "best_cost": 21326,
+          "base_age": 1,
+          "ops": 132,
+          "copied_bytes": 2418
+        },
+        {
+          "frame": 5,
+          "bytes": 23282,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 6,
+          "bytes": 5317,
+          "choice": "delta",
+          "delta_bytes": 5145,
+          "best_cost": 5145,
+          "base_age": 1,
+          "ops": 4,
+          "copied_bytes": 218
+        }
+      ]
+    },
+    {
+      "timestamp": 12000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23275,
+          "choice": "delta",
+          "delta_bytes": 1088,
+          "best_cost": 1088,
+          "base_age": 1,
+          "ops": 28,
+          "copied_bytes": 22321
+        },
+        {
+          "frame": 1,
+          "bytes": 23165,
+          "choice": "delta",
+          "delta_bytes": 1274,
+          "best_cost": 1274,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 21932
+        },
+        {
+          "frame": 2,
+          "bytes": 23472,
+          "choice": "delta",
+          "delta_bytes": 23354,
+          "best_cost": 23354,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 159
+        },
+        {
+          "frame": 3,
+          "bytes": 23305,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 4,
+          "bytes": 23314,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 5,
+          "bytes": 23282,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 6,
+          "bytes": 5318,
+          "choice": "delta",
+          "delta_bytes": 53,
+          "best_cost": 53,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 5304
+        }
+      ]
+    },
+    {
+      "timestamp": 13000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23270,
+          "choice": "delta",
+          "delta_bytes": 1125,
+          "best_cost": 1125,
+          "base_age": 1,
+          "ops": 14,
+          "copied_bytes": 22230
+        },
+        {
+          "frame": 1,
+          "bytes": 23165,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 2,
+          "bytes": 23472,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 3,
+          "bytes": 23557,
+          "choice": "delta",
+          "delta_bytes": 23308,
+          "best_cost": 23308,
+          "base_age": 1,
+          "ops": 13,
+          "copied_bytes": 331
+        },
+        {
+          "frame": 4,
+          "bytes": 23314,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 5,
+          "bytes": 23421,
+          "choice": "delta",
+          "delta_bytes": 1564,
+          "best_cost": 1564,
+          "base_age": 1,
+          "ops": 12,
+          "copied_bytes": 21934
+        },
+        {
+          "frame": 6,
+          "bytes": 5318,
+          "choice": "delta",
+          "delta_bytes": 53,
+          "best_cost": 53,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 5304
+        }
+      ]
+    },
+    {
+      "timestamp": 14000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23270,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 1,
+          "bytes": 23161,
+          "choice": "delta",
+          "delta_bytes": 12656,
+          "best_cost": 12656,
+          "base_age": 1,
+          "ops": 16,
+          "copied_bytes": 10598
+        },
+        {
+          "frame": 2,
+          "bytes": 23472,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 3,
+          "bytes": 23282,
+          "choice": "delta",
+          "delta_bytes": 1244,
+          "best_cost": 1244,
+          "base_age": 1,
+          "ops": 8,
+          "copied_bytes": 22101
+        },
+        {
+          "frame": 4,
+          "bytes": 23314,
+          "choice": "delta",
+          "delta_bytes": 21225,
+          "best_cost": 21225,
+          "base_age": 1,
+          "ops": 142,
+          "copied_bytes": 2555
+        },
+        {
+          "frame": 5,
+          "bytes": 23421,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 6,
+          "bytes": 5318,
+          "choice": "delta",
+          "delta_bytes": 53,
+          "best_cost": 53,
+          "base_age": 1,
+          "ops": 2,
+          "copied_bytes": 5304
+        }
+      ]
+    },
+    {
+      "timestamp": 15000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23270,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 1,
+          "bytes": 23239,
+          "choice": "delta",
+          "delta_bytes": 1324,
+          "best_cost": 1324,
+          "base_age": 1,
+          "ops": 6,
+          "copied_bytes": 21971
+        },
+        {
+          "frame": 2,
+          "bytes": 23472,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 3,
+          "bytes": 23282,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 4,
+          "bytes": 23314,
+          "choice": "identical",
+          "delta_bytes": 0
+        },
+        {
+          "frame": 5,
+          "bytes": 23192,
+          "choice": "delta",
+          "delta_bytes": 23037,
+          "best_cost": 23037,
+          "base_age": 1,
+          "ops": 4,
+          "copied_bytes": 202
+        },
+        {
+          "frame": 6,
+          "bytes": 5318,
+          "choice": "delta",
+          "delta_bytes": 52,
+          "best_cost": 52,
+          "base_age": 2,
+          "ops": 2,
+          "copied_bytes": 5305
+        }
+      ]
+    },
+    {
+      "timestamp": 16000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23286,
+          "choice": "delta",
+          "delta_bytes": 23133,
+          "best_cost": 23133,
+          "base_age": 1,
+          "ops": 25,
+          "copied_bytes": 271
+        },
+        {
+          "frame": 1,
+          "bytes": 23216,
+          "choice": "delta",
+          "delta_bytes": 22012,
+          "best_cost": 22012,
+          "base_age": 1,
+          "ops": 26,
+          "copied_bytes": 1327
+        },
+        {
+          "frame": 2,
+          "bytes": 23468,
+          "choice": "delta",
+          "delta_bytes": 22314,
+          "best_cost": 22314,
+          "base_age": 1,
+          "ops": 124,
+          "copied_bytes": 1605
+        },
+        {
+          "frame": 3,
+          "bytes": 23279,
+          "choice": "delta",
+          "delta_bytes": 22973,
+          "best_cost": 22973,
+          "base_age": 1,
+          "ops": 49,
+          "copied_bytes": 513
+        },
+        {
+          "frame": 4,
+          "bytes": 23320,
+          "choice": "delta",
+          "delta_bytes": 22716,
+          "best_cost": 22716,
+          "base_age": 1,
+          "ops": 70,
+          "copied_bytes": 879
+        },
+        {
+          "frame": 5,
+          "bytes": 23188,
+          "choice": "delta",
+          "delta_bytes": 22765,
+          "best_cost": 22765,
+          "base_age": 2,
+          "ops": 6,
+          "copied_bytes": 476
+        },
+        {
+          "frame": 6,
+          "bytes": 5369,
+          "choice": "literal",
+          "delta_bytes": 5369,
+          "best_cost": 5405,
+          "base_age": 1,
+          "ops": 1,
+          "copied_bytes": 0
+        }
+      ]
+    },
+    {
+      "timestamp": 17000,
+      "rows": [
+        {
+          "frame": 0,
+          "bytes": 23277,
+          "choice": "delta",
+          "delta_bytes": 1163,
+          "best_cost": 1163,
+          "base_age": 2,
+          "ops": 18,
+          "copied_bytes": 22211
+        },
+        {
+          "frame": 1,
+          "bytes": 23248,
+          "choice": "delta",
+          "delta_bytes": 11973,
+          "best_cost": 11973,
+          "base_age": 2,
+          "ops": 6,
+          "copied_bytes": 11328
+        },
+        {
+          "frame": 2,
+          "bytes": 23121,
+          "choice": "delta",
+          "delta_bytes": 18577,
+          "best_cost": 18577,
+          "base_age": 2,
+          "ops": 4,
+          "copied_bytes": 4591
+        },
+        {
+          "frame": 3,
+          "bytes": 23320,
+          "choice": "delta",
+          "delta_bytes": 23127,
+          "best_cost": 23127,
+          "base_age": 2,
+          "ops": 10,
+          "copied_bytes": 262
+        },
+        {
+          "frame": 4,
+          "bytes": 23321,
+          "choice": "delta",
+          "delta_bytes": 22574,
+          "best_cost": 22574,
+          "base_age": 2,
+          "ops": 88,
+          "copied_bytes": 1081
+        },
+        {
+          "frame": 5,
+          "bytes": 23191,
+          "choice": "delta",
+          "delta_bytes": 23053,
+          "best_cost": 23053,
+          "base_age": 1,
+          "ops": 10,
+          "copied_bytes": 206
+        },
+        {
+          "frame": 6,
+          "bytes": 5336,
+          "choice": "delta",
+          "delta_bytes": 5319,
+          "best_cost": 5319,
+          "base_age": 2,
+          "ops": 5,
+          "copied_bytes": 63
+        }
+      ]
+    }
+  ]
+}
