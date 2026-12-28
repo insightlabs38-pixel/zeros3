@@ -1,0 +1,1 @@
+Corrected exact same ALP structured representation candidate3182 materializer scope; initial preflight found two unrelated Hard bool fields, now match repPQLimits-specific following source marker. Existing test and semantic code unchanged. Preserve initial failure. Research-only internal admission, no default/native acceptance.

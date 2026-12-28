@@ -1,0 +1,146 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342666,7 +342666,7 @@
+ }
+ type ParquetVerifiedGeometryGroup struct {
+ 	Group                                                    int
+-	Rows, NonNull, Nulls, Empty                              int64
++	Rows, NonNull, Nulls, Empty, UnknownXY                              int64
+ 	BoundsMask                                               uint16
+ 	Bounds                                                   [8]float64
+ 	Types                                                    []uint32
+@@ -342816,7 +342816,7 @@
+ 			types[kind] = true
+ 			if w.box.mask == 0 {
+ 				q.Empty++
+-			}
++			} else if w.box.mask&3 != 3 { q.UnknownXY++ }
+ 			for j := 0; j < 4; j++ {
+ 				if w.box.mask&(1<<uint(j)) != 0 {
+ 					if e = bounds.add(j, w.box.lo[j]); e != nil {
+@@ -342903,3 +342903,125 @@
+ 	out.WKBBytes = l.MaxWKBBytes - rawLeft
+ 	return out, nil
+ }
++
++// ParquetPlanarBBox is an inclusive XY envelope in the stored coordinate
++// system. This API does not reproject coordinates or claim exact geometry
++// intersection. All bounds must be finite and ordered.
++type ParquetPlanarBBox struct{ MinX, MinY, MaxX, MaxY float64 }
++type ParquetGeometryCandidate struct {
++	Group              int
++	Start, Bytes, Rows int64
++}
++type ParquetVerifiedGeometryPlan struct {
++	Tree, Path                                              string
++	Generation                                              uint64
++	Root, FooterSHA                                         [32]byte
++	Column                                                  int
++	Candidates                                              []ParquetGeometryCandidate
++	CandidateRows, GeometryBytes, AllRows, AllGeometryBytes int64
++	ProofWireRead, DirectoryWireRead                        int64
++}
++type parquetVerifiedGeometryEntry struct {
++	candidate                 ParquetGeometryCandidate
++	mask                      uint16
++	bounds                    [8]float64
++	nonnull, empty, unknownXY int64
++}
++
++// ParquetVerifiedGeometryIndex is an immutable, explicitly verified
++// source-bound planar pruning directory. All fields are private: callers
++// cannot turn arbitrary producer statistics into a verified index. Plans
++// return fresh slices. It can be reused across many queries; no data read
++// is needed to plan after the initial verification and directory capture.
++type ParquetVerifiedGeometryIndex struct {
++	valid                                 bool
++	tree, path                            string
++	generation                            uint64
++	root, footer                          [32]byte
++	column                                int
++	rows, bytes, proofRead, directoryRead int64
++	entries                               []parquetVerifiedGeometryEntry
++}
++
++// FileTreeOpenVerifiedParquetGeometryIndex verifies actual geometry values
++// first, then captures exact column-chunk extents from that same immutable
++// FileTree generation. MaxWireRead bounds both phases together.
++func (s *Store) FileTreeOpenVerifiedParquetGeometryIndex(ctx context.Context, tree string, generation uint64, path string, column int, l ParquetGeometryVerificationLimits) (*ParquetVerifiedGeometryIndex, error) {
++	proof, e := s.FileTreeVerifyParquetGeometry(ctx, tree, generation, path, column, l)
++	if e != nil {
++		return nil, e
++	}
++	r, e := s.FileTreeOpenReader(proof.Tree, proof.Generation)
++	if e != nil {
++		return nil, e
++	}
++	defer r.Close()
++	if r.root.Commitment() != proof.Root {
++		return nil, fmt.Errorf("geometry index source generation changed")
++	}
++	f, e := r.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	if proof.WireRead > l.MaxWireRead {
++		return nil, fmt.Errorf("geometry index wire budget")
++	}
++	remain := l.MaxWireRead - proof.WireRead
++	rd := &parquetGeoBudgetReader{ctx: ctx, r: f, left: remain}
++	m := l.Metadata
++	p, e := repPQOpen(rd, f.Info.Size, repPQLimits{MaxFooter: m.MaxFooter, MaxRowGroups: m.MaxRowGroups, MaxColumns: m.MaxColumns, MaxChunks: m.MaxChunks, MaxPages: l.MaxPages, MaxHeader: l.MaxHeader, MaxPage: int64(l.MaxPageBytes)})
++	if e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(p.Raw) != proof.FooterSHA || p.NumRows != proof.Rows || len(p.RowGroups) != len(proof.Groups) || column < 0 || column >= len(p.Columns) {
++		return nil, fmt.Errorf("geometry index exact footer binding")
++	}
++	ix := &ParquetVerifiedGeometryIndex{valid: true, tree: proof.Tree, path: proof.Path, generation: proof.Generation, root: proof.Root, footer: proof.FooterSHA, column: column, rows: proof.Rows, proofRead: proof.WireRead, directoryRead: remain - rd.left, entries: make([]parquetVerifiedGeometryEntry, 0, len(proof.Groups))}
++	for i, g := range proof.Groups {
++		c := p.RowGroups[i].Chunks[column]
++		n := c.End - c.Start
++		if g.Group != i || g.Rows != p.RowGroups[i].NumRows || g.NonNull < 0 || g.Empty < 0 || g.Empty > g.NonNull || g.UnknownXY < 0 || g.UnknownXY > g.NonNull-g.Empty || g.NonNull > g.Rows || n < 0 || c.Start < 0 || c.End > p.FooterOff || n != c.TotalComp || n > p.Size-ix.bytes {
++			return nil, fmt.Errorf("geometry index column geometry")
++		}
++		ix.entries = append(ix.entries, parquetVerifiedGeometryEntry{candidate: ParquetGeometryCandidate{Group: i, Start: c.Start, Bytes: n, Rows: g.Rows}, mask: g.BoundsMask, bounds: g.Bounds, nonnull: g.NonNull, empty: g.Empty, unknownXY: g.UnknownXY})
++		ix.bytes += n
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return ix, nil
++}
++
++// Plan returns candidate geometry-column ranges in rowgroup order. Groups
++// with unknown XY coverage are retained unless all values are null/empty.
++// The caller must still evaluate individual geometries for exact matches.
++func (ix *ParquetVerifiedGeometryIndex) Plan(q ParquetPlanarBBox, maxGroups int) (ParquetVerifiedGeometryPlan, error) {
++	var out ParquetVerifiedGeometryPlan
++	if ix == nil || !ix.valid || maxGroups < 0 {
++		return out, fmt.Errorf("invalid geometry plan budget")
++	}
++	for _, v := range []float64{q.MinX, q.MinY, q.MaxX, q.MaxY} {
++		if math.IsNaN(v) || math.IsInf(v, 0) {
++			return out, fmt.Errorf("nonfinite geometry query")
++		}
++	}
++	if q.MinX > q.MaxX || q.MinY > q.MaxY {
++		return out, fmt.Errorf("reversed geometry query")
++	}
++	out = ParquetVerifiedGeometryPlan{Tree: ix.tree, Path: ix.path, Generation: ix.generation, Root: ix.root, FooterSHA: ix.footer, Column: ix.column, AllRows: ix.rows, AllGeometryBytes: ix.bytes, ProofWireRead: ix.proofRead, DirectoryWireRead: ix.directoryRead}
++	for _, g := range ix.entries {
++		if g.nonnull == g.empty {
++			continue
++		}
++		if g.unknownXY == 0 && g.mask&15 == 15 && (g.bounds[0] > q.MaxX || g.bounds[1] < q.MinX || g.bounds[2] > q.MaxY || g.bounds[3] < q.MinY) {
++			continue
++		}
++		if len(out.Candidates) >= maxGroups {
++			return ParquetVerifiedGeometryPlan{}, fmt.Errorf("geometry plan candidate budget")
++		}
++		out.Candidates = append(out.Candidates, g.candidate)
++		out.CandidateRows += g.candidate.Rows
++		out.GeometryBytes += g.candidate.Bytes
++	}
++	return out, nil
++}

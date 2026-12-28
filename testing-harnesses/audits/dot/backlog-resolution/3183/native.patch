@@ -1,0 +1,503 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -324304,6 +324304,7 @@
+ 		return "huge chunk"
+ 	}
+ 	for _, e := range c.Encodings {
++ if e==repPQEncALP&&!a.Lim.alpResearch{return "ALP recipe research not enabled"}
+ 		if e != repPQEncRLE && e != repPQEncBitPacked && !repPQencodingSupported(spec, e) {
+ 			return fmt.Sprintf("encoding %s", repPQEncodingName(e))
+ 		}
+@@ -324314,7 +324315,7 @@
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // EncodingName names an encoding for audits.
+ func repPQEncodingName(e int32) string {
+-	n := map[int32]string{0: "PLAIN", 2: "PLAIN_DICTIONARY", 3: "RLE", 4: "BIT_PACKED", 5: "DELTA_BINARY_PACKED", 6: "DELTA_LENGTH_BYTE_ARRAY", 7: "DELTA_BYTE_ARRAY", 8: "RLE_DICTIONARY", 9: "BYTE_STREAM_SPLIT"}
++	n := map[int32]string{0: "PLAIN", 2: "PLAIN_DICTIONARY", 3: "RLE", 4: "BIT_PACKED", 5: "DELTA_BINARY_PACKED", 6: "DELTA_LENGTH_BYTE_ARRAY", 7: "DELTA_BYTE_ARRAY", 8: "RLE_DICTIONARY", 9: "BYTE_STREAM_SPLIT", 10:"ALP"}
+ 	if s, ok := n[e]; ok {
+ 		return s
+ 	}
+@@ -324492,7 +324493,7 @@
+ 			if p.Type == repPQPageData && spec.MaxDef > 0 && p.DefEnc != repPQEncRLE {
+ 				return repPQopq("definition levels use encoding %s", repPQEncodingName(p.DefEnc))
+ 			}
+-			if !repPQencodingSupported(spec, p.Enc) {
++			if p.Enc==repPQEncALP&&!a.Lim.alpResearch || !repPQencodingSupported(spec, p.Enc) {
+ 				return repPQopq("page encoding %s", repPQEncodingName(p.Enc))
+ 			}
+ 			pc, lay, err := repPQdecodePage(p, spec, d, levels, values, a.Lim)
+@@ -326765,6 +326766,7 @@
+ 	repPQEncDeltaBA     = 7
+ 	repPQEncRLEDict     = 8
+ 	repPQEncByteStrSplt = 9
++ repPQEncALP = 10
+ 
+ 	repPQCodecNone   = 0
+ 	repPQCodecSnappy = 1
+@@ -326843,6 +326845,7 @@
+ 	// Hard admits Brotli and LZ4_RAW pages to analysis (the exact replay costs a page encode per read),
+ 	// and nothing else: the decoder always replays every recipe it can parse.
+ 	Hard bool
++ alpResearch bool // explicit internal qualification only; default opaque
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+@@ -327817,6 +327820,7 @@
+ // layout is the page-layout recipe of a data page: which hybrid streams follow the
+ // standard encoder and which carry their stored run headers.
+ type repPQlayout struct {
++ ALP []byte // exact ALP vector replay metadata
+ 	Delta   []byte // exact DELTA_LENGTH_BYTE_ARRAY length prefix
+ 	LvlExpl bool
+ 	LvlHdrs []uint64
+@@ -327838,7 +327842,7 @@
+ // Explicit reports which hybrid streams of the page carry stored run headers (the rest
+ // follow the standard encoder).
+ func (l repPQlayout) Explicit() (levels, values bool) {
+-	return l.LvlExpl, l.ValExpl || len(l.Delta) > 0
++	return l.LvlExpl, l.ValExpl || len(l.Delta) > 0 || len(l.ALP)>0
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/page.go
+@@ -327868,7 +327872,9 @@
+ 		return c.Phys == repPQTByteArr
+ 	case repPQEncRLE:
+ 		return c.Phys == repPQTBoolean
+-	case repPQEncByteStrSplt:
++	case repPQEncALP:
++ return c.MaxRep==0&&(c.Phys==repPQTFloat||c.Phys==repPQTDouble)
++ case repPQEncByteStrSplt:
+ 		return c.Phys != repPQTBoolean && c.Phys != repPQTByteArr
+ 	}
+ 	return false
+@@ -327932,7 +327938,9 @@
+ // encodeValues returns the value section of a data page.
+ func repPQencodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, lay repPQlayout) ([]byte, bool) {
+ 	switch {
+-	case pg.Enc == repPQEncDeltaLenBA:
++	case pg.Enc==repPQEncALP:
++ b,e:=alpReplayFromRecipe(lay.ALP,pc.vals.buf,c.width(),pc.present,repPQMaxPageValues,int(pg.Uncomp));return b,e==nil
++ case pg.Enc == repPQEncDeltaLenBA:
+ 		return repPQencodeDeltaLength(&pc.vals, lay.Delta)
+ 	case pg.Enc == repPQEncPlain:
+ 		return repPQencodePlain(c, &pc.vals), true
+@@ -328053,7 +328061,10 @@
+ 		}
+ 	}
+ 	switch {
+-	case pg.Enc == repPQEncDeltaLenBA:
++	case pg.Enc==repPQEncALP:
++ if !lim.alpResearch||c.MaxRep!=0||(c.Phys!=repPQTFloat&&c.Phys!=repPQTDouble){return pc,lay,repPQunsupported("ALP research profile")}
++ raw,recipe,e:=alpReplayRecipe(values,c.width(),pc.present,repPQMaxPageValues,int(lim.MaxPage));if e!=nil{return pc,lay,repPQcorrupt("ALP values: %v",e)};pc.vals=repPQnewRecs(c);pc.vals.buf=raw;pc.vals.n=pc.present;lay.ALP=recipe
++ case pg.Enc == repPQEncDeltaLenBA:
+ 		pc.vals, lay.Delta, err = repPQdecodeDeltaLength(values, pc.present, lim)
+ 		if err != nil {
+ 			return pc, lay, err
+@@ -328319,6 +328330,8 @@
+ 	// column flags) and whose data segments of a repeated column carry the repetition-level layout. Old readers refuse
+ 	// the version byte.
+ 	repPQrecipeNest = 0x20
++ repPQrecipeALP = 0x40 // exact ALP layout extension, old versions reject
++
+ )
+ 
+ // repPQbrStreamTag starts a compression-id-7 member that holds a streaming-Brotli recipe instead of an LZ4 recipe.
+@@ -328341,7 +328354,7 @@
+ 
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // repPQrecipeBase is a recipe version byte without the DF113 extension flags.
+-func repPQrecipeBase(v byte) byte { return v &^ (repPQrecipeFrag | repPQrecipeNest) }
++func repPQrecipeBase(v byte) byte { return v &^ (repPQrecipeFrag | repPQrecipeNest | repPQrecipeALP) }
+ 
+ func repPQflagsOf(s *repPQSeg) byte {
+ 	f := s.Comp << 2
+@@ -328382,7 +328395,8 @@
+ 	if frag {
+ 		ver |= repPQrecipeFrag
+ 	}
+-	nest := r.nested()
++	for _,s:=range r.Segs{if s.Kind==repPQSegData&&len(s.Lay.ALP)>0{ver|=repPQrecipeALP;break}}
++ nest := r.nested()
+ 	if nest {
+ 		ver |= repPQrecipeNest
+ 	}
+@@ -328471,7 +328485,8 @@
+ 						b = append(b, 0)
+ 					}
+ 				}
+-				if len(s.Lay.Delta) > 0 {
++				if len(s.Lay.ALP)>0{b=repPQappendUv(b,uint64(len(s.Lay.ALP)));b=append(b,s.Lay.ALP...)}
++ if len(s.Lay.Delta) > 0 {
+ 					b = repPQappendUv(b, uint64(len(s.Lay.Delta)))
+ 					b = append(b, s.Lay.Delta...)
+ 				}
+@@ -328629,6 +328644,7 @@
+ 		return nil, repPQrecipeErr("version %d", ver)
+ 	}
+ 	sawHard, sawFrag := false, false
++ alp,sawALP:=ver&repPQrecipeALP!=0,false
+ 	out := &repPQRecipe{Size: int64(r.uv(1 << 62)), Ver: ver}
+ 	ndig := r.uv(1 << 24)
+ 	ncols := r.uv(uint64(lim.MaxColumns))
+@@ -328794,7 +328810,8 @@
+ 					r.fail("segment %d: repetition layout", i)
+ 				}
+ 			}
+-			if s.Page.Enc == repPQEncDeltaLenBA {
++			if s.Page.Enc==repPQEncALP{if !alp||col.MaxRep!=0||(col.Phys!=repPQTFloat&&col.Phys!=repPQTDouble)||s.Lay.ValExpl||s.Lay.ValWidth {r.fail("segment %d: ALP version/profile",i)};sawALP=true;s.Lay.ALP=r.take(r.uv(uint64(lim.MaxPage)));if len(s.Lay.ALP)<7{r.fail("segment %d: ALP recipe",i)}}
++ if s.Page.Enc == repPQEncDeltaLenBA {
+ 				s.Lay.Delta = r.take(r.uv(uint64(lim.MaxPage)))
+ 			}
+ 			if s.Lay.ValWidth {
+@@ -328907,7 +328924,8 @@
+ 	if frag && !sawFrag {
+ 		return nil, repPQrecipeErr("version %d without a fragment directory", ver)
+ 	}
+-	if nest && !out.nested() {
++	if alp!=sawALP{return nil,repPQrecipeErr("ALP version disagrees with segments")}
++ if nest && !out.nested() {
+ 		return nil, repPQrecipeErr("version %d without a repeated column", ver)
+ 	}
+ 	return out, nil
+@@ -331233,7 +331251,7 @@
+ }
+ func (a *repPQAnalyzer) retainLayout(p *repPQPageInfo) error {
+ 	l := &p.Lay
+-	cost := int64(256) + int64(len(l.Delta)) + int64(len(l.LvlHdrs)+len(l.ValHdrs)+len(l.RepHdrs))*8 + int64(len(l.LvlPad)+len(l.ValPad)+len(l.RepPad))*4
++	cost := int64(256) + int64(len(l.Delta)) + int64(len(l.ALP)) + int64(len(l.LvlHdrs)+len(l.ValHdrs)+len(l.RepHdrs))*8 + int64(len(l.LvlPad)+len(l.ValPad)+len(l.RepPad))*4
+ 	if !repStructuredReserve(&a.retained, cost, 64<<20) {
+ 		return repPQErrLimit
+ 	}
+@@ -331244,6 +331262,7 @@
+ // Recipe metadata must not pin an entire decoded page behind a short prefix.
+ func (l repPQlayout) retained() repPQlayout {
+ 	l.Delta = append([]byte(nil), l.Delta...)
++ l.ALP=append([]byte(nil),l.ALP...)
+ 	l.LvlHdrs = append([]uint64(nil), l.LvlHdrs...)
+ 	l.ValHdrs = append([]uint64(nil), l.ValHdrs...)
+ 	l.LvlPad = append([]uint32(nil), l.LvlPad...)
+@@ -342507,3 +342526,324 @@
+ 	out = ParquetALPVectorInfo{Tree: r.root.Tree, Path: path, Generation: r.root.Gen, Root: r.root.Commitment(), FooterSHA: sha256.Sum256(p.Raw), Group: group, Column: column, Page: page, Vector: vector, Width: width, RowIndices: ix, Values: v, VectorOffset: begin, VectorBytes: stop - begin, WireRead: l.MaxWireRead - rd.left, PageValues: nr, PageNonNull: nonnull, PageCRCVerified: pg.HasCRC}
+ 	return out, nil
+ }
++
++type alpPage struct {
++	data              []byte
++	width, log, n, vs int
++	offs              []int
++}
++
++func openALP(data []byte, width, expected, maxValues int) (alpPage, error) {
++	var p alpPage
++	if width != 4 && width != 8 || expected < 0 || maxValues < 0 || expected > maxValues || len(data) < 7 || data[0] != 0 || data[1] != 0 || data[2] < 3 || data[2] > 15 {
++		return p, fmt.Errorf("ALP header/profile/budget")
++	}
++	n := int32(binary.LittleEndian.Uint32(data[3:]))
++	if n < 0 || int64(n) != int64(expected) {
++		return p, fmt.Errorf("ALP value count")
++	}
++	vs := 1 << data[2]
++	count := 0
++	if n > 0 {
++		count = (int(n)-1)/vs + 1
++	}
++	if count > (len(data)-7)/4 {
++		return p, fmt.Errorf("ALP offset extent")
++	}
++	p = alpPage{data: data, width: width, log: int(data[2]), n: int(n), vs: vs, offs: make([]int, count)}
++	if count == 0 {
++		if len(data) != 7 {
++			return alpPage{}, fmt.Errorf("ALP empty extent")
++		}
++		return p, nil
++	}
++	for i := range p.offs {
++		u := uint64(binary.LittleEndian.Uint32(data[7+i*4:]))
++		if u > uint64(len(data)-7) || i == 0 && u != uint64(count)*4 || i > 0 && int(u)+7 <= p.offs[i-1] {
++			return alpPage{}, fmt.Errorf("ALP offsets")
++		}
++		p.offs[i] = 7 + int(u)
++	}
++	return p, nil
++}
++func (p alpPage) all(maxDecoded int) ([]byte, error) {
++	if maxDecoded < 0 || p.n > maxDecoded/p.width {
++		return nil, fmt.Errorf("ALP complete decoded budget")
++	}
++	out := make([]byte, 0, p.n*p.width)
++	for i := range p.offs {
++		v, e := p.vector(i, maxDecoded-len(out))
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, v...)
++	}
++	if len(out) != p.n*p.width {
++		return nil, fmt.Errorf("ALP decoded extent")
++	}
++	return out, nil
++}
++
++func(p alpPage)vector(i,maxDecoded int)([]byte,error){
++ if i<0||i>=len(p.offs){return nil,fmt.Errorf("ALP vector ordinal")}
++ end:=len(p.data);if i+1<len(p.offs){end=p.offs[i+1]}
++ return pqALPDecodeVector(p.data[p.offs[i]:end],p.width,min(p.vs,p.n-i*p.vs),maxDecoded)
++}
++
++// Exact replay recipe distinct from ALP wire. Normative decode stays in 3161.
++// A deterministic approximate inverse is only a predictor; any disagreement
++// stores the original unsigned FOR delta, including all exception placeholders.
++func alpReplayGuess(raw []byte, w, e, f int, frame int64, bw int) uint64 {
++	var v float64
++	if w == 4 {
++		v = float64(math.Float32frombits(binary.LittleEndian.Uint32(raw)))
++	} else {
++		v = math.Float64frombits(binary.LittleEndian.Uint64(raw))
++	}
++	scale := 1.0
++	for j := f; j < e; j++ {
++		scale *= 10
++	}
++	q := math.RoundToEven(v * scale)
++	var code int64
++	maxCode := int64(math.MaxInt64)
++	minCode := int64(math.MinInt64)
++	if w == 4 {
++		maxCode = math.MaxInt32
++		minCode = math.MinInt32
++	}
++	if math.IsNaN(q) {
++		code = frame
++	} else if q >= float64(maxCode) {
++		code = maxCode
++	} else if q <= float64(minCode) {
++		code = minCode
++	} else {
++		code = int64(q)
++	}
++	if code < frame {
++		return 0
++	}
++	d := uint64(code) - uint64(frame)
++	if bw < 64 {
++		d = min(d, (uint64(1)<<uint(bw))-1)
++	}
++	return d
++}
++func alpReplayPutBits(dst []byte, j, bw int, d uint64) {
++	bit := j * bw
++	left := bw
++	shift := 0
++	for left > 0 {
++		off := bit % 8
++		take := min(left, 8-off)
++		dst[bit/8] |= byte((d>>uint(shift))&((uint64(1)<<uint(take))-1)) << uint(off)
++		bit += take
++		shift += take
++		left -= take
++	}
++}
++func alpReplayRecipe(wire []byte, width, n, maxValues, maxRecipe int) ([]byte, []byte, error) {
++	fail := func(e error) ([]byte, []byte, error) { return nil, nil, e }
++	if maxRecipe < 7 || (width != 4 && width != 8) || n < 0 || n > math.MaxInt/width {
++		return fail(fmt.Errorf("ALP recipe budget"))
++	}
++	p, e := openALP(wire, width, n, maxValues)
++	if e != nil {
++		return fail(e)
++	}
++	raw, e := p.all(n * width)
++	if e != nil {
++		return fail(e)
++	}
++	rec := append([]byte(nil), wire[:7]...)
++	appendBudget := func(b []byte) error {
++		if len(b) > maxRecipe-len(rec) {
++			return fmt.Errorf("ALP recipe budget")
++		}
++		rec = append(rec, b...)
++		return nil
++	}
++	put := func(v uint64) error { return appendBudget(binary.AppendUvarint(nil, v)) }
++	for i, start := range p.offs {
++		end := len(wire)
++		if i+1 < len(p.offs) {
++			end = p.offs[i+1]
++		}
++		q := wire[start:end]
++		nn := min(p.vs, p.n-i*p.vs)
++		r := raw[i*p.vs*width : (i*p.vs+nn)*width]
++		exponent, factor, ne := int(q[0]), int(q[1]), int(binary.LittleEndian.Uint16(q[2:]))
++		header := 5 + width
++		bw := int(q[4+width])
++		packed := (nn*bw + 7) / 8
++		bits := q[header : header+packed]
++		positions := q[header+packed : header+packed+ne*2]
++		var frame int64
++		if width == 4 {
++			frame = int64(int32(binary.LittleEndian.Uint32(q[4:])))
++		} else {
++			frame = int64(binary.LittleEndian.Uint64(q[4:]))
++		}
++
++		if e = appendBudget(q[:header]); e != nil {
++			return fail(e)
++		}
++		if e = appendBudget(positions); e != nil {
++			return fail(e)
++		}
++		seen := make([]bool, nn)
++		for j := 0; j < ne; j++ {
++			ix := int(binary.LittleEndian.Uint16(positions[j*2:]))
++			seen[ix] = true
++			if e = put(alpPackedAt(bits, ix, bw)); e != nil {
++				return fail(e)
++			}
++		}
++		corrections := make([]byte, 0)
++		count := 0
++		for j := 0; j < nn; j++ {
++			if seen[j] {
++				continue
++			}
++			d := alpPackedAt(bits, j, bw)
++			g := alpReplayGuess(r[j*width:], width, exponent, factor, frame, bw)
++			if d != g {
++				corrections = binary.AppendUvarint(corrections, uint64(j))
++				corrections = binary.AppendUvarint(corrections, d)
++				count++
++			}
++		}
++		if e = put(uint64(count)); e != nil {
++			return fail(e)
++		}
++		if e = appendBudget(corrections); e != nil {
++			return fail(e)
++		}
++	}
++	return raw, rec, nil
++}
++func alpReplayFromRecipe(rec, raw []byte, width, n, maxValues, maxOutput int) ([]byte, error) {
++	fail := func(e error) ([]byte, error) { return nil, e }
++	if width != 4 && width != 8 || n < 0 || n > maxValues || n > len(raw)/width || len(raw) != n*width || len(rec) < 7 || maxOutput < 7 || rec[0] != 0 || rec[1] != 0 || rec[2] < 3 || rec[2] > 15 || int64(int32(binary.LittleEndian.Uint32(rec[3:]))) != int64(n) {
++		return fail(fmt.Errorf("ALP recipe header"))
++	}
++	vs := 1 << rec[2]
++	cnt := 0
++	if n > 0 {
++		cnt = (n-1)/vs + 1
++	}
++	if cnt > (maxOutput-7)/4 {
++		return fail(fmt.Errorf("ALP replay table budget"))
++	}
++	out := make([]byte, 7+cnt*4)
++	copy(out, rec[:7])
++	at := 7
++	take := func(k int) ([]byte, error) {
++		if k < 0 || k > len(rec)-at {
++			return nil, fmt.Errorf("ALP recipe extent")
++		}
++		v := rec[at : at+k]
++		at += k
++		return v, nil
++	}
++	uv := func() (uint64, error) {
++		v, k := binary.Uvarint(rec[at:])
++		if k <= 0 {
++			return 0, fmt.Errorf("ALP recipe varint")
++		}
++		at += k
++		return v, nil
++	}
++	for i := 0; i < cnt; i++ {
++		nn := min(vs, n-i*vs)
++		r := raw[i*vs*width : (i*vs+nn)*width]
++		h, e := take(5 + width)
++		if e != nil {
++			return fail(e)
++		}
++		exponent, factor, ne := int(h[0]), int(h[1]), int(binary.LittleEndian.Uint16(h[2:]))
++		bw := int(h[4+width])
++		maxe := 18
++		if width == 4 {
++			maxe = 10
++		}
++		if factor > exponent || exponent > maxe || ne > nn || bw > width*8 {
++			return fail(fmt.Errorf("ALP recipe parameters"))
++		}
++		var frame int64
++		if width == 4 {
++			frame = int64(int32(binary.LittleEndian.Uint32(h[4:])))
++		} else {
++			frame = int64(binary.LittleEndian.Uint64(h[4:]))
++		}
++		maxDelta := uint64(math.MaxInt64) - uint64(frame)
++		if width == 4 {
++			maxDelta = uint64(int64(math.MaxInt32) - frame)
++		}
++		if bw < 64 {
++			maxDelta = min(maxDelta, (uint64(1)<<uint(bw))-1)
++		}
++		pos, e := take(ne * 2)
++		if e != nil {
++			return fail(e)
++		}
++		deltas := make([]uint64, nn)
++		seen := make([]bool, nn)
++		for j := 0; j < ne; j++ {
++			ix := int(binary.LittleEndian.Uint16(pos[j*2:]))
++			if ix >= nn || seen[ix] {
++				return fail(fmt.Errorf("ALP exception position"))
++			}
++			seen[ix] = true
++			d, e := uv()
++			if e != nil || d > maxDelta {
++				return fail(fmt.Errorf("ALP exception delta"))
++			}
++			deltas[ix] = d
++		}
++		for j := range deltas {
++			if !seen[j] {
++				deltas[j] = min(maxDelta, alpReplayGuess(r[j*width:], width, exponent, factor, frame, bw))
++			}
++		}
++		nc, e := uv()
++		if e != nil || nc > uint64(nn-ne) {
++			return fail(fmt.Errorf("ALP correction count"))
++		}
++		prev := -1
++		for k := uint64(0); k < nc; k++ {
++			ix, e := uv()
++			if e != nil || ix >= uint64(nn) || int(ix) <= prev || seen[ix] {
++				return fail(fmt.Errorf("ALP correction position"))
++			}
++			d, e := uv()
++			if e != nil || d > maxDelta {
++				return fail(fmt.Errorf("ALP correction delta"))
++			}
++			deltas[ix] = d
++			prev = int(ix)
++		}
++		packed := (nn*bw + 7) / 8
++		need := len(h) + packed + len(pos) + ne*width
++		if need > maxOutput-len(out) || uint64(len(out)-7) > math.MaxUint32 {
++			return fail(fmt.Errorf("ALP replay output budget"))
++		}
++		binary.LittleEndian.PutUint32(out[7+4*i:], uint32(len(out)-7))
++		out = append(out, h...)
++		z := len(out)
++		out = append(out, make([]byte, packed)...)
++		for j, d := range deltas {
++			alpReplayPutBits(out[z:], j, bw, d)
++		}
++		out = append(out, pos...)
++		for j := 0; j < ne; j++ {
++			ix := int(binary.LittleEndian.Uint16(pos[2*j:]))
++			out = append(out, r[ix*width:(ix+1)*width]...)
++		}
++	}
++	if at != len(rec) {
++		return fail(fmt.Errorf("ALP recipe trailing bytes"))
++	}
++	return out, nil
++}

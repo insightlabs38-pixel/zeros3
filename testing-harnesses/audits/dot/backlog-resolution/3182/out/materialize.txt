@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3182/materialize.py", line 10, in <module>
+    replace('Hard bool\n}', 'Hard bool\n alpResearch bool // explicit internal qualification only; default opaque\n}')
+  File "/tmp/zs-resume/studies/3182/materialize.py", line 6, in replace
+    assert new.count(a)==1,(a,new.count(a))
+           ^^^^^^^^^^^^^^^
+AssertionError: ('Hard bool\n}', 2)
