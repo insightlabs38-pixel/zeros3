@@ -31,6 +31,7 @@ case "$1" in
  CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CC) patch=CC-tandem; name=tandem; stamp=cc; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BY) patch=BY-serial-pages; name=pages; stamp=by; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ CI) patch=CI-multiplex; name=repeat; stamp=ci; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  CH) patch=CH-drain; name=demand; stamp=ch; base=139ec4132df81c21af61b1f83f5a6de0b28acf6f ;;
  CG) patch=CG-retained; name=repeat; stamp=cg; base=139ec4132df81c21af61b1f83f5a6de0b28acf6f ;;
  BZ) patch=BZ-prefix; name=repeat; stamp=bz; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
