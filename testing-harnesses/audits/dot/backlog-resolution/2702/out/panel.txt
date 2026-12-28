@@ -1,0 +1,51 @@
+=== RUN   TestBacklogGraphRewrite2702
+=== RUN   TestBacklogGraphRewrite2702/{25_false_false_0}
+    regression_test.go:167: prior native roots=5949 live unique manifests=5949 chunks=5897 actual prospective changed=1487 pinned=false keep=false older=0
+    regression_test.go:179: native captured raw dirty object/history log=1487/2974 distinct object=1487 prior unique manifests=5949 snapshots=0 retained snapshot roots=0 preflight=84.878µs heuristic=false
+    regression_test.go:203: ratio=25 pinned=false arm=0 actual changed=1487 pruned=1487 graph=delta chunks=5910 manifests=5949 mark wall=17.875501ms allocation=12517928
+    regression_test.go:203: ratio=25 pinned=false arm=1 actual changed=1487 pruned=1487 graph=rebuild: no graph chunks=5910 manifests=5949 mark wall=16.552383ms allocation=8154032
+=== RUN   TestBacklogGraphRewrite2702/{50_false_false_0}
+    regression_test.go:167: prior native roots=5949 live unique manifests=5949 chunks=5897 actual prospective changed=2974 pinned=false keep=false older=0
+    regression_test.go:179: native captured raw dirty object/history log=2974/5948 distinct object=2974 prior unique manifests=5949 snapshots=0 retained snapshot roots=0 preflight=264.95µs heuristic=false
+    regression_test.go:203: ratio=50 pinned=false arm=0 actual changed=2974 pruned=2974 graph=delta chunks=5902 manifests=5949 mark wall=47.804662ms allocation=24513384
+    regression_test.go:203: ratio=50 pinned=false arm=1 actual changed=2974 pruned=2974 graph=rebuild: no graph chunks=5902 manifests=5949 mark wall=22.557335ms allocation=8161960
+=== RUN   TestBacklogGraphRewrite2702/{75_false_false_0}
+    regression_test.go:167: prior native roots=5949 live unique manifests=5949 chunks=5897 actual prospective changed=4461 pinned=false keep=false older=0
+    regression_test.go:179: native captured raw dirty object/history log=4461/8922 distinct object=4461 prior unique manifests=5949 snapshots=0 retained snapshot roots=0 preflight=358.532µs heuristic=false
+    regression_test.go:203: ratio=75 pinned=false arm=0 actual changed=4461 pruned=4461 graph=delta chunks=5901 manifests=5949 mark wall=52.95323ms allocation=36626792
+    regression_test.go:203: ratio=75 pinned=false arm=1 actual changed=4461 pruned=4461 graph=rebuild: no graph chunks=5901 manifests=5949 mark wall=20.905235ms allocation=8161960
+=== RUN   TestBacklogGraphRewrite2702/{100_false_false_0}
+    regression_test.go:167: prior native roots=5949 live unique manifests=5949 chunks=5897 actual prospective changed=5949 pinned=false keep=false older=0
+    regression_test.go:179: native captured raw dirty object/history log=5949/11898 distinct object=5949 prior unique manifests=5949 snapshots=0 retained snapshot roots=0 preflight=468.787µs heuristic=true
+    regression_test.go:203: ratio=100 pinned=false arm=0 actual changed=5949 pruned=5949 graph=delta chunks=5897 manifests=5949 mark wall=77.535192ms allocation=45145416
+    regression_test.go:203: ratio=100 pinned=false arm=1 actual changed=5949 pruned=5949 graph=rebuild: no graph chunks=5897 manifests=5949 mark wall=18.294179ms allocation=8161576
+=== RUN   TestBacklogGraphRewrite2702/{100_true_false_0}
+    regression_test.go:167: prior native roots=11898 live unique manifests=5949 chunks=6310 actual prospective changed=5949 pinned=true keep=false older=0
+    regression_test.go:179: native captured raw dirty object/history log=5949/11898 distinct object=5949 prior unique manifests=5949 snapshots=0 retained snapshot roots=0 preflight=456.93µs heuristic=true
+    regression_test.go:203: ratio=100 pinned=true arm=0 actual changed=5949 pruned=5949 graph=delta chunks=12207 manifests=11898 mark wall=49.038499ms allocation=35151936
+    regression_test.go:203: ratio=100 pinned=true arm=1 actual changed=5949 pruned=5949 graph=rebuild: no graph chunks=12207 manifests=11898 mark wall=42.946681ms allocation=21860400
+=== RUN   TestBacklogGraphRewrite2702/{100_false_true_0}
+    regression_test.go:167: prior native roots=5949 live unique manifests=5949 chunks=5897 actual prospective changed=5949 pinned=false keep=true older=0
+    regression_test.go:179: native captured raw dirty object/history log=5949/5949 distinct object=5949 prior unique manifests=5949 snapshots=0 retained snapshot roots=0 preflight=383.229µs heuristic=true
+    regression_test.go:203: ratio=100 pinned=false arm=0 actual changed=5949 pruned=0 graph=delta chunks=11794 manifests=11898 mark wall=60.527387ms allocation=35538264
+    regression_test.go:203: ratio=100 pinned=false arm=1 actual changed=5949 pruned=0 graph=rebuild: no graph chunks=11794 manifests=11898 mark wall=41.324798ms allocation=15388312
+=== RUN   TestBacklogGraphRewrite2702/{100_false_true_2}
+    regression_test.go:167: prior native roots=17847 live unique manifests=17847 chunks=17691 actual prospective changed=5949 pinned=false keep=true older=2
+    regression_test.go:179: native captured raw dirty object/history log=5949/5949 distinct object=5949 prior unique manifests=17847 snapshots=0 retained snapshot roots=0 preflight=530.762µs heuristic=false
+    regression_test.go:203: ratio=100 pinned=false arm=0 actual changed=5949 pruned=0 graph=delta chunks=23588 manifests=23796 mark wall=82.312586ms allocation=41792352
+    regression_test.go:203: ratio=100 pinned=false arm=1 actual changed=5949 pruned=0 graph=rebuild: no graph chunks=23588 manifests=23796 mark wall=561.665143ms allocation=30427176
+=== RUN   TestBacklogGraphRewrite2702/{100_true_false_2}
+    regression_test.go:167: prior native roots=23796 live unique manifests=17847 chunks=18104 actual prospective changed=5949 pinned=true keep=false older=2
+    regression_test.go:179: native captured raw dirty object/history log=5949/11903 distinct object=5949 prior unique manifests=17847 snapshots=0 retained snapshot roots=0 preflight=404.801µs heuristic=false
+    regression_test.go:203: ratio=100 pinned=true arm=0 actual changed=5949 pruned=17847 graph=delta chunks=12207 manifests=11898 mark wall=110.392999ms allocation=60898344
+    regression_test.go:203: ratio=100 pinned=true arm=1 actual changed=5949 pruned=17847 graph=rebuild: no graph chunks=12207 manifests=11898 mark wall=41.77061ms allocation=21860960
+--- PASS: TestBacklogGraphRewrite2702 (8.08s)
+    --- PASS: TestBacklogGraphRewrite2702/{25_false_false_0} (0.26s)
+    --- PASS: TestBacklogGraphRewrite2702/{50_false_false_0} (0.39s)
+    --- PASS: TestBacklogGraphRewrite2702/{75_false_false_0} (0.42s)
+    --- PASS: TestBacklogGraphRewrite2702/{100_false_false_0} (0.52s)
+    --- PASS: TestBacklogGraphRewrite2702/{100_true_false_0} (1.25s)
+    --- PASS: TestBacklogGraphRewrite2702/{100_false_true_0} (0.52s)
+    --- PASS: TestBacklogGraphRewrite2702/{100_false_true_2} (1.76s)
+    --- PASS: TestBacklogGraphRewrite2702/{100_true_false_2} (1.06s)
+PASS
