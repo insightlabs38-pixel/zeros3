@@ -1,0 +1,952 @@
+{
+  "bool-weather": {
+    "dtype": "bool",
+    "files": [
+      {
+        "bytes": 19,
+        "path": "c/0/0",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 19,
+        "path": "c/0/1",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 23,
+        "path": "c/0/2",
+        "sha256": "0203ff26c999ed13d5c35382482202a017218ea5b85628f05d5195593b3f8483"
+      },
+      {
+        "bytes": 19,
+        "path": "c/1/0",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 19,
+        "path": "c/1/1",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 23,
+        "path": "c/1/2",
+        "sha256": "0203ff26c999ed13d5c35382482202a017218ea5b85628f05d5195593b3f8483"
+      },
+      {
+        "bytes": 19,
+        "path": "c/2/0",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 19,
+        "path": "c/2/1",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 23,
+        "path": "c/2/2",
+        "sha256": "0203ff26c999ed13d5c35382482202a017218ea5b85628f05d5195593b3f8483"
+      },
+      {
+        "bytes": 19,
+        "path": "c/3/0",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 19,
+        "path": "c/3/1",
+        "sha256": "dd7fff8e1828e54b5cb72ea250ed04c03b65dfc462a6158d39859a66101f93d9"
+      },
+      {
+        "bytes": 23,
+        "path": "c/3/2",
+        "sha256": "0203ff26c999ed13d5c35382482202a017218ea5b85628f05d5195593b3f8483"
+      },
+      {
+        "bytes": 22,
+        "path": "c/4/0",
+        "sha256": "fcbe1522cc5d15a9209b23f91dd7743cb7dec2e7b6d2e0a86ebf9439ed13d1be"
+      },
+      {
+        "bytes": 22,
+        "path": "c/4/1",
+        "sha256": "fcbe1522cc5d15a9209b23f91dd7743cb7dec2e7b6d2e0a86ebf9439ed13d1be"
+      },
+      {
+        "bytes": 21,
+        "path": "c/4/2",
+        "sha256": "1b22514b4944c03da2879e3b00ebcdf793cda16b48a9f95d389aa3d6dff54385"
+      },
+      {
+        "bytes": 578,
+        "path": "zarr.json",
+        "sha256": "54239742f38640551ce7f1276484441dd58653311998d2c571ce5587051d17ca"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "01",
+        "min_bits": "01",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "352",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9747,
+        "max_bits": "01",
+        "min_bits": "01",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "2613",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      }
+    }
+  },
+  "f16-big": {
+    "dtype": "float16",
+    "files": [
+      {
+        "bytes": 1970,
+        "path": "c/0/0",
+        "sha256": "1520552486f06ec3c45fb6fac89b5904c47074a9762ae426b05271a54efebe4b"
+      },
+      {
+        "bytes": 1960,
+        "path": "c/0/1",
+        "sha256": "7afe5a67bef0f8cf258483dd5959fd06084c0704797cf1babc4ce61437a7dff7"
+      },
+      {
+        "bytes": 953,
+        "path": "c/0/2",
+        "sha256": "19153bc841ca7c7f4660910a733aecb3a5bc7e99b9b8e79b4c5ed2bb21395a87"
+      },
+      {
+        "bytes": 1967,
+        "path": "c/1/0",
+        "sha256": "89af7f13f21817f1b9047d1335fb16e10cef38f7ace77f7046dba39f76f0d863"
+      },
+      {
+        "bytes": 1958,
+        "path": "c/1/1",
+        "sha256": "0a1bdf768f91b795c38b343a244c5d514c0a3fe1b5944ce50ed070207ed6f860"
+      },
+      {
+        "bytes": 954,
+        "path": "c/1/2",
+        "sha256": "2044a0c6cbbb2e70bf090d58f68b86e89ed4c0f89175f8a0f08011a34986e4e7"
+      },
+      {
+        "bytes": 1964,
+        "path": "c/2/0",
+        "sha256": "d29bec1329ec9b624dfbe4f698f8f3d408f3731483f4ee86352bca1eb1e57e7a"
+      },
+      {
+        "bytes": 1966,
+        "path": "c/2/1",
+        "sha256": "173a33ad25bbbdf18250645dcca7fe185c621dc5e1d512cd4d8c840c75321aa1"
+      },
+      {
+        "bytes": 962,
+        "path": "c/2/2",
+        "sha256": "18bbd544b66c3de67c9686fbc05e3ef0d9e8abeece86c0b8b9c7088f24c091f3"
+      },
+      {
+        "bytes": 1966,
+        "path": "c/3/0",
+        "sha256": "8a68ff12edc70a3ff6f08b2eb7e958a350fad0bd379c4ed5965f60c2735ba064"
+      },
+      {
+        "bytes": 1961,
+        "path": "c/3/1",
+        "sha256": "c85311d6b0ac3299522bd5d5c7849ea9cb388f6951a59a2bd70a737e4eaacbc2"
+      },
+      {
+        "bytes": 951,
+        "path": "c/3/2",
+        "sha256": "16cae8a2eaa724e9cf448fe22f909c24e329bed0336fb444916ce85966ccf120"
+      },
+      {
+        "bytes": 57,
+        "path": "c/4/0",
+        "sha256": "3e51f4c36ca083c33b9203e2831c70cf70866b5f8070a51c79e0a146c7b9e104"
+      },
+      {
+        "bytes": 57,
+        "path": "c/4/1",
+        "sha256": "917c083527e9b0cd90b2a5976587557d0966570ae8296d0fd39b5ea9952f3ee4"
+      },
+      {
+        "bytes": 47,
+        "path": "c/4/2",
+        "sha256": "fa29b2386944528bacdf964364d09adf44f919e3efa09b91025f46e81d0f0d84"
+      },
+      {
+        "bytes": 610,
+        "path": "zarr.json",
+        "sha256": "2013dc9680661092371f227b369fd485eb7b5e2d82ee6aa9f171a30da8271cef"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": -48,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "2002",
+        "min_bits": "9ea6",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "e2982dd583",
+        "norm_exponent": -48,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9744,
+        "max_bits": "7bff",
+        "min_bits": "fbff",
+        "nan": 1,
+        "negative_inf": 1,
+        "negative_zero": 1,
+        "norm_coefficient_hex": "1ff8008000a2d4993c2c8",
+        "norm_exponent": -48,
+        "positive_inf": 1,
+        "positive_zero": 1
+      }
+    }
+  },
+  "f32-shard": {
+    "dtype": "float32",
+    "files": [
+      {
+        "bytes": 15443,
+        "path": "c/0/0",
+        "sha256": "6ad85065658a0c550ecb02885f6c8bea01d96da176ae3ff22c222860b7fa7876"
+      },
+      {
+        "bytes": 3120,
+        "path": "c/0/1",
+        "sha256": "27543746ee01d6eb89e9e4ae0967c4e08106986feb69a5f2c1a6c37725983f30"
+      },
+      {
+        "bytes": 15432,
+        "path": "c/1/0",
+        "sha256": "527b4f4a481ba913711c43ab18de361a197b46bf36bcbcae7314648443449971"
+      },
+      {
+        "bytes": 3120,
+        "path": "c/1/1",
+        "sha256": "c04d85ad0417192a4c584aa706f34c258b50d4375a2d2a33ccf8fb75788c7bef"
+      },
+      {
+        "bytes": 170,
+        "path": "c/2/0",
+        "sha256": "21781c320a098877cd020d646e7bca835cbcaf301ac743fce4ab0f3d6fbe2eb8"
+      },
+      {
+        "bytes": 98,
+        "path": "c/2/1",
+        "sha256": "56549d952939368e9b4fda0ad26ff281dcf1de004b8d10c37fdd4b56df5e72c6"
+      },
+      {
+        "bytes": 1146,
+        "path": "zarr.json",
+        "sha256": "b73f88cbcfd84af16e7045e85d6232eb67d813099ded87dc48919bd70ab48013"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": -298,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "3c003761",
+        "min_bits": "bbd4bec7",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "38a5fdf0eab7de8f8bf000000000000000000000000000000000000000000000000000000",
+        "norm_exponent": -298,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9744,
+        "max_bits": "7f7fffff",
+        "min_bits": "ff7fffff",
+        "nan": 1,
+        "negative_inf": 1,
+        "negative_zero": 1,
+        "norm_coefficient_hex": "7fffff0000008000000000000000000000000000000000000000000000000000028b52676d2ce4eaae874180000000000000000000000000000000000000000000000000002",
+        "norm_exponent": -298,
+        "positive_inf": 1,
+        "positive_zero": 1
+      }
+    }
+  },
+  "f64-shard": {
+    "dtype": "float64",
+    "files": [
+      {
+        "bytes": 18412,
+        "path": "c/0/0",
+        "sha256": "b4bdd93adfd909d573ece1e803647aecd5b8f98c268e2b6765871701f1b32ce0"
+      },
+      {
+        "bytes": 4059,
+        "path": "c/0/1",
+        "sha256": "45667f42fd9bad7b76ce5754047711e978d9b91bf3f0702fd09b1bd4f7eef7e5"
+      },
+      {
+        "bytes": 18384,
+        "path": "c/1/0",
+        "sha256": "5eb1c7b7ca3c4cd8bc0337527b6d75bdee13b24103b7a13117417ba1fb576825"
+      },
+      {
+        "bytes": 4070,
+        "path": "c/1/1",
+        "sha256": "ebc37c1253feb0a2b43a145ce538d3a5638732455ddc3002f45864a826b3dabe"
+      },
+      {
+        "bytes": 213,
+        "path": "c/2/0",
+        "sha256": "d4c9fb15fcdab4223f624300c4eda6580fa8e56b0dae956960369f414310fb85"
+      },
+      {
+        "bytes": 108,
+        "path": "c/2/1",
+        "sha256": "ed1616b0611e36f0ca64ae89f2e9fe0a35cbe3c5ac762783add3b2c4653a8254"
+      },
+      {
+        "bytes": 1146,
+        "path": "zarr.json",
+        "sha256": "a5c0d9e6e65e9adac3b441ffd0dea2793e6486a7b68d1541bf5bea9279a37c7c"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": -2148,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "3f8006ec20000000",
+        "min_bits": "bf7a97d8e0000000",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "e297f7c3aadf7a3e2fc000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "norm_exponent": -2148,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9744,
+        "max_bits": "7fefffffffffffff",
+        "min_bits": "ffefffffffffffff",
+        "nan": 1,
+        "negative_inf": 1,
+        "negative_zero": 1,
+        "norm_coefficient_hex": "1ffffffffffffe00000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a2d499db4b393aaba1d0600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+        "norm_exponent": -2148,
+        "positive_inf": 1,
+        "positive_zero": 1
+      }
+    }
+  },
+  "huge-f32": {
+    "dtype": "float32",
+    "files": [],
+    "regions": {
+      "strided": {
+        "elements": 268435456,
+        "finite": 268435456,
+        "max_bits": "40600000",
+        "min_bits": "bbd60021",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "30ffcf0001147f7d3dd3f692b20df520000000000000000000000000000000000000000000000000000",
+        "norm_exponent": -298,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 1073741824,
+        "finite": 1073741824,
+        "max_bits": "40600000",
+        "min_bits": "bc0a51c3",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "c3ff3c00043d099366c6fba864b25e40000000000000000000000000000000000000000000000000000",
+        "norm_exponent": -298,
+        "positive_inf": 0,
+        "positive_zero": 0
+      }
+    }
+  },
+  "i16-weather": {
+    "dtype": "int16",
+    "files": [
+      {
+        "bytes": 1757,
+        "path": "c/0/0",
+        "sha256": "0146df0329523ddba5a24dc187631d810d2d63d252188482dd65c9adddf1dce6"
+      },
+      {
+        "bytes": 1747,
+        "path": "c/0/1",
+        "sha256": "e0aff99a16290bf9d67be7d907cdd29655025c2fda25fb793a19ad87a6800917"
+      },
+      {
+        "bytes": 900,
+        "path": "c/0/2",
+        "sha256": "3cd1480ac963ef119fe50c86947cf07d077d36f840e6fae83421b68feaf91178"
+      },
+      {
+        "bytes": 1761,
+        "path": "c/1/0",
+        "sha256": "3fe1f1fc44e7859d44aaae2c56125938c540e9687123741db6a636daa57a8ce0"
+      },
+      {
+        "bytes": 1751,
+        "path": "c/1/1",
+        "sha256": "f27dac664b90b1e5122da2e42db47903563942e2b12f737dd171d97c1d1d26ab"
+      },
+      {
+        "bytes": 902,
+        "path": "c/1/2",
+        "sha256": "f13867756c7bac9e66633f0df62d711e6452d266540220a0d19744583459f4ac"
+      },
+      {
+        "bytes": 1745,
+        "path": "c/2/0",
+        "sha256": "6092ad9a87f5f1d1bf3592f476f295628575968386499562cdb6c25eb7ad1858"
+      },
+      {
+        "bytes": 1725,
+        "path": "c/2/1",
+        "sha256": "2aaa0014687db67e472ba637c316afc914ee302c85cc2a6c0b7a77e1d50c5809"
+      },
+      {
+        "bytes": 882,
+        "path": "c/2/2",
+        "sha256": "10640e50ce5dd5982a99d9fb1caa4cf9f32a004058f6d21230dcc235790ae431"
+      },
+      {
+        "bytes": 1753,
+        "path": "c/3/0",
+        "sha256": "f6d14626896de7f2924a7115ad116737e23db5ee15f984a14311d7130ef810f8"
+      },
+      {
+        "bytes": 1729,
+        "path": "c/3/1",
+        "sha256": "e907a3245dd5bdd812bd88c7269a1ab0e0edcc555eefa7cf8b172ee95b3ede72"
+      },
+      {
+        "bytes": 905,
+        "path": "c/3/2",
+        "sha256": "d8d315ba57c7fe6a2c7f23e600ce7fc070f3860750a2f4e885c7f2a927a0eb54"
+      },
+      {
+        "bytes": 57,
+        "path": "c/4/0",
+        "sha256": "b32bb9251c700d28cde12c3fe15deae8bb32c3b36b4a4877a43af977e98212e9"
+      },
+      {
+        "bytes": 57,
+        "path": "c/4/1",
+        "sha256": "2ecd0b82b68756a5f202a4d0059f9b0f750b57f0166faeeed2e3fd12e1299c7e"
+      },
+      {
+        "bytes": 47,
+        "path": "c/4/2",
+        "sha256": "404f32d772b3258d1b36e43262338a50e425d7b03c331191930ce362cefdc12d"
+      },
+      {
+        "bytes": 606,
+        "path": "zarr.json",
+        "sha256": "e6cdbf634b351e1b93ea1cc20e0b6f34be11861e7bb67a33f8bbe416a7de4dde"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "757f",
+        "min_bits": "5b86",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "93e09b3922",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9747,
+        "max_bits": "7652",
+        "min_bits": "58ac",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "69cf125a237",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      }
+    }
+  },
+  "i64-bits": {
+    "dtype": "int64",
+    "files": [
+      {
+        "bytes": 7868,
+        "path": "c/0/0",
+        "sha256": "a5c3d6bb3b1ace81a3c945aa8d07a5528a2cde6fdf05a108f0215cd7a8efb126"
+      },
+      {
+        "bytes": 7878,
+        "path": "c/0/1",
+        "sha256": "bc6f6bb3cbfe0f1f07c53432876f669a346c61b607a6a7179d32f2eb456b6388"
+      },
+      {
+        "bytes": 3070,
+        "path": "c/0/2",
+        "sha256": "ed81606e00d5f16e86aefdb4759df4c73777d052236b62209fda399603a230c2"
+      },
+      {
+        "bytes": 7876,
+        "path": "c/1/0",
+        "sha256": "4080af15291005a85a0a9623b9c7df9e5f39dcef35d7cb5d393f6e72ccf68471"
+      },
+      {
+        "bytes": 7881,
+        "path": "c/1/1",
+        "sha256": "54a8043c5d5482080474ece77250a122ff10ef0525ec9c247e0f816a25a7fc30"
+      },
+      {
+        "bytes": 3076,
+        "path": "c/1/2",
+        "sha256": "b3e59f7defdd4bdb53c7902ce32420fbf07c309f68d7ea8d9f53e5f1e28b2551"
+      },
+      {
+        "bytes": 7878,
+        "path": "c/2/0",
+        "sha256": "99c6ced917f471506a51199fc19f4624846d4144d2dc76e241ccc937f19ab9ff"
+      },
+      {
+        "bytes": 7880,
+        "path": "c/2/1",
+        "sha256": "adda2633705cedeff5c0204edbf3e571ab424d8bb74585e57f809a258462d85b"
+      },
+      {
+        "bytes": 3063,
+        "path": "c/2/2",
+        "sha256": "201b193c93251b52148883e2fb4a537f893e335cdbba7bd64c333b1c9cc9a8ae"
+      },
+      {
+        "bytes": 7876,
+        "path": "c/3/0",
+        "sha256": "2915326966a95618fd0734fcbc7a3b093768138ac2ca13fde82014e985aec286"
+      },
+      {
+        "bytes": 7879,
+        "path": "c/3/1",
+        "sha256": "3cc4b4ae32beb66ea28f17e94afec4cdac49468192712fa608f4f011f1656147"
+      },
+      {
+        "bytes": 3061,
+        "path": "c/3/2",
+        "sha256": "ed39b81201f195b3a513c9cf97dcddc990aee416f8af186fd942c89ddaf346a2"
+      },
+      {
+        "bytes": 84,
+        "path": "c/4/0",
+        "sha256": "d2b89dfe1844ea2cddd74914bd9abdd92896e4f00c70c9d6c2951ed6693181d7"
+      },
+      {
+        "bytes": 84,
+        "path": "c/4/1",
+        "sha256": "21e3a616e67b684838509e62fc7d80b746edebc1de9abc679720acbbd3a28dc1"
+      },
+      {
+        "bytes": 42,
+        "path": "c/4/2",
+        "sha256": "7db6fb5bc1f869f91f72a3b32a7c96e73b5bef08352b73babab30ca74f6fe9bc"
+      },
+      {
+        "bytes": 633,
+        "path": "zarr.json",
+        "sha256": "706fb77634aaaf5bf597d45d6cba7384df8a55545025b98b256cec9f272db3c6"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "2bbb9a2ab2bd4255",
+        "min_bits": "0ca35c7ccc492c02",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "d970ec3bd899cc1f7b76aee8fd43b2281",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9747,
+        "max_bits": "7fffffffffffffff",
+        "min_bits": "8000000000000000",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "99b9e66263730da4a1835c1ec17ab1fad7",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 1
+      }
+    }
+  },
+  "u64-bits": {
+    "dtype": "uint64",
+    "files": [
+      {
+        "bytes": 8192,
+        "path": "c/0/0",
+        "sha256": "bbfc63bbf14cb8f9e90180c067b8642a69c6f6de32bf59f56c948cb0b33d9147"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/0/1",
+        "sha256": "da70b5c5410193f3b558ba343c6e6e128f0788e7849b123360f94e423b987e08"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/0/2",
+        "sha256": "72da843465493beb2a385fd436b1858fd600e168eb7f713cb4351cd2663c694c"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/1/0",
+        "sha256": "1fba4301c02036ddbd3e6fce2f1e90fb7e06e8af4fb3b2c45c6cbbe1940cae53"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/1/1",
+        "sha256": "44ab26eb7ec7428ba83e41cae342fa54a6bbc4d5bbd972a52907e73f85b93645"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/1/2",
+        "sha256": "08160c89338e49e102966b96b85f0e99798eb1774fc5ee83664a447dfd3f8690"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/2/0",
+        "sha256": "76f6d17bdec1369dcec1774d866b4fd1b35c276aba61ef55a938cffd5925333e"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/2/1",
+        "sha256": "ca209579005c28246217a6a9a9cc1b8bf5189982372efb4da9b302c26daf0bb3"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/2/2",
+        "sha256": "b1eb51bed373b77d3e3c13b71c1cf554e8e1e402433d00469cd6bbe7326aab42"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/3/0",
+        "sha256": "bf02c441c217e2239c08372784fb9c0b5ce62b305f39682201378366588dc264"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/3/1",
+        "sha256": "a1077d2ba2e7ea611437a96a339a0aeeb38f200a65df098c5f105e0d2ed7dd8a"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/3/2",
+        "sha256": "dc946caa4c7e34bcbca5b8246b3c0dd9d9f311bad7651d6525268ad1f3cb303a"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/4/0",
+        "sha256": "29336b414cd7647f98cd9eb03c17a43bb2d0afc9d71f1038d95113af5a864e5a"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/4/1",
+        "sha256": "12be666552bfc5e5fd272530fbae4ecfd7f61bef0f33a036fdcbad1037360580"
+      },
+      {
+        "bytes": 8192,
+        "path": "c/4/2",
+        "sha256": "cce59bd8f7b6071454efb65532528dd232bd15581c60b5b0b49297df5f7cc88f"
+      },
+      {
+        "bytes": 523,
+        "path": "zarr.json",
+        "sha256": "49d7928cdd6da2d8a6e31c18ebf467d042075a34ac06cb52fa6b067da842ca54"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "bf7a97d8e0000000",
+        "min_bits": "3ec8f8aac0000000",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "10a570c21b9ebce9502e400000000000000",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9747,
+        "max_bits": "ffffffffffffffff",
+        "min_bits": "0000000000000000",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "bbcd40e2b1c6af2fd4bb400000000000002",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 1
+      }
+    }
+  },
+  "u8-weather": {
+    "dtype": "uint8",
+    "files": [
+      {
+        "bytes": 1034,
+        "path": "c/0/0",
+        "sha256": "730cf7119fc19dc82a1d6a69a3adf7341d978fc067d30b53f460790a28a63249"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/0/1",
+        "sha256": "bfdcd25a8737912161aa1f50c5e912e04218d593b3fa71d14144e5c0be2146f6"
+      },
+      {
+        "bytes": 441,
+        "path": "c/0/2",
+        "sha256": "cc8ed65a1dc0511e4b269379f9d384898827fb7e3b833de9b5b22a8b282e18b9"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/1/0",
+        "sha256": "ddf68206f658ffac04bb09284b5e85bbb1951a56e2365c9e8959963af2600ceb"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/1/1",
+        "sha256": "bc30c99c9f79a2f9665510f6aad1c2dd3ddfa2b5382a9a80c9a545cf98c03d0b"
+      },
+      {
+        "bytes": 518,
+        "path": "c/1/2",
+        "sha256": "ff858362bb09d18c16b1d6cfc43a73b88adaf288f2f37f8b4ee85e7f52be8552"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/2/0",
+        "sha256": "5f9cc5aa76d18531cf0ebb4e96c829f03ba86c57f931846514bf704e52c27235"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/2/1",
+        "sha256": "5598910d186c58514224eaf250889aa886984b584c701d37739ab279025e2142"
+      },
+      {
+        "bytes": 466,
+        "path": "c/2/2",
+        "sha256": "5ea38b8ba310fe98326e49c1aa4e5d39032946d030620a2be3125c4842038dd7"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/3/0",
+        "sha256": "b1d1c9c5ce75242b48deb590ff4b9dd10f06175a89f5ff366c37c1b91014d9fc"
+      },
+      {
+        "bytes": 1034,
+        "path": "c/3/1",
+        "sha256": "592a586368fc036ad81107fff030c40e7e8c8311f6837f1420625413009452d8"
+      },
+      {
+        "bytes": 444,
+        "path": "c/3/2",
+        "sha256": "5f8e087c785726bd3f4ddb5b48acb15136ef7dce74420dcccc50dd08e93891a7"
+      },
+      {
+        "bytes": 26,
+        "path": "c/4/0",
+        "sha256": "4fbd968644d3b6212a366931bb32166abda5e9953ade7113e60cb04c9da30fdb"
+      },
+      {
+        "bytes": 26,
+        "path": "c/4/1",
+        "sha256": "eaeaa44876ca3d12b955307ea52277599f348c3e65b99e87775dac28e9624258"
+      },
+      {
+        "bytes": 21,
+        "path": "c/4/2",
+        "sha256": "e6aba11bdfc0725f0544735bcf18892b085267505ab836567bd16ea768eae68b"
+      },
+      {
+        "bytes": 575,
+        "path": "zarr.json",
+        "sha256": "3c514172140819d848487f2d716cfaa5e7de289d2909753b30b6b9378e320948"
+      }
+    ],
+    "regions": {
+      "empty": {
+        "elements": 0,
+        "finite": 0,
+        "max_bits": "",
+        "min_bits": "",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "0",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 0
+      },
+      "strided": {
+        "elements": 850,
+        "finite": 850,
+        "max_bits": "ff",
+        "min_bits": "00",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "11eab22",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 4
+      },
+      "whole": {
+        "elements": 9747,
+        "finite": 9747,
+        "max_bits": "ff",
+        "min_bits": "00",
+        "nan": 0,
+        "negative_inf": 0,
+        "negative_zero": 0,
+        "norm_coefficient_hex": "c800237",
+        "norm_exponent": 0,
+        "positive_inf": 0,
+        "positive_zero": 62
+      }
+    }
+  }
+}

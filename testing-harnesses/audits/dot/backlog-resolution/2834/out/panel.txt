@@ -1,0 +1,15 @@
+=== RUN   TestBacklogExactProtectedRestore2821
+    regression_test.go:185: actual protected K2M1 old generation=1 new=2 identical journal sequence=2 exact full degraded old/current, stale digest refusals and legacy newest
+--- PASS: TestBacklogExactProtectedRestore2821 (0.30s)
+=== RUN   TestBacklogProtectedDomainPlan2824
+    regression_test.go:342: actual absent-live-source metadata plan roots=8 owners=1 files=14 logical=207553 degraded=207553 vs verified full=8558063 exact cut=6e1e582da733ffbd2ea6632bf4b725044d8f942fc6e5c0bd77aaf0e97f992613
+--- PASS: TestBacklogProtectedDomainPlan2824 (0.39s)
+=== RUN   TestBacklogPackedOwnerPlan2828
+    regression_test.go:536: native packed owner count=1 domains=3 actual packed root refs=1 owner control bytes=4487 helper=43256 index opens=2 plan projection=6847 full verified bytes=8405552 wall=3.879708ms
+    regression_test.go:536: native packed owner count=1 domains=2 actual packed root refs=1 owner control bytes=4487 helper=65864 index opens=2 plan projection=6847 full verified bytes=8405552 wall=2.211369ms
+    regression_test.go:536: native packed owner count=32 domains=3 actual packed root refs=32 owner control bytes=139489 helper=183034 index opens=9 plan projection=150343 full verified bytes=8553824 wall=37.263545ms
+    regression_test.go:536: native packed owner count=32 domains=2 actual packed root refs=32 owner control bytes=139489 helper=215347 index opens=9 plan projection=150343 full verified bytes=8553824 wall=26.220291ms
+    regression_test.go:536: native packed owner count=128 domains=3 actual packed root refs=128 owner control bytes=557433 helper=615954 index opens=33 plan projection=594591 full verified bytes=9013048 wall=48.234987ms
+    regression_test.go:536: native packed owner count=128 domains=2 actual packed root refs=128 owner control bytes=557433 helper=648267 index opens=33 plan projection=594591 full verified bytes=9013048 wall=49.065516ms
+--- PASS: TestBacklogPackedOwnerPlan2828 (2.84s)
+PASS
