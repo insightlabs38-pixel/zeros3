@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeCRAMReplayCost2907
+    regression_test.go:108: actual native source=largeaux-java-original.cram child=1 compressed=9814 plain=900004 selected=4096 closure logical=900912 samples=8 cpu_ns=87831000 wall=83.842287ms logical requested=7207296 calls=128
+    regression_test.go:108: actual native source=largeaux-java-original.cram child=1 compressed=9814 plain=900004 selected=4096 closure logical=900912 samples=8 cpu_ns=76270000 wall=70.768927ms logical requested=7207296 calls=128
+    regression_test.go:108: actual native source=largeaux-java-original.cram child=1 compressed=9814 plain=900004 selected=4096 closure logical=900912 samples=8 cpu_ns=75168000 wall=71.937321ms logical requested=7207296 calls=128
+    regression_test.go:108: actual native source=largeaux-java-original.cram child=1 compressed=9814 plain=900004 selected=4096 closure logical=900912 samples=8 cpu_ns=77421000 wall=71.754219ms logical requested=7207296 calls=128
+    regression_test.go:108: actual native source=largeaux-java-order0.cram child=1 compressed=731131 plain=900004 selected=4096 closure logical=900353 samples=8 cpu_ns=387711000 wall=334.533295ms logical requested=7202824 calls=128
+    regression_test.go:108: actual native source=largeaux-java-order0.cram child=1 compressed=731131 plain=900004 selected=4096 closure logical=900353 samples=8 cpu_ns=160831000 wall=138.604875ms logical requested=7202824 calls=128
+    regression_test.go:108: actual native source=largeaux-java-order0.cram child=1 compressed=731131 plain=900004 selected=4096 closure logical=900353 samples=8 cpu_ns=135292000 wall=114.530438ms logical requested=7202824 calls=128
+    regression_test.go:108: actual native source=largeaux-java-order0.cram child=1 compressed=731131 plain=900004 selected=4096 closure logical=900353 samples=8 cpu_ns=128722000 wall=104.832873ms logical requested=7202824 calls=128
+    regression_test.go:108: actual native source=quickcheck30-original.cram child=1 compressed=31789 plain=57572 selected=4096 closure logical=57846 samples=8 cpu_ns=13222000 wall=7.785589ms logical requested=462768 calls=40
+    regression_test.go:108: actual native source=quickcheck30-original.cram child=1 compressed=31789 plain=57572 selected=4096 closure logical=57846 samples=8 cpu_ns=10088000 wall=7.088412ms logical requested=462768 calls=40
+    regression_test.go:108: actual native source=quickcheck30-original.cram child=1 compressed=31789 plain=57572 selected=4096 closure logical=57846 samples=8 cpu_ns=9861000 wall=7.252044ms logical requested=462768 calls=40
+    regression_test.go:108: actual native source=quickcheck30-original.cram child=1 compressed=31789 plain=57572 selected=4096 closure logical=57846 samples=8 cpu_ns=8972000 wall=6.906137ms logical requested=462768 calls=40
+    regression_test.go:108: actual native source=quickcheck30-order1.cram child=1 compressed=32519 plain=57572 selected=4096 closure logical=60433 samples=8 cpu_ns=17204000 wall=14.980387ms logical requested=483464 calls=40
+    regression_test.go:108: actual native source=quickcheck30-order1.cram child=1 compressed=32519 plain=57572 selected=4096 closure logical=60433 samples=8 cpu_ns=12937000 wall=9.949581ms logical requested=483464 calls=40
+    regression_test.go:108: actual native source=quickcheck30-order1.cram child=1 compressed=32519 plain=57572 selected=4096 closure logical=60433 samples=8 cpu_ns=9660000 wall=7.716459ms logical requested=483464 calls=40
+    regression_test.go:108: actual native source=quickcheck30-order1.cram child=1 compressed=32519 plain=57572 selected=4096 closure logical=60433 samples=8 cpu_ns=10666000 wall=8.836601ms logical requested=483464 calls=40
+    regression_test.go:108: actual native source=range-original.cram child=1 compressed=2085 plain=5000 selected=1043 closure logical=5186 samples=8 cpu_ns=482000 wall=480.025µs logical requested=41488 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=1 compressed=2085 plain=5000 selected=1043 closure logical=5186 samples=8 cpu_ns=669000 wall=669.691µs logical requested=41488 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=1 compressed=2085 plain=5000 selected=1043 closure logical=5186 samples=8 cpu_ns=434000 wall=434.316µs logical requested=41488 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=1 compressed=2085 plain=5000 selected=1043 closure logical=5186 samples=8 cpu_ns=394000 wall=393.494µs logical requested=41488 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=3 compressed=2202 plain=5000 selected=1101 closure logical=5187 samples=8 cpu_ns=623000 wall=623.351µs logical requested=41496 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=3 compressed=2202 plain=5000 selected=1101 closure logical=5187 samples=8 cpu_ns=452000 wall=451.601µs logical requested=41496 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=3 compressed=2202 plain=5000 selected=1101 closure logical=5187 samples=8 cpu_ns=509000 wall=471.292µs logical requested=41496 calls=24
+    regression_test.go:108: actual native source=range-original.cram child=3 compressed=2202 plain=5000 selected=1101 closure logical=5187 samples=8 cpu_ns=380000 wall=380.224µs logical requested=41496 calls=24
+--- PASS: TestBacklogNativeCRAMReplayCost2907 (2.25s)
+PASS
