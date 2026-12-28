@@ -1,0 +1,3105 @@
+{
+  "arrow": "25.0.1",
+  "source_sha": "5b1787098e74c5fca8c034ab133066b1cc7b82e209e058561193d948011808d7",
+  "rows": 8192,
+  "sources": [
+    {
+      "file": "legacy-clustered.parquet",
+      "wire": 177834,
+      "wire_sha": "900adeb395d6eb67b6e408a06a88c7ef427b5b693f569a6221f87a0f7eaa0c35",
+      "geometry_sha": "19dd251640d035bcdc2958cb2409e6e4f5cc0b2dd6cb546d9369425c262b73b5",
+      "schema": [
+        "required group field_id=-1 schema {",
+        "  optional int32 field_id=-1 id;",
+        "  optional int32 field_id=-1 value (Int(bitWidth=16, isSigned=true));",
+        "  optional binary field_id=-1 geometry;",
+        "  optional group field_id=-1 bbox {",
+        "    optional double field_id=-1 xmin;",
+        "    optional double field_id=-1 ymin;",
+        "    optional double field_id=-1 xmax;",
+        "    optional double field_id=-1 ymax;",
+        "  }",
+        "}"
+      ],
+      "groups": [
+        {
+          "rows": 256,
+          "geometry_wire": 1802,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 35.08,
+              "nulls": 4
+            },
+            {
+              "min": -119.985,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 35.097,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1840,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.16,
+              "max": 35.24,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 35.16,
+              "max": 35.257000000000005,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1889,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.32,
+              "max": 35.4,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 35.32,
+              "max": 35.417,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1885,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.48,
+              "max": 35.56,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 35.48,
+              "max": 35.577000000000005,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1903,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.64,
+              "max": 35.72,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 35.64,
+              "max": 35.737,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1873,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.8,
+              "max": 35.88,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 35.8,
+              "max": 35.897000000000006,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1985,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.96,
+              "max": 36.04,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 35.96,
+              "max": 36.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1901,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 36.12,
+              "max": 36.2,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 36.12,
+              "max": 36.217000000000006,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1939,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 36.28,
+              "max": 36.36,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 36.28,
+              "max": 36.377,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1938,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 36.44,
+              "max": 36.52,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 36.44,
+              "max": 36.537000000000006,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1887,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 36.6,
+              "max": 36.68,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 36.6,
+              "max": 36.697,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1958,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 36.76,
+              "max": 36.84,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 36.76,
+              "max": 36.857000000000006,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1905,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 36.92,
+              "max": 37.0,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 36.92,
+              "max": 37.017,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1887,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 37.08,
+              "max": 37.16,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 37.08,
+              "max": 37.177,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1906,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 37.24,
+              "max": 37.32,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 37.24,
+              "max": 37.337,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1990,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 37.4,
+              "max": 37.48,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 37.4,
+              "max": 37.497,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1902,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 37.56,
+              "max": 37.64,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 37.56,
+              "max": 37.657000000000004,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1914,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 37.72,
+              "max": 37.8,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 37.72,
+              "max": 37.817,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1932,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 37.88,
+              "max": 37.96,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 37.88,
+              "max": 37.977000000000004,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1884,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 38.04,
+              "max": 38.12,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 38.04,
+              "max": 38.137,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1917,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 38.2,
+              "max": 38.28,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 38.2,
+              "max": 38.297000000000004,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1898,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 38.36,
+              "max": 38.44,
+              "nulls": 3
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 3
+            },
+            {
+              "min": 38.36,
+              "max": 38.457,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1867,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 38.52,
+              "max": 38.6,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 38.52,
+              "max": 38.617000000000004,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1894,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 38.68,
+              "max": 38.76,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 38.68,
+              "max": 38.777,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1967,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 38.84,
+              "max": 38.92,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 38.84,
+              "max": 38.937000000000005,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1925,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.0,
+              "max": 39.08,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 39.0,
+              "max": 39.097,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1898,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.16,
+              "max": 39.24,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 39.16,
+              "max": 39.257000000000005,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1915,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.32,
+              "max": 39.4,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 39.32,
+              "max": 39.417,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1916,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.480000000000004,
+              "max": 39.56,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 39.480000000000004,
+              "max": 39.577000000000005,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1893,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.64,
+              "max": 39.72,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 39.64,
+              "max": 39.737,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1945,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.8,
+              "max": 39.88,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 39.8,
+              "max": 39.897000000000006,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1958,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 39.96,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 39.96,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        }
+      ],
+      "native": false
+    },
+    {
+      "file": "legacy-shuffled.parquet",
+      "wire": 315999,
+      "wire_sha": "854011c25e4ff7648bdb08577764224c2f2227ebb3c3a5ec557a9fb5421a332b",
+      "geometry_sha": "1236ae76b0e7b8e02302baa159026c848fcd18d9a5c1366edeecb7195a61d981",
+      "schema": [
+        "required group field_id=-1 schema {",
+        "  optional int32 field_id=-1 id;",
+        "  optional int32 field_id=-1 value (Int(bitWidth=16, isSigned=true));",
+        "  optional binary field_id=-1 geometry;",
+        "  optional group field_id=-1 bbox {",
+        "    optional double field_id=-1 xmin;",
+        "    optional double field_id=-1 ymin;",
+        "    optional double field_id=-1 xmax;",
+        "    optional double field_id=-1 ymax;",
+        "  }",
+        "}"
+      ],
+      "groups": [
+        {
+          "rows": 256,
+          "geometry_wire": 4071,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4072,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.053,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4224,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4107,
+          "geo": null,
+          "covering": [
+            {
+              "min": -119.95,
+              "max": -113.65,
+              "nulls": 2
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 2
+            },
+            {
+              "min": -119.935,
+              "max": -113.63900000000001,
+              "nulls": 2
+            },
+            {
+              "min": 35.013,
+              "max": 40.057,
+              "nulls": 2
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4158,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 1
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 1
+            },
+            {
+              "min": -120.0,
+              "max": -113.63900000000001,
+              "nulls": 1
+            },
+            {
+              "min": 35.017,
+              "max": 40.057,
+              "nulls": 1
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4091,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.8,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.785,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4091,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -119.989,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4004,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4290,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 6
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 6
+            },
+            {
+              "min": 35.013,
+              "max": 40.053,
+              "nulls": 6
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4093,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 6
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 6
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4187,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 7
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 7
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 7
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 7
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4137,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4130,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 6
+            },
+            {
+              "min": -119.985,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 6
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4269,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.7,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -119.989,
+              "max": -113.685,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4149,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 6
+            },
+            {
+              "min": -119.989,
+              "max": -113.635,
+              "nulls": 6
+            },
+            {
+              "min": 35.013,
+              "max": 40.04,
+              "nulls": 6
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4144,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 5
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 5
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4218,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.7,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -120.0,
+              "max": -113.685,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4199,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 6
+            },
+            {
+              "min": -119.985,
+              "max": -113.63900000000001,
+              "nulls": 6
+            },
+            {
+              "min": 35.013,
+              "max": 40.057,
+              "nulls": 6
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4332,
+          "geo": null,
+          "covering": [
+            {
+              "min": -119.95,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 6
+            },
+            {
+              "min": -119.93900000000001,
+              "max": -113.65,
+              "nulls": 6
+            },
+            {
+              "min": 35.013,
+              "max": 40.053,
+              "nulls": 6
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4351,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -119.985,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4223,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4362,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 1
+            },
+            {
+              "min": 35.08,
+              "max": 40.04,
+              "nulls": 1
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 1
+            },
+            {
+              "min": 35.092999999999996,
+              "max": 40.057,
+              "nulls": 1
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4340,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 2
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 2
+            },
+            {
+              "min": -119.989,
+              "max": -113.65,
+              "nulls": 2
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 2
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 3993,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 5
+            },
+            {
+              "min": -119.985,
+              "max": -113.63900000000001,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 5
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4061,
+          "geo": null,
+          "covering": [
+            {
+              "min": -119.95,
+              "max": -113.65,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 39.96,
+              "nulls": 5
+            },
+            {
+              "min": -119.935,
+              "max": -113.63900000000001,
+              "nulls": 5
+            },
+            {
+              "min": 35.013,
+              "max": 39.977000000000004,
+              "nulls": 5
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4122,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -119.989,
+              "max": -113.63900000000001,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4242,
+          "geo": null,
+          "covering": [
+            {
+              "min": -119.95,
+              "max": -113.65,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 5
+            },
+            {
+              "min": -119.95,
+              "max": -113.635,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 5
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4100,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 2
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 2
+            },
+            {
+              "min": -119.985,
+              "max": -113.63900000000001,
+              "nulls": 2
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 2
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4176,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 4
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 4
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 4
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4142,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 3
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 3
+            },
+            {
+              "min": 35.0,
+              "max": 40.057,
+              "nulls": 3
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4182,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.65,
+              "nulls": 5
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 5
+            },
+            {
+              "min": -120.0,
+              "max": -113.635,
+              "nulls": 5
+            },
+            {
+              "min": 35.013,
+              "max": 40.057,
+              "nulls": 5
+            }
+          ]
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4300,
+          "geo": null,
+          "covering": [
+            {
+              "min": -120.0,
+              "max": -113.7,
+              "nulls": 2
+            },
+            {
+              "min": 35.0,
+              "max": 40.04,
+              "nulls": 2
+            },
+            {
+              "min": -120.0,
+              "max": -113.685,
+              "nulls": 2
+            },
+            {
+              "min": 35.013,
+              "max": 40.057,
+              "nulls": 2
+            }
+          ]
+        }
+      ],
+      "native": false
+    },
+    {
+      "file": "native-clustered.parquet",
+      "wire": 114314,
+      "wire_sha": "351931db2063d51a8ec768e1a9a151928971ac512944bf6eeb3b261ac243ce0c",
+      "geometry_sha": "19dd251640d035bcdc2958cb2409e6e4f5cc0b2dd6cb546d9369425c262b73b5",
+      "schema": [
+        "required group field_id=-1 schema {",
+        "  optional int32 field_id=-1 id;",
+        "  optional int32 field_id=-1 value (Int(bitWidth=16, isSigned=true));",
+        "  optional binary field_id=-1 geometry (Geometry(crs=));",
+        "}"
+      ],
+      "groups": [
+        {
+          "rows": 256,
+          "geometry_wire": 1802,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.65,
+            "ymin": 35.0,
+            "ymax": 35.097,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1840,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.16,
+            "ymax": 35.257000000000005,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1889,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.32,
+            "ymax": 35.417,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1885,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.48,
+            "ymax": 35.577000000000005,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1903,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.64,
+            "ymax": 35.737,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1873,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.8,
+            "ymax": 35.897000000000006,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1985,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.96,
+            "ymax": 36.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1901,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 36.12,
+            "ymax": 36.217000000000006,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1939,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 36.28,
+            "ymax": 36.377,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1938,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 36.44,
+            "ymax": 36.537000000000006,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1887,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 36.6,
+            "ymax": 36.697,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1958,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 36.76,
+            "ymax": 36.857000000000006,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1905,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 36.92,
+            "ymax": 37.017,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1887,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 37.08,
+            "ymax": 37.177,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1906,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 37.24,
+            "ymax": 37.337,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1990,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 37.4,
+            "ymax": 37.497,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1902,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 37.56,
+            "ymax": 37.657000000000004,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1914,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 37.72,
+            "ymax": 37.817,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1932,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 37.88,
+            "ymax": 37.977000000000004,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1884,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 38.04,
+            "ymax": 38.137,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1917,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 38.2,
+            "ymax": 38.297000000000004,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1898,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 38.36,
+            "ymax": 38.457,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1867,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 38.52,
+            "ymax": 38.617000000000004,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1894,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 38.68,
+            "ymax": 38.777,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1967,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 38.84,
+            "ymax": 38.937000000000005,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1925,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 39.0,
+            "ymax": 39.097,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1898,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 39.16,
+            "ymax": 39.257000000000005,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1915,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 39.32,
+            "ymax": 39.417,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1916,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 39.480000000000004,
+            "ymax": 39.577000000000005,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1893,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 39.64,
+            "ymax": 39.737,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1945,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 39.8,
+            "ymax": 39.897000000000006,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 1958,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 39.96,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        }
+      ],
+      "native": true
+    },
+    {
+      "file": "native-shuffled.parquet",
+      "wire": 188719,
+      "wire_sha": "fbaaebc084bb1ff9de66cca4226aaaee824d29c07de68fe971ec6721e138cbdc",
+      "geometry_sha": "1236ae76b0e7b8e02302baa159026c848fcd18d9a5c1366edeecb7195a61d981",
+      "schema": [
+        "required group field_id=-1 schema {",
+        "  optional int32 field_id=-1 id;",
+        "  optional int32 field_id=-1 value (Int(bitWidth=16, isSigned=true));",
+        "  optional binary field_id=-1 geometry (Geometry(crs=));",
+        "}"
+      ],
+      "groups": [
+        {
+          "rows": 256,
+          "geometry_wire": 4071,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4072,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.053,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4224,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4107,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -119.95,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4158,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4091,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.785,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4091,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.65,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4004,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4290,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.053,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4093,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4187,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.04,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4137,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.65,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4130,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.65,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4269,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.685,
+            "ymin": 35.0,
+            "ymax": 40.04,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4149,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.04,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4144,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4218,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.685,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4199,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4332,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -119.95,
+            "xmax": -113.65,
+            "ymin": 35.0,
+            "ymax": 40.053,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4351,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4223,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.04,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4362,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.08,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4340,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.65,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 3993,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4061,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -119.95,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 39.977000000000004,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4122,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4242,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -119.95,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4100,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.63900000000001,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4176,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4142,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4182,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.635,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        },
+        {
+          "rows": 256,
+          "geometry_wire": 4300,
+          "geo": {
+            "geospatial_types": [
+              1,
+              2,
+              3
+            ],
+            "xmin": -120.0,
+            "xmax": -113.685,
+            "ymin": 35.0,
+            "ymax": 40.057,
+            "zmin": null,
+            "zmax": null,
+            "mmin": null,
+            "mmax": null
+          },
+          "covering": null
+        }
+      ],
+      "native": true
+    },
+    {
+      "file": "native-geography.parquet",
+      "wire": 291,
+      "wire_sha": "ac2a00323ee35c6bb9f5bd45e6d81e92efced5c3bf8c3dde9f18a50b4bec0d6c",
+      "geometry_sha": "27a32b8ad9c70621e661c6a7edbb9dec61e1fc01de75cf3e57af0a74b953910f",
+      "schema": [
+        "required group field_id=-1 schema {",
+        "  optional binary field_id=-1 geometry (Geography(crs=, algorithm=spherical));",
+        "}"
+      ],
+      "geo": null,
+      "native": true,
+      "spherical": true
+    }
+  ]
+}
