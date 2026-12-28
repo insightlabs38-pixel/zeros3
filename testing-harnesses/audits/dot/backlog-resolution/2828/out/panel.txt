@@ -1,0 +1,13 @@
+=== RUN   TestBacklogExactProtectedRestore2821
+    regression_test.go:185: actual protected K2M1 old generation=1 new=2 identical journal sequence=2 exact full degraded old/current, stale digest refusals and legacy newest
+--- PASS: TestBacklogExactProtectedRestore2821 (0.24s)
+=== RUN   TestBacklogProtectedDomainPlan2824
+    regression_test.go:342: actual absent-live-source metadata plan roots=8 owners=1 files=14 logical=207545 degraded=207545 vs verified full=8558055 exact cut=25a4b6c75508c9ea5e0f79f83b55c1669859842214bfbfbf5bd611b368465b80
+--- PASS: TestBacklogProtectedDomainPlan2824 (0.37s)
+=== RUN   TestBacklogPackedOwnerPlan2828
+    regression_test.go:536: native packed owner count=1 domains=3 actual packed root refs=1 owner control bytes=4486 helper=43255 index opens=2 plan projection=6851 full verified bytes=8405556 wall=2.369491ms
+    regression_test.go:536: native packed owner count=1 domains=2 actual packed root refs=1 owner control bytes=4486 helper=65863 index opens=2 plan projection=6851 full verified bytes=8405556 wall=1.927955ms
+    regression_test.go:536: native packed owner count=32 domains=3 actual packed root refs=32 owner control bytes=139490 helper=3230930 index opens=149 plan projection=150350 full verified bytes=8553831 wall=26.81608ms
+    regression_test.go:536: native packed owner count=32 domains=2 actual packed root refs=32 owner control bytes=139490 helper=4146503 index opens=149 plan projection=150350 full verified bytes=8553831 wall=30.19285ms
+--- PASS: TestBacklogPackedOwnerPlan2828 (0.65s)
+PASS
