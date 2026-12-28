@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeOrdinaryGzipConcat2881
+    regression_test.go:133: actual ordinary native source-2.gz members=2 graph members=2 compressed=542291 decoded=1572864 structured=542291 children=2 physical closure logical bytes=1061989 chunks=113 wall=680.475936ms
+    regression_test.go:133: actual ordinary native source-8.gz members=8 graph members=8 compressed=1839692 decoded=5505024 structured=1839659 children=7 physical closure logical bytes=2231769 chunks=328 wall=2.572997875s
+    regression_test.go:133: actual ordinary native source-16.gz members=16 graph members=16 compressed=3798281 decoded=11796480 structured=3798248 children=15 physical closure logical bytes=4397636 chunks=625 wall=6.646435815s
+    regression_test.go:133: actual ordinary native alpine-esgz.tar.gz members=94 graph members=46 compressed=2831110 decoded=5955072 structured=2805907 children=29 physical closure logical bytes=5825866 chunks=213 wall=2.622808279s
+    regression_test.go:133: actual ordinary native ce-large-seq.bam members=29 graph members=14 compressed=345315 decoded=1744687 structured=343550 children=12 physical closure logical bytes=789202 chunks=56 wall=518.860712ms
+--- PASS: TestBacklogNativeOrdinaryGzipConcat2881 (17.04s)
+PASS
