@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeTileDBDenseFragment2993
+    regression_test.go:113: __1000_1000_600913709b2bf03f5e0ce85d345dc94e_22 attr=v schema=__1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 exact tiles=56 physical bytes=166235
+    regression_test.go:113: __1798470222224_1798470222224_4574e22995c61b7bddba7715216987dd_22 attr=v schema=__1798470221224_1798470221224_519bcf729eb4cb6106eb964a89f5552b exact tiles=1 physical bytes=90
+    regression_test.go:113: __1798470222224_1798470222224_4574e22995c61b7bddba7715216987dd_22 attr=q schema=__1798470221224_1798470221224_519bcf729eb4cb6106eb964a89f5552b exact tiles=1 physical bytes=4116
+    regression_test.go:113: __2000_2000_1ae214ff42a96458076ba920403e8aa7_22 attr=v schema=__1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 exact tiles=4 physical bytes=13122
+    regression_test.go:113: __3000_3000_19d6fb3a58ba1e57fd3aad9dec7313e9_22 attr=v schema=__1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 exact tiles=12 physical bytes=19001
+--- PASS: TestBacklogNativeTileDBDenseFragment2993 (0.10s)
+=== RUN   TestBacklogTileDBGeneric2935
+    stock_oracle_test.go:119: __meta/__4000_4000_6ca0508c01318a1250b473288f28e9f1 persisted=277531 decoded=800182 chunks=13
+    stock_oracle_test.go:119: __meta/__5000_5000_4026674f28252251d99eb2072986b6b5 persisted=196 decoded=185 chunks=1
+    stock_oracle_test.go:119: __schema/__1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 persisted=179 decoded=214 chunks=1
+--- PASS: TestBacklogTileDBGeneric2935 (0.06s)
+=== RUN   TestBacklogTileDBNativeSchema2975
+    stock_oracle_test.go:262: actual  __1798470220224_1798470220224_63058d6138dc67508e3164d963abe565 dims=2 attrs=1 enums=0 current-domain-empty=true
+    stock_oracle_test.go:262: actual  __1798470221224_1798470221224_519bcf729eb4cb6106eb964a89f5552b dims=2 attrs=2 enums=0 current-domain-empty=true
+    stock_oracle_test.go:262: actual  __1798470223224_1798470223224_298e32e8fafee8854dbe49c6a99cda1b dims=2 attrs=1 enums=0 current-domain-empty=true
+    stock_oracle_test.go:262: actual current-domain __1798473601749_1798473601749_5111b3ef5801d9045d50d15e8e640c51 dims=2 attrs=1 enums=0 current-domain-empty=false
+    stock_oracle_test.go:262: actual enumeration __1798473601735_1798473601735_26c5fee72026e831e8b15831512c284e dims=1 attrs=1 enums=1 current-domain-empty=true
+    stock_oracle_test.go:262: actual sparse-var __1798473593672_1798473593672_6b16104ee88625a55b13235eb2690654 dims=2 attrs=2 enums=0 current-domain-empty=true
+--- PASS: TestBacklogTileDBNativeSchema2975 (0.04s)
+PASS
