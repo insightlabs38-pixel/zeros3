@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeCFrameCompose2554
+=== RUN   TestBacklogNativeCFrameCompose2554/map-oldtrue
+    regression_test.go:101: public native Compose reused=4780722 copied=80863 generation=2
+    regression_test.go:153: public compose final manifest-matching refs=104/106
+    regression_test.go:157: stage=0 mapped=true sourceBytes=4861585 mappedPieces=106 nativeAdded=4866452 data=4861585 map=4867 allocatedDelta=4907008
+    regression_test.go:101: public native Compose reused=4780751 copied=80863 generation=3
+    regression_test.go:153: public compose final manifest-matching refs=106/106
+    regression_test.go:157: stage=1 mapped=true sourceBytes=4861614 mappedPieces=106 nativeAdded=128958 data=124046 map=4912 allocatedDelta=126976
+=== RUN   TestBacklogNativeCFrameCompose2554/point-oldtrue
+    regression_test.go:101: public native Compose reused=4434972 copied=546955 generation=2
+    regression_test.go:153: public compose final manifest-matching refs=171/189
+    regression_test.go:157: stage=0 mapped=true sourceBytes=4981927 mappedPieces=189 nativeAdded=4990260 data=4981927 map=8333 allocatedDelta=5234688
+    regression_test.go:101: public native Compose reused=4434694 copied=547261 generation=3
+    regression_test.go:153: public compose final manifest-matching refs=171/189
+    regression_test.go:157: stage=1 mapped=true sourceBytes=4981955 mappedPieces=189 nativeAdded=79402 data=71193 map=8209 allocatedDelta=110592
+=== RUN   TestBacklogNativeCFrameCompose2554/air-small-0true
+    regression_test.go:101: public native Compose reused=254626 copied=21677 generation=2
+    regression_test.go:153: public compose final manifest-matching refs=8/10
+    regression_test.go:157: stage=0 mapped=true sourceBytes=276303 mappedPieces=10 nativeAdded=276797 data=276303 map=494 allocatedDelta=294912
+    regression_test.go:101: public native Compose reused=257836 copied=18483 generation=3
+    regression_test.go:153: public compose final manifest-matching refs=8/10
+    regression_test.go:157: stage=1 mapped=true sourceBytes=276319 mappedPieces=10 nativeAdded=145535 data=144998 map=537 allocatedDelta=159744
+=== RUN   TestBacklogNativeCFrameCompose2554/sift-small-0true
+    regression_test.go:101: public native Compose reused=536235 copied=46686 generation=2
+    regression_test.go:153: public compose final manifest-matching refs=24/26
+    regression_test.go:157: stage=0 mapped=true sourceBytes=582921 mappedPieces=26 nativeAdded=584136 data=582921 map=1215 allocatedDelta=602112
+    regression_test.go:101: public native Compose reused=536232 copied=46686 generation=3
+    regression_test.go:153: public compose final manifest-matching refs=24/26
+    regression_test.go:157: stage=1 mapped=true sourceBytes=582918 mappedPieces=26 nativeAdded=63468 data=62157 map=1311 allocatedDelta=73728
+--- PASS: TestBacklogNativeCFrameCompose2554 (0.37s)
+    --- PASS: TestBacklogNativeCFrameCompose2554/map-oldtrue (0.15s)
+    --- PASS: TestBacklogNativeCFrameCompose2554/point-oldtrue (0.13s)
+    --- PASS: TestBacklogNativeCFrameCompose2554/air-small-0true (0.05s)
+    --- PASS: TestBacklogNativeCFrameCompose2554/sift-small-0true (0.05s)
+PASS

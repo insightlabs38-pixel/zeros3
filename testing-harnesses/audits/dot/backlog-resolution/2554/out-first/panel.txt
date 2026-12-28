@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeCFrameCompose2554
+=== RUN   TestBacklogNativeCFrameCompose2554/map-oldtrue
+    regression_test.go:90: native existing compose reused extent receipt {    4861585 2eee793e7f5256011fdfeb141b3619d9fac9b53a729d0d2b53af40b5994db995 [{01a2ba36-5112-7c1e-b0a5-c5aadd312416 d2626961999914898766fae82362fc76  0  4861585}] 0 4780722  0x1227da392050}
+=== RUN   TestBacklogNativeCFrameCompose2554/point-oldtrue
+    regression_test.go:90: native existing compose reused extent receipt {    4981927 ccffc5403e31446d3df472cce72d61143d38ddee676a8aca5a8c15530c569945 [{01a2ba36-5165-7a7a-976c-3a7aeb193c77 398a2f364bfe2e10f09ab330a9f610a7  0  4981927}] 0 4434972  0x1227da43b770}
+=== RUN   TestBacklogNativeCFrameCompose2554/air-small-0true
+    regression_test.go:90: native existing compose reused extent receipt {    276303 528ae5ea59a7a5b5f80f0e79ef69acb9d9f92ac7e7dfa881a619be296e1b6393 [{01a2ba36-519c-7930-8bef-72e27f8d2de7 d95f062f937209bbfb7620f271fe215d  0  276303}] 0 254626  0x1227da392050}
+=== RUN   TestBacklogNativeCFrameCompose2554/sift-small-0true
+    regression_test.go:90: native existing compose reused extent receipt {    582921 05a7e9c6496257524637e8b126baffa5482cded7d93305af2cbf06c98aae523a [{01a2ba36-51cb-7693-bf52-e77d825f4960 99e60a43f9a826eb119ef5ba8a551dbf  0  582921}] 0 536235  0x1227da43a690}
+--- FAIL: TestBacklogNativeCFrameCompose2554 (0.27s)
+    --- FAIL: TestBacklogNativeCFrameCompose2554/map-oldtrue (0.09s)
+    --- FAIL: TestBacklogNativeCFrameCompose2554/point-oldtrue (0.08s)
+    --- FAIL: TestBacklogNativeCFrameCompose2554/air-small-0true (0.05s)
+    --- FAIL: TestBacklogNativeCFrameCompose2554/sift-small-0true (0.05s)
+FAIL
