@@ -1,0 +1,5 @@
+=== RUN   TestBacklogUnrelatedAuthorityCache2694
+    regression_test.go:264: actual direct current top provenance prior=55/7293855B unrelated after=55/7293855B in 440.175µs related replacement=32/4352828B retired other=0/0B; exact full/deep
+    regression_test.go:265: actual unrelated authority gen=4→5 prior native entries=55 bytes=7293855 tagged=55 after=0/0 first rewarm misses=16 entries=16 following misses=39; both exact program identities and full/deep verified
+--- PASS: TestBacklogUnrelatedAuthorityCache2694 (2.73s)
+PASS
