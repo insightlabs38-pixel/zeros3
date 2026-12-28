@@ -1,0 +1,7 @@
+=== RUN   TestBacklogConsumerValidated2778
+    regression_test.go:73: actual source event apply rep=0 candidate=false lines=35770 wall=349.280982ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+    regression_test.go:73: actual source event apply rep=1 candidate=true lines=35770 wall=248.693231ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+    regression_test.go:73: actual source event apply rep=2 candidate=true lines=35770 wall=265.208452ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+    regression_test.go:73: actual source event apply rep=3 candidate=false lines=35770 wall=320.003837ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+--- PASS: TestBacklogConsumerValidated2778 (2.55s)
+PASS

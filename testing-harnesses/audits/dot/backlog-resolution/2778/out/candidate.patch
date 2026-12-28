@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "571c5715c340e57d66ce8caabed7b86189b8b02af9c34a3ca69b988310ea5d45"
+ 
+ // END rgProducerSource
+ 
+@@ -267136,6 +267136,15 @@
+ 	return string(v), true
+ }
+ 
++// consumeValueIn is consumeValue for an already fully validated JSON line.
++func consumeValueIn(b []byte, path []string) (string, bool) {
++	v := streamJSONIn(b, path)
++	if v == nil {
++		return "", false
++	}
++	return string(v), true
++}
++
+ // apply takes one whole line, without its newline, at offset off.
+ func (s *consumeState) apply(off int64, line []byte) error {
+ 	c := &s.p.Counts
+@@ -267144,13 +267153,13 @@
+ 		c.Skipped++
+ 		return nil
+ 	}
+-	key, ok := consumeValue(line, s.path[0])
++	key, ok := consumeValueIn(line, s.path[0])
+ 	if !ok {
+ 		c.Skipped++
+ 		return nil
+ 	}
+ 	if s.path[1] != nil {
+-		if id, ok := consumeValue(line, s.path[1]); ok {
++		if id, ok := consumeValueIn(line, s.path[1]); ok {
+ 			i := s.shard(id)
+ 			if err := s.get(i); err != nil {
+ 				return err
+@@ -267164,14 +267173,14 @@
+ 	}
+ 	e := &consumeEntry{K: key, O: off}
+ 	if s.path[2] != nil {
+-		if v, ok := consumeValue(line, s.path[2]); ok {
++		if v, ok := consumeValueIn(line, s.path[2]); ok {
+ 			if t, ok := streamTime([]byte(v), s.p.Rule.TimeFormat); ok {
+ 				e.T = &t
+ 			}
+ 		}
+ 	}
+ 	if s.del != nil {
+-		if v, ok := consumeValue(line, s.del); ok && v == s.delVal {
++		if v, ok := consumeValueIn(line, s.del); ok && v == s.delVal {
+ 			e.D = true
+ 		}
+ 	}
