@@ -1,0 +1,17 @@
+=== RUN   TestBacklogJournalPrevious2645
+    regression_test.go:203: actual source releases go1.27.0
+        time 2026-08-18T21:24:23Z / go1.28rc1
+        time 2026-12-16T20:42:46Z
+    regression_test.go:251: actual same-path changed=1024 unchanged=512
+=== RUN   TestBacklogJournalPrevious2645/release-order
+    regression_test.go:349: mode=release-order rep=0 actual frames=2561 seq=2561 logical=508259 blocks=2 structural=74 best=276986 structural-selected=1 stored=[296305 281849 276986] encode=[23.768928ms 29.024544ms 26.069262ms] decode=[6.339131ms 8.482348ms 9.634067ms] encoding alloc=[3199840 7825384 8491904] decoding alloc=[1218888 5084816 5140312]
+    regression_test.go:349: mode=release-order rep=1 actual frames=2561 seq=2561 logical=508259 blocks=2 structural=74 best=276986 structural-selected=1 stored=[296305 281849 276986] encode=[7.617051ms 26.623843ms 14.927355ms] decode=[2.362757ms 15.838856ms 4.396748ms] encoding alloc=[3199840 7825384 8491904] decoding alloc=[1218888 5084816 5140312]
+    regression_test.go:349: mode=release-order rep=2 actual frames=2561 seq=2561 logical=508259 blocks=2 structural=74 best=276986 structural-selected=1 stored=[296305 281849 276986] encode=[7.625594ms 11.291189ms 11.775881ms] decode=[3.238279ms 4.214374ms 3.435707ms] encoding alloc=[3199840 7825384 8491904] decoding alloc=[1218888 5084816 5140312]
+=== RUN   TestBacklogJournalPrevious2645/local-order
+    regression_test.go:349: mode=local-order rep=0 actual frames=2561 seq=2561 logical=508466 blocks=2 structural=1023 best=209060 structural-selected=2 stored=[232824 217570 209060] encode=[5.932518ms 9.432622ms 13.749959ms] decode=[2.019348ms 5.900979ms 5.805195ms] encoding alloc=[2675552 7563240 11522704] decoding alloc=[1219768 5132112 7433320]
+    regression_test.go:349: mode=local-order rep=1 actual frames=2561 seq=2561 logical=508466 blocks=2 structural=1023 best=209060 structural-selected=2 stored=[232824 217570 209060] encode=[7.570731ms 12.535797ms 14.570821ms] decode=[1.994362ms 3.745104ms 8.270788ms] encoding alloc=[2675552 7563240 11522704] decoding alloc=[1219768 5132112 7433336]
+    regression_test.go:349: mode=local-order rep=2 actual frames=2561 seq=2561 logical=508466 blocks=2 structural=1023 best=209060 structural-selected=2 stored=[232824 217570 209060] encode=[5.690302ms 10.031156ms 13.652354ms] decode=[2.15287ms 2.970715ms 6.141463ms] encoding alloc=[2675552 7563240 11522704] decoding alloc=[1219768 5132112 7433320]
+--- PASS: TestBacklogJournalPrevious2645 (8.96s)
+    --- PASS: TestBacklogJournalPrevious2645/release-order (3.89s)
+    --- PASS: TestBacklogJournalPrevious2645/local-order (3.05s)
+PASS

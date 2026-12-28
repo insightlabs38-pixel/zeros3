@@ -1,0 +1,9 @@
+=== RUN   TestBacklogEquivalentPinOutcome2646
+=== RUN   TestBacklogEquivalentPinOutcome2646/false
+    regression_test.go:121: actual force-selected existing CDC alternative dependent=false before gen=1 after=false plan changes=1 applied=0 retired=1 status=done
+=== RUN   TestBacklogEquivalentPinOutcome2646/true
+    regression_test.go:121: actual force-selected existing CDC alternative dependent=true before gen=1 after=true plan changes=1 applied=0 retired=0 status=done
+--- PASS: TestBacklogEquivalentPinOutcome2646 (0.83s)
+    --- PASS: TestBacklogEquivalentPinOutcome2646/false (0.45s)
+    --- PASS: TestBacklogEquivalentPinOutcome2646/true (0.35s)
+PASS

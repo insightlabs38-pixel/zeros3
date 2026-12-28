@@ -5586,3 +5586,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:10 UTC: a3c6dcd4 verified44 paths, count586; exact DF235 owner unchanged04:08. Native2638 all0 final10933d1a #587 pending publication. 2639 first compile1 preserved/corrected2644 queued. 2641 building; 2642/43/44 queued. No cumulative.
 
 2026-12-28 04:15 UTC: 8a580194 verified33 paths #587 count587; user/Activity04:13. Actual04:04 wake delivered04:10 exact matching context retrieved and checkpoint updated; owner DF235 unchanged04:08. Ref2641 strong all4, actual2642 ordinary no misleading reports, 2643 actual110 independent virtual donor chunks held broad. 2644 building, 2645/46 queued. Reclaimed148.46MB reproducible cache with receipt. No cumulative.
+
+2026-12-28 04:19 UTC: 2452c9db verified31 paths, count587. Ref2644 existing native segment merge strong on tiny-seal physical,2645 genuine Go1.27/1.28 ref0 smaller 6.5–10.2% history but extra CPU/alloc,2646 actual native equivalent pin ambiguity ref0. Native2647 merge building,2648 report queued. Reclaimed178.20MB reproducible cache old archive with receipt. No cumulative.

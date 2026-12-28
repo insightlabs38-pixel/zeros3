@@ -1,0 +1,33 @@
+=== RUN   TestBacklogSealedSegmentMerge2644
+=== RUN   TestBacklogSealedSegmentMerge2644/32
+    regression_test.go:136: arm=clone rep=-1 open=997.205µs full-read=826.468µs logical=94502
+    regression_test.go:141: arm=clone rep=-2 open=299.312µs full-read=635.84µs logical=94502
+    regression_test.go:146: native segments=32→1 blocks=32 logical=94502 old bytes=76016 new bytes=73040 old allocation=131072 new allocation=73728
+    regression_test.go:148: arm=001 rep=0 open=346.082µs full-read=374.666µs logical=94502
+    regression_test.go:149: arm=clone rep=0 open=152.511µs full-read=373.639µs logical=94502
+    regression_test.go:148: arm=001 rep=1 open=534.747µs full-read=396.869µs logical=94502
+    regression_test.go:149: arm=clone rep=1 open=235.416µs full-read=630.862µs logical=94502
+    regression_test.go:148: arm=001 rep=2 open=571.012µs full-read=689.461µs logical=94502
+    regression_test.go:149: arm=clone rep=2 open=180.553µs full-read=552.636µs logical=94502
+    regression_test.go:148: arm=001 rep=3 open=403.729µs full-read=409.328µs logical=94502
+    regression_test.go:149: arm=clone rep=3 open=187.674µs full-read=512.173µs logical=94502
+    regression_test.go:148: arm=001 rep=4 open=371.912µs full-read=395.277µs logical=94502
+    regression_test.go:149: arm=clone rep=4 open=191.078µs full-read=363.498µs logical=94502
+=== RUN   TestBacklogSealedSegmentMerge2644/128
+    regression_test.go:136: arm=clone rep=-1 open=967.221µs full-read=1.683372ms logical=413429
+    regression_test.go:141: arm=clone rep=-2 open=2.23883ms full-read=1.507232ms logical=413429
+    regression_test.go:146: native segments=128→1 blocks=128 logical=413429 old bytes=333979 new bytes=321787 old allocation=524288 new allocation=323584
+    regression_test.go:148: arm=001 rep=0 open=3.207473ms full-read=1.936914ms logical=413429
+    regression_test.go:149: arm=clone rep=0 open=408.777µs full-read=1.428206ms logical=413429
+    regression_test.go:148: arm=001 rep=1 open=1.089034ms full-read=1.808961ms logical=413429
+    regression_test.go:149: arm=clone rep=1 open=471.362µs full-read=1.365171ms logical=413429
+    regression_test.go:148: arm=001 rep=2 open=1.030706ms full-read=2.477651ms logical=413429
+    regression_test.go:149: arm=clone rep=2 open=712.825µs full-read=1.272521ms logical=413429
+    regression_test.go:148: arm=001 rep=3 open=813.297µs full-read=1.631643ms logical=413429
+    regression_test.go:149: arm=clone rep=3 open=345.212µs full-read=1.334966ms logical=413429
+    regression_test.go:148: arm=001 rep=4 open=938.798µs full-read=1.719897ms logical=413429
+    regression_test.go:149: arm=clone rep=4 open=1.350509ms full-read=1.468352ms logical=413429
+--- PASS: TestBacklogSealedSegmentMerge2644 (5.23s)
+    --- PASS: TestBacklogSealedSegmentMerge2644/32 (1.40s)
+    --- PASS: TestBacklogSealedSegmentMerge2644/128 (3.82s)
+PASS
