@@ -1,0 +1,83 @@
+// BatchFrameInfo identifies a known variable-block Blosc2 BatchArray's
+// immutable source and raw serialization. No serialized object is executed.
+type BatchFrameInfo struct{
+ Tree string `json:"tree"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ Path string `json:"path"`
+ Layout string `json:"layout"`
+ Serializer string `json:"serializer"`
+ ItemsPerBlock uint64 `json:"items_per_block"`
+ Chunks int `json:"chunks"`
+ DeclaredLogicalBytes int64 `json:"declared_logical_bytes"`
+ MetadataSHA string `json:"metadata_sha256"`
+ MetadataBytes int64 `json:"metadata_bytes"`
+}
+type BatchFrameChunkInfo struct{
+ Frame BatchFrameInfo `json:"frame"`
+ Chunk int `json:"chunk"`
+ Blocks int `json:"blocks"`
+ DeclaredDecodedBytes int `json:"declared_decoded_bytes"`
+ EncodedBytes int `json:"encoded_bytes"`
+}
+type BatchFrameReadStats struct{
+ Frame BatchFrameInfo `json:"frame"`
+ Chunk int `json:"chunk"`
+ Block int `json:"block"`
+ Item *int `json:"item,omitempty"`
+ Items uint64 `json:"items,omitempty"`
+ BlockBytes int64 `json:"block_bytes"`
+ Bytes int64 `json:"bytes"`
+ SourceBytes int64 `json:"source_bytes"`
+ SourceCalls int64 `json:"source_calls"`
+}
+func (s *Store) batchFrameOpen(tree string,gen uint64,at string)(rd *FileTreeReader,v *bloscVLFrame,info BatchFrameInfo,stats *b2IOStats,err error){
+ rd,err=s.FileTreeOpenReader(tree,gen);if err!=nil{return}
+ defer func(){if err!=nil{rd.Close()}}()
+ fi,e:=rd.Stat(at);if e!=nil{err=e;return}
+ stats=&b2IOStats{}
+ open:=func(p string)(*b2Source,error){f,e:=rd.Open(p);if e!=nil{return nil,e};return &b2Source{r:f,size:f.Info.Size,stats:stats},nil}
+ name:=at;layout:="contiguous";var lookup func(uint64)(*b2Source,error)
+ if fi.Type==fs.ModeDir{layout="sparse";prefix:=strings.TrimRight(at,"/")+"/";name=prefix+"chunks.b2frame";lookup=func(id uint64)(*b2Source,error){if id>0xffffffff{return nil,arrayErr("BatchArray sparse chunk ID")};return open(prefix+fmt.Sprintf("%08X.chunk",id))}}
+ src,e:=open(name);if e!=nil{err=e;return}
+ v,err=openBloscVLFrame(src,lookup);if err!=nil{return}
+ h,e:=src.at(0,94);if e!=nil{err=e;return}
+ metadata,e:=b2Metalayer(src,h,v.header,"batcharray");if e!=nil{err=e;return}
+ m,e:=parseBatchFrameMeta(metadata);if e!=nil{err=e;return}
+ info=BatchFrameInfo{Tree:tree,Generation:rd.root.Gen,Commitment:hex.EncodeToString(rd.root.commit[:]),Path:at,Layout:layout,Serializer:m.Serializer,ItemsPerBlock:m.ItemsPerBlock,Chunks:len(v.offsets),DeclaredLogicalBytes:v.logical,MetadataSHA:fmt.Sprintf("%x",sha256.Sum256(metadata)),MetadataBytes:stats.bytes}
+ return
+}
+func(s *Store) BatchFrameInspect(tree string,gen uint64,at string)(BatchFrameInfo,error){
+ rd,_,info,_,e:=s.batchFrameOpen(tree,gen,at);if e==nil{defer rd.Close()};return info,e
+}
+func(s *Store) BatchFrameChunk(tree string,gen uint64,at string,chunk int)(BatchFrameChunkInfo,error){
+ rd,v,info,_,e:=s.batchFrameOpen(tree,gen,at);if e!=nil{return BatchFrameChunkInfo{},e};defer rd.Close()
+ c,e:=v.chunk(chunk);if e!=nil{return BatchFrameChunkInfo{},e};return BatchFrameChunkInfo{info,chunk,len(c.starts),c.n,c.cb},nil
+}
+func(s *Store) batchFrameRead(ctx context.Context,tree string,gen uint64,at string,chunk,block int,item *int)([]byte,BatchFrameReadStats,error){
+ if ctx==nil{return nil,BatchFrameReadStats{},arrayErr("BatchArray read requires context")};if e:=ctx.Err();e!=nil{return nil,BatchFrameReadStats{},e}
+ rd,v,info,stats,e:=s.batchFrameOpen(tree,gen,at);if e!=nil{return nil,BatchFrameReadStats{},e};defer rd.Close()
+ st:=BatchFrameReadStats{Frame:info,Chunk:chunk,Block:block,Item:item}
+ if item!=nil&&info.Serializer!="msgpack"{return nil,st,arrayErr("raw item extraction supports MessagePack only; use batch-block for other serializers")}
+ c,e:=v.chunk(chunk);if e!=nil{return nil,st,e};b,e:=c.block(block);if e!=nil{return nil,st,e}
+ st.BlockBytes=int64(len(b))
+ if item!=nil{b,st.Items,e=batchRawItem(b,*item,info.ItemsPerBlock);if e!=nil{return nil,st,e}}
+ st.Bytes,st.SourceBytes,st.SourceCalls=int64(len(b)),stats.bytes,stats.calls
+ return b,st,nil
+}
+// BatchBlockRead returns exact raw serialized bytes, not deserialized objects.
+func(s *Store) BatchBlockRead(ctx context.Context,tree string,gen uint64,at string,chunk,block int)([]byte,BatchFrameReadStats,error){
+ return s.batchFrameRead(ctx,tree,gen,at,chunk,block,nil)
+}
+// BatchItemRead structurally extracts one exact raw MessagePack item. The
+// enclosing block must be a complete, bounded MessagePack root array.
+func(s *Store) BatchItemRead(ctx context.Context,tree string,gen uint64,at string,chunk,block,item int)([]byte,BatchFrameReadStats,error){
+ return s.batchFrameRead(ctx,tree,gen,at,chunk,block,&item)
+}
+func batchFileOutput(path string,b []byte)error{
+ mode:=os.FileMode(0644)
+ if fi,e:=os.Lstat(path);e==nil{if !fi.Mode().IsRegular(){return arrayErr("BatchArray output is not an ordinary file")};mode=fi.Mode().Perm()}else if !os.IsNotExist(e){return e}
+ dir:=filepath.Dir(path);f,e:=os.CreateTemp(dir,".batch-output-");if e!=nil{return e};defer os.Remove(f.Name());defer f.Close()
+ if e=f.Chmod(mode);e!=nil{return e};n,e:=f.Write(b);if e!=nil{return e};if n!=len(b){return io.ErrShortWrite}
+ if e=f.Sync();e!=nil{return e};if e=f.Close();e!=nil{return e};if e=os.Rename(f.Name(),path);e!=nil{return e};return syncDir(dir)
+}

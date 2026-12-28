@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeBatchItems2593
+=== RUN   TestBacklogNativeBatchItems2593/labels-lz4-old
+    regression_test.go:155: actual labels-lz4-old serializer=msgpack items/block=19 raw selected item hashes=455 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/labels-lz4-new
+    regression_test.go:155: actual labels-lz4-new serializer=msgpack items/block=19 raw selected item hashes=455 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/go-zstd-old
+    regression_test.go:155: actual go-zstd-old serializer=msgpack items/block=32 raw selected item hashes=486 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/go-zstd-new
+    regression_test.go:155: actual go-zstd-new serializer=msgpack items/block=32 raw selected item hashes=486 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/parquet-arrow-old
+    regression_test.go:155: actual parquet-arrow-old serializer=arrow items/block=16 raw selected item hashes=0 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/parquet-arrow-new
+    regression_test.go:155: actual parquet-arrow-new serializer=arrow items/block=16 raw selected item hashes=0 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/blosclz-contiguous
+    regression_test.go:155: actual blosclz-contiguous serializer=msgpack items/block=17 raw selected item hashes=144 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/zlib-contiguous
+    regression_test.go:155: actual zlib-contiguous serializer=msgpack items/block=17 raw selected item hashes=144 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/lz4-sparse
+    regression_test.go:155: actual lz4-sparse serializer=msgpack items/block=17 raw selected item hashes=144 metadata digest exact
+=== RUN   TestBacklogNativeBatchItems2593/zstd-sparse
+    regression_test.go:155: actual zstd-sparse serializer=msgpack items/block=17 raw selected item hashes=144 metadata digest exact
+=== NAME  TestBacklogNativeBatchItems2593
+    regression_test.go:158: actual source stages=10 exact raw item hashes=2458
+--- PASS: TestBacklogNativeBatchItems2593 (0.50s)
+    --- PASS: TestBacklogNativeBatchItems2593/labels-lz4-old (0.12s)
+    --- PASS: TestBacklogNativeBatchItems2593/labels-lz4-new (0.05s)
+    --- PASS: TestBacklogNativeBatchItems2593/go-zstd-old (0.04s)
+    --- PASS: TestBacklogNativeBatchItems2593/go-zstd-new (0.04s)
+    --- PASS: TestBacklogNativeBatchItems2593/parquet-arrow-old (0.03s)
+    --- PASS: TestBacklogNativeBatchItems2593/parquet-arrow-new (0.03s)
+    --- PASS: TestBacklogNativeBatchItems2593/blosclz-contiguous (0.03s)
+    --- PASS: TestBacklogNativeBatchItems2593/zlib-contiguous (0.03s)
+    --- PASS: TestBacklogNativeBatchItems2593/lz4-sparse (0.04s)
+    --- PASS: TestBacklogNativeBatchItems2593/zstd-sparse (0.10s)
+PASS

@@ -1,0 +1,1 @@
+Actual empty Blosc2 BatchArray contiguous and sparse producers0:213B frame, regular frame flag0x12 before any variable chunk, header178/data0/trailer35, valid batcharray metadata and zero chunks. Native candidate2594 admits only empty under regular flag and retains nonempty non-VL refusal, no fake chunk.

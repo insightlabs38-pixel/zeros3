@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeN5Write2586
+=== RUN   TestBacklogNativeN5Write2586/java-lz4-1024-0
+    regression_test.go:151: actual java-lz4-1024-0 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:151: actual java-lz4-1024-0 edit=1 gen=4 written=2 removed=0 untouched/no-op=2
+=== RUN   TestBacklogNativeN5Write2586/java-lz4-65536-0
+    regression_test.go:151: actual java-lz4-65536-0 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:151: actual java-lz4-65536-0 edit=1 gen=4 written=2 removed=0 untouched/no-op=2
+=== RUN   TestBacklogNativeN5Write2586/java-lz4-1024-1
+    regression_test.go:151: actual java-lz4-1024-1 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:151: actual java-lz4-1024-1 edit=1 gen=4 written=2 removed=0 untouched/no-op=2
+=== RUN   TestBacklogNativeN5Write2586/java-lz4-65536-1
+    regression_test.go:151: actual java-lz4-65536-1 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:151: actual java-lz4-65536-1 edit=1 gen=4 written=2 removed=0 untouched/no-op=2
+=== RUN   TestBacklogNativeN5Write2586/java-lz4-64-0
+    regression_test.go:151: actual java-lz4-64-0 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:151: actual java-lz4-64-0 edit=1 gen=4 written=2 removed=0 untouched/no-op=2
+=== NAME  TestBacklogNativeN5Write2586
+    regression_test.go:173: actual native rewritten Java N5 export /workspace/scratch/59970b1bf780/zs-n5-native2586/lane-1861506176 count=10
+--- PASS: TestBacklogNativeN5Write2586 (0.30s)
+    --- PASS: TestBacklogNativeN5Write2586/java-lz4-1024-0 (0.06s)
+    --- PASS: TestBacklogNativeN5Write2586/java-lz4-65536-0 (0.06s)
+    --- PASS: TestBacklogNativeN5Write2586/java-lz4-1024-1 (0.06s)
+    --- PASS: TestBacklogNativeN5Write2586/java-lz4-65536-1 (0.06s)
+    --- PASS: TestBacklogNativeN5Write2586/java-lz4-64-0 (0.06s)
+=== RUN   TestBacklogN5JavaLarge2586
+=== RUN   TestBacklogN5JavaLarge2586/fashion-64
+    regression_test.go:224: actual Java small framed stream fashion-64 buffered underlying logical requests=11 bytes=696341 compressed scratch=0
+    regression_test.go:237: actual fashion-64 N5 logical=524288 encoded=696341 native source=696456
+=== RUN   TestBacklogN5JavaLarge2586/sift-64
+    regression_test.go:224: actual Java small framed stream sift-64 buffered underlying logical requests=10 bytes=622983 compressed scratch=63
+    regression_test.go:237: actual sift-64 N5 logical=524288 encoded=622983 native source=623098
+--- PASS: TestBacklogN5JavaLarge2586 (0.08s)
+    --- PASS: TestBacklogN5JavaLarge2586/fashion-64 (0.04s)
+    --- PASS: TestBacklogN5JavaLarge2586/sift-64 (0.04s)
+PASS

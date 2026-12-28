@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeVLBlocks2591
+=== RUN   TestBacklogNativeVLBlocks2591/labels-lz4-old
+    regression_test.go:158: actual labels-lz4-old chunks=78 selected blocks=152 decoded=1262177 logical source=856439 metadata=409 fresh point=5731 source total=6129206
+=== RUN   TestBacklogNativeVLBlocks2591/labels-lz4-new
+    regression_test.go:158: actual labels-lz4-new chunks=78 selected blocks=152 decoded=1262097 logical source=855839 metadata=409 fresh point=5731 source total=6128216
+=== RUN   TestBacklogNativeVLBlocks2591/go-zstd-old
+    regression_test.go:158: actual go-zstd-old chunks=79 selected blocks=162 decoded=274945 logical source=129919 metadata=412 fresh point=1142 source total=987171
+=== RUN   TestBacklogNativeVLBlocks2591/go-zstd-new
+    regression_test.go:158: actual go-zstd-new chunks=79 selected blocks=162 decoded=274951 logical source=129890 metadata=412 fresh point=1129 source total=987142
+=== RUN   TestBacklogNativeVLBlocks2591/parquet-arrow-old
+    regression_test.go:158: actual parquet-arrow-old chunks=63 selected blocks=152 decoded=247064 logical source=96326 metadata=362 fresh point=1063 source total=615206
+=== RUN   TestBacklogNativeVLBlocks2591/parquet-arrow-new
+    regression_test.go:158: actual parquet-arrow-new chunks=63 selected blocks=152 decoded=247216 logical source=96251 metadata=362 fresh point=1063 source total=615131
+=== RUN   TestBacklogNativeVLBlocks2591/blosclz-contiguous
+    regression_test.go:158: actual blosclz-contiguous chunks=7 selected blocks=48 decoded=44727 logical source=33895 metadata=205 fresh point=769 source total=34078
+=== RUN   TestBacklogNativeVLBlocks2591/zlib-contiguous
+    regression_test.go:158: actual zlib-contiguous chunks=7 selected blocks=48 decoded=44727 logical source=24335 metadata=205 fresh point=625 source total=24518
+=== RUN   TestBacklogNativeVLBlocks2591/lz4-sparse
+    regression_test.go:158: actual lz4-sparse chunks=7 selected blocks=48 decoded=44727 logical source=38786 metadata=205 fresh point=846 source total=38969
+=== RUN   TestBacklogNativeVLBlocks2591/zstd-sparse
+    regression_test.go:158: actual zstd-sparse chunks=7 selected blocks=48 decoded=44727 logical source=25069 metadata=205 fresh point=644 source total=25252
+=== NAME  TestBacklogNativeVLBlocks2591
+    regression_test.go:161: actual VL source stages=10 selected blocks=1124
+--- PASS: TestBacklogNativeVLBlocks2591 (0.40s)
+    --- PASS: TestBacklogNativeVLBlocks2591/labels-lz4-old (0.08s)
+    --- PASS: TestBacklogNativeVLBlocks2591/labels-lz4-new (0.06s)
+    --- PASS: TestBacklogNativeVLBlocks2591/go-zstd-old (0.05s)
+    --- PASS: TestBacklogNativeVLBlocks2591/go-zstd-new (0.04s)
+    --- PASS: TestBacklogNativeVLBlocks2591/parquet-arrow-old (0.04s)
+    --- PASS: TestBacklogNativeVLBlocks2591/parquet-arrow-new (0.04s)
+    --- PASS: TestBacklogNativeVLBlocks2591/blosclz-contiguous (0.02s)
+    --- PASS: TestBacklogNativeVLBlocks2591/zlib-contiguous (0.03s)
+    --- PASS: TestBacklogNativeVLBlocks2591/lz4-sparse (0.02s)
+    --- PASS: TestBacklogNativeVLBlocks2591/zstd-sparse (0.03s)
+PASS
