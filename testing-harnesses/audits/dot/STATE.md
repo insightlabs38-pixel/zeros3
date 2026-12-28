@@ -5788,3 +5788,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:15 UTC: d183d0d7 verified13 paths count611. 2797 actual exact all72 shadow-row reference0 (same/two/eight peak0/1/2MiB despite16MiB recorded), 2798 independent native bounded recount candidate active. Actual scheduled09:04 wake already verified, next10:04; no cumulative.
 
 2026-12-28 09:17 UTC: b3ed280e verified14 paths, count611. 2798 native normal0, exact current/retained and shadow oracle, physical-folds0 all3 repeated variants vs original1 each; genuine high debt/explicit clean normal0. 2799 separate retention-aware price reference queued behind; reclaimed443.34MB old compiler archives. No cumulative.
+
+2026-12-28 09:21 UTC: 3c891bd8 verified6 paths. 2798 native all0 accepted #612 pending separate publication verification. 2799 retention reference active,2800 distinct MA64 native cache factor reference queued. No cumulative.
