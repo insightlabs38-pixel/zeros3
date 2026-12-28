@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeArrowIPCCompose3225
+    large_holdout_test.go:142: actual native IPC set=0 eof=0 rows=1800 bytes=61328 metadata=9768 dictionaries=24 deltas=12 reused=60952 copied=368
+    large_holdout_test.go:142: actual native IPC set=1 eof=0 rows=135040 bytes=2856568 metadata=107696 dictionaries=100 deltas=84 reused=2849072 copied=7488
+    large_holdout_test.go:142: actual native IPC set=1 eof=1 rows=135040 bytes=2856568 metadata=107688 dictionaries=100 deltas=84 reused=2856192 copied=368
+--- PASS: TestBacklogNativeArrowIPCCompose3225 (0.10s)
+=== RUN   TestBacklogNativeArrowIPCSemanticSchemas3240
+    regression_test.go:109: actual semantic-compatible mixed Arrow IPC pairs=41 exact native extent output
+--- PASS: TestBacklogNativeArrowIPCSemanticSchemas3240 (1.58s)
+=== RUN   TestBacklogNativeArrowIPCFileStream3230
+    stock_oracle_test.go:108: actual native file airport-zstd.arrow rows=900 stream=28536 metadata=5362 dicts=11 deltas=9 records=6 reused=0 copied=28528
+    stock_oracle_test.go:108: actual native file airport-lz4.arrow rows=900 stream=33640 metadata=5450 dicts=12 deltas=10 records=6 reused=0 copied=33632
+    stock_oracle_test.go:108: actual native file large-zstd.arrow rows=67520 stream=1257032 metadata=47938 dicts=12 deltas=10 records=132 reused=0 copied=1257024
+    stock_oracle_test.go:108: actual native file large-lz4.arrow rows=67520 stream=1416296 metadata=47010 dicts=13 deltas=11 records=132 reused=0 copied=1416288
+    stock_oracle_test.go:108: actual native file rich.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 records=0 reused=0 copied=3032
+    stock_oracle_test.go:108: actual native file scale.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 records=0 reused=0 copied=3032
+    stock_oracle_test.go:108: actual native file timezone.arrow rows=0 stream=3024 metadata=6058 dicts=0 deltas=0 records=0 reused=0 copied=3016
+    stock_oracle_test.go:108: actual native file dictionary-order.arrow rows=0 stream=3032 metadata=6074 dicts=0 deltas=0 records=0 reused=0 copied=3024
+    stock_oracle_test.go:108: actual native file child-null.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 records=0 reused=0 copied=3032
+    stock_oracle_test.go:108: actual native file metadata.arrow rows=0 stream=3032 metadata=6074 dicts=0 deltas=0 records=0 reused=0 copied=3024
+--- PASS: TestBacklogNativeArrowIPCFileStream3230 (0.46s)
+PASS
