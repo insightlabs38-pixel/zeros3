@@ -1,0 +1,133 @@
+// N5Info describes an ordinary, immutable numeric N5 dataset. It does not
+// reinterpret the dataset's metadata or turn its source files into new roots.
+type N5Info struct {
+ Tree string `json:"tree"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ Path string `json:"path"`
+ Shape []int64 `json:"shape"`
+ Chunks []int64 `json:"chunks"`
+ DataType string `json:"data_type"`
+ DType string `json:"dtype"`
+ Compression json.RawMessage `json:"compression"`
+}
+type N5ReadStats struct {
+ Info N5Info `json:"array"`
+ Shape []int64 `json:"shape"`
+ Region string `json:"region"`
+ Bytes int64 `json:"bytes"`
+ SourceBytes int64 `json:"source_bytes"`
+ SourceFiles int64 `json:"source_files"`
+ MissingBlocks int64 `json:"missing_blocks"`
+}
+type n5View struct {
+ rd *FileTreeReader
+ info N5Info
+ dt arrayDType
+ codec string
+ zlib bool
+ bytes, files, missing int64
+}
+func (v *n5View) readFile(path string, limit int64) ([]byte,error) {
+ f,err:=v.rd.Open(path)
+ if err!=nil{return nil,err}
+ if f.Info.Size<0 || f.Info.Size>limit{return nil,arrayErr("N5 source file exceeds resource bound")}
+ b:=make([]byte,int(f.Info.Size))
+ if len(b)>0 {n,e:=f.ReadAt(b,0);if n!=len(b)||e!=nil{return nil,arrayErr("N5 source file read: %v",e)}}
+ v.bytes+=int64(len(b)); v.files++
+ return b,nil
+}
+func (s *Store) n5Open(tree string,gen uint64,at string)(*n5View,error){
+ rd,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return nil,e}
+ v:=&n5View{rd:rd}
+ good:=false;defer func(){if !good{rd.Close()}}()
+ at=strings.TrimRight(at,"/")+"/"
+ b,e:=v.readFile(at+"attributes.json",arrayMaxMeta);if e!=nil{return nil,e}
+ var m struct{Dimensions,BlockSize []int64;DataType string;Compression json.RawMessage}
+ if e=json.Unmarshal(b,&m);e!=nil{return nil,e}
+ if len(m.Dimensions)==0||len(m.Dimensions)>arrayMaxDims||len(m.Dimensions)!=len(m.BlockSize){return nil,arrayErr("N5 dimensions")}
+ dt,e:=parseArrayDType(json.RawMessage(strconv.Quote(m.DataType)))
+ if e!=nil || !(dt.kind=='i'||dt.kind=='u'||dt.kind=='f'&&dt.size>=4){return nil,arrayErr("unsupported N5 numerical data type %q",m.DataType)}
+ for i,n:=range m.Dimensions{if n<0||m.BlockSize[i]<1||m.BlockSize[i]>math.MaxInt32{return nil,arrayErr("N5 block geometry")}}
+ if arrayProd(m.BlockSize)>arrayMaxChunk/int64(dt.size){return nil,arrayErr("N5 block resource bound")}
+ var c struct{Type string;UseZlib bool}
+ if e=json.Unmarshal(m.Compression,&c);e!=nil{return nil,e}
+ switch c.Type{case "raw","gzip","bzip2","zstd","blosc","xz","lz4":default:return nil,arrayErr("unsupported N5 compression %q",c.Type)}
+ v.info=N5Info{tree,rd.root.Gen,hex.EncodeToString(rd.root.commit[:]),at,m.Dimensions,m.BlockSize,m.DataType,dt.npyDescr(),m.Compression}
+ v.dt,v.codec,v.zlib=dt,c.Type,c.UseZlib
+ good=true;return v,nil
+}
+func (s *Store) N5Inspect(tree string,gen uint64,at string)(N5Info,error){
+ v,e:=s.n5Open(tree,gen,at);if e!=nil{return N5Info{},e};defer v.rd.Close();return v.info,nil
+}
+func (v *n5View) block(coord []int64)([]byte,[]int64,error){
+ path:=v.info.Path
+ for i,n:=range coord{if i>0{path+="/"};path+=strconv.FormatInt(n,10)}
+ b,e:=v.readFile(path,arrayMaxChunk+arrayMaxChunk/8+1<<20)
+ if errors.Is(e,fs.ErrNotExist){v.missing++;return nil,nil,nil};if e!=nil{return nil,nil,e}
+ h:=4+4*len(coord)
+ if len(b)<h||binary.BigEndian.Uint16(b)!=0||int(binary.BigEndian.Uint16(b[2:]))!=len(coord){return nil,nil,arrayErr("N5 regular block header")}
+ sh:=make([]int64,len(coord))
+ for i,c:=range coord{
+ sh[i]=int64(binary.BigEndian.Uint32(b[4+i*4:]))
+ visible:=min(v.info.Chunks[i],v.info.Shape[i]-c*v.info.Chunks[i])
+ if sh[i]<visible||sh[i]>v.info.Chunks[i]{return nil,nil,arrayErr("N5 block edge geometry")}
+ }
+ n:=arrayProd(sh)*int64(v.dt.size)
+ p:=b[h:];var out []byte
+ switch v.codec{
+ case "raw":out=p
+ case "zstd":out,e=arrayUnzstd(p,n)
+ case "blosc":out,e=n5BloscDecode(p,n)
+ case "xz":out,_,e=n5XZDecode(p,n)
+ case "lz4":out,e=n5JavaLZ4(p,n)
+ case "gzip","bzip2":
+ src:=bytes.NewReader(p);var dec io.Reader;var closer io.Closer
+ if v.codec=="bzip2"{dec=bzip2.NewReader(src)}else if v.zlib{z,er:=zlib.NewReader(src);if er!=nil{return nil,nil,er};dec,closer=z,z}else{z,er:=gzip.NewReader(src);if er!=nil{return nil,nil,er};z.Multistream(false);dec,closer=z,z}
+ out,e=io.ReadAll(io.LimitReader(dec,n+1))
+ if closer!=nil{if ce:=closer.Close();e==nil{e=ce}}
+ if e==nil&&src.Len()!=0{e=arrayErr("N5 compressed stream tail")}
+ }
+ if e!=nil||int64(len(out))!=n{return nil,nil,arrayErr("N5 %s exact decoded size %d/%d: %v",v.codec,len(out),n,e)}
+ arraySwap(out,v.dt.unit());return out,sh,nil
+}
+// readSelection directly visits only cells meeting the stepped selection.
+// N5 stores first-axis-fastest data, while the output is canonical C order.
+func (v *n5View) readSelection(ctx context.Context,s arraySel)([]byte,error){
+ n:=arrayProd(s.count)
+ if n>arrayMaxRead/int64(v.dt.size){return nil,arrayErr("N5 buffered output resource bound")}
+ out:=make([]byte,n*int64(v.dt.size));if n==0{return out,nil}
+ nd:=len(s.count);coord,k0,cnt,at:=make([]int64,nd),make([]int64,nd),make([]int64,nd),make([]int64,nd)
+ dstStride:=arrayStrides(s.count);unit:=int64(v.dt.size)
+ var visit func(int)error
+ visit=func(axis int)error{
+ if err:=ctx.Err();err!=nil{return err}
+ if axis==nd {
+  b,sh,e:=v.block(coord);if e!=nil{return e};if b==nil{return nil}
+  srcStride:=make([]int64,nd);stride:=int64(1)
+  for j,c:=range sh{srcStride[j]=stride;stride*=c}
+  return arrayEach(cnt,func(_ int64,p []int64)error{
+   var src,dst int64
+   for j,x:=range p{src+=(at[j]+x*s.step[j])*srcStride[j];dst+=(k0[j]+x)*dstStride[j]}
+   src*=unit;dst*=unit;copy(out[dst:dst+unit],b[src:src+unit]);return nil
+  })
+ }
+ c:=v.info.Chunks[axis]
+ for k:=int64(0);k<s.count[axis]; {
+  x:=s.start[axis]+k*s.step[axis]
+  coord[axis]=x/c;at[axis]=x%c;k0[axis]=k
+  cnt[axis]=min(s.count[axis]-k,1+(c-1-at[axis])/s.step[axis])
+  if e:=visit(axis+1);e!=nil{return e};k+=cnt[axis]
+ }
+ return nil
+ }
+ return out,visit(0)
+}
+func (s *Store) N5Read(ctx context.Context,tree string,gen uint64,at,region string,npy bool)([]byte,N5ReadStats,error){
+ if ctx==nil{return nil,N5ReadStats{},arrayErr("N5 read requires context")}
+ v,e:=s.n5Open(tree,gen,at);if e!=nil{return nil,N5ReadStats{},e};defer v.rd.Close()
+ sel,e:=n5Selection(region,v.info.Shape,true);if e!=nil{return nil,N5ReadStats{},e}
+ b,e:=v.readSelection(ctx,sel)
+ st:=N5ReadStats{v.info,sel.count,region,int64(len(b)),v.bytes,v.files,v.missing}
+ if e!=nil{return nil,st,e};if npy{b=append(arrayNpyHeader(v.dt,sel.count),b...)};return b,st,nil
+}

@@ -1,0 +1,671 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22,6 +22,7 @@
+ 	"bufio"
+ 	"bytes"
+ 	"cmp"
++	"compress/bzip2"
+ 	"compress/flate"
+ 	"compress/gzip"
+ 	"compress/zlib"
+@@ -54,6 +55,7 @@
+ 	"hash"
+ 	"hash/adler32"
+ 	"hash/crc32"
++	"hash/crc64"
+ 	"hash/maphash"
+ 	"io"
+ 	"io/fs"
+@@ -319129,6 +319131,610 @@
+ 	c.bytes += cost
+ }
+ 
++// N5Info describes an ordinary, immutable numeric N5 dataset. It does not
++// reinterpret the dataset's metadata or turn its source files into new roots.
++type N5Info struct {
++ Tree string `json:"tree"`
++ Generation uint64 `json:"generation"`
++ Commitment string `json:"commitment"`
++ Path string `json:"path"`
++ Shape []int64 `json:"shape"`
++ Chunks []int64 `json:"chunks"`
++ DataType string `json:"data_type"`
++ DType string `json:"dtype"`
++ Compression json.RawMessage `json:"compression"`
++}
++type N5ReadStats struct {
++ Info N5Info `json:"array"`
++ Shape []int64 `json:"shape"`
++ Region string `json:"region"`
++ Bytes int64 `json:"bytes"`
++ SourceBytes int64 `json:"source_bytes"`
++ SourceFiles int64 `json:"source_files"`
++ MissingBlocks int64 `json:"missing_blocks"`
++}
++type n5View struct {
++ rd *FileTreeReader
++ info N5Info
++ dt arrayDType
++ codec string
++ zlib bool
++ bytes, files, missing int64
++}
++func (v *n5View) readFile(path string, limit int64) ([]byte,error) {
++ f,err:=v.rd.Open(path)
++ if err!=nil{return nil,err}
++ if f.Info.Size<0 || f.Info.Size>limit{return nil,arrayErr("N5 source file exceeds resource bound")}
++ b:=make([]byte,int(f.Info.Size))
++ if len(b)>0 {n,e:=f.ReadAt(b,0);if n!=len(b)||e!=nil{return nil,arrayErr("N5 source file read: %v",e)}}
++ v.bytes+=int64(len(b)); v.files++
++ return b,nil
++}
++func (s *Store) n5Open(tree string,gen uint64,at string)(*n5View,error){
++ rd,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return nil,e}
++ v:=&n5View{rd:rd}
++ good:=false;defer func(){if !good{rd.Close()}}()
++ at=strings.TrimRight(at,"/")+"/"
++ b,e:=v.readFile(at+"attributes.json",arrayMaxMeta);if e!=nil{return nil,e}
++ var m struct{Dimensions,BlockSize []int64;DataType string;Compression json.RawMessage}
++ if e=json.Unmarshal(b,&m);e!=nil{return nil,e}
++ if len(m.Dimensions)==0||len(m.Dimensions)>arrayMaxDims||len(m.Dimensions)!=len(m.BlockSize){return nil,arrayErr("N5 dimensions")}
++ dt,e:=parseArrayDType(json.RawMessage(strconv.Quote(m.DataType)))
++ if e!=nil || !(dt.kind=='i'||dt.kind=='u'||dt.kind=='f'&&dt.size>=4){return nil,arrayErr("unsupported N5 numerical data type %q",m.DataType)}
++ for i,n:=range m.Dimensions{if n<0||m.BlockSize[i]<1||m.BlockSize[i]>math.MaxInt32{return nil,arrayErr("N5 block geometry")}}
++ if arrayProd(m.BlockSize)>arrayMaxChunk/int64(dt.size){return nil,arrayErr("N5 block resource bound")}
++ var c struct{Type string;UseZlib bool}
++ if e=json.Unmarshal(m.Compression,&c);e!=nil{return nil,e}
++ switch c.Type{case "raw","gzip","bzip2","zstd","blosc","xz","lz4":default:return nil,arrayErr("unsupported N5 compression %q",c.Type)}
++ v.info=N5Info{tree,rd.root.Gen,hex.EncodeToString(rd.root.commit[:]),at,m.Dimensions,m.BlockSize,m.DataType,dt.npyDescr(),m.Compression}
++ v.dt,v.codec,v.zlib=dt,c.Type,c.UseZlib
++ good=true;return v,nil
++}
++func (s *Store) N5Inspect(tree string,gen uint64,at string)(N5Info,error){
++ v,e:=s.n5Open(tree,gen,at);if e!=nil{return N5Info{},e};defer v.rd.Close();return v.info,nil
++}
++func (v *n5View) block(coord []int64)([]byte,[]int64,error){
++ path:=v.info.Path
++ for i,n:=range coord{if i>0{path+="/"};path+=strconv.FormatInt(n,10)}
++ b,e:=v.readFile(path,arrayMaxChunk+arrayMaxChunk/8+1<<20)
++ if errors.Is(e,fs.ErrNotExist){v.missing++;return nil,nil,nil};if e!=nil{return nil,nil,e}
++ h:=4+4*len(coord)
++ if len(b)<h||binary.BigEndian.Uint16(b)!=0||int(binary.BigEndian.Uint16(b[2:]))!=len(coord){return nil,nil,arrayErr("N5 regular block header")}
++ sh:=make([]int64,len(coord))
++ for i,c:=range coord{
++ sh[i]=int64(binary.BigEndian.Uint32(b[4+i*4:]))
++ visible:=min(v.info.Chunks[i],v.info.Shape[i]-c*v.info.Chunks[i])
++ if sh[i]<visible||sh[i]>v.info.Chunks[i]{return nil,nil,arrayErr("N5 block edge geometry")}
++ }
++ n:=arrayProd(sh)*int64(v.dt.size)
++ p:=b[h:];var out []byte
++ switch v.codec{
++ case "raw":out=p
++ case "zstd":out,e=arrayUnzstd(p,n)
++ case "blosc":out,e=n5BloscDecode(p,n)
++ case "xz":out,_,e=n5XZDecode(p,n)
++ case "lz4":out,e=n5JavaLZ4(p,n)
++ case "gzip","bzip2":
++ src:=bytes.NewReader(p);var dec io.Reader;var closer io.Closer
++ if v.codec=="bzip2"{dec=bzip2.NewReader(src)}else if v.zlib{z,er:=zlib.NewReader(src);if er!=nil{return nil,nil,er};dec,closer=z,z}else{z,er:=gzip.NewReader(src);if er!=nil{return nil,nil,er};z.Multistream(false);dec,closer=z,z}
++ out,e=io.ReadAll(io.LimitReader(dec,n+1))
++ if closer!=nil{if ce:=closer.Close();e==nil{e=ce}}
++ if e==nil&&src.Len()!=0{e=arrayErr("N5 compressed stream tail")}
++ }
++ if e!=nil||int64(len(out))!=n{return nil,nil,arrayErr("N5 %s exact decoded size %d/%d: %v",v.codec,len(out),n,e)}
++ arraySwap(out,v.dt.unit());return out,sh,nil
++}
++// readSelection directly visits only cells meeting the stepped selection.
++// N5 stores first-axis-fastest data, while the output is canonical C order.
++func (v *n5View) readSelection(ctx context.Context,s arraySel)([]byte,error){
++ n:=arrayProd(s.count)
++ if n>arrayMaxRead/int64(v.dt.size){return nil,arrayErr("N5 buffered output resource bound")}
++ out:=make([]byte,n*int64(v.dt.size));if n==0{return out,nil}
++ nd:=len(s.count);coord,k0,cnt,at:=make([]int64,nd),make([]int64,nd),make([]int64,nd),make([]int64,nd)
++ dstStride:=arrayStrides(s.count);unit:=int64(v.dt.size)
++ var visit func(int)error
++ visit=func(axis int)error{
++ if err:=ctx.Err();err!=nil{return err}
++ if axis==nd {
++  b,sh,e:=v.block(coord);if e!=nil{return e};if b==nil{return nil}
++  srcStride:=make([]int64,nd);stride:=int64(1)
++  for j,c:=range sh{srcStride[j]=stride;stride*=c}
++  return arrayEach(cnt,func(_ int64,p []int64)error{
++   var src,dst int64
++   for j,x:=range p{src+=(at[j]+x*s.step[j])*srcStride[j];dst+=(k0[j]+x)*dstStride[j]}
++   src*=unit;dst*=unit;copy(out[dst:dst+unit],b[src:src+unit]);return nil
++  })
++ }
++ c:=v.info.Chunks[axis]
++ for k:=int64(0);k<s.count[axis]; {
++  x:=s.start[axis]+k*s.step[axis]
++  coord[axis]=x/c;at[axis]=x%c;k0[axis]=k
++  cnt[axis]=min(s.count[axis]-k,1+(c-1-at[axis])/s.step[axis])
++  if e:=visit(axis+1);e!=nil{return e};k+=cnt[axis]
++ }
++ return nil
++ }
++ return out,visit(0)
++}
++func (s *Store) N5Read(ctx context.Context,tree string,gen uint64,at,region string,npy bool)([]byte,N5ReadStats,error){
++ if ctx==nil{return nil,N5ReadStats{},arrayErr("N5 read requires context")}
++ v,e:=s.n5Open(tree,gen,at);if e!=nil{return nil,N5ReadStats{},e};defer v.rd.Close()
++ sel,e:=n5Selection(region,v.info.Shape,true);if e!=nil{return nil,N5ReadStats{},e}
++ b,e:=v.readSelection(ctx,sel)
++ st:=N5ReadStats{v.info,sel.count,region,int64(len(b)),v.bytes,v.files,v.missing}
++ if e!=nil{return nil,st,e};if npy{b=append(arrayNpyHeader(v.dt,sel.count),b...)};return b,st,nil
++}
++func n5Selection(x string, shape []int64, steps bool) (arraySel, error) {
++	nd := len(shape)
++	s := arraySel{make([]int64, nd), make([]int64, nd), make([]int64, nd)}
++	parts := []string{}
++	if x = strings.TrimSpace(x); x != "" {
++		parts = strings.Split(x, ",")
++	}
++	if len(parts) > nd {
++		return s, arrayErr("region %q has %d axes, the array %d", x, len(parts), nd)
++	}
++	for i := range nd {
++		lo, hi, st := int64(0), shape[i], int64(1)
++		if i < len(parts) {
++			f := strings.Split(strings.TrimSpace(parts[i]), ":")
++			num := func(t string, def int64) (int64, error) {
++				if t = strings.TrimSpace(t); t == "" {
++					return def, nil
++				}
++				return strconv.ParseInt(t, 10, 64)
++			}
++			var err error
++			switch len(f) {
++			case 1:
++				if lo, err = num(f[0], -1); err == nil {
++					if lo == math.MaxInt64 {err = errors.New("index overflows")} else {hi = lo + 1}
++				}
++			case 2, 3:
++				lo, err = num(f[0], 0)
++				var e2, e3 error
++				hi, e2 = num(f[1], shape[i])
++				if len(f) == 3 {
++					st, e3 = num(f[2], 1)
++				}
++				err = cmp.Or(err, e2, e3)
++			default:
++				err = errors.New("too many colons")
++			}
++			if err != nil || lo < 0 || hi > shape[i] || lo > hi || st < 1 || st > 1 && !steps {
++				return s, arrayErr("region %q: axis %d of %d elements: %q", x, i, shape[i], parts[i])
++			}
++		}
++		s.start[i], s.step[i] = lo, st
++ if hi>lo {s.count[i]=1+(hi-lo-1)/st}
++	}
++	return s, nil
++}
++
++func n5BloscDecode(b []byte, want int64) ([]byte, error) {
++	bad := func(s string) ([]byte, error) { return nil, fmt.Errorf("%w: blosc: %s", errArrayDamaged, s) }
++	if len(b) < 16 || b[0] != 2 || b[1] != 1 || b[3] == 0 || b[2]&8 != 0 || b[2]&5 == 5 {
++		return bad("header")
++	}
++	flags, ts := b[2], int(b[3])
++	n, block, cbytes := int(binary.LittleEndian.Uint32(b[4:])), int(binary.LittleEndian.Uint32(b[8:])), int(binary.LittleEndian.Uint32(b[12:]))
++	if (want >= 0 && int64(n) != want) || n <= 0 || n > arrayMaxChunk || block <= 0 || block > n || cbytes != len(b) {
++		return bad("size")
++	}
++	if flags&2 != 0 {
++		if len(b) != 16+n {
++			return bad("memcpy size")
++		}
++		return bytes.Clone(b[16:]), nil
++	}
++	blocks := (n + block - 1) / block
++	if blocks > (len(b)-16)/4 {
++		return bad("block table")
++	}
++	type pos struct{ at, i int }
++	order := make([]pos, blocks)
++	for i := range order {
++		at := int(binary.LittleEndian.Uint32(b[16+4*i:]))
++		if at < 16+4*blocks || at >= len(b) {
++			return bad("block offset")
++		}
++		order[i] = pos{at, i}
++	}
++	slices.SortFunc(order, func(a, b pos) int { return a.at - b.at })
++	out := make([]byte, n)
++	for k, x := range order {
++		end := len(b)
++		if k+1 < len(order) {
++			end = order[k+1].at
++		}
++		if x.at >= end {
++			return bad("block overlap")
++		}
++		lenBlock := min(block, n-x.i*block)
++		splits := 1
++		if flags&0x10 == 0 && ts <= 16 && lenBlock/ts >= 128 && lenBlock == block {
++			splits = ts
++		}
++		if lenBlock%splits != 0 {
++			return bad("split geometry")
++		}
++		each := lenBlock / splits
++		plain := make([]byte, lenBlock)
++		at := x.at
++		for j := 0; j < splits; j++ {
++			if end-at < 4 {
++				return bad("split header")
++			}
++			size := int(binary.LittleEndian.Uint32(b[at:]))
++			at += 4
++			if size < 0 || size > end-at {
++				return bad("split size")
++			}
++			raw := b[at : at+size]
++			at += size
++			dest := plain[j*each : (j+1)*each]
++			if size == each {
++				copy(dest, raw)
++				continue
++			}
++			var v []byte
++			var err error
++			switch flags >> 5 {
++			case 0:
++				if err := arrayDecodeBloscLZ(dest, raw); err != nil { return bad(fmt.Sprintf("decode split: %v",err)) }; continue
++			case 1:
++				v, _, err = hcLz4z3Decode(raw, each, hcLz4z3Limits{MaxDecoded: each})
++			case 4:
++				v, err = arrayUnzstd(raw, int64(each))
++			default:
++				return bad("compressor")
++			}
++			if err != nil || len(v) != each {
++				return bad(fmt.Sprintf("decode split: %v", err))
++			}
++			copy(dest, v)
++		}
++		if at != end {
++			return bad("block tail")
++		}
++		dest := out[x.i*block : x.i*block+lenBlock]
++		elems := lenBlock / ts
++		switch {
++		case flags&1 != 0 && ts > 1:
++			for i := 0; i < elems; i++ {
++				for j := 0; j < ts; j++ {
++					dest[i*ts+j] = plain[j*elems+i]
++				}
++			}
++			copy(dest[elems*ts:], plain[elems*ts:])
++		case flags&4 != 0 && elems%8 == 0:
++			for j := 0; j < ts; j++ {
++				for bit := 0; bit < 8; bit++ {
++					for i := 0; i < elems/8; i++ {
++						v := plain[(j*8+bit)*(elems/8)+i]
++						for k := 0; k < 8; k++ {
++							dest[(i*8+k)*ts+j] |= (v >> k & 1) << bit
++						}
++					}
++				}
++			}
++			copy(dest[elems*ts:], plain[elems*ts:])
++		default:
++			copy(dest, plain)
++		}
++	}
++	return out, nil
++}
++
++func n5XZVLI(b []byte, at *int) (uint64, error) {
++	var n uint64
++	for i := 0; i < 9; i++ {
++		if *at >= len(b) {
++			return 0, fmt.Errorf("XZ VLI extent")
++		}
++		c := b[*at]
++		*at++
++		n |= uint64(c&127) << uint(7*i)
++		if c < 128 {
++			if i > 0 && c == 0 {
++				return 0, fmt.Errorf("XZ nonminimal VLI")
++			}
++			return n, nil
++		}
++	}
++	return 0, fmt.Errorf("XZ VLI range")
++}
++func n5XZSingle(b []byte, want int64) ([]byte, int, error) {
++	bad := func() ([]byte, int, error) { return nil, 0, fmt.Errorf("XZ checked single-stream geometry") }
++	if len(b) < 24 || len(b)%4 != 0 || !bytes.Equal(b[:6], []byte{0xfd, 0x37, 0x7a, 0x58, 0x5a, 0}) || b[6] != 0 || crc32.ChecksumIEEE(b[6:8]) != binary.LittleEndian.Uint32(b[8:12]) {
++		return bad()
++	}
++	footer := b[len(b)-12:]
++	if !bytes.Equal(footer[10:], []byte("YZ")) || !bytes.Equal(footer[8:10], b[6:8]) || crc32.ChecksumIEEE(footer[4:10]) != binary.LittleEndian.Uint32(footer[:4]) {
++		return bad()
++	}
++	var check int
++	switch b[7] {
++	case 0:
++		check = 0
++	case 1:
++		check = 4
++	case 4:
++		check = 8
++	case 10:
++		check = 32
++	default:
++		return bad()
++	}
++	isize := (uint64(binary.LittleEndian.Uint32(footer[4:])) + 1) * 4
++	if isize > uint64(len(b)-24) || isize < 8 {
++		return bad()
++	}
++	iend := len(b) - 12
++	istart := iend - int(isize)
++	idx := b[istart:iend]
++	if idx[0] != 0 || crc32.ChecksumIEEE(idx[:len(idx)-4]) != binary.LittleEndian.Uint32(idx[len(idx)-4:]) {
++		return bad()
++	}
++	at := 1
++	count, e := n5XZVLI(idx[:len(idx)-4], &at)
++	if e != nil || count > uint64(len(idx)-at)/2 {
++		return bad()
++	}
++	out := make([]byte, 0, min(int(want), 1<<20))
++	pos := 12
++	for j := uint64(0); j < count; j++ {
++		unpadded, e := n5XZVLI(idx[:len(idx)-4], &at)
++		if e != nil {
++			return bad()
++		}
++		plain, e := n5XZVLI(idx[:len(idx)-4], &at)
++		if e != nil || plain > uint64(want-int64(len(out))) || unpadded > uint64(istart-pos) {
++			return bad()
++		}
++		if pos >= istart {
++			return bad()
++		}
++		hs := 4 * (int(b[pos]) + 1)
++		if hs < 8 || hs > istart-pos || uint64(hs+check) >= unpadded {
++			return bad()
++		}
++		bh := b[pos : pos+hs]
++		if crc32.ChecksumIEEE(bh[:len(bh)-4]) != binary.LittleEndian.Uint32(bh[len(bh)-4:]) || bh[1]&0x3c != 0 || bh[1]&3 > 1 {
++			return bad()
++		}
++		coded := int(unpadded) - hs - check
++		flags := bh[1]
++		bo := 2
++		limit := bh[:len(bh)-4]
++		if flags&0x40 != 0 {
++			x, e := n5XZVLI(limit, &bo)
++			if e != nil || x != uint64(coded) {
++				return bad()
++			}
++		}
++		if flags&0x80 != 0 {
++			x, e := n5XZVLI(limit, &bo)
++			if e != nil || x != plain {
++				return bad()
++			}
++		}
++		distance := 0
++		if flags&3 == 1 {
++			filter, e := n5XZVLI(limit, &bo)
++			if e != nil || filter != 3 {
++				return nil, 0, fmt.Errorf("XZ filter outside delta/LZMA2")
++			}
++			plen, e := n5XZVLI(limit, &bo)
++			if e != nil || plen != 1 || bo >= len(limit) {
++				return bad()
++			}
++			distance = int(limit[bo]) + 1
++			bo++
++		}
++		filter, e := n5XZVLI(limit, &bo)
++		if e != nil || filter != 0x21 {
++			return nil, 0, fmt.Errorf("XZ filter outside LZMA2")
++		}
++		plen, e := n5XZVLI(limit, &bo)
++		if e != nil || plen != 1 || bo >= len(limit) || limit[bo] > 28 {
++			return bad()
++		}
++		dict := limit[bo]
++		bo++
++		for _, x := range limit[bo:] {
++			if x != 0 {
++				return bad()
++			}
++		}
++		payloadEnd := pos + hs + coded
++		if coded < 1 || payloadEnd > istart || b[payloadEnd-1] != 0 {
++			return bad()
++		}
++		padded := int((unpadded + 3) &^ 3)
++		if padded > istart-pos {
++			return bad()
++		}
++		checkAt := pos + padded - check
++		for _, x := range b[payloadEnd:checkAt] {
++			if x != 0 {
++				return bad()
++			}
++		}
++		// Existing native LZMA2 section decoder consumes the stream and block
++		// headers but not the terminating LZMA2 zero/control or XZ checks.
++		input := append([]byte(nil), b[:12]...)
++		if distance == 0 {
++			input = append(input, b[pos:pos+hs]...)
++		} else {
++			synthetic := []byte{2, 0, 0x21, 1, dict, 0, 0, 0}
++			synthetic = binary.LittleEndian.AppendUint32(synthetic, crc32.ChecksumIEEE(synthetic))
++			input = append(input, synthetic...)
++		}
++		input = append(input, b[pos+hs:payloadEnd-1]...)
++		var z patchXZ
++		raw, e := z.decode(input, int64(plain))
++		if e != nil || uint64(len(raw)) != plain {
++			return nil, 0, fmt.Errorf("native XZ block LZMA2: %v", e)
++		}
++		if distance > 0 {
++			for i := distance; i < len(raw); i++ {
++				raw[i] += raw[i-distance]
++			}
++		}
++		ck := b[checkAt : pos+padded]
++		switch check {
++		case 4:
++			if crc32.ChecksumIEEE(raw) != binary.LittleEndian.Uint32(ck) {
++				return bad()
++			}
++		case 8:
++			if crc64.Checksum(raw, crc64.MakeTable(crc64.ECMA)) != binary.LittleEndian.Uint64(ck) {
++				return bad()
++			}
++		case 32:
++			h := sha256.Sum256(raw)
++			if !bytes.Equal(h[:], ck) {
++				return bad()
++			}
++		}
++		out = append(out, raw...)
++		pos += padded
++	}
++	for _, x := range idx[at : len(idx)-4] {
++		if x != 0 {
++			return bad()
++		}
++	}
++	if pos != istart || int64(len(out)) != want {
++		return bad()
++	}
++	return out, int(count), nil
++}
++
++// Locate concatenated streams from checked footer/index extents, then decode
++// in original order. Stream padding must be a multiple of four zero bytes.
++func n5XZDecode(b []byte, want int64) ([]byte, int, error) {
++	type stream struct {
++		lo, hi int
++		plain  int64
++	}
++	var parts []stream
++	end := len(b)
++	var total int64
++	for end > 0 {
++		for end >= 4 && bytes.Equal(b[end-4:end], []byte{0, 0, 0, 0}) {
++			end -= 4
++		}
++		if end == 0 {
++			break
++		}
++		if end < 24 || end%4 != 0 {
++			return nil, 0, fmt.Errorf("XZ concatenated stream extent")
++		}
++		footer := b[end-12 : end]
++		if !bytes.Equal(footer[10:], []byte("YZ")) || crc32.ChecksumIEEE(footer[4:10]) != binary.LittleEndian.Uint32(footer[:4]) {
++			return nil, 0, fmt.Errorf("XZ stream footer")
++		}
++		size := (uint64(binary.LittleEndian.Uint32(footer[4:])) + 1) * 4
++		if size > uint64(end-24) || size < 8 {
++			return nil, 0, fmt.Errorf("XZ index extent")
++		}
++		idxStart := end - 12 - int(size)
++		idx := b[idxStart : end-12]
++		if idx[0] != 0 || crc32.ChecksumIEEE(idx[:len(idx)-4]) != binary.LittleEndian.Uint32(idx[len(idx)-4:]) {
++			return nil, 0, fmt.Errorf("XZ index proof")
++		}
++		p := 1
++		count, e := n5XZVLI(idx[:len(idx)-4], &p)
++		if e != nil || count > uint64(len(idx)-p)/2 {
++			return nil, 0, fmt.Errorf("XZ index count")
++		}
++		var coded, plain uint64
++		for i := uint64(0); i < count; i++ {
++			n, e := n5XZVLI(idx[:len(idx)-4], &p)
++			if e != nil || n > uint64(idxStart) || n+3 > uint64(idxStart)+3 {
++				return nil, 0, fmt.Errorf("XZ indexed block")
++			}
++			padded := (n + 3) &^ 3
++			if padded > uint64(idxStart)-coded {
++				return nil, 0, fmt.Errorf("XZ indexed stream extent")
++			}
++			coded += padded
++			n, e = n5XZVLI(idx[:len(idx)-4], &p)
++			if e != nil || n > uint64(want-total)-plain {
++				return nil, 0, fmt.Errorf("XZ output bound")
++			}
++			plain += n
++		}
++		if coded > uint64(idxStart-12) {
++			return nil, 0, fmt.Errorf("XZ stream start")
++		}
++		lo := idxStart - int(coded) - 12
++		parts = append(parts, stream{lo, end, int64(plain)})
++		total += int64(plain)
++		end = lo
++	}
++	if len(parts) == 0 || total != want || end != 0 {
++		return nil, 0, fmt.Errorf("XZ stream total")
++	}
++	out := make([]byte, 0, min(want, 1<<20))
++	blocks := 0
++	for i := len(parts) - 1; i >= 0; i-- {
++		p := parts[i]
++		raw, n, e := n5XZSingle(b[p.lo:p.hi], p.plain)
++		if e != nil {
++			return nil, 0, e
++		}
++		out = append(out, raw...)
++		blocks += n
++	}
++	return out, blocks, nil
++}
++func n5JavaLZ4(src []byte, want int64) ([]byte, error) {
++	if want < 0 || want > arrayMaxChunk {
++		return nil, fmt.Errorf("Java LZ4 output budget")
++	}
++	out := make([]byte, 0, min(want, 1<<20))
++	for at := 0; at < len(src); {
++		if len(src)-at < 21 || string(src[at:at+8]) != "LZ4Block" {
++			return nil, fmt.Errorf("Java LZ4 header")
++		}
++		tag := src[at+8]
++		coded, plain, checksum := int64(binary.LittleEndian.Uint32(src[at+9:])), int64(binary.LittleEndian.Uint32(src[at+13:])), binary.LittleEndian.Uint32(src[at+17:])
++		at += 21
++		method := tag & 0xf0
++		if method != 0x10 && method != 0x20 {
++			return nil, fmt.Errorf("Java LZ4 method")
++		}
++		if coded == 0 && plain == 0 {
++			if method != 0x10 || checksum != 0 || at != len(src) || int64(len(out)) != want {
++				return nil, fmt.Errorf("Java LZ4 terminator")
++			}
++			return out, nil
++		}
++		if coded <= 0 || plain <= 0 || plain > int64(1)<<(10+uint(tag&15)) || plain > want-int64(len(out)) || coded > int64(len(src)-at) || method == 0x10 && coded != plain || method == 0x20 && coded >= plain {
++			return nil, fmt.Errorf("Java LZ4 block geometry")
++		}
++		p := src[at : at+int(coded)]
++		at += int(coded)
++		dec := p
++		if method == 0x20 {
++			var e error
++			dec, _, e = hcLz4z3Decode(p, int(plain), hcLz4z3Limits{MaxDecoded: int(plain)})
++			if e != nil {
++				return nil, e
++			}
++		}
++		if int64(len(dec)) != plain || hcLz4z3XXH32(dec, 0x9747b28c)&0x0fffffff != checksum {
++			return nil, fmt.Errorf("Java LZ4 actual checksum")
++		}
++		out = append(out, dec...)
++	}
++	return nil, fmt.Errorf("Java LZ4 missing terminator")
++}
++
++
+ type B2NDInfo struct {
+ 	Tree          string  `json:"tree"`
+ 	Generation    uint64  `json:"generation"`
+@@ -320089,6 +320695,8 @@
+   show TREE [PATH]                       the nodes: shapes, types, chunks, shards, codecs, what is stored and what is not understood
+   read [-box B] [-npy] [-out FILE] TREE PATH
+                                          elements of a box, C order and little endian, or as .npy; B as in 0:10,5:20:2,:,3
++  n5-show TREE PATH                      inspect an ordinary numerical N5 dataset (offline)
++  n5-read TREE PATH                      read a numerical N5 selection (offline)
+   b2nd-show TREE PATH                    inspect a regular Blosc2 B2ND file or sparse frame directory (offline)
+   b2nd-read [-box B] [-npy] [-out FILE] TREE PATH
+                                          selected numerical elements, C order, little endian (offline)
+@@ -320133,6 +320741,7 @@
+ 	writes   bool
+ }{
+ 	"import": {1, 1, true}, "show": {1, 2, false}, "read": {2, 2, false}, "write": {2, 3, true}, "define": {3, 3, true},
++	"n5-show": {2, 2, false}, "n5-read": {2, 2, false},
+ 	"b2nd-show": {2, 2, false}, "b2nd-read": {2, 2, false},
+ 	"layout": {2, 2, true}, "pyramid": {2, 2, true}, "diff": {2, 3, false}, "check": {1, 2, false}, "rm": {2, 2, true},
+ }
+@@ -320194,8 +320803,8 @@
+ 	var do call
+ 	var s *Store
+ 	cfg, isOnline := online()
+-	if isOnline && (cmd == "b2nd-show" || cmd == "b2nd-read") {
+-		arrayFail(arrayErr("B2ND commands use a local store"))
++	if isOnline && (cmd == "b2nd-show" || cmd == "b2nd-read" || cmd == "n5-show" || cmd == "n5-read") {
++		arrayFail(arrayErr("B2ND and N5 commands use a local store"))
+ 	}
+ 	if isOnline {
+ 		do = func(op string, q url.Values, body []byte) ([]byte, http.Header, error) {
+@@ -320283,7 +320892,12 @@
+ 		print(do("POST change", nil, b))
+ 	}
+ 	switch cmd {
+-	case "b2nd-show":
++	case "n5-show":
++ id,g:=tg(arg[0]);info,e:=s.N5Inspect(id,g,arg[1]);arrayFail(e);b,e:=json.MarshalIndent(info,"","  ");arrayFail(e);fmt.Println(string(b))
++ case "n5-read":
++ id,g:=tg(arg[0]);b,_,e:=s.N5Read(context.Background(),id,g,arg[1],*box,*npy);arrayFail(e)
++ if *out!=""{arrayFail(os.WriteFile(*out,b,0644));return};_,e=os.Stdout.Write(b);arrayFail(e)
++ case "b2nd-show":
+ 		id, g := tg(arg[0])
+ 		info, err := s.B2NDInspect(id, g, arg[1])
+ 		arrayFail(err)

@@ -1,0 +1,47 @@
+// Test-only N5 raw range experiment. Read the regular block header and one
+// bounding F-order source interval for each selected cell; the exact physical
+// file extent independently validates the regular raw body length.
+func rawN5Span2567(v *n5View,ctx context.Context,s arraySel)([]byte,int64,int64,error){
+ n:=arrayProd(s.count)
+ if n>arrayMaxRead/int64(v.dt.size){return nil,0,0,arrayErr("buffer")}
+ out:=make([]byte,n*int64(v.dt.size));if n==0{return out,0,0,nil}
+ nd:=len(s.count);coord,k0,cnt,at:=make([]int64,nd),make([]int64,nd),make([]int64,nd),make([]int64,nd)
+ dstStride:=arrayStrides(s.count);unit:=int64(v.dt.size)
+ var logical,calls int64
+ var visit func(int)error
+ visit=func(axis int)error{
+ if e:=ctx.Err();e!=nil{return e}
+ if axis==nd{
+  path:=v.info.Path;for i,c:=range coord{if i>0{path+="/"};path+=strconv.FormatInt(c,10)}
+  f,e:=v.rd.Open(path);if errors.Is(e,fs.ErrNotExist){return nil};if e!=nil{return e}
+  h:=4+4*nd;head:=make([]byte,h)
+  read:=func(b []byte,off int64)error{nn,e:=f.ReadAt(b,off);logical+=int64(nn);calls++;if e!=nil||nn!=len(b){return fmt.Errorf("raw range read %d/%d: %v",nn,len(b),e)};return nil}
+  if e=read(head,0);e!=nil{return e}
+  if binary.BigEndian.Uint16(head)!=0||int(binary.BigEndian.Uint16(head[2:]))!=nd{return arrayErr("N5 header")}
+  stride:=make([]int64,nd);total:=int64(1)
+  var lo,hi int64
+  for i,c:=range coord{sh:=int64(binary.BigEndian.Uint32(head[4+4*i:]));visible:=min(v.info.Chunks[i],v.info.Shape[i]-c*v.info.Chunks[i]);if sh<visible||sh>v.info.Chunks[i]{return arrayErr("N5 edge")}
+   stride[i]=total;total*=sh;lo+=at[i]*stride[i];hi+=(at[i]+(cnt[i]-1)*s.step[i])*stride[i]
+  }
+  if int64(h)+total*unit!=f.Info.Size{return arrayErr("N5 raw body extent")}
+  if lo<0||hi<lo||hi>=total{return arrayErr("N5 raw selected extent")}
+  b:=make([]byte,(hi-lo+1)*unit)
+  if e=read(b,int64(h)+lo*unit);e!=nil{return e}
+  arraySwap(b,v.dt.unit())
+  return arrayEach(cnt,func(_ int64,p []int64)error{
+   var src,dst int64
+   for j,x:=range p{src+=(at[j]+x*s.step[j])*stride[j];dst+=(k0[j]+x)*dstStride[j]}
+   src=(src-lo)*unit;dst*=unit;copy(out[dst:dst+unit],b[src:src+unit]);return nil
+  })
+ }
+ c:=v.info.Chunks[axis]
+ for k:=int64(0);k<s.count[axis];{
+  x:=s.start[axis]+k*s.step[axis]
+  coord[axis]=x/c;at[axis]=x%c;k0[axis]=k
+  cnt[axis]=min(s.count[axis]-k,1+(c-1-at[axis])/s.step[axis])
+  if e:=visit(axis+1);e!=nil{return e};k+=cnt[axis]
+ }
+ return nil
+ }
+ e:=visit(0);return out,logical,calls,e
+}
