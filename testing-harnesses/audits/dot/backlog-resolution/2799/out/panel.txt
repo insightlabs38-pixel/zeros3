@@ -1,0 +1,27 @@
+=== RUN   TestBacklogTreeRetentionFold2799
+=== RUN   TestBacklogTreeRetentionFold2799/remove1-forcefalse
+    regression_test.go:260: retention model adaptive=false remove=1 exact-shadow=16384 existing-cost-limit=176 extended=4096 cost=20946 selected=false
+    regression_test.go:261: actual tree remove=1 force=false initial={components:257 total:4215250 containsRemoved:1 data:4194304} head={components:258 total:4215323 containsRemoved:1 data:4194304} all-retained={components:259 total:4215367 containsRemoved:1 data:4194304} after local owned history retire={components:258 total:4215323 containsRemoved:1 data:4194304} elapsed=2.468195ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeRetentionFold2799/remove1-forcetrue
+    regression_test.go:260: retention model adaptive=true remove=1 exact-shadow=16384 existing-cost-limit=176 extended=4096 cost=20946 selected=false
+    regression_test.go:261: actual tree remove=1 force=true initial={components:257 total:4215250 containsRemoved:1 data:4194304} head={components:258 total:4215323 containsRemoved:1 data:4194304} all-retained={components:259 total:4215367 containsRemoved:1 data:4194304} after local owned history retire={components:258 total:4215323 containsRemoved:1 data:4194304} elapsed=2.900488ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeRetentionFold2799/remove8-forcefalse
+    regression_test.go:260: retention model adaptive=false remove=8 exact-shadow=131072 existing-cost-limit=944 extended=32768 cost=20945 selected=false
+    regression_test.go:261: actual tree remove=8 force=false initial={components:257 total:4215249 containsRemoved:8 data:4194304} head={components:258 total:4215468 containsRemoved:8 data:4194304} all-retained={components:259 total:4215510 containsRemoved:8 data:4194304} after local owned history retire={components:258 total:4215468 containsRemoved:8 data:4194304} elapsed=3.202053ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeRetentionFold2799/remove8-forcetrue
+    regression_test.go:260: retention model adaptive=true remove=8 exact-shadow=131072 existing-cost-limit=944 extended=32768 cost=20945 selected=true
+    regression_test.go:261: actual tree remove=8 force=true initial={components:257 total:4215249 containsRemoved:8 data:4194304} head={components:249 total:4083529 containsRemoved:0 data:4063232} all-retained={components:259 total:4235589 containsRemoved:8 data:4194304} after local owned history retire={components:249 total:4083529 containsRemoved:0 data:4063232} elapsed=3.621747ms initial-runs=0 head-runs=0
+=== RUN   TestBacklogTreeRetentionFold2799/remove64-forcefalse
+    regression_test.go:260: retention model adaptive=false remove=64 exact-shadow=1048576 existing-cost-limit=7106 extended=262144 cost=20946 selected=false
+    regression_test.go:261: actual tree remove=64 force=false initial={components:257 total:4215250 containsRemoved:64 data:4194304} head={components:258 total:4216652 containsRemoved:64 data:4194304} all-retained={components:259 total:4216696 containsRemoved:64 data:4194304} after local owned history retire={components:258 total:4216652 containsRemoved:64 data:4194304} elapsed=5.26364ms initial-runs=0 head-runs=1
+=== RUN   TestBacklogTreeRetentionFold2799/remove64-forcetrue
+    regression_test.go:260: retention model adaptive=true remove=64 exact-shadow=1048576 existing-cost-limit=7106 extended=262144 cost=20946 selected=true
+    regression_test.go:261: actual tree remove=64 force=true initial={components:257 total:4215250 containsRemoved:64 data:4194304} head={components:193 total:3161484 containsRemoved:0 data:3145728} all-retained={components:259 total:4231050 containsRemoved:64 data:4194304} after local owned history retire={components:193 total:3161484 containsRemoved:0 data:3145728} elapsed=19.751596ms initial-runs=0 head-runs=0
+--- PASS: TestBacklogTreeRetentionFold2799 (0.96s)
+    --- PASS: TestBacklogTreeRetentionFold2799/remove1-forcefalse (0.12s)
+    --- PASS: TestBacklogTreeRetentionFold2799/remove1-forcetrue (0.11s)
+    --- PASS: TestBacklogTreeRetentionFold2799/remove8-forcefalse (0.13s)
+    --- PASS: TestBacklogTreeRetentionFold2799/remove8-forcetrue (0.15s)
+    --- PASS: TestBacklogTreeRetentionFold2799/remove64-forcefalse (0.11s)
+    --- PASS: TestBacklogTreeRetentionFold2799/remove64-forcetrue (0.31s)
+PASS

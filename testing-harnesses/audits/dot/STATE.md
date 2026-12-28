@@ -5790,3 +5790,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:17 UTC: b3ed280e verified14 paths, count611. 2798 native normal0, exact current/retained and shadow oracle, physical-folds0 all3 repeated variants vs original1 each; genuine high debt/explicit clean normal0. 2799 separate retention-aware price reference queued behind; reclaimed443.34MB old compiler archives. No cumulative.
 
 2026-12-28 09:21 UTC: 3c891bd8 verified6 paths. 2798 native all0 accepted #612 pending separate publication verification. 2799 retention reference active,2800 distinct MA64 native cache factor reference queued. No cumulative.
+
+2026-12-28 09:25 UTC: 70971c88 verified25 paths, count612. 2799 retention price reference0 exact held-reader/control and positive8/64 deletion; 2801 independent native keep-one policy queued (shared helper overlap #612 explicitly, no combined qualification). 2800 native actual semantic0, logical framing win, measurement mislabeled apparent bytes; 2802 corrected physical st_blocks reference queued. No cumulative.
