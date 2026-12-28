@@ -1,0 +1,160 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -900,7 +900,8 @@
+ 	pqStart = iota // expect PAR1 at 0
+ 	pqOn           // walking
+ 	pqDone
+-	pqSeek // looking for a header from next on
++	pqSeek        // looking for a header from next on
++	pqTileGeneric // physical TileDB generic zlib chunks
+ )
+ 
+ // pqCut is a place where a chunk ends if it is at least least bytes long there.
+@@ -909,19 +910,20 @@
+ // pqWalk finds the format cuts of one stream. feed takes the bytes in order and finds the places, which depend on them
+ // alone; limit decides, chunk by chunk, which of them are cuts. The zero value is ready.
+ type pqWalk struct {
+-	state     int8
+-	afterMeta bool              // next follows inline metadata (or the magic): a cut whatever the segment before it
+-	declared  func(int64) int64 // instead of a walk: ingestOptions.cuts
+-	pos       int64             // bytes fed
+-	next      int64             // the next position (a header, or the end of the chain); nothing is known from there on
+-	carry     []byte            // the bytes from next on, when a header there is not all here yet
+-	tried     int               // how many of them were parsed in vain
+-	col, rows int64             // values in the pages since the last column start, and between the two starts before (0: unknown)
+-	enc       int64             // encoding of the last data page
+-	places    []pqCut           // ascending; those a chunk went past are dropped
+-	cuts      int64             // format cuts made
+-	keep      bool              // note each format cut in at
+-	at        []int64
++	state                              int8
++	afterMeta                          bool              // next follows inline metadata (or the magic): a cut whatever the segment before it
++	declared                           func(int64) int64 // instead of a walk: ingestOptions.cuts
++	pos                                int64             // bytes fed
++	next                               int64             // the next position (a header, or the end of the chain); nothing is known from there on
++	carry                              []byte            // the bytes from next on, when a header there is not all here yet
++	tried                              int               // how many of them were parsed in vain
++	col, rows                          int64             // values in the pages since the last column start, and between the two starts before (0: unknown)
++	enc                                int64             // encoding of the last data page
++	places                             []pqCut           // ascending; those a chunk went past are dropped
++	gtEnd, gtLogical, gtChunks, gtLast int64             // bounded physical generic tile walk
++	cuts                               int64             // format cuts made
++	keep                               bool              // note each format cut in at
++	at                                 []int64
+ }
+ 
+ // newPQWalk is the walk of a stream with these options.
+@@ -951,7 +953,7 @@
+ 
+ // feed walks on over the stream's next bytes. It keeps a copy of those it needs again: little more than cdcPQHeaderMax.
+ func (w *pqWalk) feed(p []byte) {
+-	if w.off() || w.state == pqOn && w.next >= w.pos+int64(len(p)) {
++	if w.off() || (w.state == pqOn || w.state == pqTileGeneric) && w.next >= w.pos+int64(len(p)) {
+ 		w.pos += int64(len(p))
+ 		return
+ 	}
+@@ -987,6 +989,21 @@
+ 				wait()
+ 				return
+ 			}
++			// Physical generic-tile hints only; content and exact object identity
++			// are unchanged if the recognition stops on an unsupported header.
++			if len(hdr) >= 4 && binary.LittleEndian.Uint32(hdr) == 22 {
++				if len(hdr) < 60 && !eof {
++					wait()
++					return
++				}
++				end, logical, chunks, ok := tileGenericPhysicalStart(hdr)
++				if !ok {
++					w.state = pqDone
++					return
++				}
++				w.state, w.next, w.gtEnd, w.gtLogical, w.gtChunks = pqTileGeneric, 60, end, logical, chunks
++				continue
++			}
+ 			if len(hdr) < 4 || string(hdr[:4]) != "PAR1" {
+ 				w.state = pqDone
+ 				return
+@@ -995,6 +1012,34 @@
+ 			// as it does wherever it stands in another file.
+ 			w.state, w.next, w.afterMeta = pqOn, 4, true
+ 			continue
++		case pqTileGeneric:
++			if len(hdr) < 30 && !eof {
++				wait()
++				return
++			}
++			extent, decoded, ok := tileGenericPhysicalChunk(hdr, w.gtEnd-w.next)
++			if !ok || w.gtChunks <= 0 || decoded > w.gtLogical || w.gtChunks == 1 && (w.next+extent != w.gtEnd || decoded != w.gtLogical) || w.gtChunks > 1 && w.next+extent >= w.gtEnd {
++				w.state = pqDone
++				return
++			}
++			// Cut at each recorded chunk header, not at both edges of a
++			// tiny framing record. Equal compressed frames retain their exact
++			// framing. The existing global cut-density budget still applies.
++			if w.gtLast == 0 {
++				w.places = append(w.places, pqCut{w.next, 1})
++				w.gtLast = w.next
++			} else if w.next-w.gtLast >= cdcFormatMinSegment {
++				w.places = append(w.places, pqCut{w.next, cdcFormatMinSegment})
++				w.gtLast = w.next
++			}
++			w.next += extent
++			w.gtLogical -= decoded
++			w.gtChunks--
++			if w.gtChunks == 0 || w.next == w.gtEnd {
++				w.state = pqDone
++				return
++			}
++			continue
+ 		case pqSeek:
+ 			i := pqHeaderLike(hdr)
+ 			if w.next += int64(i); w.next > cdcPQSeekMax {
+@@ -1054,6 +1099,38 @@
+ 	}
+ }
+ 
++// tileGenericPhysicalStart recognizes only actual modern generic unencrypted
++// single-GZIP (zlib) physical producer tiles. This is a byte-cut hint, not
++// a semantic decoder or format conformance proof. The recorded extent drives
++// stream decisions, independent of upload size hints or delivery chunking.
++func tileGenericPhysicalStart(p []byte) (end, logical, chunks int64, ok bool) {
++	if len(p) < 60 || binary.LittleEndian.Uint32(p) != 22 || binary.LittleEndian.Uint64(p[21:]) == 0 || p[29] != 0 || binary.LittleEndian.Uint32(p[30:]) != 18 {
++		return
++	}
++	if binary.LittleEndian.Uint32(p[34:]) != 65536 || binary.LittleEndian.Uint32(p[38:]) != 1 || p[42] != 1 || binary.LittleEndian.Uint32(p[43:]) != 5 || p[47] != 1 {
++		return
++	}
++	wire, n, c := binary.LittleEndian.Uint64(p[4:]), binary.LittleEndian.Uint64(p[12:]), binary.LittleEndian.Uint64(p[52:])
++	if wire < cdcMinChunkSize || wire > math.MaxInt64-52 || n == 0 || n > math.MaxInt64 || wire > n-n/8 || c < 2 || c > (wire-8)/34 {
++		return
++	}
++	return 52 + int64(wire), int64(n), int64(c), true
++}
++func tileGenericPhysicalChunk(p []byte, remaining int64) (extent, decoded int64, ok bool) {
++	if len(p) < 30 || remaining < 34 {
++		return
++	}
++	orig, wire, meta := int64(binary.LittleEndian.Uint32(p)), int64(binary.LittleEndian.Uint32(p[4:])), binary.LittleEndian.Uint32(p[8:])
++	if orig <= 0 || orig > 65536 || wire < 6 || meta != 16 || wire > remaining-28 || binary.LittleEndian.Uint32(p[12:]) != 0 || binary.LittleEndian.Uint32(p[16:]) != 1 || int64(binary.LittleEndian.Uint32(p[20:])) != orig || int64(binary.LittleEndian.Uint32(p[24:])) != wire {
++		return
++	}
++	cmf, flg := p[28], p[29]
++	if cmf&15 != 8 || cmf>>4 > 7 || (uint16(cmf)<<8|uint16(flg))%31 != 0 || flg&0x20 != 0 {
++		return
++	}
++	return 28 + wire, orig, true
++}
++
+ // pqHeaderLike returns the first offset in b at which a PageHeader of a data or
+ // dictionary page may start (its type, and the tag of the field after it), as far
+ // as b tells.
+@@ -159262,7 +159339,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "4f2886c2660d034bd7127e0a14ea7182b41bf7a2f64cbbb69d9b056d12a1dace"
+ 
+ // END rgProducerSource
+ 
