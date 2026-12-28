@@ -1,0 +1,52 @@
+=== RUN   TestBacklogNativeCOGVersionHistory3112
+    regression_test.go:163: actual ordinary declared COG versions packed=5083136/4296704 whole=5111808/4325376 unique logical=5050933/4255565 chunks=81/213
+    regression_test.go:204: paired source=0 frame=0 declared=false bytes=4096 samples=8 cpu_ns=156000 wall_ns=156336
+    regression_test.go:204: paired source=0 frame=0 declared=true bytes=4096 samples=8 cpu_ns=221000 wall_ns=220303
+    regression_test.go:204: paired source=0 frame=0 declared=true bytes=4096 samples=8 cpu_ns=155000 wall_ns=154514
+    regression_test.go:204: paired source=0 frame=0 declared=false bytes=4096 samples=8 cpu_ns=66000 wall_ns=71498
+    regression_test.go:204: paired source=0 frame=79 declared=false bytes=4096 samples=8 cpu_ns=113000 wall_ns=112780
+    regression_test.go:204: paired source=0 frame=79 declared=true bytes=4096 samples=8 cpu_ns=181000 wall_ns=180823
+    regression_test.go:204: paired source=0 frame=79 declared=true bytes=4096 samples=8 cpu_ns=136000 wall_ns=111338
+    regression_test.go:204: paired source=0 frame=79 declared=false bytes=4096 samples=8 cpu_ns=188000 wall_ns=54843
+    regression_test.go:204: paired source=0 frame=157 declared=false bytes=27 samples=8 cpu_ns=84000 wall_ns=84257
+    regression_test.go:204: paired source=0 frame=157 declared=true bytes=27 samples=8 cpu_ns=111000 wall_ns=109786
+    regression_test.go:204: paired source=0 frame=157 declared=true bytes=27 samples=8 cpu_ns=88000 wall_ns=88394
+    regression_test.go:204: paired source=0 frame=157 declared=false bytes=27 samples=8 cpu_ns=31000 wall_ns=30826
+    regression_test.go:204: paired source=0 frame=-1 declared=false bytes=3279843 samples=8 cpu_ns=38224000 wall_ns=28438303
+    regression_test.go:204: paired source=0 frame=-1 declared=true bytes=3279843 samples=8 cpu_ns=52631000 wall_ns=41259152
+    regression_test.go:204: paired source=0 frame=-1 declared=true bytes=3279843 samples=8 cpu_ns=60416000 wall_ns=49642045
+    regression_test.go:204: paired source=0 frame=-1 declared=false bytes=3279843 samples=8 cpu_ns=14865000 wall_ns=11604693
+    regression_test.go:204: paired source=1 frame=0 declared=false bytes=4096 samples=8 cpu_ns=126000 wall_ns=125951
+    regression_test.go:204: paired source=1 frame=0 declared=true bytes=4096 samples=8 cpu_ns=188000 wall_ns=187273
+    regression_test.go:204: paired source=1 frame=0 declared=true bytes=4096 samples=8 cpu_ns=56000 wall_ns=55845
+    regression_test.go:204: paired source=1 frame=0 declared=false bytes=4096 samples=8 cpu_ns=528000 wall_ns=93882
+    regression_test.go:204: paired source=1 frame=79 declared=false bytes=4096 samples=8 cpu_ns=156000 wall_ns=156196
+    regression_test.go:204: paired source=1 frame=79 declared=true bytes=4096 samples=8 cpu_ns=63000 wall_ns=62875
+    regression_test.go:204: paired source=1 frame=79 declared=true bytes=4096 samples=8 cpu_ns=171000 wall_ns=159161
+    regression_test.go:204: paired source=1 frame=79 declared=false bytes=4096 samples=8 cpu_ns=40000 wall_ns=38869
+    regression_test.go:204: paired source=1 frame=157 declared=false bytes=27 samples=8 cpu_ns=53000 wall_ns=53060
+    regression_test.go:204: paired source=1 frame=157 declared=true bytes=27 samples=8 cpu_ns=55000 wall_ns=54633
+    regression_test.go:204: paired source=1 frame=157 declared=true bytes=27 samples=8 cpu_ns=89000 wall_ns=88293
+    regression_test.go:204: paired source=1 frame=157 declared=false bytes=27 samples=8 cpu_ns=28000 wall_ns=27071
+    regression_test.go:204: paired source=1 frame=-1 declared=false bytes=3279937 samples=8 cpu_ns=19728000 wall_ns=14039611
+    regression_test.go:204: paired source=1 frame=-1 declared=true bytes=3279937 samples=8 cpu_ns=61141000 wall_ns=39562438
+    regression_test.go:204: paired source=1 frame=-1 declared=true bytes=3279937 samples=8 cpu_ns=33046000 wall_ns=25516128
+    regression_test.go:204: paired source=1 frame=-1 declared=false bytes=3279937 samples=8 cpu_ns=12445000 wall_ns=8822399
+    regression_test.go:204: paired source=2 frame=0 declared=false bytes=4096 samples=8 cpu_ns=141000 wall_ns=140792
+    regression_test.go:204: paired source=2 frame=0 declared=true bytes=4096 samples=8 cpu_ns=1231000 wall_ns=606836
+    regression_test.go:204: paired source=2 frame=0 declared=true bytes=4096 samples=8 cpu_ns=337000 wall_ns=132430
+    regression_test.go:204: paired source=2 frame=0 declared=false bytes=4096 samples=8 cpu_ns=68000 wall_ns=67753
+    regression_test.go:204: paired source=2 frame=79 declared=false bytes=4096 samples=8 cpu_ns=114000 wall_ns=35083
+    regression_test.go:204: paired source=2 frame=79 declared=true bytes=4096 samples=8 cpu_ns=125000 wall_ns=124318
+    regression_test.go:204: paired source=2 frame=79 declared=true bytes=4096 samples=8 cpu_ns=67000 wall_ns=66751
+    regression_test.go:204: paired source=2 frame=79 declared=false bytes=4096 samples=8 cpu_ns=56000 wall_ns=54933
+    regression_test.go:204: paired source=2 frame=157 declared=false bytes=27 samples=8 cpu_ns=25000 wall_ns=24016
+    regression_test.go:204: paired source=2 frame=157 declared=true bytes=27 samples=8 cpu_ns=180000 wall_ns=180753
+    regression_test.go:204: paired source=2 frame=157 declared=true bytes=27 samples=8 cpu_ns=73000 wall_ns=72529
+    regression_test.go:204: paired source=2 frame=157 declared=false bytes=27 samples=8 cpu_ns=186000 wall_ns=41613
+    regression_test.go:204: paired source=2 frame=-1 declared=false bytes=3270582 samples=8 cpu_ns=15222000 wall_ns=12322455
+    regression_test.go:204: paired source=2 frame=-1 declared=true bytes=3270582 samples=8 cpu_ns=39473000 wall_ns=31743476
+    regression_test.go:204: paired source=2 frame=-1 declared=true bytes=3270582 samples=8 cpu_ns=39807000 wall_ns=27857115
+    regression_test.go:204: paired source=2 frame=-1 declared=false bytes=3270582 samples=8 cpu_ns=14088000 wall_ns=10295043
+--- PASS: TestBacklogNativeCOGVersionHistory3112 (0.98s)
+PASS
