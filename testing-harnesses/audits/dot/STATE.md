@@ -5852,3 +5852,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 11:23 UTC: 710054b1 verified30 paths count616; 2834 wave successor verified. 2836 native generic ArrayFacts all0 finala523b2ae accepted #617 pending separate readback. 2837 initial unused import failure preserved/corrected native reference rerun. 2838 external actual complex spectra oracle0. No cumulative.
 
 2026-12-28 11:26 UTC: 0b74ec81 verified32 paths accepted617 (#617 generic scalar native facts fully verified). 2837 actual first fixture present-only mismatch preserved and corrected (125 physical/one absent), native rerun active. 2838 external complex huge oracle0 updated, 2839 complex facts same-slot #617 successor queued. No cumulative.
+
+2026-12-28 11:31 UTC: b2201425 verified16 paths count617. 2839 complex analytical successor #617 all0 final55aacb53 pending separate verification. 2837 corrected native recipe identity reference0 (125 actual present inner all match). 2840 exact single-source verified warm fact reuse reference compiling. Reclaimed297.77MB and178.11MB old compiler cache11:29/11:31. User/activity update11:27. No cumulative.

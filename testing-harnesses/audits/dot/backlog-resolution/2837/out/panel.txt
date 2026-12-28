@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeArrayRecipeFacts2837
+    regression_test.go:198: actual t5-zstd-base absent units=0
+    regression_test.go:199: actual t5-zstd-base units=126 overlapping prior=0 raw identity hits=0 native extent recipe hits=0 proven raw logical bytes=3812257 shard index bytes=0 recipe=241.031µs raw-read+SHA=8.52349ms
+    regression_test.go:198: actual t5-zstd-edit absent units=1
+    regression_test.go:199: actual t5-zstd-edit units=125 overlapping prior=125 raw identity hits=123 native extent recipe hits=123 proven raw logical bytes=3781854 shard index bytes=0 recipe=163.526µs raw-read+SHA=7.931105ms
+    regression_test.go:198: actual t5-shard-edit absent units=1
+    regression_test.go:199: actual t5-shard-edit units=125 overlapping prior=125 raw identity hits=125 native extent recipe hits=125 proven raw logical bytes=3781854 shard index bytes=2176 recipe=182.017µs raw-read+SHA=3.333172ms
+    regression_test.go:198: actual bert-gzip-big absent units=0
+    regression_test.go:199: actual bert-gzip-big units=5 overlapping prior=5 raw identity hits=0 native extent recipe hits=0 proven raw logical bytes=133286 shard index bytes=0 recipe=9.274µs raw-read+SHA=387.866µs
+    regression_test.go:198: actual bert-shard-control absent units=1
+    regression_test.go:199: actual bert-shard-control units=4 overlapping prior=4 raw identity hits=0 native extent recipe hits=0 proven raw logical bytes=102719 shard index bytes=136 recipe=5.317µs raw-read+SHA=167.144µs
+    regression_test.go:198: actual llama-raw absent units=0
+    regression_test.go:199: actual llama-raw units=125 overlapping prior=4 raw identity hits=0 native extent recipe hits=0 proven raw logical bytes=2048000 shard index bytes=0 recipe=171.511µs raw-read+SHA=6.986712ms
+--- PASS: TestBacklogNativeArrayRecipeFacts2837 (0.30s)
+PASS
