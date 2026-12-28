@@ -1,0 +1,210 @@
+set=wider
+probe=before zlib=1.3.2 MiB=96 cpuMS=167.930 wallMS=168.377
+2026/12/27 20:04:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=4 workers=3
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/27 20:04:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+block=0 position=0 arm=BR
+ticks=786 steal=160 expanded=582834392 roll=0
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=1 gcPauseUS=729
+periods=26 throttled=25 throttledUS=2161221
+case=exe/0/4/34 MBs=228.8 wallMS=2547.38 cpuUSop=150019.3 first50=9115 first95=43570 p50=305473 p95=400928 p99=409081 heapBop=2091671 allocOp=230 rssKiB=201840 packBop=6095270 preads=3.18 syscr=10567 syscw=6608 diskR=0 diskW=0 scrub=0
+block=0 position=1 arm=BV
+ticks=778 steal=159 expanded=582834392 roll=12
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=25 throttledUS=2236748
+case=exe/0/4/34 MBs=230.7 wallMS=2526.24 cpuUSop=147279.6 first50=9106 first95=57340 p50=294361 p95=397859 p99=400009 heapBop=241322 allocOp=211 rssKiB=204528 packBop=6206985 preads=3.24 syscr=11276 syscw=6596 diskR=0 diskW=0 scrub=0
+block=0 position=2 arm=BX
+ticks=735 steal=148 expanded=566165433 roll=0
+cohort=exe/0/4/34 shares=6 logical=16668959 capacities=25165824 groups=6 charged=25165824 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=24 throttled=23 throttledUS=2081970
+case=exe/0/4/34 MBs=246.7 wallMS=2362.81 cpuUSop=138989.4 first50=5894 first95=50368 p50=277188 p95=354017 p99=383396 heapBop=148755 allocOp=210 rssKiB=208240 packBop=6061406 preads=3.12 syscr=10898 syscw=6606 diskR=0 diskW=0 scrub=0
+block=0 position=3 arm=CA
+ticks=859 steal=185 expanded=580312725 roll=10
+cohort=exe/0/4/34 shares=1 logical=2521667 capacities=4194304 groups=1 charged=4194304 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=28 throttled=28 throttledUS=2474366
+case=exe/0/4/34 MBs=210.2 wallMS=2773.09 cpuUSop=157216.0 first50=17036 first95=60066 p50=308656 p95=402033 p99=433084 heapBop=172272 allocOp=211 rssKiB=210672 packBop=5968689 preads=3.12 syscr=10598 syscw=6598 diskR=0 diskW=0 scrub=0
+block=1 position=0 arm=BR
+ticks=775 steal=166 expanded=582834392 roll=0
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=93 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=25 throttledUS=2072739
+case=exe/0/4/34 MBs=232.3 wallMS=2508.51 cpuUSop=147070.4 first50=7812 first95=52571 p50=289408 p95=403065 p99=444998 heapBop=272975 allocOp=214 rssKiB=220272 packBop=5939998 preads=3.26 syscr=10909 syscw=6601 diskR=0 diskW=0 scrub=0
+block=1 position=1 arm=BV
+ticks=792 steal=173 expanded=582834392 roll=12
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=25 throttledUS=2344015
+case=exe/0/4/34 MBs=228.0 wallMS=2556.15 cpuUSop=147197.5 first50=10584 first95=48533 p50=296343 p95=382846 p99=383410 heapBop=25199 allocOp=211 rssKiB=220272 packBop=6244951 preads=3.26 syscr=10525 syscw=6602 diskR=0 diskW=0 scrub=0
+block=1 position=2 arm=CA
+ticks=772 steal=160 expanded=580312725 roll=26
+cohort=exe/0/4/34 shares=1 logical=2521667 capacities=4194304 groups=3 charged=12582912 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=87 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=24 throttledUS=2029041
+case=exe/0/4/34 MBs=233.4 wallMS=2497.49 cpuUSop=145922.4 first50=8322 first95=38085 p50=270881 p95=394833 p99=437585 heapBop=42898 allocOp=222 rssKiB=220272 packBop=6244408 preads=3.71 syscr=10699 syscw=6596 diskR=0 diskW=0 scrub=0
+block=1 position=3 arm=BX
+ticks=742 steal=152 expanded=566165433 roll=0
+cohort=exe/0/4/34 shares=6 logical=16668959 capacities=25165824 groups=6 charged=25165824 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=24 throttled=23 throttledUS=2147129
+case=exe/0/4/34 MBs=242.3 wallMS=2405.54 cpuUSop=141073.7 first50=8787 first95=48464 p50=280029 p95=363591 p99=391726 heapBop=25443 allocOp=210 rssKiB=220272 packBop=5941083 preads=3.12 syscr=10857 syscw=6604 diskR=0 diskW=0 scrub=0
+block=2 position=0 arm=BV
+ticks=786 steal=164 expanded=582834392 roll=12
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=26 throttled=24 throttledUS=2183673
+case=exe/0/4/34 MBs=229.9 wallMS=2535.31 cpuUSop=148526.3 first50=10168 first95=51886 p50=288134 p95=381526 p99=478849 heapBop=25338 allocOp=211 rssKiB=220272 packBop=6125950 preads=3.21 syscr=11304 syscw=6596 diskR=0 diskW=0 scrub=0
+block=2 position=1 arm=BX
+ticks=801 steal=187 expanded=568528803 roll=7
+cohort=exe/0/4/34 shares=5 logical=14305589 capacities=20971520 groups=12 charged=50331648 refused=1
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=90 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=26 throttled=25 throttledUS=2280246
+case=exe/0/4/34 MBs=224.8 wallMS=2592.78 cpuUSop=149300.0 first50=10833 first95=53286 p50=285043 p95=414041 p99=439597 heapBop=26406 allocOp=218 rssKiB=220400 packBop=6236958 preads=3.56 syscr=10409 syscw=6610 diskR=0 diskW=0 scrub=0
+block=2 position=2 arm=BR
+ticks=799 steal=182 expanded=582834392 roll=0
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=25 throttledUS=2213471
+case=exe/0/4/34 MBs=225.5 wallMS=2584.39 cpuUSop=152073.3 first50=12089 first95=44725 p50=287070 p95=393336 p99=398538 heapBop=24896 allocOp=210 rssKiB=220528 packBop=6303909 preads=3.29 syscr=11050 syscw=6612 diskR=0 diskW=0 scrub=0
+block=2 position=3 arm=CA
+ticks=798 steal=167 expanded=580312725 roll=22
+cohort=exe/0/4/34 shares=1 logical=2521667 capacities=4194304 groups=1 charged=4194304 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=90 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=23 throttledUS=2046236
+case=exe/0/4/34 MBs=226.3 wallMS=2575.26 cpuUSop=147587.1 first50=6862 first95=44499 p50=262105 p95=393500 p99=474000 heapBop=27182 allocOp=219 rssKiB=220528 packBop=6213728 preads=3.53 syscr=11206 syscw=6600 diskR=0 diskW=0 scrub=0
+block=3 position=0 arm=BX
+ticks=817 steal=197 expanded=568687100 roll=7
+cohort=exe/0/4/34 shares=5 logical=14147292 capacities=20971520 groups=6 charged=25165824 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=93 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=27 throttled=25 throttledUS=2374751
+case=exe/0/4/34 MBs=220.7 wallMS=2640.36 cpuUSop=154320.1 first50=11820 first95=55446 p50=295721 p95=415828 p99=521921 heapBop=25755 allocOp=214 rssKiB=220528 packBop=6146777 preads=3.35 syscr=10615 syscw=6608 diskR=0 diskW=0 scrub=0
+block=3 position=1 arm=CA
+ticks=767 steal=161 expanded=580312725 roll=10
+cohort=exe/0/4/34 shares=1 logical=2521667 capacities=4194304 groups=1 charged=4194304 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=25 throttledUS=2107278
+case=exe/0/4/34 MBs=234.1 wallMS=2489.98 cpuUSop=146598.4 first50=10172 first95=46634 p50=280812 p95=393223 p99=398133 heapBop=25385 allocOp=211 rssKiB=220656 packBop=6213728 preads=3.24 syscr=10698 syscw=6600 diskR=0 diskW=0 scrub=0
+block=3 position=2 arm=BV
+ticks=816 steal=203 expanded=582834392 roll=12
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=26 throttled=26 throttledUS=2360262
+case=exe/0/4/34 MBs=222.0 wallMS=2625.10 cpuUSop=154475.0 first50=9900 first95=36376 p50=299326 p95=414370 p99=467791 heapBop=33216 allocOp=211 rssKiB=220656 packBop=6139327 preads=3.21 syscr=10980 syscw=6600 diskR=0 diskW=0 scrub=0
+block=3 position=3 arm=BR
+ticks=916 steal=257 expanded=582834392 roll=0
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=30 throttled=29 throttledUS=2753280
+case=exe/0/4/34 MBs=196.4 wallMS=2968.30 cpuUSop=172405.5 first50=9479 first95=50644 p50=306436 p95=499756 p99=582538 heapBop=24840 allocOp=209 rssKiB=220656 packBop=6303909 preads=3.29 syscr=10997 syscw=6604 diskR=0 diskW=0 scrub=0
+block=4 position=0 arm=CA
+ticks=874 steal=241 expanded=580312725 roll=20
+cohort=exe/0/4/34 shares=1 logical=2521667 capacities=4194304 groups=3 charged=12582912 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=90 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=28 throttled=28 throttledUS=2411494
+case=exe/0/4/34 MBs=206.7 wallMS=2819.13 cpuUSop=165433.5 first50=7759 first95=52308 p50=309791 p95=455447 p99=473519 heapBop=26749 allocOp=219 rssKiB=220656 packBop=6206278 preads=3.53 syscr=11095 syscw=6597 diskR=0 diskW=0 scrub=0
+block=4 position=1 arm=BR
+ticks=783 steal=178 expanded=582834392 roll=0
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=93 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=25 throttled=25 throttledUS=2277590
+case=exe/0/4/34 MBs=228.7 wallMS=2548.56 cpuUSop=147358.5 first50=9797 first95=49312 p50=295790 p95=383657 p99=397511 heapBop=25696 allocOp=213 rssKiB=222192 packBop=6244408 preads=3.41 syscr=10503 syscw=6602 diskR=0 diskW=0 scrub=0
+block=4 position=2 arm=BX
+ticks=696 steal=126 expanded=566165433 roll=6
+cohort=exe/0/4/34 shares=6 logical=16668959 capacities=25165824 groups=6 charged=25165824 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=93 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=23 throttled=21 throttledUS=1867809
+case=exe/0/4/34 MBs=259.2 wallMS=2248.88 cpuUSop=130309.4 first50=8752 first95=52849 p50=249162 p95=323399 p99=352299 heapBop=25473 allocOp=213 rssKiB=222192 packBop=6274715 preads=3.41 syscr=10502 syscw=6603 diskR=0 diskW=0 scrub=0
+block=4 position=3 arm=BV
+ticks=696 steal=141 expanded=582834392 roll=12
+cohort=exe/0/4/34 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/34 previewB=0 striped=false
+decode=exe/0/4/34 records=6528 copies=0 avoidedB=0
+chunkHits=0 misses=96 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=22 throttled=22 throttledUS=1928099
+case=exe/0/4/34 MBs=258.9 wallMS=2251.30 cpuUSop=132968.1 first50=8811 first95=19746 p50=225932 p95=400120 p99=421028 heapBop=25163 allocOp=210 rssKiB=222192 packBop=6174945 preads=3.21 syscr=11126 syscw=6606 diskR=0 diskW=0 scrub=0
+PASS
+process utime=95.304944 stime=13.682051 maxrss=222576 minflt=52756 majflt=0 inblock=216 oublock=84648 nvcsw=79989 nivcsw=71103
+guestCPUs=3 endCPUs=3 ticks=17113 stealTicks=3816
+probe=after zlib=1.3.2 MiB=96 cpuMS=228.687 wallMS=228.713

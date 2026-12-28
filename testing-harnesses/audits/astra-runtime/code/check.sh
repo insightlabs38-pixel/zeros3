@@ -8,6 +8,10 @@ case "$2" in
  repeat) sel='^(TestAstraPackPrefix|TestAstraPrefixBudget|TestAstraSpareAdmission|TestDF134Long|TestDF134PurgePoints|TestP2_ChunkCacheBoundedAndScanResistant|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=7;;
  repeat-retired) sel='^(TestDF42ServedReadsExact|TestAstraServedOutput)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  repeat-race) sel='^(TestAstraPackPrefix|TestDF134PurgePoints|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
+ tandem) sel='^(TestAstraTandem|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_PipeliningIsAdaptiveToActiveStreams|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
+ tandem-race) sel='^(TestAstraTandem|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
+ trailing) sel='^(TestAstraTrailing|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_PipeliningIsAdaptiveToActiveStreams|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
+ trailing-race) sel='^(TestAstraTrailing|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  pages) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
  pages-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  pages-race) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;

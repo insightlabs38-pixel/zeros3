@@ -25,6 +25,8 @@ case "$1" in
  BL) patch=BL-borrow; name=borrow; stamp=bl; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BN) patch=BN-cooperate; name=cooperate; stamp=bn; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BP) patch=BP-rolling; name=rolling; stamp=bp; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ CC) patch=CC-tandem; name=tandem; stamp=cc; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BY) patch=BY-serial-pages; name=pages; stamp=by; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BZ) patch=BZ-prefix; name=repeat; stamp=bz; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CA) patch=CA-front; name=fanout; stamp=ca; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
@@ -57,7 +59,7 @@ case "$1" in
  *) exit 2 ;;
 esac
 git read-tree "$base"
-if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY ]];then
+if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY || $1 == CC || $1 == CB ]];then
  gzip -dc "$D/patches/alternatives/BV-bounded.patch.gz" > "$tmp/bv"
  grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/bv"
  git apply --cached --check "$tmp/bv"
@@ -91,7 +93,7 @@ if [[ $1 == AJc || $1 == AJd ]];then
 fi
 file=zeros3_astra_${name}_test.go
 files=(zeros3.go "$file")
-if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY ]];then files+=(zeros3_astra_rolling_test.go);fi
+if [[ $1 == BX || $1 == BX2 || $1 == CA || $1 == BY || $1 == CC || $1 == CB ]];then files+=(zeros3_astra_rolling_test.go);fi
 if [[ $1 == AD ]];then files+=(zeros3_astra_buffers_test.go);fi
 stampfile="$D/raw/$stamp-build.txt"
 if [[ -e "$D/raw/$stamp-source.txt" ]];then
