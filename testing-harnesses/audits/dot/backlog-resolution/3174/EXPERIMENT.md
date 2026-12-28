@@ -1,0 +1,1 @@
+Corrected same Arrow producer3173 classmethod typo without changing geometry inputs, disabled metadata stats, exact readback. Preserve original failed attempt. Useful native conservative fallback control; partial NaN is intentionally not an assertion of standards interoperability.

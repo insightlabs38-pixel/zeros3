@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3173/partial.py", line 14, in <module>
+    a=pa.ExtensionArray.from_storage(Geo(),pa.array(values,type=pa.binary()));w.write_table(pa.table({'geometry':a},schema=schema))
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/table.pxi", line 6234, in pyarrow.lib.table
+  File "pyarrow/table.pxi", line 1983, in pyarrow.lib._Tabular.from_pydict
+  File "pyarrow/table.pxi", line 6428, in pyarrow.lib._from_pydict
+  File "pyarrow/types.pxi", line 2907, in __iter__
+  File "pyarrow/types.pxi", line 2903, in pyarrow.lib.Schema.__getitem__
+  File "pyarrow/types.pxi", line 3210, in pyarrow.lib.Schema._field
+  File "pyarrow/public-api.pxi", line 185, in pyarrow.lib.pyarrow_wrap_field
+  File "pyarrow/types.pxi", line 2495, in pyarrow.lib.Field.init
+  File "pyarrow/public-api.pxi", line 129, in pyarrow.lib.pyarrow_wrap_data_type
+  File "/tmp/zs-resume/studies/3173/partial.py", line 6, in __arrow_ext_deserialize__
+    def __arrow_ext_deserialize__(self,st,ser):return cls()
+                                                      ^^^
+NameError: name 'cls' is not defined
