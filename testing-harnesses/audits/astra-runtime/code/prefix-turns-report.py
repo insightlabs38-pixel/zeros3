@@ -29,7 +29,8 @@ def parse(path):
             print(group,'stealPct',round(100*int(v['stealTicks'])/int(v['ticks']),2))
     assert len(rows)==24
     perms=set()
-    values={1:[],2:[]}
+    chain='joined' in rows[0]
+    values={1:[],2:[],3:[]}
     print('set block turn mode case rate cpuUSop p99 heapBop packBop reads diskR hitsBop concurrency busyPct waitMSop hashMSop throttlePct historyDone/Planned history99 tinyDone/Planned tiny99')
     fixed=group in ('burst','steady','balanced')
     if fixed:
@@ -42,7 +43,15 @@ def parse(path):
         perms.add(tuple(r['mode'] for r in block[1:]))
         modes={int(r['mode']):r for r in block[1:]}
         assert sorted(modes)==[0,1,2]
-        assert int(modes[0]['bytes'])==0 and int(modes[2]['concurrent'])<=1
+        if chain:
+            assert int(modes[1]['concurrent'])<=1
+            for r in block:
+                n=int(r['spec'].split('/')[-1])
+                j=int(r['joined'])
+                assert 0<=j<=int(r['bytes']) and (not j or r['mode']=='2')
+                print('joined',group,i,r['turn'],r['mode'],j//n,'of',int(r['bytes'])//n)
+        else:
+            assert int(modes[0]['bytes'])==0 and int(modes[2]['concurrent'])<=1
         assert len(set(r['spec'] for r in block[1:]))==1
         for r in block:
             n=int(r['case'].split('/')[-1])
@@ -60,14 +69,14 @@ def parse(path):
                   int(r['bytes'])//n,r['concurrent'],round(100*int(r['contention'])/max(1,int(r['hits'])),2),
                   *[round(int(r[k])/1e6/n,3) for k in ('queuedNS','elapsedNS')],
                   round(100*int(r['throttled'])/max(1,int(r['periods'])),2),*side('long-hist4'),*side('tiny'))
-        for k in (1,2):
+        for k,trial,ref in ((1,1,0),(2,2,1),(3,2,0)):
             names=['MBs','cpuUSop','p99','heapBop','packBop']
             if group!='foreground':names+=['long-hist4p99','tinyp99']
             if fixed:names+=['fgFinish','historyFinish','tinyFinish','fgDue95','fgDue99','wallMS']
-            values[k].append([float(modes[k][name])/max(1,float(modes[k-1][name])) for name in names])
+            values[k].append([float(modes[trial][name])/max(1,float(modes[ref][name])) for name in names])
     assert perms==set(itertools.permutations('012'))
-    for k in (1,2):
+    for k in ((1,2,3) if chain else (1,2)):
         for field,ratios in zip(names,zip(*values[k]),strict=True):
-            print(group,f'{k}/{k-1}',field,'median',round(statistics.median(ratios),3),'all',*(round(v,3) for v in ratios))
+            print(group,'2/0' if k==3 else f'{k}/{k-1}',field,'median',round(statistics.median(ratios),3),'all',*(round(v,3) for v in ratios))
 for fn in sys.argv[1:]:
     parse(Path(fn))

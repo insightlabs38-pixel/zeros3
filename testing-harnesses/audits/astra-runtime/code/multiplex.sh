@@ -28,11 +28,18 @@ case "$3" in
  early) export PREVIEW_KIB=309 ZEROS3_CHUNK_CACHE_MIB=0 CASES='exe/0/4/87 exe/309/4/88';order='CF CI CI CF';;
  *) exit 2;;
 esac
+if [[ $# == 4 ]];then
+ case "$3" in
+  ordinary|mixed|held) order="CP CF CI CI CF CP";;
+  sampled|pressure) order="CI CP CF CF CP CI";;
+  *) exit 2;;
+ esac
+fi
 i=0
 for arm in $order;do
  i=$((i+1))
  if ((i<=${SKIP_DONE:-0}));then continue;fi
- case "$arm" in CF) bin=$1;; CI) bin=$2;; esac
+ case "$arm" in CF) bin=$1;; CI) bin=$2;; CP) bin=$4;; esac
  echo "arm=$arm HOLD=${HOLD:-0} NOTRACE=${NOTRACE:-0} AUTH=${AUTH:-0} set=$3"
  [[ $("$bin" -test.list '^TestAstraLab$') == TestAstraLab ]]
  python3 "$(dirname "$0")/noise.py" "$bin" -test.run '^TestAstraLab$'

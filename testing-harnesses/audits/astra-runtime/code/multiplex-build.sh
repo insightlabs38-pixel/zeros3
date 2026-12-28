@@ -11,11 +11,25 @@ gofmt -w "$d/lab.go"
 flags=()
 src=$(realpath "$1")
 files=(zeros3.go zeros3_astra_repeat_test.go)
-stamp=ci
+case ${4:-ci} in
+ ci) stamp=ci ;;
+ cp) stamp=cp ;;
+ *) exit 2;;
+esac
 diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
 sed -i -e 's/"OutputGroups"/"SerialPeers"/g' -e 's/"OutputCharged"/"SerialCapacity"/g' -e 's/"OutputRefused"/"SerialRefused"/g' -e 's/"OutputBytes"/"SerialShared"/g' "$d/lab.go"
+if [[ $stamp == cp ]];then
+ # Expose copied SHA work through the existing optional lab counters.
+ diff -u <(tail -3 "$D/raw/ci-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
+ sed -i '/g0, b0, d0 := counter/i\        joined0:=counter("PrefixJoined")
+ /fmt.Printf("cohort=/a\        fmt.Printf("clonedB=%d\\n",counter("PrefixJoined")-joined0)
+ ' "$d/lab.go"
+ grep -q 'joined0:=' "$d/lab.go"
+ grep -q 'clonedB=' "$d/lab.go"
+ gofmt -w "$d/lab.go"
+fi
 case ${3:-} in '') ;; -race) flags+=(-race);; *) exit 2;; esac
 (cd "$src";git hash-object "${files[@]}")
 git hash-object "$d/lab.go" "$D/code/bounded.py"

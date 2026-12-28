@@ -16,7 +16,16 @@ if [[ ${3:-} == matched ]];then
  diff -u "$D/raw/cj-source.txt" <(git hash-object "$d/zeros3.go" "$d/lab.go" "$D/code/prefix-turns.py")
  python3 "$D/code/matched.py" "$d/lab.go"
  gofmt -w "$d/lab.go"
- git hash-object "$d/zeros3.go" "$d/lab.go" "$D/code/prefix-turns.py" "$D/code/matched.py"
+ if [[ -n ${4:-} ]];then
+  diff -u "$D/raw/co-source.txt" <( git hash-object "$d/zeros3.go" "$d/lab.go" "$D/code/prefix-turns.py" "$D/code/matched.py")
+  src=$(realpath "$4")
+  diff -u "$D/raw/cp-source.txt" <(cd "$src";git hash-object zeros3.go zeros3_astra_repeat_test.go)
+  python3 "$D/code/chain-turns.py" "$d" "$src"
+  gofmt -w "$d/"*.go
+   git hash-object "$d/zeros3.go" "$d/lab.go" "$D/code/prefix-turns.py" "$D/code/matched.py" "$D/code/chain-turns.py"
+ else
+   git hash-object "$d/zeros3.go" "$d/lab.go" "$D/code/prefix-turns.py" "$D/code/matched.py"
+ fi
 else
  git hash-object "$d/zeros3.go" "$d/lab.go" "$D/code/prefix-turns.py"
 fi
