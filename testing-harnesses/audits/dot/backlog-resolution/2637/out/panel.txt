@@ -1,0 +1,12 @@
+=== RUN   TestBacklogJournalPrevious2637
+=== RUN   TestBacklogJournalPrevious2637/concentrated
+    regression_test.go:305: actual native frames=2049 seq=2049 bytes=379702 blocks=2 exact structural=1535 stock=187432 transformed=195698 best=187432 chosen=0 native encode=6.183026ms transform encode=18.485131ms transformed decode=11.107162ms
+=== RUN   TestBacklogJournalPrevious2637/interleaved
+    regression_test.go:305: actual native frames=2049 seq=2049 bytes=379877 blocks=2 exact structural=1024 stock=277044 transformed=224752 best=224752 chosen=2 native encode=12.461086ms transform encode=16.530335ms transformed decode=7.652065ms
+=== RUN   TestBacklogJournalPrevious2637/sparse-overwrite
+    regression_test.go:305: actual native frames=609 seq=609 bytes=79059 blocks=1 exact structural=96 stock=49367 transformed=48939 best=48939 chosen=1 native encode=1.473986ms transform encode=2.705525ms transformed decode=1.33722ms
+--- PASS: TestBacklogJournalPrevious2637 (5.22s)
+    --- PASS: TestBacklogJournalPrevious2637/concentrated (2.29s)
+    --- PASS: TestBacklogJournalPrevious2637/interleaved (2.38s)
+    --- PASS: TestBacklogJournalPrevious2637/sparse-overwrite (0.47s)
+PASS
