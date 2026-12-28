@@ -11,6 +11,15 @@ case "$4" in
  mixed) export AUTH=1 SIDE='long-hist4 tiny' CASES='exe/0/9/66 exe/0/9/66 exe/4537/4/75 bulk/0/6/89';order='CG CD BZ BZ CD CG';;
  sampled) export NOTRACE=1 FOOTPRINT=1 SAMPLE_RSS=1 CASES='exe/0/9/62 exe/4537/4/100';order='BZ CG CD CD CG BZ';;
  pressure) export AUTH=1 ZEROS3_WINDOW_CACHE_MIB=8 SIDE='long-hist4 tiny' CASES='bulk/0/4/57 exe/0/4/46 exe/0/4/47+scrub';order='CG CD CD CG';;
+ transition)
+   # Same ordered range offsets before and after naturally admitting
+   # a prefix. The final repetition also observes any pool warmup.
+   scratch=$(mktemp -d "${TMPDIR:?}/trans.XXXXXX")
+   mkdir "$scratch/bin"
+   ln -s "$(go env GOROOT)/pkg/tool/linux_amd64/vet" "$scratch/bin/go"
+   export GOROOT=$scratch ZEROS3_WINDOW_CACHE_MIB=16 GOMAXPROCS=2
+   export CASES='exe/4673/3/77 exe/0/3/26 exe/4673/3/77 exe/4673/3/77'
+   order='CD CG BZ BZ CG CD';;
  held)
    scratch=$(mktemp -d "${TMPDIR:?}/retained.XXXXXX")
    mkdir "$scratch/bin"

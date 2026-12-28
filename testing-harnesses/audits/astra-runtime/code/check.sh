@@ -12,6 +12,8 @@ case "$2" in
  tandem-race) sel='^(TestAstraTandem|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  trailing) sel='^(TestAstraTrailing|TestAstraRollingDecode|TestAstraRollingAbort|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_PipeliningIsAdaptiveToActiveStreams|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
  trailing-race) sel='^(TestAstraTrailing|TestAstraRollingDecode|TestAstraRollingAbort|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
+ drain) sel='^(TestAstraDemandWave|TestAstraSerialPages|TestAstraPipeBudget|TestAstraRunFlight|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes)$'; n=8;;
+ drain-race) sel='^(TestAstraDemandWave|TestAstraSerialPages|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
  pages) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
  pages-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  pages-race) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
