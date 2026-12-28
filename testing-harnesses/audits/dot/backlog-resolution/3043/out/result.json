@@ -1,0 +1,108 @@
+[
+  {
+    "source": "null-empty-nonfinite",
+    "fragment": "__1000_1000_465edef581d6755e59a6eb6de7b05a1f_22",
+    "rows": [
+      {
+        "tile": 0,
+        "nulls": 512,
+        "fixed_min_raw": 0,
+        "fixed_max_raw": 0,
+        "fixed_sum": 0,
+        "valid_minmax": false,
+        "label_min": "",
+        "label_max": "",
+        "float_min": "-inf",
+        "float_max": "+inf",
+        "float_sum": "nan",
+        "float_min_bits": "000000000000f0ff",
+        "float_max_bits": "000000000000f07f",
+        "float_sum_bits": "000000000000f87f"
+      },
+      {
+        "tile": 1,
+        "nulls": 73,
+        "fixed_min_raw": 27200,
+        "fixed_max_raw": 30850,
+        "fixed_sum": 12905122,
+        "valid_minmax": true,
+        "label_min": "",
+        "label_max": "l1022",
+        "float_min": 272.0,
+        "float_max": 308.5,
+        "float_sum": "nan",
+        "float_min_bits": "0000000000007140",
+        "float_max_bits": "0000000000487340",
+        "float_sum_bits": "000000000000f87f"
+      },
+      {
+        "tile": 2,
+        "nulls": 1,
+        "fixed_min_raw": 0,
+        "fixed_max_raw": 0,
+        "fixed_sum": 0,
+        "valid_minmax": false,
+        "label_min": "l1024",
+        "label_max": "l1024",
+        "float_min": "nan",
+        "float_max": "nan",
+        "float_sum": "nan",
+        "float_min_bits": "000000000000f87f",
+        "float_max_bits": "000000000000f87f",
+        "float_sum_bits": "000000000000f87f"
+      }
+    ]
+  },
+  {
+    "source": "finite-typed",
+    "fragment": "__1000_1000_7a15d4b593c79806fd05738b54a204b4_22",
+    "fields": [
+      {
+        "field": "int32",
+        "rows": [
+          {
+            "tile": 0,
+            "min": 377655896,
+            "max": 511659121,
+            "sum": 4172078262668,
+            "exact": true
+          },
+          {
+            "tile": 1,
+            "min": 382725481,
+            "max": 506931109,
+            "sum": 1411799683044,
+            "exact": true
+          }
+        ]
+      },
+      {
+        "field": "float64",
+        "rows": [
+          {
+            "tile": 0,
+            "min": 235.0859375,
+            "max": 317.399375,
+            "producer_sum": 2585956.1567188045,
+            "fsum": 2585956.15671875,
+            "absolute_error": 5.448237061500549e-08,
+            "ulp_difference": 117,
+            "producer_bits": "9e5c0f14b2ba4341",
+            "fsum_bits": "295c0f14b2ba4341"
+          },
+          {
+            "tile": 1,
+            "min": 244.9425390625,
+            "max": 319.3111328125,
+            "producer_sum": 892446.8826562457,
+            "fsum": 892446.88265625,
+            "absolute_error": -4.307366907596588e-09,
+            "ulp_difference": -37,
+            "producer_bits": "fa84ebc33d3c2b41",
+            "fsum_bits": "1f85ebc33d3c2b41"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+Exact actual nullable/all-empty/nonfinite stats producer3042 source archive, all files independently restored by SHA. Prior actual finite typed fixture3039 is separate. Preserve raw aggregate IEEE and null placeholder geometry without inferring native query semantics.

@@ -1,0 +1,555 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e670bbbb0e27caa78a7806fc3e8d547e01df89c03b8d3448bcc083ad8f8c41d7"
++const rgProducerSource = "4accbeb66ad9f14fd6ccef4bbb29bf5e98e3f9f0c41d11d96d53daa926cbfebf"
+ 
+ // END rgProducerSource
+ 
+@@ -342781,3 +342781,543 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// TileDBSparseColumnInfo identifies a physical v22 fragment column and its
++// source generation. It does not imply a merged logical array query.
++type TileDBSparseColumnInfo struct {
++	Tree, Directory, Fragment, Schema, Field, Role string
++	Generation                                     uint64
++	Root                                           [32]byte
++	TileCount, Capacity, LastCells, FileBytes      int64
++	Timestamped, Deleted                           bool
++	Filter                                         uint8
++}
++type TileDBSparseTileInfo struct{ Cells, Offset, WireBytes, DecodedBytes int64 }
++type TileDBSparseColumnView struct {
++	mu         sync.RWMutex
++	closed     bool
++	reader     *FileTreeReader
++	file       *FileTreeFileReader
++	info       TileDBSparseColumnInfo
++	offsets    []uint64
++	decoded    []uint64
++	fixedWidth uint64
++}
++
++var tileDBSparseColumnFragmentName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_22$`)
++var tileDBSparseColumnSchemaName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})$`)
++
++func tileDBSparseColumnU64(p []byte) uint64 { return binary.LittleEndian.Uint64(p) }
++func tileDBSparseColumnFilter(p TileDBSchemaPipeline) (uint8, error) {
++	if len(p.Filters) == 0 {
++		return 0, nil
++	}
++	if len(p.Filters) != 1 {
++		return 0, fmt.Errorf("unsupported sparse filter chain")
++	}
++	f := p.Filters[0]
++	if len(f.Options) != 5 || f.Options[0] != f.Kind || (f.Kind != 2 && f.Kind != 4) {
++		return 0, fmt.Errorf("unsupported sparse filter")
++	}
++	return f.Kind, nil
++}
++
++// FileTreeOpenTileDBSparseColumn opens one physical column. Ordinary fields
++// use their schema name and role data, offsets, variable or validity; the
++// reserved roles timestamp, deletion-time and deletion-condition use field="".
++// All indexing and decode costs have explicit caller bounds. Supported initial
++// scope is the actual v22 fixed and ASCII variable domain, raw/Zstd tiles and
++// byte-validity RLE. No arbitrary predicate evaluation or interpreted history.
++func (s *Store) FileTreeOpenTileDBSparseColumn(ctx context.Context, tree string, generation uint64, directory, fragment, field, role string, maxMetadata, maxDecodedMetadata, maxIndexBytes int64) (*TileDBSparseColumnView, error) {
++	if maxMetadata < 0 || maxDecodedMetadata < 0 || maxIndexBytes < 0 {
++		return nil, fmt.Errorf("invalid sparse metadata budget")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if !tileDBSparseColumnFragmentName.MatchString(fragment) {
++		return nil, fmt.Errorf("unsupported sparse fragment identity")
++	}
++	r, e := s.FileTreeOpenReader(tree, generation)
++	if e != nil {
++		return nil, e
++	}
++	ok := false
++	defer func() {
++		if !ok {
++			r.Close()
++		}
++	}()
++	base := path.Join("/", directory)
++	frag := path.Join(base, "__fragments", fragment)
++	meta, e := r.Open(path.Join(frag, "__fragment_metadata.tdb"))
++	if e != nil {
++		return nil, e
++	}
++	size := meta.Info.Size
++	if size < 20 || maxMetadata < 8 {
++		return nil, fmt.Errorf("fragment metadata extent")
++	}
++	var tail [8]byte
++	if e = tileDBReadExact(meta, tail[:], size-8); e != nil {
++		return nil, e
++	}
++	maxMetadata -= 8
++	foot := tileDBSparseColumnU64(tail[:])
++	if foot < 14 || foot > uint64(size-8) || foot > uint64(maxMetadata) || foot > uint64(int(^uint(0)>>1)) {
++		return nil, fmt.Errorf("fragment footer extent")
++	}
++	footOff := size - 8 - int64(foot)
++	footer := make([]byte, int(foot))
++	if e = tileDBReadExact(meta, footer, footOff); e != nil {
++		return nil, e
++	}
++	maxMetadata -= int64(foot)
++	if binary.LittleEndian.Uint32(footer) != 22 {
++		return nil, fmt.Errorf("unsupported sparse footer version")
++	}
++	n := tileDBSparseColumnU64(footer[4:12])
++	if n == 0 || n > foot-14 {
++		return nil, fmt.Errorf("schema reference extent")
++	}
++	schemaName := string(footer[12 : 12+int(n)])
++	if !tileDBSparseColumnSchemaName.MatchString(schemaName) {
++		return nil, fmt.Errorf("invalid schema reference")
++	}
++	sf, e := r.Open(path.Join(base, "__schema", schemaName))
++	if e != nil {
++		return nil, e
++	}
++	if sf.Info.Size < 0 || sf.Info.Size > maxMetadata {
++		return nil, fmt.Errorf("schema wire budget")
++	}
++	maxMetadata -= sf.Info.Size
++	gv, e := tileDBIndexGeneric(sf, sf.Info.Size, maxIndexBytes)
++	if e != nil {
++		return nil, e
++	}
++	if gv.size > maxDecodedMetadata || gv.size > int64(int(^uint(0)>>1)) {
++		return nil, fmt.Errorf("schema decoded budget")
++	}
++	maxDecodedMetadata -= gv.size
++	body := make([]byte, int(gv.size))
++	num, e := gv.ReadDecodedAt(body, 0, sf.Info.Size, gv.size)
++	if e != nil || num != len(body) {
++		return nil, fmt.Errorf("schema read: %v", e)
++	}
++	schema, e := tileDBParseSchemaV22(body, gv.size, gv.size)
++	if e != nil {
++		return nil, e
++	}
++	if schema.ArrayType != 1 || len(schema.Dimensions) == 0 || schema.Capacity == 0 || schema.Capacity > math.MaxInt64 {
++		return nil, fmt.Errorf("unsupported sparse schema layout")
++	}
++	pos := 12 + int(n)
++	take := func(n int) ([]byte, error) {
++		if n < 0 || pos > len(footer)-n {
++			return nil, io.ErrUnexpectedEOF
++		}
++		p := footer[pos : pos+n]
++		pos += n
++		return p, nil
++	}
++	flags, e := take(2)
++	if e != nil || flags[0] != 0 || flags[1] != 0 {
++		return nil, fmt.Errorf("unsupported sparse nonempty domain")
++	}
++	for _, d := range schema.Dimensions {
++		if d.CellValNum == ^uint32(0) {
++			if d.Type != 11 {
++				return nil, fmt.Errorf("unsupported variable dimension domain")
++			}
++			p, e := take(16)
++			if e != nil {
++				return nil, e
++			}
++			size, split := tileDBSparseColumnU64(p), tileDBSparseColumnU64(p[8:])
++			if split > size || size > uint64(len(footer)-pos) {
++				return nil, fmt.Errorf("variable dimension extent")
++			}
++			p, e = take(int(size))
++			if e != nil || bytes.Compare(p[:split], p[split:]) > 0 {
++				return nil, fmt.Errorf("variable dimension order")
++			}
++			continue
++		}
++		width, yes := tileDBSchemaTypeWidth(d.Type)
++		if !yes || d.Type != 0 || d.CellValNum != 1 || width != 4 {
++			return nil, fmt.Errorf("unsupported fixed dimension")
++		}
++		p, e := take(int(width * 2))
++		if e != nil {
++			return nil, e
++		}
++		if len(d.Domain) != 8 {
++			return nil, fmt.Errorf("fixed dimension extent")
++		}
++		lo, hi := int32(binary.LittleEndian.Uint32(p)), int32(binary.LittleEndian.Uint32(p[4:]))
++		if lo > hi || lo < int32(binary.LittleEndian.Uint32(d.Domain)) || hi > int32(binary.LittleEndian.Uint32(d.Domain[4:])) {
++			return nil, fmt.Errorf("fixed dimension range")
++		}
++	}
++	fixed, e := take(18)
++	if e != nil {
++		return nil, e
++	}
++	tiles, last := tileDBSparseColumnU64(fixed), tileDBSparseColumnU64(fixed[8:])
++	ts, del := fixed[16], fixed[17]
++	if ts > 1 || del > 1 || tiles == 0 || tiles > math.MaxInt64 || last == 0 || last > schema.Capacity {
++		return nil, fmt.Errorf("sparse tile geometry")
++	}
++	fields := len(schema.Attributes) + len(schema.Dimensions) + 1 + int(ts) + 2*int(del)
++	if fields > len(footer)/8 {
++		return nil, io.ErrUnexpectedEOF
++	}
++	sizes, e := take(fields * 8)
++	if e != nil {
++		return nil, e
++	}
++	vars, e := take(fields * 8)
++	if e != nil {
++		return nil, e
++	}
++	valids, e := take(fields * 8)
++	if e != nil {
++		return nil, e
++	}
++	reserved := len(schema.Attributes)
++	if tileDBSparseColumnU64(sizes[reserved*8:]) != 0 || tileDBSparseColumnU64(vars[reserved*8:]) != 0 || tileDBSparseColumnU64(valids[reserved*8:]) != 0 {
++		return nil, fmt.Errorf("unsupported legacy coordinate data")
++	}
++	if _, e = take(8); e != nil {
++		return nil, e
++	}
++	var tabs [8][]byte
++	for i := range tabs {
++		tabs[i], e = take(fields * 8)
++		if e != nil {
++			return nil, e
++		}
++	}
++	if _, e = take(16); e != nil || pos != len(footer) {
++		return nil, fmt.Errorf("sparse footer extent")
++	}
++	var typ uint8
++	var cells uint32
++	var nullable bool
++	var filters TileDBSchemaPipeline
++	idx := -1
++	filename := ""
++	special := false
++	switch role {
++	case "timestamp", "deletion-time", "deletion-condition":
++		if field != "" {
++			return nil, fmt.Errorf("reserved role requires empty field")
++		}
++		special = true
++		typ = 10
++		cells = 1
++		filters = schema.Coords
++		idx = len(schema.Attributes) + len(schema.Dimensions) + 1
++		switch role {
++		case "timestamp":
++			if ts == 0 {
++				return nil, fmt.Errorf("no timestamp column")
++			}
++			filename = "t"
++		case "deletion-time":
++			if del == 0 {
++				return nil, fmt.Errorf("no deletion columns")
++			}
++			idx += int(ts)
++			filename = "dt"
++		case "deletion-condition":
++			if del == 0 {
++				return nil, fmt.Errorf("no deletion columns")
++			}
++			idx += int(ts) + 1
++			filename = "dci"
++		}
++	default:
++		for i, a := range schema.Attributes {
++			if a.Name == field {
++				idx = i
++				filename = fmt.Sprintf("a%d", i)
++				typ, cells, nullable, filters = a.Type, a.CellValNum, a.Nullable, a.Filters
++				break
++			}
++		}
++		if idx < 0 {
++			for i, d := range schema.Dimensions {
++				if d.Name == field {
++					idx = len(schema.Attributes) + 1 + i
++					filename = fmt.Sprintf("d%d", i)
++					typ, cells, filters = d.Type, d.CellValNum, d.Filters
++					if len(filters.Filters) == 0 {
++						filters = schema.Coords
++					}
++					break
++				}
++			}
++		}
++	}
++	if idx < 0 || idx >= fields || cells == 0 {
++		return nil, fmt.Errorf("unknown sparse field")
++	}
++	variable := cells == ^uint32(0)
++	width, widthOK := tileDBSchemaTypeWidth(typ)
++	var fixedWidth uint64
++	table := 0
++	fileSize := tileDBSparseColumnU64(sizes[idx*8:])
++	switch role {
++	case "data", "timestamp", "deletion-time", "deletion-condition":
++		if variable || !widthOK {
++			return nil, fmt.Errorf("unsupported fixed sparse data")
++		}
++		fixedWidth = width * uint64(cells)
++	case "offsets":
++		if !variable || special || typ != 11 {
++			return nil, fmt.Errorf("unsupported variable offsets")
++		}
++		filters = schema.Offsets
++		fixedWidth = 8
++	case "variable":
++		if !variable || special || typ != 11 {
++			return nil, fmt.Errorf("unsupported variable values")
++		}
++		table = 1
++		fileSize = tileDBSparseColumnU64(vars[idx*8:])
++		filename += "_var"
++	case "validity":
++		if !nullable || special {
++			return nil, fmt.Errorf("no validity column")
++		}
++		table = 3
++		fileSize = tileDBSparseColumnU64(valids[idx*8:])
++		filename += "_validity"
++		filters = schema.Validity
++		fixedWidth = 1
++	default:
++		return nil, fmt.Errorf("unknown sparse role")
++	}
++	filter, e := tileDBSparseColumnFilter(filters)
++	if e != nil {
++		return nil, e
++	}
++	if filter == 4 && role != "validity" {
++		return nil, fmt.Errorf("RLE limited to byte validity")
++	}
++	if fixedWidth > 0 && schema.Capacity > math.MaxInt64/fixedWidth {
++		return nil, errRepLimit
++	}
++	readTable := func(tbl int) ([]uint64, error) {
++		target := tileDBSparseColumnU64(tabs[tbl][idx*8:])
++		if target > uint64(footOff) || footOff-int64(target) < 34 || maxMetadata < 34 {
++			return nil, fmt.Errorf("metadata table location/budget")
++		}
++		var h [34]byte
++		if e := tileDBReadExact(meta, h[:], int64(target)); e != nil {
++			return nil, e
++		}
++		maxMetadata -= 34
++		p := uint64(binary.LittleEndian.Uint32(h[30:]))
++		b := tileDBSparseColumnU64(h[4:12])
++		remain := uint64(footOff - int64(target) - 34)
++		if p > remain || b > remain-p {
++			return nil, fmt.Errorf("metadata table extent")
++		}
++		extent := 34 + int64(p+b)
++		if extent > maxMetadata {
++			return nil, fmt.Errorf("metadata table wire budget")
++		}
++		maxMetadata -= extent
++		sec := io.NewSectionReader(meta, int64(target), extent)
++		v, e := tileDBIndexGeneric(sec, extent, maxIndexBytes)
++		if e != nil {
++			return nil, e
++		}
++		if v.size > maxDecodedMetadata || v.size < 8 || v.size > int64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("metadata decoded budget")
++		}
++		maxDecodedMetadata -= v.size
++		raw := make([]byte, int(v.size))
++		num, e := v.ReadDecodedAt(raw, 0, extent, v.size)
++		if e != nil || num != len(raw) {
++			return nil, fmt.Errorf("metadata table read: %v", e)
++		}
++		ct := tileDBSparseColumnU64(raw)
++		if ct != tiles || (len(raw)-8)%8 != 0 || ct != uint64((len(raw)-8)/8) || ct >= uint64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("metadata tile count mismatch")
++		}
++		out := make([]uint64, int(ct))
++		for i := range out {
++			out[i] = tileDBSparseColumnU64(raw[8+i*8:])
++		}
++		return out, nil
++	}
++	starts, e := readTable(table)
++	if e != nil {
++		return nil, e
++	}
++	if fileSize == 0 || fileSize > math.MaxInt64 {
++		return nil, fmt.Errorf("data file extent")
++	}
++	df, e := r.Open(path.Join(frag, filename+".tdb"))
++	if e != nil {
++		return nil, e
++	}
++	if uint64(df.Info.Size) != fileSize {
++		return nil, fmt.Errorf("data file size mismatch")
++	}
++	for i, start := range starts {
++		if start >= fileSize || i == 0 && start != 0 || i > 0 && start <= starts[i-1] {
++			return nil, fmt.Errorf("data offsets not strictly ordered")
++		}
++	}
++	starts = append(starts, fileSize)
++	var decoded []uint64
++	if role == "variable" {
++		decoded, e = readTable(2)
++		if e != nil {
++			return nil, e
++		}
++		for _, n := range decoded {
++			if n > math.MaxInt64 {
++				return nil, errRepLimit
++			}
++		}
++	}
++	info := TileDBSparseColumnInfo{Tree: r.root.Tree, Generation: r.root.Gen, Root: r.root.Commitment(), Directory: base, Fragment: fragment, Schema: schemaName, Field: field, Role: role, TileCount: int64(tiles), Capacity: int64(schema.Capacity), LastCells: int64(last), FileBytes: df.Info.Size, Timestamped: ts != 0, Deleted: del != 0, Filter: filter}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	ok = true
++	return &TileDBSparseColumnView{reader: r, file: df, info: info, offsets: starts, decoded: decoded, fixedWidth: fixedWidth}, nil
++}
++func (v *TileDBSparseColumnView) Info() TileDBSparseColumnInfo { return v.info }
++func (v *TileDBSparseColumnView) Tile(i int64) (TileDBSparseTileInfo, error) {
++	if i < 0 || i >= v.info.TileCount {
++		return TileDBSparseTileInfo{}, fmt.Errorf("tile index out of range")
++	}
++	cells := v.info.Capacity
++	if i+1 == v.info.TileCount {
++		cells = v.info.LastCells
++	}
++	n := uint64(cells) * v.fixedWidth
++	if v.decoded != nil {
++		n = v.decoded[i]
++	}
++	return TileDBSparseTileInfo{Cells: cells, Offset: int64(v.offsets[i]), WireBytes: int64(v.offsets[i+1] - v.offsets[i]), DecodedBytes: int64(n)}, nil
++}
++func (v *TileDBSparseColumnView) ReadTile(i, maxWire, maxDecoded int64) ([]byte, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed {
++		return nil, fmt.Errorf("closed sparse column")
++	}
++	info, e := v.Tile(i)
++	if e != nil {
++		return nil, e
++	}
++	if maxWire < 0 || maxDecoded < 0 || info.WireBytes > maxWire || info.DecodedBytes > maxDecoded || info.WireBytes > int64(int(^uint(0)>>1)) || info.DecodedBytes > int64(int(^uint(0)>>1)) {
++		return nil, fmt.Errorf("tile read budget")
++	}
++	b := make([]byte, int(info.WireBytes))
++	if e = tileDBReadExact(v.file, b, info.Offset); e != nil {
++		return nil, e
++	}
++	if len(b) < 8 {
++		return nil, io.ErrUnexpectedEOF
++	}
++	count := tileDBSparseColumnU64(b)
++	b = b[8:]
++	if count > uint64(len(b)/12) {
++		return nil, fmt.Errorf("tile chunks")
++	}
++	out := bytes.NewBuffer(make([]byte, 0, int(info.DecodedBytes)))
++	for j := uint64(0); j < count; j++ {
++		if len(b) < 12 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		n, w, m := uint64(binary.LittleEndian.Uint32(b)), uint64(binary.LittleEndian.Uint32(b[4:])), uint64(binary.LittleEndian.Uint32(b[8:]))
++		b = b[12:]
++		if m > uint64(len(b)) || w > uint64(len(b))-m || n > uint64(info.DecodedBytes-int64(out.Len())) {
++			return nil, fmt.Errorf("tile chunk extent")
++		}
++		meta, data := b[:m], b[m:m+w]
++		b = b[m+w:]
++		if v.info.Filter == 0 {
++			if m != 0 || w != n {
++				return nil, fmt.Errorf("raw tile extent")
++			}
++			out.Write(data)
++			continue
++		}
++		if m < 8 || binary.LittleEndian.Uint32(meta) != 0 {
++			return nil, fmt.Errorf("unsupported compression parts")
++		}
++		parts := uint64(binary.LittleEndian.Uint32(meta[4:]))
++		if 8+8*parts != m {
++			return nil, fmt.Errorf("compression metadata")
++		}
++		var decoded uint64
++		for k := uint64(0); k < parts; k++ {
++			a, z := uint64(binary.LittleEndian.Uint32(meta[8+8*k:])), uint64(binary.LittleEndian.Uint32(meta[12+8*k:]))
++			if z > uint64(len(data)) || a > n-decoded {
++				return nil, fmt.Errorf("compressed part extent")
++			}
++			if v.info.Filter == 4 {
++				if z%3 != 0 {
++					return nil, fmt.Errorf("validity run size")
++				}
++				var part uint64
++				for off := uint64(0); off < z; off += 3 {
++					run := uint64(binary.BigEndian.Uint16(data[off+1:]))
++					if run == 0 || data[off] > 1 || run > a-part {
++						return nil, fmt.Errorf("validity run extent")
++					}
++					out.Write(bytes.Repeat(data[off:off+1], int(run)))
++					part += run
++				}
++				if part != a {
++					return nil, fmt.Errorf("validity length")
++				}
++			} else {
++				lim := repZstdLimits()
++				lim.MaxFrameDecoded = int64(a)
++				lim.MaxTotalDecoded = int64(a)
++				var p bytes.Buffer
++				res, e := repZSParse(bytes.NewReader(data[:z]), &p, nil, repZSOptions{repZSLimits: lim})
++				if e != nil || uint64(p.Len()) != a || res.Stats.TotalBytes != int64(z) {
++					return nil, fmt.Errorf("compressed tile: %v", e)
++				}
++				out.Write(p.Bytes())
++			}
++			decoded += a
++			data = data[z:]
++		}
++		if len(data) != 0 || decoded != n {
++			return nil, fmt.Errorf("compressed chunk mismatch")
++		}
++	}
++	if len(b) != 0 || int64(out.Len()) != info.DecodedBytes {
++		return nil, fmt.Errorf("tile length mismatch")
++	}
++	if v.info.Role == "validity" {
++		for _, b := range out.Bytes() {
++			if b > 1 {
++				return nil, fmt.Errorf("validity value")
++			}
++		}
++	}
++	return out.Bytes(), nil
++}
++func (v *TileDBSparseColumnView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.reader.Close()
++}
