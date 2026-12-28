@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeTileDBSparseHistory3006
+    regression_test.go:198: case=0 ts=999 exact visible=0 retained physical versions=16325
+    regression_test.go:198: case=0 ts=1000 exact visible=6335 retained physical versions=16325
+    regression_test.go:198: case=0 ts=1500 exact visible=6335 retained physical versions=16325
+    regression_test.go:198: case=0 ts=2000 exact visible=11392 retained physical versions=16325
+    regression_test.go:198: case=0 ts=2500 exact visible=11392 retained physical versions=16325
+    regression_test.go:198: case=0 ts=3000 exact visible=15217 retained physical versions=16325
+    regression_test.go:198: case=1 ts=999 exact visible=0 retained physical versions=16425
+    regression_test.go:198: case=1 ts=1000 exact visible=6335 retained physical versions=16425
+    regression_test.go:198: case=1 ts=1500 exact visible=6335 retained physical versions=16425
+    regression_test.go:198: case=1 ts=2000 exact visible=11392 retained physical versions=16425
+    regression_test.go:198: case=1 ts=2500 exact visible=11392 retained physical versions=16425
+    regression_test.go:198: case=1 ts=3000 exact visible=15217 retained physical versions=16425
+    regression_test.go:198: case=1 ts=3500 exact visible=15217 retained physical versions=16425
+    regression_test.go:198: case=1 ts=4000 exact visible=7637 retained physical versions=16425
+    regression_test.go:198: case=1 ts=4500 exact visible=7637 retained physical versions=16425
+    regression_test.go:198: case=1 ts=5000 exact visible=7737 retained physical versions=16425
+--- PASS: TestBacklogNativeTileDBSparseHistory3006 (0.58s)
+PASS
