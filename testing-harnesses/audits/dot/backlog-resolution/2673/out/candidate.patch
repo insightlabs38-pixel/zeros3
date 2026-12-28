@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141240,13 +141240,65 @@
+ 		return p.tpos + rel, n, -1, 0, p.data[at : int64(at)+n : int64(at)+n]
+ 	}
+ 	if p.res != nil {
+-		if r := p.res[i]; r != xdNoData {
++		if r := p.residualAt(i); r != xdNoData {
+ 			data = p.data[r : int64(r)+n : int64(r)+n]
+ 		}
+ 	}
+ 	return p.tpos + rel, n, int(t&(1<<xdProgTagBits-1)) - 1, int64(t>>xdProgTagBits)<<32 | int64(at), data
+ }
+ 
++// residualAt reads either the ordinary dense per-op offset, or a shorter
++// immutable bitmap, word-prefix ranks and offsets stored in one slice.
++func (p *xdProg) residualAt(i int) uint32 {
++	if len(p.res) == len(p.rel) {
++		return p.res[i]
++	}
++	words := (len(p.rel) + 31) / 32
++	word := p.res[i/32]
++	mask := uint32(1) << uint(i%32)
++	if word&mask == 0 {
++		return xdNoData
++	}
++	j := int(p.res[words+i/32]) + bits.OnesCount32(word&(mask-1))
++	return p.res[2*words+j]
++}
++
++// compactResidual is a cache-only copy; the decoded program passed to its
++// caller and any in-flight waiters stays immutable. No extra struct fields.
++func (p *xdProg) compactResidual() *xdProg {
++	if p.res == nil || len(p.res) != len(p.rel) {
++		return p
++	}
++	n := 0
++	for _, r := range p.res {
++		if r != xdNoData {
++			n++
++		}
++	}
++	if n == 0 {
++		return p
++	}
++	words := (len(p.rel) + 31) / 32
++	size := 2*words + n
++	if size >= len(p.rel) || cap(p.res)-size < 16 {
++		return p
++	}
++	q := *p
++	q.res = make([]uint32, size)
++	at := 2 * words
++	for i, r := range p.res {
++		if r != xdNoData {
++			q.res[i/32] |= uint32(1) << uint(i%32)
++			q.res[at] = r
++			at++
++		}
++	}
++	for i := 1; i < words; i++ {
++		q.res[words+i] = q.res[words+i-1] + uint32(bits.OnesCount32(q.res[i-1]))
++	}
++	return &q
++}
++
+ // find is the operation that produces target offset off of the unit.
+ func (p *xdProg) find(off int64) int {
+ 	lo := uint32(off - p.tpos)
+@@ -141580,8 +141632,12 @@
+ // admit keeps p (a key sighted before) if it fits. Called with mu held.
+ func (c *xdProgCache) admit(k xdProgKey, p *xdProg, tag [32]byte, agen uint64) {
+ 	delete(c.ghost, k) // its FIFO slot may still name it; overwriting that slot later deletes nothing
++	if c.m[k] != nil {
++		return
++	}
++	p = p.compactResidual()
+ 	n := p.size()
+-	if n > c.budget/8 || c.m[k] != nil {
++	if n > c.budget/8 {
+ 		return
+ 	}
+ 	for c.tail != nil && c.bytes+n > c.budget {
+@@ -159239,18 +159295,18 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
++	'C': "a05527e72bb2861c44973af7ebf5a78080f2da3a07ad589a085f11ef8215f531",
+ 	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+ 	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+ 	'F': "",
+ 	'G': "",
+ 	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "dec1f65a010f104e8460a6095a19955ad78da11a3c2e4cda8685c8719a0da9f8",
++	'J': "2891b7451e92175a8156502d4f5a79eb2a9c09ae4267f8ddd227ab6788ef7013",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
++	'O': "f097ffaefdc43d86c42ebceac4286aca18fa692edfaecf3eb0f7e546e02d7923",
++	'P': "f097ffaefdc43d86c42ebceac4286aca18fa692edfaecf3eb0f7e546e02d7923",
+ 	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+ 	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
+ 	'Z': "",
+@@ -159262,7 +159318,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "2f0da898981cb75371df7dc3ba19441b04b74eebabd4a9dece0de1fe868fe818"
+ 
+ // END rgProducerSource
+ 
