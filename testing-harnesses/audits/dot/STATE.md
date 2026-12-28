@@ -5600,3 +5600,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:41 UTC: 3532ebae verified49 paths, count589. Native2655 all0 final1fe225bb #590 pending publication. Ref2656 first compile1 retained/corrected2661 queued. Native2657 building,2658,2659,2660,2661 queued. Reclaimed295.56MB old reproducible cache, lossless generated exact source copy packing23.70MB receipts. No cumulative.
 
 2026-12-28 04:45 UTC: 22961198 verified35 paths #590 count590; user/Activity last04:43. Native2657 normal0 with exact record/body and actual charge14.68→4.19MB, race active. 2658–61 and2663 queued; 2662 source reconciliation. Reclaimed177.98MB old reproducible cache with receipt. No cumulative.
+
+2026-12-28 04:47 UTC: 588efaaa verified7 paths, count590; native2657 all0 finaleb05dbaf #591 pending publication. 2658 actual floor skip125 preserved/corrected2664 queued. 2659 exact predecessor build active. Losslessly packed9 inactive historic generated ELF copies with exact byte/mode/hash receipts; regained actual workspace capacity; additional148.24MB old reproducible cache reclaimed. No cumulative.
+
+2026-12-28 04:49 UTC: first publication interrupted before ref write by preflight source changing while connector staged it. Confirmed audit/dot remains 588efaaa and no pending ref; retry stable current fixture, preserve preceding immutable source. Owner DF235 rechecked unchanged04:48.

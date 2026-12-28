@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "0c973deb6aeb025d9352911774e345eb723139d765703d83a79c2f336a0839d1"
+ 
+ // END rgProducerSource
+ 
+@@ -160410,7 +160410,53 @@
+ // dependent that must move first goes first. When nothing is ready a blocking dependent is bridged to a pin.
+ // Every record is proven against the durable store first; a node that fails keeps its current record, and
+ // anything planned on it waits for a base record that satisfies (a) or fails too.
++// retainSelectedIndexes narrows the planning-phase accelerator to the only
++// immutable bases a changed selected delta may re-encode. Every lookup can
++// still rebuild an index; no selected program or authority depends on it.
++func (g *rgGraph) retainSelectedIndexes(e *rgEval) {
++	c := g.xidx
++	if c == nil {
++		return
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if len(c.order) == 0 {
++		return
++	}
++	needed := make(map[[32]byte]bool, len(c.order))
++	for i, nd := range g.nodes {
++		if e.sel[i] == nd.curOpt || e.req[i] == 0 && !nd.live {
++			continue
++		}
++		o := e.opt(int32(i))
++		if o.kind != rgDelta {
++			continue
++		}
++		for _, b := range o.bases {
++			sha := g.nodes[b].sha
++			if c.m[sha] != nil {
++				needed[sha] = true
++			}
++		}
++		for _, b := range o.enc {
++			sha := g.nodes[b].sha
++			if c.m[sha] != nil {
++				needed[sha] = true
++			}
++		}
++	}
++	c.order = slices.DeleteFunc(c.order, func(sha [32]byte) bool {
++		if needed[sha] {
++			return false
++		}
++		c.used -= c.m[sha].cost
++		delete(c.m, sha)
++		return true
++	})
++}
++
+ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) error {
++	g.retainSelectedIndexes(e)
+ 	g.readMemo = rgReadMemo{}    // publication can materialize options the cached closures read
+ 	for v, nd := range g.nodes { // DF53: only selected options are encoded again
+ 		if v >= len(e.sel) || len(nd.opts) == 0 {
