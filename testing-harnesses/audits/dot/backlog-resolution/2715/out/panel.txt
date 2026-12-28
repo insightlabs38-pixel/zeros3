@@ -1,0 +1,19 @@
+=== RUN   TestBacklogManifestLocality2715
+    regression_test.go:131: actual reverse=false sealed start=0 page=16384 packed=500 loose=0 exact record bytes=50636 union pages=105 page runs=27 contiguous lower bound pages=4
+    regression_test.go:131: actual reverse=false sealed start=0 page=65536 packed=500 loose=0 exact record bytes=50636 union pages=37 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=false sealed start=500 page=16384 packed=500 loose=0 exact record bytes=50908 union pages=204 page runs=48 contiguous lower bound pages=4
+    regression_test.go:131: actual reverse=false sealed start=500 page=65536 packed=500 loose=0 exact record bytes=50908 union pages=69 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=false repacked start=0 page=16384 packed=500 loose=0 exact record bytes=45989 union pages=28 page runs=1 contiguous lower bound pages=3
+    regression_test.go:131: actual reverse=false repacked start=0 page=65536 packed=500 loose=0 exact record bytes=45989 union pages=8 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=false repacked start=500 page=16384 packed=500 loose=0 exact record bytes=46857 union pages=40 page runs=1 contiguous lower bound pages=3
+    regression_test.go:131: actual reverse=false repacked start=500 page=65536 packed=500 loose=0 exact record bytes=46857 union pages=10 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=true sealed start=0 page=16384 packed=500 loose=0 exact record bytes=50636 union pages=104 page runs=30 contiguous lower bound pages=4
+    regression_test.go:131: actual reverse=true sealed start=0 page=65536 packed=500 loose=0 exact record bytes=50636 union pages=38 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=true sealed start=500 page=16384 packed=500 loose=0 exact record bytes=50908 union pages=206 page runs=49 contiguous lower bound pages=4
+    regression_test.go:131: actual reverse=true sealed start=500 page=65536 packed=500 loose=0 exact record bytes=50908 union pages=69 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=true repacked start=0 page=16384 packed=500 loose=0 exact record bytes=46142 union pages=30 page runs=1 contiguous lower bound pages=3
+    regression_test.go:131: actual reverse=true repacked start=0 page=65536 packed=500 loose=0 exact record bytes=46142 union pages=8 page runs=1 contiguous lower bound pages=1
+    regression_test.go:131: actual reverse=true repacked start=500 page=16384 packed=500 loose=0 exact record bytes=46427 union pages=39 page runs=1 contiguous lower bound pages=3
+    regression_test.go:131: actual reverse=true repacked start=500 page=65536 packed=500 loose=0 exact record bytes=46427 union pages=11 page runs=1 contiguous lower bound pages=1
+--- PASS: TestBacklogManifestLocality2715 (10.21s)
+PASS

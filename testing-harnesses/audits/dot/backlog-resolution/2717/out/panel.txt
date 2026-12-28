@@ -1,0 +1,18 @@
+=== RUN   TestBacklogPresetRepeat2717
+=== RUN   TestBacklogPresetRepeat2717/Go
+    regression_test.go:117: actual family=Go published=true rows=1022 preset=0 dict=0 ref=1020 physical=488239 id=5dd8e1f721ef6ba782c14426e20d68ab471d79ad58116ef8727b2c5aa12100eb elapsed=232.639463ms
+    regression_test.go:117: actual family=Go published=false rows=1022 preset=0 dict=0 ref=1020 physical=488239 id=5dd8e1f721ef6ba782c14426e20d68ab471d79ad58116ef8727b2c5aa12100eb elapsed=231.845728ms
+    regression_test.go:139: actual family=Go same ordered stored records=true same physical identity=true
+=== RUN   TestBacklogPresetRepeat2717/Python
+    regression_test.go:117: actual family=Python published=true rows=1020 preset=0 dict=0 ref=759 physical=638901 id=98751e727a15d7aeea8a4eb2ba99b4ef0490fb6cf3da4e34ed352546f9951983 elapsed=328.116139ms
+    regression_test.go:117: actual family=Python published=false rows=1020 preset=0 dict=0 ref=759 physical=638901 id=98751e727a15d7aeea8a4eb2ba99b4ef0490fb6cf3da4e34ed352546f9951983 elapsed=282.901685ms
+    regression_test.go:139: actual family=Python same ordered stored records=true same physical identity=true
+=== RUN   TestBacklogPresetRepeat2717/engine-slices
+    regression_test.go:117: actual family=engine-slices published=true rows=1026 preset=1024 dict=2 ref=0 physical=518661 id=c48dc4168ece1dea6bbae504bd5d1c95fda8ca4e2b73ab98d4913ce32cda656a elapsed=233.813647ms
+    regression_test.go:117: actual family=engine-slices published=false rows=1026 preset=1024 dict=2 ref=0 physical=518661 id=c48dc4168ece1dea6bbae504bd5d1c95fda8ca4e2b73ab98d4913ce32cda656a elapsed=390.819187ms
+    regression_test.go:139: actual family=engine-slices same ordered stored records=true same physical identity=true
+--- PASS: TestBacklogPresetRepeat2717 (4.87s)
+    --- PASS: TestBacklogPresetRepeat2717/Go (1.70s)
+    --- PASS: TestBacklogPresetRepeat2717/Python (1.62s)
+    --- PASS: TestBacklogPresetRepeat2717/engine-slices (1.54s)
+PASS
