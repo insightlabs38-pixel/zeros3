@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeAuthorityAbsence2623
+=== RUN   TestBacklogNativeAuthorityAbsence2623/grouped=false
+    regression_test.go:80: grouped=false rep=0 arm=stock exact misses=10220 wall=41.632018ms allocations=18825264
+    regression_test.go:80: grouped=false rep=0 arm=local-hint exact misses=10220 wall=3.294215ms allocations=1138048
+    regression_test.go:80: grouped=false rep=1 arm=stock exact misses=10220 wall=35.707061ms allocations=18825264
+    regression_test.go:80: grouped=false rep=1 arm=local-hint exact misses=10220 wall=1.6886ms allocations=0
+    regression_test.go:80: grouped=false rep=2 arm=stock exact misses=10220 wall=35.457423ms allocations=18825264
+    regression_test.go:80: grouped=false rep=2 arm=local-hint exact misses=10220 wall=1.860069ms allocations=0
+    regression_test.go:80: grouped=false rep=3 arm=stock exact misses=10220 wall=38.85257ms allocations=18825280
+    regression_test.go:80: grouped=false rep=3 arm=local-hint exact misses=10220 wall=2.061674ms allocations=0
+    regression_test.go:216: actual served range exact, background bypass, bounds=2048/2048
+    regression_test.go:222: actual local owner publication/revert exact generation=1/2/3 shared bypass and deep exact
+=== RUN   TestBacklogNativeAuthorityAbsence2623/grouped=true
+    regression_test.go:80: grouped=true rep=0 arm=stock exact misses=10220 wall=30.723861ms allocations=15391360
+    regression_test.go:80: grouped=true rep=0 arm=local-hint exact misses=10220 wall=3.35762ms allocations=966352
+    regression_test.go:80: grouped=true rep=1 arm=stock exact misses=10220 wall=33.79281ms allocations=15391344
+    regression_test.go:80: grouped=true rep=1 arm=local-hint exact misses=10220 wall=1.791665ms allocations=0
+    regression_test.go:80: grouped=true rep=2 arm=stock exact misses=10220 wall=29.719299ms allocations=15391344
+    regression_test.go:80: grouped=true rep=2 arm=local-hint exact misses=10220 wall=1.777303ms allocations=0
+    regression_test.go:80: grouped=true rep=3 arm=stock exact misses=10220 wall=31.792138ms allocations=15391328
+    regression_test.go:80: grouped=true rep=3 arm=local-hint exact misses=10220 wall=1.68917ms allocations=0
+    regression_test.go:216: actual served range exact, background bypass, bounds=2048/2048
+    regression_test.go:222: actual local owner publication/revert exact generation=1/2/3 shared bypass and deep exact
+--- PASS: TestBacklogNativeAuthorityAbsence2623 (0.46s)
+    --- PASS: TestBacklogNativeAuthorityAbsence2623/grouped=false (0.24s)
+    --- PASS: TestBacklogNativeAuthorityAbsence2623/grouped=true (0.20s)
+PASS

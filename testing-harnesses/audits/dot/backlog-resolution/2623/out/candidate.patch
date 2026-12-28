@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139548,6 +139548,12 @@
+ 	vkey [2]uint64 // journal sequence and authority generation the index was built at
+ 	gen  atomic.Uint64
+ 
++	negativeMu sync.RWMutex
++	negativeGen uint64
++	negative map[[32]byte]struct{}
++	negativeOrder [][32]byte
++	negativeNext int
++
+ 	// DF82: the records whose visible state (present, absent, replaced) changed since the live graph last took
+ 	// the log (authTakeDirty). over: a change was made without naming its records, or the log overflowed.
+ 	dmu       sync.Mutex
+@@ -139627,6 +139633,57 @@
+ 	s.auth.cacheBytes += int64(len(v))
+ }
+ 
++// authServeRecord is an advisory absence cache only for a foreground reader in
++// the store that holds the existing exclusive maintenance writer lease. Other
++// processes and ordinary (nonexclusive) writers still need the original
++// freshness checks: auth.gen is local, not a cross-process publication token.
++// Verification, planning, import, GC and background readers do not use it.
++const authNegativeMax = 2048
++
++func (s *Store) authServeRecord(sha [32]byte, bg bool) (*authRecord, error) {
++	a := &s.auth
++	if bg || !s.maintOwner || s.sharedOpen || !a.mayHave.Load() || a.changing.Load() != 0 {
++		return s.authLoad(sha)
++	}
++	g := a.gen.Load()
++	a.negativeMu.RLock()
++	_, hit := a.negative[sha]
++	hit = hit && a.negativeGen == g
++	a.negativeMu.RUnlock()
++	if hit && a.gen.Load() == g && a.changing.Load() == 0 {
++		return nil, nil
++	}
++	r, e := s.authLoad(sha)
++	if r != nil || e != nil || a.gen.Load() != g || a.changing.Load() != 0 {
++		return r, e
++	}
++	a.negativeMu.Lock()
++	defer a.negativeMu.Unlock()
++	if a.gen.Load() != g || a.changing.Load() != 0 {
++		return r, e
++	}
++	if a.negativeGen != g || a.negative == nil {
++		a.negativeGen = g
++		clear(a.negative)
++		if a.negative == nil {
++			a.negative = make(map[[32]byte]struct{}, authNegativeMax)
++		}
++		a.negativeOrder = a.negativeOrder[:0]
++		a.negativeNext = 0
++	}
++	if _, ok := a.negative[sha]; !ok {
++		if len(a.negativeOrder) < authNegativeMax {
++			a.negativeOrder = append(a.negativeOrder, sha)
++		} else {
++			delete(a.negative, a.negativeOrder[a.negativeNext])
++			a.negativeOrder[a.negativeNext] = sha
++			a.negativeNext = (a.negativeNext + 1) % authNegativeMax
++		}
++		a.negative[sha] = struct{}{}
++	}
++	return r, e
++}
++
+ // authLoad returns the committed record for a content SHA-256, nil when none.
+ func (s *Store) authLoad(sha [32]byte) (*authRecord, error) {
+ 	if !s.authMay() {
+@@ -144186,7 +144243,7 @@
+ 	if err != nil {
+ 		return nil, nil
+ 	}
+-	rec, err := s.authLoad(sha)
++	rec, err := s.authServeRecord(sha, bg)
+ 	if err != nil || rec == nil {
+ 		return nil, err
+ 	}
+@@ -159262,7 +159319,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "4d1b860df14b92d269f7dc0d1a02dfc0756e4f4f1bd529d68bb41d4395c97c4c"
+ 
+ // END rgProducerSource
+ 

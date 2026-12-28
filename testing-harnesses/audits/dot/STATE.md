@@ -5566,3 +5566,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 03:32 UTC: 99dca8a2 verified12 paths ref2617 and2620 draft after transient connector error; count582. Native2618 all0 final1cf2e988 #583 pending publication. 2619 reference active; 2620/2621 queued. Cross-process generation result preserved, no broad negative cache. No cumulative.
 
 2026-12-28 03:35 UTC: 98dc4a4b verified23 paths #583, count583. Ref2620/21/22 all0; native2623 active build,2624 queued,2625 larger physical actual literal-isolation holdout queued. First2619 compile1 preserved. Removed only reproducible old Go cache archives474,679,798B. No cumulative.
+
+2026-12-28 03:39 UTC: a768a597 verified48 paths refs2620/21/22, first2619 compile failure and candidate sources2623/24/25; count583. Native2623 all0 final2785fdff #584 pending publication. 2624 active,2625/26 references queued. No cumulative.
