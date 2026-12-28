@@ -5778,3 +5778,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:03 UTC: 79e6a501 verified24 paths and count611. 2793 corrected exact native cross-type scope body reference0; current visible tree removal physically retains overlay base data, exact retained control and volume zero. 2794 running,2795 queued; no cumulative.
 
 2026-12-28 09:06 UTC: 9b2a10d8 verified9 paths, count611. 2794 mtime fixture failure preserved, corrected ref queued. 2795 active (same fixture formatting check pending); 2796 actual Go1.28rc1 telemetry reference queued. Reclaimed473.49MB compiler archive cache. No cumulative.
+
+2026-12-28 09:07 UTC: 97f22296 verified15 paths, count611. 2796 actual RC telemetry reference0, strong rare-read multiwriter signal but 1-worker/frequent read regressions, held actual native use. 2795 initial timestamp error preserved, corrected queued behind2794. No cumulative.

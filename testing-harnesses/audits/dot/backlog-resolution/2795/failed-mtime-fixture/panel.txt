@@ -1,0 +1,12 @@
+=== RUN   TestBacklogTreeRepeatedDebt2795
+=== RUN   TestBacklogTreeRepeatedDebt2795/variants1
+    regression_test.go:34: put /item-0000: time "@1800000000.0": nanoseconds have nine digits: invalid argument
+=== RUN   TestBacklogTreeRepeatedDebt2795/variants2
+    regression_test.go:34: put /item-0000: time "@1800000000.0": nanoseconds have nine digits: invalid argument
+=== RUN   TestBacklogTreeRepeatedDebt2795/variants8
+    regression_test.go:34: put /item-0000: time "@1800000000.0": nanoseconds have nine digits: invalid argument
+--- FAIL: TestBacklogTreeRepeatedDebt2795 (0.07s)
+    --- FAIL: TestBacklogTreeRepeatedDebt2795/variants1 (0.02s)
+    --- FAIL: TestBacklogTreeRepeatedDebt2795/variants2 (0.02s)
+    --- FAIL: TestBacklogTreeRepeatedDebt2795/variants8 (0.02s)
+FAIL
