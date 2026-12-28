@@ -5758,3 +5758,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:39 UTC: a5b24137 verified14 paths, count608. Owner unchanged research/next exact DF235 verified compare08:38. 2785 reference0 all82 membership exact, native full1981→163 incremental parses; no native budget claim. 2786 standalone decimal conversion qualification queued after correcting failed patch header. No cumulative.
 
 2026-12-28 08:43 UTC: b1cadc49 verified15 paths. Count608 unchanged; genuine user/activity update08:42. 2786 normal exact decimal panel0 5168 rational conversions and actual policy, producer0, race active. 2787 MA15 shared current capture reference queued independently. No cumulative. 
+
+2026-12-28 08:45 UTC: b844f9b5 verified5 paths. 2786 actual native normal/race/producer/exact replay0, accepted #609 pending GitHub separate verification. 5168 independent rational conversions and real policy exact. Added targeted original MA semantic references to existing evidence, no duplicate or new acceptance. 2787 running; no cumulative.
