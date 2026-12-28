@@ -1,0 +1,16 @@
+=== RUN   TestBacklogStreamingNamespaceCut3309
+    regression_test.go:103: actual Go source files=512 inventory digest=1b9756b1e7dc847a76e0e587c9d8977f79eb9ca872324768570d30edc65902db
+    regression_test.go:144: actual namespace old wall=879.158µs total_alloc=841016
+    regression_test.go:144: actual namespace new wall=777.885µs total_alloc=183768
+    regression_test.go:144: actual namespace new wall=1.23849ms total_alloc=183768
+    regression_test.go:144: actual namespace old wall=1.151489ms total_alloc=841000
+--- PASS: TestBacklogStreamingNamespaceCut3309 (1.52s)
+=== RUN   TestBacklogNativeAtomicRecoveryNamespace2415
+=== RUN   TestBacklogNativeAtomicRecoveryNamespace2415/2
+    stock_oracle_test.go:138: buckets=2 persisted=false captured_seq=5 later_seq=9 actual_hold=2.724µs materialization=189.055µs exact_stock_scope=true captured_pair_and_settings=true
+=== RUN   TestBacklogNativeAtomicRecoveryNamespace2415/32
+    stock_oracle_test.go:138: buckets=32 persisted=true captured_seq=80 later_seq=84 actual_hold=14.071µs materialization=2.842473ms exact_stock_scope=true captured_pair_and_settings=true
+--- PASS: TestBacklogNativeAtomicRecoveryNamespace2415 (0.27s)
+    --- PASS: TestBacklogNativeAtomicRecoveryNamespace2415/2 (0.04s)
+    --- PASS: TestBacklogNativeAtomicRecoveryNamespace2415/32 (0.21s)
+PASS
