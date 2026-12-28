@@ -1,6 +1,7 @@
 #!/bin/bash
 # Matched CA diagnostic only. One warm quartet then a Williams square.
 set -euo pipefail
+if [[ $# == 3 ]];then exec bash "$(dirname "$0")/dispatch-serial.sh" "$@";fi
 unset STRIPES PREVIEW_KIB ZEROS3_CHUNK_CACHE_MIB AUTH PRIME_LONG HOLD NOTRACE ZEROS3_G1_RETIRE_ALL VERSIONS SIDE SAMPLE_RSS FOOTPRINT ZEROS3_WINDOW_CACHE_MIB ZEROS3_PIPE_STREAMS ZEROS3_PIPE_WORKERS GOMAXPROCS PROFILE
 export PERIOD_US=40000 ZEROS3_WINDOW_CACHE_MIB=0
 case "$2" in
