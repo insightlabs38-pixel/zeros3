@@ -5572,3 +5572,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 03:41 UTC: 99ae7858 verified23 paths #584, count584. Native2624 normal0/producer0 actual mixed list prior visitor10.988→7.645MB and malloc122212→58391, structural controls exact, race build active. 2625/26/27 queued. Original DF235 pool/replica declarations and media layout evidence were cross-checked against existing accepted/held work (do not reopen). No cumulative.
 
 2026-12-28 03:43 UTC: f4d5909a verified4 paths ref2627 draft/ledger, count584. Native2624 all0 finalfcfe7ecb #585 pending publication. 2625 active compile,2626/27/28 references queued. No cumulative.
+
+2026-12-28 03:47 UTC: a88e69af verified23 paths #585, count585; user/Activity last03:44. 2625/26/27 all0 references, DF106 held broad mixed physical, journal residual exact4224 but liveness unresolved; stub compression strong disk/poor random held. 2628 long-key resource reference active,2629 actual native group manifest physical queued. No cumulative.

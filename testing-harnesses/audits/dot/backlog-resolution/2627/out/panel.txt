@@ -1,0 +1,21 @@
+=== RUN   TestBacklogCompactRemoteStubTail2627
+=== RUN   TestBacklogCompactRemoteStubTail2627/64
+    regression_test.go:316: actual raw pack size=64 records=8192 readIndex=0 rows/page=256 native allocated=434176 compact allocated=299008 directory=1584 payload=290465 build/full verify=18.659657ms arm=native random2048 wall=1.306422ms allocated=131072
+    regression_test.go:316: actual raw pack size=64 records=8192 readIndex=0 rows/page=256 native allocated=434176 compact allocated=299008 directory=1584 payload=290465 build/full verify=18.659657ms arm=compact random2048 wall=183.064583ms allocated=153824848
+    regression_test.go:316: actual raw pack size=64 records=8192 readIndex=0 rows/page=1024 native allocated=434176 compact allocated=294912 directory=432 payload=288932 build/full verify=13.336381ms arm=native random2048 wall=1.533454ms allocated=131072
+    regression_test.go:316: actual raw pack size=64 records=8192 readIndex=0 rows/page=1024 native allocated=434176 compact allocated=294912 directory=432 payload=288932 build/full verify=13.336381ms arm=compact random2048 wall=1.155989656s allocated=375741056
+=== RUN   TestBacklogCompactRemoteStubTail2627/512
+    regression_test.go:316: actual raw pack size=512 records=8192 readIndex=0 rows/page=256 native allocated=434176 compact allocated=303104 directory=1584 payload=293779 build/full verify=22.726646ms arm=native random2048 wall=1.233562ms allocated=131072
+    regression_test.go:316: actual raw pack size=512 records=8192 readIndex=0 rows/page=256 native allocated=434176 compact allocated=303104 directory=1584 payload=293779 build/full verify=22.726646ms arm=compact random2048 wall=174.57955ms allocated=153845152
+    regression_test.go:316: actual raw pack size=512 records=8192 readIndex=0 rows/page=1024 native allocated=434176 compact allocated=299008 directory=432 payload=292329 build/full verify=11.537338ms arm=native random2048 wall=1.115814ms allocated=131072
+    regression_test.go:316: actual raw pack size=512 records=8192 readIndex=0 rows/page=1024 native allocated=434176 compact allocated=299008 directory=432 payload=292329 build/full verify=11.537338ms arm=compact random2048 wall=558.073051ms allocated=375790592
+=== RUN   TestBacklogCompactRemoteStubTail2627/4096
+    regression_test.go:316: actual raw pack size=4096 records=4185 readIndex=0 rows/page=256 native allocated=225280 compact allocated=159744 directory=864 payload=150406 build/full verify=11.325803ms arm=native random2048 wall=1.12577ms allocated=131072
+    regression_test.go:316: actual raw pack size=4096 records=4185 readIndex=0 rows/page=256 native allocated=225280 compact allocated=159744 directory=864 payload=150406 build/full verify=11.325803ms arm=compact random2048 wall=168.268934ms allocated=149566968
+    regression_test.go:316: actual raw pack size=4096 records=4185 readIndex=0 rows/page=1024 native allocated=225280 compact allocated=155648 directory=288 payload=149670 build/full verify=6.599422ms arm=native random2048 wall=1.029855ms allocated=131072
+    regression_test.go:316: actual raw pack size=4096 records=4185 readIndex=0 rows/page=1024 native allocated=225280 compact allocated=155648 directory=288 payload=149670 build/full verify=6.599422ms arm=compact random2048 wall=942.965612ms allocated=326030232
+--- PASS: TestBacklogCompactRemoteStubTail2627 (3.57s)
+    --- PASS: TestBacklogCompactRemoteStubTail2627/64 (1.42s)
+    --- PASS: TestBacklogCompactRemoteStubTail2627/512 (0.84s)
+    --- PASS: TestBacklogCompactRemoteStubTail2627/4096 (1.28s)
+PASS

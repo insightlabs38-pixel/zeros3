@@ -1,0 +1,18 @@
+=== RUN   TestBacklogLiteralIsolation2625
+=== RUN   TestBacklogLiteralIsolation2625/larger-same-revisions-Git
+    regression_test.go:75: actual base=47a61ab639ed97de05cbb0e6df8f74c2e540ed192970113ba4129387953e294e target=f10186bbc270095188bcaaf6ff6c6b4ec4f66d38ec12c3ca067b90f8c8a22498 lengths=1614168/4728334
+    regression_test.go:187: case=larger-same-revisions-Git arm=stock native envelope=3056118 pieces=106 raw/coded frames=12/13 source allocation delta=3117056 exact cold ranges=12 logical piece bytes=1497870 program bytes=962639 encode=170.193307ms
+    regression_test.go:187: case=larger-same-revisions-Git arm=isolation native envelope=3046879 pieces=123 raw/coded frames=36/21 source allocation delta=3174400 exact cold ranges=12 logical piece bytes=1314044 program bytes=776341 encode=196.42172ms
+=== RUN   TestBacklogLiteralIsolation2625/compressed-pack-edit
+    regression_test.go:75: actual base=59d2b6f31091b236e42da565f213a0988a38b035bb395d4d09df2761700f8f91 target=35cca57a042bd1e70f5b51511c9f69a9ca0085596921eab123ef42a28cc981b3 lengths=4194304/4194304
+    regression_test.go:187: case=compressed-pack-edit arm=stock native envelope=786667 pieces=31 raw/coded frames=8/5 source allocation delta=815104 exact cold ranges=18 logical piece bytes=2099724 program bytes=1048681 encode=36.253821ms
+    regression_test.go:187: case=compressed-pack-edit arm=isolation native envelope=786670 pieces=31 raw/coded frames=9/5 source allocation delta=815104 exact cold ranges=18 logical piece bytes=2099778 program bytes=1048677 encode=34.743141ms
+=== RUN   TestBacklogLiteralIsolation2625/actual-pack-edit
+    regression_test.go:75: actual base=47a61ab639ed97de05cbb0e6df8f74c2e540ed192970113ba4129387953e294e target=15555236ec160f6fd3c9f0bce4b58edf9e6e59aa2fd87a371c0268b75a597fc2 lengths=1614168/1614168
+    regression_test.go:187: case=actual-pack-edit arm=stock native envelope=65704 pieces=4 raw/coded frames=4/1 source allocation delta=73728 exact cold ranges=16 logical piece bytes=1641560 program bytes=393416 encode=3.131455ms
+    regression_test.go:187: case=actual-pack-edit arm=isolation native envelope=65709 pieces=4 raw/coded frames=5/1 source allocation delta=73728 exact cold ranges=16 logical piece bytes=1379496 program bytes=131244 encode=2.863581ms
+--- PASS: TestBacklogLiteralIsolation2625 (1.75s)
+    --- PASS: TestBacklogLiteralIsolation2625/larger-same-revisions-Git (1.17s)
+    --- PASS: TestBacklogLiteralIsolation2625/compressed-pack-edit (0.40s)
+    --- PASS: TestBacklogLiteralIsolation2625/actual-pack-edit (0.16s)
+PASS
