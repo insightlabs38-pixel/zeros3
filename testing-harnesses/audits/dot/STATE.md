@@ -5804,3 +5804,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:45 UTC: 466acf93 verified37 paths; 2803/2804 exact native all0 + actual two-binary old/new/rollback compatibility0 accepted #614 pending separate readback. 2806 actual aligned HDF5 external catalog0 all20,075 exact tiles; 2807 native local pinned source materialization reference active. Reclaimed474.0MB old compiler archives09:44. No cumulative.
 
 2026-12-28 09:53 UTC: f519264f verified21 paths, accepted count614. 2807 native aligned local catalog reference0 actual7.131MB extra allocated materialization, 2808 compact descriptor actual20,075/1024 exact reference0, stride25686,012B vs767,183 JSON. 2809 actual native read-through comparison queued. No cumulative.
+
+2026-12-28 09:55 UTC: cb805ad5 verified22 paths count614. 2809 actual native read-through reference0 full exact 20,075→186 calls/-80% wall vs tree one panel, random worse, compact descriptor86KB vs materialized7.14MB allocated. 2810 actual external replacement/append stable ordinal page reuse0. 2811 native root-backed durable immutable view reference running. No cumulative. Last genuine user update09:42.

@@ -1,0 +1,13 @@
+=== RUN   TestBacklogAlignedVDSReadThrough2809
+    regression_test.go:265: actual native compact catalog ordinary object bytes=86012 unique reachable delta=86012 allocated file delta=86016 (source objects already stored, test-only binding)
+    regression_test.go:452: actual native read-through panel=random1024 arm=tree queries=1024 native-range-or-file-calls=1024 logical-input=315206 wall=9.045567ms alloc=1374664
+    regression_test.go:452: actual native read-through panel=random1024 arm=naive queries=1024 native-range-or-file-calls=1024 logical-input=315206 wall=20.365096ms alloc=8916792
+    regression_test.go:452: actual native read-through panel=random1024 arm=adjacent queries=1024 native-range-or-file-calls=997 logical-input=312732 wall=19.867896ms alloc=8633792
+    regression_test.go:452: actual native read-through panel=random1024 arm=gap4096 queries=1024 native-range-or-file-calls=862 logical-input=586511 wall=23.595529ms alloc=8985160
+    regression_test.go:452: actual native read-through panel=full arm=tree queries=20075 native-range-or-file-calls=20075 logical-input=6147315 wall=107.284018ms alloc=26861456
+    regression_test.go:452: actual native read-through panel=full arm=naive queries=20075 native-range-or-file-calls=20075 logical-input=6147315 wall=115.798219ms alloc=46414120
+    regression_test.go:452: actual native read-through panel=full arm=adjacent queries=20075 native-range-or-file-calls=186 logical-input=6147315 wall=21.402984ms alloc=15696496
+    regression_test.go:452: actual native read-through panel=full arm=gap4096 queries=20075 native-range-or-file-calls=186 logical-input=6147315 wall=19.795918ms alloc=15966568
+    regression_test.go:470: actual native aligned VDS catalog materialized 20077 exact files in generation1, 6147521 content bytes, ordered-byte SHA=dd989a45d532e4518e647752a2e2e088eb143ee170e9e81e60a0fcbf9d1041c1; store-global unique reachable delta=7121961, actual file allocated delta=7135232, batch elapsed=4.948913324s; pinned old source version and untouched new current/deep
+--- PASS: TestBacklogAlignedVDSReadThrough2809 (5.70s)
+PASS
