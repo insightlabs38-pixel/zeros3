@@ -1,0 +1,40 @@
+=== RUN   TestBacklogNativeFileTreeBGZF2890
+    regression_test.go:152: actual native immutable source=0 bytes=181 decoded=15 blocks=6 exact concurrent ranges=98
+    regression_test.go:152: actual native immutable source=1 bytes=345315 decoded=1744687 blocks=29 exact concurrent ranges=167
+    regression_test.go:152: actual native immutable source=2 bytes=181 decoded=15 blocks=6 exact concurrent ranges=98
+--- PASS: TestBacklogNativeFileTreeBGZF2890 (0.19s)
+=== RUN   TestBacklogNativeBGZFVirtual2892
+    regression_test.go:283: paired upstream native 11target.bam distinct valid offsets=2 invalid=1 decoded=4463 marker=true
+    regression_test.go:283: paired upstream native bedcov.bam distinct valid offsets=2 invalid=0 decoded=23394 marker=true
+    regression_test.go:283: paired upstream native ce5b.bam distinct valid offsets=6 invalid=0 decoded=1912 marker=true
+    regression_test.go:283: paired upstream native colons.bam distinct valid offsets=6 invalid=0 decoded=646 marker=true
+    regression_test.go:283: paired upstream native mpileup1.bam distinct valid offsets=2 invalid=0 decoded=328122 marker=true
+    regression_test.go:283: paired upstream native range.bam distinct valid offsets=5 invalid=0 decoded=33224 marker=true
+--- PASS: TestBacklogNativeBGZFVirtual2892 (0.04s)
+=== RUN   TestBacklogNativeBGZFVerifiedMemo2895
+    regression_test.go:508: actual case=repeat mode=0 rep=0 wall=212.529273ms alloc=64229552 reuse=0 decode=256 held=0
+    regression_test.go:508: actual case=repeat mode=1 rep=0 wall=14.974566ms alloc=18570336 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=repeat mode=1 rep=1 wall=13.989953ms alloc=18570336 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=repeat mode=0 rep=1 wall=214.762567ms alloc=64229712 reuse=0 decode=256 held=0
+    regression_test.go:508: actual case=repeat mode=0 rep=2 wall=950.222183ms alloc=64229440 reuse=0 decode=256 held=0
+    regression_test.go:508: actual case=repeat mode=1 rep=2 wall=52.039849ms alloc=18570352 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=repeat mode=1 rep=3 wall=32.34515ms alloc=18570336 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=repeat mode=0 rep=3 wall=289.329992ms alloc=64229504 reuse=0 decode=256 held=0
+    regression_test.go:508: actual case=grouped mode=0 rep=0 wall=114.221876ms alloc=64452800 reuse=0 decode=272 held=0
+    regression_test.go:508: actual case=grouped mode=1 rep=0 wall=43.445349ms alloc=32024144 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=grouped mode=1 rep=1 wall=33.582662ms alloc=32024160 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=grouped mode=0 rep=1 wall=105.608896ms alloc=64452832 reuse=0 decode=272 held=0
+    regression_test.go:508: actual case=grouped mode=0 rep=2 wall=105.842239ms alloc=64452848 reuse=0 decode=272 held=0
+    regression_test.go:508: actual case=grouped mode=1 rep=2 wall=51.953983ms alloc=32024128 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=grouped mode=1 rep=3 wall=52.687022ms alloc=32024144 reuse=0 decode=0 held=65536
+    regression_test.go:508: actual case=grouped mode=0 rep=3 wall=175.130549ms alloc=64452800 reuse=0 decode=272 held=0
+    regression_test.go:508: actual case=uniform mode=0 rep=0 wall=120.281486ms alloc=65958088 reuse=0 decode=267 held=0
+    regression_test.go:508: actual case=uniform mode=1 rep=0 wall=125.530723ms alloc=65958024 reuse=0 decode=0 held=0
+    regression_test.go:508: actual case=uniform mode=1 rep=1 wall=117.83436ms alloc=65958056 reuse=0 decode=0 held=0
+    regression_test.go:508: actual case=uniform mode=0 rep=1 wall=122.058418ms alloc=65958056 reuse=0 decode=267 held=0
+    regression_test.go:508: actual case=uniform mode=0 rep=2 wall=100.944178ms alloc=65958088 reuse=0 decode=267 held=0
+    regression_test.go:508: actual case=uniform mode=1 rep=2 wall=112.062285ms alloc=65958040 reuse=0 decode=0 held=0
+    regression_test.go:508: actual case=uniform mode=1 rep=3 wall=97.584351ms alloc=65958088 reuse=0 decode=0 held=0
+    regression_test.go:508: actual case=uniform mode=0 rep=3 wall=102.93862ms alloc=65958072 reuse=0 decode=267 held=0
+--- PASS: TestBacklogNativeBGZFVerifiedMemo2895 (3.46s)
+PASS

@@ -1,0 +1,35 @@
+In file included from rANS_word.h:23,
+                 from rANS_static4x16pr.c:64:
+htscodecs_endian.h:76:12: warning: "HTSCODECS_LITTLE_ENDIAN" redefined
+   76 | #   define HTSCODECS_LITTLE_ENDIAN
+      |            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from rANS_static4x16pr.c:48:
+config.h:1:9: note: this is the location of the previous definition
+    1 | #define HTSCODECS_LITTLE_ENDIAN 1
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from rANS_static16_int.h:4,
+                 from rANS_static4x16pr.c:66:
+config.h:1:9: warning: "HTSCODECS_LITTLE_ENDIAN" redefined
+    1 | #define HTSCODECS_LITTLE_ENDIAN 1
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+htscodecs_endian.h:76:12: note: this is the location of the previous definition
+   76 | #   define HTSCODECS_LITTLE_ENDIAN
+      |            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from rANS_word.h:23,
+                 from rANS_static32x16pr.c:43:
+htscodecs_endian.h:76:12: warning: "HTSCODECS_LITTLE_ENDIAN" redefined
+   76 | #   define HTSCODECS_LITTLE_ENDIAN
+      |            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from rANS_static32x16pr.c:34:
+config.h:1:9: note: this is the location of the previous definition
+    1 | #define HTSCODECS_LITTLE_ENDIAN 1
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from rANS_static16_int.h:4,
+                 from rANS_static32x16pr.c:45:
+config.h:1:9: warning: "HTSCODECS_LITTLE_ENDIAN" redefined
+    1 | #define HTSCODECS_LITTLE_ENDIAN 1
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+htscodecs_endian.h:76:12: note: this is the location of the previous definition
+   76 | #   define HTSCODECS_LITTLE_ENDIAN
+      |            ^~~~~~~~~~~~~~~~~~~~~~~
+fb73f8d40424a70dc5de759a79df9215b2fc9937cc2a836d4162212e40ea2874  ../libhtscodecs-reference.so
