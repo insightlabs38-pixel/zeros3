@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeVectorPlane3339
+    regression_test.go:115: actual fashion-u8 high=0 raw=3211264 baseline=1862075 encoded=1862069 split=1 ordinary=63 random/header logical=67667/11408
+    regression_test.go:115: actual fashion-u8 high=4 raw=3211264 baseline=1862075 encoded=1893942 split=64 ordinary=0 random/header logical=69041/11408
+    regression_test.go:115: actual HAR-f32 high=0 raw=4595712 baseline=3929876 encoded=3581230 split=32 ordinary=0 random/header logical=224931/5776
+    regression_test.go:115: actual HAR-f32 high=8 raw=4595712 baseline=3929876 encoded=3582231 split=32 ordinary=0 random/header logical=225682/5776
+    regression_test.go:115: actual HAR-f64 high=0 raw=9191424 baseline=7959332 encoded=7380510 split=32 ordinary=0 random/header logical=460307/5776
+    regression_test.go:115: actual HAR-f64 high=16 raw=9191424 baseline=7959332 encoded=7380510 split=32 ordinary=0 random/header logical=460307/5776
+--- PASS: TestBacklogNativeVectorPlane3339 (14.60s)
+PASS

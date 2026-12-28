@@ -1,0 +1,151 @@
+func (t vectorPlaneType) domain() (uint64, uint64) {
+	if t.kind == 'b' {
+		return 0, 1
+	}
+	if t.kind != 'f' {
+		if t.width == 8 {
+			return 0, ^uint64(0)
+		}
+		return 0, (uint64(1) << uint(t.width*8)) - 1
+	}
+	var hi uint64
+	switch t.width {
+	case 2:
+		hi = 0x7bff
+	case 4:
+		hi = 0x7f7fffff
+	case 8:
+		hi = 0x7fefffffffffffff
+	}
+	sign := uint64(1) << uint(t.width*8-1)
+	return t.order(hi | sign), t.order(hi)
+}
+func vectorPlaneAddDiff(a *exactDyadPQVector, t vectorPlaneType, x, y uint64) {
+	if t.kind != 'f' {
+		a.addUnsigned(t.order(x), t.order(y))
+		return
+	}
+	var f, e, b uint
+	switch t.width {
+	case 2:
+		f, e, b = 10, 5, 15
+	case 4:
+		f, e, b = 23, 8, 127
+	case 8:
+		f, e, b = 52, 11, 1023
+	}
+	u, _ := decodeDyadPQVector(x, f, e, b)
+	v, _ := decodeDyadPQVector(y, f, e, b)
+	a.addDiff(u, v)
+}
+func vectorPlaneInterval(t vectorPlaneType, code uint64, high int) (lo, hi uint64, e error) {
+	if high <= 0 || high >= t.width*8 || code >= uint64(1)<<uint(high) {
+		return 0, 0, fmt.Errorf("invalid vector plane prefix")
+	}
+	shift := uint(t.width*8 - high)
+	lo = code << shift
+	hi = lo | (uint64(1)<<shift - 1)
+	minv, maxv := t.domain()
+	lo = max(lo, minv)
+	hi = min(hi, maxv)
+	if lo > hi {
+		return 0, 0, fmt.Errorf("nonfinite vector plane interval")
+	}
+	return
+}
+func vectorPlaneLower(a *exactDyadPQVector, t vectorPlaneType, code uint64, high int, q uint64) error {
+	lo, hi, e := vectorPlaneInterval(t, code, high)
+	if e != nil {
+		return e
+	}
+	if !t.finite(q) {
+		return fmt.Errorf("nonfinite query")
+	}
+	qv := t.order(q)
+	if qv < lo {
+		vectorPlaneAddDiff(a, t, q, t.invert(lo))
+	} else if qv > hi {
+		vectorPlaneAddDiff(a, t, q, t.invert(hi))
+	}
+	return nil
+}
+// A verified source holds an immutable native root reader for its lifetime.
+// Opening reads and checks every physical frame and the trusted raw digest.
+// Search may then skip residual frames relative to that pinned verified
+// source; it does not claim that unvisited media remain physically healthy.
+type VerifiedVectorPlaneSource struct {
+ mu sync.Mutex
+ held *rootSources
+ rd *pqFileRefRead
+ a *VectorPlaneArchive
+ source ComposeResolved
+ verifyBytes int64
+ closed bool
+}
+type VectorPlaneSearchLimits struct {
+ MaxQueries,MaxK int
+ MaxQueryBytes,MaxReadBytes,MaxHighCacheBytes,MaxPlanStates int64
+}
+type VectorPlaneSearchHit struct{Row int64 `json:"row"`;Distance ParquetVectorDistance `json:"squared_distance"`}
+type VectorPlaneSearchReceipt struct {
+ Source ComposeResolved
+ RawSHA256 string
+ VerificationReadBytes,ReadBytes,HighCacheBytes,BoundEvaluations,ExactEvaluations int64
+ BlocksRead,BlocksSkipped int64
+ Results [][]VectorPlaneSearchHit
+}
+func(s *Store) OpenVerifiedVectorPlaneSource(ctx context.Context,src ComposeSource,expected [32]byte,l VectorPlaneLimits,maxVerifyRead int64)(*VerifiedVectorPlaneSource,error){
+ // Snapshot/volume/tree readers are explicitly retained. An ordinary
+ // current object has no equivalent long-lived root reader on this path.
+ if src.Tar||src.Prefix!=""||src.Bucket!=""||src.Snapshot==""&&(src.Tree==""&&src.Volume==""||src.Generation==0||src.Commitment=="")||maxVerifyRead<=0{return nil,fmt.Errorf("vector plane source requires an immutable retained root")}
+ held:=s.rootSources();ok:=false;defer func(){if !ok{held.held.close()}}()
+ in,e:=held.open(src);if e!=nil{return nil,e};if in==nil||in.open==nil{return nil,fmt.Errorf("vector plane source has no range reader")}
+ rd:=&pqFileRefRead{ctx:ctx,in:in,remaining:maxVerifyRead};a,e:=OpenVectorPlaneArchive(rd,in.size,l);if e!=nil{return nil,e};if e:=a.Verify(ctx,&expected);e!=nil{return nil,e}
+ ok=true;return &VerifiedVectorPlaneSource{held:held,rd:rd,a:a,source:held.res[src],verifyBytes:rd.read},nil
+}
+func(v *VerifiedVectorPlaneSource) Close(){v.mu.Lock();defer v.mu.Unlock();if !v.closed{v.closed=true;if v.held!=nil{v.held.held.close()};v.a=nil;v.rd=nil;v.held=nil}}
+func(a *VectorPlaneArchive) highBytes(i int)([]byte,error){
+ b:=a.blocks[i];if b.high==0{return nil,fmt.Errorf("vector plane ordinary block has no high prefix")}
+ c,e:=vectorPlaneReadAt(a.r,b.a,b.an);if e!=nil{return nil,e};if sha256.Sum256(c)!=b.frameASHA{return nil,fmt.Errorf("vector plane compressed high frame digest")}
+ n:=b.rows*a.spec.Dimension;want:=n/8*int64(b.high)+(n%8*int64(b.high)+7)/8
+ h,e:=arrayUnzstd(c,want);if e!=nil{return nil,e};if int64(len(h))!=want||sha256.Sum256(h)!=b.highSHA{return nil,fmt.Errorf("vector plane high digest")};return h,nil
+}
+func(a *VectorPlaneArchive) blockWithHigh(i int,h []byte)([]byte,error){
+ b:=a.blocks[i];if b.high==0||h==nil{return a.readBlock(i)}
+ n:=b.rows*a.spec.Dimension;pl:=func(k int)int64{return n/8*int64(k)+(n%8*int64(k)+7)/8}
+ if int64(len(h))!=pl(b.high)||sha256.Sum256(h)!=b.highSHA{return nil,fmt.Errorf("vector plane cached high digest")}
+ c,e:=vectorPlaneReadAt(a.r,b.b,b.bn);if e!=nil{return nil,e};if sha256.Sum256(c)!=b.frameBSHA{return nil,fmt.Errorf("vector plane compressed residual digest")}
+ l,e:=arrayUnzstd(c,pl(a.t.width*8-b.high));if e!=nil{return nil,e};if int64(len(l))!=pl(a.t.width*8-b.high){return nil,fmt.Errorf("vector plane residual size")}
+ raw,e:=vectorPlaneMerge(h,l,int(n),a.t,b.high);if e!=nil{return nil,e};if sha256.Sum256(raw)!=b.rawSHA{return nil,fmt.Errorf("vector plane reconstructed digest")};return raw,nil
+}
+type vectorPlanePlan struct{block int;low []exactDyadPQVector;high []byte}
+func vectorPlaneMinimum(p vectorPlanePlan)*exactDyadPQVector{a:=&p.low[0];for i:=1;i<len(p.low);i++{if p.low[i].cmp(a)<0{a=&p.low[i]}};return a}
+func(v *VerifiedVectorPlaneSource) Search(ctx context.Context,queries []ParquetVectorQuery,k int,l VectorPlaneSearchLimits)(VectorPlaneSearchReceipt,error){
+ v.mu.Lock();defer v.mu.Unlock();var out VectorPlaneSearchReceipt;fail:=func(e error)(VectorPlaneSearchReceipt,error){return VectorPlaneSearchReceipt{},e}
+ if v.closed||v.a==nil||v.rd==nil{return fail(fmt.Errorf("vector plane source is closed"))};if len(queries)==0||len(queries)>l.MaxQueries||k<=0||k>l.MaxK||l.MaxQueryBytes<=0||l.MaxReadBytes<=0||l.MaxHighCacheBytes<0||l.MaxPlanStates<0{return fail(fmt.Errorf("vector plane query budget"))}
+ if e:=ctx.Err();e!=nil{return fail(e)}
+ a:=v.a;rowBytes:=a.spec.Dimension*int64(a.t.width);if rowBytes>int64(^uint(0)>>1)||int64(len(queries))>l.MaxQueryBytes/rowBytes{return fail(fmt.Errorf("vector plane query byte budget"))}
+ qs:=make([][]uint64,len(queries));for i,q:=range queries{if int64(len(q.Elements))!=rowBytes{return fail(fmt.Errorf("vector plane query dimension"))};qs[i]=make([]uint64,int(a.spec.Dimension));for j:=range qs[i]{raw:=q.Elements[j*a.t.width:(j+1)*a.t.width];x:=vectorPlaneRaw(raw);if !a.t.finite(x){return fail(fmt.Errorf("vector plane nonfinite query"))};qs[i][j]=x}}
+ v.rd.ctx,v.rd.remaining,v.rd.read=ctx,l.MaxReadBytes,0
+ ranks:=make([]pqVectorHeap,len(qs));plans:=make([]vectorPlanePlan,len(a.blocks));usePlan:=int64(len(a.blocks))<=l.MaxPlanStates/int64(len(qs))
+ for g,b:=range a.blocks{plans[g].block=g;if !usePlan{continue};plans[g].low=make([]exactDyadPQVector,len(qs));if b.high==0{continue};if e:=ctx.Err();e!=nil{return fail(e)};h,e:=a.highBytes(g);if e!=nil{return fail(e)};if int64(len(h))<=l.MaxHighCacheBytes-out.HighCacheBytes{plans[g].high=h;out.HighCacheBytes+=int64(len(h))}
+  reader:=vectorPlaneBitRead{buf:h};scores:=make([]exactDyadPQVector,len(qs));skip:=make([]bool,len(qs))
+  for row:=int64(0);row<b.rows;row++{clear(scores);clear(skip);for j:=int64(0);j<a.spec.Dimension;j++{code:=reader.get(uint(b.high));lo,hi,e:=vectorPlaneInterval(a.t,code,b.high);if e!=nil{return fail(e)}
+    for q:=range qs{if skip[q]{continue};if out.BoundEvaluations==math.MaxInt64{return fail(fmt.Errorf("vector plane bound counter overflow"))};out.BoundEvaluations++
+     raw:=qs[q][j];ord:=a.t.order(raw);if ord<lo{vectorPlaneAddDiff(&scores[q],a.t,raw,a.t.invert(lo))}else if ord>hi{vectorPlaneAddDiff(&scores[q],a.t,raw,a.t.invert(hi))}
+     if row>0&&scores[q].cmp(&plans[g].low[q])>=0{skip[q]=true}
+    }
+   };for q:=range qs{if row==0||!skip[q]&&scores[q].cmp(&plans[g].low[q])<0{plans[g].low[q]=scores[q]}}
+  };if !reader.canonical(){return fail(fmt.Errorf("vector plane high padding"))}
+ }
+ if usePlan&&len(plans)>1{slices.SortFunc(plans,func(a,b vectorPlanePlan)int{if c:=vectorPlaneMinimum(a).cmp(vectorPlaneMinimum(b));c!=0{return c};return a.block-b.block})}
+ for _,p:=range plans{if e:=ctx.Err();e!=nil{return fail(e)};eligible:=make([]bool,len(qs));any:=false
+  for q:=range qs{eligible[q]=!usePlan||len(ranks[q])<k||p.low[q].cmp(&ranks[q][0].d)<=0;any=any||eligible[q]}
+  if !any{out.BlocksSkipped++;continue};raw,e:=a.blockWithHigh(p.block,p.high);if e!=nil{return fail(e)};out.BlocksRead++;n:=a.blocks[p.block].rows
+  for row:=int64(0);row<n;row++{if e:=ctx.Err();e!=nil{return fail(e)};for q:=range qs{if !eligible[q]{continue};var score exactDyadPQVector;prune:=false
+    for j:=int64(0);j<a.spec.Dimension;j++{if out.ExactEvaluations==math.MaxInt64{return fail(fmt.Errorf("vector plane exact counter overflow"))};out.ExactEvaluations++;at:=row*rowBytes+j*int64(a.t.width);vectorPlaneAddDiff(&score,a.t,vectorPlaneRaw(raw[at:at+int64(a.t.width)]),qs[q][j]);if len(ranks[q])==k&&score.cmp(&ranks[q][0].d)>0{prune=true;break}}
+    if prune{continue};hit:=pqVectorRank{group:p.block,row:int64(p.block)*a.spec.BlockRows+row,d:score};if len(ranks[q])<k{heap.Push(&ranks[q],hit)}else if pqVectorRankCmp(&hit,&ranks[q][0])<0{ranks[q][0]=hit;heap.Fix(&ranks[q],0)}
+   }}
+ }
+ out.Source=v.source;out.RawSHA256=a.receipt.SourceSHA256;out.VerificationReadBytes=v.verifyBytes;out.ReadBytes=v.rd.read;out.Results=make([][]VectorPlaneSearchHit,len(qs));for q,rank:=range ranks{slices.SortFunc(rank,func(a,b pqVectorRank)int{return pqVectorRankCmp(&a,&b)});out.Results[q]=make([]VectorPlaneSearchHit,0,len(rank));for _,x:=range rank{out.Results[q]=append(out.Results[q],VectorPlaneSearchHit{Row:x.row,Distance:ParquetVectorDistance{Mantissa:x.d.mantissa().String(),BinaryExponent:x.d.exp}})}};return out,nil
+}
