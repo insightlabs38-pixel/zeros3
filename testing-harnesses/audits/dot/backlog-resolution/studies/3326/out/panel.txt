@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeFiniteVector3326
+    regression_test.go:149: actual finite_vector_v1.parquet columns=14 elements=148 logical read=10667
+    regression_test.go:149: actual finite_vector_v2.parquet columns=14 elements=148 logical read=10572
+    regression_test.go:180: actual Fashion vectors u8 count=512 elements=388864 full read=465391 selected=117670
+    regression_test.go:180: actual Fashion vectors f32 count=512 elements=388864 full read=702036 selected=178103
+    regression_test.go:180: actual Fashion vectors f16 count=512 elements=388864 full read=406824 selected=103473
+--- PASS: TestBacklogNativeFiniteVector3326 (0.18s)
+PASS

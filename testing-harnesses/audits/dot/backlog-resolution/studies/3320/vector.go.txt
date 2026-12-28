@@ -1,0 +1,71 @@
+// ParquetFiniteVectorLimits bounds inspection of actual FINITE_VECTOR groups.
+// The output is a semantic receipt over ordered physical element bytes, not an
+// embedding similarity index or an Iceberg V4 table claim.
+type ParquetFiniteVectorLimits struct {
+ MaxSourceBytes,MaxReadBytes,MaxFooter,MaxPageBytes,MaxElements int64
+ MaxRowGroups,MaxColumns,MaxChunks,MaxPages,MaxPageHeaderBytes,MaxValue,MaxVectors int
+}
+type ParquetFiniteVectorValue struct{Group int `json:"row_group"`;Row int64 `json:"row"`;Ordinal int `json:"vector_ordinal"`;Null bool `json:"null,omitempty"`;Elements int64 `json:"elements"`;SHA256 string `json:"physical_elements_sha256,omitempty"`}
+type ParquetFiniteVectorColumn struct{Path []string `json:"path"`;ElementType string `json:"element_type"`;Dimension int64 `json:"dimension"`;AbsentPositions int64 `json:"ancestor_absent_positions"`;NullVectors int64 `json:"null_vectors"`;Values []ParquetFiniteVectorValue `json:"vectors"`}
+type ParquetFiniteVectorReceipt struct{Source ComposeResolved `json:"source"`;Groups []int `json:"groups"`;Columns []ParquetFiniteVectorColumn `json:"columns"`;ReadBytes int64 `json:"logical_read_bytes"`;Elements int64 `json:"elements"`}
+type pqFiniteElement struct{phys,width int;name string;signed bool;intBits int;decimalMax *big.Int}
+type pqFiniteColumn struct{path []string;dim int64;ord,preDef,vectorDef,innerRep int;optional bool;elem pqFiniteElement}
+func pqFiniteElementOf(q *tcFields,maxValue int)(x pqFiniteElement,err error){
+ p,pok:=tcGet[int64](q,1);n,_:=tcGet[int64](q,2);if !pok||n<0||n>int64(maxValue){return x,fmt.Errorf("FINITE_VECTOR element is not primitive or width exceeds budget")};x.phys=int(p);x.width=(repPQcolSpec{Phys:int(p),TypeLen:int(n)}).width();if x.width<=0||x.width>maxValue{return x,fmt.Errorf("FINITE_VECTOR element width")}
+ conv,hasConv:=tcGet[int64](q,6);logical,hasLogical:=tcGet[*tcFields](q,10);if q.index(6)>=0&&!hasConv||q.index(10)>=0&&!hasLogical{return x,fmt.Errorf("FINITE_VECTOR annotation field type")};var kind int16;var in *tcFields;if hasLogical{if len(*logical)!=1{return x,fmt.Errorf("FINITE_VECTOR element logical type")};kind=(*logical)[0].id;in,_=(*logical)[0].v.(*tcFields);if in==nil{return x,fmt.Errorf("FINITE_VECTOR element logical parameters")}}
+ if p==repPQTBoolean||p==repPQTFloat||p==repPQTDouble{if hasConv||hasLogical{return x,fmt.Errorf("FINITE_VECTOR floating/boolean annotation")};switch p{case repPQTBoolean:x.name="boolean";case repPQTFloat:x.name="float32";case repPQTDouble:x.name="float64"};return x,nil}
+ if kind==15&&p==repPQTFixedLen&&n==2&&!hasConv&&len(*in)==0{x.name="float16";return x,nil}
+ if kind==5||!hasLogical&&hasConv&&conv==5{
+  if hasConv&&conv!=5{return x,fmt.Errorf("FINITE_VECTOR decimal conversion")};var scale,precision int64;var a,b bool
+  if hasLogical{scale,a=tcGet[int64](in,1);precision,b=tcGet[int64](in,2);if v,ok:=tcGet[int64](q,7);ok&&v!=scale{return x,fmt.Errorf("FINITE_VECTOR decimal scale conflict")};if v,ok:=tcGet[int64](q,8);ok&&v!=precision{return x,fmt.Errorf("FINITE_VECTOR decimal precision conflict")}}else{scale,a=tcGet[int64](q,7);precision,b=tcGet[int64](q,8)}
+  if !a||!b||precision<=0||scale<0||scale>precision||p!=repPQTInt32&&p!=repPQTInt64&&p!=repPQTFixedLen{return x,fmt.Errorf("FINITE_VECTOR decimal type")}
+  if p==repPQTInt32&&precision>9||p==repPQTInt64&&precision>18{return x,fmt.Errorf("FINITE_VECTOR decimal precision exceeds physical type")}
+  if p==repPQTFixedLen{if x.width>maxValue||uint64(x.width)>uint64(^uint(0)/8){return x,fmt.Errorf("FINITE_VECTOR decimal width")};if precision>int64(x.width)*3{return x,fmt.Errorf("FINITE_VECTOR decimal precision exceeds physical width")};cap:=new(big.Int).Lsh(big.NewInt(1),uint(x.width*8-1));cap.Sub(cap,big.NewInt(1));if precision>=int64(len(cap.String())){return x,fmt.Errorf("FINITE_VECTOR decimal precision exceeds physical width")}}
+  x.decimalMax=new(big.Int).Exp(big.NewInt(10),big.NewInt(precision),nil);x.name=fmt.Sprintf("decimal(%d,%d)/%d",precision,scale,p);return x,nil
+ }
+ if p!=repPQTInt32&&p!=repPQTInt64{return x,fmt.Errorf("unsupported FINITE_VECTOR element type")};x.intBits=x.width*8;x.signed=true
+ if hasLogical{if kind!=10{return x,fmt.Errorf("FINITE_VECTOR integer logical type")};w,ok:=tcGet[int64](in,1);sign,ok2:=tcGet[bool](in,2);if !ok||!ok2||w!=8&&w!=16&&w!=32&&w!=64{return x,fmt.Errorf("FINITE_VECTOR integer parameters")};x.intBits,x.signed=int(w),sign;if hasConv{pos:=map[int]int64{8:0,16:1,32:2,64:3}[x.intBits];base:=int64(11);if sign{base=15};if conv!=base+pos{return x,fmt.Errorf("FINITE_VECTOR integer conversion conflict")}}}else if hasConv{if conv>=11&&conv<=14{x.intBits=8<<int(conv-11);x.signed=false}else if conv>=15&&conv<=18{x.intBits=8<<int(conv-15)}else{return x,fmt.Errorf("FINITE_VECTOR integer conversion")}}
+ if p==repPQTInt32&&x.intBits>32||p==repPQTInt64&&x.intBits!=64{return x,fmt.Errorf("FINITE_VECTOR integer physical width")};prefix:="uint";if x.signed{prefix="int"};x.name=prefix+strconv.Itoa(x.intBits);return x,nil
+}
+func(x pqFiniteElement) valid(b []byte)bool{
+ if len(b)!=x.width{return false};if x.decimalMax!=nil{var z big.Int;if x.phys==repPQTInt32{z.SetInt64(int64(int32(binary.LittleEndian.Uint32(b))))}else if x.phys==repPQTInt64{z.SetInt64(int64(binary.LittleEndian.Uint64(b)))}else{z.SetBytes(b);if b[0]&128!=0{var pow big.Int;pow.Lsh(big.NewInt(1),uint(8*len(b)));z.Sub(&z,&pow)}};z.Abs(&z);return z.Cmp(x.decimalMax)<0}
+ switch x.phys{case repPQTBoolean:return b[0]<2;case repPQTFloat:return binary.LittleEndian.Uint32(b)&0x7f800000!=0x7f800000;case repPQTDouble:return binary.LittleEndian.Uint64(b)&0x7ff0000000000000!=0x7ff0000000000000;case repPQTFixedLen:return len(b)==2&&binary.LittleEndian.Uint16(b)&0x7c00!=0x7c00;case repPQTInt32:if x.intBits==32{return true};u:=binary.LittleEndian.Uint32(b);if !x.signed{return uint64(u)<uint64(1)<<x.intBits};v:=int64(int32(u));bound:=int64(1)<<uint(x.intBits-1);return -bound<=v&&v<bound;case repPQTInt64:return x.intBits==64};return false
+}
+func pqFiniteColumns(m *pqMeta,maxValue int)(out []pqFiniteColumn,err error){
+ // Walk physical schema in declared order; group paths are component vectors.
+ at,leaf:=1,0;rootChildren,ok:=tcGet[int64](m.schema[0],5);if !ok||rootChildren<0{return nil,fmt.Errorf("FINITE_VECTOR root schema")}
+ var walk func([]string,int,int)error
+ walk=func(parent []string,preDef,preRep int)error{if at>=len(m.schema){return fmt.Errorf("FINITE_VECTOR schema extent")};idx:=at;q:=m.schema[at];at++;raw,ok:=tcGet[[]byte](q,4);kind,kok:=tcGet[int64](q,3);if !ok||!kok||!utf8.Valid(raw)||kind<0||kind>2{return fmt.Errorf("FINITE_VECTOR schema name/repetition")};path:=append(slices.Clone(parent),string(raw));d,r:=preDef,preRep;if kind!=0{d++};if kind==2{r++}
+  if l,ok:=tcGet[*tcFields](q,10);ok&&l.index(20)>=0{
+   if len(*l)!=1||kind==2{return fmt.Errorf("FINITE_VECTOR group annotation/repetition")};ann,ok:=(*l)[0].v.(*tcFields);if !ok||len(*ann)!=1{return fmt.Errorf("FINITE_VECTOR dimension parameter")};dim,ok:=tcGet[int64](ann,1);if !ok||dim<=0{return fmt.Errorf("FINITE_VECTOR nonpositive dimension")};if conv,has:=tcGet[int64](q,6);has&&conv!=3{return fmt.Errorf("FINITE_VECTOR converted type")}
+   n,ok:=tcGet[int64](q,5);if !ok||n!=1||idx+2>=len(m.schema)||q.index(1)>=0{return fmt.Errorf("FINITE_VECTOR outer group shape")};list,element:=m.schema[idx+1],m.schema[idx+2];ln,lok:=tcGet[[]byte](list,4);lk,lr:=tcGet[int64](list,3);lc,lll:=tcGet[int64](list,5);en,eok:=tcGet[[]byte](element,4);ek,er:=tcGet[int64](element,3);ec,_:=tcGet[int64](element,5);if !lok||!lr||!lll||!eok||!er||string(ln)!="list"||lk!=2||lc!=1||list.index(1)>=0||list.index(6)>=0||list.index(10)>=0||string(en)!="element"||ek!=0||ec!=0{return fmt.Errorf("FINITE_VECTOR canonical list/required element shape")};elem,e:=pqFiniteElementOf(element,maxValue);if e!=nil{return e};out=append(out,pqFiniteColumn{path:path,dim:dim,ord:leaf,preDef:preDef,vectorDef:d,innerRep:r+1,optional:kind==1,elem:elem})
+  }
+  if q.index(1)>=0{leaf++;return nil};n,ok:=tcGet[int64](q,5);if !ok||n<0||n>int64(len(m.schema)-at){return fmt.Errorf("FINITE_VECTOR schema children")};for range n{if e:=walk(path,d,r);e!=nil{return e}};return nil
+ }
+ for range rootChildren{if e:=walk(nil,0,0);e!=nil{return nil,e}};if at!=len(m.schema)||leaf!=m.leaf{return nil,fmt.Errorf("FINITE_VECTOR schema count")};return
+}
+// InspectParquetFiniteVectors checks actual vector dimensions, finite values,
+// null versus absent ancestor, and physical element identity in selected row
+// groups. It does not reinterpret a plain LIST as FINITE_VECTOR.
+func(s *Store) InspectParquetFiniteVectors(ctx context.Context,src ComposeSource,paths [][]string,groups []int,l ParquetFiniteVectorLimits)(ParquetFiniteVectorReceipt,error){
+ var out ParquetFiniteVectorReceipt;fail:=func(e error)(ParquetFiniteVectorReceipt,error){return ParquetFiniteVectorReceipt{},e}
+ if src.Tar||src.Prefix!=""||l.MaxSourceBytes<=0||l.MaxReadBytes<=0||l.MaxFooter<=0||l.MaxPageBytes<=0||l.MaxElements<0||l.MaxRowGroups<=0||l.MaxColumns<=0||l.MaxChunks<=0||l.MaxPages<=0||l.MaxPageHeaderBytes<=0||l.MaxValue<=0||l.MaxVectors<=0{return fail(fmt.Errorf("invalid FINITE_VECTOR budget"))}
+ if e:=ctx.Err();e!=nil{return fail(e)};held:=s.rootSources();defer held.held.close();in,e:=held.open(src);if e!=nil{return fail(e)};if in==nil||in.open==nil||in.size>l.MaxSourceBytes{return fail(fmt.Errorf("FINITE_VECTOR source size"))};rd:=&pqFileRefRead{ctx:ctx,in:in,remaining:l.MaxReadBytes};read:=func(o,n int64)([]byte,error){if n<0||n>l.MaxFooter||n>rd.remaining||uint64(n)>uint64(^uint(0)>>1){return nil,fmt.Errorf("FINITE_VECTOR read budget")};b:=make([]byte,int(n));_,e:=rd.ReadAt(b,o);return b,e}
+ m,e:=pqReadMeta(in.size,read,0);if e!=nil{return fail(e)};if len(m.schema)>l.MaxColumns||len(m.all)>l.MaxRowGroups{return fail(fmt.Errorf("FINITE_VECTOR metadata budget"))};cols,e:=pqFiniteColumns(m,l.MaxValue);if e!=nil{return fail(e)};if len(cols)==0{return fail(fmt.Errorf("no FINITE_VECTOR annotation"))};if paths!=nil{var selected []pqFiniteColumn;seen:=map[int]bool{};for _,p:=range paths{i:=slices.IndexFunc(cols,func(c pqFiniteColumn)bool{return slices.Equal(c.path,p)});if i<0||seen[i]{return fail(fmt.Errorf("missing or duplicate FINITE_VECTOR path"))};seen[i]=true;selected=append(selected,cols[i])};cols=selected}
+ lim:=repPQLimits{MaxFooter:l.MaxFooter,MaxRowGroups:l.MaxRowGroups,MaxColumns:l.MaxColumns,MaxChunks:l.MaxChunks,MaxPages:l.MaxPages,MaxHeader:l.MaxPageHeaderBytes,MaxPage:l.MaxPageBytes,MaxValue:l.MaxValue};f,e:=repPQOpen(rd,in.size,lim);if e!=nil{return fail(e)};if len(f.Columns)!=m.leaf||len(f.RowGroups)!=len(m.all){return fail(fmt.Errorf("FINITE_VECTOR physical schema counts"))}
+ if groups==nil{groups=make([]int,len(f.RowGroups));for i:=range groups{groups[i]=i}};seen:=map[int]bool{};offsets:=make([]int64,len(f.RowGroups)+1);for i,g:=range f.RowGroups{if g.NumRows<0||g.NumRows>math.MaxInt64-offsets[i]{return fail(fmt.Errorf("FINITE_VECTOR row count"))};offsets[i+1]=offsets[i]+g.NumRows};if offsets[len(offsets)-1]!=f.NumRows{return fail(fmt.Errorf("FINITE_VECTOR footer row total"))};for _,g:=range groups{if g<0||g>=len(f.RowGroups)||seen[g]{return fail(fmt.Errorf("invalid FINITE_VECTOR group selection"))};seen[g]=true};out.Source=held.res[src];out.Groups=slices.Clone(groups);vectors:=0
+ for _,c:=range cols{cc:=f.Columns[c.ord];if cc.Phys!=c.elem.phys||cc.MaxRep!=c.innerRep||cc.MaxDef!=c.vectorDef+1||!slices.Equal(cc.Path,append(slices.Clone(c.path),"list","element")){return fail(fmt.Errorf("FINITE_VECTOR physical geometry differs"))};res:=ParquetFiniteVectorColumn{Path:c.path,Dimension:c.dim,ElementType:c.elem.name}
+  add:=func(v ParquetFiniteVectorValue)error{if vectors>=l.MaxVectors{return fmt.Errorf("FINITE_VECTOR result budget")};vectors++;res.Values=append(res.Values,v);return nil}
+  for _,g:=range groups{rg:=f.RowGroups[g];row:=offsets[g]-1;ord:=0;var active bool;var count int64;h:=sha256.New();var v ParquetFiniteVectorValue
+   finish:=func()error{if !active{return nil};if count!=c.dim{return fmt.Errorf("FINITE_VECTOR wrong element count at %v row %d",c.path,v.Row)};v.Elements=count;v.SHA256=hex.EncodeToString(h.Sum(nil));active=false;return add(v)}
+   e:=pqSemanticColumn(rd,f,&rg.Chunks[c.ord],rg.NumRows,lim,func(rep,def int,b []byte)error{
+    if rep==0{if e:=finish();e!=nil{return e};row++;ord=0}
+    if rep<c.innerRep{if e:=finish();e!=nil{return e};if def<c.preDef{if b!=nil{return fmt.Errorf("FINITE_VECTOR absent ancestor value")};res.AbsentPositions++;return nil};v=ParquetFiniteVectorValue{Group:g,Row:row,Ordinal:ord};ord++
+     if c.optional&&def==c.preDef{if b!=nil{return fmt.Errorf("FINITE_VECTOR null vector value")};v.Null=true;res.NullVectors++;return add(v)}
+     if def!=c.vectorDef+1{return fmt.Errorf("FINITE_VECTOR empty or malformed vector at %v row %d",c.path,row)};active=true;count=0;h.Reset()
+    }else if rep!=c.innerRep||!active||def!=c.vectorDef+1{return fmt.Errorf("FINITE_VECTOR invalid continuation")}
+    if count>=c.dim||!c.elem.valid(b){return fmt.Errorf("FINITE_VECTOR nonfinite or invalid element at %v row %d",c.path,row)};if out.Elements>=l.MaxElements{return fmt.Errorf("FINITE_VECTOR element budget")};out.Elements++;count++;h.Write(b);return nil
+   });if e!=nil{return fail(e)};if e=finish();e!=nil{return fail(e)}
+  };out.Columns=append(out.Columns,res)
+ };out.ReadBytes=rd.read;return out,nil
+}

@@ -1,0 +1,6 @@
+=== RUN   TestBacklogParquetFiniteVectorBatchSearch3322
+    regression_test.go:259: actual u8 8 heldout queries: separate/batch/early logical=3714760/464345/464345 component eval=3110912/3110912/1664256 wall=342.067978ms/48.611091ms/53.681104ms all80 ranks exact
+    regression_test.go:259: actual f32 8 heldout queries: separate/batch/early logical=5607224/700903/700903 component eval=3110912/3110912/1664256 wall=297.111639ms/36.580234ms/34.969488ms all80 ranks exact
+    regression_test.go:259: actual f16 8 heldout queries: separate/batch/early logical=3245992/405749/405749 component eval=3110912/3110912/1664259 wall=157.55734ms/28.317976ms/28.005035ms all80 ranks exact
+--- PASS: TestBacklogParquetFiniteVectorBatchSearch3322 (1.08s)
+PASS

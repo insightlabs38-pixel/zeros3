@@ -1,0 +1,11 @@
+=== RUN   TestExactDyadic3327
+    arithmetic_test.go:64: 1200 real-bit-pattern randomized exact rational comparisons and integer promotions passed
+--- PASS: TestExactDyadic3327 (0.44s)
+=== RUN   TestFashionExactDyadic3327
+    arithmetic_test.go:181: actual u8 exact distances=3968 promotions=0 wall=34.494582ms
+    arithmetic_test.go:181: actual f16 exact distances=3968 promotions=0 wall=34.372768ms
+    arithmetic_test.go:181: actual f32 exact distances=3968 promotions=0 wall=33.508724ms
+    arithmetic_test.go:181: actual f64 exact distances=3968 promotions=0 wall=37.524927ms
+--- PASS: TestFashionExactDyadic3327 (0.29s)
+PASS
+ok  	command-line-arguments	0.749s
