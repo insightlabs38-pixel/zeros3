@@ -5716,3 +5716,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 07:49 UTC: original DF176–180 reconciliation2761. Native2748 race build0, actual focused race running. Subsequent native tests pending, no cumulative.
 
 2026-12-28 07:49 UTC: native2748 all0 actual narrow range exact, accepted#605 pending publication. Owner native unchanged separate verified source. 2750/2751/2755/2756 remain pending. No cumulative.
+
+2026-12-28 07:54 UTC: 390551ea verified23 paths count605. 2750 carry-aware stage ref0 exact original/reversed and zero warm recode counters, native narrow explicit offline warm keep2763 queued. 2751 compact mask ref0 81.6% route bytes smaller but extra lookup alloc, allocation-free selector2764 queued. 2755 coarser native tree result0 exact but negative allocation/copies, held. 2762 DF181–185 reconciliation. Reclaimed326.03MB obsolete reproducible compiler archives. Latest recovery queue0754; native serial 2756/2763/2764 pending, no cumulative.
