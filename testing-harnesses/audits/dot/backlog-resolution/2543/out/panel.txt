@@ -1,0 +1,67 @@
+=== RUN   TestBacklogB2NDWider2543
+=== RUN   TestBacklogB2NDWider2543/big-endian
+    regression_test.go:662: full bytes=1402 output=646
+    regression_test.go:662: point bytes=50 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=292 data=3314 output=1032
+=== RUN   TestBacklogB2NDWider2543/rank1
+    regression_test.go:662: full bytes=1857 output=2052
+    regression_test.go:662: point bytes=112 output=4
+    regression_test.go:665: actual native selected 10 queries metadata=241 data=6451 output=6128
+=== RUN   TestBacklogB2NDWider2543/rank4
+    regression_test.go:662: full bytes=15360 output=6930
+    regression_test.go:662: point bytes=104 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=307 data=17976 output=7134
+=== RUN   TestBacklogB2NDWider2543/rank8
+    regression_test.go:662: full bytes=544 output=512
+    regression_test.go:662: point bytes=64 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=342 data=1120 output=530
+=== RUN   TestBacklogB2NDWider2543/empty
+    regression_test.go:662: full bytes=0 output=0
+    regression_test.go:665: actual native selected 1 queries metadata=188 data=0 output=0
+=== RUN   TestBacklogB2NDWider2543/scalar
+    regression_test.go:662: full bytes=34 output=2
+    regression_test.go:662: point bytes=34 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=190 data=340 output=20
+=== RUN   TestBacklogB2NDWider2543/complex-be
+    regression_test.go:662: full bytes=38947 output=27000
+    regression_test.go:662: point bytes=152 output=8
+    regression_test.go:665: actual native selected 10 queries metadata=292 data=49537 output=30760
+=== RUN   TestBacklogB2NDWider2543/bool
+    regression_test.go:662: full bytes=2532 output=1325
+    regression_test.go:662: point bytes=42 output=1
+    regression_test.go:665: actual native selected 10 queries metadata=286 data=5368 output=2342
+=== RUN   TestBacklogB2NDWider2543/float16
+    regression_test.go:662: full bytes=4816 output=2650
+    regression_test.go:662: point bytes=52 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=277 data=9696 output=4684
+=== RUN   TestBacklogB2NDWider2543/full-repeated
+    regression_test.go:662: full bytes=688 output=1536
+    regression_test.go:662: point bytes=34 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=276 data=1120 output=1686
+=== RUN   TestBacklogB2NDWider2543/full-nan
+    regression_test.go:662: full bytes=992 output=3072
+    regression_test.go:662: point bytes=36 output=4
+    regression_test.go:665: actual native selected 10 queries metadata=276 data=1472 output=3372
+=== RUN   TestBacklogB2NDWider2543/asarray-repeated
+    regression_test.go:662: full bytes=1920 output=1536
+    regression_test.go:662: point bytes=48 output=2
+    regression_test.go:665: actual native selected 10 queries metadata=279 data=2688 output=1686
+=== RUN   TestBacklogB2NDWider2543/asarray-nan
+    regression_test.go:662: full bytes=3456 output=3072
+    regression_test.go:662: point bytes=64 output=4
+    regression_test.go:665: actual native selected 10 queries metadata=279 data=4608 output=3372
+--- PASS: TestBacklogB2NDWider2543 (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/big-endian (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/rank1 (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/rank4 (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/rank8 (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/empty (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/scalar (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/complex-be (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/bool (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/float16 (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/full-repeated (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/full-nan (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/asarray-repeated (0.00s)
+    --- PASS: TestBacklogB2NDWider2543/asarray-nan (0.00s)
+PASS

@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeB2NDTreeReads2542
+=== RUN   TestBacklogNativeB2NDTreeReads2542/map-old
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=581 nativeReadAtBytes=5552404 selectedLogical=5552404 alloc=162912672 time=798.92429ms
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=365 nativeReadAtBytes=5939993 selectedLogical=5552404 alloc=169844416 time=145.311106ms
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=112 nativeReadAtBytes=6857497 selectedLogical=5552404 alloc=169250072 time=120.961658ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/map-new
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=581 nativeReadAtBytes=5552433 selectedLogical=5552433 alloc=162912688 time=104.531497ms
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=367 nativeReadAtBytes=5977456 selectedLogical=5552433 alloc=168982880 time=129.592983ms
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=111 nativeReadAtBytes=6845808 selectedLogical=5552433 alloc=169236824 time=114.543399ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/point-old
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=553 nativeReadAtBytes=302342 selectedLogical=302342 alloc=73789576 time=18.15654ms
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=109 nativeReadAtBytes=1664312 selectedLogical=302342 alloc=74944920 time=19.740325ms
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=49 nativeReadAtBytes=2696504 selectedLogical=302342 alloc=76195392 time=29.753276ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/point-new
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=553 nativeReadAtBytes=302342 selectedLogical=302342 alloc=73773008 time=16.533145ms
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=108 nativeReadAtBytes=1648152 selectedLogical=302342 alloc=74923784 time=17.467094ms
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=54 nativeReadAtBytes=3024408 selectedLogical=302342 alloc=76238744 time=17.737129ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/full-zeros
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=89 nativeReadAtBytes=2752 selectedLogical=2752 alloc=84032 time=183.187µs
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=8 nativeReadAtBytes=5368 selectedLogical=2752 alloc=34896 time=63.376µs
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=8 nativeReadAtBytes=5368 selectedLogical=2752 alloc=34896 time=63.774µs
+=== RUN   TestBacklogNativeB2NDTreeReads2542/asarray-zeros
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=48 nativeReadAtBytes=2144 selectedLogical=2144 alloc=44216 time=73.52µs
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=8 nativeReadAtBytes=2240 selectedLogical=2144 alloc=20440 time=65.959µs
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=8 nativeReadAtBytes=2240 selectedLogical=2144 alloc=20440 time=37.535µs
+=== RUN   TestBacklogNativeB2NDTreeReads2542/lz4-old
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=577 nativeReadAtBytes=8804432 selectedLogical=8804432 alloc=30497792 time=10.535942ms
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=566 nativeReadAtBytes=9171068 selectedLogical=8804432 alloc=40383024 time=19.639755ms
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=161 nativeReadAtBytes=10301564 selectedLogical=8804432 alloc=40338776 time=13.922978ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/lz4-new
+    regression_test.go:760: page=0 queries=8 nativeReadAtCalls=577 nativeReadAtBytes=8804440 selectedLogical=8804440 alloc=30481792 time=8.559671ms
+    regression_test.go:760: page=16384 queries=8 nativeReadAtCalls=566 nativeReadAtBytes=9182496 selectedLogical=8804440 alloc=40516816 time=22.78428ms
+    regression_test.go:760: page=65536 queries=8 nativeReadAtCalls=160 nativeReadAtBytes=10263840 selectedLogical=8804440 alloc=40292792 time=15.044563ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/fashion-bitshuffle
+    regression_test.go:760: page=0 queries=9 nativeReadAtCalls=1312 nativeReadAtBytes=633566 selectedLogical=633566 alloc=88012576 time=26.299839ms
+    regression_test.go:760: page=16384 queries=9 nativeReadAtCalls=456 nativeReadAtBytes=7430014 selectedLogical=633566 alloc=93585576 time=26.30289ms
+    regression_test.go:760: page=65536 queries=9 nativeReadAtCalls=132 nativeReadAtBytes=8281982 selectedLogical=633566 alloc=94037944 time=24.846852ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/fashion-edge
+    regression_test.go:760: page=0 queries=9 nativeReadAtCalls=2309 nativeReadAtBytes=289788 selectedLogical=289788 alloc=6555872 time=7.806046ms
+    regression_test.go:760: page=16384 queries=9 nativeReadAtCalls=329 nativeReadAtBytes=5366999 selectedLogical=289788 alloc=9631416 time=5.43434ms
+    regression_test.go:760: page=65536 queries=9 nativeReadAtCalls=149 nativeReadAtBytes=9411254 selectedLogical=289788 alloc=13486520 time=6.315118ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/sift-bitshuffle
+    regression_test.go:760: page=0 queries=9 nativeReadAtCalls=1051 nativeReadAtBytes=313889 selectedLogical=313889 alloc=115786264 time=28.773032ms
+    regression_test.go:760: page=16384 queries=9 nativeReadAtCalls=155 nativeReadAtBytes=2536901 selectedLogical=313889 alloc=116732256 time=25.749039ms
+    regression_test.go:760: page=65536 queries=9 nativeReadAtCalls=54 nativeReadAtBytes=3536325 selectedLogical=313889 alloc=117610432 time=30.960472ms
+=== RUN   TestBacklogNativeB2NDTreeReads2542/sift-edge
+    regression_test.go:760: page=0 queries=9 nativeReadAtCalls=1302 nativeReadAtBytes=296013 selectedLogical=296013 alloc=5590208 time=8.696492ms
+    regression_test.go:760: page=16384 queries=9 nativeReadAtCalls=226 nativeReadAtBytes=3662734 selectedLogical=296013 alloc=8058936 time=4.694836ms
+    regression_test.go:760: page=65536 queries=9 nativeReadAtCalls=100 nativeReadAtBytes=6071182 selectedLogical=296013 alloc=10292968 time=5.303021ms
+--- PASS: TestBacklogNativeB2NDTreeReads2542 (13.49s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/map-old (1.33s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/map-new (0.59s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/point-old (0.49s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/point-new (0.42s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/full-zeros (0.03s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/asarray-zeros (0.03s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/lz4-old (3.13s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/lz4-new (3.27s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/fashion-bitshuffle (0.67s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/fashion-edge (2.17s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/sift-bitshuffle (0.42s)
+    --- PASS: TestBacklogNativeB2NDTreeReads2542/sift-edge (0.94s)
+PASS
