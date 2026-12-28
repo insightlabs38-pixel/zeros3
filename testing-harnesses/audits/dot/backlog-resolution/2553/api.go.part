@@ -1,0 +1,66 @@
+// B2ND reads numerical arrays from regular Blosc2 contiguous files or sparse
+// frame directories in a pinned file-tree generation. Only requested units
+// are decoded; opaque metalayers and unsupported codecs are not interpreted.
+type b2IOStats struct{bytes,calls int64}
+type b2CacheEntry[K comparable,V any] struct{key K; value V; cost int64}
+type b2Cache[K comparable,V any] struct{by map[K]*list.Element;order *list.List;bytes,budget int64}
+func newB2Cache[K comparable,V any](budget int64)*b2Cache[K,V]{return &b2Cache[K,V]{by:map[K]*list.Element{},order:list.New(),budget:budget}}
+func(c *b2Cache[K,V])get(k K)(v V,ok bool){e:=c.by[k];if e==nil{return v,false};c.order.MoveToFront(e);return e.Value.(b2CacheEntry[K,V]).value,true}
+func(c *b2Cache[K,V])put(k K,v V,cost int64){
+ if e:=c.by[k];e!=nil{c.bytes-=e.Value.(b2CacheEntry[K,V]).cost;c.order.Remove(e);delete(c.by,k)}
+ for c.order.Len()>0&&(cost>c.budget||c.bytes>c.budget-cost){e:=c.order.Back();x:=e.Value.(b2CacheEntry[K,V]);delete(c.by,x.key);c.bytes-=x.cost;c.order.Remove(e)}
+ c.by[k]=c.order.PushFront(b2CacheEntry[K,V]{k,v,cost});c.bytes+=cost
+}
+type B2NDInfo struct{
+ Tree string `json:"tree"`
+ Generation uint64 `json:"generation"`
+ Commitment string `json:"commitment"`
+ Path string `json:"path"`
+ Layout string `json:"layout"`
+ StoredDType string `json:"stored_dtype"`
+ DType string `json:"dtype"`
+ Shape []int64 `json:"shape"`
+ Chunks []int64 `json:"chunks"`
+ Blocks []int64 `json:"blocks"`
+ LogicalChunks int `json:"logical_chunks"`
+ MetadataBytes int64 `json:"metadata_bytes"`
+}
+type B2NDReadStats struct{
+ Info B2NDInfo `json:"array"`
+ Shape []int64 `json:"shape"`
+ Region string `json:"region"`
+ Bytes int64 `json:"bytes"`
+ SourceBytes int64 `json:"source_bytes"`
+ SourceCalls int64 `json:"source_calls"`
+}
+func b2Shape(x []int)[]int64{r:=make([]int64,len(x));for i,v:=range x{r[i]=int64(v)};return r}
+func(s *Store)b2NDOpen(tree string,gen uint64,at string)(rd *FileTreeReader,v *b2Frame,info B2NDInfo,stats *b2IOStats,err error){
+ rd,err=s.FileTreeOpenReader(tree,gen);if err!=nil{return}
+ defer func(){if err!=nil{rd.Close()}}()
+ fi,e:=rd.Stat(at);if e!=nil{err=e;return}
+ stats=&b2IOStats{};name:=at;var lookup func(uint64)(*b2Source,error)
+ layout:="contiguous"
+ open:=func(path string)(*b2Source,error){f,e:=rd.Open(path);if e!=nil{return nil,e};return &b2Source{r:f,size:f.Info.Size,stats:stats},nil}
+ if fi.Type==fs.ModeDir{
+  layout="sparse";prefix:=strings.TrimRight(at,"/")+"/";name=prefix+"chunks.b2frame"
+  lookup=func(id uint64)(*b2Source,error){if id>0xffffffff{return nil,arrayErr("B2ND sparse chunk ID")};return open(prefix+fmt.Sprintf("%08X.chunk",id))}
+ }
+ var src *b2Source;src,err=open(name);if err!=nil{return}
+ v,err=b2OpenFrame(src,lookup);if err!=nil{return}
+ dt:=arrayDType{size:v.ts,kind:v.dtype[1]}
+ info=B2NDInfo{tree,rd.root.Gen,hex.EncodeToString(rd.root.commit[:]),at,layout,v.dtype,dt.npyDescr(),b2Shape(v.shape),b2Shape(v.chunk),b2Shape(v.block),len(v.offsets),stats.bytes}
+ return
+}
+func(s *Store)B2NDInspect(tree string,gen uint64,at string)(B2NDInfo,error){
+ rd,_,info,_,err:=s.b2NDOpen(tree,gen,at);if err==nil{defer rd.Close()};return info,err
+}
+func(s *Store)B2NDRead(ctx context.Context,tree string,gen uint64,at,region string,npy bool)([]byte,B2NDReadStats,error){
+ rd,v,info,stats,err:=s.b2NDOpen(tree,gen,at);if err!=nil{return nil,B2NDReadStats{},err};defer rd.Close()
+ sel,err:=parseArraySel(region,info.Shape,true);if err!=nil{return nil,B2NDReadStats{},err}
+ b,err:=v.readSelection(ctx,sel)
+ st:=B2NDReadStats{Info:info,Shape:sel.count,Region:region,Bytes:int64(len(b)),SourceBytes:stats.bytes,SourceCalls:stats.calls}
+ if err!=nil{return nil,st,err}
+ dt:=arrayDType{size:v.ts,kind:v.dtype[1]};if v.dtype[0]=='>'{arraySwap(b,dt.unit())}
+ if npy{b=append(arrayNpyHeader(dt,sel.count),b...)}
+ return b,st,nil
+}

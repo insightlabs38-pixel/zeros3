@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeCFrameObjectTree2552
+=== RUN   TestBacklogNativeCFrameObjectTree2552/map-oldfalse
+    regression_test.go:158: stage=0 mapped=false sourceBytes=4861585 mappedPieces=0 nativeAdded=4865202 data=4861585 map=3617 allocatedDelta=4886528
+    regression_test.go:158: stage=1 mapped=false sourceBytes=4861614 mappedPieces=0 nativeAdded=289682 data=286059 map=3623 allocatedDelta=294912
+=== RUN   TestBacklogNativeCFrameObjectTree2552/map-oldtrue
+    regression_test.go:158: stage=0 mapped=true sourceBytes=4861585 mappedPieces=106 nativeAdded=4866495 data=4861585 map=4910 allocatedDelta=4890624
+    regression_test.go:158: stage=1 mapped=true sourceBytes=4861614 mappedPieces=106 nativeAdded=114314 data=109402 map=4912 allocatedDelta=126976
+=== RUN   TestBacklogNativeCFrameObjectTree2552/point-oldfalse
+    regression_test.go:158: stage=0 mapped=false sourceBytes=4981927 mappedPieces=0 nativeAdded=4985582 data=4981927 map=3655 allocatedDelta=5005312
+    regression_test.go:158: stage=1 mapped=false sourceBytes=4981955 mappedPieces=0 nativeAdded=271842 data=267948 map=3894 allocatedDelta=278528
+=== RUN   TestBacklogNativeCFrameObjectTree2552/point-oldtrue
+    regression_test.go:158: stage=0 mapped=true sourceBytes=4981927 mappedPieces=189 nativeAdded=4990632 data=4981927 map=8705 allocatedDelta=5025792
+    regression_test.go:158: stage=1 mapped=true sourceBytes=4981955 mappedPieces=189 nativeAdded=79773 data=71193 map=8580 allocatedDelta=98304
+=== RUN   TestBacklogNativeCFrameObjectTree2552/air-small-0false
+    regression_test.go:158: stage=0 mapped=false sourceBytes=276303 mappedPieces=0 nativeAdded=276488 data=276303 map=185 allocatedDelta=282624
+    regression_test.go:158: stage=1 mapped=false sourceBytes=276319 mappedPieces=0 nativeAdded=276513 data=276319 map=194 allocatedDelta=282624
+=== RUN   TestBacklogNativeCFrameObjectTree2552/air-small-0true
+    regression_test.go:158: stage=0 mapped=true sourceBytes=276303 mappedPieces=10 nativeAdded=276840 data=276303 map=537 allocatedDelta=286720
+    regression_test.go:158: stage=1 mapped=true sourceBytes=276319 mappedPieces=10 nativeAdded=145578 data=144998 map=580 allocatedDelta=151552
+=== RUN   TestBacklogNativeCFrameObjectTree2552/sift-small-0false
+    regression_test.go:158: stage=0 mapped=false sourceBytes=582921 mappedPieces=0 nativeAdded=583561 data=582921 map=640 allocatedDelta=589824
+    regression_test.go:158: stage=1 mapped=false sourceBytes=582918 mappedPieces=0 nativeAdded=171858 data=171170 map=688 allocatedDelta=180224
+=== RUN   TestBacklogNativeCFrameObjectTree2552/sift-small-0true
+    regression_test.go:158: stage=0 mapped=true sourceBytes=582921 mappedPieces=26 nativeAdded=584179 data=582921 map=1258 allocatedDelta=593920
+    regression_test.go:158: stage=1 mapped=true sourceBytes=582918 mappedPieces=26 nativeAdded=55548 data=54190 map=1358 allocatedDelta=65536
+--- PASS: TestBacklogNativeCFrameObjectTree2552 (1.33s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/map-oldfalse (0.69s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/map-oldtrue (0.16s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/point-oldfalse (0.11s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/point-oldtrue (0.11s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/air-small-0false (0.06s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/air-small-0true (0.06s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/sift-small-0false (0.05s)
+    --- PASS: TestBacklogNativeCFrameObjectTree2552/sift-small-0true (0.06s)
+PASS

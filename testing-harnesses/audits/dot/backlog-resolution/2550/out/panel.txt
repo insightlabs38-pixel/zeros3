@@ -1,0 +1,78 @@
+=== RUN   TestBacklogB2NDStepCanonical2550
+=== RUN   TestBacklogB2NDStepCanonical2550/big-endian
+    regression_test.go:758: actual region="0:17:1,0:19:1" dtype=>i2 canonical=<i2 bytes=646
+    regression_test.go:758: actual region="0:17:2,0:19:2" dtype=>i2 canonical=<i2 bytes=180
+    regression_test.go:758: actual region="2:17:3,2:19:3" dtype=>i2 canonical=<i2 bytes=60
+=== RUN   TestBacklogB2NDStepCanonical2550/rank1
+    regression_test.go:758: actual region="0:513:1" dtype=<f4 canonical=<f4 bytes=2052
+    regression_test.go:758: actual region="0:513:2" dtype=<f4 canonical=<f4 bytes=1028
+    regression_test.go:758: actual region="73:513:3" dtype=<f4 canonical=<f4 bytes=588
+=== RUN   TestBacklogB2NDStepCanonical2550/rank4
+    regression_test.go:758: actual region="0:5:1,0:7:1,0:9:1,0:11:1" dtype=<i2 canonical=<i2 bytes=6930
+    regression_test.go:758: actual region="0:5:2,0:7:2,0:9:2,0:11:2" dtype=<i2 canonical=<i2 bytes=720
+    regression_test.go:758: actual region="0:5:3,1:7:3,1:9:3,1:11:3" dtype=<i2 canonical=<i2 bytes=96
+=== RUN   TestBacklogB2NDStepCanonical2550/rank8
+    regression_test.go:758: actual region="0:2:1,0:2:1,0:2:1,0:2:1,0:2:1,0:2:1,0:2:1,0:2:1" dtype=<i2 canonical=<i2 bytes=512
+    regression_test.go:758: actual region="0:2:2,0:2:2,0:2:2,0:2:2,0:2:2,0:2:2,0:2:2,0:2:2" dtype=<i2 canonical=<i2 bytes=2
+    regression_test.go:758: actual region="0:2:3,0:2:3,0:2:3,0:2:3,0:2:3,0:2:3,0:2:3,0:2:3" dtype=<i2 canonical=<i2 bytes=2
+=== RUN   TestBacklogB2NDStepCanonical2550/empty
+    regression_test.go:758: actual region="0:0:1,0:5:1" dtype=<f4 canonical=<f4 bytes=0
+    regression_test.go:758: actual region="0:0:2,0:5:2" dtype=<f4 canonical=<f4 bytes=0
+    regression_test.go:758: actual region="0:0:3,0:5:3" dtype=<f4 canonical=<f4 bytes=0
+=== RUN   TestBacklogB2NDStepCanonical2550/scalar
+    regression_test.go:758: actual region="" dtype=<i2 canonical=<i2 bytes=2
+    regression_test.go:758: actual region="" dtype=<i2 canonical=<i2 bytes=2
+    regression_test.go:758: actual region="" dtype=<i2 canonical=<i2 bytes=2
+=== RUN   TestBacklogB2NDStepCanonical2550/complex-be
+    regression_test.go:758: actual region="0:5:1,0:25:1,0:27:1" dtype=>c8 canonical=<c8 bytes=27000
+    regression_test.go:758: actual region="0:5:2,0:25:2,0:27:2" dtype=>c8 canonical=<c8 bytes=4368
+    regression_test.go:758: actual region="0:5:3,3:25:3,3:27:3" dtype=>c8 canonical=<c8 bytes=1024
+=== RUN   TestBacklogB2NDStepCanonical2550/bool
+    regression_test.go:758: actual region="0:25:1,0:53:1" dtype=|b1 canonical=|b1 bytes=1325
+    regression_test.go:758: actual region="0:25:2,0:53:2" dtype=|b1 canonical=|b1 bytes=351
+    regression_test.go:758: actual region="3:25:3,7:53:3" dtype=|b1 canonical=|b1 bytes=128
+=== RUN   TestBacklogB2NDStepCanonical2550/float16
+    regression_test.go:758: actual region="0:25:1,0:53:1" dtype=<f2 canonical=<f2 bytes=2650
+    regression_test.go:758: actual region="0:25:2,0:53:2" dtype=<f2 canonical=<f2 bytes=702
+    regression_test.go:758: actual region="3:25:3,7:53:3" dtype=<f2 canonical=<f2 bytes=256
+=== RUN   TestBacklogB2NDStepCanonical2550/full-repeated
+    regression_test.go:758: actual region="0:12:1,0:8:1,0:8:1" dtype=<i2 canonical=<i2 bytes=1536
+    regression_test.go:758: actual region="0:12:2,0:8:2,0:8:2" dtype=<i2 canonical=<i2 bytes=192
+    regression_test.go:758: actual region="1:12:3,1:8:3,1:8:3" dtype=<i2 canonical=<i2 bytes=72
+=== RUN   TestBacklogB2NDStepCanonical2550/full-nan
+    regression_test.go:758: actual region="0:12:1,0:8:1,0:8:1" dtype=<f4 canonical=<f4 bytes=3072
+    regression_test.go:758: actual region="0:12:2,0:8:2,0:8:2" dtype=<f4 canonical=<f4 bytes=384
+    regression_test.go:758: actual region="1:12:3,1:8:3,1:8:3" dtype=<f4 canonical=<f4 bytes=144
+=== RUN   TestBacklogB2NDStepCanonical2550/asarray-repeated
+    regression_test.go:758: actual region="0:12:1,0:8:1,0:8:1" dtype=<i2 canonical=<i2 bytes=1536
+    regression_test.go:758: actual region="0:12:2,0:8:2,0:8:2" dtype=<i2 canonical=<i2 bytes=192
+    regression_test.go:758: actual region="1:12:3,1:8:3,1:8:3" dtype=<i2 canonical=<i2 bytes=72
+=== RUN   TestBacklogB2NDStepCanonical2550/asarray-nan
+    regression_test.go:758: actual region="0:12:1,0:8:1,0:8:1" dtype=<f4 canonical=<f4 bytes=3072
+    regression_test.go:758: actual region="0:12:2,0:8:2,0:8:2" dtype=<f4 canonical=<f4 bytes=384
+    regression_test.go:758: actual region="1:12:3,1:8:3,1:8:3" dtype=<f4 canonical=<f4 bytes=144
+=== RUN   TestBacklogB2NDStepCanonical2550/map-old
+    regression_test.go:758: actual region="0:2920:1,0:25:1,0:53:1" dtype=<i2 canonical=<i2 bytes=7738000
+    regression_test.go:758: actual region="0:2920:2,0:25:2,0:53:2" dtype=<i2 canonical=<i2 bytes=1024920
+    regression_test.go:758: actual region="417:2920:3,3:25:3,7:53:3" dtype=<i2 canonical=<i2 bytes=213760
+=== RUN   TestBacklogB2NDStepCanonical2550/point-old
+    regression_test.go:758: actual region="0:2920:1,0:25:1,0:53:1" dtype=<i2 canonical=<i2 bytes=7738000
+    regression_test.go:758: actual region="0:2920:2,0:25:2,0:53:2" dtype=<i2 canonical=<i2 bytes=1024920
+    regression_test.go:758: actual region="417:2920:3,3:25:3,7:53:3" dtype=<i2 canonical=<i2 bytes=213760
+--- PASS: TestBacklogB2NDStepCanonical2550 (2.23s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/big-endian (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/rank1 (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/rank4 (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/rank8 (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/empty (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/scalar (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/complex-be (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/bool (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/float16 (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/full-repeated (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/full-nan (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/asarray-repeated (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/asarray-nan (0.00s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/map-old (0.39s)
+    --- PASS: TestBacklogB2NDStepCanonical2550/point-old (1.82s)
+PASS

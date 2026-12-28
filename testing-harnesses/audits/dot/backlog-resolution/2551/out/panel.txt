@@ -1,0 +1,279 @@
+=== RUN   TestBacklogB2NDStripe2551
+=== RUN   TestBacklogB2NDStripe2551/map-old
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=4954747 stripes=8 blocks=372 maxOutput=1046750 maxBlock=21200 totalAlloc=152179216 time=676.054204ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=4861151 stripes=8 blocks=365 maxOutput=1017600 maxBlock=21200 totalAlloc=149562712 time=148.50522ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=4861151 stripes=2 blocks=365 maxOutput=4070400 maxBlock=21200 totalAlloc=149512440 time=134.258108ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=13633 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=403328 time=319.141µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=403328 time=238.078µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=403328 time=198.379µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=4861151 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=141777320 time=109.045323ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=4861151 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=141777512 time=108.646326ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=4861151 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=141777352 time=102.137106ms
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=13633 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=406016 time=505.788µs
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=406016 time=190.668µs
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=406016 time=172.861µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=501136 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=15211112 time=11.254275ms
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=501136 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=15211080 time=10.457094ms
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=501136 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=15211064 time=9.99663ms
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=40369 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=1203944 time=557.58µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=40369 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=1203944 time=935.49µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=40369 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=1203944 time=598.612µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=41920 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=714984 time=592.102µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=41920 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=714984 time=384.238µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=41920 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=714984 time=554.872µs
+=== RUN   TestBacklogB2NDStripe2551/map-new
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=4954776 stripes=8 blocks=372 maxOutput=1046750 maxBlock=21200 totalAlloc=152171160 time=128.4418ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=4861180 stripes=8 blocks=365 maxOutput=1017600 maxBlock=21200 totalAlloc=149562104 time=119.984773ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=4861180 stripes=2 blocks=365 maxOutput=4070400 maxBlock=21200 totalAlloc=149512472 time=106.296161ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=13633 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=403328 time=297.338µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=403328 time=262.966µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=403328 time=304.098µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=4861180 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=141777496 time=106.09958ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=4861180 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=141777416 time=109.359362ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=4861180 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=141777288 time=98.365193ms
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=13633 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=406016 time=223.536µs
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=406016 time=207.021µs
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=13633 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=406016 time=202.655µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=501136 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=15211096 time=10.883876ms
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=501136 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=15211080 time=9.610013ms
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=501136 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=15211096 time=11.025816ms
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=40369 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=1203944 time=803.29µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=40369 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=1203944 time=1.098685ms
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=40369 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=1203944 time=1.217049ms
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=41920 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=714984 time=603.92µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=41920 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=714984 time=477.88µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=41920 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=714984 time=642.358µs
+=== RUN   TestBacklogB2NDStripe2551/point-old
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=6533944 stripes=8 blocks=8250 maxOutput=1046750 maxBlock=1280 totalAlloc=1879590408 time=1.760347178s
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=5009228 stripes=11 blocks=6325 maxOutput=1017600 maxBlock=1280 totalAlloc=1448984456 time=681.39501ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=4978428 stripes=2 blocks=6325 maxOutput=4070400 maxBlock=1280 totalAlloc=1448703848 time=478.50367ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=1090 stripes=1 blocks=1 maxOutput=2 maxBlock=1280 totalAlloc=148864 time=88.021µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=1090 stripes=1 blocks=1 maxOutput=2 maxBlock=1280 totalAlloc=148864 time=40.63µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=1090 stripes=1 blocks=1 maxOutput=2 maxBlock=1280 totalAlloc=148864 time=33.921µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=21946 stripes=1 blocks=23 maxOutput=5840 maxBlock=1280 totalAlloc=3595120 time=1.875214ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=21946 stripes=1 blocks=23 maxOutput=5840 maxBlock=1280 totalAlloc=3595104 time=1.735557ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=21946 stripes=1 blocks=23 maxOutput=5840 maxBlock=1280 totalAlloc=3595120 time=1.136594ms
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=228376 stripes=1 blocks=275 maxOutput=2650 maxBlock=1280 totalAlloc=59157384 time=15.698914ms
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=228376 stripes=1 blocks=275 maxOutput=2650 maxBlock=1280 totalAlloc=59157320 time=19.646513ms
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=228376 stripes=1 blocks=275 maxOutput=2650 maxBlock=1280 totalAlloc=59157352 time=18.198062ms
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=11461 stripes=1 blocks=12 maxOutput=5840 maxBlock=1280 totalAlloc=1808376 time=801.194µs
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=11461 stripes=1 blocks=12 maxOutput=5840 maxBlock=1280 totalAlloc=1808392 time=754.354µs
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=11461 stripes=1 blocks=12 maxOutput=5840 maxBlock=1280 totalAlloc=1808376 time=773.874µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=7820 stripes=1 blocks=8 maxOutput=1232 maxBlock=1280 totalAlloc=1206104 time=496.3µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=7820 stripes=1 blocks=8 maxOutput=1232 maxBlock=1280 totalAlloc=1206104 time=271.364µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=7820 stripes=1 blocks=8 maxOutput=1232 maxBlock=1280 totalAlloc=1206120 time=595.728µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=10587 stripes=1 blocks=12 maxOutput=1232 maxBlock=1280 totalAlloc=2210016 time=921.664µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=10587 stripes=1 blocks=12 maxOutput=1232 maxBlock=1280 totalAlloc=2210000 time=1.385445ms
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=10587 stripes=1 blocks=12 maxOutput=1232 maxBlock=1280 totalAlloc=2210000 time=776.879µs
+=== RUN   TestBacklogB2NDStripe2551/point-new
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=6533972 stripes=8 blocks=8250 maxOutput=1046750 maxBlock=1280 totalAlloc=1879588968 time=1.907526137s
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=5009256 stripes=11 blocks=6325 maxOutput=1017600 maxBlock=1280 totalAlloc=1448983944 time=656.687165ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=4978456 stripes=2 blocks=6325 maxOutput=4070400 maxBlock=1280 totalAlloc=1448703768 time=489.406585ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=1090 stripes=1 blocks=1 maxOutput=2 maxBlock=1280 totalAlloc=148864 time=95.715µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=1090 stripes=1 blocks=1 maxOutput=2 maxBlock=1280 totalAlloc=148864 time=60.441µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=1090 stripes=1 blocks=1 maxOutput=2 maxBlock=1280 totalAlloc=148864 time=59.039µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=21946 stripes=1 blocks=23 maxOutput=5840 maxBlock=1280 totalAlloc=3595120 time=2.057792ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=21946 stripes=1 blocks=23 maxOutput=5840 maxBlock=1280 totalAlloc=3595104 time=3.368886ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=21946 stripes=1 blocks=23 maxOutput=5840 maxBlock=1280 totalAlloc=3595136 time=2.939479ms
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=228376 stripes=1 blocks=275 maxOutput=2650 maxBlock=1280 totalAlloc=59157352 time=21.12919ms
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=228376 stripes=1 blocks=275 maxOutput=2650 maxBlock=1280 totalAlloc=59157384 time=19.458258ms
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=228376 stripes=1 blocks=275 maxOutput=2650 maxBlock=1280 totalAlloc=59157352 time=18.078605ms
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=11461 stripes=1 blocks=12 maxOutput=5840 maxBlock=1280 totalAlloc=1808376 time=560.887µs
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=11461 stripes=1 blocks=12 maxOutput=5840 maxBlock=1280 totalAlloc=1808376 time=410.78µs
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=11461 stripes=1 blocks=12 maxOutput=5840 maxBlock=1280 totalAlloc=1808376 time=465.804µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=7820 stripes=1 blocks=8 maxOutput=1232 maxBlock=1280 totalAlloc=1206120 time=420.645µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=7820 stripes=1 blocks=8 maxOutput=1232 maxBlock=1280 totalAlloc=1206104 time=538.573µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=7820 stripes=1 blocks=8 maxOutput=1232 maxBlock=1280 totalAlloc=1206104 time=283.348µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=10587 stripes=1 blocks=12 maxOutput=1232 maxBlock=1280 totalAlloc=2210000 time=700.968µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=10587 stripes=1 blocks=12 maxOutput=1232 maxBlock=1280 totalAlloc=2210016 time=968.021µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=10587 stripes=1 blocks=12 maxOutput=1232 maxBlock=1280 totalAlloc=2210000 time=646.376µs
+=== RUN   TestBacklogB2NDStripe2551/full-zeros
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=528 stripes=1 blocks=88 maxOutput=1536 maxBlock=16 totalAlloc=7680 time=432.853µs
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=528 stripes=1 blocks=88 maxOutput=1536 maxBlock=16 totalAlloc=7680 time=66.64µs
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=528 stripes=1 blocks=88 maxOutput=1536 maxBlock=16 totalAlloc=7680 time=383.89µs
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=14.752µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=14.902µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=14.142µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=108 stripes=1 blocks=6 maxOutput=24 maxBlock=16 totalAlloc=1008 time=18.928µs
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=108 stripes=1 blocks=6 maxOutput=24 maxBlock=16 totalAlloc=1008 time=17.116µs
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=108 stripes=1 blocks=6 maxOutput=24 maxBlock=16 totalAlloc=1008 time=15.954µs
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=160 stripes=1 blocks=16 maxOutput=128 maxBlock=16 totalAlloc=1712 time=24.507µs
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=160 stripes=1 blocks=16 maxOutput=128 maxBlock=16 totalAlloc=1712 time=21.383µs
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=160 stripes=1 blocks=16 maxOutput=128 maxBlock=16 totalAlloc=1712 time=19.019µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=12.278µs
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=10.787µs
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=12.199µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=11.968µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=11.086µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=11.727µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=11.938µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=12.669µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=34 stripes=1 blocks=1 maxOutput=2 maxBlock=16 totalAlloc=416 time=12.909µs
+=== RUN   TestBacklogB2NDStripe2551/asarray-zeros
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=1536 maxBlock=0 totalAlloc=4688 time=34.001µs
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=1536 maxBlock=0 totalAlloc=4688 time=29.875µs
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=1536 maxBlock=0 totalAlloc=4688 time=27.622µs
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=10.175µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=6.279µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.513µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=24 maxBlock=0 totalAlloc=432 time=9.064µs
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=24 maxBlock=0 totalAlloc=432 time=10.165µs
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=24 maxBlock=0 totalAlloc=432 time=8.593µs
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=128 maxBlock=0 totalAlloc=848 time=13.1µs
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=128 maxBlock=0 totalAlloc=848 time=32.78µs
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=128 maxBlock=0 totalAlloc=848 time=41.162µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.393µs
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.643µs
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.322µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.113µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=9.083µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.813µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=9.264µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=31.057µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=0 stripes=1 blocks=0 maxOutput=2 maxBlock=0 totalAlloc=240 time=8.913µs
+=== RUN   TestBacklogB2NDStripe2551/lz4-old
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=7853156 stripes=8 blocks=372 maxOutput=1046750 maxBlock=21200 totalAlloc=34059400 time=19.753123ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=7705078 stripes=8 blocks=365 maxOutput=1017600 maxBlock=21200 totalAlloc=33607896 time=32.949076ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=7705078 stripes=2 blocks=365 maxOutput=4070400 maxBlock=21200 totalAlloc=33558456 time=30.592228ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=21220 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=72080 time=54.492µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=72080 time=31.297µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=72080 time=58.639µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=7705078 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=25823112 time=12.759908ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=7705078 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=25823112 time=11.504685ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=7705078 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=25823112 time=10.948389ms
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=21220 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=74752 time=26.861µs
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=74752 time=20.521µs
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=74752 time=20.2µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=800517 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=2857920 time=1.458517ms
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=800517 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=2857920 time=1.169246ms
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=800517 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=2857920 time=951.462µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=63657 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=216656 time=82.735µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=63657 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=216656 time=75.474µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=63657 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=216656 time=77.737µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=63632 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=132272 time=43.676µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=63632 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=132272 time=40.712µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=63632 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=132272 time=36.315µs
+=== RUN   TestBacklogB2NDStripe2551/lz4-new
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=7853164 stripes=8 blocks=372 maxOutput=1046750 maxBlock=21200 totalAlloc=34059400 time=27.959403ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=7705086 stripes=8 blocks=365 maxOutput=1017600 maxBlock=21200 totalAlloc=33607896 time=425.348166ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=7705086 stripes=2 blocks=365 maxOutput=4070400 maxBlock=21200 totalAlloc=33558456 time=692.449173ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=21220 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=72080 time=344.961µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=72080 time=127.372µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2 maxBlock=21200 totalAlloc=72080 time=117.868µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=7705086 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=25823112 time=25.314019ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=7705086 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=25823112 time=10.033418ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=7705086 stripes=1 blocks=365 maxOutput=5840 maxBlock=21200 totalAlloc=25823112 time=14.27372ms
+    regression_test.go:879: query=map budget=1048576 align=false sourceBytes=21220 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=74752 time=40.651µs
+    regression_test.go:879: query=map budget=1048576 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=74752 time=25.799µs
+    regression_test.go:879: query=map budget=4194304 align=true sourceBytes=21220 stripes=1 blocks=1 maxOutput=2650 maxBlock=21200 totalAlloc=74752 time=28.953µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=800517 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=2857920 time=1.853679ms
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=800517 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=2857920 time=1.142965ms
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=800517 stripes=1 blocks=38 maxOutput=5840 maxBlock=21200 totalAlloc=2857920 time=1.285511ms
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=63657 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=216656 time=50.896µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=63657 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=216656 time=135.27µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=63657 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=216656 time=155.41µs
+    regression_test.go:879: query=random-window budget=1048576 align=false sourceBytes=63632 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=132272 time=53.812µs
+    regression_test.go:879: query=random-window budget=1048576 align=true sourceBytes=63632 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=132272 time=34.382µs
+    regression_test.go:879: query=random-window budget=4194304 align=true sourceBytes=63632 stripes=1 blocks=3 maxOutput=1232 maxBlock=21200 totalAlloc=132272 time=30.516µs
+=== RUN   TestBacklogB2NDStripe2551/fashion-bitshuffle
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=6045788 stripes=8 blocks=13456 maxOutput=1048208 maxBlock=588 totalAlloc=1705118616 time=691.29168ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=5991456 stripes=8 blocks=13344 maxOutput=990976 maxBlock=588 totalAlloc=1689979176 time=713.311724ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=5991456 stripes=2 blocks=13344 maxOutput=4139520 maxBlock=588 totalAlloc=1689951688 time=962.009784ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=1122 stripes=1 blocks=1 maxOutput=1 maxBlock=588 totalAlloc=145624 time=3.119805ms
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=1122 stripes=1 blocks=1 maxOutput=1 maxBlock=588 totalAlloc=145624 time=1.496404ms
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=1122 stripes=1 blocks=1 maxOutput=1 maxBlock=588 totalAlloc=145624 time=1.549031ms
+    regression_test.go:879: query=last budget=1048576 align=false sourceBytes=617 stripes=1 blocks=1 maxOutput=1 maxBlock=588 totalAlloc=146904 time=1.531466ms
+    regression_test.go:879: query=last budget=1048576 align=true sourceBytes=617 stripes=1 blocks=1 maxOutput=1 maxBlock=588 totalAlloc=146904 time=1.175301ms
+    regression_test.go:879: query=last budget=4194304 align=true sourceBytes=617 stripes=1 blocks=1 maxOutput=1 maxBlock=588 totalAlloc=146904 time=1.152467ms
+    regression_test.go:879: query=row budget=1048576 align=false sourceBytes=8106 stripes=1 blocks=16 maxOutput=784 maxBlock=588 totalAlloc=2319920 time=25.326738ms
+    regression_test.go:879: query=row budget=1048576 align=true sourceBytes=8106 stripes=1 blocks=16 maxOutput=784 maxBlock=588 totalAlloc=2319920 time=7.571938ms
+    regression_test.go:879: query=row budget=4194304 align=true sourceBytes=8106 stripes=1 blocks=16 maxOutput=784 maxBlock=588 totalAlloc=2319936 time=6.942131ms
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=542748 stripes=1 blocks=834 maxOutput=10000 maxBlock=588 totalAlloc=63101176 time=382.795683ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=542748 stripes=1 blocks=834 maxOutput=10000 maxBlock=588 totalAlloc=63101176 time=44.024488ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=542748 stripes=1 blocks=834 maxOutput=10000 maxBlock=588 totalAlloc=63101192 time=40.158429ms
+    regression_test.go:879: query=edge budget=1048576 align=false sourceBytes=33161 stripes=1 blocks=77 maxOutput=3636 maxBlock=588 totalAlloc=11259568 time=5.766324ms
+    regression_test.go:879: query=edge budget=1048576 align=true sourceBytes=33161 stripes=1 blocks=77 maxOutput=3636 maxBlock=588 totalAlloc=11259600 time=4.956866ms
+    regression_test.go:879: query=edge budget=4194304 align=true sourceBytes=33161 stripes=1 blocks=77 maxOutput=3636 maxBlock=588 totalAlloc=11259600 time=4.716026ms
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=36048 stripes=1 blocks=57 maxOutput=666 maxBlock=588 totalAlloc=7042072 time=6.683997ms
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=36048 stripes=1 blocks=57 maxOutput=666 maxBlock=588 totalAlloc=7042072 time=11.479399ms
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=36048 stripes=1 blocks=57 maxOutput=666 maxBlock=588 totalAlloc=7042072 time=1.954013ms
+=== RUN   TestBacklogB2NDStripe2551/fashion-edge
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=7010829 stripes=7 blocks=51516 maxOutput=1048275 maxBlock=210 totalAlloc=58921952 time=188.133662ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=6973874 stripes=7 blocks=51300 maxOutput=1020600 maxBlock=210 totalAlloc=58665640 time=150.912759ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=6973874 stripes=2 blocks=51300 maxOutput=4167450 maxBlock=210 totalAlloc=58648904 time=113.9837ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=466 stripes=1 blocks=1 maxOutput=1 maxBlock=210 totalAlloc=4224 time=24.136µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=466 stripes=1 blocks=1 maxOutput=1 maxBlock=210 totalAlloc=4224 time=26.18µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=466 stripes=1 blocks=1 maxOutput=1 maxBlock=210 totalAlloc=4224 time=31.667µs
+    regression_test.go:879: query=last budget=1048576 align=false sourceBytes=381 stripes=1 blocks=1 maxOutput=1 maxBlock=210 totalAlloc=3568 time=19.549µs
+    regression_test.go:879: query=last budget=1048576 align=true sourceBytes=381 stripes=1 blocks=1 maxOutput=1 maxBlock=210 totalAlloc=3568 time=15.944µs
+    regression_test.go:879: query=last budget=4194304 align=true sourceBytes=381 stripes=1 blocks=1 maxOutput=1 maxBlock=210 totalAlloc=3568 time=15.403µs
+    regression_test.go:879: query=row budget=1048576 align=false sourceBytes=5896 stripes=1 blocks=36 maxOutput=675 maxBlock=210 totalAlloc=46720 time=103.196µs
+    regression_test.go:879: query=row budget=1048576 align=true sourceBytes=5896 stripes=1 blocks=36 maxOutput=675 maxBlock=210 totalAlloc=46720 time=83.666µs
+    regression_test.go:879: query=row budget=4194304 align=true sourceBytes=5896 stripes=1 blocks=36 maxOutput=675 maxBlock=210 totalAlloc=46720 time=96.766µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=210116 stripes=1 blocks=1425 maxOutput=9973 maxBlock=210 totalAlloc=2319232 time=6.243511ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=210116 stripes=1 blocks=1425 maxOutput=9973 maxBlock=210 totalAlloc=2319232 time=3.508926ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=210116 stripes=1 blocks=1425 maxOutput=9973 maxBlock=210 totalAlloc=2319232 time=4.393091ms
+    regression_test.go:879: query=edge budget=1048576 align=false sourceBytes=25851 stripes=1 blocks=260 maxOutput=3624 maxBlock=210 totalAlloc=307392 time=506.774µs
+    regression_test.go:879: query=edge budget=1048576 align=true sourceBytes=25851 stripes=1 blocks=260 maxOutput=3624 maxBlock=210 totalAlloc=307392 time=798.248µs
+    regression_test.go:879: query=edge budget=4194304 align=true sourceBytes=25851 stripes=1 blocks=260 maxOutput=3624 maxBlock=210 totalAlloc=307392 time=373.032µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=20729 stripes=1 blocks=96 maxOutput=664 maxBlock=210 totalAlloc=137648 time=172.28µs
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=20729 stripes=1 blocks=96 maxOutput=664 maxBlock=210 totalAlloc=137648 time=170.587µs
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=20729 stripes=1 blocks=96 maxOutput=664 maxBlock=210 totalAlloc=137648 time=191.959µs
+=== RUN   TestBacklogB2NDStripe2551/sift-bitshuffle
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=1833751 stripes=5 blocks=5000 maxOutput=1048576 maxBlock=1024 totalAlloc=721980360 time=309.311198ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=1833751 stripes=5 blocks=5000 maxOutput=1048576 maxBlock=1024 totalAlloc=721980568 time=309.847171ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=1833751 stripes=2 blocks=5000 maxOutput=4194304 maxBlock=1024 totalAlloc=721979536 time=226.472592ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=505 stripes=1 blocks=1 maxOutput=4 maxBlock=1024 totalAlloc=146608 time=66.92µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=505 stripes=1 blocks=1 maxOutput=4 maxBlock=1024 totalAlloc=146608 time=261.595µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=505 stripes=1 blocks=1 maxOutput=4 maxBlock=1024 totalAlloc=146608 time=180.362µs
+    regression_test.go:879: query=last budget=1048576 align=false sourceBytes=515 stripes=1 blocks=1 maxOutput=4 maxBlock=1024 totalAlloc=146672 time=111.808µs
+    regression_test.go:879: query=last budget=1048576 align=true sourceBytes=515 stripes=1 blocks=1 maxOutput=4 maxBlock=1024 totalAlloc=146672 time=43.465µs
+    regression_test.go:879: query=last budget=4194304 align=true sourceBytes=515 stripes=1 blocks=1 maxOutput=4 maxBlock=1024 totalAlloc=146672 time=37.437µs
+    regression_test.go:879: query=row budget=1048576 align=false sourceBytes=3087 stripes=1 blocks=8 maxOutput=512 maxBlock=1024 totalAlloc=1159648 time=343.297µs
+    regression_test.go:879: query=row budget=1048576 align=true sourceBytes=3087 stripes=1 blocks=8 maxOutput=512 maxBlock=1024 totalAlloc=1159648 time=598.623µs
+    regression_test.go:879: query=row budget=4194304 align=true sourceBytes=3087 stripes=1 blocks=8 maxOutput=512 maxBlock=1024 totalAlloc=1159648 time=359.963µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=242164 stripes=1 blocks=625 maxOutput=40000 maxBlock=1024 totalAlloc=89611816 time=29.107041ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=242164 stripes=1 blocks=625 maxOutput=40000 maxBlock=1024 totalAlloc=89611832 time=29.699915ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=242164 stripes=1 blocks=625 maxOutput=40000 maxBlock=1024 totalAlloc=89611960 time=36.251124ms
+    regression_test.go:879: query=edge budget=1048576 align=false sourceBytes=21794 stripes=1 blocks=57 maxOutput=39996 maxBlock=1024 totalAlloc=8232872 time=2.642424ms
+    regression_test.go:879: query=edge budget=1048576 align=true sourceBytes=21794 stripes=1 blocks=57 maxOutput=39996 maxBlock=1024 totalAlloc=8232856 time=2.604788ms
+    regression_test.go:879: query=edge budget=4194304 align=true sourceBytes=21794 stripes=1 blocks=57 maxOutput=39996 maxBlock=1024 totalAlloc=8232856 time=3.084241ms
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=32150 stripes=1 blocks=84 maxOutput=21312 maxBlock=1024 totalAlloc=11964296 time=3.440298ms
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=32150 stripes=1 blocks=84 maxOutput=21312 maxBlock=1024 totalAlloc=11964296 time=3.869906ms
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=32150 stripes=1 blocks=84 maxOutput=21312 maxBlock=1024 totalAlloc=11964296 time=4.907861ms
+=== RUN   TestBacklogB2NDStripe2551/sift-edge
+    regression_test.go:879: query=full budget=1048576 align=false sourceBytes=4294329 stripes=5 blocks=10860 maxOutput=1048512 maxBlock=600 totalAlloc=48698040 time=49.245003ms
+    regression_test.go:879: query=full budget=1048576 align=true sourceBytes=4267296 stripes=5 blocks=10800 maxOutput=1034796 maxBlock=600 totalAlloc=48439368 time=54.23755ms
+    regression_test.go:879: query=full budget=4194304 align=true sourceBytes=4267296 stripes=2 blocks=10800 maxOutput=4188460 maxBlock=600 totalAlloc=48422864 time=54.157721ms
+    regression_test.go:879: query=point budget=1048576 align=false sourceBytes=350 stripes=1 blocks=1 maxOutput=4 maxBlock=600 totalAlloc=4168 time=118.98µs
+    regression_test.go:879: query=point budget=1048576 align=true sourceBytes=350 stripes=1 blocks=1 maxOutput=4 maxBlock=600 totalAlloc=4168 time=22.444µs
+    regression_test.go:879: query=point budget=4194304 align=true sourceBytes=350 stripes=1 blocks=1 maxOutput=4 maxBlock=600 totalAlloc=4168 time=23.526µs
+    regression_test.go:879: query=last budget=1048576 align=false sourceBytes=485 stripes=1 blocks=1 maxOutput=4 maxBlock=600 totalAlloc=5848 time=23.436µs
+    regression_test.go:879: query=last budget=1048576 align=true sourceBytes=485 stripes=1 blocks=1 maxOutput=4 maxBlock=600 totalAlloc=5848 time=24.357µs
+    regression_test.go:879: query=last budget=4194304 align=true sourceBytes=485 stripes=1 blocks=1 maxOutput=4 maxBlock=600 totalAlloc=5848 time=122.755µs
+    regression_test.go:879: query=row budget=1048576 align=false sourceBytes=6824 stripes=1 blocks=15 maxOutput=508 maxBlock=600 totalAlloc=67152 time=181.083µs
+    regression_test.go:879: query=row budget=1048576 align=true sourceBytes=6824 stripes=1 blocks=15 maxOutput=508 maxBlock=600 totalAlloc=67152 time=47.181µs
+    regression_test.go:879: query=row budget=4194304 align=true sourceBytes=6824 stripes=1 blocks=15 maxOutput=508 maxBlock=600 totalAlloc=67152 time=44.728µs
+    regression_test.go:879: query=series budget=1048576 align=false sourceBytes=161551 stripes=1 blocks=720 maxOutput=39932 maxBlock=600 totalAlloc=2340144 time=2.31417ms
+    regression_test.go:879: query=series budget=1048576 align=true sourceBytes=161551 stripes=1 blocks=720 maxOutput=39932 maxBlock=600 totalAlloc=2340144 time=3.251488ms
+    regression_test.go:879: query=series budget=4194304 align=true sourceBytes=161551 stripes=1 blocks=720 maxOutput=39932 maxBlock=600 totalAlloc=2340144 time=1.982099ms
+    regression_test.go:879: query=edge budget=1048576 align=false sourceBytes=54989 stripes=1 blocks=132 maxOutput=39908 maxBlock=600 totalAlloc=619832 time=851.709µs
+    regression_test.go:879: query=edge budget=1048576 align=true sourceBytes=54989 stripes=1 blocks=132 maxOutput=39908 maxBlock=600 totalAlloc=619832 time=350.93µs
+    regression_test.go:879: query=edge budget=4194304 align=true sourceBytes=54989 stripes=1 blocks=132 maxOutput=39908 maxBlock=600 totalAlloc=619832 time=311.209µs
+    regression_test.go:879: query=region budget=1048576 align=false sourceBytes=48984 stripes=1 blocks=98 maxOutput=21280 maxBlock=600 totalAlloc=404808 time=727.422µs
+    regression_test.go:879: query=region budget=1048576 align=true sourceBytes=48984 stripes=1 blocks=98 maxOutput=21280 maxBlock=600 totalAlloc=404808 time=284.038µs
+    regression_test.go:879: query=region budget=4194304 align=true sourceBytes=48984 stripes=1 blocks=98 maxOutput=21280 maxBlock=600 totalAlloc=404808 time=190.087µs
+--- PASS: TestBacklogB2NDStripe2551 (14.55s)
+    --- PASS: TestBacklogB2NDStripe2551/map-old (1.41s)
+    --- PASS: TestBacklogB2NDStripe2551/map-new (0.74s)
+    --- PASS: TestBacklogB2NDStripe2551/point-old (3.03s)
+    --- PASS: TestBacklogB2NDStripe2551/point-new (3.17s)
+    --- PASS: TestBacklogB2NDStripe2551/full-zeros (0.01s)
+    --- PASS: TestBacklogB2NDStripe2551/asarray-zeros (0.00s)
+    --- PASS: TestBacklogB2NDStripe2551/lz4-old (0.17s)
+    --- PASS: TestBacklogB2NDStripe2551/lz4-new (1.26s)
+    --- PASS: TestBacklogB2NDStripe2551/fashion-bitshuffle (3.01s)
+    --- PASS: TestBacklogB2NDStripe2551/fashion-edge (0.54s)
+    --- PASS: TestBacklogB2NDStripe2551/sift-bitshuffle (0.99s)
+    --- PASS: TestBacklogB2NDStripe2551/sift-edge (0.20s)
+PASS

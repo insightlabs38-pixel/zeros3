@@ -1,0 +1,2 @@
+# Actual native stepped canonical B2ND and external NPY
+Exact DF235 reference0, all45 actual full/step2/step3 selections across15 genuine producer layouts (scalar/empty, rank1/4/8, BE integers/complex, float16/bool, NaN/repeated and weather point/map). Exact raw stored element hashes and canonical little-endian bit hashes, complex per-component endian conversion preserving raw bits. Native-written45 NPY independently reopened exact shape/dtype/hash in NumPy, external0. No native public API yet, integrated as prerequisite in2553.
