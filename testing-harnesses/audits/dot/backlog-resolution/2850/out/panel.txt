@@ -1,0 +1,24 @@
+=== RUN   TestBacklogNativeLogicalCarryBudget2850
+    regression_test.go:138: native eligible pack=048e530683e007037ffe9131c87a593d8ee1a04ca2de97b345d6b76d4a85e26d logical carry=36597 estimated reclaim=9735 physical=50900 live=66 dead=33
+    regression_test.go:138: native eligible pack=167b358ffdc1116e886d5510c07182beb9d870b050639887363419a161eac8d3 logical carry=53232 estimated reclaim=246240 physical=306080 live=96 dead=512
+    regression_test.go:138: native eligible pack=2c2c0ba53bca0953509457c58166d98b63dac1359ad7cf536bb2693e6b68e702 logical carry=0 estimated reclaim=29750 physical=29750 live=0 dead=92
+    regression_test.go:138: native eligible pack=2efec3497406381f3219680f83d5de3899d3ba2348fdac5bd183a715a06f3796 logical carry=88720 estimated reclaim=170020 physical=269700 live=160 dead=392
+    regression_test.go:138: native eligible pack=421ea999adc763acad9fea84335bdf18e9fc7287e0705b30d1cdd892f305a008 logical carry=4436 estimated reclaim=96152 physical=101212 live=8 dead=192
+    regression_test.go:138: native eligible pack=466ac87bcc111e045d49ae2a16cff9eedc0629ebbe96087af1eb5453c54b55bb logical carry=85393 estimated reclaim=80315 physical=176260 live=154 dead=249
+    regression_test.go:138: native eligible pack=53cd3ffc365c4de49455ea9260c5d9046a086be54083ac314a19bf051169837e logical carry=4436 estimated reclaim=70165 physical=75225 live=8 dead=154
+    regression_test.go:138: native eligible pack=65e5918f1eee6c73ac98dc81660fa99693fa6e2c2cd6c5ee7f54b2d37e4816f6 logical carry=128644 estimated reclaim=52700 physical=197200 live=232 dead=152
+    regression_test.go:138: native eligible pack=7a4074d3b6126d5981240387753375be28201cc181e4a99a1482c29380e0289d logical carry=136407 estimated reclaim=105390 physical=258605 live=246 dead=300
+    regression_test.go:138: native eligible pack=ca542a26cabdcfeb2945a7ab77ec9f4c963af4defd1ec71e77935c30b458f912 logical carry=76521 estimated reclaim=129775 physical=215760 live=138 dead=327
+    regression_test.go:138: native eligible pack=ce828d3e8290872030f074943cbbbdcb499d126a0920b6b58a2f77558e04b834 logical carry=44360 estimated reclaim=44180 physical=94060 live=80 dead=112
+    regression_test.go:138: native eligible pack=cf89d35360756e993b5fd572456c4840bc8567f6c2f2562e633be04a10c66bde logical carry=43251 estimated reclaim=145725 physical=194360 live=78 dead=354
+    regression_test.go:138: native eligible pack=df0a4ddafe0044d4f29c09868912a386b9cc160206911591e44c45303df3edb0 logical carry=0 estimated reclaim=203840 physical=203840 live=0 dead=504
+    regression_test.go:151: native selection budget=32768 gain=399907 cost=8872 optimum=399907
+    regression_test.go:151: native selection budget=65536 gain=646147 cost=62104 optimum=646147
+    regression_test.go:151: native selection budget=131072 gain=791872 cost=105355 optimum=791872
+    regression_test.go:151: native selection budget=262144 gain=1006072 cost=238435 optimum=1006072
+    regression_test.go:151: native selection budget=524288 gain=1277372 cost=492396 optimum=1277372
+    regression_test.go:194: native CLI actual selected=6 deferred=7 carry=105355 actual logical=105355 estimated reclaimed=792112 actual reclaimed=792112
+--- PASS: TestBacklogNativeLogicalCarryBudget2850 (2.26s)
+=== RUN   TestBacklogCarryBudgetCLI2850
+--- PASS: TestBacklogCarryBudgetCLI2850 (0.00s)
+PASS

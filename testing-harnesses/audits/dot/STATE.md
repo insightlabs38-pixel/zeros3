@@ -5864,3 +5864,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 11:58 UTC: 556b948e verified34 files count617, 2845 exact all0 candidate recorded but paired2848 before promotion. 2846 native reference0 actual logical105,355/reclaim792,120. 2847 no-mutation actual geometry0, 2849 private filesystem probe showed no reflink but copy punch exact. Native independent2850 queued, original owner DF235. User/activity updated11:58. No cumulative.
 
 2026-12-28 12:01 UTC: 671dc049 verified24 files count617; 2848 paired cost reference0 shows real cold cost (small complex+47% median, base+8%) and strong warm T5. Hold broad 2845, 2851 admission refinement independent same-slot queued with paired2852. 2850 native carry-budget normal compiling, no acceptance. Next distinct original LR19-02 actual published root cache shape/retained concurrency evaluation, not reducing charge on simulated frames. No cumulative.
+
+2026-12-28 12:04 UTC: cf36d12e verified19 files count617; 2850 native normal/producer and named race pass, exact replay receipt pending. 2851/2852 queued, 2853 actual published TAR root/cache study queued. Reclaimed148.69MB and178.53MB reproducible aged compiler cache12:02/12:03. Automation refreshed12:03. No cumulative.
+
+2026-12-28 12:04 UTC: 2850 exact all0 finalb52285b9 independent #618 qualifies; publication readback pending. Previous verified count617 until publication. 2851 native queued behind this completed gate, paired2852 and real TAR root2853 queued independently. No cumulative.

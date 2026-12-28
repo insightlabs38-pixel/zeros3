@@ -1,0 +1,158 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61654,7 +61654,8 @@
+ 	Tier           string // "" or "all": every tier; otherwise only packs in that tier
+ 	TargetBytes    int64
+ 	MaxLivePercent int
+-	MaxSourcePacks int // zero leaves the selection unbounded
++	MaxSourcePacks int   // zero leaves the selection unbounded
++	MaxCarryBytes  int64 // selected live logical bytes; zero leaves the selection unbounded
+ 	DryRun         bool
+ 	Compress       bool
+ 	// Recompress also selects fully live packs that still hold raw records, so
+@@ -61707,6 +61708,73 @@
+ 	return enc
+ }
+ 
++// budgetRepackPacks selects the best of two deterministic greedy orders
++// (absolute reclaim and reclaim per logical carry byte). Selection is an
++// estimate, not a cap on physical input, verification, or scratch bytes.
++// A count budget still applies when supplied. Zero-copy dead packs participate
++// without charging logical carry. We do not change any eligibility or liveness
++// checks performed before this selection.
++func budgetRepackPacks(sel []packUsage, budget int64, count int) (chosen []packUsage, carry int64) {
++	fits := func(cost int64, n int, u packUsage) bool {
++		return u.LiveLogicalBytes >= 0 && u.LiveLogicalBytes <= budget-cost && (count == 0 || n < count)
++	}
++	all := true
++	for i, u := range sel {
++		if !fits(carry, i, u) {
++			all = false
++			break
++		}
++		carry += u.LiveLogicalBytes
++	}
++	if all {
++		return sel, carry
++	}
++	type choice struct {
++		rows       []packUsage
++		cost, gain int64
++	}
++	pick := func(ratio bool) choice {
++		order := slices.Clone(sel)
++		slices.SortStableFunc(order, func(a, b packUsage) int {
++			ac, bc := a.LiveLogicalBytes, b.LiveLogicalBytes
++			ag, bg := max(a.benefit(), int64(0)), max(b.benefit(), int64(0))
++			if ratio && ac == 0 && bc != 0 {
++				return -1
++			}
++			if ratio && bc == 0 && ac != 0 {
++				return 1
++			}
++			if ratio && ac > 0 && bc > 0 {
++				ah, al := bits.Mul64(uint64(ag), uint64(bc))
++				bh, bl := bits.Mul64(uint64(bg), uint64(ac))
++				if c := cmp.Compare(bh, ah); c != 0 {
++					return c
++				}
++				if c := cmp.Compare(bl, al); c != 0 {
++					return c
++				}
++			}
++			return cmp.Compare(bg, ag)
++		})
++		var c choice
++		for _, u := range order {
++			if !fits(c.cost, len(c.rows), u) {
++				continue
++			}
++			c.rows = append(c.rows, u)
++			c.cost += u.LiveLogicalBytes
++			g := max(u.benefit(), int64(0))
++			c.gain += min(g, math.MaxInt64-c.gain)
++		}
++		return c
++	}
++	a, b := pick(false), pick(true)
++	if b.gain > a.gain || b.gain == a.gain && b.cost < a.cost {
++		a = b
++	}
++	return a.rows, a.cost
++}
++
+ // RepackResult reports one repack pass. In a dry run the write figures are
+ // estimates of what an apply would do.
+ type RepackResult struct {
+@@ -61742,6 +61810,8 @@
+ 
+ 	PacksSelected      int   `json:"packs_selected"`
+ 	PacksDeferred      int   `json:"packs_deferred,omitempty"`
++	CarryBudgetBytes   int64 `json:"carry_budget_bytes,omitempty"`
++	SelectedCarryBytes int64 `json:"selected_carry_bytes,omitempty"`
+ 	PacksFullyDead     int   `json:"packs_fully_dead"`
+ 	PacksRewritten     int   `json:"packs_rewritten"`
+ 	PacksKeptUnchanged int   `json:"packs_kept_unchanged,omitempty"`
+@@ -64082,8 +64152,8 @@
+ 	if opt.TargetBytes <= 0 || opt.MaxLivePercent < 0 || opt.MaxLivePercent > 100 {
+ 		return res, errors.New("repack: pack size must be positive and the live threshold between 0 and 100")
+ 	}
+-	if opt.MaxSourcePacks < 0 {
+-		return res, errors.New("repack: source pack limit must be nonnegative")
++	if opt.MaxSourcePacks < 0 || opt.MaxCarryBytes < 0 {
++		return res, errors.New("repack: source pack and logical carry limits must be nonnegative")
+ 	}
+ 	if opt.VerifiedRaw && (opt.Compress || opt.BlockLog != 0 || len(opt.Prefix) != 0) {
+ 		return res, errors.New("repack: sealed raw carry requires -compression off and no block or preset encoding")
+@@ -64169,7 +64239,12 @@
+ 			return false
+ 		})
+ 	}
+-	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
++	if opt.MaxCarryBytes > 0 {
++		prior := len(sel)
++		sel, res.SelectedCarryBytes = budgetRepackPacks(sel, opt.MaxCarryBytes, opt.MaxSourcePacks)
++		res.CarryBudgetBytes = opt.MaxCarryBytes
++		res.PacksDeferred = prior - len(sel)
++	} else if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+ 		// A fully live, incompressible pack can be selected repeatedly by
+ 		// -recompress. Prefer expected freed bytes when bounding a pass.
+ 		slices.SortStableFunc(sel, func(a, b packUsage) int {
+@@ -64260,7 +64335,10 @@
+ 	fmt.Fprintf(w, "packs            %d | %d chunks | %d bytes\n", r.PackCount, r.PackedChunkCount, r.PackFileBytes)
+ 	fmt.Fprintf(w, "selected         %d packs | %d with no live chunk | %d partly dead\n", r.PacksSelected, r.PacksFullyDead, r.PacksRewritten)
+ 	if r.PacksDeferred > 0 {
+-		fmt.Fprintf(w, "deferred         %d packs under the source limit\n", r.PacksDeferred)
++		fmt.Fprintf(w, "deferred         %d packs under source/carry limits\n", r.PacksDeferred)
++	}
++	if r.CarryBudgetBytes > 0 {
++		fmt.Fprintf(w, "logical carry    %d selected / %d budget bytes (not physical IO)\n", r.SelectedCarryBytes, r.CarryBudgetBytes)
+ 	}
+ 	if r.PacksKeptUnchanged > 0 {
+ 		fmt.Fprintf(w, "kept unchanged   %d verified packs (%d logical bytes checked)\n", r.PacksKeptUnchanged, r.PreflightReadBytes)
+@@ -64289,6 +64367,7 @@
+ 	apply := fs.Bool("apply", false, "rewrite and remove packs (default: dry-run only, changes nothing)")
+ 	maxLive := fs.Int("max-live-percent", defaultRepackMaxLivePercent, "rewrite partly dead packs whose live share is below this percentage")
+ 	maxSourcePacks := fs.Int("max-source-packs", 0, "limit source packs in this pass, prioritizing reclaimable bytes (0 is unlimited)")
++	maxCarryBytes := fs.Int64("max-carry-bytes", 0, "limit selected live logical carry bytes, independently of physical IO, proof and scratch work (0 is unlimited)")
+ 	sizeMiB := fs.Int64("pack-size-mib", defaultPackTargetBytes>>20, "target pack size in MiB of chunk data before compression")
+ 	compression := fs.String("compression", "auto", "record compression for rewritten packs: auto (DEFLATE when it saves space) or off (raw records)")
+ 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+@@ -64338,7 +64417,7 @@
+ 		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
+ 		os.Exit(2)
+ 	}
+-	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit})
++	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, MaxCarryBytes: *maxCarryBytes, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit})
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errGCStoreInUse):
+@@ -159262,7 +159341,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "6fc66fbe10cc85dde57c5eb58fc3f09b3771a0dcf327bc2f403b0756665551f8"
+ 
+ // END rgProducerSource
+ 
