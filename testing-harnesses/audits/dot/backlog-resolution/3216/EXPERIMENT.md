@@ -1,0 +1,1 @@
+Independent deterministic fresh generation of exact small and large Arrow IPC source/merged manifests3210/3211, same pinned public actual airport input, Arrow25. Reproduction without raw external data redistribution. Exact wire/row/dictionary metadata evidence; no native change.

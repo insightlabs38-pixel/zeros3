@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeGeoSemantic3202
+    regression_test.go:57: actual gzip-v1.0.parquet semantic groups=16 pages=128 decoded page work=450801
+    regression_test.go:57: actual gzip-v2.0.parquet semantic groups=16 pages=48 decoded page work=458986
+    regression_test.go:57: actual zstd-v1.0.parquet semantic groups=16 pages=128 decoded page work=450801
+    regression_test.go:57: actual zstd-v2.0.parquet semantic groups=16 pages=48 decoded page work=458986
+--- PASS: TestBacklogNativeGeoSemantic3202 (0.13s)
+PASS

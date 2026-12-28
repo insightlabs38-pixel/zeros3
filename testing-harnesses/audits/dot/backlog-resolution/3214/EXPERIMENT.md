@@ -1,0 +1,1 @@
+Actual normal3208 one-pass native semantic proof receipts substituted into earlier actual query geometry3120 economics. Compare prior independently qualified two-pass proof3184 vs one-pass logical requests and break-even on same clustered/shuffled source. No device I/O or actual spatial predicate execution claim; native candidate still pending full independent qualification.

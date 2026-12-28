@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeALPHoldout3203
+    regression_test.go:78: actual incumbent structured fallback airport-unique.parquet: parquetz3: unsupported feature: no column chunk is logically decodable
+    regression_test.go:182: actual airport-unique.parquet raw fallback source=32303 logical ALP=0 expected=34 selected=68 decode=138.789µs
+    regression_test.go:184: actual airport-mixed.parquet bytes=67100 version=1 recipe=3812 members=71073 total=74885 logical=6 opaque=3 ALP logical=0 expected=14 selected=92 encode=67.302539ms decode=2.988948ms
+    regression_test.go:184: actual weather-mixed.parquet bytes=10480 version=1 recipe=2426 members=21131 total=23557 logical=3 opaque=9 ALP logical=0 expected=24 selected=60 encode=17.16027ms decode=1.427174ms
+--- PASS: TestBacklogNativeALPHoldout3203 (0.14s)
+PASS

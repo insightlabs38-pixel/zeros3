@@ -1,0 +1,290 @@
+{
+  "sources": [
+    {
+      "file": "airport-zstd.arrows",
+      "codec": "zstd",
+      "bytes": 19672,
+      "sha": "ba2158b9cc2ef20d943358b7715170ac1d7c35edba82031ea9fcedc30e37f49d",
+      "schema_end": 368,
+      "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+      "messages": [
+        {
+          "start": 0,
+          "end": 368,
+          "type": "schema"
+        },
+        {
+          "start": 368,
+          "end": 752,
+          "type": "dictionary",
+          "id": 0,
+          "delta": false
+        },
+        {
+          "start": 752,
+          "end": 2120,
+          "type": "dictionary",
+          "id": 1,
+          "delta": false
+        },
+        {
+          "start": 2120,
+          "end": 5176,
+          "type": "record batch"
+        },
+        {
+          "start": 5176,
+          "end": 5480,
+          "type": "dictionary",
+          "id": 0,
+          "delta": true
+        },
+        {
+          "start": 5480,
+          "end": 6864,
+          "type": "dictionary",
+          "id": 1,
+          "delta": true
+        },
+        {
+          "start": 6864,
+          "end": 9984,
+          "type": "record batch"
+        },
+        {
+          "start": 9984,
+          "end": 10352,
+          "type": "dictionary",
+          "id": 0,
+          "delta": false
+        },
+        {
+          "start": 10352,
+          "end": 11760,
+          "type": "dictionary",
+          "id": 1,
+          "delta": false
+        },
+        {
+          "start": 11760,
+          "end": 14832,
+          "type": "record batch"
+        },
+        {
+          "start": 14832,
+          "end": 15128,
+          "type": "dictionary",
+          "id": 0,
+          "delta": true
+        },
+        {
+          "start": 15128,
+          "end": 16544,
+          "type": "dictionary",
+          "id": 1,
+          "delta": true
+        },
+        {
+          "start": 16544,
+          "end": 19664,
+          "type": "record batch"
+        }
+      ],
+      "rows": 600,
+      "row_sha": "ee74ebd9cc61e357fc060cacdc175b06edd5f5a48cc87b78a64b46fa06612f5d"
+    },
+    {
+      "file": "airport-lz4.arrows",
+      "codec": "lz4",
+      "bytes": 23152,
+      "sha": "319f7ec13c19cb8f050f4e0e783eebc0d7527dac2b94a97dc5f63a74781b0339",
+      "schema_end": 368,
+      "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+      "messages": [
+        {
+          "start": 0,
+          "end": 368,
+          "type": "schema"
+        },
+        {
+          "start": 368,
+          "end": 848,
+          "type": "dictionary",
+          "id": 0,
+          "delta": false
+        },
+        {
+          "start": 848,
+          "end": 2760,
+          "type": "dictionary",
+          "id": 1,
+          "delta": false
+        },
+        {
+          "start": 2760,
+          "end": 6144,
+          "type": "record batch"
+        },
+        {
+          "start": 6144,
+          "end": 6448,
+          "type": "dictionary",
+          "id": 0,
+          "delta": true
+        },
+        {
+          "start": 6448,
+          "end": 8376,
+          "type": "dictionary",
+          "id": 1,
+          "delta": true
+        },
+        {
+          "start": 8376,
+          "end": 11768,
+          "type": "record batch"
+        },
+        {
+          "start": 11768,
+          "end": 12280,
+          "type": "dictionary",
+          "id": 0,
+          "delta": false
+        },
+        {
+          "start": 12280,
+          "end": 14216,
+          "type": "dictionary",
+          "id": 1,
+          "delta": false
+        },
+        {
+          "start": 14216,
+          "end": 17608,
+          "type": "record batch"
+        },
+        {
+          "start": 17608,
+          "end": 17896,
+          "type": "dictionary",
+          "id": 0,
+          "delta": true
+        },
+        {
+          "start": 17896,
+          "end": 19752,
+          "type": "dictionary",
+          "id": 1,
+          "delta": true
+        },
+        {
+          "start": 19752,
+          "end": 23144,
+          "type": "record batch"
+        }
+      ],
+      "rows": 600,
+      "row_sha": "e05ae9e150042381e8040c2510559b096bcf264f631de48288fd5dd3826fc57f"
+    },
+    {
+      "file": "airport-zstd2.arrows",
+      "codec": "zstd",
+      "bytes": 19256,
+      "sha": "027c2ad8ef89e053edd1166a652663ce0100a989f5c867b06ac37a7904baaf3e",
+      "schema_end": 368,
+      "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+      "messages": [
+        {
+          "start": 0,
+          "end": 368,
+          "type": "schema"
+        },
+        {
+          "start": 368,
+          "end": 768,
+          "type": "dictionary",
+          "id": 0,
+          "delta": false
+        },
+        {
+          "start": 768,
+          "end": 2120,
+          "type": "dictionary",
+          "id": 1,
+          "delta": false
+        },
+        {
+          "start": 2120,
+          "end": 5184,
+          "type": "record batch"
+        },
+        {
+          "start": 5184,
+          "end": 5472,
+          "type": "dictionary",
+          "id": 0,
+          "delta": true
+        },
+        {
+          "start": 5472,
+          "end": 6704,
+          "type": "dictionary",
+          "id": 1,
+          "delta": true
+        },
+        {
+          "start": 6704,
+          "end": 9832,
+          "type": "record batch"
+        },
+        {
+          "start": 9832,
+          "end": 10232,
+          "type": "dictionary",
+          "id": 0,
+          "delta": false
+        },
+        {
+          "start": 10232,
+          "end": 11520,
+          "type": "dictionary",
+          "id": 1,
+          "delta": false
+        },
+        {
+          "start": 11520,
+          "end": 14600,
+          "type": "record batch"
+        },
+        {
+          "start": 14600,
+          "end": 14864,
+          "type": "dictionary",
+          "id": 0,
+          "delta": true
+        },
+        {
+          "start": 14864,
+          "end": 16128,
+          "type": "dictionary",
+          "id": 1,
+          "delta": true
+        },
+        {
+          "start": 16128,
+          "end": 19248,
+          "type": "record batch"
+        }
+      ],
+      "rows": 600,
+      "row_sha": "984ac78fb2fdab6f1981fcddf43bd471832bbdaf73c8a3d0886a1ae81012d3b0"
+    }
+  ],
+  "merged_bytes": 61328,
+  "merged_sha": "6acee9d2ad10ced5de36013a455622ff6625d952ecba316fcc0a7d9ebe829cb5",
+  "merged_rows": 1800,
+  "merged_row_sha": "445a2c5ed7f3b4b41a21fa7815e89e67de944694c85e98687b8fb105c0c10b1c",
+  "dictionary_deltas": 12,
+  "source_bytes": 62080,
+  "arrow": "25.0.1"
+}

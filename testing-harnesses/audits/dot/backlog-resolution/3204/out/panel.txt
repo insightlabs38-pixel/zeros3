@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeALPHoldout3204
+    regression_test.go:139: actual airport-unique.parquet bytes=32303 version=65 recipe=4329 members=53447 total=57776 logical=8 opaque=0 ALP logical=34 expected=34 selected=68 encode=2.151379ms decode=2.400796ms
+    regression_test.go:139: actual airport-mixed.parquet bytes=67100 version=65 recipe=4629 members=82871 total=87500 logical=9 opaque=0 ALP logical=14 expected=14 selected=92 encode=71.100768ms decode=3.614328ms
+    regression_test.go:139: actual weather-mixed.parquet bytes=10480 version=65 recipe=3340 members=38273 total=41613 logical=12 opaque=0 ALP logical=24 expected=24 selected=60 encode=17.765624ms decode=1.423681ms
+--- PASS: TestBacklogNativeALPHoldout3204 (0.12s)
+PASS
