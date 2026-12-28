@@ -1,0 +1,17 @@
+arm=BQ set=uncached HOLD=1 NOTRACE=1 AUTH=0
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=3 workers=2
+shape=exe/0/3/27 lower=6368 wire=138385269 program=354659728 contained=1878436 largeWire=136441185 largeTemp=347202120 literalWire=136441185 literalSpan=347201672 literalFull=582866658 literalSlice=113246208 already=0 literalMiss=922605282 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=46851507 pinDemand=442368 emitted=0 literalCopy=696112866 xorCopy=0 plainCopy=737019 offered=0 requested=0 expired=0 accepted=0 transferred=0
+chunkHits=9596 misses=1097 admits=511 evictions=0 keptB=10898479 budgetB=33554432
+gcRuns=13 gcPauseUS=100191
+periods=23 throttled=21 throttledUS=1266305
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:0 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:78576 First:3186 Misses:3182 Admits:3144 Evictions:0 Waits:52}
+case=exe/0/3/27 MBs=337.6 wallMS=2258.16 cpuUSop=166797.8 first50=32346 first95=59299 p50=216312 p95=470193 p99=473310 heapBop=46652850 allocOp=14805 rssKiB=301824 packBop=0 preads=0.00 syscr=14352 syscw=404 diskR=0 diskW=0 scrub=0
+shape=exe/4177/3/76 lower=72 wire=113217410 program=297808184 contained=5 largeWire=113217405 largeTemp=297795939 literalWire=113217405 literalSpan=297795584 literalFull=61869731 literalSlice=241525114 already=0 literalMiss=938907982 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=15702796 pinDemand=278528 emitted=0 literalCopy=303394845 xorCopy=0 plainCopy=294937 offered=0 requested=0 expired=0 accepted=0 transferred=0
+chunkHits=7934 misses=0 admits=0 evictions=0 keptB=10898479 budgetB=33554432
+gcRuns=8 gcPauseUS=3710
+periods=10 throttled=10 throttledUS=269815
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:0 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:111735 First:3221 Misses:3219 Admits:3144 Evictions:0 Waits:84}
+case=exe/4177/3/76 MBs=318.3 wallMS=1021.25 cpuUSop=26536.3 first50=21602 first95=55843 p50=38536 p95=77561 p99=85920 heapBop=9771623 allocOp=2159 rssKiB=301824 packBop=0 preads=0.00 syscr=5668 syscw=396 diskR=0 diskW=0 scrub=0
+PASS
