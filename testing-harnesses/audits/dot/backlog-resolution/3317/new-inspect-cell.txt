@@ -1,0 +1,61 @@
+			md, crc, crcc := false, false, false
+			if ch.name == "inline" {
+				for _, r := range refs {
+					if r.Checksum != nil {
+						alg, _, _ := strings.Cut(*r.Checksum, ":")
+						md = md || alg == "MD5"
+						crc = crc || alg == "CRC32"
+						crcc = crcc || alg == "CRC32C"
+					}
+				}
+			}
+			at:=0
+			e:=pqSemanticColumn(rd,f,&rg.Chunks[ch.ord],rg.NumRows,lim,func(rp,d int,b []byte)error{
+                if rp!=0||at>=n{return fmt.Errorf("FILE row geometry")};i:=at;at++;null:=rep==1&&d==0
+                if nullKnown[i]&&refs[i].Null!=null{return fmt.Errorf("FILE group-null levels disagree")};nullKnown[i]=true;refs[i].Null=null
+                if d!=maxDef{if b!=nil{return fmt.Errorf("FILE null has physical value")};return nil}
+				var v pqFileRefCell
+				if ch.phys == repPQTInt64 {
+					if len(b) != 8 {
+						return fmt.Errorf("FILE int64 record")
+					}
+					v.number = int64(binary.LittleEndian.Uint64(b))
+				} else {
+					if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) != uint64(len(b)-4) {
+						return fmt.Errorf("FILE byte-array record")
+					}
+					p := b[4:]
+					if ch.name == "inline" {
+						v.width = int64(len(p))
+						if v.width > l.MaxInlineBytes-out.InlineBytes {
+							return fmt.Errorf("FILE inline byte budget")
+						}
+						out.InlineBytes += v.width
+						v.sha = fmt.Sprintf("%x", sha256.Sum256(p))
+						if md {
+							v.md5 = fmt.Sprintf("%x", md5.Sum(p))
+						}
+						if crc {
+							v.crc = fmt.Sprintf("%08x", crc32.ChecksumIEEE(p))
+						}
+						if crcc {
+							v.crcC = fmt.Sprintf("%08x", crc32.Checksum(p, castagnoliTable))
+						}
+					} else {
+						if !utf8.Valid(p) || int64(len(p)) > l.MaxTextBytes-out.TextBytes {
+							return fmt.Errorf("FILE text budget/UTF-8")
+						}
+						out.TextBytes += int64(len(p))
+						v.text = string(p)
+					}
+				}
+                r:=&refs[i]
+                switch ch.name{
+                case "uri":r.URI=&v.text
+                case "content_type":r.ContentType=&v.text
+                case "checksum":r.Checksum=&v.text
+                case "offset":r.Offset=&v.number
+                case "size":r.Size=&v.number
+                case "inline":r.InlineBytes=&v.width;r.InlineSHA256=v.sha;inlineCells[i]=v
+                };return nil
+            });if e!=nil{return fail(e)};if at!=n{return fail(fmt.Errorf("FILE row level count"))}

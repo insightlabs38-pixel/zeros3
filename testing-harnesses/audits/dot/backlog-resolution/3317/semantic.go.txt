@@ -1,0 +1,39 @@
+// pqSemanticColumn reads logical page content once, independently of whether
+// the producer's exact compressed stream can be re-encoded. It reuses native
+// page framing/CRC, decompression and canonical value decoders. Separate
+// repetition/definition symbols avoid exact-replay's four-bit symbol limit.
+// The callback sees bytes only until it returns; nil denotes an absent value.
+func pqSemanticColumn(r io.ReaderAt,f *repPQFile,c *repPQChunk,rows int64,lim repPQLimits,emit func(rep,def int,b []byte)error)error{
+ lim=lim.norm();col:=f.Columns[c.Col];spec:=repPQcolSpec{Phys:col.Phys,TypeLen:col.TypeLen,MaxDef:col.MaxDef,MaxRep:col.MaxRep};flat:=spec;flat.MaxDef,flat.MaxRep=0,0
+ var dict *repPQdict;var slots,rowStarts int64;var pages int
+ returnErr:=f.Pages(r,c,func(p *repPQPage,_ []byte)error{
+  pages++;if p.Comp<0||p.Uncomp<0||int64(p.Comp)>lim.MaxPage||int64(p.Uncomp)>lim.MaxPage{return repPQlimitErr("semantic page bytes")};if p.NumValues<0||p.NumValues>repPQMaxPageValues{return repPQlimitErr("semantic page values")}
+  payload,e:=repPQReadPayload(r,p);if e!=nil{return e};n:=int(p.NumValues)
+  if p.Type==repPQPageDict{if pages!=1||dict!=nil||spec.Phys==repPQTBoolean||int64(p.Uncomp)>lim.MaxDict||p.Enc!=repPQEncPlain&&p.Enc!=repPQEncPlainDict{return repPQcorrupt("semantic dictionary page")};b,e:=pqPlain(int64(c.Codec),payload,int(p.Uncomp),nil);if e!=nil{return e};rec,used,e:=repPQdecodePlain(flat,b,n,lim);if e!=nil{return e};if used!=len(b){return repPQcorrupt("semantic dictionary trailing bytes")};dict=&repPQdict{vals:rec};return nil}
+  if p.Type!=repPQPageData&&p.Type!=repPQPageDataV2{return repPQunsupported("semantic page type")}
+  var levels,values []byte
+  if p.Type==repPQPageDataV2{lv:=int64(p.RepLen)+int64(p.DefLen);if p.RepLen<0||p.DefLen<0||lv>int64(len(payload))||lv>int64(p.Uncomp)||(spec.MaxRep==0)!=(p.RepLen==0)||(spec.MaxDef==0)!=(p.DefLen==0){return repPQcorrupt("semantic v2 levels")};levels=payload[:lv];body:=payload[lv:];if p.IsComp{values,e=pqPlain(int64(c.Codec),body,int(int64(p.Uncomp)-lv),nil);if e!=nil{return e}}else{if int64(len(body))!=int64(p.Uncomp)-lv{return repPQcorrupt("semantic v2 raw value length")};values=body}}else{if spec.MaxDef>0&&p.DefEnc!=repPQEncRLE||spec.MaxRep>0&&p.RepEnc!=repPQEncRLE{return repPQunsupported("semantic v1 non-hybrid level encoding")};body,e:=pqPlain(int64(c.Codec),payload,int(p.Uncomp),nil);if e!=nil{return e};levels,values,e=repPQsplitV1(spec,body);if e!=nil{return e}}
+  rv,dv,present,e:=pqSemanticLevels(p,spec,levels,n);if e!=nil{return e};if p.Type==repPQPageDataV2&&int(p.NumNulls)!=n-present{return repPQcorrupt("semantic v2 null count")}
+  rec,e:=pqSemanticValues(p,flat,dict,values,present,lim);if e!=nil{return e};if rec.n!=present{return repPQcorrupt("semantic page record count")}
+  at:=0;for i:=0;i<n;i++{rep,def:=0,0;if rv!=nil{rep=int(rv[i])};if dv!=nil{def=int(dv[i])};if slots==0&&rep!=0{return repPQcorrupt("semantic first row repetition")};if rep==0{rowStarts++};slots++;if slots>c.NumValues||rowStarts>rows{return repPQcorrupt("semantic column count")};var value []byte;if def==spec.MaxDef{if at>=rec.n{return repPQcorrupt("semantic record missing")};value=rec.at(at);at++};if e:=emit(rep,def,value);e!=nil{return e}}
+  if at!=present{return repPQcorrupt("semantic page values")};return nil
+ });if returnErr!=nil{return returnErr};if slots!=c.NumValues||rowStarts!=rows{return repPQcorrupt("semantic column rows/values")};return nil
+}
+func pqSemanticLevels(p *repPQPage,s repPQcolSpec,b []byte,n int)(rv,dv []uint32,present int,err error){
+ present=n;if s.MaxDef==0{if len(b)!=0||s.MaxRep!=0{return nil,nil,0,repPQcorrupt("semantic flat levels")};return}
+ var r,d []byte
+ if p.Type==repPQPageDataV2{if int64(p.RepLen)+int64(p.DefLen)!=int64(len(b)){return nil,nil,0,repPQcorrupt("semantic level lengths")};r,d=b[:p.RepLen],b[p.RepLen:]}else{if len(b)<4{return nil,nil,0,repPQcorrupt("semantic level prefix")};if s.MaxRep>0{a:=int64(binary.LittleEndian.Uint32(b));if len(b)<8||a>int64(len(b))-8{return nil,nil,0,repPQcorrupt("semantic repetition length")};r=b[4:4+a];b=b[4+a:]};if int64(binary.LittleEndian.Uint32(b))!=int64(len(b))-4{return nil,nil,0,repPQcorrupt("semantic definition length")};d=b[4:]}
+ if s.MaxRep>0{v,_,_,used,e:=repPQhybridDecode(r,bits.Len(uint(s.MaxRep)),n);if e!=nil{return nil,nil,0,e};if used!=len(r){return nil,nil,0,repPQcorrupt("semantic repetition trailing")};rv=v}
+ v,_,_,used,e:=repPQhybridDecode(d,bits.Len(uint(s.MaxDef)),n);if e!=nil{return nil,nil,0,e};if used!=len(d){return nil,nil,0,repPQcorrupt("semantic definition trailing")};dv=v;present=0;for i,x:=range dv{if int(x)>s.MaxDef||rv!=nil&&int(rv[i])>s.MaxRep{return nil,nil,0,repPQcorrupt("semantic level range")};if int(x)==s.MaxDef{present++}};return
+}
+func pqSemanticValues(p *repPQPage,flat repPQcolSpec,dict *repPQdict,b []byte,n int,lim repPQLimits)(repPQrecs,error){
+ out:=repPQnewRecs(flat);if n==0&&len(b)==0{return out,nil}
+ switch p.Enc{
+ case repPQEncDeltaBin:
+  if flat.Phys!=repPQTInt32&&flat.Phys!=repPQTInt64{return out,repPQunsupported("semantic delta integer type")};if int64(n)>lim.MaxPage/int64(flat.width()){return out,repPQlimitErr("semantic delta records")};used,e:=pqDeltas(b,n,flat.Phys==repPQTInt32,func(v int64)error{if flat.Phys==repPQTInt32{out.add(binary.LittleEndian.AppendUint32(nil,uint32(v)))}else{out.add(binary.LittleEndian.AppendUint64(nil,uint64(v)))};return nil});if e!=nil{return out,e};if used!=len(b){return out,repPQcorrupt("semantic delta trailing bytes")};return out,nil
+ case repPQEncDeltaBA:
+  if flat.Phys!=repPQTFixedLen&&flat.Phys!=repPQTByteArr{return out,repPQunsupported("semantic delta string type")};lengths:=func()([]int,error){var a []int;used,e:=pqDeltas(b,n,true,func(v int64)error{if v<0||v>int64(lim.MaxValue){return repPQlimitErr("semantic delta string length")};a=append(a,int(v));return nil});if e!=nil{return nil,e};if used<0||used>len(b)||len(a)!=n{return nil,repPQcorrupt("semantic delta lengths")};b=b[used:];return a,nil};heads,e:=lengths();if e!=nil{return out,e};tails,e:=lengths();if e!=nil{return out,e};var prev []byte;for i,pre:=range heads{suf:=tails[i];if pre>len(prev)||suf>len(b)||pre>lim.MaxValue-suf||flat.Phys==repPQTFixedLen&&pre+suf!=flat.TypeLen{return out,repPQcorrupt("semantic delta value extent")};prev=append(prev[:pre],b[:suf]...);b=b[suf:];if flat.Phys==repPQTByteArr{if int64(len(out.buf))+int64(len(prev))+4>lim.MaxPage{return out,repPQlimitErr("semantic delta page")};record:=binary.LittleEndian.AppendUint32(nil,uint32(len(prev)));out.add(append(record,prev...))}else{if int64(len(out.buf))+int64(len(prev))>lim.MaxPage{return out,repPQlimitErr("semantic delta page")};out.add(prev)}};if len(b)!=0{return out,repPQcorrupt("semantic delta trailing bytes")};return out,nil
+ default:
+  fake:=*p;fake.NumValues=int32(n);pc,_,e:=repPQdecodePage(&fake,flat,dict,nil,b,lim);return pc.vals,e
+ }
+}

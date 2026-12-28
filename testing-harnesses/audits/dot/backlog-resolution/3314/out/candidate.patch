@@ -1,0 +1,322 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107682,6 +107682,7 @@
+          others. Multiple dependent sets create a verified group in a new DIR; use -lost SET:N for a particular set.
+          With groups -lost N applies to every set. DIR is read as the media would be. -plan without -job: say what each medium would give, and a model of
+          the time, without staging
++  recall -job NEW -seed OLD   copy only proven needed staged slices from an earlier local recall group; no media reads
+   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
+   import {-store DIR | -endpoint URL} [-scope s3://BUCKET[/PREFIX]] FILE...   add all roots, or a scope's, to a store, with
+          their IDs, manifests and commitments. A scope goes where the store has nothing in it, or what an earlier archive of
+@@ -107817,6 +107818,7 @@
+ 	case "recall":
+ 		job := f.String("job", "", "")
+ 		plan := f.Bool("plan", false, "")
++		seed := f.String("seed", "", "copy proven needed slices from an earlier existing recall group")
+ 		geometry := f.String("geometry", "tape", "")
+ 		var roots []archiveRoot
+ 		var whole []string
+@@ -107842,6 +107844,15 @@
+ 			return err
+ 		})
+ 		f.Parse(args[1:])
++		if *seed != "" {
++			if *job == "" || *plan || len(roots)+len(whole)+len(lost)+len(scopedLost)+f.NArg() != 0 {
++				usage()
++			}
++			st, e := seedRecallGroup(*job, *seed)
++			fail(e)
++			volPrint(st)
++			return
++		}
+ 		geo, err := parseMediaGeometry(*geometry)
+ 		if err != nil || (*job == "") != *plan {
+ 			usage()
+@@ -113430,6 +113441,11 @@
+ 	var p *RecallGroup
+ 	var children []recallGroupChild
+ 	if exists {
++		lock, e := lockRecallGroup(dir, !planOnly)
++		if e != nil {
++			return st, e
++		}
++		defer lock.Close()
+ 		if len(roots)+len(whole) > 0 {
+ 			return st, errors.New("archive: a recall group already has its roots; give only media and loss declarations")
+ 		}
+@@ -113482,6 +113498,11 @@
+ 			return st, e
+ 		}
+ 		defer os.RemoveAll(stage)
++		lock, e := lockRecallGroup(stage, true)
++		if e != nil {
++			return st, e
++		}
++		defer lock.Close()
+ 		for _, c := range children {
+ 			d := recallGroupPath(stage, c.entry.Set)
+ 			if err = writeRecallBootstrap(d, given[c.entry.Set]); err != nil {
+@@ -159833,7 +159854,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eb98623856aee2b50428f24742266c950848685e73c948cc217d74e548ac2abe"
++const rgProducerSource = "4a143b117fbc7d6ff6669d47be34a142a2acbfcde11cf917d23ef9f8b443727c"
+ 
+ // END rgProducerSource
+ 
+@@ -342746,3 +342767,254 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// Lock a recall group directory itself, without creating a file in its immutable
++// declaration. New groups hold the same directory inode lock across publication.
++// Versions predating this operation do not participate in this lock.
++func lockRecallGroup(dir string, exclusive bool) (*os.File, error) {
++	f, e := os.Open(dir)
++	if e != nil {
++		return nil, e
++	}
++	st, e := f.Stat()
++	if e != nil || !st.IsDir() {
++		f.Close()
++		return nil, cmp.Or(e, fmt.Errorf("recall group is not a directory"))
++	}
++	mode := syscall.LOCK_SH
++	if exclusive {
++		mode = syscall.LOCK_EX
++	}
++	if e = syscall.Flock(int(f.Fd()), mode|syscall.LOCK_NB); e != nil {
++		f.Close()
++		return nil, fmt.Errorf("archive: recall group %s busy: %w", dir, e)
++	}
++	return f, nil
++}
++
++type RecallGroupSeedSet struct {
++	Set    string `json:"set"`
++	Slices int    `json:"slices_reused"`
++	Bytes  int64  `json:"bytes_reused"`
++}
++type RecallGroupSeedStatus struct {
++	SourceGroup      string               `json:"source_group"`
++	DestinationGroup string               `json:"destination_group"`
++	Status           string               `json:"status"`
++	Sets             []RecallGroupSeedSet `json:"sets"`
++	MatchedSets      int                  `json:"matched_sets"`
++	ReusedBytes      int64                `json:"reused_bytes"`
++}
++
++func recallGroupSeedSameSet(a, b recallGroupChild) bool {
++	return a.entry.Set == b.entry.Set && a.entry.Archive == b.entry.Archive && a.entry.SumsSHA == b.entry.SumsSHA && a.info.ArchiveBytes == b.info.ArchiveBytes && a.info.Media == b.info.Media && a.info.DataMedia == b.info.DataMedia && a.info.Slice == b.info.Slice && a.info.BootstrapSHA == b.info.BootstrapSHA && slices.Equal(a.info.Bases, b.info.Bases)
++}
++func recallGroupSeedReady(c recallGroupChild) (bool, error) {
++	m, e := openRecallSet(c.dir)
++	if e != nil {
++		return false, e
++	}
++	defer m.Close()
++	for j, ls := range c.job.Need {
++		for _, s := range ls {
++			if lo, hi := m.g.span(j, s); lo < hi && m.slice(j, s) == nil {
++				return false, nil
++			}
++		}
++	}
++	return true, nil
++}
++
++// Refuse aliases for local mutable child storage. The native group writer
++// never shares mutable files, and explicit seed must not modify an old group
++// if an operator has manually linked its staging files into the destination.
++func recallGroupSeedDistinct(a, b []recallGroupChild) error {
++	var old, new []os.FileInfo
++	collect := func(children []recallGroupChild, out *[]os.FileInfo) error {
++		for _, c := range children {
++			st, e := os.Stat(c.dir)
++			if e != nil {
++				return e
++			}
++			*out = append(*out, st)
++			g := recoveryGeom(c.info.ArchiveBytes, c.info.DataMedia, c.info.Media-c.info.DataMedia)
++			for j := range g.k + g.m {
++				for _, kind := range []string{"col", "done"} {
++					p := recallPath(c.dir, kind, j)
++					st, e := os.Lstat(p)
++					if errors.Is(e, fs.ErrNotExist) {
++						continue
++					}
++					if e != nil {
++						return e
++					}
++					if !st.Mode().IsRegular() {
++						return fmt.Errorf("archive: recall staging path is not a regular file")
++					}
++					*out = append(*out, st)
++				}
++			}
++		}
++		return nil
++	}
++	if e := collect(a, &old); e != nil {
++		return e
++	}
++	if e := collect(b, &new); e != nil {
++		return e
++	}
++	// Native group paths are local files. SameFile controls both hardlinked and
++	// separately spelled directory aliases without copying or replacing either.
++	ids := map[[2]uint64]bool{}
++	var fallback []os.FileInfo
++	for _, x := range old {
++		if k, ok := x.Sys().(*syscall.Stat_t); ok {
++			ids[[2]uint64{uint64(k.Dev), uint64(k.Ino)}] = true
++		} else {
++			fallback = append(fallback, x)
++		}
++	}
++	for _, y := range new {
++		candidates := fallback
++		if k, ok := y.Sys().(*syscall.Stat_t); ok {
++			if ids[[2]uint64{uint64(k.Dev), uint64(k.Ino)}] {
++				return fmt.Errorf("archive: source and destination recall groups share mutable storage")
++			}
++		} else {
++			candidates = old
++		}
++		for _, x := range candidates {
++			if os.SameFile(x, y) {
++				return fmt.Errorf("archive: source and destination recall groups share mutable storage")
++			}
++		}
++	}
++	return nil
++}
++
++// seedRecallGroup copies only independently verified, counted, currently
++// needed slice bytes from a prior local group. A missing/corrupt prior slice
++// remains unstaged. The source plan and files are never changed. The target
++// continues through its ordinary recall on remaining media.
++func seedRecallGroup(dst, src string) (st RecallGroupSeedStatus, err error) {
++	if src == "" || dst == "" || !isRecallGroup(src) || !isRecallGroup(dst) {
++		return st, fmt.Errorf("archive: seed requires two existing recall groups")
++	}
++	a, e := os.Stat(src)
++	if e != nil {
++		return st, e
++	}
++	b, e := os.Stat(dst)
++	if e != nil {
++		return st, e
++	}
++	if os.SameFile(a, b) {
++		return st, fmt.Errorf("archive: cannot seed a recall group from itself")
++	}
++	sl, e := lockRecallGroup(src, false)
++	if e != nil {
++		return st, e
++	}
++	defer sl.Close()
++	dl, e := lockRecallGroup(dst, true)
++	if e != nil {
++		return st, e
++	}
++	defer dl.Close()
++	sa, e := sl.Stat()
++	if e != nil {
++		return st, e
++	}
++	da, e := dl.Stat()
++	if e != nil {
++		return st, e
++	}
++	if os.SameFile(sa, da) {
++		return st, fmt.Errorf("archive: cannot seed a recall group from itself")
++	}
++	sp, prior, e := readRecallGroup(src)
++	if e != nil {
++		return st, e
++	}
++	dp, next, e := readRecallGroup(dst)
++	if e != nil {
++		return st, e
++	}
++	if e = recallGroupSeedDistinct(prior, next); e != nil {
++		return st, e
++	}
++	st.SourceGroup, st.DestinationGroup = sp.Sum, dp.Sum
++	old := map[string]recallGroupChild{}
++	for _, c := range prior {
++		old[c.entry.Set] = c
++	}
++	for _, c := range next {
++		if p, ok := old[c.entry.Set]; ok {
++			if !recallGroupSeedSameSet(c, p) {
++				return st, fmt.Errorf("archive: staged seed set does not match destination proof")
++			}
++			st.MatchedSets++
++		}
++	}
++	for _, c := range next {
++		p, ok := old[c.entry.Set]
++		if !ok {
++			continue
++		}
++		m, e := openRecallSet(p.dir)
++		if e != nil {
++			return st, e
++		}
++		report := RecallGroupSeedSet{Set: c.entry.Set}
++		// Existing target markers are repaired using the same actual local proof as
++		// group resume. No source markers are touched.
++		if _, e = verifyRecallGroupStaged(c.dir, c.job); e != nil {
++			m.Close()
++			return st, e
++		}
++		for j, ls := range c.job.Need {
++			done, e := readRecallDone(c.dir, j, m.g.slices(j))
++			if e != nil {
++				m.Close()
++				return st, e
++			}
++			var todo []int
++			for _, s := range ls {
++				if !done[s] && m.slice(j, s) != nil {
++					todo = append(todo, s)
++				}
++			}
++			if len(todo) == 0 {
++				continue
++			}
++			n, e := stageColumn(c.dir, m.g, j, todo, m.src[j], m.sums[j])
++			for _, s := range todo[:n] {
++				lo, hi := m.g.span(j, s)
++				report.Bytes += hi - lo
++				report.Slices++
++			}
++			if e != nil {
++				m.Close()
++				st.Sets = append(st.Sets, report)
++				st.ReusedBytes += report.Bytes
++				return st, e
++			}
++		}
++		if e = m.Close(); e != nil {
++			return st, e
++		}
++		st.Sets = append(st.Sets, report)
++		st.ReusedBytes += report.Bytes
++	}
++	st.Status = "complete"
++	for _, c := range next {
++		ok, e := recallGroupSeedReady(c)
++		if e != nil {
++			return st, e
++		}
++		if !ok {
++			st.Status = "waiting"
++		}
++	}
++	return st, nil
++}

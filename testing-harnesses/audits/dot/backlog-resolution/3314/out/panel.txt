@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeRecallGroupSeed3314
+    regression_test.go:120: child=1 externalRecordCount=67 declaredBase=01c9a0b54c3c089ae163868e1c1f3eb54d3226d289a460c5e0a4039234ce02e5
+    regression_test.go:120: child=2 externalRecordCount=68 declaredBase=01c9a0b54c3c089ae163868e1c1f3eb54d3226d289a460c5e0a4039234ce02e5
+    regression_test.go:120: child=3 externalRecordCount=0 declaredBase=01c9a0b54c3c089ae163868e1c1f3eb54d3226d289a460c5e0a4039234ce02e5
+    regression_test.go:447: later distinct root requests: physical stage 10768384 -> 2469888, local proven transferred 8298496, shared sets 1; both exact native imported roots and old request unchanged
+--- PASS: TestBacklogNativeRecallGroupSeed3314 (4.90s)
+=== RUN   TestBacklogNativeRecallGroup2501
+    stock_oracle_test.go:272: arrival=0 status=waiting need=6676480 staged=3476992 rebuilt=22
+    stock_oracle_test.go:272: arrival=1 status=waiting need=6676480 staged=6610432 rebuilt=765
+    stock_oracle_test.go:272: arrival=2 status=complete need=6676480 staged=6680064 rebuilt=17
+    stock_oracle_test.go:297: native parent revalidated and rebuilt missing staged column slices=765
+    stock_oracle_test.go:360: native group=e8811d26e712ee7c5536044f52a25f73058b96ce078a52ed3220fbbc9a8d3fa7 three sets exact roots=[4] staged=6680064; process cut/retry, wrong source/loss, offline damaged marker recovery, static proof, CLI import and ordinary compatibility passed
+--- PASS: TestBacklogNativeRecallGroup2501 (2.97s)
+PASS

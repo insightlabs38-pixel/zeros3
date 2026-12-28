@@ -1,0 +1,116 @@
+			var cells []pqFileRefCell
+			levels := make([]int, 0, n)
+			a := repPQNewAnalyzer(rd, f, lim)
+			md, crc, crcc := false, false, false
+			if ch.name == "inline" {
+				for _, r := range refs {
+					if r.Checksum != nil {
+						alg, _, _ := strings.Cut(*r.Checksum, ":")
+						md = md || alg == "MD5"
+						crc = crc || alg == "CRC32"
+						crcc = crcc || alg == "CRC32C"
+					}
+				}
+			}
+			lv := func(b []byte, k int) error {
+				u, z := binary.Uvarint(b)
+				if z != len(b) || int(u>>4) != k || int(u&15) > maxDef || k > n-len(levels) {
+					return fmt.Errorf("invalid FILE definition levels")
+				}
+				for range k {
+					levels = append(levels, int(u&15))
+				}
+				return nil
+			}
+			value := func(b []byte) error {
+				if len(cells) >= n {
+					return fmt.Errorf("FILE value count")
+				}
+				var v pqFileRefCell
+				if ch.phys == repPQTInt64 {
+					if len(b) != 8 {
+						return fmt.Errorf("FILE int64 record")
+					}
+					v.number = int64(binary.LittleEndian.Uint64(b))
+				} else {
+					if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) != uint64(len(b)-4) {
+						return fmt.Errorf("FILE byte-array record")
+					}
+					p := b[4:]
+					if ch.name == "inline" {
+						v.width = int64(len(p))
+						if v.width > l.MaxInlineBytes-out.InlineBytes {
+							return fmt.Errorf("FILE inline byte budget")
+						}
+						out.InlineBytes += v.width
+						v.sha = fmt.Sprintf("%x", sha256.Sum256(p))
+						if md {
+							v.md5 = fmt.Sprintf("%x", md5.Sum(p))
+						}
+						if crc {
+							v.crc = fmt.Sprintf("%08x", crc32.ChecksumIEEE(p))
+						}
+						if crcc {
+							v.crcC = fmt.Sprintf("%08x", crc32.Checksum(p, castagnoliTable))
+						}
+					} else {
+						if !utf8.Valid(p) || int64(len(p)) > l.MaxTextBytes-out.TextBytes {
+							return fmt.Errorf("FILE text budget/UTF-8")
+						}
+						out.TextBytes += int64(len(p))
+						v.text = string(p)
+					}
+				}
+				cells = append(cells, v)
+				return nil
+			}
+			opaque, e := a.Content(&rg.Chunks[ch.ord], value, lv)
+			if e != nil {
+				return fail(e)
+			}
+			if opaque {
+				return fail(fmt.Errorf("FILE child uses unsupported physical encoding"))
+			}
+			if e = a.FinishColumn(ch.ord, lv); e != nil {
+				return fail(e)
+			}
+			if len(levels) != n {
+				return fail(fmt.Errorf("FILE row level count"))
+			}
+			at := 0
+			for i, d := range levels {
+				null := rep == 1 && d == 0
+				if nullKnown[i] && refs[i].Null != null {
+					return fail(fmt.Errorf("FILE group-null levels disagree"))
+				}
+				nullKnown[i] = true
+				refs[i].Null = null
+				if d != maxDef {
+					continue
+				}
+				if at >= len(cells) {
+					return fail(fmt.Errorf("FILE missing value"))
+				}
+				c := cells[at]
+				at++
+				r := &refs[i]
+				switch ch.name {
+				case "uri":
+					r.URI = &c.text
+				case "content_type":
+					r.ContentType = &c.text
+				case "checksum":
+					r.Checksum = &c.text
+				case "offset":
+					r.Offset = &c.number
+				case "size":
+					r.Size = &c.number
+				case "inline":
+					r.InlineBytes = &c.width
+					r.InlineSHA256 = c.sha
+					inlineCells[i] = c
+				}
+			}
+			if at != len(cells) {
+				return fail(fmt.Errorf("FILE extra values"))
+			}
