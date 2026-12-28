@@ -1,0 +1,17 @@
+TestAstraRelayTail
+TestDF106RawFramesCorruptPiece
+TestDF42Admission
+TestDF42VerifyIgnoresProgramCache
+TestDF50PurgeFences
+=== RUN   TestAstraRelayTail
+--- PASS: TestAstraRelayTail (0.02s)
+=== RUN   TestDF106RawFramesCorruptPiece
+--- PASS: TestDF106RawFramesCorruptPiece (0.08s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.01s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+2026/12/28 11:20:53 zeros3: authoritative body of manifest 01a2bd74-6be4-7bb4-ab7e-a7632cf51327 unreadable, trying its CDC chunk list: cas: chunk 62c0a27ee04061236cdeb22f3ea92a93fc8e3744c16e2987a75d7455a642bbca is corrupt (content hash mismatch)
+--- PASS: TestDF42VerifyIgnoresProgramCache (0.62s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.03s)
+PASS
