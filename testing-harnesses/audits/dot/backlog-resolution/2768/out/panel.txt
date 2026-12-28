@@ -1,0 +1,13 @@
+=== RUN   TestBacklogReorderedPlanner2768
+    regression_test.go:100: exact committed physical/logical baseline=2a3fa1fe42cd8190f8cc2de16423afd76c1c4e322ec1d91d6e8de9285aca67a7
+    regression_test.go:125: actual reordered graph enabled=false near=0
+    regression_test.go:138: actual immutable-baseline full planner rep=0 enabled=false live=5 options=8 modeled_current=19107272 planned=18120878 own_saving=986394 wall=3.349663216s
+    regression_test.go:125: actual reordered graph enabled=true near=3
+    regression_test.go:138: actual immutable-baseline full planner rep=1 enabled=true live=5 options=9 modeled_current=19107025 planned=18120631 own_saving=986394 wall=3.200110996s
+    regression_test.go:125: actual reordered graph enabled=true near=3
+    regression_test.go:138: actual immutable-baseline full planner rep=2 enabled=true live=5 options=9 modeled_current=19107025 planned=18120631 own_saving=986394 wall=3.807997989s
+    regression_test.go:125: actual reordered graph enabled=false near=0
+    regression_test.go:138: actual immutable-baseline full planner rep=3 enabled=false live=5 options=8 modeled_current=19107272 planned=18120878 own_saving=986394 wall=2.684837124s
+    regression_test.go:148: actual enabled apply transitions=1 written=2689480
+--- PASS: TestBacklogReorderedPlanner2768 (23.05s)
+PASS

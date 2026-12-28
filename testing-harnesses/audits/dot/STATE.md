@@ -5730,3 +5730,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:04 UTC: b35979b0 verified4 paths count605. Original DF206–210 reconciliation2772. 2767 focused race producer still running, positive exact normal keep/fallback held until complete. 2768 pending serial exact reference. Scheduled08:04 wake expected, no duplicate work. No cumulative.
 
 2026-12-28 08:05 UTC: native2767 full normal/producer/race/exact replay0 accepted #606 pending publication; real repeated contextual pack exact keep0B vs ordinary781349B, changed layout normal stage858322B exact. 2768 reference pending. No cumulative.
+
+2026-12-28 08:06 UTC: 33bcf9dd verified22 paths count606, contextual pack retention actual all0. Original DF211–215 reconciliation2773. Native serial2768 pending lock or compile; no repeated active work. Next scheduled08:04 expected delayed actual notification as prior. No cumulative.
+
+2026-12-28 08:07 UTC: 2768 corrected actual immutable-baseline full ABBA comparator0, exact native state unchanged, candidate options8→9 but own savings exactly identical986394B; held despite direct isolated encoder economics. Native serial queue fully completed current set, no duplicate. Next independent studies needed; no cumulative.
+
+2026-12-28 08:11 UTC: actual scheduled08:04 wake delivered08:10, exact automation ID/contextVersion d67bf0472fa78416e9e5acba7e917ac1667dfde366db2e823b839611cc390606 fetched and matched, next09:04 UTC; existing root active, no duplicate. 2774 new independent native checkpoint grouped asked-unit selector draft and actual native source-derived wide plan/complete output test queued, current recovery queue0811. 2768 exact corrected immutable-baseline result held and original DF211–215 reconciliation2773 prepared. 33bcf9dd last verified count606. No cumulative.

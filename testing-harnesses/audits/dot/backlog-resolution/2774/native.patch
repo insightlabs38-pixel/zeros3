@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -247364,14 +247364,15 @@
+ 
+ // ckGroupState is a group's plan and the units it holds.
+ type ckGroupState struct {
+-	c      *CheckpointReader
+-	files  []*FileTreeFileReader
+-	fileOf map[string]int32 // by path
+-	units  []ckgUnit
+-	order  []int32 // units by rank
+-	next   int     // in order: the first that may still be read ahead
+-	cons   []*ckgConsumer
+-	byName map[string]int
++	c          *CheckpointReader
++	files      []*FileTreeFileReader
++	fileOf     map[string]int32 // by path
++	units      []ckgUnit
++	order      []int32 // units by rank
++	askedUnits []int32 // exact outstanding demand, guarded by mu
++	next       int     // in order: the first that may still be read ahead
++	cons       []*ckgConsumer
++	byName     map[string]int
+ 
+ 	mu      sync.Mutex
+ 	cond    *sync.Cond
+@@ -247675,7 +247676,8 @@
+ 		again := make([]bool, len(us))
+ 		for k, i := range us {
+ 			again[k] = g.units[i].state == ckgLet
+-			g.units[i].state, g.units[i].asked = ckgReading, false
++			g.clearAsked(i)
++			g.units[i].state = ckgReading
+ 		}
+ 		g.mu.Unlock()
+ 		var bufs [][]byte
+@@ -247708,18 +247710,45 @@
+ 	}
+ }
+ 
++// ask and clearAsked maintain the exact small set of explicitly waiting units.
++// Both are called under g.mu; repeated asks only improve priority. Unordered
++// removal is safe because pick retains the old lowest-unit-index tie break.
++func (g *ckGroupState) ask(i int32, prio int) {
++	u := &g.units[i]
++	if !u.asked {
++		g.askedUnits = append(g.askedUnits, i)
++	}
++	u.asked, u.want = true, prio
++}
++func (g *ckGroupState) clearAsked(i int) {
++	u := &g.units[i]
++	if !u.asked {
++		return
++	}
++	u.asked = false
++	for k, x := range g.askedUnits {
++		if int(x) == i {
++			last := len(g.askedUnits) - 1
++			g.askedUnits[k] = g.askedUnits[last]
++			g.askedUnits = g.askedUnits[:last]
++			return
++		}
++	}
++}
++
+ // pick chooses the next unit to read, under g.mu: one that a consumer waits for, else the next one ahead if it fits.
+ func (g *ckGroupState) pick() int {
+ 	best := -1
+-	for i := range g.units { // waiting consumers are few; this is a scan of what they want
++	for _, at := range g.askedUnits {
++		i := int(at)
+ 		if u := &g.units[i]; u.asked && (u.state == ckgCold || u.state == ckgLet) {
+-			if best < 0 || u.want < g.units[best].want || u.want == g.units[best].want && u.rank < g.units[best].rank {
++			if best < 0 || u.want < g.units[best].want || u.want == g.units[best].want && (u.rank < g.units[best].rank || u.rank == g.units[best].rank && i < best) {
+ 				best = i
+ 			}
+ 		}
+ 	}
+ 	if best >= 0 {
+-		g.units[best].asked = false
++		g.clearAsked(best)
+ 		return best
+ 	}
+ 	for ; g.next < len(g.order); g.next++ {
+@@ -247861,7 +247890,7 @@
+ 				return err
+ 			}
+ 			if u.state != ckgReading && (!u.asked || prio < u.want) {
+-				u.asked, u.want = true, prio
++				g.ask(i, prio)
+ 				g.cond.Broadcast()
+ 			}
+ 			g.cond.Wait()
