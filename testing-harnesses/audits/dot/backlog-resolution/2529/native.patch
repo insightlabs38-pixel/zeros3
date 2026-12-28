@@ -1,0 +1,291 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -190924,7 +190924,7 @@
+ 
+ // mode is the version without classes: 1 packs only, 2 generations in domains, 3 a generation beside the store.
+ func (c *protectConfig) mode() int {
+-	if c.FormatVersion == protClassVersion {
++	if c.FormatVersion == protClassVersion || c.FormatVersion == protGroupClassVersion {
+ 		return c.Base
+ 	}
+ 	return c.FormatVersion
+@@ -190939,14 +190939,17 @@
+ }
+ 
+ func (c *protectConfig) validate() error {
+-	if c.FormatVersion < 1 || c.FormatVersion > protClassVersion || c.mode() < 1 || c.mode() > 3 {
++	if c.FormatVersion < 1 || c.FormatVersion > protGroupClassVersion || c.mode() < 1 || c.mode() > 3 {
+ 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
+ 	}
+ 	if c.SegmentRows != "" && (c.SegmentRows != protSegmentParity || !c.local()) {
+ 		return errors.New("protect: segment_rows is \"parity\", and only beside the store")
+ 	}
+-	if (c.FormatVersion == protClassVersion) != (len(c.Classes) > 0) {
+-		return errors.New("protect: version 4 is a configuration with classes, and only it has them")
++	if (c.FormatVersion == protClassVersion || c.FormatVersion == protGroupClassVersion) != (len(c.Classes) > 0) {
++		return errors.New("protect: versions 4 and 5 are configurations with classes, and only they have them")
++	}
++	if len(c.Classes) > 0 && c.FormatVersion != protClassVersionFor(c.Classes) {
++		return errors.New("protect: group-class configuration version disagrees with its classes")
+ 	}
+ 	if !(protGeom{k: c.K, m: c.M, slice: c.Slice, size: 1 << 20}).valid() || c.Column < protPage {
+ 		return fmt.Errorf("protect: geometry k=%d m=%d slice=%d column=%d is out of range (k 1..%d, m 0..%d)", c.K, c.M, c.Slice, c.Column, protMaxData, protMaxParity)
+@@ -191012,7 +191015,7 @@
+ 			limit = min(limit, n.m)
+ 		}
+ 	} else {
+-		limit = c.classDataLimit(n.m)
++		limit = c.classGroupDataLimit(n.m, n.groups)
+ 	}
+ 	best := protGeom{k: 1, m: n.m, slice: c.Slice, size: size}
+ 	for k := 2; k <= limit; k++ {
+@@ -191161,7 +191164,7 @@
+ 		}
+ 	}
+ 	if old != nil && len(old.Classes) > 0 { // the roots ask for the same, in the new places too
+-		c.Base, c.FormatVersion, c.Classes = c.FormatVersion, protClassVersion, old.Classes
++		c.Base, c.FormatVersion, c.Classes = c.FormatVersion, protClassVersionFor(old.Classes), old.Classes
+ 	}
+ 	if err := c.validate(); err != nil {
+ 		return err
+@@ -193512,7 +193515,7 @@
+ 			st.AssignedAt = rec.At
+ 			needOf = func(id string) protNeed {
+ 				if m, ok := rec.Packs[id]; ok {
+-					return protNeed{m, slices.Contains(rec.Whole, id)}
++					return protNeed{m: m, whole: slices.Contains(rec.Whole, id), groups: rec.Groups[id]}
+ 				}
+ 				return cfg.base()
+ 			}
+@@ -193541,7 +193544,7 @@
+ 		}
+ 		for _, ps := range sets[id] {
+ 			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
+-			if g.valid() && need.meets(g, cfg.local()) && ps.complete(g, p, cfg.local()) {
++			if g.valid() && need.meets(g, cfg.local()) && ps.complete(g, p, cfg.local()) && (need.groups == 0 || ps.spread(ps.columns(g, p), p) >= need.groups) {
+ 				covered = true
+ 				if declared && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
+ 					st.Crowded++
+@@ -193613,11 +193616,15 @@
+ 	missing := flags.Bool("missing", false, "repair: put back snapshots, volumes and file trees the newest generation has and the store has not (deleted since, or lost), if all they name is there")
+ 	classRoot := flags.String("root", "", "class: the root, as bucket:NAME, volume:ID or tree:ID; -m gives its parity columns")
+ 	whole := flags.Bool("whole", false, "class: beside the store, k <= m: the parity alone gives each of its packs back")
++	groupLoss := flags.Int("groups", 0, "class: minimum declared failure groups any loss of which its packs must survive (domains only)")
+ 	remove := flags.Bool("remove", false, "class: take the root's class away")
+ 	deep := flags.Bool("deep", false, "commitments: read and prove every set and pack the classes rely on")
+ 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
+ 	remote := flags.Bool("remote", false, "check, repair: ask the bucket about every offloaded body, not only those whose stub or sidecar was damaged or gone (ZEROS3_REMOTE_* credentials)")
+ 	flags.Parse(args[1:])
++	if *groupLoss != 0 && args[0] != "class" {
++		log.Fatal("zeros3: -groups belongs to protect class")
++	}
+ 	if *root == "" || flags.NArg() != 0 {
+ 		log.Fatal("zeros3: protect requires -store")
+ 	}
+@@ -193676,7 +193683,7 @@
+ 		if *m < 0 && !*remove {
+ 			log.Fatal("zeros3: protect class requires -root and -m (or -remove)")
+ 		}
+-		cfg, err := protectSetClass(*root, protClass{Root: *classRoot, M: max(0, *m), Whole: *whole}, *remove)
++		cfg, err := protectSetClass(*root, protClass{Root: *classRoot, M: max(0, *m), Whole: *whole, Groups: *groupLoss}, *remove)
+ 		fail(err)
+ 		print(map[string]any{"format_version": cfg.FormatVersion, "base_m": cfg.M, "classes": cfg.Classes})
+ 	case "commitments":
+@@ -198367,31 +198374,36 @@
+ // What a class promises is the shape of its packs' sets and nothing about devices: the receipt (`protect commitments`) says,
+ // per root, how many of its packs have a complete set of its class now (with -deep: every slice of it and the pack read and
+ // proven), what of its content is outside packs and whether the newest generation holds it, and what protects its own files.
+-// PROTECT.json with classes is version 4 (base_version keeps what it was): older builds refuse it rather than retiring the
++// PROTECT.json with classes is version 4, or 5 for explicit group promises (base_version keeps what it was): older builds refuse it rather than retiring the
+ // stronger sets. Removing the last class writes the base version again. protect/CLASSES.json is the last pass's assignment, a
+ // record for `protect status`; nothing is decided from it.
+ // =============================================================================
+ 
+ const (
+-	protClassVersion = 4
+-	protClassFile    = "CLASSES.json" // in the protect directory
+-	protClassListMax = 64             // packs a receipt names below their class
++	protClassVersion      = 4
++	protGroupClassVersion = 5              // older builds must refuse explicit group promises
++	protClassFile         = "CLASSES.json" // in the protect directory
++	protClassListMax      = 64             // packs a receipt names below their class
+ )
+ 
+ // protClass is what one root asks for.
+ type protClass struct {
+-	Root  string `json:"root"` // bucket:NAME, volume:ID or tree:ID
+-	M     int    `json:"m"`
+-	Whole bool   `json:"whole,omitempty"`
++	Root   string `json:"root"` // bucket:NAME, volume:ID or tree:ID
++	M      int    `json:"m"`
++	Whole  bool   `json:"whole,omitempty"`
++	Groups int    `json:"groups,omitempty"` // minimum guaranteed declared group losses
+ }
+ 
+ // protNeed is what a pack's set must be: m parity columns, and locally, whole: k <= m.
+ type protNeed struct {
+-	m     int
+-	whole bool
++	m      int
++	whole  bool
++	groups int
+ }
+ 
+-func (n protNeed) join(o protNeed) protNeed { return protNeed{max(n.m, o.m), n.whole || o.whole} }
++func (n protNeed) join(o protNeed) protNeed {
++	return protNeed{m: max(n.m, o.m), whole: n.whole || o.whole, groups: max(n.groups, o.groups)}
++}
+ 
+ // meets reports that a set of shape g keeps the promise of n.
+ func (n protNeed) meets(g protGeom, local bool) bool {
+@@ -198404,7 +198416,7 @@
+ func (c *protectConfig) strongest() protNeed {
+ 	n := c.base()
+ 	for _, cl := range c.Classes {
+-		n = n.join(protNeed{cl.M, cl.Whole})
++		n = n.join(protNeed{m: cl.M, whole: cl.Whole, groups: cl.Groups})
+ 	}
+ 	return n
+ }
+@@ -198433,6 +198445,27 @@
+ 	return fmt.Errorf("protect: a class names a root as bucket:NAME, volume:ID or tree:ID, not %q", root)
+ }
+ 
++func protClassVersionFor(classes []protClass) int {
++	for _, cl := range classes {
++		if cl.Groups != 0 {
++			return protGroupClassVersion
++		}
++	}
++	return protClassVersion
++}
++
++// Bound by the ordinary safe maximum, then enforce the stronger explicit
++// group promise before any storage-optimal geometry is selected.
++func (c *protectConfig) classGroupDataLimit(m, groups int) int {
++	k := c.classDataLimit(m)
++	if groups > 0 {
++		for k > 0 && c.tolerates(protGeom{k: k, m: m}) < groups {
++			k--
++		}
++	}
++	return k
++}
++
+ func (c *protectConfig) validateClasses() error {
+ 	seen := map[string]bool{}
+ 	for _, cl := range c.Classes {
+@@ -198446,12 +198479,14 @@
+ 		switch {
+ 		case cl.M < 0 || cl.M > protMaxParity:
+ 			return fmt.Errorf("protect: %s: m must be 0..%d", cl.Root, protMaxParity)
++		case cl.Groups < 0 || cl.Groups > cl.M || cl.Groups > 0 && c.local():
++			return fmt.Errorf("protect: %s: explicit group losses must be 0..m and are only for domains", cl.Root)
+ 		case cl.Whole && (cl.M < 1 || !c.local()):
+ 			return fmt.Errorf("protect: %s: whole is for sets beside the store, with m of at least 1 (in domains every set survives the loss of its pack)", cl.Root)
+ 		case !c.local() && len(c.Domains) < cl.M+1:
+ 			return fmt.Errorf("protect: %s: %d parity columns and one of data need %d domains; %d configured", cl.Root, cl.M, cl.M+1, len(c.Domains))
+-		case !c.local() && cl.M > 0 && c.classDataLimit(cl.M) < 1:
+-			return fmt.Errorf("protect: %s: no geometry can survive the loss of one declared group with %d parity columns", cl.Root, cl.M)
++		case !c.local() && cl.M > 0 && c.classGroupDataLimit(cl.M, cl.Groups) < 1:
++			return fmt.Errorf("protect: %s: no geometry can survive the loss of %d declared group(s) with %d parity columns", cl.Root, max(1, cl.Groups), cl.M)
+ 		}
+ 	}
+ 	return nil
+@@ -198481,10 +198516,12 @@
+ 		c.Classes = append(c.Classes, cl)
+ 		slices.SortFunc(c.Classes, func(a, b protClass) int { return cmp.Compare(a.Root, b.Root) })
+ 	}
+-	switch {
+-	case len(c.Classes) > 0 && c.FormatVersion != protClassVersion:
+-		c.Base, c.FormatVersion = c.FormatVersion, protClassVersion
+-	case len(c.Classes) == 0 && c.FormatVersion == protClassVersion:
++	if len(c.Classes) > 0 {
++		if c.FormatVersion != protClassVersion && c.FormatVersion != protGroupClassVersion {
++			c.Base = c.FormatVersion
++		}
++		c.FormatVersion = protClassVersionFor(c.Classes)
++	} else if c.FormatVersion == protClassVersion || c.FormatVersion == protGroupClassVersion {
+ 		c.FormatVersion, c.Base = c.Base, 0
+ 	}
+ 	if err := c.validate(); err != nil {
+@@ -198559,7 +198596,7 @@
+ 	needOf := make([]protNeed, len(u.owners))
+ 	for i, name := range u.owners {
+ 		c, ok := cfg.classOf(name)
+-		needOf[i] = protNeed{c.M, c.Whole}
++		needOf[i] = protNeed{m: c.M, whole: c.Whole, groups: c.Groups}
+ 		if ok {
+ 			byOwner[i] = &protRootCover{packs: map[string]int64{}, any: true}
+ 			cl.roots[name] = byOwner[i]
+@@ -198704,8 +198741,9 @@
+ type protClassRecord struct {
+ 	At       string         `json:"at"`
+ 	Complete bool           `json:"complete"`
+-	Packs    map[string]int `json:"packs"`           // pack id: m, where it is not the base
+-	Whole    []string       `json:"whole,omitempty"` // packs whose parity must give them back alone
++	Packs    map[string]int `json:"packs"`            // pack id: m, where it is not the base
++	Whole    []string       `json:"whole,omitempty"`  // packs whose parity must give them back alone
++	Groups   map[string]int `json:"groups,omitempty"` // explicit declared group-loss promises
+ 	// Split: packs whose records ask for different things, with the records that ask for the pack's need, for maintenance to put
+ 	// apart (maintClassSplit). A placement and nothing more: the next pass classifies the packs it writes again.
+ 	Split map[string][]string `json:"split,omitempty"`
+@@ -198715,6 +198753,12 @@
+ 	r := protClassRecord{At: time.Now().UTC().Format(time.RFC3339), Complete: cl.complete, Packs: map[string]int{}}
+ 	for id, n := range cl.packs {
+ 		r.Packs[id] = n.m
++		if n.groups != 0 {
++			if r.Groups == nil {
++				r.Groups = map[string]int{}
++			}
++			r.Groups[id] = n.groups
++		}
+ 		if n.whole {
+ 			r.Whole = append(r.Whole, id)
+ 		}
+@@ -198870,7 +198914,7 @@
+ 	if !ok {
+ 		m = cfg.M
+ 	}
+-	return 2*m + b2i(slices.Contains(rec.Whole, id))
++	return (2*m+b2i(slices.Contains(rec.Whole, id)))*(protMaxParity+1) + rec.Groups[id]
+ }
+ 
+ // maintClassSmall keeps of the small packs to merge those of the class that has most of them, so that a merge keeps classes apart.
+@@ -198917,6 +198961,7 @@
+ 	Root     string `json:"root"`
+ 	M        int    `json:"m"`
+ 	Whole    bool   `json:"whole,omitempty"`
++	Groups   int    `json:"groups,omitempty"`
+ 	Survives string `json:"survives"`
+ 	Present  bool   `json:"present"` // the scan met it
+ 	Met      bool   `json:"met"`
+@@ -199001,8 +199046,8 @@
+ 	}
+ 	proven := map[string]error{}
+ 	for _, c := range cfg.Classes {
+-		need := protNeed{c.M, c.Whole}
+-		rs := ProtectRootState{Root: c.Root, M: c.M, Whole: c.Whole, Metadata: meta}
++		need := protNeed{m: c.M, whole: c.Whole, groups: c.Groups}
++		rs := ProtectRootState{Root: c.Root, M: c.M, Whole: c.Whole, Groups: c.Groups, Metadata: meta}
+ 		rs.Survives = protClassPromise(cfg, need)
+ 		cov := cl.roots[c.Root]
+ 		rs.Present = cov != nil && cov.any
+@@ -199033,7 +199078,7 @@
+ 				if !g.valid() || !need.meets(g, cfg.local()) || !ps.complete(g, p, cfg.local()) {
+ 					continue
+ 				}
+-				if !cfg.local() && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
++				if !cfg.local() && ps.spread(ps.columns(g, p), p) < max(cfg.tolerates(g), need.groups) {
+ 					continue
+ 				}
+ 				if keep == nil || ps.m > keep.m {
+@@ -199139,7 +199184,7 @@
+ 	case cfg.local():
+ 		return fmt.Sprintf("damage to any %d columns per row of each of its packs' sets; not the loss of the device", n.m)
+ 	}
+-	g := protGeom{k: cfg.classDataLimit(n.m), m: n.m}
++	g := protGeom{k: cfg.classGroupDataLimit(n.m, n.groups), m: n.m}
+ 	return fmt.Sprintf("the loss of its pack files and of any %d of the %d domains (%d declared groups)", n.m, len(cfg.Domains), cfg.tolerates(g))
+ }
+ 
