@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32627,9 +32627,11 @@
+ 	maintEvents atomic.Uint64
+ 	maintIdleAt atomic.Pointer[maintIdleKey]
+ 	// markMemo (DF48) holds the verified closures of the manifests the last online mark found live.
+-	markMemo atomic.Pointer[markMemo]
+-	markPass uint64   // online marks so far (under maintMu): selects the memo's fresh slice
+-	linv     looseInv // DF92: physical inventory of loose chunk files
++	markMemo      atomic.Pointer[markMemo]
++	markMemoFence sync.Mutex // serializes prune invalidation with memo publication
++	markMemoPrune atomic.Uint64
++	markPass      uint64   // online marks so far (under maintMu): selects the memo's fresh slice
++	linv          looseInv // DF92: physical inventory of loose chunk files
+ 	// shardMu (DF92): loose publication holds it shared from its shard readiness check to its last rename;
+ 	// maintenance removes empty shard directories holding it exclusively (looseRemoveDirs).
+ 	shardMu sync.RWMutex
+@@ -52978,11 +52980,12 @@
+ 
+ // markMemoUse is one mark's use of the memo: prev answers reuse, next collects this mark's sound verdicts.
+ type markMemoUse struct {
+-	prev   *markMemo
+-	next   *markMemo
+-	slice  byte // keys with sha[0]%rotation == slice are read fresh
+-	rot    int
+-	reused atomic.Int64
++	prev       *markMemo
++	next       *markMemo
++	slice      byte // keys with sha[0]%rotation == slice are read fresh
++	rot        int
++	pruneStamp uint64
++	reused     atomic.Int64
+ }
+ 
+ // markMemoCost estimates the heap an entry keeps: its slices and digest string plus the verdict, slice headers,
+@@ -53028,7 +53031,7 @@
+ 	}
+ 	s.markPass++
+ 	rot := max(markMemoRotation, 1)
+-	u := &markMemoUse{rot: rot, slice: byte(s.markPass % uint64(rot))}
++	u := &markMemoUse{rot: rot, slice: byte(s.markPass % uint64(rot)), pruneStamp: s.markMemoPrune.Load()}
+ 	if opt.reuse {
+ 		u.prev = s.markMemo.Load()
+ 	}
+@@ -53046,15 +53049,26 @@
+ 		return
+ 	}
+ 	rr.ManifestsReused = int(u.reused.Load())
+-	if rr.OK() {
+-		s.markMemo.Store(u.next)
+-	} else {
++	s.markMemoFence.Lock()
++	defer s.markMemoFence.Unlock()
++	if !rr.OK() {
+ 		s.markMemo.Store(nil)
++	} else if u.pruneStamp == s.markMemoPrune.Load() {
++		s.markMemo.Store(u.next)
+ 	}
++	// If a prune ran since the mark's captured roots, leave the already
++	// filtered previous memo in place. Do not re-publish retired closures
++	// from the mark's older view; the next scan collects fresh verdicts.
+ }
+ 
+ // markMemoForget drops the memo's closures of manifests that stopped being roots outside a mark (prune).
+ func (s *Store) markMemoForget(versions []historyPruneVersion) {
++	if len(versions) == 0 {
++		return
++	}
++	s.markMemoFence.Lock()
++	defer s.markMemoFence.Unlock()
++	s.markMemoPrune.Add(1)
+ 	for {
+ 		cur := s.markMemo.Load()
+ 		if cur == nil || len(versions) == 0 {
+@@ -65086,17 +65100,18 @@
+ 	live atomic.Pointer[liveSet]
+ 	t0   time.Time
+ 	// The mark, captured at T0.
+-	objs     *nsView[*objectEntry]
+-	hist     *nsView[[]*historyVersionEntry]
+-	release  func()
+-	uploads  []reachUpload // sessions holding parts
+-	jOff     int64
+-	jSeq     uint64 // last sequence covered by the mark
+-	packs0   map[[2]string]bool
+-	agMark   agLoc // log end at T0: grouped records after it are too new to condemn
+-	pinCount atomic.Int64
+-	idle     maintIdleKey // the dirty gate's view of the mark
+-	cap      *nsCapture   // DF49: the mark's namespace, for the live graph (released by maintEnd unless adopted)
++	memoPruneStamp uint64 // a prune after capture must not republish old closures
++	objs           *nsView[*objectEntry]
++	hist           *nsView[[]*historyVersionEntry]
++	release        func()
++	uploads        []reachUpload // sessions holding parts
++	jOff           int64
++	jSeq           uint64 // last sequence covered by the mark
++	packs0         map[[2]string]bool
++	agMark         agLoc // log end at T0: grouped records after it are too new to condemn
++	pinCount       atomic.Int64
++	idle           maintIdleKey // the dirty gate's view of the mark
++	cap            *nsCapture   // DF49: the mark's namespace, for the live graph (released by maintEnd unless adopted)
+ }
+ 
+ // mpin records that an operation relies on the chunk or inline-manifest
+@@ -65253,6 +65268,7 @@
+ 		return nil, err
+ 	}
+ 	ep.objs, ep.hist, ep.release = objs, hist, func() { relObjs(); relHist() }
++	ep.memoPruneStamp = s.markMemoPrune.Load()
+ 	ep.cap = s.nsCaptureLocked(objs, hist)
+ 	ep.uploads = s.reachUploadsLocked()
+ 	ep.jOff, ep.jSeq = s.journal.writeOffset, s.journal.nextSeq-1
+@@ -66364,6 +66380,9 @@
+ 	if !s.graphAdmitted() {
+ 		s.graphDrop()
+ 		memo := s.markMemoFor(opt)
++		if memo != nil {
++			memo.pruneStamp = ep.memoPruneStamp
++		}
+ 		rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: mk, memo: memo})
+ 		if err != nil {
+ 			s.markMemo.Store(nil)
+@@ -159262,7 +159281,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "42a6625fefb129e568226093ead1fbb4345dae6adf8d3a97eba7fe66652da2cf"
+ 
+ // END rgProducerSource
+ 

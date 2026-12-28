@@ -5630,3 +5630,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 05:30 UTC: 2adb3065 verified17 paths count594, user05:27 native cache/graph result. 2681 all0 final5785e4a0 provisional pending2687 mixed,2682 actual reference0 full envelope reread cost held default,2688 source reconciliation and2689 actual LIST ref queued. 2683 compiling,2684–87 queued. No cumulative.
 
 2026-12-28 05:34 UTC: d721384c verified32 paths count594. 2683 actual all/half/fully packed exact ref0 mixed, held;2684 normal0 both actual prune handoff and pre-memo epoch capture controls, race/replay pending. 2690 ordinary hypothetical owner-redo projection ref queued, 2691 source closure. 2685/86/87/89 queued; no cumulative.
+
+2026-12-28 05:37 UTC: ca168baf verified13 paths count594; 2684 all0 finalb3625ae1 accepted#595 pending readback. 2685 graph holdout compiling,2686/87/89/90 queued,2692 actual native window FD candidate queued. Old generated cache147.77MB reclaimed with receipt. No cumulative.

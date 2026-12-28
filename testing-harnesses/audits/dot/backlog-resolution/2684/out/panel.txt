@@ -1,0 +1,7 @@
+=== RUN   TestBacklogMemoPruneHandoff2684
+    regression_test.go:108: actual 96 pruned native manifest closures immediately=0/0B after prior mark publication=0/0B after next scan=0/0B; native full current and deep exact
+--- PASS: TestBacklogMemoPruneHandoff2684 (0.44s)
+=== RUN   TestBacklogMemoCaptureFence2684
+    regression_test.go:182: actual pre-memo capture seq=98 reconciled=99 retired=48 preserved filtered=48 fresh=48
+--- PASS: TestBacklogMemoCaptureFence2684 (0.79s)
+PASS
