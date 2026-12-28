@@ -1,0 +1,23 @@
+=== RUN   TestBacklogGraphRewrite2680
+=== RUN   TestBacklogGraphRewrite2680/{1_false}
+    regression_test.go:166: ratio=1 pinned=false arm=0 actual changed=20 pruned=20 graph=delta chunks=2042 manifests=2048 mark wall=1.020735ms allocation=980160
+    regression_test.go:166: ratio=1 pinned=false arm=1 actual changed=20 pruned=20 graph=rebuild: no graph chunks=2042 manifests=2048 mark wall=5.289553ms allocation=2440096
+=== RUN   TestBacklogGraphRewrite2680/{10_false}
+    regression_test.go:166: ratio=10 pinned=false arm=0 actual changed=204 pruned=204 graph=delta chunks=2042 manifests=2048 mark wall=3.447459ms allocation=2036216
+    regression_test.go:166: ratio=10 pinned=false arm=1 actual changed=204 pruned=204 graph=rebuild: no graph chunks=2042 manifests=2048 mark wall=5.512915ms allocation=2702816
+=== RUN   TestBacklogGraphRewrite2680/{35_false}
+    regression_test.go:166: ratio=35 pinned=false arm=0 actual changed=716 pruned=716 graph=delta chunks=2042 manifests=2048 mark wall=6.628207ms allocation=5132360
+    regression_test.go:166: ratio=35 pinned=false arm=1 actual changed=716 pruned=716 graph=rebuild: no graph chunks=2042 manifests=2048 mark wall=6.282074ms allocation=3333120
+=== RUN   TestBacklogGraphRewrite2680/{100_false}
+    regression_test.go:166: ratio=100 pinned=false arm=0 actual changed=2048 pruned=2048 graph=delta chunks=2042 manifests=2048 mark wall=23.720516ms allocation=14846600
+    regression_test.go:166: ratio=100 pinned=false arm=1 actual changed=2048 pruned=2048 graph=rebuild: no graph chunks=2042 manifests=2048 mark wall=7.118597ms allocation=3972312
+=== RUN   TestBacklogGraphRewrite2680/{35_true}
+    regression_test.go:166: ratio=35 pinned=true arm=0 actual changed=716 pruned=716 graph=delta chunks=2904 manifests=2764 mark wall=17.902446ms allocation=4207568
+    regression_test.go:166: ratio=35 pinned=true arm=1 actual changed=716 pruned=716 graph=rebuild: no graph chunks=2904 manifests=2764 mark wall=15.622191ms allocation=6668488
+--- PASS: TestBacklogGraphRewrite2680 (1.81s)
+    --- PASS: TestBacklogGraphRewrite2680/{1_false} (0.07s)
+    --- PASS: TestBacklogGraphRewrite2680/{10_false} (0.08s)
+    --- PASS: TestBacklogGraphRewrite2680/{35_false} (0.12s)
+    --- PASS: TestBacklogGraphRewrite2680/{100_false} (0.20s)
+    --- PASS: TestBacklogGraphRewrite2680/{35_true} (0.99s)
+PASS

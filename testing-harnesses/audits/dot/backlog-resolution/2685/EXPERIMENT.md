@@ -1,0 +1,2 @@
+# D49-I7 native large change/rewrite holdouts
+2680 actual same-generation exact delta vs rebuild at 1/10/35/100% prune showed a strong 100% rebuild advantage (23.72→7.12ms,14.85→3.97MB) but mixed35 and delta better for small. Before threshold adoption, test 50/75%, full rewrite with old snapshot, retained history, and three prior complete generations with/without prune. Record actual prior root/manifest count and raw dirty log, compare exact post-mutation delta→full rebuild same generation. Fixed-order timing caveat; no system-wide policy before this.
