@@ -1,0 +1,2 @@
+# DF40 native offline seal merge resource/fold successor
+Independent replacement of 2647 against stock DF235. Normal 2647 verified exact old reader lease and 3 native process cuts; retain all. Add actual index-entry budget per group to bound staged directory memory even for many tiny explicit seals, preserving existing oversized singles and using multiple groups. Folded runs remain unchanged, with actual native fold fixture. Explicit merge only; physical format unchanged, no new feature.

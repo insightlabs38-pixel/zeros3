@@ -1,0 +1,4 @@
+# Relevant existing designs
+- [Kafka 4.4 topic configuration](https://kafka.apache.org/44/configuration/topic-configs/): segment size trades file count against retention and cleaning granularity. This is why history segment merging should be an explicit offline maintenance choice until typical automatic-seal workloads justify it, rather than an unconditional rewrite.
+- [Kafka log compaction design](https://kafka.apache.org/design/): segments and active-write boundaries have a distinct lifecycle. ZeroS3's merge does not remove records, recode valid compressed blocks, or rewrite folded runs; it changes physical grouping only.
+- [SQLite WAL-mode format](https://www.sqlite.org/walformat.html): readers can hold old WAL positions, and writer reset must respect reader locks. Preserve ZeroS3's existing reader lease before retiring old descriptor-named segments, including after a descriptor publication interruption.

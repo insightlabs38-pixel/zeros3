@@ -1,0 +1,118 @@
+// SealMergeReport describes an existing-format rewrite of ordinary sealed
+// segments. No logical bytes, cursor, checkpoint or folded run change.
+type SealMergeReport struct {
+ SegmentsBefore int `json:"segments_before"`
+ SegmentsAfter int `json:"segments_after"`
+ Groups int `json:"merged_groups"`
+ ReadBytes int64 `json:"compressed_bytes_copied"`
+ OldBytes int64 `json:"old_segment_bytes"`
+ NewBytes int64 `json:"new_segment_bytes"`
+ CleanupDeferred bool `json:"cleanup_deferred,omitempty"`
+}
+
+func sealMergeStore(root string)(SealMergeReport,error){
+ var rep SealMergeReport
+ lock,err:=acquireStoreLock(root,true);if err!=nil{return rep,fmt.Errorf("journal merge-segments needs an offline owner: %w",err)};defer lock.release()
+ s,err:=openStoreWith(root,true,true,true);if err!=nil{return rep,err};defer s.Close()
+ return s.mergeSealSegments()
+}
+
+// Bound index metadata as well as logical bytes; a legacy segment larger
+// than this cap is left in place, and subsequent groups may still merge.
+const sealMergeMaxBlocks = 64 << 10
+
+func sealMergeGroupEnd(cur *sealState,i,maxBlocks int)(int,error){
+ if cur.segs[i].meta.Run{return i+1,nil}
+ blocks:=0
+ for j:=i;j<len(cur.segs);j++{
+  ref:=cur.segs[j]
+  if ref.meta.Run||ref.meta.End-cur.segs[i].meta.Start>sealSegmentTarget{return max(i+1,j),nil}
+  idx,err:=ref.index(cur.desc.Store);if err!=nil{return 0,err}
+  if len(idx)>maxBlocks-blocks{return max(i+1,j),nil}
+  blocks+=len(idx)
+ }
+ return len(cur.segs),nil
+}
+
+// Only the offline owner reaches this operation. Keep unmerged segments and
+// runs exactly as named; the normal seal size bounds each merged group.
+func (s *Store) mergeSealSegments()(rep SealMergeReport,err error){
+ if s.journal==nil||s.journal.log==nil||s.journal.group!=nil{return rep,errors.New("journal merge-segments requires a v1 journal")}
+ s.sealMu.Lock();defer s.sealMu.Unlock()
+ l:=s.journal.log;cur:=l.st.Load()
+ if cur==nil{return rep,nil}
+ if err=cur.wait();err!=nil{return rep,err}
+ rep.SegmentsBefore=len(cur.segs);rep.SegmentsAfter=rep.SegmentsBefore
+ dir:=filepath.Join(l.dir,journalHistoryDir)
+ cleanup:=func(){lease:=s.tryReaderLease();if lease==nil{rep.CleanupDeferred=true;return};defer lease.release();removeSealDebris(dir,l.st.Load());_ = syncDir(dir)}
+ // Preserve an old reader's view while a new descriptor is staged.
+ var next []*sealSegRef
+ for i:=0;i<len(cur.segs);{
+  j,e:=sealMergeGroupEnd(cur,i,sealMergeMaxBlocks);if e!=nil{return rep,e}
+  if j-i<2{next=append(next,cur.segs[i]);i=j;continue}
+  ref,copied,e:=s.writeMergedSealSegment(dir,cur.desc.Store,cur.segs[i:j]);if e!=nil{return rep,e}
+  next=append(next,ref);rep.Groups++;rep.ReadBytes+=copied
+  for _,old:=range cur.segs[i:j]{rep.OldBytes+=old.meta.Size};rep.NewBytes+=ref.meta.Size
+  i=j
+ }
+ if rep.Groups==0{cleanup();return rep,nil}
+ if cur.desc.Generation==math.MaxUint64{return rep,errors.New("journal merge-segments generation overflow")}
+ d:=*cur.desc;d.Generation++;d.Segs=make([]sealSegMeta,len(next));for i,ref:=range next{d.Segs[i]=ref.meta}
+ fireTestHook(hookSealBeforeDescriptor)
+ if err=writeFileDurable(filepath.Join(s.root,"tmp"),filepath.Join(l.dir,journalSealDesc),d.encode());err!=nil{return rep,err}
+ if err=syncDir(l.dir);err!=nil{return rep,err}
+ fireTestHook(hookSealDescriptorPublished)
+ l.st.Store(&sealState{desc:&d,segs:next})
+ rep.SegmentsAfter=len(next);cleanup();return rep,nil
+}
+
+func (s *Store) writeMergedSealSegment(dir string,store [16]byte,refs []*sealSegRef)(*sealSegRef,int64,error){
+ if len(refs)<2{return nil,0,errors.New("journal merge-segments requires two segments")}
+ m:=sealSegMeta{Start:refs[0].meta.Start,End:refs[len(refs)-1].meta.End,FirstSeq:refs[0].meta.FirstSeq,LastSeq:refs[len(refs)-1].meta.LastSeq}
+ tmp,err:=os.CreateTemp(dir,"merge-*.tmp");if err!=nil{return nil,0,err}
+ defer func(){tmp.Close();os.Remove(tmp.Name())}()
+ if _,err=tmp.Write(make([]byte,sealSegHeaderSize));err!=nil{return nil,0,err}
+ var idx []sealIndexEntry;at:=int64(sealSegHeaderSize);scratch:=make([]byte,1<<20)
+ for i,ref:=range refs{
+  if ref.meta.Run||i>0&&(refs[i-1].meta.End!=ref.meta.Start||refs[i-1].meta.LastSeq+1!=ref.meta.FirstSeq){return nil,0,errors.New("journal merge-segments nonconsecutive ordinary segments")}
+  if err=ref.verify(scratch);err!=nil{return nil,0,err}
+  entries,e:=ref.index(store);if e!=nil{return nil,0,e}
+  f,e:=os.Open(ref.path);if e!=nil{return nil,0,e}
+  for _,entry:=range entries{
+   n,e:=io.CopyBuffer(tmp,io.NewSectionReader(f,entry.compOff,entry.compLen),scratch);if e!=nil||n!=entry.compLen{f.Close();return nil,0,cmp.Or(e,io.ErrUnexpectedEOF)}
+   entry.compOff=at;at+=entry.compLen;idx=append(idx,entry)
+  }
+  if e=f.Close();e!=nil{return nil,0,e}
+ }
+ for _,entry:=range idx{if _,err=tmp.Write(entry.encode());err!=nil{return nil,0,err}}
+ if _,err=tmp.WriteAt(sealSegHeader(store,m,len(idx)),0);err!=nil{return nil,0,err}
+ size:=at+int64(len(idx))*sealIndexEntrySize
+ h:=sha256.New();if n,e:=io.CopyBuffer(h,io.NewSectionReader(tmp,0,size),scratch);e!=nil||n!=size{return nil,0,cmp.Or(e,io.ErrUnexpectedEOF)}
+ tail:=h.Sum(nil);if _,err=tmp.Write(tail);err!=nil{return nil,0,err};h.Write(tail);copy(m.SHA[:],h.Sum(nil));m.Size=size+32
+ if err=tmp.Sync();err!=nil{return nil,0,err}
+ fireTestHook(hookSealSegmentStaged)
+ merged:=&sealSegRef{meta:m,path:tmp.Name()}
+ if err=merged.verify(scratch);err!=nil{return nil,0,err}
+ got,e:=merged.index(store);if e!=nil{return nil,0,e}
+ var comp,decoded,want []byte
+ for _,entry:=range got{
+  if cap(comp)<int(entry.compLen){comp=make([]byte,entry.compLen)};comp=comp[:entry.compLen]
+  if _,e=tmp.ReadAt(comp,entry.compOff);e!=nil{return nil,0,e}
+  decoded,e=inflateSealBlockInto(decoded,comp,entry,filepath.Base(tmp.Name()));if e!=nil{return nil,0,e}
+  if cap(want)<int(entry.logLen){want=make([]byte,entry.logLen)};want=want[:entry.logLen]
+  if _,e=s.journal.log.ReadAt(want,entry.logOff);e!=nil{return nil,0,e}
+  if !bytes.Equal(decoded,want){return nil,0,errors.New("journal merge-segments staged block differs from source")}
+ }
+ final:=filepath.Join(dir,m.name())
+ // Never overwrite a file that a reader or interrupted merge could name.
+ if err=os.Link(tmp.Name(),final);err!=nil{
+  if !os.IsExist(err){return nil,0,err}
+  existing:=&sealSegRef{meta:m,path:final}
+  if err=existing.verify(scratch);err!=nil{return nil,0,err}
+  if _,err=existing.index(store);err!=nil{return nil,0,err}
+ }
+ if err=syncDir(dir);err!=nil{return nil,0,err}
+ merged.path=final
+ return merged,at-sealSegHeaderSize,nil
+}
+
