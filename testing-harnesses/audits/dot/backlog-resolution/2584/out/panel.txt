@@ -1,0 +1,6 @@
+=== RUN   TestBacklogJavaN5Stream2584
+    regression_test.go:87: actual native high framing overhead fashion-64 logical=524288 encoded=696341 max compressed scratch=0 reads=16385
+    regression_test.go:87: actual native high framing overhead sift-64 logical=524288 encoded=622983 max compressed scratch=63 reads=16385
+    regression_test.go:90: actual Java streams=249 decoded=4732864 encoded=4136685 max compressed scratch=43062; exact terminal/headers/checksums
+--- PASS: TestBacklogJavaN5Stream2584 (0.19s)
+PASS

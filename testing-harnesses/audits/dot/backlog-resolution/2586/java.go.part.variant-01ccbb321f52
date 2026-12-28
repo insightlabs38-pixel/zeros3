@@ -1,0 +1,72 @@
+type n5JavaStreamStats struct{Bytes,Calls int64;MaxEncodedBuffer int}
+type n5JavaCounted struct{r io.ReaderAt;st *n5JavaStreamStats}
+func(r n5JavaCounted)ReadAt(b []byte,off int64)(int,error){n,e:=r.r.ReadAt(b,off);r.st.Bytes+=int64(n);r.st.Calls++;return n,e}
+func n5JavaDecodeStream(r io.ReaderAt,size,want int64)([]byte,n5JavaStreamStats,error){
+ var st n5JavaStreamStats
+ if want<0||want>arrayMaxChunk||size<21||size>want+21*(want+1){return nil,st,fmt.Errorf("Java LZ4 stream extent")}
+ out:=make([]byte,want);var payload []byte;var header [21]byte;var pos,decoded int64
+ reader:=bufio.NewReaderSize(io.NewSectionReader(n5JavaCounted{r,&st},0,size),64<<10)
+ read:=func(b []byte)error{n,e:=io.ReadFull(reader,b);pos+=int64(n);if n!=len(b)||e!=nil{return fmt.Errorf("Java LZ4 stream read %d/%d: %v",n,len(b),e)};return nil}
+ for pos<size{
+  if size-pos<21{return nil,st,fmt.Errorf("Java LZ4 header extent")};if e:=read(header[:]);e!=nil{return nil,st,e}
+  if string(header[:8])!="LZ4Block"{return nil,st,fmt.Errorf("Java LZ4 header")}
+  tag:=header[8];method:=tag&0xf0
+  coded,plain,checksum:=int64(binary.LittleEndian.Uint32(header[9:])),int64(binary.LittleEndian.Uint32(header[13:])),binary.LittleEndian.Uint32(header[17:])
+  if method!=0x10&&method!=0x20{return nil,st,fmt.Errorf("Java LZ4 method")}
+  if coded==0&&plain==0{if method!=0x10||checksum!=0||pos!=size||decoded!=want{return nil,st,fmt.Errorf("Java LZ4 terminal")};return out,st,nil}
+  if coded<=0||plain<=0||plain>int64(1)<<(10+uint(tag&15))||plain>want-decoded||coded>size-pos||method==0x10&&coded!=plain||method==0x20&&coded>=plain{return nil,st,fmt.Errorf("Java LZ4 block geometry")}
+  target:=out[decoded:decoded+plain]
+  if method==0x10{if e:=read(target);e!=nil{return nil,st,e}}else{
+   if cap(payload)<int(coded){payload=make([]byte,coded)}else{payload=payload[:coded]}
+   st.MaxEncodedBuffer=max(st.MaxEncodedBuffer,len(payload));if e:=read(payload);e!=nil{return nil,st,e}
+   b,_,e:=hcLz4z3Decode(payload,int(plain),hcLz4z3Limits{MaxDecoded:int(plain)});if e!=nil||int64(len(b))!=plain{return nil,st,fmt.Errorf("Java LZ4 block decode: %v",e)};copy(target,b)
+  }
+  if hcLz4z3XXH32(target,0x9747b28c)&0x0fffffff!=checksum{return nil,st,fmt.Errorf("Java LZ4 checksum")}
+  decoded+=plain
+ }
+ return nil,st,fmt.Errorf("Java LZ4 missing terminal")
+}
+
+// n5JavaBlock verifies the same ordinary block geometry as the buffered N5
+// reader, but never needs to hold the complete legacy Java encoded stream.
+func (v *n5View) n5JavaBlock(coord []int64)([]byte,[]int64,error){
+ name:=v.blockName(coord);f,e:=v.rd.Open(name)
+ if errors.Is(e,fs.ErrNotExist){v.missing++;return nil,nil,nil};if e!=nil{return nil,nil,e}
+ nd:=len(coord);h:=4+4*nd;head:=make([]byte,h)
+ if f.Info.Size<int64(h)+21{return nil,nil,arrayErr("N5 Java LZ4 source extent")}
+ nn,e:=f.ReadAt(head,0);v.bytes+=int64(nn);if nn!=h||e!=nil{return nil,nil,arrayErr("N5 Java LZ4 header read: %v",e)}
+ if binary.BigEndian.Uint16(head)!=0||int(binary.BigEndian.Uint16(head[2:]))!=nd{return nil,nil,arrayErr("N5 regular block header")}
+ sh:=make([]int64,nd)
+ for i,c:=range coord{sh[i]=int64(binary.BigEndian.Uint32(head[4+i*4:]));visible:=min(v.info.Chunks[i],v.info.Shape[i]-c*v.info.Chunks[i]);if sh[i]<visible||sh[i]>v.info.Chunks[i]{return nil,nil,arrayErr("N5 block edge geometry")}}
+ want:=arrayProd(sh)*int64(v.dt.size)
+ size:=f.Info.Size-int64(h)
+ b,st,e:=n5JavaDecodeStream(io.NewSectionReader(f,int64(h),size),size,want);v.bytes+=st.Bytes
+ if e!=nil{return nil,nil,e};arraySwap(b,v.dt.unit());v.files++;return b,sh,nil
+}
+// n5JavaOutput adapts an unpublished native file to a sequential writer.
+type n5JavaOutput struct{f *FileTreeFile;at int64}
+func(w *n5JavaOutput)Write(b []byte)(int,error){n,e:=w.f.WriteAt(b,w.at);w.at+=int64(n);if n!=len(b)&&e==nil{e=io.ErrShortWrite};return n,e}
+// writeJava encodes a legacy Java LZ4Block stream in bounded framed pieces.
+// Existing valid LZ4 block construction is reused, with the exact Java
+// checksum convention and raw fallback. Buffering prevents one tree write
+// per small legacy header or payload.
+func(v *n5View) writeJava(ctx context.Context,f *FileTreeFile,plain []byte,shape []int64,blockSize int)error{
+ if blockSize<64||blockSize>1<<25{return arrayErr("Java LZ4 block geometry")}
+ arraySwap(plain,v.dt.unit())
+ w:=bufio.NewWriterSize(&n5JavaOutput{f:f},64<<10)
+ h:=make([]byte,4+4*len(shape));binary.BigEndian.PutUint16(h[2:],uint16(len(shape)));for i,n:=range shape{binary.BigEndian.PutUint32(h[4+i*4:],uint32(n))}
+ if _,e:=w.Write(h);e!=nil{return e}
+ level:=byte(max(0,bits.Len(uint(blockSize-1))-10))
+ emit:=func(tag byte,p []byte,n int,sum uint32)error{
+ var head [21]byte;copy(head[:8],"LZ4Block");head[8]=tag|level
+ binary.LittleEndian.PutUint32(head[9:],uint32(len(p)));binary.LittleEndian.PutUint32(head[13:],uint32(n));binary.LittleEndian.PutUint32(head[17:],sum)
+ if _,e:=w.Write(head[:]);e!=nil{return e};_,e:=w.Write(p);return e
+ }
+ for len(plain)>0{
+ if e:=ctx.Err();e!=nil{return e}
+ n:=min(len(plain),blockSize);p:=plain[:n];payload,ok:=hcLz4z3PredictBlock(hcLz4z3PredDefault,p,1)
+ tag:=byte(0x20);if !ok||len(payload)==0||len(payload)>=len(p){tag=0x10;payload=p}
+ if e:=emit(tag,payload,len(p),hcLz4z3XXH32(p,0x9747b28c)&0x0fffffff);e!=nil{return e};plain=plain[n:]
+ }
+ if e:=emit(0x10,nil,0,0);e!=nil{return e};return w.Flush()
+}

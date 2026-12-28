@@ -1,0 +1,66 @@
+=== RUN   TestBacklogNativeN5Write2583
+=== RUN   TestBacklogNativeN5Write2583/int8
+    regression_test.go:181: actual int8 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual int8 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/uint8
+    regression_test.go:181: actual uint8 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual uint8 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/int16
+    regression_test.go:181: actual int16 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual int16 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/uint16
+    regression_test.go:181: actual uint16 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual uint16 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/int32
+    regression_test.go:181: actual int32 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual int32 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/uint32
+    regression_test.go:181: actual uint32 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual uint32 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/int64
+    regression_test.go:181: actual int64 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual int64 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/uint64
+    regression_test.go:181: actual uint64 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual uint64 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/float32
+    regression_test.go:181: actual float32 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual float32 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/float64
+    regression_test.go:181: actual float64 edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:181: actual float64 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/rank1
+    regression_test.go:181: actual rank1 edit=0 gen=3 written=5 removed=0 untouched/no-op=5
+    regression_test.go:181: actual rank1 edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/rank8
+    regression_test.go:181: actual rank8 edit=0 gen=3 written=1 removed=0 untouched/no-op=1
+    regression_test.go:181: actual rank8 edit=1 gen=4 written=16 removed=0 untouched/no-op=16
+=== RUN   TestBacklogNativeN5Write2583/large-raw
+    regression_test.go:181: actual large-raw edit=0 gen=3 written=2 removed=0 untouched/no-op=2
+    regression_test.go:181: actual large-raw edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2583/large-raw-trimmed
+    regression_test.go:181: actual large-raw-trimmed edit=0 gen=3 written=2 removed=0 untouched/no-op=2
+    regression_test.go:181: actual large-raw-trimmed edit=1 gen=4 written=1 removed=0 untouched/no-op=1
+=== NAME  TestBacklogNativeN5Write2583
+    regression_test.go:203: actual native rewritten N5 export /workspace/scratch/59970b1bf780/zs-n5-native2583/lane-3081922756 count=28
+--- PASS: TestBacklogNativeN5Write2583 (0.55s)
+    --- PASS: TestBacklogNativeN5Write2583/int8 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/uint8 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/int16 (0.02s)
+    --- PASS: TestBacklogNativeN5Write2583/uint16 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/int32 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/uint32 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/int64 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/uint64 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/float32 (0.04s)
+    --- PASS: TestBacklogNativeN5Write2583/float64 (0.03s)
+    --- PASS: TestBacklogNativeN5Write2583/rank1 (0.04s)
+    --- PASS: TestBacklogNativeN5Write2583/rank8 (0.04s)
+    --- PASS: TestBacklogNativeN5Write2583/large-raw (0.07s)
+    --- PASS: TestBacklogNativeN5Write2583/large-raw-trimmed (0.08s)
+=== RUN   TestBacklogN5SparseFill2583
+    regression_test.go:257: actual >2GiB sparse producer stepped zero fill removed 1 selected existing block only
+--- PASS: TestBacklogN5SparseFill2583 (0.08s)
+=== RUN   TestBacklogN5Hardlink2583
+--- PASS: TestBacklogN5Hardlink2583 (0.04s)
+PASS
