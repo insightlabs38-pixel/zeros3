@@ -1,0 +1,94 @@
+[
+  {
+    "step": "original",
+    "files": {
+      "__4000_4000_6ca0508c01318a1250b473288f28e9f1": [
+        277531,
+        "a8adfc905413a07d4efe897363663a00382c51362223cfa54f5a699ab0dbc83a"
+      ],
+      "__5000_5000_4026674f28252251d99eb2072986b6b5": [
+        196,
+        "99c158427d962b95e2354fe89655c04808ddf83571e887b3020e43e46c28d6e6"
+      ]
+    },
+    "values": {
+      "4000": {
+        "large": "2fadeb03b6d797daf4d2a3fdfdbe5662d50eaa343fc153b249894a336bf0ebba",
+        "rows": 835,
+        "station": "weather"
+      },
+      "5000": {
+        "rows": 836,
+        "station": "weather-revised"
+      }
+    },
+    "exact": {
+      "4000": true,
+      "5000": true
+    },
+    "markers": {}
+  },
+  {
+    "step": "consolidate",
+    "files": {
+      "__4000_4000_6ca0508c01318a1250b473288f28e9f1": [
+        277531,
+        "a8adfc905413a07d4efe897363663a00382c51362223cfa54f5a699ab0dbc83a"
+      ],
+      "__4000_5000_24dd86b90973abda289b397a1a32fd2b": [
+        142,
+        "d1afe9139a6d6f436bfe2ca4def2b1859c06a99fc739bf4ec4c092ad591b5eea"
+      ],
+      "__4000_5000_24dd86b90973abda289b397a1a32fd2b.vac": [
+        106,
+        "2229f2e25a6804af312f927e03f58542ed43a9f75cb0d98d5809f7643fe1d284"
+      ],
+      "__5000_5000_4026674f28252251d99eb2072986b6b5": [
+        196,
+        "99c158427d962b95e2354fe89655c04808ddf83571e887b3020e43e46c28d6e6"
+      ]
+    },
+    "values": {
+      "4000": {
+        "large": "2fadeb03b6d797daf4d2a3fdfdbe5662d50eaa343fc153b249894a336bf0ebba",
+        "rows": 835,
+        "station": "weather"
+      },
+      "5000": {
+        "rows": 836,
+        "station": "weather-revised"
+      }
+    },
+    "exact": {
+      "4000": true,
+      "5000": true
+    },
+    "markers": {
+      "__4000_5000_24dd86b90973abda289b397a1a32fd2b.vac": [
+        "/__meta/__4000_4000_6ca0508c01318a1250b473288f28e9f1",
+        "/__meta/__5000_5000_4026674f28252251d99eb2072986b6b5"
+      ]
+    }
+  },
+  {
+    "step": "vacuum",
+    "files": {
+      "__4000_5000_24dd86b90973abda289b397a1a32fd2b": [
+        142,
+        "d1afe9139a6d6f436bfe2ca4def2b1859c06a99fc739bf4ec4c092ad591b5eea"
+      ]
+    },
+    "values": {
+      "4000": {},
+      "5000": {
+        "rows": 836,
+        "station": "weather-revised"
+      }
+    },
+    "exact": {
+      "4000": false,
+      "5000": true
+    },
+    "markers": {}
+  }
+]
