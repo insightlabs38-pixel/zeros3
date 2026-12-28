@@ -1,0 +1,459 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,456 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// TIFFPhysicalTagInfo preserves an IFD tag's exact type/count/value extent.
++// Unknown semantic tags are not interpreted merely because they are present.
++type TIFFPhysicalTagInfo struct {
++	ID, Type      uint16
++	Count         uint64
++	Offset, Bytes int64
++	Inline        bool
++}
++type TIFFPhysicalBlockInfo struct {
++	Offset, Bytes int64
++	Present       bool
++}
++type TIFFPhysicalDirectoryInfo struct {
++	Offset, Next                                                                                                       int64
++	SubfileType, Width, Height, TileWidth, TileHeight, Samples, Compression, Photometric, Predictor, Planar, FillOrder uint64
++	Bits, SampleFormats                                                                                                []uint64
++	Tags                                                                                                               []TIFFPhysicalTagInfo
++	Blocks                                                                                                             []TIFFPhysicalBlockInfo
++}
++type TIFFPhysicalInfo struct {
++	Tree, Path, Endian       string
++	Generation               uint64
++	Root                     [32]byte
++	FileBytes, MetadataBytes int64
++	BigTIFF                  bool
++	GDALMetadata             string // exact declared body, not an independent COG certification
++	GDALMetadataComplete     bool
++	Directories              []TIFFPhysicalDirectoryInfo
++}
++type TIFFPhysicalView struct {
++	mu     sync.RWMutex
++	closed bool
++	reader *FileTreeReader
++	file   *FileTreeFileReader
++	info   TIFFPhysicalInfo
++}
++
++func tiffPhysicalTypeWidth(t uint16) (uint64, bool) {
++	switch t {
++	case 1, 2, 6, 7:
++		return 1, true
++	case 3, 8:
++		return 2, true
++	case 4, 9, 11, 13:
++		return 4, true
++	case 5, 10, 12, 16, 17, 18:
++		return 8, true
++	}
++	return 0, false
++}
++func tiffPhysicalReadExact(r io.ReaderAt, b []byte, off int64) error {
++	n, e := r.ReadAt(b, off)
++	if n != len(b) {
++		if e != nil {
++			return e
++		}
++		return io.ErrUnexpectedEOF
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++
++// FileTreeOpenTIFFPhysical opens a pinned tiled classic TIFF/BigTIFF physical
++// view. The caller supplies metadata, directory, aggregate tag/block and prefix
++// budgets. It inventories tagged bytes and physical blocks only; no CRS,
++// predictor, compression, nodata or missing logical pixel interpretation.
++func (s *Store) FileTreeOpenTIFFPhysical(ctx context.Context, tree string, generation uint64, filePath string, maxMetadata, maxIFDs, maxTags, maxBlocks, maxPrefix int64) (*TIFFPhysicalView, error) {
++	if maxMetadata < 0 || maxIFDs < 0 || maxTags < 0 || maxBlocks < 0 || maxPrefix < 0 {
++		return nil, fmt.Errorf("invalid TIFF physical budget")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	r, e := s.FileTreeOpenReader(tree, generation)
++	if e != nil {
++		return nil, e
++	}
++	ok := false
++	defer func() {
++		if !ok {
++			r.Close()
++		}
++	}()
++	f, e := r.Open(filePath)
++	if e != nil {
++		return nil, e
++	}
++	size := f.Info.Size
++	if size < 8 {
++		return nil, io.ErrUnexpectedEOF
++	}
++	initialBudget := maxMetadata
++	read := func(off, n uint64) ([]byte, error) {
++		if off > uint64(size) || n > uint64(size)-off || n > uint64(maxMetadata) || n > uint64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("TIFF metadata extent/budget")
++		}
++		maxMetadata -= int64(n)
++		p := make([]byte, int(n))
++		if e := tiffPhysicalReadExact(f, p, int64(off)); e != nil {
++			return nil, e
++		}
++		return p, nil
++	}
++	h, e := read(0, 8)
++	if e != nil {
++		return nil, e
++	}
++	var order binary.ByteOrder
++	var endian string
++	switch string(h[:2]) {
++	case "II":
++		order = binary.LittleEndian
++		endian = "II"
++	case "MM":
++		order = binary.BigEndian
++		endian = "MM"
++	default:
++		return nil, fmt.Errorf("TIFF byte order")
++	}
++	magic := order.Uint16(h[2:])
++	big := magic == 43
++	var head, inline, entry, countBytes uint64 = 8, 4, 12, 2
++	var first uint64
++	if big {
++		if order.Uint16(h[4:]) != 8 || order.Uint16(h[6:]) != 0 {
++			return nil, fmt.Errorf("BigTIFF offset size")
++		}
++		p, e := read(8, 8)
++		if e != nil {
++			return nil, e
++		}
++		first = order.Uint64(p)
++		head, inline, entry, countBytes = 16, 8, 20, 8
++	} else if magic == 42 {
++		first = uint64(order.Uint32(h[4:]))
++	} else {
++		return nil, fmt.Errorf("unsupported TIFF magic")
++	}
++	if first < head || first >= uint64(size) {
++		return nil, fmt.Errorf("first TIFF directory extent")
++	}
++	info := TIFFPhysicalInfo{Tree: r.root.Tree, Generation: r.root.Gen, Root: r.root.Commitment(), Path: filePath, Endian: endian, BigTIFF: big, FileBytes: size}
++	if first > head && maxPrefix > 0 {
++		n := min(first-head, uint64(maxPrefix), uint64(maxMetadata))
++		p, e := read(head, n)
++		if e != nil {
++			return nil, e
++		}
++		const marker = "GDAL_STRUCTURAL_METADATA_SIZE="
++		if bytes.HasPrefix(p, []byte(marker)) {
++			line, rest, yes := bytes.Cut(p, []byte{'\n'})
++			if yes {
++				fields := strings.Fields(string(line))
++				if len(fields) == 2 && fields[1] == "bytes" && strings.HasPrefix(fields[0], marker) {
++					decl, e := strconv.ParseUint(strings.TrimPrefix(fields[0], marker), 10, 64)
++					if e == nil && decl <= uint64(len(rest)) {
++						info.GDALMetadata = string(rest[:decl])
++						info.GDALMetadataComplete = true
++					}
++				}
++			}
++		}
++	}
++	type tiffTag struct {
++		info   TIFFPhysicalTagInfo
++		inline []byte
++	}
++	getOffset := func(p []byte) uint64 {
++		if big {
++			return order.Uint64(p)
++		}
++		return uint64(order.Uint32(p))
++	}
++	seen := map[uint64]bool{}
++	pending := []uint64{first}
++	for len(pending) > 0 {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		off := pending[0]
++		pending = pending[1:]
++		if off == 0 {
++			continue
++		}
++		if off < head || seen[off] || maxIFDs == 0 {
++			return nil, fmt.Errorf("TIFF directory identity/budget")
++		}
++		seen[off] = true
++		maxIFDs--
++		c, e := read(off, countBytes)
++		if e != nil {
++			return nil, e
++		}
++		n := uint64(order.Uint16(c))
++		if big {
++			n = order.Uint64(c)
++		}
++		if n == 0 || n > uint64(maxTags) || n > (^uint64(0)-inline)/entry || off > ^uint64(0)-countBytes || n > uint64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("TIFF tag budget")
++		}
++		maxTags -= int64(n)
++		table, e := read(off+countBytes, n*entry+inline)
++		if e != nil {
++			return nil, e
++		}
++		next := getOffset(table[n*entry:])
++		if next > uint64(math.MaxInt64) {
++			return nil, fmt.Errorf("TIFF next directory extent")
++		}
++		d := TIFFPhysicalDirectoryInfo{Offset: int64(off), Next: int64(next), Samples: 1, Predictor: 1, Planar: 1, FillOrder: 1, Compression: 1}
++		tags := make(map[uint16]tiffTag, int(n))
++		for i := uint64(0); i < n; i++ {
++			p := table[i*entry : (i+1)*entry]
++			id, typ := order.Uint16(p), order.Uint16(p[2:])
++			if _, ok := tags[id]; ok {
++				return nil, fmt.Errorf("duplicate TIFF tag")
++			}
++			width, known := tiffPhysicalTypeWidth(typ)
++			if !known {
++				return nil, fmt.Errorf("unsupported TIFF tag type")
++			}
++			count := uint64(order.Uint32(p[4:]))
++			field := p[8:]
++			if big {
++				count = order.Uint64(p[4:])
++				field = p[12:]
++			}
++			if count > ^uint64(0)/width {
++				return nil, fmt.Errorf("TIFF tag extent")
++			}
++			length := count * width
++			at := off + countBytes + i*entry + entry - inline
++			in := length <= inline
++			if !in {
++				at = getOffset(field)
++			}
++			if at > uint64(size) || length > uint64(size)-at || length > math.MaxInt64 {
++				return nil, fmt.Errorf("TIFF tag value extent")
++			}
++			v := tiffTag{info: TIFFPhysicalTagInfo{ID: id, Type: typ, Count: count, Offset: int64(at), Bytes: int64(length), Inline: in}}
++			if in {
++				v.inline = field[:length]
++			}
++			tags[id] = v
++			d.Tags = append(d.Tags, v.info)
++		}
++		vals := func(id uint16, limit uint64) ([]uint64, error) {
++			v, exists := tags[id]
++			if !exists {
++				return nil, nil
++			}
++			if v.info.Count > limit || v.info.Count > uint64(int(^uint(0)>>1)) {
++				return nil, fmt.Errorf("TIFF numeric value budget")
++			}
++			w, yes := tiffPhysicalTypeWidth(v.info.Type)
++			if !yes || (v.info.Type != 1 && v.info.Type != 3 && v.info.Type != 4 && v.info.Type != 13 && v.info.Type != 16 && v.info.Type != 18) {
++				return nil, fmt.Errorf("unsupported TIFF unsigned tag type")
++			}
++			p := v.inline
++			if !v.info.Inline {
++				var e error
++				p, e = read(uint64(v.info.Offset), uint64(v.info.Bytes))
++				if e != nil {
++					return nil, e
++				}
++			}
++			out := make([]uint64, int(v.info.Count))
++			for i := range out {
++				b := p[uint64(i)*w:]
++				switch w {
++				case 1:
++					out[i] = uint64(b[0])
++				case 2:
++					out[i] = uint64(order.Uint16(b))
++				case 4:
++					out[i] = uint64(order.Uint32(b))
++				case 8:
++					out[i] = order.Uint64(b)
++				}
++			}
++			return out, nil
++		}
++		scalar := func(id uint16, dst *uint64, required bool) error {
++			v, e := vals(id, 1)
++			if e != nil {
++				return e
++			}
++			if len(v) == 0 {
++				if required {
++					return fmt.Errorf("missing TIFF tag %d", id)
++				}
++				return nil
++			}
++			*dst = v[0]
++			return nil
++		}
++		for _, x := range []struct {
++			id  uint16
++			dst *uint64
++			req bool
++		}{{254, &d.SubfileType, false}, {256, &d.Width, true}, {257, &d.Height, true}, {322, &d.TileWidth, true}, {323, &d.TileHeight, true}, {277, &d.Samples, false}, {259, &d.Compression, false}, {262, &d.Photometric, true}, {317, &d.Predictor, false}, {284, &d.Planar, false}, {266, &d.FillOrder, false}} {
++			if e := scalar(x.id, x.dst, x.req); e != nil {
++				return nil, e
++			}
++		}
++		if d.Width == 0 || d.Height == 0 || d.TileWidth == 0 || d.TileHeight == 0 || d.Samples == 0 || d.Planar != 1 && d.Planar != 2 {
++			return nil, fmt.Errorf("TIFF tile geometry")
++		}
++		d.Bits, e = vals(258, d.Samples)
++		if e != nil {
++			return nil, e
++		}
++		if len(d.Bits) == 0 {
++			d.Bits = []uint64{1}
++		}
++		d.SampleFormats, e = vals(339, d.Samples)
++		if e != nil {
++			return nil, e
++		}
++		if len(d.SampleFormats) == 0 {
++			d.SampleFormats = []uint64{1}
++		}
++		if len(d.Bits) != 1 && uint64(len(d.Bits)) != d.Samples || len(d.SampleFormats) != 1 && uint64(len(d.SampleFormats)) != d.Samples {
++			return nil, fmt.Errorf("TIFF sample geometry")
++		}
++		cols, rows := (d.Width-1)/d.TileWidth+1, (d.Height-1)/d.TileHeight+1
++		if cols > ^uint64(0)/rows {
++			return nil, errRepLimit
++		}
++		expected := cols * rows
++		if d.Planar == 2 {
++			if expected > ^uint64(0)/d.Samples {
++				return nil, errRepLimit
++			}
++			expected *= d.Samples
++		}
++		if expected > uint64(maxBlocks) || expected > uint64(int(^uint(0)>>1)) {
++			return nil, fmt.Errorf("TIFF block budget")
++		}
++		maxBlocks -= int64(expected)
++		offsets, e := vals(324, expected)
++		if e != nil {
++			return nil, e
++		}
++		counts, e := vals(325, expected)
++		if e != nil {
++			return nil, e
++		}
++		if uint64(len(offsets)) != expected || uint64(len(counts)) != expected {
++			return nil, fmt.Errorf("TIFF block directory count")
++		}
++		d.Blocks = make([]TIFFPhysicalBlockInfo, len(offsets))
++		for i, at := range offsets {
++			length := counts[i]
++			if at == 0 && length == 0 {
++				continue
++			}
++			if at == 0 || length == 0 || at > uint64(size) || length > uint64(size)-at {
++				return nil, fmt.Errorf("TIFF block extent")
++			}
++			d.Blocks[i] = TIFFPhysicalBlockInfo{Offset: int64(at), Bytes: int64(length), Present: true}
++		}
++		info.Directories = append(info.Directories, d)
++		if next != 0 {
++			pending = append(pending, next)
++		}
++		sub, e := vals(330, uint64(maxIFDs))
++		if e != nil {
++			return nil, e
++		}
++		if int64(len(pending)) > maxIFDs-int64(len(sub)) {
++			return nil, fmt.Errorf("TIFF directory budget")
++		}
++		pending = append(pending, sub...)
++	}
++	info.MetadataBytes = initialBudget - maxMetadata
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	ok = true
++	return &TIFFPhysicalView{reader: r, file: f, info: info}, nil
++}
++func (v *TIFFPhysicalView) Info() TIFFPhysicalInfo {
++	out := v.info
++	out.Directories = make([]TIFFPhysicalDirectoryInfo, len(v.info.Directories))
++	for i, d := range v.info.Directories {
++		d.Bits = slices.Clone(d.Bits)
++		d.SampleFormats = slices.Clone(d.SampleFormats)
++		d.Tags = slices.Clone(d.Tags)
++		d.Blocks = slices.Clone(d.Blocks)
++		out.Directories[i] = d
++	}
++	return out
++}
++func (v *TIFFPhysicalView) rawBlock(ifd, block int, maxWire int64, envelope bool) ([]byte, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	if v.closed {
++		return nil, fmt.Errorf("closed TIFF physical view")
++	}
++	if maxWire < 0 || ifd < 0 || ifd >= len(v.info.Directories) || block < 0 || block >= len(v.info.Directories[ifd].Blocks) {
++		return nil, fmt.Errorf("TIFF block index/budget")
++	}
++	b := v.info.Directories[ifd].Blocks[block]
++	if !b.Present {
++		return nil, nil
++	}
++	if b.Bytes > maxWire || b.Bytes > int64(int(^uint(0)>>1)) {
++		return nil, fmt.Errorf("TIFF block wire budget")
++	}
++	if !envelope {
++		p := make([]byte, int(b.Bytes))
++		if e := tiffPhysicalReadExact(v.file, p, b.Offset); e != nil {
++			return nil, e
++		}
++		return p, nil
++	}
++	if !v.info.GDALMetadataComplete || !strings.Contains(v.info.GDALMetadata, "BLOCK_LEADER=SIZE_AS_UINT4\n") || !strings.Contains(v.info.GDALMetadata, "BLOCK_TRAILER=LAST_4_BYTES_REPEATED\n") || b.Bytes < 4 || b.Bytes > math.MaxUint32 || b.Offset < 4 || v.info.FileBytes-b.Offset-b.Bytes < 4 || maxWire-b.Bytes < 8 || b.Bytes > int64(int(^uint(0)>>1))-8 {
++		return nil, fmt.Errorf("unsupported COG block envelope/budget")
++	}
++	p := make([]byte, int(b.Bytes)+8)
++	if e := tiffPhysicalReadExact(v.file, p, b.Offset-4); e != nil {
++		return nil, e
++	}
++	if uint64(binary.LittleEndian.Uint32(p)) != uint64(b.Bytes) || !bytes.Equal(p[len(p)-8:len(p)-4], p[len(p)-4:]) {
++		return nil, fmt.Errorf("COG block envelope mismatch")
++	}
++	return p[4 : len(p)-4], nil
++}
++
++// ReadRawBlock returns exact physical compressed bytes. An omitted TIFF block
++// has Present=false in Info and returns no bytes; no nodata fill is inferred.
++func (v *TIFFPhysicalView) ReadRawBlock(ifd, block int, maxWire int64) ([]byte, error) {
++	return v.rawBlock(ifd, block, maxWire, false)
++}
++
++// ReadCOGBlock verifies the actual producer-declared leader and trailer around
++// the selected physical block, not a universal COG conformance certificate.
++func (v *TIFFPhysicalView) ReadCOGBlock(ifd, block int, maxWire int64) ([]byte, error) {
++	return v.rawBlock(ifd, block, maxWire, true)
++}
++func (v *TIFFPhysicalView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	return v.reader.Close()
++}

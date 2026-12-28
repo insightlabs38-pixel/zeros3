@@ -1,0 +1,54 @@
+{
+  "raw_bytes": 8301450,
+  "unique_whole": 8301450,
+  "unique_fixed64k": 6466442,
+  "unique_physical_parts": 3281185,
+  "unique_payload": 3274311,
+  "payload_total": 8294560,
+  "comparisons": [
+    {
+      "a": "tiled-deflate.tif",
+      "b": "cog-deflate.tif",
+      "common_full_tiles": 126,
+      "equal_compressed_tiles": 126,
+      "missing_a": 0,
+      "missing_b": 0
+    },
+    {
+      "a": "tiled-deflate.tif",
+      "b": "sparse-deflate.tif",
+      "common_full_tiles": 124,
+      "equal_compressed_tiles": 124,
+      "missing_a": 0,
+      "missing_b": 2
+    },
+    {
+      "a": "cog-deflate.tif",
+      "b": "sparse-deflate.tif",
+      "common_full_tiles": 124,
+      "equal_compressed_tiles": 124,
+      "missing_a": 0,
+      "missing_b": 2
+    }
+  ],
+  "files": [
+    {
+      "name": "tiled-deflate.tif",
+      "wire": 2510964,
+      "payload_spans": 126,
+      "pieces": 127
+    },
+    {
+      "name": "cog-deflate.tif",
+      "wire": 3279843,
+      "payload_spans": 158,
+      "pieces": 317
+    },
+    {
+      "name": "sparse-deflate.tif",
+      "wire": 2510643,
+      "payload_spans": 124,
+      "pieces": 125
+    }
+  ]
+}
