@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "anchored-fixed",
+    "group_size": 4096,
+    "rows": [
+      {
+        "file": "rg4096-anchored-fixed-v0.parquet",
+        "pages": 73,
+        "geometry_pages": 55,
+        "unique_payload": 431790,
+        "shared_with_base": 0,
+        "cumulative_natural": 437857,
+        "cumulative_fixed64k": 437857,
+        "cumulative_page_payload": 431790,
+        "cumulative_geometry_payload": 301458,
+        "cumulative_page_full": 433323
+      },
+      {
+        "file": "rg4096-anchored-fixed-v1.parquet",
+        "pages": 73,
+        "geometry_pages": 55,
+        "unique_payload": 432280,
+        "shared_with_base": 325944,
+        "cumulative_natural": 549101,
+        "cumulative_fixed64k": 876204,
+        "cumulative_page_payload": 538126,
+        "cumulative_geometry_payload": 374616,
+        "cumulative_page_full": 540037
+      }
+    ]
+  },
+  {
+    "mode": "anchored-cdc",
+    "group_size": 4096,
+    "rows": [
+      {
+        "file": "rg4096-anchored-cdc-v0.parquet",
+        "pages": 179,
+        "geometry_pages": 142,
+        "unique_payload": 517119,
+        "shared_with_base": 0,
+        "cumulative_natural": 527100,
+        "cumulative_fixed64k": 527100,
+        "cumulative_page_payload": 517119,
+        "cumulative_geometry_payload": 388901,
+        "cumulative_page_full": 520851
+      },
+      {
+        "file": "rg4096-anchored-cdc-v1.parquet",
+        "pages": 179,
+        "geometry_pages": 142,
+        "unique_payload": 518059,
+        "shared_with_base": 440337,
+        "cumulative_natural": 611549,
+        "cumulative_fixed64k": 1055140,
+        "cumulative_page_payload": 594841,
+        "cumulative_geometry_payload": 437485,
+        "cumulative_page_full": 599055
+      }
+    ]
+  }
+]

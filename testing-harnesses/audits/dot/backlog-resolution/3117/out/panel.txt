@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeTIFFPhysical3069
+    large_holdout_test.go:137: actual cog-big-zstd.tif IFDs=6 metadata bytes=2786 file bytes=985679
+    large_holdout_test.go:137: actual cog-deflate.tif IFDs=6 metadata bytes=2496 file bytes=3279843
+    large_holdout_test.go:137: actual cog-lzw.tif IFDs=6 metadata bytes=1774 file bytes=3571064
+    large_holdout_test.go:137: actual tiled-deflate.tif IFDs=2 metadata bytes=1310 file bytes=2510964
+    large_holdout_test.go:137: actual sparse-deflate.tif IFDs=2 metadata bytes=1310 file bytes=2510643
+    large_holdout_test.go:166: actual physical TIFF input slots=510 present=508 absent=2 COG envelopes=258
+--- PASS: TestBacklogNativeTIFFPhysical3069 (0.13s)
+=== RUN   TestBacklogNativeTIFFRawTags3117
+    regression_test.go:17: actual TIFF raw tags=69 and typed GDAL_NODATA declarations five sources
+--- PASS: TestBacklogNativeTIFFRawTags3117 (0.02s)
+PASS
