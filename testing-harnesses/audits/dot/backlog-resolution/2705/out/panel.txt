@@ -1,0 +1,14 @@
+=== RUN   TestBacklogOrdinaryRecoveryProjection2705
+=== RUN   TestBacklogOrdinaryRecoveryProjection2705/put
+    regression_test.go:188: exact projected frame type=9 seq=12
+2026/12/28 01:12:56 zeros3: restored 1 publication unit(s) into the journal
+    regression_test.go:304: actual put durable unit projection pending=0 units=10 missing=1 frames=1 exact journal 1225→1414 bytes source files unchanged=8 owner redo and deep exact
+=== RUN   TestBacklogOrdinaryRecoveryProjection2705/delete
+    regression_test.go:188: exact projected frame type=11 seq=12
+    regression_test.go:188: exact projected frame type=11 seq=13
+2026/12/28 01:12:56 zeros3: restored 1 publication unit(s) into the journal
+    regression_test.go:304: actual delete durable unit projection pending=0 units=10 missing=1 frames=2 exact journal 1225→1496 bytes source files unchanged=8 owner redo and deep exact
+--- PASS: TestBacklogOrdinaryRecoveryProjection2705 (0.17s)
+    --- PASS: TestBacklogOrdinaryRecoveryProjection2705/put (0.09s)
+    --- PASS: TestBacklogOrdinaryRecoveryProjection2705/delete (0.08s)
+PASS

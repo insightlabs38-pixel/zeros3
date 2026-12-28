@@ -1,0 +1,39 @@
+=== RUN   TestBacklogActiveTailPersistent2706
+    regression_test.go:177: actual rows=16383 batch=1 rep=0 arm=0 copy rows=703206 publish wall=52.275662ms alloc=54803088
+    regression_test.go:177: actual rows=16383 batch=1 rep=0 arm=1 copy rows=48881 publish wall=5.276649ms alloc=10426712
+    regression_test.go:218: actual rows=16383 batch=1 rep=0 arm=0 mixed lookup wall=10.430637ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=1 rep=0 arm=1 mixed lookup wall=9.100203ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=1 rep=1 arm=1 copy rows=48881 publish wall=6.206944ms alloc=10426712
+    regression_test.go:177: actual rows=16383 batch=1 rep=1 arm=0 copy rows=703206 publish wall=43.217271ms alloc=54802776
+    regression_test.go:218: actual rows=16383 batch=1 rep=1 arm=1 mixed lookup wall=10.551084ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=1 rep=1 arm=0 mixed lookup wall=12.28987ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=1 rep=2 arm=0 copy rows=703206 publish wall=49.631899ms alloc=54802776
+    regression_test.go:177: actual rows=16383 batch=1 rep=2 arm=1 copy rows=48881 publish wall=5.024052ms alloc=10426712
+    regression_test.go:218: actual rows=16383 batch=1 rep=2 arm=0 mixed lookup wall=11.345204ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=1 rep=2 arm=1 mixed lookup wall=9.97248ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=8 rep=0 arm=0 copy rows=218879 publish wall=15.633715ms alloc=15233272
+    regression_test.go:177: actual rows=16383 batch=8 rep=0 arm=1 copy rows=48835 publish wall=5.278552ms alloc=7961408
+    regression_test.go:218: actual rows=16383 batch=8 rep=0 arm=0 mixed lookup wall=11.224029ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=8 rep=0 arm=1 mixed lookup wall=9.237911ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=8 rep=1 arm=1 copy rows=48835 publish wall=5.289518ms alloc=7961408
+    regression_test.go:177: actual rows=16383 batch=8 rep=1 arm=0 copy rows=218879 publish wall=16.371643ms alloc=15233272
+    regression_test.go:218: actual rows=16383 batch=8 rep=1 arm=1 mixed lookup wall=14.062627ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=8 rep=1 arm=0 mixed lookup wall=12.32865ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=8 rep=2 arm=0 copy rows=218879 publish wall=13.095837ms alloc=15233272
+    regression_test.go:177: actual rows=16383 batch=8 rep=2 arm=1 copy rows=48835 publish wall=5.925189ms alloc=7961408
+    regression_test.go:218: actual rows=16383 batch=8 rep=2 arm=0 mixed lookup wall=10.662262ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=8 rep=2 arm=1 mixed lookup wall=9.934042ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=64 rep=0 arm=0 copy rows=124991 publish wall=6.281346ms alloc=8296344
+    regression_test.go:177: actual rows=16383 batch=64 rep=0 arm=1 copy rows=48489 publish wall=5.977047ms alloc=6349600
+    regression_test.go:218: actual rows=16383 batch=64 rep=0 arm=0 mixed lookup wall=10.134255ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=64 rep=0 arm=1 mixed lookup wall=8.876976ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=64 rep=1 arm=1 copy rows=48489 publish wall=5.299253ms alloc=6349600
+    regression_test.go:177: actual rows=16383 batch=64 rep=1 arm=0 copy rows=124991 publish wall=8.612496ms alloc=8296344
+    regression_test.go:218: actual rows=16383 batch=64 rep=1 arm=1 mixed lookup wall=8.296669ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=64 rep=1 arm=0 mixed lookup wall=10.207976ms hits=65532
+    regression_test.go:177: actual rows=16383 batch=64 rep=2 arm=0 copy rows=124991 publish wall=15.592137ms alloc=8296344
+    regression_test.go:177: actual rows=16383 batch=64 rep=2 arm=1 copy rows=48489 publish wall=8.318092ms alloc=6349600
+    regression_test.go:218: actual rows=16383 batch=64 rep=2 arm=0 mixed lookup wall=25.423123ms hits=65532
+    regression_test.go:218: actual rows=16383 batch=64 rep=2 arm=1 mixed lookup wall=10.028275ms hits=65532
+--- PASS: TestBacklogActiveTailPersistent2706 (1.48s)
+PASS
