@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativeVerifiedGeometryIndex3172
+    large_holdout_test.go:115: actual native-clustered.parquet 84 queries selected geometry wire=559175 proof wire=86959 directory=10134
+    large_holdout_test.go:115: actual native-shuffled.parquet 84 queries selected geometry wire=10621788 proof wire=159410 directory=10138
+    large_holdout_test.go:141: actual partial-XY unknown retained; all empty/null excluded
+--- PASS: TestBacklogNativeVerifiedGeometryIndex3172 (0.16s)
+=== RUN   TestBacklogNativeGeometrySemantic3208
+    regression_test.go:133: actual gzip-v1.0.parquet verified groups=16 rows=8192 native requested=170778 decoded page work=450801
+    regression_test.go:133: actual gzip-v2.0.parquet verified groups=16 rows=8192 native requested=103680 decoded page work=458986
+    regression_test.go:133: actual zstd-v1.0.parquet verified groups=16 rows=8192 native requested=165231 decoded page work=450801
+    regression_test.go:133: actual zstd-v2.0.parquet verified groups=16 rows=8192 native requested=83600 decoded page work=458986
+--- PASS: TestBacklogNativeGeometrySemantic3208 (0.33s)
+=== RUN   TestBacklogNativeParquetVerifiedGeometry3156
+    stock_oracle_test.go:118: actual geometry verifier native-clustered.parquet rows=8192 groups=32 logical requested bytes=86959 page work=450247 WKB=417237
+    stock_oracle_test.go:118: actual geometry verifier native-shuffled.parquet rows=8192 groups=32 logical requested bytes=159410 page work=450213 WKB=417237
+    stock_oracle_test.go:118: actual geometry verifier dimensions.parquet rows=256 groups=8 logical requested bytes=3821 page work=6851 WKB=5968
+--- PASS: TestBacklogNativeParquetVerifiedGeometry3156 (0.31s)
+PASS

@@ -1,0 +1,1 @@
+Corrected same exact #578-only public native Arrow IPC stream composition candidate3213, remove compiler-only unused frame variable discovered in direct3212 reference, conditional3220. Same source binding, dictionary semantics, bounded metadata, atomic target and actual small/large/EOF controls. Initial draft preserved; no accepted count.

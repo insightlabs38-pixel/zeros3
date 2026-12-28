@@ -1,0 +1,290 @@
+[
+  {
+    "file": "airport-zstd.arrow",
+    "sha": "c4ae14a50b8210972dc486d73098a21b435179030d908cee9e147c32db27c52a",
+    "bytes": 29338,
+    "schema_start": 8,
+    "schema_end": 376,
+    "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+    "footer_start": 28544,
+    "footer_bytes": 784,
+    "blocks": [
+      {
+        "type": "dictionary",
+        "offset": 376,
+        "meta_bytes": 200,
+        "body_bytes": 184,
+        "id": 0,
+        "delta": false
+      },
+      {
+        "type": "dictionary",
+        "offset": 760,
+        "meta_bytes": 208,
+        "body_bytes": 1160,
+        "id": 1,
+        "delta": false
+      },
+      {
+        "type": "dictionary",
+        "offset": 5184,
+        "meta_bytes": 208,
+        "body_bytes": 96,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 5488,
+        "meta_bytes": 216,
+        "body_bytes": 1168,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 9992,
+        "meta_bytes": 208,
+        "body_bytes": 56,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 10256,
+        "meta_bytes": 216,
+        "body_bytes": 1152,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 14736,
+        "meta_bytes": 216,
+        "body_bytes": 1176,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 19272,
+        "meta_bytes": 208,
+        "body_bytes": 56,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 19536,
+        "meta_bytes": 216,
+        "body_bytes": 1088,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 23960,
+        "meta_bytes": 208,
+        "body_bytes": 56,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 24224,
+        "meta_bytes": 216,
+        "body_bytes": 952,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "record batch",
+        "offset": 2128,
+        "meta_bytes": 312,
+        "body_bytes": 2744
+      },
+      {
+        "type": "record batch",
+        "offset": 6872,
+        "meta_bytes": 312,
+        "body_bytes": 2808
+      },
+      {
+        "type": "record batch",
+        "offset": 11624,
+        "meta_bytes": 312,
+        "body_bytes": 2800
+      },
+      {
+        "type": "record batch",
+        "offset": 16128,
+        "meta_bytes": 312,
+        "body_bytes": 2832
+      },
+      {
+        "type": "record batch",
+        "offset": 20840,
+        "meta_bytes": 312,
+        "body_bytes": 2808
+      },
+      {
+        "type": "record batch",
+        "offset": 25392,
+        "meta_bytes": 312,
+        "body_bytes": 2832
+      }
+    ],
+    "deltas": 9,
+    "rows": 900,
+    "stream_bytes": 28536,
+    "stream_sha": "4b276237276b1bf28e37c138b8cc1219e09ec95b80126048a79c296a0201e347"
+  },
+  {
+    "file": "airport-lz4.arrow",
+    "sha": "f16ed7a13e8f9416d5f435f3de56d565d8338108645dc0e936a24b77b9e692ad",
+    "bytes": 34466,
+    "schema_start": 8,
+    "schema_end": 376,
+    "schema_sha": "ee94102efc2b5ccc92e567b1d7c85164bd620115366a9af66dc60f612d17f2c7",
+    "footer_start": 33648,
+    "footer_bytes": 808,
+    "blocks": [
+      {
+        "type": "dictionary",
+        "offset": 376,
+        "meta_bytes": 192,
+        "body_bytes": 336,
+        "id": 0,
+        "delta": false
+      },
+      {
+        "type": "dictionary",
+        "offset": 904,
+        "meta_bytes": 200,
+        "body_bytes": 1744,
+        "id": 1,
+        "delta": false
+      },
+      {
+        "type": "dictionary",
+        "offset": 6240,
+        "meta_bytes": 200,
+        "body_bytes": 72,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 6512,
+        "meta_bytes": 208,
+        "body_bytes": 1664,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 11776,
+        "meta_bytes": 200,
+        "body_bytes": 72,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 12048,
+        "meta_bytes": 208,
+        "body_bytes": 1616,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 17256,
+        "meta_bytes": 200,
+        "body_bytes": 64,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 17520,
+        "meta_bytes": 208,
+        "body_bytes": 1712,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 22808,
+        "meta_bytes": 200,
+        "body_bytes": 72,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 23080,
+        "meta_bytes": 208,
+        "body_bytes": 1504,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 28192,
+        "meta_bytes": 200,
+        "body_bytes": 64,
+        "id": 0,
+        "delta": true
+      },
+      {
+        "type": "dictionary",
+        "offset": 28456,
+        "meta_bytes": 208,
+        "body_bytes": 1592,
+        "id": 1,
+        "delta": true
+      },
+      {
+        "type": "record batch",
+        "offset": 2848,
+        "meta_bytes": 304,
+        "body_bytes": 3088
+      },
+      {
+        "type": "record batch",
+        "offset": 8384,
+        "meta_bytes": 304,
+        "body_bytes": 3088
+      },
+      {
+        "type": "record batch",
+        "offset": 13872,
+        "meta_bytes": 304,
+        "body_bytes": 3080
+      },
+      {
+        "type": "record batch",
+        "offset": 19440,
+        "meta_bytes": 304,
+        "body_bytes": 3064
+      },
+      {
+        "type": "record batch",
+        "offset": 24792,
+        "meta_bytes": 304,
+        "body_bytes": 3096
+      },
+      {
+        "type": "record batch",
+        "offset": 30256,
+        "meta_bytes": 304,
+        "body_bytes": 3080
+      }
+    ],
+    "deltas": 10,
+    "rows": 900,
+    "stream_bytes": 33640,
+    "stream_sha": "2379a4dbe99e9518fd2d6c367085d8f60d2f1cd7bd1e19c90a80b4ab238bdd6b"
+  }
+]

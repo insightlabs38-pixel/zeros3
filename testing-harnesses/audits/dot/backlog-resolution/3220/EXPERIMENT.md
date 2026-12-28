@@ -1,0 +1,1 @@
+Corrected exact same source-unchanged IPC metadata composition reference3212 compiler-only unused variable in frame parser. Remove unused local; no source, parser logic, selected test, or output contract change. Preserve initial build failure and all actual small/large/EOF/source dictionary state/native Compose evidence requirements.
