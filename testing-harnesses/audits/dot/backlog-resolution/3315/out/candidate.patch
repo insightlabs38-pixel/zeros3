@@ -1,0 +1,307 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1fe4c37928dec2287d7b0cd3a11573c2455616e7a9a6239cfd3f103f1782a722"
++const rgProducerSource = "32f86846b53fe7e14f9bd8931e2ab27e2894baf084ba9dd27e70e0d7faff97ff"
+ 
+ // END rgProducerSource
+ 
+@@ -342642,3 +342642,295 @@
+ 	out.ReadBytes = rd.read
+ 	return out, nil
+ }
++
++// ParquetFileBinding is an explicit mapping from a FILE URI string to one
++// immutable native source. The URI is a key only, never fetched or interpreted
++// as a local filesystem path. An optional whole-source SHA requests a separate
++// full proof against that exact source, at most once per binding.
++type ParquetFileBinding struct {
++	URI          string        `json:"uri"`
++	Source       ComposeSource `json:"source"`
++	SourceSHA256 string        `json:"source_sha256,omitempty"`
++}
++type ParquetFileBindingLimits struct {
++	MaxBindings, MaxDistinctRanges     int
++	MaxSourceProofBytes, MaxRangeBytes int64
++	RequireExternal                    bool
++}
++type ParquetFileBoundReference struct {
++	Reference             ParquetFileReference `json:"reference"`
++	Source                *ComposeResolved     `json:"bound_source,omitempty"`
++	Offset                int64                `json:"offset"`
++	Bytes                 int64                `json:"bytes"`
++	SHA256                string               `json:"sha256,omitempty"`
++	LocatorChecksumStatus string               `json:"locator_checksum_status,omitempty"`
++	Status                string               `json:"status"`
++	Problem               string               `json:"problem,omitempty"`
++}
++type ParquetFileBindingReceipt struct {
++	Source              ComposeResolved             `json:"descriptor_source"`
++	Column              string                      `json:"column"`
++	References          []ParquetFileBoundReference `json:"references"`
++	Complete            bool                        `json:"complete"`
++	DescriptorReadBytes int64                       `json:"descriptor_logical_read_bytes"`
++	SourceProofBytes    int64                       `json:"source_proof_bytes"`
++	RangeBytes          int64                       `json:"range_read_bytes"`
++	SourceProofs        int                         `json:"source_proofs"`
++	RangeReads          int                         `json:"range_reads"`
++	ReusedRanges        int                         `json:"reused_ranges"`
++}
++
++func pqFileBindingPinned(src ComposeSource) bool {
++	if src.Tar || src.Prefix != "" {
++		return false
++	}
++	k := 0
++	for _, x := range []string{src.Bucket, src.Snapshot, src.Volume, src.Tree} {
++		if x != "" {
++			k++
++		}
++	}
++	if k != 1 {
++		return false
++	}
++	if src.Tree != "" || src.Volume != "" {
++		return src.Generation != 0 && src.Commitment != ""
++	}
++	if src.Snapshot != "" {
++		return src.Key != ""
++	}
++	return src.Key != "" && src.Version != "" && src.ETag != ""
++}
++
++type pqFileRangeDigest struct{ sha, checksum string }
++
++func pqFileBindingRange(ctx context.Context, in *composeInput, off, n int64, algorithm string, buf []byte) (pqFileRangeDigest, error) {
++	var result pqFileRangeDigest
++	if off < 0 || n < 0 || off > in.size || n > in.size-off {
++		return result, fmt.Errorf("FILE bound source extent")
++	}
++	h := sha256.New()
++	var other hash.Hash
++	switch algorithm {
++	case "MD5":
++		other = md5.New()
++	case "CRC32":
++		other = crc32.NewIEEE()
++	case "CRC32C":
++		other = crc32.New(castagnoliTable)
++	}
++	if e := ctx.Err(); e != nil {
++		return result, e
++	}
++	if n > 0 {
++		r := in.open(off, n)
++		defer r.Close()
++		for left := n; left > 0; {
++			if e := ctx.Err(); e != nil {
++				return result, e
++			}
++			p := buf[:min(int64(len(buf)), left)]
++			if _, e := io.ReadFull(r, p); e != nil {
++				return result, e
++			}
++			h.Write(p)
++			if other != nil {
++				other.Write(p)
++			}
++			left -= int64(len(p))
++		}
++	}
++	result.sha = hex.EncodeToString(h.Sum(nil))
++	if algorithm == "SHA-256" {
++		result.checksum = result.sha
++	} else if other != nil {
++		result.checksum = hex.EncodeToString(other.Sum(nil))
++	}
++	return result, nil
++}
++
++// VerifyParquetFileBindings obtains the descriptor rows from the original
++// native FILE column and verifies explicitly bound locator ranges. Inline
++// references are identified by their native inline SHA. Non-recomputable
++// checksums are reported, not treated as cryptographic proofs. No referenced
++// URI can initiate I/O except through the caller's explicit ComposeSource.
++func (s *Store) VerifyParquetFileBindings(ctx context.Context, src ComposeSource, column string, groups []int, inspect ParquetFileReferenceLimits, bindings []ParquetFileBinding, l ParquetFileBindingLimits) (ParquetFileBindingReceipt, error) {
++	var out ParquetFileBindingReceipt
++	fail := func(e error) (ParquetFileBindingReceipt, error) { return ParquetFileBindingReceipt{}, e }
++	if l.MaxBindings <= 0 || l.MaxDistinctRanges <= 0 || l.MaxSourceProofBytes < 0 || l.MaxRangeBytes < 0 || len(bindings) > l.MaxBindings {
++		return fail(fmt.Errorf("invalid FILE binding budget"))
++	}
++	by := map[string]ParquetFileBinding{}
++	for _, b := range bindings {
++		if b.URI == "" || !pqFileBindingPinned(b.Source) {
++			return fail(fmt.Errorf("FILE binding needs an explicit immutable native source"))
++		}
++		if _, ok := by[b.URI]; ok {
++			return fail(fmt.Errorf("duplicate FILE binding"))
++		}
++		if b.SourceSHA256 != "" {
++			if len(b.SourceSHA256) != 64 || b.SourceSHA256 != strings.ToLower(b.SourceSHA256) {
++				return fail(fmt.Errorf("invalid FILE binding SHA-256"))
++			}
++			if _, e := hex.DecodeString(b.SourceSHA256); e != nil {
++				return fail(fmt.Errorf("invalid FILE binding SHA-256"))
++			}
++		}
++		by[b.URI] = b
++	}
++	d, e := s.InspectParquetFileReferences(ctx, src, column, groups, inspect)
++	if e != nil {
++		return fail(e)
++	}
++	out.Source, out.Column, out.DescriptorReadBytes = d.Source, d.Column, d.ReadBytes
++	out.Complete = true
++	out.References = make([]ParquetFileBoundReference, 0, len(d.References))
++	held := s.rootSources()
++	defer held.held.close()
++	proofs := map[ComposeSource]string{}
++	type key struct {
++		source    ComposeSource
++		off, n    int64
++		algorithm string
++	}
++	ranges := map[key]pqFileRangeDigest{}
++	buf := make([]byte, 128<<10)
++	for _, r := range d.References {
++		if e := ctx.Err(); e != nil {
++			return fail(e)
++		}
++		v := ParquetFileBoundReference{Reference: r, Status: r.Status}
++		if r.Null {
++			out.References = append(out.References, v)
++			continue
++		}
++		if r.Status == "invalid" {
++			out.Complete = false
++			v.Problem = r.Problem
++			out.References = append(out.References, v)
++			continue
++		}
++		inline := r.InlineBytes != nil
++		if inline {
++			v.Bytes = *r.InlineBytes
++			v.SHA256 = r.InlineSHA256
++		}
++		if !pqFileRefNonempty(r.URI) {
++			v.Status = "inline_identified"
++			out.References = append(out.References, v)
++			continue
++		}
++		b, ok := by[*r.URI]
++		if !ok {
++			if inline {
++				v.Status = "inline_unbound_locator"
++				if l.RequireExternal {
++					out.Complete = false
++				}
++			} else {
++				v.Status = "unbound_locator"
++				out.Complete = false
++			}
++			out.References = append(out.References, v)
++			continue
++		}
++		in, e := held.open(b.Source)
++		if e != nil {
++			return fail(e)
++		}
++		resolved := held.res[b.Source]
++		v.Source = &resolved
++		if b.SourceSHA256 != "" {
++			actual, ok := proofs[b.Source]
++			if !ok {
++				if in.size > l.MaxSourceProofBytes-out.SourceProofBytes {
++					return fail(fmt.Errorf("FILE whole-source proof budget"))
++				}
++				q, e := pqFileBindingRange(ctx, in, 0, in.size, "SHA-256", buf)
++				if e != nil {
++					return fail(e)
++				}
++				actual = q.sha
++				proofs[b.Source] = actual
++				out.SourceProofBytes += in.size
++				out.SourceProofs++
++			}
++			if actual != b.SourceSHA256 {
++				return fail(fmt.Errorf("FILE bound source SHA-256 differs"))
++			}
++		}
++		off := int64(0)
++		if r.Offset != nil {
++			off = *r.Offset
++		}
++		n := in.size - off
++		if r.Size != nil {
++			n = *r.Size
++		}
++		if off < 0 || off > in.size || n < 0 || n > in.size-off {
++			v.Status = "invalid_bound_range"
++			v.Problem = "locator outside bound immutable source"
++			out.Complete = false
++			out.References = append(out.References, v)
++			continue
++		}
++		alg, want := "", ""
++		if pqFileRefNonempty(r.Checksum) {
++			alg, want, _ = strings.Cut(*r.Checksum, ":")
++		}
++		digestAlg := alg
++		switch alg {
++		case "SHA-256", "MD5", "CRC32", "CRC32C":
++		default:
++			digestAlg = ""
++		}
++		k := key{b.Source, off, n, digestAlg}
++		q, ok := ranges[k]
++		if ok {
++			out.ReusedRanges++
++		} else {
++			if len(ranges) >= l.MaxDistinctRanges || n > l.MaxRangeBytes-out.RangeBytes {
++				return fail(fmt.Errorf("FILE bound range budget"))
++			}
++			q, e = pqFileBindingRange(ctx, in, off, n, digestAlg, buf)
++			if e != nil {
++				return fail(e)
++			}
++			ranges[k] = q
++			out.RangeReads++
++			out.RangeBytes += n
++		}
++		v.Offset, v.Bytes, v.SHA256 = off, n, q.sha
++		v.Status = "bound_locator_identified"
++		switch alg {
++		case "SHA-256", "MD5", "CRC32", "CRC32C":
++			if q.checksum != want {
++				v.LocatorChecksumStatus = "mismatch"
++				v.Status = "locator_checksum_mismatch"
++				out.Complete = false
++			} else {
++				v.LocatorChecksumStatus = "verified"
++			}
++		case "ETAG":
++			v.LocatorChecksumStatus = "opaque_etag_unchecked"
++			if resolved.ETag != "" && resolved.ETag == want {
++				v.LocatorChecksumStatus = "opaque_etag_equal"
++			}
++		case "":
++			v.LocatorChecksumStatus = "absent"
++		default:
++			v.LocatorChecksumStatus = "unrecognized_algorithm"
++		}
++		if inline {
++			if *r.InlineBytes != n || r.InlineSHA256 != q.sha {
++				v.Status = "inline_locator_mismatch"
++				v.Problem = "inline and bound locator differ"
++				out.Complete = false
++			} else if v.Status == "bound_locator_identified" {
++				v.Status = "inline_locator_match"
++			}
++		}
++		out.References = append(out.References, v)
++	}
++	return out, nil
++}

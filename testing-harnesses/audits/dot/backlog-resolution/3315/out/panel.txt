@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeParquetExplicitBindings3315
+    regression_test.go:124: actual bound inline rows=474 proof=0 locator=0 repeated=0
+    regression_test.go:124: actual bound locator rows=474 proof=9830362 locator=9818548 repeated=0
+    regression_test.go:124: actual bound hybrid rows=474 proof=9830362 locator=9818548 repeated=0
+    regression_test.go:136: actual repeated whole-file URI refs=474 distinct reads=3 reused=471 physical-native logical reads=9830362
+--- PASS: TestBacklogNativeParquetExplicitBindings3315 (2.76s)
+PASS
