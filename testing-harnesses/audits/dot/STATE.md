@@ -5606,3 +5606,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:49 UTC: first publication interrupted before ref write by preflight source changing while connector staged it. Confirmed audit/dot remains 588efaaa and no pending ref; retry stable current fixture, preserve preceding immutable source. Owner DF235 rechecked unchanged04:48.
 
 2026-12-28 04:52 UTC: 029df159 verified36 paths #591 count591; Activity updated, user last04:43. 2659 native all0 finalbad317ee with real old DF235 binary compatibility/process cuts, held for additional exact dependency2665 queued. 2660 ref active build,2661/63/64/65/66 queued. Reclaimed177.93MB old reproducible cache receipt. No cumulative.
+
+2026-12-28 04:54 UTC: 2cf8bf71 verified28 paths count591. 2660 actual shared-target cache bug ref0 demonstrated exact3 healthy options vs1 warm/2 false negatives; 2667 native correction queued. 2661 ref building,2663/64/66/65 queued ahead; 2659 qualified pending2665 mixed/folded test. Reclaimed291.58MB reproducible old cache. No cumulative.

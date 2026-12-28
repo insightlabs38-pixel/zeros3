@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -155680,7 +155680,9 @@
+ 		}
+ 	}
+ 	// The target is read once, before the first encoder, which a failed read is charged to (as serially).
+-	// A failed target read leaves every job without trials (their empty option lists are cached, as serially).
++	// A failed shared target read leaves each admitted miss unexecuted.
++	// Do not retain empty options for work that could not read its input;
++	// already-validated cache hits remain available.
+ 	var target []byte
+ 	if len(run) > 0 {
+ 		b, gap, err := m.load(nd.obj.man)
+@@ -155688,6 +155690,9 @@
+ 			run[0].gaps++
+ 		}
+ 		if err != nil {
++			for _, j := range run {
++				j.run = false
++			}
+ 			run = nil
+ 		}
+ 		target = b
