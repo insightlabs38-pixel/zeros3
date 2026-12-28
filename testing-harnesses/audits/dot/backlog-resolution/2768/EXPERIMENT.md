@@ -1,0 +1,2 @@
+# Exact actual immutable physical baseline, fixture type correction
+2766 failed compilation because manifestSHA256 is [32]byte. Only convert by array slicing, same exact identity bytes. Same actual ABBA dry-run before/after complete pack SHA/path/length, journal end, selected manifest metadata and canonical authority records; no applied/written mutation, model current and planned price separately reported, candidate true apply and full actual proof. Test-only exact 2745 prototype. No policy or acceptance.

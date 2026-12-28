@@ -1,0 +1,42 @@
+=== RUN   TestBacklogCompactHashRoute2764
+    regression_test.go:358: actual generation=0 native full=535870 delta rows=71 native delta bytes=14101
+    regression_test.go:358: actual generation=1 native full=543092 delta rows=72 native delta bytes=13862
+    regression_test.go:358: actual generation=2 native full=550491 delta rows=72 native delta bytes=13191
+    regression_test.go:358: actual generation=3 native full=557907 delta rows=72 native delta bytes=12715
+    regression_test.go:358: actual generation=4 native full=565550 delta rows=72 native delta bytes=10607
+    regression_test.go:358: actual generation=5 native full=573340 delta rows=72 native delta bytes=8627
+    regression_test.go:358: actual generation=6 native full=581041 delta rows=71 native delta bytes=8710
+    regression_test.go:380: actual exact route map construction allocation=54504 keys=498
+    regression_test.go:413: actual compact hash route bits=64 changed=498 hashes=498 collisions=0 persisted=4516 fullkeys=24547 construction_alloc=18520
+    regression_test.go:413: actual compact hash route bits=8 changed=498 hashes=224 collisions=274 persisted=2050 fullkeys=24547 construction_alloc=4952
+    regression_test.go:423: actual full native cumulative all tables and metadata=4435258 history-table pages only=1606255 base history pages=174166 delta history pages=81813 delta directory sidecars=885 route persisted=24547 route resident payload=26007 keys=498 queries=1971
+    regression_test.go:521: actual point arm=0 rep=0 total=3942 wall=1.63025ms alloc=259168 page reads=14
+    regression_test.go:521: actual point arm=1 rep=0 total=3942 wall=5.358158ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=2 rep=0 total=3942 wall=1.741268ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=3 rep=0 total=3942 wall=2.14036ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=4 rep=0 total=3942 wall=1.857564ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=5 rep=0 total=3942 wall=1.760848ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=6 rep=0 total=3942 wall=2.627425ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=1 rep=1 total=3942 wall=6.726603ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=2 rep=1 total=3942 wall=2.227001ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=3 rep=1 total=3942 wall=2.139018ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=4 rep=1 total=3942 wall=2.337758ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=5 rep=1 total=3942 wall=2.24653ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=6 rep=1 total=3942 wall=3.020288ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=0 rep=1 total=3942 wall=2.183726ms alloc=259168 page reads=14
+    regression_test.go:521: actual point arm=2 rep=2 total=3942 wall=2.043795ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=3 rep=2 total=3942 wall=1.716952ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=4 rep=2 total=3942 wall=1.689731ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=5 rep=2 total=3942 wall=2.051517ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=6 rep=2 total=3942 wall=3.114811ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=0 rep=2 total=3942 wall=1.946317ms alloc=259168 page reads=14
+    regression_test.go:521: actual point arm=1 rep=2 total=3942 wall=5.22824ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=3 rep=3 total=3942 wall=1.658152ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=4 rep=3 total=3942 wall=1.452042ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=5 rep=3 total=3942 wall=1.983845ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=6 rep=3 total=3942 wall=3.49163ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=0 rep=3 total=3942 wall=1.740057ms alloc=259168 page reads=14
+    regression_test.go:521: actual point arm=1 rep=3 total=3942 wall=6.522554ms alloc=288256 page reads=18
+    regression_test.go:521: actual point arm=2 rep=3 total=3942 wall=2.069694ms alloc=288256 page reads=18
+--- PASS: TestBacklogCompactHashRoute2764 (2.25s)
+PASS
