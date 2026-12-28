@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNativeShortDescriptorOffsets2874
+    regression_test.go:270: actual native root members=32 short=28 long=4 removed offset array bytes lower bound=1304
+    regression_test.go:290: actual native root parse arm=0 rep=0 alloc=2834432 malloc=18048 wall=1.943505ms
+    regression_test.go:290: actual native root parse arm=1 rep=0 alloc=2657280 malloc=14464 wall=2.19206ms
+    regression_test.go:290: actual native root parse arm=1 rep=1 alloc=2657280 malloc=14464 wall=1.754439ms
+    regression_test.go:290: actual native root parse arm=0 rep=1 alloc=2834432 malloc=18048 wall=2.405461ms
+    regression_test.go:290: actual native root parse arm=0 rep=2 alloc=2834432 malloc=18048 wall=1.850284ms
+    regression_test.go:290: actual native root parse arm=1 rep=2 alloc=2657280 malloc=14464 wall=1.775081ms
+    regression_test.go:349: paired actual native source arm=0 rep=0 requests=384 allocation=22207768 wall=19.792655ms
+    regression_test.go:349: paired actual native source arm=1 rep=0 requests=384 allocation=22478104 wall=17.416098ms
+    regression_test.go:349: paired actual native source arm=1 rep=1 requests=384 allocation=22478104 wall=24.178552ms
+    regression_test.go:349: paired actual native source arm=0 rep=1 requests=384 allocation=22207768 wall=18.927065ms
+    regression_test.go:349: paired actual native source arm=0 rep=2 requests=384 allocation=22207768 wall=23.572693ms
+    regression_test.go:349: paired actual native source arm=1 rep=2 requests=384 allocation=22478104 wall=19.854519ms
+    regression_test.go:270: actual native root members=128 short=111 long=17 removed offset array bytes lower bound=5096
+    regression_test.go:290: actual native root parse arm=0 rep=0 alloc=11206656 malloc=67840 wall=10.397416ms
+    regression_test.go:290: actual native root parse arm=1 rep=0 alloc=10504192 malloc=53632 wall=7.235723ms
+    regression_test.go:290: actual native root parse arm=1 rep=1 alloc=10504192 malloc=53632 wall=6.620013ms
+    regression_test.go:290: actual native root parse arm=0 rep=1 alloc=11206656 malloc=67840 wall=8.250816ms
+    regression_test.go:290: actual native root parse arm=0 rep=2 alloc=11206656 malloc=67840 wall=6.780315ms
+    regression_test.go:290: actual native root parse arm=1 rep=2 alloc=10504192 malloc=53632 wall=6.899144ms
+    regression_test.go:349: paired actual native source arm=0 rep=0 requests=1536 allocation=94390328 wall=105.134899ms
+    regression_test.go:349: paired actual native source arm=1 rep=0 requests=1536 allocation=94660664 wall=89.242541ms
+    regression_test.go:349: paired actual native source arm=1 rep=1 requests=1536 allocation=94660664 wall=79.56359ms
+    regression_test.go:349: paired actual native source arm=0 rep=1 requests=1536 allocation=94390328 wall=79.681413ms
+    regression_test.go:349: paired actual native source arm=0 rep=2 requests=1536 allocation=94390328 wall=80.643911ms
+    regression_test.go:349: paired actual native source arm=1 rep=2 requests=1536 allocation=94660664 wall=74.545254ms
+--- PASS: TestBacklogNativeShortDescriptorOffsets2874 (4.12s)
+PASS

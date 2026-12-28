@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113252,6 +113252,14 @@
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
+ func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
++	return parseBundleManifestInto(uuid, data, want, nil)
++}
++
++// parseBundleManifestInto optionally appends the verified digest/length plan.
++// No caller-visible plan length changes until the entire manifest validates.
++// An over-budget plan still gets the original manifest validation/error order
++// but does not allocate the excess occurrence backing.
++func parseBundleManifestInto(uuid string, data []byte, want [32]byte, plan *[]bundleChunkDesc) (manifestV1, error) {
+ 	var m manifestV1
+ 	data, nodes, err := openListImage(data) // a paged manifest comes with its nodes (section 5a)
+ 	if err != nil {
+@@ -113268,27 +113276,49 @@
+ 	if err != nil {
+ 		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
+ 	}
+-	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
+-		return m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
+-	}
+-	if m.ManifestUUID != uuid {
+-		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
++	if err := bundleManifestIdentity(m, uuid); err != nil {
++		return m, err
+ 	}
+ 	var sum int64
++	var result []bundleChunkDesc
++	var fits bool
++	if plan != nil && len(*plan) <= maxBundleChunkOccurrences && len(m.Chunks) <= maxBundleChunkOccurrences-len(*plan) {
++		result = slices.Grow(*plan, len(m.Chunks))
++		fits = true
++	}
+ 	for _, c := range m.Chunks {
+-		if _, err := decodeHexSHA256(c.SHA256); err != nil {
++		digest, err := decodeHexSHA256(c.SHA256)
++		if err != nil {
+ 			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+ 			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
++		if fits {
++			result = append(result, bundleChunkDesc{sha: digest, length: uint32(c.Length)})
++		}
+ 	}
+ 	if sum != m.TotalLength {
+ 		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
++	if plan != nil {
++		if !fits {
++			return m, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		*plan = result
++	}
+ 	return m, nil
+ }
++func bundleManifestIdentity(m manifestV1, uuid string) error {
++	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
++		return bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
++	}
++	if m.ManifestUUID != uuid {
++		return bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
++	}
++	return nil
++}
+ 
+ func appendManifestChunks(plan []bundleChunkDesc, m manifestV1) ([]bundleChunkDesc, error) {
+ 	if len(plan)+len(m.Chunks) > maxBundleChunkOccurrences {
+@@ -114020,6 +114050,110 @@
+ 	}
+ }
+ 
++// appendBundleManifestProjected is a planner-only projection of fully
++// verified native manifest bytes. Current binary/page decoders already
++// validate raw row geometry and identity; JSON uses the existing canonical
++// scanner plus a typed exact non-chunk re-encoding check. Any unsupported
++// or uncertain representation takes the original full verified parser.
++// No callback or stored manifest representation is changed.
++func appendBundleManifestProjected(uuid string, raw []byte, want [32]byte, plan *[]bundleChunkDesc) error {
++	fallback := func() error { _, err := parseBundleManifestInto(uuid, raw, want, plan); return err }
++	image := bytes.HasPrefix(raw, []byte(listImageMagic))
++	bin := isBinaryManifest(raw) && !isPagedManifest(raw)
++	if !image && (bin && len(raw) < 512 || !bin && (len(raw) < 8192 || len(raw) < 2 || raw[0] != '{' || raw[1] != '"')) {
++		return fallback()
++	}
++	data, nodes, err := openListImage(raw)
++	if err != nil {
++		return fallback()
++	}
++	if sha256.Sum256(data) != want {
++		return bundleErr("manifest %s does not match its recorded sha256", uuid)
++	}
++	if nodes != nil || isBinaryManifest(data) {
++		var m manifestV1
++		var rows []byte
++		if nodes != nil {
++			m, rows, err = expandManifest(data, false, true, nil, listNodesFrom(nodes), nil)
++		} else {
++			m, rows, err = decodeBinaryManifestRows(data, false)
++		}
++		if err != nil {
++			return fallback()
++		}
++		if err = bundleManifestIdentity(m, uuid); err != nil {
++			return err
++		}
++		if len(rows)%manifestBinChunk != 0 {
++			return fallback()
++		}
++		n := len(rows) / manifestBinChunk
++		var total int64
++		for i := 0; i < n; i++ {
++			row := rows[i*manifestBinChunk:]
++			l := int64(binary.LittleEndian.Uint32(row[32:]))
++			if l < 1 || l > cdcMaxChunkSize || l > math.MaxInt64-total {
++				return fallback()
++			}
++			total += l
++		}
++		if total != m.TotalLength {
++			return fallback()
++		}
++		if n > maxBundleChunkOccurrences-len(*plan) {
++			return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		dst := slices.Grow(*plan, n)
++		for i := 0; i < n; i++ {
++			row := rows[i*manifestBinChunk:]
++			dst = append(dst, bundleChunkDesc{sha: [32]byte(row[:32]), length: binary.LittleEndian.Uint32(row[32:])})
++		}
++		*plan = dst
++		return nil
++	}
++	pre, post, sums, ends, ok := scanCanonicalChunks(data)
++	if !ok {
++		return fallback()
++	}
++	spliced := make([]byte, 0, len(pre)+2+len(post))
++	spliced = append(spliced, pre...)
++	spliced = append(spliced, '[', ']')
++	spliced = append(spliced, post...)
++	var m manifestV1
++	if err = json.Unmarshal(spliced, &m); err != nil {
++		return fallback()
++	}
++	canonical, err := json.Marshal(m)
++	if err != nil || !bytes.Equal(canonical, spliced) {
++		return fallback()
++	}
++	if err = bundleManifestIdentity(m, uuid); err != nil {
++		return err
++	}
++	var prior int64
++	for _, end := range ends {
++		n := end - prior
++		if n < 1 || n > cdcMaxChunkSize {
++			return fallback()
++		}
++		prior = end
++	}
++	if prior != m.TotalLength {
++		return fallback()
++	}
++	if len(ends) > maxBundleChunkOccurrences-len(*plan) {
++		return bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++	}
++	dst := slices.Grow(*plan, len(ends))
++	prior = 0
++	for i, end := range ends {
++		dst = append(dst, bundleChunkDesc{sha: [32]byte(sums[32*i : 32*i+32]), length: uint32(end - prior)})
++		prior = end
++	}
++	*plan = dst
++	return nil
++}
++
+ // readBundleManifests reads exactly refs' manifest records (in UUID order),
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+@@ -114055,13 +114189,10 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		m, err := parseBundleManifest(uuid, data, ref.sha)
++		err = appendBundleManifestProjected(uuid, data, ref.sha, &plan)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
+-			return nil, err
+-		}
+ 		if emit != nil {
+ 			if err := emit(uuid, data); err != nil {
+ 				return nil, err
+@@ -159262,7 +159393,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "59c34ca1a068b00c5755860de673825a77e393340eaf3c9c3b430dc388a32666"
+ 
+ // END rgProducerSource
+ 

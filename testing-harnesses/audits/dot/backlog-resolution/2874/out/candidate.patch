@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117896,7 +117896,7 @@
+ 		return fmt.Errorf("%w: virtual component of %d bytes", errRepDescriptor, d.Size)
+ 	}
+ 	defer func() {
+-		if d.offs == nil { // computed once, before the descriptor is shared
++		if d.offs == nil && len(d.Refs) > 8 { // long indexes are computed once before sharing
+ 			d.offs = d.computeOffsets()
+ 		}
+ 	}()
+@@ -117983,8 +117983,8 @@
+ 	return o
+ }
+ 
+-// offsets returns the cumulative start offset of every ref. Validated descriptors
+-// carry them; the fallback never mutates, so shared descriptors stay race-free.
++// offsets returns the cumulative start offset of every ref. Long validated
++// descriptors carry them; the fallback never mutates the shared descriptor.
+ func (d *repDesc) offsets() []int64 {
+ 	if d.offs != nil {
+ 		return d.offs
+@@ -118850,7 +118850,21 @@
+ 	if off >= d.Size {
+ 		return 0, io.EOF
+ 	}
+-	offs := d.offsets()
++	// Short virtual components do not retain a separate offset allocation.
++	// Build their tiny prefix on the caller's stack; longer descriptors
++	// keep the existing immutable binary-search index.
++	var local [9]int64
++	offs := d.offs
++	if offs == nil {
++		if len(d.Refs) <= 8 {
++			offs = local[:len(d.Refs)+1]
++			for i, r := range d.Refs {
++				offs[i+1] = offs[i] + int64(r.Len)
++			}
++		} else {
++			offs = d.offsets()
++		}
++	}
+ 	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
+@@ -159239,7 +159253,7 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
++	'C': "1cbebcb533634d3766e64ea84bf33eca97b01707b6d374582f1b06e628e1ef5a",
+ 	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+ 	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+ 	'F': "",
+@@ -159249,8 +159263,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
++	'O': "b8d371b3174a6e088779ae09e182411d07d878a6eaa347cdf98b34671b04a54b",
++	'P': "b8d371b3174a6e088779ae09e182411d07d878a6eaa347cdf98b34671b04a54b",
+ 	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+ 	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
+ 	'Z': "",
+@@ -159262,7 +159276,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "20ac8f9e366094457bb2fe14c018b6d6eb1c0901372a99ebc1703918d25cab1d"
+ 
+ // END rgProducerSource
+ 
