@@ -1,0 +1,257 @@
+[
+  {
+    "root": "/workspace/scratch/59970b1bf780/zs-tiledb-varnull3009",
+    "fragment": "__1000_1000_5bb2810417ba42961cddd8b4e5a66f4f_22",
+    "schema": "__1798473593672_1798473593672_6b16104ee88625a55b13235eb2690654",
+    "fanout": 10,
+    "levels": [
+      [
+        [
+          "station-000",
+          "station-127",
+          0,
+          89
+        ]
+      ]
+    ],
+    "queries": [
+      {
+        "rect": [
+          "station-001",
+          "station-002",
+          0,
+          89
+        ],
+        "candidates": [
+          0
+        ],
+        "actual": [
+          0
+        ]
+      },
+      {
+        "rect": [
+          "station-100",
+          "station-105",
+          20,
+          25
+        ],
+        "candidates": [
+          0
+        ],
+        "actual": [
+          0
+        ]
+      },
+      {
+        "rect": [
+          "station-055",
+          "station-060",
+          60,
+          89
+        ],
+        "candidates": [
+          0
+        ],
+        "actual": [
+          0
+        ]
+      },
+      {
+        "rect": [
+          "",
+          "zz",
+          0,
+          834
+        ],
+        "candidates": [
+          0
+        ],
+        "actual": [
+          0
+        ]
+      },
+      {
+        "rect": [
+          "station-127",
+          "station-127",
+          0,
+          89
+        ],
+        "candidates": [
+          0
+        ],
+        "actual": [
+          0
+        ]
+      },
+      {
+        "rect": [
+          "zzz",
+          "zzzz",
+          0,
+          834
+        ],
+        "candidates": [],
+        "actual": []
+      },
+      {
+        "rect": [
+          "station-054",
+          "station-054",
+          0,
+          89
+        ],
+        "candidates": [
+          0
+        ],
+        "actual": [
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "root": "/workspace/scratch/59970b1bf780/zs-tiledb-varnull3010",
+    "fragment": "__1000_1000_61673e4fe9c0e41f7bfbe23bad045980_22",
+    "schema": "__1798476036804_1798476036804_6876aad2180945aca8a960bb4775d93c",
+    "fanout": 10,
+    "levels": [
+      [
+        [
+          "station-000",
+          "station-127",
+          0,
+          89
+        ]
+      ],
+      [
+        [
+          "station-000",
+          "station-054",
+          0,
+          63
+        ],
+        [
+          "station-054",
+          "station-111",
+          0,
+          63
+        ],
+        [
+          "station-000",
+          "station-127",
+          0,
+          89
+        ]
+      ]
+    ],
+    "queries": [
+      {
+        "rect": [
+          "station-001",
+          "station-002",
+          0,
+          89
+        ],
+        "candidates": [
+          0,
+          2
+        ],
+        "actual": [
+          0,
+          2
+        ]
+      },
+      {
+        "rect": [
+          "station-100",
+          "station-105",
+          20,
+          25
+        ],
+        "candidates": [
+          1,
+          2
+        ],
+        "actual": [
+          1
+        ]
+      },
+      {
+        "rect": [
+          "station-055",
+          "station-060",
+          60,
+          89
+        ],
+        "candidates": [
+          1,
+          2
+        ],
+        "actual": [
+          1
+        ]
+      },
+      {
+        "rect": [
+          "",
+          "zz",
+          0,
+          834
+        ],
+        "candidates": [
+          0,
+          1,
+          2
+        ],
+        "actual": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "rect": [
+          "station-127",
+          "station-127",
+          0,
+          89
+        ],
+        "candidates": [
+          2
+        ],
+        "actual": [
+          2
+        ]
+      },
+      {
+        "rect": [
+          "zzz",
+          "zzzz",
+          0,
+          834
+        ],
+        "candidates": [],
+        "actual": []
+      },
+      {
+        "rect": [
+          "station-054",
+          "station-054",
+          0,
+          89
+        ],
+        "candidates": [
+          0,
+          1,
+          2
+        ],
+        "actual": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+]

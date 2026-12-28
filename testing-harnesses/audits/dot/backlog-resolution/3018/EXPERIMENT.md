@@ -1,0 +1,1 @@
+Exact actual 12000-cell sparse variable/nullable producer and complete original external oracle preserved as gzip/base64 checked parts. Every actual producer file and full oracle individually SHA-verified and restored. The large oracle is reconstructed by restore-oracle.py before replay, not duplicated as multi-megabyte connector text.

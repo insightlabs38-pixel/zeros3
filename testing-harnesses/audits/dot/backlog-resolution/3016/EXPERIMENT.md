@@ -1,0 +1,1 @@
+Bigger actual independent public producer var/nullable holdout: up to12000 weather-derived sparse coordinate/value inputs, nullable integers and variable ASCII labels of up to19 repeats to exercise multi-chunk physical tile streams. Exact external logical cell map verified, no native claim; hold out from current small-panel candidate until independently parsed.
