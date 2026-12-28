@@ -1,0 +1,1 @@
+Exact DF235 source-unchanged incumbent direct baseline on actual same real data/metadata with ordinary and controlled 96MiB-separated valid offset indexes. Verify actual sparse source logical SHA via streaming, source read counters, ordinary projection succeeds vs span rejection. No large body read, no production change.
