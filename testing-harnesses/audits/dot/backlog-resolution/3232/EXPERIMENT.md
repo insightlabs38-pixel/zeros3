@@ -1,0 +1,1 @@
+Corrected same independent Arrow sparse record selection3231 script filename (select.py shadowed Python stdlib select during PyArrow import). Preserve prior failure. Same original source rows, conservative and minimal simple-dictionary cases and exact external validation. No native acceptance.

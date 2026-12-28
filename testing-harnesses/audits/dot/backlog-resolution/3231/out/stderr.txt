@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3231/select.py", line 1, in <module>
+    import pathlib,sys,json,hashlib,pyarrow as pa
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/__init__.py", line 59, in <module>
+    from pyarrow.lib import (BuildInfo, CppBuildInfo, RuntimeInfo, set_timezone_db_path,
+  File "pyarrow/error.pxi", line 30, in init pyarrow.lib
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/util.py", line 24, in <module>
+    import socket
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 55, in <module>
+    import os, sys, io, selectors
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/selectors.py", line 12, in <module>
+    import select
+  File "/tmp/zs-resume/studies/3231/select.py", line 6, in <module>
+    b=(base/('zs-ipc'+n)/x['file']).read_bytes();assert hashlib.sha256(b).hexdigest()==x['sha'];batches=list(pa.ipc.open_stream(b));messages=x['messages'];rec=[j for j,z in enumerate(messages) if z['type']=='record batch'];assert len(rec)==len(batches);nrec=len(rec);cases=[[],[0],[nrec//2],[nrec-1],list(range(1,min(nrec,4))),sorted({0,nrec//2,nrec-1})]
+                                                                                                             ^^^^^^
+AttributeError: partially initialized module 'pyarrow' has no attribute 'ipc' (most likely due to a circular import)

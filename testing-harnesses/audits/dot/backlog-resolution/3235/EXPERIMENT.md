@@ -1,0 +1,1 @@
+Operational safe conservation of remaining seven terminal native historical generated modified.go.txt intermediates1600–1799, exact SHA round-trip and fsynced compressed local copies with restore tool; retained candidate patches and user originals/active source/remote records unchanged. No accepted slot.

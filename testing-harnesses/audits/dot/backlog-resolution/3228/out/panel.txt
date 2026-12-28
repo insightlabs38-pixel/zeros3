@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeArrowIPCFileStream3228
+    regression_test.go:116: actual file airport-zstd.arrow rows=900 stream=28536 metadata=5362 dicts=11 deltas=9 record batches=6 reused=0 copied=28528
+    regression_test.go:116: actual file airport-lz4.arrow rows=900 stream=33640 metadata=5450 dicts=12 deltas=10 record batches=6 reused=0 copied=33632
+    regression_test.go:116: actual file large-zstd.arrow rows=67520 stream=1257032 metadata=47938 dicts=12 deltas=10 record batches=132 reused=0 copied=1257024
+    regression_test.go:116: actual file large-lz4.arrow rows=67520 stream=1416296 metadata=47010 dicts=13 deltas=11 record batches=132 reused=0 copied=1416288
+    regression_test.go:116: actual file rich.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 record batches=0 reused=0 copied=3032
+    regression_test.go:116: actual file scale.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 record batches=0 reused=0 copied=3032
+    regression_test.go:116: actual file timezone.arrow rows=0 stream=3024 metadata=6058 dicts=0 deltas=0 record batches=0 reused=0 copied=3016
+    regression_test.go:116: actual file dictionary-order.arrow rows=0 stream=3032 metadata=6074 dicts=0 deltas=0 record batches=0 reused=0 copied=3024
+    regression_test.go:116: actual file child-null.arrow rows=0 stream=3040 metadata=6090 dicts=0 deltas=0 record batches=0 reused=0 copied=3032
+    regression_test.go:116: actual file metadata.arrow rows=0 stream=3032 metadata=6074 dicts=0 deltas=0 record batches=0 reused=0 copied=3024
+--- PASS: TestBacklogNativeArrowIPCFileStream3228 (0.26s)
+PASS
