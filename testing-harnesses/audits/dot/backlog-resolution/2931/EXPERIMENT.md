@@ -1,0 +1,2 @@
+# Test-only generic TileDB tile selected decoded reads
+Actual 2930 source tile generic header, pipeline GZIP (zlib framing), per-frame metadata parts and decoded chunk geometry. Index only headers and use exact frame extent for selected output; independent Python zlib exact full SHA and range slices. Native FileTree baseline stores physical input, no native wire claims. Caller budget for selected decoded work and index. Use actual schema and metadata update/deletion files.

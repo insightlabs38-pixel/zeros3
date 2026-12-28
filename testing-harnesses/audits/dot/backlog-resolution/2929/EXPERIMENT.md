@@ -1,0 +1,1 @@
+Actual TileDB generic-tile metadata producer test; independent zlib chunk decoding and all external semantic controls passed, but initial JSON receipt failed serialization of numpy int32. Preserve failure; 2930 performs read-only receipt correction on same fixture, not a repeated producer mutation.

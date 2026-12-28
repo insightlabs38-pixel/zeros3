@@ -1,0 +1,7 @@
+=== RUN   TestBacklogTileDBCatalog2923
+    regression_test.go:273: dense active=1 retained-vacuum-eligible=0 ignored=3 physical=1
+    regression_test.go:273: dense-pre-vacuum active=1 retained-vacuum-eligible=3 ignored=0 physical=4
+    regression_test.go:273: sparse active=1 retained-vacuum-eligible=0 ignored=3 physical=1
+    regression_test.go:273: sparse-pre-vacuum active=1 retained-vacuum-eligible=3 ignored=0 physical=4
+--- PASS: TestBacklogTileDBCatalog2923 (0.29s)
+PASS

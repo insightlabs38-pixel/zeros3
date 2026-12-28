@@ -1,0 +1,254 @@
+// TileDBFragmentInfo is a retained committed write fragment, not a decoded array view.
+type TileDBFragmentInfo struct {
+	Name           string
+	Start, End     uint64
+	VacuumEligible bool
+}
+// TileDBPredicateInfo records an opaque producer condition tile, not its semantics.
+type TileDBPredicateInfo struct {
+	Identity string
+	Size     int64
+	SHA      [32]byte
+}
+// TileDBFragmentInventory describes a pinned immutable FileTree generation. It does
+// not establish historical value coverage or execute predicate tiles. Opaque
+// entries mean the commit inventory may be incomplete.
+type TileDBFragmentInventory struct {
+ Tree string
+ Generation uint64
+ Root [32]byte
+ Directory string
+ CompleteCommitInventory bool
+	Predicates  []TileDBPredicateInfo
+	Rows        []TileDBFragmentInfo
+	Uncommitted []string
+	Ignored     []string
+	Opaque      []string
+}
+
+var tileDBFragmentName = regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_([0-9]+)$`)
+
+func tileDBFragmentIdentity(name string) (uint64, uint64, error) {
+	m := tileDBFragmentName.FindStringSubmatch(name)
+	if m == nil {
+		return 0, 0, fmt.Errorf("unsupported TileDB fragment identity %q", name)
+	}
+	a, e := strconv.ParseUint(m[1], 10, 64)
+	if e != nil {
+		return 0, 0, e
+	}
+	b, e := strconv.ParseUint(m[2], 10, 64)
+	if e != nil || a > b {
+		return 0, 0, fmt.Errorf("invalid TileDB timestamp range")
+	}
+	version, e := strconv.ParseUint(m[4], 10, 64)
+	if e != nil || version < 12 || version > 22 {
+		return 0, 0, fmt.Errorf("unsupported fragment version")
+	}
+	return a, b, nil
+}
+
+// InspectTileDBFragments reads the modern TileDB v12–22 commit and fragment
+// directory layout, bounded by a caller-supplied aggregate metadata byte budget.
+// Fragment data and predicate semantics are not decoded.
+func (r *FileTreeReader) InspectTileDBFragments(ctx context.Context, directory string, maxMarkerBytes int64) (TileDBFragmentInventory, error) {
+	var out TileDBFragmentInventory
+ if maxMarkerBytes<0{return out,fmt.Errorf("invalid marker byte budget")}
+ if e:=ctx.Err();e!=nil{return out,e}
+ if directory==""{directory="/"}
+ base:=path.Join("/",directory)
+ out.Tree=r.root.Tree;out.Generation=r.root.Gen;out.Root=r.root.Commitment();out.Directory=base
+	commits, e := r.ReadDir(path.Join(base,"__commits"))
+	if e != nil {
+		return out, e
+	}
+	fragments, e := r.ReadDir(path.Join(base,"__fragments"))
+	if e != nil {
+		return out, e
+	}
+	present := map[string]bool{}
+	direct := map[string]bool{}
+	con := map[string]bool{}
+	ign := map[string]bool{}
+	vac := map[string]bool{}
+	predicates := map[string]TileDBPredicateInfo{}
+	ignoredPred := map[string]bool{}
+	for _, f := range fragments {
+		n := path.Base(f.Path)
+		if !f.Type.IsDir() {
+			out.Opaque = append(out.Opaque, "__fragments/"+n)
+			continue
+		}
+		if _, _, e = tileDBFragmentIdentity(n); e != nil {
+			out.Opaque = append(out.Opaque, "__fragments/"+n)
+			continue
+		}
+		present[n] = true
+	}
+	for _, f := range commits {
+		if e := ctx.Err(); e != nil {
+			return out, e
+		}
+		n := path.Base(f.Path)
+		ext := path.Ext(n)
+		id := strings.TrimSuffix(n, ext)
+		if !f.Type.IsRegular() {
+			out.Opaque = append(out.Opaque, "__commits/"+n)
+			continue
+		}
+		if _, _, e = tileDBFragmentIdentity(id); e != nil {
+			out.Opaque = append(out.Opaque, "__commits/"+n)
+			continue
+		}
+		if ext == ".wrt" {
+			if f.Size != 0 {
+				return out, fmt.Errorf("nonempty write marker")
+			}
+			direct[id] = true
+			continue
+		}
+		if ext != ".con" && ext != ".ign" && ext != ".vac" && ext != ".del" && ext != ".upd" {
+			out.Opaque = append(out.Opaque, "__commits/"+n)
+			continue
+		}
+		if f.Size < 0 || f.Size > maxMarkerBytes || f.Size > int64(int(^uint(0)>>1)) {
+			return out, fmt.Errorf("marker budget exceeded")
+		}
+		maxMarkerBytes -= f.Size
+		rd, e := r.Open(path.Join(base,"__commits",n))
+		if e != nil {
+			return out, e
+		}
+		b := make([]byte, int(f.Size))
+		count, e := rd.ReadAt(b, 0)
+		if count != len(b) || e != nil && e != io.EOF {
+			return out, fmt.Errorf("marker read: %v", e)
+		}
+
+		addPred := func(id string, b []byte) error {
+			p := TileDBPredicateInfo{id, int64(len(b)), sha256.Sum256(b)}
+			if old, ok := predicates[id]; ok && old != p {
+				return fmt.Errorf("inconsistent duplicate predicate")
+			}
+			predicates[id] = p
+			return nil
+		}
+		if ext == ".del" || ext == ".upd" {
+			if e := addPred(id+ext, b); e != nil {
+				return out, e
+			}
+			continue
+		}
+		// Parse write URIs and bounded opaque predicate tile framing in .con.
+		type record struct {
+			id, ext string
+			body    []byte
+		}
+		var rec []record
+		ok := true
+		for pos := 0; pos < len(b); {
+			end := bytes.IndexByte(b[pos:], '\n')
+			if end < 0 {
+				ok = false
+				break
+			}
+			line := string(b[pos : pos+end])
+			pos += end + 1
+			var name, kind string
+			if ext == ".vac" && strings.HasPrefix(line, "/__fragments/") {
+				name = strings.TrimPrefix(line, "/__fragments/")
+			} else if ext != ".vac" && strings.HasPrefix(line, "__commits/") {
+				name = strings.TrimPrefix(line, "__commits/")
+				kind = path.Ext(name)
+				name = strings.TrimSuffix(name, kind)
+				if kind != ".wrt" && kind != ".del" && kind != ".upd" {
+					ok = false
+					break
+				}
+			} else {
+				ok = false
+				break
+			}
+			if _, _, e := tileDBFragmentIdentity(name); e != nil {
+				ok = false
+				break
+			}
+			var body []byte
+			if ext == ".con" && (kind == ".del" || kind == ".upd") {
+				if len(b)-pos < 8 {
+					ok = false
+					break
+				}
+				size := binary.LittleEndian.Uint64(b[pos : pos+8])
+				pos += 8
+				if size > uint64(len(b)-pos) {
+					ok = false
+					break
+				}
+				body = b[pos : pos+int(size)]
+				pos += int(size)
+			}
+			rec = append(rec, record{name, kind, body})
+		}
+		if !ok {
+			out.Opaque = append(out.Opaque, "__commits/"+n)
+			continue
+		}
+		for _, v := range rec {
+			switch ext {
+			case ".vac":
+				vac[v.id] = true
+			case ".ign":
+				if v.ext == ".wrt" {
+					ign[v.id] = true
+				} else {
+					ignoredPred[v.id+v.ext] = true
+				}
+			case ".con":
+				if v.ext == ".wrt" {
+					con[v.id] = true
+				} else if e := addPred(v.id+v.ext, v.body); e != nil {
+					return out, e
+				}
+			}
+		}
+
+	}
+	for n := range con {
+		if !ign[n] {
+			direct[n] = true
+		}
+	}
+	for n := range ign {
+		out.Ignored = append(out.Ignored, n)
+	}
+	for n := range direct {
+		if !present[n] {
+			return out, fmt.Errorf("committed fragment %s missing", n)
+		}
+		a, b, e := tileDBFragmentIdentity(n)
+		if e != nil {
+			return out, e
+		}
+		out.Rows = append(out.Rows, TileDBFragmentInfo{n, a, b, vac[n]})
+	}
+	for n := range present {
+		if !direct[n] {
+			out.Uncommitted = append(out.Uncommitted, n)
+		}
+	}
+	sort.Slice(out.Rows, func(i, j int) bool { return out.Rows[i].Name < out.Rows[j].Name })
+	for id, v := range predicates {
+		if !ignoredPred[id] {
+			out.Predicates = append(out.Predicates, v)
+		}
+	}
+	sort.Slice(out.Predicates, func(i, j int) bool { return out.Predicates[i].Identity < out.Predicates[j].Identity })
+	sort.Strings(out.Uncommitted)
+	sort.Strings(out.Ignored)
+	sort.Strings(out.Opaque)
+ out.CompleteCommitInventory=len(out.Opaque)==0
+ if e:=ctx.Err();e!=nil{return out,e}
+	return out, nil
+}
+
