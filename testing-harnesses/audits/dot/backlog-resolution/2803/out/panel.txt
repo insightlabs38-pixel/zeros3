@@ -1,0 +1,8 @@
+=== RUN   TestBacklogFeatureFramingNative2803
+    regression_test.go:115: actual native source nodes=128 options=421 warm feature hits=128 F entries=128 raw stock=1055444 fixed=932916
+    regression_test.go:157: actual native cache container group=false fixed=false files=128 file_bytes=1062100 allocated=1404928 write=5.676623ms exact_read=12.072303ms
+    regression_test.go:157: actual native cache container group=false fixed=true files=128 file_bytes=939572 allocated=1310720 write=8.375629ms exact_read=11.984224ms
+    regression_test.go:157: actual native cache container group=true fixed=false files=65 file_bytes=1061596 allocated=1216512 write=5.601861ms exact_read=12.98073ms
+    regression_test.go:157: actual native cache container group=true fixed=true files=65 file_bytes=939068 allocated=1114112 write=6.596262ms exact_read=23.092807ms
+--- PASS: TestBacklogFeatureFramingNative2803 (1.57s)
+PASS

@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "e7d0e47e3396b0785f82dc8a661f38563d87f65c32a20eaf34aca1a7e1c2c296"
+ 
+ // END rgProducerSource
+ 
+@@ -159932,18 +159932,36 @@
+ 	prices []int64 // per chunk: packPriceLen + record framing, -1 when not computed
+ }
+ 
++// A valid legacy entry starts with a sketch count bounded by the entry's
++// bytes. This prefix is the encoding of a count far above the cache cap,
++// so a legacy decoder refuses it. Keep decoding old disposable entries.
++const rgFeatFixedMagic = "\xff\xff\xff\xff\x0f"
++
++func (r *rgPR) featHash(fixed bool) uint64 {
++	if !fixed {
++		return r.u()
++	}
++	if len(r.b) < 8 {
++		r.bad, r.b = true, nil
++		return 0
++	}
++	v := binary.LittleEndian.Uint64(r.b)
++	r.b = r.b[8:]
++	return v
++}
++
+ func (e *rgFeatEntry) encode() []byte {
+-	var w rgPW
++	w := rgPW{b: []byte(rgFeatFixedMagic)}
+ 	w.u(uint64(len(e.sk)))
+ 	for _, x := range e.sk {
+-		w.u(x)
++		w.b = binary.LittleEndian.AppendUint64(w.b, x)
+ 	}
+ 	w.bool(e.region)
+ 	w.u(uint64(e.lvl))
+ 	w.u(uint64(len(e.feats)))
+ 	var prev uint32
+ 	for _, f := range e.feats {
+-		w.u(f.h)
++		w.b = binary.LittleEndian.AppendUint64(w.b, f.h)
+ 		w.i(int64(f.pos) - int64(prev))
+ 		prev = f.pos
+ 		w.u(uint64(f.lvl))
+@@ -159951,7 +159969,7 @@
+ 	w.bool(e.hasSp)
+ 	w.u(uint64(len(e.sparse)))
+ 	for _, x := range e.sparse {
+-		w.u(x)
++		w.b = binary.LittleEndian.AppendUint64(w.b, x)
+ 	}
+ 	w.u(uint64(len(e.prices)))
+ 	for _, p := range e.prices {
+@@ -159961,19 +159979,25 @@
+ }
+ 
+ func decodeRGFeatEntry(b []byte) (*rgFeatEntry, bool) {
++	fixed := bytes.HasPrefix(b, []byte(rgFeatFixedMagic))
++	minHash := 1
++	if fixed {
++		b = b[len(rgFeatFixedMagic):]
++		minHash = 8
++	}
+ 	r := rgPR{b: b}
+ 	e := &rgFeatEntry{}
+-	e.sk = make([]uint64, r.n(1))
++	e.sk = make([]uint64, r.n(minHash))
+ 	for k := range e.sk {
+-		e.sk[k] = r.u()
++		e.sk[k] = r.featHash(fixed)
+ 	}
+ 	e.region = r.bool()
+ 	lvl := r.u()
+ 	e.lvl = uint8(lvl)
+-	e.feats = make([]rsFeat, r.n(3))
++	e.feats = make([]rsFeat, r.n(minHash+2))
+ 	var pos int64
+ 	for k := range e.feats {
+-		h := r.u()
++		h := r.featHash(fixed)
+ 		pos += r.i()
+ 		l := r.u()
+ 		if pos < 0 || pos > math.MaxUint32 || l > 255 {
+@@ -159982,10 +160006,10 @@
+ 		e.feats[k] = rsFeat{h: h, pos: uint32(pos), lvl: uint8(l)}
+ 	}
+ 	e.hasSp = r.bool()
+-	if n := r.n(1); n > 0 || e.hasSp {
++	if n := r.n(minHash); n > 0 || e.hasSp {
+ 		e.sparse = make([]uint64, n)
+ 		for k := range e.sparse {
+-			e.sparse[k] = r.u()
++			e.sparse[k] = r.featHash(fixed)
+ 		}
+ 	}
+ 	e.prices = make([]int64, r.n(1))
