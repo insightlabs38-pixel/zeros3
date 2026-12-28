@@ -1,0 +1,108 @@
+// TileDBInt32Range is an inclusive producer coordinate interval.
+type TileDBInt32Range struct{ Min,Max int32 }
+type TileDBSparseBoundsInfo struct {
+ Tree string
+ Generation uint64
+ Root [32]byte
+ Directory,Fragment,Schema string
+ Fanout uint32
+ levels [][][]TileDBInt32Range // immutable copy: level, box, dimension
+ TileCount,LastTileCells uint64
+}
+// Candidates returns sorted leaf ordinals whose producer MBRs intersect
+// the supplied rectangle. The metadata tree is structurally checked; leaf
+// bounds are producer claims, not independently decoded coordinate proof.
+func(v TileDBSparseBoundsInfo) Candidates(query []TileDBInt32Range)([]int,error){
+ if len(v.levels)==0||len(v.levels[0])!=1||len(v.levels[0][0])==0{return nil,fmt.Errorf("empty sparse tree")}
+ dims:=len(v.levels[0][0]);if len(query)!=dims{return nil,fmt.Errorf("rectangle rank")}
+ for _,q:=range query{if q.Min>q.Max{return nil,fmt.Errorf("rectangle bounds")}}
+ // The parsed tree is private and immutable. Retain defensive shape checks.
+ if v.Fanout<2{return nil,fmt.Errorf("invalid sparse fanout")}
+ intersects:=func(box []TileDBInt32Range)bool{
+  if len(box)!=dims{return false};for i,r:=range box{if r.Max<query[i].Min||r.Min>query[i].Max{return false}};return true
+ }
+ var current []int
+ for i,box:=range v.levels[0]{if intersects(box){current=append(current,i)}}
+ for level:=1;level<len(v.levels);level++{
+  var next []int
+  for _,p:=range current{
+   from:=uint64(p)*uint64(v.Fanout);if from>=uint64(len(v.levels[level])){return nil,fmt.Errorf("sparse tree shape")}
+   end:=min(from+uint64(v.Fanout),uint64(len(v.levels[level])))
+   for j:=from;j<end;j++{if intersects(v.levels[level][j]){next=append(next,int(j))}}
+  }
+  current=next
+ }
+ return current,nil
+}
+var tileDBSparseFragmentName=regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})_22$`)
+var tileDBSparseSchemaName=regexp.MustCompile(`^__([0-9]+)_([0-9]+)_([0-9a-f]{32})$`)
+// InspectTileDBSparseBounds reads the real v22 fixed-int32 sparse RTree
+// metadata for the recorded schema; no array coordinate/data tiles are read.
+// It verifies tree shape, parent containment and exact leaf count from the
+// footer. Caller limits bound metadata wire, decoded bytes and box count.
+func(s *Store) InspectTileDBSparseBounds(ctx context.Context,tree string,generation uint64,directory,fragment string,maxWire,maxDecoded,maxBoxes,maxIndex int64)(TileDBSparseBoundsInfo,error){
+ var out TileDBSparseBoundsInfo
+ if maxWire<0||maxDecoded<0||maxBoxes<0||maxIndex<0{return out,fmt.Errorf("invalid sparse metadata budget")}
+ if e:=ctx.Err();e!=nil{return out,e}
+ if !tileDBSparseFragmentName.MatchString(fragment){return out,fmt.Errorf("unsupported sparse fragment identity")}
+ r,e:=s.FileTreeOpenReader(tree,generation);if e!=nil{return out,e};defer r.Close()
+ base:=path.Join("/",directory);frag:=path.Join(base,"__fragments",fragment)
+ meta,e:=r.Open(path.Join(frag,"__fragment_metadata.tdb"));if e!=nil{return out,e};size:=meta.Info.Size
+ if size<20||maxWire<8{return out,fmt.Errorf("metadata extent")}
+ var tail [8]byte;if e=tileDBReadExact(meta,tail[:],size-8);e!=nil{return out,e};maxWire-=8
+ footerSize:=binary.LittleEndian.Uint64(tail[:]);if footerSize<14||footerSize>uint64(size-8)||footerSize>uint64(maxWire)||footerSize>uint64(int(^uint(0)>>1)){return out,fmt.Errorf("footer extent")}
+ footOff:=size-8-int64(footerSize);footer:=make([]byte,int(footerSize));if e=tileDBReadExact(meta,footer,footOff);e!=nil{return out,e};maxWire-=int64(footerSize)
+ if binary.LittleEndian.Uint32(footer)!=22{return out,fmt.Errorf("unsupported footer version")}
+ n:=binary.LittleEndian.Uint64(footer[4:12]);if n==0||n>footerSize-14{return out,fmt.Errorf("schema name extent")}
+ name:=string(footer[12:12+int(n)]);if !tileDBSparseSchemaName.MatchString(name){return out,fmt.Errorf("unsupported schema identity")}
+ sf,e:=r.Open(path.Join(base,"__schema",name));if e!=nil{return out,e}
+ if sf.Info.Size<0||sf.Info.Size>maxWire{return out,fmt.Errorf("schema wire budget")};maxWire-=sf.Info.Size
+ gv,e:=tileDBIndexGeneric(sf,sf.Info.Size,maxIndex);if e!=nil{return out,e}
+ if gv.size>maxDecoded||gv.size>int64(int(^uint(0)>>1)){return out,fmt.Errorf("schema decoded budget")};maxDecoded-=gv.size
+ data:=make([]byte,int(gv.size));k,e:=gv.ReadDecodedAt(data,0,sf.Info.Size,gv.size);if e!=nil||k!=len(data){return out,fmt.Errorf("schema read: %v",e)}
+ schema,e:=tileDBParseSchemaV22(data,gv.size,gv.size);if e!=nil{return out,e};dims:=len(schema.Dimensions)
+ if schema.ArrayType!=1||dims==0{return out,fmt.Errorf("unsupported sparse schema")}
+ for _,d:=range schema.Dimensions{if d.Type!=0||d.CellValNum!=1||len(d.Domain)!=8{return out,fmt.Errorf("unsupported sparse coordinate type")}}
+ pos:=12+int(n);if footer[pos]!=0||footer[pos+1]!=0{return out,fmt.Errorf("unsupported sparse nonempty domain")};pos+=2
+ if dims>(len(footer)-pos)/8{return out,io.ErrUnexpectedEOF};pos+=8*dims
+ if len(footer)-pos<18{return out,io.ErrUnexpectedEOF}
+ tiles:=binary.LittleEndian.Uint64(footer[pos:]);last:=binary.LittleEndian.Uint64(footer[pos+8:]);ts,del:=footer[pos+16],footer[pos+17];pos+=18
+ if tiles==0||last==0||last>schema.Capacity||ts>1||del>1{return out,fmt.Errorf("invalid sparse tile summary")}
+ fields:=len(schema.Attributes)+dims+1+int(ts)+2*int(del)
+ // Three size arrays plus RTree offset, eight offset arrays and two
+ // aggregate offsets occupy exactly the remaining footer in v22.
+ if fields>(len(footer)-pos-24)/88||len(footer)-pos!=fields*88+24{return out,fmt.Errorf("sparse footer shape")}
+ pos+=fields*24;rt:=binary.LittleEndian.Uint64(footer[pos:]);if rt>uint64(footOff)||maxWire<34{return out,fmt.Errorf("RTree location")}
+ var h [34]byte;if footOff-int64(rt)<34{return out,io.ErrUnexpectedEOF};if e=tileDBReadExact(meta,h[:],int64(rt));e!=nil{return out,e};maxWire-=34
+ ps:=uint64(binary.LittleEndian.Uint32(h[30:]));persist:=binary.LittleEndian.Uint64(h[4:12])
+ if ps>uint64(footOff-int64(rt)-34)||persist>uint64(footOff-int64(rt)-34)-ps{return out,fmt.Errorf("RTree extent")}
+ wire:=34+int64(ps+persist);if wire>maxWire{return out,fmt.Errorf("RTree wire budget")}
+ tv,e:=tileDBIndexGeneric(io.NewSectionReader(meta,int64(rt),wire),wire,maxIndex);if e!=nil{return out,e}
+ if tv.size>maxDecoded||tv.size<8||tv.size>int64(int(^uint(0)>>1)){return out,fmt.Errorf("RTree decoded budget")}
+ b:=make([]byte,int(tv.size));k,e=tv.ReadDecodedAt(b,0,wire,tv.size);if e!=nil||k!=len(b){return out,fmt.Errorf("RTree bytes: %v",e)}
+ fan:=binary.LittleEndian.Uint32(b);levels:=binary.LittleEndian.Uint32(b[4:]);b=b[8:]
+ if fan<2||levels==0||uint64(levels)>uint64(len(b)/8){return out,fmt.Errorf("RTree header")}
+ out.levels=make([][][]TileDBInt32Range,0,int(levels))
+ for i:=uint32(0);i<levels;i++{
+  if len(b)<8{return out,io.ErrUnexpectedEOF};n:=binary.LittleEndian.Uint64(b);b=b[8:]
+  if n==0||n>uint64(maxBoxes)||n>uint64(len(b)/(8*dims)){return out,fmt.Errorf("RTree box budget")}
+  maxBoxes-=int64(n);boxes:=make([][]TileDBInt32Range,0,int(n));for j:=uint64(0);j<n;j++{
+   box:=make([]TileDBInt32Range,dims)
+   for d:=range box{lo:=int32(binary.LittleEndian.Uint32(b));hi:=int32(binary.LittleEndian.Uint32(b[4:]));b=b[8:];if lo>hi{return out,fmt.Errorf("invalid RTree bounds")};box[d]=TileDBInt32Range{lo,hi}}
+   boxes=append(boxes,box)
+  }
+  out.levels=append(out.levels,boxes)
+ }
+ if len(b)!=0||len(out.levels[0])!=1||uint64(len(out.levels[len(out.levels)-1]))!=tiles{return out,fmt.Errorf("RTree leaf count mismatch")}
+ for level:=1;level<len(out.levels);level++{
+  parent,child:=out.levels[level-1],out.levels[level]
+  if uint64(len(parent))!=(uint64(len(child))+uint64(fan)-1)/uint64(fan){return out,fmt.Errorf("RTree level shape")}
+  for i,box:=range child{p:=parent[uint64(i)/uint64(fan)];for d,x:=range box{if p[d].Min>x.Min||p[d].Max<x.Max{return out,fmt.Errorf("RTree parent containment")}}}
+ }
+ if e:=ctx.Err();e!=nil{return out,e}
+ out.Tree=r.root.Tree;out.Generation=r.root.Gen;out.Root=r.root.Commitment();out.Directory=base;out.Fragment=fragment;out.Schema=name;out.Fanout=fan;out.TileCount=tiles;out.LastTileCells=last
+ return out,nil
+}
+
+// Levels returns a detached copy of the verified physical tree geometry.
+func(v TileDBSparseBoundsInfo) Levels()[][][]TileDBInt32Range{out:=make([][][]TileDBInt32Range,len(v.levels));for i,level:=range v.levels{out[i]=make([][]TileDBInt32Range,len(level));for j,box:=range level{out[i][j]=slices.Clone(box)}};return out}

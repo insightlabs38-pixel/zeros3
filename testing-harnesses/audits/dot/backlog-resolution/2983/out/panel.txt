@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeSSTRestart2947
+    regression_test.go:123: major-snappy form=blocks blocks=4682 group=0 directory=74936→74936 retained=983189→983189 selected wall stock=3.716ms sparse=1.721ms
+    regression_test.go:123: major-snappy form=ukv blocks=4682 group=4682 directory=112392→14088 retained=1337324→1239020 selected wall stock=2.384ms sparse=1.869ms
+    regression_test.go:123: near-raw form=blocks blocks=9363 group=0 directory=149832→149832 retained=1957991→1957991 selected wall stock=0.592ms sparse=0.249ms
+    regression_test.go:123: near-raw form=ukv blocks=9363 group=9363 directory=224736→28128 retained=2663686→2467078 selected wall stock=0.880ms sparse=0.433ms
+--- PASS: TestBacklogNativeSSTRestart2947 (0.70s)
+=== RUN   TestBacklogNativeSSTRestartCache2958
+    stock_oracle_test.go:89: major-snappy native kind=9 blocks=4682 retained wide=1063632 sparse=990000 actual cache delta=990000
+    stock_oracle_test.go:89: near-raw native kind=9 blocks=9363 retained wide=2120396 sparse=1973140 actual cache delta=1973140
+--- PASS: TestBacklogNativeSSTRestartCache2958 (1.74s)
+PASS
