@@ -1,0 +1,57 @@
+=== RUN   TestBacklogNativeRootShapeCharge2865
+    regression_test.go:126: actual native shape root desc=8 wire=2013 new=7300 old=12590
+    regression_test.go:126: actual native shape root desc=32 wire=6583 new=23780 old=40010
+    regression_test.go:126: actual native shape root desc=64 wire=12878 new=46484 old=77780
+    regression_test.go:126: actual native shape root desc=8 wire=1906 new=7060 old=11948
+    regression_test.go:126: actual native shape root desc=32 wire=6479 new=23924 old=39386
+    regression_test.go:126: actual native shape root desc=64 wire=12667 new=46100 old=76514
+    regression_test.go:126: actual native shape root desc=8 wire=2012 new=7300 old=12584
+    regression_test.go:126: actual native shape root desc=32 wire=6337 new=23476 old=38534
+    regression_test.go:126: actual native shape root desc=64 wire=12665 new=45908 old=76502
+    regression_test.go:126: actual native shape root desc=8 wire=2082 new=7332 old=13004
+    regression_test.go:126: actual native shape root desc=32 wire=6372 new=23300 old=38744
+    regression_test.go:126: actual native shape root desc=64 wire=12627 new=45412 old=76274
+    regression_test.go:126: actual native shape root desc=8 wire=2081 new=7332 old=12998
+    regression_test.go:126: actual native shape root desc=32 wire=6266 new=22964 old=38108
+    regression_test.go:126: actual native shape root desc=64 wire=12522 new=44980 old=75644
+    regression_test.go:163: actual native gzip root members=2 desc=0 wire=114 new=1196 old=1196
+    regression_test.go:163: actual native gzip root members=8 desc=0 wire=114 new=1196 old=1196
+    regression_test.go:163: actual native gzip root members=16 desc=0 wire=114 new=1196 old=1196
+    regression_test.go:253: actual mixed native range budget=131072 mult=6 rep=0 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=5947064 final delta=217920 wall=249.791096ms cpu_ns=301346000
+    regression_test.go:253: actual mixed native range budget=131072 mult=0 rep=0 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=3679264 final delta=225736 wall=214.138757ms cpu_ns=242411000
+    regression_test.go:253: actual mixed native range budget=131072 mult=0 rep=1 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=3466360 final delta=225784 wall=1.094830752s cpu_ns=1405385000
+    regression_test.go:253: actual mixed native range budget=131072 mult=6 rep=1 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=6738752 final delta=218176 wall=200.491143ms cpu_ns=230659000
+    regression_test.go:253: actual mixed native range budget=131072 mult=6 rep=2 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=5536832 final delta=219072 wall=159.543873ms cpu_ns=180492000
+    regression_test.go:253: actual mixed native range budget=131072 mult=0 rep=2 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=2845608 final delta=225736 wall=179.645094ms cpu_ns=203072000
+    regression_test.go:253: actual mixed native range budget=131072 mult=0 rep=3 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=6071096 final delta=225736 wall=164.648863ms cpu_ns=186519000
+    regression_test.go:253: actual mixed native range budget=131072 mult=6 rep=3 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=2113040 final delta=219120 wall=187.307986ms cpu_ns=211168000
+    regression_test.go:253: actual mixed native range budget=131072 mult=6 rep=4 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=6309424 final delta=219072 wall=185.448818ms cpu_ns=209494000
+    regression_test.go:253: actual mixed native range budget=131072 mult=0 rep=4 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=3129544 final delta=226856 wall=182.879664ms cpu_ns=209775000
+    regression_test.go:253: actual mixed native range budget=131072 mult=0 rep=5 root hits=17/120 all cache hits=78 misses=108 roots=5 reps=7 derived=0 charge=126541 held heap delta=2652336 final delta=226072 wall=172.423924ms cpu_ns=197221000
+    regression_test.go:253: actual mixed native range budget=131072 mult=6 rep=5 root hits=11/120 all cache hits=75 misses=105 roots=3 reps=8 derived=0 charge=121702 held heap delta=6681248 final delta=218288 wall=213.025757ms cpu_ns=248269000
+    regression_test.go:253: actual mixed native range budget=524288 mult=6 rep=0 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=6252952 final delta=358800 wall=671.630037ms cpu_ns=782508000
+    regression_test.go:253: actual mixed native range budget=524288 mult=0 rep=0 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=3331320 final delta=483640 wall=194.471712ms cpu_ns=219304000
+    regression_test.go:253: actual mixed native range budget=524288 mult=0 rep=1 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=3418872 final delta=483528 wall=164.489977ms cpu_ns=188908000
+    regression_test.go:253: actual mixed native range budget=524288 mult=6 rep=1 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=5893328 final delta=359392 wall=165.585952ms cpu_ns=185147000
+    regression_test.go:253: actual mixed native range budget=524288 mult=6 rep=2 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=5249368 final delta=358800 wall=153.071395ms cpu_ns=178749000
+    regression_test.go:253: actual mixed native range budget=524288 mult=0 rep=2 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=6267184 final delta=483528 wall=156.280951ms cpu_ns=185072000
+    regression_test.go:253: actual mixed native range budget=524288 mult=0 rep=3 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=3331208 final delta=483528 wall=135.378066ms cpu_ns=155100000
+    regression_test.go:253: actual mixed native range budget=524288 mult=6 rep=3 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=5848712 final delta=358240 wall=177.908711ms cpu_ns=205861000
+    regression_test.go:253: actual mixed native range budget=524288 mult=6 rep=4 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=5815432 final delta=359504 wall=175.08091ms cpu_ns=193929000
+    regression_test.go:253: actual mixed native range budget=524288 mult=0 rep=4 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=3761736 final delta=483528 wall=135.394045ms cpu_ns=152462000
+    regression_test.go:253: actual mixed native range budget=524288 mult=0 rep=5 root hits=87/120 all cache hits=220 misses=36 roots=16 reps=17 derived=1 charge=511946 held heap delta=6611488 final delta=483528 wall=178.873072ms cpu_ns=203293000
+    regression_test.go:253: actual mixed native range budget=524288 mult=6 rep=5 root hits=32/120 all cache hits=101 misses=100 roots=10 reps=11 derived=0 charge=512192 held heap delta=5900808 final delta=359392 wall=151.035145ms cpu_ns=173935000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=6 rep=0 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=4962880 final delta=576760 wall=627.781549ms cpu_ns=803835000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=0 rep=0 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=4553072 final delta=576808 wall=217.862805ms cpu_ns=250461000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=0 rep=1 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=3819184 final delta=576760 wall=163.599523ms cpu_ns=182737000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=6 rep=1 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=4331960 final delta=576760 wall=156.312954ms cpu_ns=179965000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=6 rep=2 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=5416152 final delta=576760 wall=138.778807ms cpu_ns=157078000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=0 rep=2 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=4537072 final delta=576760 wall=150.371803ms cpu_ns=168533000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=0 rep=3 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=4331960 final delta=576760 wall=139.313043ms cpu_ns=158336000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=6 rep=3 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=5220184 final delta=576760 wall=141.123698ms cpu_ns=160063000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=6 rep=4 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=4894368 final delta=576984 wall=139.68162ms cpu_ns=159162000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=0 rep=4 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=5538720 final delta=577096 wall=133.80431ms cpu_ns=152836000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=0 rep=5 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=590935 held heap delta=5124040 final delta=576760 wall=149.367467ms cpu_ns=166796000
+    regression_test.go:253: actual mixed native range budget=2097152 mult=6 rep=5 root hits=102/120 all cache hits=250 misses=21 roots=18 reps=21 derived=3 charge=888515 held heap delta=4692608 final delta=576984 wall=136.96991ms cpu_ns=154909000
+--- PASS: TestBacklogNativeRootShapeCharge2865 (14.98s)
+PASS
