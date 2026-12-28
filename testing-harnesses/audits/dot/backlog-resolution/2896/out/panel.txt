@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeCRAMExactGzipChild2896
+    regression_test.go:111: actual source=largeaux-java.cram no qualifying gzip children; raw object only
+    regression_test.go:111: actual source=range.cram no qualifying gzip children; raw object only
+    regression_test.go:161: actual CRAM=quickcheck30.cram gzip payloads=12 derived=4 structured=10257/49122 closure unique logical=213903 native components=26 build=55.771889ms
+    regression_test.go:161: actual CRAM=mpileup1.cram gzip payloads=26 derived=1 structured=7894/60965 closure unique logical=181821 native components=9 build=29.261758ms
+--- PASS: TestBacklogNativeCRAMExactGzipChild2896 (0.14s)
+PASS
