@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32764,8 +32764,8 @@
+ }
+ 
+ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch) (*Store, error) {
+-	activateJournal := research.binary || research.multipartPages || research.multipartAdopt
+-	activateFormat := activateJournal || research.snapshotPages
++	activateJournal := research.binary
++	activateFormat := activateJournal || research.multipartPages || research.multipartAdopt || research.snapshotPages
+ 	if activateFormat && !ownSegments {
+ 		return nil, errors.New("store: format activation requires a writer")
+ 	}
+@@ -32860,6 +32860,14 @@
+ 		fireTestHook(hookJournalBinActivated)
+ 		s.writeBinaryJournal = true
+ 	}
++	if (research.multipartPages || research.multipartAdopt) && s.journal.group == nil {
++		// Older readers know the original multipart markers but required J2.
++		// Fence the newly permitted J1 combination before any such frame.
++		if err := s.ensureFeature(multipartJ1Feature); err != nil {
++			s.Close()
++			return nil, err
++		}
++	}
+ 	if research.multipartPages {
+ 		if err := s.enableMultipartPages(); err != nil {
+ 			s.Close()
+@@ -50553,7 +50561,8 @@
+ 		return inline, nil
+ 	}
+ 	format := s.formatSnapshot()
+-	if len(inline) != 0 || !slices.Contains(format.Features, journalPartPagesFeature) || !slices.Contains(format.Features, journalGroupFeature) {
++	if len(inline) != 0 || !slices.Contains(format.Features, journalPartPagesFeature) ||
++		(!slices.Contains(format.Features, journalGroupFeature) && !slices.Contains(format.Features, multipartJ1Feature)) {
+ 		return nil, errors.New("multipart page reference lacks its format marker or conflicts with inline references")
+ 	}
+ 	if in := s.replayIn; in != nil && in.partPage == ref && in.partSize == size {
+@@ -50609,6 +50618,7 @@
+ }
+ 
+ const multipartAdoptFeature = "multipartadopt"
++const multipartJ1Feature = "multipartj1" // pages/frontier proofs may occur in J1 frames
+ 
+ // The part and prefix digests are durable evidence from verified input. A
+ // SHA state may contain an unhashed suffix, so it lives only in process memory.
+@@ -50624,7 +50634,8 @@
+ 		return nil
+ 	}
+ 	f := s.formatSnapshot()
+-	if !slices.Contains(f.Features, multipartAdoptFeature) || !slices.Contains(f.Features, journalGroupFeature) {
++	if !slices.Contains(f.Features, multipartAdoptFeature) ||
++		(!slices.Contains(f.Features, journalGroupFeature) && !slices.Contains(f.Features, multipartJ1Feature)) {
+ 		return errors.New("multipart SHA frontier lacks its format markers")
+ 	}
+ 	if _, err := decodeHexSHA256(proof.Part); err != nil {
+@@ -159262,7 +159273,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "4151b1bd07cde4dffb6b8687ec7bc3fbfa3a2be8aa5efb2cc06b8d261a34c949"
+ 
+ // END rgProducerSource
+ 
+@@ -184123,7 +184134,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != multipartJ1Feature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+ 			return x
+ 		}
+ 	}
