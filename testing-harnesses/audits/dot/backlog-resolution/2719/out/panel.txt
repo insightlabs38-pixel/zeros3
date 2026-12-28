@@ -1,0 +1,33 @@
+=== RUN   TestBacklogAnchorMemo2719
+    regression_test.go:185: actual family=recent rep=0 arm=0 target=524288 wall=901.001µs alloc=114152 memo hits=0 misses=0
+    regression_test.go:185: actual family=recent rep=0 arm=1 target=524288 wall=615.93µs alloc=245224 memo hits=5661 misses=9337
+    regression_test.go:185: actual family=recent rep=1 arm=1 target=524288 wall=564.413µs alloc=245224 memo hits=5661 misses=9337
+    regression_test.go:185: actual family=recent rep=1 arm=0 target=524288 wall=587.477µs alloc=114152 memo hits=0 misses=0
+    regression_test.go:185: actual family=recent rep=2 arm=0 target=524288 wall=532.314µs alloc=114152 memo hits=0 misses=0
+    regression_test.go:185: actual family=recent rep=2 arm=1 target=524288 wall=570.451µs alloc=245224 memo hits=5661 misses=9337
+    regression_test.go:185: actual family=recent rep=3 arm=1 target=524288 wall=611.924µs alloc=245224 memo hits=5661 misses=9337
+    regression_test.go:185: actual family=recent rep=3 arm=0 target=524288 wall=569.239µs alloc=114152 memo hits=0 misses=0
+    regression_test.go:185: actual family=recent rep=4 arm=0 target=524288 wall=541.307µs alloc=114152 memo hits=0 misses=0
+    regression_test.go:185: actual family=recent rep=4 arm=1 target=524288 wall=726.207µs alloc=245224 memo hits=5661 misses=9337
+    regression_test.go:185: actual family=older rep=0 arm=0 target=524288 wall=6.605273ms alloc=523752 memo hits=0 misses=0
+    regression_test.go:185: actual family=older rep=0 arm=1 target=524288 wall=7.621618ms alloc=654824 memo hits=447566 misses=167444
+    regression_test.go:185: actual family=older rep=1 arm=1 target=524288 wall=7.692665ms alloc=654824 memo hits=447566 misses=167444
+    regression_test.go:185: actual family=older rep=1 arm=0 target=524288 wall=8.579203ms alloc=523752 memo hits=0 misses=0
+    regression_test.go:185: actual family=older rep=2 arm=0 target=524288 wall=9.050555ms alloc=523752 memo hits=0 misses=0
+    regression_test.go:185: actual family=older rep=2 arm=1 target=524288 wall=6.965898ms alloc=654824 memo hits=447566 misses=167444
+    regression_test.go:185: actual family=older rep=3 arm=1 target=524288 wall=7.800047ms alloc=654824 memo hits=447566 misses=167444
+    regression_test.go:185: actual family=older rep=3 arm=0 target=524288 wall=9.814148ms alloc=523752 memo hits=0 misses=0
+    regression_test.go:185: actual family=older rep=4 arm=0 target=524288 wall=6.734819ms alloc=523752 memo hits=0 misses=0
+    regression_test.go:185: actual family=older rep=4 arm=1 target=524288 wall=7.256337ms alloc=654824 memo hits=447566 misses=167444
+    regression_test.go:185: actual family=unrelated rep=0 arm=0 target=524288 wall=8.202895ms alloc=424 memo hits=0 misses=0
+    regression_test.go:185: actual family=unrelated rep=0 arm=1 target=524288 wall=7.748258ms alloc=131496 memo hits=1572819 misses=524273
+    regression_test.go:185: actual family=unrelated rep=1 arm=1 target=524288 wall=10.322281ms alloc=131528 memo hits=1572819 misses=524273
+    regression_test.go:185: actual family=unrelated rep=1 arm=0 target=524288 wall=7.798915ms alloc=424 memo hits=0 misses=0
+    regression_test.go:185: actual family=unrelated rep=2 arm=0 target=524288 wall=7.671803ms alloc=424 memo hits=0 misses=0
+    regression_test.go:185: actual family=unrelated rep=2 arm=1 target=524288 wall=7.475707ms alloc=131496 memo hits=1572819 misses=524273
+    regression_test.go:185: actual family=unrelated rep=3 arm=1 target=524288 wall=13.741768ms alloc=131496 memo hits=1572819 misses=524273
+    regression_test.go:185: actual family=unrelated rep=3 arm=0 target=524288 wall=10.407734ms alloc=424 memo hits=0 misses=0
+    regression_test.go:185: actual family=unrelated rep=4 arm=0 target=524288 wall=9.366272ms alloc=424 memo hits=0 misses=0
+    regression_test.go:185: actual family=unrelated rep=4 arm=1 target=524288 wall=87.926746ms alloc=131496 memo hits=1572819 misses=524273
+--- PASS: TestBacklogAnchorMemo2719 (0.40s)
+PASS

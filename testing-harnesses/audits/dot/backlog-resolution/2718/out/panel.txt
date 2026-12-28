@@ -1,0 +1,16 @@
+=== RUN   TestBacklogRemoteContinuousRate2718
+    regression_test.go:99: actual native initialized bw=6253472 B/s
+    regression_test.go:130: actual elapsed=250ms native busy=3 expected token gap=6ms observed useful B/s=1834336 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=500ms native busy=3 expected token gap=6ms observed useful B/s=1704549 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=750ms native busy=3 expected token gap=6ms observed useful B/s=2228227 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=1s native busy=3 expected token gap=6ms observed useful B/s=2424802 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=1.25s native busy=3 expected token gap=6ms observed useful B/s=2359320 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=1.5s native busy=3 expected token gap=6ms observed useful B/s=2293757 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=1.75s native busy=3 expected token gap=6ms observed useful B/s=2359290 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=2s native busy=3 expected token gap=6ms observed useful B/s=2359289 native busy bw=6253472 per-flow=6258433
+    regression_test.go:130: actual elapsed=2.25s native busy=3 expected token gap=1ms observed useful B/s=11927677 native busy bw=6253472 per-flow=3208563
+    regression_test.go:130: actual elapsed=2.5s native busy=3 expected token gap=1ms observed useful B/s=13238260 native busy bw=6253472 per-flow=3208563
+    regression_test.go:130: actual elapsed=2.75s native busy=2 expected token gap=1ms observed useful B/s=7208883 native busy bw=6253472 per-flow=3332108
+    regression_test.go:147: actual signed ranges complete bytes=13107200 final native aggregate bw=5815581
+--- PASS: TestBacklogRemoteContinuousRate2718 (3.19s)
+PASS
