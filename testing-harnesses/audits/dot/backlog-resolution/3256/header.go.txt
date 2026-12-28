@@ -1,0 +1,47 @@
+func parquetBloomHeader(b []byte) (int64, int, error) {
+	r := repTCNewReader(b, repTCLimits{})
+	seen := map[int16]bool{}
+	var n int64
+	empty := func(r *repTCReader) error {
+		return r.Struct(func(_ int16, _ repTCType) error { return fmt.Errorf("unsupported Bloom union empty type") })
+	}
+	e := r.Struct(func(id int16, t repTCType) error {
+		if seen[id] || id < 1 || id > 4 {
+			return fmt.Errorf("unsupported Bloom header fields")
+		}
+		seen[id] = true
+		if id == 1 {
+			if t != repTCI32 {
+				return fmt.Errorf("Bloom length type")
+			}
+			v, e := r.I32()
+			n = int64(v)
+			return e
+		}
+		if t != repTCStruct {
+			return fmt.Errorf("Bloom union type")
+		}
+		count := 0
+		err := r.Struct(func(k int16, t repTCType) error {
+			count++
+			if count != 1 || k != 1 || t != repTCStruct {
+				return fmt.Errorf("Bloom algorithm/hash/compression profile")
+			}
+			return empty(r)
+		})
+		if err != nil {
+			return err
+		}
+		if count != 1 {
+			return fmt.Errorf("Bloom union absent")
+		}
+		return nil
+	})
+	if e != nil {
+		return 0, 0, e
+	}
+	if len(seen) != 4 || n < 32 || n%32 != 0 || n/32 >= 1<<31 {
+		return 0, 0, fmt.Errorf("Bloom bitset geometry")
+	}
+	return n, r.Pos(), nil
+}

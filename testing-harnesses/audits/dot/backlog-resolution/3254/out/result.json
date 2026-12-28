@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "file": "airport-zstd.parquet",
+      "sha": "a4098b0f2415b6c7a23b781fa6941b6e206a62547d74ad13fdca26877afed8a5",
+      "bytes": 196551,
+      "rows": 3376,
+      "groups": 4,
+      "filters": 28,
+      "total_bitset": 43520,
+      "queries": 30706,
+      "present": 23510,
+      "absent": 7196,
+      "false_positive": 33,
+      "codec": "zstd",
+      "producer": "25.0.1"
+    },
+    {
+      "file": "airport-gzip.parquet",
+      "sha": "84cf47b33aa2230fd5d454bf4f557fb3422c60fba55a168f49abd5a78f880505",
+      "bytes": 196261,
+      "rows": 3376,
+      "groups": 4,
+      "filters": 28,
+      "total_bitset": 43520,
+      "queries": 30706,
+      "present": 23510,
+      "absent": 7196,
+      "false_positive": 33,
+      "codec": "gzip",
+      "producer": "25.0.1"
+    }
+  ],
+  "query_manifest_sha": "28e45856cf4f8e2c18deee821b73f0e16c33364e53b0916e6c4b25defcfb9dd6",
+  "query_manifest_bytes": 4576860
+}

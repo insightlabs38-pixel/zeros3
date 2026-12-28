@@ -1,0 +1,322 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,319 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++
++func parquetBloomHeader(b []byte) (int64, int, error) {
++	r := repTCNewReader(b, repTCLimits{})
++	seen := map[int16]bool{}
++	var n int64
++	empty := func(r *repTCReader) error {
++		return r.Struct(func(_ int16, _ repTCType) error { return fmt.Errorf("unsupported Bloom union empty type") })
++	}
++	e := r.Struct(func(id int16, t repTCType) error {
++		if seen[id] || id < 1 || id > 4 {
++			return fmt.Errorf("unsupported Bloom header fields")
++		}
++		seen[id] = true
++		if id == 1 {
++			if t != repTCI32 {
++				return fmt.Errorf("Bloom length type")
++			}
++			v, e := r.I32()
++			n = int64(v)
++			return e
++		}
++		if t != repTCStruct {
++			return fmt.Errorf("Bloom union type")
++		}
++		count := 0
++		err := r.Struct(func(k int16, t repTCType) error {
++			count++
++			if count != 1 || k != 1 || t != repTCStruct {
++				return fmt.Errorf("Bloom algorithm/hash/compression profile")
++			}
++			return empty(r)
++		})
++		if err != nil {
++			return err
++		}
++		if count != 1 {
++			return fmt.Errorf("Bloom union absent")
++		}
++		return nil
++	})
++	if e != nil {
++		return 0, 0, e
++	}
++	if len(seen) != 4 || n < 32 || n%32 != 0 || n/32 >= 1<<31 {
++		return 0, 0, fmt.Errorf("Bloom bitset geometry")
++	}
++	return n, r.Pos(), nil
++}
++
++// ParquetBloomLimits bounds one source-pinned advisory producer Bloom probe batch.
++// The filter budget accounts for complete selected filter extents, even though
++// the reader fetches only the blocks named by the queries.
++type ParquetBloomLimits struct {
++	MaxSourceBytes, MaxWireBytes, MaxFooterBytes, MaxFilterBytes, MaxQueryBytes int64
++	MaxHeaderBytes, MaxQueries, MaxRowGroups, MaxColumns, MaxChunks             int
++}
++
++// ParquetBloomRequest describes raw hash input values for a physical column.
++// Numeric inputs are their little-endian physical value bits, BYTE_ARRAY is
++// the raw value without its length prefix, FIXED_LEN_BYTE_ARRAY its exact
++// width. This is not a language-level SQL or logical-type equality predicate.
++type ParquetBloomRequest struct {
++	RowGroup, Column int
++	Values           [][]byte
++}
++type ParquetBloomProbe struct {
++	Hash               uint64
++	Block              uint32
++	ProducerMayContain bool
++}
++type ParquetBloomColumnReceipt struct {
++	RowGroup, Column, PhysicalType, TypeLength       int
++	Path                                             []string
++	Offset, HeaderBytes, BitsetBytes, DeclaredLength int64
++	HeaderSHA                                        [32]byte
++	BlocksRead                                       int
++	Probes                                           []ParquetBloomProbe
++}
++type ParquetBloomReceipt struct {
++	Source   ComposeResolved
++	WireRead int64
++	Columns  []ParquetBloomColumnReceipt
++}
++type parquetBloomRead struct {
++	ctx  context.Context
++	in   *composeInput
++	left int64
++}
++
++func (r *parquetBloomRead) ReadAt(p []byte, off int64) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if off < 0 || off > r.in.size || int64(len(p)) > r.in.size-off {
++		return 0, io.ErrUnexpectedEOF
++	}
++	if int64(len(p)) > r.left {
++		return 0, fmt.Errorf("Parquet Bloom read budget")
++	}
++	r.left -= int64(len(p))
++	if len(p) == 0 {
++		return 0, nil
++	}
++	x := r.in.open(off, int64(len(p)))
++	defer x.Close()
++	return io.ReadFull(x, p)
++}
++func parquetBloomExtent(rd *parquetBloomRead, footer, off, decl, maxFilter int64, maxHeader int) (int64, int, [32]byte, error) {
++	var zero [32]byte
++	for want := min(32, maxHeader); ; {
++		extent := min(int64(want), footer-off)
++		if decl >= 0 {
++			extent = min(extent, decl)
++		}
++		if extent <= 0 || extent > rd.left {
++			return 0, 0, zero, fmt.Errorf("Parquet Bloom header extent/budget")
++		}
++		b := make([]byte, int(extent))
++		if e := repPQreadFull(rd, b, off); e != nil {
++			return 0, 0, zero, e
++		}
++		n, h, e := parquetBloomHeader(b)
++		if e == nil {
++			length := int64(h) + n
++			if length > maxFilter || length > footer-off || decl >= 0 && decl != length {
++				return 0, 0, zero, fmt.Errorf("Parquet Bloom filter extent/budget")
++			}
++			return n, h, sha256.Sum256(b[:h]), nil
++		}
++		if !errors.Is(e, repTCErrShort) || want >= maxHeader || extent < int64(want) {
++			return 0, 0, zero, e
++		}
++		if want > maxHeader/4 {
++			want = maxHeader
++		} else {
++			want *= 4
++		}
++	}
++}
++func parquetBloomPhysicalWidth(c repPQColumn) (int, error) {
++	switch c.Phys {
++	case 1, 4:
++		return 4, nil // INT32,FLOAT
++	case 2, 5:
++		return 8, nil // INT64,DOUBLE
++	case 3:
++		return 12, nil // INT96
++	case 6:
++		return -1, nil // BYTE_ARRAY without length prefix
++	case 7:
++		if c.TypeLen > 0 {
++			return c.TypeLen, nil
++		}
++	}
++	return 0, fmt.Errorf("Parquet Bloom unsupported physical type")
++}
++
++// ProbeParquetProducerBloom evaluates producer-maintained split-block Bloom
++// indexes on one pinned source. Its result reports producer membership bits,
++// not an independently verified absence proof. In particular, a false bit may
++// not be used to eliminate unverified data automatically. Callers must also
++// account for the physical representation of semantic values.
++func (s *Store) ProbeParquetProducerBloom(ctx context.Context, src ComposeSource, reqs []ParquetBloomRequest, l ParquetBloomLimits) (ParquetBloomReceipt, error) {
++	fail := func(e error) (ParquetBloomReceipt, error) { return ParquetBloomReceipt{}, e }
++	if src.Tar || src.Prefix != "" || l.MaxSourceBytes < 12 || l.MaxWireBytes <= 12 || l.MaxFooterBytes <= 0 || l.MaxFilterBytes < 32 || l.MaxQueryBytes < 0 || l.MaxHeaderBytes <= 0 || l.MaxQueries < 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxColumns > (math.MaxInt-1)/2 || l.MaxChunks <= 0 || len(reqs) > l.MaxChunks {
++		return fail(fmt.Errorf("Parquet Bloom budget"))
++	}
++	var total int64
++	count := 0
++	seen := map[[2]int]bool{}
++	for _, q := range reqs {
++		k := [2]int{q.RowGroup, q.Column}
++		if q.RowGroup < 0 || q.Column < 0 || seen[k] {
++			return fail(fmt.Errorf("Parquet Bloom selection"))
++		}
++		seen[k] = true
++		if len(q.Values) > l.MaxQueries-count {
++			return fail(fmt.Errorf("Parquet Bloom query count"))
++		}
++		count += len(q.Values)
++		for _, v := range q.Values {
++			if int64(len(v)) > l.MaxQueryBytes-total {
++				return fail(fmt.Errorf("Parquet Bloom query byte budget"))
++			}
++			total += int64(len(v))
++		}
++	}
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	held := s.rootSources()
++	defer held.held.close()
++	in, e := held.open(src)
++	if e != nil {
++		return fail(e)
++	}
++	if in == nil || in.open == nil || in.size > l.MaxSourceBytes {
++		return fail(fmt.Errorf("Parquet Bloom source extent"))
++	}
++	rd := &parquetBloomRead{ctx, in, l.MaxWireBytes}
++	f, e := repPQOpen(rd, in.size, repPQLimits{MaxFooter: min(l.MaxFooterBytes, l.MaxWireBytes-12), MaxRowGroups: l.MaxRowGroups, MaxColumns: l.MaxColumns, MaxChunks: l.MaxChunks})
++	if e != nil {
++		return fail(e)
++	}
++	out := ParquetBloomReceipt{Source: held.res[src]}
++	salts := [8]uint32{0x47b6137b, 0x44974d91, 0x8824ad5b, 0xa2b7289d, 0x705495c7, 0x2df1424b, 0x9efc4947, 0x5c6bfb31}
++	// Build searchable physical interval directories once. A batch over large
++	// files must not rescan every row-group column for every requested filter.
++	type span struct{ off, end int64 }
++	var data, blooms []span
++	for _, rg := range f.RowGroups {
++		for _, q := range rg.Chunks {
++			data = append(data, span{q.Start, q.End})
++			for _, p := range [][2]int64{q.ColIdx, q.OffIdx} {
++				if p[0] >= 4 && p[1] > 0 {
++					if p[0] > f.FooterOff || p[1] > f.FooterOff-p[0] {
++						return fail(fmt.Errorf("Parquet Bloom index geometry"))
++					}
++					data = append(data, span{p[0], p[0] + p[1]})
++				}
++			}
++			if at, ln := q.Bloom[0], q.Bloom[1]; at >= 0 {
++				if at < 4 || at >= f.FooterOff || ln > f.FooterOff-at {
++					return fail(fmt.Errorf("Parquet Bloom directory geometry"))
++				}
++				end := at
++				if ln > 0 {
++					end = at + ln
++				}
++				blooms = append(blooms, span{at, end})
++			}
++		}
++	}
++	sort.Slice(data, func(i, j int) bool { return data[i].off < data[j].off })
++	for i := 1; i < len(data); i++ {
++		data[i].end = max(data[i].end, data[i-1].end)
++	}
++	sort.Slice(blooms, func(i, j int) bool { return blooms[i].off < blooms[j].off })
++	for i := 1; i < len(blooms); i++ {
++		if blooms[i].off == blooms[i-1].off || blooms[i].off < blooms[i-1].end {
++			return fail(fmt.Errorf("Parquet Bloom directory overlap"))
++		}
++		blooms[i].end = max(blooms[i].end, blooms[i-1].end)
++	}
++	filterLeft := l.MaxFilterBytes
++	for _, request := range reqs {
++		gi, ci := request.RowGroup, request.Column
++		if gi >= len(f.RowGroups) || ci >= len(f.Columns) {
++			return fail(fmt.Errorf("Parquet Bloom column selection"))
++		}
++		c := f.RowGroups[gi].Chunks[ci]
++		col := f.Columns[ci]
++		if c.FilePath != "" {
++			return fail(fmt.Errorf("Parquet Bloom external column"))
++		}
++		width, e := parquetBloomPhysicalWidth(col)
++		if e != nil {
++			return fail(e)
++		}
++		for _, v := range request.Values {
++			if width >= 0 && len(v) != width {
++				return fail(fmt.Errorf("Parquet Bloom physical width"))
++			}
++		}
++		off, decl := c.Bloom[0], c.Bloom[1]
++		if off < 4 || off >= f.FooterOff {
++			return fail(fmt.Errorf("Parquet Bloom absent/offset"))
++		}
++		n, h, hash, e := parquetBloomExtent(rd, f.FooterOff, off, decl, filterLeft, l.MaxHeaderBytes)
++		if e != nil {
++			return fail(e)
++		}
++		length := int64(h) + n
++		end := off + length
++		filterLeft -= length
++		after := sort.Search(len(data), func(i int) bool { return data[i].off >= end })
++		if after > 0 && data[after-1].end > off {
++			return fail(fmt.Errorf("Parquet Bloom overlaps page data or index"))
++		}
++		at := sort.Search(len(blooms), func(i int) bool { return blooms[i].off >= off })
++		if at == len(blooms) || blooms[at].off != off || at+1 < len(blooms) && blooms[at+1].off < end || at > 0 && blooms[at-1].end > off {
++			return fail(fmt.Errorf("Parquet Bloom overlaps another filter"))
++		}
++		receipt := ParquetBloomColumnReceipt{RowGroup: gi, Column: ci, PhysicalType: col.Phys, TypeLength: col.TypeLen, Path: slices.Clone(col.Path), Offset: off, HeaderBytes: int64(h), BitsetBytes: n, DeclaredLength: decl, HeaderSHA: hash}
++		blocks := map[uint32][32]byte{}
++		for _, v := range request.Values {
++			if e = ctx.Err(); e != nil {
++				return fail(e)
++			}
++			h64 := repZSnewXXH64()
++			h64.write(v)
++			hv := h64.sum()
++			block := uint32(((hv >> 32) * uint64(n/32)) >> 32)
++			b, ok := blocks[block]
++			if !ok {
++				if e = repPQreadFull(rd, b[:], off+int64(h)+32*int64(block)); e != nil {
++					return fail(e)
++				}
++				blocks[block] = b
++			}
++			may := true
++			for i, salt := range salts {
++				if binary.LittleEndian.Uint32(b[i*4:])&(uint32(1)<<((uint32(hv)*salt)>>27)) == 0 {
++					may = false
++					break
++				}
++			}
++			receipt.Probes = append(receipt.Probes, ParquetBloomProbe{hv, block, may})
++		}
++		receipt.BlocksRead = len(blocks)
++		out.Columns = append(out.Columns, receipt)
++	}
++	out.WireRead = l.MaxWireBytes - rd.left
++	return out, nil
++}

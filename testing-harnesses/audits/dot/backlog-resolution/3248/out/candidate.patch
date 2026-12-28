@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6ba6ad73963696549f7cd0d967e7f1182cb9de21d14cb99c2b3c9aba91f6355c"
++const rgProducerSource = "d6e5ad3bb13f0c0eaf301d8c3269595a2d7dbdd668371b14a9e369901cf305b0"
+ 
+ // END rgProducerSource
+ 
+@@ -345423,10 +345423,10 @@
+ 	source := ComposeSource{Tree: r.root.Tree, Generation: r.root.Gen, Commitment: encoded, Path: src.Path}
+ 	ranges := make([]ComposeRange, 0, len(p.spans)+1)
+ 	k := 0
+-	for _, span := range p.spans {
+-		n := span.n
+-		ranges = append(ranges, ComposeRange{Source: &k, Offset: span.off, Length: &n})
+-	}
++	for _,span:=range p.spans{
++ if len(ranges)>0&&ranges[len(ranges)-1].Offset+*ranges[len(ranges)-1].Length==span.off{*ranges[len(ranges)-1].Length+=span.n;continue}
++ n:=span.n;ranges=append(ranges,ComposeRange{Source:&k,Offset:span.off,Length:&n})
++ }
+ 	ranges = append(ranges, ComposeRange{Data: []byte{255, 255, 255, 255, 0, 0, 0, 0}})
+ 	if e := ctx.Err(); e != nil {
+ 		return fail(e)
