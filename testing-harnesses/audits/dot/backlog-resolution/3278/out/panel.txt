@@ -1,0 +1,19 @@
+=== RUN   TestBacklogIncumbentParquetColumnMetadata3278
+    regression_test.go:65: actual incumbent split-v1.1.0.parquet columns=[name geometry] bytes=33742 SHA=2919fba84f8388bfd46c0fa0d73e9c60cbc1ea5dc8251d7165ddcfecbb166769
+    regression_test.go:65: actual incumbent split-v1.1.0.parquet columns=[name] bytes=4625 SHA=f15f5c5a210e06213fe9d31fb656c81ac2f856ae04d2bd629bdb4d41c62e7e59
+    regression_test.go:65: actual incumbent split-v1.1.0.parquet columns=[geometry bbox] bytes=37572 SHA=2436b1800729d60c301725f24a297514e47321fa28d0e6bc7f8fd5c8e46e8c88
+    regression_test.go:65: actual incumbent split-v1.1.0.parquet columns=[bbox] bytes=8398 SHA=a7885fa23dc3ae26d8f412d80fcb1ebfa060b2622a63b279bf71523d48afbc4d
+    regression_test.go:65: actual incumbent split-v2.0.0.parquet columns=[name geometry] bytes=28754 SHA=684166c8a0f99ff29f62ab481ff1976848a6ea9afb94bece3a15847ba9d94285
+    regression_test.go:65: actual incumbent split-v2.0.0.parquet columns=[name] bytes=6385 SHA=4929842a0aaea5ad053bd496335739627f01712574e944a5460753a0896e9c8b
+    regression_test.go:65: actual incumbent split-v2.0.0.parquet columns=[geometry] bytes=27525 SHA=cc016e028902fd0c453ca84bccdf3a629ef79ad11b22ed03d7f1353b4bd2e1d4
+    regression_test.go:65: actual incumbent positive.parquet columns=[iata state] bytes=21097 SHA=cca9b330e54235ca0ac80feaab2f05668d80164a0e94ccd951c3f0d4f4dd755a
+    regression_test.go:65: actual incumbent positive.parquet columns=[iata latitude] bytes=45958 SHA=015a1b83c598008e1357f20d50c5db246b60427163e441a86140c5039800e9e2
+    regression_test.go:65: actual incumbent physical-range.parquet columns=[iata state] bytes=21245 SHA=a8e586dbc7e18a72a9598f3bf913d8b26b69371b81eec1d20db792d84828ec7c
+    regression_test.go:65: actual incumbent physical-range.parquet columns=[iata latitude] bytes=46106 SHA=f63a3a3bc963646af9ddb4f87b1dd2aa262fa9d9cc4c3384ddc1a8e14859a8a4
+    regression_test.go:65: actual incumbent physical-range.parquet columns=[iata station-id] bytes=24859 SHA=301282fe34e618862862f83f31b840582e3b7ae06a39940f0549404423d22186
+    regression_test.go:65: actual incumbent multi.parquet columns=[iata state] bytes=21461 SHA=ee85c8457982cf5371c90c075f4331034273124845ecc99ccb91bd2692d5b15c
+    regression_test.go:65: actual incumbent multi.parquet columns=[iata latitude] bytes=46322 SHA=556d26428f96022ce0eee90887235f3a9f515b4636baf5dd5ffbdd6769b61e3a
+    regression_test.go:65: actual incumbent multi.parquet columns=[iata region] bytes=21445 SHA=5e37a195c384a7dccaa92874c9c17aeedec4349e052b0f7540d9aeca59047f8b
+    regression_test.go:65: actual incumbent multi.parquet columns=[iata region station] bytes=32302 SHA=30067d07f330efb05a3e2164caa1152799638e3e53bd8f8696775f68b79d2d67
+--- PASS: TestBacklogIncumbentParquetColumnMetadata3278 (0.01s)
+PASS

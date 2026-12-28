@@ -1,0 +1,8 @@
+=== RUN   TestBacklogIncumbentParquetRenameMetadata3282
+    regression_test.go:71: actual incumbent rename split-v1.1.0.parquet bytes=43772 SHA=a156a215b589ded7de116617d45b94e58fd225aff23b24d86eab4473a705a676
+    regression_test.go:71: actual incumbent rename split-v2.0.0.parquet bytes=33676 SHA=c89aef473514d9dccb287e661436a061f3708a827efc1ba1fe95beaf4e2e8a01
+    regression_test.go:71: actual incumbent rename positive.parquet bytes=87022 SHA=18100864b07624fff114e7d2e461ade217339b475f1b8ef25b798b731b456be3
+    regression_test.go:71: actual incumbent rename physical-range.parquet bytes=98182 SHA=0cab057473e00e232b64f30d834b5a795dcad50597a63d2339058437ef61fe40
+    regression_test.go:71: actual incumbent rename collision.parquet bytes=229659 SHA=c2c2fd948b05bc65ee35680cf36672e106bcbfc788e44be00798b193e17d2a26
+--- PASS: TestBacklogIncumbentParquetRenameMetadata3282 (0.01s)
+PASS

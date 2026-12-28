@@ -1,0 +1,69 @@
+// pqArrowEdit handles the forward offsets of an encapsulated Arrow Schema
+// message. Project/rename field and KeyValue vectors without rebuilding the
+// original graph; unsupported framing is an explicit refusal.
+type pqArrowEdit struct{ b []byte; base int }
+func pqOpenArrowEdit(v []byte)(*pqArrowEdit,error){
+ b,e:=base64.StdEncoding.DecodeString(string(v));if e!=nil||len(b)<8{return nil,pqRefuse("invalid Arrow schema framing")}
+ base:=4;if binary.LittleEndian.Uint32(b)==0xffffffff{base=8}
+ if len(b)<base+4||uint64(binary.LittleEndian.Uint32(b[base-4:]))!=uint64(len(b)-base){return nil,pqRefuse("invalid Arrow schema extent")}
+ return &pqArrowEdit{b,base},nil
+}
+func(a *pqArrowEdit) bound(at,n int)bool{return at>=a.base&&n>=0&&at<=len(a.b)&&n<=len(a.b)-at}
+func(a *pqArrowEdit) deref(slot int)(int,error){
+ if !a.bound(slot,4){return 0,errPQDamaged};d:=uint64(binary.LittleEndian.Uint32(a.b[slot:]));if d==0||d>=uint64(len(a.b)-slot){return 0,errPQDamaged};return slot+int(d),nil
+}
+func(a *pqArrowEdit) field(t,id int)(int,error){
+ if !a.bound(t,4){return 0,errPQDamaged};vt:=int64(t)-int64(int32(binary.LittleEndian.Uint32(a.b[t:])))
+ if vt<int64(a.base)||vt>int64(len(a.b)-4){return 0,errPQDamaged};v:=int(vt);n,m:=int(binary.LittleEndian.Uint16(a.b[v:])),int(binary.LittleEndian.Uint16(a.b[v+2:]))
+ if n<4||n%2!=0||m<4||!a.bound(v,n)||!a.bound(t,m){return 0,errPQDamaged};at:=4+2*id;if at+2>n{return 0,nil}
+ d:=int(binary.LittleEndian.Uint16(a.b[v+at:]));if d==0{return 0,nil};if d<4||d>=m{return 0,errPQDamaged};return t+d,nil
+}
+func(a *pqArrowEdit) schema()(int,error){
+ msg,e:=a.deref(a.base);if e!=nil{return 0,e};typ,e:=a.field(msg,1);if e!=nil||typ==0||!a.bound(typ,1)||a.b[typ]!=1{return 0,pqRefuse("not an Arrow schema message")}
+ body,e:=a.field(msg,3);if e!=nil||body!=0&&(!a.bound(body,8)||binary.LittleEndian.Uint64(a.b[body:])!=0){return 0,errPQDamaged}
+ header,e:=a.field(msg,2);if e!=nil||header==0{return 0,errPQDamaged};return a.deref(header)
+}
+func(a *pqArrowEdit) vector(slot int)(int,[]int,error){
+ v,e:=a.deref(slot);if e!=nil||!a.bound(v,4){return 0,nil,errPQDamaged};n:=uint64(binary.LittleEndian.Uint32(a.b[v:]));if n>uint64((len(a.b)-v-4)/4){return 0,nil,errPQDamaged}
+ out:=make([]int,int(n));for i:=range out{out[i],e=a.deref(v+4+4*i);if e!=nil{return 0,nil,e}};return v,out,nil
+}
+func(a *pqArrowEdit) stringValue(slot int)([]byte,error){
+ v,e:=a.deref(slot);if e!=nil||!a.bound(v,4){return nil,errPQDamaged};n:=uint64(binary.LittleEndian.Uint32(a.b[v:]));if n>=uint64(len(a.b)-v-4)||a.b[v+4+int(n)]!=0{return nil,errPQDamaged};return a.b[v+4:v+4+int(n)],nil
+}
+func(a *pqArrowEdit) compact(vec int,items []int)error{
+ if !a.bound(vec,4)||uint64(len(items))>uint64(binary.LittleEndian.Uint32(a.b[vec:]))||!a.bound(vec+4,4*len(items)){return errPQDamaged}
+ binary.LittleEndian.PutUint32(a.b[vec:],uint32(len(items)));for i,t:=range items{slot:=vec+4+4*i;if t<=slot||!a.bound(t,4){return errPQDamaged};binary.LittleEndian.PutUint32(a.b[slot:],uint32(t-slot))};return nil
+}
+func(a *pqArrowEdit) appendString(slot int,v []byte)error{
+ if !a.bound(slot,4)||uint64(len(a.b))+uint64(len(v))+16>math.MaxInt32{return errPQDamaged}
+ for (len(a.b)-a.base)%4!=0{a.b=append(a.b,0)};at:=len(a.b);a.b=binary.LittleEndian.AppendUint32(a.b,uint32(len(v)));a.b=append(a.b,v...);a.b=append(a.b,0);binary.LittleEndian.PutUint32(a.b[slot:],uint32(at-slot));return nil
+}
+func(a *pqArrowEdit) finish()[]byte{
+ for len(a.b)%8!=0{a.b=append(a.b,0)};binary.LittleEndian.PutUint32(a.b[a.base-4:],uint32(len(a.b)-a.base));return base64.StdEncoding.AppendEncode(nil,a.b)
+}
+func pqArrowProjectRename(v []byte,keep []int,fields,originalFields int,rename map[string]string,expected []string)([]byte,error){
+ a,e:=pqOpenArrowEdit(v);if e!=nil{return nil,e};s,e:=a.schema();if e!=nil{return nil,e};slot,e:=a.field(s,1);if e!=nil||slot==0{return nil,errPQDamaged}
+ vec,old,e:=a.vector(slot);if e!=nil||len(old)!=fields{return nil,pqRefuse("Arrow schema field count differs")}
+ selected:=make([]int,0,len(keep));seen:=map[int]bool{}
+ for _,i:=range keep{if i<0||i>=len(old)||seen[i]{return nil,errPQDamaged};seen[i]=true;selected=append(selected,old[i])}
+ if e=a.compact(vec,selected);e!=nil{return nil,e}
+ names:=map[string]bool{}
+ for j,f:=range selected{
+  slot,e:=a.field(f,0);if e!=nil||slot==0{return nil,errPQDamaged};raw,e:=a.stringValue(slot);if e!=nil{return nil,e};name:=string(raw)
+  if to:=rename[name];keep[j]<originalFields&&to!=""&&to!=name{if e=a.appendString(slot,[]byte(to));e!=nil{return nil,e};name=to}
+  if j>=len(expected)||name!=expected[j]{return nil,pqRefuse("Arrow field name differs from projected Parquet schema")};if names[name]{return nil,pqRefuse("duplicate projected Arrow column %q",name)};names[name]=true
+ }
+ return a.finish(),nil
+}
+func pqArrowDropSchemaMetadata(v,old []byte,keyName string)([]byte,error){
+ a,e:=pqOpenArrowEdit(v);if e!=nil{return nil,e};s,e:=a.schema();if e!=nil{return nil,e};slot,e:=a.field(s,2);if e!=nil{return nil,e};if slot==0{return v,nil}
+ vec,items,e:=a.vector(slot);if e!=nil{return nil,e};keep:=make([]int,0,len(items));removed:=false
+ for _,t:=range items{
+  k,e:=a.field(t,0);if e!=nil||k==0{return nil,errPQDamaged};key,e:=a.stringValue(k);if e!=nil{return nil,e}
+  if string(key)!=keyName{keep=append(keep,t);continue}
+  if removed{return nil,pqRefuse("duplicate Arrow schema metadata %q",keyName)};removed=true
+  z,e:=a.field(t,1);if e!=nil||z==0{return nil,errPQDamaged};raw,e:=a.stringValue(z);if e!=nil{return nil,e}
+  if !bytes.Equal(raw,old){var x,y any;dx,dy:=json.NewDecoder(bytes.NewReader(raw)),json.NewDecoder(bytes.NewReader(old));dx.UseNumber();dy.UseNumber();if !json.Valid(raw)||!json.Valid(old)||dx.Decode(&x)!=nil||dy.Decode(&y)!=nil||!reflect.DeepEqual(x,y){return nil,pqRefuse("inconsistent Arrow schema metadata %q",keyName)}}
+ }
+ if !removed{return v,nil};if e=a.compact(vec,keep);e!=nil{return nil,e};return a.finish(),nil
+}

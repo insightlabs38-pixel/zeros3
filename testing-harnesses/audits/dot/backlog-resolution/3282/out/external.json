@@ -1,0 +1,241 @@
+[
+  {
+    "file": "split-v1.1.0.parquet",
+    "sha": "a156a215b589ded7de116617d45b94e58fd225aff23b24d86eab4473a705a676",
+    "expected_names": [
+      "pop_est",
+      "continent",
+      "country",
+      "iso_a3",
+      "gdp_md_est",
+      "geom",
+      "extent"
+    ],
+    "embedded_arrow_names": [
+      "pop_est",
+      "continent",
+      "name",
+      "iso_a3",
+      "gdp_md_est",
+      "geometry",
+      "bbox"
+    ],
+    "embedded_names_match": false,
+    "reader_names": [
+      "pop_est",
+      "continent",
+      "country",
+      "iso_a3",
+      "gdp_md_est",
+      "geom",
+      "extent"
+    ],
+    "reader_exact": true,
+    "geo_primary": "geometry",
+    "geo_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v2.0.0.parquet",
+    "sha": "c89aef473514d9dccb287e661436a061f3708a827efc1ba1fe95beaf4e2e8a01",
+    "expected_names": [
+      "pop_est",
+      "continent",
+      "country",
+      "iso_a3",
+      "gdp_md_est",
+      "geom"
+    ],
+    "embedded_arrow_names": [
+      "pop_est",
+      "continent",
+      "name",
+      "iso_a3",
+      "gdp_md_est",
+      "geometry"
+    ],
+    "embedded_names_match": false,
+    "reader_names": [
+      "pop_est",
+      "continent",
+      "country",
+      "iso_a3",
+      "gdp_md_est",
+      "geom"
+    ],
+    "reader_exact": true,
+    "geo_primary": "geometry",
+    "geo_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "positive.parquet",
+    "sha": "18100864b07624fff114e7d2e461ade217339b475f1b8ef25b798b731b456be3",
+    "expected_names": [
+      "airport_code",
+      "region_code",
+      "latitude",
+      "longitude"
+    ],
+    "embedded_arrow_names": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude"
+    ],
+    "embedded_names_match": false,
+    "reader_names": [
+      "airport_code",
+      "region_code",
+      "latitude",
+      "longitude"
+    ],
+    "reader_exact": true,
+    "pandas_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude"
+    ],
+    "pandas_index": [
+      {
+        "kind": "range",
+        "name": "station-id",
+        "start": -200,
+        "stop": 9928,
+        "step": 3
+      }
+    ],
+    "pandas_columns": [
+      "airport_code",
+      "region_code",
+      "latitude",
+      "longitude"
+    ],
+    "pandas_index_names": [
+      "station-id"
+    ]
+  },
+  {
+    "file": "physical-range.parquet",
+    "sha": "0cab057473e00e232b64f30d834b5a795dcad50597a63d2339058437ef61fe40",
+    "expected_names": [
+      "airport_code",
+      "state",
+      "latitude",
+      "longitude",
+      "ordinal"
+    ],
+    "embedded_arrow_names": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "station-id"
+    ],
+    "embedded_names_match": false,
+    "reader_names": [
+      "airport_code",
+      "state",
+      "latitude",
+      "longitude",
+      "ordinal"
+    ],
+    "reader_exact": true,
+    "pandas_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "station-id"
+    ],
+    "pandas_index": [
+      "station-id"
+    ],
+    "pandas_columns": [
+      "airport_code",
+      "state",
+      "latitude",
+      "longitude",
+      "ordinal"
+    ],
+    "pandas_index_names": [
+      null
+    ]
+  },
+  {
+    "file": "collision.parquet",
+    "sha": "c2c2fd948b05bc65ee35680cf36672e106bcbfc788e44be00798b193e17d2a26",
+    "expected_names": [
+      "station_number",
+      "iata",
+      "region_code",
+      "latitude",
+      "timestamp",
+      "nullable-bool",
+      "value-decimal",
+      "coords",
+      "details"
+    ],
+    "embedded_arrow_names": [
+      "station-id",
+      "iata",
+      "region",
+      "latitude",
+      "timestamp",
+      "nullable-bool",
+      "value-decimal",
+      "coords",
+      "detail"
+    ],
+    "embedded_names_match": false,
+    "reader_names": [
+      "station_number",
+      "iata",
+      "region_code",
+      "latitude",
+      "timestamp",
+      "nullable-bool",
+      "value-decimal",
+      "coords",
+      "details"
+    ],
+    "reader_exact": true,
+    "pandas_fields": [
+      "station-id",
+      "iata",
+      "region",
+      "latitude",
+      "timestamp",
+      "nullable-bool",
+      "value-decimal",
+      "coords",
+      "detail"
+    ],
+    "pandas_index": [
+      {
+        "kind": "range",
+        "name": "station-id",
+        "start": -123,
+        "stop": 23509,
+        "step": 7
+      }
+    ],
+    "pandas_columns": [
+      "station_number",
+      "iata",
+      "region_code",
+      "latitude",
+      "timestamp",
+      "nullable-bool",
+      "value-decimal",
+      "coords",
+      "details"
+    ],
+    "pandas_index_names": [
+      "station-id"
+    ]
+  }
+]

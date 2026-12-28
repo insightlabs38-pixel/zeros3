@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3276/external-check.py", line 8, in <module>
+    q=out/f'{mode}-{i}.parquet';r=pq.ParquetFile(q,page_checksum_verification=True);got=r.read().to_pandas();pd.testing.assert_frame_equal(got,expected,check_dtype=True)
+                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/_testing/asserters.py", line 1279, in assert_frame_equal
+    assert_series_equal(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/_testing/asserters.py", line 975, in assert_series_equal
+    assert_attr_equal("dtype", left, right, obj=f"Attributes of {obj}")
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/_testing/asserters.py", line 421, in assert_attr_equal
+    raise_assert_detail(obj, msg, left_attr, right_attr)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pandas/_testing/asserters.py", line 614, in raise_assert_detail
+    raise AssertionError(msg)
+AssertionError: Attributes of DataFrame.iloc[:, 2] (column name="region") are different
+
+Attribute "dtype" are different
+[left]:  CategoricalDtype(categories=[], ordered=False, categories_dtype=object)
+[right]: CategoricalDtype(categories=['AK', 'AL', 'AR', 'AS', 'AZ', 'CA', 'CO', 'CQ', 'CT', 'DC',
+                  'DE', 'FL', 'GA', 'GU', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS',
+                  'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MS', 'MT',
+                  'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK',
+                  'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA',
+                  'VI', 'VT', 'WA', 'WI', 'WV', 'WY'],
+, ordered=False, categories_dtype=object)

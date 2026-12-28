@@ -1,0 +1,60 @@
+// RecallCheckMedium accounts for the durable marks rechecked in one column.
+// Missing or short data and digest mismatches unmark only those slices.
+type RecallCheckMedium struct{
+ Medium int `json:"medium"`
+ Checked int `json:"checked_slices"`
+ Sound int `json:"sound_slices"`
+ Invalidated int `json:"invalidated_slices"`
+ ReadBytes int64 `json:"read_bytes"`
+}
+type RecallCheckStatus struct{
+ Job string `json:"job"`
+ Set string `json:"set"`
+ Archive string `json:"archive_id"`
+ Status string `json:"status"`
+ DigestTable string `json:"digest_table"`
+ Complete bool `json:"complete"`
+ Checked int `json:"checked_slices"`
+ Sound int `json:"sound_slices"`
+ Invalidated int `json:"invalidated_slices"`
+ ReadBytes int64 `json:"read_bytes"`
+ Media []RecallCheckMedium `json:"media"`
+}
+// checkRecall re-proves each durable mark against the job's local slice table,
+// and atomically rewrites a column's marks only when some are known invalid.
+// It does not write staged data, add marks, or use unavailable media.
+func checkRecall(dir string)(st RecallCheckStatus,err error){
+ if dir==""||!isRecallJob(dir){return st,fmt.Errorf("archive: %s is not a recall job",dir)}
+ lock,e:=flockStore(dir,".",syscall.LOCK_EX,false);if e!=nil{return st,fmt.Errorf("archive: recall job in use: %w",e)};defer lock.release()
+ m,e:=openRecallSet(dir);if e!=nil{return st,e};defer m.Close()
+ var job RecallJob
+ raw,e:=os.ReadFile(filepath.Join(dir,recallFile));if e!=nil{return st,e}
+ if json.Unmarshal(raw,&job)!=nil||job.Format!=recallFormat||job.Version!=1||job.Set!=m.info.Set||job.Archive!=m.info.Archive||len(job.Need)!=m.g.k+m.g.m{return st,fmt.Errorf("archive: invalid recall job geometry")}
+ for j,l:=range job.Need{
+  prev:=-1;for _,s:=range l{if s<=prev||s>=m.g.slices(j){return st,fmt.Errorf("archive: invalid recall slice plan")};prev=s}
+ }
+ st=RecallCheckStatus{Job:dir,Set:job.Set,Archive:job.Archive,Status:"checked",DigestTable:"local slice table (legacy, no independent job checksum)",Complete:true}
+ scratch:=make([]byte,m.g.slice)
+ for j:=range m.src{
+  rm:=RecallCheckMedium{Medium:j}
+  done,e:=readRecallDone(dir,j,m.g.slices(j));if e!=nil{return st,e}
+  var f *os.File;if len(m.src[j])>0{f=m.src[j][0].f}
+  for s,marked:=range done{
+   if !marked{continue};rm.Checked++
+   lo,hi:=m.g.span(j,s);valid:=false
+   if f!=nil{
+    b:=scratch[:hi-lo];n,e:=f.ReadAt(b,lo);rm.ReadBytes+=int64(n)
+    if e!=nil&&!errors.Is(e,io.EOF)&&!errors.Is(e,io.ErrUnexpectedEOF){return st,fmt.Errorf("archive: checking staged medium %d: %w",j,e)}
+    valid=e==nil&&int64(n)==hi-lo&&sha256.Sum256(b)==m.sums[j][s]
+   }
+   if valid{rm.Sound++}else{done[s]=false;rm.Invalidated++}
+  }
+  if rm.Invalidated>0{
+   var b []byte;for s,marked:=range done{if marked{b=binary.LittleEndian.AppendUint32(b,uint32(s))}}
+   if e:=writeFileSync(recallPath(dir,"done",j),b);e!=nil{return st,e}
+  }
+  for _,s:=range job.Need[j]{st.Complete=st.Complete&&done[s]}
+  st.Checked+=rm.Checked;st.Sound+=rm.Sound;st.Invalidated+=rm.Invalidated;st.ReadBytes+=rm.ReadBytes;st.Media=append(st.Media,rm)
+ }
+ return st,nil
+}

@@ -1,0 +1,5 @@
+=== RUN   TestBacklogIncumbentParquetIndexSpread3284
+    regression_test.go:58: actual incumbent airport-zstd.parquet spread=false planner metadata calls=3 logical bytes=4578 result=78296 err=<nil>
+    regression_test.go:58: actual incumbent spread.parquet spread=true planner metadata calls=2 logical bytes=4188 result=0 err=parquet: cannot make this projection: offset indexes spread over 100663395 bytes
+--- PASS: TestBacklogIncumbentParquetIndexSpread3284 (0.09s)
+PASS

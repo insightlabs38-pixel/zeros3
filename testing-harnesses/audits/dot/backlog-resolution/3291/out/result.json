@@ -1,0 +1,170 @@
+[
+  {
+    "mode": "collision",
+    "selected": [],
+    "rows": 0,
+    "sha": "d062ab0534e1ac63eb82f7295aebc5c38794afe39f794b6db66214b26182ff63",
+    "all_dtypes_exact": false,
+    "error": "Attributes of DataFrame.iloc[:, 2] (column name=\"region\") are different\n\nAttribute \"dtype\" are different\n[left]:  CategoricalDtype(categories=[], ordered=False, categories_dtype=object)\n[right]: CategoricalDtype(categories=['AK', 'AL', 'AR', 'AS', 'AZ', 'CA', 'CO', 'CQ', 'CT', 'DC',\n                  'DE', 'FL', 'GA', 'GU', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS',\n                  'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MS', 'MT',\n                  'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK',\n                  'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA',\n                  'VI', 'VT', 'WA', 'WI', 'WV', 'WY'],\n, ordered=False, categories_dtype=object)",
+    "expected_categories": 56,
+    "actual_categories": 0,
+    "embedded_exact": true,
+    "stock_empty_categories": 0,
+    "stock_empty_rowgroups": 1,
+    "stock_empty_dictionary": true,
+    "stock_empty_exact": false
+  },
+  {
+    "mode": "collision",
+    "selected": [
+      2,
+      3
+    ],
+    "rows": 512,
+    "sha": "bc67a45af5d39685d3289f72d066717537f96f5b0ee60e8442275c34439ca27b",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "collision",
+    "selected": [
+      0,
+      2,
+      5
+    ],
+    "rows": 768,
+    "sha": "07c73a64ac36ba66184c1fcff7d1a642fd8cc12d91b530e755ac4fa4a067960c",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "collision",
+    "selected": [
+      3,
+      1
+    ],
+    "rows": 512,
+    "sha": "f263e32871c46481f38188d2d68acdbdd791e6311e60a25439023323238a34fc",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "collision",
+    "selected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "rows": 3376,
+    "sha": "fca0f43bdf0c8d1836f2d1abbfe5f223ff6c428693ff9c31d1d83beb4fa4a37f",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "numeric",
+    "selected": [],
+    "rows": 0,
+    "sha": "4c9031d7c88df11da6b548957feec28092ce6c5a5ecbfe34cd4d63d0cdf28a14",
+    "all_dtypes_exact": false,
+    "error": "Attributes of DataFrame.iloc[:, 2] (column name=\"region\") are different\n\nAttribute \"dtype\" are different\n[left]:  CategoricalDtype(categories=[], ordered=False, categories_dtype=object)\n[right]: CategoricalDtype(categories=['AK', 'AL', 'AR', 'AS', 'AZ', 'CA', 'CO', 'CQ', 'CT', 'DC',\n                  'DE', 'FL', 'GA', 'GU', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS',\n                  'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MS', 'MT',\n                  'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK',\n                  'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA',\n                  'VI', 'VT', 'WA', 'WI', 'WV', 'WY'],\n, ordered=False, categories_dtype=object)",
+    "expected_categories": 56,
+    "actual_categories": 0,
+    "embedded_exact": true,
+    "stock_empty_categories": 0,
+    "stock_empty_rowgroups": 1,
+    "stock_empty_dictionary": true,
+    "stock_empty_exact": false
+  },
+  {
+    "mode": "numeric",
+    "selected": [
+      2,
+      3
+    ],
+    "rows": 512,
+    "sha": "7233501c78a4183b02313f9237feab7d86b5a42f9c04512bf1170f08f53e8702",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "numeric",
+    "selected": [
+      0,
+      2,
+      5
+    ],
+    "rows": 768,
+    "sha": "0e7d568a541e70bcc0dd14d9681a96779e5876f856e7636757623ed5096858ae",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "numeric",
+    "selected": [
+      3,
+      1
+    ],
+    "rows": 512,
+    "sha": "ec7464fdb59fb92009563804ff02a3ee3834ea8e72d09cb4198ff28c8dfbd3f9",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  },
+  {
+    "mode": "numeric",
+    "selected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "rows": 3376,
+    "sha": "a89cb260c33e6d2dc96c491d8cb201545abacfa0e017898eba7f6e90a4c92d86",
+    "all_dtypes_exact": true,
+    "error": null,
+    "expected_categories": 56,
+    "actual_categories": 56,
+    "embedded_exact": true
+  }
+]

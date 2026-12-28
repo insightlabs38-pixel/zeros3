@@ -1,0 +1,379 @@
+[
+  {
+    "file": "split-v1.1.0.parquet-0.parquet",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rows": 5,
+    "sha": "2919fba84f8388bfd46c0fa0d73e9c60cbc1ea5dc8251d7165ddcfecbb166769",
+    "top_geo": true,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "covering_references_removed": true,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v1.1.0.parquet-1.parquet",
+    "columns": [
+      "name"
+    ],
+    "rows": 5,
+    "sha": "f15f5c5a210e06213fe9d31fb656c81ac2f856ae04d2bd629bdb4d41c62e7e59",
+    "top_geo": false,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v1.1.0.parquet-2.parquet",
+    "columns": [
+      "geometry",
+      "bbox"
+    ],
+    "rows": 5,
+    "sha": "2436b1800729d60c301725f24a297514e47321fa28d0e6bc7f8fd5c8e46e8c88",
+    "top_geo": true,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "covering_references_removed": false,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v1.1.0.parquet-3.parquet",
+    "columns": [
+      "bbox"
+    ],
+    "rows": 5,
+    "sha": "a7885fa23dc3ae26d8f412d80fcb1ebfa060b2622a63b279bf71523d48afbc4d",
+    "top_geo": false,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v2.0.0.parquet-0.parquet",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rows": 5,
+    "sha": "684166c8a0f99ff29f62ab481ff1976848a6ea9afb94bece3a15847ba9d94285",
+    "top_geo": true,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "covering_references_removed": false,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v2.0.0.parquet-1.parquet",
+    "columns": [
+      "name"
+    ],
+    "rows": 5,
+    "sha": "4929842a0aaea5ad053bd496335739627f01712574e944a5460753a0896e9c8b",
+    "top_geo": false,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "split-v2.0.0.parquet-2.parquet",
+    "columns": [
+      "geometry"
+    ],
+    "rows": 5,
+    "sha": "cc016e028902fd0c453ca84bccdf3a629ef79ad11b22ed03d7f1353b4bd2e1d4",
+    "top_geo": true,
+    "embedded_geo": true,
+    "geo_copies_equal": false,
+    "covering_references_removed": false,
+    "embedded_geometry_columns": [
+      "geometry"
+    ]
+  },
+  {
+    "file": "positive.parquet-0.parquet",
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "rows": 3376,
+    "sha": "cca9b330e54235ca0ac80feaab2f05668d80164a0e94ccd951c3f0d4f4dd755a",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude"
+    ],
+    "embedded_index": [
+      {
+        "kind": "range",
+        "name": "station-id",
+        "start": -200,
+        "stop": 9928,
+        "step": 3
+      }
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "state"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "positive.parquet-1.parquet",
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "rows": 3376,
+    "sha": "015a1b83c598008e1357f20d50c5db246b60427163e441a86140c5039800e9e2",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude"
+    ],
+    "embedded_index": [
+      {
+        "kind": "range",
+        "name": "station-id",
+        "start": -200,
+        "stop": 9928,
+        "step": 3
+      }
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "latitude"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "physical-range.parquet-0.parquet",
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "rows": 3376,
+    "sha": "a8e586dbc7e18a72a9598f3bf913d8b26b69371b81eec1d20db792d84828ec7c",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "station-id"
+    ],
+    "embedded_index": [
+      "station-id"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "state"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "physical-range.parquet-1.parquet",
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "rows": 3376,
+    "sha": "f63a3a3bc963646af9ddb4f87b1dd2aa262fa9d9cc4c3384ddc1a8e14859a8a4",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "station-id"
+    ],
+    "embedded_index": [
+      "station-id"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "latitude"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "physical-range.parquet-2.parquet",
+    "columns": [
+      "iata",
+      "station-id"
+    ],
+    "rows": 3376,
+    "sha": "301282fe34e618862862f83f31b840582e3b7ae06a39940f0549404423d22186",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "station-id"
+    ],
+    "embedded_index": [
+      "station-id"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "station-id"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "multi.parquet-0.parquet",
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "rows": 3376,
+    "sha": "ee85c8457982cf5371c90c075f4331034273124845ecc99ccb91bd2692d5b15c",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "region",
+      "station"
+    ],
+    "embedded_index": [
+      "region",
+      "station"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "state"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "multi.parquet-1.parquet",
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "rows": 3376,
+    "sha": "556d26428f96022ce0eee90887235f3a9f515b4636baf5dd5ffbdd6769b61e3a",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "region",
+      "station"
+    ],
+    "embedded_index": [
+      "region",
+      "station"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "latitude"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "multi.parquet-2.parquet",
+    "columns": [
+      "iata",
+      "region"
+    ],
+    "rows": 3376,
+    "sha": "5e37a195c384a7dccaa92874c9c17aeedec4349e052b0f7540d9aeca59047f8b",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "region",
+      "station"
+    ],
+    "embedded_index": [
+      "region",
+      "station"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "region"
+    ],
+    "pandas_index_type": "RangeIndex"
+  },
+  {
+    "file": "multi.parquet-3.parquet",
+    "columns": [
+      "iata",
+      "region",
+      "station"
+    ],
+    "rows": 3376,
+    "sha": "30067d07f330efb05a3e2164caa1152799638e3e53bd8f8696775f68b79d2d67",
+    "top_pandas": false,
+    "embedded_pandas": true,
+    "pandas_copies_equal": false,
+    "embedded_fields": [
+      "iata",
+      "state",
+      "latitude",
+      "longitude",
+      "region",
+      "station"
+    ],
+    "embedded_index": [
+      "region",
+      "station"
+    ],
+    "pandas_rows": 3376,
+    "pandas_columns": [
+      "iata",
+      "region",
+      "station"
+    ],
+    "pandas_index_type": "RangeIndex"
+  }
+]

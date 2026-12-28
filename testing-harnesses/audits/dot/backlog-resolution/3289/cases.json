@@ -1,0 +1,586 @@
+[
+  {
+    "id": "column-0",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-1",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "name"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-2",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "geometry",
+      "bbox"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-3",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "bbox"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-4",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-5",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": [
+      "name"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-6",
+    "family": "column",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": [
+      "geometry"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-7",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "positive.parquet",
+    "sha": "09d7d9e32b392cccf7946821d5ca8b11825ad17ad41eaab3239df88cba045ff7",
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-8",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "positive.parquet",
+    "sha": "09d7d9e32b392cccf7946821d5ca8b11825ad17ad41eaab3239df88cba045ff7",
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-9",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "physical-range.parquet",
+    "sha": "867c427bed28221c0fac5cdbd9253a7c5617c54a3ccdc572912c46c682eb9d55",
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-10",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "physical-range.parquet",
+    "sha": "867c427bed28221c0fac5cdbd9253a7c5617c54a3ccdc572912c46c682eb9d55",
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-11",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "physical-range.parquet",
+    "sha": "867c427bed28221c0fac5cdbd9253a7c5617c54a3ccdc572912c46c682eb9d55",
+    "columns": [
+      "iata",
+      "station-id"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-12",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "multi.parquet",
+    "sha": "dc6b9a8fed11b65511e299a6a763da2acabb36395caf62eea7dfd9b2cfca4a96",
+    "columns": [
+      "iata",
+      "state"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-13",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "multi.parquet",
+    "sha": "dc6b9a8fed11b65511e299a6a763da2acabb36395caf62eea7dfd9b2cfca4a96",
+    "columns": [
+      "iata",
+      "latitude"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-14",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "multi.parquet",
+    "sha": "dc6b9a8fed11b65511e299a6a763da2acabb36395caf62eea7dfd9b2cfca4a96",
+    "columns": [
+      "iata",
+      "region"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "column-15",
+    "family": "column",
+    "dir": "zs-pq-pandas3266",
+    "file": "multi.parquet",
+    "sha": "dc6b9a8fed11b65511e299a6a763da2acabb36395caf62eea7dfd9b2cfca4a96",
+    "columns": [
+      "iata",
+      "region",
+      "station"
+    ],
+    "rename": {},
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-16",
+    "family": "rename",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": null,
+    "rename": {
+      "name": "country",
+      "geometry": "geom",
+      "bbox": "extent"
+    },
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-17",
+    "family": "rename",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": null,
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-18",
+    "family": "rename",
+    "dir": "zs-pq-pandas3266",
+    "file": "positive.parquet",
+    "sha": "09d7d9e32b392cccf7946821d5ca8b11825ad17ad41eaab3239df88cba045ff7",
+    "columns": null,
+    "rename": {
+      "iata": "airport_code",
+      "state": "region_code"
+    },
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-19",
+    "family": "rename",
+    "dir": "zs-pq-pandas3266",
+    "file": "physical-range.parquet",
+    "sha": "867c427bed28221c0fac5cdbd9253a7c5617c54a3ccdc572912c46c682eb9d55",
+    "columns": null,
+    "rename": {
+      "iata": "airport_code",
+      "station-id": "ordinal"
+    },
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "rename-20",
+    "family": "rename",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "collision.parquet",
+    "sha": "aa7becd69c310b5dc6600841bbebf7917504fa4203286653dc5094ad2c6ef9e7",
+    "columns": null,
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": null,
+    "all": true,
+    "materialized": false
+  },
+  {
+    "id": "combined-21",
+    "family": "combined",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "collision.parquet",
+    "sha": "aa7becd69c310b5dc6600841bbebf7917504fa4203286653dc5094ad2c6ef9e7",
+    "columns": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": [
+      2,
+      3
+    ],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-22",
+    "family": "combined",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "collision.parquet",
+    "sha": "aa7becd69c310b5dc6600841bbebf7917504fa4203286653dc5094ad2c6ef9e7",
+    "columns": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": [
+      0,
+      2,
+      5
+    ],
+    "all": false,
+    "materialized": true
+  },
+  {
+    "id": "combined-23",
+    "family": "combined",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "collision.parquet",
+    "sha": "aa7becd69c310b5dc6600841bbebf7917504fa4203286653dc5094ad2c6ef9e7",
+    "columns": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": [
+      3,
+      1
+    ],
+    "all": false,
+    "materialized": true
+  },
+  {
+    "id": "combined-24",
+    "family": "combined",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "numeric.parquet",
+    "sha": "fa4578919e1da066df3a0906d407301c71f75c5392e1f1016e7650eb47ede0e6",
+    "columns": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": [
+      2,
+      3
+    ],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-25",
+    "family": "combined",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "numeric.parquet",
+    "sha": "fa4578919e1da066df3a0906d407301c71f75c5392e1f1016e7650eb47ede0e6",
+    "columns": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": [
+      0,
+      2,
+      5
+    ],
+    "all": false,
+    "materialized": true
+  },
+  {
+    "id": "combined-26",
+    "family": "combined",
+    "dir": "zs-pq-pandas-rich3274",
+    "file": "numeric.parquet",
+    "sha": "fa4578919e1da066df3a0906d407301c71f75c5392e1f1016e7650eb47ede0e6",
+    "columns": [
+      "station-id",
+      "iata",
+      "region",
+      "coords",
+      "detail"
+    ],
+    "rename": {
+      "station-id": "station_number",
+      "region": "region_code",
+      "detail": "details"
+    },
+    "groups": [
+      3,
+      1
+    ],
+    "all": false,
+    "materialized": true
+  },
+  {
+    "id": "combined-27",
+    "family": "combined",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": [
+      0
+    ],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-28",
+    "family": "combined",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": [
+      1,
+      2
+    ],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-29",
+    "family": "combined",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v1.1.0.parquet",
+    "sha": "1a3d74f0eb01eaa4a9ebcf14c36895d28eba58d5b97abb79283f806f60287218",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": [],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-30",
+    "family": "combined",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": [
+      0
+    ],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-31",
+    "family": "combined",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": [
+      1,
+      2
+    ],
+    "all": false,
+    "materialized": false
+  },
+  {
+    "id": "combined-32",
+    "family": "combined",
+    "dir": "zs-geo-metadata3261",
+    "file": "split-v2.0.0.parquet",
+    "sha": "1d6f0d994a1a9ef90582789f3ba993f02e3dd3220ed7a3ed6fed9887dd90c964",
+    "columns": [
+      "name",
+      "geometry"
+    ],
+    "rename": {
+      "name": "country",
+      "geometry": "geom"
+    },
+    "groups": [],
+    "all": false,
+    "materialized": false
+  }
+]

@@ -1,0 +1,97 @@
+// pqProjectedGeoColumns keeps only retained geometry declarations, updates
+// primary/covering references, and removes an optional covering when any
+// required column no longer exists. A sole remaining geometry is unambiguous.
+func pqProjectedGeoColumns(v []byte,keep map[string]string)([]byte,bool,error){
+ var geo,cols map[string]json.RawMessage;var primary,version string
+ if json.Unmarshal(v,&geo)!=nil||json.Unmarshal(geo["columns"],&cols)!=nil||json.Unmarshal(geo["primary_column"],&primary)!=nil||json.Unmarshal(geo["version"],&version)!=nil||cols[primary]==nil{return nil,false,pqRefuse("invalid GeoParquet projection metadata")}
+ out:=map[string]json.RawMessage{}
+ for name,raw:=range cols{
+  to,ok:=keep[name];if !ok{continue}
+  var c map[string]json.RawMessage;if json.Unmarshal(raw,&c)!=nil{return nil,false,pqRefuse("invalid GeoParquet column metadata")}
+  if cov,ok:=c["covering"];ok{
+   var cover map[string]json.RawMessage;var bbox map[string][]string
+   good:=json.Unmarshal(cov,&cover)==nil&&json.Unmarshal(cover["bbox"],&bbox)==nil&&len(bbox)>0
+   if good{for key,path:=range bbox{if len(path)==0{good=false;break};root,ok:=keep[path[0]];if !ok{good=false;break};path[0]=root;bbox[key]=path}}
+   if !good{delete(c,"covering")}else{b,e:=json.Marshal(bbox);if e!=nil{return nil,false,e};b,e=json.Marshal(map[string]json.RawMessage{"bbox":b});if e!=nil{return nil,false,e};c["covering"]=b}
+  }
+  b,e:=json.Marshal(c);if e!=nil{return nil,false,e};out[to]=b
+ }
+ if to,ok:=keep[primary];ok{primary=to}else if len(out)==1{for k:=range out{primary=k}}else{return nil,false,nil}
+ if out[primary]==nil{return nil,false,nil}
+ if version!="1.0.0"&&version!="1.1.0"&&version!="2.0.0"{return nil,false,pqRefuse("unsupported projected GeoParquet metadata version %q",version)}
+ b,e:=json.Marshal(out);if e!=nil{return nil,false,e};geo["columns"]=b;geo["primary_column"],_=json.Marshal(primary);b,e=json.Marshal(geo);return b,e==nil,e
+}
+func pqProjectedPandasColumns(v []byte,keep map[string]string)([]byte,bool,error){
+ var obj map[string]json.RawMessage;var indexes,columns []json.RawMessage
+ if json.Unmarshal(v,&obj)!=nil||json.Unmarshal(obj["index_columns"],&indexes)!=nil||indexes==nil||json.Unmarshal(obj["columns"],&columns)!=nil||columns==nil{return nil,false,pqRefuse("invalid pandas projection metadata")}
+ if len(keep)==0{return nil,false,nil}
+ physical:=map[string]bool{};all:=true
+ for i,x:=range indexes{
+  var name string
+  if json.Unmarshal(x,&name)==nil{
+   physical[name]=true;to,ok:=keep[name];if !ok{all=false}else{indexes[i],_=json.Marshal(to)}
+  }else{var d map[string]json.RawMessage;var kind string;if len(indexes)!=1||json.Unmarshal(x,&d)!=nil||json.Unmarshal(d["kind"],&kind)!=nil||kind!="range"{return nil,false,pqRefuse("unrecognized pandas projection index")}}
+ }
+ if !all{indexes=[]json.RawMessage{}}
+ out:=make([]json.RawMessage,0,len(columns));seen:=map[string]bool{}
+ for _,raw:=range columns{
+  var c map[string]json.RawMessage;var name string
+  if json.Unmarshal(raw,&c)!=nil||json.Unmarshal(c["field_name"],&name)!=nil{return nil,false,pqRefuse("invalid pandas column descriptor")}
+  to,ok:=keep[name];if !ok{continue};if seen[to]{return nil,false,pqRefuse("duplicate pandas column descriptor")};seen[to]=true
+  c["field_name"],_=json.Marshal(to);var display string
+  if !(all&&physical[name])&&json.Unmarshal(c["name"],&display)==nil&&display==name{c["name"],_=json.Marshal(to)}
+  b,e:=json.Marshal(c);if e!=nil{return nil,false,e};out=append(out,b)
+ }
+ // A retained physical field not described by pandas may be ordinary
+ // external data; do not invent a dtype descriptor for it.
+ obj["columns"],_=json.Marshal(out);obj["index_columns"],_=json.Marshal(indexes)
+ b,e:=json.Marshal(obj);return b,e==nil,e
+}
+// pqProjectColumnMetadata reconciles both file metadata and the embedded
+// Arrow copy after original fields were selected or renamed. Only known
+// GeoParquet/pandas metadata is interpreted; unrelated KVs stay opaque.
+func pqProjectColumnMetadata(meta *tcFields,groups []*tcFields,have map[string]pqTop,schema []*tcFields,names []string,kept []int,rename map[string]string,materialized string,rowSubset bool)error{
+ kvs,ok:=meta.list(5);if !ok{if meta.index(5)>=0{return errPQDamaged};return nil}
+ shown:=map[string]string{};geoHave:=map[string]pqTop{};seen:=map[string]bool{};leaf:=0;fieldKeep:=slices.Clone(kept);var expectedFields []string
+ for _,i:=range kept{
+  if i<0||i>=len(names){return errPQDamaged};name:=names[i];to:=rename[name];if to==""{to=name};if seen[to]{return pqRefuse("duplicate projected column %q",to)};seen[to]=true;shown[name]=to;expectedFields=append(expectedFields,to)
+  top,ok:=have[name];if !ok{return errPQDamaged};top.leaf=leaf;leaf+=top.leaves;geoHave[to]=top
+ }
+ fields:=len(names);if materialized!=""{if seen[materialized]{return pqRefuse("projected pandas index name collision")};shown[materialized]=materialized;expectedFields=append(expectedFields,materialized);fieldKeep=append(fieldKeep,fields);fields++}
+ type change struct{kv *tcFields;key string;old,next []byte;keep bool}
+ var changes []change;var arrow *tcFields;var arrowRaw []byte;known:=map[string]bool{}
+ for _,kv:=range kvs{
+  k,_:=tcGet[[]byte](kv,1);key:=string(k);v,has:=tcGet[[]byte](kv,2)
+  switch key{
+  case "ARROW:schema":
+   if arrow!=nil||!has{return pqRefuse("invalid duplicate Arrow schema metadata")};arrow,arrowRaw=kv,v
+  case "geo","pandas":
+   if known[key]||!has{return pqRefuse("invalid duplicate %s metadata",key)};known[key]=true
+   var next []byte;var keep bool;var e error
+   if key=="geo"{
+    next,keep,e=pqProjectedGeoColumns(v,shown);if e==nil&&keep&&rowSubset{next,e=pqGeoRowSubset(next,groups,geoHave,schema)}
+   }else{next,keep,e=pqProjectedPandasColumns(v,shown)}
+   if e!=nil{return e};changes=append(changes,change{kv,key,v,next,keep})
+  }
+ }
+ drop:=map[*tcFields]bool{}
+ if arrow!=nil{
+  v,e:=pqArrowProjectRename(arrowRaw,fieldKeep,fields,len(names),rename,expectedFields)
+  if e!=nil{
+   if len(changes)>0{return e}
+   // Retain the prior compatibility fallback for an opaque Arrow schema
+   // without known file-level metadata.
+   drop[arrow]=true
+  }else{
+   for _,c:=range changes{
+    if c.keep{v,e=pqArrowReplaceSchemaMetadata(v,c.old,c.next,c.key)}else{v,e=pqArrowDropSchemaMetadata(v,c.old,c.key)}
+    if e!=nil{return e}
+   }
+   arrow.set(2,tcBinary,v)
+  }
+ }
+ for _,c:=range changes{if c.keep{c.kv.set(2,tcBinary,c.next)}else{drop[c.kv]=true}}
+ keptKVs:=make([]*tcFields,0,len(kvs));for _,k:=range kvs{if !drop[k]{keptKVs=append(keptKVs,k)}}
+ meta.drop(5);if len(keptKVs)>0{meta.set(5,tcListType,tcListOf(keptKVs))}
+ return nil
+}
