@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95650,13 +95650,22 @@
+ 		return nil, fmt.Errorf("repair: peer manifest fetch failed: %w", err)
+ 	}
+ 	defer resp.Body.Close()
++	if resp.StatusCode != http.StatusOK {
++		// Only this prefix can reach the error report. Do not allocate a
++		// manifest-sized buffer for an unsuccessful response.
++		body, err := io.ReadAll(io.LimitReader(resp.Body, 512))
++		if err != nil {
++			return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
++		}
++		return nil, fmt.Errorf("repair: peer manifest fetch failed: status %d: %s", resp.StatusCode, body)
++	}
++	if resp.ContentLength > maxManifestBin {
++		return nil, fmt.Errorf("repair: peer response for manifest %s exceeds the maximum manifest size -- rejected before publication", uuid)
++	}
+ 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
+ 	if err != nil {
+ 		return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
+ 	}
+-	if resp.StatusCode != http.StatusOK {
+-		return nil, fmt.Errorf("repair: peer manifest fetch failed: status %d: %s", resp.StatusCode, body[:min(len(body), 512)])
+-	}
+ 	if len(body) > maxManifestBin {
+ 		return nil, fmt.Errorf("repair: peer response for manifest %s exceeds the maximum manifest size -- rejected before publication", uuid)
+ 	}
+@@ -159262,7 +159271,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "33be4b9a98c2480f8c9169fdf1dd3df4960a03433b61726e805e14616413fdc1"
+ 
+ // END rgProducerSource
+ 
