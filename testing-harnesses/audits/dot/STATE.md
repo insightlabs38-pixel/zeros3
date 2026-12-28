@@ -5808,3 +5808,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:55 UTC: cb805ad5 verified22 paths count614. 2809 actual native read-through reference0 full exact 20,075→186 calls/-80% wall vs tree one panel, random worse, compact descriptor86KB vs materialized7.14MB allocated. 2810 actual external replacement/append stable ordinal page reuse0. 2811 native root-backed durable immutable view reference running. No cumulative. Last genuine user update09:42.
 
 2026-12-28 09:57 UTC: 6275e7b0 verified21 paths count614; owner unchanged DF235 verified09:57. 2811 pre-GC actual root overhead94,208B; maintenance owner setup refusal preserved, corrected private exclusive owner reference active. User/activity genuine update09:57. Reclaimed613.35MB compiler cache09:56. No cumulative.
+
+2026-12-28 10:05 UTC: ee4d98ce verified11 paths count614. Corrected 2811 exact actual native durable root after private ordinary retirement+GC+reopen all0; 94,208B allocated increment, full exact20,075→186 calls. 2812 independent native local view API candidate prepared, actual HDF5 and edge/race/deep qualification active. No cumulative.

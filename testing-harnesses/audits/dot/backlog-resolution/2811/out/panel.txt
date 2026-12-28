@@ -1,0 +1,8 @@
+=== RUN   TestBacklogDurableVirtualTree2811
+    regression_test.go:92: actual native existing tree-backed view root files5, source data already stored, unique reachable delta=90119 file allocated delta=94208 build=37.828786ms commitment=eea8d5146cdd05bee948e9a4fcb175dd412122454fcb52e4ad7f2b8a52ea9d93
+    regression_test.go:235: actual native root-backed source view after ordinary history retirement and GC panel=random1024 coalesce=false calls=1024 input=311797 wall=18.787611ms alloc=8736368
+    regression_test.go:235: actual native root-backed source view after ordinary history retirement and GC panel=random1024 coalesce=true calls=1007 input=309663 wall=16.315068ms alloc=8173648
+    regression_test.go:235: actual native root-backed source view after ordinary history retirement and GC panel=full coalesce=false calls=20075 input=6147315 wall=52.395349ms alloc=37245672
+    regression_test.go:235: actual native root-backed source view after ordinary history retirement and GC panel=full coalesce=true calls=186 input=6147315 wall=19.254181ms alloc=14036232
+--- PASS: TestBacklogDurableVirtualTree2811 (0.35s)
+PASS
