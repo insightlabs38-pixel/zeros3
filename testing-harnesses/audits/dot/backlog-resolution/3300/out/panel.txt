@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeRecoveryNamespaceCut3300
+    regression_test.go:103: actual Go source files=512 inventory digest=1b9756b1e7dc847a76e0e587c9d8977f79eb9ca872324768570d30edc65902db
+    regression_test.go:144: actual namespace old wall=820.67µs total_alloc=842296
+    regression_test.go:144: actual namespace new wall=586.676µs total_alloc=196496
+    regression_test.go:144: actual namespace new wall=627.758µs total_alloc=197792
+    regression_test.go:144: actual namespace old wall=720.558µs total_alloc=841000
+--- PASS: TestBacklogNativeRecoveryNamespaceCut3300 (1.07s)
+PASS
