@@ -1,0 +1,157 @@
+{
+  "file": "dimensions.parquet",
+  "wire": 2500,
+  "wire_sha": "c2604bdf3d0424bc8978f40f906437f6332aabd48999f573b6b6353c98a6e836",
+  "schema": [
+    "required group field_id=-1 schema {",
+    "  optional binary field_id=-1 geometry (Geometry(crs=EPSG:32618));",
+    "}"
+  ],
+  "groups": [
+    {
+      "group": 0,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          1001
+        ],
+        "xmin": -15.0,
+        "xmax": 16.0,
+        "ymin": 0.0,
+        "ymax": 3.875,
+        "zmin": -10.0,
+        "zmax": 52.0,
+        "mmin": null,
+        "mmax": null
+      },
+      "geometry_wire": 242
+    },
+    {
+      "group": 1,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          2001
+        ],
+        "xmin": -15.0,
+        "xmax": 16.0,
+        "ymin": 0.0,
+        "ymax": 3.875,
+        "zmin": null,
+        "zmax": null,
+        "mmin": 100.0,
+        "mmax": 193.0
+      },
+      "geometry_wire": 262
+    },
+    {
+      "group": 2,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          3001
+        ],
+        "xmin": -15.0,
+        "xmax": 16.0,
+        "ymin": 0.0,
+        "ymax": 3.875,
+        "zmin": -10.0,
+        "zmax": 52.0,
+        "mmin": 100.0,
+        "mmax": 193.0
+      },
+      "geometry_wire": 327
+    },
+    {
+      "group": 3,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          1,
+          1001,
+          2001,
+          3001
+        ],
+        "xmin": -15.0,
+        "xmax": 16.0,
+        "ymin": 0.0,
+        "ymax": 3.875,
+        "zmin": -8.0,
+        "zmax": 52.0,
+        "mmin": 106.0,
+        "mmax": 193.0
+      },
+      "geometry_wire": 291
+    },
+    {
+      "group": 4,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          2
+        ],
+        "xmin": null,
+        "xmax": null,
+        "ymin": null,
+        "ymax": null,
+        "zmin": null,
+        "zmax": null,
+        "mmin": null,
+        "mmax": null
+      },
+      "geometry_wire": 54
+    },
+    {
+      "group": 5,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": null,
+        "xmin": null,
+        "xmax": null,
+        "ymin": null,
+        "ymax": null,
+        "zmin": null,
+        "zmax": null,
+        "mmin": null,
+        "mmax": null
+      },
+      "geometry_wire": 34
+    },
+    {
+      "group": 6,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          1001
+        ],
+        "xmin": null,
+        "xmax": null,
+        "ymin": null,
+        "ymax": null,
+        "zmin": null,
+        "zmax": null,
+        "mmin": null,
+        "mmax": null
+      },
+      "geometry_wire": 76
+    },
+    {
+      "group": 7,
+      "rows": 32,
+      "geo": {
+        "geospatial_types": [
+          1001
+        ],
+        "xmin": -14.0,
+        "xmax": 16.0,
+        "ymin": 0.125,
+        "ymax": 3.875,
+        "zmin": -8.0,
+        "zmax": 52.0,
+        "mmin": null,
+        "mmax": null
+      },
+      "geometry_wire": 199
+    }
+  ]
+}

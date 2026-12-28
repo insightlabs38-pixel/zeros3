@@ -1,0 +1,52 @@
+
+// ParquetGeoColumnInfo describes the explicit native GEOMETRY or GEOGRAPHY
+// annotation; a missing CRS/algorithm remains distinguishable from a field.
+type ParquetGeoColumnInfo struct {
+ Column int
+ Path []string
+ Kind string
+ CRS string
+ HasCRS,HasAlgorithm bool
+ Algorithm int32
+}
+// ParquetGeoRowGroupInfo contains producer-declared geospatial statistics and
+// exact original column-chunk span. It is not a proof of geometry contents.
+// BoundsMask has one bit per xmin,xmax,ymin,ymax,zmin,zmax,mmin,mmax.
+type ParquetGeoRowGroupInfo struct {
+ Group,Column int
+ Start,Bytes,Rows int64
+ BoundsMask uint16
+ Bounds [8]float64
+ Types []int32
+}
+type ParquetGeoMetadataInfo struct {
+ Tree,Path string
+ Generation uint64
+ Root,FooterSHA [32]byte
+ FileBytes,FooterBytes,Rows int64
+ Columns []ParquetGeoColumnInfo
+ RowGroups []ParquetGeoRowGroupInfo
+}
+type ParquetGeoMetadataLimits struct {
+ MaxFooter int64
+ MaxRowGroups,MaxColumns,MaxChunks,MaxGeoColumns,MaxGeoStats,MaxGeoTypes,MaxCRSBytes int
+}
+// FileTreeReadParquetGeoMetadata explicitly inspects native Parquet geospatial
+// annotations/statistics in one pinned FileTree source. No data page is read;
+// callers must independently establish statistics validity before using them
+// as an authenticated pruning promise. Legacy GeoParquet JSON is not silently
+// promoted into a native logical type.
+func(s *Store) FileTreeReadParquetGeoMetadata(ctx context.Context,tree string,generation uint64,path string,l ParquetGeoMetadataLimits)(ParquetGeoMetadataInfo,error){
+ var out ParquetGeoMetadataInfo
+ if l.MaxFooter<=0||l.MaxRowGroups<=0||l.MaxColumns<=0||l.MaxChunks<=0||l.MaxGeoColumns<0||l.MaxGeoStats<0||l.MaxGeoTypes<0||l.MaxCRSBytes<0{return out,fmt.Errorf("invalid Parquet geo metadata budget")}
+ if e:=ctx.Err();e!=nil{return out,e};r,e:=s.FileTreeOpenReader(tree,generation);if e!=nil{return out,e};defer r.Close();f,e:=r.Open(path);if e!=nil{return out,e}
+ // Existing parser validates original footer extent, chunk positions and
+ // physical schema; the geo walk below is explicit and separate from default.
+ p,e:=repPQOpen(f,f.Info.Size,repPQLimits{MaxFooter:l.MaxFooter,MaxRowGroups:l.MaxRowGroups,MaxColumns:l.MaxColumns,MaxChunks:l.MaxChunks});if e!=nil{return out,e}
+ geo,e:=pqGeoInspectNative(p,l.MaxGeoColumns,l.MaxGeoStats,l.MaxGeoTypes,l.MaxCRSBytes);if e!=nil{return out,e}
+ if e:=ctx.Err();e!=nil{return out,e}
+ out=ParquetGeoMetadataInfo{Tree:r.root.Tree,Path:path,Generation:r.root.Gen,Root:r.root.Commitment(),FooterSHA:sha256.Sum256(p.Raw),FileBytes:p.Size,FooterBytes:int64(p.FooterLen),Rows:p.NumRows}
+ for i,c:=range p.Columns{d,ok:=geo.Columns[i];if !ok{continue};kind:="GEOMETRY";if d.Kind==18{kind="GEOGRAPHY"};out.Columns=append(out.Columns,ParquetGeoColumnInfo{Column:i,Path:slices.Clone(c.Path),Kind:kind,CRS:d.CRS,HasCRS:d.HasCRS,HasAlgorithm:d.HasAlgorithm,Algorithm:d.Algorithm})}
+ for _,x:=range geo.Rows{rg:=p.RowGroups[x.Group];c:=rg.Chunks[x.Column];out.RowGroups=append(out.RowGroups,ParquetGeoRowGroupInfo{Group:x.Group,Column:x.Column,Start:c.Start,Bytes:c.TotalComp,Rows:rg.NumRows,BoundsMask:x.Stat.Mask,Bounds:x.Stat.Bounds,Types:slices.Clone(x.Stat.Types)})}
+ return out,nil
+}

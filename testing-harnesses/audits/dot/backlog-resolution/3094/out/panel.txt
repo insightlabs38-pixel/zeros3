@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeTIFFPrefixCuts3087
+    regression_test.go:149: actual TIFF matched layouts arm=0 pack=5799936 whole=5828608 unique=5784422 chunks=91
+    regression_test.go:149: actual TIFF matched layouts arm=1 pack=5206016 whole=5275648 unique=5207312 chunks=150
+    regression_test.go:215: actual layout multipart-cog.tif bytes=15763277 stock/native=248/293
+    regression_test.go:215: actual layout cog-big-zstd.tif bytes=985679 stock/native=16/28
+    regression_test.go:215: actual layout cog-deflate.tif bytes=3279843 stock/native=54/98
+    regression_test.go:215: actual layout cog-lzw.tif bytes=3571064 stock/native=55/68
+    regression_test.go:215: actual layout sparse-deflate.tif bytes=2510643 stock/native=41/74
+    regression_test.go:215: actual layout tiled-deflate.tif bytes=2510964 stock/native=41/74
+    regression_test.go:215: actual layout big-endian-planar.tif bytes=2091309 stock/native=27/27
+    regression_test.go:215: actual layout strip-planar.tif bytes=1255426 stock/native=20/20
+    regression_test.go:287: actual large COG stock/native chunks=248/293, multipart reopened exact
+--- PASS: TestBacklogNativeTIFFPrefixCuts3087 (2.43s)
+PASS
