@@ -1,0 +1,41 @@
+=== RUN   TestBacklogFeatureBinaryTransition2804
+    regression_test.go:150: actual standalone DF235 binary_sha=83ced60af2121ae94a04873a7971c00cb104c358b6d76aed4f364da4ecaea318 size=62949773
+    regression_test.go:150: actual standalone DF2803 binary_sha=b57d02fe37a16fe44baa4ea06bf7d6a8fccf251a4b74f47d5640a37ff4e64a18 size=62952579
+=== RUN   TestBacklogFeatureBinaryTransition2804/1_producer
+    regression_test.go:225: native framing cache census step=0 legacy=30 fixed=0
+    regression_test.go:226: budgetMiB=1 identity=producer step=0 actualDF=235 nodes=30 options=153 planned=311664 feature=0/30 shortlist=0/24 estimate=0/154 option=0/107 read=0/339 writes=245 skipped=0 evicted=0 charged=909312 entries=245 fileCount=44 candidateSec=0.689908621 wall=743.105245ms
+    regression_test.go:225: native framing cache census step=1 legacy=30 fixed=0
+    regression_test.go:226: budgetMiB=1 identity=producer step=1 actualDF=235 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=909312 entries=245 fileCount=44 candidateSec=0.267014466 wall=292.443699ms
+    regression_test.go:225: native framing cache census step=2 legacy=15 fixed=11
+    regression_test.go:226: budgetMiB=1 identity=producer step=2 actualDF=2803 nodes=30 options=153 planned=311664 feature=0/30 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=11 skipped=19 evicted=15 charged=806912 entries=241 fileCount=40 candidateSec=0.374219008 wall=411.10301ms
+    regression_test.go:225: native framing cache census step=3 legacy=15 fixed=30
+    regression_test.go:226: budgetMiB=1 identity=producer step=3 actualDF=2803 nodes=30 options=153 planned=311664 feature=11/19 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=19 skipped=0 evicted=0 charged=1040384 entries=260 fileCount=59 candidateSec=0.852719171 wall=902.392137ms
+    regression_test.go:225: native framing cache census step=4 legacy=15 fixed=11
+    regression_test.go:226: budgetMiB=1 identity=producer step=4 actualDF=235 nodes=30 options=153 planned=311664 feature=15/15 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=15 evicted=19 charged=806912 entries=241 fileCount=40 candidateSec=0.398965315 wall=450.431462ms
+    regression_test.go:225: native framing cache census step=5 legacy=30 fixed=11
+    regression_test.go:226: budgetMiB=1 identity=producer step=5 actualDF=235 nodes=30 options=153 planned=311664 feature=15/15 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=15 skipped=0 evicted=0 charged=1044480 entries=256 fileCount=55 candidateSec=0.346952611 wall=395.608261ms
+    regression_test.go:225: native framing cache census step=6 legacy=15 fixed=11
+    regression_test.go:226: budgetMiB=1 identity=producer step=6 actualDF=2803 nodes=30 options=153 planned=311664 feature=11/19 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=19 evicted=15 charged=806912 entries=241 fileCount=40 candidateSec=0.255625843 wall=273.976275ms
+    regression_test.go:225: native framing cache census step=7 legacy=15 fixed=30
+    regression_test.go:226: budgetMiB=1 identity=producer step=7 actualDF=2803 nodes=30 options=153 planned=311664 feature=11/19 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=19 skipped=0 evicted=0 charged=1040384 entries=260 fileCount=59 candidateSec=0.349851389 wall=367.617934ms
+=== RUN   TestBacklogFeatureBinaryTransition2804/4_producer
+    regression_test.go:225: native framing cache census step=0 legacy=30 fixed=0
+    regression_test.go:226: budgetMiB=4 identity=producer step=0 actualDF=235 nodes=30 options=153 planned=311664 feature=0/30 shortlist=0/24 estimate=0/154 option=0/107 read=0/339 writes=245 skipped=0 evicted=0 charged=909312 entries=245 fileCount=44 candidateSec=0.621270801 wall=713.636733ms
+    regression_test.go:225: native framing cache census step=1 legacy=30 fixed=0
+    regression_test.go:226: budgetMiB=4 identity=producer step=1 actualDF=235 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=909312 entries=245 fileCount=44 candidateSec=0.31665778 wall=336.036097ms
+    regression_test.go:225: native framing cache census step=2 legacy=30 fixed=30
+    regression_test.go:226: budgetMiB=4 identity=producer step=2 actualDF=2803 nodes=30 options=153 planned=311664 feature=0/30 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=30 skipped=0 evicted=0 charged=1277952 entries=275 fileCount=74 candidateSec=0.337675063 wall=361.987621ms
+    regression_test.go:225: native framing cache census step=3 legacy=30 fixed=30
+    regression_test.go:226: budgetMiB=4 identity=producer step=3 actualDF=2803 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=1277952 entries=275 fileCount=74 candidateSec=0.255811355 wall=287.229259ms
+    regression_test.go:225: native framing cache census step=4 legacy=30 fixed=30
+    regression_test.go:226: budgetMiB=4 identity=producer step=4 actualDF=235 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=1277952 entries=275 fileCount=74 candidateSec=0.254115297 wall=278.91173ms
+    regression_test.go:225: native framing cache census step=5 legacy=30 fixed=30
+    regression_test.go:226: budgetMiB=4 identity=producer step=5 actualDF=235 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=1277952 entries=275 fileCount=74 candidateSec=0.521042354 wall=781.487591ms
+    regression_test.go:225: native framing cache census step=6 legacy=30 fixed=30
+    regression_test.go:226: budgetMiB=4 identity=producer step=6 actualDF=2803 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=1277952 entries=275 fileCount=74 candidateSec=0.274064642 wall=299.197619ms
+    regression_test.go:225: native framing cache census step=7 legacy=30 fixed=30
+    regression_test.go:226: budgetMiB=4 identity=producer step=7 actualDF=2803 nodes=30 options=153 planned=311664 feature=30/0 shortlist=24/0 estimate=0/0 option=107/0 read=339/0 writes=0 skipped=0 evicted=0 charged=1277952 entries=275 fileCount=74 candidateSec=0.235827099 wall=256.769633ms
+--- PASS: TestBacklogFeatureBinaryTransition2804 (147.28s)
+    --- PASS: TestBacklogFeatureBinaryTransition2804/1_producer (4.15s)
+    --- PASS: TestBacklogFeatureBinaryTransition2804/4_producer (4.00s)
+PASS
