@@ -1,0 +1,161 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7ae2b1b6ff973590d105b7e1de47a7a57defc93af31fe47a45bbb1d2eed36b48"
++const rgProducerSource = "cea7d83521509a2a28bd837743bda66ac9f59d103fc4b65418f855184963d32d"
+ 
+ // END rgProducerSource
+ 
+@@ -342625,3 +342625,149 @@
+ 	v.closed = true
+ 	return v.reader.Close()
+ }
++
++// TIFFPhysicalRangePlan describes only selected physical block bytes in the
++// pinned TIFF source. Omitted slots carry Request=-1 and no inferred pixels.
++type TIFFPhysicalRange struct{ Offset, Bytes int64 }
++type TIFFPhysicalPlannedBlock struct {
++	Directory, Block, Request   int
++	Present                     bool
++	PayloadOffset, PayloadBytes int64
++}
++type TIFFPhysicalRangePlan struct {
++	Tree, Path                     string
++	Generation                     uint64
++	Root                           [32]byte
++	Directory                      int
++	X, Y, Width, Height            uint64
++	IncludesMask, IncludesEnvelope bool
++	Requests                       []TIFFPhysicalRange
++	Blocks                         []TIFFPhysicalPlannedBlock
++	WireBytes, GapBytes            int64
++}
++
++// PlanWindow translates a pixel rectangle in one explicitly chosen tiled image
++// directory into exact physical ranges. It can include a uniquely matching
++// mask and declared COG envelope (which must still be verified when read).
++// maxGap and aggregate maxOverfetch bound merge overhead; maxBlocks, maxWire
++// and maxRanges bound the selected work. No CRS, pixel, or fill interpretation.
++func (v *TIFFPhysicalView) PlanWindow(ifd int, x, y, w, h uint64, includeMask, envelope bool, maxGap, maxOverfetch, maxWire, maxRanges, maxBlocks int64) (TIFFPhysicalRangePlan, error) {
++	v.mu.RLock()
++	defer v.mu.RUnlock()
++	var out TIFFPhysicalRangePlan
++	if v.closed || ifd < 0 || ifd >= len(v.info.Directories) || maxGap < 0 || maxOverfetch < 0 || maxWire < 0 || maxRanges < 0 || maxBlocks < 0 {
++		return out, fmt.Errorf("invalid TIFF window plan")
++	}
++	d := v.info.Directories[ifd]
++	if w == 0 || h == 0 || x >= d.Width || y >= d.Height || w > d.Width-x || h > d.Height-y || d.TileWidth == 0 || d.TileHeight == 0 {
++		return out, fmt.Errorf("TIFF window extent")
++	}
++	directories := []int{ifd}
++	if includeMask {
++		if d.SubfileType&4 != 0 {
++			return out, fmt.Errorf("mask window requires an image directory")
++		}
++		mask := -1
++		for i, m := range v.info.Directories {
++			if m.SubfileType != d.SubfileType|4 || m.Width != d.Width || m.Height != d.Height {
++				continue
++			}
++			if mask >= 0 {
++				return out, fmt.Errorf("ambiguous TIFF mask")
++			}
++			if m.TileWidth != d.TileWidth || m.TileHeight != d.TileHeight || m.Samples != 1 || m.Planar != 1 {
++				return out, fmt.Errorf("unsupported TIFF mask geometry")
++			}
++			mask = i
++		}
++		if mask < 0 {
++			return out, fmt.Errorf("no matching TIFF mask")
++		}
++		directories = append(directories, mask)
++	}
++	if envelope && (!v.info.GDALMetadataComplete || !strings.Contains(v.info.GDALMetadata, "BLOCK_LEADER=SIZE_AS_UINT4\n") || !strings.Contains(v.info.GDALMetadata, "BLOCK_TRAILER=LAST_4_BYTES_REPEATED\n")) {
++		return out, fmt.Errorf("no declared COG block envelope")
++	}
++	out = TIFFPhysicalRangePlan{Tree: v.info.Tree, Generation: v.info.Generation, Root: v.info.Root, Path: v.info.Path, Directory: ifd, X: x, Y: y, Width: w, Height: h, IncludesMask: includeMask, IncludesEnvelope: envelope}
++	type indexedSpan struct {
++		lo, hi int64
++		block  int
++	}
++	var spans []indexedSpan
++	for _, di := range directories {
++		z := v.info.Directories[di]
++		cols, rows := (z.Width-1)/z.TileWidth+1, (z.Height-1)/z.TileHeight+1
++		if cols > ^uint64(0)/rows {
++			return TIFFPhysicalRangePlan{}, errRepLimit
++		}
++		per := cols * rows
++		planes := uint64(1)
++		if z.Planar == 2 {
++			planes = z.Samples
++		}
++		if planes == 0 || per > ^uint64(0)/planes || per*planes != uint64(len(z.Blocks)) {
++			return TIFFPhysicalRangePlan{}, fmt.Errorf("TIFF block directory shape")
++		}
++		xl, xh, yl, yh := x/z.TileWidth, (x+w-1)/z.TileWidth, y/z.TileHeight, (y+h-1)/z.TileHeight
++		nx, ny := xh-xl+1, yh-yl+1
++		if nx > ^uint64(0)/ny || nx*ny > ^uint64(0)/planes || nx*ny*planes > uint64(maxBlocks) {
++			return TIFFPhysicalRangePlan{}, fmt.Errorf("TIFF selected block budget")
++		}
++		maxBlocks -= int64(nx * ny * planes)
++		for band := uint64(0); band < planes; band++ {
++			for ty := yl; ty <= yh; ty++ {
++				for tx := xl; tx <= xh; tx++ {
++					i := band*per + ty*cols + tx
++					b := z.Blocks[i]
++					idx := len(out.Blocks)
++					out.Blocks = append(out.Blocks, TIFFPhysicalPlannedBlock{Directory: di, Block: int(i), Request: -1, Present: b.Present, PayloadOffset: b.Offset, PayloadBytes: b.Bytes})
++					if !b.Present {
++						continue
++					}
++					lo, hi := b.Offset, b.Offset+b.Bytes
++					if envelope {
++						if b.Bytes < 4 || b.Bytes > math.MaxUint32 || lo < 4 || hi > v.info.FileBytes-4 {
++							return TIFFPhysicalRangePlan{}, fmt.Errorf("COG envelope extent")
++						}
++						lo -= 4
++						hi += 4
++					}
++					spans = append(spans, indexedSpan{lo, hi, idx})
++				}
++			}
++		}
++	}
++	sort.Slice(spans, func(i, j int) bool {
++		if spans[i].lo != spans[j].lo {
++			return spans[i].lo < spans[j].lo
++		}
++		return spans[i].hi < spans[j].hi
++	})
++	for _, p := range spans {
++		if len(out.Requests) > 0 {
++			r := &out.Requests[len(out.Requests)-1]
++			end := r.Offset + r.Bytes
++			gap := max(int64(0), p.lo-end)
++			if gap <= maxGap && gap <= maxOverfetch-out.GapBytes {
++				if p.hi > end {
++					ext := p.hi - end
++					if ext > maxWire-out.WireBytes {
++						return TIFFPhysicalRangePlan{}, fmt.Errorf("TIFF plan wire budget")
++					}
++					r.Bytes += ext
++					out.WireBytes += ext
++					out.GapBytes += gap
++				}
++				out.Blocks[p.block].Request = len(out.Requests) - 1
++				continue
++			}
++		}
++		if int64(len(out.Requests)) >= maxRanges || p.hi-p.lo > maxWire-out.WireBytes {
++			return TIFFPhysicalRangePlan{}, fmt.Errorf("TIFF plan range/wire budget")
++		}
++		out.Blocks[p.block].Request = len(out.Requests)
++		out.Requests = append(out.Requests, TIFFPhysicalRange{p.lo, p.hi - p.lo})
++		out.WireBytes += p.hi - p.lo
++	}
++	return out, nil
++}
