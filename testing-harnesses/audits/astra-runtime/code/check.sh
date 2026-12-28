@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ cutover) sel='^(TestAstraCutover|TestAstraLiteralRestart|TestDF125OverlappedReads|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=6;;
+ cutover-retired) sel='^(TestAstraCutover|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ cutover-race) sel='^(TestAstraCutover|TestDF50ConcurrentPurge|TestDF125OverlappedReads)$'; n=3;;
  forward) sel='^(TestAstraForwardLiteral|TestDF125OverlappedReads|TestDF127ServedLongReads|TestAstraScratchLifetime|TestAstraServedOutput|TestAstraOutputCredit|TestAstraLiteralPieces)$'; n=7;;
  forward-retired) sel='^(TestDF42ServedReadsExact|TestAstraForwardLiteral)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  forward-race) sel='^(TestAstraForwardLiteral|TestAstraScratchLifetime|TestDF125OverlappedReads)$'; n=3;;

@@ -31,6 +31,7 @@ case "$1" in
  CB) patch=CB-trailing; name=trailing; stamp=cb; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  CC) patch=CC-tandem; name=tandem; stamp=cc; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
  BY) patch=BY-serial-pages; name=pages; stamp=by; base=1ddf1df29e9c7c99a758d4eeb1e1abff4c94a6be ;;
+ CT) patch=CT-merit; name=repeat; stamp=ct; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  CP) patch=CP-chain; name=repeat; stamp=cp; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  CL) patch=CL-reassess; name=demand; stamp=cl; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
  CK) patch=CK-readycopy; name=pages; stamp=ck; base=d1b6c9643991fe4927231237a5fb3ec9f41933e3 ;;
@@ -46,6 +47,7 @@ case "$1" in
  BR) patch=BR-splice; name=splice; stamp=br; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BS) patch=BS-relay; name=relay; stamp=bs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BS2) patch=BS2-relay; name=relay; stamp=bs2; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ CS) patch=CS-cutover; name=cutover; stamp=cs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CQ) patch=CQ-forward; name=forward; stamp=cq; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CM) patch=CM-restart; name=restart; stamp=cm; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BM) patch=BM-stripeout; name=stripeout; stamp=bm; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
