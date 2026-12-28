@@ -1,0 +1,6 @@
+=== RUN   TestBacklogProtectedPackedOwner2826
+    regression_test.go:139: existing metadata-only plan exact refusal with packed owner: recovery: protected inventory incomplete (use -verify-data for full restore): recovery: protected inventory has 1 unreadable owner records
+    regression_test.go:339: actual sealed packed owner domains=3 root refs=1 map nodes=1 body chunks=1 fetched logical=4493 stored=4493 actual pack helper=124452 index opens=4 original metadata=4916 full restore=8563032 wall=1.353905ms
+    regression_test.go:339: actual sealed packed owner domains=2 root refs=1 map nodes=1 body chunks=1 fetched logical=4493 stored=4493 actual pack helper=187182 index opens=4 original metadata=4916 full restore=8563032 wall=2.019416ms
+--- PASS: TestBacklogProtectedPackedOwner2826 (0.32s)
+PASS
