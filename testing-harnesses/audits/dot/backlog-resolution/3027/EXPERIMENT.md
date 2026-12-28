@@ -1,0 +1,1 @@
+Exact actual five typed DoubleDelta source arrays-as-attributes from3025, all physical metadata and original columns, compressed fixture independently restored by per-file SHA. Source holds actual raw fallback and two-value tails, no new native claim.
