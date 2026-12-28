@@ -1,0 +1,30 @@
+arm=BQ set=retired HOLD=0 NOTRACE=1 AUTH=0
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+join=exe/0/1/1 priorHeld=5516785 priorBusy=0 waitNS=1783701 held=0 busy=0
+tile=exe/0/1/1 policy=BW visits=0 changes=0 freshB=12882183 clearsB=0 fills=5 bytesB=17142188 resizes=4 checkoutB=12882183 slackB=0 front=1 ahead=4 forwardB=262144 spareB=16880044 reuse=1 shortfall=0
+shape=exe/0/1/1 lower=2493 wire=7204402 program=17321504 contained=869220 largeWire=6202001 largeTemp=14274146 literalWire=6202001 literalSpan=14274115 literalFull=12594897 literalSlice=4194304 already=0 literalMiss=25177809 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=163733 pinDemand=12288 emitted=0 literalCopy=16888424 xorCopy=0 plainCopy=21497
+chunkHits=0 misses=301 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=2 gcPauseUS=382
+periods=1 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:2493 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=exe/0/1/1 MBs=155.9 wallMS=109.95 cpuUSop=157353.0 first50=24954 first95=24954 p50=109916 p95=109916 p99=109916 heapBop=53646008 allocOp=25227 rssKiB=136072 packBop=0 preads=0.00 syscr=898 syscw=9 diskR=0 diskW=0 scrub=0
+join=exe/0/1/29 priorHeld=5516785 priorBusy=0 waitNS=3429724 held=0 busy=0
+tile=exe/0/1/29 policy=BW visits=0 changes=0 freshB=335572427 clearsB=38010880 fills=145 bytesB=497123452 resizes=116 checkoutB=373583307 slackB=0 front=29 ahead=116 forwardB=7602176 spareB=489521276 reuse=29 shortfall=0
+shape=exe/0/1/29 lower=2493 wire=7204402 program=17321504 contained=869220 largeWire=6202001 largeTemp=14274146 literalWire=6202001 literalSpan=14274115 literalFull=175746361 literalSlice=4194304 already=306946164 literalMiss=188329273 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=4748257 pinDemand=356352 emitted=0 literalCopy=182818132 xorCopy=0 plainCopy=623413
+chunkHits=2427 misses=310 admits=278 evictions=0 keptB=6673322 budgetB=33554432
+gcRuns=7 gcPauseUS=4271
+periods=9 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:11005371 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:140 SpanMisses:0 SpanKept:168}
+programs={Entries:2490 Bytes:6358616 Budget:16777216 Hits:69720 First:2493 Misses:2493 Admits:2490 Evictions:0 Waits:0}
+case=exe/0/1/29 MBs=575.2 wallMS=864.32 cpuUSop=49754.2 first50=3250 first95=11786 p50=24162 p95=61247 p99=107313 heapBop=15605638 allocOp=8911 rssKiB=179800 packBop=0 preads=0.00 syscr=8678 syscw=290 diskR=0 diskW=0 scrub=0
+join=exe/2023/2/76 priorHeld=0 priorBusy=0 waitNS=175 held=0 busy=0
+tile=exe/2023/2/76 policy=BW visits=10 changes=1 freshB=9448548 clearsB=149024580 fills=201 bytesB=142937088 resizes=185 checkoutB=158473128 slackB=21830393 front=84 ahead=117 forwardB=35229055 spareB=107708033 reuse=16 shortfall=0
+shape=exe/2023/2/76 lower=1 wire=5 program=175 contained=5 largeWire=0 largeTemp=0 literalWire=0 literalSpan=0 literalFull=37091820 literalSlice=15483471 already=87495848 literalMiss=77868457 rejectedCopyB=0 route=0 retained=0 partial=0 fallback=0 residual=0 overlap=0 reordered=0 unsupported=0 pinUsed=1395937 pinDemand=335872 emitted=0 literalCopy=53269852 xorCopy=0 plainCopy=218828
+chunkHits=1068 misses=0 admits=0 evictions=0 keptB=6673322 budgetB=33554432
+gcRuns=1 gcPauseUS=122
+periods=2 throttled=1 throttledUS=5821
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:13198779 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:280 SpanMisses:0 SpanKept:672}
+programs={Entries:2490 Bytes:6358616 Budget:16777216 Hits:94545 First:2494 Misses:2493 Admits:2490 Evictions:0 Waits:0}
+case=exe/2023/2/76 MBs=983.5 wallMS=160.08 cpuUSop=4259.4 first50=2069 first95=5693 p50=3723 p95=9041 p99=13219 heapBop=915566 allocOp=1306 rssKiB=191856 packBop=0 preads=0.00 syscr=3068 syscw=466 diskR=0 diskW=0 scrub=0
+PASS
