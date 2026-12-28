@@ -1,0 +1,11 @@
+=== RUN   TestBacklogVolumeLayerRange2748
+    regression_test.go:128: actual online layer entries=1440 panel=narrow candidate=false queries=1920 extents=1590 wall=25.887114ms
+    regression_test.go:128: actual online layer entries=1440 panel=narrow candidate=true queries=1920 extents=1590 wall=2.963313ms
+    regression_test.go:128: actual online layer entries=1440 panel=narrow candidate=true queries=1920 extents=1590 wall=3.712014ms
+    regression_test.go:128: actual online layer entries=1440 panel=narrow candidate=false queries=1920 extents=1590 wall=25.419939ms
+    regression_test.go:128: actual online layer entries=1440 panel=wide candidate=false queries=30 extents=2616 wall=12.403027ms
+    regression_test.go:128: actual online layer entries=1440 panel=wide candidate=true queries=30 extents=2616 wall=12.326851ms
+    regression_test.go:128: actual online layer entries=1440 panel=wide candidate=true queries=30 extents=2616 wall=11.984574ms
+    regression_test.go:128: actual online layer entries=1440 panel=wide candidate=false queries=30 extents=2616 wall=9.274112ms
+--- PASS: TestBacklogVolumeLayerRange2748 (0.22s)
+PASS
