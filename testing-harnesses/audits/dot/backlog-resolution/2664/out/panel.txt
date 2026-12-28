@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeNegativePair2664
+    regression_test.go:76: actual pass0 changes=6 options=133 encodes=102 reuse=&{FeatureHits:0 FeatureMisses:40 ShortlistHits:0 ShortlistMisses:13 EstimateHits:0 EstimateMisses:22 OptionHits:0 OptionMisses:102 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:159 PriceHits:0 PriceMisses:9 Corrupt:0 Written:204 WrittenBytes:613441 Evicted:0 Skipped:0 Bytes:729088 Files:52 Entries:204}
+    regression_test.go:76: actual pass1 changes=6 options=133 encodes=0 reuse=&{FeatureHits:40 FeatureMisses:0 ShortlistHits:13 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:102 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:159 ReadMisses:0 PriceHits:0 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:729088 Files:52 Entries:204}
+    regression_test.go:76: actual pass2 changes=6 options=133 encodes=0 reuse=&{FeatureHits:40 FeatureMisses:0 ShortlistHits:13 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:102 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:159 ReadMisses:0 PriceHits:0 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:729088 Files:52 Entries:204}
+    regression_test.go:115: actual native P entries empty exact completed verdict=9 other=93 total=102
+--- PASS: TestBacklogNativeNegativePair2664 (0.91s)
+PASS
