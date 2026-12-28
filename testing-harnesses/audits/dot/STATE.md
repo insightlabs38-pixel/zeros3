@@ -5822,3 +5822,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 10:23 UTC: a5cbfc2e verified14 paths count615. 2818 normal/producer0, race producer passed then actual tests running. 2817 corrected, 2819 owner, 2820 sparse whole source semantics distinct reference queued serially. Reclaimed148.75MB old compiler archive10:22. No cumulative.
 
 2026-12-28 10:23 UTC: 2818 same-slot #615 native automatic gzip all0 exact finalcb492c83 pending separate verification, prior2812/2814 not additive. Actual 188,416 allocated from full real virtual view, raw778,240 and materialized7,131,136. 2817 corrected protected inventory compiling, 2819/2820 queued. No cumulative.
+
+2026-12-28 10:26 UTC: 7f2b8af1 verified23 paths accepted615 (2818 automatic gzip final verified). 2817 corrected actual protected inventory reference0 all-nonpack206,217 of8,556,727B exact roots/settings all/degraded; missing-tier-marker control fails as expected. 2819 owner reference compiling; 2820 sparse source, 2821 independent generation commitment, 2822 corrected marker/owner projection queued. Reclaimed178.54MB old compiler cache10:26. No cumulative.
