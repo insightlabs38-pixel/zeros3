@@ -1,0 +1,92 @@
+
+// Exact physical-component selection for CRAM concat output spans. The
+// ordinary generic concat model is unchanged; a rANS child always replays its
+// whole decoded body even when one compressed byte is selected.
+type cramReadFact struct {
+	out,end,plain int64
+	refs []chunkRef
+}
+type cramReadFacts struct {
+	head []chunkRef
+	segs []cramReadFact
+}
+type rgCRAMReadSeg struct {
+	out,end,plain int64
+	comps []int32
+}
+type rgCRAMReadModel struct {
+	head []int32
+	segs []rgCRAMReadSeg
+}
+// Calibration is separately measured on actual native rANS read panels.
+const (
+	cramReplayFixedUS = 60.0
+	cramReplayPlainUS = 0.017
+	cramReplayWireUS = 0.015
+)
+func (s *Store) cramReadFacts(root *repRoot,mem map[[32]byte][]byte)(*cramReadFacts,error){
+	src:=s.newRepSource(root.Descs,nil);src.mem=mem;defer src.close()
+	env:=&repEnv{Src:src,Limits:repProdLimits}
+	r,e:=env.loadRep(root.Rep);if e!=nil{return nil,e};if r.Kind!=repKindConcat{return nil,errRepMismatch}
+	var hasRANS,otherDerived bool
+    for _,m:=range r.Members{
+        if m.Role==repDerived{
+            ch,e:=env.loadRep(m.Child);if e!=nil{return nil,e}
+            if ch.Kind==repKindCRAMRANS{hasRANS=true}else{otherDerived=true}
+        }
+    }
+    if !hasRANS{return nil,nil}
+    if otherDerived{return nil,errRepMismatch}
+    out:=&cramReadFacts{}
+	ref:=func(id [32]byte,n int64) ([]chunkRef,error) {
+		if d:=root.Descs[id];d!=nil{
+			if d.Size!=n{return nil,errRepMismatch}
+			q:=make([]chunkRef,0,len(d.Refs));var total int64
+			for _,x:=range d.Refs{q=append(q,chunkRef{SHA256:hex.EncodeToString(x.SHA[:]),Length:int64(x.Len)});total+=int64(x.Len)}
+			if total!=n{return nil,errRepMismatch};return q,nil
+		}
+		if n<=0{return nil,errRepMismatch}
+		return []chunkRef{{SHA256:hex.EncodeToString(id[:]),Length:n}},nil
+	}
+	sz,e:=src.Size(root.Rep);if e!=nil{return nil,e};out.head,e=ref(root.Rep,sz);if e!=nil{return nil,e}
+	var pos int64
+	for _,m:=range r.Members{
+		if m.Size<=0||m.Size>r.Size-pos{return nil,errRepMismatch}
+		switch m.Role{
+		case repStored:
+			refs,e:=ref(m.SHA,m.Size);if e!=nil{return nil,e}
+			p:=pos
+			for _,q:=range refs{if q.Length<1||q.Length>pos+m.Size-p{return nil,errRepMismatch};out.segs=append(out.segs,cramReadFact{out:p,end:p+q.Length,refs:[]chunkRef{q}});p+=q.Length}
+			if p!=pos+m.Size{return nil,errRepMismatch}
+		case repDerived:
+			if len(m.Frame.Prefix)!=0||m.Frame.Zeros!=0{return nil,errRepMismatch}
+			ch,e:=env.loadRep(m.Child);if e!=nil{return nil,e}
+			if ch.Kind!=repKindCRAMRANS||ch.Size!=m.Size||len(ch.Members)!=1||ch.Members[0].Size<1{return nil,errRepMismatch}
+			cl,e:=repClosureFromSource(&repRoot{Rep:m.Child,Descs:root.Descs},src);if e!=nil{return nil,e}
+			out.segs=append(out.segs,cramReadFact{out:pos,end:pos+m.Size,plain:ch.Members[0].Size,refs:cl.chunks})
+		default:return nil,errRepMismatch
+		}
+		pos+=m.Size
+	}
+	if pos!=r.Size||pos!=root.ObjSize{return nil,errRepMismatch}
+	return out,nil
+}
+func (g *rgGraph) cramReadModel(f *cramReadFacts)(*rgCRAMReadModel,error){
+	out:=&rgCRAMReadModel{}
+	ids:=func(refs []chunkRef)([]int32,error){
+		o:=make([]int32,0,len(refs));for _,r:=range refs{sum,e:=decodeHexSHA256(r.SHA256);if e!=nil{return nil,e};id,ok:=g.cid[sum];if !ok||g.clen[id]!=r.Length{return nil,errRepMismatch};o=append(o,id)};return o,nil
+	}
+	var e error;out.head,e=ids(f.head);if e!=nil{return nil,e}
+	for _,r:=range f.segs{c,e:=ids(r.refs);if e!=nil{return nil,e};out.segs=append(out.segs,rgCRAMReadSeg{r.out,r.end,r.plain,c})}
+	return out,nil
+}
+func (m *rgCRAMReadModel) touch(a,b int64,t *rgTouch,depth int){
+	if a>=b{return}
+	for _,c:=range m.head{t.mark(c,^uint64(0),depth)}
+	start:=sort.Search(len(m.segs),func(i int)bool{return m.segs[i].end>a})
+	for _,sg:=range m.segs[start:]{
+		if sg.out>=b{break}
+		for _,c:=range sg.comps{t.mark(c,^uint64(0),depth)}
+		if sg.plain>0{t.replay+=cramReplayFixedUS+cramReplayPlainUS*float64(sg.plain)+cramReplayWireUS*float64(sg.end-sg.out)}
+	}
+}

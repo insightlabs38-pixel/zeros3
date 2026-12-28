@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativeCRAMBlockView2902
+    regression_test.go:197: actual native immutable CRAM=largeaux-java.cram containers=3 blocks=12 decoded independently verified=12 opaque=0 terminal=true
+    regression_test.go:197: actual native immutable CRAM=mpileup1.cram containers=4 blocks=174 decoded independently verified=76 opaque=98 terminal=true
+    regression_test.go:197: actual native immutable CRAM=quickcheck30-truncated.cram containers=2 blocks=25 decoded independently verified=25 opaque=0 terminal=false
+    regression_test.go:197: actual native immutable CRAM=quickcheck30.cram containers=3 blocks=26 decoded independently verified=26 opaque=0 terminal=true
+    regression_test.go:197: actual native immutable CRAM=range.cram containers=6 blocks=55 decoded independently verified=55 opaque=0 terminal=true
+--- PASS: TestBacklogNativeCRAMBlockView2902 (0.37s)
+=== RUN   TestBacklogNativeCRAMRANSGraph2904
+    regression_test.go:424: actual native CRAM=largeaux-java.cram children=1 structured=9814/22668 unique logical closure=913916 authority transfer bytes=914431 build/proof=214.492205ms
+    regression_test.go:424: actual native CRAM=quickcheck30.cram children=1 structured=31789/49122 unique logical closure=75331 authority transfer bytes=75811 build/proof=65.203394ms
+    regression_test.go:424: actual native CRAM=range.cram children=2 structured=4287/11182 unique logical closure=17522 authority transfer bytes=18064 build/proof=65.043012ms
+--- PASS: TestBacklogNativeCRAMRANSGraph2904 (0.59s)
+=== RUN   TestBacklogNativeCRAMRANSReadModel2908
+    regression_test.go:541: actual native model one-byte selected=12803/731131 decoded=900004 complete core dependency logical=900504 replay_us=26327.03
+    regression_test.go:541: actual native model one-byte selected=12812/9814 decoded=900004 complete core dependency logical=901062 replay_us=15507.28
+    regression_test.go:541: actual native model one-byte selected=12812/9814 decoded=900004 complete core dependency logical=901062 replay_us=15507.28
+    regression_test.go:541: actual native model one-byte selected=12549/31789 decoded=57572 complete core dependency logical=57998 replay_us=1515.56
+    regression_test.go:541: actual native model one-byte selected=12549/32519 decoded=57572 complete core dependency logical=60585 replay_us=1526.51
+    regression_test.go:541: actual native model one-byte selected=2101/2085 decoded=5000 complete core dependency logical=5440 replay_us=176.28
+    regression_test.go:541: actual native model one-byte selected=6301/2202 decoded=5000 complete core dependency logical=5441 replay_us=178.03
+    regression_test.go:541: actual native model one-byte selected=2101/2797 decoded=5000 complete core dependency logical=6354 replay_us=186.95
+    regression_test.go:541: actual native model one-byte selected=7065/3134 decoded=5000 complete core dependency logical=6628 replay_us=192.01
+    regression_test.go:541: actual native model one-byte selected=11774/1125 decoded=1200 complete core dependency logical=2331 replay_us=97.28
+    regression_test.go:541: actual native model one-byte selected=12812/9814 decoded=900004 complete core dependency logical=901062 replay_us=15507.28
+    regression_test.go:541: actual native model one-byte selected=12549/31789 decoded=57572 complete core dependency logical=57998 replay_us=1515.56
+    regression_test.go:583: actual exact-read model profile=archive planned reps=5 CDC=2 component bytes=115642 sparse=10675.707210714287 whole=11651.393600000001
+    regression_test.go:583: actual exact-read model profile=mixed planned reps=0 CDC=7 component bytes=528289 sparse=523.8843732142857 whole=842.5857142857143
+    regression_test.go:583: actual exact-read model profile=hot planned reps=0 CDC=7 component bytes=528289 sparse=523.8843732142857 whole=842.5857142857143
+--- PASS: TestBacklogNativeCRAMRANSReadModel2908 (1.16s)
+PASS
