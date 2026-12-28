@@ -11,6 +11,7 @@ for path in sys.argv[1:]:
     lines=Path(path).read_text().splitlines()
     assert lines.count('PASS')==1 and lines[-1].startswith('probe=after')
     sets={}
+    accounting={}
     current=None
     for line in lines:
         v=dict(t.split('=',1) for t in line.split() if '=' in t)
@@ -25,6 +26,10 @@ for path in sys.argv[1:]:
         if not line.startswith('case='):continue
         spec=v['case']
         n=int(spec.split('/')[-1])
+        # With no background scrub, the same ranges require the
+        # same expanded record lengths, regardless of who decodes.
+        total=int(current['expanded'])+int(current['reused'])
+        assert accounting.setdefault(spec,total)==total
         rows=sets.setdefault(spec,[])
         assert current['spec']==spec and int(current['turn'])==len(rows)
         mode=current['mode']
@@ -38,6 +43,7 @@ for path in sys.argv[1:]:
         current=None
     assert sets and current is None
     for spec,rows in sets.items():
+        print('expandedPlusReused',spec,accounting[spec])
         assert len(rows)==21 and [m for m,x in rows[:3]]==list('012')
         blocks=[dict(rows[i:i+3]) for i in range(3,21,3)]
         assert set(tuple(b) for b in blocks)==set(permutations('012'))
