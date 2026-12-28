@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeArchiveCat2616
+=== RUN   TestBacklogNativeArchiveCat2616/raw-ELF
+    regression_test.go:92: actual Go corpus files=8 corpus sha=f88c169bea7fdbc4dd9f5eed83bbe464394514b624a1c396208a3667e943080e source inventory=064499965173118a6f4092d82e869183ba08679fedad1ce1e49b68cb40b259b5 bytes=75497472
+    regression_test.go:121: actual archive base.tar records=1102 external=0 bytes=75669504
+    regression_test.go:121: actual archive thin.tar records=25 external=910 bytes=121856
+    regression_test.go:249: actual native bundle cat whole bytes=150994944 sha=ef61b45c25fcaa9ddf587aa4ce075391e7659f5235e7708b0cf8aff0753727d6 modeled fragmented=1625532132/374743359
+    regression_test.go:249: actual native bundle cat whole-explicit bytes=150994944 sha=ef61b45c25fcaa9ddf587aa4ce075391e7659f5235e7708b0cf8aff0753727d6 modeled fragmented=1625532132/374743359
+    regression_test.go:249: actual native bundle cat partial bytes=1048593 sha=891c89b53717b5313d79b90eaa2ad6bbf072ac519db84c5cfc46b869afd1e691 modeled fragmented=1625532132/374743359
+    regression_test.go:249: actual native bundle cat short bytes=1572864 sha=7191d5455ce3cb9c514d12eaa45989a24d7fcbbd909a9375e5173cc99ef253c8 modeled fragmented=1625532132/374743359
+--- PASS: TestBacklogNativeArchiveCat2616 (3.93s)
+    --- PASS: TestBacklogNativeArchiveCat2616/raw-ELF (3.93s)
+PASS

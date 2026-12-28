@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105241,6 +105241,21 @@
+ 			if length > 0 {
+ 				n = min(n, int64(length))
+ 			}
++			// Only a complete snapshot body can use forward assembly. Arbitrary
++			// ranges and typed roots retain their existing reader and buffering.
++			if f, ok := rd.(*SnapshotFile); ok && off == 0 && n == size {
++				used, e := f.tryArchiveForward(func(p []byte, _ int64) error {
++					n, err := os.Stdout.Write(p)
++					if err == nil && n != len(p) {
++						return io.ErrShortWrite
++					}
++					return err
++				})
++				if used || e != nil {
++					err = e
++					break
++				}
++			}
+ 			_, err = io.CopyBuffer(struct{ io.Writer }{os.Stdout}, struct{ io.Reader }{io.NewSectionReader(rd, int64(off), n)}, make([]byte, exportWindow))
+ 		}
+ 	case tr != nil && *out != "":
+@@ -159456,7 +159471,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "206e23f00795d373f62a8633faeff4bce179a3a63e3089726c1c9e537ce9c2ef"
++const rgProducerSource = "78a0e94590e5872e701d1ddaaf77b62b32cca393254e34d3fc3fae9ee71a0363"
+ 
+ // END rgProducerSource
+ 
