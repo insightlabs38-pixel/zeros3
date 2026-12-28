@@ -1,0 +1,5 @@
+=== RUN   TestBacklogProjectedRecoveryPlan2606
+2026/12/27 21:58:27 zeros3: completed a transaction: 2 of its 2 generations were not in place
+    regression_test.go:156: actual owner redo exact projected plan: physical initial roots=6 + decided roots=2, uncovered=8, owner roster=1, journal=5; source files unchanged=15
+--- PASS: TestBacklogProjectedRecoveryPlan2606 (0.13s)
+PASS

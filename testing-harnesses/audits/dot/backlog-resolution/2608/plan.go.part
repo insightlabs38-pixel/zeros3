@@ -1,0 +1,145 @@
+// Plan inventories the exact observed offline cut plus fully bound decided
+// typed roots. It does not repair either root or ordinary publication state.
+func (v *DecidedRootView) Plan() (*RecoveryPlan, error) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.closed {
+		return nil, recErr("decided root view is closed")
+	}
+	s := v.store
+	if s.journal == nil || s.journal.tail != nil {
+		return nil, recErr("cannot establish a recovery plan with a journal tail")
+	}
+	f := s.formatSnapshot()
+	if slices.Contains(f.Features, txnPubFeature) {
+		units, err := txnUnitsOf(s.root, f, false, nil)
+		if err != nil {
+			return nil, err
+		}
+		for _, u := range units {
+			if u.end() > s.journal.writeOffset {
+				return nil, recErr("ordinary publication unit is beyond the validated journal prefix; an owner open is required")
+			}
+		}
+	}
+	for _, r := range v.report.Roots {
+		if !r.Installed && r.Kind == "tree" && isOwnerID(r.ID) {
+			return nil, recErr("an owner record requires installation before planning")
+		}
+	}
+	p, err := s.recoveryState()
+	if err != nil {
+		return nil, err
+	}
+	s.owners.idx.RLock()
+	bad := len(s.owners.bad)
+	s.owners.idx.RUnlock()
+	if bad != 0 {
+		return nil, recErr("damaged owner inventory")
+	}
+	if p.Store != v.report.Store || p.JournalSeq != v.report.JournalSeq {
+		return nil, recErr("source cut changed")
+	}
+	seen := make(map[string]int, len(p.Roots))
+	for i, r := range p.Roots {
+		key := r.name()
+		if _, ok := seen[key]; ok {
+			return nil, recErr("duplicate physical root")
+		}
+		seen[key] = i
+	}
+	for _, r := range v.report.Roots {
+		next := RecoveryRoot{Kind: r.Kind, ID: r.ID, Generation: r.Generation, Commitment: r.Commitment}
+		if i, ok := seen[next.name()]; ok {
+			if p.Roots[i].Commitment != next.Commitment {
+				return nil, recErr("decided root differs from physical inventory")
+			}
+		} else {
+			if r.Installed {
+				return nil, recErr("installed decided root is absent from inventory")
+			}
+			seen[next.name()] = len(p.Roots)
+			p.Roots = append(p.Roots, next)
+		}
+	}
+	report := v.report
+	report.Roots = slices.Clone(report.Roots)
+	p.SourceCut = "exclusive-writer-lease/decided-roots"
+	p.DecidedRoots = &report
+	p.sort()
+	p.finish()
+	return p, nil
+}
+func (p *RecoveryPlan) checkDecidedReceipt() error {
+	if p.SourceCut == "" || p.SourceCut == "exclusive-writer-lease" {
+		if p.DecidedRoots != nil {
+			return recErr("unexpected decided-root receipt")
+		}
+		return nil
+	}
+	if p.SourceCut != "exclusive-writer-lease/decided-roots" || p.DecidedRoots == nil {
+		return recErr("unknown source cut or missing decided-root receipt")
+	}
+	r := p.DecidedRoots
+	if r.Store != p.Store || r.JournalSeq != p.JournalSeq || r.SourceCut != "exclusive-writer-lease" || r.PendingTransactions < 0 || r.DecidedIntents < r.PendingTransactions || r.UndecidedIntents < 0 || r.GoneRoots < 0 || len(p.Sources) != 0 {
+		return recErr("inconsistent decided-root receipt")
+	}
+	actual := make(map[string]string, len(p.Roots))
+	for _, v := range p.Roots {
+		key := v.name()
+		if _, ok := actual[key]; ok {
+			return recErr("duplicate recovery root")
+		}
+		if len(v.Covered) != 0 {
+			return recErr("decided-root plan does not establish external coverage")
+		}
+		actual[key] = v.Commitment
+	}
+	seen := map[string]bool{}
+	uninstalled := 0
+	for _, v := range r.Roots {
+		root := RecoveryRoot{Kind: v.Kind, ID: v.ID, Generation: v.Generation, Commitment: v.Commitment}
+		key := root.name()
+		if (v.Kind != "tree" && v.Kind != "volume") || !validSnapshotUUID(v.ID) || v.Generation == 0 || !rootCommitment(v.Commitment) || v.Commitment == "" || seen[key] || actual[key] != v.Commitment {
+			return recErr("decided-root receipt does not match plan")
+		}
+		seen[key] = true
+		if !v.Installed {
+			uninstalled++
+		}
+	}
+	if (uninstalled == 0) != (r.PendingTransactions == 0) {
+		return recErr("inconsistent pending decided-root receipt")
+	}
+	return nil
+}
+
+// A plan output must not add files inside the source or reach it through
+// a symbolic parent directory. The source writer lease remains held.
+func decidedPlanDestination(dir, out string) (string, error) {
+	root, e := filepath.Abs(dir)
+	if e != nil {
+		return "", e
+	}
+	root, e = filepath.EvalSymlinks(root)
+	if e != nil {
+		return "", e
+	}
+	target, e := filepath.Abs(out)
+	if e != nil {
+		return "", e
+	}
+	parent, e := filepath.EvalSymlinks(filepath.Dir(target))
+	if e != nil {
+		return "", e
+	}
+	target = filepath.Join(parent, filepath.Base(target))
+	rel, e := filepath.Rel(root, target)
+	if e != nil {
+		return "", e
+	}
+	if rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", recErr("decided plan output must be outside the source")
+	}
+	return target, nil
+}

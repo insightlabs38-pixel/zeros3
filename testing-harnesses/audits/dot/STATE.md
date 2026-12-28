@@ -5544,3 +5544,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 02:47 UTC: ef46f959 verified54 paths #577 BatchArray, count577; user/Activity02:44. Native Arrow stream+fixed VL2600 all0/external5+5 final2824dd17 #578 pending verification, actual all four producer streams,8 partial/empty oracle and dictionary CLI. Original D56-V root projection reference2602 failed compile import cleanup only; corrected2603/driver35834 queued same exact DF235, no native acceptance. No cumulative.
 
 2026-12-28 02:53 UTC: b025ca93 verified35 paths #578, count578; 2604 all0 #579 pending publication, actual 4 process cuts and source exact, final215a6801. 2605 ordinary unit control queued on exact #579. No cumulative.
+
+2026-12-28 02:58 UTC: deaf9c82 verified34 paths #579, count579. Reference2605 actual ordinary cut0, native read-only prefix unchanged while later owner redo restored one unit; plan reference2606 drafted and in qualification. No cumulative.
+
+2026-12-28 03:02 UTC: 579 accepted verified; 2606 and2607 references both0. Actual projected inventory6+2 roots settings owner1 and journal5 exact versus owner redo; ordinary unit detection finds1 beyond prefix despite pending0. Native explicit offline decided-plan2608 exact #579 queued, no cumulative.
