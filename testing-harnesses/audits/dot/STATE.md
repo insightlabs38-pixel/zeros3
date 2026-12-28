@@ -5802,3 +5802,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:42 UTC: d76d909e verified7 paths, count613. 2803 native all0 exact final e36d814e, acceptance held pending actual standalone2804 active, exact source reconstruction SHA verified. 2805 actual external VDS reference0, 2806 aligned multi-file external catalog queued. Genuine user/activity update09:42. No cumulative.
 
 2026-12-28 09:45 UTC: 466acf93 verified37 paths; 2803/2804 exact native all0 + actual two-binary old/new/rollback compatibility0 accepted #614 pending separate readback. 2806 actual aligned HDF5 external catalog0 all20,075 exact tiles; 2807 native local pinned source materialization reference active. Reclaimed474.0MB old compiler archives09:44. No cumulative.
+
+2026-12-28 09:53 UTC: f519264f verified21 paths, accepted count614. 2807 native aligned local catalog reference0 actual7.131MB extra allocated materialization, 2808 compact descriptor actual20,075/1024 exact reference0, stride25686,012B vs767,183 JSON. 2809 actual native read-through comparison queued. No cumulative.
