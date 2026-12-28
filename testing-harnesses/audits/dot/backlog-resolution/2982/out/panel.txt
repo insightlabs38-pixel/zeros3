@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeTileZlib2982
+    regression_test.go:156: actual tile=__4000_4000_6ca0508c01318a1250b473288f28e9f1 derived=277107/277531 zlib children=13
+    regression_test.go:156: actual tile=__6000_6000_288eb40eff3b68d8a1bff51256febd8e derived=10553/10669 zlib children=2
+    regression_test.go:156: actual tile=__7000_7000_21e733ae700373fcc90909470375ed3e derived=931855/932475 zlib children=20
+    regression_test.go:156: actual tile=__8000_8000_7d6bc2d61e02593690dbad6233549ced derived=944802/945478 zlib children=22
+    regression_test.go:223: actual complete native tile family roots=4 fallback=2 raw packed=1900544 model packed=1028096 total=1929216/1441792
+--- PASS: TestBacklogNativeTileZlib2982 (11.78s)
+PASS

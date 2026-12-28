@@ -1,0 +1,1 @@
+Actual independent producer variant with capacity512 rather than default10000, same1300 weather-derived logical coordinate/value facts, null and empty labels exact. Three physical tile groups with terminal partial group test absolute vs per-tile offsets, physical bounds and validity independently next.

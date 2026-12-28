@@ -1,0 +1,1 @@
+Exact actual variable-coordinate and variable-label nullable-integer sparse producer sources 3009/3010, both logical maps same but capacities10000/512. Actual public producer file extent and complete SHA inventories retained; compressed archives restored and every file checked independently. No native feature claim.

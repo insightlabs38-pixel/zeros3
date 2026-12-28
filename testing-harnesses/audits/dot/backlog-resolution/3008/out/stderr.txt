@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3008/var-nullable-producer.py", line 14, in <module>
+    expected={(s,x):(None if null else v,l) for s,x,v,l,null in rows};assert actual==expected
+                                                                             ^^^^^^^^^^^^^^^^
+AssertionError

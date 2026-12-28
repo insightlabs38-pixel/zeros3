@@ -1,0 +1,469 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116131,7 +116131,7 @@
+ 
+ // supported reports whether this build can decode the kind.
+ func (k repKind) supported() bool {
+-	return k == repKindConcat || k == repKindCAR || k == repKindSQLite || k == repKindGit || k == repKindMerkle || k == repKindGzip || k == repKindZstd || k == repKindModel || k == repKindSST || k == repKindParquet || k == repKindDEX || k == repKindCLR || k == repKindZip || k == repKindExe || k == repKindSplice || k == repKindBitPatch || k == repKindDeflateTranslate || k == repKindSource
++	return k == repKindConcat || k == repKindCAR || k == repKindSQLite || k == repKindGit || k == repKindMerkle || k == repKindGzip || k == repKindZstd || k == repKindModel || k == repKindSST || k == repKindParquet || k == repKindDEX || k == repKindCLR || k == repKindZip || k == repKindExe || k == repKindSplice || k == repKindBitPatch || k == repKindDeflateTranslate || k == repKindSource || k == repKindTileZlib
+ }
+ 
+ type repRole uint8
+@@ -116668,6 +116668,8 @@
+ 		return deflateTranslateDecoder{}, true
+ 	case repKindSource:
+ 		return repSourceDecoder{}, true
++	case repKindTileZlib:
++		return tileZlibRepDecoder{}, true
+ 	}
+ 	return nil, false
+ }
+@@ -118196,15 +118198,23 @@
+ // root is immutable; republishing the same manifest replaces it atomically.
+ func (s *Store) publishRepRoot(r *repRoot) error {
+ 	defer s.maintTouch()
+-	floor, err := s.repPublicationFloor(r)
++	req, err := s.repPublicationRequirements(r)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return s.publishRepRootAt(r, floor)
++	return s.publishRepRootWithReq(r, req)
+ }
+ 
+ // publishRepRootAt is publishRepRoot for a caller that already knows the capability floor.
+ func (s *Store) publishRepRootAt(r *repRoot, floor int) error {
++	req, err := s.repPublicationRequirements(r)
++	if err != nil {
++		return err
++	}
++	req.floor = max(floor, req.floor)
++	return s.publishRepRootWithReq(r, req)
++}
++func (s *Store) publishRepRootWithReq(r *repRoot, req repPublicationReq) error {
+ 	var err error
+ 	fireTestHook(hookRepRootBeforeFormat)
+ 	data, err := r.marshal()
+@@ -118214,7 +118224,12 @@
+ 	if err := s.ensureRepFormat(); err != nil {
+ 		return err
+ 	}
+-	if err := s.ensureStoreFormat(floor); err != nil {
++	if req.tileZlib {
++		if err := s.ensureFeature(tileZlibFeature); err != nil {
++			return err
++		}
++	}
++	if err := s.ensureStoreFormat(req.floor); err != nil {
+ 		return err
+ 	}
+ 	s.rep.mayHaveRoots.Store(true)
+@@ -122388,6 +122403,8 @@
+ 	switch k {
+ 	case repAnalyzeELF:
+ 		return b.encodeELFSections(src, size)
++	case repAnalyzeTileZlib:
++		return b.encodeTileZlib(src, size)
+ 	case repKindDEX, repKindCLR:
+ 		return b.encodeManaged(src, size, k)
+ 	case repKindSST, repKindParquet:
+@@ -122436,6 +122453,8 @@
+ 		return repKindCLR, true
+ 	case bytes.HasPrefix(hd, []byte("PAR1")):
+ 		return repKindParquet, true
++	case os.Getenv("ZEROS3_EXPERIMENTAL_TILE_ZLIB") == "1" && tileZlibSniff(hd, size):
++		return repAnalyzeTileZlib, true
+ 	case bytes.HasPrefix(hd, []byte("GGUF")) || (len(hd) >= 9 && binary.LittleEndian.Uint64(hd[:8]) <= 16<<20 && binary.LittleEndian.Uint64(hd[:8]) <= uint64(max(0, size-8)) && bytes.HasPrefix(bytes.TrimSpace(hd[8:]), []byte("{"))):
+ 		return repKindModel, true
+ 	case bytes.HasPrefix(hd, []byte("PACK")) || bytes.HasPrefix(hd, []byte{0xff, 't', 'O', 'c'}):
+@@ -122806,12 +122825,13 @@
+ // last moment before the root is published: a deferred build whose manifest
+ // has meanwhile left the namespace and its retained history publishes nothing.
+ func (s *Store) repBuildFor(man manifestV1, live func() bool) error {
+-	root, floor, err := s.repConstructFor(man, live)
++	var req repPublicationReq
++	root, _, err := s.repConstructOptReq(man, nil, live, 0, false, nil, nil, false, &req)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	t := time.Now()
+-	if err := s.publishRepRootAt(root, floor); err != nil {
++	if err := s.publishRepRootWithReq(root, req); err != nil {
+ 		return err
+ 	}
+ 	s.rep.bt.rootNS.Add(int64(time.Since(t)))
+@@ -122861,6 +122881,9 @@
+ }
+ 
+ func (s *Store) repConstructOpt(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte, canon *repCanon, zstdExplicit bool) (*repRoot, int, error) {
++	return s.repConstructOptReq(man, src, live, reserve, seek, mem, canon, zstdExplicit, nil)
++}
++func (s *Store) repConstructOptReq(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte, canon *repCanon, zstdExplicit bool, known *repPublicationReq) (*repRoot, int, error) {
+ 	if man.TotalLength < 1 {
+ 		return nil, 0, errRepUnsupported
+ 	}
+@@ -122951,11 +122974,14 @@
+ 	if live != nil && !live() {
+ 		return nil, 0, errRepBuildSuperseded
+ 	}
+-	floor, err := repFloorOf(b.env, reach)
++	req, err := repRequirementsOf(b.env, reach)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+-	return root, floor, nil
++	if known != nil {
++		*known = req
++	}
++	return root, req.floor, nil
+ }
+ 
+ // tryBuildRep adds only optional state: ingest calls it before namespace
+@@ -133711,6 +133737,8 @@
+ 			return func(w io.Writer) error { return concatReadRange(c, off, n, w) }, nil
+ 		}
+ 		return concatTreeRangeReader(c, off, n) // DF114: composed over the overlapped members (was opt-in, unframed only)
++	case repKindTileZlib:
++		return func(w io.Writer) error { return tileZlibRepRange(c, off, n, w) }, nil
+ 	case repKindGzip, repKindZstd, repKindSource:
+ 		sk, err := repSeekerOf(c)
+ 		if sk == nil || err != nil {
+@@ -146518,7 +146546,7 @@
+ 
+ func repKindName(k repKind) string {
+ 	names := map[repKind]string{repKindConcat: "concat", repKindCAR: "car", repKindSQLite: "sqlite", repKindGit: "git", repKindMerkle: "merkle",
+-		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice", repKindSource: "source"}
++		repKindGzip: "codec", repKindZstd: "codec", repKindZip: "zip", repKindModel: "model", repKindSST: "sst", repKindParquet: "parquet", repKindDEX: "dex", repKindCLR: "clr", repKindSplice: "splice", repKindSource: "source", repKindTileZlib: "tile-zlib"}
+ 	if n, ok := names[k]; ok {
+ 		return n
+ 	}
+@@ -146546,6 +146574,9 @@
+ 		if !ok || m.noManaged && (kind == repKindDEX || kind == repKindCLR) {
+ 			continue
+ 		}
++		if kind == repAnalyzeTileZlib {
++			continue
++		}
+ 		if kind == repKindGzip || kind == repKindZstd {
+ 			if !codecs {
+ 				continue
+@@ -148574,7 +148605,7 @@
+ 	return AuthCaps{
+ 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
+ 		Forms:    []string{"pin", "rep", "delta"},
+-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
++		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature, tileZlibFeature},
+ 	}
+ }
+ 
+@@ -148792,6 +148823,9 @@
+ 			if need.source {
+ 				addFeature(sourceFeature)
+ 			}
++			if need.tileZlib {
++				addFeature(tileZlibFeature)
++			}
+ 		}
+ 	}
+ 	if AuthTransferMode(required, dst) != "native" {
+@@ -159263,7 +159297,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "543ec0e11fb4fddcd064b7abfad61584bb0a360b0c5104c6211f4bdbbd20a4a5"
++const rgProducerSource = "c097f0d1bfe53333d0689a7daf67013e201e59552f681362d3c4469a5221d182"
+ 
+ // END rgProducerSource
+ 
+@@ -184124,7 +184158,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != tileZlibFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+ 			return x
+ 		}
+ 	}
+@@ -184187,7 +184221,7 @@
+ 		for _, f := range []struct {
+ 			on   bool
+ 			name string
+-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
++		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}, {need.tileZlib, tileZlibFeature}} {
+ 			if f.on {
+ 				out = append(out, f.name)
+ 			}
+@@ -322024,14 +322058,18 @@
+ 
+ // Publication inspects every derived kind before the durable capability floor.
+ func (s *Store) repPublicationFloor(r *repRoot) (int, error) {
++	req, err := s.repPublicationRequirements(r)
++	return req.floor, err
++}
++func (s *Store) repPublicationRequirements(r *repRoot) (repPublicationReq, error) {
+ 	src := s.newRepSource(r.Descs, nil)
+ 	defer src.close()
+ 	env := &repEnv{Src: src, Limits: repProdLimits}
+ 	reach, err := env.reachable(r.Rep)
+ 	if err != nil {
+-		return 0, err
++		return repPublicationReq{}, err
+ 	}
+-	return repFloorOf(env, reach)
++	return repRequirementsOf(env, reach)
+ }
+ 
+ // repRootReplay reports the format requirements of structured recipes and
+@@ -322055,6 +322093,7 @@
+ 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
+ 	pqExt             bool // DF113: a Parquet recipe carries fragment directories or repeated levels
+ 	source            bool // DF133: a declared source
++	tileZlib          bool // exact TileDB zlib wrapper
+ }
+ 
+ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
+@@ -322092,6 +322131,7 @@
+ 		need.managed = need.managed || (obj.Kind == repKindDEX || obj.Kind == repKindCLR) && repMCisStream(obj.Recipe)
+ 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
+ 		need.source = need.source || obj.Kind == repKindSource
++		need.tileZlib = need.tileZlib || obj.Kind == repKindTileZlib
+ 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
+ 		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
+ 		if obj.Kind == repKindZip {
+@@ -322122,7 +322162,17 @@
+ // repFloorOf is the store-format level the representation closure reach describes
+ // requires. A builder that has just walked the closure passes its own result in
+ // rather than walking it a second time.
++type repPublicationReq struct {
++	floor    int
++	tileZlib bool
++}
++
+ func repFloorOf(env *repEnv, reach *repReach) (int, error) {
++	req, err := repRequirementsOf(env, reach)
++	return req.floor, err
++}
++func repRequirementsOf(env *repEnv, reach *repReach) (repPublicationReq, error) {
++	var req repPublicationReq
+ 	floor := storeFormatVersionRepresentations
+ 	for id, role := range reach.Role {
+ 		if role != repDepRep {
+@@ -322130,10 +322180,12 @@
+ 		}
+ 		obj, err := env.loadRep(id)
+ 		if err != nil {
+-			return 0, err
++			return req, err
+ 		}
+ 		switch obj.Kind {
+ 		case repKindConcat, repKindCAR, repKindSQLite, repKindGit, repKindMerkle, repKindGzip, repKindZstd, repKindZip, repKindExe, repKindSplice, repKindSource: // zip, exe, splice, source: gated by the authority features "canon", "exenorm", "splice", "source1"
++		case repKindTileZlib:
++			req.tileZlib = true
+ 		case repKindModel:
+ 			floor = max(floor, storeFormatVersionModel)
+ 		case repKindSST, repKindParquet:
+@@ -322141,13 +322193,14 @@
+ 		case repKindDEX, repKindCLR:
+ 			floor = max(floor, storeFormatVersionManaged)
+ 		default:
+-			return 0, fmt.Errorf("%w: capability kind %d", errRepUnsupported, obj.Kind)
++			return req, fmt.Errorf("%w: capability kind %d", errRepUnsupported, obj.Kind)
+ 		}
+ 	}
+ 	if floor > storeFormatVersionSupported {
+-		return 0, fmt.Errorf("%w: required capability floor %d", errRepUnsupported, floor)
++		return req, fmt.Errorf("%w: required capability floor %d", errRepUnsupported, floor)
+ 	}
+-	return floor, nil
++	req.floor = floor
++	return req, nil
+ }
+ 
+ // ---- Mechanically extracted structured codec cores from immutable #81 ---- -----------
+@@ -342424,3 +342477,186 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// An exact zlib wrapper child reuses the existing proved gzip DEFLATE replay
++// graph. Its synthetic gzip header/trailer are internal only: the source
++// zlib header and Adler trailer are retained verbatim in this recipe.
++const (
++	repKindTileZlib    repKind = 24
++	repAnalyzeTileZlib repKind = 25
++	tileZlibFeature            = "tiledb-zlib-wrap-v1"
++)
++
++var tileZlibGzipHeader = []byte{0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 255}
++
++func tileZlibHeaderOK(p []byte) bool {
++	return len(p) >= 2 && p[0]&15 == 8 && p[0]>>4 <= 7 && (uint16(p[0])<<8|uint16(p[1]))%31 == 0 && p[1]&0x20 == 0
++}
++
++type tileZlibRepDecoder struct{}
++
++func tileZlibRecipe(c *repCall) (*repMember, error) {
++	r := c.Rep
++	if len(r.Recipe) != 6 || !tileZlibHeaderOK(r.Recipe) || len(r.Members) != 1 {
++		return nil, repCorrupt("zlib wrapper recipe")
++	}
++	m := &r.Members[0]
++	if m.Role != repDerived || len(m.Frame.Prefix) != 0 || m.Frame.Zeros != 0 || m.Size < 18 || r.Size < 6 || m.Size-12 != r.Size {
++		return nil, repCorrupt("zlib wrapper member")
++	}
++	return m, nil
++}
++func tileZlibBody(c *repCall) ([]byte, error) {
++	m, e := tileZlibRecipe(c)
++	if e != nil {
++		return nil, e
++	}
++	child, e := c.env.load(m.Child, c.depth+1, c.path)
++	if e != nil {
++		return nil, e
++	}
++	if child.Kind != repKindGzip || child.Size != m.Size {
++		return nil, repCorrupt("zlib wrapper gzip child")
++	}
++	body, e := c.member(0)
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(body)) != m.Size || !bytes.Equal(body[:10], tileZlibGzipHeader) {
++		return nil, repCorrupt("zlib wrapper canonical header")
++	}
++	return body[10 : len(body)-8], nil
++}
++func tileZlibRepRange(c *repCall, off, n int64, w io.Writer) error {
++	if off < 0 || n < 0 || n > c.Rep.Size-off {
++		return errRepLimit
++	}
++	// Whole selected frame replay retains exact gzip child member digest proof.
++	body, e := tileZlibBody(c)
++	if e != nil {
++		return e
++	}
++	end := off + n
++	pos := int64(0)
++	for _, part := range [][]byte{c.Rep.Recipe[:2], body, c.Rep.Recipe[2:]} {
++		next := pos + int64(len(part))
++		lo, hi := max(off, pos), min(end, next)
++		if hi > lo {
++			if _, e = w.Write(part[lo-pos : hi-pos]); e != nil {
++				return e
++			}
++		}
++		pos = next
++	}
++	if pos != c.Rep.Size {
++		return errRepMismatch
++	}
++	return nil
++}
++func (tileZlibRepDecoder) Decode(c *repCall) error { return tileZlibRepRange(c, 0, c.Rep.Size, c.W) }
++func (tileZlibRepDecoder) Expand(c *repCall, emit func([32]byte)) error {
++	_, e := tileZlibRecipe(c)
++	return e
++}
++
++// Strict cheap generic tile sniff. Only the explicit one-filter, modern
++// unencrypted producer format is considered; full structure is checked later.
++func tileZlibSniff(h []byte, size int64) bool {
++	if len(h) < 52 || size < 60 || binary.LittleEndian.Uint32(h) != 22 || h[29] != 0 || binary.LittleEndian.Uint32(h[30:34]) != 18 {
++		return false
++	}
++	if binary.LittleEndian.Uint64(h[4:12]) != uint64(size-52) {
++		return false
++	}
++	return binary.LittleEndian.Uint32(h[38:42]) == 1 && h[42] == 1 && binary.LittleEndian.Uint32(h[43:47]) == 5 && h[47] == 1
++}
++func (b *repBuilder) encodeTileZlib(src io.ReaderAt, size int64) (*repObject, error) {
++	if e := b.budget.inspect(size); e != nil {
++		return nil, e
++	}
++	view, e := tileDBIndexGeneric(src, size, repMaxInspect)
++	if e != nil || view.filter != 1 {
++		return nil, errRepUnsupported
++	}
++	out := &repObject{Kind: repKindConcat, Size: size}
++	pos := int64(0)
++	derived := 0
++	rawSpan := func(end int64) error {
++		if end < pos {
++			return errRepMismatch
++		}
++		if end == pos {
++			return nil
++		}
++		e := b.putCDC(io.NewSectionReader(src, pos, end-pos), func(id [32]byte, n int64) {
++			out.Members = append(out.Members, repMember{Role: repStored, SHA: id, Size: n})
++		})
++		if e == nil {
++			pos = end
++		}
++		return e
++	}
++	for _, chunk := range view.chunks {
++		if chunk.Meta != 16 || chunk.Size > 1<<20 || chunk.Wire > 1<<20 {
++			continue
++		}
++		var meta [16]byte
++		if e := tileDBReadExact(src, meta[:], chunk.Offset); e != nil {
++			return nil, e
++		}
++		if binary.LittleEndian.Uint32(meta[:4]) != 0 || binary.LittleEndian.Uint32(meta[4:8]) != 1 || int64(binary.LittleEndian.Uint32(meta[8:12])) != chunk.Size || int64(binary.LittleEndian.Uint32(meta[12:16])) != chunk.Wire {
++			continue
++		}
++		if chunk.Wire < repMinChildBytes {
++			continue
++		}
++		z := make([]byte, int(chunk.Wire))
++		off := chunk.Offset + chunk.Meta
++		if e := tileDBReadExact(src, z, off); e != nil {
++			return nil, e
++		}
++		if len(z) < 6 || !tileZlibHeaderOK(z) {
++			continue
++		}
++		plain, e := view.decode(chunk)
++		if e != nil {
++			return nil, errRepUnsupported
++		}
++		g := append(append([]byte(nil), tileZlibGzipHeader...), z[2:len(z)-4]...)
++		g = binary.LittleEndian.AppendUint32(g, crc32.ChecksumIEEE(plain))
++		g = binary.LittleEndian.AppendUint32(g, uint32(len(plain)))
++		m, ok, e := b.tryChild(bytes.NewReader(g), 0, int64(len(g)), int64(len(g)))
++		if e != nil {
++			return nil, e
++		}
++		if !ok {
++			continue
++		}
++		recipe := append(append([]byte(nil), z[:2]...), z[len(z)-4:]...)
++		wrap := &repObject{Kind: repKindTileZlib, Size: int64(len(z)), Members: []repMember{m}, Recipe: recipe}
++		id, e := b.finishRep(wrap)
++		if e != nil {
++			return nil, e
++		}
++		if e = b.flush(); e != nil {
++			return nil, e
++		}
++		hash := sha256.Sum256(z)
++		if e = b.proof(id, int64(len(z)), hash); e != nil {
++			return nil, e
++		}
++		if e = rawSpan(off); e != nil {
++			return nil, e
++		}
++		out.Members = append(out.Members, repMember{Role: repDerived, SHA: hash, Size: int64(len(z)), Child: id})
++		pos = off + int64(len(z))
++		derived++
++	}
++	if derived == 0 {
++		return nil, errRepUnsupported
++	}
++	if e = rawSpan(size); e != nil {
++		return nil, e
++	}
++	return out, nil
++}

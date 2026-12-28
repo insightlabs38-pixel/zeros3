@@ -1,0 +1,1 @@
+Independent actual sparse var-coordinate/var-attribute/nullable integer producer with public object-array None representation. 1300 weather-derived coordinate/value inputs, variable lengths and empty strings; complete external logical maps compared. Physical validity/offset/data semantics require independent parsing next.
