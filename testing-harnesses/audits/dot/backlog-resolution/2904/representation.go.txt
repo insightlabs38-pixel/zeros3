@@ -1,0 +1,76 @@
+
+// Exact CRAM entropy representation. The outer container remains a concat of
+// original metadata/opaque spans and exact primitive children. No standalone
+// rANS sniff: its format context is the verified CRAM block directory.
+const (
+	repKindCRAMRANS repKind = 21
+	repAnalyzeCRAM repKind = 22 // encoder selector, never a wire kind
+	cramRANSFeature = "cram-rans4x8-v1"
+)
+func cramRANSRecipeOf(p []byte)(cramRANSRecipe,error){
+	var rec cramRANSRecipe
+	if len(p)<10||p[0]>1{return rec,repCorrupt("rANS recipe header")}
+	rec.order=p[0];rec.prefix=p
+	r:=&cramRANSReader{p,9};var e error
+	if rec.order==0{rec.tables[0],e=r.table(0)}else{e=r.symbols(func(s byte)error{t,e:=r.table(1);rec.tables[s]=t;return e})}
+	if e!=nil{return rec,e};if r.at!=len(p){return rec,repCorrupt("rANS recipe trailing metadata")}
+	rec.terminal=[4]uint32{cramRANSL,cramRANSL,cramRANSL,cramRANSL};return rec,nil
+}
+type cramRANSRepDecoder struct{}
+func (cramRANSRepDecoder) Expand(c *repCall,emit func([32]byte))error{return nil}
+func cramRANSRepBytes(c *repCall)([]byte,error){
+	r:=c.Rep
+	if len(r.Members)!=1||len(r.Indexes)!=0||r.Members[0].Role!=repDerived||len(r.Members[0].Frame.Prefix)!=0||r.Members[0].Frame.Zeros!=0{return nil,repCorrupt("rANS plaintext child")}
+	m:=r.Members[0]
+	// Use the incumbent whole-component allocation budget; larger bodies stay
+	// in the existing opaque storage path until a bounded replay is available.
+	if m.Size<1||m.Size>c.env.Limits.norm().MaxWhole||r.Size<25||r.Size>c.env.Limits.norm().MaxWhole{return nil,errRepLimit}
+	rec,e:=cramRANSRecipeOf(r.Recipe);if e!=nil{return nil,e}
+	if int64(binary.LittleEndian.Uint32(rec.prefix[5:9]))!=m.Size||int64(binary.LittleEndian.Uint32(rec.prefix[1:5]))+9!=r.Size{return nil,errRepMismatch}
+	var plain bytes.Buffer
+	if e=c.writeMemberAt(0,&plain);e!=nil{return nil,e}
+	if int64(plain.Len())!=m.Size{return nil,errRepMismatch}
+	out,e:=cramRANSReplay(plain.Bytes(),rec);if e!=nil{return nil,e};if int64(len(out))!=r.Size{return nil,errRepMismatch};return out,nil
+}
+func (cramRANSRepDecoder) Decode(c *repCall)error{
+	p,e:=cramRANSRepBytes(c);if e!=nil{return e};n,e:=c.W.Write(p);if e==nil&&n!=len(p){return io.ErrShortWrite};return e
+}
+// A compressed member selection uses exact complete primitive replay before
+// exposing its selected bytes. Existing optimizer read-cost pricing can reject
+// this representation where a small raw read would become too expensive.
+func cramRANSRepRange(c *repCall,off,n int64,w io.Writer)error{
+	if off<0||n<0||off>c.Rep.Size||n>c.Rep.Size-off{return errRepMismatch}
+	p,e:=cramRANSRepBytes(c);if e!=nil{return e};got,e:=w.Write(p[off:off+n]);if e==nil&&int64(got)!=n{return io.ErrShortWrite};return e
+}
+func (b *repBuilder) encodeCRAMRANS(src io.ReaderAt,size int64)(*repObject,error){
+	if b.depth!=1||b.canon!=nil{return nil,errRepUnsupported}
+	if e:=b.budget.inspect(size);e!=nil{return nil,e}
+	// Reuse native exact v3 framing validation, no biological interpretation.
+	v:=&CRAMBlockView{info:CRAMViewInfo{Size:size}}
+	if e:=v.buildFrom(context.Background(),src,size,false,repMaxInspect);e!=nil{return nil,fmt.Errorf("%w: CRAM framing: %v",errRepUnsupported,e)}
+	out:=&repObject{Kind:repKindConcat,Size:size}
+	var at int64;derived:=0
+	flushRaw:=func(end int64)error{
+		if end<=at{return nil};n:=end-at;if e:=b.budget.inspect(n);e!=nil{return e};id,e:=b.putStream(io.NewSectionReader(src,at,n),n);if e!=nil{return e};out.Members=append(out.Members,repMember{Role:repStored,SHA:id,Size:n});at=end;return nil
+	}
+	for _,p:=range v.blocks{
+		if e:=b.budget.entries(1);e!=nil{return nil,e}
+		if p.Method!=4||p.CompressedSize<repMinChildBytes||p.DecodedSize<1||p.CompressedSize>repProdLimits.norm().MaxWhole||p.DecodedSize>repProdLimits.norm().MaxWhole||b.budget.members>=repMaxMembers{continue}
+		if e:=b.budget.attempt();e!=nil{break};b.budget.members++
+		if e:=b.budget.inspect(p.CompressedSize+p.DecodedSize);e!=nil{return nil,e}
+		raw:=make([]byte,p.CompressedSize);if e:=cramReadExact(src,raw,p.Offset);e!=nil{return nil,e};if sha256.Sum256(raw)!=p.SHA256{return nil,errRepMismatch}
+		plain,recipe,e:=cramRANS4x8Decode(raw,int(p.DecodedSize));if e!=nil{continue}
+		if recipe.terminal!=[4]uint32{cramRANSL,cramRANSL,cramRANSL,cramRANSL}{continue}
+		proof,e:=cramRANSReplay(plain,recipe);if e!=nil||!bytes.Equal(proof,raw){continue}
+		// Body CDC permits exact decoded content reuse between independently
+		// compressed variants. Do not persist decoded output as a single blob.
+		child:=&repObject{Kind:repKindConcat,Size:int64(len(plain))}
+		if e=b.putCDC(bytes.NewReader(plain),func(id [32]byte,n int64){child.Members=append(child.Members,repMember{Role:repStored,SHA:id,Size:n})});e!=nil{return nil,e}
+		cid,e:=b.finishRep(child);if e!=nil{return nil,e}
+		r:=&repObject{Kind:repKindCRAMRANS,Size:p.CompressedSize,Members:[]repMember{{Role:repDerived,SHA:sha256.Sum256(plain),Size:int64(len(plain)),Child:cid}},Recipe:recipe.prefix}
+		rid,e:=b.finishRep(r);if e!=nil{return nil,e};if e=b.flush();e!=nil{return nil,e};if e=b.proof(rid,p.CompressedSize,p.SHA256);e!=nil{return nil,e}
+		if e=flushRaw(p.Offset);e!=nil{return nil,e};out.Members=append(out.Members,repMember{Role:repDerived,SHA:p.SHA256,Size:p.CompressedSize,Child:rid});at=p.Offset+p.CompressedSize;derived++
+	}
+	if derived==0{return nil,errRepUnsupported}
+	if e:=flushRaw(size);e!=nil{return nil,e};return out,nil
+}

@@ -1,0 +1,73 @@
+func cramRANSReplay(p []byte, r cramRANSRecipe) ([]byte, error) {
+	if len(r.prefix) < 9 || uint64(binary.LittleEndian.Uint32(r.prefix[5:9])) != uint64(len(p)) {
+		return nil, fmt.Errorf("decoded size")
+	}
+	states := r.terminal
+	var emit []byte
+	put := func(j, pos int, prev byte) error {
+		t := r.tables[prev]
+		if r.order == 0 {
+			t = r.tables[0]
+		}
+		if t == nil {
+			return fmt.Errorf("context missing")
+		}
+		sym := p[pos]
+		f, c := uint32(t.freq[sym]), uint32(t.cum[sym])
+		if f == 0 {
+			return fmt.Errorf("symbol missing")
+		}
+		x := states[j]
+		limit := ((cramRANSL >> 12) << 8) * f
+		for x >= limit {
+			emit = append(emit, byte(x))
+			x >>= 8
+		}
+		xx := uint64(x/f)*4096 + uint64(x%f) + uint64(c)
+		if xx >= 1<<32 {
+			return fmt.Errorf("state overflow")
+		}
+		states[j] = uint32(xx)
+		return nil
+	}
+	q := len(p) / 4
+	if r.order == 0 {
+		for i := len(p) - 1; i >= 0; i-- {
+			if e := put(i&3, i, 0); e != nil {
+				return nil, e
+			}
+		}
+	} else {
+		for i := len(p) - 1; i >= 4*q; i-- {
+			var prev byte
+			if i > 3*q {
+				prev = p[i-1]
+			}
+			if e := put(3, i, prev); e != nil {
+				return nil, e
+			}
+		}
+		for i := q - 1; i >= 0; i-- {
+			for j := 3; j >= 0; j-- {
+				pos := i + j*q
+				var prev byte
+				if i > 0 {
+					prev = p[pos-1]
+				}
+				if e := put(j, pos, prev); e != nil {
+					return nil, e
+				}
+			}
+		}
+	}
+	out := bytes.Clone(r.prefix)
+	for _, x := range states {
+		out = binary.LittleEndian.AppendUint32(out, x)
+	}
+	slices.Reverse(emit)
+	out = append(out, emit...)
+	if uint64(binary.LittleEndian.Uint32(out[1:5])) != uint64(len(out)-9) {
+		return nil, fmt.Errorf("exact compressed extent")
+	}
+	return out, nil
+}
