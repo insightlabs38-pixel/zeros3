@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -281496,14 +281496,35 @@
+ 	if at < 0 {
+ 		at = len(text)
+ 	}
+-	units := map[string]float64{"": 1, "B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12, "PB": 1e15,
++	units := map[string]uint64{"": 1, "B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12, "PB": 1e15,
+ 		"KiB": 1 << 10, "MiB": 1 << 20, "GiB": 1 << 30, "TiB": 1 << 40, "PiB": 1 << 50}
+-	n, err := strconv.ParseFloat(text[:at], 64)
+ 	u, ok := units[strings.TrimSpace(text[at:])]
+-	if err != nil || !ok || n*u >= math.MaxInt64 {
+-		return fmt.Errorf("%q is not a size such as \"10GiB\"", text)
+-	}
+-	*z = BudgetSize(n * u)
++	whole, frac, _ := strings.Cut(text[:at], ".")
++	bad := func() error { return fmt.Errorf("%q is not a size such as \"10GiB\"", text) }
++	if !ok || len(whole)+len(frac) == 0 {
++		return bad()
++	}
++	// Convert the decimal fraction exactly, rounding down to a whole byte.
++	// Right-to-left long multiplication keeps the carry below the unit;
++	// even the largest supported unit times ten fits comfortably in uint64.
++	var f uint64
++	for i := len(frac); i > 0; i-- {
++		d := frac[i-1]
++		if d < '0' || d > '9' {
++			return bad()
++		}
++		f = (uint64(d-'0')*u + f) / 10
++	}
++	limit := (uint64(math.MaxInt64) - f) / u
++	var n uint64
++	for i := range len(whole) {
++		d := uint64(whole[i]-'0')
++		if d > 9 || n > limit/10 || n == limit/10 && d > limit%10 {
++			return bad()
++		}
++		n = n*10 + d
++	}
++	*z = BudgetSize(n*u + f)
+ 	return nil
+ }
+ 
