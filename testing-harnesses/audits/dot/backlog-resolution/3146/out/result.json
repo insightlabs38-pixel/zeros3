@@ -1,0 +1,26 @@
+[
+  {
+    "file": "native-clustered.parquet",
+    "queries": 84,
+    "full_geometry_wire": 61113,
+    "metadata_initial_wire": 10134,
+    "selected_total": 559175,
+    "full_scan_total": 5133492,
+    "validated_then_prune_total": 630422,
+    "producer_trusted_total": 569309,
+    "first_break_even_query": 3,
+    "validated_savings": 0.8771943152925923
+  },
+  {
+    "file": "native-shuffled.parquet",
+    "queries": 84,
+    "full_geometry_wire": 133560,
+    "metadata_initial_wire": 10138,
+    "selected_total": 10621788,
+    "full_scan_total": 11219040,
+    "validated_then_prune_total": 10765486,
+    "producer_trusted_total": 10631926,
+    "first_break_even_query": 22,
+    "validated_savings": 0.04042716667379742
+  }
+]
