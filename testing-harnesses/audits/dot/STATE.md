@@ -5874,3 +5874,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 12:09 UTC: f66a4e22 verified6 files count618; owner research/next still exact DF235 at12:08. 2851 memo refinement normal/producer0 race last native memo panel running; 2852/2853/2854/2855 queued. Reclaimed295.78MB aged compiler artifacts12:09. No cumulative.
 
 2026-12-28 12:10 UTC: 2851 exact all0 native memo adaptive admission finalde7a3b74; held until paired2852 completes. User/activity previous11:58. No cumulative.
+
+2026-12-28 12:13 UTC: 3ffecef1 verified24 files count618, 2851 all0 preserved but2852 paired exact reference0 mixed cold timing; controlled CPU2857 queued. 2853 actual published roots reference compiling, 2854/2855/2856/2857 queued. Actual recovery wake12:04 delivered12:10 and exact contextVersion verified; user/activity updated12:13. No cumulative.
