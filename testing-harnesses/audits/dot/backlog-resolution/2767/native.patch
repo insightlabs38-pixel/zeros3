@@ -1,0 +1,242 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60483,6 +60483,7 @@
+ // repack, rebalance and direct ingest all build packs through it -- and it
+ // retains only compact packEntry metadata, never record payloads.
+ type packBuilder struct {
++	stageProof hash.Hash // non-rooted canonical bytes only; no staging file
+ 	f          *os.File
+ 	path       string
+ 	w          *packWriter
+@@ -60592,6 +60593,14 @@
+ 	e := packEntry{sha: sum, off: b.off + uint64(rh), stored: uint32(len(payload)), logical: uint32(logical), codec: codec, v2: b.v2}
+ 	var rec [packRecordHeaderSize]byte
+ 	putPackRecordHeader(rec[:], e)
++	if b.stageProof != nil {
++		b.stageProof.Write(rec[:rh])
++		b.stageProof.Write(payload)
++		b.entries = append(b.entries, e)
++		b.off = e.off + uint64(e.stored)
++		b.logical += int64(logical)
++		return
++	}
+ 	b.w.Write(rec[:rh])
+ 	if b.tag {
+ 		b.tags = append(b.tags, stagedTagOf(payload))
+@@ -60624,6 +60633,12 @@
+ 	for i, e := range b.entries {
+ 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+ 	}
++	if b.stageProof != nil {
++		b.stageProof.Write(index)
++		b.stageProof.Sum(b.sum[:0])
++		b.done = true
++		return "", b.entries, nil
++	}
+ 	b.w.Write(index)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+@@ -60675,6 +60690,9 @@
+ 		return
+ 	}
+ 	b.done = true
++	if b.stageProof != nil {
++		return
++	}
+ 	b.w.close()
+ 	b.f.Close()
+ 	os.Remove(b.path)
+@@ -60710,12 +60728,29 @@
+ }
+ 
+ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++	return s.stagePackWithinMode(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash, false)
++}
++
++// The no-file mode is used only to compare a fully verified existing offline warm recode pack.
++func (s *Store) stagePackWithinMode(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte, proof bool) (string, []packEntry, error) {
+ 	if stageBytes >= 0 && stageBytes < packFixedBytes {
+ 		return "", nil, errMaintStageBudget
+ 	}
+-	b, err := s.newPackBuilderAs(t, comp, len(batch), comp == nil && s.packRooted())
+-	if err != nil {
+-		return "", nil, err
++	var b *packBuilder
++	if proof {
++		if comp == nil || t != tierWarm || bodyHash == nil {
++			return "", nil, errors.New("invalid no-file warm stage proof")
++		}
++		b = &packBuilder{stageProof: sha256.New(), comp: comp, entries: make([]packEntry, 0, len(batch)), off: packHeaderSize, v2: s.packFormatV2()}
++		var hdr [packHeaderSize]byte
++		putPackHeaderV(hdr[:], b.v2)
++		b.stageProof.Write(hdr[:])
++	} else {
++		var err error
++		b, err = s.newPackBuilderAs(t, comp, len(batch), comp == nil && s.packRooted())
++		if err != nil {
++			return "", nil, err
++		}
+ 	}
+ 	b.limitBytes = stageBytes
+ 	var pause func(int64) error
+@@ -60858,13 +60893,13 @@
+ 		saved := comp.noAutoPreset
+ 		comp.noAutoPreset, comp.prefix = true, nil
+ 		defer func(prefix []byte) { comp.noAutoPreset, comp.prefix = saved, prefix }(comp.prefix)
+-		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
++		return s.stagePackWithinMode(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash, proof)
+ 	}
+ 	if comp != nil && comp.ref != nil && !slices.ContainsFunc(b.entries, func(e packEntry) bool { return isRelRecord(e.codec) }) {
+ 		b.Abort() // every record that would have used the reference was skipped: stage the rest without it
+ 		defer func(v bool) { comp.noRef = v }(comp.noRef)
+ 		comp.noRef = true
+-		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
++		return s.stagePackWithinMode(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash, proof)
+ 	}
+ 	if comp != nil && comp.blk != nil {
+ 		if b.Records() == 1 {
+@@ -60890,7 +60925,7 @@
+ 	if err == nil && bodyHash != nil {
+ 		*bodyHash = b.sum
+ 	}
+-	if err == nil && comp != nil && t != tierCold && arrivedCoded(entries) {
++	if err == nil && !proof && comp != nil && t != tierCold && arrivedCoded(entries) {
+ 		s.noteCoded(path)
+ 	}
+ 	return path, entries, err
+@@ -61580,6 +61615,7 @@
+ 
+ // packEncoding is how replacement packs are written.
+ type packEncoding struct {
++	contextProof  bool // only explicit offline repack enables the warm context comparison
+ 	Compress      bool
+ 	keepUnchanged bool
+ 	BlockLog      uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
+@@ -63536,6 +63572,9 @@
+ 	var required [numTiers][]compactCandidate
+ 	trimmed := map[int32][]compactCandidate{} // records of trimmed packs that stay in their tier, by pack (DF168)
+ 	var packByFirst map[[32]byte][]packUsage
++	// Exact isolated offline warm-only recode; no carry of a warm preset or cold record,
++	// no stage-budget accounting, online callbacks, or join proof.
++	contextKeep := enc.contextProof && enc.keepUnchanged && enc.recode && dest == nil && enc.maxStageBytes == 0 && enc.note == nil && enc.checkpoint == nil && enc.BlockLog == 0 && len(enc.Prefix) == 0 && !slices.ContainsFunc(doomed, func(u packUsage) bool { return u.tier != tierWarm })
+ 	if enc.keepUnchanged && dest == nil {
+ 		packByFirst = make(map[[32]byte][]packUsage)
+ 	}
+@@ -63543,10 +63582,26 @@
+ 	for _, u := range doomed {
+ 		path := s.packSnap().packs[u.idx].path
+ 		entries := byIdx[u.idx]
+-		if packByFirst != nil && u.DeadRecords == 0 && u.LiveRecords > 0 &&
+-			len(entries) == u.LiveRecords {
+-			first := entries[0].sha
+-			packByFirst[first] = append(packByFirst[first], u)
++		if packByFirst != nil && u.DeadRecords == 0 && u.LiveRecords > 0 {
++			if len(entries) == u.LiveRecords {
++				first := entries[0].sha
++				packByFirst[first] = append(packByFirst[first], u)
++			} else if contextKeep {
++				first := -1
++				count := 0
++				for i, e := range entries {
++					if !isPackDict(e.codec) {
++						if first < 0 {
++							first = i
++						}
++						count++
++					}
++				}
++				if first >= 0 && count == u.LiveRecords {
++					key := entries[first].sha
++					packByFirst[key] = append(packByFirst[key], u)
++				}
++			}
+ 		}
+ 		skip[u.idx] = true
+ 		paths[u.idx] = path
+@@ -63738,7 +63793,7 @@
+ 	// Only retain a whole pack that matches the planned output in tier,
+ 	// logical sizes and order. A changed batch still follows the existing
+ 	// stage, publication and removal gates.
+-	keep := func(t tier, batch []compactCandidate) bool {
++	keep := func(t tier, batch []compactCandidate, ordinaryStage bool) bool {
+ 		if packByFirst == nil || len(batch) == 0 {
+ 			return false
+ 		}
+@@ -63747,7 +63802,59 @@
+ 				continue
+ 			}
+ 			_, entries, err := loadPackFile(paths[u.idx])
+-			if err != nil || len(entries) != len(batch) {
++			if err != nil {
++				continue
++			}
++			if len(entries) != len(batch) {
++				if !contextKeep || !ordinaryStage {
++					continue
++				}
++				j := 0
++				match := true
++				for _, e := range entries {
++					if isPackDict(e.codec) {
++						continue
++					}
++					if j >= len(batch) || e.sha != batch[j].sum || int64(e.logical) != batch[j].size {
++						match = false
++						break
++					}
++					j++
++				}
++				if !match || j != len(batch) {
++					continue
++				}
++				// Full fresh physical native verification. Canonical no-file staging is
++				// only an equality proof against this exact existing pack.
++				info, verified, e := verifyPackFile(paths[u.idx])
++				if e != nil || info.id != u.ID || !slices.Equal(entries, verified) {
++					continue
++				}
++				for _, e := range verified {
++					res.PreflightReadBytes += int64(e.logical)
++				}
++				trial := newBlockCompressor(enc.Compress, enc.BlockLog)
++				trial.prefix, trial.fanout = enc.Prefix, enc.fanout
++				var h [32]byte
++				var proofReads atomic.Int64
++				proofRead := func(sum [32]byte) ([]byte, error) {
++					v, e := read(sum)
++					if e == nil {
++						proofReads.Add(int64(len(v)))
++					}
++					return v, e
++				}
++				_, planned, e := s.stagePackWithinMode(t, batch, proofRead, func(_ compactCandidate, e error) error { return e }, trial, -1, nil, &h, true)
++				res.PreflightReadBytes += proofReads.Load()
++				if e == nil && hex.EncodeToString(h[:]) == u.ID && slices.Equal(verified, planned) {
++					delete(skip, u.idx)
++					if enc.isolate {
++						s.retire.cancel(u.tier, u.ID)
++					}
++					res.PacksKeptUnchanged++
++					res.PacksRewritten--
++					return true
++				}
+ 				continue
+ 			}
+ 			match := true
+@@ -63794,7 +63901,7 @@
+ 					return nil, err
+ 				}
+ 			}
+-			if keep(pl.t, batch) {
++			if keep(pl.t, batch, pl.from == nil) {
+ 				continue
+ 			}
+ 			var hash [32]byte
+@@ -64147,6 +64254,7 @@
+ 		sel = consolidateSmallPacks(us, sel, opt.ConsolidateBelow, opt.ConsolidateMin, &res)
+ 	}
+ 	enc := opt.encoding()
++	enc.contextProof = enc.keepUnchanged
+ 	if opt.Layout == layoutRecon {
+ 		plan, err := s.planRecon(live, false)
+ 		if err != nil {

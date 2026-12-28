@@ -1,0 +1,7 @@
+=== RUN   TestBacklogReorderedPlanner2756
+    regression_test.go:75: actual reordered graph enabled=false near=0
+    regression_test.go:90: actual full planner enabled=false live=5 options=8 current=19107272 planned=18120878 wall=2.206711853s
+    regression_test.go:75: actual reordered graph enabled=true near=3
+    regression_test.go:88: same native current baseline 19107272 19107025
+--- FAIL: TestBacklogReorderedPlanner2756 (10.12s)
+FAIL
