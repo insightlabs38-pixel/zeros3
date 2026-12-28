@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3185/producer.py", line 5, in <module>
+    s=pathlib.Path('studies/3175/actual-alp-model.py').read_text();exec(s[s.index('pins='):s.index('zc=zstandard.ZstdCompressor')].replace("root=pathlib.Path(sys.argv[1]);","",1))
+                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 8, in <module>
+NameError: name 'csv' is not defined. Did you forget to import 'csv'?

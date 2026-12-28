@@ -1,0 +1,1 @@
+Controlled actual-data ALP producer3188 deterministic second generation. Exact original producer manifest and three generated Parquet wire hashes compared after fresh output path, source files pinned independent public source3175. No raw external dataset redistribution. Recovery requires exact source pins from connector and recorded fastparquet environment.

@@ -1,0 +1,1 @@
+Corrected producer3186 nested Thrift page-header field typing discovered by independent Arrow PLAIN read in3187; use exact fastparquet writer i32=1 construction of PageHeader and DataPageHeader. No numeric data/layout/encoder change. Preserve original failed external interoperability test. Repeat independent actual footer/page/Arrow control.

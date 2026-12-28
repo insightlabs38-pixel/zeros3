@@ -1,0 +1,1 @@
+Corrected same controlled ALP producer3185 missing csv import; source fixture, data layouts and framing unchanged. Preserve original failed attempt. Actual public numeric source with internal ALP encoder and real fastparquet Thrift writer; not an independent external ALP encoder.

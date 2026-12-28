@@ -1,0 +1,1 @@
+Independent verification of corrected actual controlled ALP producer3188 after explicit Thrift field typing correction. Same reference semantics, exact nulls/values/physical extents and actual Arrow PLAIN controls. No native claim.

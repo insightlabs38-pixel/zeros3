@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeParquetVerifiedGeometry3156
+    large_holdout_test.go:118: actual geometry verifier native-clustered.parquet rows=8192 groups=32 logical requested bytes=180168 page work=900494 WKB=417237
+    large_holdout_test.go:118: actual geometry verifier native-shuffled.parquet rows=8192 groups=32 logical requested bytes=325066 page work=900426 WKB=417237
+    large_holdout_test.go:118: actual geometry verifier dimensions.parquet rows=256 groups=8 logical requested bytes=8112 page work=13702 WKB=5968
+--- PASS: TestBacklogNativeParquetVerifiedGeometry3156 (3.20s)
+=== RUN   TestBacklogNativeVerifiedGeometryIndex3172
+    regression_test.go:115: actual native-clustered.parquet 84 queries selected geometry wire=559175 proof wire=180168 directory=10134
+    regression_test.go:115: actual native-shuffled.parquet 84 queries selected geometry wire=10621788 proof wire=325066 directory=10138
+    regression_test.go:141: actual partial-XY unknown retained; all empty/null excluded
+--- PASS: TestBacklogNativeVerifiedGeometryIndex3172 (0.59s)
+PASS

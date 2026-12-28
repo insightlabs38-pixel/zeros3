@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3187/verify.py", line 18, in <module>
+    q=f.read_row_group(gi,columns=[c['name']]).column(0).combine_chunks();ok=q.is_valid().to_numpy(zero_copy_only=False);ww=c['pages'][0]['width'];actual=np.frombuffer(q.buffers()[1],dtype='<u'+str(ww),count=len(q))[ok].tobytes();assert actual==expected and ok.astype('u1').tolist()==defs
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 483, in read_row_group
+    return self.reader.read_row_group(i, column_indices=column_indices,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_parquet.pyx", line 1818, in pyarrow._parquet.ParquetReader.read_row_group
+  File "pyarrow/_parquet.pyx", line 1854, in pyarrow._parquet.ParquetReader.read_row_groups
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+OSError: Couldn't deserialize thrift: TProtocolException: Invalid data
+Deserializing page header failed.
+
