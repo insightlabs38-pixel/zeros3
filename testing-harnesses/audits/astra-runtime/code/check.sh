@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ forward) sel='^(TestAstraForwardLiteral|TestDF125OverlappedReads|TestDF127ServedLongReads|TestAstraScratchLifetime|TestAstraServedOutput|TestAstraOutputCredit|TestAstraLiteralPieces)$'; n=7;;
+ forward-retired) sel='^(TestDF42ServedReadsExact|TestAstraForwardLiteral)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ forward-race) sel='^(TestAstraForwardLiteral|TestAstraScratchLifetime|TestDF125OverlappedReads)$'; n=3;;
  restart) sel='^(TestAstraLiteralRestart|TestDF19InflateMatchesFlate|TestDF19InflateCorruptAgrees|TestDF42Admission|TestDF42CompileMatchesDecoder|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=8;;
  restart-retired) sel='^(TestDF42ServedReadsExact|TestDF50ProgramsAcrossPrune)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  restart-race) sel='^(TestAstraLiteralRestart|TestDF50ConcurrentPurge|TestDF74InflateConcurrent)$'; n=3;;

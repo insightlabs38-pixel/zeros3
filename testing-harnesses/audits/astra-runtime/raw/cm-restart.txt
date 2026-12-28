@@ -1,0 +1,29 @@
+TestAstraServedOutput
+TestAstraLiteralRestart
+TestDF19InflateMatchesFlate
+TestDF19InflateCorruptAgrees
+TestDF42CompileMatchesDecoder
+TestDF42Admission
+TestDF42VerifyIgnoresProgramCache
+TestDF50PurgeFences
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (1.60s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+=== RUN   TestAstraLiteralRestart
+--- PASS: TestAstraLiteralRestart (1.00s)
+=== RUN   TestDF19InflateMatchesFlate
+--- PASS: TestDF19InflateMatchesFlate (1.79s)
+=== RUN   TestDF19InflateCorruptAgrees
+--- PASS: TestDF19InflateCorruptAgrees (4.95s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:138: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.84s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.01s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+2026/12/28 16:09:24 zeros3: authoritative body of manifest 01a2be7c-8dcb-7bdc-8589-2921be34df4c unreadable, trying its CDC chunk list: cas: chunk 62c0a27ee04061236cdeb22f3ea92a93fc8e3744c16e2987a75d7455a642bbca is corrupt (content hash mismatch)
+--- PASS: TestDF42VerifyIgnoresProgramCache (1.63s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.03s)
+PASS
