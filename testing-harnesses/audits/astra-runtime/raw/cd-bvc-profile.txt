@@ -1,0 +1,77 @@
+probe=before zlib=1.3.2 MiB=96 cpuMS=140.678 wallMS=140.707
+2026/12/27 20:19:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/27 20:19:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/4/159 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/4/159 previewB=0 striped=false
+decode=exe/0/4/159 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=474 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=189
+periods=80 throttled=79 throttledUS=6970700
+case=exe/0/4/159 MBs=339.8 wallMS=8020.14 cpuUSop=100219.5 first50=20231 first95=68142 p50=200388 p95=260184 p99=279687 heapBop=401586 allocOp=204 rssKiB=171624 packBop=0 preads=0.00 syscr=45442 syscw=31044 diskR=0 diskW=0 scrub=0
+PASS
+process utime=18.240435 stime=2.460001 maxrss=171880 minflt=40795 majflt=0 inblock=0 oublock=84752 nvcsw=14428 nivcsw=9019
+guestCPUs=3 endCPUs=3 ticks=3305 stealTicks=195
+probe=after zlib=1.3.2 MiB=96 cpuMS=180.657 wallMS=180.745
+File: bvc
+Build ID: 2f8be86d09cd725a19bc980d637c827da939342e
+Type: cpu
+Time: 2026-12-27 20:19:34 EST
+Duration: 8.02s, Total samples = 15.71s (195.83%)
+Showing nodes accounting for 15.50s, 98.66% of 15.71s total
+Dropped 54 nodes (cum <= 0.08s)
+Showing top 18 nodes out of 75
+      flat  flat%   sum%        cum   cum%
+     4.24s 26.99% 26.99%      4.59s 29.22%  zeros3.scCopy
+     2.78s 17.70% 44.68%      2.78s 17.70%  crypto/internal/fips140/sha256.blockSHANI
+     2.44s 15.53% 60.22%      2.70s 17.19%  zeros3.scStreams
+     1.50s  9.55% 69.76%      1.50s  9.55%  internal/runtime/syscall/linux.Syscall6
+     1.42s  9.04% 78.80%      1.48s  9.42%  zeros3.scRepeats
+     0.86s  5.47% 84.28%      0.96s  6.11%  zeros3.scValues
+     0.53s  3.37% 87.65%      0.61s  3.88%  zeros3.scTable
+     0.42s  2.67% 90.32%      0.42s  2.67%  memeqbody
+     0.31s  1.97% 92.30%      0.31s  1.97%  runtime.asyncPreempt
+     0.29s  1.85% 94.14%     10.73s 68.30%  zeros3.(*scDecoder).lz
+     0.27s  1.72% 95.86%      0.27s  1.72%  runtime.memmove
+     0.14s  0.89% 96.75%      0.14s  0.89%  math/bits.LeadingZeros64 (inline)
+     0.11s   0.7% 97.45%      0.11s   0.7%  zeros3.scLoad (inline)
+     0.07s  0.45% 97.90%      0.10s  0.64%  zeros3.nxColumn[go.shape.uint32]
+     0.06s  0.38% 98.28%      0.18s  1.15%  zeros3.scGetLens
+     0.03s  0.19% 98.47%      3.42s 21.77%  zeros3.(*scDecoder).arr
+     0.02s  0.13% 98.60%      0.74s  4.71%  net/http.checkConnErrorWriter.Write
+     0.01s 0.064% 98.66%      0.75s  4.77%  bufio.(*Writer).Write
+File: bvc
+Build ID: 2f8be86d09cd725a19bc980d637c827da939342e
+Type: cpu
+Time: 2026-12-27 20:19:34 EST
+Duration: 8.02s, Total samples = 15.71s (195.83%)
+Active filters:
+   show=zeros3\.|compress/flate
+Showing nodes accounting for 15.42s, 98.15% of 15.71s total
+Showing top 24 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     14.56s 92.68%  zeros3.(*Server).ServeHTTP
+         0     0%     0%     14.56s 92.68%  zeros3.(*Server).handleGetObject
+     0.76s  4.84%  4.84%     14.56s 92.68%  zeros3.(*Server).streamObject
+         0     0%  4.84%     14.56s 92.68%  zeros3.TestAstraLab.func5
+         0     0%  4.84%     13.79s 87.78%  zeros3.(*manifestReader).chunk
+         0     0%  4.84%     13.79s 87.78%  zeros3.(*manifestReader).next
+         0     0%  4.84%     13.65s 86.89%  zeros3.(*packRunReader).record
+         0     0%  4.84%     13.65s 86.89%  zeros3.(*packRunReader).verified
+     2.80s 17.82% 22.66%     13.64s 86.82%  zeros3.decodePackPayloadD
+     0.30s  1.91% 24.57%     10.73s 68.30%  zeros3.(*scDecoder).lz
+         0     0% 24.57%     10.73s 68.30%  zeros3.scDecode
+     4.59s 29.22% 53.79%      4.59s 29.22%  zeros3.scCopy
+     0.03s  0.19% 53.98%      3.42s 21.77%  zeros3.(*scDecoder).arr
+     2.70s 17.19% 71.16%      2.70s 17.19%  zeros3.scStreams
+     1.48s  9.42% 80.59%      1.48s  9.42%  zeros3.scRepeats
+     0.98s  6.24% 86.82%      0.98s  6.24%  zeros3.TestAstraLab.func14
+     0.88s  5.60% 92.43%      0.96s  6.11%  zeros3.scValues
+     0.61s  3.88% 96.31%      0.61s  3.88%  zeros3.scTable
+         0     0% 96.31%      0.23s  1.46%  zeros3.(*manifestReader).fetchRun
+     0.23s  1.46% 97.77%      0.23s  1.46%  zeros3.(*packFile).ReadAt
+         0     0% 97.77%      0.23s  1.46%  zeros3.(*packRunReader).fetch
+         0     0% 97.77%      0.23s  1.46%  zeros3.(*packRunReader).fetchShared
+     0.06s  0.38% 98.15%      0.18s  1.15%  zeros3.scGetLens
+         0     0% 98.15%      0.11s   0.7%  zeros3.nxDecode

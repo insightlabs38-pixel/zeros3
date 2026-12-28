@@ -19,12 +19,21 @@ case "$3" in
  early) export PREVIEW_KIB=309 ZEROS3_CHUNK_CACHE_MIB=0 CASES='exe/0/4/87 exe/309/4/88';;
  *) exit 2;;
 esac
+# Optional CD on BR, same HTTP lab with serial counter names. Distinguish
+# simultaneous demand from retention under native cache settings.
+if [[ $# == 4 ]];then
+ case "$3" in
+  ordinary) order='BR CD BZ BZ CD BR';;
+  mixed) order='BZ BR CD CD BR BZ';;
+  sampled) order='CD BZ BR BR BZ CD';;
+ esac
+fi
 i=0
 for arm in $order;do
  i=$((i+1))
  if ((i<=${SKIP_DONE:-0}));then continue;fi
  bin=$1
- if [[ $arm == BZ ]];then bin=$2;fi
+ if [[ $arm == BZ ]];then bin=$2;elif [[ $arm == CD ]];then bin=$4;fi
  echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=${AUTH:-0} set=$3"
  [[ $("$bin" -test.list '^TestAstraLab$') == TestAstraLab ]]
  python3 "$(dirname "$0")/noise.py" "$bin" -test.run '^TestAstraLab$'
