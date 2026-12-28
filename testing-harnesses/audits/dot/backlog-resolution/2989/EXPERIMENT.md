@@ -1,0 +1,1 @@
+Actual dense fragment complete footer, schema-specific attribute tile offset generic tables, data tile decode. Initial reference wrongly assumed all attributes Zstd and failed on actual newly added q attribute unfiltered; recorded source has distinct schema filter list. Corrected2990 follows exact per-attribute filter id, same actual bytes only.

@@ -1,0 +1,1 @@
+Exact actual fragment metadata/data-file fixture restoration for 2990/2991, reference prior durable original 2918 dense files by SHA, include new schema-evolution fragment bytes (metadata and both attrs). All source relative paths and content SHA checked; no overwrite or synthetic source replacement.

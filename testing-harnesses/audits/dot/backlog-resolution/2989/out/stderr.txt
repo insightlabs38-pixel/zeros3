@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/2989/dense-tile-map.py", line 47, in <module>
+    raw,actual_end=tile(d,start,'zstd');assert actual_end==end and len(raw)==xt*yt*2
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/2989/dense-tile-map.py", line 13, in tile
+    nm,nd=struct.unpack_from('<II',m);assert nm==0 and len(m)==8+8*nd
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: unpack_from requires a buffer of at least 8 bytes for unpacking 8 bytes at offset 0 (actual buffer size is 0)
