@@ -1,0 +1,5 @@
+=== RUN   TestBacklogActualNativeBGZFIndex2886
+    regression_test.go:235: actual fixture=0 blocks=6 index=88 raw=181 decoded=15 build logical=289 query count=146 median selected logical=63 max selected=153 exact GZI producer=true
+    regression_test.go:235: actual fixture=1 blocks=29 index=456 raw=345315 decoded=1744687 build logical=345837 query count=215 median selected logical=212 max selected=72625 exact GZI producer=false
+--- PASS: TestBacklogActualNativeBGZFIndex2886 (0.26s)
+PASS

@@ -1,0 +1,46 @@
+[
+  {
+    "source": "bgziptest.txt.gz",
+    "raw_bytes": 181,
+    "raw_sha256": "009320b6ddbdb844e7d81f89c2e7c38656a2b3a162d02018f60c18e78bdf80a9",
+    "decoded_bytes": 15,
+    "decoded_sha256": "4891f856480a90e2f1132555cf4617fd07d1faec1c3b37df0b09c8b3b5ccb1ae",
+    "blocks": 6,
+    "gzi_bytes": 88,
+    "gzi_sha256": "a3322fabb1281545f1a49b74d75c598c96288fd150fca831262421377658d224",
+    "last": [
+      153,
+      15,
+      28,
+      0
+    ],
+    "queries": 530,
+    "requested_decoded": 3982,
+    "median_compressed": 63,
+    "max_compressed": 153,
+    "total_compressed_requests": 36462,
+    "external_index": true
+  },
+  {
+    "source": "ce-large-seq.bam",
+    "raw_bytes": 345315,
+    "raw_sha256": "dccc26fdc051b493d857dabfa4983600712eeb8a7205b56e980dc1599ecafb92",
+    "decoded_bytes": 1744687,
+    "decoded_sha256": "caf745422c2f39557586d264a395120a658ac34e8b650eae74bdf77e0a09486d",
+    "blocks": 29,
+    "gzi_bytes": 456,
+    "gzi_sha256": "dd97a9aedbd790d3997222b9fefb21893945ca22de1cd2f84ada9bea70b5b7ab",
+    "last": [
+      345287,
+      1744687,
+      28,
+      0
+    ],
+    "queries": 599,
+    "requested_decoded": 2470700,
+    "median_compressed": 172,
+    "max_compressed": 72625,
+    "total_compressed_requests": 8010009,
+    "external_index": false
+  }
+]
