@@ -1,0 +1,20 @@
+{
+  "cost": {
+    "source_bytes": 218992,
+    "source_zstd": 119898,
+    "nonALP_bytes": 68810,
+    "nonALP_zstd": 63238,
+    "recipe_raw": 40522,
+    "recipe_zstd": 12566,
+    "descriptor_zstd": 238,
+    "unique_semantic_raw": 108288,
+    "unique_semantic_zstd": 58625,
+    "unique_semantic_directory": 72,
+    "separate_semantic_replay_bytes": 134739,
+    "shared_plain_reference_model_bytes": 76042
+  },
+  "sha": "b14ebd02c6584a451a9d1ca2d09504156254a7fb7316d0abb0efce38590bedb0",
+  "pages": 30,
+  "unique_streams": 10,
+  "note": "Exact whole file replay for separate semantic streams; shared PLAIN reference cost is model only, requires cross-column dependency and equivalent independently qualified decoder. No native pack/device/latency claim."
+}

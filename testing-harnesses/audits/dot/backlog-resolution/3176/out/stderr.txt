@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3176/compound-replay.py", line 11, in <module>
+    raw=raws[key];recipe,c=encode(p,raw,w);assert replay(recipe,raw,w)==p;z=zc.compress(recipe);assert zd.decompress(z)==recipe
+                           ^^^^^^^^^^^^^^^
+  File "<string>", line 25, in encode
+  File "<string>", line 15, in guess
+NameError: name 'fractions' is not defined. Did you forget to import 'fractions'?

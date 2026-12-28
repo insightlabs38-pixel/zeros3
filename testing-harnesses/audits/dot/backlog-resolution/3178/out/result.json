@@ -1,0 +1,15 @@
+{
+  "cost": {
+    "source_bytes": 218992,
+    "source_zstd": 119898,
+    "opaque_zstd": 63238,
+    "descriptor_zstd": 666,
+    "recipes_zstd": 12566,
+    "shared_replay_bytes": 76470
+  },
+  "sha": "b14ebd02c6584a451a9d1ca2d09504156254a7fb7316d0abb0efce38590bedb0",
+  "pages": 30,
+  "plain_sources": 10,
+  "exact_full_replay": true,
+  "note": "Single actual golden fixture with intentionally duplicated semantic streams. Exact serialized replay, not native pack bytes or general storage guarantee."
+}
