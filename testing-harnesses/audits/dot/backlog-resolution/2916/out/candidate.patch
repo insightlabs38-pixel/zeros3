@@ -1,0 +1,1268 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f14d22b6b5c5c17641b4adacdc43e150537c2ad96d0ad522be4242de9336f4be"
++const rgProducerSource = "e58c26d14e58b1ee60baa580e14276454dc888a7857eca175a75aa1c21bfbbfb"
+ 
+ // END rgProducerSource
+ 
+@@ -342178,181 +342178,505 @@
+ // It verifies the complete original byte view and all container/block CRCs,
+ // without interpreting alignment records or external reference sequences.
+ type CRAMBlockView struct {
+-	mu sync.Mutex
+-	tree *FileTreeReader
+-	src *FileTreeFileReader
+-	info CRAMViewInfo
++	mu         sync.Mutex
++	tree       *FileTreeReader
++	src        *FileTreeFileReader
++	info       CRAMViewInfo
+ 	containers []CRAMContainerInfo
+-	blocks []CRAMBlockInfo
+-	closed bool
++	blocks     []CRAMBlockInfo
++	closed     bool
+ }
+ type CRAMViewInfo struct {
+-	Tree string
+-	Generation uint64
+-	RootSHA256 [32]byte
+-	Path string
+-	Inode uint64
+-	Size int64
+-	SHA256 [32]byte
+-	Minor byte
++	Tree                       string
++	Generation                 uint64
++	RootSHA256                 [32]byte
++	Path                       string
++	Inode                      uint64
++	Size                       int64
++	SHA256                     [32]byte
++	Minor                      byte
+ 	ContainerCount, BlockCount int
+-	TerminalEOF bool
++	TerminalEOF                bool
++}
++type CRAMContainerInfo struct {
++	Offset, HeaderBytes, BodyBytes int64
++	ReferenceID, Start             int32
++	Span, Records                  uint32
++	RecordCounter, Bases           uint64
++	FirstBlock, BlockCount         int
++	Landmarks                      []int64
++}
++type CRAMBlockInfo struct {
++	Container                                         int
++	Method, ContentType                               byte
++	ContentID                                         int32
++	HeaderOffset, Offset, CompressedSize, DecodedSize int64
++	SHA256                                            [32]byte
++}
++type cramViewScan struct {
++	r         *bufio.Reader
++	pos, size int64
++	hash      hash.Hash
++	crc       hash.Hash32
++}
++
++func (r *cramViewScan) read(p []byte) error {
++	if int64(len(p)) > r.size-r.pos {
++		return io.ErrUnexpectedEOF
++	}
++	n, e := io.ReadFull(r.r, p)
++	r.pos += int64(n)
++	r.hash.Write(p[:n])
++	if r.crc != nil {
++		r.crc.Write(p[:n])
++	}
++	return e
++}
++func (r *cramViewScan) u8() (byte, error) { var p [1]byte; e := r.read(p[:]); return p[0], e }
++func (r *cramViewScan) u32() (uint32, error) {
++	var p [4]byte
++	e := r.read(p[:])
++	return binary.LittleEndian.Uint32(p[:]), e
++}
++func (r *cramViewScan) itf() (uint32, error) {
++	x, e := r.u8()
++	if e != nil {
++		return 0, e
++	}
++	var n int
++	v := uint32(x)
++	switch {
++	case x < 128:
++		return v, nil
++	case x < 192:
++		n = 1
++		v &= 63
++	case x < 224:
++		n = 2
++		v &= 31
++	case x < 240:
++		n = 3
++		v &= 15
++	default:
++		var p [4]byte
++		if e = r.read(p[:]); e != nil {
++			return 0, e
++		}
++		return uint32(x&15)<<28 | uint32(p[0])<<20 | uint32(p[1])<<12 | uint32(p[2])<<4 | uint32(p[3]&15), nil
++	}
++	for i := 0; i < n; i++ {
++		b, e := r.u8()
++		if e != nil {
++			return 0, e
++		}
++		v = v<<8 | uint32(b)
++	}
++	return v, nil
+ }
+-type CRAMContainerInfo struct{
+-	Offset,HeaderBytes,BodyBytes int64
+-	ReferenceID,Start int32
+-	Span,Records uint32
+-	RecordCounter,Bases uint64
+-	FirstBlock,BlockCount int
+-	Landmarks []int64
+-}
+-type CRAMBlockInfo struct{
+-	Container int
+-	Method,ContentType byte
+-	ContentID int32
+-	HeaderOffset,Offset,CompressedSize,DecodedSize int64
+-	SHA256 [32]byte
+-}
+-type cramViewScan struct{
+-	r *bufio.Reader
+-	pos,size int64
+-	hash hash.Hash
+-	crc hash.Hash32
+-}
+-func (r *cramViewScan) read(p []byte)error{
+-	if int64(len(p))>r.size-r.pos{return io.ErrUnexpectedEOF}
+-	n,e:=io.ReadFull(r.r,p);r.pos+=int64(n);r.hash.Write(p[:n])
+-	if r.crc!=nil{r.crc.Write(p[:n])};return e
+-}
+-func (r *cramViewScan) u8()(byte,error){var p [1]byte;e:=r.read(p[:]);return p[0],e}
+-func (r *cramViewScan) u32()(uint32,error){var p [4]byte;e:=r.read(p[:]);return binary.LittleEndian.Uint32(p[:]),e}
+-func (r *cramViewScan) itf()(uint32,error){
+-	x,e:=r.u8();if e!=nil{return 0,e}
+-	var n int;v:=uint32(x)
+-	switch {case x<128:return v,nil;case x<192:n=1;v&=63;case x<224:n=2;v&=31;case x<240:n=3;v&=15;default:
+-		var p [4]byte;if e=r.read(p[:]);e!=nil{return 0,e}
+-		return uint32(x&15)<<28|uint32(p[0])<<20|uint32(p[1])<<12|uint32(p[2])<<4|uint32(p[3]&15),nil}
+-	for i:=0;i<n;i++{b,e:=r.u8();if e!=nil{return 0,e};v=v<<8|uint32(b)}
+-	return v,nil
+-}
+-func (r *cramViewScan) ltf()(uint64,error){
+-	x,e:=r.u8();if e!=nil{return 0,e};n:=0
+-	for n<8&&x&(128>>n)!=0{n++}
++func (r *cramViewScan) ltf() (uint64, error) {
++	x, e := r.u8()
++	if e != nil {
++		return 0, e
++	}
++	n := 0
++	for n < 8 && x&(128>>n) != 0 {
++		n++
++	}
+ 	var v uint64
+-	if n<8{v=uint64(x&byte((1<<(7-n))-1))}
+-	for i:=0;i<n;i++{b,e:=r.u8();if e!=nil{return 0,e};v=v<<8|uint64(b)}
+-	return v,nil
++	if n < 8 {
++		v = uint64(x & byte((1<<(7-n))-1))
++	}
++	for i := 0; i < n; i++ {
++		b, e := r.u8()
++		if e != nil {
++			return 0, e
++		}
++		v = v<<8 | uint64(b)
++	}
++	return v, nil
+ }
+-func (r *cramViewScan) checkedCRC()error{
+-	want:=r.crc.Sum32();r.crc=nil;got,e:=r.u32();if e!=nil{return e};if got!=want{return fmt.Errorf("CRAM: framing CRC mismatch")};return nil
++func (r *cramViewScan) checkedCRC() error {
++	want := r.crc.Sum32()
++	r.crc = nil
++	got, e := r.u32()
++	if e != nil {
++		return e
++	}
++	if got != want {
++		return fmt.Errorf("CRAM: framing CRC mismatch")
++	}
++	return nil
+ }
+-func (r *cramViewScan) discard(ctx context.Context,n int64,h hash.Hash,buf []byte)error{
+-	for n>0{if e:=ctx.Err();e!=nil{return e};p:=buf[:min(n,int64(len(buf)))];if e:=r.read(p);e!=nil{return e};if h!=nil{h.Write(p)};n-=int64(len(p))};return nil
++func (r *cramViewScan) discard(ctx context.Context, n int64, h hash.Hash, buf []byte) error {
++	for n > 0 {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		p := buf[:min(n, int64(len(buf)))]
++		if e := r.read(p); e != nil {
++			return e
++		}
++		if h != nil {
++			h.Write(p)
++		}
++		n -= int64(len(p))
++	}
++	return nil
+ }
++
+ // FileTreeOpenCRAM verifies framing and pins the selected generation (0 is
+ // head). allowPrefix is for explicit recovery inspection: a complete framing
+ // prefix missing the required EOF marker is never reported as complete.
+ // maxIndexBytes=0 leaves charging to caller, otherwise bounds directory
+ // logical charges (128/block or container, 8/landmark; not total heap).
+-func (s *Store) FileTreeOpenCRAM(ctx context.Context,id string,gen uint64,path string,allowPrefix bool,maxIndexBytes int64)(*CRAMBlockView,error){
+-	if maxIndexBytes<0{return nil,fmt.Errorf("CRAM: negative index charge budget")}
+-	r,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e}
+-	f,e:=r.Open(path);if e!=nil{r.Close();return nil,e}
+-	root:=r.Root();v:=&CRAMBlockView{tree:r,src:f,info:CRAMViewInfo{Tree:root.Tree,Generation:root.Gen,RootSHA256:root.commit,Path:f.Info.Path,Inode:f.Info.Ino,Size:f.Info.Size}}
+-	if e=v.build(ctx,allowPrefix,maxIndexBytes);e!=nil{r.Close();return nil,e}
+-	return v,nil
+-}
+-func (v *CRAMBlockView) build(ctx context.Context,allowPrefix bool,budget int64)error{
+-	src:=v.src;scan:=&cramViewScan{r:bufio.NewReaderSize(io.NewSectionReader(src,0,src.Info.Size),64<<10),size:src.Info.Size,hash:sha256.New()}
+-	var h [26]byte;if e:=scan.read(h[:]);e!=nil{return e}
+-	if string(h[:4])!="CRAM"||h[4]!=3||h[5]>1{return fmt.Errorf("CRAM: not supported v3.0/v3.1 framing")}
+-	v.info.Minor=h[5];scratch:=make([]byte,64<<10);var charged int64
+-	charge:=func(n int64)error{if n<0||charged>math.MaxInt64-n||budget>0&&n>budget-charged{return fmt.Errorf("CRAM: directory charge budget")};charged+=n;return nil}
+-	endMarker:=false
+-	for scan.pos<scan.size {
+-		if e:=ctx.Err();e!=nil{return e};if e:=charge(128);e!=nil{return e}
+-		start:=scan.pos;scan.crc=crc32.NewIEEE()
+-		length,e:=scan.u32();if e!=nil{return e};if length>math.MaxInt32{return fmt.Errorf("CRAM: container length")}
+-		ref,e:=scan.itf();if e!=nil{return e};pos,e:=scan.itf();if e!=nil{return e};span,e:=scan.itf();if e!=nil{return e};records,e:=scan.itf();if e!=nil{return e}
+-		rc,e:=scan.ltf();if e!=nil{return e};bases,e:=scan.ltf();if e!=nil{return e}
+-		nb,e:=scan.itf();if e!=nil{return e};nl,e:=scan.itf();if e!=nil{return e}
+-		if nb==0||nb>length||nl>nb||records>math.MaxInt32||rc>math.MaxInt64||bases>math.MaxInt64{return fmt.Errorf("CRAM: container field geometry")}
+-		if e=charge(int64(nl)*8);e!=nil{return e}
+-		c:=CRAMContainerInfo{Offset:start,BodyBytes:int64(length),ReferenceID:int32(ref),Start:int32(pos),Span:span,Records:records,RecordCounter:rc,Bases:bases,FirstBlock:len(v.blocks)}
+-		for i:=uint32(0);i<nl;i++{x,e:=scan.itf();if e!=nil{return e};if x>=length{return fmt.Errorf("CRAM: landmark extent")};c.Landmarks=append(c.Landmarks,int64(x))}
+-		if e=scan.checkedCRC();e!=nil{return e};body:=scan.pos;c.HeaderBytes=body-start
+-		if int64(length)>scan.size-body{return io.ErrUnexpectedEOF};end:=body+int64(length)
+-		for i:=uint32(0);i<nb;i++{
+-			if e=ctx.Err();e!=nil{return e};if e=charge(128);e!=nil{return e}
+-			blockStart:=scan.pos;scan.crc=crc32.NewIEEE()
+-			method,e:=scan.u8();if e!=nil{return e};typ,e:=scan.u8();if e!=nil{return e};cid,e:=scan.itf();if e!=nil{return e};n,e:=scan.itf();if e!=nil{return e};d,e:=scan.itf();if e!=nil{return e}
+-			if method>4&&v.info.Minor==0||method>8||typ==3||typ>5||n>math.MaxInt32||d>math.MaxInt32||method==0&&n!=d||d==0&&n!=0||scan.pos>end-4||int64(n)>end-4-scan.pos{return fmt.Errorf("CRAM: block field geometry")}
+-			b:=CRAMBlockInfo{Container:len(v.containers),Method:method,ContentType:typ,ContentID:int32(cid),HeaderOffset:blockStart,Offset:scan.pos,CompressedSize:int64(n),DecodedSize:int64(d)}
+-			ph:=sha256.New();if e=scan.discard(ctx,int64(n),ph,scratch);e!=nil{return e};copy(b.SHA256[:],ph.Sum(nil));if e=scan.checkedCRC();e!=nil{return e}
+-			v.blocks=append(v.blocks,b)
+-		}
+-		c.BlockCount=len(v.blocks)-c.FirstBlock
+-		for _,x:=range c.Landmarks{
+-            blocks:=v.blocks[c.FirstBlock:]
+-            i:=sort.Search(len(blocks),func(i int)bool{return blocks[i].HeaderOffset>=body+x})
+-            if i==len(blocks)||blocks[i].HeaderOffset!=body+x{return fmt.Errorf("CRAM: landmark not at block boundary")}
+-        }
+-		if scan.pos>end||scan.pos<end&&len(v.containers)!=0{return fmt.Errorf("CRAM: container extent")}
+-		if e=scan.discard(ctx,end-scan.pos,nil,scratch);e!=nil{return e}
+-		endMarker=false
+-		if end-start==38&&c.ReferenceID==-1&&c.Start==4542278&&c.Records==0{
++func (s *Store) FileTreeOpenCRAM(ctx context.Context, id string, gen uint64, path string, allowPrefix bool, maxIndexBytes int64) (*CRAMBlockView, error) {
++	if maxIndexBytes < 0 {
++		return nil, fmt.Errorf("CRAM: negative index charge budget")
++	}
++	r, e := s.FileTreeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	f, e := r.Open(path)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	root := r.Root()
++	v := &CRAMBlockView{tree: r, src: f, info: CRAMViewInfo{Tree: root.Tree, Generation: root.Gen, RootSHA256: root.commit, Path: f.Info.Path, Inode: f.Info.Ino, Size: f.Info.Size}}
++	if e = v.build(ctx, allowPrefix, maxIndexBytes); e != nil {
++		r.Close()
++		return nil, e
++	}
++	return v, nil
++}
++func (v *CRAMBlockView) build(ctx context.Context, allowPrefix bool, budget int64) error {
++	src := v.src
++	scan := &cramViewScan{r: bufio.NewReaderSize(io.NewSectionReader(src, 0, src.Info.Size), 64<<10), size: src.Info.Size, hash: sha256.New()}
++	var h [26]byte
++	if e := scan.read(h[:]); e != nil {
++		return e
++	}
++	if string(h[:4]) != "CRAM" || h[4] != 3 || h[5] > 1 {
++		return fmt.Errorf("CRAM: not supported v3.0/v3.1 framing")
++	}
++	v.info.Minor = h[5]
++	scratch := make([]byte, 64<<10)
++	var charged int64
++	charge := func(n int64) error {
++		if n < 0 || charged > math.MaxInt64-n || budget > 0 && n > budget-charged {
++			return fmt.Errorf("CRAM: directory charge budget")
++		}
++		charged += n
++		return nil
++	}
++	endMarker := false
++	for scan.pos < scan.size {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		if e := charge(128); e != nil {
++			return e
++		}
++		start := scan.pos
++		scan.crc = crc32.NewIEEE()
++		length, e := scan.u32()
++		if e != nil {
++			return e
++		}
++		if length > math.MaxInt32 {
++			return fmt.Errorf("CRAM: container length")
++		}
++		ref, e := scan.itf()
++		if e != nil {
++			return e
++		}
++		pos, e := scan.itf()
++		if e != nil {
++			return e
++		}
++		span, e := scan.itf()
++		if e != nil {
++			return e
++		}
++		records, e := scan.itf()
++		if e != nil {
++			return e
++		}
++		rc, e := scan.ltf()
++		if e != nil {
++			return e
++		}
++		bases, e := scan.ltf()
++		if e != nil {
++			return e
++		}
++		nb, e := scan.itf()
++		if e != nil {
++			return e
++		}
++		nl, e := scan.itf()
++		if e != nil {
++			return e
++		}
++		if nb == 0 || nb > length || nl > nb || records > math.MaxInt32 || rc > math.MaxInt64 || bases > math.MaxInt64 {
++			return fmt.Errorf("CRAM: container field geometry")
++		}
++		if e = charge(int64(nl) * 8); e != nil {
++			return e
++		}
++		c := CRAMContainerInfo{Offset: start, BodyBytes: int64(length), ReferenceID: int32(ref), Start: int32(pos), Span: span, Records: records, RecordCounter: rc, Bases: bases, FirstBlock: len(v.blocks)}
++		for i := uint32(0); i < nl; i++ {
++			x, e := scan.itf()
++			if e != nil {
++				return e
++			}
++			if x >= length {
++				return fmt.Errorf("CRAM: landmark extent")
++			}
++			c.Landmarks = append(c.Landmarks, int64(x))
++		}
++		if e = scan.checkedCRC(); e != nil {
++			return e
++		}
++		body := scan.pos
++		c.HeaderBytes = body - start
++		if int64(length) > scan.size-body {
++			return io.ErrUnexpectedEOF
++		}
++		end := body + int64(length)
++		for i := uint32(0); i < nb; i++ {
++			if e = ctx.Err(); e != nil {
++				return e
++			}
++			if e = charge(128); e != nil {
++				return e
++			}
++			blockStart := scan.pos
++			scan.crc = crc32.NewIEEE()
++			method, e := scan.u8()
++			if e != nil {
++				return e
++			}
++			typ, e := scan.u8()
++			if e != nil {
++				return e
++			}
++			cid, e := scan.itf()
++			if e != nil {
++				return e
++			}
++			n, e := scan.itf()
++			if e != nil {
++				return e
++			}
++			d, e := scan.itf()
++			if e != nil {
++				return e
++			}
++			if method > 4 && v.info.Minor == 0 || method > 8 || typ == 3 || typ > 5 || n > math.MaxInt32 || d > math.MaxInt32 || method == 0 && n != d || d == 0 && n != 0 || scan.pos > end-4 || int64(n) > end-4-scan.pos {
++				return fmt.Errorf("CRAM: block field geometry")
++			}
++			b := CRAMBlockInfo{Container: len(v.containers), Method: method, ContentType: typ, ContentID: int32(cid), HeaderOffset: blockStart, Offset: scan.pos, CompressedSize: int64(n), DecodedSize: int64(d)}
++			ph := sha256.New()
++			if e = scan.discard(ctx, int64(n), ph, scratch); e != nil {
++				return e
++			}
++			copy(b.SHA256[:], ph.Sum(nil))
++			if e = scan.checkedCRC(); e != nil {
++				return e
++			}
++			v.blocks = append(v.blocks, b)
++		}
++		c.BlockCount = len(v.blocks) - c.FirstBlock
++		for _, x := range c.Landmarks {
++			blocks := v.blocks[c.FirstBlock:]
++			i := sort.Search(len(blocks), func(i int) bool { return blocks[i].HeaderOffset >= body+x })
++			if i == len(blocks) || blocks[i].HeaderOffset != body+x {
++				return fmt.Errorf("CRAM: landmark not at block boundary")
++			}
++		}
++		if scan.pos > end || scan.pos < end && len(v.containers) != 0 {
++			return fmt.Errorf("CRAM: container extent")
++		}
++		if e = scan.discard(ctx, end-scan.pos, nil, scratch); e != nil {
++			return e
++		}
++		endMarker = false
++		if end-start == 38 && c.ReferenceID == -1 && c.Start == 4542278 && c.Records == 0 {
+ 			// Canonical v3 EOF container as specified in CRAMv3 section 9.
+-			want:=[]byte{15,0,0,0,255,255,255,255,15,224,69,79,70,0,0,0,0,1,0,5,189,217,79,0,1,0,6,6,1,0,1,0,1,0,238,99,1,75}
+-			var got [38]byte;if e=cramReadExact(src,got[:],start);e!=nil{return e};endMarker=bytes.Equal(got[:],want)
++			want := []byte{15, 0, 0, 0, 255, 255, 255, 255, 15, 224, 69, 79, 70, 0, 0, 0, 0, 1, 0, 5, 189, 217, 79, 0, 1, 0, 6, 6, 1, 0, 1, 0, 1, 0, 238, 99, 1, 75}
++			var got [38]byte
++			if e = cramReadExact(src, got[:], start); e != nil {
++				return e
++			}
++			endMarker = bytes.Equal(got[:], want)
+ 		}
+-		v.containers=append(v.containers,c)
++		v.containers = append(v.containers, c)
++	}
++	if len(v.containers) == 0 || (!endMarker && !allowPrefix) {
++		return fmt.Errorf("CRAM: required terminal marker missing")
+ 	}
+-	if len(v.containers)==0||(!endMarker&&!allowPrefix){return fmt.Errorf("CRAM: required terminal marker missing")}
+-	copy(v.info.SHA256[:],scan.hash.Sum(nil));v.info.ContainerCount=len(v.containers);v.info.BlockCount=len(v.blocks);v.info.TerminalEOF=endMarker;return nil
++	copy(v.info.SHA256[:], scan.hash.Sum(nil))
++	v.info.ContainerCount = len(v.containers)
++	v.info.BlockCount = len(v.blocks)
++	v.info.TerminalEOF = endMarker
++	return nil
+ }
+-func (v *CRAMBlockView) Info()CRAMViewInfo{return v.info}
+-func (v *CRAMBlockView) Container(i int)(CRAMContainerInfo,error){
+-	v.mu.Lock();defer v.mu.Unlock();if v.closed{return CRAMContainerInfo{},fs.ErrClosed}
+-	if i<0||i>=len(v.containers){return CRAMContainerInfo{},fmt.Errorf("CRAM: container index")}
+-	c:=v.containers[i];c.Landmarks=slices.Clone(c.Landmarks);return c,nil
+-}
+-func (v *CRAMBlockView) Block(i int)(CRAMBlockInfo,error){
+-	v.mu.Lock();defer v.mu.Unlock();if v.closed{return CRAMBlockInfo{},fs.ErrClosed}
+-	if i<0||i>=len(v.blocks){return CRAMBlockInfo{},fmt.Errorf("CRAM: block index")};return v.blocks[i],nil
++func (v *CRAMBlockView) Info() CRAMViewInfo { return v.info }
++func (v *CRAMBlockView) Container(i int) (CRAMContainerInfo, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return CRAMContainerInfo{}, fs.ErrClosed
++	}
++	if i < 0 || i >= len(v.containers) {
++		return CRAMContainerInfo{}, fmt.Errorf("CRAM: container index")
++	}
++	c := v.containers[i]
++	c.Landmarks = slices.Clone(c.Landmarks)
++	return c, nil
+ }
+-func (v *CRAMBlockView) Close()error{
+-	v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;v.containers=nil;v.blocks=nil;return v.tree.Close()
++func (v *CRAMBlockView) Block(i int) (CRAMBlockInfo, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return CRAMBlockInfo{}, fs.ErrClosed
++	}
++	if i < 0 || i >= len(v.blocks) {
++		return CRAMBlockInfo{}, fmt.Errorf("CRAM: block index")
++	}
++	return v.blocks[i], nil
++}
++func (v *CRAMBlockView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	v.containers = nil
++	v.blocks = nil
++	return v.tree.Close()
+ }
++
+ // ReadRawAt reads a range of the original compressed payload; like other
+ // native FileTree reads the physical chunks touched are verified, not the full
+ // block again. Open already validated the complete pinned source.
+-func (v *CRAMBlockView) ReadRawAt(i int,p []byte,off int64)(int,error){
+-	v.mu.Lock();defer v.mu.Unlock();if v.closed{return 0,fs.ErrClosed};if i<0||i>=len(v.blocks)||off<0{return 0,fmt.Errorf("CRAM: block/range")}
+-	b:=v.blocks[i];if len(p)==0{return 0,nil};if off>=b.CompressedSize{return 0,io.EOF}
+-	n:=int(min(int64(len(p)),b.CompressedSize-off));got,e:=v.src.ReadAt(p[:n],b.Offset+off)
+-	if got!=n{if e==nil{e=io.ErrUnexpectedEOF};return got,e};if e!=nil&&e!=io.EOF{return got,e};if n<len(p){return n,io.EOF};return n,nil
++func (v *CRAMBlockView) ReadRawAt(i int, p []byte, off int64) (int, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return 0, fs.ErrClosed
++	}
++	if i < 0 || i >= len(v.blocks) || off < 0 {
++		return 0, fmt.Errorf("CRAM: block/range")
++	}
++	b := v.blocks[i]
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= b.CompressedSize {
++		return 0, io.EOF
++	}
++	n := int(min(int64(len(p)), b.CompressedSize-off))
++	got, e := v.src.ReadAt(p[:n], b.Offset+off)
++	if got != n {
++		if e == nil {
++			e = io.ErrUnexpectedEOF
++		}
++		return got, e
++	}
++	if e != nil && e != io.EOF {
++		return got, e
++	}
++	if n < len(p) {
++		return n, io.EOF
++	}
++	return n, nil
+ }
++
+ // DecodeBlock reads the selected payload, verifies its exact compressed SHA,
+-// and decodes supported primitive methods (raw, gzip, bzip2, rANS4x8).
++// and decodes supported primitives (raw, gzip, bzip2, rANS4x8 and Nx16).
+ // maxBytes is caller-specified allocation budget for each input/output extent,
+ // not a format ceiling. Other methods remain available as exact opaque bytes.
+-func (v *CRAMBlockView) DecodeBlock(i int,maxBytes int64)([]byte,error){
+-	v.mu.Lock();defer v.mu.Unlock()
+-	if v.closed{return nil,fs.ErrClosed};if i<0||i>=len(v.blocks){return nil,fmt.Errorf("CRAM: block index")}
+-	b:=v.blocks[i]
+-	if maxBytes<0||b.CompressedSize>maxBytes||b.DecodedSize>maxBytes||b.CompressedSize>int64(int(^uint(0)>>1))||b.DecodedSize>int64(int(^uint(0)>>1)){return nil,fmt.Errorf("CRAM: caller decode budget")}
+-	raw:=make([]byte,b.CompressedSize);if e:=cramReadExact(v.src,raw,b.Offset);e!=nil{return nil,e};if sha256.Sum256(raw)!=b.SHA256{return nil,errRepMismatch}
+-	if b.DecodedSize==0{return []byte{},nil}
+-	if b.Method==0{return raw,nil}
+-	if b.Method==4{p,_,e:=cramRANS4x8Decode(raw,int(b.DecodedSize));return p,e}
+-	src:=bytes.NewReader(raw);var rd io.Reader;var gz *gzip.Reader
+-	switch b.Method{case 1:var e error;gz,e=gzip.NewReader(src);if e!=nil{return nil,e};gz.Multistream(false);rd=gz
+-	case 2:rd=bzip2.NewReader(src);default:return nil,errRepUnsupported}
+-	p,e:=io.ReadAll(io.LimitReader(rd,b.DecodedSize+1));if gz!=nil{ce:=gz.Close();if e==nil{e=ce}}
+-	if e!=nil{return nil,e};if int64(len(p))!=b.DecodedSize||src.Len()!=0{return nil,errRepMismatch};return p,nil
++func (v *CRAMBlockView) DecodeBlock(i int, maxBytes int64) ([]byte, error) {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil, fs.ErrClosed
++	}
++	if i < 0 || i >= len(v.blocks) {
++		return nil, fmt.Errorf("CRAM: block index")
++	}
++	b := v.blocks[i]
++	if maxBytes < 0 || b.CompressedSize > maxBytes || b.DecodedSize > maxBytes || b.CompressedSize > int64(int(^uint(0)>>1)) || b.DecodedSize > int64(int(^uint(0)>>1)) {
++		return nil, fmt.Errorf("CRAM: caller decode budget")
++	}
++	raw := make([]byte, b.CompressedSize)
++	if e := cramReadExact(v.src, raw, b.Offset); e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(raw) != b.SHA256 {
++		return nil, errRepMismatch
++	}
++	if b.DecodedSize == 0 {
++		return []byte{}, nil
++	}
++	if b.Method == 0 {
++		return raw, nil
++	}
++	if b.Method == 4 {
++		p, _, e := cramRANS4x8Decode(raw, int(b.DecodedSize))
++		return p, e
++	}
++	if b.Method == 5 {
++		return cramNxDecode(raw, int(b.DecodedSize), maxBytes, 0)
++	}
++	src := bytes.NewReader(raw)
++	var rd io.Reader
++	var gz *gzip.Reader
++	switch b.Method {
++	case 1:
++		var e error
++		gz, e = gzip.NewReader(src)
++		if e != nil {
++			return nil, e
++		}
++		gz.Multistream(false)
++		rd = gz
++	case 2:
++		rd = bzip2.NewReader(src)
++	default:
++		return nil, errRepUnsupported
++	}
++	p, e := io.ReadAll(io.LimitReader(rd, b.DecodedSize+1))
++	if gz != nil {
++		ce := gz.Close()
++		if e == nil {
++			e = ce
++		}
++	}
++	if e != nil {
++		return nil, e
++	}
++	if int64(len(p)) != b.DecodedSize || src.Len() != 0 {
++		return nil, errRepMismatch
++	}
++	return p, nil
+ }
+-func cramReadExact(r io.ReaderAt,p []byte,off int64)error{
+-	n,e:=r.ReadAt(p,off);if n!=len(p){if e!=nil{return e};return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil
++func cramReadExact(r io.ReaderAt, p []byte, off int64) error {
++	n, e := r.ReadAt(p, off)
++	if n != len(p) {
++		if e != nil {
++			return e
++		}
++		return io.ErrUnexpectedEOF
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
+ }
+ 
+ const cramRANSL = uint32(1 << 23)
+@@ -342557,3 +342881,603 @@
+ 	rec.terminal = states
+ 	return out, rec, nil
+ }
++
++// Nx16 decoder with exact external expected extent and explicit intermediate
++// allocation limit. Four/32 lanes, order0/1, optional compressed frequency
++// tables, CAT/PACK/RLE and recursive stripes share checked byte parsing.
++const cramNx16L = uint32(1 << 15)
++
++type cramNxRead struct {
++	raw []byte
++	at  int
++}
++
++func (r *cramNxRead) take(n int) ([]byte, error) {
++	if n < 0 || n > len(r.raw)-r.at {
++		return nil, io.ErrUnexpectedEOF
++	}
++	p := r.raw[r.at : r.at+n]
++	r.at += n
++	return p, nil
++}
++func (r *cramNxRead) byte() (byte, error) {
++	p, e := r.take(1)
++	if e != nil {
++		return 0, e
++	}
++	return p[0], nil
++}
++func (r *cramNxRead) var7() (uint32, error) {
++	var x uint64
++	for i := 0; i < 5; i++ {
++		b, e := r.byte()
++		if e != nil {
++			return 0, e
++		}
++		x = (x << 7) | uint64(b&127)
++		if x > math.MaxUint32 {
++			return 0, fmt.Errorf("Nx16 integer overflow")
++		}
++		if b < 128 {
++			return uint32(x), nil
++		}
++	}
++	return 0, fmt.Errorf("Nx16 integer width")
++}
++func (r *cramNxRead) alphabet() ([]byte, error) {
++	s, e := r.byte()
++	if e != nil {
++		return nil, e
++	}
++	var seen [256]bool
++	var a []byte
++	run := 0
++	for {
++		if seen[s] {
++			return nil, fmt.Errorf("Nx16 alphabet duplicate")
++		}
++		seen[s] = true
++		a = append(a, s)
++		if run > 0 {
++			if s == 255 {
++				return nil, fmt.Errorf("Nx16 alphabet run")
++			}
++			s++
++			run--
++		} else if s < 255 && r.at < len(r.raw) && r.raw[r.at] == s+1 {
++			s, e = r.byte()
++			if e != nil {
++				return nil, e
++			}
++			n, e := r.byte()
++			if e != nil {
++				return nil, e
++			}
++			run = int(n)
++		} else {
++			s, e = r.byte()
++			if e != nil {
++				return nil, e
++			}
++		}
++		if s == 0 {
++			return a, nil
++		}
++	}
++}
++
++type cramNxTable struct {
++	freq, cum [256]uint16
++	sym       []byte
++}
++
++func cramNxNorm(f [256]uint32, bits uint) (*cramNxTable, error) {
++	var sum uint64
++	for _, v := range f {
++		sum += uint64(v)
++	}
++	target := uint64(1) << bits
++	if sum == 0 {
++		return nil, nil
++	}
++	if sum > target || sum&(sum-1) != 0 {
++		return nil, fmt.Errorf("Nx16 frequency total")
++	}
++	scale := target / sum
++	t := &cramNxTable{sym: make([]byte, int(target))}
++	var pos uint64
++	for i, v := range f {
++		n := uint64(v) * scale
++		t.cum[i] = uint16(pos)
++		t.freq[i] = uint16(n)
++		for j := uint64(0); j < n; j++ {
++			t.sym[pos+j] = byte(i)
++		}
++		pos += n
++	}
++	if pos != target {
++		return nil, fmt.Errorf("Nx16 normalized total")
++	}
++	return t, nil
++}
++func (r *cramNxRead) table0() (*cramNxTable, error) {
++	a, e := r.alphabet()
++	if e != nil {
++		return nil, e
++	}
++	var f [256]uint32
++	for _, s := range a {
++		v, e := r.var7()
++		if e != nil {
++			return nil, e
++		}
++		if v == 0 {
++			return nil, fmt.Errorf("Nx16 zero order0 frequency")
++		}
++		f[s] = v
++	}
++	t, e := cramNxNorm(f, 12)
++	if e == nil && t == nil {
++		return nil, fmt.Errorf("Nx16 empty table")
++	}
++	return t, e
++}
++func cramNxChecked(n uint32, limit int64) (int, error) {
++	if int64(n) > limit || uint64(n) > uint64(int(^uint(0)>>1)) {
++		return 0, fmt.Errorf("Nx16 allocation budget")
++	}
++	return int(n), nil
++}
++func cramNxCore(r *cramNxRead, n, lanes int, order bool, limit int64, work *repDecodeWork) ([]byte, error) {
++	if e := work.step(1); e != nil {
++		return nil, e
++	}
++	var tab [256]*cramNxTable
++	bits := uint(12)
++	if !order {
++		if e := work.reserveBytes(5120); e != nil {
++			return nil, e
++		}
++		t, e := r.table0()
++		if e != nil {
++			return nil, e
++		}
++		tab[0] = t
++	} else {
++		flag, e := r.byte()
++		if e != nil {
++			return nil, e
++		}
++		bits = uint(flag >> 4)
++		if bits != 10 && bits != 12 || flag&14 != 0 {
++			return nil, fmt.Errorf("Nx16 order1 flags")
++		}
++		source := r
++		if flag&1 != 0 {
++			u, e := r.var7()
++			if e != nil {
++				return nil, e
++			}
++			expected, e := cramNxChecked(u, limit)
++			if e != nil {
++				return nil, e
++			}
++			z, e := r.var7()
++			if e != nil {
++				return nil, e
++			}
++			size, e := cramNxChecked(z, limit)
++			if e != nil {
++				return nil, e
++			}
++			b, e := r.take(size)
++			if e != nil {
++				return nil, e
++			}
++			sub := &cramNxRead{raw: b}
++			p, e := cramNxCore(sub, expected, 4, false, limit, work)
++			if e != nil {
++				return nil, e
++			}
++			if sub.at != len(b) {
++				return nil, fmt.Errorf("Nx16 compressed table extent")
++			}
++			source = &cramNxRead{raw: p}
++		}
++		a, e := source.alphabet()
++		if e != nil {
++			return nil, e
++		}
++		if e := work.reserveBytes(int64(len(a)) * (1024 + int64(1<<bits))); e != nil {
++			return nil, e
++		}
++		for _, i := range a {
++			var f [256]uint32
++			run := 0
++			for _, j := range a {
++				if run > 0 {
++					run--
++					continue
++				}
++				v, e := source.var7()
++				if e != nil {
++					return nil, e
++				}
++				f[j] = v
++				if v == 0 {
++					b, e := source.byte()
++					if e != nil {
++						return nil, e
++					}
++					run = int(b)
++				}
++			}
++			if run != 0 {
++				return nil, fmt.Errorf("Nx16 frequency run exceeds alphabet")
++			}
++			t, e := cramNxNorm(f, bits)
++			if e != nil {
++				return nil, e
++			}
++			tab[i] = t
++		}
++		if source != r && source.at != len(source.raw) {
++			return nil, fmt.Errorf("Nx16 table trailing bytes")
++		}
++	}
++	if n < 0 || int64(n) > limit || lanes != 4 && lanes != 32 {
++		return nil, fmt.Errorf("Nx16 core geometry")
++	}
++	var states [32]uint32
++	var last [32]byte
++	for i := 0; i < lanes; i++ {
++		p, e := r.take(4)
++		if e != nil {
++			return nil, e
++		}
++		states[i] = binary.LittleEndian.Uint32(p)
++		if states[i] < cramNx16L || states[i] >= 1<<31 {
++			return nil, fmt.Errorf("Nx16 state bound")
++		}
++	}
++	if e := work.reserveBytes(int64(n)); e != nil {
++		return nil, e
++	}
++	out := make([]byte, n)
++	mask := uint32((1 << bits) - 1)
++	get := func(j, pos int) error {
++		t := tab[0]
++		if order {
++			t = tab[last[j]]
++		}
++		if t == nil {
++			return fmt.Errorf("Nx16 context absent")
++		}
++		x := states[j]
++		res := x & mask
++		s := t.sym[res]
++		f, c := uint32(t.freq[s]), uint32(t.cum[s])
++		if f == 0 || res < c || res-c >= f {
++			return fmt.Errorf("Nx16 symbol table")
++		}
++		x64 := uint64(x>>bits)*uint64(f) + uint64(res-c)
++		if x64 >= 1<<32 {
++			return fmt.Errorf("Nx16 state overflow")
++		}
++		x = uint32(x64)
++		if x < cramNx16L {
++			p, e := r.take(2)
++			if e != nil {
++				return e
++			}
++			x = x<<16 | uint32(binary.LittleEndian.Uint16(p))
++			if x < cramNx16L {
++				return fmt.Errorf("Nx16 renorm bound")
++			}
++		}
++		states[j], last[j], out[pos] = x, s, s
++		return nil
++	}
++	if !order {
++		for i := range out {
++			if e := get(i%lanes, i); e != nil {
++				return nil, e
++			}
++		}
++	} else {
++		q := n / lanes
++		for i := 0; i < q; i++ {
++			for j := 0; j < lanes; j++ {
++				if e := get(j, i+j*q); e != nil {
++					return nil, e
++				}
++			}
++		}
++		for i := q * lanes; i < n; i++ {
++			if e := get(lanes-1, i); e != nil {
++				return nil, e
++			}
++		}
++	}
++	for _, x := range states[:lanes] {
++		if x != cramNx16L {
++			return nil, fmt.Errorf("Nx16 terminal state")
++		}
++	}
++	return out, nil
++}
++func cramNxDecode(raw []byte, expected int, limit int64, depth int) ([]byte, error) {
++	if limit < 0 {
++		return nil, errRepLimit
++	}
++	return cramNxDecodeWork(raw, expected, limit, depth, newRepDecodeWork(limit))
++}
++func cramNxDecodeWork(raw []byte, expected int, limit int64, depth int, work *repDecodeWork) ([]byte, error) {
++	if e := work.step(1); e != nil {
++		return nil, e
++	}
++	if expected < 0 || int64(expected) > limit || int64(len(raw)) > limit || depth > 32 {
++		return nil, fmt.Errorf("Nx16 decode work bound")
++	}
++	r := &cramNxRead{raw: raw}
++	flag, e := r.byte()
++	if e != nil {
++		return nil, e
++	}
++	if flag&2 != 0 {
++		return nil, fmt.Errorf("Nx16 reserved flag")
++	}
++	if flag&16 == 0 {
++		n, e := r.var7()
++		if e != nil {
++			return nil, e
++		}
++		if uint64(n) != uint64(expected) {
++			return nil, fmt.Errorf("Nx16 decoded extent")
++		}
++	}
++	if flag&8 != 0 {
++		n, e := r.byte()
++		if e != nil {
++			return nil, e
++		}
++		if n == 0 {
++			return nil, fmt.Errorf("Nx16 zero stripes")
++		}
++		if e := work.reserveBytes(int64(n) * 8); e != nil {
++			return nil, e
++		}
++		lengths := make([]int, int(n))
++		for i := range lengths {
++			v, e := r.var7()
++			if e != nil {
++				return nil, e
++			}
++			lengths[i], e = cramNxChecked(v, limit)
++			if e != nil {
++				return nil, e
++			}
++		}
++		if e := work.reserveBytes(int64(expected)); e != nil {
++			return nil, e
++		}
++		out := make([]byte, expected)
++		for i, l := range lengths {
++			p, e := r.take(l)
++			if e != nil {
++				return nil, e
++			}
++			nn := expected / int(n)
++			if i < expected%int(n) {
++				nn++
++			}
++			d, e := cramNxDecodeWork(p, nn, limit, depth+1, work)
++			if e != nil {
++				return nil, e
++			}
++			for j, x := range d {
++				out[j*int(n)+i] = x
++			}
++		}
++		if r.at != len(raw) {
++			return nil, fmt.Errorf("Nx16 stripe trailing bytes")
++		}
++		return out, nil
++	}
++	lanes := 4
++	if flag&4 != 0 {
++		lanes = 32
++	}
++	length := expected
++	var mapping []byte
++	packLength := 0
++	if flag&128 != 0 {
++		packLength = length
++		n, e := r.byte()
++		if e != nil {
++			return nil, e
++		}
++		if n == 0 || n > 16 {
++			return nil, fmt.Errorf("Nx16 pack alphabet")
++		}
++		mapping, e = r.take(int(n))
++		if e != nil {
++			return nil, e
++		}
++		var seen [256]bool
++		for _, x := range mapping {
++			if seen[x] {
++				return nil, fmt.Errorf("Nx16 pack duplicate")
++			}
++			seen[x] = true
++		}
++		x, e := r.var7()
++		if e != nil {
++			return nil, e
++		}
++		length, e = cramNxChecked(x, limit)
++		if e != nil {
++			return nil, e
++		}
++		per := 1
++		if n <= 2 {
++			per = 8
++		} else if n <= 4 {
++			per = 4
++		} else {
++			per = 2
++		}
++		want := 0
++		if n > 1 {
++			want = packLength / per
++			if packLength%per != 0 {
++				want++
++			}
++		}
++		if want != length {
++			return nil, fmt.Errorf("Nx16 packed extent")
++		}
++	}
++	var selected [256]bool
++	var runs *cramNxRead
++	rleLength := 0
++	if flag&64 != 0 {
++		rleLength = length
++		ml, e := r.var7()
++		if e != nil {
++			return nil, e
++		}
++		literal, e := r.var7()
++		if e != nil {
++			return nil, e
++		}
++		length, e = cramNxChecked(literal, limit)
++		if e != nil {
++			return nil, e
++		}
++		if length > rleLength {
++			return nil, fmt.Errorf("Nx16 literal extent")
++		}
++		un, e := cramNxChecked(ml/2, limit)
++		if e != nil {
++			return nil, e
++		}
++		var meta []byte
++		if ml&1 != 0 {
++			meta, e = r.take(un)
++		} else {
++			cn, e := r.var7()
++			if e != nil {
++				return nil, e
++			}
++			l, e := cramNxChecked(cn, limit)
++			if e != nil {
++				return nil, e
++			}
++			p, e := r.take(l)
++			if e != nil {
++				return nil, e
++			}
++			sub := &cramNxRead{raw: p}
++			meta, e = cramNxCore(sub, un, lanes, false, limit, work)
++			if e == nil && sub.at != len(p) {
++				return nil, fmt.Errorf("Nx16 RLE metadata extent")
++			}
++		}
++		if e != nil {
++			return nil, e
++		}
++		runs = &cramNxRead{raw: meta}
++		ns, e := runs.byte()
++		if e != nil {
++			return nil, e
++		}
++		nn := int(ns)
++		if nn == 0 {
++			nn = 256
++		}
++		for i := 0; i < nn; i++ {
++			x, e := runs.byte()
++			if e != nil {
++				return nil, e
++			}
++			if selected[x] {
++				return nil, fmt.Errorf("Nx16 run duplicate")
++			}
++			selected[x] = true
++		}
++	}
++	var p []byte
++	if flag&32 != 0 {
++		p, e = r.take(length)
++	} else {
++		p, e = cramNxCore(r, length, lanes, flag&1 != 0, limit, work)
++	}
++	if e != nil {
++		return nil, e
++	}
++	if r.at != len(raw) {
++		return nil, fmt.Errorf("Nx16 trailing input")
++	}
++	if runs != nil {
++		if e := work.reserveBytes(int64(rleLength)); e != nil {
++			return nil, e
++		}
++		out := make([]byte, 0, rleLength)
++		for _, x := range p {
++			n := uint64(1)
++			if selected[x] {
++				v, e := runs.var7()
++				if e != nil {
++					return nil, e
++				}
++				n += uint64(v)
++			}
++			if n > uint64(rleLength-len(out)) {
++				return nil, fmt.Errorf("Nx16 run exceeds result")
++			}
++			for j := uint64(0); j < n; j++ {
++				out = append(out, x)
++			}
++		}
++		if len(out) != rleLength || runs.at != len(runs.raw) {
++			return nil, fmt.Errorf("Nx16 run extent")
++		}
++		p = out
++	}
++	if mapping != nil {
++		if e := work.reserveBytes(int64(packLength)); e != nil {
++			return nil, e
++		}
++		out := make([]byte, packLength)
++		if len(mapping) == 1 {
++			for i := range out {
++				out[i] = mapping[0]
++			}
++		} else {
++			bits := uint(1)
++			if len(mapping) > 4 {
++				bits = 4
++			} else if len(mapping) > 2 {
++				bits = 2
++			}
++			per := 8 / int(bits)
++			mask := byte((1 << bits) - 1)
++			for i := range out {
++				if i/per >= len(p) {
++					return nil, io.ErrUnexpectedEOF
++				}
++				x := (p[i/per] >> uint((i%per)*int(bits))) & mask
++				if int(x) >= len(mapping) {
++					return nil, fmt.Errorf("Nx16 packed symbol")
++				}
++				out[i] = mapping[x]
++			}
++		}
++		p = out
++	}
++	if len(p) != expected {
++		return nil, fmt.Errorf("Nx16 final extent")
++	}
++	return p, nil
++}

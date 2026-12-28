@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeCRAMBlockView2902
+    regression_test.go:196: actual native immutable CRAM=largeaux-java.cram containers=3 blocks=12 decoded independently verified=12 opaque=0 terminal=true
+    regression_test.go:196: actual native immutable CRAM=mpileup1.cram containers=4 blocks=174 decoded independently verified=174 opaque=0 terminal=true
+    regression_test.go:196: actual native immutable CRAM=quickcheck30-truncated.cram containers=2 blocks=25 decoded independently verified=25 opaque=0 terminal=false
+    regression_test.go:196: actual native immutable CRAM=quickcheck30.cram containers=3 blocks=26 decoded independently verified=26 opaque=0 terminal=true
+    regression_test.go:196: actual native immutable CRAM=range.cram containers=6 blocks=55 decoded independently verified=55 opaque=0 terminal=true
+--- PASS: TestBacklogNativeCRAMBlockView2902 (0.06s)
+=== RUN   TestBacklogNativeNx16Decode2913
+    regression_test.go:359: actual native source Nx16 original=98 generated=48 unique-by-wire count=146 decoded=1012761 compressed=322022 flags=map[0:40 1:4 4:2 5:2 8:5 9:11 16:4 17:4 32:1 48:1 64:2 65:1 69:1 96:10 100:1 160:48 224:9] wall=194.920571ms
+--- PASS: TestBacklogNativeNx16Decode2913 (0.21s)
+PASS
