@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/flate"
 	"crypto/sha256"
+	"io"
 	"sync"
 	"testing"
 )
@@ -145,6 +146,118 @@ func TestAstraSerialPages(t *testing.T) {
 	for i := range s.serialRuns {
 		if s.serialRuns[i].current != nil {
 			t.Fatal("retained group")
+		}
+	}
+	df127Idle(t)
+
+	// Use different physical windows without the first-chunk hint.
+	part := func(lo, hi int) *manifestReader {
+		m := reader()
+		start := int64(locs[lo].off) - w.rh
+		end := int64(locs[hi-1].off) + int64(locs[hi-1].stored)
+		m.window.buf = m.window.buf[start-w.start : end-w.start : end-w.start]
+		m.window.start = start
+		m.sums, m.locs = m.sums[lo:hi], m.locs[lo:hi]
+		m.pr.stream = nil
+		m.m = &servedManifest{man: manifestV1{TotalLength: 9 << 20}}
+		m.rng = byteRange{start: int64(lo + 1), end: 6 << 20}
+		m.interest = &s.runInterest[lo]
+		m.interest.Add(1)
+		return m
+	}
+	read := func(r *manifestReader, i, base int) []byte {
+		v, err := r.serialRecord(i-base, r.sums[i-base], r.locs[i-base])
+		if err != nil || !bytes.Equal(v, want[i]) {
+			t.Error("shifted decode", i, base, err)
+		}
+		return v
+	}
+	for lo := range 2 {
+		a = part(lo, lo+3)
+		a.joinSerial()
+		if a.group == nil {
+			t.Fatal("missing range owner")
+		}
+		for _, kind := range []string{"short", "header", "payload", "locator", "digest", "snapshot", "truncated", "error"} {
+			other := part(1-lo, 4-lo)
+			k := lo
+			at := int64(locs[1].off) - other.window.start
+			switch kind {
+			case "short":
+				other.close()
+				other = part(2-2*lo, 4-2*lo)
+			case "header":
+				other.window.buf[at-1] ^= 1
+			case "payload":
+				other.window.buf[at] ^= 1
+			case "locator":
+				other.locs[k].logical++
+			case "digest":
+				other.sums[k][1] ^= 1
+			case "snapshot":
+				other.pr.st = new(packState)
+			case "truncated":
+				other.window.buf = other.window.buf[:at+1]
+			case "error":
+				other.window.err = io.ErrUnexpectedEOF
+			}
+			other.joinSerial()
+			if other.group != nil || a.group.plan.Load() != nil {
+				t.Fatal("unsafe match", lo, kind)
+			}
+			other.close()
+		}
+		b = part(1-lo, 4-lo)
+		b.joinSerial()
+		c := part(0, 4)
+		c.joinSerial()
+		if b.group != a.group || c.group != a.group || len(a.group.plan.Load().records) != 2 {
+			t.Fatal("intersection")
+		}
+		read(c, 0, 0)
+		read(c, 3, 0)
+		if authLongHeld.Load() != 0 {
+			t.Fatal("shared beyond overlap")
+		}
+		x := read(b, 1, 1-lo)
+		if &read(a, 1, lo)[0] != &x[0] || &read(c, 1, 0)[0] != &x[0] {
+			t.Fatal("translation")
+		}
+		backing := a.window.buf
+		a.close()
+		clear(backing)
+		clear(a.locs)
+		y := read(c, 2, 0)
+		if &read(b, 2, 1-lo)[0] != &y[0] {
+			t.Fatal("lost peer after owner exit")
+		}
+		c.close()
+		if !bytes.Equal(x, want[1]) || authLongHeld.Load() != 2*page {
+			t.Fatal("short lease")
+		}
+		b.close()
+		df127Idle(t)
+	}
+	for id := range 6 {
+		wg.Go(func() {
+			for j := range 16 {
+				lo := (id + j) % 2
+				r := part(lo, lo+3)
+				r.joinSerial()
+				for i := lo; i < lo+3; i++ {
+					read(r, i, lo)
+				}
+				wire := r.window.buf
+				r.close()
+				clear(wire)
+				clear(r.sums)
+			}
+		})
+	}
+	wg.Wait()
+	for i := range s.rangeRuns {
+		if s.rangeRuns[i].current != nil {
+			t.Fatal("range retained")
 		}
 	}
 	df127Idle(t)

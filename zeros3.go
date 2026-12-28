@@ -109,58 +109,58 @@ import (
 //    21437    Manifests (immutable, JSON)
 //    23181    Visibility journal (append-only, checksummed)
 //    25755    Store: format, namespace, and object CRUD
-//    26649    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33284    Version history/restore, history pruning, ListObjectsV2
-//    34106    SigV4 authentication (header and presigned-URL)
-//    35381    Request payload checksums and S3-shaped XML error/response types
-//    36106    HTTP routing and S3 operation handlers
-//    36977    Conditional operations (PUT/GET/HEAD preconditions)
-//    37171    Append to an object: write offset, retry identity, native path (DF143)
-//    39180    CopyObject
-//    39466    Multipart upload
-//    41456    Stats and reachability scanning
-//    46193    Verify
-//    47075    Store locking and safe offline GC
-//    47423    Offline compaction (`zeros3 compact`)
-//    49198    Pack reclamation and repacking (`zeros3 repack`)
-//    51562    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    52022    Online maintenance: epochs, pins, live GC and repack (B4)
-//    56678    Optimization scheduling: dirty families, bounded slices (DF27)
-//    57337    Physical tiers: status and pack movement (`zeros3 tier`)
-//    57962    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    59226    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    63689    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    67008    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    68213    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69448    Delta sync client, credentials, and parallel transfer
-//    74103    Bulk logical-chunk transport (v2)
-//    75044    Recursive directory sync
-//    76003    Remote replication (`zeros3 replicate`)
-//    77384    Peer-assisted corruption repair (`zeros3 repair`)
-//    78365    Namespace (prefix/bucket) replication
-//    81296    Copy-on-write namespace fork (`zeros3 fork`)
-//    81504    Snapshots and restore
-//    84064    Structural diff and inspect (introspection)
-//    84632    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    87191    Portable snapshot bundles (`zeros3 bundle`)
-//    89035    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89915    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   110000    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   125002    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   133588    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   134685    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   135824    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   137261    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   138498    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139953    Verified decoded-window cache (B9)
-//   143015    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   144360    Windowed and estimated similarity deltas (extracted dcore)
-//   147040    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   155226    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   161498    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   163719    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   167385    CLI dispatch, HTTP server/startup, and main
-//   188069    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    26650    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33285    Version history/restore, history pruning, ListObjectsV2
+//    34107    SigV4 authentication (header and presigned-URL)
+//    35382    Request payload checksums and S3-shaped XML error/response types
+//    36107    HTTP routing and S3 operation handlers
+//    36978    Conditional operations (PUT/GET/HEAD preconditions)
+//    37172    Append to an object: write offset, retry identity, native path (DF143)
+//    39181    CopyObject
+//    39467    Multipart upload
+//    41457    Stats and reachability scanning
+//    46194    Verify
+//    47076    Store locking and safe offline GC
+//    47424    Offline compaction (`zeros3 compact`)
+//    49199    Pack reclamation and repacking (`zeros3 repack`)
+//    51563    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    52023    Online maintenance: epochs, pins, live GC and repack (B4)
+//    56679    Optimization scheduling: dirty families, bounded slices (DF27)
+//    57338    Physical tiers: status and pack movement (`zeros3 tier`)
+//    57963    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    59227    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    63690    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    67009    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    68214    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    69498    Delta sync client, credentials, and parallel transfer
+//    74153    Bulk logical-chunk transport (v2)
+//    75094    Recursive directory sync
+//    76053    Remote replication (`zeros3 replicate`)
+//    77434    Peer-assisted corruption repair (`zeros3 repair`)
+//    78415    Namespace (prefix/bucket) replication
+//    81346    Copy-on-write namespace fork (`zeros3 fork`)
+//    81554    Snapshots and restore
+//    84114    Structural diff and inspect (introspection)
+//    84682    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    87241    Portable snapshot bundles (`zeros3 bundle`)
+//    89085    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    89965    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   110050    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   125052    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133638    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134735    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135874    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   137311    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   138548    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   140003    Verified decoded-window cache (B9)
+//   143065    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   144410    Windowed and estimated similarity deltas (extracted dcore)
+//   147090    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   155276    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   161548    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163769    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   167435    CLI dispatch, HTTP server/startup, and main
+//   188119    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -26009,6 +26009,7 @@ type Store struct {
 	runFlights  [16]packRunFlight
 	runInterest [64]atomic.Int32
 	serialRuns  [16]serialSlot
+	rangeRuns   [16]serialSlot
 
 	// auth is the representation-authoritative body state (section 16e).
 	auth authState
@@ -68951,14 +68952,15 @@ func (p *pipeReader) close() { p.finish() }
 // records into bounded runs (section 4c); generic casRead stays ignorant of
 // what comes next. Call close when done with a reader that stopped early.
 type manifestReader struct {
-	group    *serialGroup
-	interest *atomic.Int32
-	s        *Store
-	m        *servedManifest
-	err      error // set when the reader could not even be built
-	idx      int
-	offset   int64
-	rng      byteRange
+	group       *serialGroup
+	serialShift int // add to the local index to get the owner index
+	interest    *atomic.Int32
+	s           *Store
+	m           *servedManifest
+	err         error // set when the reader could not even be built
+	idx         int
+	offset      int64
+	rng         byteRange
 
 	cc    *chunkCache // nil, or the store's verified chunk cache
 	epoch uint64      // chunk cache epoch when this reader began
@@ -69040,6 +69042,7 @@ type serialGroup struct {
 }
 
 type serialPages struct {
+	lo      int // first record in the original owner
 	records []serialRecord
 	pages   []serialPage
 }
@@ -69060,24 +69063,69 @@ type serialPage struct {
 	buf  *serialBuffer
 }
 
+// A successful fetch validated a single contiguous sequence. Find
+// the first common record by physical offset. Match every shared input,
+// including its header, while the owner cannot release its window.
+// No partial fetch, decoded prefix or content-only lookup is sufficient.
+func serialOverlap(a, m *manifestReader) (i, j, n int) {
+	off := max(a.locs[0].off, m.locs[0].off)
+	i = sort.Search(len(a.locs), func(k int) bool { return a.locs[k].off >= off })
+	j = sort.Search(len(m.locs), func(k int) bool { return m.locs[k].off >= off })
+	n = min(len(a.locs)-i, len(m.locs)-j)
+	if n < 2 || !slices.Equal(a.locs[i:i+n], m.locs[j:j+n]) || !slices.Equal(a.sums[i:i+n], m.sums[j:j+n]) {
+		return 0, 0, 0
+	}
+	last := a.locs[i+n-1]
+	start, end := int64(off)-a.window.rh, int64(last.off)+int64(last.stored)
+	x, y, length := start-a.window.start, start-m.window.start, end-start
+	if x < 0 || y < 0 || length <= 0 || x > int64(len(a.window.buf))-length || y > int64(len(m.window.buf))-length ||
+		!bytes.Equal(a.window.buf[x:x+length], m.window.buf[y:y+length]) {
+		return 0, 0, 0
+	}
+	return i, j, n
+}
+
 func (m *manifestReader) joinSerial() {
-	if m.pr.stream == nil || m.window.err != nil || m.window.buf == nil || len(m.locs) < 2 || remoteBodyCount.Load() != 0 {
+	partial := m.interest != nil && m.m != nil && (m.rng.start != 0 || m.rng.end != m.m.man.TotalLength-1)
+	if (!partial && m.pr.stream == nil) || m.window.err != nil || m.window.buf == nil || len(m.locs) < 2 || remoteBodyCount.Load() != 0 {
 		return
 	}
 	s := &m.s.serialRuns[int(m.sums[0][1])%len(m.s.serialRuns)]
+	if partial {
+		// Large foreground ranges may have unrelated first chunks.
+		// Keep collisions and group lifetime independent of whole reads.
+		s = &m.s.rangeRuns[uint32(m.locs[0].pack)%uint32(len(m.s.rangeRuns))]
+	}
+	m.serialShift = 0
 	if !s.mu.TryLock() {
 		return
 	}
 	defer s.mu.Unlock()
 	if g := s.current; g != nil {
 		a := g.owner
-		if a.pr.st != m.pr.st || a.window.start != m.window.start || a.window.rh != m.window.rh || !slices.Equal(a.locs, m.locs) || !slices.Equal(a.sums, m.sums) || !bytes.Equal(a.window.buf, m.window.buf) {
+		if a.pr.st != m.pr.st || a.window.rh != m.window.rh {
 			return
 		}
-		if g.plan.Load() == nil {
-			plan := &serialPages{records: make([]serialRecord, len(m.locs))}
+		i, j, n := 0, 0, len(m.locs)
+		if partial {
+			i, j, n = serialOverlap(a, m)
+			if n == 0 {
+				return
+			}
+		} else if a.window.start != m.window.start || !slices.Equal(a.locs, m.locs) || !slices.Equal(a.sums, m.sums) || !bytes.Equal(a.window.buf, m.window.buf) {
+			return
+		}
+		// Freeze the first intersection. The owner and all later peers
+		// decode outside it privately. For any peer, the translated
+		// indices inside the owner are exactly its matched interval.
+		if p := g.plan.Load(); p != nil {
+			if min(i+n, p.lo+len(p.records))-max(i, p.lo) < 2 {
+				return
+			}
+		} else {
+			plan := &serialPages{lo: i, records: make([]serialRecord, n)}
 			page, off := 0, 0
-			for i, l := range m.locs {
+			for i, l := range a.locs[i : i+n] {
 				if off+int(l.logical) > maxPackedChunkBytes {
 					page++
 					off = 0
@@ -69089,6 +69137,7 @@ func (m *manifestReader) joinSerial() {
 			g.plan.Store(plan)
 		}
 		g.readers++
+		m.serialShift = i - j
 		m.group = g
 		if tr := m.pr.trace; tr != nil {
 			tr.SerialPeers.Add(1)
@@ -69143,8 +69192,9 @@ func (m *manifestReader) leaveSerial() {
 // this reader still tests its own record and all its ordinary alternatives.
 func (m *manifestReader) serialRecord(k int, sum [32]byte, l packLoc) ([]byte, error) {
 	if g := m.group; g != nil {
-		if plan := g.plan.Load(); plan != nil {
-			r := &plan.records[k]
+		idx := k + m.serialShift
+		if plan := g.plan.Load(); plan != nil && idx >= plan.lo && idx-plan.lo < len(plan.records) {
+			r := &plan.records[idx-plan.lo]
 			p := &plan.pages[r.page]
 			p.once.Do(func() {
 				const size = maxPackedChunkBytes
