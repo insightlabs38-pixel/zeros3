@@ -1,0 +1,21 @@
+=== RUN   TestBacklogTailLevel2724
+    regression_test.go:321: actual batch=1 rep=0 arm=0 publish wall=45.137182ms alloc=58193192 merge copied rows=703229
+    regression_test.go:321: actual batch=1 rep=0 arm=1 publish wall=15.395253ms alloc=21182576 merge copied rows=34311
+    regression_test.go:321: actual batch=1 rep=1 arm=1 publish wall=14.827639ms alloc=21182576 merge copied rows=34311
+    regression_test.go:321: actual batch=1 rep=1 arm=0 publish wall=38.399284ms alloc=58192280 merge copied rows=703229
+    regression_test.go:321: actual batch=1 rep=2 arm=0 publish wall=43.181845ms alloc=58192312 merge copied rows=703229
+    regression_test.go:321: actual batch=1 rep=2 arm=1 publish wall=16.530317ms alloc=21182576 merge copied rows=34311
+    regression_test.go:321: actual batch=16 rep=0 arm=0 publish wall=12.928783ms alloc=17874416 merge copied rows=187168
+    regression_test.go:321: actual batch=16 rep=0 arm=1 publish wall=11.147112ms alloc=12137584 merge copied rows=42518
+    regression_test.go:321: actual batch=16 rep=1 arm=1 publish wall=10.819077ms alloc=12137584 merge copied rows=42518
+    regression_test.go:321: actual batch=16 rep=1 arm=0 publish wall=14.594529ms alloc=17874416 merge copied rows=187168
+    regression_test.go:321: actual batch=16 rep=2 arm=0 publish wall=14.262145ms alloc=17874416 merge copied rows=187168
+    regression_test.go:321: actual batch=16 rep=2 arm=1 publish wall=8.500375ms alloc=12137584 merge copied rows=42518
+    regression_test.go:321: actual batch=64 rep=0 arm=0 publish wall=8.809423ms alloc=11233784 merge copied rows=124992
+    regression_test.go:321: actual batch=64 rep=0 arm=1 publish wall=7.936294ms alloc=9013304 merge copied rows=31192
+    regression_test.go:321: actual batch=64 rep=1 arm=1 publish wall=10.748916ms alloc=9013304 merge copied rows=31192
+    regression_test.go:321: actual batch=64 rep=1 arm=0 publish wall=10.159341ms alloc=11233784 merge copied rows=124992
+    regression_test.go:321: actual batch=64 rep=2 arm=0 publish wall=16.869523ms alloc=11233784 merge copied rows=124992
+    regression_test.go:321: actual batch=64 rep=2 arm=1 publish wall=12.890995ms alloc=9013304 merge copied rows=31192
+--- PASS: TestBacklogTailLevel2724 (2.00s)
+PASS
