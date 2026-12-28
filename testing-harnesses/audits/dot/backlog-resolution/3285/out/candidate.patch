@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "83f83110de8367b55dd83f2bfd44eb726c68dcee2fb9512816142ad3b9ee0eba"
+ 
+ // END rgProducerSource
+ 
+@@ -225325,7 +225325,6 @@
+ 	// Column indexes, then offset indexes, then Bloom filters, each kind in one run, as writers do.
+ 	for _, kind := range [][2]int16{{6, 7}, {4, 5}, {14, 15}} {
+ 		var run []side
+-		lo, hi := size, int64(0)
+ 		for _, x := range sides {
+ 			if x.off != kind[0] {
+ 				continue
+@@ -225340,18 +225339,14 @@
+ 			if off < 4 || n > size-8 || off > size-8-n {
+ 				return damaged()
+ 			}
+-			run, lo, hi = append(run, x), min(lo, off), max(hi, off+n)
++			run = append(run, x)
+ 		}
++		// Offset indexes may be close together or spread across a very large
++		// valid file. Bound each read window, not the distance between all
++		// selected indexes. Preserve composer order and original offset values.
+ 		var old []byte
+-		if len(run) > 0 && run[0].index {
+-			if hi-lo > pqFooterMax {
+-				return refuse("offset indexes spread over %d bytes", hi-lo)
+-			}
+-			if old, err = read(lo, hi-lo); err != nil {
+-				return nil, 0, err
+-			}
+-		}
+-		for _, x := range run {
++		var lo, hi int64
++		for i, x := range run {
+ 			off, _ := tcGet[int64](x.f, x.off)
+ 			n, _ := tcGet[int64](x.f, x.len)
+ 			x.f.set(x.off, tcI64, total)
+@@ -225361,6 +225356,29 @@
+ 				}
+ 				continue
+ 			}
++			if old == nil || off < lo || off+n > hi {
++				if n > pqFooterMax {
++					return refuse("one offset index of %d bytes", n)
++				}
++				lo, hi = off, off+n
++				for _, next := range run[i+1:] {
++					at, _ := tcGet[int64](next.f, next.off)
++					length, _ := tcGet[int64](next.f, next.len)
++					// Do not read long gaps; small adjacent metadata gaps
++					// amortize remote request overhead with bounded inflation.
++					if at < lo || at > hi && at-hi > 4096 || at+length-lo > pqFooterMax {
++						break
++					}
++					hi = max(hi, at+length)
++				}
++				old = nil
++				if old, err = read(lo, hi-lo); err != nil {
++					return nil, 0, err
++				}
++				if int64(len(old)) != hi-lo {
++					return damaged()
++				}
++			}
+ 			ir := &tcReader{b: old[off-lo:][:n]}
+ 			idx := ir.fields(0)
+ 			pages, _ := tcGet[*tcList](idx, 1)

@@ -1,0 +1,13 @@
+=== RUN   TestBacklogIncumbentParquetBoundedIndexWindows3285
+    regression_test.go:86: actual airport-zstd.parquet groups=[0 3] metadata calls=3 logical bytes=4578 max read=4173 output=78296
+    regression_test.go:86: actual spread.parquet groups=[0 3] metadata calls=4 logical bytes=4385 max read=4180 output=78296
+    regression_test.go:86: actual airport-zstd.parquet groups=[3 0] metadata calls=4 logical bytes=4378 max read=4173 output=78284
+    regression_test.go:86: actual spread.parquet groups=[3 0] metadata calls=4 logical bytes=4385 max read=4180 output=78284
+    regression_test.go:86: actual airport-zstd.parquet groups=[0 1 2 3] metadata calls=3 logical bytes=4578 max read=4173 output=196603
+    regression_test.go:86: actual spread.parquet groups=[0 1 2 3] metadata calls=5 logical bytes=4585 max read=4180 output=196603
+    regression_test.go:86: actual airport-zstd.parquet groups=[0] metadata calls=3 logical bytes=4279 max read=4173 output=59567
+    regression_test.go:86: actual spread.parquet groups=[0] metadata calls=3 logical bytes=4286 max read=4180 output=59567
+    regression_test.go:86: actual airport-zstd.parquet groups=[3] metadata calls=3 logical bytes=4280 max read=4173 output=19486
+    regression_test.go:86: actual spread.parquet groups=[3] metadata calls=3 logical bytes=4287 max read=4180 output=19486
+--- PASS: TestBacklogIncumbentParquetBoundedIndexWindows3285 (0.13s)
+PASS
