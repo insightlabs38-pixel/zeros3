@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeFiniteVector3326
+    regression_test.go:152: actual finite_vector_v1.parquet columns=14 elements=148 logical read=10667
+    regression_test.go:152: actual finite_vector_v2.parquet columns=14 elements=148 logical read=10572
+    regression_test.go:183: actual Fashion vectors u8 count=512 elements=388864 full read=465391 selected=117670
+    regression_test.go:183: actual Fashion vectors f32 count=512 elements=388864 full read=702036 selected=178103
+    regression_test.go:183: actual Fashion vectors f16 count=512 elements=388864 full read=406824 selected=103473
+--- PASS: TestBacklogNativeFiniteVector3326 (0.22s)
+=== RUN   TestBacklogNativeVectorSearch3328
+    regression_test.go:359: actual u8 exact 8 queries: separate/batch logical=3723128/465391 evaluations=1664256/3110912 wall=961.233587ms all80 exact scores
+    regression_test.go:359: actual f32 exact 8 queries: separate/batch logical=5616288/702036 evaluations=1664256/3110912 wall=91.036305ms all80 exact scores
+    regression_test.go:359: actual f16 exact 8 queries: separate/batch logical=3254592/406824 evaluations=1664259/3110912 wall=73.66406ms all80 exact scores
+--- PASS: TestBacklogNativeVectorSearch3328 (2.36s)
+PASS
