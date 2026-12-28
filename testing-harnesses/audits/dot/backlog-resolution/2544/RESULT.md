@@ -1,0 +1,2 @@
+# Actual multi-metalayer B2ND reference
+Exact DF235 native reference0 .36s. Actual fresh multi297B / large-header16,621B and trailers94/19,811B, 28 fresh selected hashes and42 prior single-layer and virtual zero queries exact. Additional opaque metadata values and trailer retained, actual B2ND directory offset validated. Separate standalone2549 shows skipping opaque bodies via exact directory and bin-header routing.

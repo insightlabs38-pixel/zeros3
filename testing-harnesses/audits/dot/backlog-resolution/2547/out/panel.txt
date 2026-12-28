@@ -1,0 +1,9 @@
+=== RUN   TestBacklogWidthFourIsolated2547
+=== RUN   TestBacklogWidthFourIsolated2547/false
+    regression_test.go:147: actual local=false sourcePack=4441570 stockK=6 width4K=4 sameM=2 exact recovery checks=4
+=== RUN   TestBacklogWidthFourIsolated2547/true
+    regression_test.go:147: actual local=true sourcePack=4441570 stockK=6 width4K=4 sameM=2 exact recovery checks=1
+--- PASS: TestBacklogWidthFourIsolated2547 (2.34s)
+    --- PASS: TestBacklogWidthFourIsolated2547/false (2.00s)
+    --- PASS: TestBacklogWidthFourIsolated2547/true (0.30s)
+PASS

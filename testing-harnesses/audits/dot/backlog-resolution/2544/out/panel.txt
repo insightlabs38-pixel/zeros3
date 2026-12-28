@@ -1,0 +1,23 @@
+=== RUN   TestBacklogB2NDMetalayers2544
+=== RUN   TestBacklogB2NDMetalayers2544/multi
+    regression_test.go:744: full bytes=164825 output=172250
+    regression_test.go:744: point bytes=256 output=2
+    regression_test.go:747: actual native selected 14 queries metadata=509 data=182996 output=175708
+=== RUN   TestBacklogB2NDMetalayers2544/large-header
+    regression_test.go:744: full bytes=167888 output=172250
+    regression_test.go:744: point bytes=342 output=2
+    regression_test.go:747: actual native selected 14 queries metadata=16864 data=185170 output=175708
+=== RUN   TestBacklogB2NDMetalayers2544/map-old
+    regression_test.go:744: full bytes=4861151 output=7738000
+    regression_test.go:744: point bytes=13633 output=2
+    regression_test.go:747: actual native selected 21 queries metadata=398 data=10966763 output=7768700
+=== RUN   TestBacklogB2NDMetalayers2544/asarray-zeros
+    regression_test.go:744: full bytes=0 output=1536
+    regression_test.go:744: point bytes=0 output=2
+    regression_test.go:747: actual native selected 21 queries metadata=268 data=0 output=1724
+--- PASS: TestBacklogB2NDMetalayers2544 (0.36s)
+    --- PASS: TestBacklogB2NDMetalayers2544/multi (0.05s)
+    --- PASS: TestBacklogB2NDMetalayers2544/large-header (0.03s)
+    --- PASS: TestBacklogB2NDMetalayers2544/map-old (0.28s)
+    --- PASS: TestBacklogB2NDMetalayers2544/asarray-zeros (0.00s)
+PASS

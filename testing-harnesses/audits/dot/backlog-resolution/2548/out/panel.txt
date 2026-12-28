@@ -1,0 +1,57 @@
+=== RUN   TestBacklogNativeSFrameSelection2548
+=== RUN   TestBacklogNativeSFrameSelection2548/air-contig
+    regression_test.go:723: stage=0 kind=full index=531 selectedDataBytes=274480 sparsePhysicalFiles=0
+    regression_test.go:723: stage=0 kind=point index=531 selectedDataBytes=494 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=2 query count=6 selected logical data bytes=282189
+    regression_test.go:723: stage=1 kind=full index=542 selectedDataBytes=274485 sparsePhysicalFiles=0
+    regression_test.go:723: stage=1 kind=point index=542 selectedDataBytes=496 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=3 query count=6 selected logical data bytes=282196
+=== RUN   TestBacklogNativeSFrameSelection2548/air-sparse
+    regression_test.go:723: stage=0 kind=full index=382 selectedDataBytes=274480 sparsePhysicalFiles=120
+    regression_test.go:723: stage=0 kind=point index=382 selectedDataBytes=494 sparsePhysicalFiles=1
+    regression_test.go:729: actual generation=2 query count=6 selected logical data bytes=282189
+    regression_test.go:723: stage=1 kind=full index=382 selectedDataBytes=274485 sparsePhysicalFiles=120
+    regression_test.go:723: stage=1 kind=point index=382 selectedDataBytes=496 sparsePhysicalFiles=1
+    regression_test.go:729: actual generation=3 query count=6 selected logical data bytes=282196
+=== RUN   TestBacklogNativeSFrameSelection2548/sift-contig
+    regression_test.go:723: stage=0 kind=full index=336 selectedDataBytes=582573 sparsePhysicalFiles=0
+    regression_test.go:723: stage=0 kind=point index=336 selectedDataBytes=1239 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=2 query count=6 selected logical data bytes=664482
+    regression_test.go:723: stage=1 kind=full index=336 selectedDataBytes=582570 sparsePhysicalFiles=0
+    regression_test.go:723: stage=1 kind=point index=336 selectedDataBytes=1239 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=3 query count=6 selected logical data bytes=664479
+=== RUN   TestBacklogNativeSFrameSelection2548/sift-sparse
+    regression_test.go:723: stage=0 kind=full index=269 selectedDataBytes=582573 sparsePhysicalFiles=32
+    regression_test.go:723: stage=0 kind=point index=269 selectedDataBytes=1239 sparsePhysicalFiles=1
+    regression_test.go:729: actual generation=2 query count=6 selected logical data bytes=664482
+    regression_test.go:723: stage=1 kind=full index=269 selectedDataBytes=582570 sparsePhysicalFiles=32
+    regression_test.go:723: stage=1 kind=point index=269 selectedDataBytes=1239 sparsePhysicalFiles=1
+    regression_test.go:729: actual generation=3 query count=6 selected logical data bytes=664479
+=== RUN   TestBacklogNativeSFrameSelection2548/virtual-zero-contig
+    regression_test.go:723: stage=0 kind=full index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:723: stage=0 kind=point index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=2 query count=6 selected logical data bytes=0
+    regression_test.go:723: stage=1 kind=full index=275 selectedDataBytes=306 sparsePhysicalFiles=0
+    regression_test.go:723: stage=1 kind=point index=275 selectedDataBytes=94 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=3 query count=6 selected logical data bytes=400
+    regression_test.go:723: stage=2 kind=full index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:723: stage=2 kind=point index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=4 query count=6 selected logical data bytes=0
+=== RUN   TestBacklogNativeSFrameSelection2548/virtual-zero-sparse
+    regression_test.go:723: stage=0 kind=full index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:723: stage=0 kind=point index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=2 query count=6 selected logical data bytes=0
+    regression_test.go:723: stage=1 kind=full index=275 selectedDataBytes=306 sparsePhysicalFiles=2
+    regression_test.go:723: stage=1 kind=point index=275 selectedDataBytes=94 sparsePhysicalFiles=1
+    regression_test.go:729: actual generation=3 query count=6 selected logical data bytes=400
+    regression_test.go:723: stage=2 kind=full index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:723: stage=2 kind=point index=264 selectedDataBytes=0 sparsePhysicalFiles=0
+    regression_test.go:729: actual generation=4 query count=6 selected logical data bytes=0
+--- PASS: TestBacklogNativeSFrameSelection2548 (0.76s)
+    --- PASS: TestBacklogNativeSFrameSelection2548/air-contig (0.16s)
+    --- PASS: TestBacklogNativeSFrameSelection2548/air-sparse (0.17s)
+    --- PASS: TestBacklogNativeSFrameSelection2548/sift-contig (0.17s)
+    --- PASS: TestBacklogNativeSFrameSelection2548/sift-sparse (0.17s)
+    --- PASS: TestBacklogNativeSFrameSelection2548/virtual-zero-contig (0.04s)
+    --- PASS: TestBacklogNativeSFrameSelection2548/virtual-zero-sparse (0.05s)
+PASS

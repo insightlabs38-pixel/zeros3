@@ -5502,3 +5502,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 00:56 UTC: 1386f3da verified27 paths #566 tree path protection and2543/2544 source, count566. Native2539 ref0+external40 exact,2546/driver11172 single #553 hint holdout queued. Mixed2541 native reference test fixture lacked separate width4 pack, held;2547/driver15434 isolated local/distributed actual width4 holdout queued. 2545/driver76503 bounded scatter native reference queued. Remaining serialized native work ongoing. No cumulative.
 
 2026-12-28 00:57 UTC: 0e37daa2 verified22 paths2539 result and2541 fixture failure/2545–47 source, count566. Native2542 ref0 direct and both aligned caches all300 selected hashes, cache broad held;2543 ref0 all121 wider actual hashes. 2548/driver17908 actual native SFrame directory selection reference queued. Other jobs serialized. No cumulative.
+
+2026-12-28 01:03 UTC: 828b0541 verified19 paths2542/2543 results/2548 source, count566. User/Activity update01:02. Native2544 and2545 ref0,2546 ref0/external0,2547 isolated width4 ref0. Standalone2549 actual selected opaque metadata reference0. Native2550/driver43244 canonical stepped/NPY,2551/driver4125 bounded sequential stripe,2552/driver14900 exact #553 cross-subsystem mapped tree reference queued. Native2548 next/ongoing; no cumulative.
+
+2026-12-28 01:03 UTC: native2548 reference0 all84 selected actual immutable typed tree hashes; publish with other completed reference evidence. No cumulative.

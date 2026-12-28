@@ -1,0 +1,2 @@
+# Actual distinct width4 isolated physical holdout
+Exact accepted #565 final336acb01b91780f2117257321f368070871d3c5c; independent reference0 2.34s. Genuine Fashion source pack4,441,570B in each local/distributed arm, actual stock K6/M2 explicit width4 selects actual K4/M2 and native deep receipt verified. All four declared-group omissions exact distributed, actual two local data-source omissions exact parity reconstruction. This closes prior 2541 mixed fixture's absent distinct-width4 coverage without changing native patch/count. Same-device scratch, no actual device claim.

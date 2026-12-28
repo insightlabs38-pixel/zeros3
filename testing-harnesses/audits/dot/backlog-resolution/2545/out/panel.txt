@@ -1,0 +1,111 @@
+=== RUN   TestBacklogB2NDScatter2545
+=== RUN   TestBacklogB2NDScatter2545/map-old
+    regression_test.go:808: query=full output=7738000 denseRead=4861151 scatterRead=4861151 maxDecodedBlock=21200 decodedBlocks=365 writes=73000 allocDense=149555192 allocScatter=141771184 wallDense=108.349739ms wallScatter=136.026516ms
+    regression_test.go:808: query=point output=2 denseRead=13633 scatterRead=13633 maxDecodedBlock=21200 decodedBlocks=1 writes=1 allocDense=403104 allocScatter=403176 wallDense=221.395µs wallScatter=206.652µs
+    regression_test.go:808: query=series output=5840 denseRead=4861151 scatterRead=4861151 maxDecodedBlock=21200 decodedBlocks=365 writes=2920 allocDense=141812368 allocScatter=141771024 wallDense=103.032255ms wallScatter=108.514551ms
+    regression_test.go:808: query=map output=2650 denseRead=13633 scatterRead=13633 maxDecodedBlock=21200 decodedBlocks=1 writes=25 allocDense=405792 allocScatter=403176 wallDense=216.226µs wallScatter=219.671µs
+    regression_test.go:808: query=region output=5840 denseRead=501136 scatterRead=501136 maxDecodedBlock=21200 decodedBlocks=38 writes=584 allocDense=15214792 allocScatter=15204752 wallDense=15.221066ms wallScatter=90.072418ms
+    regression_test.go:808: query=random-window output=1232 denseRead=40369 scatterRead=40369 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=1203648 allocScatter=1202512 wallDense=3.022724ms wallScatter=3.347339ms
+    regression_test.go:808: query=random-window output=1232 denseRead=41920 scatterRead=41920 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=714712 allocScatter=713552 wallDense=1.795016ms wallScatter=979.388µs
+=== RUN   TestBacklogB2NDScatter2545/map-new
+    regression_test.go:808: query=full output=7738000 denseRead=4861180 scatterRead=4861180 maxDecodedBlock=21200 decodedBlocks=365 writes=73000 allocDense=149547392 allocScatter=141771008 wallDense=747.57325ms wallScatter=162.73806ms
+    regression_test.go:808: query=point output=2 denseRead=13633 scatterRead=13633 maxDecodedBlock=21200 decodedBlocks=1 writes=1 allocDense=403104 allocScatter=403176 wallDense=261.955µs wallScatter=306.242µs
+    regression_test.go:808: query=series output=5840 denseRead=4861180 scatterRead=4861180 maxDecodedBlock=21200 decodedBlocks=365 writes=2920 allocDense=141812240 allocScatter=141771120 wallDense=121.225318ms wallScatter=112.272456ms
+    regression_test.go:808: query=map output=2650 denseRead=13633 scatterRead=13633 maxDecodedBlock=21200 decodedBlocks=1 writes=25 allocDense=405792 allocScatter=403176 wallDense=210.258µs wallScatter=214.324µs
+    regression_test.go:808: query=region output=5840 denseRead=501136 scatterRead=501136 maxDecodedBlock=21200 decodedBlocks=38 writes=584 allocDense=15215000 allocScatter=15204768 wallDense=12.172453ms wallScatter=11.309105ms
+    regression_test.go:808: query=random-window output=1232 denseRead=40369 scatterRead=40369 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=1203648 allocScatter=1202512 wallDense=631.884µs wallScatter=745.886µs
+    regression_test.go:808: query=random-window output=1232 denseRead=41920 scatterRead=41920 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=714712 allocScatter=713552 wallDense=377.61µs wallScatter=486.875µs
+=== RUN   TestBacklogB2NDScatter2545/point-old
+    regression_test.go:808: query=full output=7738000 denseRead=4978428 scatterRead=4978428 maxDecodedBlock=1280 decodedBlocks=6325 writes=803000 allocDense=1449342288 allocScatter=1440965904 wallDense=380.881863ms wallScatter=657.40249ms
+    regression_test.go:808: query=point output=2 denseRead=1090 scatterRead=1090 maxDecodedBlock=1280 decodedBlocks=1 writes=1 allocDense=148640 allocScatter=148712 wallDense=55.894µs wallScatter=74.292µs
+    regression_test.go:808: query=series output=5840 denseRead=21946 scatterRead=21946 maxDecodedBlock=1280 decodedBlocks=23 writes=2920 allocDense=3596432 allocScatter=3588808 wallDense=1.363549ms wallScatter=1.777864ms
+    regression_test.go:808: query=map output=2650 denseRead=228376 scatterRead=228376 maxDecodedBlock=1280 decodedBlocks=275 writes=275 allocDense=59194440 allocScatter=59154512 wallDense=15.473442ms wallScatter=14.622216ms
+    regression_test.go:808: query=region output=5840 denseRead=11461 scatterRead=11461 maxDecodedBlock=1280 decodedBlocks=12 writes=1168 allocDense=1808560 allocScatter=1802080 wallDense=449.379µs wallScatter=593.967µs
+    regression_test.go:808: query=random-window output=1232 denseRead=7820 scatterRead=7820 maxDecodedBlock=1280 decodedBlocks=8 writes=176 allocDense=1205656 allocScatter=1204672 wallDense=485.593µs wallScatter=216.126µs
+    regression_test.go:808: query=random-window output=1232 denseRead=10587 scatterRead=10587 maxDecodedBlock=1280 decodedBlocks=12 writes=264 allocDense=2210208 allocScatter=2208568 wallDense=697.613µs wallScatter=527.256µs
+=== RUN   TestBacklogB2NDScatter2545/point-new
+    regression_test.go:808: query=full output=7738000 denseRead=4978456 scatterRead=4978456 maxDecodedBlock=1280 decodedBlocks=6325 writes=803000 allocDense=1449342272 allocScatter=1440965824 wallDense=296.820671ms wallScatter=1.39227111s
+    regression_test.go:808: query=point output=2 denseRead=1090 scatterRead=1090 maxDecodedBlock=1280 decodedBlocks=1 writes=1 allocDense=148640 allocScatter=148712 wallDense=62.634µs wallScatter=60.502µs
+    regression_test.go:808: query=series output=5840 denseRead=21946 scatterRead=21946 maxDecodedBlock=1280 decodedBlocks=23 writes=2920 allocDense=3596432 allocScatter=3588808 wallDense=1.475859ms wallScatter=1.985012ms
+    regression_test.go:808: query=map output=2650 denseRead=228376 scatterRead=228376 maxDecodedBlock=1280 decodedBlocks=275 writes=275 allocDense=59194504 allocScatter=59154480 wallDense=23.002996ms wallScatter=27.877591ms
+    regression_test.go:808: query=region output=5840 denseRead=11461 scatterRead=11461 maxDecodedBlock=1280 decodedBlocks=12 writes=1168 allocDense=1808560 allocScatter=1802080 wallDense=869.222µs wallScatter=690.883µs
+    regression_test.go:808: query=random-window output=1232 denseRead=7820 scatterRead=7820 maxDecodedBlock=1280 decodedBlocks=8 writes=176 allocDense=1205656 allocScatter=1204672 wallDense=553.291µs wallScatter=279.522µs
+    regression_test.go:808: query=random-window output=1232 denseRead=10587 scatterRead=10587 maxDecodedBlock=1280 decodedBlocks=12 writes=264 allocDense=2210208 allocScatter=2208568 wallDense=718.384µs wallScatter=516.961µs
+=== RUN   TestBacklogB2NDScatter2545/full-zeros
+    regression_test.go:808: query=full output=1536 denseRead=528 scatterRead=528 maxDecodedBlock=16 decodedBlocks=88 writes=384 allocDense=15520 allocScatter=5992 wallDense=84.838µs wallScatter=282.667µs
+    regression_test.go:808: query=point output=2 denseRead=34 scatterRead=34 maxDecodedBlock=16 decodedBlocks=1 writes=1 allocDense=192 allocScatter=264 wallDense=3.565µs wallScatter=8.904µs
+    regression_test.go:808: query=series output=24 denseRead=108 scatterRead=108 maxDecodedBlock=16 decodedBlocks=6 writes=12 allocDense=616 allocScatter=832 wallDense=4.848µs wallScatter=16.094µs
+    regression_test.go:808: query=map output=128 denseRead=160 scatterRead=160 maxDecodedBlock=16 decodedBlocks=16 writes=32 allocDense=3240 allocScatter=1432 wallDense=11.217µs wallScatter=124.128µs
+    regression_test.go:808: query=region output=2 denseRead=34 scatterRead=34 maxDecodedBlock=16 decodedBlocks=1 writes=1 allocDense=192 allocScatter=264 wallDense=2.013µs wallScatter=10.886µs
+    regression_test.go:808: query=random-window output=2 denseRead=34 scatterRead=34 maxDecodedBlock=16 decodedBlocks=1 writes=1 allocDense=192 allocScatter=264 wallDense=3.566µs wallScatter=9.173µs
+    regression_test.go:808: query=random-window output=2 denseRead=34 scatterRead=34 maxDecodedBlock=16 decodedBlocks=1 writes=1 allocDense=192 allocScatter=264 wallDense=2.083µs wallScatter=8.413µs
+=== RUN   TestBacklogB2NDScatter2545/asarray-zeros
+    regression_test.go:808: query=full output=1536 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=384 allocDense=1536 allocScatter=3000 wallDense=11.187µs wallScatter=179.672µs
+    regression_test.go:808: query=point output=2 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=1 allocDense=16 allocScatter=88 wallDense=1.281µs wallScatter=7.772µs
+    regression_test.go:808: query=series output=24 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=12 allocDense=24 allocScatter=256 wallDense=1.011µs wallScatter=11.007µs
+    regression_test.go:808: query=map output=128 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=32 allocDense=128 allocScatter=568 wallDense=1.592µs wallScatter=73.12µs
+    regression_test.go:808: query=region output=2 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=1 allocDense=16 allocScatter=88 wallDense=1.282µs wallScatter=6.52µs
+    regression_test.go:808: query=random-window output=2 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=1 allocDense=16 allocScatter=88 wallDense=461ns wallScatter=6.5µs
+    regression_test.go:808: query=random-window output=2 denseRead=0 scatterRead=0 maxDecodedBlock=0 decodedBlocks=0 writes=1 allocDense=16 allocScatter=88 wallDense=922ns wallScatter=14.953µs
+=== RUN   TestBacklogB2NDScatter2545/lz4-old
+    regression_test.go:808: query=full output=7738000 denseRead=7705078 scatterRead=7705078 maxDecodedBlock=21200 decodedBlocks=365 writes=73000 allocDense=33593504 allocScatter=25816816 wallDense=40.694874ms wallScatter=43.972572ms
+    regression_test.go:808: query=point output=2 denseRead=21220 scatterRead=21220 maxDecodedBlock=21200 decodedBlocks=1 writes=1 allocDense=71856 allocScatter=71912 wallDense=78.599µs wallScatter=47.812µs
+    regression_test.go:808: query=series output=5840 denseRead=7705078 scatterRead=7705078 maxDecodedBlock=21200 decodedBlocks=365 writes=2920 allocDense=25858208 allocScatter=25816816 wallDense=13.013553ms wallScatter=10.625768ms
+    regression_test.go:808: query=map output=2650 denseRead=21220 scatterRead=21220 maxDecodedBlock=21200 decodedBlocks=1 writes=25 allocDense=74528 allocScatter=71912 wallDense=24.067µs wallScatter=26.139µs
+    regression_test.go:808: query=region output=5840 denseRead=800517 scatterRead=800517 maxDecodedBlock=21200 decodedBlocks=38 writes=584 allocDense=2861616 allocScatter=2851624 wallDense=1.084938ms wallScatter=1.096841ms
+    regression_test.go:808: query=random-window output=1232 denseRead=63657 scatterRead=63657 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=216360 allocScatter=215224 wallDense=53.461µs wallScatter=191.459µs
+    regression_test.go:808: query=random-window output=1232 denseRead=63632 scatterRead=63632 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=132000 allocScatter=130840 wallDense=49.975µs wallScatter=43.436µs
+=== RUN   TestBacklogB2NDScatter2545/lz4-new
+    regression_test.go:808: query=full output=7738000 denseRead=7705086 scatterRead=7705086 maxDecodedBlock=21200 decodedBlocks=365 writes=73000 allocDense=33593504 allocScatter=25817040 wallDense=20.728537ms wallScatter=41.848811ms
+    regression_test.go:808: query=point output=2 denseRead=21220 scatterRead=21220 maxDecodedBlock=21200 decodedBlocks=1 writes=1 allocDense=71856 allocScatter=71912 wallDense=31.086µs wallScatter=34.802µs
+    regression_test.go:808: query=series output=5840 denseRead=7705086 scatterRead=7705086 maxDecodedBlock=21200 decodedBlocks=365 writes=2920 allocDense=25858208 allocScatter=25816816 wallDense=12.405951ms wallScatter=9.916357ms
+    regression_test.go:808: query=map output=2650 denseRead=21220 scatterRead=21220 maxDecodedBlock=21200 decodedBlocks=1 writes=25 allocDense=74528 allocScatter=71912 wallDense=42.434µs wallScatter=40.191µs
+    regression_test.go:808: query=region output=5840 denseRead=800517 scatterRead=800517 maxDecodedBlock=21200 decodedBlocks=38 writes=584 allocDense=2861616 allocScatter=2851624 wallDense=1.075208ms wallScatter=1.144088ms
+    regression_test.go:808: query=random-window output=1232 denseRead=63657 scatterRead=63657 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=216360 allocScatter=215224 wallDense=57.547µs wallScatter=104.778µs
+    regression_test.go:808: query=random-window output=1232 denseRead=63632 scatterRead=63632 maxDecodedBlock=21200 decodedBlocks=3 writes=88 allocDense=132000 allocScatter=130840 wallDense=23.515µs wallScatter=146.842µs
+=== RUN   TestBacklogB2NDScatter2545/fashion-bitshuffle
+    regression_test.go:808: query=full output=7840000 denseRead=5991456 scatterRead=5991456 maxDecodedBlock=588 decodedBlocks=13344 writes=1120000 allocDense=1691199568 allocScatter=1682106000 wallDense=546.371894ms wallScatter=1.732654594s
+    regression_test.go:808: query=point output=1 denseRead=1122 scatterRead=1122 maxDecodedBlock=588 decodedBlocks=1 writes=1 allocDense=145400 allocScatter=145456 wallDense=43.496µs wallScatter=187.723µs
+    regression_test.go:808: query=last output=1 denseRead=617 scatterRead=617 maxDecodedBlock=588 decodedBlocks=1 writes=1 allocDense=146680 allocScatter=146736 wallDense=479.343µs wallScatter=40.451µs
+    regression_test.go:808: query=row output=784 denseRead=8106 scatterRead=8106 maxDecodedBlock=588 decodedBlocks=16 writes=112 allocDense=2321536 allocScatter=2318872 wallDense=746.291µs wallScatter=739.076µs
+    regression_test.go:808: query=series output=10000 denseRead=542748 scatterRead=542748 maxDecodedBlock=588 decodedBlocks=834 writes=10000 allocDense=63175120 allocScatter=63090784 wallDense=30.399454ms wallScatter=24.322464ms
+    regression_test.go:808: query=edge output=3636 denseRead=33161 scatterRead=33161 maxDecodedBlock=588 decodedBlocks=77 writes=1818 allocDense=11267952 allocScatter=11255352 wallDense=3.32865ms wallScatter=4.507566ms
+    regression_test.go:808: query=region output=666 denseRead=36048 scatterRead=36048 maxDecodedBlock=588 decodedBlocks=57 writes=666 allocDense=7050648 allocScatter=7041216 wallDense=3.019003ms wallScatter=2.113251ms
+=== RUN   TestBacklogB2NDScatter2545/fashion-edge
+    regression_test.go:808: query=full output=6731775 denseRead=6973874 scatterRead=6973874 maxDecodedBlock=210 decodedBlocks=51300 writes=1615626 allocDense=63721624 allocScatter=51906656 wallDense=250.530143ms wallScatter=574.302389ms
+    regression_test.go:808: query=point output=1 denseRead=466 scatterRead=466 maxDecodedBlock=210 decodedBlocks=1 writes=1 allocDense=4000 allocScatter=4056 wallDense=18.328µs wallScatter=39.85µs
+    regression_test.go:808: query=last output=1 denseRead=381 scatterRead=381 maxDecodedBlock=210 decodedBlocks=1 writes=1 allocDense=3344 allocScatter=3400 wallDense=15.043µs wallScatter=18.277µs
+    regression_test.go:808: query=row output=675 denseRead=5896 scatterRead=5896 maxDecodedBlock=210 decodedBlocks=36 writes=162 allocDense=50488 allocScatter=45864 wallDense=78.548µs wallScatter=130.196µs
+    regression_test.go:808: query=series output=9973 denseRead=210116 scatterRead=210116 maxDecodedBlock=210 decodedBlocks=1425 writes=9973 allocDense=2480976 allocScatter=2308840 wallDense=3.742967ms wallScatter=4.501767ms
+    regression_test.go:808: query=edge output=3624 denseRead=25851 scatterRead=25851 maxDecodedBlock=210 decodedBlocks=260 writes=1812 allocDense=344544 allocScatter=303144 wallDense=782.141µs wallScatter=737.293µs
+    regression_test.go:808: query=region output=664 denseRead=20729 scatterRead=20729 maxDecodedBlock=210 decodedBlocks=96 writes=664 allocDense=145520 allocScatter=136792 wallDense=425.242µs wallScatter=315.406µs
+=== RUN   TestBacklogB2NDScatter2545/sift-bitshuffle
+    regression_test.go:808: query=full output=5120000 denseRead=1833751 scatterRead=1833751 maxDecodedBlock=1024 decodedBlocks=5000 writes=80000 allocDense=722686240 allocScatter=716860272 wallDense=197.391286ms wallScatter=936.811277ms
+    regression_test.go:808: query=point output=4 denseRead=505 scatterRead=505 maxDecodedBlock=1024 decodedBlocks=1 writes=1 allocDense=146456 allocScatter=146504 wallDense=57.397µs wallScatter=172.811µs
+    regression_test.go:808: query=last output=4 denseRead=515 scatterRead=515 maxDecodedBlock=1024 decodedBlocks=1 writes=1 allocDense=146520 allocScatter=146568 wallDense=105.99µs wallScatter=47.992µs
+    regression_test.go:808: query=row output=512 denseRead=3087 scatterRead=3087 maxDecodedBlock=1024 decodedBlocks=8 writes=8 allocDense=1159368 allocScatter=1159032 wallDense=411.261µs wallScatter=237.859µs
+    regression_test.go:808: query=series output=40000 denseRead=242164 scatterRead=242164 maxDecodedBlock=1024 decodedBlocks=625 writes=10000 allocDense=89696944 allocScatter=89570624 wallDense=40.715179ms wallScatter=33.022399ms
+    regression_test.go:808: query=edge output=39996 denseRead=21794 scatterRead=21794 maxDecodedBlock=1024 decodedBlocks=57 writes=909 allocDense=8242008 allocScatter=8191792 wallDense=2.89431ms wallScatter=4.502528ms
+    regression_test.go:808: query=region output=21312 denseRead=32150 scatterRead=32150 maxDecodedBlock=1024 decodedBlocks=84 writes=1332 allocDense=11973048 allocScatter=11942432 wallDense=3.183918ms wallScatter=7.505762ms
+=== RUN   TestBacklogB2NDScatter2545/sift-edge
+    regression_test.go:808: query=full output=5071364 denseRead=4267296 scatterRead=4267296 maxDecodedBlock=600 decodedBlocks=10800 writes=149745 allocDense=49830128 allocScatter=43344128 wallDense=87.441363ms wallScatter=90.031869ms
+    regression_test.go:808: query=point output=4 denseRead=350 scatterRead=350 maxDecodedBlock=600 decodedBlocks=1 writes=1 allocDense=4016 allocScatter=4048 wallDense=10.265µs wallScatter=20.711µs
+    regression_test.go:808: query=last output=4 denseRead=485 scatterRead=485 maxDecodedBlock=600 decodedBlocks=1 writes=1 allocDense=5696 allocScatter=5728 wallDense=10.526µs wallScatter=16.214µs
+    regression_test.go:808: query=row output=508 denseRead=6824 scatterRead=6824 maxDecodedBlock=600 decodedBlocks=15 writes=15 allocDense=68912 allocScatter=66536 wallDense=51.607µs wallScatter=107.011µs
+    regression_test.go:808: query=series output=39932 denseRead=161551 scatterRead=161551 maxDecodedBlock=600 decodedBlocks=720 writes=9983 allocDense=2423512 allocScatter=2299080 wallDense=2.900319ms wallScatter=4.475147ms
+    regression_test.go:808: query=edge output=39908 denseRead=54989 scatterRead=54989 maxDecodedBlock=600 decodedBlocks=132 writes=1814 allocDense=638992 allocScatter=578768 wallDense=853.589µs wallScatter=968.913µs
+    regression_test.go:808: query=region output=21280 denseRead=48984 scatterRead=48984 maxDecodedBlock=600 decodedBlocks=98 writes=1330 allocDense=413304 allocScatter=382944 wallDense=238.279µs wallScatter=507.376µs
+--- PASS: TestBacklogB2NDScatter2545 (9.80s)
+    --- PASS: TestBacklogB2NDScatter2545/map-old (0.61s)
+    --- PASS: TestBacklogB2NDScatter2545/map-new (1.23s)
+    --- PASS: TestBacklogB2NDScatter2545/point-old (1.10s)
+    --- PASS: TestBacklogB2NDScatter2545/point-new (1.78s)
+    --- PASS: TestBacklogB2NDScatter2545/full-zeros (0.01s)
+    --- PASS: TestBacklogB2NDScatter2545/asarray-zeros (0.00s)
+    --- PASS: TestBacklogB2NDScatter2545/lz4-old (0.16s)
+    --- PASS: TestBacklogB2NDScatter2545/lz4-new (0.12s)
+    --- PASS: TestBacklogB2NDScatter2545/fashion-bitshuffle (2.42s)
+    --- PASS: TestBacklogB2NDScatter2545/fashion-edge (0.88s)
+    --- PASS: TestBacklogB2NDScatter2545/sift-bitshuffle (1.28s)
+    --- PASS: TestBacklogB2NDScatter2545/sift-edge (0.21s)
+PASS

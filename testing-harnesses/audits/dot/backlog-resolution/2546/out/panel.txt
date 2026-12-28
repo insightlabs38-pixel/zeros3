@@ -1,0 +1,34 @@
+=== RUN   TestBacklogNativeSparseFrameHints2546
+=== RUN   TestBacklogNativeSparseFrameHints2546/air-contig
+    regression_test.go:150: stage=0 gen=2 files=1 changed=1 changedBytes=276303 deleted=0 nativeUnique=276483 add=276483 map=180 data=276303 allocatedDelta=282624
+    regression_test.go:150: stage=1 gen=3 files=1 changed=1 changedBytes=276319 deleted=0 nativeUnique=276508 add=276508 map=189 data=276319 allocatedDelta=282624
+=== RUN   TestBacklogNativeSparseFrameHints2546/air-sparse
+    regression_test.go:150: stage=0 gen=2 files=121 changed=121 changedBytes=276154 deleted=0 nativeUnique=285217 add=285217 map=76716 data=208501 allocatedDelta=294912
+    regression_test.go:150: stage=1 gen=3 files=121 changed=3 changedBytes=6983 deleted=0 nativeUnique=292419 add=7202 map=613 data=6589 allocatedDelta=12288
+=== RUN   TestBacklogNativeSparseFrameHints2546/sequence
+    regression_test.go:150: stage=0 gen=2 files=9 changed=9 changedBytes=104053 deleted=0 nativeUnique=104868 add=104868 map=1043 data=103825 allocatedDelta=110592
+    regression_test.go:150: stage=1 gen=3 files=10 changed=2 changedBytes=11144 deleted=0 nativeUnique=116196 add=11328 map=420 data=10908 allocatedDelta=16384
+    regression_test.go:150: stage=2 gen=4 files=10 changed=1 changedBytes=236 deleted=0 nativeUnique=116196 add=420 map=420 data=0 allocatedDelta=8192
+=== RUN   TestBacklogNativeSparseFrameHints2546/sift-contig
+    regression_test.go:150: stage=0 gen=2 files=1 changed=1 changedBytes=582921 deleted=0 nativeUnique=583556 add=583556 map=635 data=582921 allocatedDelta=589824
+    regression_test.go:150: stage=1 gen=3 files=1 changed=1 changedBytes=582918 deleted=0 nativeUnique=583601 add=171853 map=683 data=171170 allocatedDelta=180224
+=== RUN   TestBacklogNativeSparseFrameHints2546/sift-sparse
+    regression_test.go:150: stage=0 gen=2 files=33 changed=33 changedBytes=582854 deleted=0 nativeUnique=585921 add=585921 map=3348 data=582573 allocatedDelta=593920
+    regression_test.go:150: stage=1 gen=3 files=33 changed=3 changedBytes=36035 deleted=0 nativeUnique=622177 add=36256 map=502 data=35754 allocatedDelta=40960
+=== RUN   TestBacklogNativeSparseFrameHints2546/virtual-zero-contig
+    regression_test.go:150: stage=0 gen=2 files=1 changed=1 changedBytes=276 deleted=0 nativeUnique=371 add=371 map=371 data=0 allocatedDelta=8192
+    regression_test.go:150: stage=1 gen=3 files=1 changed=1 changedBytes=593 deleted=0 nativeUnique=693 add=693 map=693 data=0 allocatedDelta=8192
+    regression_test.go:150: stage=2 gen=4 files=1 changed=1 changedBytes=276 deleted=0 nativeUnique=1033 add=340 map=340 data=0 allocatedDelta=8192
+=== RUN   TestBacklogNativeSparseFrameHints2546/virtual-zero-sparse
+    regression_test.go:150: stage=0 gen=2 files=1 changed=1 changedBytes=276 deleted=0 nativeUnique=380 add=380 map=380 data=0 allocatedDelta=8192
+    regression_test.go:150: stage=1 gen=3 files=3 changed=3 changedBytes=593 deleted=0 nativeUnique=812 add=812 map=812 data=0 allocatedDelta=8192
+    regression_test.go:150: stage=2 gen=4 files=1 changed=1 changedBytes=276 deleted=2 nativeUnique=443 add=443 map=443 data=0 allocatedDelta=8192
+--- PASS: TestBacklogNativeSparseFrameHints2546 (0.84s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/air-contig (0.07s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/air-sparse (0.11s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/sequence (0.07s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/sift-contig (0.08s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/sift-sparse (0.07s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/virtual-zero-contig (0.06s)
+    --- PASS: TestBacklogNativeSparseFrameHints2546/virtual-zero-sparse (0.37s)
+PASS
