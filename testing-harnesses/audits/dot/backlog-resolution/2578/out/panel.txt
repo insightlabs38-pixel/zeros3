@@ -1,0 +1,36 @@
+=== RUN   TestBacklogNativeN5Write2578
+=== RUN   TestBacklogNativeN5Write2578/raw
+    regression_test.go:162: actual raw edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual raw edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2578/gzip
+    regression_test.go:162: actual gzip edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual gzip edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2578/zlib
+    regression_test.go:162: actual zlib edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual zlib edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2578/zstd
+    regression_test.go:162: actual zstd edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual zstd edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2578/sparse-zstd
+    regression_test.go:162: actual sparse-zstd edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual sparse-zstd edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2578/raw-trimmed
+    regression_test.go:162: actual raw-trimmed edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual raw-trimmed edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== RUN   TestBacklogNativeN5Write2578/gzip-trimmed
+    regression_test.go:162: actual gzip-trimmed edit=0 gen=3 written=8 removed=0 untouched/no-op=8
+    regression_test.go:162: actual gzip-trimmed edit=1 gen=4 written=0 removed=1 untouched/no-op=1
+=== NAME  TestBacklogNativeN5Write2578
+    regression_test.go:184: actual native rewritten N5 export /workspace/scratch/59970b1bf780/zs-n5-native2578/lane-1624035644 count=14
+--- PASS: TestBacklogNativeN5Write2578 (1.21s)
+    --- PASS: TestBacklogNativeN5Write2578/raw (0.05s)
+    --- PASS: TestBacklogNativeN5Write2578/gzip (0.06s)
+    --- PASS: TestBacklogNativeN5Write2578/zlib (0.29s)
+    --- PASS: TestBacklogNativeN5Write2578/zstd (0.61s)
+    --- PASS: TestBacklogNativeN5Write2578/sparse-zstd (0.06s)
+    --- PASS: TestBacklogNativeN5Write2578/raw-trimmed (0.05s)
+    --- PASS: TestBacklogNativeN5Write2578/gzip-trimmed (0.07s)
+=== RUN   TestBacklogN5SparseFill2578
+    regression_test.go:233: actual >2GiB sparse producer zero fill removed 2 existing blocks without output materialization
+--- PASS: TestBacklogN5SparseFill2578 (0.12s)
+PASS
