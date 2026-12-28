@@ -1,0 +1,405 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82961,6 +82961,7 @@
+ // ---- verify, list, release ---------------------------------------------------------
+ 
+ type RemoteBackupVerifyReport struct {
++	Detached      bool   `json:"detached,omitempty"`
+ 	Backup        string `json:"backup_id"`
+ 	Registered    bool   `json:"registered"`
+ 	Generation    uint64 `json:"registry_generation"`
+@@ -83052,6 +83053,14 @@
+ // still lists it and that every protected object reads back exactly. It
+ // writes nothing, locally or remotely.
+ func RemoteBackupVerify(artifact string, remote bool) (RemoteBackupVerifyReport, error) {
++	if _, err := os.Lstat(filepath.Join(artifact, detachedBackupName)); !os.IsNotExist(err) {
++		r, err := detachedBackupRecordAt(artifact)
++		if err != nil {
++			return RemoteBackupVerifyReport{}, err
++		}
++		rep := RemoteBackupVerifyReport{Backup: r.Backup, Detached: true, Files: r.Files, Bytes: r.Bytes}
++		return rep, detachedBackupCheck(artifact, r)
++	}
+ 	rec, _, objs, rep, err := artifactCheck(artifact)
+ 	if err != nil || !remote {
+ 		return rep, err
+@@ -83483,6 +83492,13 @@
+ // repository over (disaster recovery, rollback). None of them writes the
+ // source store; only owner writes the registry.
+ func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error) {
++	if _, err := os.Lstat(filepath.Join(opt.Artifact, detachedBackupName)); !os.IsNotExist(err) {
++		r, err := detachedBackupRecordAt(opt.Artifact)
++		if err != nil {
++			return RemoteRestoreReport{}, err
++		}
++		return restoreDetachedBackup(opt, r)
++	}
+ 	rep := RemoteRestoreReport{Mode: opt.Mode}
+ 	switch opt.Mode {
+ 	case remoteRoleReader, "local", remoteRoleOwner:
+@@ -83586,6 +83602,345 @@
+ 	return rep, nil
+ }
+ 
++// A detached backup retains the verified local image of a managed backup,
++// independently of its remote root. It has no authority over that root.
++const detachedBackupName = "DETACHED.json"
++
++type detachedBackupRecord struct {
++	Format          int    `json:"format"`
++	Backup          string `json:"backup_id"`
++	Repository      string `json:"source_repository_id"`
++	SourceRecord    string `json:"source_record_sha256"`
++	InventorySHA256 string `json:"inventory_sha256"`
++	InventoryBytes  int64  `json:"inventory_bytes"`
++	Files           int64  `json:"files"`
++	Bytes           int64  `json:"bytes"`
++	Sum             string `json:"sha256"`
++}
++
++func detachedBackupRecordAt(artifact string) (*detachedBackupRecord, error) {
++	data, err := readBoundedFile(filepath.Join(artifact, detachedBackupName), 64<<10)
++	if err != nil {
++		return nil, err
++	}
++	var r detachedBackupRecord
++	if err := openJSON(data, &r, &r.Sum); err != nil {
++		return nil, err
++	}
++	if r.Format != 1 || !validBackupID(r.Backup) || !isLowerHex(r.SourceRecord, 64) || !isLowerHex(r.InventorySHA256, 64) || r.InventoryBytes <= 0 || r.Files < 0 || r.Bytes < 0 || r.Repository == "" {
++		return nil, errors.New("invalid detached backup receipt")
++	}
++	if _, err := os.Lstat(filepath.Join(artifact, backupRecordName)); !os.IsNotExist(err) {
++		return nil, errors.New("ambiguous backup artifact")
++	}
++	return &r, nil
++}
++
++// Walk the actual private image, preserving the native inventory ordering.
++func detachedBackupWalk(root string, fn func(string, string, fs.DirEntry) error) error {
++	var walk func(string, string) error
++	walk = func(dir, rel string) error {
++		entries, err := os.ReadDir(dir)
++		if err != nil {
++			return err
++		}
++		for _, e := range entries {
++			name := e.Name()
++			if rel != "" {
++				name = rel + "/" + name
++			}
++			if !backupPathOK(name) {
++				return fmt.Errorf("backup: invalid image path %q", name)
++			}
++			path := filepath.Join(dir, e.Name())
++			if !e.IsDir() && !e.Type().IsRegular() {
++				return fmt.Errorf("backup: unexpected nonregular image entry %s", name)
++			}
++			if err := fn(name, path, e); err != nil {
++				return err
++			}
++			if e.IsDir() {
++				if err := walk(path, name); err != nil {
++					return err
++				}
++			}
++		}
++		return nil
++	}
++	return walk(root, "")
++}
++
++func detachedBackupInventory(image string, w io.Writer) (files, total int64, err error) {
++	if _, err = io.WriteString(w, backupInventoryHeader); err != nil {
++		return
++	}
++	h := sha256.New()
++	var scratch []byte
++	err = detachedBackupWalk(image, func(name, path string, e fs.DirEntry) error {
++		if e.IsDir() {
++			_, err := fmt.Fprintf(w, "dir 0 %s\n", name)
++			return err
++		}
++		f, err := os.Open(path)
++		if err != nil {
++			return err
++		}
++		defer f.Close()
++		info, err := f.Stat()
++		if err != nil {
++			return err
++		}
++		h.Reset()
++		if err = copySparseScratch(nil, f, info.Size(), h, &scratch); err != nil {
++			return err
++		}
++		if files == math.MaxInt64 || info.Size() > math.MaxInt64-total {
++			return errors.New("backup inventory size overflow")
++		}
++		files++
++		total += info.Size()
++		_, err = fmt.Fprintf(w, "%x %d %s\n", h.Sum(nil), info.Size(), name)
++		return err
++	})
++	return
++}
++
++func detachedBackupNoReferences(image string) error {
++	for _, name := range []string{remoteConfigName, remoteManagedName, handoffName} {
++		if _, err := os.Lstat(filepath.Join(image, name)); !os.IsNotExist(err) {
++			return fmt.Errorf("detached backup contains %s", name)
++		}
++	}
++	for _, t := range []tier{tierHot, tierWarm, tierCold} {
++		dir := tierPackDir(image, t)
++		entries, err := os.ReadDir(dir)
++		if os.IsNotExist(err) {
++			continue
++		}
++		if err != nil {
++			return err
++		}
++		for _, e := range entries {
++			if strings.HasSuffix(e.Name(), remoteSidecarSuffix) || strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
++				return errors.New("detached backup contains a remote reference")
++			}
++			if strings.HasSuffix(e.Name(), packFileSuffix) {
++				stub, exists, err := probeRemoteStub(filepath.Join(dir, e.Name()))
++				if err != nil {
++					return err
++				}
++				if !exists || stub {
++					return errors.New("detached backup contains a remote stub")
++				}
++			}
++		}
++	}
++	return nil
++}
++
++func detachedBackupCheck(artifact string, r *detachedBackupRecord) error {
++	image := filepath.Join(artifact, backupImageDir)
++	fi, err := os.Lstat(image)
++	if err != nil {
++		return err
++	}
++	if !fi.IsDir() {
++		return errors.New("detached backup image is not a directory")
++	}
++	// Stream the actual inventory rather than retaining all paths in memory.
++	// This hashes every file, includes every directory and rejects all links.
++	h := sha256.New()
++	files, n, err := detachedBackupInventory(image, h)
++	if err != nil {
++		return err
++	}
++	if hex.EncodeToString(h.Sum(nil)) != r.InventorySHA256 || files != r.Files || n != r.Bytes {
++		return errors.New("detached backup image differs from receipt")
++	}
++	sum, sz, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), nil)
++	if err != nil {
++		return err
++	}
++	if hex.EncodeToString(sum[:]) != r.InventorySHA256 || sz != r.InventoryBytes {
++		return errors.New("detached backup inventory differs from receipt")
++	}
++	return detachedBackupNoReferences(image)
++}
++
++// The destination parent must exist, as for other offline copy operations.
++func detachedBackupDestination(artifact, dest string) (string, error) {
++	a, err := handoffPath(artifact)
++	if err != nil {
++		return "", err
++	}
++	if dest == "" {
++		return "", errors.New("detached backup requires a destination")
++	}
++	dest, err = filepath.Abs(dest)
++	if err != nil {
++		return "", err
++	}
++	parent, err := handoffPath(filepath.Dir(dest))
++	if err != nil {
++		return "", err
++	}
++	rel, err := filepath.Rel(a, parent)
++	if err != nil || rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {
++		return "", errors.New("detached destination must be outside the source artifact")
++	}
++	dest = filepath.Join(parent, filepath.Base(dest))
++	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
++		return "", fmt.Errorf("detached destination already exists: %s", dest)
++	}
++	return dest, nil
++}
++
++func RemoteBackupDetach(artifact, dest string) (*detachedBackupRecord, error) {
++	dest, err := detachedBackupDestination(artifact, dest)
++	if err != nil {
++		return nil, err
++	}
++	rec, man, err := artifactHead(artifact)
++	if err != nil {
++		return nil, err
++	}
++	parent := filepath.Dir(dest)
++	stage, err := os.MkdirTemp(parent, ".zeros3-detach-")
++	if err != nil {
++		return nil, err
++	}
++	defer os.RemoveAll(stage)
++	image := filepath.Join(stage, backupImageDir)
++	var rr RemoteRestoreReport
++	if err = restoreCopy(artifact, image, rec, &rr); err != nil {
++		return nil, err
++	}
++	objs, err := imageRemoteInventory(image)
++	if err != nil {
++		return nil, err
++	}
++	if err = checkImageObjects(objs, man); err != nil {
++		return nil, err
++	}
++	if err = syncTree(image); err != nil {
++		return nil, err
++	}
++	if err = restoreLocal(image, &rr); err != nil {
++		return nil, err
++	}
++	// Only disposable engine state in our own private closed staging image.
++	for _, name := range []string{"LOCK", rgPlanCacheDir, protLocalDir, remoteDiskCacheDir} {
++		if err = os.RemoveAll(filepath.Join(image, name)); err != nil {
++			return nil, err
++		}
++	}
++	if err = detachedBackupNoReferences(image); err != nil {
++		return nil, err
++	}
++	inv, err := os.Create(filepath.Join(stage, backupInventoryName))
++	if err != nil {
++		return nil, err
++	}
++	bw := bufio.NewWriterSize(inv, 256<<10)
++	files, n, err := detachedBackupInventory(image, bw)
++	if err == nil {
++		err = bw.Flush()
++	}
++	if err == nil {
++		err = inv.Sync()
++	}
++	if e := inv.Close(); err == nil {
++		err = e
++	}
++	if err != nil {
++		return nil, err
++	}
++	sum, sz, err := readBackupInventory(filepath.Join(stage, backupInventoryName), nil)
++	if err != nil {
++		return nil, err
++	}
++	r := &detachedBackupRecord{Format: 1, Backup: rec.Backup, Repository: rec.Repository, SourceRecord: rec.Sum, InventorySHA256: hex.EncodeToString(sum[:]), InventoryBytes: sz, Files: files, Bytes: n}
++	if err = detachedBackupCheck(stage, r); err != nil {
++		return nil, err
++	}
++	data, err := sealJSON(r, &r.Sum)
++	if err != nil {
++		return nil, err
++	}
++	if err = writeFileDurable(stage, filepath.Join(stage, detachedBackupName), data); err != nil {
++		return nil, err
++	}
++	if err = syncTree(stage); err != nil {
++		return nil, err
++	}
++	if _, err = os.Lstat(dest); !os.IsNotExist(err) {
++		return nil, errors.New("detached destination appeared before publication")
++	}
++	if err = os.Rename(stage, dest); err != nil {
++		return nil, err
++	}
++	if err = syncDir(parent); err != nil {
++		return nil, err
++	}
++	return r, nil
++}
++
++func restoreDetachedBackup(opt RemoteRestoreOptions, r *detachedBackupRecord) (RemoteRestoreReport, error) {
++	rep := RemoteRestoreReport{Backup: r.Backup, Mode: opt.Mode}
++	if opt.Mode != "local" {
++		return rep, errors.New("detached backup only supports local restore")
++	}
++	dest, err := detachedBackupDestination(opt.Artifact, opt.Dest)
++	if err != nil {
++		return rep, err
++	}
++	if err = detachedBackupCheck(opt.Artifact, r); err != nil {
++		return rep, err
++	}
++	parent := filepath.Dir(dest)
++	stage, err := os.MkdirTemp(parent, ".zeros3-detached-restore-")
++	if err != nil {
++		return rep, err
++	}
++	defer os.RemoveAll(stage)
++	image := filepath.Join(stage, "restore")
++	rec := &backupRecord{Backup: r.Backup, Sum: r.Sum, InventorySHA256: r.InventorySHA256, InventoryBytes: r.InventoryBytes}
++	if err = restoreCopy(opt.Artifact, image, rec, &rep); err != nil {
++		return rep, err
++	}
++	if rep.Files != r.Files || rep.Bytes != r.Bytes {
++		return rep, errors.New("detached backup restore count differs")
++	}
++	if err = detachedBackupNoReferences(image); err != nil {
++		return rep, err
++	}
++	s, err := OpenStore(image)
++	if err != nil {
++		return rep, err
++	}
++	result, err := s.reachabilityScan(true, nil)
++	closeErr := s.Close()
++	if err != nil {
++		return rep, err
++	}
++	if closeErr != nil {
++		return rep, closeErr
++	}
++	if !result.OK() {
++		return rep, errors.New("detached backup restored store does not verify")
++	}
++	if err = syncTree(image); err != nil {
++		return rep, err
++	}
++	if _, err = os.Lstat(dest); !os.IsNotExist(err) {
++		return rep, errors.New("detached restore destination appeared before publication")
++	}
++	if err = os.Rename(image, dest); err != nil {
++		return rep, err
++	}
++	return rep, syncDir(parent)
++}
++
+ // restoreProgressName is the copy checkpoint inside a restore's staging
+ // directory: the artifact it belongs to and how many inventory lines are
+ // copied, hashed and fsynced (by the descriptor that wrote them). It is
+@@ -83956,8 +84311,8 @@
+ 	noRemote := fs.Bool("no-remote", false, "backup verify: check the local artifact only")
+ 	sub := cmd
+ 	if cmd == "backup" {
+-		if len(args) == 0 || !slices.Contains([]string{"create", "list", "verify", "release", "restore"}, args[0]) {
+-			fmt.Fprintln(os.Stderr, "usage: zeros3 remote backup create|list|verify|release|restore ...")
++		if len(args) == 0 || !slices.Contains([]string{"create", "list", "verify", "release", "restore", "detach"}, args[0]) {
++			fmt.Fprintln(os.Stderr, "usage: zeros3 remote backup create|list|verify|release|restore|detach ...")
+ 			os.Exit(2)
+ 		}
+ 		sub, args = args[0], args[1:]
+@@ -83990,6 +84345,8 @@
+ 		emit(RemoteBackupVerify(*artifact, !*noRemote))
+ 	case "release":
+ 		emit(RemoteBackupRelease(*storeDir, *id, *apply))
++	case "detach":
++		emit(RemoteBackupDetach(*artifact, *dest))
+ 	case "restore":
+ 		emit(RemoteBackupRestore(RemoteRestoreOptions{Artifact: *artifact, Dest: *dest, Mode: *mode, PreviousOwnerStopped: *stopped}))
+ 	}
