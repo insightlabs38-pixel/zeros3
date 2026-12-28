@@ -1,0 +1,239 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103279,11 +103279,197 @@
+ 	return res, st.publish()
+ }
+ 
++// archiveForwardWindow and cache are private to one selected whole body, not
++// the shared archive cache. Do not start another assembler on this view
++// while it owns the bounded output and decoded-block workspace.
++const archiveForwardWindow = 32 << 20
++const archiveForwardBlocks = 4
++
++type archiveForwardKey struct {
++	a     *archiveFile
++	block int
++}
++type archiveForwardRef struct {
++	key                archiveForwardKey
++	index              int
++	sum                [32]byte
++	start, length, src int
++}
++type archiveForwardDecoded struct {
++	key     archiveForwardKey
++	data    []byte
++	offsets []uint32
++}
++
++// archiveForwardRecord accepts only the exact physical record the ordinary
++// bundleView.chunk path would choose, in independently indexed archives.
++func (v *bundleView) archiveForwardRecord(sum [32]byte, length int64) (archiveForwardKey, int, bool) {
++	if v.nodes[sum] != nil {
++		return archiveForwardKey{}, 0, false
++	}
++	for _, b := range v.files {
++		if _, ok := b.find(&sum); ok {
++			return archiveForwardKey{}, 0, false
++		}
++	}
++	for _, a := range v.archives {
++		i, ok := a.find(&sum)
++		if !ok {
++			continue
++		}
++		block := a.blockOf(i)
++		if block < 0 || block >= len(a.blocks) || int64(a.recLen(i)) != length {
++			return archiveForwardKey{}, 0, false
++		}
++		r := &a.blocks[block]
++		if i < int(r.first) || uint64(i) >= r.first+uint64(r.count) || r.raw > archiveBlockBytes || r.raw <= 0 || (r.codec != archRaw && r.codec != archGzip) {
++			return archiveForwardKey{}, 0, false
++		}
++		return archiveForwardKey{a, block}, i, true
++	}
++	return archiveForwardKey{}, 0, false
++}
++func archiveForwardOrder(a, b archiveForwardKey) int {
++	return cmp.Or(strings.Compare(a.a.name, b.a.name), cmp.Compare(a.block, b.block))
++}
++func archiveForwardTouch(lru []archiveForwardKey, k archiveForwardKey, limit int) ([]archiveForwardKey, int64) {
++	if i := slices.Index(lru, k); i >= 0 {
++		return append(slices.Delete(lru, i, i+1), k), 0
++	}
++	if len(lru) >= limit {
++		lru = slices.Delete(lru, 0, 1)
++	}
++	return append(lru, k), k.a.blocks[k.block].stored
++}
++
++// archiveForwardCosts models the cold member traffic of the exact recipe;
++// the ordinary archive cache exists per archive, whereas the private forward
++// cache is shared between the selected body's archives.
++func (f *SnapshotFile) archiveForwardCosts() (stock, forward int64, ok bool) {
++	v := f.s.bundles
++	if v == nil || f.Size < 2*archiveForwardWindow || f.sm.list != nil || f.sm.base != 0 || len(v.archives) != len(v.files) || len(v.archives) == 0 {
++		return 0, 0, false
++	}
++	physical := 0
++	for _, a := range v.archives {
++		physical += len(a.blocks)
++	}
++	if physical <= archiveCacheBlocks {
++		return 0, 0, false
++	}
++	stockCache := map[*archiveFile][]archiveForwardKey{}
++	for i := 0; i < f.sm.chunkCount(); i++ {
++		k, _, ok := v.archiveForwardRecord(f.sm.sum(i), f.sm.length(i))
++		if !ok {
++			return 0, 0, false
++		}
++		var read int64
++		stockCache[k.a], read = archiveForwardTouch(stockCache[k.a], k, archiveCacheBlocks)
++		stock += read
++	}
++	var forwardLRU []archiveForwardKey
++	for off := int64(0); off < f.Size; {
++		n := min(int64(archiveForwardWindow), f.Size-off)
++		keys := map[archiveForwardKey]bool{}
++		for i := f.sm.locate(off); i < f.sm.chunkCount() && f.sm.start(i) < off+n; i++ {
++			k, _, ok := v.archiveForwardRecord(f.sm.sum(i), f.sm.length(i))
++			if !ok {
++				return 0, 0, false
++			}
++			keys[k] = true
++		}
++		sorted := slices.Collect(maps.Keys(keys))
++		slices.SortFunc(sorted, archiveForwardOrder)
++		for _, k := range sorted {
++			var read int64
++			forwardLRU, read = archiveForwardTouch(forwardLRU, k, archiveForwardBlocks)
++			forward += read
++		}
++		off += n
++	}
++	return stock, forward, true
++}
++
++func (f *SnapshotFile) tryArchiveForward(emit func([]byte, int64) error) (used bool, err error) {
++	v := f.s.bundles
++	if v == nil || f.Size < 2*archiveForwardWindow || !v.forwardBusy.CompareAndSwap(false, true) {
++		return false, nil
++	}
++	defer v.forwardBusy.Store(false)
++	stock, forward, ok := f.archiveForwardCosts()
++	if !ok || stock <= 0 || forward >= stock-stock/4 {
++		return false, nil
++	}
++	defer f.s.beginRead()()
++	buf := make([]byte, archiveForwardWindow)
++	var cache []archiveForwardDecoded
++	for off := int64(0); off < f.Size; {
++		n := int(min(int64(len(buf)), f.Size-off))
++		var want []archiveForwardRef
++		for i := f.sm.locate(off); i < f.sm.chunkCount() && f.sm.start(i) < off+int64(n); i++ {
++			sum := f.sm.sum(i)
++			start, end := f.sm.start(i), f.sm.ends[i]
++			lo, hi := max(start, off), min(end, off+int64(n))
++			if hi <= lo {
++				continue
++			}
++			key, index, ok := v.archiveForwardRecord(sum, end-start)
++			if !ok {
++				return true, bundleErr("archive forward record changed")
++			}
++			want = append(want, archiveForwardRef{key, index, sum, int(lo - off), int(hi - lo), int(lo - start)})
++		}
++		slices.SortFunc(want, func(a, b archiveForwardRef) int { return archiveForwardOrder(a.key, b.key) })
++		copied := 0
++		for i := 0; i < len(want); {
++			key := want[i].key
++			var d archiveForwardDecoded
++			if pos := slices.IndexFunc(cache, func(x archiveForwardDecoded) bool { return x.key == key }); pos >= 0 {
++				d = cache[pos]
++				cache = append(slices.Delete(cache, pos, pos+1), d)
++			} else {
++				if len(cache) >= archiveForwardBlocks {
++					cache = slices.Delete(cache, 0, 1)
++				}
++				body, offsets, e := key.a.decode(key.block)
++				if e != nil {
++					return true, e
++				}
++				d = archiveForwardDecoded{key, body, offsets}
++				cache = append(cache, d)
++			}
++			for i < len(want) && want[i].key == key {
++				r := want[i]
++				j := r.index - int(key.a.blocks[key.block].first)
++				data := d.data[d.offsets[j]:d.offsets[j+1]]
++				if sha256.Sum256(data) != r.sum {
++					return true, archErr("%s: record %d does not match its digest", key.a.name, r.index)
++				}
++				copied += copy(buf[r.start:r.start+r.length], data[r.src:r.src+r.length])
++				i++
++			}
++		}
++		if copied != n {
++			return true, bundleErr("archive forward assembly extent")
++		}
++		if err := emit(buf[:n], off); err != nil {
++			return true, err
++		}
++		off += int64(n)
++	}
++	return true, nil
++}
++
+ // copyFile writes the object to the new file w, leaving blocks of zeros as holes, and checks its digest.
+ func (f *SnapshotFile) copyFile(w *os.File, buf []byte) error {
+ 	h := sha256.New()
+ 	hole := false
+-	for off := int64(0); off < f.Size; {
++ used,err:=f.tryArchiveForward(func(p []byte,off int64)error{
++  h.Write(p);var e error;hole,e=writeSparse(w,p,off);return e
++ })
++ if err!=nil{return err}
++ if !used {
++ for off := int64(0); off < f.Size; {
+ 		p := buf[:min(int64(len(buf)), f.Size-off)]
+ 		if n, err := f.ReadAt(p, off); err != nil && !(err == io.EOF && n == len(p)) {
+ 			return err
+@@ -103295,6 +103481,7 @@
+ 		}
+ 		off += int64(len(p))
+ 	}
++ }
+ 	if hex.EncodeToString(h.Sum(nil)) != f.sm.man.ObjectSHA256 {
+ 		return errors.New("content does not match the manifest digest")
+ 	}
+@@ -103661,6 +103848,7 @@
+ 	scopes   map[string]*bundleScope // section 15n2
+ 	last     any                     // the *bundleSnap or *bundleRoot of the last file named
+ 	scratch  string
++	forwardBusy atomic.Bool
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -104337,7 +104525,12 @@
+ 		return err
+ 	}
+ 	h := sha256.New()
+-	for off := int64(0); off < f.Size; {
++ used,err:=f.tryArchiveForward(func(p []byte,_ int64)error{
++  h.Write(p);n,e:=tw.Write(p);if e==nil&&n!=len(p){return io.ErrShortWrite};return e
++ })
++ if err!=nil{return err}
++ if !used {
++ for off := int64(0); off < f.Size; {
+ 		p := buf[:min(int64(len(buf)), f.Size-off)]
+ 		if err := full(p, off); err != nil {
+ 			return err
+@@ -104348,6 +104541,7 @@
+ 		}
+ 		off += int64(len(p))
+ 	}
++ }
+ 	if hex.EncodeToString(h.Sum(nil)) != man.ObjectSHA256 {
+ 		return errors.New("content does not match the manifest digest")
+ 	}
