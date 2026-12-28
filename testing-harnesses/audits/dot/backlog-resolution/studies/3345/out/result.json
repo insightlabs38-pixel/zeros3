@@ -1,0 +1,356 @@
+[
+  {
+    "corpus": "kos",
+    "source_sha": "6439c39f2fccb4876563e4b4c9628974d8ccbeada43d661292a5024911389e30",
+    "documents": 3430,
+    "vocabulary": 6906,
+    "total_nonzero": 353160,
+    "source_documents": 3398,
+    "heldout_documents": 32,
+    "max_count": 43,
+    "dense_raw": 46933176,
+    "csr": [
+      {
+        "block": 16,
+        "dense": 840453,
+        "csr": 487363,
+        "logical_all": 487363
+      },
+      {
+        "block": 64,
+        "dense": 817893,
+        "csr": 465036,
+        "logical_all": 465036
+      },
+      {
+        "block": 128,
+        "dense": 815366,
+        "csr": 444198,
+        "logical_all": 444198
+      }
+    ],
+    "csc": [
+      {
+        "span": 1,
+        "nq": 1,
+        "primary_csc": 952150,
+        "norms": 6527,
+        "stored_with_norms": 958677,
+        "logical": 365055,
+        "postings_groups": 104,
+        "groups_total": 6906,
+        "dot_products": 25011,
+        "exact": true
+      },
+      {
+        "span": 1,
+        "nq": 8,
+        "primary_csc": 952150,
+        "norms": 6527,
+        "stored_with_norms": 958677,
+        "logical": 488444,
+        "postings_groups": 827,
+        "groups_total": 6906,
+        "dot_products": 204575,
+        "exact": true
+      },
+      {
+        "span": 1,
+        "nq": 32,
+        "primary_csc": 952150,
+        "norms": 6527,
+        "stored_with_norms": 958677,
+        "logical": 665068,
+        "postings_groups": 2242,
+        "groups_total": 6906,
+        "dot_products": 840073,
+        "exact": true
+      },
+      {
+        "span": 8,
+        "nq": 1,
+        "primary_csc": 506476,
+        "norms": 6527,
+        "stored_with_norms": 513003,
+        "logical": 117387,
+        "postings_groups": 97,
+        "groups_total": 864,
+        "dot_products": 25011,
+        "exact": true
+      },
+      {
+        "span": 8,
+        "nq": 8,
+        "primary_csc": 506476,
+        "norms": 6527,
+        "stored_with_norms": 513003,
+        "logical": 369716,
+        "postings_groups": 538,
+        "groups_total": 864,
+        "dot_products": 204575,
+        "exact": true
+      },
+      {
+        "span": 8,
+        "nq": 32,
+        "primary_csc": 506476,
+        "norms": 6527,
+        "stored_with_norms": 513003,
+        "logical": 502592,
+        "postings_groups": 831,
+        "groups_total": 864,
+        "dot_products": 840073,
+        "exact": true
+      },
+      {
+        "span": 32,
+        "nq": 1,
+        "primary_csc": 441292,
+        "norms": 6527,
+        "stored_with_norms": 447819,
+        "logical": 196996,
+        "postings_groups": 83,
+        "groups_total": 216,
+        "dot_products": 25011,
+        "exact": true
+      },
+      {
+        "span": 32,
+        "nq": 8,
+        "primary_csc": 441292,
+        "norms": 6527,
+        "stored_with_norms": 447819,
+        "logical": 442768,
+        "postings_groups": 213,
+        "groups_total": 216,
+        "dot_products": 204575,
+        "exact": true
+      },
+      {
+        "span": 32,
+        "nq": 32,
+        "primary_csc": 441292,
+        "norms": 6527,
+        "stored_with_norms": 447819,
+        "logical": 447819,
+        "postings_groups": 216,
+        "groups_total": 216,
+        "dot_products": 840073,
+        "exact": true
+      },
+      {
+        "span": 128,
+        "nq": 1,
+        "primary_csc": 420231,
+        "norms": 6527,
+        "stored_with_norms": 426758,
+        "logical": 349197,
+        "postings_groups": 44,
+        "groups_total": 54,
+        "dot_products": 25011,
+        "exact": true
+      },
+      {
+        "span": 128,
+        "nq": 8,
+        "primary_csc": 420231,
+        "norms": 6527,
+        "stored_with_norms": 426758,
+        "logical": 426758,
+        "postings_groups": 54,
+        "groups_total": 54,
+        "dot_products": 204575,
+        "exact": true
+      },
+      {
+        "span": 128,
+        "nq": 32,
+        "primary_csc": 420231,
+        "norms": 6527,
+        "stored_with_norms": 426758,
+        "logical": 426758,
+        "postings_groups": 54,
+        "groups_total": 54,
+        "dot_products": 840073,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "corpus": "nips",
+    "source_sha": "d45f9f7ceeadf118117e14346f018273007b765593a4dbe02915d37a1faa58b7",
+    "documents": 1500,
+    "vocabulary": 12419,
+    "total_nonzero": 746316,
+    "source_documents": 1468,
+    "heldout_documents": 32,
+    "max_count": 132,
+    "dense_raw": 36462184,
+    "csr": [
+      {
+        "block": 16,
+        "dense": 1573248,
+        "csr": 885629,
+        "logical_all": 885629
+      },
+      {
+        "block": 64,
+        "dense": 1565811,
+        "csr": 867241,
+        "logical_all": 867241
+      },
+      {
+        "block": 128,
+        "dense": 1565642,
+        "csr": 874068,
+        "logical_all": 874068
+      }
+    ],
+    "csc": [
+      {
+        "span": 1,
+        "nq": 1,
+        "primary_csc": 1694132,
+        "norms": 3200,
+        "stored_with_norms": 1697332,
+        "logical": 783624,
+        "postings_groups": 532,
+        "groups_total": 12419,
+        "dot_products": 190345,
+        "exact": true
+      },
+      {
+        "span": 1,
+        "nq": 8,
+        "primary_csc": 1694132,
+        "norms": 3200,
+        "stored_with_norms": 1697332,
+        "logical": 1103989,
+        "postings_groups": 2248,
+        "groups_total": 12419,
+        "dot_products": 1296171,
+        "exact": true
+      },
+      {
+        "span": 1,
+        "nq": 32,
+        "primary_csc": 1694132,
+        "norms": 3200,
+        "stored_with_norms": 1697332,
+        "logical": 1376333,
+        "postings_groups": 5152,
+        "groups_total": 12419,
+        "dot_products": 5031986,
+        "exact": true
+      },
+      {
+        "span": 8,
+        "nq": 1,
+        "primary_csc": 935732,
+        "norms": 3200,
+        "stored_with_norms": 938932,
+        "logical": 431715,
+        "postings_groups": 394,
+        "groups_total": 1553,
+        "dot_products": 190345,
+        "exact": true
+      },
+      {
+        "span": 8,
+        "nq": 8,
+        "primary_csc": 935732,
+        "norms": 3200,
+        "stored_with_norms": 938932,
+        "logical": 812468,
+        "postings_groups": 1119,
+        "groups_total": 1553,
+        "dot_products": 1296171,
+        "exact": true
+      },
+      {
+        "span": 8,
+        "nq": 32,
+        "primary_csc": 935732,
+        "norms": 3200,
+        "stored_with_norms": 938932,
+        "logical": 927717,
+        "postings_groups": 1497,
+        "groups_total": 1553,
+        "dot_products": 5031986,
+        "exact": true
+      },
+      {
+        "span": 32,
+        "nq": 1,
+        "primary_csc": 824721,
+        "norms": 3200,
+        "stored_with_norms": 827921,
+        "logical": 618173,
+        "postings_groups": 250,
+        "groups_total": 389,
+        "dot_products": 190345,
+        "exact": true
+      },
+      {
+        "span": 32,
+        "nq": 8,
+        "primary_csc": 824721,
+        "norms": 3200,
+        "stored_with_norms": 827921,
+        "logical": 823848,
+        "postings_groups": 384,
+        "groups_total": 389,
+        "dot_products": 1296171,
+        "exact": true
+      },
+      {
+        "span": 32,
+        "nq": 32,
+        "primary_csc": 824721,
+        "norms": 3200,
+        "stored_with_norms": 827921,
+        "logical": 827856,
+        "postings_groups": 388,
+        "groups_total": 389,
+        "dot_products": 5031986,
+        "exact": true
+      },
+      {
+        "span": 128,
+        "nq": 1,
+        "primary_csc": 782949,
+        "norms": 3200,
+        "stored_with_norms": 786149,
+        "logical": 779431,
+        "postings_groups": 96,
+        "groups_total": 98,
+        "dot_products": 190345,
+        "exact": true
+      },
+      {
+        "span": 128,
+        "nq": 8,
+        "primary_csc": 782949,
+        "norms": 3200,
+        "stored_with_norms": 786149,
+        "logical": 786084,
+        "postings_groups": 97,
+        "groups_total": 98,
+        "dot_products": 1296171,
+        "exact": true
+      },
+      {
+        "span": 128,
+        "nq": 32,
+        "primary_csc": 782949,
+        "norms": 3200,
+        "stored_with_norms": 786149,
+        "logical": 786084,
+        "postings_groups": 97,
+        "groups_total": 98,
+        "dot_products": 5031986,
+        "exact": true
+      }
+    ]
+  }
+]
