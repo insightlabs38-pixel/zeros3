@@ -1,0 +1,20 @@
+=== RUN   TestBacklogViewCatalogPhysical2816
+    regression_test.go:67: full original=767183 gzip-fast=181134 encode=3.506158ms
+    regression_test.go:142: full raw repeat=0 native unique delta=767730 allocated=782336 read=1.381646ms total=64.123959ms alloc=25507920
+    regression_test.go:142: full raw repeat=1 native unique delta=767730 allocated=782336 read=529.97µs total=62.267747ms alloc=25340504
+    regression_test.go:142: full raw repeat=2 native unique delta=767730 allocated=782336 read=291.641µs total=229.867462ms alloc=24747056
+    regression_test.go:142: full gzip-fast repeat=0 native unique delta=181407 allocated=196608 read=13.398094ms total=191.239372ms alloc=25698416
+    regression_test.go:142: full gzip-fast repeat=1 native unique delta=181407 allocated=196608 read=176.426µs total=79.945822ms alloc=25226784
+    regression_test.go:142: full gzip-fast repeat=2 native unique delta=181407 allocated=196608 read=95.915µs total=65.117173ms alloc=25237512
+    regression_test.go:142: full compact-dense repeat=0 native unique delta=86194 allocated=102400 read=706.897µs total=786.297µs alloc=586144
+    regression_test.go:142: full compact-dense repeat=1 native unique delta=86194 allocated=102400 read=111.708µs total=197.278µs alloc=220176
+    regression_test.go:142: full compact-dense repeat=2 native unique delta=86194 allocated=102400 read=185µs total=242.867µs alloc=220176
+    regression_test.go:67: sparse original=96475 gzip-fast=25076 encode=502.429µs
+    regression_test.go:142: sparse raw repeat=0 native unique delta=96611 allocated=110592 read=498.342µs total=8.212884ms alloc=3261200
+    regression_test.go:142: sparse raw repeat=1 native unique delta=96611 allocated=110592 read=124.228µs total=7.411159ms alloc=2890624
+    regression_test.go:142: sparse raw repeat=2 native unique delta=96611 allocated=110592 read=64.517µs total=7.088388ms alloc=2890640
+    regression_test.go:142: sparse gzip-fast repeat=0 native unique delta=25255 allocated=40960 read=113.221µs total=8.546935ms alloc=3282936
+    regression_test.go:142: sparse gzip-fast repeat=1 native unique delta=25255 allocated=40960 read=43.245µs total=7.61719ms alloc=2983136
+    regression_test.go:142: sparse gzip-fast repeat=2 native unique delta=25255 allocated=40960 read=102.305µs total=7.215836ms alloc=2988400
+--- PASS: TestBacklogViewCatalogPhysical2816 (1.36s)
+PASS
