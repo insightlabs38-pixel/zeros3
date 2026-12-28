@@ -1,0 +1,99 @@
+=== RUN   TestBacklogPresetFixedBias2707
+=== RUN   TestBacklogPresetFixedBias2707/Go
+    regression_test.go:139: actual family=Go bias=0 rows=1024 fixed=384 dynamic=640 other=0 changed=0 payload=441278 pack=576666 alloc=577536 encode-staging=39.966244ms entries=1026
+    regression_test.go:139: actual family=Go bias=4 rows=1024 fixed=419 dynamic=605 other=0 changed=35 payload=441369 pack=576757 alloc=577536 encode-staging=36.694204ms entries=1026
+    regression_test.go:139: actual family=Go bias=8 rows=1024 fixed=461 dynamic=563 other=0 changed=77 payload=441639 pack=577027 alloc=577536 encode-staging=39.264945ms entries=1026
+    regression_test.go:139: actual family=Go bias=16 rows=1024 fixed=538 dynamic=486 other=0 changed=154 payload=442606 pack=577994 alloc=581632 encode-staging=39.335398ms entries=1026
+    regression_test.go:139: actual family=Go bias=32 rows=1024 fixed=640 dynamic=384 other=0 changed=256 payload=445077 pack=580465 alloc=581632 encode-staging=64.904955ms entries=1026
+    regression_test.go:162: actual family=Go bias=0 rep=0 verified decode wall=23.854884ms alloc=4360
+    regression_test.go:162: actual family=Go bias=4 rep=0 verified decode wall=22.376052ms alloc=4360
+    regression_test.go:162: actual family=Go bias=8 rep=0 verified decode wall=21.331404ms alloc=4360
+    regression_test.go:162: actual family=Go bias=16 rep=0 verified decode wall=18.668152ms alloc=37128
+    regression_test.go:162: actual family=Go bias=32 rep=0 verified decode wall=18.73342ms alloc=37128
+    regression_test.go:162: actual family=Go bias=4 rep=1 verified decode wall=19.964419ms alloc=37128
+    regression_test.go:162: actual family=Go bias=8 rep=1 verified decode wall=19.234386ms alloc=4360
+    regression_test.go:162: actual family=Go bias=16 rep=1 verified decode wall=19.540469ms alloc=37128
+    regression_test.go:162: actual family=Go bias=32 rep=1 verified decode wall=19.059452ms alloc=4360
+    regression_test.go:162: actual family=Go bias=0 rep=1 verified decode wall=20.105918ms alloc=37128
+    regression_test.go:162: actual family=Go bias=8 rep=2 verified decode wall=42.247825ms alloc=37128
+    regression_test.go:162: actual family=Go bias=16 rep=2 verified decode wall=34.371511ms alloc=4360
+    regression_test.go:162: actual family=Go bias=32 rep=2 verified decode wall=23.583294ms alloc=4360
+    regression_test.go:162: actual family=Go bias=0 rep=2 verified decode wall=27.591257ms alloc=37128
+    regression_test.go:162: actual family=Go bias=4 rep=2 verified decode wall=23.67343ms alloc=37128
+    regression_test.go:162: actual family=Go bias=16 rep=3 verified decode wall=19.296641ms alloc=37128
+    regression_test.go:162: actual family=Go bias=32 rep=3 verified decode wall=18.816746ms alloc=4360
+    regression_test.go:162: actual family=Go bias=0 rep=3 verified decode wall=20.045452ms alloc=37128
+    regression_test.go:162: actual family=Go bias=4 rep=3 verified decode wall=20.749885ms alloc=37128
+    regression_test.go:162: actual family=Go bias=8 rep=3 verified decode wall=19.762324ms alloc=37128
+    regression_test.go:162: actual family=Go bias=32 rep=4 verified decode wall=18.395559ms alloc=4360
+    regression_test.go:162: actual family=Go bias=0 rep=4 verified decode wall=21.45471ms alloc=4360
+    regression_test.go:162: actual family=Go bias=4 rep=4 verified decode wall=23.929206ms alloc=37128
+    regression_test.go:162: actual family=Go bias=8 rep=4 verified decode wall=22.915505ms alloc=37128
+    regression_test.go:162: actual family=Go bias=16 rep=4 verified decode wall=19.606598ms alloc=4360
+=== RUN   TestBacklogPresetFixedBias2707/Python
+    regression_test.go:139: actual family=Python bias=0 rows=1024 fixed=141 dynamic=883 other=0 changed=0 payload=591803 pack=727191 alloc=729088 encode-staging=52.096097ms entries=1026
+    regression_test.go:139: actual family=Python bias=4 rows=1024 fixed=182 dynamic=842 other=0 changed=41 payload=591906 pack=727294 alloc=729088 encode-staging=49.657645ms entries=1026
+    regression_test.go:139: actual family=Python bias=8 rows=1024 fixed=222 dynamic=802 other=0 changed=81 payload=592174 pack=727562 alloc=729088 encode-staging=49.08813ms entries=1026
+    regression_test.go:139: actual family=Python bias=16 rows=1024 fixed=316 dynamic=708 other=0 changed=175 payload=593340 pack=728728 alloc=729088 encode-staging=47.715432ms entries=1026
+    regression_test.go:139: actual family=Python bias=32 rows=1024 fixed=428 dynamic=596 other=0 changed=287 payload=596048 pack=731436 alloc=733184 encode-staging=55.602923ms entries=1026
+    regression_test.go:162: actual family=Python bias=0 rep=0 verified decode wall=37.138434ms alloc=4360
+    regression_test.go:162: actual family=Python bias=4 rep=0 verified decode wall=99.275214ms alloc=37128
+    regression_test.go:162: actual family=Python bias=8 rep=0 verified decode wall=109.418843ms alloc=4360
+    regression_test.go:162: actual family=Python bias=16 rep=0 verified decode wall=91.212694ms alloc=4360
+    regression_test.go:162: actual family=Python bias=32 rep=0 verified decode wall=223.396219ms alloc=69896
+    regression_test.go:162: actual family=Python bias=4 rep=1 verified decode wall=43.520312ms alloc=4360
+    regression_test.go:162: actual family=Python bias=8 rep=1 verified decode wall=35.163461ms alloc=4360
+    regression_test.go:162: actual family=Python bias=16 rep=1 verified decode wall=35.964462ms alloc=4360
+    regression_test.go:162: actual family=Python bias=32 rep=1 verified decode wall=30.337604ms alloc=37128
+    regression_test.go:162: actual family=Python bias=0 rep=1 verified decode wall=33.530856ms alloc=4360
+    regression_test.go:162: actual family=Python bias=8 rep=2 verified decode wall=27.764769ms alloc=37128
+    regression_test.go:162: actual family=Python bias=16 rep=2 verified decode wall=26.554322ms alloc=37128
+    regression_test.go:162: actual family=Python bias=32 rep=2 verified decode wall=28.020314ms alloc=4360
+    regression_test.go:162: actual family=Python bias=0 rep=2 verified decode wall=30.16331ms alloc=37128
+    regression_test.go:162: actual family=Python bias=4 rep=2 verified decode wall=31.286287ms alloc=4360
+    regression_test.go:162: actual family=Python bias=16 rep=3 verified decode wall=27.927444ms alloc=37128
+    regression_test.go:162: actual family=Python bias=32 rep=3 verified decode wall=28.523844ms alloc=37128
+    regression_test.go:162: actual family=Python bias=0 rep=3 verified decode wall=29.073165ms alloc=4360
+    regression_test.go:162: actual family=Python bias=4 rep=3 verified decode wall=27.528742ms alloc=37128
+    regression_test.go:162: actual family=Python bias=8 rep=3 verified decode wall=26.134076ms alloc=37128
+    regression_test.go:162: actual family=Python bias=32 rep=4 verified decode wall=28.692459ms alloc=4360
+    regression_test.go:162: actual family=Python bias=0 rep=4 verified decode wall=29.194227ms alloc=4360
+    regression_test.go:162: actual family=Python bias=4 rep=4 verified decode wall=31.355521ms alloc=37128
+    regression_test.go:162: actual family=Python bias=8 rep=4 verified decode wall=29.694888ms alloc=4360
+    regression_test.go:162: actual family=Python bias=16 rep=4 verified decode wall=33.164072ms alloc=37128
+=== RUN   TestBacklogPresetFixedBias2707/Git-pack
+    regression_test.go:139: actual family=Git-pack bias=0 rows=288 fixed=16 dynamic=0 other=272 changed=0 payload=284781 pack=370121 alloc=372736 encode-staging=20.335219ms entries=290
+    regression_test.go:139: actual family=Git-pack bias=4 rows=288 fixed=16 dynamic=0 other=272 changed=0 payload=284781 pack=370121 alloc=372736 encode-staging=24.495792ms entries=290
+    regression_test.go:139: actual family=Git-pack bias=8 rows=288 fixed=16 dynamic=0 other=272 changed=0 payload=284781 pack=370121 alloc=372736 encode-staging=19.912971ms entries=290
+    regression_test.go:139: actual family=Git-pack bias=16 rows=288 fixed=16 dynamic=0 other=272 changed=0 payload=284781 pack=370121 alloc=372736 encode-staging=16.208689ms entries=290
+    regression_test.go:139: actual family=Git-pack bias=32 rows=288 fixed=16 dynamic=0 other=272 changed=0 payload=284781 pack=370121 alloc=372736 encode-staging=18.763996ms entries=290
+    regression_test.go:162: actual family=Git-pack bias=0 rep=0 verified decode wall=1.395457ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=4 rep=0 verified decode wall=1.238481ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=8 rep=0 verified decode wall=1.332462ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=16 rep=0 verified decode wall=1.063236ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=32 rep=0 verified decode wall=1.108544ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=4 rep=1 verified decode wall=1.174013ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=8 rep=1 verified decode wall=1.603822ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=16 rep=1 verified decode wall=1.231169ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=32 rep=1 verified decode wall=1.028744ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=0 rep=1 verified decode wall=1.067573ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=8 rep=2 verified decode wall=1.031758ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=16 rep=2 verified decode wall=1.077357ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=32 rep=2 verified decode wall=1.025008ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=0 rep=2 verified decode wall=1.094974ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=4 rep=2 verified decode wall=1.093472ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=16 rep=3 verified decode wall=1.454166ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=32 rep=3 verified decode wall=1.214705ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=0 rep=3 verified decode wall=1.190358ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=4 rep=3 verified decode wall=1.116406ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=8 rep=3 verified decode wall=1.145029ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=32 rep=4 verified decode wall=1.090286ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=0 rep=4 verified decode wall=1.049985ms alloc=4360
+    regression_test.go:162: actual family=Git-pack bias=4 rep=4 verified decode wall=1.15216ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=8 rep=4 verified decode wall=1.036004ms alloc=37128
+    regression_test.go:162: actual family=Git-pack bias=16 rep=4 verified decode wall=1.175445ms alloc=37128
+--- PASS: TestBacklogPresetFixedBias2707 (3.44s)
+    --- PASS: TestBacklogPresetFixedBias2707/Go (0.90s)
+    --- PASS: TestBacklogPresetFixedBias2707/Python (1.62s)
+    --- PASS: TestBacklogPresetFixedBias2707/Git-pack (0.18s)
+PASS

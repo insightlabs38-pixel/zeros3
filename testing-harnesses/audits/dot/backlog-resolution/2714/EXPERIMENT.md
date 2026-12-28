@@ -1,0 +1,4 @@
+# D66-R native internal raw binary graph verdict, textual API compatibility
+2700 healthy reference actual binary scans alloc3.082→1.968MB, mildly mixed wall. Existing owner tests legitimately inspect/mutate reachManifest.objSHA (DF87/88/97), so do not replace its ordinary contract or alter tests. Internal graph-only raw mode stores 32 immutable bytes in same string field + bool, no retained raw slice alias, preserves ordinary textual analyzeManifest and legacy exact case/malformed semantics, all native graph/observer/deep consumers use exact helper. Actual4096 source native current/full+delta+explicit graph audit/deep/reopen, paired direct wrapper/raw exact digest and row geometry, actual legacy JSON direct controls. Normal/race/producer/replay pending; no format or proof change, no claim of full allocation gain until measured.
+
+2708 original compile failure retained; remove unused fmt import only, unchanged exact candidate and assertions.
