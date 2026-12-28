@@ -1,0 +1,7 @@
+=== RUN   TestBacklogExactProtectedRestore2821
+    regression_test.go:185: actual protected K2M1 old generation=1 new=2 identical journal sequence=2 exact full degraded old/current, stale digest refusals and legacy newest
+--- PASS: TestBacklogExactProtectedRestore2821 (0.19s)
+=== RUN   TestBacklogProtectedDomainPlan2824
+    regression_test.go:342: actual absent-live-source metadata plan roots=8 owners=1 files=14 logical=207543 degraded=207543 vs verified full=8558053 exact cut=624ffbf3b5049fcdee92f23ee4908319a144a1c8ed8c25e4d27437ddf4d0f6f6
+--- PASS: TestBacklogProtectedDomainPlan2824 (0.34s)
+PASS
