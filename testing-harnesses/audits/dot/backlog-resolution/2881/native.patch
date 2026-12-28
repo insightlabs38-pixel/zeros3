@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122397,8 +122397,11 @@
+ 		return b.encodeGit(src, size)
+ 	case repKindGzip:
+ 		rep, err := b.encodeGzip(src, size)
+-		if errors.Is(err, errGzipMembers) && b.canon != nil && b.depth == 1 {
+-			return b.encodeGzipMembers(src, size)
++		if errors.Is(err, errGzipMembers) && b.depth == 1 {
++			if b.canon != nil {
++				return b.encodeGzipMembers(src, size)
++			}
++			return encodeOrdinaryGzipConcat(b, src, size)
+ 		}
+ 		return rep, err
+ 	case repKindZstd:
+@@ -165951,6 +165954,115 @@
+ // errGzipMembers marks a gzip file of several members, or with bytes after its only one.
+ var errGzipMembers = fmt.Errorf("%w: gzip multi-member or trailing bytes", errRepUnsupported)
+ 
++// Ordinary concatenated gzip uses the existing evaluated child graph.
++// Prescan validates every member through the standard gzip checksum and
++// exact byte-reader boundary, with shared inflate and entry budgets. Only
++// individually exact native children are emitted; adjacent other members
++// remain stored-byte runs. The canonical ZIP-table path is separate.
++type ordinaryGzipMemberSpan struct{ off, n int64 }
++
++func ordinaryGzipMemberSpans(src io.ReaderAt, size int64) ([]ordinaryGzipMemberSpan, error) {
++	if size < 1 {
++		return nil, errGzipMembers
++	}
++	limit := int64(MaxGzipInflated)
++	if size <= (limit-4096)/MaxGzipRatio {
++		limit = size*MaxGzipRatio + 4096
++	}
++	in := &repCountReader{r: io.NewSectionReader(src, 0, size)}
++	br := bufio.NewReaderSize(in, 64<<10)
++	var spans []ordinaryGzipMemberSpan
++	var plain, at int64
++	for at < size {
++		if len(spans) >= zipMaxEntries {
++			return nil, errRepLimit
++		}
++		z, e := gzip.NewReader(br)
++		if e != nil {
++			return nil, fmt.Errorf("%w: gzip member header: %v", errRepUnsupported, e)
++		}
++		z.Multistream(false)
++		n, e := io.Copy(io.Discard, io.LimitReader(z, limit-plain+1))
++		ce := z.Close()
++		if e != nil {
++			return nil, fmt.Errorf("%w: gzip member payload: %v", errRepUnsupported, e)
++		}
++		if ce != nil {
++			return nil, fmt.Errorf("%w: gzip member close: %v", errRepUnsupported, ce)
++		}
++		plain += n
++		if plain > limit {
++			return nil, errRepLimit
++		}
++		end := in.n - int64(br.Buffered())
++		if end <= at || end > size {
++			return nil, errGzipMembers
++		}
++		spans = append(spans, ordinaryGzipMemberSpan{at, end - at})
++		at = end
++	}
++	if at != size || len(spans) < 2 {
++		return nil, errGzipMembers
++	}
++	return spans, nil
++}
++func encodeOrdinaryGzipConcat(b *repBuilder, src io.ReaderAt, size int64) (*repObject, error) {
++	if e := b.budget.inspect(size); e != nil {
++		return nil, e
++	}
++	spans, e := ordinaryGzipMemberSpans(src, size)
++	if e != nil {
++		return nil, e
++	}
++	out := &repObject{Kind: repKindConcat, Size: size}
++	represented := 0
++	var rawStart, rawEnd int64 = -1, 0
++	flushRaw := func() error {
++		if rawStart < 0 {
++			return nil
++		}
++		n := rawEnd - rawStart
++		if e := b.budget.inspect(n); e != nil {
++			return e
++		}
++		id, e := b.putStream(io.NewSectionReader(src, rawStart, n), n)
++		if e != nil {
++			return e
++		}
++		out.Members = append(out.Members, repMember{Role: repStored, SHA: id, Size: n})
++		rawStart = -1
++		return nil
++	}
++	for _, sp := range spans {
++		if e = b.budget.entries(1); e != nil {
++			return nil, e
++		}
++		m, ok, e := b.tryChild(src, sp.off, sp.n, sp.n)
++		if e != nil {
++			return nil, e
++		}
++		if ok {
++			if e = flushRaw(); e != nil {
++				return nil, e
++			}
++			out.Members = append(out.Members, m)
++			represented++
++			continue
++		}
++		if rawStart < 0 {
++			rawStart = sp.off
++		}
++		rawEnd = sp.off + sp.n
++	}
++	if represented == 0 {
++		return nil, errRepUnsupported
++	}
++	if e = flushRaw(); e != nil {
++		return nil, e
++	}
++	return out, nil
++}
++
+ // encodeGzipMembers describes a gzip file of several members (Alpine packages, eStargz layers, concatenations) as the
+ // segments of a ZIP representation, which have no notion of the container: headers and trailers RAW, each member's
+ // DEFLATE stream replayed from its part of the one plaintext.
