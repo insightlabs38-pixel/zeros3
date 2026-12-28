@@ -5796,3 +5796,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:31 UTC: b889701b verified24 paths count612; owner DF235 unchanged09:25. Genuine user/activity09:27. 2801 native all0 accepted #613 pending separate verification, exact keep-one decision and held reader. 2802 corrected physical reference running; 2803 native framing draft prepared only pending result and historical MA64 README review. Reclaimed443.34MB old compiler cache09:26. No cumulative.
 
 2026-12-28 09:32 UTC: 285b2f94 verified26 paths, accepted count613. 2802 corrected actual physical cache framing reference0 (group allocated -8.4% F-only, no global cache claim). 2803 independent native current F marker/legacy fallback candidate active; original historical Q experiment overlap tracked, no cumulative.
+
+2026-12-28 09:35 UTC: 9802dace verified10 paths, count613. 2803 native normal0, grouped F physical -8.4% with marker, producer0/race pending; 2804 exact binary transition reference prepared pending final source identity. Reclaimed621.87MB compiler cache09:34. No cumulative.
