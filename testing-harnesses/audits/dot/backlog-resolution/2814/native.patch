@@ -1,0 +1,502 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -225616,6 +225616,358 @@
+ 	return refs, nil
+ }
+ 
++// DatasetViewSource records an explicit local binding and the exact version
++// captured at creation. The source names are labels, never locations to fetch.
++type DatasetViewSource struct {
++	Label    string          `json:"label"`
++	Source   ComposeSource   `json:"source"`
++	Resolved ComposeResolved `json:"resolved"`
++	SHA256   string          `json:"sha256"`
++}
++
++type datasetViewDescriptor struct {
++	Version       int                 `json:"version"`
++	CatalogSHA256 string              `json:"catalog_sha256"`
++	Sources       []DatasetViewSource `json:"sources"`
++}
++
++func datasetViewSourcePath(i int) string { return fmt.Sprintf("/source-%d", i) }
++
++// DatasetViewCreate publishes a virtual catalog as a new immutable FileTree.
++// Whole source bodies are named by the root, not each catalog range. All
++// sources must be explicitly bound to local objects or typed roots.
++func (s *Store) DatasetViewCreate(ctx context.Context, id string, catalog []byte, bindings map[string]ComposeSource) (*FileTreeRoot, error) {
++	if len(catalog) > 1<<30 {
++		return nil, &http.MaxBytesError{Limit: 1 << 30}
++	}
++	refs, err := datasetCatalog(catalog)
++	if err != nil {
++		return nil, err
++	}
++	if len(refs) == 0 {
++		return nil, errors.New("dataset view: empty catalog")
++	}
++	if id == "" {
++		id = newUUIDv7()
++	}
++	defer s.beginOp()()
++	defer s.maintTouch()
++	t, err := s.fileTreeNewOnly(id)
++	if err != nil {
++		return nil, err
++	}
++	defer t.Close()
++	x := t.composer().rootSources
++	d := datasetViewDescriptor{Version: 1, CatalogSHA256: fmt.Sprintf("%x", sha256.Sum256(catalog))}
++	names := map[string]int{}
++	for _, r := range refs {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		if r.url == "" {
++			continue
++		}
++		i, ok := names[r.url]
++		if !ok {
++			src, ok := bindings[r.url]
++			if !ok {
++				return nil, fmt.Errorf("dataset view: missing local binding for %q", r.url)
++			}
++			in, err := x.open(src)
++			if err != nil {
++				return nil, err
++			}
++			res := x.res[src]
++			hash := res.SHA256
++			if in.man != nil {
++				m, err := in.man()
++				if err != nil {
++					return nil, err
++				}
++				hash = m.ObjectSHA256
++			}
++			if hash == "" {
++				body := in.open(0, in.size)
++				hash, err = datasetViewHash(ctx, body, in.size)
++				err = errors.Join(err, body.Close())
++				if err != nil {
++					return nil, err
++				}
++			}
++			if !datasetViewDigest(hash) {
++				return nil, errors.New("dataset view: invalid source digest")
++			}
++			res.Size = in.size
++			i = len(d.Sources)
++			names[r.url] = i
++			d.Sources = append(d.Sources, DatasetViewSource{r.url, src, res, hash})
++		}
++		size := d.Sources[i].Resolved.Size
++		if r.off > size || r.n >= 0 && r.n > size-r.off {
++			return nil, fmt.Errorf("dataset view: range %q is outside its source", r.key)
++		}
++	}
++	if len(names) != len(bindings) {
++		return nil, errors.New("dataset view: unused source binding")
++	}
++	// Assign deterministic slots by label, independent of catalog entry order.
++	slices.SortFunc(d.Sources, func(a, b DatasetViewSource) int { return strings.Compare(a.Label, b.Label) })
++	for i, v := range d.Sources {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		src := v.Source
++		if err := t.Apply(&FileTreeOp{Op: "compose", Path: datasetViewSourcePath(i), Ranges: []RootRange{{From: &src}}, SHA256: v.SHA256}); err != nil {
++			return nil, err
++		}
++	}
++	b, err := json.Marshal(d)
++	if err != nil {
++		return nil, err
++	}
++	if len(b) > 1<<30 {
++		return nil, &http.MaxBytesError{Limit: 1 << 30}
++	}
++	for _, op := range []FileTreeOp{{Op: "put", Path: "/catalog.json", Data: catalog}, {Op: "put", Path: "/view.json", Data: b}} {
++		if err := t.Apply(&op); err != nil {
++			return nil, err
++		}
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	return t.Commit()
++}
++
++func datasetViewDigest(s string) bool {
++	b, e := hex.DecodeString(s)
++	return e == nil && len(b) == sha256.Size && s == strings.ToLower(s)
++}
++
++func datasetViewHash(ctx context.Context, r io.Reader, size int64) (string, error) {
++	h := sha256.New()
++	b := make([]byte, 64<<10)
++	for size > 0 {
++		if err := ctx.Err(); err != nil {
++			return "", err
++		}
++		n, err := io.ReadFull(r, b[:min(int64(len(b)), size)])
++		if err != nil {
++			return "", err
++		}
++		h.Write(b[:n])
++		size -= int64(n)
++	}
++	return hex.EncodeToString(h.Sum(nil)), nil
++}
++
++// DatasetView holds one exact FileTree generation, including all source bodies.
++// It is safe for concurrent read calls; callers must not close during a read.
++type DatasetView struct {
++	tree  *FileTreeReader
++	desc  datasetViewDescriptor
++	refs  []datasetRef
++	files map[string]*FileTreeFileReader
++}
++
++// DatasetViewOpen opens a generation (zero means head); a nonzero expected
++// commitment pins the exact tree. Descriptor validation is separate from
++// VerifyAll, which reads all source bytes and checks their recorded digests.
++func (s *Store) DatasetViewOpen(id string, gen uint64, expected [32]byte) (v *DatasetView, err error) {
++	r, err := s.FileTreeOpenReader(id, gen)
++	if err != nil {
++		return nil, err
++	}
++	defer func() {
++		if err != nil {
++			r.Close()
++		}
++	}()
++	if expected != ([32]byte{}) && r.Root().Commitment() != expected {
++		return nil, errComposeStale
++	}
++	read := func(path string) ([]byte, error) {
++		f, e := r.Open(path)
++		if e != nil {
++			return nil, e
++		}
++		return readAllLimited(io.NewSectionReader(f, 0, f.Info.Size), 1<<30)
++	}
++	b, err := read("/view.json")
++	if err != nil {
++		return nil, err
++	}
++	var d datasetViewDescriptor
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if err = dec.Decode(&d); err != nil {
++		return nil, err
++	}
++	if err = dec.Decode(new(any)); err != io.EOF {
++		return nil, errors.New("dataset view: trailing descriptor data")
++	}
++	err = nil
++	if d.Version != 1 || !datasetViewDigest(d.CatalogSHA256) {
++		return nil, errors.New("dataset view: unknown or invalid descriptor")
++	}
++	catalog, err := read("/catalog.json")
++	if err != nil {
++		return nil, err
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(catalog)) != d.CatalogSHA256 {
++		return nil, errors.New("dataset view: catalog digest mismatch")
++	}
++	refs, err := datasetCatalog(catalog)
++	if err != nil {
++		return nil, err
++	}
++	if len(refs) == 0 {
++		return nil, errors.New("dataset view: empty catalog")
++	}
++	v = &DatasetView{tree: r, desc: d, refs: refs, files: make(map[string]*FileTreeFileReader, len(d.Sources))}
++	for i, src := range d.Sources {
++		if src.Label == "" || i > 0 && src.Label <= d.Sources[i-1].Label || !datasetViewDigest(src.SHA256) {
++			return nil, errors.New("dataset view: invalid source table")
++		}
++		f, e := r.Open(datasetViewSourcePath(i))
++		if e != nil {
++			return nil, e
++		}
++		if f.Info.Size != src.Resolved.Size {
++			return nil, errors.New("dataset view: source size mismatch")
++		}
++		v.files[src.Label] = f
++	}
++	used := map[string]bool{}
++	for _, ref := range refs {
++		if ref.url == "" {
++			continue
++		}
++		f := v.files[ref.url]
++		if f == nil || ref.off > f.Info.Size || ref.n >= 0 && ref.n > f.Info.Size-ref.off {
++			return nil, fmt.Errorf("dataset view: invalid reference %q", ref.key)
++		}
++		used[ref.url] = true
++	}
++	if len(used) != len(v.files) {
++		return nil, errors.New("dataset view: unused source")
++	}
++	return v, nil
++}
++
++func (v *DatasetView) Close() error        { return v.tree.Close() }
++func (v *DatasetView) Root() *FileTreeRoot { return v.tree.Root() }
++func (v *DatasetView) Keys() []string {
++	keys := make([]string, len(v.refs))
++	for i, r := range v.refs {
++		keys[i] = r.key
++	}
++	return keys
++}
++func (v *DatasetView) Sources() []DatasetViewSource { return slices.Clone(v.desc.Sources) }
++func (v *DatasetView) VerifyAll(ctx context.Context) error {
++	for _, s := range v.desc.Sources {
++		f := v.files[s.Label]
++		hash, err := datasetViewHash(ctx, io.NewSectionReader(f, 0, f.Info.Size), f.Info.Size)
++		if err != nil {
++			return err
++		}
++		if hash != s.SHA256 {
++			return fmt.Errorf("dataset view: source %q digest mismatch", s.Label)
++		}
++	}
++	return ctx.Err()
++}
++
++// ReadMany emits requested keys in caller order, including duplicates. Unknown
++// keys fail before emission. A callback reads its body synchronously; the reader
++// is only valid until that callback returns. Adjacent/overlapping small ranges
++// share one source read; arbitrary gaps and large ranges remain direct streams.
++func (v *DatasetView) ReadMany(ctx context.Context, keys []string, emit func(string, io.Reader, int64) error) error {
++	lookup := func(key string) int {
++		i, ok := slices.BinarySearchFunc(v.refs, key, func(r datasetRef, k string) int { return strings.Compare(r.key, k) })
++		if !ok {
++			return -1
++		}
++		return i
++	}
++	for _, key := range keys {
++		if lookup(key) < 0 {
++			return fmt.Errorf("dataset view: %q: %w", key, fs.ErrNotExist)
++		}
++	}
++	type request struct {
++		i      int
++		url    string
++		off, n int64
++	}
++	const window = 64 << 10
++	for start := 0; start < len(keys); start += 256 {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		part := keys[start:min(start+256, len(keys))]
++		readers := make([]io.Reader, len(part))
++		sizes := make([]int64, len(part))
++		var small []request
++		for i, k := range part {
++			ref := v.refs[lookup(k)]
++			if ref.url == "" {
++				readers[i] = bytes.NewReader(ref.data)
++				sizes[i] = int64(len(ref.data))
++				continue
++			}
++			f := v.files[ref.url]
++			n := ref.n
++			if n < 0 {
++				n = f.Info.Size - ref.off
++			}
++			sizes[i] = n
++			readers[i] = io.NewSectionReader(f, ref.off, n)
++			if n > 0 && n <= window {
++				small = append(small, request{i, ref.url, ref.off, n})
++			}
++		}
++		slices.SortFunc(small, func(a, b request) int {
++			if c := strings.Compare(a.url, b.url); c != 0 {
++				return c
++			}
++			return cmp.Compare(a.off, b.off)
++		})
++		for i := 0; i < len(small); {
++			first := small[i]
++			end := first.off + first.n
++			j := i + 1
++			for ; j < len(small); j++ {
++				q := small[j]
++				if q.url != first.url || q.off > end || q.off+q.n-first.off > window {
++					break
++				}
++				end = max(end, q.off+q.n)
++			}
++			if j > i+1 {
++				b := make([]byte, end-first.off)
++				if _, err := io.ReadFull(io.NewSectionReader(v.files[first.url], first.off, int64(len(b))), b); err != nil {
++					return err
++				}
++				for _, q := range small[i:j] {
++					readers[q.i] = bytes.NewReader(b[q.off-first.off : q.off-first.off+q.n])
++				}
++			}
++			i = j
++		}
++		for i, k := range part {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			if err := emit(k, readers[i], sizes[i]); err != nil {
++				return err
++			}
++		}
++	}
++	return ctx.Err()
++}
++
+ // datasetCuts lists the ranges of an object of size bytes that end wherever a reference to it starts or ends.
+ func datasetCuts(refs []datasetRef, url string, size int64) (ranges []ComposeRange, err error) {
+ 	ends := []int64{0, size}
+@@ -225771,13 +226123,139 @@
+ 	return total, put(meta)
+ }
+ 
++const datasetViewUsage = `       zeros3 dataset view-create -store DIR -bindings FILE [-tree ID] CATALOG.json
++       zeros3 dataset view-list -store DIR -tree ID [-gen N] [-commitment HEX]
++       zeros3 dataset view-cat -store DIR -tree ID [-gen N] [-commitment HEX] KEY
++       zeros3 dataset view-verify -store DIR -tree ID [-gen N] [-commitment HEX]
++Local immutable dataset views (with the store stopped). Bindings is a JSON map
++from catalog source labels to local compose sources. No external URLs are opened.`
++
++func runDatasetView(args []string) {
++	mode := args[0]
++	f := flag.NewFlagSet("dataset "+mode, flag.ExitOnError)
++	f.Usage = func() { fmt.Fprintln(f.Output(), datasetViewUsage) }
++	dir := f.String("store", "", "local stopped store")
++	id := f.String("tree", "", "tree ID (generated for create if omitted)")
++	var binding, commit *string
++	var gen *uint64
++	if mode == "view-create" {
++		binding = f.String("bindings", "", "JSON file mapping exact labels to local compose sources")
++	} else {
++		gen = f.Uint64("gen", 0, "generation (0: head)")
++		commit = f.String("commitment", "", "require this exact root commitment")
++	}
++	f.Parse(args[1:])
++	if *dir == "" || mode != "view-create" && *id == "" || mode == "view-create" && *binding == "" ||
++		f.NArg() != map[string]int{"view-create": 1, "view-list": 0, "view-cat": 1, "view-verify": 0}[mode] {
++		f.Usage()
++		os.Exit(2)
++	}
++	err := func() (err error) {
++		ctx := context.Background()
++		// Use the same stopped-store owner as local typed-root mutations.
++		// In-process generation holds are not cross-process reader leases.
++		s, err := OpenStore(*dir)
++		if err != nil {
++			return err
++		}
++		defer func() { err = errors.Join(err, s.Close()) }()
++		read := func(path string) ([]byte, error) {
++			in, e := os.Open(path)
++			if e != nil {
++				return nil, e
++			}
++			defer in.Close()
++			return readAllLimited(in, 1<<30)
++		}
++		print := func(v any) error { enc := json.NewEncoder(os.Stdout); enc.SetIndent("", "  "); return enc.Encode(v) }
++		type receipt struct {
++			Tree       string              `json:"tree"`
++			Generation uint64              `json:"generation"`
++			Commitment string              `json:"commitment"`
++			Keys       []string            `json:"keys,omitempty"`
++			Sources    []DatasetViewSource `json:"sources,omitempty"`
++			Verified   bool                `json:"verified,omitempty"`
++		}
++		describe := func(root *FileTreeRoot) receipt {
++			return receipt{Tree: root.Tree, Generation: root.Gen, Commitment: fmt.Sprintf("%x", root.Commitment())}
++		}
++		if mode == "view-create" {
++			b, e := read(*binding)
++			if e != nil {
++				return e
++			}
++			var bindings map[string]ComposeSource
++			dec := json.NewDecoder(bytes.NewReader(b))
++			dec.DisallowUnknownFields()
++			if e = dec.Decode(&bindings); e != nil {
++				return e
++			}
++			if e = dec.Decode(new(any)); e != io.EOF {
++				return errors.New("dataset view: trailing binding data")
++			}
++			catalog, e := read(f.Arg(0))
++			if e != nil {
++				return e
++			}
++			root, e := s.DatasetViewCreate(ctx, *id, catalog, bindings)
++			if e != nil {
++				return e
++			}
++			return print(describe(root))
++		}
++		var expected [32]byte
++		if *commit != "" {
++			expected, err = decodeHexSHA256(*commit)
++			if err != nil {
++				return err
++			}
++			if expected == ([32]byte{}) {
++				return errors.New("dataset view: empty commitment")
++			}
++		}
++		v, err := s.DatasetViewOpen(*id, *gen, expected)
++		if err != nil {
++			return err
++		}
++		defer v.Close()
++		if mode == "view-cat" {
++			return v.ReadMany(ctx, []string{f.Arg(0)}, func(_ string, r io.Reader, n int64) error {
++				copied, e := io.Copy(os.Stdout, r)
++				if e == nil && copied != n {
++					e = io.ErrUnexpectedEOF
++				}
++				return e
++			})
++		}
++		out := describe(v.Root())
++		out.Sources = v.Sources()
++		if mode == "view-list" {
++			out.Keys = v.Keys()
++		} else {
++			if err := v.VerifyAll(ctx); err != nil {
++				return err
++			}
++			out.Verified = true
++		}
++		return print(out)
++	}()
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: dataset %s: %v\n", mode, err)
++		os.Exit(1)
++	}
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && slices.Contains([]string{"view-create", "view-list", "view-cat", "view-verify"}, args[0]) {
++		runDatasetView(args)
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+-`+datasetVersionsUsage+"\n")
++`+datasetViewUsage+"\n"+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
+ 	}
+ 	if len(args) > 0 && slices.Contains([]string{"changes", "fetch", "publish"}, args[0]) {

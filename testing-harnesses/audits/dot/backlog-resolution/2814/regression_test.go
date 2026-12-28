@@ -1,0 +1,391 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestBacklogNativeDatasetView2812(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	dir := "/tmp/zs-resume/studies/2806/fixtures"
+	catalog, e := os.ReadFile(filepath.Join(dir, "catalog.json"))
+	must(e)
+	if fmt.Sprintf("%x", sha256.Sum256(catalog)) != "40a3fab20640d08c795a459d3d6025be7aa3b0a779c01b9f00feb14690a3295d" {
+		t.Fatal("catalog pin")
+	}
+	root := t.TempDir()
+	s, e := openStoreWith(root, true, nsCheckpointDefault(), true)
+	must(e)
+	must(s.CreateBucket("fixture"))
+	must(s.KeepVersions("fixture"))
+	hashes := []string{"678cd145fa3f38d7a72b3d9ff116bcc7cb617ea167329681420a3e94c10e6e2f", "7af05616cf462a3daa2ff43232ee8cc14ac80b4560ed35c04853cea4aa532fdb", "715d74634c72f1cf7d344bbc6ef16f546afe24fb661a635ab4fff649e7da6c93", "5ee4bb8ad13998a9d66b9e3500229c7978a09a52a3dc0c2f7974868515f035a5"}
+	data := map[string][]byte{}
+	bindings := map[string]ComposeSource{}
+	for i, h := range hashes {
+		label := fmt.Sprintf("aligned-%d.h5", i)
+		b, e := os.ReadFile(filepath.Join(dir, label))
+		must(e)
+		if fmt.Sprintf("%x", sha256.Sum256(b)) != h {
+			t.Fatal("source pin", label)
+		}
+		ent, e := s.PutObject("fixture", label, b, "application/x-hdf5", nil)
+		must(e)
+		data[label] = b
+		bindings[label] = ComposeSource{Bucket: "fixture", Key: label, Version: ent.manifestUUID, ETag: ent.etag}
+	}
+	_, e = s.PutObject("fixture", "aligned-1.h5", []byte("later unrelated version"), "", nil)
+	must(e)
+	var doc struct {
+		Refs map[string]json.RawMessage `json:"refs"`
+	}
+	must(json.Unmarshal(catalog, &doc))
+	if len(doc.Refs) != 20077 {
+		t.Fatal("actual entries", len(doc.Refs))
+	}
+	// Independent exact expected byte sequences from physical source offsets.
+	want := map[string][]byte{}
+	keys := []string{}
+	for k, raw := range doc.Refs {
+		var a []json.RawMessage
+		if json.Unmarshal(raw, &a) == nil && len(a) == 3 {
+			var label string
+			var off, n int
+			must(json.Unmarshal(a[0], &label))
+			must(json.Unmarshal(a[1], &off))
+			must(json.Unmarshal(a[2], &n))
+			want[k] = data[label][off : off+n]
+		} else {
+			var x string
+			if json.Unmarshal(raw, &x) == nil {
+				want[k] = []byte(x)
+			} else {
+				want[k] = raw
+			}
+		}
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	disk := func() int64 {
+		var n int64
+		must(filepath.WalkDir(root, func(p string, d fs.DirEntry, e error) error {
+			if e != nil {
+				return e
+			}
+			if !d.IsDir() {
+				n += allocatedBytes(p)
+			}
+			return nil
+		}))
+		return n
+	}
+	before, e := s.computeStats(statsScope{})
+	must(e)
+	phys := disk()
+	id := newUUIDv7()
+	start := time.Now()
+	r, e := s.DatasetViewCreate(t.Context(), id, catalog, bindings)
+	must(e)
+	elapsed := time.Since(start)
+	commit := r.Commitment()
+	after, e := s.computeStats(statsScope{})
+	must(e)
+	t.Logf("actual aligned multi-file native view references=%d source bodies=4 additional reachable=%d allocated=%d create=%s", len(keys), after.UniqueReachableChunkBytes-before.UniqueReachableChunkBytes, disk()-phys, elapsed)
+	if r.Gen != 1 {
+		t.Fatal("initial gen")
+	}
+	if _, e = s.DatasetViewCreate(t.Context(), id, catalog, bindings); e == nil {
+		t.Fatal("overwrote existing root")
+	}
+	// Invalid binding or out-of-range catalog never publishes.
+	for _, bad := range [][]byte{[]byte(`{"x":["unknown",0,1]}`), []byte(`{"x":["aligned-0.h5",9223372036854775807,1]}`), []byte(`{"x":["aligned-0.h5",-1,1]}`)} {
+		bid := newUUIDv7()
+		if _, e = s.DatasetViewCreate(t.Context(), bid, bad, bindings); e == nil {
+			t.Fatal("invalid catalog")
+		}
+		if _, e = s.FileTreeRootAt(bid, 0); !errors.Is(e, errNoSuchFileTree) {
+			t.Fatal("partial publication", e)
+		}
+	}
+	var wrong [32]byte
+	wrong[0] = 1
+	if _, e = s.DatasetViewOpen(id, 1, wrong); e == nil {
+		t.Fatal("wrong commitment")
+	}
+	// Direct native source histories are retired only in our temporary fixture.
+	for label := range data {
+		must(s.DeleteObject("fixture", label))
+	}
+	keep := 0
+	p, e := s.PlanHistoryPrune(historyPruneOptions{Bucket: "fixture", KeepLast: &keep})
+	must(e)
+	must(s.ApplyHistoryPrune(&p))
+	stats, e := s.computeStats(statsScope{bucket: "fixture"})
+	must(e)
+	if stats.CurrentObjectCount != 0 || stats.HistoricalVersionCount != 0 {
+		t.Fatal("source history was not retired")
+	}
+	gc, e := s.maintainOnline(t.Context(), MaintOptions{GC: true, Repack: true, Wait: time.Second, MaxSourcePacks: 64, MaxDeletes: 100000, TargetBytes: 1 << 20, MaxLivePercent: 90})
+	must(e)
+	if !gc.LiveSetOK {
+		t.Fatal("GC live set")
+	}
+	must(s.Close())
+	s, e = OpenStore(root)
+	must(e)
+	defer s.Close()
+	v, e := s.DatasetViewOpen(id, 1, commit)
+	must(e)
+	defer v.Close()
+	must(v.VerifyAll(t.Context()))
+	if v.Root().Commitment() != commit || !sort.StringsAreSorted(v.Keys()) || len(v.Keys()) != len(keys) {
+		t.Fatal("view root/key inventory")
+	}
+	for i, src := range v.Sources() {
+		if src.SHA256 != hashes[i] || src.Source != bindings[src.Label] || src.Resolved.Version != bindings[src.Label].Version {
+			t.Fatal("source receipt", src)
+		}
+	}
+	rng := rand.New(rand.NewPCG(2812, 5))
+	random := make([]string, 1024)
+	for i := range random {
+		random[i] = keys[rng.IntN(len(keys))]
+	}
+	for _, panel := range []struct {
+		name string
+		keys []string
+	}{{"random1024", random}, {"full", keys}} {
+		runtime.GC()
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		now := time.Now()
+		i := 0
+		var n int64
+		must(v.ReadMany(t.Context(), panel.keys, func(k string, r io.Reader, size int64) error {
+			got, e := io.ReadAll(r)
+			if e != nil {
+				return e
+			}
+			if k != panel.keys[i] || size != int64(len(want[k])) || !bytes.Equal(got, want[k]) {
+				t.Fatalf("exact bytes/order %q", k)
+			}
+			i++
+			n += size
+			return nil
+		}))
+		runtime.ReadMemStats(&b)
+		if i != len(panel.keys) {
+			t.Fatal("missing output")
+		}
+		t.Logf("actual native durable virtual view panel=%s exact=%d logical=%d wall=%s allocation=%d", panel.name, i, n, time.Since(now), b.TotalAlloc-a.TotalAlloc)
+	}
+	called := false
+	if e = v.ReadMany(t.Context(), []string{keys[0], "not-present"}, func(string, io.Reader, int64) error { called = true; return nil }); !errors.Is(e, fs.ErrNotExist) || called {
+		t.Fatal("unknown key precheck", e)
+	}
+	// Concurrent immutable reads exercise independent request buffers and reader locks.
+	var wg sync.WaitGroup
+	for j := 0; j < 4; j++ {
+		wg.Add(1)
+		go func(q []string) {
+			defer wg.Done()
+			if err := v.ReadMany(t.Context(), q, func(k string, r io.Reader, _ int64) error {
+				b, e := io.ReadAll(r)
+				if e != nil {
+					return e
+				}
+				if !bytes.Equal(b, want[k]) {
+					return errors.New("concurrent exact read")
+				}
+				return nil
+			}); err != nil {
+				t.Error(err)
+			}
+		}(random[j*64 : (j+1)*64])
+	}
+	wg.Wait()
+	must(v.Close())
+	verified, e := s.Verify(true)
+	must(e)
+	if !verified.OK() {
+		t.Fatal(verified.Issues)
+	}
+}
+
+func TestBacklogDatasetViewBoundaries2812(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	s, e := OpenStore(t.TempDir())
+	must(e)
+	defer s.Close()
+	// Actual typed source tree and inline catalog, no original object source.
+	source := newUUIDv7()
+	b := bytes.Repeat([]byte("source-data-"), 10000)
+	res, e := s.FileTreeApply(source, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error { return fn(1, &FileTreeOp{Op: "put", Path: "/a", Data: b}) })
+	must(e)
+	src := ComposeSource{Tree: source, Generation: res.Root.Gen, Commitment: fmt.Sprintf("%x", res.Root.Commitment()), Path: "/a"}
+	catalog := []byte(`{"whole":["local"],"first":["local",0,123],"touch":["local",123,53],"overlap":["local",100,150],"zero":["local",120000,0],"inline":"hello","empty":"","encoded":"base64:AAEC"}`)
+	id := newUUIDv7()
+	r, e := s.DatasetViewCreate(t.Context(), id, catalog, map[string]ComposeSource{"local": src})
+	must(e)
+	v, e := s.DatasetViewOpen(id, 1, r.Commitment())
+	must(e)
+	defer v.Close()
+	must(v.VerifyAll(t.Context()))
+	want := map[string][]byte{"whole": b, "first": b[:123], "touch": b[123:176], "overlap": b[100:250], "zero": {}, "inline": []byte("hello"), "empty": {}, "encoded": {0, 1, 2}}
+	keys := []string{}
+	for i := 0; i < 50; i++ {
+		keys = append(keys, "overlap", "first", "touch", "first", "empty", "encoded")
+	}
+	keys = append(keys, "whole", "zero", "inline")
+	i := 0
+	must(v.ReadMany(t.Context(), keys, func(k string, r io.Reader, n int64) error {
+		got, e := io.ReadAll(r)
+		if e != nil {
+			return e
+		}
+		if k != keys[i] || n != int64(len(want[k])) || !bytes.Equal(got, want[k]) {
+			t.Fatal("order/edge", i, k, n)
+		}
+		i++
+		return nil
+	}))
+	if i != len(keys) {
+		t.Fatal("missing")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if e = v.ReadMany(ctx, keys, func(string, io.Reader, int64) error { t.Fatal("canceled output"); return nil }); !errors.Is(e, context.Canceled) {
+		t.Fatal(e)
+	}
+	if _, e = s.DatasetViewCreate(ctx, newUUIDv7(), catalog, map[string]ComposeSource{"local": src}); !errors.Is(e, context.Canceled) {
+		t.Fatal(e)
+	}
+	stop := errors.New("consumer stopped")
+	if e = v.ReadMany(t.Context(), keys, func(string, io.Reader, int64) error { return stop }); !errors.Is(e, stop) {
+		t.Fatal(e)
+	}
+	// An unrelated ordinary tree is not a view.
+	if _, e = s.DatasetViewOpen(source, 1, res.Root.Commitment()); e == nil {
+		t.Fatal("ordinary tree opened as view")
+	}
+}
+
+// Invoke actual dataset dispatch in a fresh process; the parent does not share
+// Store state, file descriptors or Go globals across CLI operations.
+func TestBacklogDatasetViewCLIHelper2814(t *testing.T) {
+	if os.Getenv("ZERO_VIEW_CLI_2814") != "1" {
+		return
+	}
+	args := os.Args
+	sep := 0
+	for i, a := range args {
+		if a == "--" {
+			sep = i + 1
+			break
+		}
+	}
+	if sep == 0 {
+		os.Exit(97)
+	}
+	runDataset(args[sep:])
+	os.Exit(0)
+}
+
+func TestBacklogDatasetViewCLI2814(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	must(e)
+	must(s.CreateBucket("data"))
+	b := bytes.Repeat([]byte("test data "), 10000)
+	ent, e := s.PutObject("data", "obj", b, "", nil)
+	must(e)
+	must(s.Close())
+	cat := filepath.Join(t.TempDir(), "catalog.json")
+	bind := filepath.Join(t.TempDir(), "bindings.json")
+	must(os.WriteFile(cat, []byte(`{"a":["source",3,70000],"b":"hello","empty":["source",100000,0]}`), 0600))
+	bindings, _ := json.Marshal(map[string]ComposeSource{"source": {Bucket: "data", Key: "obj", Version: ent.manifestUUID, ETag: ent.etag}})
+	must(os.WriteFile(bind, bindings, 0600))
+	run := func(args ...string) ([]byte, error) {
+		c := exec.Command(os.Args[0], append([]string{"-test.run=^TestBacklogDatasetViewCLIHelper2814$", "--"}, args...)...)
+		c.Env = append(os.Environ(), "ZERO_VIEW_CLI_2814=1")
+		var stderr bytes.Buffer
+		c.Stderr = &stderr
+		out, e := c.Output()
+		if e != nil {
+			return out, fmt.Errorf("%w: %s", e, stderr.String())
+		}
+		return out, nil
+	}
+	out, e := run("view-create", "-store", root, "-bindings", bind, cat)
+	must(e)
+	var rec struct {
+		Tree       string
+		Generation uint64
+		Commitment string
+		Keys       []string
+		Sources    []DatasetViewSource
+		Verified   bool
+	}
+	must(json.Unmarshal(out, &rec))
+	if rec.Generation != 1 || rec.Tree == "" || len(rec.Commitment) != 64 {
+		t.Fatal("create receipt", string(out))
+	}
+	args := []string{"-store", root, "-tree", rec.Tree, "-gen", "1", "-commitment", rec.Commitment}
+	out, e = run(append([]string{"view-list"}, args...)...)
+	must(e)
+	must(json.Unmarshal(out, &rec))
+	if len(rec.Keys) != 3 || len(rec.Sources) != 1 || rec.Sources[0].Resolved.Version != ent.manifestUUID {
+		t.Fatal("list receipt", string(out))
+	}
+	out, e = run(append(append([]string{"view-cat"}, args...), "a")...)
+	must(e)
+	if !bytes.Equal(out, b[3:70003]) {
+		t.Fatal("CLI exact binary")
+	}
+	out, e = run(append(append([]string{"view-cat"}, args...), "empty")...)
+	must(e)
+	if len(out) != 0 {
+		t.Fatal("CLI empty")
+	}
+	out, e = run(append([]string{"view-verify"}, args...)...)
+	must(e)
+	must(json.Unmarshal(out, &rec))
+	if !rec.Verified {
+		t.Fatal("verify receipt")
+	}
+	out, e = run(append(append([]string{"view-cat"}, args...), "missing")...)
+	if e == nil || len(out) != 0 {
+		t.Fatal("unknown CLI key", e)
+	}
+	t.Logf("actual separate stopped-store CLI creates, reopens, lists, streams70000 exact bytes and empty range, verifies and refuses unknown key")
+}

@@ -5810,3 +5810,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 09:57 UTC: 6275e7b0 verified21 paths count614; owner unchanged DF235 verified09:57. 2811 pre-GC actual root overhead94,208B; maintenance owner setup refusal preserved, corrected private exclusive owner reference active. User/activity genuine update09:57. Reclaimed613.35MB compiler cache09:56. No cumulative.
 
 2026-12-28 10:05 UTC: ee4d98ce verified11 paths count614. Corrected 2811 exact actual native durable root after private ordinary retirement+GC+reopen all0; 94,208B allocated increment, full exact20,075→186 calls. 2812 independent native local view API candidate prepared, actual HDF5 and edge/race/deep qualification active. No cumulative.
+
+2026-12-28 10:10 UTC: 7e05fb40 verified13 paths count614. 2812 exact independent native local DatasetView all0 final2245390b accepted #615 pending separate readback; actual GC/reopen full/selected exact, typed/edge/concurrent normal and race. 2813/2815 external exact reference0, 2814 CLI successor and 2816 stock physical gzip reference queued. Reclaimed591.35MB old compiler archives10:09. No cumulative.
