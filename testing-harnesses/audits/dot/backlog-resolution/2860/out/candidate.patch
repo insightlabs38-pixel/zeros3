@@ -1,0 +1,175 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30621,12 +30621,37 @@
+ 	return damage, nil
+ }
+ 
+-func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, apply func(journalRecord) error) (journalScan, journalGroupPos, error, error) {
++// journalBoundaryProbe is request-local and only records a position proved
++// by a full grouped scan from the journal header. A checkpoint-started
++// scan cannot supply the original full-prefix proof, so it leaves this
++// hint absent and the caller retains the existing exact prefix fallback.
++type journalBoundaryProbe struct {
++	offset int64
++	pos    journalGroupPos
++	found  bool
++}
++
++func (p *journalBoundaryProbe) observe(pos journalGroupPos) {
++	if p != nil && pos.end == p.offset {
++		p.pos = pos
++		p.found = true
++	}
++}
++
++func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, apply func(journalRecord) error, probes ...*journalBoundaryProbe) (journalScan, journalGroupPos, error, error) {
+ 	pos, err := journalGroupStart(f, start, seq)
+ 	sc := journalScan{Size: end, LastStart: -1}
+ 	if err != nil || pos.end > end {
+ 		return sc, pos, nil, cmp.Or(err, errors.New("journal: grouped range ends before its start"))
+ 	}
++	var probe *journalBoundaryProbe
++	if len(probes) > 0 && probes[0] != nil {
++		probes[0].found = false
++		if start == 0 {
++			probe = probes[0]
++			probe.observe(pos)
++		}
++	}
+ 	var applyErr error
+ 	var group []byte
+ 	r := newSectionReader(f, pos.end, end-pos.end, journalReadBuffer)
+@@ -30683,6 +30708,9 @@
+ 		sc.Frames += count
+ 		sc.LastStart = pos.end
+ 		pos = next
++		if probe != nil && !probe.found {
++			probe.observe(pos)
++		}
+ 	}
+ 	sc.ValidEnd, sc.LastSeq = pos.end, pos.sequence
+ 	if pos.end < end {
+@@ -30728,7 +30756,7 @@
+ 	if err != nil {
+ 		return fail(err)
+ 	}
+-	sc, pos, applyErr, err := scanJournalGroups(f, offset, st.Size(), seq, false, o.apply)
++	sc, pos, applyErr, err := scanJournalGroups(f, offset, st.Size(), seq, false, o.apply, o.boundary)
+ 	if err != nil {
+ 		return fail(err)
+ 	}
+@@ -31906,6 +31934,7 @@
+ // used when no checkpoint is adopted, checks that a published one does not
+ // cover more journal than the replay found.
+ type journalOpenOpts struct {
++	boundary   *journalBoundaryProbe
+ 	grouped    bool
+ 	readOnly   bool
+ 	storeID    string // binds the ack watermark; "" opens without one (FB-01 behaviour)
+@@ -32763,7 +32792,7 @@
+ 	locatorOrdinals                                       bool
+ }
+ 
+-func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch) (*Store, error) {
++func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch, probes ...*journalBoundaryProbe) (*Store, error) {
+ 	activateJournal := research.binary || research.multipartPages || research.multipartAdopt
+ 	activateFormat := activateJournal || research.snapshotPages
+ 	if activateFormat && !ownSegments {
+@@ -32815,9 +32844,9 @@
+ 		}
+ 	}
+ 	if err == nil {
+-		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
++		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals, probes...)
+ 		for try := 0; err != nil && ownSegments && try < 3 && (errors.Is(err, errSegmentMended) || mendForOpen(root, err)); try++ { // section 16j3
+-			s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
++			s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals, probes...)
+ 		}
+ 	}
+ 	if err != nil {
+@@ -32889,7 +32918,7 @@
+ 	return s, nil
+ }
+ 
+-func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool) (*Store, error) {
++func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool, probes ...*journalBoundaryProbe) (*Store, error) {
+ 	for _, sub := range []string{"", "journal", "chunks", "manifests", "tmp", "snapshots"} {
+ 		if err := os.MkdirAll(filepath.Join(root, sub), 0o755); err != nil {
+ 			return nil, fmt.Errorf("store: failed to create %s: %w", sub, err)
+@@ -32954,6 +32983,9 @@
+ 	}
+ 	opts := journalOpenOpts{readOnly: !ownSegments, apply: s.applyRecord, witness: s.checkpointWitness,
+ 		storeID: format.StoreID, grouped: slices.Contains(format.Features, journalGroupFeature)}
++	if !ownSegments && len(probes) > 0 {
++		opts.boundary = probes[0]
++	}
+ 	if useCheckpoint {
+ 		opts.checkpoint = func(j journalReader) (int64, uint64, error) {
+ 			off, seq, err := s.loadNamespaceCheckpoint(j)
+@@ -109858,12 +109890,33 @@
+ // readJournalCursor checks a previous cursor against the actual chain. An
+ // offset alone is insufficient: a journal with a lost or substituted group
+ // can have the same length. A caller can keep the cursor on independent media.
++// openStoreSharedBoundary preserves the identical shared-open/degraded
++// contract. The request-local probe cannot change the opened store.
++func openStoreSharedBoundary(root string, probe *journalBoundaryProbe) (*Store, error) {
++	if probe == nil {
++		return OpenStoreShared(root)
++	}
++	s, err := openStoreWithFeatures(root, false, nsCheckpointDefault(), false, false, false, storeResearch{}, probe)
++	if err != nil {
++		return nil, err
++	}
++	if err = s.Degraded(); err != nil {
++		s.Close()
++		return nil, err
++	}
++	return s, nil
++}
++
+ func readJournalCursor(root string, previous *journalCursor) (journalCursor, error) {
+ 	var out journalCursor
+ 	if _, err := os.Stat(filepath.Join(root, "FORMAT.json")); err != nil {
+ 		return out, err
+ 	}
+-	s, err := OpenStoreShared(root)
++	var probe *journalBoundaryProbe
++	if previous != nil {
++		probe = &journalBoundaryProbe{offset: previous.Offset}
++	}
++	s, err := openStoreSharedBoundary(root, probe)
+ 	if err != nil {
+ 		return out, err
+ 	}
+@@ -109885,11 +109938,18 @@
+ 		previous.Offset > end.end || previous.Group > end.number || previous.Sequence > end.sequence {
+ 		return out, errors.New("previous journal cursor belongs to another lineage or is ahead of this journal")
+ 	}
+-	scan, verified, _, err := scanJournalGroups(s.journal.f, 0, previous.Offset, 0, false, nil)
+-	if err != nil {
+-		return out, err
++	var verified journalGroupPos
++	var damage *journalDamage
++	if probe != nil && probe.found {
++		verified = probe.pos
++	} else {
++		scan, p, _, err := scanJournalGroups(s.journal.f, 0, previous.Offset, 0, false, nil)
++		if err != nil {
++			return out, err
++		}
++		verified, damage = p, scan.Damage
+ 	}
+-	if scan.Damage != nil || verified.end != previous.Offset || verified.number != previous.Group ||
++	if damage != nil || verified.end != previous.Offset || verified.number != previous.Group ||
+ 		verified.sequence != previous.Sequence || hex.EncodeToString(verified.digest[:]) != previous.Digest {
+ 		return out, errors.New("previous journal cursor does not identify a verified group boundary")
+ 	}
+@@ -159262,7 +159322,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "1abd30c253ca78bce726754a54cfb3bc3246c1b869fe6d317bffdea72aa66eb8"
+ 
+ // END rgProducerSource
+ 
