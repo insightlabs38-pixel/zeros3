@@ -1,0 +1,2 @@
+# Held separate-width physical fixture
+Exact accepted #565 test-only mixed three-root holdout normal test exits1 because actual repack placed width4 records in packs with width3 owner requirement:1 ordinary,2 limited, both shared width3, zero physically distinct width4 pack. This is not a native width correctness failure; strongest join correctly preserved the stronger width3 on shared packs. Do not claim separate width4 evidence; isolate a fresh actual single width4 root per domain/local configuration in2547 (no code patch). Original native2536 qualification preserved.
