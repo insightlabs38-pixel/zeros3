@@ -1,0 +1,42 @@
+
+// ParquetProjectionLimits bounds metadata-only rowgroup projection work.
+// Page payloads remain exact original source ranges (no decode or encode).
+type ParquetProjectionLimits struct{
+ MaxSourceBytes,MaxMetadataRead,MaxOutputBytes,MaxFooter,MaxPageBytes,MaxBloomBytes int64 // Bloom budget includes all selected headers and bitsets
+ MaxRowGroups,MaxColumns,MaxChunks,MaxPages,MaxPageHeaderBytes int
+}
+type ParquetProjectionReceipt struct{
+ Destination ComposeResult
+ Source ComposeResolved
+ SelectedGroups []int
+ Rows,Bytes,OriginalPageBytes,MetadataRead int64
+ ColumnChunks,OffsetIndexes,ColumnIndexes,BloomFilters int
+}
+type parquetProjectionSourceReader struct{ctx context.Context;in *composeInput}
+func(r parquetProjectionSourceReader)ReadAt(p []byte,off int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if off<0||off>r.in.size||int64(len(p))>r.in.size-off{return 0,io.ErrUnexpectedEOF}
+ if len(p)==0{return 0,nil};x:=r.in.open(off,int64(len(p)));defer x.Close();return io.ReadFull(x,p)
+}
+// FileTreeProjectParquetRowGroups creates a standalone Parquet file in one
+// atomic destination tree generation from selected distinct row groups, in
+// caller order. Source can be a pinned object, snapshot entry, volume or
+// tree file supported by Compose. Original page payloads and column indexes
+// are immutable ranges; footer and offset indexes are rebased. Known split
+// block Bloom filters are preserved without interpreting membership. Source
+// checksums remain byte-exact; this operation does not decode or revalidate
+// all original data bodies. Unrepresentable file-wide metadata and external
+// or encrypted column sources are refused rather than silently changed.
+func(s *Store)FileTreeProjectParquetRowGroups(ctx context.Context,to ComposeInto,src ComposeSource,selected []int,l ParquetProjectionLimits)(ParquetProjectionReceipt,error){
+ var out ParquetProjectionReceipt;fail:=func(e error)(ParquetProjectionReceipt,error){return ParquetProjectionReceipt{},e}
+ if to.Tree==""||to.Path==""||to.Volume!=""||to.Offset!=0||src.Tar||src.Prefix!=""||l.MaxSourceBytes<=0||l.MaxMetadataRead<=0||l.MaxOutputBytes<12||l.MaxFooter<=0||l.MaxPageBytes<=0||l.MaxBloomBytes<0||l.MaxRowGroups<=0||l.MaxColumns<=0||l.MaxChunks<=0||l.MaxPages<=0||l.MaxPageHeaderBytes<=0||len(selected)>l.MaxRowGroups{return fail(fmt.Errorf("invalid Parquet projection/budget"))}
+ if e:=ctx.Err();e!=nil{return fail(e)}
+ held:=s.rootSources();defer held.held.close();in,e:=held.open(src);if e!=nil{return fail(e)};resolved:=held.res[src];if in==nil||in.open==nil||in.size>l.MaxSourceBytes{return fail(fmt.Errorf("Parquet projection source extent"))}
+ lim:=repPQLimits{MaxFooter:l.MaxFooter,MaxRowGroups:l.MaxRowGroups,MaxColumns:l.MaxColumns,MaxChunks:l.MaxChunks,MaxPages:l.MaxPages,MaxHeader:l.MaxPageHeaderBytes,MaxPage:l.MaxPageBytes}
+ p,e:=pqProjectNative(parquetProjectionSourceReader{ctx,in},in.size,selected,lim,l.MaxMetadataRead,l.MaxOutputBytes,l.MaxBloomBytes,l.MaxPages);if e!=nil{return fail(e)}
+ pinned:=src
+ if src.Tree!=""||src.Volume!=""{pinned.Generation=resolved.Generation;pinned.Commitment=resolved.Commitment}else if src.Bucket!=""{pinned.Version=resolved.Version;pinned.ETag=resolved.ETag}
+ var ranges []ComposeRange;k:=0;for _,z:=range p.parts{if z.data!=nil{ranges=append(ranges,ComposeRange{Data:z.data})}else{n:=z.n;ranges=append(ranges,ComposeRange{Source:&k,Offset:z.off,Length:&n})}}
+ if e=ctx.Err();e!=nil{return fail(e)}
+ result,e:=s.Compose(ctx,ComposeRequest{Version:3,Sources:[]ComposeSource{pinned},Ranges:ranges,Size:&p.size,Into:&to});if e!=nil{return fail(e)}
+ out=ParquetProjectionReceipt{Destination:result,Source:resolved,SelectedGroups:slices.Clone(selected),Rows:p.rows,Bytes:p.size,OriginalPageBytes:p.pageBytes,MetadataRead:p.metadataRead,ColumnChunks:p.chunks,OffsetIndexes:p.offsetIndexes,ColumnIndexes:p.columnIndexes,BloomFilters:p.bloomFilters};return out,nil
+}
