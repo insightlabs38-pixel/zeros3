@@ -39,6 +39,13 @@ case ${1:-cache} in
    map=-145,21
    region='/^func (x \*authLong) readAt(/,/^}/p; /^func (x \*authLong) scatter(/,/^func (x \*authLong) checkFrames(/p'
    ;;
+ subruns)
+   patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window 0021-flights 0030-pages 0032-subruns)
+   testfile=zeros3_astra_pages_test.go
+   rev=d1b6c9643991fe4927231237a5fb3ec9f41933e3
+   map=-104,63
+   region='/^type packTrace struct {/,/^}/p; /serialRuns .*serialSlot/p; /rangeRuns .*serialSlot/p; /^type packRunReader struct {/,/^\/\/ nativeColdRecords makes/p; /runFlights .*packRunFlight/p; /runInterest .*atomic.Int32/p; /^type pipeTask struct {/,/^func (p \*pipeReader) close()/p; /^type manifestReader struct {/,/^func (m \*manifestReader) fetchRun(/p; /^func (m \*manifestReader) fetchRun(/,/^}/p'
+   ;;
  pages)
    patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window 0021-flights 0030-pages)
    testfile=zeros3_astra_pages_test.go
@@ -163,6 +170,7 @@ for patch in "${patches[@]}"; do
     0020-*) omit=-146,21 ;;
     0014-*) omit=-132,35 ;;
     0008-*) omit=-103,63 ;;
+    *-subruns) omit=-109,58 ;;
   esac
   if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
   if [[ "$patch" == 0010-scratch-lifetime ]]; then omit=-95,70; fi
@@ -184,7 +192,7 @@ if [[ ${1:-cache} == directory ]];then
  git add -- zeros3.go
 fi
 tests=("$testfile")
-if [[ ${1:-cache} == pages ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go zeros3_astra_interest_test.go); fi
+if [[ ${1:-cache} == pages || ${1:-cache} == subruns ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go zeros3_astra_interest_test.go); fi
 if [[ ${1:-cache} == splice ]]; then tests+=(zeros3_astra_buffers_test.go zeros3_astra_project_test.go); fi
 if [[ ${1:-cache} == extents ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go zeros3_astra_edge_test.go); fi
 if [[ ${1:-cache} == routed ]]; then tests+=(zeros3_astra_buffers_test.go); fi
