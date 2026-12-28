@@ -1,0 +1,68 @@
+
+// ParquetALPVectorLimits bounds one explicit flat, uncompressed DataPageV1
+// ALP vector read. WireRead includes metadata, header, levels, offset table,
+// optional page CRC verification, and selected vector requests.
+type ParquetALPVectorLimits struct {
+ MaxFooter,MaxWireRead,MaxPageBytes int64
+ MaxRowGroups,MaxColumns,MaxChunks,MaxPages,MaxHeader,MaxPageValues,MaxDecodedBytes int
+}
+// ParquetALPVectorInfo returns little-endian IEEE bit patterns, and the
+// corresponding row indices within the selected row group. All source
+// identity fields refer to the same immutable FileTree generation.
+type ParquetALPVectorInfo struct {
+ Tree,Path string
+ Generation uint64
+ Root,FooterSHA [32]byte
+ Group,Column,Page,Vector,Width int
+ RowIndices []int64
+ Values []byte
+ VectorOffset,VectorBytes,WireRead int64
+ PageValues,PageNonNull int
+ PageCRCVerified bool
+}
+type pqALPReadBudget struct{ctx context.Context;r io.ReaderAt;left int64}
+func(r *pqALPReadBudget)ReadAt(p []byte,off int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if int64(len(p))>r.left{return 0,fmt.Errorf("ALP source-read budget")};r.left-=int64(len(p));return r.r.ReadAt(p,off)
+}
+// FileTreeReadParquetALPVector explicitly reads one nonnull ALP vector. It
+// preserves floating-point bits, including signed zero and NaN payloads.
+// This is not a Parquet encoder or default structured storage admission.
+// It never treats a selected vector as proof of all unselected vector bodies.
+func(s *Store)FileTreeReadParquetALPVector(ctx context.Context,tree string,generation uint64,path string,group,column,page,vector int,l ParquetALPVectorLimits)(ParquetALPVectorInfo,error){
+ var out ParquetALPVectorInfo;fail:=func(e error)(ParquetALPVectorInfo,error){return ParquetALPVectorInfo{},e}
+ if group<0||column<0||page<0||vector<0||l.MaxFooter<=0||l.MaxWireRead<=0||l.MaxPageBytes<=0||l.MaxRowGroups<=0||l.MaxColumns<=0||l.MaxChunks<=0||l.MaxPages<=0||l.MaxHeader<=0||l.MaxPageValues<=0||l.MaxPageValues>repPQMaxPageValues||l.MaxDecodedBytes<0{return fail(fmt.Errorf("invalid ALP selection/budget"))}
+ r,e:=s.FileTreeOpenReader(tree,generation);if e!=nil{return fail(e)};defer r.Close();f,e:=r.Open(path);if e!=nil{return fail(e)}
+ rd:=&pqALPReadBudget{ctx:ctx,r:f,left:l.MaxWireRead}
+ p,e:=repPQOpen(rd,f.Info.Size,repPQLimits{MaxFooter:l.MaxFooter,MaxRowGroups:l.MaxRowGroups,MaxColumns:l.MaxColumns,MaxChunks:l.MaxChunks,MaxPages:l.MaxPages,MaxHeader:l.MaxHeader,MaxPage:l.MaxPageBytes});if e!=nil{return fail(e)}
+ if group>=len(p.RowGroups)||column>=len(p.Columns){return fail(fmt.Errorf("ALP rowgroup/column"))}
+ rg:=p.RowGroups[group];c:=&rg.Chunks[column];spec:=p.Columns[column];width:=0
+ switch spec.Phys{case 4:width=4;case 5:width=8}
+ if width==0||spec.MaxDef<0||spec.MaxDef>1||spec.MaxRep!=0||c.Codec!=0||c.NumValues!=rg.NumRows{return fail(fmt.Errorf("unsupported ALP column profile"))}
+ var selected *repPQPage;var rowBase,rows int64;ordinal:=0
+ e=p.Pages(rd,c,func(pg *repPQPage,_ []byte)error{
+  if pg.Type!=repPQPageData||pg.NumValues<0||int(pg.NumValues)>l.MaxPageValues||int64(pg.NumValues)>rg.NumRows-rows{return fmt.Errorf("unsupported flat ALP page geometry")}
+  if ordinal==page{if pg.Enc!=10||pg.Comp!=pg.Uncomp||spec.MaxDef==1&&pg.DefEnc!=repPQEncRLE{return fmt.Errorf("unsupported selected ALP page")};copy:=*pg;selected=&copy;rowBase=rows}
+  rows+=int64(pg.NumValues);ordinal++;return nil
+ });if e!=nil{return fail(e)};if selected==nil||rows!=rg.NumRows{return fail(fmt.Errorf("ALP selected page/row count"))}
+ pg:=selected;start,end:=pg.PayloadOff(),pg.End();nr:=int(pg.NumValues);nonnull:=nr;var defs []uint32
+ read:=func(off int64,n int)([]byte,error){if n<0||off<start||off>end||int64(n)>end-off||int64(n)>rd.left{return nil,fmt.Errorf("ALP physical extent/budget")};b:=make([]byte,n);if e:=repPQreadFull(rd,b,off);e!=nil{return nil,e};return b,nil}
+ if pg.HasCRC{h:=crc32.NewIEEE();if _,e=io.Copy(h,io.NewSectionReader(rd,start,end-start));e!=nil{return fail(e)};if h.Sum32()!=uint32(pg.CRC){return fail(fmt.Errorf("ALP page CRC"))}}
+ at:=start
+ if spec.MaxDef==1{
+  b,e:=read(at,4);if e!=nil{return fail(e)};at+=4;n:=uint64(binary.LittleEndian.Uint32(b));if n>uint64(end-at)||n>uint64(rd.left){return fail(fmt.Errorf("ALP definition extent"))};lv,e:=read(at,int(n));if e!=nil{return fail(e)};at+=int64(n)
+  var used int;defs,_,_,used,e=repPQhybridDecode(lv,1,nr);if e!=nil{return fail(e)};if used!=len(lv)||len(defs)!=nr{return fail(fmt.Errorf("ALP definition consumption"))};nonnull=0;for _,d:=range defs{if d>1{return fail(fmt.Errorf("ALP definition level"))};nonnull+=int(d)}
+ }
+ b,e:=read(at,7);if e!=nil{return fail(e)};if b[0]!=0||b[1]!=0||b[2]<3||b[2]>15||int64(int32(binary.LittleEndian.Uint32(b[3:])))!=int64(nonnull){return fail(fmt.Errorf("ALP header/profile"))}
+ vs:=1<<b[2];count:=0;if nonnull>0{count=(nonnull-1)/vs+1};if vector>=count||count>int((end-at-7)/4){return fail(fmt.Errorf("ALP vector/table extent"))}
+ tab,e:=read(at+7,count*4);if e!=nil{return fail(e)};var begin,stop int64;prev:=int64(-1)
+ for i:=0;i<count;i++{v:=int64(binary.LittleEndian.Uint32(tab[4*i:]));if i==0&&v!=int64(count)*4||v<=prev||v>=end-at-7{return fail(fmt.Errorf("ALP vector offsets"))};if i==vector{begin=at+7+v};if i==vector+1{stop=at+7+v};prev=v}
+ if vector+1==count{stop=end};n:=min(vs,nonnull-vector*vs)
+ // A vector cannot exceed its exact maximal bytes for n fixed-width
+ // integer deltas plus n exception indices and original values.
+ if stop<=begin||stop-begin>int64(5+width+n*(2*width+2)){return fail(fmt.Errorf("ALP vector physical extent"))}
+ raw,e:=read(begin,int(stop-begin));if e!=nil{return fail(e)};v,e:=pqALPDecodeVector(raw,width,n,l.MaxDecodedBytes);if e!=nil{return fail(e)}
+ ix:=make([]int64,0,n);first:=vector*vs
+ if spec.MaxDef==0{for j:=0;j<n;j++{ix=append(ix,rowBase+int64(first+j))}}else{rank:=0;for j,d:=range defs{if d==0{continue};if rank>=first&&rank-first<n{ix=append(ix,rowBase+int64(j))};rank++}}
+ if len(ix)!=n{return fail(fmt.Errorf("ALP row mapping"))};if e=ctx.Err();e!=nil{return fail(e)}
+ out=ParquetALPVectorInfo{Tree:r.root.Tree,Path:path,Generation:r.root.Gen,Root:r.root.Commitment(),FooterSHA:sha256.Sum256(p.Raw),Group:group,Column:column,Page:page,Vector:vector,Width:width,RowIndices:ix,Values:v,VectorOffset:begin,VectorBytes:stop-begin,WireRead:l.MaxWireRead-rd.left,PageValues:nr,PageNonNull:nonnull,PageCRCVerified:pg.HasCRC};return out,nil
+}

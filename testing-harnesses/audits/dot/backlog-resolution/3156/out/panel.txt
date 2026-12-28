@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeFileTreeGeoParquet3124
+    large_holdout_test.go:126: actual native pinned Parquet geospatial rowgroups=72, exact footer/source
+--- PASS: TestBacklogNativeFileTreeGeoParquet3124 (0.04s)
+=== RUN   TestBacklogNativeParquetVerifiedGeometry3156
+    regression_test.go:118: actual geometry verifier native-clustered.parquet rows=8192 groups=32 logical requested bytes=180168 page work=900494 WKB=417237
+    regression_test.go:118: actual geometry verifier native-shuffled.parquet rows=8192 groups=32 logical requested bytes=325066 page work=900426 WKB=417237
+    regression_test.go:118: actual geometry verifier dimensions.parquet rows=256 groups=8 logical requested bytes=8112 page work=13702 WKB=5968
+--- PASS: TestBacklogNativeParquetVerifiedGeometry3156 (2.69s)
+PASS

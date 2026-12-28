@@ -1,0 +1,92 @@
+// Normative correctly rounded decimal literal tables, never runtime pow.
+var alpPos32 = [11]float32{1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10}
+var alpNeg32 = [11]float32{1e0, 1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10}
+var alpPos64 = [19]float64{1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18}
+var alpNeg64 = [19]float64{1e0, 1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10, 1e-11, 1e-12, 1e-13, 1e-14, 1e-15, 1e-16, 1e-17, 1e-18}
+
+func alpPackedAt(p []byte, i, bw int) uint64 {
+	if bw == 0 {
+		return 0
+	}
+	bit := i * bw
+	left := bw
+	var out uint64
+	shift := 0
+	for left > 0 {
+		off := bit % 8
+		take := min(left, 8-off)
+		x := uint64(p[bit/8]>>uint(off)) & ((uint64(1) << uint(take)) - 1)
+		out |= x << uint(shift)
+		shift += take
+		bit += take
+		left -= take
+	}
+	return out
+}
+func pqALPDecodeVector(q []byte, width, n, maxDecoded int) ([]byte,error) {
+ if (width!=4&&width!=8)||n<=0||n>32768||maxDecoded<0||n>maxDecoded/width{return nil,fmt.Errorf("ALP decoded vector budget")}
+	header := 5 + width
+	if len(q) < header {
+		return nil, fmt.Errorf("ALP vector header")
+	}
+	e, f, exceptions := int(q[0]), int(q[1]), int(binary.LittleEndian.Uint16(q[2:]))
+	maxe := 18
+	if width == 4 {
+		maxe = 10
+	}
+	bw := int(q[4+width])
+	if f > e || e > maxe || exceptions > n || bw > width*8 {
+		return nil, fmt.Errorf("ALP vector parameters")
+	}
+	packed := (n*bw + 7) / 8
+	need := header + packed + exceptions*(2+width)
+	if need != len(q) {
+		return nil, fmt.Errorf("ALP vector extent")
+	}
+	bits := q[header : header+packed]
+	if n*bw%8 != 0 && bits[len(bits)-1]>>uint(n*bw%8) != 0 {
+		return nil, fmt.Errorf("ALP packed padding")
+	}
+	out := make([]byte, n*width)
+	if width == 4 {
+		frame := int64(int32(binary.LittleEndian.Uint32(q[4:])))
+		maxDelta := uint64(int64(math.MaxInt32) - frame)
+		for j := 0; j < n; j++ {
+			d := alpPackedAt(bits, j, bw)
+			if d > maxDelta {
+				return nil, fmt.Errorf("ALP int32 FOR range")
+			}
+			x := int32(frame + int64(d))
+			scaled := float32(float32(x) * alpPos32[f])
+			v := float32(scaled * alpNeg32[e])
+			binary.LittleEndian.PutUint32(out[j*4:], math.Float32bits(v))
+		}
+	} else {
+		frame := int64(binary.LittleEndian.Uint64(q[4:]))
+		maxDelta := uint64(math.MaxInt64) - uint64(frame)
+		for j := 0; j < n; j++ {
+			d := alpPackedAt(bits, j, bw)
+			if d > maxDelta {
+				return nil, fmt.Errorf("ALP int64 FOR range")
+			}
+			x := int64(uint64(frame) + d)
+			scaled := float64(float64(x) * alpPos64[f])
+			v := float64(scaled * alpNeg64[e])
+			binary.LittleEndian.PutUint64(out[j*8:], math.Float64bits(v))
+		}
+	}
+	at := header + packed
+	if exceptions > 0 {
+		seen := make([]bool, n)
+		values := q[at+exceptions*2:]
+		for j := 0; j < exceptions; j++ {
+			ix := int(binary.LittleEndian.Uint16(q[at+j*2:]))
+			if ix >= n || seen[ix] {
+				return nil, fmt.Errorf("ALP exception position")
+			}
+			seen[ix] = true
+			copy(out[ix*width:], values[j*width:(j+1)*width])
+		}
+	}
+	return out, nil
+}

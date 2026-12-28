@@ -1,0 +1,392 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342517,3 +342517,389 @@
+ 	}
+ 	return out, nil
+ }
++
++type parquetGeoEnvelope struct {
++	mask   uint8
++	lo, hi [4]float64
++}
++
++func (b *parquetGeoEnvelope) add(axis int, x float64) error {
++	if math.IsNaN(x) {
++		return nil
++	}
++	if math.IsInf(x, 0) {
++		return fmt.Errorf("nonfinite WKB coordinate")
++	}
++	m := uint8(1) << uint(axis)
++	if b.mask&m == 0 {
++		b.mask |= m
++		b.lo[axis], b.hi[axis] = x, x
++		return nil
++	}
++	if x < b.lo[axis] || x == 0 && b.lo[axis] == 0 && math.Signbit(x) {
++		b.lo[axis] = x
++	}
++	if x > b.hi[axis] || x == 0 && b.hi[axis] == 0 && !math.Signbit(x) {
++		b.hi[axis] = x
++	}
++	return nil
++}
++
++type parquetGeoWKBCursor struct {
++	p                    []byte
++	nodes, coords, rings int
++	box                  parquetGeoEnvelope
++}
++
++func (c *parquetGeoWKBCursor) take(n int) ([]byte, error) {
++	if n < 0 || n > len(c.p) {
++		return nil, io.ErrUnexpectedEOF
++	}
++	v := c.p[:n]
++	c.p = c.p[n:]
++	return v, nil
++}
++func (c *parquetGeoWKBCursor) geometry() (uint32, error) {
++	if c.nodes == 0 {
++		return 0, fmt.Errorf("WKB geometry budget")
++	}
++	c.nodes--
++	h, e := c.take(5)
++	if e != nil {
++		return 0, e
++	}
++	var o binary.ByteOrder
++	switch h[0] {
++	case 0:
++		o = binary.BigEndian
++	case 1:
++		o = binary.LittleEndian
++	default:
++		return 0, fmt.Errorf("WKB endian")
++	}
++	code := o.Uint32(h[1:])
++	kind, dim := code%1000, code/1000
++	if dim > 3 || kind < 1 || kind > 3 {
++		return 0, fmt.Errorf("unsupported WKB type/dimension")
++	}
++	axes := [4]int{0, 1, 2, 3}
++	nAxes := 2
++	if dim == 1 || dim == 3 {
++		nAxes = 3
++	}
++	if dim == 2 {
++		axes[2] = 3
++		nAxes = 3
++	}
++	if dim == 3 {
++		nAxes = 4
++	}
++	count := func() (uint32, error) {
++		p, e := c.take(4)
++		if e != nil {
++			return 0, e
++		}
++		return o.Uint32(p), nil
++	}
++	points := func(n uint32) error {
++		if uint64(n) > uint64(c.coords) || uint64(n) > uint64(len(c.p)/(8*nAxes)) {
++			return fmt.Errorf("WKB point budget/extent")
++		}
++		c.coords -= int(n)
++		for i := uint32(0); i < n; i++ {
++			for j := 0; j < nAxes; j++ {
++				p, e := c.take(8)
++				if e != nil {
++					return e
++				}
++				if e = c.box.add(axes[j], math.Float64frombits(o.Uint64(p))); e != nil {
++					return e
++				}
++			}
++		}
++		return nil
++	}
++	switch kind {
++	case 1:
++		if e = points(1); e != nil {
++			return 0, e
++		}
++	case 2:
++		n, e := count()
++		if e != nil {
++			return 0, e
++		}
++		if e = points(n); e != nil {
++			return 0, e
++		}
++	case 3:
++		n, e := count()
++		if e != nil {
++			return 0, e
++		}
++		if uint64(n) > uint64(c.rings) || uint64(n) > uint64(len(c.p)/4) {
++			return 0, fmt.Errorf("WKB ring budget/extent")
++		}
++		c.rings -= int(n)
++		for i := uint32(0); i < n; i++ {
++			k, e := count()
++			if e != nil {
++				return 0, e
++			}
++			if e = points(k); e != nil {
++				return 0, e
++			}
++		}
++
++	}
++	return code, nil
++}
++
++// ParquetGeometryVerificationLimits bounds explicit local proof work. WireRead
++// charges all requested source bytes, including repeated header/page reads.
++// DecodedPageWork charges actual declared uncompressed page bodies for both
++// native analyzer passes, not temporary allocation or CPU cycles.
++type ParquetGeometryVerificationLimits struct {
++	Metadata                                                                        ParquetGeoMetadataLimits
++	MaxWireRead, MaxDecodedPageWork, MaxWKBBytes, MaxRows                           int64
++	MaxPages, MaxHeader, MaxPageBytes, MaxValueBytes, MaxNodes, MaxCoords, MaxRings int
++}
++type ParquetVerifiedGeometryGroup struct {
++	Group                                                    int
++	Rows, NonNull, Nulls, Empty                              int64
++	BoundsMask                                               uint16
++	Bounds                                                   [8]float64
++	Types                                                    []uint32
++	ValuesSHA, LevelsSHA                                     [32]byte
++	DeclaredPresent, DeclaredBoundsExact, DeclaredTypesExact bool
++}
++type ParquetGeometryVerificationInfo struct {
++	Tree, Path                                string
++	Generation                                uint64
++	Root, FooterSHA                           [32]byte
++	Column                                    int
++	Rows, WireRead, DecodedPageWork, WKBBytes int64
++	Groups                                    []ParquetVerifiedGeometryGroup
++}
++type parquetGeoBudgetReader struct {
++	ctx  context.Context
++	r    io.ReaderAt
++	left int64
++}
++
++func (r *parquetGeoBudgetReader) ReadAt(p []byte, off int64) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if int64(len(p)) > r.left {
++		return 0, fmt.Errorf("Parquet geometry source-read budget")
++	}
++	r.left -= int64(len(p))
++	return r.r.ReadAt(p, off)
++}
++
++// FileTreeVerifyParquetGeometry explicitly verifies actual planar GEOMETRY
++// contents on one exact pinned source. It does not trust declared summaries,
++// execute a spatial query, reproject coordinates, or interpret GEOGRAPHY.
++// The initial verified profile is flat required/optional WKB point/line/polygon.
++func (s *Store) FileTreeVerifyParquetGeometry(ctx context.Context, tree string, generation uint64, path string, column int, l ParquetGeometryVerificationLimits) (ParquetGeometryVerificationInfo, error) {
++	var out ParquetGeometryVerificationInfo
++	fail := func(e error) (ParquetGeometryVerificationInfo, error) { return ParquetGeometryVerificationInfo{}, e }
++	m := l.Metadata
++	if m.MaxFooter <= 0 || m.MaxRowGroups <= 0 || m.MaxColumns <= 0 || m.MaxChunks <= 0 || m.MaxGeoColumns < 0 || m.MaxGeoStats < 0 || m.MaxGeoTypes < 0 || m.MaxCRSBytes < 0 || l.MaxWireRead < 0 || l.MaxDecodedPageWork < 0 || l.MaxWKBBytes < 0 || l.MaxRows < 0 || l.MaxPages <= 0 || l.MaxHeader <= 0 || l.MaxPageBytes <= 0 || l.MaxValueBytes <= 0 || l.MaxNodes < 0 || l.MaxCoords < 0 || l.MaxRings < 0 {
++		return fail(fmt.Errorf("invalid geometry verification budget"))
++	}
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	r, e := s.FileTreeOpenReader(tree, generation)
++	if e != nil {
++		return fail(e)
++	}
++	defer r.Close()
++	f, e := r.Open(path)
++	if e != nil {
++		return fail(e)
++	}
++	rd := &parquetGeoBudgetReader{ctx: ctx, r: f, left: l.MaxWireRead}
++	lim := repPQLimits{MaxFooter: m.MaxFooter, MaxRowGroups: m.MaxRowGroups, MaxColumns: m.MaxColumns, MaxChunks: m.MaxChunks, MaxPages: l.MaxPages, MaxHeader: l.MaxHeader, MaxPage: int64(l.MaxPageBytes), MaxValue: l.MaxValueBytes, MaxDict: int64(l.MaxPageBytes)}
++	p, e := repPQOpen(rd, f.Info.Size, lim)
++	if e != nil {
++		return fail(e)
++	}
++	decl, e := pqGeoInspectNative(p, m.MaxGeoColumns, m.MaxGeoStats, m.MaxGeoTypes, m.MaxCRSBytes)
++	if e != nil {
++		return fail(e)
++	}
++	d, ok := decl.Columns[column]
++	if !ok || d.Kind != 17 || column < 0 || column >= len(p.Columns) || p.Columns[column].Phys != repPQTByteArr || p.Columns[column].MaxRep != 0 || p.Columns[column].MaxDef < 0 || p.Columns[column].MaxDef > 1 {
++		return fail(fmt.Errorf("unsupported planar GEOMETRY column"))
++	}
++	spec := p.Columns[column]
++	declared := map[int]pqGeoStatNative{}
++	for _, x := range decl.Rows {
++		if x.Column == column {
++			declared[x.Group] = x.Stat
++		}
++	}
++	out = ParquetGeometryVerificationInfo{Tree: r.root.Tree, Path: path, Generation: r.root.Gen, Root: r.root.Commitment(), FooterSHA: sha256.Sum256(p.Raw), Column: column}
++	pages := l.MaxPages
++	decoded := l.MaxDecodedPageWork
++	rawLeft := l.MaxWKBBytes
++	rowsLeft := l.MaxRows
++	nodes, coords, rings := l.MaxNodes, l.MaxCoords, l.MaxRings
++	for gi, rg := range p.RowGroups {
++		if e := ctx.Err(); e != nil {
++			return fail(e)
++		}
++		if rg.NumRows < 0 || rg.NumRows > rowsLeft {
++			return fail(fmt.Errorf("geometry row budget"))
++		}
++		rowsLeft -= rg.NumRows
++		c := &rg.Chunks[column]
++		if c.NumValues != rg.NumRows {
++			return fail(fmt.Errorf("geometry flat row shape"))
++		}
++		// Pre-walk actual page headers and charge two complete analyzer passes.
++		if e := p.Pages(rd, c, func(pg *repPQPage, _ []byte) error {
++			if pages == 0 || pg.Uncomp < 0 || int64(pg.Uncomp) > decoded/2 {
++				return fmt.Errorf("geometry decoded-page budget")
++			}
++			pages--
++			decoded -= 2 * int64(pg.Uncomp)
++			return nil
++		}); e != nil {
++			return fail(e)
++		}
++		q := ParquetVerifiedGeometryGroup{Group: gi, Rows: rg.NumRows}
++		valueHash, levelHash := sha256.New(), sha256.New()
++		types := map[uint32]bool{}
++		var bounds parquetGeoEnvelope
++		var levels int64
++		lv := func(rec []byte, items int) error {
++			u, n := binary.Uvarint(rec)
++			if n != len(rec) || items < 0 || u>>4 != uint64(items) || u&15 > uint64(spec.MaxDef) || int64(items) > rg.NumRows-levels {
++				return fmt.Errorf("geometry definition levels")
++			}
++			levels += int64(items)
++			if u&15 == 0 {
++				q.Nulls += int64(items)
++			}
++			levelHash.Write(rec)
++			return nil
++		}
++		val := func(rec []byte) error {
++			if len(rec) < 9 || uint64(binary.LittleEndian.Uint32(rec)) != uint64(len(rec)-4) || int64(len(rec)-4) > rawLeft || q.NonNull >= rg.NumRows {
++				return fmt.Errorf("geometry value extent/budget")
++			}
++			rawLeft -= int64(len(rec) - 4)
++			b := rec[4:]
++			var order binary.ByteOrder
++			switch b[0] {
++			case 0:
++				order = binary.BigEndian
++			case 1:
++				order = binary.LittleEndian
++			default:
++				return fmt.Errorf("geometry WKB endian")
++			}
++			code := order.Uint32(b[1:])
++			if code%1000 < 1 || code%1000 > 3 || code/1000 > 3 {
++				return fmt.Errorf("unsupported verified WKB profile")
++			}
++			w := parquetGeoWKBCursor{p: b, nodes: nodes, coords: coords, rings: rings}
++			kind, e := w.geometry()
++			if e != nil || len(w.p) != 0 {
++				return fmt.Errorf("geometry WKB extent: %v", e)
++			}
++			nodes, coords, rings = w.nodes, w.coords, w.rings
++			types[kind] = true
++			if w.box.mask == 0 {
++				q.Empty++
++			}
++			for j := 0; j < 4; j++ {
++				if w.box.mask&(1<<uint(j)) != 0 {
++					if e = bounds.add(j, w.box.lo[j]); e != nil {
++						return e
++					}
++					if e = bounds.add(j, w.box.hi[j]); e != nil {
++						return e
++					}
++				}
++			}
++			q.NonNull++
++			valueHash.Write(rec)
++			return nil
++		}
++		a := repPQNewAnalyzer(rd, p, lim)
++		opaque, e := a.Content(c, val, lv)
++		if e != nil {
++			return fail(e)
++		}
++		if opaque {
++			return fail(fmt.Errorf("geometry column page is opaque"))
++		}
++		if e = a.FinishColumn(column, lv); e != nil {
++			return fail(e)
++		}
++		if spec.MaxDef == 0 {
++			if levels != 0 || q.NonNull != rg.NumRows {
++				return fail(fmt.Errorf("required geometry row count"))
++			}
++		} else if levels != rg.NumRows || q.NonNull != rg.NumRows-q.Nulls {
++			return fail(fmt.Errorf("geometry row/value count"))
++		}
++		copy(q.ValuesSHA[:], valueHash.Sum(nil))
++		copy(q.LevelsSHA[:], levelHash.Sum(nil))
++		if bounds.mask&3 == 3 {
++			for j := 0; j < 4; j++ {
++				if bounds.mask&(1<<uint(j)) != 0 {
++					q.BoundsMask |= 3 << uint(2*j)
++					q.Bounds[2*j], q.Bounds[2*j+1] = bounds.lo[j], bounds.hi[j]
++				}
++			}
++		}
++		for k := range types {
++			q.Types = append(q.Types, k)
++		}
++		sort.Slice(q.Types, func(i, j int) bool { return q.Types[i] < q.Types[j] })
++		if st, yes := declared[gi]; yes {
++			q.DeclaredPresent = true
++			q.DeclaredBoundsExact = st.Mask == q.BoundsMask && st.Bounds == q.Bounds
++			q.DeclaredTypesExact = len(st.Types) == len(q.Types)
++			if q.DeclaredTypesExact {
++				seen := map[uint32]bool{}
++				for _, k := range st.Types {
++					u := uint32(k)
++					if !types[u] || seen[u] {
++						q.DeclaredTypesExact = false
++						break
++					}
++					seen[u] = true
++				}
++			}
++			// Omitted dimensions/unknown stats are not proof. A declared bound that
++			// excludes independently decoded coordinates is an explicit failure.
++			if st.Mask != 0 && q.BoundsMask != 0 {
++				for j := 0; j < 4; j++ {
++					mask := uint16(3) << uint(2*j)
++					if st.Mask&mask == mask && q.BoundsMask&mask == mask && (st.Bounds[2*j] > q.Bounds[2*j] || st.Bounds[2*j+1] < q.Bounds[2*j+1]) {
++						return fail(fmt.Errorf("geometry declared bounds exclude verified data"))
++					}
++				}
++			}
++		}
++		out.Groups = append(out.Groups, q)
++	}
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	out.Rows = l.MaxRows - rowsLeft
++	if out.Rows != p.NumRows {
++		return fail(fmt.Errorf("geometry file row count"))
++	}
++	out.WireRead = l.MaxWireRead - rd.left
++	out.DecodedPageWork = l.MaxDecodedPageWork - decoded
++	out.WKBBytes = l.MaxWKBBytes - rawLeft
++	return out, nil
++}

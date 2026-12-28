@@ -1,0 +1,1 @@
+Independent actual Arrow PLAIN reference for ALP non-null selected vector row mapping and physical vector extent. For each of 596 vectors across 30 actual ALP pages, record exact SHA of little-endian int64 rowgroup indices derived from plain null masks and original offset table vector lengths. No native output or I/O claim.
