@@ -1,0 +1,7 @@
+=== RUN   TestBacklogManagedBackupProcessCuts2653
+    regression_test.go:176: native abrupt process cut=backup-captured initial roots=1 retry exact recovered root=20261228-043554-181f4d1b71ca7636 resumed=false already=false local exact=24 release idempotent control retained
+    regression_test.go:176: native abrupt process cut=backup-staged initial roots=1 retry exact recovered root=20261228-043555-bc752e61ef8c052e resumed=false already=false local exact=24 release idempotent control retained
+    regression_test.go:176: native abrupt process cut=backup-manifest initial roots=1 retry exact recovered root=20261228-043555-e8cf3d3f6d64b4a5 resumed=false already=false local exact=24 release idempotent control retained
+    regression_test.go:176: native abrupt process cut=backup-committed initial roots=2 retry exact recovered root=20261228-043555-4279a8c4883ecc54 resumed=true already=false local exact=24 release idempotent control retained
+--- PASS: TestBacklogManagedBackupProcessCuts2653 (1.59s)
+PASS

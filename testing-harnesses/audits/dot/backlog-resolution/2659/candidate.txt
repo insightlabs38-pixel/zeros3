@@ -1,0 +1,45 @@
+// CRC-only codec for immutable, already-verified ordinary journal frames.
+// It restores every original per-frame CRC before the outer logical CRC and
+// checkpoint proof are checked. Live WAL bytes and folded rows never use it.
+func sealStripFrameCRC(raw,dst []byte)([]byte,error){
+ dst=dst[:0]
+ for len(raw)>0{
+  if len(raw)<journalHeaderSize+4{return nil,io.ErrUnexpectedEOF}
+  n:=journalHeaderSize+int(binary.BigEndian.Uint32(raw[16:20]))
+  if n<journalHeaderSize||n>len(raw)-4{return nil,io.ErrUnexpectedEOF}
+  if crc32.Checksum(raw[:n],castagnoliTable)!=binary.BigEndian.Uint32(raw[n:n+4]){return nil,errors.New("original journal frame CRC mismatch")}
+  dst=append(dst,raw[:n]...);raw=raw[n+4:]
+ }
+ return dst,nil
+}
+
+var sealCRCStarts=sync.Pool{New:func()any{return new([]uint32)}}
+
+func sealExpandFrameCRC(out []byte,n int)([]byte,error){
+ if n<=0||n>len(out){return nil,errors.New("compact journal length")}
+ p:=sealCRCStarts.Get().(*[]uint32)
+ starts:=(*p)[:0]
+ defer func(){if cap(starts)<=64<<10{*p=starts[:0];sealCRCStarts.Put(p)}}()
+ var seq uint64
+ for at:=0;at<n;{
+  if n-at<journalHeaderSize{return nil,io.ErrUnexpectedEOF}
+  h:=out[at:at+journalHeaderSize]
+  if string(h[:4])!=journalMagic||binary.BigEndian.Uint16(h[4:6])!=journalFrameVersion||!journalKnownType(h[6]){return nil,errors.New("compact journal frame header")}
+  next:=binary.BigEndian.Uint64(h[8:16])
+  if next==0||len(starts)>0&&(seq==math.MaxUint64||next!=seq+1){return nil,errors.New("compact journal sequence")}
+  seq=next
+  plen:=int(binary.BigEndian.Uint32(h[16:20]))
+  if plen<0||plen>maxJournalPayload||plen>n-at-journalHeaderSize{return nil,io.ErrUnexpectedEOF}
+  starts=append(starts,uint32(at));at+=journalHeaderSize+plen
+ }
+ if len(out)-n!=4*len(starts){return nil,errors.New("compact journal logical length")}
+ from,to:=n,len(out)
+ for i:=len(starts)-1;i>=0;i--{
+  start:=int(starts[i]);size:=from-start;to-=size+4
+  copy(out[to:to+size],out[start:from])
+  binary.BigEndian.PutUint32(out[to+size:to+size+4],crc32.Checksum(out[to:to+size],castagnoliTable))
+  from=start
+ }
+ return out,nil
+}
+

@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeNegativePair2652
+    regression_test.go:67: actual pass0 changes=6 options=133 encodes=102 reuse=&{FeatureHits:0 FeatureMisses:40 ShortlistHits:0 ShortlistMisses:13 EstimateHits:0 EstimateMisses:22 OptionHits:0 OptionMisses:102 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:159 PriceHits:0 PriceMisses:9 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:204 Bytes:0 Files:0 Entries:0}
+    regression_test.go:67: actual pass1 changes=6 options=133 encodes=102 reuse=&{FeatureHits:0 FeatureMisses:40 ShortlistHits:0 ShortlistMisses:13 EstimateHits:0 EstimateMisses:22 OptionHits:0 OptionMisses:102 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:159 PriceHits:0 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:195 Bytes:0 Files:0 Entries:0}
+    regression_test.go:67: actual pass2 changes=6 options=133 encodes=102 reuse=&{FeatureHits:0 FeatureMisses:40 ShortlistHits:0 ShortlistMisses:13 EstimateHits:0 EstimateMisses:22 OptionHits:0 OptionMisses:102 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:159 PriceHits:0 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:195 Bytes:0 Files:0 Entries:0}
+    regression_test.go:83: open /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.VAXI9y/run/TestBacklogNativeNegativePair2652766982762/001/plan-cache: no such file or directory
+--- FAIL: TestBacklogNativeNegativePair2652 (1.26s)
+FAIL

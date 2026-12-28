@@ -5594,3 +5594,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 04:27 UTC: b5fd2175 verified35 paths, count587. Native2648 all0 final5d3b1419 #588 pending publication. 2649 building,2650/51/52/53 queued; source reconciliation2654 and exact checkpoint queue script. No cumulative.
 
 2026-12-28 04:32 UTC: 9445a99e verified28 paths #588; user/Activity04:30. Native2649 all0 final4b2bcc47 #589 pending publication. 2650 generic CRC reference building, 2651–53 and2655 queued. No cumulative.
+
+2026-12-28 04:38 UTC: 4bc119d4 verified25 paths #589 count589. Ref2650/51/53 all0,2652 actual native panel1 legitimate free-space floor; corrected2658 queued. Native2655 normal0 race ongoing; 2656/57/58/59 queued with exact sources. Reclaimed old archive caches326.24+148.35MB receipts. Actual predecessor compile included before2659. No cumulative.

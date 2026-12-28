@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCRCOnlyMixed2650
+    regression_test.go:150: actual mixed native frames=984 seq=984 kinds=map[1:2 9:512 11:342 14:128] logical=515803 blocks=2
+    regression_test.go:206: rep=0 stock/compact compressed=[180014 175461] encode=[10.681734ms 6.516685ms] decode=[3.456982ms 2.786602ms] encoding allocations=[589568 0] decoding allocations=[44296 12928] offset capacity=1344
+    regression_test.go:206: rep=1 stock/compact compressed=[180014 175461] encode=[6.616365ms 6.549695ms] decode=[1.8173ms 1.46631ms] encoding allocations=[0 0] decoding allocations=[0 0] offset capacity=1344
+    regression_test.go:206: rep=2 stock/compact compressed=[180014 175461] encode=[5.722657ms 6.167419ms] decode=[1.142502ms 1.010884ms] encoding allocations=[0 0] decoding allocations=[0 0] offset capacity=1344
+    regression_test.go:206: rep=3 stock/compact compressed=[180014 175461] encode=[5.096272ms 5.283195ms] decode=[1.230986ms 941.65µs] encoding allocations=[0 0] decoding allocations=[0 0] offset capacity=1344
+    regression_test.go:206: rep=4 stock/compact compressed=[180014 175461] encode=[5.607013ms 5.13429ms] decode=[806.946µs 816.11µs] encoding allocations=[0 0] decoding allocations=[0 0] offset capacity=1344
+--- PASS: TestBacklogCRCOnlyMixed2650 (2.02s)
+PASS

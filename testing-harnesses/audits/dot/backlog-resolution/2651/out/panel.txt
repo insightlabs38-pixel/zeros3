@@ -1,0 +1,5 @@
+=== RUN   TestBacklogSelectedIndexLifetime2651
+    regression_test.go:165: arm=0 native planned=11 applied=11 retired=0 cache entries=7 charged=14680064 selected entries=2 selected charge=4194304 after=14680064 live heap before/after=45479560/44369896 native apply gets=0 elapsed=143.147042ms
+    regression_test.go:165: arm=1 native planned=11 applied=11 retired=0 cache entries=7 charged=14680064 selected entries=2 selected charge=4194304 after=4194304 live heap before/after=45752776/38800376 native apply gets=0 elapsed=143.467229ms
+--- PASS: TestBacklogSelectedIndexLifetime2651 (1.97s)
+PASS
