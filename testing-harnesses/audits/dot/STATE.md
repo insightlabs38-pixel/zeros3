@@ -5750,3 +5750,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 08:25 UTC: 2778 native normal/race/producer/exact replay0 accepted#608 pending separate publication verification. Actual35,770 state apply and signed repeat/deep exact. 2781 independent multi-field fused reference active. No cumulative.
 
 2026-12-28 08:28 UTC: 46e841d9 verified22 paths count608. Genuine user/activity update08:27, explicit original DF review through235 (not total closure). 2781 exact three-arm reference0 incremental duplicate apply15.5% lower vs validate-only, held until native successor2783; local initial generation script error retained, corrected patch/real comparators queued. Reclaimed474.11MB obsolete compiler archives. Latest queue0828. No cumulative.
+
+2026-12-28 08:36 UTC: 225ba6dc verified18 paths. 2783 exact native all0, accepted successor of #608, count608 unchanged; actual initial fused124.2ms vs validated145.2ms. 2784 typed retained CAS closure before publication reference, first build failed explicit int64 cast fixed and preserved, current qualification running. No cumulative.

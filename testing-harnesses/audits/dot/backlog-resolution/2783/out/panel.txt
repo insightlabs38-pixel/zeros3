@@ -1,0 +1,21 @@
+=== RUN   TestBacklogConsumerMultiField2783
+    regression_test.go:64: actual native consumer arm=0 rep=0 phase=0 lines=35773 elapsed=195.275299ms counts={Lines:35773 Applied:35559 Deletes:205 Duplicates:1 Late:4112 Skipped:8 Keys:5102}
+    regression_test.go:64: actual native consumer arm=0 rep=0 phase=1 lines=35773 elapsed=90.600397ms counts={Lines:71546 Applied:35559 Deletes:205 Duplicates:35766 Late:4112 Skipped:16 Keys:5102}
+    regression_test.go:64: actual native consumer arm=1 rep=1 phase=0 lines=35773 elapsed=144.773079ms counts={Lines:35773 Applied:35559 Deletes:205 Duplicates:1 Late:4112 Skipped:8 Keys:5102}
+    regression_test.go:64: actual native consumer arm=1 rep=1 phase=1 lines=35773 elapsed=70.997183ms counts={Lines:71546 Applied:35559 Deletes:205 Duplicates:35766 Late:4112 Skipped:16 Keys:5102}
+    regression_test.go:64: actual native consumer arm=2 rep=2 phase=0 lines=35773 elapsed=123.844668ms counts={Lines:35773 Applied:35559 Deletes:205 Duplicates:1 Late:4112 Skipped:8 Keys:5102}
+    regression_test.go:64: actual native consumer arm=2 rep=2 phase=1 lines=35773 elapsed=69.647955ms counts={Lines:71546 Applied:35559 Deletes:205 Duplicates:35766 Late:4112 Skipped:16 Keys:5102}
+    regression_test.go:64: actual native consumer arm=2 rep=3 phase=0 lines=35773 elapsed=124.516228ms counts={Lines:35773 Applied:35559 Deletes:205 Duplicates:1 Late:4112 Skipped:8 Keys:5102}
+    regression_test.go:64: actual native consumer arm=2 rep=3 phase=1 lines=35773 elapsed=77.153057ms counts={Lines:71546 Applied:35559 Deletes:205 Duplicates:35766 Late:4112 Skipped:16 Keys:5102}
+    regression_test.go:64: actual native consumer arm=1 rep=4 phase=0 lines=35773 elapsed=145.622062ms counts={Lines:35773 Applied:35559 Deletes:205 Duplicates:1 Late:4112 Skipped:8 Keys:5102}
+    regression_test.go:64: actual native consumer arm=1 rep=4 phase=1 lines=35773 elapsed=102.540271ms counts={Lines:71546 Applied:35559 Deletes:205 Duplicates:35766 Late:4112 Skipped:16 Keys:5102}
+    regression_test.go:64: actual native consumer arm=0 rep=5 phase=0 lines=35773 elapsed=210.375657ms counts={Lines:35773 Applied:35559 Deletes:205 Duplicates:1 Late:4112 Skipped:8 Keys:5102}
+    regression_test.go:64: actual native consumer arm=0 rep=5 phase=1 lines=35773 elapsed=142.644009ms counts={Lines:71546 Applied:35559 Deletes:205 Duplicates:35766 Late:4112 Skipped:16 Keys:5102}
+--- PASS: TestBacklogConsumerMultiField2783 (2.25s)
+=== RUN   TestBacklogConsumerValidated2783
+    regression_test.go:145: actual source event apply rep=0 candidate=false lines=35770 wall=182.506148ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+    regression_test.go:145: actual source event apply rep=1 candidate=true lines=35770 wall=133.150515ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+    regression_test.go:145: actual source event apply rep=2 candidate=true lines=35770 wall=116.05428ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+    regression_test.go:145: actual source event apply rep=3 candidate=false lines=35770 wall=208.502863ms counts={Lines:35770 Applied:35557 Deletes:205 Duplicates:1 Late:4112 Skipped:7 Keys:5100}
+--- PASS: TestBacklogConsumerValidated2783 (1.14s)
+PASS
