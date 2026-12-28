@@ -5480,3 +5480,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 00:26 UTC: 9c03c66a verified17 paths #561 class capacity closed form. Standalone2532 actual BloscLZ producer457 exact, 100 external writer frames exact; native2533/driver95438 queued single #455 base9552e99c five actual Zarr weather and previous controls. No default claim until exact qualification. No cumulative.
 
 2026-12-28 00:27 UTC: 24b3f14b verified21 paths2532 actual legacy-codec reference and2533 native candidate, count561. DF235 checked unchanged. Native2528 ref0 16/128 owners actual protected-plan pieces,2534/driver9490 instrumented exact native derivation vs precomputed queued. Native2529 normal0 producer0 actual explicit class group promise, race pending. Remaining serialized queue ongoing. No cumulative.
+
+2026-12-28 00:30 UTC: 89390325 verified10 paths2528 result/2534 reference source, count561. Native2529 normal/producer/race-build0, final race ongoing; native2530/2531/2533/2534 serialized. Standalone2535 actual selected positive Blosc2 blocks reference0 all earlier17 plus fresh250 positive compressed streams exact; source publication next. No cumulative.
+
+2026-12-28 00:30 UTC: native2529 all0 finala14fa820 #562 pending verified publication together with2535 reference. Driver2530 started, remaining queue active. No cumulative.
