@@ -1,0 +1,58 @@
+=== RUN   TestBacklogNativeB2NDSpecial2588
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-bef4-cframe
+    regression_test.go:187: actual nan-bef4-cframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-bef4-cframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-bef4-sframe
+    regression_test.go:187: actual nan-bef4-sframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-bef4-sframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-bef8-cframe
+    regression_test.go:187: actual nan-bef8-cframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-bef8-cframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-bef8-sframe
+    regression_test.go:187: actual nan-bef8-sframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-bef8-sframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-lef4-cframe
+    regression_test.go:187: actual nan-lef4-cframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-lef4-cframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-lef4-sframe
+    regression_test.go:187: actual nan-lef4-sframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-lef4-sframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-lef8-cframe
+    regression_test.go:187: actual nan-lef8-cframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-lef8-cframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/nan-lef8-sframe
+    regression_test.go:187: actual nan-lef8-sframe stage=0 virtual nan=12 uninitialized=0 defined exact queries=4
+    regression_test.go:187: actual nan-lef8-sframe stage=1 virtual nan=11 uninitialized=0 defined exact queries=4
+=== RUN   TestBacklogNativeB2NDSpecial2588/scalar-bef4
+    regression_test.go:187: actual scalar-bef4 stage=0 virtual nan=1 uninitialized=0 defined exact queries=1
+=== RUN   TestBacklogNativeB2NDSpecial2588/scalar-bef8
+    regression_test.go:187: actual scalar-bef8 stage=0 virtual nan=1 uninitialized=0 defined exact queries=1
+=== RUN   TestBacklogNativeB2NDSpecial2588/scalar-lef4
+    regression_test.go:187: actual scalar-lef4 stage=0 virtual nan=1 uninitialized=0 defined exact queries=1
+=== RUN   TestBacklogNativeB2NDSpecial2588/scalar-lef8
+    regression_test.go:187: actual scalar-lef8 stage=0 virtual nan=1 uninitialized=0 defined exact queries=1
+=== RUN   TestBacklogNativeB2NDSpecial2588/uninit-cframe
+    regression_test.go:187: actual uninit-cframe stage=0 virtual nan=0 uninitialized=11 defined exact queries=1
+=== RUN   TestBacklogNativeB2NDSpecial2588/uninit-sframe
+    regression_test.go:187: actual uninit-sframe stage=0 virtual nan=0 uninitialized=11 defined exact queries=1
+=== NAME  TestBacklogNativeB2NDSpecial2588
+    regression_test.go:199: actual external special NPY /workspace/scratch/59970b1bf780/zs-b2nd-native2588/lane-3663725816 count=22
+--- PASS: TestBacklogNativeB2NDSpecial2588 (0.83s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-bef4-cframe (0.06s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-bef4-sframe (0.05s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-bef8-cframe (0.06s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-bef8-sframe (0.06s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-lef4-cframe (0.04s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-lef4-sframe (0.03s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-lef8-cframe (0.03s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/nan-lef8-sframe (0.03s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/scalar-bef4 (0.02s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/scalar-bef8 (0.02s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/scalar-lef4 (0.02s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/scalar-lef8 (0.02s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/uninit-cframe (0.18s)
+    --- PASS: TestBacklogNativeB2NDSpecial2588/uninit-sframe (0.14s)
+=== RUN   TestBacklogNativeB2NDNaNStream2588
+    regression_test.go:277: actual producer virtual NaN bytes=240 streamed=2147549184 max=4194304 writes=513 logical source=228
+--- PASS: TestBacklogNativeB2NDNaNStream2588 (2.12s)
+PASS

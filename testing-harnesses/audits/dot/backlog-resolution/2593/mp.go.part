@@ -1,0 +1,79 @@
+// Structural MsgPack scanning only: never interpret extension payloads or
+// instantiate serialized application objects. Selected item bytes are opaque.
+type mpScan2593 struct{b []byte;at int}
+func (p *mpScan2593) take(n uint64)([]byte,error){
+ if n>uint64(len(p.b)-p.at){return nil,fmt.Errorf("MsgPack extent")};at:=p.at;p.at+=int(n);return p.b[at:p.at],nil
+}
+func (p *mpScan2593) tag()(byte,error){b,e:=p.take(1);if e!=nil{return 0,e};return b[0],nil}
+func (p *mpScan2593) uint(width int)(uint64,error){b,e:=p.take(uint64(width));if e!=nil{return 0,e};var n uint64;for _,x:=range b{n=n<<8|uint64(x)};return n,nil}
+func(p *mpScan2593) list(tag byte,mask,fix byte,w16,w32 byte)(uint64,error){
+ switch{case tag&mask==fix:return uint64(tag&^mask),nil;case tag==w16:return p.uint(2);case tag==w32:return p.uint(4);default:return 0,fmt.Errorf("MsgPack list tag")}
+}
+func(p *mpScan2593) text()(string,error){
+ t,e:=p.tag();if e!=nil{return "",e};var n uint64
+ switch{case t&0xe0==0xa0:n=uint64(t&31);case t==0xd9:n,e=p.uint(1);case t==0xda:n,e=p.uint(2);case t==0xdb:n,e=p.uint(4);default:return "",fmt.Errorf("MsgPack string")}
+ if e!=nil{return "",e};b,e:=p.take(n);return string(b),e
+}
+func(p *mpScan2593) number()(uint64,error){
+ t,e:=p.tag();if e!=nil{return 0,e};if t<128{return uint64(t),nil}
+ switch t{case 0xcc:return p.uint(1);case 0xcd:return p.uint(2);case 0xce:return p.uint(4);case 0xcf:return p.uint(8);case 0xd0,0xd1,0xd2,0xd3:
+ w:=1<<(t-0xd0);n,e:=p.uint(w);if e!=nil||n>>(8*w-1)!=0{return 0,fmt.Errorf("MsgPack positive integer")};return n,nil
+ default:return 0,fmt.Errorf("MsgPack positive integer")}
+}
+func(p *mpScan2593) skip(depth int)error{
+ if depth>=64{return fmt.Errorf("MsgPack structural depth")}
+ t,e:=p.tag();if e!=nil{return e}
+ if t<=0x7f||t>=0xe0||t==0xc0||t==0xc2||t==0xc3{return nil}
+ var n,children uint64
+ switch{
+ case t&0xe0==0xa0:n=uint64(t&31)
+ case t&0xf0==0x90:children=uint64(t&15)
+ case t&0xf0==0x80:children=2*uint64(t&15)
+ default:
+ switch t{
+ case 0xc4,0xd9:n,e=p.uint(1)
+ case 0xc5,0xda:n,e=p.uint(2)
+ case 0xc6,0xdb:n,e=p.uint(4)
+ case 0xc7:n,e=p.uint(1);n++
+ case 0xc8:n,e=p.uint(2);n++
+ case 0xc9:n,e=p.uint(4);n++
+ case 0xca:n=4
+ case 0xcb:n=8
+ case 0xcc,0xd0:n=1
+ case 0xcd,0xd1:n=2
+ case 0xce,0xd2:n=4
+ case 0xcf,0xd3:n=8
+ case 0xd4:n=2
+ case 0xd5:n=3
+ case 0xd6:n=5
+ case 0xd7:n=9
+ case 0xd8:n=17
+ case 0xdc:children,e=p.uint(2)
+ case 0xdd:children,e=p.uint(4)
+ case 0xde:children,e=p.uint(2);children*=2
+ case 0xdf:children,e=p.uint(4);children*=2
+ default:return fmt.Errorf("MsgPack reserved tag")
+ }}
+ if e!=nil{return e}
+ if children>uint64(len(p.b)-p.at){return fmt.Errorf("MsgPack children extent")}
+ for j:=uint64(0);j<children;j++{if e=p.skip(depth+1);e!=nil{return e}}
+ _,e=p.take(n);return e
+}
+type batchMetaInfo2593 struct{Version,ItemsPerBlock uint64;Serializer string}
+func parseBatchMeta2593(raw []byte)(batchMetaInfo2593,error){
+ var info batchMetaInfo2593;p:=mpScan2593{b:raw};t,e:=p.tag();if e!=nil{return info,e};n,e:=p.list(t,0xf0,0x80,0xde,0xdf);if e!=nil||n>uint64((len(raw)-p.at)/2){return info,fmt.Errorf("BatchArray metadata map")}
+ seen:=map[string]bool{}
+ for i:=uint64(0);i<n;i++{key,e:=p.text();if e!=nil||seen[key]{return info,fmt.Errorf("BatchArray metadata key")};seen[key]=true
+  switch key{case "version":info.Version,e=p.number();case "serializer":info.Serializer,e=p.text();case "items_per_block":info.ItemsPerBlock,e=p.number();default:e=p.skip(0)}
+  if e!=nil{return info,e}
+ }
+ if p.at!=len(raw)||info.Version!=1||info.Serializer==""||info.ItemsPerBlock==0{return info,fmt.Errorf("BatchArray metadata identity")}
+ return info,nil
+}
+func batchItem2593(raw []byte,which int,limit uint64)([]byte,uint64,error){
+ p:=mpScan2593{b:raw};t,e:=p.tag();if e!=nil{return nil,0,e};count,e:=p.list(t,0xf0,0x90,0xdc,0xdd)
+ if e!=nil||count>limit||count>uint64(len(raw)-p.at)||which<0||uint64(which)>=count{return nil,0,fmt.Errorf("BatchArray item range")}
+ var result []byte
+ for i:=uint64(0);i<count;i++{start:=p.at;if e=p.skip(0);e!=nil{return nil,0,e};if i==uint64(which){result=raw[start:p.at]}}
+ if p.at!=len(raw){return nil,0,fmt.Errorf("BatchArray item block tail")};return bytes.Clone(result),count,nil
+}
