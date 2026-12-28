@@ -1,0 +1,277 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24,6 +24,7 @@
+ 	"cmp"
+ 	"compress/flate"
+ 	"compress/gzip"
++	"compress/zlib"
+ 	"container/heap"
+ 	"container/list"
+ 	"context"
+@@ -159262,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "543ec0e11fb4fddcd064b7abfad61584bb0a360b0c5104c6211f4bdbbd20a4a5"
+ 
+ // END rgProducerSource
+ 
+@@ -211357,6 +211358,257 @@
+ 
+ // ---- reading ------------------------------------------------------------------
+ 
++type TileDBGenericChunkInfo struct{ Offset, Wire, Logical, Size, Meta int64 }
++
++// TileDBGenericView exposes decoded bytes of a pinned, supported generic tile.
++// It does not interpret array schemas, attributes, or producer metadata.
++type TileDBGenericView struct {
++	reader *FileTreeReader
++	info   TileDBGenericInfo
++	mu     sync.RWMutex
++	closed bool
++	r      io.ReaderAt
++	size   int64
++	chunks []TileDBGenericChunkInfo
++	filter byte
++}
++
++func tileDBReadExact(r io.ReaderAt, p []byte, off int64) error {
++	n, e := r.ReadAt(p, off)
++	if n != len(p) {
++		if e == nil {
++			e = io.ErrUnexpectedEOF
++		}
++		return e
++	}
++	if e == io.EOF {
++		return nil
++	}
++	return e
++}
++func tileDBIndexGeneric(r io.ReaderAt, size, budget int64) (*TileDBGenericView, error) {
++	out := &TileDBGenericView{}
++	out.r = r
++	out.info.WireSize = size
++	if size < 42 || budget < 0 {
++		return out, fmt.Errorf("invalid tile extent")
++	}
++	var header [34]byte
++	if e := tileDBReadExact(r, header[:], 0); e != nil {
++		return out, e
++	}
++	v := binary.LittleEndian.Uint32(header[:4])
++	persist := binary.LittleEndian.Uint64(header[4:12])
++	logical := binary.LittleEndian.Uint64(header[12:20])
++	enc := header[29]
++	p := int64(binary.LittleEndian.Uint32(header[30:34]))
++	if v < 12 || v > 22 || enc != 0 || p < 8 || p > size-42 || persist != uint64(size-34-p) || logical > uint64(^uint64(0)>>1) || p > budget || p > int64(int(^uint(0)>>1)) {
++		return out, fmt.Errorf("unsupported generic tile header")
++	}
++	pipeline := make([]byte, int(p))
++	if e := tileDBReadExact(r, pipeline, 34); e != nil {
++		return out, e
++	}
++	budget -= p
++	count := binary.LittleEndian.Uint32(pipeline[4:8])
++	switch {
++	case count == 0 && p == 8:
++		out.filter = 0
++	case count == 1 && p == 18 && pipeline[8] == 1 && binary.LittleEndian.Uint32(pipeline[9:13]) == 5 && pipeline[13] == 1:
++		out.filter = 1
++	default:
++		return out, fmt.Errorf("unsupported generic tile filter")
++	}
++	var b [12]byte
++	if e := tileDBReadExact(r, b[:8], 34+p); e != nil {
++		return out, e
++	}
++	chunks := binary.LittleEndian.Uint64(b[:8])
++	pos := 42 + p
++	if chunks == 0 || chunks > uint64((size-pos)/12) || chunks > uint64(budget/40) || chunks > uint64(int(^uint(0)>>1))/40 {
++		return out, fmt.Errorf("invalid generic tile chunk count or budget")
++	}
++	out.chunks = make([]TileDBGenericChunkInfo, 0, int(chunks))
++	var decoded int64
++	for i := uint64(0); i < chunks; i++ {
++		if e := tileDBReadExact(r, b[:], pos); e != nil {
++			return out, e
++		}
++		n := int64(binary.LittleEndian.Uint32(b[:4]))
++		w := int64(binary.LittleEndian.Uint32(b[4:8]))
++		m := int64(binary.LittleEndian.Uint32(b[8:12]))
++		pos += 12
++		if n == 0 || w > size-pos || m > size-pos-w || uint64(n) > logical-uint64(decoded) {
++			return out, fmt.Errorf("invalid generic tile chunk geometry")
++		}
++		if out.filter == 0 && (m != 0 || w != n) {
++			return out, fmt.Errorf("invalid raw tile geometry")
++		}
++		out.chunks = append(out.chunks, TileDBGenericChunkInfo{pos, w, decoded, n, m})
++		pos += m + w
++		decoded += n
++	}
++	if pos != size || uint64(decoded) != logical {
++		return out, fmt.Errorf("generic tile length mismatch")
++	}
++	out.size = decoded
++	return out, nil
++}
++func (x *TileDBGenericView) decode(c TileDBGenericChunkInfo) ([]byte, error) {
++	if c.Meta+c.Wire > int64(int(^uint(0)>>1)) || c.Size > int64(int(^uint(0)>>1))-1 {
++		return nil, fmt.Errorf("tile extent exceeds address space")
++	}
++	b := make([]byte, int(c.Meta+c.Wire))
++	if e := tileDBReadExact(x.r, b, c.Offset); e != nil {
++		return nil, e
++	}
++	if x.filter == 0 {
++		return b, nil
++	}
++	if c.Meta < 8 {
++		return nil, fmt.Errorf("invalid compression metadata")
++	}
++	m := b[:c.Meta]
++	d := b[c.Meta:]
++	nm := binary.LittleEndian.Uint32(m)
++	nd := binary.LittleEndian.Uint32(m[4:8])
++	if nm != 0 || uint64(nd)*8+8 != uint64(len(m)) {
++		return nil, fmt.Errorf("unsupported compression part metadata")
++	}
++	out := make([]byte, 0, int(c.Size))
++	for i := uint32(0); i < nd; i++ {
++		off := 8 + 8*int(i)
++		n := int64(binary.LittleEndian.Uint32(m[off:]))
++		w := int64(binary.LittleEndian.Uint32(m[off+4:]))
++		if w > int64(len(d)) || n > c.Size-int64(len(out)) {
++			return nil, fmt.Errorf("invalid compressed part extent")
++		}
++		rd := bytes.NewReader(d[:w])
++		z, e := zlib.NewReader(rd)
++		if e != nil {
++			return nil, e
++		}
++		v, e := io.ReadAll(io.LimitReader(z, n+1))
++		ce := z.Close()
++		if e != nil || ce != nil || int64(len(v)) != n || rd.Len() != 0 {
++			return nil, fmt.Errorf("compressed tile part mismatch: %v", e)
++		}
++		out = append(out, v...)
++		d = d[w:]
++	}
++	if len(d) != 0 || int64(len(out)) != c.Size {
++		return nil, fmt.Errorf("tile chunk extent mismatch")
++	}
++	return out, nil
++}
++
++// ReadDecodedAt reads only intersecting independently compressed chunks.
++// maxWire and maxDecoded bound total selected chunk input and decoded work.
++func (x *TileDBGenericView) ReadDecodedAt(p []byte, off, maxWire, maxDecoded int64) (int, error) {
++	x.mu.RLock()
++	defer x.mu.RUnlock()
++	if x.closed {
++		return 0, fmt.Errorf("closed generic tile view")
++	}
++	if off < 0 || maxWire < 0 || maxDecoded < 0 {
++		return 0, fmt.Errorf("invalid read")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= x.size {
++		return 0, io.EOF
++	}
++	total := len(p)
++	if int64(total) > x.size-off {
++		p = p[:x.size-off]
++	}
++	done := 0
++	start := sort.Search(len(x.chunks), func(i int) bool { c := x.chunks[i]; return c.Logical+c.Size > off })
++	for _, c := range x.chunks[start:] {
++		if c.Logical >= off+int64(len(p)) {
++			break
++		}
++		if c.Size > maxDecoded || c.Meta+c.Wire > maxWire {
++			return done, fmt.Errorf("decode budget")
++		}
++		maxDecoded -= c.Size
++		maxWire -= c.Meta + c.Wire
++		body, e := x.decode(c)
++		if e != nil {
++			return done, e
++		}
++		lo := max(off, c.Logical)
++		hi := min(off+int64(len(p)), c.Logical+c.Size)
++		copy(p[lo-off:hi-off], body[lo-c.Logical:hi-c.Logical])
++		done += int(hi - lo)
++	}
++	if done < total {
++		return done, io.EOF
++	}
++	return done, nil
++}
++
++// FileTreeOpenTileDBGeneric pins the selected generation and indexes the
++// explicitly supported unencrypted generic-tile chunk layout. No tile data
++// is decompressed during indexing; unknown filter pipelines are refused.
++func (s *Store) FileTreeOpenTileDBGeneric(id string, generation uint64, p string, maxIndexBytes int64) (*TileDBGenericView, error) {
++	r, e := s.FileTreeOpenReader(id, generation)
++	if e != nil {
++		return nil, e
++	}
++	f, e := r.Open(p)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v, e := tileDBIndexGeneric(f, f.Info.Size, maxIndexBytes)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.reader = r
++	v.info.Tree = r.root.Tree
++	v.info.Generation = r.root.Gen
++	v.info.Root = r.root.Commitment()
++	v.info.Path = p
++	v.info.DecodedSize = v.size
++	v.info.Filter = v.filter
++	v.info.Chunks = len(v.chunks)
++	return v, nil
++}
++
++type TileDBGenericInfo struct {
++	Tree                  string
++	Generation            uint64
++	Root                  [32]byte
++	Path                  string
++	WireSize, DecodedSize int64
++	Filter                byte
++	Chunks                int
++}
++
++func (v *TileDBGenericView) Info() TileDBGenericInfo { return v.info }
++func (v *TileDBGenericView) ChunkCount() int         { return len(v.chunks) }
++func (v *TileDBGenericView) Chunk(i int) (TileDBGenericChunkInfo, error) {
++	if i < 0 || i >= len(v.chunks) {
++		return TileDBGenericChunkInfo{}, fmt.Errorf("chunk index out of range")
++	}
++	return v.chunks[i], nil
++}
++func (v *TileDBGenericView) Close() error {
++	v.mu.Lock()
++	defer v.mu.Unlock()
++	if v.closed {
++		return nil
++	}
++	v.closed = true
++	if v.reader != nil {
++		return v.reader.Close()
++	}
++	return nil
++}
++
+ // FileTreeInfo describes one file, directory or link.
+ type FileTreeInfo struct {
+ 	Path   string      `json:"path"` // as asked for, or below the walked directory

@@ -1,0 +1,1 @@
+Supplemental exact 2936-final native generic view test-only control for the documented empty filter pipeline. Three synthetic framed chunks (64KiB,64KiB,1B) use actual owner source bytes; not an actual TileDB producer output. Exact native FileTree whole and cross-chunk selected bytes, deep. Existing actual GZIP producer tests remain authoritative.
