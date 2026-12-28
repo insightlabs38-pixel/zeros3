@@ -5690,3 +5690,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 07:28 UTC: af4adf3e verified31 paths count602; genuine user/activity update07:27. 2745 exact test-only reference full native reordered-model retained graph/plan/apply queued, separate from scheduler patch2742. 2746 reconciles original DF126–130 against earlier evidence. New recovery queue0728. No cumulative.
 
 2026-12-28 07:29 UTC: 7a20245b verified9 paths count602. 2738 actual focused native normal/race/producer/exact replay all0 independently accepted #603 pending separate publication verification. 2747 original DF131–135 reconciliation. Active serial queue remains 2739/2741/2742/2743/2745. No cumulative.
+
+2026-12-28 07:33 UTC: 04b99ba1 verified22 paths count603. 2739 and2741 exact reference0, both held; native dirty-layer extent candidate2748 queued, distinct from previous175. Original DF136–140 reconciliation2749. Updated recovery queue0732. Owner research/next engine unchanged at exact DF235 checked07:30. No cumulative.

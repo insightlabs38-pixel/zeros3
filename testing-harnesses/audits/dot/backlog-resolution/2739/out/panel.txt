@@ -1,0 +1,63 @@
+=== RUN   TestBacklogStageNoWrite2739
+=== RUN   TestBacklogStageNoWrite2739/engine
+    regression_test.go:129: actual family=engine reverse=false rep=0 arm=0 elapsed=122.785177ms
+    regression_test.go:129: actual family=engine reverse=false rep=0 arm=1 elapsed=90.911187ms
+    regression_test.go:137: actual family=engine reverse=false identity=22fe7c01f6fa586ae6bbd2585eec447d9cb605ccfce8a4f3b5c205fbe3305c25 existing=true rows=1034
+    regression_test.go:129: actual family=engine reverse=false rep=1 arm=1 elapsed=115.270169ms
+    regression_test.go:129: actual family=engine reverse=false rep=1 arm=0 elapsed=108.046965ms
+    regression_test.go:137: actual family=engine reverse=false identity=22fe7c01f6fa586ae6bbd2585eec447d9cb605ccfce8a4f3b5c205fbe3305c25 existing=true rows=1034
+    regression_test.go:129: actual family=engine reverse=false rep=2 arm=0 elapsed=117.353495ms
+    regression_test.go:129: actual family=engine reverse=false rep=2 arm=1 elapsed=116.336579ms
+    regression_test.go:137: actual family=engine reverse=false identity=22fe7c01f6fa586ae6bbd2585eec447d9cb605ccfce8a4f3b5c205fbe3305c25 existing=true rows=1034
+    regression_test.go:129: actual family=engine reverse=true rep=0 arm=0 elapsed=88.832583ms
+    regression_test.go:129: actual family=engine reverse=true rep=0 arm=1 elapsed=81.089638ms
+    regression_test.go:137: actual family=engine reverse=true identity=16a713e52d90d78126bf78bc70d8cb5cff43a95c74c38b140d9f13ad04b5f19a existing=false rows=1034
+    regression_test.go:129: actual family=engine reverse=true rep=1 arm=1 elapsed=92.387148ms
+    regression_test.go:129: actual family=engine reverse=true rep=1 arm=0 elapsed=96.0701ms
+    regression_test.go:137: actual family=engine reverse=true identity=16a713e52d90d78126bf78bc70d8cb5cff43a95c74c38b140d9f13ad04b5f19a existing=false rows=1034
+    regression_test.go:129: actual family=engine reverse=true rep=2 arm=0 elapsed=101.581199ms
+    regression_test.go:129: actual family=engine reverse=true rep=2 arm=1 elapsed=96.535103ms
+    regression_test.go:137: actual family=engine reverse=true identity=16a713e52d90d78126bf78bc70d8cb5cff43a95c74c38b140d9f13ad04b5f19a existing=false rows=1034
+=== RUN   TestBacklogStageNoWrite2739/Go
+    regression_test.go:129: actual family=Go reverse=false rep=0 arm=0 elapsed=304.85211ms
+    regression_test.go:129: actual family=Go reverse=false rep=0 arm=1 elapsed=894.204159ms
+    regression_test.go:137: actual family=Go reverse=false identity=5dd8e1f721ef6ba782c14426e20d68ab471d79ad58116ef8727b2c5aa12100eb existing=true rows=1022
+    regression_test.go:129: actual family=Go reverse=false rep=1 arm=1 elapsed=286.166183ms
+    regression_test.go:129: actual family=Go reverse=false rep=1 arm=0 elapsed=330.97072ms
+    regression_test.go:137: actual family=Go reverse=false identity=5dd8e1f721ef6ba782c14426e20d68ab471d79ad58116ef8727b2c5aa12100eb existing=true rows=1022
+    regression_test.go:129: actual family=Go reverse=false rep=2 arm=0 elapsed=344.368954ms
+    regression_test.go:129: actual family=Go reverse=false rep=2 arm=1 elapsed=272.088143ms
+    regression_test.go:137: actual family=Go reverse=false identity=5dd8e1f721ef6ba782c14426e20d68ab471d79ad58116ef8727b2c5aa12100eb existing=true rows=1022
+    regression_test.go:129: actual family=Go reverse=true rep=0 arm=0 elapsed=286.228292ms
+    regression_test.go:129: actual family=Go reverse=true rep=0 arm=1 elapsed=837.676654ms
+    regression_test.go:137: actual family=Go reverse=true identity=503b97fb2c67b555a38356fda1c6db43e994235da0b89aa7ef5378f90c3faaa9 existing=false rows=1022
+    regression_test.go:129: actual family=Go reverse=true rep=1 arm=1 elapsed=322.748126ms
+    regression_test.go:129: actual family=Go reverse=true rep=1 arm=0 elapsed=280.565085ms
+    regression_test.go:137: actual family=Go reverse=true identity=503b97fb2c67b555a38356fda1c6db43e994235da0b89aa7ef5378f90c3faaa9 existing=false rows=1022
+    regression_test.go:129: actual family=Go reverse=true rep=2 arm=0 elapsed=289.204045ms
+    regression_test.go:129: actual family=Go reverse=true rep=2 arm=1 elapsed=299.594064ms
+    regression_test.go:137: actual family=Go reverse=true identity=503b97fb2c67b555a38356fda1c6db43e994235da0b89aa7ef5378f90c3faaa9 existing=false rows=1022
+=== RUN   TestBacklogStageNoWrite2739/Python
+    regression_test.go:129: actual family=Python reverse=false rep=0 arm=0 elapsed=423.131419ms
+    regression_test.go:129: actual family=Python reverse=false rep=0 arm=1 elapsed=309.642495ms
+    regression_test.go:137: actual family=Python reverse=false identity=98751e727a15d7aeea8a4eb2ba99b4ef0490fb6cf3da4e34ed352546f9951983 existing=true rows=1020
+    regression_test.go:129: actual family=Python reverse=false rep=1 arm=1 elapsed=345.17477ms
+    regression_test.go:129: actual family=Python reverse=false rep=1 arm=0 elapsed=810.304841ms
+    regression_test.go:137: actual family=Python reverse=false identity=98751e727a15d7aeea8a4eb2ba99b4ef0490fb6cf3da4e34ed352546f9951983 existing=true rows=1020
+    regression_test.go:129: actual family=Python reverse=false rep=2 arm=0 elapsed=365.775922ms
+    regression_test.go:129: actual family=Python reverse=false rep=2 arm=1 elapsed=341.555572ms
+    regression_test.go:137: actual family=Python reverse=false identity=98751e727a15d7aeea8a4eb2ba99b4ef0490fb6cf3da4e34ed352546f9951983 existing=true rows=1020
+    regression_test.go:129: actual family=Python reverse=true rep=0 arm=0 elapsed=336.663404ms
+    regression_test.go:129: actual family=Python reverse=true rep=0 arm=1 elapsed=348.042091ms
+    regression_test.go:137: actual family=Python reverse=true identity=4be5b610aa72eea1e7f17c38c3bd4b4509dbd3d105cd9e96eb8828c24ca35e99 existing=false rows=1022
+    regression_test.go:129: actual family=Python reverse=true rep=1 arm=1 elapsed=531.414891ms
+    regression_test.go:129: actual family=Python reverse=true rep=1 arm=0 elapsed=799.737417ms
+    regression_test.go:137: actual family=Python reverse=true identity=4be5b610aa72eea1e7f17c38c3bd4b4509dbd3d105cd9e96eb8828c24ca35e99 existing=false rows=1022
+    regression_test.go:129: actual family=Python reverse=true rep=2 arm=0 elapsed=385.882605ms
+    regression_test.go:129: actual family=Python reverse=true rep=2 arm=1 elapsed=344.490152ms
+    regression_test.go:137: actual family=Python reverse=true identity=4be5b610aa72eea1e7f17c38c3bd4b4509dbd3d105cd9e96eb8828c24ca35e99 existing=false rows=1022
+--- PASS: TestBacklogStageNoWrite2739 (17.21s)
+    --- PASS: TestBacklogStageNoWrite2739/engine (3.00s)
+    --- PASS: TestBacklogStageNoWrite2739/Go (6.92s)
+    --- PASS: TestBacklogStageNoWrite2739/Python (7.29s)
+PASS

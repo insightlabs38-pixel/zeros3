@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -206341,12 +206341,22 @@
+ // extents returns the layer's state of [b0, b1) as rows; data rows carry no digest.
+ func (l *volLayer) extents(b0, b1 uint64) []volRow {
+ 	var top []volRow
+-	for b := range l.blocks {
+-		if b >= b0 && b < b1 {
+-			top = append(top, volRow{start: b, n: 1, kind: volData})
+-		}
+-	}
+-	slices.SortFunc(top, func(a, b volRow) int { return cmp.Compare(a.start, b.start) })
++	// For a narrow interval, exact keyed lookups avoid enumerating the
++	// entire dirty layer; the resulting rows are already sorted.
++	if b1 >= b0 && b1-b0 <= uint64(len(l.blocks))/4 {
++		for b := b0; b < b1; b++ {
++			if _, ok := l.blocks[b]; ok {
++				top = append(top, volRow{start: b, n: 1, kind: volData})
++			}
++		}
++	} else {
++		for b := range l.blocks {
++			if b >= b0 && b < b1 {
++				top = append(top, volRow{start: b, n: 1, kind: volData})
++			}
++		}
++		slices.SortFunc(top, func(a, b volRow) int { return cmp.Compare(a.start, b.start) })
++	}
+ 	return volMerge(volClip(l.rows, b0, b1), top)
+ }
+ 
