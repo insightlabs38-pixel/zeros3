@@ -17,7 +17,7 @@ def parse(path):
             key=v['paced']
             for field in ('scheduled','completed','p99'):
                 row[key+field]=v[field]
-        elif line.startswith('periods='):
+        elif line.startswith(('periods=','matched=')):
             row.update(v)
         elif line.startswith('case='):
             assert row['spec']==v['case']
@@ -31,6 +31,9 @@ def parse(path):
     perms=set()
     values={1:[],2:[]}
     print('set block turn mode case rate cpuUSop p99 heapBop packBop reads diskR hitsBop concurrency busyPct waitMSop hashMSop throttlePct historyDone/Planned history99 tinyDone/Planned tiny99')
+    fixed=group in ('burst','steady','balanced')
+    if fixed:
+        print('fixed block turn mode fgFinish historyFinish tinyFinish fgStart95 fgDue50 fgDue95 fgDue99 wallMS diskW')
     for i in range(6):
         block=rows[4*i:4*i+4]
         assert [int(r['turn']) for r in block]==list(range(4))
@@ -43,6 +46,11 @@ def parse(path):
         assert len(set(r['spec'] for r in block[1:]))==1
         for r in block:
             n=int(r['case'].split('/')[-1])
+            if fixed:
+                assert r['matched']==('burst' if group=='burst' else 'steady')
+                assert all(n==int(r[key+f]) for key in ['long-hist4','tiny'] for f in ['scheduled','completed'])
+                assert float(r['wallMS'])*1000+10>=max(int(r[k+'Finish']) for k in ('fg','history','tiny'))
+                print('fixed',i,r['turn'],r['mode'],*[r[k] for k in 'fgFinish historyFinish tinyFinish fgStart95 fgDue50 fgDue95 fgDue99 wallMS diskW'.split()])
             def side(key):
                 if key+'completed' not in r:
                     assert group=='foreground'
@@ -55,6 +63,7 @@ def parse(path):
         for k in (1,2):
             names=['MBs','cpuUSop','p99','heapBop','packBop']
             if group!='foreground':names+=['long-hist4p99','tinyp99']
+            if fixed:names+=['fgFinish','historyFinish','tinyFinish','fgDue95','fgDue99','wallMS']
             values[k].append([float(modes[k][name])/max(1,float(modes[k-1][name])) for name in names])
     assert perms==set(itertools.permutations('012'))
     for k in (1,2):
