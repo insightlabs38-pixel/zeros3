@@ -1,0 +1,1 @@
+Direct source-unchanged DF235 native reference on actual 3020 producer. FileTree physical columns, native exact raw DEFLATE/Zstd/LZ4 replay, test-only RLE/bzip2/byte and bit transpose, 40 complete logical tile SHA; five DoubleDelta cases outer Zstd only, no inner decoder claim. Exact physical bytes and scope preserved; no new native format support. Queued with one native worker.

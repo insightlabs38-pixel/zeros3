@@ -1,0 +1,596 @@
+[
+  {
+    "field": "raw",
+    "wire_bytes": 8294,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          2068
+        ],
+        "wire_bytes": 2068,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          2068,
+          4136
+        ],
+        "wire_bytes": 2068,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          4136,
+          6204
+        ],
+        "wire_bytes": 2068,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          6204,
+          8272
+        ],
+        "wire_bytes": 2068,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          8272,
+          8294
+        ],
+        "wire_bytes": 22,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "field": "gzip",
+    "wire_bytes": 6747,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          1659
+        ],
+        "wire_bytes": 1659,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          1659,
+          3306
+        ],
+        "wire_bytes": 1647,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          3306,
+          4973
+        ],
+        "wire_bytes": 1667,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          4973,
+          6701
+        ],
+        "wire_bytes": 1728,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          6701,
+          6747
+        ],
+        "wire_bytes": 46,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "field": "zstd",
+    "wire_bytes": 6992,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          1732
+        ],
+        "wire_bytes": 1732,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          1732,
+          3437
+        ],
+        "wire_bytes": 1705,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          3437,
+          5164
+        ],
+        "wire_bytes": 1727,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          5164,
+          6945
+        ],
+        "wire_bytes": 1781,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          6945,
+          6992
+        ],
+        "wire_bytes": 47,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "field": "lz4",
+    "wire_bytes": 8175,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          2054
+        ],
+        "wire_bytes": 2054,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          2054,
+          4083
+        ],
+        "wire_bytes": 2029,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          4083,
+          6104
+        ],
+        "wire_bytes": 2021,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          6104,
+          8136
+        ],
+        "wire_bytes": 2032,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          8136,
+          8175
+        ],
+        "wire_bytes": 39,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "field": "rle",
+    "wire_bytes": 16056,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          4020
+        ],
+        "wire_bytes": 4020,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          4020,
+          8012
+        ],
+        "wire_bytes": 3992,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          8012,
+          12012
+        ],
+        "wire_bytes": 4000,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          12012,
+          16016
+        ],
+        "wire_bytes": 4004,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          16016,
+          16056
+        ],
+        "wire_bytes": 40,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "field": "bzip2",
+    "wire_bytes": 6761,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          1636
+        ],
+        "wire_bytes": 1636,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          1636,
+          3284
+        ],
+        "wire_bytes": 1648,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          3284,
+          4952
+        ],
+        "wire_bytes": 1668,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          4952,
+          6686
+        ],
+        "wire_bytes": 1734,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          6686,
+          6761
+        ],
+        "wire_bytes": 75,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact"
+      }
+    ]
+  },
+  {
+    "field": "byte_zstd",
+    "wire_bytes": 7200,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          1774
+        ],
+        "wire_bytes": 1774,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "36092215aeb5ddf18d69fe800dd6f40d4c4f3feea9904300b291846d2237da50"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          1774,
+          3533
+        ],
+        "wire_bytes": 1759,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "155d6e6c98bd47f8de21c0a4511939e87d7a3ecd936a9e68704ffa4b7d54c0f7"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          3533,
+          5302
+        ],
+        "wire_bytes": 1769,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "33ec285dc01386a87b06fe236310c7834538f0a4a7bfeb9e394bbab714558456"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          5302,
+          7128
+        ],
+        "wire_bytes": 1826,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "8b406b9060745c849301f1650f6a3c67672f4a78d4aa61e0131d070a5f3f8d85"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          7128,
+          7200
+        ],
+        "wire_bytes": 72,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact",
+        "prior_metadata": "0100000002000000",
+        "transformed_bytes": 2,
+        "transformed_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+      }
+    ]
+  },
+  {
+    "field": "bit_zstd",
+    "wire_bytes": 6969,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          1697
+        ],
+        "wire_bytes": 1697,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "136d9e60e93be907e3353eedea6c00681af5a5004f95d25104d1eccdda836516"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          1697,
+          3422
+        ],
+        "wire_bytes": 1725,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "fc83184286ef1d325615cd1c3ec705786b763808747657ac1af30928793728d1"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          3422,
+          5150
+        ],
+        "wire_bytes": 1728,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "b67fb92604f3cda2e0aa70b62241d72ebf2632de11eaf9287ca02ebeb8d47416"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          5150,
+          6893
+        ],
+        "wire_bytes": 1743,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "exact",
+        "prior_metadata": "0100000000080000",
+        "transformed_bytes": 2048,
+        "transformed_sha": "eb1d4415abfed6d189be6f2ee9ca05df37969263991a59e37effefe458184011"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          6893,
+          6969
+        ],
+        "wire_bytes": 76,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "exact",
+        "prior_metadata": "020000000000000002000000",
+        "transformed_bytes": 2,
+        "transformed_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9"
+      }
+    ]
+  },
+  {
+    "field": "delta_zstd",
+    "wire_bytes": 7881,
+    "tiles": [
+      {
+        "tile": 0,
+        "byte_range": [
+          0,
+          1884
+        ],
+        "wire_bytes": 1884,
+        "decoded_bytes": 2048,
+        "expected_sha": "cf53f26451237d3c92f46d92a7c025d5f9ded0fb99a3246f4cdab01301f428fc",
+        "status": "outer-zstd-only",
+        "prior_metadata": "0000000001000000000800000d070000",
+        "transformed_bytes": 1805,
+        "transformed_sha": "ef436281b7f3b48991a40e63839b50dc042497d2761e55d6d94c4c24397ef6a6"
+      },
+      {
+        "tile": 1,
+        "byte_range": [
+          1884,
+          3768
+        ],
+        "wire_bytes": 1884,
+        "decoded_bytes": 2048,
+        "expected_sha": "1f43ceedaa63a7ae06e056a37aa72b932e3e3c5c434ec638d6d7af3c6e543d13",
+        "status": "outer-zstd-only",
+        "prior_metadata": "0000000001000000000800000d070000",
+        "transformed_bytes": 1805,
+        "transformed_sha": "8297c0844c91cad7ee33f02c599b4b813189c9c59631eb56e97af7330b7974a1"
+      },
+      {
+        "tile": 2,
+        "byte_range": [
+          3768,
+          5780
+        ],
+        "wire_bytes": 2012,
+        "decoded_bytes": 2048,
+        "expected_sha": "d581dfb52e527642f55336efe33402beaf9a1e79d797c5186c51c9974a0f47a0",
+        "status": "outer-zstd-only",
+        "prior_metadata": "0000000001000000000800008d070000",
+        "transformed_bytes": 1933,
+        "transformed_sha": "c7c6bee73086867b06dae7beca8a2fbb471a605f10992204be93dce4564b0cdb"
+      },
+      {
+        "tile": 3,
+        "byte_range": [
+          5780,
+          7792
+        ],
+        "wire_bytes": 2012,
+        "decoded_bytes": 2048,
+        "expected_sha": "ff28c80c7cc90206116f1fba05f04f9cd5e8cc2ac71284a273174499913de2c6",
+        "status": "outer-zstd-only",
+        "prior_metadata": "0000000001000000000800008d070000",
+        "transformed_bytes": 1933,
+        "transformed_sha": "8be24f24e1fce40c88b343f4ae3611ee9aebc8e6f32d87771aa89550f2b2c5bb"
+      },
+      {
+        "tile": 4,
+        "byte_range": [
+          7792,
+          7881
+        ],
+        "wire_bytes": 89,
+        "decoded_bytes": 2,
+        "expected_sha": "306b7f7f76f0cb7fffcc505a88a5444000ae2214f89ec846556876122d6e9fa9",
+        "status": "outer-zstd-only",
+        "prior_metadata": "0000000001000000020000000b000000",
+        "transformed_bytes": 11,
+        "transformed_sha": "672fec29b47e6fd98dae67f16e56be843e4da4f00664e5aab621666f33172863"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+Actual weather-derived fixed int16 sparse producer comparison with nine independent attribute filter pipelines (raw, gzip/zstd/LZ4/RLE/bzip2, byte/bit shuffle and double delta with Zstd). Same exact logical input and independent producer read, four full+one partial tile. Independent physical wire/framing and inversion analysis next; no native filter-support claim.

@@ -1,0 +1,1 @@
+Exact actual TileDB filter comparative producer source3020; full original physical schema, fragment metadata, nine columns, coordinates and commit retained, per-file SHA verified after restore. Future filter graph/physical decode references can operate without producer package installation.
