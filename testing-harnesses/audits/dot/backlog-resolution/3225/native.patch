@@ -1,0 +1,408 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -344416,3 +344416,405 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++
++type ipcFrameNative struct {
++	start, stop, end int64
++	kind             byte
++	header           int
++	fb               batchArrowFB
++	wire             []byte
++	eos              bool
++}
++type ipcLimitsNative struct {
++	meta, bytes, rows, dict int64
++	messages, fields        int
++}
++type ipcPlanNative struct {
++	schemaEnd, bodyEnd, rows, meta int64
++	messages, dicts, deltas        int
++	schema                         []byte
++}
++
++func ipcFrameAtNative(r io.ReaderAt, size, at int64, left *int64) (ipcFrameNative, error) {
++	fail := func(e error) (ipcFrameNative, error) { return ipcFrameNative{}, e }
++	read := func(off int64, n int) ([]byte, error) {
++		if n < 0 || off < 0 || off > size || int64(n) > size-off || int64(n) > *left {
++			return nil, fmt.Errorf("IPC source metadata extent/budget")
++		}
++		*left -= int64(n)
++		b := make([]byte, n)
++		if e := repPQreadFull(r, b, off); e != nil {
++			return nil, e
++		}
++		return b, nil
++	}
++	prefix, e := read(at, 4)
++	if e != nil {
++		return fail(e)
++	}
++	n := binary.LittleEndian.Uint32(prefix)
++	p := at + 4
++	if n == 0xffffffff {
++		b, e := read(p, 4)
++		if e != nil {
++			return fail(e)
++		}
++		prefix = append(prefix, b...)
++		n = binary.LittleEndian.Uint32(b)
++		p += 4
++	}
++	if n == 0 {
++		return ipcFrameNative{start: at, stop: p, end: p, eos: true, wire: prefix}, nil
++	}
++	if n < 4 || uint64(n) > uint64(math.MaxInt) {
++		return fail(fmt.Errorf("IPC metadata length"))
++	}
++	b, e := read(p, int(n))
++	if e != nil {
++		return fail(e)
++	}
++	p += int64(n)
++	fb := batchArrowFB{b}
++	root, e := fb.ptr(0)
++	if e != nil {
++		return fail(e)
++	}
++	kind, e := fb.scalar8(root, 1)
++	if e != nil || kind < 1 || kind > 3 {
++		return fail(fmt.Errorf("IPC message type"))
++	}
++	h, ok, e := fb.sub(root, 2)
++	if e != nil || !ok {
++		return fail(fmt.Errorf("IPC header"))
++	}
++	if _, _, _, e = fb.table(h); e != nil {
++		return fail(e)
++	}
++	body, e := fb.scalar64(root, 3)
++	if e != nil || body < 0 || body > size-p || (p+body-at)%8 != 0 {
++		return fail(fmt.Errorf("IPC body/alignment"))
++	}
++	return ipcFrameNative{start: at, stop: p, end: p + body, kind: kind, header: h, fb: fb, wire: append(prefix, b...)}, nil
++}
++func ipcSchemaIDsNative(f ipcFrameNative, maxFields int) (map[int64]bool, error) {
++	if f.kind != 1 || f.end != f.stop {
++		return nil, fmt.Errorf("IPC schema envelope")
++	}
++	ids := map[int64]bool{}
++	seen := map[int]bool{}
++	type q struct{ table, id int }
++	stack := []q{{f.header, 1}}
++	for len(stack) > 0 {
++		z := stack[len(stack)-1]
++		stack = stack[:len(stack)-1]
++		v, n, e := f.fb.vector(z.table, z.id)
++		if e != nil {
++			return nil, e
++		}
++		if n > maxFields-len(seen) {
++			return nil, fmt.Errorf("IPC field budget")
++		}
++		for i := 0; i < n; i++ {
++			f0, e := f.fb.ptr(v + 4*i)
++			if e != nil {
++				return nil, e
++			}
++			if seen[f0] {
++				continue
++			}
++			seen[f0] = true
++			d, ok, e := f.fb.sub(f0, 4)
++			if e != nil {
++				return nil, e
++			}
++			if ok {
++				id, e := f.fb.scalar64(d, 0)
++				if e != nil {
++					return nil, e
++				}
++				ids[id] = true
++			}
++			stack = append(stack, q{f0, 5})
++		}
++	}
++	return ids, nil
++}
++
++// RecordBatch nodes and buffer descriptor vectors contain fixed-width
++// structs, unlike the schema field offset vector.
++func ipcStructsNative(f batchArrowFB, table, field, width int) (int, int, error) {
++	at, ok, e := f.sub(table, field)
++	if e != nil || !ok {
++		return 0, 0, e
++	}
++	if at < 0 || at > len(f.b)-4 {
++		return 0, 0, fmt.Errorf("IPC struct vector")
++	}
++	n := uint64(binary.LittleEndian.Uint32(f.b[at:]))
++	at += 4
++	if n > uint64((len(f.b)-at)/width) {
++		return 0, 0, fmt.Errorf("IPC struct vector extent")
++	}
++	return at, int(n), nil
++}
++func ipcRecordNative(f ipcFrameNative, h int) (int64, error) {
++	rows, e := f.fb.scalar64(h, 0)
++	if e != nil || rows < 0 {
++		return 0, fmt.Errorf("IPC record rows")
++	}
++	at, n, e := ipcStructsNative(f.fb, h, 1, 16)
++	if e != nil {
++		return 0, e
++	}
++	for i := 0; i < n; i++ {
++		a := f.fb.b[at+i*16:]
++		z := int64(binary.LittleEndian.Uint64(a))
++		nulls := int64(binary.LittleEndian.Uint64(a[8:]))
++		if z < 0 || nulls < 0 || nulls > z {
++			return 0, fmt.Errorf("IPC node counts")
++		}
++	}
++	at, n, e = ipcStructsNative(f.fb, h, 2, 16)
++	if e != nil {
++		return 0, e
++	}
++	body := f.end - f.stop
++	for i := 0; i < n; i++ {
++		a := f.fb.b[at+i*16:]
++		off := int64(binary.LittleEndian.Uint64(a))
++		size := int64(binary.LittleEndian.Uint64(a[8:]))
++		if off < 0 || off > body || size < 0 || size > body-off {
++			return 0, fmt.Errorf("IPC buffer extent")
++		}
++	}
++	return rows, nil
++}
++func ipcPlanSourceNative(r io.ReaderAt, size int64, l ipcLimitsNative) (ipcPlanNative, error) {
++	var out ipcPlanNative
++	fail := func(e error) (ipcPlanNative, error) { return ipcPlanNative{}, e }
++	if size <= 0 || size > l.bytes || l.meta <= 0 || l.messages <= 0 || l.fields <= 0 || l.rows < 0 || l.dict < 0 {
++		return fail(fmt.Errorf("IPC source budget"))
++	}
++	left := l.meta
++	f, e := ipcFrameAtNative(r, size, 0, &left)
++	if e != nil {
++		return fail(e)
++	}
++	ids, e := ipcSchemaIDsNative(f, l.fields)
++	if e != nil {
++		return fail(e)
++	}
++	out.schemaEnd = f.end
++	out.schema = f.wire
++	out.messages = 1
++	at := f.end
++	state := map[int64]int64{}
++	for at < size {
++		g, e := ipcFrameAtNative(r, size, at, &left)
++		if e != nil {
++			return fail(e)
++		}
++		if g.eos {
++			if g.end != size {
++				return fail(fmt.Errorf("IPC trailing bytes"))
++			}
++			out.bodyEnd = at
++			at = g.end
++			break
++		}
++		if out.messages >= l.messages {
++			return fail(fmt.Errorf("IPC message budget"))
++		}
++		out.messages++
++		switch g.kind {
++		case 2:
++			id, e := g.fb.scalar64(g.header, 0)
++			if e != nil || !ids[id] {
++				return fail(fmt.Errorf("IPC unknown dictionary ID"))
++			}
++			d, e := g.fb.scalar8(g.header, 2)
++			if e != nil || d > 1 {
++				return fail(fmt.Errorf("IPC dictionary delta"))
++			}
++			h, ok, e := g.fb.sub(g.header, 1)
++			if e != nil || !ok {
++				return fail(fmt.Errorf("IPC dictionary body"))
++			}
++			n, e := ipcRecordNative(g, h)
++			if e != nil {
++				return fail(e)
++			}
++			if d == 1 {
++				old, ok := state[id]
++				if !ok || n > l.dict-old {
++					return fail(fmt.Errorf("IPC delta without source base/budget"))
++				}
++				n += old
++				out.deltas++
++			}
++			if n > l.dict {
++				return fail(fmt.Errorf("IPC dictionary count budget"))
++			}
++			state[id] = n
++			out.dicts++
++		case 3:
++			if len(state) != len(ids) {
++				return fail(fmt.Errorf("IPC source dictionary state"))
++			}
++			n, e := ipcRecordNative(g, g.header)
++			if e != nil || n > l.rows-out.rows {
++				return fail(fmt.Errorf("IPC record rows/budget"))
++			}
++			out.rows += n
++		default:
++			return fail(fmt.Errorf("IPC schema change/unsupported message"))
++		}
++		at = g.end
++		out.bodyEnd = at
++	}
++	if out.bodyEnd == 0 {
++		out.bodyEnd = out.schemaEnd
++	}
++	if at != size {
++		return fail(fmt.Errorf("IPC incomplete source"))
++	}
++	out.meta = l.meta - left
++	return out, nil
++}
++
++// ArrowIPCStreamSource is an immutable tree-file source. Generation zero
++// resolves the current generation; an optional commitment must match it.
++type ArrowIPCStreamSource struct {
++	Tree, Path string
++	Generation uint64
++	Commitment string
++}
++type ArrowIPCStreamComposeLimits struct {
++	MaxSourceBytes, MaxResultBytes, MaxMetadataBytes, MaxRows, MaxDictionaryValues int64
++	MaxSources, MaxMessages, MaxSchemaFields                                       int
++}
++type ArrowIPCStreamSourceReceipt struct {
++	Tree, Path                                  string
++	Generation                                  uint64
++	Commitment                                  [32]byte
++	Bytes, MetadataBytes, DeclaredRows          int64
++	Messages, DictionaryMessages, DeltaMessages int
++	ExplicitEOS                                 bool
++}
++type ArrowIPCStreamComposeReceipt struct {
++	Destination                                 ComposeResult
++	Sources                                     []ArrowIPCStreamSourceReceipt
++	SchemaSHA                                   [32]byte
++	Bytes, MetadataBytes, DeclaredRows          int64
++	Messages, DictionaryMessages, DeltaMessages int
++}
++type ipcStreamContextReader struct {
++	ctx context.Context
++	r   io.ReaderAt
++}
++
++func (r ipcStreamContextReader) ReadAt(p []byte, off int64) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return r.r.ReadAt(p, off)
++}
++
++// FileTreeComposeArrowIPCStreams atomically concatenates structurally
++// checked independent IPC streams with exactly identical schema wire.
++// Record and dictionary bodies remain opaque unchanged source ranges;
++// dictionary initialization must be complete within each source, so a
++// delta never inherits prior stream state. Declared row counts are not
++// semantic row validation. The standard canonical EOS is emitted once.
++// It does not accept the IPC file format or schema evolution.
++func (s *Store) FileTreeComposeArrowIPCStreams(ctx context.Context, to ComposeInto, inputs []ArrowIPCStreamSource, l ArrowIPCStreamComposeLimits) (ArrowIPCStreamComposeReceipt, error) {
++	var out ArrowIPCStreamComposeReceipt
++	fail := func(e error) (ArrowIPCStreamComposeReceipt, error) { return ArrowIPCStreamComposeReceipt{}, e }
++	if to.Tree == "" || to.Path == "" || to.Volume != "" || to.Offset != 0 || len(inputs) == 0 || len(inputs) > l.MaxSources || l.MaxSourceBytes <= 0 || l.MaxResultBytes <= 0 || l.MaxMetadataBytes <= 0 || l.MaxRows < 0 || l.MaxDictionaryValues < 0 || l.MaxMessages <= 0 || l.MaxSchemaFields <= 0 {
++		return fail(fmt.Errorf("invalid IPC stream composition/budget"))
++	}
++	held := make([]*FileTreeReader, 0, len(inputs))
++	defer func() {
++		for _, r := range held {
++			r.Close()
++		}
++	}()
++	sources := make([]ComposeSource, 0, len(inputs))
++	ranges := make([]ComposeRange, 0, len(inputs)+2)
++	var schema []byte
++	var sourceBytes int64
++	for i, src := range inputs {
++		if e := ctx.Err(); e != nil {
++			return fail(e)
++		}
++		if src.Tree == "" || src.Path == "" {
++			return fail(fmt.Errorf("IPC source tree/path"))
++		}
++		r, e := s.FileTreeOpenReader(src.Tree, src.Generation)
++		if e != nil {
++			return fail(e)
++		}
++		held = append(held, r)
++		root := r.root.Commitment()
++		encoded := fmt.Sprintf("%x", root)
++		if src.Commitment != "" && src.Commitment != encoded {
++			return fail(fmt.Errorf("IPC source commitment mismatch"))
++		}
++		f, e := r.Open(src.Path)
++		if e != nil {
++			return fail(e)
++		}
++		// Shared budgets apply to all source metadata and rows. The reader
++		// itself is pinned until the destination commit completes.
++		lim := ipcLimitsNative{meta: l.MaxMetadataBytes - out.MetadataBytes, bytes: l.MaxSourceBytes - sourceBytes, rows: l.MaxRows - out.DeclaredRows, dict: l.MaxDictionaryValues, messages: l.MaxMessages - out.Messages, fields: l.MaxSchemaFields}
++		p, e := ipcPlanSourceNative(ipcStreamContextReader{ctx, f}, f.Info.Size, lim)
++		if e != nil {
++			return fail(e)
++		}
++		if i == 0 {
++			schema = bytes.Clone(p.schema)
++			n := p.schemaEnd
++			if n > l.MaxResultBytes-out.Bytes {
++				return fail(fmt.Errorf("IPC result budget"))
++			}
++			j := i
++			ranges = append(ranges, ComposeRange{Source: &j, Length: &n})
++			out.Bytes += n
++			out.SchemaSHA = sha256.Sum256(schema)
++		} else if !bytes.Equal(schema, p.schema) {
++			return fail(fmt.Errorf("IPC schema wire mismatch"))
++		}
++		sources = append(sources, ComposeSource{Tree: r.root.Tree, Generation: r.root.Gen, Commitment: encoded, Path: src.Path})
++		n := p.bodyEnd - p.schemaEnd
++		if n < 0 || n > l.MaxResultBytes-out.Bytes {
++			return fail(fmt.Errorf("IPC result budget"))
++		}
++		if n > 0 {
++			j := i
++			ranges = append(ranges, ComposeRange{Source: &j, Offset: p.schemaEnd, Length: &n})
++		}
++		sourceBytes += f.Info.Size
++		out.Bytes += n
++		out.MetadataBytes += p.meta
++		out.DeclaredRows += p.rows
++		out.Messages += p.messages
++		out.DictionaryMessages += p.dicts
++		out.DeltaMessages += p.deltas
++		out.Sources = append(out.Sources, ArrowIPCStreamSourceReceipt{Tree: r.root.Tree, Path: src.Path, Generation: r.root.Gen, Commitment: root, Bytes: f.Info.Size, MetadataBytes: p.meta, DeclaredRows: p.rows, Messages: p.messages, DictionaryMessages: p.dicts, DeltaMessages: p.deltas, ExplicitEOS: p.bodyEnd < f.Info.Size})
++	}
++	if l.MaxResultBytes-out.Bytes < 8 {
++		return fail(fmt.Errorf("IPC EOS/result budget"))
++	}
++	out.Bytes += 8
++	ranges = append(ranges, ComposeRange{Data: []byte{255, 255, 255, 255, 0, 0, 0, 0}})
++	if e := ctx.Err(); e != nil {
++		return fail(e)
++	}
++	res, e := s.Compose(ctx, ComposeRequest{Version: 3, Sources: sources, Ranges: ranges, Size: &out.Bytes, Into: &to})
++	if e != nil {
++		return fail(e)
++	}
++	out.Destination = res
++	return out, nil
++}

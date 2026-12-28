@@ -1,0 +1,1 @@
+Corrected exact same source-unchanged Arrow IPC composition reference3220 after actual schema geometry matched native parser but JSON source struct failed to map schema_end (zero). Add explicit JSON tag only. Preserve both initial compilation and actual oracle-binding failures; no parser, actual source, composition, expected result or safety contract change.

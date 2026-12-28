@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeArrowIPCCompose3224
+    regression_test.go:165: actual IPC compose set=0 eof_variant=0 rows=1800 bytes=61328 metadata=9768 dictionaries=24 deltas=12 native reused=60952 copied=368
+    regression_test.go:165: actual IPC compose set=1 eof_variant=0 rows=135040 bytes=2856568 metadata=107696 dictionaries=100 deltas=84 native reused=2849072 copied=7488
+    regression_test.go:165: actual IPC compose set=1 eof_variant=1 rows=135040 bytes=2856568 metadata=107688 dictionaries=100 deltas=84 native reused=2856192 copied=368
+--- PASS: TestBacklogNativeArrowIPCCompose3224 (0.08s)
+PASS

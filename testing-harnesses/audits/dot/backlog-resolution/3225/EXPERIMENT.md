@@ -1,0 +1,1 @@
+Same corrected exact #578-only native Arrow IPC public candidate3221 with dependency switched to corrected actual source reference3224. No production logic change, native test source identity/atomic invalid-input controls retained. Previous conditional candidate skipped, not failed native qualification.

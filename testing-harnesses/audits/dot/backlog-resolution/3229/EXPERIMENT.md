@@ -1,0 +1,1 @@
+Operational local disk conservation only: exact terminal generated replay duplicates from recent actual fixture studies3210/3211/3188/3193/3201, both path identities retained via hardlinks after same size/mode and SHA256 checks, no user input/remote/active source deletion. Both paths exact verified. No accepted patch.
