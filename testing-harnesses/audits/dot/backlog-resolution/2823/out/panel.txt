@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeDatasetView2812
+    regression_test.go:114: actual aligned multi-file native view references=20077 source bodies=4 additional reachable=186966 allocated=188416 create=154.277809ms
+    regression_test.go:201: actual native durable virtual view panel=random1024 exact=1024 logical=313933 wall=19.631606ms allocation=2617736
+    regression_test.go:201: actual native durable virtual view panel=full exact=20077 logical=6147521 wall=33.971761ms allocation=21729888
+--- PASS: TestBacklogNativeDatasetView2812 (2.01s)
+=== RUN   TestBacklogDatasetViewBoundaries2812
+--- PASS: TestBacklogDatasetViewBoundaries2812 (0.06s)
+=== RUN   TestBacklogDatasetViewCLI2814
+    regression_test.go:392: actual separate stopped-store CLI creates, reopens, lists, streams70000 exact bytes and empty range, verifies and refuses unknown key
+--- PASS: TestBacklogDatasetViewCLI2814 (0.26s)
+=== RUN   TestBacklogDatasetViewCatalogEncoding2818
+    regression_test.go:501: automatic catalog representation original=11 encoding="" stored=11 exact original digest
+    regression_test.go:501: automatic catalog representation original=131080 encoding="gzip" stored=204 exact original digest
+    regression_test.go:501: automatic catalog representation original=9437192 encoding="gzip" stored=9388 exact original digest
+--- PASS: TestBacklogDatasetViewCatalogEncoding2818 (0.23s)
+=== RUN   TestBacklogSparseDatasetView2823
+    regression_test.go:661: actual native projected view selected=199 including metadata, original source lineage and exact ranges, extra allocated=106496 post-retirement reachable=99380 actual allocated=143360
+--- PASS: TestBacklogSparseDatasetView2823 (0.19s)
+=== RUN   TestBacklogHugeProjectedDatasetView2823
+    regression_test.go:736: native1TiB sparse typed source, two4096B selected extents only, source commitment pinned, completed without whole logical hash in 7.235021ms
+--- PASS: TestBacklogHugeProjectedDatasetView2823 (0.03s)
+PASS

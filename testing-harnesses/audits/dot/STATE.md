@@ -5830,3 +5830,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 10:33 UTC: d756c2a7 verified17 paths count615. 2821 new native exact protected-generation restore all0 final13d3ce7a accepted #616 pending separate verification. 2822 corrected tier marker reference active; 2823 explicit projected-source native successor queued (same slot615). No cumulative.
 
 2026-12-28 10:38 UTC: fc4d7e1d verified23 paths accepted616. 2822 actual corrected tier/segment/owner inventory reference0. 2823 native projected same-slot #615 normal/producer0, actual199 keys after GC and1TiB sparse typed 8KiB selected, race active. 2824 domain-only exact protected recovery plan same-slot #616 candidate queued. Reclaimed474.24MB old compiler archive10:36. No cumulative.
+
+2026-12-28 10:40 UTC: 71da27f4 verified14 paths accepted616. 2823 native projected same-slot #615 all0 final73a9f316 pending separate verification, 1TiB exact sparse selected and actual GC/reopen/CLI. 2824 exact protected domain-only plan successor #616 build active. No cumulative.
