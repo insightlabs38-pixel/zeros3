@@ -5568,3 +5568,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 03:35 UTC: 98dc4a4b verified23 paths #583, count583. Ref2620/21/22 all0; native2623 active build,2624 queued,2625 larger physical actual literal-isolation holdout queued. First2619 compile1 preserved. Removed only reproducible old Go cache archives474,679,798B. No cumulative.
 
 2026-12-28 03:39 UTC: a768a597 verified48 paths refs2620/21/22, first2619 compile failure and candidate sources2623/24/25; count583. Native2623 all0 final2785fdff #584 pending publication. 2624 active,2625/26 references queued. No cumulative.
+
+2026-12-28 03:41 UTC: 99ae7858 verified23 paths #584, count584. Native2624 normal0/producer0 actual mixed list prior visitor10.988→7.645MB and malloc122212→58391, structural controls exact, race build active. 2625/26/27 queued. Original DF235 pool/replica declarations and media layout evidence were cross-checked against existing accepted/held work (do not reopen). No cumulative.
