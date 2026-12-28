@@ -1,0 +1,181 @@
+
+// CRAMBlockView is a pinned immutable FileTree CRAM v3 framing directory.
+// It verifies the complete original byte view and all container/block CRCs,
+// without interpreting alignment records or external reference sequences.
+type CRAMBlockView struct {
+	mu sync.Mutex
+	tree *FileTreeReader
+	src *FileTreeFileReader
+	info CRAMViewInfo
+	containers []CRAMContainerInfo
+	blocks []CRAMBlockInfo
+	closed bool
+}
+type CRAMViewInfo struct {
+	Tree string
+	Generation uint64
+	RootSHA256 [32]byte
+	Path string
+	Inode uint64
+	Size int64
+	SHA256 [32]byte
+	Minor byte
+	ContainerCount, BlockCount int
+	TerminalEOF bool
+}
+type CRAMContainerInfo struct{
+	Offset,HeaderBytes,BodyBytes int64
+	ReferenceID,Start int32
+	Span,Records uint32
+	RecordCounter,Bases uint64
+	FirstBlock,BlockCount int
+	Landmarks []int64
+}
+type CRAMBlockInfo struct{
+	Container int
+	Method,ContentType byte
+	ContentID int32
+	HeaderOffset,Offset,CompressedSize,DecodedSize int64
+	SHA256 [32]byte
+}
+type cramViewScan struct{
+	r *bufio.Reader
+	pos,size int64
+	hash hash.Hash
+	crc hash.Hash32
+}
+func (r *cramViewScan) read(p []byte)error{
+	if int64(len(p))>r.size-r.pos{return io.ErrUnexpectedEOF}
+	n,e:=io.ReadFull(r.r,p);r.pos+=int64(n);r.hash.Write(p[:n])
+	if r.crc!=nil{r.crc.Write(p[:n])};return e
+}
+func (r *cramViewScan) u8()(byte,error){var p [1]byte;e:=r.read(p[:]);return p[0],e}
+func (r *cramViewScan) u32()(uint32,error){var p [4]byte;e:=r.read(p[:]);return binary.LittleEndian.Uint32(p[:]),e}
+func (r *cramViewScan) itf()(uint32,error){
+	x,e:=r.u8();if e!=nil{return 0,e}
+	var n int;v:=uint32(x)
+	switch {case x<128:return v,nil;case x<192:n=1;v&=63;case x<224:n=2;v&=31;case x<240:n=3;v&=15;default:
+		var p [4]byte;if e=r.read(p[:]);e!=nil{return 0,e}
+		return uint32(x&15)<<28|uint32(p[0])<<20|uint32(p[1])<<12|uint32(p[2])<<4|uint32(p[3]&15),nil}
+	for i:=0;i<n;i++{b,e:=r.u8();if e!=nil{return 0,e};v=v<<8|uint32(b)}
+	return v,nil
+}
+func (r *cramViewScan) ltf()(uint64,error){
+	x,e:=r.u8();if e!=nil{return 0,e};n:=0
+	for n<8&&x&(128>>n)!=0{n++}
+	var v uint64
+	if n<8{v=uint64(x&byte((1<<(7-n))-1))}
+	for i:=0;i<n;i++{b,e:=r.u8();if e!=nil{return 0,e};v=v<<8|uint64(b)}
+	return v,nil
+}
+func (r *cramViewScan) checkedCRC()error{
+	want:=r.crc.Sum32();r.crc=nil;got,e:=r.u32();if e!=nil{return e};if got!=want{return fmt.Errorf("CRAM: framing CRC mismatch")};return nil
+}
+func (r *cramViewScan) discard(ctx context.Context,n int64,h hash.Hash,buf []byte)error{
+	for n>0{if e:=ctx.Err();e!=nil{return e};p:=buf[:min(n,int64(len(buf)))];if e:=r.read(p);e!=nil{return e};if h!=nil{h.Write(p)};n-=int64(len(p))};return nil
+}
+// FileTreeOpenCRAM verifies framing and pins the selected generation (0 is
+// head). allowPrefix is for explicit recovery inspection: a complete framing
+// prefix missing the required EOF marker is never reported as complete.
+// maxIndexBytes=0 leaves charging to caller, otherwise bounds directory
+// logical charges (128/block or container, 8/landmark; not total heap).
+func (s *Store) FileTreeOpenCRAM(ctx context.Context,id string,gen uint64,path string,allowPrefix bool,maxIndexBytes int64)(*CRAMBlockView,error){
+	if maxIndexBytes<0{return nil,fmt.Errorf("CRAM: negative index charge budget")}
+	r,e:=s.FileTreeOpenReader(id,gen);if e!=nil{return nil,e}
+	f,e:=r.Open(path);if e!=nil{r.Close();return nil,e}
+	root:=r.Root();v:=&CRAMBlockView{tree:r,src:f,info:CRAMViewInfo{Tree:root.Tree,Generation:root.Gen,RootSHA256:root.commit,Path:f.Info.Path,Inode:f.Info.Ino,Size:f.Info.Size}}
+	if e=v.build(ctx,allowPrefix,maxIndexBytes);e!=nil{r.Close();return nil,e}
+	return v,nil
+}
+func (v *CRAMBlockView) build(ctx context.Context,allowPrefix bool,budget int64)error{
+	src:=v.src;scan:=&cramViewScan{r:bufio.NewReaderSize(io.NewSectionReader(src,0,src.Info.Size),64<<10),size:src.Info.Size,hash:sha256.New()}
+	var h [26]byte;if e:=scan.read(h[:]);e!=nil{return e}
+	if string(h[:4])!="CRAM"||h[4]!=3||h[5]>1{return fmt.Errorf("CRAM: not supported v3.0/v3.1 framing")}
+	v.info.Minor=h[5];scratch:=make([]byte,64<<10);var charged int64
+	charge:=func(n int64)error{if n<0||charged>math.MaxInt64-n||budget>0&&n>budget-charged{return fmt.Errorf("CRAM: directory charge budget")};charged+=n;return nil}
+	endMarker:=false
+	for scan.pos<scan.size {
+		if e:=ctx.Err();e!=nil{return e};if e:=charge(128);e!=nil{return e}
+		start:=scan.pos;scan.crc=crc32.NewIEEE()
+		length,e:=scan.u32();if e!=nil{return e};if length>math.MaxInt32{return fmt.Errorf("CRAM: container length")}
+		ref,e:=scan.itf();if e!=nil{return e};pos,e:=scan.itf();if e!=nil{return e};span,e:=scan.itf();if e!=nil{return e};records,e:=scan.itf();if e!=nil{return e}
+		rc,e:=scan.ltf();if e!=nil{return e};bases,e:=scan.ltf();if e!=nil{return e}
+		nb,e:=scan.itf();if e!=nil{return e};nl,e:=scan.itf();if e!=nil{return e}
+		if nb==0||nb>length||nl>nb||records>math.MaxInt32||rc>math.MaxInt64||bases>math.MaxInt64{return fmt.Errorf("CRAM: container field geometry")}
+		if e=charge(int64(nl)*8);e!=nil{return e}
+		c:=CRAMContainerInfo{Offset:start,BodyBytes:int64(length),ReferenceID:int32(ref),Start:int32(pos),Span:span,Records:records,RecordCounter:rc,Bases:bases,FirstBlock:len(v.blocks)}
+		for i:=uint32(0);i<nl;i++{x,e:=scan.itf();if e!=nil{return e};if x>=length{return fmt.Errorf("CRAM: landmark extent")};c.Landmarks=append(c.Landmarks,int64(x))}
+		if e=scan.checkedCRC();e!=nil{return e};body:=scan.pos;c.HeaderBytes=body-start
+		if int64(length)>scan.size-body{return io.ErrUnexpectedEOF};end:=body+int64(length)
+		for i:=uint32(0);i<nb;i++{
+			if e=ctx.Err();e!=nil{return e};if e=charge(128);e!=nil{return e}
+			blockStart:=scan.pos;scan.crc=crc32.NewIEEE()
+			method,e:=scan.u8();if e!=nil{return e};typ,e:=scan.u8();if e!=nil{return e};cid,e:=scan.itf();if e!=nil{return e};n,e:=scan.itf();if e!=nil{return e};d,e:=scan.itf();if e!=nil{return e}
+			if method>4&&v.info.Minor==0||method>8||typ==3||typ>5||n>math.MaxInt32||d>math.MaxInt32||method==0&&n!=d||d==0&&n!=0||scan.pos>end-4||int64(n)>end-4-scan.pos{return fmt.Errorf("CRAM: block field geometry")}
+			b:=CRAMBlockInfo{Container:len(v.containers),Method:method,ContentType:typ,ContentID:int32(cid),HeaderOffset:blockStart,Offset:scan.pos,CompressedSize:int64(n),DecodedSize:int64(d)}
+			ph:=sha256.New();if e=scan.discard(ctx,int64(n),ph,scratch);e!=nil{return e};copy(b.SHA256[:],ph.Sum(nil));if e=scan.checkedCRC();e!=nil{return e}
+			v.blocks=append(v.blocks,b)
+		}
+		c.BlockCount=len(v.blocks)-c.FirstBlock
+		for _,x:=range c.Landmarks{
+            blocks:=v.blocks[c.FirstBlock:]
+            i:=sort.Search(len(blocks),func(i int)bool{return blocks[i].HeaderOffset>=body+x})
+            if i==len(blocks)||blocks[i].HeaderOffset!=body+x{return fmt.Errorf("CRAM: landmark not at block boundary")}
+        }
+		if scan.pos>end||scan.pos<end&&len(v.containers)!=0{return fmt.Errorf("CRAM: container extent")}
+		if e=scan.discard(ctx,end-scan.pos,nil,scratch);e!=nil{return e}
+		endMarker=false
+		if end-start==38&&c.ReferenceID==-1&&c.Start==4542278&&c.Records==0{
+			// Canonical v3 EOF container as specified in CRAMv3 section 9.
+			want:=[]byte{15,0,0,0,255,255,255,255,15,224,69,79,70,0,0,0,0,1,0,5,189,217,79,0,1,0,6,6,1,0,1,0,1,0,238,99,1,75}
+			var got [38]byte;if e=cramReadExact(src,got[:],start);e!=nil{return e};endMarker=bytes.Equal(got[:],want)
+		}
+		v.containers=append(v.containers,c)
+	}
+	if len(v.containers)==0||(!endMarker&&!allowPrefix){return fmt.Errorf("CRAM: required terminal marker missing")}
+	copy(v.info.SHA256[:],scan.hash.Sum(nil));v.info.ContainerCount=len(v.containers);v.info.BlockCount=len(v.blocks);v.info.TerminalEOF=endMarker;return nil
+}
+func (v *CRAMBlockView) Info()CRAMViewInfo{return v.info}
+func (v *CRAMBlockView) Container(i int)(CRAMContainerInfo,error){
+	v.mu.Lock();defer v.mu.Unlock();if v.closed{return CRAMContainerInfo{},fs.ErrClosed}
+	if i<0||i>=len(v.containers){return CRAMContainerInfo{},fmt.Errorf("CRAM: container index")}
+	c:=v.containers[i];c.Landmarks=slices.Clone(c.Landmarks);return c,nil
+}
+func (v *CRAMBlockView) Block(i int)(CRAMBlockInfo,error){
+	v.mu.Lock();defer v.mu.Unlock();if v.closed{return CRAMBlockInfo{},fs.ErrClosed}
+	if i<0||i>=len(v.blocks){return CRAMBlockInfo{},fmt.Errorf("CRAM: block index")};return v.blocks[i],nil
+}
+func (v *CRAMBlockView) Close()error{
+	v.mu.Lock();defer v.mu.Unlock();if v.closed{return nil};v.closed=true;v.containers=nil;v.blocks=nil;return v.tree.Close()
+}
+// ReadRawAt reads a range of the original compressed payload; like other
+// native FileTree reads the physical chunks touched are verified, not the full
+// block again. Open already validated the complete pinned source.
+func (v *CRAMBlockView) ReadRawAt(i int,p []byte,off int64)(int,error){
+	v.mu.Lock();defer v.mu.Unlock();if v.closed{return 0,fs.ErrClosed};if i<0||i>=len(v.blocks)||off<0{return 0,fmt.Errorf("CRAM: block/range")}
+	b:=v.blocks[i];if len(p)==0{return 0,nil};if off>=b.CompressedSize{return 0,io.EOF}
+	n:=int(min(int64(len(p)),b.CompressedSize-off));got,e:=v.src.ReadAt(p[:n],b.Offset+off)
+	if got!=n{if e==nil{e=io.ErrUnexpectedEOF};return got,e};if e!=nil&&e!=io.EOF{return got,e};if n<len(p){return n,io.EOF};return n,nil
+}
+// DecodeBlock reads the selected payload, verifies its exact compressed SHA,
+// and decodes supported primitive methods (raw, gzip, bzip2, rANS4x8).
+// maxBytes is caller-specified allocation budget for each input/output extent,
+// not a format ceiling. Other methods remain available as exact opaque bytes.
+func (v *CRAMBlockView) DecodeBlock(i int,maxBytes int64)([]byte,error){
+	v.mu.Lock();defer v.mu.Unlock()
+	if v.closed{return nil,fs.ErrClosed};if i<0||i>=len(v.blocks){return nil,fmt.Errorf("CRAM: block index")}
+	b:=v.blocks[i]
+	if maxBytes<0||b.CompressedSize>maxBytes||b.DecodedSize>maxBytes||b.CompressedSize>int64(int(^uint(0)>>1))||b.DecodedSize>int64(int(^uint(0)>>1)){return nil,fmt.Errorf("CRAM: caller decode budget")}
+	raw:=make([]byte,b.CompressedSize);if e:=cramReadExact(v.src,raw,b.Offset);e!=nil{return nil,e};if sha256.Sum256(raw)!=b.SHA256{return nil,errRepMismatch}
+	if b.DecodedSize==0{return []byte{},nil}
+	if b.Method==0{return raw,nil}
+	if b.Method==4{p,_,e:=cramRANS4x8Decode(raw,int(b.DecodedSize));return p,e}
+	src:=bytes.NewReader(raw);var rd io.Reader;var gz *gzip.Reader
+	switch b.Method{case 1:var e error;gz,e=gzip.NewReader(src);if e!=nil{return nil,e};gz.Multistream(false);rd=gz
+	case 2:rd=bzip2.NewReader(src);default:return nil,errRepUnsupported}
+	p,e:=io.ReadAll(io.LimitReader(rd,b.DecodedSize+1));if gz!=nil{ce:=gz.Close();if e==nil{e=ce}}
+	if e!=nil{return nil,e};if int64(len(p))!=b.DecodedSize||src.Len()!=0{return nil,errRepMismatch};return p,nil
+}
+func cramReadExact(r io.ReaderAt,p []byte,off int64)error{
+	n,e:=r.ReadAt(p,off);if n!=len(p){if e!=nil{return e};return io.ErrUnexpectedEOF};if e!=nil&&e!=io.EOF{return e};return nil
+}

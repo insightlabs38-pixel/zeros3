@@ -1,0 +1,202 @@
+const cramRANSL = uint32(1 << 23)
+
+type cramRANSTable struct {
+	freq, cum [256]uint16
+	sym       [4096]byte
+}
+type cramRANSReader struct {
+	raw []byte
+	at  int
+}
+
+func (r *cramRANSReader) get() (byte, error) {
+	if r.at >= len(r.raw) {
+		return 0, io.ErrUnexpectedEOF
+	}
+	x := r.raw[r.at]
+	r.at++
+	return x, nil
+}
+func (r *cramRANSReader) symbols(fn func(byte) error) error {
+	x, e := r.get()
+	if e != nil {
+		return e
+	}
+	run := 0
+	var seen [256]bool
+	for {
+		if seen[x] {
+			return fmt.Errorf("frequency duplicate")
+		}
+		seen[x] = true
+		if e = fn(x); e != nil {
+			return e
+		}
+		if run > 0 {
+			if x == 255 {
+				return fmt.Errorf("frequency run overflow")
+			}
+			x++
+			run--
+		} else if x < 255 && r.at < len(r.raw) && r.raw[r.at] == x+1 {
+			x, e = r.get()
+			if e != nil {
+				return e
+			}
+			n, e := r.get()
+			if e != nil {
+				return e
+			}
+			run = int(n)
+		} else {
+			x, e = r.get()
+			if e != nil {
+				return e
+			}
+		}
+		if x == 0 {
+			return nil
+		}
+	}
+}
+func (r *cramRANSReader) table(order byte) (*cramRANSTable, error) {
+	t := new(cramRANSTable)
+	e := r.symbols(func(s byte) error {
+		v, e := r.get()
+		if e != nil {
+			return e
+		}
+		f := uint16(v)
+		if v >= 128 {
+			b, e := r.get()
+			if e != nil {
+				return e
+			}
+			f = uint16(v&127)<<8 | uint16(b)
+		}
+		if f == 0 && order == 1 {
+			f = 4096
+		}
+		if f == 0 || f > 4096 {
+			return fmt.Errorf("frequency range")
+		}
+		t.freq[s] = f
+		return nil
+	})
+	if e != nil {
+		return nil, e
+	}
+	n := 0
+	for i, f := range t.freq {
+		t.cum[i] = uint16(n)
+		if n+int(f) > 4096 {
+			return nil, fmt.Errorf("frequency sum")
+		}
+		for j := 0; j < int(f); j++ {
+			t.sym[n+j] = byte(i)
+		}
+		n += int(f)
+	}
+	if n != 4095 && n != 4096 {
+		return nil, fmt.Errorf("frequency total")
+	}
+	if n == 4095 {
+		t.sym[n] = t.sym[n-1]
+	}
+	return t, nil
+}
+
+type cramRANSRecipe struct {
+	order    byte
+	prefix   []byte
+	tables   [256]*cramRANSTable
+	terminal [4]uint32
+}
+
+func cramRANS4x8Decode(raw []byte, expected int) ([]byte, cramRANSRecipe, error) {
+	var rec cramRANSRecipe
+	if expected < 0 || len(raw) < 25 || raw[0] > 1 || uint64(binary.LittleEndian.Uint32(raw[1:5])) != uint64(len(raw)-9) || uint64(binary.LittleEndian.Uint32(raw[5:9])) != uint64(expected) {
+		return nil, rec, fmt.Errorf("block identity")
+	}
+	rec.order = raw[0]
+	r := &cramRANSReader{raw, 9}
+	var e error
+	if rec.order == 0 {
+		rec.tables[0], e = r.table(0)
+	} else {
+		e = r.symbols(func(s byte) error { t, e := r.table(1); rec.tables[s] = t; return e })
+	}
+	if e != nil {
+		return nil, rec, e
+	}
+	if len(raw)-r.at < 16 {
+		return nil, rec, io.ErrUnexpectedEOF
+	}
+	rec.prefix = bytes.Clone(raw[:r.at])
+	var states [4]uint32
+	var last [4]byte
+	for i := range states {
+		states[i] = binary.LittleEndian.Uint32(raw[r.at : r.at+4])
+		r.at += 4
+		if states[i] < cramRANSL || states[i] >= 1<<31 {
+			return nil, rec, fmt.Errorf("state bound")
+		}
+	}
+	out := make([]byte, expected)
+	get := func(j, pos int) error {
+		t := rec.tables[last[j]]
+		if rec.order == 0 {
+			t = rec.tables[0]
+		}
+		if t == nil {
+			return fmt.Errorf("context missing")
+		}
+		x := states[j]
+		res := x & 4095
+		s := t.sym[res]
+		f, c := uint32(t.freq[s]), uint32(t.cum[s])
+		if f == 0 || res < c {
+			return fmt.Errorf("symbol range")
+		}
+		xx := uint64(x>>12)*uint64(f) + uint64(res-c)
+		if xx >= 1<<32 {
+			return fmt.Errorf("state overflow")
+		}
+		x = uint32(xx)
+		for x < cramRANSL {
+			b, e := r.get()
+			if e != nil {
+				return e
+			}
+			x = x<<8 | uint32(b)
+		}
+		states[j], last[j], out[pos] = x, s, s
+		return nil
+	}
+	q := expected / 4
+	if rec.order == 0 {
+		for i := range out {
+			if e = get(i&3, i); e != nil {
+				return nil, rec, e
+			}
+		}
+	} else {
+		for i := 0; i < q; i++ {
+			for j := 0; j < 4; j++ {
+				if e = get(j, i+j*q); e != nil {
+					return nil, rec, e
+				}
+			}
+		}
+		for i := 4 * q; i < expected; i++ {
+			if e = get(3, i); e != nil {
+				return nil, rec, e
+			}
+		}
+	}
+	if r.at != len(raw) {
+		return nil, rec, fmt.Errorf("unconsumed input")
+	}
+	rec.terminal = states
+	return out, rec, nil
+}

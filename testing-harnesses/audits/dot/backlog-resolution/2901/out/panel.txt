@@ -1,0 +1,6 @@
+=== RUN   TestBacklogRANSExactTableFamily2901
+    regression_test.go:468: actual accumulated cohort=originals entries=20 raw objects=20 recipe objects=40 unique logical raw=48011 recipe=977111 native allocated packs raw=53248 recipe=53248 whole store allocated raw=86016 recipe=86016 wall=232.128226ms
+    regression_test.go:468: actual accumulated cohort=profiles entries=60 raw objects=40 recipe objects=60 unique logical raw=830460 recipe=984097 native allocated packs raw=483328 recipe=65536 whole store allocated raw=520192 recipe=102400 wall=691.86606ms
+    regression_test.go:468: actual accumulated cohort=edits entries=84 raw objects=64 recipe objects=93 unique logical raw=2009847 recipe=2148443 native allocated packs raw=1232896 recipe=143360 whole store allocated raw=1273856 recipe=184320 wall=2.48944652s
+--- PASS: TestBacklogRANSExactTableFamily2901 (3.45s)
+PASS

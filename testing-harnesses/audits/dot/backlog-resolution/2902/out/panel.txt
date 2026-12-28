@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeCRAMBlockView2902
+    regression_test.go:185: actual native immutable CRAM=largeaux-java.cram containers=3 blocks=12 decoded independently verified=12 opaque=0 terminal=true
+    regression_test.go:185: actual native immutable CRAM=mpileup1.cram containers=4 blocks=174 decoded independently verified=76 opaque=98 terminal=true
+    regression_test.go:175: opaque codec should not be claimed supported quickcheck30-truncated.cram 9 4 <nil>
+--- FAIL: TestBacklogNativeCRAMBlockView2902 (0.10s)
+FAIL
