@@ -1,0 +1,700 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -195575,20 +195575,21 @@
+ // ---- restore --------------------------------------------------------------------------------------------------------
+ 
+ type protRestoreReport struct {
+-	StoreID     string                   `json:"store_id"`
+-	Set         string                   `json:"set"`
+-	Seq         uint64                   `json:"generation"`
+-	Created     string                   `json:"created"`
+-	JournalSeq  uint64                   `json:"journal_seq"`
+-	Domains     int                      `json:"domains_read"`
+-	OfDomains   int                      `json:"of_domains"`
+-	Covered     map[string]protKindCount `json:"covered"`
+-	Files       int                      `json:"files"`
+-	Packs       int                      `json:"packs"`
+-	Bytes       int64                    `json:"bytes_written"`
+-	HelperBytes int64                    `json:"helper_bytes_read"`
+-	Refused     int                      `json:"slices_refused"`
+-	LeftOut     map[string]string        `json:"left_out,omitempty"`
++	GenerationSHA256 string                   `json:"generation_sha256,omitempty"`
++	StoreID          string                   `json:"store_id"`
++	Set              string                   `json:"set"`
++	Seq              uint64                   `json:"generation"`
++	Created          string                   `json:"created"`
++	JournalSeq       uint64                   `json:"journal_seq"`
++	Domains          int                      `json:"domains_read"`
++	OfDomains        int                      `json:"of_domains"`
++	Covered          map[string]protKindCount `json:"covered"`
++	Files            int                      `json:"files"`
++	Packs            int                      `json:"packs"`
++	Bytes            int64                    `json:"bytes_written"`
++	HelperBytes      int64                    `json:"helper_bytes_read"`
++	Refused          int                      `json:"slices_refused"`
++	LeftOut          map[string]string        `json:"left_out,omitempty"`
+ 	// Unrecoverable names each part that too few domains hold; nothing is installed then.
+ 	Unrecoverable []string `json:"unrecoverable,omitempty"`
+ 	MetaMs        float64  `json:"metadata_ms"`
+@@ -195646,7 +195647,21 @@
+ 
+ // protectRestore builds the store of the newest generation in the domains at dest, which must not exist. It works in
+ // a directory beside dest and renames it only after the rebuilt store passed the deep verification.
+-func protectRestore(ctx context.Context, domains []string, set, dest string) (rep protRestoreReport, vr VerifyResult, err error) {
++func protectRestore(ctx context.Context, domains []string, set, dest string) (protRestoreReport, VerifyResult, error) {
++	return protectRestoreExpected(ctx, domains, set, dest, "")
++}
++
++// protectRestoreExpected requires the newest intact root of the selected set
++// to have the specified exact generation digest, if given. The shared domain
++// locks remain held through actual reconstruction. An expired cut is not
++// silently replaced by a later one, even if the journal sequence is equal.
++func protectRestoreExpected(ctx context.Context, domains []string, set, dest, expected string) (rep protRestoreReport, vr VerifyResult, err error) {
++	if expected != "" {
++		if _, e := decodeHexSHA256(expected); e != nil {
++			return rep, vr, fmt.Errorf("protect restore: generation commitment: %w", e)
++		}
++	}
++
+ 	start := time.Now()
+ 	defer func() { rep.Ms = msSince(start) }()
+ 	if dest, err = filepath.Abs(dest); err != nil {
+@@ -195672,11 +195687,15 @@
+ 	if g == nil {
+ 		return rep, vr, fmt.Errorf("protect restore: set %s has no intact metadata generation: its pack sets can repair a store that still has its own metadata, not replace one (%d damaged roots)", set, len(gens.bad))
+ 	}
+-	rep = protRestoreReport{StoreID: g.StoreID, Set: set, Seq: g.Seq, Created: g.Created, JournalSeq: g.JournalSeq, Domains: len(p.all) - 1,
++	rep = protRestoreReport{GenerationSHA256: g.Sum, StoreID: g.StoreID, Set: set, Seq: g.Seq, Created: g.Created, JournalSeq: g.JournalSeq, Domains: len(p.all) - 1,
+ 		OfDomains: len(g.Domains), Covered: g.Kinds, LeftOut: g.LeftOut}
+ 	if g.Set != set {
+ 		return rep, vr, errors.New("protect restore: the generation belongs to another set")
+ 	}
++	if expected != "" && !strings.EqualFold(expected, g.Sum) {
++		return rep, vr, fmt.Errorf("protect restore: newest generation %d has commitment %s, not %s; requested cut is not current", g.Seq, g.Sum, expected)
++	}
++
+ 	metaSets, err := scanProtSets(mp)
+ 	if err != nil {
+ 		return rep, vr, err
+@@ -195918,14 +195937,15 @@
+ // ---- status and CLI --------------------------------------------------------------------------------------------------
+ 
+ type protMetaStatus struct {
+-	Seq          uint64                   `json:"generation"` // 0: none
+-	Created      string                   `json:"created,omitempty"`
+-	RootCopies   int                      `json:"intact_roots"`
+-	Covered      map[string]protKindCount `json:"covered,omitempty"`
+-	StorePacks   protKindCount            `json:"store_packs"`
+-	Allocated    int64                    `json:"allocated_bytes"` // in all domains
+-	JournalSince int64                    `json:"journal_bytes_since"`
+-	LeftOut      map[string]string        `json:"left_out,omitempty"`
++	GenerationSHA256 string                   `json:"generation_sha256,omitempty"`
++	Seq              uint64                   `json:"generation"` // 0: none
++	Created          string                   `json:"created,omitempty"`
++	RootCopies       int                      `json:"intact_roots"`
++	Covered          map[string]protKindCount `json:"covered,omitempty"`
++	StorePacks       protKindCount            `json:"store_packs"`
++	Allocated        int64                    `json:"allocated_bytes"` // in all domains
++	JournalSince     int64                    `json:"journal_bytes_since"`
++	LeftOut          map[string]string        `json:"left_out,omitempty"`
+ }
+ 
+ // protMetaCrowded counts the metadata sets that stand too close for the declared groups.
+@@ -195967,6 +195987,7 @@
+ 	}
+ 	if g := gens.newest; g != nil {
+ 		st.Seq, st.Created, st.RootCopies, st.Covered, st.StorePacks, st.LeftOut = g.Seq, g.Created, gens.copies, g.Kinds, g.StorePacks, g.LeftOut
++		st.GenerationSHA256 = g.Sum
+ 		st.JournalSince = max(0, allocatedSize(filepath.Join(root, "journal", "visibility.log"))-g.JournalEnd)
+ 	}
+ 	return st, nil
+@@ -195975,13 +195996,14 @@
+ func runProtectRestore(args []string) {
+ 	flags := flag.NewFlagSet("protect restore", flag.ExitOnError)
+ 	set := flags.String("set", "", "the store's set, when the domains serve several stores (the names are listed)")
++	expected := flags.String("commitment", "", "require the newest intact protected generation to have this exact SHA-256")
+ 	var domains packIDList
+ 	flags.Var(&domains, "domain", "a domain of the lost store (repeatable; all but as many as it had parity columns)")
+ 	flags.Parse(args)
+ 	if len(domains) == 0 || flags.NArg() != 1 {
+ 		log.Fatal("zeros3: protect restore requires -domain DIR (repeated) and a destination directory")
+ 	}
+-	rep, vr, err := protectRestore(context.Background(), domains, *set, flags.Arg(0))
++	rep, vr, err := protectRestoreExpected(context.Background(), domains, *set, flags.Arg(0), *expected)
+ 	enc := json.NewEncoder(os.Stdout)
+ 	enc.SetIndent("", "  ")
+ 	if rep.Seq != 0 {
+@@ -285273,19 +285295,471 @@
+ }
+ 
+ // RecoveryPlan is the plan's file.
++// RecoveryProtectedCut binds a domain-derived plan to a real immutable
++// protected generation, not merely its namespace journal sequence. DataVerified
++// records whether a complete deep restore was exercised while making the plan.
++type RecoveryProtectedCut struct {
++	Set          string `json:"set"`
++	Generation   uint64 `json:"generation"`
++	SHA256       string `json:"generation_sha256"`
++	DataVerified bool   `json:"data_verified"`
++}
++
++var errProtectedOwnerInventory = errors.New("recovery: protected inventory has unreadable owner records")
++
++type recoveryOwnerFetch struct {
++	files         int
++	bytes, helper int64
++	indexes       int
++}
++
++type recoveryOwnerPackReader struct {
++	src     *mendSource
++	places  *protPlaces
++	sets    map[string][]*protSet
++	ids     []string
++	id      string
++	r       *protReader
++	entries []packEntry
++	report  recoveryOwnerFetch
++}
++
++func (r *recoveryOwnerPackReader) close() {
++	if r.r != nil {
++		r.report.helper += r.r.read
++		r.r.close()
++	}
++	r.r, r.entries, r.id = nil, nil, ""
++}
++func (r *recoveryOwnerPackReader) open(id string) error {
++	r.close()
++	p, _, entries, err := protSetReadAny(id, r.sets, r.places)
++	if err != nil {
++		return err
++	}
++	r.r, r.entries, r.id = p, entries, id
++	r.report.indexes++
++	return nil
++}
++
++// readChunk verifies an exact owner control chunk, using a protected loose
++// record or the native protected pack index and record decoder. Only one
++// data-pack reader/index is retained; the most recent hit is tried first.
++func (r *recoveryOwnerPackReader) readChunk(ctx context.Context, dir string, sum [32]byte, n int64) ([]byte, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	if n < 1 {
++		return nil, errProtTable
++	}
++	rel := protChunkRel(sum)
++	path := filepath.Join(dir, rel)
++	check := func(b []byte) ([]byte, error) {
++		if int64(len(b)) != n || sha256.Sum256(b) != sum {
++			return nil, fmt.Errorf("recovery: owner chunk %x has another digest or size", sum)
++		}
++		return b, nil
++	}
++	if b, err := readBoundedFile(path, n); err == nil {
++		return check(b)
++	} else if !errors.Is(err, fs.ErrNotExist) {
++		return nil, err
++	}
++	var b []byte
++	var first error
++	if ent := r.src.at(rel); ent != nil {
++		if ent.size != n {
++			return nil, errProtTable
++		}
++		raw, err := r.src.bytes(ent)
++		if err == nil {
++			b, err = check(raw)
++		}
++		first = err
++	}
++	readCurrent := func() ([]byte, error) {
++		if r.r == nil {
++			return nil, fs.ErrNotExist
++		}
++		i := slices.IndexFunc(r.entries, func(e packEntry) bool { return e.sha == sum })
++		if i < 0 {
++			return nil, fs.ErrNotExist
++		}
++		e := r.entries[i]
++		if int64(e.logical) != n {
++			return nil, errProtTable
++		}
++		wire := make([]byte, e.stored)
++		if _, err := r.r.ReadAt(wire, int64(e.off)); err != nil {
++			return nil, err
++		}
++		raw, err := decodePackPayloadD(e.codec, wire, e.logical, e.sha, nil, fileDictFunc(r.r, r.entries), true)
++		if err != nil {
++			return nil, err
++		}
++		return check(raw)
++	}
++	if b == nil {
++		var err error
++		b, err = readCurrent()
++		if err != nil && !errors.Is(err, fs.ErrNotExist) {
++			first = cmp.Or(first, err)
++		}
++		previous := r.id
++		for _, id := range r.ids {
++			if b != nil {
++				break
++			}
++			if err := ctx.Err(); err != nil {
++				return nil, err
++			}
++			if id == previous {
++				continue
++			}
++			if err := r.open(id); err != nil {
++				first = cmp.Or(first, err)
++				continue
++			}
++			b, err = readCurrent()
++			if err != nil && !errors.Is(err, fs.ErrNotExist) {
++				first = cmp.Or(first, err)
++			}
++		}
++	}
++	if b == nil {
++		return nil, fmt.Errorf("recovery: protected owner chunk %x: %w", sum, cmp.Or(first, fs.ErrNotExist))
++	}
++	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		return nil, err
++	}
++	if err := os.WriteFile(path, b, 0o600); err != nil {
++		return nil, err
++	}
++	r.report.files++
++	r.report.bytes += int64(len(b))
++	return b, nil
++}
++
++// recoverProtectedOwnerControls restores only head owner map and body chunks
++// missing from the non-servable inventory scratch, not arbitrary user roots.
++func recoverProtectedOwnerControls(ctx context.Context, src *mendSource, places *protPlaces, dir string) (report recoveryOwnerFetch, err error) {
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		return report, err
++	}
++	var refs []volRef
++	ids, err := s.rootIDs(fileTreeKind)
++	if err == nil {
++		for _, id := range ids {
++			if !isOwnerID(id) {
++				continue
++			}
++			root, e := s.FileTreeRootAt(id, 0)
++			if e != nil {
++				err = e
++				break
++			}
++			refs = append(refs, root.refs()...)
++		}
++	}
++	if err = errors.Join(err, s.Close()); err != nil {
++		return report, err
++	}
++	sets, err := scanProtSets(places)
++	if err != nil {
++		return report, err
++	}
++	r := &recoveryOwnerPackReader{src: src, places: places, sets: sets}
++	seenPacks := map[string]bool{}
++	for _, ent := range src.ents {
++		if ent.kind != protEntPack {
++			continue
++		}
++		id := handoffPackID(ent.path)
++		if !seenPacks[id] {
++			seenPacks[id] = true
++			r.ids = append(r.ids, id)
++		}
++	}
++	defer func() { r.close(); report = r.report }()
++	nodes := map[[32]byte]volRef{}
++	bodies := map[[32]byte]int64{}
++	var walk func(volRef) error
++	walk = func(ref volRef) error {
++		if old, ok := nodes[ref.sum]; ok {
++			if old != ref {
++				return errProtTable
++			}
++			return nil
++		}
++		b, err := r.readChunk(ctx, dir, ref.sum, int64(ref.n))
++		if err != nil {
++			return err
++		}
++		nodes[ref.sum] = ref
++		node, err := parseFTNode(b, ref.level)
++		if err != nil {
++			return err
++		}
++		for _, child := range node.kids {
++			if err := walk(child); err != nil {
++				return err
++			}
++		}
++		for i, key := range node.keys {
++			if len(key) < 9 || key[8] != ftKindExtent || i >= len(node.vals) || len(node.vals[i]) == 0 {
++				continue
++			}
++			extent, e := ftDecodeExtent(key, node.vals[i])
++			if e != nil {
++				return e
++			}
++			extent.chunks(func(sum [32]byte, n int64) {
++				if e != nil {
++					return
++				}
++				if old, ok := bodies[sum]; ok {
++					if old != n {
++						e = errProtTable
++					}
++					return
++				}
++				_, e = r.readChunk(ctx, dir, sum, n)
++				if e == nil {
++					bodies[sum] = n
++				}
++			})
++			if e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	for _, ref := range refs {
++		if err := walk(ref); err != nil {
++			return report, err
++		}
++	}
++	return report, nil
++}
++
++type recoveryInventoryReport struct {
++	Files                int   `json:"inventory_files"`
++	Bytes                int64 `json:"inventory_logical_bytes"`
++	AllNonpack           bool  `json:"all_nonpack,omitempty"`
++	OwnerControlBytes    int64 `json:"owner_control_bytes,omitempty"`
++	OwnerPackHelperBytes int64 `json:"owner_pack_helper_bytes,omitempty"`
++	OwnerPackIndexOpens  int   `json:"owner_pack_index_opens,omitempty"`
++}
++
++// recoverInventoryFiles materializes only the selected authenticated metadata
++// in a private temporary directory; it does not publish a usable store.
++func recoverInventoryFiles(ctx context.Context, src *mendSource, dir string, all bool) (rep recoveryInventoryReport, err error) {
++	rep.AllNonpack = all
++	for _, e := range src.ents {
++		if err := ctx.Err(); err != nil {
++			return rep, err
++		}
++		p := filepath.Join(dir, e.path) // table decoder has already checked relative paths
++		if e.kind == protEntDir {
++			if err := os.MkdirAll(p, 0o700); err != nil {
++				return rep, err
++			}
++			continue
++		}
++		if e.kind == protEntPack {
++			continue
++		}
++		if !all {
++			top, _, _ := strings.Cut(e.path, "/")
++			switch top {
++			case "chunks", "packs", "bodies", "representations":
++				continue
++			case "tiers":
++				if filepath.Base(e.path) != "TIER.json" {
++					continue
++				}
++			}
++		}
++		if e.kind != protEntFile || e.covered() != e.size {
++			return rep, errProtTable
++		}
++		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
++			return rep, err
++		}
++		err := func() (err error) {
++			f, err := os.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
++			if err != nil {
++				return err
++			}
++			defer func() { err = errors.Join(err, f.Close()) }()
++			var off int64
++			for _, r := range e.rows {
++				if err := ctx.Err(); err != nil {
++					return err
++				}
++				if r.pack != 0 {
++					if r.pack == protPackLive {
++						return errMendLiveGone
++					}
++					b, err := src.r.piece(r.pack, r.sum)
++					if err != nil {
++						return err
++					}
++					if int64(len(b)) != r.n {
++						return errProtTable
++					}
++					if n, err := f.WriteAt(b, off); err != nil {
++						return err
++					} else if n != len(b) {
++						return io.ErrShortWrite
++					}
++				}
++				off += r.n
++			}
++			return f.Truncate(e.size)
++		}()
++		if err != nil {
++			return rep, fmt.Errorf("recovery inventory %s: %w", e.path, err)
++		}
++		rep.Files++
++		rep.Bytes += e.size
++	}
++	return rep, nil
++}
++
++func readProtectedInventory(dir string, g *protGeneration) (p *RecoveryPlan, err error) {
++	s, err := OpenStoreShared(dir)
++	if err != nil {
++		return nil, err
++	}
++	defer func() { err = errors.Join(err, s.Close()) }()
++	// The ordinary recoveryState projects healthy owners; a missing payload
++	// must not be interpreted as an empty owner inventory here.
++	owners, err := s.Owners(false)
++	if err != nil {
++		return nil, err
++	}
++	if len(owners.Damaged) > 0 {
++		return nil, fmt.Errorf("%w (%d)", errProtectedOwnerInventory, len(owners.Damaged))
++	}
++	p, err = s.recoveryState()
++	if err != nil {
++		return nil, err
++	}
++	if p.Store != g.StoreID || p.JournalSeq != g.JournalSeq || len(p.Settings.Owners) != len(owners.Owners) {
++		return nil, recErr("protected inventory does not match its store, journal cut or owners")
++	}
++	return p, nil
++}
++
++// makeProtectedRecoveryPlan derives the plan from the exact selected protected
++// generation, with no live source store required. The default verifies the
++// inventory, not data availability; verifyData explicitly performs a complete
++// deep restore in scratch before deriving the same inventory.
++func makeProtectedRecoveryPlan(ctx context.Context, domains []string, wantSet, scratch string, verifyData bool) (p *RecoveryPlan, rep recoveryInventoryReport, err error) {
++	places, set, err := protRestorePlaces(domains, wantSet)
++	if err != nil {
++		return nil, rep, err
++	}
++	defer places.close()
++	src, err := openMendSource(places)
++	if err != nil {
++		return nil, rep, err
++	}
++	defer src.r.close()
++	g := src.g
++	if g.Set != set || src.at("FORMAT.json") == nil {
++		return nil, rep, recErr("protected inventory lacks its exact set or format")
++	}
++	if j := src.at("journal/visibility.log"); j == nil || j.size != g.JournalEnd {
++		return nil, rep, recErr("protected inventory lacks its exact journal cut")
++	}
++	// This projection does not implicitly contact a configured remote store.
++	if src.at(remoteConfigName) != nil {
++		return nil, rep, recErr("domain inventory of an offloaded store requires the existing restore workflow")
++	}
++	tmp, err := os.MkdirTemp(scratch, "zeros3-protected-inventory-")
++	if err != nil {
++		return nil, rep, err
++	}
++	defer os.RemoveAll(tmp)
++	if verifyData {
++		dir := filepath.Join(tmp, "verified")
++		rr, vr, err := protectRestoreExpected(ctx, domains, set, dir, g.Sum)
++		if err != nil {
++			return nil, rep, err
++		}
++		if !vr.OK() || rr.GenerationSHA256 != g.Sum {
++			return nil, rep, recErr("protected generation did not verify")
++		}
++		rep.Files, rep.Bytes = rr.Files+rr.Packs, rr.Bytes
++		p, err = readProtectedInventory(dir, g)
++		if err != nil {
++			return nil, rep, err
++		}
++	} else {
++		for n := 0; n < 2; n++ {
++			dir := filepath.Join(tmp, fmt.Sprintf("inventory-%d", n))
++			rep, err = recoverInventoryFiles(ctx, src, dir, n == 1)
++			if err != nil {
++				return nil, rep, err
++			}
++			p, err = readProtectedInventory(dir, g)
++			if errors.Is(err, errProtectedOwnerInventory) {
++				fetched, e := recoverProtectedOwnerControls(ctx, src, places, dir)
++				if e != nil {
++					return nil, rep, fmt.Errorf("recovery: protected owner controls incomplete (use -verify-data for full restore): %w", e)
++				}
++				rep.Files += fetched.files
++				rep.Bytes += fetched.bytes
++				rep.OwnerControlBytes = fetched.bytes
++				rep.OwnerPackHelperBytes = fetched.helper
++				rep.OwnerPackIndexOpens = fetched.indexes
++				p, err = readProtectedInventory(dir, g)
++			}
++			if err == nil {
++				break
++			}
++			// The second attempt includes loose/control content, never whole
++			// protected store packs. Missing owner bodies are not silently omitted.
++			if n == 1 {
++				return nil, rep, fmt.Errorf("recovery: protected inventory incomplete (use -verify-data for full restore): %w", err)
++			}
++			if err := os.RemoveAll(dir); err != nil {
++				return nil, rep, err
++			}
++		}
++	}
++	p.Taken, err = time.Parse(time.RFC3339Nano, g.Created)
++	if err != nil {
++		return nil, rep, err
++	}
++	p.ProtectedCut = &RecoveryProtectedCut{Set: set, Generation: g.Seq, SHA256: g.Sum, DataVerified: verifyData}
++	p.Sources = []RecoverySource{{Kind: "domains", ID: set, Seq: g.JournalSeq, Created: g.Created, Roots: len(p.Roots),
++		Settings: []string{"buckets", "versioning", "lifecycle", "owners", "tier_policy", "protection"}}}
++	name := "domains:" + set[:min(16, len(set))]
++	for i := range p.Roots {
++		p.Roots[i].Covered = []string{name}
++	}
++	p.finish()
++	return p, rep, nil
++}
++
+ type RecoveryPlan struct {
+-	Format     string           `json:"format"`
+-	Version    int              `json:"version"`
+-	Store      string           `json:"store_id"`
+-	Taken      time.Time        `json:"taken"`
+-	JournalSeq uint64           `json:"journal_seq"`
+-	Settings   RecoverySettings `json:"settings"`
+-	Roots      []RecoveryRoot   `json:"roots"`
+-	Sources    []RecoverySource `json:"sources,omitempty"`
+-	Uncovered  []string         `json:"uncovered,omitempty"`     // roots that no source holds
+-	Classes    []string         `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
+-	FromPlan   []string         `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
+-	Sum        string           `json:"sha256"`                  // of the plan with this field empty
++	Format       string                `json:"format"`
++	Version      int                   `json:"version"`
++	Store        string                `json:"store_id"`
++	Taken        time.Time             `json:"taken"`
++	JournalSeq   uint64                `json:"journal_seq"`
++	Settings     RecoverySettings      `json:"settings"`
++	Roots        []RecoveryRoot        `json:"roots"`
++	Sources      []RecoverySource      `json:"sources,omitempty"`
++	Uncovered    []string              `json:"uncovered,omitempty"`     // roots that no source holds
++	Classes      []string              `json:"classes,omitempty"`       // in the store itself: roots with a class (DF232) and whether it is met
++	FromPlan     []string              `json:"from_the_plan,omitempty"` // settings that no source holds: run applies them
++	ProtectedCut *RecoveryProtectedCut `json:"protected_cut,omitempty"`
++	Sum          string                `json:"sha256"` // of the plan with this field empty
+ }
+ 
+ type RecoverySettings struct {
+@@ -285496,6 +285970,12 @@
+ 	if p.Format != recoveryFormat || p.Version != recoveryVersion {
+ 		return nil, recErr("%s is not a recovery plan of version %d", name, recoveryVersion)
+ 	}
++	if cut := p.ProtectedCut; cut != nil {
++		if !isLowerHex(cut.Set, 32) || !isLowerHex(cut.SHA256, 64) || cut.Generation == 0 || len(p.Sources) != 1 ||
++			p.Sources[0].Kind != "domains" || p.Sources[0].ID != cut.Set || p.Sources[0].Seq != p.JournalSeq {
++			return nil, recErr("invalid protected source cut")
++		}
++	}
+ 	want := p.Sum
+ 	if _, err := p.seal(); err != nil {
+ 		return nil, err
+@@ -285825,6 +286305,9 @@
+ 	if (len(o.Archives) > 0) == (len(o.Domains) > 0) {
+ 		return c, recErr("give archives or the source's domains, one of them")
+ 	}
++	if p.ProtectedCut != nil && len(o.Domains) == 0 {
++		return c, recErr("this exact protected-cut plan requires its domains")
++	}
+ 	if dest, err = filepath.Abs(dest); err != nil {
+ 		return c, err
+ 	}
+@@ -285861,7 +286344,14 @@
+ 	if len(o.Domains) > 0 {
+ 		c.Sources = append(c.Sources, "domains")
+ 		if _, err := os.Lstat(dir); os.IsNotExist(err) {
+-			_, vr, err := protectRestore(context.Background(), o.Domains, "", dir)
++			set, expected := "", ""
++			if cut := p.ProtectedCut; cut != nil {
++				set, expected = cut.Set, cut.SHA256
++			}
++			rr, vr, err := protectRestoreExpected(context.Background(), o.Domains, set, dir, expected)
++			if err == nil && p.ProtectedCut != nil && (rr.GenerationSHA256 != expected || rr.Seq != p.ProtectedCut.Generation || rr.StoreID != p.Store || rr.JournalSeq != p.JournalSeq) {
++				err = recErr("restored generation differs from the exact plan cut")
++			}
+ 			if err != nil {
+ 				return c, err
+ 			}
+@@ -285896,6 +286386,9 @@
+ 	}
+ 	chk.Applied, chk.Rehomed, chk.Sources, chk.ChunksIn, chk.ChunksAgain = c.Applied, c.Rehomed, c.Sources, c.ChunksIn, c.ChunksAgain
+ 	c = chk
++	if p.ProtectedCut != nil && len(c.Extra) > 0 {
++		c.Same = false
++	}
+ 	if !c.Same {
+ 		return c, recErr("the store in %s differs from the plan; it stays there", stage)
+ 	}
+@@ -286064,6 +286557,8 @@
+ What an independent copy of a store must bring back: its roots, with their commitments, and its settings.
+   plan -store DIR [-domain DIR ...] [ARCHIVE...] -out PLAN   read the store (also while it is served) and which roots the archives,
+          and the store's domains (from PROTECT.json, or as given), hold; roots no copy holds are listed as uncovered
++  plan-domains -domain DIR ... [-set ID] [-verify-data] -out PLAN
++         derive the exact protected generation inventory without its live store; -verify-data performs a full deep restore
+   run -plan PLAN -store NEW {ARCHIVE... | -domain DIR ...} [-protect-domain DIR ...] [-unprotected]
+          restore into NEW, which must not exist, from the archives or the source's domains; set what they did not bring from the
+          plan; check; NEW appears only if nothing differs. A rerun goes on in NEW.recovering
+@@ -286087,11 +286582,31 @@
+ 	plan := f.String("plan", "", "")
+ 	out := f.String("out", "", "")
+ 	unprotected := f.Bool("unprotected", false, "")
++	set := f.String("set", "", "protected set ID (plan-domains)")
++	verifyData := f.Bool("verify-data", false, "fully restore and deep verify when making plan-domains")
+ 	var domains, protect stringsFlag
+ 	f.Var(&domains, "domain", "")
+ 	f.Var(&protect, "protect-domain", "")
+ 	f.Parse(args[1:])
++	if args[0] != "plan-domains" && (*set != "" || *verifyData) {
++		usage()
++	}
+ 	switch args[0] {
++	case "plan-domains":
++		if *dir != "" || *plan != "" || *out == "" || len(domains) == 0 || f.NArg() != 0 || len(protect) > 0 || *unprotected {
++			usage()
++		}
++		p, rep, err := makeProtectedRecoveryPlan(context.Background(), domains, *set, filepath.Dir(*out), *verifyData)
++		fail(err)
++		b, err := p.seal()
++		fail(err)
++		fail(writeFileDurable(filepath.Dir(*out), *out, append(b, '\n')))
++		volPrint(struct {
++			Plan      string                  `json:"plan_sha256"`
++			Roots     int                     `json:"roots"`
++			Cut       *RecoveryProtectedCut   `json:"protected_cut"`
++			Inventory recoveryInventoryReport `json:"inventory"`
++		}{p.Sum, len(p.Roots), p.ProtectedCut, rep})
+ 	case "plan":
+ 		if *dir == "" || *out == "" || *plan != "" {
+ 			usage()

@@ -5838,3 +5838,5 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-28 10:45 UTC: 38233d01 verified8 paths count616. 2824 domain-only exact recovery plan successor #616 all0 final75148055 pending separate verification. 2825 single exact #615 batch reference compiling; packed-owner control planned. Reclaimed147.80MB old compiler archive10:45. No cumulative.
 
 2026-12-28 10:48 UTC: abb82e1d verified20 paths accepted616 (2824 exact protected domain plan final verified). 2825 native+independent Zarr stream reference0, 2826 packed-owner native reference0 actual owner4493B vs full8.56MB, 2827 native batch successor active. No cumulative.
+
+2026-12-28 10:54 UTC: 89c1d722 verified27 paths count616. 2827 native ordered batch same-slot #615 all0 + external0 final0e32ea56 pending separate verification. 2828 selective packed-owner native successor compiling; 2829 exact single-dependency mixed-capture view reference queued. Reclaimed654.52MB old compiler cache10:52. No cumulative.

@@ -1,0 +1,10 @@
+=== RUN   TestBacklogDatasetViewCLI2814
+    regression_test.go:394: actual separate stopped-store CLI creates, reopens, lists, streams70000 exact bytes and empty range, verifies and refuses unknown key
+--- PASS: TestBacklogDatasetViewCLI2814 (0.12s)
+=== RUN   TestBacklogNativeDatasetBatch2827
+    regression_test.go:799: native exact full virtual batch keys=20077 payload=6147521 wire=6986568 overhead=839047 wall=52.799756ms wireSHA=86228ba0b8a2a25e21195cb345cf6450e5576150c0cb7287ff4f7b6e17ca023a commitment=94202d72e3f19c15e336cc7098024fa2f1f942ca4835d51040a8c1c0b3e7ae82
+--- PASS: TestBacklogNativeDatasetBatch2827 (0.34s)
+=== RUN   TestBacklogDatasetBatchCLI2827
+    regression_test.go:889: actual separate-process local ZDV1 CLI, duplicate/empty/binary ordering and SHA exact, malformed/unknown zero-output refusal
+--- PASS: TestBacklogDatasetBatchCLI2827 (0.07s)
+PASS
