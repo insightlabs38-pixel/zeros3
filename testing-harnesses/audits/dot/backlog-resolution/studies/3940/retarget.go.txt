@@ -1,0 +1,12 @@
+// ForGeneration explicitly carries privately owned digest bodies to another
+// immutable generation of the same tree, within the same caller-held local
+// trust domain. The new exact root commitment must be obtained independently;
+// nothing about its authority or membership follows from the old cache.
+// Every new proof still verifies its own root and complete ordered scope.
+// The original snapshot stays unchanged and no cross-tree reuse is supported.
+func (c *FileTreeProofCache) ForGeneration(gen uint64, commit [32]byte) (*FileTreeProofCache,error) {
+ if c==nil||gen==0||commit==([32]byte{})||(gen==c.gen)!=(commit==c.commit){return nil,fmt.Errorf("tree proof cache: invalid generation commitment")}
+ next:=c.clone()
+ next.gen,next.commit=gen,commit
+ return next,nil
+}
