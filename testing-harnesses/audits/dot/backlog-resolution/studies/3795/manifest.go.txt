@@ -1,0 +1,73 @@
+// MumblingBitmap is a fully validated immutable Mumbling v1 position set.
+// It owns its exact encoded bytes. It is not a standalone authenticity proof.
+type MumblingBitmap struct{ view *mumblingBitmapView }
+func (b *MumblingBitmap) Cardinality() int { return b.view.card }
+func (b *MumblingBitmap) Contains(position int)(bool,error){return b.view.contains(position)}
+func (b *MumblingBitmap) Visit(ctx context.Context,lo,hi int,emit func(int)error)error{
+ if ctx==nil||emit==nil{return fmt.Errorf("mumbling visit arguments")}
+ return b.view.visit(ctx,lo,hi,emit)
+}
+func OpenMumblingBitmap(ctx context.Context,encoded []byte)(*MumblingBitmap,error){
+ if ctx==nil||len(encoded)<6||len(encoded)>300000{return nil,fmt.Errorf("mumbling arguments")}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ v,e:=openMumblingView(bytes.NewReader(bytes.Clone(encoded)),int64(len(encoded)));if e!=nil{return nil,e}
+ if e=v.validate(ctx);e!=nil{return nil,e}
+ return &MumblingBitmap{v},nil
+}
+// VisitIcebergMumblingColumn inspects only the three scalar inline bitmap
+// fields of the v4-shaped manifest profile. Nil bitmap means SQL null.
+// It does not establish table snapshot membership or full Iceberg semantics.
+// It visits in physical row order, including null slots, and does not retain
+// all decoded rows. A callback may retain the owned bitmap.
+// A failed scan may already have emitted earlier rows; callers must not
+// treat incomplete callback output as a complete manifest.
+func(r *FileTreeReader)VisitIcebergMumblingColumn(ctx context.Context,path string,fieldID int64,emit func(int64,*MumblingBitmap)error)error{
+ if r==nil||ctx==nil||emit==nil{return fmt.Errorf("manifest bitmap arguments")}
+ if e:=ctx.Err();e!=nil{return e}
+ var key string
+ switch fieldID{case 6:key="tracking.deleted_positions";case 7:key="tracking.replaced_positions";case 522:key="manifest_info.dv";default:return fmt.Errorf("unsupported manifest bitmap field")}
+ f,e:=r.Open(path);if e!=nil{return e}
+ lim:=repStructuredParquetLimits();p,e:=repPQOpen(f,f.Info.Size,lim);if e!=nil{return e}
+ info,e:=pqDescribe(f.Info.Size,func(off,n int64)([]byte,error){if e:=ctx.Err();e!=nil{return nil,e};b:=make([]byte,n);_,e:=f.ReadAt(b,off);return b,e});if e!=nil{return e}
+ matches:=0
+ var walk func(*dsType,string)
+ walk=func(t *dsType,prefix string){if t==nil{return};for i:=range t.sub{x:=&t.sub[i];name:=x.name;if prefix!=""{name=prefix+"."+name};if name==key&&x.id==fieldID{matches++};walk(x.typ,name)}}
+ walk(info.root,"");if matches!=1{return fmt.Errorf("manifest bitmap field identity")}
+ j:=-1
+ for i,c:=range p.Columns{if strings.Join(c.Path,".")==key{if j>=0{return fmt.Errorf("duplicate bitmap column")};j=i}}
+ if j<0{return fmt.Errorf("missing bitmap column")}
+ a:=repPQNewAnalyzer(f,p,lim);ordinal:=int64(0)
+ for _,g:=range p.RowGroups{
+  if e:=ctx.Err();e!=nil{return e}
+  if j>=len(g.Chunks){return fmt.Errorf("missing bitmap chunk")}
+  c:=&g.Chunks[j];spec:=a.spec(c.Col)
+  if spec.MaxRep!=0||spec.Phys!=repPQTByteArr{return fmt.Errorf("manifest bitmap must be scalar binary")}
+  var dict *repPQdict
+  before:=ordinal
+  if e=p.Pages(f,c,func(pg *repPQPage,_ []byte)error{
+   if e:=ctx.Err();e!=nil{return e}
+   lv,v,_,e:=a.readPage(c,pg,spec);if e!=nil{return e}
+   if pg.Type==repPQPageDict{vals,n,e:=repPQdecodePlain(spec,v,int(pg.NumValues),a.Lim);if e!=nil||n!=len(v){return fmt.Errorf("bitmap dictionary")};dict=repPQnewDict(vals);return nil}
+   if pg.Type!=repPQPageData&&pg.Type!=repPQPageDataV2{return fmt.Errorf("unexpected bitmap page")}
+   pc,_,e:=repPQdecodePage(pg,spec,dict,lv,v,a.Lim);if e!=nil{return e}
+   k:=0
+   for i:=0;i<int(pg.NumValues);i++{
+    if e:=ctx.Err();e!=nil{return e}
+    if ordinal-before>=g.NumRows{return fmt.Errorf("bitmap row count")}
+    var bitmap *MumblingBitmap
+    if spec.MaxDef==0||spec.present(pc.defs[i]){
+     if k>=pc.vals.n{return fmt.Errorf("short bitmap records")}
+     value:=pc.vals.at(k);k++
+     if len(value)<4||int(binary.LittleEndian.Uint32(value))!=len(value)-4{return fmt.Errorf("bitmap byte array")}
+     bitmap,e=OpenMumblingBitmap(ctx,value[4:]);if e!=nil{return e}
+    }
+    if e=emit(ordinal,bitmap);e!=nil{return e};ordinal++
+   }
+   if k!=pc.present{return fmt.Errorf("bitmap present count")}
+   return nil
+  });e!=nil{return e}
+  if ordinal-before!=g.NumRows{return fmt.Errorf("bitmap row group count")}
+ }
+ if ordinal!=p.NumRows{return fmt.Errorf("bitmap file row count")}
+ return nil
+}

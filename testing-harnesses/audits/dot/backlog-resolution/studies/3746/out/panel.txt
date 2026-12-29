@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativePeriodicSparseExport3746
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed128MiB-4096
+    regression_test.go:865: actual medium exact stock wire=12436 stock logical data reads=100687872 reference physical-record+raw reads=167936
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed128MiB-65536
+    regression_test.go:865: actual medium exact stock wire=12436 stock logical data reads=100872192 reference physical-record+raw reads=573440
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed4TiB-4096
+    regression_test.go:870: actual giant uncommitted complete sparse wire=12436 CRC=eccd6310 selected exact physical-record+raw reads=167936 periods=7
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed4TiB-65536
+    regression_test.go:870: actual giant uncommitted complete sparse wire=12436 CRC=eccd6310 selected exact physical-record+raw reads=598016 periods=9
+--- PASS: TestBacklogNativePeriodicSparseExport3746 (2.65s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed128MiB-4096 (1.67s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed128MiB-65536 (0.89s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed4TiB-4096 (0.05s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed4TiB-65536 (0.04s)
+PASS

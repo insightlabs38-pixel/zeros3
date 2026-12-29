@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /tmp/zs-resume
+base=/workspace/scratch/59970b1bf780
+export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp"
+exec 9>/tmp/native-stage-0329.lock;flock 9
+if test -f studies/3795/out/qualification.exit;then exit 0;fi
+for n in 3752 3755 3759;do test -f studies/$n/out/qualification.exit && test "$(cat studies/$n/out/qualification.exit)" = 0 || exit 0;done
+test "$(git hash-object /tmp/zs-base235/zeros3.go)" = 1baf52aba7b0f17a40d9b176629462465becff13
+w=$(mktemp -d "$TMPDIR/manifest3795.XXXXXX");trap 'rm -rf "$w"' EXIT
+sha256sum -c studies/3751/out/fixture.sha256
+mkdir -p "$base/zs-mumbling3751";tar -xzf studies/3751/out/native-fixture.tar.gz -C "$base/zs-mumbling3751"
+python studies/3754/producer.py "$base" >"$w/v4.json";cmp studies/3754/out/producer.json "$w/v4.json"
+python studies/3795/materialize.py /tmp/zs-base235/zeros3.go
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3795 '^TestBacklogNativeMumblingManifestAPI3795$' producer_guard235_test.go owner_helpers1467_test.go studies/3795/out
