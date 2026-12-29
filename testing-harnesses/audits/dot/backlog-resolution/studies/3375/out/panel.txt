@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeVMDK3375
+    regression_test.go:29: actual ext2.vmdk guest=4194304 present=196608 zero-marker=0 absent=3997696 exact
+    regression_test.go:34: actual ext2.vmdk native verified original=262144
+    regression_test.go:29: actual producer-off.vmdk guest=67108864 present=17563648 zero-marker=0 absent=49545216 exact
+    regression_test.go:29: actual producer-on.vmdk guest=67108864 present=17563648 zero-marker=0 absent=49545216 exact
+    regression_test.go:29: actual producer-zero.vmdk guest=67108864 present=17563648 zero-marker=65536 absent=49479680 exact
+    regression_test.go:34: actual producer-zero.vmdk native verified original=17629184
+--- PASS: TestBacklogNativeVMDK3375 (0.56s)
+PASS
