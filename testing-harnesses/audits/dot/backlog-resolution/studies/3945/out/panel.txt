@@ -1,0 +1,153 @@
+=== RUN   TestBacklogNativeParquetCrossWriter3945
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dfalse-fixed
+    regression_test.go:157: actual fair rawAllocated=3657728 selected=1 rewritten=1 carriedRead=4367067 carriedWritten=1264329
+    regression_test.go:211: actual compaction beforeAllocated=3657728 beforePacked=45 beforeLoose=0 afterPacked=45 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=32768 dict=false mode=fixed logical=3557820 namedChunks=45 namedRaw=3557820 packedStored=450796 inline=0 extents=45 allocated=1363968 recordsLocal=460170 coding=808095
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dfalse-cdc0
+    regression_test.go:157: actual fair rawAllocated=2658304 selected=1 rewritten=1 carriedRead=3346269 carriedWritten=924863
+    regression_test.go:211: actual compaction beforeAllocated=2658304 beforePacked=37 beforeLoose=0 afterPacked=37 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=32768 dict=false mode=cdc0 logical=3591434 namedChunks=37 namedRaw=2555868 packedStored=131536 inline=0 extents=52 allocated=1019904 recordsLocal=140098 coding=788781
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dfalse-cdc2
+    regression_test.go:157: actual fair rawAllocated=2990080 selected=1 rewritten=1 carriedRead=3686440 carriedWritten=890849
+    regression_test.go:211: actual compaction beforeAllocated=2990080 beforePacked=34 beforeLoose=0 afterPacked=34 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=32768 dict=false mode=cdc2 logical=3654190 namedChunks=34 namedRaw=2890536 packedStored=91995 inline=0 extents=44 allocated=987136 recordsLocal=100207 coding=794658
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dtrue-fixed
+    regression_test.go:157: actual fair rawAllocated=3559424 selected=1 rewritten=1 carriedRead=4208177 carriedWritten=1331973
+    regression_test.go:211: actual compaction beforeAllocated=3559424 beforePacked=38 beforeLoose=0 afterPacked=38 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=32768 dict=true mode=fixed logical=3456593 namedChunks=38 namedRaw=3456593 packedStored=576630 inline=0 extents=38 allocated=1429504 recordsLocal=585234 coding=750675
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dtrue-cdc0
+    regression_test.go:157: actual fair rawAllocated=2555904 selected=1 rewritten=1 carriedRead=3171549 carriedWritten=1006038
+    regression_test.go:211: actual compaction beforeAllocated=2555904 beforePacked=35 beforeLoose=0 afterPacked=35 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=32768 dict=true mode=cdc0 logical=3490760 namedChunks=35 namedRaw=2455194 packedStored=286955 inline=0 extents=50 allocated=1101824 recordsLocal=295293 coding=714761
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dtrue-cdc2
+    regression_test.go:157: actual fair rawAllocated=2891776 selected=1 rewritten=1 carriedRead=3551062 carriedWritten=957544
+    regression_test.go:211: actual compaction beforeAllocated=2891776 beforePacked=35 beforeLoose=0 afterPacked=35 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=32768 dict=true mode=cdc2 logical=3553574 namedChunks=35 namedRaw=2789920 packedStored=193385 inline=0 extents=45 allocated=1052672 recordsLocal=201708 coding=759852
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dfalse-fixed
+    regression_test.go:157: actual fair rawAllocated=3670016 selected=1 rewritten=1 carriedRead=4365292 carriedWritten=1413478
+    regression_test.go:211: actual compaction beforeAllocated=3670016 beforePacked=47 beforeLoose=0 afterPacked=47 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=8192 dict=false mode=fixed logical=3568004 namedChunks=47 namedRaw=3568004 packedStored=611977 inline=0 extents=47 allocated=1511424 recordsLocal=621593 coding=795901
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dfalse-cdc0
+    regression_test.go:157: actual fair rawAllocated=3416064 selected=1 rewritten=1 carriedRead=4104494 carriedWritten=1110427
+    regression_test.go:211: actual compaction beforeAllocated=3416064 beforePacked=46 beforeLoose=0 afterPacked=46 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=8192 dict=false mode=cdc0 logical=3608356 namedChunks=46 namedRaw=3312750 packedStored=314772 inline=0 extents=52 allocated=1208320 recordsLocal=324308 coding=790135
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dfalse-cdc2
+    regression_test.go:157: actual fair rawAllocated=3698688 selected=1 rewritten=1 carriedRead=4443998 carriedWritten=1324917
+    regression_test.go:211: actual compaction beforeAllocated=3698688 beforePacked=50 beforeLoose=0 afterPacked=50 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=8192 dict=false mode=cdc2 logical=3667609 namedChunks=50 namedRaw=3598202 packedStored=474715 inline=0 extents=52 allocated=1421312 recordsLocal=484678 coding=844255
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dtrue-fixed
+    regression_test.go:157: actual fair rawAllocated=3596288 selected=1 rewritten=1 carriedRead=4256187 carriedWritten=1489590
+    regression_test.go:211: actual compaction beforeAllocated=3596288 beforePacked=42 beforeLoose=0 afterPacked=42 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=8192 dict=true mode=fixed logical=3494245 namedChunks=42 namedRaw=3494245 packedStored=723612 inline=0 extents=42 allocated=1589248 recordsLocal=732676 coding=760850
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dtrue-cdc0
+    regression_test.go:157: actual fair rawAllocated=3334144 selected=1 rewritten=1 carriedRead=4013677 carriedWritten=1153906
+    regression_test.go:211: actual compaction beforeAllocated=3334144 beforePacked=47 beforeLoose=0 afterPacked=47 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=8192 dict=true mode=cdc0 logical=3526114 namedChunks=47 namedRaw=3230508 packedStored=366760 inline=0 extents=53 allocated=1249280 recordsLocal=376403 coding=781519
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dtrue-cdc2
+    regression_test.go:157: actual fair rawAllocated=3620864 selected=1 rewritten=1 carriedRead=4333181 carriedWritten=1404205
+    regression_test.go:211: actual compaction beforeAllocated=3620864 beforePacked=50 beforeLoose=0 afterPacked=50 afterLoose=0
+    regression_test.go:212: actual native producer=3912 group=8192 dict=true mode=cdc2 logical=3588037 namedChunks=50 namedRaw=3518630 packedStored=585107 inline=0 extents=52 allocated=1503232 recordsLocal=595064 coding=813077
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dfalse-fixed
+    regression_test.go:157: actual fair rawAllocated=3674112 selected=1 rewritten=1 carriedRead=4336710 carriedWritten=1537242
+    regression_test.go:211: actual compaction beforeAllocated=3674112 beforePacked=53 beforeLoose=0 afterPacked=53 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=8192 dict=false mode=fixed logical=3570811 namedChunks=53 namedRaw=3570811 packedStored=766435 inline=0 extents=53 allocated=1634304 recordsLocal=776881 coding=764377
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dfalse-cdc0
+    regression_test.go:157: actual fair rawAllocated=3514368 selected=1 rewritten=1 carriedRead=4194748 carriedWritten=1080788
+    regression_test.go:211: actual compaction beforeAllocated=3514368 beforePacked=50 beforeLoose=0 afterPacked=50 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=8192 dict=false mode=cdc0 logical=3562904 namedChunks=50 namedRaw=3411154 packedStored=292788 inline=0 extents=52 allocated=1175552 recordsLocal=302751 coding=782053
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dfalse-cdc2
+    regression_test.go:157: actual fair rawAllocated=3514368 selected=1 rewritten=1 carriedRead=4166652 carriedWritten=970999
+    regression_test.go:211: actual compaction beforeAllocated=3514368 beforePacked=47 beforeLoose=0 afterPacked=47 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=8192 dict=false mode=cdc2 logical=3623577 namedChunks=47 namedRaw=3410434 packedStored=210769 inline=0 extents=52 allocated=1069056 recordsLocal=220407 coding=754608
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dtrue-fixed
+    regression_test.go:157: actual fair rawAllocated=3547136 selected=1 rewritten=1 carriedRead=4227389 carriedWritten=1521788
+    regression_test.go:211: actual compaction beforeAllocated=3547136 beforePacked=45 beforeLoose=0 afterPacked=45 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=8192 dict=true mode=fixed logical=3486081 namedChunks=45 namedRaw=3443742 packedStored=733926 inline=0 extents=46 allocated=1617920 recordsLocal=743348 coding=782376
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dtrue-cdc0
+    regression_test.go:157: actual fair rawAllocated=3559424 selected=1 rewritten=1 carriedRead=4174249 carriedWritten=1660943
+    regression_test.go:211: actual compaction beforeAllocated=3559424 beforePacked=45 beforeLoose=0 afterPacked=45 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=8192 dict=true mode=cdc0 logical=3458528 namedChunks=45 namedRaw=3458528 packedStored=940846 inline=0 extents=45 allocated=1757184 recordsLocal=950381 coding=714498
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dtrue-cdc2
+    regression_test.go:157: actual fair rawAllocated=3563520 selected=1 rewritten=1 carriedRead=4184352 carriedWritten=1649142
+    regression_test.go:211: actual compaction beforeAllocated=3563520 beforePacked=52 beforeLoose=0 afterPacked=52 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=8192 dict=true mode=cdc2 logical=3459735 namedChunks=52 namedRaw=3459735 packedStored=919673 inline=0 extents=52 allocated=1748992 recordsLocal=929995 coding=723083
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dfalse-fixed
+    regression_test.go:157: actual fair rawAllocated=3629056 selected=1 rewritten=1 carriedRead=4315238 carriedWritten=1523872
+    regression_test.go:211: actual compaction beforeAllocated=3629056 beforePacked=53 beforeLoose=0 afterPacked=53 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=32768 dict=false mode=fixed logical=3527214 namedChunks=53 namedRaw=3527214 packedStored=730792 inline=0 extents=53 allocated=1622016 recordsLocal=741237 coding=786571
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dfalse-cdc0
+    regression_test.go:157: actual fair rawAllocated=3080192 selected=1 rewritten=1 carriedRead=3724677 carriedWritten=965488
+    regression_test.go:211: actual compaction beforeAllocated=3080192 beforePacked=42 beforeLoose=0 afterPacked=42 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=32768 dict=false mode=cdc0 logical=3510937 namedChunks=42 namedRaw=2978563 packedStored=215759 inline=0 extents=49 allocated=1060864 recordsLocal=224861 coding=744643
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dfalse-cdc2
+    regression_test.go:157: actual fair rawAllocated=2633728 selected=1 rewritten=1 carriedRead=3284926 carriedWritten=870936
+    regression_test.go:211: actual compaction beforeAllocated=2633728 beforePacked=38 beforeLoose=0 afterPacked=38 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=32768 dict=false mode=cdc2 logical=3628894 namedChunks=38 namedRaw=2533807 packedStored=116897 inline=0 extents=55 allocated=966656 recordsLocal=125583 coding=749369
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dtrue-fixed
+    regression_test.go:157: actual fair rawAllocated=3497984 selected=1 rewritten=1 carriedRead=4242679 carriedWritten=1372148
+    regression_test.go:211: actual compaction beforeAllocated=3497984 beforePacked=57 beforeLoose=0 afterPacked=57 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=32768 dict=true mode=fixed logical=3432797 namedChunks=57 namedRaw=3395132 packedStored=519549 inline=0 extents=58 allocated=1470464 recordsLocal=530285 coding=845799
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dtrue-cdc0
+    regression_test.go:157: actual fair rawAllocated=3522560 selected=1 rewritten=1 carriedRead=4151557 carriedWritten=1532052
+    regression_test.go:211: actual compaction beforeAllocated=3522560 beforePacked=57 beforeLoose=0 afterPacked=57 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=32768 dict=true mode=cdc0 logical=3417600 namedChunks=57 namedRaw=3417600 packedStored=792971 inline=0 extents=57 allocated=1630208 recordsLocal=803868 coding=732120
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dtrue-cdc2
+    regression_test.go:157: actual fair rawAllocated=3526656 selected=1 rewritten=1 carriedRead=4145685 carriedWritten=1527846
+    regression_test.go:211: actual compaction beforeAllocated=3526656 beforePacked=56 beforeLoose=0 afterPacked=56 afterLoose=0
+    regression_test.go:212: actual native producer=3943 group=32768 dict=true mode=cdc2 logical=3424429 namedChunks=56 namedRaw=3424429 packedStored=801534 inline=0 extents=56 allocated=1626112 recordsLocal=812318 coding=719464
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3944-g8192-d"token"-fixed
+    regression_test.go:157: actual fair rawAllocated=3604480 selected=1 rewritten=1 carriedRead=4245214 carriedWritten=1516595
+    regression_test.go:211: actual compaction beforeAllocated=3604480 beforePacked=51 beforeLoose=0 afterPacked=51 afterLoose=0
+    regression_test.go:212: actual native producer=3944 group=8192 dict="token" mode=fixed logical=3502196 namedChunks=51 namedRaw=3502196 packedStored=768873 inline=0 extents=51 allocated=1613824 recordsLocal=779090 coding=741521
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3944-g8192-d"token"-cdc0
+    regression_test.go:157: actual fair rawAllocated=3440640 selected=1 rewritten=1 carriedRead=4120950 carriedWritten=1103176
+    regression_test.go:211: actual compaction beforeAllocated=3440640 beforePacked=48 beforeLoose=0 afterPacked=48 afterLoose=0
+    regression_test.go:212: actual native producer=3944 group=8192 dict="token" mode=cdc0 logical=3490276 namedChunks=48 namedRaw=3338526 packedStored=316481 inline=0 extents=50 allocated=1200128 recordsLocal=326224 coding=780968
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3944-g8192-d"token"-cdc2
+    regression_test.go:157: actual fair rawAllocated=3432448 selected=1 rewritten=1 carriedRead=4053392 carriedWritten=995740
+    regression_test.go:211: actual compaction beforeAllocated=3432448 beforePacked=47 beforeLoose=0 afterPacked=47 afterLoose=0
+    regression_test.go:212: actual native producer=3944 group=8192 dict="token" mode=cdc2 logical=3542890 namedChunks=47 namedRaw=3329747 packedStored=268085 inline=0 extents=52 allocated=1093632 recordsLocal=277718 coding=722038
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3944-g32768-d"token"-fixed
+    regression_test.go:157: actual fair rawAllocated=3547136 selected=1 rewritten=1 carriedRead=4177847 carriedWritten=1515133
+    regression_test.go:211: actual compaction beforeAllocated=3547136 beforePacked=54 beforeLoose=0 afterPacked=54 afterLoose=0
+    regression_test.go:212: actual native producer=3944 group=32768 dict="token" mode=fixed logical=3444400 namedChunks=54 namedRaw=3444400 packedStored=776698 inline=0 extents=54 allocated=1609728 recordsLocal=787257 coding=731812
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3944-g32768-d"token"-cdc0
+    regression_test.go:157: actual fair rawAllocated=2994176 selected=1 rewritten=1 carriedRead=3624285 carriedWritten=995766
+    regression_test.go:211: actual compaction beforeAllocated=2994176 beforePacked=43 beforeLoose=0 afterPacked=43 afterLoose=0
+    regression_test.go:212: actual native producer=3944 group=32768 dict="token" mode=cdc0 logical=3424402 namedChunks=43 namedRaw=2892028 packedStored=259837 inline=0 extents=50 allocated=1093632 recordsLocal=269043 coding=730739
+=== RUN   TestBacklogNativeParquetCrossWriter3945/producer-3944-g32768-d"token"-cdc2
+    regression_test.go:157: actual fair rawAllocated=2600960 selected=1 rewritten=1 carriedRead=3226194 carriedWritten=908985
+    regression_test.go:211: actual compaction beforeAllocated=2600960 beforePacked=39 beforeLoose=0 afterPacked=39 afterLoose=0
+    regression_test.go:212: actual native producer=3944 group=32768 dict="token" mode=cdc2 logical=3534084 namedChunks=39 namedRaw=2500780 packedStored=180532 inline=0 extents=55 allocated=1003520 recordsLocal=189330 coding=723671
+--- PASS: TestBacklogNativeParquetCrossWriter3945 (50.96s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dfalse-fixed (1.05s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dfalse-cdc0 (2.27s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dfalse-cdc2 (0.72s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dtrue-fixed (3.70s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dtrue-cdc0 (1.30s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g32768-dtrue-cdc2 (3.44s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dfalse-fixed (4.72s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dfalse-cdc0 (1.03s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dfalse-cdc2 (2.67s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dtrue-fixed (1.23s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dtrue-cdc0 (1.85s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3912-g8192-dtrue-cdc2 (0.88s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dfalse-fixed (2.48s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dfalse-cdc0 (0.76s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dfalse-cdc2 (0.58s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dtrue-fixed (2.09s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dtrue-cdc0 (1.06s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g8192-dtrue-cdc2 (2.27s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dfalse-fixed (1.11s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dfalse-cdc0 (0.60s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dfalse-cdc2 (1.75s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dtrue-fixed (1.04s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dtrue-cdc0 (2.36s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3943-g32768-dtrue-cdc2 (0.90s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3944-g8192-d"token"-fixed (1.92s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3944-g8192-d"token"-cdc0 (1.30s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3944-g8192-d"token"-cdc2 (2.03s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3944-g32768-d"token"-fixed (1.16s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3944-g32768-d"token"-cdc0 (2.05s)
+    --- PASS: TestBacklogNativeParquetCrossWriter3945/producer-3944-g32768-d"token"-cdc2 (0.64s)
+PASS
