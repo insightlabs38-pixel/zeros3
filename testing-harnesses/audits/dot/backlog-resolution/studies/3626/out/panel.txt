@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativePlanCostTrace3626
+    regression_test.go:161: pass=1 prefix="g0/" options=65 planned=829936 elapsed=1.714 cache bytes=208896 entries=99 written=99 skipped=0
+    regression_test.go:174: pass=1 actual cache file groups=16
+    regression_test.go:161: pass=2 prefix="g1/" options=69 planned=826357 elapsed=0.060 cache bytes=475136 entries=197 written=99 skipped=0
+    regression_test.go:174: pass=2 actual cache file groups=33
+    regression_test.go:161: pass=3 prefix="g0/" options=65 planned=829936 elapsed=0.011 cache bytes=475136 entries=197 written=0 skipped=0
+    regression_test.go:174: pass=3 actual cache file groups=33
+    regression_test.go:161: pass=4 prefix="g2/" options=64 planned=880245 elapsed=0.054 cache bytes=638976 entries=288 written=92 skipped=0
+    regression_test.go:174: pass=4 actual cache file groups=45
+    regression_test.go:161: pass=5 prefix="" options=231 planned=537329 elapsed=0.091 cache bytes=675840 entries=345 written=58 skipped=0
+    regression_test.go:174: pass=5 actual cache file groups=48
+    regression_test.go:230: kind="H" hits=0 misses=4 prepared=4 unique=4 ambiguous=0 compressed=44 median preparation elapsed=1911697ns compression=52439ns lookup=0ns
+    regression_test.go:230: kind="F" hits=166 misses=124 prepared=124 unique=124 ambiguous=0 compressed=333461 median preparation elapsed=377290ns compression=6059ns lookup=7712ns
+    regression_test.go:230: kind="D" hits=68 misses=77 prepared=77 unique=77 ambiguous=0 compressed=4309 median preparation elapsed=5929ns compression=3725ns lookup=7261ns
+    regression_test.go:230: kind="E" hits=0 misses=79 prepared=2 unique=0 ambiguous=2 compressed=452 median preparation elapsed=0ns compression=77677ns lookup=0ns
+    regression_test.go:230: kind="P" hits=88 misses=95 prepared=95 unique=95 ambiguous=0 compressed=22278 median preparation elapsed=238921ns compression=21452ns lookup=14232ns
+    regression_test.go:230: kind="J" hits=39 misses=42 prepared=42 unique=42 ambiguous=0 compressed=172198 median preparation elapsed=227734ns compression=7481ns lookup=18848ns
+    regression_test.go:230: kind="R" hits=4 misses=1 prepared=4 unique=1 ambiguous=3 compressed=12616 median preparation elapsed=15256130ns compression=192851ns lookup=41402ns
+    regression_test.go:244: events=1135 sha=2262f5877ec5c6eb5ba93c9bc1786f971d04e330079e3b40484fc5151aed3a9c
+--- PASS: TestBacklogNativePlanCostTrace3626 (2.20s)
+PASS
