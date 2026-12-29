@@ -15,6 +15,7 @@ assert call('nix-store','--query','--references',dep)==source and call('nix-stor
 raw={}
 for p in (source,dep):
  raw[p]=subprocess.check_output([str(tool/'nix-store'),'--dump',p],env=env)
+(d/'dependent-cache.nar').write_bytes(raw[dep])
 assert sha(raw[source])==next(r['wire_sha']for r in json.load(open(pathlib.Path(__file__).parent.parent/'3543/out/result.json'))['rows']if r['name']=='original')
 def entries(cache):
  rows=[]
