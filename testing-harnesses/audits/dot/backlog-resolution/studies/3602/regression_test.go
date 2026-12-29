@@ -68,9 +68,9 @@ func TestBacklogNativeNARMetaWindows3602(t *testing.T) {
 		r0 := roots[tag]
 		all := map[int][]metrics{}
 		for round := 0; round < 2; round++ {
-			order := []int{0, 128, 1024, 4096, 16384}
+			order := []int{0, 128, 1024, 4096, 16384, -4096, -1024}
 			if round == 1 {
-				order = []int{16384, 4096, 1024, 128, 0}
+				order = []int{-1024, -4096, 16384, 4096, 1024, 128, 0}
 			}
 			for _, size := range order {
 				s, e := OpenStore(dir)
@@ -81,6 +81,10 @@ func TestBacklogNativeNARMetaWindows3602(t *testing.T) {
 				var input io.ReaderAt = rr
 				if size > 0 {
 					input = &narMetaWindow3600{r: rr, base: 0, end: r.Size(), buf: make([]byte, size)}
+				} else if size == -4096 {
+					input = newNarMetaWindowLRU3610(rr, 0, r.Size(), 4096, 2)
+				} else if size == -1024 {
+					input = newNarMetaWindowLRU3610(rr, 0, r.Size(), 1024, 4)
 				}
 				runtime.GC()
 				var a, b runtime.MemStats
@@ -121,6 +125,6 @@ func TestBacklogNativeNARMetaWindows3602(t *testing.T) {
 				must(s.Close())
 			}
 		}
-		t.Logf("actual native %s nodes=%d baseline=%+v 128=%+v 1KiB=%+v 4KiB=%+v 16KiB=%+v", tag, len(exactNodes), all[0], all[128], all[1024], all[4096], all[16384])
+		t.Logf("actual native %s nodes=%d baseline=%+v 128=%+v 1KiB=%+v 4KiB=%+v 16KiB=%+v 4KiB-two=%+v 1KiB-four=%+v", tag, len(exactNodes), all[0], all[128], all[1024], all[4096], all[16384], all[-4096], all[-1024])
 	}
 }
