@@ -15,13 +15,14 @@ case ${4:-ci} in
  ci) stamp=ci ;;
  cp) stamp=cp ;;
  cw) stamp=cw ;;
+ dd) stamp=dd ;;
  *) exit 2;;
 esac
 diff -u "$D/raw/$stamp-source.txt" <(cd "$src";git hash-object "${files[@]}")
 # Only reflection names differ from the BR control. Retain both generated hashes.
 diff -u <(tail -3 "$D/raw/bvc-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
 sed -i -e 's/"OutputGroups"/"SerialPeers"/g' -e 's/"OutputCharged"/"SerialCapacity"/g' -e 's/"OutputRefused"/"SerialRefused"/g' -e 's/"OutputBytes"/"SerialShared"/g' "$d/lab.go"
-if [[ $stamp == cp || $stamp == cw ]];then
+if [[ $stamp == cp || $stamp == cw || $stamp == dd ]];then
  # Expose copied SHA work through the existing optional lab counters.
  diff -u <(tail -3 "$D/raw/ci-build.txt"|head -2) <(git hash-object "$d/lab.go" "$D/code/bounded.py")
  sed -i '/g0, b0, d0 := counter/i\        joined0:=counter("PrefixJoined")
