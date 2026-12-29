@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56836,7 +56836,9 @@
+ 	held := map[int32]*reachManifest{} // of earlier manifests that more roots name
+ 	usable, seenManifest := make([]bool, mans.len()), make([]bool, mans.len())
+ 	claimed := map[int32][32]byte{} // the digest that a sound root records, when the UUID's first root records another
+-	tbl := newDigestTable(mans.len())
++	hint3766 := mans.len()
++	if reachMode3766.Load()!=0 && hint3766>=512 && hint3766<=reachBlock {hint3766=0}
++	tbl := newDigestTable(hint3766)
+ 	if o.graph != nil {
+ 		o.graph.adopt(mans, tbl)
+ 	}
+@@ -57105,7 +57107,13 @@
+ 	}
+ 	for ub := 0; ub < mans.len(); ub += reachBlock {
+ 		ue := min(ub+reachBlock, mans.len())
+-		analyzeBlock(ub, ue)
++ 		analyzeBlock(ub, ue)
++		if ub==0 && hint3766==0 && mans.len()>=512 {
++			hint3766=chooseReachHint3766(mans.len(),verdicts)
++			if tbl.len()!=0 {panic("test-only hint after merge")}
++			*tbl=*newDigestTable(hint3766)
++		}
++		if ub==0 {reachChosen3766.Store(int64(hint3766))}
+ 		mergeSteps(ue)
+ 		for i, v := range verdicts {
+ 			if v != nil {
