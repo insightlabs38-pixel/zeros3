@@ -1,0 +1,124 @@
+{
+  "rows": [
+    {
+      "name": "orig-gzip4k",
+      "paths": 1212,
+      "logical_path_bytes": 4238427,
+      "logical_holes": 13424,
+      "stats": {
+        "metadata_physical": 13471,
+        "metadata_blocks": 14,
+        "file_data_read_bytes": 1312064,
+        "fragment_physical": 6434,
+        "fragment_files": 976,
+        "hole_blocks": 228
+      },
+      "actual_fragment_count": 6
+    },
+    {
+      "name": "orig-gzip128k",
+      "paths": 1212,
+      "logical_path_bytes": 4238427,
+      "logical_holes": 13424,
+      "stats": {
+        "metadata_physical": 12765,
+        "metadata_blocks": 13,
+        "file_data_read_bytes": 981614,
+        "fragment_physical": 6313,
+        "fragment_files": 978,
+        "hole_blocks": 226
+      },
+      "actual_fragment_count": 1
+    },
+    {
+      "name": "orig-zstd128k",
+      "paths": 1212,
+      "logical_path_bytes": 4238427,
+      "logical_holes": 13424,
+      "stats": {
+        "metadata_physical": 9594,
+        "metadata_blocks": 13,
+        "file_data_read_bytes": 895150,
+        "fragment_physical": 5510,
+        "fragment_files": 978,
+        "hole_blocks": 226
+      },
+      "actual_fragment_count": 1
+    },
+    {
+      "name": "orig-lz4-64k",
+      "paths": 1212,
+      "logical_path_bytes": 4238427,
+      "logical_holes": 13424,
+      "stats": {
+        "metadata_physical": 22750,
+        "metadata_blocks": 13,
+        "file_data_read_bytes": 1344890,
+        "fragment_physical": 10479,
+        "fragment_files": 978,
+        "hole_blocks": 226
+      },
+      "actual_fragment_count": 1
+    },
+    {
+      "name": "orig-xz128k",
+      "paths": 1212,
+      "logical_path_bytes": 4238427,
+      "logical_holes": 13424,
+      "stats": {
+        "metadata_physical": 8099,
+        "metadata_blocks": 13,
+        "file_data_read_bytes": 843534,
+        "fragment_physical": 5240,
+        "fragment_files": 978,
+        "hole_blocks": 226
+      },
+      "actual_fragment_count": 1
+    },
+    {
+      "name": "orig-plain",
+      "paths": 1212,
+      "logical_path_bytes": 4238427,
+      "logical_holes": 13424,
+      "stats": {
+        "metadata_physical": 70208,
+        "metadata_blocks": 14,
+        "file_data_read_bytes": 4202541,
+        "fragment_physical": 21335,
+        "fragment_files": 976,
+        "hole_blocks": 228
+      },
+      "actual_fragment_count": 6
+    },
+    {
+      "name": "hold-gzip128k",
+      "paths": 1214,
+      "logical_path_bytes": 72395867,
+      "logical_holes": 66729072,
+      "stats": {
+        "metadata_physical": 12808,
+        "metadata_blocks": 14,
+        "file_data_read_bytes": 1002095,
+        "hole_blocks": 735,
+        "fragment_physical": 6313,
+        "fragment_files": 978
+      },
+      "actual_fragment_count": 1
+    },
+    {
+      "name": "hold-zstd64k",
+      "paths": 1214,
+      "logical_path_bytes": 72395867,
+      "logical_holes": 66925680,
+      "stats": {
+        "metadata_physical": 9726,
+        "metadata_blocks": 14,
+        "file_data_read_bytes": 948898,
+        "hole_blocks": 1247,
+        "fragment_physical": 5510,
+        "fragment_files": 978
+      },
+      "actual_fragment_count": 1
+    }
+  ]
+}

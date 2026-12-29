@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342550,3 +342550,195 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// TARProjectionResult describes the selected immutable source and a new
++// atomic FileTree. TAR hardlinks share their resolved target's inode metadata.
++type TARProjectionResult struct {
++	Tree, Volume, SourceCommitment                                                                                                                     string
++	Generation, SourceGeneration                                                                                                                       uint64
++	Files, Directories, ImplicitDirectories, Symlinks, Hardlinks, Xattrs, LogicalBytes, MappedBytes, HoleBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
++}
++
++func (s *Store) ProjectTAR(volume string, gen uint64, offset, length int64, verify bool) (res TARProjectionResult, err error) {
++	v, e := s.VolumeOpenTAR(volume, gen, offset, length)
++	if e != nil {
++		return res, e
++	}
++	defer v.Close()
++	src := v.owner.Root()
++	res.Volume, res.SourceGeneration, res.SourceCommitment = src.Volume, src.Gen, hex.EncodeToString(src.commit[:])
++	t, e := s.fileTreeNew()
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	c := t.composer()
++	in, e := c.open(ComposeSource{Volume: src.Volume, Generation: src.Gen})
++	if e != nil {
++		return res, e
++	}
++	dir := map[string]bool{"": true}
++	explicit := map[string]bool{}
++	attrs := func(path string, n TarNode) error {
++		h := n.Header
++		if h.Uid < 0 || h.Gid < 0 || uint64(h.Uid) > math.MaxUint32 || uint64(h.Gid) > math.MaxUint32 || h.Mode < 0 || h.Mode > 0o7777 {
++			return tarViewBad("metadata outside FileTree representation")
++		}
++		mode, uid, gid := uint32(h.Mode), uint32(h.Uid), uint32(h.Gid)
++		tm := h.ModTime
++		if tm.IsZero() {
++			tm = time.Unix(0, 0).UTC()
++		}
++		if e := t.SetAttr(path, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &tm}); e != nil {
++			return e
++		}
++		for _, key := range slices.Sorted(maps.Keys(h.Xattrs)) {
++			if e := t.SetXattr(path, key, []byte(h.Xattrs[key])); e != nil {
++				return e
++			}
++			res.Xattrs++
++		}
++		return nil
++	}
++	ensure := func(name string) error {
++		var missing []string
++		for !dir[name] {
++			if i, ok := v.byName[name]; ok && v.nodes[i].Header.Typeflag != tar.TypeDir {
++				return tarViewBad("nondirectory archive ancestor")
++			}
++			missing = append(missing, name)
++			at := strings.LastIndexByte(name, '/')
++			if at < 0 {
++				name = ""
++			} else {
++				name = name[:at]
++			}
++		}
++		for i := len(missing) - 1; i >= 0; i-- {
++			name := missing[i]
++			if e := t.Mkdir("/"+name, 0o755); e != nil {
++				return e
++			}
++			dir[name] = true
++			res.Directories++
++		}
++		return nil
++	}
++	var aa, bb []byte
++	for _, n := range v.nodes {
++		path := "/" + n.Name
++		h := n.Header
++		if h.Typeflag == tar.TypeDir {
++			if e := ensure(n.Name); e != nil {
++				return res, e
++			}
++			explicit[n.Name] = true
++			continue
++		}
++		at := strings.LastIndexByte(n.Name, '/')
++		if at >= 0 {
++			if e := ensure(n.Name[:at]); e != nil {
++				return res, e
++			}
++		}
++		switch h.Typeflag {
++		case tar.TypeReg:
++			f, e := t.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, uint32(h.Mode)&0o7777)
++			if e != nil {
++				return res, e
++			}
++			project := func() error {
++				if e := f.Truncate(h.Size); e != nil {
++					return e
++				}
++				var mapped int64
++				for _, r := range n.extents {
++					if e := c.place(f, r.Logical, in, v.offset+r.Physical, r.Length, nil); e != nil {
++						return e
++					}
++					mapped += r.Length
++				}
++				res.MappedBytes += mapped
++				res.HoleBytes += h.Size - mapped
++				if verify && h.Size > 0 {
++					if aa == nil {
++						aa = make([]byte, 1<<20)
++						bb = make([]byte, 1<<20)
++					}
++					a := &TarFile{v: v, node: n}
++					for at := int64(0); at < h.Size; {
++						k := min(int64(len(aa)), h.Size-at)
++						x, e := a.ReadAt(aa[:k], at)
++						if e != nil || int64(x) != k {
++							return cmp.Or(e, io.ErrUnexpectedEOF)
++						}
++						y, e := f.ReadAt(bb[:k], at)
++						if e != nil || int64(y) != k {
++							return cmp.Or(e, io.ErrUnexpectedEOF)
++						}
++						if !bytes.Equal(aa[:k], bb[:k]) {
++							return tarViewBad("staged projection differs")
++						}
++						at += k
++						res.VerifiedBytes += k
++					}
++				}
++				return nil
++			}
++			if e = cmp.Or(project(), f.Close()); e != nil {
++				return res, e
++			}
++			res.Files++
++			res.LogicalBytes += h.Size
++		case tar.TypeSymlink:
++			if e := t.Symlink(h.Linkname, path); e != nil {
++				return res, e
++			}
++			res.Symlinks++
++		case tar.TypeLink:
++			continue
++		default:
++			return res, tarViewBad("unsupported FileTree projection member type")
++		}
++		if e := attrs(path, n); e != nil {
++			return res, e
++		}
++	}
++	for _, n := range v.nodes {
++		if n.Header.Typeflag == tar.TypeLink {
++			f, e := v.OpenFile(n.Name)
++			if e != nil {
++				return res, e
++			}
++			if e = t.Link("/"+f.node.Name, "/"+n.Name); e != nil {
++				return res, e
++			}
++			res.Hardlinks++
++		}
++	}
++	// Set directory metadata after descendants. Missing directory headers
++	// receive deterministic conventional defaults, not host-local attributes.
++	for _, name := range slices.Sorted(maps.Keys(dir)) {
++		if explicit[name] {
++			if e := attrs("/"+name, v.nodes[v.byName[name]]); e != nil {
++				return res, e
++			}
++		} else {
++			res.ImplicitDirectories++
++			mode := uint32(0o755)
++			uid, gid := uint32(0), uint32(0)
++			tm := time.Unix(0, 0).UTC()
++			if e := t.SetAttr("/"+name, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &tm}); e != nil {
++				return res, e
++			}
++		}
++	}
++	res.Directories++
++	res.NamedBytes, res.CopiedBytes = c.named, c.copied
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Tree, res.Generation = out.Tree, out.Gen
++	return res, nil
++}

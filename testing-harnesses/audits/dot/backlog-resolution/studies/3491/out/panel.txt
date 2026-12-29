@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeTrainingProtection3491
+    regression_test.go:23: actual seed=17 step=4 checkpoint=116696 protected=160272 all 45 pair losses exact, 12 native tensors exact
+    regression_test.go:23: actual seed=17 step=5 checkpoint=116696 protected=160272 all 45 pair losses exact, 12 native tensors exact
+    regression_test.go:23: actual seed=43 step=4 checkpoint=231920 protected=310568 all 45 pair losses exact, 12 native tensors exact
+    regression_test.go:23: actual seed=43 step=5 checkpoint=231928 protected=310576 all 45 pair losses exact, 12 native tensors exact
+    regression_test.go:23: actual seed=91 step=4 checkpoint=347136 protected=452536 all 45 pair losses exact, 12 native tensors exact
+    regression_test.go:23: actual seed=91 step=5 checkpoint=347136 protected=452536 all 45 pair losses exact, 12 native tensors exact
+--- PASS: TestBacklogNativeTrainingProtection3491 (1.72s)
+PASS
