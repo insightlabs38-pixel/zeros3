@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "5db8fae0dc5caae29c8454c9cbdecc57af7e96e3a4c935444718f704b480ec62"
+ 
+ // END rgProducerSource
+ 
+@@ -327578,8 +327578,19 @@
+ // exactly; a header or payload that crosses End is an error. fn gets the page with
+ // Off/HdrLen set; the raw header is hdr (valid only during the call).
+ func (f *repPQFile) Pages(r io.ReaderAt, c *repPQChunk, fn func(p *repPQPage, hdr []byte) error) error {
++	var scratch []byte
++	return f.pagesScratch(r, c, fn, &scratch)
++}
++
++// pagesScratch is only for a synchronous internal consumer that does not
++// retain header slices between calls. Every physical read remains fresh.
++func (f *repPQFile) pagesScratch(r io.ReaderAt, c *repPQChunk, fn func(p *repPQPage, hdr []byte) error, scratch *[]byte) error {
+ 	off := c.Start
+-	win := make([]byte, 0, 512)
++	win := *scratch
++	if cap(win) < 512 {
++		win = make([]byte, 0, 512)
++		*scratch = win
++	}
+ 	n := 0
+ 	for off < c.End {
+ 		if n++; n > f.lim.MaxPages {
+@@ -327594,6 +327605,7 @@
+ 			}
+ 			if int64(cap(win)) < w {
+ 				win = make([]byte, 0, w)
++				*scratch = win
+ 			}
+ 			win = win[:w]
+ 			if err := repPQreadFull(r, win, off); err != nil {
+@@ -331122,9 +331134,10 @@
+ 		}
+ 		remaining := size
+ 		pages := 0
++		var pageScratch []byte
+ 		for ri := range f.RowGroups {
+ 			for ci := range f.RowGroups[ri].Chunks {
+-				err = f.Pages(src, &f.RowGroups[ri].Chunks[ci], func(p *repPQPage, hdr []byte) error {
++				err = f.pagesScratch(src, &f.RowGroups[ri].Chunks[ci], func(p *repPQPage, hdr []byte) error {
+ 					if !repStructuredReserve(&headerWork, int64(len(hdr)), 16<<20) {
+ 						return fmt.Errorf("%w: cumulative Parquet page headers", errRepLimit)
+ 					}
+@@ -331142,7 +331155,7 @@
+ 					}
+ 					remaining -= int64(p.Comp)
+ 					return b.budget.inspect(int64(p.Uncomp))
+-				})
++				}, &pageScratch)
+ 				if err != nil {
+ 					return nil, err
+ 				}
