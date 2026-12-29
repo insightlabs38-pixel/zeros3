@@ -1,0 +1,28 @@
+type ftAliasHistoryIDs []uint64
+func(a *ftAliasHistoryIDs)String()string{return fmt.Sprint([]uint64(*a))}
+func(a *ftAliasHistoryIDs)Set(s string)error{n,e:=strconv.ParseUint(s,10,64);if e!=nil||n==0{return fmt.Errorf("want a nonzero integer")};*a=append(*a,n);return nil}
+func runTreeAliasHistoryCLI(args []string)error{
+ f:=flag.NewFlagSet("tree alias-history",flag.ContinueOnError);f.Usage=func(){fmt.Fprintln(f.Output(),treeUsage)}
+ dir:=f.String("store","./zeros3-data","offline store")
+ var gens,ids ftAliasHistoryIDs;f.Var(&gens,"gen","explicit first-parent generation, repeat");f.Var(&ids,"inode","selected starting regular-file inode, repeat")
+ origin:=f.String("origin","","exact starting root commitment")
+ maxEvents:=f.Int64("max-events",0,"cumulative event budget");var maxBytes volSizeFlag;f.Var(&maxBytes,"max-alias-bytes","cumulative variable alias byte budget")
+ if e:=f.Parse(args);e!=nil{return e}
+ seen:=map[string]bool{};f.Visit(func(x *flag.Flag){seen[x.Name]=true})
+ raw,e:=hex.DecodeString(*origin)
+ if e!=nil||len(raw)!=32||f.NArg()!=1||!validSnapshotUUID(f.Arg(0))||len(gens)==0||len(ids)==0||!seen["max-events"]||!seen["max-alias-bytes"]{return fmt.Errorf("tree alias history: explicit origin, tree, generations, inodes and budgets required")}
+ if _,e=os.Stat(filepath.Join(*dir,"FORMAT.json"));e!=nil{return e}
+ lock,e:=acquireStoreLock(*dir,false);if e!=nil{return e};defer lock.release()
+ s,e:=OpenStoreShared(*dir);if e!=nil{return e};defer s.Close()
+ enc:=json.NewEncoder(os.Stdout)
+ type alias struct{Path string `json:"path"`;Raw []byte `json:"path_base64,omitempty"`}
+ type event struct{Generation uint64 `json:"generation"`;Commitment string `json:"commitment"`;Ino uint64 `json:"inode"`;Aliases []alias `json:"aliases"`}
+ stat,e:=s.FileTreeAliasHistory(f.Arg(0),gens,[32]byte(raw),ids,*maxEvents,int64(maxBytes),func(x FileTreeAliasHistoryEvent)error{
+  out:=event{Generation:x.Generation,Commitment:hex.EncodeToString(x.Commitment[:]),Ino:x.Ino,Aliases:make([]alias,0,len(x.Aliases))}
+  for _,path:=range x.Aliases{a:=alias{Path:path};if !utf8.ValidString(path){a.Raw=[]byte(path)};out.Aliases=append(out.Aliases,a)}
+  return enc.Encode(out)
+ })
+ // Successful callbacks remain visible on a late failure; the API counts them.
+ if e!=nil{return e}
+ return json.NewEncoder(os.Stderr).Encode(stat)
+}
