@@ -1,0 +1,2 @@
+# Build-only correction for shared #814 proof references
+3892 actual shared compile failed before any test because3883 retained unused bytes import from the original test prefix. Preserve exact initial compile error and runner. This correction removes only that unused import, keeps all original test assertions and 3890 semantic/transport test unchanged, recompiles same #814 source once, then runs separate actual panels and independent external receiver. No source patch or change of acceptance criteria; no duplicated successful test.
