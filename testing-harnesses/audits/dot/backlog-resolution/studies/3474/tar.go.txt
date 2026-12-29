@@ -1,0 +1,71 @@
+// TarView is a logical sparse-aware index of one immutable TAR source.
+// The standard library supplies semantic header validation. A separate
+// physical-record walk accounts for actual source extents; no file
+// payload is read while indexing, other than standard reader boundary
+// checks. Paths are archive-local identifiers, never host paths.
+type TarView struct{r io.ReaderAt;owner *VolumeReader;offset,size int64;nodes []TarNode;byName map[string]int}
+type TarExtent struct{Logical,Physical,Length int64}
+type TarNode struct{Name string;Header tar.Header;extents []TarExtent}
+type TarFile struct{v *TarView;node TarNode}
+func tarViewBad(s string)error{return fmt.Errorf("TAR view: %s",s)}
+func(v *TarView)read(p []byte,off int64)error{if off<0||off>v.size||int64(len(p))>v.size-off{return tarViewBad("source range")};n,e:=v.r.ReadAt(p,v.offset+off);if n!=len(p){return cmp.Or(e,io.ErrUnexpectedEOF)};if e!=nil&&e!=io.EOF{return e};return nil}
+func tarViewName(name string,dir bool)(string,error){
+ if strings.HasPrefix(name,"/")||strings.ContainsAny(name,"\x00"){return "",tarViewBad("nonlocal archive name")}
+ for strings.HasPrefix(name,"./"){name=name[2:]};if dir{name=strings.TrimSuffix(name,"/")};if name=="."||name==""{if dir{return "",nil};return "",tarViewBad("empty archive file name")}
+ for _,s:=range strings.Split(name,"/"){if s==""||s=="."||s==".."{return "",tarViewBad("noncanonical archive path")}};return name,nil
+}
+func tarViewRound(n int64)(int64,error){if n<0||n>math.MaxInt64-511{return 0,tarViewBad("record size")};return (n+511)&^511,nil}
+func(v *TarView)rawHeader(cursor int64)(int64,int64,byte,error){
+ var h [512]byte
+ for{if e:=v.read(h[:],cursor);e!=nil{return 0,0,0,e};if !tarHeaderOK(h[:]){return 0,0,0,tarViewBad("raw header checksum")};n,ok:=tarEntrySize(h[:]);typ:=h[156]
+  switch typ{case tar.TypeXHeader,tar.TypeGNULongName,tar.TypeGNULongLink:if !ok{return 0,0,0,tarViewBad("metadata record size")};p,e:=tarViewRound(n);if e!=nil||cursor>v.size-512||p>v.size-cursor-512{return 0,0,0,tarViewBad("metadata record extent")};cursor+=512+p
+  case tar.TypeXGlobalHeader:return 0,0,0,tarViewBad("global PAX scope is not indexed")
+  default:if !ok{n=-1};return cursor+512,n,typ,nil}
+ }
+}
+func(v *TarView)sparseExtents(start,payload,stored,logical int64)([]TarExtent,error){
+ if payload<=start||payload>v.size||start<0||(payload-start)%512!=0||stored<payload-start{return nil,tarViewBad("GNU sparse map extent")}
+ rd:=bufio.NewReaderSize(io.NewSectionReader(v.r,v.offset+start,payload-start),128);read:=func()(int64,error){b,e:=rd.ReadSlice('\n');if e!=nil||len(b)<2||len(b)>21{return 0,tarViewBad("GNU sparse decimal field")};n,e:=strconv.ParseInt(string(b[:len(b)-1]),10,64);if e!=nil||n<0{return 0,tarViewBad("GNU sparse decimal value")};return n,nil}
+ count,e:=read();if e!=nil{return nil,e};if count>(payload-start)/4{return nil,tarViewBad("GNU sparse map count")}
+ var out []TarExtent;var end,total int64
+ for i:=int64(0);i<count;i++{off,e:=read();if e!=nil{return nil,e};n,e:=read();if e!=nil{return nil,e};if off<end||off>logical||n>logical-off{return nil,tarViewBad("GNU sparse logical extent")};if n==0{if i+1!=count||off!=logical{return nil,tarViewBad("GNU sparse zero-length row")};continue};if off%512!=0||n%512!=0&&off+n!=logical{return nil,tarViewBad("GNU sparse block alignment")};if n>stored-(payload-start)-total{return nil,tarViewBad("GNU sparse physical extent")};out=append(out,TarExtent{Logical:off,Physical:payload+total,Length:n});total+=n;end=off+n}
+ var pad [512]byte;for{n,e:=rd.Read(pad[:]);for _,z:=range pad[:n]{if z!=0{return nil,tarViewBad("GNU sparse map padding")}};if e==io.EOF{break};if e!=nil{return nil,e}}
+ if total!=stored-(payload-start){return nil,tarViewBad("GNU sparse stored length")};return out,nil
+}
+func OpenTARView(r io.ReaderAt,size,offset,length int64)(*TarView,error){
+ if r==nil||size<0||offset<0||offset>size{return nil,tarViewBad("source geometry")};if length==0{length=size-offset};if length<0||length>size-offset{return nil,tarViewBad("view geometry")}
+ v:=&TarView{r:r,offset:offset,size:length,byName:map[string]int{}}
+ sr:=io.NewSectionReader(r,offset,length);tr:=tar.NewReader(sr);var cursor int64
+ for{h,e:=tr.Next();if e==io.EOF{break};if e!=nil{return nil,e};if h.Size<0||h.Typeflag==tar.TypeXGlobalHeader||h.Typeflag==tar.TypeGNUSparse{return nil,tarViewBad("unsupported TAR semantic profile")}
+  payload,e:=sr.Seek(0,io.SeekCurrent);if e!=nil{return nil,e};start,stored,rawType,e:=v.rawHeader(cursor);if e!=nil{return nil,e}
+  if h.PAXRecords["size"]!=""{stored,e=strconv.ParseInt(h.PAXRecords["size"],10,64);if e!=nil||stored<0{return nil,tarViewBad("PAX stored size")}}
+  if stored<0{return nil,tarViewBad("raw stored size profile")};rounded,e:=tarViewRound(stored);if e!=nil||start>length||rounded>length-start{return nil,tarViewBad("physical member bounds")};cursor=start+rounded
+  name,e:=tarViewName(h.Name,h.Typeflag==tar.TypeDir);if e!=nil{return nil,e};if _,ok:=v.byName[name];ok{return nil,tarViewBad("duplicate archive path")}
+  n:=TarNode{Name:name,Header:*h};n.Header.PAXRecords=maps.Clone(h.PAXRecords);n.Header.Xattrs=maps.Clone(h.Xattrs)
+  major,minor:=h.PAXRecords["GNU.sparse.major"],h.PAXRecords["GNU.sparse.minor"];sparse:=major!=""||minor!=""||h.PAXRecords["GNU.sparse.map"]!=""
+  if h.Typeflag==tar.TypeReg{
+   if rawType!=tar.TypeReg&&rawType!=tar.TypeRegA{return nil,tarViewBad("raw regular file type differs")}
+   if sparse{if major!="1"||minor!="0"{return nil,tarViewBad("unsupported GNU sparse map version")};n.extents,e=v.sparseExtents(start,payload,stored,h.Size);if e!=nil{return nil,e}
+   }else{if start!=payload||stored!=h.Size{return nil,tarViewBad("ordinary member geometry differs")};if h.Size>0{n.extents=[]TarExtent{{Logical:0,Physical:start,Length:h.Size}}}}
+  }else if stored!=0||payload!=start||h.Size!=0{return nil,tarViewBad("nonregular member body")}
+  v.byName[name]=len(v.nodes);v.nodes=append(v.nodes,n)
+ }
+ // TAR may contain standard zero-filled archive padding, but no
+ // unaccounted nonzero concatenated member after the semantic end.
+ var pad [4096]byte;for cursor<length{n:=min(int64(len(pad)),length-cursor);if e:=v.read(pad[:n],cursor);e!=nil{return nil,e};for _,x:=range pad[:n]{if x!=0{return nil,tarViewBad("nonzero archive tail")}};cursor+=n}
+ return v,nil
+}
+func(s *Store)VolumeOpenTAR(id string,gen uint64,offset,length int64)(*TarView,error){r,e:=s.VolumeOpenReader(id,gen);if e!=nil{return nil,e};v,e:=OpenTARView(r,r.Size(),offset,length);if e!=nil{r.Close();return nil,e};v.owner=r;return v,nil}
+func(v *TarView)Close()error{if v.owner!=nil{return v.owner.Close()};return nil}
+func(n TarNode)copy()TarNode{n.Header.PAXRecords=maps.Clone(n.Header.PAXRecords);n.Header.Xattrs=maps.Clone(n.Header.Xattrs);n.extents=append([]TarExtent(nil),n.extents...);return n}
+func(n TarNode)Extents()[]TarExtent{return append([]TarExtent(nil),n.extents...)}
+func(v *TarView)Lookup(name string)(TarNode,error){key,e:=tarViewName(name,name==""||name=="."||strings.HasSuffix(name,"/"));if e!=nil{return TarNode{},e};i,ok:=v.byName[key];if !ok{return TarNode{},os.ErrNotExist};return v.nodes[i].copy(),nil}
+func(v *TarView)List(fn func(TarNode)error)error{for _,n:=range v.nodes{if e:=fn(n.copy());e!=nil{return e}};return nil}
+func(v *TarView)OpenFile(name string)(*TarFile,error){n,e:=v.Lookup(name);if e!=nil{return nil,e};for i:=0;n.Header.Typeflag==tar.TypeLink;i++{if i>=len(v.nodes){return nil,tarViewBad("archive hardlink cycle")};n,e=v.Lookup(n.Header.Linkname);if e!=nil{return nil,e}};if n.Header.Typeflag!=tar.TypeReg{return nil,tarViewBad("not a regular file")};return &TarFile{v:v,node:n},nil}
+func(f *TarFile)Info()TarNode{return f.node.copy()}
+func(f *TarFile)ReadAt(p []byte,off int64)(int,error){
+ if off<0{return 0,tarViewBad("negative logical offset")};if len(p)==0{return 0,nil};if off>=f.node.Header.Size{return 0,io.EOF};n:=min(int64(len(p)),f.node.Header.Size-off);end:=off+n;at:=off;rr:=f.node.extents
+ i:=sort.Search(len(rr),func(i int)bool{return rr[i].Logical+rr[i].Length>off})
+ for at<end{if i==len(rr)||at<rr[i].Logical{hi:=end;if i<len(rr){hi=min(hi,rr[i].Logical)};clear(p[at-off:hi-off]);at=hi;continue};r:=rr[i];hi:=min(end,r.Logical+r.Length);if e:=f.v.read(p[at-off:hi-off],r.Physical+at-r.Logical);e!=nil{return int(at-off),e};at=hi;if at==r.Logical+r.Length{i++}}
+ if n<int64(len(p)){return int(n),io.EOF};return int(n),nil
+}

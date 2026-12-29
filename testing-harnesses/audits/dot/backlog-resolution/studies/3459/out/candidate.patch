@@ -1,0 +1,325 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b76626f3fdb6397897625d90b87844dd396718f70fa0155176ee178f692c4208"
++const rgProducerSource = "b6208b54ec5d812b0db1a5589657c1753b2febc5ee2604bb7ef4d02e17d0c12d"
+ 
+ // END rgProducerSource
+ 
+@@ -342177,6 +342177,7 @@
+ // immutable filesystem images. The foreign superblock checksum is not a
+ // cryptographic proof. Retained native volumes supply the source identity.
+ type EROFSView struct {
++	legacyLZ4                        bool
+ 	r                                io.ReaderAt
+ 	owner                            *VolumeReader
+ 	offset, size, block, meta, xbase int64
+@@ -342250,7 +342251,7 @@
+ 	v.block = int64(1) << b[12]
+ 	v.compat = erofs32(b, 8)
+ 	v.incompat = erofs32(b, 80)
+-	if v.incompat&^uint32(4) != 0 || v.compat&^uint32(7) != 0 || erofs16(b, 84) != 0 {
++	if v.incompat&^uint32(4) != 0 || v.compat&^uint32(7) != 0 {
+ 		return nil, erofsBad("unsupported image feature profile")
+ 	}
+ 	v.meta = int64(erofs32(b, 40)) * v.block
+@@ -342258,6 +342259,10 @@
+ 	if v.meta >= v.size || v.xbase >= v.size {
+ 		return nil, erofsBad("metadata base")
+ 	}
++	v.legacyLZ4 = erofs16(b, 84) != 0
++	if v.legacyLZ4 && (v.block != 4096 || v.incompat != 0) {
++		return nil, erofsBad("unsupported legacy compression profile")
++	}
+ 	v.root = uint64(erofs16(b, 14))
+ 	v.epoch = int64(erofs64(b, 24))
+ 	v.nsec = erofs32(b, 32)
+@@ -342320,7 +342325,7 @@
+ 	b := data[:]
+ 	format := erofs16(b, 0)
+ 	layout := int(format >> 1 & 7)
+-	if format&^uint16(15) != 0 || layout != 0 && layout != 2 && layout != 4 || layout == 4 && v.incompat&4 == 0 {
++	if format&^uint16(15) != 0 || layout != 0 && layout != 1 && layout != 2 && layout != 4 || layout == 1 && !v.legacyLZ4 || layout == 4 && v.incompat&4 == 0 {
+ 		return EROFSNode{}, erofsBad("unsupported inode layout")
+ 	}
+ 	n := EROFSNode{NID: nid, Mode: erofs16(b, 4), Layout: layout, InodeSize: 32, off: off, u: erofs32(b, 16), MtimeKnown: v.compat&2 != 0}
+@@ -342425,6 +342430,9 @@
+ 	return erofsBad("unsupported inode layout")
+ }
+ func (v *EROFSView) readNodeAt(n EROFSNode, p []byte, off int64) (int, error) {
++	if n.Layout == 1 {
++		return v.readLegacyAt(n, p, off)
++	}
+ 	if off < 0 {
+ 		return 0, erofsBad("negative inode offset")
+ 	}
+@@ -342676,3 +342684,266 @@
+ 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+ 	return out, nil
+ }
++
++// Legacy full-index LZ4 is a distinct on-disk profile: one 4KiB physical
++// pcluster per head, no inline compressed tail, big-pcluster or partial
++// references. The length-limited decoder stops at the exact logical end;
++// unused trailing physical bytes are not part of the logical file.
++type erofsLegacyRow struct {
++	kind, clusterofs uint16
++	block            uint32
++	back, next       uint16
++}
++type erofsLegacyIndex struct {
++	v                       *EROFSView
++	n                       EROFSNode
++	table, count, pageStart int64
++	page                    []byte
++}
++
++func (v *EROFSView) legacyIndex(n EROFSNode) (*erofsLegacyIndex, error) {
++	if v.block != 4096 || n.Layout != 1 || !v.legacyLZ4 || n.tail > v.size-23 {
++		return nil, erofsBad("unsupported legacy compressed profile")
++	}
++	table := (n.tail + 7) &^ 7
++	var hdr [16]byte
++	if e := v.read(hdr[:], table); e != nil {
++		return nil, e
++	}
++	for _, b := range hdr {
++		if b != 0 {
++			return nil, erofsBad("unsupported legacy map options")
++		}
++	}
++	count := n.Size / v.block
++	if n.Size%v.block != 0 {
++		count++
++	}
++	table += 16
++	if count > (v.size-table)/8 {
++		return nil, erofsBad("legacy index extent")
++	}
++	return &erofsLegacyIndex{v: v, n: n, table: table, count: count, pageStart: -1}, nil
++}
++func (x *erofsLegacyIndex) row(i int64) (erofsLegacyRow, error) {
++	if i < 0 || i >= x.count {
++		return erofsLegacyRow{}, erofsBad("legacy cluster index")
++	}
++	off := x.table + 8*i
++	start := off &^ int64(4095)
++	if x.pageStart != start {
++		if x.page == nil {
++			x.page = make([]byte, 4096)
++		}
++		n := min(int64(len(x.page)), x.v.size-start)
++		if e := x.v.read(x.page[:n], start); e != nil {
++			return erofsLegacyRow{}, e
++		}
++		x.pageStart = start
++	}
++	b := x.page[off-start : off-start+8]
++	r := erofsLegacyRow{kind: erofs16(b, 0), clusterofs: erofs16(b, 2), block: erofs32(b, 4), back: erofs16(b, 4), next: erofs16(b, 6)}
++	if r.kind > 2 || int64(r.clusterofs) >= x.v.block {
++		return erofsLegacyRow{}, erofsBad("legacy cluster type or offset")
++	}
++	return r, nil
++}
++func (x *erofsLegacyIndex) head(i int64) (int64, erofsLegacyRow, error) {
++	r, e := x.row(i)
++	if e != nil {
++		return 0, r, e
++	}
++	if r.kind == 2 {
++		if r.back == 0 || int64(r.back) > i {
++			return 0, r, erofsBad("legacy lookback")
++		}
++		j := i - int64(r.back)
++		h, e := x.row(j)
++		if e != nil {
++			return 0, h, e
++		}
++		if h.kind == 2 || h.clusterofs != r.clusterofs {
++			return 0, h, erofsBad("legacy head disagreement")
++		}
++		return j, h, nil
++	}
++	return i, r, nil
++}
++func (x *erofsLegacyIndex) span(at int64) (logical, physical, length int64, compressed bool, err error) {
++	j, r, e := x.head(at / x.v.block)
++	if e != nil {
++		return 0, 0, 0, false, e
++	}
++	logical = j*x.v.block + int64(r.clusterofs)
++	if logical > at {
++		if j == 0 {
++			return 0, 0, 0, false, erofsBad("legacy first cluster offset")
++		}
++		j, r, e = x.head(j - 1)
++		if e != nil {
++			return 0, 0, 0, false, e
++		}
++		logical = j*x.v.block + int64(r.clusterofs)
++	}
++	if logical > at {
++		return 0, 0, 0, false, erofsBad("legacy head does not cover position")
++	}
++	end := x.n.Size
++	nextExpected := int64(-1)
++	// A single raw LZ4 physical block cannot expand indefinitely. This
++	// mathematical bound also limits how many logical entries may belong to it.
++	maxSpan := x.v.block*255 + 16
++	if r.kind == 0 {
++		maxSpan = x.v.block
++	}
++	for k := j + 1; k < x.count; k++ {
++		if k*x.v.block-logical > maxSpan+x.v.block {
++			return 0, 0, 0, false, erofsBad("legacy extent exceeds codec geometry")
++		}
++		q, e := x.row(k)
++		if e != nil {
++			return 0, 0, 0, false, e
++		}
++		if q.kind != 2 {
++			if nextExpected >= 0 && nextExpected != k {
++				return 0, 0, 0, false, erofsBad("legacy forward index differs")
++			}
++			end = k*x.v.block + int64(q.clusterofs)
++			break
++		}
++		if int64(q.back) != k-j || q.clusterofs != r.clusterofs || q.next == 0 || k+int64(q.next) > x.count {
++			return 0, 0, 0, false, erofsBad("legacy nonhead geometry")
++		}
++		target := k + int64(q.next)
++		if nextExpected < 0 {
++			nextExpected = target
++		} else if target != nextExpected {
++			return 0, 0, 0, false, erofsBad("legacy forward index disagreement")
++		}
++		if k+1 == x.count && nextExpected != x.count {
++			return 0, 0, 0, false, erofsBad("legacy final forward index")
++		}
++	}
++	if end <= at || end > x.n.Size || end <= logical || end-logical > maxSpan {
++		return 0, 0, 0, false, erofsBad("legacy logical extent")
++	}
++	physical = int64(r.block) * x.v.block
++	if physical < 0 || physical > x.v.size || x.v.block > x.v.size-physical {
++		return 0, 0, 0, false, erofsBad("legacy physical extent")
++	}
++	return logical, physical, end - logical, r.kind == 1, nil
++}
++func erofsLegacyLZ4(raw, dst []byte) error {
++	if len(dst) == 0 || int64(len(dst)) > int64(len(raw))*255+16 {
++		return erofsBad("LZ4 output geometry")
++	}
++	ip, op := 0, 0
++	extend := func(n int) (int, error) {
++		if n != 15 {
++			return n, nil
++		}
++		z, k, e := hcLz4z3_extLen(raw[ip:])
++		if e != nil {
++			return 0, e
++		}
++		ip += k
++		return n + z, nil
++	}
++	for op < len(dst) {
++		if ip >= len(raw) {
++			return erofsBad("short LZ4 token stream")
++		}
++		token := raw[ip]
++		ip++
++		lit, e := extend(int(token >> 4))
++		if e != nil {
++			return e
++		}
++		if lit > len(raw)-ip || lit > len(dst)-op {
++			return erofsBad("LZ4 literal extent")
++		}
++		copy(dst[op:op+lit], raw[ip:ip+lit])
++		op += lit
++		ip += lit
++		if op == len(dst) {
++			if token&15 != 0 {
++				return erofsBad("LZ4 final literal token")
++			}
++			return nil
++		}
++		if len(raw)-ip < 2 {
++			return erofsBad("short LZ4 offset")
++		}
++		off := int(binary.LittleEndian.Uint16(raw[ip:]))
++		ip += 2
++		match, e := extend(int(token & 15))
++		if e != nil {
++			return e
++		}
++		match += 4
++		if off == 0 || off > op || match >= len(dst)-op {
++			return erofsBad("LZ4 match extent")
++		}
++		// The first copy and doubling copies preserve the overlap semantics
++		// without repeating a byte-at-a-time cost for long runs.
++		k := min(off, match)
++		copy(dst[op:op+k], dst[op-off:op-off+k])
++		for k < match {
++			n := min(k, match-k)
++			copy(dst[op+k:op+k+n], dst[op:op+n])
++			k += n
++		}
++		op += match
++	}
++	return erofsBad("LZ4 stream lacks final literals")
++}
++func (v *EROFSView) readLegacyAt(n EROFSNode, p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, erofsBad("negative inode offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= n.Size {
++		return 0, io.EOF
++	}
++	length := min(int64(len(p)), n.Size-off)
++	end := off + length
++	x, e := v.legacyIndex(n)
++	if e != nil {
++		return 0, e
++	}
++	var raw [4096]byte
++	var decoded []byte
++	at := off
++	for at < end {
++		logical, physical, k, compressed, e := x.span(at)
++		if e != nil {
++			return int(at - off), e
++		}
++		take := min(end, logical+k) - at
++		if !compressed {
++			if e = v.read(p[at-off:at-off+take], physical+at-logical); e != nil {
++				return int(at - off), e
++			}
++		} else {
++			if e = v.read(raw[:], physical); e != nil {
++				return int(at - off), e
++			}
++			if int64(cap(decoded)) < k {
++				decoded = make([]byte, k)
++			} else {
++				decoded = decoded[:k]
++			}
++			if e = erofsLegacyLZ4(raw[:], decoded); e != nil {
++				return int(at - off), e
++			}
++			copy(p[at-off:at-off+take], decoded[at-logical:at-logical+take])
++		}
++		at += take
++	}
++	if length < int64(len(p)) {
++		return int(length), io.EOF
++	}
++	return int(length), nil
++}
