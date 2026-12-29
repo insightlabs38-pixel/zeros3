@@ -1,0 +1,229 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "49511c29cb0661653aa3a0a00b02837758eb65bdbeb6a2bf034396f5665fa3f9"
+ 
+ // END rgProducerSource
+ 
+@@ -204502,6 +204502,217 @@
+ 	return s.VolumeImport(f, fi.Size(), g)
+ }
+ 
++
++// hostVolumeAllocatedRanges observes only logical file extent coordinates
++// via Linux FIEMAP. Never consume the physical address. Unsupported or
++// ambiguous extent state is an explicit error, not a silent SEEK_HOLE fallback.
++// The callback sees ordered whole host logical allocated ranges clipped at EOF.
++func hostVolumeAllocatedRanges(f *os.File, size int64, emit func(off, end int64, unwritten bool) error) error {
++	if runtime.GOOS != "linux" || hostCalls.ioctl == 0 {
++		return syscall.ENOSYS
++	}
++	if size < 0 || emit == nil {
++		return fmt.Errorf("volume allocated import: bad range")
++	}
++	const fiemap = 0xc020660b
++	const slots = 128
++	const lastFlag uint32 = 1
++	const unwrittenFlag uint32 = 0x800
++	const sharedFlag uint32 = 0x2000
++	buf := make([]byte, 32+56*slots)
++	for pos := int64(0); pos < size; {
++		clear(buf)
++		binary.NativeEndian.PutUint64(buf[0:8], uint64(pos))
++		binary.NativeEndian.PutUint64(buf[8:16], uint64(size-pos))
++		binary.NativeEndian.PutUint32(buf[16:20], 1)
++		binary.NativeEndian.PutUint32(buf[24:28], slots)
++		if _, e := hostCall(hostCalls.ioctl, f.Fd(), uintptr(fiemap), buf); e != nil {
++			return fmt.Errorf("volume allocated import: fiemap: %w", e)
++		}
++		n := binary.NativeEndian.Uint32(buf[20:24])
++		if n > slots {
++			return fmt.Errorf("volume allocated import: extent count")
++		}
++		if n == 0 {
++			return nil
++		}
++		for i := uint32(0); i < n; i++ {
++			r := buf[32+56*i : 32+56*(i+1)]
++			lo, length := binary.NativeEndian.Uint64(r[:8]), binary.NativeEndian.Uint64(r[16:24])
++			flags := binary.NativeEndian.Uint32(r[40:44])
++			if flags & ^(lastFlag|unwrittenFlag|sharedFlag) != 0 {
++				return fmt.Errorf("volume allocated import: unsupported extent flags 0x%x", flags)
++			}
++			if lo < uint64(pos) || lo >= uint64(size) || length == 0 || length > math.MaxUint64-lo {
++				return fmt.Errorf("volume allocated import: extent geometry")
++			}
++			end := int64(min(uint64(size), lo+length))
++			if e := emit(int64(lo), end, flags&unwrittenFlag != 0); e != nil {
++				return e
++			}
++			pos = end
++			if flags&lastFlag != 0 {
++				if i+1 != n {
++					return fmt.Errorf("volume allocated import: early terminal extent")
++				}
++				return nil
++			}
++		}
++	}
++	return nil
++}
++func hostVolumeImportSame(a, b os.FileInfo) bool {
++	if a == nil || b == nil || !a.Mode().IsRegular() || !b.Mode().IsRegular() || !os.SameFile(a, b) || a.Size() != b.Size() {
++		return false
++	}
++	x, ok := a.Sys().(*syscall.Stat_t)
++	if !ok {
++		return false
++	}
++	y, ok := b.Sys().(*syscall.Stat_t)
++	if !ok {
++		return false
++	}
++	am, ac := hostTimes(x)
++	bm, bc := hostTimes(y)
++	return am == bm && ac == bc
++}
++
++// VolumeImportFileAllocated explicitly projects the union of host allocated
++// logical extents (including Linux unwritten reservations) to native volume
++// blocks. A host extent covering any portion of a native block retains that
++// block; these are native logical allocation semantics, not host physical
++// addresses or physical disk residency. For stable regular files only; checks
++// before/after extent geometry and file witness. Optional expected SHA-256
++// verifies exact logical bytes, including holes. Without it a file witness is
++// not an atomic concurrent source snapshot. Unsupported hosts/extent types
++// refuse this explicit mode; ordinary VolumeImportFile behavior is unchanged.
++func (s *Store) VolumeImportFileAllocated(path string, g VolumeGeometry, expected *[32]byte) (*VolumeRoot, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	defer f.Close()
++	fi, e := f.Stat()
++	if e != nil {
++		return nil, e
++	}
++	if !fi.Mode().IsRegular() {
++		return nil, fmt.Errorf("volume allocated import: regular file required")
++	}
++	size := fi.Size()
++	w, e := s.volumeCreateWriter(size, g)
++	if e != nil {
++		return nil, e
++	}
++	defer w.Close()
++	bs := int64(w.view.geo.block())
++	if bs <= 0 {
++		return nil, fmt.Errorf("volume allocated import: block geometry")
++	}
++	h := sha256.New()
++	buf := make([]byte, 1<<20)
++	zero := make([]byte, 64<<10)
++	var offset int64
++	hashGap := func(end int64) {
++		if expected != nil {
++			for n := end - offset; n > 0; {
++				k := min(n, int64(len(zero)))
++				h.Write(zero[:k])
++				n -= k
++			}
++		}
++		offset = end
++	}
++	copyRange := func(lo, end int64) error {
++		hashGap(lo)
++		for lo < end {
++			n := min(end-lo, int64(len(buf)))
++			p := buf[:n]
++			if _, e := io.ReadFull(io.NewSectionReader(f, lo, n), p); e != nil {
++				return e
++			}
++			if expected != nil {
++				h.Write(p)
++			}
++			got, e := w.WriteAt(p, lo)
++			if e != nil {
++				return e
++			}
++			if int64(got) != n {
++				return io.ErrShortWrite
++			}
++			lo += n
++			offset = lo
++		}
++		return nil
++	}
++	mapHash := sha256.New()
++	update := func(h hash.Hash, lo, end int64, unwritten bool) {
++		var b [17]byte
++		binary.LittleEndian.PutUint64(b[:8], uint64(lo))
++		binary.LittleEndian.PutUint64(b[8:16], uint64(end))
++		if unwritten {
++			b[16] = 1
++		}
++		h.Write(b[:])
++	}
++	var from, to int64
++	active := false
++	e = hostVolumeAllocatedRanges(f, size, func(lo, end int64, unwritten bool) error {
++		update(mapHash, lo, end, unwritten)
++		lo = lo / bs * bs
++		if rem := end % bs; rem != 0 {
++			end += min(bs-rem, size-end)
++		}
++		if !active {
++			from, to, active = lo, end, true
++			return nil
++		}
++		if lo <= to {
++			to = max(to, end)
++			return nil
++		}
++		if e := copyRange(from, to); e != nil {
++			return e
++		}
++		from, to = lo, end
++		return nil
++	})
++	if e != nil {
++		return nil, e
++	}
++	if active {
++		if e = copyRange(from, to); e != nil {
++			return nil, e
++		}
++	}
++	hashGap(size)
++	if expected != nil && [32]byte(h.Sum(nil)) != *expected {
++		return nil, fmt.Errorf("volume allocated import: logical digest mismatch")
++	}
++	again := sha256.New()
++	e = hostVolumeAllocatedRanges(f, size, func(lo, end int64, unwritten bool) error { update(again, lo, end, unwritten); return nil })
++	if e != nil {
++		return nil, e
++	}
++	if !bytes.Equal(mapHash.Sum(nil), again.Sum(nil)) {
++		return nil, fmt.Errorf("volume allocated import: extent map changed")
++	}
++	after, e := f.Stat()
++	if e != nil {
++		return nil, e
++	}
++	current, e := os.Stat(path)
++	if e != nil {
++		return nil, e
++	}
++	if !hostVolumeImportSame(fi, after) || !hostVolumeImportSame(fi, current) {
++		return nil, fmt.Errorf("volume allocated import: source changed")
++	}
++	return w.Commit()
++}
++
+ // volDataRegions calls fn for every data region of f below size; a file system without hole support has one.
+ func volDataRegions(f *os.File, size int64, fn func(off, n int64) error) error {
+ 	for off := int64(0); off < size; {
