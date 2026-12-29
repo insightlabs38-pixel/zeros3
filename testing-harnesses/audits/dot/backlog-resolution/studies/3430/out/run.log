@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3430/producer.py", line 38, in <module>
+    assert listed==set(expected),(listed,set(expected))
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'é漢字.bin', 'fill05.bin', 'SHORT.TXT', 'fill03.bin', 'fill07.bin', 'fill09.bin', 'emoji-\uf600-name.dat', 'Nested Dir/deep file.bin', 'fragmented.bin', 'Long file name with spaces.txt', 'empty.dat', 'fill01.bin', 'fill11.bin'}, {'é漢字.bin', 'fill05.bin', 'SHORT.TXT', 'emoji-😀-name.dat', 'fill03.bin', 'Nested Dir/deep file.bin', 'fill07.bin', 'fill09.bin', 'fragmented.bin', 'Long file name with spaces.txt', 'empty.dat', 'fill01.bin', 'fill11.bin'})

@@ -1,0 +1,156 @@
+{
+  "receipts": [
+    {
+      "file": "fat12.img",
+      "wire_sha": "29754d0ecada3a22bb821f2012d2101714c8439eae91d6434ebd7b0ffdcf32a6",
+      "size": 4194304,
+      "format": 12,
+      "rows": [
+        {
+          "path": "Long file name with spaces.txt",
+          "size": 20000,
+          "sha": "e123e58b9e583302cbcb5f11eb3ae692d0183d4bd47056cdde74b902693f00d4"
+        },
+        {
+          "path": "Nested Dir/deep file.bin",
+          "size": 36864,
+          "sha": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75"
+        },
+        {
+          "path": "SHORT.TXT",
+          "size": 58,
+          "sha": "7959a1b71c249520bea1add568f340be9755ef4ba8c8b9d979140238a121ae8a"
+        },
+        {
+          "path": "empty.dat",
+          "size": 0,
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "fill01.bin",
+          "size": 262144,
+          "sha": "b1026d9249014c863c3a8daf11dec61bd4d4abcfdc7f1a62181cf743d4b6a12e"
+        },
+        {
+          "path": "fill03.bin",
+          "size": 262144,
+          "sha": "de8aca1d7b8910126b9b62a261f5eaa8f8a68cb245dbd9c7b05db3db3c71dbab"
+        },
+        {
+          "path": "fill05.bin",
+          "size": 262144,
+          "sha": "b81af6309664ddcf70e3319bdb0ed68ac1e251fcdc7957444d6481645ac09e17"
+        },
+        {
+          "path": "fill07.bin",
+          "size": 262144,
+          "sha": "886633006eb872027e75218eb451af5d97950607b994fe5ced36e70dbef2f9cf"
+        },
+        {
+          "path": "fill09.bin",
+          "size": 262144,
+          "sha": "e19b72b4c5627342f83de28b77f0ce9f897d233228d833d1ff58d07a241e3836"
+        },
+        {
+          "path": "fill11.bin",
+          "size": 262144,
+          "sha": "ca06e30be9a8fb83e1eba799ae63cae0994c83444091adcdef992d0c2f541be7"
+        },
+        {
+          "path": "fragmented.bin",
+          "size": 2097152,
+          "sha": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+        },
+        {
+          "path": "star-★-name.dat",
+          "size": 25000,
+          "sha": "e4ddbf9837a42e05a16fa97830284353a03a69b282d3a8bbfc45b1f4eae88b56"
+        },
+        {
+          "path": "é漢字.bin",
+          "size": 65536,
+          "sha": "f65962ca70e1c2d33ba12b20c776f3f198510a5ecea6a3c73902dd40e5e29480"
+        }
+      ]
+    },
+    {
+      "file": "fat16.img",
+      "wire_sha": "696e1d37fd0d835af65a4a9e48cb9410af29a4ae4f6ac6548ded2edfe256c478",
+      "size": 33554432,
+      "format": 16,
+      "rows": [
+        {
+          "path": "Long file name with spaces.txt",
+          "size": 20000,
+          "sha": "e123e58b9e583302cbcb5f11eb3ae692d0183d4bd47056cdde74b902693f00d4"
+        },
+        {
+          "path": "Nested Dir/deep file.bin",
+          "size": 36864,
+          "sha": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75"
+        },
+        {
+          "path": "SHORT.TXT",
+          "size": 58,
+          "sha": "7959a1b71c249520bea1add568f340be9755ef4ba8c8b9d979140238a121ae8a"
+        },
+        {
+          "path": "empty.dat",
+          "size": 0,
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "star-★-name.dat",
+          "size": 25000,
+          "sha": "e4ddbf9837a42e05a16fa97830284353a03a69b282d3a8bbfc45b1f4eae88b56"
+        },
+        {
+          "path": "é漢字.bin",
+          "size": 65536,
+          "sha": "f65962ca70e1c2d33ba12b20c776f3f198510a5ecea6a3c73902dd40e5e29480"
+        }
+      ]
+    },
+    {
+      "file": "fat32.img",
+      "wire_sha": "a1fa034a4c558227d82831b659261917db42ea606c143a703c46d10a8c87c5f8",
+      "size": 67108864,
+      "format": 32,
+      "rows": [
+        {
+          "path": "Long file name with spaces.txt",
+          "size": 20000,
+          "sha": "e123e58b9e583302cbcb5f11eb3ae692d0183d4bd47056cdde74b902693f00d4"
+        },
+        {
+          "path": "Nested Dir/deep file.bin",
+          "size": 36864,
+          "sha": "1c0273095382988333e2f2b5ae487cea460737ed9be65cbad9c5de537f95bf75"
+        },
+        {
+          "path": "SHORT.TXT",
+          "size": 58,
+          "sha": "7959a1b71c249520bea1add568f340be9755ef4ba8c8b9d979140238a121ae8a"
+        },
+        {
+          "path": "empty.dat",
+          "size": 0,
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "star-★-name.dat",
+          "size": 25000,
+          "sha": "e4ddbf9837a42e05a16fa97830284353a03a69b282d3a8bbfc45b1f4eae88b56"
+        },
+        {
+          "path": "é漢字.bin",
+          "size": 65536,
+          "sha": "f65962ca70e1c2d33ba12b20c776f3f198510a5ecea6a3c73902dd40e5e29480"
+        }
+      ]
+    }
+  ],
+  "source_go_sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+  "source_raw_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+  "producer": "dosfstools4.2 and mtools4.0.48, actual unmodified producer images"
+}

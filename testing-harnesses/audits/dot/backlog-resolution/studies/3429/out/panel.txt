@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeExtProjectionCompose3429
+    regression_test.go:12: actual /beta/go composed object=17142188 reusable whole-source bytes=0 exact SHA
+    regression_test.go:12: actual /alpha/sparse.bin composed object=7340032 reusable whole-source bytes=0 exact SHA
+    regression_test.go:27: actual projected FileTree -> S3 object and portable archive exact after source volume and tree removed, archive=17199616 bytes
+--- PASS: TestBacklogNativeExtProjectionCompose3429 (0.70s)
+PASS
