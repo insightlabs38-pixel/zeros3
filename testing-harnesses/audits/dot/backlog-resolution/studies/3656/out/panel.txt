@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativeMixedSparseGraft3656
+=== RUN   TestBacklogNativeMixedSparseGraft3656/mixed128MiB-4096
+    regression_test.go:286: actual mixed native graft blocks=4096 mapped=100663296 delegated=0 unique data=131072 map=13572 calls=385 named=12288 copied=0 wall=5.984387ms allocated=1576728
+    regression_test.go:315: actual incumbent normal direct import blocks=4096 full SHA=46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 named=12288 copied=0 wall=193.390797ms allocated=103405720 (incumbent includes full SHA; graft separate full proof)
+=== RUN   TestBacklogNativeMixedSparseGraft3656/mixed128MiB-65536
+    regression_test.go:286: actual mixed native graft blocks=65536 mapped=100532224 delegated=131072 unique data=131072 map=9912 calls=65 named=0 copied=12288 wall=7.788281ms allocated=4212088
+    regression_test.go:315: actual incumbent normal direct import blocks=65536 full SHA=46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 named=0 copied=12288 wall=164.790703ms allocated=97512128 (incumbent includes full SHA; graft separate full proof)
+=== RUN   TestBacklogNativeMixedSparseGraft3656/mixed4TiB-4096
+    regression_test.go:279: actual virtual4TiB uncommitted selected exact source spans=32774 coalesced=8 native blocks=4096 mapped=2199023255552 delegated=0 unique data=131072 map=39844 calls=1217 named=12288 copied=0 wall=2.405734ms allocated=2049360
+=== RUN   TestBacklogNativeMixedSparseGraft3656/mixed4TiB-65536
+    regression_test.go:279: actual virtual4TiB uncommitted selected exact source spans=32774 coalesced=8 native blocks=65536 mapped=2199023124480 delegated=131072 unique data=131072 map=39676 calls=705 named=0 copied=12288 wall=92.572528ms allocated=4165176
+--- PASS: TestBacklogNativeMixedSparseGraft3656 (1.24s)
+    --- PASS: TestBacklogNativeMixedSparseGraft3656/mixed128MiB-4096 (0.37s)
+    --- PASS: TestBacklogNativeMixedSparseGraft3656/mixed128MiB-65536 (0.40s)
+    --- PASS: TestBacklogNativeMixedSparseGraft3656/mixed4TiB-4096 (0.18s)
+    --- PASS: TestBacklogNativeMixedSparseGraft3656/mixed4TiB-65536 (0.29s)
+PASS

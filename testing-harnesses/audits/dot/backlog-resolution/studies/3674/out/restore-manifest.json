@@ -1,0 +1,1474 @@
+{
+  "fastparquet": "2026.11.0",
+  "sources": [
+    {
+      "file": "airport-unique.parquet",
+      "bytes": 32303,
+      "sha": "f552dfcd0e247ce740ed9d6c3c1b959826c0a41c8edea47a0fb398313701d3b3",
+      "rows": 3376,
+      "groups": [
+        {
+          "group": 0,
+          "rows": 1024,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat",
+              "pages": [
+                {
+                  "offset": 4,
+                  "payload": 24,
+                  "end": 1205,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "c86a40114e8cd42437869ed02d20113fe26c1ab531f07a77516b73b7f8f1deac",
+                  "valid_sha": "0c964d1f4bf1d13b5e2d7c0064cd276bc4f0ac35738c8f67f7485f4edac308da",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 1205,
+                  "payload": 1225,
+                  "end": 2408,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "5b58bc28a1857bd52ff06403c8421ed87ab6f55eaa8c0e949594b8d0d9962b6e",
+                  "valid_sha": "b5679b5250e14ccc8c5221bea01239b881c58f5db81ce6daadaa0f45a1a662b4",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 2408,
+                  "payload": 2428,
+                  "end": 3615,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "3129c96e0d41ffc628299d1d21da1bbb9d7804cf56962cd8dbf4de4da505295a",
+                  "valid_sha": "dbf38c199342aaffe9f4af2f3b5cd691589a06e1e3b7835d19a8de8ffc1bc55f",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 3615,
+                  "payload": 3635,
+                  "end": 4837,
+                  "rows": 253,
+                  "nonnull": 246,
+                  "raw_sha": "8920b4370926ddea65d2f37681a7f533c555641f36a1b237be528d268b367194",
+                  "valid_sha": "62719bba9ddfa03230dba26fd4e7606b8f3b84ba3a9fb092b3ac468cddbdb979",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon",
+              "pages": [
+                {
+                  "offset": 4837,
+                  "payload": 4857,
+                  "end": 5726,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "c9cd542c9c15c2d7420aa0224e1c04866c45538190b731a937d4964b873d3619",
+                  "valid_sha": "896b122fdf77916327e5214ea194fb66aa8501248c4655b0a248df8902ac3e73",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 5726,
+                  "payload": 5746,
+                  "end": 6625,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "38e516098536d20ea5ff0d8e9140b8766d754cecc9e0852494bffa2fc5545eb1",
+                  "valid_sha": "e2a66694c08b7ee5cd6df3eeaa6bf15d0e302908ad6faf4b67e538fd35e2a8a3",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 6625,
+                  "payload": 6645,
+                  "end": 7531,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "f6d09a5d351b4bb5cdc5b422721098bb86762df9c78d8e627eba1781f5a4b83e",
+                  "valid_sha": "5d57dc0a4403efffa4688fe70ba526b775bc6b091605e362c65f4291b2f61fa1",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 7531,
+                  "payload": 7551,
+                  "end": 8437,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "aacfef0206c19488c0edbfc29960b69426d39fa51773a18a8195704a8997f0a4",
+                  "valid_sha": "c43b5ee2b7976c8a2c7e573fa6d15563b754e375065ce04cac669442757c68f1",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 8437,
+                  "payload": 8457,
+                  "end": 9323,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "abbbe6158050e317d5a31fedca40d21ddd0f8d803090bb55fc071a8002e20df7",
+                  "valid_sha": "1ad978f87cf52acb82e114c16d851fedcc6ef6432236297fb6625c2081460ed2",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 9323,
+                  "payload": 9342,
+                  "end": 9623,
+                  "rows": 59,
+                  "nonnull": 58,
+                  "raw_sha": "c1ad32a28645d48bdbec824124d6029d15e4c194824dc659b5ee8353f993e48f",
+                  "valid_sha": "d17fab2c9f20b5c23a338ba91dc420b7021979ada00f388a5128c38c14c195f1",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "rows": 1024,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat",
+              "pages": [
+                {
+                  "offset": 9623,
+                  "payload": 9643,
+                  "end": 10844,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "788afdd48e6658d775f2cbacafdd1bea13387980f6e0b09399fc4996a6189de2",
+                  "valid_sha": "9d0fa64bccded6fe69ad7fc765cf03ee2d9eed8e26e59efd90f089ab176a4225",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 10844,
+                  "payload": 10864,
+                  "end": 12043,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "368cd42158ce24e39718f96c4fdc2475d429c1e2f7b607732f93000089fdbb3c",
+                  "valid_sha": "14703e9b82b278b775c92d49ea56370ce725b8e9b623794b4ffe6bbedba0cd8b",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 12043,
+                  "payload": 12063,
+                  "end": 13272,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "b9d5e25604d061b0e8225b8e2ea02d013cd18918201328bd5a5b667b074d6234",
+                  "valid_sha": "a5f9be2938583d739717d762016a070ec9e29f30f3da12068cd3e4347fe9c29a",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 13272,
+                  "payload": 13292,
+                  "end": 14463,
+                  "rows": 253,
+                  "nonnull": 246,
+                  "raw_sha": "6cb31de7088e550ce274b7f65130be9fbb94edc2372a3cd5300633f78732ab87",
+                  "valid_sha": "9f686bcd63b4540a9908e9f2ecdcebd801c9fa5ebdc35d6ee974c758d1936737",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon",
+              "pages": [
+                {
+                  "offset": 14463,
+                  "payload": 14483,
+                  "end": 15362,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "4e9630758e464a70f06891acd5cbfe38e9dff7c3f37fe8fb5e2a375ecb99beef",
+                  "valid_sha": "ec54964e2157badb5cf7192802ebd96ee517b843ebfb268ad0da23e23bfffba3",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 15362,
+                  "payload": 15382,
+                  "end": 16248,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "266c1c5a1d98298b625541dcaf547aeb09dccb2a9d5dc81d6d62753eb7bcfd5d",
+                  "valid_sha": "366b791e5247b75f65a53337af063344ace5c36b285badc9dc5ee770f97403a0",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 16248,
+                  "payload": 16268,
+                  "end": 17164,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "03fd3efc7ef3364a2db9bce0d7711208a8deb21e556590d2879266fcfbc74bd2",
+                  "valid_sha": "3d7044e4743160a4e1acc34fc8f3adab72b4b0afb78df8d44728eed6a966da44",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 17164,
+                  "payload": 17184,
+                  "end": 18076,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "f6e2855784e1534c6afd2d667da6977315e0ada77905b39a0f876c31bd5c590b",
+                  "valid_sha": "7487103a02afdd42f9f9a0a94f45dbea279b738659e3c1ae1749bc9c0c35d6c6",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 18076,
+                  "payload": 18096,
+                  "end": 18982,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "a4e172889e00092352afb12ea67f9c7480a77220451911dcdf0f911aeeab0d76",
+                  "valid_sha": "dfcbef6786d0e26484032c3c7174b4d3e11d448761c9f8b308568566309c2fea",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 18982,
+                  "payload": 19001,
+                  "end": 19282,
+                  "rows": 59,
+                  "nonnull": 58,
+                  "raw_sha": "d1e1a33120b24dcd0f8b70b24fd006d9aeffb2a17c5ef1f6d68e2ef91358a573",
+                  "valid_sha": "5636ae0ea161517da4210059825585890b8bb8cd07d3c50c657ea429b27e3eea",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "rows": 1024,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat",
+              "pages": [
+                {
+                  "offset": 19282,
+                  "payload": 19302,
+                  "end": 20495,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "d2d2ecc0a8c24cedbad6f2325f3810edd694b74724bcd7093aa303674b4b30e7",
+                  "valid_sha": "a6fd87bd461920eca89db606622b8e35749957919f4ac005bb76170ca8a9c966",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 20495,
+                  "payload": 20515,
+                  "end": 21702,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "af153d1c13b53046421f3f51b03ad0c4a8e78a4a9bf6c8bede233516c884a5ac",
+                  "valid_sha": "0bf09ba0b1954c2dfd0fc8bc6f1b108b0fa9eeb20b71795faff79fac39219251",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 21702,
+                  "payload": 21722,
+                  "end": 22937,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "9c03dff10aea32d9ca8fdec989a5962ea3384b1f03e723cb1cf0d3edf2b2fdbe",
+                  "valid_sha": "b88110d65c056d688a7d339040e03b691cd3bd036b869bbaa10ee8fc50bc8f80",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 22937,
+                  "payload": 22957,
+                  "end": 24130,
+                  "rows": 253,
+                  "nonnull": 246,
+                  "raw_sha": "a6dd2e5edf36e531ec9a98b311707daca05494551cdee45baf0ceb413144c653",
+                  "valid_sha": "883a06c816912ae1d669a42ce34656cbed45f1b9794bbf04ed0f30a41b129ecf",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon",
+              "pages": [
+                {
+                  "offset": 24130,
+                  "payload": 24150,
+                  "end": 25036,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "ec94408f1ca0891f75b57671d0bfc76c472c433a149d312dfd3cba486dfd5445",
+                  "valid_sha": "88c518d4bfc24a9582a3c2c288271350ea406d98447f6a96a53c9a2831c4eb73",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 25036,
+                  "payload": 25056,
+                  "end": 25952,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "cdaf4351ff496c097a6c90dd7c0ebb6576c3aa1e242d21f517768e730f26adf1",
+                  "valid_sha": "38a9a6d5e1c8d2976720d09878859f809a8f74b6ee21e87c11845d0e13a9741f",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 25952,
+                  "payload": 25972,
+                  "end": 26838,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "a73bba10b10e49edd7cf1fa2dbca8a035f252d96ec4ea7c1fa16b230d6b19ecd",
+                  "valid_sha": "9cc5001eb3f9011efcd795bab3275a0ee4523810f90bcf186be273e3e0e2673d",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 26838,
+                  "payload": 26858,
+                  "end": 27772,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "38fb8b1f1cf05099d466a93ea5cf89dd1976710be66d866a955f0eaa3a7129a5",
+                  "valid_sha": "896b122fdf77916327e5214ea194fb66aa8501248c4655b0a248df8902ac3e73",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 27772,
+                  "payload": 27792,
+                  "end": 28676,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "4f67e96e31fdd32476ac31426e92111a845f5192ee18b7bc95c6b43dbf8bb008",
+                  "valid_sha": "e2a66694c08b7ee5cd6df3eeaa6bf15d0e302908ad6faf4b67e538fd35e2a8a3",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 28676,
+                  "payload": 28695,
+                  "end": 28976,
+                  "rows": 59,
+                  "nonnull": 57,
+                  "raw_sha": "87adc30e1300cf009fe4ff435bab028404ed65ad3e01e89208f38c2fa2b8f168",
+                  "valid_sha": "31b1db394f6698b58e9bcaf3167e012ff9a5a07dfb65e9fa0fddd8ff3c8294a0",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 3,
+          "rows": 304,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat",
+              "pages": [
+                {
+                  "offset": 28976,
+                  "payload": 28996,
+                  "end": 30177,
+                  "rows": 257,
+                  "nonnull": 251,
+                  "raw_sha": "e944d4634b1a26bd78ea8618b071849a8da34b59686bb1605c9c749e9e9544d7",
+                  "valid_sha": "2587876174140648b00a012c10177b31f738646f0154d9000212614c5f3066dc",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 30177,
+                  "payload": 30196,
+                  "end": 30435,
+                  "rows": 47,
+                  "nonnull": 45,
+                  "raw_sha": "df14181e4b690f1fc1a3ef5671ed0d1179016a560fe687aa0e68a6c6932e9584",
+                  "valid_sha": "ee290989ab6f0918840a7f142e5cb9706a8f4125c87b830fd7d14faef2559591",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon",
+              "pages": [
+                {
+                  "offset": 30435,
+                  "payload": 30455,
+                  "end": 31337,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "7d6470e2fbb7042e19f5201fd27757f1fd743043a49eed7d9c1bdc7444706319",
+                  "valid_sha": "92497e7b5b4c0308bdbd4f888bfbb5e83d6a387195cbe04b28549b5253db88bc",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 31337,
+                  "payload": 31357,
+                  "end": 31882,
+                  "rows": 111,
+                  "nonnull": 108,
+                  "raw_sha": "663beeda4723e2def809d0e2ed056a76087667530658269cb486e0780df1c9e8",
+                  "valid_sha": "17212c04f5c55b66a72374b61e8031b39c9f8e79b6548a843405ea4104e6f2df",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "airport-mixed.parquet",
+      "bytes": 67100,
+      "sha": "d91565bd16e4c428947365a7b356d9eab115a026599b6284bb03f86cab7d2d9a",
+      "rows": 3376,
+      "groups": [
+        {
+          "group": 0,
+          "rows": 1500,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat_alp",
+              "pages": [
+                {
+                  "offset": 4,
+                  "payload": 24,
+                  "end": 1145,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "c86a40114e8cd42437869ed02d20113fe26c1ab531f07a77516b73b7f8f1deac",
+                  "valid_sha": "0c964d1f4bf1d13b5e2d7c0064cd276bc4f0ac35738c8f67f7485f4edac308da",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 1145,
+                  "payload": 1165,
+                  "end": 2284,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "5b58bc28a1857bd52ff06403c8421ed87ab6f55eaa8c0e949594b8d0d9962b6e",
+                  "valid_sha": "b5679b5250e14ccc8c5221bea01239b881c58f5db81ce6daadaa0f45a1a662b4",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 2284,
+                  "payload": 2304,
+                  "end": 3423,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "3129c96e0d41ffc628299d1d21da1bbb9d7804cf56962cd8dbf4de4da505295a",
+                  "valid_sha": "dbf38c199342aaffe9f4af2f3b5cd691589a06e1e3b7835d19a8de8ffc1bc55f",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 3423,
+                  "payload": 3443,
+                  "end": 4598,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "f7c63f2bedad1c57cf9c131a777d2e0f65b6ea59362a52ec03dae21e527ee0b7",
+                  "valid_sha": "2084f6e17dad7b19d5d83c40bb90e1469fa6783065a008882d2854806ed69e37",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 4598,
+                  "payload": 4618,
+                  "end": 5755,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "7f561511a8afd44de67869ad26149d5bf3a5f5d0f16b0651f89792087e3ab6e1",
+                  "valid_sha": "97a72d5864f37f6fa6af8b7158f75ba696a35d0bfaf460874ee7bf52baf2b840",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 5755,
+                  "payload": 5775,
+                  "end": 6719,
+                  "rows": 215,
+                  "nonnull": 209,
+                  "raw_sha": "9faeaebf9f2c2cfa45ac584f3eb563c78b1907c52c5371e88a96f82eec90667f",
+                  "valid_sha": "fbd0d464dda122977db6ac846ab4bb0e1827c11f8dd7e68f10a3c34a42981c0f",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon_plain",
+              "pages": [
+                {
+                  "offset": 6719,
+                  "payload": 6739,
+                  "end": 8202,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "c9cd542c9c15c2d7420aa0224e1c04866c45538190b731a937d4964b873d3619",
+                  "valid_sha": "896b122fdf77916327e5214ea194fb66aa8501248c4655b0a248df8902ac3e73",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 8202,
+                  "payload": 8222,
+                  "end": 9691,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "38e516098536d20ea5ff0d8e9140b8766d754cecc9e0852494bffa2fc5545eb1",
+                  "valid_sha": "e2a66694c08b7ee5cd6df3eeaa6bf15d0e302908ad6faf4b67e538fd35e2a8a3",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 9691,
+                  "payload": 9711,
+                  "end": 11179,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "f6d09a5d351b4bb5cdc5b422721098bb86762df9c78d8e627eba1781f5a4b83e",
+                  "valid_sha": "5d57dc0a4403efffa4688fe70ba526b775bc6b091605e362c65f4291b2f61fa1",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 11179,
+                  "payload": 11199,
+                  "end": 12656,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "aacfef0206c19488c0edbfc29960b69426d39fa51773a18a8195704a8997f0a4",
+                  "valid_sha": "c43b5ee2b7976c8a2c7e573fa6d15563b754e375065ce04cac669442757c68f1",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 12656,
+                  "payload": 12676,
+                  "end": 14143,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "abbbe6158050e317d5a31fedca40d21ddd0f8d803090bb55fc071a8002e20df7",
+                  "valid_sha": "1ad978f87cf52acb82e114c16d851fedcc6ef6432236297fb6625c2081460ed2",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 14143,
+                  "payload": 14163,
+                  "end": 15625,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "8a121592243123939dfbf6ea04b03010a8be13bd28521e347305166962481554",
+                  "valid_sha": "e6df745601b017d74ad31f7b0cb125659037ed32f9785328ce6a04f3bcbc7a6c",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 15625,
+                  "payload": 15645,
+                  "end": 17107,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "8016053e68d5153d166586d57c6768cf73b262560a7933d6437995ce8dd25467",
+                  "valid_sha": "758809f9b7ca4a7d2a6c8ac8911d294ff167393c6f4b78e448941c572cf7df36",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 17107,
+                  "payload": 17127,
+                  "end": 18270,
+                  "rows": 149,
+                  "nonnull": 145,
+                  "raw_sha": "ad86b0acf82be20a164865de3c122b9610c6fb4db8f3291de471ca3806145bf7",
+                  "valid_sha": "da1995d691098590a27ba23178148cbaa2caadf551569346423c3b37d9378f74",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 2,
+              "name": "lat_plain",
+              "pages": [
+                {
+                  "offset": 18270,
+                  "payload": 18290,
+                  "end": 20188,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "5be7c55bd8f8d04b75a64e5754a4920474b9af16fb6be9b22015afc8c688d2b0",
+                  "valid_sha": "182e852dde75105db9fafafcaeb6ce273ee3d538e97c684012dc44381a19d6df",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 20188,
+                  "payload": 20208,
+                  "end": 22112,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "4a1ac4d286237fc2761ac4b585bfc2887106a6c4667a8589b267ee2bfa8db213",
+                  "valid_sha": "e4865848aad342fc96942acbe34542cfbc510bed540e84fee4c061611e75ffe0",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 22112,
+                  "payload": 22132,
+                  "end": 24023,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "f9604ee43daa45907ca7a8f6334819da16e63b76116d52e04c9de55085936380",
+                  "valid_sha": "6b13aae435a3e73dfe687b82e6a861683531eef29997ce568a59aebbeb8440ed",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 24023,
+                  "payload": 24043,
+                  "end": 25949,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "88a209db2bfed0cc844cbdcbeb89e6b2a4b05fc82dbc5d082f83cfcbd0eb88f2",
+                  "valid_sha": "eef95b2ead88083f23d0b4e15ac57cb59ea84bdff5ee9643cb41cc4443dcdbcf",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 25949,
+                  "payload": 25969,
+                  "end": 27874,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "3f4d12ab5bfd6221b37abe3f43bcff7495a4407add881080f7865dad1cff5546",
+                  "valid_sha": "ef870daf92c7a14bbe22acc6d26dd6e42bb35b36d8caf6e9cb5550f190e8b850",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 27874,
+                  "payload": 27894,
+                  "end": 29489,
+                  "rows": 215,
+                  "nonnull": 209,
+                  "raw_sha": "ba2ce4c28b4ee9a27f14a236781c225ba5de768872379501ffe8ceda6cb6043b",
+                  "valid_sha": "a8ff62a2312ce878d93cc2b9c82cce3981caa97a8ca97e76daff584e488b58e9",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "rows": 1500,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat_alp",
+              "pages": [
+                {
+                  "offset": 29489,
+                  "payload": 29509,
+                  "end": 30656,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "99a345c096e5e22d970ba785b05a71ad249a7ec84aef480e2cc64307a03a9c00",
+                  "valid_sha": "e4865848aad342fc96942acbe34542cfbc510bed540e84fee4c061611e75ffe0",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 30656,
+                  "payload": 30676,
+                  "end": 31801,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "1797d374b1a7178d21bdcb73752ef3e192ebe098ce26b2bf2edbd81061edc9ea",
+                  "valid_sha": "6b13aae435a3e73dfe687b82e6a861683531eef29997ce568a59aebbeb8440ed",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 31801,
+                  "payload": 31821,
+                  "end": 32948,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "559f4a5186a0aca17e7dbad434f708436ad2970c3fe0217a617bcbe9b9d42d20",
+                  "valid_sha": "eef95b2ead88083f23d0b4e15ac57cb59ea84bdff5ee9643cb41cc4443dcdbcf",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 32948,
+                  "payload": 32968,
+                  "end": 34113,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "acf01180e6ac630305ab4272a1b67318fe5b2606aac6d9d2b91d41089d14c11b",
+                  "valid_sha": "ef870daf92c7a14bbe22acc6d26dd6e42bb35b36d8caf6e9cb5550f190e8b850",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 34113,
+                  "payload": 34133,
+                  "end": 35278,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "f21f21b6266a527ffaac3c0f20402a20088afd7c08d0c8c3be3f0d8e7e1ee1ca",
+                  "valid_sha": "c6f202c27ccb54aa5ed6832cd9471d6df2567d1b0e891ec27769dbce43e7d3ee",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 35278,
+                  "payload": 35298,
+                  "end": 36265,
+                  "rows": 215,
+                  "nonnull": 209,
+                  "raw_sha": "79129d63d554f1ac5022cc7b465dbc1815d39f0335bc45493b2be87e4fff18b8",
+                  "valid_sha": "dba804a0abfd80091ad532d9c7d63e0bd8927dd9741d8ed3a048344442b6c5cd",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon_plain",
+              "pages": [
+                {
+                  "offset": 36265,
+                  "payload": 36285,
+                  "end": 37749,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "0880ec58af334daee47aed5d0bb923954267a6734f3de053f8b742fcbd0a9f9a",
+                  "valid_sha": "dfcbef6786d0e26484032c3c7174b4d3e11d448761c9f8b308568566309c2fea",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 37749,
+                  "payload": 37769,
+                  "end": 39234,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "a99830d7861a9c5eb1412b144f6b584262bdfc054a72d08b9b4cd4f8758b9490",
+                  "valid_sha": "626796fac42652dd2e7c027c8676bab72b0744bfd428134d1c891aab9f3ba0f3",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 39234,
+                  "payload": 39254,
+                  "end": 40722,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "a621c446183224894bf570f1f2b2b0839714ec0dc2ba4936effad76a273ae88d",
+                  "valid_sha": "fe8fe071610943789e7a09d216a77add0b17c4319c90799a4d0796109b74e65e",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 40722,
+                  "payload": 40742,
+                  "end": 42195,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "5f0ad4548749255bce62161d953740a3081e5939a1a328b23c3f7b03d57e3132",
+                  "valid_sha": "2b0568fa611d218851b6731f8f6d996dabf6ef46286d20380c3228e636eac072",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 42195,
+                  "payload": 42215,
+                  "end": 43682,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "cb05f74fc19ef585ec36995eec8cede2d75493c70d24ecfe8c09818697731f4b",
+                  "valid_sha": "0781b14d73763a2b3045bcece6762d1de6e4c363687b76fd5982fea16251652d",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 43682,
+                  "payload": 43702,
+                  "end": 45163,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "a845cc2d018442b0db65e2a3694dfdadd44ab078e1a6d6ca87ab0ef1353d4568",
+                  "valid_sha": "c28470423ee5b0291d8faaa0ec990b30b66374ccfe4fe3f9a867c6bda871bc9a",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 45163,
+                  "payload": 45183,
+                  "end": 46655,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "959397960d0bee7a5eb6a39f9620b6af17f2f070e2953901b6c0f1603b1a715a",
+                  "valid_sha": "8bfddb44a087789e160cbb7f2778cf0dfddcc092abc2d4013399a94a26919872",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 46655,
+                  "payload": 46675,
+                  "end": 47824,
+                  "rows": 149,
+                  "nonnull": 145,
+                  "raw_sha": "804e0839ffb30ed7b27faff9ed90d6ddf77f9f273325a55fd62b40d061a89df0",
+                  "valid_sha": "903f9c52a07c5da46ba4e7c0c64c8744e437fb5b571441314deca25fa2307211",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 2,
+              "name": "lat_plain",
+              "pages": [
+                {
+                  "offset": 47824,
+                  "payload": 47844,
+                  "end": 49744,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "b4962127897978e3557d4bb59b1bac8e5a29095bd6cb3e968212741c4f66bad8",
+                  "valid_sha": "b5442cda7462f42085240bc789456795b0842e810d2606aba9262cc3f252da4d",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 49744,
+                  "payload": 49764,
+                  "end": 51670,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "5a9aca06a5fd705f0ec96bf25de2cdaa67eb2ec459dfb7e94cba62f94c81a9e2",
+                  "valid_sha": "087c971b87c46f5c1c4ece357697f45c651a04cd4807320610cab83066e2878f",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 51670,
+                  "payload": 51690,
+                  "end": 53594,
+                  "rows": 257,
+                  "nonnull": 251,
+                  "raw_sha": "aac0c149e750810cf0d538f21aa10e7c22066eb15fb5dbed5b7fc876f395fca2",
+                  "valid_sha": "2587876174140648b00a012c10177b31f738646f0154d9000212614c5f3066dc",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 53594,
+                  "payload": 53614,
+                  "end": 55521,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "6fe206440649240051979cc23ed3e2caed0196817f6509946f16af72cb53f05a",
+                  "valid_sha": "3db7486d9c8bcad51718a4bf822752710974e10232e62cd045166f4ff96380e1",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 55521,
+                  "payload": 55541,
+                  "end": 57453,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "f44d738ac8e61aa3c2091d3625ffb609459b02c8e7e37c02923f5370af4900d9",
+                  "valid_sha": "6f406e30be7213a9e703bcf03d35cfe5ab4dd0edcdf9c4a32f8402d115d0bef0",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 57453,
+                  "payload": 57473,
+                  "end": 59076,
+                  "rows": 215,
+                  "nonnull": 209,
+                  "raw_sha": "36cc0629f5c69da8559ed757cff147c8233935cd9aef066f3313edfc2f948573",
+                  "valid_sha": "a59b768177da869b136914e7b2d2f3a770b54fef1d8220f8eff7f73026e536d6",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "rows": 376,
+          "columns": [
+            {
+              "column": 0,
+              "name": "lat_alp",
+              "pages": [
+                {
+                  "offset": 59076,
+                  "payload": 59096,
+                  "end": 60237,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "b44daccabb48b3091ee0eb1526f163c050a8a682c45cb6ef1f702149d62aaf9a",
+                  "valid_sha": "087c971b87c46f5c1c4ece357697f45c651a04cd4807320610cab83066e2878f",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 60237,
+                  "payload": 60257,
+                  "end": 60787,
+                  "rows": 119,
+                  "nonnull": 116,
+                  "raw_sha": "f2e645366f55a19e2d4c77199be484b0cfdb0c812352fc87d329f549579236d6",
+                  "valid_sha": "2a37861e414842c6c5b87e332112b1137c2c16c4628f63410984ded48b86d221",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "lon_plain",
+              "pages": [
+                {
+                  "offset": 60787,
+                  "payload": 60807,
+                  "end": 62276,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "da6a3e21773e343a3481a2d5246f64e656925d0b1718a2930b9c1b43f6f42c84",
+                  "valid_sha": "e6df745601b017d74ad31f7b0cb125659037ed32f9785328ce6a04f3bcbc7a6c",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 62276,
+                  "payload": 62296,
+                  "end": 63690,
+                  "rows": 183,
+                  "nonnull": 178,
+                  "raw_sha": "b4097af22cf5810891e3fad91cf4d30b51f8a76009b13e6ea4658f253f34e2f2",
+                  "valid_sha": "73df39b14e7da93d18bf3ff2879e242dd45916e39283b5f20fc3ffac0a204cff",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 2,
+              "name": "lat_plain",
+              "pages": [
+                {
+                  "offset": 63690,
+                  "payload": 63710,
+                  "end": 65617,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "169ac4b9b9e7e4dd64694e6c6dc71692349c24f27e5e692473fd03c3fa52ca6a",
+                  "valid_sha": "9d0fa64bccded6fe69ad7fc765cf03ee2d9eed8e26e59efd90f089ab176a4225",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 65617,
+                  "payload": 65637,
+                  "end": 66573,
+                  "rows": 119,
+                  "nonnull": 116,
+                  "raw_sha": "d8c66ea2929266c55c9b8b2b7479e88c8aabbcc10af2ca14896fb5524a2d1271",
+                  "valid_sha": "db3d611a9ee876c6bf40a4d5a99e9a53e9f59db8440d49b5357194c5675650a8",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "weather-mixed.parquet",
+      "bytes": 10480,
+      "sha": "bff2704f3dfae29ba0cd791e58f81b214b76a107a66ae12ced56a46b300b729f",
+      "rows": 1461,
+      "groups": [
+        {
+          "group": 0,
+          "rows": 512,
+          "columns": [
+            {
+              "column": 0,
+              "name": "max",
+              "pages": [
+                {
+                  "offset": 4,
+                  "payload": 24,
+                  "end": 413,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "acdb7d12992883a4ebf650d2618c8008539499fa1b3462fd276ef3467b4d2861",
+                  "valid_sha": "0c964d1f4bf1d13b5e2d7c0064cd276bc4f0ac35738c8f67f7485f4edac308da",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 413,
+                  "payload": 433,
+                  "end": 810,
+                  "rows": 255,
+                  "nonnull": 248,
+                  "raw_sha": "3225f5c7aee13a68d735b277bbbb785f00d8e4b2d4694f96319acfee8ab08394",
+                  "valid_sha": "15a96990bba24e5aead6c8b0c0bd978cd04de32e30b015372c33af8ab203a5d3",
+                  "mode": "alp",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "min",
+              "pages": [
+                {
+                  "offset": 810,
+                  "payload": 830,
+                  "end": 1067,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "51e4b3c71c1a24d924b6e5728a250db12ab3def8e302a0f48b4b7eea08358617",
+                  "valid_sha": "896b122fdf77916327e5214ea194fb66aa8501248c4655b0a248df8902ac3e73",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 1067,
+                  "payload": 1087,
+                  "end": 1332,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "4bc7a610aa021f3041b260e114a9d11cbf4240f435b2865ac9787aca4993be21",
+                  "valid_sha": "e2a66694c08b7ee5cd6df3eeaa6bf15d0e302908ad6faf4b67e538fd35e2a8a3",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 1332,
+                  "payload": 1352,
+                  "end": 1522,
+                  "rows": 126,
+                  "nonnull": 122,
+                  "raw_sha": "b4c8acfa61c957c012ca6202869796be19cdc515107357d32f66906c7b976ea3",
+                  "valid_sha": "df1d4874eb2b7894c1231d73aa1a8378688905cd3956d4b1d545b1c2138c2360",
+                  "mode": "alp",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "column": 2,
+              "name": "wind",
+              "pages": [
+                {
+                  "offset": 1522,
+                  "payload": 1542,
+                  "end": 2075,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "9eb78e6885f568d3b46dbcf0ea886d7c428f309c237d63d4f01f7b9518478b0e",
+                  "valid_sha": "182e852dde75105db9fafafcaeb6ce273ee3d538e97c684012dc44381a19d6df",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 2075,
+                  "payload": 2095,
+                  "end": 2649,
+                  "rows": 255,
+                  "nonnull": 248,
+                  "raw_sha": "402b03ed69375ad33fea9fef3cc9cc41b7c86be6be11f707d4ee3699f767e265",
+                  "valid_sha": "221ffc9b2af505deb33db2e30f8c71573dd7321691890cd61b9a80dc51b89b64",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 3,
+              "name": "rain",
+              "pages": [
+                {
+                  "offset": 2649,
+                  "payload": 2669,
+                  "end": 2943,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "a2b24325955d5d366f6fdaaa093ea27afe311a8275581b8535f821ffd7d66453",
+                  "valid_sha": "b6da3d58f50964893d0128deb8601f7a20015ba86613153ba6ab461f5d4b6572",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 2943,
+                  "payload": 2963,
+                  "end": 3258,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "3b4a8d4a591165d9955058cab453f88378e3e77c91118e119e93e30652463516",
+                  "valid_sha": "f3ee47c818eb76b544fde7ce086cad279363b830abef4824980b1d0b0dcad6af",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 3258,
+                  "payload": 3278,
+                  "end": 3459,
+                  "rows": 126,
+                  "nonnull": 123,
+                  "raw_sha": "9b0a56fb1a56c34182ba2993f0c350d7013458bfcee7286360d51c05c2eae6e0",
+                  "valid_sha": "56ac300248e5a488648372e68c65f345e6ef5b19e45d83460f8bb411f1c0087a",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 1,
+          "rows": 512,
+          "columns": [
+            {
+              "column": 0,
+              "name": "max",
+              "pages": [
+                {
+                  "offset": 3459,
+                  "payload": 3479,
+                  "end": 3870,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "85084b40abd7b0140d40756136bbc9eb171ce194119a8a72ce5f99563f03fa75",
+                  "valid_sha": "2084f6e17dad7b19d5d83c40bb90e1469fa6783065a008882d2854806ed69e37",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 3870,
+                  "payload": 3890,
+                  "end": 4268,
+                  "rows": 255,
+                  "nonnull": 248,
+                  "raw_sha": "2f1a4d285ea68c93c6f0aa9d106ad8cf88afaa4c5cd60637f48bed318ea8ff59",
+                  "valid_sha": "6b6c7d5f7580958523d3a0ad36a3d61c308fd27da4343074607b2eb5b77b2a21",
+                  "mode": "alp",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "min",
+              "pages": [
+                {
+                  "offset": 4268,
+                  "payload": 4288,
+                  "end": 4532,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "d06bd1bce111ef63d823ffde44690211689477f1750e40bc06e67bc0c6b019fe",
+                  "valid_sha": "8bfddb44a087789e160cbb7f2778cf0dfddcc092abc2d4013399a94a26919872",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 4532,
+                  "payload": 4552,
+                  "end": 4797,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "a11ce33c943016a87ddb330973966b9d1d8c6db32e2914bd7482515cc614fd80",
+                  "valid_sha": "9f8433c668d3a6d50883a289d76d6b12d074d778300788291c5d5d624cc0f216",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 4797,
+                  "payload": 4817,
+                  "end": 4976,
+                  "rows": 126,
+                  "nonnull": 123,
+                  "raw_sha": "037441bb7e9e78d5f8559c3c0e831cc6b43b388a831fb00cf83c9ff5599c8612",
+                  "valid_sha": "4df2a2ebbf8e6759a8fdee6d59478f0d6e5cbf3f3a096aeef89c038397ec363c",
+                  "mode": "alp",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "column": 2,
+              "name": "wind",
+              "pages": [
+                {
+                  "offset": 4976,
+                  "payload": 4996,
+                  "end": 5544,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "7dd53a76bee3fd8a338bd7ab975c75cf839e9eff6f9e0c5daaeafcc8e32b808d",
+                  "valid_sha": "eef95b2ead88083f23d0b4e15ac57cb59ea84bdff5ee9643cb41cc4443dcdbcf",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 5544,
+                  "payload": 5564,
+                  "end": 6094,
+                  "rows": 255,
+                  "nonnull": 248,
+                  "raw_sha": "747b0487666601aa1ab5e894ec7c584e3f1325a9d436f4d882a21dc4d2e0de91",
+                  "valid_sha": "1bddcc4acd2e3cb09a13f1ce9348b41205feb10efaf98f460244688f495d6640",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 3,
+              "name": "rain",
+              "pages": [
+                {
+                  "offset": 6094,
+                  "payload": 6114,
+                  "end": 6393,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "820bf4956a3d7a97c36db36dfe1ac938351c95e5eace96c9149533cdea00ae1d",
+                  "valid_sha": "5d57dc0a4403efffa4688fe70ba526b775bc6b091605e362c65f4291b2f61fa1",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 6393,
+                  "payload": 6413,
+                  "end": 6695,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "3476b0a3ca49505a74f2d2a4b8b8732c95084d04b6acdb6bec300c24e6e4d37c",
+                  "valid_sha": "c43b5ee2b7976c8a2c7e573fa6d15563b754e375065ce04cac669442757c68f1",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 6695,
+                  "payload": 6715,
+                  "end": 6880,
+                  "rows": 126,
+                  "nonnull": 123,
+                  "raw_sha": "4d78bdf271caade2ef382fe6388d902586100f0a56cac7125fd589a51e5050a1",
+                  "valid_sha": "1a764f788005cba7bb5c206fb184113438ac81de8c8ff9ee8c6b75d1eb84e158",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": 2,
+          "rows": 437,
+          "columns": [
+            {
+              "column": 0,
+              "name": "max",
+              "pages": [
+                {
+                  "offset": 6880,
+                  "payload": 6900,
+                  "end": 7280,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "cf95a1311dadc527d130526139a9dc1ffcfca9b385da99b7b2024d0faff5a20c",
+                  "valid_sha": "9d0fa64bccded6fe69ad7fc765cf03ee2d9eed8e26e59efd90f089ab176a4225",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 7280,
+                  "payload": 7300,
+                  "end": 7575,
+                  "rows": 180,
+                  "nonnull": 175,
+                  "raw_sha": "6e40e139687f82c9d9eb7dead84c643a934c37526827f9be618e39ac2af20b76",
+                  "valid_sha": "04e369d2ed5bceb622ef7b5d9d125880505db7edfcc0ad37107c3942567c5237",
+                  "mode": "alp",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "column": 1,
+              "name": "min",
+              "pages": [
+                {
+                  "offset": 7575,
+                  "payload": 7595,
+                  "end": 7851,
+                  "rows": 193,
+                  "nonnull": 187,
+                  "raw_sha": "f025c4ec06d7898a799706aee9ddd44326953841688533f03419710f228518c8",
+                  "valid_sha": "ec54964e2157badb5cf7192802ebd96ee517b843ebfb268ad0da23e23bfffba3",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 7851,
+                  "payload": 7871,
+                  "end": 8108,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "894adfea307cd6cafb4c680efc9b9de17e0a16f0c77a5c8578b3e96b86e11ca4",
+                  "valid_sha": "366b791e5247b75f65a53337af063344ace5c36b285badc9dc5ee770f97403a0",
+                  "mode": "alp",
+                  "width": 4
+                },
+                {
+                  "offset": 8108,
+                  "payload": 8127,
+                  "end": 8207,
+                  "rows": 51,
+                  "nonnull": 50,
+                  "raw_sha": "a60c22b9925d3781af6ac7fcefbd2d9e6d724b5439b54fb99604ac8a59fab724",
+                  "valid_sha": "2116b37058fe7218704629727e2a44835048133741d8516edd2582e0694e0da1",
+                  "mode": "alp",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "column": 2,
+              "name": "wind",
+              "pages": [
+                {
+                  "offset": 8207,
+                  "payload": 8227,
+                  "end": 8768,
+                  "rows": 257,
+                  "nonnull": 250,
+                  "raw_sha": "66dd9a0d9c4a1868a21d5fafd019f43f9878e260dd96056c4d8247cd27962a77",
+                  "valid_sha": "39338477fc5d25f17628d46af3fbdd217acffdce60afab89b369490eea5b517c",
+                  "mode": "plain",
+                  "width": 8
+                },
+                {
+                  "offset": 8768,
+                  "payload": 8788,
+                  "end": 9201,
+                  "rows": 180,
+                  "nonnull": 175,
+                  "raw_sha": "c83e5c1f7b439fbb2df8bf9820d4394b75107085b2103a8eb82e23a3c40a61e2",
+                  "valid_sha": "1dfee876016af3c7a32a84d55e358c63220bc374eb244c93fc58bce00849bda6",
+                  "mode": "plain",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "column": 3,
+              "name": "rain",
+              "pages": [
+                {
+                  "offset": 9201,
+                  "payload": 9221,
+                  "end": 9507,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "0f9a8e09490f2d47f69cc783dfceb84c2132b031495330693ae317755e95470c",
+                  "valid_sha": "246d827bc039566a9e306f4dd5f761cffb397acaea780f03f663659522fe6fc6",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 9507,
+                  "payload": 9527,
+                  "end": 9806,
+                  "rows": 193,
+                  "nonnull": 188,
+                  "raw_sha": "4e5ba3fe60452114bde1e73d17d2d23b5b9173963b96ff475948e3fc24bf444b",
+                  "valid_sha": "41030db329bc4db17176b85e605fa04852ba48a27d47f3e8545c07e7fe626c26",
+                  "mode": "alp",
+                  "width": 8
+                },
+                {
+                  "offset": 9806,
+                  "payload": 9825,
+                  "end": 9923,
+                  "rows": 51,
+                  "nonnull": 49,
+                  "raw_sha": "a139c136828cc17fcfcf96e725a978b46a242b9c1ad2db739b221293cad41938",
+                  "valid_sha": "f7fdaa9b7e33a7053e04aa1e09ed6e1808ae49d16493feeff4d6936a64cdcb50",
+                  "mode": "alp",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Actual public numeric inputs and controlled internal ALP encoder; fastparquet real Thrift writer, artificial nulls and page boundaries explicitly controlled. Not independent external ALP encoder."
+}

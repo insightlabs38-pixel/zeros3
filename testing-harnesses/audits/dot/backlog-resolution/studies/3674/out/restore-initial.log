@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3188/producer.py", line 1, in <module>
+    import csv,pathlib,sys,json,struct,hashlib,numpy as np,zstandard,fastparquet
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fastparquet/__init__.py", line 8, in <module>
+    from fastparquet.writer import write, update_file_custom_metadata
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fastparquet/writer.py", line 12, in <module>
+    from fastparquet.util import join_path
+  File "/workspace/scratch/59970b1bf780/zs-array2093-vendor/fastparquet/util.py", line 16, in <module>
+    import fsspec
+ModuleNotFoundError: No module named 'fsspec'
