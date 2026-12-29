@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "2e89a844122d654bc139c8bcc49adb023bb104b05c85504302ac0fbcffafa808"
+ 
+ // END rgProducerSource
+ 
+@@ -203180,6 +203180,9 @@
+ 	if err := volCheckClones(parts, src.root, geo, w.size); err != nil {
+ 		return err
+ 	}
++	if w.tryWholeClone(src, parts) {
++		return nil
++	}
+ 	for _, p := range parts {
+ 		from, to, end := uint64(p.From)>>geo.blockLog, uint64(p.Off)>>geo.blockLog, geo.blocks(p.From+p.Len)
+ 		for from < end {
+@@ -342172,3 +342175,101 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type volCloneGeometry struct{ data, zero, end uint64 }
++
++// completeCloneTree proves the immutable logical map, not the payload bytes:
++// the ordinary Clone contract names chunks instead of reading their data.
++func completeCloneTree(geo volGeo, read func(volRef) (*volNode, error), root volRef, blocks uint64, wantData, wantZero uint64) (bool, error) {
++	memo := map[volRef]volCloneGeometry{}
++	const capNodes = 4096
++	reads := 0
++	var walk func(volRef) (volCloneGeometry, error)
++	walk = func(ref volRef) (volCloneGeometry, error) {
++		if ref.n == 0 {
++			return volCloneGeometry{}, nil
++		}
++		if x, ok := memo[ref]; ok {
++			return x, nil
++		}
++		if reads >= capNodes {
++			return volCloneGeometry{}, errRepLimit
++		}
++		reads++
++		n, e := read(ref)
++		if e != nil {
++			return volCloneGeometry{}, e
++		}
++		if n.geo != geo || n.level != int(ref.level) {
++			return volCloneGeometry{}, errVolumeNode
++		}
++		var q volCloneGeometry
++		if n.leaf {
++			for _, r := range n.rows {
++				if r.end() > geo.span(n.level) {
++					return q, errVolumeNode
++				}
++				switch r.kind {
++				case volData:
++					q.data += r.n
++				case volZero:
++					q.zero += r.n
++				default:
++					return q, errVolumeNode
++				}
++				q.end = max(q.end, r.end())
++			}
++		} else {
++			if n.level == 0 {
++				return q, errVolumeNode
++			}
++			span := geo.span(n.level - 1)
++			for _, k := range n.kids {
++				x, e := walk(k.ref)
++				if e != nil {
++					return q, e
++				}
++				if x.data != k.data || x.zero != k.zero || x.end > span {
++					return q, errVolumeNode
++				}
++				q.data += x.data
++				q.zero += x.zero
++				q.end = max(q.end, uint64(k.slot)*span+x.end)
++			}
++		}
++		if q.data+q.zero > geo.span(int(ref.level)) || q.end > geo.span(int(ref.level)) {
++			return q, errVolumeNode
++		}
++		memo[ref] = q
++		return q, nil
++	}
++	got, e := walk(root)
++	if e != nil {
++		return false, e
++	}
++	return got.data == wantData && got.zero == wantZero && got.end <= blocks, nil
++}
++
++// Whole-root adoption is intentionally restricted to a pristine ordinary
++// writer so no pending range, capture, journal or overlay can be displaced.
++func (w *VolumeWriter) tryWholeClone(src *VolumeReader, parts []VolumeClone) bool {
++	if len(parts) != 1 || src.s != w.s || src.root.geo != w.view.geo || src.root.Size != w.size || w.head.Gen != 0 || w.view.tree.ref.n != 0 || len(w.view.runs) != 0 || len(w.refs) != 0 || len(w.pend) != 0 || len(w.dirty) != 0 || w.folded || w.keep || w.online || w.logSeq != 0 || w.part != nil || len(src.view.runs) != 0 || len(src.root.runs) != 0 || src.view.maps != nil || src.view.tree.ref != src.root.tree || src.view.tree.data != src.root.Data || src.view.tree.zero != src.root.Zero {
++		return false
++	}
++	p := parts[0]
++	if p.From != 0 || p.Off != 0 || p.Len != w.size {
++		return false
++	}
++	ok, e := completeCloneTree(src.view.geo, src.view.node, src.root.tree, w.view.geo.blocks(w.size), src.root.Data, src.root.Zero)
++	if e != nil || !ok {
++		return false
++	}
++	w.s.vols.mu.Lock()
++	w.view.tree = src.view.tree
++	w.folded = true
++	w.viewSize = w.size
++	w.capRefs = src.root.refs()
++	w.capSums = nil
++	w.s.vols.mu.Unlock()
++	return true
++}

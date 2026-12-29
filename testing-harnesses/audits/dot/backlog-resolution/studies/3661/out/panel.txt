@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeWholeClone3661
+=== RUN   TestBacklogNativeWholeClone3661/radix
+    regression_test.go:218: actual native whole clone logical=67108864 root ref unchanged=true candidate=106.771µs/10696 old=284.189µs/706720
+=== RUN   TestBacklogNativeWholeClone3661/partial
+    regression_test.go:218: actual native whole clone logical=67121152 root ref unchanged=true candidate=232.08µs/12248 old=391.832µs/772640
+=== RUN   TestBacklogNativeWholeClone3661/virtual4TiB
+    regression_test.go:212: actual virtual4TiB private native whole clone identical map ref and selected bytes, wall=339.493µs allocated=33240; no giant publish
+--- PASS: TestBacklogNativeWholeClone3661 (0.36s)
+    --- PASS: TestBacklogNativeWholeClone3661/radix (0.14s)
+    --- PASS: TestBacklogNativeWholeClone3661/partial (0.20s)
+    --- PASS: TestBacklogNativeWholeClone3661/virtual4TiB (0.02s)
+=== RUN   TestBacklogNativeWholeCloneFallback3661
+--- PASS: TestBacklogNativeWholeCloneFallback3661 (0.03s)
+PASS
