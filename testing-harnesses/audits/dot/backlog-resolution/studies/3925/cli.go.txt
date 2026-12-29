@@ -1,0 +1,125 @@
+// The proof CLI is intentionally local-only. The independent verifier never
+// derives root trust from its input envelope or opens a store.
+type ftCLIProofFlags []FileTreeProofRange
+
+func (a *ftCLIProofFlags) String() string { return fmt.Sprint([]FileTreeProofRange(*a)) }
+func (a *ftCLIProofFlags) Set(s string) error {
+	last:=strings.LastIndexByte(s,':')
+	if last<0{return fmt.Errorf("want PATH:OFF:LEN")}
+	prior:=strings.LastIndexByte(s[:last],':')
+	if prior<0{return fmt.Errorf("want PATH:OFF:LEN")}
+	path,off,len0:=s[:prior],s[prior+1:last],s[last+1:]
+	if _,e:=ftSplit("proof",path);e!=nil{return e}
+	var x, y volSizeFlag
+	if e := x.Set(off); e != nil {
+		return e
+	}
+	if e := y.Set(len0); e != nil {
+		return e
+	}
+	*a = append(*a, FileTreeProofRange{path,int64(x), int64(y)})
+	return nil
+}
+
+func runTreeProofCLI(cmd string, args []string) error {
+	f := flag.NewFlagSet("tree "+cmd, flag.ContinueOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), treeUsage) }
+	var q ftCLIProofFlags
+	f.Var(&q, "range", "ordered byte range PATH:OFF:LEN; repeat as needed")
+	var maxWire, maxOutput volSizeFlag
+	f.Var(&maxWire, "max-wire", "maximum complete proof bytes")
+	f.Var(&maxOutput, "max-output", "maximum total requested bytes")
+	gen := f.Uint64("gen", 0, "explicit immutable generation")
+	var dir, commit, proof *string
+	if cmd == "proof" {
+		dir = f.String("store", "./zeros3-data", "offline store")
+	} else {
+		commit = f.String("commit", "", "independently trusted exact root SHA-256")
+		proof = f.String("proof", "-", "proof file or - for stdin")
+	}
+	if e := f.Parse(args); e != nil {
+		return e
+	}
+	seen := map[string]bool{}
+	f.Visit(func(x *flag.Flag) { seen[x.Name] = true })
+	if f.NArg() != 1 || *gen == 0 || !seen["max-wire"] || !seen["max-output"] || !validSnapshotUUID(f.Arg(0)) || int64(maxWire) >= int64(math.MaxInt) {
+		return fmt.Errorf("tree proof: explicit tree, generation and wire/output budgets required")
+	}
+	vol := f.Arg(0)
+	if _, e := ftProofRequest(q, int64(maxWire), int64(maxOutput)); e != nil {
+		return e
+	}
+	if cmd == "proof" {
+		if _, e := os.Stat(filepath.Join(*dir, "FORMAT.json")); e != nil {
+			return e
+		}
+		lock, e := acquireStoreLock(*dir, false)
+		if e != nil {
+			return e
+		}
+		defer lock.release()
+		s, e := OpenStoreShared(*dir)
+		if e != nil {
+			return e
+		}
+		defer s.Close()
+		root, e := s.FileTreeRootAt(vol, *gen)
+		if e != nil {
+			return e
+		}
+		wire, e := s.FileTreeRangeProof(vol, *gen, q, int64(maxWire), int64(maxOutput))
+		if e != nil {
+			return e
+		}
+		if _, e = io.Copy(os.Stdout, bytes.NewReader(wire)); e != nil {
+			return e
+		}
+		return json.NewEncoder(os.Stderr).Encode(map[string]any{"tree": vol, "generation": root.Gen, "commitment": hex.EncodeToString(root.commit[:]), "wire_bytes": len(wire)})
+	}
+	b, e := hex.DecodeString(*commit)
+	if e != nil || len(b) != 32 {
+		return fmt.Errorf("tree proof: independently trusted root commitment required")
+	}
+	trusted := [32]byte(b)
+	var in io.Reader = os.Stdin
+	if *proof != "-" {
+		file, e := os.Open(*proof)
+		if e != nil {
+			return e
+		}
+		defer file.Close()
+		in = file
+	}
+	wire, e := io.ReadAll(io.LimitReader(in, int64(maxWire)+1))
+	if e != nil {
+		return e
+	}
+	if int64(len(wire)) > int64(maxWire) {
+		return fmt.Errorf("tree proof: wire budget")
+	}
+	got, e := VerifyFileTreeRangeProof(vol, *gen, trusted, q, wire, int64(maxWire), int64(maxOutput))
+	if e != nil {
+		return e
+	}
+	// Only verified ordered data reaches stdout. The range lengths and digests
+	// are a separate stderr receipt; EOF may clip any requested length.
+	type receipt struct {
+ Path string `json:"path"`
+ PathRaw []byte `json:"path_base64,omitempty"`
+ Found bool `json:"found"`
+		Offset    int64  `json:"offset"`
+		Requested int64  `json:"requested"`
+		Bytes     int    `json:"bytes"`
+		SHA       string `json:"sha256"`
+	}
+	rows := make([]receipt, 0, len(q))
+	for i, v := range got {
+		if _, e = io.Copy(os.Stdout, bytes.NewReader(v.Data)); e != nil {
+			return e
+		}
+		sum := sha256.Sum256(v.Data)
+		row:=receipt{Path:q[i].Path,Found:v.Found,Offset:q[i].Off,Requested:q[i].Len,Bytes:len(v.Data),SHA:hex.EncodeToString(sum[:])};if !utf8.ValidString(row.Path){row.PathRaw=[]byte(row.Path)};rows=append(rows,row)
+	}
+	return json.NewEncoder(os.Stderr).Encode(map[string]any{"tree": vol, "generation": *gen, "commitment": *commit, "ranges": rows})
+}
+
