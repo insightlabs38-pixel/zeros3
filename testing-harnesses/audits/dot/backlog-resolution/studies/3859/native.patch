@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163735,8 +163735,11 @@
+ 	return int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
+ }
+ 
+-// postings returns the contents holding fingerprint h, ascending.
+-func (x *rsIndex) postings(h uint64) []int32 {
++// rsPostingSpan is a range into the immutable 32-bit posting directory.
++type rsPostingSpan struct{ lo, hi uint32 }
++
++// postingSpan returns the bounds of the contents holding fingerprint h.
++func (x *rsIndex) postingSpan(h uint64) rsPostingSpan {
+ 	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
+ 	i, j := lo, hi // first posting >= h
+ 	for i < j {
+@@ -163754,7 +163757,13 @@
+ 			k = m
+ 		}
+ 	}
+-	return x.nodes[i:k]
++	return rsPostingSpan{uint32(i), uint32(k)}
++}
++
++// postings returns the contents holding fingerprint h, ascending.
++func (x *rsIndex) postings(h uint64) []int32 {
++	p := x.postingSpan(h)
++	return x.nodes[p.lo:p.hi]
+ }
+ 
+ func rsHolds(ns []int32, u int32) bool {
+@@ -163784,13 +163793,14 @@
+ 		return nil
+ 	}
+ 	lt := x.lvl[v]
+-	pl := make([][]int32, len(tf))
++	pl := make([]rsPostingSpan, len(tf))
+ 	sc := x.scratch()
+ 	defer x.sc.Put(sc)
+ 	rare, common := &sc.rare, &sc.common
+ 	for i, f := range tf {
+-		ps := x.postings(f.h)
+-		pl[i] = ps
++		span := x.postingSpan(f.h)
++		pl[i] = span
++		ps := x.nodes[span.lo:span.hi]
+ 		n := 0
+ 		for _, u := range ps {
+ 			if u == v || f.lvl < x.lvl[u] {
+@@ -163849,7 +163859,8 @@
+ 	}
+ 	// DF153: one walk of a fingerprint's holders finds every shortlisted one among them; only a fingerprint that far
+ 	// more contents hold is searched for each. The versions of a history hold most fingerprints in common.
+-	for i, ps := range pl {
++	for i, span := range pl {
++		ps := x.nodes[span.lo:span.hi]
+ 		if len(ps) > 8*len(short) {
+ 			for k, u := range short {
+ 				if rsHolds(ps, u) {

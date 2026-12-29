@@ -1,0 +1,16 @@
+selected 34 declarations, 8 imports, 13596 bytes
+=== RUN   TestActualRegionCompactPostingSpans3858
+    regression_test.go:119: actual distinct bodies=355 postings=73503 targets=65 native rank controls=130 maxPostingFanout=311 span capacity=2107872->702624
+    regression_test.go:147: actual paired rep=0 compact=false candidates=2556 allocation=3315320 wallNS=8401995
+    regression_test.go:147: actual paired rep=0 compact=true candidates=2556 allocation=1873424 wallNS=8508717
+    regression_test.go:147: actual paired rep=1 compact=true candidates=2556 allocation=1873424 wallNS=8508136
+    regression_test.go:147: actual paired rep=1 compact=false candidates=2556 allocation=3315184 wallNS=8672213
+    regression_test.go:147: actual paired rep=2 compact=false candidates=2556 allocation=3315184 wallNS=7385491
+    regression_test.go:147: actual paired rep=2 compact=true candidates=2556 allocation=1873424 wallNS=9985176
+    regression_test.go:147: actual paired rep=3 compact=true candidates=2556 allocation=1873424 wallNS=7342907
+    regression_test.go:147: actual paired rep=3 compact=false candidates=2556 allocation=3315184 wallNS=7842822
+    regression_test.go:147: actual paired rep=4 compact=false candidates=2556 allocation=3315184 wallNS=10215203
+    regression_test.go:147: actual paired rep=4 compact=true candidates=2556 allocation=1873424 wallNS=8706295
+--- PASS: TestActualRegionCompactPostingSpans3858 (0.22s)
+PASS
+ok  	command-line-arguments	0.220s

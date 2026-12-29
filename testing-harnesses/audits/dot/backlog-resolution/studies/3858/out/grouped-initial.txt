@@ -1,0 +1,61 @@
+selected 34 declarations, 8 imports, 13596 bytes
+=== RUN   TestActualRegionCompactPostingSpans3858
+    regression_test.go:127: actual distinct bodies=355 postings=73503 targets=65 native rank controls=130 maxPostingFanout=311 span capacity=2107872->702624
+    regression_test.go:176: actual group=all arms=130 peakPostingFanout=2..311
+    regression_test.go:200: actual group=all paired rep=0 compact=false candidates=2556 allocation=3323888 wallNS=10354736
+    regression_test.go:200: actual group=all paired rep=0 compact=true candidates=2556 allocation=1873424 wallNS=10092971
+    regression_test.go:200: actual group=all paired rep=1 compact=true candidates=2556 allocation=1873424 wallNS=9983546
+    regression_test.go:200: actual group=all paired rep=1 compact=false candidates=2556 allocation=3315184 wallNS=7455047
+    regression_test.go:200: actual group=all paired rep=2 compact=false candidates=2556 allocation=3315184 wallNS=7445794
+    regression_test.go:200: actual group=all paired rep=2 compact=true candidates=2556 allocation=1873424 wallNS=7301465
+    regression_test.go:200: actual group=all paired rep=3 compact=true candidates=2556 allocation=1873424 wallNS=7813649
+    regression_test.go:200: actual group=all paired rep=3 compact=false candidates=2556 allocation=3315184 wallNS=7991879
+    regression_test.go:200: actual group=all paired rep=4 compact=false candidates=2556 allocation=3315184 wallNS=8465144
+    regression_test.go:200: actual group=all paired rep=4 compact=true candidates=2556 allocation=1873424 wallNS=7588398
+    regression_test.go:176: actual group=curl arms=64 peakPostingFanout=32..32
+    regression_test.go:200: actual group=curl paired rep=0 compact=false candidates=1551 allocation=1801888 wallNS=6393965
+    regression_test.go:200: actual group=curl paired rep=0 compact=true candidates=1551 allocation=1053344 wallNS=6278240
+    regression_test.go:200: actual group=curl paired rep=1 compact=true candidates=1551 allocation=1053344 wallNS=97874613
+    regression_test.go:200: actual group=curl paired rep=1 compact=false candidates=1551 allocation=1801888 wallNS=33015396
+    regression_test.go:200: actual group=curl paired rep=2 compact=false candidates=1551 allocation=1801888 wallNS=24302659
+    regression_test.go:200: actual group=curl paired rep=2 compact=true candidates=1551 allocation=1053344 wallNS=16978799
+    regression_test.go:200: actual group=curl paired rep=3 compact=true candidates=1551 allocation=1053344 wallNS=17087123
+    regression_test.go:200: actual group=curl paired rep=3 compact=false candidates=1551 allocation=1801888 wallNS=20627619
+    regression_test.go:200: actual group=curl paired rep=4 compact=false candidates=1551 allocation=1801888 wallNS=17540197
+    regression_test.go:200: actual group=curl paired rep=4 compact=true candidates=1551 allocation=1053344 wallNS=13803395
+    regression_test.go:176: actual group=go-low-fanout arms=32 peakPostingFanout=2..311
+    regression_test.go:200: actual group=go-low-fanout paired rep=0 compact=false candidates=158 allocation=244000 wallNS=3375046
+    regression_test.go:200: actual group=go-low-fanout paired rep=0 compact=true candidates=158 allocation=119616 wallNS=1366093
+    regression_test.go:200: actual group=go-low-fanout paired rep=1 compact=true candidates=158 allocation=119616 wallNS=1075735
+    regression_test.go:200: actual group=go-low-fanout paired rep=1 compact=false candidates=158 allocation=244000 wallNS=1599656
+    regression_test.go:200: actual group=go-low-fanout paired rep=2 compact=false candidates=158 allocation=244000 wallNS=1728119
+    regression_test.go:200: actual group=go-low-fanout paired rep=2 compact=true candidates=158 allocation=119616 wallNS=1294695
+    regression_test.go:200: actual group=go-low-fanout paired rep=3 compact=true candidates=158 allocation=119616 wallNS=1346534
+    regression_test.go:200: actual group=go-low-fanout paired rep=3 compact=false candidates=158 allocation=244000 wallNS=2111819
+    regression_test.go:200: actual group=go-low-fanout paired rep=4 compact=false candidates=158 allocation=244000 wallNS=1883484
+    regression_test.go:200: actual group=go-low-fanout paired rep=4 compact=true candidates=158 allocation=119616 wallNS=1029124
+    regression_test.go:176: actual group=go-high-fanout arms=32 peakPostingFanout=311..311
+    regression_test.go:200: actual group=go-high-fanout paired rep=0 compact=false candidates=799 allocation=719136 wallNS=7800169
+    regression_test.go:200: actual group=go-high-fanout paired rep=0 compact=true candidates=799 allocation=461600 wallNS=5269959
+    regression_test.go:200: actual group=go-high-fanout paired rep=1 compact=true candidates=799 allocation=461600 wallNS=4505724
+    regression_test.go:200: actual group=go-high-fanout paired rep=1 compact=false candidates=799 allocation=719136 wallNS=5934862
+    regression_test.go:200: actual group=go-high-fanout paired rep=2 compact=false candidates=799 allocation=719136 wallNS=6682080
+    regression_test.go:200: actual group=go-high-fanout paired rep=2 compact=true candidates=799 allocation=461600 wallNS=4559025
+    regression_test.go:200: actual group=go-high-fanout paired rep=3 compact=true candidates=799 allocation=461600 wallNS=4497322
+    regression_test.go:200: actual group=go-high-fanout paired rep=3 compact=false candidates=799 allocation=719136 wallNS=5892628
+    regression_test.go:200: actual group=go-high-fanout paired rep=4 compact=false candidates=799 allocation=719136 wallNS=6958598
+    regression_test.go:200: actual group=go-high-fanout paired rep=4 compact=true candidates=799 allocation=461600 wallNS=4508057
+    regression_test.go:176: actual group=owner arms=2 peakPostingFanout=9..9
+    regression_test.go:200: actual group=owner paired rep=0 compact=false candidates=48 allocation=550160 wallNS=3660257
+    regression_test.go:200: actual group=owner paired rep=0 compact=true candidates=48 allocation=238864 wallNS=1844305
+    regression_test.go:200: actual group=owner paired rep=1 compact=true candidates=48 allocation=238864 wallNS=1965378
+    regression_test.go:200: actual group=owner paired rep=1 compact=false candidates=48 allocation=550160 wallNS=3755612
+    regression_test.go:200: actual group=owner paired rep=2 compact=false candidates=48 allocation=550160 wallNS=3506315
+    regression_test.go:200: actual group=owner paired rep=2 compact=true candidates=48 allocation=238864 wallNS=1745766
+    regression_test.go:200: actual group=owner paired rep=3 compact=true candidates=48 allocation=238864 wallNS=2004086
+    regression_test.go:200: actual group=owner paired rep=3 compact=false candidates=48 allocation=550160 wallNS=3230959
+    regression_test.go:200: actual group=owner paired rep=4 compact=false candidates=48 allocation=550160 wallNS=2925558
+    regression_test.go:200: actual group=owner paired rep=4 compact=true candidates=48 allocation=238864 wallNS=1804935
+--- PASS: TestActualRegionCompactPostingSpans3858 (0.69s)
+PASS
+ok  	command-line-arguments	0.700s
