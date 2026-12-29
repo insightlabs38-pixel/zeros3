@@ -1,0 +1,22 @@
+TestAstraServedOutput
+TestAstraVintage
+TestAstraLiteralRestart
+TestDF125OverlappedReads
+TestDF42VerifyIgnoresProgramCache
+TestDF50PurgeFences
+=== RUN   TestAstraServedOutput
+=== RUN   TestAstraServedOutput/age
+--- PASS: TestAstraServedOutput (1.18s)
+    --- PASS: TestAstraServedOutput/age (0.01s)
+=== RUN   TestAstraVintage
+--- PASS: TestAstraVintage (0.88s)
+=== RUN   TestAstraLiteralRestart
+--- PASS: TestAstraLiteralRestart (1.11s)
+=== RUN   TestDF125OverlappedReads
+--- PASS: TestDF125OverlappedReads (4.95s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+2026/12/29 18:28:18 zeros3: authoritative body of manifest 01a2c422-1317-7ad0-90a8-3388bc1def08 unreadable, trying its CDC chunk list: cas: chunk 62c0a27ee04061236cdeb22f3ea92a93fc8e3744c16e2987a75d7455a642bbca is corrupt (content hash mismatch)
+--- PASS: TestDF42VerifyIgnoresProgramCache (1.23s)
+=== RUN   TestDF50PurgeFences
+--- PASS: TestDF50PurgeFences (0.03s)
+PASS

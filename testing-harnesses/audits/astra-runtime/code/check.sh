@@ -9,6 +9,9 @@ case "$2" in
  wire) sel='^(TestAstraWire|TestAstraLiteralRestart|TestDF125OverlappedReads|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=6;;
  wire-retired) sel='^(TestAstraWire|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  wire-race) sel='^(TestAstraWire|TestAstraLiteralRestart|TestDF50ConcurrentPurge|TestDF125OverlappedReads)$'; n=4;;
+ mosaic) sel='^(TestAstraMosaic|TestAstraServedOutput|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Spans|TestDF134Long|TestDF134PurgePoints)$'; n=7;;
+ mosaic-retired) sel='^(TestAstraMosaic|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ mosaic-race) sel='^(TestAstraMosaic|TestAstraServedOutput|TestAstraInteriorSpans|TestDF134Spans)$'; n=4;;
  resident) sel='^(TestAstraResidentGaps|TestAstraServedOutput|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Spans|TestDF134Long|TestDF134PurgePoints)$'; n=7;;
  resident-retired) sel='^(TestAstraResidentGaps|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  resident-race) sel='^(TestAstraResidentGaps|TestAstraServedOutput|TestAstraInteriorSpans|TestDF134Spans)$'; n=4;;
