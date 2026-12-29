@@ -1,0 +1,88 @@
+{
+  "receipts": [
+    {
+      "file": "ext2.img",
+      "wire_sha": "81a4164e69b8d9066de7f25d0635e9aaff9d6e377c748311714d882c6482deef",
+      "wire_bytes": 67108864,
+      "features": "ext_attr resize_inode dir_index filetype sparse_super large_file",
+      "rows": [
+        {
+          "path": "/alpha/hardlink",
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "size": 17142188,
+          "inode": 13
+        },
+        {
+          "path": "/alpha/source.raw",
+          "sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+          "size": 4194304,
+          "inode": 14
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "sha": "c4a9c70cf823108641c6d458729ee60c7c4aca8837a10d979e821b41b6353d11",
+          "size": 7340032,
+          "inode": 15
+        },
+        {
+          "path": "/beta/go",
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "size": 17142188,
+          "inode": 13
+        },
+        {
+          "path": "/empty",
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "inode": 18
+        }
+      ],
+      "symlink": "../beta/go",
+      "e2fsck": 0
+    },
+    {
+      "file": "ext4.img",
+      "wire_sha": "ab60149a384a0023c73ba12fb59d766ab4926ba34e78a21ceb7c565c9a555202",
+      "wire_bytes": 67108864,
+      "features": "has_journal ext_attr resize_inode dir_index orphan_file filetype extent 64bit flex_bg metadata_csum_seed sparse_super large_file huge_file dir_nlink extra_isize metadata_csum",
+      "rows": [
+        {
+          "path": "/alpha/hardlink",
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "size": 17142188,
+          "inode": 14
+        },
+        {
+          "path": "/alpha/source.raw",
+          "sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+          "size": 4194304,
+          "inode": 15
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "sha": "c4a9c70cf823108641c6d458729ee60c7c4aca8837a10d979e821b41b6353d11",
+          "size": 7340032,
+          "inode": 16
+        },
+        {
+          "path": "/beta/go",
+          "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+          "size": 17142188,
+          "inode": 14
+        },
+        {
+          "path": "/empty",
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "inode": 19
+        }
+      ],
+      "symlink": "../beta/go",
+      "e2fsck": 0
+    }
+  ],
+  "source_raw_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+  "source_go_sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+  "producer": "e2fsprogs 1.47.2",
+  "replay": "two freshly generated source trees and filesystem images equal"
+}
