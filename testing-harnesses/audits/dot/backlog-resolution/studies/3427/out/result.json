@@ -1,0 +1,54 @@
+{
+  "receipts": [
+    {
+      "file": "gpt-512.img",
+      "wire_sha": "cb44d1b4a295db46d45f8e55b07d8c05cc84334319ca76bc76f02489398d70b9",
+      "wire_bytes": 83886080,
+      "sector": 512,
+      "partitions": [
+        {
+          "index": 1,
+          "offset": 1048576,
+          "length": 67108864,
+          "name": "ext4-volume",
+          "guid": "11111111-2222-4333-8444-555555555555",
+          "sha": "ab60149a384a0023c73ba12fb59d766ab4926ba34e78a21ceb7c565c9a555202"
+        },
+        {
+          "index": 2,
+          "offset": 69206016,
+          "length": 4194304,
+          "name": "ext2-volume",
+          "guid": "66666666-7777-4888-8999-aaaaaaaaaaaa",
+          "sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80"
+        }
+      ]
+    },
+    {
+      "file": "gpt-4096.img",
+      "wire_sha": "696cb1ab9cb44120cb74d583098abbc42261f023cc44de6cec16e00731238cda",
+      "wire_bytes": 83886080,
+      "sector": 4096,
+      "partitions": [
+        {
+          "index": 1,
+          "offset": 1048576,
+          "length": 67108864,
+          "name": "ext4-volume",
+          "guid": "11111111-2222-4333-8444-555555555555",
+          "sha": "ab60149a384a0023c73ba12fb59d766ab4926ba34e78a21ceb7c565c9a555202"
+        },
+        {
+          "index": 2,
+          "offset": 69206016,
+          "length": 4194304,
+          "name": "ext2-volume",
+          "guid": "66666666-7777-4888-8999-aaaaaaaaaaaa",
+          "sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80"
+        }
+      ]
+    }
+  ],
+  "producer": "sfdisk from util-linux 2.41.5",
+  "replay": "two actual sfdisk-authored 512/4096-sector layouts byte-identical"
+}

@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -343107,13 +343107,13 @@
+ 	Verify         bool // compare each staged unique regular file with the selected FS bytes before commit
+ }
+ type ExtFSProjectionResult struct {
+-	Tree                                                                        string `json:"tree"`
+-	Generation                                                                  uint64 `json:"generation"`
+-	Volume                                                                      string `json:"source_volume"`
+-	SourceGeneration                                                            uint64 `json:"source_generation"`
+-	Path                                                                        string `json:"source_path"`
+-	Files, Directories, Symlinks, Hardlinks, ExternalLinks, Xattrs              int64
+-	LogicalBytes, DataMapped, HoleBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
++	Tree                                                                                     string `json:"tree"`
++	Generation                                                                               uint64 `json:"generation"`
++	Volume                                                                                   string `json:"source_volume"`
++	SourceGeneration                                                                         uint64 `json:"source_generation"`
++	Path                                                                                     string `json:"source_path"`
++	Files, Directories, Symlinks, Hardlinks, ExternalLinks, Xattrs                           int64
++	LogicalBytes, DataMapped, InlineBytes, HoleBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
+ }
+ 
+ // A segmented visited bitmap avoids retaining a path for every single-link
+@@ -343248,7 +343248,17 @@
+ 				if e := h.Truncate(n.Size); e != nil {
+ 					return e
+ 				}
+-				if n.Size > 0 {
++				if n.Size > 0 && n.Flags&0x10000000 != 0 {
++					b := make([]byte, n.Size)
++					if _, e := v.readNodeAt(n, b, 0); e != nil {
++						return e
++					}
++					got, e := h.WriteAt(b, 0)
++					if e != nil || int64(got) != n.Size {
++						return cmp.Or(e, io.ErrShortWrite)
++					}
++					res.InlineBytes += n.Size
++				} else if n.Size > 0 {
+ 					if e := v.mapRange(n, 0, (n.Size+v.block-1)/v.block, func(k, count, phys int64, zero bool) error {
+ 						for i := int64(0); i < count; i++ {
+ 							if e := v.dataBlock(phys + i); e != nil {
+@@ -343314,7 +343324,7 @@
+ 	if o.Path == "/" && res.ExternalLinks != 0 {
+ 		return res, extBad("source filesystem link counts do not close")
+ 	}
+-	res.HoleBytes = res.LogicalBytes - res.DataMapped
++	res.HoleBytes = res.LogicalBytes - res.DataMapped - res.InlineBytes
+ 	res.NamedBytes, res.CopiedBytes = composer.named, composer.copied
+ 	// The only tree publication. Any earlier failure closes the uncommitted
+ 	// writer, holding the exact source generations through this boundary.

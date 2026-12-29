@@ -1,0 +1,446 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e367919571418873887e691190099d491a8b7b426b765eda21ba9d870322fdc4"
++const rgProducerSource = "0cf87e825f3564f3263fc0aaf305e398c6e6d649c3ab775fda78929e1285d4a3"
+ 
+ // END rgProducerSource
+ 
+@@ -343371,3 +343371,434 @@
+ 	res.Equal = true
+ 	return res, nil
+ }
++
++// ExtFSRefreshResult reports a new exact logical FileTree generation, or
++// the existing generation if there were no changes. The old immutable
++// tree is not presumed to be a trusted projection: reuse requires proof.
++type ExtFSRefreshResult struct {
++	Tree                                                                                                string
++	PreviousGeneration, Generation                                                                      uint64
++	Volume                                                                                              string
++	SourceGeneration                                                                                    uint64
++	Path                                                                                                string
++	ReusedFiles, RemappedFiles, ReusedBytes, RemappedBytes                                              int64
++	NamedProofBytes, ZeroProofBytes, ComparedProofBytes, NamedBytes, CopiedBytes, VerifiedRemappedBytes int64
++	Directories, CreatedLinks, RemovedPaths, ExternalLinks, Xattrs                                      int64
++}
++type extRefreshEntry struct {
++	inode uint32
++	kind  uint16
++	links uint16
++}
++type extRefreshAnchor struct {
++	path  string
++	inode uint64
++}
++
++// RefreshExtFSProjection reconciles one existing tree with an explicitly
++// selected immutable filesystem directory. It never mutates a source
++// volume, never publishes intermediate tree generations, and requires the
++// exact expected destination generation.
++func (s *Store) RefreshExtFSProjection(tree string, expect uint64, volume string, gen uint64, o ExtFSProjectionOptions) (res ExtFSRefreshResult, err error) {
++	if expect == 0 {
++		return res, extBad("refresh requires explicit expected tree generation")
++	}
++	v, e := s.VolumeOpenExtFS(volume, gen, o.Offset, o.Length)
++	if e != nil {
++		return res, e
++	}
++	defer v.Close()
++	if o.Path == "" {
++		o.Path = "/"
++	}
++	source, e := v.Lookup(o.Path)
++	if e != nil {
++		return res, e
++	}
++	if source.Mode&0xf000 != 0x4000 {
++		return res, extBad("refresh source must be directory")
++	}
++	before, e := s.FileTreeOpenReader(tree, expect)
++	if e != nil {
++		return res, e
++	}
++	defer before.Close()
++	t, e := s.FileTreeOpen(tree, expect)
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	vr := v.owner.Root()
++	res.Tree, res.PreviousGeneration, res.Volume, res.SourceGeneration, res.Path = tree, expect, vr.Volume, vr.Gen, o.Path
++	// Metadata-only namespace plan. File bodies never accumulate in this map.
++	desired := map[string]extRefreshEntry{}
++	groups := map[uint32][]string{}
++	var dirs []string
++	visited := extProjectionSeen{}
++	var collect func(string, ExtFSNode) error
++	collect = func(path string, n ExtFSNode) error {
++		if _, ok := desired[path]; ok {
++			return extBad("duplicate source refresh name")
++		}
++		kind := n.Mode & 0xf000
++		desired[path] = extRefreshEntry{n.Inode, kind, n.Links}
++		if kind == 0x4000 {
++			if !visited.add(n.Inode) {
++				return extBad("source refresh directory alias")
++			}
++			dirs = append(dirs, path)
++			return v.ListDir(n.Inode, func(x ExtFSEntry) error { return collect(strings.TrimSuffix(path, "/")+"/"+string(x.Name), x.Node) })
++		}
++		if kind != 0x8000 && kind != 0xa000 {
++			return extBad("unsupported source refresh inode")
++		}
++		groups[n.Inode] = append(groups[n.Inode], path)
++		return nil
++	}
++	if e = collect("/", source); e != nil {
++		return res, e
++	}
++	old := map[string]FileTreeInfo{}
++	oldGroups := map[uint64][]string{}
++	if e = before.Walk("/", func(x FileTreeInfo) error {
++		p := "/" + x.Path
++		old[p] = x
++		if x.Type != fs.ModeDir {
++			oldGroups[x.Ino] = append(oldGroups[x.Ino], p)
++		}
++		return nil
++	}); e != nil {
++		return res, e
++	}
++	oldKind := func(i FileTreeInfo) uint16 {
++		switch i.Type {
++		case 0:
++			return 0x8000
++		case fs.ModeDir:
++			return 0x4000
++		case fs.ModeSymlink:
++			return 0xa000
++		}
++		return 0
++	}
++	anchors := map[uint32]extRefreshAnchor{}
++	var groupIDs []uint32
++	linkTarget := func(n ExtFSNode) (string, error) {
++		if n.Size <= 0 || n.Size > ftMaxTarget {
++			return "", extBad("unsupported source symlink target")
++		}
++		b := make([]byte, n.Size)
++		_, e := v.readNodeAt(n, b, 0)
++		return string(b), e
++	}
++	for ino, paths := range groups {
++		sort.Strings(paths)
++		groups[ino] = paths
++		groupIDs = append(groupIDs, ino)
++		d := desired[paths[0]]
++		if len(paths) > int(d.links) {
++			return res, extBad("source link count differs")
++		}
++		res.ExternalLinks += int64(d.links) - int64(len(paths))
++		for _, path := range paths {
++			x, ok := old[path]
++			if !ok || oldKind(x) != d.kind {
++				continue
++			}
++			safe := true
++			// Never mutate a retained inode that still has a name for another
++			// desired source inode. Ambiguous existing groups are rebuilt exactly.
++			for _, alias := range oldGroups[x.Ino] {
++				if z, ok := desired[alias]; ok && (z.inode != ino || z.kind != d.kind) {
++					safe = false
++					break
++				}
++			}
++			if !safe {
++				continue
++			}
++			if d.kind == 0xa000 {
++				n, e := v.Inode(ino)
++				if e != nil {
++					return res, e
++				}
++				target, e := linkTarget(n)
++				if e != nil {
++					return res, e
++				}
++				if target != x.Target {
++					continue
++				}
++			}
++			anchors[ino] = extRefreshAnchor{path, x.Ino}
++			break
++		}
++	}
++	if o.Path == "/" && res.ExternalLinks != 0 {
++		return res, extBad("source filesystem link counts do not close")
++	}
++	slices.SortFunc(groupIDs, func(a, b uint32) int { return strings.Compare(groups[a][0], groups[b][0]) })
++	var removeDirs []string
++	for path, x := range old {
++		if path == "/" {
++			continue
++		}
++		d, ok := desired[path]
++		if x.Type == fs.ModeDir {
++			if !ok || d.kind != 0x4000 {
++				removeDirs = append(removeDirs, path)
++			}
++			continue
++		}
++		keep := false
++		if ok && d.kind != 0x4000 && d.kind == oldKind(x) {
++			anchor, exists := anchors[d.inode]
++			keep = exists && anchor.inode == x.Ino
++		}
++		if !keep {
++			if e = t.Remove(path); e != nil {
++				return res, e
++			}
++			res.RemovedPaths++
++		}
++	}
++	slices.SortFunc(removeDirs, func(a, b string) int {
++		if c := cmp.Compare(len(b), len(a)); c != 0 {
++			return c
++		}
++		return strings.Compare(a, b)
++	})
++	for _, path := range removeDirs {
++		if e = t.Remove(path); e != nil {
++			return res, e
++		}
++		res.RemovedPaths++
++	}
++	slices.SortFunc(dirs, func(a, b string) int {
++		if c := cmp.Compare(len(a), len(b)); c != 0 {
++			return c
++		}
++		return strings.Compare(a, b)
++	})
++	for _, path := range dirs {
++		res.Directories++
++		if path == "/" {
++			continue
++		}
++		if x, ok := old[path]; ok && x.Type == fs.ModeDir {
++			continue
++		}
++		d := desired[path]
++		n, e := v.Inode(d.inode)
++		if e != nil {
++			return res, e
++		}
++		if e = t.Mkdir(path, uint32(n.Mode)&0o7777); e != nil {
++			return res, e
++		}
++	}
++	composer := t.composer()
++	in, e := composer.open(ComposeSource{Volume: vr.Volume, Generation: vr.Gen})
++	if e != nil {
++		return res, e
++	}
++	attrs := func(path string, n ExtFSNode, retained bool) error {
++		mode, uid, gid := uint32(n.Mode)&0o7777, n.UID, n.GID
++		mtime, e := n.ModTime()
++		if e != nil {
++			return e
++		}
++		current, e := t.Stat(path)
++		if e != nil {
++			return e
++		}
++		if current.Mode != mode || current.UID != uid || current.GID != gid || !current.Mtime.Equal(mtime) {
++			if e = t.SetAttr(path, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &mtime}); e != nil {
++				return e
++			}
++		}
++		xa, e := v.Xattrs(n.Inode)
++		if e != nil {
++			return e
++		}
++		previous := map[string][]byte{}
++		if retained {
++			xs, e := before.Xattrs(path)
++			if e != nil {
++				return e
++			}
++			for _, x := range xs {
++				previous[x.Name] = x.Value
++			}
++		}
++		for _, x := range xa {
++			res.Xattrs++
++			old, ok := previous[x.Name]
++			if !ok || !bytes.Equal(old, x.Value) {
++				if e = t.SetXattr(path, x.Name, x.Value); e != nil {
++					return e
++				}
++			}
++			delete(previous, x.Name)
++		}
++		for name := range previous {
++			if e = t.RemoveXattr(path, name); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	var verifyA, verifyB []byte
++	mapFile := func(h *FileTreeFile, n ExtFSNode) error {
++		if e := h.Truncate(0); e != nil {
++			return e
++		}
++		if e := h.Truncate(n.Size); e != nil {
++			return e
++		}
++		if n.Size > 0 {
++			if e := v.mapRange(n, 0, (n.Size+v.block-1)/v.block, func(k, count, phys int64, zero bool) error {
++				for i := int64(0); i < count; i++ {
++					if e := v.dataBlock(phys + i); e != nil {
++						return e
++					}
++				}
++				at := k * v.block
++				length := min(count*v.block, n.Size-at)
++				if zero || length <= 0 {
++					return nil
++				}
++				return composer.place(h, at, in, v.offset+phys*v.block, length, nil)
++			}); e != nil {
++				return e
++			}
++		}
++		if o.Verify && n.Size > 0 {
++			if len(verifyA) == 0 {
++				verifyA = make([]byte, 1<<20)
++				verifyB = make([]byte, 1<<20)
++			}
++			for at := int64(0); at < n.Size; {
++				z := min(int64(len(verifyA)), n.Size-at)
++				a, b := verifyA[:z], verifyB[:z]
++				if _, e := v.readNodeAt(n, a, at); e != nil {
++					return e
++				}
++				got, e := h.ReadAt(b, at)
++				if e != nil || int64(got) != z {
++					return cmp.Or(e, io.ErrUnexpectedEOF)
++				}
++				if !bytes.Equal(a, b) {
++					return extBad("staged refreshed file differs")
++				}
++				res.VerifiedRemappedBytes += z
++				at += z
++			}
++		}
++		return nil
++	}
++	for _, ino := range groupIDs {
++		paths := groups[ino]
++		anchor, retained := anchors[ino]
++		path := paths[0]
++		if retained {
++			path = anchor.path
++		}
++		n, e := v.Inode(ino)
++		if e != nil {
++			return res, e
++		}
++		if n.Mode&0xf000 == 0xa000 {
++			if !retained {
++				target, e := linkTarget(n)
++				if e != nil {
++					return res, e
++				}
++				if e = t.Symlink(target, path); e != nil {
++					return res, e
++				}
++			}
++		} else {
++			equal := false
++			if retained {
++				f, e := before.Open(path)
++				if e != nil {
++					return res, e
++				}
++				proof, e := v.CompareTreeFile(ino, f)
++				if e != nil {
++					return res, e
++				}
++				res.NamedProofBytes += proof.NamedBytes
++				res.ZeroProofBytes += proof.ZeroBytes
++				res.ComparedProofBytes += proof.ComparedBytes
++				equal = proof.Equal
++			}
++			if equal {
++				res.ReusedFiles++
++				res.ReusedBytes += n.Size
++			} else {
++				flag := os.O_RDWR
++				if !retained {
++					flag |= os.O_CREATE | os.O_EXCL
++				}
++				h, e := t.OpenFile(path, flag, uint32(n.Mode)&0o7777)
++				if e != nil {
++					return res, e
++				}
++				e = mapFile(h, n)
++				e = cmp.Or(e, h.Close())
++				if e != nil {
++					return res, e
++				}
++				res.RemappedFiles++
++				res.RemappedBytes += n.Size
++			}
++		}
++		info, e := t.Stat(path)
++		if e != nil {
++			return res, e
++		}
++		for _, alias := range paths {
++			if alias == path {
++				continue
++			}
++			x, e := t.Stat(alias)
++			if e == nil {
++				if x.Ino != info.Ino {
++					return res, extBad("refresh alias plan differs from staged tree")
++				}
++				continue
++			}
++			if !errors.Is(e, fs.ErrNotExist) {
++				return res, e
++			}
++			if e = t.Link(path, alias); e != nil {
++				return res, e
++			}
++			res.CreatedLinks++
++		}
++		if e = attrs(path, n, retained); e != nil {
++			return res, e
++		}
++	}
++	// Apply directory attrs after namespace edits that naturally change mtime.
++	for i := len(dirs) - 1; i >= 0; i-- {
++		path := dirs[i]
++		n, e := v.Inode(desired[path].inode)
++		if e != nil {
++			return res, e
++		}
++		o, ok := old[path]
++		if e = attrs(path, n, ok && o.Type == fs.ModeDir); e != nil {
++			return res, e
++		}
++	}
++	res.NamedBytes, res.CopiedBytes = composer.named, composer.copied
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Generation = out.Gen
++	return res, nil
++}
