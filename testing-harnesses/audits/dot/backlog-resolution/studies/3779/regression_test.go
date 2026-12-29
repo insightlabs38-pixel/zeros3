@@ -25,6 +25,15 @@ func TestBacklogNativeCheckpointParityCapture3779(t *testing.T){
    primary:=make([]byte,groups*page);secondary:=make([]byte,page)
    for i:=0;i<pages;i++{p:=payload[i*page:min(len(payload),(i+1)*page)];xor3779(primary[(i/width)*page:(i/width+1)*page],p)}
    for i:=0;i<groups;i++{xor3779(secondary,primary[i*page:(i+1)*page])}
+   if old!=nil {
+    // Actual old data must not be accepted against at least one newly
+    // generated primary group; individual root identities alone don't
+    // establish that they belong to the same producer cut.
+    different:=0
+    for g:=0;g<groups;g++{if !bytes.Equal(old["primary"][g*page:(g+1)*page],primary[g*page:(g+1)*page]){different++}}
+    if different==0{t.Fatal("expected actual changed primary coverage")}
+    t.Logf("mixed-cut primary mismatch groups=%d/%d",different,groups)
+   }
    values:=map[string][]byte{"header":header,"payload":payload,"primary":primary,"secondary":secondary}
    roots:=map[string]*VolumeRoot{};var members []CaptureMember;var changed int
    for _,name:=range []string{"header","payload","primary","secondary"}{
