@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeNARGitIdentity3689
+=== RUN   TestBacklogNativeNARGitIdentity3689/original-sha256
+    regression_test.go:199: actual native NAR nodes=1213 exact Git sha256 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/control-sha256
+    regression_test.go:199: actual native NAR nodes=4 exact Git sha256 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/root-file-sha256
+    regression_test.go:199: actual native NAR nodes=1 exact Git sha256 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/root-link-sha256
+    regression_test.go:199: actual native NAR nodes=1 exact Git sha256 legacyBare=true
+=== RUN   TestBacklogNativeNARGitIdentity3689/rawnames-sha256
+    regression_test.go:199: actual native NAR nodes=7 exact Git sha256 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/deep-sha256
+    regression_test.go:199: actual native NAR nodes=130 exact Git sha256 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/original-sha1
+    regression_test.go:199: actual native NAR nodes=1213 exact Git sha1 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/control-sha1
+    regression_test.go:199: actual native NAR nodes=4 exact Git sha1 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/root-file-sha1
+    regression_test.go:199: actual native NAR nodes=1 exact Git sha1 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/root-link-sha1
+    regression_test.go:199: actual native NAR nodes=1 exact Git sha1 legacyBare=true
+=== RUN   TestBacklogNativeNARGitIdentity3689/rawnames-sha1
+    regression_test.go:199: actual native NAR nodes=7 exact Git sha1 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/deep-sha1
+    regression_test.go:199: actual native NAR nodes=130 exact Git sha1 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/mode-directory-sha256
+    regression_test.go:199: actual native NAR nodes=9 exact Git sha256 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/mode-directory-sha1
+    regression_test.go:199: actual native NAR nodes=9 exact Git sha1 legacyBare=false
+=== RUN   TestBacklogNativeNARGitIdentity3689/executable-sha256
+    regression_test.go:199: actual native NAR nodes=1 exact Git sha256 legacyBare=true
+=== RUN   TestBacklogNativeNARGitIdentity3689/link-sha256
+    regression_test.go:199: actual native NAR nodes=1 exact Git sha256 legacyBare=true
+--- PASS: TestBacklogNativeNARGitIdentity3689 (1.63s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/original-sha256 (0.19s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/control-sha256 (0.01s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/root-file-sha256 (0.00s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/root-link-sha256 (0.01s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/rawnames-sha256 (0.01s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/deep-sha256 (0.02s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/original-sha1 (1.26s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/control-sha1 (0.01s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/root-file-sha1 (0.00s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/root-link-sha1 (0.00s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/rawnames-sha1 (0.01s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/deep-sha1 (0.02s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/mode-directory-sha256 (0.03s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/mode-directory-sha1 (0.00s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/executable-sha256 (0.01s)
+    --- PASS: TestBacklogNativeNARGitIdentity3689/link-sha256 (0.01s)
+PASS
