@@ -1,0 +1,128 @@
+=== RUN   TestBacklogNativeXZCompactPlan3824
+=== RUN   TestBacklogNativeXZCompactPlan3824/one-trailing
+    large_holdout_test.go:102: actual members=1 stockLogical=17528/9 compactLogical=17528/9 stock descriptor allocated=48 retained small=48 compact capacity=0
+=== RUN   TestBacklogNativeXZCompactPlan3824/mixed-no-pad
+    large_holdout_test.go:102: actual members=3 stockLogical=152/18 compactLogical=152/18 stock descriptor allocated=192 retained small=192 compact capacity=0
+=== RUN   TestBacklogNativeXZCompactPlan3824/mixed-pad-holdout
+    large_holdout_test.go:102: actual members=4 stockLogical=18000/29 compactLogical=18000/29 stock descriptor allocated=192 retained small=192 compact capacity=0
+=== RUN   TestBacklogNativeXZCompactPlan3824/empty-interleaved
+    large_holdout_test.go:102: actual members=3 stockLogical=228/20 compactLogical=228/20 stock descriptor allocated=192 retained small=192 compact capacity=0
+=== RUN   TestBacklogNativeXZCompactPlan3824/dense-empty
+    large_holdout_test.go:102: actual members=4099 stockLogical=131704/223 compactLogical=131704/223 stock descriptor allocated=245760 retained small=0 compact capacity=28672
+=== RUN   TestBacklogNativeXZCompactPlan3824/small-pad-empty
+    large_holdout_test.go:102: actual members=4099 stockLogical=153568/258 compactLogical=153568/258 stock descriptor allocated=245760 retained small=0 compact capacity=28672
+=== RUN   TestBacklogNativeXZCompactPlan3824/large-empty
+    large_holdout_test.go:102: actual members=65539 stockLogical=2097784/343 compactLogical=2097784/343 stock descriptor allocated=3416064 retained small=0 compact capacity=442368
+=== RUN   TestBacklogNativeXZCompactPlan3824/large-padded-empty
+    large_holdout_test.go:102: actual members=65539 stockLogical=2370848/394 compactLogical=2370848/394 stock descriptor allocated=3416064 retained small=0 compact capacity=442368
+=== RUN   TestBacklogNativeXZCompactPlan3824/threshold-128
+    large_holdout_test.go:102: actual members=128 stockLogical=7236/245 compactLogical=7236/245 stock descriptor allocated=6144 retained small=6144 compact capacity=0
+=== RUN   TestBacklogNativeXZCompactPlan3824/threshold-129
+    large_holdout_test.go:102: actual members=129 stockLogical=7272/245 compactLogical=7272/245 stock descriptor allocated=12288 retained small=0 compact capacity=896
+--- PASS: TestBacklogNativeXZCompactPlan3824 (6.48s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/one-trailing (0.01s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/mixed-no-pad (0.00s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/mixed-pad-holdout (0.01s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/empty-interleaved (0.00s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/dense-empty (0.14s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/small-pad-empty (0.15s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/large-empty (3.08s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/large-padded-empty (3.07s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/threshold-128 (0.01s)
+    --- PASS: TestBacklogNativeXZCompactPlan3824/threshold-129 (0.01s)
+=== RUN   TestBacklogNativeConcatXZ3775
+=== RUN   TestBacklogNativeConcatXZ3775/one-trailing
+    large_holdout_test.go:126: actual one-trailing streams=1 blocks=1 raw=4472360 planner-read=17528 calls=9 max-window=4472360
+=== RUN   TestBacklogNativeConcatXZ3775/mixed-no-pad
+    large_holdout_test.go:126: actual mixed-no-pad streams=3 blocks=3 raw=4472808 planner-read=152 calls=18 max-window=4472360
+=== RUN   TestBacklogNativeConcatXZ3775/mixed-pad-holdout
+    large_holdout_test.go:126: actual mixed-pad-holdout streams=4 blocks=20 raw=77102768 planner-read=18000 calls=29 max-window=4472360
+=== RUN   TestBacklogNativeConcatXZ3775/empty-interleaved
+    large_holdout_test.go:126: actual empty-interleaved streams=3 blocks=1 raw=224 planner-read=228 calls=20 max-window=224
+=== RUN   TestBacklogNativeConcatXZ3775/dense-empty
+    large_holdout_test.go:126: actual dense-empty streams=4099 blocks=1 raw=224 planner-read=131704 calls=223 max-window=224
+=== RUN   TestBacklogNativeConcatXZ3775/small-pad-empty
+    large_holdout_test.go:126: actual small-pad-empty streams=4099 blocks=1 raw=224 planner-read=153568 calls=258 max-window=224
+--- PASS: TestBacklogNativeConcatXZ3775 (3.46s)
+    --- PASS: TestBacklogNativeConcatXZ3775/one-trailing (0.13s)
+    --- PASS: TestBacklogNativeConcatXZ3775/mixed-no-pad (0.10s)
+    --- PASS: TestBacklogNativeConcatXZ3775/mixed-pad-holdout (2.51s)
+    --- PASS: TestBacklogNativeConcatXZ3775/empty-interleaved (0.00s)
+    --- PASS: TestBacklogNativeConcatXZ3775/dense-empty (0.34s)
+    --- PASS: TestBacklogNativeConcatXZ3775/small-pad-empty (0.37s)
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/one-trailing
+    regression_test.go:127: actual one-trailing members=1 underlying bytes=17528->17528 calls=9->9
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/mixed-no-pad
+    regression_test.go:127: actual mixed-no-pad members=3 underlying bytes=152->152 calls=18->18
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/mixed-pad-holdout
+    regression_test.go:127: actual mixed-pad-holdout members=4 underlying bytes=18000->18000 calls=29->29
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/empty-interleaved
+    regression_test.go:127: actual empty-interleaved members=3 underlying bytes=228->228 calls=20->20
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/dense-empty
+    regression_test.go:127: actual dense-empty members=4099 underlying bytes=164096->131704 calls=24596->223
+    regression_test.go:165: actual dense-empty memory=false paired rep=0 old=93.171018ms new=52.422126ms
+    regression_test.go:165: actual dense-empty memory=false paired rep=1 old=85.761044ms new=73.656713ms
+    regression_test.go:165: actual dense-empty memory=false paired rep=2 old=77.844668ms new=52.048712ms
+    regression_test.go:165: actual dense-empty memory=true paired rep=0 old=55.366422ms new=44.766785ms
+    regression_test.go:165: actual dense-empty memory=true paired rep=1 old=41.670099ms new=43.288363ms
+    regression_test.go:165: actual dense-empty memory=true paired rep=2 old=73.478594ms new=52.939512ms
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/small-pad-empty
+    regression_test.go:127: actual small-pad-empty members=4099 underlying bytes=426208->153568 calls=28692->258
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/large-empty
+    regression_test.go:127: actual large-empty members=65539 underlying bytes=2621696->2097784 calls=393236->343
+    regression_test.go:165: actual large-empty memory=false paired rep=0 old=2.470693526s new=536.514628ms
+    regression_test.go:165: actual large-empty memory=false paired rep=1 old=3.757671188s new=502.665952ms
+    regression_test.go:165: actual large-empty memory=false paired rep=2 old=3.414666962s new=511.09067ms
+    regression_test.go:165: actual large-empty memory=true paired rep=0 old=537.708217ms new=396.369773ms
+    regression_test.go:165: actual large-empty memory=true paired rep=1 old=520.712887ms new=2.619505948s
+    regression_test.go:165: actual large-empty memory=true paired rep=2 old=556.351987ms new=515.002112ms
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/large-padded-empty
+    regression_test.go:127: actual large-padded-empty members=65539 underlying bytes=6815968->2370848 calls=458772->394
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/quarter-million
+    regression_test.go:127: actual quarter-million members=262147 underlying bytes=10486016->8389240 calls=1572884->727
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/one-trailing-alternating
+    regression_test.go:127: actual one-trailing-alternating members=141 underlying bytes=42696->45860 calls=885->624
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/mixed-pad-holdout-alternating
+    regression_test.go:127: actual mixed-pad-holdout-alternating members=147 underlying bytes=43640->45524 calls=925->662
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/actual-small-nonempty
+    regression_test.go:127: actual actual-small-nonempty members=4096 underlying bytes=217728->217728 calls=25162->25162
+    regression_test.go:165: actual actual-small-nonempty memory=false paired rep=0 old=111.095963ms new=982.08192ms
+    regression_test.go:165: actual actual-small-nonempty memory=false paired rep=1 old=87.505488ms new=78.863522ms
+    regression_test.go:165: actual actual-small-nonempty memory=false paired rep=2 old=100.431181ms new=57.753612ms
+    regression_test.go:165: actual actual-small-nonempty memory=true paired rep=0 old=54.288985ms new=54.464891ms
+    regression_test.go:165: actual actual-small-nonempty memory=true paired rep=1 old=42.286083ms new=42.968344ms
+    regression_test.go:165: actual actual-small-nonempty memory=true paired rep=2 old=40.709808ms new=41.274611ms
+=== RUN   TestBacklogNativeXZAdaptiveMetadata3853/actual-mixed-nonempty
+    regression_test.go:127: actual actual-mixed-nonempty members=1024 underlying bytes=54464->54464 calls=6291->6291
+    regression_test.go:165: actual actual-mixed-nonempty memory=false paired rep=0 old=14.26042ms new=11.696734ms
+    regression_test.go:165: actual actual-mixed-nonempty memory=false paired rep=1 old=11.766063ms new=12.238331ms
+    regression_test.go:165: actual actual-mixed-nonempty memory=false paired rep=2 old=11.765257ms new=13.359906ms
+    regression_test.go:165: actual actual-mixed-nonempty memory=true paired rep=0 old=10.113062ms new=10.123068ms
+    regression_test.go:165: actual actual-mixed-nonempty memory=true paired rep=1 old=9.635231ms new=9.203088ms
+    regression_test.go:165: actual actual-mixed-nonempty memory=true paired rep=2 old=10.581599ms new=9.692457ms
+--- PASS: TestBacklogNativeXZAdaptiveMetadata3853 (33.35s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/one-trailing (0.01s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/mixed-no-pad (0.00s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/mixed-pad-holdout (0.01s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/empty-interleaved (0.00s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/dense-empty (0.92s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/small-pad-empty (1.85s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/large-empty (17.89s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/large-padded-empty (3.04s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/quarter-million (7.61s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/one-trailing-alternating (0.01s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/mixed-pad-holdout-alternating (0.01s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/actual-small-nonempty (1.82s)
+    --- PASS: TestBacklogNativeXZAdaptiveMetadata3853/actual-mixed-nonempty (0.17s)
+=== RUN   TestBacklogNativeCheckedXZStream3597
+    stock_oracle_test.go:94: actual nix-source blocks=1 wire=394596 expanded=4472360 retained=4472360 check=4
+    stock_oracle_test.go:94: actual nix-dependent blocks=1 wire=220 expanded=224 retained=224 check=4
+    stock_oracle_test.go:94: actual holdout-1block blocks=1 wire=409064 expanded=72630184 retained=12582915 check=4
+    stock_oracle_test.go:94: actual holdout-4MiB blocks=18 wire=415376 expanded=72630184 retained=4194304 check=10
+    stock_oracle_test.go:94: actual actual-none blocks=1 wire=212 expanded=224 retained=224 check=0
+    stock_oracle_test.go:94: actual actual-crc32 blocks=1 wire=216 expanded=224 retained=224 check=1
+    stock_oracle_test.go:94: actual actual-crc64 blocks=1 wire=220 expanded=224 retained=224 check=4
+    stock_oracle_test.go:94: actual actual-sha256 blocks=1 wire=244 expanded=224 retained=224 check=10
+--- PASS: TestBacklogNativeCheckedXZStream3597 (2.18s)
+PASS
