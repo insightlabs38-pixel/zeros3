@@ -1,0 +1,36 @@
+=== RUN   TestBacklogNativeMumblingFieldIdentity3797
+    large_holdout_test.go:16: actual field=correct callbacks=33 positions=8 error=<nil>
+    large_holdout_test.go:16: actual field=wrong-id callbacks=0 positions=0 error=manifest bitmap field identity
+    large_holdout_test.go:16: actual field=wrong-name callbacks=0 positions=0 error=manifest bitmap field identity
+--- PASS: TestBacklogNativeMumblingFieldIdentity3797 (0.04s)
+=== RUN   TestBacklogNativeMumblingAdaptiveOffsets3829
+    regression_test.go:239: actual actual-lines-deleted wire=1129 descriptors=1157 offset structure=9264->368 open allocation=13560->4544 10open median=132.871µs->141.824µs 4096lookup median=112.91µs->137.087µs
+    regression_test.go:239: actual actual-lines-replaced wire=3010 descriptors=1160 offset structure=9288->772 open allocation=15920->7368 10open median=189.386µs->193.002µs 4096lookup median=109.896µs->191.68µs
+    regression_test.go:239: actual actual-lines-union wire=3762 descriptors=1160 offset structure=9288->832 open allocation=17080->8528 10open median=218.189µs->363.91µs 4096lookup median=181.333µs->121.423µs
+    regression_test.go:239: actual max-sparse wire=111 descriptors=8192 offset structure=65544->1290 open allocation=90520->18184 10open median=1.764596ms->2.001984ms 4096lookup median=166.08µs->164.278µs
+    regression_test.go:239: actual max-contiguous wire=8294 descriptors=8192 offset structure=65544->1796 open allocation=99872->28104 10open median=1.378712ms->1.081985ms 4096lookup median=268.135µs->105.139µs
+    regression_test.go:239: actual random-sparse wire=2166 descriptors=8186 offset structure=65496->3146 open allocation=86001->23897 10open median=1.167264ms->1.233243ms 4096lookup median=107.011µs->84.988µs
+    regression_test.go:239: actual dense-low-wide-wire wire=65566 descriptors=2048 offset structure=16392->8196 open allocation=96464->87576 10open median=1.098079ms->2.195997ms 4096lookup median=196.417µs->217.008µs
+    regression_test.go:239: actual dense-high-wide-wire wire=65638 descriptors=8192 offset structure=65544->9478 open allocation=164128->101256 10open median=3.465836ms->2.027102ms 4096lookup median=242.747µs->227.083µs
+--- PASS: TestBacklogNativeMumblingAdaptiveOffsets3829 (0.23s)
+=== RUN   TestBacklogNativeMumblingManifestAPI3795
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=6 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=7 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=522 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=6 rows=33 positions=8
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=7 rows=33 positions=32
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=522 rows=33 positions=40
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=7 rows=254 positions=245
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=522 rows=254 positions=285
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=6 rows=254 positions=28
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=6 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=7 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=522 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=6 rows=33 positions=8
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=7 rows=33 positions=32
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=522 rows=33 positions=40
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=6 rows=254 positions=28
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=7 rows=254 positions=245
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=522 rows=254 positions=285
+--- PASS: TestBacklogNativeMumblingManifestAPI3795 (0.09s)
+PASS

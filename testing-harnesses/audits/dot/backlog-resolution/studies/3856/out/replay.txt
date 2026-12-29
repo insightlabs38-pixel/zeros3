@@ -1,0 +1,17 @@
+patching file zeros3.go
+patching file zeros3.go
+selected 18 declarations, 7 imports, 8369 bytes
+=== RUN   TestAdaptiveOffsetMaximum3856
+    regression_test.go:379: actual fixture=dense-all-max-wide mode=stock wire=262246 descriptors=8192 structural=65544 openAlloc=360737 openMedianNS=20816367 lookupMedianNS=2304250 rangeNS=1839348..3543511
+    regression_test.go:379: actual fixture=dense-all-max-wide mode=adaptive wire=262246 descriptors=8192 structural=32772 openAlloc=328073 openMedianNS=19210322 lookupMedianNS=2253964 rangeNS=1708771..4422629
+    regression_test.go:379: actual fixture=dense-all-max-wide mode=direct wire=262246 descriptors=8192 structural=32772 openAlloc=328073 openMedianNS=18050190 lookupMedianNS=2163939 rangeNS=1709382..2745196
+    regression_test.go:379: actual fixture=dense-all-max-wide mode=direct-relative-wide wire=262246 descriptors=8192 structural=16902 openAlloc=306121 openMedianNS=17046814 lookupMedianNS=2161574 rangeNS=1695491..4242958
+    regression_test.go:379: actual fixture=dense-all-max-wide mode=adaptive-relative-wide wire=262246 descriptors=8192 structural=16902 openAlloc=306121 openMedianNS=18536795 lookupMedianNS=2165591 rangeNS=1618544..3556391
+    regression_test.go:379: actual fixture=dense-interleaved-max-wide mode=stock wire=137350 descriptors=8192 structural=65544 openAlloc=235809 openMedianNS=3477342 lookupMedianNS=1511183 rangeNS=1246793..1556491
+    regression_test.go:379: actual fixture=dense-interleaved-max-wide mode=adaptive wire=137350 descriptors=8192 structural=17674 openAlloc=181929 openMedianNS=4305162 lookupMedianNS=1532034 rangeNS=987411..3160063
+    regression_test.go:379: actual fixture=dense-interleaved-max-wide mode=direct wire=137350 descriptors=8192 structural=32772 openAlloc=203145 openMedianNS=4278141 lookupMedianNS=1498323 rangeNS=1000621..1642581
+    regression_test.go:379: actual fixture=dense-interleaved-max-wide mode=direct-relative-wide wire=137350 descriptors=8192 structural=16902 openAlloc=181193 openMedianNS=4430140 lookupMedianNS=1460816 rangeNS=1269557..1541348
+    regression_test.go:379: actual fixture=dense-interleaved-max-wide mode=adaptive-relative-wide wire=137350 descriptors=8192 structural=9738 openAlloc=173257 openMedianNS=4351762 lookupMedianNS=1491362 rangeNS=988082..1558584
+--- PASS: TestAdaptiveOffsetMaximum3856 (0.99s)
+PASS
+ok  	command-line-arguments	1.000s

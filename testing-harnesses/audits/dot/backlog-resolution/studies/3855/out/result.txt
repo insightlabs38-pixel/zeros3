@@ -1,0 +1,74 @@
+patching file zeros3.go
+patching file zeros3.go
+selected 18 declarations, 7 imports, 8369 bytes
+=== RUN   TestAdaptiveOffsetControls3855
+    regression_test.go:332: structural fixture=actual-file-replaced descriptors=4 bytes=[40 10 10 10 10]
+    regression_test.go:387: actual fixture=actual-lines-deleted mode=stock wire=1129 descriptors=1157 structural=9264 openAlloc=13561 openMedianNS=193922 lookupMedianNS=856842 rangeNS=772825..1003032
+    regression_test.go:387: actual fixture=actual-lines-deleted mode=adaptive wire=1129 descriptors=1157 structural=368 openAlloc=4577 openMedianNS=163306 lookupMedianNS=783991 rangeNS=704793..1621824
+    regression_test.go:387: actual fixture=actual-lines-deleted mode=direct wire=1129 descriptors=1157 structural=2316 openAlloc=6881 openMedianNS=167733 lookupMedianNS=770541 rangeNS=740145..3379104
+    regression_test.go:387: actual fixture=actual-lines-deleted mode=direct-relative-wide wire=1129 descriptors=1157 structural=2316 openAlloc=6881 openMedianNS=184388 lookupMedianNS=916792 rangeNS=717552..1165737
+    regression_test.go:387: actual fixture=actual-lines-deleted mode=adaptive-relative-wide wire=1129 descriptors=1157 structural=368 openAlloc=4577 openMedianNS=173101 lookupMedianNS=812725 rangeNS=733325..1078816
+    regression_test.go:387: actual fixture=actual-lines-replaced mode=stock wire=3010 descriptors=1160 structural=9288 openAlloc=15921 openMedianNS=275486 lookupMedianNS=993968 rangeNS=936132..1937450
+    regression_test.go:387: actual fixture=actual-lines-replaced mode=adaptive wire=3010 descriptors=1160 structural=772 openAlloc=7401 openMedianNS=263207 lookupMedianNS=1005917 rangeNS=939486..1121090
+    regression_test.go:387: actual fixture=actual-lines-replaced mode=direct wire=3010 descriptors=1160 structural=2322 openAlloc=9241 openMedianNS=260483 lookupMedianNS=991044 rangeNS=976582..1175932
+    regression_test.go:387: actual fixture=actual-lines-replaced mode=direct-relative-wide wire=3010 descriptors=1160 structural=2322 openAlloc=9241 openMedianNS=252580 lookupMedianNS=980378 rangeNS=948540..1032096
+    regression_test.go:387: actual fixture=actual-lines-replaced mode=adaptive-relative-wide wire=3010 descriptors=1160 structural=772 openAlloc=7401 openMedianNS=286832 lookupMedianNS=1018575 rangeNS=977574..5909759
+    regression_test.go:387: actual fixture=actual-lines-union mode=stock wire=3762 descriptors=1160 structural=9288 openAlloc=17081 openMedianNS=313302 lookupMedianNS=1130724 rangeNS=983443..1194060
+    regression_test.go:387: actual fixture=actual-lines-union mode=adaptive wire=3762 descriptors=1160 structural=832 openAlloc=8561 openMedianNS=295906 lookupMedianNS=1196334 rangeNS=990012..1304967
+    regression_test.go:387: actual fixture=actual-lines-union mode=direct wire=3762 descriptors=1160 structural=2322 openAlloc=10401 openMedianNS=298781 lookupMedianNS=1192287 rangeNS=934058..1258156
+    regression_test.go:387: actual fixture=actual-lines-union mode=direct-relative-wide wire=3762 descriptors=1160 structural=2322 openAlloc=10401 openMedianNS=300392 lookupMedianNS=1135852 rangeNS=1012857..1218507
+    regression_test.go:387: actual fixture=actual-lines-union mode=adaptive-relative-wide wire=3762 descriptors=1160 structural=832 openAlloc=8561 openMedianNS=297569 lookupMedianNS=1173289 rangeNS=995270..1278617
+    regression_test.go:332: structural fixture=actual-shard0-deleted descriptors=93 bytes=[752 46 188 188 46]
+    regression_test.go:332: structural fixture=actual-shard0-replaced descriptors=111 bytes=[896 104 224 224 104]
+    regression_test.go:332: structural fixture=actual-shard0-union descriptors=111 bytes=[896 110 224 224 110]
+    regression_test.go:332: structural fixture=actual-shard1-deleted descriptors=120 bytes=[968 34 242 242 34]
+    regression_test.go:332: structural fixture=actual-shard1-replaced descriptors=125 bytes=[1008 80 252 252 80]
+    regression_test.go:332: structural fixture=actual-shard1-union descriptors=125 bytes=[1008 82 252 252 82]
+    regression_test.go:332: structural fixture=actual-shard2-deleted descriptors=134 bytes=[1080 48 270 270 48]
+    regression_test.go:332: structural fixture=actual-shard2-replaced descriptors=131 bytes=[1056 100 264 264 100]
+    regression_test.go:332: structural fixture=actual-shard2-union descriptors=134 bytes=[1080 108 270 270 108]
+    regression_test.go:332: structural fixture=actual-shard3-deleted descriptors=102 bytes=[824 64 206 206 64]
+    regression_test.go:332: structural fixture=actual-shard3-replaced descriptors=111 bytes=[896 112 224 224 112]
+    regression_test.go:332: structural fixture=actual-shard3-union descriptors=111 bytes=[896 124 224 224 124]
+    regression_test.go:332: structural fixture=actual-shard4-deleted descriptors=141 bytes=[1136 76 284 284 76]
+    regression_test.go:332: structural fixture=actual-shard4-replaced descriptors=142 bytes=[1144 114 286 286 114]
+    regression_test.go:332: structural fixture=actual-shard4-union descriptors=142 bytes=[1144 130 286 286 130]
+    regression_test.go:332: structural fixture=actual-shard5-deleted descriptors=137 bytes=[1104 54 276 276 54]
+    regression_test.go:332: structural fixture=actual-shard5-replaced descriptors=146 bytes=[1176 104 294 294 104]
+    regression_test.go:332: structural fixture=actual-shard5-union descriptors=146 bytes=[1176 116 294 294 116]
+    regression_test.go:332: structural fixture=actual-shard6-deleted descriptors=117 bytes=[944 40 236 236 40]
+    regression_test.go:332: structural fixture=actual-shard6-replaced descriptors=156 bytes=[1256 120 314 314 120]
+    regression_test.go:332: structural fixture=actual-shard6-union descriptors=156 bytes=[1256 124 314 314 124]
+    regression_test.go:332: structural fixture=actual-shard7-deleted descriptors=116 bytes=[936 44 234 234 44]
+    regression_test.go:332: structural fixture=actual-shard7-replaced descriptors=130 bytes=[1048 92 262 262 92]
+    regression_test.go:332: structural fixture=actual-shard7-union descriptors=130 bytes=[1048 102 262 262 102]
+    regression_test.go:332: structural fixture=empty descriptors=0 bytes=[8 2 2 2 2]
+    regression_test.go:387: actual fixture=max-sparse mode=stock wire=111 descriptors=8192 structural=65544 openAlloc=90521 openMedianNS=1178627 lookupMedianNS=943292 rangeNS=791704..1075121
+    regression_test.go:387: actual fixture=max-sparse mode=adaptive wire=111 descriptors=8192 structural=1290 openAlloc=18217 openMedianNS=1145026 lookupMedianNS=984354 rangeNS=682009..994880
+    regression_test.go:387: actual fixture=max-sparse mode=direct wire=111 descriptors=8192 structural=16386 openAlloc=35329 openMedianNS=1189884 lookupMedianNS=904433 rangeNS=751343..1014019
+    regression_test.go:387: actual fixture=max-sparse mode=direct-relative-wide wire=111 descriptors=8192 structural=16386 openAlloc=35329 openMedianNS=1318968 lookupMedianNS=876161 rangeNS=758213..1700323
+    regression_test.go:387: actual fixture=max-sparse mode=adaptive-relative-wide wire=111 descriptors=8192 structural=1290 openAlloc=18217 openMedianNS=924433 lookupMedianNS=922270 rangeNS=662709..1566332
+    regression_test.go:332: structural fixture=dense-boundary descriptors=3 bytes=[32 8 8 8 8]
+    regression_test.go:387: actual fixture=max-contiguous mode=stock wire=8294 descriptors=8192 structural=65544 openAlloc=99873 openMedianNS=1468543 lookupMedianNS=1206309 rangeNS=1017864..1324437
+    regression_test.go:387: actual fixture=max-contiguous mode=adaptive wire=8294 descriptors=8192 structural=1796 openAlloc=28137 openMedianNS=1357557 lookupMedianNS=1123343 rangeNS=1030253..1387131
+    regression_test.go:387: actual fixture=max-contiguous mode=direct wire=8294 descriptors=8192 structural=16386 openAlloc=44681 openMedianNS=1564458 lookupMedianNS=1144956 rangeNS=982071..1195211
+    regression_test.go:387: actual fixture=max-contiguous mode=direct-relative-wide wire=8294 descriptors=8192 structural=16386 openAlloc=44681 openMedianNS=1553812 lookupMedianNS=1115942 rangeNS=1058936..1190023
+    regression_test.go:387: actual fixture=max-contiguous mode=adaptive-relative-wide wire=8294 descriptors=8192 structural=1796 openAlloc=28137 openMedianNS=1358257 lookupMedianNS=1146468 rangeNS=1068661..1370796
+    regression_test.go:387: actual fixture=random-sparse mode=stock wire=2166 descriptors=8186 structural=65496 openAlloc=86001 openMedianNS=1408363 lookupMedianNS=1112878 rangeNS=1009101..1657659
+    regression_test.go:387: actual fixture=random-sparse mode=adaptive wire=2166 descriptors=8186 structural=3146 openAlloc=23929 openMedianNS=1474964 lookupMedianNS=995871 rangeNS=702168..1020007
+    regression_test.go:387: actual fixture=random-sparse mode=direct wire=2166 descriptors=8186 structural=16374 openAlloc=36953 openMedianNS=1694825 lookupMedianNS=1067920 rangeNS=813846..1111345
+    regression_test.go:387: actual fixture=random-sparse mode=direct-relative-wide wire=2166 descriptors=8186 structural=16374 openAlloc=36953 openMedianNS=1561735 lookupMedianNS=1020568 rangeNS=961790..1145717
+    regression_test.go:387: actual fixture=random-sparse mode=adaptive-relative-wide wire=2166 descriptors=8186 structural=3146 openAlloc=23929 openMedianNS=1458098 lookupMedianNS=992597 rangeNS=731573..1073739
+    regression_test.go:387: actual fixture=dense-low-wide-wire mode=stock wire=65566 descriptors=2048 structural=16392 openAlloc=96465 openMedianNS=1194631 lookupMedianNS=1169403 rangeNS=934128..1469606
+    regression_test.go:387: actual fixture=dense-low-wide-wire mode=adaptive wire=65566 descriptors=2048 structural=8196 openAlloc=87609 openMedianNS=1517578 lookupMedianNS=1157365 rangeNS=963012..1565155
+    regression_test.go:387: actual fixture=dense-low-wide-wire mode=direct wire=65566 descriptors=2048 structural=8196 openAlloc=87609 openMedianNS=1534623 lookupMedianNS=1139288 rangeNS=1080759..1531980
+    regression_test.go:387: actual fixture=dense-low-wide-wire mode=direct-relative-wide wire=65566 descriptors=2048 structural=4230 openAlloc=83145 openMedianNS=1473702 lookupMedianNS=1182222 rangeNS=1088581..1368843
+    regression_test.go:387: actual fixture=dense-low-wide-wire mode=adaptive-relative-wide wire=65566 descriptors=2048 structural=4230 openAlloc=83145 openMedianNS=1477097 lookupMedianNS=1131476 rangeNS=1029026..1379900
+    regression_test.go:387: actual fixture=dense-high-wide-wire mode=stock wire=65638 descriptors=8192 structural=65544 openAlloc=164129 openMedianNS=2310433 lookupMedianNS=1224075 rangeNS=1111425..1310225
+    regression_test.go:387: actual fixture=dense-high-wide-wire mode=adaptive wire=65638 descriptors=8192 structural=9478 openAlloc=101289 openMedianNS=2421380 lookupMedianNS=1167530 rangeNS=811183..1350836
+    regression_test.go:387: actual fixture=dense-high-wide-wire mode=direct wire=65638 descriptors=8192 structural=32772 openAlloc=131465 openMedianNS=2556765 lookupMedianNS=1143154 rangeNS=766976..1321843
+    regression_test.go:387: actual fixture=dense-high-wide-wire mode=direct-relative-wide wire=65638 descriptors=8192 structural=16902 openAlloc=109513 openMedianNS=2644786 lookupMedianNS=1168221 rangeNS=936041..1237796
+    regression_test.go:387: actual fixture=dense-high-wide-wire mode=adaptive-relative-wide wire=65638 descriptors=8192 structural=5512 openAlloc=96825 openMedianNS=2511195 lookupMedianNS=1182793 rangeNS=789671..1215262
+--- PASS: TestAdaptiveOffsetControls3855 (0.96s)
+PASS
+ok  	command-line-arguments	0.968s
