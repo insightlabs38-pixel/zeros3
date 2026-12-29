@@ -1,0 +1,47 @@
+=== RUN   TestBacklogNativeAndroidSparseImport3548
+    large_holdout_test.go:90: actual mixed-fill logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    large_holdout_test.go:90: actual mixed-hole logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    large_holdout_test.go:90: actual mixed-crc logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    large_holdout_test.go:90: actual mixed-8k-crc logical=16777216 raw=24576 fill=1048576 zero=15704064 named=12288 copied=200 allocated=1073152 exact after source retirement
+    large_holdout_test.go:90: actual sparse64-crc logical=67108864 raw=24576 fill=0 zero=67084288 named=16384 copied=8189 allocated=24576 exact after source retirement
+    large_holdout_test.go:90: actual erofs-crc logical=1232896 raw=1224704 fill=0 zero=8192 named=892928 copied=320209 allocated=1224704 exact after source retirement
+--- PASS: TestBacklogNativeAndroidSparseImport3548 (1.70s)
+=== RUN   TestBacklogSparseFillNative3743
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-4096-fan0
+    regression_test.go:153: actual medium stock/new allocation 101328984/1848896 wall 320.180887ms/100.132011ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-65536-fan0
+    regression_test.go:153: actual medium stock/new allocation 95797224/2420384 wall 184.826638ms/103.991545ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-262144-fan0
+    regression_test.go:153: actual medium stock/new allocation 94743784/4213880 wall 943.831678ms/765.790002ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-4096-fan1024
+    regression_test.go:153: actual medium stock/new allocation 100826248/1870376 wall 321.232338ms/118.536221ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-65536-fan16
+    regression_test.go:153: actual medium stock/new allocation 95798792/2381448 wall 1.214042049s/111.172851ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed4TiB-4096-fan0
+    regression_test.go:155: actual giant committed without expanded SHA logical bytes=4398046511104 allocated=324820744 wall=156.224456ms CRC=false
+=== RUN   TestBacklogSparseFillNative3743/mixed4TiB-65536-fan0
+    regression_test.go:155: actual giant committed without expanded SHA logical bytes=4398046511104 allocated=325280296 wall=146.883328ms CRC=false
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-crc-4096-fan0
+    regression_test.go:153: actual medium stock/new allocation 101425344/1954480 wall 217.516358ms/101.129632ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-crc-65536-fan0
+    regression_test.go:153: actual medium stock/new allocation 95899144/2524760 wall 171.469225ms/101.439731ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-crc-262144-fan0
+    regression_test.go:153: actual medium stock/new allocation 94572848/4318608 wall 315.772941ms/155.525967ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-crc-4096-fan1024
+    regression_test.go:153: actual medium stock/new allocation 100929856/1972000 wall 264.983651ms/118.026016ms full exact SHA
+=== RUN   TestBacklogSparseFillNative3743/mixed128MiB-crc-65536-fan16
+    regression_test.go:153: actual medium stock/new allocation 95901528/2484744 wall 497.688114ms/461.387886ms full exact SHA
+--- PASS: TestBacklogSparseFillNative3743 (13.08s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-4096-fan0 (0.68s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-65536-fan0 (0.66s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-262144-fan0 (2.36s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-4096-fan1024 (0.74s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-65536-fan16 (1.78s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed4TiB-4096-fan0 (0.28s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed4TiB-65536-fan0 (0.25s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-crc-4096-fan0 (0.56s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-crc-65536-fan0 (0.59s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-crc-262144-fan0 (2.22s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-crc-4096-fan1024 (0.68s)
+    --- PASS: TestBacklogSparseFillNative3743/mixed128MiB-crc-65536-fan16 (2.28s)
+PASS

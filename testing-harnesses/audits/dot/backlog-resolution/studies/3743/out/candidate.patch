@@ -1,0 +1,273 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b73a045c6504c7d01f6301f92101c8d3e09a0f4c0513946d3b07c36c068de383"
++const rgProducerSource = "eb06a37b5d69a2df6f08325cc6f8d23e73b0a321fb09429e1821b6a335847026"
+ 
+ // END rgProducerSource
+ 
+@@ -342542,8 +342542,16 @@
+ 	if e != nil {
+ 		return res, e
+ 	}
++	spans := v.spans
++	fillPlan, stagedFills := androidSparseFillPlan(v, w.view.geo)
++	if stagedFills {
++		if _, _, _, e = androidSparseStageInteriors(ctx, w, fillPlan); e != nil {
++			return res, e
++		}
++		spans = fillPlan
++	}
+ 	var buf []byte
+-	for _, span := range v.spans {
++	for _, span := range spans {
+ 		if e = ctx.Err(); e != nil {
+ 			return res, e
+ 		}
+@@ -342573,19 +342581,29 @@
+ 			for k := 4; k < len(buf); {
+ 				k += copy(buf[k:], buf[:k])
+ 			}
+-			for off := span.start; off < span.end; {
+-				if e = ctx.Err(); e != nil {
+-					return res, e
+-				}
+-				k := min(int64(len(buf)), span.end-off)
+-				m, e := w.WriteAt(buf[:k], off)
+-				if e != nil {
+-					return res, e
++			parts := [][2]int64{{span.start, span.end}}
++			if stagedFills {
++				bs := w.view.geo.block()
++				lo, hi := (span.start+bs-1)/bs*bs, span.end/bs*bs
++				if lo < hi {
++					parts = [][2]int64{{span.start, lo}, {hi, span.end}}
+ 				}
+-				if int64(m) != k {
+-					return res, io.ErrShortWrite
++			}
++			for _, part := range parts {
++				for off := part[0]; off < part[1]; {
++					if e = ctx.Err(); e != nil {
++						return res, e
++					}
++					k := min(int64(len(buf)), part[1]-off)
++					m, e := w.WriteAt(buf[:k], off)
++					if e != nil {
++						return res, e
++					}
++					if int64(m) != k {
++						return res, io.ErrShortWrite
++					}
++					off += k
+ 				}
+-				off += k
+ 			}
+ 			res.FillBytes += n
+ 		case 0xcac3:
+@@ -342628,3 +342646,202 @@
+ 	res.Volume, res.Generation = out.Volume, out.Gen
+ 	return res, nil
+ }
++
++// androidSparseFillPlan keeps ordinary sparse import unchanged unless a
++// significant bounded number of exact repeated-pattern interiors is present.
++func androidSparseFillPlan(v *AndroidSparseView, geo volGeo) ([]androidSparseSpan, bool) {
++	if len(v.spans) > 1<<18 {
++		return nil, false
++	}
++	var fill int64
++	for _, s := range v.spans {
++		if s.kind == 0xcac2 && s.fill != ([4]byte{}) {
++			fill += s.end - s.start
++		}
++	}
++	if fill < 16<<20 {
++		return nil, false
++	}
++	spans := androidSparseCoalesceFill(v.spans)
++	bs := geo.block()
++	var n int
++	var covered int64
++	patterns := map[[4]byte]bool{}
++	for _, s := range spans {
++		if s.kind != 0xcac2 || s.fill == ([4]byte{}) {
++			continue
++		}
++		lo, hi := (s.start+bs-1)/bs, s.end/bs
++		if lo >= hi {
++			continue
++		}
++		covered += (hi - lo) * bs
++		n++
++		patterns[s.fill] = true
++		if n > 256 || len(patterns) > 16 {
++			return nil, false
++		}
++	}
++	if covered < 16<<20 {
++		return nil, false
++	}
++	level := 0
++	for geo.span(level) < geo.blocks(v.logical) {
++		level++
++	}
++	if (2*n+1)*(level+1)*geo.fan() > 262144 {
++		return nil, false
++	}
++	return spans, true
++}
++
++type androidSparseInterior struct {
++	lo, hi  uint64
++	pattern [4]byte
++}
++
++func androidSparseCoalesceFill(spans []androidSparseSpan) []androidSparseSpan {
++	out := make([]androidSparseSpan, 0, len(spans))
++	for _, x := range spans {
++		if n := len(out); n > 0 && x.kind == 0xcac2 && out[n-1].kind == x.kind && out[n-1].end == x.start && out[n-1].fill == x.fill {
++			out[n-1].end = x.end
++		} else {
++			out = append(out, x)
++		}
++	}
++	return out
++}
++func androidSparseStageInteriors(ctx context.Context, w *VolumeWriter, spans []androidSparseSpan) (st VolumeCommitStats, mapped int64, calls int, err error) {
++	geo := w.view.geo
++	bs := geo.block()
++	var interior []androidSparseInterior
++	for _, x := range spans {
++		if err = ctx.Err(); err != nil {
++			return
++		}
++		if x.kind != 0xcac2 || x.fill == ([4]byte{}) {
++			continue
++		}
++		lo, hi := (x.start+bs-1)/bs, x.end/bs
++		if lo < hi {
++			interior = append(interior, androidSparseInterior{uint64(lo), uint64(hi), x.fill})
++			mapped += (hi - lo) * bs
++		}
++	}
++	if len(interior) == 0 {
++		return
++	}
++	k := w.s.newVolSink(256<<10, &st)
++	defer k.abort()
++	patterns := map[[4]byte][32]byte{}
++	chunkLen := max(int64(64<<10), bs)
++	for _, x := range interior {
++		if err = ctx.Err(); err != nil {
++			return
++		}
++		if _, ok := patterns[x.pattern]; !ok {
++			body := bytes.Repeat(x.pattern[:], int(chunkLen/4))
++			sum := sha256.Sum256(body)
++			if err = k.put(sum, body, false); err != nil {
++				return
++			}
++			patterns[x.pattern] = sum
++		}
++	}
++	per := uint64(chunkLen / bs)
++	type key struct {
++		level   int
++		pattern [4]byte
++	}
++	full := map[key]volChild{}
++	var build func(int, uint64) (volChild, error)
++	build = func(level int, base uint64) (volChild, error) {
++		calls++
++		if e := ctx.Err(); e != nil {
++			return volChild{}, e
++		}
++		span := geo.span(level)
++		end := base + span
++		first := sort.Search(len(interior), func(i int) bool { return interior[i].hi > base })
++		if first == len(interior) || interior[first].lo >= end {
++			return volChild{}, nil
++		}
++		f := interior[first]
++		covered := f.lo <= base && f.hi >= end
++		fk := key{level, f.pattern}
++		if covered {
++			if v, ok := full[fk]; ok {
++				return v, nil
++			}
++		}
++		node := &volNode{geo: geo, level: level, leaf: level == 0}
++		var n uint64
++		if node.leaf {
++			for _, x := range interior[first:] {
++				if x.lo >= end {
++					break
++				}
++				lo, hi := max(base, x.lo), min(end, x.hi)
++				for pos := lo; pos < hi; {
++					take := min(per, hi-pos)
++					node.rows = volAppendRow(node.rows, volRow{start: pos - base, n: take, sum: patterns[x.pattern], clen: uint32(chunkLen), kind: volData, log: geo.blockLog})
++					n += take
++					pos += take
++				}
++			}
++		} else {
++			cs := geo.span(level - 1)
++			for slot := 0; slot < geo.fan(); slot++ {
++				x, e := build(level-1, base+uint64(slot)*cs)
++				if e != nil {
++					return volChild{}, e
++				}
++				if x.ref.n > 0 {
++					node.kids = append(node.kids, volKid{slot: slot, volChild: x})
++					n += x.data
++				}
++			}
++		}
++		if n == 0 {
++			return volChild{}, nil
++		}
++		body := node.encode()
++		ref := volRef{sum: sha256.Sum256(body), n: uint32(len(body)), level: uint8(level)}
++		if _, e := parseVolNode(body, geo, level); e != nil {
++			return volChild{}, e
++		}
++		if e := k.put(ref.sum, body, true); e != nil {
++			return volChild{}, e
++		}
++		result := volChild{ref: ref, data: n}
++		if covered {
++			if n != span {
++				return volChild{}, errRepMismatch
++			}
++			full[fk] = result
++		}
++		return result, nil
++	}
++	level := 0
++	for geo.span(level) < geo.blocks(w.size) {
++		level++
++	}
++	root, e := build(level, 0)
++	if e != nil {
++		err = e
++		return
++	}
++	if root.data*uint64(bs) != uint64(mapped) {
++		err = errRepMismatch
++		return
++	}
++	if err = k.flush(); err != nil {
++		return
++	}
++	w.s.vols.mu.Lock()
++	w.view.tree = root
++	w.capRefs = []volRef{root.ref}
++	w.folded = true
++	w.s.vols.mu.Unlock()
++	return
++}
