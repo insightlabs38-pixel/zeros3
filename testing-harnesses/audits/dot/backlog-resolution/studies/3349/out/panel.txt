@@ -1,0 +1,8 @@
+=== RUN   TestSparseNormRank3349
+    rank_test.go:119: actual kos full heldout queries=32/32 norm examinations=108736/108736 touched=105127 products=840073 wall=114.184117ms
+    rank_test.go:148: actual kos rare single-term queries=32 rank norm examinations=584/108736
+    rank_test.go:119: actual nips full heldout queries=32/32 norm examinations=46976/46976 touched=46885 products=5031986 wall=449.809395ms
+    rank_test.go:148: actual nips rare single-term queries=32 rank norm examinations=512/46976
+--- PASS: TestSparseNormRank3349 (2.28s)
+PASS
+ok  	command-line-arguments	2.296s
