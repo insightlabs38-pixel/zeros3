@@ -1,0 +1,25 @@
+[
+  {
+    "name": "valid",
+    "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/6fpjq4aigvvg2awblx8zjyhsml2yzb9g-unicode-listing",
+    "nar": "/workspace/scratch/59970b1bf780/zs-nar3543/listing3588-fixtures/valid.nar",
+    "nar_sha": "bb1b246eb030288a6d2f8b9f0f48d71710b8b61880c4815ee7f152318514d183",
+    "nar_bytes": 1712,
+    "copy_exit": 0,
+    "listings": 1,
+    "listing": "/workspace/scratch/59970b1bf780/zs-nar3543/listing3588-valid/6fpjq4aigvvg2awblx8zjyhsml2yzb9g.ls",
+    "listing_text": "{\"root\":{\"entries\":{\"a&<>\\\"\\\\\":{\"narOffset\":232,\"size\":7,\"type\":\"regular\"},\"control\\u0001\":{\"narOffset\":424,\"size\":9,\"type\":\"regular\"},\"empty\":{\"entries\":{},\"type\":\"directory\"},\"line\\nfeed\":{\"executable\":true,\"narOffset\":832,\"size\":10,\"type\":\"regular\"},\"separator\u2028\u2029\":{\"narOffset\":1040,\"size\":16,\"type\":\"regular\"},\"tab\\tfile\":{\"narOffset\":1240,\"size\":9,\"type\":\"regular\"},\"target-link\":{\"target\":\"a&<>\\\"\\\\\",\"type\":\"symlink\"},\"\u00e9-\u03bb-\ud83d\ude00\":{\"narOffset\":1648,\"size\":11,\"type\":\"regular\"}},\"type\":\"directory\"},\"version\":1}",
+    "listing_sha": "fc73e6f87c5d5b27c2120f4726be01f1ede7896abd73a0086f5d7b38cdeb521f",
+    "json_utf8_canonical": true
+  },
+  {
+    "name": "raw-name",
+    "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/mvikvfw5a5pwk5xywqyv20jyjv2cyhhv-raw-byte-listing",
+    "nar": "/workspace/scratch/59970b1bf780/zs-nar3543/listing3588-fixtures/raw-name.nar",
+    "nar_sha": "b398847c0082c89844c98f88519f5f0094b63c2100df93d039440c88526abdd7",
+    "nar_bytes": 296,
+    "copy_exit": 1,
+    "listings": 0,
+    "stderr": "copying 1 paths...\ncopying path '/workspace/scratch/59970b1bf780/zs-nar3543/store/mvikvfw5a5pwk5xywqyv20jyjv2cyhhv-raw-byte-listing' to 'file:///workspace/scratch/59970b1bf780/zs-nar3543/listing3588-raw-name'...\nerror: [json.exception.type_error.316] invalid UTF-8 byte at index 3: 0xFF\n"
+  }
+]

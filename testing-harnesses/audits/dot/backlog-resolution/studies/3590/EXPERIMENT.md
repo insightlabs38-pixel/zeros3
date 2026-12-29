@@ -1,0 +1,2 @@
+# Standalone NAR .ls writer candidate preflight
+Compile the selected canonical NAR reader source from accepted3546 and the exact new3589 listing writer with only native store-specific open wrapper omitted, independent local ReaderAt paths. Run same actual 42 official listings + Unicode/raw-name and selected offset/short sink/cancel regression, plus synthetic UTF8 split at every 4KiB scratch boundary. This validates candidate logic without native store or producer guard; no native acceptance or source slot.

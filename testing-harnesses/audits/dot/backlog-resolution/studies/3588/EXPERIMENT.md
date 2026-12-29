@@ -1,0 +1,2 @@
+# Actual Nix .ls encoding boundary
+Independent installed Nix2.26.3 producer on genuine local store paths with Unicode, HTML-sensitive characters, quote/backslash, line/tab/control names, executable and symlink targets, and separate actual non-UTF8 raw file name. Preserve actual canonical NAR and external optional .ls producer outcome; ordinary metadata codec must not silently lose raw names or misrepresent them. No source authentication claim.

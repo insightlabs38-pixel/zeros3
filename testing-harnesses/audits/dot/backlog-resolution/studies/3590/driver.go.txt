@@ -1,0 +1,4 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"fmt";"io";"math";"os";"strconv";"strings";"unicode/utf8")
+type VolumeReader struct{}
+func(*VolumeReader)Close()error{return nil}
