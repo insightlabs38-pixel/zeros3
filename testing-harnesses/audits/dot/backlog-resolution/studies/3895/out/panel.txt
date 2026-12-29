@@ -1,0 +1,28 @@
+=== RUN   TestBacklogNativeExactPathDeps3895
+    regression_test.go:237: edge=1 actual=1 refresh=1 rawkeys=2
+    regression_test.go:237: edge=2 actual=1 refresh=1 rawkeys=4
+    regression_test.go:237: edge=3 actual=16 refresh=16 rawkeys=3
+    regression_test.go:237: edge=4 actual=1 refresh=1 rawkeys=9
+    regression_test.go:237: edge=5 actual=1 refresh=1 rawkeys=2
+    regression_test.go:237: edge=6 actual=2 refresh=2 rawkeys=17
+    regression_test.go:237: edge=7 actual=1 refresh=1 rawkeys=2
+    regression_test.go:237: edge=8 actual=1 refresh=1 rawkeys=4
+    regression_test.go:237: edge=9 actual=1 refresh=1 rawkeys=4
+    regression_test.go:237: edge=10 actual=1 refresh=1 rawkeys=25
+    regression_test.go:237: edge=11 actual=1 refresh=1 rawkeys=2
+    regression_test.go:237: edge=12 actual=1 refresh=1 rawkeys=6
+    regression_test.go:237: edge=13 actual=1 refresh=1 rawkeys=2
+    regression_test.go:237: edge=14 actual=1 refresh=1 rawkeys=31
+    regression_test.go:237: edge=15 actual=16 refresh=16 rawkeys=3
+    regression_test.go:237: edge=16 actual=1 refresh=1 rawkeys=5
+    regression_test.go:237: edge=17 actual=1 refresh=1 rawkeys=7
+    regression_test.go:237: edge=18 actual=2 refresh=2 rawkeys=2
+    regression_test.go:237: edge=19 actual=1 refresh=1 rawkeys=11
+    regression_test.go:237: edge=20 actual=1 refresh=1 rawkeys=2
+    regression_test.go:237: edge=21 actual=2 refresh=2 rawkeys=5
+    regression_test.go:237: edge=22 actual=2 refresh=2 rawkeys=3
+    regression_test.go:237: edge=23 actual=1 refresh=1 rawkeys=34
+    regression_test.go:237: edge=24 actual=1 refresh=1 rawkeys=2
+    regression_test.go:247: actual paths=74 roots=25 comparisons=1776 state changes=58 old-only exact refresh=58 old-only coarse=918 raw keys=187 truly changed=60 dependency refresh=58
+--- PASS: TestBacklogNativeExactPathDeps3895 (0.15s)
+PASS
