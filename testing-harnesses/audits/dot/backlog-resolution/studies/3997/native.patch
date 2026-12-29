@@ -69,7 +69,7 @@
 +	fl,e:=one(f,1,0,true);if e!=nil||fl>uint64(out.PostscriptOffset-3){return bad("footer size")}
 +	ml,e:=one(f,5,0,false);if e!=nil||ml>uint64(out.PostscriptOffset-3)-fl{return bad("metadata size")}
 +	kind,e:=one(f,2,0,false);if e!=nil||kind!=0&&kind!=1&&kind!=5{return bad("unsupported compression")}
-+	block,e:=one(f,3,256<<10,false);if e!=nil||block>math.MaxInt64||kind!=0&&(block==0||block>uint64(maxMetadata)||block>uint64(math.MaxInt-repZSmaxBlock)){return bad("compression block budget")}
++	block,e:=one(f,3,256<<10,false);if e!=nil||block>math.MaxInt64||kind!=0&&(block==0||block>uint64(maxMetadata)||block>uint64((math.MaxInt-repZSmaxBlock)/2)){return bad("compression block budget")}
 +	out.Compression=kind;out.CompressionBlock=int64(block)
 +	out.FooterBytes=int64(fl);out.FooterOffset=out.PostscriptOffset-int64(fl);out.MetadataOffset=out.FooterOffset-int64(ml)
 +	decode:=func(b []byte)([]byte,error){
@@ -92,7 +92,7 @@
 +				}
 +			}
 +			if uint64(len(p))>block{return nil,fmt.Errorf("ORC decoded chunk bound")}
-+			if e:=charge(len(p));e!=nil{return nil,e}
++			if len(decoded)>math.MaxInt-len(p){return nil,fmt.Errorf("ORC decoded metadata overflow")};if e:=charge(len(p));e!=nil{return nil,e}
 +			decoded=append(decoded,p...)
 +		}
 +		return decoded,nil
