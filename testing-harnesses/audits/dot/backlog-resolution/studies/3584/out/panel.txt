@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeFSVeritySparse3584
+    regression_test.go:11: actual empty sha256 salt=false size=0 read=0 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual empty sha256 salt=true size=0 read=0 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual empty sha512 salt=false size=0 read=0 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual empty sha512 salt=true size=0 read=0 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual one sha256 salt=false size=1 read=1 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual one sha256 salt=true size=1 read=1 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual one sha512 salt=false size=1 read=1 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual one sha512 salt=true size=1 read=1 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual go sha256 salt=false size=11212395 read=11212395 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual go sha256 salt=true size=11212395 read=11212395 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual go sha512 salt=false size=11212395 read=11212395 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual go sha512 salt=true size=11212395 read=11212395 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual model sha256 salt=false size=347136 read=347136 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual model sha256 salt=true size=347136 read=347136 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual model sha512 salt=false size=347136 read=347136 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual model sha512 salt=true size=347136 read=347136 zero-leaf=0 exact stock/external
+    regression_test.go:11: actual sparse sha256 salt=false size=67108864 read=24576 zero-leaf=67084288 exact stock/external
+    regression_test.go:11: actual sparse sha256 salt=true size=67108864 read=24576 zero-leaf=67084288 exact stock/external
+    regression_test.go:11: actual sparse sha512 salt=false size=67108864 read=24576 zero-leaf=67084288 exact stock/external
+    regression_test.go:11: actual sparse sha512 salt=true size=67108864 read=24576 zero-leaf=67084288 exact stock/external
+    regression_test.go:11: actual dense-copy sha256 salt=false size=67108864 read=786432 zero-leaf=66322432 exact stock/external
+    regression_test.go:11: actual dense-copy sha256 salt=true size=67108864 read=786432 zero-leaf=66322432 exact stock/external
+    regression_test.go:11: actual dense-copy sha512 salt=false size=67108864 read=786432 zero-leaf=66322432 exact stock/external
+    regression_test.go:11: actual dense-copy sha512 salt=true size=67108864 read=786432 zero-leaf=66322432 exact stock/external
+--- PASS: TestBacklogNativeFSVeritySparse3584 (3.29s)
+PASS
