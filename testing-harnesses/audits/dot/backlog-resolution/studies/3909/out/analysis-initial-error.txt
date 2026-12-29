@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3909/analyze.py", line 100, in <module>
+    if __name__=='__main__':print(json.dumps(run(json.load(open(sys.argv[1])),pathlib.Path(sys.argv[2])),sort_keys=True,separators=(',',':')))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3909/analyze.py", line 96, in run
+    assert got.equals(want), (pin['file'],g,a,cs)
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('plain.parquet', 0, 0, (0, 4, 8, 15))
