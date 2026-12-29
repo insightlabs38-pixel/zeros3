@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeCompactDetached3632
+    large_holdout_test.go:193: actual detached HTTP archive 0 frames=70 wire=12367 exact
+    large_holdout_test.go:193: actual detached HTTP archive 1 frames=36 wire=7005 exact
+    large_holdout_test.go:193: actual detached HTTP archive 2 frames=18 wire=4235 exact
+    large_holdout_test.go:271: actual detached compiler stride=4096 frames=512 recipe=76936 complete=94894 compact=false exact
+    large_holdout_test.go:271: actual detached compiler stride=2048 frames=1024 recipe=140605 complete=175971 compact=false exact
+    large_holdout_test.go:271: actual detached compiler stride=1536 frames=1366 recipe=178155 complete=225149 compact=false exact
+    large_holdout_test.go:271: actual detached compiler stride=1024 frames=2048 recipe=245252 complete=315438 compact=false exact
+--- PASS: TestBacklogNativeCompactDetached3632 (25.70s)
+PASS
