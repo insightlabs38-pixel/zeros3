@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "7a089afa61d200b475e549da5eb297eb91e4729dfc2eab42a27b76fb98fb3fa3"
+ 
+ // END rgProducerSource
+ 
+@@ -201824,6 +201824,12 @@
+ // newMapAhead reads the inner levels of the map and is ready to plan its leaves, or nil when there is nothing to gain. whole: the
+ // reader will take all of it.
+ func (s *Store) newMapAhead(p *remotePlanner, geo volGeo, tree volRef, whole bool) *mapAhead {
++	return s.newMapAheadMode(p, geo, tree, whole, false)
++}
++
++// A full unique closure visits equal subtree identities once. Its remote
++// lookahead keeps the same first-occurrence order without expanding repeats.
++func (s *Store) newMapAheadMode(p *remotePlanner, geo volGeo, tree volRef, whole, unique bool) *mapAhead {
+ 	if p == nil || tree.n == 0 || tree.level == 0 || tree.level == volRunLevel {
+ 		return nil
+ 	}
+@@ -201842,7 +201848,30 @@
+ 				}
+ 			}
+ 		})
+-		if level = slices.Concat(below...); len(level) == 0 || len(level) > mapAheadLeaves || !whole && len(level) > mapAheadPart {
++		if unique {
++			next := make([]volRef, 0, len(level))
++			seen := make(map[volRef]struct{}, len(level))
++			capLeaves := mapAheadLeaves
++			if !whole {
++				capLeaves = mapAheadPart
++			}
++			for _, kids := range below {
++				for _, ref := range kids {
++					if _, ok := seen[ref]; ok {
++						continue
++					}
++					if len(next) >= capLeaves {
++						return nil
++					}
++					seen[ref] = struct{}{}
++					next = append(next, ref)
++				}
++			}
++			level = next
++		} else {
++			level = slices.Concat(below...)
++		}
++		if len(level) == 0 || len(level) > mapAheadLeaves || !whole && len(level) > mapAheadPart {
+ 			return nil
+ 		}
+ 	}
+@@ -204897,7 +204926,7 @@
+ // volNeeds lists the chunks of r that base (nil: none) does not hold at the same place: map nodes and what their
+ // rows map, sorted by digest without repeats. It reads only nodes the two generations do not share.
+ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
+-	out, err := s.volNeedsOf(r, base, map[[32]byte]bool{})
++	out, err := s.volNeedsOfMode(r, base, map[[32]byte]bool{}, base == nil)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -204906,6 +204935,15 @@
+ 
+ // volNeedsOf is volNeeds in the order of the volume's blocks, with repeats. The map nodes among them are noted in nodes.
+ func (s *Store) volNeedsOf(r, base *VolumeRoot, nodes map[[32]byte]bool) ([]bundleChunkDesc, error) {
++	return s.volNeedsOfMode(r, base, nodes, false)
++}
++
++func (s *Store) volNeedsOfMode(r, base *VolumeRoot, nodes map[[32]byte]bool, unique bool) ([]bundleChunkDesc, error) {
++	unique = unique && base == nil
++	var seen map[volRef]struct{}
++	if unique {
++		seen = make(map[volRef]struct{})
++	}
+ 	var out []bundleChunkDesc
+ 	node := func(ref volRef) {
+ 		nodes[ref.sum] = true
+@@ -204923,7 +204961,7 @@
+ 	}
+ 	p := s.newRemotePlanner(s.vols.cached)
+ 	defer p.close()
+-	ahead := s.newMapAhead(p, r.geo, r.tree, base == nil)
++	ahead := s.newMapAheadMode(p, r.geo, r.tree, base == nil, unique)
+ 	bv.ahead = s.newMapAhead(p, r.geo, bv.tree.ref, false)
+ 	need := func(rows []volRow, at uint64) error {
+ 		for i := range rows {
+@@ -204941,6 +204979,12 @@
+ 	}
+ 	var walk func(ref volRef, at uint64) error
+ 	walk = func(ref volRef, at uint64) error {
++		if unique {
++			if _, ok := seen[ref]; ok {
++				return nil
++			}
++			seen[ref] = struct{}{}
++		}
+ 		have, err := bv.nodeAt(int(ref.level), at)
+ 		if err != nil || have == ref {
+ 			return err
