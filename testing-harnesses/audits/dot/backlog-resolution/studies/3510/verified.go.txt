@@ -1,0 +1,33 @@
+// ComposeFSFileProof is an explicit portable fs-verity proof binding to
+// retained native file and hash generations. No host path is consulted.
+type ComposeFSFileProof struct{Tree,Path,HashVolume,Digest string;Generation,HashGeneration uint64;Descriptor [256]byte}
+type VerifiedComposeFSMetadata struct{
+ *ComposeFSMetadata
+ s *Store
+ metadata *FSVerityView
+ objects map[string]ComposeFSFileProof
+}
+type VerifiedComposeFSFile struct{io.ReaderAt;size int64;proof *FSVerityView}
+func(f *VerifiedComposeFSFile)Size()int64{return f.size}
+func(f *VerifiedComposeFSFile)Close()error{if f.proof!=nil{return f.proof.Close()};return nil}
+func(v *VerifiedComposeFSMetadata)Close()error{return v.metadata.Close()}
+// OpenVerifiedComposeFS authenticates metadata through its separately
+// supplied trusted descriptor digest. Object proofs are checked against
+// the authenticated image declarations when opened, not inferred from
+// the native store's object name. Missing or stale bindings fail.
+func(s *Store)OpenVerifiedComposeFS(meta ComposeFSFileProof,objects map[string]ComposeFSFileProof)(*VerifiedComposeFSMetadata,error){
+ valid:=func(b ComposeFSFileProof)bool{return b.Tree!=""&&b.Generation!=0&&b.Path!=""&&(b.HashVolume==""&&b.HashGeneration==0||b.HashVolume!=""&&b.HashGeneration!=0)}
+ if !valid(meta){return nil,composeFSBad("metadata proof requires explicit retained generations")}
+ // Composefs content addressing is unsalted SHA256 using 4096-byte blocks.
+ profile:=func(b ComposeFSFileProof)bool{return b.Descriptor[1]==1&&b.Descriptor[2]==12&&b.Descriptor[3]==0}
+ if !profile(meta){return nil,composeFSBad("metadata digest profile")}
+ copyMap:=make(map[string]ComposeFSFileProof,len(objects));for digest,b:=range objects{if _,ok:=hexDigest(digest);!ok||digest!=b.Digest||!valid(b)||!profile(b){return nil,composeFSBad("invalid explicit backing proof binding")};copyMap[digest]=b}
+ r,e:=s.FileTreeOpenFSVerity(meta.Tree,meta.Generation,meta.Path,meta.HashVolume,meta.HashGeneration,meta.Descriptor,meta.Digest);if e!=nil{return nil,e}
+ v,e:=OpenComposeFSMetadata(r,r.Size(),0,0);if e!=nil{r.Close();return nil,e};return &VerifiedComposeFSMetadata{ComposeFSMetadata:v,s:s,metadata:r,objects:copyMap},nil
+}
+func(v *VerifiedComposeFSMetadata)OpenFile(name string)(*VerifiedComposeFSFile,error){
+ n,e:=v.Lookup(name);if e!=nil{return nil,e};if n.Mode&0xf000!=0x8000{return nil,composeFSBad("not a regular file")}
+ if !n.External(){r,e:=v.OpenInline(name);if e!=nil{return nil,e};return &VerifiedComposeFSFile{ReaderAt:r,size:n.Size},nil}
+ b,ok:=v.objects[n.Digest];if !ok||b.Digest!=n.Digest{return nil,composeFSBad("missing authenticated backing binding")}
+ r,e:=v.s.FileTreeOpenFSVerity(b.Tree,b.Generation,b.Path,b.HashVolume,b.HashGeneration,b.Descriptor,n.Digest);if e!=nil{return nil,e};if r.Size()!=n.Size{r.Close();return nil,composeFSBad("backing size differs from authenticated metadata")};return &VerifiedComposeFSFile{ReaderAt:r,size:n.Size,proof:r},nil
+}
