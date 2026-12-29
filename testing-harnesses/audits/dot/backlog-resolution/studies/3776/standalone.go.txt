@@ -1,0 +1,27 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"encoding/json";"fmt";"hash/crc32";"io";"math";"os";"slices")
+type xzStreamContextAt struct{ctx context.Context;r io.ReaderAt}
+func(r xzStreamContextAt)ReadAt(p []byte,o int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};return r.r.ReadAt(p,o)}
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type counted3776 struct{r *bytes.Reader;bytes,calls int64}
+func(r *counted3776)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+func main(){
+ var rows []struct{Name,Path string;Wire,Raw int64;Many int}
+ b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)}
+ if e=json.Unmarshal(b,&rows);e!=nil{panic(e)}
+ var out []map[string]any
+ for _,x:=range rows{
+  wire,e:=os.ReadFile(x.Path);if e!=nil{panic(e)}
+  a:=&counted3776{r:bytes.NewReader(wire)};b:=&counted3776{r:bytes.NewReader(wire)}
+  p,e:=planXZStreams3613(context.Background(),a,x.Wire,x.Raw,4<<20,8192);if e!=nil{panic(e)}
+  q,e:=planXZStreams(context.Background(),b,x.Wire,x.Raw,4<<20,8192);if e!=nil||len(p)!=len(q){panic("plan differs")}
+  for i:=range p{if XZStreamExtent(p[i])!=q[i]{panic("plan differs")}}
+  if x.Many>0&&b.bytes>3*x.Wire{panic(fmt.Sprintf("adaptive scan %d > 3*%d",b.bytes,x.Wire))}
+  out=append(out,map[string]any{"name":x.Name,"members":len(q),"wire":x.Wire,"fixed_bytes":a.bytes,"adaptive_bytes":b.bytes,"fixed_calls":a.calls,"adaptive_calls":b.calls})
+ }
+ j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}

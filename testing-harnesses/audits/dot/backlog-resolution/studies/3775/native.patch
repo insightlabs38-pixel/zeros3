@@ -1,0 +1,193 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342550,6 +342550,9 @@
+ 	return 0, fmt.Errorf("XZ VLI continuation")
+ }
+ func DecodeXZSingleStream(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxDict int, expectedSHA256 string, w io.Writer) (res XZStreamReceipt, err error) {
++	return decodeXZSingleMember(ctx, r, size, want, maxIndex, maxDict, expectedSHA256, w, false)
++}
++func decodeXZSingleMember(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxDict int, expectedSHA256 string, w io.Writer, allowUnchecked bool) (res XZStreamReceipt, err error) {
+ 	if ctx == nil || r == nil || w == nil || maxDict < 4096 || maxDict > patchMaxDict {
+ 		return res, fmt.Errorf("XZ decode arguments")
+ 	}
+@@ -342593,7 +342596,7 @@
+ 	}
+ 	check := h[7]
+ 	res.Check = check
+-	if check == 0 && len(wantSHA) == 0 {
++	if check == 0 && len(wantSHA) == 0 && !allowUnchecked {
+ 		return res, fmt.Errorf("XZ unchecked stream requires expected SHA256")
+ 	}
+ 	checks := map[byte]int64{0: 0, 1: 4, 4: 8, 10: 32}
+@@ -342773,3 +342776,171 @@
+ 	}
+ 	return res, nil
+ }
++
++type XZStreamExtent struct {
++	Offset, Wire, Raw, Blocks, Padding int64
++	Flags                              byte
++}
++type XZConcatenatedReceipt struct {
++	Streams         int
++	Decoded, Blocks int64
++	MaxWindow       int
++	SHA256          [32]byte
++}
++
++func planXZStreams(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxStreams int) ([]XZStreamExtent, error) {
++	if ctx == nil || r == nil || size < 32 || size%4 != 0 || want < 0 || maxIndex < 8 || maxStreams < 1 {
++		return nil, fmt.Errorf("XZ concatenated bounds")
++	}
++	r = xzStreamContextAt{ctx, r}
++	read := func(off int64, p []byte) error {
++		if off < 0 || off > size-int64(len(p)) {
++			return io.ErrUnexpectedEOF
++		}
++		n, e := r.ReadAt(p, off)
++		if n != len(p) {
++			return cmp.Or(e, io.ErrUnexpectedEOF)
++		}
++		return e
++	}
++	var scratch [64 << 10]byte
++	var total int64
++	end := size
++	var rev []XZStreamExtent
++	for end > 0 {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		before := end
++		// Most members have no padding. Probe one word first and grow only
++		// across actual zero padding rather than reading 64 KiB per member.
++		window := int64(4)
++		for end > 0 {
++			n := min(end, window)
++			buf := scratch[:n]
++			if e := read(end-n, buf); e != nil {
++				return nil, e
++			}
++			at := len(buf)
++			for at >= 4 && binary.LittleEndian.Uint32(buf[at-4:at]) == 0 {
++				at -= 4
++			}
++			end -= int64(len(buf) - at)
++			if at != 0 {
++				break
++			}
++			window = min(int64(len(scratch)), window*16)
++		}
++		pad := before - end
++		if end < 24 || len(rev) >= maxStreams {
++			return nil, fmt.Errorf("XZ stream count or trailing padding")
++		}
++		var f, h [12]byte
++		if e := read(end-12, f[:]); e != nil {
++			return nil, e
++		}
++		if f[10] != 'Y' || f[11] != 'Z' || crc32.ChecksumIEEE(f[4:10]) != binary.LittleEndian.Uint32(f[:4]) || f[8] != 0 {
++			return nil, fmt.Errorf("XZ stream footer")
++		}
++		idxSize := (int64(binary.LittleEndian.Uint32(f[4:8])) + 1) * 4
++		if idxSize < 8 || idxSize > maxIndex || idxSize > end-24 {
++			return nil, fmt.Errorf("XZ stream index budget")
++		}
++		idxOff := end - 12 - idxSize
++		crc := crc32.NewIEEE()
++		if _, e := io.Copy(crc, io.NewSectionReader(r, idxOff, idxSize-4)); e != nil {
++			return nil, e
++		}
++		var tail [4]byte
++		if e := read(end-16, tail[:]); e != nil {
++			return nil, e
++		}
++		if binary.LittleEndian.Uint32(tail[:]) != crc.Sum32() {
++			return nil, fmt.Errorf("XZ stream index checksum")
++		}
++		br := bufio.NewReaderSize(io.NewSectionReader(r, idxOff, idxSize-4), 4096)
++		if x, e := br.ReadByte(); e != nil || x != 0 {
++			return nil, fmt.Errorf("XZ index marker")
++		}
++		blocks, e := xzStreamVLI(br)
++		if e != nil || blocks > (idxSize-5)/2 {
++			return nil, fmt.Errorf("XZ index count")
++		}
++		var physical, raw int64
++		for i := int64(0); i < blocks; i++ {
++			n, e := xzStreamVLI(br)
++			if e != nil || n < 5 || n > idxOff-12-physical || n > math.MaxInt64-3 {
++				return nil, fmt.Errorf("XZ index block span")
++			}
++			q := (n + 3) &^ 3
++			if q > idxOff-12-physical {
++				return nil, fmt.Errorf("XZ block padding span")
++			}
++			physical += q
++			m, e := xzStreamVLI(br)
++			if e != nil || m > want-total-raw {
++				return nil, fmt.Errorf("XZ declared output budget")
++			}
++			raw += m
++		}
++		extra := 0
++		for {
++			z, e := br.ReadByte()
++			if e == io.EOF {
++				break
++			}
++			if e != nil || z != 0 || extra >= 3 {
++				return nil, fmt.Errorf("XZ index padding")
++			}
++			extra++
++		}
++		start := idxOff - 12 - physical
++		if e := read(start, h[:]); e != nil {
++			return nil, e
++		}
++		if !bytes.Equal(h[:6], []byte{0xfd, 0x37, 0x7a, 0x58, 0x5a, 0}) || !bytes.Equal(h[6:8], f[8:10]) || crc32.ChecksumIEEE(h[6:8]) != binary.LittleEndian.Uint32(h[8:]) {
++			return nil, fmt.Errorf("XZ stream header")
++		}
++		rev = append(rev, XZStreamExtent{Offset: start, Wire: end - start, Raw: raw, Blocks: blocks, Padding: pad, Flags: f[9]})
++		total += raw
++		end = start
++	}
++	if total != want || len(rev) == 0 {
++		return nil, fmt.Errorf("XZ aggregate output")
++	}
++	slices.Reverse(rev)
++	return rev, nil
++}
++func DecodeXZConcatenated(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxDict, maxStreams int, expected string, w io.Writer) (res XZConcatenatedReceipt, err error) {
++	if w == nil || maxDict < 4096 || maxDict > patchMaxDict {
++		return res, fmt.Errorf("XZ concatenated arguments")
++	}
++	sha, e := hex.DecodeString(expected)
++	if e != nil || len(sha) != 32 {
++		return res, fmt.Errorf("XZ concatenated expected SHA256")
++	}
++	plan, e := planXZStreams(ctx, r, size, want, maxIndex, maxStreams)
++	if e != nil {
++		return res, e
++	}
++	whole := sha256.New()
++	out := io.MultiWriter(w, whole)
++	for _, p := range plan {
++		q, e := decodeXZSingleMember(ctx, io.NewSectionReader(r, p.Offset, p.Wire), p.Wire, p.Raw, maxIndex, maxDict, "", out, true)
++		if e != nil {
++			return res, e
++		}
++		if q.Decoded != p.Raw || q.Blocks != p.Blocks || q.Check != p.Flags {
++			return res, fmt.Errorf("XZ planned stream differs")
++		}
++		res.Streams++
++		res.Blocks += q.Blocks
++		res.Decoded += q.Decoded
++		res.MaxWindow = max(res.MaxWindow, q.MaxWindow)
++	}
++	copy(res.SHA256[:], whole.Sum(nil))
++	if res.Decoded != want || !bytes.Equal(sha, res.SHA256[:]) {
++		return res, fmt.Errorf("XZ concatenated expanded SHA256")
++	}
++	return res, nil
++}
