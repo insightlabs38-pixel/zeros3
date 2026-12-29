@@ -1,0 +1,2 @@
+# Shared exact native proof reference compilation
+Compile the same exact #814/3879 source once with independent3883 and3890 test files, run each test in its own process and preserve separate exact selection and receipts. The original 3883/3888/3890 drafts and runner scripts are retained; no redundant qualification. 3890 strictly supersets3888 native semantic delivery with generic zlib wire measurement. Preserve receiver/replay separately and only mark3890 complete if native and independent external checks pass. No new source patch.
