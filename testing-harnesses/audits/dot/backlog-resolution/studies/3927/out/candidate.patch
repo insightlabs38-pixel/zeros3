@@ -1,0 +1,311 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9239e151411428ce25700255e82f01c85f8a4962599b1a26f16da71a9b50fbf4"
++const rgProducerSource = "715e4083ffea5f9d713cd39f7f0af6a8b3f5b69704067d38b87e3130fccb1db0"
+ 
+ // END rgProducerSource
+ 
+@@ -212054,6 +212054,299 @@
+ 	return out, nil
+ }
+ 
++
++// FileTreeProofCache is an immutable snapshot of a local, root-scoped
++// proof-piece LRU. Its admitted byte bodies are privately owned. A delta
++// operation returns a NEW cache snapshot; callers retain the old one until
++// successful acknowledgement, or discard the new snapshot on failure.
++// It is not a network protocol, access authorization or total RSS bound.
++type FileTreeProofCache struct {
++	tree        string
++	gen         uint64
++	commit      [32]byte
++	limit, used int64
++	items       map[[32]byte]*ftProofCacheEntry
++	head, tail  *ftProofCacheEntry
++}
++type ftProofCacheEntry struct {
++	id           [32]byte
++	data         []byte
++	newer, older *ftProofCacheEntry
++}
++
++func NewFileTreeProofCache(tree string, gen uint64, commit [32]byte, maxRetained int64) (*FileTreeProofCache, error) {
++	if !validSnapshotUUID(tree) || gen == 0 || commit == ([32]byte{}) || maxRetained < 0 || maxRetained > int64(math.MaxInt) {
++		return nil, fmt.Errorf("tree proof cache: invalid root or budget")
++	}
++	return &FileTreeProofCache{tree: tree, gen: gen, commit: commit, limit: maxRetained, items: map[[32]byte]*ftProofCacheEntry{}}, nil
++}
++func (c *FileTreeProofCache) RetainedBytes() int64 {
++	if c == nil {
++		return 0
++	}
++	return c.used
++}
++func (c *FileTreeProofCache) unlink(x *ftProofCacheEntry) {
++	if x.newer != nil {
++		x.newer.older = x.older
++	} else {
++		c.head = x.older
++	}
++	if x.older != nil {
++		x.older.newer = x.newer
++	} else {
++		c.tail = x.newer
++	}
++	x.newer, x.older = nil, nil
++}
++func (c *FileTreeProofCache) prepend(x *ftProofCacheEntry) {
++	x.older = c.head
++	if c.head != nil {
++		c.head.newer = x
++	} else {
++		c.tail = x
++	}
++	c.head = x
++}
++func (c *FileTreeProofCache) clone() *FileTreeProofCache {
++	n := &FileTreeProofCache{tree: c.tree, gen: c.gen, commit: c.commit, limit: c.limit, used: c.used, items: make(map[[32]byte]*ftProofCacheEntry, len(c.items))}
++	for x := c.tail; x != nil; x = x.newer {
++		p := &ftProofCacheEntry{id: x.id, data: x.data}
++		n.items[p.id] = p
++		n.prepend(p)
++	}
++	return n
++}
++func (c *FileTreeProofCache) get(id [32]byte) []byte {
++	x := c.items[id]
++	if x == nil {
++		return nil
++	}
++	c.unlink(x)
++	c.prepend(x)
++	return x.data
++}
++func (c *FileTreeProofCache) put(id [32]byte, data []byte) {
++	n := int64(len(data))
++	if n == 0 || n > c.limit {
++		return
++	}
++	if c.get(id) != nil {
++		return
++	}
++	for n > c.limit-c.used {
++		x := c.tail
++		c.unlink(x)
++		delete(c.items, x.id)
++		c.used -= int64(len(x.data))
++	}
++	x := &ftProofCacheEntry{id: id, data: bytes.Clone(data)}
++	c.items[id] = x
++	c.prepend(x)
++	c.used += n
++}
++
++// ftProofDeltaEnvelope converts between a complete canonical native proof and
++// a scoped delta envelope containing the original root and ordered scope,
++// with each body either inline or an exact digest reference to a prior local
++// verified cache. A failed call never mutates the supplied cache.
++func ftProofDeltaEnvelope(c *FileTreeProofCache, q []FileTreeProofRange, input []byte, maxExpanded, maxDelta, maxOutput int64, encode bool) ([]byte, *FileTreeProofCache, error) {
++	if c == nil || maxDelta < 8 || maxDelta > int64(math.MaxInt) {
++		return nil, nil, fmt.Errorf("tree proof cache: delta budget")
++	}
++	prefix, e := ftProofRequest(q, maxExpanded, maxOutput)
++	if e != nil {
++		return nil, nil, e
++	}
++	srcLimit, dstLimit := maxDelta, maxExpanded
++	if encode {
++		srcLimit, dstLimit = maxExpanded, maxDelta
++	}
++	if int64(len(input)) > srcLimit {
++		return nil, nil, fmt.Errorf("tree proof cache: input budget")
++	}
++	next := c.clone()
++	var out []byte
++	take := func(n uint64) ([]byte, error) {
++		if n > uint64(len(input)) {
++			return nil, io.ErrUnexpectedEOF
++		}
++		v := input[:int(n)]
++		input = input[int(n):]
++		return v, nil
++	}
++	num := func() (uint64, error) {
++		b, e := take(4)
++		if e != nil {
++			return 0, e
++		}
++		return uint64(binary.LittleEndian.Uint32(b)), nil
++	}
++	appendBytes := func(b []byte) error {
++		if int64(len(b)) > dstLimit-int64(len(out)) {
++			return fmt.Errorf("tree proof cache: output budget")
++		}
++		out = append(out, b...)
++		return nil
++	}
++	appendNum := func(n uint64) error {
++		var tmp [4]byte
++		binary.LittleEndian.PutUint32(tmp[:], uint32(n))
++		return appendBytes(tmp[:])
++	}
++	if encode {
++		if e = appendBytes([]byte("ZS3FTRD1")); e != nil {
++			return nil, nil, e
++		}
++	} else {
++		magic, e := take(8)
++		if e != nil || string(magic) != "ZS3FTRD1" {
++			return nil, nil, fmt.Errorf("tree proof cache: magic")
++		}
++	}
++	scope, e := take(uint64(len(prefix)))
++	if e != nil || !bytes.Equal(scope, prefix) {
++		return nil, nil, fmt.Errorf("tree proof cache: scope")
++	}
++	if e = appendBytes(scope); e != nil {
++		return nil, nil, e
++	}
++	n, e := num()
++	if e != nil {
++		return nil, nil, e
++	}
++	rootRaw, e := take(n)
++	if e != nil {
++		return nil, nil, e
++	}
++	if sha256.Sum256(rootRaw) != c.commit {
++		return nil, nil, fmt.Errorf("tree proof cache: root commitment")
++	}
++	root, e := parseFileTreeRoot(rootRaw)
++	if e != nil {
++		return nil, nil, e
++	}
++	if root.Tree != c.tree || root.Gen != c.gen || root.woven {
++		return nil, nil, fmt.Errorf("tree proof cache: root identity")
++	}
++	if e = appendNum(n); e != nil {
++		return nil, nil, e
++	}
++	if e = appendBytes(rootRaw); e != nil {
++		return nil, nil, e
++	}
++	count, e := num()
++	if e != nil || count > uint64(len(input))/36 {
++		return nil, nil, fmt.Errorf("tree proof cache: piece count")
++	}
++	if e = appendNum(count); e != nil {
++		return nil, nil, e
++	}
++	var prior [32]byte
++	for i := uint64(0); i < count; i++ {
++		b, e := take(32)
++		if e != nil {
++			return nil, nil, e
++		}
++		id := [32]byte(b)
++		if i > 0 && bytes.Compare(prior[:], id[:]) >= 0 {
++			return nil, nil, fmt.Errorf("tree proof cache: piece order")
++		}
++		prior = id
++		n, e := num()
++		if e != nil || n == 0 || n > cdcMaxChunkSize {
++			return nil, nil, fmt.Errorf("tree proof cache: piece length")
++		}
++		if e = appendBytes(b); e != nil {
++			return nil, nil, e
++		}
++		if e = appendNum(n); e != nil {
++			return nil, nil, e
++		}
++		if encode {
++			data, e := take(n)
++			if e != nil || sha256.Sum256(data) != id {
++				return nil, nil, fmt.Errorf("tree proof cache: piece digest")
++			}
++			if have := next.get(id); have != nil {
++				if !bytes.Equal(have, data) {
++					return nil, nil, fmt.Errorf("tree proof cache: conflicting body")
++				}
++				if e = appendBytes([]byte{1}); e != nil {
++					return nil, nil, e
++				}
++			} else {
++				if e = appendBytes([]byte{0}); e != nil {
++					return nil, nil, e
++				}
++				if e = appendBytes(data); e != nil {
++					return nil, nil, e
++				}
++				next.put(id, data)
++			}
++		} else {
++			kind, e := take(1)
++			if e != nil {
++				return nil, nil, e
++			}
++			var data []byte
++			switch kind[0] {
++			case 0:
++				data, e = take(n)
++				if e != nil || sha256.Sum256(data) != id {
++					return nil, nil, fmt.Errorf("tree proof cache: piece digest")
++				}
++			case 1:
++				data = next.get(id)
++				if uint64(len(data)) != n || sha256.Sum256(data) != id {
++					return nil, nil, fmt.Errorf("tree proof cache: unavailable reference")
++				}
++			default:
++				return nil, nil, fmt.Errorf("tree proof cache: piece kind")
++			}
++			if e = appendBytes(data); e != nil {
++				return nil, nil, e
++			}
++			if kind[0] == 0 {
++				next.put(id, data)
++			}
++		}
++	}
++	if len(input) != 0 {
++		return nil, nil, fmt.Errorf("tree proof cache: trailing bytes")
++	}
++	return out, next, nil
++}
++
++// EncodeFileTreeProofDelta verifies a complete original ordinary proof against
++// the trusted cache root and exact scope, then returns a local delta envelope
++// and staged cache snapshot. Delta and expanded canonical proof budgets are
++// independent; maxOutput is the original range budget.
++func EncodeFileTreeProofDelta(c *FileTreeProofCache, q []FileTreeProofRange, raw []byte, maxExpanded, maxDelta, maxOutput int64) ([]byte, *FileTreeProofCache, error) {
++	if c == nil {
++		return nil, nil, fmt.Errorf("tree proof cache: missing state")
++	}
++	if _, e := VerifyFileTreeRangeProof(c.tree, c.gen, c.commit, q, raw, maxExpanded, maxOutput); e != nil {
++		return nil, nil, e
++	}
++	return ftProofDeltaEnvelope(c, q, raw, maxExpanded, maxDelta, maxOutput, true)
++}
++
++// VerifyFileTreeProofDelta reconstructs the exact canonical ordinary proof,
++// independently verifies the caller's root and requested ranges, and only
++// then returns selected logical data and a new cache snapshot.
++func VerifyFileTreeProofDelta(c *FileTreeProofCache, q []FileTreeProofRange, delta []byte, maxExpanded, maxDelta, maxOutput int64) ([]FileTreeProofResult, *FileTreeProofCache, error) {
++	raw, next, e := ftProofDeltaEnvelope(c, q, delta, maxExpanded, maxDelta, maxOutput, false)
++	if e != nil {
++		return nil, nil, e
++	}
++	values, e := VerifyFileTreeRangeProof(c.tree, c.gen, c.commit, q, raw, maxExpanded, maxOutput)
++	if e != nil {
++		return nil, nil, e
++	}
++	return values, next, nil
++}
++
+ type ftRangeProof struct {
+ 	root        *FileTreeRoot
+ 	pieces      map[[32]byte][]byte

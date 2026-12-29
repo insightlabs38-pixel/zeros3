@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeProofCacheOwnership3927
+--- PASS: TestBacklogNativeProofCacheOwnership3927 (0.00s)
+=== RUN   TestBacklogNativeProofCache3927
+=== RUN   TestBacklogNativeProofCache3927/parquet
+    regression_test.go:213: actual owned cache corpus=parquet cap=0 logical=1141296 original=16969393 baselineWrapped=13888091 delta=16969959 deltaWrapped=14033085 peak=0
+    regression_test.go:213: actual owned cache corpus=parquet cap=262144 logical=1141296 original=16969393 baselineWrapped=13888091 delta=16968718 deltaWrapped=14039417 peak=256453
+    regression_test.go:213: actual owned cache corpus=parquet cap=1048576 logical=1141296 original=16969393 baselineWrapped=13888091 delta=1552995 deltaWrapped=1253085 peak=1039711
+    regression_test.go:213: actual owned cache corpus=parquet cap=4194304 logical=1141296 original=16969393 baselineWrapped=13888091 delta=1552995 deltaWrapped=1253085 peak=1514269
+    regression_test.go:213: actual owned cache corpus=parquet cap=16777216 logical=1141296 original=16969393 baselineWrapped=13888091 delta=1552995 deltaWrapped=1253085 peak=1514269
+=== RUN   TestBacklogNativeProofCache3927/sqlite
+    regression_test.go:213: actual owned cache corpus=sqlite cap=0 logical=3395149 original=7852895 baselineWrapped=3922060 delta=7853137 deltaWrapped=3923687 peak=0
+    regression_test.go:213: actual owned cache corpus=sqlite cap=262144 logical=3395149 original=7852895 baselineWrapped=3922060 delta=7747456 deltaWrapped=3867727 peak=250071
+    regression_test.go:213: actual owned cache corpus=sqlite cap=1048576 logical=3395149 original=7852895 baselineWrapped=3922060 delta=5745370 deltaWrapped=2805561 peak=1044717
+    regression_test.go:213: actual owned cache corpus=sqlite cap=4194304 logical=3395149 original=7852895 baselineWrapped=3922060 delta=3484342 deltaWrapped=1690113 peak=3474006
+    regression_test.go:213: actual owned cache corpus=sqlite cap=16777216 logical=3395149 original=7852895 baselineWrapped=3922060 delta=3484342 deltaWrapped=1690113 peak=3474006
+--- PASS: TestBacklogNativeProofCache3927 (3.50s)
+    --- PASS: TestBacklogNativeProofCache3927/parquet (1.58s)
+    --- PASS: TestBacklogNativeProofCache3927/sqlite (1.92s)
+PASS
