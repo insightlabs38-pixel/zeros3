@@ -10,6 +10,7 @@ w=$(mktemp -d "$TMPDIR/xz3777.XXXXXX");trap 'rm -rf "$w"' EXIT
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go"
 for n in 3696 3771;do (cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/$n/out/candidate.patch);test "$(git hash-object "$w/zeros3.go")" = "$(cat studies/$n/out/final-engine.txt)";done
 blob=$(cat studies/3771/out/final-engine.txt)
+bash recovery-support/restore-queued-xz-reference-fixtures.sh x86
 python studies/3777/producer.py "$base" >"$w/producer.json";cmp studies/3777/out/producers.json "$w/producer.json"
 python studies/3777/materialize.py "$w/zeros3.go"
 bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3777 '^TestBacklogNativeStreaming(X86Leads3777|XZLeads3771)$' producer_guard235_test.go owner_helpers1467_test.go studies/3777/out

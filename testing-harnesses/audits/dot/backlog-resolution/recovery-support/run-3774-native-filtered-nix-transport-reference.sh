@@ -22,5 +22,6 @@ old=a[ia:];new=b[ib:];assert c.count(old)==1 and c.count(b'func (s *Store) Volum
 p.write_bytes(c.replace(old,new,1))
 PY
 blob=$(git hash-object "$w/transport/zeros3.go");echo "$blob" >studies/3774/out/composed-engine.txt
+bash recovery-support/restore-queued-xz-reference-fixtures.sh nar
 python studies/3774/producer.py "$base" >"$w/producer.json";cmp studies/3774/out/result.json "$w/producer.json"
 bash recovery-support/qualify-reference.single-20261226T1617.sh "$w/transport/zeros3.go" "$blob" studies/3774 '^TestBacklogNativeNixFilteredTransport3774$' owner_helpers1467_test.go studies/3774/out

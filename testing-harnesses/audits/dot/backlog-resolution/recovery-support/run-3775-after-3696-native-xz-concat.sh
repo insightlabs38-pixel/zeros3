@@ -9,6 +9,7 @@ test "$(cat studies/3696/out/qualification.exit)" = 0
 w=$(mktemp -d "$TMPDIR/xz3775.XXXXXX");trap 'rm -rf "$w"' EXIT
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/3696/out/candidate.patch)
 blob=$(cat studies/3696/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
+bash recovery-support/restore-queued-xz-reference-fixtures.sh concat
 python studies/3775/producer.py "$base" >"$w/producer.json";cmp studies/3775/out/producers.json "$w/producer.json"
 python studies/3775/materialize.py "$w/zeros3.go"
 bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3775 '^TestBacklogNative(ConcatXZ3775|CheckedXZStream3597)$' producer_guard235_test.go owner_helpers1467_test.go studies/3775/out

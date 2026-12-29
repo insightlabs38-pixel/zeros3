@@ -9,4 +9,7 @@ test "$(cat studies/3732/out/qualification.exit)" = 0
 w=$(mktemp -d "$TMPDIR/pq3791.XXXXXX");trap 'rm -rf "$w"' EXIT
 cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/3732/out/candidate.patch)
 blob=$(cat studies/3732/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
+if ! test -f "$base/zs-pq-wide-mixed3731/cols256-rg8-mixed.parquet";then
+ PYTHONPATH="$base/zs-array2093-vendor" python studies/3731/producer.py "$base" >"$w/producer.json";cmp studies/3731/out/producer.json "$w/producer.json"
+fi
 bash recovery-support/qualify-reference.single-20261226T1617.sh "$w/zeros3.go" "$blob" studies/3791 '^TestBacklogNativePagedParquetDirectory3791$' owner_helpers1467_test.go studies/3791/out
