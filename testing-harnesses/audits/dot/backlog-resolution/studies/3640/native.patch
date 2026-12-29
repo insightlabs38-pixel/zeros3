@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -327393,7 +327393,73 @@
+ // Port source: zeros3-z3/parquetz3/meta.go
+ // Spans decomposes the file into exact spans in file order: head, column chunks (sorted
+ // by offset), the gaps between them and the footer. Chunks that overlap are an error.
++// Spans uses contiguous producer metadata directly when its nonempty
++// physical chunks are already ordered, avoiding both the temporary sort
++// index and geometric growth of an exactly countable span sequence.
+ func (f *repPQFile) Spans() ([]repPQSpan, error) {
++	pos, prev := int64(4), int64(-1)
++	count := 2
++	var overlap bool
++	var bad int64
++	for gi := range f.RowGroups {
++		for ci := range f.RowGroups[gi].Chunks {
++			c := &f.RowGroups[gi].Chunks[ci]
++			if c.TotalComp == 0 {
++				continue
++			}
++			if c.Start < prev {
++				return f.spansSorted()
++			}
++			prev = c.Start
++			if !overlap && c.Start < pos {
++				overlap = true
++				bad = c.Start
++			}
++			if c.Start > pos {
++				count++
++			}
++			count++
++			pos = c.End
++		}
++	}
++	if overlap {
++		return nil, repPQunsupported("column chunks overlap at offset %d", bad)
++	}
++	if pos > f.FooterOff {
++		return nil, repPQcorrupt("chunks run into the footer")
++	}
++	if pos < f.FooterOff {
++		count++
++	}
++	out := make([]repPQSpan, 1, count)
++	out[0] = repPQSpan{0, 4, repPQSpanMagic, nil}
++	pos = 4
++	for gi := range f.RowGroups {
++		for ci := range f.RowGroups[gi].Chunks {
++			c := &f.RowGroups[gi].Chunks[ci]
++			if c.TotalComp == 0 {
++				continue
++			}
++			if c.Start < pos {
++				return nil, repPQunsupported("column chunks overlap at offset %d", c.Start)
++			}
++			if c.Start > pos {
++				out = append(out, repPQSpan{pos, c.Start - pos, repPQSpanGap, nil})
++			}
++			out = append(out, repPQSpan{c.Start, c.TotalComp, repPQSpanChunk, c})
++			pos = c.End
++		}
++	}
++	if pos > f.FooterOff {
++		return nil, repPQcorrupt("chunks run into the footer")
++	}
++	if pos < f.FooterOff {
++		out = append(out, repPQSpan{pos, f.FooterOff - pos, repPQSpanGap, nil})
++	}
++	return append(out, repPQSpan{f.FooterOff, f.Size - f.FooterOff, repPQSpanFooter, nil}), nil
++}
++
++func (f *repPQFile) spansSorted() ([]repPQSpan, error) {
+ 	var cs []*repPQChunk
+ 	for gi := range f.RowGroups {
+ 		for ci := range f.RowGroups[gi].Chunks {

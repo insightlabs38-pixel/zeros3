@@ -1,0 +1,22 @@
+=== RUN   TestActual
+=== RUN   TestActual/cols128-rg16.json
+    standalone_test.go:5: geometry_sha=e9cf9dc6076dd3f2d9855d06a317b7fad75e201ec123da60cd9d3cb88921d486 spans=16386
+    standalone_test.go:5: paired median old/new ms 2.187 0.326 bytes/op 3100432 532480
+=== RUN   TestActual/cols128-rg32.json
+    standalone_test.go:5: geometry_sha=55193b2a9d292e4a1ae07b52ec721f34a5dea8d6c9a44a9fb35ad93ff2df0aa3 spans=8194
+    standalone_test.go:5: paired median old/new ms 0.920 0.196 bytes/op 1322768 270336
+=== RUN   TestActual/cols256-rg16.json
+    standalone_test.go:5: geometry_sha=9097f29f3ea1270d612ea1c6ed56330d3bcc63ba50140013626f0293e630e46b spans=32770
+    standalone_test.go:5: paired median old/new ms 4.920 0.655 bytes/op 6704912 1056768
+=== RUN   TestActual/cols256-rg8.json
+    standalone_test.go:5: geometry_sha=04276eb6f4c9d27acbfe7c06038a06560fff1cb894c3d67545dcf8d9cb1482d6 spans=65538
+    standalone_test.go:5: paired median old/new ms 11.219 2.155 bytes/op 13897488 2105344
+--- PASS: TestActual (2.13s)
+    --- PASS: TestActual/cols128-rg16.json (0.45s)
+    --- PASS: TestActual/cols128-rg32.json (0.11s)
+    --- PASS: TestActual/cols256-rg16.json (0.49s)
+    --- PASS: TestActual/cols256-rg8.json (1.08s)
+=== RUN   TestBoundaries
+--- PASS: TestBoundaries (0.03s)
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-pq-span3640-go	2.170s
