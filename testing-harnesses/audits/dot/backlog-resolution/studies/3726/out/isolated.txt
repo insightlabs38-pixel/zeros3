@@ -1,0 +1,12 @@
+=== RUN   TestRelativeClonePlan3726
+    regression_test.go:413: actual mixed128MiB block=4096 grafts=7 boundary leaves=0
+    regression_test.go:413: actual mixed128MiB block=4096 grafts=69 boundary leaves=1
+    regression_test.go:413: actual mixed128MiB block=65536 grafts=25 boundary leaves=0
+    regression_test.go:413: actual mixed128MiB block=65536 grafts=24 boundary leaves=1
+    regression_test.go:413: actual mixed4TiB block=4096 grafts=34 boundary leaves=0
+    regression_test.go:413: actual mixed4TiB block=4096 grafts=222 boundary leaves=1
+    regression_test.go:413: actual mixed4TiB block=65536 grafts=2 boundary leaves=0
+    regression_test.go:413: actual mixed4TiB block=65536 grafts=190 boundary leaves=1
+--- PASS: TestRelativeClonePlan3726 (0.02s)
+PASS
+ok  	command-line-arguments	0.025s
