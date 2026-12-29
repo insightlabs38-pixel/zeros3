@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342341,6 +342341,72 @@
+ 	}
+ 	batch := max(g.block, (int64(1)<<20)/g.block*g.block)
+ 	buf := make([]byte, batch)
++
++	// Bulk the known identical leaf digests through full hash blocks. The
++	// bounded staging slice is reused only after its synchronous write returns.
++	// Partial groups retain the incumbent carry and padding rules.
++	var runBuf []byte
++	var pushRun func(int, [64]byte, int64) error
++	pushRun = func(i int, sum [64]byte, count int64) error {
++		if count == 0 {
++			return nil
++		}
++		if i == len(levels) {
++			if count != 1 {
++				return fsVerityBad("multiple root digests")
++			}
++			return push(i, sum)
++		}
++		l := &levels[i]
++		for l.used != 0 && count > 0 {
++			if e := push(i, sum); e != nil {
++				return e
++			}
++			count--
++		}
++		groups := count / g.fan
++		if groups > 0 {
++			if groups > g.counts[i]-l.written {
++				return fsVerityBad("tree level overflow")
++			}
++			capacity := min(groups, batch/g.block)
++			need := capacity * g.block
++			if int64(cap(runBuf)) < need {
++				runBuf = make([]byte, need)
++			} else {
++				runBuf = runBuf[:need]
++			}
++			for j := int64(0); j < g.block; j += g.digest {
++				copy(runBuf[j:], sum[:g.digest])
++			}
++			parent := fsVeritySum(h, padded, runBuf[:g.block])
++			for j := g.block; j < need; {
++				j += int64(copy(runBuf[j:], runBuf[:j]))
++			}
++			for n := groups; n > 0; {
++				if e := ctx.Err(); e != nil {
++					return e
++				}
++				k := min(n, capacity)
++				if e := write(runBuf[:k*g.block], g.offsets[i]+l.written*g.block); e != nil {
++					return e
++				}
++				l.written += k
++				n -= k
++			}
++			if e := pushRun(i+1, parent, groups); e != nil {
++				return e
++			}
++			count %= g.fan
++		}
++		for ; count > 0; count-- {
++			if e := push(i, sum); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++
+ 	var zero []byte
+ 	var zd [64]byte
+ 	si := 0
+@@ -342373,10 +342439,8 @@
+ 				zd = fsVeritySum(h, padded, zero[:g.block])
+ 			}
+ 			fh.Write(zero[:n])
+-			for j := int64(0); j < n; j += g.block {
+-				if e := push(0, zd); e != nil {
+-					return root, flat, readBytes, zeroBytes, e
+-				}
++			if e := pushRun(0, (zd), (n+g.block-1)/g.block); e != nil {
++				return root, flat, readBytes, zeroBytes, e
+ 			}
+ 			zeroBytes += n
+ 		} else {
