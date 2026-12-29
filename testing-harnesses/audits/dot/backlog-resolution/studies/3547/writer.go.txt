@@ -1,0 +1,44 @@
+// NARWriteResult describes the canonical normalized NAR stream, not a
+// POSIX metadata-preserving archive or a Nix store registration.
+type NARWriteResult struct{Wire,Logical int64;Files,Dirs,Links int64;SHA256 [32]byte}
+type narWriteSink struct{to io.Writer;n int64}
+func(w *narWriteSink)Write(p []byte)(int,error){n,e:=w.to.Write(p);w.n+=int64(n);if e==nil&&n!=len(p){e=io.ErrShortWrite};return n,e}
+func(w *narWriteSink)length(n int64)error{if n<0{return fmt.Errorf("NAR: invalid string size")};var b [8]byte;binary.LittleEndian.PutUint64(b[:],uint64(n));_,e:=w.Write(b[:]);return e}
+func(w *narWriteSink)pad(n int64)error{var b [7]byte;if n&7==0{return nil};_,e:=w.Write(b[:(-n)&7]);return e}
+func(w *narWriteSink)token(s string)error{if e:=w.length(int64(len(s)));e!=nil{return e};if len(s)>0{if _,e:=w.Write([]byte(s));e!=nil{return e}};return w.pad(int64(len(s)))}
+func(w *narWriteSink)tokens(xs ...string)error{for _,s:=range xs{if e:=w.token(s);e!=nil{return e}};return nil}
+
+// WriteNAR emits the canonical Nix object tree for the selected path.
+// It preserves only names, types, owner executable bit, file bytes and raw
+// symlink targets. Hardlinks serialize as independent regular entries.
+// As for other streaming writers, discard partial output on error.
+func(r *FileTreeReader)WriteNAR(path string,w io.Writer)(res NARWriteResult,err error){
+ if w==nil{return res,fmt.Errorf("NAR: nil output")};if _,e:=r.Stat(path);e!=nil{return res,e}
+ r,done:=r.planned(path);defer done()
+ h:=sha256.New();out:=&narWriteSink{to:io.MultiWriter(w,h)};defer func(){res.Wire=out.n;if err==nil{copy(res.SHA256[:],h.Sum(nil))}}()
+ if e:=out.token("nix-archive-1");e!=nil{return res,e}
+ var dirs []string;var buf []byte
+ closeDir:=func()error{if e:=out.token(")");e!=nil{return e};if dirs[len(dirs)-1]!=""{if e:=out.token(")");e!=nil{return e}};dirs=dirs[:len(dirs)-1];return nil}
+ err=r.Walk(path,func(i FileTreeInfo)error{
+  root:=i.Path==""
+  if !root{cut:=strings.LastIndexByte(i.Path,'/');parent:="";name:=i.Path;if cut>=0{parent,name=i.Path[:cut],i.Path[cut+1:]}
+   for len(dirs)>0&&dirs[len(dirs)-1]!=parent{if e:=closeDir();e!=nil{return e}}
+   if len(dirs)==0||!ftNameOK(name){return fmt.Errorf("NAR: invalid walk parent/name")}
+   if e:=out.tokens("entry","(","name",name,"node");e!=nil{return e}
+  }
+  if e:=out.tokens("(","type");e!=nil{return e}
+  switch i.Type{
+  case fs.ModeDir:
+   if e:=out.token("directory");e!=nil{return e};res.Dirs++;dirs=append(dirs,i.Path);return nil
+  case fs.ModeSymlink:
+   if e:=out.tokens("symlink","target",i.Target,")");e!=nil{return e};res.Links++
+  case 0:
+   if e:=out.token("regular");e!=nil{return e};if i.Mode&0100!=0{if e:=out.tokens("executable","");e!=nil{return e}};if e:=out.token("contents");e!=nil{return e};if e:=out.length(i.Size);e!=nil{return e}
+   if i.Size>0{if buf==nil{buf=make([]byte,64<<10)};f,e:=r.openInfo(i);if e!=nil{return e};n,e:=io.CopyBuffer(out,io.NewSectionReader(f,0,i.Size),buf);if e!=nil{return e};if n!=i.Size{return io.ErrUnexpectedEOF}}
+   if e:=out.pad(i.Size);e!=nil{return e};if e:=out.token(")");e!=nil{return e};res.Files++;res.Logical+=i.Size
+  default:return fmt.Errorf("NAR: unsupported node type at %q",i.Path)
+  }
+  if !root{return out.token(")")};return nil
+ })
+ if err!=nil{return res,err};for len(dirs)>0{if err=closeDir();err!=nil{return res,err}};return res,nil
+}

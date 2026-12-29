@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeComposeFSMetadata3537
+    regression_test.go:198: actual composefs original paths=1212 external objects=5 inline=27637 external logical=4210790; synthetic whiteouts hidden, image hardlink identity exact
+    regression_test.go:198: actual composefs holdout paths=1214 external objects=6 inline=27637 external logical=72368230; synthetic whiteouts hidden, image hardlink identity exact
+--- PASS: TestBacklogNativeComposeFSMetadata3537 (24.15s)
+PASS
