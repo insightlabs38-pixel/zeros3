@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeUnwritten3421
+    regression_test.go:16: actual unwritten.img logical uninitialized bytes=65536, exact zero and FileTree stored bytes=0
+    regression_test.go:16: actual unwritten-nonzero.img logical uninitialized bytes=65536, exact zero and FileTree stored bytes=0
+--- PASS: TestBacklogNativeUnwritten3421 (0.40s)
+PASS

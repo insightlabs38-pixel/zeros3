@@ -1,0 +1,21 @@
+// Inline regular bytes and directory entry regions are protected by the
+// inode checksum. system.data is the filesystem representation, not a
+// user-visible extended attribute to export into a file tree.
+func(v *ExtFSView) inlineRegions(r ExtFSNode)([]byte,[]byte,error){
+ if r.Flags&0x10000000==0{return nil,nil,extBad("not inline data")}
+ xs,e:=v.xattrsNode(r,true);if e!=nil{return nil,nil,e};for _,x:=range xs{if x.Name=="system.data"{a,b:=r.raw[40:100],x.Value;if r.Size>int64(len(a)+len(b)){return nil,nil,extBad("inline logical size exceeds inode data")};return a,b,nil}}
+ return nil,nil,extBad("missing inline system.data")
+}
+func(v *ExtFSView) listInlineDir(r ExtFSNode,fn func(ExtFSEntry)error)error{
+ a,b,e:=v.inlineRegions(r);if e!=nil{return e}
+ if len(a)!=60||r.Size!=int64(len(a)+len(b)){return extBad("inline directory size")}
+ parent,e:=v.Inode(extLE32(a,0));if e!=nil{return e};if parent.Mode&0xf000!=0x4000{return extBad("inline directory parent")}
+ for _,region:=range [][]byte{a[4:],b}{for at:=0;at<len(region);{
+  if len(region)-at<8{return extBad("inline directory entry header")}
+  n,rec,l,k:=extLE32(region,at),int(extLE16(region,at+4)),int(region[at+6]),region[at+7];if v.inc&2==0{l=int(extLE16(region,at+6));k=0}
+  if rec<8||rec%4!=0||rec>len(region)-at||l>rec-8{return extBad("inline directory entry extent")}
+  if n!=0{name:=region[at+8:at+8+l];if l==0||bytes.IndexByte(name,0)>=0||bytes.IndexByte(name,'/')>=0||string(name)=="."||string(name)==".."{return extBad("inline directory name")}
+   x,e:=v.Inode(n);if e!=nil{return e};want:=byte(1);if x.Mode&0xf000==0x4000{want=2}else if x.Mode&0xf000==0xa000{want=7};if k!=0&&k!=want{return extBad("inline directory type")};if e=fn(ExtFSEntry{Name:append([]byte(nil),name...),Node:x});e!=nil{return e}
+  };at+=rec
+ }};return nil
+}
