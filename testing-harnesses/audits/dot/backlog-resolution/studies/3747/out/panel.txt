@@ -1,0 +1,47 @@
+=== RUN   TestBacklogNativeSQLiteWALForkCapture3747
+=== RUN   TestBacklogNativeSQLiteWALForkCapture3747/4096
+    wal_test.go:109: actual stage=base block=4096 file=db.sqlite logical=1454080 changed=1454080
+    wal_test.go:109: actual stage=base block=4096 file=db.sqlite-wal logical=140112 changed=140112
+    wal_test.go:109: actual stage=left block=4096 file=db.sqlite logical=1454080 changed=0
+    wal_test.go:109: actual stage=left block=4096 file=db.sqlite-wal logical=280192 changed=140928
+    wal_test.go:109: actual stage=left-checkpoint block=4096 file=db.sqlite logical=1462272 changed=200704
+    wal_test.go:109: actual stage=left-checkpoint block=4096 file=db.sqlite-wal logical=41232 changed=41232
+    wal_test.go:109: actual stage=right block=4096 file=db.sqlite logical=1454080 changed=0
+    wal_test.go:109: actual stage=right block=4096 file=db.sqlite-wal logical=292552 changed=153288
+    wal_test.go:109: actual stage=right-checkpoint block=4096 file=db.sqlite logical=1462272 changed=270336
+    wal_test.go:109: actual stage=right-checkpoint block=4096 file=db.sqlite-wal logical=49472 changed=49472
+    wal_test.go:155: external sqlite base df9e4d6a19d98a07b61e7e8d3fb0922231b1de51c04f66891d52658af111a18c 256
+    wal_test.go:155: external sqlite left 3fb621c390add8b5fab65afdb57b8e20eea312ce07160194544fe4705810f470 256
+    wal_test.go:155: external sqlite left-checkpoint ad58f558775acc3d1fd04cd04c66263aa5a9d6c45af127fb9066776bec9633f8 256
+    wal_test.go:155: external sqlite right b4c3b67dfcb06dae60f7606584c9e74cf0725db55ce98e6528c84cce411c805a 256
+    wal_test.go:155: external sqlite right-checkpoint bdc8c41877936c5a70062bfe6a3dc7078f9043a395faf9caa881a94fb592daa2 256
+    wal_test.go:155: external sqlite base df9e4d6a19d98a07b61e7e8d3fb0922231b1de51c04f66891d52658af111a18c 256
+    wal_test.go:155: external sqlite left 3fb621c390add8b5fab65afdb57b8e20eea312ce07160194544fe4705810f470 256
+    wal_test.go:155: external sqlite left-checkpoint ad58f558775acc3d1fd04cd04c66263aa5a9d6c45af127fb9066776bec9633f8 256
+    wal_test.go:155: external sqlite right b4c3b67dfcb06dae60f7606584c9e74cf0725db55ce98e6528c84cce411c805a 256
+    wal_test.go:155: external sqlite right-checkpoint bdc8c41877936c5a70062bfe6a3dc7078f9043a395faf9caa881a94fb592daa2 256
+=== RUN   TestBacklogNativeSQLiteWALForkCapture3747/65536
+    wal_test.go:109: actual stage=base block=65536 file=db.sqlite logical=1454080 changed=1454080
+    wal_test.go:109: actual stage=base block=65536 file=db.sqlite-wal logical=140112 changed=140112
+    wal_test.go:109: actual stage=left block=65536 file=db.sqlite logical=1454080 changed=0
+    wal_test.go:109: actual stage=left block=65536 file=db.sqlite-wal logical=280192 changed=149120
+    wal_test.go:109: actual stage=left-checkpoint block=65536 file=db.sqlite logical=1462272 changed=1069056
+    wal_test.go:109: actual stage=left-checkpoint block=65536 file=db.sqlite-wal logical=41232 changed=41232
+    wal_test.go:109: actual stage=right block=65536 file=db.sqlite logical=1454080 changed=0
+    wal_test.go:109: actual stage=right block=65536 file=db.sqlite-wal logical=292552 changed=161480
+    wal_test.go:109: actual stage=right-checkpoint block=65536 file=db.sqlite logical=1462272 changed=1200128
+    wal_test.go:109: actual stage=right-checkpoint block=65536 file=db.sqlite-wal logical=49472 changed=49472
+    wal_test.go:155: external sqlite base df9e4d6a19d98a07b61e7e8d3fb0922231b1de51c04f66891d52658af111a18c 256
+    wal_test.go:155: external sqlite left 3fb621c390add8b5fab65afdb57b8e20eea312ce07160194544fe4705810f470 256
+    wal_test.go:155: external sqlite left-checkpoint ad58f558775acc3d1fd04cd04c66263aa5a9d6c45af127fb9066776bec9633f8 256
+    wal_test.go:155: external sqlite right b4c3b67dfcb06dae60f7606584c9e74cf0725db55ce98e6528c84cce411c805a 256
+    wal_test.go:155: external sqlite right-checkpoint bdc8c41877936c5a70062bfe6a3dc7078f9043a395faf9caa881a94fb592daa2 256
+    wal_test.go:155: external sqlite base df9e4d6a19d98a07b61e7e8d3fb0922231b1de51c04f66891d52658af111a18c 256
+    wal_test.go:155: external sqlite left 3fb621c390add8b5fab65afdb57b8e20eea312ce07160194544fe4705810f470 256
+    wal_test.go:155: external sqlite left-checkpoint ad58f558775acc3d1fd04cd04c66263aa5a9d6c45af127fb9066776bec9633f8 256
+    wal_test.go:155: external sqlite right b4c3b67dfcb06dae60f7606584c9e74cf0725db55ce98e6528c84cce411c805a 256
+    wal_test.go:155: external sqlite right-checkpoint bdc8c41877936c5a70062bfe6a3dc7078f9043a395faf9caa881a94fb592daa2 256
+--- PASS: TestBacklogNativeSQLiteWALForkCapture3747 (3.78s)
+    --- PASS: TestBacklogNativeSQLiteWALForkCapture3747/4096 (1.30s)
+    --- PASS: TestBacklogNativeSQLiteWALForkCapture3747/65536 (2.46s)
+PASS

@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeSequentialManifest3759
+    mumbling_test.go:792: actual native multi-group tracking.deleted_positions bytes=40 count=28
+    mumbling_test.go:792: actual native multi-group tracking.replaced_positions bytes=143 count=245
+    mumbling_test.go:792: actual native multi-group manifest_info.dv bytes=167 count=285
+    mumbling_test.go:830: actual native lineage old=8 new=245 cumulative=285 latest=273
+    mumbling_test.go:792: actual native multi-group tracking.replaced_positions bytes=143 count=245
+    mumbling_test.go:792: actual native multi-group manifest_info.dv bytes=167 count=285
+    mumbling_test.go:792: actual native multi-group tracking.deleted_positions bytes=40 count=28
+    mumbling_test.go:830: actual native lineage old=8 new=245 cumulative=285 latest=273
+--- PASS: TestBacklogNativeSequentialManifest3759 (0.13s)
+PASS

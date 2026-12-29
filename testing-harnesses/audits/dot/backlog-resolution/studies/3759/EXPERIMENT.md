@@ -1,2 +1,4 @@
 # Actual native multi-row-group cumulative vs last-change bitmap and lineage
 Test-only exact DF235. Actual independently authored sequential root from 3758 and three prior metadata files verified exact physical bytes; import into native FileTree, remove test duplicate input. Native Parquet selected scalar pages across 254 rows and two row groups, exact three inline bitmap positions and null alignment, prior8/new245 modified snapshot/sequence values, file sequence1, distinct direct content locations. Full native deep Verify and exact selected proofs after close/reopen. This only qualifies native low-level page and bitmap semantics for actual draft-shaped metadata, not general Iceberg v4 support or authority. No source slot.
+
+Actual native separate process all0, real multi-group lineage masks, cumulative285 vs latest273, old8/new245 modifiers and exact selected native field bytes. No new source or whole format claim.

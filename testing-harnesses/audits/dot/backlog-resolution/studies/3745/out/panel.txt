@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativePufferIndexSnapshots3745
+    puffer_test.go:82: stage=before gen=1 created=153 removed=0 updated=0
+    puffer_test.go:82: stage=after-mixed-withdrawal gen=2 created=8 removed=16 updated=137
+    puffer_test.go:82: stage=after-protected-withdrawal gen=3 created=0 removed=8 updated=137
+    puffer_test.go:204: stage=before gen=1 queries=514 exact hits=276 comparisons=111456 full=true
+    puffer_test.go:204: stage=after-mixed-withdrawal gen=2 queries=514 exact hits=275 comparisons=112465 full=true
+    puffer_test.go:204: stage=after-protected-withdrawal gen=3 queries=514 exact hits=274 comparisons=97634 full=true
+    puffer_test.go:204: stage=before gen=1 queries=514 exact hits=276 comparisons=111456 full=false
+    puffer_test.go:204: stage=after-mixed-withdrawal gen=2 queries=514 exact hits=275 comparisons=112465 full=false
+    puffer_test.go:204: stage=after-protected-withdrawal gen=3 queries=514 exact hits=274 comparisons=97634 full=false
+--- PASS: TestBacklogNativePufferIndexSnapshots3745 (2.87s)
+PASS
