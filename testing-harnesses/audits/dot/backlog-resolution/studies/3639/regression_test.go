@@ -56,6 +56,13 @@ func TestBacklogNativeParquetColdAdmission3639(t *testing.T) {
 			full, e := repSCparquetParse(call, false, 0, 0)
 			must(e)
 			cost := full.retained(len(call.Rep.Recipe))
+			st := time.Now()
+			floor, ok := parquetRetainedFloor3639(call.Rep.Recipe, len(call.Rep.Members))
+			floorWall := time.Since(st)
+			if !ok || floor > cost {
+				t.Fatal("exact cold admission floor cannot exceed full retained", floor, cost)
+			}
+			t.Logf("actual preparse floor=%d actual retained=%d floor parse=%s", floor, cost, floorWall)
 			t.Logf("actual native recipe=%d members=%d cols=%d segments=%d full retained=%d default admission limit=%d", len(call.Rep.Recipe), len(call.Rep.Members), len(full.Cols), len(full.Segs), cost, repReadCacheBytes/4)
 			for _, cap := range []int64{4 << 20, 24 << 20, repReadCacheBytes} {
 				cache := newRepReadCache(cap)
@@ -64,7 +71,10 @@ func TestBacklogNativeParquetColdAdmission3639(t *testing.T) {
 				if admitted != (cost <= cap/4) {
 					t.Fatal("actual native cache admission accounting")
 				}
-				t.Logf("actual byte budget=%d derived admitted=%v", cap, admitted)
+				if floor > cap/4 && admitted {
+					t.Fatal("false non-admission floor")
+				}
+				t.Logf("actual byte budget=%d derived admitted=%v floor proves refusal=%v", cap, admitted, floor > cap/4)
 			}
 			type metrics struct {
 				wall       time.Duration
