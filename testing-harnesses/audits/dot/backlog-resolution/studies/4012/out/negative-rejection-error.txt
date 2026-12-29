@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4012/experiment.py", line 48, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4012/experiment.py", line 43, in main
+    try:m.m.inspect(low,t)
+        ^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3996/experiment.py", line 62, in inspect
+    assert reader.read().equals(t)
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/orc.py", line 187, in read
+    return self.reader.read(columns=columns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_orc.pyx", line 374, in pyarrow._orc.ORCReader.read
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+pyarrow.lib.ArrowException: Unknown error: Buffer error in ZlibDecompressionStream::NextDecompress

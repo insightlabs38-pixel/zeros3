@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4012/experiment.py", line 48, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+                            ^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4012/experiment.py", line 12, in main
+    p=root/f'{codec}-{i}.orc';orc.write_table(table,p,stripe_size=target,compression=codec,compression_block_size=block,row_index_stride=4096,batch_size=1024)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/orc.py", line 369, in write_table
+    writer.write(table)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/orc.py", line 289, in write
+    self.writer.write(table)
+  File "pyarrow/_orc.pyx", line 439, in pyarrow._orc.ORCWriter.write
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+pyarrow.lib.ArrowException: Unknown error: Compression block size must be a multiple of memory block size.
