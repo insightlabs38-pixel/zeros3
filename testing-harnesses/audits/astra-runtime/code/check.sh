@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ vintage) sel='^(TestAstraVintage|TestAstraLiteralRestart|TestDF125OverlappedReads|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=6;;
+ vintage-retired) sel='^(TestAstraVintage|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ vintage-race) sel='^(TestAstraVintage|TestDF50ConcurrentPurge|TestDF125OverlappedReads)$'; n=3;;
  wire) sel='^(TestAstraWire|TestAstraLiteralRestart|TestDF125OverlappedReads|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestAstraServedOutput)$'; n=6;;
  wire-retired) sel='^(TestAstraWire|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  wire-race) sel='^(TestAstraWire|TestAstraLiteralRestart|TestDF50ConcurrentPurge|TestDF125OverlappedReads)$'; n=4;;
