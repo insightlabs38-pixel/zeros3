@@ -1,0 +1,187 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -215495,6 +215495,8 @@
+   batch TREE                              operations from stdin, JSON lines, all or none
+   revert -gen N TREE                      make the tree what it was in generation N, as a new generation
+   fork TREE | delete TREE | retain -keep N TREE
++  parquet-alp-select -gen N -root SHA -request FILE|- -max-request-bytes N -max-output-bytes N TREE PATH
++                                          offline pinned ALP vector pages; request JSON limits/pages, values little-endian base64
+   diff [-common] [-limit N] TREE[@GEN] TREE[@GEN]
+                                           what differs, by path with renames; -common: what the second one did since
+                                           the newest generation that both include
+@@ -215547,6 +215549,156 @@
+ 	track             string
+ }
+ 
++type treeALPCLIRequest struct {
++	Limits ParquetALPVectorLimits    `json:"limits"`
++	Pages  []ParquetALPPageSelection `json:"pages"`
++}
++type treeALPCLIVector struct {
++	Vector              int     `json:"vector"`
++	Width               int     `json:"width"`
++	RowIndices          []int64 `json:"row_indices"`
++	Values              []byte  `json:"values_le_base64"`
++	VectorOffset        int64   `json:"vector_offset"`
++	VectorBytes         int64   `json:"vector_bytes"`
++	PageValues          int     `json:"page_values"`
++	PageNonNull         int     `json:"page_non_null"`
++	PageCRCVerified     bool    `json:"page_crc_verified"`
++	Compressed          bool    `json:"compressed"`
++	PhysicalPageOffset  int64   `json:"physical_page_offset"`
++	PhysicalPageBytes   int64   `json:"physical_page_bytes"`
++	DecodedPageBytes    int64   `json:"decoded_page_bytes"`
++	DecodedVectorOffset int64   `json:"decoded_vector_offset"`
++}
++type treeALPCLIPage struct {
++	Group    int                `json:"group"`
++	Column   int                `json:"column"`
++	Page     int                `json:"page"`
++	WireRead int64              `json:"wire_read"`
++	Vectors  []treeALPCLIVector `json:"vectors"`
++}
++type treeALPCLIReceipt struct {
++	Tree       string           `json:"tree"`
++	Generation uint64           `json:"generation"`
++	Root       string           `json:"root"`
++	Path       string           `json:"path"`
++	PathRaw    []byte           `json:"path_base64,omitempty"`
++	FooterSHA  string           `json:"footer_sha256"`
++	WireRead   int64            `json:"wire_read"`
++	Pages      []treeALPCLIPage `json:"pages"`
++}
++
++// runTreeALPSelectionCLI is an explicit offline view over one pinned local
++// file. JSON values preserve original floating bits rather than converting
++// through JSON numbers. Request/output byte budgets are not process RSS caps.
++func runTreeALPSelectionCLI(args []string) error {
++	f := flag.NewFlagSet("tree parquet-alp-select", flag.ContinueOnError)
++	f.Usage = func() { fmt.Fprintln(f.Output(), treeUsage) }
++	dir := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("gen", 0, "explicit generation")
++	root := f.String("root", "", "expected exact root commitment")
++	reqPath := f.String("request", "", "JSON file or - for stdin; limits and pages")
++	var maxInput, maxOutput volSizeFlag
++	f.Var(&maxInput, "max-request-bytes", "explicit JSON request byte cap")
++	f.Var(&maxOutput, "max-output-bytes", "explicit complete JSON response byte cap")
++	if e := f.Parse(args); e != nil {
++		return e
++	}
++	commitment, e := hex.DecodeString(*root)
++	if e != nil || len(commitment) != 32 || *gen == 0 || f.NArg() != 2 || !validSnapshotUUID(f.Arg(0)) || *reqPath == "" || int64(maxInput) <= 0 || int64(maxInput) == math.MaxInt64 || int64(maxOutput) <= 0 {
++		return fmt.Errorf("tree ALP selection requires explicit generation, root, request, both byte budgets, tree and path")
++	}
++	var input io.Reader = os.Stdin
++	if *reqPath != "-" {
++		h, e := os.Open(*reqPath)
++		if e != nil {
++			return e
++		}
++		defer h.Close()
++		input = h
++	}
++	raw, e := io.ReadAll(io.LimitReader(input, int64(maxInput)+1))
++	if e != nil {
++		return e
++	}
++	if int64(len(raw)) > int64(maxInput) {
++		return fmt.Errorf("tree ALP request byte budget")
++	}
++	var q treeALPCLIRequest
++	dec := json.NewDecoder(bytes.NewReader(raw))
++	dec.DisallowUnknownFields()
++	if e = dec.Decode(&q); e != nil {
++		return e
++	}
++	var extra json.RawMessage
++	if e = dec.Decode(&extra); e != io.EOF {
++		return fmt.Errorf("tree ALP request has trailing JSON")
++	}
++	if _, e = os.Stat(filepath.Join(*dir, "FORMAT.json")); e != nil {
++		return e
++	}
++	lock, e := acquireStoreLock(*dir, false)
++	if e != nil {
++		return e
++	}
++	defer lock.release()
++	s, e := OpenStoreShared(*dir)
++	if e != nil {
++		return e
++	}
++	defer s.Close()
++	r, e := s.FileTreeRootAt(f.Arg(0), *gen)
++	if e != nil {
++		return e
++	}
++	if r.Commitment() != [32]byte(commitment) {
++		return fmt.Errorf("tree ALP root commitment mismatch")
++	}
++	got, e := s.FileTreeReadParquetALPSelection(context.Background(), r.Tree, r.Gen, f.Arg(1), q.Pages, q.Limits)
++	if e != nil {
++		return e
++	}
++	if len(got.Pages) != len(q.Pages) {
++		return fmt.Errorf("tree ALP partial selection")
++	}
++	receipt := treeALPCLIReceipt{Tree: r.Tree, Generation: r.Gen, Root: hex.EncodeToString(commitment), Path: f.Arg(1), WireRead: got.WireRead, Pages: make([]treeALPCLIPage, 0, len(got.Pages))}
++	if !utf8.ValidString(receipt.Path) {
++		receipt.PathRaw = []byte(receipt.Path)
++	}
++	for i, page := range got.Pages {
++		want := q.Pages[i]
++		v := treeALPCLIPage{Group: want.Group, Column: want.Column, Page: want.Page, WireRead: page.WireRead, Vectors: make([]treeALPCLIVector, 0, len(page.Vectors))}
++		if len(page.Vectors) != len(want.Vectors) {
++			return fmt.Errorf("tree ALP incomplete page")
++		}
++		for j, x := range page.Vectors {
++			if x.Root != r.Commitment() || x.Group != want.Group || x.Column != want.Column || x.Page != want.Page || x.Vector != want.Vectors[j] {
++				return fmt.Errorf("tree ALP selection identity")
++			}
++			footer := hex.EncodeToString(x.FooterSHA[:])
++			if receipt.FooterSHA == "" {
++				receipt.FooterSHA = footer
++			} else if receipt.FooterSHA != footer {
++				return fmt.Errorf("tree ALP footer mismatch")
++			}
++			v.Vectors = append(v.Vectors, treeALPCLIVector{Vector: x.Vector, Width: x.Width, RowIndices: x.RowIndices, Values: x.Values, VectorOffset: x.VectorOffset, VectorBytes: x.VectorBytes, PageValues: x.PageValues, PageNonNull: x.PageNonNull, PageCRCVerified: x.PageCRCVerified, Compressed: x.Compressed, PhysicalPageOffset: x.PhysicalPageOffset, PhysicalPageBytes: x.PhysicalPageBytes, DecodedPageBytes: x.DecodedPageBytes, DecodedVectorOffset: x.DecodedVectorOffset})
++		}
++		receipt.Pages = append(receipt.Pages, v)
++	}
++	out, e := json.Marshal(receipt)
++	if e != nil {
++		return e
++	}
++	if int64(len(out)) >= int64(maxOutput) {
++		return fmt.Errorf("tree ALP output byte budget")
++	}
++	out = append(out, '\n')
++	n, e := os.Stdout.Write(out)
++	if e == nil && n != len(out) {
++		e = io.ErrShortWrite
++	}
++	return e
++}
++
+ func runTree(args []string) {
+ 	usage := func() {
+ 		fmt.Fprintln(os.Stderr, treeUsage)
+@@ -215556,6 +215708,10 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
++	if cmd == "parquet-alp-select" {
++		treeFail(runTreeALPSelectionCLI(args[1:]))
++		return
++	}
+ 	c, ok := treeCommands[cmd]
+ 	if !ok {
+ 		fmt.Fprintf(os.Stderr, "zeros3: tree: unknown command %q\n", cmd)
+@@ -215664,6 +215820,7 @@
+ }
+ 
+ // tracks opens the command's track file, if it has one.
++
+ func (a *treeArgs) tracks(dir, tree, path string) (*treeTrack, error) {
+ 	if a.track == "" {
+ 		return nil, nil
