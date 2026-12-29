@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeArrowProofTransport3890
+    semantic_test.go:159: actual file=cols128-rg16-mixed.parquet envelopes=11 selected=1269550 completeNativeProofWire=2509832 sourceRetired=true
+    semantic_test.go:159: actual file=cols128-rg16-dict.parquet envelopes=11 selected=1373468 completeNativeProofWire=3100466 sourceRetired=true
+    semantic_test.go:159: actual file=cols256-rg16-mixed.parquet envelopes=11 selected=2542096 completeNativeProofWire=4306919 sourceRetired=true
+    semantic_test.go:159: actual file=cols256-rg16-dict.parquet envelopes=11 selected=2752814 completeNativeProofWire=4018619 sourceRetired=true
+    semantic_test.go:159: actual file=cols256-rg8-mixed.parquet envelopes=11 selected=5060464 completeNativeProofWire=6028080 sourceRetired=true
+    semantic_test.go:163: actual five sources selected=12998392 completeNativeProofWire=19963916
+    semantic_test.go:164: actual generic zlib proof level1/3 compressed totals=[6608530 6324466] footer=[4023102 3879980] selected=[2585428 2444486] encode=[172.169396ms 220.079855ms] decode=[144.680602ms 153.563815ms]; byte framing not part of native format
+--- PASS: TestBacklogNativeArrowProofTransport3890 (2.70s)
+PASS

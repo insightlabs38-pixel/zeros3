@@ -1,0 +1,24 @@
+=== RUN   TestBacklogNativeBudgetPartition3883
+    batching_test.go:122: actual ordinary proof groups=50 fixed=257 single total=6953910 largest=277571 max group output=1419 total output=35736
+    batching_test.go:189: source capWire=277571 capOutput=2838 envelopes=21 total=4109651 peak=277571 exact actual verified
+    batching_test.go:189: source capWire=277571 capOutput=35736 envelopes=20 total=3896498 peak=277571 exact actual verified
+    batching_test.go:189: source capWire=408643 capOutput=2838 envelopes=17 total=4463713 peak=377485 exact actual verified
+    batching_test.go:189: source capWire=408643 capOutput=35736 envelopes=11 total=3393201 peak=406880 exact actual verified
+    batching_test.go:189: source capWire=555142 capOutput=2838 envelopes=15 total=4290574 peak=421740 exact actual verified
+    batching_test.go:189: source capWire=555142 capOutput=35736 envelopes=7 total=3333421 peak=547671 exact actual verified
+    batching_test.go:189: source capWire=1110284 capOutput=2838 envelopes=15 total=4290574 peak=421740 exact actual verified
+    batching_test.go:189: source capWire=1110284 capOutput=35736 envelopes=4 total=3288586 peak=1103051 exact actual verified
+    batching_test.go:189: source capWire=33554432 capOutput=2838 envelopes=15 total=4290574 peak=421740 exact actual verified
+    batching_test.go:189: source capWire=33554432 capOutput=35736 envelopes=1 total=3243751 peak=3243751 exact actual verified
+    batching_test.go:189: round-robin capWire=277571 capOutput=2838 envelopes=31 total=6669955 peak=277571 exact actual verified
+    batching_test.go:189: round-robin capWire=277571 capOutput=35736 envelopes=31 total=6669955 peak=277571 exact actual verified
+    batching_test.go:189: round-robin capWire=408643 capOutput=2838 envelopes=21 total=6520505 peak=407831 exact actual verified
+    batching_test.go:189: round-robin capWire=408643 capOutput=35736 envelopes=19 total=6490615 peak=407831 exact actual verified
+    batching_test.go:189: round-robin capWire=555142 capOutput=2838 envelopes=17 total=6460725 peak=550998 exact actual verified
+    batching_test.go:189: round-robin capWire=555142 capOutput=35736 envelopes=14 total=6415890 peak=550998 exact actual verified
+    batching_test.go:189: round-robin capWire=1110284 capOutput=2838 envelopes=16 total=6445780 peak=648540 exact actual verified
+    batching_test.go:189: round-robin capWire=1110284 capOutput=35736 envelopes=6 total=6163170 peak=1108919 exact actual verified
+    batching_test.go:189: round-robin capWire=33554432 capOutput=2838 envelopes=16 total=6445780 peak=648540 exact actual verified
+    batching_test.go:189: round-robin capWire=33554432 capOutput=35736 envelopes=1 total=3243751 peak=3243751 exact actual verified
+--- PASS: TestBacklogNativeBudgetPartition3883 (3.28s)
+PASS
