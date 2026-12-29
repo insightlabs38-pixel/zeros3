@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3915/experiment.py", line 91, in <module>
+    if __name__=='__main__':print(json.dumps(run(pathlib.Path(sys.argv[1])),sort_keys=True,separators=(',',':')))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3915/experiment.py", line 75, in run
+    b,ci=indexes(rd,m,g,1,True);actual=stock.read_row_group(g,columns=['metric']).column(0).to_pylist()
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3915/experiment.py", line 23, in indexes
+    assert len(ci.null_pages)==len(ci.min_values)==len(ci.max_values)==len(ci.null_counts)==len(ix)
+                               ^^^^^^^^^^^^^^^^^^
+TypeError: object of type 'NoneType' has no len()
