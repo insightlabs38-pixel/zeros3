@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159264,7 +159264,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9856385b04c9a7f96e83cb3611d2ec0fd447c4cce87c1c4607cd8bf1e8ece7ac"
++const rgProducerSource = "5243fc9322dfa03f1a408f3bb550a55c342b5c24e2531a1ac7811fd9a0b160d0"
+ 
+ // END rgProducerSource
+ 
+@@ -343032,7 +343032,7 @@
+ 			return bad()
+ 		}
+ 		bh := b[pos : pos+hs]
+-		if crc32.ChecksumIEEE(bh[:len(bh)-4]) != binary.LittleEndian.Uint32(bh[len(bh)-4:]) || bh[1]&0x3c != 0 || bh[1]&3 > 1 {
++		if crc32.ChecksumIEEE(bh[:len(bh)-4]) != binary.LittleEndian.Uint32(bh[len(bh)-4:]) || bh[1]&0x3c != 0 {
+ 			return bad()
+ 		}
+ 		coded := int(unpadded) - hs - check
+@@ -343051,10 +343051,13 @@
+ 				return bad()
+ 			}
+ 		}
+-		distance := 0
+-		bcj := uint64(0)
+-		var bcjStart uint32
+-		if flags&3 == 1 {
++		type leadingFilter struct {
++			id    uint64
++			param uint32
++		}
++		var leading [3]leadingFilter
++		numLeading := int(flags & 3)
++		for i := 0; i < numLeading; i++ {
+ 			filter, e := n5XZVLI(limit, &bo)
+ 			if e != nil {
+ 				return bad()
+@@ -343063,26 +343066,27 @@
+ 			if e != nil || plen > uint64(len(limit)-bo) {
+ 				return bad()
+ 			}
++			var param uint32
+ 			switch filter {
+ 			case 3:
+ 				if plen != 1 {
+ 					return bad()
+ 				}
+-				distance = int(limit[bo]) + 1
++				param = uint32(limit[bo]) + 1
+ 			case 4, 5, 7:
+ 				if plen != 0 && plen != 4 {
+ 					return bad()
+ 				}
+-				bcj = filter
+ 				if plen == 4 {
+-					bcjStart = binary.LittleEndian.Uint32(limit[bo:])
++					param = binary.LittleEndian.Uint32(limit[bo:])
+ 				}
+-				if (filter == 5 || filter == 7) && bcjStart&3 != 0 {
++				if (filter == 5 || filter == 7) && param&3 != 0 {
+ 					return bad()
+ 				}
+ 			default:
+ 				return nil, 0, fmt.Errorf("XZ filter outside delta/x86/ARM/PPC/LZMA2")
+ 			}
++			leading[i] = leadingFilter{filter, param}
+ 			bo += int(plen)
+ 		}
+ 
+@@ -343118,7 +343122,7 @@
+ 		// Existing native LZMA2 section decoder consumes the stream and block
+ 		// headers but not the terminating LZMA2 zero/control or XZ checks.
+ 		input := append([]byte(nil), b[:12]...)
+-		if distance == 0 && bcj == 0 {
++		if numLeading == 0 {
+ 			input = append(input, b[pos:pos+hs]...)
+ 		} else {
+ 			synthetic := []byte{2, 0, 0x21, 1, dict, 0, 0, 0}
+@@ -343131,17 +343135,20 @@
+ 		if e != nil || uint64(len(raw)) != plain {
+ 			return nil, 0, fmt.Errorf("native XZ block LZMA2: %v", e)
+ 		}
+-		if distance > 0 {
+-			for i := distance; i < len(raw); i++ {
+-				raw[i] += raw[i-distance]
++		for i := numLeading - 1; i >= 0; i-- {
++			stage := leading[i]
++			switch stage.id {
++			case 3:
++				d := int(stage.param)
++				for j := d; j < len(raw); j++ {
++					raw[j] += raw[j-d]
++				}
++			case 4:
++				bcjInverse(raw, stage.param)
++			case 5, 7:
++				legacyBCJInverse3701(byte(stage.id), raw, stage.param)
+ 			}
+ 		}
+-		switch bcj {
+-		case 4:
+-			bcjInverse(raw, bcjStart)
+-		case 5, 7:
+-			legacyBCJInverse3701(byte(bcj), raw, bcjStart)
+-		}
+ 
+ 		ck := b[checkAt : pos+padded]
+ 		switch check {
+@@ -343277,25 +343284,26 @@
+ // ARM and big-endian PowerPC inverse adaptation of XZ Utils v5.8.1
+ // arm.c and powerpc.c, Igor Pavlov and Lasse Collin.
+ // Only complete words are processed; caller retains the short suffix.
+-func legacyBCJInverse3701(id byte,p []byte,start uint32)int{
+- n:=len(p)&^3
+- for i:=0;i<n;i+=4{
+-  pc:=start+uint32(i)
+-  switch id{
+-  case 7:
+-   v:=binary.LittleEndian.Uint32(p[i:])
+-   if v>>24==0xeb{
+-    v=0xeb000000|((v-((pc+8)>>2))&0xffffff)
+-    binary.LittleEndian.PutUint32(p[i:],v)
+-   }
+-  case 5:
+-   v:=binary.BigEndian.Uint32(p[i:])
+-   if v&0xfc000003==0x48000001{
+-    v=0x48000001|(((v&0x03fffffc)-pc)&0x03fffffc)
+-    binary.BigEndian.PutUint32(p[i:],v)
+-   }
+-  default:return 0
+-  }
+- }
+- return n
++func legacyBCJInverse3701(id byte, p []byte, start uint32) int {
++	n := len(p) &^ 3
++	for i := 0; i < n; i += 4 {
++		pc := start + uint32(i)
++		switch id {
++		case 7:
++			v := binary.LittleEndian.Uint32(p[i:])
++			if v>>24 == 0xeb {
++				v = 0xeb000000 | ((v - ((pc + 8) >> 2)) & 0xffffff)
++				binary.LittleEndian.PutUint32(p[i:], v)
++			}
++		case 5:
++			v := binary.BigEndian.Uint32(p[i:])
++			if v&0xfc000003 == 0x48000001 {
++				v = 0x48000001 | (((v & 0x03fffffc) - pc) & 0x03fffffc)
++				binary.BigEndian.PutUint32(p[i:], v)
++			}
++		default:
++			return 0
++		}
++	}
++	return n
+ }
