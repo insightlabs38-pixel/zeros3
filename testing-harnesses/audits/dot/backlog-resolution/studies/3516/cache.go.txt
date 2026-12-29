@@ -1,0 +1,11 @@
+// squashFragment caches only immutable native-generation fragment blocks.
+// Raw caller-owned ReaderAt views retain the original uncached behavior.
+// Returned buffers are internal and never exposed directly to callers.
+func(v *SquashFSView)squashFragment(id uint32)([]byte,error){
+ if v.owner!=nil{v.fragmentMu.Lock();b:=v.fragmentCache[id];v.fragmentMu.Unlock();if b!=nil{return b,nil}}
+ b,e:=v.table(v.fragmentTable,uint64(id),16);if e!=nil{return nil,e};pos:=squashU64(b);if pos>math.MaxInt64{return nil,squashBad("fragment offset")};b,e=v.dataBlock(int64(pos),squashU32(b[8:]));if e!=nil{return nil,e}
+ if v.owner==nil||int64(len(b))>1<<20{return b,nil};v.fragmentMu.Lock();defer v.fragmentMu.Unlock()
+ if old:=v.fragmentCache[id];old!=nil{return old,nil};if v.fragmentCache==nil{v.fragmentCache=map[uint32][]byte{}}
+ for v.fragmentBytes+int64(len(b))>1<<20&&len(v.fragmentOrder)>0{k:=v.fragmentOrder[0];v.fragmentBytes-=int64(len(v.fragmentCache[k]));delete(v.fragmentCache,k);v.fragmentOrder=v.fragmentOrder[1:]}
+ v.fragmentCache[id]=b;v.fragmentOrder=append(v.fragmentOrder,id);v.fragmentBytes+=int64(len(b));return b,nil
+}

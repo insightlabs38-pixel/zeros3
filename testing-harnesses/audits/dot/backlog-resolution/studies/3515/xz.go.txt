@@ -1,0 +1,18 @@
+// squashXZ handles the actual SquashFS XZ profile of a single XZ block,
+// one reset LZMA2 chunk with native LZRC properties, and CRC32. Other
+// filter chains, check algorithms and restart layouts remain unsupported.
+func squashXZ(p []byte,maxSize int)(out []byte,err error){
+ if len(p)<32||!bytes.Equal(p[:6],[]byte{0xfd,0x37,0x7a,0x58,0x5a,0})||p[6]!=0||p[7]!=1||crc32.ChecksumIEEE(p[6:8])!=binary.LittleEndian.Uint32(p[8:12]){return nil,squashBad("XZ stream header")}
+ foot:=p[len(p)-12:];if string(foot[10:])!="YZ"||!bytes.Equal(foot[8:10],p[6:8])||crc32.ChecksumIEEE(foot[4:10])!=binary.LittleEndian.Uint32(foot){return nil,squashBad("XZ stream footer")}
+ il:=uint64(binary.LittleEndian.Uint32(foot[4:]))*4+4;if il<8||il>uint64(len(p)-24){return nil,squashBad("XZ index size")};indexAt:=len(p)-12-int(il);idx:=p[indexAt:len(p)-12];if idx[0]!=0||crc32.ChecksumIEEE(idx[:len(idx)-4])!=binary.LittleEndian.Uint32(idx[len(idx)-4:]){return nil,squashBad("XZ index integrity")}
+ vli:=func(b []byte,at *int)(uint64,error){var n uint64;for i:=0;i<9;i++{if *at>=len(b){return 0,squashBad("short XZ VLI")};z:=b[*at];*at++;n|=uint64(z&127)<<uint(7*i);if z&128==0{if i>0&&z==0{return 0,squashBad("noncanonical XZ VLI")};return n,nil}};return 0,squashBad("oversized XZ VLI")}
+ at:=1;count,e:=vli(idx[:len(idx)-4],&at);if e!=nil||count!=1{return nil,squashBad("unsupported XZ block count")};unpadded,e:=vli(idx[:len(idx)-4],&at);if e!=nil{return nil,e};decoded,e:=vli(idx[:len(idx)-4],&at);if e!=nil||decoded==0||decoded>uint64(maxSize){return nil,squashBad("XZ decoded extent")};for _,z:=range idx[at:len(idx)-4]{if z!=0{return nil,squashBad("XZ index padding")}}
+ hs:=(int(p[12])+1)*4;if hs<8||hs>indexAt-12{return nil,squashBad("XZ block header extent")};head:=p[12:12+hs];if crc32.ChecksumIEEE(head[:hs-4])!=binary.LittleEndian.Uint32(head[hs-4:])||head[1]&^byte(0xc0)!=0{return nil,squashBad("XZ block header flags or CRC")}
+ if unpadded<uint64(hs+4)||unpadded>uint64(indexAt-12){return nil,squashBad("XZ unpadded block extent")};compressed:=unpadded-uint64(hs)-4;at=2
+ if head[1]&64!=0{n,e:=vli(head[:hs-4],&at);if e!=nil||n!=compressed{return nil,squashBad("XZ declared compressed size")}}
+ if head[1]&128!=0{n,e:=vli(head[:hs-4],&at);if e!=nil||n!=decoded{return nil,squashBad("XZ declared decoded size")}}
+ filter,e:=vli(head[:hs-4],&at);if e!=nil||filter!=0x21{return nil,squashBad("unsupported XZ filter")};n,e:=vli(head[:hs-4],&at);if e!=nil||n!=1||at>=hs-4{return nil,squashBad("XZ filter properties")};prop:=head[at];at++;if prop>40{return nil,squashBad("XZ dictionary property")};dict:=uint64(math.MaxUint32);if prop<40{dict=uint64(2|prop&1)<<uint(prop/2+11)};if decoded>dict{return nil,squashBad("XZ profile needs sliding dictionary")};for _,z:=range head[at:hs-4]{if z!=0{return nil,squashBad("XZ block header padding")}}
+ start:=12+hs;end:=start+int(compressed);checkAt:=(end+3)&^3;if checkAt+4!=indexAt||end>checkAt||compressed<8{return nil,squashBad("XZ block layout")};for _,z:=range p[end:checkAt]{if z!=0{return nil,squashBad("XZ block padding")}}
+ b:=p[start:end];ctl:=b[0];if ctl<224||b[5]!=0x5d{return nil,squashBad("unsupported LZMA2 reset profile")};raw:=(uint64(ctl&31)<<16|uint64(binary.BigEndian.Uint16(b[1:3])))+1;cl:=int(binary.BigEndian.Uint16(b[3:5]))+1;if raw!=decoded||cl<5||len(b)!=cl+7||b[6]!=0||b[len(b)-1]!=0{return nil,squashBad("LZMA2 chunk extent")}
+ out=make([]byte,int(decoded));var m lzrcModel;m.reset();if e=lzrcDecode(out,0,b[7:6+cl],&m);e!=nil{return nil,e};if crc32.ChecksumIEEE(out)!=binary.LittleEndian.Uint32(p[checkAt:]){return nil,squashBad("XZ data checksum")};return out,nil
+}
