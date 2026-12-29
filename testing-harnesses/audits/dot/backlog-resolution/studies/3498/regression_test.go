@@ -1,0 +1,20 @@
+package main
+import("crypto/sha256";"encoding/hex";"encoding/json";"fmt";"io";"os";"path/filepath";"strings";"testing")
+func TestBacklogNativeVerifiedEROFS3498(t *testing.T){
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ type ns struct{Path,Kind,SHA,Target string;Size int64;Mode uint16;Xattrs map[string]string};var corpus struct{Namespace []ns};b,e:=os.ReadFile("/tmp/zs-resume/studies/3448/out/result.json");must(e);must(json.Unmarshal(b,&corpus))
+ type row struct{Name,Data,Salt string;RootHash string `json:"root_hash"`;HashFile string `json:"hash_file"`;DataBlock int64 `json:"data_block"`;HashBlock int64 `json:"hash_block"`;DataSize int64 `json:"data_size"`};var refs struct{Rows []row};b,e=os.ReadFile("/tmp/zs-resume/studies/3476/out/result.json");must(e);must(json.Unmarshal(b,&refs))
+ base:="/workspace/scratch/59970b1bf780";s,e:=OpenStore(t.TempDir());must(e);defer s.Close()
+ bind:=func(name string,salted bool)VerityEROFSBinding{for _,x:=range refs.Rows{if x.Name!=name||(x.Salt!="-")!=salted{continue};d,e:=s.VolumeImportFile(filepath.Join(base,x.Data),VolumeGeometry{volDefaultBlock,volDefaultFanout});must(e);h,e:=s.VolumeImportFile(filepath.Join(base,"zs-verity3476",x.HashFile),VolumeGeometry{volDefaultBlock,volDefaultFanout});must(e);var salt []byte;if salted{salt,e=hex.DecodeString(x.Salt);must(e)};return VerityEROFSBinding{Data:d.Volume,DataGeneration:d.Gen,Hash:h.Volume,HashGeneration:h.Gen,Options:VerityOptions{DataBlock:x.DataBlock,HashBlock:x.HashBlock,ExpectedRoot:x.RootHash,Length:x.DataSize,Salt:salt}}};t.Fatal("missing actual root",name);return VerityEROFSBinding{}}
+ verify:=func(v *VerifiedEROFSView,split bool){for _,x:=range corpus.Namespace{n,e:=v.Lookup("/"+x.Path);must(e);if n.Mode&0xfff!=x.Mode{t.Fatal("mode",x.Path)};a,e:=v.Xattrs(n.NID);must(e);want:=len(x.Xattrs);if split{if _,ok:=x.Xattrs["user.unique"];ok{want--}};if len(a)!=want{t.Fatal("xattrs",x.Path)};for _,z:=range a{if fmt.Sprintf("%x",sha256.Sum256(z.Value))!=x.Xattrs[z.Name]{t.Fatal("xattr",x.Path)}};switch x.Kind{case "dir":if n.Mode&0xf000!=0x4000{t.Fatal(x.Path)};case "link":buf:=make([]byte,n.Size);k,e:=v.readNodeAt(n,buf,0);must(e);if int64(k)!=n.Size||string(buf)!=x.Target{t.Fatal(x.Path)};case "file":f,e:=v.OpenFile("/"+x.Path);must(e);h:=sha256.New();k,e:=io.Copy(h,io.NewSectionReader(f,0,x.Size));must(e);if k!=x.Size||fmt.Sprintf("%x",h.Sum(nil))!=x.SHA{t.Fatal("exact verified file",x.Path)}}}}
+ for _,salted:=range []bool{false,true}{
+  main:=bind("compact",salted);v,e:=s.VolumeOpenVerifiedEROFS(main,nil);must(e);verify(v,false);r:=v.Sources();if len(r)!=1||r[0].RootHash!=main.Options.ExpectedRoot||r[0].DataGeneration!=main.DataGeneration||r[0].HashGeneration!=main.HashGeneration||len(r[0].DataCommitment)!=64||len(r[0].HashCommitment)!=64{t.Fatal("source receipt",r)}
+  bad:=main;bad.Options.ExpectedRoot=strings.Repeat("0",64);if q,e:=s.VolumeOpenVerifiedEROFS(bad,nil);e==nil{q.Close();t.Fatal("wrong trusted primary root accepted")}
+  w,e:=s.VolumeOpenWriter(main.Data,main.DataGeneration);must(e);_,e=w.WriteAt([]byte{0},1024);must(e);changed,e:=w.Commit();must(e);must(w.Close());bad=main;bad.DataGeneration=changed.Gen;if q,e:=s.VolumeOpenVerifiedEROFS(bad,nil);e==nil{q.Close();t.Fatal("changed primary accepted")};verify(v,false);must(v.Close());must(v.Close())
+  a,b:=bind("split",salted),bind("source",salted);v,e=s.VolumeOpenVerifiedEROFS(a,[]VerityEROFSBinding{b});must(e);verify(v,true);if len(v.Sources())!=2||v.Sources()[1].RootHash!=b.Options.ExpectedRoot{t.Fatal("explicit second root")};must(v.Close())
+  bad=b;bad.Options.ExpectedRoot=strings.Repeat("0",64);q,e:=s.VolumeOpenVerifiedEROFS(a,[]VerityEROFSBinding{bad});if e==nil{f,e:=q.OpenFile("/large.bin");if e==nil{_,e=f.ReadAt(make([]byte,64),0)};must(q.Close());if e==nil{t.Fatal("untrusted extra payload returned")}}
+  if q,e:=s.VolumeOpenVerifiedEROFS(a,nil);e==nil{q.Close();t.Fatal("missing verified device")}
+  t.Logf("actual salted=%t compact and split both %d paths authenticated",salted,len(corpus.Namespace))
+ }
+ z,e:=s.Verify(true);must(e);if !z.OK(){t.Fatal(z.Issues)}
+}

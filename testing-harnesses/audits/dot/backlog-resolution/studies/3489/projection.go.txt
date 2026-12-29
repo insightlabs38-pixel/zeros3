@@ -17,10 +17,10 @@ func(s *Store)ProjectTAR(volume string,gen uint64,offset,length int64,verify boo
   if e:=t.SetAttr(path,FileTreeAttr{Mode:&mode,UID:&uid,GID:&gid,Mtime:&tm});e!=nil{return e}
   for _,key:=range slices.Sorted(maps.Keys(h.Xattrs)){if e:=t.SetXattr(path,key,[]byte(h.Xattrs[key]));e!=nil{return e};res.Xattrs++};return nil
  }
- var ensure func(string)error
- ensure=func(name string)error{if dir[name]{return nil};if i,ok:=v.byName[name];ok&&v.nodes[i].Header.Typeflag!=tar.TypeDir{return tarViewBad("nondirectory archive ancestor")}
-  at:=strings.LastIndexByte(name,'/');p:="";if at>=0{p=name[:at]};if e:=ensure(p);e!=nil{return e}
-  if e:=t.Mkdir("/"+name,0o755);e!=nil{return e};dir[name]=true;res.Directories++;return nil
+ ensure:=func(name string)error{
+  var missing []string
+  for !dir[name]{if i,ok:=v.byName[name];ok&&v.nodes[i].Header.Typeflag!=tar.TypeDir{return tarViewBad("nondirectory archive ancestor")};missing=append(missing,name);at:=strings.LastIndexByte(name,'/');if at<0{name=""}else{name=name[:at]}}
+  for i:=len(missing)-1;i>=0;i--{name:=missing[i];if e:=t.Mkdir("/"+name,0o755);e!=nil{return e};dir[name]=true;res.Directories++};return nil
  }
  var aa,bb []byte
  for _,n:=range v.nodes{

@@ -1,0 +1,26 @@
+// VerityEROFSBinding explicitly binds one filesystem device to a trusted
+// dm-verity root and retained native data/hash generations.
+type VerityEROFSBinding struct {Data,Hash string;DataGeneration,HashGeneration uint64;Options VerityOptions}
+type VerityEROFSReceipt struct {Data,Hash,DataCommitment,HashCommitment,RootHash string;DataGeneration,HashGeneration uint64;Offset,Length,DataBlock,HashBlock int64}
+type VerifiedEROFSView struct {
+ *EROFSView
+ views []*VerityView
+ receipts []VerityEROFSReceipt
+ closeOnce sync.Once
+ closeErr error
+}
+func(v *VerifiedEROFSView)Sources()[]VerityEROFSReceipt{return slices.Clone(v.receipts)}
+func(v *VerifiedEROFSView)Close()error{v.closeOnce.Do(func(){for _,x:=range v.views{v.closeErr=errors.Join(v.closeErr,x.Close())}});return v.closeErr}
+// VolumeOpenVerifiedEROFS binds every EROFS device through a separate
+// authenticated immutable view. Primary metadata is verified on open;
+// extra-device payloads are authenticated lazily before any bytes return.
+func(s *Store)VolumeOpenVerifiedEROFS(primary VerityEROFSBinding,extra []VerityEROFSBinding)(out *VerifiedEROFSView,err error){
+ v:=&VerifiedEROFSView{};defer func(){if err!=nil{v.Close()}}()
+ open:=func(b VerityEROFSBinding)(*VerityView,error){
+  q,e:=s.VolumeOpenVerity(b.Data,b.DataGeneration,b.Hash,b.HashGeneration,b.Options);if e!=nil{return nil,e};v.views=append(v.views,q)
+  d:=q.dataOwner.Root();r:=VerityEROFSReceipt{Data:d.Volume,DataGeneration:d.Gen,DataCommitment:hex.EncodeToString(d.commit[:]),RootHash:hex.EncodeToString(q.root[:]),Offset:q.offset,Length:q.Size(),DataBlock:q.g.db,HashBlock:q.g.hb}
+  if q.treeOwner!=nil{h:=q.treeOwner.Root();r.Hash,r.HashGeneration,r.HashCommitment=h.Volume,h.Gen,hex.EncodeToString(h.commit[:])};v.receipts=append(v.receipts,r);return q,nil
+ }
+ main,e:=open(primary);if e!=nil{return nil,e};sources:=make([]EROFSDeviceSource,0,len(extra));for _,b:=range extra{q,e:=open(b);if e!=nil{return nil,e};sources=append(sources,EROFSDeviceSource{Reader:q,Size:q.Size()})}
+ q,e:=OpenEROFSDevices(main,main.Size(),0,0,sources);if e!=nil{return nil,e};v.EROFSView=q;return v,nil
+}

@@ -32,7 +32,7 @@
  	inline          int64
  	layout          byte
  	info            FileTreeInfo
-@@ -342333,6 +342337,159 @@
+@@ -342333,6 +342337,176 @@
  	}
  	return total, nil
  }
@@ -168,22 +168,39 @@
 +		at++
 +		return nil
 +	}
++	// Do not call another store reader inside Extents' maintenance epoch.
++	// Collect only bounded, coalesced block intervals and leave that epoch
++	// before data reads; the immutable FileTreeReader retains the generation.
++	var ext [][2]int64
 +	e = f.Extents(func(z FileTreeExtent) error {
 +		lo := z.Off / erofsBuildBlock
 +		hi := (z.Off+z.Len-1)/erofsBuildBlock + 1
-+		if lo > at {
-+			if e := hole(lo - at); e != nil {
-+				return e
-+			}
++		if i := len(ext) - 1; i >= 0 && ext[i][1] >= lo {
++			ext[i][1] = max(ext[i][1], hi)
++			return nil
 +		}
-+		for at < min(hi, count) {
-+			if e := one(); e != nil {
-+				return e
-+			}
++		if p.entries+int64(len(ext)) >= budget {
++			return erofsChunkPlanBudget
 +		}
++		ext = append(ext, [2]int64{lo, hi})
 +		return nil
 +	})
-+	if e == nil && at < count {
++	if e != nil {
++		return nil, nil, nil, 0, 0, 0, e
++	}
++	for _, z := range ext {
++		if z[0] > at {
++			if e = hole(z[0] - at); e != nil {
++				return runs, refs, keys, holes, reused, readBytes, e
++			}
++		}
++		for at < min(z[1], count) {
++			if e = one(); e != nil {
++				return runs, refs, keys, holes, reused, readBytes, e
++			}
++		}
++	}
++	if at < count {
 +		e = hole(count - at)
 +	}
 +	return runs, refs, keys, holes, reused, readBytes, e
@@ -192,7 +209,7 @@
  func (s *Store) FileTreeBuildEROFS(ctx context.Context, tree string, gen uint64, o EROFSBuildOptions) (res EROFSBuildResult, err error) {
  	if len(o.Label) > 16 || strings.IndexByte(o.Label, 0) >= 0 {
  		return res, erofsBuildBad("image label")
-@@ -342459,6 +342616,11 @@
+@@ -342459,6 +342633,11 @@
  		}
  	}
  	var metadataPos int64
@@ -204,7 +221,7 @@
  	for _, n := range nodes {
  		body := 64 + int64(len(n.attrs))
  		if metadataPos > math.MaxInt64-body-erofsBuildBlock {
-@@ -342470,6 +342632,7 @@
+@@ -342470,6 +342649,7 @@
  		}
  		choice := metadataPos
  		tail := n.size % erofsBuildBlock
@@ -212,7 +229,7 @@
  		if !o.Plain && tail > 0 && body+tail <= erofsBuildBlock {
  			if metadataPos%erofsBuildBlock+body+tail > erofsBuildBlock {
  				choice, e = erofsBuildAlign(metadataPos, erofsBuildBlock)
-@@ -342482,15 +342645,55 @@
+@@ -342482,15 +342662,55 @@
  				return res, e
  			}
  			if candidate-plainEnd < erofsBuildBlock {
@@ -277,7 +294,7 @@
  		}
  		n.nid = uint64(metadataPos / 32)
  		metadataPos = plainEnd
-@@ -342524,6 +342727,10 @@
+@@ -342524,6 +342744,10 @@
  	total := erofsBuildBlock + meta
  	res.MetadataZone, res.MetadataBytes = total, total
  	for _, n := range nodes {
@@ -288,7 +305,7 @@
  		data := n.size - n.inline
  		n.physical = total
  		if data == 0 {
-@@ -342538,6 +342745,14 @@
+@@ -342538,6 +342762,14 @@
  			res.MetadataBytes += data
  		}
  	}
@@ -303,7 +320,7 @@
  	if total/erofsBuildBlock > math.MaxUint32 || total > volMaxSize {
  		return res, erofsBuildBad("core image block address capacity")
  	}
-@@ -342583,6 +342798,9 @@
+@@ -342583,6 +342815,9 @@
  	binary.LittleEndian.PutUint32(b[40:], 1)
  	copy(b[48:64], o.UUID[:])
  	copy(b[64:80], o.Label)
@@ -313,7 +330,7 @@
  	binary.LittleEndian.PutUint32(b[4:], ^crc32.Checksum(sbblock[1024:], crc32.MakeTable(crc32.Castagnoli)))
  	if e = write(sbblock, 0); e != nil {
  		return res, e
-@@ -342626,6 +342844,41 @@
+@@ -342626,6 +342861,41 @@
  		}
  		full := n.size - n.inline
  		tailAt := erofsBuildBlock + int64(n.nid)*32 + 64 + int64(len(n.attrs))
@@ -355,7 +372,7 @@
  		writeLogical := func(b []byte, off int64) error {
  			if off < full {
  				k := min(int64(len(b)), full-off)
-@@ -342671,6 +342924,24 @@
+@@ -342671,6 +342941,24 @@
  			}
  		}
  	}

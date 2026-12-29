@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeVerity3478
+    regression_test.go:21: actual compact salt=false data=3272704 hash=32768 root exact selected proof
+    regression_test.go:21: actual compact salt=true data=3272704 hash=32768 root exact selected proof
+    regression_test.go:21: actual split salt=false data=111616 hash=7680 root exact selected proof
+    regression_test.go:21: actual split salt=true data=111616 hash=7680 root exact selected proof
+    regression_test.go:21: actual source salt=false data=4403200 hash=282624 root exact selected proof
+    regression_test.go:21: actual source salt=true data=4403200 hash=282624 root exact selected proof
+    regression_test.go:21: actual sparse-index salt=false data=68096 hash=5120 root exact selected proof
+    regression_test.go:21: actual sparse-index salt=true data=68096 hash=5120 root exact selected proof
+    regression_test.go:21: actual one salt=false data=4096 hash=0 root exact selected proof
+    regression_test.go:21: actual one salt=true data=4096 hash=0 root exact selected proof
+--- PASS: TestBacklogNativeVerity3478 (0.19s)
+PASS
