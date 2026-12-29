@@ -1,0 +1,8 @@
+=== RUN   TestXZConcatenated3613
+    regression_test.go:16: actual one-trailing streams=1 blocks=1 raw=4472360 max-window=4472360
+    regression_test.go:16: actual mixed-no-pad streams=3 blocks=3 raw=4472808 max-window=4472360
+    regression_test.go:16: actual mixed-pad-holdout streams=4 blocks=20 raw=77102768 max-window=4472360
+    regression_test.go:16: actual empty-interleaved streams=3 blocks=1 raw=224 max-window=224
+--- PASS: TestXZConcatenated3613 (0.84s)
+PASS
+ok  	command-line-arguments	0.845s
