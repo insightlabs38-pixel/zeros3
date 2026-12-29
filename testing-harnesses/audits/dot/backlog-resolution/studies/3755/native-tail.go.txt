@@ -1,0 +1,31 @@
+func TestBacklogNativeV4ManifestBitmap3755(t *testing.T){
+ base:="/workspace/scratch/59970b1bf780/zs-v4-subset3754"
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}};var m struct{Physical []struct{Location,SHA string;Size int64};Deleted,Replaced []int;OldRows int `json:"old_rows"`;LiveRows int `json:"live_rows"`}
+ data,e:=os.ReadFile("/tmp/zs-resume/studies/3754/out/producer.json");must(e);must(json.Unmarshal(data,&m));if len(m.Physical)!=107||len(m.Deleted)!=8||len(m.Replaced)!=32{t.Fatal("actual producer geometry")}
+ s,e:=OpenStore(t.TempDir());must(e);defer s.Close();w,e:=s.fileTreeNew();must(e);_,e=w.SyncDir(base,"/",FileTreeSyncOptions{Checksum:true,NoXattrs:true});must(e);root,e:=w.Commit();must(e);must(w.Close());r,e:=s.FileTreeOpenReader(root.Tree,root.Gen);must(e);defer r.Close()
+ for _,x:=range m.Physical{f,e:=r.Open("/"+x.Location);must(e);h:=sha256.New();n,e:=io.Copy(h,io.NewSectionReader(f,0,f.Info.Size));must(e);if n!=x.Size||fmt.Sprintf("%x",h.Sum(nil))!=x.SHA{t.Fatal("actual independent producer SHA",x.Location)}}
+ for _,name:=range []string{"root-1","root-2"}{
+  f,e:=r.Open("/manifest/"+name+".parquet");must(e);p,e:=repPQOpen(f,f.Info.Size,repPQLimits{});must(e);rows:=int(p.NumRows);if name=="root-1"&&rows!=1||name=="root-2"&&rows!=33{t.Fatal("physical root rows",name,rows)}
+  info,e:=pqDescribe(f.Info.Size,func(off,n int64)([]byte,error){b:=make([]byte,n);_,e:=f.ReadAt(b,off);return b,e});must(e)
+  byID:=map[int64]*dsField{};var walk func(*dsType);walk=func(t *dsType){if t==nil{return};for i:=range t.sub{x:=&t.sub[i];byID[x.id]=x;walk(x.typ)}};walk(info.root)
+  for id,n:=range map[int64]string{134:"content_type",147:"tracking",6:"deleted_positions",7:"replaced_positions",522:"dv"}{if byID[id]==nil||byID[id].name!=n{t.Fatal("native field ID",id,n)}}
+  readCol:=func(path string)[][]byte{
+   j:=-1;for i,c:=range p.Columns{if strings.Join(c.Path,".")==path{j=i;break}};if j<0{t.Fatal("missing selected column",path)}
+   a:=repPQNewAnalyzer(f,p,repPQLimits{});out:=make([][]byte,0,rows)
+   for _,g:=range p.RowGroups{c:=&g.Chunks[j];spec:=a.spec(c.Col);if spec.MaxRep!=0{t.Fatal("not scalar slot")};var dict *repPQdict
+    must(p.Pages(f,c,func(pg *repPQPage,_ []byte)error{
+     lv,v,_,e:=a.readPage(c,pg,spec);if e!=nil{return e}
+     if pg.Type==repPQPageDict{vals,n,e:=repPQdecodePlain(spec,v,int(pg.NumValues),a.Lim);if e!=nil||n!=len(v){return fmt.Errorf("dictionary: %v",e)};dict=repPQnewDict(vals);return nil}
+     if pg.Type!=repPQPageData&&pg.Type!=repPQPageDataV2{return fmt.Errorf("unexpected page")}
+     pc,_,e:=repPQdecodePage(pg,spec,dict,lv,v,a.Lim);if e!=nil{return e}
+     j:=0;for k:=0;k<int(pg.NumValues);k++{if spec.MaxDef>0&&!spec.present(pc.defs[k]){out=append(out,nil);continue};if j>=pc.vals.n{return fmt.Errorf("short decoded records")};b:=bytes.Clone(pc.vals.at(j));j++;if spec.Phys==repPQTByteArr{if len(b)<4||int(binary.LittleEndian.Uint32(b))!=len(b)-4{return fmt.Errorf("byte array geometry")};b=b[4:]};out=append(out,b)};if j!=pc.present{return fmt.Errorf("present count")};return nil
+    }))
+   };if len(out)!=rows{t.Fatal("row alignment",path,len(out),rows)};return out
+  }
+  cols:=map[string][]int{"tracking.deleted_positions":m.Deleted,"tracking.replaced_positions":m.Replaced,"manifest_info.dv":append(append([]int(nil),m.Deleted...),m.Replaced...)}
+  for path,want:=range cols{sort.Ints(want);v:=readCol(path);for i,b:=range v{if name=="root-1"||i>0{if b!=nil{t.Fatal("unexpected optional vector",name,path,i)};continue};x,e:=openMumbling3752(bytes.NewReader(b),int64(len(b)));must(e);must(x.validate(context.Background()));var got []int;must(x.visit(context.Background(),0,72,func(i int)error{got=append(got,i);return nil}));if !reflect.DeepEqual(got,want){t.Fatal("actual nested bitmap",path,got,want)};t.Logf("actual native v4-shaped column=%s rows=%d bitmap bytes=%d positions=%d",path,rows,len(b),len(got))}}
+  c:=readCol("content_type");status:=readCol("tracking.status")
+  for i,v:=range c{if len(v)!=4||len(status[i])!=4{t.Fatal("native typed field")};want:=uint32(0);if i==0{want=3};if binary.LittleEndian.Uint32(v)!=want{t.Fatal("content type")};sv:=uint32(4);if name=="root-1"{sv=1};if binary.LittleEndian.Uint32(status[i])!=sv{t.Fatal("status")}}
+ }
+ z,e:=s.Verify(true);must(e);if !z.OK(){t.Fatal(z.Issues)}
+}

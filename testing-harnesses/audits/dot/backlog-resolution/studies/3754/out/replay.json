@@ -1,0 +1,679 @@
+{
+  "changed_rows": 842,
+  "deleted": [
+    60,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "leaf": {
+    "location": "manifest/base-leaf.parquet",
+    "sha": "c4dde290dd9296546dd3911d4bbec6614e01cd44d463ad5aa2c98bf83deca369",
+    "size": 12593
+  },
+  "live_rows": 23997,
+  "new_sha": "ab30270d8f4ac8606ff81666ca58917607aceaf631f6d8da52cd31203d47e236",
+  "old_manifest_unchanged": true,
+  "old_rows": 25631,
+  "old_sha": "cff4d36319ad01dfff3b6835e56b75e62b114b4f6ffdabd99cc0147fa7f73c0b",
+  "physical": [
+    {
+      "location": "data/000.parquet",
+      "sha": "4f56d647870c3568b3f6f2fd4db8314f2a094c53f49e3b6d84bb9682062f234f",
+      "size": 3162
+    },
+    {
+      "location": "data/001.parquet",
+      "sha": "9b86acb1501b3da84c57cbaa7060f1c08800735df52426f0dca779f7927f5c8d",
+      "size": 20945
+    },
+    {
+      "location": "data/002.parquet",
+      "sha": "e0397004020c99219b751723cf72d4b7199f40353438820b6316fccfd8552c49",
+      "size": 20347
+    },
+    {
+      "location": "data/003.parquet",
+      "sha": "b15b9cf307a90e789b3d9eb910dbed3bb460220b4a5bd31bb2dbf40ffaa61b82",
+      "size": 26176
+    },
+    {
+      "location": "data/004.parquet",
+      "sha": "2769030864b6ab641374f3e7a723501f5f339876aa613addf2db740f49dd729e",
+      "size": 2948
+    },
+    {
+      "location": "data/005.parquet",
+      "sha": "e808ea5a99f574de06b0b058e03eccbd880c2e43a194ae4abb738a85afc3a566",
+      "size": 7323
+    },
+    {
+      "location": "columns/005.parquet",
+      "sha": "ae92c440d35f51b3a57211f82dfa4bc627e88d1e6987cfec6de33e319a1b89e9",
+      "size": 617
+    },
+    {
+      "location": "data/006.parquet",
+      "sha": "c90d4fb42d22f990f59b0f9408a22ea67c122be0711c929933e49b738ba8ca79",
+      "size": 19713
+    },
+    {
+      "location": "data/007.parquet",
+      "sha": "f15be56830b078cf95c637ee54ce0b057a08bf08ef1683db317bcd1b2a5cf37b",
+      "size": 8180
+    },
+    {
+      "location": "data/008.parquet",
+      "sha": "2642b39d85f7cf2f5bd8641633f26b208cc7d3187e33e113e6eb7b7d2543cb83",
+      "size": 48678
+    },
+    {
+      "location": "columns/008.parquet",
+      "sha": "ca151a10ea9ed6a7dd47f71c0ae1188a324ad9a5fdea58eea2791c2ac22e465d",
+      "size": 1897
+    },
+    {
+      "location": "data/009.parquet",
+      "sha": "7b99f74ddcec99241ae2edffda4bcf7214d8f019753105d5c62e1211e4aad713",
+      "size": 25233
+    },
+    {
+      "location": "data/010.parquet",
+      "sha": "7f124a48456ab236bbe06adc4d18b5fde83ca7ffe0bed33468e075516c1f168b",
+      "size": 5997
+    },
+    {
+      "location": "data/011.parquet",
+      "sha": "d5a8f2682247c2ccf6ded3b4c537a97adac82ffebfbfa1086efeb694f788ccff",
+      "size": 2536
+    },
+    {
+      "location": "data/012.parquet",
+      "sha": "35b1d5a4e546606f2934273c2ebaf6921aac248cdfa3f6925136ed79cb22551d",
+      "size": 33777
+    },
+    {
+      "location": "columns/012.parquet",
+      "sha": "589222a6d19550e0c0fccff946b37c2834e0e7f43396e8e416a462404b25af80",
+      "size": 1397
+    },
+    {
+      "location": "data/013.parquet",
+      "sha": "dd23e3bb647aff46183efc67d42625210d0951ca03ef170f2351acab6e74224b",
+      "size": 5917
+    },
+    {
+      "location": "data/014.parquet",
+      "sha": "1e420b1284772f291c01978b28547a8e857a09a48c159cb66cff7626a145206c",
+      "size": 9920
+    },
+    {
+      "location": "data/015.parquet",
+      "sha": "49124751832708ab084e576b0ba1c7317f39e395ecdd77e5199637024d41dea6",
+      "size": 4129
+    },
+    {
+      "location": "data/016.parquet",
+      "sha": "de5c74fc1f0f44058646d74c39ec0b9c75bb2d53cbf9d736d7987be8b6f622d0",
+      "size": 6161
+    },
+    {
+      "location": "data/017.parquet",
+      "sha": "3b95bdad22b91e9a714c654312a3db7f6b07cb01faba82b085e6e012674306d0",
+      "size": 4799
+    },
+    {
+      "location": "data/018.parquet",
+      "sha": "9323dcdb4531087d0ae81c12be99d296f2dfd66f9850c4b67234b0809d1f0970",
+      "size": 2438
+    },
+    {
+      "location": "data/019.parquet",
+      "sha": "ab54dcca75af2e08780155e3af01890c1c18639e23fd6a910ff2b3b78e999e77",
+      "size": 2358
+    },
+    {
+      "location": "data/020.parquet",
+      "sha": "ff4faf1f915f1a68b760b735b7bf8a7810cc5d76acb6cba37a14a3a7a6bb2046",
+      "size": 3140
+    },
+    {
+      "location": "data/021.parquet",
+      "sha": "b9fa9fd205899b426fb03dcef500b18557f6a436f7b1c3e5bdc9fff92f41f16b",
+      "size": 14331
+    },
+    {
+      "location": "data/022.parquet",
+      "sha": "a250b487de8ff87235d6e8de6521ac9472f89c413e1f68ea0c9812da98957926",
+      "size": 16378
+    },
+    {
+      "location": "columns/022.parquet",
+      "sha": "f3d4d89fe6dde716924ae9e408c016f2cf8fb3df21dd9703cc1349eb76d933a1",
+      "size": 860
+    },
+    {
+      "location": "data/023.parquet",
+      "sha": "663413a95c7352ce2ed74af7b52459676469ad6f8b8f4449fdbfcbf9980871eb",
+      "size": 31216
+    },
+    {
+      "location": "data/024.parquet",
+      "sha": "7644168ea70cc9cacfbff33bda68b9e7072249951876c75c13d80ddabf1fc5b1",
+      "size": 3675
+    },
+    {
+      "location": "data/025.parquet",
+      "sha": "998056f044a147410da010cd95d4a0e2a33a2dd76a01631e4d68940cb2974a6c",
+      "size": 3647
+    },
+    {
+      "location": "data/026.parquet",
+      "sha": "e40a992d225c2207e4b31ee939d6cbcd610d2d9af72dc65561be48ca78d363ea",
+      "size": 3816
+    },
+    {
+      "location": "data/027.parquet",
+      "sha": "8a4bc0eca88721f793fe7fbd25f2d5f10fb5af0dbcf08048fdaf8e4a782d4c7a",
+      "size": 40498
+    },
+    {
+      "location": "data/028.parquet",
+      "sha": "a395652014df229dfe41f0b6eef81197d9c8e645c19390a934f9c774cad6085d",
+      "size": 4112
+    },
+    {
+      "location": "data/029.parquet",
+      "sha": "f27e321b1aa2aef4a4dec753a2b7081bd2c2ca6b9ff154385ff782419211702b",
+      "size": 5987
+    },
+    {
+      "location": "data/030.parquet",
+      "sha": "51347ea5f1ff75950ec804525d60de55d87136e171d82939900e3a8f4b61697e",
+      "size": 11711
+    },
+    {
+      "location": "columns/030.parquet",
+      "sha": "cb5b3f16baece45156bfa25e0ed8e4a9d647b76fd0bc076206304135af4d29c3",
+      "size": 756
+    },
+    {
+      "location": "data/031.parquet",
+      "sha": "8469e5c889834f688daa5f021c7e5752e6c6d5c5d5b2ed772a63433bfd78fc50",
+      "size": 4301
+    },
+    {
+      "location": "data/032.parquet",
+      "sha": "7a9ccd7963c1915305f2c694609f14d731bfcfdcdef6fe79a4e389ed4e04cfc0",
+      "size": 25660
+    },
+    {
+      "location": "data/033.parquet",
+      "sha": "46247368a9e021242274e1c94bc0e71bc3ee59a61e2c1f2d0dcfa073691392cd",
+      "size": 3826
+    },
+    {
+      "location": "data/034.parquet",
+      "sha": "b605e2776dc173ad62412646eeeebebcc3551f7e4590d9fb2a67da50b821d838",
+      "size": 10321
+    },
+    {
+      "location": "columns/034.parquet",
+      "sha": "6e058c35960f6b04f6b10551762f853d9f41230c883bad0bd9e9588310bbaa00",
+      "size": 738
+    },
+    {
+      "location": "data/035.parquet",
+      "sha": "85ac0c9e50e9cfd93095f092603150c423e2c9bb8534a74b8c420b8134ccf278",
+      "size": 3899
+    },
+    {
+      "location": "data/036.parquet",
+      "sha": "933d3963d447ff5e3fe7ec23740436df8d8af33c39c7d565530c6b7ed9f16993",
+      "size": 3474
+    },
+    {
+      "location": "data/037.parquet",
+      "sha": "41b8f3033b153e874856637454ee23d7abc43eb8856fd1165661ae588774efb4",
+      "size": 2771
+    },
+    {
+      "location": "data/038.parquet",
+      "sha": "ebfa920127c178c3bd1d3ee0b97c845493eab1eeb58cde6ec72a861dfc03a595",
+      "size": 10986
+    },
+    {
+      "location": "columns/038.parquet",
+      "sha": "cfbeb8926134eef8e693792e42d9e2b1b94e78fb7c5ecae465546faf101b74ad",
+      "size": 732
+    },
+    {
+      "location": "data/039.parquet",
+      "sha": "6cae7cfd128658c40b3c1682aec4b1235a949e8deddf37ea03ef11af28147ee3",
+      "size": 51588
+    },
+    {
+      "location": "columns/039.parquet",
+      "sha": "b58f556579e5e151a99bedffd638a8c4010472ca3395a10d70721a239370e740",
+      "size": 1912
+    },
+    {
+      "location": "data/040.parquet",
+      "sha": "dedf9167950d444ffc965f476843df89439665468af6610222d5baeb69ae80a9",
+      "size": 38800
+    },
+    {
+      "location": "columns/040.parquet",
+      "sha": "4a2717607d86a83bc0d07a42e192c100c81bf5bb1da45d53e73ecd894eb05cbc",
+      "size": 1639
+    },
+    {
+      "location": "data/041.parquet",
+      "sha": "e2b3b76f525a33d62f7cd2bd59fc1813b0d647b93d4434752fd2b36d2808993f",
+      "size": 19967
+    },
+    {
+      "location": "columns/041.parquet",
+      "sha": "37d69386461817f6d2d6040eec28eb4e33486f8d05eb48110d9fc9f49fb69f52",
+      "size": 1004
+    },
+    {
+      "location": "data/042.parquet",
+      "sha": "394620073a44a1fd70cf5530371a6a51da4a2e9d34bd7e88f63cc9a04ea64bd5",
+      "size": 7209
+    },
+    {
+      "location": "columns/042.parquet",
+      "sha": "b76886c2fefef2faa5d8cefbf00653277bca2c908d583512b827a9e13b5f2040",
+      "size": 608
+    },
+    {
+      "location": "data/043.parquet",
+      "sha": "e4a718eb39c75f01418f7bb67a66bbbda74cc9bc3fb153ab3024af2d969f5edb",
+      "size": 17363
+    },
+    {
+      "location": "columns/043.parquet",
+      "sha": "d87622a4e1ad768ebc7516d46364cd0ce5b30d8609acc48afcca0fa3d39e465b",
+      "size": 874
+    },
+    {
+      "location": "data/044.parquet",
+      "sha": "34fd3fe54815b2ed42acac6da9fdc7268a2cebb8fd8a0cca1cfc4b3ea6e23e37",
+      "size": 6405
+    },
+    {
+      "location": "columns/044.parquet",
+      "sha": "f8a29ef48d7f132bd46e0c8d5826abbde7c95b40cd2f8bfcc8a429144e7c6b54",
+      "size": 615
+    },
+    {
+      "location": "data/045.parquet",
+      "sha": "ccebfe2eeadfab8f5e61347cc0264dec2b99fa1d7addd79ffb72771c6777c2b7",
+      "size": 5059
+    },
+    {
+      "location": "columns/045.parquet",
+      "sha": "6a8f7e1922a3b354b54420f44a152c5053933e0b57547f2f94fb6e5c94d63e0c",
+      "size": 498
+    },
+    {
+      "location": "data/046.parquet",
+      "sha": "af02a70cd9c1904307420dc18578f64193971a04648793c8aaec82c02c1dcd62",
+      "size": 22590
+    },
+    {
+      "location": "columns/046.parquet",
+      "sha": "973536cdf9164c1f57c35927ba3029c77b6cc8e0552e626d0086dcd2be5b0896",
+      "size": 1027
+    },
+    {
+      "location": "data/047.parquet",
+      "sha": "ac47d76cb43c9c6f8814e1f4f8d4dfd369b718d299407a17afb096afc0b4840b",
+      "size": 36296
+    },
+    {
+      "location": "columns/047.parquet",
+      "sha": "4498ce3f289619731b5185688f8ecbdb5855ec276fe56a52ceb91b7602ad89a8",
+      "size": 1394
+    },
+    {
+      "location": "data/048.parquet",
+      "sha": "71f1a9d1ed4d6502880b0ef97c54ace3bced860170e63782df4d56d1a1db56a2",
+      "size": 3595
+    },
+    {
+      "location": "columns/048.parquet",
+      "sha": "7ac3bc411cc5c2100005d86adefc121f8a070e00548d56008e187c582f65684f",
+      "size": 491
+    },
+    {
+      "location": "data/049.parquet",
+      "sha": "d064ca08b53c021e7d6bd66875cf87c628750fd4c7fa61edbd357e05a179b0a2",
+      "size": 17267
+    },
+    {
+      "location": "columns/049.parquet",
+      "sha": "291fd975e4128d3494cbc44915cc7077df1cf3c06a007dc0f23362c0fe2cc19c",
+      "size": 887
+    },
+    {
+      "location": "data/050.parquet",
+      "sha": "ad04b18f746c57e1d0cdcdbf9937b99aa8934dfeeefcaef127205399169af661",
+      "size": 9060
+    },
+    {
+      "location": "columns/050.parquet",
+      "sha": "7bc3c43fdd2e69e271f9a9953f9a5d0ba3cfedfda0e30bec957a66e8a61609ef",
+      "size": 626
+    },
+    {
+      "location": "data/051.parquet",
+      "sha": "05a6efa4ccdd0cd20a1b98989fdf0c252f6d889c728993adab124b5212e45d60",
+      "size": 6651
+    },
+    {
+      "location": "columns/051.parquet",
+      "sha": "e4c55196618fa00e4de26b37f1c3124d7f12b0724e006c2b68c8f9a3a7b03c49",
+      "size": 614
+    },
+    {
+      "location": "data/052.parquet",
+      "sha": "756f24ea6f413dc39ea764ffef8be6dfcaf5359958045b8cb5f597578a6b24d6",
+      "size": 11460
+    },
+    {
+      "location": "columns/052.parquet",
+      "sha": "6d54e147d0191b680a403e6db159165be2bd036d788c990de5d1292ec03d0e4f",
+      "size": 750
+    },
+    {
+      "location": "data/053.parquet",
+      "sha": "77c897c07aa1e6e0e7f7df7855b8c9598aaee308e1a171809f8405c5adab88db",
+      "size": 12557
+    },
+    {
+      "location": "columns/053.parquet",
+      "sha": "fec31adaa374b5963e74a8fdd90223d7ce4746d59a4c6dd221e83d7bef173ab9",
+      "size": 750
+    },
+    {
+      "location": "data/054.parquet",
+      "sha": "2230c57176c25c0eaf38da3ca4703d97d8d328636a08d17dc9aadc384dccab80",
+      "size": 7832
+    },
+    {
+      "location": "columns/054.parquet",
+      "sha": "fe59bc7d6846efb62c46965d102ff578934a9e8a7ead04d32ab2a874bea0862e",
+      "size": 610
+    },
+    {
+      "location": "data/055.parquet",
+      "sha": "41405243d7f705863a0b549a73f1f2fa12309d68e227e2860f5c5f161f54568c",
+      "size": 21691
+    },
+    {
+      "location": "columns/055.parquet",
+      "sha": "46ebe4c4fed3160d37e076de0a158609b4b6634168ed1897a330632d6e855cf7",
+      "size": 993
+    },
+    {
+      "location": "data/056.parquet",
+      "sha": "f33ad7f673685d415b234f850c96efaaf592bee29a11ad48b03e59fa86a18bd2",
+      "size": 2343
+    },
+    {
+      "location": "columns/056.parquet",
+      "sha": "bafdf0a8cddd5cfb1f06b8b7b2e49f9b47ee7a86a245136dd6c253b77622c425",
+      "size": 481
+    },
+    {
+      "location": "data/057.parquet",
+      "sha": "733adefd773380b9c21d53bd6d42c1e4d9027662c00c7cbb54fb37f7e6855037",
+      "size": 7291
+    },
+    {
+      "location": "columns/057.parquet",
+      "sha": "08877a373cf57c2cc16b0bf05048ac1271c856238f06d0bd2d4333fa71b4ce86",
+      "size": 608
+    },
+    {
+      "location": "data/058.parquet",
+      "sha": "8e81b0c79d02ec2c10f010de7597261c692eb7d5b82e4982945fd62c5730074a",
+      "size": 22293
+    },
+    {
+      "location": "columns/058.parquet",
+      "sha": "0701a36537084f3416dd98ba824329efb479420303583945ca4424f5d511759a",
+      "size": 994
+    },
+    {
+      "location": "data/059.parquet",
+      "sha": "1185bed34589cd1d137d53a3e1c7f5f99fe0dd94b838916afdd35e3a65794828",
+      "size": 32131
+    },
+    {
+      "location": "columns/059.parquet",
+      "sha": "42f08b8b7bb204d480fe6091c264c49db94a51fdb86e03dcaa847ec90ce09518",
+      "size": 1166
+    },
+    {
+      "location": "data/060.parquet",
+      "sha": "bcfb740c3f07cfcab5c3458ce0d8b74c6eb1b008804d842a5a92f973ebe4aa7d",
+      "size": 2719
+    },
+    {
+      "location": "data/061.parquet",
+      "sha": "ffe2c5c3b75d41bf58ff4b69e26609998fca16ffc09d46df1e0c5ca37417324f",
+      "size": 8040
+    },
+    {
+      "location": "columns/061.parquet",
+      "sha": "7bcb67ce6d03699d3d10c57fb8fe0731a24de8408d1ac926df285c7ca4f01947",
+      "size": 630
+    },
+    {
+      "location": "data/062.parquet",
+      "sha": "e51d4ec38b33a49c696b3dbf018d98b42b2f90a5b7c397a2df6c85d3a609e5eb",
+      "size": 4194
+    },
+    {
+      "location": "columns/062.parquet",
+      "sha": "0ec2609ffbec5b776094449952a1eec0cef1d6e4605f0e04952b37afa65af244",
+      "size": 491
+    },
+    {
+      "location": "data/063.parquet",
+      "sha": "3db087cf0ed9a4cb84280031090ffd6e0b784bd614a20f4f9a6bdb05ed4caf2b",
+      "size": 25614
+    },
+    {
+      "location": "columns/063.parquet",
+      "sha": "5ce135a877dacdbfed178d08d256f6ff3c66466aa8c0c8e33a3be3262cb06baf",
+      "size": 1279
+    },
+    {
+      "location": "data/064.parquet",
+      "sha": "ae3bfc055363d2e2412e0b864e882da946d3a56e459090e79e51ceec18558212",
+      "size": 3298
+    },
+    {
+      "location": "columns/064.parquet",
+      "sha": "a5dc2233a81c096f1ddd57a62cfcaecffb10a7a0b0e7b6729ea74f8fc72748b6",
+      "size": 485
+    },
+    {
+      "location": "data/065.parquet",
+      "sha": "85c54bfdb39aaadb015094fc66737289f44b20d1598d5daa2d5178141646b51f",
+      "size": 25450
+    },
+    {
+      "location": "data/066.parquet",
+      "sha": "f519b9849b27a160bc2a7534554c5a41004570bd1383dd70232804b40adca1ce",
+      "size": 3103
+    },
+    {
+      "location": "data/067.parquet",
+      "sha": "5e82284bb51100a7267f230370081d235af5a8d1ada4a2e376404a4ff2901374",
+      "size": 8003
+    },
+    {
+      "location": "data/068.parquet",
+      "sha": "56762f91969934cf36ad6c18996be1d3f19acb0ae13a38d26c8c07ba58c27ad1",
+      "size": 8822
+    },
+    {
+      "location": "data/069.parquet",
+      "sha": "c245dae42f7ecef2116469b8c3068cc9ba0a78a5524a51fbf784b33c457e87bb",
+      "size": 3171
+    },
+    {
+      "location": "data/070.parquet",
+      "sha": "23521a4d41760ca7e503f64115f572c7c8f3202bac6e33f92eab6af81033d08f",
+      "size": 5924
+    },
+    {
+      "location": "data/071.parquet",
+      "sha": "f53fc06fac790975a357457e558bad1545743c983a3776b2ba2a64de6e2af808",
+      "size": 8497
+    },
+    {
+      "location": "manifest/base-leaf.parquet",
+      "sha": "c4dde290dd9296546dd3911d4bbec6614e01cd44d463ad5aa2c98bf83deca369",
+      "size": 12593
+    },
+    {
+      "location": "manifest/root-1.parquet",
+      "sha": "1604035299a104bd957835b774cb506ba6ac9b6d34cd8856278723f98a6121c7",
+      "size": 12888
+    },
+    {
+      "location": "manifest/root-2.parquet",
+      "sha": "16d611c0766340030681bb39c8257bb2bd71a129bc0b8422ab01a2851020564a",
+      "size": 14759
+    }
+  ],
+  "replaced": [
+    5,
+    8,
+    12,
+    22,
+    30,
+    34,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    61,
+    62,
+    63,
+    64
+  ],
+  "root1": {
+    "location": "manifest/root-1.parquet",
+    "sha": "1604035299a104bd957835b774cb506ba6ac9b6d34cd8856278723f98a6121c7",
+    "size": 12888
+  },
+  "root2": {
+    "location": "manifest/root-2.parquet",
+    "sha": "16d611c0766340030681bb39c8257bb2bd71a129bc0b8422ab01a2851020564a",
+    "size": 14759
+  },
+  "source_paths": [
+    "runtime/fastlog2table.go",
+    "compress/gzip/gunzip_test.go",
+    "math/big/natconv.go",
+    "cmd/vendor/golang.org/x/sys/unix/zsyscall_aix_ppc64_gccgo.go",
+    "math/hypot.go",
+    "encoding/json/v2_inject.go",
+    "net/http/transport_dial_test.go",
+    "cmp/cmp_test.go",
+    "cmd/link/internal/arm64/asm.go",
+    "runtime/netpoll.go",
+    "cmd/compile/internal/test/testdata/gen/zeroGen.go",
+    "runtime/os_linux_s390x.go",
+    "go/types/decl.go",
+    "cmd/vendor/golang.org/x/arch/riscv64/riscv64asm/vector.go",
+    "cmd/vendor/golang.org/x/tools/go/analysis/passes/slog/slog.go",
+    "cmd/internal/par/queue.go",
+    "runtime/testdata/testgoroutineleakprofile/goker/istio16224.go",
+    "internal/singleflight/singleflight.go",
+    "runtime/stubs_386.go",
+    "syscall/badlinkname_unix.go",
+    "go/build/constraint/vers_test.go",
+    "internal/types/testdata/check/const0.go",
+    "runtime/testdata/testprog/gc.go",
+    "syscall/zsyscall_linux_386.go",
+    "go/doc/testdata/generics.go",
+    "vendor/golang.org/x/sys/cpu/byteorder.go",
+    "cmd/internal/par/work_test.go",
+    "debug/dwarf/entry.go",
+    "crypto/internal/fips140/aes/aes_asm.go",
+    "log/slog/internal/benchmarks/benchmarks_test.go",
+    "crypto/tls/conn_test.go",
+    "cmd/cgo/internal/testcarchive/testdata/libgo2/libgo2.go",
+    "internal/trace/summary.go",
+    "internal/copyright/copyright_test.go",
+    "context/example_test.go",
+    "math/asinh.go",
+    "crypto/internal/fips140/nistec/benchmark_test.go",
+    "runtime/msize.go",
+    "runtime/debugcall.go",
+    "cmd/asm/internal/asm/parse.go",
+    "runtime/crash_test.go",
+    "cmd/compile/internal/ssa/op.go",
+    "internal/poll/fd_windows_test.go",
+    "internal/types/testdata/check/typeparams.go",
+    "runtime/plugin.go",
+    "go/types/under.go",
+    "runtime/malloc_stubs.go",
+    "cmd/compile/internal/walk/switch.go",
+    "io/fs/readfile.go",
+    "cmd/compile/internal/types2/check_test.go",
+    "cmd/vendor/golang.org/x/tools/go/analysis/passes/modernize/newexpr.go",
+    "cmd/vendor/golang.org/x/tools/internal/typesinternal/element.go",
+    "cmd/compile/internal/noder/irgen.go",
+    "crypto/x509/pkix/pkix.go",
+    "runtime/export_debug_test.go",
+    "cmd/link/internal/ld/deadcode.go",
+    "runtime/stubs_mips64x.go",
+    "cmd/internal/obj/x86/seh.go",
+    "cmd/vendor/golang.org/x/mod/sumdb/client.go",
+    "strconv/isprint.go",
+    "vendor/golang.org/x/net/idna/trie12.0.0.go",
+    "encoding/json/internal/jsonopts/options_test.go",
+    "cmd/vendor/golang.org/x/tools/internal/astutil/purge.go",
+    "simd/archsimd/_gen/simdgen/gen_simdTypes.go",
+    "internal/cpu/cpu_loong64.go",
+    "vendor/golang.org/x/net/idna/idna9.0.0.go",
+    "cmd/dist/buildtag_test.go",
+    "internal/strconv/ftoafixed.go",
+    "crypto/x509/root_unix_test.go",
+    "runtime/hash32.go",
+    "runtime/export_debug_ppc64le_test.go",
+    "encoding/json/v2/arshal_inlined.go"
+  ],
+  "version": "25.0.1"
+}
