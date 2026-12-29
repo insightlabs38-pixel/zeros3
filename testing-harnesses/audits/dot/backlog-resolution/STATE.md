@@ -6430,3 +6430,13 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-29 14:25 UTC: 3792 exact independent repeat archive qualification all0 final1df5eb5c941af162273908ca2705174b7aece4ae SHA65df6517655b18ea51695a5db852a8176e8fbb668f98d35c96d0484c1f618ab8; slot794 pending remote verification. 3737 held evidence+3803 explicit nonempty test9 verified3c082e1695b2f724d230029f863376efa9148579. Single native43766 continuing.
 
 2026-12-29 14:25 UTC: accepted794 remote23/23 verified f02b09f79402fd9299c7b203032ff1f7c5a90fda correct identity; user informed; canonical 4877 active inputs verified local. Native43766 continues; 3806 actual checkpoint recovery-session LRU study in progress.
+
+2026-12-29 14:29 UTC: canonical794 e666b6ffa028ca1284794dd6174cb57a0502a5dc all3 verified; 3806/3807 13 verified2d78d6560d5c8ba2ad1f2f09b2e09e10a3ec0abe, current native43766 continues; 3793 and 3804 references all0 pending publication, 3809 native Pareto draft and queue1429 pending. User last794.
+
+2026-12-29 14:32 UTC: 3793/3804/3809 24 verified8e67854819e389cddd2da65a425120f3f516bdbf. 3808/3810 actual static pinning stress18 verified7d745d8ef7558e25ef31e550e2a6d0cfcfaa02dc. 3811 actual graph reference and replay0 pending publication, kept experimental. Native43766 current3770 all normal and producer0, race pending. User last794. Canonical794.
+
+2026-12-29 14:35 UTC: 3811 verified cf9eb75810dd01a7134a9e276de03bd0eafea5e6; 3812 native unchanged owner maximal subtree pruning draft+queue1434 four paths verified95988735183ed9baa75a69547d65b7012b669587; 3813 primary online caching model boundary notes drafted. Owner still DF235 verified14:32. Native43766 continues; 3770 race underway.
+
+2026-12-29 14:36 UTC: 3813 primary architectural boundary notes verified ca42eb980a2f2d63bca468eb1f0ddb6e0450bb07; 3770 exact #785 sparse quarantine output normal/producer/race/replay all0 final21756866167f28ca2d5bb5adae89434174375475 SHAe066f7c5f94ff2d335769c1caa7224efcabfebc26893ae60f57f6078f3e89df1, accepted795 pending remote verification. Current native43766 continues onward.
+
+2026-12-29 14:37 UTC: accepted795 remote22 verified d5059ad7354a6bdf85ff03e87575bfc6493bb934 owner identity; user informed; 4959 exact active recovery paths, canonical pending publication. Single native43766 moved to 3771 checked XZ multi-leading candidate. Latest durable queue1434.
