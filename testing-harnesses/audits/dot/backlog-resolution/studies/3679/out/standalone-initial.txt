@@ -1,0 +1,38 @@
+=== RUN   TestActualMixedPeriodicDAG3679
+=== RUN   TestActualMixedPeriodicDAG3679/mixed128MiB
+=== RUN   TestActualMixedPeriodicDAG3679/mixed128MiB/4096
+    regression_test.go:266: actual periodic native base map logical=134217728 block=4096 unique=12 compact physical-period spans=4 mapped=100663296
+    regression_test.go:431: actual mixed allocation state unique verified nodes=12 base runs=2 merged overlay runs=7
+    regression_test.go:433: actual producer records=8 coalesced fills=2 output block=4096 logical=134217728 fill bytes=100663296 aligned mapped=100663296 delegated unaligned=0 physical distinct nodes=12 map bytes=13572 pattern bytes=131072 bounded calls=385
+=== RUN   TestActualMixedPeriodicDAG3679/mixed128MiB/65536
+    regression_test.go:266: actual periodic native base map logical=134217728 block=65536 unique=6 compact physical-period spans=2 mapped=100532224
+    regression_test.go:431: actual mixed allocation state unique verified nodes=6 base runs=2 merged overlay runs=4
+    regression_test.go:433: actual producer records=8 coalesced fills=2 output block=65536 logical=134217728 fill bytes=100663296 aligned mapped=100532224 delegated unaligned=131072 physical distinct nodes=6 map bytes=9912 pattern bytes=131072 bounded calls=65
+=== RUN   TestActualMixedPeriodicDAG3679/mixed128MiB/262144
+    regression_test.go:266: actual periodic native base map logical=134217728 block=262144 unique=6 compact physical-period spans=2 mapped=100139008
+    regression_test.go:431: actual mixed allocation state unique verified nodes=6 base runs=2 merged overlay runs=4
+    regression_test.go:433: actual producer records=8 coalesced fills=2 output block=262144 logical=134217728 fill bytes=100663296 aligned mapped=100139008 delegated unaligned=524288 physical distinct nodes=6 map bytes=9048 pattern bytes=524288 bounded calls=65
+=== RUN   TestActualMixedPeriodicDAG3679/mixed4TiB
+=== RUN   TestActualMixedPeriodicDAG3679/mixed4TiB/4096
+    regression_test.go:266: actual periodic native base map logical=4398046511104 block=4096 unique=25 compact physical-period spans=4 mapped=2199023255552
+    regression_test.go:431: actual mixed allocation state unique verified nodes=25 base runs=2 merged overlay runs=5
+    regression_test.go:433: actual producer records=32774 coalesced fills=2 output block=4096 logical=4398046511104 fill bytes=2199023255552 aligned mapped=2199023255552 delegated unaligned=0 physical distinct nodes=25 map bytes=39844 pattern bytes=131072 bounded calls=1217
+=== RUN   TestActualMixedPeriodicDAG3679/mixed4TiB/65536
+    regression_test.go:266: actual periodic native base map logical=4398046511104 block=65536 unique=15 compact physical-period spans=2 mapped=2199023124480
+    regression_test.go:431: actual mixed allocation state unique verified nodes=15 base runs=2 merged overlay runs=3
+    regression_test.go:433: actual producer records=32774 coalesced fills=2 output block=65536 logical=4398046511104 fill bytes=2199023255552 aligned mapped=2199023124480 delegated unaligned=131072 physical distinct nodes=15 map bytes=39676 pattern bytes=131072 bounded calls=705
+=== RUN   TestActualMixedPeriodicDAG3679/mixed4TiB/262144
+    regression_test.go:266: actual periodic native base map logical=4398046511104 block=262144 unique=13 compact physical-period spans=2 mapped=2199022731264
+    regression_test.go:431: actual mixed allocation state unique verified nodes=13 base runs=2 merged overlay runs=3
+    regression_test.go:433: actual producer records=32774 coalesced fills=2 output block=262144 logical=4398046511104 fill bytes=2199023255552 aligned mapped=2199022731264 delegated unaligned=524288 physical distinct nodes=13 map bytes=34940 pattern bytes=524288 bounded calls=577
+--- PASS: TestActualMixedPeriodicDAG3679 (0.29s)
+    --- PASS: TestActualMixedPeriodicDAG3679/mixed128MiB (0.26s)
+        --- PASS: TestActualMixedPeriodicDAG3679/mixed128MiB/4096 (0.21s)
+        --- PASS: TestActualMixedPeriodicDAG3679/mixed128MiB/65536 (0.03s)
+        --- PASS: TestActualMixedPeriodicDAG3679/mixed128MiB/262144 (0.02s)
+    --- PASS: TestActualMixedPeriodicDAG3679/mixed4TiB (0.03s)
+        --- PASS: TestActualMixedPeriodicDAG3679/mixed4TiB/4096 (0.00s)
+        --- PASS: TestActualMixedPeriodicDAG3679/mixed4TiB/65536 (0.01s)
+        --- PASS: TestActualMixedPeriodicDAG3679/mixed4TiB/262144 (0.01s)
+PASS
+ok  	command-line-arguments	0.294s

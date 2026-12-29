@@ -198,6 +198,22 @@ func TestActualMixedPeriodicDAG3679(t *testing.T) {
 					if e != nil || reads != len(nodes) {
 						t.Fatal("actual distinct period summary", reads, len(nodes), e)
 					}
+					if _, _, e = periodSummary3679(geo, root.ref, nodes, reads-1, 1<<14); e == nil {
+						t.Fatal("distinct-node budget not enforced")
+					}
+					if _, _, e = periodSummary3679(geo, root.ref, nodes, 4096, 1); e == nil {
+						t.Fatal("retained row budget not enforced")
+					}
+					missing := map[volRef][]byte{}
+					for ref, raw := range nodes {
+						if ref != root.ref {
+							missing[ref] = raw
+						}
+					}
+					if _, _, e = periodSummary3679(geo, root.ref, missing, 4096, 1<<14); e == nil {
+						t.Fatal("missing verified root accepted")
+					}
+
 					var summaryBytes uint64
 					for _, q := range periods {
 						summaryBytes += q.hi - q.lo
@@ -611,6 +627,10 @@ func periodSummary3679(geo volGeo, root volRef, nodes map[volRef][]byte, nodeBud
 		if e != nil {
 			return cached{}, e
 		}
+		if n.base.n != 0 || n.geo != geo || n.level != int(ref.level) {
+			return cached{}, fmt.Errorf("unresolved or incompatible map node")
+		}
+
 		var out cached
 		if n.leaf {
 			for _, r := range n.rows {
