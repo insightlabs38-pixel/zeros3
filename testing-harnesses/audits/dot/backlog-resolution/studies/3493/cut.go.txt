@@ -1,0 +1,53 @@
+// TrainingCutManifest is an explicit producer contract, not inferred from
+// filenames. Verification binds its declared state to a retained checkpoint
+// generation; it does not execute the producer or promise deterministic
+// replay for arbitrary frameworks or validate an external dataset.
+type TrainingCutManifest struct{
+ Version int `json:"version"`
+ Producer string `json:"producer"`
+ Phase string `json:"phase"`
+ Step uint64 `json:"step"`
+ DatasetSHA256 string `json:"dataset_sha256"`
+ Sampler json.RawMessage `json:"sampler"`
+ RNG json.RawMessage `json:"rng"`
+ Files []TrainingCutFile `json:"files"`
+ Tensors []TrainingCutTensor `json:"tensors"`
+}
+type TrainingCutFile struct {Path string `json:"path"`;SHA256 string `json:"sha256"`}
+type TrainingCutTensor struct {
+ Name string `json:"name"`;Dir string `json:"dir"`;Format string `json:"format"`;Role string `json:"role"`;DType string `json:"dtype"`;Shape []int64 `json:"shape"`;SHA256 string `json:"sha256"`
+}
+type TrainingCutReceipt struct {
+ Tree,Commitment,ManifestSHA256 string
+ Generation uint64
+ Manifest TrainingCutManifest
+ TensorBytes,FileBytes int64
+}
+func trainingCutError(reason string)error{return fmt.Errorf("training cut: %s",reason)}
+func trainingCutObject(b json.RawMessage)bool{var m map[string]json.RawMessage;return json.Unmarshal(b,&m)==nil&&len(m)>0}
+// CheckpointVerifyTrainingCut independently verifies the producer-declared
+// optimizer-complete cut and every referenced state file and tensor. All
+// tensor-bearing physical files must be explicitly bound by the contract.
+func(s *Store)CheckpointVerifyTrainingCut(id string,gen uint64)(res TrainingCutReceipt,err error){
+ c,e:=s.CheckpointOpen(id,gen);if e!=nil{return res,e};defer c.Close();if !c.Status().Complete{return res,trainingCutError("checkpoint layout incomplete")}
+ root:=c.r.Root();r,e:=c.r.Open("/training-cut.json");if e!=nil{return res,e};if r.Info.Size<=0||r.Info.Size>ckMaxMetadata{return res,trainingCutError("manifest size")}
+ // Use the checkpoint metadata budget, and stream through a tee so the
+ // exact manifest wire identity includes whitespace and final newline.
+ h:=sha256.New();dec:=json.NewDecoder(io.TeeReader(io.NewSectionReader(r,0,r.Info.Size),h));dec.DisallowUnknownFields()
+ var m TrainingCutManifest;if e=dec.Decode(&m);e!=nil{return res,e};var extra json.RawMessage;if e=dec.Decode(&extra);e!=io.EOF{return res,trainingCutError("trailing manifest content")}
+ if m.Version!=1||m.Producer==""||m.Phase!="optimizer-complete"||!trainingCutObject(m.Sampler)||!trainingCutObject(m.RNG){return res,trainingCutError("missing or unsupported producer cut state")}
+ if _,ok:=hexDigest(m.DatasetSHA256);!ok{return res,trainingCutError("dataset identity")}
+ files:=map[string]TrainingCutFile{}
+ for _,f:=range m.Files{if !strings.HasPrefix(f.Path,"/")||path.Clean(f.Path)!=f.Path||f.Path=="/"||f.Path=="/training-cut.json"{return res,trainingCutError("noncanonical state file path")};if _,ok:=hexDigest(f.SHA256);!ok{return res,trainingCutError("file digest")};if _,ok:=files[f.Path];ok{return res,trainingCutError("duplicate state file")};files[f.Path]=f}
+ type key struct{dir,format,name string};want:=map[key]TrainingCutTensor{};parameters,optimizer:=0,0
+ for _,t:=range m.Tensors{k:=key{t.Dir,t.Format,t.Name};if t.Name==""||t.Format==""||t.DType==""||t.Shape==nil{return res,trainingCutError("missing tensor identity")};if _,ok:=hexDigest(t.SHA256);!ok{return res,trainingCutError("tensor digest")};if _,ok:=want[k];ok{return res,trainingCutError("duplicate tensor identity")};switch t.Role{case "parameter":parameters++;case "optimizer":optimizer++;case "auxiliary":default:return res,trainingCutError("unsupported tensor role")};want[k]=t}
+ if parameters==0||optimizer==0||len(files)==0{return res,trainingCutError("missing critical state inventory")}
+ ts:=c.Tensors();if len(ts)!=len(want){return res,trainingCutError("tensor inventory differs")}
+ for i:=range ts{t:=&ts[i];k:=key{t.Dir,t.Format,t.Name};w,ok:=want[k];if !ok||w.DType!=t.DType||t.Shape==nil||!slices.Equal(w.Shape,t.Shape){return res,trainingCutError("tensor layout differs")};for _,p:=range t.parts{f:="/"+strings.TrimPrefix(p.file,"/");if _,ok:=files[f];!ok{return res,trainingCutError("tensor source file unbound")}}}
+ for _,f:=range m.Files{rd,e:=c.r.Open(f.Path);if e!=nil{return res,e};hh:=sha256.New();n,e:=io.Copy(hh,io.NewSectionReader(rd,0,rd.Info.Size));if e!=nil{return res,e};if n!=rd.Info.Size||hex.EncodeToString(hh.Sum(nil))!=f.SHA256{return res,trainingCutError("state file digest differs")};if n>math.MaxInt64-res.FileBytes{return res,trainingCutError("file byte accounting overflow")};res.FileBytes+=n}
+ for i:=range ts{t:=&ts[i];w:=want[key{t.Dir,t.Format,t.Name}];hh:=sha256.New();n:=&trainingCutCounter{w:hh};if e:=c.Write(n,t,nil,nil);e!=nil{return res,e};if hex.EncodeToString(hh.Sum(nil))!=w.SHA256{return res,trainingCutError("tensor digest differs")};if n.n>math.MaxInt64-res.TensorBytes{return res,trainingCutError("tensor byte accounting overflow")};res.TensorBytes+=n.n}
+ res.Tree,res.Generation,res.Commitment,res.ManifestSHA256,res.Manifest=root.Tree,root.Gen,hex.EncodeToString(root.commit[:]),hex.EncodeToString(h.Sum(nil)),m
+ return res,nil
+}
+type trainingCutCounter struct{w io.Writer;n int64}
+func(c *trainingCutCounter)Write(p []byte)(int,error){n,e:=c.w.Write(p);if int64(n)>math.MaxInt64-c.n{return 0,trainingCutError("tensor size overflow")};c.n+=int64(n);return n,e}

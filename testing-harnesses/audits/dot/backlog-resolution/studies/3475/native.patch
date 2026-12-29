@@ -1,0 +1,517 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342550,3 +342550,514 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// EROFSTarIndexOptions builds an EROFS 512-byte metadata image that refers
++// to one explicitly pinned TAR volume as device 1. It does not fetch or
++// copy ordinary file payloads. GNU sparse holes are native chunk holes.
++type EROFSTarIndexOptions struct {
++	Offset, Length int64
++	UUID           [16]byte
++	Label          string
++	Epoch          time.Time
++	Verify         bool
++	ExpectedSHA256 string
++}
++type EROFSTarIndexResult struct {
++	Index, Source, SourceCommitment, IndexSHA256                                                                       string
++	Generation, SourceGeneration                                                                                       uint64
++	SourceOffset, SourceSize, IndexSize, LogicalBytes, MappedBytes, HoleBytes, Files, Directories, Symlinks, Hardlinks int64
++}
++type erofsTarNode struct {
++	name                         string
++	hdr                          tar.Header
++	kind                         byte
++	attrs                        []byte
++	ext                          []TarExtent
++	nid, parent                  uint64
++	serial, links, dirLinks      uint32
++	size, chunk, table, physical int64
++	children                     []erofsTarDirent
++}
++type erofsTarDirent struct {
++	name string
++	nid  uint64
++	kind byte
++}
++
++const erofsTarBlock = int64(512)
++
++func erofsTarBad(s string) error { return fmt.Errorf("EROFS TAR index: %s", s) }
++func erofsTarAlign(n, a int64) (int64, error) {
++	if n < 0 || n > math.MaxInt64-a+1 {
++		return 0, erofsTarBad("extent overflow")
++	}
++	return (n + a - 1) &^ (a - 1), nil
++}
++func erofsTarAttrs(h tar.Header) ([]byte, error) {
++	a := h.Xattrs
++	if len(a) == 0 {
++		return nil, nil
++	}
++	b := make([]byte, 12)
++	for _, name := range slices.Sorted(maps.Keys(a)) {
++		val := a[name]
++		var idx byte
++		var suffix string
++		switch {
++		case strings.HasPrefix(name, "user."):
++			idx, suffix = 1, strings.TrimPrefix(name, "user.")
++		case name == "system.posix_acl_access":
++			idx = 2
++		case name == "system.posix_acl_default":
++			idx = 3
++		case strings.HasPrefix(name, "trusted."):
++			idx, suffix = 4, strings.TrimPrefix(name, "trusted.")
++		case strings.HasPrefix(name, "security."):
++			idx, suffix = 6, strings.TrimPrefix(name, "security.")
++		default:
++			return nil, erofsTarBad("unrepresentable xattr namespace")
++		}
++		if len(suffix) > 255 || len(val) > math.MaxUint16 || strings.IndexByte(suffix, 0) >= 0 || len(suffix) == 0 && idx != 2 && idx != 3 {
++			return nil, erofsTarBad("xattr size or name")
++		}
++		at := len(b)
++		b = append(b, byte(len(suffix)), idx, 0, 0)
++		binary.LittleEndian.PutUint16(b[at+2:], uint16(len(val)))
++		b = append(b, suffix...)
++		b = append(b, val...)
++		for len(b)%4 != 0 {
++			b = append(b, 0)
++		}
++		if (len(b)-12)/4+1 > math.MaxUint16 {
++			return nil, erofsTarBad("inode xattr capacity")
++		}
++	}
++	return b, nil
++}
++func erofsTarDir(n *erofsTarNode, fn func([]byte, int64) error) (int64, error) {
++	rows := make([]erofsTarDirent, 0, len(n.children)+2)
++	rows = append(rows, erofsTarDirent{".", n.nid, 2}, erofsTarDirent{"..", n.parent, 2})
++	rows = append(rows, n.children...)
++	sort.Slice(rows, func(i, j int) bool { return rows[i].name < rows[j].name })
++	var total int64
++	first, used := 0, 0
++	emit := func(last int, full bool) error {
++		g := rows[first:last]
++		size := used
++		if full {
++			size = int(erofsTarBlock)
++		}
++		if fn != nil {
++			b := make([]byte, size)
++			names := 12 * len(g)
++			for i, r := range g {
++				j := 12 * i
++				binary.LittleEndian.PutUint64(b[j:], r.nid)
++				binary.LittleEndian.PutUint16(b[j+8:], uint16(names))
++				b[j+10] = r.kind
++				copy(b[names:], r.name)
++				names += len(r.name)
++			}
++			if e := fn(b, total); e != nil {
++				return e
++			}
++		}
++		total += int64(size)
++		return nil
++	}
++	for i, r := range rows {
++		if len(r.name) == 0 || len(r.name) > 255 || strings.ContainsAny(r.name, "/\x00") || i > 0 && rows[i-1].name == r.name {
++			return 0, erofsTarBad("directory name")
++		}
++		need := 12 + len(r.name)
++		if used > 0 && used+need > int(erofsTarBlock) {
++			if e := emit(i, true); e != nil {
++				return 0, e
++			}
++			first = i
++			used = 0
++		}
++		used += need
++	}
++	if used > 0 {
++		if e := emit(len(rows), false); e != nil {
++			return 0, e
++		}
++	}
++	return total, nil
++}
++func erofsTarChunk(n *erofsTarNode) (int64, error) {
++	chunk := erofsTarBlock
++	for chunk < 1<<40 && chunk <= max(n.size, erofsTarBlock)/2 {
++		next := chunk * 2
++		ok := true
++		for _, e := range n.ext {
++			if e.Logical%next != 0 || e.Length%next != 0 && e.Logical+e.Length != n.size {
++				ok = false
++				break
++			}
++		}
++		if !ok {
++			break
++		}
++		chunk = next
++	}
++	return chunk, nil
++}
++func (s *Store) VolumeBuildEROFSTarIndex(ctx context.Context, volume string, gen uint64, o EROFSTarIndexOptions) (res EROFSTarIndexResult, err error) {
++	if len(o.Label) > 16 || strings.IndexByte(o.Label, 0) >= 0 {
++		return res, erofsTarBad("image label")
++	}
++	if o.Epoch.IsZero() {
++		o.Epoch = time.Unix(0, 0).UTC()
++	}
++	v, e := s.VolumeOpenTAR(volume, gen, o.Offset, o.Length)
++	if e != nil {
++		return res, e
++	}
++	defer v.Close()
++	src := v.owner.Root()
++	res.Source, res.SourceGeneration, res.SourceOffset, res.SourceSize, res.SourceCommitment = src.Volume, src.Gen, v.offset, v.size, hex.EncodeToString(src.commit[:])
++	if v.size%erofsTarBlock != 0 || v.size/erofsTarBlock > math.MaxUint32 || v.size == 0 {
++		return res, erofsTarBad("external TAR device block geometry")
++	}
++	byPath := map[string]*erofsTarNode{}
++	var hard []TarNode
++	for _, t := range v.nodes {
++		if e := ctx.Err(); e != nil {
++			return res, e
++		}
++		h := t.Header
++		var kind byte
++		switch h.Typeflag {
++		case tar.TypeReg:
++			kind = 1
++		case tar.TypeDir:
++			kind = 2
++		case tar.TypeSymlink:
++			kind = 7
++		case tar.TypeLink:
++			hard = append(hard, t)
++			continue
++		default:
++			return res, erofsTarBad("unrepresentable TAR inode type")
++		}
++		if h.Uid < 0 || h.Gid < 0 || uint64(h.Uid) > math.MaxUint32 || uint64(h.Gid) > math.MaxUint32 {
++			return res, erofsTarBad("TAR owner ID")
++		}
++		attrs, e := erofsTarAttrs(h)
++		if e != nil {
++			return res, e
++		}
++		byPath[t.Name] = &erofsTarNode{name: t.Name, hdr: h, kind: kind, attrs: attrs, ext: t.extents, links: 1}
++	}
++	for _, t := range hard {
++		f, e := v.OpenFile(t.Name)
++		if e != nil {
++			return res, e
++		}
++		n := byPath[f.node.Name]
++		if n == nil || n.kind != 1 || n.links == math.MaxUint32 {
++			return res, erofsTarBad("hardlink target")
++		}
++		byPath[t.Name] = n
++		n.links++
++		res.Hardlinks++
++	}
++	// Tar archives may omit explicit directory headers. Synthesize only
++	// missing directory parents; reject a non-directory parent conflict.
++	synth := func(name string) *erofsTarNode {
++		return &erofsTarNode{name: name, hdr: tar.Header{Mode: 0o755, ModTime: o.Epoch, Typeflag: tar.TypeDir}, kind: 2, links: 1}
++	}
++	if byPath[""] == nil {
++		byPath[""] = synth("")
++	}
++	if byPath[""].kind != 2 {
++		return res, erofsTarBad("archive root")
++	}
++	for _, name := range slices.Sorted(maps.Keys(byPath)) {
++		if name == "" {
++			continue
++		}
++		for parent := path.Dir(name); parent != "."; parent = path.Dir(parent) {
++			if n := byPath[parent]; n != nil {
++				if n.kind != 2 {
++					return res, erofsTarBad("archive parent is not directory")
++				}
++			} else {
++				byPath[parent] = synth(parent)
++			}
++		}
++	}
++	names := slices.Sorted(maps.Keys(byPath))
++	seen := map[*erofsTarNode]bool{}
++	var nodes []*erofsTarNode
++	for _, name := range names {
++		n := byPath[name]
++		if !seen[n] {
++			seen[n] = true
++			if uint64(len(nodes)) >= math.MaxUint32 {
++				return res, erofsTarBad("inode count")
++			}
++			n.serial = uint32(len(nodes) + 1)
++			nodes = append(nodes, n)
++		}
++		if name != "" {
++			parent := path.Dir(name)
++			if parent == "." {
++				parent = ""
++			}
++			p := byPath[parent]
++			if p == nil || p.kind != 2 {
++				return res, erofsTarBad("archive parent")
++			}
++			p.children = append(p.children, erofsTarDirent{path.Base(name), 0, n.kind})
++			if n.kind == 2 {
++				if p.dirLinks == math.MaxUint32-2 {
++					return res, erofsTarBad("directory link count")
++				}
++				p.dirLinks++
++			}
++		}
++	}
++	var metaPos int64
++	for _, n := range nodes {
++		n.nid = uint64(metaPos / 32)
++		switch n.kind {
++		case 2:
++			n.size, e = erofsTarDir(n, nil)
++			n.links = 2 + n.dirLinks
++			res.Directories++
++		case 7:
++			n.size = int64(len(n.hdr.Linkname))
++			res.Symlinks++
++		case 1:
++			n.size = n.hdr.Size
++			n.chunk, e = erofsTarChunk(n)
++			res.Files++
++			res.LogicalBytes += n.size
++			for _, x := range n.ext {
++				res.MappedBytes += x.Length
++			}
++		}
++		if e != nil || n.size < 0 {
++			return res, cmp.Or(e, erofsTarBad("inode size"))
++		}
++		if metaPos > math.MaxInt64-int64(len(n.attrs))-64 {
++			return res, erofsTarBad("inode geometry")
++		}
++		end := metaPos + 64 + int64(len(n.attrs))
++		if n.kind == 1 {
++			n.table, e = erofsTarAlign(end, 8)
++			if e != nil {
++				return res, e
++			}
++			count := n.size / n.chunk
++			if n.size%n.chunk != 0 {
++				count++
++			}
++			if count > (math.MaxInt64-n.table)/8 {
++				return res, erofsTarBad("chunk map size")
++			}
++			end = n.table + count*8
++		}
++		metaPos, e = erofsTarAlign(end, 32)
++		if e != nil {
++			return res, e
++		}
++	}
++	for _, n := range nodes {
++		n.children = nil
++	}
++	for _, name := range names {
++		if name == "" {
++			continue
++		}
++		parent := path.Dir(name)
++		if parent == "." {
++			parent = ""
++		}
++		p, n := byPath[parent], byPath[name]
++		p.children = append(p.children, erofsTarDirent{path.Base(name), n.nid, n.kind})
++		if n.kind == 2 {
++			n.parent = p.nid
++		}
++	}
++	meta, e := erofsTarAlign(metaPos, erofsTarBlock)
++	if e != nil || meta > math.MaxInt64-3*erofsTarBlock {
++		return res, erofsTarBad("metadata size")
++	}
++	total := 3*erofsTarBlock + meta
++	for _, n := range nodes {
++		if n.kind == 1 {
++			continue
++		}
++		n.physical = total
++		padded, e := erofsTarAlign(n.size, erofsTarBlock)
++		if e != nil || padded > math.MaxInt64-total {
++			return res, erofsTarBad("primary image size")
++		}
++		total += padded
++	}
++	if total/erofsTarBlock > math.MaxUint32 || uint64(total/erofsTarBlock)+uint64(v.size/erofsTarBlock) > 1<<32 || total > volMaxSize {
++		return res, erofsTarBad("device address capacity")
++	}
++	res.IndexSize = total
++	res.HoleBytes = res.LogicalBytes - res.MappedBytes
++	geo, e := VolumeGeometry{volDefaultBlock, volDefaultFanout}.geo()
++	if e != nil {
++		return res, e
++	}
++	w, e := s.volWriter(&VolumeRoot{Volume: newUUIDv7(), Size: total, geo: geo}, 0)
++	if e != nil {
++		return res, e
++	}
++	defer w.Close()
++	release, e := s.ingestSlots.acquireFor(ctx, "erofs tar "+w.vol)
++	if e != nil {
++		return res, e
++	}
++	defer release()
++	write := func(b []byte, off int64) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		k, e := w.WriteAt(b, off)
++		if k != len(b) {
++			return cmp.Or(e, io.ErrShortWrite)
++		}
++		return e
++	}
++	header := make([]byte, 3*erofsTarBlock)
++	b := header[1024:1152]
++	binary.LittleEndian.PutUint32(b, 0xe0f5e1e2)
++	binary.LittleEndian.PutUint32(b[8:], 2)
++	b[12] = 9
++	binary.LittleEndian.PutUint64(b[16:], uint64(len(nodes)))
++	binary.LittleEndian.PutUint64(b[24:], uint64(o.Epoch.Unix()))
++	binary.LittleEndian.PutUint32(b[32:], uint32(o.Epoch.Nanosecond()))
++	binary.LittleEndian.PutUint32(b[36:], uint32(total/erofsTarBlock))
++	binary.LittleEndian.PutUint32(b[40:], 3)
++	copy(b[48:64], o.UUID[:])
++	copy(b[64:80], o.Label)
++	binary.LittleEndian.PutUint32(b[80:], 8)
++	binary.LittleEndian.PutUint16(b[86:], 1)
++	binary.LittleEndian.PutUint16(b[88:], 9)
++	binary.LittleEndian.PutUint32(header[1152+64:], uint32(v.size/erofsTarBlock))
++	binary.LittleEndian.PutUint32(header[1152+68:], uint32(total/erofsTarBlock))
++	if e = write(header, 0); e != nil {
++		return res, e
++	}
++	for _, n := range nodes {
++		h := make([]byte, 64+len(n.attrs))
++		layout := uint16(0)
++		arg := uint32(n.physical / erofsTarBlock)
++		if n.kind == 1 {
++			layout = 4
++			arg = 32 + uint32(bits.TrailingZeros64(uint64(n.chunk/erofsTarBlock)))
++		}
++		binary.LittleEndian.PutUint16(h, 1|layout<<1)
++		if len(n.attrs) > 0 {
++			binary.LittleEndian.PutUint16(h[2:], uint16((len(n.attrs)-12)/4+1))
++		}
++		typ := uint16(0x8000)
++		if n.kind == 2 {
++			typ = 0x4000
++		} else if n.kind == 7 {
++			typ = 0xa000
++		}
++		binary.LittleEndian.PutUint16(h[4:], typ|uint16(n.hdr.Mode&0xfff))
++		binary.LittleEndian.PutUint64(h[8:], uint64(n.size))
++		binary.LittleEndian.PutUint32(h[16:], arg)
++		binary.LittleEndian.PutUint32(h[20:], n.serial)
++		binary.LittleEndian.PutUint32(h[24:], uint32(n.hdr.Uid))
++		binary.LittleEndian.PutUint32(h[28:], uint32(n.hdr.Gid))
++		binary.LittleEndian.PutUint64(h[32:], uint64(n.hdr.ModTime.Unix()))
++		binary.LittleEndian.PutUint32(h[40:], uint32(n.hdr.ModTime.Nanosecond()))
++		binary.LittleEndian.PutUint32(h[44:], n.links)
++		copy(h[64:], n.attrs)
++		if e = write(h, 3*erofsTarBlock+int64(n.nid)*32); e != nil {
++			return res, e
++		}
++		if n.kind == 1 {
++			var buf [4096]byte
++			used := 0
++			tableAt := 3*erofsTarBlock + n.table
++			ix := 0
++			flush := func() error {
++				if used == 0 {
++					return nil
++				}
++				e := write(buf[:used], tableAt)
++				tableAt += int64(used)
++				used = 0
++				return e
++			}
++			for at := int64(0); at < n.size; {
++				k := min(n.chunk, n.size-at)
++				end := at + k
++				for ix < len(n.ext) && n.ext[ix].Logical+n.ext[ix].Length <= at {
++					ix++
++				}
++				block := uint32(0xffffffff)
++				dev := uint16(0)
++				if ix < len(n.ext) && n.ext[ix].Logical < end {
++					r := n.ext[ix]
++					if r.Logical > at || r.Logical+r.Length < end {
++						return res, erofsTarBad("chunk crosses sparse extent")
++					}
++					phys := r.Physical + at - r.Logical
++					if phys%erofsTarBlock != 0 || phys < 0 || phys > v.size || k > v.size-phys {
++						return res, erofsTarBad("chunk source geometry")
++					}
++					block = uint32(phys / erofsTarBlock)
++					dev = 1
++				}
++				clear(buf[used : used+8])
++				binary.LittleEndian.PutUint16(buf[used+2:], dev)
++				binary.LittleEndian.PutUint32(buf[used+4:], block)
++				used += 8
++				if used == len(buf) {
++					if e = flush(); e != nil {
++						return res, e
++					}
++				}
++				at = end
++			}
++			if e = flush(); e != nil {
++				return res, e
++			}
++		}
++	}
++	for _, n := range nodes {
++		switch n.kind {
++		case 2:
++			k, e := erofsTarDir(n, func(b []byte, off int64) error { return write(b, n.physical+off) })
++			if e != nil || k != n.size {
++				return res, cmp.Or(e, erofsTarBad("directory plan differs"))
++			}
++		case 7:
++			if n.size > 0 {
++				if e = write([]byte(n.hdr.Linkname), n.physical); e != nil {
++					return res, e
++				}
++			}
++		}
++	}
++	if o.Verify || o.ExpectedSHA256 != "" {
++		h := sha256.New()
++		if _, e = io.CopyBuffer(h, io.NewSectionReader(w, 0, total), make([]byte, 1<<20)); e != nil {
++			return res, e
++		}
++		res.IndexSHA256 = hex.EncodeToString(h.Sum(nil))
++		if o.ExpectedSHA256 != "" && res.IndexSHA256 != strings.ToLower(o.ExpectedSHA256) {
++			return res, erofsTarBad("staged index SHA differs")
++		}
++	}
++	out, e := w.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Index, res.Generation = out.Volume, out.Gen
++	return res, nil
++}

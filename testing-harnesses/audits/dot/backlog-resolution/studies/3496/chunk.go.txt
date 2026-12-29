@@ -1,0 +1,28 @@
+// Chunk-map selection is a representation optimization, not an input
+// size ceiling. Budget exhaustion simply retains the inline/plain plan.
+type erofsBuildChunkRun struct{id uint32; count int64}
+type erofsBuildChunkRef struct{n *erofsBuildNode; off,length int64; block uint32}
+type erofsBuildChunkPool struct{refs []erofsBuildChunkRef;by map[[32]byte][]uint32;entries int64}
+var erofsChunkPlanBudget=errors.New("EROFS chunk-map candidate budget")
+func erofsBuildChunkPlan(ctx context.Context,r *FileTreeReader,n *erofsBuildNode,p *erofsBuildChunkPool,budget int64)(runs []erofsBuildChunkRun,refs []erofsBuildChunkRef,keys map[[32]byte][]uint32,holes,reused,readBytes int64,err error){
+ f,e:=r.Open(n.full);if e!=nil{return nil,nil,nil,0,0,0,e};keys=map[[32]byte][]uint32{}
+ count:=n.size/erofsBuildBlock;if n.size%erofsBuildBlock!=0{count++}
+ base:=uint64(len(p.refs));var at int64;var raw,other [4096]byte;var lastID uint32;lastValid:=false
+ zero:=raw
+ add:=func(id uint32,k int64)error{if k<=0{return nil};if i:=len(runs)-1;i>=0&&runs[i].id==id{runs[i].count+=k;return nil};if p.entries+int64(len(runs))+int64(len(refs))>=budget{return erofsChunkPlanBudget};runs=append(runs,erofsBuildChunkRun{id,k});return nil}
+ hole:=func(k int64)error{if e:=add(math.MaxUint32,k);e!=nil{return e};holes+=k;at+=k;return nil}
+ match:=func(id uint32)(bool,error){
+  if lastValid&&id==lastID{return bytes.Equal(raw[:],other[:]),nil}
+  var q erofsBuildChunkRef;if uint64(id)<base{q=p.refs[id]}else{q=refs[uint64(id)-base]}
+  rd,e:=r.Open(q.n.full);if e!=nil{return false,e};clear(other[:]);nn,e:=rd.ReadAt(other[:q.length],q.off);if e!=nil||int64(nn)!=q.length{return false,cmp.Or(e,io.ErrUnexpectedEOF)};readBytes+=q.length;lastID,lastValid=id,true
+  return bytes.Equal(raw[:],other[:]),nil
+ }
+ one:=func()error{
+  if e:=ctx.Err();e!=nil{return e};off:=at*erofsBuildBlock;k:=min(erofsBuildBlock,n.size-off);clear(raw[:]);nn,e:=f.ReadAt(raw[:k],off);if e!=nil||int64(nn)!=k{return cmp.Or(e,io.ErrUnexpectedEOF)};readBytes+=k
+  if raw==zero{return hole(1)};sum:=sha256.Sum256(raw[:]);var id uint32;found:=false
+  for _,ids:=range [][]uint32{p.by[sum],keys[sum]}{for _,j:=range ids{ok,e:=match(j);if e!=nil{return e};if ok{id,found=j,true;break}};if found{break}}
+  if found{reused++}else{if base+uint64(len(refs))>=math.MaxUint32||p.entries+int64(len(runs))+int64(len(refs))>=budget{return erofsChunkPlanBudget};id=uint32(base+uint64(len(refs)));refs=append(refs,erofsBuildChunkRef{n:n,off:off,length:k});keys[sum]=append(keys[sum],id);copy(other[:],raw[:]);lastID,lastValid=id,true}
+  if e:=add(id,1);e!=nil{return e};at++;return nil
+ }
+ e=f.Extents(func(z FileTreeExtent)error{lo:=z.Off/erofsBuildBlock;hi:=(z.Off+z.Len-1)/erofsBuildBlock+1;if lo>at{if e:=hole(lo-at);e!=nil{return e}};for at<min(hi,count){if e:=one();e!=nil{return e}};return nil});if e==nil&&at<count{e=hole(count-at)};return runs,refs,keys,holes,reused,readBytes,e
+}

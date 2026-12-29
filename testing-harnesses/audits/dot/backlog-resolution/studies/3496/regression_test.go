@@ -1,0 +1,24 @@
+package main
+import("context";"crypto/sha256";"encoding/hex";"encoding/json";"fmt";"io";"io/fs";"os";"os/exec";"path/filepath";"testing";"time")
+func TestBacklogNativeEROFSChunkWriter3496(t *testing.T){
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ type ref struct{Size int64;WireSHA string `json:"wire_sha"`;MetadataZone int64 `json:"metadata_zone"`;InlineInodes int64 `json:"inline_inodes"`;InlineBytes int64 `json:"inline_bytes"`;ChunkedInodes int64 `json:"chunked_inodes"`;ChunkRows int64 `json:"chunk_rows"`;HoleRows int64 `json:"hole_rows"`;ReusedRows int64 `json:"reused_rows"`;UniqueChunkBlocks int64 `json:"unique_chunk_blocks"`}
+ get:=func(n string)ref{var r ref;b,e:=os.ReadFile("/tmp/zs-resume/studies/3495/out/"+n+".json");must(e);must(json.Unmarshal(b,&r));return r}
+ d:="/workspace/scratch/59970b1bf780/zs-erofs3448";store:=t.TempDir();s,e:=OpenStore(store);must(e)
+ epoch:=time.Unix(1610000000,0).UTC();zero:=uint32(0);var uuid [16]byte;u,e:=hex.DecodeString("12345678123456789abcdef012345678");must(e);copy(uuid[:],u)
+ run:=func(tag,src string)(ref,EROFSBuildResult){
+  want:=get(tag);tree,e:=s.fileTreeNew();must(e);defer tree.Close();_,e=tree.SyncDir(src,"/",FileTreeSyncOptions{Checksum:true});must(e)
+  must(filepath.WalkDir(src,func(p string,d fs.DirEntry,e error)error{if e!=nil{return e};rel,e:=filepath.Rel(src,p);if e!=nil{return e};if rel=="."{rel=""};return tree.SetAttr("/"+filepath.ToSlash(rel),FileTreeAttr{UID:&zero,GID:&zero,Mtime:&epoch})}))
+  root,e:=tree.Commit();must(e);must(tree.Close())
+  opts:=EROFSBuildOptions{UUID:uuid,Label:"ZSCORE3",Epoch:epoch,Verify:true,ExpectedSHA256:want.WireSHA}
+  out,e:=s.FileTreeBuildEROFS(context.Background(),root.Tree,root.Gen,opts);must(e);if out.Size!=want.Size||out.MetadataZone!=want.MetadataZone||out.SHA256!=want.WireSHA||out.InlineInodes!=want.InlineInodes||out.InlineBytes!=want.InlineBytes||out.ChunkedInodes!=want.ChunkedInodes||out.ChunkRows!=want.ChunkRows||out.HoleRows!=want.HoleRows||out.ReusedRows!=want.ReusedRows||out.UniqueChunkBlocks!=want.UniqueChunkBlocks||out.NamedBytes==0{t.Fatal("native hybrid receipt",out,want)}
+  if tag=="original"{old:=EROFSBuildOptions{UUID:uuid,Label:"ZSCORE2",Epoch:epoch,NoChunkMap:true,Verify:true,ExpectedSHA256:"7b10d1f02a469cfc624f3ca400237a69575bc0981aab2c331db01092a0867dcf"};x,e:=s.FileTreeBuildEROFS(context.Background(),root.Tree,root.Gen,old);must(e);if x.Size!=3317760||x.ChunkRows!=0{t.Fatal("inline compatibility",x)};old.NoChunkMap=false;old.ChunkPlanEntries=1;x,e=s.FileTreeBuildEROFS(context.Background(),root.Tree,root.Gen,old);must(e);if x.Size!=3317760||x.ChunkRows!=0{t.Fatal("planner budget fallback",x)}}
+  if tag=="holdout"{baseline:=get("holdout-inline");opts.NoChunkMap=true;opts.ExpectedSHA256=baseline.WireSHA;x,e:=s.FileTreeBuildEROFS(context.Background(),root.Tree,root.Gen,opts);must(e);if x.Size!=baseline.Size||x.ChunkRows!=0{t.Fatal("holdout inline control",x)}}
+  must(s.FileTreeDelete(root.Tree));t.Logf("actual native %s image=%d rows=%d holes=%d reuse=%d unique=%d scan=%d named=%d copied=%d",tag,out.Size,out.ChunkRows,out.HoleRows,out.ReusedRows,out.UniqueChunkBlocks,out.ChunkScanBytes,out.NamedBytes,out.CopiedBytes);return want,out
+ }
+ a,b:=run("original",filepath.Join(d,"source"));c,z:=run("holdout",filepath.Join(d,"hybrid3495-holdout"));must(s.Close());s,e=OpenStore(store);must(e);defer s.Close()
+ verify:=func(want ref,out EROFSBuildResult,src string){r,e:=s.VolumeOpenReader(out.Volume,out.Generation);must(e);defer r.Close();p:=filepath.Join(t.TempDir(),"image");f,e:=os.Create(p);must(e);h:=sha256.New();n,e:=io.Copy(io.MultiWriter(f,h),io.NewSectionReader(r,0,r.Size()));must(e);must(f.Close());if n!=want.Size||fmt.Sprintf("%x",h.Sum(nil))!=want.WireSHA{t.Fatal("native image after source retirement")};ext:=filepath.Join(t.TempDir(),"ext");must(os.Mkdir(ext,0o700));cmd:=exec.Command(filepath.Join(d,"root/usr/bin/fsck.erofs"),"--extract="+ext,"--xattrs","--no-preserve-owner",p);log,e:=cmd.CombinedOutput();if e!=nil{t.Fatalf("actual official fsck extraction: %v %s",e,log)}
+  must(filepath.WalkDir(src,func(p string,x fs.DirEntry,e error)error{if e!=nil{return e};rel,e:=filepath.Rel(src,p);if e!=nil{return e};q:=filepath.Join(ext,rel);if x.Type()&fs.ModeSymlink!=0{a,e:=os.Readlink(p);if e!=nil{return e};b,e:=os.Readlink(q);if e!=nil{return e};if a!=b{return fmt.Errorf("symlink %s differs",rel)};return nil};if x.IsDir(){_,e=os.Stat(q);return e};digest:=func(p string)([32]byte,error){f,e:=os.Open(p);if e!=nil{return [32]byte{},e};defer f.Close();h:=sha256.New();_,e=io.Copy(h,f);var z [32]byte;copy(z[:],h.Sum(nil));return z,e};a,e:=digest(p);if e!=nil{return e};b,e:=digest(q);if e!=nil{return e};if a!=b{return fmt.Errorf("file %s differs",rel)};return nil}))
+ }
+ verify(a,b,filepath.Join(d,"source"));verify(c,z,filepath.Join(d,"hybrid3495-holdout"));v,e:=s.Verify(true);must(e);if !v.OK(){t.Fatal(v.Issues)}
+}
