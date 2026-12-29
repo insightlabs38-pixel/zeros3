@@ -1,0 +1,84 @@
+=== RUN   TestBacklogALPPhysicalPareto3809
+    regression_test.go:124: actual alp_extended.zstd.parquet research=false staged=60/272423 retained including recipe=61/281355
+    regression_test.go:124: actual alp_extended.zstd.parquet research=true staged=30/121803 retained including recipe=31/170471
+    regression_test.go:124: actual airport-unique.parquet research=true staged=14/53447 retained including recipe=15/57776
+    regression_test.go:124: actual airport-mixed.parquet research=false staged=60/71073 retained including recipe=61/74885
+    regression_test.go:124: actual airport-mixed.parquet research=true staged=53/82871 retained including recipe=54/87500
+    regression_test.go:124: actual weather-mixed.parquet research=false staged=34/21131 retained including recipe=35/23557
+    regression_test.go:124: actual weather-mixed.parquet research=true staged=23/38273 retained including recipe=24/41613
+    regression_test.go:295: subset=[0 1 2 3] actual choice preparation=240.086737ms price=15.194487ms arms=54
+    regression_test.go:304: actual lanes=[raw raw raw raw] stored=268838 allocated=270336 wholeLogical=328875 3selectedLogical=986625 pareto=true
+    regression_test.go:304: actual lanes=[raw raw raw incumbent] stored=274384 allocated=274432 wholeLogical=341952 3selectedLogical=975011 pareto=true
+    regression_test.go:304: actual lanes=[raw raw raw research] stored=273846 allocated=274432 wholeLogical=360008 3selectedLogical=980632 pareto=true
+    regression_test.go:304: actual lanes=[raw raw incumbent raw] stored=275564 allocated=278528 wholeLogical=336660 3selectedLogical=799027 pareto=true
+    regression_test.go:304: actual lanes=[raw raw incumbent incumbent] stored=281110 allocated=282624 wholeLogical=349737 3selectedLogical=787413 pareto=true
+    regression_test.go:304: actual lanes=[raw raw incumbent research] stored=280572 allocated=282624 wholeLogical=367793 3selectedLogical=793034 pareto=false
+    regression_test.go:304: actual lanes=[raw raw research raw] stored=284992 allocated=286720 wholeLogical=349275 3selectedLogical=821604 pareto=false
+    regression_test.go:304: actual lanes=[raw raw research incumbent] stored=290538 allocated=290816 wholeLogical=362352 3selectedLogical=809990 pareto=false
+    regression_test.go:304: actual lanes=[raw raw research research] stored=290000 allocated=290816 wholeLogical=380408 3selectedLogical=815611 pareto=false
+    regression_test.go:304: actual lanes=[raw research raw raw] stored=291644 allocated=294912 wholeLogical=354348 3selectedLogical=931702 pareto=false
+    regression_test.go:304: actual lanes=[raw research raw incumbent] stored=297190 allocated=299008 wholeLogical=367425 3selectedLogical=920088 pareto=false
+    regression_test.go:304: actual lanes=[raw research raw research] stored=296652 allocated=299008 wholeLogical=385481 3selectedLogical=925709 pareto=false
+    regression_test.go:304: actual lanes=[raw research incumbent raw] stored=272883 allocated=274432 wholeLogical=362133 3selectedLogical=744104 pareto=true
+    regression_test.go:304: actual lanes=[raw research incumbent incumbent] stored=278429 allocated=278528 wholeLogical=375210 3selectedLogical=732490 pareto=true
+    regression_test.go:304: actual lanes=[raw research incumbent research] stored=277891 allocated=278528 wholeLogical=393266 3selectedLogical=738111 pareto=true
+    regression_test.go:304: actual lanes=[raw research research raw] stored=257188 allocated=258048 wholeLogical=374748 3selectedLogical=766681 pareto=true
+    regression_test.go:304: actual lanes=[raw research research incumbent] stored=262734 allocated=266240 wholeLogical=387825 3selectedLogical=755067 pareto=true
+    regression_test.go:304: actual lanes=[raw research research research] stored=262196 allocated=266240 wholeLogical=405881 3selectedLogical=760688 pareto=true
+    regression_test.go:304: actual lanes=[incumbent raw raw raw] stored=317746 allocated=319488 wholeLogical=391300 3selectedLogical=406409 pareto=true
+    regression_test.go:304: actual lanes=[incumbent raw raw incumbent] stored=323292 allocated=323584 wholeLogical=404377 3selectedLogical=394795 pareto=true
+    regression_test.go:304: actual lanes=[incumbent raw raw research] stored=322754 allocated=323584 wholeLogical=422433 3selectedLogical=400416 pareto=true
+    regression_test.go:304: actual lanes=[incumbent raw incumbent raw] stored=324472 allocated=327680 wholeLogical=399085 3selectedLogical=218811 pareto=true
+    regression_test.go:304: actual lanes=[incumbent raw incumbent incumbent] stored=330018 allocated=331776 wholeLogical=412162 3selectedLogical=207197 pareto=true
+    regression_test.go:304: actual lanes=[incumbent raw incumbent research] stored=329480 allocated=331776 wholeLogical=430218 3selectedLogical=212818 pareto=false
+    regression_test.go:304: actual lanes=[incumbent raw research raw] stored=333900 allocated=335872 wholeLogical=411700 3selectedLogical=241388 pareto=false
+    regression_test.go:304: actual lanes=[incumbent raw research incumbent] stored=339446 allocated=339968 wholeLogical=424777 3selectedLogical=229774 pareto=false
+    regression_test.go:304: actual lanes=[incumbent raw research research] stored=338908 allocated=339968 wholeLogical=442833 3selectedLogical=235395 pareto=false
+    regression_test.go:304: actual lanes=[incumbent research raw raw] stored=340552 allocated=344064 wholeLogical=416773 3selectedLogical=351486 pareto=false
+    regression_test.go:304: actual lanes=[incumbent research raw incumbent] stored=346098 allocated=348160 wholeLogical=429850 3selectedLogical=339872 pareto=false
+    regression_test.go:304: actual lanes=[incumbent research raw research] stored=345560 allocated=348160 wholeLogical=447906 3selectedLogical=345493 pareto=false
+    regression_test.go:304: actual lanes=[incumbent research incumbent raw] stored=321791 allocated=323584 wholeLogical=424558 3selectedLogical=163888 pareto=true
+    regression_test.go:304: actual lanes=[incumbent research incumbent incumbent] stored=327337 allocated=327680 wholeLogical=437635 3selectedLogical=152274 pareto=true
+    regression_test.go:304: actual lanes=[incumbent research incumbent research] stored=326799 allocated=327680 wholeLogical=455691 3selectedLogical=157895 pareto=true
+    regression_test.go:304: actual lanes=[incumbent research research raw] stored=306096 allocated=307200 wholeLogical=437173 3selectedLogical=186465 pareto=true
+    regression_test.go:304: actual lanes=[incumbent research research incumbent] stored=311642 allocated=315392 wholeLogical=450250 3selectedLogical=174851 pareto=true
+    regression_test.go:304: actual lanes=[incumbent research research research] stored=311104 allocated=311296 wholeLogical=468306 3selectedLogical=180472 pareto=true
+    regression_test.go:304: actual lanes=[research raw raw raw] stored=183206 allocated=184320 wholeLogical=607290 3selectedLogical=556924 pareto=true
+    regression_test.go:304: actual lanes=[research raw raw incumbent] stored=188752 allocated=192512 wholeLogical=620367 3selectedLogical=545310 pareto=true
+    regression_test.go:304: actual lanes=[research raw raw research] stored=188214 allocated=188416 wholeLogical=638423 3selectedLogical=550931 pareto=true
+    regression_test.go:304: actual lanes=[research raw incumbent raw] stored=189932 allocated=192512 wholeLogical=615075 3selectedLogical=369326 pareto=true
+    regression_test.go:304: actual lanes=[research raw incumbent incumbent] stored=195478 allocated=196608 wholeLogical=628152 3selectedLogical=357712 pareto=true
+    regression_test.go:304: actual lanes=[research raw incumbent research] stored=194940 allocated=196608 wholeLogical=646208 3selectedLogical=363333 pareto=false
+    regression_test.go:304: actual lanes=[research raw research raw] stored=199360 allocated=200704 wholeLogical=627690 3selectedLogical=391903 pareto=false
+    regression_test.go:304: actual lanes=[research raw research incumbent] stored=204906 allocated=208896 wholeLogical=640767 3selectedLogical=380289 pareto=false
+    regression_test.go:304: actual lanes=[research raw research research] stored=204368 allocated=204800 wholeLogical=658823 3selectedLogical=385910 pareto=false
+    regression_test.go:304: actual lanes=[research research raw raw] stored=206012 allocated=208896 wholeLogical=632763 3selectedLogical=502001 pareto=false
+    regression_test.go:304: actual lanes=[research research raw incumbent] stored=211558 allocated=212992 wholeLogical=645840 3selectedLogical=490387 pareto=false
+    regression_test.go:304: actual lanes=[research research raw research] stored=211020 allocated=212992 wholeLogical=663896 3selectedLogical=496008 pareto=false
+    regression_test.go:304: actual lanes=[research research incumbent raw] stored=187251 allocated=188416 wholeLogical=640548 3selectedLogical=314403 pareto=true
+    regression_test.go:304: actual lanes=[research research incumbent incumbent] stored=192797 allocated=196608 wholeLogical=653625 3selectedLogical=302789 pareto=true
+    regression_test.go:304: actual lanes=[research research incumbent research] stored=192259 allocated=192512 wholeLogical=671681 3selectedLogical=308410 pareto=true
+    regression_test.go:304: actual lanes=[research research research raw] stored=171556 allocated=172032 wholeLogical=653163 3selectedLogical=336980 pareto=true
+    regression_test.go:304: actual lanes=[research research research incumbent] stored=177102 allocated=180224 wholeLogical=666240 3selectedLogical=325366 pareto=true
+    regression_test.go:304: actual lanes=[research research research research] stored=176564 allocated=180224 wholeLogical=684296 3selectedLogical=330987 pareto=true
+    regression_test.go:295: subset=[1 2 3] actual choice preparation=240.086737ms price=15.194487ms arms=18
+    regression_test.go:304: actual lanes=[raw raw raw] stored=105357 allocated=106496 wholeLogical=109883 3selectedLogical=329649 pareto=true
+    regression_test.go:304: actual lanes=[raw raw incumbent] stored=110903 allocated=114688 wholeLogical=122960 3selectedLogical=318035 pareto=true
+    regression_test.go:304: actual lanes=[raw raw research] stored=110365 allocated=110592 wholeLogical=141016 3selectedLogical=323656 pareto=true
+    regression_test.go:304: actual lanes=[raw incumbent raw] stored=112083 allocated=114688 wholeLogical=117668 3selectedLogical=142051 pareto=true
+    regression_test.go:304: actual lanes=[raw incumbent incumbent] stored=117629 allocated=118784 wholeLogical=130745 3selectedLogical=130437 pareto=true
+    regression_test.go:304: actual lanes=[raw incumbent research] stored=117091 allocated=118784 wholeLogical=148801 3selectedLogical=136058 pareto=false
+    regression_test.go:304: actual lanes=[raw research raw] stored=121511 allocated=122880 wholeLogical=130283 3selectedLogical=164628 pareto=false
+    regression_test.go:304: actual lanes=[raw research incumbent] stored=127057 allocated=131072 wholeLogical=143360 3selectedLogical=153014 pareto=false
+    regression_test.go:304: actual lanes=[raw research research] stored=126519 allocated=126976 wholeLogical=161416 3selectedLogical=158635 pareto=false
+    regression_test.go:304: actual lanes=[research raw raw] stored=128163 allocated=131072 wholeLogical=135356 3selectedLogical=274726 pareto=false
+    regression_test.go:304: actual lanes=[research raw incumbent] stored=133709 allocated=135168 wholeLogical=148433 3selectedLogical=263112 pareto=false
+    regression_test.go:304: actual lanes=[research raw research] stored=133171 allocated=135168 wholeLogical=166489 3selectedLogical=268733 pareto=false
+    regression_test.go:304: actual lanes=[research incumbent raw] stored=109402 allocated=110592 wholeLogical=143141 3selectedLogical=87128 pareto=true
+    regression_test.go:304: actual lanes=[research incumbent incumbent] stored=114948 allocated=118784 wholeLogical=156218 3selectedLogical=75514 pareto=true
+    regression_test.go:304: actual lanes=[research incumbent research] stored=114410 allocated=114688 wholeLogical=174274 3selectedLogical=81135 pareto=true
+    regression_test.go:304: actual lanes=[research research raw] stored=93707 allocated=94208 wholeLogical=155756 3selectedLogical=109705 pareto=true
+    regression_test.go:304: actual lanes=[research research incumbent] stored=99253 allocated=102400 wholeLogical=168833 3selectedLogical=98091 pareto=true
+    regression_test.go:304: actual lanes=[research research research] stored=98715 allocated=102400 wholeLogical=186889 3selectedLogical=103712 pareto=true
+--- PASS: TestBacklogALPPhysicalPareto3809 (6.14s)
+PASS

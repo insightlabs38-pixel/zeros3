@@ -1,0 +1,4 @@
+  File "analyze.py", line 27
+    w=min(rows,key=lambda r:(cost(r),r['lanes']));assert w['pareto'] or any(q['pareto'] and cost(q)==cost(w) for q in rows))
+                                                                                                                           ^
+SyntaxError: unmatched ')'
