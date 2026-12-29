@@ -1,0 +1,44 @@
+selected 60 declarations, 6 imports, 36488 bytes
+=== RUN   TestParquetPageGeometry3668
+=== RUN   TestParquetPageGeometry3668/cols128-rg32.parquet
+    regression_test.go:18: footer=466834 chunks=8192 pages=8192 headers=212850 maxHeader=26 comp=985064 uncomp=1185434 inspect=1865130 actual page-probe calls=8192 bytes=1197914 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=6.89396ms
+=== RUN   TestParquetPageGeometry3668/cols128-rg16.parquet
+    regression_test.go:18: footer=918419 chunks=16384 pages=16384 headers=411698 maxHeader=26 comp=1074455 uncomp=1193400 inspect=2523529 actual page-probe calls=16384 bytes=1486153 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=12.29069ms
+=== RUN   TestParquetPageGeometry3668/cols256-rg16.parquet
+    regression_test.go:18: footer=1845689 chunks=32768 pages=32768 headers=823496 maxHeader=26 comp=2146121 uncomp=2382926 inspect=5052123 actual page-probe calls=32768 bytes=2969617 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=17.674875ms
+=== RUN   TestParquetPageGeometry3668/cols256-rg8.parquet
+    regression_test.go:18: footer=3599417 chunks=65536 pages=65536 headers=1576534 maxHeader=26 comp=2336503 uncomp=2413852 inspect=7589815 actual page-probe calls=65536 bytes=3913037 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=42.264384ms
+=== RUN   TestParquetPageGeometry3668/cols32-rg32.parquet
+    regression_test.go:18: footer=117256 chunks=2048 pages=2048 headers=53218 maxHeader=26 comp=245858 uncomp=295260 inspect=465746 actual page-probe calls=2048 bytes=299076 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=1.498743ms
+=== RUN   TestParquetPageGeometry3668/cols64-rg64.parquet
+    regression_test.go:18: footer=122985 chunks=2048 pages=2048 headers=57344 maxHeader=28 comp=454324 uncomp=591395 inspect=771736 actual page-probe calls=2048 bytes=511668 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=932.198µs
+=== RUN   TestParquetPageGeometry3668/cols64-rg32.parquet
+    regression_test.go:18: footer=233459 chunks=4096 pages=4096 headers=106428 maxHeader=26 comp=492808 uncomp=593389 inspect=933288 actual page-probe calls=4096 bytes=599236 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=1.879158ms
+=== RUN   TestParquetPageGeometry3668/snappy.parquet
+    regression_test.go:18: footer=3078 chunks=24 pages=48 headers=1064 maxHeader=28 comp=122959 uncomp=174265 inspect=179516 actual page-probe calls=48 bytes=24154 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=18.949µs
+=== RUN   TestParquetPageGeometry3668/gzip.parquet
+    regression_test.go:18: footer=1466 chunks=12 pages=12 headers=641 maxHeader=73 comp=80338 uncomp=209442 inspect=211561 actual page-probe calls=12 bytes=6144 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=8.633µs
+=== RUN   TestParquetPageGeometry3668/zstd.parquet
+    regression_test.go:18: footer=5118 chunks=48 pages=48 headers=1269 maxHeader=27 comp=94678 uncomp=209525 inspect=218118 actual page-probe calls=48 bytes=22142 zstdFrames=48 existing global page/header/zstd bound true/true/true wall=23.295µs
+=== RUN   TestParquetPageGeometry3668/cols32-rg32-dict.parquet
+    regression_test.go:18: footer=170533 chunks=2048 pages=4096 headers=106327 maxHeader=64 comp=242911 uncomp=256783 inspect=533655 actual page-probe calls=4096 bytes=463993 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=1.852047ms
+=== RUN   TestParquetPageGeometry3668/cols64-rg64-mixed.parquet
+    regression_test.go:18: footer=162341 chunks=2048 pages=3072 headers=94661 maxHeader=59 comp=440725 uncomp=517160 inspect=774174 actual page-probe calls=3072 bytes=616084 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=1.55622ms
+=== RUN   TestParquetPageGeometry3668/cols64-rg32-mixed.parquet
+    regression_test.go:18: footer=315307 chunks=4096 pages=6144 headers=184097 maxHeader=64 comp=486217 uncomp=542218 inspect=1041634 actual page-probe calls=6144 bytes=786552 zstdFrames=0 existing global page/header/zstd bound true/true/true wall=3.311852ms
+--- PASS: TestParquetPageGeometry3668 (0.27s)
+    --- PASS: TestParquetPageGeometry3668/cols128-rg32.parquet (0.02s)
+    --- PASS: TestParquetPageGeometry3668/cols128-rg16.parquet (0.03s)
+    --- PASS: TestParquetPageGeometry3668/cols256-rg16.parquet (0.06s)
+    --- PASS: TestParquetPageGeometry3668/cols256-rg8.parquet (0.12s)
+    --- PASS: TestParquetPageGeometry3668/cols32-rg32.parquet (0.01s)
+    --- PASS: TestParquetPageGeometry3668/cols64-rg64.parquet (0.00s)
+    --- PASS: TestParquetPageGeometry3668/cols64-rg32.parquet (0.01s)
+    --- PASS: TestParquetPageGeometry3668/snappy.parquet (0.00s)
+    --- PASS: TestParquetPageGeometry3668/gzip.parquet (0.00s)
+    --- PASS: TestParquetPageGeometry3668/zstd.parquet (0.00s)
+    --- PASS: TestParquetPageGeometry3668/cols32-rg32-dict.parquet (0.00s)
+    --- PASS: TestParquetPageGeometry3668/cols64-rg64-mixed.parquet (0.01s)
+    --- PASS: TestParquetPageGeometry3668/cols64-rg32-mixed.parquet (0.01s)
+PASS
+ok  	command-line-arguments	0.276s

@@ -1,0 +1,44 @@
+selected 60 declarations, 6 imports, 36488 bytes
+=== RUN   TestParquetBudgetReference3667
+=== RUN   TestParquetBudgetReference3667/cols128-rg32.parquet
+    regression_test.go:23: source=1664760 footer=466834 chunks=8192 nonempty=8192 spans=8194 minValues=272144 values/footer=0.583 heapTraffic=2152592 allocations=8529 parse=16.007157ms incumbent=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestParquetBudgetReference3667/cols128-rg16.parquet
+    regression_test.go:23: source=2404584 footer=918419 chunks=16384 nonempty=16384 spans=16386 minValues=542992 values/footer=0.591 heapTraffic=4252304 allocations=16785 parse=13.06955ms incumbent=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestParquetBudgetReference3667/cols256-rg16.parquet
+    regression_test.go:23: source=4815318 footer=1845689 chunks=32768 nonempty=32768 spans=32770 minValues=1084944 values/footer=0.588 heapTraffic=8499600 allocations=33426 parse=31.660781ms incumbent=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestParquetBudgetReference3667/cols256-rg8.parquet
+    regression_test.go:23: source=7512466 footer=3599417 chunks=65536 nonempty=65536 spans=65538 minValues=2167312 values/footer=0.602 heapTraffic=16810896 allocations=66322 parse=47.279025ms incumbent=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestParquetBudgetReference3667/cols32-rg32.parquet
+    regression_test.go:23: source=416344 footer=117256 chunks=2048 nonempty=2048 spans=2050 minValues=68432 values/footer=0.584 heapTraffic=545680 allocations=2191 parse=1.504993ms incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/cols64-rg64.parquet
+    regression_test.go:23: source=634665 footer=122985 chunks=2048 nonempty=2048 spans=2050 minValues=68496 values/footer=0.557 heapTraffic=564240 allocations=2224 parse=1.527777ms incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/cols64-rg32.parquet
+    regression_test.go:23: source=832707 footer=233459 chunks=4096 nonempty=4096 spans=4098 minValues=136336 values/footer=0.584 heapTraffic=1081488 allocations=4304 parse=2.930797ms incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/snappy.parquet
+    regression_test.go:23: source=128210 footer=3078 chunks=24 nonempty=24 spans=27 minValues=1490 values/footer=0.484 heapTraffic=10000 allocations=74 parse=31.828µs incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/gzip.parquet
+    regression_test.go:23: source=82457 footer=1466 chunks=12 nonempty=12 spans=14 minValues=622 values/footer=0.424 heapTraffic=5424 allocations=34 parse=17.396µs incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/zstd.parquet
+    regression_test.go:23: source=103271 footer=5118 chunks=48 nonempty=48 spans=51 minValues=2554 values/footer=0.499 heapTraffic=16848 allocations=82 parse=52.459µs incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/cols32-rg32-dict.parquet
+    regression_test.go:23: source=519783 footer=170533 chunks=2048 nonempty=2048 spans=2050 minValues=109392 values/footer=0.641 heapTraffic=627600 allocations=4239 parse=2.415839ms incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/cols64-rg64-mixed.parquet
+    regression_test.go:23: source=697739 footer=162341 chunks=2048 nonempty=2048 spans=2050 minValues=101264 values/footer=0.624 heapTraffic=613392 allocations=3248 parse=2.411923ms incumbent=<nil>
+=== RUN   TestParquetBudgetReference3667/cols64-rg32-mixed.parquet
+    regression_test.go:23: source=985633 footer=315307 chunks=4096 nonempty=4096 spans=4098 minValues=201872 values/footer=0.640 heapTraffic=1196176 allocations=6352 parse=3.877948ms incumbent=<nil>
+--- PASS: TestParquetBudgetReference3667 (4.28s)
+    --- PASS: TestParquetBudgetReference3667/cols128-rg32.parquet (0.40s)
+    --- PASS: TestParquetBudgetReference3667/cols128-rg16.parquet (0.71s)
+    --- PASS: TestParquetBudgetReference3667/cols256-rg16.parquet (0.98s)
+    --- PASS: TestParquetBudgetReference3667/cols256-rg8.parquet (1.67s)
+    --- PASS: TestParquetBudgetReference3667/cols32-rg32.parquet (0.06s)
+    --- PASS: TestParquetBudgetReference3667/cols64-rg64.parquet (0.06s)
+    --- PASS: TestParquetBudgetReference3667/cols64-rg32.parquet (0.11s)
+    --- PASS: TestParquetBudgetReference3667/snappy.parquet (0.00s)
+    --- PASS: TestParquetBudgetReference3667/gzip.parquet (0.00s)
+    --- PASS: TestParquetBudgetReference3667/zstd.parquet (0.00s)
+    --- PASS: TestParquetBudgetReference3667/cols32-rg32-dict.parquet (0.07s)
+    --- PASS: TestParquetBudgetReference3667/cols64-rg64-mixed.parquet (0.08s)
+    --- PASS: TestParquetBudgetReference3667/cols64-rg32-mixed.parquet (0.15s)
+PASS
+ok  	command-line-arguments	4.297s

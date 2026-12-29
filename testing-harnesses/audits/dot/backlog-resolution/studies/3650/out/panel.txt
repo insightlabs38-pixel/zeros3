@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeGzipPageReference3650
+=== RUN   TestBacklogNativeGzipPageReference3650/gzip-v1-level1.parquet
+    regression_test.go:287: actual=gzip-v1-level1.parquet compressed_pages=19 Gzip wire=182388 native independent raw price=182388 body=166285 recipe=1920 individual savings=19 Go deflate matches=0 paired full IR encode/replay=689.490408ms
+=== RUN   TestBacklogNativeGzipPageReference3650/gzip-v1-level6.parquet
+    regression_test.go:287: actual=gzip-v1-level6.parquet compressed_pages=24 Gzip wire=159521 native independent raw price=159521 body=162792 recipe=1106 individual savings=0 Go deflate matches=0 paired full IR encode/replay=1.156628522s
+=== RUN   TestBacklogNativeGzipPageReference3650/gzip-v1-level9.parquet
+    regression_test.go:287: actual=gzip-v1-level9.parquet compressed_pages=24 Gzip wire=159202 native independent raw price=159202 body=162792 recipe=1121 individual savings=0 Go deflate matches=0 paired full IR encode/replay=389.869583ms
+=== RUN   TestBacklogNativeGzipPageReference3650/gzip-v2-level1.parquet
+    regression_test.go:287: actual=gzip-v2-level1.parquet compressed_pages=19 Gzip wire=180464 native independent raw price=180464 body=164315 recipe=1926 individual savings=19 Go deflate matches=0 paired full IR encode/replay=605.030835ms
+=== RUN   TestBacklogNativeGzipPageReference3650/gzip-v2-level6.parquet
+    regression_test.go:287: actual=gzip-v2-level6.parquet compressed_pages=22 Gzip wire=152582 native independent raw price=152582 body=155877 recipe=1030 individual savings=0 Go deflate matches=0 paired full IR encode/replay=1.227537908s
+=== RUN   TestBacklogNativeGzipPageReference3650/gzip-v2-level9.parquet
+    regression_test.go:287: actual=gzip-v2-level9.parquet compressed_pages=22 Gzip wire=152263 native independent raw price=152263 body=155877 recipe=1041 individual savings=0 Go deflate matches=0 paired full IR encode/replay=375.593732ms
+=== NAME  TestBacklogNativeGzipPageReference3650
+    regression_test.go:290: actual totals compressed pages=130 skipped uncompressedV2=4 predictor exact=0 raw independently compressed price=986420 separate body+recipe=976082 unique body once+recipe=521114 unique bodies=72
+--- PASS: TestBacklogNativeGzipPageReference3650 (5.86s)
+    --- PASS: TestBacklogNativeGzipPageReference3650/gzip-v1-level1.parquet (0.94s)
+    --- PASS: TestBacklogNativeGzipPageReference3650/gzip-v1-level6.parquet (1.65s)
+    --- PASS: TestBacklogNativeGzipPageReference3650/gzip-v1-level9.parquet (0.51s)
+    --- PASS: TestBacklogNativeGzipPageReference3650/gzip-v2-level1.parquet (0.80s)
+    --- PASS: TestBacklogNativeGzipPageReference3650/gzip-v2-level6.parquet (1.45s)
+    --- PASS: TestBacklogNativeGzipPageReference3650/gzip-v2-level9.parquet (0.49s)
+PASS
