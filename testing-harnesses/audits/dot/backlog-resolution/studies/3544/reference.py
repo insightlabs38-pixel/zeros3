@@ -2,7 +2,7 @@ import pathlib,sys,os,struct,hashlib,json,subprocess,stat
 base=pathlib.Path(sys.argv[1]);d=base/'zs-nar3543';root=d/'root';env=dict(os.environ,LD_LIBRARY_PATH=str(root/'usr/lib/x86_64-linux-gnu')+':'+str(root/'usr/lib/nix'),NIX_STORE_DIR=str(d/'store'),NIX_STATE_DIR=str(d/'state'),NIX_LOG_DIR=str(d/'log'),NIX_CONFIG='experimental-features = nix-command\nsubstituters =\n')
 refs=json.load(open(pathlib.Path(__file__).parent.parent/'3543/out/result.json'))['rows']
 sha=lambda x:hashlib.file_digest(x.open('rb'),'sha256').hexdigest()
-rows=[]
+rows=[];all_entries={}
 for r in refs:
  p=d/(r['name']+'.nar');source=pathlib.Path(r['source']);size=p.stat().st_size;f=p.open('rb');meta=0;entries={}
  def read(n):
@@ -43,6 +43,8 @@ for r in refs:
   assert rec==entries[path],(path,rec,entries[path])
   for name,z in n.get('entries',{}).items():flatten(z,path.rstrip('/')+'/'+name)
  flatten(official,'/');assert len(entries)==r['paths'];logical=sum(e.get('size',0)for e in entries.values());assert logical==r['logical']
+ all_entries[r['name']]=entries
  canon=json.dumps(entries,sort_keys=True,separators=(',',':')).encode()
  rows.append(dict(name=r['name'],paths=len(entries),logical=logical,wire=size,metadata_read=meta,payload_skipped=size-meta,index_sha256=hashlib.sha256(canon).hexdigest(),selected={k:v for k,v in entries.items()if k in('/','/large.bin','/nested/hard.bin','/large-sparse.bin','/repeat.bin','/link','/alias','/file')}))
+if len(sys.argv)>2:pathlib.Path(sys.argv[2]).write_text(json.dumps(all_entries,sort_keys=True,separators=(',',':'))+'\n')
 print(json.dumps(rows,indent=2))

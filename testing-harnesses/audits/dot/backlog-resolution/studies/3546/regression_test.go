@@ -51,12 +51,8 @@ func TestBacklogNativeNAR3546(t *testing.T) {
 		Executable      bool
 		Target          string
 	}
-	var ref []struct {
-		Name                 string
-		Paths, Logical, Wire int64
-		Selected             map[string]match
-	}
-	b, e = os.ReadFile("/tmp/zs-resume/studies/3544/out/result.json")
+	var ref map[string]map[string]match
+	b, e = os.ReadFile("/tmp/zs-resume/studies/3544/out/entries.json")
 	must(e)
 	must(json.Unmarshal(b, &ref))
 	d := "/workspace/scratch/59970b1bf780/zs-nar3543"
@@ -169,16 +165,13 @@ func TestBacklogNativeNAR3546(t *testing.T) {
 					return fmt.Errorf("actual file digest %s", name)
 				}
 			}
-			for _, rr := range ref {
-				if rr.Name != x.Name {
-					continue
-				}
-				if a, ok := rr.Selected[name]; ok {
-					if a.Type != n.Kind || a.Size != n.Size || a.NarOffset != n.DataOffset || a.Executable != n.Executable {
-						return fmt.Errorf("official selected NAR offset %s", name)
-					}
+			if rows, ok := ref[x.Name]; ok {
+				a, found := rows[name]
+				if !found || a.Type != n.Kind || a.Size != n.Size || a.NarOffset != n.DataOffset || a.Executable != n.Executable || n.Kind == "symlink" && int64(len(a.Target)) != n.TargetBytes {
+					return fmt.Errorf("official NAR node/offset %s", name)
 				}
 			}
+
 			return nil
 		}))
 		if paths != int64(v.NodeCount()) || x.Paths > 0 && (paths != x.Paths || logical != x.Logical) {
