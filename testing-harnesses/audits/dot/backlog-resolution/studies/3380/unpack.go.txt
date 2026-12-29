@@ -1,0 +1,15 @@
+// Decode one exact VMDK zlib frame. SectionReader confines input to the
+// declared physical frame, while the existing image read batch bounds
+// decoded space. EOF verifies zlib's Adler checksum and unused bytes are
+// refused rather than silently accepting a different framed representation.
+func imgVMDKUnpack(f *imgFile,dst []byte,off int64)error{
+ if int64(len(dst))!=f.virtual.block{return imgBad(f.name,"VMDK decoded grain geometry")}
+ h,e:=imgVirtualRead(f,off,12);if e!=nil{return e};n:=int64(binary.LittleEndian.Uint32(h[8:]))
+ if n==0||n>f.size-off-12{return imgBad(f.name,"VMDK compressed grain size")}
+ section:=io.NewSectionReader(f.src,off+12,n);br:=bufio.NewReader(section);r,e:=zlib.NewReader(br);if e!=nil{return imgBad(f.name,"VMDK zlib header: %v",e)}
+ defer r.Close()
+ if _,e=io.ReadFull(r,dst);e!=nil{return imgBad(f.name,"VMDK zlib short grain: %v",e)}
+ var tail [1]byte;k,e:=r.Read(tail[:]);if k!=0||e!=io.EOF{return imgBad(f.name,"VMDK zlib output length or checksum")}
+ at,e:=section.Seek(0,io.SeekCurrent);if e!=nil||at-int64(br.Buffered())!=n{return imgBad(f.name,"VMDK zlib trailing bytes")}
+ return nil
+}

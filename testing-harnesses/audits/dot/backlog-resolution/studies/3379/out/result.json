@@ -1,0 +1,37 @@
+{
+  "receipts": [
+    {
+      "file": "stream-small.vmdk",
+      "wire_sha": "78891e1b5e782eb7893a47b32f939981acd89f6ead34f3f1ae03898a770cadd2",
+      "wire_bytes": 132608,
+      "virtual": 4194304,
+      "logical_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+      "grains": 3,
+      "present": 196608,
+      "encoded": 1247,
+      "max_encoded": 548,
+      "header_gd": 26,
+      "footer_required": false,
+      "trailing_zeros": 65024,
+      "source_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80"
+    },
+    {
+      "file": "stream-large.vmdk",
+      "wire_sha": "e65ea653f52af5082c1885f4d3ba3f67d49c8847428bf36e6dfb4f1782b29fe7",
+      "wire_bytes": 7204352,
+      "virtual": 67108864,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "grains": 268,
+      "present": 17563648,
+      "encoded": 7001487,
+      "max_encoded": 65562,
+      "header_gd": 30,
+      "footer_required": false,
+      "trailing_zeros": 65024,
+      "source_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491"
+    }
+  ],
+  "producer": "qemu-img version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "normalized_cid": "0a1b2c3d",
+  "replay": "two fresh actual QEMU panels exact"
+}

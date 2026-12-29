@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeVirtualOriginalClone3372
+    regression_test.go:105: actual ext2.vhd baseline nonzero original=48128 raw-written=48128 cloned=0 exact original
+    regression_test.go:105: actual ext2.vhdx baseline nonzero original=77824 raw-written=40960 cloned=4194304 exact original
+    regression_test.go:105: actual controlled-fixed.vhd baseline nonzero original=37376 raw-written=512 cloned=4194304 exact original
+    regression_test.go:105: actual vhd-dynamic.img baseline nonzero original=17244160 raw-written=15147008 cloned=2097152 exact original
+    regression_test.go:105: actual vhd-fixed.img baseline nonzero original=17220096 raw-written=512 cloned=67108864 exact original
+    regression_test.go:105: actual vhdx-dynamic-1m.img baseline nonzero original=17252352 raw-written=32768 cloned=19922944 exact original
+--- PASS: TestBacklogNativeVirtualOriginalClone3372 (3.54s)
+PASS

@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24,6 +24,7 @@
+ 	"cmp"
+ 	"compress/flate"
+ 	"compress/gzip"
++	"compress/zlib"
+ 	"container/heap"
+ 	"container/list"
+ 	"context"
+@@ -236781,7 +236782,7 @@
+ const imgQcowMagic = "QFI\xfb"
+ 
+ func (f *imgFile) parse(format string) error {
+-	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "vmdk" || format == "" {
++	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "vmdk" || format == "vmdk-stream" || format == "" {
+ 		candidate := format
+ 		if candidate == "" && f.size >= 8 {
+ 			b, e := imgVirtualRead(f, 0, 8)
+@@ -236809,8 +236810,11 @@
+ 			d, e = imgVHDParse(f)
+ 		} else if candidate == "vhdx" || candidate == "vhdx-zero" {
+ 			d, e = imgVHDXParse(f, candidate == "vhdx-zero")
+-		} else if candidate == "vmdk" {
++		} else if candidate == "vmdk" || candidate == "vmdk-stream" {
+ 			d, e = imgVMDKParse(f)
++			if e == nil && candidate == "vmdk-stream" && d.format != "vmdk-stream" {
++				return imgBad(f.name, "VMDK stream format required")
++			}
+ 		}
+ 		if e != nil {
+ 			return e
+@@ -236819,6 +236823,9 @@
+ 			f.virtual = d
+ 			f.vsize = d.size
+ 			f.cl = 16
++			if d.format == "vmdk-stream" {
++				f.cl = uint(bits.TrailingZeros64(uint64(d.block)))
++			}
+ 			return nil
+ 		}
+ 	}
+@@ -237050,6 +237057,9 @@
+ 
+ // unpack decodes the compressed cluster of entry e into dst and returns its compressed bytes, in buf.
+ func (f *imgFile) unpack(dst, buf []byte, e uint64) ([]byte, error) {
++	if f.virtual != nil && f.virtual.format == "vmdk-stream" {
++		return nil, imgVMDKUnpack(f, dst, int64(e))
++	}
+ 	off, n := f.packed(e)
+ 	buf = slices.Grow(buf[:0], int(n))[:n]
+ 	if err := f.read(buf, off); err != nil {
+@@ -342595,7 +342605,7 @@
+ 		if x.n <= 0 {
+ 			return nil
+ 		}
+-		if cur.n > 0 && cur.off+cur.n == x.off && cur.kind == x.kind && (x.kind != volData || cur.host+cur.n == x.host) {
++		if cur.n > 0 && !cur.packed && !x.packed && cur.off+cur.n == x.off && cur.kind == x.kind && (x.kind != volData || cur.host+cur.n == x.host) {
+ 			cur.n += x.n
+ 			return nil
+ 		}
+@@ -342622,7 +342632,13 @@
+ 		}
+ 		hi := min(end, b.guest+b.n)
+ 		if b.bitmap < 0 {
+-			if e := emit(imgExt{off: at, n: hi - at, kind: volData, file: f, host: b.host + at - b.guest}); e != nil {
++			x := imgExt{off: at, n: hi - at, kind: volData, file: f, host: b.host + at - b.guest}
++			if d.format == "vmdk-stream" {
++				x.packed = true
++				x.host = b.host
++				x.skip = at - b.guest
++			}
++			if e := emit(x); e != nil {
+ 				return e
+ 			}
+ 			at = hi
+@@ -342667,6 +342683,14 @@
+ 	if e := d.walk(st.file, 0, st.size, func(x imgExt) error {
+ 		fmt.Fprintf(h, "%d:%d:%d ", x.off, x.n, x.kind)
+ 		if x.kind == volData {
++			if x.packed {
++				buf = slices.Grow(buf[:0], int(d.block))[:d.block]
++				if _, e := st.file.unpack(buf, nil, uint64(x.host)); e != nil {
++					return e
++				}
++				h.Write(buf[x.skip : x.skip+x.n])
++				return nil
++			}
+ 			for at := int64(0); at < x.n; {
+ 				n := min(int64(len(buf)), x.n-at)
+ 				if e := x.file.read(buf[:n], x.host+at); e != nil {
+@@ -342698,7 +342722,9 @@
+ 	u32 := func(o int) uint32 { return binary.LittleEndian.Uint32(h[o:]) }
+ 	u64 := func(o int) uint64 { return binary.LittleEndian.Uint64(h[o:]) }
+ 	ver, flags := u32(4), u32(8)
+-	if string(h[:4]) != "KDMV" || (ver != 1 && ver != 2) || flags&^uint32(7) != 0 || ver == 1 && flags&4 != 0 || h[72] != 0 || binary.LittleEndian.Uint16(h[77:]) != 0 || flags&1 != 0 && !bytes.Equal(h[73:77], []byte{10, 32, 13, 10}) {
++	stream := ver == 3 && flags == 0x30003 && binary.LittleEndian.Uint16(h[77:]) == 1
++	plain := (ver == 1 || ver == 2) && flags&^uint32(7) == 0 && !(ver == 1 && flags&4 != 0) && binary.LittleEndian.Uint16(h[77:]) == 0
++	if string(h[:4]) != "KDMV" || !stream && !plain || h[72] != 0 || flags&1 != 0 && !bytes.Equal(h[73:77], []byte{10, 32, 13, 10}) {
+ 		return nil, imgBad(f.name, "VMDK sparse header, flags or clean state")
+ 	}
+ 	cap, grain, ds, dn, nt, rgd, gd, over := u64(12), u64(20), u64(28), u64(36), uint64(u32(44)), u64(48), u64(56), u64(64)
+@@ -342707,6 +342733,9 @@
+ 		return nil, imgBad(f.name, "VMDK sparse geometry")
+ 	}
+ 	size, block := int64(cap*512), int64(grain*512)
++	if stream && block > imgBatch {
++		return nil, imgBad(f.name, "VMDK compressed grain exceeds native decode batch")
++	}
+ 	raw, e := imgVirtualRead(f, int64(ds*512), int64(dn*512))
+ 	if e != nil {
+ 		return nil, e
+@@ -342750,7 +342779,7 @@
+ 					return nil, imgBad(f.name, "VMDK parent requires explicit chain")
+ 				}
+ 			case "createType":
+-				if v != "\"monolithicSparse\"" {
++				if !stream && v != "\"monolithicSparse\"" || stream && v != "\"streamOptimized\"" {
+ 					return nil, imgBad(f.name, "VMDK extent type")
+ 				}
+ 			default:
+@@ -342795,6 +342824,9 @@
+ 		b = imgVirtualTable{f: f, off: int64(rgd * 512), n: int64(gds * 512)}
+ 	}
+ 	d := &imgVirtualDisk{format: "vmdk", size: size, block: block}
++	if stream {
++		d.format = "vmdk-stream"
++	}
+ 	readGT := func(x uint64) ([]byte, error) {
+ 		if x == 0 || x == 1 && flags&4 != 0 {
+ 			return make([]byte, int(nt*4)), nil
+@@ -342833,12 +342865,24 @@
+ 			if v == 0 || v == 1 && flags&4 != 0 {
+ 				continue
+ 			}
+-			if k >= ng || v < over || v >= sectors || grain > sectors-v {
++			if k >= ng || v < over || v >= sectors || !stream && grain > sectors-v {
+ 				return nil, imgBad(f.name, "VMDK grain extent")
+ 			}
+ 			off := int64(v * 512)
+ 			guest := int64(k * grain * 512)
+-			rs = append(rs, VolumeRange{off, block})
++			physical := block
++			if stream {
++				mark, e := imgVirtualRead(f, off, 12)
++				if e != nil {
++					return nil, e
++				}
++				n := int64(binary.LittleEndian.Uint32(mark[8:]))
++				if binary.LittleEndian.Uint64(mark) != k*grain || n == 0 || n > f.size-off-12 {
++					return nil, imgBad(f.name, "VMDK compressed grain marker")
++				}
++				physical = (12 + n + 511) &^ 511
++			}
++			rs = append(rs, VolumeRange{off, physical})
+ 			d.blocks = append(d.blocks, imgVirtualBlock{guest: guest, n: min(block, size-guest), host: off, bitmap: -1})
+ 		}
+ 	}
+@@ -342847,3 +342891,41 @@
+ 	}
+ 	return d, nil
+ }
++
++// Decode one exact VMDK zlib frame. SectionReader confines input to the
++// declared physical frame, while the existing image read batch bounds
++// decoded space. EOF verifies zlib's Adler checksum and unused bytes are
++// refused rather than silently accepting a different framed representation.
++func imgVMDKUnpack(f *imgFile, dst []byte, off int64) error {
++	if int64(len(dst)) != f.virtual.block {
++		return imgBad(f.name, "VMDK decoded grain geometry")
++	}
++	h, e := imgVirtualRead(f, off, 12)
++	if e != nil {
++		return e
++	}
++	n := int64(binary.LittleEndian.Uint32(h[8:]))
++	if n == 0 || n > f.size-off-12 {
++		return imgBad(f.name, "VMDK compressed grain size")
++	}
++	section := io.NewSectionReader(f.src, off+12, n)
++	br := bufio.NewReader(section)
++	r, e := zlib.NewReader(br)
++	if e != nil {
++		return imgBad(f.name, "VMDK zlib header: %v", e)
++	}
++	defer r.Close()
++	if _, e = io.ReadFull(r, dst); e != nil {
++		return imgBad(f.name, "VMDK zlib short grain: %v", e)
++	}
++	var tail [1]byte
++	k, e := r.Read(tail[:])
++	if k != 0 || e != io.EOF {
++		return imgBad(f.name, "VMDK zlib output length or checksum")
++	}
++	at, e := section.Seek(0, io.SeekCurrent)
++	if e != nil || at-int64(br.Buffered()) != n {
++		return imgBad(f.name, "VMDK zlib trailing bytes")
++	}
++	return nil
++}
