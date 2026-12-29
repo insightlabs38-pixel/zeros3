@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeParquetPhysicalStream3825
+=== RUN   TestBacklogNativeParquetPhysicalStream3825/cols128-rg16-mixed.parquet
+    regression_test.go:222: actual chunks=16384 pages=24576 metadata=154270 stock/direct/fallback structural=1370096/2048/526336 alloc=16414136/10360192/10884600 wall=31.424024ms/19.447279ms/16.458621ms
+=== RUN   TestBacklogNativeParquetPhysicalStream3825/cols128-rg16-dict.parquet
+    regression_test.go:222: actual chunks=16384 pages=32768 metadata=204965 stock/direct/fallback structural=1722368/2048/526336 alloc=18789816/11015536/11539928 wall=24.240273ms/26.651745ms/29.953526ms
+=== RUN   TestBacklogNativeParquetPhysicalStream3825/cols256-rg16-mixed.parquet
+    regression_test.go:222: actual chunks=32768 pages=49152 metadata=333053 stock/direct/fallback structural=2721776/2048/1050624 alloc=33371576/20714864/21763544 wall=73.04518ms/57.236897ms/124.317209ms
+=== RUN   TestBacklogNativeParquetPhysicalStream3825/cols256-rg16-dict.parquet
+    regression_test.go:222: actual chunks=32768 pages=65536 metadata=442635 stock/direct/fallback structural=3418112/2048/1050624 alloc=38098360/22025584/23074264 wall=76.009406ms/59.539985ms/48.601006ms
+=== RUN   TestBacklogNativeParquetPhysicalStream3825/cols256-rg8-mixed.parquet
+    regression_test.go:222: actual chunks=65536 pages=98304 metadata=712758 stock/direct/fallback structural=5367776/2048/2099200 alloc=67147192/41424352/43521496 wall=93.498975ms/120.878769ms/160.721678ms
+--- PASS: TestBacklogNativeParquetPhysicalStream3825 (1.31s)
+    --- PASS: TestBacklogNativeParquetPhysicalStream3825/cols128-rg16-mixed.parquet (0.10s)
+    --- PASS: TestBacklogNativeParquetPhysicalStream3825/cols128-rg16-dict.parquet (0.12s)
+    --- PASS: TestBacklogNativeParquetPhysicalStream3825/cols256-rg16-mixed.parquet (0.33s)
+    --- PASS: TestBacklogNativeParquetPhysicalStream3825/cols256-rg16-dict.parquet (0.26s)
+    --- PASS: TestBacklogNativeParquetPhysicalStream3825/cols256-rg8-mixed.parquet (0.51s)
+PASS
