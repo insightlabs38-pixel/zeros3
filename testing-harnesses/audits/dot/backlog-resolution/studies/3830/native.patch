@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342604,3 +342604,137 @@
+ 	}
+ 	return nil
+ }
++
++// EncodeMumblingBitmap writes canonical v1 position-set bytes. Positions must
++// be strictly increasing and within the format's representable domain.
++// It does not change or retain the caller's slice.
++func EncodeMumblingBitmap(ctx context.Context, positions []int) ([]byte, error) {
++	if ctx == nil || len(positions) > mumblingPositionLimit {
++		return nil, fmt.Errorf("mumbling encode arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	n := 0
++	if len(positions) > 0 {
++		last := positions[len(positions)-1]
++		if last < 0 || last >= mumblingPositionLimit {
++			return nil, fmt.Errorf("mumbling position")
++		}
++		n = last/256 + 1
++	}
++	desc := make([]byte, n)
++	payload := make([]byte, 0, min(len(positions), n*32))
++	at := 0
++	prev := -1
++	for c := 0; c < n; c++ {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		start := at
++		var dense [32]byte
++		for at < len(positions) && positions[at]/256 == c {
++			j := positions[at]
++			if j <= prev || j < 0 || j >= mumblingPositionLimit {
++				return nil, fmt.Errorf("mumbling position order")
++			}
++			prev = j
++			q := j % 256
++			dense[q/8] |= 128 >> (q % 8)
++			at++
++		}
++		if at < len(positions) && (positions[at] <= prev || positions[at] < 0) {
++			return nil, fmt.Errorf("mumbling position order")
++		}
++		count := at - start
++		if count < 32 {
++			desc[c] = byte(count)
++			for _, j := range positions[start:at] {
++				payload = append(payload, byte(j%256))
++			}
++		} else {
++			desc[c] = 32
++			payload = append(payload, dense[:]...)
++		}
++	}
++	if at != len(positions) {
++		return nil, fmt.Errorf("mumbling position order")
++	}
++	out := []byte{1, byte(len(positions)), byte(len(positions) >> 8), byte(len(positions) >> 16), byte(n), byte(n >> 8)}
++	// PFOR descriptor encoding uses the public format's minimum base and
++	// minimal payload cost, with larger primary width on equal cost.
++	var low, high, idx [256]byte
++	for start := 0; start < n; start += 256 {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		block := desc[start:min(n, start+256)]
++		base := byte(255)
++		for _, d := range block {
++			base = min(base, d)
++		}
++		maxValue := byte(0)
++		for _, d := range block {
++			maxValue = max(maxValue, d-base)
++		}
++		widest := bits.Len8(maxValue)
++		bestCost := math.MaxInt
++		bestWidth := 0
++		for width := 0; width <= widest; width++ {
++			exc := 0
++			for _, d := range block {
++				if int(d-base) >= 1<<width {
++					exc++
++				}
++			}
++			if exc > 255 {
++				continue
++			}
++			cost := (len(block)*width+7)/8 + exc + (exc*(widest-width)+7)/8
++			if cost <= bestCost {
++				bestCost, bestWidth = cost, width
++			}
++		}
++		b := bestWidth
++		b2 := widest - b
++		exc := 0
++		mask := byte((1 << b) - 1)
++		for i, d := range block {
++			v := d - base
++			low[i] = v & mask
++			if int(v) >= 1<<b {
++				idx[exc] = byte(i)
++				high[exc] = v >> b
++				exc++
++			}
++		}
++		out = append(out, byte(b|b2<<4), byte(exc), base)
++		out = mumblingAppendBits(out, low[:len(block)], b)
++		out = append(out, idx[:exc]...)
++		out = mumblingAppendBits(out, high[:exc], b2)
++	}
++	out = append(out, payload...)
++	if len(out) > 300000 {
++		return nil, fmt.Errorf("mumbling encoded wire size")
++	}
++	return out, nil
++}
++func mumblingAppendBits(out, p []byte, width int) []byte {
++	if width == 0 {
++		return out
++	}
++	v, used := uint32(0), 0
++	for _, x := range p {
++		v = v<<width | uint32(x)
++		used += width
++		for used >= 8 {
++			used -= 8
++			out = append(out, byte(v>>used))
++			v &= (1 << used) - 1
++		}
++	}
++	if used != 0 {
++		out = append(out, byte(v<<(8-used)))
++	}
++	return out
++}
