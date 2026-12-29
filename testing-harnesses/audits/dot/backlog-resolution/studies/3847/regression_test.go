@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"sort"
 	"strings"
@@ -179,7 +180,31 @@ func TestBacklogNativeDirectWorkset3847(t *testing.T) {
 			z.digest, e = r.Digest()
 			must(e)
 			seen := map[string]bool{}
+			expectedLinks := map[uint64]uint32{}
+			for rel := range keep {
+				i, e := source.Stat("/" + rel)
+				must(e)
+				expectedLinks[i.Ino]++
+			}
 			must(r.Walk("/", func(x FileTreeInfo) error {
+				original, e := source.Stat("/" + x.Path)
+				if e != nil {
+					return e
+				}
+				if x.Type != original.Type || x.Mode != original.Mode || x.UID != original.UID || x.GID != original.GID || x.Size != original.Size || !x.Mtime.Equal(original.Mtime) || x.Target != original.Target || x.Device != original.Device || x.Nlink != expectedLinks[original.Ino] {
+					return fmt.Errorf("selected source metadata or link count %s", x.Path)
+				}
+				want, e := source.Xattrs("/" + x.Path)
+				if e != nil {
+					return e
+				}
+				got, e := r.Xattrs("/" + x.Path)
+				if e != nil {
+					return e
+				}
+				if !reflect.DeepEqual(want, got) {
+					return fmt.Errorf("selected source xattrs %s", x.Path)
+				}
 				if !keep[x.Path] {
 					return fmt.Errorf("unwanted need=%s", x.Path)
 				}
