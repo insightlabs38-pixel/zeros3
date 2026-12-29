@@ -1,0 +1,48 @@
+=== RUN   TestCurrentLR44Compact3628
+=== RUN   TestCurrentLR44Compact3628/source-16384-exact
+    regression_test.go:133: actual complete representation 21171 direct=true (metadata wire=16517)
+    regression_test.go:178: actual current legacy/compact five parses alloc=4683328/708248 wall=13.494665ms/806.738µs
+    regression_test.go:180: actual target=232854 frames=128 members=136 legacy expanded=269520 wire=28153 accepted=true compact expanded=46587 wire=16517 exact SHA=ff1e54de4dbcef68f6870b9be1a059d9bdefe42c3567537a67139f2cd12fe422
+=== RUN   TestCurrentLR44Compact3628/source-4096-exact
+    regression_test.go:133: actual complete representation 72291 direct=true (metadata wire=54581)
+    regression_test.go:178: actual current legacy/compact five parses alloc=15907624/2399288 wall=83.369424ms/6.021106ms
+    regression_test.go:180: actual target=239987 frames=512 members=520 legacy expanded=937793 wire=94718 accepted=true compact expanded=170331 wire=54581 exact SHA=b58f2e80aaa49a43d0034a5a108af5a9c2680cf745904130ecf1815215ece078
+=== RUN   TestCurrentLR44Compact3628/source-1024-exact
+    regression_test.go:133: actual complete representation 235344 direct=true (metadata wire=165374)
+    regression_test.go:180: actual target=264457 frames=2048 members=2057 legacy expanded=2877587 wire=293186 accepted=false compact expanded=586583 wire=165374 exact SHA=931159c4d7dbcb5949bcaa3fd6011de82be153c8fb8b50e0bcf0fbeac6be0c08
+=== RUN   TestCurrentLR44Compact3628/source-768-exact
+    regression_test.go:133: actual complete representation 286466 direct=false (metadata wire=193240)
+    regression_test.go:180: actual target=273315 frames=2732 members=2741 legacy expanded=3411447 wire=346790 accepted=false compact expanded=738492 wire=193240 exact SHA=610eca54d3519cf48512c2209b7dffce5e163861f8742b67306c6d8f45b06653
+=== RUN   TestCurrentLR44Compact3628/elf-16384-exact
+    regression_test.go:133: actual complete representation 30934 direct=true (metadata wire=25991)
+    regression_test.go:178: actual current legacy/compact five parses alloc=7387456/981928 wall=29.086867ms/1.475789ms
+    regression_test.go:180: actual target=511627 frames=128 members=144 legacy expanded=475601 wire=44396 accepted=true compact expanded=66635 wire=25991 exact SHA=2922fc785b4c3910c37490997262b99557cf151a971857d6c4a18323bbfed7d5
+=== RUN   TestCurrentLR44Compact3628/elf-4096-exact
+    regression_test.go:133: actual complete representation 113660 direct=true (metadata wire=95626)
+    regression_test.go:178: actual current legacy/compact five parses alloc=27477848/3683688 wall=146.936065ms/3.963387ms
+    regression_test.go:180: actual target=525275 frames=512 members=529 legacy expanded=1836191 wire=165343 accepted=true compact expanded=258143 wire=95626 exact SHA=8a66bfc232073bdac3e8f2fc822b515d585d8983ebed00ed2f0090f0ddfae9b0
+=== RUN   TestCurrentLR44Compact3628/elf-1024-exact
+    regression_test.go:119: held actual packed cap target=568317 legacy=524380 expanded=5575120 compact=297675 expanded=857564 frames=2048 members=2066
+=== RUN   TestCurrentLR44Compact3628/elf-768-exact
+    regression_test.go:119: held actual packed cap target=582072 legacy=603433 expanded=6236683 compact=340754 expanded=1025884 frames=2732 members=2750
+=== RUN   TestCurrentLR44Compact3628/changed-http-4096-exact
+    regression_test.go:133: actual complete representation 7533 direct=true (metadata wire=5035)
+    regression_test.go:178: actual current legacy/compact five parses alloc=809448/243008 wall=3.378944ms/383.239µs
+    regression_test.go:180: actual target=46542 frames=70 members=72 legacy expanded=66439 wire=8390 accepted=true compact expanded=14784 wire=5035 exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+=== RUN   TestCurrentLR44Compact3628/changed-http-4096-relative
+    regression_test.go:133: actual complete representation 10285 direct=true (metadata wire=7788)
+    regression_test.go:178: actual current legacy/compact five parses alloc=2283128/333968 wall=10.558439ms/404.671µs
+    regression_test.go:180: actual target=46542 frames=70 members=72 legacy expanded=123667 wire=13651 accepted=true compact expanded=21809 wire=7788 exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+--- PASS: TestCurrentLR44Compact3628 (2.55s)
+    --- PASS: TestCurrentLR44Compact3628/source-16384-exact (0.10s)
+    --- PASS: TestCurrentLR44Compact3628/source-4096-exact (0.22s)
+    --- PASS: TestCurrentLR44Compact3628/source-1024-exact (0.20s)
+    --- PASS: TestCurrentLR44Compact3628/source-768-exact (0.24s)
+    --- PASS: TestCurrentLR44Compact3628/elf-16384-exact (0.23s)
+    --- PASS: TestCurrentLR44Compact3628/elf-4096-exact (0.43s)
+    --- PASS: TestCurrentLR44Compact3628/elf-1024-exact (0.67s)
+    --- PASS: TestCurrentLR44Compact3628/elf-768-exact (0.38s)
+    --- PASS: TestCurrentLR44Compact3628/changed-http-4096-exact (0.02s)
+    --- PASS: TestCurrentLR44Compact3628/changed-http-4096-relative (0.04s)
+PASS
+ok  	command-line-arguments	2.555s
