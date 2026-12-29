@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7443a7b07e9993ebeae4c6ec4676e71306180b5802439d730354ac549fb25958"
++const rgProducerSource = "0006cafa37f42d3f685dc1aff54a05360e9086fab0f339809d890eb103f30dd2"
+ 
+ // END rgProducerSource
+ 
+@@ -342423,7 +342423,7 @@
+ 		return res, e
+ 	}
+ 	switch n.Compression {
+-	case "none", "gzip", "bzip2":
++	case "none", "gzip", "bzip2", "zstd":
+ 	default:
+ 		return res, nixNarBad("transport codec not independently qualified")
+ 	}
+@@ -342481,6 +342481,20 @@
+ 			at += k
+ 		}
+ 		res.NamedBytes, res.CopiedBytes = x.named, x.copied
++	} else if n.Compression == "zstd" {
++		block := w.head.geo.block()
++		batch := min(n.NarSize, max(block, int64(1<<20)))
++		sink := nixTransportZstdSink{ctx: ctx, w: w, receipt: &res, h: sha256.New(), buf: make([]byte, batch), want: n.NarSize, block: block}
++		stats, e := decodeZstdStream(ctx, section, &sink, n.NarSize, repZSLimits{})
++		if e != nil {
++			return res, e
++		}
++		if stats.Consumed != n.FileSize || stats.Decoded != n.NarSize {
++			return res, nixNarBad("transport decoded or wire size")
++		}
++		if e = sink.finish(n.NarHash); e != nil {
++			return res, e
++		}
+ 	} else {
+ 		br := bufio.NewReaderSize(section, 64<<10)
+ 		var dec io.Reader
+@@ -342785,3 +342799,85 @@
+ 		}
+ 	}
+ }
++
++// nixTransportZstdSink is private until the existing output generation commits.
++// It preserves the ordinary volume's zero-hole and exact expanded hash semantics.
++type nixTransportZstdSink struct {
++	ctx                        context.Context
++	w                          *VolumeWriter
++	receipt                    *NixTransportImportResult
++	h                          hash.Hash
++	buf                        []byte
++	used                       int
++	seen, flushed, want, block int64
++}
++
++func (s *nixTransportZstdSink) Write(p []byte) (int, error) {
++	if e := s.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if int64(len(p)) > s.want-s.seen {
++		return 0, nixNarBad("transport decoded size")
++	}
++	total := 0
++	for len(p) > 0 {
++		n := copy(s.buf[s.used:], p)
++		s.h.Write(p[:n])
++		s.seen += int64(n)
++		s.used += n
++		total += n
++		p = p[n:]
++		if s.used == len(s.buf) {
++			if e := s.flush(); e != nil {
++				return total, e
++			}
++		}
++	}
++	return total, nil
++}
++func (s *nixTransportZstdSink) flush() error {
++	if e := s.ctx.Err(); e != nil {
++		return e
++	}
++	count := int64(s.used)
++	for off := int64(0); off < count; {
++		k := min(s.block, count-off)
++		zero := k == s.block && volIsZero(s.buf[off:off+k])
++		end := off + k
++		for end < count {
++			j := min(s.block, count-end)
++			if (j == s.block && volIsZero(s.buf[end:end+j])) != zero {
++				break
++			}
++			end += j
++		}
++		if zero {
++			s.receipt.ZeroBytes += end - off
++		} else {
++			n, e := s.w.WriteAt(s.buf[off:end], s.flushed+off)
++			if e != nil {
++				return e
++			}
++			if int64(n) != end-off {
++				return io.ErrShortWrite
++			}
++			s.receipt.CopiedBytes += end - off
++		}
++		off = end
++	}
++	s.flushed += count
++	s.used = 0
++	return nil
++}
++func (s *nixTransportZstdSink) finish(expect [32]byte) error {
++	if s.seen != s.want {
++		return nixNarBad("transport decoded size")
++	}
++	if e := s.flush(); e != nil {
++		return e
++	}
++	if s.flushed != s.want || !bytes.Equal(s.h.Sum(nil), expect[:]) {
++		return nixNarBad("expanded NAR SHA256 mismatch")
++	}
++	return nil
++}

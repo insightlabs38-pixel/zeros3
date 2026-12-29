@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeNixTransport3707
+    regression_test.go:122: actual zstd transport=498292 NAR=4472360 named=0 copied=4468264 zero-skipped=4096 exact after source retirement
+    regression_test.go:122: actual zstd transport=172 NAR=224 named=0 copied=224 zero-skipped=0 exact after source retirement
+    regression_test.go:122: actual gzip transport=977736 NAR=4472360 named=0 copied=4468264 zero-skipped=4096 exact after source retirement
+    regression_test.go:122: actual gzip transport=171 NAR=224 named=0 copied=224 zero-skipped=0 exact after source retirement
+    regression_test.go:122: actual bzip2 transport=854003 NAR=4472360 named=0 copied=4468264 zero-skipped=4096 exact after source retirement
+    regression_test.go:122: actual bzip2 transport=179 NAR=224 named=0 copied=224 zero-skipped=0 exact after source retirement
+    regression_test.go:122: actual none transport=4472360 NAR=4472360 named=2895400 copied=1449954 zero-skipped=0 exact after source retirement
+    regression_test.go:122: actual none transport=224 NAR=224 named=224 copied=0 zero-skipped=0 exact after source retirement
+    regression_test.go:142: actual zstd holdout-check wire=505319 logical=72630184 copied=5549992 zero=67080192 exact after source retirement
+    regression_test.go:142: actual zstd holdout-pipe wire=465897 logical=72630184 copied=5549992 zero=67080192 exact after source retirement
+--- PASS: TestBacklogNativeNixTransport3707 (2.93s)
+PASS
