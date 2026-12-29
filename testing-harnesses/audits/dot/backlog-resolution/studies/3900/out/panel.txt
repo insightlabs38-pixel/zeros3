@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeWidePathPostings3900
+    regression_test.go:275: edge=1 keys=3 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=2 keys=3 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=3 keys=6 exact state/dependency changes=126 candidates=126
+    regression_test.go:275: edge=4 keys=2 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=5 keys=7 exact state/dependency changes=2 candidates=2
+    regression_test.go:275: edge=6 keys=2 exact state/dependency changes=2 candidates=2
+    regression_test.go:275: edge=7 keys=7 exact state/dependency changes=2 candidates=2
+    regression_test.go:275: edge=8 keys=3 exact state/dependency changes=126 candidates=126
+    regression_test.go:275: edge=9 keys=8 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=10 keys=10 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=11 keys=3 exact state/dependency changes=2 candidates=2
+    regression_test.go:275: edge=12 keys=16 exact state/dependency changes=2 candidates=2
+    regression_test.go:275: edge=13 keys=2 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=14 keys=2 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=15 keys=2 exact state/dependency changes=1 candidates=1
+    regression_test.go:275: edge=16 keys=2 exact state/dependency changes=1 candidates=1
+    regression_test.go:285: actual queried paths=1117 roots=17 stock path checks=17872 actual changed=271 refresh=271 posting hits=289 exact full bytes=883500113 potential selected refresh bytes=54293267 final entry/terminal/ancestor indexes=1137/1053/1136
+--- PASS: TestBacklogNativeWidePathPostings3900 (6.71s)
+PASS
