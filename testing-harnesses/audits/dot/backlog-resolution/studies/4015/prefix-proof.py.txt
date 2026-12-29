@@ -1,0 +1,8 @@
+import pathlib,sys,importlib.util
+p=pathlib.Path('/tmp/zs-resume/studies/3998/experiment.py')
+s=importlib.util.spec_from_file_location('old',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+source=p.read_text().replace('def main(root):','def main(root):')
+source=source.replace('decoded=byte_rle(present[off:]);bits=valid_bits(decoded);skip=consumed*8+bit','assert len(byte_rle(present[:off]))+consumed==start//8 and bit==start%8\n      decoded=byte_rle(present[off:]);bits=valid_bits(decoded);skip=consumed*8+bit')
+# __file__ must stay in existing study for base resolution.
+ns={'__file__':str(p),'__name__':'__main__'}
+exec(compile(source,str(p),'exec'),ns)

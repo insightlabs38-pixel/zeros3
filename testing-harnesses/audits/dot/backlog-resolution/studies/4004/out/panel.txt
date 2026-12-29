@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeORCDeclaredCuts4004
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/uncompressed-262144-ordinary
+    regression_test.go:206: actual uncompressed 262144 ordinary named=5502005 refs=313 unique=138 storedPayload=739260 allocatedInitial=5582848 allocatedRaw=5582848 allocatedCompressed=819200 selectedExact=2124014 records=764956
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/uncompressed-262144-stripe-large16K
+    regression_test.go:206: actual uncompressed 262144 stripe-large16K named=5427042 refs=374 unique=164 storedPayload=730742 allocatedInitial=7151616 allocatedRaw=5558272 allocatedCompressed=847872 selectedExact=2124014 records=756678
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/uncompressed-262144-all-streams
+    regression_test.go:206: actual uncompressed 262144 all-streams named=5117172 refs=4045 unique=997 storedPayload=509657 allocatedInitial=11681792 allocatedRaw=5472256 allocatedCompressed=761856 selectedExact=2124014 records=595825
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/uncompressed-1048576-ordinary
+    regression_test.go:206: actual uncompressed 1048576 ordinary named=5523800 refs=297 unique=134 storedPayload=604618 allocatedInitial=5603328 allocatedRaw=5603328 allocatedCompressed=675840 selectedExact=2123985 records=623500
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/uncompressed-1048576-stripe-large16K
+    regression_test.go:206: actual uncompressed 1048576 stripe-large16K named=5246948 refs=798 unique=307 storedPayload=415328 allocatedInitial=7987200 allocatedRaw=5410816 allocatedCompressed=643072 selectedExact=2123985 records=464763
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/uncompressed-1048576-all-streams
+    regression_test.go:206: actual uncompressed 1048576 all-streams named=5245294 refs=1314 unique=429 storedPayload=414914 allocatedInitial=8880128 allocatedRaw=5439488 allocatedCompressed=589824 selectedExact=2123985 records=482420
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/zstd-262144-ordinary
+    regression_test.go:206: actual zstd 262144 ordinary named=1213934 refs=37 unique=21 storedPayload=666147 allocatedInitial=1314816 allocatedRaw=1314816 allocatedCompressed=1011712 selectedExact=480072 records=672869
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/zstd-262144-stripe-large16K
+    regression_test.go:206: actual zstd 262144 stripe-large16K named=1098338 refs=102 unique=58 storedPayload=739444 allocatedInitial=1802240 allocatedRaw=1208320 allocatedCompressed=1011712 selectedExact=480072 records=750408
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/zstd-262144-all-streams
+    regression_test.go:206: actual zstd 262144 all-streams named=1072694 refs=156 unique=90 storedPayload=765766 allocatedInitial=2125824 allocatedRaw=1183744 allocatedCompressed=1015808 selectedExact=480072 records=780328
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/zstd-1048576-ordinary
+    regression_test.go:206: actual zstd 1048576 ordinary named=1528971 refs=42 unique=34 storedPayload=498819 allocatedInitial=1630208 allocatedRaw=1630208 allocatedCompressed=1024000 selectedExact=479146 records=507028
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/zstd-1048576-stripe-large16K
+    regression_test.go:206: actual zstd 1048576 stripe-large16K named=1205775 refs=78 unique=54 storedPayload=646319 allocatedInitial=1859584 allocatedRaw=1310720 allocatedCompressed=1028096 selectedExact=479146 records=656769
+=== RUN   TestBacklogNativeORCDeclaredCuts4004/zstd-1048576-all-streams
+    regression_test.go:206: actual zstd 1048576 all-streams named=1205285 refs=93 unique=66 storedPayload=645745 allocatedInitial=1994752 allocatedRaw=1314816 allocatedCompressed=1028096 selectedExact=479146 records=657427
+--- PASS: TestBacklogNativeORCDeclaredCuts4004 (27.06s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/uncompressed-262144-ordinary (2.96s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/uncompressed-262144-stripe-large16K (2.42s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/uncompressed-262144-all-streams (5.78s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/uncompressed-1048576-ordinary (3.06s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/uncompressed-1048576-stripe-large16K (2.93s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/uncompressed-1048576-all-streams (4.44s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/zstd-262144-ordinary (0.58s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/zstd-262144-stripe-large16K (0.66s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/zstd-262144-all-streams (1.53s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/zstd-1048576-ordinary (0.57s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/zstd-1048576-stripe-large16K (0.86s)
+    --- PASS: TestBacklogNativeORCDeclaredCuts4004/zstd-1048576-all-streams (1.20s)
+PASS

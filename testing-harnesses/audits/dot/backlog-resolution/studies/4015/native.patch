@@ -1,0 +1,693 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234585,6 +234585,7 @@
+ 	Offset, IndexBytes, DataBytes, FooterBytes int64
+ 	Rows                                       uint64
+ 	Streams                                    []ORCPhysicalStream
++	EncodingKinds                              []uint64
+ }
+ 
+ // ORCPhysicalDirectory describes unencrypted ORC v0/v1 physical stripe
+@@ -234595,6 +234596,8 @@
+ 	CompressionBlock                                                       int64
+ 	Rows                                                                   uint64
+ 	Types                                                                  int
++	TypeKinds, RootChildren                                                []uint64
++	RowIndexStride                                                         uint64
+ 	MetadataRead, MetadataDecoded                                          int64
+ 	Stripes                                                                []ORCPhysicalStripe
+ }
+@@ -234785,9 +234788,49 @@
+ 	if out.Types == 0 || out.Types > maxEntries {
+ 		return bad("type count bound")
+ 	}
+-	for _, v := range f[4] {
++	out.RowIndexStride, e = one(f, 8, 0, false)
++	if e != nil {
++		return bad("row index stride")
++	}
++	for i, v := range f[4] {
+ 		if v.typ != 2 {
+ 			return bad("type field")
++		}
++		t, e := parse(v.data)
++		if e != nil {
++			return bad("type protobuf")
++		}
++		k, e := one(t, 1, 0, false)
++		if e != nil {
++			return bad("type kind")
++		}
++		out.TypeKinds = append(out.TypeKinds, k)
++		if i == 0 {
++			for _, child := range t[2] {
++				if child.typ == 0 {
++					out.RootChildren = append(out.RootChildren, child.v)
++					continue
++				}
++				if child.typ != 2 {
++					return bad("root child field")
++				}
++				p := child.data
++				for len(p) > 0 {
++					v, n := binary.Uvarint(p)
++					if n <= 0 {
++						return bad("root child varint")
++					}
++					out.RootChildren = append(out.RootChildren, v)
++					p = p[n:]
++				}
++			}
++			seen := map[uint64]bool{}
++			for _, v := range out.RootChildren {
++				if v == 0 || v >= uint64(out.Types) || seen[v] {
++					return bad("root child identity")
++				}
++				seen[v] = true
++			}
+ 		}
+ 	}
+ 	used := out.Types
+@@ -234838,6 +234881,20 @@
+ 		if e != nil || len(q[4]) != 0 || len(q[2]) != out.Types {
+ 			return bad("stripe footer")
+ 		}
++		for _, v := range q[2] {
++			if v.typ != 2 {
++				return bad("column encoding field")
++			}
++			f, e := parse(v.data)
++			if e != nil {
++				return bad("column encoding")
++			}
++			k, e := one(f, 1, 0, false)
++			if e != nil {
++				return bad("column encoding kind")
++			}
++			s.EncodingKinds = append(s.EncodingKinds, k)
++		}
+ 		pos := s.Offset
+ 		indexEnd := s.Offset + s.IndexBytes
+ 		for _, v := range q[1] {
+@@ -234883,6 +234940,601 @@
+ 		return ORCPhysicalDirectory{}, e
+ 	}
+ 	return out, nil
++}
++
++// ORCFloatGroupLimits bounds independent physical metadata reads, physical
++// selected streams, decoded stream bytes, directory entries, and stripe rows.
++type ORCFloatGroupLimits struct {
++	MetadataBytes, ReadBytes, DecodedBytes, Rows int64
++	Entries                                      int
++	// TrustRowIndex skips independently counting preceding compressed DATA
++	// chunks. It is an explicit producer-index trust tradeoff, not full-file proof.
++	TrustRowIndex bool
++}
++
++// ORCFloatGroup contains stripe-relative row coordinates, MSB-first validity
++// bits and little-endian non-null IEEE values. Physical reads are logical
++// ReaderAt bytes, not disk I/O. Unselected data streams are not verified.
++type ORCFloatGroup struct {
++	Stripe, Column, Group               int
++	FirstRow, Rows                      int64
++	Width                               int
++	Validity, Values                    []byte
++	MetadataRead, DataRead, DataDecoded int64
++}
++type orcGroupChunk struct{ p, q, l, h int }
++type orcGroupRead struct {
++	ctx                                     context.Context
++	r                                       io.ReaderAt
++	size, readMax, decodeMax, read, decoded int64
++}
++
++func (x *orcGroupRead) get(off, n int64) ([]byte, error) {
++	if e := x.ctx.Err(); e != nil {
++		return nil, e
++	}
++	if off < 0 || n < 0 || off > x.size || n > x.size-off || n > x.readMax-x.read || n > int64(math.MaxInt) {
++		return nil, fmt.Errorf("ORC group read bound")
++	}
++	b := make([]byte, int(n))
++	k, e := x.r.ReadAt(b, off)
++	if k != len(b) || e != nil && e != io.EOF {
++		return nil, cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	x.read += n
++	return b, nil
++}
++func (x *orcGroupRead) add(n int) error {
++	if int64(n) > x.decodeMax-x.decoded {
++		return fmt.Errorf("ORC group decoded bound")
++	}
++	x.decoded += int64(n)
++	return nil
++}
++func (x *orcGroupRead) chunk(p []byte, kind uint64, block int64, original bool) ([]byte, error) {
++	if !original {
++		// A decoder cannot expand beyond either this chunk's advertised maximum
++		// or the remaining caller budget.
++		lim := min(block, x.decodeMax-x.decoded)
++		if lim <= 0 || lim > int64((math.MaxInt-repZSmaxBlock)/2) {
++			return nil, fmt.Errorf("ORC group chunk budget")
++		}
++		switch kind {
++		case 1:
++			src := bytes.NewReader(p)
++			rd := flate.NewReader(src)
++			q, e := io.ReadAll(io.LimitReader(rd, lim+1))
++			ce := rd.Close()
++			if e != nil || ce != nil {
++				return nil, errors.Join(e, ce)
++			}
++			if src.Len() != 0 {
++				return nil, fmt.Errorf("ORC group trailing deflate")
++			}
++			p = q
++		case 5:
++			q, e := pqUnzstdCheck(p, int(lim), nil, true)
++			if e != nil {
++				return nil, e
++			}
++			p = q
++		default:
++			return nil, fmt.Errorf("ORC group compression")
++		}
++	}
++	if int64(len(p)) > block {
++		return nil, fmt.Errorf("ORC group chunk size")
++	}
++	if e := x.add(len(p)); e != nil {
++		return nil, e
++	}
++	return p, nil
++}
++
++// whole uses exact source framing for small index/presence streams. Geometry
++// maps physical codec headers to decoded offsets; no arbitrary seek guess.
++func (x *orcGroupRead) whole(s ORCPhysicalStream, kind uint64, block int64) ([]byte, []orcGroupChunk, error) {
++	b, e := x.get(s.Offset, s.Length)
++	if e != nil {
++		return nil, nil, e
++	}
++	if kind == 0 {
++		if e = x.add(len(b)); e != nil {
++			return nil, nil, e
++		}
++		return b, []orcGroupChunk{{0, len(b), 0, len(b)}}, nil
++	}
++	var out []byte
++	var g []orcGroupChunk
++	for p := 0; p < len(b); {
++		start := p
++		if len(b)-p < 3 {
++			return nil, nil, io.ErrUnexpectedEOF
++		}
++		h := uint32(b[p]) | uint32(b[p+1])<<8 | uint32(b[p+2])<<16
++		p += 3
++		n := int(h >> 1)
++		if n == 0 || n > len(b)-p {
++			return nil, nil, fmt.Errorf("ORC group chunk span")
++		}
++		q, e := x.chunk(b[p:p+n], kind, block, h&1 != 0)
++		if e != nil {
++			return nil, nil, e
++		}
++		p += n
++		if len(out) > math.MaxInt-len(q) {
++			return nil, nil, fmt.Errorf("ORC group overflow")
++		}
++		g = append(g, orcGroupChunk{start, p, len(out), len(out) + len(q)})
++		out = append(out, q...)
++	}
++	return out, g, nil
++}
++func orcGroupOffset(pos []uint64, kind uint64, g []orcGroupChunk, plain, physical int) (int, int, error) {
++	if len(pos) < 1 {
++		return 0, 0, io.ErrUnexpectedEOF
++	}
++	if kind == 0 {
++		if pos[0] > uint64(plain) {
++			return 0, 0, fmt.Errorf("ORC raw position")
++		}
++		return int(pos[0]), 1, nil
++	}
++	if len(pos) < 2 {
++		return 0, 0, io.ErrUnexpectedEOF
++	}
++	if pos[0] == uint64(physical) && pos[1] == 0 {
++		return plain, 2, nil
++	}
++	for _, c := range g {
++		if pos[0] == uint64(c.p) && pos[1] <= uint64(c.h-c.l) {
++			return c.l + int(pos[1]), 2, nil
++		}
++	}
++	return 0, 0, fmt.Errorf("ORC compressed position")
++}
++func orcGroupByteRLE(raw []byte, want int) ([]byte, error) {
++	out := make([]byte, 0, min(want, 4096))
++	for p := 0; p < len(raw); {
++		h := raw[p]
++		p++
++		if h < 128 {
++			n := int(h) + 3
++			if p >= len(raw) || n > want-len(out) {
++				return nil, fmt.Errorf("ORC presence run")
++			}
++			for range n {
++				out = append(out, raw[p])
++			}
++			p++
++		} else {
++			n := 256 - int(h)
++			if n > len(raw)-p || n > want-len(out) {
++				return nil, fmt.Errorf("ORC presence literals")
++			}
++			out = append(out, raw[p:p+n]...)
++			p += n
++		}
++	}
++	if len(out) != want {
++		return nil, fmt.Errorf("ORC presence length")
++	}
++	return out, nil
++}
++func orcGroupRLECount(raw []byte, want int) error {
++	count := 0
++	for p := 0; p < len(raw); {
++		h := raw[p]
++		p++
++		if h < 128 {
++			n := int(h) + 3
++			if p >= len(raw) || n > want-count {
++				return fmt.Errorf("ORC presence prefix run")
++			}
++			count += n
++			p++
++		} else {
++			n := 256 - int(h)
++			if n > len(raw)-p || n > want-count {
++				return fmt.Errorf("ORC presence prefix literal")
++			}
++			count += n
++			p += n
++		}
++	}
++	if count != want {
++		return fmt.Errorf("ORC presence prefix length")
++	}
++	return nil
++}
++func orcGroupPositions(b []byte, limit int64) ([][]uint64, error) {
++	var rows [][]uint64
++	e := pbEach(b, func(f pbField) error {
++		if f.num != 1 {
++			return nil
++		}
++		if f.typ != 2 || int64(len(rows)) >= limit {
++			return fmt.Errorf("ORC row index entry")
++		}
++		var p []uint64
++		e := pbEach(f.data, func(x pbField) error {
++			if x.num != 1 {
++				return nil
++			}
++			if x.typ == 0 {
++				p = append(p, x.v)
++				return nil
++			}
++			if x.typ != 2 {
++				return fmt.Errorf("ORC row index position")
++			}
++			raw := x.data
++			for len(raw) > 0 {
++				v, n := binary.Uvarint(raw)
++				if n <= 0 {
++					return fmt.Errorf("ORC row index varint")
++				}
++				p = append(p, v)
++				raw = raw[n:]
++			}
++			return nil
++		})
++		if e != nil {
++			return e
++		}
++		rows = append(rows, p)
++		return nil
++	})
++	if e != nil {
++		return nil, e
++	}
++	return rows, nil
++}
++
++// verifyPrefix independently counts preceding DATA chunks for a compressed
++// position. Original chunks need only their 3-byte length headers; other
++// chunks are decoded exactly. Selected() validates the current decoded offset.
++func (x *orcGroupRead) verifyPrefix(s ORCPhysicalStream, kind uint64, block int64, pos []uint64, wantOff int64, empty bool) error {
++	if len(pos) != 2 || pos[0] > uint64(s.Length) || pos[1] > uint64(block) {
++		return fmt.Errorf("ORC compressed position")
++	}
++	target, skip := int64(pos[0]), int64(pos[1])
++	var off, logical int64
++	for off < target {
++		if off > s.Length-3 {
++			return io.ErrUnexpectedEOF
++		}
++		h, e := x.get(s.Offset+off, 3)
++		if e != nil {
++			return e
++		}
++		k := uint32(h[0]) | uint32(h[1])<<8 | uint32(h[2])<<16
++		n := int64(k >> 1)
++		off += 3
++		if n <= 0 || n > s.Length-off || n > target-off {
++			return fmt.Errorf("ORC prefix chunk geometry")
++		}
++		if k&1 != 0 {
++			if n > block || n > wantOff-logical {
++				return fmt.Errorf("ORC original chunk bound")
++			}
++			logical += n
++		} else {
++			b, e := x.get(s.Offset+off, n)
++			if e != nil {
++				return e
++			}
++			b, e = x.chunk(b, kind, block, false)
++			if e != nil {
++				return e
++			}
++			if int64(len(b)) > wantOff-logical {
++				return fmt.Errorf("ORC prefix output bound")
++			}
++			logical += int64(len(b))
++		}
++		if logical > wantOff {
++			return fmt.Errorf("ORC prefix value offset")
++		}
++		off += n
++	}
++	if off != target || logical > wantOff || skip != wantOff-logical {
++		return fmt.Errorf("ORC compressed value offset")
++	}
++	if target == s.Length {
++		if skip != 0 || !empty {
++			return fmt.Errorf("ORC end position")
++		}
++		return nil
++	}
++	if target > s.Length-3 {
++		return io.ErrUnexpectedEOF
++	}
++	if empty {
++		// No selected() call needs this chunk, so still validate its decoded offset.
++		h, e := x.get(s.Offset+target, 3)
++		if e != nil {
++			return e
++		}
++		k := uint32(h[0]) | uint32(h[1])<<8 | uint32(h[2])<<16
++		n := int64(k >> 1)
++		if n <= 0 || n > s.Length-target-3 {
++			return fmt.Errorf("ORC empty chunk geometry")
++		}
++		if k&1 != 0 {
++			if n > block || skip > n {
++				return fmt.Errorf("ORC empty position")
++			}
++		} else {
++			b, e := x.get(s.Offset+target+3, n)
++			if e != nil {
++				return e
++			}
++			b, e = x.chunk(b, kind, block, false)
++			if e != nil {
++				return e
++			}
++			if skip > int64(len(b)) {
++				return fmt.Errorf("ORC empty position")
++			}
++		}
++	}
++	return nil
++}
++
++// selected reads only the direct DATA bytes or codec chunks needed at the
++// recorded index position. Actual consumed source bytes are counted.
++func (x *orcGroupRead) selected(s ORCPhysicalStream, kind uint64, block int64, pos []uint64, want int64) ([]byte, error) {
++	if want < 0 || want > x.decodeMax-x.decoded || want > int64(math.MaxInt) {
++		return nil, fmt.Errorf("ORC selected output bound")
++	}
++	if kind == 0 {
++		if len(pos) != 1 || pos[0] > uint64(s.Length) || want > s.Length-int64(pos[0]) {
++			return nil, fmt.Errorf("ORC raw data position")
++		}
++		b, e := x.get(s.Offset+int64(pos[0]), want)
++		if e != nil {
++			return nil, e
++		}
++		if e = x.add(len(b)); e != nil {
++			return nil, e
++		}
++		return b, nil
++	}
++	if len(pos) != 2 || pos[0] > uint64(s.Length) || pos[1] > uint64(block) {
++		return nil, fmt.Errorf("ORC compressed data position")
++	}
++	if want == 0 {
++		return []byte{}, nil
++	}
++	off, skip := int64(pos[0]), int64(pos[1])
++	out := make([]byte, 0, int(want))
++	for int64(len(out)) < want {
++		if off > s.Length-3 {
++			return nil, io.ErrUnexpectedEOF
++		}
++		h, e := x.get(s.Offset+off, 3)
++		if e != nil {
++			return nil, e
++		}
++		k := uint32(h[0]) | uint32(h[1])<<8 | uint32(h[2])<<16
++		n := int64(k >> 1)
++		off += 3
++		if n == 0 || n > s.Length-off {
++			return nil, fmt.Errorf("ORC data chunk span")
++		}
++		p, e := x.get(s.Offset+off, n)
++		if e != nil {
++			return nil, e
++		}
++		off += n
++		p, e = x.chunk(p, kind, block, k&1 != 0)
++		if e != nil {
++			return nil, e
++		}
++		if skip > int64(len(p)) {
++			return nil, fmt.Errorf("ORC data offset")
++		}
++		p = p[skip:]
++		skip = 0
++		out = append(out, p[:min(len(p), int(want)-len(out))]...)
++	}
++	return out, nil
++}
++
++// ReadORCFloatRowGroup selects one direct, top-level float or double column's
++// row group from an immutable unencrypted ORC file. For a file without row
++// indexes, group 0 is the whole stripe. PRESENT is decoded in full for the
++// selected column's stripe to verify its row-index accounting; DATA is
++// selected by exact recorded codec position. The default independently verifies the compressed DATA prefix. Explicit TrustRowIndex uses the recorded index as source authority. Nested/other encodings are not
++// interpreted by this API.
++func ReadORCFloatRowGroup(ctx context.Context, r io.ReaderAt, size int64, stripe, column, group int, lim ORCFloatGroupLimits) (out ORCFloatGroup, err error) {
++	fail := func(s string) (ORCFloatGroup, error) { return ORCFloatGroup{}, fmt.Errorf("ORC float group: %s", s) }
++	if lim.ReadBytes <= 0 || lim.DecodedBytes <= 0 || lim.Rows <= 0 || group < 0 {
++		return fail("limits")
++	}
++	d, e := ReadORCPhysicalDirectory(ctx, r, size, lim.MetadataBytes, lim.Entries)
++	if e != nil {
++		return out, e
++	}
++	if stripe < 0 || stripe >= len(d.Stripes) || column <= 0 || column >= len(d.TypeKinds) || !slices.Contains(d.RootChildren, uint64(column)) || d.TypeKinds[0] != 12 {
++		return fail("flat root column")
++	}
++	width := 0
++	switch d.TypeKinds[column] {
++	case 5:
++		width = 4
++	case 6:
++		width = 8
++	default:
++		return fail("not float/double")
++	}
++	s := d.Stripes[stripe]
++	if s.EncodingKinds[column] != 0 && s.EncodingKinds[column] != 2 {
++		return fail("not direct")
++	}
++	if s.Rows == 0 || s.Rows > uint64(lim.Rows) || s.Rows > uint64(math.MaxInt-8) {
++		return fail("stripe row bound")
++	}
++	stride := d.RowIndexStride
++	if stride == 0 {
++		stride = s.Rows
++		if group != 0 {
++			return fail("no row index")
++		}
++	}
++	if uint64(group) >= 1+(s.Rows-1)/stride {
++		return fail("row group")
++	}
++	first := uint64(group) * stride
++	end := first + min(stride, s.Rows-first)
++	var streams [7]*ORCPhysicalStream
++	for i := range s.Streams {
++		v := &s.Streams[i]
++		if v.Column == uint64(column) && v.Kind <= 6 {
++			if streams[v.Kind] != nil {
++				return fail("duplicate column stream")
++			}
++			streams[v.Kind] = v
++		}
++	}
++	// A direct float is encoded only by optional presence, data, row index.
++	for _, i := range []int{2, 3, 4, 5} {
++		if streams[i] != nil {
++			return fail("unexpected float stream")
++		}
++	}
++	x := &orcGroupRead{ctx: ctx, r: r, size: size, readMax: lim.ReadBytes, decodeMax: lim.DecodedBytes}
++	var presence, presenceEncoded []byte
++	var pg []orcGroupChunk
++	presenceRaw := 0
++	if p := streams[0]; p != nil {
++		b, g, e := x.whole(*p, d.Compression, d.CompressionBlock)
++		if e != nil {
++			return out, e
++		}
++		pg = g
++		presenceRaw = len(b)
++		presenceEncoded = b
++		want := (int(s.Rows) + 7) / 8
++		if int64(want) > lim.DecodedBytes-x.decoded {
++			return fail("presence bound")
++		}
++		presence, e = orcGroupByteRLE(b, want)
++		if e != nil {
++			return out, e
++		}
++		if e = x.add(len(presence)); e != nil {
++			return out, e
++		}
++	}
++	valid := func(i uint64) bool { return presence == nil || presence[i/8]&(1<<uint(7-i%8)) != 0 }
++	var before, count uint64
++	for i := uint64(0); i < end; i++ {
++		if valid(i) {
++			if i < first {
++				before++
++			} else {
++				count++
++			}
++		}
++	}
++	if before > uint64(math.MaxInt64/width) || count > uint64(math.MaxInt64/width) {
++		return fail("float byte overflow")
++	}
++	want := int64(count) * int64(width)
++	if want > lim.DecodedBytes-x.decoded {
++		return fail("float output bound")
++	}
++	vbytes := int((end - first + 7) / 8)
++	if e := x.add(vbytes); e != nil {
++		return out, e
++	}
++	validity := make([]byte, vbytes)
++	for i := first; i < end; i++ {
++		if valid(i) {
++			j := i - first
++			validity[j/8] |= 1 << uint(7-j%8)
++		}
++	}
++	var pos []uint64
++	if d.RowIndexStride == 0 {
++		if streams[6] != nil {
++			return fail("unexpected row index")
++		}
++		if d.Compression == 0 {
++			pos = []uint64{0}
++		} else {
++			pos = []uint64{0, 0}
++		}
++	} else {
++		idx := streams[6]
++		if idx == nil {
++			return fail("missing row index")
++		}
++		b, _, e := x.whole(*idx, d.Compression, d.CompressionBlock)
++		if e != nil {
++			return out, e
++		}
++		n := int64(1 + (s.Rows-1)/stride)
++		rows, e := orcGroupPositions(b, n)
++		if e != nil {
++			return out, e
++		}
++		if int64(len(rows)) != n {
++			return fail("row index count")
++		}
++		pos = rows[group]
++		if p := streams[0]; p != nil {
++			off, n, e := orcGroupOffset(pos, d.Compression, pg, presenceRaw, int(p.Length))
++			if e != nil {
++				return out, e
++			}
++			if len(pos) < n+2 || pos[n] > 130 || pos[n+1] > 7 {
++				return fail("presence position")
++			}
++			// Independently validate the encoded RLE coordinate against the exact
++			// number of validity bytes consumed; the full presence was proven.
++			if int(first/8) < int(pos[n]) {
++				return fail("presence byte position")
++			}
++			if e := orcGroupRLECount(presenceEncoded[:off], int(first/8)-int(pos[n])); e != nil || pos[n+1] != first%8 {
++				return fail("presence row position")
++			}
++			pos = pos[n+2:]
++		}
++	}
++	var values []byte
++	if dstream := streams[1]; dstream != nil {
++		if d.Compression == 0 {
++			if len(pos) != 1 || pos[0] != before*uint64(width) {
++				return fail("raw value position")
++			}
++		}
++		// Explicit trust mode skips prefix decoding; default verifies exact global offset.
++		if d.Compression != 0 && !lim.TrustRowIndex {
++			if e := x.verifyPrefix(*dstream, d.Compression, d.CompressionBlock, pos, int64(before)*int64(width), want == 0); e != nil {
++				return out, e
++			}
++		}
++		values, e = x.selected(*dstream, d.Compression, d.CompressionBlock, pos, want)
++		if e != nil {
++			return out, e
++		}
++	} else {
++		if want != 0 {
++			return fail("missing data")
++		}
++		if len(pos) > 0 {
++			if d.Compression == 0 && (len(pos) != 1 || pos[0] != 0) || d.Compression != 0 && (len(pos) != 2 || pos[0] != 0 || pos[1] != 0) {
++				return fail("empty data position")
++			}
++		}
++	}
++	if e := ctx.Err(); e != nil {
++		return ORCFloatGroup{}, e
++	}
++	return ORCFloatGroup{Stripe: stripe, Column: column, Group: group, FirstRow: int64(first), Rows: int64(end - first), Width: width, Validity: validity, Values: values, MetadataRead: d.MetadataRead, DataRead: x.read, DataDecoded: x.decoded}, nil
+ }
+ 
+ // ---- protocol buffers -------------------------------------------------------

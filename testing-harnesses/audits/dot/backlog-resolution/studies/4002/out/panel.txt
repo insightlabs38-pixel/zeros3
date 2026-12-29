@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeORCFloatSeek4002
+    regression_test.go:316: actual 262144-uncompressed.orc groups=904 values=730748 positions=3364 exact witness
+    regression_test.go:316: actual 262144-zlib.orc groups=240 values=730748 positions=1440 exact witness
+    regression_test.go:316: actual 262144-zstd.orc groups=240 values=730748 positions=1440 exact witness
+    regression_test.go:316: actual 1048576-uncompressed.orc groups=344 values=730748 positions=1286 exact witness
+    regression_test.go:316: actual 1048576-zlib.orc groups=232 values=730748 positions=1392 exact witness
+    regression_test.go:316: actual 1048576-zstd.orc groups=232 values=730748 positions=1392 exact witness
+--- PASS: TestBacklogNativeORCFloatSeek4002 (0.83s)
+PASS
