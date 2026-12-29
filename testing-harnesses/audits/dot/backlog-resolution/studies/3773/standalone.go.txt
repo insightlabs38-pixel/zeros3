@@ -1,0 +1,44 @@
+package main
+import("bytes";"crypto/sha256";"encoding/binary";"encoding/json";"errors";"fmt";"io";"os";"path/filepath")
+// Exact canonical VLI parser is separately checked by 3696; this reference only
+// synthesizes well-formed option entries to measure candidate filter state.
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type fail3773 struct{e error}
+func(f fail3773)Write(p []byte)(int,error){return 0,f.e}
+func main(){
+ root:=os.Args[1];b,e:=os.ReadFile(os.Args[2]);if e!=nil{panic(e)}
+ var refs []struct{Source string;SourceSHA string `json:"source_sha"`;FilteredSHA string `json:"filtered_sha"`;Filters [][]any;Size,Status int}
+ if e=json.Unmarshal(b,&refs);e!=nil||len(refs)!=30{panic("producer receipt")}
+ type receipt struct{Source string;Row,Arms,Bytes,MaxScratch,MaxCarry int;Exact bool}
+ var results []receipt
+ for i,r:=range refs{
+  raw,e:=os.ReadFile(filepath.Join(root,r.Source+".raw"));if e!=nil{panic(e)}
+  filtered,e:=os.ReadFile(filepath.Join(root,fmt.Sprintf("%s-%d.filtered",r.Source,i)));if e!=nil{panic(e)}
+  pin:=sha256.Sum256(filtered);if fmt.Sprintf("%x",pin)!=r.FilteredSHA||fmt.Sprintf("%x",sha256.Sum256(raw))!=r.SourceSHA{panic("fixture identity")}
+  var specs []byte
+  for _,f:=range r.Filters{
+   v:=uint32(f[1].(float64))
+   if f[0]=="delta"{specs=append(specs,3,1,byte(v-1));continue}
+   id:=byte(7);if f[0]=="powerpc"{id=5};specs=append(specs,id,4);specs=binary.LittleEndian.AppendUint32(specs,v)
+  }
+  fresh:=func()[]xzStreamLead{s,e:=readXZStreamLeads(bytes.NewReader(specs),len(r.Filters));if e!=nil{panic(e)};return s}
+  maxScratch,maxCarry:=0,0
+  for _,step:=range []int{17,257,4096,65537,2<<20}{
+   var out bytes.Buffer;c:=xzStreamLeadWriter{stages:fresh(),out:&out}
+   for at:=0;at<len(filtered);{n:=min(step,len(filtered)-at);k,e:=c.Write(filtered[at:at+n]);if e!=nil||k!=n{panic("write")};at+=n
+    scratch,carry:=0,0;for j:=range c.stages{s:=&c.stages[j];scratch+=cap(s.scratch);carry+=s.used;if cap(s.scratch)>(64<<10)+3*len(c.stages)||s.used>3{panic("per-stage bound")}}
+    maxScratch=max(maxScratch,scratch);maxCarry=max(maxCarry,carry)
+   }
+   if e=c.finish();e!=nil||c.emitted!=int64(len(raw))||!bytes.Equal(out.Bytes(),raw)||sha256.Sum256(filtered)!=pin{panic("full exact")}
+  }
+  fail:=errors.New("expected sink error");c:=xzStreamLeadWriter{stages:fresh(),out:fail3773{fail}}
+  if _,e=c.Write(filtered[:min(1024,len(filtered))]);!errors.Is(e,fail){panic("sink propagation")}
+  results=append(results,receipt{r.Source,i,5,len(raw),maxScratch,maxCarry,true})
+ }
+ for _,p:=range [][]byte{{3,0},{3,2,1,2},{7,1,0},{5,4,1,0,0,0},{7,4,0,0},{4,0}}{if _,e=readXZStreamLeads(bytes.NewReader(p),1);e==nil{panic("unsupported options accepted")}}
+ out,e:=json.MarshalIndent(results,"","  ");if e!=nil{panic(e)};fmt.Println(string(out))
+}
