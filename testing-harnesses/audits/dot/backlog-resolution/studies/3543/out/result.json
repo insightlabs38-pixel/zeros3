@@ -1,0 +1,85 @@
+{
+  "version": "nix-store (Nix) 2.26.3",
+  "rows": [
+    {
+      "name": "original",
+      "source": "/workspace/scratch/59970b1bf780/zs-erofs3448/source",
+      "wire": 4472360,
+      "wire_sha": "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa",
+      "allocated": 4472832,
+      "paths": 1213,
+      "logical": 4238427,
+      "restored_hardlink": false
+    },
+    {
+      "name": "holdout",
+      "source": "/workspace/scratch/59970b1bf780/zs-erofs3448/hybrid3495-holdout",
+      "wire": 72630184,
+      "wire_sha": "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245",
+      "allocated": 5718016,
+      "paths": 1215,
+      "logical": 72395867,
+      "restored_hardlink": false
+    },
+    {
+      "name": "control",
+      "source": "/workspace/scratch/59970b1bf780/zs-nar3543/control",
+      "wire": 704,
+      "wire_sha": "2a014bd303e41314c724d49840d6e9116b8245986504d193215d4d20e2d95d0b",
+      "allocated": 4096,
+      "paths": 4,
+      "logical": 36,
+      "restored_hardlink": null
+    },
+    {
+      "name": "root-file",
+      "source": "/workspace/scratch/59970b1bf780/zs-nar3543/control/file",
+      "wire": 136,
+      "wire_sha": "47cb49254d2ab7ed501e04b284c8d597816e7607b7a1f6c3e626a2c2febc3ab0",
+      "allocated": 4096,
+      "paths": 1,
+      "logical": 18,
+      "restored_hardlink": null
+    },
+    {
+      "name": "root-link",
+      "source": "/workspace/scratch/59970b1bf780/zs-nar3543/control/link",
+      "wire": 120,
+      "wire_sha": "6b867ee22b9f71ae8654855e521aab72fa15b2e779e25c81c7cc7c78e1c4bd07",
+      "allocated": 4096,
+      "paths": 1,
+      "logical": 0,
+      "restored_hardlink": null
+    }
+  ],
+  "metadata_controls": [
+    {
+      "mode": "0o640",
+      "dump": [
+        704,
+        "2a014bd303e41314c724d49840d6e9116b8245986504d193215d4d20e2d95d0b"
+      ]
+    },
+    {
+      "mode": "0o644",
+      "dump": [
+        704,
+        "2a014bd303e41314c724d49840d6e9116b8245986504d193215d4d20e2d95d0b"
+      ]
+    },
+    {
+      "mode": "0o654",
+      "dump": [
+        704,
+        "2a014bd303e41314c724d49840d6e9116b8245986504d193215d4d20e2d95d0b"
+      ]
+    },
+    {
+      "mode": "0o744",
+      "dump": [
+        768,
+        "4ff5c2193e7efd152fd3d293b8bc5fe1343c424b52b898da2f67c43f9185389f"
+      ]
+    }
+  ]
+}
