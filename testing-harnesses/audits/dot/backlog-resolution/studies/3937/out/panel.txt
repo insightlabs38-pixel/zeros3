@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeProofCacheNoCopy3937
+    regression_test.go:151: actual direct proof case=sparse32MiB logical=33554432 raw=1632 delta=1641 encodeOld=33565080 encodeNew=10600 verifyOld=33565560 verifyNew=33560840
+    regression_test.go:151: actual direct proof case=actual-0 logical=9754 raw=386147 delta=386161 encodeOld=1613696 encodeNew=1603040 verifyOld=1613264 verifyNew=454272
+    regression_test.go:151: actual direct proof case=actual-7 logical=15865 raw=308570 delta=308585 encodeOld=1385152 encodeNew=1367632 verifyOld=1385760 verifyNew=406528
+    regression_test.go:151: actual direct proof case=actual-20 logical=31172 raw=401549 delta=401562 encodeOld=1472384 encodeNew=1439120 verifyOld=1471952 verifyNew=497280
+    regression_test.go:151: actual direct proof case=actual-28 logical=32878 raw=381928 delta=381940 encodeOld=1447536 encodeNew=1411616 verifyOld=1448144 verifyNew=493664
+    regression_test.go:151: actual direct proof case=actual-39 logical=53672 raw=478545 delta=478558 encodeOld=2021568 encodeNew=1962096 verifyOld=2022176 verifyNew=640288
+--- PASS: TestBacklogNativeProofCacheNoCopy3937 (0.35s)
+=== RUN   TestBacklogNativeProofCacheOwnership3927
+--- PASS: TestBacklogNativeProofCacheOwnership3927 (0.00s)
+=== RUN   TestBacklogNativeProofCache3927
+=== RUN   TestBacklogNativeProofCache3927/parquet
+    stock_oracle_test.go:213: actual owned cache corpus=parquet cap=0 logical=1141296 original=16969513 baselineWrapped=13974212 delta=16970079 deltaWrapped=14053505 peak=0
+    stock_oracle_test.go:213: actual owned cache corpus=parquet cap=262144 logical=1141296 original=16969513 baselineWrapped=13974212 delta=16970079 deltaWrapped=14053505 peak=256456
+    stock_oracle_test.go:213: actual owned cache corpus=parquet cap=1048576 logical=1141296 original=16969513 baselineWrapped=13974212 delta=1552998 deltaWrapped=1256675 peak=1039714
+    stock_oracle_test.go:213: actual owned cache corpus=parquet cap=4194304 logical=1141296 original=16969513 baselineWrapped=13974212 delta=1552998 deltaWrapped=1256675 peak=1514272
+    stock_oracle_test.go:213: actual owned cache corpus=parquet cap=16777216 logical=1141296 original=16969513 baselineWrapped=13974212 delta=1552998 deltaWrapped=1256675 peak=1514272
+=== RUN   TestBacklogNativeProofCache3927/sqlite
+    stock_oracle_test.go:213: actual owned cache corpus=sqlite cap=0 logical=3395149 original=7852847 baselineWrapped=3920644 delta=7853089 deltaWrapped=3923318 peak=0
+    stock_oracle_test.go:213: actual owned cache corpus=sqlite cap=262144 logical=3395149 original=7852847 baselineWrapped=3920644 delta=7751575 deltaWrapped=3872513 peak=250068
+    stock_oracle_test.go:213: actual owned cache corpus=sqlite cap=1048576 logical=3395149 original=7852847 baselineWrapped=3920644 delta=5749525 deltaWrapped=2810471 peak=1044714
+    stock_oracle_test.go:213: actual owned cache corpus=sqlite cap=4194304 logical=3395149 original=7852847 baselineWrapped=3920644 delta=3484339 deltaWrapped=1689894 peak=3474003
+    stock_oracle_test.go:213: actual owned cache corpus=sqlite cap=16777216 logical=3395149 original=7852847 baselineWrapped=3920644 delta=3484339 deltaWrapped=1689894 peak=3474003
+--- PASS: TestBacklogNativeProofCache3927 (11.29s)
+    --- PASS: TestBacklogNativeProofCache3927/parquet (6.53s)
+    --- PASS: TestBacklogNativeProofCache3927/sqlite (4.76s)
+PASS
