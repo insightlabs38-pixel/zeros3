@@ -1,0 +1,251 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342788,9 +342788,9 @@
+ 	SHA256          [32]byte
+ }
+ 
+-func planXZStreams(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxStreams int) ([]XZStreamExtent, error) {
++func walkXZStreamsReverse(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxStreams int, emit func(XZStreamExtent) error) error {
+ 	if ctx == nil || r == nil || size < 32 || size%4 != 0 || want < 0 || maxIndex < 8 || maxStreams < 1 {
+-		return nil, fmt.Errorf("XZ concatenated bounds")
++		return fmt.Errorf("XZ concatenated bounds")
+ 	}
+ 	r = xzStreamContextAt{ctx, r}
+ 	read := func(off int64, p []byte) error {
+@@ -342806,10 +342806,10 @@
+ 	var scratch [64 << 10]byte
+ 	var total int64
+ 	end := size
+-	var rev []XZStreamExtent
++	count := 0
+ 	for end > 0 {
+ 		if e := ctx.Err(); e != nil {
+-			return nil, e
++			return e
+ 		}
+ 		before := end
+ 		// Most members have no padding. Probe one word first and grow only
+@@ -342819,7 +342819,7 @@
+ 			n := min(end, window)
+ 			buf := scratch[:n]
+ 			if e := read(end-n, buf); e != nil {
+-				return nil, e
++				return e
+ 			}
+ 			at := len(buf)
+ 			for at >= 4 && binary.LittleEndian.Uint32(buf[at-4:at]) == 0 {
+@@ -342832,54 +342832,54 @@
+ 			window = min(int64(len(scratch)), window*16)
+ 		}
+ 		pad := before - end
+-		if end < 24 || len(rev) >= maxStreams {
+-			return nil, fmt.Errorf("XZ stream count or trailing padding")
++		if end < 24 || count >= maxStreams {
++			return fmt.Errorf("XZ stream count or trailing padding")
+ 		}
+ 		var f, h [12]byte
+ 		if e := read(end-12, f[:]); e != nil {
+-			return nil, e
++			return e
+ 		}
+ 		if f[10] != 'Y' || f[11] != 'Z' || crc32.ChecksumIEEE(f[4:10]) != binary.LittleEndian.Uint32(f[:4]) || f[8] != 0 {
+-			return nil, fmt.Errorf("XZ stream footer")
++			return fmt.Errorf("XZ stream footer")
+ 		}
+ 		idxSize := (int64(binary.LittleEndian.Uint32(f[4:8])) + 1) * 4
+ 		if idxSize < 8 || idxSize > maxIndex || idxSize > end-24 {
+-			return nil, fmt.Errorf("XZ stream index budget")
++			return fmt.Errorf("XZ stream index budget")
+ 		}
+ 		idxOff := end - 12 - idxSize
+ 		crc := crc32.NewIEEE()
+ 		if _, e := io.Copy(crc, io.NewSectionReader(r, idxOff, idxSize-4)); e != nil {
+-			return nil, e
++			return e
+ 		}
+ 		var tail [4]byte
+ 		if e := read(end-16, tail[:]); e != nil {
+-			return nil, e
++			return e
+ 		}
+ 		if binary.LittleEndian.Uint32(tail[:]) != crc.Sum32() {
+-			return nil, fmt.Errorf("XZ stream index checksum")
++			return fmt.Errorf("XZ stream index checksum")
+ 		}
+ 		br := bufio.NewReaderSize(io.NewSectionReader(r, idxOff, idxSize-4), 4096)
+ 		if x, e := br.ReadByte(); e != nil || x != 0 {
+-			return nil, fmt.Errorf("XZ index marker")
++			return fmt.Errorf("XZ index marker")
+ 		}
+ 		blocks, e := xzStreamVLI(br)
+ 		if e != nil || blocks > (idxSize-5)/2 {
+-			return nil, fmt.Errorf("XZ index count")
++			return fmt.Errorf("XZ index count")
+ 		}
+ 		var physical, raw int64
+ 		for i := int64(0); i < blocks; i++ {
+ 			n, e := xzStreamVLI(br)
+ 			if e != nil || n < 5 || n > idxOff-12-physical || n > math.MaxInt64-3 {
+-				return nil, fmt.Errorf("XZ index block span")
++				return fmt.Errorf("XZ index block span")
+ 			}
+ 			q := (n + 3) &^ 3
+ 			if q > idxOff-12-physical {
+-				return nil, fmt.Errorf("XZ block padding span")
++				return fmt.Errorf("XZ block padding span")
+ 			}
+ 			physical += q
+ 			m, e := xzStreamVLI(br)
+ 			if e != nil || m > want-total-raw {
+-				return nil, fmt.Errorf("XZ declared output budget")
++				return fmt.Errorf("XZ declared output budget")
+ 			}
+ 			raw += m
+ 		}
+@@ -342890,26 +342890,106 @@
+ 				break
+ 			}
+ 			if e != nil || z != 0 || extra >= 3 {
+-				return nil, fmt.Errorf("XZ index padding")
++				return fmt.Errorf("XZ index padding")
+ 			}
+ 			extra++
+ 		}
+ 		start := idxOff - 12 - physical
+ 		if e := read(start, h[:]); e != nil {
+-			return nil, e
++			return e
+ 		}
+ 		if !bytes.Equal(h[:6], []byte{0xfd, 0x37, 0x7a, 0x58, 0x5a, 0}) || !bytes.Equal(h[6:8], f[8:10]) || crc32.ChecksumIEEE(h[6:8]) != binary.LittleEndian.Uint32(h[8:]) {
+-			return nil, fmt.Errorf("XZ stream header")
+-		}
+-		rev = append(rev, XZStreamExtent{Offset: start, Wire: end - start, Raw: raw, Blocks: blocks, Padding: pad, Flags: f[9]})
++			return fmt.Errorf("XZ stream header")
++		}
++		if e := emit(XZStreamExtent{Offset: start, Wire: end - start, Raw: raw, Blocks: blocks, Padding: pad, Flags: f[9]}); e != nil {
++			return e
++		}
++		count++
+ 		total += raw
+ 		end = start
+ 	}
+-	if total != want || len(rev) == 0 {
+-		return nil, fmt.Errorf("XZ aggregate output")
++	if total != want || count == 0 {
++		return fmt.Errorf("XZ aggregate output")
++	}
++	return nil
++}
++
++func planXZStreams(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxStreams int) ([]XZStreamExtent, error) {
++	var rev []XZStreamExtent
++	if e := walkXZStreamsReverse(ctx, r, size, want, maxIndex, maxStreams, func(x XZStreamExtent) error { rev = append(rev, x); return nil }); e != nil {
++		return nil, e
+ 	}
+ 	slices.Reverse(rev)
+ 	return rev, nil
++}
++
++// A large concatenation retains only byte boundaries, raw output size and
++// count per 256 members; independent later group scans are still verified.
++type xzStreamGroup struct {
++	lo, hi, raw int64
++	count       int
++}
++
++const xzGroupMembers = 256
++const xzInlineMembers = 1024
++
++func planXZStreamBatches(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxStreams int) (small []XZStreamExtent, groups []xzStreamGroup, err error) {
++	g := xzStreamGroup{hi: size}
++	count := 0
++	e := walkXZStreamsReverse(ctx, r, size, want, maxIndex, maxStreams, func(x XZStreamExtent) error {
++		count++
++		if count <= xzInlineMembers {
++			small = append(small, x)
++		} else if small != nil {
++			small = nil
++		}
++		g.lo = x.Offset
++		g.raw += x.Raw
++		g.count++
++		if g.count == xzGroupMembers {
++			groups = append(groups, g)
++			g = xzStreamGroup{hi: x.Offset}
++		}
++		return nil
++	})
++	if e != nil {
++		return nil, nil, e
++	}
++	if count <= xzInlineMembers {
++		slices.Reverse(small)
++		return small, nil, nil
++	}
++	if g.count != 0 {
++		groups = append(groups, g)
++	}
++	return nil, groups, nil
++}
++func visitXZStreamBatches(ctx context.Context, r io.ReaderAt, small []XZStreamExtent, groups []xzStreamGroup, maxIndex int64, emit func(XZStreamExtent) error) error {
++	if len(groups) == 0 {
++		for _, x := range small {
++			if e := emit(x); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	for i := len(groups) - 1; i >= 0; i-- {
++		g := groups[i]
++		rows, e := planXZStreams(ctx, io.NewSectionReader(r, g.lo, g.hi-g.lo), g.hi-g.lo, g.raw, maxIndex, g.count)
++		if e != nil {
++			return e
++		}
++		if len(rows) != g.count {
++			return fmt.Errorf("XZ group member count")
++		}
++		for _, x := range rows {
++			x.Offset += g.lo
++			if e = emit(x); e != nil {
++				return e
++			}
++		}
++	}
++	return nil
+ }
+ func DecodeXZConcatenated(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxDict, maxStreams int, expected string, w io.Writer) (res XZConcatenatedReceipt, err error) {
+ 	if w == nil || maxDict < 4096 || maxDict > patchMaxDict {
+@@ -342919,24 +342999,28 @@
+ 	if e != nil || len(sha) != 32 {
+ 		return res, fmt.Errorf("XZ concatenated expected SHA256")
+ 	}
+-	plan, e := planXZStreams(ctx, r, size, want, maxIndex, maxStreams)
++	small, groups, e := planXZStreamBatches(ctx, r, size, want, maxIndex, maxStreams)
+ 	if e != nil {
+ 		return res, e
+ 	}
+ 	whole := sha256.New()
+ 	out := io.MultiWriter(w, whole)
+-	for _, p := range plan {
++	e = visitXZStreamBatches(ctx, r, small, groups, maxIndex, func(p XZStreamExtent) error {
+ 		q, e := decodeXZSingleMember(ctx, io.NewSectionReader(r, p.Offset, p.Wire), p.Wire, p.Raw, maxIndex, maxDict, "", out, true)
+ 		if e != nil {
+-			return res, e
++			return e
+ 		}
+ 		if q.Decoded != p.Raw || q.Blocks != p.Blocks || q.Check != p.Flags {
+-			return res, fmt.Errorf("XZ planned stream differs")
++			return fmt.Errorf("XZ planned stream differs")
+ 		}
+ 		res.Streams++
+ 		res.Blocks += q.Blocks
+ 		res.Decoded += q.Decoded
+ 		res.MaxWindow = max(res.MaxWindow, q.MaxWindow)
++		return nil
++	})
++	if e != nil {
++		return res, e
+ 	}
+ 	copy(res.SHA256[:], whole.Sum(nil))
+ 	if res.Decoded != want || !bytes.Equal(sha, res.SHA256[:]) {

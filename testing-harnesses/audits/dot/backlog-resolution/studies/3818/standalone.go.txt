@@ -1,0 +1,55 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"encoding/json";"fmt";"hash/crc32";"io";"math";"os";"slices";"unsafe")
+type xzStreamContextAt struct{ctx context.Context;r io.ReaderAt}
+func(r xzStreamContextAt)ReadAt(p []byte,o int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};return r.r.ReadAt(p,o)}
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type counted3818 struct{r *bytes.Reader;bytes,calls int64}
+func(r *counted3818)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+type group3818 struct{lo,hi,raw int64;count int}
+func groups3818(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxMembers,page int,emit func(XZStreamExtent)error)(int,int,error){
+ if page<1{return 0,0,fmt.Errorf("page")}
+ var groups []group3818
+ q:=group3818{hi:size}
+ _,e:=walkReverse3818(ctx,r,size,want,maxIndex,maxMembers,func(x XZStreamExtent)error{
+  q.lo=x.Offset;q.raw+=x.Raw;q.count++
+  if q.count==page{groups=append(groups,q);q=group3818{hi:x.Offset}}
+  return nil
+ });if e!=nil{return 0,0,e}
+ if q.count!=0{groups=append(groups,q)}
+ maxRows:=0
+ for i:=len(groups)-1;i>=0;i--{
+  g:=groups[i];rows,e:=planXZStreams(ctx,io.NewSectionReader(r,g.lo,g.hi-g.lo),g.hi-g.lo,g.raw,maxIndex,g.count);if e!=nil{return 0,0,e}
+  if len(rows)!=g.count{return 0,0,fmt.Errorf("group count")}
+  maxRows=max(maxRows,cap(rows))
+  for _,x:=range rows{x.Offset+=g.lo;if e=emit(x);e!=nil{return 0,0,e}}
+ }
+ // structural slice capacity, not allocator overhead or process RSS
+ return cap(groups),maxRows,nil
+}
+func main(){
+ var rows []struct{Name,Path string;Wire,Raw int64;Many int}
+ b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)}
+ var out []map[string]any
+ for _,x:=range rows{
+  wire,e:=os.ReadFile(x.Path);if e!=nil{panic(e)}
+  a:=&counted3818{r:bytes.NewReader(wire)}
+  p,e:=planXZStreams(context.Background(),a,x.Wire,x.Raw,4<<20,70000);if e!=nil{panic(e)}
+  if x.Many>0&&len(p)!=x.Many{panic("actual member count")}
+  for _,page:=range []int{64,256,1024}{
+   b:=&counted3818{r:bytes.NewReader(wire)};seen:=0
+   g,m,e:=groups3818(context.Background(),b,x.Wire,x.Raw,4<<20,70000,page,func(q XZStreamExtent)error{
+    if seen>=len(p)||q!=p[seen]{return fmt.Errorf("exact descriptor %d",seen)}
+    seen++;return nil
+   })
+   if e!=nil||seen!=len(p){panic(fmt.Sprint(e,seen,len(p)))}
+   out=append(out,map[string]any{"name":x.Name,"members":seen,"page":page,"stock_bytes":a.bytes,"group_bytes":b.bytes,"stock_calls":a.calls,"group_calls":b.calls,"stock_structural":uintptr(cap(p))*unsafe.Sizeof(XZStreamExtent{}),"group_structural":uintptr(g)*unsafe.Sizeof(group3818{})+uintptr(m)*unsafe.Sizeof(XZStreamExtent{})})
+  }
+  if _,_,e=groups3818(context.Background(),bytes.NewReader(wire),x.Wire,x.Raw+1,4<<20,70000,64,func(q XZStreamExtent)error{return nil});e==nil{panic("wrong expanded extent accepted")}
+  if len(p)>1{if _,_,e=groups3818(context.Background(),bytes.NewReader(wire),x.Wire,x.Raw,4<<20,len(p)-1,64,func(q XZStreamExtent)error{return nil});e==nil{panic("member budget not enforced")}}
+ }
+ j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}

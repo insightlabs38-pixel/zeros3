@@ -1,0 +1,37 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"encoding/json";"fmt";"hash/crc32";"io";"math";"os";"slices";"unsafe")
+type xzStreamContextAt struct{ctx context.Context;r io.ReaderAt}
+func(r xzStreamContextAt)ReadAt(p []byte,o int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};return r.r.ReadAt(p,o)}
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type counted3818 struct{r *bytes.Reader;bytes,calls int64}
+func(r *counted3818)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+func main(){
+ var rows []struct{Name,Path string;Wire,Raw int64;Many int}
+ b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)}
+ var out []map[string]any
+ for _,x:=range rows{
+  wire,e:=os.ReadFile(x.Path);if e!=nil{panic(e)}
+  a:=&counted3818{r:bytes.NewReader(wire)}
+  p,e:=planXZStreams(context.Background(),a,x.Wire,x.Raw,4<<20,70000);if e!=nil{panic(e)}
+  if x.Many>0&&len(p)!=x.Many{panic("actual member count")}
+  b:=&counted3818{r:bytes.NewReader(wire)};seen:=0
+  small,groups,e:=planXZStreamBatches(context.Background(),b,x.Wire,x.Raw,4<<20,70000)
+  if e!=nil{panic(e)}
+  if len(p)<=1024 && (len(groups)!=0||len(small)!=len(p)){panic("small control")}
+  if len(p)>1024 && (len(groups)==0||len(small)!=0){panic("group control")}
+  e=visitXZStreamBatches(context.Background(),b,small,groups,4<<20,func(q XZStreamExtent)error{
+    if seen>=len(p)||q!=p[seen]{return fmt.Errorf("exact descriptor %d",seen)}
+    seen++;return nil
+  })
+  if e!=nil||seen!=len(p){panic(fmt.Sprint(e,seen,len(p)))}
+  if len(p)<=1024&&(a.bytes!=b.bytes||a.calls!=b.calls){panic("small read change")}
+  out=append(out,map[string]any{"name":x.Name,"members":seen,"stock_bytes":a.bytes,"group_bytes":b.bytes,"stock_calls":a.calls,"group_calls":b.calls,"stock_structural":uintptr(cap(p))*unsafe.Sizeof(XZStreamExtent{}),"retained_group_structural":uintptr(cap(groups))*unsafe.Sizeof(xzStreamGroup{}),"retained_small_structural":uintptr(cap(small))*unsafe.Sizeof(XZStreamExtent{})})
+  if _,_,e=planXZStreamBatches(context.Background(),bytes.NewReader(wire),x.Wire,x.Raw+1,4<<20,70000);e==nil{panic("wrong expanded extent accepted")}
+  if len(p)>1{if _,_,e=planXZStreamBatches(context.Background(),bytes.NewReader(wire),x.Wire,x.Raw,4<<20,len(p)-1);e==nil{panic("member budget not enforced")}}
+ }
+ j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}
