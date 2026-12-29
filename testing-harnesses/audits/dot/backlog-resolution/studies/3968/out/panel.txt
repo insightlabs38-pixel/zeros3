@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeDetachedAnchorReference3968
+    regression_test.go:171: actual engine-overlapping-windows-step0 detached=false hits=0 misses=18 retainedBacking=49528848 peakCharged=49528848 heapAfterGCdelta=49529864 sourceRead=143769600 verificationNS=136363072 indexBuildNS=3166124493 wallNS=3421091458
+    regression_test.go:171: actual engine-overlapping-windows-step0 detached=true hits=0 misses=18 retainedBacking=33554448 peakCharged=33554448 heapAfterGCdelta=33555096 sourceRead=143769600 verificationNS=156479836 indexBuildNS=2863206326 wallNS=3150899906
+    regression_test.go:171: actual engine-overlapping-windows-step16 detached=false hits=0 misses=18 retainedBacking=33800208 peakCharged=33800208 heapAfterGCdelta=33801016 sourceRead=143769600 verificationNS=131903660 indexBuildNS=2724892749 wallNS=3001062569
+    regression_test.go:171: actual engine-overlapping-windows-step16 detached=true hits=15 misses=3 retainedBacking=26738712 peakCharged=26738712 heapAfterGCdelta=26739592 sourceRead=143769600 verificationNS=144358385 indexBuildNS=154661389 wallNS=359920774
+    regression_test.go:171: actual actual-sqlite-history-step0 detached=false hits=0 misses=18 retainedBacking=39051280 peakCharged=39112720 heapAfterGCdelta=39060152 sourceRead=49422336 verificationNS=40679066 indexBuildNS=2392941469 wallNS=2484000887
+    regression_test.go:171: actual actual-sqlite-history-step0 detached=true hits=0 misses=18 retainedBacking=33554448 peakCharged=33554448 heapAfterGCdelta=33555080 sourceRead=49422336 verificationNS=43291324 indexBuildNS=855847096 wallNS=915005568
+    regression_test.go:171: actual actual-sqlite-history-step16 detached=false hits=14 misses=4 retainedBacking=19894304 peakCharged=19894304 heapAfterGCdelta=19907800 sourceRead=49422336 verificationNS=56419101 indexBuildNS=38873761 wallNS=122065377
+    regression_test.go:171: actual actual-sqlite-history-step16 detached=true hits=14 misses=4 retainedBacking=8912928 peakCharged=8912928 heapAfterGCdelta=8914040 sourceRead=49422336 verificationNS=43596800 indexBuildNS=36742400 wallNS=96649217
+--- PASS: TestBacklogNativeDetachedAnchorReference3968 (13.66s)
+PASS
