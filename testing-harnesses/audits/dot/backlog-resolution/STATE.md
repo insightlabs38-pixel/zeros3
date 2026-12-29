@@ -6454,3 +6454,19 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-29 14:56 UTC: accepted797 all24 remote verifieda774b7b9899b8c2cc6b8117a1f148498b523c67e owner identity, user informed. 3818/3819 actual grouped descriptor and native candidate37 files verified92584eda0282df8755806371053f829748fc29b4; full exact isolated declarations decoder and actual tests all0 separate receipt pending. 3820 exact unchanged-owner compile reuse two independent references draft queue1456 pending. Single native43766 continues3777 normal0.
 
 2026-12-29 14:57 UTC: 3819 full isolated decoder and3820 reference compile reuse8 paths verified6c0661134facff3034d9f79fcff6d537f74d61ad; queue1456 durable. Canonical797 local verification pending publication; native43766 3777 normal/producer0 race underway. User last797.
+
+2026-12-29 14:58 UTC: canonical7975a3df7442058d81fde8d2d8202effeadf74b087a all3 verified5088 active paths; 3821 exact unchanged-owner wide RemoveAll paging reference draft, queue1459 pending publication. Native43766 current3777 normal/producer0 race-build pending. User last797. Owner DF235 live still identical14:56.
+
+2026-12-29 15:00 UTC: 3777 exact #796-only streaming x86 normal/producer/race/replay all0 final99581a6f69c2e3188d26308f09e6da95968da66a SHA3dfd668fe15e6e902a3467afe6eed062f26d4dadd5d843a7c62d21834167063d accepted798 pending remote. 3822 note+3820 three-reference shared compile4 verified0ec17d31b984b8580bbe4125239a65b429f95dd9. Native43766 continuing beyond3777 to shared references3801. Queue1459. User last797.
+
+2026-12-29 15:03 UTC: accepted798 remote22 verified e895de7045d910139d892ed2da73b4d15233da43 owner identity; user informed. Shared native3801 compile110s all4 references0, receipts pending publication. 3823 actual compact plan all0 and3824 separate native alternative raw preflight pending isolated; native43766 onward to3791.
+
+2026-12-29 15:04 UTC: exact unchanged-owner four shared refs and3791 actual native paged Parquet all0, receipts pending. 3823 compact exact one-pass and3824 alternative source raw628c3059d4d4bc43ee84ee9ad05cfd70e2fda3c2 full isolated0, original initial missing extractor root preserved; queue1504 pending. Native43766 continued to3795. User last798.
+
+2026-12-29 15:09 UTC: shared refs/3791 71 verified6595970e301516680507669db91b5b72378ce7b6; 3823–3825 38 verified e1c6ae67efe55adfeb2081753c616ae4471733d1. 3826 rank/select candidate actual33 isolated0, queue1509 draft pending publish. Native43766 current3795 normal/producer0 race in progress. User last798.
+
+2026-12-29 15:11 UTC: 3795 exact native bitmap/manifest API all0 final59c25d0a7bf047d231721e11e3b99f2938ec2d61 SHA647aad046bef07cb75ebea2b44a54bec9808e1ecb6eca6ee02ba46c50fdefab0 slot799 pending remote. 3826 draft14 verifiedfd53ba3b6df4f02e014bfb8b78cd28704478727e. 3827 independent set operations exact33 actual167 pairs2672 range/operation panels2196693 visited positions isolated0, draft pending. Scheduled wake15:04 arrived15:10, exact context version verified, resumed same existing worker without duplicate. Native43766 moves to3796. User last798.
+
+2026-12-29 15:12 UTC: accepted799 remote21 verified0cec7171550e7a7b2ab7c7333d4a4f78fdd811df correct owner; user informed. 3827 narrow empty skip successor isolated actual all0, raw9509f5498bfd8ef8cc0d4c41c775d895da3c276d, queue1512 pending pub. Native43766 current3796.
+
+2026-12-29 15:14 UTC: 3827 exact immutable algebra candidate19 verified878cd4335a134f19720de707f93e63ffc26ca13e, queue1512. Canonical799 local active input exact; remote pending. Native43766 current3796; user last799.
