@@ -1,0 +1,12 @@
+TestAstraDemandWave
+TestAstraSerialPages
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraDemandWave
+2026/12/28 21:07:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/28 21:08:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraDemandWave (62.53s)
+=== RUN   TestAstraSerialPages
+--- PASS: TestAstraSerialPages (1.02s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.47s)
+PASS
