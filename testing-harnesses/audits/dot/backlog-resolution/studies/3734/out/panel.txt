@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativePeriodicArchiveSummary3734
+=== RUN   TestBacklogNativePeriodicArchiveSummary3734/mixed128MiB-4096
+    period3734_test.go:549: actual native logical=134217728 block=4096 overlay=0 distinct maps=12 exact periodic rows=4
+    period3734_test.go:549: actual native logical=134217728 block=4096 overlay=1 distinct maps=12 exact periodic rows=9
+=== RUN   TestBacklogNativePeriodicArchiveSummary3734/mixed128MiB-65536
+    period3734_test.go:549: actual native logical=134217728 block=65536 overlay=0 distinct maps=6 exact periodic rows=2
+    period3734_test.go:549: actual native logical=134217728 block=65536 overlay=1 distinct maps=6 exact periodic rows=7
+=== RUN   TestBacklogNativePeriodicArchiveSummary3734/mixed4TiB-4096
+    period3734_test.go:549: actual native logical=4398046511104 block=4096 overlay=0 distinct maps=25 exact periodic rows=4
+=== RUN   TestBacklogNativePeriodicArchiveSummary3734/mixed4TiB-65536
+    period3734_test.go:549: actual native logical=4398046511104 block=65536 overlay=0 distinct maps=15 exact periodic rows=2
+--- PASS: TestBacklogNativePeriodicArchiveSummary3734 (0.13s)
+    --- PASS: TestBacklogNativePeriodicArchiveSummary3734/mixed128MiB-4096 (0.04s)
+    --- PASS: TestBacklogNativePeriodicArchiveSummary3734/mixed128MiB-65536 (0.03s)
+    --- PASS: TestBacklogNativePeriodicArchiveSummary3734/mixed4TiB-4096 (0.03s)
+    --- PASS: TestBacklogNativePeriodicArchiveSummary3734/mixed4TiB-65536 (0.03s)
+PASS
