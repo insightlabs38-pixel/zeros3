@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30643,7 +30643,7 @@
+ 			break
+ 		}
+ 		if cap(group) < size {
+-			group = make([]byte, 0, size)
++			group = make([]byte, 0, max(size, min(maxJournalGroup, cap(group)+cap(group)/2)))
+ 		}
+ 		group = group[:size]
+ 		if _, err := io.ReadFull(r, group); err != nil {
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "cc6985bcec9e21026b139e81ad6d1a32cda918f98e242aa9fb905588c34d72d0"
+ 
+ // END rgProducerSource
+ 
