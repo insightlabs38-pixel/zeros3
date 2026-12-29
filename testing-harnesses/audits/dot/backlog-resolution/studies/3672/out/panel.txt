@@ -1,0 +1,11 @@
+=== RUN   TestBacklogRepeatArchiveCatalog3672
+=== RUN   TestBacklogRepeatArchiveCatalog3672/radix
+    regression_test.go:227: codec=0 physicalArchive=124928 records=5 content=65536 metadata=3673 catalogRaw=21510 catalogStored=21510 catalogLines=3 mapRows=1024 exactRepeatUnit=65536 exact projected giant occurrenceRows=67108864 minRowsPerLine=131072
+    regression_test.go:227: codec=1 physicalArchive=39424 records=5 content=65536 metadata=3673 catalogRaw=21510 catalogStored=4731 catalogLines=3 mapRows=1024 exactRepeatUnit=65536 exact projected giant occurrenceRows=67108864 minRowsPerLine=131072
+=== RUN   TestBacklogRepeatArchiveCatalog3672/partial
+    regression_test.go:227: codec=0 physicalArchive=124928 records=7 content=65536 metadata=3835 catalogRaw=21552 catalogStored=21552 catalogLines=4 mapRows=1025 exactRepeatUnit=65536 exact projected giant occurrenceRows=67108864 minRowsPerLine=131072
+    regression_test.go:227: codec=1 physicalArchive=39424 records=7 content=65536 metadata=3835 catalogRaw=21552 catalogStored=4746 catalogLines=4 mapRows=1025 exactRepeatUnit=65536 exact projected giant occurrenceRows=67108864 minRowsPerLine=131072
+--- PASS: TestBacklogRepeatArchiveCatalog3672 (0.94s)
+    --- PASS: TestBacklogRepeatArchiveCatalog3672/radix (0.42s)
+    --- PASS: TestBacklogRepeatArchiveCatalog3672/partial (0.51s)
+PASS

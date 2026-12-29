@@ -1,0 +1,213 @@
+type archivePeriodRun struct {
+	lo, hi, phase uint64
+	sum           [32]byte
+	clen          uint32
+	kind          uint8
+}
+
+func archivePeriodSummary(geo volGeo, root volRef, wantData, wantZero uint64, read func(volRef) (*volNode, error), nodeBudget, rowBudget int) ([]archivePeriodRun, int, error) {
+	type cached struct {
+		runs       []archivePeriodRun
+		data, zero uint64
+	}
+	memo := map[volRef]cached{}
+	reads, total := 0, 0
+	add := func(out []archivePeriodRun, x archivePeriodRun) ([]archivePeriodRun, error) {
+		if x.lo >= x.hi {
+			return out, fmt.Errorf("empty extent")
+		}
+		if len(out) > 0 {
+			last := &out[len(out)-1]
+			if x.lo < last.hi {
+				return nil, fmt.Errorf("overlap")
+			}
+			if x.lo == last.hi && x.kind == last.kind && (x.kind != volData || x.sum == last.sum && x.clen == last.clen && (last.phase+last.hi-last.lo)%uint64(last.clen) == x.phase) {
+				last.hi = x.hi
+				return out, nil
+			}
+		}
+		if len(out) >= rowBudget {
+			return nil, fmt.Errorf("row budget")
+		}
+		return append(out, x), nil
+	}
+	var walk func(volRef) (cached, error)
+	walk = func(ref volRef) (cached, error) {
+		if ref.n == 0 {
+			return cached{}, nil
+		}
+		if c, ok := memo[ref]; ok {
+			return c, nil
+		}
+		if reads >= nodeBudget {
+			return cached{}, fmt.Errorf("node budget")
+		}
+		reads++
+		n, e := read(ref)
+		if e != nil {
+			return cached{}, e
+		}
+		if n.base.n != 0 || n.geo != geo || n.level != int(ref.level) {
+			return cached{}, fmt.Errorf("unresolved or incompatible map node")
+		}
+
+		var out cached
+		if n.leaf {
+			for _, r := range n.rows {
+				lo, hi := r.start*uint64(geo.block()), r.end()*uint64(geo.block())
+				if r.kind == volData {
+					out.data += r.n
+					k := uint64(r.bytes())
+					if k > 0 {
+						out.runs, e = add(out.runs, archivePeriodRun{lo: lo, hi: lo + k, phase: uint64(r.off), sum: r.sum, clen: r.clen, kind: volData})
+						if e != nil {
+							return cached{}, e
+						}
+					}
+					if lo+k < hi {
+						out.runs, e = add(out.runs, archivePeriodRun{lo: lo + k, hi: hi, kind: volZero})
+						if e != nil {
+							return cached{}, e
+						}
+					}
+				} else if r.kind == volZero {
+					out.zero += r.n
+					out.runs, e = add(out.runs, archivePeriodRun{lo: lo, hi: hi, kind: volZero})
+					if e != nil {
+						return cached{}, e
+					}
+				}
+			}
+		} else {
+			span := geo.span(n.level-1) * uint64(geo.block())
+			for _, kid := range n.kids {
+				c, e := walk(kid.ref)
+				if e != nil {
+					return cached{}, e
+				}
+				if c.data != kid.data || c.zero != kid.zero {
+					return cached{}, fmt.Errorf("child counts")
+				}
+				out.data += c.data
+				out.zero += c.zero
+				off := uint64(kid.slot) * span
+				for _, r := range c.runs {
+					r.lo += off
+					r.hi += off
+					out.runs, e = add(out.runs, r)
+					if e != nil {
+						return cached{}, e
+					}
+				}
+			}
+		}
+		if len(out.runs) > rowBudget-total {
+			return cached{}, fmt.Errorf("summary total rows")
+		}
+		total += len(out.runs)
+		memo[ref] = out
+		return out, nil
+	}
+	out, e := walk(root)
+	if e == nil && (out.data != wantData || out.zero != wantZero) {
+		return nil, reads, fmt.Errorf("native root counts")
+	}
+	return out.runs, reads, e
+}
+func archiveMergePeriodOverlay(base []archivePeriodRun, overlay []volRow, geo volGeo, limit int) ([]archivePeriodRun, error) {
+	var out []archivePeriodRun
+	add := func(x archivePeriodRun) error {
+		if x.lo >= x.hi {
+			return nil
+		}
+		if len(out) > 0 {
+			p := &out[len(out)-1]
+			if x.lo < p.hi {
+				return fmt.Errorf("period overlap")
+			}
+			if x.lo == p.hi && p.kind == x.kind && (x.kind != volData || p.sum == x.sum && p.clen == x.clen && (p.phase+p.hi-p.lo)%uint64(p.clen) == x.phase) {
+				p.hi = x.hi
+				return nil
+			}
+		}
+		if len(out) >= limit {
+			return fmt.Errorf("period row limit")
+		}
+		out = append(out, x)
+		return nil
+	}
+	clip := func(x archivePeriodRun, lo, hi uint64) archivePeriodRun {
+		if x.kind == volData {
+			x.phase = (x.phase + lo - x.lo) % uint64(x.clen)
+		}
+		x.lo, x.hi = lo, hi
+		return x
+	}
+	i := 0
+	var cur archivePeriodRun
+	has := false
+	next := func() {
+		if i < len(base) {
+			cur = base[i]
+			i++
+			has = true
+		} else {
+			has = false
+		}
+	}
+	next()
+	bs := uint64(geo.block())
+	var previous uint64
+	for j, r := range overlay {
+		lo, hi := r.start*bs, r.end()*bs
+		if lo >= hi || j > 0 && lo < previous {
+			return nil, fmt.Errorf("overlay order")
+		}
+		previous = hi
+		for has && cur.hi <= lo {
+			if e := add(cur); e != nil {
+				return nil, e
+			}
+			next()
+		}
+		if has && cur.lo < lo {
+			if e := add(clip(cur, cur.lo, lo)); e != nil {
+				return nil, e
+			}
+			cur = clip(cur, lo, cur.hi)
+		}
+		for has && cur.hi <= hi {
+			next()
+		}
+		if has && cur.lo < hi {
+			cur = clip(cur, hi, cur.hi)
+		}
+		if r.kind == volData {
+			k := uint64(r.bytes())
+			if k > 0 {
+				if e := add(archivePeriodRun{lo: lo, hi: lo + k, phase: uint64(r.off), sum: r.sum, clen: r.clen, kind: volData}); e != nil {
+					return nil, e
+				}
+			}
+			if lo+k < hi {
+				if e := add(archivePeriodRun{lo: lo + k, hi: hi, kind: volZero}); e != nil {
+					return nil, e
+				}
+			}
+		} else if r.kind == volZero {
+			if e := add(archivePeriodRun{lo: lo, hi: hi, kind: volZero}); e != nil {
+				return nil, e
+			}
+		} else if r.kind != volHole {
+			return nil, fmt.Errorf("unknown overlay")
+		}
+	}
+	for has {
+		if e := add(cur); e != nil {
+			return nil, e
+		}
+		next()
+	}
+	return out, nil
+}
+

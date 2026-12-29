@@ -1,0 +1,54 @@
+const archiveVolumeRepeatFeature = "volume-repeat"
+const archiveVolumeRepeatMap = "repeat-v1"
+
+// Derive exact portable record-phase spans from native verified map nodes,
+// not from a dense occurrence walk. The feature version fixes the row grammar.
+func archiveVolumePeriods(r *VolumeReader)([]archivePeriodRun,error){
+ x,_,e:=archivePeriodSummary(r.root.geo,r.view.tree.ref,r.view.tree.data,r.view.tree.zero,r.view.node,4096,1<<14)
+ if e!=nil{return nil,e}
+ for _,over:=range r.view.runs{
+  x,e=archiveMergePeriodOverlay(x,over,r.root.geo,1<<14)
+  if e!=nil{return nil,e}
+ }
+ out:=x[:0];size:=uint64(r.root.Size)
+ for _,q:=range x{
+  if q.lo>=size{break}
+  q.hi=min(q.hi,size)
+  if q.lo>=q.hi||q.kind==volData&&(q.clen==0||q.phase>=uint64(q.clen)){return nil,errVolumeNode}
+  out=append(out,q)
+ }
+ return out,nil
+}
+func archiveVolumeRepeatEligible(x []archivePeriodRun)bool{
+ for _,q:=range x{if q.kind==volData&&q.hi-q.lo>=8*uint64(q.clen){return true}}
+ return false
+}
+func(p *archivePlanner) repeatVolumeCatalog(root *archiveRoot,r,base *VolumeReader,fixed bool,m *archiveMap)(bool,error){
+ if root.PortableMap!=""&&(root.PortableMap!=archiveVolumeRepeatMap||base!=nil){return false,archErr("invalid volume map feature")}
+ required:=root.PortableMap==archiveVolumeRepeatMap
+ if !required&&(fixed||!p.allowVolumeRepeat||base!=nil){return false,nil}
+ x,e:=archiveVolumePeriods(r)
+ if e!=nil{
+  if required{return false,e}
+  return false,nil
+ }
+ if !required&&!archiveVolumeRepeatEligible(x){return false,nil}
+ root.PortableMap=archiveVolumeRepeatMap
+ if !slices.Contains(p.hdr.Features,archiveVolumeRepeatFeature){p.hdr.Features=append(p.hdr.Features,archiveVolumeRepeatFeature)}
+ for _,q:=range x{
+  off,n:=int64(q.lo),int64(q.hi-q.lo)
+  if q.kind==volZero{m.hole(off,n,true);continue}
+  if q.kind!=volData{return false,errVolumeNode}
+  p.at(off,r.root.Size)
+  rec:=p.ref(q.sum,q.clen)
+  if n<=int64(q.clen)-int64(q.phase){
+   m.data(off,n,rec,int64(q.phase),int64(q.phase)+n==int64(q.clen))
+  }else{
+   // This record repeats with its exact source phase. Unlike ordinary
+   // map data, it does not advance to the next record ordinal.
+   m.push([]any{off,n,"r",rec,int64(q.phase),int64(q.clen)},false,0)
+  }
+ }
+ if len(m.rows)>0{m.flush(m.rows);m.rows=nil}
+ return true,nil
+}

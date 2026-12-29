@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeMixedSparseLifecycle3675
+=== RUN   TestBacklogNativeMixedSparseLifecycle3675/mixed128MiB-4096
+    regression_test.go:337: actual mixed native graft blocks=4096 mapped=100663296 delegated=0 unique data=131072 map=13572 calls=385 named=12288 copied=0 wall=199.177644ms allocated=1800640
+    regression_test.go:366: actual incumbent normal direct import blocks=4096 full SHA=46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 named=12288 copied=0 wall=342.944163ms allocated=103676088 (incumbent includes full SHA; graft separate full proof)
+=== RUN   TestBacklogNativeMixedSparseLifecycle3675/mixed128MiB-65536
+    regression_test.go:337: actual mixed native graft blocks=65536 mapped=100532224 delegated=131072 unique data=131072 map=9912 calls=65 named=0 copied=12288 wall=8.960074ms allocated=4369512
+    regression_test.go:366: actual incumbent normal direct import blocks=65536 full SHA=46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 named=0 copied=12288 wall=185.143527ms allocated=97775640 (incumbent includes full SHA; graft separate full proof)
+=== RUN   TestBacklogNativeMixedSparseLifecycle3675/mixed4TiB-4096
+    regression_test.go:283: actual virtual4TiB uncommitted selected exact source spans=32774 coalesced=8 native blocks=4096 mapped=2199023255552 delegated=0 unique data=131072 map=39844 calls=1217 named=12288 copied=0 wall=3.180613ms allocated=1938544
+    regression_test.go:330: actual giant native source-retired commit and exact unique bundle recipient selected/reopened/deep: logical=4398046511104 bundleBytes=10140 chunks=31
+=== RUN   TestBacklogNativeMixedSparseLifecycle3675/mixed4TiB-65536
+    regression_test.go:283: actual virtual4TiB uncommitted selected exact source spans=32774 coalesced=8 native blocks=65536 mapped=2199023124480 delegated=131072 unique data=131072 map=39676 calls=705 named=0 copied=12288 wall=5.85683ms allocated=4324680
+    regression_test.go:330: actual giant native source-retired commit and exact unique bundle recipient selected/reopened/deep: logical=4398046511104 bundleBytes=9586 chunks=23
+--- PASS: TestBacklogNativeMixedSparseLifecycle3675 (2.27s)
+    --- PASS: TestBacklogNativeMixedSparseLifecycle3675/mixed128MiB-4096 (1.42s)
+    --- PASS: TestBacklogNativeMixedSparseLifecycle3675/mixed128MiB-65536 (0.43s)
+    --- PASS: TestBacklogNativeMixedSparseLifecycle3675/mixed4TiB-4096 (0.21s)
+    --- PASS: TestBacklogNativeMixedSparseLifecycle3675/mixed4TiB-65536 (0.20s)
+PASS

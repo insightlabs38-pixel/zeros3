@@ -1,0 +1,15 @@
+=== RUN   TestBacklogAdjacentRepeatRead3673
+=== RUN   TestBacklogAdjacentRepeatRead3673/radix
+    regression_test.go:212: repeat rows=512 adjacent whole repeats=504 allocations old=144912/144896 new=94336/94336 wall old=1.069406ms/1.19131ms new=862.714µs/1.247405ms
+    regression_test.go:212: ordinary source rows=205 adjacent whole repeats=0 allocations old=4304520/4304520 new=110216/4304520 wall old=4.732532ms/4.821017ms new=4.932775ms/5.291568ms
+    regression_test.go:212: ordinary linked Go ELF rows=551 adjacent whole repeats=0 allocations old=896200/1805896 new=582088/1728200 wall old=8.015134ms/6.943914ms new=9.149129ms/7.467566ms
+    regression_test.go:212: mixed actual source rows=292 adjacent whole repeats=189 allocations old=216576/4303496 new=90232/4284536 wall old=4.568175ms/2.841314ms new=3.650923ms/3.129971ms
+=== RUN   TestBacklogAdjacentRepeatRead3673/partial
+    regression_test.go:212: repeat rows=512 adjacent whole repeats=504 allocations old=144896/144896 new=94336/94336 wall old=1.245993ms/981.353µs new=1.186653ms/1.591075ms
+    regression_test.go:212: ordinary source rows=205 adjacent whole repeats=0 allocations old=4304520/110216 new=110216/110216 wall old=5.275358ms/3.928507ms new=4.730449ms/5.556298ms
+    regression_test.go:212: ordinary linked Go ELF rows=551 adjacent whole repeats=0 allocations old=2206920/1805896 new=582088/417480 wall old=8.195678ms/9.382787ms new=6.413292ms/7.783513ms
+    regression_test.go:212: mixed actual source rows=292 adjacent whole repeats=189 allocations old=216576/109192 new=90232/4284536 wall old=2.760863ms/2.536404ms new=2.621101ms/3.350584ms
+--- PASS: TestBacklogAdjacentRepeatRead3673 (0.80s)
+    --- PASS: TestBacklogAdjacentRepeatRead3673/radix (0.44s)
+    --- PASS: TestBacklogAdjacentRepeatRead3673/partial (0.36s)
+PASS

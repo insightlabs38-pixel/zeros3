@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "675eb7d01c16e5e77048c01c9727296b44d6197e352e8001252eb879352dbdb9"
+ 
+ // END rgProducerSource
+ 
+@@ -202084,7 +202084,13 @@
+ 		clear(p[pos:o])
+ 		pos = o + n
+ 		k := len(sm.ends)
+-		if !r.whole() { // its other parts are near, if any
++		if r.whole() {
++			// Actual repeated native DAGs can name the same complete chunk
++			// in adjacent rows. Share only the same verified interval.
++			if k > 0 && sm.length(k-1) == int64(r.clen) && sm.sum(k-1) == r.sum {
++				k--
++			}
++		} else { // its other parts are near, if any
+ 			for j := k - 1; j >= max(0, k-8); j-- {
+ 				if sm.sum(j) == r.sum {
+ 					k = j

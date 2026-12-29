@@ -1,0 +1,44 @@
+=== RUN   TestBacklogALPPhysicalPack3674
+=== RUN   TestBacklogALPPhysicalPack3674/alp_extended.zstd.parquet
+    regression_test.go:190: raw-record actual physical pack file=163561 allocated=163840 uniqueRecords=1 actual logical verified reads=218992 encode/emit=2.490212ms files=1
+    regression_test.go:122: incumbent alp_extended.zstd.parquet recipe=8932 logical=10 opaque=30
+    regression_test.go:190: incumbent actual physical pack file=212469 allocated=212992 uniqueRecords=61 actual logical verified reads=331381 encode/emit=34.943373ms files=1
+    regression_test.go:122: research alp_extended.zstd.parquet recipe=48668 logical=40 opaque=0
+    regression_test.go:190: research actual physical pack file=77929 allocated=81920 uniqueRecords=31 actual logical verified reads=578678 encode/emit=38.452618ms files=1
+=== RUN   TestBacklogALPPhysicalPack3674/airport-unique.parquet
+    regression_test.go:190: raw-record actual physical pack file=30025 allocated=32768 uniqueRecords=1 actual logical verified reads=32303 encode/emit=2.807902ms files=1
+    regression_test.go:108: incumbent airport-unique.parquet incumbent explicit raw fallback
+    regression_test.go:190: incumbent actual physical pack file=30025 allocated=32768 uniqueRecords=1 actual logical verified reads=32303 encode/emit=1.452824ms files=1
+    regression_test.go:122: research airport-unique.parquet recipe=4329 logical=8 opaque=0
+    regression_test.go:190: research actual physical pack file=52831 allocated=53248 uniqueRecords=15 actual logical verified reads=86775 encode/emit=6.833552ms files=1
+=== RUN   TestBacklogALPPhysicalPack3674/airport-mixed.parquet
+    regression_test.go:190: raw-record actual physical pack file=67248 allocated=69632 uniqueRecords=1 actual logical verified reads=67100 encode/emit=1.893144ms files=1
+    regression_test.go:122: incumbent airport-mixed.parquet recipe=3812 logical=6 opaque=3
+    regression_test.go:190: incumbent actual physical pack file=73974 allocated=77824 uniqueRecords=61 actual logical verified reads=77151 encode/emit=62.318663ms files=1
+    regression_test.go:122: research airport-mixed.parquet recipe=4629 logical=9 opaque=0
+    regression_test.go:190: research actual physical pack file=83402 allocated=86016 uniqueRecords=54 actual logical verified reads=109892 encode/emit=62.230824ms files=1
+=== RUN   TestBacklogALPPhysicalPack3674/weather-mixed.parquet
+    regression_test.go:190: raw-record actual physical pack file=8244 allocated=12288 uniqueRecords=1 actual logical verified reads=10480 encode/emit=268.565µs files=1
+    regression_test.go:122: incumbent weather-mixed.parquet recipe=2426 logical=3 opaque=9
+    regression_test.go:190: incumbent actual physical pack file=13790 allocated=16384 uniqueRecords=35 actual logical verified reads=36105 encode/emit=14.813331ms files=1
+    regression_test.go:122: research weather-mixed.parquet recipe=3340 logical=12 opaque=0
+    regression_test.go:190: research actual physical pack file=13252 allocated=16384 uniqueRecords=24 actual logical verified reads=57040 encode/emit=18.776493ms files=1
+=== RUN   TestBacklogALPPhysicalPack3674/all-four
+    regression_test.go:190: raw-record actual physical pack file=268838 allocated=270336 uniqueRecords=4 actual logical verified reads=328875 encode/emit=5.901375ms files=4
+    regression_test.go:122: incumbent alp_extended.zstd.parquet recipe=8932 logical=10 opaque=30
+    regression_test.go:108: incumbent airport-unique.parquet incumbent explicit raw fallback
+    regression_test.go:122: incumbent airport-mixed.parquet recipe=3812 logical=6 opaque=3
+    regression_test.go:122: incumbent weather-mixed.parquet recipe=2426 logical=3 opaque=9
+    regression_test.go:190: incumbent actual physical pack file=330018 allocated=331776 uniqueRecords=158 actual logical verified reads=476940 encode/emit=80.245626ms files=4
+    regression_test.go:122: research alp_extended.zstd.parquet recipe=48668 logical=40 opaque=0
+    regression_test.go:122: research airport-unique.parquet recipe=4329 logical=8 opaque=0
+    regression_test.go:122: research airport-mixed.parquet recipe=4629 logical=9 opaque=0
+    regression_test.go:122: research weather-mixed.parquet recipe=3340 logical=12 opaque=0
+    regression_test.go:190: research actual physical pack file=176564 allocated=180224 uniqueRecords=110 actual logical verified reads=832385 encode/emit=92.679222ms files=4
+--- PASS: TestBacklogALPPhysicalPack3674 (0.79s)
+    --- PASS: TestBacklogALPPhysicalPack3674/alp_extended.zstd.parquet (0.15s)
+    --- PASS: TestBacklogALPPhysicalPack3674/airport-unique.parquet (0.08s)
+    --- PASS: TestBacklogALPPhysicalPack3674/airport-mixed.parquet (0.22s)
+    --- PASS: TestBacklogALPPhysicalPack3674/weather-mixed.parquet (0.08s)
+    --- PASS: TestBacklogALPPhysicalPack3674/all-four (0.25s)
+PASS
