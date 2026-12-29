@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bad7603496fc1b1757dedfc52ce84e67847ab3563e30e724a7827ef851a65632"
++const rgProducerSource = "f645f790e903fd1abe9bf3e4bea4bd83ae8077a6b5a37c09930cffda678297d2"
+ 
+ // END rgProducerSource
+ 
+@@ -342794,13 +342794,14 @@
+ // xzStreamLead reverses a validated length-preserving leading filter. The
+ // dictionary belongs to the LZMA2 decoder, so never modify the incoming bytes.
+ type xzStreamLead struct {
+-	id           byte
+-	distance, at int
+-	history      [256]byte
+-	position     uint32
+-	carry        [3]byte
+-	used         int
+-	scratch      []byte
++	id             byte
++	distance, at   int
++	history        [256]byte
++	position       uint32
++	mask, previous uint32
++	carry          [4]byte
++	used           int
++	scratch        []byte
+ }
+ 
+ func (s *xzStreamLead) feed(p []byte) []byte {
+@@ -342824,6 +342825,12 @@
+ 		}
+ 		return s.scratch
+ 	}
++	// x86 uses a variable 5-byte instruction lookahead and retains up to four bytes.
++	if s.id == 4 {
++		k := s.inverseX86(s.scratch)
++		s.used = copy(s.carry[:], s.scratch[k:])
++		return s.scratch[:k]
++	}
+ 	// Complete aligned words only. Short suffixes are passed unchanged on finish.
+ 	// ARM and PowerPC equations adapted from the 0BSD XZ Utils v5.8.1
+ 	// arm.c and powerpc.c (Igor Pavlov and Lasse Collin).
+@@ -342923,7 +342930,7 @@
+ 			}
+ 			s.id = 3
+ 			s.distance = int(v) + 1
+-		case 5, 7:
++		case 4, 5, 7:
+ 			if plen != 0 && plen != 4 {
+ 				return nil, fmt.Errorf("XZ BCJ properties")
+ 			}
+@@ -342933,14 +342940,73 @@
+ 					return nil, e
+ 				}
+ 				s.position = binary.LittleEndian.Uint32(p[:])
+-				if s.position&3 != 0 {
++				if id != 4 && s.position&3 != 0 {
+ 					return nil, fmt.Errorf("XZ BCJ alignment")
+ 				}
+ 			}
+ 			s.id = byte(id)
++			if id == 4 {
++				s.previous = ^uint32(4)
++				if s.position-s.previous > 5 {
++					s.previous = s.position - 5
++				}
++			}
+ 		default:
+ 			return nil, fmt.Errorf("XZ unsupported leading filter")
+ 		}
+ 	}
+ 	return stages, nil
+ }
++
++// SPDX-License-Identifier: 0BSD
++// Stateful bounded-stream adaptation of XZ Utils 5.8.1 simple/x86.c,
++// Igor Pavlov and Lasse Collin; exact 3614 transform state.
++func (s *xzStreamLead) inverseX86(p []byte) int {
++	mask, previous, start := s.mask, s.previous, s.position
++	bitnum := [5]uint32{0, 1, 2, 2, 3}
++	isSign := func(b byte) bool { return b == 0 || b == 255 }
++	i := 0
++	for i <= len(p)-5 {
++		if p[i] != 0xe8 && p[i] != 0xe9 {
++			i++
++			continue
++		}
++		offset := start + uint32(i) - previous
++		previous = start + uint32(i)
++		if offset > 5 {
++			mask = 0
++		} else {
++			for j := uint32(0); j < offset; j++ {
++				mask = (mask & 0x77) << 1
++			}
++		}
++		top := p[i+4]
++		if !isSign(top) || mask>>1 > 4 || mask>>1 == 3 {
++			i++
++			mask |= 1
++			if isSign(top) {
++				mask |= 0x10
++			}
++			continue
++		}
++		src := binary.LittleEndian.Uint32(p[i+1:])
++		var dst uint32
++		for {
++			dst = src - (start + uint32(i) + 5)
++			if mask == 0 {
++				break
++			}
++			n := bitnum[mask>>1]
++			if !isSign(byte(dst >> (24 - 8*n))) {
++				break
++			}
++			src = dst ^ ((uint32(1) << (32 - 8*n)) - 1)
++		}
++		sign := byte(^(((dst >> 24) & 1) - 1))
++		binary.LittleEndian.PutUint32(p[i+1:], dst&0xffffff|uint32(sign)<<24)
++		i += 5
++		mask = 0
++	}
++	s.mask, s.previous, s.position = mask, previous, start+uint32(i)
++	return i
++}
