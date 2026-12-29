@@ -1,0 +1,130 @@
+[
+  {
+    "name": "one-trailing",
+    "path": "/workspace/scratch/59970b1bf780/zs-nar3543/xz3612/one-trailing.xz",
+    "wire": 398692,
+    "raw": 4472360,
+    "raw_sha": "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa",
+    "wire_sha": "8cadb648c3e0b7007ed6da058066567a22b8a0fe1a705e980c6cc5d2099b11ac",
+    "streams": [
+      {
+        "offset": 0,
+        "wire": 394596,
+        "raw": 4472360,
+        "blocks": 1,
+        "padding": 4096,
+        "flags": 4
+      }
+    ]
+  },
+  {
+    "name": "mixed-no-pad",
+    "path": "/workspace/scratch/59970b1bf780/zs-nar3543/xz3612/mixed-no-pad.xz",
+    "wire": 395028,
+    "raw": 4472808,
+    "raw_sha": "43053b4ca47d6cfc89b8e8be1199bdf2cd6907d37fd04df3c2d3ac0e701262f7",
+    "wire_sha": "6c7ec2aad764c47058ae16a959caf51fbf7cc8ebb84c5428bcfcf9083d6ef029",
+    "streams": [
+      {
+        "offset": 0,
+        "wire": 394596,
+        "raw": 4472360,
+        "blocks": 1,
+        "padding": 0,
+        "flags": 4
+      },
+      {
+        "offset": 394596,
+        "wire": 220,
+        "raw": 224,
+        "blocks": 1,
+        "padding": 0,
+        "flags": 4
+      },
+      {
+        "offset": 394816,
+        "wire": 212,
+        "raw": 224,
+        "blocks": 1,
+        "padding": 0,
+        "flags": 0
+      }
+    ]
+  },
+  {
+    "name": "mixed-pad-holdout",
+    "path": "/workspace/scratch/59970b1bf780/zs-nar3543/xz3612/mixed-pad-holdout.xz",
+    "wire": 814328,
+    "raw": 77102768,
+    "raw_sha": "993cab021015f38f9a6e08a638f4dcb826cceaf1a14d60c4f4a465b416d0c7a6",
+    "wire_sha": "7a4c8f7650ceeec186c160c7b35e51fec3d5f4f147754644f35286f9ba881c16",
+    "streams": [
+      {
+        "offset": 0,
+        "wire": 216,
+        "raw": 224,
+        "blocks": 1,
+        "padding": 4,
+        "flags": 1
+      },
+      {
+        "offset": 220,
+        "wire": 415376,
+        "raw": 72630184,
+        "blocks": 18,
+        "padding": 4096,
+        "flags": 10
+      },
+      {
+        "offset": 419692,
+        "wire": 32,
+        "raw": 0,
+        "blocks": 0,
+        "padding": 0,
+        "flags": 4
+      },
+      {
+        "offset": 419724,
+        "wire": 394596,
+        "raw": 4472360,
+        "blocks": 1,
+        "padding": 8,
+        "flags": 4
+      }
+    ]
+  },
+  {
+    "name": "empty-interleaved",
+    "path": "/workspace/scratch/59970b1bf780/zs-nar3543/xz3612/empty-interleaved.xz",
+    "wire": 296,
+    "raw": 224,
+    "raw_sha": "810b0c8ed279124622c9e4b5e706d4ff4ca378b08f398df3189fac7fee426e8e",
+    "wire_sha": "6facc7772b8342bbbc499c2e46d2e9bddb0c2f85669a1ffbc9442b63472fa449",
+    "streams": [
+      {
+        "offset": 0,
+        "wire": 32,
+        "raw": 0,
+        "blocks": 0,
+        "padding": 8,
+        "flags": 4
+      },
+      {
+        "offset": 40,
+        "wire": 220,
+        "raw": 224,
+        "blocks": 1,
+        "padding": 0,
+        "flags": 4
+      },
+      {
+        "offset": 260,
+        "wire": 32,
+        "raw": 0,
+        "blocks": 0,
+        "padding": 4,
+        "flags": 4
+      }
+    ]
+  }
+]
