@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f856d0a81d7203de1edf115494571d9a385f045dea089a06ce8bd8afd72ec13a"
++const rgProducerSource = "8744db9c42097beadc670e284b86ec4c063dcc03f5b33dba53906fe3379a367e"
+ 
+ // END rgProducerSource
+ 
+@@ -236781,7 +236781,7 @@
+ const imgQcowMagic = "QFI\xfb"
+ 
+ func (f *imgFile) parse(format string) error {
+-	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "" {
++	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "vdi" || format == "vdi-zero" || format == "" {
+ 		candidate := format
+ 		if candidate == "" && f.size >= 8 {
+ 			b, e := imgVirtualRead(f, 0, 8)
+@@ -236792,6 +236792,15 @@
+ 				candidate = "vhdx"
+ 			}
+ 		}
++		if candidate == "" && f.size >= 72 {
++			b, e := imgVirtualRead(f, 64, 8)
++			if e != nil {
++				return e
++			}
++			if binary.LittleEndian.Uint32(b) == 0xbeda107f && binary.LittleEndian.Uint32(b[4:]) == 0x00010001 {
++				candidate = "vdi"
++			}
++		}
+ 		if candidate == "" && f.size >= 512 {
+ 			b, e := imgVirtualRead(f, f.size-512, 8)
+ 			if e != nil {
+@@ -236807,6 +236816,8 @@
+ 			d, e = imgVHDParse(f)
+ 		} else if candidate == "vhdx" || candidate == "vhdx-zero" {
+ 			d, e = imgVHDXParse(f, candidate == "vhdx-zero")
++		} else if candidate == "vdi" || candidate == "vdi-zero" {
++			d, e = imgVDIParse(f, candidate == "vdi-zero")
+ 		}
+ 		if e != nil {
+ 			return e
+@@ -238754,7 +238765,7 @@
+ // ImageCapture says what to capture. The zero value captures the states of one image file without its backing files.
+ type ImageCapture struct {
+ 	Volume   string // add to this volume ("": a new one)
+-	Format   string // input raw, qcow2, vhd, vhdx, vhdx-zero or auto by magic
++	Format   string // input raw, qcow2, vhd, vhdx, vhdx-zero, vdi, vdi-zero or auto by magic
+ 	Chain    bool   // follow backing files
+ 	Original bool   // keep the image files too, byte for byte
+ 	Verify   bool   // compare every published state with the image again, and restore every original once
+@@ -239434,13 +239445,13 @@
+ }
+ 
+ const imgUsage = `usage: zeros3 image COMMAND [flags] ARGS
+-Disk images (qcow2, raw, standalone VHD/VHDX) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
++Disk images (qcow2, raw, standalone VHD/VHDX/VDI) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
+   states [-chain] FILE                                what a capture would take: snapshots by time, then the active state
+-  capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2|vhd|vhdx|vhdx-zero]
++  capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2|vhd|vhdx|vhdx-zero|vdi|vdi-zero]
+           [-consistency [SNAPSHOT=]LEVEL]... [-declared-by WHO] FILE
+                                                       one generation per state the volume lacks. -chain: with backing files,
+                                                       -original: keep the image files byte for byte as well.
+-                                                      vhdx-zero explicitly normalizes unspecified/unmapped guest blocks to zeros.
++                                                      vhdx-zero / vdi-zero explicitly normalize unspecified guest blocks to zeros.
+                                                       LEVEL: unspecified, crash, filesystem or application; it is recorded, not checked
+   history VOLUME                                      generations and their states, one JSON object per line
+   verify [-chain] VOLUME FILE                         compares every state that both have
+@@ -239468,7 +239479,7 @@
+ 	f.BoolVar(&c.Chain, "chain", false, "follow backing files")
+ 	f.BoolVar(&c.Original, "original", false, "capture: keep the image files; restore: write the image file")
+ 	f.BoolVar(&c.Verify, "verify", false, "capture: compare each state with the image afterwards")
+-	f.StringVar(&c.Format, "format", "", "input raw/qcow2/vhd/vhdx/vhdx-zero; restore raw/qcow2")
++	f.StringVar(&c.Format, "format", "", "input raw/qcow2/vhd/vhdx/vhdx-zero/vdi/vdi-zero; restore raw/qcow2")
+ 	f.StringVar(&c.By, "declared-by", "", "who declares the consistency")
+ 	f.Func("consistency", "[SNAPSHOT=]LEVEL", func(x string) error {
+ 		i := strings.LastIndexByte(x, '=')
+@@ -342678,3 +342689,76 @@
+ 	}
+ 	return st.file.unchanged()
+ }
++
++// Standalone VDI 1.1. Supports dynamic/static block maps and explicit zero
++// normalization of never-allocated (unspecified) blocks. Discarded blocks
++// are defined zeros. No parent image access or extra block metadata.
++func imgVDIParse(f *imgFile, zeroUndefined bool) (*imgVirtualDisk, error) {
++	if f.size < 512 {
++		return nil, imgBad(f.name, "VDI file geometry")
++	}
++	h, e := imgVirtualRead(f, 0, 512)
++	if e != nil {
++		return nil, e
++	}
++	u32 := func(o int) uint32 { return binary.LittleEndian.Uint32(h[o:]) }
++	u64 := func(o int) uint64 { return binary.LittleEndian.Uint64(h[o:]) }
++	if u32(64) != 0xbeda107f || u32(68) != 0x00010001 {
++		return nil, imgBad(f.name, "VDI signature/version")
++	}
++	header, typ, flags := int64(u32(72)), u32(76), u32(80)
++	bat, data := int64(u32(340)), int64(u32(344))
++	sector, size, block, extra := int64(u32(360)), int64(u64(368)), int64(u32(376)), u32(380)
++	nb, na := int64(u32(384)), int64(u32(388))
++	if typ != 1 && typ != 2 || flags != 0 || !bytes.Equal(h[424:456], make([]byte, 32)) || extra != 0 {
++		return nil, imgBad(f.name, "VDI parent, image flags or extra block data")
++	}
++	if header < 384 || bat < 72+header || bat%512 != 0 || data < bat || data%512 != 0 || data > f.size || sector != 512 || size <= 0 || size > volMaxSize || size%sector != 0 || block < 512 || block&(block-1) != 0 || nb <= 0 || na < 0 || na > nb {
++		return nil, imgBad(f.name, "VDI image geometry")
++	}
++	needed := size / block
++	if size%block != 0 {
++		needed++
++	}
++	tableBytes := (nb*4 + 511) &^ 511
++	if nb < needed || tableBytes > data-bat || na > (f.size-data)/block {
++		return nil, imgBad(f.name, "VDI allocation extent")
++	}
++	d := &imgVirtualDisk{format: "vdi", size: size, block: block}
++	if zeroUndefined {
++		d.format = "vdi-zero"
++	}
++	t := imgVirtualTable{f: f, off: bat, n: tableBytes}
++	rs := []VolumeRange{{0, data}}
++	for i := int64(0); i < nb; i++ {
++		v, e := t.entry(i, 4)
++		if e != nil {
++			return nil, e
++		}
++		x := bits.ReverseBytes32(uint32(v))
++		switch x {
++		case math.MaxUint32:
++			if i < needed {
++				if !zeroUndefined {
++					return nil, imgBad(f.name, "VDI unspecified contents require explicit vdi-zero")
++				}
++				d.normalized += min(block, size-i*block)
++			}
++		case math.MaxUint32 - 1: // discarded, defined zero
++		default:
++			k := int64(x)
++			if k >= na {
++				return nil, imgBad(f.name, "VDI physical block index")
++			}
++			off := data + k*block
++			rs = append(rs, VolumeRange{off, block})
++			if i < needed {
++				d.blocks = append(d.blocks, imgVirtualBlock{guest: i * block, n: min(block, size-i*block), host: off, bitmap: -1})
++			}
++		}
++	}
++	if e := imgVirtualRangeCheck(f, rs); e != nil {
++		return nil, e
++	}
++	return d, nil
++}

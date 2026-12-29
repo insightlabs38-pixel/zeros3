@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3376/normalize.py", line 71, in <module>
+    assert first==generate(pathlib.Path(t))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3376/normalize.py", line 67, in generate
+    normalize(p);result.append(digest(p))
+    ^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3376/normalize.py", line 56, in normalize
+    f.seek(ds*512);b=f.read(dn*512);x,n=re.subn(rb'(?m)^CID=[0-9a-fA-F]{8}$',b'CID=0a1b2c3d',b);assert n==1
+                                                                                                       ^^^^
+AssertionError

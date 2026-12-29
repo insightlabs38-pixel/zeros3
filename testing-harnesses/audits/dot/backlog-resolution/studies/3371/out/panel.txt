@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeVDI3371
+    regression_test.go:87: actual vdi-dynamic format=vdi-zero normalized=47185920 virtual=67108864 host=19923968
+    regression_test.go:108: actual vdi-dynamic verified and exact original restored
+    regression_test.go:87: actual vdi-fixed format=vdi normalized=0 virtual=67108864 host=67109888
+    regression_test.go:108: actual vdi-fixed verified and exact original restored
+--- PASS: TestBacklogNativeVDI3371 (2.95s)
+PASS
