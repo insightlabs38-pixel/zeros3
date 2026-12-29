@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3914/experiment.py", line 79, in <module>
+    if __name__=='__main__':print(json.dumps(run(pathlib.Path(sys.argv[1])),sort_keys=True,separators=(',',':')))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3914/experiment.py", line 72, in run
+    data,values=project(m,g,c,f,l,d,p)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3914/experiment.py", line 53, in project
+    cm.dictionary_page_offset=4 if dictionary is not None else None;cm.data_page_offset=dataoff;cm.num_values=values;cm.total_compressed_size=len(body)-4;cm.total_uncompressed_size=unc;cm.statistics=None;cm.encoding_stats=None;cm.size_statistics=None;cm.bloom_filter_offset=None
+                                                                                                                                                                                                                                   ^^^^^^^^^^^^^^^^^^
+  File "fastparquet/cencoding.pyx", line 778, in fastparquet.cencoding.ThriftObject.__setattr__
+KeyError: 'size_statistics'
