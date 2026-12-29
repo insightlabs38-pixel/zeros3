@@ -286,6 +286,15 @@ func TestBacklogNativeBatchProof3866(t *testing.T) {
 						ranges++
 					}
 				}
+				if width == 1 && order == 0 {
+					ids := slices.Collect(maps.Keys(p.pieces))
+					slices.SortFunc(ids, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+					trace := make([]string, 0, len(ids))
+					for _, id := range ids {
+						trace = append(trace, fmt.Sprintf("%x:%d", id, len(p.pieces[id])))
+					}
+					t.Logf("proof-trace3866 query=%d pieces=%v", start, trace)
+				}
 				wire := append(batchScopeWire3866(group), proofWire1707(root.raw, p.pieces)...)
 				other, e := batchOpen3866(wire, group, member)
 				must(e)

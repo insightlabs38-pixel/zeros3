@@ -320,6 +320,14 @@ func TestBacklogNativeCrossGenerationProof3867(t *testing.T) {
 					}
 					ids := slices.Collect(maps.Keys(p.pieces))
 					slices.SortFunc(ids, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+					if budget == 0 && !persistent {
+						trace := make([]string, 0, len(ids))
+						for _, id := range ids {
+							trace = append(trace, fmt.Sprintf("%x:%d", id, len(p.pieces[id])))
+						}
+						t.Logf("proof-trace3867 phase=%d query=%d pieces=%v", phase, j, trace)
+					}
+
 					for _, id := range ids {
 						b, ok := recipient.pieces[id]
 						if !ok || sha256.Sum256(b) != id {
