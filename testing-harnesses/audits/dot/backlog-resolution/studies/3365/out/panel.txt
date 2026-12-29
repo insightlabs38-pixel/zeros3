@@ -1,0 +1,7 @@
+=== RUN   TestBacklogVerifiedSparseQuery3365
+    regression_test.go:302: actual kos-8 verified=565986 single/eight/32=69109/320947/452791 separate8=623085 touched=105127 full-scans=32 rare norm=13/3398
+    regression_test.go:302: actual kos-128 verified=433559 single/eight/32=343286/421291/421291 separate8=2848364 touched=105127 full-scans=32 rare norm=13/3398
+    regression_test.go:302: actual nips-8 verified=1032889 single/eight/32=351365/729809/843623 separate8=2595956 touched=46885 full-scans=32 rare norm=15/1468
+    regression_test.go:302: actual nips-128 verified=806411 single/eight/32=784483/791136/791136 separate8=6255304 touched=46885 full-scans=32 rare norm=15/1468
+--- PASS: TestBacklogVerifiedSparseQuery3365 (12.54s)
+PASS

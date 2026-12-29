@@ -1,0 +1,20 @@
+// Mapping for a standalone image's present guest bytes into its exact host
+// original. Guest/host congruence decides whether native whole-block clones
+// are possible; comparison of actual bytes, not geometry, authorizes each.
+type imgVirtualOriginalRange struct{guest,host,n int64}
+func(st *imgState) virtualOriginalRanges()([]imgVirtualOriginalRange,error){
+ var rs []imgVirtualOriginalRange
+ if e:=st.walk(0,st.size,func(x imgExt)error{if x.kind==volData{if x.packed||x.file!=st.file{return imgBad(st.file.name,"standalone original mapping not direct")};rs=append(rs,imgVirtualOriginalRange{x.off,x.host,x.n})};return nil});e!=nil{return nil,e}
+ slices.SortFunc(rs,func(a,b imgVirtualOriginalRange)int{return cmp.Compare(a.host,b.host)});var end int64
+ for _,r:=range rs{if r.host<end||r.n<=0||r.host<0||r.host>st.file.size||r.n>st.file.size-r.host||r.guest<0||r.guest>st.size||r.n>st.size-r.guest{return nil,imgBad(st.file.name,"standalone original mapping extent")};end=r.host+r.n};return rs,nil
+}
+// Compare each physical source byte used by mapped guest data against the
+// immutable generation during the same original host read/hash pass. Only
+// full congruent native blocks are removed from the original write buffer.
+func imgVirtualOriginalCompare(d VolumeDevice,rs []imgVirtualOriginalRange,i *int,at int64,p,buf []byte,block int64,gen uint64,clones imgClones,res *ImageOriginal)error{
+ end:=at+int64(len(p));for *i<len(rs){r:=rs[*i];if r.host+r.n<=at{*i++;continue};if r.host>=end{break};lo,hi:=max(at,r.host),min(end,r.host+r.n);if hi<=lo{break};n:=hi-lo;guest:=r.guest+lo-r.host
+ for off:=int64(0);off<n;{k:=min(int64(len(buf)),n-off);if got,e:=d.ReadAt(buf[:k],guest+off);e!=nil{return e}else if int64(got)!=k{return io.ErrUnexpectedEOF};if !bytes.Equal(buf[:k],p[lo-at+off:lo-at+off+k]){return fmt.Errorf("%w: standalone image bytes differ from retained captured state",errImageDiff)};off+=k}
+ if block>0&&(r.guest&(block-1))==(r.host&(block-1)){a:=(lo+block-1)&^(block-1);b:=hi&^(block-1);if b>a{clones.add(imgPlace{gen:gen,off:r.guest+a-r.host},a,b-a);res.Cloned+=b-a;clear(p[a-at:b-at])}}
+ if r.host+r.n<=end{*i++;continue};break
+ };return nil
+}
