@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -320995,6 +320995,21 @@
+ 		copy(dst, src)
+ 		return
+ 	}
++	switch w {
++	case 2:
++		a, b := src[:e], src[e:2*e]
++		for i := range a {
++			dst[2*i], dst[2*i+1] = a[i], b[i]
++		}
++		return
++	case 4:
++		a, b, c, d := src[:e], src[e:2*e], src[2*e:3*e], src[3*e:4*e]
++		for i := range a {
++			k := 4 * i
++			dst[k], dst[k+1], dst[k+2], dst[k+3] = a[i], b[i], c[i], d[i]
++		}
++		return
++	}
+ 	for p := 0; p < w; p++ {
+ 		col := src[p*e : (p+1)*e]
+ 		for i, v := range col {
+@@ -321018,6 +321033,27 @@
+ 		ne := n / w
+ 		src := b[off : off+n]
+ 		dst := out[off : off+n]
++		switch w {
++		case 2:
++			a, b := dst[:ne], dst[ne:2*ne]
++			i := 0
++			for ; i+4 <= ne; i += 4 {
++				q := binary.LittleEndian.Uint64(src[2*i:])
++				binary.LittleEndian.PutUint32(a[i:], repMDcollectBytes(q))
++				binary.LittleEndian.PutUint32(b[i:], repMDcollectBytes(q>>8))
++			}
++			for ; i < ne; i++ {
++				a[i], b[i] = src[2*i], src[2*i+1]
++			}
++			continue
++		case 4:
++			a, b, c, d := dst[:ne], dst[ne:2*ne], dst[2*ne:3*ne], dst[3*ne:4*ne]
++			for i := range a {
++				k := 4 * i
++				a[i], b[i], c[i], d[i] = src[k], src[k+1], src[k+2], src[k+3]
++			}
++			continue
++		}
+ 		for p := 0; p < w; p++ {
+ 			col := dst[p*ne : (p+1)*ne]
+ 			for i := range col {
+@@ -321026,6 +321062,13 @@
+ 		}
+ 	}
+ 	return out
++}
++
++// repMDcollectBytes gathers the low byte of four native-width words.
++func repMDcollectBytes(v uint64) uint32 {
++	v &= 0x00ff00ff00ff00ff
++	v = (v | v>>8) & 0x0000ffff0000ffff
++	return uint32(v | v>>16)
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/model.go
