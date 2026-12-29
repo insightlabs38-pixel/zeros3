@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNativeMumblingFieldIdentity3797
+    large_holdout_test.go:16: actual field=correct callbacks=33 positions=8 error=<nil>
+    large_holdout_test.go:16: actual field=wrong-id callbacks=0 positions=0 error=manifest bitmap field identity
+    large_holdout_test.go:16: actual field=wrong-name callbacks=0 positions=0 error=manifest bitmap field identity
+--- PASS: TestBacklogNativeMumblingFieldIdentity3797 (0.03s)
+=== RUN   TestBacklogNativeMumblingCombined3827
+    regression_test.go:147: actual 33 official fixtures 167 independent pairs exact 2672 range/operation panels 2196693 visited positions
+--- PASS: TestBacklogNativeMumblingCombined3827 (0.15s)
+=== RUN   TestBacklogNativeMumblingManifestAPI3795
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=6 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=7 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=522 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=6 rows=33 positions=8
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=7 rows=33 positions=32
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=522 rows=33 positions=40
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=6 rows=254 positions=28
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=7 rows=254 positions=245
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=522 rows=254 positions=285
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=6 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=7 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-1.parquet field=522 rows=1 positions=0
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=6 rows=33 positions=8
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=7 rows=33 positions=32
+    stock_oracle_test.go:53: actual manifest path=/root-2.parquet field=522 rows=33 positions=40
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=6 rows=254 positions=28
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=7 rows=254 positions=245
+    stock_oracle_test.go:53: actual manifest path=/sequential.parquet field=522 rows=254 positions=285
+--- PASS: TestBacklogNativeMumblingManifestAPI3795 (0.07s)
+PASS
