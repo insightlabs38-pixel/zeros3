@@ -1,0 +1,10 @@
+# command-line-arguments [command-line-arguments.test]
+./regression_test.go:350:12: no new variables on left side of :=
+./regression_test.go:350:15: cannot use func(at uint64) byte {…} (value of type func(at uint64) byte) as int value in assignment
+./regression_test.go:370:18: invalid operation: cannot call reads (variable of type int): int is not a function
+./regression_test.go:424:12: invalid operation: cannot call reads (variable of type int): int is not a function
+./regression_test.go:553:13: no new variables on left side of :=
+./regression_test.go:553:16: cannot use overlayState3657(state, edits) (value of type []stateExtent3657) as []periodRun3679 value in assignment
+./regression_test.go:585:60: cannot use merged (variable of type []periodRun3679) as []stateExtent3657 value in array or slice literal
+FAIL	command-line-arguments [build failed]
+FAIL
