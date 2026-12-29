@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeRepeatFillDAG3649
+=== RUN   TestBacklogNativeRepeatFillDAG3649/radix
+    regression_test.go:151: repeat native staged logical=67108864 blocks=16384 distinct map nodes=3 written map bytes=3460 data bytes=65536 elapsed=22.079953ms alloc=191368
+    regression_test.go:201: existing full export closure occurrence descriptors=1285 unique=4 nodes=3
+    regression_test.go:220: actual exact native bundle bytes=799
+    regression_test.go:255: ordinary COW generation preserved older repeated DAG and exact changed neighbor
+    regression_test.go:277: ordinary actual dense write logical=67108864 elapsed=274.207535ms alloc=68934760 new map bytes=9948 data bytes=65536 root bytes=213
+=== RUN   TestBacklogNativeRepeatFillDAG3649/partial
+    regression_test.go:151: repeat native staged logical=67121152 blocks=16387 distinct map nodes=5 written map bytes=3622 data bytes=65536 elapsed=12.639882ms alloc=192632
+    regression_test.go:201: existing full export closure occurrence descriptors=1288 unique=6 nodes=5
+    regression_test.go:220: actual exact native bundle bytes=1027
+    regression_test.go:255: ordinary COW generation preserved older repeated DAG and exact changed neighbor
+=== RUN   TestBacklogNativeRepeatFillDAG3649/virtual4TiB
+    regression_test.go:151: repeat native staged logical=4398046511104 blocks=1073741824 distinct map nodes=5 written map bytes=12516 data bytes=65536 elapsed=13.08406ms alloc=245048
+    regression_test.go:175: virtual selected proof only; native unique map walk nodes=5 block-reference slots=4; do not publish giant or run occurrence export
+--- PASS: TestBacklogNativeRepeatFillDAG3649 (0.96s)
+    --- PASS: TestBacklogNativeRepeatFillDAG3649/radix (0.67s)
+    --- PASS: TestBacklogNativeRepeatFillDAG3649/partial (0.25s)
+    --- PASS: TestBacklogNativeRepeatFillDAG3649/virtual4TiB (0.03s)
+PASS
