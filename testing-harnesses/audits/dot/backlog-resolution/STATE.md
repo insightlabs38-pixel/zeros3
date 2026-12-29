@@ -6440,3 +6440,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-29 14:36 UTC: 3813 primary architectural boundary notes verified ca42eb980a2f2d63bca468eb1f0ddb6e0450bb07; 3770 exact #785 sparse quarantine output normal/producer/race/replay all0 final21756866167f28ca2d5bb5adae89434174375475 SHAe066f7c5f94ff2d335769c1caa7224efcabfebc26893ae60f57f6078f3e89df1, accepted795 pending remote verification. Current native43766 continues onward.
 
 2026-12-29 14:37 UTC: accepted795 remote22 verified d5059ad7354a6bdf85ff03e87575bfc6493bb934 owner identity; user informed; 4959 exact active recovery paths, canonical pending publication. Single native43766 moved to 3771 checked XZ multi-leading candidate. Latest durable queue1434.
+
+2026-12-29 14:40 UTC: canonical795622e4e2bc5c097224ae6df142f7be67fc8109825 all3 verified; 3814 actual official producers/replay and exact isolated96 all0, native pending prerequisite3771, queue1440 draft pending publication. Single native43766 current3771 normal/producer0, race pending; user last795.
+
+2026-12-29 14:44 UTC: 3771 all0 final054b1a40714624e6703600d046ad9dab866375ec SHA85d82849644df1ebc40fd264cb9b358fc961f35492a4ddf2333b5cfa63aea5b6 accepted796 pending remote. 3814 native ARM64/RISC-V draft21 verifiedb624cce76bc376a314599bf56854adacb20892ce; 3815 narrow reference6 verified937806ada31457117de5b38ce47b87ed63790c93. Queue1444 durable. Native43766 continuing to3774. User last795.
+
+2026-12-29 14:46 UTC: accepted796 remote22 verified e22997a1df24090971d862f7a67bb3bf3a404a79 correct owner identity; user informed. 3816 composition guard correction5 verified d3e60923ed9b69e2d6ff95a69de1ebf243e9434a, original raw/final suffix equal; newest queue1446. Native43766 moved to3775 concatenated XZ normal0, producer/race pending. Canonical pending.
