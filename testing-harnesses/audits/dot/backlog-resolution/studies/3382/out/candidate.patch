@@ -1,0 +1,259 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7de721236144f14eaeef38aadaf05b13cd9ccd480e2f51a706f27279b363e1c"
++const rgProducerSource = "3fb26267ffeb6bf6cc15b5b445f6a3dac50c1584f208ac40fe25ba0d8e2d25ac"
+ 
+ // END rgProducerSource
+ 
+@@ -236781,7 +236781,7 @@
+ const imgQcowMagic = "QFI\xfb"
+ 
+ func (f *imgFile) parse(format string) error {
+-	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "vmdk" || format == "" {
++	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "vmdk" || format == "vmdk-linked" || format == "" {
+ 		candidate := format
+ 		if candidate == "" && f.size >= 8 {
+ 			b, e := imgVirtualRead(f, 0, 8)
+@@ -236809,14 +236809,18 @@
+ 			d, e = imgVHDParse(f)
+ 		} else if candidate == "vhdx" || candidate == "vhdx-zero" {
+ 			d, e = imgVHDXParse(f, candidate == "vhdx-zero")
+-		} else if candidate == "vmdk" {
+-			d, e = imgVMDKParse(f)
++		} else if candidate == "vmdk" || candidate == "vmdk-linked" {
++			d, e = imgVMDKParse(f, candidate == "vmdk-linked")
+ 		}
+ 		if e != nil {
+ 			return e
+ 		}
+ 		if d != nil {
+ 			f.virtual = d
++			if d.hasParent {
++				f.back = "explicit VMDK parent"
++				f.backFmt = "vmdk"
++			}
+ 			f.vsize = d.size
+ 			f.cl = 16
+ 			return nil
+@@ -237233,7 +237237,18 @@
+ 		return nil
+ 	}
+ 	if f.virtual != nil {
+-		return f.virtual.walk(f, off, end, fn)
++		if !f.virtual.hasParent {
++			return f.virtual.walk(f, off, end, fn)
++		}
++		if st.back == nil {
++			return imgBad(f.name, "VMDK selected parent unavailable")
++		}
++		return f.virtual.walk(f, off, end, func(x imgExt) error {
++			if x.kind == volHole {
++				return st.back.walk(x.off, x.off+x.n, fn)
++			}
++			return fn(x)
++		})
+ 	}
+ 	if !f.qcow {
+ 		at := off
+@@ -237343,6 +237358,12 @@
+ // false if the two are not related in a way that proves anything.
+ func (st *imgState) since(old *imgState) (out []VolumeRange, ok bool, err error) {
+ 	f := st.file
++	if f.virtual != nil && f.virtual.hasParent && old != nil && st.back == old && st.size == old.size {
++		for _, b := range f.virtual.blocks {
++			out = imgAddRange(out, b.guest, b.n)
++		}
++		return out, true, nil
++	}
+ 	if !f.qcow {
+ 		return nil, false, nil
+ 	}
+@@ -238757,13 +238778,14 @@
+ 
+ // ImageCapture says what to capture. The zero value captures the states of one image file without its backing files.
+ type ImageCapture struct {
+-	Volume   string // add to this volume ("": a new one)
+-	Format   string // input raw, qcow2, vhd, vhdx, vhdx-zero, vmdk or auto by magic
+-	Chain    bool   // follow backing files
+-	Original bool   // keep the image files too, byte for byte
+-	Verify   bool   // compare every published state with the image again, and restore every original once
+-	Declared []ImageDeclaration
+-	By       string // who declares
++	ParentFile, ParentSHA256 string // explicit VMDK parent, never implicit hint
++	Volume                   string // add to this volume ("": a new one)
++	Format                   string // input raw, qcow2, vhd, vhdx, vhdx-zero, vmdk or auto by magic
++	Chain                    bool   // follow backing files
++	Original                 bool   // keep the image files too, byte for byte
++	Verify                   bool   // compare every published state with the image again, and restore every original once
++	Declared                 []ImageDeclaration
++	By                       string // who declares
+ }
+ 
+ // ImageDeclaration says how consistent a state is: the state of a snapshot name or ID, or the newest ("").
+@@ -238815,6 +238837,18 @@
+ 
+ // imgOpenStates opens an image with all its states, oldest first. The closer closes its files.
+ func imgOpenStates(path, format string, chain, hold bool) (states []*imgState, done func(), err error) {
++	return imgOpenStatesSelected(path, format, chain, hold, "", "")
++}
++func imgOpenStatesSelected(path, format string, chain, hold bool, parentPath, parentSHA string) (states []*imgState, done func(), err error) {
++	if parentPath != "" || parentSHA != "" {
++		if parentPath == "" || len(parentSHA) != 64 || chain || format != "" && format != "vmdk" && format != "vmdk-linked" {
++			return nil, nil, imgBad(path, "explicit VMDK parent requires path and SHA-256, without general chain")
++		}
++		if _, e := hex.DecodeString(parentSHA); e != nil {
++			return nil, nil, imgBad(path, "VMDK parent SHA-256")
++		}
++		format = "vmdk-linked"
++	}
+ 	var files []*imgFile
+ 	done = func() {
+ 		for _, f := range files {
+@@ -238827,6 +238861,27 @@
+ 	}
+ 	files = append(files, top)
+ 	states, err = imgStates(top, 1, func(f *imgFile) (*imgFile, error) {
++		if f.virtual != nil && f.virtual.hasParent {
++			if f != top || parentPath == "" || parentSHA == "" {
++				return nil, imgBad(f.name, "VMDK selected parent required")
++			}
++			b, e := imgOpenFile(parentPath, "vmdk", hold)
++			if e != nil {
++				return nil, e
++			}
++			files = append(files, b)
++			if b.virtual == nil || b.virtual.hasParent || b.virtual.cid != f.virtual.parentCID || b.vsize != f.vsize {
++				return nil, imgBad(f.name, "VMDK parent ID or geometry differs")
++			}
++			h := sha256.New()
++			if _, e = io.Copy(h, io.NewSectionReader(b.src, 0, b.size)); e != nil {
++				return nil, e
++			}
++			if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), parentSHA) {
++				return nil, imgBad(f.name, "VMDK selected parent digest differs")
++			}
++			return b, nil
++		}
+ 		if !chain {
+ 			return nil, fmt.Errorf("image: %s has the backing file %q; -chain follows it", filepath.Base(f.name), f.back)
+ 		}
+@@ -238857,7 +238912,7 @@
+ // imgCapture publishes the states of an image that the volume lacks, oldest first, each as one generation. What it
+ // published before an error stays.
+ func imgCapture(to imgStore, path string, o ImageCapture) (res ImageCaptureResult, err error) {
+-	states, done, err := imgOpenStates(path, o.Format, o.Chain, true)
++	states, done, err := imgOpenStatesSelected(path, o.Format, o.Chain, true, o.ParentFile, o.ParentSHA256)
+ 	if err != nil {
+ 		return res, err
+ 	}
+@@ -239473,6 +239528,8 @@
+ 	f.BoolVar(&c.Original, "original", false, "capture: keep the image files; restore: write the image file")
+ 	f.BoolVar(&c.Verify, "verify", false, "capture: compare each state with the image afterwards")
+ 	f.StringVar(&c.Format, "format", "", "input raw/qcow2/vhd/vhdx/vhdx-zero/vmdk; restore raw/qcow2")
++	f.StringVar(&c.ParentFile, "parent-file", "", "explicit local VMDK parent (never follows embedded hint)")
++	f.StringVar(&c.ParentSHA256, "parent-sha256", "", "exact selected parent physical SHA-256")
+ 	f.StringVar(&c.By, "declared-by", "", "who declares the consistency")
+ 	f.Func("consistency", "[SNAPSHOT=]LEVEL", func(x string) error {
+ 		i := strings.LastIndexByte(x, '=')
+@@ -342233,6 +342290,8 @@
+ // a separate exact image-original volume when requested.
+ type imgVirtualBlock struct{ guest, n, host, bitmap int64 }
+ type imgVirtualDisk struct {
++	cid, parentCID                       uint32
++	hasParent                            bool
+ 	format                               string
+ 	size, block, bitmapBytes, normalized int64
+ 	blocks                               []imgVirtualBlock
+@@ -342621,6 +342680,13 @@
+ 			at = b.guest
+ 		}
+ 		hi := min(end, b.guest+b.n)
++		if b.host < 0 {
++			if e := emit(imgExt{off: at, n: hi - at, kind: volZero}); e != nil {
++				return e
++			}
++			at = hi
++			continue
++		}
+ 		if b.bitmap < 0 {
+ 			if e := emit(imgExt{off: at, n: hi - at, kind: volData, file: f, host: b.host + at - b.guest}); e != nil {
+ 				return e
+@@ -342687,7 +342753,7 @@
+ // descriptor is parsed, never followed as a filesystem path. Both allocation
+ // map copies must agree, so a stale or ambiguous table cannot silently define
+ // a different captured guest.
+-func imgVMDKParse(f *imgFile) (*imgVirtualDisk, error) {
++func imgVMDKParse(f *imgFile, allowParent bool) (*imgVirtualDisk, error) {
+ 	if f.size < 512 || f.size%512 != 0 {
+ 		return nil, imgBad(f.name, "VMDK file geometry")
+ 	}
+@@ -342720,6 +342786,7 @@
+ 		raw = raw[:i]
+ 	}
+ 	seen := map[string]bool{}
++	var cid, parentCID uint32
+ 	extents := 0
+ 	for _, line := range strings.Split(string(raw), "\n") {
+ 		line = strings.TrimSpace(line)
+@@ -342742,12 +342809,26 @@
+ 				if len(v) == 0 || len(v) > 8 {
+ 					return nil, imgBad(f.name, "VMDK CID")
+ 				}
+-				if _, e := strconv.ParseUint(v, 16, 32); e != nil {
++				x, e := strconv.ParseUint(v, 16, 32)
++				if e != nil {
+ 					return nil, imgBad(f.name, "VMDK CID")
+ 				}
++				cid = uint32(x)
+ 			case "parentCID":
+-				if !strings.EqualFold(v, "ffffffff") {
+-					return nil, imgBad(f.name, "VMDK parent requires explicit chain")
++				if len(v) == 0 || len(v) > 8 {
++					return nil, imgBad(f.name, "VMDK parent CID")
++				}
++				x, e := strconv.ParseUint(v, 16, 32)
++				if e != nil {
++					return nil, imgBad(f.name, "VMDK parent CID")
++				}
++				parentCID = uint32(x)
++				if parentCID != math.MaxUint32 && !allowParent {
++					return nil, imgBad(f.name, "VMDK parent requires explicit selected source")
++				}
++			case "parentFileNameHint":
++				if !allowParent || len(v) < 2 || v[0] != '"' || v[len(v)-1] != '"' {
++					return nil, imgBad(f.name, "VMDK parent hint")
+ 				}
+ 			case "createType":
+ 				if v != "\"monolithicSparse\"" {
+@@ -342794,7 +342875,10 @@
+ 		rs = append(rs, VolumeRange{int64(rgd * 512), int64(gds * 512)})
+ 		b = imgVirtualTable{f: f, off: int64(rgd * 512), n: int64(gds * 512)}
+ 	}
+-	d := &imgVirtualDisk{format: "vmdk", size: size, block: block}
++	d := &imgVirtualDisk{format: "vmdk", size: size, block: block, cid: cid, parentCID: parentCID, hasParent: parentCID != math.MaxUint32}
++	if allowParent != d.hasParent || d.hasParent != seen["parentFileNameHint"] {
++		return nil, imgBad(f.name, "VMDK explicit parent linkage")
++	}
+ 	readGT := func(x uint64) ([]byte, error) {
+ 		if x == 0 || x == 1 && flags&4 != 0 {
+ 			return make([]byte, int(nt*4)), nil
+@@ -342830,7 +342914,14 @@
+ 		for j := uint64(0); j < nt; j++ {
+ 			v := uint64(binary.LittleEndian.Uint32(pa[j*4:]))
+ 			k := i*nt + j
+-			if v == 0 || v == 1 && flags&4 != 0 {
++			if v == 0 {
++				continue
++			}
++			if v == 1 && flags&4 != 0 {
++				if d.hasParent && k < ng {
++					guest := int64(k * grain * 512)
++					d.blocks = append(d.blocks, imgVirtualBlock{guest: guest, n: min(block, size-guest), host: -1, bitmap: -1})
++				}
+ 				continue
+ 			}
+ 			if k >= ng || v < over || v >= sectors || grain > sectors-v {

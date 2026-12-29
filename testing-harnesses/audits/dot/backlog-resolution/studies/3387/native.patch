@@ -1,0 +1,649 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,646 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// ExtFSView is an explicitly selected, read-only ext2/ext4 filesystem view.
++// The caller must retain an immutable ReaderAt for the view's lifetime; the
++// Store wrapper holds the exact volume generation. No journal replay, host
++// path traversal or live mount is performed. Selected metadata is validated,
++// not a claim that the entire filesystem or every unvisited inode is sound.
++type ExtFSView struct {
++	r                                                                                 io.ReaderAt
++	offset, size, block, blocks, first, bpg, ipg, inodes, inodeSize, descSize, groups int64
++	inc, ro, seed                                                                     uint32
++	checksum                                                                          bool
++	groupCache                                                                        map[int64]extFSGroup
++	bitmapCache                                                                       map[extFSBitmapKey][]byte
++	owner                                                                             *VolumeReader
++	cacheMu                                                                           sync.Mutex
++}
++type extFSGroup struct {
++	blockBitmap, inodeBitmap, inodeTable int64
++	wire                                 []byte
++}
++type extFSBitmapKey struct {
++	group int64
++	inode bool
++}
++type ExtFSNode struct {
++	Inode    uint32 `json:"inode"`
++	Mode     uint16 `json:"mode"`
++	UID, GID uint32
++	Size     int64  `json:"size"`
++	Links    uint16 `json:"links"`
++	Flags    uint32 `json:"flags"`
++	raw      []byte
++	seed     uint32
++}
++type ExtFSEntry struct {
++	Name []byte    `json:"name_bytes"`
++	Node ExtFSNode `json:"node"`
++}
++
++var extFSTable = crc32.MakeTable(crc32.Castagnoli)
++
++func extCRC(seed uint32, b []byte) uint32 { return ^crc32.Update(^seed, extFSTable, b) }
++func extLE16(b []byte, o int) uint16      { return binary.LittleEndian.Uint16(b[o:]) }
++func extLE32(b []byte, o int) uint32      { return binary.LittleEndian.Uint32(b[o:]) }
++func extWord(n uint32) []byte             { var b [4]byte; binary.LittleEndian.PutUint32(b[:], n); return b[:] }
++func extBad(s string) error               { return fmt.Errorf("ext filesystem: %s", s) }
++func (v *ExtFSView) read(p []byte, off int64) error {
++	if off < 0 || off > v.size || int64(len(p)) > v.size-off {
++		return extBad("read outside filesystem view")
++	}
++	n, e := v.r.ReadAt(p, v.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func (v *ExtFSView) get(off, n int64) ([]byte, error) {
++	if n < 0 || n > 1<<20 {
++		return nil, extBad("metadata entry size")
++	}
++	b := make([]byte, int(n))
++	return b, v.read(b, off)
++}
++func OpenExtFS(r io.ReaderAt, sourceSize, offset, length int64) (*ExtFSView, error) {
++	if r == nil || sourceSize < 0 || offset < 0 || offset > sourceSize {
++		return nil, extBad("source geometry")
++	}
++	if length == 0 {
++		length = sourceSize - offset
++	}
++	if length < 2048 || length > sourceSize-offset {
++		return nil, extBad("view geometry")
++	}
++	v := &ExtFSView{r: r, offset: offset, size: length, groupCache: map[int64]extFSGroup{}, bitmapCache: map[extFSBitmapKey][]byte{}}
++	b, e := v.get(1024, 1024)
++	if e != nil {
++		return nil, e
++	}
++	if extLE16(b, 56) != 0xef53 || extLE16(b, 58)&1 == 0 || extLE32(b, 0xe8) != 0 {
++		return nil, extBad("magic or filesystem not clean")
++	}
++	v.inc, v.ro = extLE32(b, 96), extLE32(b, 100)
++	if v.inc&^uint32(0x22c2) != 0 || v.ro&^uint32(0x46b) != 0 || v.inc&4 != 0 {
++		return nil, extBad("unsupported filesystem features or journal recovery needed")
++	}
++	log := extLE32(b, 24)
++	if log > 6 {
++		return nil, extBad("block size")
++	}
++	v.block = 1024 << log
++	v.first = int64(extLE32(b, 20))
++	v.bpg = int64(extLE32(b, 32))
++	v.ipg = int64(extLE32(b, 40))
++	v.inodes = int64(extLE32(b, 0))
++	v.inodeSize = int64(extLE16(b, 88))
++	v.blocks = int64(extLE32(b, 4))
++	v.descSize = 32
++	if v.inc&0x80 != 0 {
++		v.blocks |= int64(extLE32(b, 0x150)) << 32
++		v.descSize = int64(extLE16(b, 254))
++	}
++	if v.first < 0 || v.first > 1 || v.bpg <= 0 || v.ipg <= 0 || v.bpg > v.block*8 || v.ipg > v.block*8 || v.inodes <= 0 || v.blocks <= v.first || v.blocks > length/v.block || v.inodeSize < 128 || v.inodeSize > v.block || v.block%v.inodeSize != 0 || v.descSize < 32 || v.descSize > v.block || v.block%v.descSize != 0 || v.inc&0x80 != 0 && v.descSize < 64 {
++		return nil, extBad("superblock geometry")
++	}
++	v.groups = 1 + (v.blocks-v.first-1)/v.bpg
++	if 1+(v.inodes-1)/v.ipg > v.groups || v.groups > (length-(v.first+1)*v.block)/v.descSize {
++		return nil, extBad("group geometry")
++	}
++	v.checksum = v.ro&0x400 != 0
++	v.seed = extCRC(math.MaxUint32, b[104:120])
++	if v.inc&0x2000 != 0 {
++		v.seed = extLE32(b, 0x270)
++	}
++	if v.checksum && (b[0x175] != 1 || extCRC(math.MaxUint32, b[:1020]) != extLE32(b, 1020)) {
++		return nil, extBad("superblock checksum")
++	}
++	return v, nil
++}
++func (s *Store) VolumeOpenExtFS(id string, gen uint64, off, length int64) (*ExtFSView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenExtFS(r, r.Size(), off, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.owner = r
++	return v, nil
++}
++func (v *ExtFSView) Close() error {
++	if v.owner != nil {
++		return v.owner.Close()
++	}
++	return nil
++}
++func (v *ExtFSView) group(g int64) (extFSGroup, error) {
++	v.cacheMu.Lock()
++	cached, ok := v.groupCache[g]
++	v.cacheMu.Unlock()
++	if ok {
++		return cached, nil
++	}
++	if g < 0 || g >= v.groups {
++		return extFSGroup{}, extBad("group range")
++	}
++	b, e := v.get((v.first+1)*v.block+g*v.descSize, v.descSize)
++	if e != nil {
++		return extFSGroup{}, e
++	}
++	if v.checksum {
++		want := extLE16(b, 30)
++		b[30], b[31] = 0, 0
++		got := uint16(extCRC(extCRC(v.seed, extWord(uint32(g))), b))
++		binary.LittleEndian.PutUint16(b[30:], want)
++		if got != want {
++			return extFSGroup{}, extBad("group checksum")
++		}
++	}
++	val := func(lo, hi int) int64 {
++		x := int64(extLE32(b, lo))
++		if v.descSize >= 64 {
++			x |= int64(extLE32(b, hi)) << 32
++		}
++		return x
++	}
++	x := extFSGroup{val(0, 32), val(4, 36), val(8, 40), b}
++	tableBlocks := (v.ipg*v.inodeSize + v.block - 1) / v.block
++	for _, p := range []int64{x.blockBitmap, x.inodeBitmap, x.inodeTable} {
++		if p < v.first || p >= v.blocks {
++			return extFSGroup{}, extBad("group metadata extent")
++		}
++	}
++	if tableBlocks > v.blocks-x.inodeTable {
++		return extFSGroup{}, extBad("inode table extent")
++	}
++	v.cacheMu.Lock()
++	if len(v.groupCache) >= 64 {
++		clear(v.groupCache)
++	}
++	v.groupCache[g] = x
++	v.cacheMu.Unlock()
++	return x, nil
++}
++func (v *ExtFSView) allocated(g, index int64, inode bool) error {
++	key := extFSBitmapKey{g, inode}
++	v.cacheMu.Lock()
++	b := v.bitmapCache[key]
++	v.cacheMu.Unlock()
++	bits := v.bpg
++	if inode {
++		bits = v.ipg
++	}
++	if g < 0 || g >= v.groups || index < 0 || index >= bits {
++		return extBad("allocation index")
++	}
++	if b == nil {
++		x, e := v.group(g)
++		if e != nil {
++			return e
++		}
++		at, lo, hi := x.blockBitmap, 24, 56
++		if inode {
++			at, lo, hi = x.inodeBitmap, 26, 58
++		}
++		flags := extLE16(x.wire, 18)
++		if inode && flags&1 != 0 || !inode && flags&2 != 0 {
++			return extBad("uninitialized allocation bitmap")
++		}
++		b, e = v.get(at*v.block, v.block)
++		if e != nil {
++			return e
++		}
++		if v.checksum {
++			want := uint32(extLE16(x.wire, lo))
++			mask := uint32(65535)
++			if v.descSize >= 64 {
++				want |= uint32(extLE16(x.wire, hi)) << 16
++				mask = math.MaxUint32
++			}
++			if extCRC(v.seed, b[:(bits+7)/8])&mask != want {
++				return extBad("bitmap checksum")
++			}
++		}
++		v.cacheMu.Lock()
++		if len(v.bitmapCache) >= 64 {
++			clear(v.bitmapCache)
++		}
++		v.bitmapCache[key] = b
++		v.cacheMu.Unlock()
++	}
++	if b[index/8]&(1<<uint(index%8)) == 0 {
++		return extBad("unallocated referenced inode or block")
++	}
++	return nil
++}
++func (v *ExtFSView) dataBlock(b int64) error {
++	if b < v.first || b >= v.blocks {
++		return extBad("data block extent")
++	}
++	return v.allocated((b-v.first)/v.bpg, (b-v.first)%v.bpg, false)
++}
++func (v *ExtFSView) blockRead(b int64) ([]byte, error) {
++	if e := v.dataBlock(b); e != nil {
++		return nil, e
++	}
++	return v.get(b*v.block, v.block)
++}
++func (v *ExtFSView) Inode(n uint32) (ExtFSNode, error) {
++	var z ExtFSNode
++	if n == 0 || int64(n) > v.inodes {
++		return z, extBad("inode range")
++	}
++	g, i := (int64(n)-1)/v.ipg, (int64(n)-1)%v.ipg
++	if e := v.allocated(g, i, true); e != nil {
++		return z, e
++	}
++	x, e := v.group(g)
++	if e != nil {
++		return z, e
++	}
++	b, e := v.get(x.inodeTable*v.block+i*v.inodeSize, v.inodeSize)
++	if e != nil {
++		return z, e
++	}
++	mode := extLE16(b, 0)
++	kind := mode & 0xf000
++	size := int64(extLE32(b, 4))
++	if kind == 0x8000 {
++		size |= int64(extLE32(b, 108)) << 32
++	}
++	flags := extLE32(b, 32)
++	links := extLE16(b, 26)
++	if kind != 0x4000 && kind != 0x8000 && kind != 0xa000 || size < 0 || size > int64(1<<32)*v.block || links == 0 || flags&^uint32(0x80000) != 0 {
++		return z, extBad("unsupported inode kind, flags or geometry")
++	}
++	seed := extCRC(extCRC(v.seed, extWord(n)), b[100:104])
++	if v.checksum {
++		lo := extLE16(b, 124)
++		b[124], b[125] = 0, 0
++		want := uint32(lo)
++		mask := uint32(65535)
++		var hi uint16
++		extended := len(b) > 130 && extLE16(b, 128) >= 4
++		if extended {
++			hi = extLE16(b, 130)
++			want |= uint32(hi) << 16
++			mask = math.MaxUint32
++			b[130], b[131] = 0, 0
++		}
++		got := extCRC(seed, b) & mask
++		binary.LittleEndian.PutUint16(b[124:], lo)
++		if extended {
++			binary.LittleEndian.PutUint16(b[130:], hi)
++		}
++		if got != want {
++			return z, extBad("inode checksum")
++		}
++	}
++	uid, gid := uint32(extLE16(b, 2)), uint32(extLE16(b, 24))
++	uid |= uint32(extLE16(b, 120)) << 16
++	gid |= uint32(extLE16(b, 122)) << 16
++	return ExtFSNode{Inode: n, Mode: mode, UID: uid, GID: gid, Size: size, Links: links, Flags: flags, raw: b, seed: seed}, nil
++}
++
++// Map selected logical blocks, including unwritten extents as zero but not
++// unallocated ranges. The callback receives ordered nonoverlapping runs;
++// indirect and extent subtrees outside the request need not be read.
++func (v *ExtFSView) mapRange(r ExtFSNode, lo, hi int64, fn func(k, n, p int64, zero bool) error) error {
++	if lo < 0 || hi < lo {
++		return extBad("logical range")
++	}
++	need := (r.Size + v.block - 1) / v.block
++	hi = min(hi, need)
++	if lo >= hi {
++		return nil
++	}
++	var last int64 = -1
++	var ck, cn, cp int64
++	var cz bool
++	flush := func() error {
++		if cn == 0 {
++			return nil
++		}
++		e := fn(ck, cn, cp, cz)
++		cn = 0
++		return e
++	}
++	add := func(k, n, p int64, zero bool) error {
++		if k < 0 || n <= 0 || k < last || p < v.first || p >= v.blocks || n > v.blocks-p {
++			return extBad("extent order or geometry")
++		}
++		last = k + n
++		a, b := max(k, lo), min(k+n, hi)
++		if a >= b {
++			return nil
++		}
++		p += a - k
++		if cn > 0 && ck+cn == a && cp+cn == p && cz == zero {
++			cn += b - a
++			return nil
++		}
++		if e := flush(); e != nil {
++			return e
++		}
++		ck, cn, cp, cz = a, b-a, p, zero
++		return nil
++	}
++	if r.Flags&0x80000 != 0 {
++		var node func([]byte, int, int64, int64, bool) error
++		seen := map[int64]bool{}
++		node = func(b []byte, expected int, lower, upper int64, root bool) error {
++			if len(b) < 12 || extLE16(b, 0) != 0xf30a {
++				return extBad("extent header")
++			}
++			count, maximum, depth := int(extLE16(b, 2)), int(extLE16(b, 4)), int(extLE16(b, 6))
++			end := 12 + maximum*12
++			if maximum == 0 || count > maximum || end > len(b) || depth > 5 || expected >= 0 && depth != expected {
++				return extBad("extent tree geometry")
++			}
++			if !root && v.checksum && (end+4 > len(b) || extCRC(r.seed, b[:end]) != extLE32(b, end)) {
++				return extBad("extent node checksum")
++			}
++			prev := int64(-1)
++			for i := 0; i < count; i++ {
++				z := b[12+i*12 : 24+i*12]
++				k := int64(extLE32(z, 0))
++				if k <= prev || k < lower || k >= upper {
++					return extBad("extent key order")
++				}
++				prev = k
++				next := upper
++				if i+1 < count {
++					next = int64(extLE32(b, 12+(i+1)*12))
++					if next <= k || next > upper {
++						return extBad("extent key interval")
++					}
++				}
++				if depth > 0 {
++					if next <= lo || k >= hi {
++						continue
++					}
++					p := int64(extLE32(z, 4)) | int64(extLE16(z, 8))<<32
++					if seen[p] {
++						return extBad("repeated extent node")
++					}
++					seen[p] = true
++					c, e := v.blockRead(p)
++					if e != nil {
++						return e
++					}
++					if e = node(c, depth-1, k, next, false); e != nil {
++						return e
++					}
++				} else {
++					n := int64(extLE16(z, 4))
++					zero := n > 32768
++					if zero {
++						n -= 32768
++					}
++					if n <= 0 || n > next-k {
++						return extBad("extent length")
++					}
++					p := int64(extLE32(z, 8)) | int64(extLE16(z, 6))<<32
++					if e := add(k, n, p, zero); e != nil {
++						return e
++					}
++				}
++			}
++			return nil
++		}
++		if e := node(r.raw[40:100], -1, 0, 1<<32, true); e != nil {
++			return e
++		}
++	} else {
++		b := r.raw[40:100]
++		fan := v.block / 4
++		for i := int64(0); i < 12 && i < hi; i++ {
++			p := int64(extLE32(b, int(i*4)))
++			if i >= lo && p != 0 {
++				if e := add(i, 1, p, false); e != nil {
++					return e
++				}
++			}
++		}
++		seen := map[int64]bool{}
++		var indirect func(int64, int64, int64, int) error
++		indirect = func(p, k, span int64, depth int) error {
++			if p == 0 || k >= hi || k+span <= lo {
++				return nil
++			}
++			if seen[p] {
++				return extBad("repeated indirect node")
++			}
++			seen[p] = true
++			c, e := v.blockRead(p)
++			if e != nil {
++				return e
++			}
++			sub := span / fan
++			for j := max(int64(0), (lo-k)/sub); j < fan && k+j*sub < hi; j++ {
++				q := int64(extLE32(c, int(j*4)))
++				a := k + j*sub
++				if q == 0 {
++					continue
++				}
++				if depth == 1 {
++					if a >= lo {
++						if e := add(a, 1, q, false); e != nil {
++							return e
++						}
++					}
++				} else if e := indirect(q, a, sub, depth-1); e != nil {
++					return e
++				}
++			}
++			return nil
++		}
++		start, span := int64(12), fan
++		for dep := 1; dep <= 3; dep++ {
++			if e := indirect(int64(extLE32(b, (11+dep)*4)), start, span, dep); e != nil {
++				return e
++			}
++			start += span
++			span *= fan
++		}
++	}
++	return flush()
++}
++func (v *ExtFSView) ReadInodeAt(n uint32, p []byte, off int64) (int, error) {
++	r, e := v.Inode(n)
++	if e != nil {
++		return 0, e
++	}
++	return v.readNodeAt(r, p, off)
++}
++func (v *ExtFSView) readNodeAt(r ExtFSNode, p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, extBad("negative file offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= r.Size {
++		return 0, io.EOF
++	}
++	take := min(int64(len(p)), r.Size-off)
++	q := p[:take]
++	clear(q)
++	acl := int64(extLE32(r.raw, 104))
++	if v.inc&0x80 != 0 {
++		acl |= int64(extLE16(r.raw, 118)) << 32
++	}
++	if acl != 0 {
++		if e := v.dataBlock(acl); e != nil {
++			return 0, e
++		}
++	}
++	sectors := uint64(extLE32(r.raw, 28)) | uint64(extLE16(r.raw, 116))<<32
++	if r.Mode&0xf000 == 0xa000 && r.Size <= 60 && sectors == uint64(func() int64 {
++		if acl != 0 {
++			return v.block / 512
++		}
++		return 0
++	}()) {
++		copy(q, r.raw[40+off:40+off+take])
++	} else {
++		if e := v.mapRange(r, off/v.block, (off+take+v.block-1)/v.block, func(k, n, phys int64, zero bool) error {
++			for i := int64(0); i < n; i++ {
++				if e := v.dataBlock(phys + i); e != nil {
++					return e
++				}
++			}
++			if zero {
++				return nil
++			}
++			a, b := max(off, k*v.block), min(off+take, (k+n)*v.block)
++			return v.read(q[a-off:b-off], phys*v.block+a-k*v.block)
++		}); e != nil {
++			return 0, e
++		}
++	}
++	if take < int64(len(p)) {
++		return int(take), io.EOF
++	}
++	return int(take), nil
++}
++func (v *ExtFSView) ListDir(n uint32, fn func(ExtFSEntry) error) error {
++	r, e := v.Inode(n)
++	if e != nil {
++		return e
++	}
++	if r.Mode&0xf000 != 0x4000 || r.Size <= 0 || r.Size%v.block != 0 {
++		return extBad("directory geometry")
++	}
++	b := make([]byte, v.block)
++	dot, dotdot := false, false
++	for off := int64(0); off < r.Size; off += v.block {
++		if _, e = v.readNodeAt(r, b, off); e != nil {
++			return e
++		}
++		end := len(b)
++		if v.checksum {
++			if end < 12 || extLE32(b, end-12) != 0 || extLE16(b, end-8) != 12 || b[end-6] != 0 || b[end-5] != 0xde || extCRC(r.seed, b[:end-12]) != extLE32(b, end-4) {
++				return extBad("directory checksum")
++			}
++			end -= 12
++		}
++		for at := 0; at < end; {
++			if end-at < 8 {
++				return extBad("directory entry header")
++			}
++			ino, rec, l, k := extLE32(b, at), int(extLE16(b, at+4)), int(b[at+6]), b[at+7]
++			if v.inc&2 == 0 {
++				l = int(extLE16(b, at+6))
++				k = 0
++			}
++			if rec < 8 || rec%4 != 0 || rec > end-at || l > rec-8 {
++				return extBad("directory entry extent")
++			}
++			if ino != 0 {
++				name := b[at+8 : at+8+l]
++				if l == 0 || bytes.IndexByte(name, 0) >= 0 || bytes.IndexByte(name, '/') >= 0 {
++					return extBad("directory name")
++				}
++				if string(name) == "." {
++					if dot || ino != n {
++						return extBad("directory dot")
++					}
++					dot = true
++				} else if string(name) == ".." {
++					if dotdot {
++						return extBad("directory dotdot")
++					}
++					dotdot = true
++					x, e := v.Inode(ino)
++					if e != nil || x.Mode&0xf000 != 0x4000 {
++						return extBad("directory parent")
++					}
++				} else {
++					x, e := v.Inode(ino)
++					if e != nil {
++						return e
++					}
++					want := byte(1)
++					if x.Mode&0xf000 == 0x4000 {
++						want = 2
++					} else if x.Mode&0xf000 == 0xa000 {
++						want = 7
++					}
++					if k != 0 && k != want {
++						return extBad("directory type differs")
++					}
++					if e = fn(ExtFSEntry{Name: append([]byte(nil), name...), Node: x}); e != nil {
++						return e
++					}
++				}
++			}
++			at += rec
++		}
++	}
++	if !dot || !dotdot {
++		return extBad("missing directory navigation entries")
++	}
++	return nil
++}
++func (v *ExtFSView) Lookup(path string) (ExtFSNode, error) {
++	node, e := v.Inode(2)
++	if e != nil {
++		return node, e
++	}
++	if path == "" || path == "/" {
++		return node, nil
++	}
++	for _, name := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
++		if name == "" || name == "." || name == ".." {
++			return ExtFSNode{}, extBad("explicit path component required")
++		}
++		found := false
++		var next ExtFSNode
++		if e = v.ListDir(node.Inode, func(x ExtFSEntry) error {
++			if string(x.Name) == name {
++				if found {
++					return extBad("duplicate selected name")
++				}
++				found = true
++				next = x.Node
++			}
++			return nil
++		}); e != nil {
++			return ExtFSNode{}, e
++		}
++		if !found {
++			return ExtFSNode{}, os.ErrNotExist
++		}
++		node = next
++	}
++	return node, nil
++}

@@ -1,0 +1,3 @@
+Actual 1536-entry ext4 HTree and 256 sparse initialized data islands in a 2MiB file, real e2fsprogs1.47.2 producer. Two fresh independently made images, fixed source inode metadata, e2fsck -D reindexes actual directory followed by clean read-only e2fsck. Independent debugfs names, exact fragmented file SHA and actual extent/HTree layout. Next verify nonroot extent-node CRC and bounded HTree index/leaf semantics (no user-chosen pathname extraction). If image replay fails, retain receipt and correct only metadata variance.
+
+3390: 3389 isolated six superblock write/check clock+CRC bytes. Normalize using real debugfs only after index reorganization; two fresh source/producer replays expected.
