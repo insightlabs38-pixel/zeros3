@@ -1,0 +1,89 @@
+probe=before zlib=1.3.2 MiB=96 cpuMS=212.080 wallMS=212.176
+2026/12/29 18:54:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/29 18:54:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+cohort=exe/0/10/117 shares=0 logical=0 capacities=0 groups=0 charged=0 refused=0
+control=exe/0/10/117 previewB=0 striped=false
+decode=exe/0/10/117 records=0 copies=0 avoidedB=0
+chunkHits=0 misses=0 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=970
+periods=28 throttled=28 throttledUS=1554318
+case=exe/0/10/117 MBs=708.8 wallMS=2829.67 cpuUSop=48585.5 first50=15272 first95=47240 p50=222627 p95=368997 p99=394994 heapBop=370453 allocOp=273 rssKiB=174800 packBop=0 preads=0.00 syscr=40966 syscw=22710 diskR=651264 diskW=0 scrub=0
+PASS
+process utime=10.947014 stime=2.9233089999999997 maxrss=175440 minflt=42869 majflt=4 inblock=5248 oublock=84216 nvcsw=13419 nivcsw=5038
+guestCPUs=3 endCPUs=3 ticks=2324 stealTicks=596
+probe=after zlib=1.3.2 MiB=96 cpuMS=271.934 wallMS=272.587
+File: cz
+Build ID: 580cbc1ea01795a17c381a4e0185e667423e38ba
+Type: cpu
+Time: 2026-12-29 18:54:29 EST
+Duration: 2.83s, Total samples = 5.53s (195.16%)
+Showing nodes accounting for 5.21s, 94.21% of 5.53s total
+Dropped 94 nodes (cum <= 0.03s)
+Showing top 18 nodes out of 89
+      flat  flat%   sum%        cum   cum%
+     1.45s 26.22% 26.22%      1.45s 26.22%  internal/runtime/syscall/linux.Syscall6
+     1.02s 18.44% 44.67%      1.16s 20.98%  zeros3.scCopy
+     0.56s 10.13% 54.79%      0.56s 10.13%  crypto/internal/fips140/sha256.blockSHANI
+     0.55s  9.95% 64.74%      0.61s 11.03%  zeros3.scStreams
+     0.47s  8.50% 73.24%      0.47s  8.50%  memeqbody
+     0.35s  6.33% 79.57%      0.38s  6.87%  zeros3.scRepeats
+     0.23s  4.16% 83.73%      0.27s  4.88%  zeros3.scValues
+     0.20s  3.62% 87.34%      0.20s  3.62%  runtime.asyncPreempt
+     0.08s  1.45% 88.79%      0.11s  1.99%  zeros3.scTable
+     0.07s  1.27% 90.05%      2.67s 48.28%  zeros3.(*scDecoder).lz
+     0.06s  1.08% 91.14%      0.06s  1.08%  runtime.memmove
+     0.03s  0.54% 91.68%      0.04s  0.72%  zeros3.(*packState).appendLocs
+     0.03s  0.54% 92.22%      0.05s   0.9%  zeros3.scGetLens
+     0.03s  0.54% 92.77%      0.03s  0.54%  zeros3.scLoad (inline)
+     0.02s  0.36% 93.13%      0.58s 10.49%  crypto/internal/fips140/sha256.block
+     0.02s  0.36% 93.49%      0.03s  0.54%  math/bits.Reverse16 (inline)
+     0.02s  0.36% 93.85%      0.77s 13.92%  net/http.checkConnErrorWriter.Write
+     0.02s  0.36% 94.21%      3.31s 59.86%  zeros3.(*packRunReader).record
+File: cz
+Build ID: 580cbc1ea01795a17c381a4e0185e667423e38ba
+Type: cpu
+Time: 2026-12-29 18:54:29 EST
+Duration: 2.83s, Total samples = 5.53s (195.16%)
+Active filters:
+   show=zeros3\.|compress/flate
+Showing nodes accounting for 5.41s, 97.83% of 5.53s total
+Showing top 36 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      4.34s 78.48%  zeros3.(*Server).ServeHTTP
+         0     0%     0%      4.34s 78.48%  zeros3.(*Server).handleGetObject
+     0.78s 14.10% 14.10%      4.34s 78.48%  zeros3.(*Server).streamObject
+         0     0% 14.10%      4.34s 78.48%  zeros3.TestAstraLab.func5
+         0     0% 14.10%      3.56s 64.38%  zeros3.(*pipeReader).next
+     0.02s  0.36% 14.47%      3.31s 59.86%  zeros3.(*packRunReader).record
+     0.58s 10.49% 24.95%      3.29s 59.49%  zeros3.decodePackPayloadD
+         0     0% 24.95%      3.01s 54.43%  zeros3.(*manifestReader).chunk
+         0     0% 24.95%      3.01s 54.43%  zeros3.(*manifestReader).next
+     0.05s   0.9% 25.86%      3.01s 54.43%  zeros3.(*manifestReader).serialRecord
+     0.01s  0.18% 26.04%      2.68s 48.46%  zeros3.scDecode
+     0.09s  1.63% 27.67%      2.67s 48.28%  zeros3.(*scDecoder).lz
+         0     0% 27.67%         2s 36.17%  zeros3.(*manifestReader).serialRecord.func2
+         0     0% 27.67%      1.31s 23.69%  zeros3.(*packRunReader).verified
+     1.16s 20.98% 48.64%      1.16s 20.98%  zeros3.scCopy
+     0.94s 17.00% 65.64%      0.95s 17.18%  zeros3.TestAstraLab.func14
+         0     0% 65.64%      0.77s 13.92%  zeros3.(*scDecoder).arr
+     0.61s 11.03% 76.67%      0.61s 11.03%  zeros3.scStreams
+         0     0% 76.67%      0.55s  9.95%  zeros3.(*pipeReader).fill
+     0.01s  0.18% 76.85%      0.39s  7.05%  zeros3.(*packRunReader).read
+         0     0% 76.85%      0.39s  7.05%  zeros3.(*pipeReader).run
+     0.38s  6.87% 83.73%      0.38s  6.87%  zeros3.scRepeats
+         0     0% 83.73%      0.27s  4.88%  zeros3.(*manifestReader).fetchRun
+     0.25s  4.52% 88.25%      0.27s  4.88%  zeros3.scValues
+     0.01s  0.18% 88.43%      0.18s  3.25%  zeros3.(*packRunReader).fetchShared
+         0     0% 88.43%      0.18s  3.25%  zeros3.(*pipeReader).work
+     0.17s  3.07% 91.50%      0.17s  3.07%  zeros3.(*packFile).ReadAt
+         0     0% 91.50%      0.17s  3.07%  zeros3.(*packRunReader).fetch
+     0.12s  2.17% 93.67%      0.12s  2.17%  zeros3.(*manifestReader).joinSerial
+     0.11s  1.99% 95.66%      0.11s  1.99%  zeros3.scTable
+     0.02s  0.36% 96.02%      0.07s  1.27%  zeros3.(*manifestReader).planRun
+         0     0% 96.02%      0.05s   0.9%  zeros3.(*manifestReader).primary (inline)
+     0.01s  0.18% 96.20%      0.05s   0.9%  zeros3.packPrimary
+     0.04s  0.72% 96.93%      0.05s   0.9%  zeros3.scGetLens
+     0.03s  0.54% 97.47%      0.04s  0.72%  zeros3.(*packState).appendLocs
+     0.02s  0.36% 97.83%      0.03s  0.54%  zeros3.nxColumn[go.shape.uint32]
