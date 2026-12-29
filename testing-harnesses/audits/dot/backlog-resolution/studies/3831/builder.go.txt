@@ -1,0 +1,71 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/binary";"encoding/json";"errors";"fmt";"io";"math";"math/bits";"os";"path/filepath";"runtime";"runtime/debug";"sort";"strings";"time")
+const mumblingPositionLimit=2097152
+type streamBuilder3831 struct{ctx context.Context;desc,payload []byte;dense [32]byte;small [32]byte;c,count,total,last int;err error;finished bool}
+func newStreamBuilder3831(ctx context.Context)*streamBuilder3831{return &streamBuilder3831{ctx:ctx,c:-1,last:-1}}
+func(s *streamBuilder3831)flush(){
+ if s.c<0{return}
+ for len(s.desc)<s.c{s.desc=append(s.desc,0)}
+ if s.count<32{s.desc=append(s.desc,byte(s.count));s.payload=append(s.payload,s.small[:s.count]...)}else{s.desc=append(s.desc,32);s.payload=append(s.payload,s.dense[:]...)}
+ clear(s.dense[:]);s.count=0
+}
+func(s *streamBuilder3831)add(pos int)error{
+ if s.err!=nil{return s.err};if s.finished{return fmt.Errorf("builder finished")}
+ if pos<0||pos>=mumblingPositionLimit||pos<=s.last{s.err=fmt.Errorf("position order");return s.err}
+ c:=pos/256
+ if c!=s.c{
+  if s.ctx==nil{s.err=fmt.Errorf("nil context");return s.err}
+  if e:=s.ctx.Err();e!=nil{s.err=e;return e}
+  s.flush();s.c=c
+ }
+ j:=pos%256;s.dense[j/8]|=128>>(j%8)
+ if s.count<32{s.small[s.count]=byte(j)};s.count++;s.total++;s.last=pos
+ return nil
+}
+func(s *streamBuilder3831)finish()([]byte,error){
+ if s.err!=nil{return nil,s.err};if s.finished||s.ctx==nil{return nil,fmt.Errorf("builder arguments")};s.finished=true
+ if e:=s.ctx.Err();e!=nil{return nil,e};s.flush()
+ return encodeMumblingParts3831(s.ctx,s.desc,s.payload,s.total)
+}
+func streamFile3831(ctx context.Context,path string)([]byte,error){
+ f,e:=os.Open(path);if e!=nil{return nil,e};defer f.Close()
+ b:=newStreamBuilder3831(ctx);var buf [64<<10]byte
+ for{
+  n,e:=io.ReadFull(f,buf[:]);if e!=nil&&e!=io.EOF&&e!=io.ErrUnexpectedEOF{return nil,e}
+  if n%4!=0{return nil,fmt.Errorf("position stream length")}
+  for i:=0;i<n;i+=4{if e=b.add(int(binary.LittleEndian.Uint32(buf[i:])));e!=nil{return nil,e}}
+  if n<len(buf){break}
+ }
+ return b.finish()
+}
+func ordinaryFile3831(ctx context.Context,path string)([]byte,error){
+ raw,e:=os.ReadFile(path);if e!=nil{return nil,e};if len(raw)%4!=0{return nil,fmt.Errorf("position stream length")}
+ pos:=make([]int,len(raw)/4);for i:=range pos{pos[i]=int(binary.LittleEndian.Uint32(raw[i*4:]))}
+ return EncodeMumblingBitmap(ctx,pos)
+}
+func main(){
+ type fixture struct{Name string;Cardinality int;Ref string `json:"reference_sha"`;Positions string `json:"position_sha"`}
+ var rows []fixture;b,e:=os.ReadFile("/tmp/zs-resume/studies/3751/out/producer.json");if e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)}
+ var wide []fixture;b,e=os.ReadFile("/tmp/zs-resume/studies/3829/out/wide-producers.json");if e!=nil{panic(e)};if e=json.Unmarshal(b,&wide);e!=nil{panic(e)};rows=append(rows,wide...)
+ if len(rows)!=35{panic("actual cases")}
+ ctx:=context.Background();var out []map[string]any
+ oldP:=runtime.GOMAXPROCS(1);defer runtime.GOMAXPROCS(oldP)
+ for _,x:=range rows{
+  dir:=filepath.Join("/workspace/scratch/59970b1bf780/zs-mumbling3751",x.Name);if strings.HasSuffix(x.Name,"wide-wire"){dir=filepath.Join("/workspace/scratch/59970b1bf780/zs-mumbling-offset3829",x.Name)}
+  source:=filepath.Join(dir,"positions.bin");official,e:=os.ReadFile(filepath.Join(dir,"official.bin"));if e!=nil{panic(e)}
+  raw,e:=os.ReadFile(source);if e!=nil||fmt.Sprintf("%x",sha256.Sum256(raw))!=x.Positions||fmt.Sprintf("%x",sha256.Sum256(official))!=x.Ref{panic("source identity")}
+  a,e:=ordinaryFile3831(ctx,source);if e!=nil||!bytes.Equal(a,official){panic("ordinary exact")};b,e=streamFile3831(ctx,source);if e!=nil||!bytes.Equal(b,official){panic("stream exact")}
+  r:=map[string]any{"name":x.Name,"positions":x.Cardinality,"wire":len(b),"source_bytes":len(raw)}
+  if x.Cardinality>=50000{
+   measure:=func(stock bool)(uint64,time.Duration){var a,z runtime.MemStats;runtime.ReadMemStats(&a);start:=time.Now();var got []byte;var err error;if stock{got,err=ordinaryFile3831(ctx,source)}else{got,err=streamFile3831(ctx,source)};elapsed:=time.Since(start);runtime.ReadMemStats(&z);if err!=nil||!bytes.Equal(got,official){panic("paired exact")};return z.TotalAlloc-a.TotalAlloc,elapsed}
+   runtime.GC();gc:=debug.SetGCPercent(-1);var a,b []uint64;var at,bt []time.Duration
+   for i:=0;i<7;i++{var aa,bb uint64;var ta,tb time.Duration;if i%2==0{aa,ta=measure(true);bb,tb=measure(false)}else{bb,tb=measure(false);aa,ta=measure(true)};a=append(a,aa);b=append(b,bb);at=append(at,ta);bt=append(bt,tb)}
+   debug.SetGCPercent(gc);sort.Slice(a,func(i,j int)bool{return a[i]<a[j]});sort.Slice(b,func(i,j int)bool{return b[i]<b[j]});sort.Slice(at,func(i,j int)bool{return at[i]<at[j]});sort.Slice(bt,func(i,j int)bool{return bt[i]<bt[j]})
+   r["list_alloc"]=a[3];r["stream_alloc"]=b[3];r["list_wall_ns"]=at[3].Nanoseconds();r["stream_wall_ns"]=bt[3].Nanoseconds()
+  }
+  out=append(out,r)
+ }
+ for _,bad:=range [][]int{{-1},{mumblingPositionLimit},{1,1},{256,2}}{b:=newStreamBuilder3831(ctx);for _,p:=range bad{_ = b.add(p)};if v,e:=b.finish();e==nil||v!=nil{panic("bad position")}}
+ c,cancel:=context.WithCancel(ctx);bld:=newStreamBuilder3831(c);if e:=bld.add(0);e!=nil{panic(e)};cancel();if e:=bld.add(256);!errors.Is(e,context.Canceled){panic("cancel")};if q,e:=bld.finish();e==nil||q!=nil{panic("partial cancellation")}
+ j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}
