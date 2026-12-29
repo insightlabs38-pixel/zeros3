@@ -1,0 +1,21 @@
+package main
+import("archive/tar";"bytes";"crypto/sha256";"encoding/json";"fmt";"io";"io/fs";"os";"path/filepath";"testing";"time")
+func TestBacklogNativeTARProjection3489(t *testing.T){
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ root:="/workspace/scratch/59970b1bf780/zs-erofs3448";store:=t.TempDir();s,e:=OpenStore(store);must(e)
+ project:=func(p string)TARProjectionResult{v,e:=s.VolumeImportFile(p,VolumeGeometry{volDefaultBlock,volDefaultFanout});must(e);r,e:=s.ProjectTAR(v.Volume,v.Gen,0,0,true);must(e);if r.SourceCommitment!=fmt.Sprintf("%x",v.Commitment())||r.VerifiedBytes!=r.LogicalBytes||r.SourceGeneration!=v.Gen{t.Fatal("receipt",r)};must(s.VolumeDelete(v.Volume));return r}
+ ordinary:=project(filepath.Join(root,"split3453/source.tar"));if ordinary.LogicalBytes!=3189832||ordinary.Hardlinks!=1{t.Fatal("actual ordinary receipt",ordinary)}
+ type ref struct{LogicalSHA string `json:"logical_sha"`; LogicalSize int64 `json:"logical_size"`};var refs []ref;var sparse []TARProjectionResult
+ for i,id:=range []string{"3471","3472"}{b,e:=os.ReadFile("/tmp/zs-resume/studies/"+id+"/out/result.json");must(e);var x ref;must(json.Unmarshal(b,&x));d:="sparse3467";if i==1{d="sparse3472"};r:=project(filepath.Join(root,d,"normalized-a.tar"));if r.LogicalBytes!=x.LogicalSize+42||r.MappedBytes!=24576+42||r.HoleBytes!=x.LogicalSize-24576{t.Fatal("sparse receipt",r)};sparse=append(sparse,r);refs=append(refs,x)}
+ // Forward hardlink + missing directories, not dependent on file order.
+ var wire bytes.Buffer;w:=tar.NewWriter(&wire);must(w.WriteHeader(&tar.Header{Name:"a/b/fwd",Typeflag:tar.TypeLink,Linkname:"a/value",Mode:0o644}));must(w.WriteHeader(&tar.Header{Name:"a/value",Typeflag:tar.TypeReg,Mode:0o640,Uid:12,Gid:34,Size:4,ModTime:time.Unix(73,0)}));_,e=w.Write([]byte("data"));must(e);must(w.Close());p:=filepath.Join(t.TempDir(),"forward.tar");must(os.WriteFile(p,wire.Bytes(),0o600));forward:=project(p);if forward.ImplicitDirectories!=3||forward.Hardlinks!=1{t.Fatal("implicit directories and link",forward)}
+ must(s.Close());s,e=OpenStore(store);must(e);defer s.Close()
+ type row struct{Path,Kind,SHA,Target string;Mode uint32;Size int64;Xattrs map[string]string};var data struct{Namespace []row};b,e:=os.ReadFile("/tmp/zs-resume/studies/3448/out/result.json");must(e);must(json.Unmarshal(b,&data));for _,x:=range data.Namespace{delete(x.Xattrs,"user.unique")}
+ r,e:=s.FileTreeOpenReader(ordinary.Tree,ordinary.Generation);must(e);defer r.Close();var a,bid uint64
+ for _,x:=range data.Namespace{p:="/"+x.Path;n,e:=r.Stat(p);must(e);if n.Mode!=x.Mode||n.UID!=0||n.GID!=0||!n.Mtime.Equal(time.Unix(1610000000,0)){t.Fatal("metadata",p,n)};attrs,e:=r.Xattrs(p);must(e);if len(attrs)!=len(x.Xattrs){t.Fatal("xattrs",p,len(attrs),len(x.Xattrs))};for _,z:=range attrs{if fmt.Sprintf("%x",sha256.Sum256(z.Value))!=x.Xattrs[z.Name]{t.Fatal("xattr",p)}};switch x.Kind{case "dir":if n.Type!=fs.ModeDir{t.Fatal(p)};case "link":if n.Type!=fs.ModeSymlink||n.Target!=x.Target{t.Fatal(p)};case "file":f,e:=r.Open(p);must(e);h:=sha256.New();z,e:=io.Copy(h,io.NewSectionReader(f,0,x.Size));must(e);if z!=x.Size||fmt.Sprintf("%x",h.Sum(nil))!=x.SHA{t.Fatal("file",p)}};if x.Path=="large.bin"{a=n.Ino};if x.Path=="nested/hard.bin"{bid=n.Ino}}
+ if a==0||a!=bid{t.Fatal("hardlinks")}
+ for i,x:=range sparse{r,e:=s.FileTreeOpenReader(x.Tree,x.Generation);must(e);f,e:=r.Open("/sparse.bin");must(e);h:=sha256.New();n,e:=io.Copy(h,io.NewSectionReader(f,0,refs[i].LogicalSize));must(e);if n!=refs[i].LogicalSize||fmt.Sprintf("%x",h.Sum(nil))!=refs[i].LogicalSHA{t.Fatal("sparse exact")};var stored int64;must(f.Extents(func(e FileTreeExtent)error{stored+=e.Len;return nil}));if stored>24576{t.Fatal("materialized holes",stored)};must(r.Close());t.Logf("actual sparse logical=%d named=%d copied=%d",x.LogicalBytes,x.NamedBytes,x.CopiedBytes)}
+ f,e:=s.FileTreeOpenReader(forward.Tree,forward.Generation);must(e);defer f.Close();x,e:=f.Stat("/a/b/fwd");must(e);y,e:=f.Stat("/a/value");must(e);if x.Ino!=y.Ino||x.UID!=12||x.GID!=34||x.Mode!=0o640{t.Fatal("forward link metadata",x,y)}
+ z,e:=s.Verify(true);must(e);if !z.OK(){t.Fatal(z.Issues)}
+ t.Logf("actual ordinary %d paths logical=%d named=%d copied=%d",len(data.Namespace),ordinary.LogicalBytes,ordinary.NamedBytes,ordinary.CopiedBytes)
+}
