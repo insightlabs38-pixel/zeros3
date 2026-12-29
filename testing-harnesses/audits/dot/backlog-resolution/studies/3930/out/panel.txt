@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeParquetRowGroups3930
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dfalse-fixed-page-false
+    regression_test.go:191: actual fair rawAllocated=2625536 selected=1 rewritten=1 carriedRead=3332785 carriedWritten=951947
+    regression_test.go:245: actual compaction beforeAllocated=2625536 beforePacked=30 beforeLoose=0 afterPacked=30 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=false mode=fixed explicit=false logical=3583879 namedChunks=30 namedRaw=2526021 packedStored=142663 inline=0 extents=44 allocated=1048576 recordsLocal=150446 coding=805517
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dfalse-fixed-page-true
+    regression_test.go:191: actual fair rawAllocated=1925120 selected=2 rewritten=2 carriedRead=2401812 carriedWritten=984657
+    regression_test.go:245: actual compaction beforeAllocated=3084288 beforePacked=0 beforeLoose=122 afterPacked=122 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=false mode=fixed explicit=true logical=3583879 namedChunks=122 namedRaw=1810043 packedStored=387865 inline=0 extents=240 allocated=1081344 recordsLocal=407137 coding=581536
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc0-page-false
+    regression_test.go:191: actual fair rawAllocated=2400256 selected=1 rewritten=1 carriedRead=3067425 carriedWritten=924677
+    regression_test.go:245: actual compaction beforeAllocated=2400256 beforePacked=34 beforeLoose=0 afterPacked=34 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=false mode=cdc0 explicit=false logical=3603083 namedChunks=34 namedRaw=2297443 packedStored=152188 inline=0 extents=55 allocated=1019904 recordsLocal=160462 coding=768231
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc0-page-true
+    regression_test.go:191: actual fair rawAllocated=1814528 selected=2 rewritten=2 carriedRead=2244536 carriedWritten=957318
+    regression_test.go:245: actual compaction beforeAllocated=3100672 beforePacked=0 beforeLoose=139 afterPacked=139 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=false mode=cdc0 explicit=true logical=3603083 namedChunks=139 namedRaw=1693504 packedStored=403417 inline=0 extents=310 allocated=1052672 recordsLocal=423332 coding=538002
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc2-page-false
+    regression_test.go:191: actual fair rawAllocated=2600960 selected=1 rewritten=1 carriedRead=3309268 carriedWritten=888279
+    regression_test.go:245: actual compaction beforeAllocated=2600960 beforePacked=30 beforeLoose=0 afterPacked=30 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=false mode=cdc2 explicit=false logical=3667490 namedChunks=30 namedRaw=2502112 packedStored=78617 inline=0 extents=46 allocated=983040 recordsLocal=86402 coding=805893
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc2-page-true
+    regression_test.go:191: actual fair rawAllocated=1679360 selected=2 rewritten=2 carriedRead=2037191 carriedWritten=933641
+    regression_test.go:245: actual compaction beforeAllocated=3125248 beforePacked=0 beforeLoose=160 afterPacked=160 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=false mode=cdc2 explicit=true logical=3667490 namedChunks=160 namedRaw=1552795 packedStored=446747 inline=0 extents=372 allocated=1028096 recordsLocal=468877 coding=468780
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dtrue-fixed-page-false
+    regression_test.go:191: actual fair rawAllocated=2576384 selected=1 rewritten=1 carriedRead=3210093 carriedWritten=962160
+    regression_test.go:245: actual compaction beforeAllocated=2576384 beforePacked=30 beforeLoose=0 afterPacked=30 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=true mode=fixed explicit=false logical=3514211 namedChunks=30 namedRaw=2475105 packedStored=224647 inline=0 extents=42 allocated=1056768 recordsLocal=232409 coding=733767
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dtrue-fixed-page-true
+    regression_test.go:191: actual fair rawAllocated=1871872 selected=2 rewritten=2 carriedRead=2318600 carriedWritten=967745
+    regression_test.go:245: actual compaction beforeAllocated=3035136 beforePacked=0 beforeLoose=121 afterPacked=121 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=true mode=fixed explicit=true logical=3514211 namedChunks=121 namedRaw=1753921 packedStored=399326 inline=0 extents=240 allocated=1064960 recordsLocal=417117 coding=554644
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc0-page-false
+    regression_test.go:191: actual fair rawAllocated=2412544 selected=1 rewritten=1 carriedRead=3061724 carriedWritten=917225
+    regression_test.go:245: actual compaction beforeAllocated=2412544 beforePacked=32 beforeLoose=0 afterPacked=32 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=true mode=cdc0 explicit=false logical=3525459 namedChunks=32 namedRaw=2313467 packedStored=166496 inline=0 extents=49 allocated=1011712 recordsLocal=174529 coding=746712
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc0-page-true
+    regression_test.go:191: actual fair rawAllocated=1761280 selected=2 rewritten=2 carriedRead=2156774 carriedWritten=955189
+    regression_test.go:245: actual compaction beforeAllocated=3072000 beforePacked=0 beforeLoose=141 afterPacked=141 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=true mode=cdc0 explicit=true logical=3525459 namedChunks=141 namedRaw=1639659 packedStored=438426 inline=0 extents=314 allocated=1052672 recordsLocal=455497 coding=503708
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc2-page-false
+    regression_test.go:191: actual fair rawAllocated=2547712 selected=1 rewritten=1 carriedRead=3237009 carriedWritten=881548
+    regression_test.go:245: actual compaction beforeAllocated=2547712 beforePacked=28 beforeLoose=0 afterPacked=28 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=true mode=cdc2 explicit=false logical=3588127 namedChunks=28 namedRaw=2447215 packedStored=89377 inline=0 extents=42 allocated=978944 recordsLocal=96932 coding=788632
+=== RUN   TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc2-page-true
+    regression_test.go:191: actual fair rawAllocated=1626112 selected=2 rewritten=2 carriedRead=1899699 carriedWritten=947083
+    regression_test.go:245: actual compaction beforeAllocated=3170304 beforePacked=0 beforeLoose=169 afterPacked=169 afterLoose=0
+    regression_test.go:246: actual native group=0 dict=true mode=cdc2 explicit=true logical=3588127 namedChunks=169 namedRaw=1497796 packedStored=542442 inline=0 extents=388 allocated=1044480 recordsLocal=565564 coding=385535
+--- PASS: TestBacklogNativeParquetRowGroups3930 (13.93s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dfalse-fixed-page-false (0.73s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dfalse-fixed-page-true (2.46s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc0-page-false (0.52s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc0-page-true (0.71s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc2-page-false (2.08s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dfalse-cdc2-page-true (0.88s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dtrue-fixed-page-false (0.55s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dtrue-fixed-page-true (2.17s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc0-page-false (0.52s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc0-page-true (0.68s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc2-page-false (1.91s)
+    --- PASS: TestBacklogNativeParquetRowGroups3930/g0-dtrue-cdc2-page-true (0.72s)
+PASS
