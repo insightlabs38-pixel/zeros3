@@ -1,0 +1,8 @@
+package main
+import("context";"encoding/binary";"fmt";"hash/crc32";"io";"math")
+type VolumeExtent struct{Off,Len int64;Zero bool}
+type VolumeReader struct{size int64;r io.ReaderAt;exts []VolumeExtent}
+func(r *VolumeReader)Size()int64{return r.size}
+func(r *VolumeReader)ReadAt(p []byte,o int64)(int,error){return r.r.ReadAt(p,o)}
+func(r *VolumeReader)Extents(f func(VolumeExtent)error)error{for _,x:=range r.exts{if e:=f(x);e!=nil{return e}};return nil}
+func androidSparseBad(s string)error{return fmt.Errorf("Android sparse: %s",s)}

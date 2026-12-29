@@ -1,0 +1,10 @@
+=== RUN   TestExactActualDenseAndBoundedSparse3585
+    driver_test.go:11: actual mixed-fill exact wire=12404 dense source reads=16789504/33566720
+    driver_test.go:11: actual mixed-hole exact wire=12404 dense source reads=16789504/33566720
+    driver_test.go:11: actual mixed-crc exact wire=12420 dense source reads=16789504/33566720
+    driver_test.go:11: actual mixed-8k-crc exact wire=24684 dense source reads=16801792/33579008
+    driver_test.go:11: actual sparse64-crc exact wire=24680 dense source reads=67133440/134242304
+    driver_test.go:11: actual erofs-crc exact wire=1224784 dense source reads=2457600/3690496
+--- PASS: TestExactActualDenseAndBoundedSparse3585 (0.21s)
+PASS
+ok  	command-line-arguments	0.216s
