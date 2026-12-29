@@ -30,8 +30,13 @@ func TestBacklogSparseFillNative3676(t *testing.T) {
 		t.Fatal(e)
 	}
 	for _, p := range rows {
-		for _, bs := range []int{4096, 65536} {
-			t.Run(fmt.Sprintf("%s-%d", p.Name, bs), func(t *testing.T) {
+		types := []VolumeGeometry{{Block: 4096}, {Block: 65536}}
+		if p.ExternalFull {
+			types = append(types, VolumeGeometry{Block: 256 << 10}, VolumeGeometry{Block: 4096, Fanout: 1024}, VolumeGeometry{Block: 65536, Fanout: 16})
+		}
+		for _, geo := range types {
+			bs := geo.Block
+			t.Run(fmt.Sprintf("%s-%d-fan%d", p.Name, bs, geo.Fanout), func(t *testing.T) {
 				must := func(e error) {
 					t.Helper()
 					if e != nil {
@@ -45,7 +50,6 @@ func TestBacklogSparseFillNative3676(t *testing.T) {
 				}
 				oracle, e := OpenAndroidSparse(bytes.NewReader(wire), int64(len(wire)), 0, int64(len(wire)))
 				must(e)
-				geo := VolumeGeometry{Block: bs}
 				s, e := OpenStore(t.TempDir())
 				must(e)
 				defer s.Close()
