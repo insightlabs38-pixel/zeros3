@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNativeMixedStateSummary3677
+=== RUN   TestBacklogNativeMixedStateSummary3677/mixed128MiB-4096
+    regression_test.go:340: actual stock/new extent count 4 time 452.413µs/16.074µs error=<nil>
+    regression_test.go:398: actual stock/new extent count 1 time 659.736µs/226.061µs error=volume: corrupt map node: 1055b9fe72162df484fb6a410d85bd12a2c6af6103b13ee284c0a59899b5b103 was not fetched
+=== RUN   TestBacklogNativeMixedStateSummary3677/mixed128MiB-65536
+    regression_test.go:340: actual stock/new extent count 3 time 843.113µs/8.373µs error=<nil>
+    regression_test.go:398: actual stock/new extent count 0 time 49.224µs/201.905µs error=volume: corrupt map node: ed3d582c6b896b0609909f6873f2338dd96393f52e3ac9fc973550cca299b59f was not fetched
+=== RUN   TestBacklogNativeMixedStateSummary3677/mixed4TiB-4096
+    regression_test.go:331: actual virtual4TiB uncommitted mixed exact extents 4 elapsed=402.238µs
+=== RUN   TestBacklogNativeMixedStateSummary3677/mixed4TiB-65536
+    regression_test.go:331: actual virtual4TiB uncommitted mixed exact extents 3 elapsed=195.756µs
+--- PASS: TestBacklogNativeMixedStateSummary3677 (0.37s)
+    --- PASS: TestBacklogNativeMixedStateSummary3677/mixed128MiB-4096 (0.13s)
+    --- PASS: TestBacklogNativeMixedStateSummary3677/mixed128MiB-65536 (0.20s)
+    --- PASS: TestBacklogNativeMixedStateSummary3677/mixed4TiB-4096 (0.02s)
+    --- PASS: TestBacklogNativeMixedStateSummary3677/mixed4TiB-65536 (0.02s)
+=== RUN   TestBacklogNativeMixedStateSparseFallback3677
+    regression_test.go:436: actual stock/new extent count 2 time 16.755µs/2.985µs error=<nil>
+--- PASS: TestBacklogNativeMixedStateSparseFallback3677 (0.02s)
+PASS
