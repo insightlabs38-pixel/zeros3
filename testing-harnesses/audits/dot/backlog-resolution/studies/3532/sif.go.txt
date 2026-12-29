@@ -1,0 +1,50 @@
+// SIFView exposes explicit object metadata and bounded selected readers
+// for the Singularity Image Format v01. Launch scripts and signatures
+// are opaque data; no execution, mount or signature trust is implied.
+type SIFHeader struct{LaunchScript [32]byte;ID [16]byte;Version,Arch string;Created,Modified,Free,Total,DescriptorOffset,DescriptorSize,DataOffset,DataSize,TrailingBytes int64}
+type SIFDescriptor struct{ID,Group,Link,RawGroup,RawLink uint32;LinkGroup bool;Type int32;Name string;Offset,Size,SizeWithPadding,Created,Modified,UID,GID int64;FSType,PartType int32;Arch string;Extra [384]byte}
+type sifRef struct{id,slot uint32;start,end int64}
+type SIFView struct{r io.ReaderAt;owner *VolumeReader;offset,size int64;header SIFHeader;refs []sifRef}
+type SIFObjectReader struct{v *SIFView;d SIFDescriptor}
+func sifBad(s string)error{return fmt.Errorf("SIF: %s",s)}
+func sifArch(b []byte)string{if len(b)!=3{return "unknown"};switch string(b[:2]){case "01":return "386";case "02":return "amd64";case "03":return "arm";case "04":return "arm64";case "05":return "ppc64";case "06":return "ppc64le";case "07":return "mips";case "08":return "mipsle";case "09":return "mips64";case "10":return "mips64le";case "11":return "s390x";case "12":return "riscv64"};return "unknown"}
+func sifI64(b []byte)int64{return int64(binary.LittleEndian.Uint64(b))}
+func(v *SIFView)read(p []byte,off int64)error{if off<0||off>v.size||int64(len(p))>v.size-off{return sifBad("physical range")};n,e:=v.r.ReadAt(p,v.offset+off);if n!=len(p){return cmp.Or(e,io.ErrUnexpectedEOF)};if e!=nil&&e!=io.EOF{return e};return nil}
+const sifWireDescriptor=585
+func sifParseDescriptor(b []byte)(d SIFDescriptor,used bool,err error){
+ if len(b)!=sifWireDescriptor||b[4]>1{return d,false,sifBad("descriptor wire fields")};if b[4]==0{return d,false,nil}
+ d.Type=int32(binary.LittleEndian.Uint32(b));d.ID,d.RawGroup,d.RawLink=binary.LittleEndian.Uint32(b[5:]),binary.LittleEndian.Uint32(b[9:]),binary.LittleEndian.Uint32(b[13:]);d.Group,d.Link=d.RawGroup&0x0fffffff,d.RawLink&0x0fffffff;d.LinkGroup=d.RawLink&0xf0000000!=0
+ d.Offset,d.Size,d.SizeWithPadding,d.Created,d.Modified,d.UID,d.GID=sifI64(b[17:]),sifI64(b[25:]),sifI64(b[33:]),sifI64(b[41:]),sifI64(b[49:]),sifI64(b[57:]),sifI64(b[65:])
+ d.Name=strings.TrimRight(string(b[73:201]),"\x00");copy(d.Extra[:],b[201:585])
+ if d.Type==0x4004{d.FSType,d.PartType=int32(binary.LittleEndian.Uint32(d.Extra[:])),int32(binary.LittleEndian.Uint32(d.Extra[4:]));d.Arch=sifArch(d.Extra[8:11])}
+ if d.ID==0||d.Offset<0||d.Size<0||d.SizeWithPadding<d.Size{return d,false,sifBad("descriptor identity or size")};return d,true,nil
+}
+func OpenSIF(r io.ReaderAt,size,offset,length int64)(*SIFView,error){
+ if r==nil||size<0||offset<0||offset>size{return nil,sifBad("source geometry")};if length==0{length=size-offset};if length<128||length>size-offset{return nil,sifBad("image geometry")}
+ v:=&SIFView{r:r,offset:offset,size:length};var b [128]byte;if e:=v.read(b[:],0);e!=nil{return nil,e}
+ if string(b[32:42])!="SIF_MAGIC\x00"||string(b[42:45])!="01\x00"{return nil,sifBad("unsupported header format")}
+ h:=&v.header;copy(h.LaunchScript[:],b[:32]);copy(h.ID[:],b[48:64]);h.Version,h.Arch="01",sifArch(b[45:48]);h.Created,h.Modified,h.Free,h.Total,h.DescriptorOffset,h.DescriptorSize,h.DataOffset,h.DataSize=sifI64(b[64:]),sifI64(b[72:]),sifI64(b[80:]),sifI64(b[88:]),sifI64(b[96:]),sifI64(b[104:]),sifI64(b[112:]),sifI64(b[120:])
+ if h.Free<0||h.Total<0||h.Free>h.Total||h.Total>=math.MaxUint32||h.Total>math.MaxInt64/sifWireDescriptor||h.DescriptorSize!=h.Total*sifWireDescriptor||h.DescriptorOffset<128||h.DescriptorOffset>length||h.DescriptorSize>length-h.DescriptorOffset||h.DataOffset<h.DescriptorOffset+h.DescriptorSize||h.DataOffset>length||h.DataSize<0||h.DataSize>length-h.DataOffset{return nil,sifBad("descriptor and data geometry")}
+ end:=h.DataOffset+h.DataSize;h.TrailingBytes=length-end;var free int64
+ // Stream table rows in modest batches; retain only compact live object
+ // references instead of every reserved descriptor's 585-byte metadata.
+ buf:=make([]byte,64*sifWireDescriptor)
+ for slot:=int64(0);slot<h.Total;{k:=min(int64(64),h.Total-slot);if e:=v.read(buf[:k*sifWireDescriptor],h.DescriptorOffset+slot*sifWireDescriptor);e!=nil{return nil,e}
+  for i:=int64(0);i<k;i++{d,used,e:=sifParseDescriptor(buf[i*sifWireDescriptor:(i+1)*sifWireDescriptor]);if e!=nil{return nil,e};if !used{free++;continue};if d.Offset<h.DataOffset||d.Offset>end||d.Size>end-d.Offset||d.SizeWithPadding-d.Size>d.Offset-h.DataOffset{return nil,sifBad("object data extent")};v.refs=append(v.refs,sifRef{d.ID,uint32(slot+i),d.Offset-(d.SizeWithPadding-d.Size),d.Offset+d.Size})};slot+=k
+ }
+ if free!=h.Free{return nil,sifBad("free descriptor count differs")}
+ sort.Slice(v.refs,func(i,j int)bool{a,b:=v.refs[i],v.refs[j];if a.start!=b.start{return a.start<b.start};return a.end<b.end});at:=h.DataOffset;for _,x:=range v.refs{if x.start<x.end{if x.start<at{return nil,sifBad("overlapping live allocated object ranges")};at=x.end}}
+ sort.Slice(v.refs,func(i,j int)bool{return v.refs[i].id<v.refs[j].id});for i:=1;i<len(v.refs);i++{if v.refs[i-1].id==v.refs[i].id{return nil,sifBad("duplicate descriptor ID")}}
+ return v,nil
+}
+func(s *Store)VolumeOpenSIF(id string,gen uint64,offset,length int64)(*SIFView,error){r,e:=s.VolumeOpenReader(id,gen);if e!=nil{return nil,e};v,e:=OpenSIF(r,r.Size(),offset,length);if e!=nil{r.Close();return nil,e};v.owner=r;return v,nil}
+func(v *SIFView)Close()error{if v.owner!=nil{return v.owner.Close()};return nil}
+func(v *SIFView)Header()SIFHeader{return v.header}
+func(v *SIFView)descriptor(x sifRef)(SIFDescriptor,error){var b [sifWireDescriptor]byte;if e:=v.read(b[:],v.header.DescriptorOffset+int64(x.slot)*sifWireDescriptor);e!=nil{return SIFDescriptor{},e};d,ok,e:=sifParseDescriptor(b[:]);if e!=nil{return d,e};if !ok||d.ID!=x.id||d.Offset<0||d.Size>math.MaxInt64-d.Offset||d.SizeWithPadding-d.Size>d.Offset||d.Offset-(d.SizeWithPadding-d.Size)!=x.start||d.Offset+d.Size!=x.end{return d,sifBad("descriptor source changed")};return d,nil}
+func(v *SIFView)List(fn func(SIFDescriptor)error)error{for _,r:=range v.refs{d,e:=v.descriptor(r);if e!=nil{return e};if e=fn(d);e!=nil{return e}};return nil}
+func(v *SIFView)Descriptor(id uint32)(SIFDescriptor,error){i:=sort.Search(len(v.refs),func(i int)bool{return v.refs[i].id>=id});if i==len(v.refs)||v.refs[i].id!=id{return SIFDescriptor{},os.ErrNotExist};return v.descriptor(v.refs[i])}
+func(v *SIFView)OpenObject(id uint32)(*SIFObjectReader,error){d,e:=v.Descriptor(id);if e!=nil{return nil,e};return &SIFObjectReader{v:v,d:d},nil}
+func(v *SIFView)OpenPartition(id uint32)(*SIFObjectReader,error){r,e:=v.OpenObject(id);if e!=nil{return nil,e};if r.d.Type!=0x4004{return nil,sifBad("not a filesystem partition")};return r,nil}
+func(r *SIFObjectReader)Descriptor()SIFDescriptor{return r.d}
+func(r *SIFObjectReader)Size()int64{return r.d.Size}
+func(r *SIFObjectReader)ReadAt(p []byte,off int64)(int,error){if off<0{return 0,sifBad("negative object offset")};if len(p)==0{return 0,nil};if off>=r.d.Size{return 0,io.EOF};n:=min(int64(len(p)),r.d.Size-off);if e:=r.v.read(p[:n],r.d.Offset+off);e!=nil{return 0,e};if n<int64(len(p)){return int(n),io.EOF};return int(n),nil}

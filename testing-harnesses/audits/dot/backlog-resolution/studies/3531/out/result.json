@@ -1,0 +1,188 @@
+[
+  {
+    "profile": "system",
+    "source_sha": "abadaafa810f3bc00cc9193f4d0d1b51c15da1882d41bd76fe058aad3e248422",
+    "objects": 3,
+    "unused": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "live_payload_bytes": 512060,
+    "declared_data_bytes": 514950,
+    "live_padding_bytes": 2890,
+    "uncovered_data_bytes": 0,
+    "records": [
+      {
+        "id": 1,
+        "slot": 1,
+        "type": 16390,
+        "offset": 13456,
+        "size": 38,
+        "padded": 38,
+        "group": 1,
+        "link": 0,
+        "link_group": false,
+        "sha256": "c397ad8918e95b739c3a4cbc278c55f61b61dfe1bd033c820908c211e660fc1a"
+      },
+      {
+        "id": 2,
+        "slot": 2,
+        "type": 16388,
+        "offset": 16384,
+        "size": 512000,
+        "padded": 514890,
+        "group": 1,
+        "link": 0,
+        "link_group": false,
+        "sha256": "d8a855c9b8322c1757847f917da0fe9ae27d19bacbc9119238b541de2d7fcb4e"
+      },
+      {
+        "id": 3,
+        "slot": 3,
+        "type": 16391,
+        "offset": 528384,
+        "size": 22,
+        "padded": 22,
+        "group": 1,
+        "link": 2,
+        "link_group": false,
+        "sha256": "705ae5ccb0ae7880d31173cfedce0dd7b36bc0bfba08e0ebf48dd5f1c8e8f7ec"
+      }
+    ]
+  },
+  {
+    "profile": "data",
+    "source_sha": "1f5848cd4becfd3b3615d9960b2d3e7ac4ab8a89c198e04a1bf5605e309a5eaf",
+    "objects": 3,
+    "unused": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "live_payload_bytes": 1724432,
+    "declared_data_bytes": 1776512,
+    "live_padding_bytes": 52080,
+    "uncovered_data_bytes": 0,
+    "records": [
+      {
+        "id": 1,
+        "slot": 1,
+        "type": 16388,
+        "offset": 65536,
+        "size": 491520,
+        "padded": 543600,
+        "group": 2,
+        "link": 0,
+        "link_group": false,
+        "sha256": "2be3c06f05e1c149c6e5fe200a46ce23a472f5f6c519456c4cdc09cc9626dd27"
+      },
+      {
+        "id": 2,
+        "slot": 2,
+        "type": 16388,
+        "offset": 557056,
+        "size": 1232896,
+        "padded": 1232896,
+        "group": 3,
+        "link": 0,
+        "link_group": false,
+        "sha256": "911d34433d38b5a6f3bf767bc1f17da3a6327799b558385a9f5308cf8d34f163"
+      },
+      {
+        "id": 3,
+        "slot": 3,
+        "type": 16390,
+        "offset": 1789952,
+        "size": 16,
+        "padded": 16,
+        "group": 2,
+        "link": 3,
+        "link_group": true,
+        "sha256": "d8846ef7667ca29e2feb22f4f11fed293d415da80c52db0811ff49e1916dcfe6"
+      }
+    ]
+  },
+  {
+    "profile": "deleted",
+    "source_sha": "132e55f67dbf1a976668960be657565986c6b93cda53782b5a54bc2d0666ce25",
+    "objects": 3,
+    "unused": [
+      2,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "live_payload_bytes": 1003534,
+    "declared_data_bytes": 1018750,
+    "live_padding_bytes": 3441,
+    "uncovered_data_bytes": 11775,
+    "records": [
+      {
+        "id": 1,
+        "slot": 1,
+        "type": 16388,
+        "offset": 16384,
+        "size": 512000,
+        "padded": 514928,
+        "group": 1,
+        "link": 0,
+        "link_group": false,
+        "sha256": "d8a855c9b8322c1757847f917da0fe9ae27d19bacbc9119238b541de2d7fcb4e"
+      },
+      {
+        "id": 3,
+        "slot": 3,
+        "type": 16388,
+        "offset": 540672,
+        "size": 491520,
+        "padded": 492033,
+        "group": 2,
+        "link": 0,
+        "link_group": false,
+        "sha256": "2be3c06f05e1c149c6e5fe200a46ce23a472f5f6c519456c4cdc09cc9626dd27"
+      },
+      {
+        "id": 4,
+        "slot": 4,
+        "type": 16390,
+        "offset": 1032192,
+        "size": 14,
+        "padded": 14,
+        "group": 2,
+        "link": 3,
+        "link_group": false,
+        "sha256": "de65ab3e40db909540382edb7d82cb1324dda3f9d75c417672915ba326d4ad77"
+      }
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeVeritySparse3481
+    regression_test.go:14: actual sparse salt=false native data read=24576 zero digest bytes=67084288 full median=48.517896ms sparse median=4.033927ms; stock=[47.271418ms 48.517896ms 55.527106ms] sparse=[3.382543ms 4.033927ms 4.064618ms]
+    regression_test.go:14: actual sparse salt=true native data read=24576 zero digest bytes=67084288 full median=48.671473ms sparse median=3.076145ms; stock=[47.415856ms 48.671473ms 50.096265ms] sparse=[2.962064ms 3.076145ms 4.131209ms]
+    regression_test.go:14: actual unaligned salt=false native data read=28672 zero digest bytes=67076096 full median=116.600528ms sparse median=4.163673ms; stock=[77.879336ms 116.600528ms 823.775568ms] sparse=[2.710072ms 4.163673ms 5.210769ms]
+    regression_test.go:14: actual unaligned salt=true native data read=28672 zero digest bytes=67076096 full median=68.996867ms sparse median=3.124228ms; stock=[68.62092ms 68.996867ms 86.911568ms] sparse=[2.598318ms 3.124228ms 3.681099ms]
+    regression_test.go:14: actual dense salt=false native data read=3264512 zero digest bytes=8192 full median=6.358222ms sparse median=6.135255ms; stock=[4.722042ms 6.358222ms 6.536171ms] sparse=[5.375508ms 6.135255ms 8.814442ms]
+    regression_test.go:14: actual dense salt=true native data read=3264512 zero digest bytes=8192 full median=4.732167ms sparse median=5.083587ms; stock=[4.106782ms 4.732167ms 4.90689ms] sparse=[4.558114ms 5.083587ms 5.096246ms]
+--- PASS: TestBacklogNativeVeritySparse3481 (1.77s)
+PASS

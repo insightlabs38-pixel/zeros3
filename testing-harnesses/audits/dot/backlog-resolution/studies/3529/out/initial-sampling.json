@@ -1,0 +1,362 @@
+[
+  {
+    "name": "repeat",
+    "source_sha": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0",
+    "size": 1048576,
+    "host_allocated": 1048576,
+    "rows": 256,
+    "zeros": 0,
+    "repeats": 254,
+    "unique": 2,
+    "plain_padded_bytes": 1048576,
+    "chunk_plus_table_bytes": 9216,
+    "raw_opportunity": 1039360,
+    "stock_scan_ns": 1542500,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 0,
+        "repeats": 30,
+        "read_upper_bytes": 131072,
+        "wall_ns": 105349
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 0,
+        "repeats": 126,
+        "read_upper_bytes": 524288,
+        "wall_ns": 252411
+      },
+      {
+        "sample": 512,
+        "visits": 129,
+        "zero": 0,
+        "repeats": 127,
+        "read_upper_bytes": 528384,
+        "wall_ns": 224439
+      }
+    ]
+  },
+  {
+    "name": "random-real",
+    "source_sha": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b",
+    "size": 1048595,
+    "host_allocated": 1056768,
+    "rows": 257,
+    "zeros": 0,
+    "repeats": 0,
+    "unique": 257,
+    "plain_padded_bytes": 1052672,
+    "chunk_plus_table_bytes": 1053728,
+    "raw_opportunity": -1056,
+    "stock_scan_ns": 2945278,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 364060
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 1444702
+      },
+      {
+        "sample": 512,
+        "visits": 130,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 532480,
+        "wall_ns": 408747
+      }
+    ]
+  },
+  {
+    "name": "sparse-real",
+    "source_sha": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46",
+    "size": 67108864,
+    "host_allocated": 24576,
+    "rows": 16384,
+    "zeros": 16378,
+    "repeats": 0,
+    "unique": 6,
+    "plain_padded_bytes": 67108864,
+    "chunk_plus_table_bytes": 90112,
+    "raw_opportunity": 67018752,
+    "stock_scan_ns": 67048453,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 30,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 362828
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 126,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 491643
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 510,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 827420
+      }
+    ]
+  },
+  {
+    "name": "dense-sparse-copy",
+    "source_sha": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46",
+    "size": 67108864,
+    "host_allocated": 67112960,
+    "rows": 16384,
+    "zeros": 16378,
+    "repeats": 0,
+    "unique": 6,
+    "plain_padded_bytes": 67108864,
+    "chunk_plus_table_bytes": 90112,
+    "raw_opportunity": 67018752,
+    "stock_scan_ns": 69420213,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 30,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 193473
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 126,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 335106
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 510,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 857304
+      }
+    ]
+  },
+  {
+    "name": "archive-real",
+    "source_sha": "ef6cec476d86b24e7b0cd3c533f01a63af755c7e2e7b0331e2c7cb31fdbd90dd",
+    "size": 75633759,
+    "host_allocated": 75640832,
+    "rows": 18466,
+    "zeros": 0,
+    "repeats": 0,
+    "unique": 18466,
+    "plain_padded_bytes": 75636736,
+    "chunk_plus_table_bytes": 75710624,
+    "raw_opportunity": -73888,
+    "stock_scan_ns": 504068965,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 4833169
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 16824527
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 92577396
+      }
+    ]
+  },
+  {
+    "name": "engine-ELF",
+    "source_sha": "90e28afc689084d34bf79852cb406a1eaca4cbaf9d26b94642afe7c49e41ff2f",
+    "size": 25279554,
+    "host_allocated": 25280512,
+    "rows": 6172,
+    "zeros": 133,
+    "repeats": 0,
+    "unique": 6039,
+    "plain_padded_bytes": 25280512,
+    "chunk_plus_table_bytes": 24760448,
+    "raw_opportunity": 520064,
+    "stock_scan_ns": 52212373,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 1,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 9571759
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 3,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 18965406
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 12,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 79404477
+      }
+    ]
+  },
+  {
+    "name": "go-toolchain-ELF",
+    "source_sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+    "size": 17142188,
+    "host_allocated": 17145856,
+    "rows": 4186,
+    "zeros": 0,
+    "repeats": 0,
+    "unique": 4186,
+    "plain_padded_bytes": 17145856,
+    "chunk_plus_table_bytes": 17162624,
+    "raw_opportunity": -16768,
+    "stock_scan_ns": 31326448,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 676432
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 761840
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 0,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 2766397
+      }
+    ]
+  },
+  {
+    "name": "ext4-real",
+    "source_sha": "ab60149a384a0023c73ba12fb59d766ab4926ba34e78a21ceb7c565c9a555202",
+    "size": 67108864,
+    "host_allocated": 21671936,
+    "rows": 16384,
+    "zeros": 12140,
+    "repeats": 3,
+    "unique": 4241,
+    "plain_padded_bytes": 67108864,
+    "chunk_plus_table_bytes": 17436672,
+    "raw_opportunity": 49672192,
+    "stock_scan_ns": 210519018,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 23,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 1906409
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 95,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 5408558
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 379,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 22198042
+      }
+    ]
+  },
+  {
+    "name": "fixed-vhdx-real",
+    "source_sha": "2d7f35cb7ff7fb66e42356437254ce0cc732dc007e67af452e9679d8f5dd6d7f",
+    "size": 98566144,
+    "host_allocated": 23072768,
+    "rows": 24064,
+    "zeros": 19852,
+    "repeats": 11,
+    "unique": 4201,
+    "plain_padded_bytes": 98566144,
+    "chunk_plus_table_bytes": 17303552,
+    "raw_opportunity": 81262592,
+    "stock_scan_ns": 242749887,
+    "samples": [
+      {
+        "sample": 32,
+        "visits": 32,
+        "zero": 26,
+        "repeats": 0,
+        "read_upper_bytes": 131072,
+        "wall_ns": 2263038
+      },
+      {
+        "sample": 128,
+        "visits": 128,
+        "zero": 104,
+        "repeats": 0,
+        "read_upper_bytes": 524288,
+        "wall_ns": 6318086
+      },
+      {
+        "sample": 512,
+        "visits": 512,
+        "zero": 421,
+        "repeats": 0,
+        "read_upper_bytes": 2097152,
+        "wall_ns": 21325850
+      }
+    ]
+  }
+]
