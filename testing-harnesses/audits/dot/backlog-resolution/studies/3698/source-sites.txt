@@ -1,0 +1,9 @@
+6397:func (st *packState) withoutPacks(idx []int32) *packState {
+6620:func (st *packState) withPackF(info packInfo, entries []packEntry, frozen map[*locIndex]bool) (*packState, error) {
+11096:func (s *Store) addPack(info packInfo, entries []packEntry) error {
+11109:func (s *Store) reloadPacks() error {
+25369:func (s *Store) segReplaceInfo(oldID string, info packInfo) error {
+26145:func (s *Store) addPackFromFile(path string) error {
+71849:func (s *Store) planTierMove(opt tierMoveOptions) ([]TierMoveItem, error) {
+71901:func (s *Store) movePack(id string, from, to tier) error {
+72029:func tierMove(storeDir string, opt tierMoveOptions) (TierMoveResult, error) {
