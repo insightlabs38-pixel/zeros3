@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeCrossStoreChunkProfile3966
+=== RUN   TestBacklogNativeCrossStoreChunkProfile3966/ordinary
+    regression_test.go:169: mode=ordinary sourceData=119 targetData=119 missingData=0 missingDataBytes=0 closureMissing=3 actualNew=3 wire=3573888 allocatedGrowth=49152
+=== RUN   TestBacklogNativeCrossStoreChunkProfile3966/stock-explicit
+    regression_test.go:169: mode=stock-explicit sourceData=119 targetData=119 missingData=0 missingDataBytes=0 closureMissing=3 actualNew=3 wire=3573888 allocatedGrowth=49152
+=== RUN   TestBacklogNativeCrossStoreChunkProfile3966/narrow
+    regression_test.go:169: mode=narrow sourceData=119 targetData=250 missingData=90 missingDataBytes=9766180 closureMissing=93 actualNew=93 wire=3573888 allocatedGrowth=9793536
+--- PASS: TestBacklogNativeCrossStoreChunkProfile3966 (7.75s)
+    --- PASS: TestBacklogNativeCrossStoreChunkProfile3966/ordinary (0.62s)
+    --- PASS: TestBacklogNativeCrossStoreChunkProfile3966/stock-explicit (3.03s)
+    --- PASS: TestBacklogNativeCrossStoreChunkProfile3966/narrow (1.51s)
+PASS
