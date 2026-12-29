@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeWorkspacePhysicalClosure3718
+    regression_test.go:29: actual native task=json paths=51 logical=1095651 inline=5143 holes=0 uniqueChunk=51 raw=1090508 stored=1090508
+    regression_test.go:29: actual native task=csv paths=45 logical=1033955 inline=5143 holes=0 uniqueChunk=45 raw=1028812 stored=1028812
+    regression_test.go:29: actual native task=gzip paths=30 logical=711063 inline=1691 holes=0 uniqueChunk=31 raw=709372 stored=709372
+    regression_test.go:29: actual native task=zip paths=91 logical=2988359 inline=10327 holes=0 uniqueChunk=100 raw=2978032 stored=2978032
+    regression_test.go:29: actual native task=tar paths=71 logical=2238779 inline=5829 holes=0 uniqueChunk=80 raw=2232950 stored=2232950
+    regression_test.go:29: actual native task=xml paths=64 logical=1937267 inline=8830 holes=0 uniqueChunk=65 raw=1928437 stored=1928437
+    regression_test.go:29: actual native task=sqlite paths=40 logical=3732438 inline=6407 holes=0 uniqueChunk=71 raw=3726031 stored=3726031
+    regression_test.go:29: actual native task=decimal paths=31 logical=1024205 inline=3695 holes=0 uniqueChunk=34 raw=1020510 stored=1020510
+    regression_test.go:29: actual native task=regex paths=42 logical=943011 inline=5143 holes=0 uniqueChunk=42 raw=937868 stored=937868
+    regression_test.go:29: actual native task=asyncio paths=179 logical=15810705 inline=23916 holes=0 uniqueChunk=266 raw=15786789 stored=15786789
+    regression_test.go:29: actual native task=url paths=51 logical=1386145 inline=5382 holes=0 uniqueChunk=52 raw=1380763 stored=1380763
+    regression_test.go:29: actual native task=unittest paths=112 logical=2889472 inline=6495 holes=0 uniqueChunk=114 raw=2882977 stored=2882977
+    regression_test.go:29: actual native task=email paths=114 logical=3056361 inline=12886 holes=0 uniqueChunk=116 raw=3043475 stored=3043475
+    regression_test.go:29: actual native task=html paths=46 logical=1125552 inline=5143 holes=0 uniqueChunk=48 raw=1120409 stored=1120409
+    regression_test.go:29: actual native task=tokenize paths=46 logical=996245 inline=5143 holes=0 uniqueChunk=46 raw=991102 stored=991102
+    regression_test.go:29: actual native task=ast paths=46 logical=1165392 inline=5143 holes=0 uniqueChunk=47 raw=1160249 stored=1160249
+    regression_test.go:29: actual native task=difflib paths=47 logical=1168944 inline=5143 holes=0 uniqueChunk=47 raw=1163801 stored=1163801
+    regression_test.go:29: actual native task=stats paths=63 logical=1997016 inline=5615 holes=0 uniqueChunk=69 raw=1991401 stored=1991401
+--- PASS: TestBacklogNativeWorkspacePhysicalClosure3718 (1.27s)
+PASS
