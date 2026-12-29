@@ -1,0 +1,245 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342613,3 +342613,242 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// NARProjectionResult binds the actual immutable NAR source and a new
++// normalized FileTree. NAR does not encode POSIX hardlink identities,
++// ownership, timestamps, xattrs or allocation. No aliases are invented.
++type NARProjectionResult struct {
++	Tree, Path, Volume, SourceCommitment, NARSHA256                                    string
++	Generation, SourceGeneration                                                       uint64
++	Files, Directories, Symlinks, LogicalBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
++}
++type narProjectCtxReader struct {
++	ctx context.Context
++	r   io.ReaderAt
++}
++
++func (r narProjectCtxReader) ReadAt(p []byte, off int64) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return r.r.ReadAt(p, off)
++}
++func (s *Store) ProjectNAR(ctx context.Context, volume string, gen uint64, offset, length int64, rootName, expectedNAR string, verify bool) (res NARProjectionResult, err error) {
++	if ctx == nil {
++		return res, narBad("nil context")
++	}
++	if e := ctx.Err(); e != nil {
++		return res, e
++	}
++	if expectedNAR != "" {
++		if _, e := decodeHexSHA256(expectedNAR); e != nil {
++			return res, e
++		}
++	}
++	r, e := s.VolumeOpenReader(volume, gen)
++	if e != nil {
++		return res, e
++	}
++	defer r.Close()
++	v, e := OpenNAR(narProjectCtxReader{ctx, r}, r.Size(), offset, length)
++	if e != nil {
++		return res, e
++	}
++	top := v.nodes[0]
++	if top.kind == 3 {
++		if rootName != "" {
++			return res, narBad("directory projects to tree root")
++		}
++		res.Path = "/"
++	} else {
++		if !ftNameOK(rootName) {
++			return res, narBad("non-directory root requires one representable destination name")
++		}
++		res.Path = "/" + rootName
++	}
++	src := r.Root()
++	res.Volume, res.SourceGeneration, res.SourceCommitment = src.Volume, src.Gen, hex.EncodeToString(src.commit[:])
++	if expectedNAR != "" {
++		h := sha256.New()
++		buf := make([]byte, 64<<10)
++		for at := int64(0); at < v.size; {
++			if e = ctx.Err(); e != nil {
++				return res, e
++			}
++			n := min(int64(len(buf)), v.size-at)
++			if e = v.read(buf[:n], at); e != nil {
++				return res, e
++			}
++			h.Write(buf[:n])
++			at += n
++		}
++		res.NARSHA256 = hex.EncodeToString(h.Sum(nil))
++		if res.NARSHA256 != strings.ToLower(expectedNAR) {
++			return res, narBad("archive SHA256 mismatch")
++		}
++	}
++	t, e := s.fileTreeNew()
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	c := t.composer()
++	in, e := c.open(ComposeSource{Volume: src.Volume, Generation: src.Gen})
++	if e != nil {
++		return res, e
++	}
++	modeDir, modeRegular, modeExec, modeLink := uint32(0o755), uint32(0o644), uint32(0o755), uint32(0o777)
++	uid, gid := uint32(0), uint32(0)
++	tm := time.Unix(0, 0).UTC()
++	attrs := func(path string, mode *uint32) error {
++		return t.SetAttr(path, FileTreeAttr{Mode: mode, UID: &uid, GID: &gid, Mtime: &tm})
++	}
++	type frame struct{ id, end int }
++	var stack []frame
++	var path []byte
++	var a, b []byte
++	pop := func() error {
++		f := stack[len(stack)-1]
++		p := string(path[:f.end])
++		if p == "" {
++			p = "/"
++		}
++		if e := attrs(p, &modeDir); e != nil {
++			return e
++		}
++		stack = stack[:len(stack)-1]
++		return nil
++	}
++	for id, n := range v.nodes {
++		if e = ctx.Err(); e != nil {
++			return res, e
++		}
++		if id == 0 {
++			path = append(path, res.Path...)
++			if top.kind == 3 {
++				path = path[:0]
++			}
++		} else {
++			for len(stack) > 0 && stack[len(stack)-1].id != n.parent {
++				if e = pop(); e != nil {
++					return res, e
++				}
++			}
++			if len(stack) == 0 {
++				return res, narBad("invalid projected parent")
++			}
++			path = path[:stack[len(stack)-1].end]
++			name, e := v.Name(id)
++			if e != nil {
++				return res, e
++			}
++			if !ftNameOK(name) {
++				return res, narBad("name outside FileTree representation")
++			}
++			path = append(path, '/')
++			path = append(path, name...)
++		}
++		p := string(path)
++		if p == "" {
++			p = "/"
++		}
++		switch n.kind {
++		case 3:
++			if id != 0 {
++				if e = t.Mkdir(p, modeDir); e != nil {
++					return res, e
++				}
++			}
++			stack = append(stack, frame{id, len(path)})
++			res.Directories++
++		case 2:
++			target, e := v.Readlink(id)
++			if e != nil {
++				return res, e
++			}
++			if e = t.Symlink(target, p); e != nil {
++				return res, e
++			}
++			if e = attrs(p, &modeLink); e != nil {
++				return res, e
++			}
++			res.Symlinks++
++		case 1:
++			mode := &modeRegular
++			if n.executable {
++				mode = &modeExec
++			}
++			f, e := t.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_RDWR, *mode)
++			if e != nil {
++				return res, e
++			}
++			project := func() error {
++				if e := f.Truncate(n.data.n); e != nil {
++					return e
++				}
++				for off := int64(0); off < n.data.n; {
++					if e := ctx.Err(); e != nil {
++						return e
++					}
++					k := min(int64(64<<20), n.data.n-off)
++					if e := c.place(f, off, in, v.offset+n.data.off+off, k, nil); e != nil {
++						return e
++					}
++					off += k
++				}
++				if verify && n.data.n > 0 {
++					if a == nil {
++						a = make([]byte, 64<<10)
++						b = make([]byte, len(a))
++					}
++					for off := int64(0); off < n.data.n; {
++						if e := ctx.Err(); e != nil {
++							return e
++						}
++						k := min(int64(len(a)), n.data.n-off)
++						if e := v.read(a[:k], n.data.off+off); e != nil {
++							return e
++						}
++						m, e := f.ReadAt(b[:k], off)
++						if e != nil && e != io.EOF {
++							return e
++						}
++						if int64(m) != k || !bytes.Equal(a[:k], b[:k]) {
++							return narBad("projected file differs")
++						}
++						off += k
++						res.VerifiedBytes += k
++					}
++				}
++				return nil
++			}
++			e = project()
++			closeErr := f.Close()
++			if e = cmp.Or(e, closeErr); e != nil {
++				return res, e
++			}
++			if e = attrs(p, mode); e != nil {
++				return res, e
++			}
++			res.Files++
++			res.LogicalBytes += n.data.n
++		default:
++			return res, narBad("unknown indexed type")
++		}
++	}
++	for len(stack) > 0 {
++		if e = pop(); e != nil {
++			return res, e
++		}
++	}
++	if e = ctx.Err(); e != nil {
++		return res, e
++	}
++	res.NamedBytes, res.CopiedBytes = c.named, c.copied
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Tree, res.Generation = out.Tree, out.Gen
++	return res, nil
++}
