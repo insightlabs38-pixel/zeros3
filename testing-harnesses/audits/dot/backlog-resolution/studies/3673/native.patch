@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -202084,7 +202084,13 @@
+ 		clear(p[pos:o])
+ 		pos = o + n
+ 		k := len(sm.ends)
+-		if !r.whole() { // its other parts are near, if any
++		if r.whole() {
++			// Actual repeated native DAGs can name the same complete chunk
++			// in adjacent rows. Share only the same verified interval.
++			if k > 0 && sm.length(k-1) == int64(r.clen) && sm.sum(k-1) == r.sum {
++				k--
++			}
++		} else { // its other parts are near, if any
+ 			for j := k - 1; j >= max(0, k-8); j-- {
+ 				if sm.sum(j) == r.sum {
+ 					k = j

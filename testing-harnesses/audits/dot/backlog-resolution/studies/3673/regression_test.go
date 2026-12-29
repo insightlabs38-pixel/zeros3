@@ -1,0 +1,279 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"testing"
+	"time"
+)
+
+// Construct the same existing ZVN2 relative node grammar using one data
+// chunk and repeated full subtrees, memoized by level and coverage.
+func stageRepeatDAG3649(w *VolumeWriter, pattern []byte) (VolumeCommitStats, int, error) {
+	geo := w.view.geo
+	blocks := geo.blocks(w.size)
+	st := VolumeCommitStats{}
+	k := w.s.newVolSink(64<<10, &st)
+	defer k.abort()
+	chunkBytes := max(int64(64<<10), geo.block())
+	data := make([]byte, int(chunkBytes))
+	for i := range data {
+		data[i] = pattern[i%len(pattern)]
+	}
+	sum := sha256.Sum256(data)
+	if e := k.put(sum, data, false); e != nil {
+		return st, 0, e
+	}
+	per := uint64(chunkBytes / geo.block())
+	type key struct {
+		level  int
+		blocks uint64
+	}
+	memo := map[key]volChild{}
+	var build func(int, uint64) (volChild, error)
+	build = func(level int, n uint64) (volChild, error) {
+		if n == 0 || n > geo.span(level) {
+			return volChild{}, fmt.Errorf("repeat coverage")
+		}
+		m := key{level, n}
+		if x, ok := memo[m]; ok {
+			return x, nil
+		}
+		node := &volNode{geo: geo, level: level, leaf: level == 0}
+		if level == 0 {
+			for at := uint64(0); at < n; {
+				c := min(n-at, per)
+				node.rows = append(node.rows, volRow{start: at, n: c, sum: sum, clen: uint32(chunkBytes), kind: volData, log: geo.blockLog})
+				at += c
+			}
+		} else {
+			span := geo.span(level - 1)
+			for at := uint64(0); at < n; {
+				c := min(span, n-at)
+				child, e := build(level-1, c)
+				if e != nil {
+					return volChild{}, e
+				}
+				node.kids = append(node.kids, volKid{slot: int(at / span), volChild: child})
+				at += c
+			}
+		}
+		body := node.encode()
+		id := sha256.Sum256(body)
+		if _, e := parseVolNode(body, geo, level); e != nil {
+			return volChild{}, e
+		}
+		if e := k.put(id, body, true); e != nil {
+			return volChild{}, e
+		}
+		x := volChild{ref: volRef{sum: id, n: uint32(len(body)), level: uint8(level)}, data: n}
+		memo[m] = x
+		return x, nil
+	}
+	level := 0
+	for geo.span(level) < blocks {
+		level++
+	}
+	root, e := build(level, blocks)
+	if e != nil {
+		return st, 0, e
+	}
+	if e = k.flush(); e != nil {
+		return st, 0, e
+	}
+	w.s.vols.mu.Lock()
+	w.view.tree = root
+	w.capRefs = []volRef{root.ref}
+	w.folded = true
+	w.s.vols.mu.Unlock()
+	return st, len(memo), nil
+}
+func TestBacklogAdjacentRepeatRead3673(t *testing.T) {
+	b, e := os.ReadFile("/tmp/zs-resume/studies/3649/out/producers.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var rows []struct {
+		Name, Path, Pattern string
+		WireSHA             string `json:"wire_sha"`
+		RawSHA              string `json:"raw_sha"`
+		ExternalFull        bool   `json:"external_full"`
+		Logical             int64
+	}
+	if e = json.Unmarshal(b, &rows); e != nil {
+		t.Fatal(e)
+	}
+	for _, p := range rows {
+		if !p.ExternalFull {
+			continue
+		}
+		t.Run(p.Name, func(t *testing.T) {
+			must := func(e error) {
+				t.Helper()
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+			raw, e := os.ReadFile(p.Path)
+			must(e)
+			if fmt.Sprintf("%x", sha256.Sum256(raw)) != p.WireSHA {
+				t.Fatal("actual source")
+			}
+			pattern, e := hex.DecodeString(p.Pattern)
+			must(e)
+			s, e := OpenStore(t.TempDir())
+			must(e)
+			defer s.Close()
+			w, e := s.volumeCreateWriter(p.Logical, VolumeGeometry{})
+			must(e)
+			func() { defer s.beginOp()(); _, _, e = stageRepeatDAG3649(w, pattern); must(e) }()
+			r, e := w.Commit()
+			must(e)
+			must(w.Close())
+			rr, e := s.VolumeOpenReader(r.Volume, r.Gen)
+			must(e)
+			defer rr.Close()
+			h := sha256.New()
+			_, e = io.Copy(h, io.NewSectionReader(rr, 0, p.Logical))
+			must(e)
+			if fmt.Sprintf("%x", h.Sum(nil)) != p.RawSHA {
+				t.Fatal("complete public source SHA")
+			}
+			for _, off := range []int64{1, 4093, 65533, 1048575, p.Logical - 4097} {
+				q := make([]byte, min(int64(4097), p.Logical-off))
+				n, e := rr.ReadAt(q, off)
+				must(e)
+				if n != len(q) {
+					t.Fatal("short")
+				}
+				for i, v := range q {
+					if v != pattern[(int64(i)+off)%int64(len(pattern))] {
+						t.Fatal("unaligned range")
+					}
+				}
+			}
+			measure := func(rd *VolumeReader, offsets []int64, name string) {
+				buf := make([]byte, 4<<20)
+				oracle := make([]byte, len(buf))
+				var count, repeats int
+				for _, off := range offsets {
+					b0 := uint64(off >> rd.root.geo.blockLog)
+					r, e := rd.view.rows(b0, rd.root.geo.blocks(off+int64(len(buf))))
+					must(e)
+					for j := range r {
+						if r[j].kind == volData {
+							count++
+							if j > 0 && r[j].whole() && r[j-1].whole() && r[j].sum == r[j-1].sum && r[j].clen == r[j-1].clen {
+								repeats++
+							}
+						}
+					}
+					func() {
+						defer rd.s.beginRead()()
+						must(rd.view.readBlocksStock3673(oracle, b0, r))
+						must(rd.view.readBlocks(buf, b0, r))
+					}()
+					if !bytes.Equal(buf, oracle) {
+						t.Fatal("exact stock candidate")
+					}
+				}
+				run := func(stock bool) (uint64, time.Duration) {
+					runtime.GC()
+					var a, z runtime.MemStats
+					runtime.ReadMemStats(&a)
+					start := time.Now()
+					for _, off := range offsets {
+						b0 := uint64(off >> rd.root.geo.blockLog)
+						r, e := rd.view.rows(b0, rd.root.geo.blocks(off+int64(len(buf))))
+						must(e)
+						func() {
+							defer rd.s.beginRead()()
+							if stock {
+								must(rd.view.readBlocksStock3673(buf, b0, r))
+							} else {
+								must(rd.view.readBlocks(buf, b0, r))
+							}
+						}()
+					}
+					d := time.Since(start)
+					runtime.ReadMemStats(&z)
+					return z.TotalAlloc - a.TotalAlloc, d
+				}
+				a, at := run(true)
+				c, ct := run(false)
+				d, dt := run(false)
+				v, vt := run(true)
+				t.Logf("%s rows=%d adjacent whole repeats=%d allocations old=%d/%d new=%d/%d wall old=%v/%v new=%v/%v", name, count, repeats, a, v, c, d, at, vt, ct, dt)
+				if name == "repeat" && repeats == 0 {
+					t.Fatal("actual positive repeat coverage")
+				}
+			}
+			offsets := []int64{0, 4 << 20, 8 << 20, 12 << 20, 20 << 20, 32 << 20, 40 << 20, 56 << 20}
+			measure(rr, offsets, "repeat")
+			// Actual source separate ordinary and mixed controls (complete source bytes).
+			data, e := os.ReadFile("/tmp/zs-base235/zeros3.go")
+			must(e)
+			ow, e := s.volumeCreateWriter(int64(len(data)), VolumeGeometry{})
+			must(e)
+			_, e = ow.WriteAt(data, 0)
+			must(e)
+			root, e := ow.Commit()
+			must(e)
+			must(ow.Close())
+			ord, e := s.VolumeOpenReader(root.Volume, root.Gen)
+			must(e)
+			defer ord.Close()
+			measure(ord, []int64{0, 4 << 20}, "ordinary source")
+			elf, e := os.ReadFile("/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go")
+			must(e)
+			ew, e := s.volumeCreateWriter(int64(len(elf)), VolumeGeometry{})
+			must(e)
+			_, e = ew.WriteAt(elf, 0)
+			must(e)
+			eroot, e := ew.Commit()
+			must(e)
+			must(ew.Close())
+			erd, e := s.VolumeOpenReader(eroot.Volume, eroot.Gen)
+			must(e)
+			defer erd.Close()
+			measure(erd, []int64{0, 4 << 20}, "ordinary linked Go ELF")
+			// Independent first-missing identity control on copied actual rows;
+			// do not alter any published root or physical store record.
+			missing, e := rr.view.rows(0, rr.root.geo.blocks(4<<20))
+			must(e)
+			missing[0].sum = sha256.Sum256([]byte("deliberately absent local test component"))
+			x, y := make([]byte, 4<<20), make([]byte, 4<<20)
+			func() {
+				defer rr.s.beginRead()()
+				a := rr.view.readBlocksStock3673(x, 0, missing)
+				b := rr.view.readBlocks(y, 0, missing)
+				if a == nil || fmt.Sprint(a) != fmt.Sprint(b) || !bytes.Equal(x, y) {
+					t.Fatal("missing first identity error/partial output", a, b)
+				}
+			}()
+
+			w2, e := s.VolumeOpenWriter(r.Volume, r.Gen)
+			must(e)
+			_, e = w2.WriteAt(data[:4<<20], 8<<20)
+			must(e)
+			next, e := w2.Commit()
+			must(e)
+			must(w2.Close())
+			mix, e := s.VolumeOpenReader(next.Volume, next.Gen)
+			must(e)
+			defer mix.Close()
+			measure(mix, []int64{0, 4 << 20, 8 << 20, 12 << 20}, "mixed actual source")
+			v, e := s.Verify(true)
+			must(e)
+			if !v.OK() {
+				t.Fatal("deep", v)
+			}
+		})
+	}
+}
