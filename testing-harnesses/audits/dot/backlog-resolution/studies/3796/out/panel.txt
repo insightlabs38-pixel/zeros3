@@ -1,0 +1,25 @@
+=== RUN   TestBacklogNativeSparsePeriodFallback3796
+=== RUN   TestBacklogNativeSparsePeriodFallback3796/small-real-source
+    large_holdout_test.go:19: small-real-source crc=false stock/new source reads=3145728/3145728 exact wire=1048616
+    large_holdout_test.go:19: small-real-source crc=true stock/new source reads=3145728/3145728 exact wire=1048632
+=== RUN   TestBacklogNativeSparsePeriodFallback3796/large-repeated-nonuniform
+    large_holdout_test.go:19: large-repeated-nonuniform crc=false stock/new source reads=201338880/201478144 exact wire=67113000
+    large_holdout_test.go:19: large-repeated-nonuniform crc=true stock/new source reads=201338880/201478144 exact wire=67113016
+--- PASS: TestBacklogNativeSparsePeriodFallback3796 (6.46s)
+    --- PASS: TestBacklogNativeSparsePeriodFallback3796/small-real-source (0.14s)
+    --- PASS: TestBacklogNativeSparsePeriodFallback3796/large-repeated-nonuniform (6.31s)
+=== RUN   TestBacklogNativePeriodicSparseExport3746
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed128MiB-4096
+    regression_test.go:869: actual medium exact stock wire=12436 stock logical data reads=100687872 reference physical-record+raw reads=167936
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed128MiB-65536
+    regression_test.go:869: actual medium exact stock wire=12436 stock logical data reads=100872192 reference physical-record+raw reads=573440
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed4TiB-4096
+    regression_test.go:874: actual giant uncommitted complete sparse wire=12436 CRC=eccd6310 selected exact physical-record+raw reads=167936 periods=7
+=== RUN   TestBacklogNativePeriodicSparseExport3746/mixed4TiB-65536
+    regression_test.go:874: actual giant uncommitted complete sparse wire=12436 CRC=eccd6310 selected exact physical-record+raw reads=598016 periods=9
+--- PASS: TestBacklogNativePeriodicSparseExport3746 (3.75s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed128MiB-4096 (0.35s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed128MiB-65536 (3.25s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed4TiB-4096 (0.08s)
+    --- PASS: TestBacklogNativePeriodicSparseExport3746/mixed4TiB-65536 (0.06s)
+PASS
