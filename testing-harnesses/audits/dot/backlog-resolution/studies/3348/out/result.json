@@ -1,0 +1,990 @@
+[
+  {
+    "corpus": "kos",
+    "source_sha": "6439c39f2fccb4876563e4b4c9628974d8ccbeada43d661292a5024911389e30",
+    "source_documents": 3398,
+    "dimensions": 6906,
+    "models": [
+      {
+        "block": 128,
+        "span": 8,
+        "nq": 1,
+        "stored": 2476703,
+        "logical": 1462474,
+        "random_rows": [
+          1341665,
+          1346075,
+          1342065,
+          1334366
+        ],
+        "frames": 23215,
+        "frames_read": 2607,
+        "metadata": 1300688,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 8,
+        "nq": 8,
+        "stored": 2476703,
+        "logical": 2088812,
+        "random_rows": [
+          1341665,
+          1346075,
+          1342065,
+          1334366
+        ],
+        "frames": 23215,
+        "frames_read": 14488,
+        "metadata": 1300688,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 8,
+        "nq": 32,
+        "stored": 2476703,
+        "logical": 2446130,
+        "random_rows": [
+          1341665,
+          1346075,
+          1342065,
+          1334366
+        ],
+        "frames": 23215,
+        "frames_read": 22341,
+        "metadata": 1300688,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 32,
+        "nq": 1,
+        "stored": 1025629,
+        "logical": 616618,
+        "random_rows": [
+          351385,
+          354187,
+          351747,
+          346299
+        ],
+        "frames": 5832,
+        "frames_read": 2241,
+        "metadata": 327240,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 32,
+        "nq": 8,
+        "stored": 1025629,
+        "logical": 1017146,
+        "random_rows": [
+          351385,
+          354187,
+          351747,
+          346299
+        ],
+        "frames": 5832,
+        "frames_read": 5751,
+        "metadata": 327240,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 32,
+        "nq": 32,
+        "stored": 1025629,
+        "logical": 1025629,
+        "random_rows": [
+          351385,
+          354187,
+          351747,
+          346299
+        ],
+        "frames": 5832,
+        "frames_read": 5832,
+        "metadata": 327240,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 128,
+        "nq": 1,
+        "stored": 626708,
+        "logical": 527043,
+        "random_rows": [
+          100799,
+          103519,
+          101082,
+          95786
+        ],
+        "frames": 1458,
+        "frames_read": 1188,
+        "metadata": 82296,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 128,
+        "nq": 8,
+        "stored": 626708,
+        "logical": 626708,
+        "random_rows": [
+          100799,
+          103519,
+          101082,
+          95786
+        ],
+        "frames": 1458,
+        "frames_read": 1458,
+        "metadata": 82296,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 128,
+        "nq": 32,
+        "stored": 626708,
+        "logical": 626708,
+        "random_rows": [
+          100799,
+          103519,
+          101082,
+          95786
+        ],
+        "frames": 1458,
+        "frames_read": 1458,
+        "metadata": 82296,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 8,
+        "nq": 1,
+        "stored": 1028574,
+        "logical": 441162,
+        "random_rows": [
+          436613,
+          443768,
+          440668,
+          412518
+        ],
+        "frames": 6048,
+        "frames_read": 679,
+        "metadata": 338856,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 8,
+        "nq": 8,
+        "stored": 1028574,
+        "logical": 806842,
+        "random_rows": [
+          436613,
+          443768,
+          440668,
+          412518
+        ],
+        "frames": 6048,
+        "frames_read": 3766,
+        "metadata": 338856,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 8,
+        "nq": 32,
+        "stored": 1028574,
+        "logical": 1010983,
+        "random_rows": [
+          436613,
+          443768,
+          440668,
+          412518
+        ],
+        "frames": 6048,
+        "frames_read": 5817,
+        "metadata": 338856,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 32,
+        "nq": 1,
+        "stored": 627947,
+        "logical": 313652,
+        "random_rows": [
+          161694,
+          168678,
+          165683,
+          138203
+        ],
+        "frames": 1512,
+        "frames_read": 581,
+        "metadata": 84840,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 32,
+        "nq": 8,
+        "stored": 627947,
+        "logical": 621507,
+        "random_rows": [
+          161694,
+          168678,
+          165683,
+          138203
+        ],
+        "frames": 1512,
+        "frames_read": 1491,
+        "metadata": 84840,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 32,
+        "nq": 32,
+        "stored": 627947,
+        "logical": 627947,
+        "random_rows": [
+          161694,
+          168678,
+          165683,
+          138203
+        ],
+        "frames": 1512,
+        "frames_read": 1512,
+        "metadata": 84840,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 128,
+        "nq": 1,
+        "stored": 497502,
+        "logical": 410759,
+        "random_rows": [
+          88534,
+          95384,
+          92411,
+          66341
+        ],
+        "frames": 378,
+        "frames_read": 308,
+        "metadata": 21336,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 128,
+        "nq": 8,
+        "stored": 497502,
+        "logical": 497502,
+        "random_rows": [
+          88534,
+          95384,
+          92411,
+          66341
+        ],
+        "frames": 378,
+        "frames_read": 378,
+        "metadata": 21336,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 128,
+        "nq": 32,
+        "stored": 497502,
+        "logical": 497502,
+        "random_rows": [
+          88534,
+          95384,
+          92411,
+          66341
+        ],
+        "frames": 378,
+        "frames_read": 378,
+        "metadata": 21336,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 8,
+        "nq": 1,
+        "stored": 787858,
+        "logical": 284515,
+        "random_rows": [
+          361872,
+          368701,
+          368701,
+          267294
+        ],
+        "frames": 3456,
+        "frames_read": 388,
+        "metadata": 193632,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 8,
+        "nq": 8,
+        "stored": 787858,
+        "logical": 601604,
+        "random_rows": [
+          361872,
+          368701,
+          368701,
+          267294
+        ],
+        "frames": 3456,
+        "frames_read": 2152,
+        "metadata": 193632,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 8,
+        "nq": 32,
+        "stored": 787858,
+        "logical": 773886,
+        "random_rows": [
+          361872,
+          368701,
+          368701,
+          267294
+        ],
+        "frames": 3456,
+        "frames_read": 3324,
+        "metadata": 193632,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 32,
+        "nq": 1,
+        "stored": 542441,
+        "logical": 257430,
+        "random_rows": [
+          190211,
+          196648,
+          196648,
+          101843
+        ],
+        "frames": 864,
+        "frames_read": 332,
+        "metadata": 48480,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 32,
+        "nq": 8,
+        "stored": 542441,
+        "logical": 536670,
+        "random_rows": [
+          190211,
+          196648,
+          196648,
+          101843
+        ],
+        "frames": 864,
+        "frames_read": 852,
+        "metadata": 48480,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 32,
+        "nq": 32,
+        "stored": 542441,
+        "logical": 542441,
+        "random_rows": [
+          190211,
+          196648,
+          196648,
+          101843
+        ],
+        "frames": 864,
+        "frames_read": 864,
+        "metadata": 48480,
+        "ops": 840073,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 128,
+        "nq": 1,
+        "stored": 465930,
+        "logical": 383302,
+        "random_rows": [
+          143428,
+          149811,
+          149811,
+          57197
+        ],
+        "frames": 216,
+        "frames_read": 176,
+        "metadata": 12192,
+        "ops": 25011,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 128,
+        "nq": 8,
+        "stored": 465930,
+        "logical": 465930,
+        "random_rows": [
+          143428,
+          149811,
+          149811,
+          57197
+        ],
+        "frames": 216,
+        "frames_read": 216,
+        "metadata": 12192,
+        "ops": 204575,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 128,
+        "nq": 32,
+        "stored": 465930,
+        "logical": 465930,
+        "random_rows": [
+          143428,
+          149811,
+          149811,
+          57197
+        ],
+        "frames": 216,
+        "frames_read": 216,
+        "metadata": 12192,
+        "ops": 840073,
+        "exact": true
+      }
+    ]
+  },
+  {
+    "corpus": "nips",
+    "source_sha": "d45f9f7ceeadf118117e14346f018273007b765593a4dbe02915d37a1faa58b7",
+    "source_documents": 1468,
+    "dimensions": 12419,
+    "models": [
+      {
+        "block": 128,
+        "span": 8,
+        "nq": 1,
+        "stored": 2534937,
+        "logical": 1591951,
+        "random_rows": [
+          1168670,
+          1167179,
+          1169037,
+          1128662
+        ],
+        "frames": 18595,
+        "frames_read": 4726,
+        "metadata": 1041608,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 8,
+        "nq": 8,
+        "stored": 2534937,
+        "logical": 2266901,
+        "random_rows": [
+          1168670,
+          1167179,
+          1169037,
+          1128662
+        ],
+        "frames": 18595,
+        "frames_read": 13417,
+        "metadata": 1041608,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 8,
+        "nq": 32,
+        "stored": 2534937,
+        "logical": 2508436,
+        "random_rows": [
+          1168670,
+          1167179,
+          1169037,
+          1128662
+        ],
+        "frames": 18595,
+        "frames_read": 17933,
+        "metadata": 1041608,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 32,
+        "nq": 1,
+        "stored": 1339898,
+        "logical": 1048417,
+        "random_rows": [
+          354311,
+          353093,
+          354108,
+          316069
+        ],
+        "frames": 4668,
+        "frames_read": 3000,
+        "metadata": 261696,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 32,
+        "nq": 8,
+        "stored": 1339898,
+        "logical": 1333712,
+        "random_rows": [
+          354311,
+          353093,
+          354108,
+          316069
+        ],
+        "frames": 4668,
+        "frames_read": 4608,
+        "metadata": 261696,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 32,
+        "nq": 32,
+        "stored": 1339898,
+        "logical": 1339648,
+        "random_rows": [
+          354311,
+          353093,
+          354108,
+          316069
+        ],
+        "frames": 4668,
+        "frames_read": 4656,
+        "metadata": 261696,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 128,
+        "nq": 1,
+        "stored": 968039,
+        "logical": 960167,
+        "random_rows": [
+          143772,
+          142640,
+          143532,
+          109632
+        ],
+        "frames": 1176,
+        "frames_read": 1152,
+        "metadata": 66144,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 128,
+        "nq": 8,
+        "stored": 968039,
+        "logical": 967789,
+        "random_rows": [
+          143772,
+          142640,
+          143532,
+          109632
+        ],
+        "frames": 1176,
+        "frames_read": 1164,
+        "metadata": 66144,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 128,
+        "span": 128,
+        "nq": 32,
+        "stored": 968039,
+        "logical": 967789,
+        "random_rows": [
+          143772,
+          142640,
+          143532,
+          109632
+        ],
+        "frames": 1176,
+        "frames_read": 1164,
+        "metadata": 66144,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 8,
+        "nq": 1,
+        "stored": 1287065,
+        "logical": 669103,
+        "random_rows": [
+          610206,
+          610206,
+          614636,
+          580975
+        ],
+        "frames": 4659,
+        "frames_read": 1182,
+        "metadata": 260976,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 8,
+        "nq": 8,
+        "stored": 1287065,
+        "logical": 1125978,
+        "random_rows": [
+          610206,
+          610206,
+          614636,
+          580975
+        ],
+        "frames": 4659,
+        "frames_read": 3357,
+        "metadata": 260976,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 8,
+        "nq": 32,
+        "stored": 1287065,
+        "logical": 1271780,
+        "random_rows": [
+          610206,
+          610206,
+          614636,
+          580975
+        ],
+        "frames": 4659,
+        "frames_read": 4491,
+        "metadata": 260976,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 32,
+        "nq": 1,
+        "stored": 946282,
+        "logical": 712483,
+        "random_rows": [
+          365515,
+          365515,
+          369873,
+          338542
+        ],
+        "frames": 1167,
+        "frames_read": 750,
+        "metadata": 65424,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 32,
+        "nq": 8,
+        "stored": 946282,
+        "logical": 941553,
+        "random_rows": [
+          365515,
+          365515,
+          369873,
+          338542
+        ],
+        "frames": 1167,
+        "frames_read": 1152,
+        "metadata": 65424,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 32,
+        "nq": 32,
+        "stored": 946282,
+        "logical": 946176,
+        "random_rows": [
+          365515,
+          365515,
+          369873,
+          338542
+        ],
+        "frames": 1167,
+        "frames_read": 1164,
+        "metadata": 65424,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 128,
+        "nq": 1,
+        "stored": 846306,
+        "logical": 839238,
+        "random_rows": [
+          299589,
+          299589,
+          304106,
+          272483
+        ],
+        "frames": 294,
+        "frames_read": 288,
+        "metadata": 16536,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 128,
+        "nq": 8,
+        "stored": 846306,
+        "logical": 846200,
+        "random_rows": [
+          299589,
+          299589,
+          304106,
+          272483
+        ],
+        "frames": 294,
+        "frames_read": 291,
+        "metadata": 16536,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 512,
+        "span": 128,
+        "nq": 32,
+        "stored": 846306,
+        "logical": 846200,
+        "random_rows": [
+          299589,
+          299589,
+          304106,
+          272483
+        ],
+        "frames": 294,
+        "frames_read": 291,
+        "metadata": 16536,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 8,
+        "nq": 1,
+        "stored": 1126279,
+        "logical": 558212,
+        "random_rows": [
+          803080,
+          803080,
+          803080,
+          493983
+        ],
+        "frames": 3106,
+        "frames_read": 788,
+        "metadata": 173984,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 8,
+        "nq": 8,
+        "stored": 1126279,
+        "logical": 980615,
+        "random_rows": [
+          803080,
+          803080,
+          803080,
+          493983
+        ],
+        "frames": 3106,
+        "frames_read": 2238,
+        "metadata": 173984,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 8,
+        "nq": 32,
+        "stored": 1126279,
+        "logical": 1112821,
+        "random_rows": [
+          803080,
+          803080,
+          803080,
+          493983
+        ],
+        "frames": 3106,
+        "frames_read": 2994,
+        "metadata": 173984,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 32,
+        "nq": 1,
+        "stored": 892274,
+        "logical": 669311,
+        "random_rows": [
+          615956,
+          615956,
+          615956,
+          316734
+        ],
+        "frames": 778,
+        "frames_read": 500,
+        "metadata": 43616,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 32,
+        "nq": 8,
+        "stored": 892274,
+        "logical": 887820,
+        "random_rows": [
+          615956,
+          615956,
+          615956,
+          316734
+        ],
+        "frames": 778,
+        "frames_read": 768,
+        "metadata": 43616,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 32,
+        "nq": 32,
+        "stored": 892274,
+        "logical": 892186,
+        "random_rows": [
+          615956,
+          615956,
+          615956,
+          316734
+        ],
+        "frames": 778,
+        "frames_read": 776,
+        "metadata": 43616,
+        "ops": 5031986,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 128,
+        "nq": 1,
+        "stored": 824024,
+        "logical": 817108,
+        "random_rows": [
+          564877,
+          564877,
+          564877,
+          266971
+        ],
+        "frames": 196,
+        "frames_read": 192,
+        "metadata": 11024,
+        "ops": 190345,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 128,
+        "nq": 8,
+        "stored": 824024,
+        "logical": 823936,
+        "random_rows": [
+          564877,
+          564877,
+          564877,
+          266971
+        ],
+        "frames": 196,
+        "frames_read": 194,
+        "metadata": 11024,
+        "ops": 1296171,
+        "exact": true
+      },
+      {
+        "block": 1024,
+        "span": 128,
+        "nq": 32,
+        "stored": 824024,
+        "logical": 823936,
+        "random_rows": [
+          564877,
+          564877,
+          564877,
+          266971
+        ],
+        "frames": 196,
+        "frames_read": 194,
+        "metadata": 11024,
+        "ops": 5031986,
+        "exact": true
+      }
+    ]
+  }
+]
