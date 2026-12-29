@@ -1,0 +1,169 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "45ecad5b4da75c343a3f6380c3efc13fadba1e1c4f4a415e118ce3531614a08f"
++const rgProducerSource = "07df34de04b75e82ae39e9cb7233f066aaa6352520e188083454ce24b62a28e4"
+ 
+ // END rgProducerSource
+ 
+@@ -342176,12 +342176,13 @@
+ const mumblingPositionLimit = 2097152
+ 
+ type mumblingBitmapView struct {
+-	r        io.ReaderAt
+-	size     int64
+-	descs    []byte
+-	offsets  []int64
+-	card     int
+-	verified bool
++	r          io.ReaderAt
++	size       int64
++	descs      []byte
++	offsets    []int64
++	card       int
++	verified   bool
++	rankPrefix []uint32
+ }
+ 
+ func mumblingRead(r io.ReaderAt, size, at int64, p []byte) error {
+@@ -342339,7 +342340,11 @@
+ func (x *mumblingBitmapView) validate(ctx context.Context) error {
+ 	var b [32]byte
+ 	total := 0
++	prefix := make([]uint32, (len(x.descs)+mumblingRankStride-1)/mumblingRankStride+1)
+ 	for i := range x.descs {
++		if i%mumblingRankStride == 0 {
++			prefix[i/mumblingRankStride] = uint32(total)
++		}
+ 		if e := ctx.Err(); e != nil {
+ 			return e
+ 		}
+@@ -342358,6 +342363,8 @@
+ 	if total != x.card {
+ 		return fmt.Errorf("mumbling cardinality")
+ 	}
++	prefix[len(prefix)-1] = uint32(total)
++	x.rankPrefix = prefix
+ 	x.verified = true
+ 	return nil
+ }
+@@ -342604,3 +342611,116 @@
+ 	}
+ 	return nil
+ }
++
++// Rank returns the number of present positions strictly below position.
++// The upper bound itself is valid and returns the complete cardinality.
++func (b *MumblingBitmap) Rank(position int) (int, error) {
++	if b == nil || b.view == nil || !b.view.verified || position < 0 || position > mumblingPositionLimit {
++		return 0, fmt.Errorf("mumbling rank position")
++	}
++	x := b.view
++	c := position / 256
++	if c >= len(x.descs) {
++		return x.card, nil
++	}
++	group := c / mumblingRankStride
++	total := int(x.rankPrefix[group])
++	var p [32]byte
++	for i := group * mumblingRankStride; i < c; i++ {
++		n, e := x.rankContainer(i, &p)
++		if e != nil {
++			return 0, e
++		}
++		total += n
++	}
++	n, d, e := x.container(c, &p)
++	if e != nil {
++		return 0, e
++	}
++	j := position % 256
++	if d {
++		for k := 0; k < j; k++ {
++			if p[k/8]&(128>>(k%8)) != 0 {
++				total++
++			}
++		}
++	} else {
++		total += sort.Search(n, func(i int) bool { return int(p[i]) >= j })
++	}
++	return total, nil
++}
++
++// Select returns the position of the zero-based ordinal in the set.
++func (b *MumblingBitmap) Select(ordinal int) (int, error) {
++	if b == nil || b.view == nil || !b.view.verified || ordinal < 0 || ordinal >= b.view.card {
++		return 0, fmt.Errorf("mumbling select ordinal")
++	}
++	x := b.view
++	g := sort.Search(len(x.rankPrefix)-1, func(i int) bool { return int(x.rankPrefix[i+1]) > ordinal })
++	left := ordinal - int(x.rankPrefix[g])
++	var p [32]byte
++	for i := g * mumblingRankStride; i < min((g+1)*mumblingRankStride, len(x.descs)); i++ {
++		n, e := x.rankContainer(i, &p)
++		if e != nil {
++			return 0, e
++		}
++		if left >= n {
++			left -= n
++			continue
++		}
++		if x.descs[i]&32 == 0 {
++			m, _, e := x.container(i, &p)
++			if e != nil {
++				return 0, e
++			}
++			if left >= m {
++				return 0, fmt.Errorf("mumbling select extent")
++			}
++			return i*256 + int(p[left]), nil
++		}
++		// Dense payload in p was verified by rankContainer.
++		for j := 0; j < 256; j++ {
++			if p[j/8]&(128>>(j%8)) != 0 {
++				if left == 0 {
++					return i*256 + j, nil
++				}
++				left--
++			}
++		}
++		return 0, fmt.Errorf("mumbling select extent")
++	}
++	return 0, fmt.Errorf("mumbling select extent")
++}
++
++// RangeCardinality counts positions in [lo, hi), without materializing them.
++func (b *MumblingBitmap) RangeCardinality(lo, hi int) (int, error) {
++	if lo > hi {
++		return 0, fmt.Errorf("mumbling rank interval")
++	}
++	a, e := b.Rank(lo)
++	if e != nil {
++		return 0, e
++	}
++	z, e := b.Rank(hi)
++	if e != nil {
++		return 0, e
++	}
++	return z - a, nil
++}
++
++const mumblingRankStride = 32
++
++func (x *mumblingBitmapView) rankContainer(i int, p *[32]byte) (int, error) {
++	if x.descs[i]&32 == 0 {
++		return int(x.descs[i]), nil
++	} // immutable fully validated sparse cardinality
++	_, _, e := x.container(i, p)
++	if e != nil {
++		return 0, e
++	}
++	n := 0
++	for _, v := range p {
++		n += bits.OnesCount8(v)
++	}
++	return n, nil
++}
