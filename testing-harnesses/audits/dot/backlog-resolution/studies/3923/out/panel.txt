@@ -1,0 +1,17 @@
+=== RUN   TestBacklogScopedNativeProofCache3923
+=== RUN   TestBacklogScopedNativeProofCache3923/parquet
+    regression_test.go:324: actual cache corpus=parquet cap=0 logical=1141296 original=16969393 baselineWrapped=13974157 delta=16969959 deltaWrapped=14053236 references=0 peak=0
+    regression_test.go:324: actual cache corpus=parquet cap=262144 logical=1141296 original=16969393 baselineWrapped=13974157 delta=16969959 deltaWrapped=14053236 references=0 peak=256453
+    regression_test.go:324: actual cache corpus=parquet cap=1048576 logical=1141296 original=16969393 baselineWrapped=13974157 delta=1552995 deltaWrapped=1256587 references=221 peak=1039711
+    regression_test.go:324: actual cache corpus=parquet cap=4194304 logical=1141296 original=16969393 baselineWrapped=13974157 delta=1552995 deltaWrapped=1256587 references=221 peak=1514269
+    regression_test.go:324: actual cache corpus=parquet cap=16777216 logical=1141296 original=16969393 baselineWrapped=13974157 delta=1552995 deltaWrapped=1256587 references=221 peak=1514269
+=== RUN   TestBacklogScopedNativeProofCache3923/sqlite
+    regression_test.go:324: actual cache corpus=sqlite cap=0 logical=3395149 original=7852895 baselineWrapped=3921031 delta=7853137 deltaWrapped=3922369 references=0 peak=0
+    regression_test.go:324: actual cache corpus=sqlite cap=262144 logical=3395149 original=7852895 baselineWrapped=3921031 delta=7751617 deltaWrapped=3871605 references=4 peak=253994
+    regression_test.go:324: actual cache corpus=sqlite cap=1048576 logical=3395149 original=7852895 baselineWrapped=3921031 delta=5749531 deltaWrapped=2810591 references=42 peak=1044717
+    regression_test.go:324: actual cache corpus=sqlite cap=4194304 logical=3395149 original=7852895 baselineWrapped=3921031 delta=3484342 deltaWrapped=1689963 references=66 peak=3474006
+    regression_test.go:324: actual cache corpus=sqlite cap=16777216 logical=3395149 original=7852895 baselineWrapped=3921031 delta=3484342 deltaWrapped=1689963 references=66 peak=3474006
+--- PASS: TestBacklogScopedNativeProofCache3923 (5.59s)
+    --- PASS: TestBacklogScopedNativeProofCache3923/parquet (2.66s)
+    --- PASS: TestBacklogScopedNativeProofCache3923/sqlite (2.93s)
+PASS
