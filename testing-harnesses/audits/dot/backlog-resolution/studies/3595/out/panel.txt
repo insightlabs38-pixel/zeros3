@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeLZMA2Reuse3591
+    regression_test.go:111: actual nix-source blocks=1 logical=4472360 stock=[{Wall:46.167003ms Alloc:4881760 Peak:0} {Wall:27.812668ms Alloc:4876440 Peak:0}] rolling=[{Wall:40.662128ms Alloc:11880928 Peak:6166538} {Wall:28.839544ms Alloc:11880672 Peak:6166538}] reused=[{Wall:39.834169ms Alloc:11886008 Peak:6166538} {Wall:61.531216ms Alloc:11880688 Peak:6166538}]
+    regression_test.go:111: actual nix-dependent blocks=1 logical=224 stock=[{Wall:63.776µs Alloc:2184 Peak:0} {Wall:25.608µs Alloc:2488 Peak:0}] rolling=[{Wall:137.798µs Alloc:2592 Peak:224} {Wall:125.75µs Alloc:2288 Peak:224}] reused=[{Wall:26.199µs Alloc:2592 Peak:224} {Wall:69.505µs Alloc:2288 Peak:224}]
+    regression_test.go:111: actual holdout-1block blocks=1 logical=72630184 stock=[{Wall:413.14914ms Alloc:73041960 Peak:0} {Wall:373.738362ms Alloc:73042072 Peak:0}] rolling=[{Wall:264.118434ms Alloc:27407840 Peak:12582915} {Wall:320.601888ms Alloc:27407952 Peak:12582915}] reused=[{Wall:253.46433ms Alloc:27407856 Peak:12582915} {Wall:266.175865ms Alloc:27407968 Peak:12582915}]
+    regression_test.go:111: actual holdout-4MiB blocks=18 logical=72630184 stock=[{Wall:301.071157ms Alloc:73071824 Peak:0} {Wall:276.599928ms Alloc:73081096 Peak:0}] rolling=[{Wall:340.786496ms Alloc:248071368 Peak:8388268} {Wall:370.135787ms Alloc:248066288 Peak:8388268}] reused=[{Wall:269.388451ms Alloc:14761648 Peak:8388264} {Wall:242.116477ms Alloc:14761536 Peak:8388264}]
+--- PASS: TestBacklogNativeLZMA2Reuse3591 (4.49s)
+PASS
+ok  	command-line-arguments	4.492s

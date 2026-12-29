@@ -1,0 +1,138 @@
+func (scratch *backlogLZMA2Workspace3591) decodeAdaptive3596(r io.Reader, w io.Writer, want int64, dict int) (res LZMA2StreamReceipt3560, err error) {
+	if want < 0 || dict < 4096 || dict > patchMaxDict {
+		return res, fmt.Errorf("LZMA2 expected size or dictionary")
+	}
+	win, coded := scratch.win[:0], scratch.coded[:0]
+	if cap(win) > dict+3+(4<<20) {
+		win = nil
+	}
+	defer func() { scratch.win, scratch.coded = win[:0], coded[:0] }()
+	var m lzrcModel
+	needDict, needProps, needState := true, true, true
+	reserve := func(n int) {
+		if len(win)+n <= cap(win) {
+			return
+		}
+		drop := max(0, len(win)-dict) &^ 3
+		if drop > 0 {
+			copy(win, win[drop:])
+			win = win[:len(win)-drop]
+		}
+		if len(win)+n <= cap(win) {
+			return
+		}
+		need := len(win) + n
+		capLimit := dict + 3 + (4 << 20)
+		size := max(need, min(capLimit, 2*cap(win)))
+        // A bounded, explicitly declared extent can avoid repeated growth, but
+        // don't reserve a whole dictionary for an isolated small input chunk.
+        goal:=int(min(want,int64(capLimit)))
+        if need>=1<<20 && goal>size && goal<=4*need{size=goal}
+
+		next := make([]byte, len(win), size)
+		copy(next, win)
+		win = next
+	}
+	read := func(p []byte) error { _, e := io.ReadFull(r, p); return e }
+	for {
+		var ctl [1]byte
+		if e := read(ctl[:]); e != nil {
+			return res, e
+		}
+		c := ctl[0]
+		if c == 0 {
+			if res.Decoded != want {
+				return res, fmt.Errorf("LZMA2 decoded extent")
+			}
+			if n, e := io.ReadFull(r, ctl[:]); n != 0 || e != io.EOF {
+				return res, fmt.Errorf("LZMA2 trailing payload")
+			}
+			return res, nil
+		}
+		var h [4]byte
+		var n int
+		if c == 1 || c == 2 {
+			if c == 1 {
+				win = win[:0]
+				needDict = false
+				needProps = true
+			} else if needDict {
+				return res, fmt.Errorf("LZMA2 missing dictionary reset")
+			}
+			if e := read(h[:2]); e != nil {
+				return res, e
+			}
+			n = int(binary.BigEndian.Uint16(h[:2])) + 1
+			if int64(n) > want-res.Decoded {
+				return res, fmt.Errorf("LZMA2 raw extent")
+			}
+			reserve(n)
+			start := len(win)
+			win = win[:start+n]
+			if e := read(win[start:]); e != nil {
+				return res, e
+			}
+			needState = true
+		} else {
+			if c < 128 {
+				return res, fmt.Errorf("LZMA2 compressed control")
+			}
+			if c >= 224 {
+				win = win[:0]
+				needDict = false
+				needProps = true
+				needState = true
+			}
+			if needDict {
+				return res, fmt.Errorf("LZMA2 missing dictionary reset")
+			}
+			if e := read(h[:]); e != nil {
+				return res, e
+			}
+			n = (int(c&31)<<16 | int(binary.BigEndian.Uint16(h[:2]))) + 1
+			k := int(binary.BigEndian.Uint16(h[2:])) + 1
+			if c >= 192 {
+				if e := read(ctl[:]); e != nil {
+					return res, e
+				}
+				if ctl[0] != 0x5d {
+					return res, fmt.Errorf("LZMA2 unsupported properties")
+				}
+				needProps = false
+				needState = true
+			}
+			if c >= 160 {
+				m.reset()
+				needState = false
+			}
+			if needProps || needState || k < 5 || int64(n) > want-res.Decoded {
+				return res, fmt.Errorf("LZMA2 state or extent")
+			}
+			if cap(coded) < k {
+				coded = make([]byte, k)
+			} else {
+				coded = coded[:k]
+			}
+			if e := read(coded); e != nil {
+				return res, e
+			}
+			if coded[0] != 0 {
+				return res, fmt.Errorf("LZMA2 range coder prefix")
+			}
+			reserve(n)
+			start := len(win)
+			win = win[:start+n]
+			if e := backlogLZRCWindow3522(win, start, coded[1:], &m, dict); e != nil {
+				return res, e
+			}
+		}
+		if k, e := w.Write(win[len(win)-n:]); e != nil {
+			return res, e
+		} else if k != n {
+			return res, io.ErrShortWrite
+		}
+		res.Decoded += int64(n)
+		res.Chunks++
+		res.WindowCap = max(res.WindowCap, cap(win))
+	}
+}

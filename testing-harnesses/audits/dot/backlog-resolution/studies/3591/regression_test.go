@@ -66,6 +66,8 @@ func TestBacklogNativeLZMA2Reuse3591(t *testing.T) {
 					z, e = backlogLZMA2Stream3560(io.NewSectionReader(f, q.Offset+q.Header, q.Coded), io.MultiWriter(h, whole), q.RawSize, q.Dictionary)
 				case 2:
 					z, e = scratch.decode(io.NewSectionReader(f, q.Offset+q.Header, q.Coded), io.MultiWriter(h, whole), q.RawSize, q.Dictionary)
+				case 3:
+					z, e = scratch.decodeAdaptive3596(io.NewSectionReader(f, q.Offset+q.Header, q.Coded), io.MultiWriter(h, whole), q.RawSize, q.Dictionary)
 				}
 				if e != nil || fmt.Sprintf("%x", h.Sum(nil)) != q.RawSHA {
 					t.Fatal(x.Name, mode, e)
@@ -83,12 +85,12 @@ func TestBacklogNativeLZMA2Reuse3591(t *testing.T) {
 			runtime.ReadMemStats(&b)
 			return metrics{time.Since(start), b.TotalAlloc - a.TotalAlloc, peak}
 		}
-		var all [3][2]metrics
+		var all [4][2]metrics
 		for round := 0; round < 2; round++ {
-			for i := 0; i < 3; i++ {
+			for i := 0; i < 4; i++ {
 				mode := i
 				if round == 1 {
-					mode = 2 - i
+					mode = 3 - i
 				}
 				all[mode][round] = run(mode)
 			}
@@ -96,18 +98,18 @@ func TestBacklogNativeLZMA2Reuse3591(t *testing.T) {
 		// Reuse after intentional truncated input and a subsequent complete actual payload.
 		q := x.Blocks[0]
 		var scratch backlogLZMA2Workspace3591
-		if _, e = scratch.decode(io.NewSectionReader(f, q.Offset+q.Header, q.Coded-1), io.Discard, q.RawSize, q.Dictionary); e == nil {
+		if _, e = scratch.decodeAdaptive3596(io.NewSectionReader(f, q.Offset+q.Header, q.Coded-1), io.Discard, q.RawSize, q.Dictionary); e == nil {
 			t.Fatal("missing raw stage end")
 		}
 		h := sha256.New()
-		z, e := scratch.decode(io.NewSectionReader(f, q.Offset+q.Header, q.Coded), h, q.RawSize, q.Dictionary)
+		z, e := scratch.decodeAdaptive3596(io.NewSectionReader(f, q.Offset+q.Header, q.Coded), h, q.RawSize, q.Dictionary)
 		if e != nil || z.Decoded != q.RawSize || fmt.Sprintf("%x", h.Sum(nil)) != q.RawSHA {
 			t.Fatal("post-error clean decode", e)
 		}
-		if _, e = scratch.decode(bytes.NewReader([]byte{0}), io.Discard, 0, 4096); e != nil || cap(scratch.win) > 4096+3+(4<<20) {
+		if _, e = scratch.decodeAdaptive3596(bytes.NewReader([]byte{0}), io.Discard, 0, 4096); e != nil || cap(scratch.win) > 4096+3+(4<<20) {
 			t.Fatal("smaller dictionary bound", e)
 		}
 		f.Close()
-		t.Logf("actual %s blocks=%d logical=%d stock=%+v rolling=%+v reused=%+v", x.Name, len(x.Blocks), x.Raw, all[0], all[1], all[2])
+		t.Logf("actual %s blocks=%d logical=%d stock=%+v rolling=%+v reused=%+v adaptive=%+v", x.Name, len(x.Blocks), x.Raw, all[0], all[1], all[2], all[3])
 	}
 }
