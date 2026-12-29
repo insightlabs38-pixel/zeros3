@@ -1,0 +1,58 @@
+// Turn the token stream into short ordered regions with absolute addresses.
+// Only the three repeats and cursors cross a batch boundary. No output
+// dependency may be reordered. Inputs have already passed the length sums.
+func scSchedule(out,lits []byte,nl int,tok []byte,fresh,lls,mls []uint32)bool{
+ type step struct{lit,start,match,source,end int}
+ var steps [32]step
+ r0,r1,r2:=uint32(1),uint32(2),uint32(4)
+ op,lp,oi,li,mi:=0,0,0,0,0
+ for len(tok)>0{
+  n:=min(len(steps),len(tok))
+  bad:=0
+  for i,t:=range tok[:n]{
+   k:=uint32(t>>6)
+   v:=uint32(0)
+   if oi<len(fresh){v=fresh[oi]}
+   oi+=int((k+1)>>2)
+   odd,high:=-(k&1),-(k>>1)
+   x:=r0^(r0^r1)&odd
+   y:=r2^(r2^v)&odd
+   v=x^(x^y)&high
+   r2^=(r2^r1)&high
+   r1^=(r1^r0)&(odd|high)
+   r0=v
+   a,b:=uint(t>>4&3),uint(t&15)
+   la,lb:=(a+1)>>2,(b+1)>>4
+   ll,ml:=int(a+uint(lls[li])&-la),int(b+2+uint(mls[mi])&-lb)
+   li+=int(la)
+   mi+=int(lb)
+   m:=op+ll
+   src:=m-int(v)
+   bad|=src|(int(v)-1)
+   steps[i]=step{lp,op,m,src,m+ml}
+   lp+=ll
+   op=m+ml
+  }
+  if bad<0{return false}
+  for _,s:=range steps[:n]{
+   ll,ml,d:=s.match-s.start,s.end-s.match,s.match-s.source
+   if (d>=16 || ml<=d) && len(out)-s.end>=scPad{
+    *(*[16]byte)(out[s.start:])=*(*[16]byte)(lits[s.lit:])
+    for j:=16;j<ll;j+=16{*(*[16]byte)(out[s.start+j:])=*(*[16]byte)(lits[s.lit+j:])}
+    *(*[16]byte)(out[s.match:])=*(*[16]byte)(out[s.source:])
+    for j:=16;j<ml;j+=16{*(*[16]byte)(out[s.match+j:])=*(*[16]byte)(out[s.source+j:])}
+   }else{
+    copy(out[s.start:s.match],lits[s.lit:s.lit+ll])
+    q:=out[s.match:s.end]
+    for len(q)>0{
+     w:=copy(q,out[s.source:s.source+d])
+     q=q[w:]
+     d+=w
+    }
+   }
+  }
+  tok=tok[n:]
+ }
+ copy(out[op:],lits[lp:nl])
+ return true
+}
