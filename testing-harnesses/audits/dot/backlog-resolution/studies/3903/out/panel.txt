@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeProofTransport3903
+    regression_test.go:121: actual owner.go offset=0 length=4096 rawNative=27505 wrapped=15500 mode=1 encode=432.072µs decode=316.438µs
+    regression_test.go:121: actual owner.go offset=524288 length=4096 rawNative=154891 wrapped=60607 mode=1 encode=2.591093ms decode=2.335667ms
+    regression_test.go:121: actual owner.go offset=0 length=1048576 rawNative=1053348 wrapped=399420 mode=1 encode=10.624676ms decode=8.08527ms
+    regression_test.go:121: actual owner.go offset=1048064 length=1024 rawNative=101582 wrapped=42481 mode=1 encode=2.670052ms decode=968.082µs
+    regression_test.go:121: actual go-elf.bin offset=0 length=4096 rawNative=57323 wrapped=28523 mode=1 encode=1.453575ms decode=597.272µs
+    regression_test.go:121: actual go-elf.bin offset=524288 length=4096 rawNative=182629 wrapped=96260 mode=1 encode=2.599576ms decode=1.570672ms
+    regression_test.go:121: actual go-elf.bin offset=0 length=1048576 rawNative=1053242 wrapped=565231 mode=1 encode=13.557054ms decode=13.416363ms
+    regression_test.go:121: actual go-elf.bin offset=1048064 length=1024 rawNative=18626 wrapped=12095 mode=1 encode=249.316µs decode=206.111µs
+    regression_test.go:121: actual actual.xz offset=0 length=4096 rawNative=55871 wrapped=46850 mode=1 encode=402.748µs decode=369.858µs
+    regression_test.go:121: actual actual.xz offset=420430 length=4096 rawNative=139216 wrapped=139268 mode=0 encode=433.785µs decode=90.406µs
+    regression_test.go:121: actual actual.xz offset=0 length=840860 rawNative=845561 wrapped=838372 mode=1 encode=2.173752ms decode=2.0658ms
+    regression_test.go:121: actual actual.xz offset=840348 length=1024 rawNative=6744 wrapped=6654 mode=1 encode=164.268µs decode=62.395µs
+    regression_test.go:121: actual actual.parquet offset=0 length=4096 rawNative=80214 wrapped=39554 mode=1 encode=757.474µs decode=619.986µs
+    regression_test.go:121: actual actual.parquet offset=1537086 length=4096 rawNative=226947 wrapped=94273 mode=1 encode=1.883724ms decode=1.843594ms
+    regression_test.go:121: actual actual.parquet offset=0 length=3074173 rawNative=3079455 wrapped=1136683 mode=1 encode=54.99145ms decode=63.151074ms
+    regression_test.go:121: actual actual.parquet offset=3073661 length=1024 rawNative=18583 wrapped=8695 mode=1 encode=253.773µs decode=132.34µs
+    regression_test.go:121: actual entropy-control offset=0 length=4096 rawNative=103914 wrapped=103966 mode=0 encode=602.721µs decode=86.681µs
+    regression_test.go:121: actual entropy-control offset=131072 length=4096 rawNative=89544 wrapped=89596 mode=0 encode=846.558µs decode=61.062µs
+    regression_test.go:121: actual entropy-control offset=0 length=262144 rawNative=266491 wrapped=266543 mode=0 encode=786.478µs decode=177.608µs
+    regression_test.go:121: actual entropy-control offset=261632 length=1024 rawNative=64947 wrapped=64999 mode=0 encode=344.069µs decode=44.287µs
+    regression_test.go:121: actual tiny offset=0 length=4096 rawNative=4192 wrapped=4064 mode=1 encode=132.43µs decode=57.156µs
+    regression_test.go:121: actual tiny offset=12 length=4096 rawNative=4192 wrapped=4065 mode=1 encode=111.979µs decode=40.641µs
+    regression_test.go:121: actual tiny offset=0 length=25 rawNative=4192 wrapped=4064 mode=1 encode=192.44µs decode=43.416µs
+    regression_test.go:121: actual tiny offset=0 length=1024 rawNative=4192 wrapped=4064 mode=1 encode=665.525µs decode=177.368µs
+    regression_test.go:155: actual native source-retired wrapped proofs=24
+--- PASS: TestBacklogNativeProofTransport3903 (0.78s)
+=== RUN   TestBacklogNativeExplicitRangeProof3879
+    stock_oracle_test.go:147: actual native range proof files=5 scopes=302 requested=35749 wire=3243828 empty=257 ordered exact budget and independent source-retired verification
+--- PASS: TestBacklogNativeExplicitRangeProof3879 (0.80s)
+PASS
