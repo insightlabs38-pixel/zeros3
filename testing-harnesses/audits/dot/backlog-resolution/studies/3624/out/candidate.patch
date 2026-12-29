@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57528,6 +57528,10 @@
+ // place returns the position of sum and whether it had to be entered (with length 0).
+ func (t *digestTable) place(sum [32]byte) (int, bool) {
+ 	if 2*(len(t.keys)+1) > len(t.slots) {
++		// Repeated digests do not increase occupancy.
++		if i := t.find(sum); i >= 0 {
++			return i, false
++		}
+ 		t.grow()
+ 	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+@@ -159262,7 +159266,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "c52887c2c7fdebe27c651e35fcc2414a349111095e110d2f875e85a0b41f2799"
+ 
+ // END rgProducerSource
+ 

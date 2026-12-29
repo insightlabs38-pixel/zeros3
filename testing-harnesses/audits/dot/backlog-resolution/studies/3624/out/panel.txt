@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeLR32Occupancy3623
+    large_holdout_test.go:131: actual actual-tiny native scan runs=[{Wall:7.904988ms Alloc:1178344 Current:1024 Manifests:1024 Unique:772 KeyCap:1024 LenCap:1024 Slots:2048 TableBytes:49152} {Wall:2.202756ms Alloc:1122576 Current:1024 Manifests:1024 Unique:772 KeyCap:1024 LenCap:1024 Slots:2048 TableBytes:49152} {Wall:2.47023ms Alloc:1130680 Current:1024 Manifests:1024 Unique:772 KeyCap:1024 LenCap:1024 Slots:2048 TableBytes:49152}] content-events=1024 content-path-bytes=23552 content-unique=772 volume/tree roots=0/0
+    large_holdout_test.go:131: actual actual-repeat native scan runs=[{Wall:2.853139ms Alloc:742872 Current:512 Manifests:512 Unique:4 KeyCap:512 LenCap:512 Slots:1024 TableBytes:24576} {Wall:2.068845ms Alloc:708016 Current:512 Manifests:512 Unique:4 KeyCap:512 LenCap:512 Slots:1024 TableBytes:24576} {Wall:2.625475ms Alloc:708016 Current:512 Manifests:512 Unique:4 KeyCap:512 LenCap:512 Slots:1024 TableBytes:24576}] content-events=2048 content-path-bytes=67108864 content-unique=4 volume/tree roots=0/0
+    large_holdout_test.go:131: actual actual-mixed native scan runs=[{Wall:2.144679ms Alloc:393016 Current:320 Manifests:320 Unique:263 KeyCap:320 LenCap:320 Slots:1024 TableBytes:16896} {Wall:3.094413ms Alloc:384344 Current:320 Manifests:320 Unique:263 KeyCap:320 LenCap:320 Slots:1024 TableBytes:16896} {Wall:810.254µs Alloc:384328 Current:320 Manifests:320 Unique:263 KeyCap:320 LenCap:320 Slots:1024 TableBytes:16896}] content-events=385 content-path-bytes=8394496 content-unique=263 volume/tree roots=0/0
+    large_holdout_test.go:131: actual actual-tree-pair native scan runs=[{Wall:3.401838ms Alloc:631360 Current:0 Manifests:0 Unique:32 KeyCap:32 LenCap:32 Slots:64 TableBytes:1536} {Wall:3.001658ms Alloc:639352 Current:0 Manifests:0 Unique:32 KeyCap:32 LenCap:32 Slots:64 TableBytes:1536} {Wall:1.041192ms Alloc:639352 Current:0 Manifests:0 Unique:32 KeyCap:32 LenCap:32 Slots:64 TableBytes:1536}] content-events=0 content-path-bytes=0 content-unique=0 volume/tree roots=0/2
+--- PASS: TestBacklogNativeLR32Occupancy3623 (3.85s)
+=== RUN   TestBacklogNativeDigestGrowth3624
+    regression_test.go:96: boundary=8 duplicate expands stock slots=32 candidate=16 allocated=128/0 elapsed=133.242µs/36.906µs
+    regression_test.go:96: boundary=16 duplicate expands stock slots=64 candidate=32 allocated=256/0 elapsed=60.001µs/20.621µs
+    regression_test.go:96: boundary=128 duplicate expands stock slots=512 candidate=256 allocated=2048/0 elapsed=42.855µs/29.174µs
+    regression_test.go:96: boundary=1024 duplicate expands stock slots=4096 candidate=2048 allocated=16384/0 elapsed=111.528µs/15.283µs
+--- PASS: TestBacklogNativeDigestGrowth3624 (3.69s)
+PASS
