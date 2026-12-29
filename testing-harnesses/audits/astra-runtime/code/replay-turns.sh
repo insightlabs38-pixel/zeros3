@@ -1,0 +1,20 @@
+#!/bin/bash
+# Always start with a fresh window and drain planned history and tiny
+# requests, even when the foreground runs longer than their schedule.
+set -euo pipefail
+unset STRIPES PREVIEW_KIB ZEROS3_CHUNK_CACHE_MIB PRIME_LONG HOLD NOTRACE ZEROS3_G1_RETIRE_ALL VERSIONS SAMPLE_RSS FOOTPRINT ZEROS3_PIPE_STREAMS ZEROS3_PIPE_WORKERS GOMAXPROCS PROFILE RUN_KIB OBSERVE_LONG
+export PERIOD_US=40000 OBSERVE_WIN=1 ASTRA_MATCH=burst SIDE='long-hist4 tiny' AUTH=1
+case "$2" in
+ pressure) export ZEROS3_WINDOW_CACHE_MIB=8 CASES='exe/0/1/19';;
+ compiler) export HOLD=1 GOMAXPROCS=2 ZEROS3_WINDOW_CACHE_MIB=24 CASES='exe/0/1/15';;
+ held)
+   scratch=$(mktemp -d "${TMPDIR:?}/replay.XXXXXX")
+   mkdir "$scratch/bin"
+   ln -s "$(go env GOROOT)/pkg/tool/linux_amd64/link" "$scratch/bin/go"
+   export GOROOT=$scratch GOMAXPROCS=2 ZEROS3_WINDOW_CACHE_MIB=12 CASES='exe/0/1/29';;
+ saturated) export ZEROS3_WINDOW_CACHE_MIB=32 CASES='exe/0/9/45';;
+ *) exit 2;;
+esac
+echo "diagnostic=$2"
+[[ $("$1" -test.list '^TestAstraLab$') == TestAstraLab ]]
+python3 "$(dirname "$0")/noise.py" "$1" -test.run '^TestAstraLab$'
