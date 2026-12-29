@@ -1,0 +1,92 @@
+type XZStreamExtent struct{Offset,Wire,Raw,Blocks,Padding int64;Flags byte}
+type XZConcatenatedReceipt struct{Streams int;Decoded,Blocks int64;MaxWindow int;SHA256 [32]byte}
+func walkXZStreamsReverse(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxStreams int,emit func(XZStreamExtent)error)error{
+ if ctx==nil||r==nil||size<32||size%4!=0||want<0||maxIndex<8||maxStreams<1{return fmt.Errorf("XZ concatenated bounds")}
+ r=xzStreamContextAt{ctx,r}
+ read:=func(off int64,p []byte)error{if off<0||off>size-int64(len(p)){return io.ErrUnexpectedEOF};n,e:=r.ReadAt(p,off);if n!=len(p){return cmp.Or(e,io.ErrUnexpectedEOF)};return e}
+ var scratch [64<<10]byte;var total int64;end:=size;count:=0
+ for end>0{
+  if e:=ctx.Err();e!=nil{return e};before:=end
+  // Most members have no padding. Probe one word first and grow only
+  // across actual zero padding rather than reading 64 KiB per member.
+  window:=int64(4)
+  for end>0{n:=min(end,window);buf:=scratch[:n];if e:=read(end-n,buf);e!=nil{return e};at:=len(buf);for at>=4&&binary.LittleEndian.Uint32(buf[at-4:at])==0{at-=4};end-=int64(len(buf)-at);if at!=0{break};window=min(int64(len(scratch)),window*16)}
+  pad:=before-end;if end<24||count>=maxStreams{return fmt.Errorf("XZ stream count or trailing padding")}
+  var f,h [12]byte;if e:=read(end-12,f[:]);e!=nil{return e}
+  if f[10]!='Y'||f[11]!='Z'||crc32.ChecksumIEEE(f[4:10])!=binary.LittleEndian.Uint32(f[:4])||f[8]!=0{return fmt.Errorf("XZ stream footer")}
+  idxSize:=(int64(binary.LittleEndian.Uint32(f[4:8]))+1)*4
+  if idxSize<8||idxSize>maxIndex||idxSize>end-24{return fmt.Errorf("XZ stream index budget")}
+  idxOff:=end-12-idxSize;crc:=crc32.NewIEEE();if _,e:=io.Copy(crc,io.NewSectionReader(r,idxOff,idxSize-4));e!=nil{return e};var tail [4]byte;if e:=read(end-16,tail[:]);e!=nil{return e};if binary.LittleEndian.Uint32(tail[:])!=crc.Sum32(){return fmt.Errorf("XZ stream index checksum")}
+  br:=bufio.NewReaderSize(io.NewSectionReader(r,idxOff,idxSize-4),4096)
+  if x,e:=br.ReadByte();e!=nil||x!=0{return fmt.Errorf("XZ index marker")}
+  blocks,e:=xzStreamVLI(br);if e!=nil||blocks>(idxSize-5)/2{return fmt.Errorf("XZ index count")}
+  var physical,raw int64
+  for i:=int64(0);i<blocks;i++{
+   n,e:=xzStreamVLI(br);if e!=nil||n<5||n>idxOff-12-physical||n>math.MaxInt64-3{return fmt.Errorf("XZ index block span")}
+   q:=(n+3)&^3;if q>idxOff-12-physical{return fmt.Errorf("XZ block padding span")};physical+=q
+   m,e:=xzStreamVLI(br);if e!=nil||m>want-total-raw{return fmt.Errorf("XZ declared output budget")};raw+=m
+  }
+  extra:=0;for{z,e:=br.ReadByte();if e==io.EOF{break};if e!=nil||z!=0||extra>=3{return fmt.Errorf("XZ index padding")};extra++}
+  start:=idxOff-12-physical;if e:=read(start,h[:]);e!=nil{return e}
+  if !bytes.Equal(h[:6],[]byte{0xfd,0x37,0x7a,0x58,0x5a,0})||!bytes.Equal(h[6:8],f[8:10])||crc32.ChecksumIEEE(h[6:8])!=binary.LittleEndian.Uint32(h[8:]){return fmt.Errorf("XZ stream header")}
+  if e:=emit(XZStreamExtent{Offset:start,Wire:end-start,Raw:raw,Blocks:blocks,Padding:pad,Flags:f[9]});e!=nil{return e};count++;total+=raw;end=start
+ }
+ if total!=want||count==0{return fmt.Errorf("XZ aggregate output")}
+ return nil
+}
+
+func planXZStreams(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxStreams int)([]XZStreamExtent,error){
+ var rev []XZStreamExtent
+ if e:=walkXZStreamsReverse(ctx,r,size,want,maxIndex,maxStreams,func(x XZStreamExtent) error{rev=append(rev,x);return nil});e!=nil{return nil,e}
+ slices.Reverse(rev);return rev,nil
+}
+const xzCompactInline=128
+// The offsets of adjacent stream members follow their wire lengths and
+// padding, so a compact private descriptor encodes four unsigned fields and
+// check ID rather than a redundant full offset and Go alignment.
+func appendXZCompact(p []byte,x XZStreamExtent)([]byte,error){
+ at:=len(p)
+ p=binary.AppendUvarint(p,uint64(x.Wire));p=binary.AppendUvarint(p,uint64(x.Raw))
+ p=binary.AppendUvarint(p,uint64(x.Blocks));p=binary.AppendUvarint(p,uint64(x.Padding));p=append(p,x.Flags)
+ n:=len(p)-at;if n>41{return nil,fmt.Errorf("XZ compact descriptor size")};return append(p,byte(n)),nil
+}
+func planXZCompact(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxStreams int)(small []XZStreamExtent,packed []byte,count int,err error){
+ e:=walkXZStreamsReverse(ctx,r,size,want,maxIndex,maxStreams,func(x XZStreamExtent)error{
+  count++
+  if count<=xzCompactInline{small=append(small,x);return nil}
+  if small!=nil{
+   for _,q:=range small{var e error;packed,e=appendXZCompact(packed,q);if e!=nil{return e}}
+   small=nil
+  }
+  var e error;packed,e=appendXZCompact(packed,x);return e
+ })
+ if e!=nil{return nil,nil,0,e}
+ if len(small)>0{slices.Reverse(small)}
+ return small,packed,count,nil
+}
+func visitXZCompact(small []XZStreamExtent,p []byte,size int64,count int,emit func(XZStreamExtent)error)error{
+ if len(small)>0{for _,x:=range small{if e:=emit(x);e!=nil{return e}};return nil}
+ var at int64;seen:=0
+ for len(p)>0{
+  n:=int(p[len(p)-1]);p=p[:len(p)-1]
+  if n<5||n>41||n>len(p){return fmt.Errorf("XZ compact descriptor length")}
+  q:=p[len(p)-n:];p=p[:len(p)-n]
+  var v [4]int64
+  for i:=range v{x,k:=binary.Uvarint(q);if k<=0||x>math.MaxInt64{return fmt.Errorf("XZ compact descriptor integer")};v[i]=int64(x);q=q[k:]}
+  if len(q)!=1||at>size||v[0]>size-at||v[3]>size-at-v[0]{return fmt.Errorf("XZ compact descriptor extent")}
+  if e:=emit(XZStreamExtent{Offset:at,Wire:v[0],Raw:v[1],Blocks:v[2],Padding:v[3],Flags:q[0]});e!=nil{return e}
+  at+=v[0]+v[3];seen++
+ }
+ if at!=size||seen!=count{return fmt.Errorf("XZ compact descriptor total")}
+ return nil
+}
+func DecodeXZConcatenated(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxDict,maxStreams int,expected string,w io.Writer)(res XZConcatenatedReceipt,err error){
+ if w==nil||maxDict<4096||maxDict>patchMaxDict{return res,fmt.Errorf("XZ concatenated arguments")}
+ sha,e:=hex.DecodeString(expected);if e!=nil||len(sha)!=32{return res,fmt.Errorf("XZ concatenated expected SHA256")}
+ small,packed,count,e:=planXZCompact(ctx,r,size,want,maxIndex,maxStreams);if e!=nil{return res,e}
+ whole:=sha256.New();out:=io.MultiWriter(w,whole)
+ e=visitXZCompact(small,packed,size,count,func(p XZStreamExtent)error{q,e:=decodeXZSingleMember(ctx,io.NewSectionReader(r,p.Offset,p.Wire),p.Wire,p.Raw,maxIndex,maxDict,"",out,true);if e!=nil{return e};if q.Decoded!=p.Raw||q.Blocks!=p.Blocks||q.Check!=p.Flags{return fmt.Errorf("XZ planned stream differs")}
+  res.Streams++;res.Blocks+=q.Blocks;res.Decoded+=q.Decoded;res.MaxWindow=max(res.MaxWindow,q.MaxWindow);return nil
+ });if e!=nil{return res,e}
+ copy(res.SHA256[:],whole.Sum(nil));if res.Decoded!=want||!bytes.Equal(sha,res.SHA256[:]){return res,fmt.Errorf("XZ concatenated expanded SHA256")};return res,nil
+}

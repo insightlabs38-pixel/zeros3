@@ -1,0 +1,90 @@
+[
+  {
+    "compact_bytes": 17528,
+    "compact_calls": 9,
+    "compact_capacity": 16,
+    "compact_serialized": 12,
+    "members": 1,
+    "name": "one-trailing",
+    "stock_bytes": 17528,
+    "stock_calls": 9,
+    "stock_structural": 48
+  },
+  {
+    "compact_bytes": 152,
+    "compact_calls": 18,
+    "compact_capacity": 32,
+    "compact_serialized": 27,
+    "members": 3,
+    "name": "mixed-no-pad",
+    "stock_bytes": 152,
+    "stock_calls": 18,
+    "stock_structural": 192
+  },
+  {
+    "compact_bytes": 18000,
+    "compact_calls": 29,
+    "compact_capacity": 64,
+    "compact_serialized": 37,
+    "members": 4,
+    "name": "mixed-pad-holdout",
+    "stock_bytes": 18000,
+    "stock_calls": 29,
+    "stock_structural": 192
+  },
+  {
+    "compact_bytes": 228,
+    "compact_calls": 20,
+    "compact_capacity": 32,
+    "compact_serialized": 20,
+    "members": 3,
+    "name": "empty-interleaved",
+    "stock_bytes": 228,
+    "stock_calls": 20,
+    "stock_structural": 192
+  },
+  {
+    "compact_bytes": 164096,
+    "compact_calls": 24596,
+    "compact_capacity": 28672,
+    "compact_serialized": 24596,
+    "members": 4099,
+    "name": "dense-empty",
+    "stock_bytes": 164096,
+    "stock_calls": 24596,
+    "stock_structural": 245760
+  },
+  {
+    "compact_bytes": 426208,
+    "compact_calls": 28692,
+    "compact_capacity": 28672,
+    "compact_serialized": 24596,
+    "members": 4099,
+    "name": "small-pad-empty",
+    "stock_bytes": 426208,
+    "stock_calls": 28692,
+    "stock_structural": 245760
+  },
+  {
+    "compact_bytes": 2621696,
+    "compact_calls": 393236,
+    "compact_capacity": 442368,
+    "compact_serialized": 393236,
+    "members": 65539,
+    "name": "large-empty",
+    "stock_bytes": 2621696,
+    "stock_calls": 393236,
+    "stock_structural": 3416064
+  },
+  {
+    "compact_bytes": 6815968,
+    "compact_calls": 458772,
+    "compact_capacity": 442368,
+    "compact_serialized": 393236,
+    "members": 65539,
+    "name": "large-padded-empty",
+    "stock_bytes": 6815968,
+    "stock_calls": 458772,
+    "stock_structural": 3416064
+  }
+]

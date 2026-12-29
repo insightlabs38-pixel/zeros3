@@ -1,0 +1,65 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"encoding/json";"fmt";"hash/crc32";"io";"math";"os";"slices";"unsafe")
+type xzStreamContextAt struct{ctx context.Context;r io.ReaderAt}
+func(r xzStreamContextAt)ReadAt(p []byte,o int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};return r.r.ReadAt(p,o)}
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type counted3818 struct{r *bytes.Reader;bytes,calls int64}
+func(r *counted3818)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+// Reverse append records with a bounded length suffix; their exact
+// physical offsets are recovered in forward order from wire + padding.
+func compactPlan3823(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxMembers int)([]byte,int,error){
+ var packed []byte;count:=0
+ _,e:=walkReverse3818(ctx,r,size,want,maxIndex,maxMembers,func(x XZStreamExtent)error{
+  at:=len(packed)
+  packed=binary.AppendUvarint(packed,uint64(x.Wire))
+  packed=binary.AppendUvarint(packed,uint64(x.Raw))
+  packed=binary.AppendUvarint(packed,uint64(x.Blocks))
+  packed=binary.AppendUvarint(packed,uint64(x.Padding))
+  packed=append(packed,x.Flags)
+  n:=len(packed)-at;if n>41{return fmt.Errorf("compact record")}
+  packed=append(packed,byte(n));count++
+  return nil
+ })
+ if e!=nil{return nil,0,e};return packed,count,nil
+}
+func visitCompact3823(p []byte,size int64,count int,emit func(XZStreamExtent)error)error{
+ var at int64;seen:=0
+ for len(p)>0{
+  n:=int(p[len(p)-1]);p=p[:len(p)-1]
+  if n<5||n>41||n>len(p){return fmt.Errorf("compact record length")}
+  q:=p[len(p)-n:];p=p[:len(p)-n]
+  var v [4]int64
+  for i:=range v{x,k:=binary.Uvarint(q);if k<=0||x>math.MaxInt64{return fmt.Errorf("compact integer")};v[i]=int64(x);q=q[k:]}
+  if len(q)!=1||at>size||v[0]>size-at||v[3]>size-at-v[0]{return fmt.Errorf("compact extent")}
+  e:=emit(XZStreamExtent{Offset:at,Wire:v[0],Raw:v[1],Blocks:v[2],Padding:v[3],Flags:q[0]})
+  if e!=nil{return e};at+=v[0]+v[3];seen++
+ }
+ if at!=size||seen!=count{return fmt.Errorf("compact total")}
+ return nil
+}
+func main(){
+ var rows []struct{Name,Path string;Wire,Raw int64;Many int}
+ b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)}
+ var out []map[string]any
+ for _,x:=range rows{
+  wire,e:=os.ReadFile(x.Path);if e!=nil{panic(e)}
+  a:=&counted3818{r:bytes.NewReader(wire)}
+  p,e:=planXZStreams(context.Background(),a,x.Wire,x.Raw,4<<20,70000);if e!=nil{panic(e)}
+  if x.Many>0&&len(p)!=x.Many{panic("actual member count")}
+  b:=&counted3818{r:bytes.NewReader(wire)}
+  compact,count,e:=compactPlan3823(context.Background(),b,x.Wire,x.Raw,4<<20,70000);if e!=nil{panic(e)}
+  seen:=0;e=visitCompact3823(compact,x.Wire,count,func(q XZStreamExtent)error{
+    if seen>=len(p)||q!=p[seen]{return fmt.Errorf("exact descriptor %d",seen)}
+    seen++;return nil
+  })
+  if e!=nil||seen!=len(p)||a.bytes!=b.bytes||a.calls!=b.calls{panic(fmt.Sprint(e,seen,len(p),a.bytes,b.bytes,a.calls,b.calls))}
+  out=append(out,map[string]any{"name":x.Name,"members":seen,"stock_bytes":a.bytes,"compact_bytes":b.bytes,"stock_calls":a.calls,"compact_calls":b.calls,"stock_structural":uintptr(cap(p))*unsafe.Sizeof(XZStreamExtent{}),"compact_serialized":len(compact),"compact_capacity":cap(compact)})
+  if _,_,e=compactPlan3823(context.Background(),bytes.NewReader(wire),x.Wire,x.Raw+1,4<<20,70000);e==nil{panic("wrong expanded extent accepted")}
+  if len(p)>1{if _,_,e=compactPlan3823(context.Background(),bytes.NewReader(wire),x.Wire,x.Raw,4<<20,len(p)-1);e==nil{panic("member budget not enforced")}}
+ }
+ j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}
