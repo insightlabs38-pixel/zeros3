@@ -1,0 +1,228 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -236781,7 +236781,7 @@
+ const imgQcowMagic = "QFI\xfb"
+ 
+ func (f *imgFile) parse(format string) error {
+-	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "" {
++	if format == "vhd" || format == "vhdx" || format == "vhdx-zero" || format == "vmdk" || format == "" {
+ 		candidate := format
+ 		if candidate == "" && f.size >= 8 {
+ 			b, e := imgVirtualRead(f, 0, 8)
+@@ -236790,6 +236790,8 @@
+ 			}
+ 			if string(b) == "vhdxfile" {
+ 				candidate = "vhdx"
++			} else if string(b[:4]) == "KDMV" {
++				candidate = "vmdk"
+ 			}
+ 		}
+ 		if candidate == "" && f.size >= 512 {
+@@ -236807,6 +236809,8 @@
+ 			d, e = imgVHDParse(f)
+ 		} else if candidate == "vhdx" || candidate == "vhdx-zero" {
+ 			d, e = imgVHDXParse(f, candidate == "vhdx-zero")
++		} else if candidate == "vmdk" {
++			d, e = imgVMDKParse(f)
+ 		}
+ 		if e != nil {
+ 			return e
+@@ -238754,7 +238758,7 @@
+ // ImageCapture says what to capture. The zero value captures the states of one image file without its backing files.
+ type ImageCapture struct {
+ 	Volume   string // add to this volume ("": a new one)
+-	Format   string // input raw, qcow2, vhd, vhdx, vhdx-zero or auto by magic
++	Format   string // input raw, qcow2, vhd, vhdx, vhdx-zero, vmdk or auto by magic
+ 	Chain    bool   // follow backing files
+ 	Original bool   // keep the image files too, byte for byte
+ 	Verify   bool   // compare every published state with the image again, and restore every original once
+@@ -239434,9 +239438,9 @@
+ }
+ 
+ const imgUsage = `usage: zeros3 image COMMAND [flags] ARGS
+-Disk images (qcow2, raw, standalone VHD/VHDX) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
++Disk images (qcow2, raw, standalone VHD/VHDX/VMDK) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
+   states [-chain] FILE                                what a capture would take: snapshots by time, then the active state
+-  capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2|vhd|vhdx|vhdx-zero]
++  capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2|vhd|vhdx|vhdx-zero|vmdk]
+           [-consistency [SNAPSHOT=]LEVEL]... [-declared-by WHO] FILE
+                                                       one generation per state the volume lacks. -chain: with backing files,
+                                                       -original: keep the image files byte for byte as well.
+@@ -239468,7 +239472,7 @@
+ 	f.BoolVar(&c.Chain, "chain", false, "follow backing files")
+ 	f.BoolVar(&c.Original, "original", false, "capture: keep the image files; restore: write the image file")
+ 	f.BoolVar(&c.Verify, "verify", false, "capture: compare each state with the image afterwards")
+-	f.StringVar(&c.Format, "format", "", "input raw/qcow2/vhd/vhdx/vhdx-zero; restore raw/qcow2")
++	f.StringVar(&c.Format, "format", "", "input raw/qcow2/vhd/vhdx/vhdx-zero/vmdk; restore raw/qcow2")
+ 	f.StringVar(&c.By, "declared-by", "", "who declares the consistency")
+ 	f.Func("consistency", "[SNAPSHOT=]LEVEL", func(x string) error {
+ 		i := strings.LastIndexByte(x, '=')
+@@ -342678,3 +342682,168 @@
+ 	}
+ 	return st.file.unchanged()
+ }
++
++// Read a clean, standalone, uncompressed hosted sparse VMDK extent. Embedded
++// descriptor is parsed, never followed as a filesystem path. Both allocation
++// map copies must agree, so a stale or ambiguous table cannot silently define
++// a different captured guest.
++func imgVMDKParse(f *imgFile) (*imgVirtualDisk, error) {
++	if f.size < 512 || f.size%512 != 0 {
++		return nil, imgBad(f.name, "VMDK file geometry")
++	}
++	h, e := imgVirtualRead(f, 0, 512)
++	if e != nil {
++		return nil, e
++	}
++	u32 := func(o int) uint32 { return binary.LittleEndian.Uint32(h[o:]) }
++	u64 := func(o int) uint64 { return binary.LittleEndian.Uint64(h[o:]) }
++	ver, flags := u32(4), u32(8)
++	if string(h[:4]) != "KDMV" || (ver != 1 && ver != 2) || flags&^uint32(7) != 0 || ver == 1 && flags&4 != 0 || h[72] != 0 || binary.LittleEndian.Uint16(h[77:]) != 0 || flags&1 != 0 && !bytes.Equal(h[73:77], []byte{10, 32, 13, 10}) {
++		return nil, imgBad(f.name, "VMDK sparse header, flags or clean state")
++	}
++	cap, grain, ds, dn, nt, rgd, gd, over := u64(12), u64(20), u64(28), u64(36), uint64(u32(44)), u64(48), u64(56), u64(64)
++	sectors := uint64(f.size / 512)
++	if cap == 0 || cap > uint64(volMaxSize/512) || grain < 8 || grain&(grain-1) != 0 || grain > uint64(volMaxSize/512) || nt == 0 || nt > 512 || ds == 0 || dn == 0 || dn > 2048 || ds > sectors || dn > sectors-ds || gd == 0 || over == 0 || over > sectors || flags&2 == 0 && rgd != 0 || flags&2 != 0 && rgd == 0 {
++		return nil, imgBad(f.name, "VMDK sparse geometry")
++	}
++	size, block := int64(cap*512), int64(grain*512)
++	raw, e := imgVirtualRead(f, int64(ds*512), int64(dn*512))
++	if e != nil {
++		return nil, e
++	}
++	if i := bytes.IndexByte(raw, 0); i >= 0 {
++		for _, x := range raw[i:] {
++			if x != 0 {
++				return nil, imgBad(f.name, "VMDK descriptor padding")
++			}
++		}
++		raw = raw[:i]
++	}
++	seen := map[string]bool{}
++	extents := 0
++	for _, line := range strings.Split(string(raw), "\n") {
++		line = strings.TrimSpace(line)
++		if line == "" || strings.HasPrefix(line, "#") {
++			continue
++		}
++		if k, v, ok := strings.Cut(line, "="); ok {
++			k = strings.TrimSpace(k)
++			v = strings.TrimSpace(v)
++			if seen[k] {
++				return nil, imgBad(f.name, "VMDK descriptor duplicate field")
++			}
++			seen[k] = true
++			switch k {
++			case "version":
++				if v != "1" {
++					return nil, imgBad(f.name, "VMDK descriptor version")
++				}
++			case "CID":
++				if len(v) == 0 || len(v) > 8 {
++					return nil, imgBad(f.name, "VMDK CID")
++				}
++				if _, e := strconv.ParseUint(v, 16, 32); e != nil {
++					return nil, imgBad(f.name, "VMDK CID")
++				}
++			case "parentCID":
++				if !strings.EqualFold(v, "ffffffff") {
++					return nil, imgBad(f.name, "VMDK parent requires explicit chain")
++				}
++			case "createType":
++				if v != "\"monolithicSparse\"" {
++					return nil, imgBad(f.name, "VMDK extent type")
++				}
++			default:
++				if !strings.HasPrefix(k, "ddb.") {
++					return nil, imgBad(f.name, "VMDK unsupported descriptor field")
++				}
++			}
++			continue
++		}
++		words := strings.Fields(line)
++		if len(words) < 4 || words[0] != "RW" || words[2] != "SPARSE" {
++			return nil, imgBad(f.name, "VMDK standalone extent descriptor")
++		}
++		n, er := strconv.ParseUint(words[1], 10, 64)
++		if er != nil || n != cap {
++			return nil, imgBad(f.name, "VMDK descriptor capacity")
++		}
++		// No path is opened; require exactly one quoted extent name.
++		prefix := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(line, words[0])), words[1])), words[2]))
++		if len(prefix) < 3 || prefix[0] != '"' || prefix[len(prefix)-1] != '"' || strings.ContainsAny(prefix[1:len(prefix)-1], "\"\r\n\x00") {
++			return nil, imgBad(f.name, "VMDK extent name")
++		}
++		extents++
++	}
++	if extents != 1 || !seen["version"] || !seen["CID"] || !seen["parentCID"] || !seen["createType"] {
++		return nil, imgBad(f.name, "VMDK embedded descriptor incomplete")
++	}
++	ng := 1 + (cap-1)/grain
++	nd := 1 + (ng-1)/nt
++	gds := (nd*4 + 511) / 512
++	gts := (nt*4 + 511) / 512
++	rs := []VolumeRange{{0, 512}, {int64(ds * 512), int64(dn * 512)}}
++	bounds := func(at, n uint64) bool { return at > 0 && at < over && n <= over-at && at < sectors && n <= sectors-at }
++	if !bounds(ds, dn) || !bounds(gd, gds) || flags&2 != 0 && !bounds(rgd, gds) {
++		return nil, imgBad(f.name, "VMDK grain directory extent")
++	}
++	rs = append(rs, VolumeRange{int64(gd * 512), int64(gds * 512)})
++	a := imgVirtualTable{f: f, off: int64(gd * 512), n: int64(gds * 512)}
++	var b imgVirtualTable
++	if flags&2 != 0 {
++		rs = append(rs, VolumeRange{int64(rgd * 512), int64(gds * 512)})
++		b = imgVirtualTable{f: f, off: int64(rgd * 512), n: int64(gds * 512)}
++	}
++	d := &imgVirtualDisk{format: "vmdk", size: size, block: block}
++	readGT := func(x uint64) ([]byte, error) {
++		if x == 0 || x == 1 && flags&4 != 0 {
++			return make([]byte, int(nt*4)), nil
++		}
++		if !bounds(x, gts) {
++			return nil, imgBad(f.name, "VMDK grain table extent")
++		}
++		rs = append(rs, VolumeRange{int64(x * 512), int64(gts * 512)})
++		return imgVirtualRead(f, int64(x*512), int64(nt*4))
++	}
++	for i := uint64(0); i < nd; i++ {
++		av, e := a.entry(int64(i), 4)
++		if e != nil {
++			return nil, e
++		}
++		pa, e := readGT(uint64(bits.ReverseBytes32(uint32(av))))
++		if e != nil {
++			return nil, e
++		}
++		if flags&2 != 0 {
++			bv, e := b.entry(int64(i), 4)
++			if e != nil {
++				return nil, e
++			}
++			pb, e := readGT(uint64(bits.ReverseBytes32(uint32(bv))))
++			if e != nil {
++				return nil, e
++			}
++			if !bytes.Equal(pa, pb) {
++				return nil, imgBad(f.name, "VMDK redundant grain maps differ")
++			}
++		}
++		for j := uint64(0); j < nt; j++ {
++			v := uint64(binary.LittleEndian.Uint32(pa[j*4:]))
++			k := i*nt + j
++			if v == 0 || v == 1 && flags&4 != 0 {
++				continue
++			}
++			if k >= ng || v < over || v >= sectors || grain > sectors-v {
++				return nil, imgBad(f.name, "VMDK grain extent")
++			}
++			off := int64(v * 512)
++			guest := int64(k * grain * 512)
++			rs = append(rs, VolumeRange{off, block})
++			d.blocks = append(d.blocks, imgVirtualBlock{guest: guest, n: min(block, size-guest), host: off, bitmap: -1})
++		}
++	}
++	if e := imgVirtualRangeCheck(f, rs); e != nil {
++		return nil, e
++	}
++	return d, nil
++}

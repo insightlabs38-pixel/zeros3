@@ -1,0 +1,11 @@
+=== RUN   TestBacklogQEMUImageHoldout3373
+    regression_test.go:89: actual QEMU vhd-dynamic wire=23076864 virtual=67108864 mapped-present=23068672 exact logical
+    regression_test.go:110: actual QEMU vhd-dynamic native original written=17244160 cloned=0 exact original and verified guest
+    regression_test.go:89: actual QEMU vhd-fixed wire=67109376 virtual=67108864 mapped-present=67108864 exact logical
+    regression_test.go:89: actual QEMU vhdx-dynamic-1m wire=28311552 virtual=67108864 mapped-present=19922944 exact logical
+    regression_test.go:110: actual QEMU vhdx-dynamic-1m native original written=17252352 cloned=0 exact original and verified guest
+    regression_test.go:89: actual QEMU vhdx-dynamic-8m wire=50331648 virtual=67108864 mapped-present=41943040 exact logical
+    regression_test.go:89: actual QEMU vhdx-fixed-2m wire=98566144 virtual=67108864 mapped-present=23068672 exact logical
+    regression_test.go:89: actual QEMU vhdx-undefined wire=8388608 virtual=67108864 mapped-present=0 exact logical
+--- PASS: TestBacklogQEMUImageHoldout3373 (2.08s)
+PASS
