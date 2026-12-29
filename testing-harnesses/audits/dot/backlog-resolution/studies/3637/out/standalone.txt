@@ -1,0 +1,48 @@
+=== RUN   TestBacklogNativePlaneShuffle3637
+    regression_test.go:176: actual width=2 cap=65536 candidate=false bytes=8510976 encode+decode=11.527038ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=true bytes=8510976 encode+decode=11.295799ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=true bytes=8510976 encode+decode=15.085512ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=false bytes=8510976 encode+decode=13.762845ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=false bytes=8510976 encode+decode=14.95805ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=true bytes=8510976 encode+decode=11.609512ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=true bytes=8510976 encode+decode=12.273325ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=false bytes=8510976 encode+decode=13.385526ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=false bytes=8510976 encode+decode=13.680851ms
+    regression_test.go:176: actual width=2 cap=65536 candidate=true bytes=8510976 encode+decode=15.437844ms
+    regression_test.go:181: actual width=2 cap=65536 median original/candidate encode+decode=13.680851ms/12.273325ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=false bytes=8510976 encode+decode=13.086714ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=true bytes=8510976 encode+decode=10.374377ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=true bytes=8510976 encode+decode=12.194356ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=false bytes=8510976 encode+decode=14.485778ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=false bytes=8510976 encode+decode=13.514149ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=true bytes=8510976 encode+decode=12.007473ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=true bytes=8510976 encode+decode=8.963307ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=false bytes=8510976 encode+decode=12.848273ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=false bytes=8510976 encode+decode=13.360276ms
+    regression_test.go:176: actual width=2 cap=262144 candidate=true bytes=8510976 encode+decode=11.910709ms
+    regression_test.go:181: actual width=2 cap=262144 median original/candidate encode+decode=13.360276ms/11.910709ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=false bytes=2872464 encode+decode=5.791216ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=true bytes=2872464 encode+decode=4.952939ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=true bytes=2872464 encode+decode=4.432394ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=false bytes=2872464 encode+decode=3.888222ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=false bytes=2872464 encode+decode=4.766868ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=true bytes=2872464 encode+decode=3.647408ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=true bytes=2872464 encode+decode=3.567549ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=false bytes=2872464 encode+decode=4.099041ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=false bytes=2872464 encode+decode=4.915994ms
+    regression_test.go:176: actual width=4 cap=65536 candidate=true bytes=2872464 encode+decode=3.98648ms
+    regression_test.go:181: actual width=4 cap=65536 median original/candidate encode+decode=4.766868ms/3.98648ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=false bytes=2872464 encode+decode=4.485033ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=true bytes=2872464 encode+decode=6.175206ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=true bytes=2872464 encode+decode=4.314485ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=false bytes=2872464 encode+decode=7.887622ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=false bytes=2872464 encode+decode=4.603963ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=true bytes=2872464 encode+decode=3.127949ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=true bytes=2872464 encode+decode=5.685452ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=false bytes=2872464 encode+decode=3.890866ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=false bytes=2872464 encode+decode=3.918468ms
+    regression_test.go:176: actual width=4 cap=262144 candidate=true bytes=2872464 encode+decode=3.389219ms
+    regression_test.go:181: actual width=4 cap=262144 median original/candidate encode+decode=4.485033ms/4.314485ms
+--- PASS: TestBacklogNativePlaneShuffle3637 (0.51s)
+PASS
+ok  	command-line-arguments	0.520s
