@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3470/index.py", line 39, in <module>
+    p=out/n;x=d/'source'/n;assert p.is_file()and p.stat().st_size==x.stat().st_size and sha(p.read_bytes())==sha(x.read_bytes())
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

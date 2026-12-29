@@ -1,0 +1,75 @@
+{
+  "index_size": 68096,
+  "index_sha": "bf7b6433d41a2c7320c94893233ea60ab2f45bebbc31bb7f65965ecb01b2a038",
+  "tar_size": 30720,
+  "tar_sha": "a0d47dc34f82ae21a5165bae1d153eb88c153b7be278effc134dfd09bfb9ea95",
+  "files": [
+    {
+      "path": "plain.txt",
+      "logical": 42,
+      "chunk_size": 512,
+      "map_entries": 1,
+      "holes": 0,
+      "physical_extents": [
+        [
+          0,
+          42,
+          1024
+        ]
+      ]
+    },
+    {
+      "path": "sparse.bin",
+      "logical": 67108864,
+      "chunk_size": 8192,
+      "map_entries": 8192,
+      "holes": 8189,
+      "physical_extents": [
+        [
+          0,
+          8192,
+          3584
+        ],
+        [
+          16777216,
+          8192,
+          11776
+        ],
+        [
+          66060288,
+          8192,
+          19968
+        ]
+      ]
+    }
+  ],
+  "logical_sha": "06c35789d48188ec992bb2b913a88d7dc55b19a2f3f4837f35f59a8c5edb5197",
+  "logical_size": 67108864,
+  "exact_raw_index_holes": 8189,
+  "exact_source_payload_bytes": 24576,
+  "physical_records": [
+    {
+      "logical": 0,
+      "physical": 3584,
+      "length": 8192,
+      "sha": "0fd083fc387834d33609b1d07ca295a09539c1a8425eed1313b2b61c1fd8d9c8"
+    },
+    {
+      "logical": 16777216,
+      "physical": 11776,
+      "length": 8192,
+      "sha": "faa940b349935d201522a3d9fc3af1993d9b7011c4054aad8b2b0353e44350f3"
+    },
+    {
+      "logical": 66060288,
+      "physical": 19968,
+      "length": 8192,
+      "sha": "af224d7770ac29d4abfcdc0ac55c95467e884381a8e0b53cc0748ac2f3c5f52f"
+    }
+  ],
+  "external_fsck_exit": 0,
+  "external_extracted_prefix": 66068480,
+  "external_omitted_trailing_zero_bytes": 1040384,
+  "raw_logical_bytes_equal": true,
+  "external_full_extraction_equal": false
+}

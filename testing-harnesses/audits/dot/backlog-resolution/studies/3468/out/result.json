@@ -1,0 +1,36 @@
+{
+  "size": 30720,
+  "wire_sha": "a0d47dc34f82ae21a5165bae1d153eb88c153b7be278effc134dfd09bfb9ea95",
+  "rows": [
+    {
+      "path": "plain.txt",
+      "size": 42,
+      "offset_data": 1024,
+      "sha": "19ebff5fa4fd20d30178426e4fb0bcef77a59535151064a203107aa492a568e6"
+    },
+    {
+      "path": "sparse.bin",
+      "size": 67108864,
+      "offset_data": 3584,
+      "sparse": [
+        [
+          0,
+          8192
+        ],
+        [
+          16777216,
+          8192
+        ],
+        [
+          66060288,
+          8192
+        ],
+        [
+          67108864,
+          0
+        ]
+      ],
+      "sha": "06c35789d48188ec992bb2b913a88d7dc55b19a2f3f4837f35f59a8c5edb5197"
+    }
+  ]
+}

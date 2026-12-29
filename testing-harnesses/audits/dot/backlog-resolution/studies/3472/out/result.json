@@ -1,0 +1,86 @@
+{
+  "index_size": 68096,
+  "index_sha": "9fd905e724065e405f4d972884d12e13384171c00f1787321cfae5a33d5b883c",
+  "tar_size": 30720,
+  "tar_sha": "5cd6e42d5820e7fb0cc1ff0c5aeb2f64fee8b5143635b6e11482e69238376356",
+  "files": [
+    {
+      "path": "plain.txt",
+      "logical": 42,
+      "chunk_size": 512,
+      "map_entries": 1,
+      "holes": 0,
+      "physical_extents": [
+        [
+          0,
+          42,
+          1024
+        ]
+      ]
+    },
+    {
+      "path": "sparse.bin",
+      "logical": 67108864,
+      "chunk_size": 8192,
+      "map_entries": 8192,
+      "holes": 8189,
+      "physical_extents": [
+        [
+          0,
+          8192,
+          3584
+        ],
+        [
+          16777216,
+          8192,
+          11776
+        ],
+        [
+          67100672,
+          8192,
+          19968
+        ]
+      ]
+    }
+  ],
+  "external_fsck_exit": 0,
+  "logical_size": 67108864,
+  "logical_sha": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46",
+  "external_full_extraction_equal": true,
+  "tar_reference": {
+    "size": 30720,
+    "wire_sha": "5cd6e42d5820e7fb0cc1ff0c5aeb2f64fee8b5143635b6e11482e69238376356",
+    "rows": [
+      {
+        "path": "plain.txt",
+        "size": 42,
+        "offset_data": 1024,
+        "sha": "19ebff5fa4fd20d30178426e4fb0bcef77a59535151064a203107aa492a568e6"
+      },
+      {
+        "path": "sparse.bin",
+        "size": 67108864,
+        "offset_data": 3584,
+        "sparse": [
+          [
+            0,
+            8192
+          ],
+          [
+            16777216,
+            8192
+          ],
+          [
+            67100672,
+            8192
+          ],
+          [
+            67108864,
+            0
+          ]
+        ],
+        "sha": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46"
+      }
+    ]
+  }
+}
