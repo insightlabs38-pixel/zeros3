@@ -1,0 +1,42 @@
+// ModTime returns the represented ext inode's mtime, including ext4's
+// two epoch bits and nanoseconds. Other filesystem clocks are not part of
+// FileTree's metadata model.
+func(r ExtFSNode) ModTime()(time.Time,error){
+ if len(r.raw)<128{return time.Time{},extBad("inode not loaded")}
+ sec:=int64(int32(extLE32(r.raw,16)));var ns uint32
+ if len(r.raw)>=140&&extLE16(r.raw,128)>=12{extra:=extLE32(r.raw,136);sec+=int64(extra&3)<<32;ns=extra>>2}
+ if ns>=1000000000{return time.Time{},extBad("inode timestamp nanoseconds")};return time.Unix(sec,int64(ns)),nil
+}
+// Xattrs reads exact attribute names and binary values from the selected
+// inode only. It never applies an attribute to a host path.
+func(v *ExtFSView) Xattrs(n uint32)([]FileTreeXattr,error){
+ r,e:=v.Inode(n);if e!=nil{return nil,e};b:=r.raw
+ out:=map[string][]byte{}
+ parse:=func(b []byte,at,base int,external bool)error{
+  var ranges []VolumeRange;var prevIndex,prevLen int=-1,-1;var prevName string
+  for {if at<0||at+4>len(b){return extBad("xattr entry terminator")};if extLE32(b,at)==0{at+=4;break};if at+16>len(b){return extBad("xattr entry header")}
+   l,idx:=int(b[at]),int(b[at+1]);off,sz:=int(extLE16(b,at+2)),int64(extLE32(b,at+8));if extLE32(b,at+4)!=0{return extBad("external attribute inode unsupported")}
+   end:=(at+16+l+3)&^3;if end>len(b){return extBad("xattr entry extent")};raw:=string(b[at+16:at+16+l]);var prefix string
+   switch idx{case 0:case 1:prefix="user.";case 2:prefix="system.posix_acl_access";case 3:prefix="system.posix_acl_default";case 4:prefix="trusted.";case 6:prefix="security.";case 7:prefix="system.";case 8:prefix="system.richacl";default:return extBad("unknown xattr namespace")}
+   if (idx==2||idx==3||idx==8)&&l!=0||!ftXattrNameOK(prefix+raw){return extBad("xattr name")}
+   if external&&(idx<prevIndex||idx==prevIndex&&(l<prevLen||l==prevLen&&raw<=prevName)){return extBad("xattr name ordering")};prevIndex,prevLen,prevName=idx,l,raw
+   name:=prefix+raw;if _,exists:=out[name];exists{return extBad("duplicate xattr name")}
+   if sz==0{out[name]=[]byte{}}else{
+    start:=int64(base)+int64(off);if off%4!=0||start<0||start>int64(len(b))||sz>int64(len(b))-start{return extBad("xattr value extent")}
+    out[name]=append([]byte(nil),b[start:start+sz]...);ranges=append(ranges,VolumeRange{start,sz})
+   };at=end
+  }
+  slices.SortFunc(ranges,func(a,b VolumeRange)int{if x:=cmp.Compare(a.Off,b.Off);x!=0{return x};return cmp.Compare(a.Len,b.Len)})
+  edge:=int64(at);var prev VolumeRange
+  for i,x:=range ranges{if i>0&&x==prev{continue};if x.Off<edge{return extBad("xattr overlapping values or entry table")};edge=x.Off+x.Len;prev=x}
+  return nil
+ }
+ if len(b)>128{extra:=int(extLE16(b,128));if extra%4!=0||extra>len(b)-128{return nil,extBad("inode extra size")};at:=128+extra;if at+4<=len(b)&&extLE32(b,at)==0xea020000{if e=parse(b,at+4,at+4,false);e!=nil{return nil,e}}}
+ acl:=int64(extLE32(b,104));if v.inc&0x80!=0{acl|=int64(extLE16(b,118))<<32}
+ if acl!=0{
+  x,e:=v.blockRead(acl);if e!=nil{return nil,e};if len(x)<32||extLE32(x,0)!=0xea020000||extLE32(x,4)==0||extLE32(x,8)!=1||!bytes.Equal(x[20:32],make([]byte,12)){return nil,extBad("xattr block header")}
+  if v.checksum{want:=extLE32(x,16);clear(x[16:20]);var num [8]byte;binary.LittleEndian.PutUint64(num[:],uint64(acl));got:=extCRC(extCRC(v.seed,num[:]),x);binary.LittleEndian.PutUint32(x[16:],want);if got!=want{return nil,extBad("xattr block checksum")}}
+  if e=parse(x,32,0,true);e!=nil{return nil,e}
+ }
+ names:=make([]string,0,len(out));for name:=range out{names=append(names,name)};sort.Strings(names);result:=make([]FileTreeXattr,0,len(names));for _,name:=range names{result=append(result,FileTreeXattr{Name:name,Value:out[name]})};return result,nil
+}

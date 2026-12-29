@@ -1,0 +1,443 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3e44b1798a63e16eb9c88c84a2336c5ec6efdeab5449df900f405afa41f70349"
++const rgProducerSource = "cd8996e9542d72faffe452a2186d9743c90e99e4d8e116dd954df7056b8bde84"
+ 
+ // END rgProducerSource
+ 
+@@ -342179,6 +342179,9 @@
+ // path traversal or live mount is performed. Selected metadata is validated,
+ // not a claim that the entire filesystem or every unvisited inode is sound.
+ type ExtFSView struct {
++	hashSeed                                                                          [4]uint32
++	hashFlags                                                                         uint32
++	routeCache                                                                        map[uint32]*extRoutePlan
+ 	r                                                                                 io.ReaderAt
+ 	offset, size, block, blocks, first, bpg, ipg, inodes, inodeSize, descSize, groups int64
+ 	inc, ro, seed                                                                     uint32
+@@ -342284,6 +342287,10 @@
+ 		return nil, extBad("group geometry")
+ 	}
+ 	v.checksum = v.ro&0x400 != 0
++	for i := range v.hashSeed {
++		v.hashSeed[i] = extLE32(b, 0xec+4*i)
++	}
++	v.hashFlags = extLE32(b, 0x160)
+ 	v.seed = extCRC(math.MaxUint32, b[104:120])
+ 	if v.inc&0x2000 != 0 {
+ 		v.seed = extLE32(b, 0x270)
+@@ -342797,6 +342804,17 @@
+ 		if name == "" || name == "." || name == ".." {
+ 			return ExtFSNode{}, extBad("explicit path component required")
+ 		}
++		if v.owner != nil && node.Flags&0x1000 != 0 {
++			next, found, e := v.lookupHTree(node, name)
++			if e != nil {
++				return ExtFSNode{}, e
++			}
++			if !found {
++				return ExtFSNode{}, os.ErrNotExist
++			}
++			node = next
++			continue
++		}
+ 		found := false
+ 		var next ExtFSNode
+ 		if e = v.ListDir(node.Inode, func(x ExtFSEntry) error {
+@@ -342832,6 +342850,9 @@
+ 	return r
+ }
+ func (v *ExtFSView) listHTree(r ExtFSNode, fn func(ExtFSEntry) error) error {
++	return v.listHTreeProof(r, fn, nil)
++}
++func (v *ExtFSView) listHTreeProof(r ExtFSNode, fn func(ExtFSEntry) error, proof *extRouteProof) error {
+ 	blocks := r.Size / v.block
+ 	if blocks < 2 || r.Size%v.block != 0 {
+ 		return extBad("HTree directory geometry")
+@@ -342868,54 +342889,19 @@
+ 	if parent.Mode&0xf000 != 0x4000 {
+ 		return extBad("HTree parent inode")
+ 	}
+-	var walk func([]byte, int, int) error
+-	leaf := func(b []byte) error {
+-		end := len(b)
+-		if v.checksum {
+-			if end < 12 || extLE32(b, end-12) != 0 || extLE16(b, end-8) != 12 || b[end-6] != 0 || b[end-5] != 0xde || extCRC(r.seed, b[:end-12]) != extLE32(b, end-4) {
+-				return extBad("HTree leaf checksum")
+-			}
+-			end -= 12
++	if proof != nil {
++		proof.version = root[28]
++		if proof.version <= 2 && v.hashFlags&3 == 2 {
++			proof.version += 3
++		} else if proof.version <= 2 && v.hashFlags&3 != 1 {
++			proof.disable()
+ 		}
+-		for at := 0; at < end; {
+-			if end-at < 8 {
+-				return extBad("HTree leaf header")
+-			}
+-			n, rec, l, k := extLE32(b, at), extDirRecLen(b, at+4, v.block), int(b[at+6]), b[at+7]
+-			if v.inc&2 == 0 {
+-				l = int(extLE16(b, at+6))
+-				k = 0
+-			}
+-			if rec < 8 || rec%4 != 0 || rec > end-at || l > rec-8 {
+-				return extBad("HTree leaf extent")
+-			}
+-			if n != 0 {
+-				name := b[at+8 : at+8+l]
+-				if l == 0 || bytes.IndexByte(name, 0) >= 0 || bytes.IndexByte(name, '/') >= 0 || string(name) == "." || string(name) == ".." {
+-					return extBad("HTree leaf name")
+-				}
+-				x, e := v.Inode(n)
+-				if e != nil {
+-					return e
+-				}
+-				want := byte(1)
+-				if x.Mode&0xf000 == 0x4000 {
+-					want = 2
+-				} else if x.Mode&0xf000 == 0xa000 {
+-					want = 7
+-				}
+-				if k != 0 && k != want {
+-					return extBad("HTree leaf type")
+-				}
+-				if e = fn(ExtFSEntry{Name: append([]byte(nil), name...), Node: x}); e != nil {
+-					return e
+-				}
+-			}
+-			at += rec
++		if proof.version > 5 {
++			proof.disable()
+ 		}
+-		return nil
+ 	}
+-	walk = func(b []byte, off, depth int) error {
++	var walk func([]byte, int, int, uint64, uint64) error
++	walk = func(b []byte, off, depth int, lower, upper uint64) error {
+ 		if off+8 > len(b) {
+ 			return extBad("HTree index header")
+ 		}
+@@ -342949,6 +342935,17 @@
+ 				}
+ 			}
+ 			prev = hv
++			lo := uint64(hv)
++			if i == 0 {
++				lo = lower
++			}
++			hi := upper
++			if i+1 < count {
++				hi = uint64(extLE32(b, at+8))
++			}
++			if proof != nil && (lo < lower || hi > upper || lo > hi) {
++				proof.disable()
++			}
+ 			k := int64(extLE32(b, at+4))
+ 			if e := mark(k); e != nil {
+ 				return e
+@@ -342961,16 +342958,26 @@
+ 				if extLE32(z, 0) != 0 || extDirRecLen(z, 4, v.block) != len(z) || z[6] != 0 || z[7] != 0 {
+ 					return extBad("HTree interior header")
+ 				}
+-				if e = walk(z, 8, depth-1); e != nil {
++				if e = walk(z, 8, depth-1, lo, hi); e != nil {
++					return e
++				}
++			} else {
++				if proof != nil {
++					proof.leaf(lo, hi, k)
++				}
++				if e = v.extHTreeLeaf(r, z, "", func(x ExtFSEntry) error {
++					if proof != nil {
++						proof.name(x, lo, hi)
++					}
++					return fn(x)
++				}); e != nil {
+ 					return e
+ 				}
+-			} else if e = leaf(z); e != nil {
+-				return e
+ 			}
+ 		}
+ 		return nil
+ 	}
+-	if e = walk(root, 32, int(root[30])); e != nil {
++	if e = walk(root, 32, int(root[30]), 0, 1<<32); e != nil {
+ 		return e
+ 	}
+ 	if countSeen != blocks {
+@@ -342978,3 +342985,268 @@
+ 	}
+ 	return nil
+ }
++
++func (v *ExtFSView) extHTreeLeaf(r ExtFSNode, b []byte, match string, fn func(ExtFSEntry) error) error {
++	end := len(b)
++	if v.checksum {
++		if end < 12 || extLE32(b, end-12) != 0 || extLE16(b, end-8) != 12 || b[end-6] != 0 || b[end-5] != 0xde || extCRC(r.seed, b[:end-12]) != extLE32(b, end-4) {
++			return extBad("HTree leaf checksum")
++		}
++		end -= 12
++	}
++	for at := 0; at < end; {
++		if end-at < 8 {
++			return extBad("HTree leaf header")
++		}
++		n, rec, l, k := extLE32(b, at), extDirRecLen(b, at+4, v.block), int(b[at+6]), b[at+7]
++		if v.inc&2 == 0 {
++			l = int(extLE16(b, at+6))
++			k = 0
++		}
++		if rec < 8 || rec%4 != 0 || rec > end-at || l > rec-8 {
++			return extBad("HTree leaf extent")
++		}
++		if n != 0 {
++			name := b[at+8 : at+8+l]
++			if l == 0 || bytes.IndexByte(name, 0) >= 0 || bytes.IndexByte(name, '/') >= 0 || string(name) == "." || string(name) == ".." {
++				return extBad("HTree leaf name")
++			}
++			if match != "" && string(name) != match {
++				at += rec
++				continue
++			}
++			x, e := v.Inode(n)
++			if e != nil {
++				return e
++			}
++			want := byte(1)
++			if x.Mode&0xf000 == 0x4000 {
++				want = 2
++			} else if x.Mode&0xf000 == 0xa000 {
++				want = 7
++			}
++			if k != 0 && k != want {
++				return extBad("HTree leaf type")
++			}
++			if e = fn(ExtFSEntry{Name: append([]byte(nil), name...), Node: x}); e != nil {
++				return e
++			}
++		}
++		at += rec
++	}
++	return nil
++}
++
++// Directory hash transforms use the ext4 on-disk format's integer schedules.
++// These are separate from content-integrity hashes (not authentication).
++func extHashFinal(x uint32) uint32 {
++	x &^= 1
++	if x == 0xfffffffe {
++		x = 0xfffffffc
++	}
++	return x
++}
++func extHashWords(data []byte, n int, signed bool) (w [8]uint32) {
++	pad := uint32(len(data)) * 0x01010101
++	data = data[:min(len(data), 4*n)]
++	for i := 0; i < n; i++ {
++		v := pad
++		for _, b := range data[min(i*4, len(data)):min(i*4+4, len(data))] {
++			c := uint32(b)
++			if signed && b >= 128 {
++				c = uint32(int32(int8(b)))
++			}
++			v = v<<8 + c
++		}
++		w[i] = v
++	}
++	return w
++}
++func extHalfMD4(st [4]uint32, w [8]uint32) [4]uint32 {
++	x := st
++	order := [3][8]int{{0, 1, 2, 3, 4, 5, 6, 7}, {1, 3, 5, 7, 0, 2, 4, 6}, {3, 7, 2, 6, 1, 5, 0, 4}}
++	shifts := [3][4]int{{3, 7, 11, 19}, {3, 5, 9, 13}, {3, 9, 11, 15}}
++	constants := [3]uint32{0, 0x5a827999, 0x6ed9eba1}
++	for r := 0; r < 3; r++ {
++		for i, j := range order[r] {
++			a := (-i) & 3
++			b, c, d := x[(a+1)&3], x[(a+2)&3], x[(a+3)&3]
++			var f uint32
++			switch r {
++			case 0:
++				f = b&c | ^b&d
++			case 1:
++				f = b&c | b&d | c&d
++			case 2:
++				f = b ^ c ^ d
++			}
++			x[a] = bits.RotateLeft32(x[a]+f+w[j]+constants[r], shifts[r][i&3])
++		}
++	}
++	for i := range x {
++		x[i] += st[i]
++	}
++	return x
++}
++func extTEA(st [4]uint32, w [8]uint32) [4]uint32 {
++	a, b := st[0], st[1]
++	var sum uint32
++	for i := 0; i < 16; i++ {
++		sum += 0x9e3779b9
++		a += ((b << 4) + w[0]) ^ (b + sum) ^ ((b >> 5) + w[1])
++		b += ((a << 4) + w[2]) ^ (a + sum) ^ ((a >> 5) + w[3])
++	}
++	st[0] += a
++	st[1] += b
++	return st
++}
++func extDirHash(data []byte, version byte, seed [4]uint32) (major, minor uint32, ok bool) {
++	if version > 5 || len(data) == 0 || len(data) > 255 {
++		return 0, 0, false
++	}
++	signed := version < 3
++	mode := version % 3
++	if mode == 0 {
++		a, b := uint32(0x12a3fe2d), uint32(0x37abe8f9)
++		for _, z := range data {
++			c := uint32(z)
++			if signed && z >= 128 {
++				c = uint32(int32(int8(z)))
++			}
++			h := b + (a ^ (c * 7152373))
++			if h&0x80000000 != 0 {
++				h -= 0x7fffffff
++			}
++			a, b = h, a
++		}
++		return extHashFinal(a << 1), 0, true
++	}
++	if seed == ([4]uint32{}) {
++		seed = [4]uint32{0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476}
++	}
++	step := 32
++	if mode == 2 {
++		step = 16
++	}
++	for len(data) > 0 {
++		w := extHashWords(data, step/4, signed)
++		if mode == 1 {
++			seed = extHalfMD4(seed, w)
++		} else {
++			seed = extTEA(seed, w)
++		}
++		data = data[min(step, len(data)):]
++	}
++	if mode == 1 {
++		return extHashFinal(seed[1]), seed[2], true
++	}
++	return extHashFinal(seed[0]), seed[1], true
++}
++
++type extRouteLeaf struct {
++	lower uint32
++	block int64
++}
++type extRoutePlan struct {
++	version byte
++	leaves  []extRouteLeaf
++}
++type extRouteProof struct {
++	version byte
++	seed    [4]uint32
++	valid   bool
++	names   map[string]struct{}
++	bytes   int64
++	leaves  []extRouteLeaf
++}
++
++func (p *extRouteProof) disable() { p.valid = false; p.names = nil; p.leaves = nil }
++func (p *extRouteProof) leaf(lower, upper uint64, k int64) {
++	if !p.valid {
++		return
++	}
++	if lower > math.MaxUint32 || upper > 1<<32 || upper < lower || len(p.leaves) >= 65536 || len(p.leaves) > 0 && uint64(p.leaves[len(p.leaves)-1].lower) > lower {
++		p.disable()
++		return
++	}
++	p.leaves = append(p.leaves, extRouteLeaf{uint32(lower), k})
++}
++func (p *extRouteProof) name(x ExtFSEntry, lower, upper uint64) {
++	if !p.valid {
++		return
++	}
++	h, _, ok := extDirHash(x.Name, p.version, p.seed)
++	if !ok || uint64(h) < lower&^1 || uint64(h) >= upper {
++		p.disable()
++		return
++	}
++	k := string(x.Name)
++	if _, dup := p.names[k]; dup {
++		p.disable()
++		return
++	}
++	p.bytes += int64(len(k) + 64)
++	// This is only a transient cache budget. A directory that exceeds it
++	// remains available through the existing exact full traversal.
++	if p.bytes > 16<<20 {
++		p.disable()
++		return
++	}
++	p.names[k] = struct{}{}
++}
++func (v *ExtFSView) lookupHTree(r ExtFSNode, name string) (ExtFSNode, bool, error) {
++	var result ExtFSNode
++	found := false
++	match := func(x ExtFSEntry) error {
++		if string(x.Name) == name {
++			if found {
++				return extBad("duplicate selected name")
++			}
++			found = true
++			result = x.Node
++		}
++		return nil
++	}
++	v.cacheMu.Lock()
++	plan := v.routeCache[r.Inode]
++	v.cacheMu.Unlock()
++	if plan == nil {
++		proof := &extRouteProof{valid: true, names: map[string]struct{}{}, seed: v.hashSeed}
++		if e := v.listHTreeProof(r, match, proof); e != nil {
++			return result, false, e
++		}
++		if proof.valid && len(proof.leaves) > 0 && proof.leaves[0].lower == 0 {
++			plan = &extRoutePlan{version: proof.version, leaves: proof.leaves}
++			v.cacheMu.Lock()
++			if v.routeCache == nil || len(v.routeCache) >= 8 {
++				v.routeCache = map[uint32]*extRoutePlan{}
++			}
++			v.routeCache[r.Inode] = plan
++			v.cacheMu.Unlock()
++		}
++		return result, found, nil
++	}
++	h, _, ok := extDirHash([]byte(name), plan.version, v.hashSeed)
++	if !ok {
++		e := v.listHTree(r, match)
++		return result, found, e
++	}
++	i := sort.Search(len(plan.leaves), func(i int) bool { return plan.leaves[i].lower > h }) - 1
++	if i < 0 {
++		return result, false, extBad("verified HTree route interval")
++	}
++	b := make([]byte, v.block)
++	for ; i < len(plan.leaves); i++ {
++		k := plan.leaves[i].block
++		if _, e := v.readNodeAt(r, b, k*v.block); e != nil {
++			return result, false, e
++		}
++		if e := v.extHTreeLeaf(r, b, name, match); e != nil {
++			return result, false, e
++		}
++		if i+1 == len(plan.leaves) || plan.leaves[i+1].lower != h|1 {
++			break
++		}
++	}
++	return result, found, nil
++}

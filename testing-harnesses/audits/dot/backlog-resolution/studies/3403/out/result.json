@@ -1,0 +1,37 @@
+{
+  "wire_sha": "257ef3e8fb0151faeed91497ddac96b5049a7fef7a8e10e86aa04a28a56a7379",
+  "source_sha": "ab60149a384a0023c73ba12fb59d766ab4926ba34e78a21ceb7c565c9a555202",
+  "receipts": [
+    {
+      "path": "/alpha/sparse.bin",
+      "name": "user.small",
+      "length": 10,
+      "sha": "1b250ea199bec73d392caad39d1167d6edc43c81f20edead86eea52c52b94fc1"
+    },
+    {
+      "path": "/alpha/sparse.bin",
+      "name": "user.binary",
+      "length": 1024,
+      "sha": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9"
+    },
+    {
+      "path": "/alpha/sparse.bin",
+      "name": "user.empty",
+      "length": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/alpha/hardlink",
+      "name": "user.linked",
+      "length": 9,
+      "sha": "18e74f0f15af08d02795b5f5f4552e0bad5bcd15c354a8546ad90da86a2062a0"
+    },
+    {
+      "path": "/alpha/symlink",
+      "name": "user.link",
+      "length": 12,
+      "sha": "597daf1a3c1c84157792053bb6f02afd2ed99e350a122e3ac0485bfb3bd6c1cc"
+    }
+  ],
+  "replay": "two actual e2fsprogs attribute-edit images exactly equal; e2fsck clean"
+}

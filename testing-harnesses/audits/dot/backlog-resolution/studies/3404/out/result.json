@@ -1,0 +1,110 @@
+{
+  "receipts": [
+    {
+      "file": "ext2.raw",
+      "rows": [
+        {
+          "path": "/a_directory",
+          "inode": 12,
+          "name": "security.selinux",
+          "length": 37,
+          "sha": "d28f24cf8e9925d904e9b51d156ca381cec1fa2a71c612c324160e16c7afde14",
+          "location": "block"
+        },
+        {
+          "path": "/a_directory/a_file",
+          "inode": 13,
+          "name": "user.myxattr",
+          "length": 21,
+          "sha": "020a20a87f957aa2015b220913eebe2518c266255d54ce47eb5026e0e6ecd43a",
+          "location": "block"
+        },
+        {
+          "path": "/a_directory/a_file",
+          "inode": 13,
+          "name": "security.selinux",
+          "length": 37,
+          "sha": "d28f24cf8e9925d904e9b51d156ca381cec1fa2a71c612c324160e16c7afde14",
+          "location": "block"
+        },
+        {
+          "path": "/a_directory/another_file",
+          "inode": 15,
+          "name": "security.selinux",
+          "length": 37,
+          "sha": "d28f24cf8e9925d904e9b51d156ca381cec1fa2a71c612c324160e16c7afde14",
+          "location": "block"
+        },
+        {
+          "path": "/a_link",
+          "inode": 16,
+          "name": "security.selinux",
+          "length": 37,
+          "sha": "d28f24cf8e9925d904e9b51d156ca381cec1fa2a71c612c324160e16c7afde14",
+          "location": "block"
+        },
+        {
+          "path": "/passwords.txt",
+          "inode": 14,
+          "name": "security.selinux",
+          "length": 37,
+          "sha": "d28f24cf8e9925d904e9b51d156ca381cec1fa2a71c612c324160e16c7afde14",
+          "location": "block"
+        }
+      ]
+    },
+    {
+      "file": "xattrs.img",
+      "rows": [
+        {
+          "path": "/alpha/hardlink",
+          "inode": 14,
+          "name": "user.linked",
+          "length": 9,
+          "sha": "18e74f0f15af08d02795b5f5f4552e0bad5bcd15c354a8546ad90da86a2062a0",
+          "location": "inode"
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "inode": 16,
+          "name": "user.small",
+          "length": 10,
+          "sha": "1b250ea199bec73d392caad39d1167d6edc43c81f20edead86eea52c52b94fc1",
+          "location": "inode"
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "inode": 16,
+          "name": "user.empty",
+          "length": 0,
+          "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "location": "inode"
+        },
+        {
+          "path": "/alpha/sparse.bin",
+          "inode": 16,
+          "name": "user.binary",
+          "length": 1024,
+          "sha": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9",
+          "location": "block"
+        },
+        {
+          "path": "/alpha/symlink",
+          "inode": 17,
+          "name": "user.link",
+          "length": 12,
+          "sha": "597daf1a3c1c84157792053bb6f02afd2ed99e350a122e3ac0485bfb3bd6c1cc",
+          "location": "inode"
+        },
+        {
+          "path": "/beta/go",
+          "inode": 14,
+          "name": "user.linked",
+          "length": 9,
+          "sha": "18e74f0f15af08d02795b5f5f4552e0bad5bcd15c354a8546ad90da86a2062a0",
+          "location": "inode"
+        }
+      ]
+    }
+  ]
+}
