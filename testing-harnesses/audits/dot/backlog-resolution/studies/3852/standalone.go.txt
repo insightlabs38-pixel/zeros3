@@ -1,0 +1,36 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"encoding/json";"fmt";"hash/crc32";"io";"math";"os";"slices";"crypto/sha256")
+type xzStreamContextAt struct{ctx context.Context;r io.ReaderAt}
+func(r xzStreamContextAt)ReadAt(p []byte,o int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};return r.r.ReadAt(p,o)}
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type counted3818 struct{r *bytes.Reader;bytes,calls int64}
+func(r *counted3818)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+type countedFile3850 struct{r io.ReaderAt;bytes,calls int64}
+func(r *countedFile3850)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+type adaptive3850 struct{ctx context.Context;r io.ReaderAt;size int64;win,maxWin,threshold,streak int;active,anchored,emptyOnly bool;logical,prior int64;buf []byte;base int64;valid int;hits,fills,promotions int64}
+func(a *adaptive3850)observe(x XZStreamExtent){cost:=a.logical-a.prior;a.prior=a.logical;wire:=x.Wire+x.Padding;qualifies:=wire<=256&&cost>=wire;if a.emptyOnly{qualifies=wire<=256&&x.Raw==0&&x.Blocks==0};if qualifies{a.streak++;if a.streak>=a.threshold{if !a.active{a.active=true;a.promotions++};progress:=a.streak-a.threshold+4;w:=256;switch {case progress>=512:w=16384;case progress>=128:w=4096;case progress>=32:w=1024};w=min(w,a.maxWin);if a.win!=w{a.win=w;a.valid=0}}}else{a.streak=0;a.active=false;a.valid=0}}
+func(a *adaptive3850)ReadAt(p []byte,o int64)(int,error){
+ if e:=a.ctx.Err();e!=nil{return 0,e};n:=int64(len(p));a.logical+=n;if !a.active||n==0||n>int64(a.win)/2||o<0||o>a.size-n{return a.r.ReadAt(p,o)}
+ if a.valid>0&&o>=a.base&&o+n<=a.base+int64(a.valid){copy(p,a.buf[o-a.base:o-a.base+n]);a.hits++;return len(p),nil}
+ base:=o/int64(a.win)*int64(a.win);size:=min(int64(a.win),a.size-base);if a.anchored{end:=o+n;base=max(0,end-int64(a.win));size=end-base};if o+n>base+size{return a.r.ReadAt(p,o)}
+ if cap(a.buf)<a.win{a.buf=make([]byte,a.win)};a.valid=0;got,e:=a.r.ReadAt(a.buf[:size],base);if int64(got)!=size||e!=nil{return a.r.ReadAt(p,o)};a.fills++;a.base=base;a.valid=got
+ if e:=a.ctx.Err();e!=nil{return 0,e};copy(p,a.buf[o-base:o-base+n]);return len(p),nil
+}
+type failWide3851 struct{r *bytes.Reader;calls int;fullError bool}
+func(f *failWide3851)ReadAt(p []byte,o int64)(int,error){f.calls++;if len(p)>8{if f.fullError{n,_:=f.r.ReadAt(p,o);return n,io.EOF};return 0,io.ErrUnexpectedEOF};return f.r.ReadAt(p,o)}
+func main(){
+ for _,full:=range []bool{false,true}{raw:=bytes.Repeat([]byte{1,2,3,4},1024);f:=&failWide3851{r:bytes.NewReader(raw),fullError:full};a:=&adaptive3850{ctx:context.Background(),r:f,size:int64(len(raw)),win:256,maxWin:16384,active:true,threshold:4};var q [4]byte;n,e:=a.ReadAt(q[:],32);if e!=nil||n!=4||!bytes.Equal(q[:],raw[32:36])||f.calls!=2||a.valid!=0{panic("failed speculation changed exact requested read")}}
+
+ var rows []struct{Name,Path,WireSHA string;Wire,Raw int64;Many int};var manifest []map[string]any;b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)};if e=json.Unmarshal(b,&manifest);e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)};var out []map[string]any
+ for j,x:=range rows {f,e:=os.Open(x.Path);if e!=nil{panic(e)};h:=sha256.New();n,e:=io.Copy(h,f);if e!=nil||n!=x.Wire||fmt.Sprintf("%x",h.Sum(nil))!=manifest[j]["wire_sha"]{panic("actual source")};a:=&countedFile3850{r:f};stock,e:=planXZStreams(context.Background(),a,x.Wire,x.Raw,4<<20,2000000);if e!=nil{panic(e)};if x.Many>0&&len(stock)!=x.Many{panic("actual count")}
+   for _,emptyOnly:=range []bool{false,true}{win:=16384;threshold:=32;if emptyOnly{threshold=64};ctx:=context.Background();r:=&countedFile3850{r:f};ad:=&adaptive3850{ctx:ctx,r:r,size:x.Wire,maxWin:win,threshold:threshold,anchored:true,emptyOnly:emptyOnly};seen:=0
+    _,e:=walkReverse3818(ctx,ad,x.Wire,x.Raw,4<<20,2000000,func(q XZStreamExtent)error{if seen>=len(stock)||q!=stock[len(stock)-1-seen]{return fmt.Errorf("exact descriptor %d",seen)};seen++;ad.observe(q);return nil});if e!=nil||seen!=len(stock){panic(fmt.Sprint(e,seen,len(stock)))};if ad.promotions==0&&(r.bytes!=a.bytes||r.calls!=a.calls){panic("ordinary control changed")}
+    ctx,cancel:=context.WithCancel(context.Background());cancel();r2:=&countedFile3850{r:f};a2:=&adaptive3850{ctx:ctx,r:r2,size:x.Wire,win:win,threshold:4};if _,e=walkReverse3818(ctx,a2,x.Wire,x.Raw,4<<20,2000000,func(XZStreamExtent)error{return nil});e==nil||r2.calls!=0{panic("cancel source read")}
+    out=append(out,map[string]any{"name":x.Name,"members":seen,"max_window":win,"empty_only":emptyOnly,"threshold":threshold,"logical_requested":ad.logical,"stock_bytes":a.bytes,"stock_calls":a.calls,"adaptive_bytes":r.bytes,"adaptive_calls":r.calls,"fills":ad.fills,"hits":ad.hits,"promotions":ad.promotions,"cache_capacity":cap(ad.buf)})
+   };f.Close()
+ };j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}

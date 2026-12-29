@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342788,11 +342788,86 @@
+ 	SHA256          [32]byte
+ }
+ 
++// xzStreamMetaWindow amortizes only runs of small metadata-heavy members. It
++// grows after repeated observed benefit and stops on ordinary/larger members.
++// Speculative reads never turn an unrelated range error into a requested error.
++type xzStreamMetaWindow struct {
++	ctx                   context.Context
++	source                io.ReaderAt
++	size, requested, base int64
++	streak, window, valid int
++	buf                   []byte
++}
++
++func (w *xzStreamMetaWindow) observe(x XZStreamExtent) {
++	wire := x.Wire + x.Padding
++	cost := w.requested
++	w.requested = 0
++	if wire > 256 || cost < wire {
++		w.streak, w.window, w.valid = 0, 0, 0
++		return
++	}
++	if w.streak < 544 {
++		w.streak++
++	}
++	if w.streak < 32 {
++		return
++	}
++	progress := w.streak - 32 + 4
++	n := 256
++	switch {
++	case progress >= 512:
++		n = 16 << 10
++	case progress >= 128:
++		n = 4 << 10
++	case progress >= 32:
++		n = 1 << 10
++	}
++	if w.window != n {
++		w.window, w.valid = n, 0
++	}
++}
++
++func (w *xzStreamMetaWindow) ReadAt(p []byte, off int64) (int, error) {
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	n := int64(len(p))
++	if w.requested > math.MaxInt64-n {
++		w.requested = math.MaxInt64
++	} else {
++		w.requested += n
++	}
++	if w.window == 0 || n == 0 || n > int64(w.window)/2 || off < 0 || off > w.size-n {
++		return w.source.ReadAt(p, off)
++	}
++	if w.valid > 0 && off >= w.base && off+n <= w.base+int64(w.valid) {
++		return copy(p, w.buf[off-w.base:off-w.base+n]), nil
++	}
++	end := off + n
++	base := max(int64(0), end-int64(w.window))
++	size := end - base
++	if cap(w.buf) < w.window {
++		w.buf = make([]byte, w.window)
++	}
++	w.valid = 0
++	got, err := w.source.ReadAt(w.buf[:size], base)
++	if e := w.ctx.Err(); e != nil {
++		return 0, e
++	}
++	if int64(got) != size || err != nil {
++		return w.source.ReadAt(p, off)
++	}
++	w.base, w.valid = base, got
++	return copy(p, w.buf[off-base:off-base+n]), nil
++}
++
+ func walkXZStreamsReverse(ctx context.Context, r io.ReaderAt, size, want, maxIndex int64, maxStreams int, emit func(XZStreamExtent) error) error {
+ 	if ctx == nil || r == nil || size < 32 || size%4 != 0 || want < 0 || maxIndex < 8 || maxStreams < 1 {
+ 		return fmt.Errorf("XZ concatenated bounds")
+ 	}
+-	r = xzStreamContextAt{ctx, r}
++	window := xzStreamMetaWindow{ctx: ctx, source: r, size: size}
++	r = &window
+ 	read := func(off int64, p []byte) error {
+ 		if off < 0 || off > size-int64(len(p)) {
+ 			return io.ErrUnexpectedEOF
+@@ -342901,9 +342976,11 @@
+ 		if !bytes.Equal(h[:6], []byte{0xfd, 0x37, 0x7a, 0x58, 0x5a, 0}) || !bytes.Equal(h[6:8], f[8:10]) || crc32.ChecksumIEEE(h[6:8]) != binary.LittleEndian.Uint32(h[8:]) {
+ 			return fmt.Errorf("XZ stream header")
+ 		}
+-		if e := emit(XZStreamExtent{Offset: start, Wire: end - start, Raw: raw, Blocks: blocks, Padding: pad, Flags: f[9]}); e != nil {
++		member := XZStreamExtent{Offset: start, Wire: end - start, Raw: raw, Blocks: blocks, Padding: pad, Flags: f[9]}
++		if e := emit(member); e != nil {
+ 			return e
+ 		}
++		window.observe(member)
+ 		count++
+ 		total += raw
+ 		end = start
