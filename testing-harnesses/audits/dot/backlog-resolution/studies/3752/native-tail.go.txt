@@ -1,0 +1,24 @@
+func TestBacklogNativeMumbling3752(t *testing.T){
+ base:="/workspace/scratch/59970b1bf780/zs-mumbling3751";m,e:=os.ReadFile("/tmp/zs-resume/studies/3751/out/producer.json");if e!=nil{t.Fatal(e)}
+ type row struct{Name string;Limit,Cardinality int;Ref string `json:"reference_sha"`;Positions string `json:"position_sha"`}
+ var rows []row;if e=json.Unmarshal(m,&rows);e!=nil{t.Fatal(e)};if len(rows)!=33{t.Fatal("actual cases")}
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ s,e:=OpenStore(t.TempDir());must(e);defer func(){if s!=nil{s.Close()}}();w,e:=s.fileTreeNew();must(e);_,e=w.SyncDir(base,"/",FileTreeSyncOptions{Checksum:true,NoXattrs:true});must(e);root,e:=w.Commit();must(e);must(w.Close())
+ verify:=func(full bool){
+  r,e:=s.FileTreeOpenReader(root.Tree,root.Gen);must(e);defer r.Close();views:=map[string]*mumblingView3752{}
+  for _,row:=range rows{
+   f,e:=r.Open("/"+row.Name+"/official.bin");must(e);p,e:=r.Open("/"+row.Name+"/positions.bin");must(e)
+   physical,e:=io.ReadAll(io.NewSectionReader(f,0,f.Info.Size));must(e);if fmt.Sprintf("%x",sha256.Sum256(physical))!=row.Ref{t.Fatal("official wire identity",row.Name)}
+   raw,e:=io.ReadAll(io.NewSectionReader(p,0,p.Info.Size));must(e);if fmt.Sprintf("%x",sha256.Sum256(raw))!=row.Positions||len(raw)!=4*row.Cardinality{t.Fatal("position identity",row.Name)}
+   want:=make([]int,row.Cardinality);set:=map[int]bool{};for i:=range want{want[i]=int(binary.LittleEndian.Uint32(raw[i*4:]));set[want[i]]=true}
+   rr:=&mbCount3752{r:f};x,e:=openMumbling3752(rr,f.Info.Size);must(e);header:=rr.bytes;if x.card!=row.Cardinality{t.Fatal("cardinality",row.Name)};must(x.validate(context.Background()));if rr.bytes!=f.Info.Size{t.Fatal("full structural read",rr.bytes,f.Info.Size)}
+   if full{got:=make([]int,0,len(want));must(x.visit(context.Background(),0,row.Limit,func(i int)error{got=append(got,i);return nil}));if !reflect.DeepEqual(got,want){t.Fatal("full exact positions",row.Name)}}
+   rr.bytes=0;rr.calls=0;random:=rand.New(rand.NewSource(3752));for i:=0;i<128;i++{pos:=random.Intn(row.Limit);ok,e:=x.contains(pos);must(e);if ok!=set[pos]{t.Fatal("selected",row.Name,pos)}};if rr.bytes>4096{t.Fatal("bounded selected payload")}
+   t.Logf("actual %s wire=%d cardinality=%d descriptor input=%d selected bytes=%d calls=%d reopen=%t",row.Name,f.Info.Size,x.card,header,rr.bytes,rr.calls,!full);views[row.Name]=x
+  }
+  // Cross three exact actual position sets: deleted and replaced disjoint,
+  // union equals both. This is a proxy for v4 tracking, not a manifest reader.
+  d,rep,u:=views["actual-lines-deleted"],views["actual-lines-replaced"],views["actual-lines-union"];deletes:=map[int]bool{};must(d.visit(context.Background(),0,300371,func(i int)error{deletes[i]=true;return nil}));must(rep.visit(context.Background(),0,300371,func(i int)error{if deletes[i]{return fmt.Errorf("overlap")};deletes[i]=true;return nil}));count:=0;must(u.visit(context.Background(),0,300371,func(i int)error{if !deletes[i]{return fmt.Errorf("missing union entry")};count++;return nil}));if count!=len(deletes){t.Fatal("tracking union",count,len(deletes))}
+ }
+ verify(true);z,e:=s.Verify(true);must(e);if !z.OK(){t.Fatal(z.Issues)};path:=s.root;must(s.Close());s=nil;s,e=OpenStore(path);must(e);verify(false)
+}
