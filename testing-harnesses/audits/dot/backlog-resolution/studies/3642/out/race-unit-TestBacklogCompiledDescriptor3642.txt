@@ -1,0 +1,35 @@
+=== RUN   TestBacklogCompiledDescriptor3642
+=== RUN   TestBacklogCompiledDescriptor3642/source-16384-exact
+    regression_test.go:133: actual compiled source stride=16384 frame=128 recipe=28153 complete=32807 exceeds packed cap=false exact SHA=ff1e54de4dbcef68f6870b9be1a059d9bdefe42c3567537a67139f2cd12fe422
+    regression_test.go:177: actual producer source stride=16384 logical=32807 descriptor=false records=76 frames=128 exact original commitment
+    regression_test.go:179: actual direct compiled layout exact: 32807 bytes and 1 header refs
+=== RUN   TestBacklogCompiledDescriptor3642/source-1536-exact
+    regression_test.go:133: actual compiled source stride=1536 frame=1366 recipe=215721 complete=262468 exceeds packed cap=true exact SHA=339d40d71f7378900db3b0f0c5ad6d5a3b90546b7f893d653764f5076fdf625a
+    regression_test.go:177: actual producer source stride=1536 logical=262468 descriptor=true records=700 frames=1366 exact original commitment
+    regression_test.go:179: actual kept descriptor optimizer options=2 planned=566087
+    regression_test.go:179: actual automatic root=262468 compact=false physical header refs=6 exact native transfer=547020
+=== RUN   TestBacklogCompiledDescriptor3642/source-1024-exact
+    regression_test.go:133: actual compiled source stride=1024 frame=2048 recipe=165373 complete=235343 exceeds packed cap=false exact SHA=931159c4d7dbcb5949bcaa3fd6011de82be153c8fb8b50e0bcf0fbeac6be0c08
+    regression_test.go:177: actual producer source stride=1024 logical=235343 descriptor=false records=1037 frames=2048 exact original commitment
+    regression_test.go:179: actual direct compiled layout exact: 235343 bytes and 1 header refs
+=== RUN   TestBacklogCompiledDescriptor3642/source-768-exact
+    regression_test.go:133: actual compiled source stride=768 frame=2732 recipe=193239 complete=286465 exceeds packed cap=true exact SHA=610eca54d3519cf48512c2209b7dffce5e163861f8742b67306c6d8f45b06653
+    regression_test.go:177: actual producer source stride=768 logical=286465 descriptor=true records=1382 frames=2732 exact original commitment
+    regression_test.go:179: actual automatic root=286465 compact=true physical header refs=4 exact native transfer=620578
+=== RUN   TestBacklogCompiledDescriptor3642/elf-4096-exact
+    regression_test.go:133: actual compiled elf stride=4096 frame=512 recipe=165343 complete=183377 exceeds packed cap=false exact SHA=8a66bfc232073bdac3e8f2fc822b515d585d8983ebed00ed2f0090f0ddfae9b0
+    regression_test.go:177: actual producer elf stride=4096 logical=183377 descriptor=false records=277 frames=512 exact original commitment
+    regression_test.go:179: actual direct compiled layout exact: 183377 bytes and 1 header refs
+=== RUN   TestBacklogCompiledDescriptor3642/elf-1024-exact
+    regression_test.go:91: actual ELF recipe still refused stride=1024: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogCompiledDescriptor3642/elf-768-exact
+    regression_test.go:91: actual ELF recipe still refused stride=768: representation: corrupt: invalid DEFLATE translation
+--- PASS: TestBacklogCompiledDescriptor3642 (89.83s)
+    --- PASS: TestBacklogCompiledDescriptor3642/source-16384-exact (5.95s)
+    --- PASS: TestBacklogCompiledDescriptor3642/source-1536-exact (41.48s)
+    --- PASS: TestBacklogCompiledDescriptor3642/source-1024-exact (6.37s)
+    --- PASS: TestBacklogCompiledDescriptor3642/source-768-exact (14.79s)
+    --- PASS: TestBacklogCompiledDescriptor3642/elf-4096-exact (9.22s)
+    --- PASS: TestBacklogCompiledDescriptor3642/elf-1024-exact (6.44s)
+    --- PASS: TestBacklogCompiledDescriptor3642/elf-768-exact (5.48s)
+PASS
