@@ -56,7 +56,7 @@ func (t *FileTree) removeBelowPaged(dir uint64, page func(uint64, string, []ftRe
 	}
 }
 '''
-newfunc=subprocess.check_output(['/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/gofmt'],input=('package main\n\n'+newfunc).encode()).decode().split('package main\n\n',1)[1]
+newfunc=subprocess.check_output(['gofmt'],input=('package main\n\n'+newfunc).encode()).decode().split('package main\n\n',1)[1]
 new=old[:a]+newfunc+old[b:];needle='''\t\terr := t.remove(path, true)
 \t\tif errors.Is(err, fs.ErrNotExist) {''';assert new.count(needle)==1
 new=new.replace(needle,'''\t\terr := t.remove(path, true)

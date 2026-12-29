@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeNixConcatenatedTransport3817
+=== RUN   TestBacklogNativeNixConcatenatedTransport3817/nix-source/single
+    regression_test.go:97: source=nix-source profile=single wire=394596 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixConcatenatedTransport3817/nix-source/mixed
+    regression_test.go:97: source=nix-source profile=mixed wire=823784 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixConcatenatedTransport3817/holdout-4MiB/single
+    regression_test.go:97: source=holdout-4MiB profile=single wire=415376 raw=72630184 copied=5549992 zero=67080192
+=== RUN   TestBacklogNativeNixConcatenatedTransport3817/holdout-4MiB/mixed
+    regression_test.go:97: source=holdout-4MiB profile=mixed wire=838264 raw=72630184 copied=5549992 zero=67080192
+--- PASS: TestBacklogNativeNixConcatenatedTransport3817 (3.41s)
+    --- PASS: TestBacklogNativeNixConcatenatedTransport3817/nix-source/single (0.15s)
+    --- PASS: TestBacklogNativeNixConcatenatedTransport3817/nix-source/mixed (0.19s)
+    --- PASS: TestBacklogNativeNixConcatenatedTransport3817/holdout-4MiB/single (0.75s)
+    --- PASS: TestBacklogNativeNixConcatenatedTransport3817/holdout-4MiB/mixed (2.32s)
+PASS
