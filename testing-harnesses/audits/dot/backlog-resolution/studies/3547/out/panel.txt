@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeNARWriter3547
+    regression_test.go:110: actual NAR writer original wire=4472360 logical=4238427 files=1209 dirs=3 links=1
+    regression_test.go:110: actual NAR writer holdout wire=72630184 logical=72395867 files=1211 dirs=3 links=1
+    regression_test.go:110: actual NAR writer control wire=704 logical=36 files=2 dirs=1 links=1
+    regression_test.go:110: actual NAR writer root-file wire=136 logical=18 files=1 dirs=0 links=0
+    regression_test.go:110: actual NAR writer root-link wire=120 logical=0 files=0 dirs=0 links=1
+    regression_test.go:110: actual NAR writer rawnames wire=1288 logical=46 files=5 dirs=1 links=1
+    regression_test.go:110: actual NAR writer deep wire=21808 logical=20 files=1 dirs=129 links=0
+--- PASS: TestBacklogNativeNARWriter3547 (0.40s)
+PASS

@@ -1,0 +1,21 @@
+// NixFingerprint is the exact intrinsic signature message of the supported
+// Nix narinfo SHA256 profile. Transport and content-address metadata are not
+// signed by this message; callers still verify wire and NAR identities.
+func(n NixNarInfo)NixFingerprint()([]byte,error){
+ if n.NarSize<=0||!path.IsAbs(n.StorePath)||path.Clean(n.StorePath)!=n.StorePath||!nixNarStoreBase(path.Base(n.StorePath))||strings.ContainsAny(n.StorePath,";,\x00\r\n"){return nil,nixNarBad("invalid signed store identity")}
+ refs:=make([]string,0,len(n.References));seen:=make(map[string]bool,len(n.References))
+ for _,r:=range n.References{if !nixNarStoreBase(r)||strings.ContainsAny(r,";,")||seen[r]{return nil,nixNarBad("invalid signed reference")};seen[r]=true;refs=append(refs,path.Join(path.Dir(n.StorePath),r))}
+ sort.Strings(refs);var h [52]byte
+ for i:=range h{at:=(51-i)*5;v:=0;for j:=0;j<5&&at+j<256;j++{bit:=at+j;if n.NarHash[bit/8]&(1<<(bit&7))!=0{v|=1<<j}};h[i]=nix32Alphabet[v]}
+ return []byte("1;"+n.StorePath+";sha256:"+string(h[:])+";"+strconv.FormatInt(n.NarSize,10)+";"+strings.Join(refs,",")),nil
+}
+// VerifyNixSignature verifies at least one signature from the explicitly
+// supplied pinned public key (name:base64). It does not infer trust from CA
+// or from the key name, and does not check the object payload.
+func(n NixNarInfo)VerifyNixSignature(publicKey string)error{
+ name,enc,ok:=strings.Cut(publicKey,":");if !ok||name==""||strings.ContainsAny(name," \t\r\n\x00"){return nixNarBad("invalid pinned public key")}
+ key,e:=base64.StdEncoding.Strict().DecodeString(enc);if e!=nil||len(key)!=ed25519.PublicKeySize||base64.StdEncoding.EncodeToString(key)!=enc{return nixNarBad("invalid pinned Ed25519 public key")}
+ fp,e:=n.NixFingerprint();if e!=nil{return e}
+ for _,raw:=range n.Signatures{k,sig,ok:=strings.Cut(raw,":");if !ok||k!=name{continue};b,e:=base64.StdEncoding.Strict().DecodeString(sig);if e!=nil||len(b)!=ed25519.SignatureSize||base64.StdEncoding.EncodeToString(b)!=sig{continue};if ed25519.Verify(ed25519.PublicKey(key),fp,b){return nil}}
+ return nixNarBad("no valid signature from pinned key")
+}
