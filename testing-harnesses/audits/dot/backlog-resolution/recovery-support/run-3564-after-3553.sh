@@ -8,4 +8,4 @@ if test -f studies/3564/out/qualification.exit;then exit 0;fi
 test -f studies/3553/out/qualification.exit && test "$(cat studies/3553/out/qualification.exit)" = 0 || exit 0
 w=$(mktemp -d "$TMPDIR/nix-ca-path.XXXXXX");trap 'rm -rf "$w"' EXIT;cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/3553/out/candidate.patch);blob=$(cat studies/3553/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
 python studies/3564/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-early-checkpoint-20261229.sh "$w/zeros3.go" "$blob" studies/3564 '^TestBacklogNativeNixCAPath3564$' producer_guard235_test.go owner_helpers1467_test.go studies/3564/out
+bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3564 '^TestBacklogNativeNixCAPath3564$' producer_guard235_test.go owner_helpers1467_test.go studies/3564/out
