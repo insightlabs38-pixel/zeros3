@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeHostRollbackRestore3980
+    regression_test.go:321: actual host capture files=37 bytesRead=4390912 hostAllocated=4390912 nativeBefore=4386816 nativeWithNext=4452352 forwardUnchanged=20840448 rollbackUnchanged=20840448 forwardWritten=131072 rollbackWritten=196608 receipts exact
+--- PASS: TestBacklogNativeHostRollbackRestore3980 (5.73s)
+=== RUN   TestBacklogNativeHostRollbackCapture3956
+    stock_oracle_test.go:223: actual host capture files=37 bytesRead=4390912 hostAllocated=4390912 nativeBefore=4386816 nativeWithNext=4452352 forwardUnchanged=20840448 rollbackUnchanged=20840448 forwardWritten=131072 rollbackWritten=196608 receipts exact
+--- PASS: TestBacklogNativeHostRollbackCapture3956 (0.93s)
+PASS
