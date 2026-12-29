@@ -1,0 +1,1 @@
+Initial independent raw EROFS composition oracle failed on actual composefs producer's synthetic root whiteout "00". Retain failure as a semantic distinction: raw EROFS view is not the composefs logical namespace. Corrected 3506 explicitly recognizes actual synthetic char-device placeholders of the version-0 profile.

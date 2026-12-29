@@ -1,0 +1,160 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "969d06d1bb843adfaf235c51ab61cdc200fe8a1567daa9cc0c6fba8f90cfd26c"
++const rgProducerSource = "9c34555529bd26cfec454ba12b902f45d1175cbeeec2a1f9a66e62f4d8fcb8b9"
+ 
+ // END rgProducerSource
+ 
+@@ -342192,12 +342192,16 @@
+ 	counts, offsets          []int64
+ }
+ type VerityView struct {
+-	data, tree           io.ReaderAt
+-	dataOwner, treeOwner *VolumeReader
+-	offset               int64
+-	g                    verityGeometry
+-	salt                 []byte
+-	root                 [32]byte
++	cacheMu                           sync.Mutex
++	cache                             map[int64]verityCachedBlock
++	cacheBytes                        int
++	dataBlocks, hashBlocks, cacheHits atomic.Int64
++	data, tree                        io.ReaderAt
++	dataOwner, treeOwner              *VolumeReader
++	offset                            int64
++	g                                 verityGeometry
++	salt                              []byte
++	root                              [32]byte
+ }
+ 
+ func verityBad(s string) error { return fmt.Errorf("dm-verity: %s", s) }
+@@ -342445,6 +342449,9 @@
+ 		return nil, e
+ 	}
+ 	v.dataOwner, v.treeOwner = d, h
++	if h != nil {
++		v.cache = map[int64]verityCachedBlock{}
++	}
+ 	return v, nil
+ }
+ func (v *VerityView) Close() error {
+@@ -342458,6 +342465,69 @@
+ 	return e
+ }
+ func (v *VerityView) Size() int64 { return v.g.size }
++
++// VerityReadStats counts actual source data/hash block reads and hits on
++// previously root-authenticated hash blocks. A cache belongs to exactly
++// one retained native hash-volume generation and one supplied root.
++type VerityReadStats struct{ DataBlocks, HashBlocks, VerifiedCacheHits int64 }
++type verityCachedBlock struct {
++	level int
++	bytes []byte
++}
++type verityPendingBlock struct {
++	off   int64
++	level int
++	bytes []byte
++}
++
++const verityCacheBudget = 1 << 20
++
++func (v *VerityView) Stats() VerityReadStats {
++	return VerityReadStats{v.dataBlocks.Load(), v.hashBlocks.Load(), v.cacheHits.Load()}
++}
++func (v *VerityView) cached(off int64) []byte {
++	if v.cache == nil {
++		return nil
++	}
++	v.cacheMu.Lock()
++	b := v.cache[off].bytes
++	v.cacheMu.Unlock()
++	return b
++}
++func (v *VerityView) admit(blocks []verityPendingBlock) {
++	if v.cache == nil {
++		return
++	}
++	v.cacheMu.Lock()
++	defer v.cacheMu.Unlock()
++	// Upper proof blocks are shared by more data, so retain them ahead
++	// of lower-level entries when the bounded cache is under pressure.
++	for i := len(blocks) - 1; i >= 0; i-- {
++		p := blocks[i]
++		if _, ok := v.cache[p.off]; ok {
++			continue
++		}
++		for v.cacheBytes+len(p.bytes) > verityCacheBudget {
++			victim := int64(-1)
++			level := p.level
++			for key, b := range v.cache {
++				if b.level <= level {
++					victim, level = key, b.level
++				}
++			}
++			if victim < 0 {
++				break
++			}
++			v.cacheBytes -= len(v.cache[victim].bytes)
++			delete(v.cache, victim)
++		}
++		if v.cacheBytes+len(p.bytes) > verityCacheBudget {
++			continue
++		}
++		v.cache[p.off] = verityCachedBlock{p.level, p.bytes}
++		v.cacheBytes += len(p.bytes)
++	}
++}
+ func (v *VerityView) verifyBlock(index int64, data, hash []byte) error {
+ 	g := v.g
+ 	if index < 0 || index >= g.size/g.db {
+@@ -342466,27 +342536,44 @@
+ 	if e := verityRead(v.data, data, v.offset+index*g.db); e != nil {
+ 		return e
+ 	}
++	v.dataBlocks.Add(1)
+ 	sum := verityDigest(v.salt, data)
+ 	j := index
++	var pending []verityPendingBlock
+ 	for i, offset := range g.offsets {
+ 		block, slot := j/g.fan, j%g.fan
+ 		if block >= g.counts[i] {
+ 			return verityBad("proof position")
+ 		}
+-		if e := verityRead(v.tree, hash, offset+block*g.hb); e != nil {
++		pos := offset + block*g.hb
++		if cached := v.cached(pos); cached != nil {
++			if !bytes.Equal(cached[slot*32:slot*32+32], sum[:]) {
++				return verityBad("selected block digest differs")
++			}
++			v.cacheHits.Add(1)
++			v.admit(pending)
++			return nil
++		}
++		if e := verityRead(v.tree, hash, pos); e != nil {
+ 			return e
+ 		}
++		v.hashBlocks.Add(1)
+ 		if !bytes.Equal(hash[slot*32:slot*32+32], sum[:]) {
+ 			return verityBad("selected block digest differs")
+ 		}
+ 		sum = verityDigest(v.salt, hash)
+ 		j = block
++		if v.cache != nil {
++			pending = append(pending, verityPendingBlock{pos, i, append([]byte(nil), hash...)})
++		}
+ 	}
+ 	if sum != v.root {
+ 		return verityBad("trusted root differs")
+ 	}
++	v.admit(pending)
+ 	return nil
+ }
++
+ func (v *VerityView) ReadAt(p []byte, off int64) (int, error) {
+ 	if off < 0 {
+ 		return 0, verityBad("negative selected offset")

@@ -1,0 +1,67 @@
+The Meson build system
+Version: 1.7.2
+Source dir: /workspace/scratch/59970b1bf780/zs-composefs3503/composefs-1.0.8
+Build dir: /workspace/scratch/59970b1bf780/zs-composefs3503/build
+Build type: native build
+Project name: composefs
+Project version: 1.0.8
+C compiler for the host machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+C linker for the host machine: cc ld.bfd 2.44
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Compiler for C supports arguments -Werror=shadow: YES 
+Compiler for C supports arguments -Werror=empty-body: YES 
+Compiler for C supports arguments -Werror=strict-prototypes: YES 
+Compiler for C supports arguments -Werror=missing-prototypes: YES 
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+Compiler for C supports arguments -Werror=format=2 -Werror=format-security -Werror=format-nonliteral: NO 
+Compiler for C supports arguments -Werror=pointer-arith: YES 
+Compiler for C supports arguments -Werror=init-self: YES 
+Compiler for C supports arguments -Werror=missing-declarations: YES 
+Compiler for C supports arguments -Werror=return-type: YES 
+Compiler for C supports arguments -Werror=switch: YES 
+Compiler for C supports arguments -Werror=overflow: YES 
+Compiler for C supports arguments -Werror=int-conversion: YES 
+Compiler for C supports arguments -Werror=parentheses: YES 
+Compiler for C supports arguments -Werror=undef: YES 
+Compiler for C supports arguments -Werror=incompatible-pointer-types: YES 
+Compiler for C supports arguments -Werror=misleading-indentation: YES 
+Compiler for C supports arguments -Werror=missing-include-dirs: YES 
+Compiler for C supports arguments -Wstrict-aliasing=2: YES 
+Compiler for C supports arguments -Werror=unused-result: YES 
+Check usable header "sys/mount.h" : YES 
+Check usable header "sys/capability.h" : NO 
+Dependency fuse3 skipped: feature fuse disabled
+Found pkg-config: YES (/usr/bin/pkg-config) 1.8.1
+Run-time dependency libcrypto found: YES 3.5.10
+Checking for function "getcwd" : YES 
+Checking for function "memset" : YES 
+Checking for function "mmap" : YES 
+Checking for function "munmap" : YES 
+Checking for function "strdup" : YES 
+Check usable header "endian.h" : YES 
+Check usable header "sys/endian.h" : NO 
+Check usable header "machine/endian.h" : NO 
+Checking for function "reallocarray" : YES 
+Checking if "MOUNT_ATTR_IDMAP in linux/mount.h" compiles: YES 
+Checking if "new mount API in sys/mount.h (fsconfig)" compiles: YES 
+Checking if "new mount API in linux/mount.h (fsconfig)" compiles: YES 
+Compiler for C supports arguments -fvisibility=hidden: YES 
+Configuring config.h using configuration
+Run-time dependency threads found: YES
+Program test-units.sh found: YES (/workspace/scratch/59970b1bf780/zs-composefs3503/composefs-1.0.8/tests/test-units.sh)
+Program test-checksums.sh found: YES (/workspace/scratch/59970b1bf780/zs-composefs3503/composefs-1.0.8/tests/test-checksums.sh)
+Program test-dump-filtered.sh found: YES (/workspace/scratch/59970b1bf780/zs-composefs3503/composefs-1.0.8/tests/test-dump-filtered.sh)
+Program test-random-fuse.sh found: YES (/workspace/scratch/59970b1bf780/zs-composefs3503/composefs-1.0.8/tests/test-random-fuse.sh)
+Program test-should-fail.sh found: YES (/workspace/scratch/59970b1bf780/zs-composefs3503/composefs-1.0.8/tests/test-should-fail.sh)
+Program valgrind found: NO
+Program go-md2man skipped: feature man disabled
+Build targets in project: 8
+
+composefs 1.0.8
+
+  User defined options
+    fuse: disabled
+    man : disabled
+
+Found ninja-1.11.1.git.kitware.jobserver-1 at /workspace/scratch/59970b1bf780/zs-composefs3503/build-deps/bin/ninja

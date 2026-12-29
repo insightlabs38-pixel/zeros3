@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3505/reference.py", line 83, in <module>
+    walk(x.root,'');assert set(seen)=={''}|{str(q.relative_to(source))for q in source.rglob('*')}
+    ^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3505/reference.py", line 71, in walk
+    for z,child,typ in x.listdir(n):walk(child,(name+'/'+z).lstrip('/'))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3505/reference.py", line 66, in walk
+    n=x.inode(nid);q=source/name;st=q.lstat();assert n['mode']==st.st_mode and n['uid']==st.st_uid and n['gid']==st.st_gid,(name,n,st)
+                                    ^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 847, in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/59970b1bf780/zs-erofs3448/source/00'

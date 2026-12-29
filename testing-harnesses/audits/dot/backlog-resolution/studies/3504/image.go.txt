@@ -1,0 +1,53 @@
+// VerityImageSpec is the externally bound geometry of a conventional
+// combined dm-verity image. The on-disk superblock does not authenticate
+// these fields and does not contain the trusted root. Callers must bind
+// the complete expected specification, not a root read from the image.
+type VerityImageSpec struct{DataSize,DataBlock,HashBlock,HashOffset int64;UUID [16]byte;Salt []byte;RootHash string}
+type VerityImageOptions struct{VerityOptions;Verify bool;UUID [16]byte;HashOffset int64;ExpectedImageSHA256 string}
+type VerityImageResult struct{ImageVolume,SourceVolume,ImageSHA256 string;Generation,SourceGeneration uint64;SourceOffset,ImageSize,HashTreeSize,NamedBytes,CopiedBytes,HashedBytes int64;Spec VerityImageSpec}
+// verityBuildTree is the common bounded format1 construction. A sink
+// receives the already-correct root-to-leaf block offsets, permitting a
+// standalone hash device or one atomic combined volume.
+func verityBuildTree(ctx context.Context,r io.ReaderAt,offset int64,g verityGeometry,salt []byte,write func([]byte,int64)error)(hashRoot [32]byte,hashed int64,err error){
+ levels:=make([]verityLevel,len(g.counts));for i:=range levels{levels[i].buf=make([]byte,g.hb)};roots:=0;var push func(int,[32]byte)error;var flush func(int)error
+ flush=func(i int)error{l:=&levels[i];if l.used==0{return nil};if l.written>=g.counts[i]{return verityBad("level block count")};off:=g.offsets[i]+l.written*g.hb;if e:=write(l.buf,off);e!=nil{return e};sum:=verityDigest(salt,l.buf);clear(l.buf);l.used=0;l.written++;return push(i+1,sum)}
+ push=func(i int,sum [32]byte)error{if i==len(levels){hashRoot=sum;roots++;if roots!=1{return verityBad("multiple root digests")};return nil};l:=&levels[i];copy(l.buf[l.used:],sum[:]);l.used+=32;if l.used==len(l.buf){return flush(i)};return nil}
+ batch:=max(g.db,(int64(1)<<20)/g.db*g.db);buf:=make([]byte,batch)
+ for at:=int64(0);at<g.size;{if e:=ctx.Err();e!=nil{return hashRoot,hashed,e};n:=min(batch,g.size-at);if e:=verityRead(r,buf[:n],offset+at);e!=nil{return hashRoot,hashed,e};for j:=int64(0);j<n;j+=g.db{if e:=push(0,verityDigest(salt,buf[j:j+g.db]));e!=nil{return hashRoot,hashed,e}};at+=n;hashed+=n}
+ for i:=range levels{if e:=flush(i);e!=nil{return hashRoot,hashed,e};if levels[i].written!=g.counts[i]{return hashRoot,hashed,verityBad("incomplete hash level")}}
+ if roots!=1{return hashRoot,hashed,verityBad("missing root")};return hashRoot,hashed,nil
+}
+func verityImageHeader(g verityGeometry,uuid [16]byte,salt []byte)[]byte{
+ b:=make([]byte,g.hb);copy(b,"verity\x00\x00");binary.LittleEndian.PutUint32(b[8:],1);binary.LittleEndian.PutUint32(b[12:],1);copy(b[16:32],uuid[:]);copy(b[32:64],"sha256");binary.LittleEndian.PutUint32(b[64:],uint32(g.db));binary.LittleEndian.PutUint32(b[68:],uint32(g.hb));binary.LittleEndian.PutUint64(b[72:],uint64(g.size/g.db));binary.LittleEndian.PutUint16(b[80:],uint16(len(salt)));copy(b[88:344],salt);return b
+}
+func(s *Store) VolumeBuildVerityImage(ctx context.Context,id string,gen uint64,o VerityImageOptions)(res VerityImageResult,err error){
+ r,e:=s.VolumeOpenReader(id,gen);if e!=nil{return res,e};defer r.Close();g,e:=veritySelection(r.Size(),o.VerityOptions);if e!=nil{return res,e};hashOffset:=o.HashOffset
+ if hashOffset==0{if g.size>math.MaxInt64-g.hb+1{return res,verityBad("combined image alignment")};hashOffset=(g.size+g.hb-1)&^(g.hb-1)}
+ if hashOffset<g.size||hashOffset%g.hb!=0||hashOffset>math.MaxInt64-g.hb||g.total>math.MaxInt64-hashOffset-g.hb{return res,verityBad("combined image extent")};treeOff:=hashOffset+g.hb;total:=treeOff+g.total;if total>volMaxSize{return res,verityBad("native combined volume capacity")}
+ source:=r.Root();salt:=append([]byte(nil),o.Salt...);res.SourceVolume,res.SourceGeneration,res.SourceOffset,res.ImageSize,res.HashTreeSize=source.Volume,source.Gen,o.Offset,total,g.total;res.Spec=VerityImageSpec{DataSize:g.size,DataBlock:g.db,HashBlock:g.hb,HashOffset:hashOffset,UUID:o.UUID,Salt:salt}
+ geo,e:=VolumeGeometry{volDefaultBlock,volDefaultFanout}.geo();if e!=nil{return res,e};w,e:=s.volWriter(&VolumeRoot{Volume:newUUIDv7(),Size:total,geo:geo},0);if e!=nil{return res,e};defer w.Close();release,e:=s.ingestSlots.acquireFor(ctx,"verity image "+w.vol);if e!=nil{return res,e};defer release()
+ x:=s.rootSources();defer x.held.close();in,e:=x.open(ComposeSource{Volume:source.Volume,Generation:source.Gen});if e!=nil{return res,e};if e=w.compose(x,0,in,o.Offset,g.size);e!=nil{return res,e};res.NamedBytes,res.CopiedBytes=x.named,x.copied
+ write:=func(b []byte,off int64)error{n,e:=w.WriteAt(b,off);if n!=len(b)||e!=nil{return cmp.Or(e,io.ErrShortWrite)};return nil}
+ if e=write(verityImageHeader(g,o.UUID,salt),hashOffset);e!=nil{return res,e}
+ h,hashed,e:=verityBuildTree(ctx,r,o.Offset,g,salt,func(b []byte,off int64)error{return write(b,treeOff+off)});if e!=nil{return res,e};res.HashedBytes=hashed;res.Spec.RootHash=hex.EncodeToString(h[:]);if o.ExpectedRoot!=""&&res.Spec.RootHash!=strings.ToLower(o.ExpectedRoot){return res,verityBad("combined expected root differs")}
+ if o.Verify||o.ExpectedImageSHA256!=""{z:=sha256.New();if _,e=io.CopyBuffer(z,io.NewSectionReader(w,0,total),make([]byte,1<<20));e!=nil{return res,e};res.ImageSHA256=hex.EncodeToString(z.Sum(nil));if o.ExpectedImageSHA256!=""&&res.ImageSHA256!=strings.ToLower(o.ExpectedImageSHA256){return res,verityBad("combined image SHA differs")}}
+ out,e:=w.Commit();if e!=nil{return res,e};res.ImageVolume,res.Generation=out.Volume,out.Gen;return res,nil
+}
+// InspectVerityImage parses only untrusted geometry; it does not establish
+// a root, authenticate a header, or read any data bytes for verification.
+func InspectVerityImage(r io.ReaderAt,size,hashOffset int64)(VerityImageSpec,error){
+ var o VerityImageSpec;if r==nil||size<512||hashOffset<0||hashOffset>size-512{return o,verityBad("combined superblock extent")};var b [512]byte;if e:=verityRead(r,b[:],hashOffset);e!=nil{return o,e}
+ if string(b[:8])!="verity\x00\x00"||binary.LittleEndian.Uint32(b[8:])!=1||binary.LittleEndian.Uint32(b[12:])!=1||string(bytes.TrimRight(b[32:64],"\x00"))!="sha256"{return o,verityBad("combined superblock version or algorithm")}
+ copy(o.UUID[:],b[16:32]);db,hb:=int64(binary.LittleEndian.Uint32(b[64:])),int64(binary.LittleEndian.Uint32(b[68:]));count:=binary.LittleEndian.Uint64(b[72:]);n:=int(binary.LittleEndian.Uint16(b[80:]));if db<=0||count>uint64(math.MaxInt64/db)||n>256{return o,verityBad("combined header geometry")}
+ for _,z:=range b[82:88]{if z!=0{return o,verityBad("combined reserved header fields")}};for _,z:=range b[88+n:]{if z!=0{return o,verityBad("combined salt/header padding")}}
+ g,e:=verityGeometryFor(int64(count)*db,db,hb);if e!=nil{return o,e};if hashOffset<g.size||hashOffset%hb!=0||hashOffset>size-hb||g.total!=size-hashOffset-hb{return o,verityBad("combined hash tree geometry")}
+ if hb>512{pad:=make([]byte,hb-512);if e:=verityRead(r,pad,hashOffset+512);e!=nil{return o,e};for _,z:=range pad{if z!=0{return o,verityBad("combined hash header block padding")}}}
+ o.DataSize,o.DataBlock,o.HashBlock,o.HashOffset=g.size,g.db,g.hb,hashOffset;o.Salt=append([]byte(nil),b[88:88+n]...);return o,nil
+}
+func OpenVerityImage(r io.ReaderAt,size int64,want VerityImageSpec)(*VerityView,error){
+ got,e:=InspectVerityImage(r,size,want.HashOffset);if e!=nil{return nil,e};if got.DataSize!=want.DataSize||got.DataBlock!=want.DataBlock||got.HashBlock!=want.HashBlock||got.HashOffset!=want.HashOffset||got.UUID!=want.UUID||!bytes.Equal(got.Salt,want.Salt){return nil,verityBad("combined trusted geometry differs")}
+ treeOff:=got.HashOffset+got.HashBlock;tree:=io.NewSectionReader(r,treeOff,size-treeOff);return OpenVerityView(r,got.DataSize,tree,size-treeOff,VerityOptions{DataBlock:got.DataBlock,HashBlock:got.HashBlock,Salt:got.Salt,ExpectedRoot:want.RootHash})
+}
+func(s *Store) VolumeOpenVerityImage(id string,gen uint64,want VerityImageSpec)(*VerityView,error){
+ r,e:=s.VolumeOpenReader(id,gen);if e!=nil{return nil,e};v,e:=OpenVerityImage(r,r.Size(),want);if e!=nil{r.Close();return nil,e};v.dataOwner=r;return v,nil
+}

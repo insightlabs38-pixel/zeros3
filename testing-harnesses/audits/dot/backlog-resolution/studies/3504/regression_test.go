@@ -1,0 +1,19 @@
+package main
+import("bytes";"context";"crypto/sha256";"encoding/hex";"encoding/json";"fmt";"io";"os";"os/exec";"path/filepath";"testing")
+func TestBacklogNativeVerityImage3486(t *testing.T){
+ must:=func(e error){t.Helper();if e!=nil{t.Fatal(e)}}
+ type row struct{Name,Data,Salt string;DataSize int64 `json:"data_size"`;DataBlock int64 `json:"data_block"`;HashBlock int64 `json:"hash_block"`;HashOffset int64 `json:"hash_offset"`;RootHash string `json:"root_hash"`;CombinedSHA string `json:"combined_sha"`;CombinedSize int64 `json:"combined_size"`;TreeSize int64 `json:"tree_size"`}
+ var ref struct{Rows []row};b,e:=os.ReadFile("/tmp/zs-resume/studies/3485/out/result.json");must(e);must(json.Unmarshal(b,&ref));if len(ref.Rows)!=8{t.Fatal("actual official profiles")}
+ base:="/workspace/scratch/59970b1bf780";s,e:=OpenStore(t.TempDir());must(e);defer s.Close();var uuid [16]byte;u,e:=hex.DecodeString("12345678123456789abcdef012345678");must(e);copy(uuid[:],u)
+ for j,m:=range ref.Rows{p:=filepath.Join(base,m.Data);src,e:=s.VolumeImportFile(p,VolumeGeometry{volDefaultBlock,volDefaultFanout});must(e);var salt []byte;if m.Salt!="-"{salt,e=hex.DecodeString(m.Salt);must(e)}
+  opts:=VerityImageOptions{VerityOptions:VerityOptions{DataBlock:m.DataBlock,HashBlock:m.HashBlock,Salt:salt,ExpectedRoot:m.RootHash},Verify:true,UUID:uuid,HashOffset:m.HashOffset,ExpectedImageSHA256:m.CombinedSHA}
+  before,e:=s.Volumes();must(e);out,e:=s.VolumeBuildVerityImage(context.Background(),src.Volume,src.Gen,opts);must(e);after,e:=s.Volumes();must(e);if len(after)!=len(before)+1||out.ImageSHA256!=m.CombinedSHA||out.ImageSize!=m.CombinedSize||out.HashTreeSize!=m.TreeSize||out.Spec.RootHash!=m.RootHash||out.HashedBytes!=m.DataSize{t.Fatal("atomic exact combined output",m.Name,out,len(before),len(after))}
+  if j==0{bad:=opts;bad.ExpectedImageSHA256=fmt.Sprintf("%064x",uint64(0));if _,e=s.VolumeBuildVerityImage(context.Background(),src.Volume,src.Gen,bad);e==nil{t.Fatal("wrong complete digest accepted")};a,e:=s.Volumes();must(e);if len(a)!=len(after){t.Fatal("partial combined image publication")}}
+  must(s.VolumeDelete(src.Volume));r,e:=s.VolumeOpenReader(out.ImageVolume,out.Generation);must(e);f,e:=os.Create(filepath.Join(t.TempDir(),"combined.img"));must(e);dst:=f.Name();h:=sha256.New();n,e:=io.Copy(io.MultiWriter(f,h),io.NewSectionReader(r,0,r.Size()));must(e);must(f.Close());must(r.Close());if n!=m.CombinedSize||fmt.Sprintf("%x",h.Sum(nil))!=m.CombinedSHA{t.Fatal("exact image after source retirement")}
+  exe:=filepath.Join(base,"zs-verity3476/root/usr/sbin/veritysetup");q:=exec.Command(exe,fmt.Sprintf("--hash-offset=%d",m.HashOffset),"verify",dst,dst,m.RootHash);q.Env=append(os.Environ(),"LD_LIBRARY_PATH="+filepath.Join(base,"zs-verity3476/root/usr/lib/x86_64-linux-gnu")+":"+filepath.Join(base,"zs-verity3476/root/lib/x86_64-linux-gnu"));log,e:=q.CombinedOutput();if e!=nil{t.Fatalf("actual external verify: %v %s",e,log)}
+  v,e:=s.VolumeOpenVerityImage(out.ImageVolume,out.Generation,out.Spec);must(e);defer v.Close();f,e=os.Open(p);must(e);for _,off:=range []int64{0,m.DataSize/2,m.DataSize-13}{k:=min(int64(8193),m.DataSize-off);a,b:=make([]byte,k),make([]byte,k);_,e=v.ReadAt(a,off);must(e);_,e=f.ReadAt(b,off);must(e);if !bytes.Equal(a,b){t.Fatal("verified selected image data",m.Name)}};must(f.Close());if v.Size()!=m.DataSize{t.Fatal("authenticated data excludes hash area")}
+  bad:=out.Spec;bad.DataSize+=m.DataBlock;if q,e:=s.VolumeOpenVerityImage(out.ImageVolume,out.Generation,bad);e==nil{q.Close();t.Fatal("untrusted geometry accepted")}
+  t.Logf("actual combined %s salt=%t logical data=%d image=%d named=%d copied=%d exact native/external verified wire",m.Name,len(salt)>0,m.DataSize,m.CombinedSize,out.NamedBytes,out.CopiedBytes)
+ }
+ r,e:=s.Verify(true);must(e);if !r.OK(){t.Fatal(r.Issues)}
+}

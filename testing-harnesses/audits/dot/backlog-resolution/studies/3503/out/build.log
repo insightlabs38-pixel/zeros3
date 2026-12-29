@@ -1,0 +1,19 @@
+ninja: Entering directory `/workspace/scratch/59970b1bf780/zs-composefs3503/build'
+[1/16] Compiling C object libcomposefs/libcomposefs-internal.a.p/lcfs-utils.c.o
+[2/16] Linking static target libcomposefs/libcomposefs-internal.a
+[3/16] Compiling C object libcomposefs/libcomposefs.so.1.4.0.p/hash.c.o
+[4/16] Compiling C object libcomposefs/libcomposefs.so.1.4.0.p/lcfs-fsverity.c.o
+[5/16] Compiling C object libcomposefs/libcomposefs.so.1.4.0.p/lcfs-writer-erofs.c.o
+[6/16] Compiling C object libcomposefs/libcomposefs.so.1.4.0.p/lcfs-writer.c.o
+[7/16] Compiling C object libcomposefs/libcomposefs.so.1.4.0.p/lcfs-mount.c.o
+[8/16] Linking target libcomposefs/libcomposefs.so.1.4.0
+[9/16] Compiling C object tools/mkcomposefs.p/mkcomposefs.c.o
+[10/16] Generating symbol file libcomposefs/libcomposefs.so.1.4.0.p/libcomposefs.so.1.4.0.symbols
+[11/16] Compiling C object tools/composefs-info.p/composefs-info.c.o
+[12/16] Linking target tools/mkcomposefs
+[13/16] Compiling C object tools/composefs-dump.p/composefs-dump.c.o
+[14/16] Compiling C object tools/composefs-info.p/.._libcomposefs_hash.c.o
+[15/16] Linking target tools/composefs-dump
+[16/16] Linking target tools/composefs-info
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /workspace/scratch/59970b1bf780/zs-composefs3503/build-deps/bin/ninja -C /workspace/scratch/59970b1bf780/zs-composefs3503/build -j 2 tools/mkcomposefs tools/composefs-info tools/composefs-dump
