@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativePrivateSpool3644
+=== RUN   TestBacklogNativePrivateSpool3644/cap1048576-widefalse
+=== RUN   TestBacklogNativePrivateSpool3644/cap1048576-widetrue
+=== RUN   TestBacklogNativePrivateSpool3644/cap65536-widefalse
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=220004 staged payload file=100018 logical written=320022
+=== RUN   TestBacklogNativePrivateSpool3644/cap65536-widetrue
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=380004 staged payload file=100018 logical written=480022
+=== RUN   TestBacklogNativePrivateSpool3644/cap256-widefalse
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=220004 staged payload file=100018 logical written=320022
+=== RUN   TestBacklogNativePrivateSpool3644/cap256-widetrue
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=380004 staged payload file=100018 logical written=480022
+--- PASS: TestBacklogNativePrivateSpool3644 (0.12s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap1048576-widefalse (0.01s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap1048576-widetrue (0.01s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap65536-widefalse (0.02s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap65536-widetrue (0.02s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap256-widefalse (0.02s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap256-widetrue (0.02s)
+=== RUN   TestBacklogNativePrivateSpoolFault3644
+=== RUN   TestBacklogNativePrivateSpoolFault3644/payload
+=== RUN   TestBacklogNativePrivateSpoolFault3644/key
+--- PASS: TestBacklogNativePrivateSpoolFault3644 (0.00s)
+    --- PASS: TestBacklogNativePrivateSpoolFault3644/payload (0.00s)
+    --- PASS: TestBacklogNativePrivateSpoolFault3644/key (0.00s)
+PASS
+ok  	command-line-arguments	0.123s

@@ -1,0 +1,84 @@
+=== RUN   TestBacklogNativeParquetColdAdmission3639
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols128-rg32.parquet
+    regression_test.go:55: actual native structured admission refused columns=128 rowgroups=64 footer=466834: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols128-rg16.parquet
+    regression_test.go:55: actual native structured admission refused columns=128 rowgroups=128 footer=918419: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols256-rg16.parquet
+    regression_test.go:55: actual native structured admission refused columns=256 rowgroups=128 footer=1845689: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols256-rg8.parquet
+    regression_test.go:55: actual native structured admission refused columns=256 rowgroups=256 footer=3599417: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols32-rg32.parquet
+    regression_test.go:73: actual preparse floor=995701 actual retained=1192309 floor parse=2.544µs
+    regression_test.go:74: actual native recipe=63829 members=65 cols=32 segments=2050 full retained=1192309 default admission limit=25165824
+    regression_test.go:85: actual byte budget=4194304 derived admitted=false floor proves refusal=false
+    regression_test.go:85: actual byte budget=25165824 derived admitted=true floor proves refusal=false
+    regression_test.go:85: actual byte budget=100663296 derived admitted=true floor proves refusal=false
+    regression_test.go:116: actual range=208172 scoped=false parse=1.87408ms alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=208172 scoped=true parse=2.724644ms alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=208172 scoped=true parse=697.834µs alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=208172 scoped=false parse=598.764µs alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=208172 scoped=false parse=3.06631ms alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=208172 scoped=true parse=545.654µs alloc=1075392 retained=1192309
+    regression_test.go:136: actual cold native default cache=false range=208172 wall=2.393594ms allocation=1542640
+    regression_test.go:136: actual cold native default cache=true range=208172 wall=2.354854ms allocation=1543496
+    regression_test.go:116: actual range=412248 scoped=false parse=513.585µs alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=412248 scoped=true parse=1.963836ms alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=412248 scoped=true parse=691.624µs alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=412248 scoped=false parse=1.297308ms alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=412248 scoped=false parse=1.253022ms alloc=1075392 retained=1192309
+    regression_test.go:116: actual range=412248 scoped=true parse=1.262261ms alloc=1075392 retained=1192309
+    regression_test.go:136: actual cold native default cache=false range=412248 wall=1.151669ms allocation=1206080
+    regression_test.go:136: actual cold native default cache=true range=412248 wall=3.433725ms allocation=1206672
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols64-rg64.parquet
+    regression_test.go:73: actual preparse floor=1013493 actual retained=1210101 floor parse=3.365µs
+    regression_test.go:74: actual native recipe=68309 members=129 cols=64 segments=2050 full retained=1210101 default admission limit=25165824
+    regression_test.go:85: actual byte budget=4194304 derived admitted=false floor proves refusal=false
+    regression_test.go:85: actual byte budget=25165824 derived admitted=true floor proves refusal=false
+    regression_test.go:85: actual byte budget=100663296 derived admitted=true floor proves refusal=false
+    regression_test.go:116: actual range=317332 scoped=false parse=1.817074ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=317332 scoped=true parse=848.992µs alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=317332 scoped=true parse=1.978617ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=317332 scoped=false parse=607.998µs alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=317332 scoped=false parse=2.87791ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=317332 scoped=true parse=636.411µs alloc=1094720 retained=1210101
+    regression_test.go:136: actual cold native default cache=false range=317332 wall=1.875076ms allocation=1477400
+    regression_test.go:136: actual cold native default cache=true range=317332 wall=3.614828ms allocation=1475472
+    regression_test.go:116: actual range=630569 scoped=false parse=7.379614ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=630569 scoped=true parse=3.315225ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=630569 scoped=true parse=1.485093ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=630569 scoped=false parse=1.198891ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=630569 scoped=false parse=1.183021ms alloc=1094720 retained=1210101
+    regression_test.go:116: actual range=630569 scoped=true parse=646.806µs alloc=1094720 retained=1210101
+    regression_test.go:136: actual cold native default cache=false range=630569 wall=862.682µs allocation=1236672
+    regression_test.go:136: actual cold native default cache=true range=630569 wall=1.854434ms allocation=1237264
+=== RUN   TestBacklogNativeParquetColdAdmission3639/cols64-rg32.parquet
+    regression_test.go:73: actual preparse floor=1990321 actual retained=2383537 floor parse=3.665µs
+    regression_test.go:74: actual native recipe=127633 members=129 cols=64 segments=4098 full retained=2383537 default admission limit=25165824
+    regression_test.go:85: actual byte budget=4194304 derived admitted=false floor proves refusal=true
+    regression_test.go:85: actual byte budget=25165824 derived admitted=true floor proves refusal=false
+    regression_test.go:85: actual byte budget=100663296 derived admitted=true floor proves refusal=false
+    regression_test.go:116: actual range=416353 scoped=false parse=1.101113ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=416353 scoped=true parse=3.793449ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=416353 scoped=true parse=1.534858ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=416353 scoped=false parse=1.069905ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=416353 scoped=false parse=3.062267ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=416353 scoped=true parse=2.452693ms alloc=2143296 retained=2383537
+    regression_test.go:136: actual cold native default cache=false range=416353 wall=3.368176ms allocation=2673912
+    regression_test.go:136: actual cold native default cache=true range=416353 wall=2.220964ms allocation=2674504
+    regression_test.go:116: actual range=828611 scoped=false parse=3.116215ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=828611 scoped=true parse=1.944906ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=828611 scoped=true parse=3.521718ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=828611 scoped=false parse=1.038077ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=828611 scoped=false parse=2.961756ms alloc=2143296 retained=2383537
+    regression_test.go:116: actual range=828611 scoped=true parse=4.281404ms alloc=2143296 retained=2383537
+    regression_test.go:136: actual cold native default cache=false range=828611 wall=1.995022ms allocation=2391744
+    regression_test.go:136: actual cold native default cache=true range=828611 wall=2.585665ms allocation=2392336
+--- PASS: TestBacklogNativeParquetColdAdmission3639 (0.75s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols128-rg32.parquet (0.04s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols128-rg16.parquet (0.03s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols256-rg16.parquet (0.05s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols256-rg8.parquet (0.05s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols32-rg32.parquet (0.15s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols64-rg64.parquet (0.18s)
+    --- PASS: TestBacklogNativeParquetColdAdmission3639/cols64-rg32.parquet (0.26s)
+PASS
