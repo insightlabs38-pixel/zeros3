@@ -1,0 +1,377 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f29301cd7c65e6d56267829d0150e700342ac5de2212bfb4bb19438abf0f87c"
++const rgProducerSource = "1163d96d47d27e819e26c72dff64f96122d18ce9f903be8cbc85812057aa49d2"
+ 
+ // END rgProducerSource
+ 
+@@ -342359,14 +342359,19 @@
+ 	highSHA, rawSHA, frameASHA, frameBSHA [32]byte
+ }
+ type VectorPlaneArchive struct {
+-	r       io.ReaderAt
+-	size    int64
+-	spec    VectorPlaneSpec
+-	t       vectorPlaneType
+-	blocks  []vectorPlaneBlock
+-	source  [32]byte
+-	limits  VectorPlaneLimits
+-	receipt VectorPlaneReceipt
++	nblocks        int64
++	pages          []vectorPlanePage
++	pageMu         sync.Mutex
++	pageCacheIndex int64
++	pageCache      []vectorPlaneBlock
++	r              io.ReaderAt
++	size           int64
++	spec           VectorPlaneSpec
++	t              vectorPlaneType
++	blocks         []vectorPlaneBlock
++	source         [32]byte
++	limits         VectorPlaneLimits
++	receipt        VectorPlaneReceipt
+ }
+ 
+ func vectorPlaneGeometry(s VectorPlaneSpec, l VectorPlaneLimits) (t vectorPlaneType, code int, nblocks, raw, dir int64, err error) {
+@@ -342448,11 +342453,12 @@
+ 	if e := ctx.Err(); e != nil {
+ 		return fail(e)
+ 	}
+-	if e := vectorPlaneWrite(w, make([]byte, vectorPlaneHeader+int(dirBytes))); e != nil {
++	pageRows, topBytes := vectorPlanePageLayout(nb, dirBytes, l)
++	pos := int64(vectorPlaneHeader) + dirBytes + topBytes
++	if _, e := w.Seek(pos, io.SeekStart); e != nil {
+ 		return fail(e)
+ 	}
+ 	dir := make([]byte, 0, int(dirBytes))
+-	pos := int64(vectorPlaneHeader) + dirBytes
+ 	source := sha256.New()
+ 	rowBytes := s.Dimension * int64(t.width)
+ 	for i := int64(0); i < nb; i++ {
+@@ -342519,6 +342525,10 @@
+ 	}
+ 	header := make([]byte, vectorPlaneHeader)
+ 	copy(header, vectorPlaneMagic[:])
++	if pageRows != 0 {
++		copy(header, vectorPlaneMagicPaged[:])
++		binary.LittleEndian.PutUint16(header[37:39], uint16(pageRows))
++	}
+ 	binary.LittleEndian.PutUint64(header[8:], uint64(s.Rows))
+ 	binary.LittleEndian.PutUint64(header[16:], uint64(s.Dimension))
+ 	binary.LittleEndian.PutUint64(header[24:], uint64(s.BlockRows))
+@@ -342526,7 +342536,12 @@
+ 	header[36] = byte(s.HighBits)
+ 	binary.LittleEndian.PutUint64(header[40:], uint64(nb))
+ 	copy(header[48:80], source.Sum(nil))
++	var top []byte
+ 	ds := sha256.Sum256(dir)
++	if pageRows != 0 {
++		top = vectorPlaneBuildTop(dir, nb, topBytes)
++		ds = sha256.Sum256(top)
++	}
+ 	copy(header[80:112], ds[:])
+ 	hs := sha256.Sum256(header[:112])
+ 	copy(header[112:144], hs[:])
+@@ -342536,6 +342551,9 @@
+ 	if e := vectorPlaneWrite(w, header); e != nil {
+ 		return fail(e)
+ 	}
++	if e := vectorPlaneWrite(w, top); e != nil {
++		return fail(e)
++	}
+ 	if e := vectorPlaneWrite(w, dir); e != nil {
+ 		return fail(e)
+ 	}
+@@ -342568,6 +342586,83 @@
+ 	}
+ 	return b, nil
+ }
++
++const vectorPlanePageRows = 128
++const vectorPlanePageEntry = 88
++
++var vectorPlaneMagicPaged = [8]byte{'Z', 'V', 'P', 'L', 'N', '0', '2', 0}
++
++type vectorPlanePage struct {
++	first, count, off, n, start, end, split int64
++	sha                                     [32]byte
++}
++
++func vectorPlanePageCount(n int64) int64 {
++	return n/vectorPlanePageRows + func() int64 {
++		if n%vectorPlanePageRows != 0 {
++			return 1
++		}
++		return 0
++	}()
++}
++func vectorPlanePageLayout(n, flat int64, l VectorPlaneLimits) (int64, int64) {
++	if n < 1024 {
++		return 0, 0
++	}
++	np := vectorPlanePageCount(n)
++	if np > math.MaxInt64/vectorPlanePageEntry {
++		return 0, 0
++	}
++	top := np * vectorPlanePageEntry
++	if top > l.MaxDirectoryBytes-flat || top > l.MaxEncodedBytes-vectorPlaneHeader-flat || top > int64(^uint(0)>>1)-vectorPlaneHeader-flat {
++		return 0, 0
++	}
++	return vectorPlanePageRows, top
++}
++func vectorPlanePageBytes(p vectorPlanePage) []byte {
++	v := make([]byte, vectorPlanePageEntry)
++	for i, n := range []int64{p.first, p.count, p.off, p.n, p.start, p.end, p.split} {
++		binary.LittleEndian.PutUint64(v[8*i:], uint64(n))
++	}
++	copy(v[56:88], p.sha[:])
++	return v
++}
++func vectorPlaneBuildTop(dir []byte, nb, topBytes int64) []byte {
++	top := make([]byte, 0, int(topBytes))
++	for first := int64(0); first < nb; first += vectorPlanePageRows {
++		cnt := min(int64(vectorPlanePageRows), nb-first)
++		page := dir[first*vectorPlaneEntry : (first+cnt)*vectorPlaneEntry]
++		p := vectorPlanePage{first: first, count: cnt, off: vectorPlaneHeader + topBytes + first*vectorPlaneEntry, n: int64(len(page)), start: int64(binary.LittleEndian.Uint64(page[16:])), sha: sha256.Sum256(page)}
++		last := page[len(page)-vectorPlaneEntry:]
++		p.end = int64(binary.LittleEndian.Uint64(last[32:])) + int64(binary.LittleEndian.Uint64(last[40:]))
++		for i := int64(0); i < cnt; i++ {
++			if page[i*vectorPlaneEntry+8] != 0 {
++				p.split++
++			}
++		}
++		top = append(top, vectorPlanePageBytes(p)...)
++	}
++	return top
++}
++func (a *VectorPlaneArchive) parseBlock(v []byte, i, pos, end int64) (vectorPlaneBlock, error) {
++	var b vectorPlaneBlock
++	if len(v) != vectorPlaneEntry || !bytes.Equal(v[9:16], make([]byte, 7)) {
++		return b, fmt.Errorf("vector plane reserved bytes")
++	}
++	b = vectorPlaneBlock{rows: int64(binary.LittleEndian.Uint64(v)), high: int(v[8]), a: int64(binary.LittleEndian.Uint64(v[16:])), an: int64(binary.LittleEndian.Uint64(v[24:])), b: int64(binary.LittleEndian.Uint64(v[32:])), bn: int64(binary.LittleEndian.Uint64(v[40:]))}
++	copy(b.highSHA[:], v[48:80])
++	copy(b.rawSHA[:], v[80:112])
++	copy(b.frameASHA[:], v[112:144])
++	copy(b.frameBSHA[:], v[144:176])
++	s, t, l := a.spec, a.t, a.limits
++	if b.rows != min(s.BlockRows, s.Rows-i*s.BlockRows) || b.high >= t.width*8 || b.a != pos || b.an <= 0 || b.an > l.MaxFrameBytes || pos > end || b.an > end-pos || b.b != pos+b.an || b.bn < 0 || b.bn > l.MaxFrameBytes || b.bn > end-b.b || b.high == 0 && b.bn != 0 || b.high != 0 && b.bn == 0 || s.HighBits != 0 && b.high != 0 && b.high != s.HighBits {
++		return b, fmt.Errorf("vector plane block geometry")
++	}
++	if b.high == 0 && (b.highSHA != b.rawSHA || b.frameBSHA != sha256.Sum256(nil)) {
++		return b, fmt.Errorf("vector plane raw digest disagreement")
++	}
++	return b, nil
++}
+ func OpenVectorPlaneArchive(r io.ReaderAt, size int64, l VectorPlaneLimits) (*VectorPlaneArchive, error) {
+ 	if size < vectorPlaneHeader || size > l.MaxEncodedBytes {
+ 		return nil, fmt.Errorf("vector plane size budget")
+@@ -342577,9 +342672,13 @@
+ 		return nil, e
+ 	}
+ 	hs := sha256.Sum256(h[:112])
+-	if !bytes.Equal(hs[:], h[112:144]) || !bytes.Equal(h[:8], vectorPlaneMagic[:]) || h[37]|h[38]|h[39] != 0 {
++	if !bytes.Equal(hs[:], h[112:144]) || h[39] != 0 {
+ 		return nil, fmt.Errorf("vector plane header")
+ 	}
++	paged := bytes.Equal(h[:8], vectorPlaneMagicPaged[:])
++	if !paged && !bytes.Equal(h[:8], vectorPlaneMagic[:]) || paged && binary.LittleEndian.Uint16(h[37:39]) != vectorPlanePageRows || !paged && (h[37]|h[38]) != 0 {
++		return nil, fmt.Errorf("vector plane directory format")
++	}
+ 	code := binary.LittleEndian.Uint32(h[32:])
+ 	if uint64(code) >= uint64(len(vectorPlaneTypes)) {
+ 		return nil, fmt.Errorf("vector plane element code")
+@@ -342592,53 +342691,129 @@
+ 	if uint64(nb) != binary.LittleEndian.Uint64(h[40:]) || dir > size-vectorPlaneHeader {
+ 		return nil, fmt.Errorf("vector plane directory geometry")
+ 	}
+-	d, e := vectorPlaneReadAt(r, vectorPlaneHeader, dir)
++	a := &VectorPlaneArchive{r: r, size: size, spec: s, t: t, limits: l, nblocks: nb, pageCacheIndex: -1}
++	copy(a.source[:], h[48:80])
++	a.receipt.Spec = s
++	a.receipt.SourceSHA256 = hex.EncodeToString(a.source[:])
++	a.receipt.RawBytes = raw
++	a.receipt.EncodedBytes = size
++	if !paged {
++		d, e := vectorPlaneReadAt(r, vectorPlaneHeader, dir)
++		if e != nil {
++			return nil, e
++		}
++		sum := sha256.Sum256(d)
++		if !bytes.Equal(sum[:], h[80:112]) {
++			return nil, fmt.Errorf("vector plane directory digest")
++		}
++		a.blocks = make([]vectorPlaneBlock, 0, int(nb))
++		pos := int64(vectorPlaneHeader) + dir
++		for i := int64(0); i < nb; i++ {
++			b, e := a.parseBlock(d[i*vectorPlaneEntry:(i+1)*vectorPlaneEntry], i, pos, size)
++			if e != nil {
++				return nil, e
++			}
++			if b.high == 0 {
++				a.receipt.RawBlocks++
++			} else {
++				a.receipt.SplitBlocks++
++			}
++			pos = b.b + b.bn
++			a.blocks = append(a.blocks, b)
++		}
++		if pos != size {
++			return nil, fmt.Errorf("vector plane trailing bytes")
++		}
++		return a, nil
++	}
++	np := vectorPlanePageCount(nb)
++	if nb == 0 || np > math.MaxInt64/vectorPlanePageEntry {
++		return nil, fmt.Errorf("vector plane paged geometry")
++	}
++	topBytes := np * vectorPlanePageEntry
++	if topBytes > l.MaxDirectoryBytes-dir || topBytes > size-vectorPlaneHeader-dir {
++		return nil, fmt.Errorf("vector plane paged directory budget")
++	}
++	top, e := vectorPlaneReadAt(r, vectorPlaneHeader, topBytes)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+-	sum := sha256.Sum256(d)
++	sum := sha256.Sum256(top)
+ 	if !bytes.Equal(sum[:], h[80:112]) {
+-		return nil, fmt.Errorf("vector plane directory digest")
++		return nil, fmt.Errorf("vector plane page table digest")
+ 	}
+-	a := &VectorPlaneArchive{r: r, size: size, spec: s, t: t, limits: l, blocks: make([]vectorPlaneBlock, 0, int(nb))}
+-	copy(a.source[:], h[48:80])
+-	pos := int64(vectorPlaneHeader) + dir
+-	for i := int64(0); i < nb; i++ {
+-		v := d[i*vectorPlaneEntry : (i+1)*vectorPlaneEntry]
+-		if !bytes.Equal(v[9:16], make([]byte, 7)) {
+-			return nil, fmt.Errorf("vector plane reserved bytes")
+-		}
+-		b := vectorPlaneBlock{rows: int64(binary.LittleEndian.Uint64(v)), high: int(v[8]), a: int64(binary.LittleEndian.Uint64(v[16:])), an: int64(binary.LittleEndian.Uint64(v[24:])), b: int64(binary.LittleEndian.Uint64(v[32:])), bn: int64(binary.LittleEndian.Uint64(v[40:]))}
+-		copy(b.highSHA[:], v[48:80])
+-		copy(b.rawSHA[:], v[80:112])
+-		copy(b.frameASHA[:], v[112:144])
+-		copy(b.frameBSHA[:], v[144:176])
+-		if b.rows != min(s.BlockRows, s.Rows-i*s.BlockRows) || b.high >= t.width*8 || b.a != pos || b.an <= 0 || b.an > l.MaxFrameBytes || b.an > size-pos || b.b != pos+b.an || b.bn < 0 || b.bn > l.MaxFrameBytes || b.bn > size-b.b || b.high == 0 && b.bn != 0 || b.high != 0 && b.bn == 0 || s.HighBits != 0 && b.high != 0 && b.high != s.HighBits {
+-			return nil, fmt.Errorf("vector plane block geometry")
+-		}
+-		if b.high == 0 {
+-			if b.highSHA != b.rawSHA || b.frameBSHA != sha256.Sum256(nil) {
+-				return nil, fmt.Errorf("vector plane raw digest disagreement")
+-			}
+-			a.receipt.RawBlocks++
+-		} else {
+-			a.receipt.SplitBlocks++
+-		}
+-		pos = b.b + b.bn
+-		a.blocks = append(a.blocks, b)
++	first := int64(0)
++	off := int64(vectorPlaneHeader) + topBytes
++	pos := off + dir
++	a.pages = make([]vectorPlanePage, 0, int(np))
++	for i := int64(0); i < np; i++ {
++		v := top[i*vectorPlanePageEntry : (i+1)*vectorPlanePageEntry]
++		p := vectorPlanePage{first: int64(binary.LittleEndian.Uint64(v)), count: int64(binary.LittleEndian.Uint64(v[8:])), off: int64(binary.LittleEndian.Uint64(v[16:])), n: int64(binary.LittleEndian.Uint64(v[24:])), start: int64(binary.LittleEndian.Uint64(v[32:])), end: int64(binary.LittleEndian.Uint64(v[40:])), split: int64(binary.LittleEndian.Uint64(v[48:]))}
++		copy(p.sha[:], v[56:88])
++		if p.first != first || p.count != min(int64(vectorPlanePageRows), nb-first) || p.off != off || p.n != p.count*vectorPlaneEntry || p.start != pos || p.end <= pos || p.end > size || p.split < 0 || p.split > p.count {
++			return nil, fmt.Errorf("vector plane page table geometry")
++		}
++		first += p.count
++		off += p.n
++		pos = p.end
++		a.receipt.SplitBlocks += p.split
++		a.receipt.RawBlocks += p.count - p.split
++		a.pages = append(a.pages, p)
+ 	}
+-	if pos != size {
+-		return nil, fmt.Errorf("vector plane trailing bytes")
++	if first != nb || off != vectorPlaneHeader+topBytes+dir || pos != size {
++		return nil, fmt.Errorf("vector plane page table extent")
+ 	}
+-	a.receipt.Spec = s
+-	a.receipt.SourceSHA256 = hex.EncodeToString(a.source[:])
+-	a.receipt.RawBytes = raw
+-	a.receipt.EncodedBytes = size
+ 	return a, nil
+ }
++func (a *VectorPlaneArchive) blockCount() int64 { return a.nblocks }
++func (a *VectorPlaneArchive) blockAt(i int64) (vectorPlaneBlock, error) {
++	if i < 0 || i >= a.nblocks {
++		return vectorPlaneBlock{}, fmt.Errorf("vector plane block index")
++	}
++	if len(a.pages) == 0 {
++		return a.blocks[i], nil
++	}
++	pg := i / vectorPlanePageRows
++	a.pageMu.Lock()
++	defer a.pageMu.Unlock()
++	if a.pageCacheIndex != pg {
++		p := a.pages[pg]
++		d, e := vectorPlaneReadAt(a.r, p.off, p.n)
++		if e != nil {
++			return vectorPlaneBlock{}, e
++		}
++		if sha256.Sum256(d) != p.sha {
++			return vectorPlaneBlock{}, fmt.Errorf("vector plane directory page digest")
++		}
++		rows := make([]vectorPlaneBlock, 0, int(p.count))
++		pos := p.start
++		split := int64(0)
++		for j := int64(0); j < p.count; j++ {
++			b, e := a.parseBlock(d[j*vectorPlaneEntry:(j+1)*vectorPlaneEntry], p.first+j, pos, p.end)
++			if e != nil {
++				return vectorPlaneBlock{}, e
++			}
++			pos = b.b + b.bn
++			if b.high != 0 {
++				split++
++			}
++			rows = append(rows, b)
++		}
++		if pos != p.end || split != p.split {
++			return vectorPlaneBlock{}, fmt.Errorf("vector plane directory page summary differs")
++		}
++		a.pageCacheIndex = pg
++		a.pageCache = rows
++	}
++	return a.pageCache[i%vectorPlanePageRows], nil
++}
++
+ func (a *VectorPlaneArchive) Receipt() VectorPlaneReceipt { return a.receipt }
+ func (a *VectorPlaneArchive) readBlock(i int) ([]byte, error) {
+-	b := a.blocks[i]
++	b, e := a.blockAt(int64(i))
++	if e != nil {
++		return nil, e
++	}
+ 	n := int(b.rows * a.spec.Dimension)
+ 	rawN := int64(n) * int64(a.t.width)
+ 	c, e := vectorPlaneReadAt(a.r, b.a, b.an)
+@@ -342713,7 +342888,11 @@
+ 		if e != nil {
+ 			return e
+ 		}
+-		k := min(n, a.blocks[g].rows-at)
++		d, e := a.blockAt(g)
++		if e != nil {
++			return e
++		}
++		k := min(n, d.rows-at)
+ 		if e := vectorPlaneWrite(w, b[at*rb:(at+k)*rb]); e != nil {
+ 			return e
+ 		}
+@@ -342726,6 +342905,10 @@
+ // Verify checks every reconstructed value and the full source digest. An
+ // optional trusted source commitment distinguishes integrity from provenance.
+ func (a *VectorPlaneArchive) Verify(ctx context.Context, expected *[32]byte) error {
++	a.pageMu.Lock()
++	a.pageCacheIndex = -1
++	a.pageCache = nil
++	a.pageMu.Unlock()
+ 	if e := ctx.Err(); e != nil {
+ 		return e
+ 	}
