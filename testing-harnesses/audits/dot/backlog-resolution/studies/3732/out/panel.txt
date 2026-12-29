@@ -1,0 +1,97 @@
+=== RUN   TestBacklogNativeParquetCreditStore3732
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols128-rg32.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 255368
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols128-rg16.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 495178
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols256-rg16.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 1006944
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols256-rg8.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 1940207
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols32-rg32-dict.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 125130
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols64-rg64-mixed.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 109722
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols64-rg32-mixed.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 213494
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols128-rg16-mixed.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 843769
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols128-rg16-dict.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 987456
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols256-rg16-mixed.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 1711423
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols256-rg16-dict.parquet
+    large_holdout_test.go:64: actual native structured exact full proof and three physical ranges, recipe 2006872
+=== RUN   TestBacklogNativeParquetCreditStore3732/cols256-rg8-mixed.parquet
+    large_holdout_test.go:39: metadata accepted; native representation still refused page budget
+--- PASS: TestBacklogNativeParquetCreditStore3732 (19.47s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols128-rg32.parquet (2.96s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols128-rg16.parquet (0.44s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols256-rg16.parquet (0.91s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols256-rg8.parquet (3.62s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols32-rg32-dict.parquet (0.27s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols64-rg64-mixed.parquet (0.31s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols64-rg32-mixed.parquet (0.40s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols128-rg16-mixed.parquet (2.52s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols128-rg16-dict.parquet (0.99s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols256-rg16-mixed.parquet (3.34s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols256-rg16-dict.parquet (3.63s)
+    --- PASS: TestBacklogNativeParquetCreditStore3732/cols256-rg8-mixed.parquet (0.10s)
+=== RUN   TestBacklogNativeParquetCredit3732
+=== RUN   TestBacklogNativeParquetCredit3732/cols128-rg32.parquet
+    regression_test.go:29: actual chunks=8192 pages=8192 footer=466834 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols128-rg16.parquet
+    regression_test.go:29: actual chunks=16384 pages=16384 footer=918419 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols256-rg16.parquet
+    regression_test.go:29: actual chunks=32768 pages=32768 footer=1845689 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols256-rg8.parquet
+    regression_test.go:29: actual chunks=65536 pages=65536 footer=3599417 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols32-rg32.parquet
+    regression_test.go:29: actual chunks=2048 pages=2048 footer=117256 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/cols64-rg64.parquet
+    regression_test.go:29: actual chunks=2048 pages=2048 footer=122985 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/cols64-rg32.parquet
+    regression_test.go:29: actual chunks=4096 pages=4096 footer=233459 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/snappy.parquet
+    regression_test.go:29: actual chunks=24 pages=48 footer=3078 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/gzip.parquet
+    regression_test.go:29: actual chunks=12 pages=12 footer=1466 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/zstd.parquet
+    regression_test.go:29: actual chunks=48 pages=48 footer=5118 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/cols32-rg32-dict.parquet
+    regression_test.go:29: actual chunks=2048 pages=4096 footer=170533 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/cols64-rg64-mixed.parquet
+    regression_test.go:29: actual chunks=2048 pages=3072 footer=162341 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/cols64-rg32-mixed.parquet
+    regression_test.go:29: actual chunks=4096 pages=6144 footer=315307 previous admission=<nil>
+=== RUN   TestBacklogNativeParquetCredit3732/cols128-rg16-mixed.parquet
+    regression_test.go:29: actual chunks=16384 pages=24576 footer=1262149 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols128-rg16-dict.parquet
+    regression_test.go:29: actual chunks=16384 pages=32768 footer=1365574 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols256-rg16-mixed.parquet
+    regression_test.go:29: actual chunks=32768 pages=49152 footer=2534657 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols256-rg16-dict.parquet
+    regression_test.go:29: actual chunks=32768 pages=65536 footer=2744903 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetCredit3732/cols256-rg8-mixed.parquet
+    regression_test.go:29: actual chunks=65536 pages=98304 footer=5055313 previous admission=parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+--- PASS: TestBacklogNativeParquetCredit3732 (2.59s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols128-rg32.parquet (0.03s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols128-rg16.parquet (0.07s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols256-rg16.parquet (0.09s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols256-rg8.parquet (0.19s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols32-rg32.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols64-rg64.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols64-rg32.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetCredit3732/snappy.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetCredit3732/gzip.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetCredit3732/zstd.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols32-rg32-dict.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols64-rg64-mixed.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols64-rg32-mixed.parquet (0.03s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols128-rg16-mixed.parquet (0.06s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols128-rg16-dict.parquet (0.07s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols256-rg16-mixed.parquet (0.12s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols256-rg16-dict.parquet (0.17s)
+    --- PASS: TestBacklogNativeParquetCredit3732/cols256-rg8-mixed.parquet (1.68s)
+=== RUN   TestBacklogNativeParquetCreditControl3732
+--- PASS: TestBacklogNativeParquetCreditControl3732 (0.00s)
+PASS
