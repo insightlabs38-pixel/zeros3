@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeNAR3546
+    regression_test.go:196: actual original nodes=1213 logical=4238427 wire=4472360 index reads=267612
+    regression_test.go:196: actual holdout nodes=1215 logical=72395867 wire=72630184 index reads=268034
+    regression_test.go:196: actual control nodes=4 logical=36 wire=704 index reads=680
+    regression_test.go:196: actual root-file nodes=1 logical=18 wire=136 index reads=118
+    regression_test.go:196: actual root-link nodes=1 logical=0 wire=120 index reads=116
+    regression_test.go:196: actual rawnames nodes=7 logical=46 wire=1288 index reads=1251
+    regression_test.go:196: actual deep nodes=130 logical=20 wire=21808 index reads=21788
+--- PASS: TestBacklogNativeNAR3546 (2.56s)
+=== RUN   TestBacklogNativeNARWindow3722
+    regression_test.go:300: actual original native direct=267612/44843 window=298536/73
+    regression_test.go:300: actual holdout native direct=268034/44917 window=307112/75
+    regression_test.go:300: actual listing3588-fixtures/valid native direct=1746/310 window=1712/1
+--- PASS: TestBacklogNativeNARWindow3722 (0.70s)
+PASS
