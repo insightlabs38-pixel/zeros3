@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeNixSignature3562
+    regression_test.go:106: actual codec=zstd object=/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source trusted-key detached signature exact refs=0
+    regression_test.go:106: actual codec=zstd object=/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right trusted-key detached signature exact refs=1
+    regression_test.go:106: actual codec=zstd object=/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left trusted-key detached signature exact refs=1
+    regression_test.go:106: actual codec=zstd object=/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root trusted-key detached signature exact refs=2
+    regression_test.go:106: actual codec=none object=/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source trusted-key detached signature exact refs=0
+    regression_test.go:106: actual codec=none object=/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right trusted-key detached signature exact refs=1
+    regression_test.go:106: actual codec=none object=/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left trusted-key detached signature exact refs=1
+    regression_test.go:106: actual codec=none object=/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root trusted-key detached signature exact refs=2
+--- PASS: TestBacklogNativeNixSignature3562 (0.00s)
+PASS
