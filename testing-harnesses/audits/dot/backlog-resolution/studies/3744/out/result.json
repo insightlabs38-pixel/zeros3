@@ -1,0 +1,464 @@
+[
+  {
+    "T": 2,
+    "after": {
+      "allocated": 598016,
+      "files": 137,
+      "logical": 225134,
+      "segments": 4
+    },
+    "before": {
+      "allocated": 663552,
+      "files": 153,
+      "logical": 248714,
+      "segments": 5
+    },
+    "commits": 32,
+    "compaction_bytes": 275040,
+    "comparisons": 381723,
+    "merges": 11,
+    "releases": [
+      {
+        "historical_rejected": 0,
+        "incoming": 125,
+        "inside": 124,
+        "kept": 124,
+        "tag": "go1.26.0-shard0"
+      },
+      {
+        "historical_rejected": 3,
+        "incoming": 119,
+        "inside": 118,
+        "kept": 115,
+        "tag": "go1.26.0-shard1"
+      },
+      {
+        "historical_rejected": 3,
+        "incoming": 135,
+        "inside": 133,
+        "kept": 130,
+        "tag": "go1.26.0-shard2"
+      },
+      {
+        "historical_rejected": 8,
+        "incoming": 130,
+        "inside": 129,
+        "kept": 121,
+        "tag": "go1.26.0-shard3"
+      },
+      {
+        "historical_rejected": 4,
+        "incoming": 130,
+        "inside": 130,
+        "kept": 126,
+        "tag": "go1.26.0-shard4"
+      },
+      {
+        "historical_rejected": 11,
+        "incoming": 125,
+        "inside": 121,
+        "kept": 110,
+        "tag": "go1.26.0-shard5"
+      },
+      {
+        "historical_rejected": 7,
+        "incoming": 137,
+        "inside": 137,
+        "kept": 130,
+        "tag": "go1.26.0-shard6"
+      },
+      {
+        "historical_rejected": 8,
+        "incoming": 123,
+        "inside": 123,
+        "kept": 115,
+        "tag": "go1.26.0-shard7"
+      },
+      {
+        "historical_rejected": 123,
+        "incoming": 125,
+        "inside": 124,
+        "kept": 1,
+        "tag": "go1.27.0-shard0"
+      },
+      {
+        "historical_rejected": 117,
+        "incoming": 119,
+        "inside": 118,
+        "kept": 1,
+        "tag": "go1.27.0-shard1"
+      },
+      {
+        "historical_rejected": 131,
+        "incoming": 135,
+        "inside": 133,
+        "kept": 2,
+        "tag": "go1.27.0-shard2"
+      },
+      {
+        "historical_rejected": 129,
+        "incoming": 130,
+        "inside": 129,
+        "kept": 0,
+        "tag": "go1.27.0-shard3"
+      },
+      {
+        "historical_rejected": 129,
+        "incoming": 130,
+        "inside": 130,
+        "kept": 1,
+        "tag": "go1.27.0-shard4"
+      },
+      {
+        "historical_rejected": 117,
+        "incoming": 125,
+        "inside": 121,
+        "kept": 4,
+        "tag": "go1.27.0-shard5"
+      },
+      {
+        "historical_rejected": 135,
+        "incoming": 137,
+        "inside": 137,
+        "kept": 2,
+        "tag": "go1.27.0-shard6"
+      },
+      {
+        "historical_rejected": 123,
+        "incoming": 123,
+        "inside": 123,
+        "kept": 0,
+        "tag": "go1.27.0-shard7"
+      }
+    ],
+    "screen_s": 0.2111717730149394,
+    "withdraw": [
+      {
+        "accepted_only_hits": 1794,
+        "affected_lineage": 8,
+        "bytes_rebuilt": 56632,
+        "history_only": 253,
+        "source_history_hits": 2047,
+        "tag": "go1.26.0-shard1"
+      },
+      {
+        "accepted_only_hits": 1506,
+        "affected_lineage": 1,
+        "bytes_rebuilt": 0,
+        "history_only": 540,
+        "source_history_hits": 2046,
+        "tag": "go1.26.0-shard0"
+      }
+    ],
+    "withdraw_bytes": 56632,
+    "write_s": 0.8699150500251562
+  },
+  {
+    "T": 4,
+    "after": {
+      "allocated": 565248,
+      "files": 137,
+      "logical": 209728,
+      "segments": 6
+    },
+    "before": {
+      "allocated": 630784,
+      "files": 153,
+      "logical": 233508,
+      "segments": 7
+    },
+    "commits": 32,
+    "compaction_bytes": 97152,
+    "comparisons": 419313,
+    "merges": 3,
+    "releases": [
+      {
+        "historical_rejected": 0,
+        "incoming": 125,
+        "inside": 124,
+        "kept": 124,
+        "tag": "go1.26.0-shard0"
+      },
+      {
+        "historical_rejected": 3,
+        "incoming": 119,
+        "inside": 118,
+        "kept": 115,
+        "tag": "go1.26.0-shard1"
+      },
+      {
+        "historical_rejected": 3,
+        "incoming": 135,
+        "inside": 133,
+        "kept": 130,
+        "tag": "go1.26.0-shard2"
+      },
+      {
+        "historical_rejected": 8,
+        "incoming": 130,
+        "inside": 129,
+        "kept": 121,
+        "tag": "go1.26.0-shard3"
+      },
+      {
+        "historical_rejected": 4,
+        "incoming": 130,
+        "inside": 130,
+        "kept": 126,
+        "tag": "go1.26.0-shard4"
+      },
+      {
+        "historical_rejected": 11,
+        "incoming": 125,
+        "inside": 121,
+        "kept": 110,
+        "tag": "go1.26.0-shard5"
+      },
+      {
+        "historical_rejected": 7,
+        "incoming": 137,
+        "inside": 137,
+        "kept": 130,
+        "tag": "go1.26.0-shard6"
+      },
+      {
+        "historical_rejected": 8,
+        "incoming": 123,
+        "inside": 123,
+        "kept": 115,
+        "tag": "go1.26.0-shard7"
+      },
+      {
+        "historical_rejected": 123,
+        "incoming": 125,
+        "inside": 124,
+        "kept": 1,
+        "tag": "go1.27.0-shard0"
+      },
+      {
+        "historical_rejected": 117,
+        "incoming": 119,
+        "inside": 118,
+        "kept": 1,
+        "tag": "go1.27.0-shard1"
+      },
+      {
+        "historical_rejected": 131,
+        "incoming": 135,
+        "inside": 133,
+        "kept": 2,
+        "tag": "go1.27.0-shard2"
+      },
+      {
+        "historical_rejected": 129,
+        "incoming": 130,
+        "inside": 129,
+        "kept": 0,
+        "tag": "go1.27.0-shard3"
+      },
+      {
+        "historical_rejected": 129,
+        "incoming": 130,
+        "inside": 130,
+        "kept": 1,
+        "tag": "go1.27.0-shard4"
+      },
+      {
+        "historical_rejected": 117,
+        "incoming": 125,
+        "inside": 121,
+        "kept": 4,
+        "tag": "go1.27.0-shard5"
+      },
+      {
+        "historical_rejected": 135,
+        "incoming": 137,
+        "inside": 137,
+        "kept": 2,
+        "tag": "go1.27.0-shard6"
+      },
+      {
+        "historical_rejected": 123,
+        "incoming": 123,
+        "inside": 123,
+        "kept": 0,
+        "tag": "go1.27.0-shard7"
+      }
+    ],
+    "screen_s": 0.15646433799702208,
+    "withdraw": [
+      {
+        "accepted_only_hits": 1794,
+        "affected_lineage": 4,
+        "bytes_rebuilt": 25040,
+        "history_only": 253,
+        "source_history_hits": 2047,
+        "tag": "go1.26.0-shard1"
+      },
+      {
+        "accepted_only_hits": 1506,
+        "affected_lineage": 1,
+        "bytes_rebuilt": 0,
+        "history_only": 540,
+        "source_history_hits": 2046,
+        "tag": "go1.26.0-shard0"
+      }
+    ],
+    "withdraw_bytes": 25040,
+    "write_s": 0.3598180420085555
+  },
+  {
+    "T": 8,
+    "after": {
+      "allocated": 532480,
+      "files": 121,
+      "logical": 177202,
+      "segments": 8
+    },
+    "before": {
+      "allocated": 598016,
+      "files": 137,
+      "logical": 200782,
+      "segments": 9
+    },
+    "commits": 32,
+    "compaction_bytes": 63928,
+    "comparisons": 572362,
+    "merges": 1,
+    "releases": [
+      {
+        "historical_rejected": 0,
+        "incoming": 125,
+        "inside": 124,
+        "kept": 124,
+        "tag": "go1.26.0-shard0"
+      },
+      {
+        "historical_rejected": 3,
+        "incoming": 119,
+        "inside": 118,
+        "kept": 115,
+        "tag": "go1.26.0-shard1"
+      },
+      {
+        "historical_rejected": 3,
+        "incoming": 135,
+        "inside": 133,
+        "kept": 130,
+        "tag": "go1.26.0-shard2"
+      },
+      {
+        "historical_rejected": 8,
+        "incoming": 130,
+        "inside": 129,
+        "kept": 121,
+        "tag": "go1.26.0-shard3"
+      },
+      {
+        "historical_rejected": 4,
+        "incoming": 130,
+        "inside": 130,
+        "kept": 126,
+        "tag": "go1.26.0-shard4"
+      },
+      {
+        "historical_rejected": 11,
+        "incoming": 125,
+        "inside": 121,
+        "kept": 110,
+        "tag": "go1.26.0-shard5"
+      },
+      {
+        "historical_rejected": 7,
+        "incoming": 137,
+        "inside": 137,
+        "kept": 130,
+        "tag": "go1.26.0-shard6"
+      },
+      {
+        "historical_rejected": 8,
+        "incoming": 123,
+        "inside": 123,
+        "kept": 115,
+        "tag": "go1.26.0-shard7"
+      },
+      {
+        "historical_rejected": 123,
+        "incoming": 125,
+        "inside": 124,
+        "kept": 1,
+        "tag": "go1.27.0-shard0"
+      },
+      {
+        "historical_rejected": 117,
+        "incoming": 119,
+        "inside": 118,
+        "kept": 1,
+        "tag": "go1.27.0-shard1"
+      },
+      {
+        "historical_rejected": 131,
+        "incoming": 135,
+        "inside": 133,
+        "kept": 2,
+        "tag": "go1.27.0-shard2"
+      },
+      {
+        "historical_rejected": 129,
+        "incoming": 130,
+        "inside": 129,
+        "kept": 0,
+        "tag": "go1.27.0-shard3"
+      },
+      {
+        "historical_rejected": 129,
+        "incoming": 130,
+        "inside": 130,
+        "kept": 1,
+        "tag": "go1.27.0-shard4"
+      },
+      {
+        "historical_rejected": 117,
+        "incoming": 125,
+        "inside": 121,
+        "kept": 4,
+        "tag": "go1.27.0-shard5"
+      },
+      {
+        "historical_rejected": 135,
+        "incoming": 137,
+        "inside": 137,
+        "kept": 2,
+        "tag": "go1.27.0-shard6"
+      },
+      {
+        "historical_rejected": 123,
+        "incoming": 123,
+        "inside": 123,
+        "kept": 0,
+        "tag": "go1.27.0-shard7"
+      }
+    ],
+    "screen_s": 0.20506575499166502,
+    "withdraw": [
+      {
+        "accepted_only_hits": 1794,
+        "affected_lineage": 8,
+        "bytes_rebuilt": 56632,
+        "history_only": 253,
+        "source_history_hits": 2047,
+        "tag": "go1.26.0-shard1"
+      },
+      {
+        "accepted_only_hits": 1506,
+        "affected_lineage": 1,
+        "bytes_rebuilt": 0,
+        "history_only": 540,
+        "source_history_hits": 2046,
+        "tag": "go1.26.0-shard0"
+      }
+    ],
+    "withdraw_bytes": 56632,
+    "write_s": 0.6885629659736878
+  }
+]
