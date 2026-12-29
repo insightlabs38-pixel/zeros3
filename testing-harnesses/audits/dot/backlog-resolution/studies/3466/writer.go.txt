@@ -1,0 +1,49 @@
+func(s *Store) FileTreeBuildEROFS(ctx context.Context,tree string,gen uint64,o EROFSBuildOptions)(res EROFSBuildResult,err error){
+ if len(o.Label)>16||strings.IndexByte(o.Label,0)>=0{return res,erofsBuildBad("image label")};if o.Path==""{o.Path="/"};if o.Epoch.IsZero(){o.Epoch=time.Unix(0,0).UTC()}
+ r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return res,e};defer r.Close();source:=r.Root();res.Tree,res.SourceGeneration=source.Tree,source.Gen
+ root,e:=r.Stat(o.Path);if e!=nil{return res,e};if root.Type!=fs.ModeDir{return res,erofsBuildBad("source must be directory")}
+ var rows []FileTreeInfo;if e=r.Walk(o.Path,func(i FileTreeInfo)error{if e:=ctx.Err();e!=nil{return e};rows=append(rows,i);return nil});e!=nil{return res,e}
+ sort.Slice(rows,func(i,j int)bool{return rows[i].Path<rows[j].Path});if len(rows)==0||rows[0].Path!=""{return res,erofsBuildBad("source traversal root")}
+ byIno:=map[uint64]*erofsBuildNode{};byPath:=map[string]*erofsBuildNode{};var nodes []*erofsBuildNode
+ for _,i:=range rows{if byPath[i.Path]!=nil{return res,erofsBuildBad("duplicate source path")};kind:=erofsBuildKind(i.Type);if kind==0{return res,erofsBuildBad("unrepresentable inode type")}
+  n:=byIno[i.Ino];if n!=nil{if kind==2||n.kind!=kind||n.info.Size!=i.Size||n.links==math.MaxUint32{return res,erofsBuildBad("inconsistent source alias")};n.links++;res.Hardlinks++
+  }else{full:=path.Join(o.Path,i.Path);a,e:=r.Xattrs(full);if e!=nil{return res,e};encoded,e:=erofsBuildAttrs(a);if e!=nil{return res,e};if uint64(len(nodes))>=math.MaxUint32{return res,erofsBuildBad("inode metadata geometry")}
+   n=&erofsBuildNode{info:i,relative:i.Path,full:full,serial:uint32(len(nodes)+1),attrs:encoded,kind:kind,links:1};byIno[i.Ino]=n;nodes=append(nodes,n)
+  };byPath[i.Path]=n
+ }
+ for _,i:=range rows{if i.Path==""{continue};parent:=path.Dir(i.Path);if parent=="."{parent=""};p,n:=byPath[parent],byPath[i.Path];if p==nil||p.kind!=2{return res,erofsBuildBad("source parent directory")};p.children=append(p.children,erofsBuildDirent{path.Base(i.Path),n.nid,n.kind});if n.kind==2{n.parent=p.nid;if p.dirLinks==math.MaxUint32-2{return res,erofsBuildBad("directory link count")};p.dirLinks++}}
+ // Directory lengths depend on fixed-width entry records and names,
+ // not the final numeric inode identifiers.
+ for _,n:=range nodes{
+  switch n.kind{case 2:n.size,e=erofsBuildDirectory(n,nil);n.links=2+n.dirLinks;res.Directories++;case 7:n.size=int64(len(n.info.Target));res.Symlinks++;case 1:n.size=n.info.Size;res.Files++;res.SourceBytes+=n.size}
+  if e!=nil{return res,e};if n.size<0{return res,erofsBuildBad("negative source size")};if n.kind!=2{if n.links>n.info.Nlink{return res,erofsBuildBad("source link count")};res.ExternalLinks+=int64(n.info.Nlink-n.links)}
+ }
+ var metadataPos int64
+ for _,n:=range nodes{body:=64+int64(len(n.attrs));if metadataPos>math.MaxInt64-body-erofsBuildBlock{return res,erofsBuildBad("metadata extent")};plainEnd,e:=erofsBuildAlign(metadataPos+body,32);if e!=nil{return res,e};choice:=metadataPos;tail:=n.size%erofsBuildBlock
+  if !o.Plain&&tail>0&&body+tail<=erofsBuildBlock{if metadataPos%erofsBuildBlock+body+tail>erofsBuildBlock{choice,e=erofsBuildAlign(metadataPos,erofsBuildBlock);if e!=nil{return res,e}};candidate,e:=erofsBuildAlign(choice+body+tail,32);if e!=nil{return res,e};if candidate-plainEnd<erofsBuildBlock{n.nid=uint64(choice/32);n.layout=2;n.inline=tail;res.InlineInodes++;res.InlineBytes+=tail;res.PlacementPadding+=choice-metadataPos;metadataPos=candidate;continue}}
+  n.nid=uint64(metadataPos/32);metadataPos=plainEnd
+ }
+ // Rebind the actual NIDs now that metadata packing is settled.
+ for _,n:=range nodes{n.children=nil;n.parent=0}
+ for _,i:=range rows{if i.Path==""{continue};parent:=path.Dir(i.Path);if parent=="."{parent=""};p,n:=byPath[parent],byPath[i.Path];p.children=append(p.children,erofsBuildDirent{path.Base(i.Path),n.nid,n.kind});if n.kind==2{n.parent=p.nid}}
+ meta,e:=erofsBuildAlign(metadataPos,erofsBuildBlock);if e!=nil{return res,e};if meta>math.MaxInt64-erofsBuildBlock{return res,erofsBuildBad("metadata bounds")};total:=erofsBuildBlock+meta;res.MetadataZone,res.MetadataBytes=total,total
+ for _,n:=range nodes{data:=n.size-n.inline;n.physical=total;if data==0{n.physical=-1};padded,e:=erofsBuildAlign(data,erofsBuildBlock);if e!=nil||padded>math.MaxInt64-total{return res,erofsBuildBad("image geometry")};total+=padded;if n.kind!=1{res.MetadataBytes+=data}
+ }
+ if total/erofsBuildBlock>math.MaxUint32||total>volMaxSize{return res,erofsBuildBad("core image block address capacity")};res.Size=total
+ geo,e:=VolumeGeometry{volDefaultBlock,volDefaultFanout}.geo();if e!=nil{return res,e};w,e:=s.volWriter(&VolumeRoot{Volume:newUUIDv7(),Size:total,geo:geo},0);if e!=nil{return res,e};defer w.Close()
+ release,e:=s.ingestSlots.acquireFor(ctx,"erofs "+w.vol);if e!=nil{return res,e};defer release();x:=s.rootSources();defer x.held.close()
+ write:=func(b []byte,off int64)error{if e:=ctx.Err();e!=nil{return e};k,e:=w.WriteAt(b,off);if k!=len(b){return cmp.Or(e,io.ErrShortWrite)};return e}
+ // The fixed superblock and inode zone are independent from all file
+ // payload bytes. Metadata writes remain bounded to one record or block.
+ sbblock:=make([]byte,erofsBuildBlock);b:=sbblock[1024:1152];binary.LittleEndian.PutUint32(b,0xe0f5e1e2);binary.LittleEndian.PutUint32(b[8:],3);b[12]=12;binary.LittleEndian.PutUint16(b[14:],uint16(nodes[0].nid));binary.LittleEndian.PutUint64(b[16:],uint64(len(nodes)));binary.LittleEndian.PutUint64(b[24:],uint64(o.Epoch.Unix()));binary.LittleEndian.PutUint32(b[32:],uint32(o.Epoch.Nanosecond()));binary.LittleEndian.PutUint32(b[36:],uint32(total/erofsBuildBlock));binary.LittleEndian.PutUint32(b[40:],1);copy(b[48:64],o.UUID[:]);copy(b[64:80],o.Label);binary.LittleEndian.PutUint32(b[4:],^crc32.Checksum(sbblock[1024:],crc32.MakeTable(crc32.Castagnoli)));if e=write(sbblock,0);e!=nil{return res,e}
+ for _,n:=range nodes{h:=make([]byte,64+len(n.attrs));binary.LittleEndian.PutUint16(h,1|uint16(n.layout)<<1);if len(n.attrs)!=0{binary.LittleEndian.PutUint16(h[2:],uint16((len(n.attrs)-12)/4+1))};typ:=uint16(0x8000);if n.kind==2{typ=0x4000}else if n.kind==7{typ=0xa000};binary.LittleEndian.PutUint16(h[4:],typ|uint16(n.info.Mode&0xfff));binary.LittleEndian.PutUint64(h[8:],uint64(n.size));blk:=uint32(0xffffffff);if n.physical>=0{blk=uint32(n.physical/erofsBuildBlock)};binary.LittleEndian.PutUint32(h[16:],blk);binary.LittleEndian.PutUint32(h[20:],n.serial);binary.LittleEndian.PutUint32(h[24:],n.info.UID);binary.LittleEndian.PutUint32(h[28:],n.info.GID);binary.LittleEndian.PutUint64(h[32:],uint64(n.info.Mtime.Unix()));binary.LittleEndian.PutUint32(h[40:],uint32(n.info.Mtime.Nanosecond()));binary.LittleEndian.PutUint32(h[44:],n.links);copy(h[64:],n.attrs);if e=write(h,erofsBuildBlock+int64(n.nid)*32);e!=nil{return res,e}}
+ for _,n:=range nodes{if n.size==0{continue};if e=ctx.Err();e!=nil{return res,e};full:=n.size-n.inline;tailAt:=erofsBuildBlock+int64(n.nid)*32+64+int64(len(n.attrs))
+  writeLogical:=func(b []byte,off int64)error{if off<full{k:=min(int64(len(b)),full-off);if e:=write(b[:k],n.physical+off);e!=nil{return e};b=b[k:];off+=k};if len(b)>0{return write(b,tailAt+off-full)};return nil}
+  switch n.kind{
+  case 2:k,e:=erofsBuildDirectory(n,writeLogical);if e!=nil||k!=n.size{return res,cmp.Or(e,erofsBuildBad("directory plan differs"))}
+  case 7:if e=writeLogical([]byte(n.info.Target),0);e!=nil{return res,e}
+  case 1:src:=ComposeSource{Tree:source.Tree,Generation:source.Gen,Path:n.full};in,_,e:=x.held.open(&src);if e!=nil{return res,e};if in.size!=n.size{return res,erofsBuildBad("selected source size differs")};if full>0{if e=w.compose(x,n.physical,in,0,full);e!=nil{return res,e}};if n.inline>0{if e=w.compose(x,tailAt,in,full,n.inline);e!=nil{return res,e}}
+ }}
+ if o.Verify||o.ExpectedSHA256!=""{h:=sha256.New();if _,e=io.CopyBuffer(h,io.NewSectionReader(w,0,total),make([]byte,1<<20));e!=nil{return res,e};res.SHA256=hex.EncodeToString(h.Sum(nil));if o.ExpectedSHA256!=""&&res.SHA256!=strings.ToLower(o.ExpectedSHA256){return res,erofsBuildBad("staged image SHA differs")}}
+ res.NamedBytes,res.CopiedBytes=x.named,x.copied;out,e:=w.Commit();if e!=nil{return res,e};res.Volume,res.Generation=out.Volume,out.Gen;return res,nil
+}

@@ -1,0 +1,241 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342835,7 +342835,7 @@
+ 	owner                                               *VolumeReader
+ 	offset, size, sector, cluster, fat, fatLength, heap int64
+ 	clusters, root                                      uint32
+-	rootRuns, bitmapRuns                                []FATRun
++	rootRuns, bitmapRuns, upcaseRuns                    []FATRun
+ 	bitmapLength                                        int64
+ 	upcase                                              [65536]uint16
+ 	mu                                                  sync.Mutex
+@@ -343211,6 +343211,7 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
++	v.upcaseRuns = ur
+ 	if bc != (int64(bl)+v.cluster-1)/v.cluster || uc != (int64(ul)+v.cluster-1)/v.cluster {
+ 		return nil, exfatBad("allocation metadata chain length")
+ 	}
+@@ -343457,3 +343458,221 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// ExFATProjectionOptions composes the logical view of a selected immutable
++// directory. DataLength beyond ValidDataLength is a logical zero range,
++// never a reference to undefined physical bytes.
++type ExFATProjectionOptions struct {
++	Offset, Length int64
++	Path           string
++	Verify         bool
++}
++type ExFATProjectionResult struct {
++	Tree, Volume, Path                                                                                          string
++	Generation, SourceGeneration                                                                                uint64
++	Files, Directories, LogicalBytes, ValidBytes, ZeroBytes, NamedBytes, CopiedBytes, VerifiedBytes, KnownMtime int64
++}
++type exfatProjectionClusters map[uint32]*[128]uint64
++
++func (m exfatProjectionClusters) add(runs []FATRun) error {
++	for _, r := range runs {
++		for i := uint32(0); i < r.Count; i++ {
++			n := r.First + i
++			k, j := n>>13, n&8191
++			a := m[k]
++			if a == nil {
++				a = new([128]uint64)
++				m[k] = a
++			}
++			b := uint64(1) << uint(j&63)
++			if a[j>>6]&b != 0 {
++				return exfatBad("source allocation shared between selected streams")
++			}
++			a[j>>6] |= b
++		}
++	}
++	return nil
++}
++func exfatProjectionMetadata(n ExFATNode) []byte {
++	b := make([]byte, 22)
++	b[0] = 1
++	binary.LittleEndian.PutUint16(b[1:], n.Attributes)
++	b[3] = n.Flags
++	binary.LittleEndian.PutUint32(b[4:], n.Creation)
++	binary.LittleEndian.PutUint32(b[8:], n.Modification)
++	binary.LittleEndian.PutUint32(b[12:], n.Access)
++	b[16] = n.CreationTenths
++	b[17] = n.ModificationTenths
++	b[18] = n.CreationUTCOffset
++	b[19] = n.ModificationUTCOffset
++	b[20] = n.AccessUTCOffset
++	return b[:21]
++}
++func exfatProjectionMtime(n ExFATNode) (time.Time, bool) {
++	if n.ModificationUTCOffset&0x80 == 0 || n.ModificationTenths > 199 {
++		return time.Unix(0, 0).UTC(), false
++	}
++	z := n.Modification
++	year := 1980 + int(z>>25)
++	month := time.Month((z >> 21) & 15)
++	day := int(z >> 16 & 31)
++	hour := int(z >> 11 & 31)
++	minute := int(z >> 5 & 63)
++	second := int(z&31)*2 + int(n.ModificationTenths)/100
++	nano := int(n.ModificationTenths) % 100 * 10000000
++	offset := int(n.ModificationUTCOffset & 0x7f)
++	if offset&0x40 != 0 {
++		offset -= 128
++	}
++	tm := time.Date(year, month, day, hour, minute, second, nano, time.FixedZone("", offset*15*60))
++	if tm.Year() != year || tm.Month() != month || tm.Day() != day || tm.Hour() != hour || tm.Minute() != minute || tm.Second() != second {
++		return time.Unix(0, 0).UTC(), false
++	}
++	return tm.UTC(), true
++}
++func (s *Store) ProjectExFAT(volume string, gen uint64, o ExFATProjectionOptions) (res ExFATProjectionResult, err error) {
++	v, e := s.VolumeOpenExFAT(volume, gen, o.Offset, o.Length)
++	if e != nil {
++		return res, e
++	}
++	defer v.Close()
++	source := v.owner.Root()
++	if o.Path == "" {
++		o.Path = "/"
++	}
++	root, e := v.Lookup(o.Path)
++	if e != nil {
++		return res, e
++	}
++	if !root.Directory {
++		return res, exfatBad("projection source must be directory")
++	}
++	t, e := s.fileTreeNew()
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	composer := t.composer()
++	in, e := composer.open(ComposeSource{Volume: source.Volume, Generation: source.Gen})
++	if e != nil {
++		return res, e
++	}
++	res.Volume, res.SourceGeneration, res.Path = source.Volume, source.Gen, o.Path
++	claimed := exfatProjectionClusters{}
++	if e = claimed.add(v.bitmapRuns); e != nil {
++		return res, e
++	}
++	if e = claimed.add(v.upcaseRuns); e != nil {
++		return res, e
++	}
++	var verifyA, verifyB []byte
++	attrs := func(path string, n ExFATNode, mode uint32) error {
++		uid, gid := uint32(0), uint32(0)
++		tm, known := exfatProjectionMtime(n)
++		if known {
++			res.KnownMtime++
++		}
++		if e := t.SetAttr(path, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &tm}); e != nil {
++			return e
++		}
++		if n.Root {
++			return nil
++		}
++		return t.SetXattr(path, "user.zeros3.exfat.entry.v1", exfatProjectionMetadata(n))
++	}
++	var walk func(string, ExFATNode) error
++	walk = func(path string, n ExFATNode) error {
++		runs, e := v.runs(n)
++		if e != nil {
++			return e
++		}
++		if e = claimed.add(runs); e != nil {
++			return e
++		}
++		if n.Directory {
++			mode := uint32(0o755)
++			if n.Attributes&1 != 0 {
++				mode = 0o555
++			}
++			if path != "/" {
++				if e = t.Mkdir(path, mode); e != nil {
++					return e
++				}
++			}
++			res.Directories++
++			if e = v.ListDir(n, func(child ExFATNode) error { return walk(strings.TrimSuffix(path, "/")+"/"+child.Name, child) }); e != nil {
++				return e
++			}
++			return attrs(path, n, mode)
++		}
++		mode := uint32(0o644)
++		if n.Attributes&1 != 0 {
++			mode = 0o444
++		}
++		h, e := t.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, mode)
++		if e != nil {
++			return e
++		}
++		project := func() error {
++			if e := h.Truncate(n.Size); e != nil {
++				return e
++			}
++			for _, r := range runs {
++				if r.Logical >= n.ValidSize {
++					break
++				}
++				physical, e := v.clusterOff(r.First)
++				if e != nil {
++					return e
++				}
++				k := min(int64(r.Count)*v.cluster, n.ValidSize-r.Logical)
++				if e = composer.place(h, r.Logical, in, v.offset+physical, k, nil); e != nil {
++					return e
++				}
++			}
++			if o.Verify && n.Size > 0 {
++				f := &ExFATFile{v: v, node: n, runs: runs}
++				if len(verifyA) == 0 {
++					verifyA = make([]byte, 1<<20)
++					verifyB = make([]byte, 1<<20)
++				}
++				for at := int64(0); at < n.Size; {
++					k := min(int64(len(verifyA)), n.Size-at)
++					a, e := f.ReadAt(verifyA[:k], at)
++					if e != nil || int64(a) != k {
++						return cmp.Or(e, io.ErrUnexpectedEOF)
++					}
++					b, e := h.ReadAt(verifyB[:k], at)
++					if e != nil || int64(b) != k {
++						return cmp.Or(e, io.ErrUnexpectedEOF)
++					}
++					if !bytes.Equal(verifyA[:k], verifyB[:k]) {
++						return exfatBad("staged projection bytes differ")
++					}
++					res.VerifiedBytes += k
++					at += k
++				}
++			}
++			return nil
++		}
++		e = cmp.Or(project(), h.Close())
++		if e != nil {
++			return e
++		}
++		res.Files++
++		res.LogicalBytes += n.Size
++		res.ValidBytes += n.ValidSize
++		res.ZeroBytes += n.Size - n.ValidSize
++		return attrs(path, n, mode)
++	}
++	if e = walk("/", root); e != nil {
++		return res, e
++	}
++	res.NamedBytes, res.CopiedBytes = composer.named, composer.copied
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Tree, res.Generation = out.Tree, out.Gen
++	return res, nil
++}
