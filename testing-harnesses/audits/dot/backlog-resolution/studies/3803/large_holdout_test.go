@@ -28,6 +28,7 @@ func TestBacklogProtectionPlacementPartial3803(t *testing.T){
   sets,e:=scanProtSets(p);must(e);ps=sets[info.id][0];have:=ps.columns(g,p);out:=map[int]placement{}
   for j,i:=range have{f:=ps.files[i];name:=filepath.Join(p.all[f.place].dir,f.name);must(protFileSound(name,f));v,e:=os.ReadFile(name);must(e);out[j]=placement{f.place,sha256.Sum256(v)}}
   if !local{r,e:=openProtSet(ps,p,"");must(e);buf:=make([]byte,g.size);n,e:=r.ReadAt(buf,0);must(e);r.close();if n!=len(pack)||!bytes.Equal(pack,buf){t.Fatal("complete after fill")}}
+  if len(out)==0{t.Fatal("empty placement comparison")}
   return out
  }
  for _,local:=range []bool{false,true}{a,b:=run(true,local),run(false,local);if !reflect.DeepEqual(a,b){t.Fatal("legacy partial/local changed",local,a,b)}}

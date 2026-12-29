@@ -1,0 +1,15 @@
+=== RUN   TestBacklogAdjacentRepeatBalanced3737
+=== RUN   TestBacklogAdjacentRepeatBalanced3737/radix
+    regression_test.go:241: balanced repeat rows=512 adjacent whole repeats=504 alloc median old=144896 new=94336 wall median old=900.38µs new=2.017162ms old range=846.658µs..4.840822ms new range=802.892µs..2.958588ms
+    regression_test.go:241: balanced ordinary source rows=205 adjacent whole repeats=0 alloc median old=109952 new=109952 wall median old=4.981987ms new=4.75322ms old range=4.016326ms..7.47944ms new range=4.054564ms..6.738116ms
+    regression_test.go:241: balanced ordinary linked Go ELF rows=551 adjacent whole repeats=0 alloc median old=316960 new=316960 wall median old=12.893219ms new=11.106425ms old range=9.945847ms..631.546786ms new range=8.524535ms..394.309151ms
+    regression_test.go:241: balanced mixed actual source rows=292 adjacent whole repeats=189 alloc median old=108928 new=89968 wall median old=2.15677ms new=2.219214ms old range=2.012543ms..3.459052ms new range=2.020825ms..2.995213ms
+=== RUN   TestBacklogAdjacentRepeatBalanced3737/partial
+    regression_test.go:241: balanced repeat rows=512 adjacent whole repeats=504 alloc median old=144896 new=94336 wall median old=1.138887ms new=881.829µs old range=854.127µs..1.979543ms new range=816.921µs..1.523446ms
+    regression_test.go:241: balanced ordinary source rows=205 adjacent whole repeats=0 alloc median old=109952 new=109952 wall median old=5.344384ms new=5.064963ms old range=4.59254ms..8.744887ms new range=4.675906ms..6.745244ms
+    regression_test.go:241: balanced ordinary linked Go ELF rows=551 adjacent whole repeats=0 alloc median old=316960 new=316960 wall median old=8.26276ms new=7.872934ms old range=6.315356ms..10.380882ms new range=6.468587ms..12.57186ms
+    regression_test.go:241: balanced mixed actual source rows=292 adjacent whole repeats=189 alloc median old=108928 new=89968 wall median old=2.49533ms new=2.189209ms old range=2.265413ms..2.941051ms new range=2.134537ms..3.468547ms
+--- PASS: TestBacklogAdjacentRepeatBalanced3737 (3.14s)
+    --- PASS: TestBacklogAdjacentRepeatBalanced3737/radix (2.38s)
+    --- PASS: TestBacklogAdjacentRepeatBalanced3737/partial (0.76s)
+PASS
