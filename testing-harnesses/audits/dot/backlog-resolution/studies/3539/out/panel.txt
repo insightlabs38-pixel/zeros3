@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeSquashFS3539
+    regression_test.go:19: actual orig-gzip4k paths=1212 logical-path-bytes=4238427 all file hashes and selected reads exact
+    regression_test.go:19: actual orig-gzip128k paths=1212 logical-path-bytes=4238427 all file hashes and selected reads exact
+    regression_test.go:19: actual orig-zstd128k paths=1212 logical-path-bytes=4238427 all file hashes and selected reads exact
+    regression_test.go:19: actual orig-lz4-64k paths=1212 logical-path-bytes=4238427 all file hashes and selected reads exact
+    regression_test.go:19: actual orig-plain paths=1212 logical-path-bytes=4238427 all file hashes and selected reads exact
+    regression_test.go:19: actual hold-gzip128k paths=1214 logical-path-bytes=72395867 all file hashes and selected reads exact
+    regression_test.go:19: actual hold-zstd64k paths=1214 logical-path-bytes=72395867 all file hashes and selected reads exact
+--- PASS: TestBacklogNativeSquashFS3539 (15.10s)
+PASS
