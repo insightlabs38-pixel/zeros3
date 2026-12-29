@@ -1,0 +1,1 @@
+First native query candidate compile failed solely on unused bytes import in regression_test.go (recorded build1 before any native execution); no native source semantics tested. 3365 removes unused import and renames test, exact same native query source and assertions. Preserve failure receipt. No acceptance.

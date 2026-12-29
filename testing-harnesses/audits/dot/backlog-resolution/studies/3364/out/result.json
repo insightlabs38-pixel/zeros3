@@ -1,0 +1,312 @@
+{
+  "version": "qemu-img version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "source_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+  "source_size": 67108864,
+  "source_allocated": 25534464,
+  "source_raw_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+  "go_sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+  "go_bytes": 17142188,
+  "source_offsets": [
+    0,
+    16777216,
+    54525952
+  ],
+  "receipts": [
+    {
+      "name": "vhd-dynamic",
+      "file": "vhd-dynamic.img",
+      "format": "vpc",
+      "options": "subformat=dynamic,force_size=on",
+      "wire_sha": "c5abb451210b330004cc972f1fe21443197afb3a6ddba61173e089d7be755cd8",
+      "wire_bytes": 23076864,
+      "allocated": 17264640,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 23076864,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhd-dynamic.img",
+              "format": "file",
+              "actual-size": 17264640,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhd-dynamic.img",
+        "cluster-size": 2097152,
+        "format": "vpc",
+        "actual-size": 17264640,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vhd-fixed",
+      "file": "vhd-fixed.img",
+      "format": "vpc",
+      "options": "subformat=fixed,force_size=on",
+      "wire_sha": "0cb873d61f88f2ffd9cc113b46803b087ecd90b2c5e17e0d6432607c8a4e1ea7",
+      "wire_bytes": 67109376,
+      "allocated": 17223680,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 67109376,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhd-fixed.img",
+              "format": "file",
+              "actual-size": 17223680,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhd-fixed.img",
+        "format": "vpc",
+        "actual-size": 17223680,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vhdx-dynamic-1m",
+      "file": "vhdx-dynamic-1m.img",
+      "format": "vhdx",
+      "options": "subformat=dynamic,block_size=1M",
+      "wire_sha": "b599cbca47bcf0cb36a89b9ddbb39b5a74601fef6c21a3a32531fdf04b4e88d9",
+      "wire_bytes": 28311552,
+      "allocated": 18640896,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 28311552,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-dynamic-1m.img",
+              "format": "file",
+              "actual-size": 18640896,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-dynamic-1m.img",
+        "cluster-size": 1048576,
+        "format": "vhdx",
+        "actual-size": 18640896,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vhdx-dynamic-8m",
+      "file": "vhdx-dynamic-8m.img",
+      "format": "vhdx",
+      "options": "subformat=dynamic,block_size=8M",
+      "wire_sha": "55780bd8c71d301ff5cf030108ca6e526cd62ccf0d8c3a0d13630a563b47e829",
+      "wire_bytes": 50331648,
+      "allocated": 18526208,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 50331648,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-dynamic-8m.img",
+              "format": "file",
+              "actual-size": 18526208,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-dynamic-8m.img",
+        "cluster-size": 8388608,
+        "format": "vhdx",
+        "actual-size": 18526208,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vhdx-fixed-2m",
+      "file": "vhdx-fixed-2m.img",
+      "format": "vhdx",
+      "options": "subformat=fixed,block_size=2M",
+      "wire_sha": "707846b3d7558b78e1422dc6f9245076c2d0e1355e942b886b5ef32109efd4bb",
+      "wire_bytes": 98566144,
+      "allocated": 18575360,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 98566144,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-fixed-2m.img",
+              "format": "file",
+              "actual-size": 18575360,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-fixed-2m.img",
+        "cluster-size": 2097152,
+        "format": "vhdx",
+        "actual-size": 18575360,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vdi-dynamic",
+      "file": "vdi-dynamic.img",
+      "format": "vdi",
+      "options": "static=off",
+      "wire_sha": "c9cdb8db58a3dd8937eee79ac2fbf7bc2d08167882ee2c204b2547fe7877de5a",
+      "wire_bytes": 19923968,
+      "allocated": 19927040,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 19923968,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vdi-dynamic.img",
+              "format": "file",
+              "actual-size": 19927040,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vdi-dynamic.img",
+        "cluster-size": 1048576,
+        "format": "vdi",
+        "actual-size": 19927040,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vdi-fixed",
+      "file": "vdi-fixed.img",
+      "format": "vdi",
+      "options": "static=on",
+      "wire_sha": "82fabc922f2c5e91e958753b882ca6eb1685c0f75c960ac77ab64a43a262ca55",
+      "wire_bytes": 67109888,
+      "allocated": 17256448,
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "virtual": 67108864,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 67109888,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vdi-fixed.img",
+              "format": "file",
+              "actual-size": 17256448,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vdi-fixed.img",
+        "cluster-size": 1048576,
+        "format": "vdi",
+        "actual-size": 17256448,
+        "dirty-flag": false
+      },
+      "exact": true
+    },
+    {
+      "name": "vhdx-undefined",
+      "file": "vhdx-undefined.img",
+      "format": "vhdx",
+      "options": "subformat=dynamic,block_size=1M,block_state_zero=off",
+      "wire_sha": "0db8e2cdb0b224c8f34becc38ae959c54d8667ad25b5081191540e2201cba77c",
+      "wire_bytes": 8388608,
+      "allocated": 217088,
+      "logical_sha": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+      "virtual": 67108864,
+      "undefined_zero_policy": true,
+      "qemu_info": {
+        "children": [
+          {
+            "name": "file",
+            "info": {
+              "children": [],
+              "virtual-size": 8388608,
+              "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-undefined.img",
+              "format": "file",
+              "actual-size": 217088,
+              "format-specific": {
+                "type": "file",
+                "data": {}
+              },
+              "dirty-flag": false
+            }
+          }
+        ],
+        "virtual-size": 67108864,
+        "filename": "/workspace/scratch/59970b1bf780/zs-qemu-images3364/vhdx-undefined.img",
+        "cluster-size": 1048576,
+        "format": "vhdx",
+        "actual-size": 217088,
+        "dirty-flag": false
+      },
+      "exact": true
+    }
+  ]
+}

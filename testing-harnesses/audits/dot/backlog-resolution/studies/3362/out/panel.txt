@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeVHDImage3362
+    regression_test.go:121: actual ext2.vhd host=2100224 guest=4212736 format=vhd state=603478f1706182e8de681dec9d74646c guest sha=870be7ae16c1fa8faab05c6eb9205dc9a7ae35c5f552c5cf8a267c0bc6a5cb99 original exact
+    regression_test.go:121: actual ext2.vhdx host=16777216 guest=4194304 format=vhdx state=dcdc7b3e008c8c92349c8cb7cc402574 guest sha=a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80 original exact
+    regression_test.go:121: actual controlled-fixed.vhd host=4194816 guest=4194304 format=vhd state=e4a2fada26f6fa7d83c1b5f6caad055c guest sha=a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80 original exact
+--- PASS: TestBacklogNativeVHDImage3362 (0.44s)
+PASS

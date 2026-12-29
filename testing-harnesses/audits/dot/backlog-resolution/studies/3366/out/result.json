@@ -1,0 +1,222 @@
+{
+  "source_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+  "qemu_version": "qemu-img version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "receipts": [
+    {
+      "name": "vhd-dynamic",
+      "wire_sha": "c5abb451210b330004cc972f1fe21443197afb3a6ddba61173e089d7be755cd8",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "pass",
+      "geometry": {
+        "type": "dynamic",
+        "virtual": 67108864,
+        "block": 2097152,
+        "table_entries": 32,
+        "active_blocks": 32,
+        "allocated_blocks": 11,
+        "allocated": 23068672,
+        "bitmap_present_sectors": 45056,
+        "bitmap_bytes": 512,
+        "extent": [
+          [
+            2048,
+            2099712
+          ],
+          [
+            2099712,
+            4197376
+          ],
+          [
+            4197376,
+            6295040
+          ],
+          [
+            6295040,
+            8392704
+          ],
+          [
+            8392704,
+            10490368
+          ],
+          [
+            10490368,
+            12588032
+          ],
+          [
+            12588032,
+            14685696
+          ],
+          [
+            14685696,
+            16783360
+          ],
+          [
+            16783360,
+            18881024
+          ],
+          [
+            18881024,
+            20978688
+          ],
+          [
+            20978688,
+            23076352
+          ]
+        ]
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vhd-fixed",
+      "wire_sha": "0cb873d61f88f2ffd9cc113b46803b087ecd90b2c5e17e0d6432607c8a4e1ea7",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "pass",
+      "geometry": {
+        "type": "fixed",
+        "virtual": 67108864,
+        "allocated": 67108864,
+        "bitmap_present_sectors": 131072
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vhdx-dynamic-1m",
+      "wire_sha": "b599cbca47bcf0cb36a89b9ddbb39b5a74601fef6c21a3a32531fdf04b4e88d9",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "pass",
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 1048576,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 2490171099,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 19922944,
+        "states": {
+          "6": 19,
+          "2": 45
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 28311552
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vhdx-dynamic-8m",
+      "wire_sha": "55780bd8c71d301ff5cf030108ca6e526cd62ccf0d8c3a0d13630a563b47e829",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "pass",
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 8388608,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 1189441533,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 41943040,
+        "states": {
+          "6": 5,
+          "2": 3
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 50331648
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vhdx-fixed-2m",
+      "wire_sha": "707846b3d7558b78e1422dc6f9245076c2d0e1355e942b886b5ef32109efd4bb",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "pass",
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 2097152,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 1,
+        "active_sequence": 1912538528,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 23068672,
+        "states": {
+          "6": 11,
+          "2": 21
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 98566144
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vdi-dynamic",
+      "wire_sha": "c9cdb8db58a3dd8937eee79ac2fbf7bc2d08167882ee2c204b2547fe7877de5a",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "refused: VDI unspecified unallocated block",
+      "geometry": {
+        "type": 1,
+        "virtual": 67108864,
+        "block": 1048576,
+        "allocated": 19,
+        "undefined_zero_bytes": 47185920,
+        "discarded_bytes": 0,
+        "host_data_offset": 1024
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vdi-fixed",
+      "wire_sha": "82fabc922f2c5e91e958753b882ca6eb1685c0f75c960ac77ab64a43a262ca55",
+      "logical_sha": "abc8320af0f53a9f701b6cd26f3da11fb738372b7bb7d303c2b5086da5f10491",
+      "strict": "pass",
+      "geometry": {
+        "type": 2,
+        "virtual": 67108864,
+        "block": 1048576,
+        "allocated": 64,
+        "undefined_zero_bytes": 0,
+        "discarded_bytes": 0,
+        "host_data_offset": 1024
+      },
+      "independent_exact": true
+    },
+    {
+      "name": "vhdx-undefined",
+      "wire_sha": "0db8e2cdb0b224c8f34becc38ae959c54d8667ad25b5081191540e2201cba77c",
+      "logical_sha": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+      "strict": "refused: unspecified sector contents require explicit zero policy",
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 67108864,
+        "block": 1048576,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 4268722867,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 0,
+        "states": {
+          "0": 64
+        },
+        "normalized_undefined_bytes": 67108864,
+        "unused_bat_nonzero": 0,
+        "host_bytes": 8388608
+      },
+      "independent_exact": true
+    }
+  ]
+}

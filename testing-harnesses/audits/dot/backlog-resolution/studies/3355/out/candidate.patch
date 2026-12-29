@@ -1,0 +1,121 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b6e9fd41b821098d5ee12ae45b619031bbbaa5cc69776817de63c1b717c5c9b5"
++const rgProducerSource = "25c86c3cd80a59d5cacf536904171acad1cf3ea3247403778ef10f2736aecd53"
+ 
+ // END rgProducerSource
+ 
+@@ -344542,6 +344542,9 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
++	return a.readBlockDesc(b)
++}
++func (a *VectorPlaneArchive) readBlockDesc(b vectorPlaneBlock) ([]byte, error) {
+ 	n := int(b.rows * a.spec.Dimension)
+ 	rawN := int64(n) * int64(a.t.width)
+ 	c, e := vectorPlaneReadAt(a.r, b.a, b.an)
+@@ -344798,8 +344801,7 @@
+ 		v.held = nil
+ 	}
+ }
+-func (a *VectorPlaneArchive) highBytes(i int) ([]byte, error) {
+-	b := a.blocks[i]
++func (a *VectorPlaneArchive) highBytes(b vectorPlaneBlock) ([]byte, error) {
+ 	if b.high == 0 {
+ 		return nil, fmt.Errorf("vector plane ordinary block has no high prefix")
+ 	}
+@@ -344821,10 +344823,9 @@
+ 	}
+ 	return h, nil
+ }
+-func (a *VectorPlaneArchive) blockWithHigh(i int, h []byte) ([]byte, error) {
+-	b := a.blocks[i]
++func (a *VectorPlaneArchive) blockWithHigh(b vectorPlaneBlock, h []byte) ([]byte, error) {
+ 	if b.high == 0 || h == nil {
+-		return a.readBlock(i)
++		return a.readBlockDesc(b)
+ 	}
+ 	n := b.rows * a.spec.Dimension
+ 	pl := func(k int) int64 { return n/8*int64(k) + (n%8*int64(k)+7)/8 }
+@@ -344856,6 +344857,7 @@
+ }
+ 
+ type vectorPlanePlan struct {
++	desc  vectorPlaneBlock
+ 	block int
+ 	low   []exactDyadPQVector
+ 	high  []byte
+@@ -344906,13 +344908,19 @@
+ 	}
+ 	v.rd.ctx, v.rd.remaining, v.rd.read = ctx, l.MaxReadBytes, 0
+ 	ranks := make([]pqVectorHeap, len(qs))
+-	plans := make([]vectorPlanePlan, len(a.blocks))
+-	usePlan := int64(len(a.blocks)) <= l.MaxPlanStates/int64(len(qs))
+-	for g, b := range a.blocks {
+-		plans[g].block = g
+-		if !usePlan {
+-			continue
++	nb := int(a.blockCount())
++	usePlan := int64(nb) <= l.MaxPlanStates/int64(len(qs))
++	var plans []vectorPlanePlan
++	if usePlan {
++		plans = make([]vectorPlanePlan, nb)
++	}
++	for g := range plans {
++		b, e := a.blockAt(int64(g))
++		if e != nil {
++			return fail(e)
+ 		}
++		plans[g].block = g
++		plans[g].desc = b
+ 		plans[g].low = make([]exactDyadPQVector, len(qs))
+ 		if b.high == 0 {
+ 			continue
+@@ -344920,7 +344928,7 @@
+ 		if e := ctx.Err(); e != nil {
+ 			return fail(e)
+ 		}
+-		h, e := a.highBytes(g)
++		h, e := a.highBytes(b)
+ 		if e != nil {
+ 			return fail(e)
+ 		}
+@@ -344978,7 +344986,17 @@
+ 			return a.block - b.block
+ 		})
+ 	}
+-	for _, p := range plans {
++	for i := 0; i < nb; i++ {
++		var p vectorPlanePlan
++		if usePlan {
++			p = plans[i]
++		} else {
++			b, e := a.blockAt(int64(i))
++			if e != nil {
++				return fail(e)
++			}
++			p = vectorPlanePlan{block: i, desc: b}
++		}
+ 		if e := ctx.Err(); e != nil {
+ 			return fail(e)
+ 		}
+@@ -344992,12 +345010,12 @@
+ 			out.BlocksSkipped++
+ 			continue
+ 		}
+-		raw, e := a.blockWithHigh(p.block, p.high)
++		raw, e := a.blockWithHigh(p.desc, p.high)
+ 		if e != nil {
+ 			return fail(e)
+ 		}
+ 		out.BlocksRead++
+-		n := a.blocks[p.block].rows
++		n := p.desc.rows
+ 		for row := int64(0); row < n; row++ {
+ 			if e := ctx.Err(); e != nil {
+ 				return fail(e)
