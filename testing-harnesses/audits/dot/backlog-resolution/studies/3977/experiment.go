@@ -1,0 +1,282 @@
+package main
+
+import (
+	"archive/zip"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/csv"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/bits"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+type file struct {
+	name string
+	body []byte
+}
+type version struct {
+	Name, SHA, Manifest                     string
+	Files, References, Unique, LogicalBytes int
+}
+type span struct {
+	Mask uint64
+	Size int
+}
+type catResult struct {
+	Name                                                                                                                              string
+	Versions                                                                                                                          []version
+	GlobalUnique, GlobalBytes, AdjacentOnlyBytes, ReappearingChunks, ReappearingBytes, ExactCategories, RunCategories, HullCategories int
+	HullExtraByVersion                                                                                                                []int
+	Parents                                                                                                                           [][]int
+	GraphParentBytes, GraphFallbackExistingBytes, MaxParentEntries, MaxGlobalEarlierEntries                                           int
+	ParentEntries, GlobalEarlierEntries, GraphMissExistingByVersion                                                                   []int
+}
+
+func must(e error) {
+	if e != nil {
+		panic(e)
+	}
+}
+func sha(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
+func readZip(f *zip.File) []byte {
+	r, e := f.Open()
+	must(e)
+	defer r.Close()
+	b, e := io.ReadAll(r)
+	must(e)
+	return b
+}
+func wheel(path string) ([]file, string) {
+	z, e := zip.OpenReader(path)
+	must(e)
+	defer z.Close()
+	var rec map[string][]string
+	for _, f := range z.File {
+		if strings.HasSuffix(f.Name, ".dist-info/RECORD") {
+			r := csv.NewReader(strings.NewReader(string(readZip(f))))
+			rows, e := r.ReadAll()
+			must(e)
+			rec = map[string][]string{}
+			for _, x := range rows {
+				if len(x) != 3 {
+					panic("record")
+				}
+				rec[x[0]] = x
+			}
+		}
+	}
+	if rec == nil {
+		panic("no RECORD")
+	}
+	var out []file
+	for _, f := range z.File {
+		if !strings.HasPrefix(f.Name, "django/") || !strings.HasSuffix(f.Name, ".py") {
+			continue
+		}
+		b := readZip(f)
+		r := rec[f.Name]
+		if len(r) != 3 || !strings.HasPrefix(r[1], "sha256=") {
+			panic("unverified Python source")
+		}
+		sum := sha256.Sum256(b)
+		n, e := strconv.Atoi(r[2])
+		must(e)
+		if n != len(b) || base64.RawURLEncoding.EncodeToString(sum[:]) != strings.TrimPrefix(r[1], "sha256=") {
+			panic("RECORD mismatch")
+		}
+		out = append(out, file{f.Name, b})
+	}
+	if len(out) == 0 {
+		panic("empty source selection")
+	}
+	raw, e := os.ReadFile(path)
+	must(e)
+	return out, sha(raw)
+}
+func study(name string, versions []string, load func(string) ([]file, string)) catResult {
+	if len(versions) > 63 {
+		panic("reference bound")
+	}
+	out := catResult{Name: name, HullExtraByVersion: make([]int, len(versions)), ParentEntries: make([]int, len(versions)), GlobalEarlierEntries: make([]int, len(versions)), GraphMissExistingByVersion: make([]int, len(versions))}
+	parents := make([][]int, len(versions))
+	for i := 1; i < len(versions); i++ {
+		parents[i] = []int{i - 1}
+	}
+	switch name {
+	case "Django-real-interleaved-release-series", "Django-hybrid-series-adjacent":
+		latest := map[string]int{}
+		for i, v := range versions {
+			parts := strings.Split(filepath.Base(v), "-")
+			if len(parts) < 2 {
+				panic("wheel version")
+			}
+			fields := strings.Split(parts[1], ".")
+			if len(fields) < 2 {
+				panic("version fields")
+			}
+			line := fields[0] + "." + fields[1]
+			parents[i] = nil
+			if j, ok := latest[line]; ok {
+				parents[i] = []int{j}
+			}
+			if name == "Django-hybrid-series-adjacent" && i > 0 && (len(parents[i]) == 0 || parents[i][0] != i-1) {
+				parents[i] = append(parents[i], i-1)
+			}
+			latest[line] = i
+		}
+	case "SQLAlchemy-controlled-revert-and-interleave":
+		parents = [][]int{nil, {0}, {1}, {2}, {3}, {3}, {4}, {6}, {6}, {7, 8}}
+	case "SQLite-controlled-revert-and-interleave":
+		parents = [][]int{nil, {0}, {1}, {1}, {2, 3}, {0}}
+	}
+	out.Parents = parents
+	for i, ps := range parents {
+		for _, j := range ps {
+			if j >= i || j < 0 {
+				panic("parent order")
+			}
+		}
+	}
+
+	chunks := map[[32]byte]span{}
+	for i, p := range versions {
+		files, identity := load(p)
+		sort.Slice(files, func(i, j int) bool { return files[i].name < files[j].name })
+		v := version{Name: filepath.Base(p), SHA: identity, Files: len(files)}
+		seen := map[[32]byte]bool{}
+		manifest := sha256.New()
+		for _, f := range files {
+			fmt.Fprintf(manifest, "%s %d %s\n", f.name, len(f.body), sha(f.body))
+			v.LogicalBytes += len(f.body)
+			b := f.body
+			for len(b) > 0 {
+				n := findCDCBoundary(b)
+				if n <= 0 || n > len(b) {
+					panic("boundary")
+				}
+				h := sha256.Sum256(b[:n])
+				old := chunks[h]
+				if old.Mask != 0 && old.Size != n {
+					panic("digest size")
+				}
+				old.Mask |= uint64(1) << i
+				old.Size = n
+				chunks[h] = old
+				seen[h] = true
+				v.References++
+				b = b[n:]
+			}
+		}
+		v.Unique = len(seen)
+		v.Manifest = fmt.Sprintf("%x", manifest.Sum(nil))
+		out.Versions = append(out.Versions, v)
+	}
+	exact, runs, hulls := map[uint64]bool{}, map[uint64]bool{}, map[uint64]bool{}
+	for _, c := range chunks {
+		out.GlobalUnique++
+		out.GlobalBytes += c.Size
+		for i, ps := range parents {
+			var pMask uint64
+			for _, j := range ps {
+				pMask |= uint64(1) << j
+			}
+			prior := c.Mask&((uint64(1)<<i)-1) != 0
+			fromParent := c.Mask&pMask != 0
+			if prior {
+				out.GlobalEarlierEntries[i]++
+			}
+			if fromParent {
+				out.ParentEntries[i]++
+			}
+			if c.Mask&(uint64(1)<<i) != 0 && !fromParent {
+				out.GraphParentBytes += c.Size
+				if prior {
+					out.GraphFallbackExistingBytes += c.Size
+					out.GraphMissExistingByVersion[i] += c.Size
+				}
+			}
+		}
+
+		exact[c.Mask] = true
+		lo := bits.TrailingZeros64(c.Mask)
+		hi := bits.Len64(c.Mask) - 1
+		hull := ((uint64(1) << (hi - lo + 1)) - 1) << lo
+		hulls[hull] = true
+		var r uint64
+		count := 0
+		for i := lo; i <= hi; i++ {
+			b := uint64(1) << i
+			if c.Mask&b != 0 {
+				r |= b
+			} else {
+				if r != 0 {
+					runs[r] = true
+					count++
+					r = 0
+				}
+				out.HullExtraByVersion[i] += c.Size
+			}
+		}
+		if r != 0 {
+			runs[r] = true
+			count++
+		}
+		out.AdjacentOnlyBytes += count * c.Size
+		if count > 1 {
+			out.ReappearingChunks++
+			out.ReappearingBytes += c.Size
+		}
+	}
+	for i := range parents {
+		out.MaxParentEntries = max(out.MaxParentEntries, out.ParentEntries[i])
+		out.MaxGlobalEarlierEntries = max(out.MaxGlobalEarlierEntries, out.GlobalEarlierEntries[i])
+	}
+	if out.GraphParentBytes-out.GlobalBytes != out.GraphFallbackExistingBytes {
+		panic("graph fallback accounting")
+	}
+	if strings.Contains(name, "chronological") || strings.Contains(name, "actual-revisions") {
+		if out.GraphParentBytes != out.AdjacentOnlyBytes {
+			panic("chain control")
+		}
+	}
+	out.ExactCategories = len(exact)
+	out.RunCategories = len(runs)
+	out.HullCategories = len(hulls)
+	return out
+}
+func main() {
+	if len(os.Args) != 2 {
+		panic("wheel dir")
+	}
+	var vendor []struct{ File, SHA256 string }
+	b, e := os.ReadFile("/tmp/zs-resume/studies/3977/out/vendor.json")
+	must(e)
+	must(json.Unmarshal(b, &vendor))
+	var paths []string
+	expected := map[string]string{}
+	for _, x := range vendor {
+		p := filepath.Join(os.Args[1], x.File)
+		paths = append(paths, p)
+		expected[p] = x.SHA256
+	}
+	if len(paths) != 12 {
+		panic("actual release count")
+	}
+	load := func(p string) ([]file, string) {
+		f, h := wheel(p)
+		if h != expected[p] {
+			panic("vendor SHA")
+		}
+		return f, h
+	}
+	out := []catResult{study("Django-real-interleaved-release-series", paths, load), study("Django-hybrid-series-adjacent", paths, load)}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetEscapeHTML(false)
+	must(enc.Encode(out))
+}
