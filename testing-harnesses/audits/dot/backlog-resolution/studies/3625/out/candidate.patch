@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159089,7 +159089,33 @@
+ 	rgPlanGone       = math.MaxUint32 // the length of a record that removes its name
+ )
+ 
+-// loadSmall reads the segments, once per pass. A segment that fails its CRC is removed: its entries are misses.
++// rgPlanSmallRecords checks the complete framing before a segment can change
++// the cache view. A damaged later segment must not partially replace older entries.
++func rgPlanSmallRecords(b []byte) ([]byte, bool) {
++	n := len(b) - 4
++	if n < 4 || string(b[:4]) != rgPlanSmallMagic || crc32.Checksum(b[:n], castagnoliTable) != binary.LittleEndian.Uint32(b[n:]) {
++		return nil, false
++	}
++	body := b[4:n]
++	for r := body; len(r) != 0; {
++		if len(r) < 37 {
++			return nil, false
++		}
++		n := binary.LittleEndian.Uint32(r[33:37])
++		r = r[37:]
++		if n == rgPlanGone {
++			continue
++		}
++		if uint64(n) > uint64(len(r)) {
++			return nil, false
++		}
++		r = r[n:]
++	}
++	return body, true
++}
++
++// loadSmall reads the segments, once per pass. A segment with damaged framing or CRC
++// is removed without updating the previously loaded view.
+ // The caller holds c.mu.
+ func (c *rgPlanCache) loadSmall() {
+ 	if c.small != nil {
+@@ -159102,30 +159128,22 @@
+ 		if err != nil {
+ 			continue
+ 		}
+-		n := len(b) - 4
+-		ok := n >= 4 && string(b[:4]) == rgPlanSmallMagic && crc32.Checksum(b[:n], castagnoliTable) == binary.LittleEndian.Uint32(b[n:])
+-		for r := b[min(4, len(b)):max(n, min(4, len(b)))]; ok && len(r) > 0; {
+-			if len(r) < 37 {
+-				ok = false
+-				break
+-			}
++		r, ok := rgPlanSmallRecords(b)
++		if !ok {
++			c.st.Corrupt++
++			os.Remove(p)
++			continue
++		}
++		for len(r) > 0 {
+ 			name, n := rgPlanName(r[0], [32]byte(r[1:33])), binary.LittleEndian.Uint32(r[33:37])
+-			if r = r[37:]; n == rgPlanGone {
++			r = r[37:]
++			if n == rgPlanGone {
+ 				c.dropSmall(name)
+ 				continue
+ 			}
+-			if uint64(n) > uint64(len(r)) {
+-				ok = false
+-				break
+-			}
+ 			c.setSmall(name, &rgSmallEnt{payload: r[:n:n]})
+ 			r = r[n:]
+ 		}
+-		if !ok {
+-			c.st.Corrupt++
+-			os.Remove(p)
+-			continue
+-		}
+ 		c.segs, c.segBytes = append(c.segs, p), c.segBytes+int64(len(b))
+ 	}
+ 	clear(c.gone) // on disk already
+@@ -159239,20 +159257,20 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+-	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
++	'C': "8c1a768be84958703744f4f2fc50540f2c6361e5b5ac6e6b0532c0e7e34ba4d8",
++	'D': "6a48954a08a1b9d1c6f57b12b5408ef785428580ff802128e647abd365796698",
++	'E': "6a48954a08a1b9d1c6f57b12b5408ef785428580ff802128e647abd365796698",
+ 	'F': "",
+ 	'G': "",
+-	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "dec1f65a010f104e8460a6095a19955ad78da11a3c2e4cda8685c8719a0da9f8",
++	'H': "0c0748efbea520e48f8804570ebf264e8f20d76abaeed6f481c3de915355ab43",
++	'J': "162989f6c5489cccfbce741234cc367654f2186999269ff8ada0bd7da6d2fc6b",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'P': "995e0594ed7084e59f225f70281eecf1eba3aa37d49f2acd105650252d3f3ea2",
+-	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+-	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
++	'O': "3b68de1db2fb7b16ed967ab0b17a4d57ef271eb287507216c04ee138613369c8",
++	'P': "3b68de1db2fb7b16ed967ab0b17a4d57ef271eb287507216c04ee138613369c8",
++	'R': "b49724951674928c1e17e7b96919473fa9cef2166466c2ba31a09f0de150e997",
++	'S': "287348b44a156865544254c094880b5205986711c575070b7eca467b4f7858ac",
+ 	'Z': "",
+ }
+ 
+@@ -159262,7 +159280,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "5b88b087835cc9dd1ecde7e20f25c7c879138b69da33ee2e98207d1a4cfd8cac"
+ 
+ // END rgProducerSource
+ 
