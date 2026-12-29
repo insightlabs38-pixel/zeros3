@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159240,8 +159240,8 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
+-	'E': "2bd9367d3a0b55bae82d67d17d9bc3ca32587546a7dc92b7e0fb2e9d59378cda",
++	'D': "2f73b6f5fe91d5016b3b3d80d05cdadec4ec0980599df8db6b54797e7ba07edb",
++	'E': "2f73b6f5fe91d5016b3b3d80d05cdadec4ec0980599df8db6b54797e7ba07edb",
+ 	'F': "",
+ 	'G': "",
+ 	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "65bf41f7d77188bdc75cd85a3561efde42f65bed3d2a103ae9c4898ea4595e7e"
+ 
+ // END rgProducerSource
+ 
+@@ -163735,8 +163735,11 @@
+ 	return int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
+ }
+ 
+-// postings returns the contents holding fingerprint h, ascending.
+-func (x *rsIndex) postings(h uint64) []int32 {
++// rsPostingSpan is a range into the immutable 32-bit posting directory.
++type rsPostingSpan struct{ lo, hi uint32 }
++
++// postingSpan returns the bounds of the contents holding fingerprint h.
++func (x *rsIndex) postingSpan(h uint64) rsPostingSpan {
+ 	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
+ 	i, j := lo, hi // first posting >= h
+ 	for i < j {
+@@ -163754,7 +163757,13 @@
+ 			k = m
+ 		}
+ 	}
+-	return x.nodes[i:k]
++	return rsPostingSpan{uint32(i), uint32(k)}
++}
++
++// postings returns the contents holding fingerprint h, ascending.
++func (x *rsIndex) postings(h uint64) []int32 {
++	p := x.postingSpan(h)
++	return x.nodes[p.lo:p.hi]
+ }
+ 
+ func rsHolds(ns []int32, u int32) bool {
+@@ -163784,13 +163793,14 @@
+ 		return nil
+ 	}
+ 	lt := x.lvl[v]
+-	pl := make([][]int32, len(tf))
++	pl := make([]rsPostingSpan, len(tf))
+ 	sc := x.scratch()
+ 	defer x.sc.Put(sc)
+ 	rare, common := &sc.rare, &sc.common
+ 	for i, f := range tf {
+-		ps := x.postings(f.h)
+-		pl[i] = ps
++		span := x.postingSpan(f.h)
++		pl[i] = span
++		ps := x.nodes[span.lo:span.hi]
+ 		n := 0
+ 		for _, u := range ps {
+ 			if u == v || f.lvl < x.lvl[u] {
+@@ -163849,7 +163859,8 @@
+ 	}
+ 	// DF153: one walk of a fingerprint's holders finds every shortlisted one among them; only a fingerprint that far
+ 	// more contents hold is searched for each. The versions of a history hold most fingerprints in common.
+-	for i, ps := range pl {
++	for i, span := range pl {
++		ps := x.nodes[span.lo:span.hi]
+ 		if len(ps) > 8*len(short) {
+ 			for k, u := range short {
+ 				if rsHolds(ps, u) {

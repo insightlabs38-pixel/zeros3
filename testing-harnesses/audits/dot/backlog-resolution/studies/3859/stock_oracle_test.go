@@ -1,9 +1,6 @@
 package main
 
-import (
-	"cmp"
-	"slices"
-)
+import ("cmp";"slices")
 
 func (x *rsIndex) postingsStock3859(h uint64) []int32 {
 	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
@@ -124,3 +121,4 @@ func (x *rsIndex) rankStock3859(v int32, size int64, ok func(int32) bool, extra 
 	slices.SortFunc(out, func(a, b rsCand) int { return cmp.Or(cmp.Compare(b.cov, a.cov), cmp.Compare(a.u, b.u)) })
 	return out
 }
+
