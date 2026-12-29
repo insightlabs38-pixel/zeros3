@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3360/images.py", line 67, in <module>
+    b=(root/'ext2.vhdx').read_bytes();one=bytearray(b);one[131072+10]^=1;a,g=vhdx(one);assert a==raw and g['valid_headers']==1
+                                                                             ^^^^^^^^^
+  File "/tmp/zs-resume/studies/3360/images.py", line 46, in vhdx
+    x=r[16+i*32:48+i*32];g=guid(x[:16]);o=le(x,16,8);l=le(x,24,4);flags=le(x,28,4);assert g not in regions and flags&~1==0 and o>=M and o%M==0 and l>0 and l%M==0 and o+l<=len(b);assert g in (BAT,META) or not flags&1;regions[g]=(o,l);ext.append((o,o+l))
+                           ^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3360/images.py", line 38, in guid
+    def guid(b):return str(uuid.UUID(bytes_le=b))
+                           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/uuid.py", line 188, in __init__
+    assert isinstance(bytes, bytes_), repr(bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: bytearray(b'-\xc2wf\xf6#B\x00\x9dd\x11^\x9b\xfdJ\x08')

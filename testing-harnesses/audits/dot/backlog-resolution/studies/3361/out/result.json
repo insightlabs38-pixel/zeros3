@@ -1,0 +1,76 @@
+{
+  "repo": "log2timeline/dfvfs",
+  "revision": "9c59dd23901e7ba3e5e45be5f66cc34add6e5b95",
+  "raw_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+  "wheel_sha": "533572c92ea7c930363e13e93e14c8df2d259dce2d47befa0d7208fbe799bd64",
+  "results": [
+    {
+      "file": "ext2.vhd",
+      "sha": "225f16a8d65ba442fbd9958606b60bb6001b33be024b90661baffd67f3210230",
+      "bytes": 2100224,
+      "logical_sha": "870be7ae16c1fa8faab05c6eb9205dc9a7ae35c5f552c5cf8a267c0bc6a5cb99",
+      "raw_prefix": true,
+      "zero_tail": 18432,
+      "geometry": {
+        "type": "dynamic",
+        "virtual": 4212736,
+        "block": 2097152,
+        "table_entries": 3,
+        "active_blocks": 3,
+        "allocated_blocks": 1,
+        "allocated": 2097152,
+        "bitmap_present_sectors": 4096,
+        "bitmap_bytes": 512,
+        "extent": [
+          [
+            2048,
+            2099712
+          ]
+        ]
+      },
+      "external": "20260901"
+    },
+    {
+      "file": "ext2.vhdx",
+      "sha": "d729323aafb2a7473e39abe9382076014d99a0c16e8333b9decbd81d355b1087",
+      "bytes": 16777216,
+      "logical_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+      "raw_prefix": true,
+      "zero_tail": 0,
+      "geometry": {
+        "type": "standalone-vhdx",
+        "virtual": 4194304,
+        "block": 8388608,
+        "logical_sector": 512,
+        "physical_sector": 512,
+        "flags": 0,
+        "active_sequence": 1242142537,
+        "active_header": 131072,
+        "valid_headers": 2,
+        "valid_region_tables": 2,
+        "allocated": 8388608,
+        "states": {
+          "6": 1
+        },
+        "normalized_undefined_bytes": 0,
+        "unused_bat_nonzero": 1,
+        "host_bytes": 16777216
+      },
+      "external": "20260901"
+    },
+    {
+      "file": "controlled-fixed.vhd",
+      "sha": "7f74e065bc84144068603e7539dbd258e67b4a639c8c503054a9e214d4809f18",
+      "bytes": 4194816,
+      "logical_sha": "a6c2f0e39afe6c6ab432ca5465349fcefe8dc944398e97b2d957d3f89dbb5d80",
+      "geometry": {
+        "type": "fixed",
+        "virtual": 4194304,
+        "allocated": 4194304,
+        "bitmap_present_sectors": 8192
+      },
+      "controlled": true
+    }
+  ],
+  "header_region_redundancy_controls": true
+}

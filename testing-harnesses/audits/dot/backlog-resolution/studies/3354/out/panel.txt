@@ -1,0 +1,8 @@
+=== RUN   TestBacklogMatrixMarketNative3354
+    regression_test.go:83: actual kos-original declared=349332 expanded=349332 canonical=349332 initial-runs=86 merge-operations=12 peak-spool=12582912 archive=433559 export=4029793
+    regression_test.go:83: actual kos-shuffled-duplicates declared=349462 expanded=349460 canonical=349332 initial-runs=86 merge-operations=12 peak-spool=12581064 archive=433559 export=4029793
+    regression_test.go:83: actual kos-derived-symmetric-pattern declared=741 expanded=1418 canonical=1418 initial-runs=1 merge-operations=0 peak-spool=34032 archive=1408 export=11089
+    regression_test.go:83: actual nips-original declared=730596 expanded=730596 canonical=730596 initial-runs=179 merge-operations=26 peak-spool=30903648 archive=806411 export=8318166
+    regression_test.go:83: actual nips-shuffled-duplicates declared=730726 expanded=730724 canonical=730596 initial-runs=179 merge-operations=26 peak-spool=30904032 archive=806411 export=8318166
+--- PASS: TestBacklogMatrixMarketNative3354 (6.65s)
+PASS
