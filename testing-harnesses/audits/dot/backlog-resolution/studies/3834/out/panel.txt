@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeStableDomainPlacement3834
+    regression_test.go:93: actual cols128-rg16-dict.parquet sha=ccad042c81ad1b6229708a8019c538353f42afdf792c410b373c0969c568194e bytes=3314187
+    regression_test.go:93: actual state.safetensors sha=e277579de891126f9e1fac007a2b59843ba5d9b52fb5d0a6bfde18d246dfffd9 bytes=347136
+    regression_test.go:93: actual cut15.sqlite sha=0aa13ed10b095c3eeedb95b9c59924d4da32dc985490fb8b285b2bb587c4d257 bytes=1462272
+    regression_test.go:93: actual go sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188
+    regression_test.go:200: actual pack identities=96 domains=19 k=4 m=2 policy=0 assigned=560 permutation changed=1657 bytes=43169532 unused removal=531/13891908 selected removal=538/14060060 addition=544/14179344
+    regression_test.go:200: actual pack identities=96 domains=19 k=4 m=2 policy=1 assigned=560 permutation changed=1642 bytes=42751308 unused removal=524/13632508 selected removal=558/14535980 addition=91/2298328
+    regression_test.go:200: actual pack identities=96 domains=19 k=4 m=2 policy=2 assigned=560 permutation changed=0 bytes=0 unused removal=0/0 selected removal=329/8531776 addition=85/2129756
+    regression_test.go:200: actual pack identities=96 domains=24 k=4 m=2 policy=0 assigned=560 permutation changed=1625 bytes=42410420 unused removal=488/12644520 selected removal=514/13308868 addition=532/13777016
+    regression_test.go:200: actual pack identities=96 domains=24 k=4 m=2 policy=1 assigned=560 permutation changed=1664 bytes=43254844 unused removal=530/13817544 selected removal=555/14417196 addition=87/2318796
+    regression_test.go:200: actual pack identities=96 domains=24 k=4 m=2 policy=2 assigned=560 permutation changed=0 bytes=0 unused removal=0/0 selected removal=324/8257708 addition=79/1982152
+    regression_test.go:200: actual pack identities=96 domains=32 k=6 m=3 policy=0 assigned=832 permutation changed=2452 bytes=42829336 unused removal=781/13551384 selected removal=794/13805620 addition=784/13731664
+    regression_test.go:200: actual pack identities=96 domains=32 k=6 m=3 policy=1 assigned=832 permutation changed=2438 bytes=42361904 unused removal=801/14014936 selected removal=822/14318892 addition=139/2511740
+    regression_test.go:200: actual pack identities=96 domains=32 k=6 m=3 policy=2 assigned=832 permutation changed=0 bytes=0 unused removal=0/0 selected removal=442/7731852 addition=122/1994872
+--- PASS: TestBacklogNativeStableDomainPlacement3834 (2.86s)
+PASS
