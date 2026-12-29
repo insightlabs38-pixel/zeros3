@@ -1,0 +1,4 @@
+# Supplemental mixed direct indexed inventory qualification
+Exact qualified3963-only source dependency to be pinned from actual final gate; stock mixed reference3965 must first pass. Run same actual two independently sealed native packs containing one common genuine source chunk plus different other chunks, and separate needed loose body. Compare direct indexed inventory root/need counts, two alternate indexed records and exactly one preferred, unindexed count separate, sealed file lengths/payload count, entire native source and deep/reopen. Supplemental reference only; no new production patch or acceptance count. Actual stock and candidate prior gates required, preserve any genuine failure.
+
+Exact 3963 final prefix3183bd21de80457a7a6286b562d39f5f4b033bc2 SHA2174a3186d165d72f1dbca703d0aeb04774c3e59e1f19a8d7147900c0afd312c; candidate patch dc49757ab1bcf7e570ddafcaa5f2a23598236b86. Stock and candidate full gates remain prerequisites. 
