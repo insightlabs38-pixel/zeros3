@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeNixClosure3556
+    regression_test.go:100: actual Nix closure objects=4 edges=4 wire=498863 NAR=4473216; synthetic cycle/self/missing/alias/overflow controls exact
+    regression_test.go:155: actual wide codec=none objects=42 edges=80 wire=4484944 NAR=4484944
+    regression_test.go:155: actual wide codec=zstd objects=42 edges=80 wire=506013 NAR=4484944
+--- PASS: TestBacklogNativeNixClosure3556 (0.00s)
+PASS
