@@ -1,0 +1,47 @@
+=== RUN   TestBacklogNativeParquetPageScratch3643
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols128-rg32.parquet
+    regression_test.go:74: existing native limit retained: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic header reference
+    regression_test.go:184: actual pages=8192 long_headers=0 max_header=26 mean stock/new wall=6.909391ms/6.671999ms allocated=4849728/657693
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols128-rg16.parquet
+    regression_test.go:74: existing native limit retained: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic header reference
+    regression_test.go:184: actual pages=16384 long_headers=0 max_header=26 mean stock/new wall=196.442952ms/17.817487ms allocated=9699376/1311280
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols256-rg16.parquet
+    regression_test.go:74: existing native limit retained: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic header reference
+    regression_test.go:184: actual pages=32768 long_headers=0 max_header=26 mean stock/new wall=24.205375ms/20.853419ms allocated=19398741/2622000
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols256-rg8.parquet
+    regression_test.go:74: existing native limit retained: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic header reference
+    regression_test.go:184: actual pages=65536 long_headers=0 max_header=26 mean stock/new wall=39.575064ms/31.99506ms allocated=38797360/5243440
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols32-rg32.parquet
+    regression_test.go:184: actual pages=2048 long_headers=0 max_header=26 mean stock/new wall=1.81566ms/1.946396ms allocated=1212464/164400
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols64-rg64.parquet
+    regression_test.go:184: actual pages=2048 long_headers=0 max_header=28 mean stock/new wall=1.138745ms/927.936µs allocated=1212464/164400
+=== RUN   TestBacklogNativeParquetPageScratch3643/cols64-rg32.parquet
+    regression_test.go:184: actual pages=4096 long_headers=0 max_header=26 mean stock/new wall=3.021524ms/1.706554ms allocated=2424880/328240
+=== RUN   TestBacklogNativeParquetPageScratch3643/snappy.parquet
+    regression_test.go:184: actual pages=48 long_headers=0 max_header=28 mean stock/new wall=41.249µs/23.829µs allocated=16176/4400
+=== RUN   TestBacklogNativeParquetPageScratch3643/gzip.parquet
+    regression_test.go:184: actual pages=12 long_headers=0 max_header=73 mean stock/new wall=14.231µs/13.914µs allocated=7152/1520
+=== RUN   TestBacklogNativeParquetPageScratch3643/zstd.parquet
+    regression_test.go:184: actual pages=48 long_headers=0 max_header=27 mean stock/new wall=39.302µs/31.654µs allocated=28464/4400
+=== RUN   TestBacklogNativeParquetPageScratch3643/none.parquet
+    regression_test.go:184: actual pages=54 long_headers=54 max_header=1272 mean stock/new wall=72.53µs/84.495µs allocated=34834/19320
+=== RUN   TestBacklogNativeParquetPageScratch3643/snappy.parquet#01
+    regression_test.go:184: actual pages=37 long_headers=37 max_header=3634 mean stock/new wall=124.618µs/89.889µs allocated=52410/30600
+=== RUN   TestBacklogNativeParquetPageScratch3643/mixed.parquet
+    regression_test.go:184: actual pages=110 long_headers=66 max_header=2234 mean stock/new wall=351.164µs/248.673µs allocated=142354/45493
+--- PASS: TestBacklogNativeParquetPageScratch3643 (1.86s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols128-rg32.parquet (0.09s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols128-rg16.parquet (0.86s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols256-rg16.parquet (0.32s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols256-rg8.parquet (0.45s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols32-rg32.parquet (0.03s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols64-rg64.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/cols64-rg32.parquet (0.04s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/snappy.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/gzip.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/zstd.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/none.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/snappy.parquet#01 (0.01s)
+    --- PASS: TestBacklogNativeParquetPageScratch3643/mixed.parquet (0.01s)
+PASS
+ok  	command-line-arguments	1.864s
