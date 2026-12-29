@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeORCStripeCompose4010
+=== RUN   TestBacklogNativeORCStripeCompose4010/uncompressed-alignedfalse-ordinary
+    regression_test.go:202: actual ORC uncompressed aligned=false mode=ordinary stripeSource=5243545 reused=0 copied=0 newLiteral=9948 before=5324800 after=5431296 growth=106496
+=== RUN   TestBacklogNativeORCStripeCompose4010/uncompressed-alignedfalse-compose
+    regression_test.go:202: actual ORC uncompressed aligned=false mode=compose stripeSource=5243545 reused=5015697 copied=227848 newLiteral=9948 before=5324800 after=5480448 growth=155648
+=== RUN   TestBacklogNativeORCStripeCompose4010/uncompressed-alignedtrue-ordinary
+    regression_test.go:202: actual ORC uncompressed aligned=true mode=ordinary stripeSource=5243545 reused=0 copied=0 newLiteral=9948 before=6717440 after=9093120 growth=2375680
+=== RUN   TestBacklogNativeORCStripeCompose4010/uncompressed-alignedtrue-compose
+    regression_test.go:202: actual ORC uncompressed aligned=true mode=compose stripeSource=5243545 reused=5148873 copied=94672 newLiteral=9948 before=6717440 after=6774784 growth=57344
+=== RUN   TestBacklogNativeORCStripeCompose4010/zstd-alignedfalse-ordinary
+    regression_test.go:202: actual ORC zstd aligned=false mode=ordinary stripeSource=805806 reused=0 copied=0 newLiteral=1091 before=905216 after=1024000 growth=118784
+=== RUN   TestBacklogNativeORCStripeCompose4010/zstd-alignedfalse-compose
+    regression_test.go:202: actual ORC zstd aligned=false mode=compose stripeSource=805806 reused=792884 copied=12922 newLiteral=1091 before=905216 after=929792 growth=24576
+=== RUN   TestBacklogNativeORCStripeCompose4010/zstd-alignedtrue-ordinary
+    regression_test.go:202: actual ORC zstd aligned=true mode=ordinary stripeSource=805806 reused=0 copied=0 newLiteral=1091 before=1105920 after=1245184 growth=139264
+=== RUN   TestBacklogNativeORCStripeCompose4010/zstd-alignedtrue-compose
+    regression_test.go:202: actual ORC zstd aligned=true mode=compose stripeSource=805806 reused=792884 copied=12922 newLiteral=1091 before=1105920 after=1130496 growth=24576
+--- PASS: TestBacklogNativeORCStripeCompose4010 (2.92s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/uncompressed-alignedfalse-ordinary (0.17s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/uncompressed-alignedfalse-compose (0.35s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/uncompressed-alignedtrue-ordinary (0.71s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/uncompressed-alignedtrue-compose (1.37s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/zstd-alignedfalse-ordinary (0.09s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/zstd-alignedfalse-compose (0.06s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/zstd-alignedtrue-ordinary (0.10s)
+    --- PASS: TestBacklogNativeORCStripeCompose4010/zstd-alignedtrue-compose (0.08s)
+PASS
