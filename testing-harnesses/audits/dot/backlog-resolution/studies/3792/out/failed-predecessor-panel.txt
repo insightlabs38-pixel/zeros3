@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeRepeatArchive3735
+=== RUN   TestBacklogNativeRepeatArchive3735/radix
+    regression_test.go:264: portable reader missing
+=== RUN   TestBacklogNativeRepeatArchive3735/partial
+    regression_test.go:264: portable reader missing
+--- FAIL: TestBacklogNativeRepeatArchive3735 (0.40s)
+    --- FAIL: TestBacklogNativeRepeatArchive3735/radix (0.21s)
+    --- FAIL: TestBacklogNativeRepeatArchive3735/partial (0.19s)
+=== RUN   TestBacklogNativeRepeatArchiveLegacy3735
+    regression_test.go:363: portable reader missing
+--- FAIL: TestBacklogNativeRepeatArchiveLegacy3735 (0.14s)
+=== RUN   TestBacklogNativeRepeatArchiveGiantPlan3735
+    regression_test.go:454: actual private logical=4398046511104 catalog lines=2 data records=1 metadata=5; no giant archive publication/full hash
+--- PASS: TestBacklogNativeRepeatArchiveGiantPlan3735 (0.07s)
+FAIL
