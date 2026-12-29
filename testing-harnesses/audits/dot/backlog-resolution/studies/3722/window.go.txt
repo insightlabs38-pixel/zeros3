@@ -1,0 +1,59 @@
+// narVolumeMetadataWindow is private to a single immutable volume index scan.
+// Two windows retain the previous name page when the next entry crosses a page.
+type narVolumeMetadataSlot struct {
+ at int64
+ age uint64
+ n int
+ buf [4096]byte
+}
+type narVolumeMetadataWindow struct {
+ r io.ReaderAt
+ base,end int64
+ slots [2]narVolumeMetadataSlot
+ clock uint64
+ disabled bool
+}
+func(w *narVolumeMetadataWindow) ReadAt(p []byte,off int64)(int,error){
+ if len(p)==0{return 0,nil}
+ if w.disabled||off<w.base||off>w.end||int64(len(p))>w.end-off||len(p)>len(w.slots[0].buf){return w.r.ReadAt(p,off)}
+ done:=0
+ for done<len(p){
+  pos:=off+int64(done)
+  hit:=-1;victim:=0
+  for i:=range w.slots{
+   s:=&w.slots[i]
+   if s.n>0&&pos>=s.at&&pos-s.at<int64(s.n){hit=i;break}
+   if s.n==0||w.slots[victim].n>0&&s.age<w.slots[victim].age{victim=i}
+  }
+  if hit<0{
+   hit=victim;s:=&w.slots[hit]
+   at:=w.base+(pos-w.base)/int64(len(s.buf))*int64(len(s.buf))
+   n:=int(min(int64(len(s.buf)),w.end-at))
+   got,e:=w.r.ReadAt(s.buf[:n],at)
+   if e!=nil||got!=n{
+    // Speculative bytes can include unselected payload, which need not be readable.
+    // Disable speculation and retry *only* the outstanding mandatory bytes.
+    w.disabled=true
+    k,e:=w.r.ReadAt(p[done:],pos)
+    return done+k,e
+   }
+   s.at=at;s.n=n
+  }
+  s:=&w.slots[hit]
+  w.clock++;s.age=w.clock
+  done+=copy(p[done:],s.buf[pos-s.at:s.n])
+ }
+ return done,nil
+}
+func openNARVolumeMetadata(r io.ReaderAt,size,offset,length int64)(*NARView,error){
+ if r==nil||size<0||offset<0||offset>size{return OpenNAR(r,size,offset,length)}
+ n:=length
+ if n==0{n=size-offset}
+ if n<24||n>size-offset{return OpenNAR(r,size,offset,length)}
+ w:=&narVolumeMetadataWindow{r:r,base:offset,end:offset+n}
+ v,e:=OpenNAR(w,size,offset,length)
+ if e!=nil{return nil,e}
+ // All subsequent selected file/name/link reads use the real immutable owner.
+ v.r=r
+ return v,nil
+}
