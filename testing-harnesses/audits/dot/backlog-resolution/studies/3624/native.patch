@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57528,6 +57528,10 @@
+ // place returns the position of sum and whether it had to be entered (with length 0).
+ func (t *digestTable) place(sum [32]byte) (int, bool) {
+ 	if 2*(len(t.keys)+1) > len(t.slots) {
++		// Repeated digests do not increase occupancy.
++		if i := t.find(sum); i >= 0 {
++			return i, false
++		}
+ 		t.grow()
+ 	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {

@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeDigestGrowth3624
+    regression_test.go:96: boundary=8 duplicate expands stock slots=32 candidate=16 allocated=128/0 elapsed=41.773µs/13.511µs
+    regression_test.go:96: boundary=16 duplicate expands stock slots=64 candidate=32 allocated=256/0 elapsed=30.737µs/15.133µs
+    regression_test.go:96: boundary=128 duplicate expands stock slots=512 candidate=256 allocated=2048/0 elapsed=16.195µs/152.981µs
+    regression_test.go:96: boundary=1024 duplicate expands stock slots=4096 candidate=2048 allocated=16384/0 elapsed=26.781µs/24.167µs
+--- PASS: TestBacklogNativeDigestGrowth3624 (0.31s)
+PASS
+ok  	command-line-arguments	0.314s
