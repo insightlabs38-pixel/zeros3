@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342604,3 +342604,128 @@
+ 	}
+ 	return nil
+ }
++
++// MumblingCombineOp selects a read-only operation on two validated position sets.
++type MumblingCombineOp uint8
++
++const (
++	MumblingIntersect MumblingCombineOp = iota
++	MumblingUnion
++	MumblingDifference
++	MumblingSymmetricDifference
++)
++
++func (b *MumblingBitmap) combine(ctx context.Context, other *MumblingBitmap, op MumblingCombineOp, lo, hi int, emit func(int, [32]byte, int, int) error) error {
++	if b == nil || other == nil || b.view == nil || other.view == nil || !b.view.verified || !other.view.verified || ctx == nil || emit == nil || op > MumblingSymmetricDifference || lo < 0 || hi < lo || hi > mumblingPositionLimit {
++		return fmt.Errorf("mumbling combined arguments")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	if lo == hi {
++		return nil
++	}
++	n := len(b.view.descs)
++	switch op {
++	case MumblingIntersect:
++		n = min(n, len(other.view.descs))
++	case MumblingUnion, MumblingSymmetricDifference:
++		n = max(n, len(other.view.descs))
++	}
++	load := func(v *mumblingBitmapView, i int, p *[32]byte) error {
++		var raw [32]byte
++		k, d, e := v.container(i, &raw)
++		if e != nil {
++			return e
++		}
++		if d {
++			*p = raw
++			return nil
++		}
++		clear(p[:])
++		for _, j := range raw[:k] {
++			p[j/8] |= 128 >> (j % 8)
++		}
++		return nil
++	}
++	for i := lo / 256; i < n && i*256 < hi; i++ {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		var a, z [32]byte
++		if e := load(b.view, i, &a); e != nil {
++			return e
++		}
++		if e := load(other.view, i, &z); e != nil {
++			return e
++		}
++		for j := range a {
++			switch op {
++			case MumblingIntersect:
++				a[j] &= z[j]
++			case MumblingUnion:
++				a[j] |= z[j]
++			case MumblingDifference:
++				a[j] &^= z[j]
++			case MumblingSymmetricDifference:
++				a[j] ^= z[j]
++			}
++		}
++		if e := emit(i*256, a, max(0, lo-i*256), min(256, hi-i*256)); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++
++// CombinedCardinality counts the result within [lo, hi) without expanding
++// positions or encoding a new bitmap.
++func (b *MumblingBitmap) CombinedCardinality(ctx context.Context, other *MumblingBitmap, op MumblingCombineOp, lo, hi int) (int, error) {
++	total := 0
++	e := b.combine(ctx, other, op, lo, hi, func(_ int, p [32]byte, a, z int) error {
++		for a < z && a%8 != 0 {
++			if p[a/8]&(128>>(a%8)) != 0 {
++				total++
++			}
++			a++
++		}
++		for a+8 <= z {
++			total += bits.OnesCount8(p[a/8])
++			a += 8
++		}
++		for a < z {
++			if p[a/8]&(128>>(a%8)) != 0 {
++				total++
++			}
++			a++
++		}
++		return nil
++	})
++	if e != nil {
++		return 0, e
++	}
++	return total, nil
++}
++
++// VisitCombined emits result positions in ascending order; an error can
++// follow earlier callback results, as with Visit.
++func (b *MumblingBitmap) VisitCombined(ctx context.Context, other *MumblingBitmap, op MumblingCombineOp, lo, hi int, emit func(int) error) error {
++	if emit == nil {
++		return fmt.Errorf("mumbling combined callback")
++	}
++	return b.combine(ctx, other, op, lo, hi, func(base int, p [32]byte, a, z int) error {
++		for a < z {
++			if a%8 == 0 && a+8 <= z && p[a/8] == 0 {
++				a += 8
++				continue
++			}
++			if p[a/8]&(128>>(a%8)) != 0 {
++				if e := emit(base + a); e != nil {
++					return e
++				}
++			}
++			a++
++		}
++		return nil
++	})
++}
