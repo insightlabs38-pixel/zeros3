@@ -1,0 +1,136 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -202206,6 +202206,7 @@
+ }
+ 
+ 
++
+ // VolumeProofRange is an ordered byte range of an immutable native volume.
+ type VolumeProofRange struct{ Off, Len int64 }
+ 
+@@ -202276,6 +202277,55 @@
+ // Store or ambient cache; successful results are selected bytes, not a full
+ // source-image digest or authentication of its origin.
+ func VerifyVolumeRangeProof(vol string, gen uint64, commit [32]byte, q []VolumeProofRange, wire []byte, maxWire, maxOutput int64) ([][]byte, error) {
++	p, e := openVolumeRangeProof(vol, gen, commit, q, wire, maxWire, maxOutput)
++	if e != nil {
++		return nil, e
++	}
++	out := make([][]byte, 0, len(q))
++	for _, r := range q {
++		v, e := p.read(r.Off, r.Len)
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, v)
++	}
++	return out, nil
++}
++
++// VolumeProofExtent is an allocated state in a verified selected byte range.
++// Gaps are holes; Zero distinguishes explicitly allocated zeros from data.
++// Off and Len are clipped to the requested range and EOF, and can be unaligned.
++type VolumeProofExtent struct {
++	Off, Len int64
++	Zero     bool
++}
++type VolumeProofState struct {
++	Data    []byte
++	Extents []VolumeProofExtent
++}
++
++// VerifyVolumeRangeProofState adds the exact requested allocation-state spans
++// to the original logical byte result, using the same canonical proof. It
++// proves native logical allocation state only, not physical disk residency,
++// host sparse-file layout or unrequested map completeness. Budget semantics
++// are unchanged and do not constitute a total RSS bound.
++func VerifyVolumeRangeProofState(vol string, gen uint64, commit [32]byte, q []VolumeProofRange, wire []byte, maxWire, maxOutput int64) ([]VolumeProofState, error) {
++	p, e := openVolumeRangeProof(vol, gen, commit, q, wire, maxWire, maxOutput)
++	if e != nil {
++		return nil, e
++	}
++	out := make([]VolumeProofState, 0, len(q))
++	for _, r := range q {
++		v, x, e := p.readState(r.Off, r.Len, true)
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, VolumeProofState{v, x})
++	}
++	return out, nil
++}
++
++func openVolumeRangeProof(vol string, gen uint64, commit [32]byte, q []VolumeProofRange, wire []byte, maxWire, maxOutput int64) (*volumeRangeProof, error) {
+ 	prefix, e := volumeProofRequest(q, maxWire, maxOutput)
+ 	if e != nil {
+ 		return nil, e
+@@ -202349,15 +202399,7 @@
+ 	if len(r) != 0 {
+ 		return nil, fmt.Errorf("volume proof: trailing data")
+ 	}
+-	out := make([][]byte, 0, len(q))
+-	for _, r := range q {
+-		v, e := p.read(r.Off, r.Len)
+-		if e != nil {
+-			return nil, e
+-		}
+-		out = append(out, v)
+-	}
+-	return out, nil
++	return p, nil
+ }
+ 
+ type volumeRangeProof struct {
+@@ -202494,11 +202536,16 @@
+ 	return volRow{start: block, n: 1, kind: volHole}, nil
+ }
+ func (p *volumeRangeProof) read(off, n int64) ([]byte, error) {
++	b, _, e := p.readState(off, n, false)
++	return b, e
++}
++func (p *volumeRangeProof) readState(off, n int64, want bool) ([]byte, []VolumeProofExtent, error) {
+ 	if off < 0 || n < 0 {
+-		return nil, fmt.Errorf("range")
++		return nil, nil, fmt.Errorf("range")
+ 	}
+ 	n = max(0, min(n, p.root.Size-off))
+ 	out := make([]byte, n)
++	var states []VolumeProofExtent
+ 	bs := p.root.geo.block()
+ 	for at := off; at < off+n; {
+ 		block := uint64(at / bs)
+@@ -202506,12 +202553,20 @@
+ 		k := min(bs-within, off+n-at)
+ 		r, e := p.row(block)
+ 		if e != nil {
+-			return nil, e
++			return nil, nil, e
++		}
++		if want && r.kind != volHole {
++			zero := r.kind == volZero
++			if j := len(states) - 1; j >= 0 && states[j].Zero == zero && states[j].Off+states[j].Len == at {
++				states[j].Len += k
++			} else {
++				states = append(states, VolumeProofExtent{at, k, zero})
++			}
+ 		}
+ 		if r.kind == volData {
+ 			b, e := p.get(r.sum, int(r.clen))
+ 			if e != nil {
+-				return nil, e
++				return nil, nil, e
+ 			}
+ 			start := int64(r.off) + within
+ 			end := min(int64(len(b)), start+k)
+@@ -202521,9 +202576,8 @@
+ 		}
+ 		at += k
+ 	}
+-	return out, nil
+-}
+-
++	return out, states, nil
++}
+ func (r *VolumeReader) Root() *VolumeRoot { return r.root }
+ func (r *VolumeReader) Size() int64       { return r.root.Size }
+ 
