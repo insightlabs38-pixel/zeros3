@@ -1,0 +1,24 @@
+=== RUN   TestBacklogNativeHistoricalArrowFooter3898
+    regression_test.go:86: actual generation=1 case=same stats=true kind=0 selected=65536 nativeWire=107679
+    regression_test.go:86: actual generation=1 case=same stats=true kind=1 selected=3690 nativeWire=246891
+    regression_test.go:86: actual generation=2 case=swap stats=true kind=0 selected=65536 nativeWire=107678
+    regression_test.go:86: actual generation=2 case=swap stats=true kind=1 selected=3690 nativeWire=246890
+    regression_test.go:86: actual generation=3 case=long stats=true kind=0 selected=65536 nativeWire=107694
+    regression_test.go:86: actual generation=3 case=long stats=true kind=1 selected=3710 nativeWire=246926
+    regression_test.go:86: actual generation=4 case=rename-same-length stats=true kind=0 selected=65536 nativeWire=107694
+    regression_test.go:86: actual generation=4 case=rename-same-length stats=true kind=1 selected=3690 nativeWire=246906
+    regression_test.go:86: actual generation=5 case=append stats=true kind=0 selected=65536 nativeWire=111187
+    regression_test.go:86: actual generation=5 case=append stats=true kind=1 selected=3690 nativeWire=246964
+    regression_test.go:86: actual generation=6 case=same stats=false kind=0 selected=65536 nativeWire=100047
+    regression_test.go:86: actual generation=6 case=same stats=false kind=1 selected=3650 nativeWire=242793
+    regression_test.go:86: actual generation=7 case=swap stats=false kind=0 selected=65536 nativeWire=100352
+    regression_test.go:86: actual generation=7 case=swap stats=false kind=1 selected=3650 nativeWire=243098
+    regression_test.go:86: actual generation=8 case=long stats=false kind=0 selected=65536 nativeWire=100064
+    regression_test.go:86: actual generation=8 case=long stats=false kind=1 selected=3670 nativeWire=242830
+    regression_test.go:86: actual generation=9 case=rename-same-length stats=false kind=0 selected=65536 nativeWire=100064
+    regression_test.go:86: actual generation=9 case=rename-same-length stats=false kind=1 selected=3650 nativeWire=242810
+    regression_test.go:86: actual generation=10 case=append stats=false kind=0 selected=65536 nativeWire=102774
+    regression_test.go:86: actual generation=10 case=append stats=false kind=1 selected=3650 nativeWire=242825
+    regression_test.go:109: actual source-retired generations=10 separate native proof envelopes=20
+--- PASS: TestBacklogNativeHistoricalArrowFooter3898 (0.13s)
+PASS
