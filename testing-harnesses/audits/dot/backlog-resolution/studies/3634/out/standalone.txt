@@ -1,0 +1,28 @@
+=== RUN   TestBacklogCompiledDescriptor3634
+=== RUN   TestBacklogCompiledDescriptor3634/source-16384-exact
+    regression_test.go:110: actual legacy source stride=16384 frame=128 recipe=28153 complete=32807 exceeds packed cap=false exact SHA=ff1e54de4dbcef68f6870b9be1a059d9bdefe42c3567537a67139f2cd12fe422
+    regression_test.go:154: actual producer source stride=16384 logical=32807 descriptor=false records=76 frames=128 exact original commitment
+=== RUN   TestBacklogCompiledDescriptor3634/source-1536-exact
+    regression_test.go:110: actual legacy source stride=1536 frame=1366 recipe=215721 complete=262468 exceeds packed cap=true exact SHA=339d40d71f7378900db3b0f0c5ad6d5a3b90546b7f893d653764f5076fdf625a
+    regression_test.go:154: actual producer source stride=1536 logical=262468 descriptor=true records=700 frames=1366 exact original commitment
+=== RUN   TestBacklogCompiledDescriptor3634/source-1408-exact
+    regression_test.go:110: actual legacy source stride=1408 frame=1490 recipe=232338 complete=283301 exceeds packed cap=true exact SHA=8d9ec8f79b4d167f9b9e96300903e6506156e6a0e57c7103079f5b9b60f69c16
+    regression_test.go:154: actual producer source stride=1408 logical=283301 descriptor=true records=759 frames=1490 exact original commitment
+=== RUN   TestBacklogCompiledDescriptor3634/source-1280-exact
+    regression_test.go:110: actual legacy source stride=1280 frame=1640 recipe=248566 complete=304629 exceeds packed cap=true exact SHA=92a80cb0b618e9646d038c6579d043cc1667d15b0c1bb5029ba69b68a843eb58
+    regression_test.go:154: actual producer source stride=1280 logical=304629 descriptor=true records=836 frames=1640 exact original commitment
+=== RUN   TestBacklogCompiledDescriptor3634/elf-4096-exact
+    regression_test.go:110: actual legacy elf stride=4096 frame=512 recipe=165343 complete=183377 exceeds packed cap=false exact SHA=8a66bfc232073bdac3e8f2fc822b515d585d8983ebed00ed2f0090f0ddfae9b0
+    regression_test.go:154: actual producer elf stride=4096 logical=183377 descriptor=false records=277 frames=512 exact original commitment
+=== RUN   TestBacklogCompiledDescriptor3634/elf-2560-exact
+    regression_test.go:110: actual legacy elf stride=2560 frame=820 recipe=250894 complete=279400 exceeds packed cap=true exact SHA=474cc38136505ff14ab20e038a7700590a579624b5481cb4f000dfe162af64e7
+    regression_test.go:154: actual producer elf stride=2560 logical=279400 descriptor=true records=433 frames=820 exact original commitment
+--- PASS: TestBacklogCompiledDescriptor3634 (4.69s)
+    --- PASS: TestBacklogCompiledDescriptor3634/source-16384-exact (0.19s)
+    --- PASS: TestBacklogCompiledDescriptor3634/source-1536-exact (0.46s)
+    --- PASS: TestBacklogCompiledDescriptor3634/source-1408-exact (1.22s)
+    --- PASS: TestBacklogCompiledDescriptor3634/source-1280-exact (1.71s)
+    --- PASS: TestBacklogCompiledDescriptor3634/elf-4096-exact (0.48s)
+    --- PASS: TestBacklogCompiledDescriptor3634/elf-2560-exact (0.60s)
+PASS
+ok  	command-line-arguments	4.703s
