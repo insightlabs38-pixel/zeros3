@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+set -uo pipefail
+cd /tmp/zs-resume
+# Root should invoke only once previous worker is absent. Preserve failed
+# normal/compile receipts. Exact dependent checks gate all candidate runners.
+base=/workspace/scratch/59970b1bf780
+export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp"
+# Older 3507/3513 failed; 3509/3510/3516/3523/3525/3534 depend on their superseding exact parents. Do not rerun old gates.
+run(){ local n=$1;shift;test ! -f "studies/$n/out/qualification.exit"||return 0;for st in build panel producer-update race-build race;do if test -f "studies/$n/out/$st.exit" && test "$(cat "studies/$n/out/$st.exit")" != 0;then echo "Preserve explicit failed $n $st";return 0;fi;done;if test -f "studies/$n/out/producer-update.exit" && ! grep -q qualify-independent-large-holdout-granular-resume-20261229.sh "$1";then echo "Inspect exact prefix $n before missing-stage resumption";return 0;fi;bash "$@" || echo "Candidate $n unfinished/failed; preserve evidence and continue";}
+run 3696 recovery-support/run-3696-native-checked-xz-import-fix.sh
+run 3697 recovery-support/run-3697-after-3546-meta-window-reference.sh
+run 3520 recovery-support/run-3520-after-3461.sh
+run 3522 recovery-support/run-3522-native-lzma2-ref.sh
+run 3532 recovery-support/run-3532-native-sif.sh
+run 3537 recovery-support/run-3537-after-3451.sh
+run 3539 recovery-support/run-3539-native-squashfs.sh
+run 3540 recovery-support/run-3540-native-android-sparse.sh
+
+run 3541 recovery-support/run-3541-native-lzma2-ref.sh
+run 3509 recovery-support/run-3509-after-3537.sh
+run 3510 recovery-support/run-3510-after-3537.sh
+run 3516 recovery-support/run-3516-after-3539.sh
+run 3523 recovery-support/run-3523-after-3539.sh
+run 3525 recovery-support/run-3525-after-3523-corrected.sh
+run 3542 recovery-support/run-3542-nested-sif-reference.sh
+
+run 3546 recovery-support/run-3546-native-nar.sh
+
+run 3547 recovery-support/run-3547-native-nar-writer.sh
+
+run 3548 recovery-support/run-3548-after-3540.sh
+
+run 3549 recovery-support/run-3549-after-3546.sh
+
+run 3552 recovery-support/run-3552-native-zstd-stream-ref.sh
+run 3553 recovery-support/run-3553-native-narinfo.sh
+
+run 3554 recovery-support/run-3554-after-3502.sh
+
+run 3556 recovery-support/run-3556-after-3553.sh
+
+run 3557 recovery-support/run-3557-nar-roundtrip-reference.sh
+run 3558 recovery-support/run-3558-after-3553.sh
+
+run 3560 recovery-support/run-3560-native-lzma2-stream-ref.sh
+
+run 3562 recovery-support/run-3562-after-3553.sh
+run 3564 recovery-support/run-3564-after-3553.sh
+
+run 3568 recovery-support/run-3568-squash-cache-calibration.sh
+
+run 3569 recovery-support/run-3569-native-nar-storage-reference.sh
+run 3573 recovery-support/run-3573-native-zstd-stream.sh
+run 3576 recovery-support/run-3576-xz-envelope-reference.sh
+run 3578 recovery-support/run-3578-native-go-nar-lineage.sh
+run 3579 recovery-support/run-3579-native-nix-closure-txn-ref.sh
+run 3580 recovery-support/run-3580-native-wide-closure-tree-ref.sh
+run 3583 recovery-support/run-3583-after-3540.sh
+run 3584 recovery-support/run-3584-after-3502.sh
+run 3589 recovery-support/run-3589-after-3546.sh
+run 3591 recovery-support/run-3591-native-lzma2-workspace-ref.sh
+run 3597 recovery-support/run-3597-native-checked-xz-stream.sh
+run 3602 recovery-support/run-3602-after-3546-meta-window-ref.sh
+run 3605 recovery-support/run-3605-after-3546-parser-scratch.sh
+run 3609 recovery-support/run-3609-native-nar-repack-ref.sh
+run 3611 recovery-support/run-3611-native-nar-chunk-reference.sh
+run 3621 recovery-support/run-3621-after-3573-zstd-bound.sh
+run 3623 recovery-support/run-3623-native-lr32-occupancy-ref.sh
+run 3624 recovery-support/run-3624-native-lr32-digest-growth.sh
+run 3625 recovery-support/run-3625-native-plan-segment-framing.sh
+run 3626 recovery-support/run-3626-native-plan-cost-trace.sh
+run 3627 recovery-support/run-3627-after-3525-xz-arch.sh
+run 3629 recovery-support/run-3629-native-lr44-pack-reference.sh
+run 3630 recovery-support/run-3630-native-lr44-compact-fallback.sh
+run 3631 recovery-support/run-3631-native-legacy-translate-boundary.sh
+run 3632 recovery-support/run-3632-native-lr44-preserve-legacy.sh
+run 3633 recovery-support/run-3633-native-compiled-descriptor-reference.sh
+run 3634 recovery-support/run-3634-native-compiled-root-descriptor.sh
+run 3636 recovery-support/run-3636-native-bf16-fpe-byte-lane.sh
+run 3637 recovery-support/run-3637-native-model-plane-shuffle.sh
+run 3638 recovery-support/run-3638-native-lr51-physical-reference.sh
+run 3639 recovery-support/run-3639-native-parquet-cold-admission.sh
+run 3640 recovery-support/run-3640-native-parquet-ordered-spans.sh
+run 3641 recovery-support/run-3641-native-parquet-fresh-metadata-reuse.sh
+run 3642 recovery-support/run-3642-after-3632-3634-compact-descriptor.sh
+run 3643 recovery-support/run-3643-native-parquet-header-scratch.sh
+run 3645 recovery-support/run-3645-native-model-plane-child-holdout.sh
+run 3646 recovery-support/run-3646-after-3636-lr51-physical-reference.sh
+run 3644 recovery-support/run-3644-native-clr-private-key-spool.sh
+run 3647 recovery-support/run-3647-native-parquet-ordered-gzip-fallback.sh
+run 3648 recovery-support/run-3648-native-parquet-fresh-metadata-gzip-fallback.sh
+run 3649 recovery-support/run-3649-native-repeat-fill-dag-reference.sh
+run 3650 recovery-support/run-3650-native-parquet-gzip-page-reference.sh
+run 3651 recovery-support/run-3651-native-volume-unique-full-closure.sh
+run 3653 recovery-support/run-3653-native-volume-uniform-extents.sh
+run 3656 recovery-support/run-3656-after-3548-native-mixed-graft-reference.sh
+run 3658 recovery-support/run-3658-native-volume-mixed-state-summary.sh
+run 3660 recovery-support/run-3660-native-volume-repeated-pair-diff.sh
+run 3661 recovery-support/run-3661-native-volume-whole-clone-graft.sh
+run 3666 recovery-support/run-3666-native-parquet-encoding-arena.sh
+run 3669 recovery-support/run-3669-native-parquet-gzip-pack-reference.sh
+run 3670 recovery-support/run-3670-native-wide-parquet-generic-reference.sh
+run 3671 recovery-support/run-3671-after-3651-full-capture-closure.sh
+run 3672 recovery-support/run-3672-native-repeat-volume-archive-reference.sh
+run 3673 recovery-support/run-3673-native-volume-adjacent-repeat-read.sh
+run 3674 recovery-support/run-3674-historical-alp-physical-reference.sh
+run 3675 recovery-support/run-3675-after-3548-3651-giant-volume-lifecycle.sh
+run 3677 recovery-support/run-3677-native-volume-mixed-state-deeper-admission.sh
+run 3676 recovery-support/run-3676-after-3548-native-sparse-fill-graft.sh
+run 3743 recovery-support/run-3743-after-3548-native-sparse-fill-graft-oracle.sh
+run 3685 recovery-support/run-3685-after-3651-native-delta-pair-closure.sh
+run 3687 recovery-support/run-3687-after-3564-3546-canonical-nix-ca.sh
+run 3689 recovery-support/run-3689-after-3546-native-nar-git-identity.sh
+run 3690 recovery-support/run-3690-after-3583-native-periodic-sparse-reference.sh
+run 3692 recovery-support/run-3692-after-3584-native-fsverity-runs.sh
+run 3694 recovery-support/run-3694-native-scheduler-attribution-reference.sh
+# 3695 held: original MA18-02 already independently accepted planner #257/1322, source-lookup shortcut held by 1318. Do not repeat same 1024-pack qualification; preserve draft only.
+run 3702 recovery-support/run-3702-after-3525-native-legacy-bcj.sh
+run 3706 recovery-support/run-3706-after-3702-native-xz-multileading.sh
+run 3707 recovery-support/run-3707-native-nix-zstd-transport.sh
+run 3708 recovery-support/run-3708-native-journal-tail-stream.sh
+run 3709 recovery-support/run-3709-native-group-growth-reference.sh
+run 3710 recovery-support/run-3710-native-reachability-hint-reference.sh
+# 3712 unexecuted reference superseded by 3715 (same actual panel + adaptive order).
+run 3715 recovery-support/run-3715-native-placement-adaptive-reference.sh
+run 3718 recovery-support/run-3718-native-workspace-physical-closure-reference.sh
+
+run 3721 recovery-support/run-3721-native-nix-xz-transport.sh
+
+run 3722 recovery-support/run-3722-after-3546-native-nar-meta-window.sh
+
+run 3723 recovery-support/run-3723-native-volume-repeated-pair-deeper.sh
+
+run 3726 recovery-support/run-3726-after-3661-native-relative-clone.sh
+
+# 3729 unexecuted 32-credit draft superseded by 3732 actual wider heldout, preserve original evidence.
+run 3732 recovery-support/run-3732-native-parquet-footer-credit.sh
+run 3730 recovery-support/run-3730-native-parquet-gzip-pack-reference.sh
+
+run 3741 recovery-support/run-3741-exact-reference-compile-reuse.sh
+run 3734 recovery-support/run-3734-native-periodic-archive-summary-reference.sh
+
+run 3736 recovery-support/run-3736-native-legacy-repeat-archive-fixture.sh
+run 3735 recovery-support/run-3735-native-volume-repeat-archive.sh
+run 3792 recovery-support/run-3792-native-repeat-archive-reader-oracle-correction.sh
+
+run 3737 recovery-support/run-3737-after-3673-balanced-repeat-reference.sh
+
+run 3738 recovery-support/run-3807-native-giant-volume-archive-receipt.sh
+
+run 3739 recovery-support/run-3739-historical-alp-marginal-pack-reference.sh
+run 3793 recovery-support/run-3793-historical-alp-transitive-closure-reference.sh
+run 3763 recovery-support/run-3763-exact-reference-shared-compile.sh
+run 3745 recovery-support/run-3745-native-puffer-index-snapshots.sh
+run 3746 recovery-support/run-3746-after-3583-native-periodic-sparse-oracle.sh
+run 3747 recovery-support/run-3747-native-sqlite-wal-capture-reference.sh
+run 3748 recovery-support/run-3748-after-3584-native-fsverity-window.sh
+run 3750 recovery-support/run-3750-native-scheduler-wake-envelope-reference.sh
+run 3752 recovery-support/run-3752-native-mumbling-bitmap-reference.sh
+run 3755 recovery-support/run-3755-native-v4-shaped-manifest-reference.sh
+run 3759 recovery-support/run-3759-native-sequential-manifest-reference.sh
+run 3762 recovery-support/run-3762-native-checkpoint-page-coalesce-reference.sh
+run 3764 recovery-support/run-3764-native-wholly-dirty-read.sh
+run 3765 recovery-support/run-3765-native-actual-transaction-group-growth.sh
+run 3766 recovery-support/run-3766-native-reachability-verdict-admission.sh
+run 3767 recovery-support/run-3767-native-protection-helper-attribution.sh
+run 3768 recovery-support/run-3768-native-workset-possession-reference.sh
+run 3804 recovery-support/run-3804-native-workset-possession-relative-path-oracle.sh
+run 3770 recovery-support/run-3770-after-3708-native-sparse-quarantine.sh
+
+run 3771 recovery-support/run-3771-after-3696-native-streaming-xz-leads.sh
+
+run 3774 recovery-support/run-3816-native-filtered-nix-composition-reference.sh
+
+run 3775 recovery-support/run-3775-after-3696-native-xz-concat.sh
+
+run 3777 recovery-support/run-3777-after-3771-native-xz-x86-stream.sh
+
+run 3801 recovery-support/run-3801-exact-unchanged-native-reference-compile-reuse.sh
+run 3779 recovery-support/run-3779-native-checkpoint-parity-capture-reference.sh
+
+run 3782 recovery-support/run-3782-native-checkpoint-closure-reference.sh
+
+run 3786 recovery-support/run-3786-native-selected-descendant-reference.sh
+
+run 3790 recovery-support/run-3790-native-volume-history-reference.sh
+
+run 3791 recovery-support/run-3791-after-3732-native-parquet-page-directory-reference.sh
+
+run 3795 recovery-support/run-3795-native-mumbling-manifest-api.sh
+
+run 3796 recovery-support/run-3796-after-3583-native-periodic-sparse-export.sh
+
+run 3798 recovery-support/run-3798-native-gated-scheduler-wake-reference.sh
+
+run 3800 recovery-support/run-3800-after-3764-dirty-read-attribution-reference.sh
+
+run 3802 recovery-support/run-3802-native-journal-group-scratch-growth.sh
+
+run 3803 recovery-support/run-3803-native-new-protection-domain-ranking.sh
+
+run 3809 recovery-support/run-3809-native-alp-pareto.sh
+
+run 3812 recovery-support/run-3812-native-workset-subtree-reference.sh
+
+run 3814 recovery-support/run-3814-after-3771-native-streaming-arch.sh
+
+run 3815 recovery-support/run-3815-native-homogeneous-repeat-reference.sh
+
+run 3817 recovery-support/run-3817-native-nix-concatenated-reference.sh
