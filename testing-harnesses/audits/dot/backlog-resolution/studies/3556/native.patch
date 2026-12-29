@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342403,3 +342403,95 @@
+ 	}
+ 	return nixNarVerify(ctx, r, size, n.CAHash)
+ }
++
++// NixNarClosure is the exact declared metadata closure of a selected
++// root, not an authentication or materialization of those objects.
++type NixNarClosure struct {
++	Root                                                 string
++	Objects                                              []string
++	Edges                                                []NixNarEdge
++	WireBytes, NARBytes, UniqueWireBytes, UniqueNARBytes int64
++}
++type NixNarEdge struct{ From, To string }
++
++func PlanNixNarClosure(root string, entries []NixNarInfo) (out NixNarClosure, err error) {
++	out.Root = root
++	byPath := make(map[string]NixNarInfo, len(entries))
++	for _, n := range entries {
++		if !path.IsAbs(n.StorePath) || path.Clean(n.StorePath) != n.StorePath || !nixNarStoreBase(path.Base(n.StorePath)) {
++			return NixNarClosure{}, nixNarBad("invalid closure store path")
++		}
++		if _, ok := byPath[n.StorePath]; ok {
++			return NixNarClosure{}, nixNarBad("multiple transport records for a store path; choose explicitly")
++		}
++		byPath[n.StorePath] = n
++	}
++	add := func(dst *int64, n int64) error {
++		if n <= 0 || n > math.MaxInt64-*dst {
++			return nixNarBad("closure size overflow or invalid size")
++		}
++		*dst += n
++		return nil
++	}
++	uniqueWire, uniqueNAR := map[[32]byte]int64{}, map[[32]byte]int64{}
++	account := func(m map[[32]byte]int64, h [32]byte, n int64, dst *int64) error {
++		if old, ok := m[h]; ok {
++			if old != n {
++				return nixNarBad("same declared identity with different size")
++			}
++			return nil
++		}
++		if e := add(dst, n); e != nil {
++			return e
++		}
++		m[h] = n
++		return nil
++	}
++	seen := map[string]bool{}
++	todo := []string{root}
++	for len(todo) > 0 {
++		p := todo[len(todo)-1]
++		todo = todo[:len(todo)-1]
++		if seen[p] {
++			continue
++		}
++		n, ok := byPath[p]
++		if !ok {
++			return NixNarClosure{}, fmt.Errorf("Nix narinfo: missing declared object %q", p)
++		}
++		seen[p] = true
++		out.Objects = append(out.Objects, p)
++		if e := add(&out.WireBytes, n.FileSize); e != nil {
++			return NixNarClosure{}, e
++		}
++		if e := add(&out.NARBytes, n.NarSize); e != nil {
++			return NixNarClosure{}, e
++		}
++		if e := account(uniqueWire, n.FileHash, n.FileSize, &out.UniqueWireBytes); e != nil {
++			return NixNarClosure{}, e
++		}
++		if e := account(uniqueNAR, n.NarHash, n.NarSize, &out.UniqueNARBytes); e != nil {
++			return NixNarClosure{}, e
++		}
++		refs := make(map[string]bool, len(n.References))
++		for _, name := range n.References {
++			if !nixNarStoreBase(name) || refs[name] {
++				return NixNarClosure{}, nixNarBad("invalid or duplicate closure edge")
++			}
++			refs[name] = true
++			to := path.Join(path.Dir(p), name)
++			out.Edges = append(out.Edges, NixNarEdge{p, to})
++			if !seen[to] {
++				todo = append(todo, to)
++			}
++		}
++	}
++	sort.Strings(out.Objects)
++	slices.SortFunc(out.Edges, func(a, b NixNarEdge) int {
++		if n := cmp.Compare(a.From, b.From); n != 0 {
++			return n
++		}
++		return cmp.Compare(a.To, b.To)
++	})
++	return out, nil
++}

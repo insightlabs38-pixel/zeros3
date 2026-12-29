@@ -1,0 +1,102 @@
+{
+  "root": "/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root",
+  "source": "/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+  "left": "/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left",
+  "right": "/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+  "closure": [
+    "/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+    "/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+    "/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left",
+    "/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root"
+  ],
+  "objects": [
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+      "refs": [],
+      "fields": {
+        "StorePath": "/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+        "URL": "nar/1gjr79fb59ib8jb6dwjnxdmyfmj7sv5n5zn7d7qyy6j5i3adkn1l.nar.zst",
+        "Compression": "zstd",
+        "FileHash": "sha256:1gjr79fb59ib8jb6dwjnxdmyfmj7sv5n5zn7d7qyy6j5i3adkn1l",
+        "FileSize": "498292",
+        "NarHash": "sha256:1ynxjfn03m6mip8503zh34agr6f3friyai34bhbl5psvhzzfvwm9",
+        "NarSize": "4472360",
+        "References": "",
+        "CA": "fixed:r:sha256:1ynxjfn03m6mip8503zh34agr6f3friyai34bhbl5psvhzzfvwm9"
+      },
+      "raw_narinfo": "StorePath: /workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source\nURL: nar/1gjr79fb59ib8jb6dwjnxdmyfmj7sv5n5zn7d7qyy6j5i3adkn1l.nar.zst\nCompression: zstd\nFileHash: sha256:1gjr79fb59ib8jb6dwjnxdmyfmj7sv5n5zn7d7qyy6j5i3adkn1l\nFileSize: 498292\nNarHash: sha256:1ynxjfn03m6mip8503zh34agr6f3friyai34bhbl5psvhzzfvwm9\nNarSize: 4472360\nReferences: \nCA: fixed:r:sha256:1ynxjfn03m6mip8503zh34agr6f3friyai34bhbl5psvhzzfvwm9\n",
+      "wire_sha": "34d8d9d488451aeff169c7fe62cbd64756e76beb56f26696442ba6b25c3a59be",
+      "nar_sha": "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa",
+      "wire_bytes": 498292,
+      "nar_bytes": 4472360
+    },
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+      "refs": [
+        "2nn7hvwxgv1fqzshafhd0fj53rr53xga-source"
+      ],
+      "fields": {
+        "StorePath": "/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+        "URL": "nar/1yvzjag9x3aq4lxz7s3qfx7np5i7nsbbqk19g6lfx0k0cywb0719.nar.zst",
+        "Compression": "zstd",
+        "FileHash": "sha256:1yvzjag9x3aq4lxz7s3qfx7np5i7nsbbqk19g6lfx0k0cywb0719",
+        "FileSize": "173",
+        "NarHash": "sha256:0l5k1jxzqqawqr48g99p5vzz8a7m54h8hwp46c5iq32vgf3s6gvn",
+        "NarSize": "224",
+        "References": "2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+        "CA": "text:sha256:0a84rzd1xzqxilbd69ppwcgdabl3cvc1m86hbm8ajiy1jsbyv99m"
+      },
+      "raw_narinfo": "StorePath: /workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right\nURL: nar/1yvzjag9x3aq4lxz7s3qfx7np5i7nsbbqk19g6lfx0k0cywb0719.nar.zst\nCompression: zstd\nFileHash: sha256:1yvzjag9x3aq4lxz7s3qfx7np5i7nsbbqk19g6lfx0k0cywb0719\nFileSize: 173\nNarHash: sha256:0l5k1jxzqqawqr48g99p5vzz8a7m54h8hwp46c5iq32vgf3s6gvn\nNarSize: 224\nReferences: 2nn7hvwxgv1fqzshafhd0fj53rr53xga-source\nCA: text:sha256:0a84rzd1xzqxilbd69ppwcgdabl3cvc1m86hbm8ajiy1jsbyv99m\n",
+      "wire_sha": "291cb0b8676082eea879294cbc96b627966b4f7778e8f33b25588d9e9e927ffb",
+      "nar_sha": "763fa3877b5b0c1c0b33e472882029f528f4ff2e37a58748c65c61fcbb0cb350",
+      "wire_bytes": 173,
+      "nar_bytes": 224
+    },
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left",
+      "refs": [
+        "2nn7hvwxgv1fqzshafhd0fj53rr53xga-source"
+      ],
+      "fields": {
+        "StorePath": "/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left",
+        "URL": "nar/1fh6q18w3x3s19k5mmhlj1fhfgk93pwwa41iwlvipsx6x39b00ah.nar.zst",
+        "Compression": "zstd",
+        "FileHash": "sha256:1fh6q18w3x3s19k5mmhlj1fhfgk93pwwa41iwlvipsx6x39b00ah",
+        "FileSize": "182",
+        "NarHash": "sha256:04g1pvws3snjydssd94lfzl4nnbyz7bmwl8hhj6riqj7vwzlryr0",
+        "NarSize": "312",
+        "References": "2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+        "CA": "text:sha256:1nwhgkwmdmlcfrwddwixpr67wshgbmrswsp92zqfrblilcy7747z"
+      },
+      "raw_narinfo": "StorePath: /workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left\nURL: nar/1fh6q18w3x3s19k5mmhlj1fhfgk93pwwa41iwlvipsx6x39b00ah.nar.zst\nCompression: zstd\nFileHash: sha256:1fh6q18w3x3s19k5mmhlj1fhfgk93pwwa41iwlvipsx6x39b00ah\nFileSize: 182\nNarHash: sha256:04g1pvws3snjydssd94lfzl4nnbyz7bmwl8hhj6riqj7vwzlryr0\nNarSize: 312\nReferences: 2nn7hvwxgv1fqzshafhd0fj53rr53xga-source\nCA: text:sha256:1nwhgkwmdmlcfrwddwixpr67wshgbmrswsp92zqfrblilcy7747z\n",
+      "wire_sha": "5001b0d2e8a6eb1b37e53110c5f91d693e075d9014d65a660a7af4c151c006ba",
+      "nar_sha": "20fb4c3fdf47e2988d8410515ed7f97e594be87794a4a675f3d2eaa1f9bee111",
+      "wire_bytes": 182,
+      "nar_bytes": 312
+    },
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root",
+      "refs": [
+        "6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+        "b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left"
+      ],
+      "fields": {
+        "StorePath": "/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root",
+        "URL": "nar/19v509k29k8zyy0iv0if6jihip3mzkw2kq739gplpqklwyz3ss6s.nar.zst",
+        "Compression": "zstd",
+        "FileHash": "sha256:19v509k29k8zyy0iv0if6jihip3mzkw2kq739gplpqklwyz3ss6s",
+        "FileSize": "216",
+        "NarHash": "sha256:13i08m2787s5xiwss18pwpp31gxw1i0x9lf8l119wzcpqdafldkd",
+        "NarSize": "320",
+        "References": "6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left",
+        "CA": "text:sha256:0y20fr3a02qgy9vfp2df6vjyjqbppf3sfhv71qmmp77zs3skhla6"
+      },
+      "raw_narinfo": "StorePath: /workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root\nURL: nar/19v509k29k8zyy0iv0if6jihip3mzkw2kq739gplpqklwyz3ss6s.nar.zst\nCompression: zstd\nFileHash: sha256:19v509k29k8zyy0iv0if6jihip3mzkw2kq739gplpqklwyz3ss6s\nFileSize: 216\nNarHash: sha256:13i08m2787s5xiwss18pwpp31gxw1i0x9lf8l119wzcpqdafldkd\nNarSize: 320\nReferences: 6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left\nCA: text:sha256:0y20fr3a02qgy9vfp2df6vjyjqbppf3sfhv71qmmp77zs3skhla6\n",
+      "wire_sha": "da683dbee774e24bef4be3e029f8fc75dc08a3342e821d81f71fcd24660265a7",
+      "nar_sha": "6d36ea54c3977d9e42a0c8d1d4410cbcbf30eee51705ad79ec451f744445208e",
+      "wire_bytes": 216,
+      "nar_bytes": 320
+    }
+  ],
+  "edges": 4
+}
