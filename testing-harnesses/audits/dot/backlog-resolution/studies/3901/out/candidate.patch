@@ -1,0 +1,169 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1e14e0c4291c4ddbdf8977414aba884d854913850174aa1ded187b45797fb01a"
++const rgProducerSource = "824d224360f6fe975071012ca8ea579e5ebda6ee68cbc44cd2191076e81c142c"
+ 
+ // END rgProducerSource
+ 
+@@ -205637,6 +205637,11 @@
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
+   list | show [-gen N] VOLUME | generations VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
++  proof -gen N -range OFF:LEN -max-wire N -max-output N VOLUME
++                                                       local proof bytes to stdout, exact root receipt to stderr
++  proof-verify -gen N -commit SHA -range OFF:LEN -max-wire N -max-output N [-proof FILE|-] VOLUME
++                                                       independently verify with a trusted root and ordered scope;
++                                                       selected bytes to stdout, no store needed
+   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
+   zero|discard -offset N -length N [-expect GEN] VOLUME
+   resize -size N [-expect GEN] VOLUME
+@@ -205660,12 +205665,137 @@
+                                                        these ranges with their data, as rbd import-diff takes them
+   import-diff [-volume VOLUME] [-expect GEN] FILE|-    what rbd export-diff wrote, as a volume's next generation`
+ 
++
++// The proof CLI is intentionally local-only. The independent verifier never
++// derives root trust from its input envelope or opens a store.
++type volumeProofFlags []VolumeProofRange
++
++func (a *volumeProofFlags) String() string { return fmt.Sprint([]VolumeProofRange(*a)) }
++func (a *volumeProofFlags) Set(s string) error {
++	off, len0, ok := strings.Cut(s, ":")
++	if !ok {
++		return fmt.Errorf("want OFF:LEN")
++	}
++	var x, y volSizeFlag
++	if e := x.Set(off); e != nil {
++		return e
++	}
++	if e := y.Set(len0); e != nil {
++		return e
++	}
++	*a = append(*a, VolumeProofRange{int64(x), int64(y)})
++	return nil
++}
++
++func runVolumeProofCLI(cmd string, args []string) error {
++	f := flag.NewFlagSet("volume "+cmd, flag.ContinueOnError)
++	f.Usage = func() { fmt.Fprintln(f.Output(), volUsage) }
++	var q volumeProofFlags
++	f.Var(&q, "range", "ordered byte range OFF:LEN; repeat as needed")
++	var maxWire, maxOutput volSizeFlag
++	f.Var(&maxWire, "max-wire", "maximum complete proof bytes")
++	f.Var(&maxOutput, "max-output", "maximum total requested bytes")
++	gen := f.Uint64("gen", 0, "explicit immutable generation")
++	var dir, commit, proof *string
++	if cmd == "proof" {
++		dir = f.String("store", "./zeros3-data", "offline store")
++	} else {
++		commit = f.String("commit", "", "independently trusted exact root SHA-256")
++		proof = f.String("proof", "-", "proof file or - for stdin")
++	}
++	if e := f.Parse(args); e != nil {
++		return e
++	}
++	seen := map[string]bool{}
++	f.Visit(func(x *flag.Flag) { seen[x.Name] = true })
++	if f.NArg() != 1 || *gen == 0 || !seen["max-wire"] || !seen["max-output"] || !validSnapshotUUID(f.Arg(0)) || int64(maxWire) >= int64(math.MaxInt) {
++		return fmt.Errorf("volume proof: explicit volume, generation and wire/output budgets required")
++	}
++	vol := f.Arg(0)
++	if _, e := volumeProofRequest(q, int64(maxWire), int64(maxOutput)); e != nil {
++		return e
++	}
++	if cmd == "proof" {
++		if _, e := os.Stat(filepath.Join(*dir, "FORMAT.json")); e != nil {
++			return e
++		}
++		lock, e := acquireStoreLock(*dir, false)
++		if e != nil {
++			return e
++		}
++		defer lock.release()
++		s, e := OpenStoreShared(*dir)
++		if e != nil {
++			return e
++		}
++		defer s.Close()
++		root, e := s.VolumeRootAt(vol, *gen)
++		if e != nil {
++			return e
++		}
++		wire, e := s.VolumeRangeProof(vol, *gen, q, int64(maxWire), int64(maxOutput))
++		if e != nil {
++			return e
++		}
++		if _, e = io.Copy(os.Stdout, bytes.NewReader(wire)); e != nil {
++			return e
++		}
++		return json.NewEncoder(os.Stderr).Encode(map[string]any{"volume": vol, "generation": root.Gen, "commitment": hex.EncodeToString(root.commit[:]), "wire_bytes": len(wire)})
++	}
++	b, e := hex.DecodeString(*commit)
++	if e != nil || len(b) != 32 {
++		return fmt.Errorf("volume proof: independently trusted root commitment required")
++	}
++	trusted := [32]byte(b)
++	var in io.Reader = os.Stdin
++	if *proof != "-" {
++		file, e := os.Open(*proof)
++		if e != nil {
++			return e
++		}
++		defer file.Close()
++		in = file
++	}
++	wire, e := io.ReadAll(io.LimitReader(in, int64(maxWire)+1))
++	if e != nil {
++		return e
++	}
++	if int64(len(wire)) > int64(maxWire) {
++		return fmt.Errorf("volume proof: wire budget")
++	}
++	got, e := VerifyVolumeRangeProof(vol, *gen, trusted, q, wire, int64(maxWire), int64(maxOutput))
++	if e != nil {
++		return e
++	}
++	// Only verified ordered data reaches stdout. The range lengths and digests
++	// are a separate stderr receipt; EOF may clip any requested length.
++	type receipt struct {
++		Offset    int64  `json:"offset"`
++		Requested int64  `json:"requested"`
++		Bytes     int    `json:"bytes"`
++		SHA       string `json:"sha256"`
++	}
++	rows := make([]receipt, 0, len(q))
++	for i, v := range got {
++		if _, e = io.Copy(os.Stdout, bytes.NewReader(v)); e != nil {
++			return e
++		}
++		sum := sha256.Sum256(v)
++		rows = append(rows, receipt{q[i].Off, q[i].Len, len(v), hex.EncodeToString(sum[:])})
++	}
++	return json.NewEncoder(os.Stderr).Encode(map[string]any{"volume": vol, "generation": *gen, "commitment": *commit, "ranges": rows})
++}
++
+ func runVolume(args []string) {
+ 	if len(args) == 0 {
+ 		fmt.Fprintln(os.Stderr, volUsage)
+ 		os.Exit(2)
+ 	}
+ 	cmd := args[0]
++	if cmd == "proof" || cmd == "proof-verify" {
++		volFail(runVolumeProofCLI(cmd, args[1:]))
++		return
++	}
+ 	f := flag.NewFlagSet("volume "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), volUsage) }
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")
+@@ -205746,7 +205876,6 @@
+ 	}
+ 	volFail(err)
+ }
+-
+ // volumeHeads returns every volume's head.
+ func (s *Store) volumeHeads() ([]*VolumeRoot, error) {
+ 	vols, err := s.Volumes()
