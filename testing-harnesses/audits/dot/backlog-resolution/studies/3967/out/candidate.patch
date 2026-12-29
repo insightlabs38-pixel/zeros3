@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9bb07a122e31d1197db78b5b1bf0b1ac7ac89cfadb45b4627938f3746c3ebb71"
++const rgProducerSource = "2190fb441d9f5f361e8cc939b5d69f14c8660316c32e0c212714e5d9d6eb9a25"
+ 
+ // END rgProducerSource
+ 
+@@ -342366,25 +342366,29 @@
+ 		return fail(e)
+ 	}
+ 
+-	result, e := pqALPReadPage(ctx, r, rd, p, path, group, column, page, vectors, l, r.root.Commitment(), sha256.Sum256(p.Raw))
++	result, e := pqALPReadPage(ctx, r, rd, p, path, group, column, page, vectors, l, r.root.Commitment(), sha256.Sum256(p.Raw), nil)
+ 	if e != nil {
+ 		return fail(e)
+ 	}
+ 	result.WireRead = l.MaxWireRead - rd.left
+ 	return result, nil
+ }
+-func pqALPReadPage(ctx context.Context, r *FileTreeReader, rd *pqALPReadBudget, p *repPQFile, path string, group, column, page int, vectors []int, l ParquetALPVectorLimits, root, footer [32]byte) (ParquetALPVectorBatchInfo, error) {
+-	var out ParquetALPVectorBatchInfo
+-	fail := func(e error) (ParquetALPVectorBatchInfo, error) { return ParquetALPVectorBatchInfo{}, e }
+-	before := rd.left
+-	var e error
+-	if group >= len(p.RowGroups) || column >= len(p.Columns) {
+-		return fail(fmt.Errorf("ALP rowgroup/column"))
++
++type pqALPPreparedPage struct {
++	Page       repPQPage
++	RowBase    int64
++	Found      bool
++	HeaderWire int64
++}
++
++func pqALPColumnProfile(p *repPQFile, group, column int) (rg *repPQRowGroup, c *repPQChunk, spec repPQColumn, width int, e error) {
++	if group < 0 || column < 0 || group >= len(p.RowGroups) || column >= len(p.Columns) {
++		e = fmt.Errorf("ALP rowgroup/column")
++		return
+ 	}
+-	rg := p.RowGroups[group]
+-	c := &rg.Chunks[column]
+-	spec := p.Columns[column]
+-	width := 0
++	rg = &p.RowGroups[group]
++	c = &rg.Chunks[column]
++	spec = p.Columns[column]
+ 	switch spec.Phys {
+ 	case 4:
+ 		width = 4
+@@ -342392,34 +342396,60 @@
+ 		width = 8
+ 	}
+ 	if width == 0 || spec.MaxDef < 0 || spec.MaxDef > 1 || spec.MaxRep != 0 || (c.Codec != repPQCodecNone && c.Codec != repPQCodecZstd) || c.NumValues != rg.NumRows {
+-		return fail(fmt.Errorf("unsupported ALP column profile"))
++		e = fmt.Errorf("unsupported ALP column profile")
+ 	}
+-	var selected *repPQPage
+-	var rowBase, rows int64
++	return
++}
++
++// Every header in this column is still traversed and every row counted.
++// Only descriptors of requested pages are retained, never a new authority.
++func pqALPScanColumn(rd *pqALPReadBudget, p *repPQFile, rg *repPQRowGroup, c *repPQChunk, spec repPQColumn, l ParquetALPVectorLimits, want func(int) bool, take func(int, repPQPage, int64)) error {
++	var rows int64
+ 	ordinal := 0
+-	e = p.Pages(rd, c, func(pg *repPQPage, _ []byte) error {
++	e := p.Pages(rd, c, func(pg *repPQPage, _ []byte) error {
+ 		if pg.Type != repPQPageData || pg.NumValues < 0 || int(pg.NumValues) > l.MaxPageValues || int64(pg.NumValues) > rg.NumRows-rows {
+ 			return fmt.Errorf("unsupported flat ALP page geometry")
+ 		}
+-		if ordinal == page {
+-			if pg.Enc != 10 || c.Codec == repPQCodecNone && pg.Comp != pg.Uncomp || spec.MaxDef == 1 && pg.DefEnc != repPQEncRLE {
++		if want(ordinal) {
++			if pg.Enc != 10 || (c.Codec == repPQCodecNone && pg.Comp != pg.Uncomp) || (spec.MaxDef == 1 && pg.DefEnc != repPQEncRLE) {
+ 				return fmt.Errorf("unsupported selected ALP page")
+ 			}
+-			copy := *pg
+-			selected = &copy
+-			rowBase = rows
++			take(ordinal, *pg, rows)
+ 		}
+ 		rows += int64(pg.NumValues)
+ 		ordinal++
+ 		return nil
+ 	})
+ 	if e != nil {
++		return e
++	}
++	if rows != rg.NumRows {
++		return fmt.Errorf("ALP selected page/row count")
++	}
++	return nil
++}
++
++func pqALPReadPage(ctx context.Context, r *FileTreeReader, rd *pqALPReadBudget, p *repPQFile, path string, group, column, page int, vectors []int, l ParquetALPVectorLimits, root, footer [32]byte, prepared *pqALPPreparedPage) (ParquetALPVectorBatchInfo, error) {
++	var out ParquetALPVectorBatchInfo
++	fail := func(e error) (ParquetALPVectorBatchInfo, error) { return ParquetALPVectorBatchInfo{}, e }
++	before := rd.left
++	var e error
++	rg, c, spec, width, e := pqALPColumnProfile(p, group, column)
++	if e != nil {
+ 		return fail(e)
+ 	}
+-	if selected == nil || rows != rg.NumRows {
++	if prepared == nil {
++		var one pqALPPreparedPage
++		e = pqALPScanColumn(rd, p, rg, c, spec, l, func(ordinal int) bool { return ordinal == page }, func(_ int, pg repPQPage, base int64) { one = pqALPPreparedPage{Page: pg, RowBase: base, Found: true} })
++		if e != nil {
++			return fail(e)
++		}
++		prepared = &one
++	}
++	if !prepared.Found {
+ 		return fail(fmt.Errorf("ALP selected page/row count"))
+ 	}
+-	pg := selected
++	pg, rowBase := &prepared.Page, prepared.RowBase
+ 	start, end := pg.PayloadOff(), pg.End()
+ 	physicalStart, physicalBytes := start, end-start
+ 	var decoded []byte
+@@ -342630,14 +342660,14 @@
+ 
+ // ParquetALPSelectionInfo returns page batches in request order.
+ // WireRead counts the shared footer once and all requested page work. Each page's
+-// WireRead excludes the shared footer. No partial result is returned on failure.
++// WireRead excludes the shared footer. The first request in each column chunk accounts for its one validated header traversal. No partial result is returned on failure.
+ type ParquetALPSelectionInfo struct {
+ 	Pages    []ParquetALPVectorBatchInfo
+ 	WireRead int64
+ }
+ 
+ // FileTreeReadParquetALPSelection reads distinct pages from one immutable file,
+-// sharing the opened root and parsed footer. MaxWireRead and MaxDecodedBytes
++// sharing the opened root, parsed footer and one validated header traversal per selected column chunk. MaxWireRead and MaxDecodedBytes
+ // are aggregate bounds; MaxPages bounds selection length. Per-page validation
+ // and physical/decoded offset semantics are identical to the single-page API.
+ func (s *Store) FileTreeReadParquetALPSelection(ctx context.Context, tree string, generation uint64, path string, requests []ParquetALPPageSelection, l ParquetALPVectorLimits) (ParquetALPSelectionInfo, error) {
+@@ -342675,12 +342705,47 @@
+ 	}
+ 
+ 	root, footer := r.root.Commitment(), sha256.Sum256(p.Raw)
++	groups := map[[2]int][]int{}
++	var order [][2]int
++	for i, q := range requests {
++		k := [2]int{q.Group, q.Column}
++		if _, ok := groups[k]; !ok {
++			order = append(order, k)
++		}
++		groups[k] = append(groups[k], i)
++	}
++	prepared := make([]pqALPPreparedPage, len(requests))
++	for _, k := range order {
++		rg, c, spec, _, e := pqALPColumnProfile(p, k[0], k[1])
++		if e != nil {
++			return fail(e)
++		}
++		slots := make(map[int]int, len(groups[k]))
++		for _, i := range groups[k] {
++			slots[requests[i].Page] = i
++		}
++		before := rd.left
++		e = pqALPScanColumn(rd, p, rg, c, spec, l, func(ordinal int) bool { _, ok := slots[ordinal]; return ok },
++			func(ordinal int, pg repPQPage, base int64) {
++				i := slots[ordinal]
++				prepared[i] = pqALPPreparedPage{Page: pg, RowBase: base, Found: true}
++			})
++		if e != nil {
++			return fail(e)
++		}
++		for _, i := range groups[k] {
++			if !prepared[i].Found {
++				return fail(fmt.Errorf("ALP selected page/row count"))
++			}
++		}
++		prepared[groups[k][0]].HeaderWire = before - rd.left
++	}
+ 	out.Pages = make([]ParquetALPVectorBatchInfo, 0, len(requests))
+ 	left := l.MaxDecodedBytes
+-	for _, q := range requests {
++	for i, q := range requests {
+ 		pageLimits := l
+ 		pageLimits.MaxDecodedBytes = left
+-		v, e := pqALPReadPage(ctx, r, rd, p, path, q.Group, q.Column, q.Page, q.Vectors, pageLimits, root, footer)
++		v, e := pqALPReadPage(ctx, r, rd, p, path, q.Group, q.Column, q.Page, q.Vectors, pageLimits, root, footer, &prepared[i])
+ 		if e != nil {
+ 			return fail(e)
+ 		}
+@@ -342690,6 +342755,7 @@
+ 		if left < 0 {
+ 			return fail(fmt.Errorf("ALP selection decoded budget"))
+ 		}
++		v.WireRead += prepared[i].HeaderWire
+ 		out.Pages = append(out.Pages, v)
+ 	}
+ 	if e := ctx.Err(); e != nil {
