@@ -1,10 +1,10 @@
 """Do not compare borrowed BX2 capacities to CZ planned demand lengths.
-Serial shared bytes on CF, S and CZ cover records actually delivered.
+Serial reuse counts full record bytes acquired, even for clipped ranges.
 An abandoned full-body response can leave decoded work outstanding."""
 from pathlib import Path
 from collections import Counter
 import sys
-print('group case arm procs workers demandRuns demandB exits serialReuseB fullLoans fullReuseB chargedB readAtB calls CPUus p99')
+print('group case arm procs workers demandRuns demandB exits serialReuseB fullLoans fullLoanB chargedB readAtB calls CPUus p99')
 for f in sys.argv[1:]:
     lines=Path(f).read_text().splitlines()
     assert lines.count('PASS')==8 and lines[-1].startswith('probe=after')
