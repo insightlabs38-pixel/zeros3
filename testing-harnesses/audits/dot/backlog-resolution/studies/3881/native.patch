@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -211257,6 +211257,88 @@
+ 			keep[strings.Join(names[:i], "/")] = true
+ 		}
+ 	}
++	return s.ftProjectPublish(rd, keep)
++}
++
++// FileTreeProjection selects one exact path; Recursive selects all descendant
++// entries as well. Symbolic links are selected as links, never followed.
++type FileTreeProjection struct {
++	Path      string
++	Recursive bool
++}
++
++// FileTreeProjectSelections extends FileTreeProject with explicit recursive
++// directory selections. Overlapping scopes are combined, but every explicitly
++// named path must exist in the committed source.
++func (s *Store) FileTreeProjectSelections(id string, gen uint64, selections []FileTreeProjection) (*FileTreeRoot, error) {
++	rd, err := s.FileTreeOpenReader(id, gen)
++	if err != nil {
++		return nil, err
++	}
++	defer rd.Close()
++	defer s.beginOp()()
++	if rd.root.woven {
++		return nil, fmt.Errorf("tree project: woven source requires a separate projection")
++	}
++	normalized := map[string]bool{}
++	for _, q := range selections {
++		names, err := ftSplit("project", q.Path)
++		if err != nil {
++			return nil, err
++		}
++		rel := strings.Join(names, "/")
++		normalized[rel] = normalized[rel] || q.Recursive
++	}
++	rels := slices.Sorted(maps.Keys(normalized))
++	// Validate even explicit paths covered by another recursive selection.
++	for _, rel := range rels {
++		if _, _, err := rd.st.lookup("project", "/"+rel); err != nil {
++			return nil, err
++		}
++	}
++	keep := map[string]bool{"": true}
++	walked := map[string]bool{}
++	for _, rel := range rels {
++		covered := false
++		if rel != "" {
++			for par := path.Dir(rel); ; par = path.Dir(par) {
++				if par == "." {
++					par = ""
++				}
++				if walked[par] {
++					covered = true
++					break
++				}
++				if par == "" {
++					break
++				}
++			}
++		}
++		if covered {
++			continue
++		}
++		keep[rel] = true
++		for par := path.Dir(rel); par != "." && par != ""; par = path.Dir(par) {
++			keep[par] = true
++		}
++		if normalized[rel] {
++			if err := rd.st.walk("/"+rel, func(x FileTreeInfo) error {
++				child := path.Join(rel, x.Path)
++				if child == "." {
++					child = ""
++				}
++				keep[child] = true
++				return nil
++			}); err != nil {
++				return nil, err
++			}
++			walked[rel] = true
++		}
++	}
++	return s.ftProjectPublish(rd, keep)
++}
++
++func (s *Store) ftProjectPublish(rd *FileTreeReader, keep map[string]bool) (*FileTreeRoot, error) {
+ 	w, err := s.fileTreeNew()
+ 	if err != nil {
+ 		return nil, err
+@@ -211265,7 +211347,7 @@
+ 	if err = w.write(func() error { return ftProjectRows(w, rd, keep) }); err != nil {
+ 		return nil, err
+ 	}
+-	if err = s.ownDerived("tree", id, "tree", w.id); err != nil {
++	if err = s.ownDerived("tree", rd.root.Tree, "tree", w.id); err != nil {
+ 		return nil, err
+ 	}
+ 	return w.Commit()
