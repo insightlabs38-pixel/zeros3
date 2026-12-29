@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeNixFilteredTransport3774
+=== RUN   TestBacklogNativeNixFilteredTransport3774/nix-source/plain
+    regression_test.go:27: source=nix-source profile=plain wire=821500 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixFilteredTransport3774/nix-source/delta4
+    regression_test.go:27: source=nix-source profile=delta4 wire=1327388 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixFilteredTransport3774/nix-source/delta256
+    regression_test.go:27: source=nix-source profile=delta256 wire=1883280 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixFilteredTransport3774/nix-source/delta4delta17
+    regression_test.go:27: source=nix-source profile=delta4delta17 wire=1836616 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixFilteredTransport3774/nix-source/armdelta4
+    regression_test.go:27: source=nix-source profile=armdelta4 wire=1336772 raw=4472360 copied=4468264 zero=4096
+=== RUN   TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/plain
+    regression_test.go:27: source=holdout-4MiB profile=plain wire=840860 raw=72630184 copied=5549992 zero=67080192
+=== RUN   TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/delta4
+    regression_test.go:27: source=holdout-4MiB profile=delta4 wire=1350252 raw=72630184 copied=5549992 zero=67080192
+=== RUN   TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/delta256
+    regression_test.go:27: source=holdout-4MiB profile=delta256 wire=1909908 raw=72630184 copied=5549992 zero=67080192
+=== RUN   TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/delta4delta17
+    regression_test.go:27: source=holdout-4MiB profile=delta4delta17 wire=1863876 raw=72630184 copied=5549992 zero=67080192
+=== RUN   TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/armdelta4
+    regression_test.go:27: source=holdout-4MiB profile=armdelta4 wire=1359916 raw=72630184 copied=5549992 zero=67080192
+--- PASS: TestBacklogNativeNixFilteredTransport3774 (12.26s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/nix-source/plain (0.28s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/nix-source/delta4 (0.29s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/nix-source/delta256 (0.32s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/nix-source/delta4delta17 (0.56s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/nix-source/armdelta4 (0.95s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/plain (0.86s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/delta4 (2.22s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/delta256 (2.46s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/delta4delta17 (1.52s)
+    --- PASS: TestBacklogNativeNixFilteredTransport3774/holdout-4MiB/armdelta4 (2.78s)
+PASS
