@@ -1,0 +1,2 @@
+# 3864 exact source unchanged native projection build correction
+Original production source patch42cb26671ffd4449fb730788d94cc5c31983aac4 (exact DF235) unchanged. The API-specific copied test no longer includes its separate helper body, leaving unused sort import. Original oracle still copied exactly with its own required sort import. Remove only unused regression import. Preserve original failed build, all existing tests and expectations, same source pin and normal/producer/focused race/replay. No acceptance until native.
