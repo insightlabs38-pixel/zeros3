@@ -1,0 +1,12 @@
+xz: unrecognized option '--riscv64'
+xz: Try 'xz --help' for more information.
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3618/reference.py", line 20, in <module>
+    z=subprocess.check_output(args,input=data);assert subprocess.check_output(['xz','-dc'],input=z)==data
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['xz', '-6', '--threads=1', '--check=crc64', '--riscv64', '--lzma2=dict=8MiB', '-c']' returned non-zero exit status 1.

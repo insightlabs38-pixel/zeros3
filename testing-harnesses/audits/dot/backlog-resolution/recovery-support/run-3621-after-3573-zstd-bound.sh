@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /tmp/zs-resume
+base=/workspace/scratch/59970b1bf780
+export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp"
+exec 9>/tmp/native-stage-0329.lock;flock 9
+if test -f studies/3621/out/qualification.exit;then exit 0;fi
+test "$(cat studies/3573/out/qualification.exit)" = 0
+w=$(mktemp -d "$TMPDIR/zstd-bound.XXXXXX");trap 'rm -rf "$w"' EXIT;cp /tmp/zs-base235/zeros3.go "$w/zeros3.go";(cd "$w";patch --fuzz=0 -p1 </tmp/zs-resume/studies/3573/out/candidate.patch);blob=$(cat studies/3573/out/final-engine.txt);test "$(git hash-object "$w/zeros3.go")" = "$blob"
+bash recovery-support/restore-nix-cache3550.sh
+python studies/3621/producer.py "$base" >"$base/zs-zstd-bound3621/reproduced.json";cmp studies/3621/out/producers.json "$base/zs-zstd-bound3621/reproduced.json"
+python studies/3621/materialize.py "$w/zeros3.go"
+bash recovery-support/qualify-independent-large-holdout-20261228.sh "$w/zeros3.go" "$blob" studies/3621 '^TestBacklogNativeZstdExpectedBound3621$' producer_guard235_test.go owner_helpers1467_test.go studies/3621/out

@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: 0BSD
+// A bounded Go inverse adaptation of XZ Utils v5.8.1 arm64.c/riscv.c,
+// Lasse Collin and Jia Tan. Original source blob identities in EXPERIMENT.md.
+//
+// These functions modify only the supplied private filtered copy and return
+// the processed prefix; leave the short suffix for the next source fragment.
+func arm64Inverse3620(p []byte,start uint32)int{
+ n:=len(p)&^3
+ for i:=0;i<n;i+=4{
+  v:=binary.LittleEndian.Uint32(p[i:]);pc:=start+uint32(i)
+  if v>>26==0x25{
+   v=0x94000000|((v-(pc>>2))&0x03ffffff)
+  }else if v&0x9f000000==0x90000000{
+   imm:=((v>>29)&3)|((v>>3)&0x001ffffc)
+   if (imm+0x00020000)&0x001c0000!=0{continue}
+   dst:=imm-(pc>>12)
+   v=(v&0x9000001f)|((dst&3)<<29)|((dst&0x0003fffc)<<3)|((uint32(0)-(dst&0x00020000))&0x00e00000)
+  }else{continue}
+  binary.LittleEndian.PutUint32(p[i:],v)
+ }
+ return n
+}
+func riscvInverse3620(p []byte,start uint32)int{
+ i:=0
+ for i<=len(p)-8{
+  op:=uint32(p[i])
+  if op==0xef{
+   b1,b2,b3:=uint32(p[i+1]),uint32(p[i+2]),uint32(p[i+3]);if b1&0x0d!=0{i+=2;continue}
+   addr:=((b1&0xf0)<<13)|(b2<<9)|(b3<<1);addr-=start+uint32(i)
+   p[i+1]=byte((b1&0x0f)|((addr>>8)&0xf0))
+   p[i+2]=byte(((addr>>16)&0x0f)|((addr>>7)&0x10)|((addr<<4)&0xe0))
+   p[i+3]=byte(((addr>>4)&0x7f)|((addr>>13)&0x80))
+   i+=4;continue
+  }
+  if op&0x7f!=0x17{i+=2;continue}
+  v:=binary.LittleEndian.Uint32(p[i:]);var second uint32
+  if v&0xe80!=0{
+   q:=binary.LittleEndian.Uint32(p[i+4:])
+   if ((v<<8)^(q-3))&0xf8003!=0{i+=6;continue}
+   addr:=(v&0xfffff000)+(q>>20)
+   v=0x17|(2<<7)|(q<<12);second=addr
+  }else{
+   rs:=v>>27
+   if (v-0x3117)<<18>=rs&0x1d{i+=4;continue}
+   addr:=binary.BigEndian.Uint32(p[i+4:])-(start+uint32(i))
+   second=(v>>12)|(addr<<20)
+   v=0x17|(rs<<7)|((addr+0x800)&0xfffff000)
+  }
+  binary.LittleEndian.PutUint32(p[i:],v);binary.LittleEndian.PutUint32(p[i+4:],second);i+=8
+ }
+ return i
+}
+type archBCJStream3620 struct{w io.Writer;pos uint32;carry int;buf []byte;transform func([]byte,uint32)int;finished bool;err error}
+func newArchBCJStream3620(w io.Writer,arch string,start uint32)(*archBCJStream3620,error){
+ q:=&archBCJStream3620{w:w,pos:start,buf:make([]byte,(64<<10)+7)}
+ switch arch{case "arm64":if start&3!=0{return nil,fmt.Errorf("ARM64 offset alignment")};q.transform=arm64Inverse3620
+ case "riscv64":if start&1!=0{return nil,fmt.Errorf("RISC-V offset alignment")};q.transform=riscvInverse3620
+ default:return nil,fmt.Errorf("BCJ architecture")}
+ return q,nil
+}
+func(s *archBCJStream3620)output(p []byte)error{n,e:=s.w.Write(p);if e==nil&&n!=len(p){e=io.ErrShortWrite};if e!=nil{s.err=e};return e}
+func(s *archBCJStream3620)Write(p []byte)(int,error){
+ if s.err!=nil{return 0,s.err};if s.finished{return 0,fmt.Errorf("BCJ already finished")};done:=0
+ for len(p)>0{n:=copy(s.buf[s.carry:],p);total:=s.carry+n;i:=s.transform(s.buf[:total],s.pos);s.pos+=uint32(i);if i>0{if e:=s.output(s.buf[:i]);e!=nil{return done+n,e}};s.carry=copy(s.buf[:],s.buf[i:total]);done+=n;p=p[n:]}
+ return done,nil
+}
+func(s *archBCJStream3620)Finish()error{if s.err!=nil{return s.err};if s.finished{return nil};s.finished=true;if s.carry>0{return s.output(s.buf[:s.carry])};return nil}

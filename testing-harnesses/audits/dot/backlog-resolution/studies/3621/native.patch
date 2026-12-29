@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342288,10 +342288,11 @@
+ 		hist.buf = hist.buf[:0]
+ 		hist.window = fh.window
+ 		hist.total = 0
+-		hist.shortFrame = 0
+-		if fh.hasFCS && fh.fcs <= uint64(lim.MaxFrameDecoded) {
+-			hist.shortFrame = int64(fh.fcs)
+-		}
++		frameBudget := min(want-res.Decoded, lim.MaxFrameDecoded)
++		if fh.hasFCS {
++			frameBudget = min(frameBudget, int64(fh.fcs))
++		}
++		hist.shortFrame = frameBudget
+ 		var st repZScodingState
+ 		recent := [3]uint32{1, 4, 8}
+ 		sum := repZSnewXXH64()
+@@ -342320,7 +342321,14 @@
+ 			if e = read(compressed); e != nil {
+ 				return res, e
+ 			}
+-			hist.reserve(bmax)
++			outMax := int(min(int64(bmax), want-res.Decoded, frameBudget-frame))
++			if outMax < 0 {
++				return res, repZScorrupt("decoded size")
++			}
++			if (typ == repZSBlockRaw || typ == repZSBlockRLE) && size > outMax {
++				return res, repZScorrupt("decoded size")
++			}
++			hist.reserve(outMax)
+ 			start := len(hist.buf)
+ 			switch typ {
+ 			case repZSBlockRaw:
+@@ -342333,6 +342341,9 @@
+ 				x, e := repZSscanBlock(&st, compressed, bmax)
+ 				if e != nil {
+ 					return res, e
++				}
++				if x.lit.regen > outMax {
++					return res, repZScorrupt("decoded literal size")
+ 				}
+ 				l, e := repZSdecodeLiterals(&x.lit, lits)
+ 				if e != nil {
+@@ -342348,7 +342359,7 @@
+ 						return res, e
+ 					}
+ 				}
+-				if e = hist.exec(trip, l, &recent, bmax); e != nil {
++				if e = hist.exec(trip, l, &recent, outMax); e != nil {
+ 					return res, e
+ 				}
+ 			}
