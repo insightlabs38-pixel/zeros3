@@ -1,0 +1,12 @@
+=== RUN   TestBacklogALPMarginalPack3739
+    regression_test.go:97: actual alp_extended.zstd.parquet research=false staged=60/272423 retained including recipe=44/173040
+    regression_test.go:97: actual alp_extended.zstd.parquet research=true staged=30/121803 retained including recipe=14/62156
+    regression_test.go:97: actual airport-unique.parquet research=true staged=14/53447 retained including recipe=5/4673
+    regression_test.go:97: actual airport-mixed.parquet research=false staged=60/71073 retained including recipe=51/21775
+    regression_test.go:97: actual airport-mixed.parquet research=true staged=53/82871 retained including recipe=39/7842
+    regression_test.go:97: actual weather-mixed.parquet research=false staged=34/21131 retained including recipe=33/12068
+    regression_test.go:97: actual weather-mixed.parquet research=true staged=23/38273 retained including recipe=15/7024
+    regression_test.go:304: subset=[0 1 2 3] actual choice preparation=258.157665ms exact independent record pricing=10.110415ms allRaw=268838 optimal=30230 greedy=30230 order permutations=24 min/max=30230/30230
+    regression_test.go:257: open /workspace/scratch/59970b1bf780/zs-native-stage-tmp/zeros3-ref.wl2Xpz/run/TestBacklogALPMarginalPack37391328032896/002/chunks/30/a4/30a46a4e4b59d58195e9e4239f26f69a7a933a7841bab86f0cd7e77fb49f9521: no such file or directory
+--- FAIL: TestBacklogALPMarginalPack3739 (0.32s)
+FAIL
