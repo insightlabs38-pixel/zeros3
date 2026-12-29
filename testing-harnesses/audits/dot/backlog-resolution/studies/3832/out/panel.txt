@@ -1,0 +1,159 @@
+=== RUN   TestBacklogNativeDirtyReadAttribution3800
+=== RUN   TestBacklogNativeDirtyReadAttribution3800/left-checkpoint-4096
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=0 stock=true reads=784 bytes=1638168 storedReads=784 storedBytes=1638168 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=0 stock=false reads=784 bytes=1638168 storedReads=0 storedBytes=0 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=1 stock=false reads=784 bytes=1638168 storedReads=0 storedBytes=0 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=1 stock=true reads=784 bytes=1638168 storedReads=784 storedBytes=1638168 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=2 stock=true reads=784 bytes=1638168 storedReads=784 storedBytes=1638168 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=2 stock=false reads=784 bytes=1638168 storedReads=0 storedBytes=0 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=3 stock=false reads=784 bytes=1638168 storedReads=0 storedBytes=0 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=dirty rep=3 stock=true reads=784 bytes=1638168 storedReads=784 storedBytes=1638168 witness=78768
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=0 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=0 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=1 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=1 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=2 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=2 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=3 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=ordinary rep=3 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=7080
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=0 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=0 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=1 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=1 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=2 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=2 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=3 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+    regression_test.go:167: actual left-checkpoint block=4096 arm=mixed rep=3 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=26528
+=== RUN   TestBacklogNativeDirtyReadAttribution3800/left-checkpoint-16384
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=0 stock=true reads=432 bytes=3458568 storedReads=432 storedBytes=3458568 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=0 stock=false reads=432 bytes=3458568 storedReads=0 storedBytes=0 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=1 stock=false reads=432 bytes=3458568 storedReads=0 storedBytes=0 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=1 stock=true reads=432 bytes=3458568 storedReads=432 storedBytes=3458568 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=2 stock=true reads=432 bytes=3458568 storedReads=432 storedBytes=3458568 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=2 stock=false reads=432 bytes=3458568 storedReads=0 storedBytes=0 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=3 stock=false reads=432 bytes=3458568 storedReads=0 storedBytes=0 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=dirty rep=3 stock=true reads=432 bytes=3458568 storedReads=432 storedBytes=3458568 witness=40248
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=0 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=0 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=1 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=1 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=2 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=2 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=3 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=ordinary rep=3 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1264
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=0 stock=true reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=0 stock=false reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=1 stock=false reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=1 stock=true reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=2 stock=true reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=2 stock=false reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=3 stock=false reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+    regression_test.go:167: actual left-checkpoint block=16384 arm=mixed rep=3 stock=true reads=120 bytes=30720 storedReads=120 storedBytes=30720 witness=12800
+=== RUN   TestBacklogNativeDirtyReadAttribution3800/left-checkpoint-65536
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=0 stock=true reads=272 bytes=8563736 storedReads=272 storedBytes=8563736 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=0 stock=false reads=272 bytes=8563736 storedReads=0 storedBytes=0 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=1 stock=false reads=272 bytes=8563736 storedReads=0 storedBytes=0 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=1 stock=true reads=272 bytes=8563736 storedReads=272 storedBytes=8563736 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=2 stock=true reads=272 bytes=8563736 storedReads=272 storedBytes=8563736 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=2 stock=false reads=272 bytes=8563736 storedReads=0 storedBytes=0 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=3 stock=false reads=272 bytes=8563736 storedReads=0 storedBytes=0 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=dirty rep=3 stock=true reads=272 bytes=8563736 storedReads=272 storedBytes=8563736 witness=24152
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=0 stock=true reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=0 stock=false reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=1 stock=false reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=1 stock=true reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=2 stock=true reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=2 stock=false reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=3 stock=false reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=ordinary rep=3 stock=true reads=48 bytes=3145728 storedReads=48 storedBytes=3145728 witness=704
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=0 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=0 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=1 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=1 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=2 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=2 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=3 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+    regression_test.go:167: actual left-checkpoint block=65536 arm=mixed rep=3 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2144
+=== RUN   TestBacklogNativeDirtyReadAttribution3800/right-checkpoint-4096
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=0 stock=true reads=1056 bytes=2206512 storedReads=1056 storedBytes=2206512 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=0 stock=false reads=1056 bytes=2206512 storedReads=0 storedBytes=0 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=1 stock=false reads=1056 bytes=2206512 storedReads=0 storedBytes=0 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=1 stock=true reads=1056 bytes=2206512 storedReads=1056 storedBytes=2206512 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=2 stock=true reads=1056 bytes=2206512 storedReads=1056 storedBytes=2206512 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=2 stock=false reads=1056 bytes=2206512 storedReads=0 storedBytes=0 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=3 stock=false reads=1056 bytes=2206512 storedReads=0 storedBytes=0 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=dirty rep=3 stock=true reads=1056 bytes=2206512 storedReads=1056 storedBytes=2206512 witness=106072
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=0 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=0 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=1 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=1 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=2 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=2 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=3 stock=false reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=ordinary rep=3 stock=true reads=96 bytes=393216 storedReads=96 storedBytes=393216 witness=3848
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=0 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=0 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=1 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=1 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=2 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=2 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=3 stock=false reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+    regression_test.go:167: actual right-checkpoint block=4096 arm=mixed rep=3 stock=true reads=176 bytes=45056 storedReads=176 storedBytes=45056 witness=27256
+=== RUN   TestBacklogNativeDirtyReadAttribution3800/right-checkpoint-16384
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=0 stock=true reads=528 bytes=4248984 storedReads=528 storedBytes=4248984 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=0 stock=false reads=528 bytes=4248984 storedReads=0 storedBytes=0 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=1 stock=false reads=528 bytes=4248984 storedReads=0 storedBytes=0 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=1 stock=true reads=528 bytes=4248984 storedReads=528 storedBytes=4248984 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=2 stock=true reads=528 bytes=4248984 storedReads=528 storedBytes=4248984 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=2 stock=false reads=528 bytes=4248984 storedReads=0 storedBytes=0 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=3 stock=false reads=528 bytes=4248984 storedReads=0 storedBytes=0 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=dirty rep=3 stock=true reads=528 bytes=4248984 storedReads=528 storedBytes=4248984 witness=50048
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=0 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=0 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=1 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=1 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=2 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=2 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=3 stock=false reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=ordinary rep=3 stock=true reads=96 bytes=1572864 storedReads=96 storedBytes=1572864 witness=1712
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=0 stock=true reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=0 stock=false reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=1 stock=false reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=1 stock=true reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=2 stock=true reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=2 stock=false reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=3 stock=false reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+    regression_test.go:167: actual right-checkpoint block=16384 arm=mixed rep=3 stock=true reads=128 bytes=32768 storedReads=128 storedBytes=32768 witness=13832
+=== RUN   TestBacklogNativeDirtyReadAttribution3800/right-checkpoint-65536
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=0 stock=true reads=304 bytes=9613640 storedReads=304 storedBytes=9613640 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=0 stock=false reads=304 bytes=9613640 storedReads=0 storedBytes=0 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=1 stock=false reads=304 bytes=9613640 storedReads=0 storedBytes=0 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=1 stock=true reads=304 bytes=9613640 storedReads=304 storedBytes=9613640 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=2 stock=true reads=304 bytes=9613640 storedReads=304 storedBytes=9613640 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=2 stock=false reads=304 bytes=9613640 storedReads=0 storedBytes=0 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=3 stock=false reads=304 bytes=9613640 storedReads=0 storedBytes=0 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=dirty rep=3 stock=true reads=304 bytes=9613640 storedReads=304 storedBytes=9613640 witness=28832
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=0 stock=true reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=0 stock=false reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=1 stock=false reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=1 stock=true reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=2 stock=true reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=2 stock=false reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=3 stock=false reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=ordinary rep=3 stock=true reads=32 bytes=2097152 storedReads=32 storedBytes=2097152 witness=80
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=0 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=0 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=1 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=1 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=2 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=2 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=3 stock=false reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+    regression_test.go:167: actual right-checkpoint block=65536 arm=mixed rep=3 stock=true reads=24 bytes=6144 storedReads=24 storedBytes=6144 witness=2368
+--- PASS: TestBacklogNativeDirtyReadAttribution3800 (0.97s)
+    --- PASS: TestBacklogNativeDirtyReadAttribution3800/left-checkpoint-4096 (0.16s)
+    --- PASS: TestBacklogNativeDirtyReadAttribution3800/left-checkpoint-16384 (0.14s)
+    --- PASS: TestBacklogNativeDirtyReadAttribution3800/left-checkpoint-65536 (0.22s)
+    --- PASS: TestBacklogNativeDirtyReadAttribution3800/right-checkpoint-4096 (0.13s)
+    --- PASS: TestBacklogNativeDirtyReadAttribution3800/right-checkpoint-16384 (0.11s)
+    --- PASS: TestBacklogNativeDirtyReadAttribution3800/right-checkpoint-65536 (0.21s)
+PASS
