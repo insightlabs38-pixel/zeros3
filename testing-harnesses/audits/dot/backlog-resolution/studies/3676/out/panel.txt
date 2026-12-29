@@ -1,0 +1,32 @@
+=== RUN   TestBacklogNativeAndroidSparseImport3548
+    large_holdout_test.go:90: actual mixed-fill logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    large_holdout_test.go:90: actual mixed-hole logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    large_holdout_test.go:90: actual mixed-crc logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    large_holdout_test.go:90: actual mixed-8k-crc logical=16777216 raw=24576 fill=1048576 zero=15704064 named=12288 copied=200 allocated=1073152 exact after source retirement
+    large_holdout_test.go:90: actual sparse64-crc logical=67108864 raw=24576 fill=0 zero=67084288 named=16384 copied=8189 allocated=24576 exact after source retirement
+    large_holdout_test.go:90: actual erofs-crc logical=1232896 raw=1224704 fill=0 zero=8192 named=892928 copied=320209 allocated=1224704 exact after source retirement
+--- PASS: TestBacklogNativeAndroidSparseImport3548 (0.38s)
+=== RUN   TestBacklogSparseFillNative3676
+=== RUN   TestBacklogSparseFillNative3676/mixed128MiB-4096-fan0
+    regression_test.go:99: direct receipt differs {01a2c1a2-55c6-7e00-9a42-431e403105d8 01a2c1a2-5547-7dd4-823e-f31c3723d125 46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 1 1 134217728 12288 100663296 33542144 12288 0 false}
+=== RUN   TestBacklogSparseFillNative3676/mixed128MiB-65536-fan0
+    regression_test.go:99: direct receipt differs {01a2c1a2-56bb-7b75-9d9b-74ff9cce78d1 01a2c1a2-5649-7c75-b908-0eb5de4e8720 46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 1 1 134217728 12288 100663296 33542144 0 12288 false}
+=== RUN   TestBacklogSparseFillNative3676/mixed128MiB-262144-fan0
+    regression_test.go:99: direct receipt differs {01a2c1a2-5c4c-7dda-9972-ddbe72505243 01a2c1a2-592c-7f7f-bcce-fb59afa07fe4 46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 1 1 134217728 12288 100663296 33542144 0 12288 false}
+=== RUN   TestBacklogSparseFillNative3676/mixed128MiB-4096-fan1024
+    regression_test.go:99: direct receipt differs {01a2c1a2-5d72-77f5-9d91-3f391158c91b 01a2c1a2-5cf2-741e-a363-71d9c9f2f731 46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 1 1 134217728 12288 100663296 33542144 12288 0 false}
+=== RUN   TestBacklogSparseFillNative3676/mixed128MiB-65536-fan16
+    regression_test.go:99: direct receipt differs {01a2c1a2-5e6e-7f93-81f6-4b2b60540ead 01a2c1a2-5dec-7fd3-8724-7aff80a05f9c 46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123 1 1 134217728 12288 100663296 33542144 0 12288 false}
+=== RUN   TestBacklogSparseFillNative3676/mixed4TiB-4096-fan0
+    regression_test.go:99: direct receipt differs {01a2c1a2-5fbd-7b93-9c33-219b76ced3ee 01a2c1a2-5f0c-7d2b-8705-b7ec2d18496e  1 1 4398046511104 12288 2199023255552 2199023243264 12288 0 false}
+=== RUN   TestBacklogSparseFillNative3676/mixed4TiB-65536-fan0
+    regression_test.go:99: direct receipt differs {01a2c1a2-6064-7344-8292-2b1d35eb644d 01a2c1a2-5fdd-7ece-94a9-b4f407c43d8d  1 1 4398046511104 12288 2199023255552 2199023243264 0 12288 false}
+--- FAIL: TestBacklogSparseFillNative3676 (2.86s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed128MiB-4096-fan0 (0.26s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed128MiB-65536-fan0 (0.44s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed128MiB-262144-fan0 (1.25s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed128MiB-4096-fan1024 (0.26s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed128MiB-65536-fan16 (0.26s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed4TiB-4096-fan0 (0.23s)
+    --- FAIL: TestBacklogSparseFillNative3676/mixed4TiB-65536-fan0 (0.16s)
+FAIL

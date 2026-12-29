@@ -1,0 +1,57 @@
+[
+  {
+    "name": "mixed128MiB-crc",
+    "path": "/workspace/scratch/59970b1bf780/zs-mixed-fill3743-crc/mixed128MiB-crc-strict.simg",
+    "legacy_path": "/workspace/scratch/59970b1bf780/zs-mixed-fill3743-crc/mixed128MiB-crc.simg",
+    "legacy_sha": "00dbbf742d58970f0d526101a79342685119a11126b4adbb98ccae7e9a4c4f95",
+    "logical": 134217728,
+    "block": 4096,
+    "wire": 12436,
+    "wire_sha": "e26b2f2080f1c74b34c8a911da8f09161a11663ad9ff0b4e2adebbd3da1ecec4",
+    "actual_chunks": 9,
+    "spans": [
+      [
+        0,
+        1,
+        "raw",
+        0
+      ],
+      [
+        3,
+        16384,
+        "fill",
+        2018915346
+      ],
+      [
+        16387,
+        1,
+        "raw",
+        4096
+      ],
+      [
+        20001,
+        8192,
+        "fill",
+        2882400001
+      ],
+      [
+        32767,
+        1,
+        "raw",
+        8192
+      ]
+    ],
+    "raw_block_sha": [
+      "6b1b921d75edd102e36d0070da260a7efa6264d95a8ca25377dd9ecc6c2c3c50",
+      "e307dac80673861045bc7dfb3df183be6da2af608f3956eb7f22ba1d83638f66",
+      "7341b9a96f54c477c63e92e8cd49c3c55d42462509105c29734a660a84e5b7ba"
+    ],
+    "expected_full_sha": "46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123",
+    "external_full": true,
+    "full_crc": true,
+    "crc32": 3078892870,
+    "legacy_crc32": 2837780377,
+    "legacy_model_crc32": 2837780377,
+    "source_sha": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69"
+  }
+]
