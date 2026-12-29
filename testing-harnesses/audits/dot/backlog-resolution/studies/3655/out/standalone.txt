@@ -1,0 +1,26 @@
+=== RUN   TestActualMixedFillDAG3655
+=== RUN   TestActualMixedFillDAG3655/mixed128MiB
+=== RUN   TestActualMixedFillDAG3655/mixed128MiB/4096
+    regression_test.go:264: actual producer records=8 coalesced fills=2 output block=4096 logical=134217728 fill bytes=100663296 aligned mapped=100663296 delegated unaligned=0 physical distinct nodes=12 map bytes=13572 pattern bytes=131072 bounded calls=385
+=== RUN   TestActualMixedFillDAG3655/mixed128MiB/65536
+    regression_test.go:264: actual producer records=8 coalesced fills=2 output block=65536 logical=134217728 fill bytes=100663296 aligned mapped=100532224 delegated unaligned=131072 physical distinct nodes=6 map bytes=9912 pattern bytes=131072 bounded calls=65
+=== RUN   TestActualMixedFillDAG3655/mixed128MiB/262144
+    regression_test.go:264: actual producer records=8 coalesced fills=2 output block=262144 logical=134217728 fill bytes=100663296 aligned mapped=100139008 delegated unaligned=524288 physical distinct nodes=6 map bytes=9048 pattern bytes=524288 bounded calls=65
+=== RUN   TestActualMixedFillDAG3655/mixed4TiB
+=== RUN   TestActualMixedFillDAG3655/mixed4TiB/4096
+    regression_test.go:264: actual producer records=32774 coalesced fills=2 output block=4096 logical=4398046511104 fill bytes=2199023255552 aligned mapped=2199023255552 delegated unaligned=0 physical distinct nodes=25 map bytes=39844 pattern bytes=131072 bounded calls=1217
+=== RUN   TestActualMixedFillDAG3655/mixed4TiB/65536
+    regression_test.go:264: actual producer records=32774 coalesced fills=2 output block=65536 logical=4398046511104 fill bytes=2199023255552 aligned mapped=2199023124480 delegated unaligned=131072 physical distinct nodes=15 map bytes=39676 pattern bytes=131072 bounded calls=705
+=== RUN   TestActualMixedFillDAG3655/mixed4TiB/262144
+    regression_test.go:264: actual producer records=32774 coalesced fills=2 output block=262144 logical=4398046511104 fill bytes=2199023255552 aligned mapped=2199022731264 delegated unaligned=524288 physical distinct nodes=13 map bytes=34940 pattern bytes=524288 bounded calls=577
+--- PASS: TestActualMixedFillDAG3655 (0.03s)
+    --- PASS: TestActualMixedFillDAG3655/mixed128MiB (0.02s)
+        --- PASS: TestActualMixedFillDAG3655/mixed128MiB/4096 (0.00s)
+        --- PASS: TestActualMixedFillDAG3655/mixed128MiB/65536 (0.00s)
+        --- PASS: TestActualMixedFillDAG3655/mixed128MiB/262144 (0.01s)
+    --- PASS: TestActualMixedFillDAG3655/mixed4TiB (0.02s)
+        --- PASS: TestActualMixedFillDAG3655/mixed4TiB/4096 (0.01s)
+        --- PASS: TestActualMixedFillDAG3655/mixed4TiB/65536 (0.00s)
+        --- PASS: TestActualMixedFillDAG3655/mixed4TiB/262144 (0.01s)
+PASS
+ok  	command-line-arguments	0.039s

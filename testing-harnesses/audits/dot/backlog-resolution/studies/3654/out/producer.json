@@ -1,0 +1,100 @@
+[
+  {
+    "name": "mixed128MiB",
+    "path": "/workspace/scratch/59970b1bf780/zs-mixed-fill3654/mixed128MiB.simg",
+    "logical": 134217728,
+    "block": 4096,
+    "wire": 12420,
+    "wire_sha": "7a319221ea3d3ae0ce592c12163a657093a9b8120c283858a77b5f78da06de58",
+    "actual_chunks": 8,
+    "spans": [
+      [
+        0,
+        1,
+        "raw",
+        0
+      ],
+      [
+        3,
+        16384,
+        "fill",
+        2018915346
+      ],
+      [
+        16387,
+        1,
+        "raw",
+        4096
+      ],
+      [
+        20001,
+        8192,
+        "fill",
+        2882400001
+      ],
+      [
+        32767,
+        1,
+        "raw",
+        8192
+      ]
+    ],
+    "raw_block_sha": [
+      "6b1b921d75edd102e36d0070da260a7efa6264d95a8ca25377dd9ecc6c2c3c50",
+      "e307dac80673861045bc7dfb3df183be6da2af608f3956eb7f22ba1d83638f66",
+      "7341b9a96f54c477c63e92e8cd49c3c55d42462509105c29734a660a84e5b7ba"
+    ],
+    "expected_full_sha": "46adf19366913fa7783de5ae0dd19ad39228847ec64aae7dc3351d49f98e0123",
+    "external_full": true,
+    "source_sha": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69"
+  },
+  {
+    "name": "mixed4TiB",
+    "path": "/workspace/scratch/59970b1bf780/zs-mixed-fill3654/mixed4TiB.simg",
+    "logical": 4398046511104,
+    "block": 4096,
+    "wire": 536676,
+    "wire_sha": "5ae4035e7f80c03f7c6230bbc1e833b19e232aba8e8fc42ff5a3f1bd96b0c9dc",
+    "actual_chunks": 32774,
+    "spans": [
+      [
+        0,
+        1,
+        "raw",
+        0
+      ],
+      [
+        3,
+        268435456,
+        "fill",
+        2018915346
+      ],
+      [
+        268435459,
+        1,
+        "raw",
+        4096
+      ],
+      [
+        536870919,
+        268435456,
+        "fill",
+        2882400001
+      ],
+      [
+        1073741823,
+        1,
+        "raw",
+        8192
+      ]
+    ],
+    "raw_block_sha": [
+      "6b1b921d75edd102e36d0070da260a7efa6264d95a8ca25377dd9ecc6c2c3c50",
+      "e307dac80673861045bc7dfb3df183be6da2af608f3956eb7f22ba1d83638f66",
+      "7341b9a96f54c477c63e92e8cd49c3c55d42462509105c29734a660a84e5b7ba"
+    ],
+    "expected_full_sha": null,
+    "external_full": false,
+    "source_sha": "f590bad07f2f365197b3f6417bfb6ac20ada41cc40add27de6f8da1842484f69"
+  }
+]
