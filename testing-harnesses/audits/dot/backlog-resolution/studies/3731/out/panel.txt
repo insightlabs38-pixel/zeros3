@@ -1,0 +1,45 @@
+selected 60 declarations, 6 imports, 36488 bytes
+=== RUN   TestWideMixedChunkBudget3731
+=== RUN   TestWideMixedChunkBudget3731/cols128-rg16-mixed.parquet
+    regression_test.go:19: actual page count=24576 native global page budget=65536
+    regression_test.go:24: actual chunks=16384 values=805136 per-chunk-max=53 credit=16 covered=262144 base-charge=542992 fits-current-base=false histogram=map[45:8192 53:8192]
+    regression_test.go:24: actual chunks=16384 values=805136 per-chunk-max=53 credit=32 covered=524288 base-charge=280848 fits-current-base=false histogram=map[45:8192 53:8192]
+    regression_test.go:24: actual chunks=16384 values=805136 per-chunk-max=53 credit=48 covered=761856 base-charge=43280 fits-current-base=true histogram=map[45:8192 53:8192]
+    regression_test.go:24: actual chunks=16384 values=805136 per-chunk-max=53 credit=64 covered=802816 base-charge=2320 fits-current-base=true histogram=map[45:8192 53:8192]
+    regression_test.go:24: actual chunks=16384 values=805136 per-chunk-max=53 credit=96 covered=802816 base-charge=2320 fits-current-base=true histogram=map[45:8192 53:8192]
+=== RUN   TestWideMixedChunkBudget3731/cols128-rg16-dict.parquet
+    regression_test.go:19: actual page count=32768 native global page budget=65536
+    regression_test.go:24: actual chunks=16384 values=870672 per-chunk-max=53 credit=16 covered=262144 base-charge=608528 fits-current-base=false histogram=map[53:16384]
+    regression_test.go:24: actual chunks=16384 values=870672 per-chunk-max=53 credit=32 covered=524288 base-charge=346384 fits-current-base=false histogram=map[53:16384]
+    regression_test.go:24: actual chunks=16384 values=870672 per-chunk-max=53 credit=48 covered=786432 base-charge=84240 fits-current-base=true histogram=map[53:16384]
+    regression_test.go:24: actual chunks=16384 values=870672 per-chunk-max=53 credit=64 covered=868352 base-charge=2320 fits-current-base=true histogram=map[53:16384]
+    regression_test.go:24: actual chunks=16384 values=870672 per-chunk-max=53 credit=96 covered=868352 base-charge=2320 fits-current-base=true histogram=map[53:16384]
+=== RUN   TestWideMixedChunkBudget3731/cols256-rg16-mixed.parquet
+    regression_test.go:19: actual page count=49152 native global page budget=65536
+    regression_test.go:24: actual chunks=32768 values=1609232 per-chunk-max=53 credit=16 covered=524288 base-charge=1084944 fits-current-base=false histogram=map[45:16384 53:16384]
+    regression_test.go:24: actual chunks=32768 values=1609232 per-chunk-max=53 credit=32 covered=1048576 base-charge=560656 fits-current-base=false histogram=map[45:16384 53:16384]
+    regression_test.go:24: actual chunks=32768 values=1609232 per-chunk-max=53 credit=48 covered=1523712 base-charge=85520 fits-current-base=true histogram=map[45:16384 53:16384]
+    regression_test.go:24: actual chunks=32768 values=1609232 per-chunk-max=53 credit=64 covered=1605632 base-charge=3600 fits-current-base=true histogram=map[45:16384 53:16384]
+    regression_test.go:24: actual chunks=32768 values=1609232 per-chunk-max=53 credit=96 covered=1605632 base-charge=3600 fits-current-base=true histogram=map[45:16384 53:16384]
+=== RUN   TestWideMixedChunkBudget3731/cols256-rg16-dict.parquet
+    regression_test.go:19: actual page count=65536 native global page budget=65536
+    regression_test.go:24: actual chunks=32768 values=1740304 per-chunk-max=53 credit=16 covered=524288 base-charge=1216016 fits-current-base=false histogram=map[53:32768]
+    regression_test.go:24: actual chunks=32768 values=1740304 per-chunk-max=53 credit=32 covered=1048576 base-charge=691728 fits-current-base=false histogram=map[53:32768]
+    regression_test.go:24: actual chunks=32768 values=1740304 per-chunk-max=53 credit=48 covered=1572864 base-charge=167440 fits-current-base=true histogram=map[53:32768]
+    regression_test.go:24: actual chunks=32768 values=1740304 per-chunk-max=53 credit=64 covered=1736704 base-charge=3600 fits-current-base=true histogram=map[53:32768]
+    regression_test.go:24: actual chunks=32768 values=1740304 per-chunk-max=53 credit=96 covered=1736704 base-charge=3600 fits-current-base=true histogram=map[53:32768]
+=== RUN   TestWideMixedChunkBudget3731/cols256-rg8-mixed.parquet
+    regression_test.go:19: actual page count=98304 native global page budget=65536
+    regression_test.go:24: actual chunks=65536 values=3215032 per-chunk-max=53 credit=16 covered=1048576 base-charge=2166456 fits-current-base=false histogram=map[37:74 45:32727 53:32735]
+    regression_test.go:24: actual chunks=65536 values=3215032 per-chunk-max=53 credit=32 covered=2097152 base-charge=1117880 fits-current-base=false histogram=map[37:74 45:32727 53:32735]
+    regression_test.go:24: actual chunks=65536 values=3215032 per-chunk-max=53 credit=48 covered=3046733 base-charge=168299 fits-current-base=true histogram=map[37:74 45:32727 53:32735]
+    regression_test.go:24: actual chunks=65536 values=3215032 per-chunk-max=53 credit=64 covered=3210408 base-charge=4624 fits-current-base=true histogram=map[37:74 45:32727 53:32735]
+    regression_test.go:24: actual chunks=65536 values=3215032 per-chunk-max=53 credit=96 covered=3210408 base-charge=4624 fits-current-base=true histogram=map[37:74 45:32727 53:32735]
+--- PASS: TestWideMixedChunkBudget3731 (0.95s)
+    --- PASS: TestWideMixedChunkBudget3731/cols128-rg16-mixed.parquet (0.08s)
+    --- PASS: TestWideMixedChunkBudget3731/cols128-rg16-dict.parquet (0.10s)
+    --- PASS: TestWideMixedChunkBudget3731/cols256-rg16-mixed.parquet (0.25s)
+    --- PASS: TestWideMixedChunkBudget3731/cols256-rg16-dict.parquet (0.25s)
+    --- PASS: TestWideMixedChunkBudget3731/cols256-rg8-mixed.parquet (0.25s)
+PASS
+ok  	command-line-arguments	0.963s
