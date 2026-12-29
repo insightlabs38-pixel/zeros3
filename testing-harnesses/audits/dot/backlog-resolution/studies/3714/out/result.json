@@ -1,0 +1,1035 @@
+{
+  "corpus": {
+    "files": 8078,
+    "unique": 8004,
+    "bytes": 90919198,
+    "manifest_sha": "fb5757faf011d9b47653adede4e8f1ff556ab711f63b6753a100644da6abe88f",
+    "identity": "actual source SHA as source-independent full-column placement proxy, not physical pack IDs"
+  },
+  "rows": [
+    {
+      "n": 7,
+      "k": 2,
+      "m": 1,
+      "groupstyle": "independent",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 3396,
+            "max": 3470,
+            "mean": 3430.285714285714,
+            "max_over_mean": 1.0115775445610529,
+            "cv": 0.008337285733386353
+          },
+          "weighted": {
+            "min": 33430438,
+            "max": 43307394,
+            "mean": 38965370.571428575,
+            "max_over_mean": 1.1114328791153656,
+            "cv": 0.07756371042120382
+          },
+          "pairs": {
+            "min": 0,
+            "max": 2333,
+            "mean": 1143.4285714285713,
+            "max_over_mean": 2.040354822588706,
+            "cv": 0.816783013041194
+          },
+          "worst_pair_ratio": 2.0375545851528383,
+          "worst_weighted_ratio": 2.2481975083712538,
+          "role_ratio": 1.0451024487756122,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 126932206
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 3337,
+            "max": 3472,
+            "mean": 3430.285714285714,
+            "max_over_mean": 1.01216058637348,
+            "cv": 0.012821915987567833
+          },
+          "weighted": {
+            "min": 35122181,
+            "max": 42184871,
+            "mean": 38965370.571428575,
+            "max_over_mean": 1.082624658289074,
+            "cv": 0.0622574487026648
+          },
+          "pairs": {
+            "min": 1087,
+            "max": 1222,
+            "mean": 1143.4285714285713,
+            "max_over_mean": 1.0687156421789106,
+            "cv": 0.025758551935097677
+          },
+          "worst_pair_ratio": 1.0564841498559077,
+          "worst_weighted_ratio": 1.291170887101077,
+          "role_ratio": 1.0372313843078462,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 156924119
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 3373,
+            "max": 3491,
+            "mean": 3430.285714285714,
+            "max_over_mean": 1.0176994835915376,
+            "cv": 0.01335436174247268
+          },
+          "weighted": {
+            "min": 33555438,
+            "max": 42468386,
+            "mean": 38965370.571428575,
+            "max_over_mean": 1.0899007343494898,
+            "cv": 0.08137855717269919
+          },
+          "pairs": {
+            "min": 1086,
+            "max": 1205,
+            "mean": 1143.4285714285713,
+            "max_over_mean": 1.053848075962019,
+            "cv": 0.02582351278984083
+          },
+          "worst_pair_ratio": 1.0361134995700774,
+          "worst_weighted_ratio": 1.3030521775365544,
+          "role_ratio": 1.0555972013993005,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 114499691
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 3354,
+            "max": 3464,
+            "mean": 3430.285714285714,
+            "max_over_mean": 1.0098284191237714,
+            "cv": 0.010125850985239554
+          },
+          "weighted": {
+            "min": 35015370,
+            "max": 42755583,
+            "mean": 38965370.571428575,
+            "max_over_mean": 1.0972713045709004,
+            "cv": 0.0611982279836071
+          },
+          "pairs": {
+            "min": 1066,
+            "max": 1177,
+            "mean": 1143.4285714285713,
+            "max_over_mean": 1.02936031984008,
+            "cv": 0.021273160073755886
+          },
+          "worst_pair_ratio": 1.0348837209302326,
+          "worst_weighted_ratio": 1.3689407782259413,
+          "role_ratio": 1.0503498250874563,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 159603125
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "k": 3,
+      "m": 1,
+      "groupstyle": "independent",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 2407,
+            "max": 2498,
+            "mean": 2462.769230769231,
+            "max_over_mean": 1.0143053473263368,
+            "cv": 0.010081789163716931
+          },
+          "weighted": {
+            "min": 23665221,
+            "max": 31490822,
+            "mean": 27975137.846153848,
+            "max_over_mean": 1.1256717365676718,
+            "cv": 0.09141882401577422
+          },
+          "pairs": {
+            "min": 0,
+            "max": 1872,
+            "mean": 615.6923076923077,
+            "max_over_mean": 3.04047976011994,
+            "cv": 1.1549165671048671
+          },
+          "worst_pair_ratio": 3.0352655046615324,
+          "worst_weighted_ratio": 3.2105434874458467,
+          "role_ratio": 1.0427286356821588,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 204939299
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 2392,
+            "max": 2571,
+            "mean": 2462.769230769231,
+            "max_over_mean": 1.043946776611694,
+            "cv": 0.022038552006676964
+          },
+          "weighted": {
+            "min": 22679338,
+            "max": 32326722,
+            "mean": 27975137.846153848,
+            "max_over_mean": 1.1555518395575817,
+            "cv": 0.09419540688679592
+          },
+          "pairs": {
+            "min": 543,
+            "max": 681,
+            "mean": 615.6923076923077,
+            "max_over_mean": 1.106071964017991,
+            "cv": 0.04344186535898922
+          },
+          "worst_pair_ratio": 1.0913461538461537,
+          "worst_weighted_ratio": 1.7987352511465273,
+          "role_ratio": 1.1190654672663667,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 271597287
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 2362,
+            "max": 2552,
+            "mean": 2462.769230769231,
+            "max_over_mean": 1.036231884057971,
+            "cv": 0.023312109654744485
+          },
+          "weighted": {
+            "min": 21433271,
+            "max": 33880942,
+            "mean": 27975137.846153848,
+            "max_over_mean": 1.211109027820505,
+            "cv": 0.1148193187350887
+          },
+          "pairs": {
+            "min": 545,
+            "max": 676,
+            "mean": 615.6923076923077,
+            "max_over_mean": 1.097951024487756,
+            "cv": 0.04711602858762708
+          },
+          "worst_pair_ratio": 1.10698058653449,
+          "worst_weighted_ratio": 1.5561539131506268,
+          "role_ratio": 1.0800849575212392,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 268756412
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 2346,
+            "max": 2549,
+            "mean": 2462.769230769231,
+            "max_over_mean": 1.0350137431284356,
+            "cv": 0.019946375660969486
+          },
+          "weighted": {
+            "min": 24548648,
+            "max": 31923015,
+            "mean": 27975137.846153848,
+            "max_over_mean": 1.1411209187084999,
+            "cv": 0.0872728323662631
+          },
+          "pairs": {
+            "min": 560,
+            "max": 665,
+            "mean": 615.6923076923077,
+            "max_over_mean": 1.0800849575212392,
+            "cv": 0.04016192682614368
+          },
+          "worst_pair_ratio": 1.0826210826210827,
+          "worst_weighted_ratio": 1.574322842473833,
+          "role_ratio": 1.0800849575212392,
+          "tolerance_min": 1,
+          "tolerance_max": 1,
+          "reference_wall_ns": 253446862
+        }
+      ]
+    },
+    {
+      "n": 31,
+      "k": 4,
+      "m": 2,
+      "groupstyle": "independent",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 1497,
+            "max": 1594,
+            "mean": 1549.1612903225807,
+            "max_over_mean": 1.028943861402632,
+            "cv": 0.016513692989674283
+          },
+          "weighted": {
+            "min": 14207562,
+            "max": 25091802,
+            "mean": 17597264.129032258,
+            "max_over_mean": 1.4258922191548589,
+            "cv": 0.17275077800490302
+          },
+          "pairs": {
+            "min": 0,
+            "max": 1333,
+            "mean": 258.19354838709677,
+            "max_over_mean": 5.162793603198401,
+            "cv": 1.6336366071570554
+          },
+          "worst_pair_ratio": 5.16396629941672,
+          "worst_weighted_ratio": 5.575555841751742,
+          "role_ratio": 1.1115692153923038,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 492504164
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 1478,
+            "max": 1631,
+            "mean": 1549.1612903225807,
+            "max_over_mean": 1.0528277527902714,
+            "cv": 0.024434472212569582
+          },
+          "weighted": {
+            "min": 13146492,
+            "max": 22656508,
+            "mean": 17597264.129032258,
+            "max_over_mean": 1.2875017294660547,
+            "cv": 0.13571175184595788
+          },
+          "pairs": {
+            "min": 208,
+            "max": 303,
+            "mean": 258.19354838709677,
+            "max_over_mean": 1.1735382308845577,
+            "cv": 0.06191187724918926
+          },
+          "worst_pair_ratio": 1.1710261569416498,
+          "worst_weighted_ratio": 2.6358850110172307,
+          "role_ratio": 1.2122688655672165,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 609215621
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 1454,
+            "max": 1640,
+            "mean": 1549.1612903225807,
+            "max_over_mean": 1.0586373479926703,
+            "cv": 0.024125563447878674
+          },
+          "weighted": {
+            "min": 14102807,
+            "max": 22779037,
+            "mean": 17597264.129032258,
+            "max_over_mean": 1.29446468683838,
+            "cv": 0.12575065446757183
+          },
+          "pairs": {
+            "min": 210,
+            "max": 296,
+            "mean": 258.19354838709677,
+            "max_over_mean": 1.1464267866066966,
+            "cv": 0.05780023037571035
+          },
+          "worst_pair_ratio": 1.139882888744307,
+          "worst_weighted_ratio": 2.4265527376341156,
+          "role_ratio": 1.1386806596701649,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 467128510
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 1474,
+            "max": 1624,
+            "mean": 1549.1612903225807,
+            "max_over_mean": 1.0483091787439613,
+            "cv": 0.024532194694358057
+          },
+          "weighted": {
+            "min": 13950849,
+            "max": 22576102,
+            "mean": 17597264.129032258,
+            "max_over_mean": 1.2829324964642415,
+            "cv": 0.11228132012426606
+          },
+          "pairs": {
+            "min": 213,
+            "max": 309,
+            "mean": 258.19354838709677,
+            "max_over_mean": 1.196776611694153,
+            "cv": 0.0654296153270534
+          },
+          "worst_pair_ratio": 1.183152520740268,
+          "worst_weighted_ratio": 2.298695590874262,
+          "role_ratio": 1.165792103948026,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 620449209
+        }
+      ]
+    },
+    {
+      "n": 19,
+      "k": 4,
+      "m": 2,
+      "groupstyle": "independent",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 2435,
+            "max": 2580,
+            "mean": 2527.5789473684213,
+            "max_over_mean": 1.0207396301849074,
+            "cv": 0.01568912856042691
+          },
+          "weighted": {
+            "min": 23774007,
+            "max": 31797897,
+            "mean": 28711325.684210528,
+            "max_over_mean": 1.10750361546304,
+            "cv": 0.06758672415096377
+          },
+          "pairs": {
+            "min": 0,
+            "max": 2187,
+            "mean": 702.1052631578947,
+            "max_over_mean": 3.1149175412293855,
+            "cv": 1.0960265304845205
+          },
+          "worst_pair_ratio": 3.0670821971172577,
+          "worst_weighted_ratio": 3.1694813903100396,
+          "role_ratio": 1.0872063968015993,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 353813997
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 2468,
+            "max": 2628,
+            "mean": 2527.5789473684213,
+            "max_over_mean": 1.0397301349325336,
+            "cv": 0.018741740208087207
+          },
+          "weighted": {
+            "min": 22978274,
+            "max": 35366975,
+            "mean": 28711325.684210528,
+            "max_over_mean": 1.2318126786966745,
+            "cv": 0.11452341534674297
+          },
+          "pairs": {
+            "min": 609,
+            "max": 767,
+            "mean": 702.1052631578947,
+            "max_over_mean": 1.0924287856071966,
+            "cv": 0.03745768040614816
+          },
+          "worst_pair_ratio": 1.0781725888324873,
+          "worst_weighted_ratio": 1.7276568477569143,
+          "role_ratio": 1.172663668165917,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 419638362
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 2479,
+            "max": 2647,
+            "mean": 2527.5789473684213,
+            "max_over_mean": 1.047247209728469,
+            "cv": 0.01475779691040893
+          },
+          "weighted": {
+            "min": 24255070,
+            "max": 34927242,
+            "mean": 28711325.684210528,
+            "max_over_mean": 1.2164970152948336,
+            "cv": 0.10235612877800795
+          },
+          "pairs": {
+            "min": 641,
+            "max": 778,
+            "mean": 702.1052631578947,
+            "max_over_mean": 1.1080959520239881,
+            "cv": 0.03500051296528652
+          },
+          "worst_pair_ratio": 1.121665999199039,
+          "worst_weighted_ratio": 1.585553740400186,
+          "role_ratio": 1.0967016491754122,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 322084069
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 2475,
+            "max": 2638,
+            "mean": 2527.5789473684213,
+            "max_over_mean": 1.0436864900882892,
+            "cv": 0.017122292476198037
+          },
+          "weighted": {
+            "min": 24795274,
+            "max": 33971548,
+            "mean": 28711325.684210528,
+            "max_over_mean": 1.1832107083332022,
+            "cv": 0.09167343933853643
+          },
+          "pairs": {
+            "min": 641,
+            "max": 770,
+            "mean": 702.1052631578947,
+            "max_over_mean": 1.0967016491754125,
+            "cv": 0.03711406003369145
+          },
+          "worst_pair_ratio": 1.1030640668523677,
+          "worst_weighted_ratio": 1.5111054630429277,
+          "role_ratio": 1.1394302848575713,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 420636850
+        }
+      ]
+    },
+    {
+      "n": 32,
+      "k": 8,
+      "m": 2,
+      "groupstyle": "independent",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 2419,
+            "max": 2582,
+            "mean": 2501.25,
+            "max_over_mean": 1.0322838580709646,
+            "cv": 0.016076115634559577
+          },
+          "weighted": {
+            "min": 22268584,
+            "max": 38801384,
+            "mean": 28412249.375,
+            "max_over_mean": 1.3656568857987508,
+            "cv": 0.19037936248841353
+          },
+          "pairs": {
+            "min": 0,
+            "max": 2319,
+            "mean": 726.1693548387096,
+            "max_over_mean": 3.1934699317008164,
+            "cv": 1.0874220869733082
+          },
+          "worst_pair_ratio": 3.1289228159457165,
+          "worst_weighted_ratio": 3.2452423889600794,
+          "role_ratio": 1.183408295852074,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 897322603
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 2409,
+            "max": 2602,
+            "mean": 2501.25,
+            "max_over_mean": 1.040279860069965,
+            "cv": 0.019132795003328696
+          },
+          "weighted": {
+            "min": 23223160,
+            "max": 34530179,
+            "mean": 28412249.375,
+            "max_over_mean": 1.2153271831544312,
+            "cv": 0.10897372887714821
+          },
+          "pairs": {
+            "min": 621,
+            "max": 806,
+            "mean": 726.1693548387096,
+            "max_over_mean": 1.109933921927925,
+            "cv": 0.03717039332462529
+          },
+          "worst_pair_ratio": 1.0953813887749053,
+          "worst_weighted_ratio": 1.6308342750033236,
+          "role_ratio": 1.2553723138430786,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 984061452
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 2429,
+            "max": 2571,
+            "mean": 2501.25,
+            "max_over_mean": 1.0278860569715143,
+            "cv": 0.016370459402868135
+          },
+          "weighted": {
+            "min": 23758168,
+            "max": 33585929,
+            "mean": 28412249.375,
+            "max_over_mean": 1.1820932780335347,
+            "cv": 0.0873463404720401
+          },
+          "pairs": {
+            "min": 0,
+            "max": 856,
+            "mean": 726.1693548387096,
+            "max_over_mean": 1.178788383585985,
+            "cv": 0.2078115782867631
+          },
+          "worst_pair_ratio": 1.1716361367384232,
+          "worst_weighted_ratio": 1.607786084158821,
+          "role_ratio": 1.183408295852074,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 779252778
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 2417,
+            "max": 2581,
+            "mean": 2501.25,
+            "max_over_mean": 1.0318840579710145,
+            "cv": 0.01449309827434892
+          },
+          "weighted": {
+            "min": 24083488,
+            "max": 34985419,
+            "mean": 28412249.375,
+            "max_over_mean": 1.2313498497864004,
+            "cv": 0.09985058455126664
+          },
+          "pairs": {
+            "min": 647,
+            "max": 811,
+            "mean": 726.1693548387096,
+            "max_over_mean": 1.116819368093731,
+            "cv": 0.03568075903278549
+          },
+          "worst_pair_ratio": 1.110261569416499,
+          "worst_weighted_ratio": 1.6304605357803144,
+          "role_ratio": 1.1954022988505748,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 963014564
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "k": 6,
+      "m": 3,
+      "groupstyle": "independent",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 2920,
+            "max": 3083,
+            "mean": 3001.5,
+            "max_over_mean": 1.027153090121606,
+            "cv": 0.018067449872800723
+          },
+          "weighted": {
+            "min": 30211853,
+            "max": 37990795,
+            "mean": 34094699.25,
+            "max_over_mean": 1.1142727707152307,
+            "cv": 0.07755386723719158
+          },
+          "pairs": {
+            "min": 0,
+            "max": 2749,
+            "mean": 1044.0,
+            "max_over_mean": 2.6331417624521074,
+            "cv": 0.9005674352961635
+          },
+          "worst_pair_ratio": 2.587015177065767,
+          "worst_weighted_ratio": 2.6923007614324126,
+          "role_ratio": 1.055472263868066,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 644223717
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 2908,
+            "max": 3096,
+            "mean": 3001.5,
+            "max_over_mean": 1.0314842578710646,
+            "cv": 0.01685211301487986
+          },
+          "weighted": {
+            "min": 28269443,
+            "max": 39933754,
+            "mean": 34094699.25,
+            "max_over_mean": 1.1712598990002823,
+            "cv": 0.09274639730638909
+          },
+          "pairs": {
+            "min": 926,
+            "max": 1122,
+            "mean": 1044.0,
+            "max_over_mean": 1.0747126436781609,
+            "cv": 0.03130442661741844
+          },
+          "worst_pair_ratio": 1.0695457559681698,
+          "worst_weighted_ratio": 1.4524097319513833,
+          "role_ratio": 1.2083958020989505,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 712188160
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 2901,
+            "max": 3116,
+            "mean": 3001.5,
+            "max_over_mean": 1.0381475928702315,
+            "cv": 0.017893567006464925
+          },
+          "weighted": {
+            "min": 29449865,
+            "max": 40854978,
+            "mean": 34094699.25,
+            "max_over_mean": 1.198279465685564,
+            "cv": 0.08072038186503394
+          },
+          "pairs": {
+            "min": 0,
+            "max": 1779,
+            "mean": 1044.0,
+            "max_over_mean": 1.7040229885057472,
+            "cv": 0.35164129846370434
+          },
+          "worst_pair_ratio": 1.6992109634551493,
+          "worst_weighted_ratio": 1.9149018403753848,
+          "role_ratio": 1.1784107946026987,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 529713093
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 2932,
+            "max": 3078,
+            "mean": 3001.5,
+            "max_over_mean": 1.025487256371814,
+            "cv": 0.013438299203621756
+          },
+          "weighted": {
+            "min": 28612002,
+            "max": 39267707,
+            "mean": 34094699.25,
+            "max_over_mean": 1.1517246922188351,
+            "cv": 0.07489075034278032
+          },
+          "pairs": {
+            "min": 970,
+            "max": 1121,
+            "mean": 1044.0,
+            "max_over_mean": 1.0737547892720307,
+            "cv": 0.028303664588677318
+          },
+          "worst_pair_ratio": 1.067256563642406,
+          "worst_weighted_ratio": 1.416640755223949,
+          "role_ratio": 1.1574212893553224,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 643340939
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "k": 6,
+      "m": 3,
+      "groupstyle": "paired",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 323,
+            "max": 5735,
+            "mean": 3001.5,
+            "max_over_mean": 1.910711311011161,
+            "cv": 0.888623083728783
+          },
+          "weighted": {
+            "min": 2311851,
+            "max": 68065083,
+            "mean": 34094699.25,
+            "max_over_mean": 1.996353817375292,
+            "cv": 0.9006392554091809
+          },
+          "pairs": {
+            "min": 0,
+            "max": 5084,
+            "mean": 1044.0,
+            "max_over_mean": 4.869731800766283,
+            "cv": 1.5581961969226341
+          },
+          "worst_pair_ratio": 2.875,
+          "worst_weighted_ratio": 2.875,
+          "role_ratio": 2.0869565217391304,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 592815357
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 2913,
+            "max": 3082,
+            "mean": 3001.5,
+            "max_over_mean": 1.0268199233716475,
+            "cv": 0.016815021918790585
+          },
+          "weighted": {
+            "min": 28953294,
+            "max": 40223330,
+            "mean": 34094699.25,
+            "max_over_mean": 1.1797531840671684,
+            "cv": 0.08405038061710637
+          },
+          "pairs": {
+            "min": 0,
+            "max": 1175,
+            "mean": 1044.0,
+            "max_over_mean": 1.1254789272030652,
+            "cv": 0.21540117246410415
+          },
+          "worst_pair_ratio": 1.1134228740936059,
+          "worst_weighted_ratio": 1.4419024541080756,
+          "role_ratio": 1.2083958020989505,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 659863160
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 2881,
+            "max": 3090,
+            "mean": 3001.5,
+            "max_over_mean": 1.0294852573713142,
+            "cv": 0.01596479537043106
+          },
+          "weighted": {
+            "min": 30070182,
+            "max": 40431243,
+            "mean": 34094699.25,
+            "max_over_mean": 1.1858512874255667,
+            "cv": 0.07873383733504843
+          },
+          "pairs": {
+            "min": 0,
+            "max": 1902,
+            "mean": 1044.0,
+            "max_over_mean": 1.8218390804597702,
+            "cv": 0.4454895226794636
+          },
+          "worst_pair_ratio": 1.785809906291834,
+          "worst_weighted_ratio": 2.019674948163771,
+          "role_ratio": 1.1514242878560719,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 536925360
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 2923,
+            "max": 3105,
+            "mean": 3001.5,
+            "max_over_mean": 1.0344827586206897,
+            "cv": 0.01390979493594952
+          },
+          "weighted": {
+            "min": 27039284,
+            "max": 39363567,
+            "mean": 34094699.25,
+            "max_over_mean": 1.154536272966244,
+            "cv": 0.08571086951797509
+          },
+          "pairs": {
+            "min": 0,
+            "max": 1192,
+            "mean": 1044.0,
+            "max_over_mean": 1.1417624521072798,
+            "cv": 0.2150494364515556
+          },
+          "worst_pair_ratio": 1.119023569023569,
+          "worst_weighted_ratio": 1.455660465702839,
+          "role_ratio": 1.184407796101949,
+          "tolerance_min": 3,
+          "tolerance_max": 3,
+          "reference_wall_ns": 659034674
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "k": 4,
+      "m": 2,
+      "groupstyle": "unequal",
+      "metrics": [
+        {
+          "mode": "stock",
+          "per_domain": {
+            "min": 657,
+            "max": 8004,
+            "mean": 4002.0,
+            "max_over_mean": 2.0,
+            "cv": 0.8413076710512317
+          },
+          "weighted": {
+            "min": 5674693,
+            "max": 90919198,
+            "mean": 45459599.0,
+            "max_over_mean": 2.0,
+            "cv": 0.8542236091278338
+          },
+          "pairs": {
+            "min": 0,
+            "max": 8004,
+            "mean": 1819.090909090909,
+            "max_over_mean": 4.4,
+            "cv": 1.4709125700220043
+          },
+          "worst_pair_ratio": 2.2,
+          "worst_weighted_ratio": 2.2,
+          "role_ratio": 3.9685157421289357,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 275364935
+        },
+        {
+          "mode": "hash",
+          "per_domain": {
+            "min": 1969,
+            "max": 8004,
+            "mean": 4002.0,
+            "max_over_mean": 2.0,
+            "cv": 0.5001812961739894
+          },
+          "weighted": {
+            "min": 18940472,
+            "max": 90919198,
+            "mean": 45459599.0,
+            "max_over_mean": 2.0,
+            "cv": 0.50256010574552
+          },
+          "pairs": {
+            "min": 0,
+            "max": 8004,
+            "mean": 1819.090909090909,
+            "max_over_mean": 4.4,
+            "cv": 0.8065985708074316
+          },
+          "worst_pair_ratio": 2.2,
+          "worst_weighted_ratio": 2.2,
+          "role_ratio": 3.977511244377811,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 308529539
+        },
+        {
+          "mode": "affine",
+          "per_domain": {
+            "min": 1441,
+            "max": 8004,
+            "mean": 4002.0,
+            "max_over_mean": 2.0,
+            "cv": 0.5054850024483363
+          },
+          "weighted": {
+            "min": 15729000,
+            "max": 90919198,
+            "mean": 45459599.0,
+            "max_over_mean": 2.0,
+            "cv": 0.5066589665795941
+          },
+          "pairs": {
+            "min": 0,
+            "max": 8004,
+            "mean": 1819.090909090909,
+            "max_over_mean": 4.4,
+            "cv": 0.8487422664199462
+          },
+          "worst_pair_ratio": 2.2,
+          "worst_weighted_ratio": 2.2,
+          "role_ratio": 4.011994002998501,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 239077261
+        },
+        {
+          "mode": "shuffle",
+          "per_domain": {
+            "min": 1963,
+            "max": 8004,
+            "mean": 4002.0,
+            "max_over_mean": 2.0,
+            "cv": 0.5000346516377623
+          },
+          "weighted": {
+            "min": 19818365,
+            "max": 90919198,
+            "mean": 45459599.0,
+            "max_over_mean": 2.0,
+            "cv": 0.5025851858738006
+          },
+          "pairs": {
+            "min": 0,
+            "max": 8004,
+            "mean": 1819.090909090909,
+            "max_over_mean": 4.4,
+            "cv": 0.8063210158167303
+          },
+          "worst_pair_ratio": 2.2,
+          "worst_weighted_ratio": 2.2,
+          "role_ratio": 4.014992503748126,
+          "tolerance_min": 2,
+          "tolerance_max": 2,
+          "reference_wall_ns": 307765496
+        }
+      ]
+    }
+  ]
+}

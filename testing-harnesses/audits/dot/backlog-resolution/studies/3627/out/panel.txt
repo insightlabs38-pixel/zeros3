@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeXZArch3627
+    regression_test.go:34: actual official arm64-whole filter=10 properties=0 output=4190170 SHA=b9909f5ca6b60b578216072cdad8df72ea1b01c6464cd245e9ad08a01402550b
+    regression_test.go:34: actual official arm64-text filter=10 properties=0 output=1216548 SHA=ed1b609de688c897e57a2825e283a87bd1302e10991f401e92f30bb31fc79b03
+    regression_test.go:34: actual official riscv64-whole filter=11 properties=0 output=4043659 SHA=b0371667172ea9b83215df35b4f2a858035a504ba9392d84e782c3c205fd48f8
+    regression_test.go:34: actual official riscv64-text filter=11 properties=0 output=988698 SHA=d434cf358f1d86fb739e70ce14a5e9291e0c67e29237546e13c313a9a3b05450
+    regression_test.go:34: actual official arm64-4096 filter=10 properties=4 output=65536 SHA=fcd8aa5f2c9ad9a662b043afbc49ed10cdac45c326d1f6653fc65e73e7b8557e
+    regression_test.go:34: actual official arm64-random-4096 filter=10 properties=4 output=131072 SHA=3cc2794ce5936f9934e231d9888448c2e3a0e7cf8ca7186f2c54deb98251912d
+    regression_test.go:34: actual official arm64-4294963200 filter=10 properties=4 output=65536 SHA=fcd8aa5f2c9ad9a662b043afbc49ed10cdac45c326d1f6653fc65e73e7b8557e
+    regression_test.go:34: actual official arm64-random-4294963200 filter=10 properties=4 output=131072 SHA=ebe1020f1badc10e3b630d0b1bf0265e503acfd9f09485a79308a13bd7dc7c05
+    regression_test.go:34: actual official riscv64-4096 filter=11 properties=4 output=65536 SHA=801c0d3730ad9d8d643dec447a4b7f39fa2832859c09ffe9c69ce021b12dbd6d
+    regression_test.go:34: actual official riscv64-random-4096 filter=11 properties=4 output=131072 SHA=3cc2794ce5936f9934e231d9888448c2e3a0e7cf8ca7186f2c54deb98251912d
+    regression_test.go:34: actual official riscv64-4294963200 filter=11 properties=4 output=65536 SHA=801c0d3730ad9d8d643dec447a4b7f39fa2832859c09ffe9c69ce021b12dbd6d
+    regression_test.go:34: actual official riscv64-random-4294963200 filter=11 properties=4 output=131072 SHA=ebe1020f1badc10e3b630d0b1bf0265e503acfd9f09485a79308a13bd7dc7c05
+    regression_test.go:34: actual official arm64-whole-none filter=33 properties=1 output=4190170 SHA=b9909f5ca6b60b578216072cdad8df72ea1b01c6464cd245e9ad08a01402550b
+    regression_test.go:34: actual official arm64-text-none filter=33 properties=1 output=1216548 SHA=ed1b609de688c897e57a2825e283a87bd1302e10991f401e92f30bb31fc79b03
+    regression_test.go:34: actual official riscv64-whole-none filter=33 properties=1 output=4043659 SHA=b0371667172ea9b83215df35b4f2a858035a504ba9392d84e782c3c205fd48f8
+    regression_test.go:34: actual official riscv64-text-none filter=33 properties=1 output=988698 SHA=d434cf358f1d86fb739e70ce14a5e9291e0c67e29237546e13c313a9a3b05450
+--- PASS: TestBacklogNativeXZArch3627 (2.29s)
+PASS

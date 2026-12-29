@@ -1,0 +1,148 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159264,7 +159264,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e8b810cab1305e70a4b3ee413077480109757015cb9441cbda2c019bf1e46d0d"
++const rgProducerSource = "3a77d769b48e7ec35d71048f56e6d4c29c049ee7cb692f19e28ea8e6f0f71218"
+ 
+ // END rgProducerSource
+ 
+@@ -343052,7 +343052,7 @@
+ 			}
+ 		}
+ 		distance := 0
+-		bcj := false
++		bcj := uint64(0)
+ 		var bcjStart uint32
+ 		if flags&3 == 1 {
+ 			filter, e := n5XZVLI(limit, &bo)
+@@ -343069,16 +343069,19 @@
+ 					return bad()
+ 				}
+ 				distance = int(limit[bo]) + 1
+-			case 4:
++			case 4, 10, 11:
+ 				if plen != 0 && plen != 4 {
+ 					return bad()
+ 				}
+-				bcj = true
++				bcj = filter
+ 				if plen == 4 {
+ 					bcjStart = binary.LittleEndian.Uint32(limit[bo:])
+ 				}
++				if filter == 10 && bcjStart&3 != 0 || filter == 11 && bcjStart&1 != 0 {
++					return bad()
++				}
+ 			default:
+-				return nil, 0, fmt.Errorf("XZ filter outside delta/x86/LZMA2")
++				return nil, 0, fmt.Errorf("XZ filter outside delta/x86/ARM64/RISC-V/LZMA2")
+ 			}
+ 			bo += int(plen)
+ 		}
+@@ -343115,7 +343118,7 @@
+ 		// Existing native LZMA2 section decoder consumes the stream and block
+ 		// headers but not the terminating LZMA2 zero/control or XZ checks.
+ 		input := append([]byte(nil), b[:12]...)
+-		if distance == 0 && !bcj {
++		if distance == 0 && bcj == 0 {
+ 			input = append(input, b[pos:pos+hs]...)
+ 		} else {
+ 			synthetic := []byte{2, 0, 0x21, 1, dict, 0, 0, 0}
+@@ -343133,8 +343136,13 @@
+ 				raw[i] += raw[i-distance]
+ 			}
+ 		}
+-		if bcj {
++		switch bcj {
++		case 4:
+ 			bcjInverse(raw, bcjStart)
++		case 10:
++			n5ARM64BCJInverse(raw, bcjStart)
++		case 11:
++			n5RISCVBCJInverse(raw, bcjStart)
+ 		}
+ 
+ 		ck := b[checkAt : pos+padded]
+@@ -343266,3 +343274,80 @@
+ 		mask = 0
+ 	}
+ }
++
++// SPDX-License-Identifier: 0BSD
++// A bounded Go inverse adaptation of XZ Utils v5.8.1 arm64.c/riscv.c,
++// Lasse Collin and Jia Tan. Original source blob identities in EXPERIMENT.md.
++//
++// These functions modify only the supplied private filtered copy and return
++// the processed prefix; leave the short suffix for the next source fragment.
++func n5ARM64BCJInverse(p []byte, start uint32) int {
++	n := len(p) &^ 3
++	for i := 0; i < n; i += 4 {
++		v := binary.LittleEndian.Uint32(p[i:])
++		pc := start + uint32(i)
++		if v>>26 == 0x25 {
++			v = 0x94000000 | ((v - (pc >> 2)) & 0x03ffffff)
++		} else if v&0x9f000000 == 0x90000000 {
++			imm := ((v >> 29) & 3) | ((v >> 3) & 0x001ffffc)
++			if (imm+0x00020000)&0x001c0000 != 0 {
++				continue
++			}
++			dst := imm - (pc >> 12)
++			v = (v & 0x9000001f) | ((dst & 3) << 29) | ((dst & 0x0003fffc) << 3) | ((uint32(0) - (dst & 0x00020000)) & 0x00e00000)
++		} else {
++			continue
++		}
++		binary.LittleEndian.PutUint32(p[i:], v)
++	}
++	return n
++}
++func n5RISCVBCJInverse(p []byte, start uint32) int {
++	i := 0
++	for i <= len(p)-8 {
++		op := uint32(p[i])
++		if op == 0xef {
++			b1, b2, b3 := uint32(p[i+1]), uint32(p[i+2]), uint32(p[i+3])
++			if b1&0x0d != 0 {
++				i += 2
++				continue
++			}
++			addr := ((b1 & 0xf0) << 13) | (b2 << 9) | (b3 << 1)
++			addr -= start + uint32(i)
++			p[i+1] = byte((b1 & 0x0f) | ((addr >> 8) & 0xf0))
++			p[i+2] = byte(((addr >> 16) & 0x0f) | ((addr >> 7) & 0x10) | ((addr << 4) & 0xe0))
++			p[i+3] = byte(((addr >> 4) & 0x7f) | ((addr >> 13) & 0x80))
++			i += 4
++			continue
++		}
++		if op&0x7f != 0x17 {
++			i += 2
++			continue
++		}
++		v := binary.LittleEndian.Uint32(p[i:])
++		var second uint32
++		if v&0xe80 != 0 {
++			q := binary.LittleEndian.Uint32(p[i+4:])
++			if ((v<<8)^(q-3))&0xf8003 != 0 {
++				i += 6
++				continue
++			}
++			addr := (v & 0xfffff000) + (q >> 20)
++			v = 0x17 | (2 << 7) | (q << 12)
++			second = addr
++		} else {
++			rs := v >> 27
++			if (v-0x3117)<<18 >= rs&0x1d {
++				i += 4
++				continue
++			}
++			addr := binary.BigEndian.Uint32(p[i+4:]) - (start + uint32(i))
++			second = (v >> 12) | (addr << 20)
++			v = 0x17 | (rs << 7) | ((addr + 0x800) & 0xfffff000)
++		}
++		binary.LittleEndian.PutUint32(p[i:], v)
++		binary.LittleEndian.PutUint32(p[i+4:], second)
++		i += 8
++	}
++	return i
++}
