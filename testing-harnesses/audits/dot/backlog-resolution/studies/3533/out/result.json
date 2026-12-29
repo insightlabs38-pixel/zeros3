@@ -1,0 +1,212 @@
+[
+  {
+    "profile": "system",
+    "id": 2,
+    "offset": 16384,
+    "partition_bytes": 512000,
+    "partition_sha256": "d8a855c9b8322c1757847f917da0fe9ae27d19bacbc9119238b541de2d7fcb4e",
+    "filesystem": "SquashFS",
+    "files": [
+      {
+        "path": "large.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "nested/hard.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "repeat.bin",
+        "bytes": 1048576,
+        "sha256": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0"
+      },
+      {
+        "path": "tail.bin",
+        "bytes": 4103,
+        "sha256": "fabcd332d0326c2b4f03b008f7975b45739b996823a347d3f1944036c9f334ff"
+      },
+      {
+        "path": "tiny.txt",
+        "bytes": 37,
+        "sha256": "223ff6ec72dbabf48525f75561965a7856f789e3abe0e679de673ac1074f888e"
+      },
+      {
+        "path": "empty",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  {
+    "profile": "data",
+    "id": 1,
+    "offset": 65536,
+    "partition_bytes": 491520,
+    "partition_sha256": "2be3c06f05e1c149c6e5fe200a46ce23a472f5f6c519456c4cdc09cc9626dd27",
+    "filesystem": "SquashFS",
+    "files": [
+      {
+        "path": "large.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "nested/hard.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "repeat.bin",
+        "bytes": 1048576,
+        "sha256": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0"
+      },
+      {
+        "path": "tail.bin",
+        "bytes": 4103,
+        "sha256": "fabcd332d0326c2b4f03b008f7975b45739b996823a347d3f1944036c9f334ff"
+      },
+      {
+        "path": "tiny.txt",
+        "bytes": 37,
+        "sha256": "223ff6ec72dbabf48525f75561965a7856f789e3abe0e679de673ac1074f888e"
+      },
+      {
+        "path": "empty",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "large-sparse.bin",
+        "bytes": 67108864,
+        "sha256": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46"
+      }
+    ]
+  },
+  {
+    "profile": "data",
+    "id": 2,
+    "offset": 557056,
+    "partition_bytes": 1232896,
+    "partition_sha256": "911d34433d38b5a6f3bf767bc1f17da3a6327799b558385a9f5308cf8d34f163",
+    "filesystem": "explicit raw EROFS",
+    "files": [
+      {
+        "path": "large.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "nested/hard.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "repeat.bin",
+        "bytes": 1048576,
+        "sha256": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0"
+      },
+      {
+        "path": "tail.bin",
+        "bytes": 4103,
+        "sha256": "fabcd332d0326c2b4f03b008f7975b45739b996823a347d3f1944036c9f334ff"
+      },
+      {
+        "path": "tiny.txt",
+        "bytes": 37,
+        "sha256": "223ff6ec72dbabf48525f75561965a7856f789e3abe0e679de673ac1074f888e"
+      },
+      {
+        "path": "empty",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  {
+    "profile": "deleted",
+    "id": 1,
+    "offset": 16384,
+    "partition_bytes": 512000,
+    "partition_sha256": "d8a855c9b8322c1757847f917da0fe9ae27d19bacbc9119238b541de2d7fcb4e",
+    "filesystem": "SquashFS",
+    "files": [
+      {
+        "path": "large.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "nested/hard.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "repeat.bin",
+        "bytes": 1048576,
+        "sha256": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0"
+      },
+      {
+        "path": "tail.bin",
+        "bytes": 4103,
+        "sha256": "fabcd332d0326c2b4f03b008f7975b45739b996823a347d3f1944036c9f334ff"
+      },
+      {
+        "path": "tiny.txt",
+        "bytes": 37,
+        "sha256": "223ff6ec72dbabf48525f75561965a7856f789e3abe0e679de673ac1074f888e"
+      },
+      {
+        "path": "empty",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  {
+    "profile": "deleted",
+    "id": 3,
+    "offset": 540672,
+    "partition_bytes": 491520,
+    "partition_sha256": "2be3c06f05e1c149c6e5fe200a46ce23a472f5f6c519456c4cdc09cc9626dd27",
+    "filesystem": "SquashFS",
+    "files": [
+      {
+        "path": "large.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "nested/hard.bin",
+        "bytes": 1048595,
+        "sha256": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b"
+      },
+      {
+        "path": "repeat.bin",
+        "bytes": 1048576,
+        "sha256": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0"
+      },
+      {
+        "path": "tail.bin",
+        "bytes": 4103,
+        "sha256": "fabcd332d0326c2b4f03b008f7975b45739b996823a347d3f1944036c9f334ff"
+      },
+      {
+        "path": "tiny.txt",
+        "bytes": 37,
+        "sha256": "223ff6ec72dbabf48525f75561965a7856f789e3abe0e679de673ac1074f888e"
+      },
+      {
+        "path": "empty",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "large-sparse.bin",
+        "bytes": 67108864,
+        "sha256": "7b5a0fa01eaa2f36e29e8202467fd7ade4ac24750638693113633ee56411cd46"
+      }
+    ]
+  }
+]
