@@ -1,0 +1,24 @@
+=== RUN   TestActualRelativeGraft3662
+=== RUN   TestActualRelativeGraft3662/mixed128MiB-4096
+    regression_test.go:390: actual logical=134217728 block=4096 from=0 dest=4096 range=32768 graft blocks=28672 refs=7 unique refs=5 new parent nodes=1 delegated blocks=0
+    regression_test.go:390: actual logical=134217728 block=4096 from=3 dest=4099 range=32761 graft blocks=28608 refs=69 unique refs=5 new parent nodes=2 delegated blocks=61
+    regression_test.go:390: actual logical=134217728 block=4096 from=0 dest=1 range=32768 graft blocks=0 refs=0 unique refs=0 new parent nodes=0 delegated blocks=32768
+=== RUN   TestActualRelativeGraft3662/mixed128MiB-65536
+    regression_test.go:390: actual logical=134217728 block=65536 from=0 dest=64 range=2048 graft blocks=1600 refs=25 unique refs=5 new parent nodes=1 delegated blocks=0
+    regression_test.go:390: actual logical=134217728 block=65536 from=3 dest=67 range=2041 graft blocks=1536 refs=24 unique refs=4 new parent nodes=1 delegated blocks=61
+    regression_test.go:390: actual logical=134217728 block=65536 from=0 dest=1 range=2048 graft blocks=0 refs=0 unique refs=0 new parent nodes=0 delegated blocks=2048
+=== RUN   TestActualRelativeGraft3662/mixed4TiB-4096
+    regression_test.go:390: actual logical=4398046511104 block=4096 from=0 dest=16777216 range=1073741824 graft blocks=570425344 refs=34 unique refs=6 new parent nodes=2 delegated blocks=0
+    regression_test.go:390: actual logical=4398046511104 block=4096 from=3 dest=16777219 range=1073741817 graft blocks=570425280 refs=222 unique refs=8 new parent nodes=5 delegated blocks=61
+    regression_test.go:390: actual logical=4398046511104 block=4096 from=0 dest=1 range=1073741824 graft blocks=0 refs=0 unique refs=0 new parent nodes=0 delegated blocks=1073741824
+=== RUN   TestActualRelativeGraft3662/mixed4TiB-65536
+    regression_test.go:390: actual logical=4398046511104 block=65536 from=0 dest=16777216 range=67108864 graft blocks=33554432 refs=2 unique refs=2 new parent nodes=1 delegated blocks=0
+    regression_test.go:390: actual logical=4398046511104 block=65536 from=3 dest=16777219 range=67108857 graft blocks=33554368 refs=190 unique refs=4 new parent nodes=4 delegated blocks=61
+    regression_test.go:390: actual logical=4398046511104 block=65536 from=0 dest=1 range=67108864 graft blocks=0 refs=0 unique refs=0 new parent nodes=0 delegated blocks=67108864
+--- PASS: TestActualRelativeGraft3662 (0.97s)
+    --- PASS: TestActualRelativeGraft3662/mixed128MiB-4096 (0.86s)
+    --- PASS: TestActualRelativeGraft3662/mixed128MiB-65536 (0.07s)
+    --- PASS: TestActualRelativeGraft3662/mixed4TiB-4096 (0.02s)
+    --- PASS: TestActualRelativeGraft3662/mixed4TiB-65536 (0.02s)
+PASS
+ok  	command-line-arguments	0.969s
