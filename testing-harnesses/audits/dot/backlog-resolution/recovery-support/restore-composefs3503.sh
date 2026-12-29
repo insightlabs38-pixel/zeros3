@@ -29,3 +29,8 @@ d=pathlib.Path(sys.argv[1])
 for row in json.load(open('studies/3506/out/result.json'))['rows']:
  p=d/(row['profile']+'-a.cfs');assert hashlib.sha256(p.read_bytes()).hexdigest()==row['metadata_sha']
 PY
+"$tool/composefs-info" dump "$d/original-a.cfs" > "$d/original.dump"
+if ! test -f "$d/declared-links-a.cfs" || ! test -f "$d/declared-whiteout-a.cfs";then
+ python studies/3508/producer.py "$base" > "$d/declared-replay.json"
+ cmp studies/3508/out/result.json "$d/declared-replay.json"
+fi

@@ -1,0 +1,297 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342880,3 +342880,294 @@
+ 	}
+ 	return erofsBad("unsupported inode layout")
+ }
++
++// EROFSProjectionOptions selects a directory from a retained image.
++// This logical projection preserves hardlink identity and xattrs; the
++// original read-only image remains the authority for physical layout.
++type EROFSProjectionOptions struct {
++	Offset, Length int64
++	Path           string
++	Verify         bool
++}
++type EROFSProjectionSource struct {
++	Volume         string
++	Generation     uint64
++	Offset, Length int64
++	Commitment     string
++}
++type EROFSProjectionResult struct {
++	Sources                                                                                                                                      []EROFSProjectionSource
++	Tree, Volume, Path                                                                                                                           string
++	Generation, SourceGeneration                                                                                                                 uint64
++	Files, Directories, Symlinks, Hardlinks, ExternalLinks, Xattrs, LogicalBytes, MappedBytes, HoleBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
++}
++type erofsProjectionSeen map[uint64]*[128]uint64
++
++func (m erofsProjectionSeen) add(n uint64) bool {
++	k, i := n>>13, n&8191
++	a := m[k]
++	if a == nil {
++		a = new([128]uint64)
++		m[k] = a
++	}
++	b := uint64(1) << uint(i&63)
++	old := a[i>>6]&b != 0
++	a[i>>6] |= b
++	return !old
++}
++
++type erofsProjectionLink struct {
++	path       string
++	want, seen uint32
++}
++
++func (s *Store) ProjectEROFS(volume string, gen uint64, o EROFSProjectionOptions) (EROFSProjectionResult, error) {
++	v, e := s.VolumeOpenEROFS(volume, gen, o.Offset, o.Length)
++	if e != nil {
++		return EROFSProjectionResult{}, e
++	}
++	defer v.Close()
++	return s.projectEROFSView(v, o)
++}
++func (s *Store) ProjectEROFSDevices(volume string, gen uint64, o EROFSProjectionOptions, bindings []EROFSVolumeDevice) (EROFSProjectionResult, error) {
++	v, e := s.VolumeOpenEROFSDevices(volume, gen, o.Offset, o.Length, bindings)
++	if e != nil {
++		return EROFSProjectionResult{}, e
++	}
++	defer v.Close()
++	return s.projectEROFSView(v, o)
++}
++func (s *Store) projectEROFSView(v *EROFSView, o EROFSProjectionOptions) (res EROFSProjectionResult, err error) {
++	src := v.owner.Root()
++	if o.Path == "" {
++		o.Path = "/"
++	}
++	root, e := v.Lookup(o.Path)
++	if e != nil {
++		return res, e
++	}
++	if root.Mode&0xf000 != 0x4000 {
++		return res, erofsBad("projection source must be directory")
++	}
++	t, e := s.fileTreeNew()
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	composer := t.composer()
++	var inputs []*composeInput
++	var offsets []int64
++	bind := func(r *VolumeReader, offset, length int64) error {
++		q := r.Root()
++		in, e := composer.open(ComposeSource{Volume: q.Volume, Generation: q.Gen})
++		if e != nil {
++			return e
++		}
++		inputs = append(inputs, in)
++		offsets = append(offsets, offset)
++		res.Sources = append(res.Sources, EROFSProjectionSource{q.Volume, q.Gen, offset, length, hex.EncodeToString(q.commit[:])})
++		return nil
++	}
++	if e = bind(v.owner, v.offset, v.size); e != nil {
++		return res, e
++	}
++	for i, r := range v.extraOwners {
++		d := v.devices[i]
++		if e = bind(r, d.offset, d.length); e != nil {
++			return res, e
++		}
++	}
++	if len(inputs) != 1+len(v.devices) {
++		return res, erofsBad("projection requires retained explicit native devices")
++	}
++	res.Volume, res.SourceGeneration, res.Path = src.Volume, src.Gen, o.Path
++	dirs, singles := erofsProjectionSeen{}, erofsProjectionSeen{}
++	links := map[uint64]*erofsProjectionLink{}
++	var verifyA, verifyB []byte
++	attrs := func(path string, n EROFSNode) error {
++		mode, uid, gid := uint32(n.Mode)&0o7777, n.UID, n.GID
++		tm := time.Unix(0, 0).UTC()
++		if n.MtimeKnown {
++			tm = time.Unix(n.Seconds, int64(n.Nanos)).UTC()
++		} else {
++			var raw [13]byte
++			raw[0] = 1
++			binary.LittleEndian.PutUint64(raw[1:], uint64(n.Seconds))
++			binary.LittleEndian.PutUint32(raw[9:], n.Nanos)
++			if e := t.SetXattr(path, "user.zeros3.erofs.legacy_time.v1", raw[:]); e != nil {
++				return e
++			}
++		}
++		if e := t.SetAttr(path, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &tm}); e != nil {
++			return e
++		}
++		a, e := v.Xattrs(n.NID)
++		if e != nil {
++			return e
++		}
++		for _, x := range a {
++			if !n.MtimeKnown && x.Name == "user.zeros3.erofs.legacy_time.v1" {
++				return erofsBad("legacy timestamp metadata name collision")
++			}
++			if e = t.SetXattr(path, x.Name, x.Value); e != nil {
++				return e
++			}
++			res.Xattrs++
++		}
++		return nil
++	}
++	var walk func(string, EROFSNode) error
++	walk = func(path string, n EROFSNode) error {
++		kind := n.Mode & 0xf000
++		if kind == 0x4000 {
++			if !dirs.add(n.NID) {
++				return erofsBad("directory alias or cycle")
++			}
++			if path != "/" {
++				if e := t.Mkdir(path, uint32(n.Mode)&0o7777); e != nil {
++					return e
++				}
++			}
++			res.Directories++
++			if e := v.ListDir(n.NID, func(d EROFSDirEntry) error {
++				z, e := v.Node(d.NID)
++				if e != nil {
++					return e
++				}
++				if d.Type != 0 && d.Type != erofsType(z.Mode) {
++					return erofsBad("directory type mismatch")
++				}
++				return walk(strings.TrimSuffix(path, "/")+"/"+d.Name, z)
++			}); e != nil {
++				return e
++			}
++			return attrs(path, n)
++		}
++		if n.Links > 1 {
++			if l := links[n.NID]; l != nil {
++				if l.want != n.Links || l.seen >= l.want {
++					return erofsBad("inconsistent link count")
++				}
++				if e := t.Link(l.path, path); e != nil {
++					return e
++				}
++				l.seen++
++				res.Hardlinks++
++				return nil
++			}
++			links[n.NID] = &erofsProjectionLink{path, n.Links, 1}
++		} else if !singles.add(n.NID) {
++			return erofsBad("duplicate single-link inode")
++		}
++		switch kind {
++		case 0xa000:
++			if n.Size <= 0 || n.Size > ftMaxTarget {
++				return erofsBad("symlink outside FileTree representation")
++			}
++			b := make([]byte, n.Size)
++			if _, e := v.readNodeAt(n, b, 0); e != nil {
++				return e
++			}
++			if e := t.Symlink(string(b), path); e != nil {
++				return e
++			}
++			res.Symlinks++
++			return attrs(path, n)
++		case 0x8000:
++			h, e := t.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, uint32(n.Mode)&0o7777)
++			if e != nil {
++				return e
++			}
++			project := func() error {
++				if e := h.Truncate(n.Size); e != nil {
++					return e
++				}
++				var logical, physical, length int64
++				var dev uint16
++				flush := func() error {
++					if length == 0 {
++						return nil
++					}
++					k := length
++					length = 0
++					if int(dev) >= len(inputs) {
++						return erofsBad("projection device binding")
++					}
++					return composer.place(h, logical, inputs[dev], offsets[dev]+physical, k, nil)
++				}
++				if e := v.mapDeviceRange(n, 0, n.Size, func(device uint16, at, off, k int64, zero bool) error {
++					if zero {
++						if e := flush(); e != nil {
++							return e
++						}
++						res.HoleBytes += k
++						return nil
++					}
++					res.MappedBytes += k
++					if length > 0 && dev == device && logical+length == at && physical+length == off {
++						length += k
++						return nil
++					}
++					if e := flush(); e != nil {
++						return e
++					}
++					dev, logical, physical, length = device, at, off, k
++					return nil
++				}); e != nil {
++					return e
++				}
++				if e := flush(); e != nil {
++					return e
++				}
++				if o.Verify && n.Size > 0 {
++					if len(verifyA) == 0 {
++						verifyA = make([]byte, 1<<20)
++						verifyB = make([]byte, 1<<20)
++					}
++					for at := int64(0); at < n.Size; {
++						k := min(int64(len(verifyA)), n.Size-at)
++						a, e := v.readNodeAt(n, verifyA[:k], at)
++						if e != nil || int64(a) != k {
++							return cmp.Or(e, io.ErrUnexpectedEOF)
++						}
++						b, e := h.ReadAt(verifyB[:k], at)
++						if e != nil || int64(b) != k {
++							return cmp.Or(e, io.ErrUnexpectedEOF)
++						}
++						if !bytes.Equal(verifyA[:k], verifyB[:k]) {
++							return erofsBad("staged projection bytes differ")
++						}
++						res.VerifiedBytes += k
++						at += k
++					}
++				}
++				return nil
++			}
++			e = cmp.Or(project(), h.Close())
++			if e != nil {
++				return e
++			}
++			res.Files++
++			res.LogicalBytes += n.Size
++			return attrs(path, n)
++		default:
++			return erofsBad("unsupported FileTree inode projection")
++		}
++	}
++	if e = walk("/", root); e != nil {
++		return res, e
++	}
++	for _, l := range links {
++		res.ExternalLinks += int64(l.want - l.seen)
++	}
++	if o.Path == "/" && res.ExternalLinks != 0 {
++		return res, erofsBad("full image link counts do not close")
++	}
++	res.NamedBytes, res.CopiedBytes = composer.named, composer.copied
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Tree, res.Generation = out.Tree, out.Gen
++	return res, nil
++}

@@ -19,4 +19,7 @@ func TestBacklogNativeComposeFSMetadata3507(t *testing.T){
   w,e:=s.VolumeOpenWriter(vr.Volume,vr.Gen);must(e);_,e=w.WriteAt([]byte{0},0);must(e);_,e=w.Commit();must(e);must(w.Close());if bad,e:=s.VolumeOpenComposeFSMetadata(vr.Volume,0,0,0);e==nil{bad.Close();t.Fatal("invalid profile header accepted")};if q,e:=v.Lookup("/large.bin");e!=nil||q.Object!=n.Object{t.Fatal("retained previous source")};must(v.Close())
   t.Logf("actual composefs %s paths=%d external objects=%d inline=%d external logical=%d; synthetic whiteouts hidden, image hardlink identity exact",ref.Profile,count,len(objects),inline,external)
  }
+ p:=filepath.Join(d,"declared-links-a.cfs");r,e:=s.VolumeImportFile(p,VolumeGeometry{volDefaultBlock,volDefaultFanout});must(e);v,e:=s.VolumeOpenComposeFSMetadata(r.Volume,r.Gen,0,0);must(e);a,e:=v.Lookup("/large.bin");must(e);b2,e:=v.Lookup("/nested/hard.bin");must(e);if a.NID!=b2.NID||a.Links!=2||b2.Links!=2{t.Fatal("actual explicit image hardlinks not preserved",a,b2)};must(v.Close())
+ p=filepath.Join(d,"declared-whiteout-a.cfs");r,e=s.VolumeImportFile(p,VolumeGeometry{volDefaultBlock,volDefaultFanout});must(e);if v,e:=s.VolumeOpenComposeFSMetadata(r.Volume,r.Gen,0,0);e==nil{v.Close();t.Fatal("unqualified version1 profile accepted")}
+
 }
