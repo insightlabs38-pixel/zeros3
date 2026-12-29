@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeNARRoundtrip3557
+    regression_test.go:89: actual NAR original projected and source retired; canonical re-export bytes=4472360 exact
+    regression_test.go:89: actual NAR holdout projected and source retired; canonical re-export bytes=72630184 exact
+    regression_test.go:89: actual NAR control projected and source retired; canonical re-export bytes=704 exact
+    regression_test.go:89: actual NAR root-file projected and source retired; canonical re-export bytes=136 exact
+    regression_test.go:89: actual NAR root-link projected and source retired; canonical re-export bytes=120 exact
+    regression_test.go:89: actual NAR rawnames projected and source retired; canonical re-export bytes=1288 exact
+    regression_test.go:89: actual NAR deep projected and source retired; canonical re-export bytes=21808 exact
+--- PASS: TestBacklogNativeNARRoundtrip3557 (0.66s)
+PASS
