@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeNARStorageBaseline3569
+    regression_test.go:111: actual exact native regular-file store accounting {"Empty":{"Files":5,"Bytes":5064,"Allocated":16384,"ByTop":{"FORMAT.json":424,"journal":4640,"segments.lock":0}},"Original":{"Files":9,"Bytes":1400786,"Allocated":1425408,"ByTop":{"FORMAT.json":458,"filetrees":237,"journal":4640,"segments":1395243,"segments.lock":0,"tiers":208}},"Holdout":{"Files":7,"Bytes":1426884,"Allocated":1445888,"ByTop":{"FORMAT.json":457,"filetrees":237,"journal":4640,"packs":1421550,"segments.lock":0}},"Shared":{"Files":11,"Bytes":1502547,"Allocated":1531904,"ByTop":{"FORMAT.json":458,"filetrees":474,"journal":4640,"packs":101524,"segments":1395243,"segments.lock":0,"tiers":208}}}
+    regression_test.go:112: native shared marginal vs independent store regular-file bytes=1497483 vs 2817542, allocated=1515520 vs 2838528
+--- PASS: TestBacklogNativeNARStorageBaseline3569 (0.44s)
+PASS
