@@ -103,7 +103,7 @@ func ReadORCPhysicalDirectory(ctx context.Context, r io.ReaderAt, size, maxMetad
 		if used>=maxEntries||v.typ!=2{return bad("stripe count bound")};used++
 		q,e:=parse(v.data);if e!=nil||len(q[6])!=0||len(q[7])!=0{return bad("unsupported stripe")}
 		var a [5]uint64
-		for i:=range a{a[i],e=one(q,uint64(i+1),0,true);if e!=nil{return bad("stripe field")}}
+		for i:=range a{a[i],e=one(q,uint64(i+1),0,i==0||i==3);if e!=nil{return bad("stripe field")}}
 		if a[0]<uint64(end)||a[0]>uint64(out.MetadataOffset){return bad("stripe offset")}
 		left:=uint64(out.MetadataOffset)-a[0]
 		for _,n:=range a[1:4]{if n>left{return bad("stripe extent")};left-=n}

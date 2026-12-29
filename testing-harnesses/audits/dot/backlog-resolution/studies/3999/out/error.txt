@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3999/experiment.py", line 44, in <module>
+    if __name__=='__main__':main(pathlib.Path(sys.argv[1]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3999/experiment.py", line 41, in main
+    p=out/f'{stride}-{codec}.orc';orc.write_table(t,p,stripe_size=131072,batch_size=512,compression=codec,row_index_stride=stride,dictionary_key_size_threshold=1.0,compression_block_size=32768)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/orc.py", line 355, in write_table
+    with ORCWriter(
+         ^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pyarrow/orc.py", line 253, in __init__
+    self.writer.open(
+  File "pyarrow/_orc.pyx", line 415, in pyarrow._orc.ORCWriter.open
+  File "pyarrow/_orc.pyx", line 194, in pyarrow._orc._create_write_options
+ValueError: Invalid ORC row index stride: 0

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/4000/experiment.py", line 23, in <module>
+    if __name__=='__main__':main(pathlib.Path(sys.argv[1]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/4000/experiment.py", line 14, in main
+    with pyorc.Writer(f,schema,stripe_size=131072,batch_size=512,row_index_stride=0,compression=pyorc.CompressionKind.NONE if codec=='uncompressed'else pyorc.CompressionKind.ZSTD,compression_block_size=32768,dict_key_size_threshold=1.0)as w:w.writerows(rows)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-pyorc4000-vendor/pyorc/writer.py", line 72, in __init__
+    super().__init__(
+ValueError: Compression block size must be a multiple of memory block size.

@@ -25,6 +25,8 @@ func (r *orcRead3997) ReadAt(b []byte, off int64) (int, error) {
 }
 
 type orcFixture3997 struct {
+	File                                        string
+	Types                                       int
 	StripeTarget                                int64
 	Codec                                       string
 	Bytes                                       int64
@@ -54,14 +56,34 @@ func TestBacklogNativeORCPhysicalDirectory3997(t *testing.T) {
 	if len(receipt.Files) != 6 {
 		t.Fatal("producer count")
 	}
+	type sourceCase struct {
+		fixture    orcFixture3997
+		name, path string
+		rows       uint64
+		types      int
+	}
+	var cases []sourceCase
+	for _, v := range receipt.Files {
+		name := fmt.Sprintf("%d-%s.orc", v.StripeTarget, v.Codec)
+		cases = append(cases, sourceCase{v, name, filepath.Join(os.Getenv("ZS3997_INPUT"), name), receipt.Rows, 9})
+	}
+	b, e = os.ReadFile("/tmp/zs-resume/studies/4000/out/result.json")
+	must(e)
+	must(json.Unmarshal(b, &receipt))
+	if len(receipt.Files) != 4 {
+		t.Fatal("mixed producer count")
+	}
+	for _, v := range receipt.Files {
+		cases = append(cases, sourceCase{v, "mixed-" + v.File, filepath.Join(os.Getenv("ZS3997_MIXED"), v.File), receipt.Rows, v.Types})
+	}
 	s, e := OpenStore(t.TempDir())
 	must(e)
 	defer s.Close()
 	w, e := s.fileTreeNew()
 	must(e)
-	for _, v := range receipt.Files {
-		name := fmt.Sprintf("%d-%s.orc", v.StripeTarget, v.Codec)
-		raw, e := os.ReadFile(filepath.Join(os.Getenv("ZS3997_INPUT"), name))
+	for _, c := range cases {
+		v, name := c.fixture, c.name
+		raw, e := os.ReadFile(c.path)
 		must(e)
 		if int64(len(raw)) != v.Bytes {
 			t.Fatal("size")
@@ -76,8 +98,8 @@ func TestBacklogNativeORCPhysicalDirectory3997(t *testing.T) {
 	rd, e := s.FileTreeOpenReader(root.Tree, root.Gen)
 	must(e)
 	defer rd.Close()
-	for _, v := range receipt.Files {
-		name := fmt.Sprintf("%d-%s.orc", v.StripeTarget, v.Codec)
+	for _, c := range cases {
+		v, name := c.fixture, c.name
 		rf, e := rd.Open("/" + name)
 		must(e)
 		if rf.Info.Size != v.Bytes {
@@ -86,7 +108,7 @@ func TestBacklogNativeORCPhysicalDirectory3997(t *testing.T) {
 		wrap := &orcRead3997{r: rf}
 		got, e := ReadORCPhysicalDirectory(context.Background(), wrap, v.Bytes, 1<<20, 100000)
 		must(e)
-		if got.FileBytes != v.Bytes || got.Rows != receipt.Rows || got.Compression != v.Compression || got.FooterBytes != v.FooterBytes || got.MetadataOffset != v.Bytes-v.MetadataBytes-v.FooterBytes-v.PostscriptBytes || len(got.Stripes) != len(v.Stripes) || got.MetadataRead != wrap.n {
+		if got.FileBytes != v.Bytes || got.Rows != c.rows || got.Types != c.types || got.Compression != v.Compression || got.FooterBytes != v.FooterBytes || got.MetadataOffset != v.Bytes-v.MetadataBytes-v.FooterBytes-v.PostscriptBytes || len(got.Stripes) != len(v.Stripes) || got.MetadataRead != wrap.n {
 			t.Fatal("directory identity", name, got)
 		}
 		type span = [2]int64
@@ -139,7 +161,7 @@ func TestBacklogNativeORCPhysicalDirectory3997(t *testing.T) {
 		if e == nil || bad.FileBytes != 0 {
 			t.Fatal("cancel")
 		}
-		raw, e := os.ReadFile(filepath.Join(os.Getenv("ZS3997_INPUT"), name))
+		raw, e := os.ReadFile(c.path)
 		must(e)
 		raw[0] = 'X'
 		bad, e = ReadORCPhysicalDirectory(context.Background(), bytes.NewReader(raw), v.Bytes, 1<<20, 100000)
@@ -149,7 +171,7 @@ func TestBacklogNativeORCPhysicalDirectory3997(t *testing.T) {
 		// Independent same-length corruptions of actual uncompressed ORC stream
 		// directories are rejected before exposing a partly parsed result.
 		if v.Codec == "uncompressed" {
-			raw, e := os.ReadFile(filepath.Join(os.Getenv("ZS3997_INPUT"), name))
+			raw, e := os.ReadFile(c.path)
 			must(e)
 			changed := false
 			ps := raw[got.PostscriptOffset : len(raw)-1]
@@ -168,7 +190,7 @@ func TestBacklogNativeORCPhysicalDirectory3997(t *testing.T) {
 					t.Fatal("unsupported codec")
 				}
 			}
-			raw, e = os.ReadFile(filepath.Join(os.Getenv("ZS3997_INPUT"), name))
+			raw, e = os.ReadFile(c.path)
 			must(e)
 			first := got.Stripes[0]
 			offset := first.Offset + first.IndexBytes + first.DataBytes
