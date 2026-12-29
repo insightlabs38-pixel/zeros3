@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeHistoricalProofCache3940
+    regression_test.go:180: actual historical sqlite cap=1048576 explicit carry=false scopes=28 selected=5695796 standalone=6899054 cachedWrapped=5080083 peak=1029960
+    regression_test.go:180: actual historical sqlite cap=1048576 explicit carry=true scopes=28 selected=5695796 standalone=6899054 cachedWrapped=5080083 peak=1039262
+    regression_test.go:180: actual historical sqlite cap=4194304 explicit carry=false scopes=28 selected=5695796 standalone=6899054 cachedWrapped=3028729 peak=1605585
+    regression_test.go:180: actual historical sqlite cap=4194304 explicit carry=true scopes=28 selected=5695796 standalone=6899054 cachedWrapped=1909785 peak=3869904
+    regression_test.go:180: actual historical sqlite cap=16777216 explicit carry=false scopes=28 selected=5695796 standalone=6899054 cachedWrapped=3028729 peak=1605585
+    regression_test.go:180: actual historical sqlite cap=16777216 explicit carry=true scopes=28 selected=5695796 standalone=6899054 cachedWrapped=1909785 peak=3869904
+--- PASS: TestBacklogNativeHistoricalProofCache3940 (4.35s)
+=== RUN   TestBacklogNativeProofCacheOwnership3927
+--- PASS: TestBacklogNativeProofCacheOwnership3927 (0.01s)
+PASS
