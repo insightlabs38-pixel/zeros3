@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeStreamingProofBatches3897
+    regression_test.go:169: actual streaming source-order groups=50 envelopes=11 total=3393256 peak=406885 maxWire=408643 selected=35736 exact ordinary frames and partial output
+--- PASS: TestBacklogNativeStreamingProofBatches3897 (1.84s)
+=== RUN   TestBacklogNativeExplicitRangeProof3879
+    stock_oracle_test.go:147: actual native range proof files=5 scopes=302 requested=35749 wire=3243831 empty=257 ordered exact budget and independent source-retired verification
+--- PASS: TestBacklogNativeExplicitRangeProof3879 (0.32s)
+PASS
