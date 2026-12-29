@@ -1,0 +1,158 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "52eb351b3cbcf921976ec4f77b598c45c750ad285d20908422ec402231f88b92"
++const rgProducerSource = "c37c9d085c3548427c00524ebf4abcf8607fef0b1ccac61c0f3a891c363910cc"
+ 
+ // END rgProducerSource
+ 
+@@ -342276,11 +342276,13 @@
+ 	return out, nil
+ }
+ 
+-// ParquetALPVectorLimits bounds one explicit flat, uncompressed DataPageV1
++// ParquetALPVectorLimits bounds one explicit flat DataPageV1
+ // ALP vector read. WireRead includes metadata, header, levels, offset table,
+ // optional page CRC verification, and selected vector requests.
+ type ParquetALPVectorLimits struct {
+-	MaxFooter, MaxWireRead, MaxPageBytes                                                     int64
++	MaxFooter, MaxWireRead, MaxPageBytes int64
++	// MaxDecodedPageBytes optionally tightens the existing page byte cap for compressed ALP. Zero inherits MaxPageBytes.
++	MaxDecodedPageBytes                                                                      int64
+ 	MaxRowGroups, MaxColumns, MaxChunks, MaxPages, MaxHeader, MaxPageValues, MaxDecodedBytes int
+ }
+ 
+@@ -342297,6 +342299,10 @@
+ 	VectorOffset, VectorBytes, WireRead int64
+ 	PageValues, PageNonNull             int
+ 	PageCRCVerified                     bool
++	// Compressed vector offsets refer to the decoded page, never physical subranges.
++	// For uncompressed pages these extension fields are zero and VectorOffset remains physical.
++	Compressed                                                                   bool
++	PhysicalPageOffset, PhysicalPageBytes, DecodedPageBytes, DecodedVectorOffset int64
+ }
+ type pqALPReadBudget struct {
+ 	ctx  context.Context
+@@ -342330,7 +342336,7 @@
+ }
+ 
+ // ParquetALPVectorBatchInfo holds selected vectors in caller order. WireRead
+-// counts shared metadata and definitions once, plus exact selected vector
++// counts shared metadata and definitions once; compressed page payload also once. For uncompressed pages it counts exact selected vector
+ // body requests. Individual vector WireRead is zero in a batch.
+ type ParquetALPVectorBatchInfo struct {
+ 	Vectors  []ParquetALPVectorInfo
+@@ -342343,7 +342349,7 @@
+ func (s *Store) FileTreeReadParquetALPVectors(ctx context.Context, tree string, generation uint64, path string, group, column, page int, vectors []int, l ParquetALPVectorLimits) (ParquetALPVectorBatchInfo, error) {
+ 	var out ParquetALPVectorBatchInfo
+ 	fail := func(e error) (ParquetALPVectorBatchInfo, error) { return ParquetALPVectorBatchInfo{}, e }
+-	if group < 0 || column < 0 || page < 0 || len(vectors) == 0 || l.MaxFooter <= 0 || l.MaxWireRead <= 0 || l.MaxPageBytes <= 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxChunks <= 0 || l.MaxPages <= 0 || l.MaxHeader <= 0 || l.MaxPageValues <= 0 || l.MaxPageValues > repPQMaxPageValues || l.MaxDecodedBytes < 0 {
++	if group < 0 || column < 0 || page < 0 || len(vectors) == 0 || l.MaxFooter <= 0 || l.MaxWireRead <= 0 || l.MaxPageBytes <= 0 || l.MaxRowGroups <= 0 || l.MaxColumns <= 0 || l.MaxChunks <= 0 || l.MaxPages <= 0 || l.MaxHeader <= 0 || l.MaxPageValues <= 0 || l.MaxPageValues > repPQMaxPageValues || l.MaxDecodedBytes < 0 || l.MaxDecodedPageBytes < 0 || l.MaxDecodedPageBytes > l.MaxPageBytes {
+ 		return fail(fmt.Errorf("invalid ALP selection/budget"))
+ 	}
+ 	r, e := s.FileTreeOpenReader(tree, generation)
+@@ -342373,7 +342379,7 @@
+ 	case 5:
+ 		width = 8
+ 	}
+-	if width == 0 || spec.MaxDef < 0 || spec.MaxDef > 1 || spec.MaxRep != 0 || c.Codec != 0 || c.NumValues != rg.NumRows {
++	if width == 0 || spec.MaxDef < 0 || spec.MaxDef > 1 || spec.MaxRep != 0 || (c.Codec != repPQCodecNone && c.Codec != repPQCodecZstd) || c.NumValues != rg.NumRows {
+ 		return fail(fmt.Errorf("unsupported ALP column profile"))
+ 	}
+ 	var selected *repPQPage
+@@ -342384,7 +342390,7 @@
+ 			return fmt.Errorf("unsupported flat ALP page geometry")
+ 		}
+ 		if ordinal == page {
+-			if pg.Enc != 10 || pg.Comp != pg.Uncomp || spec.MaxDef == 1 && pg.DefEnc != repPQEncRLE {
++			if pg.Enc != 10 || c.Codec == repPQCodecNone && pg.Comp != pg.Uncomp || spec.MaxDef == 1 && pg.DefEnc != repPQEncRLE {
+ 				return fmt.Errorf("unsupported selected ALP page")
+ 			}
+ 			copy := *pg
+@@ -342403,11 +342409,20 @@
+ 	}
+ 	pg := selected
+ 	start, end := pg.PayloadOff(), pg.End()
++	physicalStart, physicalBytes := start, end-start
++	var decoded []byte
++	compressed := c.Codec == repPQCodecZstd
+ 	nr := int(pg.NumValues)
+ 	nonnull := nr
+ 	var defs []uint32
+ 	read := func(off int64, n int) ([]byte, error) {
+-		if n < 0 || off < start || off > end || int64(n) > end-off || int64(n) > rd.left {
++		if n < 0 || off < start || off > end || int64(n) > end-off {
++			return nil, fmt.Errorf("ALP physical or decoded extent")
++		}
++		if decoded != nil {
++			return decoded[int(off-start) : int(off-start)+n], nil
++		}
++		if int64(n) > rd.left {
+ 			return nil, fmt.Errorf("ALP physical extent/budget")
+ 		}
+ 		b := make([]byte, n)
+@@ -342416,7 +342431,34 @@
+ 		}
+ 		return b, nil
+ 	}
+-	if pg.HasCRC {
++	if compressed {
++		bound := l.MaxDecodedPageBytes
++		if bound == 0 {
++			bound = l.MaxPageBytes
++		}
++		want := int64(pg.Uncomp)
++		if want <= 0 || want > bound || want > int64(math.MaxInt) || physicalBytes <= 0 || physicalBytes > int64(math.MaxInt) {
++			return fail(fmt.Errorf("ALP compressed page budget"))
++		}
++		payload, e := read(start, int(physicalBytes))
++		if e != nil {
++			return fail(e)
++		}
++		if pg.HasCRC && crc32.ChecksumIEEE(payload) != uint32(pg.CRC) {
++			return fail(fmt.Errorf("ALP page CRC"))
++		}
++		lim := repPQNewCompressor(repPQCodecZstd, repPQLimits{MaxPage: bound}).zstdLimits()
++		lim.MaxFrameDecoded, lim.MaxTotalDecoded = want, want
++		var plain bytes.Buffer
++		if _, e = repZSParse(bytes.NewReader(payload), &plain, io.Discard, repZSOptions{repZSLimits: lim, NoSeqModel: true}); e != nil {
++			return fail(e)
++		}
++		if int64(plain.Len()) != want {
++			return fail(fmt.Errorf("ALP compressed decoded length"))
++		}
++		decoded = plain.Bytes()
++		start, end = 0, want
++	} else if pg.HasCRC {
+ 		h := crc32.NewIEEE()
+ 		if _, e = io.Copy(h, io.NewSectionReader(rd, start, end-start)); e != nil {
+ 			return fail(e)
+@@ -342433,7 +342475,7 @@
+ 		}
+ 		at += 4
+ 		n := uint64(binary.LittleEndian.Uint32(b))
+-		if n > uint64(end-at) || n > uint64(rd.left) {
++		if n > uint64(end-at) || decoded == nil && n > uint64(rd.left) {
+ 			return fail(fmt.Errorf("ALP definition extent"))
+ 		}
+ 		lv, e := read(at, int(n))
+@@ -342526,6 +342568,16 @@
+ 			return fail(e)
+ 		}
+ 		out.Vectors[j] = ParquetALPVectorInfo{Tree: r.root.Tree, Path: path, Generation: r.root.Gen, Root: root, FooterSHA: footer, Group: group, Column: column, Page: page, Vector: ordinal, Width: width, RowIndices: make([]int64, 0, n), Values: v, VectorOffset: begin, VectorBytes: stop - begin, PageValues: nr, PageNonNull: nonnull, PageCRCVerified: pg.HasCRC}
++		if compressed {
++			v := &out.Vectors[j]
++			v.Compressed = true
++			v.PhysicalPageOffset = physicalStart
++			v.PhysicalPageBytes = physicalBytes
++			v.DecodedPageBytes = int64(len(decoded))
++			v.DecodedVectorOffset = begin
++			v.VectorOffset = -1
++		}
++
+ 	}
+ 	if spec.MaxDef == 0 {
+ 		for j, vector := range vectors {
