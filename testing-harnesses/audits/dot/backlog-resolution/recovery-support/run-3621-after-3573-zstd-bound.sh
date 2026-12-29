@@ -10,4 +10,4 @@ w=$(mktemp -d "$TMPDIR/zstd-bound.XXXXXX");trap 'rm -rf "$w"' EXIT;cp /tmp/zs-ba
 bash recovery-support/restore-nix-cache3550.sh
 python studies/3621/producer.py "$base" >"$base/zs-zstd-bound3621/reproduced.json";cmp studies/3621/out/producers.json "$base/zs-zstd-bound3621/reproduced.json"
 python studies/3621/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3621 '^TestBacklogNativeZstdExpectedBound3621$' producer_guard235_test.go owner_helpers1467_test.go studies/3621/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3621 '^TestBacklogNativeZstdExpectedBound3621$' producer_guard235_test.go owner_helpers1467_test.go studies/3621/out

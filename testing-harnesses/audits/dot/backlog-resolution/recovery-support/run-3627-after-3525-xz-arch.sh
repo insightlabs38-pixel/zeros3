@@ -19,4 +19,4 @@ if ! test -f "$d/stream3619/riscv64-4294963200.xz";then python studies/3619/refe
 python studies/3627/producer.py "$base" >"$w/reproduced3627.json";cmp studies/3627/out/producers.json "$w/reproduced3627.json"
 python studies/3627/materialize.py "$w/zeros3.go"
 blob=$(cat studies/3525/out/final-engine.txt)
-bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3627 '^TestBacklogNativeXZArch3627$' producer_guard235_test.go owner_helpers1467_test.go studies/3627/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3627 '^TestBacklogNativeXZArch3627$' producer_guard235_test.go owner_helpers1467_test.go studies/3627/out

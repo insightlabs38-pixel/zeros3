@@ -14,4 +14,4 @@ if ! test -d "$base/zs-go126-3572/go/src";then
  tar -xzf "$base/zs-go126-3572/go1.26.0.src.tar.gz" -C "$base/zs-go126-3572" go/src
 fi
 python studies/3632/materialize.py /tmp/zs-base235/zeros3.go
-bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3632 '^TestBacklogNativeCompact(Translation|Detached)3632$' producer_guard235_test.go owner_helpers1467_test.go studies/3632/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3632 '^TestBacklogNativeCompact(Translation|Detached)3632$' producer_guard235_test.go owner_helpers1467_test.go studies/3632/out

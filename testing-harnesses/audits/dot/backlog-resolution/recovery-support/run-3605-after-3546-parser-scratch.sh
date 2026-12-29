@@ -10,4 +10,4 @@ w=$(mktemp -d "$TMPDIR/nar-parser-scratch.XXXXXX");trap 'rm -rf "$w"' EXIT;cp /t
 bash recovery-support/restore-nix-cache3550.sh
 if ! test -f "$base/zs-nar3543/listing3588-fixtures/valid.nar";then python studies/3588/producer.py "$base" >"$base/zs-nar3543/reproduced3588.json";cmp studies/3588/out/result.json "$base/zs-nar3543/reproduced3588.json";fi
 python studies/3605/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3605 '^TestBacklogNativeNARParser.*3605$' producer_guard235_test.go owner_helpers1467_test.go studies/3605/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3605 '^TestBacklogNativeNARParser.*3605$' producer_guard235_test.go owner_helpers1467_test.go studies/3605/out

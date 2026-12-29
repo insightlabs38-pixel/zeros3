@@ -10,4 +10,4 @@ bash recovery-support/restore-nix-cache3550.sh
 if ! test -d "$base/zs-nar3543/xz3559";then python studies/3559/producer.py "$base" >"$base/zs-nar3543/reproduced3559.json";cmp studies/3559/out/result.json "$base/zs-nar3543/reproduced3559.json";fi
 python studies/3576/producer.py "$base" >"$base/zs-nar3543/reproduced3576.json";cmp studies/3576/out/producers.json "$base/zs-nar3543/reproduced3576.json"
 python studies/3597/materialize.py /tmp/zs-base235/zeros3.go
-bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3597 '^TestBacklogNativeCheckedXZStream3597$' producer_guard235_test.go owner_helpers1467_test.go studies/3597/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3597 '^TestBacklogNativeCheckedXZStream3597$' producer_guard235_test.go owner_helpers1467_test.go studies/3597/out

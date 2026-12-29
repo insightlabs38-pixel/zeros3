@@ -12,4 +12,4 @@ if ! test -d "$base/zs-nar3543/fanout3580-raw";then python studies/3580/producer
 if ! test -d "$base/zs-nar3543/listing3587-none";then python studies/3587/producer.py "$base" >"$base/zs-nar3543/reproduced3587.json";cmp studies/3587/out/result.json "$base/zs-nar3543/reproduced3587.json";fi
 if ! test -d "$base/zs-nar3543/listing3588-fixtures";then python studies/3588/producer.py "$base" >"$base/zs-nar3543/reproduced3588.json";cmp studies/3588/out/result.json "$base/zs-nar3543/reproduced3588.json";fi
 python studies/3589/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3589 '^TestBacklogNativeNARListing3589$' producer_guard235_test.go owner_helpers1467_test.go studies/3589/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3589 '^TestBacklogNativeNARListing3589$' producer_guard235_test.go owner_helpers1467_test.go studies/3589/out
