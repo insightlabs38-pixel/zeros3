@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeShuffleVector3344
+    regression_test.go:120: actual fashion-u8 block=32 raw/byte/bit native cost=1873817/1873817/2129396 wall=181.228472ms/187.009201ms/263.312273ms
+    regression_test.go:120: actual fashion-u8 block=64 raw/byte/bit native cost=1861931/1861931/2110223 wall=424.102936ms/636.820057ms/590.417564ms
+    regression_test.go:120: actual fashion-u8 block=128 raw/byte/bit native cost=1855629/1855629/2097666 wall=173.35199ms/159.223381ms/249.560632ms
+    regression_test.go:120: actual HAR-f32 block=32 raw/byte/bit native cost=3951156/3551634/3650600 wall=186.518176ms/169.337769ms/215.816242ms
+    regression_test.go:120: actual HAR-f32 block=64 raw/byte/bit native cost=3929732/3528781/3634236 wall=243.115669ms/179.312338ms/255.895319ms
+    regression_test.go:120: actual HAR-f32 block=128 raw/byte/bit native cost=3905332/3497733/3603056 wall=854.454177ms/533.595373ms/423.840532ms
+    regression_test.go:120: actual HAR-f64 block=32 raw/byte/bit native cost=8057245/7728125/7839352 wall=424.81582ms/286.816271ms/384.474993ms
+    regression_test.go:120: actual HAR-f64 block=64 raw/byte/bit native cost=7959188/7686612/7795779 wall=1.34178158s/557.106474ms/639.067711ms
+    regression_test.go:120: actual HAR-f64 block=128 raw/byte/bit native cost=7818464/7623694/7766260 wall=1.136897397s/576.945138ms/815.678303ms
+--- PASS: TestBacklogNativeShuffleVector3344 (12.17s)
+PASS
