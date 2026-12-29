@@ -6476,3 +6476,19 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 2026-12-29 15:21 UTC: 3796 actual native periodic sparse export all0 final4ee72c032e8e7d65337b45eda3988b44b5f9dae8 SHA5f97731b0fa4fec4962f36210146c50aec65c8ebe5b46f6b97c58463f61e521f slot800 pending remote. 3828/3829 37 verified75b8eb7ba410f488391ac92d8232ea0139f6f765; 3830 writer actual35 byte-identical isolated0, source draft pending. Current native43766 continuing to3798. User last799.
 
 2026-12-29 15:23 UTC: accepted800 verified 033dae7ee0936ec936d31998580bcd3d7e3995f2 owner correct, user informed. 3830 canonical Mumbling encoder draft14 verified55cc689bfe5629cc16fcc2d71c234b29e6a417f6, queue1522. Canonical800 active inputs exact local, pending publication. Native43766 current3798.
+
+2026-12-29 15:26 UTC: canonical8001709b74b3cd77b5ee9d01b68a7be23cd64315631 all3 verified5322 local active. Gated scheduler3798 reference0 held;3800 explicit duplicate helper compile fail corrected3832 same source+test; 3831 actual streaming builder35 all0 exact allocation replay, held future. Queue1526 pending publication. Native43766 current3802 scratch growth. User last800.
+
+2026-12-29 15:28 UTC: 3798 held/3800 failed+3832 correction/3831 streaming actual35 evidence35 paths verified87e397563b0eb28900ddfcea333cb948364bbda6. 3833 canonical native streaming builder draft isolated0, queue1528 pending. Single native43766 current3802 normal0. User last800.
+
+2026-12-29 15:31 UTC: 3833 streaming encoder draft14 verified9edc598c092c50e5502f832dd0d8ecb600c38067, 3834 stable domain reference4 verifiedd674374161bb1d87225695bc6ee10924c758bf before primary literature note. Owner research/next DF235 still same15:31. Native43766 current3802 race underway. User last800.
+
+2026-12-29 15:33 UTC: 3802 exact native bounded journal scratch normal/producer/race/replay all0 final4b8bb434ce24d1a46ff207ac10681a29ac5aa8c8 SHAb479aaeb0db4db7acbd6f287148f3c0da54a35163b54b055c94068d477e2a0a2 accepted801 pending remote. 3835 independent actual Arrow chunk group multiproof tradeoffs in progress. Owner still DF235. Native43766 moving to3803. User last800.
+
+2026-12-29 15:35 UTC: accepted801 all21 remote verifiedb1dbcef129a252617b6de913e03b2494b7fc9383 owner correct; user informed. 3835/3836 actual five Arrow chunk-group/fixed range Merkle experiments both exact replay0 pending publish with3834 primary note. Native43766 current3803; newest queue1531.
+
+2026-12-29 15:38 UTC: 3837 actual producer/replay0 and test-only native ordinary FileTree proof draft, queue1538 pending. Source historical1707 exact. Native43766 current3803 normal underway. User last801.
+
+2026-12-29 15:39 UTC: 3837 actual native proof reference14 verified8c8e4a48fb3f49875242fc5c3ca39afd62714e1e. Old native43766 exited; 3803 failed compile only copied oracle protSource/protReader declarations, corrected3838 exact source unchanged. NEW single worker36319 started15:39 using new queue1540, current corrected3738 composition exakt f69753e7e002e027a703f51451a2f2ef62f0cfa6 verified local and compiling. User last801.
+
+2026-12-29 15:40 UTC: corrected3838 18 paths verified6cb8d26f6960a3fa39d3630c4c8d7d5c14356a1e, queue1540; old native43766 exited and new36319 active current3738 corrected reference. Canonical801 local input verification all exact; remote pending. User last801.
