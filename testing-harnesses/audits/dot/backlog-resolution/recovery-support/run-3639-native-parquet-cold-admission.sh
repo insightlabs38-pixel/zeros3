@@ -7,4 +7,5 @@ exec 9>/tmp/native-stage-0329.lock;flock 9
 if test -f studies/3639/out/qualification.exit;then exit 0;fi
 w=$(mktemp -d "$TMPDIR/pq3639-restore.XXXXXX");trap 'rm -rf "$w"' EXIT
 python studies/3639/producer.py "$base" >"$w/reproduced.json" 2>"$w/producer.log";cmp studies/3639/out/producers.json "$w/reproduced.json"
+python studies/3640/producer_medium.py "$base" >"$w/medium.json" 2>"$w/medium.log";cmp studies/3640/out/medium.json "$w/medium.json"
 bash recovery-support/qualify-reference.single-20261226T1617.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3639 '^TestBacklogNativeParquetColdAdmission3639$' owner_helpers1467_test.go studies/3639/out

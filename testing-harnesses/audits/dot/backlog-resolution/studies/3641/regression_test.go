@@ -38,7 +38,7 @@ func (r *pqReader3641) ReadAt(p []byte, off int64) (int, error) {
 	return bytes.NewReader(r.b).ReadAt(p, off)
 }
 func TestBacklogNativeParquetMetaReuse3641(t *testing.T) {
-	for _, m := range []string{"/tmp/zs-resume/studies/3639/out/producers.json", "/tmp/zs-resume/studies/3640/out/holdouts.json"} {
+	for _, m := range []string{"/tmp/zs-resume/studies/3639/out/producers.json", "/tmp/zs-resume/studies/3640/out/holdouts.json", "/tmp/zs-resume/studies/3640/out/medium.json"} {
 		b, e := os.ReadFile(m)
 		if e != nil {
 			t.Fatal(e)
@@ -63,8 +63,15 @@ func TestBacklogNativeParquetMetaReuse3641(t *testing.T) {
 				if fmt.Sprintf("%x", sha256.Sum256(raw)) != p.SHA {
 					t.Fatal("actual source mismatch")
 				}
-				lim := repStructuredParquetLimits()
+				nativeLim := repStructuredParquetLimits()
+				lim := nativeLim
 				prior, e := repPQOpen(bytes.NewReader(raw), int64(len(raw)), lim)
+				native := e == nil
+				if !native {
+					t.Logf("stock native metadata limit unchanged: %v; generic valid metadata comparison only", e)
+					lim = repPQLimits{}
+					prior, e = repPQOpen(bytes.NewReader(raw), int64(len(raw)), lim)
+				}
 				must(e)
 				compare := func(body []byte, l repPQLimits, fail, short int, reuse bool) {
 					t.Helper()
@@ -79,6 +86,9 @@ func TestBacklogNativeParquetMetaReuse3641(t *testing.T) {
 					}
 				}
 				compare(raw, lim, 0, 0, true)
+				if !native {
+					compare(raw, nativeLim, 0, 0, false)
+				}
 				for j := 1; j <= 3; j++ {
 					compare(raw, lim, j, 0, false)
 					compare(raw, lim, 0, j, false)
@@ -130,7 +140,7 @@ func TestBacklogNativeParquetMetaReuse3641(t *testing.T) {
 					}
 				}
 				t.Logf("metadata physical reads unchanged=3 bytes=%d mean wall old/new=%s/%s allocation=%d/%d", prior.FooterLen+12, oldT/3, newT/3, oldA/3, newA/3)
-				if p.Cols == 3 {
+				if p.Cols == 3 && native {
 					type occurrence struct {
 						Class string
 						ID    [32]byte

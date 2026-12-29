@@ -12,16 +12,24 @@ import (
 )
 
 func TestBacklogNativeParquetColdAdmission3639(t *testing.T) {
-	b, e := os.ReadFile("/tmp/zs-resume/studies/3639/out/producers.json")
-	if e != nil {
-		t.Fatal(e)
-	}
-	var rows []struct {
+	type row struct {
 		Name, Path, SHA                         string
 		Cols, Rows, Rowgroups, Footer, Physical int
 	}
-	if e = json.Unmarshal(b, &rows); e != nil || len(rows) != 4 {
-		t.Fatal(e)
+	var rows []row
+	for _, file := range []string{"/tmp/zs-resume/studies/3639/out/producers.json", "/tmp/zs-resume/studies/3640/out/medium.json"} {
+		b, e := os.ReadFile(file)
+		if e != nil {
+			t.Fatal(e)
+		}
+		var add []row
+		if e = json.Unmarshal(b, &add); e != nil {
+			t.Fatal(e)
+		}
+		rows = append(rows, add...)
+	}
+	if len(rows) != 7 {
+		t.Fatal("actual producer inventory")
 	}
 	passed := 0
 	for _, p := range rows {

@@ -25,7 +25,7 @@ func equalNativeSpans3640(t *testing.T, f *repPQFile) {
 	}
 }
 func TestBacklogNativeParquetOrderedSpans3640(t *testing.T) {
-	for _, m := range []string{"/tmp/zs-resume/studies/3639/out/producers.json", "/tmp/zs-resume/studies/3640/out/holdouts.json"} {
+	for _, m := range []string{"/tmp/zs-resume/studies/3639/out/producers.json", "/tmp/zs-resume/studies/3640/out/holdouts.json", "/tmp/zs-resume/studies/3640/out/medium.json"} {
 		b, e := os.ReadFile(m)
 		if e != nil {
 			t.Fatal(e)
@@ -51,6 +51,11 @@ func TestBacklogNativeParquetOrderedSpans3640(t *testing.T) {
 					t.Fatal("actual source mismatch")
 				}
 				f, e := repPQOpen(bytes.NewReader(raw), int64(len(raw)), repStructuredParquetLimits())
+				native := e == nil
+				if !native {
+					t.Logf("stock native metadata limit unchanged: %v; generic valid footer span reference only", e)
+					f, e = repPQOpen(bytes.NewReader(raw), int64(len(raw)), repPQLimits{})
+				}
 				must(e)
 				if len(f.RowGroups) != p.Rowgroups || len(f.Columns) != p.Cols {
 					t.Fatal("actual external geometry mismatch")
@@ -74,7 +79,7 @@ func TestBacklogNativeParquetOrderedSpans3640(t *testing.T) {
 				if candidateAllocs > stockAllocs {
 					t.Fatal("allocation regression")
 				}
-				if p.Cols == 3 {
+				if p.Cols == 3 && native {
 					s, e := OpenStore(t.TempDir())
 					must(e)
 					defer s.Close()

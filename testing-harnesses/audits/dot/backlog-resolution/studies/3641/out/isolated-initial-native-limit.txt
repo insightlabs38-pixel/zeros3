@@ -1,0 +1,26 @@
+=== RUN   TestBacklogNativeParquetMetaReuse3641
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols128-rg32.parquet
+    regression_test.go:68: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols128-rg16.parquet
+    regression_test.go:68: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols256-rg16.parquet
+    regression_test.go:68: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols256-rg8.parquet
+    regression_test.go:68: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+=== RUN   TestBacklogNativeParquetMetaReuse3641/snappy.parquet
+    regression_test.go:132: metadata physical reads unchanged=3 bytes=3090 mean wall old/new=23.135µs/1.478µs allocation=10064/3328
+=== RUN   TestBacklogNativeParquetMetaReuse3641/gzip.parquet
+    regression_test.go:132: metadata physical reads unchanged=3 bytes=1478 mean wall old/new=10.883µs/868ns allocation=5488/1664
+=== RUN   TestBacklogNativeParquetMetaReuse3641/zstd.parquet
+    regression_test.go:132: metadata physical reads unchanged=3 bytes=5130 mean wall old/new=139.6µs/3.191µs allocation=16912/5504
+--- FAIL: TestBacklogNativeParquetMetaReuse3641 (0.10s)
+    --- FAIL: TestBacklogNativeParquetMetaReuse3641/cols128-rg32.parquet (0.02s)
+    --- FAIL: TestBacklogNativeParquetMetaReuse3641/cols128-rg16.parquet (0.03s)
+    --- FAIL: TestBacklogNativeParquetMetaReuse3641/cols256-rg16.parquet (0.02s)
+    --- FAIL: TestBacklogNativeParquetMetaReuse3641/cols256-rg8.parquet (0.02s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/snappy.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/gzip.parquet (0.00s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/zstd.parquet (0.00s)
+FAIL
+FAIL	command-line-arguments	0.103s
+FAIL
