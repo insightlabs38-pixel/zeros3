@@ -1,0 +1,2 @@
+# Isolated checked XZ envelope preflight
+Compile unchanged Go envelope parser from 3576 and run its exact eight genuine container/metadata tests, supplying independent official xz raw LZMA2 decoder via Reader/Writer adapter, instead of the native rolling decoder. This isolates container geometry/index/checksum logic from codec implementation and catches candidate compile mistakes before queued full native reference. Actual source files and full external wire/decoded hashes inherited from 3559 and 3576. No native codec qualification, throughput or accepted patch count.

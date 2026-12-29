@@ -1,0 +1,10 @@
+package main
+import("bufio";"bytes";"crypto/sha256";"encoding/binary";"fmt";"hash";"hash/crc32";"hash/crc64";"io";"os/exec")
+const patchMaxDict=64<<20
+type LZMA2StreamReceipt3560 struct{Decoded int64;Chunks,WindowCap int}
+type countXZAdapter3586 struct{w io.Writer;n int64}
+func(a *countXZAdapter3586)Write(b []byte)(int,error){n,e:=a.w.Write(b);a.n+=int64(n);return n,e}
+func backlogLZMA2Stream3560(r io.Reader,w io.Writer,want int64,dict int)(q LZMA2StreamReceipt3560,err error){
+ a:=&countXZAdapter3586{w:w};cmd:=exec.Command("xz","--format=raw","--lzma2=dict="+fmt.Sprint(dict),"-dc");cmd.Stdin=r;cmd.Stdout=a;var buf bytes.Buffer;cmd.Stderr=&buf
+ if e:=cmd.Run();e!=nil{return q,fmt.Errorf("external raw decoder: %w: %s",e,buf.String())};q.Decoded=a.n;if a.n!=want{return q,fmt.Errorf("external decoded extent")};return q,nil
+}
