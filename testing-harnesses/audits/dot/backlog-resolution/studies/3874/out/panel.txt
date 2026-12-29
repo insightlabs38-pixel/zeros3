@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeFinalExtentPage3861
+    regression_test.go:219: actual fragmented source count=31 page=-1 rows=0 calls=0 descriptor-capacity=0 dead=118858 alloc=14512 wall=66.29µs digest=acd9096e3d59131f911323e792bcbc243a96aa9ccf25eefd593a0492883bb3ba
+    regression_test.go:219: actual fragmented source count=31 page=0 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=29.865µs digest=acd9096e3d59131f911323e792bcbc243a96aa9ccf25eefd593a0492883bb3ba
+    regression_test.go:219: actual fragmented source count=31 page=128 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=36.946µs digest=acd9096e3d59131f911323e792bcbc243a96aa9ccf25eefd593a0492883bb3ba
+    regression_test.go:219: actual fragmented source count=31 page=256 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=36.515µs digest=acd9096e3d59131f911323e792bcbc243a96aa9ccf25eefd593a0492883bb3ba
+    regression_test.go:219: actual fragmented source count=31 page=1024 rows=31 calls=1 descriptor-capacity=4056 dead=118858 alloc=14512 wall=39.26µs digest=acd9096e3d59131f911323e792bcbc243a96aa9ccf25eefd593a0492883bb3ba
+    regression_test.go:219: actual fragmented source count=4096 page=-1 rows=0 calls=0 descriptor-capacity=0 dead=15798997 alloc=2322152 wall=1.852769ms digest=f02b6f175db425237a6d92168b2411830d3c7ac56bb65b942de94297cfd427f2
+    regression_test.go:219: actual fragmented source count=4096 page=0 rows=4096 calls=1 descriptor-capacity=524264 dead=15798997 alloc=2322152 wall=931.307µs digest=f02b6f175db425237a6d92168b2411830d3c7ac56bb65b942de94297cfd427f2
+    regression_test.go:219: actual fragmented source count=4096 page=128 rows=4096 calls=33 descriptor-capacity=16328 dead=15798997 alloc=520680 wall=2.705046ms digest=f02b6f175db425237a6d92168b2411830d3c7ac56bb65b942de94297cfd427f2
+    regression_test.go:219: actual fragmented source count=4096 page=256 rows=4096 calls=17 descriptor-capacity=32760 dead=15798997 alloc=548968 wall=1.949064ms digest=f02b6f175db425237a6d92168b2411830d3c7ac56bb65b942de94297cfd427f2
+    regression_test.go:219: actual fragmented source count=4096 page=1024 rows=4096 calls=5 descriptor-capacity=106496 dead=15798997 alloc=717640 wall=1.291086ms digest=f02b6f175db425237a6d92168b2411830d3c7ac56bb65b942de94297cfd427f2
+    regression_test.go:219: actual fragmented source count=8192 page=-1 rows=0 calls=0 descriptor-capacity=0 dead=31597994 alloc=4354792 wall=5.644842ms digest=946fcacbf543e2c43ee670177c67d227d3298d6bbf05e79933a09c1f85d92ff7
+    regression_test.go:219: actual fragmented source count=8192 page=0 rows=8192 calls=1 descriptor-capacity=876512 dead=31597994 alloc=4354792 wall=1.996445ms digest=946fcacbf543e2c43ee670177c67d227d3298d6bbf05e79933a09c1f85d92ff7
+    regression_test.go:219: actual fragmented source count=8192 page=128 rows=8192 calls=65 descriptor-capacity=16328 dead=31597994 alloc=1005800 wall=1.633658ms digest=946fcacbf543e2c43ee670177c67d227d3298d6bbf05e79933a09c1f85d92ff7
+    regression_test.go:219: actual fragmented source count=8192 page=256 rows=8192 calls=33 descriptor-capacity=32760 dead=31597994 alloc=1029608 wall=1.328136ms digest=946fcacbf543e2c43ee670177c67d227d3298d6bbf05e79933a09c1f85d92ff7
+    regression_test.go:219: actual fragmented source count=8192 page=1024 rows=8192 calls=9 descriptor-capacity=106496 dead=31597994 alloc=1194920 wall=1.43004ms digest=946fcacbf543e2c43ee670177c67d227d3298d6bbf05e79933a09c1f85d92ff7
+--- PASS: TestBacklogNativeFinalExtentPage3861 (2.07s)
+PASS

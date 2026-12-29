@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -212395,6 +212395,30 @@
+ 
+ // drop takes one name from an inode; without names it goes, but a file with open handles lives on in memory.
+ func (t *FileTree) drop(ino uint64) error {
++	return t.dropExtentPaged(ino, t.readDeleteExtentPage)
++}
++
++const ftDeleteExtentPage = 256
++
++// Snapshot one ordered page before mutating the working map. An iterator may
++// discover a following-node error while advancing after its current row.
++func (t *FileTree) readDeleteExtentPage(ino uint64, off int64, page []ftExt) ([]ftExt, error) {
++	it := t.st.view.iter(ftExtentKey(ino, off+1))
++	prefix := ftKey(ino, ftKindExtent)
++	for len(page) < ftDeleteExtentPage && it.next() && strings.HasPrefix(it.key, prefix) {
++		e, err := ftDecodeExtent(it.key, it.val)
++		if err != nil {
++			return nil, err
++		}
++		page = append(page, e)
++	}
++	if err := it.err(); err != nil {
++		return nil, err
++	}
++	return page, nil
++}
++
++func (t *FileTree) dropExtentPaged(ino uint64, page func(uint64, int64, []ftExt) ([]ftExt, error)) (err error) {
+ 	in, err := t.st.inode(ino)
+ 	if err != nil {
+ 		return err
+@@ -212418,19 +212442,44 @@
+ 	f := t.st.open[ino]
+ 	delta := t.st.view.delta
+ 	if in.typ == ftFile {
+-		ext, err := t.st.view.extents(ino, 0, ftMaxFile)
+-		if err != nil {
+-			return err
+-		}
+ 		if f != nil && f.handles > 0 {
++			// Open handles retain the complete old extent view exactly as before.
++			ext, err := t.st.view.extents(ino, 0, ftMaxFile)
++			if err != nil {
++				return err
++			}
+ 			f.lost = &ftView{s: t.st.s, delta: &ftRows{}}
+ 			for i := range ext {
+ 				f.lost.delta.set(ftExtentKey(ino, ext[i].end), ext[i].encode())
+ 			}
+-		}
+-		for i := range ext {
+-			delta.set(ftExtentKey(ino, ext[i].end), nil)
+-			t.dead += ext[i].n
++			for i := range ext {
++				delta.set(ftExtentKey(ino, ext[i].end), nil)
++				t.dead += ext[i].n
++			}
++		} else {
++			// The entry/counts have already changed. Even a path/errno failure
++			// cannot be treated as an ordinary pre-mutation refusal from here.
++			defer func() {
++				if err != nil && t.broken == nil {
++					t.broken = err
++				}
++			}()
++			var ext []ftExt
++			for off := int64(0); ; {
++				ext, err = page(ino, off, ext[:0])
++				if err != nil {
++					return err
++				}
++				for i := range ext {
++					delta.set(ftExtentKey(ino, ext[i].end), nil)
++					t.dead += ext[i].n
++				}
++				if len(ext) < ftDeleteExtentPage {
++					break
++				}
++				off = ext[len(ext)-1].end
++				clear(ext)
++			}
+ 		}
+ 	}
+ 	if t.meta {
