@@ -1,0 +1,110 @@
+// FileTreeAliasHistoryEvent reports the exact sorted relative paths of one
+// selected regular-file inode identity at an immutable generation. Empty
+// aliases mean the identity is not visible, not that a same-name replacement
+// shares its identity. Identity is local to one tree and explicit starting root.
+type FileTreeAliasHistoryEvent struct {
+ Generation uint64
+ Commitment [32]byte
+ Ino uint64
+ Aliases []string
+}
+type FileTreeAliasHistoryStats struct {
+ Refreshed,Events,EntryChanges,PostingVisits,FullScans int64
+ AliasBytes int64
+}
+type ftAliasHistoryState struct{aliases []string;deps []uint64}
+func ftAliasHistoryResolve(n *ftNames,id uint64)(ftAliasHistoryState,error){
+ var out ftAliasHistoryState
+ for _,edge:=range n.at[id]{
+  path,e:=n.path(edge.dir,edge.name);if e!=nil{return out,e};out.aliases=append(out.aliases,path)
+  dir:=edge.dir
+  for steps:=0;dir!=ftRootIno;steps++{
+   if steps>1<<16{return out,fmt.Errorf("tree alias history: ancestor cycle")}
+   out.deps=append(out.deps,dir);up:=n.at[dir];if len(up)!=1{return out,fmt.Errorf("tree alias history: ancestor")};dir=up[0].dir
+  }
+ }
+ slices.Sort(out.aliases);slices.Sort(out.deps);out.deps=slices.Compact(out.deps)
+ return out,nil
+}
+
+// FileTreeAliasHistory streams initial selected aliases and later changes over
+// an exact first-parent chain in ONE tree. The starting root must already be
+// independently trusted by the caller. It does not identify files across
+// forks, imports or arbitrary unrelated histories. Callback runs outside a
+// store read boundary. maxEvents/maxAliasBytes are cumulative delivered result
+// budgets, not total metadata traversal or RSS. The origin must contain each
+// selected regular-file identity; later disappearance and revert are explicit.
+func(s *Store) FileTreeAliasHistory(tree string,generations []uint64,origin [32]byte,ids []uint64,maxEvents,maxAliasBytes int64,emit func(FileTreeAliasHistoryEvent)error)(stats FileTreeAliasHistoryStats,err error){
+ if maxEvents<0||maxAliasBytes<0||emit==nil||origin==([32]byte{}){return stats,fmt.Errorf("tree alias history: budget, origin or emitter")}
+ for i,g:=range generations{if g==0||i>0&&g<=generations[i-1]{return stats,fmt.Errorf("tree alias history: explicit ordered generations")}}
+ wanted:=map[uint64]bool{};ord:=map[uint64]int{}
+ for i,id:=range ids{if id<=ftRootIno||wanted[id]{return stats,fmt.Errorf("tree alias history: duplicate or invalid inode")};wanted[id]=true;ord[id]=i}
+ if len(generations)==0||len(ids)==0{return stats,nil}
+ if int64(len(ids))>maxEvents{return stats,fmt.Errorf("tree alias history: event budget")}
+ var prev *FileTreeReader
+ defer func(){if prev!=nil{prev.Close()}}()
+ var names *ftNames
+ state:=make([]ftAliasHistoryState,len(ids))
+ postings:=map[uint64]map[uint64]bool{}
+ for _,gen:=range generations{
+  cur,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return stats,e}
+  e=func()error{
+   if prev==nil{if cur.root.commit!=origin{return fmt.Errorf("tree alias history: starting commitment")}}else if cur.root.ParentGen!=prev.root.Gen||cur.root.Parent!=prev.root.commit{return fmt.Errorf("tree alias history: noncontiguous generation")}
+   candidates:=map[uint64]bool{}
+   force:=prev==nil||cur.root.woven!=prev.root.woven||cur.root.meta!=prev.root.meta
+   e:=func()error{
+    defer s.beginRead()()
+    if force{
+     var e error;names,e=ftNamesOf(&cur.st.view,wanted);if e!=nil{return e};stats.FullScans++
+     for _,id:=range ids{
+      if prev==nil{in,e:=cur.st.inode(id);if e!=nil{return e};if in.typ!=ftFile||len(names.at[id])==0{return fmt.Errorf("tree alias history: origin regular file required")}}
+      candidates[id]=true
+     }
+     return nil
+    }
+    keys,e:=s.ftDiffKeys(prev.root,cur.root);if e!=nil{return e}
+    old,newer:=ftNear{v:&prev.st.view},ftNear{v:&cur.st.view}
+    affected:=func(typ uint8,id uint64){
+     if typ==ftDir{for target:=range postings[id]{candidates[target]=true;stats.PostingVisits++}}
+     if wanted[id]{candidates[id]=true}
+    }
+    for _,k:=range keys{
+     if k[8]!=ftKindEntry{continue}
+     a,ao,e:=old.get(k);if e!=nil{return e};b,bo,e:=newer.get(k);if e!=nil{return e}
+     if ao==bo&&bytes.Equal(a,b){continue};stats.EntryChanges++
+     edge:=ftName{ftKeyIno(k),strings.Clone(k[9:])}
+     if ao{
+      typ,id,e:=ftDecodeEntry(a);if e!=nil{return e}
+      if typ==ftDir||wanted[id]{
+       x:=names.at[id];at:=slices.Index(x,edge);if at<0{return fmt.Errorf("tree alias history: missing old entry")}
+       names.at[id]=slices.Delete(x,at,at+1);if len(names.at[id])==0{delete(names.at,id)}
+      }
+      affected(typ,id)
+     }
+     if bo{
+      typ,id,e:=ftDecodeEntry(b);if e!=nil{return e}
+      if typ==ftDir||wanted[id]{names.at[id]=append(names.at[id],edge)}
+      affected(typ,id)
+     }
+    }
+    return nil
+   }();if e!=nil{return e}
+   selected:=make([]int,0,len(candidates));for id:=range candidates{selected=append(selected,ord[id])};slices.Sort(selected)
+   for _,i:=range selected{
+    id:=ids[i];old:=state[i];next,e:=ftAliasHistoryResolve(names,id);if e!=nil{return e};stats.Refreshed++
+    for _,dir:=range old.deps{delete(postings[dir],id);if len(postings[dir])==0{delete(postings,dir)}}
+    for _,dir:=range next.deps{if postings[dir]==nil{postings[dir]=map[uint64]bool{}};postings[dir][id]=true}
+    state[i]=next
+    if prev!=nil&&slices.Equal(old.aliases,next.aliases){continue}
+    if stats.Events>=maxEvents{return fmt.Errorf("tree alias history: event budget")}
+    var n int64;for _,path:=range next.aliases{if int64(len(path))>maxAliasBytes-stats.AliasBytes-n{return fmt.Errorf("tree alias history: alias byte budget")};n+=int64(len(path))}
+    if e=emit(FileTreeAliasHistoryEvent{cur.root.Gen,cur.root.commit,id,slices.Clone(next.aliases)});e!=nil{return e}
+    stats.Events++;stats.AliasBytes+=n
+   }
+   return nil
+  }()
+  if e!=nil{cur.Close();return stats,e}
+  if prev!=nil{prev.Close()};prev=cur
+ }
+ return stats,nil
+}
