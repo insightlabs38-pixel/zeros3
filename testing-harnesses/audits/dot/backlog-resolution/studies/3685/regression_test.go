@@ -373,3 +373,79 @@ func TestBacklogNativeRepeatedDeltaClosure3685(t *testing.T) {
 		}
 	}
 }
+func TestBacklogNativeDeltaPairControls3685(t *testing.T) {
+	must := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	s, e := OpenStore(t.TempDir())
+	must(e)
+	defer s.Close()
+	stage := func(size int64, spans []testSparseSpan3660) *VolumeRoot {
+		w, e := s.volumeCreateWriter(size, VolumeGeometry{})
+		must(e)
+		defer w.Close()
+		func() {
+			defer s.beginOp()()
+			_, _, _, e = stageSparseInteriors3660(w, coalesceAndroidFill3660(spans))
+			must(e)
+		}()
+		r, e := w.Commit()
+		must(e)
+		return r
+	}
+	const half = int64(16 << 20)
+	// Same target physical subtree at two locations: only one location agrees
+	// with base. A target-only memo or global set difference would be wrong.
+	p, q := [4]byte{1, 2, 3, 4}, [4]byte{5, 6, 7, 8}
+	base := stage(2*half, []testSparseSpan3660{{start: 0, end: half, kind: 0xcac2, fill: p}, {start: half, end: 2 * half, kind: 0xcac2, fill: q}})
+	target := stage(2*half, []testSparseSpan3660{{start: 0, end: 2 * half, kind: 0xcac2, fill: p}})
+	got, ok := s.volDeltaRepeatedNeeds(target, base)
+	if !ok {
+		t.Fatal("controlled repeated target pair absent")
+	}
+	a, e := planBundleChunks(got)
+	must(e)
+	legacy, e := s.volNeedsOfMode(target, base, map[[32]byte]bool{}, false)
+	must(e)
+	b, e := planBundleChunks(legacy)
+	must(e)
+	if !reflect.DeepEqual(a, b) || len(a) == 0 {
+		t.Fatal("position-aware exact closure", a, b)
+	}
+	repeatedData := sha256.Sum256(bytes.Repeat(p[:], 65536/4))
+	found := false
+	for _, x := range a {
+		if x.sha == repeatedData {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("changed location must retain globally shared data identity")
+	}
+	smaller := stage(65536, []testSparseSpan3660{{start: 0, end: 65536, kind: 0xcac2, fill: p}})
+	if _, ok := s.volDeltaRepeatedNeeds(target, smaller); ok {
+		t.Fatal("lower root admitted")
+	}
+	a, e = s.volNeeds(target, smaller)
+	must(e)
+	legacy, e = s.volNeedsOfMode(target, smaller, map[[32]byte]bool{}, false)
+	must(e)
+	b, e = planBundleChunks(legacy)
+	must(e)
+	if !reflect.DeepEqual(a, b) {
+		t.Fatal("lower root fallback")
+	}
+	broken := *target
+	broken.tree.sum = sha256.Sum256([]byte("missing local synthetic map identity"))
+	if _, ok := s.volDeltaRepeatedNeeds(&broken, base); ok {
+		t.Fatal("missing node accepted")
+	}
+	_, e = s.volNeeds(&broken, base)
+	_, f := s.volNeedsOfMode(&broken, base, map[[32]byte]bool{}, false)
+	if e == nil || fmt.Sprint(e) != fmt.Sprint(f) {
+		t.Fatal("missing node fallback", e, f)
+	}
+}

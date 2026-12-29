@@ -12,4 +12,4 @@ blob=$(git hash-object "$w/zeros3.go");test "$blob" = 5969c9b4d918d1fa6a17a94a6f
 if ! test -x "$base/zs-android-sparse3535/root/usr/bin/img2simg";then bash recovery-support/restore-android-sparse3535.sh;fi
 python studies/3654/producer.py "$base" >"$w/producer.json";cmp studies/3654/out/producer.json "$w/producer.json"
 python studies/3659/producer.py "$base" >"$w/producer2.json";cmp studies/3659/out/producer.json "$w/producer2.json"
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3685 '^TestBacklogNativeRepeatedDeltaClosure3685$' producer_guard235_test.go owner_helpers1467_test.go studies/3685/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh "$w/zeros3.go" "$blob" studies/3685 '^TestBacklogNative(RepeatedDeltaClosure|DeltaPairControls)3685$' producer_guard235_test.go owner_helpers1467_test.go studies/3685/out
