@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeMetadataProof3908
+    regression_test.go:332: actual metadata scope=/gzip.py list=false xattrs=true wire=17638
+    regression_test.go:332: actual metadata scope=/proof-hardlink list=false xattrs=true wire=17645
+    regression_test.go:332: actual metadata scope=/proof-symlink list=false xattrs=true wire=10793
+    regression_test.go:332: actual metadata scope=/missing list=false xattrs=false wire=6224
+    regression_test.go:332: actual metadata scope=/asyncio list=true xattrs=true wire=42905
+    regression_test.go:332: actual metadata scope=/ list=true xattrs=true wire=183189
+    regression_test.go:355: actual metadata proof scopes=6 root entries=203 asyncio entries=34 total=183267 individual=278394 source retired
+--- PASS: TestBacklogNativeMetadataProof3908 (0.52s)
+PASS
