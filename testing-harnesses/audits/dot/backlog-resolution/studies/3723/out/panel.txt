@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeRepeatedPairRandom3660
+--- PASS: TestBacklogNativeRepeatedPairRandom3660 (0.47s)
+=== RUN   TestBacklogNativeRepeatedPairAdmission3723
+--- PASS: TestBacklogNativeRepeatedPairAdmission3723 (0.00s)
+=== RUN   TestBacklogNativeRepeatedPairDiff3660
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-4096
+    regression_test.go:309: actual logical=134217728 block=4096 ranges=[{81924096 33554432}] wall=162.616µs
+    regression_test.go:309: actual logical=134217728 block=4096 ranges=[{12288 67108864} {81924096 33554432}] wall=64.086µs
+    regression_test.go:309: actual logical=134217728 block=4096 ranges=[{81924096 33554432}] wall=53.11µs
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-65536
+    regression_test.go:309: actual logical=134217728 block=65536 ranges=[{81985536 33488896}] wall=28.603µs
+    regression_test.go:309: actual logical=134217728 block=65536 ranges=[{65536 67043328} {81985536 33488896}] wall=14.072µs
+    regression_test.go:309: actual logical=134217728 block=65536 ranges=[{81985536 33488896}] wall=20.912µs
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-4096
+    regression_test.go:309: actual logical=4398046511104 block=4096 ranges=[{2199023284224 1099511627776}] wall=636.662µs
+    regression_test.go:309: actual logical=4398046511104 block=4096 ranges=[{12288 1099511627776} {2199023284224 1099511627776}] wall=140.592µs
+    regression_test.go:309: actual logical=4398046511104 block=4096 ranges=[{2199023284224 1099511627776}] wall=95.684µs
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-65536
+    regression_test.go:309: actual logical=4398046511104 block=65536 ranges=[{2199023321088 1099511562240}] wall=497.421µs
+    regression_test.go:309: actual logical=4398046511104 block=65536 ranges=[{65536 1099511562240} {2199023321088 1099511562240}] wall=114.643µs
+    regression_test.go:309: actual logical=4398046511104 block=65536 ranges=[{2199023321088 1099511562240}] wall=93.581µs
+--- PASS: TestBacklogNativeRepeatedPairDiff3660 (2.34s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-4096 (0.07s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-65536 (0.09s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-4096 (0.14s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-65536 (2.05s)
+PASS
