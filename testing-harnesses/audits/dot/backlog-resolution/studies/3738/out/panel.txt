@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeGiantRepeatArchive3738
+=== RUN   TestBacklogNativeGiantRepeatArchive3738/mixed4TiB-4096
+    regression_test.go:288: actual virtual4TiB uncommitted selected exact source spans=32774 coalesced=8 native blocks=4096 mapped=2199023255552 delegated=0 unique data=131072 map=39844 calls=1217 named=12288 copied=0 wall=5.319574ms allocated=1938512
+    regression_test.go:378: actual committed and source-retired giant archive logical=4398046511104 physical=45568 records=32 compact rows=7 portable={"flattened": 7, "portable_rows": 7, "probes": 32}
+=== RUN   TestBacklogNativeGiantRepeatArchive3738/mixed4TiB-65536
+    regression_test.go:288: actual virtual4TiB uncommitted selected exact source spans=32774 coalesced=8 native blocks=65536 mapped=2199023124480 delegated=131072 unique data=131072 map=39676 calls=705 named=0 copied=12288 wall=30.433119ms allocated=4054440
+    regression_test.go:378: actual committed and source-retired giant archive logical=4398046511104 physical=45568 records=24 compact rows=9 portable={"flattened": 7, "portable_rows": 9, "probes": 32}
+--- PASS: TestBacklogNativeGiantRepeatArchive3738 (3.03s)
+    --- PASS: TestBacklogNativeGiantRepeatArchive3738/mixed4TiB-4096 (0.56s)
+    --- PASS: TestBacklogNativeGiantRepeatArchive3738/mixed4TiB-65536 (2.48s)
+PASS
