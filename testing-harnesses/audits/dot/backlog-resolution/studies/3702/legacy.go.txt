@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: 0BSD
+// ARM and big-endian PowerPC inverse adaptation of XZ Utils v5.8.1
+// arm.c and powerpc.c, Igor Pavlov and Lasse Collin.
+// Only complete words are processed; caller retains the short suffix.
+func legacyBCJInverse3701(id byte,p []byte,start uint32)int{
+ n:=len(p)&^3
+ for i:=0;i<n;i+=4{
+  pc:=start+uint32(i)
+  switch id{
+  case 7:
+   v:=binary.LittleEndian.Uint32(p[i:])
+   if v>>24==0xeb{
+    v=0xeb000000|((v-((pc+8)>>2))&0xffffff)
+    binary.LittleEndian.PutUint32(p[i:],v)
+   }
+  case 5:
+   v:=binary.BigEndian.Uint32(p[i:])
+   if v&0xfc000003==0x48000001{
+    v=0x48000001|(((v&0x03fffffc)-pc)&0x03fffffc)
+    binary.BigEndian.PutUint32(p[i:],v)
+   }
+  default:return 0
+  }
+ }
+ return n
+}
