@@ -1,0 +1,4 @@
+  File "/tmp/zs-resume/studies/3836/reference.py", line 49
+    cases.extend([(g,tuple(range(cols))),(g,(0,cols//4,cols//2,cols-1)),(g,tuple(sorted(random.Random(g+3794).sample(range(cols),min(8,cols))))])
+                                                                                                                                               ^
+SyntaxError: closing parenthesis ']' does not match opening parenthesis '('
