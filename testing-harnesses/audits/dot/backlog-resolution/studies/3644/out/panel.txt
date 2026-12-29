@@ -1,0 +1,61 @@
+=== RUN   TestBacklogNativeCLRKeyRun3644
+=== RUN   TestBacklogNativeCLRKeyRun3644/microsoft.codeanalysis.common-1048576
+    large_holdout_test.go:136: actual microsoft.codeanalysis.common threshold=1048576 candidate=false refs logical payload=1150066 run_files=106 written=15767882 stored=14617816 wall=2.657958326s alloc=220984016 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb comps=1910
+    large_holdout_test.go:136: actual microsoft.codeanalysis.common threshold=1048576 candidate=true refs logical payload=1150066 run_files=106 written=11026522 stored=11026522 wall=2.221892559s alloc=213802096 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb comps=1910
+    large_holdout_test.go:136: actual microsoft.codeanalysis.common threshold=1048576 candidate=true refs logical payload=1150066 run_files=106 written=11026522 stored=11026522 wall=2.045107572s alloc=213802208 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb comps=1910
+    large_holdout_test.go:136: actual microsoft.codeanalysis.common threshold=1048576 candidate=false refs logical payload=1150066 run_files=106 written=15767882 stored=14617816 wall=2.160723352s alloc=220984072 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb comps=1910
+=== RUN   TestBacklogNativeCLRKeyRun3644/newtonsoft.json-1048576
+    large_holdout_test.go:136: actual newtonsoft.json threshold=1048576 candidate=false refs logical payload=205432 run_files=22 written=3549644 stored=3344212 wall=1.249504069s alloc=50092648 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd comps=268
+    large_holdout_test.go:136: actual newtonsoft.json threshold=1048576 candidate=true refs logical payload=205432 run_files=22 written=2507226 stored=2507226 wall=201.48013ms alloc=48418880 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd comps=268
+    large_holdout_test.go:136: actual newtonsoft.json threshold=1048576 candidate=true refs logical payload=205432 run_files=22 written=2507226 stored=2507226 wall=201.831236ms alloc=48418896 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd comps=268
+    large_holdout_test.go:136: actual newtonsoft.json threshold=1048576 candidate=false refs logical payload=205432 run_files=22 written=3549644 stored=3344212 wall=204.219894ms alloc=50092672 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd comps=268
+=== RUN   TestBacklogNativeCLRKeyRun3644/system.text.json-1048576
+    large_holdout_test.go:136: actual system.text.json threshold=1048576 candidate=false refs logical payload=177795 run_files=18 written=3078030 stored=2900235 wall=164.493508ms alloc=47455608 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27 comps=199
+    large_holdout_test.go:136: actual system.text.json threshold=1048576 candidate=true refs logical payload=177795 run_files=18 written=2174269 stored=2174269 wall=171.532608ms alloc=46003448 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27 comps=199
+    large_holdout_test.go:136: actual system.text.json threshold=1048576 candidate=true refs logical payload=177795 run_files=18 written=2174269 stored=2174269 wall=907.887868ms alloc=46003216 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27 comps=199
+    large_holdout_test.go:136: actual system.text.json threshold=1048576 candidate=false refs logical payload=177795 run_files=18 written=3078030 stored=2900235 wall=208.103832ms alloc=47455792 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27 comps=199
+=== RUN   TestBacklogNativeCLRKeyRun3644/roslyn-1048576
+    large_holdout_test.go:136: actual roslyn threshold=1048576 candidate=false refs logical payload=2295235 run_files=215 written=31447130 stored=29151895 wall=2.927951285s alloc=412300992 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+    large_holdout_test.go:136: actual roslyn threshold=1048576 candidate=true refs logical payload=2295235 run_files=215 written=21990334 stored=21990334 wall=2.746802288s alloc=397980712 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+    large_holdout_test.go:136: actual roslyn threshold=1048576 candidate=true refs logical payload=2295235 run_files=215 written=21990334 stored=21990334 wall=2.677987404s alloc=397980648 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+    large_holdout_test.go:136: actual roslyn threshold=1048576 candidate=false refs logical payload=2295235 run_files=215 written=31447130 stored=29151895 wall=2.452940538s alloc=412301064 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+=== RUN   TestBacklogNativeCLRKeyRun3644/roslyn-33554432
+    large_holdout_test.go:136: actual roslyn threshold=33554432 candidate=false refs logical payload=2295235 run_files=58 written=31447130 stored=29151895 wall=3.45228942s alloc=570584096 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+    large_holdout_test.go:136: actual roslyn threshold=33554432 candidate=true refs logical payload=2295235 run_files=58 written=21990177 stored=21990177 wall=2.630798749s alloc=556254584 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+    large_holdout_test.go:136: actual roslyn threshold=33554432 candidate=true refs logical payload=2295235 run_files=58 written=21990177 stored=21990177 wall=2.519091344s alloc=556254520 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+    large_holdout_test.go:136: actual roslyn threshold=33554432 candidate=false refs logical payload=2295235 run_files=58 written=31447130 stored=29151895 wall=2.494853058s alloc=570584112 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842 comps=2472
+--- PASS: TestBacklogNativeCLRKeyRun3644 (51.68s)
+    --- PASS: TestBacklogNativeCLRKeyRun3644/microsoft.codeanalysis.common-1048576 (11.93s)
+    --- PASS: TestBacklogNativeCLRKeyRun3644/newtonsoft.json-1048576 (2.32s)
+    --- PASS: TestBacklogNativeCLRKeyRun3644/system.text.json-1048576 (2.21s)
+    --- PASS: TestBacklogNativeCLRKeyRun3644/roslyn-1048576 (17.13s)
+    --- PASS: TestBacklogNativeCLRKeyRun3644/roslyn-33554432 (18.07s)
+=== RUN   TestBacklogNativePrivateSpool3644
+=== RUN   TestBacklogNativePrivateSpool3644/cap1048576-widefalse
+=== RUN   TestBacklogNativePrivateSpool3644/cap1048576-widetrue
+=== RUN   TestBacklogNativePrivateSpool3644/cap65536-widefalse
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=220004 staged payload file=100018 logical written=320022
+=== RUN   TestBacklogNativePrivateSpool3644/cap65536-widetrue
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=380004 staged payload file=100018 logical written=480022
+=== RUN   TestBacklogNativePrivateSpool3644/cap256-widefalse
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=220004 staged payload file=100018 logical written=320022
+=== RUN   TestBacklogNativePrivateSpool3644/cap256-widetrue
+    regression_test.go:102: arm0 private run files=4 bytes=400018 staged payload file=0 logical written=500036
+    regression_test.go:102: arm1 private run files=4 bytes=380004 staged payload file=100018 logical written=480022
+--- PASS: TestBacklogNativePrivateSpool3644 (0.18s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap1048576-widefalse (0.02s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap1048576-widetrue (0.02s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap65536-widefalse (0.04s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap65536-widetrue (0.03s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap256-widefalse (0.04s)
+    --- PASS: TestBacklogNativePrivateSpool3644/cap256-widetrue (0.03s)
+=== RUN   TestBacklogNativePrivateSpoolFault3644
+=== RUN   TestBacklogNativePrivateSpoolFault3644/payload
+=== RUN   TestBacklogNativePrivateSpoolFault3644/key
+--- PASS: TestBacklogNativePrivateSpoolFault3644 (0.00s)
+    --- PASS: TestBacklogNativePrivateSpoolFault3644/payload (0.00s)
+    --- PASS: TestBacklogNativePrivateSpoolFault3644/key (0.00s)
+PASS

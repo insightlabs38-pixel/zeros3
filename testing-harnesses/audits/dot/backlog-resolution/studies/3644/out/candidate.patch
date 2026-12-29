@@ -1,0 +1,184 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "498c7107d276ab33b5ae3a317a80761dfd86b6b9b2aae77a40e1f74bfdaf85d0"
+ 
+ // END rgProducerSource
+ 
+@@ -331762,6 +331762,7 @@
+ 	limit, size, chunkSize int64
+ 	max, count             int
+ 	sealed                 bool
++	keyOnly                bool // internal CLR external sort; no persisted format
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+@@ -331789,6 +331790,9 @@
+ 	if _, e = s.w.Write(s.mem); e != nil {
+ 		return e
+ 	}
++	if s.keyOnly {
++		s.chunkSize = int64(len(s.mem))
++	}
+ 	s.mem = nil
+ 	return s.flushRun() // the staged index (any length) becomes the first run
+ }
+@@ -331855,6 +331859,9 @@
+ 		a, b := s.index[i], s.index[j]
+ 		return a.pos < b.pos || a.pos == b.pos && (a.fileOff < b.fileOff || a.fileOff == b.fileOff && a.seq < b.seq)
+ 	})
++	if s.keyOnly {
++		return s.flushKeyRun()
++	}
+ 	run, e := os.CreateTemp(filepath.Dir(s.f.Name()), "zeros3-ref-run-*")
+ 	if e != nil {
+ 		return e
+@@ -331909,13 +331916,17 @@
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ type repIXrunCursor struct {
+-	f   *os.File
+-	r   *bufio.Reader
+-	ref repIXsortRef
++	f        *os.File
++	r        *bufio.Reader
++	ref      repIXsortRef
++	keyWidth byte
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ func (c *repIXrunCursor) next() error {
++	if c.keyWidth != 0 {
++		return c.nextKey()
++	}
+ 	var h [30]byte
+ 	if _, e := io.ReadFull(c.r, h[:]); e != nil {
+ 		return e
+@@ -331989,6 +332000,16 @@
+ 		}
+ 		c := &repIXrunCursor{f: f, r: bufio.NewReaderSize(f, 4096)}
+ 		cursors = append(cursors, c)
++		if s.keyOnly {
++			width, err := c.r.ReadByte()
++			if err != nil {
++				return err
++			}
++			if width != 22 && width != 38 {
++				return repIXbad("sorted reference key width")
++			}
++			c.keyWidth = width
++		}
+ 		if e = c.next(); e != nil {
+ 			return e
+ 		}
+@@ -332005,7 +332026,18 @@
+ 		} else {
+ 			buf = buf[:x.n]
+ 		}
+-		if _, e := io.ReadFull(c.r, buf); e != nil {
++		if s.keyOnly {
++			if x.dataOff < 0 || x.dataOff > s.chunkSize || int64(x.n) > s.chunkSize-x.dataOff {
++				return repIXbad("sorted reference payload range")
++			}
++			n, e := s.f.ReadAt(buf, x.dataOff)
++			if e != nil && e != io.EOF {
++				return e
++			}
++			if n != len(buf) {
++				return io.ErrUnexpectedEOF
++			}
++		} else if _, e := io.ReadFull(c.r, buf); e != nil {
+ 			return e
+ 		}
+ 		if e := dst.Append(x.pos, x.stream, x.class, buf); e != nil {
+@@ -339296,6 +339328,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	sorted.keyOnly = true
+ 	defer sorted.Close()
+ 	var emitErr error
+ 	emit := func(s *repCLSlot, stream uint8, cls int, b []byte) {
+@@ -342172,3 +342205,78 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// flushKeyRun writes only private sorted metadata; the append-only payload
++// remains in the staging file until the final merge finishes.
++func (s *repIXSortedRefSpool) flushKeyRun() error {
++	narrow := true
++	for _, x := range s.index {
++		if uint64(x.pos) > math.MaxUint32 || uint64(x.fileOff) > math.MaxUint32 || uint64(x.dataOff) > math.MaxUint32 || uint64(x.seq) > math.MaxUint32 {
++			narrow = false
++			break
++		}
++	}
++	width := byte(38)
++	if narrow {
++		width = 22
++	}
++	run, e := os.CreateTemp(filepath.Dir(s.f.Name()), "zeros3-ref-run-*")
++	if e != nil {
++		return e
++	}
++	s.runs = append(s.runs, run.Name())
++	defer run.Close()
++	w := bufio.NewWriterSize(run, 64<<10)
++	if e = w.WriteByte(width); e != nil {
++		return e
++	}
++	var h [38]byte
++	for _, x := range s.index {
++		if narrow {
++			binary.LittleEndian.PutUint32(h[:], uint32(x.pos))
++			binary.LittleEndian.PutUint32(h[4:], uint32(x.fileOff))
++			binary.LittleEndian.PutUint32(h[8:], uint32(x.dataOff))
++			binary.LittleEndian.PutUint32(h[12:], uint32(x.seq))
++			binary.LittleEndian.PutUint32(h[16:], x.n)
++			h[20], h[21] = x.stream, x.class
++		} else {
++			binary.LittleEndian.PutUint64(h[:], uint64(x.pos))
++			binary.LittleEndian.PutUint64(h[8:], uint64(x.fileOff))
++			binary.LittleEndian.PutUint64(h[16:], uint64(x.dataOff))
++			binary.LittleEndian.PutUint64(h[24:], uint64(x.seq))
++			binary.LittleEndian.PutUint32(h[32:], x.n)
++			h[36], h[37] = x.stream, x.class
++		}
++		if n, e := w.Write(h[:width]); e != nil {
++			return e
++		} else if n != int(width) {
++			return io.ErrShortWrite
++		}
++	}
++	if e = w.Flush(); e != nil {
++		return e
++	}
++	if e = run.Close(); e != nil {
++		return e
++	}
++	s.index = s.index[:0]
++	return nil
++}
++func (c *repIXrunCursor) nextKey() error {
++	var h [38]byte
++	if c.keyWidth != 22 && c.keyWidth != 38 {
++		return repIXbad("sorted reference key width")
++	}
++	if _, e := io.ReadFull(c.r, h[:c.keyWidth]); e != nil {
++		return e
++	}
++	if c.keyWidth == 22 {
++		c.ref = repIXsortRef{pos: int64(binary.LittleEndian.Uint32(h[:])), fileOff: int64(binary.LittleEndian.Uint32(h[4:])), dataOff: int64(binary.LittleEndian.Uint32(h[8:])), seq: int64(binary.LittleEndian.Uint32(h[12:])), n: binary.LittleEndian.Uint32(h[16:]), stream: h[20], class: h[21]}
++	} else {
++		c.ref = repIXsortRef{pos: int64(binary.LittleEndian.Uint64(h[:])), fileOff: int64(binary.LittleEndian.Uint64(h[8:])), dataOff: int64(binary.LittleEndian.Uint64(h[16:])), seq: int64(binary.LittleEndian.Uint64(h[24:])), n: binary.LittleEndian.Uint32(h[32:]), stream: h[36], class: h[37]}
++	}
++	if c.ref.n > 16<<20 || c.ref.pos < 0 || c.ref.fileOff < 0 || c.ref.seq < 0 || c.ref.dataOff < 0 {
++		return repIXbad("sorted reference key run")
++	}
++	return nil
++}
