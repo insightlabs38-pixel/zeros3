@@ -1,0 +1,161 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ed2db7744dd765e401447b01730ca6221036c45ab89859e5caa5d1b54ddf46b1"
++const rgProducerSource = "9f75e528bf116a64e240b73551a97e8de9ba2cc61cf79781936bf917db0e4106"
+ 
+ // END rgProducerSource
+ 
+@@ -217728,6 +217728,7 @@
+ }
+ 
+ 
++
+ // FileTreePathHistoryEvent is the exact logical state of one requested path
+ // at a selected immutable generation. Digest is a logical SHA-256 for regular
+ // files (zero otherwise), not a physical extent or root commitment. Directory
+@@ -217746,8 +217747,9 @@
+ // and delivered event counts. The caller budget applies to logical bytes
+ // hashed, not to total process memory or metadata traversal.
+ type FileTreePathHistoryStats struct {
+-	Refreshed, Events int64
+-	ContentBytes      int64
++	Refreshed, Events            int64
++	ContentBytes                 int64
++	PostingVisits, FullScanPaths int64 // candidate geometry, not wall-time metrics
+ }
+ 
+ type ftHistoryState struct {
+@@ -217756,6 +217758,53 @@
+ 	ids     []uint64
+ }
+ 
++type ftHistoryPostings struct {
++	entries             map[string][]int
++	terminal, ancestors map[uint64][]int
++}
++
++func ftHistoryPostingUpdate[K comparable](m map[K][]int, old, next []K, i int) error {
++	p := 0
++	for p < len(old) && p < len(next) && old[p] == next[p] {
++		p++
++	}
++	// Shared prefix (notably root-directory postings) stays untouched.
++	for _, k := range old[p:] {
++		row := m[k]
++		at := slices.Index(row, i)
++		if at < 0 {
++			return fmt.Errorf("tree history: missing dependency posting")
++		}
++		row[at] = row[len(row)-1]
++		row = row[:len(row)-1]
++		if len(row) == 0 {
++			delete(m, k)
++		} else {
++			m[k] = row
++		}
++	}
++	for _, k := range next[p:] {
++		m[k] = append(m[k], i)
++	}
++	return nil
++}
++func (p *ftHistoryPostings) update(i int, old, next ftHistoryState) error {
++	if e := ftHistoryPostingUpdate(p.entries, old.entries, next.entries, i); e != nil {
++		return e
++	}
++	if e := ftHistoryPostingUpdate(p.ancestors, old.ids, next.ids, i); e != nil {
++		return e
++	}
++	var a, b []uint64
++	if old.event.Found {
++		a = []uint64{old.event.Info.Ino}
++	}
++	if next.event.Found {
++		b = []uint64{next.event.Info.Ino}
++	}
++	return ftHistoryPostingUpdate(p.terminal, a, b, i)
++}
++
+ func ftHistorySame(a, b FileTreePathHistoryEvent) bool {
+ 	return a.Found == b.Found && reflect.DeepEqual(a.Info, b.Info) && reflect.DeepEqual(a.Xattrs, b.Xattrs) && a.Digest == b.Digest
+ }
+@@ -217864,6 +217913,7 @@
+ 		return stats, nil
+ 	}
+ 	cache := make([]ftHistoryState, len(paths))
++	postings := ftHistoryPostings{map[string][]int{}, map[uint64][]int{}, map[uint64][]int{}}
+ 	var prev *FileTreeReader
+ 	defer func() {
+ 		if prev != nil {
+@@ -217938,31 +217988,35 @@
+ 				}
+ 			}
+ 			forceAll := prev == nil || cur.root.woven != prev.root.woven || cur.root.meta != prev.root.meta
+-			for i, path := range paths {
+-				old := &cache[i]
+-				pick := forceAll
+-				if !pick {
+-					for _, k := range old.entries {
+-						if entries[k] {
+-							pick = true
+-							break
+-						}
+-					}
+-					if !pick {
+-						for _, id := range old.ids {
+-							if types[id] {
+-								pick = true
+-								break
+-							}
+-						}
+-					}
+-					if old.event.Found && terminal[old.event.Info.Ino] {
+-						pick = true
++			var selected []int
++			if forceAll {
++				stats.FullScanPaths += int64(len(paths))
++				selected = make([]int, len(paths))
++				for i := range selected {
++					selected[i] = i
++				}
++			} else {
++				seen := map[int]bool{}
++				mark := func(ids []int) {
++					stats.PostingVisits += int64(len(ids))
++					for _, i := range ids {
++						seen[i] = true
+ 					}
+ 				}
+-				if !pick {
+-					continue
++				for k := range entries {
++					mark(postings.entries[k])
++				}
++				for id := range terminal {
++					mark(postings.terminal[id])
++				}
++				for id := range types {
++					mark(postings.ancestors[id])
+ 				}
++				selected = slices.Sorted(maps.Keys(seen))
++			}
++			for _, i := range selected {
++				path := paths[i]
++				old := &cache[i]
+ 				stats.Refreshed++
+ 				prior := old
+ 				if forceAll {
+@@ -217973,6 +218027,9 @@
+ 					return e
+ 				}
+ 				changed := prev == nil || !ftHistorySame(old.event, x.event)
++				if e = postings.update(i, *old, x); e != nil {
++					return e
++				}
+ 				cache[i] = x
+ 				if changed {
+ 					event := x.event
