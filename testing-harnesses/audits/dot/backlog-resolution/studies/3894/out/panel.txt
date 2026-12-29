@@ -1,0 +1,42 @@
+=== RUN   TestBacklogNativeExplicitVolumeProof3894
+=== RUN   TestBacklogNativeExplicitVolumeProof3894/source-64MiB
+    regression_test.go:148: source-64MiB gen=2 runs=0 mode=clustered requested=107520 wire=41290
+    regression_test.go:148: source-64MiB gen=2 runs=0 mode=fragmented requested=107520 wire=873606
+    regression_test.go:148: source-64MiB gen=2 runs=0 mode=holes requested=107520 wire=41290
+    regression_test.go:148: source-64MiB gen=2 runs=0 mode=wide requested=3154944 wire=1579090
+    regression_test.go:148: source-64MiB gen=2 runs=0 mode=EOF requested=1216 wire=493
+    regression_test.go:148: source-64MiB gen=6 runs=2 mode=clustered requested=107520 wire=45753
+    regression_test.go:148: source-64MiB gen=6 runs=2 mode=fragmented requested=107520 wire=890465
+    regression_test.go:148: source-64MiB gen=6 runs=2 mode=holes requested=107520 wire=45753
+    regression_test.go:148: source-64MiB gen=6 runs=2 mode=wide requested=3154944 wire=1595949
+    regression_test.go:148: source-64MiB gen=6 runs=2 mode=EOF requested=1216 wire=824
+    regression_test.go:187: source-64MiB exact native offline envelopes=10, source retired
+=== RUN   TestBacklogNativeExplicitVolumeProof3894/source-3TiB
+    regression_test.go:148: source-3TiB gen=2 runs=0 mode=clustered requested=107520 wire=45568
+    regression_test.go:148: source-3TiB gen=2 runs=0 mode=fragmented requested=107520 wire=877884
+    regression_test.go:148: source-3TiB gen=2 runs=0 mode=holes requested=107520 wire=45568
+    regression_test.go:148: source-3TiB gen=2 runs=0 mode=wide requested=3154944 wire=1583368
+    regression_test.go:148: source-3TiB gen=2 runs=0 mode=EOF requested=1216 wire=8300
+    regression_test.go:148: source-3TiB gen=6 runs=2 mode=clustered requested=107520 wire=50039
+    regression_test.go:148: source-3TiB gen=6 runs=2 mode=fragmented requested=107520 wire=894751
+    regression_test.go:148: source-3TiB gen=6 runs=2 mode=holes requested=107520 wire=50039
+    regression_test.go:148: source-3TiB gen=6 runs=2 mode=wide requested=3154944 wire=1600235
+    regression_test.go:148: source-3TiB gen=6 runs=2 mode=EOF requested=1216 wire=8639
+    regression_test.go:187: source-3TiB exact native offline envelopes=10, source retired
+=== RUN   TestBacklogNativeExplicitVolumeProof3894/source-64KiB-block
+    regression_test.go:148: source-64KiB-block gen=2 runs=0 mode=clustered requested=107520 wire=68461
+    regression_test.go:148: source-64KiB-block gen=2 runs=0 mode=fragmented requested=107520 wire=1576617
+    regression_test.go:148: source-64KiB-block gen=2 runs=0 mode=holes requested=107520 wire=68461
+    regression_test.go:148: source-64KiB-block gen=2 runs=0 mode=wide requested=3154944 wire=1576617
+    regression_test.go:148: source-64KiB-block gen=2 runs=0 mode=EOF requested=1216 wire=2521
+    regression_test.go:148: source-64KiB-block gen=6 runs=1 mode=clustered requested=107520 wire=68786
+    regression_test.go:148: source-64KiB-block gen=6 runs=1 mode=fragmented requested=107520 wire=1576942
+    regression_test.go:148: source-64KiB-block gen=6 runs=1 mode=holes requested=107520 wire=68786
+    regression_test.go:148: source-64KiB-block gen=6 runs=1 mode=wide requested=3154944 wire=1576942
+    regression_test.go:148: source-64KiB-block gen=6 runs=1 mode=EOF requested=1216 wire=2846
+    regression_test.go:187: source-64KiB-block exact native offline envelopes=10, source retired
+--- PASS: TestBacklogNativeExplicitVolumeProof3894 (0.42s)
+    --- PASS: TestBacklogNativeExplicitVolumeProof3894/source-64MiB (0.18s)
+    --- PASS: TestBacklogNativeExplicitVolumeProof3894/source-3TiB (0.10s)
+    --- PASS: TestBacklogNativeExplicitVolumeProof3894/source-64KiB-block (0.12s)
+PASS

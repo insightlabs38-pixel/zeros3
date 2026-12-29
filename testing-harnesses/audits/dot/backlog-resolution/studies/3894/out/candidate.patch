@@ -1,0 +1,337 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "1e14e0c4291c4ddbdf8977414aba884d854913850174aa1ded187b45797fb01a"
+ 
+ // END rgProducerSource
+ 
+@@ -202205,6 +202205,325 @@
+ 	return rd, nil
+ }
+ 
++
++// VolumeProofRange is an ordered byte range of an immutable native volume.
++type VolumeProofRange struct{ Off, Len int64 }
++
++func volumeProofRequest(q []VolumeProofRange, maxWire, maxOutput int64) ([]byte, error) {
++	if maxWire < 12 || maxWire > int64(math.MaxInt) || maxOutput < 0 || maxOutput > int64(math.MaxInt) || uint64(len(q)) > math.MaxUint32 || int64(len(q)) > (maxWire-12)/16 {
++		return nil, fmt.Errorf("volume proof: budget")
++	}
++	b := binary.LittleEndian.AppendUint32([]byte("ZS3VLPR1"), uint32(len(q)))
++	var total int64
++	for _, r := range q {
++		if r.Off < 0 || r.Len < 0 || r.Len > maxOutput-total {
++			return nil, fmt.Errorf("volume proof: range budget")
++		}
++		total += r.Len
++		b = binary.LittleEndian.AppendUint64(b, uint64(r.Off))
++		b = binary.LittleEndian.AppendUint64(b, uint64(r.Len))
++	}
++	return b, nil
++}
++
++// VolumeRangeProof returns a versioned local proof of ordered ranges, clipped
++// at EOF, against one held immutable volume generation. Full CAS bodies and
++// adjacent map metadata may be present: no selective disclosure or authorization.
++// maxWire and maxOutput bound envelope bytes and requested bytes, not total RSS.
++func (s *Store) VolumeRangeProof(vol string, gen uint64, q []VolumeProofRange, maxWire, maxOutput int64) ([]byte, error) {
++	prefix, e := volumeProofRequest(q, maxWire, maxOutput)
++	if e != nil {
++		return nil, e
++	}
++	rd, e := s.VolumeOpenReader(vol, gen)
++	if e != nil {
++		return nil, e
++	}
++	defer rd.Close()
++	defer s.beginRead()()
++	root := rd.root
++	if len(root.raw) > volRootMaxSize || int64(len(root.raw))+8 > maxWire-int64(len(prefix)) {
++		return nil, fmt.Errorf("volume proof: root budget")
++	}
++	p := &volumeRangeProof{root: root, pieces: map[[32]byte][]byte{}, nodes: map[[32]byte]*volNode{}, runs: map[[32]byte][]volRow{}, load: s.casRead, used: int64(len(prefix) + 8 + len(root.raw)), limit: maxWire}
++	for _, r := range q {
++		if _, e = p.read(r.Off, r.Len); e != nil {
++			return nil, e
++		}
++	}
++	if uint64(len(p.pieces)) > math.MaxUint32 {
++		return nil, fmt.Errorf("volume proof: piece count")
++	}
++	b := binary.LittleEndian.AppendUint32(prefix, uint32(len(root.raw)))
++	b = append(b, root.raw...)
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(p.pieces)))
++	ids := slices.Collect(maps.Keys(p.pieces))
++	slices.SortFunc(ids, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++	for _, id := range ids {
++		v := p.pieces[id]
++		b = append(b, id[:]...)
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(v)))
++		b = append(b, v...)
++	}
++	if int64(len(b)) != p.used {
++		return nil, fmt.Errorf("volume proof: size")
++	}
++	return b, nil
++}
++
++// VerifyVolumeRangeProof requires separately trusted volume ID, nonzero
++// generation, exact commitment and ordered caller-specified scope. It uses no
++// Store or ambient cache; successful results are selected bytes, not a full
++// source-image digest or authentication of its origin.
++func VerifyVolumeRangeProof(vol string, gen uint64, commit [32]byte, q []VolumeProofRange, wire []byte, maxWire, maxOutput int64) ([][]byte, error) {
++	prefix, e := volumeProofRequest(q, maxWire, maxOutput)
++	if e != nil {
++		return nil, e
++	}
++	if gen == 0 || int64(len(wire)) > maxWire || !bytes.HasPrefix(wire, prefix) {
++		return nil, fmt.Errorf("volume proof: scope or envelope")
++	}
++	r := wire[len(prefix):]
++	take := func(n uint64) ([]byte, error) {
++		if n > uint64(len(r)) {
++			return nil, io.ErrUnexpectedEOF
++		}
++		b := r[:int(n)]
++		r = r[int(n):]
++		return b, nil
++	}
++	num := func() (uint64, error) {
++		b, e := take(4)
++		if e != nil {
++			return 0, e
++		}
++		return uint64(binary.LittleEndian.Uint32(b)), nil
++	}
++	n, e := num()
++	if e != nil || n > volRootMaxSize {
++		return nil, fmt.Errorf("volume proof: root length")
++	}
++	raw, e := take(n)
++	if e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(raw) != commit {
++		return nil, fmt.Errorf("volume proof: root commitment")
++	}
++	root, e := parseVolumeRoot(raw)
++	if e != nil {
++		return nil, e
++	}
++	if root.Volume != vol || root.Gen != gen {
++		return nil, fmt.Errorf("volume proof: root identity")
++	}
++	count, e := num()
++	if e != nil || count > uint64(len(r))/36 {
++		return nil, fmt.Errorf("volume proof: piece count")
++	}
++	p := &volumeRangeProof{root: root, pieces: map[[32]byte][]byte{}, nodes: map[[32]byte]*volNode{}, runs: map[[32]byte][]volRow{}}
++	var prior [32]byte
++	for i := uint64(0); i < count; i++ {
++		b, e := take(32)
++		if e != nil {
++			return nil, e
++		}
++		id := [32]byte(b)
++		if i > 0 && bytes.Compare(prior[:], id[:]) >= 0 {
++			return nil, fmt.Errorf("volume proof: piece order")
++		}
++		prior = id
++		n, e := num()
++		if e != nil || n == 0 || n > cdcMaxChunkSize {
++			return nil, fmt.Errorf("volume proof: piece length")
++		}
++		v, e := take(n)
++		if e != nil {
++			return nil, e
++		}
++		if sha256.Sum256(v) != id {
++			return nil, fmt.Errorf("volume proof: piece digest")
++		}
++		p.pieces[id] = v
++	}
++	if len(r) != 0 {
++		return nil, fmt.Errorf("volume proof: trailing data")
++	}
++	out := make([][]byte, 0, len(q))
++	for _, r := range q {
++		v, e := p.read(r.Off, r.Len)
++		if e != nil {
++			return nil, e
++		}
++		out = append(out, v)
++	}
++	return out, nil
++}
++
++type volumeRangeProof struct {
++	root        *VolumeRoot
++	pieces      map[[32]byte][]byte
++	load        func([32]byte) ([]byte, error) // nil on offline verifier
++	nodes       map[[32]byte]*volNode
++	runs        map[[32]byte][]volRow
++	used, limit int64
++}
++
++func (p *volumeRangeProof) get(sum [32]byte, n int) ([]byte, error) {
++	if n <= 0 || n > cdcMaxChunkSize {
++		return nil, fmt.Errorf("volume proof: piece length")
++	}
++	if b, ok := p.pieces[sum]; ok {
++		if len(b) != n {
++			return nil, fmt.Errorf("proof bytes")
++		}
++		return b, nil
++	}
++	if p.load == nil {
++		return nil, fmt.Errorf("proof missing")
++	}
++	if int64(n)+36 > p.limit-p.used {
++		return nil, fmt.Errorf("volume proof: wire budget")
++	}
++	b, e := p.load(sum)
++	if e != nil {
++		return nil, e
++	}
++	if len(b) != n || sha256.Sum256(b) != sum {
++		return nil, fmt.Errorf("chunk identity")
++	}
++	p.pieces[sum] = b
++	p.used += int64(n) + 36
++	return b, nil
++}
++
++// Decode a base chain iteratively; each unique referenced body is charged to
++// the proof envelope. Geometry and length are checked even on shared nodes.
++func (p *volumeRangeProof) node(ref volRef) (*volNode, error) {
++	var chain []struct {
++		ref volRef
++		n   *volNode
++	}
++	pending := map[[32]byte]bool{}
++	var base *volNode
++	for {
++		raw, e := p.get(ref.sum, int(ref.n))
++		if e != nil {
++			return nil, e
++		}
++		if n := p.nodes[ref.sum]; n != nil {
++			if n.level != int(ref.level) || n.geo != p.root.geo {
++				return nil, fmt.Errorf("volume proof: node geometry")
++			}
++			base = n
++			break
++		}
++		if pending[ref.sum] {
++			return nil, fmt.Errorf("volume proof: repeated base")
++		}
++		pending[ref.sum] = true
++		n, e := parseVolNode(raw, p.root.geo, int(ref.level))
++		if e != nil {
++			return nil, e
++		}
++		if n.base.n == 0 {
++			p.nodes[ref.sum] = n
++			base = n
++			break
++		}
++		chain = append(chain, struct {
++			ref volRef
++			n   *volNode
++		}{ref, n})
++		ref = n.base
++	}
++	for i := len(chain) - 1; i >= 0; i-- {
++		x := chain[i]
++		if e := x.n.onto(base); e != nil {
++			return nil, e
++		}
++		p.nodes[x.ref.sum] = x.n
++		base = x.n
++	}
++	return base, nil
++}
++func (p *volumeRangeProof) row(block uint64) (volRow, error) {
++	for i := len(p.root.runs) - 1; i >= 0; i-- {
++		ref := p.root.runs[i]
++		b, e := p.get(ref.sum, int(ref.n))
++		if e != nil {
++			return volRow{}, e
++		}
++		rows := p.runs[ref.sum]
++		if rows == nil {
++			rows, e = parseVolRun(b, p.root.geo)
++			if e != nil {
++				return volRow{}, e
++			}
++			p.runs[ref.sum] = rows
++		}
++		if len(rows) == 0 || len(rows) != p.root.rows[i] || rows[len(rows)-1].end() > p.root.geo.blocks(p.root.Size) {
++			return volRow{}, fmt.Errorf("volume proof: run geometry")
++		}
++		if r, ok := volFind(rows, block); ok {
++			return r.part(block, block+1), nil
++		}
++	}
++	ref, base := p.root.tree, uint64(0)
++	for ref.n > 0 && block >= base && block-base < p.root.geo.span(int(ref.level)) {
++		n, e := p.node(ref)
++		if e != nil {
++			return volRow{}, e
++		}
++		if n.leaf {
++			if r, ok := volFind(n.rows, block-base); ok {
++				r = r.part(block-base, block-base+1)
++				r.start = block
++				return r, nil
++			}
++			break
++		}
++		if n.level <= 0 {
++			return volRow{}, fmt.Errorf("node level")
++		}
++		span := p.root.geo.span(n.level - 1)
++		i := (block - base) / span
++		c, _ := n.kid(int(i))
++		ref, base = c.ref, base+i*span
++	}
++	return volRow{start: block, n: 1, kind: volHole}, nil
++}
++func (p *volumeRangeProof) read(off, n int64) ([]byte, error) {
++	if off < 0 || n < 0 {
++		return nil, fmt.Errorf("range")
++	}
++	n = max(0, min(n, p.root.Size-off))
++	out := make([]byte, n)
++	bs := p.root.geo.block()
++	for at := off; at < off+n; {
++		block := uint64(at / bs)
++		within := at % bs
++		k := min(bs-within, off+n-at)
++		r, e := p.row(block)
++		if e != nil {
++			return nil, e
++		}
++		if r.kind == volData {
++			b, e := p.get(r.sum, int(r.clen))
++			if e != nil {
++				return nil, e
++			}
++			start := int64(r.off) + within
++			end := min(int64(len(b)), start+k)
++			if start < end {
++				copy(out[at-off:at-off+(end-start)], b[start:end])
++			}
++		}
++		at += k
++	}
++	return out, nil
++}
++
+ func (r *VolumeReader) Root() *VolumeRoot { return r.root }
+ func (r *VolumeReader) Size() int64       { return r.root.Size }
+ 
