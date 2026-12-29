@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -215621,6 +215621,8 @@
+   batch TREE                              operations from stdin, JSON lines, all or none
+   revert -gen N TREE                      make the tree what it was in generation N, as a new generation
+   fork TREE | delete TREE | retain -keep N TREE
++  held-root-plan -request FILE|- -max-request-bytes N -max-output-bytes N [-max-output-chunks N]
++                                          explicit offline named closure complement for pinned target/held roots
+   diff [-common] [-limit N] TREE[@GEN] TREE[@GEN]
+                                           what differs, by path with renames; -common: what the second one did since
+                                           the newest generation that both include
+@@ -215673,6 +215675,124 @@
+ 	track             string
+ }
+ 
++type treeHeldCLIIdentity struct {
++	Tree       string `json:"tree"`
++	Generation uint64 `json:"generation"`
++	Commitment string `json:"commitment"`
++}
++type treeHeldCLIRequest struct {
++	Target treeHeldCLIIdentity   `json:"target"`
++	Held   []treeHeldCLIIdentity `json:"held"`
++}
++type treeHeldCLIMissing struct {
++	SHA    string `json:"sha256"`
++	Length uint32 `json:"length"`
++}
++type treeHeldCLIReceipt struct {
++	Target       treeHeldCLIIdentity   `json:"target"`
++	Held         []treeHeldCLIIdentity `json:"held"`
++	NamedChunks  int64                 `json:"named_chunks"`
++	NamedBytes   int64                 `json:"named_bytes"`
++	MissingBytes int64                 `json:"missing_bytes"`
++	Missing      []treeHeldCLIMissing  `json:"missing"`
++}
++
++func runTreeHeldPlanCLI(args []string) error {
++	f := flag.NewFlagSet("tree held-root-plan", flag.ContinueOnError)
++	f.Usage = func() { fmt.Fprintln(f.Output(), treeUsage) }
++	dir := f.String("store", "./zeros3-data", "offline store")
++	reqPath := f.String("request", "", "JSON file or - for stdin")
++	maxChunks := f.Int("max-output-chunks", 0, "optional missing name count cap")
++	var maxInput, maxOutput volSizeFlag
++	f.Var(&maxInput, "max-request-bytes", "explicit JSON input cap")
++	f.Var(&maxOutput, "max-output-bytes", "explicit full JSON output cap")
++	if e := f.Parse(args); e != nil {
++		return e
++	}
++	if f.NArg() != 0 || *reqPath == "" || *maxChunks < 0 || int64(maxInput) <= 0 || int64(maxInput) == math.MaxInt64 || int64(maxOutput) <= 0 {
++		return fmt.Errorf("tree held-root-plan requires request and positive byte caps")
++	}
++	var input io.Reader = os.Stdin
++	if *reqPath != "-" {
++		h, e := os.Open(*reqPath)
++		if e != nil {
++			return e
++		}
++		defer h.Close()
++		input = h
++	}
++	raw, e := io.ReadAll(io.LimitReader(input, int64(maxInput)+1))
++	if e != nil {
++		return e
++	}
++	if int64(len(raw)) > int64(maxInput) {
++		return fmt.Errorf("held-root request budget")
++	}
++	var q treeHeldCLIRequest
++	dec := json.NewDecoder(bytes.NewReader(raw))
++	dec.DisallowUnknownFields()
++	if e = dec.Decode(&q); e != nil {
++		return e
++	}
++	var extra json.RawMessage
++	if e = dec.Decode(&extra); e != io.EOF {
++		return fmt.Errorf("held-root request trailing JSON")
++	}
++	parse := func(x treeHeldCLIIdentity) (FileTreePlanRoot, error) {
++		b, e := hex.DecodeString(x.Commitment)
++		if !validSnapshotUUID(x.Tree) || x.Generation == 0 || e != nil || len(b) != 32 || hex.EncodeToString(b) != x.Commitment {
++			return FileTreePlanRoot{}, fmt.Errorf("explicit held-root identity required")
++		}
++		return FileTreePlanRoot{Tree: x.Tree, Generation: x.Generation, Commitment: [32]byte(b)}, nil
++	}
++	target, e := parse(q.Target)
++	if e != nil {
++		return e
++	}
++	held := make([]FileTreePlanRoot, 0, len(q.Held))
++	for _, x := range q.Held {
++		v, e := parse(x)
++		if e != nil {
++			return e
++		}
++		held = append(held, v)
++	}
++	if _, e = os.Stat(filepath.Join(*dir, "FORMAT.json")); e != nil {
++		return e
++	}
++	lock, e := acquireStoreLock(*dir, false)
++	if e != nil {
++		return e
++	}
++	defer lock.release()
++	s, e := OpenStoreShared(*dir)
++	if e != nil {
++		return e
++	}
++	defer s.Close()
++	got, e := s.FileTreePlanHeldRoots(context.Background(), target, held, *maxChunks)
++	if e != nil {
++		return e
++	}
++	out := treeHeldCLIReceipt{Target: q.Target, Held: append([]treeHeldCLIIdentity{}, q.Held...), NamedChunks: got.NamedChunks, NamedBytes: got.NamedBytes, MissingBytes: got.MissingBytes, Missing: make([]treeHeldCLIMissing, 0, len(got.Missing))}
++	for _, x := range got.Missing {
++		out.Missing = append(out.Missing, treeHeldCLIMissing{SHA: hex.EncodeToString(x.SHA[:]), Length: x.Length})
++	}
++	response, e := json.Marshal(out)
++	if e != nil {
++		return e
++	}
++	if int64(len(response)) >= int64(maxOutput) {
++		return fmt.Errorf("held-root output budget")
++	}
++	response = append(response, '\n')
++	n, e := os.Stdout.Write(response)
++	if e == nil && n != len(response) {
++		e = io.ErrShortWrite
++	}
++	return e
++}
++
+ func runTree(args []string) {
+ 	usage := func() {
+ 		fmt.Fprintln(os.Stderr, treeUsage)
+@@ -215682,6 +215802,10 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
++	if cmd == "held-root-plan" {
++		treeFail(runTreeHeldPlanCLI(args[1:]))
++		return
++	}
+ 	c, ok := treeCommands[cmd]
+ 	if !ok {
+ 		fmt.Fprintf(os.Stderr, "zeros3: tree: unknown command %q\n", cmd)
+@@ -215790,6 +215914,7 @@
+ }
+ 
+ // tracks opens the command's track file, if it has one.
++
+ func (a *treeArgs) tracks(dir, tree, path string) (*treeTrack, error) {
+ 	if a.track == "" {
+ 		return nil, nil
