@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -154274,11 +154274,20 @@
+ 		g.layoutLinear(o, nd.size)
+ 		if k, plain, err := g.s.repTopCodec(r.Root); err == nil && k != 0 {
+ 			if g.pol.CompiledTransforms && (k == repKindBitPatch || k == repKindDeflateTranslate) {
+-				wire, e := g.s.casRead(r.Root.Rep)
+-				if e != nil {
+-					return nil, e
++				var rep *repObject
++				var e error
++				if r.Root.Descs[r.Root.Rep] != nil {
++					src := g.s.newRepSource(r.Root.Descs, nil)
++					env := &repEnv{Src: src, Limits: repProdLimits}
++					rep, e = env.loadRep(r.Root.Rep)
++					src.close()
++				} else {
++					wire, err := g.s.casRead(r.Root.Rep)
++					if err != nil {
++						return nil, err
++					}
++					rep, e = unmarshalRep(wire, repProdLimits)
+ 				}
+-				rep, e := unmarshalRep(wire, repProdLimits)
+ 				if e != nil {
+ 					return nil, e
+ 				}
+@@ -154286,7 +154295,7 @@
+ 				if e != nil {
+ 					return nil, e
+ 				}
+-				return o, g.layoutCompiled(o, r.Root.Rep, frames)
++				return o, g.layoutCompiled(o, r.Root, frames)
+ 			}
+ 			o.structured = k == repKindParquet || k == repKindSST
+ 			o.pq = k == repKindParquet
+@@ -155406,19 +155415,30 @@
+ 			o.write += g.cphys[component]
+ 		}
+ 	}
+-	if err := g.layoutCompiled(o, c.root.Rep, c.frames); err != nil {
++	if err := g.layoutCompiled(o, c.root, c.frames); err != nil {
+ 		return err
+ 	}
+ 	nd.opts = append(nd.opts, o)
+ 	return nil
+ }
+ 
+-func (g *rgGraph) layoutCompiled(o *rgOpt, root [32]byte, frames []compiledAuthFrame) error {
+-	id, ok := g.cid[root]
+-	if !ok {
+-		return errRepMismatch
++func (g *rgGraph) layoutCompiled(o *rgOpt, root *repRoot, frames []compiledAuthFrame) error {
++	o.hdr = nil
++	if d := root.Descs[root.Rep]; d != nil {
++		for _, r := range d.Refs {
++			id, ok := g.cid[r.SHA]
++			if !ok {
++				return errRepMismatch
++			}
++			o.hdr = append(o.hdr, id)
++		}
++	} else {
++		id, ok := g.cid[root.Rep]
++		if !ok {
++			return errRepMismatch
++		}
++		o.hdr = []int32{id}
+ 	}
+-	o.hdr = []int32{id}
+ 	o.pieces, o.units, o.compiledCPU = nil, nil, nil
+ 	for _, f := range frames {
+ 		p := int32(len(o.pieces))
+@@ -159262,7 +159282,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "87d24d7e787a42614afdf924bfe491110ddd6bcf0655c638541048e190423c41"
+ 
+ // END rgProducerSource
+ 
+@@ -171634,9 +171654,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	id := sha256.Sum256(body)
+-	candidate.records[id] = body
+-	candidate.root = &repRoot{ManifestUUID: input.manifest.ManifestUUID, ObjSHA: idx.Root, ObjSize: rep.Size, Rep: id}
++	if err := candidate.setCompiledRoot(input.manifest.ManifestUUID, idx.Root, rep.Size, body); err != nil {
++		return nil, err
++	}
+ 	candidate.frames, err = profileCompiledAuthority(ctx, rep, func(id [32]byte) ([]byte, error) {
+ 		data, ok := candidate.records[id]
+ 		if !ok {
+@@ -171858,8 +171878,9 @@
+ 		return nil, err
+ 	}
+ 
+-	id := add(content)
+-	out.root = &repRoot{Rep: id, ObjSHA: targetID, ObjSize: int64(len(target)), ManifestUUID: targetMan.ManifestUUID}
++	if err := out.setCompiledRoot(targetMan.ManifestUUID, targetID, int64(len(target)), content); err != nil {
++		return nil, err
++	}
+ 	return out, nil
+ }
+ 
+@@ -342172,3 +342193,54 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// setCompiledRoot uses the established representation descriptor for an
++// oversized compiled metadata record. Keep its logical SHA, but stage and
++// price only ordinary physical chunks. Small records retain the exact old
++// representation and stored bytes.
++func (c *compiledAuthCandidate) setCompiledRoot(manifest string, obj [32]byte, size int64, body []byte) error {
++	id := sha256.Sum256(body)
++	r := &repRoot{ManifestUUID: manifest, ObjSHA: obj, ObjSize: size, Rep: id}
++	if len(body) <= repDirectMax {
++		c.records[id] = body
++		c.root = r
++		return nil
++	}
++	if int64(len(body)) > repMaxDescSize {
++		return errRepLimit
++	}
++	d := &repDesc{Size: int64(len(body))}
++	h := sha256.New()
++	chunker := newCDCChunker(bytes.NewReader(body))
++	defer chunker.release()
++	for {
++		p, e := chunker.nextView()
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			return e
++		}
++		sum := sha256.Sum256(p)
++		if old, ok := c.records[sum]; ok {
++			if !bytes.Equal(old, p) {
++				return errRepMismatch
++			}
++		} else {
++			c.records[sum] = bytes.Clone(p)
++		}
++		h.Write(p)
++		d.Refs = append(d.Refs, repChunkRef{SHA: sum, Len: uint32(len(p))})
++	}
++	var got [32]byte
++	h.Sum(got[:0])
++	if got != id {
++		return errRepMismatch
++	}
++	if e := d.validate(); e != nil {
++		return e
++	}
++	r.Descs = map[[32]byte]*repDesc{id: d}
++	c.root = r
++	return nil
++}
