@@ -1,0 +1,164 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342182,6 +342182,7 @@
+ 	ExpectedDigest string
+ }
+ type FSVerityResult struct {
++	DataReadBytes, ZeroDigestBytes                                int64
+ 	Tree, Path, Commitment, HashVolume, Algorithm, Digest, SHA256 string
+ 	Generation, HashGeneration                                    uint64
+ 	Size, BlockSize, HashSize                                     int64
+@@ -342290,6 +342291,10 @@
+ }
+ 
+ func fsVerityBuild(ctx context.Context, r io.ReaderAt, g fsVerityGeometry, salt []byte, write func([]byte, int64) error) (root [64]byte, flat [32]byte, err error) {
++	root, flat, _, _, err = fsVerityBuildMapped(ctx, r, g, salt, write, nil, false)
++	return
++}
++func fsVerityBuildMapped(ctx context.Context, r io.ReaderAt, g fsVerityGeometry, salt []byte, write func([]byte, int64) error, spans [][2]int64, sparse bool) (root [64]byte, flat [32]byte, readBytes, zeroBytes int64, err error) {
+ 	padded := g.paddedSalt(salt)
+ 	h := g.hash()
+ 	fh := sha256.New()
+@@ -342336,37 +342341,74 @@
+ 	}
+ 	batch := max(g.block, (int64(1)<<20)/g.block*g.block)
+ 	buf := make([]byte, batch)
++	var zero []byte
++	var zd [64]byte
++	si := 0
+ 	for at := int64(0); at < g.size; {
+ 		if e := ctx.Err(); e != nil {
+-			return root, flat, e
+-		}
+-		n := min(batch, g.size-at)
+-		if e := fsVerityRead(r, buf[:n], at); e != nil {
+-			return root, flat, e
+-		}
+-		fh.Write(buf[:n])
+-		rounded := (n + g.block - 1) / g.block * g.block
+-		clear(buf[n:rounded])
+-		for i := int64(0); i < rounded; i += g.block {
+-			if e := push(0, fsVeritySum(h, padded, buf[i:i+g.block])); e != nil {
+-				return root, flat, e
+-			}
++			return root, flat, readBytes, zeroBytes, e
++		}
++		limit := g.size
++		hole := false
++		if sparse {
++			for si < len(spans) && at >= spans[si][1] {
++				si++
++			}
++			if si == len(spans) {
++				hole = true
++			} else if at < spans[si][0] {
++				hole = true
++				limit = spans[si][0]
++			} else {
++				limit = spans[si][1]
++			}
++		}
++		n := min(batch, limit-at)
++		if n <= 0 {
++			return root, flat, readBytes, zeroBytes, fsVerityBad("extent coverage")
++		}
++		if hole {
++			if zero == nil {
++				zero = make([]byte, batch)
++				zd = fsVeritySum(h, padded, zero[:g.block])
++			}
++			fh.Write(zero[:n])
++			for j := int64(0); j < n; j += g.block {
++				if e := push(0, zd); e != nil {
++					return root, flat, readBytes, zeroBytes, e
++				}
++			}
++			zeroBytes += n
++		} else {
++			if e := fsVerityRead(r, buf[:n], at); e != nil {
++				return root, flat, readBytes, zeroBytes, e
++			}
++			fh.Write(buf[:n])
++			rounded := (n + g.block - 1) / g.block * g.block
++			clear(buf[n:rounded])
++			for j := int64(0); j < rounded; j += g.block {
++				if e := push(0, fsVeritySum(h, padded, buf[j:j+g.block])); e != nil {
++					return root, flat, readBytes, zeroBytes, e
++				}
++			}
++			readBytes += n
+ 		}
+ 		at += n
+ 	}
++
+ 	for i := range levels {
+ 		if e := flush(i); e != nil {
+-			return root, flat, e
++			return root, flat, readBytes, zeroBytes, e
+ 		}
+ 		if levels[i].written != g.counts[i] {
+-			return root, flat, fsVerityBad("incomplete level")
++			return root, flat, readBytes, zeroBytes, fsVerityBad("incomplete level")
+ 		}
+ 	}
+ 	if g.size > 0 && roots != 1 {
+-		return root, flat, fsVerityBad("missing root")
++		return root, flat, readBytes, zeroBytes, fsVerityBad("missing root")
+ 	}
+ 	fh.Sum(flat[:0])
+-	return root, flat, nil
++	return root, flat, readBytes, zeroBytes, nil
+ }
+ 
+ // FileTreeBuildFSVerity computes flat SHA256 and the exact portable
+@@ -342422,7 +342464,12 @@
+ 		return e
+ 	}
+ 	salt := slices.Clone(o.Salt)
+-	root, flat, e := fsVerityBuild(ctx, f, g, salt, write)
++	spans, sparse, e := fsVerityFileRanges(f, g)
++	if e != nil {
++		return res, e
++	}
++	root, flat, readBytes, zeroBytes, e := fsVerityBuildMapped(ctx, f, g, salt, write, spans, sparse)
++	res.DataReadBytes, res.ZeroDigestBytes = readBytes, zeroBytes
+ 	if e != nil {
+ 		return res, e
+ 	}
+@@ -342582,3 +342629,36 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// Gather only coalesced authenticated logical extent intervals while in
++// the FileTreeReader's operation epoch; subsequent reads occur outside it.
++// The advisory planner bound selects the ordinary exact dense path,
++// never rejects a file because of fragmentation.
++func fsVerityFileRanges(f *FileTreeFileReader, g fsVerityGeometry) ([][2]int64, bool, error) {
++	var spans [][2]int64
++	var fallback = errors.New("fs-verity extent planner")
++	e := f.Extents(func(x FileTreeExtent) error {
++		lo := x.Off / g.block * g.block
++		end := x.Off + x.Len
++		hi := end
++		if end%g.block != 0 {
++			hi = min(g.size, end-end%g.block+g.block)
++		}
++		if i := len(spans) - 1; i >= 0 && spans[i][1] >= lo {
++			spans[i][1] = max(spans[i][1], hi)
++			return nil
++		}
++		if len(spans) >= 1<<18 {
++			return fallback
++		}
++		spans = append(spans, [2]int64{lo, hi})
++		return nil
++	})
++	if errors.Is(e, fallback) {
++		return nil, false, nil
++	}
++	if e != nil {
++		return nil, false, e
++	}
++	return spans, !(len(spans) == 1 && spans[0] == ([2]int64{0, g.size})), nil
++}
