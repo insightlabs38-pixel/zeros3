@@ -13,17 +13,18 @@
 +	if v == nil || ctx == nil || w == nil || len(v.nodes) == 0 {
 +		return 0, narBad("listing source")
 +	}
++	var scratch [4096 + utf8.UTFMax]byte
 +	for i, n := range v.nodes {
 +		if e := ctx.Err(); e != nil {
 +			return 0, e
 +		}
 +		if i != 0 {
-+			if e := v.narListingString(ctx, nil, n.name); e != nil {
++			if e := v.narListingStringScratch(ctx, nil, n.name, scratch[:]); e != nil {
 +				return 0, e
 +			}
 +		}
 +		if n.kind == 2 {
-+			if e := v.narListingString(ctx, nil, n.target); e != nil {
++			if e := v.narListingStringScratch(ctx, nil, n.target, scratch[:]); e != nil {
 +				return 0, e
 +			}
 +		}
@@ -60,7 +61,7 @@
 +				}
 +				child := v.children[n.first+f.next]
 +				f.next++
-+				if e := v.narListingString(ctx, b, v.nodes[child].name); e != nil {
++				if e := v.narListingStringScratch(ctx, b, v.nodes[child].name, scratch[:]); e != nil {
 +					return sink.n, e
 +				}
 +				if e := b.WriteByte(':'); e != nil {
@@ -76,7 +77,7 @@
 +			if e := str("{\"target\":"); e != nil {
 +				return sink.n, e
 +			}
-+			if e := v.narListingString(ctx, b, n.target); e != nil {
++			if e := v.narListingStringScratch(ctx, b, n.target, scratch[:]); e != nil {
 +				return sink.n, e
 +			}
 +			if e := str(",\"type\":\"symlink\"}"); e != nil {
@@ -105,22 +106,7 @@
 +	}
 +	return sink.n, nil
 +}
-+
-+type narListingSink struct {
-+	w io.Writer
-+	n int64
-+}
-+
-+func (w *narListingSink) Write(p []byte) (int, error) {
-+	n, e := w.w.Write(p)
-+	w.n += int64(n)
-+	if e == nil && n != len(p) {
-+		e = io.ErrShortWrite
-+	}
-+	return n, e
-+}
-+func (v *NARView) narListingString(ctx context.Context, w *bufio.Writer, x narSpan) error {
-+	var buf [4096 + utf8.UTFMax]byte
++func (v *NARView) narListingStringScratch(ctx context.Context, w *bufio.Writer, x narSpan, buf []byte) error {
 +	if w != nil {
 +		if e := w.WriteByte('"'); e != nil {
 +			return e
@@ -196,4 +182,18 @@
 +		return w.WriteByte('"')
 +	}
 +	return nil
++}
++
++type narListingSink struct {
++	w io.Writer
++	n int64
++}
++
++func (w *narListingSink) Write(p []byte) (int, error) {
++	n, e := w.w.Write(p)
++	w.n += int64(n)
++	if e == nil && n != len(p) {
++		e = io.ErrShortWrite
++	}
++	return n, e
 +}

@@ -1,0 +1,7 @@
+=== RUN   TestListingScratch3593
+actual original.nar nodes=1213 bytes=79945 old=[{Wall:5.006301ms Alloc:11900984 Reads:33802} {Wall:12.093723ms Alloc:11900984 Reads:33802} {Wall:6.578304ms Alloc:11901240 Reads:33802} {Wall:5.548694ms Alloc:11900872 Reads:33802} {Wall:3.561649ms Alloc:11900968 Reads:33802}] scratch=[{Wall:1.390911ms Alloc:105656 Reads:33802} {Wall:1.103696ms Alloc:105656 Reads:33802} {Wall:1.666387ms Alloc:105656 Reads:33802} {Wall:1.358221ms Alloc:105656 Reads:33802} {Wall:1.73481ms Alloc:105656 Reads:33802}]
+actual holdout.nar nodes=1215 bytes=81300 old=[{Wall:5.325237ms Alloc:11920520 Reads:33864} {Wall:16.605016ms Alloc:11920728 Reads:33864} {Wall:7.386895ms Alloc:11920728 Reads:33864} {Wall:9.573231ms Alloc:11920488 Reads:33864} {Wall:3.071793ms Alloc:11920648 Reads:33864}] scratch=[{Wall:1.359492ms Alloc:105832 Reads:33864} {Wall:929.423µs Alloc:105832 Reads:33864} {Wall:831.415µs Alloc:105832 Reads:33864} {Wall:1.412182ms Alloc:105832 Reads:33864} {Wall:1.140982ms Alloc:105832 Reads:33864}]
+actual listing3588-fixtures/valid.nar nodes=9 bytes=519 old=[{Wall:173.922µs Alloc:120712 Reads:156} {Wall:120.932µs Alloc:120712 Reads:156} {Wall:65.088µs Alloc:120712 Reads:156} {Wall:40.932µs Alloc:120712 Reads:156} {Wall:67.061µs Alloc:120712 Reads:156}] scratch=[{Wall:56.085µs Alloc:38024 Reads:156} {Wall:219.241µs Alloc:38024 Reads:156} {Wall:146.642µs Alloc:38024 Reads:156} {Wall:28.853µs Alloc:38024 Reads:156} {Wall:23.155µs Alloc:38024 Reads:156}]
+--- PASS: TestListingScratch3593 (0.18s)
+PASS
+ok  	command-line-arguments	0.192s

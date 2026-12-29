@@ -1,0 +1,82 @@
+// WriteNARListing emits the Nix binary-cache .ls v1 JSON listing with offsets
+// relative to the expanded canonical NAR. It is advisory metadata, not proof
+// of the archive's content. Raw non-UTF8 names and links cannot be represented
+// losslessly in this format and are refused before any output.
+func(v *NARView)WriteNARListing(ctx context.Context,w io.Writer)(int64,error){
+ if v==nil||ctx==nil||w==nil||len(v.nodes)==0{return 0,narBad("listing source")}
+ var scratch [4096+utf8.UTFMax]byte
+ for i,n:=range v.nodes{
+  if e:=ctx.Err();e!=nil{return 0,e}
+  if i!=0{if e:=v.narListingStringScratch(ctx,nil,n.name,scratch[:]);e!=nil{return 0,e}}
+  if n.kind==2{if e:=v.narListingStringScratch(ctx,nil,n.target,scratch[:]);e!=nil{return 0,e}}
+ }
+ sink:=&narListingSink{w:w};b:=bufio.NewWriterSize(sink,32<<10)
+ str:=func(s string)error{_,e:=b.WriteString(s);return e}
+ if e:=str("{\"root\":");e!=nil{return sink.n,e}
+ type frame struct{id,next int;started bool}
+ stack:=[]frame{{id:0}}
+ for len(stack)>0{
+  if e:=ctx.Err();e!=nil{return sink.n,e}
+  f:=&stack[len(stack)-1];n:=v.nodes[f.id]
+  if n.kind==3{
+   if !f.started{if e:=str("{\"entries\":{");e!=nil{return sink.n,e};f.started=true}
+   if f.next<n.count{
+    if f.next!=0{if e:=b.WriteByte(',');e!=nil{return sink.n,e}}
+    child:=v.children[n.first+f.next];f.next++
+    if e:=v.narListingStringScratch(ctx,b,v.nodes[child].name,scratch[:]);e!=nil{return sink.n,e}
+    if e:=b.WriteByte(':');e!=nil{return sink.n,e}
+    stack=append(stack,frame{id:child});continue
+   }
+   if e:=str("},\"type\":\"directory\"}");e!=nil{return sink.n,e}
+  }else if n.kind==2{
+   if e:=str("{\"target\":");e!=nil{return sink.n,e}
+   if e:=v.narListingStringScratch(ctx,b,n.target,scratch[:]);e!=nil{return sink.n,e}
+   if e:=str(",\"type\":\"symlink\"}");e!=nil{return sink.n,e}
+  }else{
+   if e:=b.WriteByte('{');e!=nil{return sink.n,e}
+   if n.executable{if e:=str("\"executable\":true,");e!=nil{return sink.n,e}}
+   if e:=str("\"narOffset\":"+strconv.FormatInt(n.data.off,10)+",\"size\":"+strconv.FormatInt(n.data.n,10)+",\"type\":\"regular\"}");e!=nil{return sink.n,e}
+  }
+  stack=stack[:len(stack)-1]
+ }
+ if e:=str(",\"version\":1}");e!=nil{return sink.n,e}
+ if e:=b.Flush();e!=nil{return sink.n,e};return sink.n,nil
+}
+func(v *NARView)narListingStringScratch(ctx context.Context,w *bufio.Writer,x narSpan,buf []byte)error{
+ if w!=nil{if e:=w.WriteByte('"');e!=nil{return e}}
+ const hex="0123456789abcdef"
+ carry:=0
+ for off:=int64(0);off<x.n;{
+  if e:=ctx.Err();e!=nil{return e}
+  n:=int(min(int64(4096),x.n-off));if e:=v.read(buf[carry:carry+n],x.off+off);e!=nil{return e};off+=int64(n);end:=carry+n
+  at:=0
+  for at<end{
+   c:=buf[at]
+   if c>=0x80{
+    if !utf8.FullRune(buf[at:end]){break}
+    r,k:=utf8.DecodeRune(buf[at:end]);if r==utf8.RuneError&&k==1{return narBad("listing requires lossless UTF-8")}
+    if w!=nil{if _,e:=w.Write(buf[at:at+k]);e!=nil{return e}};at+=k;continue
+   }
+   if w!=nil{
+    var e error
+    switch c{
+    case '"','\\':if e=w.WriteByte('\\');e==nil{e=w.WriteByte(c)}
+    case '\b':_,e=w.WriteString("\\b")
+    case '\f':_,e=w.WriteString("\\f")
+    case '\n':_,e=w.WriteString("\\n")
+    case '\r':_,e=w.WriteString("\\r")
+    case '\t':_,e=w.WriteString("\\t")
+    default:
+     if c<32{_,e=w.Write([]byte{'\\','u','0','0',hex[c>>4],hex[c&15]})}else{e=w.WriteByte(c)}
+    }
+    if e!=nil{return e}
+   };at++
+  }
+  carry=copy(buf[:],buf[at:end])
+ }
+ if carry!=0{return narBad("listing truncated UTF-8")}
+ if w!=nil{return w.WriteByte('"')};return nil
+}
+
+type narListingSink struct{w io.Writer;n int64}
+func(w *narListingSink)Write(p []byte)(int,error){n,e:=w.w.Write(p);w.n+=int64(n);if e==nil&&n!=len(p){e=io.ErrShortWrite};return n,e}
