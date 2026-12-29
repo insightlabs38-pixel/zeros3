@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeWorksetSubtree3812
+    ref3812_test.go:206: actual gzip exact digest=257984107cc82b0ba08635564f7df423ddba66b420f1dfe93b2f3fc7d0237364 external enumerate=1140->492 delete calls=1105->458 alloc=1972456->1590744 time=8.866571ms->4.40976ms
+    ref3812_test.go:206: actual sqlite exact digest=764826d547cadfb22e739473962b563c2359d6e1b872f7399859ca892083581b external enumerate=1140->504 delete calls=1091->456 alloc=1939456->1579096 time=9.764687ms->4.618605ms
+    ref3812_test.go:206: actual asyncio exact digest=7fb532ab105b1f5f9be0dce3250bf2f9551370a54162c08096422e4be72a44ec external enumerate=1140->593 delete calls=943->397 alloc=1735272->1408968 time=8.001353ms->4.7276ms
+    ref3812_test.go:206: actual stats exact digest=b9057248135c32727feaf2753e73cda4ece4ec605a4518fab2c6b7afb27c30c1 external enumerate=1140->508 delete calls=1068->437 alloc=1922616->1567512 time=8.56187ms->4.220343ms
+    ref3812_test.go:206: actual cross-link exact digest=17d9940ad1c2309faf18d4ebf59ff0e4ecc4269235919fb7bf8853866d60345a external enumerate=1140->206 delete calls=1135->202 alloc=2002088->1487208 time=13.345565ms->4.172932ms
+    ref3812_test.go:206: actual dense exact digest=d4a314a86fe8834d9a003564a2e31049d5d14f336dadb83ca3d64b0b25048793 external enumerate=1140->1135 delete calls=6->2 alloc=471464->422120 time=2.477832ms->1.369648ms
+    ref3812_test.go:206: actual empty exact digest=30dcffe12c39fd1889350017c489715203dbad72f590be73565e42ec8479ca0b external enumerate=1140->203 delete calls=1139->203 alloc=2005216->1488336 time=14.24952ms->4.332593ms
+--- PASS: TestBacklogNativeWorksetSubtree3812 (1.70s)
+PASS

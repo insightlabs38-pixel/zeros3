@@ -1,0 +1,15 @@
+=== RUN   TestBacklogHomogeneousRepeat3815
+=== RUN   TestBacklogHomogeneousRepeat3815/radix
+    ref3815_test.go:241: balanced repeat rows=512 adjacent whole repeats=504 alloc median old=144896 new=70144 wall median old=1.899609ms new=2.074914ms old range=1.201164ms..3.897916ms new range=1.590532ms..3.025589ms
+    ref3815_test.go:241: balanced ordinary source rows=205 adjacent whole repeats=0 alloc median old=109952 new=109952 wall median old=4.659818ms new=4.920982ms old range=4.410561ms..7.271382ms new range=4.586887ms..6.481749ms
+    ref3815_test.go:241: balanced ordinary linked Go ELF rows=551 adjacent whole repeats=0 alloc median old=316960 new=316960 wall median old=6.822043ms new=6.657494ms old range=5.873901ms..9.513558ms new range=6.052881ms..9.448574ms
+    ref3815_test.go:241: balanced mixed actual source rows=292 adjacent whole repeats=189 alloc median old=108928 new=80896 wall median old=3.360185ms new=2.752988ms old range=2.320775ms..4.841211ms new range=2.33751ms..4.866099ms
+=== RUN   TestBacklogHomogeneousRepeat3815/partial
+    ref3815_test.go:241: balanced repeat rows=512 adjacent whole repeats=504 alloc median old=144896 new=70144 wall median old=1.200834ms new=1.645465ms old range=927.091µs..1.456119ms new range=1.205361ms..6.266614ms
+    ref3815_test.go:241: balanced ordinary source rows=205 adjacent whole repeats=0 alloc median old=109952 new=109952 wall median old=5.244491ms new=5.416601ms old range=4.879539ms..14.432846ms new range=4.685236ms..6.302103ms
+    ref3815_test.go:241: balanced ordinary linked Go ELF rows=551 adjacent whole repeats=0 alloc median old=316960 new=316960 wall median old=6.992014ms new=7.371932ms old range=6.155326ms..9.416877ms new range=5.93307ms..10.482776ms
+    ref3815_test.go:241: balanced mixed actual source rows=292 adjacent whole repeats=189 alloc median old=108928 new=80896 wall median old=3.534127ms new=3.092009ms old range=2.416559ms..4.621669ms new range=2.607248ms..4.94038ms
+--- PASS: TestBacklogHomogeneousRepeat3815 (3.62s)
+    --- PASS: TestBacklogHomogeneousRepeat3815/radix (2.61s)
+    --- PASS: TestBacklogHomogeneousRepeat3815/partial (0.97s)
+PASS

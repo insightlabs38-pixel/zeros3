@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeWideRemove3821
+    ref3821_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=-1 enumerate calls=0 entries=0 structural peak entries=0 allocation=12419960 wall=33.716347ms digest=d892d7c99415dec6ff794db0f7f484f0ac9f11b0dd399629697fc632eed3e064
+    ref3821_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=0 enumerate calls=9 entries=9240 structural peak entries=9111 allocation=12419944 wall=32.346539ms digest=d892d7c99415dec6ff794db0f7f484f0ac9f11b0dd399629697fc632eed3e064
+    ref3821_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=256 enumerate calls=41 entries=9240 structural peak entries=512 allocation=11641096 wall=29.740894ms digest=d892d7c99415dec6ff794db0f7f484f0ac9f11b0dd399629697fc632eed3e064
+    ref3821_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=512 enumerate calls=25 entries=9240 structural peak entries=1024 allocation=11708680 wall=32.055534ms digest=d892d7c99415dec6ff794db0f7f484f0ac9f11b0dd399629697fc632eed3e064
+--- PASS: TestBacklogNativeWideRemove3821 (1.82s)
+PASS

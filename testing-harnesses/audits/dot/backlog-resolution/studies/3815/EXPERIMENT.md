@@ -4,3 +4,5 @@
 Repeat actual same prior 3737 controlled warmed 9-pair panel, genuine data, radix/partial root, ordinary source and linked ELF, mixed source, first-missing error, exact independent requested bytes and deep. Explicit direct missing-whole and unaligned/partial geometry controls to be added. Native test-only pending, no accepted count. If results are worthwhile, draft a separate actual source patch after receipt diagnosis.
 
 The native test additionally requires non-vacuous activation on the actual repeated root, exact stock error/unchanged destination for absent homogeneous record, and short-tail guard. No source code edited; test implementation only.
+
+Actual native reference0. Homogeneous 512-row repeated radix/partial allocation144896→70144; mixed292 rows108928→80896, ordinary source/linked ELF exact allocations unchanged. Median repeated radix1.90→2.07ms and partial1.20→1.65ms, mixed3.36→2.75/3.53→3.09ms (variable). Therefore keep held as a workload-dependent allocation tradeoff, not a default source patch. Exact missing and short constraints passed.
