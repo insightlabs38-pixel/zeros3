@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "09f98e31b997c241fa47ae1348d0a8b89c73b22489f993af92ce186e74cd6390"
++const rgProducerSource = "08a350178aa1150288451866cf8e90c8279064312fea3ca951e57aee75be78bf"
+ 
+ // END rgProducerSource
+ 
+@@ -342177,6 +342177,10 @@
+ // SquashFSView reads a retained SquashFS4 image without mounting it.
+ // Gzip, Zstd and raw LZ4 profiles use existing bounded native codecs.
+ type SquashFSView struct {
++	fragmentMu                                               sync.Mutex
++	fragmentCache                                            map[uint32][]byte
++	fragmentOrder                                            []uint32
++	fragmentBytes                                            int64
+ 	r                                                        io.ReaderAt
+ 	owner                                                    *VolumeReader
+ 	offset, size, used, block                                int64
+@@ -342834,15 +342838,7 @@
+ 			if n.frag == math.MaxUint32 {
+ 				return int(at - off), squashBad("missing terminal fragment")
+ 			}
+-			b, e := v.table(v.fragmentTable, uint64(n.frag), 16)
+-			if e != nil {
+-				return int(at - off), e
+-			}
+-			pos := squashU64(b)
+-			if pos > math.MaxInt64 {
+-				return int(at - off), squashBad("fragment offset")
+-			}
+-			b, e = v.dataBlock(int64(pos), squashU32(b[8:]))
++			b, e := v.squashFragment(n.frag)
+ 			if e != nil {
+ 				return int(at - off), e
+ 			}
+@@ -342954,3 +342950,50 @@
+ 	}
+ 	return out, nil
+ }
++
++// squashFragment caches only immutable native-generation fragment blocks.
++// Raw caller-owned ReaderAt views retain the original uncached behavior.
++// Returned buffers are internal and never exposed directly to callers.
++func (v *SquashFSView) squashFragment(id uint32) ([]byte, error) {
++	if v.owner != nil {
++		v.fragmentMu.Lock()
++		b := v.fragmentCache[id]
++		v.fragmentMu.Unlock()
++		if b != nil {
++			return b, nil
++		}
++	}
++	b, e := v.table(v.fragmentTable, uint64(id), 16)
++	if e != nil {
++		return nil, e
++	}
++	pos := squashU64(b)
++	if pos > math.MaxInt64 {
++		return nil, squashBad("fragment offset")
++	}
++	b, e = v.dataBlock(int64(pos), squashU32(b[8:]))
++	if e != nil {
++		return nil, e
++	}
++	if v.owner == nil || int64(len(b)) > 1<<20 {
++		return b, nil
++	}
++	v.fragmentMu.Lock()
++	defer v.fragmentMu.Unlock()
++	if old := v.fragmentCache[id]; old != nil {
++		return old, nil
++	}
++	if v.fragmentCache == nil {
++		v.fragmentCache = map[uint32][]byte{}
++	}
++	for v.fragmentBytes+int64(len(b)) > 1<<20 && len(v.fragmentOrder) > 0 {
++		k := v.fragmentOrder[0]
++		v.fragmentBytes -= int64(len(v.fragmentCache[k]))
++		delete(v.fragmentCache, k)
++		v.fragmentOrder = v.fragmentOrder[1:]
++	}
++	v.fragmentCache[id] = b
++	v.fragmentOrder = append(v.fragmentOrder, id)
++	v.fragmentBytes += int64(len(b))
++	return b, nil
++}

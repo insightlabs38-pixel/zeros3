@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3571/reference.py", line 7, in <module>
+    if r['kind']=='f':host.setdefault((bytes.fromhex(r['h']),r['n']),root/os.fsdecode(base64.b64decode(r['path'])))
+                                                                          ^^
+NameError: name 'os' is not defined. Did you forget to import 'os'?

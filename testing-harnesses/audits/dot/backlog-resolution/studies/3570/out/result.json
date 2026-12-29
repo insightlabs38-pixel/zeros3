@@ -1,0 +1,444 @@
+{
+  "go_actual_paths": 12017,
+  "go_source_bytes": 132173638,
+  "corpora": [
+    {
+      "name": "actual-nar",
+      "records": 935,
+      "directory": 52360,
+      "queries_hit": 935,
+      "queries_miss": 935,
+      "rows": [
+        {
+          "bits": 0,
+          "offset_width": 2,
+          "table_bytes": 0,
+          "build_ns": 0,
+          "hit": {
+            "median": 504,
+            "p95": 560,
+            "max": 560,
+            "total": 466872
+          },
+          "miss": {
+            "median": 560,
+            "p95": 560,
+            "max": 560,
+            "total": 517272
+          },
+          "hit_record_only": {
+            "median": 504,
+            "p95": 560,
+            "max": 560,
+            "total": 466872
+          },
+          "miss_record_only": {
+            "median": 560,
+            "p95": 560,
+            "max": 560,
+            "total": 517272
+          }
+        },
+        {
+          "bits": 6,
+          "offset_width": 2,
+          "table_bytes": 130,
+          "build_ns": 637322,
+          "hit": {
+            "median": 228,
+            "p95": 284,
+            "max": 284,
+            "total": 178684
+          },
+          "miss": {
+            "median": 228,
+            "p95": 284,
+            "max": 284,
+            "total": 211108
+          },
+          "hit_record_only": {
+            "median": 224,
+            "p95": 280,
+            "max": 280,
+            "total": 174944
+          },
+          "miss_record_only": {
+            "median": 224,
+            "p95": 280,
+            "max": 280,
+            "total": 207368
+          }
+        },
+        {
+          "bits": 8,
+          "offset_width": 2,
+          "table_bytes": 514,
+          "build_ns": 589750,
+          "hit": {
+            "median": 116,
+            "p95": 172,
+            "max": 228,
+            "total": 110868
+          },
+          "miss": {
+            "median": 116,
+            "p95": 172,
+            "max": 228,
+            "total": 114620
+          },
+          "hit_record_only": {
+            "median": 112,
+            "p95": 168,
+            "max": 224,
+            "total": 107128
+          },
+          "miss_record_only": {
+            "median": 112,
+            "p95": 168,
+            "max": 224,
+            "total": 110880
+          }
+        },
+        {
+          "bits": 10,
+          "offset_width": 2,
+          "table_bytes": 2050,
+          "build_ns": 788690,
+          "hit": {
+            "median": 60,
+            "p95": 116,
+            "max": 172,
+            "total": 74580
+          },
+          "miss": {
+            "median": 60,
+            "p95": 116,
+            "max": 172,
+            "total": 46468
+          },
+          "hit_record_only": {
+            "median": 56,
+            "p95": 112,
+            "max": 168,
+            "total": 70840
+          },
+          "miss_record_only": {
+            "median": 56,
+            "p95": 112,
+            "max": 168,
+            "total": 42728
+          }
+        },
+        {
+          "bits": 12,
+          "offset_width": 2,
+          "table_bytes": 8194,
+          "build_ns": 1484089,
+          "hit": {
+            "median": 60,
+            "p95": 116,
+            "max": 116,
+            "total": 61196
+          },
+          "miss": {
+            "median": 4,
+            "p95": 60,
+            "max": 116,
+            "total": 15164
+          },
+          "hit_record_only": {
+            "median": 56,
+            "p95": 112,
+            "max": 112,
+            "total": 57456
+          },
+          "miss_record_only": {
+            "median": 0,
+            "p95": 56,
+            "max": 112,
+            "total": 11424
+          }
+        },
+        {
+          "bits": 14,
+          "offset_width": 2,
+          "table_bytes": 32770,
+          "build_ns": 4151554,
+          "hit": {
+            "median": 60,
+            "p95": 60,
+            "max": 116,
+            "total": 57164
+          },
+          "miss": {
+            "median": 4,
+            "p95": 60,
+            "max": 116,
+            "total": 7380
+          },
+          "hit_record_only": {
+            "median": 56,
+            "p95": 56,
+            "max": 112,
+            "total": 53424
+          },
+          "miss_record_only": {
+            "median": 0,
+            "p95": 56,
+            "max": 112,
+            "total": 3640
+          }
+        },
+        {
+          "bits": 16,
+          "offset_width": 2,
+          "table_bytes": 131074,
+          "build_ns": 15822192,
+          "hit": {
+            "median": 60,
+            "p95": 60,
+            "max": 116,
+            "total": 56492
+          },
+          "miss": {
+            "median": 4,
+            "p95": 4,
+            "max": 60,
+            "total": 4468
+          },
+          "hit_record_only": {
+            "median": 56,
+            "p95": 56,
+            "max": 112,
+            "total": 52752
+          },
+          "miss_record_only": {
+            "median": 0,
+            "p95": 0,
+            "max": 56,
+            "total": 728
+          }
+        }
+      ]
+    },
+    {
+      "name": "actual-go-source",
+      "records": 11795,
+      "directory": 660520,
+      "queries_hit": 2048,
+      "queries_miss": 2048,
+      "rows": [
+        {
+          "bits": 0,
+          "offset_width": 2,
+          "table_bytes": 0,
+          "build_ns": 0,
+          "hit": {
+            "median": 728.0,
+            "p95": 784,
+            "max": 784,
+            "total": 1452136
+          },
+          "miss": {
+            "median": 784.0,
+            "p95": 784,
+            "max": 784,
+            "total": 1562624
+          },
+          "hit_record_only": {
+            "median": 728.0,
+            "p95": 784,
+            "max": 784,
+            "total": 1452136
+          },
+          "miss_record_only": {
+            "median": 784.0,
+            "p95": 784,
+            "max": 784,
+            "total": 1562624
+          }
+        },
+        {
+          "bits": 6,
+          "offset_width": 2,
+          "table_bytes": 130,
+          "build_ns": 8158830,
+          "hit": {
+            "median": 396.0,
+            "p95": 452,
+            "max": 452,
+            "total": 774552
+          },
+          "miss": {
+            "median": 452.0,
+            "p95": 452,
+            "max": 452,
+            "total": 882016
+          },
+          "hit_record_only": {
+            "median": 392.0,
+            "p95": 448,
+            "max": 448,
+            "total": 766360
+          },
+          "miss_record_only": {
+            "median": 448.0,
+            "p95": 448,
+            "max": 448,
+            "total": 873824
+          }
+        },
+        {
+          "bits": 8,
+          "offset_width": 2,
+          "table_bytes": 514,
+          "build_ns": 7350522,
+          "hit": {
+            "median": 284.0,
+            "p95": 340,
+            "max": 396,
+            "total": 558560
+          },
+          "miss": {
+            "median": 340.0,
+            "p95": 340,
+            "max": 396,
+            "total": 651464
+          },
+          "hit_record_only": {
+            "median": 280.0,
+            "p95": 336,
+            "max": 392,
+            "total": 550368
+          },
+          "miss_record_only": {
+            "median": 336.0,
+            "p95": 336,
+            "max": 392,
+            "total": 643272
+          }
+        },
+        {
+          "bits": 10,
+          "offset_width": 2,
+          "table_bytes": 2050,
+          "build_ns": 7870035,
+          "hit": {
+            "median": 172.0,
+            "p95": 228,
+            "max": 284,
+            "total": 360824
+          },
+          "miss": {
+            "median": 228.0,
+            "p95": 228,
+            "max": 284,
+            "total": 426008
+          },
+          "hit_record_only": {
+            "median": 168.0,
+            "p95": 224,
+            "max": 280,
+            "total": 352632
+          },
+          "miss_record_only": {
+            "median": 224.0,
+            "p95": 224,
+            "max": 280,
+            "total": 417816
+          }
+        },
+        {
+          "bits": 12,
+          "offset_width": 2,
+          "table_bytes": 8194,
+          "build_ns": 8118579,
+          "hit": {
+            "median": 116.0,
+            "p95": 172,
+            "max": 228,
+            "total": 226480
+          },
+          "miss": {
+            "median": 116.0,
+            "p95": 172,
+            "max": 228,
+            "total": 215952
+          },
+          "hit_record_only": {
+            "median": 112.0,
+            "p95": 168,
+            "max": 224,
+            "total": 218288
+          },
+          "miss_record_only": {
+            "median": 112.0,
+            "p95": 168,
+            "max": 224,
+            "total": 207760
+          }
+        },
+        {
+          "bits": 14,
+          "offset_width": 2,
+          "table_bytes": 32770,
+          "build_ns": 9723041,
+          "hit": {
+            "median": 60.0,
+            "p95": 116,
+            "max": 172,
+            "total": 159448
+          },
+          "miss": {
+            "median": 60.0,
+            "p95": 116,
+            "max": 172,
+            "total": 79368
+          },
+          "hit_record_only": {
+            "median": 56.0,
+            "p95": 112,
+            "max": 168,
+            "total": 151256
+          },
+          "miss_record_only": {
+            "median": 56.0,
+            "p95": 112,
+            "max": 168,
+            "total": 71176
+          }
+        },
+        {
+          "bits": 16,
+          "offset_width": 2,
+          "table_bytes": 131074,
+          "build_ns": 25342770,
+          "hit": {
+            "median": 60.0,
+            "p95": 116,
+            "max": 116,
+            "total": 133016
+          },
+          "miss": {
+            "median": 4.0,
+            "p95": 60,
+            "max": 116,
+            "total": 27456
+          },
+          "hit_record_only": {
+            "median": 56.0,
+            "p95": 112,
+            "max": 112,
+            "total": 124824
+          },
+          "miss_record_only": {
+            "median": 0.0,
+            "p95": 56,
+            "max": 112,
+            "total": 19264
+          }
+        }
+      ]
+    }
+  ]
+}

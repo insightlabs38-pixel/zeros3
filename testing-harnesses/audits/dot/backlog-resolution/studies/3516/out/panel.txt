@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeSquashFragmentCache3516
+    regression_test.go:17: actual orig-gzip4k fragment paths=975 logical=22425 raw read=1224924 cached=53339 cache=21335 wall=219.643093ms/176.228485ms
+    regression_test.go:17: actual orig-gzip128k fragment paths=975 logical=22425 raw read=6209793 cached=53139 cache=29534 wall=431.258328ms/215.465298ms
+    regression_test.go:17: actual orig-zstd128k fragment paths=975 logical=22425 raw read=5426868 cached=52336 cache=29534 wall=438.601851ms/1.338868687s
+--- PASS: TestBacklogNativeSquashFragmentCache3516 (6.20s)
+PASS
