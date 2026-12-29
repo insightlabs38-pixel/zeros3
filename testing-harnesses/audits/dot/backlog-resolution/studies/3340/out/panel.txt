@@ -1,0 +1,6 @@
+=== RUN   TestBacklogVerifiedPlaneQuery3340
+    regression_test.go:255: actual fashion-u8 verified=1950453 full/one/batch=1905253/943188/1460173 no-cache=1017737 selected blocks=22/256 batch=148/256 bound=2032470 exact=119745 onewall=112.51057ms batchwall=384.413457ms
+    regression_test.go:255: actual HAR-f32 verified=3701052 full/one/batch=3695276/2004800/3695276 no-cache=2339814 selected blocks=13/32 batch=32/32 bound=518435 exact=184482 onewall=97.689369ms batchwall=543.802877ms
+    regression_test.go:255: actual HAR-f64 verified=7380510 full/one/batch=7374734/3162778/7374734 no-cache=3484971 selected blocks=11/32 batch=32/32 bound=524959 exact=162779 onewall=149.905902ms batchwall=2.581336842s
+--- PASS: TestBacklogVerifiedPlaneQuery3340 (9.89s)
+PASS

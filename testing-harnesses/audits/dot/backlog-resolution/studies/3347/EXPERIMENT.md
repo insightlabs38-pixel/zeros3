@@ -1,0 +1,3 @@
+# Native exact sparse count storage/query reference
+
+Exact DF235 source unchanged, actual UCI KOS/NIPS, independently computed dense Python scores3346. Native checksum arrayZstd actual dense row vs canonical sparse row frames and complete primary column postings grouped8/32/128 terms, exact independent reconstruction, checked canonical norm stream and charged directory per frame. Query decodes only selected posting group bytes, uses exact wide count dot and norm arithmetic, all 1/8/32 batches exact vs external scores. Not a production native format or native persistent index claim; this qualification determines whether the external 3345 storage economics transfer to incumbent native codec. Separate 3346 exact huge empty shape and 129-bit count controls. Pending.
