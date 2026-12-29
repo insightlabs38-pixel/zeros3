@@ -14,4 +14,5 @@ mkdir "$w/mixed" "$w/vendor"
 python studies/4000/acquire.py "$w/vendor" >"$w/vendor.json";cmp studies/4000/out/vendor.json "$w/vendor.json"
 PYTHONPATH="$w/vendor:$PYTHONPATH" python studies/4000/experiment.py "$w/mixed" >"$w/mixed.json";cmp studies/4000/out/result.json "$w/mixed.json"
 export ZS3997_INPUT="$w/input" ZS3997_MIXED="$w/mixed"
+test "$(git hash-object studies/3997/native.patch)" = 342c7fb131d9e2b056b6c00ddc9a12a687847080
 bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3997 '^TestBacklogNativeORCPhysicalDirectory3997$' producer_guard235_test.go owner_helpers1467_test.go studies/3997/out
