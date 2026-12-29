@@ -1,0 +1,427 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342880,3 +342880,424 @@
+ 	}
+ 	return erofsBad("unsupported inode layout")
+ }
++
++// VerityOptions uses Linux dm-verity format 1, SHA-256, no superblock.
++// The trusted root hash is an explicit input for verification. The
++// build operation hashes actual data bytes, not unverified metadata.
++type VerityOptions struct {
++	Offset, Length, DataBlock, HashBlock int64
++	Salt                                 []byte
++	ExpectedRoot                         string
++}
++type VerityBuildResult struct {
++	DataVolume, HashVolume, RootHash                                  string
++	DataGeneration, HashGeneration                                    uint64
++	DataOffset, DataSize, HashSize, DataBlock, HashBlock, HashedBytes int64
++	Salt                                                              []byte
++}
++type verityGeometry struct {
++	size, db, hb, fan, total int64
++	counts, offsets          []int64
++}
++type VerityView struct {
++	data, tree           io.ReaderAt
++	dataOwner, treeOwner *VolumeReader
++	offset               int64
++	g                    verityGeometry
++	salt                 []byte
++	root                 [32]byte
++}
++
++func verityBad(s string) error { return fmt.Errorf("dm-verity: %s", s) }
++func verityGeometryFor(size, db, hb int64) (verityGeometry, error) {
++	if db == 0 {
++		db = 4096
++	}
++	if hb == 0 {
++		hb = 4096
++	}
++	valid := func(n int64) bool { return n >= 512 && n <= 65536 && n&(n-1) == 0 }
++	g := verityGeometry{size: size, db: db, hb: hb, fan: hb / 32}
++	if !valid(db) || !valid(hb) || size <= 0 || size%db != 0 {
++		return g, verityBad("data or hash block geometry")
++	}
++	for n := size / db; n > 1; {
++		count := n / g.fan
++		if n%g.fan != 0 {
++			count++
++		}
++		if count > (math.MaxInt64-g.total)/hb {
++			return g, verityBad("hash tree size")
++		}
++		g.counts = append(g.counts, count)
++		g.total += count * hb
++		n = count
++	}
++	left := g.total
++	for _, n := range g.counts {
++		left -= n * hb
++		g.offsets = append(g.offsets, left)
++	}
++	return g, nil
++}
++func veritySelection(size int64, o VerityOptions) (verityGeometry, error) {
++	if size < 0 || o.Offset < 0 || o.Offset > size || len(o.Salt) > 256 {
++		return verityGeometry{}, verityBad("source or salt geometry")
++	}
++	n := o.Length
++	if n == 0 {
++		n = size - o.Offset
++	}
++	if n < 0 || n > size-o.Offset {
++		return verityGeometry{}, verityBad("selected data range")
++	}
++	return verityGeometryFor(n, o.DataBlock, o.HashBlock)
++}
++func verityDigest(salt, b []byte) [32]byte {
++	if len(salt) == 0 {
++		return sha256.Sum256(b)
++	}
++	h := sha256.New()
++	h.Write(salt)
++	h.Write(b)
++	var out [32]byte
++	h.Sum(out[:0])
++	return out
++}
++func verityRead(r io.ReaderAt, p []byte, off int64) error {
++	if r == nil || off < 0 {
++		return verityBad("source read geometry")
++	}
++	n, e := r.ReadAt(p, off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++
++type verityLevel struct {
++	buf     []byte
++	used    int
++	written int64
++}
++
++func (s *Store) VolumeBuildVerity(ctx context.Context, id string, gen uint64, o VerityOptions) (res VerityBuildResult, err error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return res, e
++	}
++	defer r.Close()
++	g, e := veritySelection(r.Size(), o)
++	if e != nil {
++		return res, e
++	}
++	if g.total > volMaxSize {
++		return res, verityBad("native hash volume capacity")
++	}
++	salt := append([]byte(nil), o.Salt...)
++	root := r.Root()
++	res.DataVolume, res.DataGeneration, res.DataOffset, res.DataSize, res.HashSize, res.DataBlock, res.HashBlock, res.Salt = root.Volume, root.Gen, o.Offset, g.size, g.total, g.db, g.hb, salt
++	var w *VolumeWriter
++	if g.total > 0 {
++		geo, e := VolumeGeometry{volDefaultBlock, volDefaultFanout}.geo()
++		if e != nil {
++			return res, e
++		}
++		w, e = s.volWriter(&VolumeRoot{Volume: newUUIDv7(), Size: g.total, geo: geo}, 0)
++		if e != nil {
++			return res, e
++		}
++		defer w.Close()
++		release, e := s.ingestSlots.acquireFor(ctx, "verity "+w.vol)
++		if e != nil {
++			return res, e
++		}
++		defer release()
++	}
++	levels := make([]verityLevel, len(g.counts))
++	for i := range levels {
++		levels[i].buf = make([]byte, g.hb)
++	}
++	var hashRoot [32]byte
++	roots := 0
++	var push func(int, [32]byte) error
++	var flush func(int) error
++	flush = func(i int) error {
++		l := &levels[i]
++		if l.used == 0 {
++			return nil
++		}
++		if l.written >= g.counts[i] {
++			return verityBad("level block count")
++		}
++		off := g.offsets[i] + l.written*g.hb
++		n, e := w.WriteAt(l.buf, off)
++		if n != len(l.buf) || e != nil {
++			return cmp.Or(e, io.ErrShortWrite)
++		}
++		sum := verityDigest(salt, l.buf)
++		clear(l.buf)
++		l.used = 0
++		l.written++
++		return push(i+1, sum)
++	}
++	push = func(i int, sum [32]byte) error {
++		if i == len(levels) {
++			hashRoot = sum
++			roots++
++			if roots != 1 {
++				return verityBad("multiple root digests")
++			}
++			return nil
++		}
++		l := &levels[i]
++		copy(l.buf[l.used:], sum[:])
++		l.used += 32
++		if l.used == len(l.buf) {
++			return flush(i)
++		}
++		return nil
++	}
++	// Aligned bounded source batches; every data block enters exactly once.
++	batch := max(g.db, (int64(1)<<20)/g.db*g.db)
++	buf := make([]byte, batch)
++	for at := int64(0); at < g.size; {
++		if e = ctx.Err(); e != nil {
++			return res, e
++		}
++		n := min(batch, g.size-at)
++		if e = verityRead(r, buf[:n], o.Offset+at); e != nil {
++			return res, e
++		}
++		for j := int64(0); j < n; j += g.db {
++			if e = push(0, verityDigest(salt, buf[j:j+g.db])); e != nil {
++				return res, e
++			}
++		}
++		at += n
++		res.HashedBytes += n
++	}
++	for i := range levels {
++		if e = flush(i); e != nil {
++			return res, e
++		}
++		if levels[i].written != g.counts[i] {
++			return res, verityBad("incomplete hash level")
++		}
++	}
++	if roots != 1 {
++		return res, verityBad("missing root")
++	}
++	res.RootHash = hex.EncodeToString(hashRoot[:])
++	if o.ExpectedRoot != "" && res.RootHash != strings.ToLower(o.ExpectedRoot) {
++		return res, verityBad("root hash differs")
++	}
++	if w != nil {
++		out, e := w.Commit()
++		if e != nil {
++			return res, e
++		}
++		res.HashVolume, res.HashGeneration = out.Volume, out.Gen
++	}
++	return res, nil
++}
++
++// OpenVerityView binds a selected data range and an exact format1 hash
++// tree to a caller-supplied trusted root. The tree itself is not a source
++// of trust. No data is returned before its full block proof succeeds.
++func OpenVerityView(data io.ReaderAt, dataSize int64, tree io.ReaderAt, treeSize int64, o VerityOptions) (*VerityView, error) {
++	if data == nil {
++		return nil, verityBad("missing data source")
++	}
++	g, e := veritySelection(dataSize, o)
++	if e != nil {
++		return nil, e
++	}
++	if treeSize != g.total || g.total > 0 && tree == nil {
++		return nil, verityBad("hash tree extent")
++	}
++	h, e := hex.DecodeString(o.ExpectedRoot)
++	if e != nil || len(h) != 32 {
++		return nil, verityBad("explicit trusted SHA-256 root required")
++	}
++	v := &VerityView{data: data, tree: tree, offset: o.Offset, g: g, salt: append([]byte(nil), o.Salt...)}
++	copy(v.root[:], h)
++	return v, nil
++}
++func (s *Store) VolumeOpenVerity(data string, dataGen uint64, tree string, treeGen uint64, o VerityOptions) (*VerityView, error) {
++	d, e := s.VolumeOpenReader(data, dataGen)
++	if e != nil {
++		return nil, e
++	}
++	var h *VolumeReader
++	var hr io.ReaderAt
++	var hs int64
++	if tree != "" {
++		h, e = s.VolumeOpenReader(tree, treeGen)
++		if e != nil {
++			d.Close()
++			return nil, e
++		}
++		hr = h
++		hs = h.Size()
++	}
++	v, e := OpenVerityView(d, d.Size(), hr, hs, o)
++	if e != nil {
++		d.Close()
++		if h != nil {
++			h.Close()
++		}
++		return nil, e
++	}
++	v.dataOwner, v.treeOwner = d, h
++	return v, nil
++}
++func (v *VerityView) Close() error {
++	var e error
++	if v.dataOwner != nil {
++		e = v.dataOwner.Close()
++	}
++	if v.treeOwner != nil {
++		e = errors.Join(e, v.treeOwner.Close())
++	}
++	return e
++}
++func (v *VerityView) Size() int64 { return v.g.size }
++func (v *VerityView) verifyBlock(index int64, data, hash []byte) error {
++	g := v.g
++	if index < 0 || index >= g.size/g.db {
++		return verityBad("data block index")
++	}
++	if e := verityRead(v.data, data, v.offset+index*g.db); e != nil {
++		return e
++	}
++	sum := verityDigest(v.salt, data)
++	j := index
++	for i, offset := range g.offsets {
++		block, slot := j/g.fan, j%g.fan
++		if block >= g.counts[i] {
++			return verityBad("proof position")
++		}
++		if e := verityRead(v.tree, hash, offset+block*g.hb); e != nil {
++			return e
++		}
++		if !bytes.Equal(hash[slot*32:slot*32+32], sum[:]) {
++			return verityBad("selected block digest differs")
++		}
++		sum = verityDigest(v.salt, hash)
++		j = block
++	}
++	if sum != v.root {
++		return verityBad("trusted root differs")
++	}
++	return nil
++}
++func (v *VerityView) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, verityBad("negative selected offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= v.g.size {
++		return 0, io.EOF
++	}
++	g := v.g
++	n := min(int64(len(p)), g.size-off)
++	end := off + n
++	at := off
++	data := make([]byte, g.db)
++	hash := make([]byte, g.hb)
++	for at < end {
++		index := at / g.db
++		if e := v.verifyBlock(index, data, hash); e != nil {
++			return int(at - off), e
++		}
++		within := at % g.db
++		k := min(end-at, g.db-within)
++		copy(p[at-off:at-off+k], data[within:within+k])
++		at += k
++	}
++	if n < int64(len(p)) {
++		return int(n), io.EOF
++	}
++	return int(n), nil
++}
++
++// VerityEROFSBinding explicitly binds one filesystem device to a trusted
++// dm-verity root and retained native data/hash generations.
++type VerityEROFSBinding struct {
++	Data, Hash                     string
++	DataGeneration, HashGeneration uint64
++	Options                        VerityOptions
++}
++type VerityEROFSReceipt struct {
++	Data, Hash, DataCommitment, HashCommitment, RootHash string
++	DataGeneration, HashGeneration                       uint64
++	Offset, Length, DataBlock, HashBlock                 int64
++}
++type VerifiedEROFSView struct {
++	*EROFSView
++	views     []*VerityView
++	receipts  []VerityEROFSReceipt
++	closeOnce sync.Once
++	closeErr  error
++}
++
++func (v *VerifiedEROFSView) Sources() []VerityEROFSReceipt { return slices.Clone(v.receipts) }
++func (v *VerifiedEROFSView) Close() error {
++	v.closeOnce.Do(func() {
++		for _, x := range v.views {
++			v.closeErr = errors.Join(v.closeErr, x.Close())
++		}
++	})
++	return v.closeErr
++}
++
++// VolumeOpenVerifiedEROFS binds every EROFS device through a separate
++// authenticated immutable view. Primary metadata is verified on open;
++// extra-device payloads are authenticated lazily before any bytes return.
++func (s *Store) VolumeOpenVerifiedEROFS(primary VerityEROFSBinding, extra []VerityEROFSBinding) (out *VerifiedEROFSView, err error) {
++	v := &VerifiedEROFSView{}
++	defer func() {
++		if err != nil {
++			v.Close()
++		}
++	}()
++	open := func(b VerityEROFSBinding) (*VerityView, error) {
++		q, e := s.VolumeOpenVerity(b.Data, b.DataGeneration, b.Hash, b.HashGeneration, b.Options)
++		if e != nil {
++			return nil, e
++		}
++		v.views = append(v.views, q)
++		d := q.dataOwner.Root()
++		r := VerityEROFSReceipt{Data: d.Volume, DataGeneration: d.Gen, DataCommitment: hex.EncodeToString(d.commit[:]), RootHash: hex.EncodeToString(q.root[:]), Offset: q.offset, Length: q.Size(), DataBlock: q.g.db, HashBlock: q.g.hb}
++		if q.treeOwner != nil {
++			h := q.treeOwner.Root()
++			r.Hash, r.HashGeneration, r.HashCommitment = h.Volume, h.Gen, hex.EncodeToString(h.commit[:])
++		}
++		v.receipts = append(v.receipts, r)
++		return q, nil
++	}
++	main, e := open(primary)
++	if e != nil {
++		return nil, e
++	}
++	sources := make([]EROFSDeviceSource, 0, len(extra))
++	for _, b := range extra {
++		q, e := open(b)
++		if e != nil {
++			return nil, e
++		}
++		sources = append(sources, EROFSDeviceSource{Reader: q, Size: q.Size()})
++	}
++	q, e := OpenEROFSDevices(main, main.Size(), 0, 0, sources)
++	if e != nil {
++		return nil, e
++	}
++	v.EROFSView = q
++	return v, nil
++}
