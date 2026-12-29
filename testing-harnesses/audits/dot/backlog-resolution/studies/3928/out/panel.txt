@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeTreeMetadataCLI3928
+    regression_test.go:154: actual source retired metadata CLI scopes=4 entries=203 wire=183278 JSON=31164 raw path/xattr/target retained
+--- PASS: TestBacklogNativeTreeMetadataCLI3928 (0.75s)
+=== RUN   TestBacklogNativeMetadataProof3921
+    stock_oracle_test.go:116: actual gen=1 scopes=9 rows=250 variable=2583 wire=183341
+    stock_oracle_test.go:116: actual gen=2 scopes=9 rows=250 variable=2573 wire=183623
+    stock_oracle_test.go:116: actual gen=3 scopes=9 rows=249 variable=10736 wire=187737
+--- PASS: TestBacklogNativeMetadataProof3921 (0.39s)
+PASS
