@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeCheckpointCoalescing3762
+=== RUN   TestBacklogNativeCheckpointCoalescing3762/left-checkpoint-4096
+    regression_test.go:106: actual checkpoint=left-checkpoint native block=4096 coalesced=false calls=49 logical writes=200704 precommit readStored calls=0 bytes=0 staging=125.79µs
+    regression_test.go:106: actual checkpoint=left-checkpoint native block=4096 coalesced=true calls=23 logical writes=200704 precommit readStored calls=0 bytes=0 staging=104.658µs
+=== RUN   TestBacklogNativeCheckpointCoalescing3762/left-checkpoint-16384
+    regression_test.go:106: actual checkpoint=left-checkpoint native block=16384 coalesced=false calls=49 logical writes=200704 precommit readStored calls=27 bytes=442368 staging=687.429µs
+    regression_test.go:106: actual checkpoint=left-checkpoint native block=16384 coalesced=true calls=23 logical writes=200704 precommit readStored calls=22 bytes=360448 staging=577.562µs
+=== RUN   TestBacklogNativeCheckpointCoalescing3762/left-checkpoint-65536
+    regression_test.go:106: actual checkpoint=left-checkpoint native block=65536 coalesced=false calls=49 logical writes=200704 precommit readStored calls=17 bytes=1114112 staging=1.135205ms
+    regression_test.go:106: actual checkpoint=left-checkpoint native block=65536 coalesced=true calls=23 logical writes=200704 precommit readStored calls=17 bytes=1114112 staging=1.042996ms
+=== RUN   TestBacklogNativeCheckpointCoalescing3762/right-checkpoint-4096
+    regression_test.go:106: actual checkpoint=right-checkpoint native block=4096 coalesced=false calls=66 logical writes=270336 precommit readStored calls=0 bytes=0 staging=177.929µs
+    regression_test.go:106: actual checkpoint=right-checkpoint native block=4096 coalesced=true calls=23 logical writes=270336 precommit readStored calls=0 bytes=0 staging=159.802µs
+=== RUN   TestBacklogNativeCheckpointCoalescing3762/right-checkpoint-16384
+    regression_test.go:106: actual checkpoint=right-checkpoint native block=16384 coalesced=false calls=66 logical writes=270336 precommit readStored calls=33 bytes=540672 staging=992.429µs
+    regression_test.go:106: actual checkpoint=right-checkpoint native block=16384 coalesced=true calls=23 logical writes=270336 precommit readStored calls=23 bytes=376832 staging=923.525µs
+=== RUN   TestBacklogNativeCheckpointCoalescing3762/right-checkpoint-65536
+    regression_test.go:106: actual checkpoint=right-checkpoint native block=65536 coalesced=false calls=66 logical writes=270336 precommit readStored calls=19 bytes=1245184 staging=3.525264ms
+    regression_test.go:106: actual checkpoint=right-checkpoint native block=65536 coalesced=true calls=23 logical writes=270336 precommit readStored calls=18 bytes=1179648 staging=1.758025ms
+--- PASS: TestBacklogNativeCheckpointCoalescing3762 (0.57s)
+    --- PASS: TestBacklogNativeCheckpointCoalescing3762/left-checkpoint-4096 (0.09s)
+    --- PASS: TestBacklogNativeCheckpointCoalescing3762/left-checkpoint-16384 (0.09s)
+    --- PASS: TestBacklogNativeCheckpointCoalescing3762/left-checkpoint-65536 (0.09s)
+    --- PASS: TestBacklogNativeCheckpointCoalescing3762/right-checkpoint-4096 (0.11s)
+    --- PASS: TestBacklogNativeCheckpointCoalescing3762/right-checkpoint-16384 (0.08s)
+    --- PASS: TestBacklogNativeCheckpointCoalescing3762/right-checkpoint-65536 (0.11s)
+PASS
