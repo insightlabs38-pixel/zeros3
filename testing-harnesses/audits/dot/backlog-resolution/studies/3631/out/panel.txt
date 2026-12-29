@@ -1,0 +1,70 @@
+=== RUN   TestBacklogLegacyTranslationBoundary3631
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-3072-exact
+    regression_test.go:113: actual legacy source stride=3072 frame=684 recipe=120937 complete=144495 exceeds packed cap=false exact SHA=8aadef099a9f1ba810c35fb6791e051ce2c95e38ed1bdf46da62adf657b074ba
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-2560-exact
+    regression_test.go:113: actual legacy source stride=2560 frame=820 recipe=141527 complete=169709 exceeds packed cap=false exact SHA=0b844c6e1b83855f7349f9bd4993163312827e45da3f1de812a0e0ac270ede4b
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-2304-exact
+    regression_test.go:113: actual legacy source stride=2304 frame=912 recipe=155231 complete=186542 exceeds packed cap=false exact SHA=a1b79c76e3ed79916cdb48d986dd594057a263344f4cd1f023c8f48fd0315dd6
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-2048-exact
+    regression_test.go:113: actual legacy source stride=2048 frame=1024 recipe=170669 complete=205788 exceeds packed cap=false exact SHA=be429603db44d5ff2fddae3cd1291061efef05c5a04ba9188b21eb723067fbb7
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-1792-exact
+    regression_test.go:113: actual legacy source stride=1792 frame=1172 recipe=192022 complete=232173 exceeds packed cap=false exact SHA=ffc4ad4700de50199af07ea46c27e437e4a760a22c1ae3e5e922de6c5f7fe17d
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-1664-exact
+    regression_test.go:113: actual legacy source stride=1664 frame=1262 recipe=202493 complete=245704 exceeds packed cap=false exact SHA=09e3022e1c41c9fbff18ee288a9543a429098e0a8a26d964076e51921ff67695
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-1536-exact
+    regression_test.go:113: actual legacy source stride=1536 frame=1366 recipe=215721 complete=262468 exceeds packed cap=true exact SHA=339d40d71f7378900db3b0f0c5ad6d5a3b90546b7f893d653764f5076fdf625a
+    regression_test.go:115: actual legacy local authoritative loose complete=262468 verified reopened/deep; native transfer bytes=0 error=authority: corrupt body record
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-1408-exact
+    regression_test.go:113: actual legacy source stride=1408 frame=1490 recipe=232338 complete=283301 exceeds packed cap=true exact SHA=8d9ec8f79b4d167f9b9e96300903e6506156e6a0e57c7103079f5b9b60f69c16
+    regression_test.go:115: actual legacy local authoritative loose complete=283301 verified reopened/deep; native transfer bytes=0 error=authority: corrupt body record
+=== RUN   TestBacklogLegacyTranslationBoundary3631/source-1280-exact
+    regression_test.go:113: actual legacy source stride=1280 frame=1640 recipe=248566 complete=304629 exceeds packed cap=true exact SHA=92a80cb0b618e9646d038c6579d043cc1667d15b0c1bb5029ba69b68a843eb58
+    regression_test.go:115: actual legacy local authoritative loose complete=304629 verified reopened/deep; native transfer bytes=0 error=authority: corrupt body record
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-3072-exact
+    regression_test.go:113: actual legacy elf stride=3072 frame=684 recipe=214774 complete=238656 exceeds packed cap=false exact SHA=9fab81a3efb0e58b0a5cbb8f7097691813cce46aeb93b9f68dda758d82bf268e
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-2560-exact
+    regression_test.go:113: actual legacy elf stride=2560 frame=820 recipe=250894 complete=279400 exceeds packed cap=true exact SHA=474cc38136505ff14ab20e038a7700590a579624b5481cb4f000dfe162af64e7
+    regression_test.go:115: actual legacy local authoritative loose complete=279400 verified reopened/deep; native transfer bytes=0 error=authority: corrupt body record
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-2304-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=2304: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-2048-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=2048: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-1792-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=1792: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-1664-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=1664: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-1536-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=1536: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-1408-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=1408: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/elf-1280-exact
+    regression_test.go:90: legacy compiler refused actual elf stride=1280: representation: corrupt: invalid DEFLATE translation
+=== RUN   TestBacklogLegacyTranslationBoundary3631/changed-http-4096-exact
+    regression_test.go:113: actual legacy changed-http stride=4096 frame=70 recipe=8390 complete=10888 exceeds packed cap=false exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+=== RUN   TestBacklogLegacyTranslationBoundary3631/changed-http-4096-relative
+    regression_test.go:113: actual legacy changed-http stride=4096 frame=70 recipe=13651 complete=16148 exceeds packed cap=false exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+=== RUN   TestBacklogLegacyTranslationBoundary3631/changed-http-4096-distance-corrected
+    regression_test.go:113: actual legacy changed-http stride=4096 frame=70 recipe=11332 complete=13830 exceeds packed cap=false exact SHA=830706296f4c63625e60ad2cbe6e5a3ac86b57beab0235364bc0561b29d61c10
+--- PASS: TestBacklogLegacyTranslationBoundary3631 (14.60s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-3072-exact (0.15s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-2560-exact (0.14s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-2304-exact (0.14s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-2048-exact (0.16s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-1792-exact (0.17s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-1664-exact (0.17s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-1536-exact (2.40s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-1408-exact (2.51s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/source-1280-exact (2.75s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-3072-exact (0.32s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-2560-exact (2.67s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-2304-exact (0.25s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-2048-exact (0.26s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-1792-exact (0.32s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-1664-exact (0.27s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-1536-exact (0.26s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-1408-exact (1.30s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/elf-1280-exact (0.27s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/changed-http-4096-exact (0.02s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/changed-http-4096-relative (0.02s)
+    --- PASS: TestBacklogLegacyTranslationBoundary3631/changed-http-4096-distance-corrected (0.02s)
+PASS

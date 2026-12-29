@@ -1,0 +1,19 @@
+=== RUN   TestBacklogCompiledDescriptorRef3633
+=== RUN   TestBacklogCompiledDescriptorRef3633/source-1536-exact
+    regression_test.go:110: actual legacy source stride=1536 frame=1366 recipe=215721 complete=262468 exceeds packed cap=true exact SHA=339d40d71f7378900db3b0f0c5ad6d5a3b90546b7f893d653764f5076fdf625a
+    regression_test.go:115: actual legacy logical recipe=215721 root=262468 physical refs=6 closure=700 exact native transferred=547020
+=== RUN   TestBacklogCompiledDescriptorRef3633/source-1408-exact
+    regression_test.go:110: actual legacy source stride=1408 frame=1490 recipe=232338 complete=283301 exceeds packed cap=true exact SHA=8d9ec8f79b4d167f9b9e96300903e6506156e6a0e57c7103079f5b9b60f69c16
+    regression_test.go:115: actual legacy logical recipe=232338 root=283301 physical refs=3 closure=759 exact native transferred=572312
+=== RUN   TestBacklogCompiledDescriptorRef3633/source-1280-exact
+    regression_test.go:110: actual legacy source stride=1280 frame=1640 recipe=248566 complete=304629 exceeds packed cap=true exact SHA=92a80cb0b618e9646d038c6579d043cc1667d15b0c1bb5029ba69b68a843eb58
+    regression_test.go:115: actual legacy logical recipe=248566 root=304629 physical refs=5 closure=836 exact native transferred=599588
+=== RUN   TestBacklogCompiledDescriptorRef3633/elf-2560-exact
+    regression_test.go:110: actual legacy elf stride=2560 frame=820 recipe=250894 complete=279400 exceeds packed cap=true exact SHA=474cc38136505ff14ab20e038a7700590a579624b5481cb4f000dfe162af64e7
+    regression_test.go:115: actual legacy logical recipe=250894 root=279400 physical refs=3 closure=433 exact native transferred=833356
+--- PASS: TestBacklogCompiledDescriptorRef3633 (16.69s)
+    --- PASS: TestBacklogCompiledDescriptorRef3633/source-1536-exact (3.40s)
+    --- PASS: TestBacklogCompiledDescriptorRef3633/source-1408-exact (3.39s)
+    --- PASS: TestBacklogCompiledDescriptorRef3633/source-1280-exact (6.36s)
+    --- PASS: TestBacklogCompiledDescriptorRef3633/elf-2560-exact (3.49s)
+PASS

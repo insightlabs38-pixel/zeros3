@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -180771,22 +180771,34 @@
+ 	var acc uint64
+ 	var nacc uint
+ 	lowMask := uint32(1)<<sh - 1
+-	for i := 0; i < n; i++ {
+-		v := ncNumcoreLE(words, w, i)
+-		e := (v >> sh) & (1<<eb - 1)
+-		syms[i] = uint8(e)
+-		cnt[e]++
+-		r := v&lowMask | (v>>(sh+eb))<<sh
+-		acc |= uint64(r) << nacc
+-		nacc += rawN
+-		for nacc >= 8 {
++	if d == ncNumcoreDBF16 {
++		// BF16 has exactly eight non-exponent bits. The ordinary
++		// bit accumulator emits one byte per word in this case.
++		for i := 0; i < n; i++ {
++			a, b := words[2*i], words[2*i+1]
++			e := b<<1 | a>>7
++			syms[i] = e
++			cnt[e]++
++			raw = append(raw, a&127|b&128)
++		}
++	} else {
++		for i := 0; i < n; i++ {
++			v := ncNumcoreLE(words, w, i)
++			e := (v >> sh) & (1<<eb - 1)
++			syms[i] = uint8(e)
++			cnt[e]++
++			r := v&lowMask | (v>>(sh+eb))<<sh
++			acc |= uint64(r) << nacc
++			nacc += rawN
++			for nacc >= 8 {
++				raw = append(raw, byte(acc))
++				acc >>= 8
++				nacc -= 8
++			}
++		}
++		if nacc > 0 {
+ 			raw = append(raw, byte(acc))
+-			acc >>= 8
+-			nacc -= 8
+-		}
+-	}
+-	if nacc > 0 {
+-		raw = append(raw, byte(acc))
++		}
+ 	}
+ 	f := ncNumcore_normFreqs(cnt)
+ 	tab, err := ncNumcore_newTab(f)
+@@ -180835,6 +180847,16 @@
+ 	}
+ 	raw := payload[pos:]
+ 	out := make([]byte, n*w)
++	if d == ncNumcoreDBF16 {
++		for i, r := range raw {
++			e, err := dec.get(i&1, tab)
++			if err != nil {
++				return nil, err
++			}
++			out[2*i], out[2*i+1] = byte(e)<<7|r&127, byte(e>>1)|r&128
++		}
++		return out, nil
++	}
+ 	lowMask := uint32(1)<<sh - 1
+ 	var bp uint64
+ 	for i := 0; i < n; i++ {
