@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191997,7 +191997,8 @@
+ 	b := make([]byte, hi-lo)
+ 	for _, src := range r.src[j] {
+ 		if _, err := src.f.ReadAt(b, src.off+lo); err == nil {
+-			r.read += int64(len(b))
++ 			r.read += int64(len(b))
++			if protObserve3767!=nil {protObserve3767(src.f,int64(len(b)))}
+ 			if sha256.Sum256(b) == r.sums[j][s] {
+ 				return b
+ 			}
