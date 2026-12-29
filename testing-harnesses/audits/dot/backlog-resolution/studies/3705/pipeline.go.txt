@@ -1,0 +1,55 @@
+// Bounded reverse-order XZ leading-filter pipeline for private decoded copies.
+// Only validated Delta and ARM/PPC profiles are admitted here.
+type lead3705 struct{
+ id byte
+ distance,at int
+ history [256]byte
+ position uint32
+ carry [3]byte
+ used int
+ scratch []byte
+}
+func (s *lead3705) feed(p []byte)[]byte{
+ n:=len(p)+s.used
+ if cap(s.scratch)<n{s.scratch=make([]byte,n)}else{s.scratch=s.scratch[:n]}
+ copy(s.scratch,s.carry[:s.used]);copy(s.scratch[s.used:],p)
+ if s.id==3{
+  for i,v:=range s.scratch{v+=s.history[s.at];s.history[s.at]=v;s.scratch[i]=v;s.at++;if s.at==s.distance{s.at=0}}
+  return s.scratch
+ }
+ k:=legacyBCJInverse3701(s.id,s.scratch,s.position)
+ s.used=copy(s.carry[:],s.scratch[k:]);if s.used!=n-k{panic("invalid BCJ carry")}
+ s.position+=uint32(k)
+ return s.scratch[:k]
+}
+func(s *lead3705) finish()[]byte{p:=s.carry[:s.used];s.used=0;return p}
+type chain3705 struct{stages []lead3705}
+func newChain3705(spec [][]any)(chain3705,error){
+ var c chain3705
+ if len(spec)>3{return c,fmt.Errorf("too many leading filters")}
+ for i:=len(spec)-1;i>=0;i--{
+  if len(spec[i])!=2{return c,fmt.Errorf("filter arity")}
+  name,ok:=spec[i][0].(string);if !ok{return c,fmt.Errorf("filter name")}
+  v,ok:=spec[i][1].(float64);if !ok||v<0||v>4294967295||v!=float64(uint32(v)){return c,fmt.Errorf("filter option")}
+  var s lead3705
+  switch name{
+  case "delta":if v<1||v>256{return c,fmt.Errorf("delta distance")};s.id=3;s.distance=int(v)
+  case "arm","powerpc":if uint32(v)&3!=0{return c,fmt.Errorf("BCJ alignment")};s.id=7;if name=="powerpc"{s.id=5};s.position=uint32(v)
+  default:return c,fmt.Errorf("unknown filter")
+  }
+  c.stages=append(c.stages,s)
+ }
+ return c,nil
+}
+func(c *chain3705) feed(p []byte,emit func([]byte)error)error{
+ for i:=range c.stages{p=c.stages[i].feed(p)}
+ return emit(p)
+}
+func(c *chain3705) finish(emit func([]byte)error)error{
+ for i:=range c.stages{
+  p:=c.stages[i].finish()
+  for j:=i+1;j<len(c.stages);j++{p=c.stages[j].feed(p)}
+  if e:=emit(p);e!=nil{return e}
+ }
+ return nil
+}

@@ -1,0 +1,33 @@
+package main
+import("bytes";"crypto/sha256";"encoding/binary";"encoding/json";"errors";"fmt";"os";"path/filepath")
+func main(){
+ root:=os.Args[1];b,e:=os.ReadFile(os.Args[2]);if e!=nil{panic(e)}
+ var rows []struct{Source,SourceSHA,FilteredSHA string;Filters [][]any;Size,Status int}
+ // Explicit tags keep the independent source identity from the original receipt.
+ var refs []struct{Source string;SourceSHA string `json:"source_sha"`;FilteredSHA string `json:"filtered_sha"`;Filters [][]any;Size,Status int}
+ if e=json.Unmarshal(b,&refs);e!=nil||len(refs)!=30{panic("producer receipt")}
+ _=rows
+ type receipt struct{Source string;Row,FragmentArms,Bytes,MaxScratch,MaxHistory,MaxCarry int;Exact bool}
+ var results []receipt
+ for i,r:=range refs{
+  raw,e:=os.ReadFile(filepath.Join(root,r.Source+".raw"));if e!=nil{panic(e)}
+  filtered,e:=os.ReadFile(filepath.Join(root,fmt.Sprintf("%s-%d.filtered",r.Source,i)));if e!=nil{panic(e)}
+  pin:=sha256.Sum256(filtered);if fmt.Sprintf("%x",pin)!=r.FilteredSHA||fmt.Sprintf("%x",sha256.Sum256(raw))!=r.SourceSHA{panic("fixture identity")}
+  maxScratch,maxHistory,maxCarry:=0,0,0
+  for _,step:=range []int{17,257,4096,65537}{
+   c,e:=newChain3705(r.Filters);if e!=nil{panic(e)};var out bytes.Buffer
+   emit:=func(p []byte)error{_,e:=out.Write(p);return e}
+   for at:=0;at<len(filtered);{n:=min(step,len(filtered)-at);if e=c.feed(filtered[at:at+n],emit);e!=nil{panic(e)};at+=n
+    scratch,history,carry:=0,0,0
+    for j:=range c.stages{s:=&c.stages[j];scratch+=cap(s.scratch);history+=s.distance;carry+=s.used;if s.used>3{panic("carry bound")}}
+    maxScratch=max(maxScratch,scratch);maxHistory=max(maxHistory,history);maxCarry=max(maxCarry,carry)
+    if scratch>len(c.stages)*(step+3*len(c.stages))||history>768||carry>9{panic("state bound")}
+   }
+   if e=c.finish(emit);e!=nil{panic(e)};if !bytes.Equal(out.Bytes(),raw)||sha256.Sum256(filtered)!=pin{panic("exact external inverse")}
+  }
+  c,e:=newChain3705(r.Filters);if e!=nil{panic(e)};fail:=errors.New("sink");if e=c.feed(filtered[:min(1024,len(filtered))],func([]byte)error{return fail});!errors.Is(e,fail){panic("sink error")}
+  results=append(results,receipt{r.Source,i,4,len(raw),maxScratch,maxHistory,maxCarry,true})
+ }
+ for _,spec:=range [][][]any{{{"arm",float64(1)}},{{"delta",float64(0)}},{{"delta",float64(257)}},{{"unknown",float64(0)}},{{"delta",float64(1)},{"delta",float64(2)},{"delta",float64(3)},{"delta",float64(4)}}}{if _,e:=newChain3705(spec);e==nil{panic("invalid explicit stage options")}}
+ out,e:=json.MarshalIndent(results,"","  ");if e!=nil{panic(e)};fmt.Println(string(out))
+}
