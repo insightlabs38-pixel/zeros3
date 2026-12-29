@@ -10,4 +10,4 @@ w=$(mktemp -d "$TMPDIR/android-sparse-writer.XXXXXX");trap 'rm -rf "$w"' EXIT;cp
 bash recovery-support/restore-android-sparse3535.sh
 if ! test -f "$base/zs-android-sparse3535/writer3582/mixed-fill-a.simg";then python studies/3582/reference.py "$base" >"$base/zs-android-sparse3535/reproduced3582.json";cmp studies/3582/out/result.json "$base/zs-android-sparse3535/reproduced3582.json";fi
 python studies/3583/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-20261228.sh "$w/zeros3.go" "$blob" studies/3583 '^TestBacklogNativeAndroidSparseWrite3583$' producer_guard235_test.go owner_helpers1467_test.go studies/3583/out
+bash recovery-support/qualify-independent-large-holdout-early-checkpoint-20261229.sh "$w/zeros3.go" "$blob" studies/3583 '^TestBacklogNativeAndroidSparseWrite3583$' producer_guard235_test.go owner_helpers1467_test.go studies/3583/out

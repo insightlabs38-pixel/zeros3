@@ -20,4 +20,4 @@ for x in json.load(open('studies/3499/out/result.json'))['rows']:
 PY
 if ! test -f "$d/source/dense-copy";then cp --sparse=never "$base/zs-composefs3503/objects/b6/58077dffa6cd833dc9dab1f96e5c62b8ff236be7668270bcb72487eca23b7c" "$d/source/dense-copy";fi
 python studies/3584/materialize.py "$w/zeros3.go"
-bash recovery-support/qualify-independent-large-holdout-20261228.sh "$w/zeros3.go" "$blob" studies/3584 '^TestBacklogNativeFSVeritySparse3584$' producer_guard235_test.go owner_helpers1467_test.go studies/3584/out
+bash recovery-support/qualify-independent-large-holdout-early-checkpoint-20261229.sh "$w/zeros3.go" "$blob" studies/3584 '^TestBacklogNativeFSVeritySparse3584$' producer_guard235_test.go owner_helpers1467_test.go studies/3584/out
