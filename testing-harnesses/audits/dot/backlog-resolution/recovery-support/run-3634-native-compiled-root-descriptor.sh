@@ -8,4 +8,4 @@ if test -f studies/3634/out/qualification.exit;then exit 0;fi
 test "$(cat studies/3633/out/qualification.exit)" = 0
 if ! test -f "$base/zs-bcj-cross3618/gofmt-arm64-a";then bash studies/3618/producer.sh;fi
 python studies/3634/materialize.py /tmp/zs-base235/zeros3.go
-bash recovery-support/qualify-independent-large-holdout-early-checkpoint-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3634 '^TestBacklog(CompiledDescriptor|NativeCompiledBitPatch)3634$' producer_guard235_test.go owner_helpers1467_test.go studies/3634/out
+bash recovery-support/qualify-independent-large-holdout-early-checkpoint-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3634 '^TestBacklog(CompiledDescriptor|NativeCompiledBitPatch|NativeCompiledDetached)3634$' producer_guard235_test.go owner_helpers1467_test.go studies/3634/out
