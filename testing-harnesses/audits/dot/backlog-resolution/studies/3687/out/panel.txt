@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeNixCanonicalCA3687
+    regression_test.go:91: actual canonical CA kind=fixed:r root=directory NAR=4472360 raw=0
+    regression_test.go:91: actual canonical CA kind=text root=regular NAR=224 raw=106
+    regression_test.go:91: actual canonical CA kind=text root=regular NAR=312 raw=195
+    regression_test.go:91: actual canonical CA kind=text root=regular NAR=320 raw=208
+    regression_test.go:91: actual canonical CA kind=fixed root=regular NAR=136 raw=18
+    regression_test.go:109: actual official executable negative rejected: Nix narinfo: flat/text CA requires a single non-executable regular file
+    regression_test.go:109: actual official different negative rejected: Nix narinfo: SHA256 mismatch
+    regression_test.go:109: actual official directory negative rejected: Nix narinfo: flat/text CA requires a single non-executable regular file
+    regression_test.go:109: actual official link negative rejected: Nix narinfo: flat/text CA requires a single non-executable regular file
+--- PASS: TestBacklogNativeNixCanonicalCA3687 (0.22s)
+PASS

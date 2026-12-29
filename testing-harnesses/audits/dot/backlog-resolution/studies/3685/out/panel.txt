@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeRepeatedDeltaClosure3685
+=== RUN   TestBacklogNativeRepeatedDeltaClosure3685/mixed128MiB-4096
+    regression_test.go:310: actual source logical=134217728 block=4096 unique changed closure=8 wall=423.649µs
+    regression_test.go:351: actual native same-ID delta bytes=1495 full base=2200, recipient exact staged aligned-fill source SHA
+=== RUN   TestBacklogNativeRepeatedDeltaClosure3685/mixed128MiB-65536
+    regression_test.go:310: actual source logical=134217728 block=65536 unique changed closure=5 wall=211.87µs
+    regression_test.go:351: actual native same-ID delta bytes=1063 full base=1420, recipient exact staged aligned-fill source SHA
+=== RUN   TestBacklogNativeRepeatedDeltaClosure3685/mixed4TiB-4096
+    regression_test.go:310: actual source logical=4398046511104 block=4096 unique changed closure=14 wall=55.784µs
+=== RUN   TestBacklogNativeRepeatedDeltaClosure3685/mixed4TiB-65536
+    regression_test.go:310: actual source logical=4398046511104 block=65536 unique changed closure=9 wall=143.637µs
+--- PASS: TestBacklogNativeRepeatedDeltaClosure3685 (0.65s)
+    --- PASS: TestBacklogNativeRepeatedDeltaClosure3685/mixed128MiB-4096 (0.26s)
+    --- PASS: TestBacklogNativeRepeatedDeltaClosure3685/mixed128MiB-65536 (0.33s)
+    --- PASS: TestBacklogNativeRepeatedDeltaClosure3685/mixed4TiB-4096 (0.02s)
+    --- PASS: TestBacklogNativeRepeatedDeltaClosure3685/mixed4TiB-65536 (0.03s)
+=== RUN   TestBacklogNativeDeltaPairControls3685
+--- PASS: TestBacklogNativeDeltaPairControls3685 (0.02s)
+PASS

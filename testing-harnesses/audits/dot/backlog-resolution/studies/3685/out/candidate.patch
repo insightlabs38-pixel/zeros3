@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7a089afa61d200b475e549da5eb297eb91e4729dfc2eab42a27b76fb98fb3fa3"
++const rgProducerSource = "9570e00fa6113d1bfa2e0d94d41978f508e3bfb723840a4a2344c587a36435fc"
+ 
+ // END rgProducerSource
+ 
+@@ -204926,6 +204926,11 @@
+ // volNeeds lists the chunks of r that base (nil: none) does not hold at the same place: map nodes and what their
+ // rows map, sorted by digest without repeats. It reads only nodes the two generations do not share.
+ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
++	if base != nil {
++		if out, ok := s.volDeltaRepeatedNeeds(r, base); ok {
++			return planBundleChunks(out)
++		}
++	}
+ 	out, err := s.volNeedsOfMode(r, base, map[[32]byte]bool{}, base == nil)
+ 	if err != nil {
+ 		return nil, err
+@@ -342216,3 +342221,133 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// volDeltaRepeatedNeeds is a bounded local-only alternate for sorted unique
++// closure. Occurrence callers and uncertain geometry use the incumbent.
++func (s *Store) volDeltaRepeatedNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, bool) {
++	if r.geo != base.geo || len(r.runs) != 0 || len(base.runs) != 0 || r.tree.n == 0 || r.tree.level == 0 || base.tree.n != 0 && r.tree.level != base.tree.level || s.hasRemoteBodies() {
++		return nil, false
++	}
++	top, e := s.volNode(r.tree, r.geo)
++	if e != nil || top.leaf || top.base.n != 0 {
++		return nil, false
++	}
++	seen := map[volRef]bool{}
++	repeated := false
++	for _, kid := range top.kids {
++		if seen[kid.ref] {
++			repeated = true
++			break
++		}
++		seen[kid.ref] = true
++	}
++	if !repeated && r.geo.blocks(r.Size) >= 1<<20 {
++		queue := make([]volRef, 0, min(64, len(top.kids)))
++		for _, kid := range top.kids {
++			if kid.ref.level > 0 && len(queue) < 64 {
++				queue = append(queue, kid.ref)
++			}
++		}
++		for at := 0; at < len(queue) && !repeated; at++ {
++			n, e := s.volNode(queue[at], r.geo)
++			if e != nil || n.base.n != 0 {
++				return nil, false
++			}
++			for _, kid := range n.kids {
++				if seen[kid.ref] {
++					repeated = true
++					break
++				}
++				if len(seen) >= 4096 {
++					return nil, false
++				}
++				seen[kid.ref] = true
++				if kid.ref.level > 0 && len(queue) < 64 {
++					queue = append(queue, kid.ref)
++				}
++			}
++		}
++	}
++	if !repeated {
++		return nil, false
++	}
++	type pair struct{ target, base volRef }
++	memo := map[pair]bool{}
++	var out []bundleChunkDesc
++	add := func(sum [32]byte, n uint32) bool {
++		if len(out) >= 1<<16 {
++			return false
++		}
++		out = append(out, bundleChunkDesc{sum, n})
++		return true
++	}
++	var walk func(volRef, volRef) bool
++	walk = func(w, h volRef) bool {
++		if w.n == 0 || w == h {
++			return true
++		}
++		if h.n != 0 && w.level != h.level {
++			return false
++		}
++		k := pair{w, h}
++		if memo[k] {
++			return true
++		}
++		if len(memo) >= 4096 {
++			return false
++		}
++		n, e := s.volNode(w, r.geo)
++		if e != nil || n.base.n != 0 {
++			return false
++		}
++		var old *volNode
++		if h.n > 0 {
++			old, e = s.volNode(h, r.geo)
++			if e != nil || old.base.n != 0 || old.leaf != n.leaf {
++				return false
++			}
++		}
++		if !add(w.sum, w.n) {
++			return false
++		}
++		if n.leaf {
++			for _, row := range n.rows {
++				if row.kind != volData {
++					continue
++				}
++				var p volRow
++				var ok bool
++				if old != nil {
++					p, ok = volFind(old.rows, row.start)
++				}
++				if !ok || p.kind != volData || p.sum != row.sum {
++					if !add(row.sum, row.clen) {
++						return false
++					}
++				}
++			}
++		} else {
++			if len(n.rows) != 0 || old != nil && len(old.rows) != 0 {
++				return false
++			}
++			for _, kid := range n.kids {
++				var v volRef
++				if old != nil {
++					p, ok := old.kid(kid.slot)
++					if ok {
++						v = p.ref
++					}
++				}
++				if !walk(kid.ref, v) {
++					return false
++				}
++			}
++		}
++		memo[k] = true
++		return true
++	}
++	if !walk(r.tree, base.tree) {
++		return nil, false
++	}
++	return out, true
++}
