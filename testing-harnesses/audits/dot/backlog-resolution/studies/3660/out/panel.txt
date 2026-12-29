@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeRepeatedPairRandom3660
+--- PASS: TestBacklogNativeRepeatedPairRandom3660 (0.92s)
+=== RUN   TestBacklogNativeRepeatedPairDiff3660
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-4096
+    regression_test.go:309: actual logical=134217728 block=4096 ranges=[{81924096 33554432}] wall=988.984µs
+    regression_test.go:309: actual logical=134217728 block=4096 ranges=[{12288 67108864} {81924096 33554432}] wall=70.907µs
+    regression_test.go:309: actual logical=134217728 block=4096 ranges=[{81924096 33554432}] wall=38.347µs
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-65536
+    regression_test.go:309: actual logical=134217728 block=65536 ranges=[{81985536 33488896}] wall=20.802µs
+    regression_test.go:309: actual logical=134217728 block=65536 ranges=[{65536 67043328} {81985536 33488896}] wall=12.639µs
+    regression_test.go:309: actual logical=134217728 block=65536 ranges=[{81985536 33488896}] wall=135.19µs
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-4096
+    regression_test.go:309: actual logical=4398046511104 block=4096 ranges=[{2199023284224 1099511627776}] wall=126.842µs
+    regression_test.go:309: actual logical=4398046511104 block=4096 ranges=[{12288 1099511627776} {2199023284224 1099511627776}] wall=209.747µs
+    regression_test.go:309: actual logical=4398046511104 block=4096 ranges=[{2199023284224 1099511627776}] wall=105.99µs
+=== RUN   TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-65536
+    regression_test.go:293: actual repeated pair optimization not selected false []
+--- FAIL: TestBacklogNativeRepeatedPairDiff3660 (1.79s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-4096 (1.44s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed128MiB-65536 (0.08s)
+    --- PASS: TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-4096 (0.13s)
+    --- FAIL: TestBacklogNativeRepeatedPairDiff3660/mixed4TiB-65536 (0.05s)
+FAIL

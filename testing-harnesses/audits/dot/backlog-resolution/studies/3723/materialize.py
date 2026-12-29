@@ -1,0 +1,7 @@
+import pathlib,sys,subprocess,difflib
+p=pathlib.Path(sys.argv[1]);s=p.read_text();assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='1baf52aba7b0f17a40d9b176629462465becff13';a=s.index('func (s *Store) volChanges(');b=s.index('// volRowsDiffer',a);old=s[a:b];needle='''	// Candidates: block ranges below nodes that differ, and the rows of runs that the generations do not share.''';new='''    if pairs,ok:=s.repeatedVolumePairDiff(a,b);ok{
+        for _,p:=range pairs{if lo,hi:=max(int64(p.lo)<<geo.blockLog,off),min(int64(p.hi)<<geo.blockLog,end);lo<hi{out=imgAddRange(out,lo,hi-lo)}}
+        if lo:=max(min(a.root.Size,b.root.Size),off);lo<end{out=imgUnion(out,[]VolumeRange{{lo,end-lo}})}
+        if limit>0&&len(out)>limit{return out[:limit],out[limit].Off,nil};return out,0,nil
+    }
+'''+needle;assert s.count(needle)==1;out=s.replace(needle,new)+'\n'+pathlib.Path('studies/3723/pair.go.txt').read_text();gofmt='/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/gofmt';out=subprocess.check_output([gofmt],input=out,text=True);pathlib.Path('studies/3723/native.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),out.splitlines(True),'a/zeros3.go','b/zeros3.go')));pathlib.Path('studies/3723/stock_oracle_test.go').write_text(subprocess.check_output([gofmt],input='package main\nimport "fmt"\n'+old.replace('func (s *Store) volChanges(', 'func (s *Store) stockVolChanges3660('),text=True))
