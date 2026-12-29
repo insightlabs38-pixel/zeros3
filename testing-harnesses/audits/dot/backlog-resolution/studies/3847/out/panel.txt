@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeDirectWorkset3847
+    regression_test.go:261: actual gzip exact digest=c4dbec9c65be8a7e3451e7c5b2137eff702acb7c0d1a9f7bc7d70a2f64974f75 external enumerate=492->35 delete calls=458->0 alloc=1618104->72256 time=16.176532ms->392.242µs
+    regression_test.go:261: actual sqlite exact digest=7b6e727a0ab7c5e982575b20e657ff9673e27de47027e686fd86f9af4c359aed external enumerate=504->49 delete calls=456->0 alloc=1600808->111320 time=9.667707ms->432.353µs
+    regression_test.go:261: actual asyncio exact digest=cfa036e94386abb8181a7dcfd198c87047d9a9b129aaca943402d47c3aaf832e external enumerate=593->197 delete calls=397->0 alloc=1469040->440072 time=7.479881ms->1.628119ms
+    regression_test.go:261: actual stats exact digest=85a32a636e687953dfe120ffff517bc4f9ff0bde6b126a0c1ae948c0ab629635 external enumerate=508->72 delete calls=437->0 alloc=1604024->154664 time=8.785253ms->412.734µs
+    regression_test.go:261: actual cross-link exact digest=b4a2fa1c2fffbcaee133e58d9365e55cd1ffd7976ce76df1f814f4e6a37c1351 external enumerate=206->5 delete calls=202->0 alloc=1509960->5512 time=8.644491ms->40.691µs
+    regression_test.go:261: actual dense exact digest=40e96e399372291c35ddb6f9768f93e2a2c23c6e40c60b556022d88f024b570b external enumerate=1135->1134 delete calls=2->0 alloc=677384->2687408 time=15.746571ms->5.938709ms
+    regression_test.go:261: actual empty exact digest=31b5f62efe433835002191b3960790a869409c4a0f808d10418df834ac38cb63 external enumerate=203->1 delete calls=203->0 alloc=1510264->1664 time=8.408676ms->19.76µs
+--- PASS: TestBacklogNativeDirectWorkset3847 (5.35s)
+PASS
