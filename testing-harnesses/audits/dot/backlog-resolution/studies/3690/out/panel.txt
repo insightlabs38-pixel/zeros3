@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativePeriodicSparseExport3690
+=== RUN   TestBacklogNativePeriodicSparseExport3690/mixed128MiB-4096
+    regression_test.go:723: actual source CRC
+=== RUN   TestBacklogNativePeriodicSparseExport3690/mixed128MiB-65536
+    regression_test.go:723: actual source CRC
+=== RUN   TestBacklogNativePeriodicSparseExport3690/mixed4TiB-4096
+    regression_test.go:723: actual source CRC
+=== RUN   TestBacklogNativePeriodicSparseExport3690/mixed4TiB-65536
+    regression_test.go:723: actual source CRC
+--- FAIL: TestBacklogNativePeriodicSparseExport3690 (0.02s)
+    --- FAIL: TestBacklogNativePeriodicSparseExport3690/mixed128MiB-4096 (0.00s)
+    --- FAIL: TestBacklogNativePeriodicSparseExport3690/mixed128MiB-65536 (0.00s)
+    --- FAIL: TestBacklogNativePeriodicSparseExport3690/mixed4TiB-4096 (0.01s)
+    --- FAIL: TestBacklogNativePeriodicSparseExport3690/mixed4TiB-65536 (0.01s)
+FAIL
