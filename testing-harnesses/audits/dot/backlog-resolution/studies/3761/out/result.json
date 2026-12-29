@@ -1,0 +1,487 @@
+[
+  {
+    "append_same_prefix": false,
+    "appended_frames": 34,
+    "commits": 1,
+    "db_bytes": 1454080,
+    "frames": 34,
+    "parent": "",
+    "partial": [
+      {
+        "block": 4096,
+        "dirty_blocks": 35,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 35,
+        "partial_first": 35,
+        "writes": 69
+      },
+      {
+        "block": 16384,
+        "dirty_blocks": 9,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 9,
+        "partial_first": 9,
+        "writes": 69
+      },
+      {
+        "block": 65536,
+        "dirty_blocks": 3,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 3,
+        "partial_first": 3,
+        "writes": 69
+      }
+    ],
+    "stage": "base",
+    "wal_bytes": 140112,
+    "wal_commit_epochs": [
+      {
+        "end": 140112,
+        "profiles": [
+          {
+            "block": 4096,
+            "dirty_blocks": 35,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 35,
+            "partial_first": 35,
+            "writes": 69
+          },
+          {
+            "block": 16384,
+            "dirty_blocks": 9,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 9,
+            "partial_first": 9,
+            "writes": 69
+          },
+          {
+            "block": 65536,
+            "dirty_blocks": 3,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 3,
+            "partial_first": 3,
+            "writes": 69
+          }
+        ],
+        "start": 0
+      }
+    ],
+    "wal_sha": "344997695b7e762f6acb84c2e57eec66b0d847e66727e750f009ba3fed54e86e"
+  },
+  {
+    "append_same_prefix": true,
+    "appended_frames": 34,
+    "commits": 2,
+    "db_bytes": 1454080,
+    "frames": 68,
+    "parent": "base",
+    "partial": [
+      {
+        "block": 4096,
+        "dirty_blocks": 35,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 1,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 34,
+        "partial_first": 35,
+        "writes": 68
+      },
+      {
+        "block": 16384,
+        "dirty_blocks": 10,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 1,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 9,
+        "partial_first": 10,
+        "writes": 68
+      },
+      {
+        "block": 65536,
+        "dirty_blocks": 3,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 1,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 2,
+        "partial_first": 3,
+        "writes": 68
+      }
+    ],
+    "stage": "left",
+    "wal_bytes": 280192,
+    "wal_commit_epochs": [
+      {
+        "end": 280192,
+        "profiles": [
+          {
+            "block": 4096,
+            "dirty_blocks": 35,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 1,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 34,
+            "partial_first": 35,
+            "writes": 68
+          },
+          {
+            "block": 16384,
+            "dirty_blocks": 10,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 1,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 9,
+            "partial_first": 10,
+            "writes": 68
+          },
+          {
+            "block": 65536,
+            "dirty_blocks": 3,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 1,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 2,
+            "partial_first": 3,
+            "writes": 68
+          }
+        ],
+        "start": 140112
+      }
+    ],
+    "wal_sha": "a3bb1493c46fb537d258234fea483f8d2ac98d152d3aa12139bfd33fa3ec2396"
+  },
+  {
+    "append_same_prefix": false,
+    "appended_frames": 10,
+    "checkpoint": {
+      "actual_sha": "760687fb95ab81db24fdfc4a943916d1f86f5b1b76f7d992f512e0ee6667fc17",
+      "different_bytes": 0,
+      "exact": true,
+      "expected_sha": "760687fb95ab81db24fdfc4a943916d1f86f5b1b76f7d992f512e0ee6667fc17",
+      "first_differences": [],
+      "profiles": [
+        {
+          "block": 4096,
+          "dirty_blocks": 49,
+          "entire_old_covered_after": 0,
+          "existing_partial_first": 0,
+          "existing_source_blocks_saved": 0,
+          "known_empty_first": 0,
+          "partial_first": 0,
+          "writes": 49
+        },
+        {
+          "block": 16384,
+          "dirty_blocks": 27,
+          "entire_old_covered_after": 5,
+          "existing_partial_first": 26,
+          "existing_source_blocks_saved": 5,
+          "known_empty_first": 1,
+          "partial_first": 27,
+          "writes": 49
+        },
+        {
+          "block": 65536,
+          "dirty_blocks": 17,
+          "entire_old_covered_after": 0,
+          "existing_partial_first": 17,
+          "existing_source_blocks_saved": 0,
+          "known_empty_first": 0,
+          "partial_first": 17,
+          "writes": 49
+        }
+      ],
+      "unique_pages": 49
+    },
+    "commits": 1,
+    "db_bytes": 1462272,
+    "frames": 10,
+    "parent": "left",
+    "partial": [
+      {
+        "block": 4096,
+        "dirty_blocks": 11,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 11,
+        "partial_first": 11,
+        "writes": 21
+      },
+      {
+        "block": 16384,
+        "dirty_blocks": 3,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 3,
+        "partial_first": 3,
+        "writes": 21
+      },
+      {
+        "block": 65536,
+        "dirty_blocks": 1,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 1,
+        "partial_first": 1,
+        "writes": 21
+      }
+    ],
+    "stage": "left-checkpoint",
+    "wal_bytes": 41232,
+    "wal_commit_epochs": [
+      {
+        "end": 41232,
+        "profiles": [
+          {
+            "block": 4096,
+            "dirty_blocks": 11,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 11,
+            "partial_first": 11,
+            "writes": 21
+          },
+          {
+            "block": 16384,
+            "dirty_blocks": 3,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 3,
+            "partial_first": 3,
+            "writes": 21
+          },
+          {
+            "block": 65536,
+            "dirty_blocks": 1,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 1,
+            "partial_first": 1,
+            "writes": 21
+          }
+        ],
+        "start": 0
+      }
+    ],
+    "wal_sha": "26a470222bf3a3d9c2cc0d5d010405d13cffbc427b8d3c78b4e0ff398a627212"
+  },
+  {
+    "append_same_prefix": true,
+    "appended_frames": 37,
+    "commits": 2,
+    "db_bytes": 1454080,
+    "frames": 71,
+    "parent": "base",
+    "partial": [
+      {
+        "block": 4096,
+        "dirty_blocks": 38,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 1,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 37,
+        "partial_first": 38,
+        "writes": 74
+      },
+      {
+        "block": 16384,
+        "dirty_blocks": 10,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 1,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 9,
+        "partial_first": 10,
+        "writes": 74
+      },
+      {
+        "block": 65536,
+        "dirty_blocks": 3,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 1,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 2,
+        "partial_first": 3,
+        "writes": 74
+      }
+    ],
+    "stage": "right",
+    "wal_bytes": 292552,
+    "wal_commit_epochs": [
+      {
+        "end": 292552,
+        "profiles": [
+          {
+            "block": 4096,
+            "dirty_blocks": 38,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 1,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 37,
+            "partial_first": 38,
+            "writes": 74
+          },
+          {
+            "block": 16384,
+            "dirty_blocks": 10,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 1,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 9,
+            "partial_first": 10,
+            "writes": 74
+          },
+          {
+            "block": 65536,
+            "dirty_blocks": 3,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 1,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 2,
+            "partial_first": 3,
+            "writes": 74
+          }
+        ],
+        "start": 140112
+      }
+    ],
+    "wal_sha": "95ee3a38ca237b20ba1e5e14ff8e2516fe8f53ba7cde11119171dff8a1b8f645"
+  },
+  {
+    "append_same_prefix": false,
+    "appended_frames": 12,
+    "checkpoint": {
+      "actual_sha": "31a1be54b27b1b0a3f5c6a110430829b7ae9e5e4ba5cd78b4a48ddc649a17fc9",
+      "different_bytes": 0,
+      "exact": true,
+      "expected_sha": "31a1be54b27b1b0a3f5c6a110430829b7ae9e5e4ba5cd78b4a48ddc649a17fc9",
+      "first_differences": [],
+      "profiles": [
+        {
+          "block": 4096,
+          "dirty_blocks": 66,
+          "entire_old_covered_after": 0,
+          "existing_partial_first": 0,
+          "existing_source_blocks_saved": 0,
+          "known_empty_first": 0,
+          "partial_first": 0,
+          "writes": 66
+        },
+        {
+          "block": 16384,
+          "dirty_blocks": 33,
+          "entire_old_covered_after": 10,
+          "existing_partial_first": 32,
+          "existing_source_blocks_saved": 10,
+          "known_empty_first": 1,
+          "partial_first": 33,
+          "writes": 66
+        },
+        {
+          "block": 65536,
+          "dirty_blocks": 19,
+          "entire_old_covered_after": 1,
+          "existing_partial_first": 19,
+          "existing_source_blocks_saved": 1,
+          "known_empty_first": 0,
+          "partial_first": 19,
+          "writes": 66
+        }
+      ],
+      "unique_pages": 66
+    },
+    "commits": 1,
+    "db_bytes": 1462272,
+    "frames": 12,
+    "parent": "right",
+    "partial": [
+      {
+        "block": 4096,
+        "dirty_blocks": 13,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 13,
+        "partial_first": 13,
+        "writes": 25
+      },
+      {
+        "block": 16384,
+        "dirty_blocks": 4,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 4,
+        "partial_first": 4,
+        "writes": 25
+      },
+      {
+        "block": 65536,
+        "dirty_blocks": 1,
+        "entire_old_covered_after": 0,
+        "existing_partial_first": 0,
+        "existing_source_blocks_saved": 0,
+        "known_empty_first": 1,
+        "partial_first": 1,
+        "writes": 25
+      }
+    ],
+    "stage": "right-checkpoint",
+    "wal_bytes": 49472,
+    "wal_commit_epochs": [
+      {
+        "end": 49472,
+        "profiles": [
+          {
+            "block": 4096,
+            "dirty_blocks": 13,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 13,
+            "partial_first": 13,
+            "writes": 25
+          },
+          {
+            "block": 16384,
+            "dirty_blocks": 4,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 4,
+            "partial_first": 4,
+            "writes": 25
+          },
+          {
+            "block": 65536,
+            "dirty_blocks": 1,
+            "entire_old_covered_after": 0,
+            "existing_partial_first": 0,
+            "existing_source_blocks_saved": 0,
+            "known_empty_first": 1,
+            "partial_first": 1,
+            "writes": 25
+          }
+        ],
+        "start": 0
+      }
+    ],
+    "wal_sha": "579fbc21ad786d81a3ecf6f88f0568aae272aff29b34587bce95499196684710"
+  }
+]

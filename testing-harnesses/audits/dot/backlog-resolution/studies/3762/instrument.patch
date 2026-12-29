@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -202993,6 +202993,7 @@
+ 
+ // readStored reads the working state below the staged blocks.
+ func (w *VolumeWriter) readStored(p []byte, off int64) error {
++	volStoredReads3762.Add(1);volStoredBytes3762.Add(uint64(len(p)))
+ 	defer w.s.beginRead()()
+ 	var patch func([]volRow, uint64, uint64) []volRow
+ 	if len(w.pend) > 0 {
