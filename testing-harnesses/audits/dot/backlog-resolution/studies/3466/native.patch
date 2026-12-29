@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342178,6 +342178,7 @@
+ // deterministic image identity; file body bytes are composed from retained
+ // native extents, not staged as a second raw source image.
+ type EROFSBuildOptions struct {
++	Plain          bool // explicit all-plain compatibility representation
+ 	Path, Label    string
+ 	UUID           [16]byte
+ 	Epoch          time.Time
+@@ -342185,6 +342186,7 @@
+ 	ExpectedSHA256 string
+ }
+ type EROFSBuildResult struct {
++	InlineInodes, InlineBytes, PlacementPadding, MetadataZone                                                         int64
+ 	Volume, Tree, SHA256                                                                                              string
+ 	Generation, SourceGeneration                                                                                      uint64
+ 	Size, MetadataBytes, SourceBytes, NamedBytes, CopiedBytes, Files, Directories, Symlinks, Hardlinks, ExternalLinks int64
+@@ -342193,6 +342195,8 @@
+ const erofsBuildBlock = int64(4096)
+ 
+ type erofsBuildNode struct {
++	inline          int64
++	layout          byte
+ 	info            FileTreeInfo
+ 	relative, full  string
+ 	nid             uint64
+@@ -342370,7 +342374,6 @@
+ 	byIno := map[uint64]*erofsBuildNode{}
+ 	byPath := map[string]*erofsBuildNode{}
+ 	var nodes []*erofsBuildNode
+-	var metadataPos int64
+ 	for _, i := range rows {
+ 		if byPath[i.Path] != nil {
+ 			return res, erofsBuildBad("duplicate source path")
+@@ -342396,16 +342399,12 @@
+ 			if e != nil {
+ 				return res, e
+ 			}
+-			if uint64(len(nodes)) >= math.MaxUint32 || metadataPos > math.MaxInt64-int64(len(encoded))-64 {
++			if uint64(len(nodes)) >= math.MaxUint32 {
+ 				return res, erofsBuildBad("inode metadata geometry")
+ 			}
+-			n = &erofsBuildNode{info: i, relative: i.Path, full: full, nid: uint64(metadataPos / 32), serial: uint32(len(nodes) + 1), attrs: encoded, kind: kind, links: 1}
++			n = &erofsBuildNode{info: i, relative: i.Path, full: full, serial: uint32(len(nodes) + 1), attrs: encoded, kind: kind, links: 1}
+ 			byIno[i.Ino] = n
+ 			nodes = append(nodes, n)
+-			metadataPos, e = erofsBuildAlign(metadataPos+64+int64(len(encoded)), 32)
+-			if e != nil {
+-				return res, e
+-			}
+ 		}
+ 		byPath[i.Path] = n
+ 	}
+@@ -342430,15 +342429,8 @@
+ 			p.dirLinks++
+ 		}
+ 	}
+-	meta, e := erofsBuildAlign(metadataPos, erofsBuildBlock)
+-	if e != nil {
+-		return res, e
+-	}
+-	if meta > math.MaxInt64-erofsBuildBlock {
+-		return res, erofsBuildBad("metadata bounds")
+-	}
+-	total := erofsBuildBlock + meta
+-	res.MetadataBytes = total
++	// Directory lengths depend on fixed-width entry records and names,
++	// not the final numeric inode identifiers.
+ 	for _, n := range nodes {
+ 		switch n.kind {
+ 		case 2:
+@@ -342465,17 +342457,85 @@
+ 			}
+ 			res.ExternalLinks += int64(n.info.Nlink - n.links)
+ 		}
++	}
++	var metadataPos int64
++	for _, n := range nodes {
++		body := 64 + int64(len(n.attrs))
++		if metadataPos > math.MaxInt64-body-erofsBuildBlock {
++			return res, erofsBuildBad("metadata extent")
++		}
++		plainEnd, e := erofsBuildAlign(metadataPos+body, 32)
++		if e != nil {
++			return res, e
++		}
++		choice := metadataPos
++		tail := n.size % erofsBuildBlock
++		if !o.Plain && tail > 0 && body+tail <= erofsBuildBlock {
++			if metadataPos%erofsBuildBlock+body+tail > erofsBuildBlock {
++				choice, e = erofsBuildAlign(metadataPos, erofsBuildBlock)
++				if e != nil {
++					return res, e
++				}
++			}
++			candidate, e := erofsBuildAlign(choice+body+tail, 32)
++			if e != nil {
++				return res, e
++			}
++			if candidate-plainEnd < erofsBuildBlock {
++				n.nid = uint64(choice / 32)
++				n.layout = 2
++				n.inline = tail
++				res.InlineInodes++
++				res.InlineBytes += tail
++				res.PlacementPadding += choice - metadataPos
++				metadataPos = candidate
++				continue
++			}
++		}
++		n.nid = uint64(metadataPos / 32)
++		metadataPos = plainEnd
++	}
++	// Rebind the actual NIDs now that metadata packing is settled.
++	for _, n := range nodes {
++		n.children = nil
++		n.parent = 0
++	}
++	for _, i := range rows {
++		if i.Path == "" {
++			continue
++		}
++		parent := path.Dir(i.Path)
++		if parent == "." {
++			parent = ""
++		}
++		p, n := byPath[parent], byPath[i.Path]
++		p.children = append(p.children, erofsBuildDirent{path.Base(i.Path), n.nid, n.kind})
++		if n.kind == 2 {
++			n.parent = p.nid
++		}
++	}
++	meta, e := erofsBuildAlign(metadataPos, erofsBuildBlock)
++	if e != nil {
++		return res, e
++	}
++	if meta > math.MaxInt64-erofsBuildBlock {
++		return res, erofsBuildBad("metadata bounds")
++	}
++	total := erofsBuildBlock + meta
++	res.MetadataZone, res.MetadataBytes = total, total
++	for _, n := range nodes {
++		data := n.size - n.inline
+ 		n.physical = total
+-		if n.size == 0 {
++		if data == 0 {
+ 			n.physical = -1
+ 		}
+-		padded, e := erofsBuildAlign(n.size, erofsBuildBlock)
++		padded, e := erofsBuildAlign(data, erofsBuildBlock)
+ 		if e != nil || padded > math.MaxInt64-total {
+ 			return res, erofsBuildBad("image geometry")
+ 		}
+ 		total += padded
+ 		if n.kind != 1 {
+-			res.MetadataBytes += n.size
++			res.MetadataBytes += data
+ 		}
+ 	}
+ 	if total/erofsBuildBlock > math.MaxUint32 || total > volMaxSize {
+@@ -342529,7 +342589,7 @@
+ 	}
+ 	for _, n := range nodes {
+ 		h := make([]byte, 64+len(n.attrs))
+-		binary.LittleEndian.PutUint16(h, 1)
++		binary.LittleEndian.PutUint16(h, 1|uint16(n.layout)<<1)
+ 		if len(n.attrs) != 0 {
+ 			binary.LittleEndian.PutUint16(h[2:], uint16((len(n.attrs)-12)/4+1))
+ 		}
+@@ -342564,14 +342624,30 @@
+ 		if e = ctx.Err(); e != nil {
+ 			return res, e
+ 		}
++		full := n.size - n.inline
++		tailAt := erofsBuildBlock + int64(n.nid)*32 + 64 + int64(len(n.attrs))
++		writeLogical := func(b []byte, off int64) error {
++			if off < full {
++				k := min(int64(len(b)), full-off)
++				if e := write(b[:k], n.physical+off); e != nil {
++					return e
++				}
++				b = b[k:]
++				off += k
++			}
++			if len(b) > 0 {
++				return write(b, tailAt+off-full)
++			}
++			return nil
++		}
+ 		switch n.kind {
+ 		case 2:
+-			k, e := erofsBuildDirectory(n, func(b []byte, off int64) error { return write(b, n.physical+off) })
++			k, e := erofsBuildDirectory(n, writeLogical)
+ 			if e != nil || k != n.size {
+ 				return res, cmp.Or(e, erofsBuildBad("directory plan differs"))
+ 			}
+ 		case 7:
+-			if e = write([]byte(n.info.Target), n.physical); e != nil {
++			if e = writeLogical([]byte(n.info.Target), 0); e != nil {
+ 				return res, e
+ 			}
+ 		case 1:
+@@ -342583,8 +342659,15 @@
+ 			if in.size != n.size {
+ 				return res, erofsBuildBad("selected source size differs")
+ 			}
+-			if e = w.compose(x, n.physical, in, 0, n.size); e != nil {
+-				return res, e
++			if full > 0 {
++				if e = w.compose(x, n.physical, in, 0, full); e != nil {
++					return res, e
++				}
++			}
++			if n.inline > 0 {
++				if e = w.compose(x, tailAt, in, full, n.inline); e != nil {
++					return res, e
++				}
+ 			}
+ 		}
+ 	}
