@@ -1,0 +1,62 @@
+{
+  "query_semantics": "known payload digest and length; tree path manifest not read per query, but fully priced in storage totals",
+  "rows": [
+    {
+      "frame": 262144,
+      "frames": 265,
+      "body": 547521,
+      "index": 21224,
+      "directory": 44880,
+      "manifest": 37761,
+      "total": 651386,
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 4412726,
+      "decoded": 29173209,
+      "directory_read": 58032,
+      "index_read": 8960,
+      "decode_overfetch_median": 11397.565217391304,
+      "decode_overfetch_p95": 11397.565217391304,
+      "wire_plus_index_overfetch_median": 1751.3478260869565,
+      "wire_plus_index_overfetch_p95": 1751.3478260869565
+    },
+    {
+      "frame": 1048576,
+      "frames": 67,
+      "body": 535978,
+      "index": 5384,
+      "directory": 44880,
+      "manifest": 37761,
+      "total": 624003,
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 5945860,
+      "decoded": 116467161,
+      "directory_read": 58032,
+      "index_read": 8960,
+      "decode_overfetch_median": 45590.260869565216,
+      "decode_overfetch_p95": 45590.260869565216,
+      "wire_plus_index_overfetch_median": 1761.1739130434783,
+      "wire_plus_index_overfetch_p95": 1761.1739130434783
+    },
+    {
+      "frame": 4194304,
+      "frames": 17,
+      "body": 532062,
+      "index": 1384,
+      "directory": 44880,
+      "manifest": 37761,
+      "total": 616087,
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 57049824,
+      "decoded": 463545817,
+      "directory_read": 58032,
+      "index_read": 8880,
+      "decode_overfetch_median": 182361.04347826086,
+      "decode_overfetch_p95": 182361.04347826086,
+      "wire_plus_index_overfetch_median": 22780.82608695652,
+      "wire_plus_index_overfetch_p95": 22780.82608695652
+    }
+  ]
+}

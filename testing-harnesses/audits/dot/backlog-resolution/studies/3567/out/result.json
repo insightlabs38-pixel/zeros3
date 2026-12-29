@@ -1,0 +1,157 @@
+{
+  "query_semantics": "known object digest and length; path manifest fully priced but not reread",
+  "rows": [
+    {
+      "threshold": 64,
+      "chunk": 16384,
+      "inline_files": 929,
+      "zero_chunks": 4094,
+      "reused_chunks": 63,
+      "unique_nonzero_chunks": 71,
+      "sizes": {
+        "dir": 52360,
+        "inline": 21358,
+        "map": 16912,
+        "idx": 5680,
+        "data": 539280,
+        "manifest": 37761
+      },
+      "total": 673351,
+      "whole_nar_proof": {
+        "holdout": [
+          72630184,
+          "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245"
+        ],
+        "original": [
+          4472360,
+          "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+        ]
+      },
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 52503,
+      "decoded": 196655,
+      "directory_read": 67704,
+      "map_read": 84,
+      "index_read": 1280,
+      "decoded_median": 0.0,
+      "decoded_p95": 4.0,
+      "wire_plus_index_median": 27.782608695652176,
+      "wire_plus_index_p95": 27.782608695652176
+    },
+    {
+      "threshold": 64,
+      "chunk": 65536,
+      "inline_files": 929,
+      "zero_chunks": 1022,
+      "reused_chunks": 15,
+      "unique_nonzero_chunks": 23,
+      "sizes": {
+        "dir": 52360,
+        "inline": 21358,
+        "map": 4240,
+        "idx": 1840,
+        "data": 524334,
+        "manifest": 37761
+      },
+      "total": 641893,
+      "whole_nar_proof": {
+        "holdout": [
+          72630184,
+          "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245"
+        ],
+        "original": [
+          4472360,
+          "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+        ]
+      },
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 171191,
+      "decoded": 737327,
+      "directory_read": 67704,
+      "map_read": 84,
+      "index_read": 1280,
+      "decoded_median": 0.0,
+      "decoded_p95": 16.0,
+      "wire_plus_index_median": 27.782608695652176,
+      "wire_plus_index_p95": 27.782608695652176
+    },
+    {
+      "threshold": 64,
+      "chunk": 262144,
+      "inline_files": 929,
+      "zero_chunks": 254,
+      "reused_chunks": 3,
+      "unique_nonzero_chunks": 11,
+      "sizes": {
+        "dir": 52360,
+        "inline": 21358,
+        "map": 1072,
+        "idx": 880,
+        "data": 498213,
+        "manifest": 37761
+      },
+      "total": 611644,
+      "whole_nar_proof": {
+        "holdout": [
+          72630184,
+          "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245"
+        ],
+        "original": [
+          4472360,
+          "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+        ]
+      },
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 613196,
+      "decoded": 2900015,
+      "directory_read": 67704,
+      "map_read": 84,
+      "index_read": 1280,
+      "decoded_median": 0.0,
+      "decoded_p95": 64.0,
+      "wire_plus_index_median": 27.782608695652176,
+      "wire_plus_index_p95": 27.782608695652176
+    },
+    {
+      "threshold": 4096,
+      "chunk": 65536,
+      "inline_files": 930,
+      "zero_chunks": 1022,
+      "reused_chunks": 15,
+      "unique_nonzero_chunks": 22,
+      "sizes": {
+        "dir": 52360,
+        "inline": 25454,
+        "map": 4236,
+        "idx": 1760,
+        "data": 524130,
+        "manifest": 37761
+      },
+      "total": 645701,
+      "whole_nar_proof": {
+        "holdout": [
+          72630184,
+          "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245"
+        ],
+        "original": [
+          4472360,
+          "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+        ]
+      },
+      "query_count": 111,
+      "returned": 69763,
+      "wire": 171191,
+      "decoded": 737327,
+      "directory_read": 67704,
+      "map_read": 84,
+      "index_read": 1280,
+      "decoded_median": 0.0,
+      "decoded_p95": 16.0,
+      "wire_plus_index_median": 27.782608695652176,
+      "wire_plus_index_p95": 27.782608695652176
+    }
+  ]
+}
