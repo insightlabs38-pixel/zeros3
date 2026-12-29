@@ -1,0 +1,16 @@
+=== RUN   TestBacklogALPMarginalPack3739
+    regression_test.go:115: actual alp_extended.zstd.parquet research=false staged=60/272423 retained including recipe=61/281355
+    regression_test.go:115: actual alp_extended.zstd.parquet research=true staged=30/121803 retained including recipe=31/170471
+    regression_test.go:115: actual airport-unique.parquet research=true staged=14/53447 retained including recipe=15/57776
+    regression_test.go:115: actual airport-mixed.parquet research=false staged=60/71073 retained including recipe=61/74885
+    regression_test.go:115: actual airport-mixed.parquet research=true staged=53/82871 retained including recipe=54/87500
+    regression_test.go:115: actual weather-mixed.parquet research=false staged=34/21131 retained including recipe=35/23557
+    regression_test.go:115: actual weather-mixed.parquet research=true staged=23/38273 retained including recipe=24/41613
+    regression_test.go:322: subset=[0 1 2 3] actual choice preparation=318.168499ms exact independent record pricing=15.05926ms allRaw=268838 optimal=171556 greedy=183206 order permutations=24 min/max=183206/183206
+    regression_test.go:291: exact-optimum-4 lanes=[research research research raw] predicted=actual=171556 allocated=172032 records=87 exact verified reads=785825
+    regression_test.go:291: greedy-4 lanes=[research raw raw raw] predicted=actual=183206 allocated=184320 records=34 exact verified reads=688561
+    regression_test.go:322: subset=[1 2 3] actual choice preparation=318.168499ms exact independent record pricing=15.05926ms allRaw=105357 optimal=93707 greedy=105357 order permutations=6 min/max=105357/105357
+    regression_test.go:291: exact-optimum-3 lanes=[research research raw] predicted=actual=93707 allocated=94208 records=56 exact verified reads=207147
+    regression_test.go:291: greedy-3 lanes=[raw raw raw] predicted=actual=105357 allocated=106496 records=3 exact verified reads=109883
+--- PASS: TestBacklogALPMarginalPack3739 (0.52s)
+PASS

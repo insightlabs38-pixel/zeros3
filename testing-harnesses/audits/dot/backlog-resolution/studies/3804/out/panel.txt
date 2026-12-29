@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeWorksetPossession3804
+    regression_test.go:134: actual gzip paths=30 logical=711063 complete projected bundle=249531 records=32 logical chunk bytes=714160 full bundle=18796239
+    regression_test.go:134: actual sqlite paths=40 logical=3732438 complete projected bundle=1560792 records=74 logical chunk bytes=3738205 full bundle=18796239
+    regression_test.go:134: actual asyncio paths=179 logical=15810705 complete projected bundle=5125063 records=271 logical chunk bytes=15833157 full bundle=18796239
+    regression_test.go:134: actual stats paths=63 logical=1997016 complete projected bundle=695969 records=72 logical chunk bytes=2003860 full bundle=18796239
+    regression_test.go:218: actual gzip independently verified source retired, exact selected scope and native recipient reopened
+    regression_test.go:218: actual sqlite independently verified source retired, exact selected scope and native recipient reopened
+    regression_test.go:218: actual asyncio independently verified source retired, exact selected scope and native recipient reopened
+    regression_test.go:218: actual stats independently verified source retired, exact selected scope and native recipient reopened
+--- PASS: TestBacklogNativeWorksetPossession3804 (4.50s)
+PASS
