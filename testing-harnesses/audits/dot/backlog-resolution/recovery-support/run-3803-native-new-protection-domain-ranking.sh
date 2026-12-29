@@ -7,5 +7,11 @@ exec 9>/tmp/native-stage-0329.lock;flock 9
 if test -f studies/3803/out/qualification.exit;then exit 0;fi
 test "$(cat studies/3767/out/qualification.exit)" = 0
 test "$(git hash-object /tmp/zs-base235/zeros3.go)" = 1baf52aba7b0f17a40d9b176629462465becff13
+bash recovery-support/restore-actual-3780-training-and-3747-wal.sh 3780
+bash recovery-support/restore-actual-3780-training-and-3747-wal.sh 3747
+w=$(mktemp -d "$TMPDIR/prot-heldout3805.XXXXXX");trap 'rm -rf "$w"' EXIT
+if ! test -f "$base/zs-pq-wide-mixed3731/cols128-rg16-dict.parquet";then PYTHONPATH="$base/zs-array2093-vendor" python studies/3731/producer.py "$base" >"$w/pq.json";cmp studies/3731/out/producer.json "$w/pq.json";fi
+if ! test -f "$base/zs-chain3789-a/cut15.sqlite";then python studies/3789/producer.py "$base/zs-wal3747/base" "$base/zs-chain3789-a" >"$w/sqlite.json";cmp studies/3789/out/producer.json "$w/sqlite.json";fi
+sha256sum -c studies/3805/out/input-pins.txt
 python studies/3803/materialize.py /tmp/zs-base235/zeros3.go
-bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3803 '^TestBacklogProtectionPlacement(Partial)?3803$' producer_guard235_test.go owner_helpers1467_test.go studies/3803/out
+bash recovery-support/qualify-independent-large-holdout-granular-resume-20261229.sh /tmp/zs-base235/zeros3.go 1baf52aba7b0f17a40d9b176629462465becff13 studies/3803 '^TestBacklogProtectionPlacement(Partial)?3803$|^TestBacklogProtectionPlacementHeldout3805$' producer_guard235_test.go owner_helpers1467_test.go studies/3803/out
