@@ -1,0 +1,312 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,309 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type androidSparseCRCMatrix [32]uint32
++
++func androidSparseCRCTimes(m *androidSparseCRCMatrix, v uint32) uint32 {
++	var n uint32
++	for i := 0; v != 0; i++ {
++		if v&1 != 0 {
++			n ^= m[i]
++		}
++		v >>= 1
++	}
++	return n
++}
++func androidSparseCRCSquare(m *androidSparseCRCMatrix) (r androidSparseCRCMatrix) {
++	for i := range r {
++		r[i] = androidSparseCRCTimes(m, m[i])
++	}
++	return
++}
++func androidSparseRepeatCRC(crc uint32, pat [4]byte, count uint64) uint32 {
++	if count == 0 {
++		return crc
++	}
++	var op androidSparseCRCMatrix
++	for i := range op {
++		v := uint32(1) << i
++		for j := 0; j < 32; j++ {
++			if v&1 != 0 {
++				v = v>>1 ^ 0xedb88320
++			} else {
++				v >>= 1
++			}
++		}
++		op[i] = v
++	}
++	r := crc32.ChecksumIEEE(pat[:])
++	for count != 0 {
++		if count&1 != 0 {
++			crc = androidSparseCRCTimes(&op, crc) ^ r
++		}
++		count >>= 1
++		if count != 0 {
++			r = androidSparseCRCTimes(&op, r) ^ r
++			op = androidSparseCRCSquare(&op)
++		}
++	}
++	return crc
++}
++
++// AndroidSparseView is an immutable offline zero-projected Android sparse
++// image. It does not describe the contents of an existing flashed device.
++type AndroidSparseView struct {
++	r                        io.ReaderAt
++	owner                    *VolumeReader
++	offset, size, logical    int64
++	block                    uint32
++	spans                    []androidSparseSpan
++	checksum, checkedThrough uint32
++	fullCRC                  bool
++}
++type androidSparseSpan struct {
++	start, end, physical int64
++	fill                 [4]byte
++	kind                 uint16
++}
++type androidSparseCheckpoint struct {
++	at  int64
++	crc uint32
++}
++type AndroidSparseInfo struct {
++	Block                               uint32
++	WireBytes, LogicalBytes, CRCThrough int64
++	FullCRC                             bool
++	HeaderCRC                           uint32
++	Spans                               int
++}
++
++func (v *AndroidSparseView) Info() AndroidSparseInfo {
++	return AndroidSparseInfo{Block: v.block, WireBytes: v.size, LogicalBytes: v.logical, CRCThrough: int64(v.checkedThrough) * int64(v.block), FullCRC: v.fullCRC, HeaderCRC: v.checksum, Spans: len(v.spans)}
++}
++func (v *AndroidSparseView) Size() int64 { return v.logical }
++func (v *AndroidSparseView) Close() error {
++	if v.owner != nil {
++		return v.owner.Close()
++	}
++	return nil
++}
++func androidSparseBad(s string) error { return fmt.Errorf("Android sparse: %s", s) }
++func (v *AndroidSparseView) read(p []byte, off int64) error {
++	if off < 0 || off > v.size || int64(len(p)) > v.size-off {
++		return androidSparseBad("wire extent")
++	}
++	n, e := v.r.ReadAt(p, v.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func OpenAndroidSparse(r io.ReaderAt, size, offset, length int64) (*AndroidSparseView, error) {
++	if r == nil || size < 0 || offset < 0 || offset > size {
++		return nil, androidSparseBad("source geometry")
++	}
++	if length == 0 {
++		length = size - offset
++	}
++	if length < 28 || length > size-offset {
++		return nil, androidSparseBad("view geometry")
++	}
++	v := &AndroidSparseView{r: r, offset: offset, size: length}
++	var h [28]byte
++	if e := v.read(h[:], 0); e != nil {
++		return nil, e
++	}
++	if binary.LittleEndian.Uint32(h[:]) != 0xed26ff3a || binary.LittleEndian.Uint16(h[4:]) != 1 {
++		return nil, androidSparseBad("magic or major version")
++	}
++	fh, ch := int64(binary.LittleEndian.Uint16(h[8:])), int64(binary.LittleEndian.Uint16(h[10:]))
++	v.block = binary.LittleEndian.Uint32(h[12:])
++	blocks := binary.LittleEndian.Uint32(h[16:])
++	count := int64(binary.LittleEndian.Uint32(h[20:]))
++	v.checksum = binary.LittleEndian.Uint32(h[24:])
++	if fh < 28 || ch < 12 || fh > length || v.block == 0 || v.block%4 != 0 || count > (length-fh)/ch || uint64(blocks)*uint64(v.block) > math.MaxInt64 {
++		return nil, androidSparseBad("header geometry")
++	}
++	v.logical = int64(blocks) * int64(v.block)
++	var logical int64
++	off := fh
++	var b [12]byte
++	var checkpoints []androidSparseCheckpoint
++	for i := int64(0); i < count; i++ {
++		if off > length || ch > length-off {
++			return nil, androidSparseBad("chunk header extent")
++		}
++		if e := v.read(b[:], off); e != nil {
++			return nil, e
++		}
++		k := binary.LittleEndian.Uint16(b[:])
++		n := uint64(binary.LittleEndian.Uint32(b[4:])) * uint64(v.block)
++		wire := int64(binary.LittleEndian.Uint32(b[8:]))
++		if wire < ch || wire > length-off || n > uint64(v.logical-logical) {
++			return nil, androidSparseBad("chunk extent")
++		}
++		data := off + ch
++		payload := wire - ch
++		g := androidSparseSpan{start: logical, end: logical + int64(n), physical: data, kind: k}
++		switch k {
++		case 0xcac1:
++			if n == 0 || uint64(payload) != n {
++				return nil, androidSparseBad("raw chunk size")
++			}
++		case 0xcac2:
++			if n == 0 || payload != 4 {
++				return nil, androidSparseBad("fill chunk size")
++			}
++			if e := v.read(g.fill[:], data); e != nil {
++				return nil, e
++			}
++		case 0xcac3:
++			if n == 0 || payload != 0 {
++				return nil, androidSparseBad("hole chunk size")
++			}
++		case 0xcac4:
++			if n != 0 || payload != 4 {
++				return nil, androidSparseBad("CRC chunk size")
++			}
++			var x [4]byte
++			if e := v.read(x[:], data); e != nil {
++				return nil, e
++			}
++			checkpoints = append(checkpoints, androidSparseCheckpoint{logical, binary.LittleEndian.Uint32(x[:])})
++		default:
++			return nil, androidSparseBad("unknown chunk type")
++		}
++		if k != 0xcac4 {
++			v.spans = append(v.spans, g)
++			logical = g.end
++		}
++		off += wire
++	}
++	if off != length || logical != v.logical {
++		return nil, androidSparseBad("exact selected image length")
++	}
++	if v.checksum != 0 || len(checkpoints) > 0 {
++		var crc uint32
++		cur := 0
++		var buf []byte
++		verify := func(at int64) error {
++			for cur < len(checkpoints) && checkpoints[cur].at == at {
++				if checkpoints[cur].crc != crc {
++					return androidSparseBad("expanded CRC mismatch")
++				}
++				v.checkedThrough = uint32(at / int64(v.block))
++				if at == v.logical {
++					v.fullCRC = true
++				}
++				cur++
++			}
++			return nil
++		}
++		if e := verify(0); e != nil {
++			return nil, e
++		}
++		limit := v.logical
++		if v.checksum == 0 {
++			limit = checkpoints[len(checkpoints)-1].at
++		}
++		for _, g := range v.spans {
++			if g.start >= limit {
++				break
++			}
++			if g.kind == 0xcac1 {
++				if buf == nil {
++					buf = make([]byte, 64<<10)
++				}
++				for at := g.start; at < g.end; {
++					n := min(int64(len(buf)), g.end-at)
++					if e := v.read(buf[:n], g.physical+at-g.start); e != nil {
++						return nil, e
++					}
++					crc = crc32.Update(crc, crc32.IEEETable, buf[:n])
++					at += n
++				}
++			} else {
++				crc = androidSparseRepeatCRC(crc, g.fill, uint64(g.end-g.start)/4)
++			}
++			if e := verify(g.end); e != nil {
++				return nil, e
++			}
++		}
++		if cur != len(checkpoints) {
++			return nil, androidSparseBad("invalid checksum position")
++		}
++		if v.checksum != 0 {
++			if v.checksum != crc {
++				return nil, androidSparseBad("header CRC mismatch")
++			}
++			v.checkedThrough = blocks
++			v.fullCRC = true
++		}
++	}
++	return v, nil
++}
++func (s *Store) VolumeOpenAndroidSparse(id string, gen uint64, offset, length int64) (*AndroidSparseView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenAndroidSparse(r, r.Size(), offset, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.owner = r
++	return v, nil
++}
++func (v *AndroidSparseView) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, androidSparseBad("negative logical offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= v.logical {
++		return 0, io.EOF
++	}
++	n := min(int64(len(p)), v.logical-off)
++	i := sort.Search(len(v.spans), func(i int) bool { return v.spans[i].end > off })
++	done := int64(0)
++	for done < n {
++		if i >= len(v.spans) {
++			return int(done), androidSparseBad("logical extent missing")
++		}
++		g := v.spans[i]
++		at := off + done
++		if at < g.start {
++			return int(done), androidSparseBad("logical extent gap")
++		}
++		k := min(n-done, g.end-at)
++		q := p[done : done+k]
++		switch g.kind {
++		case 0xcac1:
++			if e := v.read(q, g.physical+at-g.start); e != nil {
++				return int(done), e
++			}
++		case 0xcac2:
++			seed := min(len(q), 4)
++			for j := 0; j < seed; j++ {
++				q[j] = g.fill[(at-g.start+int64(j))&3]
++			}
++			for copied := seed; copied < len(q); {
++				copied += copy(q[copied:], q[:copied])
++			}
++		case 0xcac3:
++			clear(q)
++		}
++		done += k
++		i++
++	}
++	if n < int64(len(p)) {
++		return int(n), io.EOF
++	}
++	return int(n), nil
++}

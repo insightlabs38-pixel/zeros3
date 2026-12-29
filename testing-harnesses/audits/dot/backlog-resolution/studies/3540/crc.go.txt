@@ -1,0 +1,47 @@
+type androidSparseCRCMatrix [32]uint32
+
+func androidSparseCRCTimes(m *androidSparseCRCMatrix, v uint32) uint32 {
+	var n uint32
+	for i := 0; v != 0; i++ {
+		if v&1 != 0 {
+			n ^= m[i]
+		}
+		v >>= 1
+	}
+	return n
+}
+func androidSparseCRCSquare(m *androidSparseCRCMatrix) (r androidSparseCRCMatrix) {
+	for i := range r {
+		r[i] = androidSparseCRCTimes(m, m[i])
+	}
+	return
+}
+func androidSparseRepeatCRC(crc uint32, pat [4]byte, count uint64) uint32 {
+	if count == 0 {
+		return crc
+	}
+	var op androidSparseCRCMatrix
+	for i := range op {
+		v := uint32(1) << i
+		for j := 0; j < 32; j++ {
+			if v&1 != 0 {
+				v = v>>1 ^ 0xedb88320
+			} else {
+				v >>= 1
+			}
+		}
+		op[i] = v
+	}
+	r := crc32.ChecksumIEEE(pat[:])
+	for count != 0 {
+		if count&1 != 0 {
+			crc = androidSparseCRCTimes(&op, crc) ^ r
+		}
+		count >>= 1
+		if count != 0 {
+			r = androidSparseCRCTimes(&op, r) ^ r
+			op = androidSparseCRCSquare(&op)
+		}
+	}
+	return crc
+}

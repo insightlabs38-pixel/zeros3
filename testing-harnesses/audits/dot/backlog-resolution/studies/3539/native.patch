@@ -1,0 +1,795 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24,6 +24,7 @@
+ 	"cmp"
+ 	"compress/flate"
+ 	"compress/gzip"
++	"compress/zlib"
+ 	"container/heap"
+ 	"container/list"
+ 	"context"
+@@ -342172,3 +342173,784 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// SquashFSView reads a retained SquashFS4 image without mounting it.
++// Gzip, Zstd and raw LZ4 profiles use existing bounded native codecs.
++type SquashFSView struct {
++	r                                                        io.ReaderAt
++	owner                                                    *VolumeReader
++	offset, size, used, block                                int64
++	codec                                                    uint16
++	root, ids, fragments                                     uint64
++	inodeTable, dirTable, idTable, xattrTable, fragmentTable int64
++	mu                                                       sync.Mutex
++	cache                                                    map[int64]squashMeta
++	order                                                    []int64
++}
++type squashMeta struct {
++	b    []byte
++	next int64
++}
++type squashCursor struct {
++	v       *SquashFSView
++	off, at int64
++}
++type SquashFSNode struct {
++	Ref                    uint64
++	Inode                  uint32
++	Mode, Type             uint16
++	UID, GID, Mtime, Links uint32
++	Size, Sparse           int64
++	Target                 string
++	data, dirOff, dirAt    int64
++	frag, fragAt, xattr    uint32
++	blocks                 int64
++	cursor                 squashCursor
++}
++type SquashFSDirEntry struct {
++	Name  string
++	Ref   uint64
++	Type  uint16
++	Inode uint32
++}
++type SquashFSXattr struct {
++	Name  string
++	Value []byte
++}
++type squashRestart struct {
++	cursor   squashCursor
++	physical int64
++}
++type SquashFSFile struct {
++	v       *SquashFSView
++	node    SquashFSNode
++	restart []squashRestart
++}
++
++func squashBad(s string) error  { return fmt.Errorf("SquashFS: %s", s) }
++func squashU16(b []byte) uint16 { return binary.LittleEndian.Uint16(b) }
++func squashU32(b []byte) uint32 { return binary.LittleEndian.Uint32(b) }
++func squashU64(b []byte) uint64 { return binary.LittleEndian.Uint64(b) }
++func (v *SquashFSView) read(p []byte, off int64) error {
++	if off < 0 || off > v.used || int64(len(p)) > v.used-off {
++		return squashBad("physical range")
++	}
++	n, e := v.r.ReadAt(p, v.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func squashLZ4(p []byte, max int) ([]byte, error) {
++	out := make([]byte, 0, max)
++	for len(p) > 0 {
++		token := p[0]
++		p = p[1:]
++		extend := func(n int) (int, error) {
++			if n != 15 {
++				return n, nil
++			}
++			z, k, e := hcLz4z3_extLen(p)
++			if e != nil {
++				return 0, e
++			}
++			p = p[k:]
++			return n + z, nil
++		}
++		lit, e := extend(int(token >> 4))
++		if e != nil {
++			return nil, e
++		}
++		if lit > len(p) || lit > max-len(out) {
++			return nil, squashBad("LZ4 literal limit")
++		}
++		out = append(out, p[:lit]...)
++		p = p[lit:]
++		if len(p) == 0 {
++			if token&15 != 0 {
++				return nil, squashBad("LZ4 final token")
++			}
++			return out, nil
++		}
++		if len(p) < 2 {
++			return nil, squashBad("LZ4 offset")
++		}
++		off := int(squashU16(p))
++		p = p[2:]
++		m, e := extend(int(token & 15))
++		if e != nil {
++			return nil, e
++		}
++		m += 4
++		if off <= 0 || off > len(out) || m > max-len(out) {
++			return nil, squashBad("LZ4 match limit")
++		}
++		at := len(out)
++		out = out[:at+m]
++		k := min(off, m)
++		copy(out[at:at+k], out[at-off:at-off+k])
++		for k < m {
++			n := min(k, m-k)
++			copy(out[at+k:at+k+n], out[at:at+n])
++			k += n
++		}
++	}
++	return nil, squashBad("LZ4 missing final token")
++}
++func (v *SquashFSView) decode(b []byte, max int) (out []byte, err error) {
++	switch v.codec {
++	case 1:
++		src := bytes.NewReader(b)
++		r, e := zlib.NewReader(src)
++		if e != nil {
++			return nil, e
++		}
++		defer r.Close()
++		out, e = io.ReadAll(io.LimitReader(r, int64(max)+1))
++		if e != nil {
++			return nil, e
++		}
++		if src.Len() != 0 {
++			return nil, squashBad("zlib trailing bytes or decode limit")
++		}
++	case 5:
++		out, err = squashLZ4(b, max)
++	case 6:
++		if len(b) < 6 {
++			return nil, squashBad("Zstd header")
++		}
++		n := repZSfhdLen(b[4])
++		if n < 1 || len(b) < 4+n {
++			return nil, squashBad("Zstd header extent")
++		}
++		lim := repZSDefaultLimits()
++		lim.MaxWindow = int64(max)
++		lim.MaxFrameDecoded = int64(max)
++		lim.MaxTotalDecoded = int64(max)
++		fh, e := repZSparseFrameHeader(b[4:4+n], lim)
++		if e != nil {
++			return nil, e
++		}
++		if fh.hasFCS && fh.fcs > uint64(max) {
++			return nil, squashBad("Zstd declared size")
++		}
++		if k, e := imgZstdFrame(b); e != nil || k != len(b) {
++			return nil, squashBad("Zstd frame extent")
++		}
++		out, err = pqUnzstdCheck(b, max, nil, true)
++		if err == nil && fh.hasFCS && uint64(len(out)) != fh.fcs {
++			return nil, squashBad("Zstd decoded size")
++		}
++	default:
++		return nil, squashBad("unsupported compressor")
++	}
++	if err != nil {
++		return nil, err
++	}
++	if len(out) == 0 || len(out) > max {
++		return nil, squashBad("decoded block size")
++	}
++	return out, nil
++}
++func (v *SquashFSView) meta(off int64) (squashMeta, error) {
++	v.mu.Lock()
++	q, ok := v.cache[off]
++	v.mu.Unlock()
++	if ok {
++		return q, nil
++	}
++	var h [2]byte
++	if e := v.read(h[:], off); e != nil {
++		return q, e
++	}
++	w := squashU16(h[:])
++	n := int64(w & 0x7fff)
++	if n <= 0 || n > 8192 {
++		return q, squashBad("metadata block length")
++	}
++	b := make([]byte, n)
++	if e := v.read(b, off+2); e != nil {
++		return q, e
++	}
++	if w&0x8000 == 0 {
++		var e error
++		b, e = v.decode(b, 8192)
++		if e != nil {
++			return q, e
++		}
++	}
++	q = squashMeta{b, off + 2 + n}
++	v.mu.Lock()
++	if old, ok := v.cache[off]; ok {
++		q = old
++	} else {
++		if len(v.order) >= 32 {
++			delete(v.cache, v.order[0])
++			copy(v.order, v.order[1:])
++			v.order = v.order[:len(v.order)-1]
++		}
++		v.cache[off] = q
++		v.order = append(v.order, off)
++	}
++	v.mu.Unlock()
++	return q, nil
++}
++func (c *squashCursor) read(p []byte) error {
++	for len(p) > 0 {
++		m, e := c.v.meta(c.off)
++		if e != nil {
++			return e
++		}
++		if c.at < 0 || c.at > int64(len(m.b)) {
++			return squashBad("metadata cursor offset")
++		}
++		if c.at == int64(len(m.b)) {
++			c.off, c.at = m.next, 0
++			continue
++		}
++		k := copy(p, m.b[c.at:])
++		c.at += int64(k)
++		p = p[k:]
++	}
++	return nil
++}
++func (c *squashCursor) take(n int) ([]byte, error) {
++	if n < 0 {
++		return nil, squashBad("negative metadata length")
++	}
++	p := make([]byte, n)
++	return p, c.read(p)
++}
++func (v *SquashFSView) cursor(table int64, ref uint64) (squashCursor, error) {
++	off := ref >> 16
++	if table < 0 || off > uint64(v.used-table) {
++		return squashCursor{}, squashBad("metadata reference")
++	}
++	return squashCursor{v, table + int64(off), int64(ref & 65535)}, nil
++}
++func OpenSquashFS(r io.ReaderAt, size, offset, length int64) (*SquashFSView, error) {
++	if r == nil || size < 0 || offset < 0 || offset > size {
++		return nil, squashBad("source geometry")
++	}
++	if length == 0 {
++		length = size - offset
++	}
++	if length < 96 || length > size-offset {
++		return nil, squashBad("image geometry")
++	}
++	v := &SquashFSView{r: r, offset: offset, size: length, used: length, cache: map[int64]squashMeta{}}
++	var b [96]byte
++	if e := v.read(b[:], 0); e != nil {
++		return nil, e
++	}
++	if squashU32(b[:]) != 0x73717368 || squashU16(b[28:]) != 4 || squashU16(b[30:]) != 0 {
++		return nil, squashBad("superblock version")
++	}
++	v.block = int64(squashU32(b[12:]))
++	v.codec = squashU16(b[20:])
++	if v.block < 4096 || v.block > 1<<20 || v.block&(v.block-1) != 0 || int64(1)<<squashU16(b[22:]) != v.block || v.codec != 1 && v.codec != 5 && v.codec != 6 {
++		return nil, squashBad("unsupported block or codec geometry")
++	}
++	used := squashU64(b[40:])
++	if used < 96 || used > uint64(length) {
++		return nil, squashBad("used image bytes")
++	}
++	v.used = int64(used)
++	v.root = squashU64(b[32:])
++	v.ids = uint64(squashU16(b[26:]))
++	v.fragments = uint64(squashU32(b[16:]))
++	get := func(at int) int64 {
++		x := squashU64(b[at:])
++		if x == math.MaxUint64 {
++			return -1
++		}
++		if x >= used {
++			return -2
++		}
++		return int64(x)
++	}
++	v.idTable, v.xattrTable, v.inodeTable, v.dirTable, v.fragmentTable = get(48), get(56), get(64), get(72), get(80)
++	if v.ids == 0 || v.idTable < 96 || v.inodeTable < 96 || v.dirTable < v.inodeTable || v.idTable < v.dirTable || v.xattrTable < -1 || v.fragmentTable < -1 || v.fragments > 0 && v.fragmentTable < v.dirTable {
++		return nil, squashBad("table geometry")
++	}
++	n, e := v.Node(v.root)
++	if e != nil {
++		return nil, e
++	}
++	if n.Type != 1 && n.Type != 8 {
++		return nil, squashBad("root inode type")
++	}
++	return v, nil
++}
++func (s *Store) VolumeOpenSquashFS(id string, gen uint64, offset, length int64) (*SquashFSView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenSquashFS(r, r.Size(), offset, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.owner = r
++	return v, nil
++}
++func (v *SquashFSView) Close() error {
++	if v.owner != nil {
++		return v.owner.Close()
++	}
++	return nil
++}
++func (v *SquashFSView) table(off int64, ordinal uint64, width int64) ([]byte, error) {
++	if off < 96 || width <= 0 || 8192%width != 0 {
++		return nil, squashBad("lookup table geometry")
++	}
++	per := uint64(8192 / width)
++	if ordinal/per > uint64((v.used-off)/8) {
++		return nil, squashBad("lookup table index")
++	}
++	var x [8]byte
++	if e := v.read(x[:], off+int64(ordinal/per)*8); e != nil {
++		return nil, e
++	}
++	p := squashU64(x[:])
++	if p >= uint64(v.used) {
++		return nil, squashBad("lookup metadata position")
++	}
++	m, e := v.meta(int64(p))
++	if e != nil {
++		return nil, e
++	}
++	at := int64(ordinal%per) * width
++	if at+width > int64(len(m.b)) {
++		return nil, squashBad("lookup entry extent")
++	}
++	return m.b[at : at+width], nil
++}
++func (v *SquashFSView) id(i uint16) (uint32, error) {
++	if uint64(i) >= v.ids {
++		return 0, squashBad("uid/gid index")
++	}
++	b, e := v.table(v.idTable, uint64(i), 4)
++	if e != nil {
++		return 0, e
++	}
++	return squashU32(b), nil
++}
++func (v *SquashFSView) Node(ref uint64) (n SquashFSNode, err error) {
++	c, e := v.cursor(v.inodeTable, ref)
++	if e != nil {
++		return n, e
++	}
++	b, e := c.take(16)
++	if e != nil {
++		return n, e
++	}
++	n.Ref, n.Type, n.Mode, n.Mtime, n.Inode, n.xattr = ref, squashU16(b), squashU16(b[2:]), squashU32(b[8:]), squashU32(b[12:]), math.MaxUint32
++	n.UID, e = v.id(squashU16(b[4:]))
++	if e != nil {
++		return n, e
++	}
++	n.GID, e = v.id(squashU16(b[6:]))
++	if e != nil {
++		return n, e
++	}
++	n.Links = 1
++	switch n.Type {
++	case 1:
++		b, e = c.take(16)
++		if e != nil {
++			return n, e
++		}
++		n.dirOff, n.Links, n.Size, n.dirAt = int64(squashU32(b)), squashU32(b[4:]), int64(squashU16(b[8:])), int64(squashU16(b[10:]))
++	case 8:
++		b, e = c.take(24)
++		if e != nil {
++			return n, e
++		}
++		n.Links, n.Size, n.dirOff, n.dirAt, n.xattr = squashU32(b), int64(squashU32(b[4:])), int64(squashU32(b[8:])), int64(squashU16(b[18:])), squashU32(b[20:])
++	case 2:
++		b, e = c.take(16)
++		if e != nil {
++			return n, e
++		}
++		n.data, n.frag, n.fragAt, n.Size = int64(squashU32(b)), squashU32(b[4:]), squashU32(b[8:]), int64(squashU32(b[12:]))
++	case 9:
++		b, e = c.take(40)
++		if e != nil {
++			return n, e
++		}
++		if squashU64(b) > math.MaxInt64 || squashU64(b[8:]) > math.MaxInt64 || squashU64(b[16:]) > math.MaxInt64 {
++			return n, squashBad("file geometry")
++		}
++		n.data, n.Size, n.Sparse, n.Links, n.frag, n.fragAt, n.xattr = int64(squashU64(b)), int64(squashU64(b[8:])), int64(squashU64(b[16:])), squashU32(b[24:]), squashU32(b[28:]), squashU32(b[32:]), squashU32(b[36:])
++	case 3, 10:
++		b, e = c.take(8)
++		if e != nil {
++			return n, e
++		}
++		n.Links, n.Size = squashU32(b), int64(squashU32(b[4:]))
++		if n.Size > ftMaxTarget {
++			return n, squashBad("symlink extent")
++		}
++		b, e = c.take(int(n.Size))
++		if e != nil {
++			return n, e
++		}
++		n.Target = string(b)
++		if n.Type == 10 {
++			b, e = c.take(4)
++			if e != nil {
++				return n, e
++			}
++			n.xattr = squashU32(b)
++		}
++	default:
++		return n, squashBad("unsupported inode type")
++	}
++	if n.Links == 0 {
++		return n, squashBad("inode link count")
++	}
++	if n.Type == 2 || n.Type == 9 {
++		n.blocks = n.Size / v.block
++		if n.frag == math.MaxUint32 && n.Size%v.block != 0 {
++			n.blocks++
++		}
++		if n.frag != math.MaxUint32 && uint64(n.frag) >= v.fragments {
++			return n, squashBad("fragment index")
++		}
++		n.cursor = c
++	}
++	return n, nil
++}
++func (v *SquashFSView) ListDir(n SquashFSNode, fn func(SquashFSDirEntry) error) error {
++	if n.Type != 1 && n.Type != 8 {
++		return squashBad("not a directory")
++	}
++	if n.Size <= 3 {
++		return nil
++	}
++	if n.dirOff < 0 || n.dirOff > v.used-v.dirTable {
++		return squashBad("directory position")
++	}
++	c := squashCursor{v, v.dirTable + n.dirOff, n.dirAt}
++	remain := n.Size - 3
++	last := ""
++	for remain > 0 {
++		if remain < 12 {
++			return squashBad("short directory header")
++		}
++		b, e := c.take(12)
++		if e != nil {
++			return e
++		}
++		count, start, num := squashU32(b), squashU32(b[4:]), squashU32(b[8:])
++		if count >= 256 {
++			return squashBad("directory entry count")
++		}
++		remain -= 12
++		for i := uint32(0); i <= count; i++ {
++			if remain < 8 {
++				return squashBad("short directory entry")
++			}
++			b, e = c.take(8)
++			if e != nil {
++				return e
++			}
++			off, delta, ty, k := squashU16(b), int64(int16(squashU16(b[2:]))), squashU16(b[4:]), int(squashU16(b[6:]))+1
++			if k > 256 || int64(k) > remain-8 {
++				return squashBad("directory name extent")
++			}
++			b, e = c.take(k)
++			if e != nil {
++				return e
++			}
++			name := string(b)
++			i64 := int64(num) + delta
++			if name <= last || strings.ContainsAny(name, "/\x00") || name == "." || name == ".." || i64 < 0 || i64 > math.MaxUint32 {
++				return squashBad("directory entry identity")
++			}
++			last = name
++			remain -= 8 + int64(k)
++			if e = fn(SquashFSDirEntry{name, uint64(start)<<16 | uint64(off), ty, uint32(i64)}); e != nil {
++				return e
++			}
++		}
++	}
++	return nil
++}
++func (v *SquashFSView) Lookup(name string) (SquashFSNode, error) {
++	n, e := v.Node(v.root)
++	if e != nil {
++		return n, e
++	}
++	if name == "" || name == "/" {
++		return n, nil
++	}
++	for _, part := range strings.Split(strings.TrimPrefix(name, "/"), "/") {
++		if part == "" || part == "." || part == ".." {
++			return n, squashBad("noncanonical image path")
++		}
++		var row SquashFSDirEntry
++		found := false
++		if e = v.ListDir(n, func(d SquashFSDirEntry) error {
++			if d.Name == part {
++				row, found = d, true
++			}
++			return nil
++		}); e != nil {
++			return n, e
++		}
++		if !found {
++			return n, os.ErrNotExist
++		}
++		n, e = v.Node(row.Ref)
++		if e != nil {
++			return n, e
++		}
++		ty := n.Type
++		if ty >= 8 {
++			ty -= 7
++		}
++		if ty != row.Type || n.Inode != row.Inode {
++			return n, squashBad("directory inode identity differs")
++		}
++	}
++	return n, nil
++}
++func squashDataSize(w uint32) (int64, error) {
++	if w&^uint32(0x1ffffff) != 0 {
++		return 0, squashBad("data block flags")
++	}
++	return int64(w & 0xffffff), nil
++}
++func (v *SquashFSView) dataBlock(off int64, w uint32) ([]byte, error) {
++	n, e := squashDataSize(w)
++	if e != nil {
++		return nil, e
++	}
++	if n <= 0 || n > v.block || off < 96 || off > v.inodeTable || n > v.inodeTable-off {
++		return nil, squashBad("data block extent")
++	}
++	b := make([]byte, n)
++	if e = v.read(b, off); e != nil {
++		return nil, e
++	}
++	if w&0x1000000 == 0 {
++		return v.decode(b, int(v.block))
++	}
++	return b, nil
++}
++func (v *SquashFSView) OpenFile(name string) (*SquashFSFile, error) {
++	n, e := v.Lookup(name)
++	if e != nil {
++		return nil, e
++	}
++	if n.Type != 2 && n.Type != 9 {
++		return nil, squashBad("not a regular file")
++	}
++	f := &SquashFSFile{v: v, node: n}
++	c := n.cursor
++	at := n.data
++	var p [4]byte
++	// Bounded index proportional to one restart per 128 data blocks.
++	for i := int64(0); i < n.blocks; i++ {
++		if i%128 == 0 {
++			f.restart = append(f.restart, squashRestart{c, at})
++		}
++		if e = c.read(p[:]); e != nil {
++			return nil, e
++		}
++		k, e := squashDataSize(squashU32(p[:]))
++		if e != nil {
++			return nil, e
++		}
++		if k > v.block || at < 0 || at > v.inodeTable || k > v.inodeTable-at {
++			return nil, squashBad("data block list extent")
++		}
++		at += k
++	}
++	return f, nil
++}
++func (f *SquashFSFile) block(i int64) (int64, uint32, error) {
++	if i < 0 || i >= f.node.blocks {
++		return 0, 0, squashBad("file block index")
++	}
++	r := f.restart[i/128]
++	var p [4]byte
++	for j := i / 128 * 128; j <= i; j++ {
++		if e := r.cursor.read(p[:]); e != nil {
++			return 0, 0, e
++		}
++		w := squashU32(p[:])
++		if j == i {
++			return r.physical, w, nil
++		}
++		r.physical += int64(w & 0xffffff)
++	}
++	return 0, 0, squashBad("block lookup")
++}
++func (f *SquashFSFile) Info() SquashFSNode { return f.node }
++func (f *SquashFSFile) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, squashBad("negative file offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	n := f.node
++	v := f.v
++	if off >= n.Size {
++		return 0, io.EOF
++	}
++	k := min(int64(len(p)), n.Size-off)
++	end := off + k
++	for at := off; at < end; {
++		i := at / v.block
++		within := at % v.block
++		length := min(v.block, n.Size-i*v.block)
++		take := min(end-at, length-within)
++		if i < n.blocks {
++			pos, w, e := f.block(i)
++			if e != nil {
++				return int(at - off), e
++			}
++			if w == 0 {
++				clear(p[at-off : at-off+take])
++			} else {
++				b, e := v.dataBlock(pos, w)
++				if e != nil {
++					return int(at - off), e
++				}
++				if int64(len(b)) != length {
++					return int(at - off), squashBad("decoded file block length")
++				}
++				copy(p[at-off:at-off+take], b[within:within+take])
++			}
++		} else {
++			if n.frag == math.MaxUint32 {
++				return int(at - off), squashBad("missing terminal fragment")
++			}
++			b, e := v.table(v.fragmentTable, uint64(n.frag), 16)
++			if e != nil {
++				return int(at - off), e
++			}
++			pos := squashU64(b)
++			if pos > math.MaxInt64 {
++				return int(at - off), squashBad("fragment offset")
++			}
++			b, e = v.dataBlock(int64(pos), squashU32(b[8:]))
++			if e != nil {
++				return int(at - off), e
++			}
++			start := int64(n.fragAt) + within
++			if start > int64(len(b)) || take > int64(len(b))-start {
++				return int(at - off), squashBad("fragment range")
++			}
++			copy(p[at-off:at-off+take], b[start:start+take])
++		}
++		at += take
++	}
++	if k < int64(len(p)) {
++		return int(k), io.EOF
++	}
++	return int(k), nil
++}
++func (v *SquashFSView) Xattrs(n SquashFSNode) ([]SquashFSXattr, error) {
++	if n.xattr == math.MaxUint32 {
++		return nil, nil
++	}
++	if v.xattrTable < 96 {
++		return nil, squashBad("missing xattr table")
++	}
++	var b [16]byte
++	if e := v.read(b[:], v.xattrTable); e != nil {
++		return nil, e
++	}
++	start, count := squashU64(b[:]), squashU32(b[8:])
++	if start >= uint64(v.used) || n.xattr >= count {
++		return nil, squashBad("xattr table index")
++	}
++	r, e := v.table(v.xattrTable+16, uint64(n.xattr), 16)
++	if e != nil {
++		return nil, e
++	}
++	c, e := v.cursor(int64(start), squashU64(r))
++	if e != nil {
++		return nil, e
++	}
++	count = squashU32(r[8:])
++	if count > 1<<16 {
++		return nil, squashBad("xattr record count outside profile")
++	}
++	var out []SquashFSXattr
++	seen := map[string]bool{}
++	for i := uint32(0); i < count; i++ {
++		h, e := c.take(4)
++		if e != nil {
++			return nil, e
++		}
++		ty, k := squashU16(h), int(squashU16(h[2:]))
++		if k <= 0 || k > 255 || ty&^uint16(0x1ff) != 0 {
++			return nil, squashBad("xattr key geometry")
++		}
++		key, e := c.take(k)
++		if e != nil {
++			return nil, e
++		}
++		var prefix string
++		switch ty & 255 {
++		case 0:
++			prefix = "user."
++		case 1:
++			prefix = "trusted."
++		case 2:
++			prefix = "security."
++		default:
++			return nil, squashBad("xattr namespace")
++		}
++		name := prefix + string(key)
++		if seen[name] || strings.ContainsRune(name, 0) {
++			return nil, squashBad("xattr name")
++		}
++		seen[name] = true
++		h, e = c.take(4)
++		if e != nil {
++			return nil, e
++		}
++		length := squashU32(h)
++		if length > 65536 {
++			return nil, squashBad("xattr value outside profile")
++		}
++		value, e := c.take(int(length))
++		if e != nil {
++			return nil, e
++		}
++		if ty&256 != 0 {
++			if length != 8 {
++				return nil, squashBad("out-of-line xattr reference")
++			}
++			p, e := v.cursor(int64(start), squashU64(value))
++			if e != nil {
++				return nil, e
++			}
++			h, e = p.take(4)
++			if e != nil {
++				return nil, e
++			}
++			length = squashU32(h)
++			if length > 65536 {
++				return nil, squashBad("out-of-line xattr value extent")
++			}
++			value, e = p.take(int(length))
++			if e != nil {
++				return nil, e
++			}
++		}
++		out = append(out, SquashFSXattr{name, value})
++	}
++	return out, nil
++}

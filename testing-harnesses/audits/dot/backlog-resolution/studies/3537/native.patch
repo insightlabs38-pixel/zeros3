@@ -1,0 +1,231 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342177,6 +342177,7 @@
+ // immutable filesystem images. The foreign superblock checksum is not a
+ // cryptographic proof. Retained native volumes supply the source identity.
+ type EROFSView struct {
++	composeMetadata                  bool
+ 	r                                io.ReaderAt
+ 	owner                            *VolumeReader
+ 	offset, size, block, meta, xbase int64
+@@ -342320,7 +342321,7 @@
+ 	b := data[:]
+ 	format := erofs16(b, 0)
+ 	layout := int(format >> 1 & 7)
+-	if format&^uint16(15) != 0 || layout != 0 && layout != 2 && layout != 4 || layout == 4 && v.incompat&4 == 0 {
++	if format&^uint16(15) != 0 || layout != 0 && layout != 2 && layout != 4 || layout == 4 && v.incompat&4 == 0 && (!v.composeMetadata || erofs16(b, 4)&0xf000 != 0x8000) {
+ 		return EROFSNode{}, erofsBad("unsupported inode layout")
+ 	}
+ 	n := EROFSNode{NID: nid, Mode: erofs16(b, 4), Layout: layout, InodeSize: 32, off: off, u: erofs32(b, 16), MtimeKnown: v.compat&2 != 0}
+@@ -342391,6 +342392,9 @@
+ 		}
+ 		return nil
+ 	case 4:
++		if v.incompat&4 == 0 {
++			return erofsBad("metadata-only inode has no data map")
++		}
+ 		if n.u&^uint32(31) != 0 {
+ 			return erofsBad("unsupported chunk index profile")
+ 		}
+@@ -342676,3 +342680,201 @@
+ 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+ 	return out, nil
+ }
++
++// ComposeFSMetadata is the logical metadata view of the explicit
++// composefs EROFS version-0 profile. It never resolves a host backing
++// path, infers sharing from digest equality, or claims digest authenticity.
++type ComposeFSMetadata struct {
++	v       *EROFSView
++	version uint32
++}
++type ComposeFSNode struct {
++	EROFSNode
++	Object, Digest string
++	attrs          []EROFSXattr
++}
++
++func (n ComposeFSNode) External() bool { return n.Object != "" }
++func (n ComposeFSNode) Xattrs() []EROFSXattr {
++	out := make([]EROFSXattr, len(n.attrs))
++	for i, x := range n.attrs {
++		out[i] = EROFSXattr{Name: x.Name, Value: slices.Clone(x.Value)}
++	}
++	return out
++}
++func composeFSBad(s string) error { return fmt.Errorf("composefs: %s", s) }
++func OpenComposeFSMetadata(r io.ReaderAt, size, offset, length int64) (*ComposeFSMetadata, error) {
++	v, e := OpenEROFS(r, size, offset, length)
++	if e != nil {
++		return nil, e
++	}
++	var b [32]byte
++	if e = v.read(b[:], 0); e != nil {
++		return nil, e
++	}
++	if binary.LittleEndian.Uint32(b[:]) != 0xd078629a || binary.LittleEndian.Uint32(b[4:]) != 1 || binary.LittleEndian.Uint32(b[8:])&^uint32(1) != 0 || binary.LittleEndian.Uint32(b[12:]) != 0 {
++		return nil, composeFSBad("unsupported format header")
++	}
++	for _, z := range b[16:] {
++		if z != 0 {
++			return nil, composeFSBad("reserved header bytes")
++		}
++	}
++	v.composeMetadata = true
++	out := &ComposeFSMetadata{v: v}
++	root, e := out.Node(v.root)
++	if e != nil {
++		return nil, e
++	}
++	if root.Mode&0xf000 != 0x4000 {
++		return nil, composeFSBad("root directory")
++	}
++	return out, nil
++}
++func (s *Store) VolumeOpenComposeFSMetadata(id string, gen uint64, offset, length int64) (*ComposeFSMetadata, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenComposeFSMetadata(r, r.Size(), offset, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.v.owner = r
++	return v, nil
++}
++func (v *ComposeFSMetadata) Close() error { return v.v.Close() }
++func (v *ComposeFSMetadata) Node(id uint64) (out ComposeFSNode, err error) {
++	n, e := v.v.Node(id)
++	if e != nil {
++		return out, e
++	}
++	if n.Mode&0xf000 == 0x2000 && n.u == 0 && n.Size == 0 {
++		return out, composeFSBad("whiteout is not a logical node")
++	}
++	out.EROFSNode = n
++	a, e := v.v.Xattrs(id)
++	if e != nil {
++		return out, e
++	}
++	var metacopy, redirect []byte
++	var haveMeta, haveRedirect bool
++	for _, x := range a {
++		switch x.Name {
++		case "trusted.overlay.metacopy":
++			if haveMeta {
++				return out, composeFSBad("duplicate metacopy")
++			}
++			metacopy = slices.Clone(x.Value)
++			haveMeta = true
++		case "trusted.overlay.redirect":
++			if haveRedirect {
++				return out, composeFSBad("duplicate redirect")
++			}
++			redirect = slices.Clone(x.Value)
++			haveRedirect = true
++		case "trusted.overlay.opaque":
++			if id != v.v.root || !bytes.Equal(x.Value, []byte("y")) {
++				return out, composeFSBad("unsupported opaque directory")
++			}
++		default:
++			if strings.HasPrefix(x.Name, "trusted.overlay.overlay.") {
++				x.Name = "trusted." + strings.TrimPrefix(x.Name, "trusted.overlay.")
++			} else if strings.HasPrefix(x.Name, "trusted.overlay.") || strings.HasPrefix(x.Name, "user.overlay.") {
++				return out, composeFSBad("unsupported overlay metadata")
++			}
++			out.attrs = append(out.attrs, x)
++		}
++	}
++	if haveMeta || haveRedirect {
++		if n.Mode&0xf000 != 0x8000 || n.Size <= 0 || !haveMeta || !haveRedirect || len(metacopy) != 36 || !bytes.Equal(metacopy[:4], []byte{0, 36, 0, 1}) {
++			return out, composeFSBad("unsupported metacopy declaration")
++		}
++		digest := hex.EncodeToString(metacopy[4:])
++		name := digest[:2] + "/" + digest[2:]
++		if string(redirect) != "/"+name {
++			return out, composeFSBad("redirect not the declared content address")
++		}
++		out.Object, out.Digest = name, digest
++	}
++	if n.Layout == 4 && v.v.incompat&4 == 0 && !out.External() {
++		return out, composeFSBad("undeclared metadata-only regular file")
++	}
++	return out, nil
++}
++func (v *ComposeFSMetadata) ListDir(id uint64, fn func(EROFSDirEntry) error) error {
++	return v.v.ListDir(id, func(d EROFSDirEntry) error {
++		n, e := v.v.Node(d.NID)
++		if e != nil {
++			return e
++		}
++		if d.Type != 0 && d.Type != erofsType(n.Mode) {
++			return composeFSBad("directory type differs")
++		}
++		if n.Mode&0xf000 == 0x2000 && n.u == 0 && n.Size == 0 {
++			if id == v.v.root && len(d.Name) == 2 && strings.IndexByte("0123456789abcdef", d.Name[0]) >= 0 && strings.IndexByte("0123456789abcdef", d.Name[1]) >= 0 {
++				return nil
++			}
++			return composeFSBad("unsupported whiteout profile")
++		}
++		return fn(d)
++	})
++}
++func (v *ComposeFSMetadata) Lookup(name string) (ComposeFSNode, error) {
++	n, e := v.Node(v.v.root)
++	if e != nil {
++		return n, e
++	}
++	if name == "" || name == "/" {
++		return n, nil
++	}
++	for _, part := range strings.Split(strings.TrimPrefix(name, "/"), "/") {
++		if part == "" || part == "." || part == ".." {
++			return ComposeFSNode{}, composeFSBad("noncanonical archive path")
++		}
++		var id uint64
++		found := false
++		if e = v.ListDir(n.NID, func(d EROFSDirEntry) error {
++			if d.Name == part {
++				id, found = d.NID, true
++			}
++			return nil
++		}); e != nil {
++			return ComposeFSNode{}, e
++		}
++		if !found {
++			return ComposeFSNode{}, os.ErrNotExist
++		}
++		n, e = v.Node(id)
++		if e != nil {
++			return ComposeFSNode{}, e
++		}
++	}
++	return n, nil
++}
++func (v *ComposeFSMetadata) OpenInline(name string) (*EROFSFile, error) {
++	n, e := v.Lookup(name)
++	if e != nil {
++		return nil, e
++	}
++	if n.Mode&0xf000 != 0x8000 || n.External() {
++		return nil, composeFSBad("not an inline regular file")
++	}
++	return &EROFSFile{v: v.v, node: n.EROFSNode}, nil
++}
++
++func (v *ComposeFSMetadata) Readlink(name string) (string, error) {
++	n, e := v.Lookup(name)
++	if e != nil {
++		return "", e
++	}
++	if n.Mode&0xf000 != 0xa000 || n.Size <= 0 || n.Size > ftMaxTarget {
++		return "", composeFSBad("not a representable symlink")
++	}
++	b := make([]byte, n.Size)
++	if _, e = v.v.readNodeAt(n.EROFSNode, b, 0); e != nil {
++		return "", e
++	}
++	return string(b), nil
++}
