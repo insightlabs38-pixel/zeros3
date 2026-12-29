@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146250,7 +146250,29 @@
+ 
+ const authIdxCacheBytes = 48 << 20
+ 
++// detachSource releases only the cache's reference to a completed stepped
++// index's immutable source backing. Existing users keep their original index
++// and source; never mutate an index that a matcher can still hold. Under
++// pressure a later caller can bind a freshly verified identical source.
++func (e *authIdxEnt) detachSource() int64 {
++	if e.x == nil || e.x.step == 0 || len(e.x.bases) != 1 {
++		return 0
++	}
++	n := int64(cap(e.x.bases[0]))
++	if n == 0 {
++		return 0
++	}
++	x := *e.x
++	x.bases = nil
++	e.x = &x
++	e.cost -= n
++	return n
++}
++
+ // get shares in-flight builds. Only completed, retained entries join the eviction list.
++// Retain the source in the ordinary low-pressure case; on pressure, before
++// evicting a completed stepped table release retained source references. The
++// charged budget covers cache-owned backing, not already-issued readers.
+ func (c *authIdxCache) get(sha [32]byte, b []byte, p dwDcoreParams) (*dwDcoreIndex, error) {
+ 	c.gets.Add(1)
+ 	c.mu.Lock()
+@@ -146258,12 +146280,26 @@
+ 	if e == nil {
+ 		e = &authIdxEnt{}
+ 		c.m[sha] = e
+-	} else if i := slices.Index(c.order, sha); i >= 0 { // a hit is the most recently used
++	} else if i := slices.Index(c.order, sha); i >= 0 {
+ 		c.order = append(slices.Delete(c.order, i, i+1), sha)
+ 	}
+ 	c.mu.Unlock()
++	verified := false
+ 	e.once.Do(func() {
+-		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		// A stepped table can later outlive its source. Validate the named
++		// source before its first build, outside the cache lock.
++		var x *dwDcoreIndex
++		var err error
++		if p.Step > 0 {
++			if sha256.Sum256(b) != sha {
++				err = errAuthMismatch
++			} else {
++				verified = true
++			}
++		}
++		if err == nil {
++			x, err = dwDcoreBuildIndex([][]byte{b}, p)
++		}
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -146272,10 +146308,26 @@
+ 			return
+ 		}
+ 		e.cost = int64(cap(x.table)+cap(x.bloom))*8 + int64(cap(b))
++		// A large full index may fit after detaching its source backing. Avoid
++		// perturbing the ordinary cache if even its table cannot be admitted.
++		if e.cost > c.budget {
++			e.detachSource()
++		}
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+ 		}
++		if c.used+e.cost > c.budget {
++			for _, old := range c.order {
++				c.used -= c.m[old].detachSource()
++				if c.used+e.cost <= c.budget {
++					break
++				}
++			}
++			if c.used+e.cost > c.budget {
++				e.detachSource()
++			}
++		}
+ 		for c.used+e.cost > c.budget {
+ 			old := c.order[0]
+ 			c.order = c.order[1:]
+@@ -146285,7 +146337,23 @@
+ 		c.order = append(c.order, sha)
+ 		c.used += e.cost
+ 	})
+-	return e.x, e.err
++	c.mu.Lock()
++	x, err := e.x, e.err
++	c.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	if len(x.bases) != 0 {
++		return x, nil
++	}
++	// The detached table describes immutable contents, not an arbitrary slice.
++	// Full verification is required on the new binding even on a table hit.
++	if x.p != p || int64(len(b)) != x.total || !verified && sha256.Sum256(b) != sha {
++		return nil, errAuthMismatch
++	}
++	view := *x
++	view.bases = [][]byte{b}
++	return &view, nil
+ }
+ 
+ // AuthorityMigrate admits cost-justified exact representations as the
+@@ -159240,17 +159308,17 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "af1a5effb36eae6c5f33c4a2cfbea7fd242b9844a4f5e7b576bcc12ae68e1dd7",
+-	'D': "fc3eb5fa6d356483972b694e3a8c869f7f52f05108a6953f5c3ce4cf19d9a46a",
+-	'E': "fc3eb5fa6d356483972b694e3a8c869f7f52f05108a6953f5c3ce4cf19d9a46a",
++	'D': "1dcd3d2db7c4b5871350659921caf3dd38667af2d884f02bca49aabe548f5a18",
++	'E': "1dcd3d2db7c4b5871350659921caf3dd38667af2d884f02bca49aabe548f5a18",
+ 	'F': "",
+ 	'G': "",
+ 	'H': "b4439d1d6c20d7a8c5739d95db672f57ba04cb80d16d7a5b83e4bba6e4836319",
+-	'J': "31a6a48f10ab81e7465335b35d4db816e290d7d408869fcb4bb85eb153303df7",
++	'J': "45cd6902723af2357a087ac8cf9ff71298d737ba18018007b3ed5cbb73686d20",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "05cda600654b1adf0cb51a511fb37517c4b001819de2e6a179e19bb77ea97d4f",
+-	'P': "05cda600654b1adf0cb51a511fb37517c4b001819de2e6a179e19bb77ea97d4f",
++	'O': "1084b166831d50194131d2cda87b265acce9f779144b7e1efc3e538d7f6bea6c",
++	'P': "1084b166831d50194131d2cda87b265acce9f779144b7e1efc3e538d7f6bea6c",
+ 	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+ 	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
+ 	'Z': "",
+@@ -159262,7 +159330,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "21319156be12059da22ec1ca4963fe7398d9a107e84df1c47452795061fa07b2"
++const rgProducerSource = "2062ac7d37457d8f7b19c8e1b9cf3fa25a47397df59c5d299ad9c930167ed685"
+ 
+ // END rgProducerSource
+ 
