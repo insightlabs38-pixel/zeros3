@@ -2,10 +2,12 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"testing"
 )
 
@@ -96,4 +98,60 @@ func TestBacklogNativeNixClosure3556(t *testing.T) {
 		t.Fatal("size overflow", z, e)
 	}
 	t.Logf("actual Nix closure objects=%d edges=%d wire=%d NAR=%d; synthetic cycle/self/missing/alias/overflow controls exact", len(out.Objects), len(out.Edges), wire, nar)
+	testNixClosureWide3606(t)
+}
+
+func testNixClosureWide3606(t *testing.T) {
+	var rows []struct {
+		Codec, Root string
+		Edges       int
+		Wire, Nar   int64
+		Objects     []struct {
+			Store, Raw string
+			Refs       []string
+			Wire, Nar  int64
+			WireSHA    string `json:"wire_sha"`
+			NarSHA     string `json:"nar_sha"`
+		}
+	}
+	b, e := os.ReadFile("/tmp/zs-resume/studies/3606/out/result.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = json.Unmarshal(b, &rows); e != nil {
+		t.Fatal(e)
+	}
+	for _, x := range rows {
+		var entries []NixNarInfo
+		var objects []string
+		var edges []NixNarEdge
+		for _, o := range x.Objects {
+			n, e := ParseNixNarInfo([]byte(o.Raw))
+			if e != nil || n.StorePath != o.Store || n.FileSize != o.Wire || n.NarSize != o.Nar || fmt.Sprintf("%x", n.FileHash) != o.WireSHA || fmt.Sprintf("%x", n.NarHash) != o.NarSHA {
+				t.Fatal("actual typed wide object", o.Store, e)
+			}
+			entries = append(entries, n)
+			objects = append(objects, o.Store)
+			for _, r := range o.Refs {
+				edges = append(edges, NixNarEdge{From: o.Store, To: r})
+			}
+		}
+		sort.Strings(objects)
+		sort.Slice(edges, func(i, j int) bool {
+			if edges[i].From != edges[j].From {
+				return edges[i].From < edges[j].From
+			}
+			return edges[i].To < edges[j].To
+		})
+		q, e := PlanNixNarClosure(x.Root, entries)
+		if e != nil || len(q.Objects) != 42 || len(q.Edges) != 80 || !slices.Equal(q.Objects, objects) || !slices.Equal(q.Edges, edges) || q.WireBytes != x.Wire || q.NARBytes != x.Nar || q.UniqueWireBytes != x.Wire || q.UniqueNARBytes != x.Nar {
+			t.Fatal("actual wide official closure", x.Codec, q, e)
+		}
+		slices.Reverse(entries)
+		z, e := PlanNixNarClosure(x.Root, entries)
+		if e != nil || !slices.Equal(z.Objects, objects) || !slices.Equal(z.Edges, edges) {
+			t.Fatal("wide order dependence", e)
+		}
+		t.Logf("actual wide codec=%s objects=%d edges=%d wire=%d NAR=%d", x.Codec, len(q.Objects), len(q.Edges), q.WireBytes, q.NARBytes)
+	}
 }

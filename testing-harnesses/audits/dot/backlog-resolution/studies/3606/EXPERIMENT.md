@@ -1,0 +1,2 @@
+# Actual wide official binary-cache narinfo fixture
+Two genuine local official Nix transports (none and zstd), each42 objects/80 edges, exact independent raw NAR SHA/size and actual wire file byte hash/size from 3580/3587, raw official narinfo text preserved. Extend waiting3556 native exact declared closure tests with actual wide graphs, sorted expected references, actual dedup/size totals and flipped input order. No new production source or accepted slot.

@@ -1,0 +1,2 @@
+# Isolated preflight of final native NAR parser source names
+Exact lazy parse/lookup local scratch3605 candidate (only native Store wrapper omitted) and generated separate stock oracle, actual native regression first test (direct ReaderAt) unchanged except omitted extra native-store failure test and unused import. This confirms final chosen materialized source naming and exact actual data/read geometry before full native guard, not a native acceptance claim.
