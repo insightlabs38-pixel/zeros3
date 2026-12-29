@@ -1,0 +1,168 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "b8ef17ce7ea011fc7d0ee3ed98c4f84f99d3306a11082a43681a6dbe59fdc57b"
+ 
+ // END rgProducerSource
+ 
+@@ -211231,6 +211231,156 @@
+ // adopt returns the root as generation 1 of a new tree.
+ func (r *FileTreeRoot) adopt() *FileTreeRoot { return (*Store)(nil).ftSucceed(newUUIDv7(), nil, r) }
+ 
++// FileTreeProject publishes an independent tree containing exactly the listed
++// ordinary paths and their ancestors. Naming a directory selects its metadata,
++// not its descendants; an empty list selects only the source root directory.
++// Paths follow ordinary FileTree path syntax. Shared file names retain only
++// their selected link count. This is a projection, not a merge ancestor.
++// Woven roots and selected special files are not supported by this operation.
++func (s *Store) FileTreeProject(id string, gen uint64, paths []string) (*FileTreeRoot, error) {
++	rd, err := s.FileTreeOpenReader(id, gen)
++	if err != nil {
++		return nil, err
++	}
++	defer rd.Close()
++	defer s.beginOp()()
++	if rd.root.woven {
++		return nil, fmt.Errorf("tree project: woven source requires a separate projection")
++	}
++	keep := map[string]bool{"": true}
++	for _, p := range paths {
++		names, err := ftSplit("project", p)
++		if err != nil {
++			return nil, err
++		}
++		for i := 1; i <= len(names); i++ {
++			keep[strings.Join(names[:i], "/")] = true
++		}
++	}
++	w, err := s.fileTreeNew()
++	if err != nil {
++		return nil, err
++	}
++	defer w.Close()
++	if err = w.write(func() error { return ftProjectRows(w, rd, keep) }); err != nil {
++		return nil, err
++	}
++	if err = s.ownDerived("tree", id, "tree", w.id); err != nil {
++		return nil, err
++	}
++	return w.Commit()
++}
++
++// ftProjectRows copies only committed selected metadata and immutable extent references.
++func ftProjectRows(w *FileTree, source *FileTreeReader, keep map[string]bool) error {
++	if source.root.woven || w.head.Gen != 0 {
++		return fmt.Errorf("ordinary new projection scope")
++	}
++	type chosen struct {
++		ino uint64
++		typ uint8
++	}
++	byPath := map[string]chosen{}
++	byInode := map[uint64]ftInode{}
++	linkCounts := map[uint64]uint32{}
++	var rels []string
++	for p := range keep {
++		rels = append(rels, p)
++	}
++	sort.Strings(rels)
++	w.counts = FileTreeCounts{}
++	w.nextIno = source.root.nextIno
++	w.meta = source.root.meta
++	for _, rel := range rels {
++		if rel != "" && (path.Clean(rel) != rel || strings.HasPrefix(rel, "/") || strings.HasPrefix(rel, "../") || rel == "..") {
++			return fmt.Errorf("selected relative path")
++		}
++		ino, typ, e := source.st.lookup("project", "/"+rel)
++		if e != nil {
++			return e
++		}
++		in, e := source.st.inode(ino)
++		if e != nil {
++			return e
++		}
++		if in.typ != typ {
++			return fmt.Errorf("selected entry/inode type")
++		}
++		byPath[rel] = chosen{ino, typ}
++		if rel != "" {
++			par := path.Dir(rel)
++			if par == "." {
++				par = ""
++			}
++			parent, ok := byPath[par]
++			if !ok || parent.typ != ftDir {
++				return fmt.Errorf("missing selected ancestor")
++			}
++			if typ == ftDir && in.parent != parent.ino {
++				return fmt.Errorf("selected parent mismatch")
++			}
++			w.st.view.delta.set(ftEntryKey(parent.ino, path.Base(rel)), ftEncodeEntry(typ, ino))
++		} else if ino != ftRootIno || typ != ftDir {
++			return fmt.Errorf("selected root")
++		}
++		if linkCounts[ino] == math.MaxUint32 {
++			return fmt.Errorf("tree project: link count overflow")
++		}
++		linkCounts[ino]++
++		if _, seen := byInode[ino]; seen {
++			continue
++		}
++		byInode[ino] = in
++		switch typ {
++		case ftDir:
++			w.counts.Dirs++
++		case ftFile:
++			w.counts.Files++
++			w.counts.Bytes += in.size
++			ext, e := source.st.view.extents(ino, 0, ftMaxFile)
++			if e != nil {
++				return e
++			}
++			var last int64
++			for _, x := range ext {
++				if x.flags == ftWoven || x.end > in.size || x.start() < last {
++					return fmt.Errorf("nonordinary selected extent")
++				}
++				w.st.view.delta.set(ftExtentKey(ino, x.end), x.encode())
++				last = x.end
++			}
++		case ftLink:
++			w.counts.Links++
++		default:
++			return fmt.Errorf("special projection held")
++		}
++		if w.meta {
++			xs, e := source.st.view.xattrs(ino)
++			if e != nil {
++				return e
++			}
++			for _, x := range xs {
++				w.st.view.delta.set(ftXattrKey(ino, x.Name), append([]byte{1}, x.Value...))
++			}
++		}
++	}
++	for ino, in := range byInode {
++		n := linkCounts[ino]
++		if in.typ == ftDir {
++			if n != 1 || in.nlink != 1 {
++				return fmt.Errorf("directory multiplicity")
++			}
++		} else {
++			if n < 1 || n > in.nlink {
++				return fmt.Errorf("selected link count")
++			}
++			in.nlink = n
++		}
++		w.st.view.delta.set(ftKey(ino, ftKindInode), in.encode())
++	}
++	return nil
++}
++
+ func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error { return s.ftPublishIn(nil, r, commit) }
+ 
+ // ftPublishIn is ftPublish, or with part only what comes before the root gets its name (section 16zx).

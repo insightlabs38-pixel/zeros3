@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeProjectAPI3864
+    regression_test.go:266: actual API gzip exact digest=0a0e40333c84bde61e5ba3d9df95c1d25a64e2e2a80080433bf8e6ccbde12ea8 external enumerate=492->35 delete calls=458->0 alloc=1618600->128744 time=7.341308ms->11.472838ms
+    regression_test.go:266: actual API sqlite exact digest=4881cc03548a02bd6084632e2d0c845c34cb5a7fbf30721d77987a3611d3f9fd external enumerate=504->49 delete calls=456->0 alloc=1600968->257336 time=13.179288ms->37.774653ms
+    regression_test.go:266: actual API asyncio exact digest=68f01f7401582d55eaf13445302f54835bca37b4857af9e6d3b562e16151f5b9 external enumerate=593->197 delete calls=397->0 alloc=1460664->707784 time=9.253524ms->4.810619ms
+    regression_test.go:266: actual API stats exact digest=05c3ef2bdc8035c5d9de3ce89fa586556341a6dc832f879fa2ee4e155487c7a5 external enumerate=508->72 delete calls=437->0 alloc=1604232->312080 time=12.283912ms->6.95139ms
+    regression_test.go:266: actual API cross-link exact digest=93c49546d46c11a33aea569e29bb932ac5cc4b6100f857feb119c08958274940 external enumerate=206->5 delete calls=202->0 alloc=1509800->88856 time=31.923187ms->5.224228ms
+    regression_test.go:266: actual API dense exact digest=260b144d100c5845d6c1f785de35532f878ebfd79d98ab751670e17e3b38f464 external enumerate=1135->1134 delete calls=2->0 alloc=677224->4073528 time=11.546663ms->20.828415ms
+    regression_test.go:266: actual API empty exact digest=4f4248a63661042e4ec9808e2618d5fae8ef496e1b6387ea8464e666ee64d6f9 external enumerate=203->1 delete calls=203->0 alloc=1510088->26344 time=14.17476ms->11.032483ms
+--- PASS: TestBacklogNativeProjectAPI3864 (6.55s)
+=== RUN   TestBacklogNativeProjectLifecycle3864
+--- PASS: TestBacklogNativeProjectLifecycle3864 (0.13s)
+=== RUN   TestBacklogNativeDirectWorkset3847
+    stock_oracle_test.go:261: actual gzip exact digest=e67b5194c7a8d82bf114907d16c4525089a68dcc5daf9931c51e24ac1ce41ed8 external enumerate=492->35 delete calls=458->0 alloc=1618360->72256 time=10.728304ms->521.571µs
+    stock_oracle_test.go:261: actual sqlite exact digest=47a05c6317adb52190683a89bbbda066ed5535391b5dc36577a0c6023ee269b4 external enumerate=504->49 delete calls=456->0 alloc=1601080->111320 time=31.861108ms->1.221123ms
+    stock_oracle_test.go:261: actual asyncio exact digest=7aba746ae425688c97948b065a05e110640333abe9f95b8d13faa97b2aa3c72e external enumerate=593->197 delete calls=397->0 alloc=1461416->440072 time=56.692238ms->1.481177ms
+    stock_oracle_test.go:261: actual stats exact digest=3ecbd24d6864ab19d554fff4f73d99ef4bae4bda294fe5b5e53c4b0ddefa3fcb external enumerate=508->72 delete calls=437->0 alloc=1612544->154664 time=9.043015ms->5.82852ms
+    stock_oracle_test.go:261: actual cross-link exact digest=d510261590693f4d0305fa4439ed989672fce185fe6339ffdb21b4ed275d659b external enumerate=206->5 delete calls=202->0 alloc=1501664->5512 time=37.386903ms->196.206µs
+    stock_oracle_test.go:261: actual dense exact digest=08b3d1ded321ba4b66672ca7c9ec3cd09a47ee63233f7e7c488fbbdef9f14328 external enumerate=1135->1134 delete calls=2->0 alloc=669120->2687408 time=15.550044ms->6.858628ms
+    stock_oracle_test.go:261: actual empty exact digest=5ccab17c0afa2262f574ed3414dffd220fe181c71ea49fed9e00459a94fc7074 external enumerate=203->1 delete calls=203->0 alloc=1510520->1664 time=14.494065ms->23.615µs
+--- PASS: TestBacklogNativeDirectWorkset3847 (7.48s)
+PASS
