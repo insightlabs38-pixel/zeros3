@@ -1,0 +1,3 @@
+package main
+import("fmt";"os";"encoding/binary";"hash/crc64")
+func main(){b,_:=os.ReadFile(os.Args[1]);w,_:=os.ReadFile(os.Args[2]);fmt.Printf("%016x\n",crc64.Checksum(b,crc64.MakeTable(crc64.ECMA)));f:=len(w)-12;index:=(int(binary.LittleEndian.Uint32(w[f+4:]))+1)*4;fmt.Printf("%016x\n",binary.LittleEndian.Uint64(w[f-index-8:f-index]))}

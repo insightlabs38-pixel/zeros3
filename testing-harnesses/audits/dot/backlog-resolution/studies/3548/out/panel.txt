@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeAndroidSparseImport3548
+    regression_test.go:90: actual mixed-fill logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    regression_test.go:90: actual mixed-hole logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    regression_test.go:90: actual mixed-crc logical=16777216 raw=12288 fill=1048576 zero=15716352 named=12288 copied=0 allocated=1060864 exact after source retirement
+    regression_test.go:90: actual mixed-8k-crc logical=16777216 raw=24576 fill=1048576 zero=15704064 named=12288 copied=200 allocated=1073152 exact after source retirement
+    regression_test.go:90: actual sparse64-crc logical=67108864 raw=24576 fill=0 zero=67084288 named=16384 copied=8189 allocated=24576 exact after source retirement
+    regression_test.go:90: actual erofs-crc logical=1232896 raw=1224704 fill=0 zero=8192 named=892928 copied=320209 allocated=1224704 exact after source retirement
+--- PASS: TestBacklogNativeAndroidSparseImport3548 (2.27s)
+PASS
