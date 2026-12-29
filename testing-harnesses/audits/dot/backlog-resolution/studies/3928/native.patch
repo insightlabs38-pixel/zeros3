@@ -1,0 +1,195 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -216337,6 +216337,10 @@
+   list | show TREE | generations TREE
+   ls TREE [PATH] | find TREE [PATH]       entries, or everything below, one JSON object per line
+   stat TREE PATH | extents TREE PATH
++  metadata-proof -gen N -scope PATH:stat|xattrs|list|both -max-wire N -max-rows N -max-variable N TREE
++                                          local proof bytes to stdout; root receipt to stderr
++  metadata-proof-verify -gen N -commit SHA -scope PATH:MODE -max-wire N -max-rows N -max-variable N [-proof FILE|-] TREE
++                                          verified metadata JSON, no store required
+   cat [-offset N] [-length N] TREE PATH   bytes to stdout
+   write [-offset N] TREE PATH             stdin into the file, which is created if missing
+   put FILE TREE PATH                      a host file as the file's whole content
+@@ -216400,6 +216404,162 @@
+ 	track             string
+ }
+ 
++
++type ftCLIProofScopes []FileTreeMetadataProofScope
++
++func (a *ftCLIProofScopes) String() string { return fmt.Sprint([]FileTreeMetadataProofScope(*a)) }
++func (a *ftCLIProofScopes) Set(s string) error {
++	i := strings.LastIndexByte(s, ':')
++	if i < 0 {
++		return fmt.Errorf("want PATH:stat|xattrs|list|both")
++	}
++	p := s[:i]
++	if _, e := ftSplit("metadata proof", p); e != nil {
++		return e
++	}
++	q := FileTreeMetadataProofScope{Path: p}
++	switch s[i+1:] {
++	case "stat":
++	case "xattrs":
++		q.Xattrs = true
++	case "list":
++		q.List = true
++	case "both":
++		q.Xattrs, q.List = true, true
++	default:
++		return fmt.Errorf("metadata scope mode")
++	}
++	*a = append(*a, q)
++	return nil
++}
++
++type ftCLIMetadataInfo struct {
++	Info      FileTreeInfo `json:"info"`
++	TargetRaw []byte       `json:"target_base64,omitempty"`
++}
++
++func ftMetaCLIInfo(i FileTreeInfo) ftCLIMetadataInfo {
++	v := ftCLIMetadataInfo{Info: i}
++	if !utf8.ValidString(i.Target) {
++		v.TargetRaw = []byte(i.Target)
++	}
++	return v
++}
++
++type ftCLIMetadataXattr struct {
++	Name    string `json:"name"`
++	NameRaw []byte `json:"name_base64,omitempty"`
++	Value   []byte `json:"value"`
++}
++type ftCLIMetadataRow struct {
++	Found   bool                 `json:"found"`
++	Stat    *ftCLIMetadataInfo   `json:"stat,omitempty"`
++	Xattrs  []ftCLIMetadataXattr `json:"xattrs,omitempty"`
++	Entries []ftCLIMetadataInfo  `json:"entries,omitempty"`
++}
++
++func runTreeMetadataProofCLI(cmd string, args []string) error {
++	f := flag.NewFlagSet("tree "+cmd, flag.ContinueOnError)
++	f.Usage = func() { fmt.Fprintln(f.Output(), treeUsage) }
++	var q ftCLIProofScopes
++	f.Var(&q, "scope", "ordered PATH:stat|xattrs|list|both")
++	var maxWire, maxVariable volSizeFlag
++	f.Var(&maxWire, "max-wire", "complete proof byte budget")
++	f.Var(&maxVariable, "max-variable", "returned variable metadata byte budget (not JSON bytes)")
++	maxRows := f.Int64("max-rows", 0, "returned stat/absence, xattr and direct child row budget")
++	gen := f.Uint64("gen", 0, "explicit immutable generation")
++	var dir, commit, proof *string
++	if cmd == "metadata-proof" {
++		dir = f.String("store", "./zeros3-data", "offline store")
++	} else {
++		commit = f.String("commit", "", "independently trusted exact root SHA-256")
++		proof = f.String("proof", "-", "proof file or stdin")
++	}
++	if e := f.Parse(args); e != nil {
++		return e
++	}
++	seen := map[string]bool{}
++	f.Visit(func(x *flag.Flag) { seen[x.Name] = true })
++	if f.NArg() != 1 || *gen == 0 || !validSnapshotUUID(f.Arg(0)) || !seen["max-wire"] || !seen["max-rows"] || !seen["max-variable"] || int64(maxWire) >= int64(math.MaxInt) {
++		return fmt.Errorf("tree metadata proof: explicit tree, generation and budgets required")
++	}
++	tree := f.Arg(0)
++	if _, e := ftMetadataRequest(q, int64(maxWire), *maxRows, int64(maxVariable)); e != nil {
++		return e
++	}
++	if cmd == "metadata-proof" {
++		if _, e := os.Stat(filepath.Join(*dir, "FORMAT.json")); e != nil {
++			return e
++		}
++		lock, e := acquireStoreLock(*dir, false)
++		if e != nil {
++			return e
++		}
++		defer lock.release()
++		s, e := OpenStoreShared(*dir)
++		if e != nil {
++			return e
++		}
++		defer s.Close()
++		root, e := s.FileTreeRootAt(tree, *gen)
++		if e != nil {
++			return e
++		}
++		wire, e := s.FileTreeMetadataProof(tree, *gen, q, int64(maxWire), *maxRows, int64(maxVariable))
++		if e != nil {
++			return e
++		}
++		if _, e = io.Copy(os.Stdout, bytes.NewReader(wire)); e != nil {
++			return e
++		}
++		return json.NewEncoder(os.Stderr).Encode(map[string]any{"tree": tree, "generation": root.Gen, "commitment": hex.EncodeToString(root.commit[:]), "wire_bytes": len(wire)})
++	}
++	b, e := hex.DecodeString(*commit)
++	if e != nil || len(b) != 32 {
++		return fmt.Errorf("tree metadata proof: independently trusted root required")
++	}
++	var in io.Reader = os.Stdin
++	if *proof != "-" {
++		file, e := os.Open(*proof)
++		if e != nil {
++			return e
++		}
++		defer file.Close()
++		in = file
++	}
++	wire, e := io.ReadAll(io.LimitReader(in, int64(maxWire)+1))
++	if e != nil {
++		return e
++	}
++	if int64(len(wire)) > int64(maxWire) {
++		return fmt.Errorf("tree metadata proof: wire budget")
++	}
++	got, e := VerifyFileTreeMetadataProof(tree, *gen, [32]byte(b), q, wire, int64(maxWire), *maxRows, int64(maxVariable))
++	if e != nil {
++		return e
++	}
++	result := make([]ftCLIMetadataRow, 0, len(got))
++	for _, v := range got {
++		r := ftCLIMetadataRow{Found: v.Found}
++		if v.Found {
++			i := ftMetaCLIInfo(v.Info)
++			r.Stat = &i
++		}
++		for _, x := range v.Xattrs {
++			a := ftCLIMetadataXattr{Name: x.Name, Value: x.Value}
++			if !utf8.ValidString(x.Name) {
++				a.NameRaw = []byte(x.Name)
++			}
++			r.Xattrs = append(r.Xattrs, a)
++		}
++		for _, i := range v.Entries {
++			r.Entries = append(r.Entries, ftMetaCLIInfo(i))
++		}
++		result = append(result, r)
++	}
++	return json.NewEncoder(os.Stdout).Encode(map[string]any{"tree": tree, "generation": *gen, "commitment": hex.EncodeToString(b), "results": result})
++}
++
+ func runTree(args []string) {
+ 	usage := func() {
+ 		fmt.Fprintln(os.Stderr, treeUsage)
+@@ -216409,6 +216569,10 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
++	if cmd == "metadata-proof" || cmd == "metadata-proof-verify" {
++		treeFail(runTreeMetadataProofCLI(cmd, args[1:]))
++		return
++	}
+ 	c, ok := treeCommands[cmd]
+ 	if !ok {
+ 		fmt.Fprintf(os.Stderr, "zeros3: tree: unknown command %q\n", cmd)
+@@ -216573,7 +216737,6 @@
+ 	}
+ 	return []FileTreeOp{op}, nil
+ }
+-
+ func (r *FileTreeReader) showXattrs(path string, lines *json.Encoder) error {
+ 	xs, err := r.Xattrs(path)
+ 	for _, x := range xs {
