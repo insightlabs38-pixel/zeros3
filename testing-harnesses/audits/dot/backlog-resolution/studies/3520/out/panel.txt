@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeEROFSProjection3494
+    regression_test.go:20: actual compact-1.img logical=3189832 mapped=3189832 holes=0 decoded=0 clusters=0 named=577520 copied=2082149 verified=3189832 links=1 xattrs=4
+    regression_test.go:20: actual legacy-1.img logical=3189832 mapped=35836 holes=0 decoded=3153996 clusters=165 named=0 copied=33704 verified=3189832 links=1 xattrs=4
+    regression_test.go:20: actual lz4-1.img logical=3189832 mapped=35836 holes=0 decoded=3153996 clusters=165 named=0 copied=33710 verified=3189832 links=1 xattrs=4
+    regression_test.go:20: actual chunked-1.img logical=3189832 mapped=3181640 holes=8192 decoded=0 clusters=0 named=577520 copied=2076390 verified=3189832 links=1 xattrs=4
+--- PASS: TestBacklogNativeEROFSProjection3494 (1.67s)
+PASS
