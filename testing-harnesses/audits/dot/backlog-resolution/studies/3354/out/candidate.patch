@@ -1,0 +1,648 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "0ddaf19d5f177d73c616d7e7b1ee2ac5c64c1d1a1293a4bb6889c4ebcc15d9b4"
++const rgProducerSource = "6e6d509d1c4b12e6eed7b4c5a73c6bdaa97e1ae66d7f2e400a63b8b5ab207b5f"
+ 
+ // END rgProducerSource
+ 
+@@ -342856,3 +342856,636 @@
+ 	}
+ 	return nil
+ }
++
++type scMMRecord struct{ col, row, val uint64 }
++type scMMShape struct {
++	rows, cols, declared uint64
++	pattern, symmetric   bool
++}
++type scMMLimits struct {
++	maxRows, maxCols, maxEntries, maxExpanded uint64
++	maxLine, maxMemory, maxOpen               int
++	maxSpool                                  int64
++}
++type scMMStats struct {
++	shape             scMMShape
++	runs, passes      uint64
++	expanded, nonzero uint64
++	peakSpool         int64
++}
++
++func scMMLess(a, b scMMRecord) bool { return a.col < b.col || a.col == b.col && a.row < b.row }
++func scMMSame(a, b scMMRecord) bool { return a.col == b.col && a.row == b.row }
++func scMMParseUint(x string) (uint64, error) {
++	if strings.HasPrefix(x, "+") {
++		x = x[1:]
++	}
++	if x == "-0" {
++		return 0, nil
++	}
++	return strconv.ParseUint(x, 10, 64)
++}
++func scMMForEach(ctx context.Context, r io.Reader, l scMMLimits, fn func(scMMRecord) error) (scMMShape, uint64, error) {
++	var shape scMMShape
++	if l.maxLine < 16 || l.maxMemory <= 0 || l.maxOpen < 2 || l.maxSpool <= 0 {
++		return shape, 0, fmt.Errorf("matrix market budgets")
++	}
++	sc := bufio.NewScanner(r)
++	sc.Buffer(make([]byte, 0, min(64<<10, l.maxLine)), l.maxLine)
++	if !sc.Scan() {
++		if e := sc.Err(); e != nil {
++			return shape, 0, e
++		}
++		return shape, 0, io.ErrUnexpectedEOF
++	}
++	h := strings.Fields(strings.ToLower(sc.Text()))
++	if len(h) != 5 || h[0] != "%%matrixmarket" || h[1] != "matrix" || h[2] != "coordinate" || h[3] != "integer" && h[3] != "pattern" || h[4] != "general" && h[4] != "symmetric" {
++		return shape, 0, fmt.Errorf("unsupported nonnegative count Matrix Market type")
++	}
++	shape.pattern = h[3] == "pattern"
++	shape.symmetric = h[4] == "symmetric"
++	next := func() ([]string, error) {
++		for sc.Scan() {
++			if e := ctx.Err(); e != nil {
++				return nil, e
++			}
++			s := strings.TrimSpace(sc.Text())
++			if s == "" || strings.HasPrefix(s, "%") {
++				continue
++			}
++			return strings.Fields(s), nil
++		}
++		if e := sc.Err(); e != nil {
++			return nil, e
++		}
++		return nil, io.EOF
++	}
++	dims, e := next()
++	if e != nil || len(dims) != 3 {
++		return shape, 0, fmt.Errorf("matrix market dimensions")
++	}
++	shape.rows, e = scMMParseUint(dims[0])
++	if e != nil {
++		return shape, 0, e
++	}
++	shape.cols, e = scMMParseUint(dims[1])
++	if e != nil {
++		return shape, 0, e
++	}
++	shape.declared, e = scMMParseUint(dims[2])
++	if e != nil {
++		return shape, 0, e
++	}
++	if shape.cols == 0 || shape.rows > l.maxRows || shape.cols > l.maxCols || shape.declared > l.maxEntries || shape.symmetric && shape.rows != shape.cols {
++		return shape, 0, fmt.Errorf("matrix market shape/entry budget")
++	}
++	var expanded uint64
++	emit := func(x scMMRecord) error {
++		if expanded >= l.maxExpanded {
++			return fmt.Errorf("matrix market expanded entry budget")
++		}
++		expanded++
++		return fn(x)
++	}
++	for i := uint64(0); i < shape.declared; i++ {
++		z, e := next()
++		if e != nil || shape.pattern && len(z) != 2 || !shape.pattern && len(z) != 3 {
++			return shape, expanded, fmt.Errorf("matrix market declared record count")
++		}
++		row, e := scMMParseUint(z[0])
++		if e != nil {
++			return shape, expanded, e
++		}
++		col, e := scMMParseUint(z[1])
++		if e != nil {
++			return shape, expanded, e
++		}
++		val := uint64(1)
++		if !shape.pattern {
++			val, e = scMMParseUint(z[2])
++			if e != nil {
++				return shape, expanded, e
++			}
++		}
++		if row == 0 || col == 0 || row > shape.rows || col > shape.cols || shape.symmetric && row < col {
++			return shape, expanded, fmt.Errorf("matrix market coordinate geometry")
++		}
++		if val == 0 {
++			continue
++		}
++		if e = emit(scMMRecord{col - 1, row - 1, val}); e != nil {
++			return shape, expanded, e
++		}
++		if shape.symmetric && row != col {
++			if e = emit(scMMRecord{row - 1, col - 1, val}); e != nil {
++				return shape, expanded, e
++			}
++		}
++	}
++	if z, e := next(); e != io.EOF || len(z) != 0 {
++		return shape, expanded, fmt.Errorf("matrix market trailing records")
++	}
++	return shape, expanded, nil
++}
++
++type scMMRun struct {
++	path string
++	n    int64
++	sha  [32]byte
++}
++type scMMRunWriter struct {
++	f          *os.File
++	w          *bufio.Writer
++	run        scMMRun
++	live, peak *int64
++	limit      int64
++	h          hash.Hash
++}
++
++func scMMNewRun(dir string, live, peak *int64, limit int64) (*scMMRunWriter, error) {
++	f, e := os.CreateTemp(dir, "run-")
++	if e != nil {
++		return nil, e
++	}
++	return &scMMRunWriter{f: f, w: bufio.NewWriterSize(f, 64<<10), run: scMMRun{path: f.Name()}, live: live, peak: peak, limit: limit, h: sha256.New()}, nil
++}
++func (w *scMMRunWriter) put(x scMMRecord) error {
++	if 24 > w.limit-*w.live {
++		return fmt.Errorf("matrix market spool budget")
++	}
++	var b [24]byte
++	binary.LittleEndian.PutUint64(b[:8], x.col)
++	binary.LittleEndian.PutUint64(b[8:16], x.row)
++	binary.LittleEndian.PutUint64(b[16:], x.val)
++	if _, e := w.w.Write(b[:]); e != nil {
++		return e
++	}
++	w.h.Write(b[:])
++	w.run.n += 24
++	*w.live += 24
++	*w.peak = max(*w.peak, *w.live)
++	return nil
++}
++func (w *scMMRunWriter) close() (scMMRun, error) {
++	e := w.w.Flush()
++	c := w.f.Close()
++	if e != nil {
++		return scMMRun{}, e
++	}
++	copy(w.run.sha[:], w.h.Sum(nil))
++	return w.run, c
++}
++
++type scMMRunInput struct {
++	f              *os.File
++	r              *bufio.Reader
++	remaining      int64
++	sha            [32]byte
++	h              hash.Hash
++	prev           scMMRecord
++	seen, verified bool
++}
++
++func scMMOpenRun(run scMMRun) (*scMMRunInput, error) {
++	f, e := os.Open(run.path)
++	if e != nil {
++		return nil, e
++	}
++	st, e := f.Stat()
++	if e != nil || run.n < 0 || run.n%24 != 0 || st.Size() != run.n {
++		f.Close()
++		return nil, fmt.Errorf("matrix market run length")
++	}
++	return &scMMRunInput{f: f, r: bufio.NewReaderSize(f, 64<<10), remaining: run.n, sha: run.sha, h: sha256.New()}, nil
++}
++func (r *scMMRunInput) finish() error {
++	if r.verified {
++		return nil
++	}
++	if _, e := r.r.ReadByte(); e != io.EOF {
++		return fmt.Errorf("matrix market run trailing bytes")
++	}
++	if !bytes.Equal(r.h.Sum(nil), r.sha[:]) {
++		return fmt.Errorf("matrix market run digest")
++	}
++	r.verified = true
++	return nil
++}
++func (r *scMMRunInput) next() (scMMRecord, error) {
++	if r.remaining == 0 {
++		if e := r.finish(); e != nil {
++			return scMMRecord{}, e
++		}
++		return scMMRecord{}, io.EOF
++	}
++	var b [24]byte
++	if _, e := io.ReadFull(r.r, b[:]); e != nil {
++		return scMMRecord{}, e
++	}
++	r.remaining -= 24
++	r.h.Write(b[:])
++	x := scMMRecord{binary.LittleEndian.Uint64(b[:8]), binary.LittleEndian.Uint64(b[8:16]), binary.LittleEndian.Uint64(b[16:])}
++	if x.val == 0 || r.seen && !scMMLess(r.prev, x) {
++		return scMMRecord{}, fmt.Errorf("matrix market run order")
++	}
++	r.prev = x
++	r.seen = true
++	if r.remaining == 0 {
++		if e := r.finish(); e != nil {
++			return scMMRecord{}, e
++		}
++	}
++	return x, nil
++}
++
++type scMMHead struct {
++	x   scMMRecord
++	run int
++}
++type scMMHeads []scMMHead
++
++func (h scMMHeads) Len() int           { return len(h) }
++func (h scMMHeads) Less(i, j int) bool { return scMMLess(h[i].x, h[j].x) }
++func (h scMMHeads) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
++func (h *scMMHeads) Push(x any)        { *h = append(*h, x.(scMMHead)) }
++func (h *scMMHeads) Pop() any          { b := *h; n := len(b) - 1; x := b[n]; *h = b[:n]; return x }
++func scMMSum(a, b scMMRecord) (scMMRecord, error) {
++	v, c := bits.Add64(a.val, b.val, 0)
++	if c != 0 {
++		return scMMRecord{}, fmt.Errorf("matrix market duplicate count overflow")
++	}
++	a.val = v
++	return a, nil
++}
++
++type scMMIterator struct {
++	rs     []*scMMRunInput
++	q      scMMHeads
++	closed bool
++}
++
++func scMMOpenIterator(runs []scMMRun) (*scMMIterator, error) {
++	it := &scMMIterator{rs: make([]*scMMRunInput, len(runs))}
++	ok := false
++	defer func() {
++		if !ok {
++			it.close()
++		}
++	}()
++	for i, r := range runs {
++		f, e := scMMOpenRun(r)
++		if e != nil {
++			return nil, e
++		}
++		it.rs[i] = f
++		x, e := f.next()
++		if e == io.EOF {
++			continue
++		}
++		if e != nil {
++			return nil, e
++		}
++		heap.Push(&it.q, scMMHead{x, i})
++	}
++	ok = true
++	return it, nil
++}
++func (it *scMMIterator) close() {
++	if it.closed {
++		return
++	}
++	it.closed = true
++	for _, r := range it.rs {
++		if r != nil {
++			r.f.Close()
++		}
++	}
++}
++func (it *scMMIterator) pop() (scMMRecord, error) {
++	h := heap.Pop(&it.q).(scMMHead)
++	x, e := it.rs[h.run].next()
++	if e == nil {
++		heap.Push(&it.q, scMMHead{x, h.run})
++	} else if e != io.EOF {
++		return scMMRecord{}, e
++	}
++	return h.x, nil
++}
++func (it *scMMIterator) next(ctx context.Context) (scMMRecord, error) {
++	if it.closed {
++		return scMMRecord{}, fmt.Errorf("matrix market iterator closed")
++	}
++	if e := ctx.Err(); e != nil {
++		return scMMRecord{}, e
++	}
++	if len(it.q) == 0 {
++		return scMMRecord{}, io.EOF
++	}
++	cur, e := it.pop()
++	if e != nil {
++		return scMMRecord{}, e
++	}
++	for len(it.q) > 0 && scMMSame(cur, it.q[0].x) {
++		if e := ctx.Err(); e != nil {
++			return scMMRecord{}, e
++		}
++		x, e := it.pop()
++		if e != nil {
++			return scMMRecord{}, e
++		}
++		cur, e = scMMSum(cur, x)
++		if e != nil {
++			return scMMRecord{}, e
++		}
++	}
++	return cur, nil
++}
++
++type scMMPrepared struct {
++	dir   string
++	runs  []scMMRun
++	stats scMMStats
++}
++
++func (p *scMMPrepared) close() { os.RemoveAll(p.dir) }
++
++// Maintain bounded fan-in levels during ingestion, with exact spool-byte
++// accounting. Only O(fan-in*log(number of runs)) live descriptors/files.
++func scMMPrepare(ctx context.Context, r io.Reader, parent string, l scMMLimits) (*scMMPrepared, error) {
++	if l.maxLine < 16 || l.maxMemory <= 0 || l.maxOpen < 2 || l.maxSpool <= 0 {
++		return nil, fmt.Errorf("matrix market budgets")
++	}
++	dir, e := os.MkdirTemp(parent, "mm-canonical-")
++	if e != nil {
++		return nil, e
++	}
++	p := &scMMPrepared{dir: dir}
++	ok := false
++	defer func() {
++		if !ok {
++			p.close()
++		}
++	}()
++	var live, peak int64
++	var levels [][]scMMRun
++	buf := make([]scMMRecord, 0, l.maxMemory)
++	remove := func(rr []scMMRun) error {
++		for _, r := range rr {
++			if filepath.Dir(r.path) != dir {
++				return fmt.Errorf("matrix market run path")
++			}
++			if e := os.Remove(r.path); e != nil {
++				return e
++			}
++			live -= r.n
++		}
++		return nil
++	}
++	merge := func(rr []scMMRun) (scMMRun, error) {
++		var out scMMRun
++		it, e := scMMOpenIterator(rr)
++		if e != nil {
++			return out, e
++		}
++		defer it.close()
++		w, e := scMMNewRun(dir, &live, &peak, l.maxSpool)
++		if e != nil {
++			return out, e
++		}
++		for {
++			v, e := it.next(ctx)
++			if e == io.EOF {
++				break
++			}
++			if e != nil {
++				w.f.Close()
++				return out, e
++			}
++			if e = w.put(v); e != nil {
++				w.f.Close()
++				return out, e
++			}
++		}
++		out, e = w.close()
++		if e != nil {
++			return out, e
++		}
++		it.close()
++		if e = remove(rr); e != nil {
++			return out, e
++		}
++		p.stats.passes++
++		return out, nil
++	}
++	var add func(scMMRun, int) error
++	add = func(x scMMRun, level int) error {
++		for len(levels) <= level {
++			levels = append(levels, nil)
++		}
++		levels[level] = append(levels[level], x)
++		if len(levels[level]) < l.maxOpen {
++			return nil
++		}
++		y, e := merge(levels[level])
++		if e != nil {
++			return e
++		}
++		levels[level] = nil
++		return add(y, level+1)
++	}
++	flush := func() error {
++		if len(buf) == 0 {
++			return nil
++		}
++		sort.Slice(buf, func(i, j int) bool { return scMMLess(buf[i], buf[j]) })
++		w, e := scMMNewRun(dir, &live, &peak, l.maxSpool)
++		if e != nil {
++			return e
++		}
++		var cur scMMRecord
++		have := false
++		for _, x := range buf {
++			if have && scMMSame(cur, x) {
++				cur, e = scMMSum(cur, x)
++				if e != nil {
++					w.f.Close()
++					return e
++				}
++			} else {
++				if have {
++					if e = w.put(cur); e != nil {
++						w.f.Close()
++						return e
++					}
++				}
++				cur = x
++				have = true
++			}
++		}
++		if have {
++			if e = w.put(cur); e != nil {
++				w.f.Close()
++				return e
++			}
++		}
++		x, e := w.close()
++		if e != nil {
++			return e
++		}
++		p.stats.runs++
++		buf = buf[:0]
++		return add(x, 0)
++	}
++	shape, expanded, e := scMMForEach(ctx, r, l, func(x scMMRecord) error {
++		buf = append(buf, x)
++		if len(buf) == l.maxMemory {
++			return flush()
++		}
++		return nil
++	})
++	if e != nil {
++		return nil, e
++	}
++	p.stats.shape, p.stats.expanded = shape, expanded
++	if e = flush(); e != nil {
++		return nil, e
++	}
++	var runs []scMMRun
++	for _, level := range levels {
++		runs = append(runs, level...)
++	}
++	for len(runs) > l.maxOpen {
++		var next []scMMRun
++		for i := 0; i < len(runs); i += l.maxOpen {
++			g := runs[i:min(i+l.maxOpen, len(runs))]
++			if len(g) == 1 {
++				next = append(next, g[0])
++				continue
++			}
++			x, e := merge(g)
++			if e != nil {
++				return nil, e
++			}
++			next = append(next, x)
++		}
++		runs = next
++	}
++	p.runs = runs
++	p.stats.peakSpool = peak
++	ok = true
++	return p, nil
++}
++
++// MatrixMarketSparseLimits bounds parsing, external sorted runs, and the
++// largest single input column separately from the sparse archive's limits.
++// Zero counts are mathematically absent; duplicate positive counts are
++// exactly summed, with uint64 overflow refused. Integer/pattern general and
++// nonnegative symmetric coordinate forms are supported.
++type MatrixMarketSparseLimits struct {
++	Archive                                              SparseCountLimits
++	GroupSpan, MaxEntries, MaxExpanded, MaxColumnRecords uint64
++	MaxLineBytes, MaxMemoryRecords, MaxOpenRuns          int
++	MaxSpoolBytes                                        int64
++	ExpectedSourceSHA256                                 string
++}
++type MatrixMarketSparseReceipt struct {
++	Archive                                                        SparseCountReceipt
++	DeclaredEntries, ExpandedEntries, InitialRuns, MergeOperations uint64
++	PeakSpoolBytes                                                 int64
++}
++
++func ImportMatrixMarketSparseCounts(ctx context.Context, w io.WriteSeeker, r io.Reader, spoolParent string, l MatrixMarketSparseLimits) (MatrixMarketSparseReceipt, error) {
++	var out MatrixMarketSparseReceipt
++	fail := func(e error) (MatrixMarketSparseReceipt, error) { return MatrixMarketSparseReceipt{}, e }
++	if l.MaxColumnRecords == 0 {
++		return fail(fmt.Errorf("matrix market column budget"))
++	}
++	if l.ExpectedSourceSHA256 != "" {
++		b, e := hex.DecodeString(l.ExpectedSourceSHA256)
++		if e != nil || len(b) != 32 {
++			return fail(fmt.Errorf("matrix market expected canonical digest"))
++		}
++	}
++	p, e := scMMPrepare(ctx, r, spoolParent, scMMLimits{maxRows: l.Archive.MaxRows, maxCols: l.Archive.MaxDimensions, maxEntries: l.MaxEntries, maxExpanded: l.MaxExpanded, maxLine: l.MaxLineBytes, maxMemory: l.MaxMemoryRecords, maxOpen: l.MaxOpenRuns, maxSpool: l.MaxSpoolBytes})
++	if e != nil {
++		return fail(e)
++	}
++	defer p.close()
++	it, e := scMMOpenIterator(p.runs)
++	if e != nil {
++		return fail(e)
++	}
++	defer it.close()
++	var pending scMMRecord
++	have := false
++	done := false
++	next := func() (SparseCountColumn, error) {
++		var x SparseCountColumn
++		if done && !have {
++			return x, io.EOF
++		}
++		if have {
++			x.Index = pending.col
++			x.Values = append(x.Values, SparseCountValue{pending.row, pending.val})
++			have = false
++		} else {
++			v, e := it.next(ctx)
++			if e != nil {
++				if e == io.EOF {
++					done = true
++				}
++				return x, e
++			}
++			x.Index = v.col
++			x.Values = append(x.Values, SparseCountValue{v.row, v.val})
++		}
++		for {
++			v, e := it.next(ctx)
++			if e == io.EOF {
++				done = true
++				return x, nil
++			}
++			if e != nil {
++				return SparseCountColumn{}, e
++			}
++			if v.col != x.Index {
++				pending = v
++				have = true
++				return x, nil
++			}
++			if uint64(len(x.Values)) >= l.MaxColumnRecords {
++				return SparseCountColumn{}, fmt.Errorf("matrix market column record budget")
++			}
++			x.Values = append(x.Values, SparseCountValue{v.row, v.val})
++		}
++	}
++	a, e := BuildSparseCountArchive(ctx, w, SparseCountSpec{Rows: p.stats.shape.rows, Dimensions: p.stats.shape.cols, GroupSpan: l.GroupSpan}, l.Archive, next)
++	if e != nil {
++		return fail(e)
++	}
++	if l.ExpectedSourceSHA256 != "" && !strings.EqualFold(a.SourceSHA256, l.ExpectedSourceSHA256) {
++		return fail(fmt.Errorf("matrix market canonical source digest differs"))
++	}
++	out = MatrixMarketSparseReceipt{Archive: a, DeclaredEntries: p.stats.shape.declared, ExpandedEntries: p.stats.expanded, InitialRuns: p.stats.runs, MergeOperations: p.stats.passes, PeakSpoolBytes: p.stats.peakSpool}
++	return out, nil
++}
++
++// WriteMatrixMarket emits the exact canonical integer general coordinate
++// matrix, not the original comments, duplicate records or symmetry encoding.
++// Counts are decimal uint64; external readers with signed64 limits may reject
++// larger values. The caller must discard incomplete output on error.
++func (a *SparseCountArchive) WriteMatrixMarket(ctx context.Context, w io.Writer) error {
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	b := bufio.NewWriterSize(w, 64<<10)
++	if _, e := fmt.Fprintf(b, "%%%%MatrixMarket matrix coordinate integer general\n%% ZeroS3 exact sparse count values\n%d %d %d\n", a.spec.Rows, a.spec.Dimensions, a.receipt.Nonzero); e != nil {
++		return e
++	}
++	for _, f := range a.groups {
++		if e := a.eachGroup(ctx, f, func(c, r, v uint64) error { _, e := fmt.Fprintf(b, "%d %d %d\n", r+1, c+1, v); return e }); e != nil {
++			return e
++		}
++	}
++	return b.Flush()
++}
