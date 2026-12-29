@@ -1,0 +1,421 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342177,6 +342177,8 @@
+ // immutable filesystem images. The foreign superblock checksum is not a
+ // cryptographic proof. Retained native volumes supply the source identity.
+ type EROFSView struct {
++	devices                          []erofsDevice
++	extraOwners                      []*VolumeReader
+ 	r                                io.ReaderAt
+ 	owner                            *VolumeReader
+ 	offset, size, block, meta, xbase int64
+@@ -342230,6 +342232,9 @@
+ 	return nil
+ }
+ func OpenEROFS(r io.ReaderAt, size, offset, length int64) (*EROFSView, error) {
++	return OpenEROFSDevices(r, size, offset, length, nil)
++}
++func OpenEROFSDevices(r io.ReaderAt, size, offset, length int64, sources []EROFSDeviceSource) (*EROFSView, error) {
+ 	if r == nil || size < 0 || offset < 0 || offset > size {
+ 		return nil, erofsBad("source geometry")
+ 	}
+@@ -342250,7 +342255,7 @@
+ 	v.block = int64(1) << b[12]
+ 	v.compat = erofs32(b, 8)
+ 	v.incompat = erofs32(b, 80)
+-	if v.incompat&^uint32(4) != 0 || v.compat&^uint32(7) != 0 || erofs16(b, 84) != 0 {
++	if v.incompat&^uint32(12) != 0 || v.compat&^uint32(7) != 0 || erofs16(b, 84) != 0 {
+ 		return nil, erofsBad("unsupported image feature profile")
+ 	}
+ 	v.meta = int64(erofs32(b, 40)) * v.block
+@@ -342279,6 +342284,9 @@
+ 			return nil, erofsBad("superblock checksum")
+ 		}
+ 	}
++	if e := v.bindDevices(b, sources); e != nil {
++		return nil, e
++	}
+ 	n, e := v.Node(v.root)
+ 	if e != nil {
+ 		return nil, e
+@@ -342302,11 +342310,16 @@
+ 	return v, nil
+ }
+ func (v *EROFSView) Close() error {
++	var err error
+ 	if v.owner != nil {
+-		return v.owner.Close()
+-	}
+-	return nil
+-}
++		err = v.owner.Close()
++	}
++	for _, x := range v.extraOwners {
++		err = errors.Join(err, x.Close())
++	}
++	return err
++}
++
+ func (v *EROFSView) RootNID() uint64 { return v.root }
+ func (v *EROFSView) Node(nid uint64) (EROFSNode, error) {
+ 	if nid > uint64((v.size-v.meta)/32) {
+@@ -342320,7 +342333,7 @@
+ 	b := data[:]
+ 	format := erofs16(b, 0)
+ 	layout := int(format >> 1 & 7)
+-	if format&^uint16(15) != 0 || layout != 0 && layout != 2 && layout != 4 || layout == 4 && v.incompat&4 == 0 {
++	if format&^uint16(15) != 0 || layout != 0 && layout != 2 && layout != 4 || layout == 4 && v.incompat&12 == 0 {
+ 		return EROFSNode{}, erofsBad("unsupported inode layout")
+ 	}
+ 	n := EROFSNode{NID: nid, Mode: erofs16(b, 4), Layout: layout, InodeSize: 32, off: off, u: erofs32(b, 16), MtimeKnown: v.compat&2 != 0}
+@@ -342357,73 +342370,14 @@
+ 	return n, nil
+ }
+ func (v *EROFSView) mapRange(n EROFSNode, off, length int64, fn func(logical, physical, length int64, zero bool) error) error {
+-	if off < 0 || length < 0 || off > n.Size || length > n.Size-off {
+-		return erofsBad("logical inode range")
+-	}
+-	if length == 0 {
+-		return nil
+-	}
+-	end := off + length
+-	place := func(logical, physical, k int64, zero bool) error {
+-		if !zero && (physical < 0 || physical > v.size || k > v.size-physical) {
+-			return erofsBad("physical inode range")
+-		}
+-		return fn(logical, physical, k, zero)
+-	}
+-	switch n.Layout {
+-	case 0:
+-		return place(off, int64(n.u)*v.block+off, length, false)
+-	case 2:
+-		full := n.Size / v.block * v.block
+-		tailLen := n.Size - full
+-		if tailLen == 0 || n.tail > v.size || tailLen > v.size-n.tail || n.tail%v.block+tailLen > v.block {
+-			return erofsBad("inline tail extent")
+-		}
+-		if off < full {
+-			k := min(end, full) - off
+-			if e := place(off, int64(n.u)*v.block+off, k, false); e != nil {
+-				return e
+-			}
+-			off += k
+-		}
+-		if off < end {
+-			return place(off, n.tail+off-full, end-off, false)
+-		}
+-		return nil
+-	case 4:
+-		if n.u&^uint32(31) != 0 {
+-			return erofsBad("unsupported chunk index profile")
+-		}
+-		shift := uint(n.u & 31)
+-		chunk := v.block << shift
+-		if chunk <= 0 {
+-			return erofsBad("chunk geometry")
+-		}
+-		count := n.Size / chunk
+-		if n.Size%chunk != 0 {
+-			count++
+-		}
+-		if n.tail > v.size || count > (v.size-n.tail)/4 {
+-			return erofsBad("chunk map extent")
+-		}
+-		var b [4]byte
+-		for at := off; at < end; {
+-			index := at / chunk
+-			if e := v.read(b[:], n.tail+4*index); e != nil {
+-				return e
+-			}
+-			start := erofs32(b[:], 0)
+-			within := at % chunk
+-			k := min(end-at, chunk-within)
+-			if e := place(at, int64(start)*v.block+within, k, start == 0xffffffff); e != nil {
+-				return e
+-			}
+-			at += k
+-		}
+-		return nil
+-	}
+-	return erofsBad("unsupported inode layout")
+-}
++	return v.mapDeviceRange(n, off, length, func(device uint16, logical, physical, length int64, zero bool) error {
++		if device != 0 {
++			return erofsBad("extra device requires explicit mapped source")
++		}
++		return fn(logical, physical, length, zero)
++	})
++}
++
+ func (v *EROFSView) readNodeAt(n EROFSNode, p []byte, off int64) (int, error) {
+ 	if off < 0 {
+ 		return 0, erofsBad("negative inode offset")
+@@ -342436,12 +342390,12 @@
+ 	}
+ 	length := min(int64(len(p)), n.Size-off)
+ 	var done int64
+-	e := v.mapRange(n, off, length, func(at, physical, k int64, zero bool) error {
++	e := v.mapDeviceRange(n, off, length, func(device uint16, at, physical, k int64, zero bool) error {
+ 		b := p[at-off : at-off+k]
+ 		if zero {
+ 			clear(b)
+ 		} else {
+-			if e := v.read(b, physical); e != nil {
++			if e := v.readDevice(device, b, physical); e != nil {
+ 				return e
+ 			}
+ 		}
+@@ -342676,3 +342630,253 @@
+ 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+ 	return out, nil
+ }
++
++// EROFSDeviceSource is an explicitly bound extra image device. No path,
++// URL, label, or opaque device tag is resolved implicitly.
++type EROFSDeviceSource struct {
++	Reader               io.ReaderAt
++	Size, Offset, Length int64
++}
++type EROFSVolumeDevice struct {
++	Volume         string
++	Generation     uint64
++	Offset, Length int64
++}
++type erofsDevice struct {
++	r               io.ReaderAt
++	offset, length  int64
++	blocks, unified uint32
++}
++
++func (v *EROFSView) bindDevices(b []byte, sources []EROFSDeviceSource) error {
++	if v.incompat&8 == 0 {
++		if len(sources) != 0 {
++			return erofsBad("unexpected extra device bindings")
++		}
++		return nil
++	}
++	count := int(erofs16(b, 86))
++	if count != len(sources) {
++		return erofsBad("explicit extra device count differs")
++	}
++	base := int64(erofs16(b, 88)) * 128
++	if base > v.size || int64(count)*128 > v.size-base {
++		return erofsBad("device table extent")
++	}
++	primary := uint64(erofs32(b, 36))
++	if primary == 0 {
++		primary = uint64(v.size / v.block)
++	}
++	if primary > uint64(v.size/v.block) {
++		return erofsBad("primary device geometry")
++	}
++	for i, s := range sources {
++		if s.Reader == nil || s.Size < 0 || s.Offset < 0 || s.Offset > s.Size {
++			return erofsBad("extra source geometry")
++		}
++		if s.Length == 0 {
++			s.Length = s.Size - s.Offset
++		}
++		if s.Length < 0 || s.Length > s.Size-s.Offset {
++			return erofsBad("extra source selection")
++		}
++		var row [128]byte
++		if e := v.read(row[:], base+int64(i)*128); e != nil {
++			return e
++		}
++		blocks, unified := erofs32(row[:], 64), erofs32(row[:], 68)
++		if blocks == 0 || int64(blocks) > s.Length/v.block {
++			return erofsBad("extra source shorter than device table")
++		}
++		if unified != 0 {
++			if uint64(unified) < primary || uint64(unified)+uint64(blocks) > 1<<32 {
++				return erofsBad("unified extra device range")
++			}
++			for _, d := range v.devices {
++				if d.unified != 0 && uint64(unified) < uint64(d.unified)+uint64(d.blocks) && uint64(d.unified) < uint64(unified)+uint64(blocks) {
++					return erofsBad("overlapping unified device ranges")
++				}
++			}
++		}
++		v.devices = append(v.devices, erofsDevice{s.Reader, s.Offset, int64(blocks) * v.block, blocks, unified})
++	}
++	return nil
++}
++func (v *EROFSView) resolveDevice(dev uint16, block uint32) (uint16, int64, error) {
++	if dev != 0 {
++		if int(dev) > len(v.devices) {
++			return 0, 0, erofsBad("unbound device index")
++		}
++		d := v.devices[int(dev)-1]
++		if block >= d.blocks {
++			return 0, 0, erofsBad("extra device block")
++		}
++		return dev, int64(block) * v.block, nil
++	}
++	for i, d := range v.devices {
++		if d.unified != 0 && uint64(block) >= uint64(d.unified) && uint64(block) < uint64(d.unified)+uint64(d.blocks) {
++			return uint16(i + 1), int64(block-d.unified) * v.block, nil
++		}
++	}
++	if int64(block) > v.size/v.block {
++		return 0, 0, erofsBad("primary device block")
++	}
++	return 0, int64(block) * v.block, nil
++}
++func (v *EROFSView) deviceSize(dev uint16) int64 {
++	if dev == 0 {
++		return v.size
++	}
++	if int(dev) > len(v.devices) {
++		return -1
++	}
++	return v.devices[int(dev)-1].length
++}
++func (v *EROFSView) readDevice(dev uint16, p []byte, off int64) error {
++	if dev == 0 {
++		return v.read(p, off)
++	}
++	if int(dev) > len(v.devices) {
++		return erofsBad("unbound device")
++	}
++	d := v.devices[int(dev)-1]
++	if off < 0 || off > d.length || int64(len(p)) > d.length-off {
++		return erofsBad("outside extra device")
++	}
++	n, e := d.r.ReadAt(p, d.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func (s *Store) VolumeOpenEROFSDevices(id string, gen uint64, offset, length int64, bindings []EROFSVolumeDevice) (*EROFSView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	owners := []*VolumeReader{r}
++	ok := false
++	defer func() {
++		if !ok {
++			for _, x := range owners {
++				x.Close()
++			}
++		}
++	}()
++	sources := make([]EROFSDeviceSource, 0, len(bindings))
++	for _, b := range bindings {
++		q, e := s.VolumeOpenReader(b.Volume, b.Generation)
++		if e != nil {
++			return nil, e
++		}
++		owners = append(owners, q)
++		sources = append(sources, EROFSDeviceSource{Reader: q, Size: q.Size(), Offset: b.Offset, Length: b.Length})
++	}
++	v, e := OpenEROFSDevices(r, r.Size(), offset, length, sources)
++	if e != nil {
++		return nil, e
++	}
++	v.owner = r
++	v.extraOwners = owners[1:]
++	ok = true
++	return v, nil
++}
++func (v *EROFSView) mapDeviceRange(n EROFSNode, off, length int64, fn func(device uint16, logical, physical, length int64, zero bool) error) error {
++	if off < 0 || length < 0 || off > n.Size || length > n.Size-off {
++		return erofsBad("logical inode range")
++	}
++	if length == 0 {
++		return nil
++	}
++	end := off + length
++	place := func(dev uint16, logical, physical, k int64, zero bool) error {
++		limit := v.deviceSize(dev)
++		if !zero && (physical < 0 || physical > limit || k > limit-physical) {
++			return erofsBad("physical inode device range")
++		}
++		return fn(dev, logical, physical, k, zero)
++	}
++	switch n.Layout {
++	case 0:
++		dev, physical, e := v.resolveDevice(0, n.u)
++		if e != nil {
++			return e
++		}
++		return place(dev, off, physical+off, length, false)
++	case 2:
++		full := n.Size / v.block * v.block
++		tailLen := n.Size - full
++		if tailLen == 0 || n.tail > v.size || tailLen > v.size-n.tail || n.tail%v.block+tailLen > v.block {
++			return erofsBad("inline tail extent")
++		}
++		if off < full {
++			k := min(end, full) - off
++			dev, physical, e := v.resolveDevice(0, n.u)
++			if e != nil {
++				return e
++			}
++			if e := place(dev, off, physical+off, k, false); e != nil {
++				return e
++			}
++			off += k
++		}
++		if off < end {
++			return place(0, off, n.tail+off-full, end-off, false)
++		}
++		return nil
++	case 4:
++		if n.u&^uint32(63) != 0 {
++			return erofsBad("unsupported chunk index profile")
++		}
++		chunk := v.block << uint(n.u&31)
++		if chunk <= 0 {
++			return erofsBad("chunk geometry")
++		}
++		count := n.Size / chunk
++		if n.Size%chunk != 0 {
++			count++
++		}
++		width := int64(4)
++		if n.u&32 != 0 {
++			width = 8
++		}
++		table := (n.tail + width - 1) &^ (width - 1)
++		if table > v.size || count > (v.size-table)/width {
++			return erofsBad("chunk map extent")
++		}
++		var b [8]byte
++		for at := off; at < end; {
++			index := at / chunk
++			if e := v.read(b[:width], table+width*index); e != nil {
++				return e
++			}
++			dev := uint16(0)
++			start := erofs32(b[:], 0)
++			if width == 8 {
++				dev = erofs16(b[:], 2)
++				start = erofs32(b[:], 4)
++			}
++			within := at % chunk
++			k := min(end-at, chunk-within)
++			if start == 0xffffffff {
++				if e := place(0, at, 0, k, true); e != nil {
++					return e
++				}
++			} else {
++				dev, physical, e := v.resolveDevice(dev, start)
++				if e != nil {
++					return e
++				}
++				if e = place(dev, at, physical+within, k, false); e != nil {
++					return e
++				}
++			}
++			at += k
++		}
++		return nil
++	}
++	return erofsBad("unsupported inode layout")
++}

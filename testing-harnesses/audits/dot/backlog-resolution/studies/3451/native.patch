@@ -1,0 +1,510 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342172,3 +342172,507 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// EROFSView reads selected plain/inline and local block-map chunked
++// immutable filesystem images. The foreign superblock checksum is not a
++// cryptographic proof. Retained native volumes supply the source identity.
++type EROFSView struct {
++	r                                io.ReaderAt
++	owner                            *VolumeReader
++	offset, size, block, meta, xbase int64
++	root                             uint64
++	compat, incompat                 uint32
++	epoch                            int64
++	nsec                             uint32
++}
++type EROFSNode struct {
++	NID               uint64
++	Mode              uint16
++	UID, GID, Links   uint32
++	Size              int64
++	Seconds           int64
++	Nanos             uint32
++	MtimeKnown        bool
++	Layout, InodeSize int
++	XattrBytes        int64
++	off, tail         int64
++	u                 uint32
++}
++type EROFSDirEntry struct {
++	Name string
++	NID  uint64
++	Type byte
++}
++type EROFSXattr struct {
++	Name  string
++	Value []byte
++}
++type EROFSFile struct {
++	v    *EROFSView
++	node EROFSNode
++}
++
++func erofsBad(s string) error        { return fmt.Errorf("EROFS: %s", s) }
++func erofs16(b []byte, i int) uint16 { return binary.LittleEndian.Uint16(b[i:]) }
++func erofs32(b []byte, i int) uint32 { return binary.LittleEndian.Uint32(b[i:]) }
++func erofs64(b []byte, i int) uint64 { return binary.LittleEndian.Uint64(b[i:]) }
++func (v *EROFSView) read(p []byte, off int64) error {
++	if off < 0 || off > v.size || int64(len(p)) > v.size-off {
++		return erofsBad("outside selected image")
++	}
++	n, e := v.r.ReadAt(p, v.offset+off)
++	if n != len(p) {
++		return cmp.Or(e, io.ErrUnexpectedEOF)
++	}
++	if e != nil && e != io.EOF {
++		return e
++	}
++	return nil
++}
++func OpenEROFS(r io.ReaderAt, size, offset, length int64) (*EROFSView, error) {
++	if r == nil || size < 0 || offset < 0 || offset > size {
++		return nil, erofsBad("source geometry")
++	}
++	if length == 0 {
++		length = size - offset
++	}
++	if length < 1152 || length > size-offset {
++		return nil, erofsBad("view geometry")
++	}
++	v := &EROFSView{r: r, offset: offset, size: length}
++	b := make([]byte, 128)
++	if e := v.read(b, 1024); e != nil {
++		return nil, e
++	}
++	if erofs32(b, 0) != 0xe0f5e1e2 || b[12] < 9 || b[12] > 16 || b[13] != 0 || b[90] != 0 {
++		return nil, erofsBad("unsupported superblock geometry")
++	}
++	v.block = int64(1) << b[12]
++	v.compat = erofs32(b, 8)
++	v.incompat = erofs32(b, 80)
++	if v.incompat&^uint32(4) != 0 || v.compat&^uint32(7) != 0 || erofs16(b, 84) != 0 {
++		return nil, erofsBad("unsupported image feature profile")
++	}
++	v.meta = int64(erofs32(b, 40)) * v.block
++	v.xbase = int64(erofs32(b, 44)) * v.block
++	if v.meta >= v.size || v.xbase >= v.size {
++		return nil, erofsBad("metadata base")
++	}
++	v.root = uint64(erofs16(b, 14))
++	v.epoch = int64(erofs64(b, 24))
++	v.nsec = erofs32(b, 32)
++	if v.nsec >= 1e9 {
++		return nil, erofsBad("superblock timestamp")
++	}
++	if v.compat&1 != 0 {
++		length := v.block
++		if length > 1024 {
++			length -= 1024
++		}
++		raw := make([]byte, length)
++		if e := v.read(raw, 1024); e != nil {
++			return nil, e
++		}
++		want := erofs32(raw, 4)
++		clear(raw[4:8])
++		if ^crc32.Checksum(raw, crc32.MakeTable(crc32.Castagnoli)) != want {
++			return nil, erofsBad("superblock checksum")
++		}
++	}
++	n, e := v.Node(v.root)
++	if e != nil {
++		return nil, e
++	}
++	if n.Mode&0xf000 != 0x4000 {
++		return nil, erofsBad("root directory")
++	}
++	return v, nil
++}
++func (s *Store) VolumeOpenEROFS(id string, gen uint64, offset, length int64) (*EROFSView, error) {
++	r, e := s.VolumeOpenReader(id, gen)
++	if e != nil {
++		return nil, e
++	}
++	v, e := OpenEROFS(r, r.Size(), offset, length)
++	if e != nil {
++		r.Close()
++		return nil, e
++	}
++	v.owner = r
++	return v, nil
++}
++func (v *EROFSView) Close() error {
++	if v.owner != nil {
++		return v.owner.Close()
++	}
++	return nil
++}
++func (v *EROFSView) RootNID() uint64 { return v.root }
++func (v *EROFSView) Node(nid uint64) (EROFSNode, error) {
++	if nid > uint64((v.size-v.meta)/32) {
++		return EROFSNode{}, erofsBad("inode position")
++	}
++	off := v.meta + int64(nid)*32
++	var data [64]byte
++	if e := v.read(data[:32], off); e != nil {
++		return EROFSNode{}, e
++	}
++	b := data[:]
++	format := erofs16(b, 0)
++	layout := int(format >> 1 & 7)
++	if format&^uint16(15) != 0 || layout != 0 && layout != 2 && layout != 4 || layout == 4 && v.incompat&4 == 0 {
++		return EROFSNode{}, erofsBad("unsupported inode layout")
++	}
++	n := EROFSNode{NID: nid, Mode: erofs16(b, 4), Layout: layout, InodeSize: 32, off: off, u: erofs32(b, 16), MtimeKnown: v.compat&2 != 0}
++	ix := erofs16(b, 2)
++	if ix != 0 {
++		n.XattrBytes = 12 + 4*int64(ix-1)
++	}
++	if format&1 != 0 {
++		if e := v.read(data[32:], off+32); e != nil {
++			return EROFSNode{}, e
++		}
++		n.InodeSize = 64
++		size := erofs64(b, 8)
++		if size > math.MaxInt64 {
++			return EROFSNode{}, erofsBad("inode size")
++		}
++		n.Size = int64(size)
++		n.UID, n.GID = erofs32(b, 24), erofs32(b, 28)
++		n.Seconds, n.Nanos = int64(erofs64(b, 32)), erofs32(b, 40)
++		n.Links = erofs32(b, 44)
++	} else {
++		n.Size = int64(erofs32(b, 8))
++		n.UID, n.GID = uint32(erofs16(b, 24)), uint32(erofs16(b, 26))
++		n.Seconds, n.Nanos = v.epoch, v.nsec
++		n.Links = uint32(erofs16(b, 6))
++	}
++	if n.Nanos >= 1e9 || n.Links == 0 || int64(n.InodeSize)+n.XattrBytes > v.size-off {
++		return EROFSNode{}, erofsBad("inode metadata extent or link count")
++	}
++	n.tail = off + int64(n.InodeSize) + n.XattrBytes
++	if n.Mode&0xf000 != 0x4000 && n.Mode&0xf000 != 0x8000 && n.Mode&0xf000 != 0xa000 && n.Mode&0xf000 != 0x2000 && n.Mode&0xf000 != 0x6000 && n.Mode&0xf000 != 0x1000 && n.Mode&0xf000 != 0xc000 {
++		return EROFSNode{}, erofsBad("unknown inode type")
++	}
++	return n, nil
++}
++func (v *EROFSView) mapRange(n EROFSNode, off, length int64, fn func(logical, physical, length int64, zero bool) error) error {
++	if off < 0 || length < 0 || off > n.Size || length > n.Size-off {
++		return erofsBad("logical inode range")
++	}
++	if length == 0 {
++		return nil
++	}
++	end := off + length
++	place := func(logical, physical, k int64, zero bool) error {
++		if !zero && (physical < 0 || physical > v.size || k > v.size-physical) {
++			return erofsBad("physical inode range")
++		}
++		return fn(logical, physical, k, zero)
++	}
++	switch n.Layout {
++	case 0:
++		return place(off, int64(n.u)*v.block+off, length, false)
++	case 2:
++		full := n.Size / v.block * v.block
++		tailLen := n.Size - full
++		if tailLen == 0 || n.tail > v.size || tailLen > v.size-n.tail || n.tail%v.block+tailLen > v.block {
++			return erofsBad("inline tail extent")
++		}
++		if off < full {
++			k := min(end, full) - off
++			if e := place(off, int64(n.u)*v.block+off, k, false); e != nil {
++				return e
++			}
++			off += k
++		}
++		if off < end {
++			return place(off, n.tail+off-full, end-off, false)
++		}
++		return nil
++	case 4:
++		if n.u&^uint32(31) != 0 {
++			return erofsBad("unsupported chunk index profile")
++		}
++		shift := uint(n.u & 31)
++		chunk := v.block << shift
++		if chunk <= 0 {
++			return erofsBad("chunk geometry")
++		}
++		count := n.Size / chunk
++		if n.Size%chunk != 0 {
++			count++
++		}
++		if n.tail > v.size || count > (v.size-n.tail)/4 {
++			return erofsBad("chunk map extent")
++		}
++		var b [4]byte
++		for at := off; at < end; {
++			index := at / chunk
++			if e := v.read(b[:], n.tail+4*index); e != nil {
++				return e
++			}
++			start := erofs32(b[:], 0)
++			within := at % chunk
++			k := min(end-at, chunk-within)
++			if e := place(at, int64(start)*v.block+within, k, start == 0xffffffff); e != nil {
++				return e
++			}
++			at += k
++		}
++		return nil
++	}
++	return erofsBad("unsupported inode layout")
++}
++func (v *EROFSView) readNodeAt(n EROFSNode, p []byte, off int64) (int, error) {
++	if off < 0 {
++		return 0, erofsBad("negative inode offset")
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if off >= n.Size {
++		return 0, io.EOF
++	}
++	length := min(int64(len(p)), n.Size-off)
++	var done int64
++	e := v.mapRange(n, off, length, func(at, physical, k int64, zero bool) error {
++		b := p[at-off : at-off+k]
++		if zero {
++			clear(b)
++		} else {
++			if e := v.read(b, physical); e != nil {
++				return e
++			}
++		}
++		done += k
++		return nil
++	})
++	if e != nil {
++		return int(done), e
++	}
++	if length < int64(len(p)) {
++		return int(length), io.EOF
++	}
++	return int(length), nil
++}
++func (v *EROFSView) ReadInodeAt(nid uint64, p []byte, off int64) (int, error) {
++	n, e := v.Node(nid)
++	if e != nil {
++		return 0, e
++	}
++	k := n.Mode & 0xf000
++	if k != 0x8000 && k != 0xa000 {
++		return 0, erofsBad("not a regular file or symlink")
++	}
++	return v.readNodeAt(n, p, off)
++}
++func (v *EROFSView) ListDir(nid uint64, fn func(EROFSDirEntry) error) error {
++	n, e := v.Node(nid)
++	if e != nil {
++		return e
++	}
++	if n.Mode&0xf000 != 0x4000 {
++		return erofsBad("not a directory")
++	}
++	if n.Size == 0 {
++		return erofsBad("empty directory encoding")
++	}
++	buf := make([]byte, v.block)
++	old := ""
++	for at := int64(0); at < n.Size; {
++		k := min(v.block, n.Size-at)
++		b := buf[:k]
++		got, e := v.readNodeAt(n, b, at)
++		if e != nil || int64(got) != k {
++			return cmp.Or(e, io.ErrUnexpectedEOF)
++		}
++		if k < 12 {
++			return erofsBad("short directory block")
++		}
++		names := int(erofs16(b, 8))
++		if names < 12 || names%12 != 0 || names > len(b) {
++			return erofsBad("directory entry count")
++		}
++		cnt := names / 12
++		for i := 0; i < cnt; i++ {
++			j := i * 12
++			o := int(erofs16(b, j+8))
++			end := len(b)
++			if i+1 < cnt {
++				end = int(erofs16(b, j+20))
++			}
++			if o < names || end > len(b) || o >= end || b[j+11] != 0 || b[j+10] > 7 {
++				return erofsBad("directory entry geometry")
++			}
++			name := b[o:end]
++			if i+1 == cnt {
++				if z := bytes.IndexByte(name, 0); z >= 0 {
++					name = name[:z]
++				}
++			}
++			if len(name) == 0 || len(name) > 255 || bytes.IndexByte(name, 0) >= 0 || bytes.IndexByte(name, '/') >= 0 || string(name) <= old {
++				return erofsBad("directory name ordering or syntax")
++			}
++			old = string(name)
++			if old == "." || old == ".." {
++				continue
++			}
++			if e := fn(EROFSDirEntry{Name: old, NID: erofs64(b, j), Type: b[j+10]}); e != nil {
++				return e
++			}
++		}
++		at += k
++	}
++	return nil
++}
++func erofsType(mode uint16) byte {
++	switch mode & 0xf000 {
++	case 0x8000:
++		return 1
++	case 0x4000:
++		return 2
++	case 0x2000:
++		return 3
++	case 0x6000:
++		return 4
++	case 0x1000:
++		return 5
++	case 0xc000:
++		return 6
++	case 0xa000:
++		return 7
++	}
++	return 0
++}
++func (v *EROFSView) Lookup(path string) (EROFSNode, error) {
++	n, e := v.Node(v.root)
++	if e != nil {
++		return n, e
++	}
++	if path == "" || path == "/" {
++		return n, nil
++	}
++	for _, s := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
++		if s == "" || s == "." || s == ".." {
++			return EROFSNode{}, erofsBad("explicit path component required")
++		}
++		found := false
++		var entry EROFSDirEntry
++		if e = v.ListDir(n.NID, func(d EROFSDirEntry) error {
++			if d.Name == s {
++				if found {
++					return erofsBad("ambiguous name")
++				}
++				found = true
++				entry = d
++			}
++			return nil
++		}); e != nil {
++			return EROFSNode{}, e
++		}
++		if !found {
++			return EROFSNode{}, os.ErrNotExist
++		}
++		n, e = v.Node(entry.NID)
++		if e != nil {
++			return n, e
++		}
++		if entry.Type != 0 && entry.Type != erofsType(n.Mode) {
++			return EROFSNode{}, erofsBad("directory entry type differs")
++		}
++	}
++	return n, nil
++}
++func (v *EROFSView) OpenFile(path string) (*EROFSFile, error) {
++	n, e := v.Lookup(path)
++	if e != nil {
++		return nil, e
++	}
++	k := n.Mode & 0xf000
++	if k != 0x8000 && k != 0xa000 {
++		return nil, erofsBad("not a regular file or symlink")
++	}
++	return &EROFSFile{v: v, node: n}, nil
++}
++func (f *EROFSFile) Info() EROFSNode                         { return f.node }
++func (f *EROFSFile) ReadAt(p []byte, off int64) (int, error) { return f.v.readNodeAt(f.node, p, off) }
++func (v *EROFSView) Xattrs(nid uint64) ([]EROFSXattr, error) {
++	n, e := v.Node(nid)
++	if e != nil {
++		return nil, e
++	}
++	if n.XattrBytes == 0 {
++		return nil, nil
++	}
++	b := make([]byte, n.XattrBytes)
++	if e = v.read(b, n.off+int64(n.InodeSize)); e != nil {
++		return nil, e
++	}
++	shared := int(b[4])
++	if 12+4*shared > len(b) {
++		return nil, erofsBad("shared xattr index extent")
++	}
++	var out []EROFSXattr
++	names := map[string]bool{}
++	entry := func(h, data []byte) (int, error) {
++		if len(h) < 4 {
++			return 0, erofsBad("xattr entry header")
++		}
++		nm, val := int(h[0]), int(erofs16(h, 2))
++		if nm+val > len(data) {
++			return 0, erofsBad("xattr entry extent")
++		}
++		var prefix string
++		switch h[1] {
++		case 1:
++			prefix = "user."
++		case 2:
++			prefix = "system.posix_acl_access"
++		case 3:
++			prefix = "system.posix_acl_default"
++		case 4:
++			prefix = "trusted."
++		case 6:
++			prefix = "security."
++		default:
++			return 0, erofsBad("unsupported xattr namespace")
++		}
++		name := prefix + string(data[:nm])
++		if strings.IndexByte(name, 0) >= 0 || names[name] {
++			return 0, erofsBad("xattr name")
++		}
++		names[name] = true
++		out = append(out, EROFSXattr{name, append([]byte(nil), data[nm:nm+val]...)})
++		return (4 + nm + val + 3) &^ 3, nil
++	}
++	for i := 0; i < shared; i++ {
++		off := v.xbase + 4*int64(erofs32(b, 12+i*4))
++		var h [4]byte
++		if e = v.read(h[:], off); e != nil {
++			return nil, e
++		}
++		d := make([]byte, int(h[0])+int(erofs16(h[:], 2)))
++		if e = v.read(d, off+4); e != nil {
++			return nil, e
++		}
++		if _, e = entry(h[:], d); e != nil {
++			return nil, e
++		}
++	}
++	for at := 12 + 4*shared; at < len(b); {
++		if len(b)-at < 4 {
++			return nil, erofsBad("inline xattr header")
++		}
++		k, e := entry(b[at:at+4], b[at+4:])
++		if e != nil {
++			return nil, e
++		}
++		if k > len(b)-at {
++			return nil, erofsBad("inline xattr padding extent")
++		}
++		at += k
++	}
++	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
++	return out, nil
++}
