@@ -1,0 +1,40 @@
+{
+  "root": "/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root",
+  "objects": [
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/2nn7hvwxgv1fqzshafhd0fj53rr53xga-source",
+      "refs": [],
+      "raw": "/workspace/scratch/59970b1bf780/zs-nar3543/diamond-raw3579/0.nar",
+      "size": 4472360,
+      "sha": "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+    },
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+      "refs": [
+        "2nn7hvwxgv1fqzshafhd0fj53rr53xga-source"
+      ],
+      "raw": "/workspace/scratch/59970b1bf780/zs-nar3543/diamond-raw3579/1.nar",
+      "size": 224,
+      "sha": "763fa3877b5b0c1c0b33e472882029f528f4ff2e37a58748c65c61fcbb0cb350"
+    },
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left",
+      "refs": [
+        "2nn7hvwxgv1fqzshafhd0fj53rr53xga-source"
+      ],
+      "raw": "/workspace/scratch/59970b1bf780/zs-nar3543/diamond-raw3579/2.nar",
+      "size": 312,
+      "sha": "20fb4c3fdf47e2988d8410515ed7f97e594be87794a4a675f3d2eaa1f9bee111"
+    },
+    {
+      "store": "/workspace/scratch/59970b1bf780/zs-nar3543/store/qvksfgf1bkm8f9lmhg0h2mchb96kbngp-diamond-root",
+      "refs": [
+        "6d1gm3x560589f3y65w9bhbx3jis838a-diamond-right",
+        "b896hmc0qqdrv2glmmz3sig8dk6rz9bk-diamond-left"
+      ],
+      "raw": "/workspace/scratch/59970b1bf780/zs-nar3543/diamond-raw3579/3.nar",
+      "size": 320,
+      "sha": "6d36ea54c3977d9e42a0c8d1d4410cbcbf30eee51705ad79ec451f744445208e"
+    }
+  ]
+}
