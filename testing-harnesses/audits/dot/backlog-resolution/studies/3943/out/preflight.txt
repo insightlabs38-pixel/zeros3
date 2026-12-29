@@ -1,0 +1,13 @@
+56.0.0 25.0.1
+COPY (SELECT * FROM rows) TO '/workspace/scratch/59970b1bf780/zs-datafusion3943-preflight/preflight.parquet' STORED AS PARQUET OPTIONS ('format.max_row_group_size' '2', 'format.writer_version' '2.0', 'format.dictionary_enabled' 'false', 'format.data_pagesize_limit' '32768', 'format.compression' 'snappy', 'format.write_batch_size' '128', 'format.content_defined_chunking.enabled' 'true', 'format.content_defined_chunking.min_chunk_size' '16384', 'format.content_defined_chunking.max_chunk_size' '65536', 'format.content_defined_chunking.norm_level' '2', 'format.allow_single_file_parallelism' 'false')
+[pyarrow.RecordBatch
+count: uint64 not null
+----
+count: [4]]
+<pyarrow._parquet.FileMetaData object at 0x7fa4d22eeb10>
+  created_by: datafusion version 56.0.0
+  num_columns: 2
+  num_rows: 4
+  num_row_groups: 2
+  format_version: 2.6
+  serialized_size: 696
