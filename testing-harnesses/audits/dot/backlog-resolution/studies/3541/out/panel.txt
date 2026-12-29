@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeLZMA2Stage3522
+    regression_test.go:22: actual xz-bcj: 32 exact independently decoded raw LZMA2 stages, dictionary and continuation checked
+    regression_test.go:22: actual xz-no-bcj: 32 exact independently decoded raw LZMA2 stages, dictionary and continuation checked
+    regression_test.go:22: actual xz-small-dict: 32 exact independently decoded raw LZMA2 stages, dictionary and continuation checked
+    regression_test.go:22: actual xz-sparse64k: 31 exact independently decoded raw LZMA2 stages, dictionary and continuation checked
+--- PASS: TestBacklogNativeLZMA2Stage3522 (0.69s)
+PASS

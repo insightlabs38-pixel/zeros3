@@ -1,0 +1,9 @@
+// Gather only coalesced authenticated logical extent intervals while in
+// the FileTreeReader's operation epoch; subsequent reads occur outside it.
+// The advisory planner bound selects the ordinary exact dense path,
+// never rejects a file because of fragmentation.
+func fsVerityFileRanges(f *FileTreeFileReader,g fsVerityGeometry)([][2]int64,bool,error){
+ var spans [][2]int64;var fallback=errors.New("fs-verity extent planner")
+ e:=f.Extents(func(x FileTreeExtent)error{lo:=x.Off/g.block*g.block;end:=x.Off+x.Len;hi:=end;if end%g.block!=0{hi=min(g.size,end-end%g.block+g.block)};if i:=len(spans)-1;i>=0&&spans[i][1]>=lo{spans[i][1]=max(spans[i][1],hi);return nil};if len(spans)>=1<<18{return fallback};spans=append(spans,[2]int64{lo,hi});return nil})
+ if errors.Is(e,fallback){return nil,false,nil};if e!=nil{return nil,false,e};return spans,!(len(spans)==1&&spans[0]==([2]int64{0,g.size})),nil
+}
