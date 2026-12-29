@@ -5,7 +5,7 @@ base=/workspace/scratch/59970b1bf780
 export PATH="$base/zs-dot.xdz0Ui/toolchain/go/bin:$PATH" GOCACHE=/tmp/zs-resume/cache TMPDIR="$base/zs-native-stage-tmp"
 exec 9>/tmp/native-stage-0329.lock;flock 9
 if test -f studies/3820/out/qualification.exit;then exit 0;fi
-for n in 3812 3815;do if test -f "studies/$n/out/qualification.exit";then exit 0;fi;done
+for n in 3812 3815 3821;do if test -f "studies/$n/out/qualification.exit";then exit 0;fi;done
 test "$(cat studies/3804/out/qualification.exit)" = 0
 test "$(cat studies/3737/out/qualification.exit)" = 0
 out=/tmp/zs-resume/studies/3820/out
@@ -20,10 +20,12 @@ cp owner_helpers1467_test.go "$w/src/owner_helpers_test.go"
 cp studies/3812/regression_test.go "$w/src/ref3812_test.go"
 cp studies/3815/regression_test.go "$w/src/ref3815_test.go"
 cp studies/3815/stock_oracle_test.go "$w/src/stock3815_test.go"
+cp studies/3821/regression_test.go "$w/src/ref3821_test.go"
 cmp studies/3812/regression_test.go "$w/src/ref3812_test.go"
 cmp studies/3815/regression_test.go "$w/src/ref3815_test.go"
 cmp studies/3815/stock_oracle_test.go "$w/src/stock3815_test.go"
-sha256sum /tmp/zs-base235/zeros3.go owner_helpers1467_test.go studies/3812/regression_test.go studies/3815/regression_test.go studies/3815/stock_oracle_test.go >"$out/inputs.sha256"
+cmp studies/3821/regression_test.go "$w/src/ref3821_test.go"
+sha256sum /tmp/zs-base235/zeros3.go owner_helpers1467_test.go studies/3812/regression_test.go studies/3815/regression_test.go studies/3815/stock_oracle_test.go studies/3821/regression_test.go >"$out/inputs.sha256"
 export GOTOOLCHAIN=local GOPROXY=off GOMAXPROCS="${GOMAXPROCS:-2}" GOGC="${GOGC:-35}" GOTMPDIR="$w/run"
 cd "$w/src";go version >"$out/go-version.txt";status=0;start=$(date +%s)
 go test -c -o "$w/test" *.go >"$out/build.txt" 2>&1 || status=$?
@@ -31,7 +33,7 @@ printf '%s\n' "$status" >"$out/build.exit";printf '%s\n' "$(( $(date +%s)-start 
 if test "$status" != 0;then printf '%s\n' "$status" >"$out/qualification.exit";exit "$status";fi
 sha256sum "$w/test"|cut -d' ' -f1 >"$out/test-binary.sha256"
 overall=0
-for pair in '3812:^TestBacklogNativeWorksetSubtree3812$' '3815:^TestBacklogHomogeneousRepeat3815$';do
+for pair in '3812:^TestBacklogNativeWorksetSubtree3812$' '3815:^TestBacklogHomogeneousRepeat3815$' '3821:^TestBacklogNativeWideRemove3821$';do
  n=${pair%%:*};regex=${pair#*:};o="/tmp/zs-resume/studies/$n/out"
  cp "$out/build.txt" "$out/build.exit" "$out/go-version.txt" "$out/inputs.sha256" "$out/test-binary.sha256" "$o/"
  printf '%s\n' "$regex" >"$o/individual-selection.txt"

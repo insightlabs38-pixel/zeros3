@@ -4,3 +4,6 @@ func TestBacklogHomogeneousRepeat3815(t *testing.T) {
 func (v *volView) readHomogeneous3815(p []byte, b0 uint64, rows []volRow) (bool, error) {
 func (v *volView) readBlocksHomogeneous3815(p []byte, b0 uint64, rows []volRow) error {
 func (v *volView) readBlocksStock3673(p []byte, b0 uint64, rows []volRow) error {
+func (t *FileTree) removeBelowTrack3821(dir uint64, page int, z *deleteStats3821) error {
+func (t *FileTree) removeTrack3821(name string, page int, z *deleteStats3821) error {
+func TestBacklogNativeWideRemove3821(t *testing.T) {
