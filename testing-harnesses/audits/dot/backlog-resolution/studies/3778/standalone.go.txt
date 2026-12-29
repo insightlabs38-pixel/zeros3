@@ -1,0 +1,27 @@
+package main
+import("bytes";"crypto/sha256";"encoding/binary";"encoding/json";"fmt";"io";"os";"path/filepath")
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64;for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+func main(){
+ var rows struct{Rows []struct{Name string;Start uint32 `json:"start_offset"`;Size int;Filtered string `json:"filtered_sha"`;Raw string `json:"raw_sha"`}}
+ b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)}
+ var results []map[string]any
+ for _,r:=range rows.Rows{
+  raw,e:=os.ReadFile(filepath.Join(os.Args[2],r.Name+".raw"));if e!=nil{panic(e)}
+  filtered,e:=os.ReadFile(filepath.Join(os.Args[2],r.Name+".filtered"));if e!=nil{panic(e)}
+  if fmt.Sprintf("%x",sha256.Sum256(raw))!=r.Raw||fmt.Sprintf("%x",sha256.Sum256(filtered))!=r.Filtered{panic("actual fixture")}
+  specs:=binary.LittleEndian.AppendUint32([]byte{4,4},r.Start)
+  peak,carry:=0,0
+  for _,step:=range []int{1,2,3,4,5,7,31,127,4096,65536,131072}{
+   stages,e:=readXZStreamLeads(bytes.NewReader(specs),1);if e!=nil{panic(e)}
+   var out bytes.Buffer;c:=xzStreamLeadWriter{stages:stages,out:&out}
+   for i:=0;i<len(filtered);{n:=min(step,len(filtered)-i);k,e:=c.Write(filtered[i:i+n]);if e!=nil||k!=n{panic("stage write")};i+=n
+    peak=max(peak,cap(c.stages[0].scratch));carry=max(carry,c.stages[0].used);if c.stages[0].used>4||cap(c.stages[0].scratch)>65540{panic("bound")}}
+   if e=c.finish();e!=nil||c.emitted!=int64(len(raw))||!bytes.Equal(out.Bytes(),raw)||fmt.Sprintf("%x",sha256.Sum256(filtered))!=r.Filtered{panic("exact candidate stage")}
+  }
+  results=append(results,map[string]any{"name":r.Name,"bytes":len(raw),"arms":11,"scratch":peak,"carry":carry})
+ }
+ j,e:=json.MarshalIndent(results,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}
