@@ -1,0 +1,10 @@
+=== RUN   TestBacklogJournalTailStream3770
+    regression_test.go:163: actual native prefix=969 tail=0 sparse=false zeroOnly=false fragmented=false allocation=[38680 9360] allocatedDisk=[0 0] wall=[22.688338ms 4.294656ms] exact durable receipt/reopen
+    regression_test.go:163: actual native prefix=969 tail=1 sparse=false zeroOnly=false fragmented=false allocation=[9344 7120] allocatedDisk=[4096 4096] wall=[5.269589ms 5.247125ms] exact durable receipt/reopen
+    regression_test.go:163: actual native prefix=969 tail=4097 sparse=false zeroOnly=false fragmented=false allocation=[11968 11984] allocatedDisk=[8192 8192] wall=[22.897014ms 11.87532ms] exact durable receipt/reopen
+    regression_test.go:163: actual native prefix=969 tail=1048593 sparse=false zeroOnly=false fragmented=false allocation=[42096 39888] allocatedDisk=[1052672 1052672] wall=[93.265362ms 135.870839ms] exact durable receipt/reopen
+    regression_test.go:163: actual native prefix=969 tail=33554445 sparse=true zeroOnly=false fragmented=false allocation=[39872 42112] allocatedDisk=[33562624 69632] wall=[211.493173ms 42.540923ms] exact durable receipt/reopen
+    regression_test.go:163: actual native prefix=969 tail=33554445 sparse=true zeroOnly=true fragmented=false allocation=[42096 42112] allocatedDisk=[33562624 0] wall=[156.397427ms 35.323062ms] exact durable receipt/reopen
+    regression_test.go:163: actual native prefix=969 tail=33554445 sparse=true zeroOnly=false fragmented=true allocation=[39872 39888] allocatedDisk=[33562624 1089536] wall=[153.679381ms 46.122169ms] exact durable receipt/reopen
+--- PASS: TestBacklogJournalTailStream3770 (2.72s)
+PASS
