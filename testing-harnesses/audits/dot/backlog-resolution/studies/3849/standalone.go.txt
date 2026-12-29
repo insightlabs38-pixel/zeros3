@@ -1,0 +1,41 @@
+package main
+import("bufio";"bytes";"cmp";"context";"encoding/binary";"encoding/json";"fmt";"hash/crc32";"io";"math";"os";"slices";"unsafe")
+type xzStreamContextAt struct{ctx context.Context;r io.ReaderAt}
+func(r xzStreamContextAt)ReadAt(p []byte,o int64)(int,error){if e:=r.ctx.Err();e!=nil{return 0,e};return r.r.ReadAt(p,o)}
+func xzStreamVLI(r io.ByteReader)(int64,error){
+ var v uint64
+ for i:=0;i<9;i++{b,e:=r.ReadByte();if e!=nil{return 0,e};v|=uint64(b&127)<<uint(i*7);if b<128{if i>0&&b==0{return 0,fmt.Errorf("nonminimal")};return int64(v),nil}}
+ return 0,fmt.Errorf("continuation")
+}
+type counted3818 struct{r *bytes.Reader;bytes,calls int64}
+func(r *counted3818)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+
+type countedFile3848 struct{r io.ReaderAt;bytes,calls int64}
+func(r *countedFile3848)ReadAt(p []byte,o int64)(int,error){n,e:=r.r.ReadAt(p,o);r.bytes+=int64(n);r.calls++;return n,e}
+type countedWrite3848 struct{w io.Writer;bytes,calls int64}
+func(w *countedWrite3848)Write(p []byte)(int,error){n,e:=w.w.Write(p);w.bytes+=int64(n);w.calls++;return n,e}
+func spoolPlan3848(ctx context.Context,r io.ReaderAt,size,want,maxIndex int64,maxMembers,window int,w io.Writer)(int,int64,error){
+ bw:=bufio.NewWriterSize(w,window);count:=0;var total int64
+ _,e:=walkReverse3818(ctx,r,size,want,maxIndex,maxMembers,func(x XZStreamExtent)error{
+  var scratch [42]byte;q:=scratch[:0];q=binary.AppendUvarint(q,uint64(x.Wire));q=binary.AppendUvarint(q,uint64(x.Raw));q=binary.AppendUvarint(q,uint64(x.Blocks));q=binary.AppendUvarint(q,uint64(x.Padding));q=append(q,x.Flags);if len(q)>41{return fmt.Errorf("descriptor bound")};q=append(q,byte(len(q)));n,e:=bw.Write(q);if e!=nil{return e};if n!=len(q){return io.ErrShortWrite};total+=int64(n);count++;return nil
+ });if e!=nil{return 0,0,e};if e=bw.Flush();e!=nil{return 0,0,e};return count,total,nil
+}
+type reverseCache3848 struct{r io.ReaderAt;size,base int64;buf []byte;valid int}
+func(c *reverseCache3848)at(off int64)(byte,error){if off<0||off>=c.size{return 0,io.ErrUnexpectedEOF};if c.valid==0||off<c.base||off>=c.base+int64(c.valid){win:=int64(len(c.buf));c.base=off/win*win;n:=int(min(win,c.size-c.base));got,e:=c.r.ReadAt(c.buf[:n],c.base);if got!=n||e!=nil{return 0,fmt.Errorf("descriptor spool read: %w",cmp.Or(e,io.ErrUnexpectedEOF))};c.valid=n};return c.buf[off-c.base],nil}
+func visitSpool3848(ctx context.Context,r io.ReaderAt,spoolSize,wireSize int64,count,window int,emit func(XZStreamExtent)error)error{
+ c:=reverseCache3848{r:r,size:spoolSize,buf:make([]byte,window)};pos:=spoolSize;var at int64;seen:=0
+ for pos>0{if e:=ctx.Err();e!=nil{return e};suffix,e:=c.at(pos-1);if e!=nil{return e};pos--;n:=int(suffix);if n<5||n>41||int64(n)>pos{return fmt.Errorf("descriptor length")};var b [41]byte
+  for i:=n-1;i>=0;i--{pos--;v,e:=c.at(pos);if e!=nil{return e};b[i]=v};q:=b[:n];var v [4]int64
+  for i:=range v{x,k:=binary.Uvarint(q);if k<=0||x>math.MaxInt64{return fmt.Errorf("descriptor varint")};v[i]=int64(x);q=q[k:]}
+  if len(q)!=1||at>wireSize||v[0]>wireSize-at||v[3]>wireSize-at-v[0]{return fmt.Errorf("descriptor bounds")};if e:=emit(XZStreamExtent{Offset:at,Wire:v[0],Raw:v[1],Blocks:v[2],Padding:v[3],Flags:q[0]});e!=nil{return e};at+=v[0]+v[3];seen++
+ };if at!=wireSize||seen!=count{return fmt.Errorf("descriptor total")};return nil
+}
+func main(){
+ var rows []struct{Name,Path string;Wire,Raw int64;Many int};b,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)};if e=json.Unmarshal(b,&rows);e!=nil{panic(e)};var out []map[string]any
+ for _,x:=range rows{f,e:=os.Open(x.Path);if e!=nil{panic(e)};a:=&countedFile3848{r:f};stock,e:=planXZStreams(context.Background(),a,x.Wire,x.Raw,4<<20,2000000);if e!=nil{panic(e)};if x.Many>0&&len(stock)!=x.Many{panic("actual count")}
+  for _,window:=range []int{16384}{func(){sp,e:=os.CreateTemp("","zs-spool3848-");if e!=nil{panic(e)};defer os.Remove(sp.Name());defer sp.Close();r:=&countedFile3848{r:f};w:=&countedWrite3848{w:sp};n,size,e:=spoolPlan3848(context.Background(),r,x.Wire,x.Raw,4<<20,2000000,window,w);if e!=nil{panic(e)};st,e:=sp.Stat();if e!=nil||st.Size()!=size||w.bytes!=size{panic("spool size")};q:=&countedFile3848{r:sp};seen:=0;e=visitSpool3848(context.Background(),q,size,x.Wire,n,window,func(v XZStreamExtent)error{if seen>=len(stock)||stock[seen]!=v{return fmt.Errorf("exact descriptor %d",seen)};seen++;return nil});if e!=nil||seen!=len(stock)||r.bytes!=a.bytes||r.calls!=a.calls||q.bytes!=size{panic(fmt.Sprint(e,seen,len(stock),r.bytes,a.bytes,r.calls,a.calls,q.bytes,size))}
+   if e=visitSpool3848(context.Background(),sp,size-1,x.Wire,n,window,func(XZStreamExtent)error{return nil});e==nil{panic("truncated spool accepted")};if e=visitSpool3848(context.Background(),sp,size,x.Wire,n+1,window,func(XZStreamExtent)error{return nil});e==nil{panic("incorrect count accepted")};ctx,cancel:=context.WithCancel(context.Background());cancel();if e=visitSpool3848(ctx,sp,size,x.Wire,n,window,func(XZStreamExtent)error{return nil});e==nil{panic("cancel accepted")}
+   out=append(out,map[string]any{"name":x.Name,"members":n,"window":window,"stock_structural":uintptr(cap(stock))*unsafe.Sizeof(XZStreamExtent{}),"stock_bytes":a.bytes,"stock_calls":a.calls,"source_bytes":r.bytes,"source_calls":r.calls,"spool_write_bytes":w.bytes,"spool_write_calls":w.calls,"spool_read_bytes":q.bytes,"spool_read_calls":q.calls,"conservative_descriptor_buffers":2*window+83})
+  }()};f.Close()
+ };j,e:=json.MarshalIndent(out,"","  ");if e!=nil{panic(e)};fmt.Println(string(j))
+}
