@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3415/producer.py", line 24, in <module>
+    first=generate(d)
+          ^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3415/producer.py", line 19, in generate
+    path='/'+str(z.relative_to(src));st=call('debugfs','-R',f'stat {path}',p);dest=folder/('dump-'+str(z.relative_to(src)).replace('/','_'));call('debugfs','-R',f'dump {path} {dest}',p);assert sha(dest)==sha(z)
+                                                                                                                                                                                                 ^^^^^^^^^^^^^^^^^
+AssertionError

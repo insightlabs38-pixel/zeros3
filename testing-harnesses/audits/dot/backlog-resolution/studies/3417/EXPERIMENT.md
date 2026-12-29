@@ -1,0 +1,1 @@
+Actual extended inline directory producer adds six one-character names (more than 56-byte primary inline dirent capacity) and a long symlink. Two fresh e2fsprogs images exact, external file bytes and directory entries. Characterize whether e2fsprogs uses system.data second directory region or promotes to regular extent; do not infer in advance.

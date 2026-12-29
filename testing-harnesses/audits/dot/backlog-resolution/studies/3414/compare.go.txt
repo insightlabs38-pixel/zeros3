@@ -1,0 +1,50 @@
+// ExtFSFileMatch separates structural equality from compared bytes. Named
+// means equal content-addressed chunk identity and equal subrange; Zero
+// means both retained maps have a logical hole. Unknown/inline/woven or
+// differently represented bytes are verified directly.
+type ExtFSFileMatch struct{
+ Equal bool `json:"equal"`; FirstDifference int64 `json:"first_difference"`
+ NamedBytes,ZeroBytes,ComparedBytes int64
+}
+// CompareTreeFile proves equality to an immutable committed FileTree file.
+// A retained volume enables structural range proof without trusting a
+// projection receipt, path, inode number, or timestamp. An arbitrary
+// ReaderAt is compared in full, never treated as a trusted chunk source.
+func(v *ExtFSView) CompareTreeFile(n uint32,f *FileTreeFileReader)(res ExtFSFileMatch,err error){
+ res.FirstDifference=-1;if f==nil{return res,extBad("tree file required")};r,e:=v.Inode(n);if e!=nil{return res,e};if r.Mode&0xf000!=0x8000{return res,extBad("regular source file required")}
+ if r.Size!=f.Info.Size{res.FirstDifference=min(r.Size,f.Info.Size);return res,nil}
+ var a,b []byte
+ compare:=func(off,length int64)(bool,error){
+  if len(a)==0{a=make([]byte,1<<20);b=make([]byte,1<<20)}
+  for at:=off;at<off+length;{z:=min(int64(len(a)),off+length-at);x,y:=a[:z],b[:z];n,e:=v.readNodeAt(r,x,at);if e!=nil||int64(n)!=z{return false,cmp.Or(e,io.ErrUnexpectedEOF)};n,e=f.ReadAt(y,at);if e!=nil||int64(n)!=z{return false,cmp.Or(e,io.ErrUnexpectedEOF)}
+   res.ComparedBytes+=z;if !bytes.Equal(x,y){for i:=range x{if x[i]!=y[i]{res.FirstDifference=at+int64(i);break}};return false,nil};at+=z
+  };return true,nil
+ }
+ if v.owner==nil{res.Equal,err=compare(0,r.Size);return}
+ // Bounded logical windows avoid accumulating all source+destination
+ // extent descriptors for an arbitrarily fragmented large file.
+ const window=int64(16<<20)
+ for lo:=int64(0);lo<r.Size;{
+  hi:=min(r.Size,lo+window);var src []ftExt
+  e:=v.mapRange(r,lo/v.block,(hi+v.block-1)/v.block,func(k,count,physical int64,zero bool)error{
+   for j:=int64(0);j<count;j++{if e:=v.dataBlock(physical+j);e!=nil{return e}}
+   if zero{return nil};start,end:=max(lo,k*v.block),min(hi,(k+count)*v.block);if end<=start{return nil}
+   from:=v.offset+physical*v.block+start-k*v.block;refs,e:=v.owner.refs(from,end-start);if e!=nil{return e};for _,x:=range refs{x.end+=start-from;src=append(src,x)};return nil
+  });if e!=nil{return res,e}
+  dst,e:=f.refs(lo,hi-lo);if e!=nil{return res,e}
+  valid:=func(es []ftExt)bool{end:=lo;for _,x:=range es{if x.n<=0||x.start()<end||x.end>hi{return false};end=x.end};return true}
+  if !valid(src)||!valid(dst){return res,extBad("content reference range order")}
+  // Boundaries are the actual source and tree map intervals, not file
+  // chunking assumptions. An interval absent on both sides is zero.
+  span:=func(es []ftExt,i *int,at int64)(*ftExt,int64){for *i<len(es)&&es[*i].end<=at{*i++};if *i==len(es){return nil,hi};x:=&es[*i];if x.start()>at{return nil,x.start()};return x,x.end}
+  named:=func(x,y *ftExt,at int64)bool{return x!=nil&&y!=nil&&(x.flags==ftChunk||x.flags==ftChunkOp)&&(y.flags==ftChunk||y.flags==ftChunkOp)&&x.sum==y.sum&&x.clen==y.clen&&x.off+at-x.start()==y.off+at-y.start()}
+  i,j:=0,0
+  for at:=lo;at<hi;{x,xe:=span(src,&i,at);y,ye:=span(dst,&j,at);end:=min(xe,ye);if end<=at{return res,extBad("content proof continuation")}
+   if x==nil&&y==nil{res.ZeroBytes+=end-at
+   }else if named(x,y,at){res.NamedBytes+=end-at
+   }else{ok,e:=compare(at,end-at);if e!=nil||!ok{return res,e}}
+   at=end
+  };lo=hi
+ }
+ res.Equal=true;return res,nil
+}

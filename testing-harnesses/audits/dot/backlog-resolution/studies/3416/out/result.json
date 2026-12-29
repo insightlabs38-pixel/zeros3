@@ -1,0 +1,113 @@
+{
+  "wire_sha": "ba181827f582472a555cef1b201984f38bceb3662a780612e68aa4152e817db8",
+  "wire_bytes": 67108864,
+  "rows": [
+    {
+      "path": "/f0",
+      "size": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "debugfs_dump_bytes": 60,
+      "inode": 13,
+      "inline": true
+    },
+    {
+      "path": "/f10",
+      "size": 10,
+      "sha": "9b99ce9268675283860d00b786963ebff5208f9e196bda133aa90c6f57d389ba",
+      "debugfs_dump_bytes": 60,
+      "inode": 14,
+      "inline": true
+    },
+    {
+      "path": "/f120",
+      "size": 120,
+      "sha": "ec116eea67f42e33798398961883fc359a05fa21499063de9f8d0b03ca360595",
+      "debugfs_dump_bytes": 120,
+      "inode": 15,
+      "inline": true
+    },
+    {
+      "path": "/f156",
+      "size": 156,
+      "sha": "16c89d52670ed69c6529184bf98789d692218a9d039e93ad0b4ff05149545844",
+      "debugfs_dump_bytes": 156,
+      "inode": 16,
+      "inline": false
+    },
+    {
+      "path": "/f160",
+      "size": 160,
+      "sha": "b6e38181d3ebf11f0e6d577d632fbe74c3ab366da2faf968d11220925f7a91cd",
+      "debugfs_dump_bytes": 160,
+      "inode": 17,
+      "inline": false
+    },
+    {
+      "path": "/f161",
+      "size": 161,
+      "sha": "38e93c80ffa8d867a602e599d0673a1fd9f7dd3910a74eeac83ec2076ca7326e",
+      "debugfs_dump_bytes": 161,
+      "inode": 18,
+      "inline": false
+    },
+    {
+      "path": "/f300",
+      "size": 300,
+      "sha": "41f8147650adfa36b7bf5ed8a1d0009ee1609d709e05468848093c3e77737710",
+      "debugfs_dump_bytes": 300,
+      "inode": 19,
+      "inline": false
+    },
+    {
+      "path": "/f59",
+      "size": 59,
+      "sha": "bf5a779adb7d50b032efcd3d231c8b7f3cf952ff4150745a011e9920703c6084",
+      "debugfs_dump_bytes": 60,
+      "inode": 20,
+      "inline": true
+    },
+    {
+      "path": "/f60",
+      "size": 60,
+      "sha": "b18fff867d4aba8fc0b3b57efd26294eb4f910f0f9bbdc72f2fe20832bcc10c8",
+      "debugfs_dump_bytes": 60,
+      "inode": 21,
+      "inline": true
+    },
+    {
+      "path": "/f61",
+      "size": 61,
+      "sha": "85cc35a0c341c95d1fc0ca7e719ae623024c132eeb5b7eabf9338f6f32cda9fb",
+      "debugfs_dump_bytes": 61,
+      "inode": 22,
+      "inline": true
+    },
+    {
+      "path": "/f95",
+      "size": 95,
+      "sha": "b3b3d7fcfdc11e5fc0b62828f498d1c42dfcb07b681a8f590dc2821a8b56723d",
+      "debugfs_dump_bytes": 95,
+      "inode": 23,
+      "inline": true
+    },
+    {
+      "path": "/tiny/a",
+      "size": 1,
+      "sha": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "debugfs_dump_bytes": 60,
+      "inode": 26,
+      "inline": true
+    },
+    {
+      "path": "/tiny/b",
+      "size": 1,
+      "sha": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "debugfs_dump_bytes": 60,
+      "inode": 27,
+      "inline": true
+    }
+  ],
+  "tiny_inline": true,
+  "tiny_inode": 25,
+  "replay": "two fresh actual ext4 inline_data producers identical, external full file hashes and e2fsck clean"
+}

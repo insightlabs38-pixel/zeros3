@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3e44b1798a63e16eb9c88c84a2336c5ec6efdeab5449df900f405afa41f70349"
++const rgProducerSource = "7c3b531f02b79034112ff3da150132ab7882bfb7473917c555ca7ff1220629ec"
+ 
+ // END rgProducerSource
+ 
+@@ -205326,6 +205326,8 @@
+                                                        with -endpoint also the present state of a volume in use
+   fs-stat [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path PATH] VOLUME
+   fs-list [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path PATH] VOLUME
++  fs-project [-gen N] [-fs-offset BYTES] [-fs-length BYTES] [-path DIR] [-fs-verify] VOLUME
++                                                       atomically publish a sparse logical FileTree, preserving supported metadata
+   fs-read [-gen N] [-fs-offset BYTES] [-fs-length BYTES] -path PATH [-offset BYTES] [-length BYTES] VOLUME
+                                                        read-only local ext2/ext4 selected filesystem view; read emits bytes
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+@@ -205356,6 +205358,7 @@
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")
+ 	var size, off, length, fsOff, fsLength volSizeFlag
+ 	fsPath := f.String("path", "/", "path within selected filesystem (links are not followed)")
++	fsVerify := f.Bool("fs-verify", false, "compare projected regular-file bytes before atomic publication")
+ 	f.Var(&fsOff, "fs-offset", "filesystem start byte in volume")
+ 	f.Var(&fsLength, "fs-length", "filesystem view bytes (zero: remaining volume)")
+ 	f.Var(&size, "size", "volume size")
+@@ -205399,6 +205402,8 @@
+ 		writes = true
+ 	case "import-diff":
+ 		writes, creates = true, *asVol == ""
++	case "fs-project":
++		writes = true
+ 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff", "fs-stat", "fs-list", "fs-read":
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+@@ -205408,7 +205413,7 @@
+ 		fmt.Fprintln(os.Stderr, volUsage)
+ 		os.Exit(2)
+ 	}
+-	va := volArgs{fsPath: *fsPath, fsOff: int64(fsOff), fsLength: int64(fsLength), gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
++	va := volArgs{fsPath: *fsPath, fsOff: int64(fsOff), fsLength: int64(fsLength), fsVerify: *fsVerify, gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
+ 		from: *from, exact: *exact, overwrite: *overwrite, check: *check, workers: *workers, mbit: *mbit, vol: *asVol}
+ 	if *endpoint != "" {
+@@ -205460,6 +205465,7 @@
+ }
+ 
+ type volArgs struct {
++	fsVerify          bool
+ 	fsPath            string
+ 	fsOff, fsLength   int64
+ 	gen, base, expect uint64
+@@ -205538,7 +205544,7 @@
+ 			volPrint(gens)
+ 		}
+ 		return err
+-	case "fs-stat", "fs-list", "fs-read":
++	case "fs-stat", "fs-list", "fs-read", "fs-project":
+ 		return s.extFSCommand(cmd, arg, a)
+ 	case "read", "extents", "digest":
+ 		if cmd == "digest" {
+@@ -343394,6 +343400,13 @@
+ // extFSCommand exposes the retained local filesystem view without mounting
+ // it or interpreting filesystem names as host-side output paths.
+ func (s *Store) extFSCommand(cmd, id string, a volArgs) error {
++	if cmd == "fs-project" {
++		res, e := s.ProjectExtFS(id, a.gen, ExtFSProjectionOptions{Offset: a.fsOff, Length: a.fsLength, Path: a.fsPath, Verify: a.fsVerify})
++		if e != nil {
++			return e
++		}
++		return json.NewEncoder(os.Stdout).Encode(res)
++	}
+ 	v, e := s.VolumeOpenExtFS(id, a.gen, a.fsOff, a.fsLength)
+ 	if e != nil {
+ 		return e
