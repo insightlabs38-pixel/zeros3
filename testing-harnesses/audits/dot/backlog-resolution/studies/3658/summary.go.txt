@@ -1,0 +1,30 @@
+type volStateExtent struct{lo,hi uint64;kind uint8}
+func volAppendState(out []volStateExtent,x volStateExtent,limit int)([]volStateExtent,error){if x.lo>=x.hi||x.kind==volHole{return out,nil};if x.kind!=volData&&x.kind!=volZero{return nil,errVolumeNode};if n:=len(out);n>0&&out[n-1].hi>x.lo{return nil,errVolumeNode};if n:=len(out);n>0&&out[n-1].hi==x.lo&&out[n-1].kind==x.kind{out[n-1].hi=x.hi;return out,nil};if len(out)>=limit{return nil,fmt.Errorf("summary scratch budget")};return append(out,x),nil}
+func volStateSummary(geo volGeo,root volRef,read func(volRef)(*volNode,error),limit,refsCap int)([]volStateExtent,int,error){memo:=map[volRef][]volStateExtent{};reads,retained:=0,0;var walk func(volRef)([]volStateExtent,error);walk=func(ref volRef)([]volStateExtent,error){if ref.n==0{return nil,nil};if x,ok:=memo[ref];ok{return x,nil};if reads>=refsCap{return nil,fmt.Errorf("summary ref budget")};reads++;n,e:=read(ref);if e!=nil{return nil,e};if n.geo!=geo||n.level!=int(ref.level){return nil,fmt.Errorf("summary geometry")};var out []volStateExtent;if n.leaf{for _,r:=range n.rows{out,e=volAppendState(out,volStateExtent{r.start,r.end(),r.kind},limit);if e!=nil{return nil,e}}}else{span:=geo.span(n.level-1);for _,k:=range n.kids{xs,e:=walk(k.ref);if e!=nil{return nil,e};var d,z uint64;for _,x:=range xs{if x.kind==volData{d+=x.hi-x.lo}else if x.kind==volZero{z+=x.hi-x.lo};if x.hi>span{return nil,fmt.Errorf("summary child coverage")};base:=uint64(k.slot)*span;out,e=volAppendState(out,volStateExtent{x.lo+base,x.hi+base,x.kind},limit);if e!=nil{return nil,e}};if d!=k.data||z!=k.zero{return nil,fmt.Errorf("summary child counts")}}};if cap(out)>limit-retained{return nil,fmt.Errorf("summary retained cap")};retained+=cap(out);memo[ref]=out;return out,nil};out,e:=walk(root);return out,reads,e}
+
+// volMergeState overlays actual allocation kinds; an omitted interval is a hole.
+func volMergeState(base []volStateExtent,top []volRow,limit int)([]volStateExtent,error){
+    if len(top)==0{return base,nil}
+    out:=make([]volStateExtent,0,min(limit,len(base)+len(top)))
+    i,off:=0,uint64(0)
+    for _,tr:=range top{
+        for i<len(base)&&base[i].lo<tr.start{b:=base[i];if lo,hi:=max(b.lo,off),min(b.hi,tr.start);lo<hi{var e error;out,e=volAppendState(out,volStateExtent{lo,hi,b.kind},limit);if e!=nil{return nil,e}};if b.hi>tr.start{break};i++}
+        var e error;out,e=volAppendState(out,volStateExtent{tr.start,tr.end(),tr.kind},limit);if e!=nil{return nil,e};off=tr.end();for i<len(base)&&base[i].hi<=off{i++}
+    }
+    for ;i<len(base);i++{b:=base[i];if lo:=max(b.lo,off);lo<b.hi{var e error;out,e=volAppendState(out,volStateExtent{lo,b.hi,b.kind},limit);if e!=nil{return nil,e}}};return out,nil
+}
+
+// A failed speculative summary does not own the public error or callback
+// sequence; the original extent walk remains the authority on fallback.
+func(r *VolumeReader) repeatedStateExtents()([]volStateExtent,bool){
+    if r.view.tree.ref.n==0||r.view.tree.ref.level==0{return nil,false}
+    done:=r.s.beginRead();defer done();root,e:=r.view.node(r.view.tree.ref);if e!=nil||root.leaf{return nil,false}
+    seen:=map[volRef]bool{};repeated:=false;for _,kid:=range root.kids{if seen[kid.ref]{repeated=true;break};seen[kid.ref]=true};if !repeated{return nil,false}
+    const limit=1<<14
+    out,_,e:=volStateSummary(r.root.geo,r.view.tree.ref,r.view.node,limit,4096);if e!=nil{return nil,false}
+    blocks:=r.root.geo.blocks(r.root.Size);var data,zero uint64
+    for _,x:=range out{if x.hi>blocks{return nil,false};if x.kind==volData{data+=x.hi-x.lo}else if x.kind==volZero{zero+=x.hi-x.lo}}
+    if data!=r.root.Data||zero!=r.root.Zero{return nil,false}
+    for _,run:=range r.view.runs{if len(run)>0&&run[len(run)-1].end()>blocks{return nil,false};out,e=volMergeState(out,run,limit);if e!=nil{return nil,false}}
+    return out,true
+}
