@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "fc30379969950d7e71c81b4a2c18a0db00b32df75055fd98946b529d466a5e2a"
+ 
+ // END rgProducerSource
+ 
+@@ -212477,7 +212477,7 @@
+ func (t *FileTree) RemoveAll(path string) error {
+ 	return t.write(func() error {
+ 		err := t.remove(path, true)
+-		if errors.Is(err, fs.ErrNotExist) {
++		if t.broken == nil && errors.Is(err, fs.ErrNotExist) {
+ 			return nil
+ 		}
+ 		return err
+@@ -212514,28 +212514,74 @@
+ 	return t.unlink(dir, name, ino)
+ }
+ 
+-func (t *FileTree) removeBelow(dir uint64) error {
+-	type ent struct {
+-		name string
+-		typ  uint8
+-		ino  uint64
++const ftRemovePageEntries = 256
++
++type ftRemoveEnt struct {
++	name string
++	typ  uint8
++	ino  uint64
++}
++
++// Read one ordered page without changing the working view. A cursor can discover
++// a following-node error while advancing after its current row, so always check
++// its error before giving the page to the mutator.
++func (t *FileTree) removeEntriesPage(dir uint64, after string, ents []ftRemoveEnt) ([]ftRemoveEnt, error) {
++	from := ftEntryKey(dir, after)
++	if after != "" {
++		from += "\x00"
+ 	}
+-	var ents []ent
+-	if err := t.st.entries(dir, "", func(n string, typ uint8, ino uint64) error { ents = append(ents, ent{n, typ, ino}); return nil }); err != nil {
+-		return err
++	prefix := ftKey(dir, ftKindEntry)
++	it := t.st.view.iter(from)
++	for len(ents) < ftRemovePageEntries && it.next() && strings.HasPrefix(it.key, prefix) {
++		typ, ino, err := ftDecodeEntry(it.val)
++		if err != nil {
++			return nil, err
++		}
++		ents = append(ents, ftRemoveEnt{it.key[9:], typ, ino})
+ 	}
+-	for _, e := range ents {
+-		if e.typ == ftDir {
+-			if err := t.removeBelow(e.ino); err != nil {
++	if err := it.err(); err != nil {
++		return nil, err
++	}
++	return ents, nil
++}
++
++func (t *FileTree) removeBelow(dir uint64) error {
++	return t.removeBelowPaged(dir, t.removeEntriesPage)
++}
++
++func (t *FileTree) removeBelowPaged(dir uint64, page func(uint64, string, []ftRemoveEnt) ([]ftRemoveEnt, error)) (err error) {
++	var ents []ftRemoveEnt
++	after := ""
++	changed := false
++	defer func() {
++		if changed && err != nil && t.broken == nil {
++			// Even a normally benign path/errno failure is not safe to
++			// commit after the preceding entries have been removed.
++			t.broken = err
++		}
++	}()
++	for {
++		ents, err = page(dir, after, ents[:0])
++		if err != nil {
++			return err
++		}
++		for _, e := range ents {
++			changed = true // recursion can itself have made a partial edit
++			if e.typ == ftDir {
++				if err := t.removeBelowPaged(e.ino, page); err != nil {
++					return err
++				}
++			}
++			t.st.view.delta.set(ftEntryKey(dir, e.name), nil)
++			if err := t.drop(e.ino); err != nil {
+ 				return err
+ 			}
+ 		}
+-		t.st.view.delta.set(ftEntryKey(dir, e.name), nil)
+-		if err := t.drop(e.ino); err != nil {
+-			return err
++		if len(ents) < ftRemovePageEntries {
++			return nil
+ 		}
++		after = ents[len(ents)-1].name
+ 	}
+-	return nil
+ }
+ 
+ // Rename moves old to path, replacing what is there as rename(2) does: a file replaces a file or link, a directory

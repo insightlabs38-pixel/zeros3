@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeWideRemove3821
+    regression_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=-1 enumerate calls=0 entries=0 structural peak entries=0 allocation=11346024 wall=29.942975ms digest=c945ab82a264d16624d96fd9e14648d94e8c7620596290bdbd38e1adeeb50a1c
+    regression_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=0 enumerate calls=9 entries=9240 structural peak entries=9111 allocation=12419944 wall=25.801806ms digest=c945ab82a264d16624d96fd9e14648d94e8c7620596290bdbd38e1adeeb50a1c
+    regression_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=256 enumerate calls=41 entries=9240 structural peak entries=512 allocation=11641096 wall=30.950441ms digest=c945ab82a264d16624d96fd9e14648d94e8c7620596290bdbd38e1adeeb50a1c
+    regression_test.go:196: actual 8192 wide clones/hardlinks plus nested source-derived files page=512 enumerate calls=25 entries=9240 structural peak entries=1024 allocation=11708680 wall=27.69243ms digest=c945ab82a264d16624d96fd9e14648d94e8c7620596290bdbd38e1adeeb50a1c
+--- PASS: TestBacklogNativeWideRemove3821 (0.45s)
+=== RUN   TestBacklogNativePagedRemoveFault3843
+--- PASS: TestBacklogNativePagedRemoveFault3843 (0.07s)
+PASS
