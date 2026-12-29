@@ -1,0 +1,45 @@
+// Modern compact-index LZ4 uses 4- and 2-byte amortized entries with a
+// physical group base. The final nonhead entry of a pack stores forward
+// rather than backward distance. This profile has one encoded block per
+// head, no fragments, extra devices or inline pcluster.
+type erofsCompactRow struct{kind,lo uint16;block uint32;back,forward int64}
+type erofsCompactIndex struct{v *EROFSView;n EROFSNode;table,count,initial,middle,packOff int64;pack [32]byte;packLength int64}
+func(v *EROFSView)compactIndex(n EROFSNode)(*erofsCompactIndex,error){
+ if v.block!=4096||n.Layout!=3||!v.modernLZ4||n.tail>v.size-15{return nil,erofsBad("unsupported compact compression profile")}
+ start:=(n.tail+7)&^7;var h [8]byte;if e:=v.read(h[:],start);e!=nil{return nil,e};adv:=erofs16(h[:],4)
+ if erofs32(h[:],0)!=0||adv&^uint16(1)!=0||h[6]!=0||h[7]!=0{return nil,erofsBad("unsupported compact mapping options")}
+ table:=start+8;count:=n.Size/v.block;if n.Size%v.block!=0{count++};initial:=min(count,((32-table%32)%32)/4);middle:=int64(0);if adv&1!=0{middle=(count-initial)/16*16}
+ if table>v.size||initial*4+middle*2+(count-initial-middle)*4>v.size-table{return nil,erofsBad("compact index extent")}
+ return &erofsCompactIndex{v:v,n:n,table:table,count:count,initial:initial,middle:middle,packOff:-1},nil
+}
+func(x *erofsCompactIndex)row(i int64)(erofsCompactRow,error){
+ if i<0||i>=x.count{return erofsCompactRow{},erofsBad("compact logical index")}
+ pos,width,slots:=x.table+i*4,int64(4),int64(2)
+ if i>=x.initial&&i<x.initial+x.middle{pos=x.table+x.initial*4+(i-x.initial)*2;width,slots=2,16}else if i>=x.initial+x.middle{pos=x.table+x.initial*4+x.middle*2+(i-x.initial-x.middle)*4}
+ length:=width*slots;off:=pos/length*length;slot:=(pos-off)/width;if off!=x.packOff||length!=x.packLength{if e:=x.v.read(x.pack[:length],off);e!=nil{return erofsCompactRow{},e};x.packOff,x.packLength=off,length}
+ bitsPer:=(length-4)*8/slots
+ value:=func(j int64)(uint16,uint16,error){bit:=j*bitsPer;start:=bit/8;var wire uint32;for k:=int64(0);k<3&&start+k<length-4;k++{wire|=uint32(x.pack[start+k])<<uint(8*k)};wire>>=uint(bit&7);wire&=(1<<uint(bitsPer))-1;if wire>>14!=0{return 0,0,erofsBad("compact reserved index bits")};kind,lo:=uint16(wire>>12),uint16(wire&4095);if kind>2{return 0,0,erofsBad("compact logical cluster type")};return kind,lo,nil}
+ kind,lo,e:=value(slot);if e!=nil{return erofsCompactRow{},e};r:=erofsCompactRow{kind:kind,lo:lo}
+ if kind==2{if lo&2048!=0||lo==0{return r,erofsBad("unsupported compact nonhead geometry")};if slot+1<slots{r.back=int64(lo)}else{r.forward=int64(lo);k,p,e:=value(slot-1);if e!=nil{return r,e};if k!=2{r.back=1}else{if p&2048!=0||p==0{return r,erofsBad("compact predecessor distance")};r.back=int64(p)+1}};return r,nil}
+ base:=uint64(erofs32(x.pack[:],int(length-4)));for j:=int64(0);j<=slot;j++{k,_,e:=value(j);if e!=nil{return r,e};if k!=2{base++}};if base>math.MaxUint32{return r,erofsBad("compact physical block overflow")};r.block=uint32(base);return r,nil
+}
+func(x *erofsCompactIndex)head(i int64)(int64,erofsCompactRow,error){r,e:=x.row(i);if e!=nil{return 0,r,e};if r.kind==2{if r.back<=0||r.back>i{return 0,r,erofsBad("compact lookback")};j:=i-r.back;h,e:=x.row(j);if e!=nil{return 0,h,e};if h.kind==2{return 0,h,erofsBad("compact head lookup")};return j,h,nil};return i,r,nil}
+func(x *erofsCompactIndex)span(at int64)(logical,physical,length int64,compressed bool,err error){
+ j,r,e:=x.head(at/x.v.block);if e!=nil{return 0,0,0,false,e};logical=j*x.v.block+int64(r.lo)
+ if logical>at{if j==0{return 0,0,0,false,erofsBad("compact first head offset")};j,r,e=x.head(j-1);if e!=nil{return 0,0,0,false,e};logical=j*x.v.block+int64(r.lo)}
+ if logical>at{return 0,0,0,false,erofsBad("compact head does not cover position")}
+ maxSpan:=x.v.block*255+16;if r.kind==0{maxSpan=x.v.block};end:=x.n.Size;nextExpected:=int64(-1)
+ for k:=j+1;k<x.count;k++{if k*x.v.block-logical>maxSpan+x.v.block{return 0,0,0,false,erofsBad("compact extent exceeds codec geometry")};q,e:=x.row(k);if e!=nil{return 0,0,0,false,e}
+  if q.kind!=2{if nextExpected>=0&&nextExpected!=k{return 0,0,0,false,erofsBad("compact forward index differs")};end=k*x.v.block+int64(q.lo);break}
+  if q.back!=k-j{return 0,0,0,false,erofsBad("compact nonhead lookback differs")};if q.forward!=0{target:=k+q.forward;if target>x.count{return 0,0,0,false,erofsBad("compact forward index extent")};if nextExpected<0{nextExpected=target}else if target!=nextExpected{return 0,0,0,false,erofsBad("compact forward disagreement")}}
+  if k+1==x.count&&nextExpected>=0&&nextExpected!=x.count{return 0,0,0,false,erofsBad("compact final index")}
+ }
+ if end<=at||end>x.n.Size||end<=logical||end-logical>maxSpan{return 0,0,0,false,erofsBad("compact logical extent")}
+ physical=int64(r.block)*x.v.block;if physical>x.v.size||x.v.block>x.v.size-physical{return 0,0,0,false,erofsBad("compact physical extent")};return logical,physical,end-logical,r.kind==1,nil
+}
+func(v *EROFSView)readCompactAt(n EROFSNode,p []byte,off int64)(int,error){
+ if off<0{return 0,erofsBad("negative inode offset")};if len(p)==0{return 0,nil};if off>=n.Size{return 0,io.EOF};length:=min(int64(len(p)),n.Size-off);end:=off+length;x,e:=v.compactIndex(n);if e!=nil{return 0,e};var raw [4096]byte;var decoded []byte;at:=off
+ for at<end{logical,physical,k,compressed,e:=x.span(at);if e!=nil{return int(at-off),e};take:=min(end,logical+k)-at
+  if !compressed{if e=v.read(p[at-off:at-off+take],physical+at-logical);e!=nil{return int(at-off),e}}else{if e=v.read(raw[:],physical);e!=nil{return int(at-off),e};margin:=0;for margin<len(raw)&&raw[margin]==0{margin++};if margin==len(raw){return int(at-off),erofsBad("empty compact encoded cluster")};if int64(cap(decoded))<k{decoded=make([]byte,k)}else{decoded=decoded[:k]};if e=erofsLZ4Target(raw[margin:],decoded,true);e!=nil{return int(at-off),e};copy(p[at-off:at-off+take],decoded[at-logical:at-logical+take])};at+=take
+ };if length<int64(len(p)){return int(length),io.EOF};return int(length),nil
+}
