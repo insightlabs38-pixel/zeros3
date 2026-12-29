@@ -1,0 +1,45 @@
+{
+  "file": "adaptive3497-holdout-a.img",
+  "size": 1273856,
+  "chunked_inodes": 5,
+  "chunk_rows": 8705,
+  "hole_rows": 8189,
+  "reused_rows": 386,
+  "unique_chunk_blocks": 260,
+  "chunk_profiles": [
+    {
+      "path": "large-sparse.bin",
+      "chunk": 8192,
+      "rows": 8192
+    },
+    {
+      "path": "large.bin",
+      "chunk": 8192,
+      "rows": 129
+    },
+    {
+      "path": "repeat-copy.bin",
+      "chunk": 8192,
+      "rows": 128
+    },
+    {
+      "path": "repeat.bin",
+      "chunk": 8192,
+      "rows": 128
+    },
+    {
+      "path": "same.bin",
+      "chunk": 8192,
+      "rows": 128
+    }
+  ],
+  "wire_sha": "0362c38598de686e890135e1609b1aafbfe1bf9eb9e5f0d74e737476e9264967",
+  "metadata_zone": 163840,
+  "inline_inodes": 1207,
+  "inline_bytes": 30707,
+  "placement_padding": 1824,
+  "source_range_count": 1206,
+  "source_bytes": 44085,
+  "source_ranges_sha": "8722e2132511cd59c0fc920fd5c6612b044dbb9d19b45dd9147babce34c5eaf0",
+  "inodes": 1214
+}
