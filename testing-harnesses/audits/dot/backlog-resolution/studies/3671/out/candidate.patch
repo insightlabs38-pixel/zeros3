@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7a089afa61d200b475e549da5eb297eb91e4729dfc2eab42a27b76fb98fb3fa3"
++const rgProducerSource = "e689ec27fd2df9a1d0536d104599d293ef458513d018bec2fdef0de5f4750699"
+ 
+ // END rgProducerSource
+ 
+@@ -253571,7 +253571,7 @@
+ 			}
+ 			var l []bundleChunkDesc
+ 			nodes := map[[32]byte]bool{}
+-			if l, err = s.volNeedsOf(now.hold.vols[volKey(m.ID, m.Generation)].root, old, nodes); err == nil {
++			if l, err = s.volNeedsOfMode(now.hold.vols[volKey(m.ID, m.Generation)].root, old, nodes, old == nil); err == nil {
+ 				add(l, nodes)
+ 			}
+ 			if err == nil && old != nil {

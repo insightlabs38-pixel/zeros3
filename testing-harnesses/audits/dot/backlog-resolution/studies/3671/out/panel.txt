@@ -1,0 +1,13 @@
+=== RUN   TestBacklogFullCaptureClosure3671
+=== RUN   TestBacklogFullCaptureClosure3671/radix
+    regression_test.go:156: exact complete plan base=false data=1 meta=6
+    regression_test.go:156: exact complete plan base=true data=1 meta=6
+    regression_test.go:194: exact actual full archive=10752 bytes and unchanged base-relative plan
+=== RUN   TestBacklogFullCaptureClosure3671/partial
+    regression_test.go:156: exact complete plan base=false data=1 meta=8
+    regression_test.go:156: exact complete plan base=true data=1 meta=6
+    regression_test.go:194: exact actual full archive=10752 bytes and unchanged base-relative plan
+--- PASS: TestBacklogFullCaptureClosure3671 (0.27s)
+    --- PASS: TestBacklogFullCaptureClosure3671/radix (0.15s)
+    --- PASS: TestBacklogFullCaptureClosure3671/partial (0.12s)
+PASS
