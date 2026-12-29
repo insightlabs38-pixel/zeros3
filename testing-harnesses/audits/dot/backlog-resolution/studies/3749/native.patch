@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70136,7 +70136,7 @@
+ 		r.mu.Unlock()
+ 		var due <-chan time.Time
+ 		if q := r.sched; q != nil {
+-			if at, ok := q.nextDue(); ok {
++			if at, ok := q.runnerDue(); ok {
+ 				wake.Reset(max(time.Until(at), 0))
+ 				due = wake.C
+ 			}
+@@ -71008,6 +71008,8 @@
+ 	all       *optFamily // the whole store: overflow, or reconstruction after open
+ 	running   bool
+ 	notBefore time.Time // duty gap or failure backoff
++	armedAt time.Time // last loop deadline in scheduler-clock domain
++	armed bool
+ 	backoff   time.Duration
+ 	drafts    rgPlanDrafts // of the running slice (one at a time)
+ 	deferrals int          // consecutive slices the work budget cut short
+@@ -71366,12 +71368,17 @@
+ 	now := q.now()
+ 	f := q.fams[sc]
+ 	if f == nil {
+-		if len(q.fams) >= q.limit {
++		collapsed := len(q.fams) >= q.limit
++		if collapsed {
+ 			q.collapse()
+ 		}
+-		f = &optFamily{first: now}
++		f = &optFamily{first: now, last: now}
+ 		q.fams[sc] = f
+-		defer q.wake()
++		// An earlier timer is sufficient; the runner still scans on every
++		// loop. Collapse can make debt due sooner and always wakes.
++		if collapsed || !q.armed || f.dueAt(q.settle, q.maxDelay).Before(q.armedAt) {
++			defer q.wake()
++		}
+ 	}
+ 	f.last, f.bytes = now, f.bytes+n
+ 	if q.running {
+@@ -71472,7 +71479,13 @@
+ }
+ 
+ // nextDue is when the next slice may start, if anything is pending.
+-func (q *optSched) nextDue() (time.Time, bool) {
++func (q *optSched) nextDue() (time.Time, bool) { return q.nextDueFor(false) }
++
++// Only the maintenance loop records the deadline it will arm. Other queries
++// must never suppress a notification on a runner that has no timer.
++func (q *optSched) runnerDue() (time.Time, bool) { return q.nextDueFor(true) }
++
++func (q *optSched) nextDueFor(arm bool) (time.Time, bool) {
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	var at time.Time
+@@ -71493,6 +71506,9 @@
+ 	}
+ 	if found && at.Before(q.notBefore) {
+ 		at = q.notBefore
++	}
++	if arm {
++		q.armedAt, q.armed = at, found
+ 	}
+ 	// The runner's timer is real time; a test clock is translated to it.
+ 	return time.Now().Add(at.Sub(q.now())), found

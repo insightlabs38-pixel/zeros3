@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71110,7 +71110,9 @@
+ func (q *optSched) wake() {
+ 	select {
+ 	case q.poke <- struct{}{}:
++ sched3750.wakeSent.Add(1)
+ 	default:
++ sched3750.wakeCoalesced.Add(1)
+ 	}
+ }
+ 
+@@ -71362,6 +71364,7 @@
+ }
+ 
+ func (q *optSched) note(ck string, n int64) {
++ start3750:=time.Now();defer func(){sched3750.noteCalls.Add(1);sched3750.noteNS.Add(uint64(time.Since(start3750)))}()
+ 	sc := optScopeOf(ck)
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+@@ -71376,7 +71379,7 @@
+ 		q.fams[sc] = f
+ 		// An earlier timer is sufficient; the runner still scans on every
+ 		// loop. Collapse can make debt due sooner and always wakes.
+-		if collapsed || !q.armed || f.dueAt(q.settle, q.maxDelay).Before(q.armedAt) {
++		if sched3750Stock.Load() || collapsed || !q.armed || f.dueAt(q.settle, q.maxDelay).Before(q.armedAt) {
+ 			defer q.wake()
+ 		}
+ 	}
+@@ -71486,7 +71489,9 @@
+ func (q *optSched) runnerDue() (time.Time, bool) { return q.nextDueFor(true) }
+ 
+ func (q *optSched) nextDueFor(arm bool) (time.Time, bool) {
++ start3750:=time.Now();defer func(){sched3750.nextCalls.Add(1);sched3750.nextNS.Add(uint64(time.Since(start3750)))}()
+ 	q.mu.Lock()
++ sched3750.rows.Add(uint64(len(q.fams)))
+ 	defer q.mu.Unlock()
+ 	var at time.Time
+ 	found := false
+@@ -71517,6 +71522,7 @@
+ // take selects the due work: the whole store when it is due, else every due
+ // family, oldest first. It marks the slice running.
+ func (q *optSched) take() (scopes []optScope, whole bool, oldest time.Time, ok bool) {
++ start3750:=time.Now();defer func(){sched3750.takeCalls.Add(1);sched3750.takeNS.Add(uint64(time.Since(start3750)));if ok{sched3750.takes.Add(1)}}()
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	now := q.now()
