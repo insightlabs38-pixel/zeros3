@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeExFATBitmap3447
+    regression_test.go:14: actual contiguous 6GiB, clusters=1572864, per-cluster median=28.433729ms batched bitmap median=74.562µs; old=[27.194956ms 27.975466ms 28.350173ms 28.433729ms 28.981968ms 30.050984ms 33.383233ms] new=[55.765µs 55.974µs 56.555µs 74.562µs 74.863µs 149.376µs 494.498µs]
+    regression_test.go:15: actual selected file open 89.436µs
+--- PASS: TestBacklogNativeExFATBitmap3447 (0.21s)
+PASS

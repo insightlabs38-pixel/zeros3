@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -343026,16 +343026,87 @@
+ 	}
+ 	return nil
+ }
++
++// checkRuns verifies selected allocation in bitmap-page order instead of
++// acquiring the same metadata cache mutex once per cluster. Edge masks
++// never include allocation bits outside the selected physical run.
+ func (v *ExFATView) checkRuns(runs []FATRun) error {
+ 	for _, r := range runs {
+-		for i := uint32(0); i < r.Count; i++ {
+-			if e := v.allocated(r.First + i); e != nil {
++		if r.Count == 0 {
++			continue
++		}
++		if r.Count == 1 {
++			if e := v.allocated(r.First); e != nil {
+ 				return e
+ 			}
++			continue
++		}
++		if r.First < 2 || uint64(r.First)+uint64(r.Count)-1 > uint64(v.clusters)+1 {
++			return exfatBad("cluster outside heap")
++		}
++		first := int64(r.First - 2)
++		last := first + int64(r.Count)
++		lo, hi := first/8, (last+7)/8
++		if hi > v.bitmapLength {
++			return exfatBad("bitmap bounds")
++		}
++		j := sort.Search(len(v.bitmapRuns), func(i int) bool { return v.bitmapRuns[i].Logical+int64(v.bitmapRuns[i].Count)*v.cluster > lo })
++		for at := lo; at < hi; {
++			if j >= len(v.bitmapRuns) {
++				return exfatBad("bitmap stream gap")
++			}
++			run := v.bitmapRuns[j]
++			runEnd := run.Logical + int64(run.Count)*v.cluster
++			if at >= runEnd {
++				j++
++				continue
++			}
++			if at < run.Logical {
++				return exfatBad("bitmap stream gap")
++			}
++			off, e := v.clusterOff(run.First)
++			if e != nil {
++				return e
++			}
++			off += at - run.Logical
++			b, start, e := v.page(off)
++			if e != nil {
++				return e
++			}
++			n := min(hi-at, runEnd-at, int64(len(b))-(off-start))
++			if n <= 0 {
++				return exfatBad("bitmap page boundary")
++			}
++			p := b[off-start : off-start+n]
++			begin, end := 0, len(p)
++			if at == lo && first&7 != 0 {
++				m := byte(0xff << uint(first&7))
++				if at == hi-1 && last&7 != 0 {
++					m &= byte((1 << uint(last&7)) - 1)
++				}
++				if p[0]&m != m {
++					return exfatBad("unallocated selected cluster")
++				}
++				begin++
++			}
++			if at+n == hi && last&7 != 0 && end > begin {
++				m := byte((1 << uint(last&7)) - 1)
++				if p[end-1]&m != m {
++					return exfatBad("unallocated selected cluster")
++				}
++				end--
++			}
++			for _, x := range p[begin:end] {
++				if x != 0xff {
++					return exfatBad("unallocated selected cluster")
++				}
++			}
++			at += n
+ 		}
+ 	}
+ 	return nil
+ }
++
+ func (v *ExFATView) runs(n ExFATNode) ([]FATRun, error) {
+ 	if n.Root {
+ 		return v.rootRuns, nil

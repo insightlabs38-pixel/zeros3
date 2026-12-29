@@ -1,0 +1,376 @@
+{
+  "block": 4096,
+  "root": 37,
+  "compat": 7,
+  "incompat": 0,
+  "layout_counts": {
+    "2": 1206,
+    "0": 2,
+    "1": 5
+  },
+  "records": 1212,
+  "namespace_sha": "4ac68991e29754c9a2405761673fbda766edd731fa4586d4901a45e0d49fe899",
+  "selected": [
+    {
+      "path": "empty",
+      "nid": 45,
+      "layout": 0,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 0,
+      "attr_bytes": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "file"
+    },
+    {
+      "path": "large.bin",
+      "nid": 46,
+      "layout": 1,
+      "inode_size": 32,
+      "links": 2,
+      "mode": 33184,
+      "size": 1048595,
+      "attr_bytes": 300,
+      "sha": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b",
+      "kind": "file"
+    },
+    {
+      "path": "many",
+      "nid": 21376,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 2,
+      "mode": 16877,
+      "size": 31324,
+      "attr_bytes": 0,
+      "sha": null,
+      "kind": "dir"
+    },
+    {
+      "path": "many/entry-0000.txt",
+      "nid": 21597,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 23,
+      "attr_bytes": 0,
+      "sha": "8ea493a95937819a79ea699baf9f6152b52a41f4ccb4b9a76e98ed427664db81",
+      "kind": "file"
+    },
+    {
+      "path": "many/entry-0599.txt",
+      "nid": 22796,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 23,
+      "attr_bytes": 0,
+      "sha": "ea132eda719c98d42ee773325f82b31b8728c2a28e7eef45451cb12647fe20c7",
+      "kind": "file"
+    },
+    {
+      "path": "many/entry-1199.txt",
+      "nid": 23996,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 23,
+      "attr_bytes": 0,
+      "sha": "f2f214d2d14454080501918a1eba3e2ffb8bb1a4389146cf36f92609abee914a",
+      "kind": "file"
+    },
+    {
+      "path": "nested",
+      "nid": 122,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 2,
+      "mode": 16877,
+      "size": 87,
+      "attr_bytes": 0,
+      "sha": null,
+      "kind": "dir"
+    },
+    {
+      "path": "nested/hard.bin",
+      "nid": 46,
+      "layout": 1,
+      "inode_size": 32,
+      "links": 2,
+      "mode": 33184,
+      "size": 1048595,
+      "attr_bytes": 300,
+      "sha": "aea8010a7d0c18fd39006775ca4b0d2d0e499d1109cd5800fdfa91241c44c29b",
+      "kind": "file"
+    },
+    {
+      "path": "nested/link",
+      "nid": 23998,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 41471,
+      "size": 11,
+      "attr_bytes": 0,
+      "sha": null,
+      "kind": "link"
+    },
+    {
+      "path": "nested/é漢字.bin",
+      "nid": 24000,
+      "layout": 1,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 8249,
+      "attr_bytes": 16,
+      "sha": "6ed381cc26b839515603cbf5cfce6da28daf55108114c4166c7ae7ece34e7dd6",
+      "kind": "file"
+    },
+    {
+      "path": "page.bin",
+      "nid": 126,
+      "layout": 0,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 4096,
+      "attr_bytes": 0,
+      "sha": "497253b0e015f200ad1c4b5b02d2cc6f6a53de0fc16ddfa705130f6e8a807490",
+      "kind": "file"
+    },
+    {
+      "path": "repeat.bin",
+      "nid": 21460,
+      "layout": 1,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 1048576,
+      "attr_bytes": 0,
+      "sha": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0",
+      "kind": "file"
+    },
+    {
+      "path": "same.bin",
+      "nid": 21526,
+      "layout": 1,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 1048576,
+      "attr_bytes": 0,
+      "sha": "4d59de3a1a365ce3b07135d8a69088b9e04122bdeb2f3a2d09a74a149b04b3c0",
+      "kind": "file"
+    },
+    {
+      "path": "tail.bin",
+      "nid": 21592,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 4103,
+      "attr_bytes": 16,
+      "sha": "fabcd332d0326c2b4f03b008f7975b45739b996823a347d3f1944036c9f334ff",
+      "kind": "file"
+    },
+    {
+      "path": "tiny.txt",
+      "nid": 21594,
+      "layout": 2,
+      "inode_size": 32,
+      "links": 1,
+      "mode": 33184,
+      "size": 37,
+      "attr_bytes": 16,
+      "sha": "223ff6ec72dbabf48525f75561965a7856f789e3abe0e679de673ac1074f888e",
+      "kind": "file"
+    }
+  ],
+  "compressed_files": 4,
+  "pclusters": 165,
+  "max_decoded": 830845,
+  "wire_sha": "804d58ed0430240fbf8d5229a5910f2f7969a8d3fe036f8efe912941424e88e9",
+  "selected_pclusters": {
+    "large.bin": {
+      "count": 160,
+      "first": [
+        {
+          "logical": 0,
+          "length": 9495,
+          "physical": 4096,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 9495,
+          "length": 12552,
+          "physical": 8192,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 22047,
+          "length": 6413,
+          "physical": 12288,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ],
+      "last": [
+        {
+          "logical": 1036469,
+          "length": 6503,
+          "physical": 651264,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 1042972,
+          "length": 5623,
+          "physical": 655360,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ]
+    },
+    "nested/hard.bin": {
+      "count": 160,
+      "first": [
+        {
+          "logical": 0,
+          "length": 9495,
+          "physical": 4096,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 9495,
+          "length": 12552,
+          "physical": 8192,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 22047,
+          "length": 6413,
+          "physical": 12288,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ],
+      "last": [
+        {
+          "logical": 1036469,
+          "length": 6503,
+          "physical": 651264,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 1042972,
+          "length": 5623,
+          "physical": 655360,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ]
+    },
+    "nested/é漢字.bin": {
+      "count": 1,
+      "first": [
+        {
+          "logical": 0,
+          "length": 8249,
+          "physical": 798720,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ],
+      "last": [
+        {
+          "logical": 0,
+          "length": 8249,
+          "physical": 798720,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ]
+    },
+    "repeat.bin": {
+      "count": 2,
+      "first": [
+        {
+          "logical": 0,
+          "length": 830845,
+          "physical": 663552,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 830845,
+          "length": 217731,
+          "physical": 667648,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ],
+      "last": [
+        {
+          "logical": 0,
+          "length": 830845,
+          "physical": 663552,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 830845,
+          "length": 217731,
+          "physical": 667648,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ]
+    },
+    "same.bin": {
+      "count": 2,
+      "first": [
+        {
+          "logical": 0,
+          "length": 830845,
+          "physical": 671744,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 830845,
+          "length": 217731,
+          "physical": 675840,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ],
+      "last": [
+        {
+          "logical": 0,
+          "length": 830845,
+          "physical": 671744,
+          "encoded": 4096,
+          "kind": 1
+        },
+        {
+          "logical": 830845,
+          "length": 217731,
+          "physical": 675840,
+          "encoded": 4096,
+          "kind": 1
+        }
+      ]
+    }
+  }
+}
