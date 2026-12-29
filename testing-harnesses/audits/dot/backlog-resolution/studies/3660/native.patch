@@ -1,0 +1,168 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -237658,6 +237658,20 @@
+ 		return nil, 0, fmt.Errorf("%w: volumes of different geometry cannot be compared by their maps", errVolumeConflict)
+ 	}
+ 
++	if pairs, ok := s.repeatedVolumePairDiff(a, b); ok {
++		for _, p := range pairs {
++			if lo, hi := max(int64(p.lo)<<geo.blockLog, off), min(int64(p.hi)<<geo.blockLog, end); lo < hi {
++				out = imgAddRange(out, lo, hi-lo)
++			}
++		}
++		if lo := max(min(a.root.Size, b.root.Size), off); lo < end {
++			out = imgUnion(out, []VolumeRange{{lo, end - lo}})
++		}
++		if limit > 0 && len(out) > limit {
++			return out[:limit], out[limit].Off, nil
++		}
++		return out, 0, nil
++	}
+ 	// Candidates: block ranges below nodes that differ, and the rows of runs that the generations do not share.
+ 	var cand []VolumeRange
+ 	add := func(b0, n uint64) {
+@@ -342172,3 +342186,144 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++type volPairRange struct{ lo, hi uint64 }
++
++func volAppendPairRange(out []volPairRange, r volPairRange) []volPairRange {
++	if r.lo >= r.hi {
++		return out
++	}
++	if n := len(out); n > 0 && out[n-1].hi == r.lo {
++		out[n-1].hi = r.hi
++		return out
++	}
++	return append(out, r)
++}
++
++func volPairDiff(geo volGeo, x, y volRef, level int, read func(volRef) (*volNode, error), capRanges int) ([]volPairRange, int, error) {
++	type key struct {
++		x, y  volRef
++		level int
++	}
++	memo := map[key][]volPairRange{}
++	stored, visits := 0, 0
++	var walk func(volRef, volRef, int) ([]volPairRange, error)
++	walk = func(x, y volRef, l int) ([]volPairRange, error) {
++		if x == y {
++			return nil, nil
++		}
++		k := key{x, y, l}
++		if m, ok := memo[k]; ok {
++			return m, nil
++		}
++		visits++
++		if visits > 4096 {
++			return nil, fmt.Errorf("paired budget")
++		}
++		var a, b *volNode
++		var e error
++		if x.n > 0 {
++			a, e = read(x)
++			if e != nil {
++				return nil, e
++			}
++		}
++		if y.n > 0 {
++			b, e = read(y)
++			if e != nil {
++				return nil, e
++			}
++		}
++		if a != nil && a.level != l || b != nil && b.level != l {
++			return nil, fmt.Errorf("incompatible level")
++		}
++		var out []volPairRange
++		if (a == nil || a.leaf) && (b == nil || b.leaf) {
++			var ra, rb []volRow
++			if a != nil {
++				ra = a.rows
++			}
++			if b != nil {
++				rb = b.rows
++			}
++			volRowsDiffer(ra, rb, 0, geo.span(l), func(lo, hi uint64) { out = volAppendPairRange(out, volPairRange{lo, hi}) })
++		} else {
++			if l == 0 || a != nil && a.leaf || b != nil && b.leaf {
++				return nil, fmt.Errorf("incompatible node shape")
++			}
++			span := geo.span(l - 1)
++			for slot := 0; slot < geo.fan(); slot++ {
++				var p, q volRef
++				if a != nil {
++					c, _ := a.kid(slot)
++					p = c.ref
++				}
++				if b != nil {
++					c, _ := b.kid(slot)
++					q = c.ref
++				}
++				rs, e := walk(p, q, l-1)
++				if e != nil {
++					return nil, e
++				}
++				base := uint64(slot) * span
++				for _, r := range rs {
++					out = volAppendPairRange(out, volPairRange{base + r.lo, base + r.hi})
++					if len(out) > capRanges {
++						return nil, fmt.Errorf("paired output range budget")
++					}
++				}
++			}
++		}
++		if cap(out) > capRanges-stored {
++			return nil, fmt.Errorf("paired memo budget")
++		}
++		stored += cap(out)
++		memo[k] = out
++		return out, nil
++	}
++	out, e := walk(x, y, level)
++	return out, visits, e
++}
++
++// repeatedVolumePairDiff is speculative; any uncertain or failed map read
++// returns to the existing candidate/window walk, which owns its errors.
++func (s *Store) repeatedVolumePairDiff(a, b *VolumeReader) ([]volPairRange, bool) {
++	if len(a.view.runs) != 0 || len(b.view.runs) != 0 {
++		return nil, false
++	}
++	x, y := a.root.tree, b.root.tree
++	if x.n > 0 && y.n > 0 && x.level != y.level {
++		return nil, false
++	}
++	repeated := false
++	for _, ref := range []volRef{x, y} {
++		if ref.n == 0 || ref.level == 0 {
++			continue
++		}
++		n, e := s.volNode(ref, b.root.geo)
++		if e != nil {
++			return nil, false
++		}
++		if n.leaf {
++			continue
++		}
++		seen := map[volRef]bool{}
++		for _, k := range n.kids {
++			if seen[k.ref] {
++				repeated = true
++				break
++			}
++			seen[k.ref] = true
++		}
++		if repeated {
++			break
++		}
++	}
++	if !repeated {
++		return nil, false
++	}
++	level := int(max(x.level, y.level))
++	out, _, e := volPairDiff(b.root.geo, x, y, level, func(ref volRef) (*volNode, error) { return s.volNode(ref, b.root.geo) }, 1<<14)
++	return out, e == nil
++}
