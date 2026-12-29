@@ -1,0 +1,26 @@
+=== RUN   TestBacklogProtectionPlacementPartial3803
+--- PASS: TestBacklogProtectionPlacementPartial3803 (0.04s)
+=== RUN   TestBacklogProtectionPlacementHeldout3805
+    large_holdout_test.go:45: actual heldout source=cols128-rg16-dict.parquet bytes=3314187 sha=ccad042c81ad1b6229708a8019c538353f42afdf792c410b373c0969c568194e
+    large_holdout_test.go:45: actual heldout source=state.safetensors bytes=347136 sha=e277579de891126f9e1fac007a2b59843ba5d9b52fb5d0a6bfde18d246dfffd9
+    large_holdout_test.go:45: actual heldout source=cut15.sqlite bytes=1462272 sha=0aa13ed10b095c3eeedb95b9c59924d4da32dc985490fb8b285b2bb587c4d257
+    large_holdout_test.go:45: actual heldout source=go bytes=17142188 sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8
+    large_holdout_test.go:73: actual heldout n=8 k=3 m=2 groupsize=1 stock=true packs=48 bytes=8161312 recovered=22997600 logicalRead=32020800
+    large_holdout_test.go:73: actual heldout n=8 k=3 m=2 groupsize=1 stock=false packs=48 bytes=8161312 recovered=22997600 logicalRead=32020800
+    large_holdout_test.go:73: actual heldout n=16 k=4 m=2 groupsize=2 stock=true packs=48 bytes=7567872 recovered=27399328 logicalRead=39677376
+    large_holdout_test.go:73: actual heldout n=16 k=4 m=2 groupsize=2 stock=false packs=48 bytes=7567872 recovered=27399328 logicalRead=39677376
+    large_holdout_test.go:73: actual heldout n=32 k=6 m=3 groupsize=2 stock=true packs=48 bytes=7694432 recovered=40606336 logicalRead=61328032
+    large_holdout_test.go:73: actual heldout n=32 k=6 m=3 groupsize=2 stock=false packs=48 bytes=7694432 recovered=40606336 logicalRead=61328032
+--- PASS: TestBacklogProtectionPlacementHeldout3805 (6.07s)
+=== RUN   TestBacklogProtectionStableSkew3860
+    regression_test.go:183: actual seven mode=stock packs=96 encodedBytes=12524352 encodedWall=303.826405ms allAffectedGroupRecovery=288 reconstructedBytes=23664960 logicalHelperRead=31529280 missingSlices=2016 worstPotentialWeightedPairRatio=2.3116 exact physical columns/group recovery
+    regression_test.go:183: actual seven mode=native-hash packs=96 encodedBytes=12524352 encodedWall=329.537079ms allAffectedGroupRecovery=288 reconstructedBytes=23664960 logicalHelperRead=31529280 missingSlices=2016 worstPotentialWeightedPairRatio=1.5266 exact physical columns/group recovery
+    regression_test.go:183: actual nineteen mode=stock packs=96 encodedBytes=13148352 encodedWall=1.596057454s allAffectedGroupRecovery=576 reconstructedBytes=47329920 logicalHelperRead=67825152 missingSlices=2016 worstPotentialWeightedPairRatio=3.4577 exact physical columns/group recovery
+    regression_test.go:183: actual nineteen mode=native-hash packs=96 encodedBytes=13148352 encodedWall=881.344764ms allAffectedGroupRecovery=576 reconstructedBytes=47329920 logicalHelperRead=67825152 missingSlices=2016 worstPotentialWeightedPairRatio=2.0731 exact physical columns/group recovery
+    regression_test.go:183: actual paired mode=stock packs=96 encodedBytes=13446144 encodedWall=3.172288139s allAffectedGroupRecovery=816 reconstructedBytes=66262656 logicalHelperRead=100358208 missingSlices=2016 worstPotentialWeightedPairRatio=3.3402 exact physical columns/group recovery
+    regression_test.go:183: actual paired mode=native-hash packs=96 encodedBytes=13446144 encodedWall=2.223166665s allAffectedGroupRecovery=816 reconstructedBytes=66262656 logicalHelperRead=100358208 missingSlices=2016 worstPotentialWeightedPairRatio=1.8740 exact physical columns/group recovery
+--- PASS: TestBacklogProtectionStableSkew3860 (10.02s)
+=== RUN   TestBacklogNativeVerifiedDomainPermutation3860
+    regression_test.go:361: actual physical packs=12, 11 paired verified domains, topology permutation and per-pack unused removal zero assignment changes; selected removal exact column/recovery
+--- PASS: TestBacklogNativeVerifiedDomainPermutation3860 (2.57s)
+PASS

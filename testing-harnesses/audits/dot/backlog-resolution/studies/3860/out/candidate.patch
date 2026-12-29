@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a4781bc9cc6b4657e5a171a2d571a0653919056dcd835f552c7321e4d8cd2042"
++const rgProducerSource = "b5b631d46a514f50b6d20b34ecb8ceb2077fbfa297ac5ec92e3f2d3b93864951"
+ 
+ // END rgProducerSource
+ 
+@@ -191260,10 +191260,12 @@
+ 
+ // protPlace is a directory that holds set files. Place 0 is the store's own protect directory.
+ type protPlace struct {
+-	dir   string
+-	group string
+-	local bool
+-	lock  *storeLock
++	dir        string
++	group      string
++	local      bool
++	lock       *storeLock
++	domainID   [16]byte
++	identified bool
+ }
+ 
+ type protPlaces struct {
+@@ -191302,6 +191304,14 @@
+ 		}
+ 		pl := protPlace{dir: filepath.Join(base, c.Set), group: d.group()}
+ 		if err == nil {
++			var n int
++			n, err = hex.Decode(pl.domainID[:], []byte(id))
++			if err == nil && n != len(pl.domainID) {
++				err = errors.New("protect: invalid domain identity")
++			}
++			pl.identified = err == nil
++		}
++		if err == nil {
+ 			_, err = os.Stat(pl.dir)
+ 		}
+ 		if err == nil && write {
+@@ -191836,17 +191846,40 @@
+ 				index int
+ 				score [32]byte
+ 			}
++			// Use only independently verified, unambiguous domain identities.
++			// Configurations without them keep the previous ordinal ranking.
++			stable := true
++			seen := make(map[[16]byte]bool, n)
++			for _, d := range p.all[1:] {
++				if !d.identified || seen[d.domainID] {
++					stable = false
++					break
++				}
++				seen[d.domainID] = true
++			}
+ 			ranks := make([]rankedPlace, n)
+ 			for j := range n {
+-				var key [36]byte
+-				copy(key[:32], raw[:])
+-				binary.BigEndian.PutUint32(key[32:], uint32(j))
+-				ranks[j] = rankedPlace{j + 1, sha256.Sum256(key[:])}
++				var score [32]byte
++				if stable {
++					var key [48]byte
++					copy(key[:32], raw[:])
++					copy(key[32:], p.all[j+1].domainID[:])
++					score = sha256.Sum256(key[:])
++				} else {
++					var key [36]byte
++					copy(key[:32], raw[:])
++					binary.BigEndian.PutUint32(key[32:], uint32(j))
++					score = sha256.Sum256(key[:])
++				}
++				ranks[j] = rankedPlace{j + 1, score}
+ 			}
+ 			slices.SortFunc(ranks, func(a, b rankedPlace) int {
+ 				if c := bytes.Compare(a.score[:], b.score[:]); c != 0 {
+ 					return c
+ 				}
++				if stable {
++					return bytes.Compare(p.all[a.index].domainID[:], p.all[b.index].domainID[:])
++				}
+ 				return cmp.Compare(a.index, b.index)
+ 			})
+ 			ranked = make([]int, n)
+@@ -194165,7 +194198,7 @@
+ 		mp.beside = true
+ 	}
+ 	for _, d := range all {
+-		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), group: d.group, local: d.local}
++		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), group: d.group, local: d.local, domainID: d.domainID, identified: d.identified}
+ 		if p.beside && d.local {
+ 			m.dir = ""
+ 		}
+@@ -194196,6 +194229,7 @@
+ 
+ // scanProtGens lists and reads the generations. Beside a server a root may be retired between the two: then it was not damaged,
+ // the list was old, and everything is listed again.
++
+ func scanProtGens(mp *protPlaces) (gs protGens, err error) {
+ 	for range protMetaAttempts {
+ 		var stale bool
