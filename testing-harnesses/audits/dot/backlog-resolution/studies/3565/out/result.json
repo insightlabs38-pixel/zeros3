@@ -1,0 +1,95 @@
+{
+  "unique_files": 935,
+  "unique_payload": 69243841,
+  "shared_objects": 934,
+  "shared_payload": 2134977,
+  "total_file_paths": 2420,
+  "metadata_raw": 336519,
+  "metadata_sha": "5a943d5f102647621cc13c71a46195d3924ac4129474f46292e1320d89b409e5",
+  "metadata_compressed": {
+    "zstd": {
+      "bytes": 37761,
+      "sha": "d113cfcca6b02fb2e4486c6369893054f0d13a160538e2bcff50bcf6c4aa557f"
+    },
+    "xz": {
+      "bytes": 33916,
+      "sha": "dfaed8ff7e61f718e13c14ffeb32b1bed429013af77e0f06e6174ed5aeb53447"
+    }
+  },
+  "baseline": {
+    "zstd": {
+      "original": {
+        "bytes": 497943,
+        "sha": "d2f4a5e329f0cdd69a0b84dc490aaaf476cbc48ff49b748d4ca74872f0fd0d3d"
+      },
+      "holdout": {
+        "bytes": 505319,
+        "sha": "af744d5bd6f40d11f4189e590a7e90ab54ffb87dec73392836848a6a0c60a91a"
+      }
+    },
+    "xz": {
+      "original": {
+        "bytes": 394596,
+        "sha": "36d185a622cf5ec2f238b2a0c83469ed09111ec071479b4e1f20f5d099012480"
+      },
+      "holdout": {
+        "bytes": 409064,
+        "sha": "dee77ff5cc04d844af5ee94fedf6aef9d6548afc56151d247c09bb8e7eea9f19"
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": "first-path",
+      "pack_raw": 69281241,
+      "pack_alloc": 5324800,
+      "pack_sha": "b224bae09819a3584bf752fe40a8b7c8554619f2d03b3a2ce1963952ca8458f1",
+      "compressed": {
+        "zstd": {
+          "bytes": 531751,
+          "sha": "e99a63dbe47f5817818cbcfed06d62f54df5f9c017b0836bb94407edc4ff1421"
+        },
+        "xz": {
+          "bytes": 437520,
+          "sha": "2a76a536064d6cc7bf5f73b8d9267066cf5b517edafbd9d8b03171d66cdaf019"
+        }
+      },
+      "reconstructed": {
+        "original": [
+          4472360,
+          "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+        ],
+        "holdout": [
+          72630184,
+          "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245"
+        ]
+      }
+    },
+    {
+      "order": "digest",
+      "pack_raw": 69281241,
+      "pack_alloc": 5324800,
+      "pack_sha": "4383792265f585cf9e06511094fc756683226903091227870feb29225de35e5f",
+      "compressed": {
+        "zstd": {
+          "bytes": 532401,
+          "sha": "f50544de937f75d32a7cb5c4d09fcac1a233b3134e66a6fba6339a909328597b"
+        },
+        "xz": {
+          "bytes": 439392,
+          "sha": "46f7b5725483b9f91f66f0a0d0ef1a544353e079c9a60c9f91d8651b5db84b22"
+        }
+      },
+      "reconstructed": {
+        "original": [
+          4472360,
+          "a9f2edfe875bdf42175c6444e56376c399fc1419f00f50d08dd5d401ac93ddfa"
+        ],
+        "holdout": [
+          72630184,
+          "e2f44cb954d3d33e4e58f15d8a6e1b4e3ac641ddd531729a569f19261e55d245"
+        ]
+      }
+    }
+  ]
+}

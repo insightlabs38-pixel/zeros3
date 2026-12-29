@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c246582d968660f686d5ca2e9e8aba14c472ca0b8edf4005b290045a2bd868d3"
++const rgProducerSource = "b6198d5cf440ab751a18acbed0c4c215d4890eab0021c576e95b013d21d3fb23"
+ 
+ // END rgProducerSource
+ 
+@@ -342682,7 +342682,7 @@
+ }
+ 
+ // ComposeFSMetadata is the logical metadata view of the explicit
+-// composefs EROFS version-0 profile. It never resolves a host backing
++// composefs EROFS version-0 and paired-marker version-1 profiles. It never resolves a host backing
+ // path, infers sharing from digest equality, or claims digest authenticity.
+ type ComposeFSMetadata struct {
+ 	v       *EROFSView
+@@ -342690,8 +342690,9 @@
+ }
+ type ComposeFSNode struct {
+ 	EROFSNode
+-	Object, Digest string
+-	attrs          []EROFSXattr
++	Object, Digest         string
++	Whiteout, HasWhiteouts bool
++	attrs                  []EROFSXattr
+ }
+ 
+ func (n ComposeFSNode) External() bool { return n.Object != "" }
+@@ -342712,7 +342713,7 @@
+ 	if e = v.read(b[:], 0); e != nil {
+ 		return nil, e
+ 	}
+-	if binary.LittleEndian.Uint32(b[:]) != 0xd078629a || binary.LittleEndian.Uint32(b[4:]) != 1 || binary.LittleEndian.Uint32(b[8:])&^uint32(1) != 0 || binary.LittleEndian.Uint32(b[12:]) != 0 {
++	if binary.LittleEndian.Uint32(b[:]) != 0xd078629a || binary.LittleEndian.Uint32(b[4:]) != 1 || binary.LittleEndian.Uint32(b[8:])&^uint32(1) != 0 || binary.LittleEndian.Uint32(b[12:]) > 1 {
+ 		return nil, composeFSBad("unsupported format header")
+ 	}
+ 	for _, z := range b[16:] {
+@@ -342721,7 +342722,7 @@
+ 		}
+ 	}
+ 	v.composeMetadata = true
+-	out := &ComposeFSMetadata{v: v}
++	out := &ComposeFSMetadata{v: v, version: binary.LittleEndian.Uint32(b[12:])}
+ 	root, e := out.Node(v.root)
+ 	if e != nil {
+ 		return nil, e
+@@ -342760,6 +342761,7 @@
+ 	}
+ 	var metacopy, redirect []byte
+ 	var haveMeta, haveRedirect bool
++	var wt, wu, dt, du, ot, ou bool
+ 	for _, x := range a {
+ 		switch x.Name {
+ 		case "trusted.overlay.metacopy":
+@@ -342774,6 +342776,57 @@
+ 			}
+ 			redirect = slices.Clone(x.Value)
+ 			haveRedirect = true
++		case "trusted.overlay.overlay.whiteout", "user.overlay.whiteout":
++			if v.version == 0 {
++				if !strings.HasPrefix(x.Name, "trusted.overlay.overlay.") {
++					return out, composeFSBad("unsupported overlay metadata")
++				}
++				x.Name = "trusted." + strings.TrimPrefix(x.Name, "trusted.overlay.")
++				out.attrs = append(out.attrs, x)
++				continue
++			}
++			if len(x.Value) != 0 {
++				return out, composeFSBad("unsupported whiteout marker")
++			}
++			if x.Name == "user.overlay.whiteout" {
++				wu = true
++			} else {
++				wt = true
++			}
++		case "trusted.overlay.overlay.whiteouts", "user.overlay.whiteouts":
++			if v.version == 0 {
++				if !strings.HasPrefix(x.Name, "trusted.overlay.overlay.") {
++					return out, composeFSBad("unsupported overlay metadata")
++				}
++				x.Name = "trusted." + strings.TrimPrefix(x.Name, "trusted.overlay.")
++				out.attrs = append(out.attrs, x)
++				continue
++			}
++			if len(x.Value) != 0 {
++				return out, composeFSBad("unsupported whiteout directory marker")
++			}
++			if x.Name == "user.overlay.whiteouts" {
++				du = true
++			} else {
++				dt = true
++			}
++		case "trusted.overlay.overlay.opaque", "user.overlay.opaque":
++			if v.version == 0 {
++				if !strings.HasPrefix(x.Name, "trusted.overlay.overlay.") {
++					return out, composeFSBad("unsupported overlay metadata")
++				}
++				x.Name = "trusted." + strings.TrimPrefix(x.Name, "trusted.overlay.")
++				out.attrs = append(out.attrs, x)
++				continue
++			}
++			if !bytes.Equal(x.Value, []byte("x")) {
++				return out, composeFSBad("unsupported whiteout opaque marker")
++			}
++			if x.Name == "user.overlay.opaque" {
++				ou = true
++			} else {
++				ot = true
++			}
+ 		case "trusted.overlay.opaque":
+ 			if id != v.v.root || !bytes.Equal(x.Value, []byte("y")) {
+ 				return out, composeFSBad("unsupported opaque directory")
+@@ -342787,6 +342840,23 @@
+ 			out.attrs = append(out.attrs, x)
+ 		}
+ 	}
++	if wt != wu || dt != du || ot != ou || dt != ot {
++		return out, composeFSBad("inconsistent paired whiteout markers")
++	}
++	if wt {
++		if n.Mode&0xf000 != 0x8000 || n.Size != 0 || haveMeta || haveRedirect || dt || ot {
++			return out, composeFSBad("invalid escaped whiteout inode")
++		}
++		out.Whiteout = true
++		out.Mode = (out.Mode & 0x0fff) | 0x2000
++		out.u = 0
++	}
++	if dt {
++		if n.Mode&0xf000 != 0x4000 || wt {
++			return out, composeFSBad("whiteouts marker on nondirectory")
++		}
++		out.HasWhiteouts = true
++	}
+ 	if haveMeta || haveRedirect {
+ 		if n.Mode&0xf000 != 0x8000 || n.Size <= 0 || !haveMeta || !haveRedirect || len(metacopy) != 36 || !bytes.Equal(metacopy[:4], []byte{0, 36, 0, 1}) {
+ 			return out, composeFSBad("unsupported metacopy declaration")
+@@ -342818,6 +342888,22 @@
+ 			}
+ 			return composeFSBad("unsupported whiteout profile")
+ 		}
++		if v.version == 1 && n.Mode&0xf000 == 0x8000 {
++			q, e := v.Node(d.NID)
++			if e != nil {
++				return e
++			}
++			if q.Whiteout {
++				parent, e := v.Node(id)
++				if e != nil {
++					return e
++				}
++				if !parent.HasWhiteouts {
++					return composeFSBad("whiteout without marked parent")
++				}
++				d.Type = 3
++			}
++		}
+ 		return fn(d)
+ 	})
+ }
