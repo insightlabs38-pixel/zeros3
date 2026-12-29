@@ -1,0 +1,53 @@
+=== RUN   TestBacklogNativeSmallChunkPhysical3951
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3932-ordinary
+    regression_test.go:224: actual fair rawAllocated=6946816 selected=1 rewritten=1 carriedRead=7756698 carriedWritten=1045864
+    regression_test.go:278: actual compaction beforeAllocated=6946816 beforePacked=97 beforeLoose=0 afterPacked=97 afterLoose=0
+    regression_test.go:279: actual native corpus=3932 mode=ordinary logical=10981376 namedChunks=97 namedRaw=6877680 packedStored=161431 inline=0 extents=170 allocated=1105920 recordsLocal=176155 coding=873645
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3932-stock-explicit
+    regression_test.go:224: actual fair rawAllocated=6991872 selected=3 rewritten=3 carriedRead=7760906 carriedWritten=1065174
+    regression_test.go:278: actual compaction beforeAllocated=7884800 beforePacked=0 beforeLoose=97 afterPacked=97 afterLoose=0
+    regression_test.go:279: actual native corpus=3932 mode=stock-explicit logical=10981376 namedChunks=97 namedRaw=6877680 packedStored=176385 inline=0 extents=170 allocated=1163264 recordsLocal=191114 coding=877916
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3932-gear32k
+    regression_test.go:224: actual fair rawAllocated=6553600 selected=3 rewritten=3 carriedRead=7297099 carriedWritten=1061730
+    regression_test.go:278: actual compaction beforeAllocated=8126464 beforePacked=0 beforeLoose=172 afterPacked=172 afterLoose=0
+    regression_test.go:279: actual native corpus=3932 mode=gear32k logical=10981376 namedChunks=172 namedRaw=6428410 packedStored=186629 inline=0 extents=313 allocated=1159168 recordsLocal=208846 coding=856820
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3932-gear-matched38k
+    regression_test.go:224: actual fair rawAllocated=6692864 selected=3 rewritten=3 carriedRead=7439685 carriedWritten=1060768
+    regression_test.go:278: actual compaction beforeAllocated=8024064 beforePacked=0 beforeLoose=145 afterPacked=145 afterLoose=0
+    regression_test.go:279: actual native corpus=3932 mode=gear-matched38k logical=10981376 namedChunks=145 namedRaw=6567183 packedStored=181563 inline=0 extents=259 allocated=1159168 recordsLocal=201704 coding=863000
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3932-ae32k
+    regression_test.go:224: actual fair rawAllocated=6811648 selected=3 rewritten=3 carriedRead=7554499 carriedWritten=1136728
+    regression_test.go:278: actual compaction beforeAllocated=8351744 beforePacked=0 beforeLoose=168 afterPacked=168 afterLoose=0
+    regression_test.go:279: actual native corpus=3932 mode=ae32k logical=10981376 namedChunks=168 namedRaw=6685353 packedStored=258506 inline=0 extents=269 allocated=1236992 recordsLocal=281380 coding=859204
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3946-ordinary
+    regression_test.go:224: actual fair rawAllocated=1437696 selected=1 rewritten=1 carriedRead=1567641 carriedWritten=578767
+    regression_test.go:278: actual compaction beforeAllocated=1437696 beforePacked=19 beforeLoose=0 afterPacked=19 afterLoose=0
+    regression_test.go:279: actual native corpus=3946 mode=ordinary logical=2879493 namedChunks=19 namedRaw=1339458 packedStored=349870 inline=0 extents=44 allocated=675840 recordsLocal=356464 coding=226319
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3946-stock-explicit
+    regression_test.go:224: actual fair rawAllocated=1441792 selected=2 rewritten=2 carriedRead=1567641 carriedWritten=578767
+    regression_test.go:278: actual compaction beforeAllocated=1634304 beforePacked=0 beforeLoose=19 afterPacked=19 afterLoose=0
+    regression_test.go:279: actual native corpus=3946 mode=stock-explicit logical=2879493 namedChunks=19 namedRaw=1339458 packedStored=349870 inline=0 extents=44 allocated=675840 recordsLocal=356464 coding=226319
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3946-gear32k
+    regression_test.go:224: actual fair rawAllocated=1118208 selected=2 rewritten=2 carriedRead=1209787 carriedWritten=586019
+    regression_test.go:278: actual compaction beforeAllocated=1409024 beforePacked=0 beforeLoose=29 afterPacked=29 afterLoose=0
+    regression_test.go:279: actual native corpus=3946 mode=gear32k logical=2879493 namedChunks=29 namedRaw=1015967 packedStored=391801 inline=0 extents=76 allocated=684032 recordsLocal=399574 coding=190461
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3946-gear-matched38k
+    regression_test.go:224: actual fair rawAllocated=1187840 selected=2 rewritten=2 carriedRead=1274454 carriedWritten=587277
+    regression_test.go:278: actual compaction beforeAllocated=1441792 beforePacked=0 beforeLoose=26 afterPacked=26 afterLoose=0
+    regression_test.go:279: actual native corpus=3946 mode=gear-matched38k logical=2879493 namedChunks=26 namedRaw=1084435 packedStored=396872 inline=0 extents=68 allocated=684032 recordsLocal=404295 coding=186998
+=== RUN   TestBacklogNativeSmallChunkPhysical3951/3946-ae32k
+    regression_test.go:224: actual fair rawAllocated=1372160 selected=2 rewritten=2 carriedRead=1617073 carriedWritten=596553
+    regression_test.go:278: actual compaction beforeAllocated=1765376 beforePacked=0 beforeLoose=37 afterPacked=37 afterLoose=0
+    regression_test.go:279: actual native corpus=3946 mode=ae32k logical=2879493 namedChunks=37 namedRaw=1268387 packedStored=246615 inline=0 extents=80 allocated=692224 recordsLocal=255229 coding=345340
+--- PASS: TestBacklogNativeSmallChunkPhysical3951 (15.42s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3932-ordinary (1.24s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3932-stock-explicit (3.01s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3932-gear32k (3.08s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3932-gear-matched38k (3.07s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3932-ae32k (1.54s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3946-ordinary (1.61s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3946-stock-explicit (0.46s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3946-gear32k (0.49s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3946-gear-matched38k (0.48s)
+    --- PASS: TestBacklogNativeSmallChunkPhysical3951/3946-ae32k (0.43s)
+PASS
