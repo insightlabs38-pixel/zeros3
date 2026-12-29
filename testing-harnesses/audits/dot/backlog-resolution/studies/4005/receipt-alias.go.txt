@@ -1,0 +1,4 @@
+package main
+import("os";"encoding/json";"fmt")
+type fixture struct{Bytes int64;Stripes []struct{Offset,Index,Data,Footer int64;Rows uint64;Streams [][]json.RawMessage}}
+func main(){var r struct{Rows uint64;Files []fixture};b,_:=os.ReadFile("/tmp/zs-resume/studies/3996/out/result.json");json.Unmarshal(b,&r);v:=r.Files[0];fmt.Println("before",v.Stripes[0].Rows,v.Stripes[0].Data,len(v.Stripes[0].Streams));b,_=os.ReadFile("/tmp/zs-resume/studies/4000/out/result.json");json.Unmarshal(b,&r);fmt.Println("after",v.Stripes[0].Rows,v.Stripes[0].Data,len(v.Stripes[0].Streams))}
