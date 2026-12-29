@@ -1,0 +1,8 @@
+=== RUN   TestBacklogJournalTailStream3708
+    regression_test.go:31: actual native prefix=969 tail=0 sparse=false allocation=[19960 27776] wall=[8.031655ms 3.937217ms] exact durable receipt/reopen
+    regression_test.go:31: actual native prefix=969 tail=1 sparse=false allocation=[9040 9344] wall=[12.604886ms 9.664922ms] exact durable receipt/reopen
+    regression_test.go:31: actual native prefix=969 tail=4097 sparse=false allocation=[13904 14192] wall=[8.961836ms 7.083529ms] exact durable receipt/reopen
+    regression_test.go:31: actual native prefix=969 tail=1048593 sparse=false allocation=[1065808 42096] wall=[9.314508ms 8.522736ms] exact durable receipt/reopen
+    regression_test.go:31: actual native prefix=969 tail=33554445 sparse=true allocation=[33571664 42128] wall=[97.370217ms 64.741431ms] exact durable receipt/reopen
+--- PASS: TestBacklogJournalTailStream3708 (0.65s)
+PASS
