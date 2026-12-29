@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159264,7 +159264,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "22e4b408aed4e61c6e366a70377141fed1de33460d877ea1be5f46e4c6acd42d"
++const rgProducerSource = "e8b810cab1305e70a4b3ee413077480109757015cb9441cbda2c019bf1e46d0d"
+ 
+ // END rgProducerSource
+ 
+@@ -343052,18 +343052,37 @@
+ 			}
+ 		}
+ 		distance := 0
++		bcj := false
++		var bcjStart uint32
+ 		if flags&3 == 1 {
+ 			filter, e := n5XZVLI(limit, &bo)
+-			if e != nil || filter != 3 {
+-				return nil, 0, fmt.Errorf("XZ filter outside delta/LZMA2")
++			if e != nil {
++				return bad()
+ 			}
+ 			plen, e := n5XZVLI(limit, &bo)
+-			if e != nil || plen != 1 || bo >= len(limit) {
++			if e != nil || plen > uint64(len(limit)-bo) {
+ 				return bad()
+ 			}
+-			distance = int(limit[bo]) + 1
+-			bo++
++			switch filter {
++			case 3:
++				if plen != 1 {
++					return bad()
++				}
++				distance = int(limit[bo]) + 1
++			case 4:
++				if plen != 0 && plen != 4 {
++					return bad()
++				}
++				bcj = true
++				if plen == 4 {
++					bcjStart = binary.LittleEndian.Uint32(limit[bo:])
++				}
++			default:
++				return nil, 0, fmt.Errorf("XZ filter outside delta/x86/LZMA2")
++			}
++			bo += int(plen)
+ 		}
++
+ 		filter, e := n5XZVLI(limit, &bo)
+ 		if e != nil || filter != 0x21 {
+ 			return nil, 0, fmt.Errorf("XZ filter outside LZMA2")
+@@ -343096,7 +343115,7 @@
+ 		// Existing native LZMA2 section decoder consumes the stream and block
+ 		// headers but not the terminating LZMA2 zero/control or XZ checks.
+ 		input := append([]byte(nil), b[:12]...)
+-		if distance == 0 {
++		if distance == 0 && !bcj {
+ 			input = append(input, b[pos:pos+hs]...)
+ 		} else {
+ 			synthetic := []byte{2, 0, 0x21, 1, dict, 0, 0, 0}
+@@ -343114,6 +343133,10 @@
+ 				raw[i] += raw[i-distance]
+ 			}
+ 		}
++		if bcj {
++			bcjInverse(raw, bcjStart)
++		}
++
+ 		ck := b[checkAt : pos+padded]
+ 		switch check {
+ 		case 4:
+@@ -343188,3 +343211,58 @@
+ 	}
+ 	return out, nil
+ }
++
++// SPDX-License-Identifier: 0BSD
++// Adapted from XZ Utils v5.8.1 simple/x86.c, Igor Pavlov and Lasse Collin.
++func bcjInverse(p []byte, start uint32) {
++	if len(p) < 5 {
++		return
++	}
++	mask, previous := uint32(0), ^uint32(4)
++	if start-previous > 5 {
++		previous = start - 5
++	}
++	bitnum := [5]uint32{0, 1, 2, 2, 3}
++	isSign := func(b byte) bool { return b == 0 || b == 255 }
++	for i := 0; i <= len(p)-5; {
++		if p[i] != 0xe8 && p[i] != 0xe9 {
++			i++
++			continue
++		}
++		offset := start + uint32(i) - previous
++		previous = start + uint32(i)
++		if offset > 5 {
++			mask = 0
++		} else {
++			for j := uint32(0); j < offset; j++ {
++				mask = (mask & 0x77) << 1
++			}
++		}
++		top := p[i+4]
++		if !isSign(top) || mask>>1 > 4 || mask>>1 == 3 {
++			i++
++			mask |= 1
++			if isSign(top) {
++				mask |= 0x10
++			}
++			continue
++		}
++		src := binary.LittleEndian.Uint32(p[i+1:])
++		var dst uint32
++		for {
++			dst = src - (start + uint32(i) + 5)
++			if mask == 0 {
++				break
++			}
++			n := bitnum[mask>>1]
++			if !isSign(byte(dst >> (24 - 8*n))) {
++				break
++			}
++			src = dst ^ ((uint32(1) << (32 - 8*n)) - 1)
++		}
++		sign := byte(^(((dst >> 24) & 1) - 1))
++		binary.LittleEndian.PutUint32(p[i+1:], dst&0xffffff|uint32(sign)<<24)
++		i += 5
++		mask = 0
++	}
++}

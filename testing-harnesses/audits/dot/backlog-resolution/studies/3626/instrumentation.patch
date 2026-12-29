@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159530,7 +159530,9 @@
+ 
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+-func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
++func (c *rgPlanCache) get(kind byte, k [32]byte) (out []byte) {
++	traceStart := time.Now()
++	defer func(){backlogPlanGet3626(kind,k,out!=nil,time.Since(traceStart))}()
+ 	if z, ok := c.smallGet(kind, k); ok { // its segment's CRC was checked
+ 		b, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(z)), rgPlanCacheEntry+1))
+ 		if err != nil || len(b) > rgPlanCacheEntry {
+@@ -159577,6 +159579,7 @@
+ 
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
++	tracePutStart := time.Now()
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
+@@ -159588,6 +159591,7 @@
+ 	zw.Close()
+ 	xdFlatePut(flate.BestSpeed, zw)
+ 	payload := z.Bytes()
++	backlogPlanPut3626(kind,k,len(raw),len(payload),tracePutStart,time.Since(tracePutStart))
+ 	name := rgPlanName(kind, k)
+ 	c.mu.Lock()
+ 	c.loadSmall()
