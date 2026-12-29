@@ -1,0 +1,72 @@
+// VerifiedSparseCountSource retains a native immutable tree/volume/snapshot
+// reader. Its complete canonical source and independently derived row norms
+// are checked once before selective posting queries, relative to an explicit
+// trusted source commitment. Skipped media are not reverified each query.
+type VerifiedSparseCountSource struct{
+ mu sync.Mutex
+ held *rootSources
+ rd *sparseCountRootReader
+ a *SparseCountArchive
+ source ComposeResolved
+ norms map[uint64]sparseCountNat
+ rows []uint64
+ rank []uint64
+ verifyBytes int64
+ closed bool
+}
+type sparseCountRootReader struct{ctx context.Context;in *composeInput;remaining,read int64}
+func(r *sparseCountRootReader) ReadAt(b []byte,o int64)(int,error){
+ if e:=r.ctx.Err();e!=nil{return 0,e};if o<0||o>r.in.size||int64(len(b))>r.in.size-o{return 0,io.ErrUnexpectedEOF};if int64(len(b))>r.remaining{return 0,fmt.Errorf("sparse count read budget")};if len(b)==0{return 0,nil};r.remaining-=int64(len(b));f:=r.in.open(o,int64(len(b)));defer f.Close();n,e:=io.ReadFull(f,b);r.read+=int64(n);return n,e
+}
+func(s *Store) OpenVerifiedSparseCountSource(ctx context.Context,src ComposeSource,expected [32]byte,l SparseCountLimits,maxVerifyRead int64,maxNormRankRows uint64)(*VerifiedSparseCountSource,error){
+ if src.Tar||src.Prefix!=""||src.Bucket!=""||src.Snapshot==""&&(src.Tree==""&&src.Volume==""||src.Generation==0||src.Commitment=="")||maxVerifyRead<=0{return nil,fmt.Errorf("sparse count source requires immutable retained root")}
+ held:=s.rootSources();ok:=false;defer func(){if !ok{held.held.close()}}();in,e:=held.open(src);if e!=nil{return nil,e};if in==nil||in.open==nil{return nil,fmt.Errorf("sparse count source has no range reader")}
+ rd:=&sparseCountRootReader{ctx:ctx,in:in,remaining:maxVerifyRead};a,e:=OpenSparseCountArchive(rd,in.size,l);if e!=nil{return nil,e};norms,e:=a.verifyNorms(ctx,&expected);if e!=nil{return nil,e}
+ v:=&VerifiedSparseCountSource{held:held,rd:rd,a:a,source:held.res[src],norms:norms,verifyBytes:rd.read};for row:=range norms{v.rows=append(v.rows,row)};slices.Sort(v.rows)
+ if uint64(len(v.rows))<=maxNormRankRows{v.rank=slices.Clone(v.rows);slices.SortFunc(v.rank,func(a,b uint64)int{if c:=norms[a].cmp(norms[b]);c!=0{return c};if a<b{return -1};if a>b{return 1};return 0})}
+ ok=true;return v,nil
+}
+func(v *VerifiedSparseCountSource) Close(){v.mu.Lock();defer v.mu.Unlock();if !v.closed{v.closed=true;if v.held!=nil{v.held.held.close()};v.held=nil;v.rd=nil;v.a=nil;v.norms=nil;v.rows=nil;v.rank=nil}}
+type SparseCountTerm struct{Column,Value uint64}
+type SparseCountQuery struct{Terms []SparseCountTerm}
+type SparseCountSearchLimits struct{MaxQueries,MaxK int;MaxQueryTerms,MaxTouchedStates uint64;MaxReadBytes int64}
+type SparseCountHit struct{Row uint64 `json:"row"`;SquaredDistance string `json:"squared_distance"`}
+type SparseCountSearchReceipt struct{
+ Source ComposeResolved
+ RawSHA256 string
+ VerificationReadBytes,ReadBytes int64
+ PostingProducts,GroupsRead,TouchedStates,NormExamined,ZeroRowCandidates uint64
+ FullNormScans int
+ Results [][]SparseCountHit
+}
+type sparseCountRank struct{row uint64;d sparseCountNat}
+func sparseCountRankCmp(a,b sparseCountRank)int{if c:=a.d.cmp(b.d);c!=0{return c};if a.row<b.row{return -1};if a.row>b.row{return 1};return 0}
+type sparseCountHeap []sparseCountRank
+func(h sparseCountHeap)Len()int{return len(h)}
+func(h sparseCountHeap)Less(i,j int)bool{return sparseCountRankCmp(h[i],h[j])>0}
+func(h sparseCountHeap)Swap(i,j int){h[i],h[j]=h[j],h[i]}
+func(h *sparseCountHeap)Push(v any){*h=append(*h,v.(sparseCountRank))}
+func(h *sparseCountHeap)Pop()any{x:=*h;n:=len(x)-1;v:=x[n];x[n]=sparseCountRank{};*h=x[:n];return v}
+func sparseCountAdmit(h *sparseCountHeap,k int,x sparseCountRank){if len(*h)<k{heap.Push(h,x)}else if sparseCountRankCmp(x,(*h)[0])<0{(*h)[0]=x;heap.Fix(h,0)}}
+type sparseCountQueryTerm struct{query int;val uint64}
+func(v *VerifiedSparseCountSource) Search(ctx context.Context,qs []SparseCountQuery,k int,l SparseCountSearchLimits)(SparseCountSearchReceipt,error){
+ v.mu.Lock();defer v.mu.Unlock();var out SparseCountSearchReceipt;fail:=func(e error)(SparseCountSearchReceipt,error){return SparseCountSearchReceipt{},e}
+ if v.closed||v.a==nil||v.rd==nil{return fail(fmt.Errorf("sparse count source closed"))};if len(qs)==0||len(qs)>l.MaxQueries||k<=0||k>l.MaxK||l.MaxReadBytes<=0{return fail(fmt.Errorf("sparse count query budget"))};if e:=ctx.Err();e!=nil{return fail(e)}
+ a:=v.a;byCol:=map[uint64][]sparseCountQueryTerm{};needed:=map[uint64]bool{};qn:=make([]sparseCountNat,len(qs));dots:=make([]map[uint64]sparseCountNat,len(qs));var terms uint64
+ for i,q:=range qs{if uint64(len(q.Terms))>l.MaxQueryTerms-terms{return fail(fmt.Errorf("sparse count query term budget"))};terms+=uint64(len(q.Terms));dots[i]=map[uint64]sparseCountNat{};for j,t:=range q.Terms{if t.Column>=a.spec.Dimensions||t.Value==0||j>0&&q.Terms[j-1].Column>=t.Column{return fail(fmt.Errorf("sparse count noncanonical query"))};qn[i]=qn[i].add(sparseCountProduct(t.Value,t.Value));byCol[t.Column]=append(byCol[t.Column],sparseCountQueryTerm{i,t.Value});needed[t.Column/a.spec.GroupSpan]=true}}
+ v.rd.ctx,v.rd.remaining,v.rd.read=ctx,l.MaxReadBytes,0
+ groups:=make([]uint64,0,len(needed));for g:=range needed{groups=append(groups,g)};slices.Sort(groups)
+ inc:=func(p *uint64)error{if *p==math.MaxUint64{return fmt.Errorf("sparse count query counter overflow")};*p++;return nil}
+ for _,g:=range groups{if e:=ctx.Err();e!=nil{return fail(e)};i,ok:=slices.BinarySearchFunc(a.groups,g,func(f sparseCountFrame,g uint64)int{if f.group<g{return -1};if f.group>g{return 1};return 0});if !ok{continue};if e:=a.eachGroup(ctx,a.groups[i],func(col,row,val uint64)error{for _,q:=range byCol[col]{if e:=inc(&out.PostingProducts);e!=nil{return e};n,ok:=dots[q.query][row];if !ok{if out.TouchedStates>=l.MaxTouchedStates{return fmt.Errorf("sparse count touched state budget")};out.TouchedStates++};dots[q.query][row]=n.add(sparseCountProduct(val,q.val))};return nil});e!=nil{return fail(e)};out.GroupsRead++}
+ out.Results=make([][]SparseCountHit,len(qs))
+ for i:=range qs{if e:=ctx.Err();e!=nil{return fail(e)};h:=sparseCountHeap{};full:=len(v.rank)==0||len(dots[i])>len(v.rows)/2
+  score:=func(row uint64,n sparseCountNat)error{dot:=dots[i][row];d,e:=n.add(qn[i]).sub(dot.add(dot));if e!=nil{return e};if e=inc(&out.NormExamined);e!=nil{return e};sparseCountAdmit(&h,k,sparseCountRank{row,d});return nil}
+  if full{out.FullNormScans++;for _,row:=range v.rows{if e:=ctx.Err();e!=nil{return fail(e)};if e:=score(row,v.norms[row]);e!=nil{return fail(e)}}}else{for row:=range dots[i]{n,ok:=v.norms[row];if !ok{return fail(fmt.Errorf("sparse count missing derived norm"))};if e:=score(row,n);e!=nil{return fail(e)}}}
+  at:=uint64(0);left:=k
+  addZero:=func()error{if e:=inc(&out.ZeroRowCandidates);e!=nil{return e};sparseCountAdmit(&h,k,sparseCountRank{at,qn[i]});at++;left--;return nil}
+  for _,row:=range v.rows{for at<row&&left>0{if e:=addZero();e!=nil{return fail(e)}};if left==0{break};at=row+1};for at<a.spec.Rows&&left>0{if e:=addZero();e!=nil{return fail(e)}}
+  if !full{remain:=k;for _,row:=range v.rank{if e:=ctx.Err();e!=nil{return fail(e)};if e:=inc(&out.NormExamined);e!=nil{return fail(e)};if _,ok:=dots[i][row];ok{continue};d:=v.norms[row].add(qn[i]);if len(h)==k&&d.cmp(h[0].d)>0{break};sparseCountAdmit(&h,k,sparseCountRank{row,d});remain--;if remain==0{break}}}
+  slices.SortFunc(h,sparseCountRankCmp);out.Results[i]=make([]SparseCountHit,0,len(h));for _,x:=range h{out.Results[i]=append(out.Results[i],SparseCountHit{x.row,x.d.bigValue().String()})}
+ }
+ out.Source=v.source;out.RawSHA256=a.receipt.SourceSHA256;out.VerificationReadBytes=v.verifyBytes;out.ReadBytes=v.rd.read;return out,nil
+}

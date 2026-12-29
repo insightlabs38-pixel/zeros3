@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeSparseStorage3347
+    regression_test.go:356: actual kos native row block=32 dense/CSR=909694/473693
+    regression_test.go:356: actual kos native row block=128 dense/CSR=898973/459291
+    regression_test.go:546: actual kos native CSC span=8 queries=1 stored=507644 logical=116235 groups=97/864 dot=25011
+    regression_test.go:546: actual kos native CSC span=8 queries=8 stored=507644 logical=366631 groups=538/864 dot=204575
+    regression_test.go:546: actual kos native CSC span=8 queries=32 stored=507644 logical=497543 groups=831/864 dot=840073
+    regression_test.go:546: actual kos native CSC span=32 queries=1 stored=448675 logical=197006 groups=83/216 dot=25011
+    regression_test.go:546: actual kos native CSC span=32 queries=8 stored=448675 logical=443586 groups=213/216 dot=204575
+    regression_test.go:546: actual kos native CSC span=32 queries=32 stored=448675 logical=448675 groups=216/216 dot=840073
+    regression_test.go:546: actual kos native CSC span=128 queries=1 stored=427398 logical=349839 groups=44/54 dot=25011
+    regression_test.go:546: actual kos native CSC span=128 queries=8 stored=427398 logical=427398 groups=54/54 dot=204575
+    regression_test.go:546: actual kos native CSC span=128 queries=32 stored=427398 logical=427398 groups=54/54 dot=840073
+    regression_test.go:549: actual kos native comparator elapsed=9.732192614s
+    regression_test.go:356: actual nips native row block=32 dense/CSR=1642782/901155
+    regression_test.go:356: actual nips native row block=128 dense/CSR=1635170/908281
+    regression_test.go:546: actual nips native CSC span=8 queries=1 stored=928357 logical=428607 groups=394/1553 dot=190345
+    regression_test.go:546: actual nips native CSC span=8 queries=8 stored=928357 logical=804732 groups=1119/1553 dot=1296171
+    regression_test.go:546: actual nips native CSC span=8 queries=32 stored=928357 logical=917418 groups=1497/1553 dot=5031986
+    regression_test.go:546: actual nips native CSC span=32 queries=1 stored=826751 logical=616302 groups=250/389 dot=190345
+    regression_test.go:546: actual nips native CSC span=32 queries=8 stored=826751 logical=822640 groups=384/389 dot=1296171
+    regression_test.go:546: actual nips native CSC span=32 queries=32 stored=826751 logical=826686 groups=388/389 dot=5031986
+    regression_test.go:546: actual nips native CSC span=128 queries=1 stored=794840 logical=788170 groups=96/98 dot=190345
+    regression_test.go:546: actual nips native CSC span=128 queries=8 stored=794840 logical=794775 groups=97/98 dot=1296171
+    regression_test.go:546: actual nips native CSC span=128 queries=32 stored=794840 logical=794775 groups=97/98 dot=5031986
+    regression_test.go:549: actual nips native comparator elapsed=15.378123421s
+--- PASS: TestBacklogNativeSparseStorage3347 (26.11s)
+PASS

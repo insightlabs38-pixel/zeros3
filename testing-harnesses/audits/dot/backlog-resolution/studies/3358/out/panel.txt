@@ -1,0 +1,12 @@
+=== RUN   TestActualSparseTFIDF3358
+    sparse_test.go:150: actual kos f32 queries=32 exact scores=320 promotions=0 wall=123.714356ms
+    sparse_test.go:150: actual kos f64 queries=32 exact scores=320 promotions=0 wall=126.969577ms
+    sparse_test.go:150: actual kos signed-f32 queries=32 exact scores=320 promotions=0 wall=128.402101ms
+    sparse_test.go:150: actual nips f32 queries=32 exact scores=320 promotions=0 wall=611.700406ms
+    sparse_test.go:150: actual nips f64 queries=32 exact scores=320 promotions=0 wall=224.416666ms
+    sparse_test.go:150: actual nips signed-f32 queries=32 exact scores=320 promotions=0 wall=266.567606ms
+--- PASS: TestActualSparseTFIDF3358 (2.42s)
+=== RUN   TestSignedSparseExtreme3358
+--- PASS: TestSignedSparseExtreme3358 (0.46s)
+PASS
+ok  	command-line-arguments	2.889s

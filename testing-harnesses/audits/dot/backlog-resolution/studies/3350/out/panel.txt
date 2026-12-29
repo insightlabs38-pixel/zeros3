@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeSparseCount3350
+    regression_test.go:162: actual kos span=8 stored=565986 groups=864 rows=3398 nnz=349332 metadata=97024 selected+metadata=97442
+    regression_test.go:162: actual kos span=128 stored=433559 groups=54 rows=3398 nnz=349332 metadata=6304 selected+metadata=15846
+    regression_test.go:162: actual nips span=8 stored=1032889 groups=1553 rows=1468 nnz=730596 metadata=174192 selected+metadata=174726
+    regression_test.go:162: actual nips span=128 stored=806411 groups=98 rows=1468 nnz=730596 metadata=11232 selected+metadata=19905
+--- PASS: TestBacklogNativeSparseCount3350 (6.32s)
+PASS
