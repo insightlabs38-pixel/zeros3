@@ -4,7 +4,7 @@ sha=lambda b:hashlib.sha256(b).hexdigest()
 rows=json.load(open(pathlib.Path(__file__).parent.parent/'3612/out/result.json'))
 for r in rows:
  wire=pathlib.Path(r['path']).read_bytes()
- assert len(wire)==r['wire'] and sha(subprocess.check_output(['xz','-dc'],input=wire))==r['raw_sha']
+ assert len(wire)==r['wire'] and sha(wire)==r['wire_sha'] and sha(subprocess.check_output(['xz','-dc'],input=wire))==r['raw_sha']
 r=next(r for r in rows if r['name']=='empty-interleaved')
 wire=pathlib.Path(r['path']).read_bytes();raw=subprocess.check_output(['xz','-dc'],input=wire)
 empty=subprocess.check_output(['xz','-c','--threads=1','--check=crc64','--lzma2=dict=64KiB'],input=b'')
