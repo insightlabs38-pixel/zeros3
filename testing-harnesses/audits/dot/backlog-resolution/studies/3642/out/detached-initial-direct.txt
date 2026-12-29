@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeCompiledDetached3642
+=== RUN   TestBacklogNativeCompiledDetached3642/http
+    stock_oracle_test.go:111: actual detached http stride=4096 logical=14935 descriptor=false exact
+    stock_oracle_test.go:111: actual detached http stride=8192 logical=8417 descriptor=false exact
+=== RUN   TestBacklogNativeCompiledDetached3642/compiler-compact
+    stock_oracle_test.go:111: actual detached compiler-compact stride=1536 logical=225105 descriptor=false exact
+    stock_oracle_test.go:111: actual detached compiler-compact stride=768 logical=245520 descriptor=false exact
+    stock_oracle_test.go:114: actual detached compact descriptor not exercised 152082 245520
+--- FAIL: TestBacklogNativeCompiledDetached3642 (0.46s)
+    --- PASS: TestBacklogNativeCompiledDetached3642/http (0.04s)
+    --- FAIL: TestBacklogNativeCompiledDetached3642/compiler-compact (0.40s)
+FAIL
+FAIL	command-line-arguments	0.472s
+FAIL

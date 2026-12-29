@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342382,17 +342382,23 @@
+ 
+ // Exact current repObject private wire accounting for a translation's
+ // stored-only ordered members and no indexes. Admission checks the complete
+-// record, not just the recipe's direct limit.
++// logical record against existing production reader and descriptor budgets;
++// the compiled root producer independently splits oversized physical records.
+ func translateDirectRecordSize(i *translateIndex, members []repMember, recipe int) int {
+ 	uv := func(n uint64) int { return (bits.Len64(n|1) + 6) / 7 }
++	lim := repProdLimits.norm()
++	capBytes := int(min(lim.MaxRepBytes, repMaxDescSize))
++	if len(members) > lim.MaxMembers {
++		return capBytes + 1
++	}
+ 	size := len(repMagic) + 2 + uv(uint64(i.Size)) + uv(uint64(len(members))) + uv(uint64(recipe)) + recipe + 1
+ 	for _, m := range members {
+ 		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return repDirectMax + 1
++			return capBytes + 1
+ 		}
+ 		size += 33 + uv(uint64(m.Size))
+-		if size > repDirectMax {
+-			return repDirectMax + 1
++		if size > capBytes {
++			return capBytes + 1
+ 		}
+ 	}
+ 	return size
+@@ -342401,7 +342407,8 @@
+ // Keep every previously admitted legacy recipe unchanged, including
+ // locally valid loose records larger than the pack/transfer record limit.
+ // Compact fallback is automatic only where the old recipe or expanded
+-// metadata failed, and the new representation fits the existing direct cap.
++// metadata failed. Its recipe still fits the existing direct cap, while
++// a larger complete logical record uses the existing root descriptor.
+ func translateRecipeWire(i *translateIndex, members []repMember, offset int, mode byte) ([]byte, error) {
+ 	index, e := json.Marshal(i)
+ 	if e != nil {
+@@ -342427,7 +342434,7 @@
+ 		wire = append(wire, 0)
+ 		wire = append(wire, plain...)
+ 	}
+-	if len(wire) > repDirectMax || translateDirectRecordSize(i, members, len(wire)) > repDirectMax {
++	if len(wire) > repDirectMax || int64(translateDirectRecordSize(i, members, len(wire))) > min(repProdLimits.norm().MaxRepBytes, repMaxDescSize) {
+ 		return nil, errRepLimit
+ 	}
+ 	return wire, nil

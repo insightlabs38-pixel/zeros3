@@ -1,0 +1,57 @@
+--- zeros3.go
++++ zeros3.go
+@@ -342193,3 +342214,54 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// setCompiledRoot uses the established representation descriptor for an
++// oversized compiled metadata record. Keep its logical SHA, but stage and
++// price only ordinary physical chunks. Small records retain the exact old
++// representation and stored bytes.
++func (c *compiledAuthCandidate) setCompiledRoot(manifest string, obj [32]byte, size int64, body []byte) error {
++	id := sha256.Sum256(body)
++	r := &repRoot{ManifestUUID: manifest, ObjSHA: obj, ObjSize: size, Rep: id}
++	if len(body) <= repDirectMax {
++		c.records[id] = body
++		c.root = r
++		return nil
++	}
++	if int64(len(body)) > repMaxDescSize {
++		return errRepLimit
++	}
++	d := &repDesc{Size: int64(len(body))}
++	h := sha256.New()
++	chunker := newCDCChunker(bytes.NewReader(body))
++	defer chunker.release()
++	for {
++		p, e := chunker.nextView()
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			return e
++		}
++		sum := sha256.Sum256(p)
++		if old, ok := c.records[sum]; ok {
++			if !bytes.Equal(old, p) {
++				return errRepMismatch
++			}
++		} else {
++			c.records[sum] = bytes.Clone(p)
++		}
++		h.Write(p)
++		d.Refs = append(d.Refs, repChunkRef{SHA: sum, Len: uint32(len(p))})
++	}
++	var got [32]byte
++	h.Sum(got[:0])
++	if got != id {
++		return errRepMismatch
++	}
++	if e := d.validate(); e != nil {
++		return e
++	}
++	r.Descs = map[[32]byte]*repDesc{id: d}
++	c.root = r
++	return nil
++}
