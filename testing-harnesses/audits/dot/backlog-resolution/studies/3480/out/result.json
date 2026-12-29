@@ -1,0 +1,152 @@
+{
+  "rows": [
+    {
+      "name": "sparse",
+      "salt": "-",
+      "logical_bytes": 67108864,
+      "full_bytes": 67108864,
+      "selected_bytes": 24576,
+      "full_leaf_median_ns": 69839318,
+      "sparse_leaf_median_ns": 76035,
+      "physical_block_ranges": [
+        [
+          0,
+          2
+        ],
+        [
+          4096,
+          4098
+        ],
+        [
+          16382,
+          16384
+        ]
+      ],
+      "full_samples": [
+        78464651,
+        66066161,
+        65186252,
+        68546851,
+        74747788,
+        76124003,
+        69839318
+      ],
+      "selected_samples": [
+        76235,
+        63226,
+        80431,
+        56866,
+        119510,
+        75744,
+        76035
+      ]
+    },
+    {
+      "name": "sparse",
+      "salt": "0123456789abcdef00112233445566778899aabbccddeeff1020304050607080",
+      "logical_bytes": 67108864,
+      "full_bytes": 67108864,
+      "selected_bytes": 24576,
+      "full_leaf_median_ns": 77062108,
+      "sparse_leaf_median_ns": 88734,
+      "physical_block_ranges": [
+        [
+          0,
+          2
+        ],
+        [
+          4096,
+          4098
+        ],
+        [
+          16382,
+          16384
+        ]
+      ],
+      "full_samples": [
+        79242450,
+        77062108,
+        75063616,
+        77785726,
+        75121148,
+        77509359,
+        76985528
+      ],
+      "selected_samples": [
+        88734,
+        67643,
+        76095,
+        84077,
+        103296,
+        90867,
+        97548
+      ]
+    },
+    {
+      "name": "dense",
+      "salt": "-",
+      "logical_bytes": 3272704,
+      "full_bytes": 3272704,
+      "selected_bytes": 3272704,
+      "full_leaf_median_ns": 3684213,
+      "sparse_leaf_median_ns": 3629610,
+      "physical_block_ranges": [
+        [
+          0,
+          799
+        ]
+      ],
+      "full_samples": [
+        4600566,
+        3700868,
+        3871255,
+        3684213,
+        3650152,
+        3581168,
+        3621438
+      ],
+      "selected_samples": [
+        3839356,
+        3760969,
+        3609670,
+        3581167,
+        3629610,
+        3769211,
+        3548867
+      ]
+    },
+    {
+      "name": "dense",
+      "salt": "0123456789abcdef00112233445566778899aabbccddeeff1020304050607080",
+      "logical_bytes": 3272704,
+      "full_bytes": 3272704,
+      "selected_bytes": 3272704,
+      "full_leaf_median_ns": 3728469,
+      "sparse_leaf_median_ns": 3700778,
+      "physical_block_ranges": [
+        [
+          0,
+          799
+        ]
+      ],
+      "full_samples": [
+        3726957,
+        3750372,
+        3811785,
+        3753297,
+        3683351,
+        3728469,
+        3687848
+      ],
+      "selected_samples": [
+        3681880,
+        3700778,
+        3763632,
+        3732295,
+        3661238,
+        3761589,
+        3633917
+      ]
+    }
+  ]
+}

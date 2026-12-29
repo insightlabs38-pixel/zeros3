@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeEROFSProjection3462
+    regression_test.go:20: actual compact-1.img logical=3189832 mapped=3189832 holes=0 named=577520 copied=2082149 verified=3189832 links=1 xattrs=4
+    regression_test.go:20: actual extended-1.img logical=3189832 mapped=3189832 holes=0 named=577520 copied=2082112 verified=3189832 links=1 xattrs=4
+    regression_test.go:20: actual chunked-1.img logical=3189832 mapped=3181640 holes=8192 named=577520 copied=2076390 verified=3189832 links=1 xattrs=4
+--- PASS: TestBacklogNativeEROFSProjection3462 (0.42s)
+PASS
