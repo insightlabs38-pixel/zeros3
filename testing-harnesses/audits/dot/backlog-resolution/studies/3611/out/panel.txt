@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativeNARChunkEconomics3611
+    regression_test.go:120: actual original native FileTree extent economics {Paths:1209 UniqueInodes:1208 Logical:3189832 Inline:22462 Holes:13424 RefBytes:3153946 Refs:23 Unique:16 UniqueBytes:1318938}
+    regression_test.go:120: actual holdout native FileTree extent economics {Paths:1211 UniqueInodes:1210 Logical:71347272 Inline:22462 Holes:67097712 RefBytes:4227098 Refs:30 Unique:19 UniqueBytes:1343514}
+    regression_test.go:200: actual native physical record payload-only accounting unique=19 raw=1343514 stored=1343514 zstd_per_chunk=518758 zstd_group_with_hash_length=484282 shared=16/1318938 codecs={"0":{"Count":19,"Raw":1343514,"Stored":1343514,"Zstd":518758}}
+--- PASS: TestBacklogNativeNARChunkEconomics3611 (2.39s)
+PASS
