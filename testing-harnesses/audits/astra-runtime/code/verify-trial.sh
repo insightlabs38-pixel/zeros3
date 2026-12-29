@@ -55,6 +55,7 @@ case "$1" in
  BS2) patch=BS2-relay; name=relay; stamp=bs2; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CS) patch=CS-cutover; name=cutover; stamp=cs; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CQ) patch=CQ-forward; name=forward; stamp=cq; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
+ DB) patch=DB-resident; name=inherit; stamp=db; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  CM) patch=CM-restart; name=restart; stamp=cm; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  BM) patch=BM-stripeout; name=stripeout; stamp=bm; base=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12 ;;
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
