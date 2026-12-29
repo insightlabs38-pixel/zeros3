@@ -1,0 +1,42 @@
+// nixTransportZstdSink is private until the existing output generation commits.
+// It preserves the ordinary volume's zero-hole and exact expanded hash semantics.
+type nixTransportZstdSink struct {
+ ctx context.Context
+ w *VolumeWriter
+ receipt *NixTransportImportResult
+ h hash.Hash
+ buf []byte
+ used int
+ seen,flushed,want,block int64
+}
+func(s *nixTransportZstdSink) Write(p []byte)(int,error){
+ if e:=s.ctx.Err();e!=nil{return 0,e}
+ if int64(len(p))>s.want-s.seen{return 0,nixNarBad("transport decoded size")}
+ total:=0
+ for len(p)>0{
+  n:=copy(s.buf[s.used:],p);s.h.Write(p[:n]);s.seen+=int64(n);s.used+=n;total+=n;p=p[n:]
+  if s.used==len(s.buf){if e:=s.flush();e!=nil{return total,e}}
+ }
+ return total,nil
+}
+func(s *nixTransportZstdSink) flush()error{
+ if e:=s.ctx.Err();e!=nil{return e}
+ count:=int64(s.used)
+ for off:=int64(0);off<count;{
+  k:=min(s.block,count-off);zero:=k==s.block&&volIsZero(s.buf[off:off+k]);end:=off+k
+  for end<count{j:=min(s.block,count-end);if (j==s.block&&volIsZero(s.buf[end:end+j]))!=zero{break};end+=j}
+  if zero{s.receipt.ZeroBytes+=end-off}else{
+   n,e:=s.w.WriteAt(s.buf[off:end],s.flushed+off)
+   if e!=nil{return e};if int64(n)!=end-off{return io.ErrShortWrite}
+   s.receipt.CopiedBytes+=end-off
+  }
+  off=end
+ }
+ s.flushed+=count;s.used=0;return nil
+}
+func(s *nixTransportZstdSink) finish(expect [32]byte)error{
+ if s.seen!=s.want{return nixNarBad("transport decoded size")}
+ if e:=s.flush();e!=nil{return e}
+ if s.flushed!=s.want||!bytes.Equal(s.h.Sum(nil),expect[:]){return nixNarBad("expanded NAR SHA256 mismatch")}
+ return nil
+}
