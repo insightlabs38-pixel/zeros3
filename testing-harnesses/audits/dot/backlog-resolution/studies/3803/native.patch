@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191827,13 +191827,44 @@
+ 			return err
+ 		}
+ 		start := int(binary.BigEndian.Uint64(raw[:8]) % uint64(max(1, n)))
++		// New complete sets use independent per-pack domain ranking instead
++		// of correlated contiguous rotations. Group-load tie-breaking and
++		// existing partial-set placement stay exactly as before.
++		var ranked []int
++		if len(have) == 0 && n > 0 {
++			type rankedPlace struct {
++				index int
++				score [32]byte
++			}
++			ranks := make([]rankedPlace, n)
++			for j := range n {
++				var key [36]byte
++				copy(key[:32], raw[:])
++				binary.BigEndian.PutUint32(key[32:], uint32(j))
++				ranks[j] = rankedPlace{j + 1, sha256.Sum256(key[:])}
++			}
++			slices.SortFunc(ranks, func(a, b rankedPlace) int {
++				if c := bytes.Compare(a.score[:], b.score[:]); c != 0 {
++					return c
++				}
++				return cmp.Compare(a.index, b.index)
++			})
++			ranked = make([]int, n)
++			for i, x := range ranks {
++				ranked[i] = x.index
++			}
++		}
+ 		for j := range g.k + g.m {
+ 			if _, ok := have[j]; ok || g.colBytes(j) == 0 {
+ 				continue
+ 			}
+ 			at := -1
+ 			for t := range n {
+-				if c := 1 + (start+j+t)%n; !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group]) {
++				c := 1 + (start+j+t)%n
++				if len(ranked) != 0 {
++					c = ranked[t]
++				}
++				if !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group]) {
+ 					at = c
+ 				}
+ 			}

@@ -1,0 +1,27 @@
+=== RUN   TestBacklogProtectionHelperAttribution3767
+    regression_test.go:223: actual seven mode=stock actualWorstFailedGroup=4 actualWorstHelperRatio=2.6371 actualRead=31529280
+    regression_test.go:224: actual seven mode=stock packs=96 encodedBytes=12524352 encodedWall=693.077317ms allAffectedGroupRecovery=288 reconstructedBytes=23664960 logicalHelperRead=31529280 missingSlices=2016 worstPotentialWeightedPairRatio=2.3116 exact physical columns/group recovery
+    regression_test.go:223: actual seven mode=hash actualWorstFailedGroup=5 actualWorstHelperRatio=1.4142 actualRead=31529280
+    regression_test.go:224: actual seven mode=hash packs=96 encodedBytes=12524352 encodedWall=620.669504ms allAffectedGroupRecovery=288 reconstructedBytes=23664960 logicalHelperRead=31529280 missingSlices=2016 worstPotentialWeightedPairRatio=1.4144 exact physical columns/group recovery
+    regression_test.go:223: actual seven mode=cyclic actualWorstFailedGroup=4 actualWorstHelperRatio=2.2984 actualRead=31529280
+    regression_test.go:224: actual seven mode=cyclic packs=96 encodedBytes=12524352 encodedWall=966.818789ms allAffectedGroupRecovery=288 reconstructedBytes=23664960 logicalHelperRead=31529280 missingSlices=2016 worstPotentialWeightedPairRatio=1.5676 exact physical columns/group recovery
+    regression_test.go:223: actual seven mode=adaptive actualWorstFailedGroup=5 actualWorstHelperRatio=1.6980 actualRead=31529280
+    regression_test.go:224: actual seven mode=adaptive packs=96 encodedBytes=12524352 encodedWall=367.109358ms allAffectedGroupRecovery=288 reconstructedBytes=23664960 logicalHelperRead=31529280 missingSlices=2016 worstPotentialWeightedPairRatio=1.6312 exact physical columns/group recovery
+    regression_test.go:223: actual nineteen mode=stock actualWorstFailedGroup=2 actualWorstHelperRatio=4.5581 actualRead=67825152
+    regression_test.go:224: actual nineteen mode=stock packs=96 encodedBytes=13148352 encodedWall=782.630787ms allAffectedGroupRecovery=576 reconstructedBytes=47329920 logicalHelperRead=67825152 missingSlices=2016 worstPotentialWeightedPairRatio=3.4577 exact physical columns/group recovery
+    regression_test.go:223: actual nineteen mode=hash actualWorstFailedGroup=5 actualWorstHelperRatio=3.0072 actualRead=67825152
+    regression_test.go:224: actual nineteen mode=hash packs=96 encodedBytes=13148352 encodedWall=2.146228104s allAffectedGroupRecovery=576 reconstructedBytes=47329920 logicalHelperRead=67825152 missingSlices=2016 worstPotentialWeightedPairRatio=2.3613 exact physical columns/group recovery
+    regression_test.go:223: actual nineteen mode=cyclic actualWorstFailedGroup=0 actualWorstHelperRatio=3.0195 actualRead=67825152
+    regression_test.go:224: actual nineteen mode=cyclic packs=96 encodedBytes=13148352 encodedWall=1.698300991s allAffectedGroupRecovery=576 reconstructedBytes=47329920 logicalHelperRead=67825152 missingSlices=2016 worstPotentialWeightedPairRatio=2.1375 exact physical columns/group recovery
+    regression_test.go:223: actual nineteen mode=adaptive actualWorstFailedGroup=16 actualWorstHelperRatio=2.1538 actualRead=67825152
+    regression_test.go:224: actual nineteen mode=adaptive packs=96 encodedBytes=13148352 encodedWall=1.799643436s allAffectedGroupRecovery=576 reconstructedBytes=47329920 logicalHelperRead=67825152 missingSlices=2016 worstPotentialWeightedPairRatio=2.3494 exact physical columns/group recovery
+    regression_test.go:223: actual paired mode=stock actualWorstFailedGroup=10 actualWorstHelperRatio=1.7397 actualRead=100358208
+    regression_test.go:224: actual paired mode=stock packs=96 encodedBytes=13446144 encodedWall=2.097984936s allAffectedGroupRecovery=816 reconstructedBytes=66262656 logicalHelperRead=100358208 missingSlices=2016 worstPotentialWeightedPairRatio=3.3402 exact physical columns/group recovery
+    regression_test.go:223: actual paired mode=hash actualWorstFailedGroup=1 actualWorstHelperRatio=1.4790 actualRead=100358208
+    regression_test.go:224: actual paired mode=hash packs=96 encodedBytes=13446144 encodedWall=2.334111507s allAffectedGroupRecovery=816 reconstructedBytes=66262656 logicalHelperRead=100358208 missingSlices=2016 worstPotentialWeightedPairRatio=1.7402 exact physical columns/group recovery
+    regression_test.go:223: actual paired mode=cyclic actualWorstFailedGroup=0 actualWorstHelperRatio=1.7593 actualRead=100358208
+    regression_test.go:224: actual paired mode=cyclic packs=96 encodedBytes=13446144 encodedWall=2.24852048s allAffectedGroupRecovery=816 reconstructedBytes=66262656 logicalHelperRead=100358208 missingSlices=2016 worstPotentialWeightedPairRatio=2.4285 exact physical columns/group recovery
+    regression_test.go:223: actual paired mode=adaptive actualWorstFailedGroup=1 actualWorstHelperRatio=1.2576 actualRead=100358208
+    regression_test.go:224: actual paired mode=adaptive packs=96 encodedBytes=13446144 encodedWall=1.85406435s allAffectedGroupRecovery=816 reconstructedBytes=66262656 logicalHelperRead=100358208 missingSlices=2016 worstPotentialWeightedPairRatio=1.8093 exact physical columns/group recovery
+--- PASS: TestBacklogProtectionHelperAttribution3767 (24.84s)
+PASS
