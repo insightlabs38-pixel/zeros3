@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeBoundedExtentProof3840
+    regression_test.go:311: actual ordinary fragmented generation=1 roots=1 runs=0 queries=44 fullWire=7798216 boundedWire=1112282 fullMap=7632792 boundedMap=961222
+    regression_test.go:311: actual ordinary fragmented generation=2 roots=1 runs=0 queries=44 fullWire=7798216 boundedWire=1112282 fullMap=7632792 boundedMap=961222
+--- PASS: TestBacklogNativeBoundedExtentProof3840 (3.26s)
+=== RUN   TestBacklogNativeBoundedParquetProof3840
+    regression_test.go:422: actual parquet cols128-rg16-mixed.parquet fullWire=1298482 boundedWire=1298482 fullMap=146570 boundedMap=146570
+    regression_test.go:422: actual parquet cols128-rg16-dict.parquet fullWire=1776376 boundedWire=1776376 fullMap=146570 boundedMap=146570
+    regression_test.go:422: actual parquet cols256-rg16-mixed.parquet fullWire=1706782 boundedWire=1706782 fullMap=146570 boundedMap=146570
+    regression_test.go:422: actual parquet cols256-rg16-dict.parquet fullWire=1195388 boundedWire=1195388 fullMap=146570 boundedMap=146570
+    regression_test.go:422: actual parquet cols256-rg8-mixed.parquet fullWire=962612 boundedWire=962612 fullMap=146570 boundedMap=146570
+--- PASS: TestBacklogNativeBoundedParquetProof3840 (0.34s)
+PASS
