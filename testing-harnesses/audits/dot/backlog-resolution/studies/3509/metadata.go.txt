@@ -20,11 +20,11 @@ func(v *ComposeFSMetadata)Node(id uint64)(out ComposeFSNode,err error){
  case "trusted.overlay.metacopy":if haveMeta{return out,composeFSBad("duplicate metacopy")};metacopy=slices.Clone(x.Value);haveMeta=true
  case "trusted.overlay.redirect":if haveRedirect{return out,composeFSBad("duplicate redirect")};redirect=slices.Clone(x.Value);haveRedirect=true
  case "trusted.overlay.overlay.whiteout","user.overlay.whiteout":
-  if v.version==0||len(x.Value)!=0{return out,composeFSBad("unsupported whiteout marker")};if x.Name=="user.overlay.whiteout"{wu=true}else{wt=true}
+  if v.version==0{if !strings.HasPrefix(x.Name,"trusted.overlay.overlay."){return out,composeFSBad("unsupported overlay metadata")};x.Name="trusted."+strings.TrimPrefix(x.Name,"trusted.overlay.");out.attrs=append(out.attrs,x);continue};if len(x.Value)!=0{return out,composeFSBad("unsupported whiteout marker")};if x.Name=="user.overlay.whiteout"{wu=true}else{wt=true}
  case "trusted.overlay.overlay.whiteouts","user.overlay.whiteouts":
-  if v.version==0||len(x.Value)!=0{return out,composeFSBad("unsupported whiteout directory marker")};if x.Name=="user.overlay.whiteouts"{du=true}else{dt=true}
+  if v.version==0{if !strings.HasPrefix(x.Name,"trusted.overlay.overlay."){return out,composeFSBad("unsupported overlay metadata")};x.Name="trusted."+strings.TrimPrefix(x.Name,"trusted.overlay.");out.attrs=append(out.attrs,x);continue};if len(x.Value)!=0{return out,composeFSBad("unsupported whiteout directory marker")};if x.Name=="user.overlay.whiteouts"{du=true}else{dt=true}
  case "trusted.overlay.overlay.opaque","user.overlay.opaque":
-  if v.version==0||!bytes.Equal(x.Value,[]byte("x")){return out,composeFSBad("unsupported whiteout opaque marker")};if x.Name=="user.overlay.opaque"{ou=true}else{ot=true}
+  if v.version==0{if !strings.HasPrefix(x.Name,"trusted.overlay.overlay."){return out,composeFSBad("unsupported overlay metadata")};x.Name="trusted."+strings.TrimPrefix(x.Name,"trusted.overlay.");out.attrs=append(out.attrs,x);continue};if !bytes.Equal(x.Value,[]byte("x")){return out,composeFSBad("unsupported whiteout opaque marker")};if x.Name=="user.overlay.opaque"{ou=true}else{ot=true}
  case "trusted.overlay.opaque":if id!=v.v.root||!bytes.Equal(x.Value,[]byte("y")){return out,composeFSBad("unsupported opaque directory")}
  default:
   if strings.HasPrefix(x.Name,"trusted.overlay.overlay."){x.Name="trusted."+strings.TrimPrefix(x.Name,"trusted.overlay.")}else if strings.HasPrefix(x.Name,"trusted.overlay.")||strings.HasPrefix(x.Name,"user.overlay."){return out,composeFSBad("unsupported overlay metadata")}

@@ -1,0 +1,11 @@
+// squashXZ bounds the prior independently qualified portable XZ helper
+// by the exact indexed logical size before invoking it on one stream.
+func squashXZ(b []byte,maxSize int)([]byte,error){
+ if len(b)<24||len(b)%4!=0{return nil,squashBad("XZ stream extent")};footer:=b[len(b)-12:];if string(footer[10:])!="YZ"||crc32.ChecksumIEEE(footer[4:10])!=binary.LittleEndian.Uint32(footer){return nil,squashBad("XZ footer")}
+ size:=(uint64(binary.LittleEndian.Uint32(footer[4:]))+1)*4;if size<8||size>uint64(len(b)-24){return nil,squashBad("XZ index extent")}
+ idx:=b[len(b)-12-int(size):len(b)-12];if idx[0]!=0||crc32.ChecksumIEEE(idx[:len(idx)-4])!=binary.LittleEndian.Uint32(idx[len(idx)-4:]){return nil,squashBad("XZ index integrity")}
+ at:=1;count,e:=n5XZVLI(idx[:len(idx)-4],&at);if e!=nil||count>uint64(len(idx)-at)/2{return nil,squashBad("XZ index count")}
+ var decoded uint64;for i:=uint64(0);i<count;i++{_,e=n5XZVLI(idx[:len(idx)-4],&at);if e!=nil{return nil,e};n,e:=n5XZVLI(idx[:len(idx)-4],&at);if e!=nil||n>uint64(maxSize)-decoded{return nil,squashBad("XZ decoded size limit")};decoded+=n}
+ if decoded==0{return nil,squashBad("empty compressed block")}
+ out,_,e:=n5XZSingle(b,int64(decoded));if e!=nil{return nil,e};return out,nil
+}
