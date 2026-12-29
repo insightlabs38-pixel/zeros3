@@ -1,0 +1,6 @@
+=== RUN   TestNARRepeatedOpenIndex3599
+actual original nodes=1213 initial=267612 bytes/44843 calls index-capacity=132608 queries=96 per-open=[{Read:25713617 Calls:4306484 Alloc:425676632 Wall:1.330327511s} {Read:25713617 Calls:4306484 Alloc:425667160 Wall:1.790490518s}] one-handle=[{Read:290477 Calls:46399 Alloc:5925224 Wall:13.552686ms} {Read:290477 Calls:46399 Alloc:5925128 Wall:22.205355ms}] reusable-index=[{Read:22865 Calls:1556 Alloc:1516040 Wall:1.094802ms} {Read:22865 Calls:1556 Alloc:1516040 Wall:1.68928ms}]
+actual holdout nodes=1215 initial=268034 bytes/44917 calls index-capacity=132608 queries=96 per-open=[{Read:25750554 Calls:4313691 Alloc:426421912 Wall:1.846644413s} {Read:25750554 Calls:4313691 Alloc:426416816 Wall:1.637608915s}] one-handle=[{Read:287324 Calls:46576 Alloc:6033264 Wall:31.043645ms} {Read:287324 Calls:46576 Alloc:6033392 Wall:17.830436ms}] reusable-index=[{Read:19290 Calls:1659 Alloc:1617440 Wall:1.056885ms} {Read:19290 Calls:1659 Alloc:1617440 Wall:932.798µs}]
+--- PASS: TestNARRepeatedOpenIndex3599 (6.75s)
+PASS
+ok  	command-line-arguments	6.760s

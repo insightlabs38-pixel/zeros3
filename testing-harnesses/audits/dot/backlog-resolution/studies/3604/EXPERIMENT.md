@@ -1,0 +1,2 @@
+# Lazy parser scratch allocation on actual tiny and large NAR fixtures
+Same independently exact actual3603 parse/lookup scratch comparison, but allocate left/right name buffers only on first corresponding use, preserving tiny regular or single-name archive efficiency. No returned mutable parser state, read geometry unchanged. Compare actual large allocations and tiny raw-name root where eager parser scratch showed a small regression. Candidate only after exact standalone proof.

@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342221,9 +342221,9 @@
+ 	}
+ 	return nil
+ }
+-func (v *NARView) span() (narSpan, error) {
+-	var b [8]byte
+-	if e := v.read(b[:], v.at); e != nil {
++func (v *narMetadataParser) span() (narSpan, error) {
++	b := v.tiny[:8]
++	if e := v.read(b, v.at); e != nil {
+ 		return narSpan{}, e
+ 	}
+ 	v.at += 8
+@@ -342245,12 +342245,12 @@
+ 	v.at += k
+ 	return x, nil
+ }
+-func (v *NARView) token() (string, error) {
++func (v *narMetadataParser) token() (string, error) {
+ 	x, e := v.span()
+ 	if e != nil {
+ 		return "", e
+ 	}
+-	var b [16]byte
++	b := v.tiny[:]
+ 	if x.n > int64(len(b)) {
+ 		return "", narBad("unknown token")
+ 	}
+@@ -342259,7 +342259,7 @@
+ 	}
+ 	return string(b[:x.n]), nil
+ }
+-func (v *NARView) want(s string) error {
++func (v *narMetadataParser) want(s string) error {
+ 	k, e := v.token()
+ 	if e != nil {
+ 		return e
+@@ -342269,8 +342269,14 @@
+ 	}
+ 	return nil
+ }
+-func (v *NARView) compare(a, b narSpan) (int, error) {
+-	var p, q [1024]byte
++func (v *narMetadataParser) compare(a, b narSpan) (int, error) {
++	if v.left == nil {
++		v.left = make([]byte, 1024)
++	}
++	if v.right == nil {
++		v.right = make([]byte, 1024)
++	}
++	p, q := v.left, v.right
+ 	for off := int64(0); off < min(a.n, b.n); {
+ 		n := min(int64(len(p)), min(a.n, b.n)-off)
+ 		if e := v.read(p[:n], a.off+off); e != nil {
+@@ -342286,8 +342292,7 @@
+ 	}
+ 	return cmp.Compare(a.n, b.n), nil
+ }
+-func (v *NARView) compareString(a narSpan, b string) (int, error) {
+-	var p [1024]byte
++func (v *NARView) compareString(a narSpan, b string, p []byte) (int, error) {
+ 	for off := int64(0); off < min(a.n, int64(len(b))); {
+ 		n := min(int64(len(p)), min(a.n, int64(len(b)))-off)
+ 		if e := v.read(p[:n], a.off+off); e != nil {
+@@ -342300,11 +342305,14 @@
+ 	}
+ 	return cmp.Compare(a.n, int64(len(b))), nil
+ }
+-func (v *NARView) nameValid(a narSpan) error {
++func (v *narMetadataParser) nameValid(a narSpan) error {
+ 	if a.n == 0 {
+ 		return narBad("empty entry name")
+ 	}
+-	var p [1024]byte
++	if v.left == nil {
++		v.left = make([]byte, 1024)
++	}
++	p := v.left
+ 	for off := int64(0); off < a.n; {
+ 		n := min(int64(len(p)), a.n-off)
+ 		if e := v.read(p[:n], a.off+off); e != nil {
+@@ -342320,7 +342328,7 @@
+ 	}
+ 	return nil
+ }
+-func (v *NARView) start(parent int, name narSpan) (int, bool, error) {
++func (v *narMetadataParser) start(parent int, name narSpan) (int, bool, error) {
+ 	if e := v.want("("); e != nil {
+ 		return 0, false, e
+ 	}
+@@ -342391,10 +342399,11 @@
+ 		return nil, narBad("view geometry")
+ 	}
+ 	v := &NARView{r: r, offset: offset, size: length}
+-	if e := v.want("nix-archive-1"); e != nil {
++	parser := &narMetadataParser{NARView: v}
++	if e := parser.want("nix-archive-1"); e != nil {
+ 		return nil, e
+ 	}
+-	id, dir, e := v.start(-1, narSpan{})
++	id, dir, e := parser.start(-1, narSpan{})
+ 	if e != nil {
+ 		return nil, e
+ 	}
+@@ -342404,7 +342413,7 @@
+ 	}
+ 	for len(stack) > 0 {
+ 		f := &stack[len(stack)-1]
+-		k, e := v.token()
++		k, e := parser.token()
+ 		if e != nil {
+ 			return nil, e
+ 		}
+@@ -342414,7 +342423,7 @@
+ 			v.children = append(v.children, f.children...)
+ 			stack = stack[:len(stack)-1]
+ 			if len(stack) > 0 {
+-				if e = v.want(")"); e != nil {
++				if e = parser.want(")"); e != nil {
+ 					return nil, e
+ 				}
+ 			}
+@@ -342423,21 +342432,21 @@
+ 		if k != "entry" {
+ 			return nil, narBad("directory entry token")
+ 		}
+-		if e = v.want("("); e != nil {
++		if e = parser.want("("); e != nil {
+ 			return nil, e
+ 		}
+-		if e = v.want("name"); e != nil {
++		if e = parser.want("name"); e != nil {
+ 			return nil, e
+ 		}
+-		name, e := v.span()
++		name, e := parser.span()
+ 		if e != nil {
+ 			return nil, e
+ 		}
+-		if e = v.nameValid(name); e != nil {
++		if e = parser.nameValid(name); e != nil {
+ 			return nil, e
+ 		}
+ 		if len(f.children) > 0 {
+-			d, e := v.compare(f.last, name)
++			d, e := parser.compare(f.last, name)
+ 			if e != nil {
+ 				return nil, e
+ 			}
+@@ -342446,17 +342455,17 @@
+ 			}
+ 		}
+ 		f.last = name
+-		if e = v.want("node"); e != nil {
++		if e = parser.want("node"); e != nil {
+ 			return nil, e
+ 		}
+-		child, isDir, e := v.start(f.id, name)
++		child, isDir, e := parser.start(f.id, name)
+ 		if e != nil {
+ 			return nil, e
+ 		}
+ 		f.children = append(f.children, child)
+ 		if isDir {
+ 			stack = append(stack, narFrame{id: child})
+-		} else if e = v.want(")"); e != nil {
++		} else if e = parser.want(")"); e != nil {
+ 			return nil, e
+ 		}
+ 	}
+@@ -342548,6 +342557,7 @@
+ 		return v.Node(0)
+ 	}
+ 	id := 0
++	var scratch [1024]byte
+ 	for _, part := range strings.Split(strings.TrimPrefix(path, "/"), "/") {
+ 		if part == "" || part == "." || part == ".." || strings.IndexByte(part, 0) >= 0 {
+ 			return NARNode{}, narBad("noncanonical path")
+@@ -342559,7 +342569,7 @@
+ 		lo, hi := n.first, n.first+n.count
+ 		for lo < hi {
+ 			mid := lo + (hi-lo)/2
+-			d, e := v.compareString(v.nodes[v.children[mid]].name, part)
++			d, e := v.compareString(v.nodes[v.children[mid]].name, part, scratch[:])
+ 			if e != nil {
+ 				return NARNode{}, e
+ 			}
+@@ -342573,7 +342583,7 @@
+ 			return NARNode{}, os.ErrNotExist
+ 		}
+ 		id = v.children[lo]
+-		d, e := v.compareString(v.nodes[id].name, part)
++		d, e := v.compareString(v.nodes[id].name, part, scratch[:])
+ 		if e != nil {
+ 			return NARNode{}, e
+ 		}
+@@ -342613,3 +342623,9 @@
+ 	}
+ 	return int(n), nil
+ }
++
++type narMetadataParser struct {
++	*NARView
++	tiny        [16]byte
++	left, right []byte
++}
