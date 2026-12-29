@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31467,6 +31467,22 @@
+ 	Quarantine string            `json:"quarantine"`
+ }
+ 
++// journalTailCopy writes a new quarantine file sparsely only for complete
++// all-zero buffers. The caller hashes the full logical bytes separately and
++// sets the exact logical size before syncing the file.
++type journalTailCopy struct {
++ out *os.File
++ sparse bool
++}
++func (w *journalTailCopy) Write(p []byte)(int,error){
++ if len(p)>0 && volIsZero(p) {
++  if _,err:=w.out.Seek(int64(len(p)),io.SeekCurrent);err!=nil{return 0,err}
++  w.sparse=true
++  return len(p),nil
++ }
++ return w.out.Write(p)
++}
++
+ // discardJournalTail moves the bytes past d.Offset into a new quarantine
+ // directory, durably, and only then cuts the journal there and syncs it.
+ func discardJournalTail(f *os.File, journalPath string, d *journalDamage, v tailVerdict) (*tailRecovery, error) {
+@@ -31487,9 +31503,13 @@
+ 	// Hash and copy the exact observed extent without a tail-sized allocation.
+ 	// A short underlying source is not a successful quarantine; never cut it.
+ 	h := sha256.New()
+-	n, err := io.CopyN(io.MultiWriter(out, h), io.NewSectionReader(f, d.Offset, rec.Bytes), rec.Bytes)
++	sparse := &journalTailCopy{out:out}
++	n, err := io.CopyN(io.MultiWriter(sparse, h), io.NewSectionReader(f, d.Offset, rec.Bytes), rec.Bytes)
+ 	if err == nil && n != rec.Bytes {
+ 		err = io.ErrUnexpectedEOF
++	}
++ 	if err == nil && sparse.sparse {
++		err = out.Truncate(rec.Bytes) // required if the last writes were holes
+ 	}
+ 	if err == nil {
+ 		rec.SHA256 = hex.EncodeToString(h.Sum(nil))
