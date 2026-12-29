@@ -1,0 +1,60 @@
+patching file full.go
+selected 62 declarations, 6 imports, 37102 bytes
+=== RUN   TestParquetEncodingArena3666
+=== RUN   TestParquetEncodingArena3666/cols128-rg32.parquet
+    regression_test.go:12: existing limit retained parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+    regression_test.go:15: physical=1664760 footer=466834 groups=64 cols=128 alloc old=2152596/2152588 new=2152588/2152588 objects old=8529/8529 new=849/849 time old=7.988614ms/7.381612ms new=7.215597ms/7.292395ms
+=== RUN   TestParquetEncodingArena3666/cols128-rg16.parquet
+    regression_test.go:12: existing limit retained parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+    regression_test.go:15: physical=2404584 footer=918419 groups=128 cols=128 alloc old=4252300/4252304 new=4252300/4252300 objects old=16785/16785 new=1425/1425 time old=15.475991ms/16.016087ms new=16.057121ms/15.119443ms
+=== RUN   TestParquetEncodingArena3666/cols256-rg16.parquet
+    regression_test.go:12: existing limit retained parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+    regression_test.go:15: physical=4815318 footer=1845689 groups=128 cols=256 alloc old=8499596/8499596 new=8499596/8499596 objects old=33426/33426 new=2706/2706 time old=30.262514ms/28.881343ms new=27.591976ms/28.587737ms
+=== RUN   TestParquetEncodingArena3666/cols256-rg8.parquet
+    regression_test.go:12: existing limit retained parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values
+    regression_test.go:15: physical=7512466 footer=3599417 groups=256 cols=256 alloc old=16810888/16810892 new=16810896/16810896 objects old=66322/66322 new=4882/4882 time old=59.687801ms/59.692118ms new=59.758391ms/59.182551ms
+=== RUN   TestParquetEncodingArena3666/cols32-rg32.parquet
+    regression_test.go:15: physical=416344 footer=117256 groups=64 cols=32 alloc old=545672/545672 new=545672/545672 objects old=2191/2191 new=271/271 time old=1.61752ms/1.728851ms new=1.55945ms/1.540711ms
+    regression_test.go:15: physical=416344 footer=117256 groups=64 cols=32 alloc old=545672/545672 new=545672/545672 objects old=2191/2191 new=271/271 time old=1.591876ms/1.498633ms new=1.600251ms/1.603303ms
+=== RUN   TestParquetEncodingArena3666/cols64-rg64.parquet
+    regression_test.go:15: physical=634665 footer=122985 groups=32 cols=64 alloc old=564232/564232 new=564232/564232 objects old=2224/2224 new=304/304 time old=1.522819ms/1.68877ms new=1.541355ms/1.608667ms
+    regression_test.go:15: physical=634665 footer=122985 groups=32 cols=64 alloc old=564232/564232 new=564232/564232 objects old=2224/2224 new=304/304 time old=1.609207ms/1.592412ms new=1.566187ms/1.560904ms
+=== RUN   TestParquetEncodingArena3666/cols64-rg32.parquet
+    regression_test.go:15: physical=832707 footer=233459 groups=64 cols=64 alloc old=1081480/1081484 new=1081484/1081484 objects old=4304/4304 new=464/464 time old=3.60247ms/3.749329ms new=3.635903ms/3.693728ms
+    regression_test.go:15: physical=832707 footer=233459 groups=64 cols=64 alloc old=1081484/1081484 new=1081484/1081484 objects old=4304/4304 new=464/464 time old=3.552149ms/3.735962ms new=3.469952ms/3.677864ms
+=== RUN   TestParquetEncodingArena3666/snappy.parquet
+    regression_test.go:15: physical=128210 footer=3078 groups=8 cols=3 alloc old=9992/9992 new=9992/9992 objects old=74/74 new=74/74 time old=38.25µs/32.626µs new=41.5µs/33.663µs
+    regression_test.go:15: physical=128210 footer=3078 groups=8 cols=3 alloc old=9992/9992 new=9992/9992 objects old=74/74 new=74/74 time old=35.789µs/34.063µs new=34.632µs/33.152µs
+=== RUN   TestParquetEncodingArena3666/gzip.parquet
+    regression_test.go:15: physical=82457 footer=1466 groups=4 cols=3 alloc old=5416/5416 new=5416/5416 objects old=34/34 new=34/34 time old=21.983µs/17.005µs new=18.856µs/18.422µs
+    regression_test.go:15: physical=82457 footer=1466 groups=4 cols=3 alloc old=5416/5416 new=5416/5416 objects old=34/34 new=34/34 time old=16.86µs/16.742µs new=16.009µs/17.561µs
+=== RUN   TestParquetEncodingArena3666/zstd.parquet
+    regression_test.go:15: physical=103271 footer=5118 groups=16 cols=3 alloc old=16840/16840 new=16840/16840 objects old=82/82 new=82/82 time old=87.524µs/63.365µs new=68.736µs/69.317µs
+    regression_test.go:15: physical=103271 footer=5118 groups=16 cols=3 alloc old=16840/16840 new=16840/16840 objects old=82/82 new=82/82 time old=62.709µs/73.325µs new=73.666µs/68.2µs
+=== RUN   TestParquetEncodingArena3666/cols32-rg32-dict.parquet
+    regression_test.go:15: physical=519783 footer=170533 groups=64 cols=32 alloc old=627592/627592 new=627592/627592 objects old=4239/4239 new=4239/4239 time old=2.45174ms/2.452068ms new=2.317326ms/2.236903ms
+    regression_test.go:15: physical=519783 footer=170533 groups=64 cols=32 alloc old=627592/627592 new=627592/627592 objects old=4239/4239 new=4239/4239 time old=2.459471ms/2.306678ms new=2.407265ms/2.399694ms
+=== RUN   TestParquetEncodingArena3666/cols64-rg64-mixed.parquet
+    regression_test.go:15: physical=697739 footer=162341 groups=32 cols=64 alloc old=613384/613384 new=613384/613384 objects old=3248/3248 new=2288/2288 time old=2.082725ms/2.238768ms new=2.131837ms/2.228029ms
+    regression_test.go:15: physical=697739 footer=162341 groups=32 cols=64 alloc old=613384/613384 new=613384/613384 objects old=3248/3248 new=2288/2288 time old=2.239094ms/2.122755ms new=2.282649ms/2.299455ms
+=== RUN   TestParquetEncodingArena3666/cols64-rg32-mixed.parquet
+    regression_test.go:15: physical=985633 footer=315307 groups=64 cols=64 alloc old=1196172/1196172 new=1196172/1196172 objects old=6352/6352 new=4432/4432 time old=5.297735ms/5.082025ms new=5.207784ms/5.280011ms
+    regression_test.go:15: physical=985633 footer=315307 groups=64 cols=64 alloc old=1196172/1196172 new=1196172/1196168 objects old=6352/6352 new=4432/4432 time old=5.176943ms/5.005877ms new=5.060081ms/5.132531ms
+--- PASS: TestParquetEncodingArena3666 (4.24s)
+    --- PASS: TestParquetEncodingArena3666/cols128-rg32.parquet (0.18s)
+    --- PASS: TestParquetEncodingArena3666/cols128-rg16.parquet (0.32s)
+    --- PASS: TestParquetEncodingArena3666/cols256-rg16.parquet (0.58s)
+    --- PASS: TestParquetEncodingArena3666/cols256-rg8.parquet (2.48s)
+    --- PASS: TestParquetEncodingArena3666/cols32-rg32.parquet (0.07s)
+    --- PASS: TestParquetEncodingArena3666/cols64-rg64.parquet (0.07s)
+    --- PASS: TestParquetEncodingArena3666/cols64-rg32.parquet (0.14s)
+    --- PASS: TestParquetEncodingArena3666/snappy.parquet (0.00s)
+    --- PASS: TestParquetEncodingArena3666/gzip.parquet (0.00s)
+    --- PASS: TestParquetEncodingArena3666/zstd.parquet (0.00s)
+    --- PASS: TestParquetEncodingArena3666/cols32-rg32-dict.parquet (0.10s)
+    --- PASS: TestParquetEncodingArena3666/cols64-rg64-mixed.parquet (0.09s)
+    --- PASS: TestParquetEncodingArena3666/cols64-rg32-mixed.parquet (0.20s)
+=== RUN   TestParquetEncodingDisjoint3666
+--- PASS: TestParquetEncodingDisjoint3666 (0.01s)
+PASS
+ok  	command-line-arguments	4.259s
