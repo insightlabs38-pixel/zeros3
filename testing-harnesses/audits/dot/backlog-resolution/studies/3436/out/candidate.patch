@@ -1,0 +1,206 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159263,7 +159263,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ee1fe2e4689cebe7928806feef3eca322ad833e1589b74f620ddeb3011dd6ddf"
++const rgProducerSource = "4b1adc4645534a0b734ef5a86e6f526bd59b8c26d18dd7365941d92a4d667cdc"
+ 
+ // END rgProducerSource
+ 
+@@ -342825,3 +342825,194 @@
+ 	}
+ 	return int(n), nil
+ }
++
++// FATProjectionOptions selects a directory on an immutable FAT generation.
++// Unix ownership and permissions are projection policy, not FAT metadata.
++// DOS timestamps are retained verbatim as an xattr, not interpreted as UTC.
++type FATProjectionOptions struct {
++	Offset, Length int64
++	Path           string
++	Verify         bool
++}
++type FATProjectionResult struct {
++	Tree, Volume, Path                                                       string
++	Generation, SourceGeneration                                             uint64
++	Format                                                                   int
++	Files, Directories, LogicalBytes, NamedBytes, CopiedBytes, VerifiedBytes int64
++}
++type fatProjectionClusters map[uint32]*[128]uint64
++
++func (m fatProjectionClusters) add(runs []FATRun) error {
++	for _, r := range runs {
++		for n := r.First; n < r.First+r.Count; n++ {
++			k, i := n>>13, n&8191
++			a := m[k]
++			if a == nil {
++				a = new([128]uint64)
++				m[k] = a
++			}
++			b := uint64(1) << uint(i&63)
++			if a[i>>6]&b != 0 {
++				return fatBad("source cluster shared between projected entries")
++			}
++			a[i>>6] |= b
++		}
++	}
++	return nil
++}
++func fatProjectionMetadata(n FATNode) []byte {
++	b := make([]byte, 25)
++	b[0] = 1
++	b[1] = n.Attributes
++	b[2] = n.CreationTenths
++	copy(b[3:14], n.ShortBytes)
++	binary.LittleEndian.PutUint16(b[14:], n.CreationDate)
++	binary.LittleEndian.PutUint16(b[16:], n.CreationTime)
++	binary.LittleEndian.PutUint16(b[18:], n.AccessDate)
++	binary.LittleEndian.PutUint16(b[20:], n.WriteDate)
++	binary.LittleEndian.PutUint16(b[22:], n.WriteTime)
++	return b[:24]
++}
++func (s *Store) ProjectFAT(volume string, gen uint64, o FATProjectionOptions) (res FATProjectionResult, err error) {
++	v, e := s.VolumeOpenFAT(volume, gen, o.Offset, o.Length)
++	if e != nil {
++		return res, e
++	}
++	defer v.Close()
++	source := v.owner.Root()
++	if o.Path == "" {
++		o.Path = "/"
++	}
++	root, e := v.Lookup(o.Path)
++	if e != nil {
++		return res, e
++	}
++	if !root.Directory {
++		return res, fatBad("projection source must be directory")
++	}
++	t, e := s.fileTreeNew()
++	if e != nil {
++		return res, e
++	}
++	defer t.Close()
++	composer := t.composer()
++	in, e := composer.open(ComposeSource{Volume: source.Volume, Generation: source.Gen})
++	if e != nil {
++		return res, e
++	}
++	res.Volume, res.SourceGeneration, res.Path, res.Format = source.Volume, source.Gen, o.Path, v.kind
++	claimed := fatProjectionClusters{}
++	var a, b []byte
++	attrs := func(path string, n FATNode, mode uint32) error {
++		uid, gid := uint32(0), uint32(0)
++		mtime := time.Unix(0, 0).UTC()
++		if e := t.SetAttr(path, FileTreeAttr{Mode: &mode, UID: &uid, GID: &gid, Mtime: &mtime}); e != nil {
++			return e
++		}
++		if n.EntryOffset < 0 {
++			return nil
++		}
++		return t.SetXattr(path, "user.zeros3.fat.entry.v1", fatProjectionMetadata(n))
++	}
++	var walk func(string, FATNode) error
++	walk = func(path string, n FATNode) error {
++		if n.Directory {
++			if n.EntryOffset != -1 || v.kind == 32 {
++				runs, _, e := v.chain(n.FirstCluster)
++				if e != nil {
++					return e
++				}
++				if e = claimed.add(runs); e != nil {
++					return e
++				}
++			}
++			mode := uint32(0o755)
++			if n.Attributes&1 != 0 {
++				mode = 0o555
++			}
++			if path != "/" {
++				if e := t.Mkdir(path, mode); e != nil {
++					return e
++				}
++			}
++			res.Directories++
++			if e := v.ListDir(n, func(child FATNode) error { return walk(strings.TrimSuffix(path, "/")+"/"+child.Name, child) }); e != nil {
++				return e
++			}
++			return attrs(path, n, mode)
++		}
++		f, e := v.openNode(n)
++		if e != nil {
++			return e
++		}
++		if e = claimed.add(f.runs); e != nil {
++			return e
++		}
++		mode := uint32(0o644)
++		if n.Attributes&1 != 0 {
++			mode = 0o444
++		}
++		h, e := t.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, mode)
++		if e != nil {
++			return e
++		}
++		project := func() error {
++			if e := h.Truncate(n.Size); e != nil {
++				return e
++			}
++			for _, r := range f.runs {
++				if r.Logical >= n.Size {
++					break
++				}
++				off, e := v.clusterOff(r.First)
++				if e != nil {
++					return e
++				}
++				length := min(int64(r.Count)*v.cluster, n.Size-r.Logical)
++				if e = composer.place(h, r.Logical, in, v.offset+off, length, nil); e != nil {
++					return e
++				}
++			}
++			if o.Verify && n.Size > 0 {
++				if len(a) == 0 {
++					a = make([]byte, 1<<20)
++					b = make([]byte, 1<<20)
++				}
++				for at := int64(0); at < n.Size; {
++					k := min(int64(len(a)), n.Size-at)
++					x, e := f.ReadAt(a[:k], at)
++					if e != nil || int64(x) != k {
++						return cmp.Or(e, io.ErrUnexpectedEOF)
++					}
++					y, e := h.ReadAt(b[:k], at)
++					if e != nil || int64(y) != k {
++						return cmp.Or(e, io.ErrUnexpectedEOF)
++					}
++					if !bytes.Equal(a[:k], b[:k]) {
++						return fatBad("staged projection bytes differ")
++					}
++					res.VerifiedBytes += k
++					at += k
++				}
++			}
++			return nil
++		}
++		e = cmp.Or(project(), h.Close())
++		if e != nil {
++			return e
++		}
++		res.Files++
++		res.LogicalBytes += n.Size
++		return attrs(path, n, mode)
++	}
++	if e = walk("/", root); e != nil {
++		return res, e
++	}
++	res.NamedBytes, res.CopiedBytes = composer.named, composer.copied
++	out, e := t.Commit()
++	if e != nil {
++		return res, e
++	}
++	res.Tree, res.Generation = out.Tree, out.Gen
++	return res, nil
++}
