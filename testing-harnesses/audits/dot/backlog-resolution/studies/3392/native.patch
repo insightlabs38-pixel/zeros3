@@ -1,0 +1,194 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342449,7 +342449,7 @@
+ 	}
+ 	flags := extLE32(b, 32)
+ 	links := extLE16(b, 26)
+-	if kind != 0x4000 && kind != 0x8000 && kind != 0xa000 || size < 0 || size > int64(1<<32)*v.block || links == 0 || flags&^uint32(0x80000) != 0 {
++	if kind != 0x4000 && kind != 0x8000 && kind != 0xa000 || size < 0 || size > int64(1<<32)*v.block || links == 0 || flags&^uint32(0x81000) != 0 || flags&0x1000 != 0 && kind != 0x4000 {
+ 		return z, extBad("unsupported inode kind, flags or geometry")
+ 	}
+ 	seed := extCRC(extCRC(v.seed, extWord(n)), b[100:104])
+@@ -342711,6 +342711,9 @@
+ 	if r.Mode&0xf000 != 0x4000 || r.Size <= 0 || r.Size%v.block != 0 {
+ 		return extBad("directory geometry")
+ 	}
++	if r.Flags&0x1000 != 0 {
++		return v.listHTree(r, fn)
++	}
+ 	b := make([]byte, v.block)
+ 	dot, dotdot := false, false
+ 	for off := int64(0); off < r.Size; off += v.block {
+@@ -342728,7 +342731,7 @@
+ 			if end-at < 8 {
+ 				return extBad("directory entry header")
+ 			}
+-			ino, rec, l, k := extLE32(b, at), int(extLE16(b, at+4)), int(b[at+6]), b[at+7]
++			ino, rec, l, k := extLE32(b, at), extDirRecLen(b, at+4, v.block), int(b[at+6]), b[at+7]
+ 			if v.inc&2 == 0 {
+ 				l = int(extLE16(b, at+6))
+ 				k = 0
+@@ -342815,3 +342818,163 @@
+ 	}
+ 	return node, nil
+ }
++
++// extDirRecLen decodes the on-disk 16-bit directory length, including the
++// ext4 large block sentinel. It does not permit records beyond one block.
++func extDirRecLen(b []byte, at int, block int64) int {
++	r := int(extLE16(b, at))
++	if block >= 65536 {
++		if r == 0 || r == 65535 {
++			return int(block)
++		}
++		return r&65532 | (r&3)<<16
++	}
++	return r
++}
++func (v *ExtFSView) listHTree(r ExtFSNode, fn func(ExtFSEntry) error) error {
++	blocks := r.Size / v.block
++	if blocks < 2 || r.Size%v.block != 0 {
++		return extBad("HTree directory geometry")
++	}
++	// Directories in the supported profile have a 32-bit byte length. A bit
++	// per logical directory block detects aliases/cycles without storing names.
++	seen := make([]byte, (blocks+7)/8)
++	seen[0] = 1
++	countSeen := int64(1)
++	mark := func(k int64) error {
++		if k <= 0 || k >= blocks || seen[k/8]&(1<<uint(k%8)) != 0 {
++			return extBad("HTree repeated or out-of-range block")
++		}
++		seen[k/8] |= 1 << uint(k%8)
++		countSeen++
++		return nil
++	}
++	read := func(k int64) ([]byte, error) {
++		b := make([]byte, v.block)
++		_, e := v.readNodeAt(r, b, k*v.block)
++		return b, e
++	}
++	root, e := read(0)
++	if e != nil {
++		return e
++	}
++	if extLE32(root, 0) != r.Inode || extDirRecLen(root, 4, v.block) != 12 || root[6] != 1 || string(root[8:9]) != "." || extDirRecLen(root, 16, v.block) != len(root)-12 || root[18] != 2 || string(root[20:22]) != ".." || extLE32(root, 24) != 0 || root[29] != 8 || root[30] > 2 || root[31] != 0 {
++		return extBad("HTree root header")
++	}
++	parent, e := v.Inode(extLE32(root, 12))
++	if e != nil {
++		return e
++	}
++	if parent.Mode&0xf000 != 0x4000 {
++		return extBad("HTree parent inode")
++	}
++	var walk func([]byte, int, int) error
++	leaf := func(b []byte) error {
++		end := len(b)
++		if v.checksum {
++			if end < 12 || extLE32(b, end-12) != 0 || extLE16(b, end-8) != 12 || b[end-6] != 0 || b[end-5] != 0xde || extCRC(r.seed, b[:end-12]) != extLE32(b, end-4) {
++				return extBad("HTree leaf checksum")
++			}
++			end -= 12
++		}
++		for at := 0; at < end; {
++			if end-at < 8 {
++				return extBad("HTree leaf header")
++			}
++			n, rec, l, k := extLE32(b, at), extDirRecLen(b, at+4, v.block), int(b[at+6]), b[at+7]
++			if v.inc&2 == 0 {
++				l = int(extLE16(b, at+6))
++				k = 0
++			}
++			if rec < 8 || rec%4 != 0 || rec > end-at || l > rec-8 {
++				return extBad("HTree leaf extent")
++			}
++			if n != 0 {
++				name := b[at+8 : at+8+l]
++				if l == 0 || bytes.IndexByte(name, 0) >= 0 || bytes.IndexByte(name, '/') >= 0 || string(name) == "." || string(name) == ".." {
++					return extBad("HTree leaf name")
++				}
++				x, e := v.Inode(n)
++				if e != nil {
++					return e
++				}
++				want := byte(1)
++				if x.Mode&0xf000 == 0x4000 {
++					want = 2
++				} else if x.Mode&0xf000 == 0xa000 {
++					want = 7
++				}
++				if k != 0 && k != want {
++					return extBad("HTree leaf type")
++				}
++				if e = fn(ExtFSEntry{Name: append([]byte(nil), name...), Node: x}); e != nil {
++					return e
++				}
++			}
++			at += rec
++		}
++		return nil
++	}
++	walk = func(b []byte, off, depth int) error {
++		if off+8 > len(b) {
++			return extBad("HTree index header")
++		}
++		limit, count := int(extLE16(b, off)), int(extLE16(b, off+2))
++		tail := off + limit*8
++		wantTail := len(b)
++		if v.checksum {
++			wantTail -= 8
++		}
++		if limit <= 0 || count <= 0 || count > limit || tail != wantTail {
++			return extBad("HTree index geometry")
++		}
++		if v.checksum {
++			if extLE32(b, tail) != 0 {
++				return extBad("HTree index tail")
++			}
++			crc := extCRC(extCRC(r.seed, b[:off+count*8]), b[tail:tail+4])
++			crc = extCRC(crc, []byte{0, 0, 0, 0})
++			if crc != extLE32(b, tail+4) {
++				return extBad("HTree index checksum")
++			}
++		}
++		var prev uint32
++		for i := 0; i < count; i++ {
++			at := off + i*8
++			hv := uint32(0)
++			if i > 0 {
++				hv = extLE32(b, at)
++				if hv < prev {
++					return extBad("HTree hash order")
++				}
++			}
++			prev = hv
++			k := int64(extLE32(b, at+4))
++			if e := mark(k); e != nil {
++				return e
++			}
++			z, e := read(k)
++			if e != nil {
++				return e
++			}
++			if depth > 0 {
++				if extLE32(z, 0) != 0 || extDirRecLen(z, 4, v.block) != len(z) || z[6] != 0 || z[7] != 0 {
++					return extBad("HTree interior header")
++				}
++				if e = walk(z, 8, depth-1); e != nil {
++					return e
++				}
++			} else if e = leaf(z); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	if e = walk(root, 32, int(root[30])); e != nil {
++		return e
++	}
++	if countSeen != blocks {
++		return extBad("HTree unreferenced directory blocks")
++	}
++	return nil
++}
