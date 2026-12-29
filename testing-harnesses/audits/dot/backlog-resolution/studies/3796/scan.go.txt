@@ -1,0 +1,127 @@
+		type pattern struct {
+			pat     [4]byte
+			uniform bool
+		}
+		type patternKey struct {
+			sum  [32]byte
+			clen uint32
+		}
+		cached := map[patternKey]pattern{}
+		i := 0
+		for at < total {
+			if e := ctx.Err(); e != nil {
+				return e
+			}
+			off := uint64(at * bs)
+			for i < len(periodic) && periodic[i].hi <= off {
+				i++
+			}
+			if i == len(periodic) {
+				if e := zero(total - at); e != nil {
+					return e
+				}
+				break
+			}
+			x := periodic[i]
+			if x.lo > off && x.lo-off >= uint64(bs) {
+				if e := zero(int64((x.lo - off) / uint64(bs))); e != nil {
+					return e
+				}
+				continue
+			}
+			if x.lo <= off && x.hi-off >= uint64(bs) {
+				n := int64((x.hi - off) / uint64(bs))
+				if x.kind == volZero {
+					if e := zero(n); e != nil {
+						return e
+					}
+					continue
+				}
+				if x.kind == volData && x.clen >= 4 && x.clen%4 == 0 {
+					key := patternKey{x.sum, x.clen}
+					p, ok := cached[key]
+					if !ok {
+						body, e := r.s.casRead(x.sum)
+						if e != nil {
+							return e
+						}
+						if len(body) != int(x.clen) || sha256.Sum256(body) != x.sum {
+							return errRepCorrupt
+						}
+						res.SourceReadBytes += int64(len(body))
+						p.uniform = true
+						copy(p.pat[:], body[:4])
+						for off := 4; off < len(body); off += 4 {
+							if !bytes.Equal(body[off:off+4], p.pat[:]) {
+								p.uniform = false
+								break
+							}
+						}
+						cached[key] = p
+					}
+					if p.uniform {
+						phase := int((x.phase + off - x.lo) % 4)
+						pat := [4]byte{p.pat[phase], p.pat[(phase+1)%4], p.pat[(phase+2)%4], p.pat[(phase+3)%4]}
+						if pat == ([4]byte{}) {
+							if e := zero(n); e != nil {
+								return e
+							}
+							continue
+						}
+						if withCRC {
+							res.CRC32 = androidSparseRepeatCRC(res.CRC32, pat, uint64(n*bs/4))
+						}
+						if e := add(0xcac2, pat, n); e != nil {
+							return e
+						}
+						continue
+					}
+				}
+			}
+			// Any mixed or partial output block uses the original exact physical read.
+			var pat [4]byte
+			uniform := true
+			for n := int64(0); n < bs; {
+				q := scratch[:min(int64(len(scratch)), bs-n)]
+				k, e := r.ReadAt(q, int64(off)+n)
+				if e != nil || k != len(q) {
+					if e == nil {
+						e = io.ErrUnexpectedEOF
+					}
+					return e
+				}
+				res.SourceReadBytes += int64(k)
+				if n == 0 {
+					copy(pat[:], q[:4])
+				}
+				if uniform {
+					for j := 0; j < len(q); j += 4 {
+						if binary.LittleEndian.Uint32(q[j:]) != binary.LittleEndian.Uint32(pat[:]) {
+							uniform = false
+							break
+						}
+					}
+				}
+				if withCRC {
+					res.CRC32 = crc32.Update(res.CRC32, crc32.IEEETable, q)
+				}
+				n += int64(len(q))
+			}
+			k := uint16(0xcac1)
+			if uniform {
+				if pat == ([4]byte{}) {
+					k = 0xcac3
+				} else {
+					k = 0xcac2
+				}
+			} else {
+				pat = [4]byte{}
+			}
+			if e := add(k, pat, 1); e != nil {
+				return e
+			}
+		}
+		if e := zero(total - at); e != nil {
+			return e
+		}
+		return flush()
