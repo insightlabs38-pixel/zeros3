@@ -1,0 +1,100 @@
+// xzStreamLead reverses a validated length-preserving leading filter. The
+// dictionary belongs to the LZMA2 decoder, so never modify the incoming bytes.
+type xzStreamLead struct {
+ id byte
+ distance, at int
+ history [256]byte
+ position uint32
+ carry [3]byte
+ used int
+ scratch []byte
+}
+func (s *xzStreamLead) feed(p []byte) []byte {
+ n := len(p)+s.used
+ if cap(s.scratch)<n { s.scratch=make([]byte,n) } else { s.scratch=s.scratch[:n] }
+ copy(s.scratch,s.carry[:s.used])
+ copy(s.scratch[s.used:],p)
+ if s.id==3 {
+  for i,v:=range s.scratch {
+   v+=s.history[s.at]; s.history[s.at]=v; s.scratch[i]=v
+   s.at++; if s.at==s.distance { s.at=0 }
+  }
+  return s.scratch
+ }
+ // Complete aligned words only. Short suffixes are passed unchanged on finish.
+ // ARM and PowerPC equations adapted from the 0BSD XZ Utils v5.8.1
+ // arm.c and powerpc.c (Igor Pavlov and Lasse Collin).
+ k:=n&^3
+ for i:=0;i<k;i+=4 {
+  pc:=s.position+uint32(i)
+  if s.id==7 {
+   v:=binary.LittleEndian.Uint32(s.scratch[i:])
+   if v>>24==0xeb { binary.LittleEndian.PutUint32(s.scratch[i:],0xeb000000|((v-((pc+8)>>2))&0xffffff)) }
+  } else {
+   v:=binary.BigEndian.Uint32(s.scratch[i:])
+   if v&0xfc000003==0x48000001 { binary.BigEndian.PutUint32(s.scratch[i:],0x48000001|(((v&0x03fffffc)-pc)&0x03fffffc)) }
+  }
+ }
+ s.used=copy(s.carry[:],s.scratch[k:])
+ s.position+=uint32(k)
+ return s.scratch[:k]
+}
+type xzStreamLeadWriter struct {
+ stages []xzStreamLead
+ out io.Writer
+ emitted int64
+}
+func (c *xzStreamLeadWriter) emit(p []byte) error {
+ if len(p)==0 { return nil }
+ n,e:=c.out.Write(p)
+ c.emitted+=int64(n)
+ if e!=nil { return e }
+ if n!=len(p) { return io.ErrShortWrite }
+ return nil
+}
+func (c *xzStreamLeadWriter) Write(p []byte)(int,error) {
+ taken:=0
+ for len(p)>0 {
+  k:=min(len(p),64<<10)
+  q:=p[:k]
+  for i:=range c.stages { q=c.stages[i].feed(q) }
+  if e:=c.emit(q);e!=nil { return taken,e }
+  taken+=k;p=p[k:]
+ }
+ return taken,nil
+}
+func (c *xzStreamLeadWriter) finish() error {
+ for i:=range c.stages {
+  s:=&c.stages[i]
+  q:=s.carry[:s.used];s.used=0
+  for j:=i+1;j<len(c.stages);j++ { q=c.stages[j].feed(q) }
+  if e:=c.emit(q);e!=nil { return e }
+ }
+ return nil
+}
+func readXZStreamLeads(body *bytes.Reader, n int)([]xzStreamLead,error) {
+ if n==0 { return nil,nil }
+ stages:=make([]xzStreamLead,n)
+ for i:=n-1;i>=0;i-- {
+  id,e:=xzStreamVLI(body);if e!=nil { return nil,e }
+  plen,e:=xzStreamVLI(body);if e!=nil { return nil,e }
+  s:=&stages[i]
+  switch id {
+  case 3:
+   if plen!=1 {return nil,fmt.Errorf("XZ Delta properties")}
+   v,e:=body.ReadByte();if e!=nil {return nil,e}
+   s.id=3;s.distance=int(v)+1
+  case 5,7:
+   if plen!=0 && plen!=4 {return nil,fmt.Errorf("XZ BCJ properties")}
+   if plen==4 {
+    var p [4]byte
+    if _,e:=io.ReadFull(body,p[:]);e!=nil {return nil,e}
+    s.position=binary.LittleEndian.Uint32(p[:])
+    if s.position&3!=0 {return nil,fmt.Errorf("XZ BCJ alignment")}
+   }
+   s.id=byte(id)
+  default: return nil,fmt.Errorf("XZ unsupported leading filter")
+  }
+ }
+ return stages,nil
+}
