@@ -1,0 +1,12 @@
+=== RUN   TestBacklogJournalGroupGrowth3709
+    regression_test.go:37: actual actual groups=129 requested buffer totals exact/geometric=692/692 retained=475/475
+    regression_test.go:47: native actual bytes=61065 records=129 keep=false alloc=66480/66480 wall=112.42µs/95.684µs exact
+    regression_test.go:47: native actual bytes=61065 records=129 keep=true alloc=111616/111616 wall=180.933µs/200.543µs exact
+    regression_test.go:37: actual growth groups=128 requested buffer totals exact/geometric=5668608/319848 retained=88097/107394
+    regression_test.go:47: native growth bytes=5668656 records=16384 keep=false alloc=7103696/1382736 wall=12.525036ms/12.611998ms exact
+    regression_test.go:47: native growth bytes=5668656 records=16384 keep=true alloc=12836048/7115088 wall=14.054593ms/12.370552ms exact
+    regression_test.go:37: actual stable groups=128 requested buffer totals exact/geometric=44286/44286 retained=44286/44286
+    regression_test.go:47: native stable bytes=5668656 records=16384 keep=false alloc=1097968/1097968 wall=11.146264ms/10.801112ms exact
+    regression_test.go:47: native stable bytes=5668656 records=16384 keep=true alloc=6830320/6830320 wall=12.892942ms/10.612927ms exact
+--- PASS: TestBacklogJournalGroupGrowth3709 (0.37s)
+PASS
