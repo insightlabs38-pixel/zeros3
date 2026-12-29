@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -327279,6 +327279,9 @@
+ 			if et != repTCI32 || n > 64 {
+ 				return repPQcorrupt("encodings list")
+ 			}
++			if len(c.Encodings) == 0 && n > cap(c.Encodings) {
++				c.Encodings = make([]int32, 0, n)
++			}
+ 			for i := 0; i < n; i++ {
+ 				v, err := r.I32()
+ 				if err != nil {

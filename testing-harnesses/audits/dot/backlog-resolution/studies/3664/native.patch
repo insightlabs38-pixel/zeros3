@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -327213,8 +327213,18 @@
+ 				return repPQlimitErr("%d chunks in a row group", n)
+ 			}
+ 			rg.Chunks = make([]repPQChunk, 0, min(n, 256))
++			// A row group owns its short encoding lists. Keep each borrowed slice
++			// capacity-limited so repeated fields cannot modify a neighboring chunk.
++			var encodings []int32
++			if n >= 8 {
++				encodings = make([]int32, 3*n)
++			}
+ 			for i := 0; i < n; i++ {
+-				c, err := repPQparseChunk(r)
++				var enc []int32
++				if encodings != nil {
++					enc = encodings[3*i:3*i:3*i+3]
++				}
++				c, err := repPQparseChunkWithEncodings(r, enc)
+ 				if err != nil {
+ 					return err
+ 				}
+@@ -327234,6 +327244,10 @@
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+ func repPQparseChunk(r *repTCReader) (repPQChunk, error) {
++	return repPQparseChunkWithEncodings(r, nil)
++}
++
++func repPQparseChunkWithEncodings(r *repTCReader, enc []int32) (repPQChunk, error) {
+ 	c := repPQChunk{DictOff: -1, DataOff: -1, ColIdx: [2]int64{-1, -1}, OffIdx: [2]int64{-1, -1}, Bloom: [2]int64{-1, -1}}
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -327243,7 +327257,7 @@
+ 			b, err = r.Binary()
+ 			c.FilePath = string(b)
+ 		case id == 3 && t == repTCStruct:
+-			err = repPQparseColumnMeta(r, &c)
++			err = repPQparseColumnMetaWithEncodings(r, &c, enc)
+ 		case id == 4 && t == repTCI64:
+ 			c.OffIdx[0], err = r.I64()
+ 		case id == 5 && t == repTCI32:
+@@ -327268,6 +327282,10 @@
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+ func repPQparseColumnMeta(r *repTCReader, c *repPQChunk) error {
++	return repPQparseColumnMetaWithEncodings(r, c, nil)
++}
++
++func repPQparseColumnMetaWithEncodings(r *repTCReader, c *repPQChunk, enc []int32) error {
+ 	return r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+ 		switch {
+@@ -327278,6 +327296,9 @@
+ 			}
+ 			if et != repTCI32 || n > 64 {
+ 				return repPQcorrupt("encodings list")
++			}
++			if c.Encodings == nil && n > 0 && n <= cap(enc) {
++				c.Encodings = enc[:0:n]
+ 			}
+ 			for i := 0; i < n; i++ {
+ 				v, err := r.I32()

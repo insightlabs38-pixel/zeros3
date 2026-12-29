@@ -1,0 +1,44 @@
+=== RUN   TestBacklogNativeParquetMetaReuse3641
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols128-rg32.parquet
+    regression_test.go:71: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid metadata comparison only
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=466846 mean wall old/new=4.454567ms/1.112967ms allocation=2152656/467072
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols128-rg16.parquet
+    regression_test.go:71: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid metadata comparison only
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=918431 mean wall old/new=45.433375ms/7.564135ms allocation=4252373/925824
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols256-rg16.parquet
+    regression_test.go:71: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid metadata comparison only
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=1845701 mean wall old/new=24.561969ms/1.315877ms allocation=8499664/1851520
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols256-rg8.parquet
+    regression_test.go:71: stock native metadata limit unchanged: parquetz3: limit exceeded: thriftcompactz3: limit exceeded: more than 262144 values; generic valid metadata comparison only
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=3599429 mean wall old/new=38.185766ms/1.211109ms allocation=16810965/3604608
+=== RUN   TestBacklogNativeParquetMetaReuse3641/snappy.parquet
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=3090 mean wall old/new=37.012µs/2.994µs allocation=10064/3328
+    regression_test.go:178: actual native encoded recipe bytes=5699 ordered emissions=63 source reads=198 error=<nil>
+    regression_test.go:226: full native decoder proof and exact range controls passed
+=== RUN   TestBacklogNativeParquetMetaReuse3641/gzip.parquet
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=1478 mean wall old/new=53.975µs/3.922µs allocation=5488/1664
+    regression_test.go:178: actual native encoded recipe bytes=0 ordered emissions=12 source reads=29 error=parquetz3: unsupported feature: no column chunk is logically decodable
+2026/12/29 04:04:06 zeros3: optional representation for manifest 01a2c10a-e652-7e31-a497-4525509872ca skipped: parquetz3: unsupported feature: no column chunk is logically decodable
+    regression_test.go:209: GZIP actual exact read/callback failure and ordinary native fallback
+=== RUN   TestBacklogNativeParquetMetaReuse3641/zstd.parquet
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=5130 mean wall old/new=39.733µs/3.141µs allocation=16912/5504
+    regression_test.go:178: actual native encoded recipe bytes=10673 ordered emissions=111 source reads=198 error=<nil>
+    regression_test.go:226: full native decoder proof and exact range controls passed
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols32-rg32.parquet
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=117268 mean wall old/new=1.344073ms/45.769µs allocation=545744/123008
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols64-rg64.parquet
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=122997 mean wall old/new=1.229757ms/20.033µs allocation=564304/131200
+=== RUN   TestBacklogNativeParquetMetaReuse3641/cols64-rg32.parquet
+    regression_test.go:142: metadata physical reads unchanged=3 bytes=233471 mean wall old/new=3.16412ms/105.038µs allocation=1081552/237696
+--- PASS: TestBacklogNativeParquetMetaReuse3641 (3.24s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols128-rg32.parquet (0.09s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols128-rg16.parquet (1.69s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols256-rg16.parquet (0.28s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols256-rg8.parquet (0.42s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/snappy.parquet (0.10s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/gzip.parquet (0.04s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/zstd.parquet (0.56s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols32-rg32.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols64-rg64.parquet (0.01s)
+    --- PASS: TestBacklogNativeParquetMetaReuse3641/cols64-rg32.parquet (0.03s)
+PASS

@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "a48d8e865b6cee16703f5ed45ab5e99b85fbbfc674209338c5b2764170f66130"
+ 
+ // END rgProducerSource
+ 
+@@ -326436,10 +326436,14 @@
+ // table) and the components it needs (through emit). An error wrapping ErrUnsupported,
+ // ErrCorrupt or ErrLimit means the file is not expressible and should be stored by CDC.
+ func repPQEncode(r io.ReaderAt, size int64, opt repPQOptions, emit repPQEmit) ([]byte, repPQSizes, repPQStats, error) {
++	return repPQEncodeAfter(r, size, opt, emit, nil)
++}
++
++func repPQEncodeAfter(r io.ReaderAt, size int64, opt repPQOptions, emit repPQEmit, prior *repPQFile) ([]byte, repPQSizes, repPQStats, error) {
+ 	opt.norm()
+ 	st := repPQStats{FileBytes: size, OpaqueWhy: map[string]int64{}, CompPages: map[string]int{}, CompBytes: map[string]int64{},
+ 		ClassBytes: map[string]int64{}, ClassCount: map[string]int{}}
+-	f, err := repPQOpen(r, size, opt.Limits)
++	f, err := repPQOpenAfter(r, size, opt.Limits, prior)
+ 	if err != nil {
+ 		return nil, repPQSizes{}, st, err
+ 	}
+@@ -326946,6 +326950,12 @@
+ // Open parses the footer of the Parquet file in r (size bytes). It reads the first four
+ // bytes, the last eight and the FileMetaData; no page is touched.
+ func repPQOpen(r io.ReaderAt, size int64, lim repPQLimits) (*repPQFile, error) {
++	return repPQOpenAfter(r, size, lim, nil)
++}
++
++// repPQOpenAfter always takes the ordinary fresh source observations. Only
++// a private, already validated identical metadata parse may be reused.
++func repPQOpenAfter(r io.ReaderAt, size int64, lim repPQLimits, prior *repPQFile) (*repPQFile, error) {
+ 	lim = lim.norm()
+ 	if size < 12 {
+ 		return nil, repPQcorrupt("%d bytes is too short for a Parquet file", size)
+@@ -326975,6 +326985,9 @@
+ 	if err := repPQreadFull(r, raw, size-8-fl); err != nil {
+ 		return nil, err
+ 	}
++	if prior != nil && prior.Size == size && prior.FooterOff == size-8-fl && prior.FooterLen == int(fl) && prior.lim == lim && bytes.Equal(prior.Raw, raw) {
++		return prior, nil
++	}
+ 	f := &repPQFile{Size: size, FooterOff: size - 8 - fl, FooterLen: int(fl), Raw: raw, lim: lim}
+ 	if err := f.parseMeta(raw); err != nil {
+ 		return nil, err
+@@ -331154,7 +331167,7 @@
+ 		if err = b.budget.inspect(remaining); err != nil {
+ 			return nil, err
+ 		}
+-		raw, _, _, err := repPQEncode(src, size, repPQOptions{Limits: lim, Target: target}, emit)
++		raw, _, _, err := repPQEncodeAfter(src, size, repPQOptions{Limits: lim, Target: target}, emit, f)
+ 		if err != nil {
+ 			return nil, err
+ 		}
