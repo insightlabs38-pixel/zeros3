@@ -1,0 +1,368 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -342179,6 +342179,7 @@
+ // path traversal or live mount is performed. Selected metadata is validated,
+ // not a claim that the entire filesystem or every unvisited inode is sound.
+ type ExtFSView struct {
++	uuid                                                                              [16]byte
+ 	r                                                                                 io.ReaderAt
+ 	offset, size, block, blocks, first, bpg, ipg, inodes, inodeSize, descSize, groups int64
+ 	inc, ro, seed                                                                     uint32
+@@ -342283,6 +342284,7 @@
+ 	if 1+(v.inodes-1)/v.ipg > v.groups || v.groups > (length-(v.first+1)*v.block)/v.descSize {
+ 		return nil, extBad("group geometry")
+ 	}
++	copy(v.uuid[:], b[104:120])
+ 	v.checksum = v.ro&0x400 != 0
+ 	v.seed = extCRC(math.MaxUint32, b[104:120])
+ 	if v.inc&0x2000 != 0 {
+@@ -342983,3 +342985,349 @@
+ 	}
+ 	return result, nil
+ }
++
++// ExtFSDelta is a read-only logical generation comparison. Physical
++// byte-change intervals come from the native volume generation model;
++// matching inode numbers or path timestamps never authorize equality.
++type ExtFSDeltaOptions struct{ OldOffset, OldLength, NewOffset, NewLength int64 }
++type ExtFSChange struct {
++	Path                                           string `json:"path"`
++	Kind                                           string `json:"kind"`
++	OldInode, NewInode                             uint32
++	MetadataChanged, ContentChanged, ContentProven bool
++	SameDataAsOldInode                             uint32 `json:"same_data_as_old_inode,omitempty"`
++}
++type ExtFSDeltaResult struct {
++	OldVolume, NewVolume                                             string
++	OldGeneration, NewGeneration                                     uint64
++	PhysicalProof                                                    bool
++	PhysicalChangedBytes, PhysicalCandidateBytes                     int64
++	Added, Removed, Changed, ProvenFiles, ProvenBytes, ComparedBytes int64
++}
++type extFSMapRun struct {
++	logical, n, physical int64
++	zero                 bool
++}
++
++func (v *ExtFSView) fileMap(r ExtFSNode) (runs []extFSMapRun, err error) {
++	if r.Mode&0xf000 != 0x8000 {
++		return nil, extBad("regular file mapping required")
++	}
++	if r.Size == 0 {
++		return nil, nil
++	}
++	err = v.mapRange(r, 0, (r.Size+v.block-1)/v.block, func(k, n, phys int64, zero bool) error {
++		for i := int64(0); i < n; i++ {
++			if e := v.dataBlock(phys + i); e != nil {
++				return e
++			}
++		}
++		start := k * v.block
++		length := min(n*v.block, r.Size-start)
++		if length > 0 {
++			runs = append(runs, extFSMapRun{start, length, v.offset + phys*v.block, zero})
++		}
++		return nil
++	})
++	return
++}
++func extFSRangeHits(r []VolumeRange, off, n int64) bool {
++	if n <= 0 {
++		return false
++	}
++	i := sort.Search(len(r), func(i int) bool { return r[i].Off+r[i].Len > off })
++	return i < len(r) && r[i].Off < off+n
++}
++func (v *ExtFSView) dirEntries(n uint32) (out []ExtFSEntry, err error) {
++	err = v.ListDir(n, func(x ExtFSEntry) error { out = append(out, x); return nil })
++	if err != nil {
++		return nil, err
++	}
++	slices.SortFunc(out, func(a, b ExtFSEntry) int { return bytes.Compare(a.Name, b.Name) })
++	for i := 1; i < len(out); i++ {
++		if bytes.Equal(out[i-1].Name, out[i].Name) {
++			return nil, extBad("duplicate directory name")
++		}
++	}
++	return
++}
++func (s *Store) ExtFSChangesFrom(oldVolume string, oldGen uint64, newVolume string, newGen uint64, o ExtFSDeltaOptions, emit func(ExtFSChange) error) (res ExtFSDeltaResult, err error) {
++	a, e := s.VolumeOpenExtFS(oldVolume, oldGen, o.OldOffset, o.OldLength)
++	if e != nil {
++		return res, e
++	}
++	defer a.Close()
++	b, e := s.VolumeOpenExtFS(newVolume, newGen, o.NewOffset, o.NewLength)
++	if e != nil {
++		return res, e
++	}
++	defer b.Close()
++	ar, br := a.owner.Root(), b.owner.Root()
++	res.OldVolume, res.NewVolume, res.OldGeneration, res.NewGeneration = ar.Volume, br.Volume, ar.Gen, br.Gen
++	// Partition changes and geometry changes retain exact content comparison
++	// without attempting to use block-map evidence from incompatible views.
++	var changed []VolumeRange
++	res.PhysicalProof = a.block == b.block && a.offset == b.offset && ar.geo == br.geo
++	if res.PhysicalProof {
++		for off := int64(0); ; {
++			candidates, next, e := s.volChanges(a.owner, b.owner, off, 4096)
++			if e != nil {
++				return res, e
++			}
++			// Candidate byte count is logical comparison scope, not measured reads.
++			for _, x := range candidates {
++				res.PhysicalCandidateBytes += x.Len
++			}
++			exact, more, e := volBytesDiffer(a.owner, b.owner, candidates, next, 4096)
++			if e != nil {
++				return res, e
++			}
++			for _, x := range exact {
++				changed = imgAddRange(changed, x.Off, x.Len)
++			}
++			if more == 0 {
++				break
++			}
++			if more <= off {
++				return res, extBad("volume change continuation")
++			}
++			off = more
++			// Cache budget only: if the changed range index is too large, exact
++			// file-by-file comparison remains available. Never claim a missed range.
++			if len(changed) > 1<<20 {
++				res.PhysicalProof = false
++				changed = nil
++				break
++			}
++		}
++		if res.PhysicalProof {
++			for _, x := range changed {
++				res.PhysicalChangedBytes += x.Len
++			}
++		}
++	}
++	sameFS := a.uuid == b.uuid && a.block == b.block
++	seenOld, seenNew := map[uint32]bool{}, map[uint32]bool{}
++	proven := map[uint32]bool{}
++	var readA, readB []byte
++	prove := func(x, y ExtFSNode) (bool, error) {
++		if !res.PhysicalProof || x.Mode&0xf000 != 0x8000 || y.Mode&0xf000 != 0x8000 || x.Size != y.Size {
++			return false, nil
++		}
++		p, e := a.fileMap(x)
++		if e != nil {
++			return false, e
++		}
++		q, e := b.fileMap(y)
++		if e != nil {
++			return false, e
++		}
++		if !slices.Equal(p, q) {
++			return false, nil
++		}
++		for _, r := range q {
++			if !r.zero && extFSRangeHits(changed, r.physical, r.n) {
++				return false, nil
++			}
++		}
++		return true, nil
++	}
++	recordProof := func(n ExtFSNode) {
++		if !proven[n.Inode] {
++			proven[n.Inode] = true
++			res.ProvenFiles++
++			res.ProvenBytes += n.Size
++		}
++	}
++	metaEqual := func(x, y ExtFSNode) (bool, error) {
++		if x.Mode != y.Mode || x.UID != y.UID || x.GID != y.GID || x.Links != y.Links {
++			return false, nil
++		}
++		xt, e := x.ModTime()
++		if e != nil {
++			return false, e
++		}
++		yt, e := y.ModTime()
++		if e != nil {
++			return false, e
++		}
++		if !xt.Equal(yt) {
++			return false, nil
++		}
++		p, e := a.Xattrs(x.Inode)
++		if e != nil {
++			return false, e
++		}
++		q, e := b.Xattrs(y.Inode)
++		if e != nil {
++			return false, e
++		}
++		if len(p) != len(q) {
++			return false, nil
++		}
++		for i := range p {
++			if p[i].Name != q[i].Name || !bytes.Equal(p[i].Value, q[i].Value) {
++				return false, nil
++			}
++		}
++		return true, nil
++	}
++	contentEqual := func(x, y ExtFSNode) (bool, error) {
++		if x.Size != y.Size {
++			return false, nil
++		}
++		if x.Size == 0 {
++			return true, nil
++		}
++		if len(readA) == 0 {
++			readA = make([]byte, 1<<20)
++			readB = make([]byte, 1<<20)
++		}
++		for at := int64(0); at < x.Size; {
++			n := min(int64(len(readA)), x.Size-at)
++			p, q := readA[:n], readB[:n]
++			if _, e := a.readNodeAt(x, p, at); e != nil {
++				return false, e
++			}
++			if _, e := b.readNodeAt(y, q, at); e != nil {
++				return false, e
++			}
++			res.ComparedBytes += n
++			if !bytes.Equal(p, q) {
++				return false, nil
++			}
++			at += n
++		}
++		return true, nil
++	}
++	var walk func(string, *ExtFSNode, *ExtFSNode) error
++	walk = func(path string, x, y *ExtFSNode) error {
++		row := ExtFSChange{Path: path}
++		var xk, yk uint16
++		if x != nil {
++			row.OldInode = x.Inode
++			xk = x.Mode & 0xf000
++		}
++		if y != nil {
++			row.NewInode = y.Inode
++			yk = y.Mode & 0xf000
++		}
++		switch {
++		case x == nil:
++			row.Kind = "added"
++			res.Added++
++			if sameFS && yk == 0x8000 {
++				if old, e := a.Inode(y.Inode); e == nil {
++					ok, e := prove(old, *y)
++					if e != nil {
++						return e
++					}
++					if ok {
++						row.ContentProven = true
++						row.SameDataAsOldInode = old.Inode
++						recordProof(*y)
++					}
++				}
++			}
++		case y == nil:
++			row.Kind = "removed"
++			res.Removed++
++		case xk != yk:
++			row.Kind = "replaced"
++			row.ContentChanged = true
++			row.MetadataChanged = true
++			res.Changed++
++		default:
++			equal, e := metaEqual(*x, *y)
++			if e != nil {
++				return e
++			}
++			row.MetadataChanged = !equal
++			if yk == 0x8000 {
++				ok, e := prove(*x, *y)
++				if e != nil {
++					return e
++				}
++				if ok {
++					recordProof(*y)
++					row.ContentProven = true
++					row.SameDataAsOldInode = x.Inode
++				} else {
++					same, e := contentEqual(*x, *y)
++					if e != nil {
++						return e
++					}
++					row.ContentChanged = !same
++				}
++			} else if yk == 0xa000 {
++				same, e := contentEqual(*x, *y)
++				if e != nil {
++					return e
++				}
++				row.ContentChanged = !same
++			}
++			if row.MetadataChanged || row.ContentChanged {
++				row.Kind = "changed"
++				res.Changed++
++			}
++		}
++		if row.Kind != "" && emit != nil {
++			if e := emit(row); e != nil {
++				return e
++			}
++		}
++		var p, q []ExtFSEntry
++		if xk == 0x4000 {
++			if seenOld[x.Inode] {
++				return extBad("old directory alias or cycle")
++			}
++			seenOld[x.Inode] = true
++			p, e = a.dirEntries(x.Inode)
++			if e != nil {
++				return e
++			}
++		}
++		if yk == 0x4000 {
++			if seenNew[y.Inode] {
++				return extBad("new directory alias or cycle")
++			}
++			seenNew[y.Inode] = true
++			q, e = b.dirEntries(y.Inode)
++			if e != nil {
++				return e
++			}
++		}
++		for i, j := 0, 0; i < len(p) || j < len(q); {
++			var name []byte
++			var old, new *ExtFSNode
++			if j == len(q) || i < len(p) && bytes.Compare(p[i].Name, q[j].Name) < 0 {
++				name = p[i].Name
++				old = &p[i].Node
++				i++
++			} else if i == len(p) || bytes.Compare(p[i].Name, q[j].Name) > 0 {
++				name = q[j].Name
++				new = &q[j].Node
++				j++
++			} else {
++				name = p[i].Name
++				old, new = &p[i].Node, &q[j].Node
++				i++
++				j++
++			}
++			if e = walk(strings.TrimSuffix(path, "/")+"/"+string(name), old, new); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	x, e := a.Inode(2)
++	if e != nil {
++		return res, e
++	}
++	y, e := b.Inode(2)
++	if e != nil {
++		return res, e
++	}
++	e = walk("/", &x, &y)
++	return res, e
++}

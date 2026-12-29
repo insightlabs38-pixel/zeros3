@@ -1,0 +1,32 @@
+{
+  "wire_sha": "2d2bcac94fcaedf91fbe406aae37f4bf20d156b7e09c17a36e9608fd2f440cda",
+  "rows": [
+    {
+      "path": "/alpha/sparse.bin",
+      "sha": "0befa4fe8e8c8b2aef889eda5592d0996393e898de86a653b1f48717e740bf3a",
+      "inode": 15,
+      "size": 7340032
+    },
+    {
+      "path": "/beta/go",
+      "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+      "inode": 14,
+      "size": 17142188
+    },
+    {
+      "path": "/beta/renamed",
+      "sha": "1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8",
+      "inode": 14,
+      "size": 17142188
+    },
+    {
+      "path": "/newdir/new.dat",
+      "sha": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+      "inode": 20,
+      "size": 4096
+    }
+  ],
+  "repair_code": 1,
+  "source_sha": "257ef3e8fb0151faeed91497ddac96b5049a7fef7a8e10e86aa04a28a56a7379",
+  "replay": "two real independently edited generation images byte-identical, e2fsck clean"
+}

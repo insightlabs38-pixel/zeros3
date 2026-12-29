@@ -1,0 +1,162 @@
+{
+  "base_sha": "257ef3e8fb0151faeed91497ddac96b5049a7fef7a8e10e86aa04a28a56a7379",
+  "updated_sha": "2d2bcac94fcaedf91fbe406aae37f4bf20d156b7e09c17a36e9608fd2f440cda",
+  "changed_blocks": 14,
+  "changed_bytes": 57344,
+  "changed_runs": [
+    [
+      0,
+      2
+    ],
+    [
+      9,
+      2
+    ],
+    [
+      25,
+      1
+    ],
+    [
+      41,
+      2
+    ],
+    [
+      2097,
+      1
+    ],
+    [
+      6284,
+      5
+    ],
+    [
+      6295,
+      1
+    ]
+  ],
+  "added": [
+    "/beta/renamed",
+    "/newdir",
+    "/newdir/new.dat"
+  ],
+  "removed": [
+    "/alpha/hardlink",
+    "/alpha/source.raw"
+  ],
+  "inode_aliases_before": {
+    "2": [
+      "/"
+    ],
+    "13": [
+      "/alpha"
+    ],
+    "14": [
+      "/alpha/hardlink",
+      "/beta/go"
+    ],
+    "15": [
+      "/alpha/source.raw"
+    ],
+    "16": [
+      "/alpha/sparse.bin"
+    ],
+    "17": [
+      "/alpha/symlink"
+    ],
+    "18": [
+      "/beta"
+    ],
+    "19": [
+      "/empty"
+    ],
+    "11": [
+      "/lost+found"
+    ]
+  },
+  "inode_aliases_after": {
+    "2": [
+      "/"
+    ],
+    "13": [
+      "/alpha"
+    ],
+    "15": [
+      "/alpha/sparse.bin"
+    ],
+    "17": [
+      "/alpha/symlink"
+    ],
+    "18": [
+      "/beta"
+    ],
+    "14": [
+      "/beta/go",
+      "/beta/renamed"
+    ],
+    "19": [
+      "/empty"
+    ],
+    "11": [
+      "/lost+found"
+    ],
+    "16": [
+      "/newdir"
+    ],
+    "20": [
+      "/newdir/new.dat"
+    ]
+  },
+  "rows": [
+    {
+      "path": "/alpha/sparse.bin",
+      "old_candidate": "/alpha/sparse.bin",
+      "inode": 15,
+      "size": 7340032,
+      "logical_same": false,
+      "mapping_same": false,
+      "metadata_xattr_same": false,
+      "proven_without_data_hash": false
+    },
+    {
+      "path": "/beta/go",
+      "old_candidate": "/beta/go",
+      "inode": 14,
+      "size": 17142188,
+      "logical_same": true,
+      "mapping_same": true,
+      "metadata_xattr_same": false,
+      "proven_without_data_hash": true
+    },
+    {
+      "path": "/beta/renamed",
+      "old_candidate": "/alpha/hardlink",
+      "inode": 14,
+      "size": 17142188,
+      "logical_same": true,
+      "mapping_same": true,
+      "metadata_xattr_same": false,
+      "proven_without_data_hash": true
+    },
+    {
+      "path": "/empty",
+      "old_candidate": "/empty",
+      "inode": 19,
+      "size": 0,
+      "logical_same": true,
+      "mapping_same": true,
+      "metadata_xattr_same": true,
+      "proven_without_data_hash": true
+    },
+    {
+      "path": "/newdir/new.dat",
+      "old_candidate": null,
+      "inode": 20,
+      "size": 4096,
+      "logical_same": false,
+      "mapping_same": false,
+      "metadata_xattr_same": false,
+      "proven_without_data_hash": false
+    }
+  ],
+  "unique_logical_bytes": 24486316,
+  "proven_unchanged_bytes": 17142188
+}

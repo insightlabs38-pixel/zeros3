@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/3407/producer.py", line 34, in <module>
+    first=generate(d)
+          ^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3407/producer.py", line 26, in generate
+    cmd.write_text('\n'.join(lines)+'\n');call('debugfs','-w','-f',cmd,p);call('debugfs','-w','-R','set_super_value wtime @1610000100',p);call('e2fsck','-f','-n',p)
+                                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/zs-resume/studies/3407/producer.py", line 5, in call
+    r=subprocess.run([str(tools/'usr/sbin'/t),*map(str,a)],env=env,capture_output=True,check=True);return r.stdout.decode()
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/59970b1bf780/zs-extfs3383/root/usr/sbin/e2fsck', '-f', '-n', '/workspace/scratch/59970b1bf780/zs-ext-update3407/updated.img']' returned non-zero exit status 4.
