@@ -1,0 +1,12 @@
+patching file zeros3.go
+patching file zeros3.go
+patching file zeros3.go
+selected 22 declarations, 7 imports, 12528 bytes
+=== RUN   TestBacklogNativeMumblingBuilder3833
+    regression_test.go:149: actual 35 official canonical streamed fixtures, 1136077 positions, 158038 encoded bytes, no expanded position list
+--- PASS: TestBacklogNativeMumblingBuilder3833 (0.02s)
+=== RUN   TestBacklogNativeMumblingEncode3830
+    encoder_test.go:107: actual official 35 byte-identical fixtures total positions=1136077 encoded=158038
+--- PASS: TestBacklogNativeMumblingEncode3830 (0.02s)
+PASS
+ok  	command-line-arguments	0.039s

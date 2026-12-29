@@ -1,0 +1,46 @@
+// MumblingBitmapBuilder accepts a strictly increasing stream of positions.
+// It holds container descriptors and encoded payload, not expanded positions.
+// An error is sticky; Finish never publishes a partially accepted stream.
+// The builder is single-owner, not safe for concurrent mutation.
+type MumblingBitmapBuilder struct{
+ ctx context.Context
+ desc,payload []byte
+ dense,small [32]byte
+ container,count,total,last int
+ err error
+ finished bool
+}
+func NewMumblingBitmapBuilder(ctx context.Context)(*MumblingBitmapBuilder,error){
+ if ctx==nil{return nil,fmt.Errorf("mumbling builder context")}
+ if e:=ctx.Err();e!=nil{return nil,e}
+ return &MumblingBitmapBuilder{ctx:ctx,container:-1,last:-1},nil
+}
+func(b *MumblingBitmapBuilder)flushContainer(){
+ if b.container<0{return}
+ for len(b.desc)<b.container{b.desc=append(b.desc,0)}
+ if b.count<32{b.desc=append(b.desc,byte(b.count));b.payload=append(b.payload,b.small[:b.count]...)}else{b.desc=append(b.desc,32);b.payload=append(b.payload,b.dense[:]...)}
+ clear(b.dense[:]);b.count=0
+}
+func(b *MumblingBitmapBuilder)Add(position int)error{
+ if b==nil||b.ctx==nil{return fmt.Errorf("mumbling builder arguments")}
+ if b.err!=nil{return b.err}
+ if b.finished{return fmt.Errorf("mumbling builder finished")}
+ if e:=b.ctx.Err();e!=nil{b.err=e;return e}
+ if position<0||position>=mumblingPositionLimit||position<=b.last{b.err=fmt.Errorf("mumbling position order");return b.err}
+ c:=position/256
+ if c!=b.container{b.flushContainer();b.container=c}
+ j:=position%256;b.dense[j/8]|=128>>(j%8)
+ if b.count<32{b.small[b.count]=byte(j)}
+ b.count++;b.total++;b.last=position
+ return nil
+}
+// Finish returns the canonical v1 bitmap exactly once.
+func(b *MumblingBitmapBuilder)Finish()([]byte,error){
+ if b==nil||b.ctx==nil{return nil,fmt.Errorf("mumbling builder arguments")}
+ if b.err!=nil{return nil,b.err}
+ if b.finished{return nil,fmt.Errorf("mumbling builder finished")}
+ b.finished=true
+ if e:=b.ctx.Err();e!=nil{b.err=e;return nil,e}
+ b.flushContainer()
+ return mumblingEncodeParts(b.ctx,b.desc,b.payload,b.total)
+}
