@@ -1,0 +1,246 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159262,7 +159262,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a5062faf27beb61ac9019984e0b45cde45a8361eed2aadb8a71b4c7ad4af0478"
++const rgProducerSource = "1d45f8cd231d8fd3801836f9e9a4f3fbe550f45764bcc6573a4171620e2db3ad"
+ 
+ // END rgProducerSource
+ 
+@@ -342172,3 +342172,234 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// NixNarInfo is typed local binary-cache metadata. Parsing does not fetch
++// URL, establish trust in StorePath/References, or verify any signature.
++// Wire and NAR identities are separately verified against explicit sources.
++type NixNarInfo struct {
++	StorePath, URL, Compression, Deriver, CA, CAKind string
++	FileSize, NarSize                                int64
++	FileHash, NarHash, CAHash                        [32]byte
++	References, Signatures                           []string
++	Extra                                            []NixNarInfoField
++}
++type NixNarInfoField struct{ Key, Value string }
++
++const nix32Alphabet = "0123456789abcdfghijklmnpqrsvwxyz"
++
++func nixNarBad(s string) error { return fmt.Errorf("Nix narinfo: %s", s) }
++func nixNarSHA(s string) (out [32]byte, err error) {
++	if strings.HasPrefix(s, "sha256:") {
++		h := strings.TrimPrefix(s, "sha256:")
++		if len(h) == 64 {
++			return decodeHexSHA256(h)
++		}
++		if len(h) != 52 {
++			return out, nixNarBad("unsupported SHA256 encoding")
++		}
++		for i, c := range []byte(h) {
++			d := strings.IndexByte(nix32Alphabet, c)
++			if d < 0 {
++				return out, nixNarBad("invalid Nix base32 digest")
++			}
++			for j := 0; j < 5; j++ {
++				if d&(1<<j) == 0 {
++					continue
++				}
++				bit := (51-i)*5 + j
++				if bit >= 256 {
++					return out, nixNarBad("noncanonical Nix base32 digest")
++				}
++				out[bit/8] |= byte(1 << (bit & 7))
++			}
++		}
++		return out, nil
++	}
++	if strings.HasPrefix(s, "sha256-") {
++		h := strings.TrimPrefix(s, "sha256-")
++		b, e := base64.StdEncoding.DecodeString(h)
++		if e != nil || len(b) != 32 || base64.StdEncoding.EncodeToString(b) != h {
++			return out, nixNarBad("invalid SHA256 SRI")
++		}
++		copy(out[:], b)
++		return out, nil
++	}
++	return out, nixNarBad("unsupported hash algorithm")
++}
++func nixNarStoreBase(s string) bool {
++	if len(s) < 34 || s[32] != '-' || strings.ContainsAny(s, "/\x00\t\r\n ") {
++		return false
++	}
++	for i := 0; i < 32; i++ {
++		if strings.IndexByte(nix32Alphabet, s[i]) < 0 {
++			return false
++		}
++	}
++	return true
++}
++func nixNarSize(s string) (int64, error) {
++	if s == "" {
++		return 0, nixNarBad("missing size")
++	}
++	for _, c := range s {
++		if c < '0' || c > '9' {
++			return 0, nixNarBad("invalid decimal size")
++		}
++	}
++	n, e := strconv.ParseInt(s, 10, 64)
++	if e != nil || n <= 0 {
++		return 0, nixNarBad("size outside positive int64")
++	}
++	return n, nil
++}
++func ParseNixNarInfo(data []byte) (NixNarInfo, error) {
++	var o NixNarInfo
++	seen := make(map[string]bool)
++	refs := make(map[string]bool)
++	for len(data) > 0 {
++		line, rest, _ := bytes.Cut(data, []byte{'\n'})
++		data = rest
++		line = bytes.TrimSuffix(line, []byte{'\r'})
++		if len(line) == 0 || bytes.IndexByte(line, 0) >= 0 || bytes.IndexByte(line, '\r') >= 0 {
++			return o, nixNarBad("invalid metadata line")
++		}
++		key, val, ok := bytes.Cut(line, []byte(": "))
++		if !ok || len(key) == 0 {
++			return o, nixNarBad("missing field separator")
++		}
++		k, v := string(key), string(val)
++		var e error
++		switch k {
++		case "StorePath", "URL", "Compression", "FileHash", "FileSize", "NarHash", "NarSize", "References", "Deriver", "CA":
++			if seen[k] {
++				return o, nixNarBad("duplicate " + k)
++			}
++			seen[k] = true
++		}
++		switch k {
++		case "StorePath":
++			if !path.IsAbs(v) || path.Clean(v) != v || !nixNarStoreBase(path.Base(v)) {
++				return o, nixNarBad("invalid store path")
++			}
++			o.StorePath = v
++		case "URL":
++			if v == "" || strings.ContainsAny(v, "\t\r\n\x00") {
++				return o, nixNarBad("invalid URL metadata")
++			}
++			o.URL = v
++		case "Compression":
++			if v == "" {
++				return o, nixNarBad("empty compression")
++			}
++			o.Compression = v
++		case "FileHash":
++			o.FileHash, e = nixNarSHA(v)
++		case "NarHash":
++			o.NarHash, e = nixNarSHA(v)
++		case "FileSize":
++			o.FileSize, e = nixNarSize(v)
++		case "NarSize":
++			o.NarSize, e = nixNarSize(v)
++		case "References":
++			for _, ref := range strings.Fields(v) {
++				if !nixNarStoreBase(ref) || refs[ref] {
++					return o, nixNarBad("invalid or duplicate reference")
++				}
++				refs[ref] = true
++				o.References = append(o.References, ref)
++			}
++		case "Deriver":
++			if v != "" && v != "unknown-deriver" && !nixNarStoreBase(v) {
++				return o, nixNarBad("invalid deriver")
++			}
++			o.Deriver = v
++		case "Sig":
++			if v == "" {
++				return o, nixNarBad("empty signature metadata")
++			}
++			o.Signatures = append(o.Signatures, v)
++		case "CA":
++			o.CA = v
++			for _, kind := range []string{"fixed:r:", "fixed:", "text:"} {
++				if strings.HasPrefix(v, kind) {
++					h := strings.TrimPrefix(v, kind)
++					if strings.HasPrefix(h, "sha256:") || strings.HasPrefix(h, "sha256-") {
++						o.CAKind = strings.TrimSuffix(kind, ":")
++						o.CAHash, e = nixNarSHA(h)
++					}
++					break
++				}
++			}
++		default:
++			o.Extra = append(o.Extra, NixNarInfoField{k, v})
++		}
++		if e != nil {
++			return o, e
++		}
++	}
++	for _, k := range []string{"StorePath", "URL", "FileHash", "FileSize", "NarHash", "NarSize", "References"} {
++		if !seen[k] {
++			return o, nixNarBad("missing " + k)
++		}
++	}
++	if !seen["Compression"] {
++		o.Compression = "bzip2"
++	}
++	if o.Compression == "none" && (o.FileHash != o.NarHash || o.FileSize != o.NarSize) {
++		return o, nixNarBad("uncompressed identities differ")
++	}
++	if o.CAKind == "fixed:r" && o.CAHash != o.NarHash {
++		return o, nixNarBad("recursive content address differs from NAR hash")
++	}
++	return o, nil
++}
++func nixNarVerify(ctx context.Context, r io.ReaderAt, size int64, want [32]byte) error {
++	if ctx == nil || r == nil || size < 0 {
++		return nixNarBad("invalid verification source")
++	}
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	h := sha256.New()
++	buf := make([]byte, 64<<10)
++	for at := int64(0); at < size; {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		n := min(int64(len(buf)), size-at)
++		k, e := r.ReadAt(buf[:n], at)
++		if e != nil && e != io.EOF {
++			return e
++		}
++		if int64(k) != n {
++			return io.ErrUnexpectedEOF
++		}
++		h.Write(buf[:n])
++		at += n
++	}
++	if !bytes.Equal(h.Sum(nil), want[:]) {
++		return nixNarBad("SHA256 mismatch")
++	}
++	return nil
++}
++func (n NixNarInfo) VerifyWire(ctx context.Context, r io.ReaderAt, size int64) error {
++	if size != n.FileSize {
++		return nixNarBad("transport size mismatch")
++	}
++	return nixNarVerify(ctx, r, size, n.FileHash)
++}
++func (n NixNarInfo) VerifyNAR(ctx context.Context, r io.ReaderAt, size int64) error {
++	if size != n.NarSize {
++		return nixNarBad("NAR size mismatch")
++	}
++	return nixNarVerify(ctx, r, size, n.NarHash)
++}
++
++// VerifyFlatCA explicitly verifies independently provided raw file bytes,
++// not NAR serialization or a store path derivation.
++func (n NixNarInfo) VerifyFlatCA(ctx context.Context, r io.ReaderAt, size int64) error {
++	if n.CAKind != "fixed" && n.CAKind != "text" {
++		return nixNarBad("not a supported flat content address")
++	}
++	return nixNarVerify(ctx, r, size, n.CAHash)
++}

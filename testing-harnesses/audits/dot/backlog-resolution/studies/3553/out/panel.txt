@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeNixNarInfo3553
+    regression_test.go:117: actual codec=zstd object=2nn7hvwxgv1fqzshafhd0fj53rr53xga-source transport=498292 NAR=4472360 refs=0 CA=fixed:r
+    regression_test.go:117: actual codec=zstd object=zlz9ra7sfga6s0ccqfh6rbqm6h2savwv-dependent-ref transport=172 NAR=224 refs=1 CA=text
+    regression_test.go:117: actual codec=xz object=2nn7hvwxgv1fqzshafhd0fj53rr53xga-source transport=394596 NAR=4472360 refs=0 CA=fixed:r
+    regression_test.go:117: actual codec=xz object=zlz9ra7sfga6s0ccqfh6rbqm6h2savwv-dependent-ref transport=220 NAR=224 refs=1 CA=text
+    regression_test.go:117: actual codec=gzip object=2nn7hvwxgv1fqzshafhd0fj53rr53xga-source transport=977736 NAR=4472360 refs=0 CA=fixed:r
+    regression_test.go:117: actual codec=gzip object=zlz9ra7sfga6s0ccqfh6rbqm6h2savwv-dependent-ref transport=171 NAR=224 refs=1 CA=text
+    regression_test.go:117: actual codec=bzip2 object=2nn7hvwxgv1fqzshafhd0fj53rr53xga-source transport=854003 NAR=4472360 refs=0 CA=fixed:r
+    regression_test.go:117: actual codec=bzip2 object=zlz9ra7sfga6s0ccqfh6rbqm6h2savwv-dependent-ref transport=179 NAR=224 refs=1 CA=text
+    regression_test.go:117: actual codec=none object=2nn7hvwxgv1fqzshafhd0fj53rr53xga-source transport=4472360 NAR=4472360 refs=0 CA=fixed:r
+    regression_test.go:117: actual codec=none object=zlz9ra7sfga6s0ccqfh6rbqm6h2savwv-dependent-ref transport=224 NAR=224 refs=1 CA=text
+--- PASS: TestBacklogNativeNixNarInfo3553 (0.04s)
+PASS
