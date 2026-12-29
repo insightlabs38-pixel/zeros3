@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeTemporalVolumeLocator3871
+=== RUN   TestBacklogNativeTemporalVolumeLocator3871/prior17-32
+    volume_test.go:311: actual prior17 fanout=32 generations=17 logicalPageChanges=522 nativeLocatorChanges=522 exactLookups=6069 rootBytes=4359 logicalMapBytes=187336 uniqueMapBytes=37347 uniqueMapNodes=40 locatorWire=24480 compressedLocator=16683 locatorSHA=eac5d5b5489e63d389652b8d9d48508414ccd96f6b990f077b0c040012de0d43
+=== RUN   TestBacklogNativeTemporalVolumeLocator3871/prior17-256
+    volume_test.go:311: actual prior17 fanout=256 generations=17 logicalPageChanges=522 nativeLocatorChanges=522 exactLookups=6069 rootBytes=3785 logicalMapBytes=183137 uniqueMapBytes=42623 uniqueMapNodes=35 locatorWire=24480 compressedLocator=16683 locatorSHA=eac5d5b5489e63d389652b8d9d48508414ccd96f6b990f077b0c040012de0d43
+=== RUN   TestBacklogNativeTemporalVolumeLocator3871/new13-32
+    volume_test.go:311: actual new13 fanout=32 generations=13 logicalPageChanges=2147 nativeLocatorChanges=2147 exactLookups=6770 rootBytes=3097 logicalMapBytes=115778 uniqueMapBytes=52448 uniqueMapNodes=13 locatorWire=96680 compressedLocator=41916 locatorSHA=8386a15fef249d8aafe8ba3f06053cae7f10a30b85b62a2e16ba8fc89a63d465
+=== RUN   TestBacklogNativeTemporalVolumeLocator3871/new13-256
+    volume_test.go:311: actual new13 fanout=256 generations=13 logicalPageChanges=2147 nativeLocatorChanges=2151 exactLookups=6770 rootBytes=2769 logicalMapBytes=114729 uniqueMapBytes=67579 uniqueMapNodes=18 locatorWire=96856 compressedLocator=42063 locatorSHA=d3bc8617fd35ff7aa51b437a965f95a153380097be57b55e9270184bfa0f17e9
+--- PASS: TestBacklogNativeTemporalVolumeLocator3871 (3.24s)
+    --- PASS: TestBacklogNativeTemporalVolumeLocator3871/prior17-32 (0.33s)
+    --- PASS: TestBacklogNativeTemporalVolumeLocator3871/prior17-256 (0.26s)
+    --- PASS: TestBacklogNativeTemporalVolumeLocator3871/new13-32 (1.85s)
+    --- PASS: TestBacklogNativeTemporalVolumeLocator3871/new13-256 (0.79s)
+PASS
