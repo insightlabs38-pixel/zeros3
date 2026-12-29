@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativePathHistoryAPI3899
+    regression_test.go:192: actual paths=80 roots=25 full scan bytes=6610944 incremental digest bytes=671744 refreshed=229 exact events=148
+--- PASS: TestBacklogNativePathHistoryAPI3899 (0.19s)
+=== RUN   TestBacklogNativeExactPathDeps3895
+    stock_oracle_test.go:237: edge=1 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:237: edge=2 actual=1 refresh=1 rawkeys=4
+    stock_oracle_test.go:237: edge=3 actual=16 refresh=16 rawkeys=3
+    stock_oracle_test.go:237: edge=4 actual=1 refresh=1 rawkeys=9
+    stock_oracle_test.go:237: edge=5 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:237: edge=6 actual=2 refresh=2 rawkeys=17
+    stock_oracle_test.go:237: edge=7 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:237: edge=8 actual=1 refresh=1 rawkeys=4
+    stock_oracle_test.go:237: edge=9 actual=1 refresh=1 rawkeys=4
+    stock_oracle_test.go:237: edge=10 actual=1 refresh=1 rawkeys=25
+    stock_oracle_test.go:237: edge=11 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:237: edge=12 actual=1 refresh=1 rawkeys=6
+    stock_oracle_test.go:237: edge=13 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:237: edge=14 actual=1 refresh=1 rawkeys=31
+    stock_oracle_test.go:237: edge=15 actual=16 refresh=16 rawkeys=3
+    stock_oracle_test.go:237: edge=16 actual=1 refresh=1 rawkeys=5
+    stock_oracle_test.go:237: edge=17 actual=1 refresh=1 rawkeys=7
+    stock_oracle_test.go:237: edge=18 actual=2 refresh=2 rawkeys=2
+    stock_oracle_test.go:237: edge=19 actual=1 refresh=1 rawkeys=11
+    stock_oracle_test.go:237: edge=20 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:237: edge=21 actual=2 refresh=2 rawkeys=5
+    stock_oracle_test.go:237: edge=22 actual=2 refresh=2 rawkeys=3
+    stock_oracle_test.go:237: edge=23 actual=1 refresh=1 rawkeys=34
+    stock_oracle_test.go:237: edge=24 actual=1 refresh=1 rawkeys=2
+    stock_oracle_test.go:247: actual paths=74 roots=25 comparisons=1776 state changes=58 old-only exact refresh=58 old-only coarse=918 raw keys=187 truly changed=60 dependency refresh=58
+--- PASS: TestBacklogNativeExactPathDeps3895 (0.16s)
+PASS
